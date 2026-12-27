@@ -106,7 +106,14 @@ const NOTIFY: readonly NotifyRow[] = [
 
 /** 自分の設定 › お知らせ の形（通知の種類ごとの表は、ここに 1 つだけ） */
 export const NOTICES: NoticesViewProps = {
-  workspaces: ["株式会社ENGINE BASE", "高本 聖斗（個人）"],
+  // 入っているワークスペースが 1 つだけ：タブは出ない
+  workspaces: ["株式会社ENGINE BASE"],
   notify: NOTIFY,
   appHref: mockHref("app-setup"),
+};
+
+/** 2 つ以上のワークスペースに入っている人：ワークスペースの名前のタブが出る。「個人」は個人のワークスペースを持っている人にだけ出る */
+export const NOTICES_MULTI: NoticesViewProps = {
+  ...NOTICES,
+  workspaces: ["株式会社ENGINE BASE", "合同会社スミレ食品", "個人"],
 };

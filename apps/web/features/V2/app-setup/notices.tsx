@@ -76,6 +76,8 @@ function EventCard(p: NoticesViewProps) {
 export function NoticesView(p: NoticesViewProps) {
   return (
     <NotifyBody
+      // 入っているワークスペースが 1 つだけなら、タブも「ワークスペースごとに決める」の字も写すボタンも出さない（決める人 2026-12-27）
+      single={p.workspaces.length === 1}
       // 写す先を選ぶ小窓は本体に在る物（この下絵では開かない）：準備中の形
       copyDisabled={{ title: "この設定をほかのワークスペースにも写す（準備中）" }}
       tabs={p.workspaces.map((w, i) => ({

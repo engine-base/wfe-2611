@@ -213,10 +213,12 @@ export interface NotifyBodyProps {
   copyDisabled?: { title: string } | null;
   /** 渡したらタブの代わりにこれだけ（読み込み中の棒）。写すボタンは押せない形で title なし（K-1405） */
   content?: ReactNode;
+  /** 入っているワークスペースが 1 つだけ：タブ・「ワークスペースごとに決める」の字・写すボタンを出さず、その 1 つの中身だけ（渡さなければ今までどおり） */
+  single?: boolean;
 }
 
 /** 知らせの本文。ワークスペースごとのタブ。保存できなかったときは、3 つめのタブで「読めない」の形も見られる */
-export function NotifyBody({ s = {}, tabs, value, onTab, onCopy, copyDisabled, content }: NotifyBodyProps) {
+export function NotifyBody({ s = {}, tabs, value, onTab, onCopy, copyDisabled, content, single }: NotifyBodyProps) {
   const waiting = content !== undefined;
   const unreadable = s.saveFailed;
   const items =
@@ -235,21 +237,25 @@ export function NotifyBody({ s = {}, tabs, value, onTab, onCopy, copyDisabled, c
     <section className="k-page k-me-page" aria-labelledby="notify-title">
       <header className="k-page-head">
         <h1 id="notify-title">お知らせ</h1>
-        <p className="k-desc">ワークスペースごとに決める</p>
-        <div className="k-page-acts">
-          <Button
-            variant="outlined"
-            size="sm"
-            aria-disabled={waiting || copyDisabled ? "true" : undefined}
-            title={waiting ? undefined : copyDisabled?.title}
-            onClick={waiting || copyDisabled ? undefined : onCopy}
-          >
-            この設定をほかのワークスペースにも写す
-          </Button>
-        </div>
+        {single ? null : <p className="k-desc">ワークスペースごとに決める</p>}
+        {single ? null : (
+          <div className="k-page-acts">
+            <Button
+              variant="outlined"
+              size="sm"
+              aria-disabled={waiting || copyDisabled ? "true" : undefined}
+              title={waiting ? undefined : copyDisabled?.title}
+              onClick={waiting || copyDisabled ? undefined : onCopy}
+            >
+              この設定をほかのワークスペースにも写す
+            </Button>
+          </div>
+        )}
       </header>
       {waiting ? (
         content
+      ) : single ? (
+        items[0]?.panel
       ) : (
         <Tabs
           label="ワークスペースごとのお知らせ"

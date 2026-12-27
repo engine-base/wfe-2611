@@ -2,7 +2,7 @@
 //   通知の種類ごとの表（ベル・メール・プッシュ）は 自分の設定 › お知らせ に 1 つだけ：その形を状態 notices で見せる（端末ごとには選ばない・決める人 2026-12-27）
 import { ME_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
-import { APP_SETUP, APP_SETUP_DENIED, APP_SETUP_PENDING, NOTICES } from "./sample";
+import { APP_SETUP, APP_SETUP_DENIED, APP_SETUP_PENDING, NOTICES, NOTICES_MULTI } from "./sample";
 import { AppSetupFlow, NoticesFlow } from "./flow";
 
 export const SCREEN: V2Screen = {
@@ -29,6 +29,12 @@ export const SCREEN: V2Screen = {
       key: "notices",
       label: "自分の設定 › お知らせ の形：通知の種類ごとに ベル・メール・プッシュ（表はここに 1 つ）・静かにする時間",
       render: () => <NoticesFlow key="NOTICES" init={NOTICES} />,
+    },
+    {
+      key: "notices-multi",
+      label:
+        "自分の設定 › お知らせ の形：2 つ以上のワークスペースに入っている人（ワークスペースごとのタブ・個人は個人のワークスペースがある人だけ）",
+      render: () => <NoticesFlow key="NOTICES_MULTI" init={NOTICES_MULTI} />,
     },
   ],
 };
