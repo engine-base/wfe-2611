@@ -26,7 +26,7 @@ export const DETAIL: RecordDetailViewProps = {
     { at: "9/1", who: "高本 聖斗", what: "リードを登録" },
     { at: "9/3", who: "高本 聖斗", what: "提案書を出して「提案」へ" },
     { at: "9/10 06:40", who: "営業のAI社員", what: "追いメールを下書き" },
-    { at: "9/10 06:41", who: "高本AI", what: "下書きを確認" },
+    { at: "9/10 06:41", who: "高本のAI", what: "下書きを確認" },
     { at: "9/10", who: "高本 聖斗", what: "追いメールの承認待ち", mark: "now" },
     { at: "この後", who: "みなと食品", what: "一次返信", mark: "wait" },
   ],
@@ -66,7 +66,7 @@ export const DETAIL: RecordDetailViewProps = {
   audit: { label: "記録 11 件を見る", href: "/audit" },
   nextStage: "受注",
   canEdit: true,
-  ai: "高本AI",
+  ai: "高本のAI",
   today: TODAY,
 };
 
@@ -76,7 +76,7 @@ export const MOVE: RecordMove = {
   date: TODAY,
   amountLabel: "契約金額（税込）",
   amount: "3,300,000",
-  ai: "高本AI",
+  ai: "高本のAI",
   dispatch: [
     { id: "invoice", title: "経理のAI社員 → 着手金 990,000 円の請求書", note: "確認の後、承認待ちへ" },
     { id: "kickoff", title: "営業のAI社員 → キックオフの日程の候補メール", note: "確認の後、承認待ちへ" },

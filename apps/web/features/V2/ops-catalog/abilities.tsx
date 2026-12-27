@@ -3,7 +3,7 @@
 //   スキル＝利用者が自分のAIでチケットに対して実行できる事（チケットを作る・メールを送る など）。運営が管理して配り、ワークスペースの人は自分のAIで使う。
 //   表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。行の「中身」は小窓（Dialog）に、公開の審査と同じ区切り（DetailSection・Facts・Paper）で出す
 import { Ban, Eye, Upload } from "lucide-react";
-import { Badge, Button, Checkbox, Dialog, type BadgeTone } from "@/components/k";
+import { Badge, Button, Dialog, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { DetailSection, Facts, Paper } from "@/features/V2/detail";
 import { type OpsFilter } from "@/features/V2/ops-list";
@@ -81,39 +81,12 @@ export const ABILITY_FILTERS: readonly OpsFilter<CatalogAbility>[] = (["live", "
 
 export function abilityColumns(acts: AbilityActs): RespColumn<CatalogAbility>[] {
   return [
-    {
-      key: "name",
-      header: "スキル",
-      card: "title",
-      cell: (r) => (
-        <span className="k-op-name">
-          <b>{r.name}</b>
-          <span>{r.summary}</span>
-        </span>
-      ),
-    },
+    // 列が 8 つ在るので、名前は 1 行で（何をするかは「中身」の小窓で読む）
+    { key: "name", header: "スキル", card: "title", nowrap: true, cell: (r) => <b>{r.name}</b> },
     { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
     { key: "state", header: "状態", nowrap: true, cell: (r) => <StateBadge of={r.state} /> },
-    {
-      key: "plans",
-      header: "配るプラン",
-      cell: (r) => (
-        <Inline>
-          {PLAN_ORDER.map((k) => (
-            <Checkbox
-              key={k}
-              size="sm"
-              name={`plan-${r.id}`}
-              value={k}
-              checked={r.plans.includes(k)}
-              onChange={(e) => acts.onTogglePlan?.(r.id, k, e.target.checked)}
-            >
-              {PLAN_LABEL[k]}
-            </Checkbox>
-          ))}
-        </Inline>
-      ),
-    },
+    // 配るプランは「プランの定義」のタブで変える。ここは今の配り先を字で見せるだけ
+    { key: "plans", header: "配るプラン", nowrap: true, cell: (r) => r.plans.map((k) => PLAN_LABEL[k]).join("・") },
     { key: "out", header: "外に出る", nowrap: true, cell: (r) => <OutBadge of={r.out} /> },
     { key: "services", header: "使う外部サービス", cell: (r) => r.services },
     { key: "using", header: "使っているワークスペース", num: true, cell: (r) => r.using },
@@ -132,17 +105,6 @@ export function abilityColumns(acts: AbilityActs): RespColumn<CatalogAbility>[] 
           >
             新しい版を配る
           </Button>
-          {r.state === "live" ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<Ban size={14} />}
-              aria-label={`${r.name} を止める`}
-              onClick={() => acts.onStop?.(r.id)}
-            >
-              止める
-            </Button>
-          ) : null}
           <Button
             size="sm"
             variant="ghost"

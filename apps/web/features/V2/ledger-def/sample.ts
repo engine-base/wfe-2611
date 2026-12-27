@@ -19,7 +19,7 @@ export const LEDGER_DEF: LedgerDefViewProps = {
     { id: "owner", name: "担当", type: "メンバー", required: true },
   ],
   advice: {
-    ai: "高本AI",
+    ai: "高本のAI",
     text: "「確度」を足すなら、過去の 6 件は私が提案書の内容から埋めておきます。合っているかは台帳で直せます。",
   },
 };

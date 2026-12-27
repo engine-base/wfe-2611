@@ -41,7 +41,7 @@ export interface RecordMove {
   date: string;
   amountLabel: string;
   amount: string;
-  /** 自分のAI の名前（高本AI） */
+  /** 自分のAI の名前（高本のAI） */
   ai: string;
   /** 段階が動いたら配るもの（外せる） */
   dispatch: readonly { id: string; title: string; note: string }[];

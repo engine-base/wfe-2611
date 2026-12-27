@@ -131,7 +131,7 @@ export const RECORDS: RecordsViewProps = {
   canEdit: true,
   canSwitch: true,
   stuckAdvice: {
-    ai: "高本AI",
+    ai: "高本のAI",
     text: "東和商事は佐藤さんの提案が 12 日止まっています。先方の担当者が変わったと問い合わせに出ていました。佐藤さんに、新しい担当者あての再提案を配りますか？",
   },
 };
