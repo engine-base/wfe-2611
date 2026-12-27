@@ -1,8 +1,13 @@
 // 支払い方法を登録する（K-2010）の仮の値。顧客は ENGINE BASE・登録している人は 高本 聖斗（R2）。
 //   プランは運営の「プランの定義」と同じ 1 つの見本（features/V2/plans-sample.ts）から読む：運営がプランを足すと、ここにも 1 行増える。
 //   画面にプランの名前・値段を直接書かない。値段は仮。今日は 2026/12/26・次の請求は 2027/1/1
-import type { BillingPlan, BillingSetupViewProps } from "./views";
-import { PLAN_DEFS, PLAN_RECOMMENDED, planName } from "@/features/V2/plans-sample";
+//   どれも入れ物 flow.tsx の「最初の値」：状態の入口（?state=…）は、段・支払い方法・欄の値だけを変えた物（そこから先は押して進む）
+import { contactErrors } from "@/features/F12/billing/billing-shape";
+import { PLAN_DEFS, PLAN_RECOMMENDED } from "@/features/V2/plans-sample";
+import { isBuilt } from "@/lib/built-routes";
+import { EMPTY_CARD, cardErrors, type CardToday, type CardValues } from "./card-fields";
+import type { BillingSetupInit } from "./flow";
+import type { BillingContact, BillingLink, BillingPlan } from "./views";
 
 /** 選べるプラン：運営の「プランの定義」の並びのとおり（数を決め打ちにしない） */
 const PLANS: readonly BillingPlan[] = PLAN_DEFS.map((d) => ({
@@ -12,80 +17,78 @@ const PLANS: readonly BillingPlan[] = PLAN_DEFS.map((d) => ({
   note: `${d.people}。税別。上限は「プランと支払い」で見られます`,
   recommended: d.recommended,
 }));
-/** 最初から選んであるプランの鍵：運営がおすすめにしたプラン（見本の PLAN_RECOMMENDED＝チーム） */
-const CHOSEN = PLAN_RECOMMENDED;
-const CHOSEN_PRICE = PLAN_DEFS.find((d) => d.key === CHOSEN)?.price ?? "";
-/** 「チーム ¥15,000 ／月（税別）」 */
-const CHOSEN_LINE = `${planName(CHOSEN)} ${CHOSEN_PRICE} ／月（税別）`;
 
-const BASE = {
+/** 本体にもう在る道だけ押せる形にする（無ければ href を持たない＝押せない形で名前だけ） */
+const link = (href: string, label: string): BillingLink => ({ href: isBuilt(href) ? href : null, label });
+
+const TODAY: CardToday = { year: 2026, month: 12 };
+/** 通るカード（仮） */
+const CARD: CardValues = { number: "4242 4242 4242 4242", expiry: "12/28", cvc: "123", name: "MASATO TAKAMOTO" };
+/** カード会社に断られるカード（下絵の決まり：下 4 桁が 0002） */
+const CARD_DECLINED: CardValues = { ...CARD, number: "4000 0000 0000 0002" };
+/** 入力の誤り：番号の桁が足りない・期限切れ・コードが短い・名義が空 */
+const CARD_WRONG: CardValues = { number: "4242 4242 42", expiry: "11/26", cvc: "12", name: "" };
+/** 会社の今の請求先（本体の「請求書」の画面と同じ 3 欄） */
+const CONTACT: BillingContact = { company: "ENGINE BASE", attn: "経理 ご担当者", email: "keiri@engine-base.example" };
+/** 入力の誤り：宛名が空・メールの形が違う */
+const CONTACT_WRONG: BillingContact = { ...CONTACT, attn: "", email: "keiri@engine-base" };
+
+/** 1 プランを選ぶ：運営がおすすめにしたプラン（見本の PLAN_RECOMMENDED）を最初から選んである・支払い方法はカード */
+export const BILLING_SETUP: BillingSetupInit = {
   brand: "Kaname ・ ENGINE BASE",
-  lead: "毎月自動で請求・引き落とし。領収書とカードの変更は、支払いの画面でできます。カード番号は Kaname を通りません。",
-} as const;
-const CARD_STEPS = ["プランを選ぶ", "カードを登録", "確認"] as const;
-const INVOICE_STEPS = ["プランを選ぶ", "請求書払い", "確認"] as const;
-const NEXT = { href: "/setup/bridge", label: "PC をつなぐへ進む" } as const;
-
-export const BILLING_SETUP: BillingSetupViewProps = {
-  ...BASE,
-  steps: CARD_STEPS,
-  now: 0,
-  phase: {
-    kind: "choose",
-    plans: PLANS,
-    plan: CHOSEN,
-    method: "card",
-  },
+  lead: "プランと支払い方法を選びます。毎月自動で請求します。領収書と支払い方法の変更は「プランと支払い」でできます。",
+  plans: PLANS,
+  nextBill: "2027/1/1（12/26 からの日割りの分も一緒に）",
+  today: TODAY,
+  next: link("/setup/bridge", "PC をつなぐへ進む"),
+  settings: link("/settings/company", "プランと支払いへ戻る"),
+  step: "choose",
+  plan: PLAN_RECOMMENDED,
+  method: "card",
+  card: EMPTY_CARD,
+  cardErrors: {},
+  cardLook: "edit",
+  contact: CONTACT,
+  contactErrors: {},
 };
 
-export const BILLING_SETUP_INVOICE_CHOSEN: BillingSetupViewProps =
-  BILLING_SETUP.phase.kind === "choose"
-    ? { ...BILLING_SETUP, steps: INVOICE_STEPS, phase: { ...BILLING_SETUP.phase, method: "invoice" } }
-    : BILLING_SETUP;
+/** 1 で請求書払いを選んだ */
+export const BILLING_SETUP_INVOICE_CHOSEN: BillingSetupInit = { ...BILLING_SETUP, method: "invoice" };
 
-export const BILLING_SETUP_DONE: BillingSetupViewProps = {
-  ...BASE,
-  steps: CARD_STEPS,
-  now: 3,
-  phase: {
-    kind: "done",
-    title: "登録できました",
-    sub: `${planName(CHOSEN)} ・ カード（Visa ・ 4242）・ 次の請求 2027/1/1。`,
-    facts: [
-      { k: "プラン", v: CHOSEN_LINE },
-      { k: "支払い方法", v: "カード Visa ···· 4242（有効期限 12/28）" },
-      { k: "次の請求", v: "2027/1/1（12/26 からの日割りの分も一緒に）" },
-      { k: "変更・領収書", v: "支払いの画面（設定 › プランと支払い）" },
-    ],
-    next: NEXT,
-  },
+/** 2 カードを登録：何も入れていない */
+export const BILLING_SETUP_CARD: BillingSetupInit = { ...BILLING_SETUP, step: "pay" };
+/** 2 入力の誤り（欄の下に字） */
+export const BILLING_SETUP_CARD_WRONG: BillingSetupInit = {
+  ...BILLING_SETUP_CARD,
+  card: CARD_WRONG,
+  cardErrors: cardErrors(CARD_WRONG, TODAY),
+};
+/** 2 登録中 */
+export const BILLING_SETUP_CARD_BUSY: BillingSetupInit = { ...BILLING_SETUP_CARD, card: CARD, cardLook: "busy" };
+/** 2 カード会社に断られた（やり直せる・請求書払いに切り替えられる） */
+export const BILLING_SETUP_DECLINED: BillingSetupInit = {
+  ...BILLING_SETUP_CARD,
+  card: CARD_DECLINED,
+  cardLook: "declined",
+};
+/** 2 カードを登録できた */
+export const BILLING_SETUP_CARD_OK: BillingSetupInit = { ...BILLING_SETUP_CARD, card: CARD, cardLook: "ok" };
+
+/** 2 請求書の宛先を確かめる */
+export const BILLING_SETUP_CONTACT: BillingSetupInit = { ...BILLING_SETUP_INVOICE_CHOSEN, step: "pay" };
+/** 2 請求書の宛先の入力の誤り */
+export const BILLING_SETUP_CONTACT_WRONG: BillingSetupInit = {
+  ...BILLING_SETUP_CONTACT,
+  contact: CONTACT_WRONG,
+  contactErrors: contactErrors(CONTACT_WRONG).errors,
 };
 
-export const BILLING_SETUP_DECLINED: BillingSetupViewProps = {
-  ...BASE,
-  steps: CARD_STEPS,
-  now: 1,
-  phase: {
-    kind: "declined",
-    title: "カードが拒否されました",
-    sub: "カード会社が承認しませんでした。Kaname にはカード番号は残っていません。",
-    body: "別のカードを使うか、カード会社に確認してください。請求書払いに切り替えることもできます。",
-  },
-};
+/** 3 確認（カード） */
+export const BILLING_SETUP_CONFIRM: BillingSetupInit = { ...BILLING_SETUP_CARD_OK, step: "confirm" };
+/** 3 確認（請求書払い） */
+export const BILLING_SETUP_CONFIRM_INVOICE: BillingSetupInit = { ...BILLING_SETUP_CONTACT, step: "confirm" };
 
-export const BILLING_SETUP_INVOICE: BillingSetupViewProps = {
-  ...BASE,
-  steps: INVOICE_STEPS,
-  now: 3,
-  phase: {
-    kind: "done",
-    title: "請求書払いにしました",
-    sub: "毎月 1 日に請求書が届きます。振込で払うと、運営が入金を記録します。",
-    facts: [
-      { k: "プラン", v: CHOSEN_LINE },
-      { k: "支払い方法", v: "請求書払い（振込）" },
-      { k: "請求書の送り先", v: "keiri@engine-base.example（会社の設定で変えられます）" },
-    ],
-    next: NEXT,
-  },
-};
+/** 登録できた（カード） */
+export const BILLING_SETUP_DONE: BillingSetupInit = { ...BILLING_SETUP_CARD_OK, step: "done" };
+/** 請求書払いにした */
+export const BILLING_SETUP_INVOICE: BillingSetupInit = { ...BILLING_SETUP_CONTACT, step: "done" };

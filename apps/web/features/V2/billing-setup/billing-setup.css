@@ -1,5 +1,5 @@
 /* 支払い方法を登録する（K-2010・billing-setup）。値は --k-* だけ。
-   ここに在るのは、並べ方の部品（features/V2/parts）に無い 3 つ：画面いっぱいの地・外枠なしの画面の枠の箱・縦に積んだ幅いっぱいの操作 */
+   ここに在るのは、並べ方の部品（features/V2/parts）に無い 4 つ：画面いっぱいの地・外枠なしの画面の枠の箱・縦に積んだ幅いっぱいの操作・欄の並び */
 
 /* 画面いっぱいの地：真ん中の細い箱（Center）と同じ地の色を、画面の左右と下まで敷く（色の境目が四角く見えない） */
 .k-v2bs-page {
@@ -25,4 +25,18 @@
 }
 .k-v2bs-acts > .k-btn {
   justify-content: center;
+}
+/* 欄の並び（カードの欄・請求書の宛先）：縦に積む。本体の「請求先を変える」の小窓（k-ub-form）と同じ間 */
+.k-v2bs-form {
+  display: grid;
+  gap: var(--k-s-md);
+  min-width: 0;
+}
+/* 有効期限とセキュリティコードは横に 2 つ（幅は半分ずつ・縮んでもはみ出さない） */
+.k-v2bs-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--k-s-md);
+  align-items: start;
+  min-width: 0;
 }
