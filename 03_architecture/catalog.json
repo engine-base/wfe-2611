@@ -6,7 +6,7 @@
  ],
  "counts": {
   "api": 376,
-  "api_built": 336,
+  "api_built": 337,
   "api_only_later_phase": 20,
   "legacy_routes": 16,
   "db": 174,
@@ -2610,7 +2610,7 @@
    "tables": [
     "members"
    ],
-   "status": "契約だけ（501）",
+   "status": "作った",
    "owner_tickets": []
   },
   {

@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 376（作った 336・後のフェーズの行為だけ 20）・前の道すじ 16・表 174・画面の部品 30・共通の処理 13・エラー 542・部品 85・設定 53
+API 376（作った 337・後のフェーズの行為だけ 20）・前の道すじ 16・表 174・画面の部品 30・共通の処理 13・エラー 542・部品 85・設定 53
 
 ## 共通の処理
 
@@ -212,7 +212,7 @@ API 376（作った 336・後のフェーズの行為だけ 20）・前の道す
 | `updateMe` | PATCH /api/v1/me | 更新（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-70,K-833 |
 | `listMyAiConnections` | GET /api/v1/me/ai-connections | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1524 |
 | `revokeMyAiConnection` | DELETE /api/v1/me/ai-connections/:id | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1524 |
-| `getMyAiLinks` | GET /api/v1/me/ai-links | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 契約だけ（501） |  |
+| `getMyAiLinks` | GET /api/v1/me/ai-links | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
 | `removeChatgptLink` | DELETE /api/v1/me/ai-links/chatgpt | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
 | `finishChatgptLink` | POST /api/v1/me/ai-links/chatgpt/finish | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
 | `startChatgptLink` | POST /api/v1/me/ai-links/chatgpt/start | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
