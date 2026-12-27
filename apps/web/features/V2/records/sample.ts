@@ -1,19 +1,53 @@
 // 台帳 /records の仮の値（K-2004）。会社は ENGINE BASE・見ている人は 高本 聖斗（R2）。取引先の名前は作り物。
 //   つじつま：案件 6 件・金額の合計 9,476,000 円（金額が未定の 1 件を除く）・止まっている 2 件・高本の担当 4 件・佐藤の担当 2 件。
+//   台帳はグループ（部署）ごとに持つ：営業＝案件（リード〜失注）・受託開発＝制作の進み（要件〜納品）・経理＝請求（請求前〜入金）・会社の全部＝問い合わせ。
+//     前の 1 本（引合・提案・受注・制作中・納品・請求・入金）を、グループごとの 3 つの台帳に割り直した。受注した 3 件が受託開発の台帳に並ぶ。
+import type { LedgerGroup, LedgerSet } from "./ledgers";
 import type { RecordsRow, RecordsStage, RecordsViewProps } from "./views";
 
 const TAKAMOTO = { id: "taka", name: "高本 聖斗" };
 const SATO = { id: "sato", name: "佐藤 花子" };
 
-/** 台帳「案件」の段階（台帳の形で決めた並びと色。台帳の形の画面 ledger-def/sample.ts も同じ物を読む） */
+/** グループ（左のメニューの グループ と同じ名前・同じ色の鍵） */
+export const GROUP_SALES: LedgerGroup = { id: "eg", name: "営業", color: "teal" };
+export const GROUP_DEV: LedgerGroup = { id: "jd", name: "受託開発", color: "plum" };
+export const GROUP_ACCT: LedgerGroup = { id: "kr", name: "経理", color: "amber" };
+
+/** 営業の台帳「案件」の段階（台帳の形で決めた並びと色。台帳の形の画面 ledger-def/sample.ts も同じ物を読む） */
 export const DEAL_STAGES: readonly RecordsStage[] = [
-  { name: "引合", color: "gray" },
-  { name: "提案", color: "indigo" },
-  { name: "受注", color: "blue" },
+  { name: "リード", color: "gray" },
+  { name: "商談", color: "indigo" },
+  { name: "提案", color: "violet" },
+  { name: "受注", color: "green", done: true },
+  { name: "失注", color: "red", done: true },
+];
+/** 受託開発の台帳「制作の進み」の段階 */
+export const BUILD_STAGES: readonly RecordsStage[] = [
+  { name: "要件", color: "gray" },
+  { name: "設計", color: "blue" },
   { name: "制作中", color: "violet" },
-  { name: "納品", color: "teal" },
-  { name: "請求", color: "orange" },
+  { name: "検収", color: "orange" },
+  { name: "納品", color: "green", done: true },
+];
+/** 経理の台帳「請求」の段階 */
+export const INVOICE_STAGES: readonly RecordsStage[] = [
+  { name: "請求前", color: "gray" },
+  { name: "請求済み", color: "orange" },
   { name: "入金", color: "green", done: true },
+];
+/** 会社の全部で使う台帳「問い合わせ」の段階 */
+export const INQUIRY_STAGES: readonly RecordsStage[] = [
+  { name: "受付", color: "gray" },
+  { name: "対応中", color: "blue" },
+  { name: "完了", color: "green", done: true },
+];
+
+/** この会社の台帳（グループごとの組）。台帳の画面の選ぶ箱と、台帳の形の画面が同じ物を読む */
+export const LEDGER_SETS: readonly LedgerSet[] = [
+  { group: GROUP_SALES, ledgers: [{ id: "deals", name: "案件", count: 6, stages: DEAL_STAGES }] },
+  { group: GROUP_DEV, ledgers: [{ id: "builds", name: "制作の進み", count: 3, stages: BUILD_STAGES }] },
+  { group: GROUP_ACCT, ledgers: [{ id: "invoices", name: "請求", count: 3, stages: INVOICE_STAGES }] },
+  { ledgers: [{ id: "inquiries", name: "問い合わせ", count: 4, stages: INQUIRY_STAGES }] },
 ];
 
 const DEALS: readonly RecordsRow[] = [
@@ -42,7 +76,7 @@ const DEALS: readonly RecordsRow[] = [
     id: "deal-kitayama",
     title: "北山大学 画像解析",
     sub: "北山大学",
-    stage: "制作中",
+    stage: "受注",
     owner: TAKAMOTO,
     amount: "2,670,000",
     mine: true,
@@ -52,7 +86,7 @@ const DEALS: readonly RecordsRow[] = [
     id: "deal-hikari",
     title: "ひかり亭 テーブル注文",
     sub: "ひかり亭",
-    stage: "引合",
+    stage: "リード",
     owner: TAKAMOTO,
     mine: true,
     cells: {},
@@ -61,7 +95,7 @@ const DEALS: readonly RecordsRow[] = [
     id: "deal-sakura",
     title: "さくら工務店 コーポレートサイト",
     sub: "さくら工務店",
-    stage: "制作中",
+    stage: "受注",
     owner: SATO,
     amount: "480,000",
     cells: { amount: "480,000" },
@@ -78,9 +112,12 @@ const DEALS: readonly RecordsRow[] = [
   },
 ];
 
-/** R1・R2：案件の台帳（カンバンが最初） */
+/** R1・R2：営業の台帳「案件」（カンバンが最初） */
 export const RECORDS: RecordsViewProps = {
   ledgerName: "案件",
+  ledgerId: "deals",
+  group: GROUP_SALES,
+  ledgerSets: LEDGER_SETS,
   summary: "6 件・見込みの合計 9,476,000 円",
   stages: DEAL_STAGES,
   columns: [
@@ -99,15 +136,14 @@ export const RECORDS: RecordsViewProps = {
   },
 };
 
-/** 別の台帳：請求（形が違うだけで同じ画面） */
+/** 別の台帳：経理の「請求」（形が違うだけで同じ画面） */
 export const INVOICES: RecordsViewProps = {
   ledgerName: "請求",
+  ledgerId: "invoices",
+  group: GROUP_ACCT,
+  ledgerSets: LEDGER_SETS,
   summary: "3 件・入金待ち 3,161,000 円",
-  stages: [
-    { name: "送付済", color: "blue" },
-    { name: "入金待ち", color: "orange" },
-    { name: "入金", color: "green", done: true },
-  ],
+  stages: INVOICE_STAGES,
   columns: [
     { key: "deal", label: "案件" },
     { key: "amount", label: "金額", num: true },
@@ -117,13 +153,13 @@ export const INVOICES: RecordsViewProps = {
     {
       id: "inv-0027",
       title: "INV-0027",
-      stage: "送付済",
+      stage: "請求済み",
       cells: { deal: "あおば商店 オンライン抽選", amount: "1,826,000", due: "10/31" },
     },
     {
       id: "inv-0026",
       title: "INV-0026",
-      stage: "入金待ち",
+      stage: "請求済み",
       cells: { deal: "北山大学 画像解析（中間）", amount: "1,335,000", due: "9/30" },
     },
     {
@@ -138,7 +174,58 @@ export const INVOICES: RecordsViewProps = {
   showStuck: false,
   canEdit: true,
   canSwitch: true,
-  footNote: "台帳ごとに画面は作りません。形（項目・段階）が違うだけで、同じ画面です。",
+  footNote: "台帳ごとに画面は作りません。グループの台帳ごとに形（項目・段階）が違うだけで、同じ画面です。",
+};
+
+/** 別のグループの台帳：受託開発の「制作の進み」（段階の名前が営業の案件と違う。受注した 3 件が並ぶ） */
+export const BUILDS: RecordsViewProps = {
+  ledgerName: "制作の進み",
+  ledgerId: "builds",
+  group: GROUP_DEV,
+  ledgerSets: LEDGER_SETS,
+  summary: "3 件・今月の納期 1 件",
+  stages: BUILD_STAGES,
+  columns: [
+    { key: "due", label: "納期", num: true },
+    { key: "owner", label: "担当" },
+  ],
+  rows: [
+    {
+      id: "build-aoba",
+      title: "あおば商店 オンライン抽選",
+      sub: "あおば商店",
+      stage: "設計",
+      owner: TAKAMOTO,
+      line: "納期 11/28",
+      mine: true,
+      cells: { due: "11/28" },
+    },
+    {
+      id: "build-kitayama",
+      title: "北山大学 画像解析",
+      sub: "北山大学",
+      stage: "制作中",
+      owner: TAKAMOTO,
+      line: "納期 10/31",
+      mine: true,
+      cells: { due: "10/31" },
+    },
+    {
+      id: "build-sakura",
+      title: "さくら工務店 コーポレートサイト",
+      sub: "さくら工務店",
+      stage: "検収",
+      owner: SATO,
+      line: "納期 9/19",
+      stuckDays: 8,
+      cells: { due: "9/19" },
+    },
+  ],
+  layouts: ["board", "list"],
+  filters: ["all", "stuck", "mine"],
+  showStuck: true,
+  canEdit: true,
+  canSwitch: true,
 };
 
 /** R3：自分の担当だけ（佐藤 花子が見た形） */
@@ -156,6 +243,7 @@ export const MEMBER: RecordsViewProps = {
 /** R4：渡された範囲だけ・閲覧のみ・金額は出ない */
 export const GUEST: RecordsViewProps = {
   ledgerName: "案件",
+  group: GROUP_SALES,
   summary: "共有された 2 件",
   stages: DEAL_STAGES,
   columns: [
@@ -172,7 +260,7 @@ export const GUEST: RecordsViewProps = {
     {
       id: "deal-aoba",
       title: "あおば商店 オンライン抽選",
-      stage: "制作中",
+      stage: "受注",
       cells: { next: "9/30 試しの版を公開", updated: "9/14" },
     },
   ],
@@ -191,7 +279,7 @@ export const EMPTY: RecordsViewProps = {
   rows: [],
   empty: {
     title: "まだ案件がありません",
-    text: "案件・請求・問い合わせを工程のカンバンか一覧で見て、止まっているものを見つける画面です。最初の 1 件が入るとここに並びます。",
+    text: "グループごとの台帳を工程のカンバンか一覧で見て、止まっているものを見つける画面です。最初の 1 件が入るとここに並びます。",
   },
 };
 

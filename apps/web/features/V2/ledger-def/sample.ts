@@ -1,15 +1,14 @@
 // 台帳の形 /settings/ledgers の仮の値（K-2004）。会社は ENGINE BASE。
-//   つじつま：台帳「案件」は 6 件・「請求」は 3 件（台帳の画面 records/sample.ts と同じ数）・段階 7 つ・項目 7 つ。
-import { DEAL_STAGES } from "@/features/V2/records/sample";
+//   つじつま：台帳はグループごと（営業＝案件 6 件・受託開発＝制作の進み 3 件・経理＝請求 3 件・会社の全部＝問い合わせ 4 件。台帳の画面 records/sample.ts と同じ物）。
+//     営業の案件は段階 5 つ・項目 7 つ。受託開発の制作の進みは段階 5 つ・項目 5 つ（段階の名前が違う）。
+import { LEDGER_SETS } from "@/features/V2/records/sample";
 import type { LedgerDefViewProps } from "./views";
 
+/** 営業の台帳「案件」の形 */
 export const LEDGER_DEF: LedgerDefViewProps = {
-  ledgers: [
-    { id: "deals", name: "案件", count: 6 },
-    { id: "invoices", name: "請求", count: 3 },
-  ],
+  sets: LEDGER_SETS,
+  group: "eg",
   current: "deals",
-  stages: DEAL_STAGES,
   fields: [
     { id: "name", name: "案件名", type: "文字", required: true },
     { id: "customer", name: "顧客", type: "文字", required: true },
@@ -25,7 +24,34 @@ export const LEDGER_DEF: LedgerDefViewProps = {
   },
 };
 
+/** 別のグループ：受託開発の台帳「制作の進み」の形（段階の名前が営業の案件と違う） */
+export const LEDGER_DEF_DEV: LedgerDefViewProps = {
+  sets: LEDGER_SETS,
+  group: "jd",
+  current: "builds",
+  fields: [
+    { id: "name", name: "案件名", type: "文字", required: true },
+    { id: "customer", name: "顧客", type: "文字", required: true },
+    { id: "due", name: "納期", type: "日付", required: true },
+    { id: "owner", name: "担当", type: "メンバー", required: true },
+    { id: "repo", name: "置き場", type: "リンク", required: false },
+  ],
+};
+
+/** 会社の全部で使う台帳「問い合わせ」の形（グループにひも付けない） */
+export const LEDGER_DEF_ALL: LedgerDefViewProps = {
+  sets: LEDGER_SETS,
+  group: "all",
+  current: "inquiries",
+  fields: [
+    { id: "title", name: "件名", type: "文字", required: true },
+    { id: "from", name: "相手", type: "文字", required: true },
+    { id: "received", name: "受けた日", type: "日付", required: true },
+    { id: "owner", name: "担当", type: "メンバー", required: false },
+  ],
+};
+
 /** 台帳が 1 つも無い会社 */
-export const EMPTY: LedgerDefViewProps = { ledgers: [], stages: [], fields: [] };
+export const EMPTY: LedgerDefViewProps = { sets: [], fields: [] };
 
 export const REPAIR_HREF = "/automations/auto-01/repair";

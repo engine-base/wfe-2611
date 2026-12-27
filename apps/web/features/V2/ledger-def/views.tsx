@@ -1,25 +1,22 @@
 "use client";
 // 台帳の形 /settings/ledgers（K-2004・下絵）。見た目だけ（口を呼ばない）。この会社の台帳の項目と段階を決める。
 //   台帳ごとに画面は作らない（D-039）・台帳は「計算しないが、結果は持つ」（D-038）。
-//   台帳の切り替えは下線つきのタブ（ほかの画面の見え方の切り替えと同じ部品 Tabs）。「台帳を足す」は見出しの右。
+//   一番上で「どのグループの台帳か」を選ぶ（本番の選ぶ欄 KSelect・グループは色のタグ）。グループにひも付けない「会社の全部で使う台帳」も選べる。
+//   その下に、選んだグループが持つ台帳のタブ（ほかの画面の見え方の切り替えと同じ部品 Tabs）。「台帳を足す」は見出しの右。
+//   段階は 1 行ずつ：つまみ（並べ替える）・色のタグ・名前を変える・消す。下に「段階を足す」。段階の名前はグループの台帳ごとに違う（右の箱に全部の台帳の段階を並べて見せる）。
 //   「追加項目を足す」は項目の表の上の帯の右（表の下の端にくっつく位置には置かない）。
-//   段階は色のタグ（台帳のカンバンの列の頭・表の段階と同じ物）。項目の表はチケットの一覧と同じ表（features/V2/list-table.tsx・探す欄と必須の札つき）。
-import { Bot, Check, Plus, X } from "lucide-react";
-import { Button, Callout, ColorTag, Empty, NoAccess, PageBody } from "@/components/k";
-import { PageHeader, Section, Tabs, TextLink } from "@/components/k";
-import { Card, Note, Split, Stack, Text } from "@/features/V2/parts";
+//   段階の札は色のタグ（台帳のカンバンの列の頭・表の段階と同じ物）。項目の表はチケットの一覧と同じ表（features/V2/list-table.tsx・探す欄と必須の札つき）。
+import { Bot, Check, GripVertical, Pencil, Plus, X } from "lucide-react";
+import { Button, Callout, ColorTag, Empty, KSelect, NoAccess, PageBody } from "@/components/k";
+import { PageHeader, Row, Section, Tabs, TextLink, type KOption } from "@/components/k";
+import { Card, Item, List, Note, Split, Stack, Text } from "@/features/V2/parts";
 import { HeadActs } from "@/features/V2/head-acts";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
-import { type RecordsStage } from "@/features/V2/records/views";
+import { GroupTag, setKey, setName } from "@/features/V2/records/ledgers";
+import { type LedgerSet, type RecordsStage } from "@/features/V2/records/ledgers";
 import "./ledger-def.css";
 import "@/features/V2/list-roomy.css";
 
-export interface LedgerChoice {
-  id: string;
-  name: string;
-  /** その台帳に入っている件数 */
-  count: number;
-}
 export interface LedgerField {
   id: string;
   name: string;
@@ -29,12 +26,12 @@ export interface LedgerField {
 }
 
 export interface LedgerDefViewProps {
-  /** この会社の台帳。0 個なら空の形 */
-  ledgers: readonly LedgerChoice[];
-  /** いま形を見ている台帳の id */
+  /** この会社の台帳（グループごとの組。group の無い組＝会社の全部で使う台帳）。台帳が 0 個なら空の形 */
+  sets: readonly LedgerSet[];
+  /** いま選んでいるグループの鍵（グループの id・会社の全部は "all"）。無ければ最初の組 */
+  group?: string;
+  /** いま形を見ている台帳の id（無ければ、選んだグループの最初の台帳）。段階の並びはその台帳の物を出す */
   current?: string;
-  /** 段階の並び（名前と色。台帳のカンバンの列になる） */
-  stages: readonly RecordsStage[];
   fields: readonly LedgerField[];
   /** 項目を足した時に、自分のAI が言うこと */
   advice?: { ai: string; text: string };
@@ -45,23 +42,86 @@ export interface LedgerDefViewProps {
   onAskManager?: () => void;
 }
 
-const SUB = "台帳ごとの段階（カンバンの列）と項目（表の列）を決める所です。台帳ごとに画面は作りません";
+const SUB =
+  "グループ（部署）ごとの台帳の、段階（カンバンの列）と項目（表の列）を決める所です。台帳ごとに画面は作りません";
 
+/** 段階の並び：1 行ずつ（つまみで並べ替える・色のタグ・名前を変える・消す）。下に「段階を足す」 */
 function Stages({ stages }: { stages: readonly RecordsStage[] }) {
   return (
-    <ul className="k-v2ld-stages" aria-label="段階の並び">
-      {stages.map((s) => (
-        <li key={s.name} className="k-v2ld-stage">
-          <ColorTag color={s.color}>{s.name}</ColorTag>
-          <Button variant="ghost" size="sm" aria-label={`段階「${s.name}」を消す`} icon={<X size={16} />} />
-        </li>
-      ))}
-      <li>
+    <div className="k-v2ld-stages">
+      <List label="段階の並び">
+        {stages.map((s, i) => (
+          <Item
+            key={s.name}
+            lead={
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`段階「${s.name}」をつかんで並べ替える`}
+                icon={<GripVertical size={16} />}
+              />
+            }
+            title={<ColorTag color={s.color}>{s.name}</ColorTag>}
+            note={s.done ? `${i + 1} 番目・終わりの段階` : `${i + 1} 番目`}
+            side={
+              <Row>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`段階「${s.name}」の名前を変える`}
+                  icon={<Pencil size={16} />}
+                />
+                <Button variant="ghost" size="sm" aria-label={`段階「${s.name}」を消す`} icon={<X size={16} />} />
+              </Row>
+            }
+          />
+        ))}
+      </List>
+      <Row>
         <Button variant="outlined" size="sm" icon={<Plus size={16} />}>
           段階を足す
         </Button>
-      </li>
-    </ul>
+      </Row>
+    </div>
+  );
+}
+
+/** 一番上の「どのグループの台帳か」の選び肢：グループは色のタグ・会社の全部で使う台帳は字 */
+function groupOptions(sets: readonly LedgerSet[]): KOption[] {
+  return sets.map((s) => ({
+    value: setKey(s),
+    label: setName(s.group),
+    look: s.group
+      ? { kind: "group", name: s.group.name, color: s.group.color }
+      : { kind: "plain", name: "会社の全部で使う台帳", sub: "グループにひも付けない" },
+  }));
+}
+
+/** 右の箱：全部の台帳の段階を、グループごとに並べる（段階の名前がグループごとに違う事が見える） */
+function StagesByGroup({ sets, currentId }: { sets: readonly LedgerSet[]; currentId: string }) {
+  return (
+    <Card title="グループごとの段階">
+      <Note>段階の名前と並びは、グループの台帳ごとに決めます。</Note>
+      <ul className="k-v2ld-all" aria-label="グループごとの台帳と段階">
+        {sets.flatMap((s) =>
+          s.ledgers.map((l) => (
+            <li key={l.id} className="k-v2ld-all-row" aria-current={l.id === currentId ? "true" : undefined}>
+              <span className="k-v2ld-all-head">
+                <GroupTag group={s.group} size="sm" />
+                <span className="k-v2ld-all-name">{l.name}</span>
+              </span>
+              <span className="k-v2ld-all-stages">
+                {l.stages.map((st) => (
+                  <ColorTag key={st.name} color={st.color} size="sm">
+                    {st.name}
+                  </ColorTag>
+                ))}
+              </span>
+            </li>
+          )),
+        )}
+      </ul>
+    </Card>
   );
 }
 
@@ -117,7 +177,8 @@ function Fields({ fields }: { fields: readonly LedgerField[] }) {
 }
 
 export function LedgerDefView(p: LedgerDefViewProps) {
-  const cur = p.ledgers.find((l) => l.id === p.current) ?? p.ledgers[0];
+  const set = p.sets.find((s) => setKey(s) === p.group) ?? p.sets[0];
+  const cur = set?.ledgers.find((l) => l.id === p.current) ?? set?.ledgers[0];
 
   if (p.forbidden) {
     return (
@@ -127,12 +188,12 @@ export function LedgerDefView(p: LedgerDefViewProps) {
       </PageBody>
     );
   }
-  if (!cur) {
+  if (!set || !cur) {
     return (
       <PageBody labelledBy="ledger-def-title">
         <PageHeader id="ledger-def-title" title="台帳の形" sub={SUB} />
         <Empty title="まだ台帳がありません" action={<Button icon={<Plus size={16} />}>台帳を足す</Button>}>
-          案件・請求・問い合わせのように、この会社で追いかけたいものを台帳にします。最初の台帳を足すと、ここで項目と段階を決められます。
+          営業の案件・受託開発の制作の進み・経理の請求のように、グループ（部署）ごとに追いかけたいものを台帳にします。最初の台帳を足すと、ここで項目と段階を決められます。
         </Empty>
       </PageBody>
     );
@@ -143,8 +204,8 @@ export function LedgerDefView(p: LedgerDefViewProps) {
         <>
           {/* 左の最初の区画：見出しの上の余白を取らない（右の箱と頭をそろえる・ledger-def.css） */}
           <div className="k-v2ld-first">
-            <Section title={`台帳「${cur.name}」の段階`}>
-              <Stages stages={p.stages} />
+            <Section title={`${setName(set.group)}の台帳「${cur.name}」の段階`}>
+              <Stages stages={cur.stages} />
             </Section>
           </div>
           <Section title="項目">
@@ -156,9 +217,10 @@ export function LedgerDefView(p: LedgerDefViewProps) {
         <>
           <Card title="既存への影響">
             <Text>
-              {`台帳「${cur.name}」には ${cur.count} 件あります。項目を消すと値も消えます。段階を消すと、その段階にある分は「未設定」になります。`}
+              {`${setName(set.group)}の台帳「${cur.name}」には ${cur.count} 件あります。項目を消すと値も消えます。段階を消すと、その段階にある分は「未設定」になります。ほかのグループの台帳は変わりません。`}
             </Text>
           </Card>
+          <StagesByGroup sets={p.sets} currentId={cur.id} />
           {p.advice && !p.aiStopped ? (
             <Card
               tone="ai"
@@ -204,10 +266,19 @@ export function LedgerDefView(p: LedgerDefViewProps) {
             <TextLink href={p.aiStopped.repairHref}>止まっているものを直す</TextLink>
           </Callout>
         ) : null}
+        <div className="k-v2ld-group">
+          <KSelect
+            label="どのグループの台帳か"
+            name="ledger-group"
+            options={groupOptions(p.sets)}
+            value={setKey(set)}
+            description="台帳はグループ（部署）ごとに持てます。グループにひも付けない「会社の全部で使う台帳」も選べます。"
+          />
+        </div>
         <Tabs
-          label="形を見る台帳"
+          label={`${setName(set.group)}の台帳`}
           value={cur.id}
-          items={p.ledgers.map((l) => ({
+          items={set.ledgers.map((l) => ({
             value: l.id,
             label: `${l.name} ${l.count} 件`,
             panel: l.id === cur.id ? body : null,

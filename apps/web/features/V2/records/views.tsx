@@ -1,12 +1,15 @@
 "use client";
 // 台帳 /records（K-2004・下絵）。見た目だけ（口を呼ばない）。台帳ごとに画面を作らない（D-039）：
-//   列（columns）と段階（stages）は台帳の形から渡され、同じ部品が 案件・請求・問い合わせ を描く。
+//   列（columns）と段階（stages）は台帳の形から渡され、同じ部品が 営業の案件・受託開発の制作の進み・経理の請求 を描く。
+//   台帳はグループ（部署）ごとに持つ：題の帯の「台帳を切り替える」はグループごとにまとまった選ぶ箱（本番の Menu）。
+//     いま見ている台帳は、押す物の中に「グループの札 › 台帳の名前」で出す（切り替えられない人には札と字だけ）。段階の名前は台帳ごとに違う。
 //   カンバン：タスクと同じ部品（features/V2/kanban.tsx の Kanban）。列は台帳の形の段階の並びから描く。
 //   リスト：チケットの一覧と同じ表（features/V2/list-table.tsx）。段階は色のタグ。表の上に検索条件の帯（探す欄・絞り込みの札・段階の札）。
 //   その場の切り替え（探す言葉・札・カンバン／リスト）だけ持つ。
 import { useState } from "react";
-import { Bot, ChevronDown, Plus } from "lucide-react";
+import { Bot, Check, ChevronDown, Plus } from "lucide-react";
 import { Badge, Button, Callout, ColorTag, Empty, PageBody } from "@/components/k";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/k";
 import { PageHeader, PersonName, Row, Tabs, TextLink } from "@/components/k";
 import { type ColorKey } from "@/components/k";
 import { HeadActs } from "@/features/V2/head-acts";
@@ -14,6 +17,8 @@ import { Kanban, type KanbanCardData } from "@/features/V2/kanban";
 import { Card, Note, Text } from "@/features/V2/parts";
 import { LIST_ALL, ListBand, ListTable, RowTitle, listNone, useListFilter } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup } from "@/features/V2/list-table";
+import { GroupTag, LedgerNow, setKey, setName } from "./ledgers";
+import { type LedgerGroup, type LedgerSet, type RecordsStage } from "./ledgers";
 import "./records.css";
 import "@/features/V2/list-roomy.css";
 
@@ -21,12 +26,7 @@ export interface RecordsPerson {
   id: string;
   name: string;
 }
-/** 台帳の形の段階 1 つ（名前・色の鍵・終わりの段か）。カンバンの列と、表の色のタグになる */
-export interface RecordsStage {
-  name: string;
-  color: ColorKey;
-  done?: boolean;
-}
+export type { RecordsStage } from "./ledgers";
 /** 台帳の形から来る列（題と段階の列は部品が出す） */
 export interface RecordsColumn {
   /** owner は担当の人（row.owner）を出す。ほかは row.cells[key] の字 */
@@ -43,6 +43,8 @@ export interface RecordsRow {
   owner?: RecordsPerson;
   /** カンバンのカードに出す金額の字 */
   amount?: string;
+  /** カンバンのカードの題名の下の 1 行（金額でない台帳：納期・期日 など）。在れば金額より先に出す */
+  line?: string;
   /** 段階が動いていない日数（7 日以上だけ渡す） */
   stuckDays?: number;
   /** 見ている人の担当か */
@@ -53,8 +55,16 @@ export type RecordsFilter = "all" | "stuck" | "mine";
 export type RecordsLayout = "board" | "list";
 
 export interface RecordsViewProps {
-  /** 台帳の名前（案件・請求・問い合わせ） */
+  /** 台帳の名前（案件・制作の進み・請求） */
   ledgerName: string;
+  /** いま見ている台帳の id（選ぶ箱の、選んでいる行） */
+  ledgerId?: string;
+  /** この台帳を持つグループ（部署）。無ければ会社の全部で使う台帳 */
+  group?: LedgerGroup;
+  /** 切り替えられる台帳（グループごとの組）。canSwitch の時に選ぶ箱に出す */
+  ledgerSets?: readonly LedgerSet[];
+  /** 渡すと「台帳を切り替える」の箱が開いた形 */
+  switchOpen?: boolean;
   /** 帯の下の要約（件数・合計） */
   summary: string;
   stages: readonly RecordsStage[];
@@ -84,7 +94,7 @@ export interface RecordsViewProps {
   empty?: { title: string; text: string };
 }
 
-const SUB = "案件・請求・問い合わせを工程で追い、止まっているものを見つけて次の一手を配る所です";
+const SUB = "グループ（部署）ごとの台帳を工程で追い、止まっているものを見つけて次の一手を配る所です";
 const SHOW = "show";
 const STAGE = "stage";
 const FILTER_LABEL: Record<Exclude<RecordsFilter, "all">, string> = { stuck: "止まっている", mine: "自分の担当" };
@@ -128,7 +138,7 @@ function cardOf(r: RecordsRow): KanbanCardData {
     href: `/records/${r.id}`,
     ...(r.sub ? { number: r.sub } : {}),
     ...(r.owner ? { owner: r.owner } : {}),
-    ...(r.amount ? { line: `${r.amount} 円` } : {}),
+    ...(r.line ? { line: r.line } : r.amount ? { line: `${r.amount} 円` } : {}),
     ...(r.stuckDays !== undefined
       ? { alert: true, tags: [{ label: `${r.stuckDays}日 止まっている`, tone: "danger" as const }] }
       : {}),
@@ -189,8 +199,8 @@ function RecordsBody({ p }: { p: RecordsViewProps }) {
         cards={shown.map(cardOf)}
       />
       <Note>
-        列は台帳の形にある段階です。列を増やす・減らすのは「台帳の形を変える」から。赤い枠は 7
-        日以上止まっているものです。
+        列は台帳の形にある段階です。段階の名前と並びは、グループの台帳ごとに違います。列を増やす・減らすのは「台帳の形を変える」から。赤い枠は
+        7 日以上止まっているものです。
       </Note>
     </div>
   );
@@ -208,7 +218,7 @@ function RecordsBody({ p }: { p: RecordsViewProps }) {
   return (
     <>
       <ListBand searchLabel={searchLabel} band={band} />
-      <Note>{`${p.ledgerName}：${p.summary}`}</Note>
+      <Note>{`${setName(p.group)} › ${p.ledgerName}：${p.summary}`}</Note>
       {stuckOnly ? <Note>段階が 7 日以上動いていないものです。</Note> : null}
       {p.layouts.length > 1 ? (
         <Tabs
@@ -246,6 +256,38 @@ function RecordsBody({ p }: { p: RecordsViewProps }) {
   );
 }
 
+/** 「台帳を切り替える」：グループごとにまとまった選ぶ箱。押す物の中に、いま見ている台帳（グループの札 › 台帳の名前）を出す */
+function LedgerSwitch({ p, sets }: { p: RecordsViewProps; sets: readonly LedgerSet[] }) {
+  return (
+    <Menu defaultOpen={p.switchOpen ?? false}>
+      <MenuTrigger
+        className="k-btn k-v2rec-switch"
+        variant="outlined"
+        label={`台帳を切り替える（いま：${setName(p.group)}の${p.ledgerName}）`}
+      >
+        <LedgerNow group={p.group} name={p.ledgerName} />
+        <ChevronDown size={16} aria-hidden="true" />
+      </MenuTrigger>
+      <MenuPopup align="end" className="k-v2rec-pick">
+        {sets.map((s) => (
+          <div key={setKey(s)} className="k-v2rec-pick-set" role="group" aria-label={`${setName(s.group)}の台帳`}>
+            <div className="k-v2rec-pick-head">
+              <GroupTag group={s.group} size="sm" />
+            </div>
+            {s.ledgers.map((l) => (
+              <MenuItem key={l.id}>
+                <span className="k-v2rec-pick-name">{l.name}</span>
+                <span className="k-v2rec-pick-count">{`${l.count} 件`}</span>
+                {l.id === p.ledgerId ? <Check size={16} aria-label="いま見ている台帳" /> : null}
+              </MenuItem>
+            ))}
+          </div>
+        ))}
+      </MenuPopup>
+    </Menu>
+  );
+}
+
 export function RecordsView(p: RecordsViewProps) {
   const isEmpty = p.rows.length === 0;
   return (
@@ -257,11 +299,11 @@ export function RecordsView(p: RecordsViewProps) {
         actions={
           <HeadActs>
             {p.readOnly ? <Badge>閲覧のみ</Badge> : null}
-            {p.canSwitch ? (
-              <Button variant="outlined" icon={<ChevronDown size={16} />}>
-                {`台帳を切り替える（いま：${p.ledgerName}）`}
-              </Button>
-            ) : null}
+            {p.canSwitch && p.ledgerSets ? (
+              <LedgerSwitch p={p} sets={p.ledgerSets} />
+            ) : (
+              <LedgerNow group={p.group} name={p.ledgerName} />
+            )}
             {p.canEdit ? <TextLink href="/settings/ledgers">台帳の形を変える</TextLink> : null}
             {p.canEdit && !isEmpty ? <Button icon={<Plus size={16} />}>{`${p.ledgerName}を足す`}</Button> : null}
           </HeadActs>
