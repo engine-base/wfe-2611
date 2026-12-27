@@ -11,6 +11,7 @@ import type { TenantContext } from "@kaname/db/context";
 import type { ObjectStore } from "@kaname/storage";
 import { artifactRoutes } from "./artifacts.js";
 import { deleteConversation, newConversation, setConversation } from "./agent-ops.js";
+import { PROVIDER_NOT_READY, providerIn, providerReady, setConversationProvider } from "./agent-provider.js";
 import { badId, idList, idOf, idOrNull, isBridgeKeyShape, queryId } from "./ids.js";
 
 type Resolve = (h: Headers) => Promise<{ ctx: TenantContext } | null>;
@@ -91,9 +92,18 @@ export function agentRoutes(d: AgentDeps): Hono {
   app.post("/agent/conversations", async (c) => {
     const ctx = await me(c);
     if (!ctx) return NO(c);
-    const b = (await c.req.json().catch(() => ({}))) as { incognito?: unknown };
+    const b = (await c.req.json().catch(() => ({}))) as { incognito?: unknown; provider?: unknown };
+    // 動かす AI（K-1949）：送らなければ今までどおり。知らない値は 422・その PC で使えなければ作る前に 409
+    const provider = providerIn(b.provider);
+    if (provider === false) return bad(c, 422, "VALIDATION_FAILED", "選べない AI です", { field: "provider" });
+    const notReady = () => bad(c, PROVIDER_NOT_READY.status, PROVIDER_NOT_READY.code, PROVIDER_NOT_READY.message);
+    if (provider && !(await providerReady(d.appPool, ctx.userId!, provider))) return notReady();
     const id = await newConversation(d.appPool, ctx.userId!, b.incognito === true);
     if (!id) return NO(c);
+    if (provider && (await setConversationProvider(d.appPool, ctx.userId!, id, provider)) !== "ok") {
+      await deleteConversation(d.appPool, ctx.userId!, id); // 決められなかった会話は残さない
+      return notReady();
+    }
     return c.json({ data: { conversation_id: id } }, 201);
   });
   app.patch("/agent/conversations/:id", async (c) => {

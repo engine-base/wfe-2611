@@ -122,12 +122,15 @@ export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
     const browser =
       (await one<string | null>("select app.bridge_job_browser($1, $2) as v", [sid, job.job_id])) ?? "off";
     const talk_kind = await talkKindOf(sid, job);
+    // 動かす AI（K-1949）：会話の仕事は会話の提供元・ほかは claude。古い Bridge は読まない欄
+    const provider =
+      (await one<string | null>("select app.bridge_job_provider($1, $2) as v", [sid, job.job_id])) ?? "claude";
     // 会社のナレッジ（K-697）：取る瞬間のナレッジを、チケットの仕事は prompt・会話の仕事は決まりの後ろに足す。ログインの試しには足さない
     const canOpen = job.kind === "ticket" || Boolean(job.conversation_id);
     const loaded = job.kind === "login_check" ? undefined : await loadKnowledge(pool, sid, job.job_id);
     const knowledge = loaded === undefined ? "" : loaded === null ? null : renderKnowledgeSection(loaded, { canOpen });
     const extra = knowledgeExtras(job, knowledge, job.conversation_id ? AGENT_CONVENTIONS : null);
-    return { ...job, tool_token, prompt: extra.prompt, conventions: extra.conventions, browser, talk_kind };
+    return { ...job, tool_token, prompt: extra.prompt, conventions: extra.conventions, browser, talk_kind, provider };
   };
 
   return {

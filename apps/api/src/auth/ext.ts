@@ -15,6 +15,14 @@ import type { Repository } from "@kaname/db/repository";
 import type { SecretsGateway } from "@kaname/secrets";
 import type { ObjectStore } from "@kaname/storage";
 import { agentRoutes, jobOptions, jobOptionsIssue } from "./agent.js";
+import {
+  PROVIDER_LOCKED,
+  PROVIDER_NOT_READY,
+  inheritProvider,
+  providerIn,
+  providerReady,
+  setConversationProvider,
+} from "./agent-provider.js";
 import { badId, idOrNull, isBridgeKeyShape, queryId } from "./ids.js";
 import { agentStreamRoutes } from "./agent-stream.js";
 import type { MemberHub } from "@kaname/db/listen";
@@ -246,6 +254,11 @@ export function authExt(d: AuthExtDeps): Hono {
     if (issue) return badId(c, issue, issue === "quote" ? "object" : "uuid");
     const text = (b.text ?? "").trim();
     if (!text) return bad(c, 422, "VALIDATION_FAILED", "言うことが空です", { field: "text" });
+    // 動かす AI（K-1949）：送らなければ今までどおり。知らない値は 422・その PC で使えなければ会話を作る前に 409
+    const provider = providerIn(b["provider"]);
+    if (provider === false) return bad(c, 422, "VALIDATION_FAILED", "選べない AI です", { field: "provider" });
+    if (provider && !(await providerReady(d.appPool, ses.ctx.userId, provider)))
+      return bad(c, PROVIDER_NOT_READY.status, PROVIDER_NOT_READY.code, PROVIDER_NOT_READY.message);
     // どこで話しかけられたか（D-103）：会話は同じ 1 本で、自分のAI に渡す指示にだけ前置きする。会話に出す言葉は本人が書いたまま
     const one = (v: unknown, n: number): string =>
       String(v ?? "")
@@ -276,6 +289,13 @@ export function authExt(d: AuthExtDeps): Hono {
     if (!cv)
       return bad(c, 404, "CONVERSATION_NOT_FOUND", "この会話はありません（消したか、あなたの会話ではありません）");
     const convId = cv.conv_id;
+    // 送り直しで分かれた会話は、元の会話の AI を写す。選んだ AI は、仕事がまだ無い会話にだけ決められる
+    if (branchFrom) await inheritProvider(d.appPool, ses.ctx.userId, convId);
+    if (provider) {
+      const set = await setConversationProvider(d.appPool, ses.ctx.userId, convId, provider);
+      if (set === "locked") return bad(c, PROVIDER_LOCKED.status, PROVIDER_LOCKED.code, PROVIDER_LOCKED.message);
+      if (set !== "ok") return bad(c, PROVIDER_NOT_READY.status, PROVIDER_NOT_READY.code, PROVIDER_NOT_READY.message);
+    }
     // 直して送り直す（D-104.17）：新しいセッションなので、写したやりとりを短くまとめて自分のAI に添える（無いと何の続きか分からない）
     let earlier = "";
     if (branchFrom) {
