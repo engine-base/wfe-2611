@@ -5,6 +5,7 @@
 //   木・ページの箱・ページを読む形は本体のナレッジの部品そのもの（features/F9/knowledge の KnowledgeLayout・PageView）。
 //   案は「自分」の棚の下書きのページとして木に並ぶ（本体の下書きの印）。確かめて「ナレッジに入れる」で下書きの印が取れる（新しい別の流れは作らない）。
 //   「読んだ結果（確認待ち）」「取り込み済み」の表は、前の取り込みの画面の表をチケットの一覧と同じ表（features/V2/list-table.tsx）で移した物
+import { onClosed } from "@/features/V2/soon";
 import { FileUp, Upload, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Doc } from "@kaname/contracts";
@@ -300,9 +301,7 @@ export function ImportDialog(p: ImportDialogProps) {
   return (
     <Dialog
       open
-      onOpenChange={(o) => {
-        if (!o) p.onClose();
-      }}
+      onOpenChange={onClosed(p.onClose)}
       size="connect"
       title="取り込む"
       subtitle={`ファイルを入れると、${p.ai}が読んでナレッジのページの案を出します`}

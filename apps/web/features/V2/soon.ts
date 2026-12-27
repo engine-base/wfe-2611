@@ -5,3 +5,8 @@ export const soon = (name: string) => ({ "aria-disabled": true, tabIndex: -1, ti
 /** 下絵の中の行き先：v2 で作る画面（本体の道がまだ無い）は、その画面の下絵の道へ */
 export const mockHref = (screen: string, state?: string): string =>
   `/dev/mock/v2/v2-${screen}${state ? `?state=${state}` : ""}`;
+
+/** 小窓の閉じる口：Dialog の onOpenChange に渡す（閉じた時だけ close を呼ぶ） */
+export const onClosed = (close: () => void) => (open: boolean) => {
+  if (!open) close();
+};

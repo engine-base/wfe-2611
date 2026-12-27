@@ -3,6 +3,7 @@
 //   入れられるのは顧客リスト（CSV・Excel）だけ。1 入れる → 2 どの台帳に入れるか（いま見ている台帳が最初から選ばれている）
 //   → 3 台帳の下書き（自分のAI が読んだ案。同じ会社の行をまとめる）→「台帳に入れる」で行が増える。人が押すまで台帳には入らない。
 //   ほかのファイル（請求書・提案書・メール・画像）はナレッジの「取り込む」から入れる（決める人 2026-12-27）
+import { onClosed } from "@/features/V2/soon";
 import { Bot } from "lucide-react";
 import { Button, Dialog, Select, TextLink } from "@/components/k";
 import { DropZone } from "@/features/V2/drop-zone";
@@ -134,9 +135,7 @@ export function ListImportDialog(p: ListImportProps) {
   return (
     <Dialog
       open
-      onOpenChange={(o) => {
-        if (!o) p.onClose();
-      }}
+      onOpenChange={onClosed(p.onClose)}
       size="connect"
       title="リストを取り込む"
       subtitle="顧客リストを台帳の下書きにして、確かめてから入れます"
