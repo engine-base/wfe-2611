@@ -31,6 +31,17 @@ const ME_HREFS: Partial<Record<MeSubKey, string>> = { notices: mockHref("notices
 const meExtra = (screen: string): MeSubExtra[] =>
   Object.entries(ME_SCREENS).map(([id, e]) => ({ ...e, href: `/dev/mock/v2/v2-${id}`, current: id === screen }));
 
+/** 左のメニューに自分の行が無い画面：本番で置く場所の行を「いまの場所」にする（題・パンくず・左のメニューを食い違わせない・決める人 2026-12-27）。
+ *  本番の項目（Shell）：チケットのくり返し＝チケット／スキル・会話のスレッド＝（名前）のAI／ナレッジの作成でアップロード＝ナレッジ */
+const SHELL_HERE: Record<string, string> = {
+  "ticket-repeat": "tickets",
+  skills: "clone-chat",
+  "clone-thread": "clone-chat",
+  "knowledge-upload": "knowledge",
+};
+/** v2 で増える項目（V2SideNav）：今日＝タスクにまとめた画面／台帳の 1 件＝台帳の行を開いた先 */
+const V2_HERE: Record<string, string> = { today: "tasks", "record-detail": "records" };
+
 /** 「チケットを作る」：下見では押しても何も開かない（見た目と場所を本番と同じにするために置く） */
 const noCreate = (): void => undefined;
 
@@ -61,13 +72,13 @@ export function Frame({ screen, theme, children }: { screen: V2Screen; theme: Th
     <Toaster>
       <Shell
         role="R2"
-        screen={ws ? "company-settings" : me ? "account" : screen.id}
+        screen={ws ? "company-settings" : me ? "account" : (SHELL_HERE[screen.id] ?? screen.id)}
         crumbs={crumbs}
         workspace={{ name: "ENGINE BASE", initial: "E" }}
         member={MEMBER}
         groups={[...GROUPS]}
         onCreate={noCreate}
-        afterMain={<V2SideNav screen={screen.id} memberName={MEMBER.name} />}
+        afterMain={<V2SideNav screen={V2_HERE[screen.id] ?? screen.id} memberName={MEMBER.name} />}
         belowGroups={<V2IndexLink />}
         bridgeConnected
         theme={theme}
