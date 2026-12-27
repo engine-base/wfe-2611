@@ -25,6 +25,7 @@ import {
   type NoticeForm,
 } from "./notice-form";
 import { useNoticeWrites, useOpsCaps, useOpsNotice, useWsPicks, type WriteResult } from "./use-ops-notices";
+import { usePlanChoices } from "../ops/use-plan-choices";
 import { NoticeNewPage, NoticePublishConfirm } from "./views-notices";
 
 const PLAN_OPTIONS = PLAN_KEYS.map((k) => ({ value: k, label: PLAN_LABEL[k] ?? k }));
@@ -97,6 +98,8 @@ function WriteBody({ detail }: { detail: NoticeDetail | null }) {
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   const picks = useWsPicks(form.audience === "workspaces");
+  // プランで選ぶ：今あるプラン（足したプランも・K-1937）。読めない間・読めなかったときは決まった 3 つ
+  const planOptions = usePlanChoices(form.audience === "plans", "ops-notices") ?? PLAN_OPTIONS;
   const { create, update, publish } = useNoticeWrites();
 
   /** 1 回だけ送る（送っている間の押し直しは捨てる） */
@@ -164,7 +167,7 @@ function WriteBody({ detail }: { detail: NoticeDetail | null }) {
         form={form}
         onForm={setForm}
         locked={locked}
-        plans={PLAN_OPTIONS}
+        plans={planOptions}
         workspaces={workspaces}
         onDraft={onDraft}
         onPublish={onPublish}

@@ -13,7 +13,7 @@ export interface MockEntry {
 
 // prettier-ignore
 export const MOCKS: readonly MockEntry[] = [
-  { id: "v107-gray-usage", screen: "bridge-setup", label: "PC と使った量：5 時間の枠に「いま 32% ・ 14:10 にまた満ちる」と長さ 32% の帯（今月は元の値が無いので空のまま）", ticket: "K-1960" },
+  { id: "v107-gray-usage", screen: "bridge-setup", label: "PC と使った量：5 時間の枠に「いま 32% ・ 14:10 にまた満ちる」と長さ 32% の帯・週の枠に「いま 41% ・ 12/10 09:00 にまた満ちる」と長さ 41% の帯", ticket: "K-1960" },
   { id: "v107-gray-usage-over", screen: "bridge-setup", label: "PC と使った量：枠を超えた 120%（字は 120%・帯は端まで）", ticket: "K-1960" },
   { id: "v107-gray-day-create", screen: "tickets", label: "カレンダーの日の小窓：下の「この日が期限のチケットを作る」が押せる（押すと題名と期限の入った作る面が開く）", ticket: "K-1961" },
   { id: "v107-gray-calendar-week", screen: "tickets", label: "案：カレンダーの「週」。同じ格子の 1 行で、その日の全部を縦に並べる（「ほか N 件」を出さない）。前後は週ごとに移る", ticket: "K-1962" },

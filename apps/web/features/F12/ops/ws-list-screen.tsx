@@ -11,6 +11,7 @@ import { Dialog, ErrorState, LoadingBody, PageBody, PageHeader } from "@/compone
 import { PAGE_ERROR, errorText } from "@/components/k/error-of";
 import { PwnedError, useAckOpsPwned, useOpsPwned } from "./use-ops-pwned";
 import { pwnedCountOf, pwnedRowView } from "./pwned-shape";
+import { usePlanChoices } from "./use-plan-choices";
 import { useOpsShellData, useOpsWorkspaces } from "./use-ops-workspaces";
 import {
   PWNED_DESC,
@@ -24,6 +25,8 @@ import {
 import {
   cleanQ,
   emptyKind,
+  extraPlans,
+  PLANS,
   listQuery,
   rowsOf,
   shellOfData,
@@ -37,6 +40,7 @@ import {
 } from "./ws-list-shape";
 
 const HOME = "/ops";
+const SCREEN = "ops-home";
 const TO_WS_SORT: Record<ListSort, WsSort> = { attention: "care", members: "people", runs: "runs" };
 const TO_API_SORT: Record<WsSort, ListSort> = { care: "attention", people: "members", runs: "runs" };
 const VIEW_CHIPS: readonly [ListView, string][] = [
@@ -45,7 +49,7 @@ const VIEW_CHIPS: readonly [ListView, string][] = [
   ["stopped", "止めている"],
   ["closing", "やめる手続き中"],
 ];
-const PLAN_CHIPS: readonly [ListPlan, string][] = [
+const PLAN_CHIPS: readonly ["free" | "team" | "business", string][] = [
   ["free", "無料"],
   ["team", "チーム"],
   ["business", "ビジネス"],
@@ -132,8 +136,12 @@ export function WsListScreen() {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
-  const lq = useMemo(() => listQuery(sp), [sp]);
   const shell = useOpsShellData();
+  // 足したプラン（K-1937）：外枠の数に出た鍵だけを絞り込みに受け、在るときだけ名前を読む（3 つだけなら口を呼ばない）
+  const shellEarly = shell.data?.kind === "ok" ? shellOfData(shell.data.data) : null;
+  const added = useMemo(() => (shellEarly ? extraPlans(shellEarly) : []), [shellEarly]);
+  const names = usePlanChoices(added.length > 0, SCREEN);
+  const lq = useMemo(() => listQuery(sp, [...PLANS, ...added.map((x) => x.key)]), [sp, added]);
   const list = useOpsWorkspaces(lq);
   const [pwnedOpen, setPwnedOpen] = useState(false);
   // 最後に placeholder でない答えを読んだときの絞り（待つ間の 0 件の文は出している答えの字のまま・D-128.216）
@@ -164,12 +172,20 @@ export function WsListScreen() {
     on: lq.view === v,
     onClick: () => go({ ...lq, view: v }),
   }));
-  const plans: ListChip[] = PLAN_CHIPS.map(([p, label]) => ({
+  const planChip = (p: ListPlan, label: string, count: number): ListChip => ({
     label,
-    count: s.chips[p],
+    count,
     on: lq.plan === p,
     onClick: () => go({ ...lq, plan: lq.plan === p ? null : p }),
-  }));
+  });
+  // 足したプラン（K-1937）の札は、名前が読めた物だけ出す（鍵のままは出さない）
+  const plans: ListChip[] = [
+    ...PLAN_CHIPS.map(([p, label]) => planChip(p, label, s.chips[p])),
+    ...added.flatMap((x) => {
+      const name = names?.find((n) => n.value === x.key)?.label;
+      return name ? [planChip(x.key, name, x.count)] : [];
+    }),
+  ];
   return (
     <>
       <WsListPage

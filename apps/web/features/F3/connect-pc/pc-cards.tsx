@@ -194,9 +194,9 @@ export function PcList({
   );
 }
 
-/** 使った量（5 時間の枠・今月）と、ワークスペースごとの内訳（K-1960）。
+/** 使った量（5 時間の枠・週の枠）と、ワークスペースごとの内訳（K-1960）。
  *  値は口 getMyUsage の答え（use-usage.ts）。値のある窓は「いま N% ・ HH:MM にまた満ちる」と帯の長さを出す。
- *  値の無い窓（今月は元の値がまだ無い）・読む前は、今までどおり数も帯の長さも出さない（D-145.9）。
+ *  値の無い窓・読む前は、今までどおり数も帯の長さも出さない（D-145.9）。
  *  読めなかった時は 5 時間の枠の箱に正本の文を 1 行で出す */
 export function Usage({ usage, failed }: { usage?: UsageView | null; failed?: string | null } = {}) {
   return (
@@ -204,7 +204,7 @@ export function Usage({ usage, failed }: { usage?: UsageView | null; failed?: st
       <UsageMeters {...(usage ? { usage } : {})} {...(failed ? { failed } : {})} />
       <section className="k-pc-card" aria-labelledby="pc-per-ws-title">
         <div className="k-pc-card-head">
-          <h2 id="pc-per-ws-title">ワークスペースごとの内訳（今月）</h2>
+          <h2 id="pc-per-ws-title">ワークスペースごとの内訳（週の枠）</h2>
         </div>
       </section>
       <Limits />
@@ -212,7 +212,7 @@ export function Usage({ usage, failed }: { usage?: UsageView | null; failed?: st
   );
 }
 
-/** 使った量の箱だけ（5 時間の枠・今月）。メンバーの「詳しく」の下絵（K-1963）も同じ箱を使う */
+/** 使った量の箱だけ（5 時間の枠・週の枠。呼び方は D-197.1）。メンバーの「詳しく」の下絵（K-1963）も同じ箱を使う */
 export function UsageMeters({ usage, failed }: { usage?: UsageView | null; failed?: string | null } = {}) {
   const meter = (title: string, m: UsageMeter | null, note?: string | null) => (
     <div {...(m ? { "data-percent": String(m.percent) } : {})}>
@@ -232,7 +232,7 @@ export function UsageMeters({ usage, failed }: { usage?: UsageView | null; faile
   return (
     <section className="k-pc-card k-pc-usage" aria-label="使った量">
       {meter("5 時間の枠", usage?.five_hour ?? null, failed ? errorText(failed).entry.message : null)}
-      {meter("今月", usage?.month ?? null)}
+      {meter("週の枠", usage?.week ?? null)}
     </section>
   );
 }

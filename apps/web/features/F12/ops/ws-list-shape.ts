@@ -29,7 +29,8 @@ export interface OpsShellAnswer {
     stopped: number;
     closing: number;
     attention: number;
-    by_plan: { free: number; team: number; business: number };
+    /** 在るプランの鍵ごとの数。free・team・business はいつも在る。足したプラン（K-1935）の鍵も入る */
+    by_plan: { free: number; team: number; business: number } & Readonly<Record<string, number>>;
   };
   runs_month: { count: number; prev_ratio: number | null };
 }
@@ -176,6 +177,13 @@ export function statsView(shell: OpsShellAnswer): ListStats {
   };
 }
 
+/** 足したプラン（free・team・business の外）の鍵と数（K-1937）。口の答えの並びのまま・数でない値は入れない */
+export function extraPlans(shell: OpsShellAnswer): { key: string; count: number }[] {
+  return Object.entries(shell.workspaces.by_plan)
+    .filter(([k, n]) => !(PLANS as readonly string[]).includes(k) && typeof n === "number")
+    .map(([key, count]) => ({ key, count }));
+}
+
 /** 0 件の種類：探す語があれば search・絞り込み（view か plan）だけなら filter・どちらも無ければ none（sort は数えない） */
 export function emptyKind(lq: ListQuery): "search" | "filter" | "none" {
   if (lq.q !== "") return "search";
@@ -187,7 +195,8 @@ export const VIEWS = ["all", "attention", "stopped", "closing"] as const;
 export const PLANS = ["free", "team", "business"] as const;
 export const SORTS = ["attention", "members", "runs"] as const;
 export type ListView = (typeof VIEWS)[number];
-export type ListPlan = (typeof PLANS)[number];
+/** プランの鍵（free・team・business と、足したプランの鍵・K-1937） */
+export type ListPlan = string;
 export type ListSort = (typeof SORTS)[number];
 export interface ListQuery {
   view: ListView;
@@ -207,11 +216,12 @@ export const cleanQ = (v: string | null): string =>
     .slice(0, Q_MAX)
     .join("");
 
-/** URL の問い合わせ → 絞り込み（知らない値は既定に戻す・口に送って 422 にしない） */
-export function listQuery(sp: Pick<URLSearchParams, "get">): ListQuery {
+/** URL の問い合わせ → 絞り込み（知らない値は既定に戻す・口に送って 422 にしない）。
+ *  plans は受けるプランの鍵（既定は 3 つ。足したプランが在る画面は、外枠の数に出た鍵を足して渡す・K-1937） */
+export function listQuery(sp: Pick<URLSearchParams, "get">, plans: readonly string[] = PLANS): ListQuery {
   return {
     view: pick(VIEWS, sp.get("view")) ?? DEFAULT_QUERY.view,
-    plan: pick(PLANS, sp.get("plan")),
+    plan: pick(plans, sp.get("plan")),
     sort: pick(SORTS, sp.get("sort")) ?? DEFAULT_QUERY.sort,
     q: cleanQ(sp.get("q")),
   };

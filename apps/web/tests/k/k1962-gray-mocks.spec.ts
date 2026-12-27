@@ -23,14 +23,17 @@ const state = async (page: Page, id: (typeof IDS)[number]) => {
   return calls;
 };
 
-test("K1960-MK-001 下絵 v107-gray-usage・-over：5 時間の枠に「いま 32% ・ 14:10 にまた満ちる」と value 32 の帯・今月は空。超えた回は 120% の字と value 100 の帯。口は呼ばない", async ({
+test("K1960-MK-001 下絵 v107-gray-usage・-over：5 時間の枠に「いま 32% ・ 14:10 にまた満ちる」と value 32 の帯・週の枠に「いま 41% ・ 12/10 09:00 にまた満ちる」と value 41 の帯。超えた回は 120% の字と value 100 の帯。口は呼ばない", async ({
   page,
 }) => {
   const calls = await state(page, "v107-gray-usage");
   const box = page.getByRole("region", { name: "使った量", exact: true });
   await expect(box.getByText("いま 32% ・ 14:10 にまた満ちる", { exact: true })).toBeVisible();
   await expect(box.getByRole("progressbar", { name: "5 時間の枠 32%", exact: true })).toHaveAttribute("value", "32");
-  await expect(box.getByRole("progressbar")).toHaveCount(1);
+  await expect(box.getByText("いま 41% ・ 12/10 09:00 にまた満ちる", { exact: true })).toBeVisible();
+  await expect(box.getByRole("progressbar", { name: "週の枠 41%", exact: true })).toHaveAttribute("value", "41");
+  await expect(box.getByRole("progressbar")).toHaveCount(2);
+  await expect(box).not.toContainText("今月");
   await state(page, "v107-gray-usage-over");
   const over = page.getByRole("region", { name: "使った量", exact: true });
   await expect(over.getByText(/^いま 120%/)).toBeVisible();
