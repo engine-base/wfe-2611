@@ -13,15 +13,15 @@ import { Empty, PageBody, PageHeader, Tabs } from "@/components/k";
 import { TextLink } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { HeadActs } from "@/features/V2/head-acts";
-import { ABILITY_FILTERS, AbilityDialog, abilityColumns, PLAN_LABEL, PLAN_ORDER } from "./abilities";
-import { type CatalogAbility, type PlanKey } from "./abilities";
+import { ABILITY_FILTERS, AbilityDialog, abilityColumns } from "./abilities";
+import { type CatalogAbility, type PlanKey, type PlanName } from "./abilities";
 import { HOOK_FILTERS, HookDialog, hookColumns, hookText } from "./hooks";
 import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { Inline, Note, Stack } from "@/features/V2/parts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 
-export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey } from "./abilities";
+export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
 export type { CatalogHook, HookAction, HookDraft, HookScope, HookState } from "./hooks";
 
 /** abilities＝スキル（自分のAIがチケットに対して実行できる事）／hooks＝フック（仕組みで止める物）／skills＝目標スキル（目標の立て方の型） */
@@ -54,6 +54,8 @@ export interface CatalogSkill {
 }
 export interface CatalogPlan {
   key: PlanKey;
+  /** 画面に出すプランの名前（「チーム」） */
+  name: string;
   /** 「¥15,000」 */
   price: string;
   places: number;
@@ -120,14 +122,17 @@ const CREATE_LABEL: Partial<Record<CatalogTab, string>> = {
   skills: "目標スキルを作る",
 };
 
-function PlanBadges({ plans }: { plans: readonly PlanKey[] }) {
+/** 配るプランの札。並びと名前は「プランの定義」のとおり */
+function PlanBadges({ plans, defs }: { plans: readonly PlanKey[]; defs: readonly PlanName[] }) {
   return (
     <Inline>
-      {PLAN_ORDER.filter((k) => plans.includes(k)).map((k) => (
-        <Badge key={k} tone={k === "free" ? "neutral" : "progress"}>
-          {PLAN_LABEL[k]}
-        </Badge>
-      ))}
+      {defs
+        .filter((d) => plans.includes(d.key))
+        .map((d) => (
+          <Badge key={d.key} tone={d.key === "free" ? "neutral" : "progress"}>
+            {d.name}
+          </Badge>
+        ))}
     </Inline>
   );
 }
@@ -159,9 +164,9 @@ function releaseColumn<R extends { id: string; name: string }>(acts: Acts): Resp
   };
 }
 
-/** 配るプランで絞る札（無料・チーム・ビジネス）。配るプランを持つ行の表で同じ */
-function planFilters<R extends { plans: readonly PlanKey[] }>(): OpsFilter<R>[] {
-  return PLAN_ORDER.map((k) => ({ key: k, label: PLAN_LABEL[k], test: (r: R) => r.plans.includes(k) }));
+/** 配るプランで絞る札（「プランの定義」の並びのとおり）。配るプランを持つ行の表で同じ */
+function planFilters<R extends { plans: readonly PlanKey[] }>(defs: readonly PlanName[]): OpsFilter<R>[] {
+  return defs.map((d) => ({ key: d.key, label: d.name, test: (r: R) => r.plans.includes(d.key) }));
 }
 
 function TablePanel<R>({
@@ -217,41 +222,41 @@ function TablePanel<R>({
   );
 }
 
-function dutyColumns(acts: Acts): RespColumn<CatalogDuty>[] {
+function dutyColumns(acts: Acts, defs: readonly PlanName[]): RespColumn<CatalogDuty>[] {
   return [
     { key: "name", header: "くり返すチケットのひな形", card: "title", cell: (r) => r.name },
     { key: "ability", header: "使うスキル", nowrap: true, cell: (r) => r.ability },
     { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
-    { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} /> },
+    { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} defs={defs} /> },
     { key: "using", header: "使っているワークスペース", num: true, cell: (r) => r.using },
     releaseColumn(acts),
   ];
 }
 
-function templateColumns(acts: Acts): RespColumn<CatalogTemplate>[] {
+function templateColumns(acts: Acts, defs: readonly PlanName[]): RespColumn<CatalogTemplate>[] {
   return [
     { key: "name", header: "テンプレ", card: "title", cell: (r) => r.name },
     { key: "use", header: "使いみち", cell: (r) => r.use },
     { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
-    { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} /> },
+    { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} defs={defs} /> },
     releaseColumn(acts),
   ];
 }
 
-function skillColumns(acts: Acts): RespColumn<CatalogSkill>[] {
+function skillColumns(acts: Acts, defs: readonly PlanName[]): RespColumn<CatalogSkill>[] {
   return [
     { key: "name", header: "目標スキル", card: "title", cell: (r) => r.name },
     { key: "industry", header: "業種", nowrap: true, cell: (r) => r.industry },
     { key: "decides", header: "何を決めるか", cell: (r) => r.decides },
     { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
-    { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} /> },
+    { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} defs={defs} /> },
     { key: "using", header: "使っているワークスペース", num: true, cell: (r) => r.using },
     releaseColumn(acts),
   ];
 }
 
 const PLAN_COLUMNS: RespColumn<CatalogPlan>[] = [
-  { key: "plan", header: "プラン", card: "title", cell: (r) => PLAN_LABEL[r.key] },
+  { key: "plan", header: "プラン", card: "title", cell: (r) => r.name },
   { key: "price", header: "月の値段（税別）", num: true, cell: (r) => r.price },
   { key: "places", header: "ワークスペース", num: true, cell: (r) => r.places },
   { key: "people", header: "人数", nowrap: true, cell: (r) => r.people },
@@ -335,7 +340,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                         : "利用者が自分のAIで、チケットに対して実行できる事です。運営が管理して配り、ワークスペースの人は自分のAIで使います。中身を直せるのは運営だけです。"
                     }
                     foot="外に出るスキル（メールを送る・請求書を作る・X に投稿する など）は、実行の前に人の承認を挟みます。外に出ないスキル（チケットを作る・台帳に入れる など）は、承認なしで実行できます。"
-                    columns={abilityColumns(acts)}
+                    columns={abilityColumns(acts, p.plans)}
                     rows={p.abilities}
                     rowKey={(r) => r.id}
                     filters={ABILITY_FILTERS}
@@ -352,12 +357,12 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                   <TablePanel
                     caption="運営が配るくり返すチケットのひな形"
                     name="duties"
-                    filters={planFilters<CatalogDuty>()}
+                    filters={planFilters<CatalogDuty>(p.plans)}
                     find="ひな形の名前・使うスキルで探す"
                     text={(r) => `${r.name} ${r.ability} ${r.version}`}
                     empty="まだ配るくり返すチケットのひな形がありません"
                     lead="決まった時にくり返すチケットのひな形です。チケットの側に置き、自分のAIがスキルで実行します。ワークスペースは「使う・使わない」だけを選びます。写せば自分用に直せます。"
-                    columns={dutyColumns(acts)}
+                    columns={dutyColumns(acts, p.plans)}
                     rows={p.duties}
                     rowKey={(r) => r.id}
                   />
@@ -391,13 +396,13 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                   <TablePanel
                     caption="運営が配るテンプレ"
                     name="templates"
-                    filters={planFilters<CatalogTemplate>()}
+                    filters={planFilters<CatalogTemplate>(p.plans)}
                     find="テンプレ・使いみちで探す"
                     text={(r) => `${r.name} ${r.use} ${r.version}`}
                     empty="まだ配るテンプレがありません"
                     lead="スキルが作るものの書式です。ワークスペースは写して自分用にできます。"
                     foot="ほかのワークスペースが作ったものは、自動では配りません。そのワークスペースが「公開する」と決めたものだけが、匿名化と運営の審査を通ってここに入ります。"
-                    columns={templateColumns(acts)}
+                    columns={templateColumns(acts, p.plans)}
                     rows={p.templates}
                     rowKey={(r) => r.id}
                   />
@@ -410,13 +415,13 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                   <TablePanel
                     caption="目標スキル"
                     name="skills"
-                    filters={planFilters<CatalogSkill>()}
+                    filters={planFilters<CatalogSkill>(p.plans)}
                     find="目標スキル・業種・何を決めるかで探す"
                     text={(r) => `${r.name} ${r.industry} ${r.decides} ${r.version}`}
                     empty="まだ配る目標スキルがありません"
                     lead="目標の立て方・工程・数・ふりかえりの観点の型です。"
                     foot="ワークスペースの目標の画面には「どの目標スキルで組んだか」が出ます。目標スキルを直しても、ワークスペースの目標は版を上げるまで変わりません。"
-                    columns={skillColumns(acts)}
+                    columns={skillColumns(acts, p.plans)}
                     rows={p.skills}
                     rowKey={(r) => r.id}
                   />
@@ -430,7 +435,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                     caption="プランの定義"
                     name="plans"
                     find="プラン・配るもので探す"
-                    text={(r) => `${PLAN_LABEL[r.key]} ${r.price} ${r.gives}`}
+                    text={(r) => `${r.name} ${r.price} ${r.gives}`}
                     empty="プランがありません"
                     lead={
                       <>

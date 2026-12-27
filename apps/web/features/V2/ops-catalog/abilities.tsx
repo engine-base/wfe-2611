@@ -9,9 +9,17 @@ import { DetailSection, Facts, Paper } from "@/features/V2/detail";
 import { type OpsFilter } from "@/features/V2/ops-list";
 import { Stack, Text } from "@/features/V2/parts";
 
-export type PlanKey = "free" | "team" | "business";
-export const PLAN_ORDER: readonly PlanKey[] = ["free", "team", "business"];
-export const PLAN_LABEL: Record<PlanKey, string> = { free: "無料", team: "チーム", business: "ビジネス" };
+/** プランの鍵（機械の鍵）。運営がプランを足せるので、決まった 3 つに絞らない（D-192.18） */
+export type PlanKey = string;
+/** プランの鍵と名前。並びと名前は「プランの定義」（props の plans）から受ける（画面に直接書かない） */
+export interface PlanName {
+  key: PlanKey;
+  name: string;
+}
+/** 鍵からプランの名前（定義に無い鍵はそのまま出す） */
+export function planLabel(defs: readonly PlanName[], key: PlanKey): string {
+  return defs.find((d) => d.key === key)?.name ?? key;
+}
 
 /** 配っている・止まっている（配っているが動かない。運営が直して版を出す）・下書き（まだ配っていない）・止めた（運営が配るのを止めた） */
 export type AbilityState = "live" | "broken" | "draft" | "stopped";
@@ -82,14 +90,19 @@ export const ABILITY_FILTERS: readonly OpsFilter<CatalogAbility>[] = (
   ["live", "broken", "draft", "stopped"] as const
 ).map((s) => ({ key: s, label: STATE[s].label, test: (r: CatalogAbility) => r.state === s }));
 
-export function abilityColumns(acts: AbilityActs): RespColumn<CatalogAbility>[] {
+export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): RespColumn<CatalogAbility>[] {
   return [
     // 列が 8 つ在るので、名前は 1 行で（何をするかは「中身」の小窓で読む）
     { key: "name", header: "スキル", card: "title", nowrap: true, cell: (r) => <b>{r.name}</b> },
     { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
     { key: "state", header: "状態", nowrap: true, cell: (r) => <StateBadge of={r.state} /> },
     // 配るプランは「プランの定義」のタブで変える。ここは今の配り先を字で見せるだけ
-    { key: "plans", header: "配るプラン", nowrap: true, cell: (r) => r.plans.map((k) => PLAN_LABEL[k]).join("・") },
+    {
+      key: "plans",
+      header: "配るプラン",
+      nowrap: true,
+      cell: (r) => r.plans.map((k) => planLabel(defs, k)).join("・"),
+    },
     { key: "out", header: "外に出る", nowrap: true, cell: (r) => <OutBadge of={r.out} /> },
     { key: "services", header: "使う外部サービス", cell: (r) => r.services },
     { key: "using", header: "使っているワークスペース", num: true, cell: (r) => r.using },

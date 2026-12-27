@@ -1,5 +1,5 @@
 // 運営：配るもの の仮の値（K-2011）。プランは今の運営の画面と同じ 無料 21・チーム 19・ビジネス 8（合わせて 48 のワークスペース）。
-//   値段は仮（無料 ¥0・チーム ¥15,000・ビジネス ¥40,000）。使っている数は、配るプランのワークスペースの数を超えない
+//   プランの名前・値段・上限は features/V2/plans-sample.ts の 1 つの見本から読む（支払いの画面と同じ並び）。値段は仮（無料 ¥0・チーム ¥15,000・ビジネス ¥40,000）。使っている数は、配るプランのワークスペースの数を超えない
 //   スキルは 8 つ（配っている 5・止まっている 1・下書き 1・止めた 1）。プランの定義の「スキル」の数は、配っているスキル（止まっている 1 つも数える）の配るプランと合う（無料 5・チーム 6・ビジネス 6）
 //   止まっているスキル（台帳に入れる）は運営が直して版を出す。ユーザーの側に直す画面は無い（決める人 2026-12-27）
 import type {
@@ -13,6 +13,7 @@ import type {
   OpsCatalogViewProps,
   PlanKey,
 } from "./views";
+import { PLAN_DEFS, planNames } from "@/features/V2/plans-sample";
 
 const EVERY: readonly PlanKey[] = ["free", "team", "business"];
 const PAID: readonly PlanKey[] = ["team", "business"];
@@ -48,7 +49,7 @@ const ABILITIES: readonly CatalogAbility[] = [
         { k: "v2 ・ 11/12", v: "期限が無い時は空のままにする形に直した" },
         { k: "v1 ・ 11/01", v: "最初の版" },
       ],
-      sent: sent("無料・チーム・ビジネス", 44, 4),
+      sent: sent(planNames(EVERY), 44, 4),
     },
   },
   {
@@ -72,7 +73,7 @@ const ABILITIES: readonly CatalogAbility[] = [
         { k: "v2 ・ 11/28", v: "直す前の中身を版に残す手順を足した" },
         { k: "v1 ・ 11/01", v: "最初の版" },
       ],
-      sent: sent("無料・チーム・ビジネス", 41, 7),
+      sent: sent(planNames(EVERY), 41, 7),
     },
   },
   {
@@ -97,7 +98,7 @@ const ABILITIES: readonly CatalogAbility[] = [
         { k: "v2 ・ 11/15", v: "同じ行を足さない手順を足した" },
         { k: "v1 ・ 11/01", v: "最初の版" },
       ],
-      sent: sent("無料・チーム・ビジネス", 36, 12),
+      sent: sent(planNames(EVERY), 36, 12),
       broken: [
         { k: "いつから", v: "12/25 08:10" },
         { k: "止まった訳", v: "発注ナビの新着の画面が変わり、手順 1 の読み取りが通らない" },
@@ -131,7 +132,7 @@ const ABILITIES: readonly CatalogAbility[] = [
         { k: "v5 ・ 12/08", v: "添付は承認カードに名前を出す形に直した" },
         { k: "v4 ・ 11/25", v: "送った文面をチケットに残す手順を足した" },
       ],
-      sent: sent("無料・チーム・ビジネス", 41, 7),
+      sent: sent(planNames(EVERY), 41, 7),
     },
   },
   {
@@ -152,7 +153,7 @@ const ABILITIES: readonly CatalogAbility[] = [
         "先方に送るのは、スキル「メールを送る」で承認を挟んでから",
       ],
       history: [{ k: "v1（下書き）", v: "まだ配っていない。12/24 に作り始めた" }],
-      sent: sent("チーム・ビジネス（配る予定）", 0, 0),
+      sent: sent(`${planNames(PAID)}（配る予定）`, 0, 0),
     },
   },
   {
@@ -177,7 +178,7 @@ const ABILITIES: readonly CatalogAbility[] = [
         { k: "v3 ・ 11/22", v: "内訳の行を税込で出す形に直した" },
         { k: "v2 ・ 11/08", v: "承認カードに金額の出どころを出す形に直した" },
       ],
-      sent: sent("無料・チーム・ビジネス", 38, 10),
+      sent: sent(planNames(EVERY), 38, 10),
     },
   },
   {
@@ -201,7 +202,7 @@ const ABILITIES: readonly CatalogAbility[] = [
         { k: "v2 ・ 11/20", v: "値段・納期に触れない決まりを足した" },
         { k: "v1 ・ 11/05", v: "最初の版" },
       ],
-      sent: sent("チーム・ビジネス", 12, 15),
+      sent: sent(planNames(PAID), 12, 15),
     },
   },
   {
@@ -225,7 +226,7 @@ const ABILITIES: readonly CatalogAbility[] = [
         { k: "12/22 に止めた", v: "X の規約の改定で、投稿を正規の連携だけにした。作り直すまで止める" },
         { k: "v1 ・ 12/15", v: "最初の版" },
       ],
-      sent: sent("ビジネス", 0, 8),
+      sent: sent(planNames(TOP), 0, 8),
     },
   },
 ];
@@ -358,38 +359,8 @@ const SKILLS: readonly CatalogSkill[] = [
   },
 ];
 
-const PLANS: readonly CatalogPlan[] = [
-  {
-    key: "free",
-    price: "¥0",
-    places: 21,
-    people: "3 人まで",
-    abilities: "5 つ",
-    duties: "6 まで",
-    runs: "20 回",
-    gives: "スキル 5 つ（チケットを作る・チケットを直す・台帳に入れる・メールを送る・請求書を作る）",
-  },
-  {
-    key: "team",
-    price: "¥15,000",
-    places: 19,
-    people: "10 人まで",
-    abilities: "6 つ",
-    duties: "20 まで",
-    runs: "100 回",
-    gives: "＋ スキル「問い合わせに一次返信する」・アプローチ文のテンプレ・目標スキル 2 つ",
-  },
-  {
-    key: "business",
-    price: "¥40,000",
-    places: 8,
-    people: "30 人まで",
-    abilities: "6 つ",
-    duties: "上限なし",
-    runs: "500 回",
-    gives: "＋ 目標スキル 3 つ全部（スキル「X に投稿する」は止めている）",
-  },
-];
+/** プランの定義は、支払いの画面と同じ 1 つの見本（features/V2/plans-sample.ts）から読む */
+const PLANS: readonly CatalogPlan[] = PLAN_DEFS;
 
 export const OPS_CATALOG: OpsCatalogViewProps = {
   tab: "abilities",
