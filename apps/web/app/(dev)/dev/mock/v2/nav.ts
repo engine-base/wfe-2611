@@ -92,8 +92,6 @@ export const V2_NAV_MAIN: readonly V2NavGroup[] = [
     items: [
       mock("company-model", "会社モデル"),
       mock("duties", "担当業務"),
-      mock("ai-staff", "AI社員"),
-      mock("ai-staff-detail", "AI社員の1体"),
       mock("ledger-def", "台帳の形"),
       mock("policies", "ルール"),
       mock("automation-repair", "覚え直させる"),

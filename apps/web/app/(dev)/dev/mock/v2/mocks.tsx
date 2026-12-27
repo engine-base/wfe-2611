@@ -31,7 +31,6 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v2-ledger-def", screen: "ledger-def", label: "台帳の形", ticket: "K-2004", route: "/settings/ledgers", source: "06_mockup/v1/v1-ledger-def.html" },
   { id: "v2-import", screen: "import", label: "取り込み", ticket: "K-2005", route: "/import", source: "06_mockup/v1/v1-import.html" },
   { id: "v2-account-close", screen: "account-close", label: "退会する", ticket: "K-2005", route: "/settings/close", source: "06_mockup/v1/v1-account-close.html" },
-  { id: "v2-ai-staff", screen: "ai-staff", label: "AI社員", ticket: "K-2006", route: "/ai-staff", source: "06_mockup/v1/v1-ai-staff.html" },
   { id: "v2-ai-staff-detail", screen: "ai-staff-detail", label: "AI社員の1体", ticket: "K-2006", route: "/ai-staff/:id", source: "06_mockup/v1/v1-ai-staff-detail.html" },
   { id: "v2-clone-thread", screen: "clone-thread", label: "自分のAIとAI社員のやりとり", ticket: "K-2006", route: "/ai/thread", source: "06_mockup/v1/v1-clone-thread.html" },
   { id: "v2-automation-repair", screen: "automation-repair", label: "覚え直させる", ticket: "K-2007", route: "/automations/:id/repair", source: "06_mockup/v1/v1-automation-repair.html" },
