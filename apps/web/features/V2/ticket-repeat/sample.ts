@@ -113,7 +113,8 @@ const DETAIL: RepeatDetailData = {
   ],
 };
 
-const CREATE: RepeatCreateData = {
+/** 作る小窓を開いた時に入れてある値（「チケットを作る」を押した時も同じ） */
+export const CREATE: RepeatCreateData = {
   title: "発注ナビの新着を台帳に入れる",
   today: "2026-12-27",
   due: "2026-12-28",

@@ -8,6 +8,7 @@
 //     一覧＝本番の表（features/F4/ticket-list の ListTable）は行に印を足す口が無いので、同じクラスの共通の表（features/V2/list-table）で同じ並びにした写し。
 //       種別と状態の色の札（ColorTag）・担当者の丸（Avatar）は本番の部品
 //   狭い幅（767 以下）の一覧は行ごとの箱（共通の表の決まり）
+import type { MouseEvent } from "react";
 import { Bot, CalendarClock, Clock, Repeat } from "lucide-react";
 import { Avatar, Button, ColorTag, DateField, Empty, KSelect, PageBody, PageHeader } from "@/components/k";
 import { Prose, Section, TextLink, colorOf, type KOption } from "@/components/k";
@@ -90,6 +91,20 @@ export interface TicketRepeatViewProps {
   detail?: RepeatDetailData;
   /** 渡すと、一覧の上にチケットを作る小窓を重ねる */
   create?: RepeatCreateData;
+  /** 「チケットを作る」を押した時（渡すと、道を移らずに作る小窓を開く） */
+  onCreate?: () => void;
+  /** 作る小窓の中の口（下絵の入れ物 flow.tsx が渡す。渡さなければ描くだけ） */
+  createActs?: RepeatCreateActs;
+}
+export interface RepeatCreateActs {
+  /** 期限・くり返す・時刻・スキルの欄を変えた */
+  onChange: (patch: Partial<RepeatCreateData>) => void;
+  /** ×・Esc・外側 */
+  onClose: () => void;
+  /** 「下書きのまま閉じる」 */
+  onDraft: () => void;
+  /** 「作る」 */
+  onSubmit: () => void;
 }
 
 const TITLE_ID = "ticket-repeat-title";
@@ -102,7 +117,8 @@ const STAGE_OPTIONS: KOption[] = SAMPLE_STAGES.map((x) => ({
   label: x.name,
   look: { kind: "stage", name: x.name, color: colorOf(x) },
 }));
-const EVERY_OPTIONS: readonly KOption[] = [
+const EVERY_KEYS: readonly RepeatEvery[] = ["none", "daily", "weekly", "monthly"];
+export const EVERY_OPTIONS: readonly KOption[] = [
   plain("none", "しない"),
   plain("daily", "毎日"),
   plain("weekly", "毎週"),
@@ -110,7 +126,7 @@ const EVERY_OPTIONS: readonly KOption[] = [
 ];
 const TIME_OPTIONS: readonly KOption[] = ["06:00", "09:00", "12:00", "17:00"].map((t) => plain(t, t));
 /** 運営が配っているスキルのうち、決まった時に回せる物 */
-const SKILL_OPTIONS: readonly KOption[] = [
+export const SKILL_OPTIONS: readonly KOption[] = [
   plain("none", "実行させない（人がやる）"),
   plain("ledger", "台帳に入れる"),
   plain("invoice", "請求書を作る"),
@@ -172,7 +188,19 @@ function TicketList({ p }: { p: TicketRepeatViewProps }) {
         sub="決まった時に回す仕事は、くり返すチケットとして置きます。印の付いた行は、その時刻に自分のAIがスキルで実行します"
         actions={
           <HeadActs>
-            <TextLink href={p.createHref}>チケットを作る</TextLink>
+            <TextLink
+              href={p.createHref}
+              {...(p.onCreate
+                ? {
+                    onClick: (e: MouseEvent<HTMLAnchorElement>) => {
+                      e.preventDefault();
+                      p.onCreate?.();
+                    },
+                  }
+                : {})}
+            >
+              チケットを作る
+            </TextLink>
           </HeadActs>
         }
       />
@@ -202,10 +230,25 @@ function TicketList({ p }: { p: TicketRepeatViewProps }) {
 
 // ---------------------------------------------------------------- (b) 詳細
 /** 属性の並びの値の差し替え（状態・期限・開始日・PJコード）。ほかの行は本番の部品の見本の欄のまま */
-function valuesOf(stage: string, today: string, due: string, start: string | null): PropValues {
+function valuesOf(
+  stage: string,
+  today: string,
+  due: string,
+  start: string | null,
+  onDue?: (ymd: string | null) => void,
+): PropValues {
   return {
     stage: <KSelect label="状態" labelHidden name="repeat-stage" size="row" options={STAGE_OPTIONS} value={stage} />,
-    due: <DateField label="期限" name="repeat-due" value={due} today={today} min={today} />,
+    due: (
+      <DateField
+        label="期限"
+        name="repeat-due"
+        value={due}
+        today={today}
+        min={today}
+        {...(onDue ? { onChange: onDue } : {})}
+      />
+    ),
     start: <DateField label="開始日" name="repeat-start" value={start} today={today} clearable />,
     pj: null,
   };
@@ -257,9 +300,14 @@ function TicketDetail({ d }: { d: RepeatDetailData }) {
 }
 
 // ---------------------------------------------------------------- (c) 作る小窓
-function CreateWindow({ c }: { c: RepeatCreateData }) {
+function CreateWindow({ c, acts }: { c: RepeatCreateData; acts: RepeatCreateActs | undefined }) {
   return (
-    <TicketPeek place="center" open onOpenChange={noop} label="チケットを作る">
+    <TicketPeek
+      place="center"
+      open
+      onOpenChange={acts ? (o) => (o ? undefined : acts.onClose()) : noop}
+      label="チケットを作る"
+    >
       <NotionTicket
         compact
         creating
@@ -267,7 +315,13 @@ function CreateWindow({ c }: { c: RepeatCreateData }) {
         activity={false}
         title={c.title}
         slots={{
-          values: valuesOf("todo", c.today, c.due, null),
+          values: valuesOf(
+            "todo",
+            c.today,
+            c.due,
+            null,
+            acts ? (ymd) => (ymd ? acts.onChange({ due: ymd }) : undefined) : undefined,
+          ),
           propsAfter: (
             <>
               <PropRow icon={Repeat} name="くり返す" propKey="repeat">
@@ -278,6 +332,14 @@ function CreateWindow({ c }: { c: RepeatCreateData }) {
                   size="row"
                   options={EVERY_OPTIONS}
                   value={c.every}
+                  {...(acts
+                    ? {
+                        onChange: (v: string | null) => {
+                          const every = EVERY_KEYS.find((k) => k === v);
+                          if (every) acts.onChange({ every });
+                        },
+                      }
+                    : {})}
                 />
               </PropRow>
               <PropRow icon={Clock} name="時刻" propKey="repeat-time">
@@ -288,6 +350,7 @@ function CreateWindow({ c }: { c: RepeatCreateData }) {
                   size="row"
                   options={TIME_OPTIONS}
                   value={c.time}
+                  {...(acts ? { onChange: (v: string | null) => (v ? acts.onChange({ time: v }) : undefined) } : {})}
                 />
               </PropRow>
               <PropRow icon={Bot} name="自分のAIに実行させるスキル" propKey="repeat-skill" full>
@@ -298,6 +361,7 @@ function CreateWindow({ c }: { c: RepeatCreateData }) {
                   size="row"
                   options={SKILL_OPTIONS}
                   value={c.skill}
+                  {...(acts ? { onChange: (v: string | null) => (v ? acts.onChange({ skill: v }) : undefined) } : {})}
                 />
               </PropRow>
             </>
@@ -305,8 +369,10 @@ function CreateWindow({ c }: { c: RepeatCreateData }) {
         }}
         foot={
           <>
-            <Button variant="outlined">下書きのまま閉じる</Button>
-            <Button>作る</Button>
+            <Button variant="outlined" onClick={acts?.onDraft}>
+              下書きのまま閉じる
+            </Button>
+            <Button onClick={acts?.onSubmit}>作る</Button>
           </>
         }
       />
@@ -319,7 +385,7 @@ export function TicketRepeatView(p: TicketRepeatViewProps) {
   return (
     <>
       <TicketList p={p} />
-      {p.create ? <CreateWindow c={p.create} /> : null}
+      {p.create ? <CreateWindow c={p.create} acts={p.createActs} /> : null}
     </>
   );
 }
