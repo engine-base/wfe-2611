@@ -55,7 +55,7 @@ export const V2_NAV_MAIN: readonly V2NavGroup[] = [
       mock("skills", "スキル"),
       mock("rules", "ルール"),
       mock("work-types", "業務の型"),
-      mock("clone-thread", "AI どうしのやりとり"),
+      mock("clone-thread", "会話（スレッド）"),
     ],
   },
   {

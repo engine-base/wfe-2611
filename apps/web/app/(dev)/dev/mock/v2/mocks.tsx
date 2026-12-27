@@ -32,7 +32,7 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v2-import", screen: "import", label: "取り込み", ticket: "K-2005", route: "/import", source: "06_mockup/v1/v1-import.html" },
   { id: "v2-account-close", screen: "account-close", label: "退会する", ticket: "K-2005", route: "/settings/close", source: "06_mockup/v1/v1-account-close.html" },
   { id: "v2-skills", screen: "skills", label: "スキル", ticket: "K-2006", route: "/ai/skills", source: "" },
-  { id: "v2-clone-thread", screen: "clone-thread", label: "AI どうしのやりとり", ticket: "K-2006", route: "/ai/thread", source: "06_mockup/v1/v1-clone-thread.html" },
+  { id: "v2-clone-thread", screen: "clone-thread", label: "会話（スレッド）", ticket: "K-2006", route: "/ai/thread", source: "06_mockup/v1/v1-clone-thread.html" },
   { id: "v2-duties", screen: "duties", label: "担当業務", ticket: "K-2007", route: "/duties", source: "06_mockup/v1/v1-duties.html" },
   { id: "v2-policies", screen: "policies", label: "ルール", ticket: "K-2007", route: "/policies", source: "06_mockup/v1/v1-policies.html" },
   { id: "v2-rules", screen: "rules", label: "ルール", ticket: "K-2008", route: "/ai/rules", source: "" },
