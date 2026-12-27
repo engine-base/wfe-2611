@@ -8,6 +8,7 @@
 //     押す物（次の段階へ・直接編集・自分のAI に頼む）は下の端に残る。この画面だけの区画（段階の手順と進みの棒・つながっているものの行）は持たない。
 //   「追加項目を足す・並べ替える」は小窓（editFields を渡すと開いた形）：つまみで並べ替える・足す。足した項目は同じ台帳の全部の件に付く（台帳の形と同じ物）。
 //   「次の段階へ」は小窓（move を渡すと開いた形）：段階が動くと自分のAI が次の仕事を配る・人は外せる。
+import { useState } from "react";
 import { ArrowRight, Bot, GripVertical, Pencil, Plus, X } from "lucide-react";
 import { Badge, Button, Callout, Checkbox, ColorTag, DateField } from "@/components/k";
 import { Dialog, KSelect, PageBody, PageHeader, PersonName, Prose, Row } from "@/components/k";
@@ -17,6 +18,7 @@ import { Detail, DetailSection, Facts, Lanes, Panes, Paper } from "@/features/V2
 import { type StepData, type TagData } from "@/features/V2/detail";
 import { HeadActs } from "@/features/V2/head-acts";
 import { Card, Item, List, Note, Stack, Steps } from "@/features/V2/parts";
+import { soon } from "@/features/V2/soon";
 import { ListBand, ListTable, listNone, useListFilter, type ListColumn } from "@/features/V2/list-table";
 import { LedgerNow, setName, type LedgerGroup, type RecordsStage } from "@/features/V2/records/ledgers";
 import "@/features/V2/list-roomy.css";
@@ -103,14 +105,33 @@ export interface RecordDetailViewProps {
   editFields?: RecordFieldsEdit;
   /** 今日（日付の欄の基準） */
   today: string;
+  /** 左の一覧の行の行き先（無ければ本体の道 /records/<id>） */
+  siblingHref?: (id: string) => string;
+  /** 狭い幅の「一覧へ」の行き先（無ければ本体の道 /records） */
+  backHref?: string;
+  /** 押した時の口（下絵の入れ物 flow.tsx が渡す。渡さなければ描くだけ） */
+  acts?: RecordDetailActs;
+}
+export interface RecordDetailActs {
+  /** 「次の段階へ」を押した・小窓のやめる（×・Esc）・「…にする」 */
+  onMoveOpen: () => void;
+  onMoveClose: () => void;
+  onMoveDone: () => void;
+  /** 「追加項目を足す」「並べ替える」を押した・小窓のやめる（×・Esc）・「決める」 */
+  onFieldsOpen: () => void;
+  onFieldsClose: () => void;
+  onFieldsDone: () => void;
+  /** 小窓の中の「足す」（名前と種類）・行の × */
+  onFieldAdd: (name: string, type: string) => void;
+  onFieldRemove: (id: string) => void;
 }
 
-const SIBLING_COLS: readonly ListColumn<RecordSibling>[] = [
+const siblingCols = (hrefOf: (id: string) => string): readonly ListColumn<RecordSibling>[] => [
   {
     key: "title",
     header: "題",
     cell: (r) => (
-      <a className="k-list-link" href={`/records/${r.id}`}>
+      <a className="k-list-link" href={hrefOf(r.id)}>
         {r.title}
       </a>
     ),
@@ -119,23 +140,29 @@ const SIBLING_COLS: readonly ListColumn<RecordSibling>[] = [
 ];
 
 function MoveDialog({ p, move }: { p: RecordDetailViewProps; move: RecordMove }) {
+  const [date, setDate] = useState<string | null>(move.date);
   return (
     <Dialog
       open
+      onOpenChange={(o) => {
+        if (!o) p.acts?.onMoveClose();
+      }}
       size="connect"
       title="次の段階へ"
       subtitle={`${p.stage} → ${move.to}`}
       target={p.title}
       actions={
         <>
-          <Button variant="outlined">やめる</Button>
-          <Button>{`${move.to}にする`}</Button>
+          <Button variant="outlined" onClick={p.acts?.onMoveClose}>
+            やめる
+          </Button>
+          <Button onClick={p.acts?.onMoveDone}>{`${move.to}にする`}</Button>
         </>
       }
     >
       <Stack>
         <Steps items={p.stages.map((s) => s.name)} now={p.stages.findIndex((s) => s.name === move.to)} />
-        <DateField label={move.dateLabel} name="moved_on" value={move.date} today={p.today} />
+        <DateField label={move.dateLabel} name="moved_on" value={date} today={p.today} onChange={setDate} />
         <TextField label={move.amountLabel} name="amount" defaultValue={move.amount} inputMode="numeric" />
         <Card
           tone="ai"
@@ -160,16 +187,29 @@ function MoveDialog({ p, move }: { p: RecordDetailViewProps; move: RecordMove })
 /** 「追加項目を足す・並べ替える」の小窓：台帳の形の項目を 1 行ずつ（つまみ・名前と種類・必須か消す）→ 足す欄 */
 function FieldsDialog({ p, edit }: { p: RecordDetailViewProps; edit: RecordFieldsEdit }) {
   const types: KOption[] = edit.types.map((t) => ({ value: t, label: t, look: { kind: "plain", name: t } }));
+  // 足す欄に書きかけの名前と種類（「足す」を押すと上の並びに入り、欄は空に戻る）
+  const [name, setFieldName] = useState("");
+  const [type, setType] = useState<string | null>(edit.types[0] ?? null);
+  const add = (): void => {
+    if (!name.trim() || !type) return;
+    p.acts?.onFieldAdd(name.trim(), type);
+    setFieldName("");
+  };
   return (
     <Dialog
       open
+      onOpenChange={(o) => {
+        if (!o) p.acts?.onFieldsClose();
+      }}
       title="追加項目を足す・並べ替える"
       subtitle={`${setName(p.group)}の台帳「${p.ledgerName}」の項目`}
       target={p.title}
       actions={
         <>
-          <Button variant="outlined">やめる</Button>
-          <Button>決める</Button>
+          <Button variant="outlined" onClick={p.acts?.onFieldsClose}>
+            やめる
+          </Button>
+          <Button onClick={p.acts?.onFieldsDone}>決める</Button>
         </>
       }
     >
@@ -192,17 +232,29 @@ function FieldsDialog({ p, edit }: { p: RecordDetailViewProps; edit: RecordField
                 f.required ? (
                   <Badge>必須</Badge>
                 ) : (
-                  <Button variant="ghost" size="sm" aria-label={`追加項目「${f.name}」を消す`} icon={<X size={16} />} />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`追加項目「${f.name}」を消す`}
+                    icon={<X size={16} />}
+                    onClick={() => p.acts?.onFieldRemove(f.id)}
+                  />
                 )
               }
             />
           ))}
         </List>
         <Card title="追加項目を足す">
-          <TextField label="項目の名前" name="field-name" placeholder="例：次の連絡日" />
-          <KSelect label="種類" name="field-type" options={types} value={edit.types[0] ?? null} />
+          <TextField
+            label="項目の名前"
+            name="field-name"
+            placeholder="例：次の連絡日"
+            value={name}
+            onChange={(e) => setFieldName(e.target.value)}
+          />
+          <KSelect label="種類" name="field-type" options={types} value={type} onChange={setType} />
           <Row>
-            <Button variant="outlined" size="sm" icon={<Plus size={16} />}>
+            <Button variant="outlined" size="sm" icon={<Plus size={16} />} onClick={add}>
               足す
             </Button>
           </Row>
@@ -227,8 +279,13 @@ export function RecordDetail({ p }: { p: RecordDetailViewProps }) {
   ];
   const acts = p.canEdit ? (
     <Row>
-      {p.nextStage ? <Button icon={<ArrowRight size={16} />}>{`次の段階へ（${p.nextStage}）`}</Button> : null}
-      <Button variant="outlined" icon={<Pencil size={16} />}>
+      {p.nextStage ? (
+        <Button icon={<ArrowRight size={16} />} onClick={p.acts?.onMoveOpen}>
+          {`次の段階へ（${p.nextStage}）`}
+        </Button>
+      ) : null}
+      {/* 直接編集：項目をその場で直す形はまだ無い（準備中の形で置く） */}
+      <Button variant="outlined" icon={<Pencil size={16} />} {...soon("直接編集")}>
         直接編集
       </Button>
       {p.ai ? <TextLink href="/ai/talk">{`${p.ai}に頼む`}</TextLink> : null}
@@ -248,10 +305,10 @@ export function RecordDetail({ p }: { p: RecordDetailViewProps }) {
         acts={
           p.canEdit ? (
             <Row>
-              <Button variant="outlined" size="sm" icon={<Plus size={16} />}>
+              <Button variant="outlined" size="sm" icon={<Plus size={16} />} onClick={p.acts?.onFieldsOpen}>
                 追加項目を足す
               </Button>
-              <Button variant="ghost" size="sm" icon={<GripVertical size={16} />}>
+              <Button variant="ghost" size="sm" icon={<GripVertical size={16} />} onClick={p.acts?.onFieldsOpen}>
                 並べ替える
               </Button>
             </Row>
@@ -324,13 +381,13 @@ export function RecordDetailView(p: RecordDetailViewProps) {
           : {})}
         label={p.ledgerName}
         mview="detail"
-        back="/records"
+        back={p.backHref ?? "/records"}
         head={<ListBand searchLabel={`${p.ledgerName}を探す`} band={band} />}
         list={
           <ListTable
             className="k-v2lt-roomy"
             label={`${p.ledgerName}の一覧`}
-            columns={SIBLING_COLS}
+            columns={siblingCols(p.siblingHref ?? ((id) => `/records/${id}`))}
             rows={shown}
             rowKey={(r) => r.id}
             openKey={p.id}

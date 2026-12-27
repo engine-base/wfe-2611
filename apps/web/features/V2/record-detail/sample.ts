@@ -2,6 +2,7 @@
 //   つじつま：金額 3,300,000 円・着手金はその 30% の 990,000 円・提案日 9/3 から 7 日動いていない（今日は 9/10）。
 //   営業の台帳「案件」（段階：リード・商談・提案・受注・失注）の 1 件。項目の並びは台帳の形（ledger-def/sample.ts の LEDGER_DEF）と同じ。
 import { DEAL_STAGES, GROUP_SALES } from "@/features/V2/records/sample";
+import { mockHref } from "@/features/V2/soon";
 import type { RecordDetailViewProps, RecordFieldsEdit, RecordMove } from "./views";
 
 export const TODAY = "2026-09-10";
@@ -49,7 +50,7 @@ export const DETAIL: RecordDetailViewProps = {
   ],
   body: "みなと食品の商品画像（月 300 枚ほど）の切り抜きと色合わせを、社内の担当者がブラウザだけでできるようにしたい、という相談。\n9/3 に提案書 v2 を提出（初期 3,300,000 円・着手金 30%）。先方は 9 月の役員会で決める予定で、山田様からの一次返信を待っている。",
   childTickets: [
-    { number: "EG-131", title: "一次返信を取りに行く", stage: "作業中", color: "indigo", href: "/tasks" },
+    { number: "EG-131", title: "一次返信を取りに行く", stage: "作業中", color: "indigo", href: mockHref("tasks") },
     { number: "EG-132", title: "追いメール（下書き）を送る", stage: "承認待ち", color: "orange", href: "/approvals" },
   ],
   links: [
@@ -97,7 +98,7 @@ export const FIELDS_EDIT: RecordFieldsEdit = {
     { id: "file", name: "添付", type: "ファイル", required: false },
   ],
   types: ["文字", "金額（円）", "割合（%）", "日付", "選択", "メンバー", "ファイル"],
-  ledgerDefHref: "/settings/ledgers",
+  ledgerDefHref: mockHref("ledger-def"),
 };
 
 /** 閲覧のみの人：段階と次の予定だけ（金額・担当・添付は出ない） */
