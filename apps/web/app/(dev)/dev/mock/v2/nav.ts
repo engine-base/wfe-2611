@@ -1,5 +1,5 @@
 // 下見（/dev/mock/v2）の左のメニューの並び（K-2000）。本番の左のメニュー（lib/nav.ts ← flow.json の navigation）には
-//   まだ無い画面 35 個の入口が 1 本も無いので、下見の中だけ、設計の並びで入口を出す。
+//   まだ無い画面 34 個の入口が 1 本も無いので、下見の中だけ、設計の並びで入口を出す。
 //   並びの出どころ：05_flow/data.py の NAV_SECTIONS（主ナビは 6 本まで・中は第 2 ナビ）＋今の本番の並び（D-127.10・D-128.48）。
 //   ・「今日」の入口は置かない（決める人 2026-12-26 の通話「今日やることはなしにしてタスクだけに」）。今日の下絵は索引からだけ開ける
 //   ・まだ無い画面の入口は下絵の道 /dev/mock/v2/v2-<画面>、もう在る画面（チケット・承認待ち など）の入口は本物の道
@@ -66,8 +66,9 @@ export const V2_NAV_MAIN: readonly V2NavGroup[] = [
     items: [
       real("clone-chat", "会話"),
       real("ai-activity", "やったこと"),
-      mock("clone-thread", "AI社員とのやりとり"),
+      mock("clone-thread", "AI どうしのやりとり"),
       mock("rules", "ルール"),
+      mock("skills", "スキル"),
       mock("work-types", "業務の型"),
     ],
   },

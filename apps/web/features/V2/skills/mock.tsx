@@ -1,0 +1,45 @@
+// スキル /ai/skills の下絵（K-2006）。元の下絵は無い：決める人の声（2026-12-27）から起こした案。
+//   人とは別の AI の担い手は置かず、運営が管理して配るスキルを、自分のAI で使う・使わないを選ぶ所。
+import type { V2Screen } from "@/features/V2/types";
+import { SKILLS_ADMIN, SKILLS_DEFAULT, SKILLS_DENIED, SKILLS_EMPTY } from "./sample";
+import { SKILLS_NEED_SERVICE, SKILLS_OFF, SKILLS_WS_OFF } from "./sample";
+import { SkillsView } from "./views";
+
+export const SCREEN: V2Screen = {
+  id: "skills",
+  frame: "work",
+  crumbs: [{ label: "高本のAI" }, { label: "スキル" }],
+  states: [
+    {
+      key: "default",
+      label: "左に運営が配っているスキル 8・右に選んだ 1 つ（メールを送る：使っている・承認が要る）",
+      render: () => <SkillsView {...SKILLS_DEFAULT} />,
+    },
+    {
+      key: "off",
+      label: "使っていないスキルを選んだ（見積の下書きを作る）",
+      render: () => <SkillsView {...SKILLS_OFF} />,
+    },
+    {
+      key: "need-service",
+      label: "使うには外部サービスの連携が要る（X に投稿する：まだつないでいない）",
+      render: () => <SkillsView {...SKILLS_NEED_SERVICE} />,
+    },
+    {
+      key: "admin",
+      label: "管理者の見え方（「ワークスペースの全員に使わせない」の切り替えが出る）",
+      render: () => <SkillsView {...SKILLS_ADMIN} />,
+    },
+    {
+      key: "ws-off",
+      label: "管理者が全員に使わせないにしたスキルを、メンバーが開いた（切り替えは押せない）",
+      render: () => <SkillsView {...SKILLS_WS_OFF} />,
+    },
+    { key: "empty", label: "運営がまだスキルを配っていない", render: () => <SkillsView {...SKILLS_EMPTY} /> },
+    {
+      key: "noaccess",
+      label: "閲覧のみの人が開いた（自分のAI を持たない）",
+      render: () => <SkillsView {...SKILLS_DENIED} />,
+    },
+  ],
+};

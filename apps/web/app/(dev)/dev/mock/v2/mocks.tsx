@@ -1,10 +1,10 @@
-// まだ無い画面 35 個の下絵（K-2000。持ち出す画面は作らない：決める人 2026-12-27）。1 つの id ＝ 1 つの画面（状態は features/V2/<画面>/mock.tsx の states・索引 /dev/mock/v2 から開く）。
+// まだ無い画面 34 個の下絵（K-2000。持ち出す画面は作らない・人とは別の AI の担い手の 2 画面は作らず、スキルの画面を足した：決める人 2026-12-27）。1 つの id ＝ 1 つの画面（状態は features/V2/<画面>/mock.tsx の states・索引 /dev/mock/v2 から開く）。
 //   本番と同じ部品（components/k・features/V2/<画面>/views.tsx）に仮の値を渡すだけ（口は呼ばない）。本人の OK が出た画面から、同じ views を本物の道につなぐ。
 //   状態の並びは機械が読む（scripts/ci/canvas_field_gate.py）：{ id, screen, label, ticket } の順と引用符を崩さない。
 
 export interface MockEntry {
   id: string;
-  /** 画面の id（05_flow/flow.json の screens） */
+  /** 画面の id（05_flow/flow.json の screens。skills だけは flow.json にまだ無い：決める人 2026-12-27 の声から足した画面） */
   screen: string;
   label: string;
   /** この画面を作る葉 */
@@ -31,8 +31,8 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v2-ledger-def", screen: "ledger-def", label: "台帳の形", ticket: "K-2004", route: "/settings/ledgers", source: "06_mockup/v1/v1-ledger-def.html" },
   { id: "v2-import", screen: "import", label: "取り込み", ticket: "K-2005", route: "/import", source: "06_mockup/v1/v1-import.html" },
   { id: "v2-account-close", screen: "account-close", label: "退会する", ticket: "K-2005", route: "/settings/close", source: "06_mockup/v1/v1-account-close.html" },
-  { id: "v2-ai-staff-detail", screen: "ai-staff-detail", label: "AI社員の1体", ticket: "K-2006", route: "/ai-staff/:id", source: "06_mockup/v1/v1-ai-staff-detail.html" },
-  { id: "v2-clone-thread", screen: "clone-thread", label: "自分のAIとAI社員のやりとり", ticket: "K-2006", route: "/ai/thread", source: "06_mockup/v1/v1-clone-thread.html" },
+  { id: "v2-skills", screen: "skills", label: "スキル", ticket: "K-2006", route: "/ai/skills", source: "" },
+  { id: "v2-clone-thread", screen: "clone-thread", label: "AI どうしのやりとり", ticket: "K-2006", route: "/ai/thread", source: "06_mockup/v1/v1-clone-thread.html" },
   { id: "v2-automation-repair", screen: "automation-repair", label: "覚え直させる", ticket: "K-2007", route: "/automations/:id/repair", source: "06_mockup/v1/v1-automation-repair.html" },
   { id: "v2-duties", screen: "duties", label: "担当業務", ticket: "K-2007", route: "/duties", source: "06_mockup/v1/v1-duties.html" },
   { id: "v2-policies", screen: "policies", label: "ルール", ticket: "K-2007", route: "/policies", source: "06_mockup/v1/v1-policies.html" },
