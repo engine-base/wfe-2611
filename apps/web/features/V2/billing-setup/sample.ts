@@ -4,6 +4,7 @@
 //   どれも入れ物 flow.tsx の「最初の値」：状態の入口（?state=…）は、段・支払い方法・欄の値だけを変えた物（そこから先は押して進む）
 import { contactErrors } from "@/features/F12/billing/billing-shape";
 import { PLAN_DEFS, PLAN_RECOMMENDED } from "@/features/V2/plans-sample";
+import { mockHref } from "@/features/V2/soon";
 import { isBuilt } from "@/lib/built-routes";
 import { EMPTY_CARD, cardErrors, type CardToday, type CardValues } from "./card-fields";
 import type { BillingSetupInit } from "./flow";
@@ -35,7 +36,8 @@ export const BILLING_SETUP: BillingSetupInit = {
   plans: PLANS,
   nextBill: "2027/1/1（12/26 からの日割りの分も一緒に）",
   today: TODAY,
-  next: link("/setup/bridge", "PC をつなぐへ進む"),
+  // 終わりの主の行き先はチケットの一覧（本体では /tickets＝ログインの後に最初に入る画面。下絵の中では下絵のチケットの画面へ。決める人 2026-12-27）
+  next: { href: mockHref("ticket-repeat"), label: "チケットの画面へ進む" },
   settings: link("/settings/company", "プランと支払いへ戻る"),
   step: "choose",
   plan: PLAN_RECOMMENDED,

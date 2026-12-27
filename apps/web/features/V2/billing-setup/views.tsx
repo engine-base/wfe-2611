@@ -49,7 +49,7 @@ export interface BillingSetupFixed {
   /** 1 段目の見出しの下の 1 行 */
   lead: string;
   plans: readonly BillingPlan[];
-  /** 登録できた後の主の行き先（PC をつなぐ） */
+  /** 終わりの主の行き先（チケットの画面） */
   next: BillingLink;
   /** 登録できた後に本体の「プランと支払い」へ戻る入口 */
   settings: BillingLink;
