@@ -7,24 +7,11 @@ import { Star } from "lucide-react";
 import { Badge, Button, Confirm } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { Inline, Note } from "@/features/V2/parts";
+import { type PlanDef } from "@/features/V2/plans-sample";
 import { type PlanKey } from "./abilities";
 
-export interface CatalogPlan {
-  key: PlanKey;
-  /** 画面に出すプランの名前（「チーム」） */
-  name: string;
-  /** 「¥15,000」 */
-  price: string;
-  places: number;
-  people: string;
-  /** 配るスキルの数（「5 つ」） */
-  abilities: string;
-  duties: string;
-  runs: string;
-  gives: string;
-  /** 運営がおすすめにしたプランか（真は 1 行だけ） */
-  recommended: boolean;
-}
+/** プランの 1 行。形は見本（features/V2/plans-sample.ts の PlanDef）と同じ 1 つ：鍵・名前・値段・上限・配るもの・おすすめの印（真は 1 行だけ） */
+export type CatalogPlan = PlanDef;
 
 /** おすすめを key の 1 行だけに付け替えた並び（前のおすすめは外れる） */
 export function withRecommended(plans: readonly CatalogPlan[], key: PlanKey | null): CatalogPlan[] {
