@@ -16,6 +16,7 @@ import { SCREEN as S_LLM_ROUTES } from "@/features/V2/llm-routes/mock";
 import { SCREEN as S_MY_PROGRESS } from "@/features/V2/my-progress/mock";
 import { SCREEN as S_OPS_AUDIT } from "@/features/V2/ops-audit/mock";
 import { SCREEN as S_OPS_CATALOG } from "@/features/V2/ops-catalog/mock";
+import { SCREEN as S_OPS_DISCLOSURE } from "@/features/V2/ops-disclosure/mock";
 import { SCREEN as S_OPS_LLM } from "@/features/V2/ops-llm/mock";
 import { SCREEN as S_RECORD_DETAIL } from "@/features/V2/record-detail/mock";
 import { SCREEN as S_RECORDS } from "@/features/V2/records/mock";
@@ -49,5 +50,6 @@ export const SCREENS: Readonly<Record<string, V2Screen>> = {
   "billing-setup": S_BILLING_SETUP,
   "ops-audit": S_OPS_AUDIT,
   "ops-catalog": S_OPS_CATALOG,
+  "ops-disclosure": S_OPS_DISCLOSURE,
   "ops-llm": S_OPS_LLM,
 };
