@@ -1,18 +1,15 @@
 // 運営：AI の経路と使用量の仮の値（K-2012）。つじつま：許可 2 社の使用量の和＝提供者 3 社のトークン相当の和（いつも 62+88=150 万・従量 62+131=193 万）。従量は 1 万あたり 300 円
-//   会社の行は上限を持たない（プランの鍵と今月使った量だけ）。上限はプランの定義の並び（features/V2/plans-sample.ts の PLAN_DEFS）から引き、
+//   会社の行は上限を持たない（プランの鍵と今月使った量だけ）。上限はプランの見本の並び（features/V2/plans-sample.ts の PLAN_DEFS の欄 llmLimit）から引き、
 //   この画面で個別に変えた会社だけ、入れ物（flow.tsx）が持つ個別の値が勝つ
 import { PLAN_DEFS } from "@/features/V2/plans-sample";
 import type { LimitOverrides, LlmCompany } from "./limits";
 import type { PlanLimit, ProviderUsageRow } from "./views";
 
-/** プランごとの、運営のキーの月の上限（万）。プランの定義の見本（plans-sample.ts）にまだこの欄が無いので、プランの鍵で引く仮の値をここに置く */
-const PLAN_LLM_LIMIT: Readonly<Record<string, number>> = { free: 20, team: 100, business: 300 };
-
-/** プランの定義の並びに、運営のキーの月の上限を付けた物（プランが増えると 1 行増える。上限の無いプランは出さない） */
-export const PLAN_LIMITS: readonly PlanLimit[] = PLAN_DEFS.flatMap((d) => {
-  const limit = PLAN_LLM_LIMIT[d.key];
-  return limit === undefined ? [] : [{ key: d.key, name: d.name, limit }];
-});
+/** プランごとの、運営のキーの月の上限（万）。プランの見本（plans-sample.ts の PlanDef の欄 llmLimit）をそのまま読む
+ *  （プランが増えると 1 行増える。上限を決めていないプランは出さない） */
+export const PLAN_LIMITS: readonly PlanLimit[] = PLAN_DEFS.flatMap((d) =>
+  d.llmLimit === undefined ? [] : [{ key: d.key, name: d.name, limit: d.llmLimit }],
+);
 
 /** 超過 1 万あたりの従量の値段（円） */
 export const METERED_YEN_PER_MAN = 300;
