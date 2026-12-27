@@ -1690,6 +1690,10 @@
     "type": "uuid[]",
     "nullable": true
    },
+   "provider": {
+    "type": "text",
+    "nullable": false
+   },
    "scope_id": {
     "type": "uuid",
     "nullable": false
@@ -8071,6 +8075,10 @@
    "params": {
     "type": "jsonb",
     "nullable": false
+   },
+   "sort_no": {
+    "type": "integer",
+    "nullable": true
    },
    "source": {
     "type": "text",

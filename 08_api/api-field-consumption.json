@@ -4028,6 +4028,23 @@
   },
   {
    "entity": "conversations",
+   "field": "provider",
+   "consumed_by_screens": [
+    "onboard-interview",
+    "bridge-setup",
+    "clone-chat",
+    "ops-support",
+    "inquiry",
+    "member-detail",
+    "tickets",
+    "requests",
+    "portal"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "conversations",
    "field": "talk_kind",
    "consumed_by_screens": [
     "onboard-interview",
