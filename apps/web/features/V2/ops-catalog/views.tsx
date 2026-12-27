@@ -13,7 +13,7 @@ import { Empty, PageBody, PageHeader, Tabs } from "@/components/k";
 import { TextLink } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { HeadActs } from "@/features/V2/head-acts";
-import { ABILITY_FILTERS, AbilityDialog, abilityColumns } from "./abilities";
+import { ABILITY_FILTERS, AbilityDialog, abilityColumns, abilityText } from "./abilities";
 import { type CatalogAbility, type PlanKey, type PlanName } from "./abilities";
 import { HOOK_FILTERS, HookDialog, hookColumns, hookText } from "./hooks";
 import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
@@ -328,8 +328,8 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                     rowKey={(r) => r.id}
                     filters={ABILITY_FILTERS}
                     filtersLabel="状態"
-                    find="スキルの名前・すること・外部サービスで探す"
-                    text={(r) => `${r.name} ${r.summary} ${r.version} ${r.services}`}
+                    find="スキルの名前・すること・要るログイン情報で探す"
+                    text={abilityText}
                   />
                 ),
               },

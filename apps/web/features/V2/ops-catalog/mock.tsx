@@ -15,7 +15,7 @@ export const SCREEN: V2Screen = {
     {
       key: "default",
       label:
-        "スキル：8 つ（版・状態・配るプランの印・外に出るか・使う外部サービス・使っているワークスペースの数。止まっている 1 行つき）",
+        "スキル：8 つ（版・状態・配るプランの印・外に出るか・札「ログイン情報が要る」・使っているワークスペースの数。止まっている 1 行つき）",
       render: () => <OpsCatalogHost key="default" hookDraft={HOOK_DRAFT} {...OPS_CATALOG} />,
     },
     {

@@ -35,7 +35,6 @@ const ABILITIES: readonly CatalogAbility[] = [
     state: "live",
     plans: EVERY,
     out: "inside",
-    services: "なし",
     using: 44,
     body: {
       what: "利用者が自分のAIに頼むと、話した中身・メール・台帳の行から、チケットを 1 件起こします。外には何も出ません。",
@@ -60,7 +59,6 @@ const ABILITIES: readonly CatalogAbility[] = [
     state: "live",
     plans: EVERY,
     out: "inside",
-    services: "なし",
     using: 41,
     body: {
       what: "利用者が自分のAIに頼むと、チケットの状態・期限・担当・本文を書き替えます。外には何も出ません。",
@@ -84,7 +82,7 @@ const ABILITIES: readonly CatalogAbility[] = [
     state: "broken",
     plans: EVERY,
     out: "inside",
-    services: "発注ナビ（読むだけ）",
+    login: "発注ナビ",
     using: 36,
     body: {
       what: "チケットに付いた中身（新着の案件・入金・名刺）を、台帳の項目に合わせて 1 行入れます。外には何も出ません。",
@@ -118,7 +116,7 @@ const ABILITIES: readonly CatalogAbility[] = [
     state: "live",
     plans: EVERY,
     out: "approval",
-    services: "Gmail",
+    login: "Gmail",
     using: 41,
     body: {
       what: "チケットの中身から宛先・件名・文面を作ります。外に出るので、送る前に必ず人の承認を挟みます。",
@@ -143,7 +141,6 @@ const ABILITIES: readonly CatalogAbility[] = [
     state: "draft",
     plans: PAID,
     out: "inside",
-    services: "なし",
     using: 0,
     body: {
       what: "チケットの依頼の中身と台帳の単価から、内訳つきの見積の下書きを作ります。下書きはワークスペースの中に置き、外には出しません。",
@@ -164,14 +161,14 @@ const ABILITIES: readonly CatalogAbility[] = [
     state: "live",
     plans: EVERY,
     out: "approval",
-    services: "freee・マネーフォワード",
+    login: "freee・マネーフォワード",
     using: 38,
     body: {
       what: "納品が済んだチケットから、税込・内訳つきの請求書を作ります。外に出るので、発行の前に必ず人の承認を挟みます。",
       steps: [
         "金額はチケットと台帳の値だけを使う",
-        "請求書を承認カードに出し、本人が承認してから会計ソフトの正規の連携で発行する",
-        "銀行はブラウザで触らない（入金の照合は会計ソフトの連携だけ）",
+        "請求書を承認カードに出し、本人が承認してから、預かったログイン情報で会計ソフトを操作して発行する",
+        "銀行は操作しない（入金の照合は、会計ソフトの中の記録だけで見る）",
       ],
       history: [
         { k: "v4 ・ 12/10", v: "入金の照合の手順を直した" },
@@ -189,7 +186,7 @@ const ABILITIES: readonly CatalogAbility[] = [
     state: "live",
     plans: PAID,
     out: "approval",
-    services: "Gmail",
+    login: "Gmail",
     using: 12,
     body: {
       what: "届いた問い合わせをチケットにし、受け取った事と次の動きを返す文面を作ります。外に出るので、返す前に必ず人の承認を挟みます。",
@@ -213,17 +210,17 @@ const ABILITIES: readonly CatalogAbility[] = [
     state: "stopped",
     plans: TOP,
     out: "approval",
-    services: "X（旧 Twitter）",
+    login: "X",
     using: 0,
     body: {
       what: "チケットの中身から投稿の文を作ります。外に出るので、投稿の前に必ず人の承認を挟みます。いまは止めています。",
       steps: [
-        "投稿は X の正規の連携だけを使う（ブラウザでは操作しない）",
+        "投稿は、預かった X のログイン情報で操作する（預かっていない人の分は実行しない）",
         "文を承認カードに出し、本人が承認してから投稿する",
         "投稿した文と道を、元のチケットに残す",
       ],
       history: [
-        { k: "12/22 に止めた", v: "X の規約の改定で、投稿を正規の連携だけにした。作り直すまで止める" },
+        { k: "12/22 に止めた", v: "X の規約の改定で、今の投稿の手順が使えなくなった。作り直すまで止める" },
         { k: "v1 ・ 12/15", v: "最初の版" },
       ],
       sent: sent(planNames(TOP), 0, 8),

@@ -7,7 +7,7 @@ import { Badge, Button, Dialog, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { DetailSection, Facts, Paper } from "@/features/V2/detail";
 import { type OpsFilter } from "@/features/V2/ops-list";
-import { Stack, Text } from "@/features/V2/parts";
+import { Inline, Stack, Text } from "@/features/V2/parts";
 
 /** プランの鍵（機械の鍵）。運営がプランを足せるので、決まった 3 つに絞らない（D-192.18） */
 export type PlanKey = string;
@@ -49,8 +49,8 @@ export interface CatalogAbility {
   state: AbilityState;
   plans: readonly PlanKey[];
   out: AbilityOut;
-  /** 使う外部サービス（無ければ「なし」） */
-  services: string;
+  /** 使うのに要るログイン情報の名前（「Gmail」など。利用者が預けた物で自分のAIが操作する）。要らなければ持たない */
+  login?: string;
   using: number;
   body: AbilityBody;
 }
@@ -85,6 +85,15 @@ function OutBadge({ of }: { of: AbilityOut }) {
   return <Badge tone={o.tone}>{o.label}</Badge>;
 }
 
+/** 使うのにログイン情報が要るスキルの札（利用者の側のスキルの画面 features/V2/skills と同じ言い方・同じ部品・同じ色） */
+function LoginBadge() {
+  return <Badge tone="warning">ログイン情報が要る</Badge>;
+}
+
+/** 探す欄で当てる字 */
+export const abilityText = (r: CatalogAbility): string =>
+  `${r.name} ${r.summary} ${r.version} ${r.login ? `${r.login} ログイン情報が要る` : ""}`;
+
 /** 状態で絞る札（配っている・止まっている・下書き・止めた） */
 export const ABILITY_FILTERS: readonly OpsFilter<CatalogAbility>[] = (
   ["live", "broken", "draft", "stopped"] as const
@@ -92,8 +101,19 @@ export const ABILITY_FILTERS: readonly OpsFilter<CatalogAbility>[] = (
 
 export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): RespColumn<CatalogAbility>[] {
   return [
-    // 列が 8 つ在るので、名前は 1 行で（何をするかは「中身」の小窓で読む）
-    { key: "name", header: "スキル", card: "title", nowrap: true, cell: (r) => <b>{r.name}</b> },
+    // 列が多いので、名前は 1 行で（何をするかは「中身」の小窓で読む）。ログイン情報が要るスキルは、名前の横の札で分かる
+    {
+      key: "name",
+      header: "スキル",
+      card: "title",
+      nowrap: true,
+      cell: (r) => (
+        <Inline>
+          <b>{r.name}</b>
+          {r.login ? <LoginBadge /> : null}
+        </Inline>
+      ),
+    },
     { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
     { key: "state", header: "状態", nowrap: true, cell: (r) => <StateBadge of={r.state} /> },
     // 配るプランは「プランの定義」のタブで変える。ここは今の配り先を字で見せるだけ
@@ -104,7 +124,6 @@ export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): Re
       cell: (r) => r.plans.map((k) => planLabel(defs, k)).join("・"),
     },
     { key: "out", header: "外に出る", nowrap: true, cell: (r) => <OutBadge of={r.out} /> },
-    { key: "services", header: "使う外部サービス", cell: (r) => r.services },
     { key: "using", header: "使っているワークスペース", num: true, cell: (r) => r.using },
     {
       key: "act",
@@ -178,7 +197,17 @@ export function AbilityDialog({
           <Facts
             items={[
               { k: "外に出る", v: <OutBadge of={row.out} /> },
-              { k: "使う外部サービス", v: row.services },
+              {
+                k: "要るログイン情報",
+                v: row.login ? (
+                  <Inline>
+                    {`${row.login}（利用者が預けた物で、自分のAIが操作する）`}
+                    <LoginBadge />
+                  </Inline>
+                ) : (
+                  "なし"
+                ),
+              },
             ]}
           />
         </DetailSection>
