@@ -65,7 +65,9 @@ test.describe("K-1937 会社の一覧：足したプランの札", () => {
     const { m, names } = await openList(page, baseURL, { free: 21, team: 19, business: 8 }, "/ops?plan=pzzzzzzzz");
     await expect(page.getByRole("group", { name: /^プラン/ }).locator(".k-op-chip")).toHaveCount(3);
     await expect.poll(() => m.calls.filter((c) => c.startsWith(`GET ${LIST}`)).length).toBeGreaterThan(0);
-    expect(m.calls.filter((c) => c.startsWith(`GET ${LIST}`)).every((c) => !c.includes("plan="))).toBe(true);
+    await expect
+      .poll(() => m.calls.filter((c) => c.startsWith(`GET ${LIST}`)).every((c) => !c.includes("plan=")))
+      .toBe(true);
     expect(names.n).toBe(0);
   });
 });
