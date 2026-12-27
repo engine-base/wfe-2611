@@ -1,5 +1,5 @@
 "use client";
-// 自分の設定 › お知らせ に「プッシュ」を足した形（K-2009・下絵）。値を受け取って描くだけ（口は呼ばない）。
+// 自分の設定 › お知らせ /notifications に「プッシュ」を足した形の下絵（K-2009）。値を受け取って描くだけ（口は呼ばない）。
 //   通知の種類ごとの表は、ここに 1 つだけ（決める人 2026-12-27「PC と iPhone でやるというよりかは、メールか、プッシュか」）。
 //   土台は本体の お知らせ（features/F10/account/notify.tsx）そのまま：頁の外側とワークスペースごとのタブ（NotifyBody）・静かにする時間（QuietCard）は本体の部品。
 //   「出来事」の箱だけ、本体の EventRows と同じ部品・同じ行の形（SettingCard・SettingRow・Checkbox size sm・k-f10a-ev）で、
@@ -54,7 +54,7 @@ function EventCard(p: NoticesViewProps) {
                   size="sm"
                   defaultChecked={r[c.key]}
                   disabled={r.fixed}
-                  data-choice="v2-app-setup"
+                  data-choice="v2-notices"
                   onChange={(e) => p.onNotify?.(r.id, c.key, e.target.checked)}
                 >
                   {c.label}

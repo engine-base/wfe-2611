@@ -37,6 +37,7 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v2-layers", screen: "layers", label: "グループ（メンバーの中）", ticket: "K-2008", route: "/workspace/members/groups", source: "" },
   { id: "v2-llm-routes", screen: "llm-routes", label: "AI の動かし方", ticket: "K-2009", route: "/settings/llm", source: "06_mockup/v2/v2-llm-routes.html" },
   { id: "v2-app-setup", screen: "app-setup", label: "アプリと通知", ticket: "K-2009", route: "/settings/app", source: "06_mockup/v2/v2-app-setup.html" },
+  { id: "v2-notices", screen: "notices", label: "お知らせ", ticket: "K-2009", route: "/notifications", source: "" },
   { id: "v2-billing-setup", screen: "billing-setup", label: "支払い方法を登録する", ticket: "K-2010", route: "/billing-setup", source: "06_mockup/v2/v2-billing-setup.html" },
   { id: "v2-ops-audit", screen: "ops-audit", label: "運営：運営の証跡", ticket: "K-2011", route: "/ops/audit", source: "06_mockup/v1/v1-ops-audit.html" },
   { id: "v2-ops-catalog", screen: "ops-catalog", label: "運営：配るもの", ticket: "K-2011", route: "/ops/catalog", source: "06_mockup/v1/v1-ops-catalog.html" },

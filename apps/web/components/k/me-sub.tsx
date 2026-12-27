@@ -117,6 +117,19 @@ const withExtra = (extra: readonly MeSubExtra[]): Section[] =>
         })),
     ],
   }));
+/** 本体の行の行き先を差し替えた並び（下見用：差し替えた行は道の一覧に無くても押せる） */
+const withHrefs = (
+  sections: Section[],
+  hrefs: Partial<Record<MeSubKey, string>>,
+  current: MeSubKey | undefined,
+): Section[] =>
+  sections.map((s) => ({
+    head: s.head,
+    items: s.items.map((it) => {
+      const href = it.extra === true ? undefined : hrefs[it.key as MeSubKey];
+      return href ? { ...it, href, extra: true, here: it.key === current } : it;
+    }),
+  }));
 /** いま開いている行か（渡された行は渡された値・本体の行は current と同じ key） */
 const isHere = (it: Item, current: MeSubKey | undefined): boolean =>
   it.extra === true ? it.here === true : it.key === current;
@@ -201,9 +214,18 @@ function MobileSub({ current, sections }: { current: MeSubKey | undefined; secti
   );
 }
 
-/** 自分の設定の第 2 ナビ。current は今いる項目。extra は v2 で増える行（K-2000・渡さなければ何も変わらない） */
-export function MeSub({ current, extra = [] }: { current?: MeSubKey; extra?: readonly MeSubExtra[] }) {
-  const sections = extra.length > 0 ? withExtra(extra) : SECTIONS;
+/** 自分の設定の第 2 ナビ。current は今いる項目。extra は v2 で増える行・hrefs は本体の行の行き先の差し替え（K-2000・どちらも渡さなければ何も変わらない） */
+export function MeSub({
+  current,
+  extra = [],
+  hrefs,
+}: {
+  current?: MeSubKey;
+  extra?: readonly MeSubExtra[];
+  hrefs?: Partial<Record<MeSubKey, string>>;
+}) {
+  const base = extra.length > 0 ? withExtra(extra) : SECTIONS;
+  const sections = hrefs ? withHrefs(base, hrefs, current) : base;
   return (
     <aside aria-label="自分の設定の中" className="k-me-sub">
       <MobileSub current={current} sections={sections} />

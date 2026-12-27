@@ -4,7 +4,7 @@
 //   帯にしない題の行 → 白い箱（SettingCard）に項目の行（SettingRow）。中身の幅は 900 まで（components/k/me-sub.css）。
 //   箱は 3 つ：この端末のアプリ（アプリが入っているか）／許可の状態（端末の側で通知を許可しているか）／通知の受け方（お知らせ への入口だけ）。
 //   ここは見せるだけ：通知を端末ごとに選ぶ物は置かない（決める人 2026-12-27「PC と iPhone でやるというよりかは、メールか、プッシュか」）。
-//   通知の種類ごとの表は 1 つだけ、自分の設定 › お知らせ の「出来事」の箱に在る（ベル・メール・プッシュ：同じフォルダの notices.tsx）
+//   通知の種類ごとの表は 1 つだけ、自分の設定 › お知らせ の「出来事」の箱に在る（ベル・メール・プッシュ：別の画面の下絵 features/V2/notices）
 import { Laptop, Smartphone } from "lucide-react";
 import { Band, Button, Callout, TextLink } from "@/components/k";
 import { Pill, RowButton, SettingCard, SettingNote, SettingRow, type PillTone } from "@/components/k/setting-parts";
