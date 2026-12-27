@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:d773d8395ca41ecd
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:d558db193824d777
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -154,6 +154,10 @@ export interface Ops {
   updateMe: { params: never; query: never; body: T.MeUpdateInput; data: T.MeUpdated };
   listMyAiConnections: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.MyAiConnections };
   revokeMyAiConnection: { params: { id: string }; query: never; body: never; data: T.AiConnectionRevoked };
+  getMyAiLinks: { params: never; query: never; body: never; data: T.MyAiLinks };
+  removeChatgptLink: { params: never; query: never; body: never; data: T.ChatgptLinkRemoved };
+  finishChatgptLink: { params: never; query: never; body: T.ChatgptLinkFinishInput; data: T.ChatgptLinkState };
+  startChatgptLink: { params: never; query: never; body: T.ChatgptLinkStartInput; data: T.ChatgptLinkStarted };
   uploadAvatar: { params: never; query: never; body: T.AvatarUploadInput; data: T.Avatar };
   regenerateBackupCodes: { params: never; query: never; body: T.BackupCodesRegenerateInput; data: T.BackupCodes };
   requestEmailChange: { params: never; query: never; body: T.EmailChangeInput; data: T.EmailChangeRequested };

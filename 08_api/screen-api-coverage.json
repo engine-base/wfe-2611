@@ -4,7 +4,7 @@
  "frozen_at": "2026-12-11",
  "summary": {
   "total_screens": 34,
-  "total_apis": 372,
+  "total_apis": 376,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -1378,6 +1378,26 @@
     {
      "role": "action",
      "endpoint": "DELETE /api/v1/me/ai-connections/:id",
+     "act": "A74"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/ai-links",
+     "act": "A74"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/ai-links/chatgpt/start",
+     "act": "A74"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/ai-links/chatgpt/finish",
+     "act": "A74"
+    },
+    {
+     "role": "action",
+     "endpoint": "DELETE /api/v1/me/ai-links/chatgpt",
      "act": "A74"
     }
    ],

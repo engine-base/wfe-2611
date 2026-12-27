@@ -9267,6 +9267,132 @@
     "test_post_tickets_id_test_specs_order_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
    }
   },
+  "getMyAiLinks": {
+   "file": "apps/api/test/k1951_ai_link.test.ts",
+   "reason": "連携の状態は、その人の途中の行・連携の行と、この環境の設定（client ID の有無）で答えが変わる。生成の試験の種では作れない（K-1951）",
+   "covers": {
+    "test_get_me_ai_links_ok": "K1951-API-005",
+    "test_get_me_ai_links_shape": "K1951-API-004",
+    "test_get_me_ai_links_rejected_401": "K1951-API-002",
+    "test_get_me_ai_links_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_me_ai_links_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_me_ai_links_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_me_ai_links_rejected_403": "本人だけの口（契約の self）で、役や権限の束を見ない。自分の連携しか読めず・変えられない（K1951-API-006）",
+    "test_get_me_ai_links_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない（K-836 と同じ扱い）",
+    "test_get_me_ai_links_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-802 と同じ扱い）",
+    "test_get_me_ai_links_rejected_422": "入力を受けない GET（道の値も問い合わせも無い）",
+    "test_get_me_ai_links_rejected_422_2": "入力を受けない GET（道の値も問い合わせも無い）"
+   }
+  },
+  "startChatgptLink": {
+   "file": "apps/api/test/k1951_ai_link.test.ts",
+   "reason": "始める口は、発行元の案内（作り物の発行元）とこの環境の設定で答えが変わる。生成の試験の種では作れない（K-1951）",
+   "covers": {
+    "test_post_me_ai_links_chatgpt_start_ok": "K1951-API-004",
+    "test_post_me_ai_links_chatgpt_start_shape": "K1951-API-004",
+    "test_post_me_ai_links_chatgpt_start_rejected_401": "K1951-API-002",
+    "test_post_me_ai_links_chatgpt_start_conflict": "K1951-API-001",
+    "test_post_me_ai_links_chatgpt_start_rejected_422": "K1951-API-013",
+    "test_post_me_ai_links_chatgpt_start_rejected_422_2": "K1951-API-013",
+    "test_post_me_ai_links_chatgpt_start_upstream_failed": "K1951-API-010",
+    "test_post_me_ai_links_chatgpt_start_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_me_ai_links_chatgpt_start_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_ai_links_chatgpt_start_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_ai_links_chatgpt_start_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_me_ai_links_chatgpt_start_rejected_403": "本人だけの口（契約の self）で、役や権限の束を見ない。自分の連携しか読めず・変えられない（K1951-API-006）",
+    "test_post_me_ai_links_chatgpt_start_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない（K-836 と同じ扱い）",
+    "test_post_me_ai_links_chatgpt_start_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-802 と同じ扱い）"
+   }
+  },
+  "finishChatgptLink": {
+   "file": "apps/api/test/k1951_ai_link.test.ts",
+   "reason": "戻りを受ける口は、始めた時の途中の行（state）と、作り物の発行元が返す token・ID token で答えが変わる。生成の試験の種では作れない（K-1951）",
+   "covers": {
+    "test_post_me_ai_links_chatgpt_finish_ok": "K1951-API-005",
+    "test_post_me_ai_links_chatgpt_finish_shape": "K1951-API-005",
+    "test_post_me_ai_links_chatgpt_finish_rejected_401": "K1951-API-002",
+    "test_post_me_ai_links_chatgpt_finish_conflict": "K1951-API-008",
+    "test_post_me_ai_links_chatgpt_finish_rejected_422": "K1951-API-013",
+    "test_post_me_ai_links_chatgpt_finish_rejected_422_2": "K1951-API-013",
+    "test_post_me_ai_links_chatgpt_finish_not_found": "K1951-API-006",
+    "test_post_me_ai_links_chatgpt_finish_gone": "K1951-API-007",
+    "test_post_me_ai_links_chatgpt_finish_upstream_failed": "K1951-API-010",
+    "test_post_me_ai_links_chatgpt_finish_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_me_ai_links_chatgpt_finish_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_ai_links_chatgpt_finish_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_ai_links_chatgpt_finish_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_me_ai_links_chatgpt_finish_rejected_403": "本人だけの口（契約の self）で、役や権限の束を見ない。自分の連携しか読めず・変えられない（K1951-API-006）",
+    "test_post_me_ai_links_chatgpt_finish_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない（K-836 と同じ扱い）",
+    "test_post_me_ai_links_chatgpt_finish_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-802 と同じ扱い）"
+   }
+  },
+  "removeChatgptLink": {
+   "file": "apps/api/test/k1951_ai_link.test.ts",
+   "reason": "外す口は、その人の連携の行と預けた token、作り物の発行元の取り消す口で答えが変わる。生成の試験の種では作れない（K-1951）",
+   "covers": {
+    "test_delete_me_ai_links_chatgpt_ok": "K1951-API-012",
+    "test_delete_me_ai_links_chatgpt_shape": "K1951-API-012",
+    "test_delete_me_ai_links_chatgpt_rejected_401": "K1951-API-002",
+    "test_delete_me_ai_links_chatgpt_not_found": "K1951-API-012",
+    "test_delete_me_ai_links_chatgpt_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_delete_me_ai_links_chatgpt_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_delete_me_ai_links_chatgpt_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_delete_me_ai_links_chatgpt_rejected_403": "本人だけの口（契約の self）で、役や権限の束を見ない。自分の連携しか読めず・変えられない（K1951-API-006）",
+    "test_delete_me_ai_links_chatgpt_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない（K-836 と同じ扱い）",
+    "test_delete_me_ai_links_chatgpt_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-802 と同じ扱い）",
+    "test_delete_me_ai_links_chatgpt_rejected_422": "体を受けない（道の値も問い合わせも無い）"
+   }
+  },
   "getMyUsage": {
    "file": "apps/api/test/features/F3/my-usage.test.ts",
    "reason": "使った量は、Bridge が届けた窓の行（agent_usage_snapshots）と、同じログインの人のほかのワークスペースのメンバーの行の組み合わせで答えが変わる。生成の試験の種ではその行を作れない（K-1960）",

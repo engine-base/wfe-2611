@@ -25,6 +25,14 @@
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
+  "ai_link_attempts": {
+   "class": "internal",
+   "why": "AI との連携の途中（state・PKCE の verifier・nonce・寿命 10 分）。app スキーマ・アプリの役は直に触れない。関数 app.ai_link_begin が書き、app.ai_link_take が読んで消す（auth-ext の口 /ai-links・K-1950）"
+  },
+  "ai_links": {
+   "class": "internal",
+   "why": "人ごとの AI との連携（提供元・相手の側の本人の id・預け先の参照。token は置かない）。app スキーマ・アプリの役は直に触れない。関数 app.ai_link_save・app.ai_link_remove・app.ai_link_list が触る（auth-ext の口 /ai-links・K-1950）"
+  },
   "action_runs": {
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"

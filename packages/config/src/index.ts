@@ -1,5 +1,15 @@
 // 起動時のブート設定（例外 X-002：process.env をここだけが読む）。1 回だけ読み、型付きで配る。顧客の資格情報は絶対に扱わない（それは関門 C8）。
 // .env.example が正本。CI G13（ci:env-audit）がここで読む名前と .env.example の整合を検査する。
+/** 公式のログインの口の設定。口の URL は発行元の discovery から読む（ここには書かない） */
+export interface SiwcConfig {
+  /** 発行元（https の URL・末尾の / なし） */
+  issuer: string;
+  clientId: string;
+  /** 許した後に戻る先（画面の URL・発行元に登録した物と完全に同じ） */
+  redirectUri: string;
+  /** 求める許しの範囲（空白区切り。openid を含む） */
+  scopes: string;
+}
 export interface Config {
   env: "development" | "staging" | "production" | "test";
   databaseUrl: string;
@@ -55,6 +65,9 @@ export interface Config {
   infisical: { siteUrl: string; clientId: string; clientSecret: string; projectId: string; environment: string } | null;
   /** 画面の入口が口へ中継するときの秘密（K-262・KANAME_EDGE_SECRET）。合うときだけ写した IP と国を使う。無ければ undefined（写した頭を消すだけ） */
   edgeSecret?: string | undefined;
+  /** ChatGPT の公式のログインの口（Sign in with ChatGPT・K-1951）。OPENAI_SIWC_ISSUER・_CLIENT_ID・_REDIRECT_URI・_SCOPES の 4 つが
+   *  全部在るときだけ使える。1 つも無ければ null（始める口は「まだ使えません」を返す）。一部だけ在るのは起動時に止める */
+  siwc?: SiwcConfig | null;
   /** 確かめの口 GET /api/edge/echo を開く（K-262・KANAME_EDGE_ECHO=1）。staging の確かめの間だけ。本番は入れない */
   edgeEcho?: boolean;
   /** 請求書の画面の支払い条件と振込先（K-958・D-125.24：直書きしない）。BILLING_TERMS・BILLING_PAYEE（「|」で区切る）。
@@ -127,6 +140,10 @@ export const ENV_KEYS = [
   "INFISICAL_ENVIRONMENT",
   "KANAME_EDGE_SECRET",
   "KANAME_EDGE_ECHO",
+  "OPENAI_SIWC_ISSUER",
+  "OPENAI_SIWC_CLIENT_ID",
+  "OPENAI_SIWC_REDIRECT_URI",
+  "OPENAI_SIWC_SCOPES",
 ] as const;
 export type EnvKey = (typeof ENV_KEYS)[number];
 /** migration が役割に入れるパスワード（T-F-18）。process.env を読むのはここだけ（X-002） */
@@ -264,8 +281,40 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
         }
       : null,
     edgeSecret: env["KANAME_EDGE_SECRET"] || undefined,
+    siwc: siwcFrom(env),
     edgeEcho: env["KANAME_EDGE_ECHO"] === "1",
     billing: billingFrom(env),
     port: Number(env["PORT"] ?? 3001),
   };
+}
+
+const SIWC_KEYS = [
+  "OPENAI_SIWC_ISSUER",
+  "OPENAI_SIWC_CLIENT_ID",
+  "OPENAI_SIWC_REDIRECT_URI",
+  "OPENAI_SIWC_SCOPES",
+] as const;
+const httpsUrl = (v: string): boolean => {
+  try {
+    return new URL(v).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+/** 公式のログインの口の設定を読む（K-1951）。4 つとも無ければ null。一部だけ・形が違うときは投げる（黙って使えない形にしない） */
+export function siwcFrom(env: Readonly<Record<string, string | undefined>>): SiwcConfig | null {
+  const have = SIWC_KEYS.filter((k) => (env[k] ?? "").trim() !== "");
+  if (!have.length) return null;
+  if (have.length < SIWC_KEYS.length)
+    throw new Error(
+      `ChatGPT の連携の設定が一部だけです。4 つとも入れる：${SIWC_KEYS.filter((k) => !have.includes(k)).join("・")}`,
+    );
+  const issuer = env["OPENAI_SIWC_ISSUER"]!.trim().replace(/\/$/, "");
+  const redirectUri = env["OPENAI_SIWC_REDIRECT_URI"]!.trim();
+  const scopes = env["OPENAI_SIWC_SCOPES"]!.trim().split(/\s+/).join(" ");
+  if (!httpsUrl(issuer)) throw new Error("OPENAI_SIWC_ISSUER は https の URL で入れる");
+  if (!httpsUrl(redirectUri) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(redirectUri))
+    throw new Error("OPENAI_SIWC_REDIRECT_URI は https の URL（手元は http://localhost）で入れる");
+  if (!scopes.split(" ").includes("openid")) throw new Error("OPENAI_SIWC_SCOPES に openid が要る");
+  return { issuer, clientId: env["OPENAI_SIWC_CLIENT_ID"]!.trim(), redirectUri, scopes };
 }

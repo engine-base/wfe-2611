@@ -17,6 +17,7 @@ import { ObjectStore, s3Client, s3Driver, s3Presigner, type StorageDriver } from
 import { createApp } from "./app.js";
 import { edgeRequest } from "./edge.js";
 import { authExt } from "./auth/ext.js";
+import { registerSiwc, siwcDestinationAllowed } from "./features/F10/me/ai-link-oidc.js";
 import { InfisicalVault, MemoryVault, SecretsGateway, type Vault } from "@kaname/secrets";
 import { resendMail, type MailLike } from "@kaname/notify";
 import { createMailer, outboxWriter } from "./mailer.js";
@@ -161,6 +162,7 @@ export async function bootApi(config: Config, o: BootOptions = {}): Promise<Boot
     destinationAllowed: async (r: { actionRef: string; destination?: string }) =>
       r.destination === "api.pwnedpasswords.com" ||
       r.actionRef === CIMD_ACTION ||
+      siwcDestinationAllowed(config.siwc, r) ||
       (r.actionRef === MCP_SEND && r.destination !== undefined && uploadHosts.has(r.destination)),
   };
   const limiter = new RateLimiter(OUTBOUND_PER_MINUTE);
@@ -168,6 +170,7 @@ export async function bootApi(config: Config, o: BootOptions = {}): Promise<Boot
     ? new ActionGateway(repo, outboundHooks, limiter, OUTBOUND_TIMEOUT_MS, o.outboundFetch)
     : new ActionGateway(repo, outboundHooks, limiter, OUTBOUND_TIMEOUT_MS);
   registerCimd(actions, o.dnsLookup ?? defaultDnsLookup);
+  registerSiwc(actions); // AI との連携（K-1951）：発行元の口へ出る 2 つの行為
   const hub = config.listenDatabaseUrl ? createMemberHub({ url: config.listenDatabaseUrl }) : null;
   const close = async () => {
     await hub?.close();
