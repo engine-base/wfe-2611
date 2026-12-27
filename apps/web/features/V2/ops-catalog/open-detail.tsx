@@ -65,6 +65,7 @@ function openedOf(p: OpsCatalogViewProps): Opened | null {
         used: usedBy(template.id, p.abilities),
         onStop: () => p.onTemplateStop?.(template.id),
         shown: p.templateShown,
+        take: p.templateTake,
         nameError: (name) => taken(p.templates, template.id, name),
         onVersion: p.onTemplateVersion,
         onPatch: (patch) => p.onTemplatePatch?.(template.id, patch),

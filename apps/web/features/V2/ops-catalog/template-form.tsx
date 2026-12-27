@@ -1,21 +1,25 @@
 "use client";
-// 運営：配るもの の「テンプレを作る」「テンプレを直す」の小窓（K-2011・決める人 2026-12-27「中身を 1 行ずつ書くとかじゃなくて、ちゃんと出さないと」）。見た目だけ（値と口は props）。
-//   テンプレは実物のファイル。作る：名前 → ファイルを上げる → 上げた物が、その場で実物の形で見える（PDF・書類・表・スライド・メールの文・会社モデルの定義）→ 配るプラン。
-//   「中身（1 行ずつ）」の文字の欄は置かない。形式は、上げたファイルの拡張子から自動で入る（同じ拡張子を受ける形式が 2 つ在る時だけ、選び直せる）。
-//   その場で作る道は、メールの文だけ（メールは文そのものが実物）：できあがりの形の上で、件名と文面を押して直す（template-preview.tsx の onMail）。
+// 運営：配るもの の「テンプレを作る」「テンプレを直す」の小窓（K-2011・決める人 2026-12-27「デザインとかで作って、その時にいろんな形式に変えられるようにする」）。見た目だけ（値と口は props）。
+//   テンプレの正本はデザイン。作る：名前 → 手元のファイル（PDF・Word など）を上げる → それを元にデザインに起こす → 起こしたデザインが、その場で紙の形で見える → 配るプラン。
+//   形式を選ぶ欄は無い（形式は、取り出す時に選ぶ）。種類（紙の書類・メールの文・会社モデルの定義）は、上げたファイルから決まる。出せる形式の一覧を、見せるだけ。
+//   字として読める物は、本当に読んで起こす。PDF は、下絵では中を読めないので、起こした後の見本の形を出し、そうである事を帯で出す（上げた PDF を画像にはしない）。
+//   起こしたデザインは、紙の上で字を押して直せる（template-preview.tsx の onDesign。会社モデルの定義は、ここでは直せない＝ファイルを上げ直す）。
+//   ファイルなしで作る道は、メールの文だけ（紙の上で、件名と文面を書く）。
 //   どのスキルが使うかは、ここでは決めない（スキルの中身の「使えるテンプレ」で選ぶ）。
-//   直す：名前・ファイルの差し替え（メールの文は、できあがりの形の上で直す）・この版で変えた事・配るプラン。直した物は次の版の下書きになり、いまの版は配ったまま。誤りは欄の下。
-//   ファイルを落とす所は共通の features/V2/drop-zone.tsx。ファイルを読むのは入れ物（use-templates.ts → template-file.ts）
+//   直す：名前・デザイン（紙の上で直す／別のファイルから起こし直す）・この版で変えた事・配るプラン。直した物は次の版の下書きになり、いまの版は配ったまま。誤りは欄の下。
+//   ファイルを落とす所は共通の features/V2/drop-zone.tsx。ファイルを読んで起こすのは入れ物（use-templates.ts → template-file.ts）
 import { useRef } from "react";
 import { FileUp, PenLine } from "lucide-react";
-import { Badge, Button, Callout, Select, TextField } from "@/components/k";
+import { Badge, Button, Callout, TextField } from "@/components/k";
 import { DropZone } from "@/features/V2/drop-zone";
 import { Inline, Note, Stack } from "@/features/V2/parts";
 import { type PlanName } from "./abilities";
 import { FormDialog } from "./form-dialog";
 import { PlanChecks } from "./plan-checks";
-import { TEMPLATE_FORMAT, type TemplateBody, type TemplateForm, type TemplateFormErrors } from "./template";
-import { TEMPLATE_EXT, fileSizeText, formatsOf } from "./template-file";
+import { type TemplateForm, type TemplateFormErrors } from "./template";
+import { TEMPLATE_KIND, type TemplateDesign } from "./template-design";
+import { TEMPLATE_EXT, fileSizeText } from "./template-file";
+import { outsText } from "./template-out";
 import { TemplatePreview } from "./template-preview";
 
 export interface TemplateFormDialogProps {
@@ -24,7 +28,7 @@ export interface TemplateFormDialogProps {
   /** 配るプランの印の並び */
   plans: readonly PlanName[];
   onChange?: ((next: TemplateForm) => void) | undefined;
-  /** ファイルを選んだ時（入れ物が読んで、形式と実物の見え方を入れる） */
+  /** ファイルを選んだ時（入れ物が読んで、デザインに起こす） */
   onFile?: ((file: File) => void) | undefined;
   /** 「ファイルなしで、メールの文をここで書く」を押した時 */
   onWrite?: (() => void) | undefined;
@@ -32,15 +36,19 @@ export interface TemplateFormDialogProps {
   onClose: (() => void) | undefined;
 }
 
-/** ファイルを上げる所：落とす所の中に「ファイルを選ぶ」（隠した input を開く）。作る時だけ、メールの文をここで書く道も出す */
+/** ファイルを上げる所：落とす所の中に「ファイルを選ぶ」（隠した input を開く）。まだデザインが無い時だけ、メールの文をここで書く道も出す */
 function FileField({ p }: { p: TemplateFormDialogProps }) {
   const picker = useRef<HTMLInputElement>(null);
   const f = p.form;
   return (
     <Stack gap="sm">
       <DropZone
-        title={f.file ? `${f.file.name}（${fileSizeText(f.file.size)}）` : "テンプレのファイルを、ここに置く"}
-        note={`受けるファイル：${TEMPLATE_EXT.join("・")}（形式は、ファイルから自動で入ります）`}
+        title={
+          f.source
+            ? `${f.source.file.name}（${fileSizeText(f.source.file.size)}）から起こしました`
+            : "手元のファイルを、ここに置く（デザインに起こします）"
+        }
+        note={`起こせるファイル：${TEMPLATE_EXT.join("・")}（形式は、取り出す時に選びます）`}
       >
         <Button
           variant="outlined"
@@ -48,9 +56,9 @@ function FileField({ p }: { p: TemplateFormDialogProps }) {
           loading={f.reading ?? false}
           onClick={() => picker.current?.click()}
         >
-          {f.file ? "別のファイルに差し替える" : "ファイルを選ぶ"}
+          {f.design ? "別のファイルから起こし直す" : "ファイルを選ぶ"}
         </Button>
-        {f.id === null && !f.file ? (
+        {f.id === null && !f.design ? (
           <Button variant="ghost" icon={<PenLine size={14} />} onClick={p.onWrite}>
             ファイルなしで、メールの文をここで書く
           </Button>
@@ -61,7 +69,7 @@ function FileField({ p }: { p: TemplateFormDialogProps }) {
         type="file"
         accept={TEMPLATE_EXT.join(",")}
         hidden
-        aria-label="テンプレのファイル"
+        aria-label="デザインに起こすファイル"
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
@@ -73,41 +81,32 @@ function FileField({ p }: { p: TemplateFormDialogProps }) {
   );
 }
 
-/** 上げた物の実物：形式（自動）と、できあがりの形 */
-function Real({ p, body }: { p: TemplateFormDialogProps; body: TemplateBody }) {
+/** 起こしたデザイン：種類と出せる形式（見せるだけ）・どう起こしたか・紙の形（字を押して直せる） */
+function Design({ p, design }: { p: TemplateFormDialogProps; design: TemplateDesign }) {
   const f = p.form;
-  if (!f.file) return null;
-  const fits = formatsOf(f.file.name);
-  const editable = f.write === true && body.kind === "mail";
+  const editable = design.kind !== "model";
   return (
     <Stack gap="sm">
-      {fits.length > 1 ? (
-        <Select
-          label="形式"
-          name="template-format"
-          description="ファイルから自動で入れました。違う時は選び直せます"
-          options={fits.map((k) => ({ value: k, label: TEMPLATE_FORMAT[k].label }))}
-          value={f.format}
-          onValueChange={(v) => {
-            const format = fits.find((k) => k === v);
-            if (format && format !== f.format) p.onChange?.({ ...f, format });
-          }}
-        />
-      ) : (
-        <Inline>
-          <Note>形式（ファイルから自動）</Note>
-          <Badge>{TEMPLATE_FORMAT[f.format].label}</Badge>
-        </Inline>
-      )}
+      <Inline>
+        <Note>種類</Note>
+        <Badge>{TEMPLATE_KIND[design.kind]}</Badge>
+        <Note>{`出せる形式：${outsText(design.kind)}（取り出す時に選びます）`}</Note>
+      </Inline>
+      {f.source?.raised === "sample" ? (
+        <Callout tone="warn" title="下に出ているのは、見本の形です">
+          {f.source.how}
+        </Callout>
+      ) : f.source ? (
+        <Note>{f.source.how}</Note>
+      ) : null}
       <Note>
         {editable
-          ? "できあがりの形です。件名と文面の行を押すと、そのまま直せます。"
-          : "上げたファイルの実物です。自分のAIは、この実物を見て、同じ形で作ります。"}
+          ? "デザインです。紙の上の字を押すと、そのまま直せます。〔 〕の中は、差し込む欄です。"
+          : "デザインです。会社モデルの定義は、ここでは直せません。直した .json を上げ直します。"}
       </Note>
       <TemplatePreview
-        file={f.file}
-        body={body}
-        onMail={editable ? (next) => p.onChange?.({ ...f, body: next }) : undefined}
+        design={design}
+        onDesign={editable ? (next) => p.onChange?.({ ...f, design: next }) : undefined}
       />
     </Stack>
   );
@@ -122,8 +121,8 @@ export function TemplateFormDialog(p: TemplateFormDialogProps) {
       title={adding ? "テンプレを作る" : "テンプレを直す"}
       subtitle={
         adding
-          ? "テンプレの実物のファイルを 1 つ上げます。作った物は下書きになり、版を出すと配られます。どのスキルで使うかは、スキルの「使えるテンプレ」で選びます"
-          : "差し替えた実物は、次の版の下書きになります。版を出すまで、いまの版を配ったままです"
+          ? "手元のファイルを 1 つ上げると、それを元にデザインに起こします。作った物は下書きになり、版を出すと配られます。どのスキルで使うかは、スキルの「使えるテンプレ」で選びます"
+          : "直したデザインは、次の版の下書きになります。版を出すまで、いまの版を配ったままです"
       }
       saveLabel={adding ? "下書きを作る" : "下書きに保存する"}
       saveDisabled={f.reading ?? false}
@@ -140,7 +139,7 @@ export function TemplateFormDialog(p: TemplateFormDialogProps) {
           onChange={(e) => p.onChange?.({ ...f, name: e.target.value })}
         />
         <FileField p={p} />
-        {f.body ? <Real p={p} body={f.body} /> : null}
+        {f.design ? <Design p={p} design={f.design} /> : null}
         {adding ? null : (
           <TextField
             label="この版で変えた事"

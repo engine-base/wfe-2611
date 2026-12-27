@@ -4,7 +4,7 @@
 //   左＝フォルダのファイルの並び（SKILL.md・references/・assets/・scripts/）。右＝開いたファイルの中身。
 //     SKILL.md：頭の name・description（その場で直せる・字数と決まりがその場で分かる）→ 本文（区切りごとの行・その場で直せる）→ 本文の行の数（目安 500 行）。
 //     references/：行を押して直せる。scripts/：読むだけ（差し替えは zip を上げ直す）。
-//     assets/：スキルに付けた「使えるテンプレ」のいまの版の実物（template-preview.tsx）。ここでは直さない（差し替えはテンプレの側・外すのは項目の行）。
+//     assets/：スキルに付けた「使えるテンプレ」のいまの版のデザイン（template-preview.tsx。ファイルは、デザインから作った 自分のAI が読む形）。ここでは直さない（差し替えはテンプレの側・外すのは項目の行）。
 //   どのファイルも「取り出す」で手元に取り出せる。
 //   SkillTries＝頼み方の例で試した結果（スキルあり・なしの比べ）。TalkAsk＝「自分のAI と話して作る」で開いた下書きの、頼む所
 import { useState, type ReactNode } from "react";
@@ -25,7 +25,7 @@ import "./ops-catalog.css";
 
 export interface SkillFolderViewProps {
   row: CatalogAbility;
-  /** 運営が配るテンプレ（assets/ に並べる実物の出どころ） */
+  /** 運営が配るテンプレ（assets/ に並べるデザインの出どころ） */
   templates: readonly CatalogTemplate[];
   /** SKILL.md の本文の区切り（見ている版の中身） */
   parts: readonly DocPart[];
@@ -202,15 +202,15 @@ function ScriptFile({ file }: { file: SkillFile }) {
   );
 }
 
-/** assets/ のファイル：スキルに付けたテンプレの実物（出どころはテンプレの 1 つだけ） */
+/** assets/ のファイル：スキルに付けたテンプレのデザイン（出どころはテンプレの 1 つだけ） */
 function AssetFile({ asset }: { asset: SkillAsset }) {
   return (
     <Stack>
       <FileHead path={asset.path} file={asset.file} />
       <Note>
-        {`テンプレ「${asset.template}」の ${asset.version} の実物です。項目の行「使えるテンプレ」で付けた物が、ここに並びます。差し替えはテンプレのタブで、外すのは項目の行でします。`}
+        {`テンプレ「${asset.template}」の ${asset.version} のデザインです。自分のAI は、差し込む欄〔 〕に値を入れて、頼まれた形式（PDF・Word など）で出します。項目の行「使えるテンプレ」で付けた物が、ここに並びます。直すのはテンプレのタブで、外すのは項目の行でします。`}
       </Note>
-      <TemplatePreview file={asset.file} body={asset.body} />
+      <TemplatePreview design={asset.design} />
     </Stack>
   );
 }

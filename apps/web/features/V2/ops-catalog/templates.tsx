@@ -1,8 +1,9 @@
 "use client";
 // 運営：配るもの の「テンプレ」のタブ（K-2011）。見た目だけ（値といまの条件は props・口は呼ばない）
-//   一覧：テンプレ・形式・使っているスキル・版・配るプラン・使っているワークスペース。
-//   「使っているスキル」は決める所ではなく結果（スキルの「使えるテンプレ」で選ばれたスキルの名前。無ければ「—」）。配るプランと形式の札を重ねて絞れる（絞る計算は template.ts）。
-//   行の名前か「中身」を押すと、そのテンプレの実物の見た目が小窓に開く（template-detail.tsx）。そこから「直す」「版を出す」
+//   一覧：テンプレ・出せる形式・使っているスキル・版・配るプラン・使っているワークスペース。
+//   形式は 1 つに固定しない（決める人 2026-12-27）：列「出せる形式」は、同じデザインから取り出せる形式の一覧（template-out.ts）。
+//   「使っているスキル」は決める所ではなく結果（スキルの「使えるテンプレ」で選ばれたスキルの名前。無ければ「—」）。配るプランと、出せる形式の札を重ねて絞れる（その形式で出せるテンプレだけを残す）（絞る計算は template.ts）。
+//   行の名前か「中身」を押すと、そのテンプレのデザインが開く（template-detail.tsx）。そこから「直す」「版を出す」
 import { Eye } from "lucide-react";
 import { Badge, Button, Empty } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
@@ -11,9 +12,10 @@ import { Inline, Note, Stack } from "@/features/V2/parts";
 import { planLabel, type PlanName } from "./abilities";
 import { FilterList, type FilterGroup } from "./filter-list";
 import { FILTER_ALL } from "./hook-filter";
-import { TEMPLATE_FILTER_NONE, TEMPLATE_FORMAT, TEMPLATE_FORMAT_ORDER, draftOf, filterTemplates } from "./template";
+import { TEMPLATE_FILTER_NONE, draftOf, filterTemplates } from "./template";
 import { NO_SKILL, currentOf, templateFilterOn, templateVersionText, usedBy } from "./template";
 import { type CatalogTemplate, type TemplateFilter } from "./template";
+import { outsIn, outsText } from "./template-out";
 
 export interface TemplatePanelProps {
   templates: readonly CatalogTemplate[];
@@ -28,7 +30,7 @@ export interface TemplatePanelProps {
 }
 
 const LEAD =
-  "スキルが作る物の書式です（請求書の並び・メールの文の形 など）。書類・メールの文・表・スライド・PDF などの形式で作れます。運営が配り、スキルが実行の時に読みます。どのスキルで使えるかは、スキルの中身の「使えるテンプレ」で選びます（ここの「使っているスキル」は、その結果です）。ワークスペースは写して自分用に直せます。決めるのは「どんな形で作るか」だけで、いつ・何の仕事をするかは持ちません。";
+  "スキルが作る物の書式です（請求書の並び・メールの文の形 など）。正本はデザイン（組み方と、差し込む欄）で、PDF・Word・HTML などの形式は、取り出す時に選びます。運営が配り、スキルが実行の時に読みます。どのスキルで使えるかは、スキルの中身の「使えるテンプレ」で選びます（ここの「使っているスキル」は、その結果です）。ワークスペースは写して自分用に直せます。決めるのは「どんな形で作るか」だけで、いつ・何の仕事をするかは持ちません。";
 
 /** そのテンプレを使っているスキルの名前 */
 const usedOf = (p: TemplatePanelProps) => (t: CatalogTemplate) => usedBy(t.id, p.skills);
@@ -41,7 +43,7 @@ function columns(p: TemplatePanelProps): RespColumn<CatalogTemplate>[] {
       card: "title",
       cell: (r) => <RowTitle onPick={() => p.onOpen?.(r.id)}>{r.name}</RowTitle>,
     },
-    { key: "format", header: "形式", nowrap: true, cell: (r) => <Badge>{TEMPLATE_FORMAT[r.format].label}</Badge> },
+    { key: "outs", header: "出せる形式", cell: (r) => outsText(r.kind) },
     { key: "used", header: "使っているスキル", cell: (r) => usedBy(r.id, p.skills).join("・") || NO_SKILL },
     {
       key: "version",
@@ -86,7 +88,7 @@ function columns(p: TemplatePanelProps): RespColumn<CatalogTemplate>[] {
   ];
 }
 
-/** 絞り込みの札の組（配るプラン・形式）。形式の札は、いまの一覧に在る形式だけを出す */
+/** 絞り込みの札の組（配るプラン・出せる形式）。形式の札は、いまの一覧のテンプレが出せる形式だけを出す */
 function groups(p: TemplatePanelProps): FilterGroup[] {
   const f = p.filter;
   const count = (part: Partial<TemplateFilter>): number =>
@@ -100,14 +102,14 @@ function groups(p: TemplatePanelProps): FilterGroup[] {
       options: p.plans.map((d) => ({ value: d.key, label: d.name, count: count({ plan: d.key }) })),
     },
     {
-      key: "format",
-      label: "形式",
-      value: f.format,
-      all: count({ format: FILTER_ALL }),
-      options: TEMPLATE_FORMAT_ORDER.filter((k) => p.templates.some((t) => t.format === k)).map((k) => ({
-        value: k,
-        label: TEMPLATE_FORMAT[k].label,
-        count: count({ format: k }),
+      key: "out",
+      label: "出せる形式",
+      value: f.out,
+      all: count({ out: FILTER_ALL }),
+      options: outsIn(p.templates.map((t) => t.kind)).map((o) => ({
+        value: o.key,
+        label: o.label,
+        count: count({ out: o.key }),
       })),
     },
   ];
@@ -127,10 +129,10 @@ export function TemplatePanel(p: TemplatePanelProps) {
         rowKey={(r) => r.id}
         total={p.templates.length}
         groups={groups(p)}
-        find="テンプレ・形式・使っているスキルで探す"
+        find="テンプレ・出せる形式・使っているスキルで探す"
         query={f.q}
         narrowed={templateFilterOn(f)}
-        onPick={(key, value) => p.onFilter?.(key === "plan" ? { ...f, plan: value } : { ...f, format: value })}
+        onPick={(key, value) => p.onFilter?.(key === "plan" ? { ...f, plan: value } : { ...f, out: value })}
         onQuery={(q) => p.onFilter?.({ ...f, q })}
         onReset={() => p.onFilter?.(TEMPLATE_FILTER_NONE)}
       />

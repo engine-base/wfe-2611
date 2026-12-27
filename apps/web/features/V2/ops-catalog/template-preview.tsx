@@ -1,170 +1,255 @@
 "use client";
-// 運営：配るもの の、テンプレの実物の見え方（K-2011・決める人 2026-12-27「テンプレは実物」）。見た目だけ（値は props）。元のファイルから読んだ中身を、形式に合った形で出す：
-//   PDF＝ 1 頁ずつの画像を紙の形のまま（template-pages.ts）／メールの文＝件名と文面／会社モデルの定義＝区切りごとの升／表＝表／スライド＝ 1 枚ずつの紙／書類＝段落ごとの文。
-//   メールの文は、できあがりの形の上で直せる（onMail を渡した時だけ：件名と文面の行を押して書く。文字の欄を別に出さない）。
-//   部品は台帳の 1 件と同じ（features/V2/detail.tsx の DetailSection・Facts・Paper）と本体の表（components/k の Table）
+// 運営：配るもの の、テンプレのデザインの見え方（K-2011・決める人 2026-12-27「なんで請求書とかのテンプレが、こんなに画質が悪いの」「デザインとかで作って」）。見た目だけ（値は props）。
+//   デザイン（template-design.ts）を、そのまま字と線で出す。画像は使わない＝どの倍率・どの幅でもくっきり見える。
+//     紙の書類＝白い紙（A4 縦の形）の上に、題・見出し・文・升・表・枠／メールの文＝白い紙の上に、件名と文面／会社モデルの定義＝紙ではなく、区切りごとの升。
+//   差し込む欄〔 〕は、紙の上で欄と分かる色の面で出す。
+//   onDesign を渡した時は、紙の上で字を押して直せる（題・見出し・文と枠の行・升の値・表の升／メールの件名と文面）。
+//     文と枠は、行を空にすると消える・終わりの薄い行に書くと行が増える。ブロックや表の行を足す・消す・並べ替える所は無い（ファイルから起こし直す）。
+//   部品は台帳の 1 件と同じ（features/V2/detail.tsx の DetailSection・Facts）と本体の表（components/k の Table）
+import { Fragment } from "react";
 import { Table } from "@/components/k";
-import { DetailSection, Facts, Paper } from "@/features/V2/detail";
-import { Note, Stack, Text } from "@/features/V2/parts";
+import { DetailSection, Facts } from "@/features/V2/detail";
+import { Stack } from "@/features/V2/parts";
 import { EditText, linesAfter } from "./item-fields";
-import type { TemplateBody } from "./template";
-import type { TemplateFile } from "./template-file";
+import { slotParts, withBlock } from "./template-design";
+import type { DesignBlock, MailDesign, PaperDesign, TemplateDesign } from "./template-design";
 import "./ops-catalog.css";
 
-type MailBody = Extract<TemplateBody, { kind: "mail" }>;
-
-/** PDF の実物：1 頁ずつの画像を、紙の形のまま縦に並べる。本体のブラウザへの決まり（object-src 'none'・frame-src）で、PDF をブラウザの見え方（object・枠）には渡せない。
- *  画像を持たない PDF（その場で上げた物）は、ここでは紙の形を出せないので、そう書く（取り出して開ける） */
-function PdfPages({ file }: { file: TemplateFile }) {
-  if (!file.pages || file.pages.length === 0) {
+/** 字 1 つ：読むだけなら、差し込む欄に色の面を付けて出す。直せる時は、押すとそのまま書ける欄 */
+function Line(p: {
+  label: string;
+  value: string;
+  placeholder?: string;
+  onChange?: ((text: string) => void) | undefined;
+}) {
+  if (p.onChange) {
     return (
-      <Note>{`${file.name} を受け取りました。下絵では、上げた PDF の紙の形は出せません（見本の請求書は紙の形で出ます）。「取り出す」で手元に取り出して開けます。`}</Note>
+      <EditText
+        label={p.label}
+        value={p.value}
+        {...(p.placeholder ? { placeholder: p.placeholder } : {})}
+        onChange={p.onChange}
+      />
     );
   }
   return (
-    <Stack gap="sm">
-      {file.pages.map((src, i) => (
-        <img key={`${file.name}-${i}`} className="k-v2oc-pdf" src={src} alt={`${file.name} の ${i + 1} 頁目`} />
-      ))}
-    </Stack>
+    <>
+      {slotParts(p.value).map((part, i) =>
+        part.slot ? (
+          <span key={`${i}-${part.text}`} className="k-v2oc-slot">
+            {part.text}
+          </span>
+        ) : (
+          <Fragment key={`${i}-${part.text}`}>{part.text}</Fragment>
+        ),
+      )}
+    </>
   );
 }
 
-function Sheet({ b }: { b: Extract<TemplateBody, { kind: "sheet" }> }) {
-  const rows = b.rows.map((cells, i) => ({ id: String(i), cells }));
+/** 行の並び（文・枠）：直せる時は、終わりに「行を足す」の薄い行 */
+function Lines(p: { label: string; lines: readonly string[]; onLines?: ((lines: string[]) => void) | undefined }) {
+  const onLines = p.onLines;
+  const rows = onLines ? [...p.lines, ""] : p.lines;
   return (
-    <Table<{ id: string; cells: readonly string[] }>
-      caption="表の中身"
-      columns={b.head.map((h, i) => ({ key: `c${i}`, header: h, cell: (r) => r.cells[i] ?? "" }))}
+    <>
+      {rows.map((line, i) => (
+        <p key={`${i}-${line}`}>
+          <Line
+            label={`${p.label}の ${i + 1} 行目`}
+            value={line}
+            placeholder="行を足す"
+            onChange={onLines ? (text) => onLines(linesAfter(p.lines, i, text)) : undefined}
+          />
+        </p>
+      ))}
+    </>
+  );
+}
+
+type TableBlock = Extract<DesignBlock, { kind: "table" }>;
+
+/** 表：本体の表。数の列は右に寄せる。直せる時は、升を押して書ける */
+function PaperTable({ b, onBlock }: { b: TableBlock; onBlock?: ((next: DesignBlock) => void) | undefined }) {
+  const rows = b.rows.map((cells, at) => ({ at, cells }));
+  const cellWith = (at: number, col: number, text: string): DesignBlock => ({
+    ...b,
+    rows: b.rows.map((r, i) => (i === at ? b.head.map((_, j) => (j === col ? text : (r[j] ?? ""))) : r)),
+  });
+  return (
+    <Table<{ at: number; cells: readonly string[] }>
+      caption="表"
+      columns={b.head.map((h, col) => ({
+        key: `c${col}`,
+        header: <Line label={`表の見出し ${col + 1}`} value={h} />,
+        num: b.nums?.includes(col) ?? false,
+        cell: (r) => (
+          <Line
+            label={`表の ${r.at + 1} 行目の「${h}」`}
+            value={r.cells[col] ?? ""}
+            onChange={onBlock ? (text) => onBlock(cellWith(r.at, col, text)) : undefined}
+          />
+        ),
+      }))}
       rows={rows}
-      rowKey={(r) => r.id}
+      rowKey={(r) => String(r.at)}
     />
   );
 }
 
-/** メールの文（読むだけ）：件名と、段落ごとの文面 */
-function Mail({ b }: { b: MailBody }) {
+/** 紙の書類のブロック 1 つ */
+function Block({ b, onBlock }: { b: DesignBlock; onBlock?: ((next: DesignBlock) => void) | undefined }) {
+  switch (b.kind) {
+    case "title":
+      return (
+        <h3 className="k-v2oc-paper-title">
+          <Line label="題" value={b.text} onChange={onBlock ? (text) => onBlock({ ...b, text }) : undefined} />
+        </h3>
+      );
+    case "heading":
+      return (
+        <h4 className="k-v2oc-paper-heading">
+          <Line label="見出し" value={b.text} onChange={onBlock ? (text) => onBlock({ ...b, text }) : undefined} />
+        </h4>
+      );
+    case "text":
+      return (
+        <div className="k-v2oc-paper-text" data-side={b.side}>
+          <Lines label="文" lines={b.lines} onLines={onBlock ? (lines) => onBlock({ ...b, lines }) : undefined} />
+        </div>
+      );
+    case "pairs":
+      return (
+        <dl className="k-v2oc-paper-pairs" data-side={b.side}>
+          {b.items.map((x, i) => (
+            <div key={`${i}-${x.k}`}>
+              <dt>
+                <Line label="升の名前" value={x.k} />
+              </dt>
+              <dd>
+                <Line
+                  label={`「${x.k}」の値`}
+                  value={x.v}
+                  onChange={
+                    onBlock
+                      ? (v) => onBlock({ ...b, items: b.items.map((y, j) => (j === i ? { ...y, v } : y)) })
+                      : undefined
+                  }
+                />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      );
+    case "table":
+      return <PaperTable b={b} onBlock={onBlock} />;
+    case "box":
+      return (
+        <section className="k-v2oc-paper-box" aria-label={b.title}>
+          <h4 className="k-v2oc-paper-box-title">
+            <Line label="枠の題" value={b.title} />
+          </h4>
+          <Lines
+            label={`枠「${b.title}」`}
+            lines={b.lines}
+            onLines={onBlock ? (lines) => onBlock({ ...b, lines }) : undefined}
+          />
+        </section>
+      );
+  }
+}
+
+/** 紙の書類：白い紙（A4 縦の形）の上に、ブロックを上から並べる */
+function PaperSheet({ d, onDesign }: { d: PaperDesign; onDesign?: ((next: TemplateDesign) => void) | undefined }) {
   return (
-    <Paper>
-      <Stack>
-        <Facts items={[{ k: "件名", v: b.subject }]} />
-        {b.paragraphs.map((para, i) => (
-          <Stack key={`${i}-${para}`} gap="sm">
-            {para.split("\n").map((line, j) => (
-              <Text key={`${j}-${line}`}>{line}</Text>
-            ))}
-          </Stack>
-        ))}
-      </Stack>
-    </Paper>
+    <div className="k-v2oc-paper" data-kind="paper" role="group" aria-label="紙の書類のデザイン">
+      {d.blocks.map((b, i) => (
+        <Block
+          key={`${i}-${b.kind}`}
+          b={b}
+          onBlock={onDesign ? (next) => onDesign(withBlock(d, i, next)) : undefined}
+        />
+      ))}
+    </div>
   );
 }
 
-/** メールの文（できあがりの形の上で直す）：件名と文面の行を押して書く。行を空にすると消える・段落の終わりの薄い行に書くと行が増える・いちばん下の薄い行に書くと段落が増える */
-function MailEdit({ b, onMail }: { b: MailBody; onMail: (next: MailBody) => void }) {
+/** メールの文：白い紙の上に、件名と、段落ごとの文面。直せる時は、段落の終わりの薄い行で行を足し、いちばん下の薄い行で段落を足す */
+function MailSheet({ d, onDesign }: { d: MailDesign; onDesign?: ((next: TemplateDesign) => void) | undefined }) {
   const setPara = (at: number, lines: string[]): void => {
     const paragraphs =
-      at >= b.paragraphs.length
-        ? [...b.paragraphs, lines.join("\n")]
-        : b.paragraphs.map((p, i) => (i === at ? lines.join("\n") : p));
-    onMail({ ...b, paragraphs: paragraphs.filter((p) => p !== "") });
+      at >= d.paragraphs.length
+        ? [...d.paragraphs, lines.join("\n")]
+        : d.paragraphs.map((p, i) => (i === at ? lines.join("\n") : p));
+    onDesign?.({ ...d, paragraphs: paragraphs.filter((p) => p !== "") });
   };
+  const paras = onDesign ? [...d.paragraphs, ""] : d.paragraphs;
   return (
-    <Paper>
-      <Stack>
-        <Facts
-          items={[
-            {
-              k: "件名",
-              v: (
-                <EditText
-                  label="件名"
-                  value={b.subject}
-                  placeholder="件名を書く"
-                  onChange={(subject) => onMail({ ...b, subject })}
+    <div className="k-v2oc-paper" data-kind="mail" role="group" aria-label="メールの文のデザイン">
+      <dl className="k-v2oc-paper-pairs">
+        <div>
+          <dt>件名</dt>
+          <dd>
+            <Line
+              label="件名"
+              value={d.subject}
+              placeholder="件名を書く"
+              onChange={onDesign ? (subject) => onDesign({ ...d, subject }) : undefined}
+            />
+          </dd>
+        </div>
+      </dl>
+      {paras.map((para, i) => {
+        const lines = para === "" ? [] : para.split("\n");
+        const added = i === d.paragraphs.length;
+        return (
+          <div key={`${i}-${para}`} className="k-v2oc-paper-text">
+            {added ? (
+              <p>
+                <Line
+                  label="新しい段落"
+                  value=""
+                  placeholder="段落を足す（押して書く）"
+                  onChange={(text) => setPara(i, linesAfter(lines, 0, text))}
                 />
-              ),
-            },
-          ]}
-        />
-        {[...b.paragraphs, ""].map((para, i) => {
-          const lines = para === "" ? [] : para.split("\n");
-          const last = i === b.paragraphs.length;
-          return (
-            <Stack key={`${i}-${para}`} gap="sm">
-              {[...lines, ""].map((line, j) => (
-                <Text key={`${j}-${line}`}>
-                  <EditText
-                    label={last ? "新しい段落" : `${i + 1} 段落目の ${j + 1} 行目`}
-                    value={line}
-                    placeholder={last ? "段落を足す（押して書く）" : "行を足す"}
-                    onChange={(text) => setPara(i, linesAfter(lines, j, text))}
-                  />
-                </Text>
-              ))}
-            </Stack>
-          );
-        })}
-      </Stack>
-    </Paper>
+              </p>
+            ) : (
+              <Lines
+                label={`${i + 1} 段落目`}
+                lines={lines}
+                onLines={onDesign ? (next) => setPara(i, next) : undefined}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
 export interface TemplatePreviewProps {
-  /** 元のファイル（PDF は、これをそのまま出す） */
-  file: TemplateFile;
-  /** ファイルから読んだ中身 */
-  body: TemplateBody;
-  /** メールの文を、この形の上で直した時（渡さなければ読むだけ） */
-  onMail?: ((next: MailBody) => void) | undefined;
+  /** デザイン（正本） */
+  design: TemplateDesign;
+  /** 紙の上で字を直した時（渡さなければ読むだけ。会社モデルの定義は、ここでは直せない） */
+  onDesign?: ((next: TemplateDesign) => void) | undefined;
 }
 
-/** テンプレの実物 1 つ（選んだ版の物） */
-export function TemplatePreview({ file, body, onMail }: TemplatePreviewProps) {
-  switch (body.kind) {
-    case "pdf":
-      return <PdfPages file={file} />;
+/** テンプレのデザイン 1 つ（選んだ版の物） */
+export function TemplatePreview({ design, onDesign }: TemplatePreviewProps) {
+  switch (design.kind) {
+    case "paper":
+      return <PaperSheet d={design} onDesign={onDesign} />;
     case "mail":
-      return onMail ? <MailEdit b={body} onMail={onMail} /> : <Mail b={body} />;
+      return <MailSheet d={design} onDesign={onDesign} />;
     case "model":
       return (
         <Stack>
-          {body.sections.map((s) => (
+          {design.sections.map((s) => (
             <DetailSection key={s.title} title={s.title}>
               <Facts items={s.items} />
             </DetailSection>
           ))}
         </Stack>
-      );
-    case "sheet":
-      return <Sheet b={body} />;
-    case "slides":
-      return (
-        <Stack>
-          {body.slides.map((s, i) => (
-            <Paper key={`${i}-${s.title}`}>
-              <Stack gap="sm">
-                <Note>{`${i + 1} 枚目`}</Note>
-                <Text>
-                  <b>{s.title}</b>
-                </Text>
-                {s.points.map((x, j) => (
-                  <Text key={`${j}-${x}`}>{`・${x}`}</Text>
-                ))}
-              </Stack>
-            </Paper>
-          ))}
-        </Stack>
-      );
-    case "text":
-      return (
-        <Paper>
-          <Stack gap="sm">
-            {body.lines.map((line, i) => (
-              <Text key={`${i}-${line}`}>{line}</Text>
-            ))}
-          </Stack>
-        </Paper>
       );
   }
 }

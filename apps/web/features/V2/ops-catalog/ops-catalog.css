@@ -20,16 +20,95 @@
   align-items: center;
   gap: var(--k-s-xs);
 }
-/* テンプレの実物（PDF）：紙（A4）の形のまま、置き場の幅いっぱいに出す */
-.k-v2oc-pdf {
-  display: block;
+/* テンプレのデザイン（template-preview.tsx）：白い紙の上に、字と線で出す（画像は使わない）。狭い幅でも紙の形のまま縮み、字は折り返す（横にはみ出さない） */
+.k-v2oc-paper {
+  display: grid;
+  gap: var(--k-s-md);
+  align-content: start;
   width: 100%;
-  height: auto;
-  aspect-ratio: 210 / 297;
+  min-width: 0;
+  padding: var(--k-s-lg);
   border: var(--k-c-dialog-group-border);
   border-radius: var(--k-r-md);
-  /* 紙は白（画像の地は透けているので、ここで白を敷く） */
+  /* 紙は白 */
   background: var(--k-card);
+  color: var(--k-on-surface);
+  font-size: var(--k-text-body);
+  line-height: var(--k-lh-body);
+  overflow-wrap: anywhere;
+}
+/* 紙の書類：A4 縦の形（中身が多ければ、下へ伸びる） */
+.k-v2oc-paper[data-kind="paper"] {
+  aspect-ratio: 210 / 297;
+}
+.k-v2oc-paper > * {
+  min-width: 0;
+  margin: 0;
+}
+.k-v2oc-paper p {
+  margin: 0;
+}
+.k-v2oc-paper-title {
+  text-align: center;
+  font-size: var(--k-text-h1);
+  line-height: var(--k-lh-h1);
+  font-weight: var(--k-fw-h1);
+}
+.k-v2oc-paper-heading {
+  font-size: var(--k-text-h3);
+  line-height: var(--k-lh-h3);
+  font-weight: var(--k-fw-h3);
+}
+/* 紙の右に寄せるブロック（発行した側の名前・合計） */
+.k-v2oc-paper-text[data-side="right"] {
+  text-align: right;
+}
+.k-v2oc-paper-pairs {
+  display: grid;
+  gap: var(--k-s-xs);
+}
+.k-v2oc-paper-pairs[data-side="right"] {
+  justify-self: end;
+}
+.k-v2oc-paper-pairs > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-xs) var(--k-s-md);
+  justify-content: space-between;
+  min-width: 0;
+}
+.k-v2oc-paper-pairs dt {
+  color: var(--k-on-surface-variant);
+}
+.k-v2oc-paper-pairs dd {
+  margin: 0;
+  min-width: 0;
+  font-weight: var(--k-fw-h3);
+}
+.k-v2oc-paper-box {
+  display: grid;
+  gap: var(--k-s-xs);
+  padding: var(--k-s-sm) var(--k-s-md);
+  border: var(--k-c-dialog-group-border);
+  border-radius: var(--k-r-md);
+}
+.k-v2oc-paper-box-title {
+  margin: 0;
+  font-size: var(--k-text-body-sm);
+  font-weight: var(--k-fw-h3);
+  color: var(--k-on-surface-variant);
+}
+/* 差し込む欄〔 〕：紙の上で欄と分かる色の面 */
+.k-v2oc-slot {
+  padding: 0 var(--k-s-xs);
+  border-radius: var(--k-r-sm);
+  background: var(--k-primary-container);
+  color: var(--k-on-primary-container);
+}
+@media (max-width: 767px) {
+  .k-v2oc-paper {
+    padding: var(--k-s-md);
+  }
 }
 /* スキルのフォルダ：左にファイルの並び（いちばん長い名前の幅）・右に開いたファイル。狭い幅は縦に積む */
 .k-v2oc-folder {
@@ -101,4 +180,14 @@
 }
 .k-v2oc-chip .k-person-tag-x:hover {
   background: var(--k-surface-variant);
+}
+/* 「取り出す」の形式の一覧の 1 行（template-take.tsx）：形式の名前と、下絵では作らない形式の断り */
+.k-v2oc-out {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+.k-v2oc-out-sub {
+  font-size: var(--k-text-body-sm);
+  color: var(--k-on-surface-variant);
 }

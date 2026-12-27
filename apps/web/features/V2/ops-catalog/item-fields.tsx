@@ -192,7 +192,7 @@ export interface ItemDocProps {
   parts: readonly DocPart[];
   /** 行を直した時：区切りの鍵と、直した後のその区切りの行の並び */
   onChange?: ((key: string, lines: string[]) => void) | undefined;
-  /** 本文の終わりに置く物（テンプレの実物の見た目 など） */
+  /** 本文の終わりに置く物（テンプレのデザイン など） */
   after?: ReactNode;
   /** 読むだけ（前の版の中身を見ている時）。行を押しても書けず、足す行も出さない */
   readOnly?: boolean;

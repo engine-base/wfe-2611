@@ -2,12 +2,14 @@
 //   スキル＝スキル名のフォルダ 1 つ。必ず要るのは SKILL.md（頭に name と description・その下に本文）。任意で references/・assets/・scripts/。
 //     name＝小文字・数字・ハイフンだけ・64 字まで／description＝何をするか＋いつ使うか・1,024 字まで／本文＝500 行以内が目安。
 //     自分のAI は、まず description だけを読んで、そのスキルを使うかを決める。
-//   assets/ は持たない：スキルに付けた「使えるテンプレ」のいまの版の実物を、そのまま並べる（出どころ 1 つ・写しを作らない）。
+//   assets/ は持たない：スキルに付けた「使えるテンプレ」のいまの版のデザインを、そのまま並べる（出どころ 1 つ・写しを作らない）。
 //   頼み方の例で試した結果（スキルあり・なしの比べ）も、ここに持つ。中身を直したら「まだ試していない」に戻る。
 //   値を受けて新しい値を返すだけ（画面も置き場も持たない）
 import type { CatalogAbility } from "./abilities";
-import { currentOf, type CatalogTemplate, type TemplateBody } from "./template";
+import { currentOf, type CatalogTemplate } from "./template";
+import type { TemplateDesign } from "./template-design";
 import type { TemplateFile } from "./template-file";
+import { assetFile } from "./template-out";
 
 /** フォルダの中の字のファイル 1 つ（references/・scripts/）。name はフォルダの名前を除いた字（「tone.md」） */
 export interface SkillFile {
@@ -109,27 +111,28 @@ export const bodyLines = (a: Pick<CatalogAbility, "name" | "body">): number => b
 export const skillMd = (a: Pick<CatalogAbility, "name" | "body" | "folder">): string =>
   ["---", `name: ${a.folder.slug}`, `description: ${a.folder.description}`, "---", "", ...bodyOf(a)].join("\n");
 
-/** assets/ の 1 つ：スキルに付けたテンプレの、いまの版の実物 */
+/** assets/ の 1 つ：スキルに付けたテンプレの、いまの版のデザイン */
 export interface SkillAsset {
   /** テンプレの id */
   id: string;
-  /** 開いているファイルの道（「assets/invoice-v3.pdf」） */
+  /** 開いているファイルの道（「assets/invoice-v3.html」） */
   path: string;
   /** テンプレの名前と版（「請求書（税込・内訳あり）」「v3」） */
   template: string;
   version: string;
+  /** デザインから作ったファイル（自分のAI が読む形：紙の書類＝HTML・メールの文＝.txt・会社モデルの定義＝.json） */
   file: TemplateFile;
-  body: TemplateBody;
+  design: TemplateDesign;
 }
 
-/** スキルに付けた「使えるテンプレ」→ assets/ の並び（まだ 1 度も配っていないテンプレは、下書きの版の実物） */
+/** スキルに付けた「使えるテンプレ」→ assets/ の並び（まだ 1 度も配っていないテンプレは、下書きの版のデザイン） */
 export function assetsOf(ids: readonly string[], templates: readonly CatalogTemplate[]): SkillAsset[] {
   return ids.flatMap((id) => {
     const t = templates.find((x) => x.id === id);
     const v = t ? (currentOf(t) ?? t.versions[0]) : undefined;
-    return t && v
-      ? [{ id, path: `assets/${v.file.name}`, template: t.name, version: v.v, file: v.file, body: v.body }]
-      : [];
+    if (!t || !v) return [];
+    const file = assetFile(v.design, v.base, t.name);
+    return [{ id, path: `assets/${file.name}`, template: t.name, version: v.v, file, design: v.design }];
   });
 }
 

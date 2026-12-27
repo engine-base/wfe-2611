@@ -6,7 +6,8 @@
 //   テンプレの側（一覧の列・中身の項目の行「使っているスキル」）は、ここで選んだ結果を出すだけ（template.ts の usedBy）
 import { plainOption } from "./item-fields";
 import { MultiPick } from "./multi-pick";
-import { TEMPLATE_FORMAT, currentOf, pickable, type CatalogTemplate } from "./template";
+import { currentOf, pickable, type CatalogTemplate } from "./template";
+import { TEMPLATE_KIND } from "./template-design";
 
 export interface TemplatePickProps {
   /** 選ぶ欄の name（半角） */
@@ -23,9 +24,9 @@ export interface TemplatePickProps {
   onChange?: ((ids: string[]) => void) | undefined;
 }
 
-/** 選ぶ物の字：名前（形式）。まだ 1 度も配っていないテンプレは「下書き」と分かるようにする */
+/** 選ぶ物の字：名前（種類）。形式は取り出す時に選ぶので、ここには出さない。まだ 1 度も配っていないテンプレは「下書き」と分かるようにする */
 const labelOf = (t: CatalogTemplate): string =>
-  `${t.name}（${TEMPLATE_FORMAT[t.format].label}${currentOf(t) ? "" : "・下書き"}）`;
+  `${t.name}（${TEMPLATE_KIND[t.kind]}${currentOf(t) ? "" : "・下書き"}）`;
 
 export function TemplatePick(p: TemplatePickProps) {
   const options = p.templates.filter((t) => pickable(t, p.value));

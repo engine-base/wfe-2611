@@ -15,8 +15,9 @@
 //     中身を見る画面と作る画面は同じ 1 つ（器は item-detail.tsx のまま・本文の所がフォルダ）。版を出す前に、頼み方の例で試した結果（スキルあり・なしの比べ）が見える。
 //   どのスキルがどのテンプレを使えるかは、スキルの側で決める（決める人 2026-12-27「スキルから選ぶようにする」：スキルの中身と作る所の「使えるテンプレ」template-pick.tsx）。
 //     テンプレの一覧の列と中身の項目の行「使っているスキル」は、その結果を出すだけ。スキルが使っている間は、テンプレを止められない。
-//   テンプレは実物のファイル（決める人 2026-12-27）：形式（書類・メールの文・表・スライド・PDF など）は上げたファイルから自動で入り、行を押すと 1 件の中身の本文の所に実物が出る（PDF は紙の形のまま）。
-//     元のファイルの名前・大きさ・「取り出す」も中身に在る。そこから「中身を直す」（ファイルの差し替え）「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx・template-file.ts）。
+//   テンプレの正本はデザイン（決める人 2026-12-27「デザインとかで作って、その時にいろんな形式に変えられるようにする」）：組み方と差し込む欄を値で持ち、行を押すと 1 件の中身の本文の所に、字と線で出る（画像は使わない）。
+//     形式（PDF・Word・HTML・メールの文 など）は 1 つに固定せず、「取り出す」で選ぶ。手元のファイルを上げた時は、それを元にデザインに起こす。
+//     そこから「中身を直す」「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx・template-design.ts・template-out.ts・template-file.ts）。
 //   くり返すチケットのひな形は置かない（決める人 2026-12-27：くり返すか・いつくり返すかは、チケットの詳細の中で決める）。
 //   タブは 3 つ（スキル・フック・テンプレ）。目標スキルのタブは置かない（決める人 2026-12-27「目標スキルとスキルを別々にする必要はない」）：
 //     目標の立て方の型もスキルの 1 つで、タグ「目標」が付く（業種もタグ）。
@@ -130,6 +131,8 @@ export interface CatalogDialogProps {
   /** 中身を開いているテンプレの id と、見ている版（「v2」。無ければいちばん新しい版） */
   openTemplate?: string | null;
   templateShown?: string | null;
+  /** 状態の入口だけが使う：開いたテンプレの「取り出す」の形式の一覧を、開いた形で描く */
+  templateTake?: boolean;
   onTemplateOpen?: (id: string) => void;
   onTemplateClose?: () => void;
   onTemplateVersion?: (v: string) => void;
@@ -140,7 +143,7 @@ export interface CatalogDialogProps {
   /** 開いたテンプレの中身でその場で直した（直した欄だけを受ける） */
   onTemplatePatch?: (id: string, patch: TemplatePatch) => void;
   onTemplateFormChange?: (next: TemplateForm) => void;
-  /** 小窓でファイルを選んだ（入れ物が読んで、形式と実物の見え方を入れる） */
+  /** 小窓でファイルを選んだ（入れ物が読んで、デザインに起こす） */
   onTemplateFile?: (file: File) => void;
   /** 小窓で「ファイルなしで、メールの文をここで書く」を押した */
   onTemplateWrite?: () => void;

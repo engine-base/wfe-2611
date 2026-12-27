@@ -1,7 +1,7 @@
 // 運営：配るもの の、スキルのフォルダの仮の値（K-2011・決める人 2026-12-27「スキルを作る所を、Claude のスキルの形に」）。値だけ（画面も置き場も持たない）。
 //   見本のスキル 11（8 ＋ 目標の立て方の型 3）は、どれも SKILL.md の name・description を持つ（本文は sample.ts の 目的・手順・確認項目・完了の条件）。
 //   フォルダを実物どおりに書いたのは主な 3 つ：メールを送る（references 1・頼み方の例 3）／請求書を作る（references 1・scripts 1・頼み方の例 3）／営業目標（受託開発）（references 1・頼み方の例 2）。
-//   残りの 8 つは SKILL.md だけ（references/・scripts/・頼み方の例は空）。assets/ はここに書かない（スキルに付けた「使えるテンプレ」の実物が並ぶ）。
+//   残りの 8 つは SKILL.md だけ（references/・scripts/・頼み方の例は空）。assets/ はここに書かない（スキルに付けた「使えるテンプレ」のデザインが並ぶ）。
 //   頼み方の例で試した結果は見本の字（下絵は実行しない）。TALK_SAMPLE＝「自分のAI と話して作る」で、自分のAI が書く下書きの見本
 import type { TalkSample } from "./forms";
 import { EMPTY_FOLDER, type SkillFolder } from "./skill-folder";
