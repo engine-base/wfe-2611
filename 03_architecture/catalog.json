@@ -5,8 +5,8 @@
   "D-128.129"
  ],
  "counts": {
-  "api": 372,
-  "api_built": 333,
+  "api": 376,
+  "api_built": 336,
   "api_only_later_phase": 20,
   "legacy_routes": 16,
   "db": 174,
@@ -2597,6 +2597,66 @@
    "owner_tickets": [
     "K-1524"
    ]
+  },
+  {
+   "op": "getMyAiLinks",
+   "method": "GET",
+   "path": "/api/v1/me/ai-links",
+   "what": "取得（me）— 自分のアカウント・端末・テナント・使用量を整える",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "members"
+   ],
+   "status": "契約だけ（501）",
+   "owner_tickets": []
+  },
+  {
+   "op": "removeChatgptLink",
+   "method": "DELETE",
+   "path": "/api/v1/me/ai-links/chatgpt",
+   "what": "削除（me）— 自分のアカウント・端末・テナント・使用量を整える",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "members"
+   ],
+   "status": "作った",
+   "owner_tickets": []
+  },
+  {
+   "op": "finishChatgptLink",
+   "method": "POST",
+   "path": "/api/v1/me/ai-links/chatgpt/finish",
+   "what": "作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "members"
+   ],
+   "status": "作った",
+   "owner_tickets": []
+  },
+  {
+   "op": "startChatgptLink",
+   "method": "POST",
+   "path": "/api/v1/me/ai-links/chatgpt/start",
+   "what": "作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "members"
+   ],
+   "status": "作った",
+   "owner_tickets": []
   },
   {
    "op": "uploadAvatar",
