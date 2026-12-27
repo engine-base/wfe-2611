@@ -17,12 +17,14 @@ import { ABILITY_FILTERS, AbilityDialog, abilityColumns } from "./abilities";
 import { type CatalogAbility, type PlanKey, type PlanName } from "./abilities";
 import { HOOK_FILTERS, HookDialog, hookColumns, hookText } from "./hooks";
 import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
+import { RecommendConfirm, planColumns, type CatalogPlan } from "./plans";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { Inline, Note, Stack } from "@/features/V2/parts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 
 export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
 export type { CatalogHook, HookAction, HookDraft, HookScope, HookState } from "./hooks";
+export type { CatalogPlan } from "./plans";
 
 /** abilities＝スキル（自分のAIがチケットに対して実行できる事）／hooks＝フック（仕組みで止める物）／skills＝目標スキル（目標の立て方の型） */
 export type CatalogTab = "abilities" | "duties" | "hooks" | "templates" | "skills" | "plans";
@@ -52,20 +54,6 @@ export interface CatalogSkill {
   plans: readonly PlanKey[];
   using: number;
 }
-export interface CatalogPlan {
-  key: PlanKey;
-  /** 画面に出すプランの名前（「チーム」） */
-  name: string;
-  /** 「¥15,000」 */
-  price: string;
-  places: number;
-  people: string;
-  /** 配るスキルの数（「5 つ」） */
-  abilities: string;
-  duties: string;
-  runs: string;
-  gives: string;
-}
 /** 版を出す確かめに出す中身 */
 export interface ReleaseDraft {
   name: string;
@@ -94,6 +82,8 @@ export interface OpsCatalogViewProps {
   planVersion: string;
   /** プランを変える案を作る画面の道（配るもの › プラン） */
   plansHref: string;
+  /** 「おすすめにする」の確かめの小窓：おすすめにしようとしているプランの鍵（開いているときだけ持つ） */
+  recommendAsk?: PlanKey | null;
   /** 版を出す確かめの小窓（開いているときだけ中身を持つ） */
   release?: ReleaseDraft | null;
   /** 中身を開いているスキルの id（開いていなければ持たない） */
@@ -110,6 +100,10 @@ export interface OpsCatalogViewProps {
   onHookToggle?: (id: string, on: boolean) => void;
   onHookNewSave?: () => void;
   onHookNewClose?: () => void;
+  /** プランの行の「おすすめにする」を押したとき（確かめの小窓を開く） */
+  onRecommend?: (plan: PlanKey) => void;
+  onRecommendConfirm?: () => void;
+  onRecommendClose?: () => void;
 }
 
 const noop = () => undefined;
@@ -254,17 +248,6 @@ function skillColumns(acts: Acts, defs: readonly PlanName[]): RespColumn<Catalog
     releaseColumn(acts),
   ];
 }
-
-const PLAN_COLUMNS: RespColumn<CatalogPlan>[] = [
-  { key: "plan", header: "プラン", card: "title", cell: (r) => r.name },
-  { key: "price", header: "月の値段（税別）", num: true, cell: (r) => r.price },
-  { key: "places", header: "ワークスペース", num: true, cell: (r) => r.places },
-  { key: "people", header: "人数", nowrap: true, cell: (r) => r.people },
-  { key: "abilities", header: "スキル", nowrap: true, cell: (r) => r.abilities },
-  { key: "duties", header: "くり返すチケット", nowrap: true, cell: (r) => r.duties },
-  { key: "runs", header: "自分で動く回数（1 日）", nowrap: true, cell: (r) => r.runs },
-  { key: "gives", header: "配るもの", cell: (r) => r.gives },
-];
 
 function ReleaseConfirm({ p }: { p: OpsCatalogViewProps }) {
   const d = p.release;
@@ -441,11 +424,13 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                       <>
                         {`${p.planVersion}。値段と上限と配るもの。変えるときは `}
                         <TextLink href={p.plansHref}>プランを変える案を作る</TextLink>
-                        {" から（案を作る人と決める人を分けます）。"}
+                        {
+                          " から（案を作る人と決める人を分けます）。おすすめにできるプランは 1 つだけで、支払い方法を登録する画面に札「おすすめ」が付き、最初から選ばれます。"
+                        }
                       </>
                     }
                     foot="プランは運営が決めます。ワークスペースの中の決まり（誰が作れるか・承認が要るか）は、そのワークスペースの管理者が決めます。"
-                    columns={PLAN_COLUMNS}
+                    columns={planColumns(p.onRecommend)}
                     rows={p.plans}
                     rowKey={(r) => r.key}
                   />
@@ -458,6 +443,12 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
       {opened && !p.release ? <AbilityDialog row={opened} acts={acts} onClose={p.onOpenClose} /> : null}
       {p.hookNew ? <HookDialog draft={p.hookNew} onClose={p.onHookNewClose} onSave={p.onHookNewSave} /> : null}
       <ReleaseConfirm p={p} />
+      <RecommendConfirm
+        plans={p.plans}
+        ask={p.recommendAsk ?? null}
+        onConfirm={p.onRecommendConfirm}
+        onClose={p.onRecommendClose}
+      />
     </PageBody>
   );
 }

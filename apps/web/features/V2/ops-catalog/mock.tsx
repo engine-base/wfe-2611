@@ -1,7 +1,7 @@
 import type { V2Screen } from "@/features/V2/types";
 import { OPS_CATALOG, OPS_CATALOG_ABILITY_OPEN, OPS_CATALOG_ABILITY_RELEASE } from "./sample";
 import { OPS_CATALOG_ABILITY_BROKEN, OPS_CATALOG_EMPTY, OPS_CATALOG_RELEASE } from "./sample";
-import { OPS_CATALOG_HOOK_NEW, OPS_CATALOG_HOOKS_ON } from "./sample";
+import { OPS_CATALOG_HOOK_NEW, OPS_CATALOG_HOOKS_ON, OPS_CATALOG_PLAN_RECOMMEND } from "./sample";
 import { OpsCatalogHost } from "./host";
 
 /** 「フックを足す」を押した時に開く小窓の最初の中身（状態 hook-new と同じ物） */
@@ -51,8 +51,14 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "plans",
-      label: "プランの定義：3 つ（値段・上限・配るもの。変えるのは「プランを変える案を作る」から）",
+      label:
+        "プランの定義：3 つ（値段・上限・配るもの・おすすめの札 1 つと行の「おすすめにする」。変えるのは「プランを変える案を作る」から）",
       render: () => <OpsCatalogHost key="plans" hookDraft={HOOK_DRAFT} {...OPS_CATALOG} tab="plans" />,
+    },
+    {
+      key: "plan-recommend",
+      label: "プランをおすすめにする確かめの小窓（ビジネスをおすすめに・いまのおすすめ チーム は外れる）",
+      render: () => <OpsCatalogHost key="plan-recommend" hookDraft={HOOK_DRAFT} {...OPS_CATALOG_PLAN_RECOMMEND} />,
     },
     {
       key: "release",

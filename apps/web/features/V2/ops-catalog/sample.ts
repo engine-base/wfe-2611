@@ -394,6 +394,13 @@ export const OPS_CATALOG_ABILITY_RELEASE: OpsCatalogViewProps = {
   release: { name: "請求書を作る", from: "v4", to: "v5", to_plans: "全部のプラン", using: 38, outward: OUTWARD },
 };
 
+/** プランの定義で、いまのおすすめ（チーム）でないプラン（ビジネス）の「おすすめにする」を押した：確かめの小窓 */
+export const OPS_CATALOG_PLAN_RECOMMEND: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  tab: "plans",
+  recommendAsk: PLANS.find((p) => !p.recommended && p.key !== "free")?.key ?? null,
+};
+
 /** フックのタブ（前の「ルール」のタブの状態 key の中身）：効いているフックだけに絞った所 */
 export const OPS_CATALOG_HOOKS_ON: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "hooks", hooksFilter: "on" };
 
