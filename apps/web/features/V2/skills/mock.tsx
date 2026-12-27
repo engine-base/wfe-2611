@@ -22,7 +22,7 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "need-service",
-      label: "使うには外部サービスの連携が要る（X に投稿する：まだつないでいない）",
+      label: "使うにはログイン情報を預ける事が要る（X に投稿する：まだ預けていない）",
       render: () => <SkillsView {...SKILLS_NEED_SERVICE} />,
     },
     {

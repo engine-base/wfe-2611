@@ -3,7 +3,9 @@
 //   決める人 2026-12-27：人とは別の AI の担い手は置かない。1 人ずつが自分のAI を持ち、仕事はチケットで進める。
 //   自分のAI がチケットに対して実行できる事が「スキル」。運営が管理して配り、使う側は自分のAI で使う・使わないを選ぶ。
 //   三画面（features/V2/detail の Panes）：左に運営が配っているスキルの表（絞り込みと検索つき）・右に選んだ 1 つ（Detail）。
-//   右の 1 つ：何をするスキルか・使う／使わないの切り替え・承認の要る／要らないと使う外部サービス・運営が配った版・最近使ったチケット。
+//   右の 1 つ：何をするスキルか・使う／使わないの切り替え・承認の要る／要らないと操作する外部サービス・運営が配った版・最近使ったチケット。
+//   外部サービスをつなぐ画面は Kaname に置かない（決める人 2026-12-27）：つなぐのは AI の側のコネクタ。ログインが要るサービスは、
+//   本番の「預けたログイン情報」に預けた物で自分のAI が操作する。ここに出すのは「操作できるか・まだ預けていないか」だけ。
 //   表はチケットの一覧と同じ表（features/V2/list-table の ListTable）。1023 以下は一覧 → 行を押すと中身 →「一覧へ」
 import { Ticket } from "lucide-react";
 import { Badge, Callout, Empty, NoAccess, PageBody } from "@/components/k";
@@ -25,12 +27,12 @@ const OUT_NOTE: Record<SkillOut, string> = {
   approval: "外に出る前に、人が承認します。承認するまで外には出ません",
 };
 
-/** このスキルが使う外部サービス（無ければ Kaname の中だけで動く） */
+/** このスキルが操作する外部サービス（無ければ Kaname の中だけで動く） */
 export interface SkillService {
   name: string;
-  /** ワークスペースでつないである */
+  /** 自分のAI が操作できる（AI の側のコネクタが在る・ログイン情報を預けてある） */
   linked: boolean;
-  /** 外部サービスの連携の画面 */
+  /** 本番の「預けたログイン情報」の道 */
   href: string;
 }
 
@@ -82,7 +84,7 @@ export interface SkillsViewProps {
 
 const TITLE_ID = "skills-title";
 
-/** 使うのに外部サービスの連携が要る（まだつないでいない） */
+/** 使うのにログイン情報が要る（まだ預けていない） */
 const needsService = (s: SkillView): boolean => s.service !== undefined && !s.service.linked;
 const useLabel = (s: SkillView): string => (s.wsOff ? "使わせない" : s.on ? "使っている" : "使っていない");
 const useTone = (s: SkillView): BadgeTone => (s.wsOff ? "danger" : s.on ? "success" : "neutral");
@@ -118,7 +120,7 @@ const SKILL_SEARCH: ListSearch<SkillView> = {
 function askOf(s: SkillView, aiName: string): string {
   if (s.wsOff) return "管理者が、ワークスペースの全員に使わせない設定にしています";
   if (needsService(s))
-    return `使うには ${s.service?.name ?? "外部サービス"} の連携が要ります。つないでから「使う」を入れます`;
+    return `使うには ${s.service?.name ?? "外部サービス"} のログイン情報が要ります。預けてから「使う」を入れます`;
   if (!s.on) return `${aiName}は今このスキルを使いません。「使う」を入れると、チケットで使えるようになります`;
   return s.out === "approval"
     ? `${aiName}がチケットで使います。外に出る前に、必ず人の承認を通ります`
@@ -128,16 +130,16 @@ function askOf(s: SkillView, aiName: string): string {
 /** 「使う」の切り替えを押せない訳（押せる時は無し） */
 function lockOf(s: SkillView, admin: boolean): string | undefined {
   if (s.wsOff && !admin) return "管理者が、ワークスペースの全員に使わせない設定にしています";
-  if (needsService(s)) return `${s.service?.name ?? "外部サービス"} をまだつないでいません`;
+  if (needsService(s)) return `${s.service?.name ?? "外部サービス"} のログイン情報をまだ預けていません`;
   return undefined;
 }
 
-/** 選んだ 1 つ：使う／使わない → 何をするか → 承認と外部サービス → 運営が配った版 → 最近使ったチケット */
+/** 選んだ 1 つ：使う／使わない → 何をするか → 承認と操作する外部サービス → 運営が配った版 → 最近使ったチケット */
 function SkillDetail({ s, aiName, admin }: { s: SkillView; aiName: string; admin: boolean }) {
   const tags: readonly TagData[] = [
     { label: useLabel(s), tone: useTone(s) },
     { label: `外に出る：${OUT_LABEL[s.out]}`, tone: OUT_TONE[s.out] },
-    ...(needsService(s) ? [{ label: "連携が要る", tone: "warning" as const }] : []),
+    ...(needsService(s) ? [{ label: "ログイン情報が要る", tone: "warning" as const }] : []),
   ];
   const lock = lockOf(s, admin);
   return (
@@ -146,7 +148,7 @@ function SkillDetail({ s, aiName, admin }: { s: SkillView; aiName: string; admin
       title={s.name}
       ask={askOf(s, aiName)}
       {...(needsService(s) && s.service
-        ? { acts: <TextLink href={s.service.href}>{`${s.service.name} をつなぐ（外部サービスの連携）`}</TextLink> }
+        ? { acts: <TextLink href={s.service.href}>{`${s.service.name} のログイン情報を預ける`}</TextLink> }
         : {})}
     >
       <DetailSection title="使う・使わない">
@@ -187,7 +189,7 @@ function SkillDetail({ s, aiName, admin }: { s: SkillView; aiName: string; admin
       <DetailSection title="何をするスキルか">
         <Text>{s.does}</Text>
       </DetailSection>
-      <DetailSection title="承認と外部サービス">
+      <DetailSection title="承認と操作する外部サービス">
         <Facts
           items={[
             {
@@ -200,12 +202,12 @@ function SkillDetail({ s, aiName, admin }: { s: SkillView; aiName: string; admin
             },
             { k: "承認", v: OUT_NOTE[s.out] },
             {
-              k: "使う外部サービス",
+              k: "操作する外部サービス",
               v: s.service ? (
                 <Inline>
                   {s.service.name}
                   <Badge tone={s.service.linked ? "success" : "warning"}>
-                    {s.service.linked ? "つながっている" : "まだつないでいない"}
+                    {s.service.linked ? "自分のAI が操作できる" : "ログイン情報をまだ預けていない"}
                   </Badge>
                 </Inline>
               ) : (

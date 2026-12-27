@@ -2,7 +2,8 @@
 //   スキルの名前は下絵で共通（チケットを作る・チケットを直す・メールを送る・見積の下書きを作る・請求書を作る・台帳に入れる・問い合わせに一次返信する・X に投稿する）。
 import type { SkillView, SkillsViewProps } from "./views";
 
-const SERVICES_HREF = "/services";
+/** 本番の「預けたログイン情報」（自分の設定）。外部サービスをつなぐ画面は Kaname に置かない（決める人 2026-12-27） */
+const CREDENTIALS_HREF = "/settings/credentials";
 
 const SKILLS: readonly SkillView[] = [
   {
@@ -41,7 +42,7 @@ const SKILLS: readonly SkillView[] = [
     on: true,
     out: "approval",
     does: "チケットの中身と相手とのやりとりから、メールの下書きを作ります。下書きは承認待ちに並び、人が承認したら送ります。送った文はチケットに残ります。",
-    service: { name: "Google Workspace", linked: true, href: SERVICES_HREF },
+    service: { name: "Google Workspace", linked: true, href: CREDENTIALS_HREF },
     version: "第 5 版",
     dealtAt: "2026/12/10",
     recent: [
@@ -70,7 +71,7 @@ const SKILLS: readonly SkillView[] = [
     on: true,
     out: "approval",
     does: "納品になったチケットから、請求書を会計ソフトに作ります。出す前に承認待ちに並び、人が承認したら相手に出します。",
-    service: { name: "freee", linked: true, href: SERVICES_HREF },
+    service: { name: "freee", linked: true, href: CREDENTIALS_HREF },
     version: "第 3 版",
     dealtAt: "2026/11/18",
     recent: [
@@ -99,7 +100,7 @@ const SKILLS: readonly SkillView[] = [
     on: true,
     out: "approval",
     does: "届いた問い合わせをチケットにして、ナレッジと前のやりとりから分かる範囲の返信を書きます。返信は承認待ちに並び、人が承認したら送ります。",
-    service: { name: "Google Workspace", linked: true, href: SERVICES_HREF },
+    service: { name: "Google Workspace", linked: true, href: CREDENTIALS_HREF },
     version: "第 2 版",
     dealtAt: "2026/12/10",
     recent: [{ id: "r1", title: "料金についての問い合わせ（ひかり設計）", note: "12/25 13:08 · 承認されて送った" }],
@@ -111,7 +112,7 @@ const SKILLS: readonly SkillView[] = [
     on: false,
     out: "approval",
     does: "チケットで決めた文と画像を、X に投稿します。投稿の前に承認待ちに並び、人が承認したら投稿します。",
-    service: { name: "X（旧 Twitter）", linked: false, href: SERVICES_HREF },
+    service: { name: "X（旧 Twitter）", linked: false, href: CREDENTIALS_HREF },
     version: "第 1 版",
     dealtAt: "2026/12/20",
     recent: [],
@@ -131,7 +132,7 @@ export const SKILLS_DEFAULT: SkillsViewProps = {
 /** 使っていないスキル（見積の下書きを作る）を選んだ所 */
 export const SKILLS_OFF: SkillsViewProps = { ...SKILLS_DEFAULT, selectedId: "estimate-draft", mview: "detail" };
 
-/** 使うには外部サービスの連携が要るスキル（X に投稿する）を選んだ所 */
+/** 使うにはログイン情報を預ける事が要るスキル（X に投稿する）を選んだ所 */
 export const SKILLS_NEED_SERVICE: SkillsViewProps = { ...SKILLS_DEFAULT, selectedId: "x-post", mview: "detail" };
 
 /** 管理者の見え方：「ワークスペースの全員に使わせない」の切り替えが出る */
@@ -142,7 +143,7 @@ export const SKILLS_WS_OFF: SkillsViewProps = {
   ...SKILLS_DEFAULT,
   skills: SKILLS.map((s) =>
     s.id === "x-post"
-      ? { ...s, wsOff: true, service: { name: "X（旧 Twitter）", linked: true, href: SERVICES_HREF } }
+      ? { ...s, wsOff: true, service: { name: "X（旧 Twitter）", linked: true, href: CREDENTIALS_HREF } }
       : s,
   ),
   selectedId: "x-post",
