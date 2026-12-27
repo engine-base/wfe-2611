@@ -9,6 +9,10 @@
 import { PageBody } from "@/components/k";
 import { RoomHead } from "@/features/F5/room/head";
 import { TalkBody, TalkNotice, type ConvItem, type Entry } from "@/features/F5/room/talk";
+import { ROOM_TAB_LINKS, roomExtraTabs } from "@/features/V2/room-tabs";
+
+/** 頭のタブに足す行「スキル」（いまの場所は「話す」） */
+const TAB_EXTRA = roomExtraTabs(false);
 
 export type ThreadLine =
   /** side：me＝見ている本人（右）・ai＝自分のAI（左）。list は AI が出した選択肢などの箇条 */
@@ -105,6 +109,8 @@ export function CloneThreadView(p: CloneThreadViewProps) {
         subShort={p.subShort}
         active="talk"
         mobileChat={p.mview === "chat"}
+        links={ROOM_TAB_LINKS}
+        extraTabs={TAB_EXTRA}
       />
       <div className="k-room-body k-fixed">
         <TalkBody

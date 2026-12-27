@@ -9,7 +9,7 @@ import { useEffect, type ReactNode } from "react";
 import { MeSub, Shell, Toaster, type Crumb, type Group, type MeSubExtra, type MeSubKey } from "@/components/k";
 import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
 import { mockHref } from "@/features/V2/soon";
-import type { V2Screen } from "@/features/V2/types";
+import type { V2Screen, V2Viewer } from "@/features/V2/types";
 import type { Theme } from "@/lib/theme";
 import { opsExtraNav, V2IndexLink, V2SideNav } from "./side-nav";
 import { isWsScreen, V2WsFrame } from "./ws-sub";
@@ -19,7 +19,7 @@ const GROUPS: readonly Group[] = [
   { code: "JD", name: "受託開発", href: "/tickets?scope=jd", pending: true, tone: "plum" },
   { code: "KR", name: "経理", href: "/tickets?scope=kr", pending: true, tone: "amber" },
 ];
-const MEMBER = { name: "高本", initial: "高", id: "taka" };
+const MEMBER: V2Viewer = { name: "高本", initial: "高", id: "taka" };
 /** 自分の設定に属する下絵の画面：本番の 自分の設定 の中のメニュー（MeSub）に行を渡して、その中に置く */
 const ME_SCREENS: Record<string, { head: string; label: string; icon: string }> = {
   "app-setup": { head: "アカウント", label: "アプリと通知", icon: "bell" },
@@ -78,6 +78,7 @@ export function Frame({
   theme,
   tail = null,
   onBack,
+  viewer,
   children,
 }: {
   screen: V2Screen;
@@ -86,9 +87,12 @@ export function Frame({
   tail?: string | null;
   /** パンくずの親を押した時（tail が在る間だけ効く） */
   onBack?: (() => void) | undefined;
+  /** この状態で見ている人（features/V2/types.ts の V2State.viewer）。無ければ決まった人（高本） */
+  viewer?: V2Viewer | undefined;
   children: ReactNode;
 }) {
   const crumbs = crumbsOf(screen, tail);
+  const member = viewer ?? MEMBER;
   useCrumbBack(tail !== null, onBack);
   if (screen.frame === "outside") return <Toaster>{children}</Toaster>;
   if (screen.frame === "ops")
@@ -115,10 +119,10 @@ export function Frame({
         screen={ws ? "company-settings" : me ? "account" : (SHELL_HERE[screen.id] ?? screen.id)}
         crumbs={crumbs}
         workspace={{ name: "ENGINE BASE", initial: "E" }}
-        member={MEMBER}
+        member={member}
         groups={[...GROUPS]}
         onCreate={noCreate}
-        afterMain={<V2SideNav screen={V2_HERE[screen.id] ?? screen.id} memberName={MEMBER.name} />}
+        afterMain={<V2SideNav screen={V2_HERE[screen.id] ?? screen.id} memberName={member.name} />}
         belowGroups={<V2IndexLink />}
         bridgeConnected
         theme={theme}

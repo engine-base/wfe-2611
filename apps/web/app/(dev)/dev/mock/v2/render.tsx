@@ -24,7 +24,13 @@ export function MockView({ screen, state, theme }: { screen: string; state: stri
   const st = s.states.find((x) => x.key === state) ?? s.states[0];
   if (!st) return null;
   return (
-    <Frame screen={s} theme={theme} tail={tail} onBack={() => back.current?.()}>
+    <Frame
+      screen={st.crumbs ? { ...s, crumbs: st.crumbs } : s}
+      theme={theme}
+      tail={tail}
+      onBack={() => back.current?.()}
+      viewer={st.viewer}
+    >
       {st.render(io)}
     </Frame>
   );

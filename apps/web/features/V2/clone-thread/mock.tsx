@@ -1,5 +1,6 @@
 // 会話（スレッド）の下絵（K-2006）。本番の会話（/ai/talk）と同じ形の中に、チケットから始まったやりとりをスレッドとして置く（決める人 2026-12-27）。
-//   題とパンくずは本番の会話に合わせる（題＝「高本のAI」・パンくず＝高本のAI › 話す）。スマホ幅（767 以下）は 会話の一覧 → 行を押すと中身 →「‹」で一覧へ
+//   題・左のメニューのいまの場所・パンくずは同じ名前「高本のAI」（決める人 2026-12-27）。「話す」は頁の中のタブのいまの場所で、パンくずには足さない
+//   （本体の /ai/talk は 題「高本のAI」・パンくず「高本のAI › 話す」。本体は変えていない）。メンバーの見え方は 3 つとも「佐藤のAI」。スマホ幅（767 以下）は 会話の一覧 → 行を押すと中身 →「‹」で一覧へ
 import type { V2Screen } from "@/features/V2/types";
 import { THREAD, THREAD_ASK, THREAD_EMPTY, THREAD_MEMBER } from "./sample";
 import { THREAD_OPEN, THREAD_STOPPED, THREAD_TALK } from "./sample";
@@ -12,7 +13,7 @@ const ROOMS: readonly CloneThreadViewProps[] = [THREAD_OPEN, THREAD_ASK, THREAD_
 export const SCREEN: V2Screen = {
   id: "clone-thread",
   frame: "work",
-  crumbs: [{ label: "高本のAI" }, { label: "話す" }],
+  crumbs: [{ label: "高本のAI" }],
   states: [
     {
       key: "default",
@@ -24,6 +25,9 @@ export const SCREEN: V2Screen = {
       key: "member",
       label: "メンバーの見え方：自分のAI（佐藤のAI）との会話とスレッドだけ",
       render: () => <CloneThreadFlow key="THREAD_MEMBER" init={THREAD_MEMBER} rooms={ROOMS} />,
+      // 見ている人が佐藤なので、左のメニューとパンくずも「佐藤のAI」（題と同じ名前）
+      viewer: { name: "佐藤", initial: "佐", id: "sato" },
+      crumbs: [{ label: THREAD_MEMBER.name }],
     },
     {
       key: "talk",

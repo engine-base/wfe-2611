@@ -20,6 +20,18 @@ export interface V2State {
   label: string;
   /** 本文（外枠の中身）。見た目だけの部品 views.tsx に仮の値 sample.ts を渡す */
   render: (io?: V2FrameIo) => ReactNode;
+  /** この状態だけ、見ている人を替える（別の人の見え方の状態）。左のメニューの「（名前）のAI」と右上の人がこの人になる。
+   *  渡さなければ外枠の決まった人（高本）。題・左のメニュー・パンくずの名前を食い違わせないために使う */
+  viewer?: V2Viewer;
+  /** この状態だけ、パンくずを替える（見ている人が替わって、名前の入ったパンくずが変わる時）。渡さなければ画面の crumbs */
+  crumbs?: readonly Crumb[];
+}
+
+/** 下見の外枠に出す、見ている人（姓・頭の 1 字・色を決める鍵） */
+export interface V2Viewer {
+  name: string;
+  initial: string;
+  id: string;
 }
 
 export interface V2Screen {
