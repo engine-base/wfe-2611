@@ -2,7 +2,7 @@
 // 運営：配るもの の「タグを管理する」の小窓（K-2011）。見た目だけ（値と口は props・口は呼ばない）。
 //   並びと形は本体のチケットの設定（優先度のマスタ features/F9/settings/priority-panel.tsx）と同じ：左のつまみで並べ替え・色のタグ・使っている数・直す・消す。
 //   部品も本体の物：色のタグ ColorFace・色の選び ColorPick・行の外枠 EditRowForm・「〜を足す」AddRowButton・つまみ gripProps／dropProps・消す確かめ Confirm。
-//   名前の誤り（空・長さ・同じ名前）は欄の下。消す時は、付いているスキルの数を出して確かめる
+//   「タグを足す」は一覧の上に 1 つだけ（足した行は一覧の末に入る）。名前の誤り（空・長さ・同じ名前）は欄の下。消す時は、付いているスキルの数を出して確かめる
 import { GripVertical } from "lucide-react";
 import { Button, ColorFace, ColorPick, Confirm, Dialog, TextField } from "@/components/k";
 import { AddRowButton, EditRowForm } from "@/features/F9/settings/row-parts";
@@ -147,19 +147,19 @@ export function TagManageDialog({ p, useOf }: { p: TagManageProps; useOf: (id: s
         }
       >
         <div className="k-f9s-stack">
+          {/* 「タグを足す」は一覧の上（決める人 2026-12-27「どうやって新規作成がないの？」：タグが何個に増えても、小窓を送らずに見える所）。足す欄もここに開く。一覧の下には置かない（入口は 1 つ） */}
+          {m.editing === TAG_NEW ? (
+            <div className="k-f9s-stage" data-editing>
+              <Fields p={p} m={m} label="タグを足す" />
+            </div>
+          ) : (
+            <AddRowButton label="タグを足す" full={false} fullTitle="" onAdd={() => p.onTagEdit?.(TAG_NEW)} />
+          )}
           <ol className="k-f9s-stages" aria-label="タグ">
             {rows.map((t) => (
               <Row key={t.id} p={p} m={m} t={t} used={useOf(t.id)} />
             ))}
-            {m.editing === TAG_NEW ? (
-              <li className="k-f9s-stage" data-editing>
-                <Fields p={p} m={m} label="タグを足す" />
-              </li>
-            ) : null}
           </ol>
-          {m.editing === TAG_NEW ? null : (
-            <AddRowButton label="タグを足す" full={false} fullTitle="" onAdd={() => p.onTagEdit?.(TAG_NEW)} />
-          )}
         </div>
       </Dialog>
       <DeleteConfirm p={p} m={m} useOf={useOf} />
