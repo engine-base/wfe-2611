@@ -338,6 +338,7 @@ export function TalkBody({
   mview = "chat",
   notFound = false,
   main,
+  startNoPc,
   onPick,
   onNew,
   onBack,
@@ -361,6 +362,8 @@ export function TalkBody({
   onBack?: () => void;
   /** 人が上の端まで巻いた（古い行を読む） */
   onTop?: () => void;
+  /** 空の会話の見出しを PC がまだの形にするか（渡さなければ書く欄の形から決める。K-2015） */
+  startNoPc?: boolean;
 }) {
   const title = current === null ? "新しい会話" : (convs.find((c) => c.id === current)?.title ?? "会話");
   return (
@@ -377,7 +380,7 @@ export function TalkBody({
                 <h2>この会話はありません</h2>
               </div>
             ) : entries.length === 0 ? (
-              <TalkStart name={name} noPc={composer.mode === "no-pc"} />
+              <TalkStart name={name} noPc={startNoPc ?? composer.mode === "no-pc"} />
             ) : (
               <Thread entries={entries} {...(onTop ? { onTop } : {})} />
             ))}
