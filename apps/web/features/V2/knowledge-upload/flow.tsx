@@ -15,9 +15,10 @@ import { AddDialog } from "@/features/F9/knowledge/tree-ops";
 import type { ShelfKind } from "@/features/F9/knowledge/types";
 import { DiscardPageDialog } from "@/features/F9/knowledge/write-dialogs";
 import { mockHref } from "@/features/V2/soon";
+import type { V2FrameIo } from "@/features/V2/types";
 import { KU_AI, KU_BASE, KU_BLANK_DOC, KU_DONE_FOOT, KU_FIRST, KU_ROOT, type KuInit } from "./sample";
 import { folderOptions, folderPath, shelfTree, toggledTree, type KuFolder } from "./tree";
-import { DraftTop, UploadDialog, UploadEntry, type KuPage, type KuPick, type KuShelf } from "./views";
+import { DraftTop, UploadDialog, UploadEntry, draftTitle, type KuPage, type KuPick, type KuShelf } from "./views";
 
 /** 自分のAI が読み終わるまでの間（下絵の見せ方） */
 const READ_MS = 1800;
@@ -41,7 +42,14 @@ const addAt = (shelf: KuShelf): AddState => ({ shelf, kind: "page", name: "", fo
 /** この下絵で足せる棚（会社・自分）。グループの棚は、見ている人が書けないので「＋」が出ない */
 const shelfOf = (s: ShelfKind): KuShelf => (s === "company" ? "company" : "me");
 
-export function KnowledgeUploadFlow({ init }: { init: KuInit }) {
+export function KnowledgeUploadFlow({
+  init,
+  io,
+}: {
+  init: KuInit;
+  /** 下見の枠への口（開いているページの題をパンくずの終わりに足す）。渡さなければパンくずは「ナレッジ」のまま */
+  io?: V2FrameIo | undefined;
+}) {
   const [pages, setPages] = useState<readonly KuPage[]>(init.pages);
   const [folders, setFolders] = useState<readonly KuFolder[]>([]);
   const [open, setOpen] = useState<string | undefined>(init.open ?? KU_FIRST);
@@ -88,6 +96,14 @@ export function KnowledgeUploadFlow({ init }: { init: KuInit }) {
   };
   const page = pages.find((p) => p.id === open);
   const base = open ? KU_BASE[open] : undefined;
+  // パンくず：ページを開いている間は「ナレッジ › 見出し」（終わりは、その頁の見出し h1 と同じ字。下書きは「何の下書きか」・読む形は題名）。
+  //   親の「ナレッジ」を押すと、ページを閉じる。本体のパンくずは間に棚とフォルダも並ぶ（features/F9/knowledge/shape.ts の crumbsOf）
+  const heading = page ? (page.draft ? draftTitle(page) : page.title) : (base?.title ?? null);
+  useEffect(() => {
+    if (!io) return undefined;
+    io.onCrumb(heading, () => setOpen(undefined));
+    return () => io.onCrumb(null);
+  }, [io, heading]);
   const patch = (id: string, v: Partial<KuPage>): void =>
     setPages((cur) => cur.map((p) => (p.id === id ? { ...p, ...v } : p)));
   const placeOf = (p: KuPage) => ({

@@ -106,13 +106,15 @@ function topLine(p: DraftTopProps): ReactNode {
   }
 }
 
+/** 下書きの画面の見出し（何の下書きか）。パンくずの終わりにも同じ字を出す */
+export const draftTitle = (page: Pick<KuPage, "file">): string =>
+  page.file ? `「${page.file}」をアップロードして作った下書き` : "新しいページの下書き";
+
 /** 下書きの上の 1 行（本体の書いている形 PageEdit の notice に入れる）：何の下書きか（画面の見出し）と、読んだ結果の知らせ */
 export function DraftTop(p: DraftTopProps) {
   return (
     <div className="k-v2ku-top">
-      <h1 className="k-v2ku-h">
-        {p.page.file ? `「${p.page.file}」をアップロードして作った下書き` : "新しいページの下書き"}
-      </h1>
+      <h1 className="k-v2ku-h">{draftTitle(p.page)}</h1>
       {topLine(p)}
     </div>
   );
