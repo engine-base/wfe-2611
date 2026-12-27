@@ -1,5 +1,5 @@
 // 運営：配るもの の下絵で、押した結果の行を作る決まり（K-2011）。値を受けて新しい値を返すだけ（画面も置き場も持たない・元の値は変えない）。
-//   版を配る：スキルは「v6 ・ 12/20」→「v7 ・ 12/27」・下書きは今の版のまま配る・止まっていた物は配ると動く。テンプレ・目標スキルは「v3」→「v4」。
+//   版を配る：スキルは「v6 ・ 12/20」→「v7 ・ 12/27」・下書きは今の版のまま配る・止まっていた物は配ると動く。目標スキルは「v3」→「v4」（テンプレは版ごとに中身を持つ：template.ts）。
 //   止める：配るのを止める（行は残る）。フック：かかっているワークスペースの数は、かける先から数える
 import type { AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
 import type { CatalogHook } from "./hooks";
@@ -40,7 +40,7 @@ export function abilityRelease(a: CatalogAbility, defs: readonly PlanName[]): Re
   };
 }
 
-/** テンプレ・目標スキルの版を配る確かめの中身 */
+/** 目標スキルの版を配る確かめの中身 */
 export function rowRelease(
   r: { name: string; version: string; plans: readonly PlanKey[]; using?: number },
   defs: readonly PlanName[],
@@ -75,7 +75,7 @@ export function releasedAbility(a: CatalogAbility, to: string, today: string): C
   };
 }
 
-/** 版を配った後の、テンプレ・目標スキルの行（版の字だけ替わる） */
+/** 版を配った後の、目標スキルの行（版の字だけ替わる） */
 export function releasedRow<R extends { version: string }>(r: R, to: string): R {
   return { ...r, version: to };
 }

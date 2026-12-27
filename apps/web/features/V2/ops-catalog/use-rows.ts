@@ -1,5 +1,5 @@
 "use client";
-// 運営：配るもの の下絵の入れ物の一部（K-2011）：表の行（スキル・フック・テンプレ・目標スキル）と、行の操作の結果を持つ。
+// 運営：配るもの の下絵の入れ物の一部（K-2011）：表の行（スキル・フック・目標スキル）と、行の操作の結果を持つ。
 //   中身を開く／版を配る確かめ → 配ると版が上がる／止める確かめ → 止めると状態が「止めた」／フックの「止める」「効かせる」はその場で替わる。口は呼ばない
 import { useState } from "react";
 import { notify } from "@/components/k";
@@ -7,7 +7,7 @@ import type { CatalogAbility, PlanName } from "./abilities";
 import type { CreateKind } from "./forms";
 import type { CatalogHook } from "./hooks";
 import { abilityRelease, hookUsing, releasedAbility, releasedRow, rowRelease, stoppedAbility } from "./shape";
-import type { CatalogSkill, CatalogTemplate, OpsCatalogViewProps, ReleaseDraft } from "./views";
+import type { CatalogSkill, OpsCatalogViewProps, ReleaseDraft } from "./views";
 
 /** 版を配る確かめを開いている行（どの表の・どの行か）と、確かめに出す中身 */
 interface Releasing {
@@ -20,7 +20,6 @@ type RowProps = Pick<
   OpsCatalogViewProps,
   | "abilities"
   | "hooks"
-  | "templates"
   | "skills"
   | "openAbility"
   | "onOpen"
@@ -43,7 +42,6 @@ export interface CatalogRows {
   hooks: readonly CatalogHook[];
   setAbilities: (next: readonly CatalogAbility[]) => void;
   setHooks: (next: readonly CatalogHook[]) => void;
-  setTemplates: (next: readonly CatalogTemplate[]) => void;
   setSkills: (next: readonly CatalogSkill[]) => void;
   /** スキルの中身の小窓を開く */
   open: (id: string) => void;
@@ -68,7 +66,6 @@ export function useCatalogRows(
 ): CatalogRows {
   const [abilities, setAbilities] = useState<readonly CatalogAbility[]>(init.abilities);
   const [hooks, setHooks] = useState<readonly CatalogHook[]>(init.hooks);
-  const [templates, setTemplates] = useState<readonly CatalogTemplate[]>(init.templates);
   const [skills, setSkills] = useState<readonly CatalogSkill[]>(init.skills);
   const [opened, setOpened] = useState<string | null>(init.openAbility ?? null);
   const [releasing, setReleasing] = useState<Releasing | null>(() => firstReleasing(init));
@@ -77,8 +74,6 @@ export function useCatalogRows(
   const onRelease = (id: string): void => {
     const a = abilities.find((r) => r.id === id);
     if (a) return setReleasing({ kind: "abilities", id, draft: abilityRelease(a, defs) });
-    const t = templates.find((r) => r.id === id);
-    if (t) return setReleasing({ kind: "templates", id, draft: rowRelease(t, defs) });
     const k = skills.find((r) => r.id === id);
     if (k) setReleasing({ kind: "skills", id, draft: rowRelease(k, defs) });
   };
@@ -87,7 +82,6 @@ export function useCatalogRows(
     if (!releasing) return;
     const { kind, id, draft } = releasing;
     if (kind === "abilities") setAbilities(swap(abilities, id, (r) => releasedAbility(r, draft.to, today)));
-    if (kind === "templates") setTemplates(swap(templates, id, (r) => releasedRow(r, draft.to)));
     if (kind === "skills") setSkills(swap(skills, id, (r) => releasedRow(r, draft.to)));
     setReleasing(null);
     notify(`${draft.name} の ${draft.to} を配りました`);
@@ -113,7 +107,6 @@ export function useCatalogRows(
     props: {
       abilities,
       hooks,
-      templates,
       skills,
       openAbility: opened,
       onOpen: setOpened,
@@ -132,7 +125,6 @@ export function useCatalogRows(
     hooks,
     setAbilities,
     setHooks,
-    setTemplates,
     setSkills,
     open: setOpened,
   };

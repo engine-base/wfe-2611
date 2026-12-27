@@ -7,6 +7,7 @@
 //   版を出す前には確かめの小窓（Confirm）を挟む（全部のワークスペースに効くため）。
 //   タブを開いた頭に、そのタブが何で・誰が何のために使うかを 1 行で出す（決める人 2026-12-27「そもそもこれ見えないんだけど」。重なって見える物は違いも書く）。
 //   頭のボタンと行の操作は、押すと小窓が開き、決めると表の行が替わる（値と小窓は入れ物 host.tsx が持つ・ここは描くだけ）。
+//   テンプレは形式（書類・メールの文・表・スライド・PDF など）を持ち、行を押すと実物の見た目が小窓に開く。そこから「直す」「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx）。
 //   スキルは「スキルをアップロード」でも入れられる（upload.tsx）。プランは「プランを足す」・行の「直す」「おすすめにする」（plans.tsx）。
 //   くり返すチケットのひな形は置かない（決める人 2026-12-27：くり返すか・いつくり返すかは、チケットの詳細の中で決める）。
 //   5 つの種類はどれも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。スキルも同じ表で出す
@@ -27,6 +28,11 @@ import { CreateDialog } from "./create";
 import { type CreateDraft, type CreateErrors } from "./forms";
 import { type HookDraftErrors } from "./hooks";
 import { type PlanDraft, type PlanDraftErrors } from "./plan-form";
+import { TEMPLATE_FILTER_NONE, type CatalogTemplate, type TemplateFilter } from "./template";
+import { type TemplateForm, type TemplateFormErrors } from "./template";
+import { TemplateDialog } from "./template-detail";
+import { TemplateFormDialog } from "./template-form";
+import { TemplatePanel } from "./templates";
 import { PlanDialog, RecommendConfirm, planColumns, type CatalogPlan } from "./plans";
 import { type UploadHow, type UploadState } from "./upload";
 import { UploadDialog } from "./upload-dialog";
@@ -38,17 +44,11 @@ export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey, Pl
 export type { CatalogHook, HookAction, HookDraft, HookScope, HookState } from "./hooks";
 export type { HookFilter, HookPlace } from "./hook-filter";
 export type { CatalogPlan } from "./plans";
+export type { CatalogTemplate } from "./template";
 
 /** abilities＝スキル（自分のAIがチケットに対して実行できる事）／hooks＝フック（仕組みで止める物）／skills＝目標スキル（目標の立て方の型） */
 export type CatalogTab = "abilities" | "hooks" | "templates" | "skills" | "plans";
 
-export interface CatalogTemplate {
-  id: string;
-  name: string;
-  use: string;
-  version: string;
-  plans: readonly PlanKey[];
-}
 export interface CatalogSkill {
   id: string;
   name: string;
@@ -74,7 +74,7 @@ export interface CatalogDialogProps {
   /** フックの小窓の欄ごとの誤り */
   hookErrors?: HookDraftErrors;
   onHookNewChange?: (next: HookDraft) => void;
-  /** 「作る」の小窓（スキル・テンプレ・目標スキル） */
+  /** 「作る」の小窓（スキル・目標スキル） */
   createDraft?: CreateDraft | null;
   createErrors?: CreateErrors;
   onCreateChange?: (next: CreateDraft) => void;
@@ -92,6 +92,24 @@ export interface CatalogDialogProps {
   stopAsk?: string | null;
   onStopConfirm?: () => void;
   onStopClose?: () => void;
+  /** テンプレの一覧にいま掛かっている条件（無ければ何も掛けていない） */
+  templateFilter?: TemplateFilter;
+  onTemplateFilter?: (next: TemplateFilter) => void;
+  /** 中身を開いているテンプレの id と、見ている版（「v2」。無ければいちばん新しい版） */
+  openTemplate?: string | null;
+  templateShown?: string | null;
+  onTemplateOpen?: (id: string) => void;
+  onTemplateClose?: () => void;
+  onTemplateVersion?: (v: string) => void;
+  /** 「テンプレを作る」「直す」の小窓 */
+  templateForm?: TemplateForm | null;
+  templateErrors?: TemplateFormErrors;
+  onTemplateEdit?: (id: string) => void;
+  onTemplateFormChange?: (next: TemplateForm) => void;
+  onTemplateFormSave?: () => void;
+  onTemplateFormClose?: () => void;
+  /** 状態の入口だけが使う：版を配る確かめを開いているテンプレの id */
+  releaseTemplate?: string | null;
   /** 「プランを足す」「直す」の小窓 */
   planDraft?: PlanDraft | null;
   planErrors?: PlanDraftErrors;
@@ -188,7 +206,7 @@ function ReleaseButton({ name, onClick }: { name: string; onClick: (() => void) 
 type Acts = Pick<OpsCatalogViewProps, "onRelease" | "onOpen" | "onStop" | "onTogglePlan">;
 const releaseOf = (a: Acts, id: string) => (a.onRelease ? () => a.onRelease?.(id) : undefined);
 
-/** 行の「版を出す」の列（テンプレ・目標スキルで同じ） */
+/** 行の「版を出す」の列（目標スキル） */
 function releaseColumn<R extends { id: string; name: string }>(acts: Acts): RespColumn<R> {
   return {
     key: "act",
@@ -250,16 +268,6 @@ function TablePanel<R>({
       {foot ? <Callout>{foot}</Callout> : null}
     </Stack>
   );
-}
-
-function templateColumns(acts: Acts, defs: readonly PlanName[]): RespColumn<CatalogTemplate>[] {
-  return [
-    { key: "name", header: "テンプレ", card: "title", cell: (r) => r.name },
-    { key: "use", header: "使いみち", cell: (r) => r.use },
-    { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
-    { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} defs={defs} /> },
-    releaseColumn(acts),
-  ];
 }
 
 function skillColumns(acts: Acts, defs: readonly PlanName[]): RespColumn<CatalogSkill>[] {
@@ -355,6 +363,16 @@ function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
           onClose={p.onUploadClose}
         />
       ) : null}
+      {p.templateForm ? (
+        <TemplateFormDialog
+          form={p.templateForm}
+          errors={p.templateErrors}
+          plans={p.plans}
+          onChange={p.onTemplateFormChange}
+          onSave={p.onTemplateFormSave}
+          onClose={p.onTemplateFormClose}
+        />
+      ) : null}
       {p.planDraft ? (
         <PlanDialog
           draft={p.planDraft}
@@ -382,6 +400,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
   };
   const create = CREATE_LABEL[p.tab];
   const opened = p.openAbility ? p.abilities.find((a) => a.id === p.openAbility) : undefined;
+  const openedTemplate = p.openTemplate ? p.templates.find((t) => t.id === p.openTemplate) : undefined;
   return (
     <PageBody labelledBy="ops-catalog-title">
       <PageHeader
@@ -450,17 +469,12 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                 value: "templates",
                 label: `テンプレ ${p.templates.length}`,
                 panel: (
-                  <TablePanel
-                    caption="運営が配るテンプレ"
-                    name="templates"
-                    filters={planFilters<CatalogTemplate>(p.plans)}
-                    find="テンプレ・使いみちで探す"
-                    text={(r) => `${r.name} ${r.use} ${r.version}`}
-                    empty="まだ配るテンプレがありません"
-                    lead="スキルが作る物の書式です（請求書の並び・メールの文の形 など）。運営が配り、スキルが実行の時に読みます。ワークスペースは写して自分用に直せます。決めるのは「どんな形で作るか」だけで、いつ・何の仕事をするかは持ちません。"
-                    columns={templateColumns(acts, p.plans)}
-                    rows={p.templates}
-                    rowKey={(r) => r.id}
+                  <TemplatePanel
+                    templates={p.templates}
+                    plans={p.plans}
+                    filter={p.templateFilter ?? TEMPLATE_FILTER_NONE}
+                    onFilter={p.onTemplateFilter}
+                    onOpen={p.onTemplateOpen}
                   />
                 ),
               },
@@ -523,6 +537,17 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
         </TabsScroll>
       </Stack>
       {opened && !p.release && !p.stopAsk ? <AbilityDialog row={opened} acts={acts} onClose={p.onOpenClose} /> : null}
+      {openedTemplate && !p.release && !p.templateForm ? (
+        <TemplateDialog
+          row={openedTemplate}
+          plans={p.plans}
+          shown={p.templateShown}
+          onVersion={p.onTemplateVersion}
+          onEdit={p.onTemplateEdit}
+          onRelease={p.onRelease}
+          onClose={p.onTemplateClose}
+        />
+      ) : null}
       <FormDialogs p={p} />
       <ReleaseConfirm p={p} />
       <StopConfirm p={p} />

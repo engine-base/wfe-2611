@@ -7,7 +7,6 @@ import type {
   CatalogHook,
   CatalogPlan,
   CatalogSkill,
-  CatalogTemplate,
   HookDraft,
   HookPlace,
   OpsCatalogViewProps,
@@ -19,6 +18,8 @@ import { HOOK_FILTER_NONE } from "./hook-filter";
 import type { OpsCatalogHostSamples } from "./host";
 import { blankPlanDraft, draftOfPlan } from "./plan-form";
 import { OUTWARD_CAUTION } from "./shape";
+import { TEMPLATE_FILTER_NONE, blankTemplateForm, formOfTemplate } from "./template";
+import { TEMPLATES } from "./template-sample";
 import { UPLOAD_PICK, abilityOfRead, type UploadRead } from "./upload";
 
 const EVERY: readonly PlanKey[] = ["free", "team", "business"];
@@ -364,18 +365,6 @@ const HOOK_DRAFT: HookDraft = {
   message: QUIET_MESSAGE,
 };
 
-const TEMPLATES: readonly CatalogTemplate[] = [
-  { id: "t1", name: "請求書（税込・内訳あり）", use: "スキル「請求書を作る」の書式", version: "v3", plans: EVERY },
-  {
-    id: "t2",
-    name: "アプローチ文（3 段落・実績 1 つ）",
-    use: "スキル「メールを送る」の書式",
-    version: "v2",
-    plans: PAID,
-  },
-  { id: "t3", name: "受託開発（一人社長）の会社モデル", use: "最初のたたき台", version: "v4", plans: EVERY },
-];
-
 const SKILLS: readonly CatalogSkill[] = [
   {
     id: "k1",
@@ -534,6 +523,42 @@ export const OPS_CATALOG_PLAN_EDIT: OpsCatalogViewProps = {
   ...OPS_CATALOG,
   tab: "plans",
   planDraft: PLANS.slice(1, 2).map(draftOfPlan)[0] ?? null,
+};
+
+const TEMPLATE_TAB: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "templates" };
+/** テンプレの 1 行を開いた：請求書（PDF）の実物の見た目 */
+export const OPS_CATALOG_TEMPLATE_OPEN: OpsCatalogViewProps = { ...TEMPLATE_TAB, openTemplate: "t1" };
+/** 前の版に切り替えた：請求書の v2 */
+export const OPS_CATALOG_TEMPLATE_OLD: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  openTemplate: "t1",
+  templateShown: "v2",
+};
+/** メールの文のテンプレを開いた：アプローチ文 */
+export const OPS_CATALOG_TEMPLATE_MAIL: OpsCatalogViewProps = { ...TEMPLATE_TAB, openTemplate: "t2" };
+/** 会社モデルの定義のテンプレを開いた：受託開発（一人社長） */
+export const OPS_CATALOG_TEMPLATE_MODEL: OpsCatalogViewProps = { ...TEMPLATE_TAB, openTemplate: "t3" };
+/** 形式の札で絞った：メールの文だけ */
+export const OPS_CATALOG_TEMPLATE_FORMAT: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  templateFilter: { ...TEMPLATE_FILTER_NONE, format: "mail" },
+};
+/** 「テンプレを作る」の小窓（何も入れていない・形式は書類・その場で書く） */
+export const OPS_CATALOG_TEMPLATE_NEW: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  templateForm: blankTemplateForm(PLANS),
+};
+/** 開いた所から「直す」を押した：アプローチ文の件名と文面が入った小窓 */
+export const OPS_CATALOG_TEMPLATE_EDIT: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  openTemplate: "t2",
+  templateForm: TEMPLATES.slice(1, 2).map(formOfTemplate)[0] ?? null,
+};
+/** 開いた所から「版を出す」を押した：請求書の v3 → v4 を配る確かめ */
+export const OPS_CATALOG_TEMPLATE_RELEASE: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  openTemplate: "t1",
+  releaseTemplate: "t1",
 };
 
 /** フックのタブ（前の「ルール」のタブの状態 key の中身）：効いているフックだけに絞った所 */

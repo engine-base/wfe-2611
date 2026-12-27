@@ -6,6 +6,9 @@ import { OPS_CATALOG_ABILITY_NEW, OPS_CATALOG_ABILITY_STOP, OPS_CATALOG_SAMPLES 
 import { OPS_CATALOG_PLAN_EDIT, OPS_CATALOG_PLAN_NEW, OPS_CATALOG_UPLOAD } from "./sample";
 import { OPS_CATALOG_UPLOAD_BAD, OPS_CATALOG_UPLOAD_DONE, OPS_CATALOG_UPLOAD_READING } from "./sample";
 import { OPS_CATALOG_HOOKS_NONE, OPS_CATALOG_HOOKS_PLACE, OPS_CATALOG_UPLOAD_SAME } from "./sample";
+import { OPS_CATALOG_TEMPLATE_EDIT, OPS_CATALOG_TEMPLATE_FORMAT, OPS_CATALOG_TEMPLATE_MAIL } from "./sample";
+import { OPS_CATALOG_TEMPLATE_MODEL, OPS_CATALOG_TEMPLATE_NEW, OPS_CATALOG_TEMPLATE_OLD } from "./sample";
+import { OPS_CATALOG_TEMPLATE_OPEN, OPS_CATALOG_TEMPLATE_RELEASE } from "./sample";
 import { OpsCatalogHost } from "./host";
 import type { OpsCatalogViewProps } from "./views";
 
@@ -52,7 +55,31 @@ export const SCREEN: V2Screen = {
       "「フックを足す」の小窓（フックの名前 → かける先 → 何をするか → 止まった時にユーザーに出す文）",
       OPS_CATALOG_HOOK_NEW,
     ),
-    state("templates", "テンプレ：3 行", { ...OPS_CATALOG, tab: "templates" }),
+    state(
+      "templates",
+      "テンプレ：3 行（形式の列＝PDF・メールの文・会社モデルの定義。配るプランと形式の札で絞れる。行を押すと中身が開く）",
+      { ...OPS_CATALOG, tab: "templates" },
+    ),
+    state("templates-format", "テンプレ：形式の札で絞った（メールの文だけ 1 行）", OPS_CATALOG_TEMPLATE_FORMAT),
+    state(
+      "template-open",
+      "テンプレの 1 行を開いた（請求書：形式・使いみち・版・配るプラン・使っているワークスペースと、請求書の形の中身）",
+      OPS_CATALOG_TEMPLATE_OPEN,
+    ),
+    state("template-old", "テンプレの前の版に切り替えた（請求書の v2）", OPS_CATALOG_TEMPLATE_OLD),
+    state("template-mail", "メールの文のテンプレを開いた（アプローチ文：件名と文面）", OPS_CATALOG_TEMPLATE_MAIL),
+    state(
+      "template-model",
+      "会社モデルの定義のテンプレを開いた（受託開発（一人社長）：目標・台帳の形・スキル・組織）",
+      OPS_CATALOG_TEMPLATE_MODEL,
+    ),
+    state(
+      "template-new",
+      "「テンプレを作る」の小窓（形式を選ぶ・ファイルを上げるか、その場で書くか）",
+      OPS_CATALOG_TEMPLATE_NEW,
+    ),
+    state("template-edit", "開いた所から「直す」の小窓（アプローチ文の件名と文面）", OPS_CATALOG_TEMPLATE_EDIT),
+    state("template-release", "開いた所から「版を出す」の確かめ（請求書 v3 → v4）", OPS_CATALOG_TEMPLATE_RELEASE),
     state("skills", "目標スキル：3 行", { ...OPS_CATALOG, tab: "skills" }),
     state(
       "plans",

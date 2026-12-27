@@ -1,11 +1,12 @@
 "use client";
 // 運営：配るもの の「作る」の小窓（K-2011）。見た目だけ（値と口は props だけ）。
-//   頭のボタン「スキルを作る」「テンプレを作る」「目標スキルを作る」が同じ小窓を開き、種類ごとに使う欄だけを出す。
+//   頭のボタン「スキルを作る」「目標スキルを作る」が同じ小窓を開き、種類ごとに使う欄だけを出す（テンプレは形式と中身を持つので別の小窓 template-form.tsx）。
 //   作った物は下書きの行（版「v1（下書き）」）になり、行の「版を出す」（スキルは中身の小窓の下）で配る。誤りは欄の下
-import { Callout, Checkbox, Radio, RadioGroup, TextArea, TextField } from "@/components/k";
+import { Radio, RadioGroup, TextArea, TextField } from "@/components/k";
 import { Stack } from "@/features/V2/parts";
-import { type AbilityOut, type PlanKey, type PlanName } from "./abilities";
+import { type AbilityOut, type PlanName } from "./abilities";
 import { FormDialog } from "./form-dialog";
+import { PlanChecks } from "./plan-checks";
 import { type CreateDraft, type CreateErrors, type CreateKind } from "./forms";
 
 export interface CreateDialogProps {
@@ -25,12 +26,6 @@ const COPY: Record<CreateKind, { title: string; name: string; text: string; sub:
     name: "スキルの名前",
     text: "すること（1 行）",
     sub: "自分のAIがチケットに対して実行できる事を 1 つ作ります",
-  },
-  templates: {
-    title: "テンプレを作る",
-    name: "テンプレの名前",
-    text: "使いみち",
-    sub: "スキルが作る物の書式を 1 つ作ります",
   },
   skills: {
     title: "目標スキルを作る",
@@ -84,30 +79,6 @@ function AbilityFields({ p }: { p: CreateDialogProps }) {
   );
 }
 
-/** 配るプランの印（1 つ以上） */
-function PlanChecks({ p }: { p: CreateDialogProps }) {
-  const d = p.draft;
-  const toggle = (key: PlanKey, on: boolean): void =>
-    p.onChange?.({ ...d, plans: p.plans.map((x) => x.key).filter((k) => (k === key ? on : d.plans.includes(k))) });
-  return (
-    // 丸い選択の組（本体の RadioGroup）と同じ枠と見出し。中身は四角い選択
-    <fieldset className="k-choice-group">
-      <legend>配るプラン</legend>
-      {p.plans.map((x) => (
-        <Checkbox
-          key={x.key}
-          name={`create-plan-${x.key}`}
-          checked={d.plans.includes(x.key)}
-          onChange={(e) => toggle(x.key, e.target.checked)}
-        >
-          {x.name}
-        </Checkbox>
-      ))}
-      {p.errors?.plans ? <Callout tone="danger">{p.errors.plans}</Callout> : null}
-    </fieldset>
-  );
-}
-
 export function CreateDialog(p: CreateDialogProps) {
   const d = p.draft;
   const copy = COPY[d.kind];
@@ -148,7 +119,13 @@ export function CreateDialog(p: CreateDialogProps) {
           onChange={(e) => p.onChange?.({ ...d, text: e.target.value })}
         />
         {d.kind === "abilities" ? <AbilityFields p={p} /> : null}
-        <PlanChecks p={p} />
+        <PlanChecks
+          name="create"
+          plans={p.plans}
+          value={d.plans}
+          error={p.errors?.plans}
+          onChange={(plans) => p.onChange?.({ ...d, plans })}
+        />
       </Stack>
     </FormDialog>
   );
