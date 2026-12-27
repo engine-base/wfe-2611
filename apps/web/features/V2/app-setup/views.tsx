@@ -6,6 +6,7 @@
 //   ここは見せるだけ：通知を端末ごとに選ぶ物は置かない（決める人 2026-12-27「PC と iPhone でやるというよりかは、メールか、プッシュか」）。
 //   通知の種類ごとの表は 1 つだけ、自分の設定 › お知らせ の「出来事」の箱に在る（ベル・メール・プッシュ：別の画面の下絵 features/V2/notices）
 import { Laptop, Smartphone } from "lucide-react";
+import type { ReactNode } from "react";
 import { Band, Button, Callout, TextLink } from "@/components/k";
 import { Pill, RowButton, SettingCard, SettingNote, SettingRow, type PillTone } from "@/components/k/setting-parts";
 import { soon } from "@/features/V2/soon";
@@ -21,6 +22,10 @@ export interface DeviceView {
   state: DeviceState;
   /** 行の操作の字（例「Bridge の窓で開く」「App Store で開く」） */
   acts?: readonly string[];
+  /** 行の操作の字 → 行き先（在る字はリンクで出す。K-2023） */
+  actHrefs?: Readonly<Record<string, string>>;
+  /** 押せる操作（actHrefs に無い字は、これが在れば押せるボタン。どちらも無ければ準備中の形） */
+  onAct?: (act: string) => void;
 }
 
 export type PermissionState = "許可あり" | "許可待ち" | "許可なし";
@@ -59,6 +64,8 @@ export interface AppSetupViewProps {
   noticesHref: string;
   /** 許可待ちの「もう一度たずねる」を押した時 */
   onAsk?: () => void;
+  /** 真なら箱「許可の状態」と帯を出さない（通知の端末の口がまだ無い本物の頁・K-2023） */
+  noPermissions?: boolean;
 }
 
 const TITLE_ID = "app-setup-title";
@@ -73,30 +80,54 @@ function DeviceRow({ d }: { d: DeviceView }) {
       name={d.name}
       detail={d.note}
       pill={<Pill tone={installed ? "success" : "neutral"}>{d.state}</Pill>}
-      // 行の操作は Kaname の外（Bridge の窓・アプリの店）を開く物：下絵の中に行き先が無いので準備中の形
-      actions={d.acts?.map((a) => (
-        <RowButton key={a} {...soon(a)}>
-          {a}
-        </RowButton>
-      ))}
+      // 行の操作は Kaname の外（Bridge の窓・アプリの店）を開く物：行き先も押した時の動きも渡されなければ準備中の形
+      actions={d.acts?.map((a) => {
+        const href = d.actHrefs?.[a];
+        if (href !== undefined)
+          return (
+            <TextLink key={a} href={href}>
+              {a}
+            </TextLink>
+          );
+        const onAct = d.onAct;
+        return onAct ? (
+          <RowButton key={a} onClick={() => onAct(a)}>
+            {a}
+          </RowButton>
+        ) : (
+          <RowButton key={a} {...soon(a)}>
+            {a}
+          </RowButton>
+        );
+      })}
     />
   );
 }
 
-export function AppSetupView(p: AppSetupViewProps) {
-  const offline = p.offline === true;
+/** 頁の外側と題（読んでいる間・読めない時も同じ題を出す） */
+export function AppSetupFrame({ children }: { children: ReactNode }) {
   return (
     <section className="k-root k-page k-me-page" aria-labelledby={TITLE_ID}>
       <header className="k-page-head">
         <h1 id={TITLE_ID}>アプリと通知</h1>
         <p className="k-desc">アプリを入れた端末と、通知の許可の状態</p>
       </header>
+      {children}
+    </section>
+  );
+}
+
+export function AppSetupView(p: AppSetupViewProps) {
+  const offline = p.offline === true;
+  const permissions = p.noPermissions !== true;
+  return (
+    <AppSetupFrame>
       {offline ? (
         <Callout tone="warn" title="つながっていません">
           インターネットにつながっていません。最後に見た「今日」「タスク」「承認待ち」は読めます。書くのはつながってからです。
         </Callout>
       ) : null}
-      {p.permission ? (
+      {permissions && p.permission ? (
         <Band
           tone={p.permission.kind === "denied" ? "danger" : "wait"}
           title={p.permission.title}
@@ -123,26 +154,28 @@ export function AppSetupView(p: AppSetupViewProps) {
           PC は Bridge の窓で開く（画面はブラウザと同じ）。スマホは App Store／Google Play のアプリ「Kaname」
         </SettingNote>
       </SettingCard>
-      <SettingCard title="許可の状態" aside="端末の側で通知を許可しているか" labelledBy="app-permission">
-        {p.permissions.map((r) => (
-          <SettingRow
-            key={r.id}
-            name={r.name}
-            detail={r.note}
-            pill={<Pill tone={PERMISSION_TONE[r.state]}>{r.state}</Pill>}
-            actions={
-              r.act ? (
-                r.state === "許可待ち" ? (
-                  <RowButton onClick={p.onAsk}>{r.act}</RowButton>
-                ) : (
-                  <RowButton {...soon(r.act)}>{r.act}</RowButton>
-                )
-              ) : undefined
-            }
-          />
-        ))}
-        <SettingNote>許可が無い端末にはプッシュが出ない。受け箱とメールには届く</SettingNote>
-      </SettingCard>
+      {permissions ? (
+        <SettingCard title="許可の状態" aside="端末の側で通知を許可しているか" labelledBy="app-permission">
+          {p.permissions.map((r) => (
+            <SettingRow
+              key={r.id}
+              name={r.name}
+              detail={r.note}
+              pill={<Pill tone={PERMISSION_TONE[r.state]}>{r.state}</Pill>}
+              actions={
+                r.act ? (
+                  r.state === "許可待ち" ? (
+                    <RowButton onClick={p.onAsk}>{r.act}</RowButton>
+                  ) : (
+                    <RowButton {...soon(r.act)}>{r.act}</RowButton>
+                  )
+                ) : undefined
+              }
+            />
+          ))}
+          <SettingNote>許可が無い端末にはプッシュが出ない。受け箱とメールには届く</SettingNote>
+        </SettingCard>
+      ) : null}
       <SettingCard title="通知の受け方" labelledBy="app-notify">
         <SettingRow
           name="通知の種類ごとに、メールとプッシュを選ぶ"
@@ -150,6 +183,6 @@ export function AppSetupView(p: AppSetupViewProps) {
           actions={<TextLink href={p.noticesHref}>お知らせ で決める</TextLink>}
         />
       </SettingCard>
-    </section>
+    </AppSetupFrame>
   );
 }
