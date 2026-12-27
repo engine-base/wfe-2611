@@ -13,11 +13,8 @@ import { BRIDGE_PROTOCOL_MIN } from "../features/F3/connect-pc/hooks.js";
 import { withTenant } from "@kaname/db/context";
 import type { Repository } from "@kaname/db/repository";
 import type { SecretsGateway } from "@kaname/secrets";
-import type { ActionGateway } from "@kaname/actions";
-import type { SiwcConfig } from "@kaname/config";
 import type { ObjectStore } from "@kaname/storage";
 import { agentRoutes, jobOptions, jobOptionsIssue } from "./agent.js";
-import { aiLinkRoutes } from "./ai-link.js";
 import { badId, idOrNull, isBridgeKeyShape, queryId } from "./ids.js";
 import { agentStreamRoutes } from "./agent-stream.js";
 import type { MemberHub } from "@kaname/db/listen";
@@ -28,8 +25,6 @@ export interface AuthExtDeps {
   authPool: pg.Pool;
   repo: Repository;
   secrets: SecretsGateway;
-  /** 外への口（関門 C1）。AI との連携（K-1951）が発行元へ出るのに使う。無ければ連携は「まだ使えません」 */
-  actions?: ActionGateway;
   /** 資料の置き場（関門 C4）。無ければ資料は付けられない（E-CHAT-002） */
   objects?: ObjectStore;
   config: {
@@ -42,8 +37,6 @@ export interface AuthExtDeps {
     bridgeReleaseBase?: string;
     /** 手元のフォルダから配る（署名と置き場が決まる前の橋渡し） */
     bridgeReleaseDir?: string;
-    /** ChatGPT の公式のログインの口の設定（K-1951）。無ければ連携は「まだ使えません」 */
-    siwc?: SiwcConfig | null;
   };
   mailer?: (m: {
     to: string;
@@ -492,17 +485,6 @@ export function authExt(d: AuthExtDeps): Hono {
       resolve,
       ...(d.objects ? { objects: d.objects } : {}),
       baseUrl: d.config.baseUrl,
-    }),
-  );
-  // AI との連携（K-1951）：ChatGPT の公式のログインの口
-  app.route(
-    "/",
-    aiLinkRoutes({
-      appPool: d.appPool,
-      resolve,
-      secrets: d.secrets,
-      ...(d.actions ? { actions: d.actions } : {}),
-      siwc: d.config.siwc ?? null,
     }),
   );
 

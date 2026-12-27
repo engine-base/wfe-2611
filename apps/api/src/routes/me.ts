@@ -33,6 +33,10 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.delete("/api/v1/me/two-factor", op(deps, "disableTwoFactor"));
   app.post("/api/v1/me/two-factor/confirm", op(deps, "confirmTwoFactor"));
   app.post("/api/v1/me/two-factor/enable", op(deps, "startTwoFactor"));
+  app.get("/api/v1/me/ai-links", op(deps, "listMyAiLinks"));
+  app.delete("/api/v1/me/ai-links/chatgpt", op(deps, "removeChatgptLink"));
+  app.post("/api/v1/me/ai-links/chatgpt/finish", op(deps, "finishChatgptLink"));
+  app.post("/api/v1/me/ai-links/chatgpt/start", op(deps, "startChatgptLink"));
   app.get("/api/v1/me/usage", op(deps, "getMyUsage"));
   app.post("/api/v1/me/workspaces", op(deps, "createMyWorkspace"));
   app.delete("/api/v1/me/workspaces/:id", op(deps, "leaveWorkspace"));

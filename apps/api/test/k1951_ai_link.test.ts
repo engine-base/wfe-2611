@@ -1,4 +1,4 @@
-// AI との連携の口（K-1951・Kaname の中のチケット DEV-6）と連携の表（K-1950・DEV-9）を、本物の Postgres と作り物の発行元で通す。
+// AI との連携の契約の口（K-1951・Kaname の中のチケット DEV-6・/api/v1/me/ai-links）と連携の表（K-1950・DEV-9）を、本物の Postgres と作り物の発行元で通す。
 //   行 ID（K1951-API-…）は 11_tickets/K-1951.md の表に 1 対 1 で結ぶ。外への口は関門 C1 に差した作り物の fetch が受ける
 //   （本物の発行元へは出ない）。テストはチケットを切る人が書き、実装する人は変えない（D-128.125）
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -16,8 +16,14 @@ import { createPool } from "@kaname/db/pool";
 import { createRepository } from "@kaname/db/repository";
 import { MemoryVault, SecretsGateway } from "@kaname/secrets";
 import { createApp } from "../src/app.js";
-import { authExt } from "../src/auth/ext.js";
-import { missingScopes, registerSiwc, siwcDestinationAllowed, verifyIdToken } from "../src/auth/ai-link-oidc.js";
+import {
+  missingScopes,
+  registerSiwc,
+  siwcDestinationAllowed,
+  verifyIdToken,
+} from "../src/features/F10/me/ai-link-oidc.js";
+import { meAiLinksHooks } from "../src/hooks/me-ai-links.js";
+import type { HookDeps } from "../src/hooks/registry.js";
 import { keepAuth, verifiedUser } from "./_pending.js";
 
 const DB_PKG = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "packages", "db");
@@ -25,7 +31,7 @@ const ADMIN = process.env["DATABASE_URL"]!;
 const APP_URL = ADMIN.replace(/\/\/[^@]*@/, "//kaname_app:kaname_app@");
 const AUTH_URL = ADMIN.replace(/\/\/[^@]*@/, "//kaname_auth:kaname_auth@");
 const PW = "Str0ng-Passw0rd!";
-const X = "/api/auth-ext";
+const X = "/api/v1/me";
 const ISSUER = "https://auth.example.test";
 const SIWC: SiwcConfig = {
   issuer: ISSUER,
@@ -132,7 +138,7 @@ const call = (
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 const json = async <T>(r: Response | Promise<Response>) => (await (await r).json()) as T;
-type Err = { code: string; message: string; field?: string };
+type Err = { code: string; details?: { field: string }[] };
 type List = { data: { available: { chatgpt: boolean }; items: { provider: string; state: string }[] } };
 
 beforeAll(async () => {
@@ -167,21 +173,16 @@ beforeAll(async () => {
     opsEmail: "ops@example.com",
     env: "test" as const,
   };
-  const authPool = new pg.Pool({ connectionString: AUTH_URL, max: 2 });
   const resolve = createSessionResolver(auth, appPool) as never;
-  app = createApp({
-    repo,
-    auth,
-    resolve,
-    authExt: authExt({ auth, appPool, authPool, repo, secrets, actions, config: { ...config, siwc: SIWC } }),
-  });
+  const hooksOf = (siwc: SiwcConfig | null) =>
+    meAiLinksHooks({ appPool, secrets, actions, config: { ...config, siwc } } as unknown as HookDeps);
+  // 1 人で何度も呼ぶ行が在るので、上限は上げておく（上限の振る舞いは入口の試験が持つ）
+  const limits = Object.fromEntries(
+    ["getMyAiLinks", "startChatgptLink", "finishChatgptLink", "removeChatgptLink"].map((op) => [op, 10_000]),
+  );
+  app = createApp({ repo, auth, resolve, contract: { hooks: hooksOf(SIWC), limits } });
   // 設定の無い環境（client ID がまだ出ていない）
-  appOff = createApp({
-    repo,
-    auth,
-    resolve,
-    authExt: authExt({ auth, appPool, authPool, repo, secrets, actions, config }),
-  });
+  appOff = createApp({ repo, auth, resolve, contract: { hooks: hooksOf(null), limits } });
 }, 60_000);
 
 beforeEach(() => {
@@ -241,16 +242,16 @@ async function link(u: { H: Record<string, string>; sub: string }) {
 }
 
 describe("AI との連携の口（K-1951）", () => {
-  it("K1951-API-001 設定の無い環境：状態を読む口は available.chatgpt が false・並びは空。始める口・戻りの口は 409 AI_LINK_UNAVAILABLE で、外へ 1 回も出ない", async () => {
+  it("K1951-API-001 設定の無い環境：状態を読む口は available.chatgpt が false・並びは空。始める口・戻りの口は 409 CONFLICT で、外へ 1 回も出ない", async () => {
     const u = await user();
     const list = await json<List>(call(appOff, "GET", "/ai-links", undefined, u.H));
     expect(list.data).toEqual({ available: { chatgpt: false }, items: [] });
     const a = await call(appOff, "POST", "/ai-links/chatgpt/start", {}, u.H);
     expect(a.status).toBe(409);
-    expect((await json<Err>(a)).code).toBe("AI_LINK_UNAVAILABLE");
+    expect((await json<Err>(a)).code).toBe("CONFLICT");
     const b = await call(appOff, "POST", "/ai-links/chatgpt/finish", { code: "c", state: "s".repeat(43) }, u.H);
     expect(b.status).toBe(409);
-    expect((await json<Err>(b)).code).toBe("AI_LINK_UNAVAILABLE");
+    expect((await json<Err>(b)).code).toBe("CONFLICT");
     expect(issuer.calls).toEqual([]);
   });
 
@@ -268,7 +269,7 @@ describe("AI との連携の口（K-1951）", () => {
     expect(issuer.calls).toEqual([]);
   });
 
-  it("K1951-API-003 知らない提供元（gemini・claude）：始める・戻り・外す はどれも 422（field は provider）で、外へ出ない", async () => {
+  it("K1951-API-003 知らない提供元（gemini・claude）：始める・戻り・外す の道は無く、どれも 404 で、外へ出ず、途中の行も作らない", async () => {
     const u = await user();
     for (const provider of ["gemini", "claude"]) {
       for (const [m, p, b] of [
@@ -277,11 +278,12 @@ describe("AI との連携の口（K-1951）", () => {
         ["DELETE", `/ai-links/${provider}`, undefined],
       ] as const) {
         const r = await call(app, m, p, b, u.H);
-        expect(r.status, `${m} ${p}`).toBe(422);
-        expect((await json<Err>(r)).field).toBe("provider");
+        expect(r.status, `${m} ${p}`).toBe(404);
       }
     }
     expect(issuer.calls).toEqual([]);
+    const list = await json<List>(call(app, "GET", "/ai-links", undefined, u.H));
+    expect(list.data.items).toEqual([]);
   });
 
   it("K1951-API-004 始める：URL は発行元の案内に書かれた口・client ID・戻り先・求める範囲・S256。challenge は DB に置いた verifier の SHA-256。状態は「途中」", async () => {
@@ -349,7 +351,7 @@ describe("AI との連携の口（K-1951）", () => {
     expect(JSON.stringify(list)).not.toContain("sec_");
   });
 
-  it("K1951-API-006 state：知らない state・ほかの人の state は 404 AI_LINK_ATTEMPT_NOT_FOUND。同じ state の 2 回目も 404（1 回しか使えない）。どれも連携の行は増えない", async () => {
+  it("K1951-API-006 state：知らない state・ほかの人の state は 404 NOT_FOUND。同じ state の 2 回目も 404（1 回しか使えない）。どれも連携の行は増えない", async () => {
     const u = await user();
     const other = await user();
     const s = await start(u.H);
@@ -357,7 +359,7 @@ describe("AI との連携の口（K-1951）", () => {
     issuer.claims = goodClaims(u.sub, s.p.get("nonce") ?? "");
     const unknown = await finish(u.H, "x".repeat(43));
     expect(unknown.status).toBe(404);
-    expect((await json<Err>(unknown)).code).toBe("AI_LINK_ATTEMPT_NOT_FOUND");
+    expect((await json<Err>(unknown)).code).toBe("NOT_FOUND");
     const stolen = await finish(other.H, state);
     expect(stolen.status).toBe(404);
     expect(await rowsOf(u.sub)).toHaveLength(0);
@@ -368,7 +370,7 @@ describe("AI との連携の口（K-1951）", () => {
     expect(await rowsOf(u.sub)).toHaveLength(1);
   });
 
-  it("K1951-API-007 期限：寿命を過ぎた途中の戻りは 410 AI_LINK_ATTEMPT_EXPIRED で、発行元の token の口へ出ない。連携の行は増えない", async () => {
+  it("K1951-API-007 期限：寿命を過ぎた途中の戻りは 410 GONE で、発行元の token の口へ出ない。連携の行は増えない", async () => {
     const u = await user();
     const s = await start(u.H);
     const state = s.p.get("state") ?? "";
@@ -378,12 +380,12 @@ describe("AI との連携の口（K-1951）", () => {
     issuer.calls = [];
     const r = await finish(u.H, state);
     expect(r.status).toBe(410);
-    expect((await json<Err>(r)).code).toBe("AI_LINK_ATTEMPT_EXPIRED");
+    expect((await json<Err>(r)).code).toBe("GONE");
     expect(issuer.calls).toEqual([]);
     expect(await rowsOf(u.sub)).toHaveLength(0);
   });
 
-  it("K1951-API-008 ID token：別の鍵の署名・nonce 違い・宛先違い・発行元違い・期限切れ・本人の id なし は、どれも 409 AI_LINK_REJECTED で連携の行も預けた物も増えない", async () => {
+  it("K1951-API-008 ID token：別の鍵の署名・nonce 違い・宛先違い・発行元違い・期限切れ・本人の id なし は、どれも 409 CONFLICT で連携の行も預けた物も増えない", async () => {
     const cases: [string, (c: Record<string, unknown>) => Record<string, unknown>, Issuer["sign"]][] = [
       ["別の鍵の署名", (c) => c, { key: otherRsa.privateKey }],
       ["nonce 違い", (c) => ({ ...c, nonce: "ほかの nonce" }), {}],
@@ -399,19 +401,19 @@ describe("AI との連携の口（K-1951）", () => {
       issuer.sign = sign;
       const r = await finish(u.H, s.p.get("state") ?? "");
       expect(r.status, name).toBe(409);
-      expect((await json<Err>(r)).code, name).toBe("AI_LINK_REJECTED");
+      expect((await json<Err>(r)).code, name).toBe("CONFLICT");
       expect(await rowsOf(u.sub), name).toHaveLength(0);
     }
   });
 
-  it("K1951-API-009 範囲：発行元が返した範囲に、プランを使う範囲（plan.use）が無い → 409 AI_LINK_SCOPE_MISSING で連携済みにしない。範囲を返さない発行元は求めた範囲と同じ扱いで通る", async () => {
+  it("K1951-API-009 範囲：発行元が返した範囲に、プランを使う範囲（plan.use）が無い → 409 CONFLICT で連携済みにしない。範囲を返さない発行元は求めた範囲と同じ扱いで通る", async () => {
     const u = await user();
     const s = await start(u.H);
     issuer.claims = goodClaims(u.sub, s.p.get("nonce") ?? "");
     issuer.scope = "openid profile";
     const r = await finish(u.H, s.p.get("state") ?? "");
     expect(r.status).toBe(409);
-    expect((await json<Err>(r)).code).toBe("AI_LINK_SCOPE_MISSING");
+    expect((await json<Err>(r)).code).toBe("CONFLICT");
     expect(await rowsOf(u.sub)).toHaveLength(0);
     const s2 = await start(u.H);
     issuer.claims = goodClaims(u.sub, s2.p.get("nonce") ?? "");
@@ -420,14 +422,14 @@ describe("AI との連携の口（K-1951）", () => {
     expect((await rowsOf(u.sub))[0]!.scopes).toBe(SIWC.scopes);
   });
 
-  it("K1951-API-010 発行元の失敗：token の口が断る（400）→ 409 AI_LINK_REJECTED。案内が 500・案内の発行元の名前が違う・案内の口が許した名前の外・S256 が無い → 502 AI_LINK_PROVIDER_DOWN。どれも連携の行は増えない", async () => {
+  it("K1951-API-010 発行元の失敗：token の口が断る（400）→ 409 CONFLICT。案内が 500・案内の発行元の名前が違う・案内の口が許した名前の外・S256 が無い → 502 EXTERNAL_FAILED。どれも連携の行は増えない", async () => {
     const u = await user();
     const s = await start(u.H);
     issuer.claims = goodClaims(u.sub, s.p.get("nonce") ?? "");
     issuer.tokenStatus = 400;
     const refused = await finish(u.H, s.p.get("state") ?? "");
     expect(refused.status).toBe(409);
-    expect((await json<Err>(refused)).code).toBe("AI_LINK_REJECTED");
+    expect((await json<Err>(refused)).code).toBe("CONFLICT");
     const broken: [string, () => void][] = [
       ["案内が 500", () => void (issuer.discoveryStatus = 500)],
       [
@@ -451,7 +453,7 @@ describe("AI との連携の口（K-1951）", () => {
       breakIt();
       const r = await call(app, "POST", "/ai-links/chatgpt/start", {}, u.H);
       expect(r.status, name).toBe(502);
-      expect((await json<Err>(r)).code, name).toBe("AI_LINK_PROVIDER_DOWN");
+      expect((await json<Err>(r)).code, name).toBe("EXTERNAL_FAILED");
       issuer.discovery = baseDiscovery();
       issuer.discoveryStatus = 200;
     }
@@ -471,7 +473,7 @@ describe("AI との連携の口（K-1951）", () => {
     expect((await plainOf(rows[0]!)).status).toBe("done");
   });
 
-  it("K1951-API-012 外す：200 で unlinked・発行元の取り消す口に refresh token が渡る（upstream は revoked）。状態は空・預けた token は失効。もう一度外すと 404 AI_LINK_NOT_FOUND。取り消す口が落ちていても外れる（upstream は failed）", async () => {
+  it("K1951-API-012 外す：200 で unlinked・発行元の取り消す口に refresh token が渡る（upstream は revoked）。状態は空・預けた token は失効。もう一度外すと 404 NOT_FOUND。取り消す口が落ちていても外れる（upstream は failed）", async () => {
     const u = await user();
     await link(u);
     const row = (await rowsOf(u.sub))[0]!;
@@ -487,7 +489,7 @@ describe("AI との連携の口（K-1951）", () => {
     expect(list.data.items).toEqual([]);
     const again = await call(app, "DELETE", "/ai-links/chatgpt", undefined, u.H);
     expect(again.status).toBe(404);
-    expect((await json<Err>(again)).code).toBe("AI_LINK_NOT_FOUND");
+    expect((await json<Err>(again)).code).toBe("NOT_FOUND");
     // 取り消す口が落ちている
     await link(u);
     const row2 = (await rowsOf(u.sub))[0]!;
@@ -499,7 +501,7 @@ describe("AI との連携の口（K-1951）", () => {
     expect((await plainOf(row2)).status).not.toBe("done");
   });
 
-  it("K1951-API-013 入力：code が無い・空・字でない は 422（field は code）、state が無い・200 字より長い は 422（field は state）。途中の行は消えない", async () => {
+  it("K1951-API-013 入力：code が無い・空・字でない は 422 VALIDATION_ERROR（details の field は code）、state が無い・200 字より長い は 422（field は state）。知らない欄も 422。途中の行は消えない", async () => {
     const u = await user();
     const s = await start(u.H);
     const state = s.p.get("state") ?? "";
@@ -512,8 +514,14 @@ describe("AI との連携の口（K-1951）", () => {
     ] as const) {
       const r = await call(app, "POST", "/ai-links/chatgpt/finish", body, u.H);
       expect(r.status, JSON.stringify(body)).toBe(422);
-      expect((await json<Err>(r)).field).toBe(field);
+      const e = await json<Err>(r);
+      expect(e.code).toBe("VALIDATION_ERROR");
+      expect(JSON.stringify(e.details), JSON.stringify(body)).toContain(field);
     }
+    const extra = await call(app, "POST", "/ai-links/chatgpt/finish", { code: "c", state, more: 1 }, u.H);
+    expect(extra.status).toBe(422);
+    const extraStart = await call(app, "POST", "/ai-links/chatgpt/start", { more: 1 }, u.H);
+    expect(extraStart.status).toBe(422);
     issuer.claims = goodClaims(u.sub, s.p.get("nonce") ?? "");
     expect((await finish(u.H, state)).status).toBe(200);
   });

@@ -17,7 +17,7 @@ import { ObjectStore, s3Client, s3Driver, s3Presigner, type StorageDriver } from
 import { createApp } from "./app.js";
 import { edgeRequest } from "./edge.js";
 import { authExt } from "./auth/ext.js";
-import { registerSiwc, siwcDestinationAllowed } from "./auth/ai-link-oidc.js";
+import { registerSiwc, siwcDestinationAllowed } from "./features/F10/me/ai-link-oidc.js";
 import { InfisicalVault, MemoryVault, SecretsGateway, type Vault } from "@kaname/secrets";
 import { resendMail, type MailLike } from "@kaname/notify";
 import { createMailer, outboxWriter } from "./mailer.js";
@@ -210,18 +210,7 @@ export async function bootApi(config: Config, o: BootOptions = {}): Promise<Boot
     auth,
     // 画面のログインか、PC の印（x-bridge-session・K-57）で文脈を決める。MCP の中の呼び出しは確かめた人（K-1516・withMcpCall）
     resolve: withMcpCall(withDevice(createSessionResolver(auth, appPool), createDeviceResolver(appPool))),
-    authExt: authExt({
-      auth,
-      appPool,
-      authPool,
-      repo,
-      secrets,
-      actions,
-      objects,
-      config,
-      hub,
-      ...(mailer ? { mailer } : {}),
-    }),
+    authExt: authExt({ auth, appPool, authPool, repo, secrets, objects, config, hub, ...(mailer ? { mailer } : {}) }),
     corsOrigin: config.webOrigins.join(","),
     // 確かめの口（K-262・staging の確かめの間だけ）。既定は閉じる
     edgeEcho: config.edgeEcho === true,
