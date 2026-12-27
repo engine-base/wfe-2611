@@ -1,12 +1,14 @@
 "use client";
 // 運営：配るもの の下絵の入れ物（K-2011）。押した結果を持ち、OpsCatalogView に値と口を渡すだけ（views は描くだけ・口は呼ばない）。
 //   持つ物は 5 つに分けてある：テンプレ（use-templates.ts）／表の行と行の操作（use-rows.ts）／「作る」とフックの小窓（use-forms.ts）／スキルのアップロード（use-upload.ts）／タグのマスター（use-tags.ts）。
-//   タブと、フックの一覧の絞り込みの条件はここで持つ（絞る計算は hook-filter.ts）。
+//   タブと、スキル・フックの一覧の絞り込みの条件（スキルは「タグごとにまとめる」も）はここで持つ（絞る・まとめる計算は ability-filter.ts・hook-filter.ts）。
+//   その場でタグを足す（スキルを作る・アップロード・開いた中身）：タグのマスターに足し、足せたらその場のスキルに付ける。受けられない名前は欄の下に誤り。
 //   開いた 1 件の開き方（右の窓 → 中央の窓 → 頁。本体のチケットの詳細と同じ 3 段）もここで持つ。閉じたら右の窓に戻す。
 //   配る先に選べるプランは、「プラン」の画面（下絵 v2-ops-plans）で決めた今の値を読むだけ（features/V2/plans-store.ts の usePlans。ここでは足さない・変えない）。
 //   状態 key ごとの入口（?state=…）は、この入れ物の最初の値を変えた物（開いた所から先は、押して進める）
 import { useState } from "react";
 import { usePlans } from "@/features/V2/plans-store";
+import { ABILITY_FILTER_NONE, type AbilityFilter } from "./ability-filter";
 import { HOOK_FILTER_NONE, type HookFilter } from "./hook-filter";
 import type { HookDraft } from "./hooks";
 import type { DetailPlace } from "./item-detail";
@@ -15,7 +17,7 @@ import { useCatalogRows } from "./use-rows";
 import { useCatalogTags } from "./use-tags";
 import { useCatalogTemplates } from "./use-templates";
 import { useCatalogUpload, type UploadSamples } from "./use-upload";
-import { OpsCatalogView, type CatalogTab, type OpsCatalogViewProps } from "./views";
+import { OpsCatalogView, type CatalogTab, type OpsCatalogViewProps, type TagQuickWhere } from "./views";
 
 /** 入れ物だけが使う見本の値（どの状態の入口でも同じ） */
 export interface OpsCatalogHostSamples {
@@ -36,6 +38,8 @@ export interface OpsCatalogHostProps {
 export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
   const [tab, setTab] = useState<CatalogTab>(init.tab);
   const [hookFilter, setHookFilter] = useState<HookFilter>(init.hookFilter ?? HOOK_FILTER_NONE);
+  const [abilityFilter, setAbilityFilter] = useState<AbilityFilter>(init.abilityFilter ?? ABILITY_FILTER_NONE);
+  const [quickError, setQuickError] = useState<string | undefined>(init.tagQuickError);
   const [place, setPlace] = useState<DetailPlace>(init.place ?? "side");
   const plans = usePlans(init.plans).plans;
   const places = plans.reduce((sum, p) => sum + p.places, 0);
@@ -44,6 +48,24 @@ export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
   const upload = useCatalogUpload(init, samples.upload, rows, plans, samples.today);
   const templates = useCatalogTemplates(init, plans, samples.today);
   const tags = useCatalogTags(init, rows);
+
+  /** その場で新しいタグを足す：足せたら、足した所（作る小窓・アップロードの小窓・開いたスキル）にそのまま付ける */
+  const onTagQuick = (where: TagQuickWhere, name: string): void => {
+    const made = tags.quick(name);
+    if ("error" in made) return setQuickError(made.error);
+    setQuickError(undefined);
+    if (where === "create") {
+      const d = forms.props.createDraft;
+      if (d) forms.props.onCreateChange?.({ ...d, tags: [...d.tags, made.id] });
+      return;
+    }
+    if (where === "upload") {
+      if (upload.upload) upload.onUploadTags?.([...upload.upload.tags, made.id]);
+      return;
+    }
+    const row = rows.abilities.find((a) => a.id === rows.props.openAbility);
+    if (row) rows.props.onAbilityTags?.(row.id, [...row.tags, made.id]);
+  };
   return (
     <OpsCatalogView
       {...init}
@@ -51,6 +73,10 @@ export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
       {...forms.props}
       {...upload}
       {...tags.props}
+      tagQuickError={quickError}
+      onTagQuick={onTagQuick}
+      abilityFilter={abilityFilter}
+      onAbilityFilter={setAbilityFilter}
       plans={plans}
       {...templates.props}
       release={templates.release ?? rows.props.release ?? null}
@@ -66,6 +92,7 @@ export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
       onPlace={setPlace}
       // 開く 1 件は 1 つだけ：別の種類の 1 件を開いたら、前に開いていた物は閉じる
       onOpen={(id) => {
+        setQuickError(undefined);
         rows.props.onHookClose?.();
         templates.props.onTemplateClose?.();
         rows.props.onOpen?.(id);
@@ -96,7 +123,15 @@ export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
       onTab={setTab}
       hookFilter={hookFilter}
       onHookFilter={setHookFilter}
-      onCreate={(t) => (t === "templates" ? templates.create() : forms.create(t))}
+      onCreate={(t) => {
+        setQuickError(undefined);
+        if (t === "templates") templates.create();
+        else forms.create(t);
+      }}
+      onUpload={() => {
+        setQuickError(undefined);
+        upload.onUpload?.();
+      }}
     />
   );
 }

@@ -16,12 +16,14 @@ export interface CreateDraft {
   /** 使うのに要るログイン情報の名前（要らなければ空） */
   login: string;
   plans: readonly PlanKey[];
+  /** 付けるタグの id（いくつでも。目標の立て方の型なら「目標」を付ける） */
+  tags: readonly string[];
 }
 export type CreateErrors = Partial<Record<"name" | "text" | "extra" | "plans", string>>;
 
 /** 何も入れていない小窓（配るプランは全部に印） */
 export function blankCreate(defs: readonly PlanName[]): CreateDraft {
-  return { name: "", text: "", extra: "", out: "inside", login: "", plans: defs.map((d) => d.key) };
+  return { name: "", text: "", extra: "", out: "inside", login: "", plans: defs.map((d) => d.key), tags: [] };
 }
 
 const lines = (text: string): string[] =>
@@ -60,7 +62,7 @@ export function abilityOfCreate(d: CreateDraft, id: string, defs: readonly PlanN
     out: d.out,
     ...(login ? { login } : {}),
     using: 0,
-    tags: [],
+    tags: d.tags,
     body: {
       what: d.text.trim(),
       steps: lines(d.extra),

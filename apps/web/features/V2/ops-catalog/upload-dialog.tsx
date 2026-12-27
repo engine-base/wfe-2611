@@ -1,12 +1,14 @@
 "use client";
 // 運営：配るもの の「スキルをアップロード」の小窓（K-2011）。見た目だけ（値と口は props だけ・ファイルの中は読まない）。
-//   見え方：入れる前（受ける形式の説明とファイルを選ぶ）／読み込み中／形式が合わない（選び直せる）／同じ名前がある（新しい版として入れるか・別の名前で入れるか）。
+//   見え方：入れる前（受ける形式の説明・付けるタグを選ぶ・ファイルを選ぶ）／読み込み中／形式が合わない（選び直せる）／同じ名前がある（新しい版として入れるか・別の名前で入れるか）。
 //   入った後は小窓を閉じて下書きの行が増え、その行の中身（説明・手順・外に出るか・要るログイン情報）が開く。そこから版を出して配る
 import { useRef } from "react";
 import { FileUp } from "lucide-react";
 import { Button, Callout, Loading, Radio, RadioGroup, TextField } from "@/components/k";
 import { Note, Stack, Text } from "@/features/V2/parts";
 import { FormDialog } from "./form-dialog";
+import { TagPick } from "./tag-pick";
+import { type CatalogTag } from "./tags";
 import { SKILL_PACKAGE_EXT, type UploadHow, type UploadState } from "./upload";
 
 export interface UploadDialogProps {
@@ -15,6 +17,14 @@ export interface UploadDialogProps {
   sameNow?: string | undefined;
   /** 新しい版として入れる時の版の字（「v7」） */
   sameNext?: string | undefined;
+  /** タグのマスター（並びの順） */
+  tags: readonly CatalogTag[];
+  /** その場で足そうとしたタグの名前の誤り */
+  tagError?: string | undefined;
+  /** 付けるタグを選び直した */
+  onTags?: ((ids: string[]) => void) | undefined;
+  /** その場で新しいタグを足して、入れるスキルに付ける */
+  onTagNew?: ((name: string) => void) | undefined;
   /** ファイルを選んだ時（ファイルの名前だけを渡す） */
   onPick?: ((file: string) => void) | undefined;
   onHow?: ((how: UploadHow) => void) | undefined;
@@ -101,6 +111,15 @@ export function UploadDialog(p: UploadDialogProps) {
       {s.look === "pick" ? (
         <Stack>
           <Text>{FORMAT}</Text>
+          <TagPick
+            size="field"
+            name="upload-tags"
+            tags={p.tags}
+            value={s.tags}
+            error={p.tagError}
+            onChange={p.onTags}
+            onNew={p.onTagNew}
+          />
           <PickButton label="ファイルを選ぶ" onPick={p.onPick} />
           <Note>
             入れると、説明・手順・外に出るか・要るログイン情報を読み取って下書きの行にします。ログイン情報そのもの・会社名・個人名が入っている一式は受け取りません。

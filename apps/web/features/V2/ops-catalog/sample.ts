@@ -3,10 +3,11 @@
 //   スキルは 11（配っている 8・止まっている 1・下書き 1・止めた 1）。うち 3 つは目標の立て方の型で、タグ「目標」が付く（決める人 2026-12-27：目標スキルのタブはなくし、スキルは 1 本）。
 //   名前・状態・配るプラン・タグは given.ts の 1 つの並びから読む（プランの見本の「スキル」の数も同じ並びから数える：無料 5・チーム 8・ビジネス 9）
 //   止まっているスキル（台帳に入れる）は運営が直して版を出す。ユーザーの側に直す画面は無い（決める人 2026-12-27）
-import type { CatalogAbility, CatalogHook, CatalogTag, HookDraft, HookPlace } from "./views";
+import type { AbilityGoal, CatalogAbility, CatalogHook, CatalogTag, HookDraft, HookPlace } from "./views";
 import type { OpsCatalogViewProps, PlanKey } from "./views";
 import { PLAN_DEFS, planNames, type PlanDef } from "@/features/V2/plans-sample";
 import { mockHref } from "@/features/V2/soon";
+import { ABILITY_FILTER_NONE } from "./ability-filter";
 import { blankCreate } from "./forms";
 import { EVERY_PLAN, GOAL_TAG_ID, PAID_PLAN, TOP_PLAN, givenOf } from "./given";
 import { HOOK_FILTER_NONE } from "./hook-filter";
@@ -44,6 +45,38 @@ const TAGS: readonly CatalogTag[] = [
   { id: "pr", name: "広報", color: "pink" },
   { id: "outward", name: "外に出る", color: "red" },
 ];
+
+/** 目標の立て方の型の中身の見本（工程の並び・置く数・ふりかえりの観点）。前の版の中身も、ここから作る */
+const GOAL_DEV: AbilityGoal = {
+  stages: ["引合", "提案", "受注"],
+  numbers: ["引合の件数（月）", "提案の件数（月）", "受注の件数（月）", "1 件あたりの単価"],
+  views: ["引合から提案に進まなかった訳", "提案から受注までの日数", "失注の訳"],
+};
+const GOAL_BODY_DEV = {
+  what: "受託開発の会社が営業の目標を組む時の型です。工程・置く数・ふりかえりの観点を決めます。チケットは実行しません。",
+  steps: [
+    "目標を組む画面で、この型の工程と置く数を下書きに入れる",
+    "数の値は入れない（件数・単価は、会社の人が決める）",
+    "ふりかえりの時に、観点を上から順に出す",
+  ],
+  checks: ["工程の並びを、会社が直した並びで上書きしていない", "数の値を、勝手に埋めていない"],
+  done: "目標の下書きに、工程・置く数・ふりかえりの観点が入っている",
+};
+const GOAL_MAKE: AbilityGoal = {
+  stages: ["受付", "制作", "社内レビュー", "納品"],
+  numbers: ["納期を守った割合", "手戻りの回数（1 件あたり）", "レビューの指摘の数"],
+  views: ["納期に遅れた訳", "手戻りが起きた工程", "同じ指摘がくり返していないか"],
+};
+const GOAL_BODY_MAKE = {
+  what: "制作の会社が納期を守る目標を組む時の型です。工程・置く数・ふりかえりの観点を決めます。チケットは実行しません。",
+  steps: [
+    "目標を組む画面で、この型の工程と置く数を下書きに入れる",
+    "数の値は入れない（納期を守った割合などは、会社の人が決める）",
+    "ふりかえりの時に、観点を上から順に出す",
+  ],
+  checks: ["数の値を、勝手に埋めていない", "会社が直した工程の並びを上書きしていない"],
+  done: "目標の下書きに、工程・置く数・ふりかえりの観点が入っている",
+};
 
 const ABILITIES: readonly CatalogAbility[] = [
   {
@@ -248,20 +281,27 @@ const ABILITIES: readonly CatalogAbility[] = [
     out: "inside",
     using: 14,
     body: {
-      what: "受託開発の会社が営業の目標を組む時の型です。工程・置く数・ふりかえりの観点を決めます。チケットは実行しません。",
-      steps: [
-        "目標を組む画面で、この型の工程と置く数を下書きに入れる",
-        "数の値は入れない（件数・単価は、会社の人が決める）",
-        "ふりかえりの時に、観点を上から順に出す",
-      ],
-      checks: ["工程の並びを、会社が直した並びで上書きしていない", "数の値を、勝手に埋めていない"],
-      done: "目標の下書きに、工程・置く数・ふりかえりの観点が入っている",
+      ...GOAL_BODY_DEV,
       history: [
         { k: "v3 ・ 12/12", v: "ふりかえりの観点に「失注の訳」を足した" },
         { k: "v2 ・ 11/26", v: "置く数に 1 件あたりの単価を足した" },
         { k: "v1 ・ 11/10", v: "最初の版" },
       ],
       sent: sent(planNames(PAID), 14, 13),
+      goal: GOAL_DEV,
+      olds: [
+        {
+          k: "v2 ・ 11/26",
+          body: { ...GOAL_BODY_DEV, goal: { ...GOAL_DEV, views: GOAL_DEV.views.slice(0, 2) } },
+        },
+        {
+          k: "v1 ・ 11/10",
+          body: {
+            ...GOAL_BODY_DEV,
+            goal: { ...GOAL_DEV, numbers: GOAL_DEV.numbers.slice(0, 3), views: GOAL_DEV.views.slice(0, 2) },
+          },
+        },
+      ],
     },
   },
   {
@@ -281,6 +321,11 @@ const ABILITIES: readonly CatalogAbility[] = [
       done: "目標の下書きに、工程・置く数・ふりかえりの観点が入っている",
       history: [{ k: "v1 ・ 12/08", v: "最初の版" }],
       sent: sent(planNames(TOP), 3, 5),
+      goal: {
+        stages: ["来店", "注文", "再来店"],
+        numbers: ["来店の数（1 日）", "客単価", "リピートの割合（月）"],
+        views: ["曜日ごとの来店の差", "客単価が下がった日の訳", "再来店につながった事"],
+      },
     },
   },
   {
@@ -290,19 +335,19 @@ const ABILITIES: readonly CatalogAbility[] = [
     out: "inside",
     using: 9,
     body: {
-      what: "制作の会社が納期を守る目標を組む時の型です。工程・置く数・ふりかえりの観点を決めます。チケットは実行しません。",
-      steps: [
-        "目標を組む画面で、この型の工程と置く数を下書きに入れる",
-        "数の値は入れない（納期を守った割合などは、会社の人が決める）",
-        "ふりかえりの時に、観点を上から順に出す",
-      ],
-      checks: ["数の値を、勝手に埋めていない", "会社が直した工程の並びを上書きしていない"],
-      done: "目標の下書きに、工程・置く数・ふりかえりの観点が入っている",
+      ...GOAL_BODY_MAKE,
       history: [
         { k: "v2 ・ 12/15", v: "工程に「社内レビュー」を足した" },
         { k: "v1 ・ 11/18", v: "最初の版" },
       ],
       sent: sent(planNames(PAID), 9, 18),
+      goal: GOAL_MAKE,
+      olds: [
+        {
+          k: "v1 ・ 11/18",
+          body: { ...GOAL_BODY_MAKE, goal: { ...GOAL_MAKE, stages: ["受付", "制作", "納品"] } },
+        },
+      ],
     },
   },
 ];
@@ -604,9 +649,30 @@ export const OPS_CATALOG_UPLOAD_DONE: OpsCatalogViewProps = {
   ...OPS_CATALOG,
   abilities: [
     ...ABILITIES,
-    abilityOfRead(UPLOAD_NEW, "upload-0", UPLOAD_NEW.name, "estimate-followup.zip", PLANS, TODAY),
+    abilityOfRead(UPLOAD_NEW, "upload-0", UPLOAD_NEW.name, "estimate-followup.zip", PLANS, TODAY, ["sales", "quote"]),
   ],
   openAbility: "upload-0",
+};
+
+/** スキルの一覧を、タグ「目標」の札で絞った（前の「目標スキル」のタブの 3 つ） */
+export const OPS_CATALOG_GOALS: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  abilityFilter: { ...ABILITY_FILTER_NONE, tag: GOAL_TAG_ID },
+};
+/** スキルの一覧を、タグごとにまとめた（タグを 2 つ持つスキルは、それぞれのタグの所に出る） */
+export const OPS_CATALOG_GROUPED: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  abilityFilter: { ...ABILITY_FILTER_NONE, grouped: true },
+};
+/** タグ「目標」のスキル（営業目標（受託開発））の中身を開いた：工程の並び・置く数・ふりかえりの観点が見える */
+export const OPS_CATALOG_GOAL_OPEN: OpsCatalogViewProps = { ...OPS_CATALOG_GOALS, openAbility: "goal-sales-dev" };
+/** 同じスキルの前の版（v2）に切り替えた：読むだけ */
+export const OPS_CATALOG_GOAL_OLD: OpsCatalogViewProps = { ...OPS_CATALOG_GOAL_OPEN, abilityShown: "v2 ・ 11/26" };
+/** 開いた中身で、もう在る名前のタグをその場で足そうとした（タグの欄の下に誤り） */
+export const OPS_CATALOG_TAG_QUICK_BAD: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  openAbility: "mail-send",
+  tagQuickError: tagNameError("営業", TAGS),
 };
 
 /** 「タグを管理する」の小窓を開いた（つまみ・色のタグ・付いているスキルの数・直す・消す・タグを足す） */

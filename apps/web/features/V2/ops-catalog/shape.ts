@@ -84,11 +84,14 @@ export function hookUsing(
 
 // ---- 開いた中身で、その場で直す ----
 
-/** スキルの直した所（直した欄だけを持つ）。login は空の字で「要らない」 */
-export type AbilityPatch = Partial<Pick<CatalogAbility, "name" | "plans" | "out">> & {
+/** スキルの直した所（直した欄だけを持つ）。login は空の字で「要らない」。タグの付け外しは版を作らないので、ここには入れない（taggedAbility） */
+export type AbilityPatch = Partial<Pick<CatalogAbility, "name" | "summary" | "plans" | "out">> & {
   login?: string;
-  body?: Partial<Pick<AbilityBody, "what" | "steps" | "checks" | "done">>;
+  body?: Partial<Pick<AbilityBody, "what" | "steps" | "checks" | "done" | "goal">>;
 };
+
+/** タグを付け外しした後のスキルの行。タグは運営が一覧を分けるための物で、配る中身ではないので、版は変わらない（下書きにもならない） */
+export const taggedAbility = (a: CatalogAbility, tags: readonly string[]): CatalogAbility => ({ ...a, tags });
 
 /** 下書きの版の履歴の 1 行 */
 const draftLine = (pending: string, today: string): { k: string; v: string } => ({

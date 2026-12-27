@@ -2,12 +2,13 @@
 // 運営：配るもの の、条件を重ねて絞る一覧（K-2011）。見た目だけ（いまの条件と絞った後の行は props・口は呼ばない）。
 //   出し方は今の運営の一覧（features/F12/ops/views-list.tsx のワークスペースの一覧）と同じ：
 //   絞り込みの札の組（k-op-tools・k-op-chips・Chip。組が 2 つ以上の時は組の名前つき）→ 探す欄と選ぶ欄（k-op-find）→ 幅で出し分ける表（RespTable）。
-//   features/V2/ops-list.tsx の OpsList は札の組が 1 つで条件を自分で持つので、札の組を重ねる・入れ物が条件を持つ表（フック・テンプレ）はこちらを使う
+//   features/V2/ops-list.tsx の OpsList は札の組が 1 つで条件を自分で持つので、札の組を重ねる・入れ物が条件を持つ表（スキル・フック・テンプレ）はこちらを使う。
+//   sections を渡すと、表を区切りごとに分けて出す（スキルの「タグごとにまとめる」。区切りの頭 → 同じ列の表）
 import type { ReactNode } from "react";
 import { Button, Empty, Select, TextField } from "@/components/k";
 import { Chip } from "@/features/F12/ops/ops-parts";
 import { RespTable, type RespColumn } from "@/features/F12/shared/resp-table";
-import { Inline, Note } from "@/features/V2/parts";
+import { Inline, Note, Stack } from "@/features/V2/parts";
 import { FILTER_ALL } from "./hook-filter";
 
 /** 絞り込みの札の組（名前・いま選んでいる値・札ごとの件数）。「すべて」は部品が頭に足す */
@@ -18,6 +19,13 @@ export interface FilterGroup {
   /** 「すべて」の札の件数（この組の条件を外した時に残る行の数） */
   all: number;
   options: readonly { value: string; label: string; count: number }[];
+}
+/** 表を分けて出す時の区切り 1 つ（label＝表の読み上げの名前に足す字・head＝区切りの頭に出す物） */
+export interface FilterSection<R> {
+  key: string;
+  label: string;
+  head: ReactNode;
+  rows: readonly R[];
 }
 /** 選ぶ欄で絞る条件（会社の名前・スキルの名前 など数が多い物）。all＝選んでいない時の字 */
 export interface FilterPick {
@@ -51,6 +59,8 @@ export interface FilterListProps<R> {
   onReset: () => void;
   /** 表のすぐ上に出す 1 行（いまの条件の読み方 など） */
   note?: ReactNode;
+  /** 表を区切りごとに分けて出す（渡さなければ 1 つの表） */
+  sections?: readonly FilterSection<R>[];
 }
 
 export function FilterList<R>(p: FilterListProps<R>) {
@@ -101,7 +111,22 @@ export function FilterList<R>(p: FilterListProps<R>) {
       ) : null}
       {p.note}
       {p.rows.length > 0 ? (
-        <RespTable stack="wide" caption={p.caption} columns={p.columns} rows={[...p.rows]} rowKey={p.rowKey} />
+        p.sections ? (
+          p.sections.map((s) => (
+            <Stack key={s.key} gap="sm">
+              {s.head}
+              <RespTable
+                stack="wide"
+                caption={`${p.caption}（${s.label}）`}
+                columns={p.columns}
+                rows={[...s.rows]}
+                rowKey={p.rowKey}
+              />
+            </Stack>
+          ))
+        ) : (
+          <RespTable stack="wide" caption={p.caption} columns={p.columns} rows={[...p.rows]} rowKey={p.rowKey} />
+        )
       ) : (
         <Empty title={`この条件に合う${p.caption}はありません`}>
           札・選ぶ欄・探す欄の条件を減らすか、「絞り込みを外す」で全部が並びます。

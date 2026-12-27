@@ -3,10 +3,12 @@
 //   PlansRow＝項目の行「配るプラン」（本体の選ぶ欄・いくつでも選べる）。VersionRow＝項目の行「版」（下書きの版が在れば札）。
 //   EditText＝項目の行の字（本体の属性の並びの字の欄 k-prop-text と同じ形：押すと書ける・外へ出るか Enter で決まる）。
 //   ItemDoc＝本文（本体の本文の器 k-f4d-doc k-ndoc と行 BlockRow）。区切りの見出しごとに行が並び、行を押すとそのまま書ける。
-//     行を空にすると消える・並びの終わりの薄い行に書くと 1 行増える
+//     行を空にすると消える・並びの終わりの薄い行に書くと 1 行増える。readOnly なら読むだけ（前の版の中身）。
+//   VersionChips＝見る版を切り替える札（前の版と今の版。スキルとテンプレの「版の履歴」で同じ物）
 import { Fragment, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { GitBranch, Layers } from "lucide-react";
 import { Badge, KSelect, type KOption } from "@/components/k";
+import { Chip } from "@/features/F12/ops/ops-parts";
 import { BlockRow, PropRow } from "@/features/F4/doc/notion/notion-parts";
 import { Inline } from "@/features/V2/parts";
 import "./ops-catalog.css";
@@ -65,6 +67,23 @@ export function VersionRow({ version, pending }: { version: string; pending?: st
         {pending ? <Badge tone="neutral">{`${pending} の下書き`}</Badge> : null}
       </Inline>
     </PropRow>
+  );
+}
+
+/** 見る版を切り替える札（on＝いま見ている版の鍵） */
+export function VersionChips(p: {
+  items: readonly { key: string; label: string }[];
+  on: string;
+  onPick?: ((key: string) => void) | undefined;
+}) {
+  return (
+    <div className="k-op-chips" role="group" aria-label="見る版">
+      {p.items.map((v) => (
+        <Chip key={v.key} on={v.key === p.on} onClick={() => p.onPick?.(v.key)}>
+          {v.label}
+        </Chip>
+      ))}
+    </div>
   );
 }
 
@@ -130,8 +149,19 @@ function DocLine(p: {
   value: string;
   lead?: string;
   placeholder: string;
+  readOnly: boolean;
   onChange: (t: string) => void;
 }) {
+  if (p.readOnly) {
+    return (
+      <BlockRow>
+        <p>
+          {p.lead}
+          {p.value}
+        </p>
+      </BlockRow>
+    );
+  }
   return (
     <BlockRow>
       <p>
@@ -160,14 +190,16 @@ export interface ItemDocProps {
   onChange?: ((key: string, lines: string[]) => void) | undefined;
   /** 本文の終わりに置く物（テンプレの実物の見た目 など） */
   after?: ReactNode;
+  /** 読むだけ（前の版の中身を見ている時）。行を押しても書けず、足す行も出さない */
+  readOnly?: boolean;
 }
 
 /** 本文：区切りの見出し → 行。本体のチケットの本文と同じ器・同じ行 */
-export function ItemDoc({ parts, onChange, after }: ItemDocProps) {
+export function ItemDoc({ parts, onChange, after, readOnly = false }: ItemDocProps) {
   return (
     <div className="k-f4d-doc k-ndoc">
       {parts.map((part) => {
-        const rows = part.single && part.lines.length > 0 ? part.lines : [...part.lines, ""];
+        const rows = readOnly || (part.single && part.lines.length > 0) ? part.lines : [...part.lines, ""];
         return (
           <Fragment key={part.key}>
             <BlockRow>
@@ -180,6 +212,7 @@ export function ItemDoc({ parts, onChange, after }: ItemDocProps) {
                 value={line}
                 {...(part.numbered && line !== "" ? { lead: `${i + 1}. ` } : {})}
                 placeholder={line === "" && i > 0 ? "行を足す" : (part.placeholder ?? "押して書く")}
+                readOnly={readOnly}
                 onChange={(text) => onChange?.(part.key, linesAfter(part.lines, i, text))}
               />
             ))}

@@ -1,12 +1,15 @@
 "use client";
 // 運営：配るもの の「作る」の小窓（K-2011）。見た目だけ（値と口は props だけ）。
 //   頭のボタン「スキルを作る」が開く（テンプレは形式と中身を持つので別の小窓 template-form.tsx）。目標の立て方の型も、ここで作るスキルの 1 つ（タグ「目標」を付ける）。
+//   タグは、タグのマスターから選ぶ（いくつでも・その場で新しいタグも足せる：tag-pick.tsx）。
 //   作った物は下書きの行（版「v1（下書き）」）になり、開いた中身の「版を出して配る」で配る。誤りは欄の下
 import { Radio, RadioGroup, TextArea, TextField } from "@/components/k";
 import { Stack } from "@/features/V2/parts";
 import { type AbilityOut, type PlanName } from "./abilities";
 import { FormDialog } from "./form-dialog";
 import { PlanChecks } from "./plan-checks";
+import { TagPick } from "./tag-pick";
+import { type CatalogTag } from "./tags";
 import { type CreateDraft, type CreateErrors } from "./forms";
 
 export interface CreateDialogProps {
@@ -14,6 +17,12 @@ export interface CreateDialogProps {
   errors?: CreateErrors | undefined;
   /** 配るプランの印の並び（「プラン」の画面で決めたとおり） */
   plans: readonly PlanName[];
+  /** タグのマスター（並びの順） */
+  tags: readonly CatalogTag[];
+  /** その場で足そうとしたタグの名前の誤り */
+  tagError?: string | undefined;
+  /** その場で新しいタグを足して、このスキルに付ける */
+  onTagNew?: ((name: string) => void) | undefined;
   onChange?: ((next: CreateDraft) => void) | undefined;
   onSave: (() => void) | undefined;
   onClose: (() => void) | undefined;
@@ -90,6 +99,15 @@ export function CreateDialog(p: CreateDialogProps) {
           value={d.text}
           error={p.errors?.text}
           onChange={(e) => p.onChange?.({ ...d, text: e.target.value })}
+        />
+        <TagPick
+          size="field"
+          name="create-tags"
+          tags={p.tags}
+          value={d.tags}
+          error={p.tagError}
+          onChange={(tags) => p.onChange?.({ ...d, tags })}
+          onNew={p.onTagNew}
         />
         <AbilityFields p={p} />
         <PlanChecks

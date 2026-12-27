@@ -1,13 +1,13 @@
 "use client";
 // 運営：配るもの の「スキル」のタブ（K-2011）。見た目だけ（値は props・口は呼ばない）
 //   スキル＝利用者が自分のAIでチケットに対して実行できる事（チケットを作る・メールを送る など）。運営が管理して配り、ワークスペースの人は自分のAIで使う。
-//   表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。行の名前か「中身」を押すと、本体のチケットの詳細と同じ形で 1 件が開く（ability-detail.tsx・器は item-detail.tsx）
+//   表はほかのタブと同じ（filter-list.tsx。組み立ては ability-panel.tsx）。列にタグ。行の名前か「中身」を押すと、本体のチケットの詳細と同じ形で 1 件が開く（ability-detail.tsx・器は item-detail.tsx）
 import { Eye } from "lucide-react";
-import { Badge, Button, type BadgeTone } from "@/components/k";
+import { Badge, Button, ColorFace, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { RowTitle } from "@/features/V2/list-table";
-import { type OpsFilter } from "@/features/V2/ops-list";
 import { Inline } from "@/features/V2/parts";
+import { tagLook, tagsOf, type CatalogTag } from "./tags";
 
 /** プランの鍵（機械の鍵）。運営がプランを足せるので、決まった 3 つに絞らない（D-192.18） */
 export type PlanKey = string;
@@ -26,6 +26,22 @@ export type AbilityState = "live" | "broken" | "draft" | "stopped";
 /** 外に出るか：出ない（承認なしで実行できる）・承認が要る（外に出る物は人の承認を挟む） */
 export type AbilityOut = "inside" | "approval";
 
+/** 目標の立て方の型の中身（タグ「目標」が付いたスキルだけが持つ） */
+export interface AbilityGoal {
+  /** 工程の並び（上から順。「引合」→「提案」→「受注」） */
+  stages: readonly string[];
+  /** 置く数（件数・単価 など。値は会社の人が決める） */
+  numbers: readonly string[];
+  /** ふりかえりの観点 */
+  views: readonly string[];
+}
+/** 前の版の中身（版を切り替えて見る時に出す。直せない） */
+export interface AbilityOld {
+  /** 版の履歴の k と同じ字（「v2 ・ 11/26」） */
+  k: string;
+  body: Pick<AbilityBody, "what" | "steps" | "checks" | "done" | "goal">;
+}
+
 /** 行を開いた時の中身 */
 export interface AbilityBody {
   /** 目的（何をするか） */
@@ -36,6 +52,10 @@ export interface AbilityBody {
   checks: readonly string[];
   /** 完了の条件 */
   done: string;
+  /** 目標の立て方の型の中身（工程の並び・置く数・ふりかえりの観点）。タグ「目標」のスキルで見える */
+  goal?: AbilityGoal;
+  /** 前の版の中身（在る版だけ切り替えて見られる） */
+  olds?: readonly AbilityOld[];
   /** 版の履歴（新しい順。k＝「v6 ・ 12/20」・v＝何を変えたか） */
   history: readonly { k: string; v: string }[];
   /** 配った先（プラン・ワークスペースの数 など） */
@@ -102,16 +122,17 @@ export const abilityNow = (r: CatalogAbility): string => `${r.version} ・ ${STA
 /** 次に出す版の字（「v7」） */
 export const abilityNext = (r: CatalogAbility): string => `v${Number(/v(\d+)/.exec(r.version)?.[1] ?? "0") + 1}`;
 
-/** 探す欄で当てる字 */
-export const abilityText = (r: CatalogAbility): string =>
-  `${r.name} ${r.summary} ${r.version} ${r.login ? `${r.login} ログイン情報が要る` : ""}`;
+/** 探す欄で当てる字（付いているタグの名前も当てる） */
+export const abilityText = (r: CatalogAbility, tags: readonly CatalogTag[]): string =>
+  `${r.name} ${r.summary} ${r.version} ${tagsOf(r.tags, tags)
+    .map((t) => t.name)
+    .join(" ")} ${r.login ? `${r.login} ログイン情報が要る` : ""}`;
 
-/** 状態で絞る札（配っている・止まっている・下書き・止めた） */
-export const ABILITY_FILTERS: readonly OpsFilter<CatalogAbility>[] = (
-  ["live", "broken", "draft", "stopped"] as const
-).map((s) => ({ key: s, label: STATE[s].label, test: (r: CatalogAbility) => r.state === s }));
-
-export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): RespColumn<CatalogAbility>[] {
+export function abilityColumns(
+  acts: AbilityActs,
+  defs: readonly PlanName[],
+  tags: readonly CatalogTag[],
+): RespColumn<CatalogAbility>[] {
   return [
     // 列が多いので、名前は 1 行で（何をするかは、開いた中身で読む）。ログイン情報が要るスキルは、名前の横の札で分かる
     {
@@ -123,6 +144,17 @@ export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): Re
         <Inline>
           <RowTitle onPick={() => acts.onOpen?.(r.id)}>{r.name}</RowTitle>
           {r.login ? <LoginBadge /> : null}
+        </Inline>
+      ),
+    },
+    {
+      key: "tags",
+      header: "タグ",
+      cell: (r) => (
+        <Inline>
+          {tagsOf(r.tags, tags).map((t) => (
+            <ColorFace key={t.id} look={tagLook(t)} size="sm" />
+          ))}
         </Inline>
       ),
     },

@@ -16,15 +16,17 @@
 //   タブは 3 つ（スキル・フック・テンプレ）。目標スキルのタブは置かない（決める人 2026-12-27「目標スキルとスキルを別々にする必要はない」）：
 //     目標の立て方の型もスキルの 1 つで、タグ「目標」が付く（業種もタグ）。
 //   タグはマスターで持つ（足す・名前と色を変える・並べ替える・消す：スキルのタブの「タグを管理する」の小窓 tag-manage.tsx・決まりは tags.ts）。
-//   どれも今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表）：スキルは features/V2/ops-list.tsx の OpsList、条件を重ねて絞るフックとテンプレは同じ札と欄の filter-list.tsx
-import { Plus, Tags, Upload } from "lucide-react";
-import type { ReactNode } from "react";
-import { Button, Callout, Confirm } from "@/components/k";
-import { Empty, PageBody, PageHeader, Tabs } from "@/components/k";
+//   スキルにタグを当てはめる：作る・アップロードの小窓と、開いた中身の項目の行で選ぶ（いくつでも・その場で新しいタグも足せる：tag-pick.tsx）。
+//   スキルの一覧は、列にタグ・タグの札で絞れる・「タグごとにまとめる」で区切りに分けられる（ability-panel.tsx・計算は ability-filter.ts）。
+//   どれも今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表）：条件を重ねて絞る filter-list.tsx の 1 つ
+import { Plus, Upload } from "lucide-react";
+import { Button, Confirm } from "@/components/k";
+import { PageBody, PageHeader, Tabs } from "@/components/k";
 import { TextLink } from "@/components/k";
-import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { HeadActs } from "@/features/V2/head-acts";
-import { ABILITY_FILTERS, abilityColumns, abilityNext, abilityNow, abilityText } from "./abilities";
+import { abilityNext, abilityNow } from "./abilities";
+import { ABILITY_FILTER_NONE, type AbilityFilter } from "./ability-filter";
+import { AbilityPanel } from "./ability-panel";
 import { type CatalogAbility, type PlanKey } from "./abilities";
 import { HOOK_FILTER_NONE, type HookFilter, type HookPlace } from "./hook-filter";
 import { HookPanel } from "./hook-panel";
@@ -35,7 +37,7 @@ import { type DetailPlace } from "./item-detail";
 import { CatalogDetail, detailOnPage } from "./open-detail";
 import { type AbilityPatch, type HookPatch } from "./shape";
 import { TagManageDialog, type TagManageProps } from "./tag-manage";
-import { goalTagName, tagUse } from "./tags";
+import { tagUse } from "./tags";
 import { type CreateDraft, type CreateErrors } from "./forms";
 import { type HookDraftErrors } from "./hooks";
 import { TEMPLATE_FILTER_NONE, type CatalogTemplate, type TemplateFilter } from "./template";
@@ -44,14 +46,22 @@ import { TemplateFormDialog } from "./template-form";
 import { TemplatePanel } from "./templates";
 import { type UploadHow, type UploadState } from "./upload";
 import { UploadDialog } from "./upload-dialog";
-import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { type PlanDef } from "@/features/V2/plans-sample";
-import { Note, Stack } from "@/features/V2/parts";
+import { Stack } from "@/features/V2/parts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 
-export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
+export type {
+  AbilityBody,
+  AbilityGoal,
+  AbilityOut,
+  AbilityState,
+  CatalogAbility,
+  PlanKey,
+  PlanName,
+} from "./abilities";
 export type { CatalogHook, HookAction, HookDraft, HookScope, HookState } from "./hooks";
 export type { HookFilter, HookPlace } from "./hook-filter";
+export type { AbilityFilter } from "./ability-filter";
 export type { CatalogTemplate } from "./template";
 export type { CatalogTag, TagManage } from "./tags";
 
@@ -69,6 +79,8 @@ export interface ReleaseDraft {
   /** 外に出るスキルのときに足す注意の 1 行 */
   outward?: string;
 }
+/** その場でタグを足した所：create＝スキルを作る小窓／upload＝アップロードの小窓／ability＝開いたスキルの中身 */
+export type TagQuickWhere = "create" | "upload" | "ability";
 /** 押して動く小窓の値と口（どれも入れ物 host.tsx が持つ。開いているときだけ中身を持つ） */
 export interface CatalogDialogProps {
   /** フックの小窓の欄ごとの誤り */
@@ -80,8 +92,14 @@ export interface CatalogDialogProps {
   onCreateChange?: (next: CreateDraft) => void;
   onCreateSave?: () => void;
   onCreateClose?: () => void;
+  /** その場で新しいタグを足す（スキルを作る小窓・アップロードの小窓・開いたスキルの中身から。足せたら、そこにそのまま付く） */
+  onTagQuick?: (where: TagQuickWhere, name: string) => void;
+  /** その場で足そうとしたタグの名前の誤り（欄の下に出す） */
+  tagQuickError?: string | undefined;
   /** 「スキルをアップロード」の小窓 */
   upload?: UploadState | null;
+  /** アップロードするスキルに付けるタグを選び直した */
+  onUploadTags?: (ids: string[]) => void;
   onUpload?: () => void;
   onUploadPick?: (file: string) => void;
   onUploadHow?: (how: UploadHow) => void;
@@ -117,6 +135,9 @@ export interface OpsCatalogViewProps extends CatalogDialogProps, TagManageProps 
   tab: CatalogTab;
   onTab?: (tab: CatalogTab) => void;
   abilities: readonly CatalogAbility[];
+  /** スキルの一覧にいま掛かっている条件と、タグごとにまとめるか（無ければ何も掛けていない） */
+  abilityFilter?: AbilityFilter;
+  onAbilityFilter?: (next: AbilityFilter) => void;
   hooks: readonly CatalogHook[];
   /** フックの一覧にいま掛かっている条件（無ければ何も掛けていない） */
   hookFilter?: HookFilter;
@@ -139,6 +160,11 @@ export interface OpsCatalogViewProps extends CatalogDialogProps, TagManageProps 
   onPlace?: (place: DetailPlace) => void;
   /** 開いた中身でその場で直した（直した欄だけを受ける） */
   onAbilityEdit?: (id: string, patch: AbilityPatch) => void;
+  /** 開いた中身でタグを付け外しした（版は変わらない） */
+  onAbilityTags?: (id: string, tags: string[]) => void;
+  /** 開いたスキルで見ている版（版の履歴の k。無ければ今の版） */
+  abilityShown?: string | null;
+  onAbilityVersion?: (k: string | null) => void;
   onCreate?: (tab: CatalogTab) => void;
   onRelease?: (id: string) => void;
   onOpen?: (id: string) => void;
@@ -167,62 +193,6 @@ const CREATE_LABEL: Record<CatalogTab, string> = {
 };
 
 type Acts = Pick<OpsCatalogViewProps, "onRelease" | "onOpen" | "onStop" | "onTogglePlan">;
-
-function TablePanel<R>({
-  caption,
-  name,
-  lead,
-  tools,
-  foots,
-  empty,
-  columns,
-  rows,
-  rowKey,
-  filters,
-  filtersLabel,
-  find,
-  text,
-}: {
-  caption: string;
-  /** 探す欄の name に使う半角の短い名前 */
-  name: string;
-  lead: ReactNode;
-  /** 表のすぐ上の押す物（タグを管理する など） */
-  tools?: ReactNode;
-  /** 表の下の注（1 つずつ箱で出す） */
-  foots?: readonly string[];
-  /** 0 件のときの題 */
-  empty: string;
-  columns: RespColumn<R>[];
-  rows: readonly R[];
-  rowKey: (r: R) => string;
-  filters?: readonly OpsFilter<R>[];
-  filtersLabel?: string;
-  find: string;
-  text: (r: R) => string;
-}) {
-  if (rows.length === 0) return <Empty title={empty}>{lead}</Empty>;
-  return (
-    <Stack>
-      <Note>{lead}</Note>
-      {tools}
-      <OpsList
-        stack="wide"
-        caption={caption}
-        name={name}
-        columns={columns}
-        rows={rows}
-        rowKey={rowKey}
-        find={find}
-        text={text}
-        {...(filters ? { filters, filtersLabel: filtersLabel ?? "配るプラン" } : {})}
-      />
-      {(foots ?? []).map((f) => (
-        <Callout key={f}>{f}</Callout>
-      ))}
-    </Stack>
-  );
-}
 
 function ReleaseConfirm({ p }: { p: OpsCatalogViewProps }) {
   const d = p.release;
@@ -288,6 +258,9 @@ function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
           draft={p.createDraft}
           errors={p.createErrors}
           plans={p.plans}
+          tags={p.tags}
+          tagError={p.tagQuickError}
+          onTagNew={(name) => p.onTagQuick?.("create", name)}
           onChange={p.onCreateChange}
           onSave={p.onCreateSave}
           onClose={p.onCreateClose}
@@ -298,6 +271,10 @@ function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
           state={p.upload}
           sameNow={same ? abilityNow(same) : undefined}
           sameNext={same ? abilityNext(same) : undefined}
+          tags={p.tags}
+          tagError={p.tagQuickError}
+          onTags={p.onUploadTags}
+          onTagNew={(name) => p.onTagQuick?.("upload", name)}
           onPick={p.onUploadPick}
           onHow={p.onUploadHow}
           onRename={p.onUploadRename}
@@ -331,7 +308,6 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
     ...(p.onHookToggle ? { onHookToggle: p.onHookToggle } : {}),
   };
   const create = CREATE_LABEL[p.tab];
-  const goal = goalTagName(p.tags);
   const dialogs = (
     <>
       <FormDialogs p={p} />
@@ -386,38 +362,14 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                 value: "abilities",
                 label: `スキル ${p.abilities.length}`,
                 panel: (
-                  <TablePanel
-                    caption="運営が配るスキル"
-                    name="abilities"
-                    empty="まだ配るスキルがありません"
-                    lead={
-                      p.abilities.length === 0
-                        ? "作って配ると、選んだプランのワークスペースの人が、自分のAIで使えるようになります。"
-                        : `自分のAIが、チケットに対して実行できる事です（チケットを作る・メールを送る など）。運営が作って配り、ワークスペースの人が自分のAIで使います。中身を直せるのは運営だけです。タグ「${goal}」が付いたスキルは、目標の立て方の型です（業種ごとの工程・数・ふりかえりの観点）。チケットは実行せず、ワークスペースの人が目標を組む時に自分のAIが読みます。`
-                    }
-                    foots={[
-                      "外に出るスキル（メールを送る・請求書を作る・X に投稿する など）は、実行の前に人の承認を挟みます。外に出ないスキル（チケットを作る・台帳に入れる など）は、承認なしで実行できます。",
-                      `ワークスペースの目標の画面には「どのスキルで組んだか」が出ます。タグ「${goal}」のスキルを直しても、ワークスペースの目標は版を上げるまで変わりません。`,
-                    ]}
-                    tools={
-                      <div>
-                        <Button
-                          size="sm"
-                          variant="outlined"
-                          icon={<Tags size={14} />}
-                          onClick={() => p.onTagManage?.(true)}
-                        >
-                          タグを管理する
-                        </Button>
-                      </div>
-                    }
-                    columns={abilityColumns(acts, p.plans)}
-                    rows={p.abilities}
-                    rowKey={(r) => r.id}
-                    filters={ABILITY_FILTERS}
-                    filtersLabel="状態"
-                    find="スキルの名前・すること・要るログイン情報で探す"
-                    text={abilityText}
+                  <AbilityPanel
+                    abilities={p.abilities}
+                    plans={p.plans}
+                    tags={p.tags}
+                    filter={p.abilityFilter ?? ABILITY_FILTER_NONE}
+                    onFilter={p.onAbilityFilter}
+                    onTagManage={() => p.onTagManage?.(true)}
+                    acts={acts}
                   />
                 ),
               },

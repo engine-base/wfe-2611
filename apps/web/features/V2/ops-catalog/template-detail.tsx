@@ -5,13 +5,12 @@
 //   題名・使いみち・配るプランは、その場で直せる（次の版の下書きになる）。中身は形式ごとの形を持つので「中身を直す」の小窓（template-form.tsx）で直す。「版を出す」で配る
 import { FileText, NotebookPen, Pencil, Upload, Users } from "lucide-react";
 import { Badge, Button } from "@/components/k";
-import { Chip } from "@/features/F12/ops/ops-parts";
 import { BlockRow, PropRow } from "@/features/F4/doc/notion/notion-parts";
 import { Facts, type TagData } from "@/features/V2/detail";
 import { Note, Stack } from "@/features/V2/parts";
 import { type PlanName } from "./abilities";
 import type { ItemView } from "./item-detail";
-import { EditText, ItemDoc, PlansRow, VersionRow, renameWith } from "./item-fields";
+import { EditText, ItemDoc, PlansRow, VersionChips, VersionRow, renameWith } from "./item-fields";
 import { TEMPLATE_FORMAT, currentOf, draftOf, templateVersionText, versionLabel } from "./template";
 import type { CatalogTemplate, TemplatePatch } from "./template";
 import { TemplatePreview } from "./template-preview";
@@ -87,13 +86,11 @@ export function templateView(row: CatalogTemplate, o: TemplateViewActs): ItemVie
         label: "版の履歴",
         body: (
           <Stack gap="sm">
-            <div className="k-op-chips" role="group" aria-label="見る版">
-              {row.versions.map((v) => (
-                <Chip key={v.v} on={v === version} onClick={() => o.onVersion?.(v.v)}>
-                  {versionLabel(row, v)}
-                </Chip>
-              ))}
-            </div>
+            <VersionChips
+              items={row.versions.map((v) => ({ key: v.v, label: versionLabel(row, v) }))}
+              on={version?.v ?? ""}
+              onPick={o.onVersion}
+            />
             <Facts items={row.versions.map((v) => ({ k: `${versionLabel(row, v)} ・ ${v.at}`, v: v.note }))} />
           </Stack>
         ),

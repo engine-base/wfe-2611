@@ -1,12 +1,13 @@
 "use client";
 // 運営：配るもの の下絵の入れ物の一部（K-2011）：表の行（スキル・フック）と、行の操作の結果を持つ。
+//   タグを付け外しする（版は変わらない）／開いたスキルの見る版を切り替える（前の版と今の版）／
 //   中身を開く（開き方＝右の窓・中央の窓・頁 は host.tsx が持つ）／開いた中身でその場で直す → 次の版の下書きになる／版を配る確かめ → 配ると版が上がる／止める確かめ → 止めると状態が「止めた」／フックの「止める」「効かせる」はその場で替わる。口は呼ばない
 import { useState } from "react";
 import { notify } from "@/components/k";
 import type { CatalogAbility, PlanName } from "./abilities";
 import { scopeText, type CatalogHook } from "./hooks";
 import { abilityRelease, editedAbility, hookUsing, releasedAbility } from "./shape";
-import { editedHook, hookRelease, releasedHook, stoppedAbility } from "./shape";
+import { editedHook, hookRelease, releasedHook, stoppedAbility, taggedAbility } from "./shape";
 import type { AbilityPatch, HookPatch } from "./shape";
 import type { OpsCatalogViewProps, ReleaseDraft } from "./views";
 
@@ -25,6 +26,9 @@ type RowProps = Pick<
   | "onOpen"
   | "onOpenClose"
   | "onAbilityEdit"
+  | "onAbilityTags"
+  | "abilityShown"
+  | "onAbilityVersion"
   | "openHook"
   | "onHookOpen"
   | "onHookClose"
@@ -47,7 +51,7 @@ export interface CatalogRows {
   hooks: readonly CatalogHook[];
   setAbilities: (next: readonly CatalogAbility[]) => void;
   setHooks: (next: readonly CatalogHook[]) => void;
-  /** スキルの中身の小窓を開く */
+  /** スキルの中身を開く */
   open: (id: string) => void;
 }
 
@@ -71,6 +75,7 @@ export function useCatalogRows(
   const [abilities, setAbilities] = useState<readonly CatalogAbility[]>(init.abilities);
   const [hooks, setHooks] = useState<readonly CatalogHook[]>(init.hooks);
   const [opened, setOpened] = useState<string | null>(init.openAbility ?? null);
+  const [shown, setShown] = useState<string | null>(init.abilityShown ?? null);
   const [openedHook, setOpenedHook] = useState<string | null>(init.openHook ?? null);
   const [releasing, setReleasing] = useState<Releasing | null>(() => firstReleasing(init));
   const [stopAsk, setStopAsk] = useState<string | null>(init.stopAsk ?? null);
@@ -108,6 +113,12 @@ export function useCatalogRows(
     setAbilities(swap(abilities, id, (r) => editedAbility(r, patch, today)));
   };
 
+  /** スキルの中身を開く・閉じる：見る版は今の版に戻す */
+  const open = (id: string | null): void => {
+    setOpened(id);
+    setShown(null);
+  };
+
   /** 開いたフックの中身でその場で直した：次の版の下書きになる */
   const onHookPatch = (id: string, patch: HookPatch): void =>
     setHooks(swap(hooks, id, (h) => editedHook(h, patch, today, abilities, places)));
@@ -125,9 +136,12 @@ export function useCatalogRows(
       abilities,
       hooks,
       openAbility: opened,
-      onOpen: setOpened,
-      onOpenClose: () => setOpened(null),
+      onOpen: open,
+      onOpenClose: () => open(null),
       onAbilityEdit,
+      onAbilityTags: (id, tags) => setAbilities(swap(abilities, id, (r) => taggedAbility(r, tags))),
+      abilityShown: shown,
+      onAbilityVersion: setShown,
       openHook: openedHook,
       onHookOpen: setOpenedHook,
       onHookClose: () => setOpenedHook(null),
@@ -146,6 +160,6 @@ export function useCatalogRows(
     hooks,
     setAbilities,
     setHooks,
-    open: setOpened,
+    open,
   };
 }

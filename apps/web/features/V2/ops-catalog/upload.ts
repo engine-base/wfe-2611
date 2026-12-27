@@ -35,10 +35,12 @@ export interface UploadState {
   rename: string;
   /** 別の名前の欄の誤り */
   renameError?: string;
+  /** 入れるスキルに付けるタグの id（ファイルを選ぶ前に選ぶ。入れた後も、開いた中身で付け外しできる） */
+  tags: readonly string[];
 }
 
 /** 入れる前の小窓 */
-export const UPLOAD_PICK: UploadState = { look: "pick", file: "", how: "version", rename: "" };
+export const UPLOAD_PICK: UploadState = { look: "pick", file: "", how: "version", rename: "", tags: [] };
 
 /** 受ける形式のファイルか（名前の終わりが .zip） */
 export const isSkillPackage = (file: string): boolean => file.toLowerCase().endsWith(SKILL_PACKAGE_EXT);
@@ -69,6 +71,7 @@ export function abilityOfRead(
   file: string,
   defs: readonly PlanName[],
   today: string,
+  tags: readonly string[],
 ): CatalogAbility {
   const version = "v1（下書き）";
   return {
@@ -81,7 +84,7 @@ export function abilityOfRead(
     out: read.out,
     ...(read.login ? { login: read.login } : {}),
     using: 0,
-    tags: [],
+    tags,
     body: {
       what: read.what,
       steps: read.steps,
@@ -96,8 +99,15 @@ export function abilityOfRead(
   };
 }
 
-/** もう在るスキルに、読めた中身を新しい版の下書きとして入れた行（いまの版は配ったまま。版を出すまで利用者の側は変わらない） */
-export function abilityWithPending(a: CatalogAbility, read: UploadRead, file: string, today: string): CatalogAbility {
+/** もう在るスキルに、読めた中身を新しい版の下書きとして入れた行（いまの版は配ったまま。版を出すまで利用者の側は変わらない）。
+ *  tags＝小窓で選んだタグ（もう付いているタグに足す） */
+export function abilityWithPending(
+  a: CatalogAbility,
+  read: UploadRead,
+  file: string,
+  today: string,
+  tags: readonly string[],
+): CatalogAbility {
   const pending = `v${versionNo(a.version) + 1}`;
   const rest = Object.fromEntries(Object.entries(a).filter(([k]) => k !== "login")) as Omit<CatalogAbility, "login">;
   return {
@@ -105,6 +115,7 @@ export function abilityWithPending(a: CatalogAbility, read: UploadRead, file: st
     summary: read.summary,
     out: read.out,
     ...(read.login ? { login: read.login } : {}),
+    tags: [...a.tags, ...tags.filter((t) => !a.tags.includes(t))],
     pending,
     body: {
       ...a.body,

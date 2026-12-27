@@ -7,6 +7,8 @@ import { OPS_CATALOG_HOOK_OPEN, OPS_CATALOG_TEMPLATE_PAGE } from "./sample";
 import { OPS_CATALOG_ABILITY_NEW, OPS_CATALOG_ABILITY_STOP, OPS_CATALOG_SAMPLES } from "./sample";
 import { OPS_CATALOG_UPLOAD } from "./sample";
 import { OPS_CATALOG_TAGS, OPS_CATALOG_TAG_BAD, OPS_CATALOG_TAG_DELETE, OPS_CATALOG_TAG_EDIT } from "./sample";
+import { OPS_CATALOG_GOALS, OPS_CATALOG_GOAL_OLD, OPS_CATALOG_GOAL_OPEN, OPS_CATALOG_GROUPED } from "./sample";
+import { OPS_CATALOG_TAG_QUICK_BAD } from "./sample";
 import { OPS_CATALOG_UPLOAD_BAD, OPS_CATALOG_UPLOAD_DONE, OPS_CATALOG_UPLOAD_READING } from "./sample";
 import { OPS_CATALOG_HOOKS_NONE, OPS_CATALOG_HOOKS_PLACE, OPS_CATALOG_UPLOAD_SAME } from "./sample";
 import { OPS_CATALOG_TEMPLATE_EDIT, OPS_CATALOG_TEMPLATE_FORMAT, OPS_CATALOG_TEMPLATE_MAIL } from "./sample";
@@ -30,7 +32,7 @@ export const SCREEN: V2Screen = {
   states: [
     state(
       "default",
-      "スキル：11（版・状態・配るプランの印・外に出るか・札「ログイン情報が要る」・使っているワークスペースの数。止まっている 1 行つき。うち 3 つは目標の立て方の型で、タグ「目標」が付く）",
+      "スキル：11（タグ・版・状態・配るプラン・外に出るか・札「ログイン情報が要る」・使っているワークスペースの数。止まっている 1 行つき。うち 3 つは目標の立て方の型で、タグ「目標」が付く。状態とタグの札で絞れる）",
       OPS_CATALOG,
     ),
     state(
@@ -95,8 +97,8 @@ export const SCREEN: V2Screen = {
     state("template-release", "開いた所から「版を出す」の確かめ（請求書 v3 → v4）", OPS_CATALOG_TEMPLATE_RELEASE),
     state(
       "skills",
-      "目標の立て方の型（前の「目標スキル」のタブはなくした）：3 つはスキルの一覧に入り、タグ「目標」と業種のタグが付く",
-      OPS_CATALOG,
+      "目標の立て方の型（前の「目標スキル」のタブはなくした）：スキルの一覧を、タグ「目標」の札で絞った 3 行（業種もタグ）",
+      OPS_CATALOG_GOALS,
     ),
     state(
       "release",
@@ -138,7 +140,11 @@ export const SCREEN: V2Screen = {
       "スキルの新しい版を配る確かめ（請求書を作る v4 → v5・外に出るので承認を挟む注意つき）",
       OPS_CATALOG_ABILITY_RELEASE,
     ),
-    state("upload", "「スキルをアップロード」の小窓：入れる前（受ける形式の説明・ファイルを選ぶ）", OPS_CATALOG_UPLOAD),
+    state(
+      "upload",
+      "「スキルをアップロード」の小窓：入れる前（受ける形式の説明・付けるタグを選ぶ・ファイルを選ぶ）",
+      OPS_CATALOG_UPLOAD,
+    ),
     state(
       "upload-reading",
       "アップロード：読み込み中（この入口は読み込み中のまま止めてある）",
@@ -155,7 +161,11 @@ export const SCREEN: V2Screen = {
       "アップロード：入った（下書きの行が 1 つ増え、その中身がチケットの詳細と同じ形で開いている。ここから版を出して配る）",
       OPS_CATALOG_UPLOAD_DONE,
     ),
-    state("ability-new", "「スキルを作る」の小窓（何も入れていない）", OPS_CATALOG_ABILITY_NEW),
+    state(
+      "ability-new",
+      "「スキルを作る」の小窓（何も入れていない。タグを選ぶ欄と、その場で新しいタグを足す欄つき）",
+      OPS_CATALOG_ABILITY_NEW,
+    ),
     state("ability-stop", "スキルを止める確かめの小窓（メールを送る）", OPS_CATALOG_ABILITY_STOP),
     state(
       "tags-manage",
@@ -164,6 +174,26 @@ export const SCREEN: V2Screen = {
     ),
     state("tag-edit", "タグの名前と色を直している所（受託開発：名前の欄と、本体の色の選び）", OPS_CATALOG_TAG_EDIT),
     state("tag-bad", "タグを足す：もう在る名前を入れた（欄の下に誤り）", OPS_CATALOG_TAG_BAD),
+    state(
+      "skills-grouped",
+      "スキルの一覧を「タグごとにまとめる」にした（タグの区切りごとに表。タグを 2 つ持つスキルは、それぞれのタグの所に出る）",
+      OPS_CATALOG_GROUPED,
+    ),
+    state(
+      "goal-open",
+      "タグ「目標」のスキルを開いた（営業目標（受託開発）：項目の行にタグ・何を決めるか・工程・版・配るプラン・使っているワークスペース、本文に 工程の並び・置く数・ふりかえりの観点。版の履歴に、見る版を切り替える札）",
+      OPS_CATALOG_GOAL_OPEN,
+    ),
+    state(
+      "goal-old",
+      "同じスキルの前の版（v2）に切り替えた（読むだけ。ふりかえりの観点が 2 つ）",
+      OPS_CATALOG_GOAL_OLD,
+    ),
+    state(
+      "tag-quick-bad",
+      "開いたスキルの中身で、もう在る名前のタグをその場で足そうとした（タグの欄の下に誤り）",
+      OPS_CATALOG_TAG_QUICK_BAD,
+    ),
     state("tag-delete", "タグを消す確かめ（営業：付いているスキル 3 個から外れる）", OPS_CATALOG_TAG_DELETE),
   ],
 };

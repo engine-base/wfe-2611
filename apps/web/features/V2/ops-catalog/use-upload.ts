@@ -12,7 +12,14 @@ import type { OpsCatalogViewProps } from "./views";
 
 type UploadProps = Pick<
   OpsCatalogViewProps,
-  "upload" | "onUpload" | "onUploadPick" | "onUploadHow" | "onUploadRename" | "onUploadSameSave" | "onUploadClose"
+  | "upload"
+  | "onUpload"
+  | "onUploadPick"
+  | "onUploadTags"
+  | "onUploadHow"
+  | "onUploadRename"
+  | "onUploadSameSave"
+  | "onUploadClose"
 >;
 
 /** 読めた中身の見本：reads＝ファイルの名前（拡張子を除く）ごと・fallback＝ほかの名前の時 */
@@ -24,8 +31,11 @@ export interface UploadSamples {
 /** 読み込みを待つ長さ（下絵だけ・読み込み中の見え方を見せる） */
 const READ_MS = 1200;
 
-/** 読めた中身だけを持ち越す（欄を直したら、欄の誤りは消す） */
-const readPart = (s: UploadState): Pick<UploadState, "read"> => (s.read ? { read: s.read } : {});
+/** 読めた中身と選んだタグを持ち越す（欄を直したら、欄の誤りは消す） */
+const readPart = (s: UploadState): Pick<UploadState, "read" | "tags"> => ({
+  tags: s.tags,
+  ...(s.read ? { read: s.read } : {}),
+});
 
 export function useCatalogUpload(
   init: OpsCatalogViewProps,
@@ -44,23 +54,23 @@ export function useCatalogUpload(
   useEffect(() => stopTimer, []);
 
   /** 下書きの行を足して、その中身を開く */
-  const addDraft = (read: UploadRead, name: string, file: string): void => {
+  const addDraft = (read: UploadRead, name: string, file: string, tags: readonly string[]): void => {
     count.current += 1;
     const id = `upload-${count.current}`;
-    rows.setAbilities([...rows.abilities, abilityOfRead(read, id, name, file, defs, today)]);
+    rows.setAbilities([...rows.abilities, abilityOfRead(read, id, name, file, defs, today, tags)]);
     setState(null);
     rows.open(id);
     notify(`「${name}」を下書きに入れました`, { description: "中身を確かめてから、版を出して配ります" });
   };
 
   /** 読み終わった：同じ名前が在れば入れ方を選ぶ・無ければ下書きの行に */
-  const onRead = (file: string): void => {
+  const onRead = (file: string, tags: readonly string[]): void => {
     const read = readOfFile(file, samples.reads, samples.fallback);
     if (rows.abilities.some((a) => a.name === read.name)) {
-      setState({ look: "same", file, read, how: "version", rename: "" });
+      setState({ look: "same", file, read, how: "version", rename: "", tags });
       return;
     }
-    addDraft(read, read.name, file);
+    addDraft(read, read.name, file, tags);
   };
 
   const onSameSave = (): void => {
@@ -72,11 +82,11 @@ export function useCatalogUpload(
         rows.abilities.map((a) => a.name),
       );
       if (error) return setState({ ...state, renameError: error });
-      return addDraft(read, state.rename.trim(), state.file);
+      return addDraft(read, state.rename.trim(), state.file, state.tags);
     }
     const now = rows.abilities.find((a) => a.name === read.name);
-    if (!now) return addDraft(read, read.name, state.file);
-    const next = abilityWithPending(now, read, state.file, today);
+    if (!now) return addDraft(read, read.name, state.file, state.tags);
+    const next = abilityWithPending(now, read, state.file, today, state.tags);
     rows.setAbilities(rows.abilities.map((a) => (a.id === now.id ? next : a)));
     setState(null);
     rows.open(now.id);
@@ -90,9 +100,13 @@ export function useCatalogUpload(
     onUpload: () => setState(UPLOAD_PICK),
     onUploadPick: (file) => {
       stopTimer();
-      if (!isSkillPackage(file)) return setState({ ...UPLOAD_PICK, look: "bad", file });
-      setState({ ...UPLOAD_PICK, look: "reading", file });
-      timer.current = setTimeout(() => onRead(file), READ_MS);
+      const tags = state?.tags ?? [];
+      if (!isSkillPackage(file)) return setState({ ...UPLOAD_PICK, look: "bad", file, tags });
+      setState({ ...UPLOAD_PICK, look: "reading", file, tags });
+      timer.current = setTimeout(() => onRead(file, tags), READ_MS);
+    },
+    onUploadTags: (tags) => {
+      if (state) setState({ ...state, tags });
     },
     onUploadHow: (how) => {
       if (state) setState({ look: state.look, file: state.file, how, rename: state.rename, ...readPart(state) });
