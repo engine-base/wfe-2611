@@ -72,6 +72,6 @@ export const V2_NAV_MAIN: readonly V2NavGroup[] = [
 export const V2_NAV_OPS: readonly V2NavLeaf[] = [
   // 名前は本番の運営の画面の言い方（「運営の記録」）と、この画面の題・パンくずに合わせる
   mock("ops-audit", "運営の記録"),
-  mock("ops-llm", "AI の経路と使用量"),
+  mock("ops-llm", "AI の動かし方と使用量"),
   mock("ops-disclosure", "開示資料"),
 ];

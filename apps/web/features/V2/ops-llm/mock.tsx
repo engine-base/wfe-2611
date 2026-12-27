@@ -16,7 +16,7 @@ const host = (base: OpsLlmBase) => ({ ...base, planLimits: PLAN_LIMITS, yenPerMa
 export const SCREEN: V2Screen = {
   id: "ops-llm",
   frame: "ops",
-  crumbs: [{ label: "AI の経路と使用量" }],
+  crumbs: [{ label: "AI の動かし方と使用量" }],
   states: [
     {
       key: "default",

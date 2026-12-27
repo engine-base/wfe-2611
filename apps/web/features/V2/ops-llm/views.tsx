@@ -1,5 +1,5 @@
 "use client";
-// 運営：AI の経路と使用量 /ops/llm（K-2012・D-083.5・D-083.6）。見た目だけ（値は props・口は呼ばない）。キーの中身は出さない
+// 運営：AI の動かし方と使用量 /ops/llm（K-2012・D-083.5・D-083.6）。見た目だけ（値は props・口は呼ばない）。キーの中身は出さない
 //   表は 3 つとも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。
 //   上限に対する使用量は進みの棒（features/V2/parts.tsx の Meter）
 //   上限（決める人 2026-12-27）：プランごとの上限は「配るもの › プランの定義」で決め、この画面では会社ごとに個別に変えられる。
@@ -13,16 +13,16 @@ import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { Inline, Meter, Note, Stack } from "@/features/V2/parts";
 import { mockHref } from "@/features/V2/soon";
 
-/** 運営のキーの許可：allowed＝許可した／requested＝会社から申請が来ている／unneeded＝運営のキーを使わない経路 */
+/** 運営のキーの許可：allowed＝許可した／requested＝会社から申請が来ている／unneeded＝運営のキーを使わない動かし方 */
 export type PermitStatus = "allowed" | "requested" | "unneeded";
 
 export interface PermitRow {
   id: string;
   company: string;
   plan: string;
-  /** いつもの経路 */
+  /** いつもの動かし方 */
   route: string;
-  /** PC が閉じているときの経路 */
+  /** PC が閉じているときの動かし方 */
   routeClosed: string;
   status: PermitStatus;
   /** 許可した日（allowed のとき） */
@@ -127,7 +127,7 @@ const PERMIT_COLUMNS: RespColumn<PermitRow>[] = [
     cell: (r) => <TextLink href={`/ops/tenants/${r.id}`}>{r.company}</TextLink>,
   },
   { key: "plan", header: "プラン", nowrap: true, cell: (r) => r.plan },
-  { key: "route", header: "いつもの経路", cell: (r) => r.route },
+  { key: "route", header: "いつもの動かし方", cell: (r) => r.route },
   { key: "routeClosed", header: "PC が閉じているとき", cell: (r) => r.routeClosed },
   { key: "status", header: "許可", nowrap: true, cell: (r) => <PermitBadge row={r} /> },
   { key: "usage", header: "今月の使用量", cell: (r) => (r.usage ? <UsageBar usage={r.usage} /> : "—") },
@@ -269,7 +269,7 @@ export function OpsLlmView(p: OpsLlmViewProps) {
     <PageBody labelledBy="ops-llm-title">
       <PageHeader
         id="ops-llm-title"
-        title="AI の経路と使用量"
+        title="AI の動かし方と使用量"
         sub="運営のキーで動かしてよい会社を許可し、提供者 3 社の使用量と費用を見る所です。キーの中身と会社の会話の中身は見ません。"
       />
       {p.metered.map((m) => (
@@ -281,7 +281,7 @@ export function OpsLlmView(p: OpsLlmViewProps) {
       <Section title={requested > 0 ? `運営のキーの許可（申請 ${requested}）` : "運営のキーの許可"}>
         {p.permits.length === 0 ? (
           <Empty title="まだ会社がありません">
-            会社が「AI の経路」で運営のキーを選ぶと、ここに申請が出ます。許可した会社だけが運営のキーで動けます。
+            会社が「AI の動かし方」で運営のキーを選ぶと、ここに申請が出ます。許可した会社だけが運営のキーで動けます。
           </Empty>
         ) : (
           <OpsList
@@ -293,12 +293,12 @@ export function OpsLlmView(p: OpsLlmViewProps) {
             rowKey={(r) => r.id}
             filters={PERMIT_FILTERS}
             filtersLabel="許可"
-            find="会社・プラン・経路で探す"
+            find="会社・プラン・動かし方で探す"
             text={(r) => `${r.company} ${r.plan} ${r.route} ${r.routeClosed}`}
             foot={
               <Note>
                 許可した会社だけが運営のキーで動けます。止めると、次の仕事からその会社は運営のキーを使えません（本人の
-                PC と自分のキーの経路はそのまま動きます）。
+                PC と自分のキーの動かし方はそのまま動きます）。
               </Note>
             }
           />

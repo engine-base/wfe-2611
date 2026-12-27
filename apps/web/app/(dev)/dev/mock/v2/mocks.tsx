@@ -42,5 +42,5 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v2-ops-catalog", screen: "ops-catalog", label: "運営：配るもの", ticket: "K-2011", route: "/ops/catalog", source: "06_mockup/v1/v1-ops-catalog.html" },
   { id: "v2-ops-plans", screen: "ops-plans", label: "運営：プラン", ticket: "K-2011", route: "/ops/skills/plans", source: "" },
   { id: "v2-ops-disclosure", screen: "ops-disclosure", label: "運営：開示資料", ticket: "K-2012", route: "/ops/disclosure", source: "06_mockup/v2/v2-ops-disclosure.html" },
-  { id: "v2-ops-llm", screen: "ops-llm", label: "運営：AI の経路と使用量", ticket: "K-2012", route: "/ops/llm", source: "06_mockup/v2/v2-ops-llm.html" },
+  { id: "v2-ops-llm", screen: "ops-llm", label: "運営：AI の動かし方と使用量", ticket: "K-2012", route: "/ops/llm", source: "06_mockup/v2/v2-ops-llm.html" },
 ];
