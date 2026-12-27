@@ -422,7 +422,7 @@ describe("AI との連携の口（K-1951）", () => {
     expect((await rowsOf(u.sub))[0]!.scopes).toBe(SIWC.scopes);
   });
 
-  it("K1951-API-010 発行元の失敗：token の口が断る（400）→ 409 CONFLICT。案内が 500・案内の発行元の名前が違う・案内の口が許した名前の外・S256 が無い → 502 EXTERNAL_FAILED。どれも連携の行は増えない", async () => {
+  it("K1951-API-010 発行元の失敗：token の口が断る（400）→ 409 CONFLICT。案内が 500・案内の発行元の名前が違う・案内の口が許した名前の外・S256 が無い → 始める口は 502 EXTERNAL_FAILED。戻りの口も、案内が落ちていれば 502。どれも連携の行は増えない", async () => {
     const u = await user();
     const s = await start(u.H);
     issuer.claims = goodClaims(u.sub, s.p.get("nonce") ?? "");
@@ -457,6 +457,14 @@ describe("AI との連携の口（K-1951）", () => {
       issuer.discovery = baseDiscovery();
       issuer.discoveryStatus = 200;
     }
+    // 戻りの口：始めた後に発行元の案内が落ちた → 502（途中の行は使い切るので、もう一度始める）
+    const s3 = await start(u.H);
+    issuer.claims = goodClaims(u.sub, s3.p.get("nonce") ?? "");
+    issuer.discoveryStatus = 500;
+    const lost = await finish(u.H, s3.p.get("state") ?? "");
+    expect(lost.status).toBe(502);
+    expect((await json<Err>(lost)).code).toBe("EXTERNAL_FAILED");
+    issuer.discoveryStatus = 200;
     expect(await rowsOf(u.sub)).toHaveLength(0);
     expect(issuer.calls.some((c) => c.url.includes("evil"))).toBe(false);
   });

@@ -1,4 +1,4 @@
-// AI との連携の口（K-1951・Kaname の中のチケット DEV-6）：listMyAiLinks・startChatgptLink・finishChatgptLink・removeChatgptLink（D-199）。
+// AI との連携の口（K-1951・Kaname の中のチケット DEV-6）：getMyAiLinks・startChatgptLink・finishChatgptLink・removeChatgptLink（D-199）。
 //   提供元は chatgpt だけ（OpenAI の公式のログインの口 Sign in with ChatGPT・OpenID Connect と PKCE）。
 //   入口（op.ts）が先に確かめる：ログイン・上限・strict の体（finish の code・state の形）。
 //   設定（client ID など）が無い環境では、始める口・戻りの口は 409 CONFLICT（黙って落ちない）。状態を読む口が available で知らせる。
@@ -50,33 +50,37 @@ const kindOf = (e: unknown): string => {
 const text = (v: unknown, max: number): string | null =>
   typeof v === "string" && v.length > 0 && v.length <= max ? v : null;
 
-/** 4 つの口の振る舞いを作る。どれも例外は 503・E-PAGE-003（理由の文に token を入れない） */
-export function createAiLink(d: AiLinkDeps) {
-  const q1 = async <T>(sql: string, args: unknown[]): Promise<T | null> =>
-    ((await d.appPool.query(sql, args)).rows[0] as T | undefined) ?? null;
-  const guard =
-    (name: string, f: (a: HookArgs) => Promise<HookReply>) =>
-    async (a: HookArgs): Promise<HookReply> => {
-      try {
-        return await f(a);
-      } catch (e) {
-        console.error(`[ai-link] ${name} で例外：止めた（${kindOf(e)}）`);
-        return down();
-      }
-    };
+/** 関数（security definer）を 1 つ呼んで、最初の行を返す */
+const q1 = async <T>(d: AiLinkDeps, sql: string, args: unknown[]): Promise<T | null> =>
+  ((await d.appPool.query(sql, args)).rows[0] as T | undefined) ?? null;
+/** どの口も、例外は 503・E-PAGE-003（理由の文に token を入れない） */
+const guard =
+  (name: string, f: (a: HookArgs) => Promise<HookReply>) =>
+  async (a: HookArgs): Promise<HookReply> => {
+    try {
+      return await f(a);
+    } catch (e) {
+      console.error(`[ai-link] ${name} で例外：止めた（${kindOf(e)}）`);
+      return down();
+    }
+  };
 
-  const list = guard("listMyAiLinks", async (a) => {
-    const r = await q1<{ v: unknown }>("select app.ai_link_list($1) as v", [a.ctx.userId]);
+/** 自分の連携の状態を読む（getMyAiLinks） */
+export const createGetMyAiLinks = (d: AiLinkDeps) =>
+  guard("getMyAiLinks", async (a) => {
+    const r = await q1<{ v: unknown }>(d, "select app.ai_link_list($1) as v", [a.ctx.userId]);
     return { status: 200, body: { data: { available: { chatgpt: d.siwc !== null }, items: r?.v ?? [] } } };
   });
 
-  const start = guard("startChatgptLink", async (a) => {
+/** 連携を始める（startChatgptLink） */
+export const createStartChatgptLink = (d: AiLinkDeps) =>
+  guard("startChatgptLink", async (a) => {
     const siwc = d.siwc;
     if (!siwc) return CONFLICT;
     const found = await discover(d.actions, a.ctx, siwc);
     if (found.kind !== "ok") return EXTERNAL_FAILED;
     const attempt = newAttempt();
-    const r = await q1<{ v: string }>("select app.ai_link_begin($1, $2, $3, $4, $5, $6) as v", [
+    const r = await q1<{ v: string }>(d, "select app.ai_link_begin($1, $2, $3, $4, $5, $6) as v", [
       a.ctx.userId,
       AI_LINK_PROVIDER,
       attempt.state,
@@ -88,13 +92,16 @@ export function createAiLink(d: AiLinkDeps) {
     return { status: 200, body: { data: { url: authorizeUrl(siwc, found.endpoints, attempt) } } };
   });
 
-  const finish = guard("finishChatgptLink", async (a) => {
+/** 許した後の戻りを受ける（finishChatgptLink） */
+export const createFinishChatgptLink = (d: AiLinkDeps) =>
+  guard("finishChatgptLink", async (a) => {
     const siwc = d.siwc;
     if (!siwc) return CONFLICT;
     const code = text(a.input["code"], 4000);
     const state = text(a.input["state"], 200);
     if (!code || !state) return NOT_FOUND;
     const taken = await q1<{ v: { error?: string; provider?: string; verifier?: string; nonce?: string } }>(
+      d,
       "select app.ai_link_take($1, $2) as v",
       [a.ctx.userId, state],
     );
@@ -133,6 +140,7 @@ export function createAiLink(d: AiLinkDeps) {
     if (stored.status !== "done" || typeof stored.value === "string") return down();
     const ref = stored.value.ref;
     const saved = await q1<{ v: { error?: string; old_ref?: string | null } }>(
+      d,
       "select app.ai_link_save($1, $2, $3, $4, $5) as v",
       [a.ctx.userId, AI_LINK_PROVIDER, id.sub, got.tokens.scope ?? siwc.scopes, ref],
     );
@@ -146,8 +154,10 @@ export function createAiLink(d: AiLinkDeps) {
     return { status: 200, body: { data: { provider: AI_LINK_PROVIDER, state: "linked" } } };
   });
 
-  const remove = guard("removeChatgptLink", async (a) => {
-    const r = await q1<{ v: { error?: string; secret_ref?: string } }>("select app.ai_link_remove($1, $2) as v", [
+/** 連携を外す（removeChatgptLink） */
+export const createRemoveChatgptLink = (d: AiLinkDeps) =>
+  guard("removeChatgptLink", async (a) => {
+    const r = await q1<{ v: { error?: string; secret_ref?: string } }>(d, "select app.ai_link_remove($1, $2) as v", [
       a.ctx.userId,
       AI_LINK_PROVIDER,
     ]);
@@ -174,6 +184,3 @@ export function createAiLink(d: AiLinkDeps) {
     await d.secrets.revoke(a.ctx, ref);
     return { status: 200, body: { data: { provider: AI_LINK_PROVIDER, state: "unlinked", upstream } } };
   });
-
-  return { list, start, finish, remove };
-}
