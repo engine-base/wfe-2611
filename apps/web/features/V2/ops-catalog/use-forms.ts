@@ -28,7 +28,7 @@ type FormProps = Pick<
 
 export interface CatalogForms {
   props: FormProps;
-  /** 頭のボタンを押した時（フック・スキル・目標スキル。テンプレとプランは別） */
+  /** 頭のボタンを押した時（フック・スキル・目標スキル。テンプレは別） */
   create: (tab: CatalogTab) => void;
 }
 
@@ -38,7 +38,7 @@ const KIND_NAME: Record<CreateKind, string> = {
   skills: "目標スキル",
 };
 
-/** init＝最初の値・hookBlank＝「フックを足す」の小窓の最初の中身・rows＝表の行・defs＝いまのプランの定義 */
+/** init＝最初の値・hookBlank＝「フックを足す」の小窓の最初の中身・rows＝表の行・defs＝いまのプランの並び */
 export function useCatalogForms(
   init: OpsCatalogViewProps,
   hookBlank: HookDraft | null,

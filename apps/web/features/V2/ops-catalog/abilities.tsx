@@ -11,7 +11,7 @@ import { Inline, Stack, Text } from "@/features/V2/parts";
 
 /** プランの鍵（機械の鍵）。運営がプランを足せるので、決まった 3 つに絞らない（D-192.18） */
 export type PlanKey = string;
-/** プランの鍵と名前。並びと名前は「プランの定義」（props の plans）から受ける（画面に直接書かない） */
+/** プランの鍵と名前。並びと名前は「プラン」の画面で決めた物（props の plans）を受ける（画面に直接書かない） */
 export interface PlanName {
   key: PlanKey;
   name: string;
@@ -136,7 +136,7 @@ export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): Re
         ),
     },
     { key: "state", header: "状態", nowrap: true, cell: (r) => <StateBadge of={r.state} /> },
-    // 配るプランは「プランの定義」のタブで変える。ここは今の配り先を字で見せるだけ
+    // ここは今の配り先を字で見せるだけ
     {
       key: "plans",
       header: "配るプラン",

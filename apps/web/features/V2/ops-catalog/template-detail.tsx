@@ -7,6 +7,7 @@ import { Badge, Button, Dialog } from "@/components/k";
 import { Chip } from "@/features/F12/ops/ops-parts";
 import { DetailSection, Facts } from "@/features/V2/detail";
 import { Note, Stack } from "@/features/V2/parts";
+import { onClosed } from "@/features/V2/soon";
 import { planLabel, type PlanName } from "./abilities";
 import {
   TEMPLATE_FORMAT,
@@ -34,6 +35,7 @@ const noop = () => undefined;
 export function TemplateDialog({ row, plans, shown, onVersion, onEdit, onRelease, onClose }: TemplateDialogProps) {
   const version = row.versions.find((v) => v.v === shown) ?? row.versions[0];
   const draft = draftOf(row);
+  const close = onClose ?? noop;
   const releaseLabel = draft ? (currentOf(row) ? `${draft.v} を配る` : "版を出して配る") : "版を出す";
   return (
     <Dialog
@@ -41,12 +43,10 @@ export function TemplateDialog({ row, plans, shown, onVersion, onEdit, onRelease
       size="connect"
       title={row.name}
       target={`${TEMPLATE_FORMAT[row.format].label} ・ ${templateVersionText(row)}${draft && currentOf(row) ? ` ・ ${draft.v} の下書きあり` : ""}`}
-      onOpenChange={(o) => {
-        if (!o) onClose?.();
-      }}
+      onOpenChange={onClosed(close)}
       actions={
         <>
-          <Button variant="outlined" onClick={onClose ?? noop}>
+          <Button variant="outlined" onClick={close}>
             閉じる
           </Button>
           <Button variant="outlined" icon={<Pencil size={14} />} onClick={() => onEdit?.(row.id)}>

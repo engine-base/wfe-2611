@@ -5,7 +5,7 @@ import type { CatalogHook, HookDraft, HookDraftErrors } from "./hooks";
 import { hookUsing, planNamesOf } from "./shape";
 import type { CatalogSkill } from "./views";
 
-/** この小窓で作れる 2 つの種類（フック・テンプレ・プランは別の小窓） */
+/** この小窓で作れる 2 つの種類（フック・テンプレは別の小窓） */
 export type CreateKind = "abilities" | "skills";
 
 /** 作る小窓に入れてある値。種類ごとに使う欄だけを出す */

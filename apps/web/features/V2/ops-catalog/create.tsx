@@ -12,7 +12,7 @@ import { type CreateDraft, type CreateErrors, type CreateKind } from "./forms";
 export interface CreateDialogProps {
   draft: CreateDraft;
   errors?: CreateErrors | undefined;
-  /** 配るプランの印の並び（「プランの定義」のとおり） */
+  /** 配るプランの印の並び（「プラン」の画面で決めたとおり） */
   plans: readonly PlanName[];
   onChange?: ((next: CreateDraft) => void) | undefined;
   onSave: (() => void) | undefined;

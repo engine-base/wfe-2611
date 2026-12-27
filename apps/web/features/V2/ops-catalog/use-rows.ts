@@ -57,7 +57,7 @@ function firstReleasing(p: OpsCatalogViewProps): Releasing | null {
 const swap = <R extends { id: string }>(rows: readonly R[], id: string, to: (r: R) => R): R[] =>
   rows.map((r) => (r.id === id ? to(r) : r));
 
-/** init＝最初の値（状態の入口ごと）・defs＝いまのプランの定義・today＝配った日に書く字（「12/27」）・places＝全部のワークスペースの数 */
+/** init＝最初の値（状態の入口ごと）・defs＝いまのプランの並び・today＝配った日に書く字（「12/27」）・places＝全部のワークスペースの数 */
 export function useCatalogRows(
   init: OpsCatalogViewProps,
   defs: readonly PlanName[],

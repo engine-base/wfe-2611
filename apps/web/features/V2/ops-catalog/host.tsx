@@ -1,13 +1,14 @@
 "use client";
 // 運営：配るもの の下絵の入れ物（K-2011）。押した結果を持ち、OpsCatalogView に値と口を渡すだけ（views は描くだけ・口は呼ばない）。
-//   持つ物は 5 つに分けてある：テンプレ（use-templates.ts）／表の行と行の操作（use-rows.ts）／「作る」とフックの小窓（use-forms.ts）／スキルのアップロード（use-upload.ts）／
-//   プランの定義（use-plan-edit.ts＝下見の間だけの置き場に書き、支払いの画面の下絵が同じ値を読む）。タブと、フックの一覧の絞り込みの条件はここで持つ（絞る計算は hook-filter.ts）。
+//   持つ物は 4 つに分けてある：テンプレ（use-templates.ts）／表の行と行の操作（use-rows.ts）／「作る」とフックの小窓（use-forms.ts）／スキルのアップロード（use-upload.ts）。
+//   タブと、フックの一覧の絞り込みの条件はここで持つ（絞る計算は hook-filter.ts）。
+//   配る先に選べるプランは、「プラン」の画面（下絵 v2-ops-plans）で決めた今の値を読むだけ（features/V2/plans-store.ts の usePlans。ここでは足さない・変えない）。
 //   状態 key ごとの入口（?state=…）は、この入れ物の最初の値を変えた物（開いた所から先は、押して進める）
 import { useState } from "react";
+import { usePlans } from "@/features/V2/plans-store";
 import { HOOK_FILTER_NONE, type HookFilter } from "./hook-filter";
 import type { HookDraft } from "./hooks";
 import { useCatalogForms } from "./use-forms";
-import { useCatalogPlans } from "./use-plan-edit";
 import { useCatalogRows } from "./use-rows";
 import { useCatalogTemplates } from "./use-templates";
 import { useCatalogUpload, type UploadSamples } from "./use-upload";
@@ -32,19 +33,19 @@ export interface OpsCatalogHostProps {
 export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
   const [tab, setTab] = useState<CatalogTab>(init.tab);
   const [hookFilter, setHookFilter] = useState<HookFilter>(init.hookFilter ?? HOOK_FILTER_NONE);
-  const plans = useCatalogPlans(init);
-  const places = plans.plans.reduce((sum, p) => sum + p.places, 0);
-  const rows = useCatalogRows(init, plans.plans, samples.today, places);
-  const forms = useCatalogForms(init, samples.hookDraft, rows, plans.plans, samples.today, places);
-  const upload = useCatalogUpload(init, samples.upload, rows, plans.plans, samples.today);
-  const templates = useCatalogTemplates(init, plans.plans, samples.today);
+  const plans = usePlans(init.plans).plans;
+  const places = plans.reduce((sum, p) => sum + p.places, 0);
+  const rows = useCatalogRows(init, plans, samples.today, places);
+  const forms = useCatalogForms(init, samples.hookDraft, rows, plans, samples.today, places);
+  const upload = useCatalogUpload(init, samples.upload, rows, plans, samples.today);
+  const templates = useCatalogTemplates(init, plans, samples.today);
   return (
     <OpsCatalogView
       {...init}
       {...rows.props}
       {...forms.props}
       {...upload}
-      {...plans.props}
+      plans={plans}
       {...templates.props}
       release={templates.release ?? rows.props.release ?? null}
       onRelease={(id) => {
@@ -59,7 +60,7 @@ export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
       onTab={setTab}
       hookFilter={hookFilter}
       onHookFilter={setHookFilter}
-      onCreate={(t) => (t === "plans" ? plans.add() : t === "templates" ? templates.create() : forms.create(t))}
+      onCreate={(t) => (t === "templates" ? templates.create() : forms.create(t))}
     />
   );
 }

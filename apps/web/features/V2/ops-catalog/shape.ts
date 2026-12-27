@@ -11,7 +11,7 @@ export const OUTWARD_CAUTION = "外に出るスキルです。新しい版でも
 /** 版の字（「v6 ・ 12/20」「v3」「v1（下書き）」）の番号。読めなければ 0 */
 export const versionNo = (version: string): number => Number(/v(\d+)/.exec(version)?.[1] ?? "0");
 
-/** 鍵の並び →「無料・チーム・ビジネス」の形の字（名前は「プランの定義」のとおり） */
+/** 鍵の並び →「無料・チーム・ビジネス」の形の字（名前は「プラン」の画面で決めたとおり） */
 export const planNamesOf = (defs: readonly PlanName[], keys: readonly PlanKey[]): string =>
   keys.map((k) => defs.find((d) => d.key === k)?.name ?? k).join("・");
 

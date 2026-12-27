@@ -1,22 +1,21 @@
 // 運営：配るもの の仮の値（K-2011）。プランは今の運営の画面と同じ 無料 21・チーム 19・ビジネス 8（合わせて 48 のワークスペース）。
 //   プランの名前・値段・上限は features/V2/plans-sample.ts の 1 つの見本から読む（支払いの画面と同じ並び）。値段は仮（無料 ¥0・チーム ¥15,000・ビジネス ¥40,000）。使っている数は、配るプランのワークスペースの数を超えない
-//   スキルは 8 つ（配っている 5・止まっている 1・下書き 1・止めた 1）。プランの定義の「スキル」の数は、配っているスキル（止まっている 1 つも数える）の配るプランと合う（無料 5・チーム 6・ビジネス 6）
+//   スキルは 8 つ（配っている 5・止まっている 1・下書き 1・止めた 1）。プランの見本の「スキル」の数は、配っているスキル（止まっている 1 つも数える）の配るプランと合う（無料 5・チーム 6・ビジネス 6）
 //   止まっているスキル（台帳に入れる）は運営が直して版を出す。ユーザーの側に直す画面は無い（決める人 2026-12-27）
 import type {
   CatalogAbility,
   CatalogHook,
-  CatalogPlan,
   CatalogSkill,
   HookDraft,
   HookPlace,
   OpsCatalogViewProps,
   PlanKey,
 } from "./views";
-import { PLAN_DEFS, planNames } from "@/features/V2/plans-sample";
+import { PLAN_DEFS, planNames, type PlanDef } from "@/features/V2/plans-sample";
+import { mockHref } from "@/features/V2/soon";
 import { blankCreate } from "./forms";
 import { HOOK_FILTER_NONE } from "./hook-filter";
 import type { OpsCatalogHostSamples } from "./host";
-import { blankPlanDraft, draftOfPlan } from "./plan-form";
 import { OUTWARD_CAUTION } from "./shape";
 import { TEMPLATE_FILTER_NONE, blankTemplateForm, formOfTemplate } from "./template";
 import { TEMPLATES } from "./template-sample";
@@ -395,8 +394,8 @@ const SKILLS: readonly CatalogSkill[] = [
   },
 ];
 
-/** プランの定義は、支払いの画面と同じ 1 つの見本（features/V2/plans-sample.ts）から読む */
-const PLANS: readonly CatalogPlan[] = PLAN_DEFS;
+/** 配る先に選べるプランは、運営の「プラン」の画面・支払いの画面と同じ 1 つの見本（features/V2/plans-sample.ts）から読む */
+const PLANS: readonly PlanDef[] = PLAN_DEFS;
 
 export const OPS_CATALOG: OpsCatalogViewProps = {
   tab: "abilities",
@@ -406,8 +405,7 @@ export const OPS_CATALOG: OpsCatalogViewProps = {
   templates: TEMPLATES,
   skills: SKILLS,
   plans: PLANS,
-  planVersion: "v1 ・ 11/01",
-  plansHref: "/ops/skills/plans",
+  plansHref: mockHref("ops-plans"),
 };
 
 const OUTWARD = OUTWARD_CAUTION;
@@ -428,13 +426,6 @@ export const OPS_CATALOG_ABILITY_BROKEN: OpsCatalogViewProps = { ...OPS_CATALOG,
 export const OPS_CATALOG_ABILITY_RELEASE: OpsCatalogViewProps = {
   ...OPS_CATALOG,
   release: { name: "請求書を作る", from: "v4", to: "v5", to_plans: "全部のプラン", using: 38, outward: OUTWARD },
-};
-
-/** プランの定義で、いまのおすすめ（チーム）でないプラン（ビジネス）の「おすすめにする」を押した：確かめの小窓 */
-export const OPS_CATALOG_PLAN_RECOMMEND: OpsCatalogViewProps = {
-  ...OPS_CATALOG,
-  tab: "plans",
-  recommendAsk: PLANS.find((p) => !p.recommended && p.key !== "free")?.key ?? null,
 };
 
 /** 今日（配った日・作った日に書く字）。支払いの画面の下絵と同じ 2026/12/27 */
@@ -512,19 +503,6 @@ export const OPS_CATALOG_ABILITY_NEW: OpsCatalogViewProps = {
 /** スキル「メールを送る」を止める確かめ */
 export const OPS_CATALOG_ABILITY_STOP: OpsCatalogViewProps = { ...OPS_CATALOG, stopAsk: "mail-send" };
 
-/** 「プランを足す」の小窓（何も入れていない・元にするプランはいまのおすすめ） */
-export const OPS_CATALOG_PLAN_NEW: OpsCatalogViewProps = {
-  ...OPS_CATALOG,
-  tab: "plans",
-  planDraft: blankPlanDraft(PLANS),
-};
-/** プランの行の「直す」の小窓（チームの名前と月の値段） */
-export const OPS_CATALOG_PLAN_EDIT: OpsCatalogViewProps = {
-  ...OPS_CATALOG,
-  tab: "plans",
-  planDraft: PLANS.slice(1, 2).map(draftOfPlan)[0] ?? null,
-};
-
 const TEMPLATE_TAB: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "templates" };
 /** テンプレの 1 行を開いた：請求書（PDF）の実物の見た目 */
 export const OPS_CATALOG_TEMPLATE_OPEN: OpsCatalogViewProps = { ...TEMPLATE_TAB, openTemplate: "t1" };
@@ -585,11 +563,10 @@ export const OPS_CATALOG_HOOKS_NONE: OpsCatalogViewProps = {
 /** 「フックを足す」の小窓を開いた */
 export const OPS_CATALOG_HOOK_NEW: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "hooks", hookNew: HOOK_DRAFT };
 
-/** まだ何も配っていない：運営のフックとプランの定義だけが最初から在る */
+/** まだ何も配っていない：運営のフックだけが最初から在る */
 export const OPS_CATALOG_EMPTY: OpsCatalogViewProps = {
   ...OPS_CATALOG,
   abilities: [],
   templates: [],
   skills: [],
-  plans: PLANS.map((p) => ({ ...p, gives: "まだ無い" })),
 };

@@ -1,6 +1,7 @@
 "use client";
 // 運営：配るもの /ops/catalog（K-2011・D-027・D-037・D-026・D-076.10・D-077.5）。見た目だけ（値は props・口は呼ばない）
-//   運営が配る スキル・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。プランの定義もここで見る。
+//   運営が配る スキル・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。
+//   プランそのもの（名前・値段・上限・おすすめ）はここには置かない（決める人 2026-12-27「プランは配るものではない」）。決めるのは「プラン」の画面（下絵 v2-ops-plans）で、ここはそのプランの中から配る先を選ぶだけ。
 //   フック＝仕組みで止める物（実行させない・実行の前に人の承認が要る・決まった時間は外に出さない）。かけるのは運営だけ。
 //   前の「ルール」のタブを作り替えた（決める人 2026-12-27：言葉のルールは置かない。表と「フックを足す」の小窓は hooks.tsx）。
 //   スキル＝利用者が自分のAIでチケットに対して実行できる事。運営が管理して配る（表と行の中身は abilities.tsx）。
@@ -8,9 +9,10 @@
 //   タブを開いた頭に、そのタブが何で・誰が何のために使うかを 1 行で出す（決める人 2026-12-27「そもそもこれ見えないんだけど」。重なって見える物は違いも書く）。
 //   頭のボタンと行の操作は、押すと小窓が開き、決めると表の行が替わる（値と小窓は入れ物 host.tsx が持つ・ここは描くだけ）。
 //   テンプレは形式（書類・メールの文・表・スライド・PDF など）を持ち、行を押すと実物の見た目が小窓に開く。そこから「直す」「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx）。
-//   スキルは「スキルをアップロード」でも入れられる（upload.tsx）。プランは「プランを足す」・行の「直す」「おすすめにする」（plans.tsx）。
+//   スキルは「スキルをアップロード」でも入れられる（upload.tsx）。
 //   くり返すチケットのひな形は置かない（決める人 2026-12-27：くり返すか・いつくり返すかは、チケットの詳細の中で決める）。
-//   5 つの種類はどれも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。スキルも同じ表で出す
+//   タブは 4 つ（スキル・フック・テンプレ・目標スキル）。どれも今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表）：
+//   スキルと目標スキルは features/V2/ops-list.tsx の OpsList、条件を重ねて絞るフックとテンプレは同じ札と欄の filter-list.tsx
 import { Plus, Upload } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Button, Callout, Confirm } from "@/components/k";
@@ -27,27 +29,25 @@ import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
 import { CreateDialog } from "./create";
 import { type CreateDraft, type CreateErrors } from "./forms";
 import { type HookDraftErrors } from "./hooks";
-import { type PlanDraft, type PlanDraftErrors } from "./plan-form";
 import { TEMPLATE_FILTER_NONE, type CatalogTemplate, type TemplateFilter } from "./template";
 import { type TemplateForm, type TemplateFormErrors } from "./template";
 import { TemplateDialog } from "./template-detail";
 import { TemplateFormDialog } from "./template-form";
 import { TemplatePanel } from "./templates";
-import { PlanDialog, RecommendConfirm, planColumns, type CatalogPlan } from "./plans";
 import { type UploadHow, type UploadState } from "./upload";
 import { UploadDialog } from "./upload-dialog";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
+import { type PlanDef } from "@/features/V2/plans-sample";
 import { Inline, Note, Stack } from "@/features/V2/parts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 
 export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
 export type { CatalogHook, HookAction, HookDraft, HookScope, HookState } from "./hooks";
 export type { HookFilter, HookPlace } from "./hook-filter";
-export type { CatalogPlan } from "./plans";
 export type { CatalogTemplate } from "./template";
 
 /** abilities＝スキル（自分のAIがチケットに対して実行できる事）／hooks＝フック（仕組みで止める物）／skills＝目標スキル（目標の立て方の型） */
-export type CatalogTab = "abilities" | "hooks" | "templates" | "skills" | "plans";
+export type CatalogTab = "abilities" | "hooks" | "templates" | "skills";
 
 export interface CatalogSkill {
   id: string;
@@ -110,16 +110,6 @@ export interface CatalogDialogProps {
   onTemplateFormClose?: () => void;
   /** 状態の入口だけが使う：版を配る確かめを開いているテンプレの id */
   releaseTemplate?: string | null;
-  /** 「プランを足す」「直す」の小窓 */
-  planDraft?: PlanDraft | null;
-  planErrors?: PlanDraftErrors;
-  onPlanEdit?: (plan: PlanKey) => void;
-  onPlanChange?: (next: PlanDraft) => void;
-  onPlanSave?: () => void;
-  onPlanClose?: () => void;
-  /** 下見の間だけ：足した・直したプランをこの端末に置いている（真なら「見本の値に戻す」を出す） */
-  plansStored?: boolean;
-  onPlansReset?: () => void;
 }
 export interface OpsCatalogViewProps extends CatalogDialogProps {
   tab: CatalogTab;
@@ -135,13 +125,10 @@ export interface OpsCatalogViewProps extends CatalogDialogProps {
   hookNew?: HookDraft | null;
   templates: readonly CatalogTemplate[];
   skills: readonly CatalogSkill[];
-  plans: readonly CatalogPlan[];
-  /** プランの定義の版（「v1 ・ 11/01」） */
-  planVersion: string;
-  /** プランを変える案を作る画面の道（配るもの › プラン） */
+  /** 配る先に選べるプラン（「プラン」の画面で決めた並びと名前。下見の間は features/V2/plans-store.ts の置き場から読む） */
+  plans: readonly PlanDef[];
+  /** 「プラン」の画面の道（下絵 v2-ops-plans） */
   plansHref: string;
-  /** 「おすすめにする」の確かめの小窓：おすすめにしようとしているプランの鍵（開いているときだけ持つ） */
-  recommendAsk?: PlanKey | null;
   /** 版を出す確かめの小窓（開いているときだけ中身を持つ） */
   release?: ReleaseDraft | null;
   /** 中身を開いているスキルの id（開いていなければ持たない） */
@@ -158,10 +145,6 @@ export interface OpsCatalogViewProps extends CatalogDialogProps {
   onHookToggle?: (id: string, on: boolean) => void;
   onHookNewSave?: () => void;
   onHookNewClose?: () => void;
-  /** プランの行の「おすすめにする」を押したとき（確かめの小窓を開く） */
-  onRecommend?: (plan: PlanKey) => void;
-  onRecommendConfirm?: () => void;
-  onRecommendClose?: () => void;
 }
 
 const noop = () => undefined;
@@ -171,10 +154,9 @@ const CREATE_LABEL: Record<CatalogTab, string> = {
   hooks: "フックを足す",
   templates: "テンプレを作る",
   skills: "目標スキルを作る",
-  plans: "プランを足す",
 };
 
-/** 配るプランの札。並びと名前は「プランの定義」のとおり */
+/** 配るプランの札。並びと名前は「プラン」の画面で決めたとおり */
 function PlanBadges({ plans, defs }: { plans: readonly PlanKey[]; defs: readonly PlanName[] }) {
   return (
     <Inline>
@@ -216,7 +198,7 @@ function releaseColumn<R extends { id: string; name: string }>(acts: Acts): Resp
   };
 }
 
-/** 配るプランで絞る札（「プランの定義」の並びのとおり）。配るプランを持つ行の表で同じ */
+/** 配るプランで絞る札（「プラン」の画面で決めた並びのとおり）。配るプランを持つ行の表で同じ */
 function planFilters<R extends { plans: readonly PlanKey[] }>(defs: readonly PlanName[]): OpsFilter<R>[] {
   return defs.map((d) => ({ key: d.key, label: d.name, test: (r: R) => r.plans.includes(d.key) }));
 }
@@ -327,7 +309,7 @@ function StopConfirm({ p }: { p: OpsCatalogViewProps }) {
   );
 }
 
-/** 入れて決める小窓（フック・作る・アップロード・プラン）。開いている物だけを出す */
+/** 入れて決める小窓（フック・作る・アップロード・テンプレ）。開いている物だけを出す */
 function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
   const same = p.upload?.read ? p.abilities.find((a) => a.name === p.upload?.read?.name) : undefined;
   return (
@@ -373,16 +355,6 @@ function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
           onClose={p.onTemplateFormClose}
         />
       ) : null}
-      {p.planDraft ? (
-        <PlanDialog
-          draft={p.planDraft}
-          errors={p.planErrors}
-          plans={p.plans}
-          onChange={p.onPlanChange}
-          onSave={p.onPlanSave}
-          onClose={p.onPlanClose}
-        />
-      ) : null}
     </>
   );
 }
@@ -406,7 +378,15 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
       <PageHeader
         id="ops-catalog-title"
         title="配るもの"
-        sub="運営が配るものの版を出し、どのプランに配るかを決める所です。全部のワークスペースに効きます"
+        sub={
+          <>
+            {
+              "運営が配るもの（スキル・フック・テンプレ）の版を出し、どのプランのワークスペースに配るかを選ぶ所です。全部のワークスペースに効きます。プランそのもの（名前・値段・上限・おすすめ）は "
+            }
+            <TextLink href={p.plansHref}>プラン</TextLink>
+            {" の画面で決めます。"}
+          </>
+        }
         actions={
           <HeadActs>
             {p.tab === "abilities" ? (
@@ -497,41 +477,6 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                   />
                 ),
               },
-              {
-                value: "plans",
-                label: `プランの定義 ${p.plans.length}`,
-                panel: (
-                  <TablePanel
-                    caption="プランの定義"
-                    name="plans"
-                    find="プラン・配るもので探す"
-                    text={(r) => `${r.name} ${r.price} ${r.gives}`}
-                    empty="プランがありません"
-                    lead={
-                      <>
-                        {
-                          "プランごとの値段・上限・配るものです。運営が決め、ここで足した・直した・おすすめにしたプランが、利用者の「支払い方法を登録する」画面のプランの並びにそのまま出ます（おすすめは 1 つだけで、札「おすすめ」が付き最初から選ばれます）。"
-                        }
-                        {`いまの版は ${p.planVersion}。上限と配るものを変えるときは `}
-                        <TextLink href={p.plansHref}>プランを変える案を作る</TextLink>
-                        {" から（案を作る人と決める人を分けます）。"}
-                        {p.plansStored ? (
-                          <>
-                            {" 下見の間だけ、足した・直したプランをこの端末に置いています。 "}
-                            <Button size="sm" variant="outlined" onClick={() => p.onPlansReset?.()}>
-                              見本の値に戻す
-                            </Button>
-                          </>
-                        ) : null}
-                      </>
-                    }
-                    foot="プランは運営が決めます。ワークスペースの中の決まり（誰が作れるか・承認が要るか）は、そのワークスペースの管理者が決めます。"
-                    columns={planColumns({ onRecommend: p.onRecommend, onPlanEdit: p.onPlanEdit })}
-                    rows={p.plans}
-                    rowKey={(r) => r.key}
-                  />
-                ),
-              },
             ]}
           />
         </TabsScroll>
@@ -551,12 +496,6 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
       <FormDialogs p={p} />
       <ReleaseConfirm p={p} />
       <StopConfirm p={p} />
-      <RecommendConfirm
-        plans={p.plans}
-        ask={p.recommendAsk ?? null}
-        onConfirm={p.onRecommendConfirm}
-        onClose={p.onRecommendClose}
-      />
     </PageBody>
   );
 }
