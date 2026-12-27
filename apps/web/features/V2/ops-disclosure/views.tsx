@@ -4,10 +4,11 @@
 //   新しい版が全社に届くまでの流れも同じ表（いつ・誰が・何を・進み）：狭い幅は 1 行 1 枚の組になり、右の列が画面の外に出ない
 import { Plus, Send, Undo2, Upload } from "lucide-react";
 import { Badge, Button, Callout, Empty, PageBody } from "@/components/k";
-import { PageHeader, Section, TextLink } from "@/components/k";
+import { PageHeader, Section } from "@/components/k";
 import { type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { HeadActs } from "@/features/V2/head-acts";
+import { soon } from "@/features/V2/soon";
 import { type StepData } from "@/features/V2/detail";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { ToneBadge } from "@/features/V2/parts";
@@ -48,6 +49,10 @@ export interface OpsDisclosureViewProps {
   subprocessors: readonly SubprocessorRow[];
   /** 新しい版が全社に届くまでの動き（誰が・いつ・何を）。無ければ流れ図を出さない */
   flow?: readonly StepData[];
+  /** 題の帯の「新しい版を出す」・下書きの行の「出す（全社にお知らせ）」を押した時 */
+  onPublish?: () => void;
+  /** 前の版の行の「この版に戻す」を押した時（版の名前） */
+  onRevert?: (version: string) => void;
 }
 
 const STATUS: Record<DisclosureStatus, { label: string; tone: BadgeTone }> = {
@@ -56,7 +61,7 @@ const STATUS: Record<DisclosureStatus, { label: string; tone: BadgeTone }> = {
   old: { label: "前の版", tone: "neutral" },
 };
 
-const VERSION_COLUMNS: RespColumn<DisclosureVersionRow>[] = [
+const versionColumns = (p: OpsDisclosureViewProps): RespColumn<DisclosureVersionRow>[] => [
   { key: "version", header: "版", card: "title", nowrap: true, cell: (r) => r.version },
   { key: "generatedAt", header: "生成", nowrap: true, cell: (r) => r.generatedAt },
   { key: "changed", header: "何が変わった", cell: (r) => r.changed },
@@ -74,13 +79,24 @@ const VERSION_COLUMNS: RespColumn<DisclosureVersionRow>[] = [
     cell: (r) => {
       if (r.status === "draft")
         return (
-          <Button size="sm" icon={<Send size={14} />} aria-label={`${r.version} を出す（全社にお知らせ）`}>
+          <Button
+            size="sm"
+            icon={<Send size={14} />}
+            aria-label={`${r.version} を出す（全社にお知らせ）`}
+            onClick={p.onPublish}
+          >
             出す（全社にお知らせ）
           </Button>
         );
       if (r.status === "old")
         return (
-          <Button variant="ghost" size="sm" icon={<Undo2 size={14} />} aria-label={`${r.version} に戻す`}>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Undo2 size={14} />}
+            aria-label={`${r.version} に戻す`}
+            onClick={() => p.onRevert?.(r.version)}
+          >
             この版に戻す
           </Button>
         );
@@ -137,7 +153,7 @@ export function OpsDisclosureView(p: OpsDisclosureViewProps) {
         sub="会社に見せる開示資料の版を出し、全社に知らせる所です。中身は設計から機械で作り、人が書くのは DPA の雛形だけです。"
         actions={
           <HeadActs>
-            <Button icon={<Upload size={14} />} disabled={!p.hasDiff}>
+            <Button icon={<Upload size={14} />} disabled={!p.hasDiff} onClick={p.onPublish}>
               新しい版を出す
             </Button>
           </HeadActs>
@@ -146,8 +162,8 @@ export function OpsDisclosureView(p: OpsDisclosureViewProps) {
       <Section title="開示資料の版">
         {p.versions.length === 0 ? (
           <Empty title="まだ版がありません">
-            「新しい版を出す」を押すと、設計から第 1 版を作ります。出すと全社にお知らせが出て、会社の
-            <TextLink href="/security/disclosure">開示資料</TextLink>の画面と PDF に載ります。
+            「新しい版を出す」を押すと、設計から第 1 版を作ります。出すと全社にお知らせが出て、会社の開示資料の画面と
+            PDF に載ります。
           </Empty>
         ) : (
           <Stack>
@@ -170,7 +186,7 @@ export function OpsDisclosureView(p: OpsDisclosureViewProps) {
               stack="wide"
               caption="開示資料の版"
               name="versions"
-              columns={VERSION_COLUMNS}
+              columns={versionColumns(p)}
               rows={p.versions}
               rowKey={(r) => r.version}
               filters={VERSION_FILTERS}
@@ -196,7 +212,8 @@ export function OpsDisclosureView(p: OpsDisclosureViewProps) {
           )}
           <Note>締結は会社ごとに、問い合わせから受けます。</Note>
           <div>
-            <Button variant="outlined" icon={<Upload size={14} />}>
+            {/* PDF を選んで置く小窓はまだ無い（準備中の形） */}
+            <Button variant="outlined" icon={<Upload size={14} />} {...soon(p.dpa ? "雛形を差し替える" : "雛形を置く")}>
               {p.dpa ? "雛形を差し替える" : "雛形を置く"}
             </Button>
           </div>
@@ -222,7 +239,8 @@ export function OpsDisclosureView(p: OpsDisclosureViewProps) {
           )}
           <Note>足す・変えるときは、有効になる 30 日前に全社へお知らせします。</Note>
           <div>
-            <Button variant="outlined" icon={<Plus size={14} />}>
+            {/* 足す欄（会社・目的・所在・扱うデータ・有効になる日）の小窓はまだ無い（準備中の形） */}
+            <Button variant="outlined" icon={<Plus size={14} />} {...soon("サブプロセッサを足す")}>
               サブプロセッサを足す
             </Button>
           </div>
