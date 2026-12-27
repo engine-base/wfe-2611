@@ -2916,8 +2916,6 @@ components:
           type: string
           format: uuid
           nullable: true
-        provider:
-          type: string
         scope_id:
           type: string
           format: uuid
@@ -8382,8 +8380,7 @@ components:
           format: uuid
           nullable: true
         sort_no: &id773
-          type: integer
-          nullable: true
+          type: string
         id:
           type: string
           format: uuid

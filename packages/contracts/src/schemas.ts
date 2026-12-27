@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml components）。手で直さない。openapi:beda053a8704e6c8
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml components）。手で直さない。openapi:d773d8395ca41ecd
 import { z } from "zod";
 
 export const Tenants = z.strictObject({
@@ -1066,7 +1066,6 @@ export const Conversations = z.strictObject({
   created_at: z.iso.datetime({ offset: true }).optional(),
   updated_at: z.iso.datetime({ offset: true }).optional(),
   created_by: z.uuid().nullable().optional(),
-  provider: z.string().optional(),
   scope_id: z.uuid().optional(),
   updated_by: z.uuid().nullable().optional(),
 });
@@ -3048,7 +3047,7 @@ export const TestSpecs = z.strictObject({
   checked_basis: z.string().nullable().optional(),
   source: z.string().optional(),
   source_ref_id: z.uuid().nullable().optional(),
-  sort_no: z.number().int().nullable().optional(),
+  sort_no: z.string().optional(),
   id: z.uuid(),
   tenant_id: z.uuid().optional(),
   created_at: z.iso.datetime({ offset: true }).optional(),
@@ -3070,7 +3069,7 @@ export const TestSpecsInput = z.strictObject({
   checked_basis: z.string().nullable().optional(),
   source: z.string().optional(),
   source_ref_id: z.uuid().nullable().optional(),
-  sort_no: z.number().int().nullable().optional(),
+  sort_no: z.string().optional(),
 });
 export const Checks = z.strictObject({
   ticket_id: z.uuid().optional(),
