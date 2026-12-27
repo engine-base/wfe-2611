@@ -3,6 +3,7 @@
 //   承認の中身：種類・宛先・期限・作った AI・使ったスキル・経路 → 本文全部 → 自分のAIの確認メモ → この件の動き（誰が何をしたか）。押す物（承認して送る／直してから送る／自分のAIに戻す）は下の端
 //   タスクの中身：次の一手 → 状態・担当・期限 → つながる目標と進み・見込みと実績（1 つの区画に横並び）→ 子タスク → この件の動き。押す物（終わりにする／引き継いでもらう／明日へ）は下の端。
 //   使うスキルが止まっている時だけ、頭のすぐ下に知らせを 1 つ出す（直すのは運営・ユーザーが直す画面は無い：決める人 2026-12-27）
+//   運営のフックで止まっている時だけ、同じ置き場に「運営の決まりで止まっています」の知らせを 1 つ出す（フックをかけるのは運営だけ：決める人 2026-12-27）
 //   押す物は 3 つまで（右の箱は一覧より狭い。4 つ並べると 2 段になり、帯が中身に掛かる）
 import { Flame } from "lucide-react";
 import { Avatar, Badge, Callout, ColorTag, Prose } from "@/components/k";
@@ -48,6 +49,11 @@ export function TaskDetail({ aiName, d }: { aiName: string; d: TaskDetailData })
       {d.stopped ? (
         <Callout tone="warn" title="このスキルは止まっています">
           {d.stopped}
+        </Callout>
+      ) : null}
+      {d.hooked ? (
+        <Callout tone="warn" title={`運営の決まりで止まっています（${d.hooked.why}）`}>
+          {d.hooked.next}
         </Callout>
       ) : null}
       <DetailSection title={d.factsTitle ?? "この件について"}>

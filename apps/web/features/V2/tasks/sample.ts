@@ -259,6 +259,43 @@ export const DETAIL_STOPPED: TaskDetailData = {
   ],
 };
 
+/** 運営のフック（22:00〜7:00 は外に出さない）で待っている行に付ける札 */
+export const G_AI_HOOKED: TaskGroupData = {
+  ...G_AI,
+  rows: AI_ROWS.map((r) => ({
+    ...r,
+    selected: r.id === "a2",
+    ...(r.id === "a2" ? { tag: { label: "運営の決まりで待っている", tone: "warning" as const } } : {}),
+  })),
+};
+
+/** 運営のフックで止まっている 1 件（セイコー 着手金の請求書：承認は済んだが、夜なので朝まで外に出さない） */
+export const DETAIL_HOOKED: TaskDetailData = {
+  number: "EG-141",
+  tags: [
+    { label: "タスク", tone: "neutral" },
+    { label: "運営の決まりで待っている", tone: "warning" },
+  ],
+  title: "セイコー 着手金の請求書",
+  ask: "7:00 になったら、高本のAIが続きを実行します。あなたがすることはありません。",
+  hooked: { why: "22:00〜7:00 は外に出しません", next: "7:00 に続きを実行します。" },
+  factsTitle: "状態と担当",
+  facts: [
+    { k: "状態", v: "実行中", stage: RUNNING },
+    { k: "担当", v: "高本のAI", person: "高本のAI" },
+    { k: "使うスキル", v: "請求書を作る" },
+    { k: "止まった時", v: "昨日 22:40" },
+  ],
+  acts: [{ label: "高本のAIの動きを見る", variant: "outlined", href: "/ai" }],
+  now: "Kaname · 7:00 まで待っている",
+  log: [
+    { at: "昨日 22:10", who: "高本のAI", what: "請求書を作って承認待ちに出した" },
+    { at: "昨日 22:40", who: "あなた", what: "承認した" },
+    { at: "昨日 22:40", who: "Kaname", what: "運営の決まり（22:00〜7:00 は外に出さない）で止めた", mark: "now" },
+    { at: "7:00", who: "高本のAI", what: "請求書を相手に出す", mark: "wait" },
+  ],
+};
+
 /** 選んだ 1 件の下の押す物。右の箱の幅（幅 1280 で約 430）に 1 段で収まる数にする（高本のAIに頼むのは、子タスクの「高本のAIに分けてもらう」から） */
 export const TASK_ACTS: readonly ActData[] = [
   { label: "終わりにする", variant: "primary" },

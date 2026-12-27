@@ -91,6 +91,8 @@ export interface TaskDetailData {
   ask?: string;
   /** この件で使うスキルが止まっている時の知らせ（直すのは運営。止まっている時だけ出す） */
   stopped?: string;
+  /** 運営のフック（仕組みで止める物）で止まっている時の知らせ。why＝止まった訳（「22:00〜7:00 は外に出しません」）・next＝この後どうなるか。フックで止まった時だけ出す */
+  hooked?: { why: string; next: string };
   /** 名前と値の並びの題（例「宛先と期限」） */
   factsTitle?: string;
   facts: readonly TaskFactData[];

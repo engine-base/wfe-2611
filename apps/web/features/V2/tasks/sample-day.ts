@@ -4,8 +4,8 @@ import type { LetterData } from "./day";
 import type { TasksDigestViewProps } from "./others";
 import type { ActData, TaskColData, TaskDetailData } from "./rows";
 import type { TaskGroupData, TaskRowData } from "./rows";
-import { AI_NAME, BOARD, DETAIL_STOPPED, DETAIL_TASK, GANTT } from "./sample";
-import { G_AI, G_AI_STOPPED, G_DONE, G_TODAY } from "./sample";
+import { AI_NAME, BOARD, DETAIL_HOOKED, DETAIL_STOPPED, DETAIL_TASK, GANTT } from "./sample";
+import { G_AI, G_AI_HOOKED, G_AI_STOPPED, G_DONE, G_TODAY } from "./sample";
 import { GROUPS_FINISHED, NAV, TODAY_ROWS } from "./sample";
 import { LANE_DONE, LANE_TODO, SOICO_ROW, TASK_ACTS, TASK_SUB } from "./sample";
 import { ADD, HANDOVER } from "./sample-more";
@@ -324,6 +324,15 @@ export const TASKS_STOPPED: TasksViewProps = {
   ...narrow("stopped", "stopped-detail"),
 };
 export const TASKS_STOPPED_DETAIL: TasksViewProps = { ...TASKS_STOPPED, mview: "detail" };
+
+/** 運営のフックで止まっている 1 件を開いた（右の詳細に「運営の決まりで止まっています」）。スマホ幅でも中身を開いた形 */
+export const TASKS_HOOKED: TasksViewProps = {
+  ...TASKS,
+  groups: [unpick(G_TODAY), G_WAIT, G_AI_HOOKED, G_DONE],
+  detail: DETAIL_HOOKED,
+  mview: "detail",
+  backHref: "?state=default",
+};
 
 export const TASKS_ADD: TasksViewProps = { ...TASKS, add: ADD };
 export const TASKS_HANDOVER: TasksViewProps = { ...TASKS, handover: HANDOVER };
