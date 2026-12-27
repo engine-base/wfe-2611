@@ -19,6 +19,16 @@ export interface AccountCloseViewProps {
   typed: string;
   /** 見る権限が無い役 */
   denied?: boolean;
+  /** 1 段目の「やめる」の行き先（ワークスペースの管理の最初の画面） */
+  cancelHref?: string;
+  /** 「退会の手続きへ進む」を押した時（名前を入れる小窓を開く） */
+  onNext?: () => void;
+  /** 小窓の「やめる」・×・Esc（小窓を閉じて 1 段目へ戻る） */
+  onBack?: () => void;
+  /** 名前の欄の字が変わった時 */
+  onTyped?: (typed: string) => void;
+  /** 小窓の「退会する」を押した時（名前が合った時だけ押せる） */
+  onClose?: () => void;
 }
 
 const CLOSE_TITLE = "v2-account-close-title";
@@ -28,17 +38,22 @@ const STEPS: readonly string[] = ["確かめる", "ワークスペースの名�
 const STEP_AT: Record<CloseStep, number> = { check: 0, confirm: 1, done: 2 };
 
 /** 2 段目：ワークスペースの名前を入れて確かめる小窓。名前が合うまで、退会するボタンは押せない */
-function ConfirmDialog({ workspace, typed }: { workspace: string; typed: string }) {
+function ConfirmDialog({ workspace, typed, onBack, onTyped, onClose }: AccountCloseViewProps) {
   const matched = typed === workspace;
   return (
     <Dialog
       open
+      onOpenChange={(o) => {
+        if (!o) onBack?.();
+      }}
       title="退会する"
       subtitle={`${workspace} を退会する`}
       actions={
         <>
-          <Button variant="outlined">やめる</Button>
-          <Button variant="danger" disabled={!matched}>
+          <Button variant="outlined" onClick={onBack}>
+            やめる
+          </Button>
+          <Button variant="danger" disabled={!matched} onClick={onClose}>
             退会する
           </Button>
         </>
@@ -50,7 +65,8 @@ function ConfirmDialog({ workspace, typed }: { workspace: string; typed: string 
           label="確かめのため、ワークスペースの名前を入れてください"
           name="workspace-name"
           placeholder={workspace}
-          defaultValue={typed}
+          value={typed}
+          onChange={(e) => onTyped?.(e.target.value)}
           description={matched ? "名前が合いました" : "名前が合うと押せる"}
         />
       </Stack>
@@ -86,17 +102,23 @@ export function AccountCloseView(p: AccountCloseViewProps) {
               <>
                 <Text>退会すると、このワークスペースのデータは削除されます。削除したデータは元に戻せません。</Text>
                 <Row>
-                  <Button variant="danger" icon={<LogOut size={16} />}>
+                  <Button variant="danger" icon={<LogOut size={16} />} onClick={p.onNext}>
                     退会の手続きへ進む
                   </Button>
-                  <Button variant="ghost">やめる</Button>
+                  {p.cancelHref ? (
+                    <a className="k-btn" data-variant="ghost" data-size="md" href={p.cancelHref}>
+                      やめる
+                    </a>
+                  ) : (
+                    <Button variant="ghost">やめる</Button>
+                  )}
                 </Row>
               </>
             )}
           </Stack>
         </Section>
       </div>
-      {p.step === "confirm" ? <ConfirmDialog workspace={p.workspace} typed={p.typed} /> : null}
+      {p.step === "confirm" ? <ConfirmDialog {...p} /> : null}
     </PageBody>
   );
 }

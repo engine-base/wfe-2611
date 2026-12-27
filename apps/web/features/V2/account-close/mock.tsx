@@ -3,7 +3,7 @@
 import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
 import { CLOSE, CLOSE_DENIED, CLOSE_DONE, CLOSE_FORM, CLOSE_READY } from "./sample";
-import { AccountCloseView } from "./views";
+import { AccountCloseFlow } from "./flow";
 
 export const SCREEN: V2Screen = {
   id: "account-close",
@@ -13,19 +13,23 @@ export const SCREEN: V2Screen = {
     {
       key: "default",
       label: "1 確かめる：退会するとデータは削除されます",
-      render: () => <AccountCloseView {...CLOSE} />,
+      render: () => <AccountCloseFlow key="CLOSE" init={CLOSE} />,
     },
     {
       key: "close",
       label: "2 名前を入れる前（退会するボタンは押せない）",
-      render: () => <AccountCloseView {...CLOSE_FORM} />,
+      render: () => <AccountCloseFlow key="CLOSE_FORM" init={CLOSE_FORM} />,
     },
-    { key: "close-ready", label: "2 名前が合った", render: () => <AccountCloseView {...CLOSE_READY} /> },
-    { key: "done", label: "3 退会した", render: () => <AccountCloseView {...CLOSE_DONE} /> },
+    {
+      key: "close-ready",
+      label: "2 名前が合った",
+      render: () => <AccountCloseFlow key="CLOSE_READY" init={CLOSE_READY} />,
+    },
+    { key: "done", label: "3 退会した", render: () => <AccountCloseFlow key="CLOSE_DONE" init={CLOSE_DONE} /> },
     {
       key: "noaccess",
       label: "見る権限が無い役（メンバー・閲覧のみ）",
-      render: () => <AccountCloseView {...CLOSE_DENIED} />,
+      render: () => <AccountCloseFlow key="CLOSE_DENIED" init={CLOSE_DENIED} />,
     },
   ],
 };
