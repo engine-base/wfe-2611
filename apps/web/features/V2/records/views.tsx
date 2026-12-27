@@ -15,6 +15,7 @@ import { type ColorKey } from "@/components/k";
 import { HeadActs } from "@/features/V2/head-acts";
 import { Kanban, type KanbanCardData } from "@/features/V2/kanban";
 import { Card, Note, Text } from "@/features/V2/parts";
+import { soon } from "@/features/V2/soon";
 import { LIST_ALL, ListBand, ListTable, RowTitle, listNone, useListFilter } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup } from "@/features/V2/list-table";
 import { GroupTag, LedgerNow, setKey, setName } from "./ledgers";
@@ -92,6 +93,18 @@ export interface RecordsViewProps {
   footNote?: string;
   /** 0 件の時の字 */
   empty?: { title: string; text: string };
+  /** 1 件の行き先（無ければ本体の道 /records/<id>） */
+  recordHref?: (id: string) => string;
+  /** 「台帳の形を変える」「まとめて取り込む」の行き先（無ければ本体の道） */
+  ledgerDefHref?: string;
+  importHref?: string;
+  /** 選ぶ箱で台帳を選んだ時（台帳の id） */
+  onSwitch?: (ledgerId: string) => void;
+  /** 選ぶ箱で選べない台帳の id（まだ開けない台帳） */
+  ledgerOff?: readonly string[];
+  /** 自分のAI の案の「配る」「私がやる」を押した時 */
+  onDeal?: () => void;
+  onSelf?: () => void;
 }
 
 const SUB = "グループ（部署）ごとの台帳を工程で追い、止まっているものを見つけて次の一手を配る所です";
@@ -130,12 +143,12 @@ function groupsOf(p: RecordsViewProps): ListGroup<RecordsRow>[] {
 }
 
 /** カンバンのカード（共通のカード）：上の小さい字＝顧客・題名の下の 1 行＝金額・止まっている物は赤い枠と日数の札・右下＝担当 */
-function cardOf(r: RecordsRow): KanbanCardData {
+function cardOf(r: RecordsRow, hrefOf: (id: string) => string): KanbanCardData {
   return {
     id: r.id,
     laneId: r.stage,
     title: r.title,
-    href: `/records/${r.id}`,
+    href: hrefOf(r.id),
     ...(r.sub ? { number: r.sub } : {}),
     ...(r.owner ? { owner: r.owner } : {}),
     ...(r.line ? { line: r.line } : r.amount ? { line: `${r.amount} 円` } : {}),
@@ -145,15 +158,19 @@ function cardOf(r: RecordsRow): KanbanCardData {
   };
 }
 
+/** 1 件の行き先（渡されなければ本体の道） */
+const hrefOfRecord = (p: RecordsViewProps): ((id: string) => string) => p.recordHref ?? ((id) => `/records/${id}`);
+
 /** 表の列：題（下に顧客）・段階（色のタグ）・台帳の形の列・止まっている日数 */
 function colsOf(p: RecordsViewProps): ListColumn<RecordsRow>[] {
+  const hrefOf = hrefOfRecord(p);
   const colorOfStage = (name: string): ColorKey => p.stages.find((s) => s.name === name)?.color ?? "gray";
   return [
     {
       key: "title",
       header: p.ledgerName,
       cell: (r) => (
-        <RowTitle href={`/records/${r.id}`} sub={r.sub}>
+        <RowTitle href={hrefOf(r.id)} sub={r.sub}>
           {r.title}
         </RowTitle>
       ),
@@ -196,7 +213,7 @@ function RecordsBody({ p }: { p: RecordsViewProps }) {
       <Kanban
         label={`${p.ledgerName}のカンバン`}
         lanes={p.stages.map((s) => ({ id: s.name, name: s.name, color: s.color, ...(s.done ? { done: true } : {}) }))}
-        cards={shown.map(cardOf)}
+        cards={shown.map((r) => cardOf(r, hrefOfRecord(p)))}
       />
       <Note>
         列は台帳の形にある段階です。段階の名前と並びは、グループの台帳ごとに違います。列を増やす・減らすのは「台帳の形を変える」から。赤い枠は
@@ -243,8 +260,10 @@ function RecordsBody({ p }: { p: RecordsViewProps }) {
         >
           <Text>{p.stuckAdvice.text}</Text>
           <Row>
-            <Button size="sm">配る</Button>
-            <Button size="sm" variant="ghost">
+            <Button size="sm" onClick={p.onDeal}>
+              配る
+            </Button>
+            <Button size="sm" variant="ghost" onClick={p.onSelf}>
               私がやる
             </Button>
           </Row>
@@ -275,7 +294,11 @@ function LedgerSwitch({ p, sets }: { p: RecordsViewProps; sets: readonly LedgerS
               <GroupTag group={s.group} size="sm" />
             </div>
             {s.ledgers.map((l) => (
-              <MenuItem key={l.id}>
+              <MenuItem
+                key={l.id}
+                {...(p.onSwitch ? { onSelect: () => p.onSwitch?.(l.id) } : {})}
+                {...(p.ledgerOff?.includes(l.id) ? { disabled: true } : {})}
+              >
                 <span className="k-v2rec-pick-name">{l.name}</span>
                 <span className="k-v2rec-pick-count">{`${l.count} 件`}</span>
                 {l.id === p.ledgerId ? <Check size={16} aria-label="いま見ている台帳" /> : null}
@@ -304,8 +327,11 @@ export function RecordsView(p: RecordsViewProps) {
             ) : (
               <LedgerNow group={p.group} name={p.ledgerName} />
             )}
-            {p.canEdit ? <TextLink href="/settings/ledgers">台帳の形を変える</TextLink> : null}
-            {p.canEdit && !isEmpty ? <Button icon={<Plus size={16} />}>{`${p.ledgerName}を足す`}</Button> : null}
+            {p.canEdit ? <TextLink href={p.ledgerDefHref ?? "/settings/ledgers"}>台帳の形を変える</TextLink> : null}
+            {/* 1 件を足す小窓はまだ無い（準備中の形で置く） */}
+            {p.canEdit && !isEmpty ? (
+              <Button icon={<Plus size={16} />} {...soon(`${p.ledgerName}を足す`)}>{`${p.ledgerName}を足す`}</Button>
+            ) : null}
           </HeadActs>
         }
       />
@@ -321,8 +347,11 @@ export function RecordsView(p: RecordsViewProps) {
             action={
               p.canEdit ? (
                 <Row>
-                  <Button icon={<Plus size={16} />}>{`${p.ledgerName}を足す`}</Button>
-                  <TextLink href="/import">まとめて取り込む</TextLink>
+                  <Button
+                    icon={<Plus size={16} />}
+                    {...soon(`${p.ledgerName}を足す`)}
+                  >{`${p.ledgerName}を足す`}</Button>
+                  <TextLink href={p.importHref ?? "/import"}>まとめて取り込む</TextLink>
                 </Row>
               ) : null
             }
