@@ -9,7 +9,7 @@
   "api_built": 333,
   "api_only_later_phase": 20,
   "legacy_routes": 16,
-  "db": 172,
+  "db": 174,
   "ui": 30,
   "packages": 13,
   "errors": 542,
@@ -6495,6 +6495,22 @@
    "boundary": false
   },
   {
+   "table": "ai_link_attempts",
+   "class": "internal",
+   "why": "AI との連携の途中（state・PKCE の verifier・nonce・寿命 10 分）。app スキーマ・アプリの役は直に触れない。関数 app.ai_link_begin が書き、app.ai_link_take が読んで消す（auth-ext の口 /ai-links・K-1950）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "ai_links",
+   "class": "internal",
+   "why": "人ごとの AI との連携（提供元・相手の側の本人の id・預け先の参照。token は置かない）。app スキーマ・アプリの役は直に触れない。関数 app.ai_link_save・app.ai_link_remove・app.ai_link_list が触る（auth-ext の口 /ai-links・K-1950）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "approvals",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
@@ -8832,7 +8848,7 @@
    },
    {
     "name": "OPENAI_SIWC_CLIENT_ID",
-    "what": "発行元（https の URL）"
+    "what": "client ID（申し込みが通ると出る・秘密ではない）"
    },
    {
     "name": "OPENAI_SIWC_REDIRECT_URI",

@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 372（作った 333・後のフェーズの行為だけ 20）・前の道すじ 16・表 172・画面の部品 30・共通の処理 13・エラー 542・部品 85・設定 53
+API 372（作った 333・後のフェーズの行為だけ 20）・前の道すじ 16・表 174・画面の部品 30・共通の処理 13・エラー 542・部品 85・設定 53
 
 ## 共通の処理
 
@@ -64,6 +64,8 @@ API 372（作った 333・後のフェーズの行為だけ 20）・前の道す
 | `abilities` | internal |  |  |  |
 | `account_events` | skeleton | F10,F12 |  | ○ |
 | `action_runs` | skeleton | F5,F7 |  | ○ |
+| `ai_link_attempts` | internal |  |  |  |
+| `ai_links` | internal |  |  |  |
 | `approvals` | skeleton | F5 |  |  |
 | `artifact_versions` | skeleton |  | F4 |  |
 | `artifacts` | skeleton |  | F4 |  |
@@ -607,7 +609,7 @@ API 372（作った 333・後のフェーズの行為だけ 20）・前の道す
 | `KANAME_EDGE_SECRET` | 画面と口の両方のプロジェクトに同じ値をサーバーだけの環境変数で入れる（NEXT_PUBLIC にしない）。空なら写した頭を消すだけ。値は K-263 で入れる |
 | `KANAME_EDGE_ECHO` | 確かめの口 GET /api/edge/echo を開く（1 で開く）。staging の確かめ（scripts/ci/staging_edge_check.py）の間だけ。本番には入れない |
 | `OPENAI_SIWC_ISSUER` | 発行元（https の URL） |
-| `OPENAI_SIWC_CLIENT_ID` | 発行元（https の URL） |
+| `OPENAI_SIWC_CLIENT_ID` | client ID（申し込みが通ると出る・秘密ではない） |
 | `OPENAI_SIWC_REDIRECT_URI` | 許した後に戻る先（画面の URL。発行元に登録した物と完全に同じ） |
 | `OPENAI_SIWC_SCOPES` | 求める許しの範囲（空白区切り・openid を含む。プランを使う範囲の名前は公式の頁で確かめてから入れる） |
 | `BILLING_TERMS` | 請求書の画面の支払い条件（K-958）。空なら「請求書払い ・ 月末締め 翌月 1 日に出す ・ 月末払い」 |
