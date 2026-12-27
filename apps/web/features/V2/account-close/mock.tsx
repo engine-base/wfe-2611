@@ -1,10 +1,8 @@
-// 退会する（ワークスペースを消す）/settings/close の下絵（K-2005）。題とパンくずは左のメニュー「ワークスペースの管理 › 退会する」に合わせる。状態は元の下絵 v1-account-close の 6 つ（依存の確認・休止・退会・退会した・空・AI が止まっている）
-//   ＋今の決めとの違いを見比べる形（持ち出しを出さない・本体の設定と同じ小窓で確かめる）・名前が合った形・見る権限が無い役
+// 退会する（ワークスペースを消す）/settings/close の下絵（K-2005）。題とパンくずは左のメニュー「ワークスペースの管理 › 退会する」に合わせる。
+//   状態は退会の手続きの流れの各段（決める人 2026-12-27：手続きの流れだけ）：最初・名前を入れる前・名前が合った・退会した ＋ 見る権限が無い役
 import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
-import { CLOSE, CLOSE_CLOSING, CLOSE_DENIED, CLOSE_DIALOG } from "./sample";
-import { CLOSE_EMPTY, CLOSE_FORM, CLOSE_NO_EXPORT } from "./sample";
-import { CLOSE_PAUSE, CLOSE_READY, CLOSE_STOPPED } from "./sample";
+import { CLOSE, CLOSE_DENIED, CLOSE_DONE, CLOSE_FORM, CLOSE_READY } from "./sample";
 import { AccountCloseView } from "./views";
 
 export const SCREEN: V2Screen = {
@@ -14,37 +12,16 @@ export const SCREEN: V2Screen = {
   states: [
     {
       key: "default",
-      label: "消す前の確かめ：何が消えて何が残るか・先に済ませること（先に持ち出す）",
+      label: "1 確かめる：退会するとデータは削除されます",
       render: () => <AccountCloseView {...CLOSE} />,
     },
     {
-      key: "no-export",
-      label: "消す前の確かめ：持ち出しを出さない形（持ち出しを作らない決めのまま）",
-      render: () => <AccountCloseView {...CLOSE_NO_EXPORT} />,
-    },
-    { key: "pause", label: "休止する（消さない）", render: () => <AccountCloseView {...CLOSE_PAUSE} /> },
-    {
       key: "close",
-      label: "消す手続き：名前を打つ前（主ボタンは押せない）",
+      label: "2 名前を入れる前（退会するボタンは押せない）",
       render: () => <AccountCloseView {...CLOSE_FORM} />,
     },
-    { key: "close-ready", label: "消す手続き：名前が合った", render: () => <AccountCloseView {...CLOSE_READY} /> },
-    {
-      key: "close-dialog",
-      label: "消す手続き：本体の設定と同じ小窓で名前を打つ形",
-      render: () => <AccountCloseView {...CLOSE_DIALOG} />,
-    },
-    {
-      key: "closing",
-      label: "消す手続きを始めた（あと 14 日・取り消せる）",
-      render: () => <AccountCloseView {...CLOSE_CLOSING} />,
-    },
-    {
-      key: "empty",
-      label: "データがまだ無い（先に済ませることが無い）",
-      render: () => <AccountCloseView {...CLOSE_EMPTY} />,
-    },
-    { key: "stopped", label: "AI が止まっている", render: () => <AccountCloseView {...CLOSE_STOPPED} /> },
+    { key: "close-ready", label: "2 名前が合った", render: () => <AccountCloseView {...CLOSE_READY} /> },
+    { key: "done", label: "3 退会した", render: () => <AccountCloseView {...CLOSE_DONE} /> },
     {
       key: "noaccess",
       label: "見る権限が無い役（メンバー・閲覧のみ）",

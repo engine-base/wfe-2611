@@ -1,30 +1,4 @@
-/* ワークスペースを消す（K-2005）。値は正本のトークンだけ */
-.k-v2cls-sub {
-  margin: 0;
-  font-size: var(--k-text-label-md);
-  font-weight: var(--k-fw-label-md);
-  color: var(--k-on-surface-variant);
-}
-.k-v2cls-lines {
-  display: grid;
-  gap: var(--k-s-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--k-text-body);
-  line-height: var(--k-lh-body);
-}
-.k-v2cls-lines li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--k-s-sm);
-  align-items: start;
-  overflow-wrap: anywhere;
-}
-.k-v2cls-lines svg {
-  margin-top: var(--k-s-xs);
-  color: var(--k-on-surface-variant);
-}
+/* 退会する（K-2005）。値は正本のトークンだけ */
 
 /* 頁の最初の区画：区画の見出しは上に余白（28px）を持つ。頁の頭では、題の帯の下の間と重なって約 50px 空くので取らない（2 つ目からの区画はそのまま）。
    箱の中の物どうしの間は、頁の本文の箱の決まり（区画の見出しの余白）に任せる */
