@@ -16,18 +16,18 @@ const CLAUDE_UNLINKED: AiLinkItem = {
 const CHATGPT_UNLINKED: AiLinkItem = {
   id: "chatgpt",
   state: "unlinked",
-  detail: "あなたの ChatGPT のサブスクでログインします",
+  detail: "あなたの ChatGPT のプラン（Plus・Pro）で動きます。インストールは要りません",
 };
 const CHATGPT_WAITING: AiLinkItem = {
   id: "chatgpt",
   state: "waiting",
-  detail: "あなたの ChatGPT のサブスクでログインします",
+  detail: "あなたの ChatGPT のプラン（Plus・Pro）で動きます。インストールは要りません",
   url: "https://example.com/login",
 };
 const CHATGPT_LINKED: AiLinkItem = {
   id: "chatgpt",
   state: "linked",
-  detail: "MacBook Pro ・ 12/27 23:20 に確かめました",
+  detail: "12/27 23:20 に連携しました",
 };
 
 function Frame({ children }: { children: ReactNode }) {

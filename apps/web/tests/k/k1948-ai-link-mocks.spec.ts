@@ -64,7 +64,7 @@ test("K1948-MK-003 下絵 v107-ai-link-done：Claude も ChatGPT も「連携済
   await expect(card(page).getByRole("button")).toHaveCount(0);
 });
 
-test("K1948-MK-004 下絵 v107-ai-link-no-pc：「Claude と連携する」「ChatGPT と連携する」は押せない形で、理由の 1 行がボタンに結ばれている", async ({
+test("K1948-MK-004 下絵 v107-ai-link-no-pc：「Claude と連携する」は押せない形で、理由の 1 行がボタンに結ばれている。「ChatGPT と連携する」は PC が無くても押せる（インストールは要らない）", async ({
   page,
 }) => {
   await state(page, "v107-ai-link-no-pc");
@@ -72,11 +72,13 @@ test("K1948-MK-004 下絵 v107-ai-link-no-pc：「Claude と連携する」「Ch
   await expect(reason).toHaveText("先に「PC と使った量」で、この PC をつないでください");
   const id = await reason.getAttribute("id");
   expect(id).toBeTruthy();
-  for (const name of ["Claude と連携する", "ChatGPT と連携する"]) {
-    const b = card(page).getByRole("button", { name, exact: true });
-    await expectDisabled(b);
-    await expect(b).toHaveAttribute("aria-describedby", id ?? "");
-  }
+  const claude = card(page).getByRole("button", { name: "Claude と連携する", exact: true });
+  await expectDisabled(claude);
+  await expect(claude).toHaveAttribute("aria-describedby", id ?? "");
+  const chatgpt = card(page).getByRole("button", { name: "ChatGPT と連携する", exact: true });
+  await expect(chatgpt).toBeEnabled();
+  await expect(chatgpt).not.toHaveAttribute("aria-describedby", /.+/);
+  await expect(row(page, "chatgpt").getByText("インストールは要りません")).toBeVisible();
 });
 
 test("K1948-MK-005 下絵 v107-ai-link・-waiting 幅 375・1440：頁が横にはみ出さない", async ({ page }) => {

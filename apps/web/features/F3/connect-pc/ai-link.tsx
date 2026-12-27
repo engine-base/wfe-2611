@@ -22,6 +22,8 @@ export interface AiLinkItem {
 }
 
 export const AI_NAME: Readonly<Record<AiId, string>> = { claude: "Claude", chatgpt: "ChatGPT" };
+/** 連携に、つないである PC が要るか。Claude は PC の Claude Code で動く。ChatGPT は公式のログインの口（Sign in with ChatGPT）で連携するので PC は要らない */
+export const AI_NEEDS_PC: Readonly<Record<AiId, boolean>> = { claude: true, chatgpt: false };
 export const AI_LINKED_TEXT = "連携済み";
 export const AI_UNLINKED_TEXT = "まだ連携していません";
 export const AI_WAITING_TEXT = "連携の途中";
@@ -30,7 +32,7 @@ export const AI_SCREEN_NAME = "AI との連携";
 export const AI_ROUTE_TITLE = "AI を動かす場所";
 export const AI_ROUTE_PC_TEXT = "あなたの PC";
 export const AI_ROUTE_NOW_TEXT = "今の動かし方";
-export const AI_ROUTE_DETAIL = "PC が開いている間に動きます。費用は、連携した AI のあなたのサブスクに含まれます";
+export const AI_ROUTE_DETAIL = "Claude は、PC が開いている間に動きます。費用は、あなたの Claude のサブスクに含まれます";
 export const AI_NEED_PC_TEXT = "先に「PC と使った量」で、この PC をつないでください";
 const NEED_PC_ID = "ai-link-need-pc";
 
@@ -42,7 +44,7 @@ const PILL: Readonly<Record<AiLinkState, { text: string; tone: "success" | "neut
 
 export interface AiLinkProps {
   items: readonly AiLinkItem[];
-  /** この PC が Kaname につながっているか。false なら「連携する」は押せない形で、理由を下に出す */
+  /** この PC が Kaname につながっているか。false なら、PC が要る AI（Claude）の「連携する」は押せない形で、理由を下に出す */
   pcReady: boolean;
   onLink?: (id: AiId) => void;
   onCancel?: (id: AiId) => void;
@@ -51,6 +53,7 @@ export interface AiLinkProps {
 function Row({ item, pcReady, onLink, onCancel }: { item: AiLinkItem } & Omit<AiLinkProps, "items">) {
   const name = AI_NAME[item.id];
   const pill = PILL[item.state];
+  const blocked = AI_NEEDS_PC[item.id] && !pcReady;
   return (
     <li className="k-pc-row" data-ai={item.id} data-state={item.state}>
       <div className="k-pc-main">
@@ -83,9 +86,9 @@ function Row({ item, pcReady, onLink, onCancel }: { item: AiLinkItem } & Omit<Ai
         <Button
           className="k-pc-btn"
           data-act="ai-link"
-          disabled={!pcReady}
-          aria-describedby={pcReady ? undefined : NEED_PC_ID}
-          onClick={pcReady ? () => onLink?.(item.id) : undefined}
+          disabled={blocked}
+          aria-describedby={blocked ? NEED_PC_ID : undefined}
+          onClick={blocked ? undefined : () => onLink?.(item.id)}
         >
           {name} と連携する
         </Button>
@@ -111,7 +114,7 @@ export function AiLink({ items, pcReady, onLink, onCancel }: AiLinkProps) {
           <Row key={item.id} item={item} pcReady={pcReady} onLink={onLink} onCancel={onCancel} />
         ))}
       </ul>
-      {pcReady ? null : (
+      {pcReady || !items.some((i) => AI_NEEDS_PC[i.id] && i.state === "unlinked") ? null : (
         <p className="k-pc-add-reason" id={NEED_PC_ID} data-ai-reason>
           {AI_NEED_PC_TEXT}
         </p>
