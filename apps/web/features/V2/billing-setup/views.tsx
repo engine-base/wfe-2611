@@ -6,7 +6,7 @@
 //   その場で持つのは「どちらの支払い方法を選んでいるか」だけ（主ボタンの字が変わる）
 import { useState } from "react";
 import { ArrowRight, CreditCard, FileText } from "lucide-react";
-import { Button, Callout, PageBody, PageHeader, Radio, RadioGroup } from "@/components/k";
+import { Badge, Button, Callout, PageBody, PageHeader, Radio, RadioGroup } from "@/components/k";
 import { Center, KV, Meter, Note, Stack, Steps } from "@/features/V2/parts";
 import "./billing-setup.css";
 
@@ -16,6 +16,8 @@ export interface BillingPlan {
   name: string;
   price: string;
   note: string;
+  /** 運営がおすすめにしたプラン（札「おすすめ」を付け、最初から選んでおく。真は 1 つだけ） */
+  recommended: boolean;
 }
 /** 選ぶ前 */
 export interface BillingChoose {
@@ -65,6 +67,12 @@ function Choose({ lead, phase }: { lead: string; phase: BillingChoose }) {
           {phase.plans.map((pl) => (
             <Radio key={pl.id} value={pl.id} description={pl.note}>
               {pl.name} ・ {pl.price}
+              {pl.recommended ? (
+                <>
+                  {" "}
+                  <Badge tone="success">おすすめ</Badge>
+                </>
+              ) : null}
             </Radio>
           ))}
         </RadioGroup>

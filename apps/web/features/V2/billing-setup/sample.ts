@@ -2,7 +2,7 @@
 //   プランは運営の「プランの定義」と同じ 1 つの見本（features/V2/plans-sample.ts）から読む：運営がプランを足すと、ここにも 1 行増える。
 //   画面にプランの名前・値段を直接書かない。値段は仮。今日は 2026/12/26・次の請求は 2027/1/1
 import type { BillingPlan, BillingSetupViewProps } from "./views";
-import { PLAN_DEFS, planName } from "@/features/V2/plans-sample";
+import { PLAN_DEFS, PLAN_RECOMMENDED, planName } from "@/features/V2/plans-sample";
 
 /** 選べるプラン：運営の「プランの定義」の並びのとおり（数を決め打ちにしない） */
 const PLANS: readonly BillingPlan[] = PLAN_DEFS.map((d) => ({
@@ -10,9 +10,10 @@ const PLANS: readonly BillingPlan[] = PLAN_DEFS.map((d) => ({
   name: d.name,
   price: `${d.price} ／月`,
   note: `${d.people}。税別。上限は「プランと支払い」で見られます`,
+  recommended: d.recommended,
 }));
-/** ENGINE BASE が選んでいるプランの鍵（運営の画面の仮の値と同じ チーム） */
-const CHOSEN = "team";
+/** 最初から選んであるプランの鍵：運営がおすすめにしたプラン（見本の PLAN_RECOMMENDED＝チーム） */
+const CHOSEN = PLAN_RECOMMENDED;
 const CHOSEN_PRICE = PLAN_DEFS.find((d) => d.key === CHOSEN)?.price ?? "";
 /** 「チーム ¥15,000 ／月（税別）」 */
 const CHOSEN_LINE = `${planName(CHOSEN)} ${CHOSEN_PRICE} ／月（税別）`;

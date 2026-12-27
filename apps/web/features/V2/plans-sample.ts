@@ -1,6 +1,8 @@
 // プランの定義の仮の値（K-2010・K-2011）。運営の「配るもの › プランの定義」と、利用者の「支払い方法を登録する」が同じこの並びを読む。
 //   プランを決めるのは運営（D-192.18：運営がプランを足すと 1 行増える）。画面はこの並びを map して出すので、ここに 1 行足せば両方の画面に出る。
 //   名前と鍵は本体と同じ 無料 free・チーム team・ビジネス business（D-125.125・K-958）。値段は仮（税別・月）
+//   おすすめ（決める人 2026-12-27）：運営がおすすめにしたプランは 1 つだけ。鍵を 1 つ PLAN_RECOMMENDED に持ち、各行の印 recommended はそこから作る
+//   （2 つに印が付く形を作れない）。支払いの画面はこの印の行に札「おすすめ」を出して最初から選び、運営の「プランの定義」はこの印を付け替える
 /** プランの 1 行。鍵は機械の鍵（半角の小文字）・名前は画面に出す字 */
 export interface PlanDef {
   key: string;
@@ -16,9 +18,14 @@ export interface PlanDef {
   duties: string;
   runs: string;
   gives: string;
+  /** 運営がおすすめにしたプランか（真は 1 行だけ） */
+  recommended: boolean;
 }
 
-export const PLAN_DEFS: readonly PlanDef[] = [
+/** 運営がおすすめにしているプランの鍵（1 つだけ） */
+export const PLAN_RECOMMENDED = "team";
+
+const PLAN_ROWS: readonly Omit<PlanDef, "recommended">[] = [
   {
     key: "free",
     name: "無料",
@@ -53,6 +60,9 @@ export const PLAN_DEFS: readonly PlanDef[] = [
     gives: "＋ 目標スキル 3 つ全部（スキル「X に投稿する」は止めている）",
   },
 ];
+
+/** プランの定義の並び。おすすめの印は PLAN_RECOMMENDED の 1 行だけに付く */
+export const PLAN_DEFS: readonly PlanDef[] = PLAN_ROWS.map((d) => ({ ...d, recommended: d.key === PLAN_RECOMMENDED }));
 
 /** 鍵からプランの名前（無い鍵はそのまま返す） */
 export function planName(key: string): string {
