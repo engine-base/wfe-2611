@@ -12,6 +12,7 @@ import { PAGE_ERROR } from "@/components/k/error-of";
 import { call, type CallErr } from "@/lib/api/call";
 import { StepUp } from "@/features/F1/security/step-up";
 import { NoticeDialog, PeekBand, PeekDialog, PlanChangeDialog, StopDialog } from "./tenant-dialogs";
+import { usePlanChoices } from "./use-plan-choices";
 import type { TenantActs, TenantStopBand } from "./tenant-frame";
 import {
   canStopNow,
@@ -122,26 +123,6 @@ function useNow(on: boolean): Date {
   return now;
 }
 
-/** 変える先のプランの選び肢（K-1936）：今あるプラン（足したプランも・listOpsPlans）。小窓を開いたときだけ読む。
- *  読めない間・読めなかったときは決まった 3 つ（無料・チーム・ビジネス）を出す（選べない形にしない） */
-function usePlanChoices(on: boolean) {
-  const q = useQuery({
-    queryKey: ["k1936", "plan-choices"],
-    queryFn: async (): Promise<{ value: string; label: string }[]> => {
-      const r = await call("listOpsPlans", { screenId: SCREEN });
-      if (!r.ok) return [];
-      return (r.data as unknown as { plan_key: string; name: string }[]).map((x) => ({
-        value: x.plan_key,
-        label: x.name,
-      }));
-    },
-    enabled: on,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-  return q.data && q.data.length > 0 ? q.data : PLAN_CHOICES;
-}
-
 /** その会社の済みでない問い合わせ（中を見るの理由の選び肢）。小窓を開いたときだけ読む */
 function useInquiries(id: string, on: boolean) {
   return useQuery({
@@ -178,7 +159,8 @@ export function useWsDialogs({ id, ws, caps, reload, replace, onPlanChanged }: W
   const choice =
     peek.choice && reasons.some((o) => o.value === peek.choice) ? peek.choice : (reasons[0]?.value ?? "incident");
   const planAsks = planInquiries(inquiries.data ?? []);
-  const planChoices = usePlanChoices(open === "plan");
+  // 変える先：今あるプラン（足したプランも）。読めない間・読めなかったときは決まった 3 つ（選べない形にしない・K-1936）
+  const planChoices = usePlanChoices(open === "plan", SCREEN) ?? PLAN_CHOICES;
   const planForm: PlanForm = {
     plan: plan.plan,
     inquiry: planAsks.some((o) => o.value === plan.inquiry) ? plan.inquiry : (planAsks[0]?.value ?? ""),
