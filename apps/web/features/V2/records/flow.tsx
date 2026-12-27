@@ -1,24 +1,47 @@
 "use client";
-// 台帳 の下絵の入れ物（K-2004）：いま見ている台帳と、自分のAI の案を配ったかを持つ。views は描くだけ。
+// 台帳 の下絵の入れ物（K-2004）：いま見ている台帳・自分のAI の案を配ったか・「リストを取り込む」の小窓の段を持つ。views は描くだけ。
 //   「台帳を切り替える」の箱で台帳を選ぶと、その台帳（案件・制作の進み・請求）の中身に替わる。見本の無い台帳（問い合わせ）は選べない形。
-//   カード・行の題を押すと台帳の 1 件の下絵へ、「台帳の形を変える」は台帳の形の下絵へ、「まとめて取り込む」は取り込みの下絵へ移る。
+//   カード・行の題を押すと台帳の 1 件の下絵へ、「台帳の形を変える」は台帳の形の下絵へ移る。
+//   「リストを取り込む」→ 小窓（顧客リストを入れる → 入れる台帳を選ぶ〔いま見ている台帳が最初から選ばれている〕→ 台帳の下書き）
+//     →「台帳に入れる」で小窓が閉じ、選んだ台帳に行が増えて知らせが出る（別の台帳を選んだ時は、その台帳に替わる）。やめる・×・Esc は閉じるだけ。
 //   止まっているものの案の「配る」「私がやる」を押すと、案の箱が消えて知らせが出る。
 //   見え方（カンバン／リスト）・絞り込みの札・探す欄は views の中で替わる。状態の入口（?state=…）は、最初の値 init を変えた物
 import { useState } from "react";
 import { notify } from "@/components/k";
 import { mockHref } from "@/features/V2/soon";
-import { RecordsView, type RecordsViewProps } from "./views";
+import { setName } from "./ledgers";
+import { ListImportDialog, type ListImportDraft, type ListImportStep } from "./list-import";
+import { RecordsView, type RecordsRow, type RecordsViewProps } from "./views";
+
+/** 小窓の中の今（開いていない時は undefined） */
+interface ImportNow {
+  step: ListImportStep;
+  picked: boolean;
+  /** 入れる台帳の id */
+  target: string;
+}
 
 export function RecordsFlow({
   init,
   others,
+  listImport,
+  importAt,
 }: {
   init: RecordsViewProps;
   /** 切り替えられる、ほかの台帳の中身（init と同じ台帳は使わない） */
   others: readonly RecordsViewProps[];
+  /** 「リストを取り込む」の見本（自分のAI が読んだ台帳の下書き） */
+  listImport: ListImportDraft;
+  /** 渡すと「リストを取り込む」の小窓を、その段で開いた形 */
+  importAt?: ListImportStep;
 }) {
   const [cur, setCur] = useState<RecordsViewProps>(init);
   const [dealt, setDealt] = useState(false);
+  const [imp, setImp] = useState<ImportNow | undefined>(
+    importAt ? { step: importAt, picked: importAt !== "file", target: init.ledgerId ?? "" } : undefined,
+  );
+  /** 取り込んで増えた行（台帳の id ごと） */
+  const [added, setAdded] = useState<Readonly<Record<string, readonly RecordsRow[]>>>({});
   const pool = [init, ...others.filter((o) => o.ledgerId !== init.ledgerId)];
   const off = (init.ledgerSets ?? [])
     .flatMap((s) => s.ledgers.map((l) => l.id))
@@ -27,24 +50,66 @@ export function RecordsFlow({
     setDealt(true);
     notify(title);
   };
+  const targets = (init.ledgerSets ?? []).flatMap((s) =>
+    s.ledgers.map((l) => ({
+      value: l.id,
+      label: `${setName(s.group)} › ${l.name}`,
+      ...(off.includes(l.id) ? { disabled: true } : {}),
+    })),
+  );
+  const target = pool.find((x) => x.ledgerId === imp?.target);
+  const importDone = (): void => {
+    if (!target?.ledgerId) return;
+    const first = target.stages[0]?.name ?? "";
+    const rows: RecordsRow[] = listImport.rows.map((r) => ({ id: r.id, title: r.title, stage: first, cells: {} }));
+    setAdded({ ...added, [target.ledgerId]: [...rows, ...(added[target.ledgerId] ?? [])] });
+    // 入れた台帳を、箱を閉じた形で出す（別の台帳に入れた時は、その台帳に替わる）
+    setCur(target === init ? { ...init, switchOpen: false } : target);
+    setImp(undefined);
+    notify(`台帳「${target.ledgerName}」に ${rows.length} 件入れました`, {
+      description: `段階は「${first}」です。担当と金額は、1 件ずつ開いて入れます`,
+    });
+  };
   const { stuckAdvice, ...rest } = cur;
+  const extra = added[cur.ledgerId ?? ""] ?? [];
   return (
-    <RecordsView
-      key={cur.ledgerId ?? "one"}
-      {...rest}
-      {...(stuckAdvice && !dealt ? { stuckAdvice } : {})}
-      switchOpen={cur === init && (init.switchOpen ?? false)}
-      recordHref={() => mockHref("record-detail")}
-      ledgerDefHref={mockHref("ledger-def")}
-      importHref={mockHref("import")}
-      ledgerOff={off}
-      onSwitch={(id) => {
-        const next = pool.find((x) => x.ledgerId === id);
-        // 選び直した台帳は、箱を閉じた形で出す（最初の値の「箱を開いた形」は引き継がない）
-        if (next) setCur(next === init ? { ...init, switchOpen: false } : next);
-      }}
-      onDeal={() => done(`${stuckAdvice?.ai ?? "自分のAI"}の案のとおりに配りました`)}
-      onSelf={() => done("あなたのタスクに入れました")}
-    />
+    <>
+      <RecordsView
+        key={cur.ledgerId ?? "one"}
+        {...rest}
+        rows={[...extra, ...cur.rows]}
+        {...(extra.length > 0 ? { summary: `${cur.summary}・取り込んだ ${extra.length} 件` } : {})}
+        {...(stuckAdvice && !dealt ? { stuckAdvice } : {})}
+        switchOpen={cur === init && (init.switchOpen ?? false)}
+        recordHref={() => mockHref("record-detail")}
+        ledgerDefHref={mockHref("ledger-def")}
+        onImport={() => setImp({ step: "file", picked: false, target: cur.ledgerId ?? "" })}
+        ledgerOff={off}
+        onSwitch={(id) => {
+          const next = pool.find((x) => x.ledgerId === id);
+          // 選び直した台帳は、箱を閉じた形で出す（最初の値の「箱を開いた形」は引き継がない）
+          if (next) setCur(next === init ? { ...init, switchOpen: false } : next);
+        }}
+        onDeal={() => done(`${stuckAdvice?.ai ?? "自分のAI"}の案のとおりに配りました`)}
+        onSelf={() => done("あなたのタスクに入れました")}
+      />
+      {imp ? (
+        <ListImportDialog
+          step={imp.step}
+          picked={imp.picked}
+          draft={listImport}
+          targets={targets}
+          target={imp.target}
+          targetName={target?.ledgerName ?? ""}
+          knowledgeHref={mockHref("knowledge-import")}
+          onPick={() => setImp({ ...imp, picked: true })}
+          onUnpick={() => setImp({ ...imp, picked: false })}
+          onTarget={(id) => setImp({ ...imp, target: id })}
+          onStep={(step) => setImp({ ...imp, step })}
+          onClose={() => setImp(undefined)}
+          onDone={importDone}
+        />
+      ) : null}
+    </>
   );
 }

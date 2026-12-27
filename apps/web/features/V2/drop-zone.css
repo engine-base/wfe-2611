@@ -1,0 +1,26 @@
+/* ファイルを落とす所（K-2000・下絵）。ナレッジの「取り込む」と台帳の「リストを取り込む」の小窓が同じ形で使う。値は正本のトークンだけ */
+.k-v2drop {
+  display: grid;
+  gap: var(--k-s-sm);
+  justify-items: center;
+  min-width: 0;
+  padding: var(--k-s-lg) var(--k-s-md);
+  border: var(--k-c-dialog-group-border);
+  border-style: dashed;
+  border-radius: var(--k-r-card);
+  background: var(--k-surface-variant);
+  color: var(--k-on-surface-variant);
+  text-align: center;
+}
+.k-v2drop-title {
+  margin: 0;
+  font-size: var(--k-text-h3);
+  line-height: var(--k-lh-h3);
+  font-weight: var(--k-fw-h3);
+  color: var(--k-on-surface);
+  overflow-wrap: anywhere;
+}
+/* 落とす所の中の押す物：絵・字と同じく真ん中に寄せる（狭い幅で 2 段に折れても左に寄らない） */
+.k-v2drop .k-row {
+  justify-content: center;
+}

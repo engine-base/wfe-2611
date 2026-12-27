@@ -7,7 +7,7 @@
 //   リスト：チケットの一覧と同じ表（features/V2/list-table.tsx）。段階は色のタグ。表の上に検索条件の帯（探す欄・絞り込みの札・段階の札）。
 //   その場の切り替え（探す言葉・札・カンバン／リスト）だけ持つ。
 import { useState } from "react";
-import { Bot, Check, ChevronDown, Plus } from "lucide-react";
+import { Bot, Check, ChevronDown, Plus, Upload } from "lucide-react";
 import { Badge, Button, Callout, ColorTag, Empty, PageBody } from "@/components/k";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/k";
 import { PageHeader, PersonName, Row, Tabs, TextLink } from "@/components/k";
@@ -95,9 +95,10 @@ export interface RecordsViewProps {
   empty?: { title: string; text: string };
   /** 1 件の行き先（無ければ本体の道 /records/<id>） */
   recordHref?: (id: string) => string;
-  /** 「台帳の形を変える」「まとめて取り込む」の行き先（無ければ本体の道） */
+  /** 「台帳の形を変える」の行き先（無ければ本体の道） */
   ledgerDefHref?: string;
-  importHref?: string;
+  /** 「リストを取り込む」を押した時（顧客リストを台帳の下書きにする小窓を開く。小窓は入れ物が持つ） */
+  onImport?: () => void;
   /** 選ぶ箱で台帳を選んだ時（台帳の id） */
   onSwitch?: (ledgerId: string) => void;
   /** 選ぶ箱で選べない台帳の id（まだ開けない台帳） */
@@ -328,6 +329,11 @@ export function RecordsView(p: RecordsViewProps) {
               <LedgerNow group={p.group} name={p.ledgerName} />
             )}
             {p.canEdit ? <TextLink href={p.ledgerDefHref ?? "/settings/ledgers"}>台帳の形を変える</TextLink> : null}
+            {p.canEdit ? (
+              <Button variant="outlined" icon={<Upload size={16} />} onClick={p.onImport}>
+                リストを取り込む
+              </Button>
+            ) : null}
             {/* 1 件を足す小窓はまだ無い（準備中の形で置く） */}
             {p.canEdit && !isEmpty ? (
               <Button icon={<Plus size={16} />} {...soon(`${p.ledgerName}を足す`)}>{`${p.ledgerName}を足す`}</Button>
@@ -351,7 +357,9 @@ export function RecordsView(p: RecordsViewProps) {
                     icon={<Plus size={16} />}
                     {...soon(`${p.ledgerName}を足す`)}
                   >{`${p.ledgerName}を足す`}</Button>
-                  <TextLink href={p.importHref ?? "/import"}>まとめて取り込む</TextLink>
+                  <Button variant="outlined" icon={<Upload size={16} />} onClick={p.onImport}>
+                    リストを取り込む
+                  </Button>
                 </Row>
               ) : null
             }

@@ -3,6 +3,7 @@
 //   台帳はグループ（部署）ごとに持つ：営業＝案件（リード〜失注）・受託開発＝制作の進み（要件〜納品）・経理＝請求（請求前〜入金）・会社の全部＝問い合わせ。
 //     前の 1 本（引合・提案・受注・制作中・納品・請求・入金）を、グループごとの 3 つの台帳に割り直した。受注した 3 件が受託開発の台帳に並ぶ。
 import type { LedgerGroup, LedgerSet } from "./ledgers";
+import type { ListImportDraft } from "./list-import";
 import type { RecordsRow, RecordsStage, RecordsViewProps } from "./views";
 
 const TAKAMOTO = { id: "taka", name: "高本 聖斗" };
@@ -281,4 +282,29 @@ export const EMPTY: RecordsViewProps = {
     title: "まだ案件がありません",
     text: "グループごとの台帳を工程のカンバンか一覧で見て、止まっているものを見つける画面です。最初の 1 件が入るとここに並びます。",
   },
+};
+
+/** 「リストを取り込む」の見本：顧客リスト 8 行を、自分のAI が 6 件の下書きにした（同じ会社の 2 組はまとめる）。取引先の名前は作り物 */
+export const LIST_IMPORT: ListImportDraft = {
+  ai: "高本のAI",
+  file: "顧客リスト_2026.xlsx（8 行）",
+  found: "会社名・担当・電話・最後に連絡した日",
+  rows: [
+    { id: "imp-aoba", title: "あおば製作所", note: "担当 青木様 · 最後に連絡した日 12/10" },
+    { id: "imp-kita", title: "北浜ロジスティクス", note: "担当 北村様 · 最後に連絡した日 12/03（2 行をまとめた）" },
+    { id: "imp-sakura", title: "さくら設計事務所", note: "担当 桜井様 · 最後に連絡した日 11/28" },
+    { id: "imp-daichi", title: "大地フーズ", note: "担当 大野様 · 最後に連絡した日 11/20（2 行をまとめた）" },
+    { id: "imp-hikari", title: "ひかり印刷", note: "担当 光岡様 · 最後に連絡した日 11/12" },
+    { id: "imp-yamato", title: "やまと不動産", note: "担当 大和様 · 最後に連絡した日 10/30" },
+  ],
+  merged: [
+    {
+      id: "m-kita",
+      into: "北浜ロジスティクス",
+      lines: "3 行目「北浜ロジスティクス」と 6 行目「（株）北浜ロジスティクス」",
+    },
+    { id: "m-daichi", into: "大地フーズ", lines: "4 行目「大地フーズ」と 8 行目「大地フーズ株式会社」" },
+  ],
+  aiNote:
+    "顧客リストの 8 行のうち 2 組（4 行）は、同じ会社でした。まとめて 6 件の下書きにする案です。電話番号の全角・半角はそろえます。",
 };
