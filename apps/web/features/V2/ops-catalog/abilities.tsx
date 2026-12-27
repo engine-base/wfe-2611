@@ -7,7 +7,7 @@ import { Badge, Button, Dialog, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { DetailSection, Facts, Paper } from "@/features/V2/detail";
 import { type OpsFilter } from "@/features/V2/ops-list";
-import { Inline, Stack, Text } from "@/features/V2/parts";
+import { Stack, Text } from "@/features/V2/parts";
 
 export type PlanKey = "free" | "team" | "business";
 export const PLAN_ORDER: readonly PlanKey[] = ["free", "team", "business"];
@@ -98,26 +98,16 @@ export function abilityColumns(acts: AbilityActs): RespColumn<CatalogAbility>[] 
       header: "操作",
       card: "action",
       cell: (r) => (
-        <Inline>
-          <Button
-            size="sm"
-            variant="outlined"
-            icon={<Upload size={14} />}
-            aria-label={`${r.name} の新しい版を配る`}
-            onClick={acts.onRelease ? () => acts.onRelease?.(r.id) : noop}
-          >
-            新しい版を配る
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<Eye size={14} />}
-            aria-label={`${r.name} の中身を見る`}
-            onClick={() => acts.onOpen?.(r.id)}
-          >
-            中身
-          </Button>
-        </Inline>
+        // 行の押す物は「中身」だけ（新しい版を配る・止めるは中身の小窓の下。列が多く、右の端が切れていた）
+        <Button
+          size="sm"
+          variant="outlined"
+          icon={<Eye size={14} />}
+          aria-label={`${r.name} の中身を見る`}
+          onClick={() => acts.onOpen?.(r.id)}
+        >
+          中身
+        </Button>
       ),
     },
   ];
