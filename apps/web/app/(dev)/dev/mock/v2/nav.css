@@ -101,17 +101,6 @@
 .k-v2nav-sub .k-v2nav-item {
   min-height: var(--k-c-saved-nav-group-height);
 }
-.k-v2nav-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--k-c-saved-nav-mark-width);
-  height: var(--k-c-saved-nav-mark-height);
-  overflow: hidden;
-  white-space: nowrap;
-  border-radius: var(--k-r-sm);
-  font-size: var(--k-text-label-xs);
-}
 
 /* 畳んだ幅：絵だけ（中の入口・開く／閉じるの印・見出し・名前は出さない。まとまりの絵を押すと、そのまとまりの先頭へ行く） */
 @container (max-width: 120px) {

@@ -1,11 +1,12 @@
-// 下見（/dev/mock/v2）の左のメニューの並び（K-2000）。本番の左のメニュー（lib/nav.ts ← flow.json の navigation）には
-//   まだ無い画面 34 個の入口が 1 本も無いので、下見の中だけ、設計の並びで入口を出す。
-//   並びの出どころ：05_flow/data.py の NAV_SECTIONS（主ナビは 6 本まで・中は第 2 ナビ）＋今の本番の並び（D-127.10・D-128.48）。
+// 下見（/dev/mock/v2）の左のメニューに足す入口の並び（K-2000）。
+//   左のメニューの土台は本番の物そのまま（外枠 Shell が lib/nav.ts ← flow.json の navigation から出す：
+//   「チケットを作る」・チケット・承認待ち・（名前）のAI・ナレッジ・届いた依頼・グループ・ワークスペースの管理）。
+//   ここに並べるのは、v2 で新しく足す画面（まだ無い画面）の入口だけ。本番の項目は消さない・名前も並びも変えない
+//   （決める人 2026-12-27 の通話「なんで既存のものがなくなるみたいなことが起きるわけ」）。
+//   足す場所：グループの行の下に見出し「v2 で足す画面」を置き、その下にまとまりごと（Shell の差し込み口 belowGroups）
 //   ・「今日」の入口は置かない（決める人 2026-12-26 の通話「今日やることはなしにしてタスクだけに」）。今日の下絵は索引からだけ開ける
-//   ・まだ無い画面の入口は下絵の道 /dev/mock/v2/v2-<画面>、もう在る画面（チケット・承認待ち など）の入口は本物の道
-//   本番の並びを変えるときは flow.json の navigation を直す（ここは下見だけの写しで、本番には効かない）
-import { isBuilt } from "@/lib/built-routes";
-import { NAV, type ScreenId } from "@/lib/nav";
+//   ・「覚え直させる」の入口は置かない（決める人 2026-12-27：ユーザー側からなくす）
+//   本番の並びを変えるときは flow.json の navigation を直す（ここは下見だけで、本番には効かない）
 
 export type V2NavIcon = "tasks" | "work" | "ai" | "goal" | "knowledge" | "model" | "admin";
 
@@ -37,39 +38,24 @@ const mock = (screen: string, label: string): V2NavLeaf => ({
   pending: false,
   mock: true,
 });
-/** もう在る画面：本物の道へ（道は flow.json の生成物から読む） */
-const real = (screen: ScreenId, label: string): V2NavLeaf => {
-  const route = NAV.screens[screen].route;
-  return { screen, label, href: route, pending: !isBuilt(route), mock: false };
-};
-
-/** 左のバーの上：主ナビ 6 本（名前は自分の名前を入れて出す：「（名前）」を置き換える） */
+/** v2 で足す画面の入口（本番の左のメニューの下に足す分だけ）。名前の「（名前）」は自分の名前に置き換える */
 export const V2_NAV_MAIN: readonly V2NavGroup[] = [
   { key: "tasks", label: "タスク", icon: "tasks", items: [mock("tasks", "タスク")] },
   {
     key: "work",
-    label: "仕事",
+    label: "台帳",
     icon: "work",
-    items: [
-      real("tickets", "チケット"),
-      real("approvals", "承認待ち"),
-      mock("records", "台帳"),
-      mock("record-detail", "台帳の1件"),
-      mock("my-progress", "自分の目標"),
-      real("requests", "届いた依頼"),
-    ],
+    items: [mock("records", "台帳"), mock("record-detail", "台帳の1件"), mock("ledger-def", "台帳の形")],
   },
   {
     key: "ai",
-    label: "（名前）のAI",
+    label: "AI の設定",
     icon: "ai",
     items: [
-      real("clone-chat", "会話"),
-      real("ai-activity", "やったこと"),
-      mock("clone-thread", "AI どうしのやりとり"),
-      mock("rules", "ルール"),
       mock("skills", "スキル"),
+      mock("rules", "ルール"),
       mock("work-types", "業務の型"),
+      mock("clone-thread", "AI どうしのやりとり"),
     ],
   },
   {
@@ -83,45 +69,32 @@ export const V2_NAV_MAIN: readonly V2NavGroup[] = [
       mock("goal-allocation", "目標の配分"),
       mock("goal-edit", "目標を改訂する"),
       mock("review", "ふりかえり"),
+      mock("my-progress", "自分の目標"),
     ],
   },
-  { key: "knowledge", label: "ナレッジ", icon: "knowledge", items: [real("knowledge", "ナレッジ")] },
   {
     key: "model",
     label: "会社モデル",
     icon: "model",
+    items: [mock("company-model", "会社モデル"), mock("duties", "担当業務"), mock("policies", "ルール")],
+  },
+  {
+    key: "company",
+    label: "管理に足す画面",
+    icon: "admin",
     items: [
-      mock("company-model", "会社モデル"),
-      mock("duties", "担当業務"),
-      mock("ledger-def", "台帳の形"),
-      mock("policies", "ルール"),
-      mock("automation-repair", "覚え直させる"),
+      mock("layers", "グループ"),
+      mock("billing-setup", "支払い方法を登録する"),
+      mock("import", "取り込み"),
+      mock("services", "外部サービスの連携"),
+      mock("llm-routes", "AI の経路"),
+      mock("app-setup", "アプリと通知"),
+      mock("security-brief", "できること・できないこと"),
+      mock("disclosure", "開示資料"),
+      mock("account-close", "退会する"),
     ],
   },
 ];
-
-/** 左のバーの下：ワークスペースの管理（主ナビの 6 本には数えない・今の本番と同じ置き場） */
-export const V2_NAV_BOTTOM: V2NavGroup = {
-  key: "company",
-  label: "ワークスペースの管理",
-  icon: "admin",
-  items: [
-    real("members", "メンバー"),
-    mock("layers", "グループ"),
-    real("masters", "チケットの設定"),
-    real("audit", "記録"),
-    real("company-settings", "ワークスペースの設定"),
-    real("billing", "請求書"),
-    mock("billing-setup", "支払い方法を登録する"),
-    mock("import", "取り込み"),
-    mock("services", "外部サービスの連携"),
-    mock("llm-routes", "AI の経路"),
-    mock("app-setup", "アプリと通知"),
-    mock("security-brief", "できること・できないこと"),
-    mock("disclosure", "開示資料"),
-    mock("account-close", "退会する"),
-  ],
-};
 
 /** 運営の場所のまだ無い画面（運営の外枠の左のバーには足す口が無いので、帯の上の段に並べる） */
 export const V2_NAV_OPS: readonly V2NavLeaf[] = [

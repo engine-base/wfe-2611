@@ -1,5 +1,6 @@
 "use client";
-// 下見（/dev/mock/v2）の左のメニューの中身（K-2000）。外枠 Shell の差し込み口 belowGroups に入れる（本番の部品は直さない）。
+// 下見（/dev/mock/v2）の左のメニューに足す分（K-2000）。外枠 Shell の差し込み口 belowGroups に入れる（本番の部品は直さない）。
+//   土台は本番の左のメニューそのまま（Shell が出す）。ここは見出し「v2 で足す画面」と、v2 で足す画面の入口だけ。
 //   並びは nav.ts。最初はいまいるまとまりだけ中を開き、いまの画面の入口に aria-current="page" を付ける。
 //   中を持つまとまりは、行の右端の山形の印のボタンで開く・閉じる（どのまとまりも同じ動き）。行の字を押すと前と同じくまとまりの頭の画面へ行く。
 //   開閉の覚えは保存しない（画面が替わると「いまいるまとまりだけ開く」に戻る）
@@ -19,17 +20,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { GroupMark, type Group } from "@/components/k";
 import { routeOf } from "@/components/k/route-of";
-import {
-  V2_INDEX,
-  V2_NAV_BOTTOM,
-  V2_NAV_MAIN,
-  V2_NAV_OPS,
-  type V2NavGroup,
-  type V2NavIcon,
-  type V2NavLeaf,
-} from "./nav";
+import { V2_INDEX, V2_NAV_MAIN, V2_NAV_OPS, type V2NavGroup, type V2NavIcon, type V2NavLeaf } from "./nav";
 import "./nav.css";
 
 const ICONS: Record<V2NavIcon, LucideIcon> = {
@@ -131,18 +123,17 @@ export interface V2SideNavProps {
   screen: string;
   /** 自分の名前（「（名前）のAI」の名前） */
   memberName: string;
-  /** グループの行（今の本番と同じ並びで、主ナビの下に出す） */
-  groups: readonly Group[];
 }
 
-/** 社内の外枠の左のメニュー：主ナビ 6 本 → グループ → ワークスペースの管理 → 下絵の索引 */
-export function V2SideNav({ screen, memberName, groups }: V2SideNavProps) {
+/** 社内の外枠の左のメニューに足す分：見出し「v2 で足す画面」→ まとまりごとの入口 → 下絵の一覧（本番の項目は Shell が出す） */
+export function V2SideNav({ screen, memberName }: V2SideNavProps) {
   const [memo, setMemo] = useState<OpenMemo>({ screen, byKey: {} });
   // 画面が替わったら前の画面で押した開閉は使わない（いまいるまとまりだけ開く、に戻る）
   const byKey = memo.screen === screen ? memo.byKey : {};
   const onToggle = (key: string, next: boolean): void => setMemo({ screen, byKey: { ...byKey, [key]: next } });
   return (
     <div className="k-v2nav" data-v2nav="work">
+      <div className="k-v2nav-sec">v2 で足す画面</div>
       {V2_NAV_MAIN.map((g) => (
         <GroupRows
           key={g.key}
@@ -153,30 +144,6 @@ export function V2SideNav({ screen, memberName, groups }: V2SideNavProps) {
           onToggle={onToggle}
         />
       ))}
-      {groups.length ? <div className="k-v2nav-sec">グループ</div> : null}
-      {groups.map((g) => (
-        <span
-          key={g.href}
-          className="k-v2nav-item"
-          role="link"
-          aria-disabled="true"
-          tabIndex={0}
-          title={`${g.name}（準備中）`}
-        >
-          <GroupMark color={g.tone} className="k-v2nav-mark">
-            {g.code}
-          </GroupMark>
-          <span className="k-v2nav-label">{g.name}</span>
-        </span>
-      ))}
-      <div className="k-v2nav-sec">管理</div>
-      <GroupRows
-        g={V2_NAV_BOTTOM}
-        screen={screen}
-        memberName={memberName}
-        chosen={byKey[V2_NAV_BOTTOM.key]}
-        onToggle={onToggle}
-      />
       <Link className="k-v2nav-item" href={routeOf(V2_INDEX)} title="下絵の一覧" data-nav="index">
         <LayoutList size={16} aria-hidden="true" />
         <span className="k-v2nav-label">下絵の一覧</span>
