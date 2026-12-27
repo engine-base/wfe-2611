@@ -11,7 +11,6 @@ import {
   Building2,
   ChevronDown,
   ChevronRight,
-  BadgeCheck,
   ClipboardList,
   FileText,
   LayoutList,
@@ -166,7 +165,6 @@ export function V2IndexLink() {
 
 const OPS_ICONS: Record<string, LucideIcon> = {
   "ops-services": Library,
-  "ops-review": BadgeCheck,
   "ops-audit": ClipboardList,
   "ops-llm": Route,
   "ops-disclosure": FileText,

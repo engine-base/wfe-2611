@@ -1,7 +1,7 @@
 "use client";
 // 運営：配るもの の「スキル」のタブ（K-2011）。見た目だけ（値は props・口は呼ばない）
 //   スキル＝利用者が自分のAIでチケットに対して実行できる事（チケットを作る・メールを送る など）。運営が管理して配り、ワークスペースの人は自分のAIで使う。
-//   表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。行の「中身」は小窓（Dialog）に、公開の審査と同じ区切り（DetailSection・Facts・Paper）で出す
+//   表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。行の「中身」は小窓（Dialog）に、台帳の 1 件と同じ区切り（DetailSection・Facts・Paper）で出す
 import { Ban, Eye, Upload, Wrench } from "lucide-react";
 import { Badge, Button, Dialog, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";

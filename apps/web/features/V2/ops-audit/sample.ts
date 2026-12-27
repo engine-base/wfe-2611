@@ -35,8 +35,8 @@ const LOGS: readonly AuditLogRow[] = [
     at: "12/20 15:20",
     who: "佐藤 花子",
     place: { name: "株式会社サクラ会計", href: logOf("sakura") },
-    what: "公開の申し込みを差し戻した（問い合わせの一次返信）",
-    reason: "固有の名前が 2 か所に残っていた",
+    what: "スキル「台帳に入れる」を止めた（直している間）",
+    reason: "手順が途中で止まる問い合わせが 2 件あった",
   },
   {
     id: "a2",

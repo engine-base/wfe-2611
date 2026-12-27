@@ -1,7 +1,7 @@
 "use client";
 // 運営の下絵の表（K-2000）：今の運営の画面（features/F12/ops/views-list.tsx のワークスペースの一覧）と同じ出し方。
 //   絞り込みの札（k-op-chips・Chip）→ 探す欄（k-op-find・TextField）→ 幅で出し分ける表（RespTable：広い幅は表・狭い幅は 1 行 1 枚の組）。
-//   運営の 6 画面（ops-audit・ops-catalog・ops-disclosure・ops-llm・ops-review・ops-services）が同じ物を使う（写しを作らない）。
+//   運営の 5 画面（ops-audit・ops-catalog・ops-disclosure・ops-llm・ops-services）が同じ物を使う（写しを作らない）。
 //   その場の絞り込み（押した札・打った字）だけを持つ。口は呼ばない
 import { useState, type ReactNode } from "react";
 import { Button, Empty, TextField } from "@/components/k";
