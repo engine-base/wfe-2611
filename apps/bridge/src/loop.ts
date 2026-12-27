@@ -9,7 +9,8 @@ import { toolDefsForJob, writeMcpServer, type KanameTools } from "./kaname-tools
 import { startToolRelay, type RelayJob, type ToolRelay } from "./tool-relay";
 import { dedicatedBrowser } from "./browser";
 import { aiEntries, joinResponse, sessionFile, sizeOf } from "./transcript";
-import { runClaude, stopCurrent, type Answer, type Finish, type Guard, type Job } from "./runner";
+import type { Answer, Finish, Guard, Job } from "./runner";
+import { runJob, stopRunning } from "./provider";
 import { runLoginCheck } from "./login-check";
 import { runRequestDraft } from "./request-draft";
 import { label, phaseText, type Entry } from "./stream";
@@ -236,8 +237,8 @@ export function startLoop(d: LoopDeps): LoopControl {
   };
   // 1 往復の確かめ（K-1511）の順番。答えるのは仕事を取りに行く前（tick の頭）
   const probes = probeSlot({
-    run: runClaude,
-    stop: stopCurrent,
+    run: runJob,
+    stop: stopRunning,
     report: reportProbe,
     onVerify: setVerify,
     waitMs: d.probeWaitMs ?? PROBE_WAIT_MS,
@@ -327,7 +328,7 @@ export function startLoop(d: LoopDeps): LoopControl {
     if (job.kind === "client_request_draft") {
       await runRequestDraft(
         {
-          run: runClaude,
+          run: runJob,
           report: (body) => sendResult(job.job_id, "client-request-draft", `draft-${job.job_id}`, body),
         },
         job,
@@ -385,7 +386,7 @@ export function startLoop(d: LoopDeps): LoopControl {
         if (!c) continue;
         if (c.stop) {
           // 理由が付いていればその理由で止める（チケットが消された・押した人が直せなくなった・K-62）
-          stopCurrent(c.reason || "あなたが止めました");
+          stopRunning(c.reason || "あなたが止めました");
           break;
         }
       }
@@ -435,7 +436,7 @@ export function startLoop(d: LoopDeps): LoopControl {
           ),
         }
       : null;
-    const f: Finish = await runClaude(
+    const f: Finish = await runJob(
       { ...job, prompt, browser },
       {
         // 途中経過と会話の id を Kaname に流す（D-093.4・D-093.7・D-104.8）。届かなくても仕事は続ける

@@ -165,6 +165,8 @@ export interface Job {
   credential_id?: string | null;
   /** 会話の仕事の会話の種類（K-737）：draft＝作る画面の会話（draft_propose だけを見せる）。会話でない仕事・古い Kaname は無い */
   talk_kind?: "clone" | "ticket" | "draft" | null;
+  /** 動かす提供元（D-083）。無い・知らない値は Claude Code（provider/index.ts の providerOf） */
+  provider?: "claude" | "codex" | null;
 }
 
 /** Claude in Chrome の道具（聞かずに使える。開く先は禁止の宛先の見張りが止める・D-107・D-119） */

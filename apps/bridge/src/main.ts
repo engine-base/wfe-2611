@@ -13,9 +13,9 @@ import { startLocalServer } from "./local";
 import { claimCode, defaultDeviceLabel, loadMachineId } from "./pairing";
 import { chooseBrowserOnKaname } from "./browser-choice";
 import { BRIDGE_PROTOCOL, startLoop, type Browser, type LoopControl, type LoopState } from "./loop";
-import { stopCurrent, isRunning, warmShellPath, chromeState } from "./runner";
-import { claudeChecks, installClaude, installProgress, type Check } from "./install-claude";
-import { cancelLogin, startLogin, submitCode } from "./login";
+import { warmShellPath, chromeState } from "./runner";
+import type { Check } from "./install-claude";
+import { anyRunning, providerChecks, providerOf, stopRunning } from "./provider";
 import { IDLE_PROGRESS, replaceAndConnect, startUpdater, type Updater } from "./update";
 import { browserCheck, findPlaywrightMcp } from "./browser";
 import pkg, { version as VERSION } from "../package.json";
@@ -164,7 +164,7 @@ async function selfCheck(): Promise<Check[]> {
       return "";
     }
   };
-  out.push(...(await claudeChecks()));
+  out.push(...(await providerChecks()));
   const chrome =
     process.platform === "darwin"
       ? existsSync("/Applications/Google Chrome.app")
@@ -222,13 +222,13 @@ ipcMain.handle("bridge:state", () => ({
   ...readState(),
   apiBase: API_BASE,
   loop,
-  running: isRunning(),
+  running: anyRunning(),
   channel,
   port: PORT,
   appName: APP_NAME,
   status: currentStatus(),
 }));
-ipcMain.handle("bridge:stop", () => stopCurrent());
+ipcMain.handle("bridge:stop", () => stopRunning());
 ipcMain.handle("bridge:claim", (_e, code: string) => claim(String(code ?? "")));
 ipcMain.handle("bridge:check", () => selfCheck());
 ipcMain.handle("bridge:set-browser", async (_e, b: string) => {
@@ -241,14 +241,14 @@ ipcMain.handle("bridge:set-browser", async (_e, b: string) => {
   return { ok: true };
 });
 ipcMain.handle("bridge:install-claude", () =>
-  installClaude((st) => {
+  providerOf("claude").install((st) => {
     for (const w of BrowserWindow.getAllWindows()) w.webContents.send("bridge:install-step", st);
   }),
 );
-ipcMain.handle("bridge:login-start", () => startLogin());
-ipcMain.handle("bridge:login-code", (_e, code: string) => submitCode(code));
+ipcMain.handle("bridge:login-start", () => providerOf("claude").login.start());
+ipcMain.handle("bridge:login-code", (_e, code: string) => providerOf("claude").login.code(code));
 ipcMain.handle("bridge:login-cancel", () => {
-  cancelLogin();
+  providerOf("claude").login.cancel();
   return { ok: true };
 });
 
@@ -314,13 +314,13 @@ void app.whenReady().then(() => {
       check: () => selfCheck(),
       // 入れるところまで Bridge がやる（D-091）。進み具合は窓にも流す
       installClaude: () =>
-        installClaude((st) => {
+        providerOf("claude").install((st) => {
           for (const w of BrowserWindow.getAllWindows()) w.webContents.send("bridge:install-step", st);
         }),
-      loginStart: () => startLogin(),
-      loginCode: (code: string) => submitCode(code),
-      loginCancel: () => cancelLogin(),
-      installProgress,
+      loginStart: () => providerOf("claude").login.start(),
+      loginCode: (code: string) => providerOf("claude").login.code(code),
+      loginCancel: () => providerOf("claude").login.cancel(),
+      installProgress: () => providerOf("claude").installProgress(),
       deviceId: () => readState().deviceId,
       channel,
       apiBase: target.apiBase,
@@ -405,7 +405,7 @@ void app.whenReady().then(() => {
     execPath: process.execPath,
     isPackaged: app.isPackaged,
     dir: join(app.getPath("userData"), "updates"),
-    isBusy: isRunning,
+    isBusy: anyRunning,
     deviceToken: () => readState().sessionId ?? null, // つないだ PC の印で新しい版を見る（K-57・D-128.137）
     onNote: (t) => {
       for (const w of BrowserWindow.getAllWindows())
