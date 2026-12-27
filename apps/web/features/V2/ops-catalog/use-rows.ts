@@ -1,7 +1,7 @@
 "use client";
 // 運営：配るもの の下絵の入れ物の一部（K-2011）：表の行（スキル・フック）と、行の操作の結果を持つ。
 //   タグを付け外しする（版は変わらない）／開いたスキルの見る版を切り替える（前の版と今の版）／
-//   中身を開く（開き方＝右の窓・中央の窓・頁 は host.tsx が持つ）／開いた中身でその場で直す → 次の版の下書きになる／版を配る確かめ → 配ると版が上がる／止める確かめ → 止めると状態が「止めた」／フックの「止める」「効かせる」はその場で替わる。口は呼ばない
+//   中身を開く（開き方＝右の窓・中央の窓・頁 は host.tsx が持つ）／開いた中身でその場で直す → 次の版の下書きになる／版を配る確かめ → 配ると版が上がる／止める確かめ → 止めると状態が「止めた」／フックも同じ順（直す → 下書き → 版をかける。直してすぐ効く道は無い）。フックの「止める」「効かせる」は版とは別の効き目の入り切りで、その場で替わる。口は呼ばない
 import { useState } from "react";
 import { notify } from "@/components/k";
 import type { CatalogAbility, PlanName } from "./abilities";
@@ -91,9 +91,9 @@ export function useCatalogRows(
     if (!releasing) return;
     const { kind, id, draft } = releasing;
     if (kind === "abilities") setAbilities(swap(abilities, id, (r) => releasedAbility(r, draft.to, today)));
-    if (kind === "hooks") setHooks(swap(hooks, id, (r) => releasedHook(r, draft.to, today)));
+    if (kind === "hooks") setHooks(swap(hooks, id, (r) => releasedHook(r, draft.to, today, abilities, places)));
     setReleasing(null);
-    notify(`${draft.name} の ${draft.to} を配りました`);
+    notify(`${draft.name} の ${draft.to} を${kind === "hooks" ? "かけました" : "配りました"}`);
   };
 
   const onStopConfirm = (): void => {
@@ -125,7 +125,8 @@ export function useCatalogRows(
 
   const onHookToggle = (id: string, on: boolean): void => {
     const row = hooks.find((h) => h.id === id);
-    if (!row) return;
+    // 下書き（まだ版をかけていない物）は、入り切りできない：効かせるのは「版をかける」だけ
+    if (!row || row.state === "draft") return;
     const state = on ? "on" : "off";
     setHooks(swap(hooks, id, (h) => ({ ...h, state, using: hookUsing({ ...h, state }, abilities, places) })));
     notify(on ? `フック「${row.name}」を、もう一度効かせました` : `フック「${row.name}」を止めました`);

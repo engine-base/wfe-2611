@@ -78,6 +78,8 @@ export interface ReleaseDraft {
   using: number;
   /** 外に出るスキルのときに足す注意の 1 行 */
   outward?: string;
+  /** フックの版（字を「配る」でなく「かける」にする） */
+  hook?: boolean;
 }
 /** その場でタグを足した所：create＝スキルを作る小窓／upload＝アップロードの小窓／ability＝開いたスキルの中身 */
 export type TagQuickWhere = "create" | "upload" | "ability";
@@ -197,21 +199,31 @@ type Acts = Pick<OpsCatalogViewProps, "onRelease" | "onOpen" | "onStop" | "onTog
 function ReleaseConfirm({ p }: { p: OpsCatalogViewProps }) {
   const d = p.release;
   if (!d) return null;
+  // フックは「配る」でなく「かける」。版をかけるまでは、直した中身も足した下書きも効かない
+  const text = d.hook
+    ? {
+        title: `${d.name} の ${d.to} をかけますか`,
+        now: `いまの版は ${d.from} です。${d.to_plans}の、かかっているワークスペース ${d.using} か所に、かけた時から効きます。`,
+        first: `まだかけていない下書きです。かけると、${d.to_plans}に、かけた時から効きます。`,
+        caution:
+          "かけた版は取り消せません。戻すときは、前の中身で新しい版をかけます。急いで止めたい時は「止める」で、版とは別に効き目を切れます。",
+        confirm: "新しい版をかける",
+      }
+    : {
+        title: `${d.name} の ${d.to} を配りますか`,
+        now: `いまの版は ${d.from} です。${d.to_plans}の、使っているワークスペース ${d.using} か所に、配った時から効きます。`,
+        first: `まだ配っていない下書きです。配ると、${d.to_plans}のワークスペースで使えるようになります。`,
+        caution: "配った版は取り消せません。戻すときは、前の中身で新しい版を配ります。",
+        confirm: "新しい版を配る",
+      };
   return (
     <Confirm
       open
       tone="primary"
-      title={`${d.name} の ${d.to} を配りますか`}
-      description={
-        d.from
-          ? `いまの版は ${d.from} です。${d.to_plans}の、使っているワークスペース ${d.using} か所に、配った時から効きます。`
-          : `まだ配っていない下書きです。配ると、${d.to_plans}のワークスペースで使えるようになります。`
-      }
-      caution={[
-        "配った版は取り消せません。戻すときは、前の中身で新しい版を配ります。",
-        ...(d.outward ? [d.outward] : []),
-      ]}
-      confirmLabel="新しい版を配る"
+      title={text.title}
+      description={d.from ? text.now : text.first}
+      caution={[text.caution, ...(d.outward ? [d.outward] : [])]}
+      confirmLabel={text.confirm}
       onOpenChange={(o) => {
         if (!o) p.onReleaseClose?.();
       }}

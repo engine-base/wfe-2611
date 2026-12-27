@@ -98,7 +98,8 @@ function targetLabel(d: HookDraft): string | undefined {
   return options.find((o) => o.value === d.target)?.label ?? d.target;
 }
 
-/** フックの小窓の値 → フックの行（足した物は「効いている」・版は v1。止める訳と条件は、開いた中身で書く） */
+/** フックの小窓の値 → フックの下書きの行（足しただけでは効かない：状態「下書き」・版「v1（下書き）」・かかっている数 0。
+ *  止める訳と条件を開いた中身で書き、「v1 をかける」で効く。スキルを作る時と同じ順） */
 export function hookOfDraft(
   d: HookDraft,
   id: string,
@@ -107,8 +108,7 @@ export function hookOfDraft(
   today: string,
 ): CatalogHook {
   const target = targetLabel(d);
-  const base = { scope: d.scope, state: "on" as const, ...(target ? { target } : {}) };
-  const version = `v1 ・ ${today}`;
+  const base = { scope: d.scope, state: "draft" as const, ...(target ? { target } : {}) };
   return {
     id,
     name: d.name.trim(),
@@ -116,9 +116,9 @@ export function hookOfDraft(
     ...base,
     using: hookUsing(base, abilities, places),
     message: d.message.trim(),
-    version,
+    version: DRAFT_VERSION,
     why: "",
     cond: d.action === "quiet" ? `${d.hours.trim()} の間` : "",
-    history: [{ k: version, v: "最初にかけた" }],
+    history: [{ k: DRAFT_VERSION, v: `まだかけていない。${today} に作り始めた` }],
   };
 }

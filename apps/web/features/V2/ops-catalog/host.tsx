@@ -8,10 +8,12 @@
 //   状態 key ごとの入口（?state=…）は、この入れ物の最初の値を変えた物（開いた所から先は、押して進める）
 import { useState } from "react";
 import { usePlans } from "@/features/V2/plans-store";
+import type { V2FrameIo } from "@/features/V2/types";
 import { ABILITY_FILTER_NONE, type AbilityFilter } from "./ability-filter";
 import { HOOK_FILTER_NONE, type HookFilter } from "./hook-filter";
 import type { HookDraft } from "./hooks";
 import type { DetailPlace } from "./item-detail";
+import { usePageCrumb } from "./use-crumb";
 import { useCatalogForms } from "./use-forms";
 import { useCatalogRows } from "./use-rows";
 import { useCatalogTags } from "./use-tags";
@@ -33,9 +35,11 @@ export interface OpsCatalogHostProps {
   /** 最初の値（状態の入口ごと） */
   init: OpsCatalogViewProps;
   samples: OpsCatalogHostSamples;
+  /** 1 件を頁で開いている間、その名前を下見の枠のパンくずに伝える（閉じたら null。features/V2/types.ts の V2FrameIo） */
+  onCrumb?: V2FrameIo["onCrumb"] | undefined;
 }
 
-export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
+export function OpsCatalogHost({ init, samples, onCrumb }: OpsCatalogHostProps) {
   const [tab, setTab] = useState<CatalogTab>(init.tab);
   const [hookFilter, setHookFilter] = useState<HookFilter>(init.hookFilter ?? HOOK_FILTER_NONE);
   const [abilityFilter, setAbilityFilter] = useState<AbilityFilter>(init.abilityFilter ?? ABILITY_FILTER_NONE);
@@ -48,6 +52,18 @@ export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
   const upload = useCatalogUpload(init, samples.upload, rows, plans, samples.today);
   const templates = useCatalogTemplates(init, plans, samples.today);
   const tags = useCatalogTags(init, rows);
+
+  // 頁で開いている 1 件の名前（題名を直したら、パンくずも替わる）。頁でなければ null＝パンくずは「配るもの」だけ
+  const opened =
+    rows.abilities.find((a) => a.id === rows.props.openAbility) ??
+    rows.hooks.find((h) => h.id === rows.props.openHook) ??
+    templates.props.templates.find((t) => t.id === templates.props.openTemplate);
+  usePageCrumb(onCrumb, place === "page" && opened ? opened.name : null, () => {
+    rows.props.onOpenClose?.();
+    rows.props.onHookClose?.();
+    templates.props.onTemplateClose?.();
+    setPlace("side");
+  });
 
   /** その場で新しいタグを足す：足せたら、足した所（作る小窓・アップロードの小窓・開いたスキル）にそのまま付ける */
   const onTagQuick = (where: TagQuickWhere, name: string): void => {

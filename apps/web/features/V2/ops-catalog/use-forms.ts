@@ -1,5 +1,5 @@
 "use client";
-// 運営：配るもの の下絵の入れ物の一部（K-2011）：頭の「作る」の小窓と、「フックを足す」の小窓を持つ（フックを直すのは、開いた中身でその場で）。
+// 運営：配るもの の下絵の入れ物の一部（K-2011）：頭の「作る」の小窓と、「フックを足す」の小窓を持つ（フックを直すのは、開いた中身で）。
 //   入れた値を確かめ（誤りは欄の下）、通ったら表に行を足して、知らせを出す。作った物は下書きの行。口は呼ばない
 import { useRef, useState } from "react";
 import { notify } from "@/components/k";
@@ -65,7 +65,11 @@ export function useCatalogForms(
     const row = hookOfDraft(hook, freshId("hook"), rows.abilities, places, today);
     rows.setHooks([...rows.hooks, row]);
     setHook(null);
-    notify(`フック「${row.name}」をかけました`, { description: "止める訳と条件は、行の「中身」を開いて書けます" });
+    notify(`フック「${row.name}」の下書きを作りました`, {
+      description: "まだ効いていません。止める訳と条件を書いてから、版をかけると効きます",
+    });
+    rows.props.onOpenClose?.();
+    rows.props.onHookOpen?.(row.id);
   };
 
   const onCreateSave = (): void => {

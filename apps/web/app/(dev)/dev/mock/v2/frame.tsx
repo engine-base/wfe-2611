@@ -5,7 +5,7 @@
 //   「チケットを作る」・チケット・承認待ち・（名前）のAI・ナレッジ・届いた依頼・グループ・ワークスペースの管理）。
 //   v2 で増える主ナビ（タスク・台帳・目標・会社モデル）は本番の項目のすぐ下（Shell の口 afterMain）。下見用の見出しは置かない。
 //   見るための入口「下絵の一覧」だけ一番下（belowGroups）。Shell には口 afterMain を 1 つ足した（渡さなければ何も変わらない）
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { MeSub, Shell, Toaster, type Crumb, type Group, type MeSubExtra, type MeSubKey } from "@/components/k";
 import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
 import { mockHref } from "@/features/V2/soon";
@@ -48,8 +48,48 @@ const noCreate = (): void => undefined;
 /** 運営の左のバーの「いまの場所」：配るもの（ops-catalog）は本番の「配るもの」の項目。プラン（ops-plans）は配るものの外の独立した行（決める人 2026-12-27）。ほかは v2 で増える行（V2OpsSide）がいまの場所になるので、本番の項目には印を付けない */
 const opsScreenOf = (id: string): OpsScreen | null => (id === "ops-catalog" ? "ops-skills" : null);
 
-export function Frame({ screen, theme, children }: { screen: V2Screen; theme: Theme; children: ReactNode }) {
-  const crumbs: Crumb[] = [...screen.crumbs];
+/** パンくず：tail（中身の側から渡された、いま開いている物の名前）が在る時だけ、終わりに足す。
+ *  前の終わり（画面の名前）は、その画面へ戻るリンクにする（本体のチケットの詳細の頁「チケット › 名前」と同じ形）。無ければ今までどおり */
+function crumbsOf(screen: V2Screen, tail: string | null): Crumb[] {
+  const base: Crumb[] = [...screen.crumbs];
+  if (tail === null) return base;
+  const last = base[base.length - 1];
+  const parents = last ? [...base.slice(0, -1), { ...last, href: last.href ?? mockHref(screen.id) }] : base;
+  return [...parents, { label: tail }];
+}
+
+/** tail が在る間だけ：パンくずの親のリンクを押したら、道を移らずに onBack を呼ぶ（下絵は 1 件の頁を中の値で切り替えるので、同じ道へのリンクでは閉じない）。
+ *  本体の外枠の部品には口を足さず、ここで押した事だけを受ける。tail が無い画面には何も付けない */
+function useCrumbBack(on: boolean, onBack: (() => void) | undefined): void {
+  useEffect(() => {
+    if (!on || !onBack) return undefined;
+    const onClick = (e: MouseEvent): void => {
+      if (!(e.target instanceof Element) || !e.target.closest("nav.k-crumbs a")) return;
+      e.preventDefault();
+      onBack();
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [on, onBack]);
+}
+
+export function Frame({
+  screen,
+  theme,
+  tail = null,
+  onBack,
+  children,
+}: {
+  screen: V2Screen;
+  theme: Theme;
+  /** パンくずの終わりに足す名前（中身の側から。features/V2/types.ts の V2FrameIo） */
+  tail?: string | null;
+  /** パンくずの親を押した時（tail が在る間だけ効く） */
+  onBack?: (() => void) | undefined;
+  children: ReactNode;
+}) {
+  const crumbs = crumbsOf(screen, tail);
+  useCrumbBack(tail !== null, onBack);
   if (screen.frame === "outside") return <Toaster>{children}</Toaster>;
   if (screen.frame === "ops")
     return (

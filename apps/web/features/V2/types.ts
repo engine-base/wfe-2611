@@ -5,13 +5,21 @@ import type { Crumb } from "@/components/k";
 /** 載せる外枠：work＝社内の外枠（左のメニュー・上の帯）／ops＝運営の外枠／outside＝外枠なし（ログインの外・画面が自分で全部描く） */
 export type V2Frame = "work" | "ops" | "outside";
 
+/** 下見の枠への口（中身の側から枠に伝える物）。受け取らない画面は今までどおり */
+export interface V2FrameIo {
+  /** パンくずの終わりに、いま開いている物の名前を足す（null で外す）。
+   *  1 件を頁で開いた時に使う：画面のパンくずが「配るもの」なら「配るもの › 名前」になり、親は画面へ戻るリンクになる。
+   *  back＝親のリンクを押した時に呼ぶ（頁を閉じる）。下絵は頁を道でなく中の値で切り替えるので、リンクの行き先だけでは閉じない */
+  onCrumb: (label: string | null, back?: () => void) => void;
+}
+
 export interface V2State {
   /** URL の ?state= に書く字（半角の英小文字・数字・-）。最初の状態は "default" */
   key: string;
   /** 索引に出す、状態の説明（日本語） */
   label: string;
   /** 本文（外枠の中身）。見た目だけの部品 views.tsx に仮の値 sample.ts を渡す */
-  render: () => ReactNode;
+  render: (io?: V2FrameIo) => ReactNode;
 }
 
 export interface V2Screen {

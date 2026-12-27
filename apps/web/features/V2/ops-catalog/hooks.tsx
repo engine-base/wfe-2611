@@ -5,7 +5,8 @@
 //   前の「ルール」のタブを作り替えた物（タブの数は増やさない）。表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。
 //   「フックを足す」は小窓（Dialog）：フックの名前 → かける先 → 何をするか → 止まった時にユーザーに出す文。
 //   行の名前か「中身」を押すと、本体のチケットの詳細と同じ形で 1 件が開き、そこで直す（hook-detail.tsx・器は item-detail.tsx）。
-//   行の「止める」「効かせる」は、その場で状態が替わる（入れ物 host.tsx が行を持つ）
+//   効かせる順はスキルと同じ（決める人 2026-12-27）：足す・直す → 下書き → 版をかける。足した時・直した時にすぐ効く道は無い。
+//   行の「止める」「効かせる」は、版とは別の効き目の入り切り（かけた版はそのまま・その場で状態が替わる。入れ物 host.tsx が行を持つ）。下書きの行には出さない
 //   一覧は、状態・かける先・何をするか の札と、ワークスペース・スキルの選ぶ欄と、文字で探す欄で絞れる（絞る決まりは hook-filter.ts・表は hook-panel.tsx）
 import { Ban, Eye, Play } from "lucide-react";
 import { Button, Radio, RadioGroup, Select, TextArea, TextField, type BadgeTone } from "@/components/k";
@@ -20,8 +21,8 @@ import { FILTER_ALL, SCOPE_EVERY, type HookFilter, type HookReach } from "./hook
 export type HookAction = "block" | "approve" | "quiet";
 /** かける先：skill＝スキルごと／workspace＝ワークスペースごと／all＝全部 */
 export type HookScope = "skill" | "workspace" | "all";
-/** 効いている・止めた（運営がフックを止めた。行は残る） */
-export type HookState = "on" | "off";
+/** 効いている・止めた（運営がフックを止めた。行は残る）・下書き（足しただけで、まだ版をかけていない。どこにも効いていない） */
+export type HookState = "on" | "off" | "draft";
 
 export interface CatalogHook {
   id: string;
@@ -98,7 +99,10 @@ export const SCOPE_ORDER: readonly HookScope[] = ["skill", "workspace", "all"];
 export const HOOK_STATE: Record<HookState, { label: string; tone: BadgeTone }> = {
   on: { label: "効いている", tone: "success" },
   off: { label: "止めた", tone: "neutral" },
+  draft: { label: "下書き", tone: "neutral" },
 };
+/** 状態の札・選ぶ欄に並べる順 */
+export const HOOK_STATE_ORDER: readonly HookState[] = ["on", "off", "draft"];
 
 const STATE = HOOK_STATE;
 
@@ -125,7 +129,7 @@ export function hookFilterGroups(f: HookFilter, count: (part: Partial<HookFilter
       label: "状態",
       value: f.state,
       all: count({ state: FILTER_ALL }),
-      options: (["on", "off"] as const).map((s) => ({ value: s, label: STATE[s].label, count: count({ state: s }) })),
+      options: HOOK_STATE_ORDER.map((s) => ({ value: s, label: STATE[s].label, count: count({ state: s }) })),
     },
     {
       key: "scope",
@@ -193,7 +197,7 @@ export function hookColumns(
           >
             中身
           </Button>
-          {r.state === "on" ? (
+          {r.state === "draft" ? null : r.state === "on" ? (
             <Button
               size="sm"
               variant="outlined"
@@ -240,8 +244,8 @@ export function HookDialog({
     <FormDialog
       wide
       title="フックを足す"
-      subtitle="仕組みで止めます。かけた時から、かける先の全部の人のAIに効きます"
-      saveLabel="フックをかける"
+      subtitle="仕組みで止めます。足した物は下書きになり、中身を確かめて版をかけた時から、かける先の全部の人のAIに効きます"
+      saveLabel="下書きを作る"
       onSave={onSave}
       onClose={onClose}
     >

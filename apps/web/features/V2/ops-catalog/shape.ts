@@ -70,13 +70,13 @@ export function stoppedAbility(a: CatalogAbility, today: string): CatalogAbility
   };
 }
 
-/** フックがかかっているワークスペースの数：止めた＝0・全部＝全部のワークスペース・ワークスペースごと＝1・スキルごと＝そのスキルを使っている数 */
+/** フックがかかっているワークスペースの数：止めた・下書き＝0・全部＝全部のワークスペース・ワークスペースごと＝1・スキルごと＝そのスキルを使っている数 */
 export function hookUsing(
   h: Pick<CatalogHook, "scope" | "state" | "target">,
   abilities: readonly CatalogAbility[],
   places: number,
 ): number {
-  if (h.state === "off") return 0;
+  if (h.state !== "on") return 0;
   if (h.scope === "all") return places;
   if (h.scope === "workspace") return 1;
   return abilities.find((a) => a.name === h.target)?.using ?? 0;
@@ -125,8 +125,10 @@ export function editedHook(
 ): CatalogHook {
   const { target, ...top } = patch;
   const base = target === undefined ? h : target === "" ? without(h, "target") : { ...h, target };
-  const pending = h.pending ?? `v${versionNo(h.version) + 1}`;
   const next = { ...base, ...top };
+  // まだ 1 度もかけていない下書きの行は、その下書きを直す（札は増えない）
+  if (h.state === "draft") return next;
+  const pending = h.pending ?? `v${versionNo(h.version) + 1}`;
   return {
     ...next,
     pending,
@@ -135,25 +137,39 @@ export function editedHook(
   };
 }
 
-/** フックの版をかける確かめの中身 */
+/** フックの版をかける確かめの中身。下書き（まだ 1 度もかけていない）は、いまの版（v1）のままかける */
 export function hookRelease(h: CatalogHook, where: string): ReleaseDraft {
+  const first = h.state === "draft";
   return {
     name: h.name,
-    from: `v${versionNo(h.version)}`,
-    to: h.pending ?? `v${versionNo(h.version) + 1}`,
+    from: first ? "" : `v${versionNo(h.version)}`,
+    to: h.pending ?? `v${first ? Math.max(versionNo(h.version), 1) : versionNo(h.version) + 1}`,
     to_plans: where,
     using: h.using,
+    hook: true,
   };
 }
 
-/** 版をかけた後のフックの行：版が上がり、下書きの印は消える */
-export function releasedHook(h: CatalogHook, to: string, today: string): CatalogHook {
+/** 版をかけた後のフックの行：版が上がり、下書きの印は消える。下書きだった物は、かけた時から効く（止めていた物は、止めたまま版だけ上がる） */
+export function releasedHook(
+  h: CatalogHook,
+  to: string,
+  today: string,
+  abilities: readonly CatalogAbility[],
+  places: number,
+): CatalogHook {
   const version = `${to} ・ ${today}`;
+  const first = h.state === "draft";
+  const next = { ...without(h, "pending"), state: first ? ("on" as const) : h.state };
   return {
-    ...without(h, "pending"),
+    ...next,
     version,
+    using: hookUsing(next, abilities, places),
     history: [
-      { k: version, v: h.pending ? "直した中身をかけた" : "中身は前の版のまま、新しい版としてかけた" },
+      {
+        k: version,
+        v: first ? "最初にかけた" : h.pending ? "直した中身をかけた" : "中身は前の版のまま、新しい版としてかけた",
+      },
       ...h.history.filter((x) => !isDraftVersion(x.k)),
     ],
   };

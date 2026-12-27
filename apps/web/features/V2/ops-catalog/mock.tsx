@@ -1,9 +1,10 @@
-import type { V2Screen } from "@/features/V2/types";
+import type { V2FrameIo, V2Screen } from "@/features/V2/types";
 import { OPS_CATALOG, OPS_CATALOG_ABILITY_OPEN, OPS_CATALOG_ABILITY_RELEASE } from "./sample";
 import { OPS_CATALOG_ABILITY_CENTER, OPS_CATALOG_ABILITY_EDITED, OPS_CATALOG_ABILITY_PAGE } from "./sample";
 import { OPS_CATALOG_ABILITY_BROKEN, OPS_CATALOG_EMPTY, OPS_CATALOG_RELEASE } from "./sample";
 import { OPS_CATALOG_HOOK_NEW, OPS_CATALOG_HOOKS_ON } from "./sample";
 import { OPS_CATALOG_HOOK_OPEN, OPS_CATALOG_TEMPLATE_PAGE } from "./sample";
+import { OPS_CATALOG_HOOK_DRAFT, OPS_CATALOG_HOOK_EDITED, OPS_CATALOG_HOOK_PAGE } from "./sample";
 import { OPS_CATALOG_ABILITY_NEW, OPS_CATALOG_ABILITY_STOP, OPS_CATALOG_SAMPLES } from "./sample";
 import { OPS_CATALOG_UPLOAD } from "./sample";
 import { OPS_CATALOG_TAGS, OPS_CATALOG_TAG_BAD, OPS_CATALOG_TAG_DELETE, OPS_CATALOG_TAG_EDIT } from "./sample";
@@ -22,7 +23,10 @@ import type { OpsCatalogViewProps } from "./views";
 const state = (key: string, label: string, init: OpsCatalogViewProps) => ({
   key,
   label,
-  render: () => <OpsCatalogHost key={key} init={init} samples={OPS_CATALOG_SAMPLES} />,
+  // io＝下見の枠への口：1 件を頁で開いている間、パンくずを「配るもの › 名前」にする
+  render: (io?: V2FrameIo) => (
+    <OpsCatalogHost key={key} init={init} samples={OPS_CATALOG_SAMPLES} onCrumb={io?.onCrumb} />
+  ),
 });
 
 export const SCREEN: V2Screen = {
@@ -57,13 +61,28 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "hook-open",
-      "フックの 1 行を開いた（「メールを送る」は実行の前に人の承認：本体のチケットの詳細と同じ形の右の窓。項目の行＝状態・かける先・何をするか・版、本文＝止める訳・条件・止まった時にユーザーに出す文、版の履歴・かかっている先。その場で直せる）",
+      "フックの 1 行を開いた（「メールを送る」は実行の前に人の承認：本体のチケットの詳細と同じ形の右の窓。項目の行＝状態・かける先・何をするか・版、本文＝止める訳・条件・止まった時にユーザーに出す文、版の履歴・かかっている先。直すと次の版の下書きになり、版をかけるまでは効かない）",
       OPS_CATALOG_HOOK_OPEN,
     ),
     state(
+      "hook-page",
+      "フックの中身を頁で開いた（上の帯のパンくずが「配るもの › フックの名前」。「一覧へ戻る」か、パンくずの「配るもの」で戻る）",
+      OPS_CATALOG_HOOK_PAGE,
+    ),
+    state(
+      "hook-edited",
+      "フックの中身を直した後（何をするかを「実行させない」に替えた。札「v3 の下書き」が付き、押す物が「v3 をかける」になる。かけるまでは v2 がかかったまま）",
+      OPS_CATALOG_HOOK_EDITED,
+    ),
+    state(
       "hook-new",
-      "「フックを足す」の小窓（フックの名前 → かける先 → 何をするか → 止まった時にユーザーに出す文）",
+      "「フックを足す」の小窓（フックの名前 → かける先 → 何をするか → 止まった時にユーザーに出す文。押す物は「下書きを作る」）",
       OPS_CATALOG_HOOK_NEW,
+    ),
+    state(
+      "hook-draft",
+      "「フックを足す」で下書きを作った後（状態「下書き」の行が増え、中身が開いている。まだ効いていない・かかっているワークスペース 0。「v1 をかける」で効く。入り切りの「止める」は出ない）",
+      OPS_CATALOG_HOOK_DRAFT,
     ),
     state(
       "templates",
@@ -78,7 +97,7 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "template-page",
-      "テンプレの中身を頁で開いた（請求書：左に項目の行と請求書の形、右のパネルに 版の履歴＝前の版と今の版の切り替え）",
+      "テンプレの中身を頁で開いた（請求書：左に項目の行と請求書の形、右のパネルに 版の履歴＝前の版と今の版の切り替え。上の帯のパンくずは「配るもの › 請求書」）",
       OPS_CATALOG_TEMPLATE_PAGE,
     ),
     state("template-old", "テンプレの前の版に切り替えた（請求書の v2）", OPS_CATALOG_TEMPLATE_OLD),
@@ -122,7 +141,7 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "ability-page",
-      "スキルの中身を頁で開いた（中央の窓の「このスキルの頁に移動する」の後。左に題名・項目の行・本文、右のパネルのタブに 版の履歴・配った先）",
+      "スキルの中身を頁で開いた（中央の窓の「このスキルの頁に移動する」の後。左に題名・項目の行・本文、右のパネルのタブに 版の履歴・配った先。上の帯のパンくずは「配るもの › メールを送る」）",
       OPS_CATALOG_ABILITY_PAGE,
     ),
     state(
