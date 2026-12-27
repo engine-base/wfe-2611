@@ -13,6 +13,7 @@
 //   ・「会社モデル」の中の「ルール」（会社のルール）の入口は置かない（決める人 2026-12-27：画面ごと下絵から消した。やり方・決まりの文はナレッジに書き、
 //     確実に止める物は運営がフックをかける＝運営の「配るもの」の「フック」のタブ）
 //   ・「AI の設定」の中の「ルール」（自分のAIのルール）の入口は置かない（決める人 2026-12-27：画面ごと下絵から消した。会社のルールと同じ扱い）
+//   ・「AI の設定」の中の「業務の型」の入口は置かない（決める人 2026-12-27：画面ごと下絵から消した。運営が管理するスキルと役目が重なる。やり方はナレッジ、実行はスキル）
 //   本番の並びを変えるときは flow.json の navigation を直す（ここは下見だけで、本番には効かない）
 
 export type V2NavIcon = "tasks" | "work" | "ai" | "goal" | "knowledge" | "model" | "admin";
@@ -64,11 +65,7 @@ export const V2_NAV_MAIN: readonly V2NavGroup[] = [
     key: "ai",
     label: "AI の設定",
     icon: "ai",
-    items: [
-      mock("skills", "スキル"),
-      mock("work-types", "業務の型"),
-      mock("clone-thread", "会話（スレッド）"),
-    ],
+    items: [mock("skills", "スキル"), mock("clone-thread", "会話（スレッド）")],
   },
   {
     key: "goal",
