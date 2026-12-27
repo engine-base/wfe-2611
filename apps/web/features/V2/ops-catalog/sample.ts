@@ -4,7 +4,6 @@
 //   止まっているスキル（台帳に入れる）は運営が直して版を出す。ユーザーの側に直す画面は無い（決める人 2026-12-27）
 import type {
   CatalogAbility,
-  CatalogDuty,
   CatalogHook,
   CatalogPlan,
   CatalogSkill,
@@ -233,20 +232,6 @@ const ABILITIES: readonly CatalogAbility[] = [
   },
 ];
 
-const DUTIES: readonly CatalogDuty[] = [
-  { id: "d1", name: "発注ナビの新着を台帳に入れる", ability: "台帳に入れる", version: "v3", plans: EVERY, using: 36 },
-  { id: "d2", name: "納品が済んだ案件の請求書を作る", ability: "請求書を作る", version: "v2", plans: EVERY, using: 33 },
-  { id: "d3", name: "入金を照合して台帳に書く", ability: "台帳に入れる", version: "v2", plans: PAID, using: 18 },
-  {
-    id: "d4",
-    name: "届いた問い合わせに一次返信する",
-    ability: "問い合わせに一次返信する",
-    version: "v1",
-    plans: PAID,
-    using: 12,
-  },
-];
-
 /** フック＝仕組みで止める物（前の「ルール」の行のうち、言葉の決まりは置かず、仕組みで止める物だけを言い換えた）。全部＝48 のワークスペース */
 const QUIET_MESSAGE = "運営の決まりで止まっています（22:00〜7:00 は外に出しません）。7:00 に続きを実行します。";
 const HOOKS: readonly CatalogHook[] = [
@@ -368,7 +353,6 @@ const PLANS: readonly CatalogPlan[] = PLAN_DEFS;
 export const OPS_CATALOG: OpsCatalogViewProps = {
   tab: "abilities",
   abilities: ABILITIES,
-  duties: DUTIES,
   hooks: HOOKS,
   templates: TEMPLATES,
   skills: SKILLS,
@@ -502,7 +486,6 @@ export const OPS_CATALOG_HOOK_NEW: OpsCatalogViewProps = { ...OPS_CATALOG, tab: 
 export const OPS_CATALOG_EMPTY: OpsCatalogViewProps = {
   ...OPS_CATALOG,
   abilities: [],
-  duties: [],
   templates: [],
   skills: [],
   plans: PLANS.map((p) => ({ ...p, gives: "まだ無い" })),

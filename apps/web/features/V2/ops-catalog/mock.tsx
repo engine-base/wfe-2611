@@ -27,7 +27,6 @@ export const SCREEN: V2Screen = {
       "スキル：8 つ（版・状態・配るプランの印・外に出るか・札「ログイン情報が要る」・使っているワークスペースの数。止まっている 1 行つき）",
       OPS_CATALOG,
     ),
-    state("duties", "くり返すチケットのひな形：4 行", { ...OPS_CATALOG, tab: "duties" }),
     state(
       "rules",
       "フック（前の「ルール」のタブを作り替えた）：効いているフックだけに絞った 4 行",
@@ -80,10 +79,6 @@ export const SCREEN: V2Screen = {
       "スキルの新しい版を配る確かめ（請求書を作る v4 → v5・外に出るので承認を挟む注意つき）",
       OPS_CATALOG_ABILITY_RELEASE,
     ),
-    state("empty-duties", "まだ何も配っていない（くり返すチケットのひな形が 0 件）", {
-      ...OPS_CATALOG_EMPTY,
-      tab: "duties",
-    }),
     state("upload", "「スキルをアップロード」の小窓：入れる前（受ける形式の説明・ファイルを選ぶ）", OPS_CATALOG_UPLOAD),
     state(
       "upload-reading",

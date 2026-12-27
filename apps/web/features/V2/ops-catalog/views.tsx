@@ -1,6 +1,6 @@
 "use client";
 // 運営：配るもの /ops/catalog（K-2011・D-027・D-037・D-026・D-076.10・D-077.5）。見た目だけ（値は props・口は呼ばない）
-//   運営が配る スキル・くり返すチケットのひな形・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。プランの定義もここで見る。
+//   運営が配る スキル・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。プランの定義もここで見る。
 //   フック＝仕組みで止める物（実行させない・実行の前に人の承認が要る・決まった時間は外に出さない）。かけるのは運営だけ。
 //   前の「ルール」のタブを作り替えた（決める人 2026-12-27：言葉のルールは置かない。表と「フックを足す」の小窓は hooks.tsx）。
 //   スキル＝利用者が自分のAIでチケットに対して実行できる事。運営が管理して配る（表と行の中身は abilities.tsx）。
@@ -8,7 +8,8 @@
 //   タブを開いた頭に、そのタブが何で・誰が何のために使うかを 1 行で出す（決める人 2026-12-27「そもそもこれ見えないんだけど」。重なって見える物は違いも書く）。
 //   頭のボタンと行の操作は、押すと小窓が開き、決めると表の行が替わる（値と小窓は入れ物 host.tsx が持つ・ここは描くだけ）。
 //   スキルは「スキルをアップロード」でも入れられる（upload.tsx）。プランは「プランを足す」・行の「直す」「おすすめにする」（plans.tsx）。
-//   6 つの種類はどれも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。スキルも同じ表で出す
+//   くり返すチケットのひな形は置かない（決める人 2026-12-27：くり返すか・いつくり返すかは、チケットの詳細の中で決める）。
+//   5 つの種類はどれも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。スキルも同じ表で出す
 import { Plus, Upload } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Button, Callout, Confirm } from "@/components/k";
@@ -36,17 +37,8 @@ export type { CatalogHook, HookAction, HookDraft, HookScope, HookState } from ".
 export type { CatalogPlan } from "./plans";
 
 /** abilities＝スキル（自分のAIがチケットに対して実行できる事）／hooks＝フック（仕組みで止める物）／skills＝目標スキル（目標の立て方の型） */
-export type CatalogTab = "abilities" | "duties" | "hooks" | "templates" | "skills" | "plans";
+export type CatalogTab = "abilities" | "hooks" | "templates" | "skills" | "plans";
 
-export interface CatalogDuty {
-  id: string;
-  name: string;
-  /** このくり返すチケットのひな形が使うスキルの名前 */
-  ability: string;
-  version: string;
-  plans: readonly PlanKey[];
-  using: number;
-}
 export interface CatalogTemplate {
   id: string;
   name: string;
@@ -79,7 +71,7 @@ export interface CatalogDialogProps {
   /** フックの小窓の欄ごとの誤り */
   hookErrors?: HookDraftErrors;
   onHookNewChange?: (next: HookDraft) => void;
-  /** 「作る」の小窓（スキル・くり返すチケットのひな形・テンプレ・目標スキル） */
+  /** 「作る」の小窓（スキル・テンプレ・目標スキル） */
   createDraft?: CreateDraft | null;
   createErrors?: CreateErrors;
   onCreateChange?: (next: CreateDraft) => void;
@@ -112,7 +104,6 @@ export interface OpsCatalogViewProps extends CatalogDialogProps {
   tab: CatalogTab;
   onTab?: (tab: CatalogTab) => void;
   abilities: readonly CatalogAbility[];
-  duties: readonly CatalogDuty[];
   hooks: readonly CatalogHook[];
   /** フックの表で最初に押してある絞り込みの札（無ければ「すべて」） */
   hooksFilter?: string;
@@ -153,7 +144,6 @@ const noop = () => undefined;
 /** 頭のボタンの字（タブごと） */
 const CREATE_LABEL: Record<CatalogTab, string> = {
   abilities: "スキルを作る",
-  duties: "くり返すチケットのひな形を作る",
   hooks: "フックを足す",
   templates: "テンプレを作る",
   skills: "目標スキルを作る",
@@ -192,7 +182,7 @@ function ReleaseButton({ name, onClick }: { name: string; onClick: (() => void) 
 type Acts = Pick<OpsCatalogViewProps, "onRelease" | "onOpen" | "onStop" | "onTogglePlan">;
 const releaseOf = (a: Acts, id: string) => (a.onRelease ? () => a.onRelease?.(id) : undefined);
 
-/** 行の「版を出す」の列（くり返すチケットのひな形・テンプレ・目標スキルで同じ） */
+/** 行の「版を出す」の列（テンプレ・目標スキルで同じ） */
 function releaseColumn<R extends { id: string; name: string }>(acts: Acts): RespColumn<R> {
   return {
     key: "act",
@@ -258,17 +248,6 @@ function TablePanel<R>({
       {foot ? <Callout>{foot}</Callout> : null}
     </Stack>
   );
-}
-
-function dutyColumns(acts: Acts, defs: readonly PlanName[]): RespColumn<CatalogDuty>[] {
-  return [
-    { key: "name", header: "くり返すチケットのひな形", card: "title", cell: (r) => r.name },
-    { key: "ability", header: "使うスキル", nowrap: true, cell: (r) => r.ability },
-    { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
-    { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} defs={defs} /> },
-    { key: "using", header: "使っているワークスペース", num: true, cell: (r) => r.using },
-    releaseColumn(acts),
-  ];
 }
 
 function templateColumns(acts: Acts, defs: readonly PlanName[]): RespColumn<CatalogTemplate>[] {
@@ -357,7 +336,6 @@ function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
           draft={p.createDraft}
           errors={p.createErrors}
           plans={p.plans}
-          abilityNames={p.abilities.filter((a) => a.state !== "stopped").map((a) => a.name)}
           onChange={p.onCreateChange}
           onSave={p.onCreateSave}
           onClose={p.onCreateClose}
@@ -453,24 +431,6 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                 ),
               },
               {
-                value: "duties",
-                label: `くり返すチケットのひな形 ${p.duties.length}`,
-                panel: (
-                  <TablePanel
-                    caption="運営が配るくり返すチケットのひな形"
-                    name="duties"
-                    filters={planFilters<CatalogDuty>(p.plans)}
-                    find="ひな形の名前・使うスキルで探す"
-                    text={(r) => `${r.name} ${r.ability} ${r.version}`}
-                    empty="まだ配るくり返すチケットのひな形がありません"
-                    lead="決まった時にくり返すチケットの、出来合いの形です（何を・どのスキルで実行するか）。運営が配り、ワークスペースの人が「使う」を選ぶと、決まった時にチケットが起きて自分のAIが実行します。テンプレとの違い：こちらは「何の仕事をくり返すか」、テンプレは「作る物の書式」です。"
-                    columns={dutyColumns(acts, p.plans)}
-                    rows={p.duties}
-                    rowKey={(r) => r.id}
-                  />
-                ),
-              },
-              {
                 value: "hooks",
                 label: `フック ${p.hooks.length}`,
                 panel: (
@@ -502,7 +462,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                     find="テンプレ・使いみちで探す"
                     text={(r) => `${r.name} ${r.use} ${r.version}`}
                     empty="まだ配るテンプレがありません"
-                    lead="スキルが作る物の書式です（請求書の並び・メールの文の形 など）。運営が配り、スキルが実行の時に読みます。ワークスペースは写して自分用に直せます。くり返すチケットのひな形との違い：こちらは「どんな形で作るか」だけで、いつ・何の仕事をするかは持ちません。"
+                    lead="スキルが作る物の書式です（請求書の並び・メールの文の形 など）。運営が配り、スキルが実行の時に読みます。ワークスペースは写して自分用に直せます。決めるのは「どんな形で作るか」だけで、いつ・何の仕事をするかは持ちません。"
                     foot="ほかのワークスペースが作ったものは、自動では配りません。そのワークスペースが「公開する」と決めたものだけが、匿名化と運営の審査を通ってここに入ります。"
                     columns={templateColumns(acts, p.plans)}
                     rows={p.templates}

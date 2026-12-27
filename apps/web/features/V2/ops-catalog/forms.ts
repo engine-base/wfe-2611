@@ -3,18 +3,18 @@
 import type { AbilityOut, CatalogAbility, PlanKey, PlanName } from "./abilities";
 import type { CatalogHook, HookDraft, HookDraftErrors } from "./hooks";
 import { hookUsing, planNamesOf } from "./shape";
-import type { CatalogDuty, CatalogSkill, CatalogTemplate } from "./views";
+import type { CatalogSkill, CatalogTemplate } from "./views";
 
-/** 作れる 4 つの種類（フックとプランは別の小窓） */
-export type CreateKind = "abilities" | "duties" | "templates" | "skills";
+/** 作れる 3 つの種類（フックとプランは別の小窓） */
+export type CreateKind = "abilities" | "templates" | "skills";
 
 /** 作る小窓に入れてある値。種類ごとに使う欄だけを出す */
 export interface CreateDraft {
   kind: CreateKind;
   name: string;
-  /** スキル＝すること（1 行）／テンプレ＝使いみち／目標スキル＝何を決めるか（ひな形は使わない） */
+  /** スキル＝すること（1 行）／テンプレ＝使いみち／目標スキル＝何を決めるか */
   text: string;
-  /** スキル＝手順の決まり（1 行に 1 つ）／ひな形＝使うスキルの名前／目標スキル＝業種（テンプレは使わない） */
+  /** スキル＝手順の決まり（1 行に 1 つ）／目標スキル＝業種（テンプレは使わない） */
   extra: string;
   /** スキルだけ：外に出るか */
   out: AbilityOut;
@@ -38,11 +38,9 @@ const lines = (text: string): string[] =>
 /** 作る小窓の誤り。names＝同じ種類にもう在る名前 */
 export function createErrors(d: CreateDraft, names: readonly string[]): CreateErrors {
   const name = d.name.trim();
-  const needText = d.kind !== "duties";
   const needExtra = d.kind !== "templates";
   const extraMsg: Record<CreateKind, string> = {
     abilities: "手順を 1 行に 1 つ、1 つ以上書いてください",
-    duties: "使うスキルを選んでください",
     templates: "",
     skills: "業種を入れてください",
   };
@@ -52,7 +50,7 @@ export function createErrors(d: CreateDraft, names: readonly string[]): CreateEr
       : names.includes(name)
         ? { name: "同じ名前の物がもう在ります。別の名前にしてください" }
         : {}),
-    ...(needText && d.text.trim() === "" ? { text: "入れてください" } : {}),
+    ...(d.text.trim() === "" ? { text: "入れてください" } : {}),
     ...(needExtra && lines(d.extra).length === 0 ? { extra: extraMsg[d.kind] } : {}),
     ...(d.plans.length === 0 ? { plans: "配るプランを 1 つ以上選んでください" } : {}),
   };
@@ -84,16 +82,6 @@ export function abilityOfCreate(d: CreateDraft, id: string, defs: readonly PlanN
     },
   };
 }
-
-/** 作る小窓の値 → くり返すチケットのひな形の下書きの行 */
-export const dutyOfCreate = (d: CreateDraft, id: string): CatalogDuty => ({
-  id,
-  name: d.name.trim(),
-  ability: d.extra.trim(),
-  version: DRAFT_VERSION,
-  plans: d.plans,
-  using: 0,
-});
 
 /** 作る小窓の値 → テンプレの下書きの行 */
 export const templateOfCreate = (d: CreateDraft, id: string): CatalogTemplate => ({

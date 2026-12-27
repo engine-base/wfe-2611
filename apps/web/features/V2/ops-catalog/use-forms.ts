@@ -4,7 +4,7 @@
 import { useRef, useState } from "react";
 import { notify } from "@/components/k";
 import type { PlanName } from "./abilities";
-import { abilityOfCreate, blankCreate, createErrors, draftOfHook, dutyOfCreate, hookErrors } from "./forms";
+import { abilityOfCreate, blankCreate, createErrors, draftOfHook, hookErrors } from "./forms";
 import { hookOfDraft, skillOfCreate, templateOfCreate } from "./forms";
 import type { CreateDraft, CreateErrors, CreateKind } from "./forms";
 import type { HookDraft, HookDraftErrors } from "./hooks";
@@ -28,14 +28,13 @@ type FormProps = Pick<
 
 export interface CatalogForms {
   props: FormProps;
-  /** 頭のボタンを押した時（フック・作れる 4 つの種類。プランは別） */
+  /** 頭のボタンを押した時（フック・作れる 3 つの種類。プランは別） */
   create: (tab: CatalogTab) => void;
 }
 
-const CREATE_KINDS: readonly CreateKind[] = ["abilities", "duties", "templates", "skills"];
+const CREATE_KINDS: readonly CreateKind[] = ["abilities", "templates", "skills"];
 const KIND_NAME: Record<CreateKind, string> = {
   abilities: "スキル",
-  duties: "くり返すチケットのひな形",
   templates: "テンプレ",
   skills: "目標スキル",
 };
@@ -83,7 +82,6 @@ export function useCatalogForms(
     const p = rows.props;
     const taken: Record<CreateKind, readonly { name: string }[]> = {
       abilities: p.abilities,
-      duties: p.duties,
       templates: p.templates,
       skills: p.skills,
     };
@@ -95,7 +93,6 @@ export function useCatalogForms(
     if (Object.keys(errors).length > 0) return;
     const id = freshId(draft.kind);
     if (draft.kind === "abilities") rows.setAbilities([...p.abilities, abilityOfCreate(draft, id, defs, today)]);
-    if (draft.kind === "duties") rows.setDuties([...p.duties, dutyOfCreate(draft, id)]);
     if (draft.kind === "templates") rows.setTemplates([...p.templates, templateOfCreate(draft, id)]);
     if (draft.kind === "skills") rows.setSkills([...p.skills, skillOfCreate(draft, id)]);
     setDraft(null);

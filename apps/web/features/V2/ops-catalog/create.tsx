@@ -1,8 +1,8 @@
 "use client";
 // 運営：配るもの の「作る」の小窓（K-2011）。見た目だけ（値と口は props だけ）。
-//   頭のボタン「スキルを作る」「くり返すチケットのひな形を作る」「テンプレを作る」「目標スキルを作る」が同じ小窓を開き、種類ごとに使う欄だけを出す。
+//   頭のボタン「スキルを作る」「テンプレを作る」「目標スキルを作る」が同じ小窓を開き、種類ごとに使う欄だけを出す。
 //   作った物は下書きの行（版「v1（下書き）」）になり、行の「版を出す」（スキルは中身の小窓の下）で配る。誤りは欄の下
-import { Callout, Checkbox, Radio, RadioGroup, Select, TextArea, TextField } from "@/components/k";
+import { Callout, Checkbox, Radio, RadioGroup, TextArea, TextField } from "@/components/k";
 import { Stack } from "@/features/V2/parts";
 import { type AbilityOut, type PlanKey, type PlanName } from "./abilities";
 import { FormDialog } from "./form-dialog";
@@ -13,25 +13,18 @@ export interface CreateDialogProps {
   errors?: CreateErrors | undefined;
   /** 配るプランの印の並び（「プランの定義」のとおり） */
   plans: readonly PlanName[];
-  /** ひな形の「使うスキル」で選べるスキルの名前 */
-  abilityNames: readonly string[];
   onChange?: ((next: CreateDraft) => void) | undefined;
   onSave: (() => void) | undefined;
   onClose: (() => void) | undefined;
 }
 
-/** 種類ごとの字：小窓の題・名前の欄・すること等の欄（無い種類は出さない） */
-const COPY: Record<CreateKind, { title: string; name: string; text?: string; sub: string }> = {
+/** 種類ごとの字：小窓の題・名前の欄・すること等の欄 */
+const COPY: Record<CreateKind, { title: string; name: string; text: string; sub: string }> = {
   abilities: {
     title: "スキルを作る",
     name: "スキルの名前",
     text: "すること（1 行）",
     sub: "自分のAIがチケットに対して実行できる事を 1 つ作ります",
-  },
-  duties: {
-    title: "くり返すチケットのひな形を作る",
-    name: "ひな形の名前",
-    sub: "決まった時にくり返すチケットの、出来合いの形を 1 つ作ります",
   },
   templates: {
     title: "テンプレを作る",
@@ -146,27 +139,14 @@ export function CreateDialog(p: CreateDialogProps) {
             onChange={(e) => p.onChange?.({ ...d, extra: e.target.value })}
           />
         ) : null}
-        {d.kind === "duties" ? (
-          <Select
-            label="使うスキル"
-            name="create-ability"
-            required
-            options={p.abilityNames.map((n) => ({ value: n, label: n }))}
-            value={d.extra === "" ? null : d.extra}
-            error={p.errors?.extra}
-            onValueChange={(v) => p.onChange?.({ ...d, extra: v ?? "" })}
-          />
-        ) : null}
-        {copy.text ? (
-          <TextField
-            label={copy.text}
-            name="create-text"
-            required
-            value={d.text}
-            error={p.errors?.text}
-            onChange={(e) => p.onChange?.({ ...d, text: e.target.value })}
-          />
-        ) : null}
+        <TextField
+          label={copy.text}
+          name="create-text"
+          required
+          value={d.text}
+          error={p.errors?.text}
+          onChange={(e) => p.onChange?.({ ...d, text: e.target.value })}
+        />
         {d.kind === "abilities" ? <AbilityFields p={p} /> : null}
         <PlanChecks p={p} />
       </Stack>
