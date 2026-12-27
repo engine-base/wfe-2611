@@ -89,6 +89,8 @@ export interface TaskDetailData {
   title: string;
   /** 何を決めるか・次の一手（題名のすぐ下の 1 行） */
   ask?: string;
+  /** この件で使うスキルが止まっている時の知らせ（直すのは運営。止まっている時だけ出す） */
+  stopped?: string;
   /** 名前と値の並びの題（例「宛先と期限」） */
   factsTitle?: string;
   facts: readonly TaskFactData[];

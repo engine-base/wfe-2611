@@ -3,7 +3,6 @@ import type { CompanyModelViewProps } from "./views";
 
 export const MODEL: CompanyModelViewProps = {
   goalsHref: "/goals",
-  repairHref: "/automations/hacchu-navi/repair",
   core: {
     version: "会社モデル · 第 4 版 · 12/10",
     title: "ENGINE BASE の定義",

@@ -167,4 +167,4 @@ export const POLICIES_EMPTY: PoliciesViewProps = {
   mine: MINE_NONE,
 };
 
-export const POLICIES_STOPPED: PoliciesViewProps = { ...POLICIES_ADMIN, stoppedHref: "/automations/navi-new/repair" };
+export const POLICIES_STOPPED: PoliciesViewProps = { ...POLICIES_ADMIN, stopped: true };

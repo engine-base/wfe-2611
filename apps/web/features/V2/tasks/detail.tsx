@@ -2,9 +2,10 @@
 // 選んだ 1 件の中身（K-2001・D-072 の型）。枠は features/V2/detail.tsx の Detail（札・題名・何をする所かの 1 行・下の端に残る押す物）。
 //   承認の中身：種類・宛先・期限・作った AI・使ったスキル・経路 → 本文全部 → 自分のAIの確認メモ → この件の動き（誰が何をしたか）。押す物（承認して送る／直してから送る／自分のAIに戻す）は下の端
 //   タスクの中身：次の一手 → 状態・担当・期限 → つながる目標と進み・見込みと実績（1 つの区画に横並び）→ 子タスク → この件の動き。押す物（終わりにする／引き継いでもらう／明日へ）は下の端。
+//   使うスキルが止まっている時だけ、頭のすぐ下に知らせを 1 つ出す（直すのは運営・ユーザーが直す画面は無い：決める人 2026-12-27）
 //   押す物は 3 つまで（右の箱は一覧より狭い。4 つ並べると 2 段になり、帯が中身に掛かる）
 import { Flame } from "lucide-react";
-import { Avatar, Badge, ColorTag, Prose } from "@/components/k";
+import { Avatar, Badge, Callout, ColorTag, Prose } from "@/components/k";
 import { Detail, DetailSection, Facts, Lanes, Paper } from "@/features/V2/detail";
 import { type TagData } from "@/features/V2/detail";
 import { Meter, Note } from "@/features/V2/parts";
@@ -44,6 +45,11 @@ export function TaskDetail({ aiName, d }: { aiName: string; d: TaskDetailData })
   const tags: readonly TagData[] = d.number ? [{ label: d.number, tone: "neutral" }, ...d.tags] : d.tags;
   return (
     <Detail tags={tags} title={d.title} {...(d.ask ? { ask: d.ask } : {})} acts={<Acts acts={d.acts} />}>
+      {d.stopped ? (
+        <Callout tone="warn" title="このスキルは止まっています">
+          {d.stopped}
+        </Callout>
+      ) : null}
       <DetailSection title={d.factsTitle ?? "この件について"}>
         <Facts items={d.facts.map((f) => ({ k: f.k, v: <FactValue f={f} /> }))} />
       </DetailSection>

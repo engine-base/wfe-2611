@@ -121,5 +121,3 @@ export const GUEST: RecordDetailViewProps = {
   readOnly: { note: "閲覧のみです。金額・担当・添付は表示されません。" },
   today: TODAY,
 };
-
-export const REPAIR_HREF = "/automations/auto-01/repair";

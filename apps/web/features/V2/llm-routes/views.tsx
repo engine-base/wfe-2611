@@ -5,7 +5,7 @@
 //   表はチケットの一覧と同じ表（ListTable）。API キーは提供者の数だけ・使える機能は決まった数行なので、絞り込みと検索は付けない
 import { Badge, Button, Callout, Dialog, PageBody } from "@/components/k";
 import { PageHeader, PasswordField, Radio, RadioGroup } from "@/components/k";
-import { Row, Section, TextLink, type BadgeTone } from "@/components/k";
+import { Row, Section, type BadgeTone } from "@/components/k";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { Bar, Card, KV, Meter, Note, Stack, Text } from "@/features/V2/parts";
 import "./llm-routes.css";
@@ -66,8 +66,8 @@ export interface LlmRoutesViewProps {
   forecast?: string;
   /** キーが無効・上限に届いた などの注意（上に出す） */
   alerts?: readonly RouteAlert[];
-  /** AI が止まっている（上に注意を出す）。直す画面の道 */
-  stoppedHref?: string;
+  /** AI が止まっている（上に注意を出す。直すのは運営なので、直す画面への入口は置かない） */
+  stopped?: boolean;
   /** 「キーを預ける」の小窓を開いた形（提供者の名前） */
   keyDialogFor?: string;
 }
@@ -158,14 +158,13 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
         title="AI の経路"
         sub="AI をどこで動かすかを、会社の既定と PC が閉じているときの分として選びます"
       />
-      {p.stoppedHref || (p.alerts && p.alerts.length > 0) ? (
+      {p.stopped || (p.alerts && p.alerts.length > 0) ? (
         <Section label="注意">
           <Stack gap="sm">
-            {p.stoppedHref ? (
+            {p.stopped ? (
               <Callout tone="warn" title="AI は止まっています">
                 人が見る・押すものはそのままです。AI
-                が拾う・配る・一次確認する部分だけ止まっています。止まった理由と直し方は{" "}
-                <TextLink href={p.stoppedHref}>止まっているものを直す</TextLink> にあります。
+                が拾う・配る・一次確認する部分だけ止まっています。運営が直しています。
               </Callout>
             ) : null}
             {(p.alerts ?? []).map((a) => (

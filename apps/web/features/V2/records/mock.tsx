@@ -1,7 +1,7 @@
 // 台帳 /records の下絵（K-2004）。状態は元の下絵 06_mockup/v1/v1-records.html の 4 つ＋役ごとの形 2 つ＋空・AI が止まっている
 //   ＋別のグループの台帳（受託開発の制作の進み）＋「台帳を切り替える」を開いた形（グループごとにまとまった選ぶ箱）。
 import type { V2Screen } from "@/features/V2/types";
-import { BUILDS, EMPTY, GUEST, INVOICES, MEMBER, RECORDS, REPAIR_HREF } from "./sample";
+import { BUILDS, EMPTY, GUEST, INVOICES, MEMBER, RECORDS } from "./sample";
 import { RecordsView } from "./views";
 
 export const SCREEN: V2Screen = {
@@ -33,7 +33,7 @@ export const SCREEN: V2Screen = {
     {
       key: "stopped",
       label: "AI が止まっている",
-      render: () => <RecordsView {...RECORDS} aiStopped={{ repairHref: REPAIR_HREF }} />,
+      render: () => <RecordsView {...RECORDS} aiStopped />,
     },
   ],
 };

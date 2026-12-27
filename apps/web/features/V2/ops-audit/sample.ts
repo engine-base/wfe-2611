@@ -19,7 +19,7 @@ const LOGS: readonly AuditLogRow[] = [
     at: "12/25 18:45",
     who: "佐藤 花子",
     place: { name: "合同会社ミナト企画", href: logOf("minato") },
-    what: "問い合わせに返した（覚え直しの案内）",
+    what: "問い合わせに返した（止まったスキルを直している事の案内）",
     reason: "問い合わせへの返事",
   },
   {

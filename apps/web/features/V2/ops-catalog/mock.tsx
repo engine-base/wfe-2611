@@ -1,6 +1,6 @@
 import type { V2Screen } from "@/features/V2/types";
 import { OPS_CATALOG, OPS_CATALOG_ABILITY_OPEN, OPS_CATALOG_ABILITY_RELEASE } from "./sample";
-import { OPS_CATALOG_EMPTY, OPS_CATALOG_RELEASE } from "./sample";
+import { OPS_CATALOG_ABILITY_BROKEN, OPS_CATALOG_EMPTY, OPS_CATALOG_RELEASE } from "./sample";
 import { OpsCatalogView } from "./views";
 
 export const SCREEN: V2Screen = {
@@ -10,7 +10,8 @@ export const SCREEN: V2Screen = {
   states: [
     {
       key: "default",
-      label: "スキル：8 つ（版・状態・配るプランの印・外に出るか・使う外部サービス・使っているワークスペースの数）",
+      label:
+        "スキル：8 つ（版・状態・配るプランの印・外に出るか・使う外部サービス・使っているワークスペースの数。止まっている 1 行つき）",
       render: () => <OpsCatalogView {...OPS_CATALOG} />,
     },
     {
@@ -50,13 +51,18 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "abilities",
-      label: "スキルのタブ：配っている 6・下書き 1・止めた 1（運営がスキルを管理する所）",
+      label: "スキルのタブ：配っている 5・止まっている 1・下書き 1・止めた 1（運営がスキルを管理する所）",
       render: () => <OpsCatalogView {...OPS_CATALOG} tab="abilities" />,
     },
     {
       key: "ability-open",
       label: "スキルの 1 行を開いた（メールを送る：何をするか・手順の決まり・版の履歴・配った先）",
       render: () => <OpsCatalogView {...OPS_CATALOG_ABILITY_OPEN} />,
+    },
+    {
+      key: "ability-broken",
+      label: "止まっているスキルの 1 行を開いた（台帳に入れる：止まった訳・直して版を出す）",
+      render: () => <OpsCatalogView {...OPS_CATALOG_ABILITY_BROKEN} />,
     },
     {
       key: "ability-release",

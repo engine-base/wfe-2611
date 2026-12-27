@@ -96,7 +96,7 @@ export interface RecordDetailViewProps {
   ai?: string;
   /** 閲覧のみの人に出す説明 */
   readOnly?: { note: string };
-  aiStopped?: { repairHref: string };
+  aiStopped?: boolean;
   /** 渡すと「次の段階へ」の小窓が開いた形 */
   move?: RecordMove;
   /** 渡すと「追加項目を足す・並べ替える」の小窓が開いた形 */
@@ -317,8 +317,7 @@ export function RecordDetailView(p: RecordDetailViewProps) {
           ? {
               top: (
                 <Callout tone="warn" title="AI は止まっています">
-                  中身を見る・直す・段階を動かすのはそのままできます。段階が動いた後に次の仕事を配る所だけ止まっています。
-                  <TextLink href={p.aiStopped.repairHref}>止まっているものを直す</TextLink>
+                  中身を見る・直す・段階を動かすのはそのままできます。段階が動いた後に次の仕事を配る所だけ止まっています。運営が直しています。
                 </Callout>
               ),
             }

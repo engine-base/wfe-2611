@@ -2,7 +2,7 @@
 //   ＋「追加項目を足す・並べ替える」の小窓を開いた形（チケットの詳細と同じ自由度）。
 //   0 件の状態は無い（1 件の中身は 1 件がある前提で開く）。
 import type { V2Screen } from "@/features/V2/types";
-import { DETAIL, FIELDS_EDIT, GUEST, MOVE, REPAIR_HREF } from "./sample";
+import { DETAIL, FIELDS_EDIT, GUEST, MOVE } from "./sample";
 import { RecordDetailView } from "./views";
 
 export const SCREEN: V2Screen = {
@@ -25,7 +25,7 @@ export const SCREEN: V2Screen = {
     {
       key: "stopped",
       label: "AI が止まっている",
-      render: () => <RecordDetailView {...DETAIL} aiStopped={{ repairHref: REPAIR_HREF }} />,
+      render: () => <RecordDetailView {...DETAIL} aiStopped />,
     },
   ],
 };

@@ -7,7 +7,7 @@
 //   テストで動かす：1 件の中身（Detail）と、手順の表。表はチケットの一覧と同じ表（features/V2/list-table.tsx）
 import { Bot, Check, Pause, Play, Plus, Route, Users } from "lucide-react";
 import { Badge, Button, Callout, ColorTag, Empty, PageBody, PageHeader, Row } from "@/components/k";
-import { Select, Tabs, TextArea, TextField, TextLink } from "@/components/k";
+import { Select, Tabs, TextArea, TextField } from "@/components/k";
 import type { BadgeTone, ColorKey, SelectOption } from "@/components/k";
 import { ListTable, RowLead, RowTitle, optionsOf } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
@@ -53,7 +53,6 @@ export interface DutyDetail {
   scopeOptions: readonly SelectOption[];
   /** 覚えた操作（あれば 1 行） */
   learnedNote?: string;
-  learnedHref?: string;
   aiName: string;
   aiText: string;
 }
@@ -87,8 +86,8 @@ export interface DutiesViewProps {
   openHref?: string;
   backHref?: string;
   test?: DutyTest;
-  /** AI が止まっているときの直し先 */
-  stoppedHref?: string;
+  /** AI が止まっている（上に注意を出す。直すのは運営なので、直す画面への入口は置かない） */
+  stopped?: boolean;
 }
 
 const OUT_OPTIONS: SelectOption[] = [
@@ -161,15 +160,10 @@ function DutyDetailView({ x }: { x: DutyDetail }) {
         <Select label="効く範囲" name="duty-scope" options={[...x.scopeOptions]} defaultValue={d.scope} />
         <Select label="外に出るか" name="duty-out" options={OUT_OPTIONS} defaultValue={d.outbound ? "out" : "in"} />
       </DetailSection>
-      {x.learnedNote && x.learnedHref ? (
+      {x.learnedNote ? (
         <DetailSection title="覚えた操作">
           <List label="覚えた操作">
-            <Item
-              lead={<Route size={16} />}
-              title={`覚えた操作 ${d.learned} 件`}
-              note={x.learnedNote}
-              side={<TextLink href={x.learnedHref}>見る</TextLink>}
-            />
+            <Item lead={<Route size={16} />} title={`覚えた操作 ${d.learned} 件`} note={x.learnedNote} />
           </List>
         </DetailSection>
       ) : null}
@@ -440,10 +434,9 @@ export function DutiesView(p: DutiesViewProps) {
         <Button icon={<Plus size={16} />}>担当業務を足す</Button>
       </HeadActs>
     ) : undefined;
-  const stopped = p.stoppedHref ? (
+  const stopped = p.stopped ? (
     <Callout tone="warn" title="AI は止まっています">
-      人が見る・押すものはそのままです。AI が拾う・配る・確かめる所だけ止まっています。止まった理由と直し方は{" "}
-      <TextLink href={p.stoppedHref}>覚え直させる</TextLink> にあります。
+      人が見る・押すものはそのままです。AI が拾う・配る・確かめる所だけ止まっています。運営が直しています。
     </Callout>
   ) : null;
   if (tabbed(p))

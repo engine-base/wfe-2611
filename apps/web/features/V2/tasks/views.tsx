@@ -85,8 +85,8 @@ export interface TasksViewProps {
   backHref: string;
   /** 前の「今日」の画面から来た時の知らせ（今日はタスクにまとめた） */
   moved?: string;
-  /** AI が止まっている時の知らせ（人の分はそのまま進められる） */
-  stopped?: { text: string; link: { label: string; href: string } };
+  /** AI が止まっている時の知らせ（人の分はそのまま進められる。直すのは運営なので、直す画面への入口は置かない） */
+  stopped?: string;
   /** 終わりにした直後の知らせと、自分のAIが出す次の案 */
   finished?: { text: string; ai: AiSayData };
   add?: TaskAddData;
@@ -297,7 +297,7 @@ export function TasksView(p: TasksViewProps) {
         {p.moved ? <Callout title="「今日」はタスクにまとめました">{p.moved}</Callout> : null}
         {p.stopped ? (
           <Callout tone="warn" title="AI は止まっています">
-            {p.stopped.text} <TextLink href={p.stopped.link.href}>{p.stopped.link.label}</TextLink>
+            {p.stopped}
           </Callout>
         ) : null}
         {p.finished ? (

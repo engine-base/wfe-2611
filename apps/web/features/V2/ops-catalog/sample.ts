@@ -1,6 +1,7 @@
 // 運営：配るもの の仮の値（K-2011）。プランは今の運営の画面と同じ 無料 21・チーム 19・ビジネス 8（合わせて 48 のワークスペース）。
 //   値段は仮（無料 ¥0・チーム ¥15,000・ビジネス ¥40,000）。使っている数は、配るプランのワークスペースの数を超えない
-//   スキルは 8 つ（配っている 6・下書き 1・止めた 1）。プランの定義の「スキル」の数は、配っているスキルの配るプランと合う（無料 5・チーム 6・ビジネス 6）
+//   スキルは 8 つ（配っている 5・止まっている 1・下書き 1・止めた 1）。プランの定義の「スキル」の数は、配っているスキル（止まっている 1 つも数える）の配るプランと合う（無料 5・チーム 6・ビジネス 6）
+//   止まっているスキル（台帳に入れる）は運営が直して版を出す。ユーザーの側に直す画面は無い（決める人 2026-12-27）
 import type {
   CatalogAbility,
   CatalogDuty,
@@ -78,7 +79,7 @@ const ABILITIES: readonly CatalogAbility[] = [
     name: "台帳に入れる",
     summary: "案件・入金・名刺などを、決まった項目で台帳に 1 行入れる",
     version: "v3 ・ 12/02",
-    state: "live",
+    state: "broken",
     plans: EVERY,
     out: "inside",
     services: "発注ナビ（読むだけ）",
@@ -96,6 +97,15 @@ const ABILITIES: readonly CatalogAbility[] = [
         { k: "v1 ・ 11/01", v: "最初の版" },
       ],
       sent: sent("無料・チーム・ビジネス", 36, 12),
+      broken: [
+        { k: "いつから", v: "12/25 08:10" },
+        { k: "止まった訳", v: "発注ナビの新着の画面が変わり、手順 1 の読み取りが通らない" },
+        {
+          k: "止まっている所",
+          v: "9 か所のワークスペース ・ チケット 14 件（利用者には「止まっています」と出ている）",
+        },
+        { k: "直し方", v: "読み取りの手順を直し、v4 として配る。配ると、止まっていたチケットは続きから進む" },
+      ],
     },
   },
   {
@@ -349,6 +359,9 @@ export const OPS_CATALOG_RELEASE: OpsCatalogViewProps = {
 
 /** スキルの 1 行（メールを送る）の中身を開いた */
 export const OPS_CATALOG_ABILITY_OPEN: OpsCatalogViewProps = { ...OPS_CATALOG, openAbility: "mail-send" };
+
+/** 止まっているスキル（台帳に入れる）の中身を開いた：止まった訳と「直して版を出す」 */
+export const OPS_CATALOG_ABILITY_BROKEN: OpsCatalogViewProps = { ...OPS_CATALOG, openAbility: "ledger-add" };
 
 /** 中身から「新しい版を配る」を押した：スキル「請求書を作る」の確かめ */
 export const OPS_CATALOG_ABILITY_RELEASE: OpsCatalogViewProps = {

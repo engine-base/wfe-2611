@@ -8,7 +8,7 @@
 //   段階の札は色のタグ（台帳のカンバンの列の頭・表の段階と同じ物）。項目の表はチケットの一覧と同じ表（features/V2/list-table.tsx・探す欄と必須の札つき）。
 import { Bot, Check, GripVertical, Pencil, Plus, X } from "lucide-react";
 import { Button, Callout, ColorTag, Empty, KSelect, NoAccess, PageBody } from "@/components/k";
-import { PageHeader, Row, Section, Tabs, TextLink, type KOption } from "@/components/k";
+import { PageHeader, Row, Section, Tabs, type KOption } from "@/components/k";
 import { Card, Item, List, Note, Split, Stack, Text } from "@/features/V2/parts";
 import { HeadActs } from "@/features/V2/head-acts";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
@@ -35,7 +35,7 @@ export interface LedgerDefViewProps {
   fields: readonly LedgerField[];
   /** 項目を足した時に、自分のAI が言うこと */
   advice?: { ai: string; text: string };
-  aiStopped?: { repairHref: string };
+  aiStopped?: boolean;
   /** 形を変えられない人が開いた（断る） */
   forbidden?: boolean;
   /** 断る形の「マネージャーに頼む」を押した時（下絵では渡さない） */
@@ -262,8 +262,7 @@ export function LedgerDefView(p: LedgerDefViewProps) {
       <Stack>
         {p.aiStopped ? (
           <Callout tone="warn" title="AI は止まっています">
-            項目と段階を決めて保存するのはそのままできます。足した項目を過去の分まで埋める所だけ止まっています。
-            <TextLink href={p.aiStopped.repairHref}>止まっているものを直す</TextLink>
+            項目と段階を決めて保存するのはそのままできます。足した項目を過去の分まで埋める所だけ止まっています。運営が直しています。
           </Callout>
         ) : null}
         <div className="k-v2ld-group">

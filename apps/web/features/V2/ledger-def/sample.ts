@@ -53,5 +53,3 @@ export const LEDGER_DEF_ALL: LedgerDefViewProps = {
 
 /** 台帳が 1 つも無い会社 */
 export const EMPTY: LedgerDefViewProps = { sets: [], fields: [] };
-
-export const REPAIR_HREF = "/automations/auto-01/repair";

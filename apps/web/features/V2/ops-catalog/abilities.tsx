@@ -2,7 +2,7 @@
 // 運営：配るもの の「スキル」のタブ（K-2011）。見た目だけ（値は props・口は呼ばない）
 //   スキル＝利用者が自分のAIでチケットに対して実行できる事（チケットを作る・メールを送る など）。運営が管理して配り、ワークスペースの人は自分のAIで使う。
 //   表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。行の「中身」は小窓（Dialog）に、公開の審査と同じ区切り（DetailSection・Facts・Paper）で出す
-import { Ban, Eye, Upload } from "lucide-react";
+import { Ban, Eye, Upload, Wrench } from "lucide-react";
 import { Badge, Button, Dialog, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { DetailSection, Facts, Paper } from "@/features/V2/detail";
@@ -13,8 +13,8 @@ export type PlanKey = "free" | "team" | "business";
 export const PLAN_ORDER: readonly PlanKey[] = ["free", "team", "business"];
 export const PLAN_LABEL: Record<PlanKey, string> = { free: "無料", team: "チーム", business: "ビジネス" };
 
-/** 配っている・下書き（まだ配っていない）・止めた */
-export type AbilityState = "live" | "draft" | "stopped";
+/** 配っている・止まっている（配っているが動かない。運営が直して版を出す）・下書き（まだ配っていない）・止めた（運営が配るのを止めた） */
+export type AbilityState = "live" | "broken" | "draft" | "stopped";
 /** 外に出るか：出ない（承認なしで実行できる）・承認が要る（外に出る物は人の承認を挟む） */
 export type AbilityOut = "inside" | "approval";
 
@@ -28,6 +28,8 @@ export interface AbilityBody {
   history: readonly { k: string; v: string }[];
   /** 配った先（プラン・ワークスペースの数 など） */
   sent: readonly { k: string; v: string }[];
+  /** 止まった訳（止まっている時だけ。k＝「いつから」など・v＝中身）。直すのは運営：直して版を出す */
+  broken?: readonly { k: string; v: string }[];
 }
 export interface CatalogAbility {
   id: string;
@@ -57,6 +59,7 @@ const noop = () => undefined;
 /** スキルの状態の札。チケットの状態ではないので、色は選ぶマスタを持たず決まった色で出す */
 const STATE: Record<AbilityState, { label: string; tone: BadgeTone }> = {
   live: { label: "配っている", tone: "success" },
+  broken: { label: "止まっている", tone: "warning" },
   draft: { label: "下書き", tone: "neutral" },
   stopped: { label: "止めた", tone: "danger" },
 };
@@ -74,10 +77,10 @@ function OutBadge({ of }: { of: AbilityOut }) {
   return <Badge tone={o.tone}>{o.label}</Badge>;
 }
 
-/** 状態で絞る札（配っている・下書き・止めた） */
-export const ABILITY_FILTERS: readonly OpsFilter<CatalogAbility>[] = (["live", "draft", "stopped"] as const).map(
-  (s) => ({ key: s, label: STATE[s].label, test: (r: CatalogAbility) => r.state === s }),
-);
+/** 状態で絞る札（配っている・止まっている・下書き・止めた） */
+export const ABILITY_FILTERS: readonly OpsFilter<CatalogAbility>[] = (
+  ["live", "broken", "draft", "stopped"] as const
+).map((s) => ({ key: s, label: STATE[s].label, test: (r: CatalogAbility) => r.state === s }));
 
 export function abilityColumns(acts: AbilityActs): RespColumn<CatalogAbility>[] {
   return [
@@ -120,7 +123,8 @@ export function abilityColumns(acts: AbilityActs): RespColumn<CatalogAbility>[] 
   ];
 }
 
-/** スキルの 1 行を開いた中身：何をするか → 手順の決まり → 版の履歴 → 配った先。押す物は下（新しい版を配る・止める） */
+/** スキルの 1 行を開いた中身：（止まっている時だけ）止まった訳 → 何をするか → 手順の決まり → 版の履歴 → 配った先。
+ *  押す物は下（新しい版を配る・止める）。止まっている時は「直して版を出す」（ユーザーの側に直す画面は無い：決める人 2026-12-27） */
 export function AbilityDialog({
   row,
   acts,
@@ -143,18 +147,29 @@ export function AbilityDialog({
           <Button variant="outlined" onClick={onClose ?? noop}>
             閉じる
           </Button>
-          {row.state === "live" ? (
+          {row.state === "live" || row.state === "broken" ? (
             <Button variant="outlined" icon={<Ban size={14} />} onClick={() => acts.onStop?.(row.id)}>
               止める
             </Button>
           ) : null}
-          <Button icon={<Upload size={14} />} onClick={() => acts.onRelease?.(row.id)}>
-            新しい版を配る
-          </Button>
+          {row.state === "broken" ? (
+            <Button icon={<Wrench size={14} />} onClick={() => acts.onRelease?.(row.id)}>
+              直して版を出す
+            </Button>
+          ) : (
+            <Button icon={<Upload size={14} />} onClick={() => acts.onRelease?.(row.id)}>
+              新しい版を配る
+            </Button>
+          )}
         </>
       }
     >
       <Stack>
+        {row.body.broken ? (
+          <DetailSection title="止まった訳">
+            <Facts items={row.body.broken} />
+          </DetailSection>
+        ) : null}
         <DetailSection title="何をするか">
           <Text>{row.body.what}</Text>
           <Facts

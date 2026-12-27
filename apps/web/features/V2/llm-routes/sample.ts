@@ -94,5 +94,5 @@ export const LLM_ROUTES_ALERT: LlmRoutesViewProps = {
 
 export const LLM_ROUTES_STOPPED: LlmRoutesViewProps = {
   ...LLM_ROUTES,
-  stoppedHref: "/automations/hacchu-navi/repair",
+  stopped: true,
 };

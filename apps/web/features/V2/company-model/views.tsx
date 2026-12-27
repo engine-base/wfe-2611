@@ -108,7 +108,6 @@ export interface CompanyModelViewProps {
   aiStopped?: boolean;
   empty?: boolean;
   goalsHref: string;
-  repairHref: string;
 }
 
 const VERSION_COLUMNS: ListColumn<VersionRow>[] = [
@@ -295,8 +294,7 @@ export function CompanyModelView(p: CompanyModelViewProps) {
         <Band
           tone="wait"
           title="AI は止まっています"
-          sub="定義はそのまま見られます。AI がこの定義を読んで動く部分と、変わったところを示す部分だけ止まっています。"
-          acts={<TextLink href={p.repairHref}>止まっているものを直す</TextLink>}
+          sub="定義はそのまま見られます。AI がこの定義を読んで動く部分と、変わったところを示す部分だけ止まっています。運営が直しています。"
         />
       ) : null}
       <TabsScroll>

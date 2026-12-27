@@ -5,7 +5,7 @@
 import { Ban, Clock, Flag, Inbox, Lock, Pencil, Plus, ShieldCheck, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Button, Callout, ColorTag, Dialog, PageBody, PageHeader } from "@/components/k";
-import { Section, Select, TextArea, TextField, TextLink } from "@/components/k";
+import { Section, Select, TextArea, TextField } from "@/components/k";
 import type { BadgeTone, ColorKey, SelectOption } from "@/components/k";
 import { ListTable, RowLead, optionsOf } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
@@ -72,8 +72,8 @@ export interface PoliciesViewProps {
   ladder?: PolicyLadder;
   mine: PolicyMine;
   edit?: PolicyEdit;
-  /** AI が止まっているときの直し先 */
-  stoppedHref?: string;
+  /** AI が止まっている（上に注意を出す。直すのは運営なので、直す画面への入口は置かない） */
+  stopped?: boolean;
 }
 
 const KIND: Record<PolicyKind | "auto", { tone: BadgeTone; label: string; icon: ReactNode }> = {
@@ -279,10 +279,9 @@ export function PoliciesView(p: PoliciesViewProps) {
           : {})}
       />
       <Stack gap="lg">
-        {p.stoppedHref ? (
+        {p.stopped ? (
           <Callout tone="warn" title="AI は止まっています">
-            ルールは見られ、直せます。直した内容は AI が動き出したときから効きます。止まった理由と直し方は{" "}
-            <TextLink href={p.stoppedHref}>覚え直させる</TextLink> にあります。
+            ルールは見られ、直せます。直した内容は AI が動き出したときから効きます。運営が直しています。
           </Callout>
         ) : null}
         <ScopesSection layers={p.layers} scopes={p.scopes} />

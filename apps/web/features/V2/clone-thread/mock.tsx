@@ -2,8 +2,6 @@ import type { V2Screen } from "@/features/V2/types";
 import { THREAD, THREAD_ASK, THREAD_EMPTY, THREAD_LIST, THREAD_MEMBER, THREAD_OPEN } from "./sample";
 import { CloneThreadView } from "./views";
 
-const REPAIR = { repairHref: "/automations/sales-import/repair" };
-
 export const SCREEN: V2Screen = {
   id: "clone-thread",
   frame: "work",
@@ -22,7 +20,7 @@ export const SCREEN: V2Screen = {
     { key: "list", label: "一覧だけ（まだ行を選んでいない）", render: () => <CloneThreadView {...THREAD_LIST} /> },
     { key: "ask", label: "自分のAI が判断できず、人に聞いている", render: () => <CloneThreadView {...THREAD_ASK} /> },
     { key: "empty", label: "差し戻し中が 0 件", render: () => <CloneThreadView {...THREAD_EMPTY} /> },
-    { key: "stopped", label: "AI が止まっている", render: () => <CloneThreadView {...THREAD} stopped={REPAIR} /> },
+    { key: "stopped", label: "AI が止まっている", render: () => <CloneThreadView {...THREAD} stopped /> },
     { key: "open", label: "スマホ幅：行を押して中身を開いた所", render: () => <CloneThreadView {...THREAD_OPEN} /> },
   ],
 };

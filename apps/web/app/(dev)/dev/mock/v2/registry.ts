@@ -1,8 +1,7 @@
-// 34 個の画面の下絵の入口（K-2000）。画面ごとの中身は features/V2/<画面>/mock.tsx の SCREEN（葉 K-2001〜K-2012 が持つ）。
+// 33 個の画面の下絵の入口（K-2000）。画面ごとの中身は features/V2/<画面>/mock.tsx の SCREEN（葉 K-2001〜K-2012 が持つ）。
 import type { V2Screen } from "@/features/V2/types";
 import { SCREEN as S_ACCOUNT_CLOSE } from "@/features/V2/account-close/mock";
 import { SCREEN as S_APP_SETUP } from "@/features/V2/app-setup/mock";
-import { SCREEN as S_AUTOMATION_REPAIR } from "@/features/V2/automation-repair/mock";
 import { SCREEN as S_BILLING_SETUP } from "@/features/V2/billing-setup/mock";
 import { SCREEN as S_CLONE_THREAD } from "@/features/V2/clone-thread/mock";
 import { SCREEN as S_COMPANY_MODEL } from "@/features/V2/company-model/mock";
@@ -52,7 +51,6 @@ export const SCREENS: Readonly<Record<string, V2Screen>> = {
   "account-close": S_ACCOUNT_CLOSE,
   skills: S_SKILLS,
   "clone-thread": S_CLONE_THREAD,
-  "automation-repair": S_AUTOMATION_REPAIR,
   duties: S_DUTIES,
   policies: S_POLICIES,
   rules: S_RULES,

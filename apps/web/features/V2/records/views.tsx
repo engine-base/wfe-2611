@@ -87,7 +87,7 @@ export interface RecordsViewProps {
   /** 「止まっている」に出す、自分のAI の案 */
   stuckAdvice?: { ai: string; text: string };
   /** AI が止まっている時の帯 */
-  aiStopped?: { repairHref: string };
+  aiStopped?: boolean;
   /** 表の下の補足 */
   footNote?: string;
   /** 0 件の時の字 */
@@ -312,8 +312,7 @@ export function RecordsView(p: RecordsViewProps) {
       <div className="k-v2rec-body">
         {p.aiStopped ? (
           <Callout tone="warn" title="AI は止まっています">
-            台帳を見る・足す・段階を動かすのはそのままできます。止まっているものを見つけて配る所だけ止まっています。
-            <TextLink href={p.aiStopped.repairHref}>止まっているものを直す</TextLink>
+            台帳を見る・足す・段階を動かすのはそのままできます。止まっているものを見つけて配る所だけ止まっています。運営が直しています。
           </Callout>
         ) : null}
         {isEmpty ? (

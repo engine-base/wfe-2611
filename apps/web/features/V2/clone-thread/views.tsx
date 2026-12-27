@@ -72,7 +72,7 @@ export interface CloneThreadViewProps {
   /** 選んだ行を押して中身を開く先・中身から一覧へ戻る先（1023 以下） */
   openHref: string;
   backHref: string;
-  stopped?: { repairHref: string };
+  stopped?: boolean;
 }
 
 const OPEN = "差し戻し中";
@@ -202,8 +202,7 @@ export function CloneThreadView(p: CloneThreadViewProps) {
       <PageHeader id="clone-thread-title" title={p.title} sub={p.sub} />
       {p.stopped ? (
         <Callout tone="warn" title="AI は止まっています">
-          やりとりは読めますが、差し戻しと直しは進みません。止まった理由と直し方は{" "}
-          <TextLink href={p.stopped.repairHref}>止まっているものを直す</TextLink> にあります。
+          やりとりは読めますが、差し戻しと直しは進みません。運営が直しています。
         </Callout>
       ) : null}
       <Panes

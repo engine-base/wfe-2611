@@ -1,7 +1,7 @@
 // タスク /tasks の仮の値の続き（K-2001）：小窓（足す・引き継いでもらう）・詰まっている・引き継げる仕事・行き先のないタスク・担当者の見え方・空
 import type { TasksQueueViewProps } from "./others";
 import type { ActData, TaskColData, TaskRowData } from "./rows";
-import { AI_NAME, LANE_DOING, LANE_DONE, LANE_TODO, NAV, REPAIR_HREF } from "./sample";
+import { AI_NAME, LANE_DOING, LANE_DONE, LANE_TODO, NAV } from "./sample";
 import type { TaskAddData, TaskHandoverData } from "./views";
 
 export const ADD: TaskAddData = {
@@ -78,10 +78,10 @@ const BLOCKED_ROWS: readonly TaskRowData[] = [
     level: "single",
     owner: "高本のAI",
     ai: true,
-    tag: { label: "AI が止まった", tone: "danger" },
-    note: "画面が変わり、覚えた操作が途中で止まった",
+    tag: { label: "スキルが止まった", tone: "danger" },
+    note: "スキル「台帳に入れる」が止まった。運営が直しています",
     since: "2時間",
-    acts: [{ label: "覚え直させる", variant: "outlined", href: REPAIR_HREF }],
+    acts: [{ label: "タスクを開く", variant: "ghost", href: "?state=stopped" }],
   },
   {
     id: "k4",

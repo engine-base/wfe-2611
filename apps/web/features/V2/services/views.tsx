@@ -1,7 +1,7 @@
 "use client";
 // 外部サービスの連携 /services（K-2009・下絵）。値を受け取って描くだけ（口は呼ばない）。
 //   三画面（features/V2/detail の Panes）：左に「使っているサービス」の表（絞り込みと検索つき）と「今の接続」の表・右に選んだ 1 件（Detail）。
-//   右の 1 件：自動操作の可否と理由・今の接続・正規連携（範囲・つないだ日・状態）。押す物（つなぐ・外す・覚え直させる）は下の端。
+//   右の 1 件：自動操作の可否と理由・今の接続・正規連携（範囲・つないだ日・状態）。押す物（つなぐ・外す）は下の端。止まっている接続は運営が直す（ユーザーの側に直す画面は無い：決める人 2026-12-27）。
 //   表はチケットの一覧と同じ表（features/V2/list-table の ListTable）。1023 以下は一覧 → 行を押すと中身 →「一覧へ」
 import { Plus } from "lucide-react";
 import { Badge, Button, Callout, Empty, PageBody } from "@/components/k";
@@ -54,8 +54,6 @@ export interface ServiceView {
   attention?: boolean;
   /** 行を押して右に開く先（下絵では状態の道） */
   href?: string;
-  /** 直す画面へのリンク（注意がある時） */
-  repair?: { href: string; label: string };
 }
 
 export interface LinkView {
@@ -74,7 +72,7 @@ export interface ConnectionView {
   name: string;
   note: string;
   state: ConnectionState;
-  /** 札の字（例「正常」「覚え直しが要る」） */
+  /** 札の字（例「正常」「止まっている」） */
   label: string;
   /** 直す・変える画面へのリンク */
   link?: { href: string; label: string };
@@ -87,8 +85,8 @@ export interface ServicesViewProps {
   /** 正規連携でつないでいるサービス（id はサービスの id と同じ） */
   links: readonly LinkView[];
   connections: readonly ConnectionView[];
-  /** AI が止まっている（上に注意を出す）。直す画面の道 */
-  stoppedHref?: string;
+  /** AI が止まっている（上に注意を出す。直すのは運営なので、直す画面への入口は置かない） */
+  stopped?: boolean;
   /** 右に開いているサービスの id（無ければ 1 つ目） */
   selectedId?: string;
   /** 1023 以下でどちらを出すか（一覧 → 行を押すと中身）。広い幅は両方出る */
@@ -151,8 +149,6 @@ function ServiceDetail({ s, link, aiName }: { s: ServiceView; link: LinkView | u
     </Button>
   ) : s.rule === "api" ? (
     <Button aria-label={`${s.name} をつなぐ`}>つなぐ</Button>
-  ) : s.repair ? (
-    <TextLink href={s.repair.href}>{s.repair.label}</TextLink>
   ) : undefined;
   return (
     <Detail tags={tags} title={s.name} ask={RULE_ASK[s.rule]} {...(acts ? { acts } : {})}>
@@ -164,7 +160,7 @@ function ServiceDetail({ s, link, aiName }: { s: ServiceView; link: LinkView | u
         <Facts
           items={[
             { k: "状態", v: s.attention ? <Badge tone="warning">{s.connection}</Badge> : s.connection },
-            ...(s.repair ? [{ k: "直す", v: <TextLink href={s.repair.href}>{s.repair.label}</TextLink> }] : []),
+            ...(s.attention ? [{ k: "直す", v: "運営が直しています" }] : []),
           ]}
         />
       </DetailSection>
@@ -228,13 +224,12 @@ export function ServicesView(p: ServicesViewProps) {
         wide="half"
         {...(p.mview ? { mview: p.mview } : {})}
         {...(p.backHref ? { back: p.backHref } : {})}
-        {...(p.stoppedHref
+        {...(p.stopped
           ? {
               head: (
                 <Callout tone="warn" title="AI は止まっています">
                   人が見る・押すものはそのままです。AI
-                  が拾う・配る・一次確認する部分だけ止まっています。止まった理由と直し方は{" "}
-                  <TextLink href={p.stoppedHref}>止まっているものを直す</TextLink> にあります。
+                  が拾う・配る・一次確認する部分だけ止まっています。運営が直しています。
                 </Callout>
               ),
             }

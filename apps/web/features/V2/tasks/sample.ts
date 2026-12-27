@@ -10,7 +10,6 @@ import type { TaskGroupData, TaskRowData } from "./rows";
 import type { TasksBoardData, TasksGanttData } from "./views";
 
 export const AI_NAME = "高本のAI";
-export const REPAIR_HREF = "/automations/hnavi-check/repair";
 
 // ---- 状態の一覧（会社の設定の並び）。仕組みの段（実行中・確認中・承認待ち）は製品が持ち、作業の段は会社が名前を変えたり足したりできる ----
 const TODO: KanbanLaneData = { id: "todo", name: "未着手", color: "gray" };
@@ -225,8 +224,39 @@ export const GROUPS_FINISHED: readonly TaskGroupData[] = [
 /** AI が止まっている時の、自分のAIが進めている群 */
 export const G_AI_STOPPED: TaskGroupData = {
   ...G_AI,
-  rows: AI_ROWS.map((r) => ({ ...r, tag: { label: "止まっている", tone: "danger" as const } })),
-  link: { label: "止まっているものを直す", href: REPAIR_HREF },
+  rows: AI_ROWS.map((r) => ({
+    ...r,
+    selected: r.id === "a1",
+    tag: { label: "止まっている", tone: "danger" as const },
+  })),
+};
+
+/** 止まっている 1 件（発注ナビ 新着の確認）。直すのは運営なので、押す物は置かない */
+export const DETAIL_STOPPED: TaskDetailData = {
+  number: "EG-140",
+  tags: [
+    { label: "タスク", tone: "neutral" },
+    { label: "止まっている", tone: "danger" },
+  ],
+  title: "発注ナビ 新着の確認（今日分）",
+  ask: "直ったら、高本のAIが続きから進めます。あなたがすることはありません。",
+  stopped: "運営が直しています。",
+  factsTitle: "状態と担当",
+  facts: [
+    { k: "状態", v: "実行中", stage: RUNNING },
+    { k: "担当", v: "高本のAI", person: "高本のAI" },
+    { k: "使うスキル", v: "台帳に入れる" },
+    { k: "止まった時", v: "今日 08:10" },
+  ],
+  acts: [{ label: "高本のAIの動きを見る", variant: "outlined", href: "/ai" }],
+  now: "運営 · スキルを直している",
+  log: [
+    { at: "07:30", who: "高本のAI", what: "発注ナビの新着を読み始めた" },
+    { at: "08:10", who: "高本のAI", what: "スキル「台帳に入れる」が止まった", mark: "back" },
+    { at: "08:10", who: "Kaname", what: "運営に知らせた" },
+    { at: "いま", who: "運営", what: "スキルを直している", mark: "now" },
+    { at: "この後", who: "高本のAI", what: "続きから進める", mark: "wait" },
+  ],
 };
 
 /** 選んだ 1 件の下の押す物。右の箱の幅（幅 1280 で約 430）に 1 段で収まる数にする（高本のAIに頼むのは、子タスクの「高本のAIに分けてもらう」から） */

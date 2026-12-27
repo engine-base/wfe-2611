@@ -121,7 +121,6 @@ const DETAIL: DutyDetail = {
     { value: "個人", label: "個人" },
   ],
   learnedNote: "発注ナビ 新着案件の取り込み ・ 6 手順 ・ 最後に動いたのは 9/10",
-  learnedHref: "/automations/navi-new/repair",
   aiName: "高本のAI",
   aiText: "条件を変えると、佐藤のAI の次の実行から効きます。この業務は目標「新規リード 60 件／月」につながっています。",
 };
@@ -233,4 +232,4 @@ export const DUTIES_SOLO: DutiesViewProps = {
   solo: true,
 };
 export const DUTIES_EMPTY: DutiesViewProps = { summary: "自分のAI に任せる仕事を決めます", groups: [], view: "all" };
-export const DUTIES_STOPPED: DutiesViewProps = { ...BASE, stoppedHref: "/automations/navi-new/repair" };
+export const DUTIES_STOPPED: DutiesViewProps = { ...BASE, stopped: true };

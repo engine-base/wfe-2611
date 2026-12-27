@@ -282,5 +282,3 @@ export const EMPTY: RecordsViewProps = {
     text: "グループごとの台帳を工程のカンバンか一覧で見て、止まっているものを見つける画面です。最初の 1 件が入るとここに並びます。",
   },
 };
-
-export const REPAIR_HREF = "/automations/auto-01/repair";

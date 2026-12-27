@@ -7,7 +7,7 @@ import { TASKS, TASKS_ADD, TASKS_APPROVAL, TASKS_APPROVAL_DETAIL } from "./sampl
 import { TASKS_BOARD, TASKS_DATE, TASKS_DATE_OPEN, TASKS_DETAIL } from "./sample-day";
 import { TASKS_DIGEST, TASKS_EVENING, TASKS_EVENING_DETAIL } from "./sample-day";
 import { TASKS_FINISHED, TASKS_GANTT, TASKS_HANDOVER } from "./sample-day";
-import { TASKS_MORNING, TASKS_MORNING_DETAIL, TASKS_STOPPED } from "./sample-day";
+import { TASKS_MORNING, TASKS_MORNING_DETAIL, TASKS_STOPPED, TASKS_STOPPED_DETAIL } from "./sample-day";
 import { TASKS_BLOCKED, TASKS_EMPTY_BODY, TASKS_MEMBER } from "./sample-more";
 import { TASKS_ORPHAN, TASKS_POOL, TASKS_SETUP_BODY } from "./sample-more";
 import { TasksView } from "./views";
@@ -55,9 +55,18 @@ export const SCREEN: V2Screen = {
       label: "はじめの設定の前（AI もデータもまだ無い）",
       render: () => <TasksSetupView body={TASKS_SETUP_BODY} />,
     },
-    { key: "stopped", label: "AI が止まっている", render: () => <TasksView {...TASKS_STOPPED} /> },
+    {
+      key: "stopped",
+      label: "AI が止まっている（右の詳細に「このスキルは止まっています。運営が直しています」）",
+      render: () => <TasksView {...TASKS_STOPPED} />,
+    },
     { key: "noaccess", label: "閲覧のみの人が開いた（見られない）", render: () => <TasksNoAccessView /> },
     { key: "detail", label: "スマホ幅：行を押して中身を開いた所", render: () => <TasksView {...TASKS_DETAIL} /> },
+    {
+      key: "stopped-detail",
+      label: "スマホ幅：止まっている行を押して中身を開いた所",
+      render: () => <TasksView {...TASKS_STOPPED_DETAIL} />,
+    },
     {
       key: "approval-detail",
       label: "スマホ幅：承認待ちの行を押して中身を開いた所",

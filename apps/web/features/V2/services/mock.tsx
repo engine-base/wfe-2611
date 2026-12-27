@@ -22,7 +22,7 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "attention",
-      label: "接続に注意があるサービスを開いた（発注ナビ：覚え直させる）",
+      label: "接続に注意があるサービスを開いた（発注ナビ：止まっている・運営が直しています）",
       render: () => <ServicesView {...SERVICES_ATTENTION} />,
     },
     {

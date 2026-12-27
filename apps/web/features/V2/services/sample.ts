@@ -1,8 +1,6 @@
 // 外部サービスの連携 /services の仮の値（K-2009）。顧客は ENGINE BASE・本人は 高本 聖斗。
 import type { ServicesViewProps } from "./views";
 
-const REPAIR = "/automations/hacchu-navi/repair";
-
 export const SERVICES: ServicesViewProps = {
   aiName: "高本のAI",
   services: [
@@ -21,10 +19,9 @@ export const SERVICES: ServicesViewProps = {
       rule: "allowed",
       ruleLabel: "ブラウザ操作 OK",
       why: "規約に自動操作の禁止はありません。本人がログインしたままのブラウザで操作します。",
-      connection: "覚えた操作 6 手順 · 画面が変わって止まっている",
+      connection: "画面が変わって止まっている",
       attention: true,
       href: "?state=attention",
-      repair: { href: REPAIR, label: "覚え直させる" },
     },
     {
       id: "google-workspace",
@@ -84,10 +81,9 @@ export const SERVICES: ServicesViewProps = {
     {
       id: "hacchu-navi",
       name: "発注ナビ",
-      note: "画面が変わりました（12/25）。",
+      note: "画面が変わりました（12/25）。運営が直しています。",
       state: "warning",
-      label: "覚え直しが要る",
-      link: { href: REPAIR, label: "覚え直させる" },
+      label: "止まっている",
     },
     { id: "freee", name: "freee 正規連携", note: "12/25 06:30 に読んだ", state: "ok", label: "正常" },
   ],
@@ -99,7 +95,7 @@ export const SERVICES: ServicesViewProps = {
 /** 狭い幅で行を押した形（右の 1 件だけ）。広い幅は最初の状態と同じ */
 export const SERVICES_DETAIL: ServicesViewProps = { ...SERVICES, mview: "detail" };
 
-/** 接続に注意があるサービスを開いた形（覚え直させる） */
+/** 接続に注意があるサービスを開いた形（止まっている・運営が直しています） */
 export const SERVICES_ATTENTION: ServicesViewProps = { ...SERVICES, selectedId: "hacchu-navi", mview: "detail" };
 
 /** 規約で禁止のサービスを開いた形（つながない） */
@@ -107,4 +103,4 @@ export const SERVICES_FORBIDDEN: ServicesViewProps = { ...SERVICES, selectedId: 
 
 export const SERVICES_EMPTY: ServicesViewProps = { ...SERVICES, services: [], links: [], connections: [] };
 
-export const SERVICES_STOPPED: ServicesViewProps = { ...SERVICES, stoppedHref: REPAIR };
+export const SERVICES_STOPPED: ServicesViewProps = { ...SERVICES, stopped: true };
