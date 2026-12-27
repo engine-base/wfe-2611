@@ -3,7 +3,7 @@
 //   その上に、次の口だけを網の手前で重ねる（後から足した route が先に当たる）：
 //     GET  /api/v1/tickets/:id                         … getTicket（番号と題だけ読む）{ data: { ticket: { id, number, title } } }
 //     POST /api/v1/tickets/:id/agent-session/messages  … sendTicketAgentMessage ← { text } → 201 { data: { id, conversation_id, job_id } }
-//     GET  /api/v1/shell                               … getShell（稼働状況の「分身の実行」runs を差し替える時だけ）
+//     GET  /api/v1/shell                               … getShell（いつも数える。答えを差し替えるのは稼働状況の「分身の実行」runs を渡した時だけ）
 //   固定の待ちは使わない（答えは hold() で止めて見る）。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, type Page } from "@playwright/test";
 import { cloneMe, ok, type PcState, type Reply } from "./room-mock";
@@ -77,6 +77,8 @@ export interface ThreadMock {
   ticketSays: Record<string, unknown>[];
   /** 一覧の口の問い合わせ（飛んだ順） */
   listQueries: Record<string, string>[];
+  /** 外枠の口（getShell）を読んだ数 */
+  shells: number;
   on: {
     ticket: () => Reply;
     ticketSay: (body: Record<string, unknown>) => Reply;
@@ -107,6 +109,7 @@ export async function mockThread(page: Page, o: ThreadOptions = {}): Promise<Thr
     tickets: 0,
     ticketSays: [],
     listQueries: [],
+    shells: 0,
     on: {
       ticket: () => ok({ ticket: { id: TICKET_T, number: T_NUMBER, title: T_TITLE } }),
       ticketSay: () => ({
@@ -150,14 +153,16 @@ export async function mockThread(page: Page, o: ThreadOptions = {}): Promise<Thr
     await gate;
     await route.fulfill(json(m.on.ticketSay(body)));
   });
-  if (o.runs) {
-    const runs = o.runs;
-    await page.route(/\/api\/v1\/shell$/, (route) =>
-      route.fulfill(
-        json({ status: 200, body: { data: { ...shellData(), service_status: statusOf(runs) }, meta: {} } }),
-      ),
+  // 外枠の口は数えてから、runs を渡した時だけ稼働状況を差し替える（渡さなければ room-mock の答えのまま）
+  const runs = o.runs;
+  await page.route(/\/api\/v1\/shell$/, async (route, req) => {
+    if (req.method() !== "GET") return route.fallback();
+    m.shells++;
+    if (!runs) return route.fallback();
+    await route.fulfill(
+      json({ status: 200, body: { data: { ...shellData(), service_status: statusOf(runs) }, meta: {} } }),
     );
-  }
+  });
   return m;
 }
 
