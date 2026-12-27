@@ -564,6 +564,18 @@ export const OPS_CATALOG_TEMPLATE_EDIT: OpsCatalogViewProps = {
   openTemplate: "t2",
   templateForm: TEMPLATES.slice(1, 2).map(formOfTemplate)[0] ?? null,
 };
+/** 開いた所から「止める」を押した：請求書はスキル「請求書を作る」が使っているので、止められない訳が出る */
+export const OPS_CATALOG_TEMPLATE_STOP_USED: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  openTemplate: "t1",
+  templateStopAsk: "t1",
+};
+/** 開いた所から「止める」を押した：会社モデルのたたき台は、どのスキルも使っていないので、止める確かめが出る */
+export const OPS_CATALOG_TEMPLATE_STOP: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  openTemplate: "t3",
+  templateStopAsk: "t3",
+};
 /** 開いた所から「版を出す」を押した：請求書の v3 → v4 を配る確かめ */
 export const OPS_CATALOG_TEMPLATE_RELEASE: OpsCatalogViewProps = {
   ...TEMPLATE_TAB,

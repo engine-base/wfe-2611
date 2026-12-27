@@ -84,8 +84,8 @@ export function hookUsing(
 
 // ---- 開いた中身で、その場で直す ----
 
-/** スキルの直した所（直した欄だけを持つ）。login は空の字で「要らない」。タグの付け外しは版を作らないので、ここには入れない（taggedAbility） */
-export type AbilityPatch = Partial<Pick<CatalogAbility, "name" | "summary" | "plans" | "out">> & {
+/** スキルの直した所（直した欄だけを持つ）。login は空の字で「要らない」。templates＝使えるテンプレ（スキルが実行の時に読む物が替わるので、付け外しも次の版の下書きになる）。タグの付け外しは版を作らないので、ここには入れない（taggedAbility） */
+export type AbilityPatch = Partial<Pick<CatalogAbility, "name" | "summary" | "plans" | "out" | "templates">> & {
   login?: string;
   body?: Partial<Pick<AbilityBody, "what" | "steps" | "checks" | "done" | "goal">>;
 };

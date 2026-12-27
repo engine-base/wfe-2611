@@ -15,6 +15,7 @@ import { OPS_CATALOG_HOOKS_NONE, OPS_CATALOG_HOOKS_PLACE, OPS_CATALOG_UPLOAD_SAM
 import { OPS_CATALOG_TEMPLATE_EDIT, OPS_CATALOG_TEMPLATE_FORMAT, OPS_CATALOG_TEMPLATE_MAIL } from "./sample";
 import { OPS_CATALOG_TEMPLATE_MODEL, OPS_CATALOG_TEMPLATE_NEW, OPS_CATALOG_TEMPLATE_OLD } from "./sample";
 import { OPS_CATALOG_TEMPLATE_OPEN, OPS_CATALOG_TEMPLATE_RELEASE } from "./sample";
+import { OPS_CATALOG_TEMPLATE_STOP, OPS_CATALOG_TEMPLATE_STOP_USED } from "./sample";
 import { OpsCatalogHost } from "./host";
 import type { OpsCatalogViewProps } from "./views";
 
@@ -86,13 +87,13 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "templates",
-      "テンプレ：3 行（形式の列＝PDF・メールの文・会社モデルの定義。配るプランと形式の札で絞れる。行を押すと、チケットの詳細と同じ形で中身が開く）",
+      "テンプレ：3 行（形式の列＝PDF・メールの文・会社モデルの定義。列「使っているスキル」＝スキルの側で選ばれた結果：請求書を作る・メールを送る・会社モデルは「—」。配るプランと形式の札で絞れる。行を押すと、チケットの詳細と同じ形で中身が開く）",
       { ...OPS_CATALOG, tab: "templates" },
     ),
     state("templates-format", "テンプレ：形式の札で絞った（メールの文だけ 1 行）", OPS_CATALOG_TEMPLATE_FORMAT),
     state(
       "template-open",
-      "テンプレの 1 行を開いた（請求書：本体のチケットの詳細と同じ形の右の窓。項目の行＝形式・使いみち・版・配るプラン・使っているワークスペース、本文の所に請求書の形、その下に版の履歴）",
+      "テンプレの 1 行を開いた（請求書：本体のチケットの詳細と同じ形の右の窓。項目の行＝形式・使っているスキル（見せるだけ：請求書を作る）・版・配るプラン・使っているワークスペース、本文の所に請求書の形、その下に版の履歴）",
       OPS_CATALOG_TEMPLATE_OPEN,
     ),
     state(
@@ -104,16 +105,26 @@ export const SCREEN: V2Screen = {
     state("template-mail", "メールの文のテンプレを開いた（アプローチ文：件名と文面）", OPS_CATALOG_TEMPLATE_MAIL),
     state(
       "template-model",
-      "会社モデルの定義のテンプレを開いた（受託開発（一人社長）：目標・台帳の形・スキル・組織）",
+      "会社モデルの定義のテンプレを開いた（受託開発（一人社長）：目標・台帳の形・スキル・組織。使っているスキルは「—」と、スキルの書式ではない訳）",
       OPS_CATALOG_TEMPLATE_MODEL,
     ),
     state(
       "template-new",
-      "「テンプレを作る」の小窓（形式を選ぶ・ファイルを上げるか、その場で書くか）",
+      "「テンプレを作る」の小窓（名前・形式・入れ方・中身・配るプラン。どのスキルで使うかの欄は無い：スキルの側で選ぶ）",
       OPS_CATALOG_TEMPLATE_NEW,
     ),
     state("template-edit", "開いた所から「中身を直す」の小窓（アプローチ文の件名と文面）", OPS_CATALOG_TEMPLATE_EDIT),
     state("template-release", "開いた所から「版を出す」の確かめ（請求書 v3 → v4）", OPS_CATALOG_TEMPLATE_RELEASE),
+    state(
+      "template-stop-used",
+      "テンプレの「止める」：スキルが使っているので止められない（請求書：使っているスキル「請求書を作る」の名前と、先にスキルの側で外す事を出す。押せる物は「やめる」だけ）",
+      OPS_CATALOG_TEMPLATE_STOP_USED,
+    ),
+    state(
+      "template-stop",
+      "テンプレの「止める」の確かめ（会社モデルのたたき台：どのスキルも使っていないので止められる）",
+      OPS_CATALOG_TEMPLATE_STOP,
+    ),
     state(
       "skills",
       "目標の立て方の型（前の「目標スキル」のタブはなくした）：スキルの一覧を、タグ「目標」の札で絞った 3 行（業種もタグ）",
@@ -131,7 +142,7 @@ export const SCREEN: V2Screen = {
     }),
     state(
       "ability-open",
-      "スキルの 1 行を開いた（メールを送る：本体のチケットの詳細と同じ形の右の窓。題名・項目の行・本文＝目的・手順・確認項目・完了の条件・版の履歴・配った先。その場で直せる）",
+      "スキルの 1 行を開いた（メールを送る：本体のチケットの詳細と同じ形の右の窓。題名・項目の行（「使えるテンプレ」＝運営が配るテンプレから選んで足す・外す。いまはアプローチ文）・本文＝目的・手順・確認項目・完了の条件・版の履歴・配った先。その場で直せる）",
       OPS_CATALOG_ABILITY_OPEN,
     ),
     state(
@@ -182,7 +193,7 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "ability-new",
-      "「スキルを作る」の小窓（何も入れていない。タグを選ぶ欄と、その場で新しいタグを足す欄つき）",
+      "「スキルを作る」の小窓（何も入れていない。タグを選ぶ欄と、その場で新しいタグを足す欄・「使えるテンプレ」を選ぶ欄つき）",
       OPS_CATALOG_ABILITY_NEW,
     ),
     state("ability-stop", "スキルを止める確かめの小窓（メールを送る）", OPS_CATALOG_ABILITY_STOP),

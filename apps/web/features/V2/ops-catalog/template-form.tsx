@@ -1,7 +1,8 @@
 "use client";
 // 運営：配るもの の「テンプレを作る」「テンプレを直す」の小窓（K-2011）。見た目だけ（値と口は props・ファイルの中は読まない）。
-//   作る：名前 → 形式を選ぶ → 使いみち → 入れ方（ファイルを上げる／その場で書く）→ 中身 → 配るプラン。作った物は下書き（v1）になり、版を出すと配られる。
-//   直す：名前・使いみち・中身・この版で変えた事・配るプラン。直した中身は次の版の下書きになり、いまの版は配ったまま。誤りは欄の下。
+//   作る：名前 → 形式を選ぶ → 入れ方（ファイルを上げる／その場で書く）→ 中身 → 配るプラン。作った物は下書き（v1）になり、版を出すと配られる。
+//   どのスキルが使うかは、ここでは決めない（決める人 2026-12-27）：スキルの中身の「使えるテンプレ」で選ぶ。
+//   直す：名前・中身・この版で変えた事・配るプラン。直した中身は次の版の下書きになり、いまの版は配ったまま。誤りは欄の下。
 //   ファイルを落とす所は共通の features/V2/drop-zone.tsx
 import { useRef } from "react";
 import { FileUp } from "lucide-react";
@@ -95,7 +96,7 @@ export function TemplateFormDialog(p: TemplateFormDialogProps) {
       title={adding ? "テンプレを作る" : "テンプレを直す"}
       subtitle={
         adding
-          ? "スキルが作る物の書式を 1 つ作ります。作った物は下書きになり、版を出すと配られます"
+          ? "スキルが作る物の書式を 1 つ作ります。作った物は下書きになり、版を出すと配られます。どのスキルで使うかは、スキルの「使えるテンプレ」で選びます"
           : "直した中身は、次の版の下書きになります。版を出すまで、いまの版を配ったままです"
       }
       saveLabel={adding ? "下書きを作る" : "下書きに保存する"}
@@ -123,15 +124,6 @@ export function TemplateFormDialog(p: TemplateFormDialogProps) {
             }
           />
         ) : null}
-        <TextField
-          label="使いみち"
-          hint="どのスキルの書式か"
-          name="template-use"
-          required
-          value={f.use}
-          error={p.errors?.use}
-          onChange={(e) => p.onChange?.({ ...f, use: e.target.value })}
-        />
         {adding ? (
           <RadioGroup
             legend="入れ方"

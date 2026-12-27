@@ -1,6 +1,9 @@
 // 運営：配るもの の「テンプレ」の形と決まり（K-2011・決める人 2026-12-27「テンプレはいろんな形式で作れる物なのに、この画面で中身が見られない」）。
 //   値を受けて新しい値を返すだけ（画面も置き場も持たない・元の値は変えない）。
 //   テンプレ＝スキルが作る物の書式。形式（書類・メールの文・表・スライド・PDF・会社モデルの定義）を持ち、版ごとに中身を持つ（新しい順）。
+//   どのスキルが使うかは、テンプレの側では決めない（決める人 2026-12-27「スキルから選ぶようにする」）：スキルの「使えるテンプレ」で選び、
+//   ここは選ばれた結果（使っているスキルの名前）を出すだけ（出どころは 1 つ：スキルの側の値から作る usedBy）。同じテンプレを、いくつのスキルでも使える。
+//   止める：スキルが 1 つでも使っている間は止められない（先に、スキルの「使えるテンプレ」から外す）。
 //   作る・直すと下書きの版が頭に入り、「版を出す」で配る（いまの版は配ったまま）。形式「会社モデルの定義」は決定ログ「テンプレ＝会社モデルのスナップショット」から足した
 import type { PlanKey, PlanName } from "./abilities";
 import { FILTER_ALL } from "./hook-filter";
@@ -58,14 +61,27 @@ export interface CatalogTemplate {
   id: string;
   name: string;
   format: TemplateFormat;
-  /** 使いみち（どのスキルの書式か） */
-  use: string;
   plans: readonly PlanKey[];
   /** 使っているワークスペースの数 */
   using: number;
+  /** 運営が配るのを止めた（行は残る。版を出すと、もう一度配る） */
+  stopped?: boolean;
   /** 版（新しい順）。1 つ以上 */
   versions: readonly TemplateVersion[];
 }
+
+/** そのテンプレを使っているスキルの名前（スキルの「使えるテンプレ」で選ばれた結果。テンプレの側では決めない） */
+export const usedBy = (id: string, skills: readonly { name: string; templates: readonly string[] }[]): string[] =>
+  skills.filter((s) => s.templates.includes(id)).map((s) => s.name);
+
+/** どのスキルも使っていない時に出す字。形式「会社モデルの定義」はスキルの書式ではないので、訳も添える */
+export const NO_SKILL = "—";
+export const NO_SKILL_WHY: Partial<Record<TemplateFormat, string>> = {
+  model: "スキルの書式ではありません。会社モデルを作る時に、自分のAIが読むたたき台です",
+};
+
+/** スキルの「使えるテンプレ」に選べるか（止めた物は選べない。もう付いている物は、外せるように残す） */
+export const pickable = (t: CatalogTemplate, picked: readonly string[]): boolean => !t.stopped || picked.includes(t.id);
 
 /** いま配っている版（まだ 1 度も配っていなければ無い） */
 export const currentOf = (t: CatalogTemplate): TemplateVersion | undefined => t.versions.find((v) => !v.draft);
@@ -98,8 +114,14 @@ export function templateRelease(t: CatalogTemplate, defs: readonly PlanName[]): 
   };
 }
 
-/** 版を配った後のテンプレ：下書きが在ればその版を配る・無ければ、いまの中身のまま新しい版として配る */
-export function releasedTemplate(t: CatalogTemplate, today: string): CatalogTemplate {
+/** 止めた後のテンプレ：配るのを止める（行と版は残る・使っているワークスペースは 0） */
+export const stoppedTemplate = (t: CatalogTemplate): CatalogTemplate => ({ ...t, stopped: true, using: 0 });
+
+/** 版を配った後のテンプレ：下書きが在ればその版を配る・無ければ、いまの中身のまま新しい版として配る。止めていた物は、もう一度配る */
+export function releasedTemplate(before: CatalogTemplate, today: string): CatalogTemplate {
+  const t: CatalogTemplate = Object.fromEntries(
+    Object.entries(before).filter(([k]) => k !== "stopped"),
+  ) as CatalogTemplate;
   const draft = draftOf(t);
   if (draft) {
     return {
@@ -119,7 +141,7 @@ export function releasedTemplate(t: CatalogTemplate, today: string): CatalogTemp
 }
 
 /** 開いた中身で、その場で直した所（直した欄だけを持つ） */
-export type TemplatePatch = Partial<Pick<CatalogTemplate, "name" | "use" | "plans">>;
+export type TemplatePatch = Partial<Pick<CatalogTemplate, "name" | "plans">>;
 
 /** その場で直した後のテンプレ：直した欄が替わり、次の版の下書きが頭に入る（中身はいまの版のまま。下書きがもう在れば、その下書きのまま） */
 export function touchedTemplate(t: CatalogTemplate, patch: TemplatePatch, today: string): CatalogTemplate {
@@ -144,18 +166,22 @@ export const TEMPLATE_FILTER_NONE: TemplateFilter = { q: "", plan: FILTER_ALL, f
 export const templateFilterOn = (f: TemplateFilter): boolean =>
   f.q.trim() !== "" || f.plan !== FILTER_ALL || f.format !== FILTER_ALL;
 
-/** 探す欄で当てる字 */
-export const templateText = (t: CatalogTemplate): string =>
-  `${t.name} ${TEMPLATE_FORMAT[t.format].label} ${t.use} ${templateVersionText(t)}`;
+/** 探す欄で当てる字。used＝使っているスキルの名前 */
+export const templateText = (t: CatalogTemplate, used: readonly string[]): string =>
+  `${t.name} ${TEMPLATE_FORMAT[t.format].label} ${used.join(" ")} ${templateVersionText(t)}`;
 
-/** 条件（配るプラン・形式・文字）に合うテンプレだけを残す。重ねてかけられる */
-export function filterTemplates(rows: readonly CatalogTemplate[], f: TemplateFilter): CatalogTemplate[] {
+/** 条件（配るプラン・形式・文字）に合うテンプレだけを残す。重ねてかけられる。usedOf＝そのテンプレを使っているスキルの名前 */
+export function filterTemplates(
+  rows: readonly CatalogTemplate[],
+  f: TemplateFilter,
+  usedOf: (t: CatalogTemplate) => readonly string[],
+): CatalogTemplate[] {
   const word = f.q.trim().toLowerCase();
   return rows.filter(
     (t) =>
       (f.plan === FILTER_ALL || t.plans.includes(f.plan)) &&
       (f.format === FILTER_ALL || t.format === f.format) &&
-      (word === "" || templateText(t).toLowerCase().includes(word)),
+      (word === "" || templateText(t, usedOf(t)).toLowerCase().includes(word)),
   );
 }
 
@@ -170,7 +196,6 @@ export interface TemplateForm {
   id: string | null;
   name: string;
   format: TemplateFormat;
-  use: string;
   how: TemplateHow;
   /** 上げたファイルの名前（選んでいなければ空） */
   file: string;
@@ -184,7 +209,7 @@ export interface TemplateForm {
   /** 直す時：元の中身の種類（請求書の形のまま直す時に使う） */
   base?: TemplateBody;
 }
-export type TemplateFormErrors = Partial<Record<"name" | "use" | "file" | "head" | "text" | "note" | "plans", string>>;
+export type TemplateFormErrors = Partial<Record<"name" | "file" | "head" | "text" | "note" | "plans", string>>;
 
 const linesOf = (text: string): string[] =>
   text
@@ -296,7 +321,6 @@ export function blankTemplateForm(defs: readonly PlanName[]): TemplateForm {
     id: null,
     name: "",
     format: "doc",
-    use: "",
     how: "write",
     file: "",
     head: "",
@@ -314,7 +338,6 @@ export function formOfTemplate(t: CatalogTemplate): TemplateForm {
     id: t.id,
     name: t.name,
     format: t.format,
-    use: t.use,
     how: body.kind === "file" ? "file" : "write",
     file: body.kind === "file" ? body.file : "",
     ...draftOfBody(body),
@@ -339,7 +362,6 @@ export function templateFormErrors(f: TemplateForm, names: readonly string[]): T
       : names.includes(name)
         ? { name: "同じ名前のテンプレがもう在ります。別の名前にしてください" }
         : {}),
-    ...(f.use.trim() === "" ? { use: "使いみちを入れてください" } : {}),
     ...(f.how === "file" && f.file === "" ? { file: "ファイルを選んでください" } : {}),
     ...(f.how === "file" && f.file !== "" && !fileFits(f.format, f.file)
       ? { file: `${f.file} は、この形式で受けるファイル（${exts}）ではありません` }
@@ -357,7 +379,6 @@ export function templateOfForm(f: TemplateForm, id: string, today: string): Cata
     id,
     name: f.name.trim(),
     format: f.format,
-    use: f.use.trim(),
     plans: f.plans,
     using: 0,
     versions: [
@@ -366,13 +387,12 @@ export function templateOfForm(f: TemplateForm, id: string, today: string): Cata
   };
 }
 
-/** 直す小窓の値 → 直した後のテンプレ：名前・使いみち・配るプランが替わり、中身は下書きの版として頭に入る（下書きがもう在れば置き換える） */
+/** 直す小窓の値 → 直した後のテンプレ：名前・配るプランが替わり、中身は下書きの版として頭に入る（下書きがもう在れば置き換える） */
 export function editedTemplate(t: CatalogTemplate, f: TemplateForm, today: string): CatalogTemplate {
   const draft: TemplateVersion = { v: nextV(t), at: today, note: f.note.trim(), body: bodyOfForm(f), draft: true };
   return {
     ...t,
     name: f.name.trim(),
-    use: f.use.trim(),
     plans: f.plans,
     versions: [draft, ...t.versions.filter((v) => !v.draft)],
   };

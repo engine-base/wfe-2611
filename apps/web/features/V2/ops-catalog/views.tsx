@@ -10,6 +10,8 @@
 //   版を出す前には確かめの小窓（Confirm）を挟む（全部のワークスペースに効くため）。
 //   タブを開いた頭に、そのタブが何で・誰が何のために使うかを 1 行で出す（決める人 2026-12-27「そもそもこれ見えないんだけど」。重なって見える物は違いも書く）。
 //   頭のボタンと行の操作は、押すと小窓が開き、決めると表の行が替わる（値と小窓は入れ物 host.tsx が持つ・ここは描くだけ）。
+//   どのスキルがどのテンプレを使えるかは、スキルの側で決める（決める人 2026-12-27「スキルから選ぶようにする」：スキルの中身と作る所の「使えるテンプレ」template-pick.tsx）。
+//     テンプレの一覧の列と中身の項目の行「使っているスキル」は、その結果を出すだけ。スキルが使っている間は、テンプレを止められない。
 //   テンプレは形式（書類・メールの文・表・スライド・PDF など）を持ち、行を押すと 1 件の中身の本文の所に実物の見た目が出る。そこから「中身を直す」「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx）。
 //   スキルは「スキルをアップロード」でも入れられる（upload.tsx）。
 //   くり返すチケットのひな形は置かない（決める人 2026-12-27：くり返すか・いつくり返すかは、チケットの詳細の中で決める）。
@@ -20,7 +22,7 @@
 //   スキルの一覧は、列にタグ・タグの札で絞れる・「タグごとにまとめる」で区切りに分けられる（ability-panel.tsx・計算は ability-filter.ts）。
 //   どれも今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表）：条件を重ねて絞る filter-list.tsx の 1 つ
 import { Plus, Upload } from "lucide-react";
-import { Button, Confirm } from "@/components/k";
+import { Button, Callout, Confirm } from "@/components/k";
 import { PageBody, PageHeader, Tabs } from "@/components/k";
 import { TextLink } from "@/components/k";
 import { HeadActs } from "@/features/V2/head-acts";
@@ -33,6 +35,7 @@ import { HookPanel } from "./hook-panel";
 import { HookDialog } from "./hooks";
 import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
 import { CreateDialog } from "./create";
+import { FormDialog } from "./form-dialog";
 import { type DetailPlace } from "./item-detail";
 import { CatalogDetail, detailOnPage } from "./open-detail";
 import { type AbilityPatch, type HookPatch } from "./shape";
@@ -40,14 +43,14 @@ import { TagManageDialog, type TagManageProps } from "./tag-manage";
 import { tagUse } from "./tags";
 import { type CreateDraft, type CreateErrors } from "./forms";
 import { type HookDraftErrors } from "./hooks";
-import { TEMPLATE_FILTER_NONE, type CatalogTemplate, type TemplateFilter } from "./template";
+import { TEMPLATE_FILTER_NONE, usedBy, type CatalogTemplate, type TemplateFilter } from "./template";
 import { type TemplateForm, type TemplateFormErrors, type TemplatePatch } from "./template";
 import { TemplateFormDialog } from "./template-form";
 import { TemplatePanel } from "./templates";
 import { type UploadHow, type UploadState } from "./upload";
 import { UploadDialog } from "./upload-dialog";
 import { type PlanDef } from "@/features/V2/plans-sample";
-import { Stack } from "@/features/V2/parts";
+import { Note, Stack } from "@/features/V2/parts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 
 export type {
@@ -132,6 +135,11 @@ export interface CatalogDialogProps {
   onTemplateFormClose?: () => void;
   /** 状態の入口だけが使う：版を配る確かめを開いているテンプレの id */
   releaseTemplate?: string | null;
+  /** 「止める」の確かめを開いているテンプレの id（スキルが使っている間は、止められない訳を出す） */
+  templateStopAsk?: string | null;
+  onTemplateStop?: (id: string) => void;
+  onTemplateStopConfirm?: () => void;
+  onTemplateStopClose?: () => void;
 }
 export interface OpsCatalogViewProps extends CatalogDialogProps, TagManageProps {
   tab: CatalogTab;
@@ -251,6 +259,40 @@ function StopConfirm({ p }: { p: OpsCatalogViewProps }) {
   );
 }
 
+/** テンプレの「止める」の確かめ。スキルが 1 つでも使っている間は止められない：使っているスキルの名前と、先にする事を出す（押せる物は「やめる」だけ） */
+function TemplateStop({ p }: { p: OpsCatalogViewProps }) {
+  const row = p.templateStopAsk ? p.templates.find((t) => t.id === p.templateStopAsk) : undefined;
+  if (!row) return null;
+  const used = usedBy(row.id, p.abilities);
+  if (used.length > 0) {
+    return (
+      <FormDialog title={`${row.name} は、いまは止められません`} onClose={p.onTemplateStopClose}>
+        <Stack>
+          <Callout tone="warn" title={`スキル ${used.length} 個が、このテンプレを使っています`}>
+            {used.join("・")}
+          </Callout>
+          <Note>
+            先に、そのスキルの中身の「使えるテンプレ」からこのテンプレを外し、スキルの新しい版を配ってください。どのスキルも使っていなければ、止められます。
+          </Note>
+        </Stack>
+      </FormDialog>
+    );
+  }
+  return (
+    <Confirm
+      open
+      title={`${row.name} を止めますか`}
+      description={`配るのを止めます。使っているワークスペース ${row.using} か所で、このテンプレが使えなくなります。`}
+      caution={["ワークスペースが写して自分用に直した物は、そのまま残ります。もう一度配るときは、版を出します。"]}
+      confirmLabel="配るのを止める"
+      onOpenChange={(o) => {
+        if (!o) p.onTemplateStopClose?.();
+      }}
+      onConfirm={p.onTemplateStopConfirm ?? noop}
+    />
+  );
+}
+
 /** 入れて決める小窓（フック・作る・アップロード・テンプレ）。開いている物だけを出す */
 function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
   const same = p.upload?.read ? p.abilities.find((a) => a.name === p.upload?.read?.name) : undefined;
@@ -271,6 +313,7 @@ function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
           errors={p.createErrors}
           plans={p.plans}
           tags={p.tags}
+          templates={p.templates}
           tagError={p.tagQuickError}
           onTagNew={(name) => p.onTagQuick?.("create", name)}
           onChange={p.onCreateChange}
@@ -326,6 +369,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
       <TagManageDialog p={p} useOf={(id) => tagUse(id, p.abilities)} />
       <ReleaseConfirm p={p} />
       <StopConfirm p={p} />
+      <TemplateStop p={p} />
     </>
   );
   if (detailOnPage(p)) {
@@ -405,6 +449,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                 panel: (
                   <TemplatePanel
                     templates={p.templates}
+                    skills={p.abilities}
                     plans={p.plans}
                     filter={p.templateFilter ?? TEMPLATE_FILTER_NONE}
                     onFilter={p.onTemplateFilter}

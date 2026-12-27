@@ -10,6 +10,8 @@ import { FormDialog } from "./form-dialog";
 import { PlanChecks } from "./plan-checks";
 import { TagPick } from "./tag-pick";
 import { type CatalogTag } from "./tags";
+import type { CatalogTemplate } from "./template";
+import { TemplatePick } from "./template-pick";
 import { type CreateDraft, type CreateErrors } from "./forms";
 
 export interface CreateDialogProps {
@@ -19,6 +21,8 @@ export interface CreateDialogProps {
   plans: readonly PlanName[];
   /** タグのマスター（並びの順） */
   tags: readonly CatalogTag[];
+  /** 運営が配るテンプレ（「使えるテンプレ」の選ぶ欄の中身） */
+  templates: readonly CatalogTemplate[];
   /** その場で足そうとしたタグの名前の誤り */
   tagError?: string | undefined;
   /** その場で新しいタグを足して、このスキルに付ける */
@@ -108,6 +112,13 @@ export function CreateDialog(p: CreateDialogProps) {
           error={p.tagError}
           onChange={(tags) => p.onChange?.({ ...d, tags })}
           onNew={p.onTagNew}
+        />
+        <TemplatePick
+          size="field"
+          name="create-templates"
+          templates={p.templates}
+          value={d.templates}
+          onChange={(templates) => p.onChange?.({ ...d, templates })}
         />
         <AbilityFields p={p} />
         <PlanChecks

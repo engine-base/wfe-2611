@@ -50,7 +50,7 @@ export function OpsCatalogHost({ init, samples, onCrumb }: OpsCatalogHostProps) 
   const rows = useCatalogRows(init, plans, samples.today, places);
   const forms = useCatalogForms(init, samples.hookDraft, rows, plans, samples.today, places);
   const upload = useCatalogUpload(init, samples.upload, rows, plans, samples.today);
-  const templates = useCatalogTemplates(init, plans, samples.today);
+  const templates = useCatalogTemplates(init, plans, samples.today, rows.abilities);
   const tags = useCatalogTags(init, rows);
 
   // 頁で開いている 1 件の名前（題名を直したら、パンくずも替わる）。頁でなければ null＝パンくずは「配るもの」だけ

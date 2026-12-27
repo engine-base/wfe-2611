@@ -1,5 +1,7 @@
 // 運営：配るもの の「テンプレ」の仮の値（K-2011）。見て分かる中身の見本つき：請求書の形・メールの文面・会社モデルの定義。
 //   〔 〕の中は、スキルが実行の時にチケットや台帳の値を入れる所。会社モデルの中身は、下絵 company-model の見本（受託開発（一人社長）：目標 2 階層・台帳 3・スキル 8）と同じ数
+//   どのスキルが使うかは、ここには書かない（スキルの見本 given.ts の templates が決める：請求書＝「請求書を作る」・アプローチ文＝「メールを送る」）。
+//   「受託開発（一人社長）の会社モデル」は、どのスキルにも付かない（会社モデルを作る時に自分のAIが読むたたき台）
 import type { PlanKey } from "./abilities";
 import type { CatalogTemplate, TemplateBody, TemplateKV } from "./template";
 
@@ -102,7 +104,6 @@ export const TEMPLATES: readonly CatalogTemplate[] = [
     id: "t1",
     name: "請求書（税込・内訳あり）",
     format: "pdf",
-    use: "スキル「請求書を作る」の書式",
     plans: EVERY,
     using: 38,
     versions: [
@@ -115,7 +116,6 @@ export const TEMPLATES: readonly CatalogTemplate[] = [
     id: "t2",
     name: "アプローチ文（3 段落・実績 1 つ）",
     format: "mail",
-    use: "スキル「メールを送る」の書式",
     plans: PAID,
     using: 22,
     versions: [
@@ -127,7 +127,6 @@ export const TEMPLATES: readonly CatalogTemplate[] = [
     id: "t3",
     name: "受託開発（一人社長）の会社モデル",
     format: "model",
-    use: "最初のたたき台（会社モデルを作る時に、自分のAIが読む）",
     plans: EVERY,
     using: 31,
     versions: [

@@ -19,32 +19,85 @@ export interface GivenSkill {
   plans: readonly PlanKey[];
   /** 付いているタグの id */
   tags: readonly string[];
+  /** 使えるテンプレの id（テンプレの見本 template-sample.ts の id。テンプレの側の「使っているスキル」は、ここから作る） */
+  templates: readonly string[];
 }
 
 export const GIVEN_SKILLS: readonly GivenSkill[] = [
-  { id: "ticket-new", name: "チケットを作る", state: "live", plans: EVERY_PLAN, tags: ["sales", "ticket"] },
-  { id: "ticket-edit", name: "チケットを直す", state: "live", plans: EVERY_PLAN, tags: ["ticket"] },
-  { id: "ledger-add", name: "台帳に入れる", state: "broken", plans: EVERY_PLAN, tags: ["ledger", "sales"] },
-  { id: "mail-send", name: "メールを送る", state: "live", plans: EVERY_PLAN, tags: ["mail", "outward"] },
-  { id: "quote-draft", name: "見積の下書きを作る", state: "draft", plans: PAID_PLAN, tags: ["quote", "sales"] },
-  { id: "invoice-new", name: "請求書を作る", state: "live", plans: EVERY_PLAN, tags: ["invoice", "outward"] },
+  {
+    id: "ticket-new",
+    name: "チケットを作る",
+    state: "live",
+    plans: EVERY_PLAN,
+    tags: ["sales", "ticket"],
+    templates: [],
+  },
+  { id: "ticket-edit", name: "チケットを直す", state: "live", plans: EVERY_PLAN, tags: ["ticket"], templates: [] },
+  {
+    id: "ledger-add",
+    name: "台帳に入れる",
+    state: "broken",
+    plans: EVERY_PLAN,
+    tags: ["ledger", "sales"],
+    templates: [],
+  },
+  {
+    id: "mail-send",
+    name: "メールを送る",
+    state: "live",
+    plans: EVERY_PLAN,
+    tags: ["mail", "outward"],
+    templates: ["t2"],
+  },
+  {
+    id: "quote-draft",
+    name: "見積の下書きを作る",
+    state: "draft",
+    plans: PAID_PLAN,
+    tags: ["quote", "sales"],
+    templates: [],
+  },
+  {
+    id: "invoice-new",
+    name: "請求書を作る",
+    state: "live",
+    plans: EVERY_PLAN,
+    tags: ["invoice", "outward"],
+    templates: ["t1"],
+  },
   {
     id: "inquiry-reply",
     name: "問い合わせに一次返信する",
     state: "live",
     plans: PAID_PLAN,
     tags: ["inquiry", "outward"],
+    templates: [],
   },
-  { id: "x-post", name: "X に投稿する", state: "stopped", plans: TOP_PLAN, tags: ["pr", "outward"] },
+  { id: "x-post", name: "X に投稿する", state: "stopped", plans: TOP_PLAN, tags: ["pr", "outward"], templates: [] },
   {
     id: "goal-sales-dev",
     name: "営業目標（受託開発）",
     state: "live",
     plans: PAID_PLAN,
     tags: [GOAL_TAG_ID, "ind-dev"],
+    templates: [],
   },
-  { id: "goal-sales-food", name: "営業目標（飲食）", state: "live", plans: TOP_PLAN, tags: [GOAL_TAG_ID, "ind-food"] },
-  { id: "goal-due-make", name: "納期を守る（制作）", state: "live", plans: PAID_PLAN, tags: [GOAL_TAG_ID, "ind-make"] },
+  {
+    id: "goal-sales-food",
+    name: "営業目標（飲食）",
+    state: "live",
+    plans: TOP_PLAN,
+    tags: [GOAL_TAG_ID, "ind-food"],
+    templates: [],
+  },
+  {
+    id: "goal-due-make",
+    name: "納期を守る（制作）",
+    state: "live",
+    plans: PAID_PLAN,
+    tags: [GOAL_TAG_ID, "ind-make"],
+    templates: [],
+  },
 ];
 
 /** 見本の 1 行を id で引く。無い id は見本の書き間違いなので、その場で止める */

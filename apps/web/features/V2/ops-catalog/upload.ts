@@ -85,6 +85,7 @@ export function abilityOfRead(
     ...(read.login ? { login: read.login } : {}),
     using: 0,
     tags,
+    templates: [],
     body: {
       what: read.what,
       steps: read.steps,

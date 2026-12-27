@@ -78,6 +78,8 @@ export interface CatalogAbility {
   using: number;
   /** 付いているタグの id（タグのマスター tags.ts。「目標」もその 1 つ） */
   tags: readonly string[];
+  /** 使えるテンプレの id（運営が配るテンプレから選ぶ・いくつでも。テンプレの側の「使っているスキル」は、ここから作る） */
+  templates: readonly string[];
   /** アップロードした・その場で直した新しい版の下書き（「v7」）。まだ配っていない間だけ持つ（いまの版は配ったまま） */
   pending?: string;
   body: AbilityBody;

@@ -3,10 +3,12 @@
 //   上の行：種類・状態の札・下書きの版の札・いまの版 → 題名（スキルの名前）→ 項目の行（タグ・何を決めるか／すること・状態・版・配るプラン・使っているワークスペース・外に出るか・要るログイン情報）
 //   → （止まっている時だけ）止まった訳 → 本文（目的・手順・確認項目・完了の条件）→ 右側（版の履歴・配った先）。
 //   題名・配るプラン・外に出るか・要るログイン情報・本文は、その場で直せる。直すと次の版の下書きになり、「新しい版を配る」で配る。「止める」も残す。
+//   使えるテンプレ：運営が配るテンプレから選んで足す・外す（いくつでも：template-pick.tsx）。付け外しは次の版の下書きになる。テンプレの側は結果を出すだけ。
 //   タグは、タグのマスター（tags.ts）から選ぶ（いくつでも・その場で新しいタグも足せる：tag-pick.tsx）。タグの付け外しでは版は変わらない。
 //   タグ「目標」のスキルは、目標の立て方の型の中身が見える：項目の行に 工程、本文に 工程の並び・置く数・ふりかえりの観点。
 //   版の履歴の札で、前の版と今の版を切り替えて見られる（前の版の中身を持つスキルだけ。前の版は読むだけ）
-import { Ban, CircleDot, KeyRound, ListOrdered, NotebookPen, Send, Tag, Upload, Users, Wrench } from "lucide-react";
+import { Ban, CircleDot, FileText, KeyRound, ListOrdered, NotebookPen } from "lucide-react";
+import { Send, Tag, Upload, Users, Wrench } from "lucide-react";
 import { Button, Callout, KSelect } from "@/components/k";
 import { PropRow } from "@/features/F4/doc/notion/notion-parts";
 import { Facts, type TagData } from "@/features/V2/detail";
@@ -19,12 +21,16 @@ import type { DocPart } from "./item-fields";
 import { versionNo, type AbilityPatch } from "./shape";
 import { TagPick } from "./tag-pick";
 import { GOAL_TAG_ID, type CatalogTag } from "./tags";
+import type { CatalogTemplate } from "./template";
+import { TemplatePick } from "./template-pick";
 
 export interface AbilityViewActs {
   /** 配る先に選べるプラン（「プラン」の画面で決めた並びと名前） */
   plans: readonly PlanName[];
   /** タグのマスター（並びの順） */
   tags: readonly CatalogTag[];
+  /** 運営が配るテンプレ（「使えるテンプレ」の選ぶ欄の中身） */
+  templates: readonly CatalogTemplate[];
   /** いま見ている版（版の履歴の k。無ければ今の版） */
   shown?: string | null | undefined;
   /** 見る版を切り替える（null＝今の版に戻る） */
@@ -102,6 +108,15 @@ function Rows({ row, o, body }: { row: CatalogAbility; o: AbilityViewActs; body:
           label={goal ? "何を決めるか" : "すること"}
           value={row.summary}
           onChange={(summary) => (summary ? o.onEdit?.({ summary }) : undefined)}
+        />
+      </PropRow>
+      <PropRow icon={FileText} name="使えるテンプレ" propKey="templates">
+        <TemplatePick
+          size="row"
+          name="ability-templates"
+          templates={o.templates}
+          value={row.templates}
+          onChange={(templates) => o.onEdit?.({ templates })}
         />
       </PropRow>
       {goal ? (

@@ -3,6 +3,7 @@
 //   開いている物（スキル・フック・テンプレのどれか 1 つ）を、1 つの器 item-detail.tsx の形に直して渡す。写しを作らない
 import { abilityView } from "./ability-detail";
 import { hookView } from "./hook-detail";
+import { usedBy } from "./template";
 import { templateView } from "./template-detail";
 import { ItemDetail, type ItemView } from "./item-detail";
 import type { OpsCatalogViewProps } from "./views";
@@ -24,6 +25,7 @@ function openedOf(p: OpsCatalogViewProps): Opened | null {
       view: abilityView(ability, {
         plans: p.plans,
         tags: p.tags,
+        templates: p.templates,
         shown: p.abilityShown,
         onVersion: p.onAbilityVersion,
         tagError: p.tagQuickError,
@@ -56,6 +58,8 @@ function openedOf(p: OpsCatalogViewProps): Opened | null {
     return {
       view: templateView(template, {
         plans: p.plans,
+        used: usedBy(template.id, p.abilities),
+        onStop: () => p.onTemplateStop?.(template.id),
         shown: p.templateShown,
         nameError: (name) => taken(p.templates, template.id, name),
         onVersion: p.onTemplateVersion,
