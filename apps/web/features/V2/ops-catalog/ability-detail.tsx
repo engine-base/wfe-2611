@@ -5,7 +5,7 @@
 //   → 右側（試した結果＝頼み方の例でスキルあり・なしを比べた物・版の履歴・配った先）。
 //   作っている下書きも、この同じ形で開く（「自分のAI と話して作る」は、帯に頼む所が出る。「zip を上げる」は、読めたフォルダがそのまま並ぶ）。
 //   題名・配るプラン・外に出るか・要るログイン情報・本文は、その場で直せる。直すと次の版の下書きになり、「新しい版を配る」で配る。「止める」も残す。
-//   使えるテンプレ：運営が配るテンプレから選んで足す・外す（いくつでも：template-pick.tsx）。付け外しは次の版の下書きになる。テンプレの側は結果を出すだけ。
+//   使えるテンプレ：運営が配るテンプレから選んで足す・外す（いくつでも：template-pick.tsx）。タグ・使えるテンプレ・配るプランは同じ部品（multi-pick.tsx：打って探す欄の付いた選ぶ窓＋札）。付け外しは次の版の下書きになる。テンプレの側は結果を出すだけ。
 //   タグは、タグのマスター（tags.ts）から選ぶ（いくつでも・その場で新しいタグも足せる：tag-pick.tsx）。タグの付け外しでは版は変わらない。
 //   タグ「目標」のスキルは、目標の立て方の型の中身が見える：項目の行に 工程、本文に 工程の並び・置く数・ふりかえりの観点。
 //   版の履歴の札で、前の版と今の版を切り替えて見られる（前の版の中身を持つスキルだけ。前の版は読むだけ）
@@ -26,6 +26,9 @@ import { TagPick } from "./tag-pick";
 import { GOAL_TAG_ID, type CatalogTag } from "./tags";
 import type { CatalogTemplate } from "./template";
 import { TemplatePick } from "./template-pick";
+
+/** 項目の行のうち、複数から選ぶ行（選ぶ窓を持つ行） */
+export type AbilityPick = "tags" | "templates" | "plans";
 
 export interface AbilityViewActs {
   /** 配る先に選べるプラン（「プラン」の画面で決めた並びと名前） */
@@ -49,6 +52,8 @@ export interface AbilityViewActs {
   onEdit?: ((patch: AbilityPatch) => void) | undefined;
   onRelease?: (() => void) | undefined;
   onStop?: (() => void) | undefined;
+  /** 選ぶ窓を開いた形で描く項目の行（状態の入口だけが使う） */
+  pick?: AbilityPick | undefined;
   /** 最初に開くフォルダのファイルの道（状態の入口だけが使う。無ければ SKILL.md） */
   file?: string | undefined;
   /** 「頼み方の例で試す」を押した */
@@ -108,6 +113,7 @@ function Rows({ row, o, body }: { row: CatalogAbility; o: AbilityViewActs; body:
           tags={o.tags}
           value={row.tags}
           error={o.tagError}
+          open={o.pick === "tags"}
           onChange={o.onTags}
           onNew={o.onTagNew}
         />
@@ -125,6 +131,7 @@ function Rows({ row, o, body }: { row: CatalogAbility; o: AbilityViewActs; body:
           name="ability-templates"
           templates={o.templates}
           value={row.templates}
+          open={o.pick === "templates"}
           onChange={(templates) => o.onEdit?.({ templates })}
         />
       </PropRow>
@@ -137,7 +144,13 @@ function Rows({ row, o, body }: { row: CatalogAbility; o: AbilityViewActs; body:
         <StateBadge of={row.state} />
       </PropRow>
       <VersionRow version={row.version} pending={row.pending} />
-      <PlansRow name="ability-plans" plans={o.plans} value={row.plans} onChange={(plans) => o.onEdit?.({ plans })} />
+      <PlansRow
+        name="ability-plans"
+        plans={o.plans}
+        value={row.plans}
+        open={o.pick === "plans"}
+        onChange={(plans) => o.onEdit?.({ plans })}
+      />
       <PropRow icon={Users} name="使っているワークスペース" propKey="using">
         {`${row.using} か所`}
       </PropRow>

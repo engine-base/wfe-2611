@@ -31,6 +31,7 @@ import { TextLink } from "@/components/k";
 import { HeadActs } from "@/features/V2/head-acts";
 import { abilityNext, abilityNow } from "./abilities";
 import { ABILITY_FILTER_NONE, type AbilityFilter } from "./ability-filter";
+import { type AbilityPick } from "./ability-detail";
 import { AbilityPanel } from "./ability-panel";
 import { type CatalogAbility, type PlanKey } from "./abilities";
 import { HOOK_FILTER_NONE, type HookFilter, type HookPlace } from "./hook-filter";
@@ -100,6 +101,8 @@ export interface CatalogDialogProps {
   onAbilityTry?: (id: string) => void;
   /** 状態の入口だけが使う：開いたスキルのフォルダで、最初に開くファイルの道（「references/tone.md」） */
   abilityFile?: string;
+  /** 状態の入口だけが使う：開いたスキルの中身で、選ぶ窓を開いた形で描く項目の行 */
+  abilityPick?: AbilityPick;
   /** その場で新しいタグを足す（「zip を上げる」の小窓・開いたスキルの中身から。足せたら、そこにそのまま付く） */
   onTagQuick?: (where: TagQuickWhere, name: string) => void;
   /** その場で足そうとしたタグの名前の誤り（欄の下に出す） */

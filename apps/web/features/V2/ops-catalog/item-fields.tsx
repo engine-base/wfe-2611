@@ -1,16 +1,17 @@
 "use client";
 // 運営：配るもの の 1 件の中身の、その場で直せる欄（K-2011）。見た目だけ（値と口は props）。スキル・フック・テンプレが同じ物を使う。
-//   PlansRow＝項目の行「配るプラン」（本体の選ぶ欄・いくつでも選べる）。VersionRow＝項目の行「版」（下書きの版が在れば札）。
+//   PlansRow＝項目の行「配るプラン」（押すと、打って探す欄の付いた選ぶ窓。選んだプランは札で並び、× で外せる：multi-pick.tsx）。VersionRow＝項目の行「版」（下書きの版が在れば札）。
 //   EditText＝項目の行の字（本体の属性の並びの字の欄 k-prop-text と同じ形：押すと書ける・外へ出るか Enter で決まる）。
 //   ItemDoc＝本文（本体の本文の器 k-f4d-doc k-ndoc と行 BlockRow）。区切りの見出しごとに行が並び、行を押すとそのまま書ける。
 //     行を空にすると消える・並びの終わりの薄い行に書くと 1 行増える。readOnly なら読むだけ（前の版の中身）。
 //   VersionChips＝見る版を切り替える札（前の版と今の版。スキルとテンプレの「版の履歴」で同じ物）
 import { Fragment, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { GitBranch, Layers } from "lucide-react";
-import { Badge, KSelect, type KOption } from "@/components/k";
+import { Badge, type KOption } from "@/components/k";
 import { Chip } from "@/features/F12/ops/ops-parts";
 import { BlockRow, PropRow } from "@/features/F4/doc/notion/notion-parts";
 import { Inline } from "@/features/V2/parts";
+import { MultiPick } from "./multi-pick";
 import "./ops-catalog.css";
 
 /** 選ぶ欄の 1 つ（字だけの顔） */
@@ -40,16 +41,19 @@ export function PlansRow(p: {
   name: string;
   plans: readonly { key: string; name: string }[];
   value: readonly string[];
+  /** 選ぶ窓を開いた形で描く（状態の入口だけが使う） */
+  open?: boolean | undefined;
   onChange?: ((next: string[]) => void) | undefined;
 }) {
   return (
     <PropRow icon={Layers} name="配るプラン" propKey="plans">
-      <KSelect
-        multiple
+      <MultiPick
         label="配るプラン"
-        labelHidden
         name={p.name}
         size="row"
+        placeholder="プランを選ぶ"
+        searchPlaceholder="プランの名前で探す"
+        open={p.open}
         options={p.plans.map((d) => plainOption(d.key, d.name))}
         value={p.value}
         onChange={(v) => p.onChange?.(p.plans.map((d) => d.key).filter((k) => v.includes(k)))}

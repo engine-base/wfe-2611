@@ -64,3 +64,39 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* 複数から選ぶ行（multi-pick.tsx）：選んだ物の札の並び。折り返す・名前を途中で切らない・狭い幅でも横にはみ出さない */
+.k-v2oc-pick {
+  display: grid;
+  gap: var(--k-s-sm);
+  min-width: 0;
+}
+.k-v2oc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-s-xs);
+  min-width: 0;
+  max-width: 100%;
+}
+.k-v2oc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+  min-width: 0;
+  max-width: 100%;
+  padding-left: var(--k-s-sm);
+  border: var(--k-c-dialog-group-border);
+  border-radius: var(--k-r-md);
+  background: var(--k-card);
+}
+.k-v2oc-chip-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* 札の ×（本体の人の札の × と同じ的 k-person-tag-x）：乗せると淡い面 */
+.k-v2oc-chip .k-person-tag-x {
+  flex: none;
+}
+.k-v2oc-chip .k-person-tag-x:hover {
+  background: var(--k-surface-variant);
+}

@@ -543,6 +543,15 @@ export const OPS_CATALOG_GROUPED: OpsCatalogViewProps = {
 };
 /** タグ「目標」のスキル（営業目標（受託開発））の中身を開いた：工程の並び・置く数・ふりかえりの観点が見える */
 export const OPS_CATALOG_GOAL_OPEN: OpsCatalogViewProps = { ...OPS_CATALOG_GOALS, openAbility: "goal-sales-dev" };
+/** 同じ中身で、項目の行「使えるテンプレ」を押した：打って探す欄の付いた選ぶ窓が開いている */
+export const OPS_CATALOG_GOAL_PICK: OpsCatalogViewProps = { ...OPS_CATALOG_GOAL_OPEN, abilityPick: "templates" };
+/** その窓でテンプレを 2 つ選んだ後：行に札が 2 つ並び（× で外せる）、次の版の下書きの札が付く */
+export const OPS_CATALOG_GOAL_PICKED: OpsCatalogViewProps = {
+  ...OPS_CATALOG_GOAL_OPEN,
+  abilities: ABILITIES.map((a) =>
+    a.id === "goal-sales-dev" ? editedAbility(a, { templates: ["t1", "t2"] }, "12/27") : a,
+  ),
+};
 /** 同じスキルの前の版（v2）に切り替えた：読むだけ */
 export const OPS_CATALOG_GOAL_OLD: OpsCatalogViewProps = { ...OPS_CATALOG_GOAL_OPEN, abilityShown: "v2 ・ 11/26" };
 /** 開いた中身で、もう在る名前のタグをその場で足そうとした（タグの欄の下に誤り） */

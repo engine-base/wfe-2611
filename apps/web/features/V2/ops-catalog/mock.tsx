@@ -11,7 +11,7 @@ import { OPS_CATALOG_ABILITY_ASSET, OPS_CATALOG_ABILITY_FILE } from "./sample";
 import { OPS_CATALOG_ABILITY_NEW_DRAFTED, OPS_CATALOG_ABILITY_NEW_TRIED } from "./sample";
 import { OPS_CATALOG_TAGS, OPS_CATALOG_TAG_BAD, OPS_CATALOG_TAG_DELETE, OPS_CATALOG_TAG_EDIT } from "./sample";
 import { OPS_CATALOG_GOALS, OPS_CATALOG_GOAL_OLD, OPS_CATALOG_GOAL_OPEN, OPS_CATALOG_GROUPED } from "./sample";
-import { OPS_CATALOG_TAG_QUICK_BAD } from "./sample";
+import { OPS_CATALOG_GOAL_PICK, OPS_CATALOG_GOAL_PICKED, OPS_CATALOG_TAG_QUICK_BAD } from "./sample";
 import { OPS_CATALOG_UPLOAD_BAD, OPS_CATALOG_UPLOAD_DONE, OPS_CATALOG_UPLOAD_READING } from "./sample";
 import { OPS_CATALOG_HOOKS_NONE, OPS_CATALOG_HOOKS_PLACE, OPS_CATALOG_UPLOAD_SAME } from "./sample";
 import { OPS_CATALOG_TEMPLATE_EDIT, OPS_CATALOG_TEMPLATE_FORMAT, OPS_CATALOG_TEMPLATE_MAIL } from "./sample";
@@ -122,7 +122,7 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "template-new",
-      "「テンプレを作る」の小窓（名前・ファイルを上げる所・配るプラン。「中身」の文字の欄は無い。どのスキルで使うかの欄も無い：スキルの側で選ぶ）",
+      "「テンプレを作る」の小窓（名前・ファイルを上げる所・配るプラン＝打って探す欄の付いた選ぶ窓と札。「中身」の文字の欄は無い。どのスキルで使うかの欄も無い：スキルの側で選ぶ）",
       OPS_CATALOG_TEMPLATE_NEW,
     ),
     state(
@@ -178,7 +178,7 @@ export const SCREEN: V2Screen = {
     }),
     state(
       "ability-open",
-      "スキルの 1 行を開いた（メールを送る：本体のチケットの詳細と同じ形の右の窓。題名・項目の行（「使えるテンプレ」＝運営が配るテンプレから選んで足す・外す。いまはアプローチ文）・本文＝スキルのフォルダ（左に SKILL.md・references/tone.md・assets/approach-v2.txt の並び・右に開いた SKILL.md＝name・description と字数・目的・手順・確認項目・完了の条件）・試した結果・版の履歴・配った先。その場で直せる）",
+      "スキルの 1 行を開いた（メールを送る：本体のチケットの詳細と同じ形の右の窓。題名・項目の行（タグ・使えるテンプレ・配るプランは、選んだ物が札で 1 つずつ並び、× で外せる。押すと、打って探す欄の付いた選ぶ窓。「使えるテンプレ」はいまアプローチ文）・本文＝スキルのフォルダ（左に SKILL.md・references/tone.md・assets/approach-v2.txt の並び・右に開いた SKILL.md＝name・description と字数・目的・手順・確認項目・完了の条件）・試した結果・版の履歴・配った先。その場で直せる）",
       OPS_CATALOG_ABILITY_OPEN,
     ),
     state(
@@ -218,7 +218,7 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "upload",
-      "スキルを作る入口「zip を上げる」の小窓：入れる前（受ける形式の説明＝スキル名のフォルダ・SKILL.md の name と description・付けるタグを選ぶ・ファイルを選ぶ・「見本の zip で試す」）",
+      "スキルを作る入口「zip を上げる」の小窓：入れる前（受ける形式の説明＝スキル名のフォルダ・SKILL.md の name と description・付けるタグを選ぶ＝打って探す欄の付いた選ぶ窓と札・ファイルを選ぶ・「見本の zip で試す」）",
       OPS_CATALOG_UPLOAD,
     ),
     state(
@@ -278,6 +278,16 @@ export const SCREEN: V2Screen = {
       "goal-open",
       "タグ「目標」のスキルを開いた（営業目標（受託開発）：項目の行にタグ・何を決めるか・工程・版・配るプラン・使っているワークスペース、本文に 工程の並び・置く数・ふりかえりの観点。版の履歴に、見る版を切り替える札）",
       OPS_CATALOG_GOAL_OPEN,
+    ),
+    state(
+      "goal-templates-pick",
+      "同じスキルの項目の行「使えるテンプレ」を押した所（打って探す欄の付いた選ぶ窓＝本体のチケットの詳細で担当者を選ぶ窓と同じ部品。名前を打つと絞れ、選ぶと印が付き、閉じずに続けて選べる。タグ・配るプランの行も同じ窓）",
+      OPS_CATALOG_GOAL_PICK,
+    ),
+    state(
+      "goal-templates-picked",
+      "その窓でテンプレを 2 つ選んだ後（行に札が 1 つずつ並ぶ＝請求書（PDF）・アプローチ文（メールの文）。名前は途中で切れず、折り返す。札の × で外せる。札「v4 の下書き」が付く）",
+      OPS_CATALOG_GOAL_PICKED,
     ),
     state(
       "goal-old",

@@ -51,6 +51,8 @@ interface Base {
   foot?: ReactNode;
   /** 欄の下の説明（前の Select の description・K-1441） */
   description?: ReactNode;
+  /** 選んだ物を欄の中に出さず、いつも placeholder の字を出す（選んだ物は、呼び手が欄の外に札で並べる・K-2011）。渡さなければ今までどおり */
+  chosenOutside?: boolean;
 }
 export type KSelectProps = Base &
   (
@@ -123,6 +125,7 @@ export function KSelect(p: KSelectProps) {
   const placeholder = p.placeholder ?? "選ぶ";
   const values = p.multiple ? p.value : p.value === null ? [] : [p.value];
   const chosen = p.options.filter((o) => values.includes(o.value));
+  const shown = p.chosenOutside ? [] : chosen;
   // 探す欄つきの一覧（Combobox）は開いた瞬間に選んだ行へ自動で焦点を置く（理由 none）。その焦点は地を塗らず、
   //   キーボード（↑↓）かポインタで動かした焦点だけ地を塗る（下絵 create-assignee-open：選んだ行は ✓ だけ・K-1442）
   const [quiet, setQuiet] = useState(true);
@@ -150,7 +153,7 @@ export function KSelect(p: KSelectProps) {
       disabled={p.disabled ?? false}
     >
       <C.Trigger className="k-kselect-trigger" data-size={size} aria-label={named} aria-describedby={p.describedBy}>
-        <Trigger chosen={chosen} placeholder={placeholder} />
+        <Trigger chosen={shown} placeholder={placeholder} />
       </C.Trigger>
       <C.Portal>
         <C.Positioner className="k-popup-layer" sideOffset={4} collisionPadding={EDGE} align="start">
@@ -189,7 +192,7 @@ export function KSelect(p: KSelectProps) {
         aria-describedby={p.describedBy}
         onKeyDownCapture={litFirst}
       >
-        <Trigger chosen={chosen} placeholder={placeholder} />
+        <Trigger chosen={shown} placeholder={placeholder} />
       </S.Trigger>
       <S.Portal>
         <S.Positioner

@@ -36,6 +36,7 @@ function openedOf(p: OpsCatalogViewProps): Opened | null {
         onRelease: () => p.onRelease?.(ability.id),
         onStop: () => p.onStop?.(ability.id),
         file: p.abilityFile,
+        pick: p.abilityPick,
         onTry: () => p.onAbilityTry?.(ability.id),
         onTalk: () => p.onAbilityTalk?.(ability.id),
       }),

@@ -1,10 +1,11 @@
 "use client";
 // 運営：配るもの の、スキルの「使えるテンプレ」を選ぶ欄（K-2011・決める人 2026-12-27「スキルから選ぶようにする。そのスキルでどのテンプレを使えるようにするかを決めておけばいい」）。
 //   見た目だけ（値と口は props）。運営が配るテンプレの一覧から、選んで足す・外す（いくつでも。同じテンプレを、ほかのスキルも使える）。
-//   選ぶ欄は、スキルのタグと同じ本体の KSelect（いくつでも選べる）。スキルの中身の項目の行（size="row"）で使う（作っている下書きも、同じ中身の画面で開くので、同じこの行。欄の形 size="field" も受ける）。
+//   押すと、打って探す欄の付いた選ぶ窓が出て、その中で選ぶ。選んだテンプレは札で 1 つずつ並び、札の × で外せる（multi-pick.tsx＝本体の KSelect の searchable＋multiple）。
+//   スキルの中身の項目の行（size="row"）で使う（作っている下書きも、同じ中身の画面で開くので、同じこの行。欄の形 size="field" も受ける）。
 //   テンプレの側（一覧の列・中身の項目の行「使っているスキル」）は、ここで選んだ結果を出すだけ（template.ts の usedBy）
-import { KSelect } from "@/components/k";
 import { plainOption } from "./item-fields";
+import { MultiPick } from "./multi-pick";
 import { TEMPLATE_FORMAT, currentOf, pickable, type CatalogTemplate } from "./template";
 
 export interface TemplatePickProps {
@@ -16,6 +17,8 @@ export interface TemplatePickProps {
   templates: readonly CatalogTemplate[];
   /** いま使えるテンプレの id */
   value: readonly string[];
+  /** 選ぶ窓を開いた形で描く（状態の入口だけが使う） */
+  open?: boolean | undefined;
   /** 選び直した後の id の並び（一覧の並びの順） */
   onChange?: ((ids: string[]) => void) | undefined;
 }
@@ -27,14 +30,13 @@ const labelOf = (t: CatalogTemplate): string =>
 export function TemplatePick(p: TemplatePickProps) {
   const options = p.templates.filter((t) => pickable(t, p.value));
   return (
-    <KSelect
-      multiple
+    <MultiPick
       label="使えるテンプレ"
-      labelHidden={p.size === "row"}
       name={p.name}
       size={p.size}
       placeholder="テンプレを選ぶ"
-      empty="まだ配るテンプレがありません"
+      searchPlaceholder="テンプレの名前で探す"
+      open={p.open}
       options={options.map((t) => plainOption(t.id, labelOf(t)))}
       value={p.value}
       onChange={(v) => p.onChange?.(p.templates.map((t) => t.id).filter((id) => v.includes(id)))}
