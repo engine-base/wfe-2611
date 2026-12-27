@@ -13,7 +13,7 @@ import { MODEL_DEV_V3_JSON, MODEL_DEV_V4_JSON } from "./template-files";
 const EVERY: readonly PlanKey[] = ["free", "team", "business"];
 const PAID: readonly PlanKey[] = ["team", "business"];
 
-/** 版 1 つ：実物のファイルと、そこから読んだ見え方（PDF は、ファイルそのものをブラウザの PDF の見え方で出す） */
+/** 版 1 つ：実物のファイルと、そこから読んだ見え方（PDF は、1 頁ずつの画像を紙の形で出す） */
 function version(format: TemplateFormat, v: string, at: string, note: string, file: TemplateFile): TemplateVersion {
   return { v, at, note, file, body: file.text === undefined ? { kind: "pdf" } : bodyOfText(format, file.text) };
 }

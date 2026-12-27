@@ -1,37 +1,32 @@
 "use client";
 // 運営：配るもの の、テンプレの実物の見え方（K-2011・決める人 2026-12-27「テンプレは実物」）。見た目だけ（値は props）。元のファイルから読んだ中身を、形式に合った形で出す：
-//   PDF＝ファイルそのものを、ブラウザの PDF の見え方で（紙の形のまま）／メールの文＝件名と文面／会社モデルの定義＝区切りごとの升／表＝表／スライド＝ 1 枚ずつの紙／書類＝段落ごとの文。
+//   PDF＝ 1 頁ずつの画像を紙の形のまま（template-pages.ts）／メールの文＝件名と文面／会社モデルの定義＝区切りごとの升／表＝表／スライド＝ 1 枚ずつの紙／書類＝段落ごとの文。
 //   メールの文は、できあがりの形の上で直せる（onMail を渡した時だけ：件名と文面の行を押して書く。文字の欄を別に出さない）。
 //   部品は台帳の 1 件と同じ（features/V2/detail.tsx の DetailSection・Facts・Paper）と本体の表（components/k の Table）
-import { useEffect, useState } from "react";
 import { Table } from "@/components/k";
 import { DetailSection, Facts, Paper } from "@/features/V2/detail";
 import { Note, Stack, Text } from "@/features/V2/parts";
 import { EditText, linesAfter } from "./item-fields";
 import type { TemplateBody } from "./template";
-import { blobOf, type TemplateFile } from "./template-file";
+import type { TemplateFile } from "./template-file";
 import "./ops-catalog.css";
 
 type MailBody = Extract<TemplateBody, { kind: "mail" }>;
 
-/** PDF の実物：ファイルから一時の道を作り、ブラウザの PDF の見え方にそのまま渡す（道は、画面に出た後で作る。閉じたら捨てる） */
-function PdfFrame({ file }: { file: TemplateFile }) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    const made = URL.createObjectURL(blobOf(file));
-    setUrl(made);
-    return () => URL.revokeObjectURL(made);
-  }, [file]);
-  if (!url) return <Note>{`${file.name} を開いています…`}</Note>;
+/** PDF の実物：1 頁ずつの画像を、紙の形のまま縦に並べる。本体のブラウザへの決まり（object-src 'none'・frame-src）で、PDF をブラウザの見え方（object・枠）には渡せない。
+ *  画像を持たない PDF（その場で上げた物）は、ここでは紙の形を出せないので、そう書く（取り出して開ける） */
+function PdfPages({ file }: { file: TemplateFile }) {
+  if (!file.pages || file.pages.length === 0) {
+    return (
+      <Note>{`${file.name} を受け取りました。下絵では、上げた PDF の紙の形は出せません（見本の請求書は紙の形で出ます）。「取り出す」で手元に取り出して開けます。`}</Note>
+    );
+  }
   return (
-    <object
-      className="k-v2oc-pdf"
-      data={`${url}#toolbar=0&navpanes=0&view=FitH`}
-      type="application/pdf"
-      aria-label={`${file.name} の中身`}
-    >
-      <Note>この画面で PDF を開けない時は、「取り出す」で手元に取り出して開いてください。</Note>
-    </object>
+    <Stack gap="sm">
+      {file.pages.map((src, i) => (
+        <img key={`${file.name}-${i}`} className="k-v2oc-pdf" src={src} alt={`${file.name} の ${i + 1} 頁目`} />
+      ))}
+    </Stack>
   );
 }
 
@@ -128,7 +123,7 @@ export interface TemplatePreviewProps {
 export function TemplatePreview({ file, body, onMail }: TemplatePreviewProps) {
   switch (body.kind) {
     case "pdf":
-      return <PdfFrame file={file} />;
+      return <PdfPages file={file} />;
     case "mail":
       return onMail ? <MailEdit b={body} onMail={onMail} /> : <Mail b={body} />;
     case "model":

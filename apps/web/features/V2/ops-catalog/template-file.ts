@@ -1,7 +1,7 @@
 // 運営：配るもの の、テンプレの元のファイル（実物）の決まり（K-2011・決める人 2026-12-27「中身を 1 行ずつ書くとかじゃなくて、ちゃんと出さないと」）。
 //   テンプレは実物のファイル。上げたファイルをそのまま持ち（取り出せる）、画面には、ファイルから読んだ中身を実物の形で出す。
 //   値を受けて新しい値を返すだけ（画面も置き場も持たない）。新しい依存は足さない：
-//     .pdf＝ブラウザの PDF の見え方にそのまま渡す／.txt・.eml・.md・.csv・.json＝字として読む／.docx・.xlsx・.pptx＝中が .zip なので zip-read.ts で開き、中の XML から字を読む。
+//     .pdf＝ 1 頁ずつの画像（pages）を紙の形で出す。画像を持たない PDF（その場で上げた物）は、名前と大きさと「取り出す」だけ（本体のブラウザへの決まりで、PDF をブラウザの見え方に渡せない）／.txt・.eml・.md・.csv・.json＝字として読む／.docx・.xlsx・.pptx＝中が .zip なので zip-read.ts で開き、中の XML から字を読む。
 //   形式は、上げたファイルの拡張子から自動で入る（formatsOf）。受けない拡張子・空のファイル・大きすぎるファイル・読めない中身は、訳の字を持った誤りを投げる
 import { TEMPLATE_FORMAT, TEMPLATE_FORMAT_ORDER } from "./template";
 import type { TemplateBody, TemplateFormat, TemplateKV } from "./template";
@@ -15,6 +15,8 @@ export interface TemplateFile {
   mime: string;
   text?: string;
   b64?: string;
+  /** PDF の紙の見え方（1 頁ずつの画像の道）。持っていれば、画面はこれを紙の形で出す（PDF をブラウザの見え方に渡せないため：template-pages.ts） */
+  pages?: readonly string[];
 }
 
 /** 受けるファイルの大きさの上限 */

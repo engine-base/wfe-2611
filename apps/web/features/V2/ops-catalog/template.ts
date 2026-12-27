@@ -32,7 +32,7 @@ export interface TemplateKV {
   v: string;
 }
 /** テンプレの中身の見え方（元のファイルから読んだ物。形式に合った見せ方をする）。〔 〕の中は、スキルが実行の時に入れる所。
- *  pdf＝ファイルそのものを、ブラウザの PDF の見え方で出す（中の字は読まない） */
+ *  pdf＝ 1 頁ずつの画像を紙の形で出す（中の字は読まない） */
 export type TemplateBody =
   | { kind: "pdf" }
   | { kind: "mail"; subject: string; paragraphs: readonly string[] }

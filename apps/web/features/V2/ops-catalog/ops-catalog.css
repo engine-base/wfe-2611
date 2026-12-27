@@ -24,6 +24,7 @@
 .k-v2oc-pdf {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 210 / 297;
   border: var(--k-c-dialog-group-border);
   border-radius: var(--k-r-md);
