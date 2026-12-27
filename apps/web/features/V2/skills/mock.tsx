@@ -3,7 +3,7 @@
 import type { V2Screen } from "@/features/V2/types";
 import { SKILLS_ADMIN, SKILLS_DEFAULT, SKILLS_DENIED, SKILLS_EMPTY } from "./sample";
 import { SKILLS_NEED_SERVICE, SKILLS_OFF, SKILLS_WS_OFF } from "./sample";
-import { SkillsView } from "./views";
+import { SkillsFlow } from "./flow";
 
 export const SCREEN: V2Screen = {
   id: "skills",
@@ -13,33 +13,37 @@ export const SCREEN: V2Screen = {
     {
       key: "default",
       label: "左に運営が配っているスキル 8・右に選んだ 1 つ（メールを送る：使っている・承認が要る）",
-      render: () => <SkillsView {...SKILLS_DEFAULT} />,
+      render: () => <SkillsFlow key="SKILLS_DEFAULT" init={SKILLS_DEFAULT} />,
     },
     {
       key: "off",
       label: "使っていないスキルを選んだ（見積の下書きを作る）",
-      render: () => <SkillsView {...SKILLS_OFF} />,
+      render: () => <SkillsFlow key="SKILLS_OFF" init={SKILLS_OFF} />,
     },
     {
       key: "need-service",
       label: "使うにはログイン情報を預ける事が要る（X に投稿する：まだ預けていない）",
-      render: () => <SkillsView {...SKILLS_NEED_SERVICE} />,
+      render: () => <SkillsFlow key="SKILLS_NEED_SERVICE" init={SKILLS_NEED_SERVICE} />,
     },
     {
       key: "admin",
       label: "管理者の見え方（「ワークスペースの全員に使わせない」の切り替えが出る）",
-      render: () => <SkillsView {...SKILLS_ADMIN} />,
+      render: () => <SkillsFlow key="SKILLS_ADMIN" init={SKILLS_ADMIN} />,
     },
     {
       key: "ws-off",
       label: "管理者が全員に使わせないにしたスキルを、メンバーが開いた（切り替えは押せない）",
-      render: () => <SkillsView {...SKILLS_WS_OFF} />,
+      render: () => <SkillsFlow key="SKILLS_WS_OFF" init={SKILLS_WS_OFF} />,
     },
-    { key: "empty", label: "運営がまだスキルを配っていない", render: () => <SkillsView {...SKILLS_EMPTY} /> },
+    {
+      key: "empty",
+      label: "運営がまだスキルを配っていない",
+      render: () => <SkillsFlow key="SKILLS_EMPTY" init={SKILLS_EMPTY} />,
+    },
     {
       key: "noaccess",
       label: "閲覧のみの人が開いた（自分のAI を持たない）",
-      render: () => <SkillsView {...SKILLS_DENIED} />,
+      render: () => <SkillsFlow key="SKILLS_DENIED" init={SKILLS_DENIED} />,
     },
   ],
 };

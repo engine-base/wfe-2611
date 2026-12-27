@@ -80,6 +80,13 @@ export interface SkillsViewProps {
   mview?: "list" | "detail";
   /** 中身から一覧へ戻る先（1023 以下） */
   backHref?: string;
+  /** 行の題名を押した時（渡すと、道を移らずに右の中身を替える） */
+  onSelect?: (id: string) => void;
+  /** 「使う」の切り替え・「ワークスペースの全員に使わせない」の切り替えを押した時（スキルの id） */
+  onUse?: (id: string) => void;
+  onWsOff?: (id: string) => void;
+  /** 狭い幅の「一覧へ」を押した時（渡すと、道を移らずに一覧の側へ戻す） */
+  onBack?: () => void;
 }
 
 const TITLE_ID = "skills-title";
@@ -89,13 +96,13 @@ const needsService = (s: SkillView): boolean => s.service !== undefined && !s.se
 const useLabel = (s: SkillView): string => (s.wsOff ? "使わせない" : s.on ? "使っている" : "使っていない");
 const useTone = (s: SkillView): BadgeTone => (s.wsOff ? "danger" : s.on ? "success" : "neutral");
 
-const SKILL_COLUMNS: ListColumn<SkillView>[] = [
+const skillColumns = (onSelect?: (id: string) => void): ListColumn<SkillView>[] => [
   {
     key: "name",
     header: "スキル",
     wrap: true,
     cell: (r) => (
-      <RowTitle sub={r.desc} href={r.href}>
+      <RowTitle sub={r.desc} href={r.href} {...(onSelect ? { onPick: () => onSelect(r.id) } : {})}>
         {r.name}
       </RowTitle>
     ),
@@ -135,7 +142,7 @@ function lockOf(s: SkillView, admin: boolean): string | undefined {
 }
 
 /** 選んだ 1 つ：使う／使わない → 何をするか → 承認と操作する外部サービス → 運営が配った版 → 最近使ったチケット */
-function SkillDetail({ s, aiName, admin }: { s: SkillView; aiName: string; admin: boolean }) {
+function SkillDetail({ s, aiName, admin, p }: { s: SkillView; aiName: string; admin: boolean; p: SkillsViewProps }) {
   const tags: readonly TagData[] = [
     { label: useLabel(s), tone: useTone(s) },
     { label: `外に出る：${OUT_LABEL[s.out]}`, tone: OUT_TONE[s.out] },
@@ -162,6 +169,7 @@ function SkillDetail({ s, aiName, admin }: { s: SkillView; aiName: string; admin
                   label={`${s.name} を${aiName}で使う`}
                   text={{ on: "使う", off: "使わない" }}
                   {...(lock ? { lockedNote: lock } : {})}
+                  {...(p.onUse ? { onToggle: () => p.onUse?.(s.id) } : {})}
                 />
               ),
             },
@@ -174,6 +182,7 @@ function SkillDetail({ s, aiName, admin }: { s: SkillView; aiName: string; admin
                         checked={s.wsOff ?? false}
                         label={`${s.name} をワークスペースの全員に使わせない`}
                         text={{ on: "使わせない", off: "使わせている" }}
+                        {...(p.onWsOff ? { onToggle: () => p.onWsOff?.(s.id) } : {})}
                       />
                     ),
                   },
@@ -279,6 +288,7 @@ export function SkillsView(p: SkillsViewProps) {
         wide
         {...(p.mview ? { mview: p.mview } : {})}
         {...(p.backHref ? { back: p.backHref } : {})}
+        {...(p.onBack ? { onBack: p.onBack } : {})}
         {...(p.admin
           ? {
               head: (
@@ -295,7 +305,7 @@ export function SkillsView(p: SkillsViewProps) {
               <ListTable
                 className="k-v2lt-roomy"
                 label="運営が配っているスキル"
-                columns={SKILL_COLUMNS}
+                columns={skillColumns(p.onSelect)}
                 rows={p.skills}
                 rowKey={(r) => r.id}
                 {...(selected ? { openKey: selected.id } : {})}
@@ -307,7 +317,7 @@ export function SkillsView(p: SkillsViewProps) {
         }
         detail={
           selected ? (
-            <SkillDetail s={selected} aiName={p.aiName} admin={p.admin ?? false} />
+            <SkillDetail s={selected} aiName={p.aiName} admin={p.admin ?? false} p={p} />
           ) : (
             <Note>行を選ぶと、ここにスキルの中身が出ます。</Note>
           )
