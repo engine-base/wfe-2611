@@ -1,14 +1,17 @@
 "use client";
 // 取り込み /import の見た目だけの部品（K-2005）。入力は props だけ（口を呼ばない）。仮の値は sample.ts
 //   元の下絵 06_mockup/v1/v1-import.html：取り込む（落とす所）→ 読んだ結果（自分のAIの案・人が押すまで本番に入らない）→ 取り込み済み
+//   外の箱と題の行は、本体の ワークスペースの管理 › 記録（features/F10/ws/log.tsx）と同じ（帯にしない題の行・管理の枠の中に題の帯を重ねない）
 //   表（読んだ結果・取り込み済み）はチケットの一覧と同じ表（features/V2/list-table.tsx・探す欄と状態の札つき）
 import { Upload } from "lucide-react";
 import { Button, Callout, Empty, NoAccess } from "@/components/k";
-import { PageBody, PageHeader, Row, Section } from "@/components/k";
+import { Row, Section } from "@/components/k";
 import type { BadgeTone } from "@/components/k";
 import { ToneBadge } from "@/features/V2/parts";
 import { Card, KV, Note, Stack, Text } from "@/features/V2/parts";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
+import "@/components/k/me-sub.css";
+import "@/features/F10/invite/invite.css";
 import "./import.css";
 import "@/features/V2/list-roomy.css";
 
@@ -145,18 +148,18 @@ function Findings({ aiName, findings, aiNote }: Pick<ImportViewProps, "aiName" |
 export function ImportView(p: ImportViewProps) {
   if (p.denied)
     return (
-      <PageBody labelledBy={IMPORT_TITLE}>
-        <PageHeader id={IMPORT_TITLE} title="取り込み" />
+      <section className="k-root k-page k-me-page k-inv-page" aria-label="取り込み">
         <NoAccess />
-      </PageBody>
+      </section>
     );
   return (
-    <PageBody labelledBy={IMPORT_TITLE}>
-      <PageHeader
-        id={IMPORT_TITLE}
-        title="取り込み"
-        sub={`いまある顧客リスト・請求書・メール・画像を入れて、${p.aiName}が読んだ案を確かめてから本番に入れる所です`}
-      />
+    <section className="k-root k-page k-me-page k-inv-page" aria-labelledby={IMPORT_TITLE}>
+      <header className="k-page-head">
+        <h1 id={IMPORT_TITLE}>取り込み</h1>
+        <p className="k-page-sub">
+          {`いまある顧客リスト・請求書・メール・画像を入れて、${p.aiName}が読んだ案を確かめてから本番に入れる所です`}
+        </p>
+      </header>
       {p.stopped ? (
         <Callout tone="warn" title="AI は止まっています">
           {p.stopped}
@@ -181,6 +184,6 @@ export function ImportView(p: ImportViewProps) {
           />
         </Section>
       ) : null}
-    </PageBody>
+    </section>
   );
 }
