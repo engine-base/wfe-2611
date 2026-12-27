@@ -172,7 +172,7 @@
 
 /* ---- 一覧の表（共通の表 features/V2/list-table.tsx に、タスクの升の決まりを足す分だけ）----
    左の一覧は幅が狭いので、題名は切らずに折り返し、子の進み・担当・札・補足は題名の下の行に出す（ほかの列は 1 行のまま・右の列が切れない）。
-   それでも入らない幅（スマホ）は、表が箱の中で横に流れる（頁は横にはみ出さない） */
+   スマホ幅（767 以下）は共通の表が行ごとの箱に変える（list-table.css）。ここはその箱の中のタスクの升の分だけ（この区画の最後） */
 .k-v2task-table .k-list-table[data-tree] .k-list-title-cell {
   min-width: var(--k-c-create-pick-width);
   max-width: none;
@@ -223,6 +223,27 @@
 .k-v2task-table tr[data-done] .k-list-tree-title {
   color: var(--k-on-surface-variant);
   text-decoration: line-through;
+}
+/* スマホ幅の行ごとの箱（共通の表）の中：題名の下の行（子の進み・担当・補足）は太くしない。
+   理由の升（札と補足）は項目名の下に左から並べ、中身が無ければ項目名ごと出さない */
+@media (max-width: 767px) {
+  .k-v2task-table .k-v2task-sub {
+    font-weight: var(--k-fw-body);
+  }
+  .k-v2lt.k-v2task-table .k-list-panel .k-list-table > tbody > tr[data-ticket] > td[data-reason] {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .k-v2lt.k-v2task-table
+    .k-list-panel
+    .k-list-table
+    > tbody
+    > tr[data-ticket]
+    > td[data-reason]:has(> .k-v2task-sub:empty) {
+    display: none;
+  }
 }
 
 /* ---- 一覧の頭：日付の切り替え（今日・明日・日を選ぶ）---- */

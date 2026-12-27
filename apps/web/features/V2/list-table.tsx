@@ -220,7 +220,7 @@ export interface ListTableProps<R> {
   lead?: (row: R) => ReactNode;
   /** 行に付ける印（data-depth・data-done など） */
   rowAttrs?: (row: R) => ListAttrs;
-  /** 親子の木の表（題名の升に字下げとつまみを置く表） */
+  /** 親子の木の表（題名の升に字下げとつまみを置く表。行に data-depth を付けると、狭い幅で子の行の箱が左に下がる） */
   tree?: boolean;
   /** 根に足すクラス（画面ごとの升の決まりを当てる時） */
   className?: string;
@@ -255,7 +255,7 @@ function ListCells<R>({ columns, row }: { columns: readonly ListColumn<R>[]; row
 
 /** 表（チケットの一覧と同じ見た目）。search・groups・acts のどれかを渡すと、上に検索条件の帯が付く。
  *  広い幅は表（箱の中で横に流れる・頁は横にはみ出さない）。狭い幅（767 以下）は行ごとの箱（項目名と値を縦に並べる・右の列が箱の端で切れない）。
- *  親子の木の表（tree）だけは狭い幅でも表のまま（字下げとつまみの形を保つ）。行が 0 なら表の代わりに字を出す */
+ *  親子の木の表（tree）も狭い幅は行ごとの箱（頭の行に 行の頭の印・つまみ・題名、子の行は箱ごと左に下げる・値の無い升は項目ごと出さない）。行が 0 なら表の代わりに字を出す */
 export function ListTable<R>(p: ListTableProps<R>) {
   const { shown, band } = useListFilter(p.rows, { search: p.search, groups: p.groups, init: p.init });
   const { columns, lead } = p;
