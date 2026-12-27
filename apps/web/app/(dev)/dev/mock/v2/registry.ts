@@ -1,4 +1,4 @@
-// 36 個の画面の下絵の入口（K-2000）。画面ごとの中身は features/V2/<画面>/mock.tsx の SCREEN（葉 K-2001〜K-2012 が持つ）。
+// 35 個の画面の下絵の入口（K-2000）。画面ごとの中身は features/V2/<画面>/mock.tsx の SCREEN（葉 K-2001〜K-2012 が持つ）。
 import type { V2Screen } from "@/features/V2/types";
 import { SCREEN as S_ACCOUNT_CLOSE } from "@/features/V2/account-close/mock";
 import { SCREEN as S_AI_STAFF } from "@/features/V2/ai-staff/mock";
@@ -10,7 +10,6 @@ import { SCREEN as S_CLONE_THREAD } from "@/features/V2/clone-thread/mock";
 import { SCREEN as S_COMPANY_MODEL } from "@/features/V2/company-model/mock";
 import { SCREEN as S_DISCLOSURE } from "@/features/V2/disclosure/mock";
 import { SCREEN as S_DUTIES } from "@/features/V2/duties/mock";
-import { SCREEN as S_EXPORT } from "@/features/V2/export/mock";
 import { SCREEN as S_GOAL_ALLOCATION } from "@/features/V2/goal-allocation/mock";
 import { SCREEN as S_GOAL_EDIT } from "@/features/V2/goal-edit/mock";
 import { SCREEN as S_GOALS } from "@/features/V2/goals/mock";
@@ -51,7 +50,6 @@ export const SCREENS: Readonly<Record<string, V2Screen>> = {
   "record-detail": S_RECORD_DETAIL,
   "ledger-def": S_LEDGER_DEF,
   import: S_IMPORT,
-  export: S_EXPORT,
   "account-close": S_ACCOUNT_CLOSE,
   "ai-staff": S_AI_STAFF,
   "ai-staff-detail": S_AI_STAFF_DETAIL,

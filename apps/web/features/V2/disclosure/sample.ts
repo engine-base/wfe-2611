@@ -41,9 +41,9 @@ export const DISCLOSURE: DisclosureViewProps = {
     {
       kind: "audit-log",
       title: "監査ログの保持と出し方",
-      note: "7 年保持。持ち出しから自分で出せる",
+      note: "7 年保持。管理者が記録の画面で見られる",
       badge: { tone: "neutral", label: "第 7 版" },
-      screen: { href: "/export", label: "持ち出しを開く" },
+      screen: { href: "/audit", label: "記録を開く" },
     },
   ],
   versions: [

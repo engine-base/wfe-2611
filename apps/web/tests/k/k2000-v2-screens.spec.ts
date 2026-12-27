@@ -1,8 +1,10 @@
-// K-2000「まだ無い画面 36 個の下絵の土台」と K-2001〜K-2012（画面 3 つずつ）の試験（実 Chrome と、ファイルを読む試験・実装より先に積む）。
+// K-2000「まだ無い画面 35 個の下絵の土台」と K-2001〜K-2012（画面 3 つずつ・K-2005 だけ 2 つ）の試験（実 Chrome と、ファイルを読む試験・実装より先に積む）。
 //   的：開発用の置き場 /dev/mock/v2（索引）と /dev/mock/v2/v2-<画面>（?state=<状態>）。下絵は本番と同じ部品（components/k・features/V2/<画面>/views.tsx）に
 //   仮の値を渡したもの（別の HTML でなく本物と同じ React・決める人 2026-12-26 0:53）。本人の OK が出た画面から、同じ views を本物の道につなぐ。
-//   見ること：36 個が全部描ける・幅 375／768／1440 で横のはみ出し 0・部品は見た目だけ（口を呼ばない・生の値を書かない）。
+//   見ること：35 個が全部描ける・幅 375／768／1440 で横のはみ出し 0・部品は見た目だけ（口を呼ばない・生の値を書かない）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
+//   2026-12-27 決める人：持ち出す機能は作らない（「全部なしで」）。画面 export を範囲から外した：36 個 → 35 個・K-2005 は import と account-close の 2 つ。
+//     見る中身（全部描ける・はみ出し 0・部品は見た目だけ）は前のまま
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +22,7 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-2002": ["review", "hypotheses", "goals"],
   "K-2003": ["goal-allocation", "goal-edit", "company-model"],
   "K-2004": ["records", "record-detail", "ledger-def"],
-  "K-2005": ["import", "export", "account-close"],
+  "K-2005": ["import", "account-close"],
   "K-2006": ["ai-staff", "ai-staff-detail", "clone-thread"],
   "K-2007": ["automation-repair", "duties", "policies"],
   "K-2008": ["rules", "work-types", "layers"],
@@ -30,6 +32,10 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-2012": ["ops-services", "ops-disclosure", "ops-llm"],
 };
 const ALL = Object.values(LEAVES).flat();
+/** 葉が作る画面の数：3 つずつ。K-2005 だけ 2 つ（持ち出す画面を作らない） */
+const leafSize = (leaf: string): number => (leaf === "K-2005" ? 2 : 3);
+/** 作らないと決めた画面（flow.json には残るが、下絵にも本物の道にも置かない）：export＝持ち出す（決める人 2026-12-27） */
+const DROPPED: readonly string[] = ["export"];
 
 interface Entry {
   id: string;
@@ -43,12 +49,12 @@ function mockEntries(): Entry[] {
     ...src.matchAll(/\bid: "(v2-[a-z0-9-]+)", screen: "([a-z0-9-]+)",[^}]*?\bticket: "(K-\d+)", route: "([^"]+)"/g),
   ].map((m) => ({ id: m[1]!, screen: m[2]!, ticket: m[3]!, route: m[4]! }));
 }
-/** まだ無い画面：画面の定義（flow.json の screens）のうち、app の下に page が無い道（下絵の道 /dev は数えない） */
+/** まだ無い画面：画面の定義（flow.json の screens）のうち、app の下に page が無い道（下絵の道 /dev は数えない・作らないと決めた画面は除く） */
 function unbuilt(): string[] {
   const flow = JSON.parse(readFileSync(join(ROOT, "05_flow/flow.json"), "utf8")) as {
     screens: { id: string; route: string }[];
   };
-  return flow.screens.filter((s) => !isBuilt(s.route)).map((s) => s.id);
+  return flow.screens.filter((s) => !isBuilt(s.route) && !DROPPED.includes(s.id)).map((s) => s.id);
 }
 const walk = (dir: string, ext: string[]): string[] =>
   readdirSync(dir).flatMap((n) => {
@@ -75,9 +81,9 @@ async function statePaths(page: Page, screen: string): Promise<string[]> {
 
 // ---- ファイルの突き合わせ（ブラウザ不要） ----
 
-test("K2000-MK-001 状態の並びは 36 行で、まだ無い画面 36 個の id とちょうど同じ・持ち主は K-2001〜K-2012 に 3 つずつ・画面ごとに features/V2/<画面>/mock.tsx が在る", () => {
+test("K2000-MK-001 状態の並びは 35 行で、まだ無い画面 35 個の id とちょうど同じ・持ち主は K-2001〜K-2012 に 3 つずつ（K-2005 だけ 2 つ）・画面ごとに features/V2/<画面>/mock.tsx が在る", () => {
   const es = mockEntries();
-  expect(es.length).toBe(36);
+  expect(es.length).toBe(35);
   expect(es.map((e) => e.id)).toEqual(es.map((e) => `v2-${e.screen}`));
   expect([...es.map((e) => e.screen)].sort()).toEqual([...ALL].sort());
   expect([...es.map((e) => e.screen)].sort(), "まだ無い画面（flow.json に在り page が無い道）と合わない").toEqual(
@@ -85,12 +91,14 @@ test("K2000-MK-001 状態の並びは 36 行で、まだ無い画面 36 個の i
   );
   const bad = es.filter((e) => !(LEAVES[e.ticket] ?? []).includes(e.screen)).map((e) => `${e.id}：持ち主 ${e.ticket}`);
   expect(bad, bad.join("\n")).toEqual([]);
-  for (const ids of Object.values(LEAVES)) expect(ids.length).toBe(3);
+  for (const [leaf, ids] of Object.entries(LEAVES)) expect(ids.length, leaf).toBe(leafSize(leaf));
+  const dropped = DROPPED.filter((s) => es.some((e) => e.screen === s) || existsSync(join(V2, s)));
+  expect(dropped, `作らないと決めた画面が下絵に在る：${dropped.join("・")}`).toEqual([]);
   const missing = ALL.filter((s) => !existsSync(join(V2, s, "mock.tsx")) || !existsSync(join(V2, s, "views.tsx")));
   expect(missing, `features/V2 に中身が無い画面：${missing.join("・")}`).toEqual([]);
 });
 
-test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作った道で、36 個の本物の道はまだ無い", () => {
+test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作った道で、35 個の本物の道はまだ無い", () => {
   expect(isBuilt("/dev/mock/v2")).toBe(true);
   expect(isBuilt("/dev/mock/v2/v2-today")).toBe(true);
   const built = mockEntries()
@@ -101,7 +109,7 @@ test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作�
 
 test("K2000-MK-004 部品は見た目だけ：features/V2 の .tsx は口を呼ばない（fetch・lib/api・useRouter・lib/auth・useQuery）・生の色や大きさを書かない（style=・#色・px）", () => {
   const files = walk(V2, [".tsx", ".ts"]);
-  expect(files.length, "部品のファイルが 108 に満たない（36 画面 × views・sample・mock）").toBeGreaterThanOrEqual(108);
+  expect(files.length, "部品のファイルが 105 に満たない（35 画面 × views・sample・mock）").toBeGreaterThanOrEqual(105);
   const bad: string[] = [];
   for (const f of files) {
     const src = readFileSync(f, "utf8")
@@ -116,10 +124,10 @@ test("K2000-MK-004 部品は見た目だけ：features/V2 の .tsx は口を呼�
 
 // ---- 実 Chrome ----
 
-test("K2000-MK-002 索引 /dev/mock/v2 に 36 個の画面の入口（最初の状態）が全部出る", async ({ page }) => {
+test("K2000-MK-002 索引 /dev/mock/v2 に 35 個の画面の入口（最初の状態）が全部出る", async ({ page }) => {
   await guard(page);
   await page.goto("/dev/mock/v2");
-  await expect(page.locator("a[data-entry]")).toHaveCount(36);
+  await expect(page.locator("a[data-entry]")).toHaveCount(35);
   const hrefs = await page.locator("a[data-entry]").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
   expect([...hrefs].sort()).toEqual(ALL.map((s) => `/dev/mock/v2/v2-${s}`).sort());
 });

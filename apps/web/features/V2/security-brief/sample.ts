@@ -4,13 +4,7 @@ import type { SecurityBriefViewProps } from "./views";
 
 export const SECURITY_BRIEF: SecurityBriefViewProps = {
   lead: "情シス・コンプラの方へ。Bridge（あなたの PC で動く実行器）ができることを全部並べます。ここに無いことはできません。最終更新 2026/12/16 ・ 第 7 版",
-  promises: [
-    "全操作に証跡",
-    "資格情報は AI に渡らない",
-    "データの所在は日本（選べる）",
-    "学習に使わない",
-    "いつでも持ち出せる",
-  ],
+  promises: ["全操作に証跡", "資格情報は AI に渡らない", "データの所在は日本（選べる）", "学習に使わない"],
   cans: [
     {
       key: "browser",
@@ -148,6 +142,5 @@ export const SECURITY_BRIEF: SecurityBriefViewProps = {
     text: "情シスから「何を送っているか」と聞かれたら、この頁をそのまま渡してください。全操作の証跡も管理者が書き出せます。",
   },
   auditHref: "/audit",
-  exportHref: "/export",
   disclosureHref: "/security/disclosure",
 };

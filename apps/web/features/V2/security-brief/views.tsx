@@ -61,7 +61,6 @@ export interface SecurityBriefViewProps {
   /** AI が止まっているとき（頁の中身は同じ・上に知らせを出す） */
   stopped?: boolean;
   auditHref: string;
-  exportHref: string;
   disclosureHref: string;
 }
 
@@ -224,9 +223,7 @@ export function SecurityBriefView(p: SecurityBriefViewProps) {
               ]}
               search={{ label: "データ・根拠で探す", text: (r) => `${r.data} ${r.reason}` }}
             />
-            <Note>
-              {p.footnote} データはいつでも<TextLink href={p.exportHref}>持ち出せます</TextLink>。
-            </Note>
+            <Note>{p.footnote}</Note>
             <Card tone="ai" title={p.ai.name}>
               <Text>{p.ai.text}</Text>
             </Card>
