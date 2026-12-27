@@ -14,7 +14,8 @@
 //   2026-12-27 決める人：「できること・できないこと」（v2-security-brief）と「開示資料」（v2-disclosure）の画面もユーザーの側に作らない（「このできることできないことは、なんでいるの？」「うん。開示資料もいらないよね。」。読むだけの頁で操作が無い）。29 個 → 25 個・K-2010 は billing-setup の 1 つ。運営の側の開示（v2-ops-disclosure）はそのまま。
 //   2026-12-27 決める人：運営の「公開の審査」（v2-ops-review）の画面も作らない（「何この公開の審査って。」「うん、いらないこれ別に。」。会社が作った物をほかの会社へ公開する出し口が利用者の側に無い）。27 個 → 25 個・K-2011 は ops-audit と ops-catalog の 2 つ。
 //   2026-12-27 決める人：運営の「サービス台帳」（v2-ops-services）の画面も今は作らない（「止めている3つを…進めてください」「運営の『サービス台帳』を今はなくす」。フックへ中身を移す作り込みはしない）。26 個 → 25 個・K-2012 は ops-disclosure と ops-llm の 2 つ。
-//     flow.json は書き換えない決まりなので、画面 ops-services・ops-review・security-brief・disclosure・services・work-types・rules・policies・ai-staff・ai-staff-detail・automation-repair・duties は「作らないと決めた画面」、flow.json にまだ無い skills・ticket-repeat は「足した画面」として突き合わせる
+//   2026-12-27 決める人：管理の「取り込み」（v2-import）の画面をなくす（「取り込んだものに関しては、俺からしたらさ、ナレッジになるわけだと思ってるんだけど。」）。ナレッジの画面に「取り込む」を置いた形 v2-knowledge-import「ナレッジ（取り込む）」を足し、顧客リストだけは台帳の画面の「リストを取り込む」に置いた：25 個のまま・K-2005 は account-close と knowledge-import の 2 つ。
+//     flow.json は書き換えない決まりなので、画面 import・ops-services・ops-review・security-brief・disclosure・services・work-types・rules・policies・ai-staff・ai-staff-detail・automation-repair・duties は「作らないと決めた画面」、flow.json にまだ無い skills・ticket-repeat・knowledge-import は「足した画面」として突き合わせる
 //     見る中身（全部描ける・はみ出し 0・部品は見た目だけ）は前のまま
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -33,7 +34,7 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-2002": ["review", "hypotheses", "goals"],
   "K-2003": ["goal-allocation", "goal-edit", "company-model"],
   "K-2004": ["records", "record-detail", "ledger-def"],
-  "K-2005": ["import", "account-close"],
+  "K-2005": ["account-close", "knowledge-import"],
   "K-2006": ["skills", "clone-thread"],
   "K-2007": ["ticket-repeat"],
   "K-2008": ["layers"],
@@ -53,6 +54,7 @@ const leafSize = (leaf: string): number =>
 /** 作らないと決めた画面（flow.json には残るが、下絵にも本物の道にも置かない）：export＝持ち出す・ai-staff と ai-staff-detail＝人とは別の AI の担い手・automation-repair＝覚え直させる（止まったスキルを直すのは運営）・duties＝担当業務（くり返すチケットとしてチケットの側に置く）・policies＝会社のルール（やり方・決まりの文はナレッジ、確実に止める物は運営のフック）・rules＝自分のAIのルール（中身はナレッジ、止めたい事は運営のフック）・work-types＝業務の型（やり方はナレッジ、実行は運営が管理するスキル）・services＝外部サービスの連携（つなぐのは AI の側のコネクタ、ログインが要るサービスは預けたログイン情報で AI が操作する）（決める人 2026-12-27） */
 /** security-brief＝できること・できないこと、disclosure＝開示資料 も作らない（決める人 2026-12-27：読むだけの頁で操作が無い） */
 /** ops-review＝運営の公開の審査、ops-services＝運営のサービス台帳 も作らない（決める人 2026-12-27） */
+/** import＝管理の取り込み も作らない（決める人 2026-12-27：取り込んだ物はナレッジになる。入口はナレッジの「取り込む」と台帳の「リストを取り込む」） */
 const DROPPED: readonly string[] = [
   "export",
   "ai-staff",
@@ -67,9 +69,10 @@ const DROPPED: readonly string[] = [
   "disclosure",
   "ops-review",
   "ops-services",
+  "import",
 ];
-/** 足した画面（flow.json にはまだ無いが、下絵に置く）：skills＝運営が管理するスキルを自分のAI で使う・ticket-repeat＝くり返すチケット（決める人 2026-12-27） */
-const ADDED: readonly string[] = ["skills", "ticket-repeat"];
+/** 足した画面（flow.json にはまだ無いが、下絵に置く）：skills＝運営が管理するスキルを自分のAI で使う・ticket-repeat＝くり返すチケット・knowledge-import＝ナレッジの画面に「取り込む」を置いた形（決める人 2026-12-27） */
+const ADDED: readonly string[] = ["skills", "ticket-repeat", "knowledge-import"];
 
 interface Entry {
   id: string;

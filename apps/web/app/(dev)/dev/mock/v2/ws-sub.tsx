@@ -14,7 +14,6 @@ import {
   Route,
   Settings,
   SlidersHorizontal,
-  Upload,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -61,7 +60,6 @@ export const V2_WS_ENTRIES: readonly WsEntry[] = [
   real("設定", Settings, "/settings/company"),
   v2("layers", "グループ", Layers),
   v2("billing-setup", "支払い方法", CreditCard),
-  v2("import", "取り込み", Upload),
   v2("llm-routes", "AI の動かし方", Route),
   v2("account-close", "退会する", LogOut),
 ];
