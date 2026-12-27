@@ -1859,6 +1859,10 @@
     "POST /api/me/notification-settings/copy",
     "GET /api/me/ai-connections",
     "DELETE /api/me/ai-connections/:id",
+    "GET /api/me/ai-links",
+    "POST /api/me/ai-links/chatgpt/start",
+    "POST /api/me/ai-links/chatgpt/finish",
+    "DELETE /api/me/ai-links/chatgpt",
     "navigate /settings/close",
     "navigate /ai",
     "navigate /ai-staff",
@@ -7371,6 +7375,30 @@
      "role": "action",
      "method": "DELETE",
      "path_draft": "/api/me/ai-connections/:id"
+    },
+    {
+     "act": "A74",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/ai-links"
+    },
+    {
+     "act": "A74",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/ai-links/chatgpt/start"
+    },
+    {
+     "act": "A74",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/ai-links/chatgpt/finish"
+    },
+    {
+     "act": "A74",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/me/ai-links/chatgpt"
     },
     {
      "role": "transition",

@@ -168,6 +168,9 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
     "請求・支払い（範囲の外）": (
         "downloadInvoicePdf", "getBilling", "updateBillingContact", "changePlan", "listWorkspacePlans",
     ),
+    "AI との連携（自分の ChatGPT のアカウントを画面でつなぐ・外す）。ブラウザで本人が許す流れで、Claude から動かす用が無い（K-1951）": (
+        "getMyAiLinks", "startChatgptLink", "finishChatgptLink", "removeChatgptLink",
+    ),
     "PC の分身（Bridge の AI）の設定・様子・使用量（PC のつなぎの側）": (
         "getMyClone", "updateMyClone", "listCloneActivity", "getCloneGrowth", "getCloneNow", "getMyUsage",
     ),
@@ -403,7 +406,7 @@ class Constants(unittest.TestCase):
         self.assertEqual(set(m.IN_SCOPE), set(EXPECTED_IN_SCOPE))
         self.assertEqual(len(m.IN_SCOPE), 159)
         want_ex = {op: reason for reason, ops in EXPECTED_EXCLUDED.items() for op in ops}
-        self.assertEqual(len(want_ex), 197)
+        self.assertEqual(len(want_ex), 201)
         self.assertEqual(dict(m.EXCLUDED), want_ex)
         self.assertEqual(set(m.IN_SCOPE) & set(m.EXCLUDED), set())
         self.assertEqual(tuple(m.AUTO_EXCLUDED_PATHS), ("/api/v1/me/ai-connections", "/api/v1/ai-connections"))

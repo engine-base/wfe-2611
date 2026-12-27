@@ -1673,6 +1673,50 @@
    ]
   },
   {
+   "method": "GET",
+   "path": "/api/v1/me/ai-links",
+   "implementation_path": "apps/api/src/routes/members.ts::getMyAiLinks",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A74"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/me/ai-links/chatgpt",
+   "implementation_path": "apps/api/src/routes/members.ts::removeChatgptLink",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A74"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/me/ai-links/chatgpt/finish",
+   "implementation_path": "apps/api/src/routes/members.ts::finishChatgptLink",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A74"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/me/ai-links/chatgpt/start",
+   "implementation_path": "apps/api/src/routes/members.ts::startChatgptLink",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A74"
+   ]
+  },
+  {
    "method": "POST",
    "path": "/api/v1/me/avatar",
    "implementation_path": "apps/api/src/routes/members.ts::uploadAvatar",

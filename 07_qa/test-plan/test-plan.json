@@ -1173,13 +1173,19 @@
   "D-196.3",
   "D-196.4",
   "D-197.1",
-  "D-197.2"
+  "D-197.2",
+  "D-199.1",
+  "D-199.2",
+  "D-199.3",
+  "D-199.4",
+  "D-199.5",
+  "D-199.6"
  ],
  "inputs": {
   "tickets": 218,
   "l1_rows": 5094,
-  "ears_endpoints": 372,
-  "ears_tests": 4412,
+  "ears_endpoints": 376,
+  "ears_tests": 4464,
   "entities": 160,
   "policies": 450,
   "access_cases": 1692,

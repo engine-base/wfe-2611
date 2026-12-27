@@ -23441,6 +23441,104 @@
      ]
     },
     {
+     "act": "A74",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/ai-links",
+     "table": "members",
+     "operation_id": "getMyAiLinks",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-004"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.140",
+      "D-125.150",
+      "D-125.158",
+      "D-125.167",
+      "D-076.1",
+      "D-042",
+      "D-042.8"
+     ]
+    },
+    {
+     "act": "A74",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/ai-links/chatgpt/start",
+     "table": "members",
+     "operation_id": "startChatgptLink",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-004"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.140",
+      "D-125.150",
+      "D-125.158",
+      "D-125.167",
+      "D-076.1",
+      "D-042",
+      "D-042.8"
+     ]
+    },
+    {
+     "act": "A74",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/ai-links/chatgpt/finish",
+     "table": "members",
+     "operation_id": "finishChatgptLink",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-004",
+      "E-042"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.140",
+      "D-125.150",
+      "D-125.158",
+      "D-125.167",
+      "D-076.1",
+      "D-042",
+      "D-042.8"
+     ]
+    },
+    {
+     "act": "A74",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/me/ai-links/chatgpt",
+     "table": "members",
+     "operation_id": "removeChatgptLink",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-004",
+      "E-042"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.140",
+      "D-125.150",
+      "D-125.158",
+      "D-125.167",
+      "D-076.1",
+      "D-042",
+      "D-042.8"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/settings/close",
@@ -24255,6 +24353,104 @@
      "related_entities": [
       "E-129",
       "E-073"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.140",
+      "D-125.150",
+      "D-125.158",
+      "D-125.167",
+      "D-076.1",
+      "D-042",
+      "D-042.8"
+     ]
+    },
+    {
+     "act": "A74",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/ai-links",
+     "table": "members",
+     "operation_id": "getMyAiLinks",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-004"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.140",
+      "D-125.150",
+      "D-125.158",
+      "D-125.167",
+      "D-076.1",
+      "D-042",
+      "D-042.8"
+     ]
+    },
+    {
+     "act": "A74",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/ai-links/chatgpt/start",
+     "table": "members",
+     "operation_id": "startChatgptLink",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-004"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.140",
+      "D-125.150",
+      "D-125.158",
+      "D-125.167",
+      "D-076.1",
+      "D-042",
+      "D-042.8"
+     ]
+    },
+    {
+     "act": "A74",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/ai-links/chatgpt/finish",
+     "table": "members",
+     "operation_id": "finishChatgptLink",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-004",
+      "E-042"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.140",
+      "D-125.150",
+      "D-125.158",
+      "D-125.167",
+      "D-076.1",
+      "D-042",
+      "D-042.8"
+     ]
+    },
+    {
+     "act": "A74",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/me/ai-links/chatgpt",
+     "table": "members",
+     "operation_id": "removeChatgptLink",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-004",
+      "E-042"
      ],
      "choke_points": [
       "C2"

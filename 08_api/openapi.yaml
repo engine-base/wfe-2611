@@ -8380,7 +8380,8 @@ components:
           format: uuid
           nullable: true
         sort_no: &id773
-          type: string
+          type: integer
+          nullable: true
         id:
           type: string
           format: uuid
@@ -21290,6 +21291,28 @@ components:
       required:
       - spec_ids
       x-required-by: hooks
+    ChatgptLinkStartInput:
+      type: object
+      properties: {}
+      additionalProperties: false
+      x-operation: startChatgptLink
+    ChatgptLinkFinishInput:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        state:
+          type: string
+          minLength: 1
+          maxLength: 200
+      additionalProperties: false
+      x-operation: finishChatgptLink
+      required:
+      - code
+      - state
+      x-required-by: hooks
     ScopeOverview:
       type: object
       properties:
@@ -25597,6 +25620,40 @@ components:
         cancelled:
           type: boolean
       x-operation: cancelEmailChange
+    MyAiLinks:
+      type: object
+      properties:
+        available:
+          type: object
+        items:
+          type: array
+          items:
+            type: object
+      x-operation: getMyAiLinks
+    ChatgptLinkStarted:
+      type: object
+      properties:
+        url:
+          type: string
+      x-operation: startChatgptLink
+    ChatgptLinkState:
+      type: object
+      properties:
+        provider:
+          type: string
+        state:
+          type: string
+      x-operation: finishChatgptLink
+    ChatgptLinkRemoved:
+      type: object
+      properties:
+        provider:
+          type: string
+        state:
+          type: string
+        upstream:
+          type: string
+      x-operation: removeChatgptLink
     TicketKindRef:
       type: object
       properties:
@@ -40438,6 +40495,333 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/me/ai-links:
+    get:
+      operationId: getMyAiLinks
+      summary: 取得（me）— 自分のアカウント・端末・テナント・使用量を整える
+      tags:
+      - members
+      x-acts:
+      - A74
+      x-screens:
+      - account
+      x-choke-points: []
+      x-source:
+      - D-042
+      - D-042.8
+      - D-076.1
+      - D-125.140
+      - D-125.150
+      - D-125.158
+      - D-125.167
+      x-permission: self
+      x-permission-scope: 自分の連携だけ（D-199.2）
+      x-step-up: false
+      security:
+      - session: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/MyAiLinks'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/me/ai-links/chatgpt:
+    delete:
+      operationId: removeChatgptLink
+      summary: 削除（me）— 自分のアカウント・端末・テナント・使用量を整える
+      tags:
+      - members
+      x-acts:
+      - A74
+      x-screens:
+      - account
+      x-choke-points:
+      - C2
+      x-source:
+      - D-042
+      - D-042.8
+      - D-076.1
+      - D-125.140
+      - D-125.150
+      - D-125.158
+      - D-125.167
+      x-permission: self
+      x-permission-scope: 自分の連携だけ（D-199.2）
+      x-step-up: false
+      security:
+      - session: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ChatgptLinkRemoved'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/me/ai-links/chatgpt/finish:
+    post:
+      operationId: finishChatgptLink
+      summary: 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える
+      tags:
+      - members
+      x-acts:
+      - A74
+      x-screens:
+      - account
+      x-choke-points:
+      - C2
+      x-source:
+      - D-042
+      - D-042.8
+      - D-076.1
+      - D-125.140
+      - D-125.150
+      - D-125.158
+      - D-125.167
+      x-permission: self
+      x-permission-scope: 連携を始めた本人（state は始めた人の物だけ通す・D-199.1）
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatgptLinkFinishInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ChatgptLinkState'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: GONE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: EXTERNAL_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/me/ai-links/chatgpt/start:
+    post:
+      operationId: startChatgptLink
+      summary: 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える
+      tags:
+      - members
+      x-acts:
+      - A74
+      x-screens:
+      - account
+      x-choke-points:
+      - C2
+      x-source:
+      - D-042
+      - D-042.8
+      - D-076.1
+      - D-125.140
+      - D-125.150
+      - D-125.158
+      - D-125.167
+      x-permission: self
+      x-permission-scope: ログイン中の本人（自分の ChatGPT のアカウントを連携する・D-199.1）
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatgptLinkStartInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ChatgptLinkStarted'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: EXTERNAL_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
           content:
             application/json:
               schema:

@@ -125,6 +125,9 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     "請求・支払い（範囲の外）": (
         "downloadInvoicePdf", "getBilling", "updateBillingContact", "changePlan", "listWorkspacePlans",
     ),
+    "AI との連携（自分の ChatGPT のアカウントを画面でつなぐ・外す）。ブラウザで本人が許す流れで、Claude から動かす用が無い（K-1951）": (
+        "getMyAiLinks", "startChatgptLink", "finishChatgptLink", "removeChatgptLink",
+    ),
     "PC の分身（Bridge の AI）の設定・様子・使用量（PC のつなぎの側）": (
         "getMyClone", "updateMyClone", "listCloneActivity", "getCloneGrowth", "getCloneNow", "getMyUsage",
     ),

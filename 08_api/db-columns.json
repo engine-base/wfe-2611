@@ -8072,6 +8072,10 @@
     "type": "jsonb",
     "nullable": false
    },
+   "sort_no": {
+    "type": "integer",
+    "nullable": true
+   },
    "source": {
     "type": "text",
     "nullable": false

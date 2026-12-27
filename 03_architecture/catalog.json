@@ -5,16 +5,16 @@
   "D-128.129"
  ],
  "counts": {
-  "api": 372,
-  "api_built": 333,
+  "api": 376,
+  "api_built": 337,
   "api_only_later_phase": 20,
   "legacy_routes": 16,
-  "db": 172,
+  "db": 174,
   "ui": 30,
   "packages": 13,
   "errors": 542,
   "stack": 85,
-  "env": 49
+  "env": 53
  },
  "api": [
   {
@@ -2597,6 +2597,66 @@
    "owner_tickets": [
     "K-1524"
    ]
+  },
+  {
+   "op": "getMyAiLinks",
+   "method": "GET",
+   "path": "/api/v1/me/ai-links",
+   "what": "取得（me）— 自分のアカウント・端末・テナント・使用量を整える",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "members"
+   ],
+   "status": "作った",
+   "owner_tickets": []
+  },
+  {
+   "op": "removeChatgptLink",
+   "method": "DELETE",
+   "path": "/api/v1/me/ai-links/chatgpt",
+   "what": "削除（me）— 自分のアカウント・端末・テナント・使用量を整える",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "members"
+   ],
+   "status": "作った",
+   "owner_tickets": []
+  },
+  {
+   "op": "finishChatgptLink",
+   "method": "POST",
+   "path": "/api/v1/me/ai-links/chatgpt/finish",
+   "what": "作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "members"
+   ],
+   "status": "作った",
+   "owner_tickets": []
+  },
+  {
+   "op": "startChatgptLink",
+   "method": "POST",
+   "path": "/api/v1/me/ai-links/chatgpt/start",
+   "what": "作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "members"
+   ],
+   "status": "作った",
+   "owner_tickets": []
   },
   {
    "op": "uploadAvatar",
@@ -6495,6 +6555,22 @@
    "boundary": false
   },
   {
+   "table": "ai_link_attempts",
+   "class": "internal",
+   "why": "AI との連携の途中（state・PKCE の verifier・nonce・寿命 10 分）。app スキーマ・アプリの役は直に触れない。関数 app.ai_link_begin が書き、app.ai_link_take が読んで消す（auth-ext の口 /ai-links・K-1950）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "ai_links",
+   "class": "internal",
+   "why": "人ごとの AI との連携（提供元・相手の側の本人の id・預け先の参照。token は置かない）。app スキーマ・アプリの役は直に触れない。関数 app.ai_link_save・app.ai_link_remove・app.ai_link_list が触る（auth-ext の口 /ai-links・K-1950）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "approvals",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
@@ -8825,6 +8901,22 @@
    {
     "name": "KANAME_EDGE_ECHO",
     "what": "確かめの口 GET /api/edge/echo を開く（1 で開く）。staging の確かめ（scripts/ci/staging_edge_check.py）の間だけ。本番には入れない"
+   },
+   {
+    "name": "OPENAI_SIWC_ISSUER",
+    "what": "発行元（https の URL）"
+   },
+   {
+    "name": "OPENAI_SIWC_CLIENT_ID",
+    "what": "client ID（申し込みが通ると出る・秘密ではない）"
+   },
+   {
+    "name": "OPENAI_SIWC_REDIRECT_URI",
+    "what": "許した後に戻る先（画面の URL。発行元に登録した物と完全に同じ）"
+   },
+   {
+    "name": "OPENAI_SIWC_SCOPES",
+    "what": "求める許しの範囲（空白区切り・openid を含む。プランを使う範囲の名前は公式の頁で確かめてから入れる）"
    },
    {
     "name": "BILLING_TERMS",
