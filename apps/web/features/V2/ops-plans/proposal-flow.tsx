@@ -9,7 +9,7 @@ import { ReturnDialog } from "@/features/F12/ops2/return-dialog";
 import { decideSteps, defaultNotice, impactView, reviewFacts, reviewHead } from "@/features/F12/ops2/plans-shape";
 import { PlanEditPage, PlanReviewPage, type PlanEditForm } from "@/features/F12/ops2/views-plans";
 import type { PlanDef } from "@/features/V2/plans-sample";
-import { WRITE_FAILED, type OpsPlansCtx } from "./ctx";
+import { WRITE_FAILED, usePlanCrumb, type OpsPlansCtx } from "./ctx";
 import {
   DECIDER,
   LIMIT_LABEL,
@@ -49,6 +49,8 @@ export function EditFlow({ ctx, d, prev }: EditFlowProps): ReactNode {
   const [alert, setAlert] = useState<string | null>(null);
   const [dateField, setDateField] = useState<boolean>(init.form.newcomer === "date");
   const [saved, setSaved] = useState<MockProposal | undefined>(prev);
+  // パンくずの終わりは、この頁の題（本体の部品 PlanEditPage の題）と同じ字
+  usePlanCrumb(ctx.io, `${form.planName}の値段を変える案`);
 
   /** 欄を確かめて案にする（誤りが在れば欄の下に出して null） */
   const build = (state: "draft" | "waiting"): { m: MockProposal; at: string } | null => {
@@ -150,6 +152,9 @@ export function ReviewFlow({ ctx, m, d, self, locked, returning: startReturning 
   const [reason, setReason] = useState<string>("");
   const [alert, setAlert] = useState<string | null>(null);
   const facts = reviewFacts(p, impact, { trial_days: d ? trialOf(d) : 0 });
+  // 題とパンくずの終わりに同じ字を出す
+  const title = added ? addTitle(p) : `${p.plan_name} v${p.from_version} → v${p.to_version} の案`;
+  usePlanCrumb(ctx.io, title);
 
   const finish = (state: "decided" | "returned", why: string | null): void => {
     const at = new Date().toISOString();
@@ -200,7 +205,7 @@ export function ReviewFlow({ ctx, m, d, self, locked, returning: startReturning 
         {...(added ? { added: addFacts(p) } : {})}
         moreRows={moreRows(m, d)}
         proposal={{
-          title: added ? addTitle(p) : `${p.plan_name} v${p.from_version} → v${p.to_version} の案`,
+          title,
           head: reviewHead(p, self ? PROPOSER.member_id : DECIDER.member_id),
           ...facts,
           reason: p.reason,

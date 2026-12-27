@@ -21,6 +21,7 @@ import {
 import { PlanAddDialog } from "@/features/F12/ops2/views-add";
 import { PlansPage, type PlanBox, type PlansHrefs } from "@/features/F12/ops2/views-plans";
 import type { PlanDef } from "@/features/V2/plans-sample";
+import type { V2FrameIo } from "@/features/V2/types";
 import { usePlans } from "@/features/V2/plans-store";
 import { WRITE_FAILED, viewHref, type OpsPlansCtx, type OpsPlansView } from "./ctx";
 import { LogFlow, McpFlow } from "./log-flow";
@@ -47,6 +48,8 @@ export interface OpsPlansFlowProps {
   seed: OpsPlansState;
   /** 開いた時に置き場を消して、見本の値に戻す（状態 reset の入口） */
   reset?: boolean;
+  /** 下見の枠への口（中の頁のパンくず「プラン › その頁の題」）。渡さなければパンくずは「プラン」のまま */
+  io?: V2FrameIo | undefined;
 }
 
 const ADDED = "新しいプランの案を出しました。「値段を決める」ができる別の人が決めると増えます";
@@ -200,7 +203,7 @@ function NowFlow({ ctx, start, flash }: NowFlowProps): ReactNode {
   );
 }
 
-export function OpsPlansFlow({ view, seed, reset = false }: OpsPlansFlowProps): ReactNode {
+export function OpsPlansFlow({ view, seed, reset = false, io }: OpsPlansFlowProps): ReactNode {
   const plansStore = usePlans();
   const store = useOpsPlansStore(seed);
   const [flash, setFlash] = useState<string | null>(null);
@@ -235,6 +238,7 @@ export function OpsPlansFlow({ view, seed, reset = false }: OpsPlansFlowProps): 
     },
     hrefs: hrefsOf(openView(opens[0])),
     open: opens.length,
+    io,
   };
   // 置き場を読み終えたら、欄の最初の値を作り直す（案を作る頁・決める頁は、最初の値を 1 回だけ読むため）
   const stamp = ready ? "stored" : "sample";

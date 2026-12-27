@@ -9,7 +9,7 @@ import { gridOf, type McpPlanRow } from "@/features/F12/ops-plan-mcp/plan-mcp-sh
 import { PlanMcpPage } from "@/features/F12/ops-plan-mcp/plan-mcp-views";
 import { familyName, historyItem, jstStamp } from "@/features/F12/ops2/plans-shape";
 import { PlanLogPage, type PlanLogKind } from "@/features/F12/ops2/views-plans";
-import type { OpsPlansCtx } from "./ctx";
+import { usePlanCrumb, type OpsPlansCtx } from "./ctx";
 import type { LogRow } from "./shape";
 
 /** 記録の 1 行の字。おすすめを替えた行だけ、今日足した字（ほかは本体の historyItem） */
@@ -19,10 +19,15 @@ function logItem(r: LogRow): FeedItem {
   return historyItem(r);
 }
 
+/** 中の頁の題（本体の部品 PlanLogPage・PlanMcpPage の題と同じ字）：パンくずの終わりに出す */
+const LOG_TITLE = "プランの記録";
+const MCP_TITLE = "Claude から使える物";
+
 /** プランの記録（消せない・直せない） */
 export function LogFlow({ ctx }: { ctx: OpsPlansCtx }): ReactNode {
   const [plan, setPlan] = useState<string | null>(null);
   const [kind, setKind] = useState<PlanLogKind | null>(null);
+  usePlanCrumb(ctx.io, LOG_TITLE);
   // 下絵の記録は値段と中身だけ（Claude から使える物を変えた記録は、この下絵では作らない）
   const rows = kind === "mcp" ? [] : ctx.state.log.filter((r) => plan === null || r.plan_key === plan);
   return (
@@ -45,6 +50,7 @@ const VIEW_ONLY = "下見では、ここは見るだけです（変える流れ�
 
 /** Claude から使える物（プランごとの表）。見るだけ */
 export function McpFlow({ ctx }: { ctx: OpsPlansCtx }): ReactNode {
+  usePlanCrumb(ctx.io, MCP_TITLE);
   const plans: McpPlanRow[] = ctx.plans.map((p) => ({
     plan_key: p.key,
     name: p.name,

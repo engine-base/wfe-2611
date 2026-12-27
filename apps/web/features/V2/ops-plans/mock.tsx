@@ -1,4 +1,4 @@
-import type { V2Screen } from "@/features/V2/types";
+import type { V2FrameIo, V2Screen } from "@/features/V2/types";
 import type { OpsPlansView } from "./ctx";
 import { OpsPlansFlow } from "./flow";
 import { OPS_PLANS, OPS_PLANS_ADDED, OPS_PLANS_DRAFT } from "./sample";
@@ -8,12 +8,13 @@ import type { OpsPlansState } from "./shape";
 const state = (key: string, label: string, view: OpsPlansView, seed: OpsPlansState = OPS_PLANS) => ({
   key,
   label,
-  render: () => <OpsPlansFlow view={view} seed={seed} />,
+  render: (io?: V2FrameIo) => <OpsPlansFlow view={view} seed={seed} io={io} />,
 });
 
 export const SCREEN: V2Screen = {
   id: "ops-plans",
   frame: "ops",
+  // 一覧の頁（いまのプラン）は「プラン」。中の頁（案を作る・案を決める・記録・Claude から使える物）は、入れ物が「プラン › その頁の題」にする（ctx.ts の usePlanCrumb）
   crumbs: [{ label: "プラン" }],
   states: [
     state("default", "いまのプラン：3 つの箱（チームに札「おすすめ」・変える案が 1 つ待っている）", "now"),

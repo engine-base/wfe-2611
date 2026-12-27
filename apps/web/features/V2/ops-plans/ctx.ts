@@ -1,7 +1,9 @@
 // 運営：プラン の下絵（K-2011）の、頁どうしで同じ物（頁の種類・行き先・入れ物が各頁に渡す値）。
+import { useEffect } from "react";
 import type { PlansHrefs } from "@/features/F12/ops2/views-plans";
 import type { PlanDef } from "@/features/V2/plans-sample";
 import { mockHref } from "@/features/V2/soon";
+import type { V2FrameIo } from "@/features/V2/types";
 import type { OpsPlansState } from "./shape";
 
 /** 頁の種類（本体の道と同じ分け方）：
@@ -34,4 +36,17 @@ export interface OpsPlansCtx {
   hrefs: PlansHrefs;
   /** 開いている案の数（札の数） */
   open: number;
+  /** 下見の枠への口（中の頁のパンくず）。無ければ何もしない */
+  io: V2FrameIo | undefined;
+}
+
+/** 中の頁（案を作る・案を決める・記録・Claude から使える物）のパンくず：「プラン › その頁の題」。
+ *  title は、その頁の題（h1）と同じ字を渡す（題とパンくずの終わりを同じ名前にする・決める人 2026-12-27）。
+ *  親の「プラン」を押すと、いまのプランの頁へ戻る。いまのプランの頁（題「プラン」）は呼ばない＝パンくずは「プラン」だけ */
+export function usePlanCrumb(io: V2FrameIo | undefined, title: string): void {
+  useEffect(() => {
+    if (!io) return undefined;
+    io.onCrumb(title, () => window.location.assign(viewHref("now")));
+    return () => io.onCrumb(null);
+  }, [io, title]);
 }
