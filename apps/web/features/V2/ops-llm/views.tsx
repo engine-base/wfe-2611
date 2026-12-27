@@ -2,7 +2,7 @@
 // 運営：AI の動かし方と使用量 /ops/llm（K-2012・D-083.5・D-083.6）。見た目だけ（値は props・口は呼ばない）。キーの中身は出さない
 //   表は 3 つとも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。
 //   上限に対する使用量は進みの棒（features/V2/parts.tsx の Meter）
-//   上限（決める人 2026-12-27）：プランごとの上限は「配るもの › プランの定義」で決め、この画面では会社ごとに個別に変えられる。
+//   上限（決める人 2026-12-27）：プランごとの上限は運営の「プラン」の画面（下絵 v2-ops-plans）で決め、この画面では会社ごとに個別に変えられる。
 //   費用の表の行の「上限を変える」→ 小窓（Dialog と TextField）→ 決める。個別に変えた会社には札「個別」。小窓の「プランの値に戻す」で外れる。
 //   記録（決める人 2026-12-27）：上限を変えた・プランの値に戻した事は、誰が・いつ・いくつからいくつに、を運営の記録に 1 行残す。
 //   小窓の下に、その会社の上限の変更の履歴（本体の運営の記録の並び＝features/F12/ops/ops-parts.tsx の Feed）と、運営の記録への行き先。
@@ -46,7 +46,7 @@ export interface UsageMeter {
   /** この会社だけ個別に変えた上限か（真なら札「個別」） */
   custom?: boolean;
 }
-/** プランごとの上限（配るもの › プランの定義 から来る）。limit は万 */
+/** プランごとの上限（運営の プラン の画面 から来る）。limit は万 */
 export interface PlanLimit {
   key: string;
   name: string;
@@ -105,7 +105,7 @@ export interface OpsLlmViewProps {
   costs: readonly CostRow[];
   /** 今月、上限に届いて従量に切り替わった会社（無ければ空） */
   metered: readonly MeteredNotice[];
-  /** プランごとの上限（配るもの › プランの定義 から来る） */
+  /** プランごとの上限（運営の プラン の画面 から来る） */
   planLimits: readonly PlanLimit[];
   /** 開いている「上限を変える」の小窓（無ければ null） */
   limitEdit?: LimitEdit | null | undefined;
@@ -240,7 +240,7 @@ function LimitDialog({
     <Dialog
       open
       title="上限を変える"
-      subtitle="この会社だけの上限です。プランの定義は変わりません"
+      subtitle="この会社だけの上限です。プランの上限は変わりません"
       target={edit.company}
       onOpenChange={(o) => {
         if (!o) onClose?.();

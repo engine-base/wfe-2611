@@ -37,7 +37,7 @@ const CONFIRM_REASON = {
 export interface OpsLlmHostProps {
   companies: readonly LlmCompany[];
   usage: readonly ProviderUsageRow[];
-  /** プランごとの上限（配るもの › プランの定義 から来る） */
+  /** プランごとの上限（運営の プラン の画面 から来る） */
   planLimits: readonly PlanLimit[];
   /** 超過 1 万あたりの従量の値段（円） */
   yenPerMan: number;

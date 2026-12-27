@@ -1,5 +1,5 @@
 // 運営：AI の動かし方と使用量 の上限の計算（K-2012）。状態を持たない（入れ物 flow.tsx が呼び、views.tsx は出来た行を描くだけ）。
-//   会社ごとの上限＝この画面で個別に変えた値が在ればそれ、無ければ会社のプランの上限（配るもの › プランの定義）。
+//   会社ごとの上限＝この画面で個別に変えた値が在ればそれ、無ければ会社のプランの上限（運営の プラン の画面で決めた値）。
 //   上限が変わると、棒の右の字・超過・従量の請求・「従量に切り替わった会社」の知らせがその場で替わる
 import { limitChangeText, type LimitChange } from "./limit-change";
 import type { CostRow, LimitHistoryItem, MeteredNotice, PermitRow, PermitStatus, PlanLimit, UsageMeter } from "./views";
@@ -28,7 +28,7 @@ export type LimitOverrides = Readonly<Record<string, number>>;
 export const LIMIT_MAX = 99999;
 export const LIMIT_ERROR = `1 〜 ${LIMIT_MAX.toLocaleString("ja-JP")} の整数で入れてください`;
 
-/** プランの上限（万）。プランの定義に上限が無ければ null */
+/** プランの上限（万）。プランに上限が無ければ null */
 export function planLimitOf(plans: readonly PlanLimit[], planKey: string): number | null {
   return plans.find((p) => p.key === planKey)?.limit ?? null;
 }
