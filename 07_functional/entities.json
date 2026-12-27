@@ -4350,10 +4350,6 @@
      "note": "見ていない間の返事の印 ← D-104.18"
     },
     {
-     "name": "provider",
-     "note": "その会話を動かす AI＝claude・codex。既定 claude。仕事が 1 つでも在る会話では変えない ← D-083・D-123.1・K-1949"
-    },
-    {
      "name": "talk_kind",
      "note": "会話の種類＝clone 自分の AI との会話・ticket チケットの右のパネルの会話・draft チケットを作る画面の会話。既定 clone ← D-153.17・K-757"
     },

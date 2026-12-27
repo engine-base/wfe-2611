@@ -1690,10 +1690,6 @@
     "type": "uuid[]",
     "nullable": true
    },
-   "provider": {
-    "type": "text",
-    "nullable": false
-   },
    "scope_id": {
     "type": "uuid",
     "nullable": false
