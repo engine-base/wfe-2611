@@ -1,35 +1,51 @@
 "use client";
-// アプリと通知 /settings/app（K-2009・下絵）。値を受け取って描くだけ（口は呼ばない）。
-//   区画は 3 つ：PC（Bridge の窓）・スマホ（ストアのアプリと端末）・通知（どの端末に何を届けるか）。
-//   通知の表はチケットの一覧と同じ表（ListTable）。出来事は決まった数行なので、絞り込みと検索は付けない
-import { Smartphone } from "lucide-react";
-import { Badge, Button, Callout, Checkbox, PageBody } from "@/components/k";
-import { PageHeader, Row, Section } from "@/components/k";
-import { type BadgeTone } from "@/components/k";
-import { ListTable, type ListColumn } from "@/features/V2/list-table";
-import { Card, Item, KV, List, Note, Stack, Text } from "@/features/V2/parts";
+// アプリと通知 /settings/app（K-2009・下絵）。値を受け取って描くだけ（口は呼ばない）。中身は個人の物（自分の端末・自分への通知）＝置き場は 自分の設定 の中。
+//   作りは本体の 自分の設定 › お知らせ（features/F10/account/notify.tsx）と ログインと安全 の「入っている端末」と同じ：
+//   帯にしない題の行 → 白い箱（SettingCard）に項目の行（SettingRow）。中身の幅は 900 まで（components/k/me-sub.css）。
+//   箱は 3 つ：この端末のアプリ（入れてある端末と状態）／通知（何を・どこへ）／許可の状態。
+//   通知の箱は、本体の お知らせ の「出来事」の箱と同じ行の形・同じ出来事（notify-shape の EVENT_ROWS）に、届け先 スマホ・PC を足した物。
+//   受け箱（ベル）とメールは お知らせ の頁が持つので、ここには置かない（同じ設定を 2 か所に置かない）。印を付けたらすぐ保存（お知らせ と同じ・保存のボタンは無い）
+import { Laptop, Smartphone } from "lucide-react";
+import { Band, Button, Callout, Checkbox, TextLink } from "@/components/k";
+import { Pill, RowButton, SettingCard, SettingNote, SettingRow, type PillTone } from "@/components/k/setting-parts";
+import "@/components/k/me-sub.css";
+import "@/features/F10/account/account.css";
 
-export type DeviceState = "許可あり" | "許可待ち" | "許可なし" | "まだ入れていない";
-const DEVICE_TONE: Record<DeviceState, BadgeTone> = {
-  許可あり: "success",
-  許可待ち: "progress",
-  許可なし: "danger",
-  まだ入れていない: "neutral",
-};
-
+export type DeviceState = "入っている" | "まだ入れていない";
 export interface DeviceView {
   id: string;
+  kind: "pc" | "phone";
   name: string;
   note: string;
   state: DeviceState;
+  /** 行の操作の字（例「Bridge の窓で開く」「App Store で開く」） */
+  acts?: readonly string[];
+}
+
+export type PermissionState = "許可あり" | "許可待ち" | "許可なし";
+const PERMISSION_TONE: Record<PermissionState, PillTone> = {
+  許可あり: "success",
+  許可待ち: "neutral",
+  許可なし: "warning",
+};
+export interface PermissionRow {
+  id: string;
+  /** どの端末の通知か（例「iPhone の通知」） */
+  name: string;
+  note: string;
+  state: PermissionState;
+  /** 行の操作の字（許可ありの行には無い） */
+  act?: string;
 }
 
 export interface NotifyRow {
   id: string;
   event: string;
+  detail?: string;
   phone: boolean;
   pc: boolean;
-  mail: boolean;
+  /** 止められない（安全のため） */
+  fixed?: boolean;
 }
 
 export interface PermissionNotice {
@@ -40,101 +56,106 @@ export interface PermissionNotice {
 }
 
 export interface AppSetupViewProps {
-  /** PC の欄（名前と中身）：Bridge・画面・通知 */
-  pc: readonly { k: string; v: string }[];
   devices: readonly DeviceView[];
-  /** 通知の表の、スマホの列の名前（例「iPhone」） */
+  /** 通知の届け先の、スマホの名前（例「iPhone」） */
   phoneName: string;
   notify: readonly NotifyRow[];
-  /** 通知の許可を待っている・許可が無い ときの知らせ（スマホの区画の上） */
+  permissions: readonly PermissionRow[];
+  /** 通知の許可を待っている・許可が無い ときの知らせ（箱の上） */
   permission?: PermissionNotice;
   /** インターネットにつながっていない（上に注意・書く操作は押せない） */
   offline?: boolean;
+  /** 受け箱（ベル）とメールを決める頁（自分の設定 › お知らせ） */
+  noticesHref: string;
 }
 
-function notifyColumns(phoneName: string, readOnly: boolean): ListColumn<NotifyRow>[] {
-  const box = (row: NotifyRow, where: string, on: boolean) => (
-    <Checkbox aria-label={`${row.event}：${where}`} defaultChecked={on} disabled={readOnly} />
+const TITLE_ID = "app-setup-title";
+const DEVICE_ICON = { pc: Laptop, phone: Smartphone } as const;
+
+function DeviceRow({ d }: { d: DeviceView }) {
+  const Icon = DEVICE_ICON[d.kind];
+  const installed = d.state === "入っている";
+  return (
+    <SettingRow
+      icon={<Icon size={16} />}
+      name={d.name}
+      detail={d.note}
+      pill={<Pill tone={installed ? "success" : "neutral"}>{d.state}</Pill>}
+      actions={d.acts?.map((a) => (
+        <RowButton key={a}>{a}</RowButton>
+      ))}
+    />
   );
-  return [
-    { key: "event", header: "出来事", cell: (r) => r.event },
-    { key: "phone", header: phoneName, cell: (r) => box(r, phoneName, r.phone) },
-    { key: "pc", header: "PC（Bridge）", cell: (r) => box(r, "PC（Bridge）", r.pc) },
-    { key: "mail", header: "メール", cell: (r) => box(r, "メール", r.mail) },
-  ];
 }
 
 export function AppSetupView(p: AppSetupViewProps) {
   const offline = p.offline === true;
   return (
-    <PageBody labelledBy="app-setup-title">
-      <PageHeader
-        id="app-setup-title"
-        title="アプリと通知"
-        sub="PC は Bridge の窓・スマホはストアのアプリで開き、承認待ち・AI の停止・お知らせを受け取る端末を整えます"
-      />
+    <section className="k-root k-page k-me-page" aria-labelledby={TITLE_ID}>
+      <header className="k-page-head">
+        <h1 id={TITLE_ID}>アプリと通知</h1>
+        <p className="k-desc">自分の端末と、そこに届く通知</p>
+      </header>
       {offline ? (
-        <Section label="つながりの状態">
-          <Callout tone="warn" title="つながっていません">
-            インターネットにつながっていません。最後に見た「今日」「タスク」「承認待ち」は読めます。書くのはつながってからです。
-          </Callout>
-        </Section>
+        <Callout tone="warn" title="つながっていません">
+          インターネットにつながっていません。最後に見た「今日」「タスク」「承認待ち」は読めます。書くのはつながってからです。
+        </Callout>
       ) : null}
-      <Section title="PC">
-        <Stack gap="sm">
-          <Note>Bridge の窓で開きます。画面はブラウザと同じものです。</Note>
-          <KV items={p.pc} />
-          <Row>
-            <Button variant="outlined">Bridge の窓で開く</Button>
-          </Row>
-        </Stack>
-      </Section>
-      <Section title="スマホ">
-        <Stack gap="sm">
-          {p.permission ? (
-            <Card title={p.permission.title} tone={p.permission.kind === "denied" ? "warning" : "quiet"}>
-              <Text>{p.permission.body}</Text>
-              <Row>
-                <Button variant={p.permission.kind === "pending" ? "primary" : "outlined"}>{p.permission.act}</Button>
-              </Row>
-            </Card>
-          ) : null}
-          <Note>App Store／Google Play のアプリです。同じアカウントでログインすると、通知の端末に加わります。</Note>
-          <List label="スマホの端末">
-            {p.devices.map((d) => (
-              <Item
-                key={d.id}
-                lead={<Smartphone size={16} aria-hidden="true" />}
-                title={d.name}
-                note={d.note}
-                side={<Badge tone={DEVICE_TONE[d.state]}>{d.state}</Badge>}
-                {...(d.state === "まだ入れていない" ? { tone: "quiet" as const } : {})}
-              />
-            ))}
-          </List>
-          <Row>
-            <Button variant="outlined">App Store で開く</Button>
-            <Button variant="outlined">Google Play で開く</Button>
-          </Row>
-        </Stack>
-      </Section>
-      <Section title="通知">
-        <Stack gap="sm">
-          <Note>出来事ごとに、届ける端末に印を付けて保存します。</Note>
-          <ListTable
-            label="出来事ごとの通知の届け先"
-            columns={notifyColumns(p.phoneName, offline)}
-            rows={p.notify}
-            rowKey={(r) => r.id}
+      {p.permission ? (
+        <Band
+          tone={p.permission.kind === "denied" ? "danger" : "wait"}
+          title={p.permission.title}
+          sub={p.permission.body}
+          acts={
+            <Button variant={p.permission.kind === "pending" ? "primary" : "outlined"} size="sm">
+              {p.permission.act}
+            </Button>
+          }
+        />
+      ) : null}
+      <SettingCard title="この端末のアプリ" aside="同じアカウントでログインすると加わる" labelledBy="app-devices">
+        {p.devices.map((d) => (
+          <DeviceRow key={d.id} d={d} />
+        ))}
+        <SettingNote>
+          PC は Bridge の窓で開く（画面はブラウザと同じ）。スマホは App Store／Google Play のアプリ「Kaname」
+        </SettingNote>
+      </SettingCard>
+      <SettingCard title="通知" aside={`${p.phoneName} と PC に届けるもの`} labelledBy="app-notify">
+        {p.notify.map((r) => (
+          <SettingRow
+            key={r.id}
+            name={r.event}
+            detail={r.detail}
+            actions={
+              <span className="k-f10a-ev">
+                <Checkbox size="sm" defaultChecked={r.phone} disabled={offline || r.fixed} data-choice="v2-app-setup">
+                  {p.phoneName}
+                </Checkbox>
+                <Checkbox size="sm" defaultChecked={r.pc} disabled={offline || r.fixed} data-choice="v2-app-setup">
+                  PC
+                </Checkbox>
+              </span>
+            }
           />
-          <Row>
-            <Button disabled={offline}>保存する</Button>
-          </Row>
-          <Note>
-            つながっていない間は、最後に見た「今日」「タスク」「承認待ち」を読めます。書くのはつながってからです。
-          </Note>
-        </Stack>
-      </Section>
-    </PageBody>
+        ))}
+        <SettingNote>
+          受け箱（ベル）とメール、静かにする時間は <TextLink href={p.noticesHref}>お知らせ</TextLink>{" "}
+          で決める。ここは端末に出す通知だけ
+        </SettingNote>
+      </SettingCard>
+      <SettingCard title="許可の状態" aside="端末の側で通知を許可しているか" labelledBy="app-permission">
+        {p.permissions.map((r) => (
+          <SettingRow
+            key={r.id}
+            name={r.name}
+            detail={r.note}
+            pill={<Pill tone={PERMISSION_TONE[r.state]}>{r.state}</Pill>}
+            actions={r.act ? <RowButton>{r.act}</RowButton> : undefined}
+          />
+        ))}
+        <SettingNote>許可が無い端末には通知が出ない。受け箱とメールには届く</SettingNote>
+      </SettingCard>
+    </section>
   );
 }

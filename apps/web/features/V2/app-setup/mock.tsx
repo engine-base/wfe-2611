@@ -1,5 +1,5 @@
-// アプリと通知 /settings/app の下絵（K-2009）。状態は元の下絵 06_mockup/v2/v2-app-setup.html と同じ 3 つ。
-import { WS_CRUMB } from "@/components/k/crumb-parents";
+// アプリと通知 /settings/app の下絵（K-2009）。個人の設定なので、いまの場所は 自分の設定 › アプリと通知。状態は元の下絵 06_mockup/v2/v2-app-setup.html と同じ 3 つ。
+import { ME_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
 import { APP_SETUP, APP_SETUP_DENIED, APP_SETUP_PENDING } from "./sample";
 import { AppSetupView } from "./views";
@@ -7,11 +7,11 @@ import { AppSetupView } from "./views";
 export const SCREEN: V2Screen = {
   id: "app-setup",
   frame: "work",
-  crumbs: [WS_CRUMB, { label: "アプリと通知" }],
+  crumbs: [ME_CRUMB, { label: "アプリと通知" }],
   states: [
     {
       key: "default",
-      label: "PC は Bridge の窓・iPhone は許可あり・通知の届け先",
+      label: "この端末のアプリ（PC・iPhone）・通知の届け先（iPhone と PC）・許可あり",
       render: () => <AppSetupView {...APP_SETUP} />,
     },
     {
