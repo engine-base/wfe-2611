@@ -303,17 +303,34 @@ export function ListTable<R>(p: ListTableProps<R>) {
   );
 }
 
-/** 表の中の題名（行き先が在れば押して開く・無ければ字だけ）。チケットの一覧の題名と同じクラス。sub＝題名の下の小さい字（顧客の名前 など） */
+/** 表の中の題名（行き先か押した時の口が在れば押して開く・無ければ字だけ）。チケットの一覧の題名と同じクラス。sub＝題名の下の小さい字（顧客の名前 など） */
 export function RowTitle({
   href,
   sub,
+  onPick,
   children,
 }: {
   href?: string | undefined;
   sub?: string | undefined;
+  /** 題名を押した時（渡すと、道を移らずに呼ぶ：同じ頁の右に中身を開く一覧）。href が無くても押せる */
+  onPick?: (() => void) | undefined;
   children: ReactNode;
 }) {
-  const title = href ? (
+  const title = onPick ? (
+    <a
+      className="k-list-link"
+      {...(href ? { href } : { role: "button", tabIndex: 0 })}
+      onClick={(e) => {
+        e.preventDefault();
+        onPick();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !href) onPick();
+      }}
+    >
+      {children}
+    </a>
+  ) : href ? (
     <a className="k-list-link" href={href}>
       {children}
     </a>

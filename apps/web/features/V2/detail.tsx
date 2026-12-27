@@ -2,7 +2,7 @@
 // 「選んだ 1 件の詳細」と三画面の箱（K-2000）。タスク・目標・ふりかえり・仮説など、一覧から 1 件を選ぶ画面が同じ物を使う（写しを作らない）。
 //   読む順番：何の件か（札と題名）→ 何をする所か（1 行）→ 中身（区切りごとの小さい見出し）→ 押す物は下の端に残る
 //   三画面（D-072）：左に一覧（頭は動かない）／中央に選んだ 1 件。広い幅は列ごとに別々にスクロールする（頁の根に PageBody fixed）
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { Badge, Row, TextLink, type BadgeTone } from "@/components/k";
 import { Bar } from "@/features/V2/parts";
@@ -132,6 +132,7 @@ export function Panes({
   detail,
   mview,
   back,
+  onBack,
   wide = false,
   top,
 }: {
@@ -147,6 +148,8 @@ export function Panes({
   mview?: "list" | "detail";
   /** 狭い幅で中身から一覧へ戻る先 */
   back?: string;
+  /** 「一覧へ」を押した時（渡すと、道を移らずに呼ぶ：同じ頁の中で一覧の側へ戻す） */
+  onBack?: (() => void) | undefined;
 }) {
   return (
     <div
@@ -167,7 +170,19 @@ export function Panes({
           {back ? (
             <span className="k-v2d-back">
               <ChevronLeft aria-hidden="true" size={16} />
-              <TextLink href={back}>一覧へ</TextLink>
+              <TextLink
+                href={back}
+                {...(onBack
+                  ? {
+                      onClick: (e: MouseEvent<HTMLAnchorElement>) => {
+                        e.preventDefault();
+                        onBack();
+                      },
+                    }
+                  : {})}
+              >
+                一覧へ
+              </TextLink>
             </span>
           ) : null}
           {detail}
