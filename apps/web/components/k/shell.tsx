@@ -190,6 +190,8 @@ export interface ShellProps {
   bellExpanded?: boolean;
   /** 左のメニューと引き出しの、グループの行の全部の下に置く物（保存した条件・K-599）。無ければ何も置かない */
   belowGroups?: ReactNode;
+  /** 左のメニューと引き出しの、役の行のすぐ下（グループの行の上）に置く物。v2 で増える主ナビの行を入れる口（K-2000）。無ければ何も置かない */
+  afterMain?: ReactNode;
   /** 探す欄に入ったとき（広い幅は焦点・⌘K、スマホは虫眼鏡で欄が開いたとき・K-599） */
   onSearchOpen?: () => void;
   /** 探す欄に打つたび（K-599） */
@@ -533,6 +535,7 @@ export function Shell(p: ShellProps) {
       {nav.main.map((it) => (
         <NavLink key={it.key} it={it} />
       ))}
+      {p.afterMain ?? null}
       {p.pending && !p.role ? (
         <>
           {(["half", "wide", "half", "half", "wide"] as const).map((w, i) => (

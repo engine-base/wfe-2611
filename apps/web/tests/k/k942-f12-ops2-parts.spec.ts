@@ -341,14 +341,13 @@ test("K942-UI-013 請求：見出し「請求」と組「絞り込み」。ま�
   }
 });
 
-test("K942-UI-014 配るもの：中の行き先「配るものの中」は 操作・ひな形・プラン の 3 つだけ（業務の型は無い・D-156.7）で、開いている物が今の印", async ({
+test("K942-UI-014 配るもの：操作・ひな形の頁の中の行き先「配るものの中」は 操作・ひな形・プラン の 3 つだけ（業務の型は無い・D-156.7）で、開いている物が今の印。プランの頁（oq-plans）には「配るものの中」が無い（K-2016：プランは 配るもの の外・下絵は部品に hrefs={{ nav: null }} を渡す）", async ({
   page,
 }) => {
   await guard(page);
   for (const [id, label] of [
     ["oq-operations", "操作"],
     ["oq-templates", "ひな形"],
-    ["oq-plans", "プラン"],
   ] as const) {
     await openState(page, DIR, id, 1440);
     const sub = page.getByRole("navigation", { name: "配るものの中", exact: true }).getByRole("link");
@@ -356,6 +355,11 @@ test("K942-UI-014 配るもの：中の行き先「配るものの中」は 操�
     await expect(sub).toHaveText([/^操作/, /^ひな形/, /^プラン/]);
     await expect(sub.filter({ hasText: label }), id).toHaveAttribute("aria-current", "page");
   }
+  // K-2016：プランの頁は 配るもの の外。題が出てから（描き終わってから）nav が 0 なのを見る
+  await openState(page, DIR, "oq-plans", 1440);
+  await expect(page.getByRole("heading", { level: 1, name: "プラン", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "配るものの中", exact: true })).toHaveCount(0);
+  await expect(page.locator(".k-oq-subnav")).toHaveCount(0);
 });
 
 test("K942-UI-015 値段の案（oq-plan-edit）：見出し「チームの値段を変える案」と、いまの顧客の扱い 2 つ（90 日たってから・ずっと今の値段）。自分の案（oq-plan-self）は決めるボタンが押せない形で「自分の案は自分で決められません」", async ({

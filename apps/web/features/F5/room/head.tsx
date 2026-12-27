@@ -15,6 +15,62 @@ const TABS: readonly (readonly [RoomTab, string])[] = [
   ["done", "やったこと"],
 ];
 
+/** タブの並びの終わりに足す行（「知っていること」の前）。下見で v2 の画面（スキル）を並べる口。渡さなければ今までどおり */
+export interface RoomExtraTab {
+  label: string;
+  href: string;
+  /** いまの場所 */
+  current?: boolean;
+}
+
+/** 部屋のタブの並び。頭（RoomHead）の中に置く。部屋の中の別の頁（スキル）が、自分の題の下に同じ並びを出す時にも使う */
+export function RoomTabs({
+  active,
+  links,
+  knowledgeHref,
+  extra = [],
+}: {
+  /** いまのタブ。3 つのどれでもない頁（extra の行がいまの場所）は null */
+  active: RoomTab | null;
+  /** タブごとの道。道の無いタブは押しても動かないボタン */
+  links?: Partial<Record<RoomTab, string>> | undefined;
+  knowledgeHref?: string | undefined;
+  extra?: readonly RoomExtraTab[] | undefined;
+}) {
+  return (
+    <nav aria-label="部屋のタブ" className="k-room-tabs">
+      {TABS.map(([key, label]) => {
+        const href = links?.[key];
+        return href ? (
+          <Link key={key} href={href as Route} aria-current={active === key ? "page" : undefined}>
+            {label}
+          </Link>
+        ) : (
+          <button type="button" key={key} aria-current={active === key ? "page" : undefined}>
+            {label}
+          </button>
+        );
+      })}
+      {extra.map((t) => (
+        <Link key={t.label} href={t.href as Route} aria-current={t.current ? "page" : undefined}>
+          {t.label}
+        </Link>
+      ))}
+      {knowledgeHref ? (
+        <Link href={knowledgeHref as Route} title="ナレッジへ行きます">
+          知っていること
+          <ExternalLink size={12} aria-hidden="true" />
+        </Link>
+      ) : (
+        <button type="button" title="ナレッジへ行きます">
+          知っていること
+          <ExternalLink size={12} aria-hidden="true" />
+        </button>
+      )}
+    </nav>
+  );
+}
+
 export function RoomHead({
   name,
   initial,
@@ -24,6 +80,7 @@ export function RoomHead({
   mobileChat = false,
   links,
   knowledgeHref,
+  extraTabs,
 }: {
   name: string;
   initial: string;
@@ -33,10 +90,12 @@ export function RoomHead({
   active: RoomTab;
   /** スマホで会話の画面を開いている（頭を畳む） */
   mobileChat?: boolean;
-  /** タブごとの道（本番）。無ければ押しても動かないボタン（下絵） */
-  links?: Record<RoomTab, string>;
+  /** タブごとの道（本番）。無ければ押しても動かないボタン（下絵）。道の無いタブだけボタンになる */
+  links?: Partial<Record<RoomTab, string>>;
   /** 「知っていること」の行き先（ナレッジ）。無ければボタン（下絵） */
   knowledgeHref?: string;
+  /** タブの並びに足す行（下見の「スキル」）。渡さなければ今までどおり */
+  extraTabs?: readonly RoomExtraTab[];
 }) {
   return (
     <header className="k-page-head k-room-head" {...(mobileChat ? { "data-mchat": "" } : {})}>
@@ -55,30 +114,7 @@ export function RoomHead({
           </p>
         </div>
       </div>
-      <nav aria-label="部屋のタブ" className="k-room-tabs">
-        {TABS.map(([key, label]) =>
-          links ? (
-            <Link key={key} href={links[key] as Route} aria-current={active === key ? "page" : undefined}>
-              {label}
-            </Link>
-          ) : (
-            <button type="button" key={key} aria-current={active === key ? "page" : undefined}>
-              {label}
-            </button>
-          ),
-        )}
-        {knowledgeHref ? (
-          <Link href={knowledgeHref as Route} title="ナレッジへ行きます">
-            知っていること
-            <ExternalLink size={12} aria-hidden="true" />
-          </Link>
-        ) : (
-          <button type="button" title="ナレッジへ行きます">
-            知っていること
-            <ExternalLink size={12} aria-hidden="true" />
-          </button>
-        )}
-      </nav>
+      <RoomTabs active={active} links={links} knowledgeHref={knowledgeHref} extra={extraTabs} />
     </header>
   );
 }

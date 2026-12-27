@@ -36,10 +36,12 @@ interface Place {
 const holderOf = (p: Place): Holder =>
   p.flow ? "flow" : p.detail ? "detail" : p.box ? "box" : p.panel ? "panel" : "page";
 
-/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。67 ファイル・85 か所 */
+/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。71 ファイル・89 か所 */
 const PLACES: Readonly<Record<string, Place>> = {
   "app/(work)/audit/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
+  "app/(work)/settings/app/screen.tsx": { n: 1, at: "頁の枠 .k-page.k-me-page の中（見出しの下・K-2023）" },
   "app/(work)/workspace/ai/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
+  "app/(work)/workspace/members/groups/page.tsx": { n: 1, at: "頁の入口（置き換える間・頁の枠なし・K-2013）" },
   "components/wizard/require-setup.tsx": { n: 2, at: "頁の枠ごと（PageLoading）" },
   "features/F1/security/security-screen.tsx": { n: 2, at: "頁の枠 section.k-page の中" },
   "features/F10/account/notify-screen.tsx": { n: 2, at: "頁の枠の中（見出しの下）" },
@@ -150,6 +152,12 @@ const PLACES: Readonly<Record<string, Place>> = {
   "features/F9/settings/fields-container.tsx": { n: 1, at: "頁の枠の中（形 lines）" },
   "features/F9/settings/settings-page.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "features/F9/settings/views.tsx": { n: 1, at: "頁の枠の中（形 lines）" },
+  "features/V2/notices/screen.tsx": { n: 1, at: "タブの面の中（本体の WsPanel と同じ置き方・K-2014）" },
+  "features/V2/ops-catalog/upload-dialog.tsx": {
+    n: 1,
+    box: 1,
+    at: "小窓の中の枠線のある箱（スキルのファイルを読む間・下絵 K-2011）",
+  },
   "lib/auth/role.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
 };
 
@@ -345,7 +353,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 67, sites: 85 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 71, sites: 89 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {
@@ -375,6 +383,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
       "features/F7/calendar/calendar-view.tsx",
       "features/F7/gantt/gantt-chart.tsx",
       "features/F7/gantt/gantt-view.tsx",
+      "features/V2/ops-catalog/upload-dialog.tsx",
     ]);
     expect(by("panel")).toEqual(["features/F4/create-ticket/create-ticket.tsx"]);
     expect(by("flow")).toEqual(["features/F6/thread/panel.tsx"]);

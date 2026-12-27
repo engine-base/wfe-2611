@@ -16,7 +16,7 @@ import { useSession } from "@/lib/auth/session";
 import { StepUp } from "@/features/F1/security/step-up";
 import { useOpsCrumbs } from "@/features/F12/ops/ops-frame";
 import { capsOf, useOpsShellCaps } from "@/features/F12/ops/use-ops-workspace";
-import { plansHrefs } from "./plans-screen";
+import { SKILLS_NAV } from "./plans-screen";
 import {
   addItem,
   bodySummary,
@@ -305,7 +305,7 @@ function Editor({ t }: { t: TemplateOne }) {
         canRelease={changed}
         busy={busy}
         error={pageError}
-        nav={plansHrefs(null).nav ?? {}}
+        nav={SKILLS_NAV}
       />
       {dialog ? (
         <TemplateItemDialog

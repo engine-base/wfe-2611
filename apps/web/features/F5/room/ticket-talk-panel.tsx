@@ -20,8 +20,8 @@ import { ticketSessionKey, useTicketSession, useTicketSay } from "./use-ticket-t
 import { ADOPT_FAILED } from "./draft-words";
 
 const DOWN = "E-PAGE-003";
-const NO_RIGHT = "このチケットを直す権限が無いので、AI と話せません";
-const NOT_FOUND = "このチケットは見られません";
+export const NO_RIGHT = "このチケットを直す権限が無いので、AI と話せません";
+export const NOT_FOUND = "このチケットは見られません";
 const REGION = '[role="region"][aria-label="AI と話す"]';
 
 const catalogCode = (code: string): string => (code in CATALOG ? code : DOWN);

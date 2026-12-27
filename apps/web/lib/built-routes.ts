@@ -10,6 +10,7 @@ export const BUILT_ROUTES: readonly string[] = [
   "/ai/chat",
   "/ai/done",
   "/ai/talk",
+  "/ai/thread",
   "/approvals",
   "/audit",
   "/billing",
@@ -94,6 +95,8 @@ export const BUILT_ROUTES: readonly string[] = [
   "/dev/mock/v1061-colors/:id",
   "/dev/mock/v107-gray",
   "/dev/mock/v107-gray/:id",
+  "/dev/mock/v2",
+  "/dev/mock/v2/:id",
   "/dev/shell",
   "/dev/ui",
   "/dev/views",
@@ -146,6 +149,7 @@ export const BUILT_ROUTES: readonly string[] = [
   "/portal/tickets/:id",
   "/requests",
   "/requests/:id",
+  "/settings/app",
   "/settings/company",
   "/settings/credentials",
   "/settings/template-updates",
@@ -156,6 +160,7 @@ export const BUILT_ROUTES: readonly string[] = [
   "/tickets/:id/versions",
   "/verify-email",
   "/workspace/ai",
+  "/workspace/members/groups",
   "/workspace/ticket-settings",
 ] as const;
 

@@ -97,6 +97,8 @@ export interface QuietCardProps {
   /** 止めていても知らせる物（真の物の値） */
   urgent?: readonly string[] | undefined;
   onUrgent?: ((value: string, on: boolean) => void) | undefined;
+  /** 静かにする時間に止める物の名前（渡さなければ「メール」＝今までどおり） */
+  what?: string | undefined;
 }
 
 export function QuietCard({
@@ -110,11 +112,12 @@ export function QuietCard({
   onResume,
   urgent,
   onUrgent,
+  what = "メール",
 }: QuietCardProps) {
   const band = paused !== undefined ? paused : stopped ? { title: "いま止めています ・ 今日いっぱい" } : null;
   return (
     <SettingCard title="静かにする時間" labelledBy="nt-quiet">
-      <QuietRow value={quiet} onChange={onQuiet} failed={quietFailed} sample={quietSample} />
+      <QuietRow value={quiet} onChange={onQuiet} failed={quietFailed} sample={quietSample} what={what} />
       <li className="k-set-row">
         <span className="k-set-main">
           <span className="k-set-name">いま止める</span>
@@ -122,7 +125,7 @@ export function QuietCard({
             <Band
               tone="wait"
               title={band.title}
-              sub="メールは止まっています。受け箱にはたまります"
+              sub={`${what}は止まっています。受け箱にはたまります`}
               acts={
                 <Button variant="outlined" size="sm" onClick={onResume}>
                   止めるのをやめる
@@ -210,10 +213,12 @@ export interface NotifyBodyProps {
   copyDisabled?: { title: string } | null;
   /** 渡したらタブの代わりにこれだけ（読み込み中の棒）。写すボタンは押せない形で title なし（K-1405） */
   content?: ReactNode;
+  /** 入っているワークスペースが 1 つだけ：タブ・「ワークスペースごとに決める」の字・写すボタンを出さず、その 1 つの中身だけ（渡さなければ今までどおり） */
+  single?: boolean;
 }
 
 /** 知らせの本文。ワークスペースごとのタブ。保存できなかったときは、3 つめのタブで「読めない」の形も見られる */
-export function NotifyBody({ s = {}, tabs, value, onTab, onCopy, copyDisabled, content }: NotifyBodyProps) {
+export function NotifyBody({ s = {}, tabs, value, onTab, onCopy, copyDisabled, content, single }: NotifyBodyProps) {
   const waiting = content !== undefined;
   const unreadable = s.saveFailed;
   const items =
@@ -232,21 +237,25 @@ export function NotifyBody({ s = {}, tabs, value, onTab, onCopy, copyDisabled, c
     <section className="k-page k-me-page" aria-labelledby="notify-title">
       <header className="k-page-head">
         <h1 id="notify-title">お知らせ</h1>
-        <p className="k-desc">ワークスペースごとに決める</p>
-        <div className="k-page-acts">
-          <Button
-            variant="outlined"
-            size="sm"
-            aria-disabled={waiting || copyDisabled ? "true" : undefined}
-            title={waiting ? undefined : copyDisabled?.title}
-            onClick={waiting || copyDisabled ? undefined : onCopy}
-          >
-            この設定をほかのワークスペースにも写す
-          </Button>
-        </div>
+        {single ? null : <p className="k-desc">ワークスペースごとに決める</p>}
+        {single ? null : (
+          <div className="k-page-acts">
+            <Button
+              variant="outlined"
+              size="sm"
+              aria-disabled={waiting || copyDisabled ? "true" : undefined}
+              title={waiting ? undefined : copyDisabled?.title}
+              onClick={waiting || copyDisabled ? undefined : onCopy}
+            >
+              この設定をほかのワークスペースにも写す
+            </Button>
+          </div>
+        )}
       </header>
       {waiting ? (
         content
+      ) : single ? (
+        items[0]?.panel
       ) : (
         <Tabs
           label="ワークスペースごとのお知らせ"

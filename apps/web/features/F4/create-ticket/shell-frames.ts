@@ -15,6 +15,7 @@ export const SHELL_FRAMES: readonly (readonly [string, ShellScreen])[] = [
   ["/ai", "ai-activity"],
   ["/ai/done", "ai-activity"],
   ["/ai/talk", "clone-chat"],
+  ["/ai/thread", "clone-chat"],
   ["/setup/bridge", "bridge-setup"],
   ["/settings/credentials", "credentials"],
   ["/mfa-setup", "mfa-setup"],
@@ -24,6 +25,7 @@ export const SHELL_FRAMES: readonly (readonly [string, ShellScreen])[] = [
   // K-1342（残りの 11 画面）
   ["/account", "account"],
   ["/notifications", "account"],
+  ["/settings/app", "account"],
   ["/members", "members"],
   ["/members/:id", "member-detail"],
   ["/audit", "audit"],

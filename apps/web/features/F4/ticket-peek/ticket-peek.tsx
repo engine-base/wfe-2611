@@ -12,7 +12,7 @@
 import { Dialog as D } from "@base-ui/react/dialog";
 import { Ellipsis, Maximize2, X } from "lucide-react";
 import Link from "next/link";
-import { useRef, type ReactNode } from "react";
+import { useRef, type MouseEvent, type ReactNode } from "react";
 import "./ticket-peek.css";
 
 export type PeekPlace = "side" | "center";
@@ -27,6 +27,10 @@ export interface TicketPeekProps {
   onExpand?: () => void;
   /** center の「このチケットに移動する」の道（③ /tickets/<id>）。まだ分からない・見つからないときは渡さない（リンクを出さない） */
   pageHref?: string;
+  /** center の頁へのリンクの字（チケットでない物を同じ窓で開く下絵：運営の配るもの・K-2011）。渡さなければ「このチケットに移動する」 */
+  pageLabel?: string;
+  /** center の頁へのリンクを押した時（渡すと、道を移らずに呼ぶ）。渡さなければ pageHref へ移る */
+  onPage?: () => void;
   /** ほかの操作（「…」の中身ごと）。無ければ押せない「…」 */
   more?: ReactNode;
   children: ReactNode;
@@ -55,7 +59,18 @@ function CloseButton() {
   );
 }
 
-export function TicketPeek({ place, open, onOpenChange, label, onExpand, pageHref, more, children }: TicketPeekProps) {
+export function TicketPeek({
+  place,
+  open,
+  onOpenChange,
+  label,
+  onExpand,
+  pageHref,
+  pageLabel,
+  onPage,
+  more,
+  children,
+}: TicketPeekProps) {
   // 開いたときの焦点は窓そのもの（頭のボタンに乗せない：Enter で次の段へ進まないように・Dialog と同じ考え）
   const popupRef = useRef<HTMLDivElement>(null);
   return (
@@ -86,8 +101,19 @@ export function TicketPeek({ place, open, onOpenChange, label, onExpand, pageHre
             ) : null}
             <span className="k-peek-head-end">
               {place === "center" && pageHref ? (
-                <Link className="k-peek-act" href={pageHref as never}>
-                  このチケットに移動する
+                <Link
+                  className="k-peek-act"
+                  href={pageHref as never}
+                  {...(onPage
+                    ? {
+                        onClick: (e: MouseEvent<HTMLAnchorElement>) => {
+                          e.preventDefault();
+                          onPage();
+                        },
+                      }
+                    : {})}
+                >
+                  {pageLabel ?? "このチケットに移動する"}
                 </Link>
               ) : null}
               {place === "side" ? (more ?? <MoreOff />) : null}

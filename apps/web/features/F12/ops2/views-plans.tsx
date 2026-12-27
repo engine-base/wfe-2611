@@ -32,7 +32,10 @@ const TABS: readonly (readonly [SkillsTab, string, number, string])[] = [
 ];
 
 /** 配るものの中の行き先（操作・ひな形・プラン）。配るものは全部のワークスペースに効く。hrefs を渡すと本番の道 */
-export function SkillsNav({ on, hrefs }: { on: SkillsTab; hrefs?: Partial<Record<SkillsTab, string>> }) {
+type SkillsHrefs = Partial<Record<SkillsTab, string>> | null | undefined;
+/** hrefs が null なら出さない（プランを配るものの外に置く時） */
+export function SkillsNav({ on, hrefs }: { on: SkillsTab; hrefs?: SkillsHrefs }) {
+  if (hrefs === null) return null;
   return (
     <nav aria-label="配るものの中">
       <ul className="k-oq-subnav">
@@ -55,7 +58,7 @@ export function SkillsNav({ on, hrefs }: { on: SkillsTab; hrefs?: Partial<Record
 export type PlansView = "now" | "proposal" | "log" | "mcp";
 /** 本番の行き先（配るものの中・プランの見方の札） */
 export interface PlansHrefs {
-  nav?: Partial<Record<SkillsTab, string>>;
+  nav?: Partial<Record<SkillsTab, string>> | null;
   chips?: Partial<Record<PlansView, string>>;
 }
 export function PlansChips({
@@ -104,6 +107,10 @@ export interface PlanBox {
   price: string;
   rows: readonly (readonly [string, string])[];
   proposal?: string;
+  /** 箱の右上（版と会社の数の前）に足す印（札「おすすめ」など）。渡さなければ今までどおり */
+  mark?: ReactNode;
+  /** 箱の下の［変える案を作る］の横に足す操作。渡さなければ今までどおり */
+  acts?: ReactNode;
 }
 const PLAN_BOXES: readonly PlanBox[] = [
   {
@@ -188,7 +195,7 @@ export function PlansPage({
         }
       />
       <div className="k-op-body">
-        <SkillsNav on="plans" {...(hrefs?.nav ? { hrefs: hrefs.nav } : {})} />
+        <SkillsNav on="plans" hrefs={hrefs?.nav} />
         <PlansChips on="now" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} />
         {status ? (
           <p role="status" className="k-op-note-text">
@@ -228,7 +235,19 @@ export function PlansPage({
         {fallback ?? (
           <div className="k-oq-plans">
             {plans.map((p) => (
-              <Card key={p.key ?? p.name} title={p.name} aside={`${p.ver} ・ ${p.places} か所`}>
+              <Card
+                key={p.key ?? p.name}
+                title={p.name}
+                aside={
+                  p.mark ? (
+                    <>
+                      {p.mark} {`${p.ver} ・ ${p.places} か所`}
+                    </>
+                  ) : (
+                    `${p.ver} ・ ${p.places} か所`
+                  )
+                }
+              >
                 <p className="k-op-price">
                   <b>{p.price}</b>
                   {p.price === "¥0" ? "" : " ／月・税別"}
@@ -243,6 +262,7 @@ export function PlansPage({
                   >
                     変える案を作る
                   </Button>
+                  {p.acts}
                 </div>
               </Card>
             ))}
@@ -369,6 +389,8 @@ export interface PlanEditPageProps {
   /** 影響が無いときの注 */
   impactNote?: string;
   hrefs?: PlansHrefs;
+  /** 「変えるところ」の欄の並びの後ろに足す欄。渡さなければ今までどおり */
+  extra?: ReactNode;
 }
 
 /** 値段を変える案を作る：前後の差・いまの顧客の扱い・新しく入る人・理由・影響・決める人 */
@@ -384,6 +406,7 @@ export function PlanEditPage({
   dateField,
   impactNote,
   hrefs,
+  extra,
 }: PlanEditPageProps) {
   const live = onChange !== undefined;
   const n = (s: string, d: number) => (s.trim() === "" || Number.isNaN(Number(s)) ? d : Number(s));
@@ -418,7 +441,7 @@ export function PlanEditPage({
         }
       />
       <div className="k-op-body">
-        <SkillsNav on="plans" {...(hrefs?.nav ? { hrefs: hrefs.nav } : {})} />
+        <SkillsNav on="plans" hrefs={hrefs?.nav} />
         {alert ? <Callout tone="danger">{alert}</Callout> : null}
         <Card title="変えるところ">
           <div className="k-oq-grid2">
@@ -444,6 +467,7 @@ export function PlanEditPage({
               {...field("trial", form.trial)}
               description={`0〜365 ・ 0 なら無し ・ いま ${form.now.trial} 日（${form.now.trial > 0 ? `${form.now.trial} 日` : "なし"}）`}
             />
+            {extra}
           </div>
         </Card>
         <Card title={`いまの顧客（${form.places} か所）は`}>
@@ -563,6 +587,8 @@ export interface PlanReviewPageProps {
   proposals?: number;
   /** 新しいプランの案（K-1935）：「変わること」の行をこの並びにし、お知らせの文の欄を出さない（顧客が居ないのでお知らせは出ない） */
   added?: readonly (readonly [string, string])[];
+  /** 「変わること」の行の後ろに足す行。渡さなければ今までどおり */
+  moreRows?: readonly (readonly [string, ReactNode])[];
 }
 
 /** 決める人の画面：影響を見て決める／差し戻す。self を渡すと自分の案（決められない・押せない形） */
@@ -581,6 +607,7 @@ export function PlanReviewPage({
   hrefs,
   proposals,
   added,
+  moreRows = [],
 }: PlanReviewPageProps) {
   const blocked = self
     ? { "aria-disabled": true, tabIndex: -1, title: "自分の案は自分で決められません" }
@@ -595,18 +622,21 @@ export function PlanReviewPage({
       ? "自分が作った案 ・ 佐野 ・ 11/04 16:40 に回した"
       : "決める人を待っている ・ 佐野 ・ 11/04 16:40 に回した";
   const act = (f: (() => void) | undefined) => (self || locked || !f ? {} : { onClick: f, disabled: busy });
-  const rows: readonly (readonly [string, ReactNode])[] = added ?? [
-    ...(p.price ? [["値段（月・税別）", fromTo("p", p.price)] as const] : []),
-    ...(p.members ? [["人数", fromTo("n", p.members)] as const] : []),
-    ["無料期間", p.trial],
-    ["いまの顧客", p.existing],
-    ["新しく入る人", p.newcomer],
+  const rows: readonly (readonly [string, ReactNode])[] = [
+    ...(added ?? [
+      ...(p.price ? [["値段（月・税別）", fromTo("p", p.price)] as const] : []),
+      ...(p.members ? [["人数", fromTo("n", p.members)] as const] : []),
+      ["無料期間", p.trial] as const,
+      ["いまの顧客", p.existing] as const,
+      ["新しく入る人", p.newcomer] as const,
+    ]),
+    ...moreRows,
   ];
   return (
     <PageBody labelledBy="oq-plan-review-title">
       <PageHeader id="oq-plan-review-title" title={p.title} sub={head} />
       <div className="k-op-body">
-        <SkillsNav on="plans" {...(hrefs?.nav ? { hrefs: hrefs.nav } : {})} />
+        <SkillsNav on="plans" hrefs={hrefs?.nav} />
         <PlansChips on="proposal" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} />
         {self ? (
           <Band
@@ -733,7 +763,7 @@ export function PlanLogPage({
         sub="値段・中身・Claude から使える物を変えた記録。消せない・直せない"
       />
       <div className="k-op-body">
-        <SkillsNav on="plans" {...(hrefs?.nav ? { hrefs: hrefs.nav } : {})} />
+        <SkillsNav on="plans" hrefs={hrefs?.nav} />
         <PlansChips on="log" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} />
         <div className="k-op-chips" role="group" aria-label="プラン">
           {chips.map(([key, label]) => (

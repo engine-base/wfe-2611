@@ -1,0 +1,31 @@
+/* ナレッジ（作成でアップロード）（K-2005・下絵）。木・小窓・ページの箱は本体のナレッジの物（features/F9/knowledge/knowledge.css）。ここは足した 3 つだけ。値は正本のトークンだけ */
+
+/* 「ページかフォルダを足す」の小窓の中の入口：注の下に、文と押す物を縦に */
+.k-v2ku-entry {
+  display: grid;
+  gap: var(--k-s-sm);
+  justify-items: start;
+  min-width: 0;
+  padding-top: var(--k-s-sm);
+  border-top: var(--k-c-detail-rule-border);
+}
+/* 下書きの上の 1 行：何の下書きか（小さい見出し）と、読んだ結果の知らせ */
+.k-v2ku-top {
+  display: grid;
+  gap: var(--k-s-sm);
+  min-width: 0;
+}
+.k-v2ku-h {
+  margin: 0;
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+  font-weight: var(--k-fw-body-sm);
+  color: var(--k-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+/* 小窓の中の、選んだファイルの並び */
+.k-v2ku-picked {
+  display: grid;
+  gap: var(--k-s-xs);
+  min-width: 0;
+}

@@ -27,7 +27,7 @@ const TIME_OPTIONS: readonly KOption[] = QUIET_TIMES.map((t) => ({
   label: t.label,
   look: { kind: "plain", name: t.label },
 }));
-const DETAIL = "このあいだはメールを送らない（受け箱にはたまる）";
+const detailOf = (what: string) => `このあいだは${what}を送らない（受け箱にはたまる）`;
 
 export interface QuietRowProps {
   /** 今の値（渡せば押した値を持たない形で描く） */
@@ -37,10 +37,12 @@ export interface QuietRowProps {
   failed?: boolean | undefined;
   /** モックの初めの値（value を渡さないとき） */
   sample?: QuietValue | undefined;
+  /** 止める物の名前（渡さなければ「メール」＝今までどおり） */
+  what?: string | undefined;
 }
 
-function Summary({ v }: { v: QuietValue }) {
-  const s = quietSummary(v);
+function Summary({ v, what }: { v: QuietValue; what: string }) {
+  const s = quietSummary(v, what);
   if (!s)
     return (
       <div className="k-f10a-qsum" data-tone="off" aria-live="off">
@@ -59,7 +61,7 @@ function Summary({ v }: { v: QuietValue }) {
   );
 }
 
-export function QuietRow({ value, onChange, failed, sample }: QuietRowProps) {
+export function QuietRow({ value, onChange, failed, sample, what = "メール" }: QuietRowProps) {
   const [own, setOwn] = useState<QuietValue>(sample ?? QUIET_SAMPLE);
   const v = value ?? own;
   const set = (next: QuietValue) => (value ? onChange?.(next) : setOwn(next));
@@ -84,7 +86,7 @@ export function QuietRow({ value, onChange, failed, sample }: QuietRowProps) {
     <li className="k-set-row">
       <span className="k-set-main">
         <span className="k-set-name">夜と休みの日</span>
-        <span className="k-set-detail">{failed ? ROW_FAIL : DETAIL}</span>
+        <span className="k-set-detail">{failed ? ROW_FAIL : detailOf(what)}</span>
       </span>
       <div className="k-f10a-qblock" role="group" aria-label="夜と休みの日を決める">
         <div className="k-f10a-qline">
@@ -149,7 +151,7 @@ export function QuietRow({ value, onChange, failed, sample }: QuietRowProps) {
             </Checkbox>
           </span>
         </div>
-        <Summary v={v} />
+        <Summary v={v} what={what} />
       </div>
     </li>
   );

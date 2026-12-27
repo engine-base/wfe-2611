@@ -7,30 +7,62 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { errorText } from "@/components/k";
+import { Callout, errorText } from "@/components/k";
 import type { CallErr } from "@/lib/api/call";
 import { PcNone, RoomFailed, RoomLoading } from "./overview";
-import { RoomFrame } from "./room-frame";
+import { RoomFrame, type RoomFrameProps } from "./room-frame";
 import { roomName } from "./room-words";
-import { TalkBody, TalkNotice, type ComposerMode } from "./talk";
+import { TalkBody, TalkNotice, type ComposerMode, type ConvItem, type Entry } from "./talk";
 import { talkBox } from "./flow-box";
 import { openTalkStream } from "./talk-stream";
-import { jstDay, stopNotice, toConvItems, toEntries, type MessageView } from "./talk-words";
+import { jstDay, stopNotice, toConvItems, toEntries, type ConversationView, type MessageView } from "./talk-words";
 import { useCloneMe } from "./use-clone";
-import { CONVS_KEY, TALK_KEY, TalkError, convKey, useConv, useConvs, useOlder, useSay, useStop } from "./use-talk";
+import {
+  CONVS_KEY,
+  TALK_KEY,
+  TalkError,
+  convKey,
+  useConv,
+  useConvs,
+  useOlder,
+  useSay,
+  useStop,
+  type SayResult,
+} from "./use-talk";
 
 const TALK = "/ai/talk";
 const BRIDGE_HREF = "/setup/bridge";
 const MOBILE = "(max-width: 767px)";
 const DOWN = "E-PAGE-003";
 
-const go = (q: string): Route => `${TALK}${q}` as Route;
+/** 会話の形を差し替える口（渡さなければ今までどおり。K-2015：/ai/thread がスレッドの形を渡す） */
+export interface TalkShape {
+  convs?: (items: readonly ConvItem[]) => readonly ConvItem[];
+  entries?: (entries: readonly Entry[]) => readonly Entry[];
+  say?: { run: (text: string) => Promise<SayResult>; pending: boolean };
+  /** 言う口の断りの字（字を返した時だけ、題なしの赤い箱で出す。null なら今までの出し分け） */
+  sayText?: (e: CallErr) => string | null;
+  placeholder?: string;
+  /** 帯の並びの先頭に足す物 */
+  notice?: ReactNode;
+  /** 書く欄を閉じる時の案内（PC の案内・作業中が先） */
+  off?: string;
+}
+export interface TalkPort {
+  /** 頁の道（既定 /ai/talk） */
+  base?: string;
+  frame?: Pick<RoomFrameProps, "links" | "extraTabs" | "crumbTab">;
+  useShape?: (view: ConversationView | undefined, hasMore: boolean) => TalkShape;
+}
+const NO_SHAPE: TalkShape = {};
+const noShape = (): TalkShape => NO_SHAPE;
 const catalogCode = (code: string): string => (code in CATALOG ? code : DOWN);
 
 /** 言う口の断りの出し分け（K-758 の E-TALK-010〜012・ほかは帯） */
-type SayNotice = { kind: "pc" } | { kind: "note"; code: string } | { kind: "down"; code: string };
+type SayNotice =
+  { kind: "pc" } | { kind: "note"; code: string } | { kind: "down"; code: string } | { kind: "text"; text: string };
 function sayNoticeOf(e: CallErr): SayNotice | null {
   if (e.status === 401) return null; // 入り直しは call が送る
   if (e.code === "E-TALK-010") return { kind: "pc" };
@@ -67,7 +99,7 @@ function useScrollKeeper(openId: string | null, loaded: boolean, olderCount: num
   };
 }
 
-export function RoomTalkPage() {
+export function RoomTalkPage(port: TalkPort = {}) {
   const sp = useSearchParams();
   const c = sp.get("c");
   const isNew = sp.get("new") === "1";
@@ -82,13 +114,25 @@ export function RoomTalkPage() {
   // スマホで ?c も ?new も無く、会話が在る（読み中を含む）→ 一覧だけの画面
   const mview = !c && !isNew && (convs.isPending || rows.length > 0) ? "list" : "chat";
   return (
-    <RoomFrame tab="talk" mobileChat={mview === "chat"}>
-      <RoomTalk c={c} isNew={isNew} mview={mview} />
+    <RoomFrame tab="talk" mobileChat={mview === "chat"} {...(port.frame ?? {})}>
+      <RoomTalk c={c} isNew={isNew} mview={mview} port={port} />
     </RoomFrame>
   );
 }
 
-function RoomTalk({ c, isNew, mview }: { c: string | null; isNew: boolean; mview: "list" | "chat" }) {
+function RoomTalk({
+  c,
+  isNew,
+  mview,
+  port,
+}: {
+  c: string | null;
+  isNew: boolean;
+  mview: "list" | "chat";
+  port: TalkPort;
+}) {
+  const base = port.base ?? TALK;
+  const go = useCallback((q: string): Route => `${base}${q}` as Route, [base]);
   const router = useRouter();
   const qc = useQueryClient();
   const me = useCloneMe();
@@ -103,7 +147,7 @@ function RoomTalk({ c, isNew, mview }: { c: string | null; isNew: boolean; mview
   useEffect(() => {
     if (c || isNew || !newest || window.matchMedia(MOBILE).matches) return;
     router.replace(go(`?c=${newest}`), { scroll: false });
-  }, [c, isNew, newest, router]);
+  }, [c, isNew, newest, router, go]);
 
   const openId = c;
   const current = c ?? (isNew ? null : newest);
@@ -111,6 +155,8 @@ function RoomTalk({ c, isNew, mview }: { c: string | null; isNew: boolean; mview
   const conv = useConv(openId, poll);
   const view = conv.data;
   const older = useOlder(openId);
+  const hasMore = older.more ?? view?.has_more ?? false;
+  const shape = (port.useShape ?? noShape)(view, hasMore);
 
   // 読み直しをまとめる：読み直し中に来た分は 1 回だけ後ろに積む
   const refetch = useRef(conv.refetch);
@@ -184,15 +230,20 @@ function RoomTalk({ c, isNew, mview }: { c: string | null; isNew: boolean; mview
   }, [openId, isNew]);
   const say = useSay();
   const stop = useStop();
+  const sayPending = say.isPending || Boolean(shape.say?.pending);
 
   // 二度押しの守り：isPending は次の描き直しまで偽のままなので、同じ瞬間の 2 回目は印（ref）で止める（K762-UI-008）
   const send = async () => {
-    if (sending.current || say.isPending || text.trim() === "") return;
+    if (sending.current || sayPending || text.trim() === "") return;
     sending.current = true;
-    const r = await say.mutateAsync({ current: isNew ? null : (openId ?? null), text }).finally(() => {
+    const run = shape.say ? shape.say.run(text) : say.mutateAsync({ current: isNew ? null : (openId ?? null), text });
+    const r = await run.finally(() => {
       sending.current = false;
     });
-    if (!r.ok) return setSayNote(sayNoticeOf(r.err));
+    if (!r.ok) {
+      const refused = shape.sayText?.(r.err) ?? null;
+      return setSayNote(refused !== null ? { kind: "text", text: refused } : sayNoticeOf(r.err));
+    }
     asked.current = true;
     setSayNote(null);
     setText("");
@@ -215,12 +266,30 @@ function RoomTalk({ c, isNew, mview }: { c: string | null; isNew: boolean; mview
 
   const stopped = view ? stopNotice(view.stopped, pc) : null;
   const noPc = pc?.state === "none";
-  const mode: ComposerMode = noPc || stopped?.off ? "no-pc" : work ? "working" : say.isPending ? "sending" : "idle";
+  const pcOff = noPc || Boolean(stopped?.off);
+  // 渡された形が書く欄を閉じる（PC の案内・作業中の［止める］が先）
+  const shapeOff = !pcOff && !work && shape.off !== undefined ? shape.off : null;
+  const mode: ComposerMode = pcOff
+    ? "no-pc"
+    : work
+      ? "working"
+      : shapeOff !== null
+        ? "no-pc"
+        : sayPending
+          ? "sending"
+          : "idle";
 
   const notices: ReactNode[] = [];
+  if (shape.notice) notices.push(<Fragment key="shape">{shape.notice}</Fragment>);
   if (noPc || sayNote?.kind === "pc") notices.push(<PcNone key="pc" href={BRIDGE_HREF} />);
   if (sayNote?.kind === "note") notices.push(<CatalogNotice key="say" code={sayNote.code} />);
   if (sayNote?.kind === "down") notices.push(<CatalogNotice key="say" code={sayNote.code} title="送れませんでした" />);
+  if (sayNote?.kind === "text")
+    notices.push(
+      <Callout key="say" tone="danger">
+        {sayNote.text}
+      </Callout>,
+    );
   if (stopCode) notices.push(<CatalogNotice key="stop" code={stopCode} />);
   if (stopped && !work)
     notices.push(
@@ -240,7 +309,6 @@ function RoomTalk({ c, isNew, mview }: { c: string | null; isNew: boolean; mview
 
   const ids = new Set(view?.messages.map((m) => m.id));
   const messages: MessageView[] = [...older.rows.filter((m) => !ids.has(m.id)), ...(view?.messages ?? [])];
-  const hasMore = older.more ?? view?.has_more ?? false;
   const onTop =
     view && hasMore
       ? () => {
@@ -252,14 +320,15 @@ function RoomTalk({ c, isNew, mview }: { c: string | null; isNew: boolean; mview
   return (
     <TalkBody
       name={name}
-      convs={toConvItems(rows, today)}
+      convs={shape.convs?.(toConvItems(rows, today)) ?? toConvItems(rows, today)}
       current={current}
-      entries={view ? toEntries(messages, work, today) : []}
+      entries={view ? (shape.entries?.(toEntries(messages, work, today)) ?? toEntries(messages, work, today)) : []}
       mview={mview}
       notFound={notFound}
       {...(main ? { main } : {})}
       {...(notices.length ? { notice: <>{notices}</> } : {})}
       {...(onTop ? { onTop } : {})}
+      {...(shapeOff !== null ? { startNoPc: false } : {})}
       onPick={(id) => router.push(go(`?c=${id}`), { scroll: false })}
       onNew={() => router.push(go("?new=1"), { scroll: false })}
       onBack={() => router.push(go(""), { scroll: false })}
@@ -267,7 +336,8 @@ function RoomTalk({ c, isNew, mview }: { c: string | null; isNew: boolean; mview
         text,
         mode,
         label: `${name} に話す`,
-        offPlaceholder: stopped?.off ? "PC を開くと話せます" : "PC をつなぐと話せます",
+        ...(shape.placeholder ? { placeholder: shape.placeholder } : {}),
+        offPlaceholder: shapeOff ?? (stopped?.off ? "PC を開くと話せます" : "PC をつなぐと話せます"),
         onText: setText,
         onSend: () => void send(),
         onStop: () => void doStop(),

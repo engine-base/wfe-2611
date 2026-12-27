@@ -16,6 +16,7 @@ import {
   TextArea,
 } from "@/components/k";
 import { Card, Facts, Note, Stat, StatGrid } from "@/features/F12/ops/ops-parts";
+import { ReasonField, isReasonEmpty } from "@/features/F12/ops/reason-field";
 import { PlansChips, SkillsNav, type PlansHrefs } from "@/features/F12/ops2/views-plans";
 import { RespTable, type RespColumn } from "@/features/F12/shared/resp-table";
 import { MCP_PLAN_CLOSED_TEXT } from "@/features/F7/notice/notice-text";
@@ -184,7 +185,7 @@ export function PlanMcpPage(props: PlanMcpPageProps) {
         }
       />
       <div className="k-op-body">
-        <SkillsNav on="plans" {...(hrefs?.nav ? { hrefs: hrefs.nav } : {})} />
+        <SkillsNav on="plans" hrefs={hrefs?.nav} />
         <PlansChips on="mcp" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} guard={guard} />
         {body}
       </div>
@@ -216,8 +217,6 @@ export interface McpSaveConfirmProps {
   onCancel?: () => void;
 }
 
-const REASON_MAX = 500;
-
 /** 保存の確かめ：変わること・影響（使っている会社）・起きること・知らせの文・理由・本人確認 */
 export function McpSaveConfirm(props: McpSaveConfirmProps) {
   const {
@@ -233,7 +232,7 @@ export function McpSaveConfirm(props: McpSaveConfirmProps) {
     onConfirm,
     onCancel,
   } = props;
-  const empty = reason.trim() === "";
+  const empty = isReasonEmpty(reason);
   return (
     <Confirm
       open={open}
@@ -292,18 +291,7 @@ export function McpSaveConfirm(props: McpSaveConfirmProps) {
           </ol>
         </Card>
         <TextArea label="会社の管理者への知らせ" name="notice" rows={3} readOnly value={MCP_PLAN_CLOSED_TEXT} />
-        <TextArea
-          label="理由"
-          name="reason"
-          rows={2}
-          required
-          description="必須 ・ 記録に残る"
-          maxLength={REASON_MAX}
-          value={reason}
-          readOnly={!onReason || busy}
-          onChange={(e) => onReason?.(e.target.value)}
-          {...(empty ? { error: "理由を書いてください" } : {})}
-        />
+        <ReasonField value={reason} readOnly={!onReason || busy} onValue={onReason} />
         <Note>
           <Fingerprint size={14} aria-hidden="true" /> 保存の前に本人確認を取り直します（パスキー）
         </Note>

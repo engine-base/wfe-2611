@@ -172,31 +172,31 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
     case "oq-plans":
       return (
         <Ops screen="ops-skills" crumbs={PLANS.slice(0, 1).concat({ label: "プラン" })}>
-          <PlansPage />
+          <PlansPage hrefs={{ nav: null }} />
         </Ops>
       );
     case "oq-plan-edit":
       return (
         <Ops screen="ops-skills" crumbs={[...PLANS, { label: "チームの値段を変える案" }]}>
-          <PlanEditPage />
+          <PlanEditPage hrefs={{ nav: null }} />
         </Ops>
       );
     case "oq-plan-review":
       return (
         <Ops screen="ops-skills" crumbs={[...PLANS, { label: "変える案" }]}>
-          <PlanReviewPage />
+          <PlanReviewPage hrefs={{ nav: null }} />
         </Ops>
       );
     case "oq-plan-self":
       return (
         <Ops screen="ops-skills" crumbs={[...PLANS, { label: "変える案" }]}>
-          <PlanReviewPage self />
+          <PlanReviewPage self hrefs={{ nav: null }} />
         </Ops>
       );
     case "oq-plan-log":
       return (
         <Ops screen="ops-skills" crumbs={[...PLANS, { label: "記録" }]}>
-          <PlanLogPage />
+          <PlanLogPage hrefs={{ nav: null }} />
         </Ops>
       );
     case "oq-templates":
@@ -248,7 +248,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
     case "oq-plan-add":
       return (
         <Ops screen="ops-skills" crumbs={[{ label: "配るもの" }]}>
-          <PlansPage />
+          <PlansPage hrefs={{ nav: null }} />
           <PlanAddDialog />
         </Ops>
       );
@@ -256,6 +256,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
       return (
         <Ops screen="ops-skills" crumbs={PLANS.slice(0, 1).concat({ label: "プラン" })}>
           <PlansPage
+            hrefs={{ nav: null }}
             adds={[ADD_CARD]}
             status="新しいプランの案を出しました。「値段を決める」ができる別の人が決めると増えます"
           />
@@ -264,7 +265,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
     case "oq-plan-add-review":
       return (
         <Ops screen="ops-skills" crumbs={[...PLANS, { label: "新しいプランの案" }]}>
-          <PlanReviewPage proposal={ADD_REVIEW} added={ADD_ROWS} />
+          <PlanReviewPage proposal={ADD_REVIEW} added={ADD_ROWS} hrefs={{ nav: null }} />
         </Ops>
       );
     case "oq-operations":

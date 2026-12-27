@@ -7,7 +7,7 @@ import { useEffect, type ReactNode } from "react";
 import { PageBody } from "@/components/k";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import { getToken } from "@/lib/api/client";
-import { RoomHead, type RoomTab } from "./head";
+import { RoomHead, type RoomExtraTab, type RoomTab } from "./head";
 import { jstDate, roomName, roomSub, roomSubShort } from "./room-words";
 import { useCloneMe } from "./use-clone";
 
@@ -20,14 +20,21 @@ export interface RoomFrameProps {
   tab: RoomTab;
   /** スマホで会話の画面を開いている（頭を畳む・K-762） */
   mobileChat?: boolean;
+  /** タブの道（渡さなければ ROOM_LINKS。K-2015） */
+  links?: Record<RoomTab, string>;
+  /** タブの末に足す行（渡さなければ無し） */
+  extraTabs?: readonly RoomExtraTab[];
+  /** いまの場所にタブの名前を足すか（既定 true。false なら名前だけ） */
+  crumbTab?: boolean;
   children: ReactNode;
 }
 
-export function RoomFrame({ tab, mobileChat = false, children }: RoomFrameProps) {
+export function RoomFrame({ tab, mobileChat = false, links, extraTabs, crumbTab = true, children }: RoomFrameProps) {
   const me = useCloneMe();
+  const here = (links ?? ROOM_LINKS)[tab];
   useEffect(() => {
-    if (!getToken()) window.location.replace(`/login?next=${encodeURIComponent(ROOM_LINKS[tab])}`);
-  }, [tab]);
+    if (!getToken()) window.location.replace(`/login?next=${encodeURIComponent(here)}`);
+  }, [here]);
   const data = me.isSuccess ? me.data : undefined;
   const name = roomName(data);
   // 「話す」は会話だけが流れる（K-1880）
@@ -35,7 +42,7 @@ export function RoomFrame({ tab, mobileChat = false, children }: RoomFrameProps)
   return (
     <ShellFrame
       screen={tab === "talk" ? "clone-chat" : "ai-activity"}
-      crumbs={[{ label: name }, { label: TAB_LABEL[tab] }]}
+      crumbs={crumbTab ? [{ label: name }, { label: TAB_LABEL[tab] }] : [{ label: name }]}
       bridgeConnected={data ? data.pc.state === "live" : null}
     >
       <PageBody labelledBy="room-title" fixed={fixed}>
@@ -46,7 +53,8 @@ export function RoomFrame({ tab, mobileChat = false, children }: RoomFrameProps)
           subShort={data ? roomSubShort(data) : ""}
           active={tab}
           mobileChat={mobileChat}
-          links={ROOM_LINKS}
+          links={links ?? ROOM_LINKS}
+          {...(extraTabs ? { extraTabs } : {})}
           knowledgeHref={KNOWLEDGE_HREF}
         />
         <div className={fixed ? "k-room-body k-fixed" : "k-room-body"}>{children}</div>

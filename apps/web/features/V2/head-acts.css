@@ -1,0 +1,16 @@
+/* 題の帯の押す物を包む箱（K-2000・head-acts.tsx）。値は --k-* だけ。本番の題の帯（components/k/page.css）は変えない */
+.k-v2ha {
+  display: contents;
+}
+/* 狭い幅：押す物が説明の字の下の行に落ちる。説明の字との間を空け、押す物どうしは帯と同じ間で並べる（右寄せは帯のまま） */
+@media (max-width: 767px) {
+  .k-v2ha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-s-sm);
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+    padding-top: var(--k-s-sm);
+  }
+}

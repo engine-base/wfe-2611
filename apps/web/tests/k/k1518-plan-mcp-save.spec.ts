@@ -5,7 +5,7 @@
 // 2026-12-08 PM14：700 行の決まりで切る段のうちに 2 つに分けた（k1518-plan-mcp.spec.ts と対）。試験の中身は動かしただけ・頭の準備は両方に写した。
 import { expect, test, type Page } from "@playwright/test";
 import { FORBIDDEN, strip } from "./f12-mock-kit";
-import { local, mockOps, shellOf, signInOps } from "./ops-mock";
+import { local, MENU, mockOps, shellOf, signInOps } from "./ops-mock";
 import { mockPlans, type PlansMock } from "./ops-plans-mock";
 import {
   CAPS_A,
@@ -438,15 +438,15 @@ test.describe("K-1518 読めない・見るだけ・守り", () => {
     await expect(page.getByText("見るだけです", { exact: true })).toBeVisible();
   });
 
-  test("K1518-UI-030 書きかけで離れる：変えたまま配るものの「ひな形」・札「いまのプラン」を押すと共通の確かめ・戻ると帯のまま。保存した後は聞かずに移る", async ({
+  test("K1518-UI-030 書きかけで離れる：変えたまま左のメニューの「ワークスペース」・札「いまのプラン」を押すと共通の確かめ・戻ると帯のまま。保存した後は聞かずに移る（K-2016：プランの頁に「配るものの中」は無いので、離れる先を左のメニューに替えた）", async ({
     page,
     baseURL,
   }) => {
     await open(page, baseURL);
     await sw(page, "チームで実行").click();
     await page
-      .getByRole("navigation", { name: "配るものの中", exact: true })
-      .getByRole("link", { name: /ひな形/ })
+      .locator(MENU)
+      .getByRole("link", { name: /^ワークスペース/ })
       .click();
     const leave = page.getByRole("alertdialog").filter({ hasText: "この頁から移りますか" });
     await expect(leave).toBeVisible();
@@ -467,10 +467,10 @@ test.describe("K-1518 読めない・見るだけ・守り", () => {
     await btn(page, SAVE_LABEL).click();
     await expect(page.locator(".k-band")).toContainText("保存しました");
     await page
-      .getByRole("navigation", { name: "配るものの中", exact: true })
-      .getByRole("link", { name: /ひな形/ })
+      .locator(MENU)
+      .getByRole("link", { name: /^ワークスペース/ })
       .click();
-    await expectArrived(page, /\/ops\/skills\/templates$/);
+    await expectArrived(page, /\/ops$/);
   });
 
   test("K1518-UI-034 字の守り：会社の名前・理由・人の名前の HTML は字のまま・スクリプトが動かない・出してはいけない字が無い", async ({

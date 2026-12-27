@@ -31,6 +31,8 @@ export interface AddProps {
   onFolder?: (v: string) => void;
   onSubmit?: () => void;
   onClose?: () => void;
+  /** 注の下に足す行（渡さなければ今までどおり。下絵 v2-knowledge-upload が「ファイルをアップロードする」の入口を渡す・K-2005） */
+  extra?: ReactNode;
 }
 
 export function AddDialog(p: AddProps) {
@@ -85,6 +87,7 @@ export function AddDialog(p: AddProps) {
             ? "ページは、書き終えるまで自分だけに見えます。題名はあとで直せます。"
             : "フォルダは、ページをまとめる入れ物です。中身が空のときだけ消せます。"}
         </p>
+        {p.extra}
       </div>
     </Dialog>
   );

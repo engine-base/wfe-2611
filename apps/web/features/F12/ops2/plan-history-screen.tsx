@@ -8,6 +8,7 @@ import { ErrorState, PageLoading } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
 import { planLogItems } from "@/features/F12/ops-plan-mcp/plan-mcp-shape";
 import { useMcpCaps } from "@/features/F12/ops-plan-mcp/use-plan-mcp";
+import { usePlanCrumbs } from "./plan-crumbs";
 import { PLANS_PATH, PlansFallback, openProposals, plansHrefs, useRelogin } from "./plans-screen";
 import { useOpsPlans, usePlanHistory } from "./use-ops-plans";
 import { PlanLogPage, type PlanLogKind } from "./views-plans";
@@ -26,6 +27,7 @@ function historyHref(plan: string | null, kind: PlanLogKind | null): Route {
 }
 
 export function PlanHistoryScreen({ plan, kind = null }: { plan: string | null; kind?: PlanLogKind | null }) {
+  usePlanCrumbs("プランの記録");
   const router = useRouter();
   const key = plan && PLAN_KEY.test(plan) ? plan : null;
   const log = usePlanHistory(key);

@@ -1,0 +1,59 @@
+// 27 個の画面の下絵の入口（K-2000）。画面ごとの中身は features/V2/<画面>/mock.tsx の SCREEN（葉 K-2001〜K-2012 が持つ）。
+import type { V2Screen } from "@/features/V2/types";
+import { SCREEN as S_ACCOUNT_CLOSE } from "@/features/V2/account-close/mock";
+import { SCREEN as S_APP_SETUP } from "@/features/V2/app-setup/mock";
+import { SCREEN as S_NOTICES } from "@/features/V2/notices/mock";
+import { SCREEN as S_BILLING_SETUP } from "@/features/V2/billing-setup/mock";
+import { SCREEN as S_CLONE_THREAD } from "@/features/V2/clone-thread/mock";
+import { SCREEN as S_COMPANY_MODEL } from "@/features/V2/company-model/mock";
+import { SCREEN as S_GOAL_ALLOCATION } from "@/features/V2/goal-allocation/mock";
+import { SCREEN as S_GOAL_EDIT } from "@/features/V2/goal-edit/mock";
+import { SCREEN as S_GOALS } from "@/features/V2/goals/mock";
+import { SCREEN as S_HYPOTHESES } from "@/features/V2/hypotheses/mock";
+import { SCREEN as S_KNOWLEDGE_UPLOAD } from "@/features/V2/knowledge-upload/mock";
+import { SCREEN as S_LAYERS } from "@/features/V2/layers/mock";
+import { SCREEN as S_LEDGER_DEF } from "@/features/V2/ledger-def/mock";
+import { SCREEN as S_LLM_ROUTES } from "@/features/V2/llm-routes/mock";
+import { SCREEN as S_MY_PROGRESS } from "@/features/V2/my-progress/mock";
+import { SCREEN as S_OPS_AUDIT } from "@/features/V2/ops-audit/mock";
+import { SCREEN as S_OPS_CATALOG } from "@/features/V2/ops-catalog/mock";
+import { SCREEN as S_OPS_DISCLOSURE } from "@/features/V2/ops-disclosure/mock";
+import { SCREEN as S_OPS_LLM } from "@/features/V2/ops-llm/mock";
+import { SCREEN as S_OPS_PLANS } from "@/features/V2/ops-plans/mock";
+import { SCREEN as S_RECORD_DETAIL } from "@/features/V2/record-detail/mock";
+import { SCREEN as S_RECORDS } from "@/features/V2/records/mock";
+import { SCREEN as S_REVIEW } from "@/features/V2/review/mock";
+import { SCREEN as S_SKILLS } from "@/features/V2/skills/mock";
+import { SCREEN as S_TASKS } from "@/features/V2/tasks/mock";
+import { SCREEN as S_TICKET_REPEAT } from "@/features/V2/ticket-repeat/mock";
+import { SCREEN as S_TODAY } from "@/features/V2/today/mock";
+
+export const SCREENS: Readonly<Record<string, V2Screen>> = {
+  today: S_TODAY,
+  tasks: S_TASKS,
+  "my-progress": S_MY_PROGRESS,
+  review: S_REVIEW,
+  hypotheses: S_HYPOTHESES,
+  goals: S_GOALS,
+  "goal-allocation": S_GOAL_ALLOCATION,
+  "goal-edit": S_GOAL_EDIT,
+  "company-model": S_COMPANY_MODEL,
+  records: S_RECORDS,
+  "record-detail": S_RECORD_DETAIL,
+  "ledger-def": S_LEDGER_DEF,
+  "knowledge-upload": S_KNOWLEDGE_UPLOAD,
+  "account-close": S_ACCOUNT_CLOSE,
+  skills: S_SKILLS,
+  "clone-thread": S_CLONE_THREAD,
+  "ticket-repeat": S_TICKET_REPEAT,
+  layers: S_LAYERS,
+  "llm-routes": S_LLM_ROUTES,
+  "app-setup": S_APP_SETUP,
+  notices: S_NOTICES,
+  "billing-setup": S_BILLING_SETUP,
+  "ops-audit": S_OPS_AUDIT,
+  "ops-catalog": S_OPS_CATALOG,
+  "ops-disclosure": S_OPS_DISCLOSURE,
+  "ops-llm": S_OPS_LLM,
+  "ops-plans": S_OPS_PLANS,
+};

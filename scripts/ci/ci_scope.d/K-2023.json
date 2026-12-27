@@ -1,0 +1,13 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/V2/app-setup/**",
+    "apps/web/app/(work)/settings/app/**"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2023-app-setup.spec.ts"
+   ]
+  }
+ ]
+}

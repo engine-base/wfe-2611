@@ -1,0 +1,42 @@
+/* 支払い方法を登録する（K-2010・billing-setup）。値は --k-* だけ。
+   ここに在るのは、並べ方の部品（features/V2/parts）に無い 4 つ：画面いっぱいの地・外枠なしの画面の枠の箱・縦に積んだ幅いっぱいの操作・欄の並び */
+
+/* 画面いっぱいの地：真ん中の細い箱（Center）と同じ地の色を、画面の左右と下まで敷く（色の境目が四角く見えない） */
+.k-v2bs-page {
+  min-width: 0;
+  min-height: var(--k-c-auth-status-page-height);
+}
+.k-v2bs-box {
+  min-width: 0;
+  border: var(--k-c-dialog-group-border);
+  border-radius: var(--k-r-card);
+  background: var(--k-card);
+  overflow: hidden;
+}
+/* 箱の中身の地は箱と同じ白にする：中の頁の箱（components/k の PageBody＝.k-root）は頁の地の色を自分で敷くので、
+   そのままだと題の帯だけ白く、下（プラン・支払い方法・押す物）が頁と同じ灰色になり、中身が箱の外に見える */
+.k-v2bs-box > .k-page {
+  background: var(--k-card);
+}
+.k-v2bs-acts {
+  display: grid;
+  gap: var(--k-s-sm);
+  min-width: 0;
+}
+.k-v2bs-acts > .k-btn {
+  justify-content: center;
+}
+/* 欄の並び（カードの欄・請求書の宛先）：縦に積む。本体の「請求先を変える」の小窓（k-ub-form）と同じ間 */
+.k-v2bs-form {
+  display: grid;
+  gap: var(--k-s-md);
+  min-width: 0;
+}
+/* 有効期限とセキュリティコードは横に 2 つ（幅は半分ずつ・縮んでもはみ出さない） */
+.k-v2bs-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--k-s-md);
+  align-items: start;
+  min-width: 0;
+}

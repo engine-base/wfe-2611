@@ -25,6 +25,8 @@ const ROUTES: readonly string[] = [
   "/workspace/ticket-settings",
   "/workspace/ticket-settings?tab=fields",
   "/workspace/ai",
+  "/workspace/members/groups",
+  "/settings/app",
   "/account",
   "/account/ai",
   "/mfa-setup",
@@ -78,6 +80,8 @@ async function signIn(page: Page, email: string): Promise<void> {
   await page.getByRole("button", { name: "次へ", exact: true }).click();
 }
 
+/** 入った後に着く先が元の道と違う道（K-2013：グループの道は、入った後にメンバーの頁の小窓へ置き換えで送る） */
+const LANDS: Readonly<Record<string, string>> = { "/workspace/members/groups": "/members" };
 const backTo = (page: Page, route: string) =>
   expectArrived(page, (u) => `${u.pathname}${u.search}` === route, {
     timeout: 30_000,
@@ -94,7 +98,7 @@ test.describe("K-1607 設定の画面の道の表 × 未ログインで開く", 
       await setupDone(u);
       await openSignedOut(page, route);
       await signIn(page, u.email);
-      await backTo(page, route);
+      await backTo(page, LANDS[route] ?? route);
     });
 });
 

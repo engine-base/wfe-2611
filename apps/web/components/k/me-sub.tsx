@@ -52,14 +52,32 @@ const ICON: Record<string, ReactNode> = {
 };
 
 export type MeSubKey = "profile" | "login" | "ai" | "bridge" | "credentials" | "notices";
+/** v2 で増える行（K-2000）：渡した見出しのまとまりの末に並ぶ。渡さなければ何も変わらない */
+export interface MeSubExtra {
+  /** 入れるまとまりの見出し（アカウント／分身／ワークスペースごと） */
+  head: string;
+  label: string;
+  /** 絵の名前（user・lock・bot・pc・key・bell） */
+  icon: string;
+  href: string;
+  /** いま開いている行か */
+  current?: boolean;
+}
 interface Item {
-  key: MeSubKey;
+  key: string;
   label: string;
   icon: string;
   /** 行き先（画面がまだ無ければ isBuilt が偽になり、押せない形で出す） */
   href: string;
+  /** 渡された行：道の一覧に無くても押せる・いまの場所は渡された値 */
+  extra?: boolean;
+  here?: boolean;
 }
-const SECTIONS: { head: string; items: Item[] }[] = [
+interface Section {
+  head: string;
+  items: Item[];
+}
+const SECTIONS: Section[] = [
   {
     head: "アカウント",
     items: [
@@ -81,6 +99,43 @@ const SECTIONS: { head: string; items: Item[] }[] = [
   },
 ];
 
+/** 渡された行を、見出しが同じまとまりの末に足した並び */
+const withExtra = (extra: readonly MeSubExtra[]): Section[] =>
+  SECTIONS.map((s) => ({
+    head: s.head,
+    items: [
+      ...s.items,
+      ...extra
+        .filter((e) => e.head === s.head)
+        .map((e) => ({
+          key: `extra-${e.label}`,
+          label: e.label,
+          icon: e.icon,
+          href: e.href,
+          extra: true,
+          here: e.current === true,
+        })),
+    ],
+  }));
+/** 本体の行の行き先を差し替えた並び（下見用：差し替えた行は道の一覧に無くても押せる） */
+const withHrefs = (
+  sections: Section[],
+  hrefs: Partial<Record<MeSubKey, string>>,
+  current: MeSubKey | undefined,
+): Section[] =>
+  sections.map((s) => ({
+    head: s.head,
+    items: s.items.map((it) => {
+      const href = it.extra === true ? undefined : hrefs[it.key as MeSubKey];
+      return href ? { ...it, href, extra: true, here: it.key === current } : it;
+    }),
+  }));
+/** いま開いている行か（渡された行は渡された値・本体の行は current と同じ key） */
+const isHere = (it: Item, current: MeSubKey | undefined): boolean =>
+  it.extra === true ? it.here === true : it.key === current;
+
+const pageIf = (here: boolean): "page" | undefined => (here ? "page" : undefined);
+
 function SubItem({ it, current }: { it: Item; current: boolean }) {
   const body = (
     <>
@@ -100,7 +155,7 @@ function SubItem({ it, current }: { it: Item; current: boolean }) {
       <span className="k-me-sub-t">{it.label}</span>
     </>
   );
-  if (!current && !isBuilt(it.href))
+  if (!current && it.extra !== true && !isBuilt(it.href))
     return (
       <a className="k-me-sub-i" role="link" aria-disabled="true" tabIndex={-1} title={`${it.label}（準備中）`}>
         {body}
@@ -114,8 +169,8 @@ function SubItem({ it, current }: { it: Item; current: boolean }) {
 }
 
 /** 767 以下：横に流れる帯の代わりに「自分の設定 › いまの項目 ▾」のボタン 1 つ。押すと項目を全部、縦の一覧で開く（段 4 の下絵・代表の直し 2026-11-18） */
-function MobileSub({ current }: { current: MeSubKey }) {
-  const now = SECTIONS.flatMap((s) => s.items).find((it) => it.key === current);
+function MobileSub({ current, sections }: { current: MeSubKey | undefined; sections: Section[] }) {
+  const now = sections.flatMap((s) => s.items).find((it) => isHere(it, current));
   return (
     <div className="k-me-sub-m">
       <M.Root>
@@ -131,11 +186,11 @@ function MobileSub({ current }: { current: MeSubKey }) {
         <M.Portal>
           <M.Positioner className="k-popup-layer" sideOffset={6} align="start">
             <M.Popup className="k-select-popup k-menu">
-              {SECTIONS.map((s) => (
+              {sections.map((s) => (
                 <Fragment key={s.head}>
                   <div className="k-menu-head">{s.head}</div>
                   {s.items.map((it) =>
-                    it.key !== current && !isBuilt(it.href) ? (
+                    !isHere(it, current) && it.extra !== true && !isBuilt(it.href) ? (
                       <M.Item key={it.key} className="k-select-item" disabled title={`${it.label}（準備中）`}>
                         {it.label}
                       </M.Item>
@@ -143,7 +198,7 @@ function MobileSub({ current }: { current: MeSubKey }) {
                       <M.Item
                         key={it.key}
                         className="k-select-item"
-                        render={<Link href={routeOf(it.href)} aria-current={it.key === current ? "page" : undefined} />}
+                        render={<Link href={routeOf(it.href)} aria-current={pageIf(isHere(it, current))} />}
                       >
                         {it.label}
                       </M.Item>
@@ -159,16 +214,26 @@ function MobileSub({ current }: { current: MeSubKey }) {
   );
 }
 
-/** 自分の設定の第 2 ナビ。current は今いる項目 */
-export function MeSub({ current }: { current: MeSubKey }) {
+/** 自分の設定の第 2 ナビ。current は今いる項目。extra は v2 で増える行・hrefs は本体の行の行き先の差し替え（K-2000・どちらも渡さなければ何も変わらない） */
+export function MeSub({
+  current,
+  extra = [],
+  hrefs,
+}: {
+  current?: MeSubKey;
+  extra?: readonly MeSubExtra[];
+  hrefs?: Partial<Record<MeSubKey, string>>;
+}) {
+  const base = extra.length > 0 ? withExtra(extra) : SECTIONS;
+  const sections = hrefs ? withHrefs(base, hrefs, current) : base;
   return (
     <aside aria-label="自分の設定の中" className="k-me-sub">
-      <MobileSub current={current} />
-      {SECTIONS.map((s) => (
+      <MobileSub current={current} sections={sections} />
+      {sections.map((s) => (
         <Fragment key={s.head}>
           <div className="k-me-sub-h">{s.head}</div>
           {s.items.map((it) => (
-            <SubItem key={it.key} it={it} current={it.key === current} />
+            <SubItem key={it.key} it={it} current={isHere(it, current)} />
           ))}
         </Fragment>
       ))}
