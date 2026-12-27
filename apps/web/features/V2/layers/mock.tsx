@@ -1,7 +1,11 @@
 import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
 import { LAYERS, LAYER_ROWS, NEW_GROUP, ORDER } from "./sample";
-import { LayersNoAccessView, LayersView } from "./views";
+import { LayersFlow } from "./flow";
+import { LayersNoAccessView } from "./views";
+
+/** 層の名前の並び（層の小窓の行と同じ） */
+const LAYER_NAMES: readonly string[] = LAYER_ROWS.map((r) => r.name);
 
 export const SCREEN: V2Screen = {
   id: "layers",
@@ -12,51 +16,84 @@ export const SCREEN: V2Screen = {
     {
       key: "default",
       label: "「＋ グループ」を押した：グループを足す小窓（名前・短い名前・層・マネージャー・メンバー・色）",
-      render: () => <LayersView {...LAYERS} dialog={{ kind: "add", values: NEW_GROUP }} />,
+      render: () => (
+        <LayersFlow
+          key="default"
+          init={{ ...LAYERS, dialog: { kind: "add", values: NEW_GROUP } }}
+          layers={LAYER_NAMES}
+        />
+      ),
     },
     {
       key: "add-error",
       label: "足す小窓：名前が空・短い名前がもう使われている",
       render: () => (
-        <LayersView
-          {...LAYERS}
-          dialog={{
-            kind: "add",
-            values: { ...NEW_GROUP, name: "", code: "EG", members: [] },
-            errors: { name: "名前を入れてください", code: "この短い名前は、もう使われています" },
+        <LayersFlow
+          key="add-error"
+          init={{
+            ...LAYERS,
+            dialog: {
+              kind: "add",
+              values: { ...NEW_GROUP, name: "", code: "EG", members: [] },
+              errors: { name: "名前を入れてください", code: "この短い名前は、もう使われています" },
+            },
           }}
+          layers={LAYER_NAMES}
         />
       ),
     },
     {
       key: "layer-add",
       label: "足す小窓：層 ▾ から新しい層「カスタマー」を足す",
-      render: () => <LayersView {...LAYERS} dialog={{ kind: "add", values: NEW_GROUP, newLayer: "カスタマー" }} />,
+      render: () => (
+        <LayersFlow
+          key="layer-add"
+          init={{ ...LAYERS, dialog: { kind: "add", values: NEW_GROUP, newLayer: "カスタマー" } }}
+          layers={LAYER_NAMES}
+        />
+      ),
     },
     {
       key: "edit",
       label: "グループの見出しの「直す」：名前・マネージャー・色を直す小窓（短い名前は変えられない）",
       render: () => (
-        <LayersView
-          {...LAYERS}
-          dialog={{ kind: "edit", memberCount: 4, values: { ...NEW_GROUP, name: "営業", code: "EG", members: [] } }}
+        <LayersFlow
+          key="edit"
+          init={{
+            ...LAYERS,
+            dialog: {
+              kind: "edit",
+              key: "EG",
+              memberCount: 4,
+              values: { ...NEW_GROUP, name: "営業", code: "EG", members: [] },
+            },
+          }}
+          layers={LAYER_NAMES}
         />
       ),
     },
     {
       key: "order",
       label: "「並びを替える」：グループを上へ・下へ動かす小窓",
-      render: () => <LayersView {...LAYERS} dialog={{ kind: "order", rows: ORDER }} />,
+      render: () => (
+        <LayersFlow key="order" init={{ ...LAYERS, dialog: { kind: "order", rows: ORDER } }} layers={LAYER_NAMES} />
+      ),
     },
     {
       key: "layers",
       label: "層 ▾ の「層の名前と並びを直す」：層の名前・並び・層を足す小窓",
-      render: () => <LayersView {...LAYERS} dialog={{ kind: "layers", rows: LAYER_ROWS }} />,
+      render: () => (
+        <LayersFlow
+          key="layers"
+          init={{ ...LAYERS, dialog: { kind: "layers", rows: LAYER_ROWS } }}
+          layers={LAYER_NAMES}
+        />
+      ),
     },
     {
       key: "closed",
       label: "小窓を閉じた形：メンバーの画面（入口の［＋ グループ］［並びを替える］・見出しの「直す」）",
-      render: () => <LayersView {...LAYERS} />,
+      render: () => <LayersFlow key="closed" init={LAYERS} layers={LAYER_NAMES} />,
     },
     {
       key: "no-access",
