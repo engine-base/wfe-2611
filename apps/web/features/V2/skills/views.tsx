@@ -14,7 +14,9 @@ import { type BadgeTone } from "@/components/k";
 import { Switch } from "@/components/k/switch";
 import { ListTable, RowTitle } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
+import { RoomTabs } from "@/features/F5/room/head";
 import { Detail, DetailSection, Facts, Panes, type TagData } from "@/features/V2/detail";
+import { ROOM_TAB_LINKS, roomExtraTabs } from "@/features/V2/room-tabs";
 import { Inline, Item, List, Note, Text } from "@/features/V2/parts";
 import "@/features/V2/list-roomy.css";
 
@@ -251,13 +253,28 @@ function SkillDetail({ s, aiName, admin, p }: { s: SkillView; aiName: string; ad
   );
 }
 
+/** 頭のタブに足す行「スキル」（いまの場所） */
+const TAB_EXTRA = roomExtraTabs(true);
+
+/** 頭：題「スキル」と、「（名前）のAI」の中のタブの並び（本体の部屋の頭と同じ形・同じ部品。いまの場所は「スキル」）。
+ *  スキルは「（名前）のAI」の中の頁なので、パンくずは「（名前）のAI › スキル」・左のメニューは「（名前）のAI」が光る */
+function SkillsHead({ sub }: { sub: string }) {
+  return (
+    <header className="k-page-head k-room-head">
+      <div className="k-room-who">
+        <div>
+          <h1 id={TITLE_ID}>スキル</h1>
+          <p className="k-room-sub">{sub}</p>
+        </div>
+      </div>
+      <RoomTabs active={null} links={ROOM_TAB_LINKS} extra={TAB_EXTRA} />
+    </header>
+  );
+}
+
 export function SkillsView(p: SkillsViewProps) {
   const head = (
-    <PageHeader
-      id={TITLE_ID}
-      title="スキル"
-      sub={`運営が配るスキルを、${p.aiName}で使うかどうかを選びます。外に出る物は人の承認を通ります`}
-    />
+    <SkillsHead sub={`運営が配るスキルを、${p.aiName}で使うかどうかを選びます。外に出る物は人の承認を通ります`} />
   );
   if (p.denied)
     return (

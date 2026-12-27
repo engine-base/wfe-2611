@@ -1,5 +1,6 @@
 // スキル /ai/skills の下絵（K-2006）。元の下絵は無い：決める人の声（2026-12-27）から起こした案。
 //   人とは別の AI の担い手は置かず、運営が管理して配るスキルを、自分のAI で使う・使わないを選ぶ所。
+import { mockHref } from "@/features/V2/soon";
 import type { V2Screen } from "@/features/V2/types";
 import { SKILLS_ADMIN, SKILLS_DEFAULT, SKILLS_DENIED, SKILLS_EMPTY } from "./sample";
 import { SKILLS_NEED_SERVICE, SKILLS_OFF, SKILLS_WS_OFF } from "./sample";
@@ -8,7 +9,9 @@ import { SkillsFlow } from "./flow";
 export const SCREEN: V2Screen = {
   id: "skills",
   frame: "work",
-  crumbs: [{ label: "高本のAI" }, { label: "スキル" }],
+  // スキルは「（名前）のAI」の中の頁：パンくずは「高本のAI › スキル」（終わりが題と同じ）・左のメニューは「高本のAI」・頭のタブは「スキル」がいまの場所。
+  //   親の「高本のAI」は、下絵の中では会話（スレッド）の下絵へ（本体の道 /ai はログインが要る）
+  crumbs: [{ label: "高本のAI", href: mockHref("clone-thread") }, { label: "スキル" }],
   states: [
     {
       key: "default",
