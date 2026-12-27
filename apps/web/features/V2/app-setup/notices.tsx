@@ -84,7 +84,8 @@ export function NoticesView(p: NoticesViewProps) {
         panel: (
           <div className="k-f10a-panel">
             <EventCard {...p} />
-            <QuietCard />
+            {/* 静かにする時間は、メールとプッシュの両方を止める（決める人 2026-12-27）。ベルは本体の今の動きのまま貯まる */}
+            <QuietCard what="メールとプッシュ" />
           </div>
         ),
       }))}

@@ -97,6 +97,8 @@ export interface QuietCardProps {
   /** 止めていても知らせる物（真の物の値） */
   urgent?: readonly string[] | undefined;
   onUrgent?: ((value: string, on: boolean) => void) | undefined;
+  /** 静かにする時間に止める物の名前（渡さなければ「メール」＝今までどおり） */
+  what?: string | undefined;
 }
 
 export function QuietCard({
@@ -110,11 +112,12 @@ export function QuietCard({
   onResume,
   urgent,
   onUrgent,
+  what = "メール",
 }: QuietCardProps) {
   const band = paused !== undefined ? paused : stopped ? { title: "いま止めています ・ 今日いっぱい" } : null;
   return (
     <SettingCard title="静かにする時間" labelledBy="nt-quiet">
-      <QuietRow value={quiet} onChange={onQuiet} failed={quietFailed} sample={quietSample} />
+      <QuietRow value={quiet} onChange={onQuiet} failed={quietFailed} sample={quietSample} what={what} />
       <li className="k-set-row">
         <span className="k-set-main">
           <span className="k-set-name">いま止める</span>
@@ -122,7 +125,7 @@ export function QuietCard({
             <Band
               tone="wait"
               title={band.title}
-              sub="メールは止まっています。受け箱にはたまります"
+              sub={`${what}は止まっています。受け箱にはたまります`}
               acts={
                 <Button variant="outlined" size="sm" onClick={onResume}>
                   止めるのをやめる

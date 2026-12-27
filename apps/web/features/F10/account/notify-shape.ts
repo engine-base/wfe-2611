@@ -130,13 +130,14 @@ export interface QuietSummary {
   tone: "on" | "off" | "warn";
   parts: readonly { text: string; strong?: boolean }[];
 }
-export function quietSummary(v: QuietValue): QuietSummary | null {
+/** what は止める物の名前（渡さなければ「メール」＝今までどおり） */
+export function quietSummary(v: QuietValue, what = "メール"): QuietSummary | null {
   if (quietInvalid(v)) return null;
   const d = quietDays(v);
   if (v.days.length === 7)
     return {
       tone: "warn",
-      parts: [{ text: "毎日一日中", strong: true }, { text: "、メールを送りません。届くのは受け箱だけになります" }],
+      parts: [{ text: "毎日一日中", strong: true }, { text: `、${what}を送りません。届くのは受け箱だけになります` }],
     };
   if (v.night && d)
     return {
@@ -146,16 +147,16 @@ export function quietSummary(v: QuietValue): QuietSummary | null {
         { text: quietRange(v), strong: true },
         { text: " と、" },
         { text: d, strong: true },
-        { text: " は一日中、メールを送りません" },
+        { text: ` は一日中、${what}を送りません` },
       ],
     };
   if (v.night)
     return {
       tone: "on",
-      parts: [{ text: "毎日 " }, { text: quietRange(v), strong: true }, { text: " は、メールを送りません" }],
+      parts: [{ text: "毎日 " }, { text: quietRange(v), strong: true }, { text: ` は、${what}を送りません` }],
     };
-  if (d) return { tone: "on", parts: [{ text: d, strong: true }, { text: " は一日中、メールを送りません" }] };
-  return { tone: "off", parts: [{ text: "いつでもメールを送ります（静かにする時間を使わない）" }] };
+  if (d) return { tone: "on", parts: [{ text: d, strong: true }, { text: ` は一日中、${what}を送りません` }] };
+  return { tone: "off", parts: [{ text: `いつでも${what}を送ります（静かにする時間を使わない）` }] };
 }
 
 /** 見本（モック）と既定の値：毎日 20:00〜翌 8:00 と、土・日 */
