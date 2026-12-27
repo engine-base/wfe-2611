@@ -1,6 +1,7 @@
 import type { V2Screen } from "@/features/V2/types";
 import { OPS_CATALOG, OPS_CATALOG_ABILITY_OPEN, OPS_CATALOG_ABILITY_RELEASE } from "./sample";
 import { OPS_CATALOG_ABILITY_BROKEN, OPS_CATALOG_EMPTY, OPS_CATALOG_RELEASE } from "./sample";
+import { OPS_CATALOG_HOOK_NEW, OPS_CATALOG_HOOKS_ON } from "./sample";
 import { OpsCatalogView } from "./views";
 
 export const SCREEN: V2Screen = {
@@ -21,8 +22,19 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "rules",
-      label: "ルール：5 行（固定の鍵・サービス台帳で変える 1 行）",
-      render: () => <OpsCatalogView {...OPS_CATALOG} tab="rules" />,
+      label: "フック（前の「ルール」のタブを作り替えた）：効いているフックだけに絞った 4 行",
+      render: () => <OpsCatalogView {...OPS_CATALOG_HOOKS_ON} />,
+    },
+    {
+      key: "hooks",
+      label:
+        "フック：5 行（何をするか＝実行させない・実行の前に人の承認が要る・決まった時間は外に出さない／かける先＝スキルごと・ワークスペースごと・全部／効いている 4・止めた 1）",
+      render: () => <OpsCatalogView {...OPS_CATALOG} tab="hooks" />,
+    },
+    {
+      key: "hook-new",
+      label: "「フックを足す」の小窓（かける先 → 何をするか → 止まった時にユーザーに出す文）",
+      render: () => <OpsCatalogView {...OPS_CATALOG_HOOK_NEW} />,
     },
     {
       key: "templates",

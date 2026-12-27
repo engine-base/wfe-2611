@@ -5,10 +5,11 @@
 import type {
   CatalogAbility,
   CatalogDuty,
+  CatalogHook,
   CatalogPlan,
-  CatalogRule,
   CatalogSkill,
   CatalogTemplate,
+  HookDraft,
   OpsCatalogViewProps,
   PlanKey,
 } from "./views";
@@ -243,24 +244,77 @@ const DUTIES: readonly CatalogDuty[] = [
   },
 ];
 
-const RULES: readonly CatalogRule[] = [
-  { id: "r1", name: "CAPTCHA は突破しない", reason: "顧客のアカウントが止められるのを防ぐ", version: "v1" },
-  { id: "r2", name: "銀行はブラウザで触らない", reason: "会計ソフトの正規の連携だけを使う", version: "v1" },
+/** フック＝仕組みで止める物（前の「ルール」の行のうち、言葉の決まりは置かず、仕組みで止める物だけを言い換えた）。全部＝48 のワークスペース */
+const QUIET_MESSAGE = "運営の決まりで止まっています（22:00〜7:00 は外に出しません）。7:00 に続きを実行します。";
+const HOOKS: readonly CatalogHook[] = [
   {
-    id: "r3",
-    name: "規約で自動の操作を禁じるサービスは操作しない",
-    reason: "サービス台帳で判定する",
-    version: "v2（12/22 に 3 サービスを足した）",
-    ledgerHref: "/ops/services",
+    id: "h1",
+    name: "「X に投稿する」は実行させない",
+    action: "block",
+    scope: "all",
+    state: "on",
+    using: 48,
+    message: "運営の決まりで止まっています（X への投稿は実行できません）。",
   },
-  { id: "r4", name: "ログイン情報を AI に渡さない", reason: "預かり先の番号だけを渡す", version: "v1" },
   {
-    id: "r5",
-    name: "外に出るものは承認を挟む",
-    reason: "メール・請求書・投稿・外部の更新",
-    version: "v1",
+    id: "h2",
+    name: "「メールを送る」は実行の前に人の承認",
+    action: "approve",
+    scope: "all",
+    state: "on",
+    using: 48,
+    message: "運営の決まりで、メールは人が承認してから送ります。承認待ちに並べました。",
+  },
+  {
+    id: "h3",
+    name: "22:00〜7:00 は外に出さない",
+    action: "quiet",
+    scope: "all",
+    state: "on",
+    using: 48,
+    message: QUIET_MESSAGE,
+  },
+  {
+    id: "h4",
+    name: "「請求書を作る」は実行させない",
+    action: "block",
+    scope: "workspace",
+    target: "山田工務店",
+    state: "on",
+    using: 1,
+    message: "運営の決まりで止まっています（このワークスペースでは、請求書を作るスキルを実行できません）。",
+  },
+  {
+    id: "h5",
+    name: "規約で禁止のサービスは実行させない",
+    action: "block",
+    scope: "skill",
+    target: "台帳に入れる",
+    state: "off",
+    using: 0,
+    message: "運営の決まりで止まっています（規約で自動の操作を禁じるサービスは操作しません）。",
   },
 ];
+
+/** 「フックを足す」の小窓に入れてある値（22:00〜7:00 は外に出さない を全部にかける所） */
+const HOOK_DRAFT: HookDraft = {
+  scope: "all",
+  target: "",
+  skills: [
+    { value: "mail-send", label: "メールを送る" },
+    { value: "invoice-new", label: "請求書を作る" },
+    { value: "ledger-add", label: "台帳に入れる" },
+    { value: "x-post", label: "X に投稿する" },
+  ],
+  workspaces: [
+    { value: "minato", label: "合同会社ミナト企画" },
+    { value: "sakura", label: "株式会社サクラ会計" },
+    { value: "yamada", label: "山田工務店" },
+  ],
+  action: "quiet",
+  hours: "22:00〜7:00",
+  message: QUIET_MESSAGE,
+};
 
 const TEMPLATES: readonly CatalogTemplate[] = [
   { id: "t1", name: "請求書（税込・内訳あり）", use: "スキル「請求書を作る」の書式", version: "v3", plans: EVERY },
@@ -341,7 +395,7 @@ export const OPS_CATALOG: OpsCatalogViewProps = {
   tab: "abilities",
   abilities: ABILITIES,
   duties: DUTIES,
-  rules: RULES,
+  hooks: HOOKS,
   templates: TEMPLATES,
   skills: SKILLS,
   plans: PLANS,
@@ -369,7 +423,13 @@ export const OPS_CATALOG_ABILITY_RELEASE: OpsCatalogViewProps = {
   release: { name: "請求書を作る", from: "v4", to: "v5", to_plans: "全部のプラン", using: 38, outward: OUTWARD },
 };
 
-/** まだ何も配っていない：運営のルールとプランの定義だけが最初から在る */
+/** フックのタブ（前の「ルール」のタブの状態 key の中身）：効いているフックだけに絞った所 */
+export const OPS_CATALOG_HOOKS_ON: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "hooks", hooksFilter: "on" };
+
+/** 「フックを足す」の小窓を開いた */
+export const OPS_CATALOG_HOOK_NEW: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "hooks", hookNew: HOOK_DRAFT };
+
+/** まだ何も配っていない：運営のフックとプランの定義だけが最初から在る */
 export const OPS_CATALOG_EMPTY: OpsCatalogViewProps = {
   ...OPS_CATALOG,
   abilities: [],

@@ -1,10 +1,12 @@
 "use client";
 // 運営：配るもの /ops/catalog（K-2011・D-027・D-037・D-026・D-076.10・D-077.5）。見た目だけ（値は props・口は呼ばない）
-//   運営が配る スキル・くり返すチケットのひな形・ルール・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。プランの定義もここで見る。
+//   運営が配る スキル・くり返すチケットのひな形・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。プランの定義もここで見る。
+//   フック＝仕組みで止める物（実行させない・実行の前に人の承認が要る・決まった時間は外に出さない）。かけるのは運営だけ。
+//   前の「ルール」のタブを作り替えた（決める人 2026-12-27：言葉のルールは置かない。表と「フックを足す」の小窓は hooks.tsx）。
 //   スキル＝利用者が自分のAIでチケットに対して実行できる事。運営が管理して配る（表と行の中身は abilities.tsx）。
 //   版を出す前には確かめの小窓（Confirm）を挟む（全部のワークスペースに効くため）。
 //   6 つの種類はどれも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。スキルも同じ表で出す
-import { Lock, Plus, Upload } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Button, Callout, Confirm } from "@/components/k";
 import { Empty, PageBody, PageHeader, Tabs } from "@/components/k";
@@ -13,14 +15,17 @@ import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { HeadActs } from "@/features/V2/head-acts";
 import { ABILITY_FILTERS, AbilityDialog, abilityColumns, PLAN_LABEL, PLAN_ORDER } from "./abilities";
 import { type CatalogAbility, type PlanKey } from "./abilities";
+import { HOOK_FILTERS, HookDialog, hookColumns, hookText } from "./hooks";
+import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { Inline, Note, Stack } from "@/features/V2/parts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 
 export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey } from "./abilities";
+export type { CatalogHook, HookAction, HookDraft, HookScope, HookState } from "./hooks";
 
-/** abilities＝スキル（自分のAIがチケットに対して実行できる事）／skills＝目標スキル（目標の立て方の型） */
-export type CatalogTab = "abilities" | "duties" | "rules" | "templates" | "skills" | "plans";
+/** abilities＝スキル（自分のAIがチケットに対して実行できる事）／hooks＝フック（仕組みで止める物）／skills＝目標スキル（目標の立て方の型） */
+export type CatalogTab = "abilities" | "duties" | "hooks" | "templates" | "skills" | "plans";
 
 export interface CatalogDuty {
   id: string;
@@ -30,14 +35,6 @@ export interface CatalogDuty {
   version: string;
   plans: readonly PlanKey[];
   using: number;
-}
-export interface CatalogRule {
-  id: string;
-  name: string;
-  reason: string;
-  version: string;
-  /** 固定でない行だけが持つ、元の台帳の道（サービス台帳） */
-  ledgerHref?: string;
 }
 export interface CatalogTemplate {
   id: string;
@@ -83,7 +80,11 @@ export interface OpsCatalogViewProps {
   onTab?: (tab: CatalogTab) => void;
   abilities: readonly CatalogAbility[];
   duties: readonly CatalogDuty[];
-  rules: readonly CatalogRule[];
+  hooks: readonly CatalogHook[];
+  /** フックの表で最初に押してある絞り込みの札（無ければ「すべて」） */
+  hooksFilter?: string;
+  /** 「フックを足す」の小窓（開いているときだけ中身を持つ） */
+  hookNew?: HookDraft | null;
   templates: readonly CatalogTemplate[];
   skills: readonly CatalogSkill[];
   plans: readonly CatalogPlan[];
@@ -103,13 +104,18 @@ export interface OpsCatalogViewProps {
   onTogglePlan?: (id: string, plan: PlanKey, on: boolean) => void;
   onReleaseConfirm?: () => void;
   onReleaseClose?: () => void;
+  onHookEdit?: (id: string) => void;
+  onHookToggle?: (id: string, on: boolean) => void;
+  onHookNewSave?: () => void;
+  onHookNewClose?: () => void;
 }
 
 const noop = () => undefined;
-/** 作れるタブと、頭のボタンの字（ルールとプランの定義は、ここでは作らない） */
+/** 作れるタブと、頭のボタンの字（プランの定義は、ここでは作らない） */
 const CREATE_LABEL: Partial<Record<CatalogTab, string>> = {
   abilities: "スキルを作る",
   duties: "くり返すチケットのひな形を作る",
+  hooks: "フックを足す",
   templates: "テンプレを作る",
   skills: "目標スキルを作る",
 };
@@ -169,6 +175,7 @@ function TablePanel<R>({
   rowKey,
   filters,
   filtersLabel,
+  filter,
   find,
   text,
 }: {
@@ -184,6 +191,8 @@ function TablePanel<R>({
   rowKey: (r: R) => string;
   filters?: readonly OpsFilter<R>[];
   filtersLabel?: string;
+  /** 最初に押してある札の key */
+  filter?: string;
   find: string;
   text: (r: R) => string;
 }) {
@@ -201,16 +210,12 @@ function TablePanel<R>({
         find={find}
         text={text}
         {...(filters ? { filters, filtersLabel: filtersLabel ?? "配るプラン" } : {})}
+        {...(filter ? { filter } : {})}
       />
       {foot ? <Callout>{foot}</Callout> : null}
     </Stack>
   );
 }
-
-const RULE_FILTERS: readonly OpsFilter<CatalogRule>[] = [
-  { key: "fixed", label: "固定", test: (r) => r.ledgerHref === undefined },
-  { key: "ledger", label: "サービス台帳で変える", test: (r) => r.ledgerHref !== undefined },
-];
 
 function dutyColumns(acts: Acts): RespColumn<CatalogDuty>[] {
   return [
@@ -222,25 +227,6 @@ function dutyColumns(acts: Acts): RespColumn<CatalogDuty>[] {
     releaseColumn(acts),
   ];
 }
-
-const RULE_COLUMNS: RespColumn<CatalogRule>[] = [
-  { key: "name", header: "ルール", card: "title", cell: (r) => r.name },
-  { key: "reason", header: "理由", cell: (r) => r.reason },
-  { key: "version", header: "版", cell: (r) => r.version },
-  {
-    key: "act",
-    header: "変え方",
-    nowrap: true,
-    cell: (r) =>
-      r.ledgerHref ? (
-        <TextLink href={r.ledgerHref}>サービス台帳で変える</TextLink>
-      ) : (
-        <Badge>
-          <Lock size={12} aria-hidden="true" /> 固定
-        </Badge>
-      ),
-  },
-];
 
 function templateColumns(acts: Acts): RespColumn<CatalogTemplate>[] {
   return [
@@ -303,6 +289,10 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
     ...(p.onOpen ? { onOpen: p.onOpen } : {}),
     ...(p.onStop ? { onStop: p.onStop } : {}),
     ...(p.onTogglePlan ? { onTogglePlan: p.onTogglePlan } : {}),
+  };
+  const hookActs: HookActs = {
+    ...(p.onHookEdit ? { onHookEdit: p.onHookEdit } : {}),
+    ...(p.onHookToggle ? { onHookToggle: p.onHookToggle } : {}),
   };
   const create = CREATE_LABEL[p.tab];
   const opened = p.openAbility ? p.abilities.find((a) => a.id === p.openAbility) : undefined;
@@ -374,21 +364,22 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                 ),
               },
               {
-                value: "rules",
-                label: `ルール ${p.rules.length}`,
+                value: "hooks",
+                label: `フック ${p.hooks.length}`,
                 panel: (
                   <TablePanel
-                    caption="運営のルール"
-                    name="rules"
-                    filters={RULE_FILTERS}
-                    filtersLabel="変え方"
-                    find="ルール・理由で探す"
-                    text={(r) => `${r.name} ${r.reason} ${r.version}`}
-                    empty="運営のルールがありません"
-                    lead="全部のワークスペースに同じく効き、誰も上書きできません。変えると全部に効くので、版と理由を残します。"
-                    foot="運営のルールは、ワークスペースのルールの画面では鍵つきで出ます（運営の札）。"
-                    columns={RULE_COLUMNS}
-                    rows={p.rules}
+                    caption="運営のフック"
+                    name="hooks"
+                    filters={HOOK_FILTERS}
+                    filtersLabel="状態"
+                    {...(p.hooksFilter ? { filter: p.hooksFilter } : {})}
+                    find="フックの名前・何をするか・かける先で探す"
+                    text={hookText}
+                    empty="まだフックをかけていません"
+                    lead="仕組みで止める物です。かけるのは運営だけで、ワークスペースの人は外せません。スキルごと・ワークスペースごと・全部 のどれかにかけます。"
+                    foot="言葉で書いた決まりは、ここには置きません。やり方・決まりの文はワークスペースがナレッジに書き、確実に止める物だけを運営がフックでかけます。止まった時は、チケットの右の詳細に「運営の決まりで止まっています」と訳が出ます。"
+                    columns={hookColumns(hookActs)}
+                    rows={p.hooks}
                     rowKey={(r) => r.id}
                   />
                 ),
@@ -460,6 +451,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
         </TabsScroll>
       </Stack>
       {opened && !p.release ? <AbilityDialog row={opened} acts={acts} onClose={p.onOpenClose} /> : null}
+      {p.hookNew ? <HookDialog draft={p.hookNew} onClose={p.onHookNewClose} onSave={p.onHookNewSave} /> : null}
       <ReleaseConfirm p={p} />
     </PageBody>
   );
