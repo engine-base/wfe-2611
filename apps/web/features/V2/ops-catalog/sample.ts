@@ -14,6 +14,11 @@ import type {
   PlanKey,
 } from "./views";
 import { PLAN_DEFS, planNames } from "@/features/V2/plans-sample";
+import { blankCreate } from "./forms";
+import type { OpsCatalogHostSamples } from "./host";
+import { blankPlanDraft, draftOfPlan } from "./plan-form";
+import { OUTWARD_CAUTION } from "./shape";
+import { UPLOAD_PICK, abilityOfRead, type UploadRead } from "./upload";
 
 const EVERY: readonly PlanKey[] = ["free", "team", "business"];
 const PAID: readonly PlanKey[] = ["team", "business"];
@@ -296,6 +301,7 @@ const HOOKS: readonly CatalogHook[] = [
 
 /** 「フックを足す」の小窓に入れてある値（22:00〜7:00 は外に出さない を全部にかける所） */
 const HOOK_DRAFT: HookDraft = {
+  name: "22:00〜7:00 は外に出さない",
   scope: "all",
   target: "",
   skills: [
@@ -371,7 +377,7 @@ export const OPS_CATALOG: OpsCatalogViewProps = {
   plansHref: "/ops/skills/plans",
 };
 
-const OUTWARD = "外に出るスキルです。新しい版でも、実行の前に人の承認を挟みます。";
+const OUTWARD = OUTWARD_CAUTION;
 
 /** スキル「メールを送る」の新しい版を配る確かめ */
 export const OPS_CATALOG_RELEASE: OpsCatalogViewProps = {
@@ -396,6 +402,94 @@ export const OPS_CATALOG_PLAN_RECOMMEND: OpsCatalogViewProps = {
   ...OPS_CATALOG,
   tab: "plans",
   recommendAsk: PLANS.find((p) => !p.recommended && p.key !== "free")?.key ?? null,
+};
+
+/** 今日（配った日・作った日に書く字）。支払いの画面の下絵と同じ 2026/12/27 */
+const TODAY = "12/27";
+
+/** アップロードで読めた中身の見本：名前が決まっていないファイルは、この新しいスキルとして読める */
+const UPLOAD_NEW: UploadRead = {
+  name: "見積の後追いをする",
+  summary: "見積を送って 3 日たった案件に、後追いの文面を作る",
+  what: "見積を送ってから 3 日たっても返事が無い案件に、後追いの文面を作ります。外に出るので、送る前に必ず人の承認を挟みます。",
+  steps: [
+    "台帳で、見積を送って 3 日たち、返事が無い案件を探す",
+    "値段を変える・納期を約束する中身は書かない（人に回す）",
+    "文面を承認カードに出し、本人が承認してから、預かったログイン情報で送る",
+  ],
+  out: "approval",
+  login: "Gmail",
+  plans: PAID,
+};
+/** mail-send.zip を入れると、もう在る「メールを送る」と同じ名前として読める */
+const UPLOAD_MAIL: UploadRead = {
+  name: "メールを送る",
+  summary: "チケットの中身から文面を作り、承認の後に本人のアドレスから送る",
+  what: "チケットの中身から宛先・件名・文面を作ります。外に出るので、送る前に必ず人の承認を挟みます。",
+  steps: [
+    "宛先はチケットか台帳に在るアドレスだけを使う",
+    "同じ相手に 1 日 3 通を超えて送らない",
+    "文面を承認カードに出し、本人が承認してから送る",
+    "送った文面と日時を、元のチケットに残す",
+  ],
+  out: "approval",
+  login: "Gmail",
+  plans: EVERY,
+};
+
+/** 入れ物だけが使う見本の値（どの状態の入口でも同じ） */
+export const OPS_CATALOG_SAMPLES: OpsCatalogHostSamples = {
+  hookDraft: HOOK_DRAFT,
+  today: TODAY,
+  upload: { reads: { "mail-send": UPLOAD_MAIL }, fallback: UPLOAD_NEW },
+};
+
+/** 「スキルをアップロード」の小窓：入れる前 */
+export const OPS_CATALOG_UPLOAD: OpsCatalogViewProps = { ...OPS_CATALOG, upload: UPLOAD_PICK };
+/** 読み込み中（この入口は読み込み中のまま止めてある） */
+export const OPS_CATALOG_UPLOAD_READING: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  upload: { ...UPLOAD_PICK, look: "reading", file: "estimate-followup.zip" },
+};
+/** 形式が合わない */
+export const OPS_CATALOG_UPLOAD_BAD: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  upload: { ...UPLOAD_PICK, look: "bad", file: "見積の後追い.docx" },
+};
+/** 同じ名前がある（新しい版として入れるか・別の名前で入れるか） */
+export const OPS_CATALOG_UPLOAD_SAME: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  upload: { ...UPLOAD_PICK, look: "same", file: "mail-send.zip", read: UPLOAD_MAIL },
+};
+/** 入った：下書きの行が 1 つ増え、その中身が開いている（ここから版を出して配る） */
+export const OPS_CATALOG_UPLOAD_DONE: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  abilities: [
+    ...ABILITIES,
+    abilityOfRead(UPLOAD_NEW, "upload-0", UPLOAD_NEW.name, "estimate-followup.zip", PLANS, TODAY),
+  ],
+  openAbility: "upload-0",
+};
+
+/** 「スキルを作る」の小窓（何も入れていない） */
+export const OPS_CATALOG_ABILITY_NEW: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  createDraft: blankCreate("abilities", PLANS),
+};
+/** スキル「メールを送る」を止める確かめ */
+export const OPS_CATALOG_ABILITY_STOP: OpsCatalogViewProps = { ...OPS_CATALOG, stopAsk: "mail-send" };
+
+/** 「プランを足す」の小窓（何も入れていない・元にするプランはいまのおすすめ） */
+export const OPS_CATALOG_PLAN_NEW: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  tab: "plans",
+  planDraft: blankPlanDraft(PLANS),
+};
+/** プランの行の「直す」の小窓（チームの名前と月の値段） */
+export const OPS_CATALOG_PLAN_EDIT: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  tab: "plans",
+  planDraft: PLANS.slice(1, 2).map(draftOfPlan)[0] ?? null,
 };
 
 /** フックのタブ（前の「ルール」のタブの状態 key の中身）：効いているフックだけに絞った所 */

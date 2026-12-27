@@ -1,49 +1,49 @@
 "use client";
-// 運営：配るもの の下絵の入れ物（K-2011）。押した結果（タブ・開いたスキル・小窓）を持ち、OpsCatalogView に値と口を渡すだけ。
-//   プランのおすすめ（1 つだけ）もここで持つ：行の「おすすめにする」→ 確かめの小窓 → 決めると札が移り、前のおすすめは外れる。
-//   状態 key ごとの入口（?state=…）は、この入れ物の最初の値を変えた物。口は呼ばない（保存・配るは小窓を閉じるだけ）
+// 運営：配るもの の下絵の入れ物（K-2011）。押した結果を持ち、OpsCatalogView に値と口を渡すだけ（views は描くだけ・口は呼ばない）。
+//   持つ物は 4 つに分けてある：表の行と行の操作（use-rows.ts）／「作る」とフックの小窓（use-forms.ts）／スキルのアップロード（use-upload.ts）／
+//   プランの定義（use-plan-edit.ts＝下見の間だけの置き場に書き、支払いの画面の下絵が同じ値を読む）。タブはここで持つ。
+//   状態 key ごとの入口（?state=…）は、この入れ物の最初の値を変えた物（開いた所から先は、押して進める）
 import { useState } from "react";
 import type { HookDraft } from "./hooks";
-import { withRecommended } from "./plans";
-import { OpsCatalogView, type CatalogTab, type OpsCatalogViewProps, type ReleaseDraft } from "./views";
+import { useCatalogForms } from "./use-forms";
+import { useCatalogPlans } from "./use-plan-edit";
+import { useCatalogRows } from "./use-rows";
+import { useCatalogUpload, type UploadSamples } from "./use-upload";
+import { OpsCatalogView, type CatalogTab, type OpsCatalogViewProps } from "./views";
 
-export interface OpsCatalogHostProps extends OpsCatalogViewProps {
+/** 入れ物だけが使う見本の値（どの状態の入口でも同じ） */
+export interface OpsCatalogHostSamples {
   /** 「フックを足す」を押した時に開く小窓の最初の中身 */
-  hookDraft?: HookDraft | null;
+  hookDraft: HookDraft | null;
+  /** 配った日・作った日に書く字（「12/27」） */
+  today: string;
+  /** アップロードで読めた中身の見本 */
+  upload: UploadSamples;
 }
 
-export function OpsCatalogHost(p: OpsCatalogHostProps) {
-  const [tab, setTab] = useState<CatalogTab>(p.tab);
-  const [opened, setOpened] = useState<string | null>(p.openAbility ?? null);
-  const [hookNew, setHookNew] = useState<HookDraft | null>(p.hookNew ?? null);
-  const [release, setRelease] = useState<ReleaseDraft | null>(p.release ?? null);
-  const [recommended, setRecommended] = useState<string | null>(p.plans.find((x) => x.recommended)?.key ?? null);
-  const [recommendAsk, setRecommendAsk] = useState<string | null>(p.recommendAsk ?? null);
+export interface OpsCatalogHostProps {
+  /** 最初の値（状態の入口ごと） */
+  init: OpsCatalogViewProps;
+  samples: OpsCatalogHostSamples;
+}
+
+export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
+  const [tab, setTab] = useState<CatalogTab>(init.tab);
+  const plans = useCatalogPlans(init);
+  const places = plans.plans.reduce((sum, p) => sum + p.places, 0);
+  const rows = useCatalogRows(init, plans.plans, samples.today, places);
+  const forms = useCatalogForms(init, samples.hookDraft, rows, plans.plans, samples.today, places);
+  const upload = useCatalogUpload(init, samples.upload, rows, plans.plans, samples.today);
   return (
     <OpsCatalogView
-      {...p}
+      {...init}
+      {...rows.props}
+      {...forms.props}
+      {...upload}
+      {...plans.props}
       tab={tab}
       onTab={setTab}
-      openAbility={opened}
-      onOpen={setOpened}
-      onOpenClose={() => setOpened(null)}
-      hookNew={hookNew}
-      onCreate={(t) => {
-        if (t === "hooks" && p.hookDraft) setHookNew(p.hookDraft);
-      }}
-      onHookNewSave={() => setHookNew(null)}
-      onHookNewClose={() => setHookNew(null)}
-      release={release}
-      onReleaseConfirm={() => setRelease(null)}
-      onReleaseClose={() => setRelease(null)}
-      plans={withRecommended(p.plans, recommended)}
-      recommendAsk={recommendAsk}
-      onRecommend={setRecommendAsk}
-      onRecommendConfirm={() => {
-        setRecommended(recommendAsk);
-        setRecommendAsk(null);
-      }}
-      onRecommendClose={() => setRecommendAsk(null)}
+      onCreate={(t) => (t === "plans" ? plans.add() : forms.create(t))}
     />
   );
 }

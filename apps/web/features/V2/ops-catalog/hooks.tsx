@@ -3,12 +3,15 @@
 //   フック＝仕組みで止める物。かけるのは運営だけ（決める人 2026-12-27：言葉で書いたルールは守られる保証が無い。
 //   やり方・決まりの文はワークスペースがナレッジに書き、確実に止める物は運営がフックをかける）。
 //   前の「ルール」のタブを作り替えた物（タブの数は増やさない）。表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。
-//   「フックを足す」は小窓（Dialog）：かける先 → 何をするか → 止まった時にユーザーに出す文
-import { Ban, Pencil, Play } from "lucide-react";
-import { Button, Dialog, Radio, RadioGroup, Select, TextArea, TextField, type BadgeTone } from "@/components/k";
+//   「フックを足す」と行の「直す」は小窓（Dialog）：フックの名前 → かける先 → 何をするか → 止まった時にユーザーに出す文。
+//   行の「止める」「効かせる」は、その場で状態が替わる（入れ物 host.tsx が行を持つ）
+import { Ban, Play } from "lucide-react";
+import { Button, Radio, RadioGroup, Select, TextArea, TextField, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { type OpsFilter } from "@/features/V2/ops-list";
 import { Inline, Note, Stack, ToneBadge } from "@/features/V2/parts";
+import { FormDialog } from "./form-dialog";
+import { EditButton } from "./row-acts";
 
 /** 何をするか：block＝実行させない／approve＝実行の前に人の承認が要る／quiet＝決まった時間は外に出さない */
 export type HookAction = "block" | "approve" | "quiet";
@@ -31,8 +34,12 @@ export interface CatalogHook {
   message: string;
 }
 
-/** 「フックを足す」の小窓の中身 */
+/** 「フックを足す」「直す」の小窓の中身 */
 export interface HookDraft {
+  /** 直しているフックの id（足す時は持たない） */
+  id?: string;
+  /** フックの名前（表の 1 列目に出る） */
+  name: string;
   scope: HookScope;
   /** かける先に選んであるスキル・ワークスペース（全部なら空） */
   target: string;
@@ -44,12 +51,13 @@ export interface HookDraft {
   message: string;
 }
 
+/** 小窓の欄ごとの誤り（欄の下に出す字） */
+export type HookDraftErrors = Partial<Record<"name" | "target" | "hours" | "message", string>>;
+
 export interface HookActs {
   onHookEdit?: (id: string) => void;
   onHookToggle?: (id: string, on: boolean) => void;
 }
-
-const noop = () => undefined;
 
 const ACTION: Record<HookAction, { label: string; tone: BadgeTone; hint: string }> = {
   block: { label: "実行させない", tone: "danger", hint: "かける先では、このスキルを実行できません" },
@@ -106,15 +114,7 @@ export function hookColumns(acts: HookActs): RespColumn<CatalogHook>[] {
       card: "action",
       cell: (r) => (
         <Inline>
-          <Button
-            size="sm"
-            variant="outlined"
-            icon={<Pencil size={14} />}
-            aria-label={`${r.name} を直す`}
-            onClick={() => acts.onHookEdit?.(r.id)}
-          >
-            直す
-          </Button>
+          <EditButton label={`${r.name} を直す`} onClick={() => acts.onHookEdit?.(r.id)} />
           {r.state === "on" ? (
             <Button
               size="sm"
@@ -142,36 +142,47 @@ export function hookColumns(acts: HookActs): RespColumn<CatalogHook>[] {
   ];
 }
 
-/** 「フックを足す」の小窓：かける先（スキル／ワークスペース／全部）→ 何をするか（3 つから選ぶ）→ 止まった時にユーザーに出す文 */
+/** 「フックを足す」「直す」の小窓：フックの名前 → かける先（スキル／ワークスペース／全部）→ 何をするか（3 つから選ぶ）→ 止まった時にユーザーに出す文。
+ *  値は入れ物が持つ（選び直すと、かける先の欄・時間の欄がその場で替わる）。誤りは欄の下 */
 export function HookDialog({
   draft,
+  errors,
+  onChange,
   onClose,
   onSave,
 }: {
   draft: HookDraft;
+  errors?: HookDraftErrors | undefined;
+  onChange?: ((next: HookDraft) => void) | undefined;
   onClose: (() => void) | undefined;
   onSave: (() => void) | undefined;
 }) {
+  const set = (part: Partial<HookDraft>): void => onChange?.({ ...draft, ...part });
+  const editing = draft.id !== undefined;
   return (
-    <Dialog
-      open
-      size="connect"
-      title="フックを足す"
+    <FormDialog
+      wide
+      title={editing ? "フックを直す" : "フックを足す"}
       subtitle="仕組みで止めます。かけた時から、かける先の全部の人のAIに効きます"
-      onOpenChange={(o) => {
-        if (!o) onClose?.();
-      }}
-      actions={
-        <>
-          <Button variant="outlined" onClick={onClose ?? noop}>
-            やめる
-          </Button>
-          <Button onClick={onSave ?? noop}>フックをかける</Button>
-        </>
-      }
+      saveLabel={editing ? "直したフックをかける" : "フックをかける"}
+      onSave={onSave}
+      onClose={onClose}
     >
       <Stack>
-        <RadioGroup legend="かける先" name="hook-scope" defaultValue={draft.scope}>
+        <TextField
+          label="フックの名前"
+          name="hook-name"
+          required
+          value={draft.name}
+          error={errors?.name}
+          onChange={(e) => set({ name: e.target.value })}
+        />
+        <RadioGroup
+          legend="かける先"
+          name="hook-scope"
+          value={draft.scope}
+          onValueChange={(v) => set({ scope: SCOPE_ORDER.find((s) => s === v) ?? "all", target: "" })}
+        >
           {SCOPE_ORDER.map((s) => (
             <Radio key={s} value={s} description={SCOPE[s].hint}>
               {SCOPE[s].label}
@@ -184,7 +195,9 @@ export function HookDialog({
             name="hook-skill"
             required
             options={[...draft.skills]}
-            defaultValue={draft.target}
+            value={draft.target === "" ? null : draft.target}
+            error={errors?.target}
+            onValueChange={(v) => set({ target: v ?? "" })}
           />
         ) : null}
         {draft.scope === "workspace" ? (
@@ -193,10 +206,17 @@ export function HookDialog({
             name="hook-workspace"
             required
             options={[...draft.workspaces]}
-            defaultValue={draft.target}
+            value={draft.target === "" ? null : draft.target}
+            error={errors?.target}
+            onValueChange={(v) => set({ target: v ?? "" })}
           />
         ) : null}
-        <RadioGroup legend="何をするか" name="hook-action" defaultValue={draft.action}>
+        <RadioGroup
+          legend="何をするか"
+          name="hook-action"
+          value={draft.action}
+          onValueChange={(v) => set({ action: ACTION_ORDER.find((a) => a === v) ?? "block" })}
+        >
           {ACTION_ORDER.map((a) => (
             <Radio key={a} value={a} description={ACTION[a].hint}>
               {ACTION[a].label}
@@ -204,13 +224,27 @@ export function HookDialog({
           ))}
         </RadioGroup>
         {draft.action === "quiet" ? (
-          <TextField label="外に出さない時間" name="hook-hours" required defaultValue={draft.hours} />
+          <TextField
+            label="外に出さない時間"
+            name="hook-hours"
+            required
+            value={draft.hours}
+            error={errors?.hours}
+            onChange={(e) => set({ hours: e.target.value })}
+          />
         ) : null}
-        <TextArea label="止まった時にユーザーに出す文" name="hook-message" required defaultValue={draft.message} />
+        <TextArea
+          label="止まった時にユーザーに出す文"
+          name="hook-message"
+          required
+          value={draft.message}
+          error={errors?.message}
+          onChange={(e) => set({ message: e.target.value })}
+        />
         <Note>
           この文は、止まったチケットの右の詳細に「運営の決まりで止まっています」の知らせとして出ます。ワークスペースの人は、フックを外せません。
         </Note>
       </Stack>
-    </Dialog>
+    </FormDialog>
   );
 }

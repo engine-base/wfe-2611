@@ -52,6 +52,8 @@ export interface CatalogAbility {
   /** 使うのに要るログイン情報の名前（「Gmail」など。利用者が預けた物で自分のAIが操作する）。要らなければ持たない */
   login?: string;
   using: number;
+  /** アップロードした新しい版の下書き（「v7」）。まだ配っていない間だけ持つ（いまの版は配ったまま） */
+  pending?: string;
   body: AbilityBody;
 }
 
@@ -90,6 +92,11 @@ function LoginBadge() {
   return <Badge tone="warning">ログイン情報が要る</Badge>;
 }
 
+/** いまの版と状態の字（「v6 ・ 12/20 ・ 配っている」） */
+export const abilityNow = (r: CatalogAbility): string => `${r.version} ・ ${STATE[r.state].label}`;
+/** 次に出す版の字（「v7」） */
+export const abilityNext = (r: CatalogAbility): string => `v${Number(/v(\d+)/.exec(r.version)?.[1] ?? "0") + 1}`;
+
 /** 探す欄で当てる字 */
 export const abilityText = (r: CatalogAbility): string =>
   `${r.name} ${r.summary} ${r.version} ${r.login ? `${r.login} ログイン情報が要る` : ""}`;
@@ -114,7 +121,20 @@ export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): Re
         </Inline>
       ),
     },
-    { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
+    {
+      key: "version",
+      header: "版",
+      nowrap: true,
+      cell: (r) =>
+        r.pending ? (
+          <Inline>
+            {r.version}
+            <Badge tone="neutral">{`${r.pending} の下書き`}</Badge>
+          </Inline>
+        ) : (
+          r.version
+        ),
+    },
     { key: "state", header: "状態", nowrap: true, cell: (r) => <StateBadge of={r.state} /> },
     // 配るプランは「プランの定義」のタブで変える。ここは今の配り先を字で見せるだけ
     {
@@ -160,7 +180,7 @@ export function AbilityDialog({
     <Dialog
       open
       title={row.name}
-      target={`${row.version} ・ ${STATE[row.state].label} ・ 外に出る：${OUT[row.out].label}`}
+      target={`${abilityNow(row)}${row.pending ? ` ・ ${row.pending} の下書きあり` : ""} ・ 外に出る：${OUT[row.out].label}`}
       onOpenChange={(o) => {
         if (!o) onClose?.();
       }}
@@ -180,7 +200,7 @@ export function AbilityDialog({
             </Button>
           ) : (
             <Button icon={<Upload size={14} />} onClick={() => acts.onRelease?.(row.id)}>
-              新しい版を配る
+              {row.state === "draft" ? "版を出して配る" : row.pending ? `${row.pending} を配る` : "新しい版を配る"}
             </Button>
           )}
         </>

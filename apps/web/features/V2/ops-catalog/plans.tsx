@@ -3,12 +3,16 @@
 //   プランの並びは、支払いの画面と同じ 1 つの見本（features/V2/plans-sample.ts）から来る。
 //   おすすめ（決める人 2026-12-27）：運営がおすすめにできるプランは 1 つだけ。行に札「おすすめ」、行の操作に「おすすめにする」。
 //   選ぶ前に確かめの小窓を挟む（全部のワークスペースの支払いの画面に効くため）。選ぶと前のおすすめは外れる
+//   プランを足す・直す（決める人 2026-12-27）：頭の「プランを足す」と行の「直す」は小窓（PlanDialog）。足す＝名前・月の値段・上限・配るもの／直す＝名前と月の値段
 import { Star } from "lucide-react";
-import { Badge, Button, Confirm } from "@/components/k";
+import { Badge, Button, Confirm, Select, TextField } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
-import { Inline, Note } from "@/features/V2/parts";
+import { Inline, Note, Stack } from "@/features/V2/parts";
 import { type PlanDef } from "@/features/V2/plans-sample";
 import { type PlanKey } from "./abilities";
+import { FormDialog } from "./form-dialog";
+import { type PlanDraft, type PlanDraftErrors } from "./plan-form";
+import { EditButton } from "./row-acts";
 
 /** プランの 1 行。形は見本（features/V2/plans-sample.ts の PlanDef）と同じ 1 つ：鍵・名前・値段・上限・配るもの・おすすめの印（真は 1 行だけ） */
 export type CatalogPlan = PlanDef;
@@ -18,8 +22,15 @@ export function withRecommended(plans: readonly CatalogPlan[], key: PlanKey | nu
   return plans.map((p) => ({ ...p, recommended: p.key === key }));
 }
 
-/** プランの定義の表の列。onRecommend＝行の「おすすめにする」を押したとき（確かめの小窓を開く） */
-export function planColumns(onRecommend: ((key: PlanKey) => void) | undefined): RespColumn<CatalogPlan>[] {
+export interface PlanActs {
+  /** 行の「おすすめにする」を押したとき（確かめの小窓を開く） */
+  onRecommend?: ((key: PlanKey) => void) | undefined;
+  /** 行の「直す」を押したとき（名前と月の値段を直す小窓を開く） */
+  onPlanEdit?: ((key: PlanKey) => void) | undefined;
+}
+
+/** プランの定義の表の列 */
+export function planColumns(acts: PlanActs): RespColumn<CatalogPlan>[] {
   return [
     {
       key: "plan",
@@ -44,20 +55,24 @@ export function planColumns(onRecommend: ((key: PlanKey) => void) | undefined): 
       key: "act",
       header: "操作",
       card: "action",
-      cell: (r) =>
-        r.recommended ? (
-          <Note>いまのおすすめ</Note>
-        ) : (
-          <Button
-            size="sm"
-            variant="outlined"
-            icon={<Star size={14} />}
-            aria-label={`${r.name} をおすすめにする`}
-            onClick={() => onRecommend?.(r.key)}
-          >
-            おすすめにする
-          </Button>
-        ),
+      cell: (r) => (
+        <Inline>
+          <EditButton label={`${r.name} の名前と値段を直す`} onClick={() => acts.onPlanEdit?.(r.key)} />
+          {r.recommended ? (
+            <Note>いまのおすすめ</Note>
+          ) : (
+            <Button
+              size="sm"
+              variant="outlined"
+              icon={<Star size={14} />}
+              aria-label={`${r.name} をおすすめにする`}
+              onClick={() => acts.onRecommend?.(r.key)}
+            >
+              おすすめにする
+            </Button>
+          )}
+        </Inline>
+      ),
     },
   ];
 }
@@ -97,5 +112,67 @@ export function RecommendConfirm({
       }}
       onConfirm={onConfirm ?? (() => undefined)}
     />
+  );
+}
+
+/** 「プランを足す」「直す」の小窓。足す＝名前・月の値段・上限（人数・くり返すチケット・自分で動く回数）・配るもの（元にするプランと同じ）／直す＝名前と月の値段。
+ *  値は入れ物が持つ。誤りは欄の下。決めると、表と「支払い方法を登録する」画面のプランの並びがそのまま替わる */
+export function PlanDialog({
+  draft,
+  errors,
+  plans,
+  onChange,
+  onSave,
+  onClose,
+}: {
+  draft: PlanDraft;
+  errors?: PlanDraftErrors | undefined;
+  plans: readonly CatalogPlan[];
+  onChange?: ((next: PlanDraft) => void) | undefined;
+  onSave: (() => void) | undefined;
+  onClose: (() => void) | undefined;
+}) {
+  const adding = draft.key === null;
+  const bind = (field: "name" | "price" | "people" | "duties" | "runs") => ({
+    name: `plan-${field}`,
+    value: draft[field],
+    error: errors?.[field],
+    onChange: (e: { target: { value: string } }) => onChange?.({ ...draft, [field]: e.target.value }),
+  });
+  return (
+    <FormDialog
+      title={adding ? "プランを足す" : "プランを直す"}
+      subtitle={
+        adding
+          ? "足したプランは、支払い方法を登録する画面のプランの並びに出ます"
+          : "直した名前と値段は、支払い方法を登録する画面にそのまま出ます"
+      }
+      saveLabel={adding ? "プランを足す" : "直したプランを保存する"}
+      onSave={onSave}
+      onClose={onClose}
+    >
+      <Stack>
+        <TextField label="プランの名前" required {...bind("name")} />
+        <TextField label="月の値段" hint="税別・円" required inputMode="numeric" {...bind("price")} />
+        {adding ? (
+          <>
+            <TextField label="人数の上限" hint="人" required inputMode="numeric" {...bind("people")} />
+            <TextField label="くり返すチケットの上限" hint="空なら上限なし" inputMode="numeric" {...bind("duties")} />
+            <TextField label="自分で動く回数の上限" hint="1 日・回" required inputMode="numeric" {...bind("runs")} />
+            <Select
+              label="配るもの"
+              name="plan-base"
+              required
+              description="選んだプランと同じスキル・テンプレ・目標スキルを配ります"
+              options={plans.map((p) => ({ value: p.key, label: `${p.name} と同じ` }))}
+              value={draft.base === "" ? null : draft.base}
+              onValueChange={(v) => onChange?.({ ...draft, base: v ?? "" })}
+            />
+          </>
+        ) : (
+          <Note>上限と配るものは、ここでは変えません（いま契約しているワークスペースに効くため）。</Note>
+        )}
+      </Stack>
+    </FormDialog>
   );
 }

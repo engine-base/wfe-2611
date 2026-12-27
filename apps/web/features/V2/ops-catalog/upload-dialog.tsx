@@ -1,0 +1,128 @@
+"use client";
+// 運営：配るもの の「スキルをアップロード」の小窓（K-2011）。見た目だけ（値と口は props だけ・ファイルの中は読まない）。
+//   見え方：入れる前（受ける形式の説明とファイルを選ぶ）／読み込み中／形式が合わない（選び直せる）／同じ名前がある（新しい版として入れるか・別の名前で入れるか）。
+//   入った後は小窓を閉じて下書きの行が増え、その行の中身（説明・手順・外に出るか・要るログイン情報）が開く。そこから版を出して配る
+import { useRef } from "react";
+import { FileUp } from "lucide-react";
+import { Button, Callout, Loading, Radio, RadioGroup, TextField } from "@/components/k";
+import { Note, Stack, Text } from "@/features/V2/parts";
+import { FormDialog } from "./form-dialog";
+import { SKILL_PACKAGE_EXT, type UploadHow, type UploadState } from "./upload";
+
+export interface UploadDialogProps {
+  state: UploadState;
+  /** 同じ名前が在った時の、いま在るスキルの版と状態の字（「v6 ・ 12/20 ・ 配っている」） */
+  sameNow?: string | undefined;
+  /** 新しい版として入れる時の版の字（「v7」） */
+  sameNext?: string | undefined;
+  /** ファイルを選んだ時（ファイルの名前だけを渡す） */
+  onPick?: ((file: string) => void) | undefined;
+  onHow?: ((how: UploadHow) => void) | undefined;
+  onRename?: ((name: string) => void) | undefined;
+  /** 同じ名前が在った時の「下書きに入れる」 */
+  onSameSave?: (() => void) | undefined;
+  onClose: (() => void) | undefined;
+}
+
+/** ファイルを選ぶボタン（隠した input を開く。受けるのは圧縮ファイル 1 つ） */
+function PickButton({ label, onPick }: { label: string; onPick: UploadDialogProps["onPick"] }) {
+  const picker = useRef<HTMLInputElement>(null);
+  return (
+    <div>
+      <Button variant="outlined" icon={<FileUp size={14} />} onClick={() => picker.current?.click()}>
+        {label}
+      </Button>
+      <input
+        ref={picker}
+        type="file"
+        accept={SKILL_PACKAGE_EXT}
+        hidden
+        aria-label="スキルのファイル"
+        onChange={(e) => {
+          const file = e.target.files?.[0]?.name;
+          e.target.value = "";
+          if (file) onPick?.(file);
+        }}
+      />
+    </div>
+  );
+}
+
+const FORMAT = `スキルのフォルダ（SKILL.md・references・evals/scenarios.json）をまとめた圧縮ファイル（${SKILL_PACKAGE_EXT}）を 1 つ入れます。`;
+
+function Same({ p }: { p: UploadDialogProps }) {
+  const s = p.state;
+  return (
+    <Stack>
+      <Callout tone="warn" title={`「${s.read?.name ?? ""}」は、もう在ります`}>
+        {`いま在るスキル：${p.sameNow ?? ""}。${s.file} をどちらの形で入れるかを選びます。`}
+      </Callout>
+      <RadioGroup
+        legend="入れ方"
+        name="upload-how"
+        value={s.how}
+        onValueChange={(v) => p.onHow?.(v === "rename" ? "rename" : "version")}
+      >
+        <Radio
+          value="version"
+          description="いまの版は配ったまま、下書きとして入ります。版を出すまで、利用者の側は変わりません"
+        >
+          {`新しい版（${p.sameNext ?? ""}）として入れる`}
+        </Radio>
+        <Radio value="rename" description="別のスキルとして、下書きの行が 1 つ増えます">
+          別の名前で入れる
+        </Radio>
+      </RadioGroup>
+      {s.how === "rename" ? (
+        <TextField
+          label="スキルの名前"
+          name="upload-rename"
+          required
+          value={s.rename}
+          error={s.renameError}
+          onChange={(e) => p.onRename?.(e.target.value)}
+        />
+      ) : null}
+    </Stack>
+  );
+}
+
+export function UploadDialog(p: UploadDialogProps) {
+  const s = p.state;
+  const same = s.look === "same";
+  return (
+    <FormDialog
+      title="スキルをアップロード"
+      subtitle="入れた物は下書きになります。中身を確かめてから、版を出して配ります"
+      busy={s.look === "reading"}
+      {...(same ? { saveLabel: "下書きに入れる", onSave: p.onSameSave } : {})}
+      onClose={p.onClose}
+    >
+      {s.look === "pick" ? (
+        <Stack>
+          <Text>{FORMAT}</Text>
+          <PickButton label="ファイルを選ぶ" onPick={p.onPick} />
+          <Note>
+            入れると、説明・手順・外に出るか・要るログイン情報を読み取って下書きの行にします。ログイン情報そのもの・会社名・個人名が入っている一式は受け取りません。
+          </Note>
+        </Stack>
+      ) : null}
+      {s.look === "reading" ? (
+        <Stack>
+          <Text>{`${s.file} を読み込んでいます…`}</Text>
+          <Loading place="box" label="スキルのファイルを読み込んでいます…" />
+        </Stack>
+      ) : null}
+      {s.look === "bad" ? (
+        <Stack>
+          <Callout tone="danger" title="この形式は受け取れません">
+            {`${s.file} は、スキルの圧縮ファイル（${SKILL_PACKAGE_EXT}）ではありません。`}
+          </Callout>
+          <Text>{FORMAT}</Text>
+          <PickButton label="別のファイルを選ぶ" onPick={p.onPick} />
+        </Stack>
+      ) : null}
+      {same ? <Same p={p} /> : null}
+    </FormDialog>
+  );
+}
