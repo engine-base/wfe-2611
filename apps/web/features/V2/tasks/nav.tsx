@@ -1,5 +1,6 @@
 // タスクの画面の上の小さい道しるべ（K-2001）：一覧・詰まっている・引き継げる仕事・行き先のないタスク の件数。見出しのすぐ下に置き、流しても動かない
 import { Row, TextLink } from "@/components/k";
+import { mockHref } from "@/features/V2/soon";
 
 /** 画面の見出し（h1）の id */
 export const TITLE_ID = "tasks-title";
@@ -13,10 +14,10 @@ export interface TasksNavData {
 
 export function TasksNav({ nav }: { nav: TasksNavData }) {
   const items = [
-    { key: "all", label: "一覧", href: "/tasks" },
-    { key: "blocked", label: `詰まっている ${nav.blocked}`, href: "/tasks?show=blocked" },
-    { key: "pool", label: `引き継げる仕事 ${nav.pool}`, href: "/tasks?show=pool" },
-    { key: "orphan", label: `行き先のないタスク ${nav.orphan}`, href: "/tasks?show=orphan" },
+    { key: "all", label: "一覧", href: mockHref("tasks") },
+    { key: "blocked", label: `詰まっている ${nav.blocked}`, href: mockHref("tasks", "blocked") },
+    { key: "pool", label: `引き継げる仕事 ${nav.pool}`, href: mockHref("tasks", "pool") },
+    { key: "orphan", label: `行き先のないタスク ${nav.orphan}`, href: mockHref("tasks", "orphan") },
   ] as const;
   return (
     <nav aria-label="タスクの見方">

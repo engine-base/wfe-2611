@@ -3,10 +3,11 @@
 //   まだ 1 件も無い・はじめの設定の前・見られない。見た目だけ（口を呼ばない）。仮の値は sample-more.ts・sample-day.ts。
 //   詰まっている・引き継げる仕事・行き先のないタスク・担当者の見え方は、リストと同じ表（list.tsx の TaskTable）と同じ検索条件の帯（共通の ListBand・絞り方は filter.tsx）で出す
 import { ListTodo, Plus, Sunrise } from "lucide-react";
-import { Badge, Button, Empty, NoAccess } from "@/components/k";
+import { Badge, Empty, NoAccess } from "@/components/k";
 import { PageBody, PageHeader, Section, TextLink } from "@/components/k";
 import { Card, Item, List, Note, Stack } from "@/features/V2/parts";
 import { ListBand } from "@/features/V2/list-table";
+import { mockHref } from "@/features/V2/soon";
 import { narrowRows, taskBand, useTaskFilter, type TaskPickData } from "./filter";
 import { TaskTable } from "./list";
 import { TITLE_ID, TasksNav, type TasksNavData } from "./nav";
@@ -84,7 +85,12 @@ export function TasksEmptyView({ body }: { body: string }) {
       <Empty
         title="まだタスクがありません"
         icon={<ListTodo aria-hidden="true" size={24} />}
-        action={<Button icon={<Plus aria-hidden="true" size={16} />}>タスクを足す</Button>}
+        action={
+          <a className="k-btn" data-variant="primary" data-size="md" href={mockHref("tasks", "add")}>
+            <Plus aria-hidden="true" size={16} />
+            タスクを足す
+          </a>
+        }
       >
         {body}
       </Empty>
@@ -145,7 +151,7 @@ export function TasksDigestView(p: TasksDigestViewProps) {
         id={TITLE_ID}
         title="タスク"
         sub="昨日の会話から覚えたことを確かめます"
-        actions={<TextLink href="/tasks">タスクの一覧へ戻る</TextLink>}
+        actions={<TextLink href={mockHref("tasks")}>タスクの一覧へ戻る</TextLink>}
       />
       <div className="k-v2task-first">
         <Section title="昨日の会話から覚えたこと">

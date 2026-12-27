@@ -22,6 +22,8 @@ import { DayAfter, DayHead, DayTop, type TaskDayParts } from "./day";
 import { TaskDetail } from "./detail";
 import { narrowGroups, taskBand, useTaskFilter } from "./filter";
 import { TaskGroupBody, type TaskDayData } from "./list";
+import { soon } from "@/features/V2/soon";
+import { useTaskAct } from "./act";
 import { TITLE_ID, TasksNav, type TasksNavData } from "./nav";
 import { AiBox } from "./rows";
 import { type AiSayData, type TaskDetailData } from "./rows";
@@ -91,18 +93,26 @@ export interface TasksViewProps {
   finished?: { text: string; ai: AiSayData };
   add?: TaskAddData;
   handover?: TaskHandoverData;
+  /** 小窓（足す・引き継いでもらう）を閉じる（×・Esc・外を押した時） */
+  onClose?: () => void;
 }
 
-function AddDialog({ aiName, a }: { aiName: string; a: TaskAddData }) {
+function AddDialog({ aiName, a, onClose }: { aiName: string; a: TaskAddData; onClose?: () => void }) {
+  const act = useTaskAct();
   return (
     <Dialog
       open
+      onOpenChange={(o) => {
+        if (!o) onClose?.();
+      }}
       title="タスクを足す"
       subtitle="必ず目標か自主目標に紐づけます"
       actions={
         <>
-          <Button variant="outlined">{`${aiName}にやらせる`}</Button>
-          <Button>足す</Button>
+          <Button variant="outlined" onClick={act ? () => act(`${aiName}にやらせる`) : undefined}>
+            {`${aiName}にやらせる`}
+          </Button>
+          <Button onClick={act ? () => act("足す") : undefined}>足す</Button>
         </>
       }
     >
@@ -127,18 +137,24 @@ function AddDialog({ aiName, a }: { aiName: string; a: TaskAddData }) {
   );
 }
 
-function HandoverDialog({ h }: { h: TaskHandoverData }) {
+function HandoverDialog({ h, onClose }: { h: TaskHandoverData; onClose?: () => void }) {
+  const act = useTaskAct();
   return (
     <Dialog
       open
+      onOpenChange={(o) => {
+        if (!o) onClose?.();
+      }}
       size="connect"
       title="引き継いでもらう"
       subtitle="誰の目標かは変わりません。実績は元の人の目標に積みます"
       target={h.target}
       actions={
         <>
-          <Button variant="outlined">担当だけ変える（指示）</Button>
-          <Button>引き継いでもらう</Button>
+          <Button variant="outlined" onClick={act ? () => act("担当だけ変える（指示）") : undefined}>
+            担当だけ変える（指示）
+          </Button>
+          <Button onClick={act ? () => act("引き継いでもらう") : undefined}>引き継いでもらう</Button>
         </>
       }
     >
@@ -157,17 +173,25 @@ function HandoverDialog({ h }: { h: TaskHandoverData }) {
   );
 }
 
-/** 見出しの右の押す物：日中＝足す／朝＝今日を確定する／夕方＝1 件ずつ・案どおりに整理する */
-function headActions(mode: TasksViewProps["mode"], aiName: string) {
-  if (mode === "morning") return <Button>今日を確定する</Button>;
+/** 見出しの右の押す物：日中＝足す／朝＝今日を確定する／夕方＝1 件ずつ・案どおりに整理する。押された字は受け口（act.tsx）へ渡す */
+function HeadActions({ mode, aiName }: { mode: TasksViewProps["mode"]; aiName: string }) {
+  const act = useTaskAct();
+  const on = (label: string) => (act ? () => act(label) : undefined);
+  if (mode === "morning") return <Button onClick={on("今日を確定する")}>今日を確定する</Button>;
   if (mode === "evening")
     return (
       <>
-        <Button variant="outlined">1 件ずつ</Button>
-        <Button>{`${aiName}の案どおりに整理する`}</Button>
+        <Button variant="outlined" onClick={on("1 件ずつ")}>
+          1 件ずつ
+        </Button>
+        <Button onClick={on(`${aiName}の案どおりに整理する`)}>{`${aiName}の案どおりに整理する`}</Button>
       </>
     );
-  return <Button icon={<Plus aria-hidden="true" size={16} />}>タスクを足す</Button>;
+  return (
+    <Button icon={<Plus aria-hidden="true" size={16} />} onClick={on("タスクを足す")}>
+      タスクを足す
+    </Button>
+  );
 }
 
 /** 選んだ行に、行を押して中身を開く先を付ける */
@@ -251,6 +275,7 @@ function ListPanel({ p }: { p: TasksViewProps }) {
 
 /** タスク（リスト／カンバン／ガント）。小窓（足す・引き継いでもらう）は開いた形を props で渡す */
 export function TasksView(p: TasksViewProps) {
+  const act = useTaskAct();
   const list = (
     <div className="k-fixed">
       <ListPanel p={p} />
@@ -265,7 +290,7 @@ export function TasksView(p: TasksViewProps) {
             <Button variant="outlined" size="sm" aria-pressed="true">
               状態
             </Button>
-            <Button variant="ghost" size="sm" aria-pressed="false">
+            <Button variant="ghost" size="sm" aria-pressed="false" {...soon("担当ごとの列")}>
               担当
             </Button>
           </>
@@ -290,7 +315,7 @@ export function TasksView(p: TasksViewProps) {
         id={TITLE_ID}
         title="タスク"
         sub="人と AI の分を同じ一覧で片づけます。どのタスクも目標に紐づきます"
-        actions={headActions(p.mode, p.aiName)}
+        actions={<HeadActions mode={p.mode} aiName={p.aiName} />}
       />
       <div className="k-v2task-top">
         <TasksNav nav={p.nav} />
@@ -304,7 +329,7 @@ export function TasksView(p: TasksViewProps) {
           <>
             <Callout title="終わりにしました">
               {p.finished.text}{" "}
-              <Button variant="ghost" size="sm">
+              <Button variant="ghost" size="sm" onClick={act ? () => act("取り消す") : undefined}>
                 取り消す
               </Button>
             </Callout>
@@ -325,8 +350,8 @@ export function TasksView(p: TasksViewProps) {
           ]}
         />
       </div>
-      {p.add ? <AddDialog aiName={p.aiName} a={p.add} /> : null}
-      {p.handover ? <HandoverDialog h={p.handover} /> : null}
+      {p.add ? <AddDialog aiName={p.aiName} a={p.add} {...(p.onClose ? { onClose: p.onClose } : {})} /> : null}
+      {p.handover ? <HandoverDialog h={p.handover} {...(p.onClose ? { onClose: p.onClose } : {})} /> : null}
     </PageBody>
   );
 }

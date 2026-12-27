@@ -8,6 +8,7 @@ import { TextLink, type ButtonVariant } from "@/components/k";
 import { type StepData, type TagData } from "@/features/V2/detail";
 import { type KanbanLaneData } from "@/features/V2/kanban";
 import { Card, Text } from "@/features/V2/parts";
+import { useTaskAct } from "./act";
 import "./tasks.css";
 
 export type { TagData } from "@/features/V2/detail";
@@ -117,8 +118,9 @@ export interface AiSayData {
   acts: readonly ActData[];
 }
 
-/** 押せる物の並び（行き先が在ればリンク・無ければボタン） */
+/** 押せる物の並び（行き先が在ればリンク・無ければボタン）。ボタンは押された字を受け口（act.tsx）へ渡す */
 export function Acts({ acts, size = "md" }: { acts: readonly ActData[]; size?: "md" | "sm" }) {
+  const act = useTaskAct();
   return (
     <Row>
       {acts.map((a) =>
@@ -127,7 +129,7 @@ export function Acts({ acts, size = "md" }: { acts: readonly ActData[]; size?: "
             {a.label}
           </TextLink>
         ) : (
-          <Button key={a.label} variant={a.variant} size={size}>
+          <Button key={a.label} variant={a.variant} size={size} onClick={act ? () => act(a.label) : undefined}>
             {a.label}
           </Button>
         ),

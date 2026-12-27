@@ -8,10 +8,13 @@ import { AI_NAME, BOARD, DETAIL_HOOKED, DETAIL_STOPPED, DETAIL_TASK, GANTT } fro
 import { G_AI, G_AI_HOOKED, G_AI_STOPPED, G_DONE, G_TODAY } from "./sample";
 import { GROUPS_FINISHED, NAV, TODAY_ROWS } from "./sample";
 import { LANE_DONE, LANE_TODO, SOICO_ROW, TASK_ACTS, TASK_SUB } from "./sample";
+import { mockHref } from "@/features/V2/soon";
 import { ADD, HANDOVER } from "./sample-more";
 import type { TasksViewProps } from "./views";
 
 const TODAY_YMD = "2026-09-09";
+/** 引き継げる仕事の見え方（本体の道 /tasks がまだ無いので、下絵の道へ） */
+const POOL_HREF = mockHref("tasks", "pool");
 
 const LETTER: LetterData = {
   at: "9/9（水）7:30",
@@ -308,7 +311,7 @@ export const TASKS_FINISHED: TasksViewProps = {
     ai: {
       text: "今日の分は全部終わりです。次は同じグループで残っている仕事から引き継げます。田中さんの みなと食品 提案書（明日期限）が一番近いです。",
       acts: [
-        { label: "引き継げる仕事を見る", variant: "outlined" },
+        { label: "引き継げる仕事を見る", variant: "outlined", href: POOL_HREF },
         { label: "今日はここまで", variant: "ghost" },
       ],
     },

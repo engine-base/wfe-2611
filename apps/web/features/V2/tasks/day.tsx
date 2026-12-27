@@ -6,6 +6,8 @@
 import { Bot } from "lucide-react";
 import { Button, Callout, TextLink } from "@/components/k";
 import { Bar, Card, Grid, Note, Stat, Text } from "@/features/V2/parts";
+import { soon } from "@/features/V2/soon";
+import { useTaskAct } from "./act";
 import { DayPick, type TaskDayData } from "./list";
 import "./tasks.css";
 
@@ -81,7 +83,7 @@ export function DayHead({
           parts.plan ? (
             <>
               <Note>{parts.plan}</Note>
-              <Button variant="ghost" size="sm">
+              <Button variant="ghost" size="sm" {...soon("朝の計画を直す")}>
                 直す
               </Button>
             </>
@@ -95,6 +97,7 @@ export function DayHead({
 
 /** 先頭の区画の表の上（流れる）：夕方のまとめ・朝の見込みと使える時間 */
 export function DayTop({ parts }: { parts: TaskDayParts }) {
+  const act = useTaskAct();
   const { capacity, summary } = parts;
   if (!capacity && !summary) return null;
   return (
@@ -111,7 +114,7 @@ export function DayTop({ parts }: { parts: TaskDayParts }) {
           <Bar
             left={<Text>{capacity.ai}</Text>}
             right={
-              <Button variant="ghost" size="sm">
+              <Button variant="ghost" size="sm" onClick={act ? () => act(capacity.act) : undefined}>
                 {capacity.act}
               </Button>
             }
@@ -124,6 +127,7 @@ export function DayTop({ parts }: { parts: TaskDayParts }) {
 
 /** 表の下の小さい 1 行：何の事か（太字）と補足 → 右に押す物 */
 function AfterRow({ title, text, act }: { title: string; text: string; act: string }) {
+  const onAct = useTaskAct();
   return (
     <Bar
       left={
@@ -132,7 +136,7 @@ function AfterRow({ title, text, act }: { title: string; text: string; act: stri
         </Note>
       }
       right={
-        <Button variant="ghost" size="sm">
+        <Button variant="ghost" size="sm" onClick={onAct ? () => onAct(act) : undefined}>
           {act}
         </Button>
       }
