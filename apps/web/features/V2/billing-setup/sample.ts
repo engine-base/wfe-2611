@@ -7,16 +7,11 @@ import { PLAN_DEFS, PLAN_RECOMMENDED } from "@/features/V2/plans-sample";
 import { isBuilt } from "@/lib/built-routes";
 import { EMPTY_CARD, cardErrors, type CardToday, type CardValues } from "./card-fields";
 import type { BillingSetupInit } from "./flow";
+import { billingPlans } from "./plan-rows";
 import type { BillingContact, BillingLink, BillingPlan } from "./views";
 
 /** 選べるプラン：運営の「プランの定義」の並びのとおり（数を決め打ちにしない） */
-const PLANS: readonly BillingPlan[] = PLAN_DEFS.map((d) => ({
-  id: d.key,
-  name: d.name,
-  price: `${d.price} ／月`,
-  note: `${d.people}。税別。上限は「プランと支払い」で見られます`,
-  recommended: d.recommended,
-}));
+const PLANS: readonly BillingPlan[] = billingPlans(PLAN_DEFS);
 
 /** 本体にもう在る道だけ押せる形にする（無ければ href を持たない＝押せない形で名前だけ） */
 const link = (href: string, label: string): BillingLink => ({ href: isBuilt(href) ? href : null, label });
