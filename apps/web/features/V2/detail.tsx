@@ -27,10 +27,13 @@ export function Detail({
   title,
   ask,
   acts,
+  hideTitle = false,
   children,
 }: {
   tags: readonly TagData[];
   title: string;
+  /** 題名を頁の見出し（h1）に出している時：ここには題名を出さない（同じ名前を 2 回並べない。読み上げの名前には残す）。渡さなければ今までどおり */
+  hideTitle?: boolean;
   /** 何を決めるか・次の一手（題名のすぐ下の 1 行） */
   ask?: string;
   /** 下の端に残る押す物 */
@@ -47,7 +50,7 @@ export function Detail({
             </Badge>
           ))}
         </Row>
-        <h2 className="k-v2d-title">{title}</h2>
+        {hideTitle ? null : <h2 className="k-v2d-title">{title}</h2>}
         {ask ? <p className="k-v2d-ask">{ask}</p> : null}
       </header>
       {children}

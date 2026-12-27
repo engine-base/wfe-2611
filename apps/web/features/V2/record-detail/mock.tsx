@@ -9,7 +9,8 @@ import { RecordDetailFlow } from "./flow";
 export const SCREEN: V2Screen = {
   id: "record-detail",
   frame: "work",
-  // パンくずの「台帳」は、下絵の中では台帳の下絵へ（本体の道 /records はまだ無い）
+  // パンくずは「台帳 › 1 件の名前」・題も 1 件の名前（本体のチケットの詳細の頁 features/F4/create-ticket/ticket-detail.tsx と同じ形）・左のメニューは「台帳」。
+  //   パンくずの「台帳」は、下絵の中では台帳の下絵へ（本体の道 /records はまだ無い）
   crumbs: [{ label: "台帳", href: mockHref("records") }, { label: DETAIL.title }],
   states: [
     {

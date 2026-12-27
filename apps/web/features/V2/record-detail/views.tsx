@@ -299,7 +299,7 @@ export function RecordDetail({ p }: { p: RecordDetailViewProps }) {
     })),
   ];
   return (
-    <Detail tags={tags} title={p.title} {...(p.ask ? { ask: p.ask } : {})} {...(acts ? { acts } : {})}>
+    <Detail tags={tags} title={p.title} hideTitle {...(p.ask ? { ask: p.ask } : {})} {...(acts ? { acts } : {})}>
       <DetailSection
         title="この件について"
         acts={
@@ -357,7 +357,8 @@ export function RecordDetailView(p: RecordDetailViewProps) {
     <PageBody labelledBy="record-detail-title" fixed>
       <PageHeader
         id="record-detail-title"
-        title="台帳"
+        // 題は開いた 1 件の名前（パンくず「台帳 › 1 件の名前」の終わりと同じ。本体のチケットの詳細の頁と同じ形）。左のメニューは「台帳」
+        title={p.title}
         sub={
           p.canEdit
             ? `${p.ledgerName}の 1 件：段階を進め、項目と本文を直し、つながっている仕事を追う所です`
