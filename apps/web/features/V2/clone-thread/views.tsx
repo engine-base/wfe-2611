@@ -58,6 +58,18 @@ export interface CloneThreadViewProps {
   notice?: ThreadNotice;
   /** AI が止まっていて書けない時の、書く欄の案内 */
   off?: string;
+  /** 押した時の口（下絵の入れ物 flow.tsx が渡す。渡さなければ、行は状態の道へ移るだけ・書く欄は送れない） */
+  acts?: CloneThreadActs;
+}
+export interface CloneThreadActs {
+  /** 一覧の行を押した（会話の id）・「新しい会話」・狭い幅の「‹」 */
+  onPick: (id: string) => void;
+  onNew: () => void;
+  onBack: () => void;
+  /** 書く欄の字・変えた時・送った時 */
+  text: string;
+  onText: (text: string) => void;
+  onSend: () => void;
 }
 
 const THREAD_WORD = "スレッド";
@@ -101,8 +113,9 @@ export function CloneThreadView(p: CloneThreadViewProps) {
           current={p.current}
           entries={p.lines.map(toEntry)}
           mview={p.mview}
-          onPick={(id) => go(p.convs.find((c) => c.id === id)?.href)}
-          onBack={() => go(p.backHref)}
+          onPick={p.acts?.onPick ?? ((id) => go(p.convs.find((c) => c.id === id)?.href))}
+          onBack={p.acts?.onBack ?? (() => go(p.backHref))}
+          {...(p.acts ? { onNew: p.acts.onNew } : {})}
           {...(p.notice
             ? {
                 notice: (
@@ -117,6 +130,7 @@ export function CloneThreadView(p: CloneThreadViewProps) {
             label: `${p.name} に話す`,
             ...(p.placeholder ? { placeholder: p.placeholder } : {}),
             ...(p.off ? { offPlaceholder: p.off } : {}),
+            ...(p.acts ? { text: p.acts.text, onText: p.acts.onText, onSend: p.acts.onSend } : {}),
           }}
         />
       </div>
