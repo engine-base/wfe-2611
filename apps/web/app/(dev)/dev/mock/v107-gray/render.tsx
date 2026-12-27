@@ -37,7 +37,7 @@ const meter = (percent: number, resets_at: string | null) => meterOf({ percent, 
 function UsageValues() {
   return (
     <Frame title="PC と使った量：使った量">
-      <UsageMeters usage={{ five_hour: meter(32, "2026-12-06T05:10:00Z"), month: null }} />
+      <UsageMeters usage={{ five_hour: meter(32, "2026-12-06T05:10:00Z"), week: meter(41, "2026-12-10T00:00:00Z") }} />
     </Frame>
   );
 }
@@ -45,7 +45,7 @@ function UsageValues() {
 function UsageOver() {
   return (
     <Frame title="PC と使った量：枠を超えた">
-      <UsageMeters usage={{ five_hour: meter(120, "2026-12-06T05:10:00Z"), month: null }} />
+      <UsageMeters usage={{ five_hour: meter(120, "2026-12-06T05:10:00Z"), week: null }} />
     </Frame>
   );
 }
@@ -106,7 +106,7 @@ function MemberUsage() {
   return (
     <Frame title="案：メンバーの「詳しく」（使った量）">
       <Dialog open title="鈴木さんの使った量" subtitle="最後に届いた値 ・ 12/06 12:00">
-        <UsageMeters usage={{ five_hour: meter(64, "2026-12-06T05:10:00Z"), month: null }} />
+        <UsageMeters usage={{ five_hour: meter(64, "2026-12-06T05:10:00Z"), week: null }} />
       </Dialog>
     </Frame>
   );

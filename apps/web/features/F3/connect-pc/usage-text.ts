@@ -14,7 +14,7 @@ export interface UsageMeter {
 }
 export interface UsageView {
   five_hour: UsageMeter | null;
-  month: UsageMeter | null;
+  week: UsageMeter | null;
 }
 
 const BAR_MAX = 100;
@@ -38,8 +38,8 @@ export function meterOf(raw: unknown, now: string | Date = new Date()): UsageMet
   };
 }
 
-/** 口の答え（data）→ 箱 2 つの値。枠の呼び方は決定ログ D-128.55 の「5 時間の枠・今月」のまま（今月は元の値が来たら出る） */
+/** 口の答え（data）→ 箱 2 つの値。枠の呼び方は「5 時間の枠・週の枠」（D-197.1・K-1946）。答えの month（今月）は箱にしない */
 export function usageViewOf(data: unknown, now: string | Date = new Date()): UsageView {
   const d = data !== null && typeof data === "object" ? (data as Record<string, unknown>) : {};
-  return { five_hour: meterOf(d["five_hour"], now), month: meterOf(d["month"], now) };
+  return { five_hour: meterOf(d["five_hour"], now), week: meterOf(d["week"], now) };
 }
