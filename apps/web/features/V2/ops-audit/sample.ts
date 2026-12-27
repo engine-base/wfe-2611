@@ -1,5 +1,7 @@
 // 運営：運営の記録 の仮の値（K-2011）。運営の人は 高本 聖斗／佐藤 花子／鈴木 一郎。
 //   ワークスペースは運営のほかの画面の見本（features/F12/ops/ops-sample.ts）と同じ名前。日付は 2026 年 12 月
+import { OPS_LLM_CUSTOM_LOG } from "@/features/V2/ops-llm/sample";
+import { limitLogRow } from "./limit-row";
 import type { AuditLogRow, OpsAuditViewProps, OpsPersonRow, SecurityRow } from "./views";
 
 const logOf = (id: string) => `/ops/tenants/${id}?tab=log`;
@@ -106,4 +108,10 @@ export const OPS_AUDIT_EMPTY: OpsAuditViewProps = {
   logs: [],
   security: [],
   people: PEOPLE.filter((m) => m.self === true),
+};
+
+/** 会社の AI の使用量の上限を変えた行が先頭に在る（行は「AI の動かし方と使用量」の下絵の見本の記録と同じ物） */
+export const OPS_AUDIT_LIMIT: OpsAuditViewProps = {
+  ...OPS_AUDIT,
+  logs: [...OPS_LLM_CUSTOM_LOG.map(limitLogRow), ...LOGS],
 };

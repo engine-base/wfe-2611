@@ -2,6 +2,7 @@
 //   会社の行は上限を持たない（プランの鍵と今月使った量だけ）。上限はプランの見本の並び（features/V2/plans-sample.ts の PLAN_DEFS の欄 llmLimit）から引き、
 //   この画面で個別に変えた会社だけ、入れ物（flow.tsx）が持つ個別の値が勝つ
 import { PLAN_DEFS } from "@/features/V2/plans-sample";
+import type { LimitChange } from "./limit-change";
 import type { LimitOverrides, LlmCompany } from "./limits";
 import type { PlanLimit, ProviderUsageRow } from "./views";
 
@@ -86,3 +87,20 @@ export const OPS_LLM_EMPTY: OpsLlmBase = { companies: [], usage: [] };
 
 /** 個別に変えた行が在る状態：株式会社ENGINE BASE だけ、プランの 100 万を 150 万に上げてある */
 export const OPS_LLM_CUSTOM: LimitOverrides = { [ENGINE_BASE.id]: 150 };
+
+/** 上限を変える運営の人（下絵では、いま入っている運営の人。運営の記録の見本 ops-audit/sample.ts の「自分」と同じ名前） */
+export const OPS_LLM_ACTOR = "高本 聖斗";
+
+/** 上の個別の値を決めた時の記録（見本）：誰が・いつ・どの会社の上限を・いくつからいくつに */
+export const OPS_LLM_CUSTOM_LOG: readonly LimitChange[] = [
+  {
+    id: "seed-engine-base-150",
+    at: "12/26 14:30",
+    who: OPS_LLM_ACTOR,
+    companyId: ENGINE_BASE.id,
+    company: ENGINE_BASE.company,
+    from: 100,
+    to: 150,
+    reset: false,
+  },
+];

@@ -4,10 +4,13 @@
 //   上限に対する使用量は進みの棒（features/V2/parts.tsx の Meter）
 //   上限（決める人 2026-12-27）：プランごとの上限は「配るもの › プランの定義」で決め、この画面では会社ごとに個別に変えられる。
 //   費用の表の行の「上限を変える」→ 小窓（Dialog と TextField）→ 決める。個別に変えた会社には札「個別」。小窓の「プランの値に戻す」で外れる。
+//   記録（決める人 2026-12-27）：上限を変えた・プランの値に戻した事は、誰が・いつ・いくつからいくつに、を運営の記録に 1 行残す。
+//   小窓の下に、その会社の上限の変更の履歴（本体の運営の記録の並び＝features/F12/ops/ops-parts.tsx の Feed）と、運営の記録への行き先。
 //   個別の値と小窓の開け閉めは入れ物（flow.tsx）が持つ。ここは渡された値を描き、押されたら口を呼ぶだけ
 import { Ban, Check, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { Badge, Button, Callout, Dialog, Empty, PageBody } from "@/components/k";
 import { PageHeader, Section, TextField, TextLink } from "@/components/k";
+import { Feed, type FeedItem } from "@/features/F12/ops/ops-parts";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { Inline, Meter, Note, Stack } from "@/features/V2/parts";
@@ -44,6 +47,8 @@ export interface PlanLimit {
   name: string;
   limit: number;
 }
+/** 上限の変更の履歴の 1 行（本体の運営の記録の並びの 1 行と同じ形：いつ・誰が・何をした） */
+export type LimitHistoryItem = FeedItem;
 /** 「上限を変える」の小窓の中身（開いていなければ null を渡す） */
 export interface LimitEdit {
   companyId: string;
@@ -57,6 +62,8 @@ export interface LimitEdit {
   error: string | null;
   /** いま個別に変えてある会社か（真なら「プランの値に戻す」を出す） */
   custom: boolean;
+  /** この会社の上限の変更の履歴（新しい順） */
+  history: readonly LimitHistoryItem[];
 }
 export interface ProviderUsageRow {
   provider: string;
@@ -90,6 +97,8 @@ export interface OpsLlmViewProps {
   planLimits: readonly PlanLimit[];
   /** 開いている「上限を変える」の小窓（無ければ null） */
   limitEdit?: LimitEdit | null | undefined;
+  /** 上限を変えた記録を、この端末の下見の置き場に書けなかった（運営の記録の頁には出ない） */
+  logUnsaved?: boolean | undefined;
   /** 行の「上限を変える」を押したとき（会社の id） */
   onLimitOpen?: ((companyId: string) => void) | undefined;
   onLimitInput?: ((value: string) => void) | undefined;
@@ -246,7 +255,17 @@ function LimitDialog({
             if (e.key === "Enter" && !e.nativeEvent.isComposing) onSave?.();
           }}
         />
-        <Note>決めると、この画面の上限・超過・請求の字がその場で替わります。</Note>
+        <Note>
+          決めると、この画面の上限・超過・請求の字がその場で替わり、誰が・いつ・いくつからいくつに変えたかが{" "}
+          <TextLink href={mockHref("ops-audit")}>運営の記録</TextLink> に残ります。
+        </Note>
+        <Section title="この会社の上限の変更の履歴">
+          {edit.history.length > 0 ? (
+            <Feed label={`${edit.company} の上限の変更の履歴`} items={edit.history} />
+          ) : (
+            <Note>まだ変更はありません。プランの値のままです。</Note>
+          )}
+        </Section>
       </Stack>
     </Dialog>
   );
@@ -272,6 +291,11 @@ export function OpsLlmView(p: OpsLlmViewProps) {
         title="AI の動かし方と使用量"
         sub="運営のキーで動かしてよい会社を許可し、提供者 3 社の使用量と費用を見る所です。キーの中身と会社の会話の中身は見ません。"
       />
+      {p.logUnsaved ? (
+        <Callout tone="warn" title="運営の記録の頁に出せませんでした">
+          上限は変わりましたが、この端末の下見の置き場に書けませんでした。変更の履歴は、この頁の「上限を変える」の小窓で見られます。
+        </Callout>
+      ) : null}
       {p.metered.map((m) => (
         <Callout key={m.companyId} tone="warn" title="従量に切り替わった会社があります">
           {m.company}が今月の上限に届きました。従量で続ける設定です。会社側では{m.toldBy}が先に伝えています。{" "}

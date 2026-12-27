@@ -1,5 +1,5 @@
 import type { V2Screen } from "@/features/V2/types";
-import { OPS_AUDIT, OPS_AUDIT_EMPTY } from "./sample";
+import { OPS_AUDIT, OPS_AUDIT_EMPTY, OPS_AUDIT_LIMIT } from "./sample";
 import { OpsAuditFlow } from "./flow";
 
 export const SCREEN: V2Screen = {
@@ -11,6 +11,11 @@ export const SCREEN: V2Screen = {
       key: "default",
       label: "運営の記録：6 行（誰が・どのワークスペースに・何をしたか・理由）",
       render: () => <OpsAuditFlow key="default" init={OPS_AUDIT} />,
+    },
+    {
+      key: "limit",
+      label: "運営の記録：会社の AI の使用量の上限を変えた行が先頭に在る（誰が・いつ・どの会社の・いくつからいくつに）",
+      render: () => <OpsAuditFlow key="limit" init={OPS_AUDIT_LIMIT} />,
     },
     {
       key: "security",
@@ -25,12 +30,12 @@ export const SCREEN: V2Screen = {
     {
       key: "empty",
       label: "記録が 0 件（運営を始めたばかり）",
-      render: () => <OpsAuditFlow key="empty" init={OPS_AUDIT_EMPTY} />,
+      render: () => <OpsAuditFlow key="empty" init={OPS_AUDIT_EMPTY} live={false} />,
     },
     {
       key: "empty-security",
       label: "セキュリティの出来事が 0 件",
-      render: () => <OpsAuditFlow key="empty-security" init={{ ...OPS_AUDIT_EMPTY, tab: "security" }} />,
+      render: () => <OpsAuditFlow key="empty-security" init={{ ...OPS_AUDIT_EMPTY, tab: "security" }} live={false} />,
     },
   ],
 };

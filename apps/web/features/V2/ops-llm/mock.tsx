@@ -3,7 +3,9 @@ import { OpsLlmHost } from "./flow";
 import {
   METERED_YEN_PER_MAN,
   OPS_LLM,
+  OPS_LLM_ACTOR,
   OPS_LLM_CUSTOM,
+  OPS_LLM_CUSTOM_LOG,
   OPS_LLM_EMPTY,
   OPS_LLM_METERED,
   PLAN_LIMITS,
@@ -11,7 +13,14 @@ import {
 } from "./sample";
 
 /** 状態 key ごとの入口は、入れ物（flow.tsx）の最初の値を変えた物 */
-const host = (base: OpsLlmBase) => ({ ...base, planLimits: PLAN_LIMITS, yenPerMan: METERED_YEN_PER_MAN });
+const host = (base: OpsLlmBase) => ({
+  ...base,
+  planLimits: PLAN_LIMITS,
+  yenPerMan: METERED_YEN_PER_MAN,
+  actor: OPS_LLM_ACTOR,
+});
+/** 個別に変えた行が在る状態の最初の値（個別の上限と、それを決めた時の記録） */
+const CUSTOM = { overrides: OPS_LLM_CUSTOM, history: OPS_LLM_CUSTOM_LOG };
 
 export const SCREEN: V2Screen = {
   id: "ops-llm",
@@ -31,12 +40,12 @@ export const SCREEN: V2Screen = {
     {
       key: "limit-custom",
       label: "上限を個別に変えた会社が在る（札「個別」）",
-      render: () => <OpsLlmHost {...host(OPS_LLM)} overrides={OPS_LLM_CUSTOM} />,
+      render: () => <OpsLlmHost {...host(OPS_LLM)} {...CUSTOM} />,
     },
     {
       key: "limit-edit",
-      label: "「上限を変える」の小窓を開いた（個別に変えた会社・プランの値に戻せる）",
-      render: () => <OpsLlmHost {...host(OPS_LLM)} overrides={OPS_LLM_CUSTOM} editing="engine-base" />,
+      label: "「上限を変える」の小窓を開いた（個別に変えた会社・プランの値に戻せる・上限の変更の履歴が 1 行）",
+      render: () => <OpsLlmHost {...host(OPS_LLM)} {...CUSTOM} editing="engine-base" />,
     },
     {
       key: "empty",
