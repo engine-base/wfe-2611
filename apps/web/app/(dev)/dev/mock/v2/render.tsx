@@ -10,7 +10,7 @@ export function MockView({ screen, state, theme }: { screen: string; state: stri
   const st = s.states.find((x) => x.key === state) ?? s.states[0];
   if (!st) return null;
   return (
-    <Frame screen={s} theme={theme}>
+    <Frame screen={s} {...(st.at ? { at: st.at } : {})} theme={theme}>
       {st.render()}
     </Frame>
   );

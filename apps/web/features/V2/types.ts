@@ -1,6 +1,6 @@
 // まだ無い画面 26 個の下絵の型（K-2000）。画面ごとの features/V2/<画面>/mock.tsx が SCREEN を書き出す。
 import type { ReactNode } from "react";
-import type { Crumb } from "@/components/k";
+import type { Crumb, MeSubKey } from "@/components/k";
 
 /** 載せる外枠：work＝社内の外枠（左のメニュー・上の帯）／ops＝運営の外枠／outside＝外枠なし（ログインの外・画面が自分で全部描く） */
 export type V2Frame = "work" | "ops" | "outside";
@@ -12,6 +12,8 @@ export interface V2State {
   label: string;
   /** 本文（外枠の中身）。見た目だけの部品 views.tsx に仮の値 sample.ts を渡す */
   render: () => ReactNode;
+  /** この状態だけ、本番の別の頁の形を見せる時：自分の設定のメニューの今の場所とパンくず（渡さなければ画面の物） */
+  at?: { me: MeSubKey; crumbs: readonly Crumb[] };
 }
 
 export interface V2Screen {

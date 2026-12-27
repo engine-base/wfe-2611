@@ -8,7 +8,7 @@
 import type { ReactNode } from "react";
 import { MeSub, Shell, Toaster, type Crumb, type Group, type MeSubExtra } from "@/components/k";
 import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
-import type { V2Screen } from "@/features/V2/types";
+import type { V2Screen, V2State } from "@/features/V2/types";
 import type { Theme } from "@/lib/theme";
 import { opsExtraNav, V2IndexLink, V2SideNav } from "./side-nav";
 import { isWsScreen, V2WsFrame } from "./ws-sub";
@@ -32,8 +32,18 @@ const noCreate = (): void => undefined;
 /** 運営の左のバーの「いまの場所」：配るもの（ops-catalog）は本番の「配るもの」の項目。プラン（ops-plans）は配るものの外の独立した行（決める人 2026-12-27）。ほかは v2 で増える行（V2OpsSide）がいまの場所になるので、本番の項目には印を付けない */
 const opsScreenOf = (id: string): OpsScreen | null => (id === "ops-catalog" ? "ops-skills" : null);
 
-export function Frame({ screen, theme, children }: { screen: V2Screen; theme: Theme; children: ReactNode }) {
-  const crumbs: Crumb[] = [...screen.crumbs];
+export function Frame({
+  screen,
+  at,
+  theme,
+  children,
+}: {
+  screen: V2Screen;
+  at?: V2State["at"];
+  theme: Theme;
+  children: ReactNode;
+}) {
+  const crumbs: Crumb[] = [...(at?.crumbs ?? screen.crumbs)];
   if (screen.frame === "outside") return <Toaster>{children}</Toaster>;
   if (screen.frame === "ops")
     return (
@@ -70,7 +80,7 @@ export function Frame({ screen, theme, children }: { screen: V2Screen; theme: Th
           <V2WsFrame screen={screen.id}>{children}</V2WsFrame>
         ) : me ? (
           <div className="k-me-wrap">
-            <MeSub extra={meExtra(screen.id)} />
+            <MeSub {...(at ? { current: at.me } : {})} extra={meExtra(at ? "" : screen.id)} />
             {children}
           </div>
         ) : (
