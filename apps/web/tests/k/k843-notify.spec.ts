@@ -420,13 +420,20 @@ test("K843-UI-012 写すの失敗：503 は小窓の中に E-PAGE-003 の文で�
   await expect.poll(() => nt.count("copy")).toBe(2);
 });
 
-test("K843-UI-013 ワークスペースが 1 つ：［この設定をほかのワークスペースにも写す］は aria-disabled・押しても小窓が開かない", async ({
+// K-2014（決める人 2026-12-27：入っているワークスペースが 1 つならタブも写すボタンも出さない）がこの行を書き替えた（前は「写すボタンは aria-disabled」）
+test("K843-UI-013 ワークスペースが 1 つ：［この設定をほかのワークスペースにも写す］とタブを出さない・写す小窓は開かない", async ({
   page,
 }) => {
   const one = me();
-  await start(page, { me: { ...one, workspaces: one.workspaces.filter((w) => w.current) } });
-  await expect(copyBtn(page)).toHaveAttribute("aria-disabled", "true");
-  await copyBtn(page).click({ force: true });
+  const mk = await mockOps(page, { me: { ...one, workspaces: one.workspaces.filter((w) => w.current) } });
+  await mockNotify(page);
+  await openAt(page, owner.token, PATH, 1440);
+  await expect(page.locator(SEC)).toBeVisible();
+  await expect(page.locator(".k-page-loading-body")).toHaveCount(0);
+  await expect(page.locator(SEC).locator(".k-set-row").first()).toBeVisible();
+  await expect.poll(() => mk.count("me")).toBe(1);
+  await expect(copyBtn(page)).toHaveCount(0);
+  await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(copyDlg(page)).toHaveCount(0);
 });
 
