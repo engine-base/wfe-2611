@@ -337,7 +337,7 @@ export function OpsLlmView(p: OpsLlmViewProps) {
           />
         )}
         <Note>
-          プランの上限は <TextLink href={mockHref("ops-catalog", "plans")}>配るもの › プランの定義</TextLink> で決めます
+          プランの上限は <TextLink href={mockHref("ops-plans")}>プラン</TextLink> で決めます
           {p.planLimits.length > 0 ? `（${p.planLimits.map((x) => `${x.name} ${x.limit} 万`).join("・")}）` : ""}
           。この画面で会社ごとに変えた上限には、札「個別」が付きます。
         </Note>

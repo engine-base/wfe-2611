@@ -18,6 +18,7 @@ import { SCREEN as S_OPS_AUDIT } from "@/features/V2/ops-audit/mock";
 import { SCREEN as S_OPS_CATALOG } from "@/features/V2/ops-catalog/mock";
 import { SCREEN as S_OPS_DISCLOSURE } from "@/features/V2/ops-disclosure/mock";
 import { SCREEN as S_OPS_LLM } from "@/features/V2/ops-llm/mock";
+import { SCREEN as S_OPS_PLANS } from "@/features/V2/ops-plans/mock";
 import { SCREEN as S_RECORD_DETAIL } from "@/features/V2/record-detail/mock";
 import { SCREEN as S_RECORDS } from "@/features/V2/records/mock";
 import { SCREEN as S_REVIEW } from "@/features/V2/review/mock";
@@ -52,4 +53,5 @@ export const SCREENS: Readonly<Record<string, V2Screen>> = {
   "ops-catalog": S_OPS_CATALOG,
   "ops-disclosure": S_OPS_DISCLOSURE,
   "ops-llm": S_OPS_LLM,
+  "ops-plans": S_OPS_PLANS,
 };
