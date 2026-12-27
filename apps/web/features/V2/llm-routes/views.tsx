@@ -21,7 +21,7 @@ export interface RouteOption {
 
 export type KeyState = "有効" | "未登録" | "無効";
 const KEY_TONE: Record<KeyState, PillTone> = { 有効: "success", 未登録: "neutral", 無効: "warning" };
-const KEY_ACT: Record<KeyState, string> = { 有効: "失効させる", 未登録: "預ける", 無効: "新しいキーを預ける" };
+export const KEY_ACT: Record<KeyState, string> = { 有効: "失効させる", 未登録: "預ける", 無効: "新しいキーを預ける" };
 
 export interface KeyView {
   provider: string;
@@ -68,18 +68,52 @@ export interface LlmRoutesViewProps {
   stopped?: boolean;
   /** 「キーを預ける」の小窓を開いた形（提供者の名前） */
   keyDialogFor?: string;
+  /** 押した時の口（下絵の入れ物 flow.tsx が渡す。渡さなければ描くだけ） */
+  acts?: LlmRoutesActs;
+}
+export interface LlmRoutesActs {
+  /** 動かす道・PC が閉じているときの丸を選んだ */
+  onDefault: (value: string) => void;
+  onOffline: (value: string) => void;
+  /** 題の帯の「保存する」 */
+  onSave: () => void;
+  /** 箱の頭の「キーを預ける」・行の操作（預ける・新しいキーを預ける・失効させる。提供者の名前） */
+  onKeyOpen: () => void;
+  onKeyAct: (provider: string) => void;
+  /** 小窓の「やめる」（×・Esc）・「確かめて預ける」 */
+  onKeyClose: () => void;
+  onKeySave: () => void;
+  /** 注意の帯の押す物（注意の題・0＝主の操作／1＝戻す操作） */
+  onAlert: (title: string, act: 0 | 1) => void;
 }
 
 const TITLE_ID = "llm-routes-title";
 
 /** 1 つ選ぶ行（丸・名前・説明・右に札）。同じ name の丸は 1 つだけ選べる */
-function ChoiceRows({ name, options, value }: { name: string; options: readonly RouteOption[]; value: string }) {
+function ChoiceRows({
+  name,
+  options,
+  value,
+  onPick,
+}: {
+  name: string;
+  options: readonly RouteOption[];
+  value: string;
+  onPick: ((value: string) => void) | undefined;
+}) {
   return (
     <>
       {options.map((o) => (
         <li key={o.value} className="k-set-row">
           <span className="k-set-main">
-            <Radio name={name} value={o.value} defaultChecked={o.value === value} description={o.note}>
+            <Radio
+              name={name}
+              value={o.value}
+              description={o.note}
+              {...(onPick
+                ? { checked: o.value === value, onChange: () => onPick(o.value) }
+                : { defaultChecked: o.value === value })}
+            >
               {o.label}
             </Radio>
           </span>
@@ -99,17 +133,21 @@ const keyDetail = (k: KeyView): string =>
     ? "まだ預けていません"
     : [`預けた人 ${k.by ?? "—"}`, `預けた日 ${k.since ?? "—"}`, `最終確認 ${k.checked ?? "—"}`].join(" ・ ");
 
-function KeyDialog({ provider }: { provider: string }) {
+function KeyDialog({ provider, acts }: { provider: string; acts: LlmRoutesActs | undefined }) {
   return (
     <Dialog
       title="会社の API キーを預ける"
       subtitle={provider}
       open
-      onOpenChange={() => undefined}
+      onOpenChange={(o) => {
+        if (!o) acts?.onKeyClose();
+      }}
       actions={
         <>
-          <Button variant="ghost">やめる</Button>
-          <Button>確かめて預ける</Button>
+          <Button variant="ghost" onClick={acts?.onKeyClose}>
+            やめる
+          </Button>
+          <Button onClick={acts?.onKeySave}>確かめて預ける</Button>
         </>
       }
     >
@@ -135,7 +173,9 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
         <h1 id={TITLE_ID}>AI の動かし方</h1>
         <p className="k-page-sub">このワークスペースの AI をどの道で動かすかを、会社で決める</p>
         <div className="k-page-acts">
-          <Button size="sm">保存する</Button>
+          <Button size="sm" onClick={p.acts?.onSave}>
+            保存する
+          </Button>
         </div>
       </header>
       {p.stopped ? (
@@ -151,27 +191,33 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
           sub={a.body}
           acts={
             <>
-              <Button variant="outlined" size="sm">
+              <Button variant="outlined" size="sm" onClick={() => p.acts?.onAlert(a.title, 1)}>
                 {a.acts[1]}
               </Button>
-              <Button size="sm">{a.acts[0]}</Button>
+              <Button size="sm" onClick={() => p.acts?.onAlert(a.title, 0)}>
+                {a.acts[0]}
+              </Button>
             </>
           }
         />
       ))}
       <SettingCard title="このワークスペースの AI を動かす道" aside="1 つ選ぶ" labelledBy="llm-route">
-        <ChoiceRows name="llm-default" options={p.defaults} value={p.defaultValue} />
+        <ChoiceRows name="llm-default" options={p.defaults} value={p.defaultValue} onPick={p.acts?.onDefault} />
         {p.defaultValue === p.memberRoute ? (
           <SettingNote>各自は 自分の設定 › AI との連携 でつなぎます</SettingNote>
         ) : null}
         <SettingNote>使える機能はどの道でも同じです。1 社でも使えない機能は、どの道でも出しません</SettingNote>
       </SettingCard>
       <SettingCard title="PC が閉じているとき" aside="各自の Bridge が止まっている間" labelledBy="llm-offline">
-        <ChoiceRows name="llm-offline" options={p.offline} value={p.offlineValue} />
+        <ChoiceRows name="llm-offline" options={p.offline} value={p.offlineValue} onPick={p.acts?.onOffline} />
       </SettingCard>
       <SettingCard
         title="会社の API キー"
-        aside={<RowButton icon={<KeyRound size={14} />}>キーを預ける</RowButton>}
+        aside={
+          <RowButton icon={<KeyRound size={14} />} onClick={p.acts?.onKeyOpen}>
+            キーを預ける
+          </RowButton>
+        }
         labelledBy="llm-keys"
       >
         {p.keys.map((k) => (
@@ -181,7 +227,11 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
             name={k.provider}
             detail={keyDetail(k)}
             pill={<Pill tone={KEY_TONE[k.state]}>{k.state}</Pill>}
-            actions={<RowButton aria-label={`${k.provider}：${KEY_ACT[k.state]}`}>{KEY_ACT[k.state]}</RowButton>}
+            actions={
+              <RowButton aria-label={`${k.provider}：${KEY_ACT[k.state]}`} onClick={() => p.acts?.onKeyAct(k.provider)}>
+                {KEY_ACT[k.state]}
+              </RowButton>
+            }
           />
         ))}
         <SettingNote>
@@ -209,7 +259,7 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
         )}
         {p.forecast ? <SettingNote>{p.forecast}</SettingNote> : null}
       </SettingCard>
-      {p.keyDialogFor ? <KeyDialog provider={p.keyDialogFor} /> : null}
+      {p.keyDialogFor ? <KeyDialog provider={p.keyDialogFor} acts={p.acts} /> : null}
     </section>
   );
 }
