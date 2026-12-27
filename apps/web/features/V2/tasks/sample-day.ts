@@ -16,13 +16,14 @@ const TODAY_YMD = "2026-09-09";
 const LETTER: LetterData = {
   at: "9/9（水）7:30",
   lead: "まず セイコー 山田様への追いメールを今日中に。承認待ちは 3 件です。",
-  text: "おはようございます。夜のうちに AI社員 3 体が動きました。まずセイコー様です。山田様への追いメールが承認待ちで、先方の検討期限が明後日なので、今日中に押してもらえると間に合います。京蟻の請求書は税込の表示になっていなかったので、私が差し戻して直させました。今は問題ありません。今週の成約はあと 1 件で目標です。今日のタスクは 3 件・見込み 1 時間 35 分。会議が 2 時間あるので、13 時から 15 時が空きます。",
-  links: [{ label: "AI社員の動きを見る", href: "/ai" }],
+  text: "おはようございます。夜のうちに 3 件を進めました。まずセイコー様です。山田様への追いメールが承認待ちで、先方の検討期限が明後日なので、今日中に押してもらえると間に合います。京蟻の請求書は佐藤のAIが作った物で、税込の表示になっていなかったので、私が差し戻して直してもらいました。今は問題ありません。今週の成約はあと 1 件で目標です。今日のタスクは 3 件・見込み 1 時間 35 分。会議が 2 時間あるので、13 時から 15 時が空きます。",
+  links: [{ label: "高本のAIの動きを見る", href: "/ai" }],
 };
 
 const SEND: readonly ActData[] = [{ label: "送る", variant: "outlined" }];
-const CHECKED = { label: "高本AI確認済み", tone: "ai" } as const;
-/** 承認待ちの列：行の中で送れる。作った人（AI社員）は内容の下の行に出す（左の一覧は狭く、列にすると右の列が切れる） */
+/** ほかの人の AI が作った物を、高本のAIが確かめた行にだけ付ける札（自分の AI が作った物には付けない） */
+const CHECKED = { label: "高本のAIが確認済み", tone: "ai" } as const;
+/** 承認待ちの列：行の中で送れる。作った AI（人ごとの AI）は内容の下の行に出す（左の一覧は狭く、列にすると右の列が切れる） */
 const WAIT_COLS: readonly TaskColData[] = [
   { key: "title", label: "内容" },
   { key: "due", label: "期限・待ち" },
@@ -36,8 +37,7 @@ const APPROVAL_ROWS: readonly TaskRowData[] = [
     title: "セイコー 山田様へ 追いメール",
     level: "single",
     icon: "mail",
-    owner: "AI営業社員",
-    tag: CHECKED,
+    owner: "高本のAI",
     due: "先方の期限 明後日",
     acts: SEND,
   },
@@ -46,7 +46,7 @@ const APPROVAL_ROWS: readonly TaskRowData[] = [
     title: "京蟻 請求書 1,826,000円（税込）",
     level: "single",
     icon: "invoice",
-    owner: "AI経理社員",
+    owner: "佐藤のAI",
     tag: CHECKED,
     due: "待ち 14 時間",
     acts: SEND,
@@ -56,8 +56,7 @@ const APPROVAL_ROWS: readonly TaskRowData[] = [
     title: "X 週次の実績投稿",
     level: "single",
     icon: "post",
-    owner: "AI営業社員",
-    tag: CHECKED,
+    owner: "高本のAI",
     due: "待ち 1 日",
     acts: SEND,
   },
@@ -76,7 +75,6 @@ const DETAIL_APPROVAL: TaskDetailData = {
   tags: [
     { label: "承認待ち", tone: "warning" },
     { label: "メール送信", tone: "neutral" },
-    { label: "高本AI確認済み", tone: "ai" },
     { label: "期限 9/11（明後日）", tone: "danger" },
   ],
   title: "セイコー 山田様へ 追いメール",
@@ -86,7 +84,8 @@ const DETAIL_APPROVAL: TaskDetailData = {
     { k: "種類", v: "メール送信" },
     { k: "宛先", v: "山田 様（セイコー）" },
     { k: "期限", v: "先方の検討期限 9/11" },
-    { k: "作った人", v: "AI営業社員", person: "AI営業社員" },
+    { k: "作った AI", v: "高本のAI", person: "高本のAI" },
+    { k: "使ったスキル", v: "メールを送る" },
     { k: "経路", v: "Google Workspace" },
   ],
   bodyTitle: "送る文面（全文）",
@@ -97,14 +96,12 @@ const DETAIL_APPROVAL: TaskDetailData = {
   acts: [
     { label: "承認して送る", variant: "primary" },
     { label: "直してから送る", variant: "outlined" },
-    { label: "AI社員に戻す", variant: "ghost" },
+    { label: "高本のAIに戻す", variant: "ghost" },
   ],
   now: "あなた · 承認待ち",
   log: [
-    { at: "06:20", who: "AI営業社員", what: "下書き" },
-    { at: "06:31", who: "高本AI", what: "差し戻し：柔らかく", mark: "back" },
-    { at: "06:35", who: "AI営業社員", what: "直した" },
-    { at: "06:36", who: "高本AI", what: "一次確認 OK" },
+    { at: "06:20", who: "高本のAI", what: "スキル「メールを送る」で下書き" },
+    { at: "06:35", who: "高本のAI", what: "読み直して柔らかく直した" },
     { at: "いま", who: "あなた", what: "承認待ち", mark: "now" },
   ],
 };
@@ -124,7 +121,7 @@ export const TASKS: TasksViewProps = {
     letter: LETTER,
     plan: "朝の計画 7:42 に確定（候補 5 → 3）",
     digest: "溜まっている分：2 日分・会話 7（記憶に使わない会話は読みません）",
-    evening: { at: "18:00", text: "高本AIが残りの振り分け案（消す／明日へ／引き継いでもらう）を出します。" },
+    evening: { at: "18:00", text: "高本のAIが残りの振り分け案（消す／明日へ／引き継いでもらう）を出します。" },
   },
   groups: [G_TODAY, G_WAIT, G_AI, G_DONE],
   detail: DETAIL_TASK,
@@ -170,20 +167,20 @@ export const TASKS_DATE: TasksViewProps = {
       { label: "期限 9/11（金）", tone: "neutral" },
     ],
     title: "ScoliVio 会津データ受領の段取り確認",
-    ask: "次の一手：高本AIの下書き（受領の手順 3 点）を読んで、先方に送る。",
+    ask: "次の一手：高本のAIの下書き（受領の手順 3 点）を読んで、先方に送る。",
     factsTitle: "状態と担当",
     facts: [
       { k: "状態", v: "未着手", stage: LANE_TODO },
       { k: "担当", v: "高本", person: "高本" },
       { k: "期限", v: "9/11（金）" },
-      { k: "下書き", v: "高本AIが下書き済み" },
+      { k: "下書き", v: "高本のAIが下書き済み" },
     ],
     goal: { title: "納期遵守 95%", value: 92, max: 100, text: "いま 92%", note: "受領が遅れると納期に響きます。" },
     time: { value: 0, max: 20, text: "実 0分 / 見込み 20分" },
     acts: TASK_ACTS,
     now: "あなた · 下書きを読む",
     log: [
-      { at: "9/8", who: "高本AI", what: "下書きを作った" },
+      { at: "9/8", who: "高本のAI", what: "下書きを作った" },
       { at: "9/11 まで", who: "あなた", what: "読んで送る", mark: "now" },
     ],
   },
@@ -219,12 +216,12 @@ export const TASKS_MORNING: TasksViewProps = {
         { label: "使える時間", value: "4h00" },
         { label: "会議", value: "2h00" },
       ],
-      note: "見込みの合計が使える時間を超えると赤になります。超えたままでも確定できますが、高本AIが「明日へ」の候補を出します。勝手には詰めません。",
+      note: "見込みの合計が使える時間を超えると赤になります。超えたままでも確定できますが、高本のAIが「明日へ」の候補を出します。勝手には詰めません。",
       ai: "まだ 2 時間 25 分 空いています。",
       act: "SOICO も今日に入れる",
     },
   },
-  groups: [{ key: "cand", title: "高本AIの候補", count: 5, rows: CANDIDATES }, G_WAIT],
+  groups: [{ key: "cand", title: "高本のAIの候補", count: 5, rows: CANDIDATES }, G_WAIT],
   detail: {
     ...DETAIL_TASK,
     tags: [
@@ -237,7 +234,7 @@ export const TASKS_MORNING: TasksViewProps = {
       { label: "今日はやらない", variant: "ghost" },
     ],
     log: [
-      { at: "07:30", who: "高本AI", what: "今日の候補に入れた" },
+      { at: "07:30", who: "高本のAI", what: "今日の候補に入れた" },
       { at: "いま", who: "あなた", what: "今日を確定する", mark: "now" },
     ],
     now: "あなた · 今日を確定する",
@@ -249,7 +246,7 @@ export const TASKS_MORNING_DETAIL: TasksViewProps = { ...TASKS_MORNING, mview: "
 // ---- 夕方：残りを 消す／明日へ／引き継いでもらう ----
 const LEFT: readonly TaskRowData[] = TODAY_ROWS.map((r) => {
   if (r.id === "t1" || r.id === "t2") return { ...r, tag: { label: "案：明日へ", tone: "ai" as const } };
-  if (r.id === "t3") return { ...r, tag: { label: "案：AI事務社員に引き継ぐ", tone: "ai" as const } };
+  if (r.id === "t3") return { ...r, tag: { label: "案：高本のAIに引き継ぐ", tone: "ai" as const } };
   return r;
 });
 export const TASKS_EVENING: TasksViewProps = {
@@ -259,7 +256,7 @@ export const TASKS_EVENING: TasksViewProps = {
     letter: {
       at: "9/9（水）18:00",
       lead: "残った 3 件の振り分け案です。",
-      text: "残った 3 件の振り分け案です。セイコー様と京蟻は明日へ、ScoliVio の段取り確認は AI事務社員に引き継ぐのがよさそうです。実時間は目標の実コストに積みます。",
+      text: "残った 3 件の振り分け案です。セイコー様と京蟻は明日へ、ScoliVio の段取り確認は私が引き継ぐのがよさそうです。実時間は目標の実コストに積みます。",
       links: [],
     },
     summary: "今日終えたのは 2 件 · 実時間 21 分（見込み 25 分）。明日の候補は朝に出し直します。",

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { type ListBandData } from "@/features/V2/list-table";
 import { type TaskGroupData, type TaskRowData } from "./rows";
 
-/** 絞り込みの鍵：全部・人の分・AI社員の分・期限切れ・まだの分・終わった分 */
+/** 絞り込みの鍵：全部・人の分・AI の分・期限切れ・まだの分・終わった分 */
 export type TaskPickKey = "all" | "human" | "ai" | "late" | "open" | "done";
 export interface TaskPickData {
   key: TaskPickKey;
@@ -17,11 +17,11 @@ export interface TaskPickData {
 export const PICKS_WHO: readonly TaskPickData[] = [
   { key: "all", label: "すべて" },
   { key: "human", label: "人の分" },
-  { key: "ai", label: "AI社員の分" },
+  { key: "ai", label: "AIの分" },
 ];
 
-/** AI社員の分か（印が付いている・担当や作った人が AI社員） */
-const isAi = (r: TaskRowData): boolean => r.ai === true || (r.owner?.startsWith("AI") ?? false);
+/** AI の分か（印が付いている・担当や作った物が人ごとの AI＝「高本のAI」など） */
+const isAi = (r: TaskRowData): boolean => r.ai === true || (r.owner?.endsWith("のAI") ?? false);
 
 const PICK: Record<TaskPickKey, (r: TaskRowData) => boolean> = {
   all: () => true,

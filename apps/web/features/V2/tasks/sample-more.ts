@@ -9,7 +9,7 @@ export const ADD: TaskAddData = {
   nextMove: "先方の工数表を読み、金額の幅を出す",
   goal: "order",
   goals: [
-    { value: "order", label: "あなたの受注 7件（営業 › 高本）", hint: "高本AIの候補" },
+    { value: "order", label: "あなたの受注 7件（営業 › 高本）", hint: "高本のAIの候補" },
     { value: "sales", label: "今期の売上 12,000,000円（会社）" },
     { value: "own", label: "自主目標にする", hint: "上と関係なく自分で決める" },
     { value: "none", label: "まだ決めない", hint: "行き先のないタスクとして赤で残ります" },
@@ -18,7 +18,7 @@ export const ADD: TaskAddData = {
   owners: [
     { value: "takamoto", label: "高本 聖斗" },
     { value: "tanaka", label: "田中 美咲" },
-    { value: "ai-sales", label: "AI営業社員" },
+    { value: "my-ai", label: "高本のAI" },
   ],
   estimate: "1h30",
   due: "2026-09-11",
@@ -31,7 +31,7 @@ export const HANDOVER: TaskHandoverData = {
   people: [
     { value: "tanaka", label: "田中 美咲（営業）", load: "4 件 · 9h", free: "明日の午後", how: "合意を取る" },
     { value: "sato", label: "佐藤 花子（受託開発）", load: "6 件 · 14h", free: "来週", how: "合意を取る" },
-    { value: "ai-keiri", label: "AI経理社員", load: "なし", free: "今すぐ", how: "そのまま渡る" },
+    { value: "my-ai", label: "高本のAI", load: "なし", free: "今すぐ", how: "そのまま渡る" },
   ],
   word: "押印欄を足して送るところまでお願いします。",
   note: "引き継いでもらうと、田中さんに合意待ちが届きます。受けたらタスクは田中さんの今日のタスクに並び、終えた時の実績はあなたの受注 7件に積まれます。",
@@ -64,7 +64,7 @@ const BLOCKED_ROWS: readonly TaskRowData[] = [
     number: "EG-141",
     title: "セイコー 着手金の請求書",
     level: "single",
-    owner: "AI経理社員",
+    owner: "高本のAI",
     ai: true,
     tag: { label: "承認待ち", tone: "warning" },
     note: "あなたの承認で止まっている",
@@ -76,9 +76,9 @@ const BLOCKED_ROWS: readonly TaskRowData[] = [
     number: "EG-140",
     title: "発注ナビ 新着の確認",
     level: "single",
-    owner: "AI営業社員",
+    owner: "高本のAI",
     ai: true,
-    tag: { label: "AI社員が止まった", tone: "danger" },
+    tag: { label: "AI が止まった", tone: "danger" },
     note: "画面が変わり、覚えた操作が途中で止まった",
     since: "2時間",
     acts: [{ label: "覚え直させる", variant: "outlined", href: REPAIR_HREF }],
@@ -88,7 +88,7 @@ const BLOCKED_ROWS: readonly TaskRowData[] = [
     number: "EG-143",
     title: "経費の領収書を読み込む",
     level: "single",
-    owner: "AI事務社員",
+    owner: "高本のAI",
     ai: true,
     tag: { label: "PC が閉じている", tone: "neutral" },
     note: "あなたの PC が起きたら続きから",
@@ -143,7 +143,7 @@ export const TASKS_POOL: TasksQueueViewProps = {
       id: "p2",
       title: "ひかり亭 見積の再提出",
       level: "single",
-      note: "次の一手が空です。高本AIが下書きします · 田中の受注 3件",
+      note: "次の一手が空です。高本のAIが下書きします · 田中の受注 3件",
       owner: "田中",
       due: "9/11",
       time: "40分",
@@ -154,7 +154,7 @@ export const TASKS_POOL: TasksQueueViewProps = {
       title: "発注ナビ 新着の確認（今日分）",
       level: "single",
       note: "新規リード 60件／月",
-      owner: "AI営業社員",
+      owner: "高本のAI",
       ai: true,
       tag: { label: "実行中", tone: "progress" },
       due: "今日",
@@ -183,7 +183,7 @@ export const TASKS_ORPHAN: TasksQueueViewProps = {
   picks: [
     { key: "all", label: "すべて" },
     { key: "late", label: "期限切れ" },
-    { key: "ai", label: "AI社員の分" },
+    { key: "ai", label: "AIの分" },
   ],
   rows: [
     {
@@ -203,7 +203,7 @@ export const TASKS_ORPHAN: TasksQueueViewProps = {
       title: "名刺のデータ化（8月分）",
       level: "single",
       note: "足した時に目標を決めなかった",
-      owner: "AI事務社員",
+      owner: "田中のAI",
       ai: true,
       tag: NO_GOAL,
       due: "8/31",
@@ -215,7 +215,7 @@ export const TASKS_ORPHAN: TasksQueueViewProps = {
       title: "SOICO 提案書のたたき台",
       level: "single",
       note: "足した時に目標を決めなかった",
-      owner: "AI営業社員",
+      owner: "高本のAI",
       ai: true,
       tag: NO_GOAL,
       due: "9/11",
@@ -256,7 +256,7 @@ const MEMBER_ROWS: readonly TaskRowData[] = [
     number: "EG-152",
     title: "セイコー 提案書の図を直す",
     level: "single",
-    note: "次の一手：佐藤AIが下書き → あなたが直す",
+    note: "次の一手：佐藤のAIが下書き → あなたが直す",
     stage: LANE_TODO,
     due: "9/17",
     time: "1h",
@@ -273,7 +273,7 @@ const MEMBER_ROWS: readonly TaskRowData[] = [
 ];
 
 export const TASKS_MEMBER: TasksQueueViewProps = {
-  aiName: "佐藤AI",
+  aiName: "佐藤のAI",
   sub: "あなたに配られたタスクを片づけます。次の一手を見て、終わったら終わりにします",
   who: "佐藤 花子 · 受託開発 · 会社の数字は出ません",
   badge: "配られた分だけ",
@@ -297,7 +297,7 @@ export const TASKS_MEMBER: TasksQueueViewProps = {
 };
 
 export const TASKS_EMPTY_BODY =
-  "最初の 1 件を足すと、ここに並びます。人の分も AI社員の分も同じ一覧に出て、どのタスクも目標か自主目標に紐づきます。";
+  "最初の 1 件を足すと、ここに並びます。人の分も AI の分も同じ一覧に出て、どのタスクも目標か自主目標に紐づきます。";
 
 export const TASKS_SETUP_BODY =
   "PC をつないで、自分のAIと話して、たたき台を作るところからです。10 分ほどで終わります。";

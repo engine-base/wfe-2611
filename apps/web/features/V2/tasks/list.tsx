@@ -1,7 +1,7 @@
 "use client";
 // タスクの一覧（K-2001）：チケットの一覧と同じ出し方（表・親子の木・状態は色のタグ・期限切れは赤と炎・選んだ行の面）。
 //   表は下絵の共通の表（features/V2/list-table.tsx の ListTable）。ここはタスクの列（升の中身）・親子の木の題名・区画 1 つの中身だけ。
-//   区画ごとに出す列を変えられる（自分の分は担当を出さない・AI社員の分は担当を出す）。日付の切り替え（今日・明日・日を選ぶ）もここ。
+//   区画ごとに出す列を変えられる（自分の分は担当を出さない・AI の分は担当を出す）。日付の切り替え（今日・明日・日を選ぶ）もここ。
 //   チケットの一覧と違う所：左の一覧は幅が狭いので、題名は切らずに折り返し、子の進み・札・補足は題名の下の行に出す（右の列が切れないように）。
 //   詰まっている・引き継げる仕事・行き先のないタスク・担当者の見え方も同じ表（others.tsx）。絞り込みと検索は共通の帯（ListBand）＋ filter.tsx
 import { ChevronRight, Flame } from "lucide-react";
@@ -135,7 +135,7 @@ function columnOf(c: TaskColData, has: HasCol): ListColumn<TaskRowData> {
   }
 }
 
-/** タスクの表（共通の表に、親子の木・行の頭の印・タスクの列を渡す）。行の頭は印（終わりの印・AI社員の顔・承認待ちの種類）。
+/** タスクの表（共通の表に、親子の木・行の頭の印・タスクの列を渡す）。行の頭は印（終わりの印・AI の顔・承認待ちの種類）。
  *  empty＝行が 1 つも無い時の字。絞り込みと検索の帯は、外に共通の帯（ListBand）を置く（親子をまとめて絞るため・filter.tsx） */
 export function TaskTable({
   label,
@@ -165,7 +165,7 @@ export function TaskTable({
   );
 }
 
-/** 区画 1 つの中身（承認待ち・今日のタスク・AI社員が進めている・完了 など）。区画の名前と件数は上のタブに出す（views.tsx）。
+/** 区画 1 つの中身（承認待ち・今日のタスク・高本のAIが進めている・完了 など）。区画の名前と件数は上のタブに出す（views.tsx）。
  *  narrowed＝絞り込んでいる間（行の無い時の字が変わる） */
 export function TaskGroupBody({ group, narrowed = false }: { group: TaskGroupData; narrowed?: boolean }) {
   if (group.rows.length === 0) return <Note>{narrowed ? "条件に合うタスクはありません。" : "いまは 0 件です。"}</Note>;

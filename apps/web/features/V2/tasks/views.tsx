@@ -2,7 +2,7 @@
 // タスク /tasks の見た目だけの部品（K-2001）。入力は props だけ（口を呼ばない）。仮の値は sample.ts・sample-day.ts。
 //   前の「今日」の画面はここにまとめた（申し送り・朝の計画・朝の候補・夕方の整理・承認待ちの群は一覧の中・day.tsx）。
 //   動かない段：見出し（タスクと補足の行）・道しるべ・知らせ・見え方の切り替え（リスト／カンバン／ガント）。その下だけが流れる（PageBody fixed・k-fixed）。
-//   リスト：見え方のタブのすぐ下に、区画のタブ（今日のタスク・承認待ち・高本AIの候補 など。件数つき・同じ Tabs）。選んだ区画の表だけを出す。
+//   リスト：見え方のタブのすぐ下に、区画のタブ（今日のタスク・承認待ち・高本のAIの候補 など。件数つき・同じ Tabs）。選んだ区画の表だけを出す。
 //     その下が三画面（左に一覧・右に選んだ 1 件・列ごとに別々に流れる・1023 以下は一覧 → 行を押すと中身 →「一覧へ」）
 //   カンバン：状態の一覧から列を描く（features/V2/kanban.tsx）／ガント：チケットのガントと同じ部品（features/F7/gantt の GanttChart）。
 //   767 以下はガントを出さず「リストかカンバンで見てください」の案内を出す（この画面にカレンダーは無い）
@@ -101,7 +101,7 @@ function AddDialog({ aiName, a }: { aiName: string; a: TaskAddData }) {
       subtitle="必ず目標か自主目標に紐づけます"
       actions={
         <>
-          <Button variant="outlined">AI社員にやらせる</Button>
+          <Button variant="outlined">{`${aiName}にやらせる`}</Button>
           <Button>足す</Button>
         </>
       }
@@ -289,7 +289,7 @@ export function TasksView(p: TasksViewProps) {
       <PageHeader
         id={TITLE_ID}
         title="タスク"
-        sub="人と AI社員の分を同じ一覧で片づけます。どのタスクも目標に紐づきます"
+        sub="人と AI の分を同じ一覧で片づけます。どのタスクも目標に紐づきます"
         actions={headActions(p.mode, p.aiName)}
       />
       <div className="k-v2task-top">

@@ -18,7 +18,7 @@ export interface ActData {
   variant: ButtonVariant;
   href?: string;
 }
-/** 一覧の列（鍵と見出しの字）。群ごとに出す列を変えられる（自分の分は担当を出さない・AI社員の分は担当を出す）。
+/** 一覧の列（鍵と見出しの字）。群ごとに出す列を変えられる（自分の分は担当を出さない・AI の分は担当を出す）。
  *  reason＝札と補足を 1 つの列に出す（詰まっている理由）・since＝いつから */
 export type TaskColKey = "number" | "title" | "stage" | "owner" | "reason" | "due" | "time" | "since" | "act";
 export interface TaskColData {
@@ -33,16 +33,16 @@ export interface TaskRowData {
   title: string;
   /** 親・子・分けていない 1 件 */
   level: "parent" | "child" | "single";
-  /** 行の頭の印（承認待ちの種類）。無ければ AI社員＝顔・人＝終わりの印 */
+  /** 行の頭の印（承認待ちの種類）。無ければ AI＝顔・人＝終わりの印 */
   icon?: "mail" | "invoice" | "post";
   /** 親の子の進み（例「0/3」） */
   progress?: string;
   done?: boolean;
   /** 状態（会社の状態の一覧の 1 つ・色のタグで出す） */
   stage?: KanbanLaneData;
-  /** 担当・作った人の名前（自分の分の群では列を出さない） */
+  /** 担当・作った人か AI の名前（自分の分の群では列を出さない） */
   owner?: string;
-  /** AI社員の分（頭の印が顔になり、終わりの印を出さない） */
+  /** 人ごとの AI（「高本のAI」など）の分（頭の印が顔になり、終わりの印を出さない） */
   ai?: boolean;
   tag?: TagData;
   due?: string;
@@ -162,7 +162,7 @@ export function AiBox({
 
 const ROW_ICONS = { mail: Mail, invoice: FileText, post: Megaphone } as const;
 
-/** 行の頭の印：承認待ちの種類・AI社員の顔・ほかの人の丸・自分の分は終わりの印。担当の列が在る表（ownerShown）では、人の丸を重ねて出さない */
+/** 行の頭の印：承認待ちの種類・AI の顔・ほかの人の丸・自分の分は終わりの印。担当の列が在る表（ownerShown）では、人の丸を重ねて出さない */
 export function TaskLead({ r, ownerShown = false }: { r: TaskRowData; ownerShown?: boolean }) {
   if (r.icon) {
     const Icon = ROW_ICONS[r.icon];

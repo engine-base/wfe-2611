@@ -9,7 +9,7 @@ import type { ActData, TaskColData, TaskDetailData } from "./rows";
 import type { TaskGroupData, TaskRowData } from "./rows";
 import type { TasksBoardData, TasksGanttData } from "./views";
 
-export const AI_NAME = "高本AI";
+export const AI_NAME = "高本のAI";
 export const REPAIR_HREF = "/automations/hnavi-check/repair";
 
 // ---- 状態の一覧（会社の設定の並び）。仕組みの段（実行中・確認中・承認待ち）は製品が持ち、作業の段は会社が名前を変えたり足したりできる ----
@@ -27,7 +27,7 @@ export const LANE_DOING = DOING;
 export const LANE_DONE = DONE;
 export const LANES: readonly KanbanLaneData[] = [TODO, DOING, RUNNING, CHECKING, WAITING, REPLY, HOLD, DONE];
 
-// ---- 一覧の列（群ごと）。自分の分は担当を出さない・AI社員の分は担当を出す ----
+// ---- 一覧の列（群ごと）。自分の分は担当を出さない・AI の分は担当を出す ----
 const AI_COLS: readonly TaskColData[] = [
   { key: "number", label: "番号" },
   { key: "title", label: "題名" },
@@ -113,7 +113,7 @@ export const TODAY_ROWS: readonly TaskRowData[] = [
     level: "child",
     stage: RUNNING,
     ai: true,
-    tag: { label: "AI事務社員が下書き中", tone: "ai" },
+    tag: { label: "高本のAIが下書き中", tone: "ai" },
     due: "明日",
   },
   { id: "t2c", number: "EG-130", title: "送る", level: "child", stage: TODO, due: "明日", time: "5分" },
@@ -132,7 +132,7 @@ export const TODAY_ROWS: readonly TaskRowData[] = [
     title: "ScoliVio 会津データ受領の段取り確認",
     level: "single",
     stage: TODO,
-    tag: { label: "高本AIが下書き", tone: "ai" },
+    tag: { label: "高本のAIが下書き", tone: "ai" },
     due: "9/11",
     time: "20分",
   },
@@ -145,7 +145,7 @@ export const AI_ROWS: readonly TaskRowData[] = [
     title: "発注ナビ 新着の確認（今日分）",
     level: "single",
     stage: RUNNING,
-    owner: "AI営業社員",
+    owner: "高本のAI",
     ai: true,
   },
   {
@@ -154,7 +154,7 @@ export const AI_ROWS: readonly TaskRowData[] = [
     title: "セイコー 着手金の請求書",
     level: "single",
     stage: WAITING,
-    owner: "AI経理社員",
+    owner: "高本のAI",
     ai: true,
   },
 ];
@@ -174,7 +174,7 @@ export const DONE_ROWS: readonly TaskRowData[] = [
 export const G_TODAY: TaskGroupData = { key: "today", title: "今日のタスク", count: 3, rows: TODAY_ROWS };
 export const G_AI: TaskGroupData = {
   key: "ai",
-  title: "AI社員が進めている",
+  title: "高本のAIが進めている",
   count: 2,
   rows: AI_ROWS,
   cols: AI_COLS,
@@ -222,14 +222,14 @@ export const GROUPS_FINISHED: readonly TaskGroupData[] = [
   },
 ];
 
-/** AI が止まっている時の、AI社員の群 */
+/** AI が止まっている時の、自分のAIが進めている群 */
 export const G_AI_STOPPED: TaskGroupData = {
   ...G_AI,
   rows: AI_ROWS.map((r) => ({ ...r, tag: { label: "止まっている", tone: "danger" as const } })),
   link: { label: "止まっているものを直す", href: REPAIR_HREF },
 };
 
-/** 選んだ 1 件の下の押す物。右の箱の幅（幅 1280 で約 430）に 1 段で収まる数にする（高本AIに頼むのは、子タスクの「高本AIに分けてもらう」から） */
+/** 選んだ 1 件の下の押す物。右の箱の幅（幅 1280 で約 430）に 1 段で収まる数にする（高本のAIに頼むのは、子タスクの「高本のAIに分けてもらう」から） */
 export const TASK_ACTS: readonly ActData[] = [
   { label: "終わりにする", variant: "primary" },
   { label: "引き継いでもらう", variant: "outlined" },
@@ -253,7 +253,7 @@ export const TASK_SUB: NonNullable<TaskDetailData["sub"]> = {
   cols: SUB_COLS,
   acts: [
     { label: "足す", variant: "ghost" },
-    { label: "高本AIに分けてもらう", variant: "ghost" },
+    { label: "高本のAIに分けてもらう", variant: "ghost" },
   ],
   rows: [
     { id: "s1", number: "EG-132", title: "山田様に電話（11:00 の商談前）", level: "single", stage: TODO, time: "10分" },
@@ -290,10 +290,10 @@ export const DETAIL_TASK: TaskDetailData = {
   acts: TASK_ACTS,
   now: "あなた · 山田様に電話",
   log: [
-    { at: "07:30", who: "高本AI", what: "今日の候補に入れた" },
+    { at: "07:30", who: "高本のAI", what: "今日の候補に入れた" },
     { at: "07:42", who: "あなた", what: "今日を確定" },
     { at: "11:00 まで", who: "あなた", what: "山田様に電話", mark: "now" },
-    { at: "この後", who: "高本AI", what: "返事を台帳へ", mark: "wait" },
+    { at: "この後", who: "高本のAI", what: "返事を台帳へ", mark: "wait" },
   ],
 };
 
@@ -301,6 +301,7 @@ export const NAV: TasksNavData = { current: "all", blocked: 4, pool: 3, orphan: 
 
 // ---- カンバン：列は状態の一覧から描く（一覧と同じチケット） ----
 const ME = { id: "taka", name: "高本" } as const;
+/** 人ごとの AI（「高本のAI」など）の担当 */
 const ai = (name: string) => ({ id: name, name, ai: true }) as const;
 
 const CARDS: readonly KanbanCardData[] = [
@@ -312,7 +313,7 @@ const CARDS: readonly KanbanCardData[] = [
     due: { label: "9/11" },
     owner: ME,
     estimate: "20分",
-    tags: [{ label: "高本AIが下書き", tone: "ai" }],
+    tags: [{ label: "高本のAIが下書き", tone: "ai" }],
   },
   {
     id: "b2",
@@ -350,7 +351,7 @@ const CARDS: readonly KanbanCardData[] = [
     number: "EG-140",
     title: "発注ナビ 新着の確認（今日分）",
     due: { label: "今日", today: true },
-    owner: ai("AI営業社員"),
+    owner: ai("高本のAI"),
   },
   {
     id: "b6",
@@ -358,7 +359,7 @@ const CARDS: readonly KanbanCardData[] = [
     number: "EG-129",
     title: "京蟻 送付文を書く",
     due: { label: "明日" },
-    owner: ai("AI事務社員"),
+    owner: ai("高本のAI"),
     tags: [{ label: "下書き中", tone: "ai" }],
   },
   {
@@ -366,7 +367,7 @@ const CARDS: readonly KanbanCardData[] = [
     laneId: WAITING.id,
     number: "EG-141",
     title: "セイコー 着手金の請求書（990,000円）",
-    owner: ai("AI経理社員"),
+    owner: ai("高本のAI"),
     tags: [{ label: "待ち 14 時間", tone: "warning" }],
   },
   {
@@ -375,7 +376,7 @@ const CARDS: readonly KanbanCardData[] = [
     number: "EG-142",
     title: "X 週次の実績投稿",
     due: { label: "9/11" },
-    owner: ai("AI営業社員"),
+    owner: ai("高本のAI"),
     tags: [{ label: "待ち 1 日", tone: "warning" }],
   },
   {
@@ -393,7 +394,7 @@ const CARDS: readonly KanbanCardData[] = [
     laneId: HOLD.id,
     number: "EG-119",
     title: "経費の領収書を読み込む",
-    owner: ai("AI事務社員"),
+    owner: ai("高本のAI"),
     tags: [{ label: "PC が閉じている", tone: "neutral" }],
   },
   {
@@ -410,7 +411,7 @@ const CARDS: readonly KanbanCardData[] = [
     laneId: DONE.id,
     number: "EG-121",
     title: "問い合わせ 2 件に一次返信",
-    owner: ai("AIサポート社員"),
+    owner: ai("田中のAI"),
     estimate: "実 3分",
   },
 ];
@@ -529,7 +530,7 @@ const BAR_SEEDS: readonly BarSeed[] = [
     id: "g2b",
     number: "EG-129",
     title: "送付文を書く",
-    owner: "AI事務社員",
+    owner: "高本のAI",
     lane: RUNNING,
     kind: "task",
     parentId: "g2",
@@ -582,7 +583,7 @@ const BAR_SEEDS: readonly BarSeed[] = [
     id: "g6",
     number: "EG-140",
     title: "発注ナビ 新着の確認（今日分）",
-    owner: "AI営業社員",
+    owner: "高本のAI",
     lane: RUNNING,
     kind: "task",
     from: day(9, 9),
