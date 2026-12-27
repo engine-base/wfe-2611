@@ -14,7 +14,7 @@
   "packages": 13,
   "errors": 542,
   "stack": 85,
-  "env": 49
+  "env": 53
  },
  "api": [
   {
@@ -8825,6 +8825,22 @@
    {
     "name": "KANAME_EDGE_ECHO",
     "what": "確かめの口 GET /api/edge/echo を開く（1 で開く）。staging の確かめ（scripts/ci/staging_edge_check.py）の間だけ。本番には入れない"
+   },
+   {
+    "name": "OPENAI_SIWC_ISSUER",
+    "what": "発行元（https の URL）"
+   },
+   {
+    "name": "OPENAI_SIWC_CLIENT_ID",
+    "what": "発行元（https の URL）"
+   },
+   {
+    "name": "OPENAI_SIWC_REDIRECT_URI",
+    "what": "許した後に戻る先（画面の URL。発行元に登録した物と完全に同じ）"
+   },
+   {
+    "name": "OPENAI_SIWC_SCOPES",
+    "what": "求める許しの範囲（空白区切り・openid を含む。プランを使う範囲の名前は公式の頁で確かめてから入れる）"
    },
    {
     "name": "BILLING_TERMS",
