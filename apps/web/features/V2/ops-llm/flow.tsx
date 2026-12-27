@@ -1,14 +1,16 @@
 "use client";
 // 運営：AI の動かし方と使用量 の下絵の入れ物（K-2012）。会社ごとに個別に変えた上限と、開いている小窓の中身を持ち、OpsLlmView に値と口を渡すだけ。
-//   行の「上限を変える」→ 小窓 → 数字を入れて「決める」で、表の上限・超過・請求がその場で替わり、その会社に札「個別」が付く。
+//   行の「上限を変える」→ 小窓 → 数字と理由を入れて「決める」で、表の上限・超過・請求がその場で替わり、その会社に札「個別」が付く。
 //   「プランの値に戻す」で個別の値が外れる。やめる・×・Esc は何も変えずに閉じる。保存はしない（口は呼ばない）。
+//   理由（決める人 2026-12-27）：理由の欄は必須。空の間は「決める」「プランの値に戻す」を押せず（views）、ここでも進めない。書いた理由は記録の 1 行に入る。
 //   「決める」「プランの値に戻す」の後、反映の前に本人確認の小窓を出す（confirm）。確かめられたら反映・やめたら元の小窓に戻る（何も変わらない）・
 //   失敗は小窓の中に本体の誤りの文（E-AUTH-021）。下絵なので実際の認証はしない：passkeyFails が真の入口だけ、押すたびに失敗する。数が変わらない時は確かめない。
-//   変えた・戻した事は、誰が・いつ・どの会社の上限を・いくつからいくつに、を 1 行の記録にして持ち（小窓の履歴に出す）、
+//   変えた・戻した事は、誰が・いつ・どの会社の上限を・いくつからいくつに・理由、を 1 行の記録にして持ち（小窓の履歴に出す）、
 //   下見の間だけの置き場（limit-log.ts）にも書く（運営の記録の下絵 ops-audit がそこから読んで 1 行で出す）。数が変わらない時は記録しない。
-//   状態 key ごとの入口（?state=…）は、この入れ物の最初の値（個別の上限・開いている会社）を変えた物
+//   状態 key ごとの入口（?state=…）は、この入れ物の最初の値（個別の上限・開いている会社・欄に入れておく数と理由）を変えた物
 import { useState } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
+import { isReasonEmpty } from "@/features/F12/ops/reason-field";
 import { stampOf, type LimitChange } from "./limit-change";
 import { appendLimitChange } from "./limit-log";
 import {
@@ -47,6 +49,8 @@ export interface OpsLlmHostProps {
   editing?: string;
   /** 小窓を開いておく時に、欄に入れておく字（無ければいまの上限） */
   editingValue?: string;
+  /** 小窓を開いておく時に、理由の欄に入れておく字（無ければ空＝まだ書いていない） */
+  editingReason?: string;
   /** 最初から本人確認の小窓を開いておく（editing と editingValue の値を決める所まで進んだ形） */
   confirming?: boolean;
   /** 本人確認が通らない入口（押すたびに失敗の文が出る。最初から文を出しておく） */
@@ -57,10 +61,11 @@ export interface OpsLlmHostProps {
   history?: readonly LimitChange[];
 }
 
-/** 小窓の書きかけ（どの会社か・入れている字・誤りの文） */
+/** 小窓の書きかけ（どの会社か・入れている字・書いている理由・誤りの文） */
 interface Draft {
   id: string;
   value: string;
+  reason: string;
   error: string | null;
 }
 /** 本人確認を待っている変更（limit が null ならプランの値に戻す）と、確かめられなかった時の文 */
@@ -76,14 +81,15 @@ export function OpsLlmHost(p: OpsLlmHostProps) {
   const draftOf = (id: string, now: LimitOverrides): Draft | null => {
     const c = p.companies.find((x) => x.id === id);
     const limit = c ? limitOf(p.planLimits, now, c) : null;
-    return limit === null ? null : { id, value: String(limit), error: null };
+    return limit === null ? null : { id, value: String(limit), reason: "", error: null };
   };
   const [draft, setDraft] = useState<Draft | null>(() => {
     const first = p.editing ? draftOf(p.editing, p.overrides ?? {}) : null;
-    return first && p.editingValue !== undefined ? { ...first, value: p.editingValue } : first;
+    return first ? { ...first, value: p.editingValue ?? first.value, reason: p.editingReason ?? "" } : first;
   });
   const [pending, setPending] = useState<Pending | null>(() => {
-    const n = p.confirming && p.editingValue !== undefined ? parseLimit(p.editingValue) : null;
+    const written = !isReasonEmpty(p.editingReason ?? "");
+    const n = p.confirming && written && p.editingValue !== undefined ? parseLimit(p.editingValue) : null;
     return n === null ? null : { limit: n, error: p.passkeyFails ? failedText() : null };
   });
 
@@ -98,6 +104,7 @@ export function OpsLlmHost(p: OpsLlmHostProps) {
           planLimit,
           value: draft.value,
           error: draft.error,
+          reason: draft.reason,
           custom: target.id in overrides,
           history: historyItems(changes, target.id),
         }
@@ -119,6 +126,7 @@ export function OpsLlmHost(p: OpsLlmHostProps) {
         from,
         to,
         reset: limit === null,
+        reason: draft.reason.trim(),
       };
       setChanges([change, ...changes]);
       setLogUnsaved(!appendLimitChange(change));
@@ -127,9 +135,10 @@ export function OpsLlmHost(p: OpsLlmHostProps) {
     setDraft(null);
   };
 
-  /** 反映の前に本人か確かめる。数が変わらない時は確かめずに閉じる（何も変わらない・記録もしない） */
+  /** 反映の前に本人か確かめる。理由が空の間は進めない。数が変わらない時は確かめずに閉じる（何も変わらない・記録もしない） */
   const ask = (limit: number | null) => {
-    if (!target || planLimit === null) return;
+    if (!draft || !target || planLimit === null) return;
+    if (isReasonEmpty(draft.reason)) return;
     if (limitOf(p.planLimits, overrides, target) === (limit ?? planLimit)) return apply(limit);
     setPending({ limit, error: null });
   };
@@ -173,6 +182,7 @@ export function OpsLlmHost(p: OpsLlmHostProps) {
       onLimitConfirmCancel={() => setPending(null)}
       onLimitOpen={(id) => setDraft(draftOf(id, overrides))}
       onLimitInput={(value) => setDraft(draft ? { ...draft, value, error: null } : null)}
+      onLimitReason={(reason) => setDraft(draft ? { ...draft, reason } : null)}
       onLimitSave={save}
       onLimitReset={reset}
       onLimitClose={() => setDraft(null)}

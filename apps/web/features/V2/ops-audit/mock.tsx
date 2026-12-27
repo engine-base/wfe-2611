@@ -14,7 +14,8 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "limit",
-      label: "運営の記録：会社の AI の使用量の上限を変えた行が先頭に在る（誰が・いつ・どの会社の・いくつからいくつに）",
+      label:
+        "運営の記録：会社の AI の使用量の上限を変えた行が先頭に在る（誰が・いつ・どの会社の・いくつからいくつに・小窓に書いた理由）",
       render: () => <OpsAuditFlow key="limit" init={OPS_AUDIT_LIMIT} />,
     },
     {

@@ -1,7 +1,7 @@
 // 運営：AI の動かし方と使用量 の上限の計算（K-2012）。状態を持たない（入れ物 flow.tsx が呼び、views.tsx は出来た行を描くだけ）。
 //   会社ごとの上限＝この画面で個別に変えた値が在ればそれ、無ければ会社のプランの上限（運営の プラン の画面で決めた値）。
 //   上限が変わると、棒の右の字・超過・従量の請求・「従量に切り替わった会社」の知らせがその場で替わる
-import { limitChangeText, type LimitChange } from "./limit-change";
+import { limitChangeText, limitReasonText, type LimitChange } from "./limit-change";
 import type { CostRow, LimitHistoryItem, MeteredNotice, PermitRow, PermitStatus, PlanLimit, UsageMeter } from "./views";
 
 /** 会社の 1 行の元の値（上限は持たない。プランの鍵と今月使った量だけ） */
@@ -115,13 +115,20 @@ export function meteredNotices(
 }
 
 /** 1 社の上限の変更の履歴（新しい順・本体の運営の記録の並び Feed に渡す形）。
- *  同じ分に同じ人が続けて変えた物は 1 行にまとめ、前の物を下の小さい字に並べる（並びの鍵が「いつ＋誰」のため） */
+ *  行の下の小さい字に、書いた理由（本体の 1 社の「記録」と同じ「理由：…」）。
+ *  同じ分に同じ人が続けて変えた物は 1 行にまとめ、前の物を理由と一緒にその後ろに並べる（並びの鍵が「いつ＋誰」のため） */
 export function historyItems(changes: readonly LimitChange[], companyId: string): LimitHistoryItem[] {
   const mine = changes.filter((c) => c.companyId === companyId);
   const heads = mine.filter((c, i) => mine.findIndex((x) => x.at === c.at && x.who === c.who) === i);
   return heads.map((head) => {
     const older = mine.filter((c) => c !== head && c.at === head.at && c.who === head.who);
-    const item = { at: head.at, who: head.who, text: `が ${limitChangeText(head)}` };
-    return older.length > 0 ? { ...item, detail: `その前：${older.map(limitChangeText).join("／")}` } : item;
+    const reason = `理由：${limitReasonText(head)}`;
+    const before = older.map((c) => `${limitChangeText(c)}（理由：${limitReasonText(c)}）`).join("／");
+    return {
+      at: head.at,
+      who: head.who,
+      text: `が ${limitChangeText(head)}`,
+      detail: older.length > 0 ? `${reason}／その前：${before}` : reason,
+    };
   });
 }

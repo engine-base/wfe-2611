@@ -91,7 +91,7 @@ export const OPS_LLM_CUSTOM: LimitOverrides = { [ENGINE_BASE.id]: 150 };
 /** 上限を変える運営の人（下絵では、いま入っている運営の人。運営の記録の見本 ops-audit/sample.ts の「自分」と同じ名前） */
 export const OPS_LLM_ACTOR = "高本 聖斗";
 
-/** 上の個別の値を決めた時の記録（見本）：誰が・いつ・どの会社の上限を・いくつからいくつに */
+/** 上の個別の値を決めた時の記録（見本）：誰が・いつ・どの会社の上限を・いくつからいくつに・理由 */
 export const OPS_LLM_CUSTOM_LOG: readonly LimitChange[] = [
   {
     id: "seed-engine-base-150",
@@ -102,5 +102,9 @@ export const OPS_LLM_CUSTOM_LOG: readonly LimitChange[] = [
     from: 100,
     to: 150,
     reset: false,
+    reason: "問い合わせ「月末の請求書の取り込みで、今月だけ上限に届きそう」",
   },
 ];
+
+/** 小窓の理由の欄に書いた形の見本（150 万 → 200 万に上げる時） */
+export const OPS_LLM_EDIT_REASON = "問い合わせ「決算の資料の取り込みで、来月まで使用量が増える」";

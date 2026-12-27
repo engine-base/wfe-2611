@@ -15,15 +15,17 @@ export const LIMIT_LOG_KEY = "kaname.v2.mock.llm-limit-log";
 
 const TEXT_FIELDS = ["id", "at", "who", "companyId", "company"] as const;
 
-/** 置き場から読んだ 1 行が、記録の 1 行の形か（外から来た値なので、使う前に形を確かめる） */
-function isChange(x: unknown): x is LimitChange {
+/** 置き場から読んだ 1 行が、記録の 1 行の形か（外から来た値なので、使う前に形を確かめる）。
+ *  理由は、理由の欄が無かった頃に書いた行には無い（無ければ空として読む） */
+function isChange(x: unknown): x is Omit<LimitChange, "reason"> & { reason?: string } {
   if (typeof x !== "object" || x === null) return false;
   const r = x as Record<string, unknown>;
   return (
     TEXT_FIELDS.every((f) => typeof r[f] === "string") &&
     typeof r["from"] === "number" &&
     typeof r["to"] === "number" &&
-    typeof r["reset"] === "boolean"
+    typeof r["reset"] === "boolean" &&
+    (r["reason"] === undefined || typeof r["reason"] === "string")
   );
 }
 
@@ -44,7 +46,7 @@ function readStored(): readonly LimitChange[] {
     // 置き場の字が壊れている：見本の値だけにする
     return [];
   }
-  return Array.isArray(parsed) && parsed.every(isChange) ? parsed : [];
+  return Array.isArray(parsed) && parsed.every(isChange) ? parsed.map((c) => ({ ...c, reason: c.reason ?? "" })) : [];
 }
 
 /** 記録を 1 行、置き場の先頭に足す。書けなかった時は false（呼び手が知らせを出す） */

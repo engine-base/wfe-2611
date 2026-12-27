@@ -6,6 +6,9 @@
 //   費用の表の行の「上限を変える」→ 小窓（Dialog と TextField）→ 決める。個別に変えた会社には札「個別」。小窓の「プランの値に戻す」で外れる。
 //   記録（決める人 2026-12-27）：上限を変えた・プランの値に戻した事は、誰が・いつ・いくつからいくつに、を運営の記録に 1 行残す。
 //   小窓の下に、その会社の上限の変更の履歴（本体の運営の記録の並び＝features/F12/ops/ops-parts.tsx の Feed）と、運営の記録への行き先。
+//   理由（決める人 2026-12-27）：小窓の「月の上限（万）」の下に理由の欄（必須）。空の間は「決める」「プランの値に戻す」を押せず、欄の下に訳の字。
+//   欄は本体の運営の保存の確かめ（features/F12/ops-plan-mcp/plan-mcp-views.tsx）と同じ部品（features/F12/ops/reason-field.tsx の ReasonField：ラベル「理由」・「必須 ・ 記録に残る」・空の時「理由を書いてください」）。
+//   書いた理由は、小窓の履歴の行の下（理由：…）と、運営の記録の理由の列にそのまま出る。
 //   本人確認（決める人 2026-12-27「パスキーかログインとかで確認を取るような形にしたいね、運営側だから」）：小窓の「決める」「プランの値に戻す」の後、
 //   反映の前に、本体の本人確認の取り直しの小窓（features/F1/security/views.tsx の StepUpDialog）を出す。形は本体の運営の人の形（step-up-shape.tsx の OPS_SHAPE＝パスキー）。
 //   確かめられたら反映して記録に残る・やめたら何も変わらず元の小窓に戻る・失敗は小窓の中に本体の誤りの文。下絵なので実際の認証はしない。
@@ -16,6 +19,7 @@ import { PageHeader, Section, TextField, TextLink } from "@/components/k";
 import { OPS_SHAPE } from "@/features/F1/security/step-up-shape";
 import { StepUpDialog } from "@/features/F1/security/views";
 import { Feed, type FeedItem } from "@/features/F12/ops/ops-parts";
+import { ReasonField, isReasonEmpty } from "@/features/F12/ops/reason-field";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { Inline, Meter, Note, Stack } from "@/features/V2/parts";
@@ -65,6 +69,8 @@ export interface LimitEdit {
   value: string;
   /** 入れた字が数でない時の文（無ければ null） */
   error: string | null;
+  /** 書いている理由（必須。空の間は「決める」「プランの値に戻す」を押せない） */
+  reason: string;
   /** いま個別に変えてある会社か（真なら「プランの値に戻す」を出す） */
   custom: boolean;
   /** この会社の上限の変更の履歴（新しい順） */
@@ -120,6 +126,8 @@ export interface OpsLlmViewProps {
   /** 行の「上限を変える」を押したとき（会社の id） */
   onLimitOpen?: ((companyId: string) => void) | undefined;
   onLimitInput?: ((value: string) => void) | undefined;
+  /** 小窓の理由の欄に書いたとき */
+  onLimitReason?: ((value: string) => void) | undefined;
   onLimitSave?: (() => void) | undefined;
   /** 小窓の「プランの値に戻す」を押したとき */
   onLimitReset?: (() => void) | undefined;
@@ -222,20 +230,23 @@ function costColumns(onLimitOpen: ((companyId: string) => void) | undefined): Re
   ];
 }
 
-/** 「上限を変える」の小窓：数字を入れて決める。個別に変えてある会社は「プランの値に戻す」も押せる */
+/** 「上限を変える」の小窓：数字と理由を入れて決める。個別に変えてある会社は「プランの値に戻す」も押せる。理由が空の間はどちらも押せない */
 function LimitDialog({
   edit,
   onInput,
+  onReason,
   onSave,
   onReset,
   onClose,
 }: {
   edit: LimitEdit;
   onInput: ((value: string) => void) | undefined;
+  onReason: ((value: string) => void) | undefined;
   onSave: (() => void) | undefined;
   onReset: (() => void) | undefined;
   onClose: (() => void) | undefined;
 }) {
+  const empty = isReasonEmpty(edit.reason);
   return (
     <Dialog
       open
@@ -251,11 +262,13 @@ function LimitDialog({
             やめる
           </Button>
           {edit.custom ? (
-            <Button variant="outlined" icon={<RotateCcw size={14} />} onClick={() => onReset?.()}>
+            <Button variant="outlined" icon={<RotateCcw size={14} />} disabled={empty} onClick={() => onReset?.()}>
               プランの値に戻す
             </Button>
           ) : null}
-          <Button onClick={() => onSave?.()}>決める</Button>
+          <Button disabled={empty} onClick={() => onSave?.()}>
+            決める
+          </Button>
         </>
       }
     >
@@ -273,8 +286,9 @@ function LimitDialog({
             if (e.key === "Enter" && !e.nativeEvent.isComposing) onSave?.();
           }}
         />
+        <ReasonField value={edit.reason} onValue={onReason} />
         <Note>
-          決めると、本人か確かめた後に、この画面の上限・超過・請求の字が替わり、誰が・いつ・いくつからいくつに変えたかが{" "}
+          決めると、本人か確かめた後に、この画面の上限・超過・請求の字が替わり、誰が・いつ・いくつからいくつに変えたかと理由が{" "}
           <TextLink href={mockHref("ops-audit")}>運営の記録</TextLink> に残ります。
         </Note>
         <Section title="この会社の上限の変更の履歴">
@@ -400,6 +414,7 @@ export function OpsLlmView(p: OpsLlmViewProps) {
         <LimitDialog
           edit={p.limitEdit}
           onInput={p.onLimitInput}
+          onReason={p.onLimitReason}
           onSave={p.onLimitSave}
           onReset={p.onLimitReset}
           onClose={p.onLimitClose}
