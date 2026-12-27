@@ -1,6 +1,6 @@
 "use client";
 // 運営：配るもの の下絵の入れ物（K-2011）。押した結果を持ち、OpsCatalogView に値と口を渡すだけ（views は描くだけ・口は呼ばない）。
-//   持つ物は 4 つに分けてある：テンプレ（use-templates.ts）／表の行と行の操作（use-rows.ts）／「作る」とフックの小窓（use-forms.ts）／スキルのアップロード（use-upload.ts）。
+//   持つ物は 5 つに分けてある：テンプレ（use-templates.ts）／表の行と行の操作（use-rows.ts）／「作る」とフックの小窓（use-forms.ts）／スキルのアップロード（use-upload.ts）／タグのマスター（use-tags.ts）。
 //   タブと、フックの一覧の絞り込みの条件はここで持つ（絞る計算は hook-filter.ts）。
 //   開いた 1 件の開き方（右の窓 → 中央の窓 → 頁。本体のチケットの詳細と同じ 3 段）もここで持つ。閉じたら右の窓に戻す。
 //   配る先に選べるプランは、「プラン」の画面（下絵 v2-ops-plans）で決めた今の値を読むだけ（features/V2/plans-store.ts の usePlans。ここでは足さない・変えない）。
@@ -12,6 +12,7 @@ import type { HookDraft } from "./hooks";
 import type { DetailPlace } from "./item-detail";
 import { useCatalogForms } from "./use-forms";
 import { useCatalogRows } from "./use-rows";
+import { useCatalogTags } from "./use-tags";
 import { useCatalogTemplates } from "./use-templates";
 import { useCatalogUpload, type UploadSamples } from "./use-upload";
 import { OpsCatalogView, type CatalogTab, type OpsCatalogViewProps } from "./views";
@@ -42,12 +43,14 @@ export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
   const forms = useCatalogForms(init, samples.hookDraft, rows, plans, samples.today, places);
   const upload = useCatalogUpload(init, samples.upload, rows, plans, samples.today);
   const templates = useCatalogTemplates(init, plans, samples.today);
+  const tags = useCatalogTags(init, rows);
   return (
     <OpsCatalogView
       {...init}
       {...rows.props}
       {...forms.props}
       {...upload}
+      {...tags.props}
       plans={plans}
       {...templates.props}
       release={templates.release ?? rows.props.release ?? null}

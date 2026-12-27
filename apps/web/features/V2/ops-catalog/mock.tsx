@@ -6,6 +6,7 @@ import { OPS_CATALOG_HOOK_NEW, OPS_CATALOG_HOOKS_ON } from "./sample";
 import { OPS_CATALOG_HOOK_OPEN, OPS_CATALOG_TEMPLATE_PAGE } from "./sample";
 import { OPS_CATALOG_ABILITY_NEW, OPS_CATALOG_ABILITY_STOP, OPS_CATALOG_SAMPLES } from "./sample";
 import { OPS_CATALOG_UPLOAD } from "./sample";
+import { OPS_CATALOG_TAGS, OPS_CATALOG_TAG_BAD, OPS_CATALOG_TAG_DELETE, OPS_CATALOG_TAG_EDIT } from "./sample";
 import { OPS_CATALOG_UPLOAD_BAD, OPS_CATALOG_UPLOAD_DONE, OPS_CATALOG_UPLOAD_READING } from "./sample";
 import { OPS_CATALOG_HOOKS_NONE, OPS_CATALOG_HOOKS_PLACE, OPS_CATALOG_UPLOAD_SAME } from "./sample";
 import { OPS_CATALOG_TEMPLATE_EDIT, OPS_CATALOG_TEMPLATE_FORMAT, OPS_CATALOG_TEMPLATE_MAIL } from "./sample";
@@ -156,5 +157,13 @@ export const SCREEN: V2Screen = {
     ),
     state("ability-new", "「スキルを作る」の小窓（何も入れていない）", OPS_CATALOG_ABILITY_NEW),
     state("ability-stop", "スキルを止める確かめの小窓（メールを送る）", OPS_CATALOG_ABILITY_STOP),
+    state(
+      "tags-manage",
+      "「タグを管理する」の小窓（スキルのタブから。13 個のタグ：つまみで並べ替え・色のタグ・付いているスキルの数・直す・消す・タグを足す。「目標」もタグの 1 つ）",
+      OPS_CATALOG_TAGS,
+    ),
+    state("tag-edit", "タグの名前と色を直している所（受託開発：名前の欄と、本体の色の選び）", OPS_CATALOG_TAG_EDIT),
+    state("tag-bad", "タグを足す：もう在る名前を入れた（欄の下に誤り）", OPS_CATALOG_TAG_BAD),
+    state("tag-delete", "タグを消す確かめ（営業：付いているスキル 3 個から外れる）", OPS_CATALOG_TAG_DELETE),
   ],
 };

@@ -15,8 +15,9 @@
 //   くり返すチケットのひな形は置かない（決める人 2026-12-27：くり返すか・いつくり返すかは、チケットの詳細の中で決める）。
 //   タブは 3 つ（スキル・フック・テンプレ）。目標スキルのタブは置かない（決める人 2026-12-27「目標スキルとスキルを別々にする必要はない」）：
 //     目標の立て方の型もスキルの 1 つで、タグ「目標」が付く（業種もタグ）。
+//   タグはマスターで持つ（足す・名前と色を変える・並べ替える・消す：スキルのタブの「タグを管理する」の小窓 tag-manage.tsx・決まりは tags.ts）。
 //   どれも今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表）：スキルは features/V2/ops-list.tsx の OpsList、条件を重ねて絞るフックとテンプレは同じ札と欄の filter-list.tsx
-import { Plus, Upload } from "lucide-react";
+import { Plus, Tags, Upload } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, Callout, Confirm } from "@/components/k";
 import { Empty, PageBody, PageHeader, Tabs } from "@/components/k";
@@ -30,10 +31,11 @@ import { HookPanel } from "./hook-panel";
 import { HookDialog } from "./hooks";
 import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
 import { CreateDialog } from "./create";
-import { GOAL_TAG } from "./given";
 import { type DetailPlace } from "./item-detail";
 import { CatalogDetail, detailOnPage } from "./open-detail";
 import { type AbilityPatch, type HookPatch } from "./shape";
+import { TagManageDialog, type TagManageProps } from "./tag-manage";
+import { goalTagName, tagUse } from "./tags";
 import { type CreateDraft, type CreateErrors } from "./forms";
 import { type HookDraftErrors } from "./hooks";
 import { TEMPLATE_FILTER_NONE, type CatalogTemplate, type TemplateFilter } from "./template";
@@ -51,6 +53,7 @@ export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey, Pl
 export type { CatalogHook, HookAction, HookDraft, HookScope, HookState } from "./hooks";
 export type { HookFilter, HookPlace } from "./hook-filter";
 export type { CatalogTemplate } from "./template";
+export type { CatalogTag, TagManage } from "./tags";
 
 /** abilities＝スキル（自分のAIがチケットに対して実行できる事。目標の立て方の型もここ）／hooks＝フック（仕組みで止める物）／templates＝テンプレ */
 export type CatalogTab = "abilities" | "hooks" | "templates";
@@ -110,7 +113,7 @@ export interface CatalogDialogProps {
   /** 状態の入口だけが使う：版を配る確かめを開いているテンプレの id */
   releaseTemplate?: string | null;
 }
-export interface OpsCatalogViewProps extends CatalogDialogProps {
+export interface OpsCatalogViewProps extends CatalogDialogProps, TagManageProps {
   tab: CatalogTab;
   onTab?: (tab: CatalogTab) => void;
   abilities: readonly CatalogAbility[];
@@ -169,6 +172,7 @@ function TablePanel<R>({
   caption,
   name,
   lead,
+  tools,
   foots,
   empty,
   columns,
@@ -183,6 +187,8 @@ function TablePanel<R>({
   /** 探す欄の name に使う半角の短い名前 */
   name: string;
   lead: ReactNode;
+  /** 表のすぐ上の押す物（タグを管理する など） */
+  tools?: ReactNode;
   /** 表の下の注（1 つずつ箱で出す） */
   foots?: readonly string[];
   /** 0 件のときの題 */
@@ -199,6 +205,7 @@ function TablePanel<R>({
   return (
     <Stack>
       <Note>{lead}</Note>
+      {tools}
       <OpsList
         stack="wide"
         caption={caption}
@@ -324,9 +331,11 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
     ...(p.onHookToggle ? { onHookToggle: p.onHookToggle } : {}),
   };
   const create = CREATE_LABEL[p.tab];
+  const goal = goalTagName(p.tags);
   const dialogs = (
     <>
       <FormDialogs p={p} />
+      <TagManageDialog p={p} useOf={(id) => tagUse(id, p.abilities)} />
       <ReleaseConfirm p={p} />
       <StopConfirm p={p} />
     </>
@@ -384,12 +393,24 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                     lead={
                       p.abilities.length === 0
                         ? "作って配ると、選んだプランのワークスペースの人が、自分のAIで使えるようになります。"
-                        : `自分のAIが、チケットに対して実行できる事です（チケットを作る・メールを送る など）。運営が作って配り、ワークスペースの人が自分のAIで使います。中身を直せるのは運営だけです。タグ「${GOAL_TAG}」が付いたスキルは、目標の立て方の型です（業種ごとの工程・数・ふりかえりの観点）。チケットは実行せず、ワークスペースの人が目標を組む時に自分のAIが読みます。`
+                        : `自分のAIが、チケットに対して実行できる事です（チケットを作る・メールを送る など）。運営が作って配り、ワークスペースの人が自分のAIで使います。中身を直せるのは運営だけです。タグ「${goal}」が付いたスキルは、目標の立て方の型です（業種ごとの工程・数・ふりかえりの観点）。チケットは実行せず、ワークスペースの人が目標を組む時に自分のAIが読みます。`
                     }
                     foots={[
                       "外に出るスキル（メールを送る・請求書を作る・X に投稿する など）は、実行の前に人の承認を挟みます。外に出ないスキル（チケットを作る・台帳に入れる など）は、承認なしで実行できます。",
-                      `ワークスペースの目標の画面には「どのスキルで組んだか」が出ます。タグ「${GOAL_TAG}」のスキルを直しても、ワークスペースの目標は版を上げるまで変わりません。`,
+                      `ワークスペースの目標の画面には「どのスキルで組んだか」が出ます。タグ「${goal}」のスキルを直しても、ワークスペースの目標は版を上げるまで変わりません。`,
                     ]}
+                    tools={
+                      <div>
+                        <Button
+                          size="sm"
+                          variant="outlined"
+                          icon={<Tags size={14} />}
+                          onClick={() => p.onTagManage?.(true)}
+                        >
+                          タグを管理する
+                        </Button>
+                      </div>
+                    }
                     columns={abilityColumns(acts, p.plans)}
                     rows={p.abilities}
                     rowKey={(r) => r.id}

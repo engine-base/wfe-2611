@@ -3,9 +3,9 @@
 //   上の行：種類・状態の札・下書きの版の札・いまの版 → 題名（スキルの名前）→ 項目の行（状態・版・配るプラン・外に出るか・要るログイン情報・タグ）
 //   → （止まっている時だけ）止まった訳 → 本文（目的・手順・確認項目・完了の条件）→ 右側（版の履歴・配った先）。
 //   題名・配るプラン・外に出るか・要るログイン情報・本文は、その場で直せる。直すと次の版の下書きになり、「新しい版を配る」で配る。「止める」も残す。
-//   タグは場所だけ（タグのマスターは次の直しで作る。今は見本の字で、直せない）
+//   タグは、タグのマスター（tags.ts）の色のタグで出す
 import { Ban, CircleDot, KeyRound, Send, Tag, Upload, Wrench } from "lucide-react";
-import { Badge, Button, Callout, KSelect } from "@/components/k";
+import { Button, Callout, ColorFace, KSelect } from "@/components/k";
 import { PropRow } from "@/features/F4/doc/notion/notion-parts";
 import { Facts, type TagData } from "@/features/V2/detail";
 import { Inline } from "@/features/V2/parts";
@@ -14,10 +14,13 @@ import type { AbilityOut, CatalogAbility, PlanName } from "./abilities";
 import type { ItemView } from "./item-detail";
 import { EditText, ItemDoc, PlansRow, VersionRow, plainOption, renameWith, type DocPart } from "./item-fields";
 import type { AbilityPatch } from "./shape";
+import { tagLook, tagsOf, type CatalogTag } from "./tags";
 
 export interface AbilityViewActs {
   /** 配る先に選べるプラン（「プラン」の画面で決めた並びと名前） */
   plans: readonly PlanName[];
+  /** タグのマスター（並びの順） */
+  tags: readonly CatalogTag[];
   /** 題名に受けられない名前の時の文（受けられるなら null） */
   nameError: (name: string) => string | null;
   onEdit?: ((patch: AbilityPatch) => void) | undefined;
@@ -75,10 +78,10 @@ function Rows({ row, o }: { row: CatalogAbility; o: AbilityViewActs }) {
       </PropRow>
       <PropRow icon={Tag} name="タグ" propKey="tags">
         <Inline>
-          {(row.tags ?? []).map((t) => (
-            <Badge key={t}>{t}</Badge>
+          {tagsOf(row.tags, o.tags).map((t) => (
+            <ColorFace key={t.id} look={tagLook(t)} size="sm" />
           ))}
-          {row.tags && row.tags.length > 0 ? null : "—"}
+          {tagsOf(row.tags, o.tags).length > 0 ? null : "—"}
         </Inline>
       </PropRow>
     </>

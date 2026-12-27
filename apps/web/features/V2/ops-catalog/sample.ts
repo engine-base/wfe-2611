@@ -3,14 +3,16 @@
 //   スキルは 11（配っている 8・止まっている 1・下書き 1・止めた 1）。うち 3 つは目標の立て方の型で、タグ「目標」が付く（決める人 2026-12-27：目標スキルのタブはなくし、スキルは 1 本）。
 //   名前・状態・配るプラン・タグは given.ts の 1 つの並びから読む（プランの見本の「スキル」の数も同じ並びから数える：無料 5・チーム 8・ビジネス 9）
 //   止まっているスキル（台帳に入れる）は運営が直して版を出す。ユーザーの側に直す画面は無い（決める人 2026-12-27）
-import type { CatalogAbility, CatalogHook, HookDraft, HookPlace, OpsCatalogViewProps, PlanKey } from "./views";
+import type { CatalogAbility, CatalogHook, CatalogTag, HookDraft, HookPlace } from "./views";
+import type { OpsCatalogViewProps, PlanKey } from "./views";
 import { PLAN_DEFS, planNames, type PlanDef } from "@/features/V2/plans-sample";
 import { mockHref } from "@/features/V2/soon";
 import { blankCreate } from "./forms";
-import { EVERY_PLAN, PAID_PLAN, TOP_PLAN, givenOf } from "./given";
+import { EVERY_PLAN, GOAL_TAG_ID, PAID_PLAN, TOP_PLAN, givenOf } from "./given";
 import { HOOK_FILTER_NONE } from "./hook-filter";
 import type { OpsCatalogHostSamples } from "./host";
 import { OUTWARD_CAUTION, editedAbility } from "./shape";
+import { TAG_MANAGE_OPEN, TAG_NEW, tagNameError } from "./tags";
 import { TEMPLATE_FILTER_NONE, blankTemplateForm, formOfTemplate } from "./template";
 import { TEMPLATES } from "./template-sample";
 import { UPLOAD_PICK, abilityOfRead, type UploadRead } from "./upload";
@@ -24,6 +26,23 @@ const sent = (plans: string, using: number, off: number): CatalogAbility["body"]
   { k: "配るプラン", v: plans },
   { k: "使っているワークスペース", v: `${using} か所` },
   { k: "使わない形にしているワークスペース", v: `${off} か所` },
+];
+
+/** タグのマスター（並びの順）。「目標」もタグの 1 つで、業種（受託開発・飲食・制作）もタグで表す。色は本体の選べる色の鍵 */
+const TAGS: readonly CatalogTag[] = [
+  { id: GOAL_TAG_ID, name: "目標", color: "indigo" },
+  { id: "ind-dev", name: "受託開発", color: "blue" },
+  { id: "ind-food", name: "飲食", color: "orange" },
+  { id: "ind-make", name: "制作", color: "violet" },
+  { id: "sales", name: "営業", color: "teal" },
+  { id: "ticket", name: "チケット", color: "gray" },
+  { id: "ledger", name: "台帳", color: "brown" },
+  { id: "mail", name: "メール", color: "green" },
+  { id: "quote", name: "見積", color: "amber" },
+  { id: "invoice", name: "請求", color: "sage" },
+  { id: "inquiry", name: "問い合わせ", color: "lavender" },
+  { id: "pr", name: "広報", color: "pink" },
+  { id: "outward", name: "外に出る", color: "red" },
 ];
 
 const ABILITIES: readonly CatalogAbility[] = [
@@ -473,6 +492,7 @@ export const OPS_CATALOG: OpsCatalogViewProps = {
   hooks: HOOKS,
   hookPlaces: HOOK_PLACES,
   templates: TEMPLATES,
+  tags: TAGS,
   plans: PLANS,
   plansHref: mockHref("ops-plans"),
 };
@@ -587,6 +607,29 @@ export const OPS_CATALOG_UPLOAD_DONE: OpsCatalogViewProps = {
     abilityOfRead(UPLOAD_NEW, "upload-0", UPLOAD_NEW.name, "estimate-followup.zip", PLANS, TODAY),
   ],
   openAbility: "upload-0",
+};
+
+/** 「タグを管理する」の小窓を開いた（つまみ・色のタグ・付いているスキルの数・直す・消す・タグを足す） */
+export const OPS_CATALOG_TAGS: OpsCatalogViewProps = { ...OPS_CATALOG, tagManage: TAG_MANAGE_OPEN };
+/** タグ「受託開発」の名前と色を直している所 */
+export const OPS_CATALOG_TAG_EDIT: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  tagManage: { editing: "ind-dev", draft: { name: "受託開発", color: "blue" }, deleting: null },
+};
+/** タグを足そうとして、もう在る名前を入れた所（欄の下に誤り） */
+export const OPS_CATALOG_TAG_BAD: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  tagManage: {
+    editing: TAG_NEW,
+    draft: { name: "営業", color: "teal" },
+    error: tagNameError("営業", TAGS),
+    deleting: null,
+  },
+};
+/** タグ「営業」を消す確かめ（付いているスキルの数を出す） */
+export const OPS_CATALOG_TAG_DELETE: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  tagManage: { ...TAG_MANAGE_OPEN, deleting: "sales" },
 };
 
 /** 「スキルを作る」の小窓（何も入れていない） */

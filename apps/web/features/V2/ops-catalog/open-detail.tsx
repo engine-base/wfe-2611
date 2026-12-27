@@ -23,6 +23,7 @@ function openedOf(p: OpsCatalogViewProps): Opened | null {
     return {
       view: abilityView(ability, {
         plans: p.plans,
+        tags: p.tags,
         nameError: (name) => taken(p.abilities, ability.id, name),
         onEdit: (patch) => p.onAbilityEdit?.(ability.id, patch),
         onRelease: () => p.onRelease?.(ability.id),

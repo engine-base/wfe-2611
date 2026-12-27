@@ -60,6 +60,7 @@ export function abilityOfCreate(d: CreateDraft, id: string, defs: readonly PlanN
     out: d.out,
     ...(login ? { login } : {}),
     using: 0,
+    tags: [],
     body: {
       what: d.text.trim(),
       steps: lines(d.extra),

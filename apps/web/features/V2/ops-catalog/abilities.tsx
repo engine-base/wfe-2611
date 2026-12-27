@@ -56,8 +56,8 @@ export interface CatalogAbility {
   /** 使うのに要るログイン情報の名前（「Gmail」など。利用者が預けた物で自分のAIが操作する）。要らなければ持たない */
   login?: string;
   using: number;
-  /** タグ（タグのマスターは次の直しで作る。今は見本の字） */
-  tags?: readonly string[];
+  /** 付いているタグの id（タグのマスター tags.ts。「目標」もその 1 つ） */
+  tags: readonly string[];
   /** アップロードした・その場で直した新しい版の下書き（「v7」）。まだ配っていない間だけ持つ（いまの版は配ったまま） */
   pending?: string;
   body: AbilityBody;

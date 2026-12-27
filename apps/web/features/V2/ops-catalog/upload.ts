@@ -81,6 +81,7 @@ export function abilityOfRead(
     out: read.out,
     ...(read.login ? { login: read.login } : {}),
     using: 0,
+    tags: [],
     body: {
       what: read.what,
       steps: read.steps,
