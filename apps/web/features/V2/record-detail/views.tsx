@@ -13,6 +13,7 @@ import { Detail, DetailSection, Facts, Lanes, Panes } from "@/features/V2/detail
 import { type StepData, type TagData } from "@/features/V2/detail";
 import { Card, Item, List, Meter, Note, Stack, Steps } from "@/features/V2/parts";
 import { ListBand, ListTable, listNone, useListFilter, type ListColumn } from "@/features/V2/list-table";
+import "@/features/V2/list-roomy.css";
 
 export type RecordLinkKind = "task" | "approval" | "file" | "audit";
 export interface RecordLink {
@@ -154,7 +155,7 @@ export function RecordDetail({ p }: { p: RecordDetailViewProps }) {
   const now = p.stages.indexOf(p.stage);
   const tags: readonly TagData[] = [
     { label: p.ledgerName, tone: "neutral" },
-    { label: p.stageNote ? `${p.stage}・${p.stageNote}` : p.stage, tone: p.stuck ? "warning" : "progress" },
+    { label: p.stageNote ? `${p.stage}・${p.stageNote}` : p.stage, tone: p.stuck ? "danger" : "progress" },
     ...(p.readOnly ? [{ label: "閲覧のみ", tone: "neutral" as const }] : []),
   ];
   const acts = p.canEdit ? (
@@ -175,7 +176,7 @@ export function RecordDetail({ p }: { p: RecordDetailViewProps }) {
           value={now + 1}
           max={p.stages.length}
           text={`${now + 1} / ${p.stages.length}`}
-          {...(p.stuck ? { tone: "warning" as const } : {})}
+          {...(p.stuck ? { tone: "danger" as const } : {})}
         />
       </DetailSection>
       <DetailSection title="中身">
@@ -237,6 +238,7 @@ export function RecordDetailView(p: RecordDetailViewProps) {
         head={<ListBand searchLabel={`${p.ledgerName}を探す`} band={band} />}
         list={
           <ListTable
+            className="k-v2lt-roomy"
             label={`${p.ledgerName}の一覧`}
             columns={SIBLING_COLS}
             rows={shown}

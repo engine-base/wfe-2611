@@ -10,7 +10,9 @@ import { TextField, TextLink, type ColorKey } from "@/components/k";
 import { type SelectOption } from "@/components/k";
 import { ListTable, RowLead, optionsOf } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
+import { HeadActs } from "@/features/V2/head-acts";
 import { Meter, Note, Stack } from "@/features/V2/parts";
+import "@/features/V2/list-roomy.css";
 
 export interface RuleRow {
   id: string;
@@ -111,15 +113,16 @@ const RULE_SEARCH: ListSearch<RuleLine> = {
   text: (r) => `${r.title} ${r.detail ?? ""} ${r.by} ${r.shelf.name}`,
 };
 
-/** 置き場ごとの 1 行：だれに効くか・だれが直せるか・置ける数（進みの棒） */
+/** 置き場ごとの 1 行：だれに効くか・だれが直せるか・置ける数（進みの棒）。
+ *  右の数の字は途中で折らない（空きを改行しない空きにする：狭い幅で「件」だけ次の行に落ちない）。棒の色は既定の紺だけ（上限は字で言う） */
 function ShelfMeter({ s }: { s: RuleShelf }) {
+  const count = `${s.rules.length} / ${s.cap} 件${s.rules.length >= s.cap ? "（上限）" : ""}`;
   return (
     <Meter
       label={`${s.name}：効く相手 ${s.appliesTo} ・ 直せる人 ${s.editor}`}
       value={s.rules.length}
       max={s.cap}
-      text={`${s.rules.length} / ${s.cap} 件`}
-      {...(s.rules.length >= s.cap ? { tone: "warning" as const } : {})}
+      text={count.split(" ").join("\u00a0")}
     />
   );
 }
@@ -154,6 +157,7 @@ function TabPanel({ t }: { t: RuleTab }) {
         </Empty>
       ) : (
         <ListTable
+          className="k-v2lt-roomy"
           label={`${t.label}のルール`}
           columns={RULE_COLS}
           rows={rows}
@@ -212,10 +216,14 @@ export function RulesView({ tabs, tab, canWrite, draft, onTab, failed = false, o
     <PageBody labelledBy="rules-title">
       <PageHeader
         id="rules-title"
-        title="ルール"
-        sub="自分のAIが仕事のたびに読んで必ず守ることを、探す・書く・直す。置き場は 会社・グループ・自分"
+        title="自分のAIのルール"
+        sub="自分のAIが仕事のたびに読んで必ず守ることを、探す・書く・直す所です。置き場は 会社・グループ・自分"
         actions={
-          canWrite && !failed ? <Button icon={<Plus size={16} aria-hidden="true" />}>ルールを書く</Button> : undefined
+          canWrite && !failed ? (
+            <HeadActs>
+              <Button icon={<Plus size={16} aria-hidden="true" />}>ルールを書く</Button>
+            </HeadActs>
+          ) : undefined
         }
       />
       {failed ? (

@@ -5,9 +5,11 @@ import { Bot, Plus } from "lucide-react";
 import { Badge, Button, Callout, Dialog, Empty, type BadgeTone } from "@/components/k";
 import { PageBody, PageHeader, Section, TextLink } from "@/components/k";
 import { Radio, RadioGroup, Select, TextField, type SelectOption } from "@/components/k";
+import { HeadActs } from "@/features/V2/head-acts";
 import { Card, Item, List, Meter, Note, Stack, Text } from "@/features/V2/parts";
 import { ListTable, RowLead, RowTitle, optionsOf } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
+import "@/features/V2/list-roomy.css";
 
 export interface AiStaffCard {
   id: string;
@@ -130,6 +132,8 @@ function CreateDialog({ c, cloneName }: { c: AiStaffCreate; cloneName: string })
 export function AiStaffView(p: AiStaffViewProps) {
   const left = Math.max(p.limit - p.used, 0);
   const none = p.staff.length === 0 && p.entrusted.length === 0;
+  // 棒の右の数の字：短くし、途中で折らない（空きを改行しない空きにする）。棒の色は既定の紺だけ（上限は字で言う）
+  const seats = left > 0 ? `${p.used} / ${p.limit} 体（あと ${left} 体）` : `${p.used} / ${p.limit} 体（上限）`;
   return (
     <PageBody labelledBy="ai-staff-title">
       <PageHeader
@@ -137,9 +141,11 @@ export function AiStaffView(p: AiStaffViewProps) {
         title="AI社員"
         sub="いるAI社員を探して開く・増やす・人に託す。行の名前を押すと、その 1 体の中身が開きます"
         actions={
-          <Button icon={<Plus size={16} />} disabled={left === 0}>
-            AI社員を作る
-          </Button>
+          <HeadActs>
+            <Button icon={<Plus size={16} />} disabled={left === 0}>
+              AI社員を作る
+            </Button>
+          </HeadActs>
         }
       />
       {p.stopped ? (
@@ -164,18 +170,10 @@ export function AiStaffView(p: AiStaffViewProps) {
           </Card>
           <Section title={`ワークスペースのAI社員　${p.used} 体`}>
             <Stack gap="sm">
-              <Meter
-                label="体数の枠（上限はプランで決まります）"
-                value={p.used}
-                max={p.limit}
-                text={
-                  left > 0
-                    ? `${p.used} / ${p.limit} 体 ・ あと ${left} 体 作れます`
-                    : `${p.used} / ${p.limit} 体 ・ 上限です`
-                }
-                {...(left === 0 ? { tone: "warning" as const } : {})}
-              />
+              <Meter label="体数の枠" value={p.used} max={p.limit} text={seats.split(" ").join("\u00a0")} />
+              <Note>上限はプランで決まります。枠が残っている間は「AI社員を作る」で増やせます。</Note>
               <ListTable
+                className="k-v2lt-roomy"
                 label="ワークスペースのAI社員"
                 columns={STAFF_COLS}
                 rows={p.staff}
@@ -190,6 +188,7 @@ export function AiStaffView(p: AiStaffViewProps) {
               <Note>ほかの人から託されたAI社員はいません。託されると、ここに並びます。</Note>
             ) : (
               <ListTable
+                className="k-v2lt-roomy"
                 label="託されたAI社員"
                 columns={STAFF_COLS}
                 rows={p.entrusted}

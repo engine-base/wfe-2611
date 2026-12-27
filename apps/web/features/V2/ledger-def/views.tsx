@@ -2,14 +2,17 @@
 // 台帳の形 /settings/ledgers（K-2004・下絵）。見た目だけ（口を呼ばない）。この会社の台帳の項目と段階を決める。
 //   台帳ごとに画面は作らない（D-039）・台帳は「計算しないが、結果は持つ」（D-038）。
 //   台帳の切り替えは下線つきのタブ（ほかの画面の見え方の切り替えと同じ部品 Tabs）。「台帳を足す」は見出しの右。
+//   「追加項目を足す」は項目の表の上の帯の右（表の下の端にくっつく位置には置かない）。
 //   段階は色のタグ（台帳のカンバンの列の頭・表の段階と同じ物）。項目の表はチケットの一覧と同じ表（features/V2/list-table.tsx・探す欄と必須の札つき）。
 import { Bot, Check, Plus, X } from "lucide-react";
 import { Button, Callout, ColorTag, Empty, NoAccess, PageBody } from "@/components/k";
 import { PageHeader, Section, Tabs, TextLink } from "@/components/k";
 import { Card, Note, Split, Stack, Text } from "@/features/V2/parts";
+import { HeadActs } from "@/features/V2/head-acts";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
 import { type RecordsStage } from "@/features/V2/records/views";
 import "./ledger-def.css";
+import "@/features/V2/list-roomy.css";
 
 export interface LedgerChoice {
   id: string;
@@ -97,12 +100,18 @@ const FIELD_GROUPS: readonly ListGroup<LedgerField>[] = [
 function Fields({ fields }: { fields: readonly LedgerField[] }) {
   return (
     <ListTable
+      className="k-v2lt-roomy"
       label="項目の一覧"
       search={{ label: "項目を探す（名前・種類）", text: (f) => `${f.name} ${f.type}` }}
       columns={FIELD_COLS}
       rows={fields}
       rowKey={(f) => f.id}
       groups={FIELD_GROUPS}
+      acts={
+        <Button variant="outlined" size="sm" icon={<Plus size={16} />}>
+          追加項目を足す
+        </Button>
+      }
     />
   );
 }
@@ -140,11 +149,6 @@ export function LedgerDefView(p: LedgerDefViewProps) {
           </div>
           <Section title="項目">
             <Fields fields={p.fields} />
-            <div>
-              <Button variant="outlined" size="sm" icon={<Plus size={16} />}>
-                追加項目を足す
-              </Button>
-            </div>
           </Section>
         </>
       }
@@ -184,13 +188,13 @@ export function LedgerDefView(p: LedgerDefViewProps) {
         title="台帳の形"
         sub={SUB}
         actions={
-          <>
+          <HeadActs>
             <Button variant="outlined" icon={<Plus size={16} />}>
               台帳を足す
             </Button>
             <Button variant="ghost">やめる</Button>
             <Button icon={<Check size={16} />}>保存する</Button>
-          </>
+          </HeadActs>
         }
       />
       <Stack>

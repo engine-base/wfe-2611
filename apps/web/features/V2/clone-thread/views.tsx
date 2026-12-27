@@ -11,6 +11,7 @@ import { ListTable, RowLead, RowTitle, optionsOf } from "@/features/V2/list-tabl
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
 import { Detail, DetailSection, Facts, Lanes, Panes, Paper, type StepData } from "@/features/V2/detail";
 import { Card, Note, Text } from "@/features/V2/parts";
+import "@/features/V2/list-roomy.css";
 
 interface Mark {
   label: string;
@@ -58,7 +59,7 @@ export interface ThreadData {
   link?: { href: string; label: string };
 }
 export interface CloneThreadViewProps {
-  /** 画面の見出し（管理者・マネージャーは「自分のAIとAI社員のやりとり」・メンバーは「佐藤AI とのやりとり」） */
+  /** 画面の見出し（管理者・マネージャーは左のメニューと同じ「AI社員とのやりとり」・メンバーは「佐藤AI とのやりとり」） */
   title: string;
   sub: string;
   cloneName: string;
@@ -135,6 +136,7 @@ function ThreadList({ p }: { p: CloneThreadViewProps }) {
   return (
     <div className="k-v2d-pane-top">
       <ListTable
+        className="k-v2lt-roomy"
         label="やりとり"
         columns={cols}
         rows={p.rows}
@@ -159,7 +161,12 @@ function ThreadDetail({ t }: { t: ThreadData }) {
       ))}
     </Row>
   ) : t.link ? (
-    <TextLink href={t.link.href}>{t.link.label}</TextLink>
+    // 行き先が別の画面のリンクも、ほかの詳細の下の帯と同じボタンの形で出す（下線の字だけにしない）
+    <Row>
+      <a className="k-btn" data-variant="outlined" data-size="md" href={t.link.href}>
+        {t.link.label}
+      </a>
+    </Row>
   ) : null;
   return (
     <Detail tags={t.badge ? [t.badge] : []} title={t.title} ask={t.ask} acts={acts}>

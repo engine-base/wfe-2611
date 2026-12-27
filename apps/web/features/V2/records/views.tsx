@@ -9,11 +9,13 @@ import { Bot, ChevronDown, Plus } from "lucide-react";
 import { Badge, Button, Callout, ColorTag, Empty, PageBody } from "@/components/k";
 import { PageHeader, PersonName, Row, Tabs, TextLink } from "@/components/k";
 import { type ColorKey } from "@/components/k";
+import { HeadActs } from "@/features/V2/head-acts";
 import { Kanban, type KanbanCardData } from "@/features/V2/kanban";
 import { Card, Note, Text } from "@/features/V2/parts";
 import { LIST_ALL, ListBand, ListTable, RowTitle, listNone, useListFilter } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup } from "@/features/V2/list-table";
 import "./records.css";
+import "@/features/V2/list-roomy.css";
 
 export interface RecordsPerson {
   id: string;
@@ -194,6 +196,7 @@ function RecordsBody({ p }: { p: RecordsViewProps }) {
   );
   const list = (
     <ListTable
+      className="k-v2lt-roomy"
       label={`${p.ledgerName}の一覧`}
       columns={colsOf(p)}
       rows={shown}
@@ -252,7 +255,7 @@ export function RecordsView(p: RecordsViewProps) {
         title="台帳"
         sub={SUB}
         actions={
-          <>
+          <HeadActs>
             {p.readOnly ? <Badge>閲覧のみ</Badge> : null}
             {p.canSwitch ? (
               <Button variant="outlined" icon={<ChevronDown size={16} />}>
@@ -261,7 +264,7 @@ export function RecordsView(p: RecordsViewProps) {
             ) : null}
             {p.canEdit ? <TextLink href="/settings/ledgers">台帳の形を変える</TextLink> : null}
             {p.canEdit && !isEmpty ? <Button icon={<Plus size={16} />}>{`${p.ledgerName}を足す`}</Button> : null}
-          </>
+          </HeadActs>
         }
       />
       <div className="k-v2rec-body">

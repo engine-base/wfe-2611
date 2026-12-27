@@ -25,3 +25,8 @@
 .k-v2imp-first > .k-section > h2 {
   margin-top: 0;
 }
+
+/* 落とす所の中の押す物：絵・字と同じく真ん中に寄せる（狭い幅で 2 段に折れても左に寄らない） */
+.k-v2imp-drop .k-row {
+  justify-content: center;
+}

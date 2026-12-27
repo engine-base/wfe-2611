@@ -190,6 +190,18 @@
   gap: var(--k-s-xs);
   align-items: center;
   min-width: 0;
+  max-width: 100%;
+}
+/* 札の行（期限・見込み・札 → 担当の丸）：札が長くて丸と同じ行に入らない時は、丸を次の行の右へ送る（札の上に丸が重ならない）。
+   入る時は今までどおり 1 行（左に札・右に丸）。札そのものがカードの幅より長い時は、札の中の字を折り返す（カードの外へはみ出さない） */
+.k-v2kb-row:has(> .k-v2kb-chips) {
+  flex-wrap: wrap;
+}
+.k-v2kb-chips > .k-badge {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .k-v2kb-time {
   display: inline-flex;
@@ -204,4 +216,5 @@
   flex: none;
   display: inline-flex;
   align-items: center;
+  margin-left: auto;
 }

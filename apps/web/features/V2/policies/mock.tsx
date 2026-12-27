@@ -8,7 +8,7 @@ import { PoliciesView } from "./views";
 export const SCREEN: V2Screen = {
   id: "policies",
   frame: "work",
-  crumbs: [{ label: "ルール" }],
+  crumbs: [{ label: "会社モデル", href: "/company-model" }, { label: "ルール" }],
   states: [
     {
       key: "default",

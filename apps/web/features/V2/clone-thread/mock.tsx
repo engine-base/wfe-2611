@@ -7,7 +7,7 @@ const REPAIR = { repairHref: "/automations/sales-import/repair" };
 export const SCREEN: V2Screen = {
   id: "clone-thread",
   frame: "work",
-  crumbs: [{ label: "自分のAIとAI社員のやりとり" }],
+  crumbs: [{ label: "AI社員とのやりとり" }],
   states: [
     {
       key: "default",

@@ -130,8 +130,8 @@ export const DRAFT_NEW: RuleDraft = {
   mode: "new",
   shelf: "company",
   shelfOptions: ADMIN_SHELVES,
-  title: "A 社に送るメールは、担当の田中 美咲を CC に入れる",
-  detail: "A 社の窓口を田中 美咲が受け持つため（12 月から）",
+  title: "あおば商店に送るメールは、担当の田中 美咲を CC に入れる",
+  detail: "あおば商店の窓口を田中 美咲が受け持つため（12 月から）",
 };
 
 export const DRAFT_SIMILAR: RuleDraft = {

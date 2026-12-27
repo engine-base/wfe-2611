@@ -33,9 +33,9 @@ export const DETAIL: RecordDetailViewProps = {
   stageNote: "7 日動いていません",
   stuck: true,
   fields: [
-    { label: "顧客", value: "株式会社みなと食品・山田 様" },
+    { label: "顧客", value: "みなと食品 山田様" },
     { label: "金額", value: "3,300,000 円（税込）" },
-    { label: "着手金", value: "990,000 円（30%・契約時）" },
+    { label: "着手金", value: "990,000 円（30%）" },
     { label: "確度", value: "70%" },
     { label: "出どころ", value: "紹介（既存のお客様）" },
     { label: "担当", value: "高本 聖斗" },

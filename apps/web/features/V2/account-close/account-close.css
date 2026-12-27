@@ -25,3 +25,12 @@
   margin-top: var(--k-s-xs);
   color: var(--k-on-surface-variant);
 }
+
+/* 頁の最初の区画：区画の見出しは上に余白（28px）を持つ。頁の頭では、題の帯の下の間と重なって約 50px 空くので取らない（2 つ目からの区画はそのまま）。
+   箱の中の物どうしの間は、頁の本文の箱の決まり（区画の見出しの余白）に任せる */
+.k-v2cls-first {
+  min-width: 0;
+}
+.k-v2cls-first > .k-section:first-child > h2 {
+  margin-top: 0;
+}

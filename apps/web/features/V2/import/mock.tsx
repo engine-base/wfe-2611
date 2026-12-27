@@ -1,4 +1,5 @@
 // 取り込み /import の下絵（K-2005）。状態は元の下絵 v1-import の 3 つ（いつもの形・空・AI が止まっている）＋見る権限が無い役
+import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
 import { IMPORT, IMPORT_DENIED, IMPORT_EMPTY, IMPORT_STOPPED } from "./sample";
 import { ImportView } from "./views";
@@ -6,7 +7,7 @@ import { ImportView } from "./views";
 export const SCREEN: V2Screen = {
   id: "import",
   frame: "work",
-  crumbs: [{ label: "取り込み" }],
+  crumbs: [WS_CRUMB, { label: "取り込み" }],
   states: [
     {
       key: "default",

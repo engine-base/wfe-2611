@@ -15,7 +15,7 @@ export const AI_STAFF: AiStaffViewProps = {
       duties: ["案件サイトの新着の取り込み", "アプローチ文の下書き"],
       scope: "営業 EG",
       entrustedTo: "高本 聖斗（自分）",
-      state: { label: "止まっている（覚え直し待ち）", tone: "warning" },
+      state: { label: "止まっている（覚え直し待ち）", tone: "danger" },
     },
     {
       id: "accounting",

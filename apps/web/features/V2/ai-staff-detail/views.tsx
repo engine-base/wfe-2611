@@ -10,6 +10,7 @@ import { Card, Item, List, Meter, Note, Stack, Text } from "@/features/V2/parts"
 import { ListTable, RowActs, optionsOf } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
 import { StaffName } from "@/features/V2/ai-staff/views";
+import "@/features/V2/list-roomy.css";
 
 interface Mark {
   label: string;
@@ -88,6 +89,7 @@ function StaffList({ staff, id }: { staff: readonly StaffPick[]; id: string }) {
   return (
     <div className="k-v2d-pane-top">
       <ListTable
+        className="k-v2lt-roomy"
         label="AI社員"
         columns={PICK_COLS}
         rows={staff}
@@ -112,13 +114,13 @@ function Body({ p }: { p: AiStaffDetailViewProps }) {
         <Facts items={p.facts} />
       </DetailSection>
       <DetailSection title={`やること（担当業務）　${p.duties.length} 件`}>
-        <ListTable label="担当業務" columns={DUTY_COLS} rows={p.duties} rowKey={(r) => r.id} />
+        <ListTable className="k-v2lt-roomy" label="担当業務" columns={DUTY_COLS} rows={p.duties} rowKey={(r) => r.id} />
       </DetailSection>
       <DetailSection
         title="個人ルール"
         acts={
           <Button variant="outlined" size="sm" icon={<Plus size={16} />}>
-            足す
+            ルールを足す
           </Button>
         }
       >
@@ -166,6 +168,7 @@ function Means({ p }: { p: AiStaffDetailViewProps }) {
   return (
     <Stack>
       <ListTable
+        className="k-v2lt-roomy"
         label="使える手段"
         columns={MEANS_COLS}
         rows={p.means}
@@ -209,6 +212,7 @@ function Types({ p }: { p: AiStaffDetailViewProps }) {
   return (
     <Stack>
       <ListTable
+        className="k-v2lt-roomy"
         label="使える業務の型"
         columns={cols}
         rows={p.types}
@@ -235,7 +239,7 @@ function Stopped({ href }: { href: string }) {
 }
 
 const TITLE_ID = "ai-staff-detail-title";
-const HEAD_SUB = "1 体を選んで、中身を見る・担当業務と個人ルールを直す";
+const HEAD_SUB = "1 体を選んで中身を見る・担当業務と個人ルールを直す所です";
 
 export function AiStaffDetailView(p: AiStaffDetailViewProps) {
   return (
@@ -380,9 +384,14 @@ export function AiStaffDeleteView(p: AiStaffDeleteViewProps) {
                 value={decided}
                 max={p.handover.length}
                 text={`${decided} / ${p.handover.length} 決定`}
-                tone={open > 0 ? "warning" : "success"}
               />
-              <ListTable label="引き継ぎ先" columns={HAND_COLS} rows={p.handover} rowKey={(r) => r.key} />
+              <ListTable
+                className="k-v2lt-roomy"
+                label="引き継ぎ先"
+                columns={HAND_COLS}
+                rows={p.handover}
+                rowKey={(r) => r.key}
+              />
               {open > 0 ? (
                 <Callout tone="warn">{`決めていないものが ${open} 件あります。決めるまで「消す」は押せません。`}</Callout>
               ) : null}
@@ -392,6 +401,7 @@ export function AiStaffDeleteView(p: AiStaffDeleteViewProps) {
             </Card>
             <DetailSection title={`消すときに起きること　全 ${p.total} 種類`}>
               <ListTable
+                className="k-v2lt-roomy"
                 label="消すときに起きること"
                 columns={EFFECT_COLS}
                 rows={p.effects}

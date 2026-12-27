@@ -2,6 +2,7 @@
 // 担当業務 /duties の見た目（K-2007）。入力は props だけ（口を呼ばない）。仮の値は sample.ts
 //   全部：三画面（features/V2/detail.tsx の Panes）。左に担当業務の表（絞り込みと検索つき）・右に選んだ 1 件（Detail・押す物は下の端）。
 //   見方のタブは動かず、タブの中身だけが流れる（タスクの画面と同じ箱：PageBody fixed＋tasks.css の k-v2task-views。写しを作らない）。
+//   タブの並びは、ほかの画面のタブと同じく頁の左右の余白の内側に置く（下線を画面の端まで伸ばさない・duties.css の k-v2du-views）。
 //   グループごと：カンバン（features/V2/kanban.tsx・列はこの会社のグループ）。効く範囲・1 人で使う会社：同じ表。
 //   テストで動かす：1 件の中身（Detail）と、手順の表。表はチケットの一覧と同じ表（features/V2/list-table.tsx）
 import { Bot, Check, Pause, Play, Plus, Route, Users } from "lucide-react";
@@ -11,10 +12,12 @@ import type { BadgeTone, ColorKey, SelectOption } from "@/components/k";
 import { ListTable, RowLead, RowTitle, optionsOf } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
 import { Detail, DetailSection, Facts, Panes } from "@/features/V2/detail";
+import { HeadActs } from "@/features/V2/head-acts";
 import { Kanban, type KanbanCardData, type KanbanLaneData } from "@/features/V2/kanban";
 import { Card, Item, List, Note, Stack, Text } from "@/features/V2/parts";
 import "@/features/V2/tasks/tasks.css";
 import "./duties.css";
+import "@/features/V2/list-roomy.css";
 
 export interface Duty {
   id: string;
@@ -207,6 +210,7 @@ function AllPanel({ p }: { p: DutiesViewProps }) {
       list={
         <div className="k-v2d-pane-top">
           <ListTable
+            className="k-v2lt-roomy"
             label="担当業務"
             columns={cols}
             rows={rowsOf(p.groups)}
@@ -263,6 +267,7 @@ function ScopesPanel({ groups }: { groups: readonly DutyGroup[] }) {
   return (
     <Stack gap="sm">
       <ListTable
+        className="k-v2lt-roomy"
         label="担当業務と効く範囲"
         columns={SCOPE_COLS}
         rows={rowsOf(groups)}
@@ -338,7 +343,13 @@ function TestBody({ t }: { t: DutyTest }) {
         </List>
       </DetailSection>
       <DetailSection title={`結果（前回 ${t.ranAt}）`}>
-        <ListTable label="テストの結果" columns={TEST_COLS} rows={t.steps} rowKey={(r) => r.step} />
+        <ListTable
+          className="k-v2lt-roomy"
+          label="テストの結果"
+          columns={TEST_COLS}
+          rows={t.steps}
+          rowKey={(r) => r.step}
+        />
       </DetailSection>
       <Card tone="ai" title={`${t.aiName} から`}>
         <Text>{t.aiText}</Text>
@@ -371,6 +382,7 @@ function Body({ p }: { p: DutiesViewProps }) {
     return (
       <Stack gap="sm">
         <ListTable
+          className="k-v2lt-roomy"
           label="担当業務"
           columns={SOLO_COLS}
           rows={rowsOf(p.groups)}
@@ -419,7 +431,12 @@ function Body({ p }: { p: DutiesViewProps }) {
 }
 
 export function DutiesView(p: DutiesViewProps) {
-  const add = !p.test && p.groups.length > 0 ? <Button icon={<Plus size={16} />}>担当業務を足す</Button> : undefined;
+  const add =
+    !p.test && p.groups.length > 0 ? (
+      <HeadActs>
+        <Button icon={<Plus size={16} />}>担当業務を足す</Button>
+      </HeadActs>
+    ) : undefined;
   const stopped = p.stoppedHref ? (
     <Callout tone="warn" title="AI は止まっています">
       人が見る・押すものはそのままです。AI が拾う・配る・確かめる所だけ止まっています。止まった理由と直し方は{" "}
@@ -431,7 +448,7 @@ export function DutiesView(p: DutiesViewProps) {
       <PageBody labelledBy="duties-title" fixed>
         <PageHeader id="duties-title" title="担当業務" sub={p.summary} actions={add} />
         {stopped ? <div className="k-v2task-top">{stopped}</div> : null}
-        <div className="k-fixed k-v2task-views">
+        <div className="k-fixed k-v2task-views k-v2du-views">
           <Body p={p} />
         </div>
       </PageBody>

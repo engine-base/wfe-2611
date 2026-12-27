@@ -10,6 +10,7 @@ import { ToneBadge } from "@/features/V2/parts";
 import { Card, KV, Note, Stack, Text } from "@/features/V2/parts";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
 import "./import.css";
+import "@/features/V2/list-roomy.css";
 
 export type ImportStatus = "waiting" | "queued";
 
@@ -120,6 +121,7 @@ function Findings({ aiName, findings, aiNote }: Pick<ImportViewProps, "aiName" |
       <Stack>
         <Note>{`${aiName}の案です。押すと本番に入ります`}</Note>
         <ListTable
+          className="k-v2lt-roomy"
           label="読んだ結果"
           search={{
             label: "入れたもの・案で探す",
@@ -160,8 +162,8 @@ export function ImportView(p: ImportViewProps) {
           {p.stopped}
         </Callout>
       ) : null}
-      {/* 頁の最初の区画：見出しの上の余白を取らない（見出しの帯のすぐ下から始める・import.css） */}
-      <div className="k-v2imp-first">
+      {/* 頁の最初の区画：見出しの上の余白を取らない（見出しの帯のすぐ下から始める・import.css）。上に知らせが在る時は、知らせとの間として余白を残す */}
+      <div className={p.stopped ? undefined : "k-v2imp-first"}>
         <Section title="取り込む">
           <DropZone aiName={p.aiName} kinds={p.kinds} />
         </Section>
@@ -170,6 +172,7 @@ export function ImportView(p: ImportViewProps) {
       {p.done.length > 0 ? (
         <Section title="取り込み済み">
           <ListTable
+            className="k-v2lt-roomy"
             label="取り込み済み"
             search={{ label: "何を・入った先で探す", text: (r) => `${r.when} ${r.what} ${r.into}` }}
             columns={DONE_COLS}

@@ -78,9 +78,9 @@ export const MODEL: CompanyModelViewProps = {
       viz: {
         kind: "items",
         rows: [
-          { title: "営業社員", note: "運営が配った", badge: { label: "止まっている", tone: "warning" } },
-          { title: "経理社員", note: "運営が配った", badge: { label: "動いている", tone: "success" } },
-          { title: "CS社員", note: "会社で作った", badge: { label: "動いている", tone: "success" } },
+          { title: "営業社員", note: "運営が配った", badge: { label: "止まっている", tone: "danger" } },
+          { title: "経理社員", note: "運営が配った", badge: { label: "稼働中", tone: "success" } },
+          { title: "CS社員", note: "会社で作った", badge: { label: "稼働中", tone: "success" } },
         ],
       },
       foot: "プランの上限 5 体",

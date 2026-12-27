@@ -7,7 +7,9 @@ import { Badge, Band, Button, Callout, PageBody } from "@/components/k";
 import { PageHeader, TextField, TextLink, Row, Tabs } from "@/components/k";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { Card, Grid, Note, Stack, Text } from "@/features/V2/parts";
+import { HeadActs } from "@/features/V2/head-acts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
+import "@/features/V2/list-roomy.css";
 
 export type EditTab = "revise" | "end" | "impact" | "history";
 
@@ -176,7 +178,13 @@ function RevisePanel(p: GoalEditViewProps) {
         }
       >
         <Note>{p.cascadeNote}</Note>
-        <ListTable label="逆算の案" columns={CASCADE_COLUMNS} rows={p.cascade} rowKey={(r) => r.id} />
+        <ListTable
+          className="k-v2lt-roomy"
+          label="逆算の案"
+          columns={CASCADE_COLUMNS}
+          rows={p.cascade}
+          rowKey={(r) => r.id}
+        />
         <Row>
           <TextLink href={p.allocationHref}>自分で配り直す</TextLink>
         </Row>
@@ -193,6 +201,7 @@ function EndPanel(p: GoalEditViewProps) {
         <Note>消しません。終了日を付けて残します。</Note>
       </Card>
       <ListTable
+        className="k-v2lt-roomy"
         label="紐づいているもの（行き先を決めるまで赤で残る）"
         columns={LINKED_COLUMNS}
         rows={p.linked}
@@ -227,8 +236,20 @@ function ImpactPanel(p: GoalEditViewProps) {
   return (
     <Stack>
       <Note>直すと、誰の配分と、どのタスクが変わるか</Note>
-      <ListTable label="配分" columns={ALLOC_COLUMNS} rows={p.impactAllocs} rowKey={(r) => r.id} />
-      <ListTable label="紐づくタスク（印が付く）" columns={TASK_COLUMNS} rows={p.impactTasks} rowKey={(r) => r.id} />
+      <ListTable
+        className="k-v2lt-roomy"
+        label="配分"
+        columns={ALLOC_COLUMNS}
+        rows={p.impactAllocs}
+        rowKey={(r) => r.id}
+      />
+      <ListTable
+        className="k-v2lt-roomy"
+        label="紐づくタスク（印が付く）"
+        columns={TASK_COLUMNS}
+        rows={p.impactTasks}
+        rowKey={(r) => r.id}
+      />
       <Callout tone="warn">{p.impactNote}</Callout>
     </Stack>
   );
@@ -249,7 +270,13 @@ export function GoalEditView(p: GoalEditViewProps) {
       panel: (
         <Stack gap="sm">
           <Note>この目標が、いつ・誰の手で・どう変わり、タスクにどう反映されたかを版ごとに見ます。</Note>
-          <ListTable label="版の履歴" columns={HISTORY_COLUMNS} rows={p.history} rowKey={(r) => r.id} />
+          <ListTable
+            className="k-v2lt-roomy"
+            label="版の履歴"
+            columns={HISTORY_COLUMNS}
+            rows={p.history}
+            rowKey={(r) => r.id}
+          />
         </Stack>
       ),
     },
@@ -260,7 +287,11 @@ export function GoalEditView(p: GoalEditViewProps) {
         id="goal-edit-title"
         title="目標を改訂する"
         sub={`${p.goal} の数字を直し、下への配り直しを決めます · ${p.sub}`}
-        actions={<TextLink href={p.goalsHref}>目標に戻る</TextLink>}
+        actions={
+          <HeadActs>
+            <TextLink href={p.goalsHref}>目標に戻る</TextLink>
+          </HeadActs>
+        }
       />
       {p.aiStopped ? (
         <Band

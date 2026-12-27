@@ -6,7 +6,7 @@ import { AutomationRepairView } from "./views";
 export const SCREEN: V2Screen = {
   id: "automation-repair",
   frame: "work",
-  crumbs: [{ label: "担当業務", href: "/duties" }, { label: "覚え直させる" }],
+  crumbs: [{ label: "会社モデル", href: "/company-model" }, { label: "覚え直させる" }],
   states: [
     {
       key: "default",

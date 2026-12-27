@@ -14,3 +14,10 @@
   grid-auto-columns: minmax(calc(var(--k-c-create-pick-width) - var(--k-s-lg)), 1fr);
   gap: var(--k-s-sm);
 }
+/* スマホ幅はカンバンが箱の中で横に流れる（7 列を 1 画面に入れる要は無い）ので、列の幅を共通の幅（180）に戻す。
+   細い列（136）のままだと、顧客の名前が 1 字だけ折れ、「○日 止まっている」の札がカードの幅に入らない */
+@media (max-width: 767px) {
+  .k-v2rec-body .k-v2kb {
+    grid-auto-columns: minmax(calc(var(--k-c-create-pick-width) + var(--k-s-md) + var(--k-s-xs)), 1fr);
+  }
+}

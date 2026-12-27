@@ -1,5 +1,6 @@
 "use client";
-// ルール /policies の見た目（K-2007）。入力は props だけ（口を呼ばない）。仮の値は sample.ts
+// 会社のルール /policies の見た目（K-2007）。左のメニューは「会社モデル › ルール」。自分のAIのルール（/ai/rules・features/V2/rules）とは別の画面なので、題で見分けが付くようにする。
+//   足すボタンは題の帯の右（紺・Plus・何を足すか：ほかの画面と同じ形）。入力は props だけ（口を呼ばない）。仮の値は sample.ts
 //   範囲ごとのルールと「いつも許可」は、チケットの一覧と同じ表（features/V2/list-table.tsx・絞り込みと検索つき）
 import { Ban, Clock, Flag, Inbox, Lock, Pencil, Plus, ShieldCheck, X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -8,9 +9,11 @@ import { Section, Select, TextArea, TextField, TextLink } from "@/components/k";
 import type { BadgeTone, ColorKey, SelectOption } from "@/components/k";
 import { ListTable, RowLead, optionsOf } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
+import { HeadActs } from "@/features/V2/head-acts";
 import { ToneBadge } from "@/features/V2/parts";
-import { Bar, Card, KV, Note, Stack, Text } from "@/features/V2/parts";
+import { Card, KV, Note, Stack, Text } from "@/features/V2/parts";
 import "./policies.css";
+import "@/features/V2/list-roomy.css";
 
 /** ルールの種類：やらせない／必ず承認／下書きまで／やり方（好み） */
 export type PolicyKind = "deny" | "approve" | "draft" | "way";
@@ -135,21 +138,11 @@ function ScopesSection({ layers, scopes }: { layers: string; scopes: readonly Po
     <div className="k-v2po-first">
       <Section title="範囲ごとのルール">
         <Stack gap="sm">
-          <Bar
-            left={
-              <Note>
-                {`範囲：${layers}。決まり（やらせない・必ず承認）は上の範囲ほど強く、下の範囲で緩められません。やり方・好みは近い範囲が勝ちます。`}
-              </Note>
-            }
-            right={
-              scopes.some(canAdd) ? (
-                <Button variant="outlined" size="sm" icon={<Plus size={16} />}>
-                  ルールを足す
-                </Button>
-              ) : null
-            }
-          />
+          <Note>
+            {`範囲：${layers}。決まり（やらせない・必ず承認）は上の範囲ほど強く、下の範囲で緩められません。やり方・好みは近い範囲が勝ちます。`}
+          </Note>
           <ListTable
+            className="k-v2lt-roomy"
             label="範囲ごとのルール"
             columns={POLICY_COLS}
             rows={rows}
@@ -226,6 +219,7 @@ function MineSection({ m }: { m: PolicyMine }) {
         <KV items={[{ k: "許可のモード", v: `${m.mode}（${m.modeNote}）` }]} />
         {m.allows.length > 0 ? (
           <ListTable
+            className="k-v2lt-roomy"
             label="いつも許可にしたもの"
             columns={ALLOW_COLS}
             rows={m.allows}
@@ -272,8 +266,17 @@ export function PoliciesView(p: PoliciesViewProps) {
     <PageBody labelledBy="policies-title">
       <PageHeader
         id="policies-title"
-        title="ルール"
-        sub="AI にどこまでやらせるかを、範囲ごとに探す・足す・直す。運営のルールは変えられません"
+        title="会社のルール"
+        sub="会社モデルの中のルールです。AI にどこまでやらせるかを、範囲ごとに探す・足す・直す所です。運営のルールは変えられません"
+        {...(p.scopes.some(canAdd)
+          ? {
+              actions: (
+                <HeadActs>
+                  <Button icon={<Plus size={16} />}>ルールを足す</Button>
+                </HeadActs>
+              ),
+            }
+          : {})}
       />
       <Stack gap="lg">
         {p.stoppedHref ? (

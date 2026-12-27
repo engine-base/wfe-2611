@@ -6,7 +6,7 @@ import { LedgerDefView } from "./views";
 export const SCREEN: V2Screen = {
   id: "ledger-def",
   frame: "work",
-  crumbs: [{ label: "台帳", href: "/records" }, { label: "台帳の形" }],
+  crumbs: [{ label: "会社モデル", href: "/company-model" }, { label: "台帳の形" }],
   states: [
     { key: "default", label: "項目と段階", render: () => <LedgerDefView {...LEDGER_DEF} /> },
     { key: "empty", label: "台帳が 0 個", render: () => <LedgerDefView {...EMPTY} /> },

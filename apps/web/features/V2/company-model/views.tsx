@@ -11,6 +11,7 @@ import { type BadgeTone } from "@/components/k";
 import { Card, Grid, Item, KV, List, Meter, Note, Split, Stack, Text } from "@/features/V2/parts";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
+import "@/features/V2/list-roomy.css";
 
 export type ModelTab = "all" | "versions" | "templates";
 export type ModelIcon = "goal" | "ledger" | "duty" | "staff" | "org" | "rule" | "memory" | "screen" | "auto";
@@ -136,6 +137,8 @@ const TEMPLATE_COLUMNS: ListColumn<TemplateRow>[] = [
 
 function Viz({ part }: { part: ModelPart }) {
   const v = part.viz;
+  // 行の頭の印：その箱の印（AI社員・ルール）を各行にも出す（印の場所だけ空いて、字が右にずれて見える形にしない）
+  const Icon = ICONS[part.icon];
   if (v.kind === "meters")
     return (
       <Stack gap="sm">
@@ -150,6 +153,7 @@ function Viz({ part }: { part: ModelPart }) {
       {v.rows.map((r) => (
         <Item
           key={r.title}
+          lead={<Icon size={16} aria-hidden="true" />}
           title={r.title}
           {...(r.note ? { note: r.note } : {})}
           {...(r.badge ? { side: <Badge tone={r.badge.tone}>{r.badge.label}</Badge> } : {})}
@@ -257,6 +261,7 @@ export function CompanyModelView(p: CompanyModelViewProps) {
         <Stack gap="sm">
           <Note>会社モデル全体が、いつ・誰の手で・どこが変わったかを版ごとに見ます。</Note>
           <ListTable
+            className="k-v2lt-roomy"
             label="版の履歴（会社モデル全体）"
             columns={VERSION_COLUMNS}
             rows={p.versions}
@@ -272,6 +277,7 @@ export function CompanyModelView(p: CompanyModelViewProps) {
       panel: (
         <Stack>
           <ListTable
+            className="k-v2lt-roomy"
             label="テンプレ（定義の写し）"
             columns={TEMPLATE_COLUMNS}
             rows={p.templates}

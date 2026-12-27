@@ -1,5 +1,5 @@
 "use client";
-// ワークスペースを消す /settings/close の見た目だけの部品（K-2005）。入力は props だけ（口を呼ばない）。仮の値は sample.ts
+// 退会する（ワークスペースを消す）/settings/close の見た目だけの部品（K-2005）。入力は props だけ（口を呼ばない）。仮の値は sample.ts
 //   元の下絵 06_mockup/v1/v1-account-close.html：依存の確認 → 休止 → 退会 → 退会した。今の決め（14 日は取り消せる・手続き中もいつもどおり使える）に合わせた
 //   消す手続き中の帯は、本体の設定（features/F10/ws/settings.tsx）と同じ部品 Band・同じ字
 //   「何が起きるか」はチケットの一覧と同じ表（ListTable）：どうなるか（消える・止まる・移る・残る）で絞り込み・名前で検索。「このあと起きること」は数行なので検索なし
@@ -10,8 +10,10 @@ import { PageBody, PageHeader, Row, Section, TextField } from "@/components/k";
 import type { BadgeTone } from "@/components/k";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { DeleteWsDialog } from "@/features/F10/ws/delete-dialog";
+import { HeadActs } from "@/features/V2/head-acts";
 import { Card, Note, Split, Stack, Text } from "@/features/V2/parts";
 import "./account-close.css";
+import "@/features/V2/list-roomy.css";
 
 export type Fate = "delete" | "keep" | "move" | "stop";
 
@@ -78,7 +80,8 @@ export interface AccountCloseViewProps {
 }
 
 const CLOSE_TITLE = "v2-account-close-title";
-const TITLE = "ワークスペースを消す";
+/** 画面の題：左のメニュー・パンくずと同じ言い方（退会＝ワークスペースを消す事。中身の字は本体の設定と同じ「消す手続き」） */
+const TITLE = "退会する";
 const FATE: Record<Fate, { label: string; tone: BadgeTone }> = {
   delete: { label: "消える", tone: "danger" },
   keep: { label: "残る", tone: "success" },
@@ -120,6 +123,7 @@ function FateTable({ label, groups }: { label: string; groups: readonly FateGrou
   );
   return (
     <ListTable
+      className="k-v2lt-roomy"
       label={label}
       columns={FATE_COLUMNS}
       rows={rows}
@@ -256,7 +260,13 @@ function CloseBody(p: AccountCloseViewProps) {
         }
         side={
           <Card title={`消す手続きのあとの ${p.graceDays} 日`}>
-            <ListTable label="消す手続きのあと" columns={TIMELINE_COLUMNS} rows={p.timeline} rowKey={(r) => r.when} />
+            <ListTable
+              className="k-v2lt-roomy"
+              label="消す手続きのあと"
+              columns={TIMELINE_COLUMNS}
+              rows={p.timeline}
+              rowKey={(r) => r.when}
+            />
             <Callout tone="warn">
               先に「消す前に済ませること」を見て、承認待ち・自動の仕事・メンバーへの連絡を済ませてください。
             </Callout>
@@ -285,7 +295,13 @@ function ClosingBody(p: AccountCloseViewProps) {
       <Section title="このあと起きること">
         <Stack>
           <Text>{`手続きのあいだも、全員いつもどおり使えます。メンバー全員に知らせが届き、どの画面にも「あと ${c.daysLeft} 日で消えます」と出ます。`}</Text>
-          <ListTable label="このあと起きること" columns={TIMELINE_COLUMNS} rows={p.timeline} rowKey={(r) => r.when} />
+          <ListTable
+            className="k-v2lt-roomy"
+            label="このあと起きること"
+            columns={TIMELINE_COLUMNS}
+            rows={p.timeline}
+            rowKey={(r) => r.when}
+          />
         </Stack>
       </Section>
     </>
@@ -295,20 +311,20 @@ function ClosingBody(p: AccountCloseViewProps) {
 function headerActs(p: AccountCloseViewProps): ReactNode {
   if (p.mode !== "check") return null;
   return (
-    <>
-      {p.exportFirst ? <ExportLink variant="primary">先に持ち出す</ExportLink> : null}
+    <HeadActs>
       <Button variant="outlined" icon={<Ban size={16} />}>
         消す手続きへ進む
       </Button>
-    </>
+      {p.exportFirst ? <ExportLink variant="primary">先に持ち出す</ExportLink> : null}
+    </HeadActs>
   );
 }
 
 const SUB: Record<CloseMode, string> = {
-  check: "消す前に、何が消えて何が残るかを確かめます",
-  pause: "消さずに、止めておくこともできます",
-  close: "名前を打って確かめてから、消す手続きを始めます",
-  closing: "消す手続きを始めました",
+  check: "ワークスペースを消す前に、何が消えて何が残るかを確かめます",
+  pause: "ワークスペースを消さずに、止めておくこともできます",
+  close: "名前を打って確かめてから、ワークスペースを消す手続きを始めます",
+  closing: "ワークスペースを消す手続きを始めました",
 };
 
 export function AccountCloseView(p: AccountCloseViewProps) {
@@ -333,10 +349,13 @@ export function AccountCloseView(p: AccountCloseViewProps) {
           {p.stopped}
         </Callout>
       ) : null}
-      {p.mode === "check" ? <CheckBody {...p} /> : null}
-      {p.mode === "pause" ? <PauseBody {...p} /> : null}
-      {p.mode === "close" ? <CloseBody {...p} /> : null}
-      {p.mode === "closing" ? <ClosingBody {...p} /> : null}
+      {/* 頁の最初の区画：見出しの上の余白を取らない（題の帯のすぐ下から始める・account-close.css の k-v2cls-first）。上に知らせが在る時は、知らせとの間として余白を残す */}
+      <div className={p.stopped ? undefined : "k-v2cls-first"}>
+        {p.mode === "check" ? <CheckBody {...p} /> : null}
+        {p.mode === "pause" ? <PauseBody {...p} /> : null}
+        {p.mode === "close" ? <CloseBody {...p} /> : null}
+        {p.mode === "closing" ? <ClosingBody {...p} /> : null}
+      </div>
     </PageBody>
   );
 }

@@ -11,6 +11,7 @@ import { Detail, DetailSection, Facts } from "@/features/V2/detail";
 import { ToneBadge } from "@/features/V2/parts";
 import { Card, Meter, Note, Text } from "@/features/V2/parts";
 import "./automation-repair.css";
+import "@/features/V2/list-roomy.css";
 
 export type RepairStepStatus = "ok" | "missing" | "pending";
 export interface RepairStep {
@@ -65,7 +66,7 @@ const STEP_BADGE: Record<RepairStepStatus, { tone: BadgeTone; label: string }> =
 };
 
 const STEP_COLS: readonly ListColumn<RepairStep>[] = [
-  { key: "no", header: "手順", num: true, cell: (r) => r.no },
+  { key: "no", header: "手順", cell: (r) => `手順 ${r.no}` },
   { key: "text", header: "覚えた内容", wrap: true, cell: (r) => r.text },
   { key: "status", header: "状態", cell: (r) => <ToneBadge of={STEP_BADGE[r.status]} /> },
 ];
@@ -109,7 +110,13 @@ function StoppedBody({ s }: { s: RepairStopped }) {
           text={`${done} / ${s.steps.length}`}
           tone="danger"
         />
-        <ListTable label={`${s.name} の手順`} columns={STEP_COLS} rows={s.steps} rowKey={(r) => String(r.no)} />
+        <ListTable
+          className="k-v2lt-roomy"
+          label={`${s.name} の手順`}
+          columns={STEP_COLS}
+          rows={s.steps}
+          rowKey={(r) => String(r.no)}
+        />
         <Note>
           ボタンの場所ではなく、何をするかで覚えています。場所が変わっただけなら自動で合わせます。今回は絞り込みの作りそのものが変わったようです。
         </Note>
@@ -145,7 +152,13 @@ function DoneBody({ d }: { d: RepairDone }) {
         </Card>
       </DetailSection>
       <DetailSection title="版の履歴">
-        <ListTable label="覚えた操作の版" columns={VERSION_COLS} rows={d.versions} rowKey={(r) => r.ver} />
+        <ListTable
+          className="k-v2lt-roomy"
+          label="覚えた操作の版"
+          columns={VERSION_COLS}
+          rows={d.versions}
+          rowKey={(r) => r.ver}
+        />
       </DetailSection>
     </Detail>
   );

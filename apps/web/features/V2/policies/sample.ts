@@ -19,8 +19,8 @@ const OPS: PolicyScope = {
     {
       id: "o3",
       kind: "deny",
-      title: "規約で自動操作を禁じるサービスは操作しない",
-      note: "外部サービスの一覧で見分ける",
+      title: "自動操作が禁止のサービスは操作しない",
+      note: "規約で禁じているかは、外部サービスの一覧で見分ける",
     },
     {
       id: "o4",
@@ -44,7 +44,7 @@ const TAKA_RULE: Policy = {
   id: "p1",
   kind: "way",
   title: "初回は紹介でも値引きしない",
-  note: "記憶「判断の癖」から上げた ・ 高本AI の提案 → 高本 聖斗が承認",
+  note: "記憶「判断の癖」から高本AI が提案 ・ 高本 聖斗が承認",
 };
 
 const company = (editable: boolean, rules: readonly Policy[] = COMPANY_RULES): PolicyScope => ({

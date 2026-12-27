@@ -3,7 +3,7 @@ import type { AiStaffDeleteViewProps, AiStaffDetailViewProps, StaffPick } from "
 
 /** 左の一覧：ワークスペースの AI社員 3 体（/ai-staff の一覧と同じ並び） */
 const STAFF: readonly StaffPick[] = [
-  { id: "sales", name: "営業社員", state: { label: "止まっている（覚え直し待ち）", tone: "warning" } },
+  { id: "sales", name: "営業社員", state: { label: "止まっている（覚え直し待ち）", tone: "danger" } },
   { id: "accounting", name: "経理社員", state: { label: "稼働中", tone: "success" } },
   { id: "support", name: "CS社員", state: { label: "稼働中", tone: "success" } },
 ];
@@ -18,11 +18,11 @@ export const AI_STAFF_DETAIL: AiStaffDetailViewProps = {
   tab: "body",
   canDetach: true,
   facts: [
-    { k: "出どころ", v: "運営が配布（定義は編集できません）" },
+    { k: "出どころ", v: "運営が配布（編集不可）" },
     { k: "託されている人", v: "高本 聖斗（自分）" },
     { k: "効く範囲", v: "経理 KR" },
-    { k: "直近の実行", v: "12/25 06:31　入金の照合 2 件" },
-    { k: "差し戻し", v: "今週 2 回（A 社 請求書）" },
+    { k: "直近の実行", v: "12/25 入金の照合 2 件" },
+    { k: "差し戻し", v: "今週 2 回（あおば商店 請求書）" },
   ],
   duties: [
     {
@@ -33,7 +33,7 @@ export const AI_STAFF_DETAIL: AiStaffDetailViewProps = {
     },
     { id: "match", work: "入金を照合して台帳に書く", when: "毎朝 6:30", out: { label: "出ない", tone: "success" } },
   ],
-  personalRules: ["A 社は税込を先に書く・月末締め翌月末払い", "請求書の備考にプロジェクト名を入れる"],
+  personalRules: ["あおば商店は税込を先に書く・月末締め翌月末払い", "請求書の備考にプロジェクト名を入れる"],
   guards: [
     "外に出るものは承認を通す",
     "銀行は触らない（会計ソフトの正規の連携だけ）",
@@ -173,7 +173,7 @@ export const AI_STAFF_DELETE: AiStaffDeleteViewProps = {
       key: "approval",
       what: "承認待ち",
       count: 1,
-      plan: "B 社 着手金の請求書 → 破棄（人が作り直す）",
+      plan: "さくら工務店 着手金の請求書 → 破棄（人が作り直す）",
       acts: ["先に承認する"],
       decided: false,
     },

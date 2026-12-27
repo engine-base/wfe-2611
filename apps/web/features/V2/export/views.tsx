@@ -7,6 +7,7 @@ import { Button, Callout, Checkbox, NoAccess, PersonName, Select } from "@/compo
 import { PageBody, PageHeader, Row, Section, type SelectOption } from "@/components/k";
 import { Card, Note, Stack } from "@/features/V2/parts";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
+import "@/features/V2/list-roomy.css";
 
 /** 持ち出す物の 1 つ（チェックで選ぶ） */
 export interface ExportTarget {
@@ -115,6 +116,7 @@ export function ExportView(p: ExportViewProps) {
       <Section title="書き出しの履歴">
         {p.history.length > 0 ? (
           <ListTable
+            className="k-v2lt-roomy"
             label="書き出しの履歴"
             search={{ label: "履歴を探す（何を・誰が）", text: (r) => `${r.when} ${r.what} ${r.format} ${r.who}` }}
             columns={HISTORY_COLS}

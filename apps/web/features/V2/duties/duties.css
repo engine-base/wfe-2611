@@ -14,3 +14,20 @@
 .k-v2du-flow .k-v2d {
   max-width: none;
 }
+
+/* 見方のタブの並び：ほかの画面のタブ（目標を改訂する・台帳の形・ルール）と同じく、頁の左右の余白の内側に置く。
+   タスクの箱の決まり（タブの並びを画面の端まで広げ、内側に余白を取る）のままだと、下線が左右いっぱいに伸び、題の帯にくっついた別の帯に見える。
+   題の帯との間も、ほかの画面と同じ間（md）にする。タブの下は間（md）を空けてから中身（左右の箱は画面の端まで・上に線）を置く */
+.k-page > .k-v2task-views.k-v2du-views {
+  margin-top: var(--k-s-md);
+}
+.k-v2task-views.k-v2du-views .k-tabs-list {
+  margin-inline: var(--k-s-lg);
+  padding-inline: 0;
+}
+.k-v2task-views.k-v2du-views .k-tab-panel {
+  padding-top: var(--k-s-md);
+}
+.k-v2task-views.k-v2du-views .k-v2task-panel {
+  padding-top: 0;
+}

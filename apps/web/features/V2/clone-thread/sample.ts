@@ -7,7 +7,7 @@ const ROWS: readonly ThreadRow[] = [
   {
     id: "t-101",
     staff: "経理社員",
-    work: "A 社 請求書の作成",
+    work: "あおば商店 請求書の作成",
     count: 2,
     now: { label: "承認待ちへ", tone: "success" },
   },
@@ -21,14 +21,14 @@ const ROWS: readonly ThreadRow[] = [
   {
     id: "t-103",
     staff: "CS社員",
-    work: "C 社 問い合わせへの返信",
+    work: "ひかり亭 問い合わせへの返信",
     count: 3,
     now: { label: "あなたの答え待ち", tone: "warning" },
   },
   {
     id: "t-098",
     staff: "経理社員",
-    work: "B 社 着手金の請求書",
+    work: "さくら工務店 着手金の請求書",
     count: 1,
     now: { label: "終わり", tone: "neutral" },
     done: "12/24",
@@ -53,7 +53,7 @@ const ROWS: readonly ThreadRow[] = [
 
 /** 管理者・マネージャー（高本 聖斗）の見え方の土台 */
 const BASE = {
-  title: "自分のAIとAI社員のやりとり",
+  title: "AI社員とのやりとり",
   sub: "高本AIがAI社員に返しているものを探して開き、何を直させたかを追います",
   cloneName: "高本AI",
   rows: ROWS,
@@ -65,7 +65,7 @@ const BASE = {
 /** 1 件のやりとり（高本AI が 経理社員 に 2 回差し戻して、承認待ちに上げた） */
 const T_INVOICE: ThreadData = {
   id: "t-101",
-  title: "経理社員・A 社 請求書の作成",
+  title: "経理社員・あおば商店 請求書の作成",
   badge: { label: "承認待ちへ", tone: "success" },
   ask: "高本AI が 2 回差し戻して、承認待ちに上げました。読むだけです。伝えたいことがあれば下の欄に書きます",
   lines: [
@@ -76,7 +76,7 @@ const T_INVOICE: ThreadData = {
       side: "ai",
       who: "高本AI → 経理社員",
       time: "06:33",
-      text: "A 社の請求書、金額が 税抜 1,660,000 円 になっています。契約は 税込 1,826,000 円 です。税込の表示に直してください。",
+      text: "あおば商店の請求書、金額が 税抜 1,660,000 円 になっています。契約は 税込 1,826,000 円 です。税込の表示に直してください。",
     },
     {
       kind: "msg",
@@ -92,24 +92,24 @@ const T_INVOICE: ThreadData = {
       side: "ai",
       who: "高本AI → 経理社員",
       time: "06:36",
-      text: "確認しました。期日が「請求日から 30 日」になっていますが、A 社との契約は 月末締め翌月末払い です。期日を 1/31 にしてください。",
+      text: "確認しました。期日が「請求日から 30 日」になっていますが、あおば商店との契約は 月末締め翌月末払い です。期日を 1/31 にしてください。",
     },
     { kind: "msg", id: "m4", side: "ai", who: "経理社員", time: "06:38", text: "期日を 2027-01-31 にしました。" },
     { kind: "msg", id: "m5", side: "ai", who: "高本AI", time: "06:42", text: "OK です。承認待ちに上げます。" },
     { kind: "sys", text: "承認待ちへ・12/25 06:42" },
   ],
   composerLabel: "高本AI に伝える",
-  composerPlaceholder: "高本AI に伝える（例：A 社は来月から税込を先に書いて）",
+  composerPlaceholder: "高本AI に伝える（例：あおば商店は来月から税込を先に書いて）",
   facts: [
     { k: "AI社員", v: "経理社員" },
-    { k: "仕事", v: "A 社 請求書の作成" },
+    { k: "仕事", v: "あおば商店 請求書の作成" },
     { k: "差し戻し", v: "2 回" },
     { k: "今", v: "承認待ち" },
     { k: "かかった時間", v: "9 分" },
   ],
   learned: {
     who: "高本AI",
-    text: "A 社は「税込を先に書く」「月末締め翌月末払い」。次からは差し戻しなしで作れるよう、担当業務のルールに足しました。",
+    text: "あおば商店は「税込を先に書く」「月末締め翌月末払い」。次からは差し戻しなしで作れるよう、担当業務のルールに足しました。",
   },
   log: [
     { at: "06:31", who: "経理社員", what: "請求書を下書き" },
@@ -126,7 +126,7 @@ const T_INVOICE: ThreadData = {
 /** 高本AI が判断できず、人に聞いている */
 const T_ASK: ThreadData = {
   id: "t-103",
-  title: "CS社員・C 社 問い合わせへの返信",
+  title: "CS社員・ひかり亭 問い合わせへの返信",
   badge: { label: "あなたの答え待ち", tone: "warning" },
   ask: "高本AI が判断できず、あなたに聞いています。下の答えから選ぶか、欄に書いて伝えます",
   lines: [
@@ -136,7 +136,7 @@ const T_ASK: ThreadData = {
       side: "ai",
       who: "高本AI → あなた",
       time: "06:21",
-      text: "C 社の問い合わせ、3 回直させましたが、値引きに応じるかどうかは私では決められません。前にあなたは「初回は値引きしない」と言っていましたが、C 社は紹介の案件です。どうしますか？",
+      text: "ひかり亭の問い合わせ、3 回直させましたが、値引きに応じるかどうかは私では決められません。前にあなたは「初回は値引きしない」と言っていましたが、ひかり亭は紹介の案件です。どうしますか？",
     },
   ],
   choices: ["値引きしない", "1 割まで", "私が直接返す"],
@@ -156,7 +156,7 @@ const T_ASK: ThreadData = {
 /** メンバー（佐藤 花子）の見え方：自分のAI とのやりとりだけ */
 const T_MEMBER: ThreadData = {
   id: "s-201",
-  title: "A 社 演出の実装",
+  title: "あおば商店 演出の実装",
   badge: { label: "差し戻し 1 回", tone: "warning" },
   ask: "佐藤AI が下書きを直して、タスクに付けました。終わったらタスクで「終わり」を押します",
   lines: [
@@ -213,14 +213,14 @@ export const THREAD_MEMBER: CloneThreadViewProps = {
     {
       id: "s-201",
       staff: "佐藤AI",
-      work: "A 社 演出の実装",
+      work: "あおば商店 演出の実装",
       count: 1,
       now: { label: "直した → タスクに付けた", tone: "progress" },
     },
     {
       id: "s-198",
       staff: "佐藤AI",
-      work: "B 社 トップページの文言",
+      work: "さくら工務店 トップページの文言",
       count: 0,
       now: { label: "終わり", tone: "neutral" },
       done: "12/23",
