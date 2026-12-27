@@ -108,6 +108,8 @@ export interface CompanyModelViewProps {
   aiStopped?: boolean;
   empty?: boolean;
   goalsHref: string;
+  /** テンプレの行の「保存する」を押した時（行の id） */
+  onSaveTemplate?: (id: string) => void;
 }
 
 const VERSION_COLUMNS: ListColumn<VersionRow>[] = [
@@ -116,7 +118,7 @@ const VERSION_COLUMNS: ListColumn<VersionRow>[] = [
   { key: "what", header: "変わったところ", cell: (r) => r.what, wrap: true },
   { key: "by", header: "誰が", cell: (r) => r.by },
 ];
-const TEMPLATE_COLUMNS: ListColumn<TemplateRow>[] = [
+const templateColumns = (onSave?: (id: string) => void): ListColumn<TemplateRow>[] => [
   { key: "name", header: "テンプレ", cell: (r) => r.name },
   { key: "source", header: "出どころ", cell: (r) => <Badge>{r.source}</Badge> },
   { key: "body", header: "中身", cell: (r) => r.body, wrap: true },
@@ -125,7 +127,12 @@ const TEMPLATE_COLUMNS: ListColumn<TemplateRow>[] = [
     header: "操作",
     cell: (r) =>
       r.act === "save" ? (
-        <Button variant="outlined" size="sm" aria-label={`${r.name} をテンプレとして保存する`}>
+        <Button
+          variant="outlined"
+          size="sm"
+          aria-label={`${r.name} をテンプレとして保存する`}
+          {...(onSave ? { onClick: () => onSave(r.id) } : {})}
+        >
           保存する
         </Button>
       ) : (
@@ -278,7 +285,7 @@ export function CompanyModelView(p: CompanyModelViewProps) {
           <ListTable
             className="k-v2lt-roomy"
             label="テンプレ（定義の写し）"
-            columns={TEMPLATE_COLUMNS}
+            columns={templateColumns(p.onSaveTemplate)}
             rows={p.templates}
             rowKey={(r) => r.id}
           />

@@ -1,8 +1,9 @@
 // 会社モデルの仮の値（K-2003）。顧客 ENGINE BASE・第 4 版
+import { mockHref } from "@/features/V2/soon";
 import type { CompanyModelViewProps } from "./views";
 
 export const MODEL: CompanyModelViewProps = {
-  goalsHref: "/goals",
+  goalsHref: mockHref("goals"),
   core: {
     version: "会社モデル · 第 4 版 · 12/10",
     title: "ENGINE BASE の定義",
@@ -28,7 +29,7 @@ export const MODEL: CompanyModelViewProps = {
       icon: "goal",
       title: "目標",
       count: "5 層",
-      href: "/goals",
+      href: mockHref("goals"),
       viz: {
         kind: "meters",
         rows: [
@@ -45,7 +46,7 @@ export const MODEL: CompanyModelViewProps = {
       icon: "ledger",
       title: "台帳の形",
       count: "3 台帳",
-      href: "/settings/ledgers",
+      href: mockHref("ledger-def"),
       viz: {
         kind: "pairs",
         rows: [
@@ -78,7 +79,7 @@ export const MODEL: CompanyModelViewProps = {
       icon: "staff",
       title: "スキル",
       count: "8 つ",
-      href: "/ai/skills",
+      href: mockHref("skills"),
       viz: {
         kind: "items",
         rows: [
@@ -178,6 +179,6 @@ export const MODEL_SOLO: CompanyModelViewProps = {
       { id: "ai", title: "高本のAI", note: "新規リード 40 件 · 請求の当日発行 100% · 一次返信 24 時間以内" },
     ],
     note: "人を招くと「層」が増え、目標は層ごとに配れるようになります。",
-    editHref: "/goals/g-orders/edit",
+    editHref: mockHref("goal-edit"),
   },
 };
