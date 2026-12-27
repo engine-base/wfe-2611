@@ -8,6 +8,7 @@
 import { Laptop, Smartphone } from "lucide-react";
 import { Band, Button, Callout, Checkbox, TextLink } from "@/components/k";
 import { Pill, RowButton, SettingCard, SettingNote, SettingRow, type PillTone } from "@/components/k/setting-parts";
+import { soon } from "@/features/V2/soon";
 import "@/components/k/me-sub.css";
 import "@/features/F10/account/account.css";
 
@@ -67,6 +68,10 @@ export interface AppSetupViewProps {
   offline?: boolean;
   /** 受け箱（ベル）とメールを決める頁（自分の設定 › お知らせ） */
   noticesHref: string;
+  /** 許可待ちの「もう一度たずねる」を押した時 */
+  onAsk?: () => void;
+  /** 通知の届け先の印を変えた時（出来事の id・届け先・付けたか） */
+  onNotify?: (id: string, to: "phone" | "pc", on: boolean) => void;
 }
 
 const TITLE_ID = "app-setup-title";
@@ -81,8 +86,11 @@ function DeviceRow({ d }: { d: DeviceView }) {
       name={d.name}
       detail={d.note}
       pill={<Pill tone={installed ? "success" : "neutral"}>{d.state}</Pill>}
+      // 行の操作は Kaname の外（Bridge の窓・アプリの店）を開く物：下絵の中に行き先が無いので準備中の形
       actions={d.acts?.map((a) => (
-        <RowButton key={a}>{a}</RowButton>
+        <RowButton key={a} {...soon(a)}>
+          {a}
+        </RowButton>
       ))}
     />
   );
@@ -107,9 +115,16 @@ export function AppSetupView(p: AppSetupViewProps) {
           title={p.permission.title}
           sub={p.permission.body}
           acts={
-            <Button variant={p.permission.kind === "pending" ? "primary" : "outlined"} size="sm">
-              {p.permission.act}
-            </Button>
+            p.permission.kind === "pending" ? (
+              <Button variant="primary" size="sm" onClick={p.onAsk}>
+                {p.permission.act}
+              </Button>
+            ) : (
+              // 端末の設定の開き方の頁はまだ無い（準備中の形）
+              <Button variant="outlined" size="sm" {...soon(p.permission.act)}>
+                {p.permission.act}
+              </Button>
+            )
           }
         />
       ) : null}
@@ -129,10 +144,22 @@ export function AppSetupView(p: AppSetupViewProps) {
             detail={r.detail}
             actions={
               <span className="k-f10a-ev">
-                <Checkbox size="sm" defaultChecked={r.phone} disabled={offline || r.fixed} data-choice="v2-app-setup">
+                <Checkbox
+                  size="sm"
+                  defaultChecked={r.phone}
+                  disabled={offline || r.fixed}
+                  data-choice="v2-app-setup"
+                  onChange={(e) => p.onNotify?.(r.id, "phone", e.target.checked)}
+                >
                   {p.phoneName}
                 </Checkbox>
-                <Checkbox size="sm" defaultChecked={r.pc} disabled={offline || r.fixed} data-choice="v2-app-setup">
+                <Checkbox
+                  size="sm"
+                  defaultChecked={r.pc}
+                  disabled={offline || r.fixed}
+                  data-choice="v2-app-setup"
+                  onChange={(e) => p.onNotify?.(r.id, "pc", e.target.checked)}
+                >
                   PC
                 </Checkbox>
               </span>
@@ -151,7 +178,15 @@ export function AppSetupView(p: AppSetupViewProps) {
             name={r.name}
             detail={r.note}
             pill={<Pill tone={PERMISSION_TONE[r.state]}>{r.state}</Pill>}
-            actions={r.act ? <RowButton>{r.act}</RowButton> : undefined}
+            actions={
+              r.act ? (
+                r.state === "許可待ち" ? (
+                  <RowButton onClick={p.onAsk}>{r.act}</RowButton>
+                ) : (
+                  <RowButton {...soon(r.act)}>{r.act}</RowButton>
+                )
+              ) : undefined
+            }
           />
         ))}
         <SettingNote>許可が無い端末には通知が出ない。受け箱とメールには届く</SettingNote>

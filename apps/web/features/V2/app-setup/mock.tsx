@@ -2,7 +2,7 @@
 import { ME_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
 import { APP_SETUP, APP_SETUP_DENIED, APP_SETUP_PENDING } from "./sample";
-import { AppSetupView } from "./views";
+import { AppSetupFlow } from "./flow";
 
 export const SCREEN: V2Screen = {
   id: "app-setup",
@@ -12,17 +12,17 @@ export const SCREEN: V2Screen = {
     {
       key: "default",
       label: "この端末のアプリ（PC・iPhone）・通知の届け先（iPhone と PC）・許可あり",
-      render: () => <AppSetupView {...APP_SETUP} />,
+      render: () => <AppSetupFlow key="APP_SETUP" init={APP_SETUP} />,
     },
     {
       key: "pending",
       label: "通知の許可待ち（端末で許可を押すまで）",
-      render: () => <AppSetupView {...APP_SETUP_PENDING} />,
+      render: () => <AppSetupFlow key="APP_SETUP_PENDING" init={APP_SETUP_PENDING} />,
     },
     {
       key: "denied",
       label: "通知の許可が無い・つながっていない",
-      render: () => <AppSetupView {...APP_SETUP_DENIED} />,
+      render: () => <AppSetupFlow key="APP_SETUP_DENIED" init={APP_SETUP_DENIED} />,
     },
   ],
 };
