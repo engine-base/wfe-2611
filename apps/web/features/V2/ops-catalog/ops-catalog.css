@@ -36,6 +36,8 @@
   font-size: var(--k-text-body);
   line-height: var(--k-lh-body);
   overflow-wrap: anywhere;
+  /* 紙の中の表の字と余白を、画面の幅ではなく紙の幅で決める */
+  container-type: inline-size;
 }
 /* 紙の書類：A4 縦の形（中身が多ければ、下へ伸びる） */
 .k-v2oc-paper[data-kind="paper"] {
@@ -108,6 +110,27 @@
 @media (max-width: 767px) {
   .k-v2oc-paper {
     padding: var(--k-s-md);
+  }
+}
+/* 紙の中の表（本体の表）：表の名前は読み上げだけなので、名前の行の余白を取らない（紙の上に「表」の字と空きを出さない） */
+.k-v2oc-paper .k-table caption {
+  padding: 0;
+}
+/* 紙が狭い時は、紙の形のまま表も縮む：字は紙の幅に合わせて小さくなり（広い紙では本文の字のまま）、4 列が紙の中に収まる＝表を横に送らない */
+.k-v2oc-paper .k-table {
+  font-size: min(var(--k-text-body), 3.6cqi);
+}
+.k-v2oc-paper .k-table th {
+  font-size: min(var(--k-text-body-sm), 3.6cqi);
+}
+/* 表の升の差し込む欄〔 〕は、途中で折らない */
+.k-v2oc-paper .k-table .k-v2oc-slot {
+  white-space: nowrap;
+}
+@container (max-width: 479px) {
+  .k-v2oc-paper .k-table th,
+  .k-v2oc-paper .k-table td {
+    padding-inline: var(--k-s-xs);
   }
 }
 /* スキルのフォルダ：左にファイルの並び（いちばん長い名前の幅）・右に開いたファイル。狭い幅は縦に積む */

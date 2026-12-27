@@ -69,7 +69,7 @@ function Lines(p: { label: string; lines: readonly string[]; onLines?: ((lines: 
 
 type TableBlock = Extract<DesignBlock, { kind: "table" }>;
 
-/** 表：本体の表。数の列は右に寄せる。直せる時は、升を押して書ける */
+/** 表：本体の表。数の列は右に寄せる。直せる時は、升を押して書ける。表の名前は読み上げだけ（紙の上には字を出さない） */
 function PaperTable({ b, onBlock }: { b: TableBlock; onBlock?: ((next: DesignBlock) => void) | undefined }) {
   const rows = b.rows.map((cells, at) => ({ at, cells }));
   const cellWith = (at: number, col: number, text: string): DesignBlock => ({
@@ -78,7 +78,7 @@ function PaperTable({ b, onBlock }: { b: TableBlock; onBlock?: ((next: DesignBlo
   });
   return (
     <Table<{ at: number; cells: readonly string[] }>
-      caption="表"
+      caption={<span className="sr-only">表</span>}
       columns={b.head.map((h, col) => ({
         key: `c${col}`,
         header: <Line label={`表の見出し ${col + 1}`} value={h} />,
