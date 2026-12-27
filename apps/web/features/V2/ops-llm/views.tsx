@@ -2,12 +2,16 @@
 // 運営：AI の経路と使用量 /ops/llm（K-2012・D-083.5・D-083.6）。見た目だけ（値は props・口は呼ばない）。キーの中身は出さない
 //   表は 3 つとも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。
 //   上限に対する使用量は進みの棒（features/V2/parts.tsx の Meter）
-import { Ban, Check } from "lucide-react";
-import { Badge, Button, Callout, Empty, PageBody } from "@/components/k";
-import { PageHeader, Section, TextLink } from "@/components/k";
+//   上限（決める人 2026-12-27）：プランごとの上限は「配るもの › プランの定義」で決め、この画面では会社ごとに個別に変えられる。
+//   費用の表の行の「上限を変える」→ 小窓（Dialog と TextField）→ 決める。個別に変えた会社には札「個別」。小窓の「プランの値に戻す」で外れる。
+//   個別の値と小窓の開け閉めは入れ物（flow.tsx）が持つ。ここは渡された値を描き、押されたら口を呼ぶだけ
+import { Ban, Check, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { Badge, Button, Callout, Dialog, Empty, PageBody } from "@/components/k";
+import { PageHeader, Section, TextField, TextLink } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
-import { Meter, Note } from "@/features/V2/parts";
+import { Inline, Meter, Note, Stack } from "@/features/V2/parts";
+import { mockHref } from "@/features/V2/soon";
 
 /** 運営のキーの許可：allowed＝許可した／requested＝会社から申請が来ている／unneeded＝運営のキーを使わない経路 */
 export type PermitStatus = "allowed" | "requested" | "unneeded";
@@ -31,6 +35,28 @@ export interface UsageMeter {
   used: number;
   limit: number;
   text: string;
+  /** この会社だけ個別に変えた上限か（真なら札「個別」） */
+  custom?: boolean;
+}
+/** プランごとの上限（配るもの › プランの定義 から来る）。limit は万 */
+export interface PlanLimit {
+  key: string;
+  name: string;
+  limit: number;
+}
+/** 「上限を変える」の小窓の中身（開いていなければ null を渡す） */
+export interface LimitEdit {
+  companyId: string;
+  company: string;
+  /** その会社のプランの名前と、プランの上限（万） */
+  planName: string;
+  planLimit: number;
+  /** 入れている字 */
+  value: string;
+  /** 入れた字が数でない時の文（無ければ null） */
+  error: string | null;
+  /** いま個別に変えてある会社か（真なら「プランの値に戻す」を出す） */
+  custom: boolean;
 }
 export interface ProviderUsageRow {
   provider: string;
@@ -60,6 +86,17 @@ export interface OpsLlmViewProps {
   costs: readonly CostRow[];
   /** 今月、上限に届いて従量に切り替わった会社（無ければ空） */
   metered: readonly MeteredNotice[];
+  /** プランごとの上限（配るもの › プランの定義 から来る） */
+  planLimits: readonly PlanLimit[];
+  /** 開いている「上限を変える」の小窓（無ければ null） */
+  limitEdit?: LimitEdit | null | undefined;
+  /** 行の「上限を変える」を押したとき（会社の id） */
+  onLimitOpen?: ((companyId: string) => void) | undefined;
+  onLimitInput?: ((value: string) => void) | undefined;
+  onLimitSave?: (() => void) | undefined;
+  /** 小窓の「プランの値に戻す」を押したとき */
+  onLimitReset?: (() => void) | undefined;
+  onLimitClose?: (() => void) | undefined;
 }
 
 function PermitBadge({ row }: { row: PermitRow }) {
@@ -68,12 +105,18 @@ function PermitBadge({ row }: { row: PermitRow }) {
   return <Badge>不要</Badge>;
 }
 
-/** 上限に対する使用量の棒。上限を超えたら赤・8 割から黄 */
+/** 上限に対する使用量の棒。上限を超えたら赤・8 割から黄。個別に変えた上限には札「個別」 */
 function UsageBar({ usage }: { usage: UsageMeter }) {
   const tone = usage.used > usage.limit ? "danger" : usage.used >= usage.limit * 0.8 ? "warning" : undefined;
-  return (
-    <Meter label="上限に対して" value={usage.used} max={usage.limit} text={usage.text} {...(tone ? { tone } : {})} />
+  const text = usage.custom ? (
+    <Inline>
+      {usage.text}
+      <Badge tone="progress">個別</Badge>
+    </Inline>
+  ) : (
+    usage.text
   );
+  return <Meter label="上限に対して" value={usage.used} max={usage.limit} text={text} {...(tone ? { tone } : {})} />;
 }
 
 const PERMIT_COLUMNS: RespColumn<PermitRow>[] = [
@@ -117,21 +160,97 @@ const USAGE_COLUMNS: RespColumn<ProviderUsageRow>[] = [
   { key: "cost", header: "費用（概算）", num: true, cell: (r) => r.cost },
 ];
 
-const COST_COLUMNS: RespColumn<CostRow>[] = [
-  {
-    key: "company",
-    header: "会社",
-    card: "title",
-    cell: (r) => <TextLink href={`/ops/tenants/${r.id}`}>{r.company}</TextLink>,
-  },
-  { key: "usage", header: "使用 / 上限", cell: (r) => <UsageBar usage={r.usage} /> },
-  { key: "over", header: "超過", num: true, cell: (r) => r.over },
-  {
-    key: "bill",
-    header: "請求",
-    cell: (r) => (r.metered ? <Badge tone="warning">{r.metered}</Badge> : <Badge tone="success">上限内</Badge>),
-  },
-];
+/** 費用の表の列。onLimitOpen＝行の「上限を変える」を押したとき（小窓を開く） */
+function costColumns(onLimitOpen: ((companyId: string) => void) | undefined): RespColumn<CostRow>[] {
+  return [
+    {
+      key: "company",
+      header: "会社",
+      card: "title",
+      cell: (r) => <TextLink href={`/ops/tenants/${r.id}`}>{r.company}</TextLink>,
+    },
+    { key: "usage", header: "使用 / 上限", cell: (r) => <UsageBar usage={r.usage} /> },
+    { key: "over", header: "超過", num: true, cell: (r) => r.over },
+    {
+      key: "bill",
+      header: "請求",
+      cell: (r) => (r.metered ? <Badge tone="warning">{r.metered}</Badge> : <Badge tone="success">上限内</Badge>),
+    },
+    {
+      key: "act",
+      header: "操作",
+      card: "action",
+      cell: (r) => (
+        <Button
+          variant="outlined"
+          size="sm"
+          icon={<SlidersHorizontal size={14} />}
+          aria-label={`${r.company} の上限を変える`}
+          onClick={() => onLimitOpen?.(r.id)}
+        >
+          上限を変える
+        </Button>
+      ),
+    },
+  ];
+}
+
+/** 「上限を変える」の小窓：数字を入れて決める。個別に変えてある会社は「プランの値に戻す」も押せる */
+function LimitDialog({
+  edit,
+  onInput,
+  onSave,
+  onReset,
+  onClose,
+}: {
+  edit: LimitEdit;
+  onInput: ((value: string) => void) | undefined;
+  onSave: (() => void) | undefined;
+  onReset: (() => void) | undefined;
+  onClose: (() => void) | undefined;
+}) {
+  return (
+    <Dialog
+      open
+      title="上限を変える"
+      subtitle="この会社だけの上限です。プランの定義は変わりません"
+      target={edit.company}
+      onOpenChange={(o) => {
+        if (!o) onClose?.();
+      }}
+      actions={
+        <>
+          <Button variant="outlined" onClick={() => onClose?.()}>
+            やめる
+          </Button>
+          {edit.custom ? (
+            <Button variant="outlined" icon={<RotateCcw size={14} />} onClick={() => onReset?.()}>
+              プランの値に戻す
+            </Button>
+          ) : null}
+          <Button onClick={() => onSave?.()}>決める</Button>
+        </>
+      }
+    >
+      <Stack>
+        <TextField
+          label="月の上限（万）"
+          name="limit"
+          required
+          inputMode="numeric"
+          value={edit.value}
+          error={edit.error}
+          description={`プランの値：${edit.planName} ${edit.planLimit} 万${edit.custom ? "（いまは個別の値）" : ""}`}
+          onChange={(e) => onInput?.(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) onSave?.();
+          }}
+        />
+        <Note>決めると、この画面の上限・超過・請求の字がその場で替わります。</Note>
+      </Stack>
+    </Dialog>
+  );
+}
 
 const PERMIT_FILTERS: readonly OpsFilter<PermitRow>[] = [
   { key: "requested", label: "申請あり", test: (r) => r.status === "requested" },
@@ -207,7 +326,7 @@ export function OpsLlmView(p: OpsLlmViewProps) {
           <OpsList
             caption="会社ごとの上限と超過"
             name="costs"
-            columns={COST_COLUMNS}
+            columns={costColumns(p.onLimitOpen)}
             rows={p.costs}
             rowKey={(r) => r.id}
             filters={COST_FILTERS}
@@ -217,7 +336,21 @@ export function OpsLlmView(p: OpsLlmViewProps) {
             foot={<Note>プランの上限に含む分と、超過の従量です。超過は次の請求書に同じ 1 枚で載ります。</Note>}
           />
         )}
+        <Note>
+          プランの上限は <TextLink href={mockHref("ops-catalog", "plans")}>配るもの › プランの定義</TextLink> で決めます
+          {p.planLimits.length > 0 ? `（${p.planLimits.map((x) => `${x.name} ${x.limit} 万`).join("・")}）` : ""}
+          。この画面で会社ごとに変えた上限には、札「個別」が付きます。
+        </Note>
       </Section>
+      {p.limitEdit ? (
+        <LimitDialog
+          edit={p.limitEdit}
+          onInput={p.onLimitInput}
+          onSave={p.onLimitSave}
+          onReset={p.onLimitReset}
+          onClose={p.onLimitClose}
+        />
+      ) : null}
     </PageBody>
   );
 }

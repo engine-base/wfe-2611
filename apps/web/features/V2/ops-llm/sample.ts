@@ -1,93 +1,91 @@
 // 運営：AI の経路と使用量の仮の値（K-2012）。つじつま：許可 2 社の使用量の和＝提供者 3 社のトークン相当の和（いつも 62+88=150 万・従量 62+131=193 万）。従量は 1 万あたり 300 円
-import type { CostRow, OpsLlmViewProps, PermitRow } from "./views";
-import { planName } from "@/features/V2/plans-sample";
+//   会社の行は上限を持たない（プランの鍵と今月使った量だけ）。上限はプランの定義の並び（features/V2/plans-sample.ts の PLAN_DEFS）から引き、
+//   この画面で個別に変えた会社だけ、入れ物（flow.tsx）が持つ個別の値が勝つ
+import { PLAN_DEFS } from "@/features/V2/plans-sample";
+import type { LimitOverrides, LlmCompany } from "./limits";
+import type { PlanLimit, ProviderUsageRow } from "./views";
 
-const ENGINE_BASE: PermitRow = {
+/** プランごとの、運営のキーの月の上限（万）。プランの定義の見本（plans-sample.ts）にまだこの欄が無いので、プランの鍵で引く仮の値をここに置く */
+const PLAN_LLM_LIMIT: Readonly<Record<string, number>> = { free: 20, team: 100, business: 300 };
+
+/** プランの定義の並びに、運営のキーの月の上限を付けた物（プランが増えると 1 行増える。上限の無いプランは出さない） */
+export const PLAN_LIMITS: readonly PlanLimit[] = PLAN_DEFS.flatMap((d) => {
+  const limit = PLAN_LLM_LIMIT[d.key];
+  return limit === undefined ? [] : [{ key: d.key, name: d.name, limit }];
+});
+
+/** 超過 1 万あたりの従量の値段（円） */
+export const METERED_YEN_PER_MAN = 300;
+
+/** 下絵の 1 つの状態の元の値（会社の行と、提供者ごとの使用量） */
+export interface OpsLlmBase {
+  companies: readonly LlmCompany[];
+  usage: readonly ProviderUsageRow[];
+}
+
+const ENGINE_BASE: LlmCompany = {
   id: "engine-base",
   company: "株式会社ENGINE BASE",
-  plan: planName("team"),
+  planKey: "team",
   route: "本人の PC",
   routeClosed: "運営のキー",
   status: "allowed",
   since: "12/1",
-  usage: { used: 62, limit: 100, text: "62 / 100 万" },
+  used: 62,
+  toldBy: "高本AI",
 };
-const SUMIRE: PermitRow = {
+const SUMIRE: LlmCompany = {
   id: "sumire",
   company: "スミレ食品",
-  plan: planName("team"),
+  planKey: "team",
   route: "本人の PC",
   routeClosed: "運営のキー",
   status: "allowed",
   since: "11/4",
-  usage: { used: 88, limit: 100, text: "88 / 100 万" },
+  used: 88,
+  toldBy: "佐藤AI",
 };
-const MINATO: PermitRow = {
+const MINATO: LlmCompany = {
   id: "minato",
   company: "合同会社ミナト企画",
-  plan: planName("business"),
+  planKey: "business",
   route: "自分のキー（Anthropic）",
   routeClosed: "自分のキー（Anthropic）",
   status: "unneeded",
-  usage: null,
+  used: null,
+  toldBy: "港AI",
 };
-const COST_ENGINE_BASE: CostRow = {
-  id: "engine-base",
-  company: "株式会社ENGINE BASE",
-  usage: { used: 62, limit: 100, text: "62 万 / 100 万" },
-  over: "0",
-  metered: null,
-};
-
-const YAMADA: PermitRow = {
+const YAMADA: LlmCompany = {
   id: "yamada",
   company: "山田設計",
-  plan: planName("free"),
+  planKey: "free",
   route: "本人の PC",
   routeClosed: "待つ",
   status: "requested",
-  usage: null,
+  used: null,
+  toldBy: "山田AI",
 };
 
-export const OPS_LLM: OpsLlmViewProps = {
-  permits: [ENGINE_BASE, SUMIRE, MINATO, YAMADA],
+export const OPS_LLM: OpsLlmBase = {
+  companies: [ENGINE_BASE, SUMIRE, MINATO, YAMADA],
   usage: [
     { provider: "Anthropic", companies: 2, tokens: "112", cost: "33,600 円" },
     { provider: "OpenAI", companies: 1, tokens: "28", cost: "7,000 円" },
     { provider: "Google", companies: 1, tokens: "10", cost: "2,000 円" },
   ],
-  costs: [
-    COST_ENGINE_BASE,
-    {
-      id: "sumire",
-      company: "スミレ食品",
-      usage: { used: 88, limit: 100, text: "88 万 / 100 万" },
-      over: "0",
-      metered: null,
-    },
-  ],
-  metered: [],
 };
 
 /** スミレ食品が上限に届き、従量で続けている */
-export const OPS_LLM_METERED: OpsLlmViewProps = {
-  permits: [ENGINE_BASE, { ...SUMIRE, usage: { used: 131, limit: 100, text: "131 / 100 万" } }, MINATO, YAMADA],
+export const OPS_LLM_METERED: OpsLlmBase = {
+  companies: [ENGINE_BASE, { ...SUMIRE, used: 131 }, MINATO, YAMADA],
   usage: [
     { provider: "Anthropic", companies: 2, tokens: "148", cost: "44,400 円" },
     { provider: "OpenAI", companies: 1, tokens: "33", cost: "8,300 円" },
     { provider: "Google", companies: 1, tokens: "12", cost: "2,400 円" },
   ],
-  costs: [
-    COST_ENGINE_BASE,
-    {
-      id: "sumire",
-      company: "スミレ食品",
-      usage: { used: 131, limit: 100, text: "131 万 / 100 万" },
-      over: "31 万",
-      metered: "従量 9,300 円・1/1 の請求書へ",
-    },
-  ],
-  metered: [{ companyId: "sumire", company: "スミレ食品", toldBy: "佐藤AI" }],
 };
 
-export const OPS_LLM_EMPTY: OpsLlmViewProps = { permits: [], usage: [], costs: [], metered: [] };
+export const OPS_LLM_EMPTY: OpsLlmBase = { companies: [], usage: [] };
+
+/** 個別に変えた行が在る状態：株式会社ENGINE BASE だけ、プランの 100 万を 150 万に上げてある */
+export const OPS_LLM_CUSTOM: LimitOverrides = { [ENGINE_BASE.id]: 150 };

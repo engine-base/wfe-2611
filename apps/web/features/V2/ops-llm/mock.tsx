@@ -1,6 +1,17 @@
 import type { V2Screen } from "@/features/V2/types";
-import { OPS_LLM, OPS_LLM_EMPTY, OPS_LLM_METERED } from "./sample";
-import { OpsLlmView } from "./views";
+import { OpsLlmHost } from "./flow";
+import {
+  METERED_YEN_PER_MAN,
+  OPS_LLM,
+  OPS_LLM_CUSTOM,
+  OPS_LLM_EMPTY,
+  OPS_LLM_METERED,
+  PLAN_LIMITS,
+  type OpsLlmBase,
+} from "./sample";
+
+/** 状態 key ごとの入口は、入れ物（flow.tsx）の最初の値を変えた物 */
+const host = (base: OpsLlmBase) => ({ ...base, planLimits: PLAN_LIMITS, yenPerMan: METERED_YEN_PER_MAN });
 
 export const SCREEN: V2Screen = {
   id: "ops-llm",
@@ -10,17 +21,27 @@ export const SCREEN: V2Screen = {
     {
       key: "default",
       label: "許可 2 社・申請 1 社・提供者 3 社の使用量・費用は全社が上限内",
-      render: () => <OpsLlmView {...OPS_LLM} />,
+      render: () => <OpsLlmHost {...host(OPS_LLM)} />,
     },
     {
       key: "metered",
       label: "上限に届いて従量に切り替わった会社が在る",
-      render: () => <OpsLlmView {...OPS_LLM_METERED} />,
+      render: () => <OpsLlmHost {...host(OPS_LLM_METERED)} />,
+    },
+    {
+      key: "limit-custom",
+      label: "上限を個別に変えた会社が在る（札「個別」）",
+      render: () => <OpsLlmHost {...host(OPS_LLM)} overrides={OPS_LLM_CUSTOM} />,
+    },
+    {
+      key: "limit-edit",
+      label: "「上限を変える」の小窓を開いた（個別に変えた会社・プランの値に戻せる）",
+      render: () => <OpsLlmHost {...host(OPS_LLM)} overrides={OPS_LLM_CUSTOM} editing="engine-base" />,
     },
     {
       key: "empty",
       label: "会社も使用も無い",
-      render: () => <OpsLlmView {...OPS_LLM_EMPTY} />,
+      render: () => <OpsLlmHost {...host(OPS_LLM_EMPTY)} />,
     },
   ],
 };
