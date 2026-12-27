@@ -33,7 +33,7 @@ export interface ShellA {
     closing: number;
     attention: number;
     /** プランの key → 数。足したプラン（K-1935）の key も入る（K-1937） */
-    by_plan: Record<string, number>;
+    by_plan: { free: number; team: number; business: number } & Readonly<Record<string, number>>;
   };
   runs_month: { count: number; prev_ratio: number | null };
   pwned: { unchecked: number };

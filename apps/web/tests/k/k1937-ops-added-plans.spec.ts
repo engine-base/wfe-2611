@@ -1,7 +1,7 @@
 // K-1937「足したプラン（K-1935）が、会社の一覧の絞り込みの札と、お知らせを書く画面のプランの選び肢に出る」の画面の試験（実 Chrome）。
 //   口は網の手前で差し替える（ops-mock.ts・ops-notices-mock.ts の後ろに、プランの一覧 1 つをこの試験が足す）。行 ID は 11_tickets/K-1937.md の表と 1 対 1。
 import { expect, test, type Page } from "@playwright/test";
-import { local, mockOps, shellOf, signInOps, type OpsMock } from "./ops-mock";
+import { local, mockOps, shellOf, signInOps, type OpsMock, type ShellA } from "./ops-mock";
 import { maintOf, mockNotices } from "./ops-notices-mock";
 
 const KEY = "p1a2b3c4d";
@@ -11,7 +11,8 @@ const PLANS = [
   { plan_key: "team", name: "チーム" },
   { plan_key: "business", name: "ビジネス" },
 ];
-const WS = (by_plan: Record<string, number>) => ({
+type ByPlan = ShellA["workspaces"]["by_plan"];
+const WS = (by_plan: ByPlan) => ({
   workspaces: { total: 50, active: 48, stopped: 1, closing: 1, attention: 3, by_plan },
 });
 const LIST = "/api/v1/ops/workspaces";
@@ -31,7 +32,7 @@ async function mockPlanNames(page: Page, status = 200): Promise<{ n: number }> {
   });
   return box;
 }
-async function openList(page: Page, baseURL: string | undefined, by_plan: Record<string, number>, next = "/ops") {
+async function openList(page: Page, baseURL: string | undefined, by_plan: ByPlan, next = "/ops") {
   const m: OpsMock = await mockOps(page);
   m.on.shell = () => ({ status: 200, body: { data: shellOf(WS(by_plan)) } });
   const names = await mockPlanNames(page);
