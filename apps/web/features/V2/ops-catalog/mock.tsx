@@ -202,8 +202,12 @@ export const SCREEN: V2Screen = {
       "「タグを管理する」の小窓（スキルのタブから。13 個のタグ：つまみで並べ替え・色のタグ・付いているスキルの数・直す・消す・タグを足す。「目標」もタグの 1 つ）",
       OPS_CATALOG_TAGS,
     ),
-    state("tag-edit", "タグの名前と色を直している所（受託開発：名前の欄と、本体の色の選び）", OPS_CATALOG_TAG_EDIT),
-    state("tag-bad", "タグを足す：もう在る名前を入れた（欄の下に誤り）", OPS_CATALOG_TAG_BAD),
+    state(
+      "tag-edit",
+      "タグの名前と色を直す小窓（受託開発：本体の「〜を足す」の小窓と同じ形＝名前の欄・色の選び・やめる／保存する。一覧と入れ替わりで出る）",
+      OPS_CATALOG_TAG_EDIT,
+    ),
+    state("tag-bad", "タグを足す小窓：もう在る名前を入れた（欄の下に誤り）", OPS_CATALOG_TAG_BAD),
     state(
       "skills-grouped",
       "スキルの一覧を「タグごとにまとめる」にした（タグの区切りごとに表。タグを 2 つ持つスキルは、それぞれのタグの所に出る）",
