@@ -11,6 +11,7 @@ import { Button, Callout, ColorTag, Empty, KSelect, NoAccess, PageBody } from "@
 import { PageHeader, Row, Section, Tabs, type KOption } from "@/components/k";
 import { Card, Item, List, Note, Split, Stack, Text } from "@/features/V2/parts";
 import { HeadActs } from "@/features/V2/head-acts";
+import { soon } from "@/features/V2/soon";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
 import { GroupTag, setKey, setName } from "@/features/V2/records/ledgers";
 import { type LedgerSet, type RecordsStage } from "@/features/V2/records/ledgers";
@@ -38,15 +39,32 @@ export interface LedgerDefViewProps {
   aiStopped?: boolean;
   /** 形を変えられない人が開いた（断る） */
   forbidden?: boolean;
-  /** 断る形の「マネージャーに頼む」を押した時（下絵では渡さない） */
+  /** 断る形の「マネージャーに頼む」を押した時 */
   onAskManager?: () => void;
+  /** 断る形の「台帳へ戻る」の行き先（無ければ本体の道 /records） */
+  recordsHref?: string;
+  /** 押した時の口（下絵の入れ物 flow.tsx が渡す。渡さなければ描くだけ） */
+  acts?: LedgerDefActs;
+}
+export interface LedgerDefActs {
+  /** 「どのグループの台帳か」を選んだ（グループの鍵）・台帳のタブを選んだ（台帳の id） */
+  onGroup: (key: string) => void;
+  onLedger: (id: string) => void;
+  /** 選べないグループの鍵（まだ開けない台帳の組） */
+  groupOff: readonly string[];
+  /** 段階の行・項目の行の × */
+  onStageRemove: (name: string) => void;
+  onFieldRemove: (id: string) => void;
+  /** 題の帯の「保存する」「やめる」 */
+  onSave: () => void;
+  onCancel: () => void;
 }
 
 const SUB =
   "グループ（部署）ごとの台帳の、段階（カンバンの列）と項目（表の列）を決める所です。台帳ごとに画面は作りません";
 
 /** 段階の並び：1 行ずつ（つまみで並べ替える・色のタグ・名前を変える・消す）。下に「段階を足す」 */
-function Stages({ stages }: { stages: readonly RecordsStage[] }) {
+function Stages({ stages, onRemove }: { stages: readonly RecordsStage[]; onRemove?: (name: string) => void }) {
   return (
     <div className="k-v2ld-stages">
       <List label="段階の並び">
@@ -65,20 +83,28 @@ function Stages({ stages }: { stages: readonly RecordsStage[] }) {
             note={s.done ? `${i + 1} 番目・終わりの段階` : `${i + 1} 番目`}
             side={
               <Row>
+                {/* 名前を変える欄・足す欄はまだ無い（準備中の形で置く） */}
                 <Button
                   variant="ghost"
                   size="sm"
                   aria-label={`段階「${s.name}」の名前を変える`}
                   icon={<Pencil size={16} />}
+                  {...soon("名前を変える")}
                 />
-                <Button variant="ghost" size="sm" aria-label={`段階「${s.name}」を消す`} icon={<X size={16} />} />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`段階「${s.name}」を消す`}
+                  icon={<X size={16} />}
+                  {...(onRemove ? { onClick: () => onRemove(s.name) } : {})}
+                />
               </Row>
             }
           />
         ))}
       </List>
       <Row>
-        <Button variant="outlined" size="sm" icon={<Plus size={16} />}>
+        <Button variant="outlined" size="sm" icon={<Plus size={16} />} {...soon("段階を足す")}>
           段階を足す
         </Button>
       </Row>
@@ -87,9 +113,10 @@ function Stages({ stages }: { stages: readonly RecordsStage[] }) {
 }
 
 /** 一番上の「どのグループの台帳か」の選び肢：グループは色のタグ・会社の全部で使う台帳は字 */
-function groupOptions(sets: readonly LedgerSet[]): KOption[] {
+function groupOptions(sets: readonly LedgerSet[], off: readonly string[]): KOption[] {
   return sets.map((s) => ({
     value: setKey(s),
+    ...(off.includes(setKey(s)) ? { disabled: true } : {}),
     label: setName(s.group),
     look: s.group
       ? { kind: "group", name: s.group.name, color: s.group.color }
@@ -125,7 +152,7 @@ function StagesByGroup({ sets, currentId }: { sets: readonly LedgerSet[]; curren
   );
 }
 
-const FIELD_COLS: readonly ListColumn<LedgerField>[] = [
+const fieldCols = (onRemove?: (id: string) => void): readonly ListColumn<LedgerField>[] => [
   { key: "name", header: "項目", cell: (f) => f.name },
   { key: "type", header: "種類", cell: (f) => f.type },
   {
@@ -143,7 +170,15 @@ const FIELD_COLS: readonly ListColumn<LedgerField>[] = [
   {
     key: "acts",
     header: "操作",
-    cell: (f) => <Button variant="ghost" size="sm" aria-label={`追加項目「${f.name}」を消す`} icon={<X size={16} />} />,
+    cell: (f) => (
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label={`追加項目「${f.name}」を消す`}
+        icon={<X size={16} />}
+        {...(onRemove ? { onClick: () => onRemove(f.id) } : {})}
+      />
+    ),
   },
 ];
 const FIELD_GROUPS: readonly ListGroup<LedgerField>[] = [
@@ -157,18 +192,18 @@ const FIELD_GROUPS: readonly ListGroup<LedgerField>[] = [
   },
 ];
 
-function Fields({ fields }: { fields: readonly LedgerField[] }) {
+function Fields({ fields, onRemove }: { fields: readonly LedgerField[]; onRemove?: (id: string) => void }) {
   return (
     <ListTable
       className="k-v2lt-roomy"
       label="項目の一覧"
       search={{ label: "項目を探す（名前・種類）", text: (f) => `${f.name} ${f.type}` }}
-      columns={FIELD_COLS}
+      columns={fieldCols(onRemove)}
       rows={fields}
       rowKey={(f) => f.id}
       groups={FIELD_GROUPS}
       acts={
-        <Button variant="outlined" size="sm" icon={<Plus size={16} />}>
+        <Button variant="outlined" size="sm" icon={<Plus size={16} />} {...soon("追加項目を足す")}>
           追加項目を足す
         </Button>
       }
@@ -184,7 +219,7 @@ export function LedgerDefView(p: LedgerDefViewProps) {
     return (
       <PageBody labelledBy="ledger-def-title">
         <PageHeader id="ledger-def-title" title="台帳の形" sub={SUB} />
-        <NoAccess acts={[p.onAskManager ?? (() => undefined), "/records"]} />
+        <NoAccess acts={[p.onAskManager ?? (() => undefined), p.recordsHref ?? "/records"]} />
       </PageBody>
     );
   }
@@ -192,7 +227,14 @@ export function LedgerDefView(p: LedgerDefViewProps) {
     return (
       <PageBody labelledBy="ledger-def-title">
         <PageHeader id="ledger-def-title" title="台帳の形" sub={SUB} />
-        <Empty title="まだ台帳がありません" action={<Button icon={<Plus size={16} />}>台帳を足す</Button>}>
+        <Empty
+          title="まだ台帳がありません"
+          action={
+            <Button icon={<Plus size={16} />} {...soon("台帳を足す")}>
+              台帳を足す
+            </Button>
+          }
+        >
           営業の案件・受託開発の制作の進み・経理の請求のように、グループ（部署）ごとに追いかけたいものを台帳にします。最初の台帳を足すと、ここで項目と段階を決められます。
         </Empty>
       </PageBody>
@@ -205,11 +247,11 @@ export function LedgerDefView(p: LedgerDefViewProps) {
           {/* 左の最初の区画：見出しの上の余白を取らない（右の箱と頭をそろえる・ledger-def.css） */}
           <div className="k-v2ld-first">
             <Section title={`${setName(set.group)}の台帳「${cur.name}」の段階`}>
-              <Stages stages={cur.stages} />
+              <Stages stages={cur.stages} {...(p.acts ? { onRemove: p.acts.onStageRemove } : {})} />
             </Section>
           </div>
           <Section title="項目">
-            <Fields fields={p.fields} />
+            <Fields fields={p.fields} {...(p.acts ? { onRemove: p.acts.onFieldRemove } : {})} />
           </Section>
         </>
       }
@@ -251,11 +293,15 @@ export function LedgerDefView(p: LedgerDefViewProps) {
         sub={SUB}
         actions={
           <HeadActs>
-            <Button variant="outlined" icon={<Plus size={16} />}>
+            <Button variant="outlined" icon={<Plus size={16} />} {...soon("台帳を足す")}>
               台帳を足す
             </Button>
-            <Button variant="ghost">やめる</Button>
-            <Button icon={<Check size={16} />}>保存する</Button>
+            <Button variant="ghost" onClick={p.acts?.onCancel}>
+              やめる
+            </Button>
+            <Button icon={<Check size={16} />} onClick={p.acts?.onSave}>
+              保存する
+            </Button>
           </HeadActs>
         }
       />
@@ -269,14 +315,16 @@ export function LedgerDefView(p: LedgerDefViewProps) {
           <KSelect
             label="どのグループの台帳か"
             name="ledger-group"
-            options={groupOptions(p.sets)}
+            options={groupOptions(p.sets, p.acts?.groupOff ?? [])}
             value={setKey(set)}
+            {...(p.acts ? { onChange: (v: string | null) => (v ? p.acts?.onGroup(v) : undefined) } : {})}
             description="台帳はグループ（部署）ごとに持てます。グループにひも付けない「会社の全部で使う台帳」も選べます。"
           />
         </div>
         <Tabs
           label={`${setName(set.group)}の台帳`}
           value={cur.id}
+          {...(p.acts ? { onValueChange: p.acts.onLedger } : {})}
           items={set.ledgers.map((l) => ({
             value: l.id,
             label: `${l.name} ${l.count} 件`,

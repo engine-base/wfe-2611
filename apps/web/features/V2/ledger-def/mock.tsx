@@ -1,35 +1,45 @@
 // 台帳の形 /settings/ledgers の下絵（K-2004）。状態は元の下絵 06_mockup/v1/v1-ledger-def.html の 1 つ＋空・AI が止まっている＋形を変えられない人
 //   ＋別のグループ（受託開発）の台帳を選んだ形＋会社の全部で使う台帳を選んだ形。
+import { mockHref } from "@/features/V2/soon";
 import type { V2Screen } from "@/features/V2/types";
 import { EMPTY, LEDGER_DEF, LEDGER_DEF_ALL, LEDGER_DEF_DEV } from "./sample";
-import { LedgerDefView } from "./views";
+import { LedgerDefFlow } from "./flow";
+import type { LedgerDefViewProps } from "./views";
+
+/** 「どのグループの台帳か」で選び直せる台帳の形（営業の案件・受託開発の制作の進み・会社の全部の問い合わせ） */
+const DEFS: readonly LedgerDefViewProps[] = [LEDGER_DEF, LEDGER_DEF_DEV, LEDGER_DEF_ALL];
 
 export const SCREEN: V2Screen = {
   id: "ledger-def",
   frame: "work",
-  crumbs: [{ label: "会社モデル", href: "/company-model" }, { label: "台帳の形" }],
+  // パンくずの「会社モデル」は、下絵の中では会社モデルの下絵へ（本体の道 /company-model はまだ無い）
+  crumbs: [{ label: "会社モデル", href: mockHref("company-model") }, { label: "台帳の形" }],
   states: [
-    { key: "default", label: "項目と段階（営業の案件）", render: () => <LedgerDefView {...LEDGER_DEF} /> },
+    {
+      key: "default",
+      label: "項目と段階（営業の案件）",
+      render: () => <LedgerDefFlow key="default" init={LEDGER_DEF} others={DEFS} />,
+    },
     {
       key: "group-other",
       label: "別のグループ（受託開発）の台帳を選んだ形",
-      render: () => <LedgerDefView {...LEDGER_DEF_DEV} />,
+      render: () => <LedgerDefFlow key="group-other" init={LEDGER_DEF_DEV} others={DEFS} />,
     },
     {
       key: "company-wide",
       label: "会社の全部で使う台帳を選んだ形",
-      render: () => <LedgerDefView {...LEDGER_DEF_ALL} />,
+      render: () => <LedgerDefFlow key="company-wide" init={LEDGER_DEF_ALL} others={DEFS} />,
     },
-    { key: "empty", label: "台帳が 0 個", render: () => <LedgerDefView {...EMPTY} /> },
+    { key: "empty", label: "台帳が 0 個", render: () => <LedgerDefFlow key="empty" init={EMPTY} others={DEFS} /> },
     {
       key: "stopped",
       label: "AI が止まっている",
-      render: () => <LedgerDefView {...LEDGER_DEF} aiStopped />,
+      render: () => <LedgerDefFlow key="stopped" init={{ ...LEDGER_DEF, aiStopped: true }} others={DEFS} />,
     },
     {
       key: "forbidden",
       label: "形を変えられない人が開いた",
-      render: () => <LedgerDefView {...LEDGER_DEF} forbidden />,
+      render: () => <LedgerDefFlow key="forbidden" init={{ ...LEDGER_DEF, forbidden: true }} others={DEFS} />,
     },
   ],
 };
