@@ -6,7 +6,6 @@
 //   本番の第 2 ナビ（WsSub）は行を増やす口が無いので、同じ見た目の決まり（components/k/me-sub.css の k-me-sub-*）で
 //   本番の 5 つの行（並び・名前はそのまま）の下に v2 の行を並べる。本番の部品は直していない
 import {
-  Bell,
   Bot,
   ClipboardList,
   CreditCard,
@@ -63,8 +62,7 @@ export const V2_WS_ENTRIES: readonly WsEntry[] = [
   v2("layers", "グループ", Layers),
   v2("billing-setup", "支払い方法", CreditCard),
   v2("import", "取り込み", Upload),
-  v2("llm-routes", "AI の経路", Route),
-  v2("app-setup", "アプリと通知", Bell),
+  v2("llm-routes", "AI の動かし方", Route),
   v2("account-close", "退会する", LogOut),
 ];
 
