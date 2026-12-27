@@ -43,7 +43,7 @@ const LOGS: readonly AuditLogRow[] = [
     at: "12/10 09:00",
     who: "高本 聖斗",
     place: ALL,
-    what: "経理社員 v4 を配った（全部のプラン）",
+    what: "スキル「請求書を作る」の新しい版 v4 を配った（全部のプラン）",
     reason: "入金の照合の手順を直した",
   },
   {

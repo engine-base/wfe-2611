@@ -1,5 +1,6 @@
 import type { V2Screen } from "@/features/V2/types";
-import { OPS_CATALOG, OPS_CATALOG_EMPTY, OPS_CATALOG_RELEASE } from "./sample";
+import { OPS_CATALOG, OPS_CATALOG_ABILITY_OPEN, OPS_CATALOG_ABILITY_RELEASE } from "./sample";
+import { OPS_CATALOG_EMPTY, OPS_CATALOG_RELEASE } from "./sample";
 import { OpsCatalogView } from "./views";
 
 export const SCREEN: V2Screen = {
@@ -9,7 +10,7 @@ export const SCREEN: V2Screen = {
   states: [
     {
       key: "default",
-      label: "AI社員：4 体（版・配るプランの印・使っているワークスペースの数）",
+      label: "スキル：8 つ（版・状態・配るプランの印・外に出るか・使う外部サービス・使っているワークスペースの数）",
       render: () => <OpsCatalogView {...OPS_CATALOG} />,
     },
     {
@@ -39,13 +40,28 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "release",
-      label: "版を出す確かめの小窓（営業社員 v6 → v7・効く先 41 か所）",
+      label: "新しい版を配る確かめの小窓（スキル「メールを送る」 v6 → v7・効く先 41 か所）",
       render: () => <OpsCatalogView {...OPS_CATALOG_RELEASE} />,
     },
     {
       key: "empty",
-      label: "まだ何も配っていない（AI社員が 0 体）",
+      label: "まだ何も配っていない（スキルが 0 個）",
       render: () => <OpsCatalogView {...OPS_CATALOG_EMPTY} />,
+    },
+    {
+      key: "abilities",
+      label: "スキルのタブ：配っている 6・下書き 1・止めた 1（運営がスキルを管理する所）",
+      render: () => <OpsCatalogView {...OPS_CATALOG} tab="abilities" />,
+    },
+    {
+      key: "ability-open",
+      label: "スキルの 1 行を開いた（メールを送る：何をするか・手順の決まり・版の履歴・配った先）",
+      render: () => <OpsCatalogView {...OPS_CATALOG_ABILITY_OPEN} />,
+    },
+    {
+      key: "ability-release",
+      label: "スキルの新しい版を配る確かめ（請求書を作る v4 → v5・外に出るので承認を挟む注意つき）",
+      render: () => <OpsCatalogView {...OPS_CATALOG_ABILITY_RELEASE} />,
     },
     {
       key: "empty-duties",

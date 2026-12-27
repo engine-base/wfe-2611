@@ -139,8 +139,8 @@ export function OpsServicesView(p: OpsServicesViewProps) {
         title="サービス台帳"
         sub={
           p.current
-            ? `外部サービスごとに、AI社員が自動で操作してよいかを決める所です。全社に効きます。${p.current}`
-            : "外部サービスごとに、AI社員が自動で操作してよいかを決める所です。全社に効きます。"
+            ? `外部サービスごとに、利用者のAIが自動で操作してよいかを決める所です。全社に効きます。${p.current}`
+            : "外部サービスごとに、利用者のAIが自動で操作してよいかを決める所です。全社に効きます。"
         }
         actions={
           <HeadActs>
@@ -151,7 +151,7 @@ export function OpsServicesView(p: OpsServicesViewProps) {
       <Section title="サービスごとの可否">
         {p.services.length === 0 ? (
           <Empty title="まだサービスがありません">
-            サービスを足すと第 1 版になり、その版から全社の AI社員に効きます。台帳に無いサービスは自動で動かし、
+            サービスを足すと第 1 版になり、その版から全社の利用者のAIに効きます。台帳に無いサービスは自動で動かし、
             承認カードに「規約未確認」と出します。
           </Empty>
         ) : (
@@ -169,7 +169,7 @@ export function OpsServicesView(p: OpsServicesViewProps) {
             />
             <Callout>
               可否を変えると新しい版になり、その版から全社の
-              AI社員に効きます。禁止に変えたときは、使っている会社に自動でお知らせが出ます。
+              利用者のAIに効きます。禁止に変えたときは、使っている会社に自動でお知らせが出ます。
             </Callout>
             <Callout tone="warn" title="見抜けない形があります">
               禁止と銀行のサービスは、全部許可にした自分のAIでも各自の PC

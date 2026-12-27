@@ -1,37 +1,32 @@
 "use client";
 // 運営：配るもの /ops/catalog（K-2011・D-027・D-037・D-026・D-076.10・D-077.5）。見た目だけ（値は props・口は呼ばない）
-//   運営が配る AI社員・担当業務・ルール・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。プランの定義もここで見る。
+//   運営が配る スキル・担当業務・ルール・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。プランの定義もここで見る。
+//   スキル＝利用者が自分のAIでチケットに対して実行できる事。運営が管理して配る（表と行の中身は abilities.tsx）。
 //   版を出す前には確かめの小窓（Confirm）を挟む（全部のワークスペースに効くため）。
-//   6 つの種類はどれも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。AI社員も同じ表で出す
-import { Eye, Lock, Plus, Upload } from "lucide-react";
+//   6 つの種類はどれも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。スキルも同じ表で出す
+import { Lock, Plus, Upload } from "lucide-react";
 import type { ReactNode } from "react";
-import { Badge, Button, Callout, Checkbox, Confirm } from "@/components/k";
+import { Badge, Button, Callout, Confirm } from "@/components/k";
 import { Empty, PageBody, PageHeader, Tabs } from "@/components/k";
 import { TextLink } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { HeadActs } from "@/features/V2/head-acts";
+import { ABILITY_FILTERS, AbilityDialog, abilityColumns, PLAN_LABEL, PLAN_ORDER } from "./abilities";
+import { type CatalogAbility, type PlanKey } from "./abilities";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { Inline, Note, Stack } from "@/features/V2/parts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 
-export type CatalogTab = "staff" | "duties" | "rules" | "templates" | "skills" | "plans";
-export type PlanKey = "free" | "team" | "business";
+export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey } from "./abilities";
 
-export interface CatalogStaff {
-  id: string;
-  name: string;
-  summary: string;
-  /** 「v6 ・ 12/20」 */
-  version: string;
-  plans: readonly PlanKey[];
-  using: number;
-  stopped: number;
-  duties: number;
-}
+/** abilities＝スキル（自分のAIがチケットに対して実行できる事）／skills＝目標スキル（目標の立て方の型） */
+export type CatalogTab = "abilities" | "duties" | "rules" | "templates" | "skills" | "plans";
+
 export interface CatalogDuty {
   id: string;
   name: string;
-  staff: string;
+  /** この担当業務が使うスキルの名前 */
+  ability: string;
   version: string;
   plans: readonly PlanKey[];
   using: number;
@@ -66,7 +61,8 @@ export interface CatalogPlan {
   price: string;
   places: number;
   people: string;
-  staff: string;
+  /** 配るスキルの数（「5 つ」） */
+  abilities: string;
   duties: string;
   runs: string;
   gives: string;
@@ -79,11 +75,13 @@ export interface ReleaseDraft {
   /** 配る先（「全部のプラン」など） */
   to_plans: string;
   using: number;
+  /** 外に出るスキルのときに足す注意の 1 行 */
+  outward?: string;
 }
 export interface OpsCatalogViewProps {
   tab: CatalogTab;
   onTab?: (tab: CatalogTab) => void;
-  staff: readonly CatalogStaff[];
+  abilities: readonly CatalogAbility[];
   duties: readonly CatalogDuty[];
   rules: readonly CatalogRule[];
   templates: readonly CatalogTemplate[];
@@ -95,20 +93,22 @@ export interface OpsCatalogViewProps {
   plansHref: string;
   /** 版を出す確かめの小窓（開いているときだけ中身を持つ） */
   release?: ReleaseDraft | null;
+  /** 中身を開いているスキルの id（開いていなければ持たない） */
+  openAbility?: string | null;
   onCreate?: (tab: CatalogTab) => void;
   onRelease?: (id: string) => void;
   onOpen?: (id: string) => void;
+  onOpenClose?: () => void;
+  onStop?: (id: string) => void;
   onTogglePlan?: (id: string, plan: PlanKey, on: boolean) => void;
   onReleaseConfirm?: () => void;
   onReleaseClose?: () => void;
 }
 
 const noop = () => undefined;
-const PLAN_ORDER: readonly PlanKey[] = ["free", "team", "business"];
-const PLAN_LABEL: Record<PlanKey, string> = { free: "無料", team: "チーム", business: "ビジネス" };
 /** 作れるタブと、頭のボタンの字（ルールとプランの定義は、ここでは作らない） */
 const CREATE_LABEL: Partial<Record<CatalogTab, string>> = {
-  staff: "AI社員を作る",
+  abilities: "スキルを作る",
   duties: "担当業務を作る",
   templates: "テンプレを作る",
   skills: "目標スキルを作る",
@@ -140,7 +140,7 @@ function ReleaseButton({ name, onClick }: { name: string; onClick: (() => void) 
   );
 }
 
-type Acts = Pick<OpsCatalogViewProps, "onRelease" | "onOpen" | "onTogglePlan">;
+type Acts = Pick<OpsCatalogViewProps, "onRelease" | "onOpen" | "onStop" | "onTogglePlan">;
 const releaseOf = (a: Acts, id: string) => (a.onRelease ? () => a.onRelease?.(id) : undefined);
 
 /** 行の「版を出す」の列（担当業務・テンプレ・目標スキルで同じ） */
@@ -156,65 +156,6 @@ function releaseColumn<R extends { id: string; name: string }>(acts: Acts): Resp
 /** 配るプランで絞る札（無料・チーム・ビジネス）。配るプランを持つ行の表で同じ */
 function planFilters<R extends { plans: readonly PlanKey[] }>(): OpsFilter<R>[] {
   return PLAN_ORDER.map((k) => ({ key: k, label: PLAN_LABEL[k], test: (r: R) => r.plans.includes(k) }));
-}
-
-function staffColumns(acts: Acts): RespColumn<CatalogStaff>[] {
-  return [
-    {
-      key: "name",
-      header: "AI社員",
-      card: "title",
-      cell: (r) => (
-        <span className="k-op-name">
-          <b>{r.name}</b>
-          <span>{r.summary}</span>
-        </span>
-      ),
-    },
-    { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
-    {
-      key: "plans",
-      header: "配るプラン",
-      cell: (r) => (
-        <Inline>
-          {PLAN_ORDER.map((k) => (
-            <Checkbox
-              key={k}
-              size="sm"
-              name={`plan-${r.id}`}
-              value={k}
-              checked={r.plans.includes(k)}
-              onChange={(e) => acts.onTogglePlan?.(r.id, k, e.target.checked)}
-            >
-              {PLAN_LABEL[k]}
-            </Checkbox>
-          ))}
-        </Inline>
-      ),
-    },
-    { key: "using", header: "使っているワークスペース", num: true, cell: (r) => r.using },
-    { key: "stopped", header: "止まっている", num: true, cell: (r) => r.stopped },
-    { key: "duties", header: "担当業務", num: true, cell: (r) => r.duties },
-    {
-      key: "act",
-      header: "操作",
-      card: "action",
-      cell: (r) => (
-        <Inline>
-          <ReleaseButton name={r.name} onClick={releaseOf(acts, r.id)} />
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<Eye size={14} />}
-            aria-label={`${r.name} の中身を見る`}
-            onClick={() => acts.onOpen?.(r.id)}
-          >
-            中身
-          </Button>
-        </Inline>
-      ),
-    },
-  ];
 }
 
 function TablePanel<R>({
@@ -274,7 +215,7 @@ const RULE_FILTERS: readonly OpsFilter<CatalogRule>[] = [
 function dutyColumns(acts: Acts): RespColumn<CatalogDuty>[] {
   return [
     { key: "name", header: "担当業務", card: "title", cell: (r) => r.name },
-    { key: "staff", header: "AI社員", nowrap: true, cell: (r) => r.staff },
+    { key: "ability", header: "使うスキル", nowrap: true, cell: (r) => r.ability },
     { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
     { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} /> },
     { key: "using", header: "使っているワークスペース", num: true, cell: (r) => r.using },
@@ -328,7 +269,7 @@ const PLAN_COLUMNS: RespColumn<CatalogPlan>[] = [
   { key: "price", header: "月の値段（税別）", num: true, cell: (r) => r.price },
   { key: "places", header: "ワークスペース", num: true, cell: (r) => r.places },
   { key: "people", header: "人数", nowrap: true, cell: (r) => r.people },
-  { key: "staff", header: "AI社員", nowrap: true, cell: (r) => r.staff },
+  { key: "abilities", header: "スキル", nowrap: true, cell: (r) => r.abilities },
   { key: "duties", header: "担当業務", nowrap: true, cell: (r) => r.duties },
   { key: "runs", header: "自分で動く回数（1 日）", nowrap: true, cell: (r) => r.runs },
   { key: "gives", header: "配るもの", cell: (r) => r.gives },
@@ -341,10 +282,13 @@ function ReleaseConfirm({ p }: { p: OpsCatalogViewProps }) {
     <Confirm
       open
       tone="primary"
-      title={`${d.name} の ${d.to} を出しますか`}
-      description={`いまの版は ${d.from} です。${d.to_plans}の、使っているワークスペース ${d.using} か所に、出した時から効きます。`}
-      caution={["出した版は取り消せません。戻すときは、前の中身で新しい版を出します。"]}
-      confirmLabel="版を出す"
+      title={`${d.name} の ${d.to} を配りますか`}
+      description={`いまの版は ${d.from} です。${d.to_plans}の、使っているワークスペース ${d.using} か所に、配った時から効きます。`}
+      caution={[
+        "配った版は取り消せません。戻すときは、前の中身で新しい版を配ります。",
+        ...(d.outward ? [d.outward] : []),
+      ]}
+      confirmLabel="新しい版を配る"
       onOpenChange={(o) => {
         if (!o) p.onReleaseClose?.();
       }}
@@ -357,9 +301,11 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
   const acts: Acts = {
     ...(p.onRelease ? { onRelease: p.onRelease } : {}),
     ...(p.onOpen ? { onOpen: p.onOpen } : {}),
+    ...(p.onStop ? { onStop: p.onStop } : {}),
     ...(p.onTogglePlan ? { onTogglePlan: p.onTogglePlan } : {}),
   };
   const create = CREATE_LABEL[p.tab];
+  const opened = p.openAbility ? p.abilities.find((a) => a.id === p.openAbility) : undefined;
   return (
     <PageBody labelledBy="ops-catalog-title">
       <PageHeader
@@ -386,24 +332,26 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
             onValueChange={(v) => p.onTab?.(v as CatalogTab)}
             items={[
               {
-                value: "staff",
-                label: `AI社員 ${p.staff.length}`,
+                value: "abilities",
+                label: `スキル ${p.abilities.length}`,
                 panel: (
                   <TablePanel
-                    caption="運営が配る AI社員"
-                    name="staff"
-                    empty="まだ配る AI社員がありません"
+                    caption="運営が配るスキル"
+                    name="abilities"
+                    empty="まだ配るスキルがありません"
                     lead={
-                      p.staff.length === 0
-                        ? "作ると、選んだプランのワークスペースに既定で入ります。"
-                        : "既定で入ります。ワークスペースごとに使わない形にできます。中身を直せるのは運営だけです（ワークスペースは写して自分用にします）。"
+                      p.abilities.length === 0
+                        ? "作って配ると、選んだプランのワークスペースの人が、自分のAIで使えるようになります。"
+                        : "利用者が自分のAIで、チケットに対して実行できる事です。運営が管理して配り、ワークスペースの人は自分のAIで使います。中身を直せるのは運営だけです。"
                     }
-                    columns={staffColumns(acts)}
-                    rows={p.staff}
+                    foot="外に出るスキル（メールを送る・請求書を作る・X に投稿する など）は、実行の前に人の承認を挟みます。外に出ないスキル（チケットを作る・台帳に入れる など）は、承認なしで実行できます。"
+                    columns={abilityColumns(acts)}
+                    rows={p.abilities}
                     rowKey={(r) => r.id}
-                    filters={planFilters<CatalogStaff>()}
-                    find="AI社員の名前・することで探す"
-                    text={(r) => `${r.name} ${r.summary} ${r.version}`}
+                    filters={ABILITY_FILTERS}
+                    filtersLabel="状態"
+                    find="スキルの名前・すること・外部サービスで探す"
+                    text={(r) => `${r.name} ${r.summary} ${r.version} ${r.services}`}
                   />
                 ),
               },
@@ -415,10 +363,10 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                     caption="運営が配る担当業務"
                     name="duties"
                     filters={planFilters<CatalogDuty>()}
-                    find="担当業務・AI社員で探す"
-                    text={(r) => `${r.name} ${r.staff} ${r.version}`}
+                    find="担当業務・使うスキルで探す"
+                    text={(r) => `${r.name} ${r.ability} ${r.version}`}
                     empty="まだ配る担当業務がありません"
-                    lead="AI社員にぶら下がります。ワークスペースは「使う・使わない」だけを選びます。写せば自分用に直せます。"
+                    lead="自分のAIに任せる仕事の型で、スキルを使って動きます。ワークスペースは「使う・使わない」だけを選びます。写せば自分用に直せます。"
                     columns={dutyColumns(acts)}
                     rows={p.duties}
                     rowKey={(r) => r.id}
@@ -456,7 +404,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                     find="テンプレ・使いみちで探す"
                     text={(r) => `${r.name} ${r.use} ${r.version}`}
                     empty="まだ配るテンプレがありません"
-                    lead="AI社員が作るものの書式です。ワークスペースは写して自分用にできます。"
+                    lead="スキルが作るものの書式です。ワークスペースは写して自分用にできます。"
                     foot="ほかのワークスペースが作ったものは、自動では配りません。そのワークスペースが「公開する」と決めたものだけが、匿名化と運営の審査を通ってここに入ります。"
                     columns={templateColumns(acts)}
                     rows={p.templates}
@@ -511,6 +459,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
           />
         </TabsScroll>
       </Stack>
+      {opened && !p.release ? <AbilityDialog row={opened} acts={acts} onClose={p.onOpenClose} /> : null}
       <ReleaseConfirm p={p} />
     </PageBody>
   );

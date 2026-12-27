@@ -1,11 +1,12 @@
 // 運営：配るもの の仮の値（K-2011）。プランは今の運営の画面と同じ 無料 21・チーム 19・ビジネス 8（合わせて 48 のワークスペース）。
 //   値段は仮（無料 ¥0・チーム ¥15,000・ビジネス ¥40,000）。使っている数は、配るプランのワークスペースの数を超えない
+//   スキルは 8 つ（配っている 6・下書き 1・止めた 1）。プランの定義の「スキル」の数は、配っているスキルの配るプランと合う（無料 5・チーム 6・ビジネス 6）
 import type {
+  CatalogAbility,
   CatalogDuty,
   CatalogPlan,
   CatalogRule,
   CatalogSkill,
-  CatalogStaff,
   CatalogTemplate,
   OpsCatalogViewProps,
   PlanKey,
@@ -15,54 +16,221 @@ const EVERY: readonly PlanKey[] = ["free", "team", "business"];
 const PAID: readonly PlanKey[] = ["team", "business"];
 const TOP: readonly PlanKey[] = ["business"];
 
-const STAFF: readonly CatalogStaff[] = [
+/** 配った先の升（プラン・使っているワークスペース・使わない形にしている所） */
+const sent = (plans: string, using: number, off: number): CatalogAbility["body"]["sent"] => [
+  { k: "配るプラン", v: plans },
+  { k: "使っているワークスペース", v: `${using} か所` },
+  { k: "使わない形にしているワークスペース", v: `${off} か所` },
+];
+
+const ABILITIES: readonly CatalogAbility[] = [
   {
-    id: "sales",
-    name: "営業社員",
-    summary: "新しい案件の取り込み・アプローチ文の下書き",
-    version: "v6 ・ 12/20",
+    id: "ticket-new",
+    name: "チケットを作る",
+    summary: "話した中身やメールから、種別・期限・担当つきのチケットを起こす",
+    version: "v3 ・ 12/05",
+    state: "live",
     plans: EVERY,
+    out: "inside",
+    services: "なし",
+    using: 44,
+    body: {
+      what: "利用者が自分のAIに頼むと、話した中身・メール・台帳の行から、チケットを 1 件起こします。外には何も出ません。",
+      steps: [
+        "同じ中身のチケットが無いかを先に探す",
+        "種別・期限・担当を入れる。分からない項目は空のままにして、本人に聞く",
+        "作った事を、頼んだ人の「今日」に出す",
+      ],
+      history: [
+        { k: "v3 ・ 12/05", v: "同じ中身のチケットを先に探す手順を足した" },
+        { k: "v2 ・ 11/12", v: "期限が無い時は空のままにする形に直した" },
+        { k: "v1 ・ 11/01", v: "最初の版" },
+      ],
+      sent: sent("無料・チーム・ビジネス", 44, 4),
+    },
+  },
+  {
+    id: "ticket-edit",
+    name: "チケットを直す",
+    summary: "状態・期限・担当・本文を、頼まれた通りに書き替える",
+    version: "v2 ・ 11/28",
+    state: "live",
+    plans: EVERY,
+    out: "inside",
+    services: "なし",
     using: 41,
-    stopped: 2,
-    duties: 4,
+    body: {
+      what: "利用者が自分のAIに頼むと、チケットの状態・期限・担当・本文を書き替えます。外には何も出ません。",
+      steps: [
+        "直す前の中身を版に残す",
+        "頼んだ人が直せないチケットは直さず、直せる人の名前を返す",
+        "直した所を、チケットの動きに 1 行で書く",
+      ],
+      history: [
+        { k: "v2 ・ 11/28", v: "直す前の中身を版に残す手順を足した" },
+        { k: "v1 ・ 11/01", v: "最初の版" },
+      ],
+      sent: sent("無料・チーム・ビジネス", 41, 7),
+    },
   },
   {
-    id: "account",
-    name: "経理社員",
-    summary: "請求書の作成・入金の照合（会計ソフトの正規の連携）",
-    version: "v4 ・ 12/10",
+    id: "ledger-add",
+    name: "台帳に入れる",
+    summary: "案件・入金・名刺などを、決まった項目で台帳に 1 行入れる",
+    version: "v3 ・ 12/02",
+    state: "live",
     plans: EVERY,
-    using: 38,
-    stopped: 0,
-    duties: 6,
+    out: "inside",
+    services: "発注ナビ（読むだけ）",
+    using: 36,
+    body: {
+      what: "チケットに付いた中身（新着の案件・入金・名刺）を、台帳の項目に合わせて 1 行入れます。外には何も出ません。",
+      steps: [
+        "同じ行が在れば足さず、在る行を示す",
+        "必須の項目が埋まらない時は入れず、足りない項目を本人に聞く",
+        "入れた行の道を、元のチケットに付ける",
+      ],
+      history: [
+        { k: "v3 ・ 12/02", v: "発注ナビの新着の読み方を直した" },
+        { k: "v2 ・ 11/15", v: "同じ行を足さない手順を足した" },
+        { k: "v1 ・ 11/01", v: "最初の版" },
+      ],
+      sent: sent("無料・チーム・ビジネス", 36, 12),
+    },
   },
   {
-    id: "cs",
-    name: "CS社員",
-    summary: "問い合わせの一次返信・近況のメール",
-    version: "v2 ・ 11/20",
+    id: "mail-send",
+    name: "メールを送る",
+    summary: "チケットの中身から文面を作り、承認の後に本人のアドレスから送る",
+    version: "v6 ・ 12/20",
+    state: "live",
+    plans: EVERY,
+    out: "approval",
+    services: "Gmail",
+    using: 41,
+    body: {
+      what: "チケットの中身から宛先・件名・文面を作ります。外に出るので、送る前に必ず人の承認を挟みます。",
+      steps: [
+        "宛先はチケットか台帳に在るアドレスだけを使う",
+        "文面を承認カードに出し、本人が承認してから送る",
+        "送った文面と日時を、元のチケットに残す",
+      ],
+      history: [
+        { k: "v6 ・ 12/20", v: "宛先を台帳のアドレスに限る手順を足した" },
+        { k: "v5 ・ 12/08", v: "添付は承認カードに名前を出す形に直した" },
+        { k: "v4 ・ 11/25", v: "送った文面をチケットに残す手順を足した" },
+      ],
+      sent: sent("無料・チーム・ビジネス", 41, 7),
+    },
+  },
+  {
+    id: "quote-draft",
+    name: "見積の下書きを作る",
+    summary: "チケットの依頼の中身から、内訳つきの見積の下書きを作る",
+    version: "v1（下書き）",
+    state: "draft",
     plans: PAID,
-    using: 12,
-    stopped: 0,
-    duties: 3,
+    out: "inside",
+    services: "なし",
+    using: 0,
+    body: {
+      what: "チケットの依頼の中身と台帳の単価から、内訳つきの見積の下書きを作ります。下書きはワークスペースの中に置き、外には出しません。",
+      steps: [
+        "単価は台帳の値だけを使う。無い項目は空のままにして、本人に聞く",
+        "下書きを元のチケットに付ける",
+        "先方に送るのは、スキル「メールを送る」で承認を挟んでから",
+      ],
+      history: [{ k: "v1（下書き）", v: "まだ配っていない。12/24 に作り始めた" }],
+      sent: sent("チーム・ビジネス（配る予定）", 0, 0),
+    },
   },
   {
-    id: "office",
-    name: "事務社員",
-    summary: "日報のまとめ・名刺のデータ化",
-    version: "v1 ・ 12/22（新しい）",
+    id: "invoice-new",
+    name: "請求書を作る",
+    summary: "納品が済んだチケットから請求書を作り、承認の後に発行する",
+    version: "v4 ・ 12/10",
+    state: "live",
+    plans: EVERY,
+    out: "approval",
+    services: "freee・マネーフォワード",
+    using: 38,
+    body: {
+      what: "納品が済んだチケットから、税込・内訳つきの請求書を作ります。外に出るので、発行の前に必ず人の承認を挟みます。",
+      steps: [
+        "金額はチケットと台帳の値だけを使う",
+        "請求書を承認カードに出し、本人が承認してから会計ソフトの正規の連携で発行する",
+        "銀行はブラウザで触らない（入金の照合は会計ソフトの連携だけ）",
+      ],
+      history: [
+        { k: "v4 ・ 12/10", v: "入金の照合の手順を直した" },
+        { k: "v3 ・ 11/22", v: "内訳の行を税込で出す形に直した" },
+        { k: "v2 ・ 11/08", v: "承認カードに金額の出どころを出す形に直した" },
+      ],
+      sent: sent("無料・チーム・ビジネス", 38, 10),
+    },
+  },
+  {
+    id: "inquiry-reply",
+    name: "問い合わせに一次返信する",
+    summary: "届いた問い合わせに、受け取った事と次の動きを返す",
+    version: "v2 ・ 11/20",
+    state: "live",
+    plans: PAID,
+    out: "approval",
+    services: "Gmail",
+    using: 12,
+    body: {
+      what: "届いた問い合わせをチケットにし、受け取った事と次の動きを返す文面を作ります。外に出るので、返す前に必ず人の承認を挟みます。",
+      steps: [
+        "値段・納期・契約に触れる中身は書かない（人に回す）",
+        "文面を承認カードに出し、本人が承認してから返す",
+        "返した文面を、元のチケットに残す",
+      ],
+      history: [
+        { k: "v2 ・ 11/20", v: "値段・納期に触れない決まりを足した" },
+        { k: "v1 ・ 11/05", v: "最初の版" },
+      ],
+      sent: sent("チーム・ビジネス", 12, 15),
+    },
+  },
+  {
+    id: "x-post",
+    name: "X に投稿する",
+    summary: "チケットの中身から投稿の文を作り、承認の後に投稿する",
+    version: "v1 ・ 12/22 に止めた",
+    state: "stopped",
     plans: TOP,
-    using: 3,
-    stopped: 0,
-    duties: 2,
+    out: "approval",
+    services: "X（旧 Twitter）",
+    using: 0,
+    body: {
+      what: "チケットの中身から投稿の文を作ります。外に出るので、投稿の前に必ず人の承認を挟みます。いまは止めています。",
+      steps: [
+        "投稿は X の正規の連携だけを使う（ブラウザでは操作しない）",
+        "文を承認カードに出し、本人が承認してから投稿する",
+        "投稿した文と道を、元のチケットに残す",
+      ],
+      history: [
+        { k: "12/22 に止めた", v: "X の規約の改定で、投稿を正規の連携だけにした。作り直すまで止める" },
+        { k: "v1 ・ 12/15", v: "最初の版" },
+      ],
+      sent: sent("ビジネス", 0, 8),
+    },
   },
 ];
 
 const DUTIES: readonly CatalogDuty[] = [
-  { id: "d1", name: "発注ナビの新着を台帳に入れる", staff: "営業社員", version: "v3", plans: EVERY, using: 36 },
-  { id: "d2", name: "納品が済んだ案件の請求書を作る", staff: "経理社員", version: "v2", plans: EVERY, using: 33 },
-  { id: "d3", name: "入金を照合して台帳に書く", staff: "経理社員", version: "v2", plans: PAID, using: 18 },
-  { id: "d4", name: "問い合わせに一次返信する", staff: "CS社員", version: "v1", plans: PAID, using: 12 },
+  { id: "d1", name: "発注ナビの新着を台帳に入れる", ability: "台帳に入れる", version: "v3", plans: EVERY, using: 36 },
+  { id: "d2", name: "納品が済んだ案件の請求書を作る", ability: "請求書を作る", version: "v2", plans: EVERY, using: 33 },
+  { id: "d3", name: "入金を照合して台帳に書く", ability: "台帳に入れる", version: "v2", plans: PAID, using: 18 },
+  {
+    id: "d4",
+    name: "届いた問い合わせに一次返信する",
+    ability: "問い合わせに一次返信する",
+    version: "v1",
+    plans: PAID,
+    using: 12,
+  },
 ];
 
 const RULES: readonly CatalogRule[] = [
@@ -85,8 +253,14 @@ const RULES: readonly CatalogRule[] = [
 ];
 
 const TEMPLATES: readonly CatalogTemplate[] = [
-  { id: "t1", name: "請求書（税込・内訳あり）", use: "経理社員の下書き", version: "v3", plans: EVERY },
-  { id: "t2", name: "アプローチ文（3 段落・実績 1 つ）", use: "営業社員の下書き", version: "v2", plans: PAID },
+  { id: "t1", name: "請求書（税込・内訳あり）", use: "スキル「請求書を作る」の書式", version: "v3", plans: EVERY },
+  {
+    id: "t2",
+    name: "アプローチ文（3 段落・実績 1 つ）",
+    use: "スキル「メールを送る」の書式",
+    version: "v2",
+    plans: PAID,
+  },
   { id: "t3", name: "受託開発（一人社長）の会社モデル", use: "最初のたたき台", version: "v4", plans: EVERY },
 ];
 
@@ -126,36 +300,36 @@ const PLANS: readonly CatalogPlan[] = [
     price: "¥0",
     places: 21,
     people: "3 人まで",
-    staff: "2 体まで",
+    abilities: "5 つ",
     duties: "6 まで",
     runs: "20 回",
-    gives: "営業社員・経理社員",
+    gives: "スキル 5 つ（チケットを作る・チケットを直す・台帳に入れる・メールを送る・請求書を作る）",
   },
   {
     key: "team",
     price: "¥15,000",
     places: 19,
     people: "10 人まで",
-    staff: "5 体まで",
+    abilities: "6 つ",
     duties: "20 まで",
     runs: "100 回",
-    gives: "＋ CS社員・アプローチ文のテンプレ・目標スキル 2 つ",
+    gives: "＋ スキル「問い合わせに一次返信する」・アプローチ文のテンプレ・目標スキル 2 つ",
   },
   {
     key: "business",
     price: "¥40,000",
     places: 8,
     people: "30 人まで",
-    staff: "15 体まで",
+    abilities: "6 つ",
     duties: "上限なし",
     runs: "500 回",
-    gives: "＋ 事務社員・目標スキル 3 つ全部",
+    gives: "＋ 目標スキル 3 つ全部（スキル「X に投稿する」は止めている）",
   },
 ];
 
 export const OPS_CATALOG: OpsCatalogViewProps = {
-  tab: "staff",
-  staff: STAFF,
+  tab: "abilities",
+  abilities: ABILITIES,
   duties: DUTIES,
   rules: RULES,
   templates: TEMPLATES,
@@ -165,16 +339,27 @@ export const OPS_CATALOG: OpsCatalogViewProps = {
   plansHref: "/ops/skills/plans",
 };
 
-/** 営業社員の新しい版を出す確かめ */
+const OUTWARD = "外に出るスキルです。新しい版でも、実行の前に人の承認を挟みます。";
+
+/** スキル「メールを送る」の新しい版を配る確かめ */
 export const OPS_CATALOG_RELEASE: OpsCatalogViewProps = {
   ...OPS_CATALOG,
-  release: { name: "営業社員", from: "v6", to: "v7", to_plans: "全部のプラン", using: 41 },
+  release: { name: "メールを送る", from: "v6", to: "v7", to_plans: "全部のプラン", using: 41, outward: OUTWARD },
+};
+
+/** スキルの 1 行（メールを送る）の中身を開いた */
+export const OPS_CATALOG_ABILITY_OPEN: OpsCatalogViewProps = { ...OPS_CATALOG, openAbility: "mail-send" };
+
+/** 中身から「新しい版を配る」を押した：スキル「請求書を作る」の確かめ */
+export const OPS_CATALOG_ABILITY_RELEASE: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  release: { name: "請求書を作る", from: "v4", to: "v5", to_plans: "全部のプラン", using: 38, outward: OUTWARD },
 };
 
 /** まだ何も配っていない：運営のルールとプランの定義だけが最初から在る */
 export const OPS_CATALOG_EMPTY: OpsCatalogViewProps = {
   ...OPS_CATALOG,
-  staff: [],
+  abilities: [],
   duties: [],
   templates: [],
   skills: [],
