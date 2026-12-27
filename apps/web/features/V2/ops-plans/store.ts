@@ -4,6 +4,7 @@
 //   この端末の window.localStorage の鍵 1 つ（OPS_PLANS_STORE_KEY）に置く。無ければ状態の入口ごとの見本の値。
 //   プランの並びそのものは features/V2/plans-store.ts（支払いの画面の下絵と同じ置き場）。本番ではどちらもプランの口に差し替える。
 //   最初の描画は見本の値・マウントの後に置き場の値（サーバーで描く時とずれない形）
+import { clearStore, readStore, writeStore } from "@/features/V2/mock-store";
 import { useCallback, useEffect, useState } from "react";
 import type { LogRow, MockProposal, OpsPlansState } from "./shape";
 
@@ -49,21 +50,7 @@ function isState(x: unknown): x is OpsPlansState {
 
 /** 置き場の値。無い・読めない・形が違う時は null（見本の値を使う） */
 function readStored(): OpsPlansState | null {
-  let raw: string | null;
-  try {
-    raw = window.localStorage.getItem(OPS_PLANS_STORE_KEY);
-  } catch {
-    // 置き場が使えないブラウザの設定：下見は見本の値で続ける
-    return null;
-  }
-  if (!raw) return null;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    // 置き場の字が壊れている：見本の値に戻す
-    return null;
-  }
+  const parsed = readStore(OPS_PLANS_STORE_KEY);
   return isState(parsed) ? parsed : null;
 }
 
@@ -94,23 +81,14 @@ export function useOpsPlansStore(seed: OpsPlansState): OpsPlansStore {
 
   const save = useCallback((next: OpsPlansState): boolean => {
     setState(next);
-    try {
-      window.localStorage.setItem(OPS_PLANS_STORE_KEY, JSON.stringify(next));
-    } catch {
-      // 置き場に書けない（容量・設定）：この頁の中では替わるが、別の頁には出ない。呼び手が知らせを出す
-      setStored(false);
-      return false;
-    }
-    setStored(true);
-    return true;
+    // 置き場に書けない時は、この頁の中では替わるが別の頁には出ない。呼び手が知らせを出す
+    const ok = writeStore(OPS_PLANS_STORE_KEY, next);
+    setStored(ok);
+    return ok;
   }, []);
 
   const reset = useCallback((): void => {
-    try {
-      window.localStorage.removeItem(OPS_PLANS_STORE_KEY);
-    } catch {
-      // 置き場が使えない時は、もともと値を置けていない。画面の値だけ見本に戻す
-    }
+    clearStore(OPS_PLANS_STORE_KEY);
     setState(seed);
     setStored(false);
   }, [seed]);

@@ -9,7 +9,7 @@ import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { Button, Dialog, TextArea, PageLoading } from "@/components/k";
+import { PageLoading } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import type { CallErr } from "@/lib/api/call";
 import { StepUp } from "@/features/F1/security/step-up";
@@ -24,6 +24,7 @@ import {
   type PlanOps,
   type PlanProposal,
 } from "./plans-shape";
+import { ReturnDialog } from "./return-dialog";
 import { ADD_NOTICE, addFacts, addSteps, addTitle, isAddProposal } from "./plan-add-shape";
 import { PLANS_PATH, PlansFallback, openProposals, plansHrefs, proposalPath, useRelogin } from "./plans-screen";
 import {
@@ -388,31 +389,14 @@ function ProposalReview({
         hrefs={plansHrefs(open.first)}
         proposals={open.count}
       />
-      <Dialog
-        title="差し戻す理由"
+      <ReturnDialog
         open={returning}
-        onOpenChange={(o) => setReturning(o)}
-        actions={
-          <>
-            <Button variant="outlined" onClick={() => setReturning(false)}>
-              やめる
-            </Button>
-            <Button onClick={onReturn} disabled={w.busy || reason.trim() === ""}>
-              差し戻す
-            </Button>
-          </>
-        }
-      >
-        <TextArea
-          label="理由"
-          name="return_reason"
-          rows={3}
-          required
-          description="作った人に届き、記録に残る"
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-        />
-      </Dialog>
+        reason={reason}
+        onReason={setReason}
+        onClose={() => setReturning(false)}
+        onReturn={onReturn}
+        busy={w.busy}
+      />
       {w.stepUpNode}
     </>
   );

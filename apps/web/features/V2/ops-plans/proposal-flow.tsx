@@ -5,6 +5,7 @@
 //   下絵では、決める頁を決める人の役で開く（review-self だけ、作った本人が開いた時の、押せない形）
 import { useState, type ReactNode } from "react";
 import { addFacts, addSteps, addTitle, isAddProposal } from "@/features/F12/ops2/plan-add-shape";
+import { ReturnDialog } from "@/features/F12/ops2/return-dialog";
 import { decideSteps, defaultNotice, impactView, reviewFacts, reviewHead } from "@/features/F12/ops2/plans-shape";
 import { PlanEditPage, PlanReviewPage, type PlanEditForm } from "@/features/F12/ops2/views-plans";
 import type { PlanDef } from "@/features/V2/plans-sample";
@@ -26,7 +27,7 @@ import {
   type EditExtra,
   type MockProposal,
 } from "./shape";
-import { FromTo, PlanEditExtra, ReturnDialog } from "./views";
+import { FromTo, PlanEditExtra } from "./views";
 
 const DECIDED = "決めました";
 const RETURNED = "差し戻しました";
@@ -76,13 +77,15 @@ export function EditFlow({ ctx, d, prev }: EditFlowProps): ReactNode {
     setAlert(ctx.go(nextState(built.m, "plan.submit", built.at, built.m.p.id), "review"));
   };
 
+  const onChange = (patch: Partial<typeof form>): void => {
+    if (patch.newcomer === "date") setDateField(true);
+    setForm((f) => ({ ...f, ...patch }));
+  };
+
   return (
     <PlanEditPage
       form={form}
-      onChange={(patch) => {
-        if (patch.newcomer === "date") setDateField(true);
-        setForm((f) => ({ ...f, ...patch }));
-      }}
+      onChange={onChange}
       onSaveDraft={onSaveDraft}
       onSubmit={onSubmit}
       impact={
@@ -199,11 +202,7 @@ export function ReviewFlow({ ctx, m, d, self, locked, returning: startReturning 
         proposal={{
           title: added ? addTitle(p) : `${p.plan_name} v${p.from_version} → v${p.to_version} の案`,
           head: reviewHead(p, self ? PROPOSER.member_id : DECIDER.member_id),
-          price: facts.price,
-          members: facts.members,
-          trial: facts.trial,
-          existing: facts.existing,
-          newcomer: facts.newcomer,
+          ...facts,
           reason: p.reason,
           steps: added ? addSteps(p) : decideSteps(p, impact),
         }}
@@ -217,7 +216,13 @@ export function ReviewFlow({ ctx, m, d, self, locked, returning: startReturning 
         proposals={ctx.open}
       />
       {returning && !self && !locked ? (
-        <ReturnDialog reason={reason} onReason={setReason} onClose={() => setReturning(false)} onReturn={onReturn} />
+        <ReturnDialog
+          open
+          reason={reason}
+          onReason={setReason}
+          onClose={() => setReturning(false)}
+          onReturn={onReturn}
+        />
       ) : null}
     </>
   );

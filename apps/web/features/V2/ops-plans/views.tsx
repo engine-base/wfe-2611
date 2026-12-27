@@ -2,7 +2,7 @@
 //   頁そのもの（いまのプラン・案を作る・案を決める・記録・Claude から使う）は本体の部品（features/F12/ops2/views-plans.tsx ほか）をそのまま使い、ここには写さない。
 //   足した物：箱の札「おすすめ」と「おすすめにする」（1 つだけ選べる・確かめの小窓）／案の欄「名前」「AI の使用量の上限」／決める頁のその 2 行／差し戻す理由の小窓（本体の画面の中の小窓と同じ形）
 import type { ChangeEvent, ReactNode } from "react";
-import { Badge, Button, Dialog, TextArea, TextField } from "@/components/k";
+import { Badge, Button, Dialog, TextField } from "@/components/k";
 
 /** 箱の札：運営がおすすめにしているプラン（本体の「プランを変える」の小窓の札と同じ） */
 export function RecommendMark(): ReactNode {
@@ -92,42 +92,5 @@ export function FromTo({ from, to }: { from: string; to: string }): ReactNode {
     <span>
       <span className="k-oq-from">{from}</span> → <span className="k-oq-to">{to}</span>
     </span>
-  );
-}
-
-export interface ReturnDialogProps {
-  reason: string;
-  onReason: (text: string) => void;
-  onClose: () => void;
-  onReturn: () => void;
-}
-/** 差し戻す理由の小窓（本体の案を決める頁の小窓と同じ：理由が空なら押せない） */
-export function ReturnDialog({ reason, onReason, onClose, onReturn }: ReturnDialogProps): ReactNode {
-  return (
-    <Dialog
-      open
-      onOpenChange={(o) => !o && onClose()}
-      title="差し戻す理由"
-      actions={
-        <>
-          <Button variant="outlined" onClick={onClose}>
-            やめる
-          </Button>
-          <Button onClick={onReturn} disabled={reason.trim() === ""}>
-            差し戻す
-          </Button>
-        </>
-      }
-    >
-      <TextArea
-        label="理由"
-        name="return_reason"
-        rows={3}
-        required
-        description="作った人に届き、記録に残る"
-        value={reason}
-        onChange={(e: ChangeEvent<HTMLTextAreaElement>) => onReason(e.target.value)}
-      />
-    </Dialog>
   );
 }

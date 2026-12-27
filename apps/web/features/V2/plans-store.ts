@@ -4,6 +4,7 @@
 //   置き場はこの端末の window.localStorage の鍵 1 つ（PLANS_STORE_KEY）。無ければ見本 plans-sample.ts の値。
 //   本番では、この usePlans をプランの口（運営が決めたプランの一覧を返す口）に差し替える。画面の側は plans の並びを受けるだけで変わらない。
 //   サーバーで描く時と最初の描画がずれない形：最初は渡した見本の値を返し、マウントの後に置き場の値に替える
+import { clearStore, readStore, writeStore } from "@/features/V2/mock-store";
 import { useCallback, useEffect, useState } from "react";
 import { PLAN_DEFS, type PlanDef } from "./plans-sample";
 
@@ -25,21 +26,7 @@ function isPlan(x: unknown): x is PlanDef {
 
 /** 置き場の値。無い・読めない・形が違う時は null（見本の値を使う） */
 function readStored(): readonly PlanDef[] | null {
-  let raw: string | null;
-  try {
-    raw = window.localStorage.getItem(PLANS_STORE_KEY);
-  } catch {
-    // 置き場が使えないブラウザの設定（置き場を止めている など）：下見は見本の値で続ける
-    return null;
-  }
-  if (!raw) return null;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    // 置き場の字が壊れている：見本の値に戻す
-    return null;
-  }
+  const parsed = readStore(PLANS_STORE_KEY);
   return Array.isArray(parsed) && parsed.length > 0 && parsed.every(isPlan) ? parsed : null;
 }
 
@@ -76,23 +63,14 @@ export function usePlans(initial: readonly PlanDef[] = PLAN_DEFS): PlansStore {
 
   const save = useCallback((next: readonly PlanDef[]): boolean => {
     setPlans(next);
-    try {
-      window.localStorage.setItem(PLANS_STORE_KEY, JSON.stringify(next));
-    } catch {
-      // 置き場に書けない（容量・設定）：この頁の中では替わるが、別の頁には出ない。呼び手が知らせを出す
-      setStored(false);
-      return false;
-    }
-    setStored(true);
-    return true;
+    // 置き場に書けない時は、この頁の中では替わるが別の頁には出ない。呼び手が知らせを出す
+    const ok = writeStore(PLANS_STORE_KEY, next);
+    setStored(ok);
+    return ok;
   }, []);
 
   const reset = useCallback((): void => {
-    try {
-      window.localStorage.removeItem(PLANS_STORE_KEY);
-    } catch {
-      // 置き場が使えない時は、もともと値を置けていない。画面の値だけ見本に戻す
-    }
+    clearStore(PLANS_STORE_KEY);
     setPlans(initial);
     setStored(false);
   }, [initial]);
