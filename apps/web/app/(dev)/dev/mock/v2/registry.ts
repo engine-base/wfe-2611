@@ -9,7 +9,7 @@ import { SCREEN as S_GOAL_ALLOCATION } from "@/features/V2/goal-allocation/mock"
 import { SCREEN as S_GOAL_EDIT } from "@/features/V2/goal-edit/mock";
 import { SCREEN as S_GOALS } from "@/features/V2/goals/mock";
 import { SCREEN as S_HYPOTHESES } from "@/features/V2/hypotheses/mock";
-import { SCREEN as S_KNOWLEDGE_IMPORT } from "@/features/V2/knowledge-import/mock";
+import { SCREEN as S_KNOWLEDGE_UPLOAD } from "@/features/V2/knowledge-upload/mock";
 import { SCREEN as S_LAYERS } from "@/features/V2/layers/mock";
 import { SCREEN as S_LEDGER_DEF } from "@/features/V2/ledger-def/mock";
 import { SCREEN as S_LLM_ROUTES } from "@/features/V2/llm-routes/mock";
@@ -40,7 +40,7 @@ export const SCREENS: Readonly<Record<string, V2Screen>> = {
   records: S_RECORDS,
   "record-detail": S_RECORD_DETAIL,
   "ledger-def": S_LEDGER_DEF,
-  "knowledge-import": S_KNOWLEDGE_IMPORT,
+  "knowledge-upload": S_KNOWLEDGE_UPLOAD,
   "account-close": S_ACCOUNT_CLOSE,
   skills: S_SKILLS,
   "clone-thread": S_CLONE_THREAD,

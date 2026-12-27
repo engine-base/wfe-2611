@@ -16,7 +16,8 @@
 //   2026-12-27 決める人：運営の「サービス台帳」（v2-ops-services）の画面も今は作らない（「止めている3つを…進めてください」「運営の『サービス台帳』を今はなくす」。フックへ中身を移す作り込みはしない）。26 個 → 25 個・K-2012 は ops-disclosure と ops-llm の 2 つ。
 //   2026-12-27 決める人：管理の「取り込み」（v2-import）の画面をなくす（「取り込んだものに関しては、俺からしたらさ、ナレッジになるわけだと思ってるんだけど。」）。ナレッジの画面に「取り込む」を置いた形 v2-knowledge-import「ナレッジ（取り込む）」を足し、顧客リストだけは台帳の画面の「リストを取り込む」に置いた：25 個のまま・K-2005 は account-close と knowledge-import の 2 つ。
 //   2026-12-27 決める人：運営のプランの画面は、本体に在る画面（/ops/skills/plans）を土台にした下絵 v2-ops-plans「運営：プラン」として足す（「今の本体の運営画面には、もともとプランを作る所が作ってある。」「プランは配るものではない。」）。25 個 → 26 個・K-2011 は ops-audit と ops-catalog と ops-plans の 3 つ。本体に道が在る画面なので「本物の道はまだ無い」の突き合わせ（MK-003）からは除く。
-//     flow.json は書き換えない決まりなので、画面 import・ops-services・ops-review・security-brief・disclosure・services・work-types・rules・policies・ai-staff・ai-staff-detail・automation-repair・duties は「作らないと決めた画面」、flow.json にまだ無い skills・ticket-repeat・knowledge-import・ops-plans は「足した画面」として突き合わせる
+//   2026-12-27 決める人：ナレッジの取り込みは別の画面にしない（「これさ、普通にナレッジを作成するっていう作成のところに、普通にアップロードするでいいんじゃないの？」）。v2-knowledge-import「ナレッジ（取り込む）」をなくし、本体のナレッジの作成（木の「＋」＝ページかフォルダを足す）の中に「ファイルをアップロードする」を置いた下絵 v2-knowledge-upload「ナレッジ（作成でアップロード）」を足した：26 個のまま・K-2005 は account-close と knowledge-upload の 2 つ。本体に道 /knowledge が在る画面なので「本物の道はまだ無い」の突き合わせ（MK-003）からは除く（24 個）。
+//     flow.json は書き換えない決まりなので、画面 import・ops-services・ops-review・security-brief・disclosure・services・work-types・rules・policies・ai-staff・ai-staff-detail・automation-repair・duties は「作らないと決めた画面」、flow.json にまだ無い skills・ticket-repeat・knowledge-upload・ops-plans は「足した画面」として突き合わせる
 //     見る中身（全部描ける・はみ出し 0・部品は見た目だけ）は前のまま
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -35,7 +36,7 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-2002": ["review", "hypotheses", "goals"],
   "K-2003": ["goal-allocation", "goal-edit", "company-model"],
   "K-2004": ["records", "record-detail", "ledger-def"],
-  "K-2005": ["account-close", "knowledge-import"],
+  "K-2005": ["account-close", "knowledge-upload"],
   "K-2006": ["skills", "clone-thread"],
   "K-2007": ["ticket-repeat"],
   "K-2008": ["layers"],
@@ -51,7 +52,7 @@ const leafSize = (leaf: string): number =>
 /** 作らないと決めた画面（flow.json には残るが、下絵にも本物の道にも置かない）：export＝持ち出す・ai-staff と ai-staff-detail＝人とは別の AI の担い手・automation-repair＝覚え直させる（止まったスキルを直すのは運営）・duties＝担当業務（くり返すチケットとしてチケットの側に置く）・policies＝会社のルール（やり方・決まりの文はナレッジ、確実に止める物は運営のフック）・rules＝自分のAIのルール（中身はナレッジ、止めたい事は運営のフック）・work-types＝業務の型（やり方はナレッジ、実行は運営が管理するスキル）・services＝外部サービスの連携（つなぐのは AI の側のコネクタ、ログインが要るサービスは預けたログイン情報で AI が操作する）（決める人 2026-12-27） */
 /** security-brief＝できること・できないこと、disclosure＝開示資料 も作らない（決める人 2026-12-27：読むだけの頁で操作が無い） */
 /** ops-review＝運営の公開の審査、ops-services＝運営のサービス台帳 も作らない（決める人 2026-12-27） */
-/** import＝管理の取り込み も作らない（決める人 2026-12-27：取り込んだ物はナレッジになる。入口はナレッジの「取り込む」と台帳の「リストを取り込む」） */
+/** import＝管理の取り込み も作らない（決める人 2026-12-27：取り込んだ物はナレッジになる。入口はナレッジの作成の中の「ファイルをアップロードする」と台帳の「リストを取り込む」） */
 const DROPPED: readonly string[] = [
   "export",
   "ai-staff",
@@ -68,10 +69,10 @@ const DROPPED: readonly string[] = [
   "ops-services",
   "import",
 ];
-/** 足した画面（flow.json にはまだ無いが、下絵に置く）：skills＝運営が管理するスキルを自分のAI で使う・ticket-repeat＝くり返すチケット・knowledge-import＝ナレッジの画面に「取り込む」を置いた形・ops-plans＝運営のプランの画面（本体の /ops/skills/plans を土台にした下絵）（決める人 2026-12-27） */
-const ADDED: readonly string[] = ["skills", "ticket-repeat", "knowledge-import", "ops-plans"];
+/** 足した画面（flow.json にはまだ無いが、下絵に置く）：skills＝運営が管理するスキルを自分のAI で使う・ticket-repeat＝くり返すチケット・knowledge-upload＝本体のナレッジの作成の中に「ファイルをアップロードする」を置いた形（本体の /knowledge を土台にした下絵）・ops-plans＝運営のプランの画面（本体の /ops/skills/plans を土台にした下絵）（決める人 2026-12-27） */
+const ADDED: readonly string[] = ["skills", "ticket-repeat", "knowledge-upload", "ops-plans"];
 /** 本体にもう道が在る画面の下絵（本体の画面を土台に、今日足す物だけを足して見せる）。「本物の道はまだ無い」の突き合わせからは除く */
-const ON_BUILT: readonly string[] = ["ops-plans"];
+const ON_BUILT: readonly string[] = ["ops-plans", "knowledge-upload"];
 
 interface Entry {
   id: string;
@@ -135,7 +136,7 @@ test("K2000-MK-001 状態の並びは 26 行で、まだ無い画面 26 個の i
   expect(missing, `features/V2 に中身が無い画面：${missing.join("・")}`).toEqual([]);
 });
 
-test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作った道で、25 個の本物の道はまだ無い（本体の画面を土台にした ops-plans は除く）", () => {
+test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作った道で、24 個の本物の道はまだ無い（本体の画面を土台にした ops-plans と knowledge-upload は除く）", () => {
   expect(isBuilt("/dev/mock/v2")).toBe(true);
   expect(isBuilt("/dev/mock/v2/v2-today")).toBe(true);
   const built = mockEntries()

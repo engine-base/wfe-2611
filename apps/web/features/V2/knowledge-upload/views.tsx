@@ -1,317 +1,156 @@
 "use client";
-// ナレッジ（取り込む）の見た目だけの部品（K-2005・下絵）。入力は props だけ（口を呼ばない・ファイルは開かない）。仮の値は sample.ts。
-//   決める人 2026-12-27：管理の「取り込み」の画面はなくし、ナレッジの画面に「取り込む」を置く
-//   （ファイルを入れると自分のAI が読んでナレッジのページの案を出し、人が確かめて入れる。行き先はどれもナレッジのページ）。
-//   木・ページの箱・ページを読む形は本体のナレッジの部品そのもの（features/F9/knowledge の KnowledgeLayout・PageView）。
-//   案は「自分」の棚の下書きのページとして木に並ぶ（本体の下書きの印）。確かめて「ナレッジに入れる」で下書きの印が取れる（新しい別の流れは作らない）。
-//   「読んだ結果（確認待ち）」「取り込み済み」の表は、前の取り込みの画面の表をチケットの一覧と同じ表（features/V2/list-table.tsx）で移した物
-import { onClosed } from "@/features/V2/soon";
-import { FileUp, Upload, X } from "lucide-react";
+// ナレッジ（作成でアップロード）の見た目だけの部品（K-2005・下絵）。入力は props だけ（口を呼ばない・ファイルは開かない）。仮の値は sample.ts。
+//   決める人 2026-12-27：ナレッジの取り込みは別の画面にしない。本体の「作成」（木の「＋」＝ページかフォルダを足す）の中に
+//   「ファイルをアップロードする」を置く。アップロードしたファイルは、ページの下書きとしていつもの木に並ぶ（別の一覧は持たない）。
+//   木・小窓・書いている形・読む形は本体のナレッジの部品そのもの（features/F9/knowledge の KnowledgeLayout・AddDialog・PageEdit・PageView）。
+//   ここで足すのは 3 つだけ：小窓の中の入口（UploadEntry）・アップロードの小窓（UploadDialog）・下書きの上の 1 行（DraftTop）
+import { Upload, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Doc } from "@kaname/contracts";
-import { Band, Button, Callout, Dialog, Empty, Section, TextLink } from "@/components/k";
-import type { BadgeTone } from "@/components/k";
-import { PageView } from "@/features/F9/knowledge/page-views";
-import type { PagePlace } from "@/features/F9/knowledge/types";
+import { Button, Callout, Dialog, TextLink } from "@/components/k";
 import { DropZone } from "@/features/V2/drop-zone";
-import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
-import { Inline, Item, List, Note, Stack, ToneBadge } from "@/features/V2/parts";
-import "@/features/F9/knowledge/knowledge.css";
-import "@/features/V2/list-roomy.css";
-import "./knowledge-import.css";
+import { Item, List, Note, Stack } from "@/features/V2/parts";
+import { onClosed } from "@/features/V2/soon";
+import "./knowledge-upload.css";
 
-/** reading＝自分のAI が読んでいる／waiting＝読んだ（ページの案が下書きで在る・確認待ち）／failed＝読めなかった／
- *  mismatch＝形式が合わない（顧客リストは台帳へ）／queued＝AI が止まっていて、読むのを待っている */
-export type KiStatus = "reading" | "waiting" | "failed" | "mismatch" | "queued";
+/** blank＝自分で書き始めたページ（ファイル無し）／reading＝自分のAI が読んでいる／ready＝読んだ案が入っている／
+ *  failed＝読めなかった／mismatch＝形式が合わない（顧客リストは台帳へ）／queued＝AI が止まっていて、読むのを待っている */
+export type KuStatus = "blank" | "reading" | "ready" | "failed" | "mismatch" | "queued";
+/** この下絵で足せる棚（見ている人が書ける棚） */
+export type KuShelf = "company" | "me";
 
-/** 読んだ結果の 1 行（入れたもの・ページの案の題・置き場・中身の抜き） */
-export interface KiRow {
+/** この下絵が中身を持つページ（アップロードした・書き始めた物）。draft＝まだ書き終えていない（木に「下書き」の印） */
+export interface KuPage {
   id: string;
-  file: string;
-  status: KiStatus;
-  /** ページの案の題（読めた行だけ） */
-  title?: string;
-  /** 置き場（読めた行だけ。案は「自分」の棚の下書き） */
-  place?: string;
-  /** 中身の抜き（読めた行）・読めなかった訳・待っている訳 */
-  excerpt: string;
-}
-
-/** ページの案・取り込んだページの中身 */
-export interface KiPage {
-  id: string;
-  /** 元のファイル */
-  file: string;
+  /** 元のファイル（アップロードした物だけ） */
+  file?: string | undefined;
+  shelf: KuShelf;
+  /** 入れた場所（フォルダの id・棚の直下は root） */
+  folder: string;
+  draft: boolean;
+  status: KuStatus;
   title: string;
   desc: string;
-  /** 足元の 1 行 */
-  foot: string;
   doc: Doc;
 }
 
-/** 取り込み済みの 1 行 */
-export interface KiDone {
+/** 小窓で選べる見本のファイルと、読んだ後の形 */
+export interface KuPick {
   id: string;
-  when: string;
-  what: string;
-  /** 入ったページの題 */
-  title: string;
-  place: string;
+  file: string;
+  result: { status: "ready" | "failed" | "mismatch"; title?: string; desc?: string; doc?: Doc };
 }
 
-const STATUS: Record<KiStatus, { label: string; tone: BadgeTone }> = {
-  reading: { label: "読んでいます", tone: "progress" },
-  waiting: { label: "確認待ち", tone: "warning" },
-  failed: { label: "読めませんでした", tone: "danger" },
-  mismatch: { label: "形式が合いません", tone: "danger" },
-  queued: { label: "読むのを待っています", tone: "neutral" },
-};
-/** ページの案の置き場（自分の棚） */
-export const KI_PLACE: PagePlace = { shelf: "me", shelfName: "自分", folders: [] };
-const TITLE_ID = "v2-ki-title";
-
-// ---------------------------------------------------------------- 本文の頭の入口
-/** 本文の頭の行：ページを開いている時は「取り込んだもの」へ戻る入口・いつも右に「取り込む」 */
-export function ImportBar({
-  waiting,
-  onList,
-  onImport,
-}: {
-  /** 確認待ちの数 */
-  waiting: number;
-  /** 渡すと、左に「取り込んだもの」へ戻る入口を出す（ページを開いている時） */
-  onList?: (() => void) | undefined;
-  onImport: () => void;
-}) {
+// ---------------------------------------------------------------- 「ページかフォルダを足す」の中の入口
+/** 本体の小窓（AddDialog）の注の下に足す 1 行：手元のファイルから作る入口 */
+export function UploadEntry({ onUpload }: { onUpload: () => void }) {
   return (
-    <div className="k-v2ki-bar">
-      {onList ? (
-        <Button variant="ghost" size="sm" onClick={onList}>
-          {`取り込んだもの（確認待ち ${waiting}）`}
-        </Button>
-      ) : (
-        <span />
-      )}
-      <Button icon={<Upload size={16} />} onClick={onImport}>
-        取り込む
+    <div className="k-v2ku-entry">
+      <Note>手元のファイル（PDF・Word・画像・音声など）から作るときは、こちらから。</Note>
+      <Button variant="outlined" icon={<Upload size={16} />} onClick={onUpload}>
+        ファイルをアップロードする
       </Button>
     </div>
   );
 }
 
-// ---------------------------------------------------------------- 取り込んだものの一覧
-export interface ImportListProps {
+// ---------------------------------------------------------------- 下書きの上の 1 行
+export interface DraftTopProps {
   /** 自分のAIの名前（「高本のAI」） */
   ai: string;
-  rows: readonly KiRow[];
-  done: readonly KiDone[];
-  /** AI が止まっている時の知らせ */
-  stopped?: string | undefined;
-  /** 台帳の「リストを取り込む」の行き先（形式が合わない行から） */
+  page: KuPage;
+  /** 台帳の「リストを取り込む」の行き先（形式が合わない時） */
   recordsHref: string;
-  onImport: () => void;
-  /** 「確かめる」・取り込み済みのページの題を押した（ページを開く） */
-  onOpen: (id: string) => void;
-  /** 読めなかった・形式が合わない行を消す */
-  onDrop: (id: string) => void;
+  /** 「アップロードし直す」を押した（読めなかった時） */
+  onReupload: () => void;
 }
 
-function rowAct(r: KiRow, p: ImportListProps): ReactNode {
-  if (r.status === "waiting")
-    return (
-      <Button variant="outlined" size="sm" onClick={() => p.onOpen(r.id)}>
-        確かめる
-      </Button>
-    );
-  if (r.status === "failed" || r.status === "mismatch")
-    return (
-      <Inline>
-        {r.status === "failed" ? (
-          <Button variant="outlined" size="sm" onClick={p.onImport}>
-            入れ直す
-          </Button>
-        ) : (
-          <TextLink href={p.recordsHref}>台帳で取り込む</TextLink>
-        )}
-        <Button variant="ghost" size="sm" onClick={() => p.onDrop(r.id)}>
-          消す
-        </Button>
-      </Inline>
-    );
-  return null;
-}
-
-const rowCols = (p: ImportListProps): ListColumn<KiRow>[] => [
-  { key: "file", header: "入れたもの", cell: (r) => r.file },
-  { key: "title", header: "ページの案（題）", wrap: true, cell: (r) => r.title ?? "—" },
-  { key: "place", header: "置き場", cell: (r) => r.place ?? "—" },
-  { key: "excerpt", header: "中身の抜き", wrap: true, cell: (r) => r.excerpt },
-  { key: "status", header: "状態", cell: (r) => <ToneBadge of={STATUS[r.status]} /> },
-  { key: "act", header: "操作", cell: (r) => rowAct(r, p) },
-];
-const ROW_GROUPS: readonly ListGroup<KiRow>[] = [
-  {
-    key: "status",
-    label: "状態",
-    options: (Object.keys(STATUS) as KiStatus[]).map((s) => ({ value: s, label: STATUS[s].label })),
-    of: (r) => r.status,
-  },
-];
-const doneCols = (p: ImportListProps): ListColumn<KiDone>[] => [
-  { key: "when", header: "いつ", dim: true, cell: (r) => r.when },
-  { key: "what", header: "何を", cell: (r) => r.what },
-  {
-    key: "title",
-    header: "入ったページ",
-    wrap: true,
-    cell: (r) => (
-      <Button variant="ghost" size="sm" onClick={() => p.onOpen(r.id)}>
-        {r.title}
-      </Button>
-    ),
-  },
-  { key: "place", header: "置き場", cell: (r) => r.place },
-];
-
-/** ページを開いていない時の本文：何をする所か → 読んだ結果（確認待ち）→ 取り込み済み */
-export function ImportList(p: ImportListProps) {
-  return (
-    <article className="k-f9-card" aria-labelledby={TITLE_ID}>
-      <h1 id={TITLE_ID} className="k-f9-title">
-        取り込んだもの
-      </h1>
-      <p className="k-f9-desc">
-        {`ファイルを入れると、${p.ai}が読んでナレッジのページの案を出します。案は「自分」の棚に下書きで並び、確かめて「ナレッジに入れる」を押すまで、ほかの人にも AI にも渡りません。`}
-      </p>
-      {p.stopped ? (
-        <Callout tone="warn" title="AI は止まっています">
-          {p.stopped}
+function topLine(p: DraftTopProps): ReactNode {
+  switch (p.page.status) {
+    case "reading":
+      return (
+        <Callout title={`${p.ai}が読んでいます`}>
+          読み終わると、題名・1 行の説明・本文に案が入ります。それまで「書き終える」は押せません。
         </Callout>
-      ) : null}
-      {p.rows.length === 0 ? (
-        <Empty
-          title="まだ読んだものがありません"
-          icon={<FileUp size={24} />}
-          action={
-            <Button icon={<Upload size={16} />} onClick={p.onImport}>
-              取り込む
-            </Button>
-          }
-        >
-          PDF・Word・Excel・画像・メール・音声を入れると、{p.ai}が読んだページの案がここに並びます。
-        </Empty>
-      ) : (
-        <Section title="読んだ結果（確認待ち）">
-          <ListTable
-            className="k-v2lt-roomy"
-            label="読んだ結果（確認待ち）"
-            search={{
-              label: "入れたもの・題で探す",
-              text: (r) => `${r.file} ${r.title ?? ""} ${r.excerpt}`,
-            }}
-            columns={rowCols(p)}
-            rows={p.rows}
-            rowKey={(r) => r.id}
-            groups={ROW_GROUPS}
-          />
-        </Section>
-      )}
-      {p.done.length > 0 ? (
-        <Section title="取り込み済み">
-          <ListTable
-            className="k-v2lt-roomy"
-            label="取り込み済み"
-            search={{ label: "何を・入ったページで探す", text: (r) => `${r.when} ${r.what} ${r.title} ${r.place}` }}
-            columns={doneCols(p)}
-            rows={p.done}
-            rowKey={(r) => r.id}
-          />
-        </Section>
-      ) : null}
-    </article>
-  );
+      );
+    case "ready":
+      return (
+        <Callout title={`${p.ai}が読んで作った案です`}>
+          中身を確かめて直し、「書き終える」を押すとナレッジのページになります。書き終えるまで自分だけに見えます。
+        </Callout>
+      );
+    case "failed":
+      return (
+        <Callout tone="danger" title="このファイルは読めませんでした">
+          字が読み取れませんでした。はっきり写った画像か、文字のファイルでアップロードし直すか、このまま自分で書いてください。{" "}
+          <Button variant="outlined" size="sm" onClick={p.onReupload}>
+            アップロードし直す
+          </Button>
+        </Callout>
+      );
+    case "mismatch":
+      return (
+        <Callout tone="warn" title="形式が合いません（顧客リスト）">
+          顧客リストはナレッジのページにしません。<TextLink href={p.recordsHref}>台帳の「リストを取り込む」</TextLink>{" "}
+          から、台帳の下書きにしてください。このページは「やめる」で消せます。
+        </Callout>
+      );
+    case "queued":
+      return (
+        <Callout tone="warn" title="AI は止まっています">
+          アップロードしたファイルは、AI が動き出してから読みます。待たずに、このまま自分で書くこともできます。
+        </Callout>
+      );
+    default:
+      return null;
+  }
 }
 
-// ---------------------------------------------------------------- ページ（案を確かめる・入れた後）
-/** ページの案（下書き）と、入れた後のページ。本体の「ページを読む」形（PageView）に、案の帯を足すだけ */
-export function ImportPage({
-  ai,
-  page,
-  draft,
-  onPut,
-  onDiscard,
-}: {
-  ai: string;
-  page: KiPage;
-  /** まだ下書き（確かめる前）か */
-  draft: boolean;
-  onPut: () => void;
-  onDiscard: () => void;
-}) {
+/** 下書きの上の 1 行（本体の書いている形 PageEdit の notice に入れる）：何の下書きか（画面の見出し）と、読んだ結果の知らせ */
+export function DraftTop(p: DraftTopProps) {
   return (
-    <PageView
-      place={KI_PLACE}
-      title={page.title}
-      desc={page.desc}
-      acts={draft ? [] : ["must-off", "raise", "edit"]}
-      // 本体と同じ帯の操作（必ず守る・上の棚に上げる・直す・…）は、この下絵では動きを持たない（押せない形で出す）
-      handlers={{ acts: {}, more: {} }}
-      bands={
-        draft ? (
-          <Band
-            tone="wait"
-            title={`${ai}が「${page.file}」を読んで作った案です（下書き）`}
-            sub="いまは あなたにだけ見えます。中身を確かめて「ナレッジに入れる」を押すと、あなたの AI が読むページになります"
-            acts={
-              <>
-                <Button variant="outlined" size="sm" onClick={onDiscard}>
-                  捨てる
-                </Button>
-                <Button size="sm" onClick={onPut}>
-                  ナレッジに入れる
-                </Button>
-              </>
-            }
-          />
-        ) : undefined
-      }
-      foot={page.foot}
-      doc={page.doc}
-    />
+    <div className="k-v2ku-top">
+      <h1 className="k-v2ku-h">
+        {p.page.file ? `「${p.page.file}」をアップロードして作った下書き` : "新しいページの下書き"}
+      </h1>
+      {topLine(p)}
+    </div>
   );
 }
 
-// ---------------------------------------------------------------- 取り込む小窓
-export interface ImportDialogProps {
+// ---------------------------------------------------------------- アップロードの小窓
+export interface UploadDialogProps {
   ai: string;
+  /** 入れる棚の名前（会社・自分） */
+  shelf: string;
   /** 選んだファイルの名前 */
   picked: readonly { id: string; file: string }[];
   /** まだ選べるファイルが在る（見本のファイルを選び切ったら「ファイルを選ぶ」は押せない） */
   canPick: boolean;
-  /** AI が止まっている（入れられるが、読むのは動き出してから） */
+  /** AI が止まっている（アップロードはできるが、読むのは動き出してから） */
   stopped?: boolean | undefined;
   onPick: () => void;
   onUnpick: (id: string) => void;
   onClose: () => void;
-  onRead: () => void;
+  onSubmit: () => void;
 }
 
-/** 取り込む：ファイルを入れる小窓（形式は問わない）。「読ませる」で閉じ、読んだ結果に行が足される */
-export function ImportDialog(p: ImportDialogProps) {
+/** ファイルをアップロードする小窓（落とす所は台帳の小窓と同じ部品）。押すと閉じ、ファイルごとにページの下書きが木に増える */
+export function UploadDialog(p: UploadDialogProps) {
   return (
     <Dialog
       open
       onOpenChange={onClosed(p.onClose)}
       size="connect"
-      title="取り込む"
-      subtitle={`ファイルを入れると、${p.ai}が読んでナレッジのページの案を出します`}
+      title="ファイルをアップロードする"
+      target={`${p.shelf}の棚`}
       actions={
         <>
           <Button variant="outlined" onClick={p.onClose}>
             やめる
           </Button>
-          <Button disabled={p.picked.length === 0} onClick={p.onRead}>
-            {p.stopped ? "入れておく" : `${p.ai}に読ませる`}
+          <Button disabled={p.picked.length === 0} onClick={p.onSubmit}>
+            アップロードする
           </Button>
         </>
       }
@@ -326,7 +165,7 @@ export function ImportDialog(p: ImportDialogProps) {
           </Button>
         </DropZone>
         {p.picked.length > 0 ? (
-          <div className="k-v2ki-picked">
+          <div className="k-v2ku-picked">
             <List label="選んだファイル">
               {p.picked.map((f) => (
                 <Item
@@ -348,8 +187,8 @@ export function ImportDialog(p: ImportDialogProps) {
         ) : null}
         <Note>
           {p.stopped
-            ? "AI は止まっています。入れておくと、動き出してから読みます。"
-            : "読んだ案は「自分」の棚に下書きで並びます。確かめて入れるまで、ナレッジには入りません。"}
+            ? "AI は止まっています。アップロードしたファイルはページの下書きになり、AI が動き出してから読みます。"
+            : `ファイルごとにページの下書きができ、${p.ai}が読んで案を入れます。書き終えるまで自分だけに見えます。`}
         </Note>
       </Stack>
     </Dialog>

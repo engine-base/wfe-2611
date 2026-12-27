@@ -2,7 +2,7 @@
 // 台帳の「リストを取り込む」の小窓（K-2004・下絵）。見た目だけ（口を呼ばない・ファイルは開かない）。段は入れ物 flow.tsx が持つ。
 //   入れられるのは顧客リスト（CSV・Excel）だけ。1 入れる → 2 どの台帳に入れるか（いま見ている台帳が最初から選ばれている）
 //   → 3 台帳の下書き（自分のAI が読んだ案。同じ会社の行をまとめる）→「台帳に入れる」で行が増える。人が押すまで台帳には入らない。
-//   ほかのファイル（請求書・提案書・メール・画像）はナレッジの「取り込む」から入れる（決める人 2026-12-27）
+//   ほかのファイル（請求書・提案書・メール・画像）はナレッジの作成の中の「ファイルをアップロードする」から入れる（決める人 2026-12-27）
 import { onClosed } from "@/features/V2/soon";
 import { Bot } from "lucide-react";
 import { Button, Dialog, Select, TextLink } from "@/components/k";
@@ -37,7 +37,7 @@ export interface ListImportProps {
   /** いま選んでいる台帳の id と名前 */
   target: string;
   targetName: string;
-  /** ナレッジの「取り込む」の行き先 */
+  /** ナレッジの「ファイルをアップロードする」の行き先 */
   knowledgeHref: string;
   onPick: () => void;
   onUnpick: () => void;
@@ -65,7 +65,7 @@ function FileStep(p: ListImportProps) {
       {p.picked ? <KV items={[{ k: "入れるファイル", v: p.draft.file }]} /> : null}
       <Note>
         請求書・提案書・メール・画像など、顧客リストでないファイルは{" "}
-        <TextLink href={p.knowledgeHref}>ナレッジの「取り込む」</TextLink> から入れます。
+        <TextLink href={p.knowledgeHref}>ナレッジの「ファイルをアップロードする」</TextLink> から入れます。
       </Note>
     </>
   );

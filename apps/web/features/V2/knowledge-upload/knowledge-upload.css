@@ -1,16 +1,30 @@
-/* ナレッジ（取り込む）（K-2005・下絵）。木・頁の箱は本体のナレッジの物（features/F9/knowledge/knowledge.css）。ここは頭の入口の行だけ。値は正本のトークンだけ */
+/* ナレッジ（作成でアップロード）（K-2005・下絵）。木・小窓・ページの箱は本体のナレッジの物（features/F9/knowledge/knowledge.css）。ここは足した 3 つだけ。値は正本のトークンだけ */
 
-/* 本文の頭の行：左に「取り込んだもの」へ戻る入口・右に「取り込む」。狭い幅は折り返す */
-.k-v2ki-bar {
-  display: flex;
-  flex-wrap: wrap;
+/* 「ページかフォルダを足す」の小窓の中の入口：注の下に、文と押す物を縦に */
+.k-v2ku-entry {
+  display: grid;
   gap: var(--k-s-sm);
-  align-items: center;
-  justify-content: space-between;
+  justify-items: start;
+  min-width: 0;
+  padding-top: var(--k-s-sm);
+  border-top: var(--k-c-detail-rule-border);
+}
+/* 下書きの上の 1 行：何の下書きか（小さい見出し）と、読んだ結果の知らせ */
+.k-v2ku-top {
+  display: grid;
+  gap: var(--k-s-sm);
   min-width: 0;
 }
-/* 小窓の中の、選んだファイルの並びの見出し */
-.k-v2ki-picked {
+.k-v2ku-h {
+  margin: 0;
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+  font-weight: var(--k-fw-body-sm);
+  color: var(--k-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+/* 小窓の中の、選んだファイルの並び */
+.k-v2ku-picked {
   display: grid;
   gap: var(--k-s-xs);
   min-width: 0;

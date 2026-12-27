@@ -101,7 +101,7 @@ export function RecordsFlow({
           targets={targets}
           target={imp.target}
           targetName={target?.ledgerName ?? ""}
-          knowledgeHref={mockHref("knowledge-import")}
+          knowledgeHref={mockHref("knowledge-upload", "add")}
           onPick={() => setImp({ ...imp, picked: true })}
           onUnpick={() => setImp({ ...imp, picked: false })}
           onTarget={(id) => setImp({ ...imp, target: id })}
