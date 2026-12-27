@@ -1,4 +1,4 @@
-// まだ無い画面 32 個の下絵（K-2000。持ち出す画面は作らない・人とは別の AI の担い手の 2 画面は作らず、スキルの画面を足した・覚え直させる画面はユーザーの側に作らない・担当業務の画面は作らず、チケット（くり返し）の画面を足した・会社のルールの画面はユーザーの側に作らない（やり方・決まりの文はナレッジ、確実に止める物は運営のフック）：決める人 2026-12-27）。1 つの id ＝ 1 つの画面（状態は features/V2/<画面>/mock.tsx の states・索引 /dev/mock/v2 から開く）。
+// まだ無い画面 31 個の下絵（K-2000。持ち出す画面は作らない・人とは別の AI の担い手の 2 画面は作らず、スキルの画面を足した・覚え直させる画面はユーザーの側に作らない・担当業務の画面は作らず、チケット（くり返し）の画面を足した・会社のルールの画面はユーザーの側に作らない（やり方・決まりの文はナレッジ、確実に止める物は運営のフック）・自分のAIのルールの画面もユーザーの側に作らない（中身はナレッジに書く物、止めたい事は運営のフック）：決める人 2026-12-27）。1 つの id ＝ 1 つの画面（状態は features/V2/<画面>/mock.tsx の states・索引 /dev/mock/v2 から開く）。
 //   本番と同じ部品（components/k・features/V2/<画面>/views.tsx）に仮の値を渡すだけ（口は呼ばない）。本人の OK が出た画面から、同じ views を本物の道につなぐ。
 //   状態の並びは機械が読む（scripts/ci/canvas_field_gate.py）：{ id, screen, label, ticket } の順と引用符を崩さない。
 
@@ -34,7 +34,6 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v2-skills", screen: "skills", label: "スキル", ticket: "K-2006", route: "/ai/skills", source: "" },
   { id: "v2-clone-thread", screen: "clone-thread", label: "会話（スレッド）", ticket: "K-2006", route: "/ai/thread", source: "06_mockup/v1/v1-clone-thread.html" },
   { id: "v2-ticket-repeat", screen: "ticket-repeat", label: "チケット（くり返し）", ticket: "K-2007", route: "/tickets/:id/repeat", source: "" },
-  { id: "v2-rules", screen: "rules", label: "ルール", ticket: "K-2008", route: "/ai/rules", source: "" },
   { id: "v2-work-types", screen: "work-types", label: "業務の型", ticket: "K-2008", route: "/ai/work-types", source: "" },
   { id: "v2-layers", screen: "layers", label: "グループ（メンバーの中）", ticket: "K-2008", route: "/workspace/members/groups", source: "" },
   { id: "v2-services", screen: "services", label: "外部サービスの連携", ticket: "K-2009", route: "/services", source: "06_mockup/v1/v1-services.html" },

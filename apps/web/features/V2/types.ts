@@ -1,4 +1,4 @@
-// まだ無い画面 32 個の下絵の型（K-2000）。画面ごとの features/V2/<画面>/mock.tsx が SCREEN を書き出す。
+// まだ無い画面 31 個の下絵の型（K-2000）。画面ごとの features/V2/<画面>/mock.tsx が SCREEN を書き出す。
 import type { ReactNode } from "react";
 import type { Crumb } from "@/components/k";
 

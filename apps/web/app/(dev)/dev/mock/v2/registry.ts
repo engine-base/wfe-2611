@@ -1,4 +1,4 @@
-// 32 個の画面の下絵の入口（K-2000）。画面ごとの中身は features/V2/<画面>/mock.tsx の SCREEN（葉 K-2001〜K-2012 が持つ）。
+// 31 個の画面の下絵の入口（K-2000）。画面ごとの中身は features/V2/<画面>/mock.tsx の SCREEN（葉 K-2001〜K-2012 が持つ）。
 import type { V2Screen } from "@/features/V2/types";
 import { SCREEN as S_ACCOUNT_CLOSE } from "@/features/V2/account-close/mock";
 import { SCREEN as S_APP_SETUP } from "@/features/V2/app-setup/mock";
@@ -24,7 +24,6 @@ import { SCREEN as S_OPS_SERVICES } from "@/features/V2/ops-services/mock";
 import { SCREEN as S_RECORD_DETAIL } from "@/features/V2/record-detail/mock";
 import { SCREEN as S_RECORDS } from "@/features/V2/records/mock";
 import { SCREEN as S_REVIEW } from "@/features/V2/review/mock";
-import { SCREEN as S_RULES } from "@/features/V2/rules/mock";
 import { SCREEN as S_SECURITY_BRIEF } from "@/features/V2/security-brief/mock";
 import { SCREEN as S_SERVICES } from "@/features/V2/services/mock";
 import { SCREEN as S_SKILLS } from "@/features/V2/skills/mock";
@@ -51,7 +50,6 @@ export const SCREENS: Readonly<Record<string, V2Screen>> = {
   skills: S_SKILLS,
   "clone-thread": S_CLONE_THREAD,
   "ticket-repeat": S_TICKET_REPEAT,
-  rules: S_RULES,
   "work-types": S_WORK_TYPES,
   layers: S_LAYERS,
   services: S_SERVICES,

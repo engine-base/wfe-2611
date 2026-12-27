@@ -144,3 +144,9 @@
 .k-v2nav-strip > .k-v2nav-item {
   flex: none;
 }
+
+/* 管理の枠の本文（ws-sub.tsx）：中のメニューの右の残りの幅を全部使う */
+.k-v2ws-main {
+  flex: 1;
+  min-width: 0;
+}

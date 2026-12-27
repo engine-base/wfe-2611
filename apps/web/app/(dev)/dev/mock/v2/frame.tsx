@@ -1,5 +1,5 @@
 "use client";
-// まだ無い画面 32 個の下絵の外枠（K-2000）：社内の外枠（Shell）・運営の外枠（OpsShell）・外枠なし。
+// まだ無い画面 31 個の下絵の外枠（K-2000）：社内の外枠（Shell）・運営の外枠（OpsShell）・外枠なし。
 //   見本の値：顧客 ENGINE BASE・人は 高本 聖斗（R2）。葉（K-2001〜K-2012）は書き換えない（足したい物は K-2000 に足す）
 //   左のメニュー：土台は本番の物そのまま（Shell に役 R2 を渡して lib/nav.ts ← flow.json の並びを出す：
 //   「チケットを作る」・チケット・承認待ち・（名前）のAI・ナレッジ・届いた依頼・グループ・ワークスペースの管理）。
@@ -10,6 +10,7 @@ import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
 import type { V2Screen } from "@/features/V2/types";
 import type { Theme } from "@/lib/theme";
 import { V2OpsNav, V2SideNav } from "./side-nav";
+import { isWsScreen, V2WsFrame } from "./ws-sub";
 
 const GROUPS: readonly Group[] = [
   { code: "EG", name: "営業", href: "/tickets?scope=eg", pending: true, tone: "teal" },
@@ -39,11 +40,13 @@ export function Frame({ screen, theme, children }: { screen: V2Screen; theme: Th
         </OpsShell>
       </Toaster>
     );
+  // 管理に属する画面：左のメニューは本番の「ワークスペースの管理」をいまの場所にし、本文は管理の枠（会社の帯＋中のメニュー）の中に置く
+  const ws = isWsScreen(screen.id);
   return (
     <Toaster>
       <Shell
         role="R2"
-        screen={screen.id}
+        screen={ws ? "company-settings" : screen.id}
         crumbs={crumbs}
         workspace={{ name: "ENGINE BASE", initial: "E" }}
         member={MEMBER}
@@ -53,7 +56,7 @@ export function Frame({ screen, theme, children }: { screen: V2Screen; theme: Th
         bridgeConnected
         theme={theme}
       >
-        {children}
+        {ws ? <V2WsFrame screen={screen.id}>{children}</V2WsFrame> : children}
       </Shell>
     </Toaster>
   );
