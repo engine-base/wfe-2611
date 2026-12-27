@@ -11,7 +11,7 @@ import { PropRow } from "@/features/F4/doc/notion/notion-parts";
 import { Note } from "@/features/V2/parts";
 import "@/features/F4/doc/extra.css";
 import "./ticket-repeat.css";
-import { MONTH_END, WEEK_ORDER, addDays, checkRule, nextRun, nextText, tidyRule, weekName } from "./rule";
+import { MONTH_END, WEEK_ORDER, addDays, ruleErrors, nextRun, nextText, tidyRule, weekName } from "./rule";
 import type { HolidayRule, IntervalUnit, RepeatNow, RepeatRule, RepeatUnit } from "./rule";
 
 export interface RepeatFieldsProps {
@@ -63,7 +63,7 @@ const pick = <T extends string>(keys: readonly T[], v: string | null): T | undef
 export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFieldsProps) {
   const set = (patch: Partial<RepeatRule>): void => onChange?.(patch);
   const tidy = (): void => set(tidyRule(rule));
-  const errors = checkRule(rule);
+  const errors = ruleErrors(rule);
   const toggleDay = (w: number, checked: boolean): void =>
     set({ weekdays: checked ? [...rule.weekdays, w] : rule.weekdays.filter((x) => x !== w) });
 

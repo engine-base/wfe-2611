@@ -192,7 +192,7 @@ test("K2014-UI-001 ワークスペースが 1 つ：h1「お知らせ」が 1 �
   for (const n of NAMES7) await expect(evRow(page, n)).toHaveCount(1);
   await expect(page.locator('.k-me-sub a[aria-current="page"]')).toHaveText("お知らせ");
   await expect.poll(() => nt.count("get")).toBe(1);
-  expect(nt.calls[0]?.ws).toBe(WS_ID);
+  await expect.poll(() => nt.calls[0]?.ws).toBe(WS_ID);
 });
 
 test("K2014-UI-002 3 つに入っている：タブが会社の順に 3 つ・今の会社が選ばれている・「ワークスペースごとに決める」・写すボタンは押せる形", async ({
@@ -258,10 +258,12 @@ test("K2014-UI-005 届け方 3 つで「分身が実行を終えた」のプッ�
   const { nt } = await start(page);
   await box(page, "分身が実行を終えた", "プッシュ").click();
   await expect.poll(() => nt.count("patch")).toBe(1);
-  expect(nt.last("patch")?.body).toEqual({
-    workspace_id: WS_ID,
-    events: [{ key: "clone_finished", bell: true, mail: false, push: true }],
-  });
+  await expect
+    .poll(() => nt.last("patch")?.body)
+    .toEqual({
+      workspace_id: WS_ID,
+      events: [{ key: "clone_finished", bell: true, mail: false, push: true }],
+    });
   await expect(box(page, "分身が実行を終えた", "プッシュ")).toBeChecked();
   await page.reload();
   await expect(evRow(page, "分身が実行を終えた")).toBeVisible();
@@ -276,10 +278,12 @@ test("K2014-UI-006 届け方 2 つでメールを押す：体は { workspace_id,
   const { nt } = await start(page, { push: false });
   await box(page, "分身が実行を終えた", "メール").click();
   await expect.poll(() => nt.count("patch")).toBe(1);
-  expect(nt.last("patch")?.body).toEqual({
-    workspace_id: WS_ID,
-    events: [{ key: "clone_finished", bell: true, mail: true }],
-  });
+  await expect
+    .poll(() => nt.last("patch")?.body)
+    .toEqual({
+      workspace_id: WS_ID,
+      events: [{ key: "clone_finished", bell: true, mail: true }],
+    });
   await expect(box(page, "分身が実行を終えた", "メール")).toBeChecked();
 });
 
@@ -317,7 +321,7 @@ test("K2014-UI-008 二度押し：答えを待つ間その行の 3 つの箱は�
   release();
   await expect(box(page, name, "プッシュ")).toBeEnabled();
   await expect(box(page, name, "プッシュ")).toBeChecked();
-  expect(nt.count("patch")).toBe(1);
+  await expect.poll(() => nt.count("patch")).toBe(1);
 });
 
 test("K2014-UI-009 保存の口が 401：入り直し（/login）へ送られる・口は 1 回・赤い箱は出ない", async ({ page }) => {
@@ -325,7 +329,7 @@ test("K2014-UI-009 保存の口が 401：入り直し（/login）へ送られる
   nt.queue("patch", err(401, "E-PAGE-002"));
   await box(page, "分身が実行を終えた", "プッシュ").click();
   await expectArrived(page, /\/login/);
-  expect(nt.count("patch")).toBe(1);
+  await expect.poll(() => nt.count("patch")).toBe(1);
   await expect(page.getByText(TOP_FAIL, { exact: true })).toHaveCount(0);
 });
 
@@ -342,7 +346,9 @@ test("K2014-UI-010 ワークスペースが 1 つで読みが 503：文と［も
   await expect.poll(() => nt.count("get", WS_ID)).toBe(2);
 });
 
-test("K2014-UI-011 ワークスペースが 1 つで読みが 404（抜けた後）：E-PAGE-001 の文・出来事の行は 0", async ({ page }) => {
+test("K2014-UI-011 ワークスペースが 1 つで読みが 404（抜けた後）：E-PAGE-001 の文・出来事の行は 0", async ({
+  page,
+}) => {
   await start(page, { before: (n) => n.queue("get", err(404, "E-PAGE-001")) });
   await expect(body(page)).toContainText("見つかりませんでした。消されたか、見る権限が無いかもしれません");
   await expect(rows(page)).toHaveCount(0);
@@ -407,10 +413,12 @@ test("K2014-UI-015 キーボード：プッシュの箱に焦点を置いて Spa
   await expect(target).toBeFocused();
   await page.keyboard.press("Space");
   await expect.poll(() => nt.count("patch")).toBe(1);
-  expect(nt.last("patch")?.body).toEqual({
-    workspace_id: WS_ID,
-    events: [{ key: "ticket_changed", bell: true, mail: false, push: true }],
-  });
+  await expect
+    .poll(() => nt.last("patch")?.body)
+    .toEqual({
+      workspace_id: WS_ID,
+      events: [{ key: "ticket_changed", bell: true, mail: false, push: true }],
+    });
   await expect(target).toBeChecked();
 });
 
@@ -422,8 +430,8 @@ test("K2014-UI-016 二重の口なし：StrictMode でも getMe は 1 回・読�
   await box(page, "分身が実行を終えた", "プッシュ").click();
   await expect.poll(() => nt.count("patch")).toBe(1);
   await expect(box(page, "分身が実行を終えた", "プッシュ")).toBeEnabled();
-  expect(mk.count("me")).toBe(1);
-  expect(nt.count("get")).toBe(1);
+  await expect.poll(() => mk.count("me")).toBe(1);
+  await expect.poll(() => nt.count("get")).toBe(1);
 });
 
 const JST = 9 * 60 * 60 * 1000;
@@ -450,10 +458,12 @@ test("K2014-UI-018 ワークスペースが 1 つ・届け方 3 つで「土」�
   const { nt } = await start(page);
   await body(page).getByRole("button", { name: "土", exact: true }).click();
   await expect.poll(() => nt.count("patch")).toBe(1);
-  expect(nt.last("patch")?.body).toEqual({
-    workspace_id: WS_ID,
-    quiet_hours: { night: { start: "20:00", end: "08:00" }, off_days: ["sun"], holidays: false },
-  });
+  await expect
+    .poll(() => nt.last("patch")?.body)
+    .toEqual({
+      workspace_id: WS_ID,
+      quiet_hours: { night: { start: "20:00", end: "08:00" }, off_days: ["sun"], holidays: false },
+    });
   await expect(body(page)).toContainText("毎日 20:00〜翌 8:00 と、日 は一日中、メールとプッシュを送りません");
 });
 
@@ -467,14 +477,14 @@ test("K2014-UI-019 3 つに入っている・届け方 3 つ：替えたタブ�
   await expect(box(page, NAMES9[8]!, "プッシュ", panel(page))).toHaveCount(1);
   await tab(page, "株式会社ENGINE BASE").click();
   await expect(evRow(page, NAMES9[0]!, panel(page))).toBeVisible();
-  expect(nt.count("get", WS_ID)).toBe(1);
+  await expect.poll(() => nt.count("get", WS_ID)).toBe(1);
 
   await copyBtn(page).click();
   await expect(copyDlg(page)).toBeVisible();
   await copyDlg(page).getByLabel("京蟻システム株式会社", { exact: true }).check();
   await copyDlg(page).getByRole("button", { name: "写す", exact: true }).click();
   await expect.poll(() => nt.count("copy")).toBe(1);
-  expect(nt.last("copy")?.body).toEqual({ from_workspace_id: WS_ID, to_workspace_ids: [KYOTO_ID] });
+  await expect.poll(() => nt.last("copy")?.body).toEqual({ from_workspace_id: WS_ID, to_workspace_ids: [KYOTO_ID] });
   await expect(copyDlg(page)).toHaveCount(0);
   await expect(toast(page)).toContainText("1 つのワークスペースに写しました");
 });

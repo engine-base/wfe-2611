@@ -131,7 +131,7 @@ export function tidyRule(rule: RepeatRule): Partial<RepeatRule> {
 }
 
 /** 境界の確かめ：くり返す時だけ見る（切っている時は欄を畳むので見ない） */
-export function checkRule(rule: RepeatRule): RuleErrors {
+export function ruleErrors(rule: RepeatRule): RuleErrors {
   if (!rule.on) return {};
   const from = dayNo(rule.from);
   const until = rule.until === null ? null : dayNo(rule.until);
@@ -190,7 +190,7 @@ function shiftRest(holiday: HolidayRule, base: number, rest: (no: number) => boo
 export function nextRun(rule: RepeatRule, now: RepeatNow, restDays: readonly string[]): NextRun {
   if (!rule.on) return { kind: "off" };
   if (rule.paused) return { kind: "paused" };
-  if (hasErrors(checkRule(rule))) return { kind: "invalid" };
+  if (hasErrors(ruleErrors(rule))) return { kind: "invalid" };
   const time = parseTime(rule.time);
   const from = dayNo(rule.from);
   const today = dayNo(now.ymd);

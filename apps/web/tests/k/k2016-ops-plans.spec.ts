@@ -170,14 +170,17 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expectInner(page, T_EDIT);
   });
 
-  test("K2016-UI-006 新しいプランの案の頁：題もいまの場所の終わりも「新しいプラン「スタート」の案」", async ({ page, baseURL }) => {
+  test("K2016-UI-006 新しいプランの案の頁：題もいまの場所の終わりも「新しいプラン「スタート」の案」", async ({
+    page,
+    baseURL,
+  }) => {
     await open(page, baseURL, `${PATH}/proposals/${ADD_ID}`, (w) => {
       w.plans.on.proposals = () => ({ status: 200, body: { data: [addProposal(), proposalOf()] } });
     });
     await expectInner(page, T_ADD);
   });
 
-  test("K2016-UI-007 Claude から使う（/ops/skills/plans/mcp）：題「Claude から使える物」・いまの場所は「プラン › Claude から使える物」・「配るものの中」が無い。変えて確かめの面（題「Claude から使える物を変える」）に進んでも、いまの場所は同じ", async ({
+  test("K2016-UI-007 Claude から使う（/ops/skills/plans/mcp）：題「Claude から使える物」・いまの場所は「プラン › Claude から使える物」・「配るものの中」が無い。変えて確かめの小窓（題「Claude から使える物を変える」）に進んでも、いまの場所は同じ", async ({
     page,
     baseURL,
   }) => {
@@ -185,7 +188,13 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expectInner(page, T_MCP);
     await page.getByRole("switch", { name: "チームで実行", exact: true }).click();
     await page.locator(".k-page-head").getByRole("button", { name: "確かめて保存する…", exact: true }).click();
-    await expect(h1(page)).toHaveText("Claude から使える物を変える");
+    // 確かめの面は小窓（共通の Confirm・role="alertdialog"・k1518-plan-mcp-save.spec.ts と同じ掴み方）。頁の題は「Claude から使える物」のまま
+    await expect(
+      page
+        .getByRole("alertdialog")
+        .filter({ has: page.getByRole("heading", { name: "Claude から使える物を変える", exact: true }) }),
+    ).toBeVisible();
+    await expect(h1(page)).toHaveText(T_MCP);
     await expect(crumbs(page)).toHaveText(["プラン", T_MCP]);
     await expect(subnav(page)).toHaveCount(0);
   });
@@ -235,7 +244,9 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expectArrived(page, /\/ops\/skills\/plans$/);
     await expect(crumbs(page)).toHaveText(["プラン"]);
     // 札「変える案」で、開いている案の頁へ（チームの待っている案）
-    await chips(page).getByRole("button", { name: /^変える案/ }).click();
+    await chips(page)
+      .getByRole("button", { name: /^変える案/ })
+      .click();
     await expectArrived(page, new RegExp(`/ops/skills/plans/proposals/${PROPOSAL_ID}$`));
     await expect(crumbs(page)).toHaveText(["プラン", T_REVIEW]);
   });
@@ -288,7 +299,9 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expect(crumbs(page)).toHaveText(["プラン"]);
     // 無い案の id
     w.plans.on.proposals = () => ({ status: 200, body: { data: [] } });
+    const before = w.plans.calls.length;
     await page.goto(`${local(baseURL)}${ONE}`);
+    await expect.poll(() => w.plans.calls.length, { message: "案の頁の頼みが口に着く" }).toBeGreaterThan(before);
     await expect(page.getByText("見つかりませんでした", { exact: false }).first()).toBeVisible();
     await expect(crumbs(page)).toHaveText(["プラン"]);
     // 403

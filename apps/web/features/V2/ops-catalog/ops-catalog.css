@@ -116,21 +116,22 @@
 .k-v2oc-paper .k-table caption {
   padding: 0;
 }
-/* 紙が狭い時は、紙の形のまま表も縮む：字は紙の幅に合わせて小さくなり（広い紙では本文の字のまま）、4 列が紙の中に収まる＝表を横に送らない */
-.k-v2oc-paper .k-table {
-  font-size: min(var(--k-text-body), 3.6cqi);
-}
-.k-v2oc-paper .k-table th {
-  font-size: min(var(--k-text-body-sm), 3.6cqi);
-}
 /* 表の升の差し込む欄〔 〕は、途中で折らない */
 .k-v2oc-paper .k-table .k-v2oc-slot {
   white-space: nowrap;
 }
+/* 紙が狭い時は、紙の形のまま表も縮む：字を 1 段ずつ小さい段にして（広い紙では本文の字のまま）、4 列が紙の中に収まる＝表を横に送らない */
 @container (max-width: 479px) {
   .k-v2oc-paper .k-table th,
   .k-v2oc-paper .k-table td {
     padding-inline: var(--k-s-xs);
+    font-size: var(--k-text-label-md);
+  }
+}
+@container (max-width: 319px) {
+  .k-v2oc-paper .k-table th,
+  .k-v2oc-paper .k-table td {
+    font-size: var(--k-text-label-xs);
   }
 }
 /* スキルのフォルダ：左にファイルの並び（いちばん長い名前の幅）・右に開いたファイル。狭い幅は縦に積む */

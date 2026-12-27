@@ -134,6 +134,8 @@ const withHrefs = (
 const isHere = (it: Item, current: MeSubKey | undefined): boolean =>
   it.extra === true ? it.here === true : it.key === current;
 
+const pageIf = (here: boolean): "page" | undefined => (here ? "page" : undefined);
+
 function SubItem({ it, current }: { it: Item; current: boolean }) {
   const body = (
     <>
@@ -196,9 +198,7 @@ function MobileSub({ current, sections }: { current: MeSubKey | undefined; secti
                       <M.Item
                         key={it.key}
                         className="k-select-item"
-                        render={
-                          <Link href={routeOf(it.href)} aria-current={isHere(it, current) ? "page" : undefined} />
-                        }
+                        render={<Link href={routeOf(it.href)} aria-current={pageIf(isHere(it, current))} />}
                       >
                         {it.label}
                       </M.Item>

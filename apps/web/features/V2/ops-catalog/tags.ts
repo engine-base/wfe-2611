@@ -91,10 +91,10 @@ export const tagsOf = (ids: readonly string[], tags: readonly CatalogTag[]): Cat
   tags.filter((t) => ids.includes(t.id));
 
 /** タグの顔（色のタグ）。一覧・選ぶ欄・色の選びの「見え方」で同じ物 */
-export const tagLook = (t: Pick<CatalogTag, "name" | "color">): ColorLook => ({
+export const tagLook = ({ name, color }: Pick<CatalogTag, "name" | "color">): ColorLook => ({
   kind: "option",
-  name: t.name,
-  color: t.color,
+  name,
+  color,
 });
 
 /** 目標の立て方の型に付けるタグの今の名前（マスターで名前を変えたら、説明の文もその名前で出す） */

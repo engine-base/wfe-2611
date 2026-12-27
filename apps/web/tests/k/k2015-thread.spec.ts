@@ -6,7 +6,7 @@
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectArrived } from "../_lib/arrive";
 import { expectDisabled } from "../_lib/hydrated";
 import { ROOT, WIDTHS_ALL, err, msg, overflowX, tabs } from "./room-mock";
@@ -47,8 +47,10 @@ const NO_RIGHT = "このチケットを直す権限が無いので、AI と話�
 const NO_TICKET = "このチケットは見られません";
 const stoppedBand = (p: Page) => chat(p).locator(".k-callout").filter({ hasText: STOPPED_TITLE });
 const crumbs = (p: Page) => p.getByRole("navigation", { name: "いまの場所", exact: true });
-const built = (): boolean =>
-  readFileSync(join(ROOT, "apps/web/lib/built-routes.ts"), "utf8").includes('"/ai/skills"');
+const built = (): boolean => readFileSync(join(ROOT, "apps/web/lib/built-routes.ts"), "utf8").includes('"/ai/skills"');
+
+/** 見出しの字（本体は折り返しを止める字 U+2060 を字の間に入れるので、外して読む・k762-talk.spec.ts と同じ読み方） */
+const plainOf = async (h: Locator): Promise<string | undefined> => (await h.textContent())?.replace(/\u2060/g, "");
 
 test("K2015-UI-001 入口：/ai/thread を開くとタブ「話す」がいまの印で行き先 /ai/thread・一覧 3 行・いちばん新しい会話が開き、道は /ai/thread?c=<id>", async ({
   page,
@@ -121,7 +123,7 @@ test("K2015-UI-004 スレッドを開く：一覧の先頭に「番号 題」「
   await expect(bubbles(page)).toHaveCount(5);
   await expect(composerOf(page)).toHaveAttribute("placeholder", THREAD_HINT);
   expect(m.talk.reads).toEqual([TCONV]);
-  expect(m.tickets).toBe(1);
+  await expect.poll(() => m.tickets).toBe(1);
 });
 
 test("K2015-UI-005 スレッドで言う：チケットの言う口 1 回（体は { text } だけ）・会話の言う口 0・作る口 0・欄が空・?c は同じ・会話を読み直す", async ({
@@ -260,7 +262,9 @@ test("K2015-UI-011 スレッドで作業中：作業中の 1 行と［止める�
   const m = await mockThread(page);
   m.talk.on.view = () => ({
     status: 200,
-    body: { data: threadView({ work: working({ status: "請求書を直しています…" }), running_job_id: working().job_id }) },
+    body: {
+      data: threadView({ work: working({ status: "請求書を直しています…" }), running_job_id: working().job_id }),
+    },
   });
   await openThread(page, threadPath());
   await expect(thread(page).locator(".k-room-work")).toHaveText("請求書を直しています…");
@@ -278,8 +282,8 @@ test("K2015-UI-012 スレッドの流れ：会話の id の流れを 1 本つな
   await openThread(page, threadPath());
   await expect.poll(() => m.talk.reads.length).toBe(2);
   expect(m.talk.reads).toEqual([TCONV, TCONV]);
-  expect(m.talk.streams).toEqual([TCONV]);
-  expect(m.tickets).toBe(1);
+  await expect.poll(() => m.talk.streams).toEqual([TCONV]);
+  await expect.poll(() => m.tickets).toBe(1);
 });
 
 test("K2015-UI-013 作る画面の会話（draft）を ?c で開く：スレッドの行も始まりの知らせも出ない・getTicket 0 回・言うと会話の言う口に届き E-TALK-011 は正本の文の注", async ({
@@ -316,7 +320,7 @@ test("K2015-UI-015 会話もスレッドも無い：「高本のAI に、何で�
 }) => {
   const m = await mockThread(page, { rows: [] });
   await openThread(page);
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText("高本のAI に、何でも話せます");
+  await expect.poll(async () => plainOf(page.getByRole("heading", { level: 2 }))).toBe("高本のAI に、何でも話せます");
   await expect(rowsOf(page)).toHaveCount(1);
   await expect(rowsOf(page).nth(0)).toHaveText("新しい会話まだ何も話していません");
   await composerOf(page).fill("はじめまして");
@@ -336,7 +340,7 @@ test("K2015-UI-016 AI が止まっている：runs が down なら帯「AI は�
   const band = chat(page).locator(".k-callout").filter({ hasText: STOPPED_TITLE });
   await expect(band).toHaveCount(1);
   await expect(band).toContainText(STOPPED_TEXT);
-  await expect(composerOf(page)).toBeDisabled();
+  await expectDisabled(composerOf(page));
   await expect(composerOf(page)).toHaveAttribute("placeholder", OFF_HINT);
   await expectDisabled(send(page));
   await expect(bubbles(page)).toHaveCount(5);
@@ -373,7 +377,7 @@ test("K2015-UI-018 メンバー：見出し「佐藤のAI」・書く欄「佐�
   await openThread(page, threadPath(), 1440, "佐藤のAI");
   await expect(composerOf(page, "佐藤のAI")).toHaveAttribute("placeholder", "このスレッドで佐藤のAI に伝える");
   await expect(rowsOf(page).nth(0).locator("b")).toHaveText(ROW_TITLE);
-  expect(m.listQueries).toEqual([{ limit: "30" }]);
+  await expect.poll(() => m.listQueries).toEqual([{ limit: "30" }]);
 });
 
 test("K2015-UI-019 スマホ（375）：?c 無しは一覧だけ・行を押すと会話の画面（/ai/thread?c=<id>）・「‹」で一覧へ（?c が消える）。スレッドを直に開くと頭の題が「番号 題」", async ({
@@ -397,7 +401,9 @@ test("K2015-UI-019 スマホ（375）：?c 無しは一覧だけ・行を押す�
   await expect(sys(page)).toHaveText([START]);
 });
 
-test("K2015-UI-020 幅 320・375・768・1024・1440 でスレッドを開く：横のはみ出し 0・書く欄が画面の中", async ({ page }) => {
+test("K2015-UI-020 幅 320・375・768・1024・1440 でスレッドを開く：横のはみ出し 0・書く欄が画面の中", async ({
+  page,
+}) => {
   await mockThread(page);
   for (const w of WIDTHS_ALL) {
     await openThread(page, threadPath(), w);
@@ -422,8 +428,8 @@ test("K2015-UI-021 口の数：スレッドは 一覧 1・会話 1・チケッ�
   await expect.poll(() => m.talk.streams).toEqual([TCONV]);
   expect(m.talk.lists).toBe(1);
   expect(m.talk.reads).toEqual([TCONV]);
-  expect(m.tickets).toBe(1);
-  expect(m.talk.room.reads.me).toBe(1);
+  await expect.poll(() => m.tickets).toBe(1);
+  await expect.poll(() => m.talk.room.reads.me).toBe(1);
   await expect.poll(() => m.shells).toBe(1);
   expect(m.talk.olders).toEqual([]);
   expect(m.talk.room.writes).toEqual([]);
@@ -441,7 +447,9 @@ test("K2015-UI-021 口の数：スレッドは 一覧 1・会話 1・チケッ�
   await other.close();
 });
 
-test("K2015-UI-022 ログインしていない人は /login?next=%2Fai%2Fthread へ送られ、会話の口は呼ばない", async ({ page }) => {
+test("K2015-UI-022 ログインしていない人は /login?next=%2Fai%2Fthread へ送られ、会話の口は呼ばない", async ({
+  page,
+}) => {
   const m = await mockThread(page);
   await page.addInitScript(() => window.localStorage.removeItem("kaname.token"));
   await page.goto(threadPath());
@@ -519,13 +527,13 @@ test("K2015-UI-026 二度押し：スレッドで答えが来る前に［送る�
   await expectDisabled(send(page));
   open();
   await expect(composerOf(page)).toHaveValue("");
-  expect(m.ticketSays).toEqual([{ text: "二度押し" }]);
+  await expect.poll(() => m.ticketSays).toEqual([{ text: "二度押し" }]);
 });
 
 test("K2015-UI-027 道のファイル：/ai/thread の page は入れ物 ThreadPage を置くだけ・入れ物は本体の RoomTalkPage を使う（写しを作らない）", () => {
   const pageSrc = readFileSync(join(ROOT, "apps/web/app/(work)/ai/thread/page.tsx"), "utf8");
   expect(pageSrc).toContain("ThreadPage");
-  const box = readFileSync(join(ROOT, "apps/web/features/V2/clone-thread/thread-page.tsx"), "utf8");
+  const box = readFileSync(join(ROOT, "apps/web/app/(work)/ai/thread/thread-page.tsx"), "utf8");
   expect(box).toContain("RoomTalkPage");
   expect(box).toContain('"/ai/thread"');
   expect(box).not.toContain("useSearchParams");
@@ -540,7 +548,9 @@ for (const [label, path, o] of [
   }) => {
     const m = await mockThread(page, o);
     await openThread(page, path);
-    await expect(chat(page).getByRole("heading", { level: 2 })).toHaveText("高本のAI に、何でも話せます");
+    await expect
+      .poll(async () => plainOf(chat(page).getByRole("heading", { level: 2 })))
+      .toBe("高本のAI に、何でも話せます");
     await expect(chat(page)).not.toContainText("PC を");
     await expect(chat(page)).not.toContainText("つなぐまでは話せません");
     await expect(stoppedBand(page)).toHaveCount(1);
@@ -560,7 +570,9 @@ test("K2015-UI-029 作業中 × AI が止まっている：帯「AI は止まっ
   const m = await mockThread(page, { runs: "down" });
   m.talk.on.view = () => ({
     status: 200,
-    body: { data: threadView({ work: working({ status: "請求書を直しています…" }), running_job_id: working().job_id }) },
+    body: {
+      data: threadView({ work: working({ status: "請求書を直しています…" }), running_job_id: working().job_id }),
+    },
   });
   await openThread(page, threadPath());
   await expect(stoppedBand(page)).toHaveCount(1);

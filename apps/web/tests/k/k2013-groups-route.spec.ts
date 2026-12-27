@@ -199,8 +199,8 @@ test("K2013-UI-001 管理者で /workspace/members/groups を開く：/members �
   await mgrSel(page).click();
   await expect(page.getByRole("option")).toContainText(["佐藤 花子", "高本 聖斗", "鈴木 一郎", "田中 美咲"]);
   await page.keyboard.press("Escape");
-  expect(mk.count("members")).toBe(1);
-  expect(mk.count("layers")).toBe(1);
+  await expect.poll(() => mk.count("members")).toBe(1);
+  await expect.poll(() => mk.count("layers")).toBe(1);
   expect(mk.count("createScope") + mk.count("createLayer") + mk.count("updateScope") + mk.count("updateLayer")).toBe(0);
 });
 
@@ -261,16 +261,18 @@ test("K2013-UI-005 足す（下絵 default）：名前「カスタマーサポ�
   await submit(page).click();
   await expect(toast(page)).toContainText("「カスタマーサポート」を足しました");
   await expect(dlgAdd(page)).toHaveCount(0);
-  expect(mk.of("createScope").map((c) => c.body)).toEqual([
-    {
-      name: "カスタマーサポート",
-      ticket_prefix: "CS",
-      layer_id: L.sales,
-      manager_member_ids: [ID.sato],
-      member_ids: [ID.suzuki, ID.tanaka],
-      color: "teal",
-    },
-  ]);
+  await expect
+    .poll(() => mk.of("createScope").map((c) => c.body))
+    .toEqual([
+      {
+        name: "カスタマーサポート",
+        ticket_prefix: "CS",
+        layer_id: L.sales,
+        manager_member_ids: [ID.sato],
+        member_ids: [ID.suzuki, ID.tanaka],
+        color: "teal",
+      },
+    ]);
   await expect.poll(() => mk.count("members")).toBe(2);
 });
 
@@ -290,7 +292,7 @@ test("K2013-UI-006 足す小窓の誤り（下絵 add-error）：口が 409 E-GR
     "この短い名前は、もう使われています",
   ]);
   await expect(dlgAdd(page).locator(".k-err")).toHaveCount(2);
-  expect(mk.count("createScope")).toBe(1);
+  await expect.poll(() => mk.count("createScope")).toBe(1);
   await expect(dlgAdd(page)).toBeVisible();
 });
 
@@ -305,10 +307,12 @@ test("K2013-UI-007 新しい層を足す（下絵 layer-add）：層 ▾ で「�
   await submit(page).click();
   await expect(toast(page)).toContainText("「カスタマーサポート」を足しました");
   await expect(dlgAdd(page)).toHaveCount(0);
-  const writes = mk.calls.filter((c) => c.op === "createLayer" || c.op === "createScope");
-  expect(writes.map((c) => c.op)).toEqual(["createLayer", "createScope"]);
-  expect(writes[0]!.body).toEqual({ label: "カスタマー" });
-  expect(writes[1]!.body).toMatchObject({ name: "カスタマーサポート", ticket_prefix: "CS", layer_id: NEW_L });
+  const isWrite = (c: { op: string }) => c.op === "createLayer" || c.op === "createScope";
+  await expect.poll(() => mk.calls.filter(isWrite).map((c) => c.op)).toEqual(["createLayer", "createScope"]);
+  await expect.poll(() => mk.calls.filter(isWrite)[0]?.body).toEqual({ label: "カスタマー" });
+  await expect
+    .poll(() => mk.calls.filter(isWrite)[1]?.body)
+    .toMatchObject({ name: "カスタマーサポート", ticket_prefix: "CS", layer_id: NEW_L });
 });
 
 test("K2013-UI-008 直す（下絵 edit）：小窓を閉じ、見出しの「営業を直す」→「グループを直す」の小窓（名前「営業」・短い名前「EG」は打てない）。名前を「営業企画」にして「保存する」→ updateScope 1 回（営業の id・体は { name: 営業企画 } だけ）・小窓が閉じ・知らせ「「営業企画」を直しました」", async ({
@@ -325,7 +329,7 @@ test("K2013-UI-008 直す（下絵 edit）：小窓を閉じ、見出しの「�
   await save(d).click();
   await expect(toast(page)).toContainText("「営業企画」を直しました");
   await expect(d).toHaveCount(0);
-  expect(mk.of("updateScope").map((c) => [c.id, c.body])).toEqual([[ID.EG, { name: "営業企画" }]]);
+  await expect.poll(() => mk.of("updateScope").map((c) => [c.id, c.body])).toEqual([[ID.EG, { name: "営業企画" }]]);
 });
 
 test("K2013-UI-009 並びを替える（下絵 order）：小窓を閉じ、「並びを替える」→ 営業・受託開発・経理の順の小窓。「営業を下へ」→「保存する」→ updateScope 1 回（受託開発の id・体は { position: 1 }）・小窓が閉じ・知らせ「並びを替えました」・並びの口をもう 1 回読む", async ({
@@ -340,7 +344,7 @@ test("K2013-UI-009 並びを替える（下絵 order）：小窓を閉じ、「�
   await save(d).click();
   await expect(toast(page)).toContainText("並びを替えました");
   await expect(d).toHaveCount(0);
-  expect(mk.of("updateScope").map((c) => [c.id, c.body])).toEqual([[ID.JD, { position: 1 }]]);
+  await expect.poll(() => mk.of("updateScope").map((c) => [c.id, c.body])).toEqual([[ID.JD, { position: 1 }]]);
   await expect.poll(() => mk.count("members")).toBe(2);
 });
 
@@ -355,7 +359,7 @@ test("K2013-UI-010 層の名前と並びを直す（下絵 layers）：開いた
   await d.getByLabel("層の名前（営業）", { exact: true }).fill("営業部");
   await save(d).click();
   await expect(d).toHaveCount(0);
-  expect(mk.of("updateLayer").map((c) => [c.id, c.body])).toEqual([[L.sales, { label: "営業部" }]]);
+  await expect.poll(() => mk.of("updateLayer").map((c) => [c.id, c.body])).toEqual([[L.sales, { label: "営業部" }]]);
   await expect(nameF(page)).toHaveValue("書きかけ");
   await layerSel(page).click();
   await expect(page.getByRole("option")).toContainText(["営業部", "受託開発", "経理"]);
@@ -418,7 +422,7 @@ test("K2013-UI-013 並びの口が 503：/members に着き（問いは空）・
   await expect(dlgAdd(page)).toHaveCount(0);
   await page.getByRole("button", { name: "もう一度読む", exact: true }).click();
   await expect(groups(page)).toHaveCount(3);
-  expect(mk.count("members")).toBe(2);
+  await expect.poll(() => mk.count("members")).toBe(2);
 });
 
 test("K2013-UI-014 足す口が 503：小窓の中に赤い箱（role=alert）・小窓は開いたまま・名前と短い名前は残る。もう一度「足す」で 201 → 小窓が閉じ・知らせ。createScope は 2 回", async ({
@@ -435,7 +439,7 @@ test("K2013-UI-014 足す口が 503：小窓の中に赤い箱（role=alert）�
   await submit(page).click();
   await expect(toast(page)).toContainText("「カスタマーサポート」を足しました");
   await expect(dlgAdd(page)).toHaveCount(0);
-  expect(mk.count("createScope")).toBe(2);
+  await expect.poll(() => mk.count("createScope")).toBe(2);
 });
 
 // ---------------------------------------------------------------- 操作の揺れ・時間
@@ -464,7 +468,7 @@ test("K2013-UI-016 「足す」の二度押し：足す口の答えを止めた�
   await expect.poll(() => mk.count("createScope")).toBe(1);
   release();
   await expect(dlgAdd(page)).toHaveCount(0);
-  expect(mk.count("createScope")).toBe(1);
+  await expect.poll(() => mk.count("createScope")).toBe(1);
 });
 
 // ---------------------------------------------------------------- 幅

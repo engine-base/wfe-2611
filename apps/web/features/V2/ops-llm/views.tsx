@@ -10,18 +10,17 @@
 //   欄は本体の運営の保存の確かめ（features/F12/ops-plan-mcp/plan-mcp-views.tsx）と同じ部品（features/F12/ops/reason-field.tsx の ReasonField：ラベル「理由」・「必須 ・ 記録に残る」・空の時「理由を書いてください」）。
 //   書いた理由は、小窓の履歴の行の下（理由：…）と、運営の記録の理由の列にそのまま出る。
 //   本人確認（決める人 2026-12-27「パスキーかログインとかで確認を取るような形にしたいね、運営側だから」）：小窓の「決める」「プランの値に戻す」の後、
-//   反映の前に、本体の本人確認の取り直しの小窓（features/F1/security/views.tsx の StepUpDialog）を出す。形は本体の運営の人の形（step-up-shape.tsx の OPS_SHAPE＝パスキー）。
+//   反映の前に、本体の本人確認の取り直しの小窓を出す。小窓は外から渡される（confirm-slot.tsx：本体は本人確認の部品・下絵は描き手が運営の人の形＝パスキーの見た目を渡す）。
 //   確かめられたら反映して記録に残る・やめたら何も変わらず元の小窓に戻る・失敗は小窓の中に本体の誤りの文。下絵なので実際の認証はしない。
 //   個別の値と小窓の開け閉めは入れ物（flow.tsx）が持つ。ここは渡された値を描き、押されたら口を呼ぶだけ
 import { Ban, Check, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { Badge, Button, Callout, Dialog, Empty, PageBody } from "@/components/k";
 import { PageHeader, Section, TextField, TextLink } from "@/components/k";
-import { OPS_SHAPE } from "@/features/F1/security/step-up-shape";
-import { StepUpDialog } from "@/features/F1/security/views";
 import { Feed, type FeedItem } from "@/features/F12/ops/ops-parts";
 import { ReasonField, isReasonEmpty } from "@/features/F12/ops/reason-field";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
+import { LimitConfirmSlot } from "@/features/V2/ops-llm/confirm-slot";
 import { Inline, Meter, Note, Stack } from "@/features/V2/parts";
 import { mockHref } from "@/features/V2/soon";
 
@@ -399,15 +398,10 @@ export function OpsLlmView(p: OpsLlmViewProps) {
         </Note>
       </Section>
       {p.limitConfirm ? (
-        <StepUpDialog
-          open
+        <LimitConfirmSlot
           reason={p.limitConfirm.reason}
-          withCode={OPS_SHAPE.withCode}
-          withPasskey={OPS_SHAPE.withPasskey}
           error={p.limitConfirm.error}
-          onOpenChange={(o) => {
-            if (!o) p.onLimitConfirmCancel?.();
-          }}
+          onCancel={() => p.onLimitConfirmCancel?.()}
           onSubmit={() => p.onLimitConfirm?.()}
         />
       ) : p.limitEdit ? (

@@ -171,16 +171,16 @@ function blockHtml(b: DesignBlock): string {
   }
 }
 
-/** 取り出す HTML の見た目（紙＝A4 縦の幅。印刷しても同じ形） */
+/** 取り出す HTML の見た目（紙＝A4 縦の幅。印刷しても同じ形）。外へ出す 1 枚の紙なので画面のトークンは読めない：色は rgb()・長さは紙の単位（mm・pt）で書く */
 const HTML_STYLE = [
-  "body{margin:0;background:#fff;color:#111;font-family:'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif;font-size:11pt;line-height:1.7}",
+  "body{margin:0;background:white;color:rgb(17,17,17);font-family:'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif;font-size:11pt;line-height:1.7}",
   "main{box-sizing:border-box;max-width:210mm;margin:0 auto;padding:18mm}",
   "h1{margin:0 0 8mm;text-align:center;font-size:20pt}h2{margin:6mm 0 2mm;font-size:13pt}h3{margin:0 0 1mm;font-size:10pt}",
   "p{margin:0}div,table,section{margin:0 0 5mm}.right{margin-left:auto;text-align:right}",
-  "table{border-collapse:collapse}table.grid{width:100%}table.grid th,table.grid td{border:1px solid #999;padding:1.5mm 2.5mm;text-align:left}",
-  "table.pairs th{padding:0 4mm 0 0;font-weight:normal;text-align:left;color:#555}table.pairs.right{margin-left:auto}",
-  "table.grid .num,table.pairs.right td{text-align:right}.box{border:1px solid #999;padding:3mm 4mm}",
-  ".slot{background:#dce4f2;border-radius:2px;padding:0 2px}",
+  "table{border-collapse:collapse}table.grid{width:100%}table.grid th,table.grid td{border:0.3mm solid rgb(153,153,153);padding:1.5mm 2.5mm;text-align:left}",
+  "table.pairs th{padding:0 4mm 0 0;font-weight:normal;text-align:left;color:rgb(85,85,85)}table.pairs.right{margin-left:auto}",
+  "table.grid .num,table.pairs.right td{text-align:right}.box{border:0.3mm solid rgb(153,153,153);padding:3mm 4mm}",
+  ".slot{background:rgb(220,228,242);border-radius:0.5mm;padding:0 0.5mm}",
   "@page{size:A4;margin:0}",
 ].join("");
 

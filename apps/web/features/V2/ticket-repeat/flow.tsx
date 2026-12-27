@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { notify } from "@/components/k";
 import { SKILL_OPTIONS } from "./detail";
-import { checkRule, hasErrors, nextRun, nextText, ruleText } from "./rule";
+import { ruleErrors, hasErrors, nextRun, nextText, ruleText } from "./rule";
 import type { RepeatRule } from "./rule";
 import type { RepeatActs, RepeatCreateData, RepeatScreen, TicketRepeatViewProps, TicketRowData } from "./types";
 import { TicketRepeatView } from "./views";
@@ -85,7 +85,7 @@ export function TicketRepeatFlow({ init, blank }: { init: TicketRepeatViewProps;
 
   const submit = (): void => {
     if (!create) return;
-    if (hasErrors(checkRule(create.rule))) {
+    if (hasErrors(ruleErrors(create.rule))) {
       notify("くり返しの欄に、直す所があります", { description: "赤い字の欄を直してから「作る」を押してください" });
       return;
     }

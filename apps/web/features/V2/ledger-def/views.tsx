@@ -112,15 +112,20 @@ function Stages({ stages, onRemove }: { stages: readonly RecordsStage[]; onRemov
   );
 }
 
+/** グループの顔（色のタグ） */
+const groupLook = ({ name, color }: NonNullable<LedgerSet["group"]>): NonNullable<KOption["look"]> => ({
+  kind: "group",
+  name,
+  color,
+});
+
 /** 一番上の「どのグループの台帳か」の選び肢：グループは色のタグ・会社の全部で使う台帳は字 */
 function groupOptions(sets: readonly LedgerSet[], off: readonly string[]): KOption[] {
   return sets.map((s) => ({
     value: setKey(s),
     ...(off.includes(setKey(s)) ? { disabled: true } : {}),
     label: setName(s.group),
-    look: s.group
-      ? { kind: "group", name: s.group.name, color: s.group.color }
-      : { kind: "plain", name: "会社の全部で使う台帳", sub: "グループにひも付けない" },
+    look: s.group ? groupLook(s.group) : { kind: "plain", name: "会社の全部で使う台帳", sub: "グループにひも付けない" },
   }));
 }
 

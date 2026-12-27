@@ -164,7 +164,7 @@ test("K2023-UI-004 読めない：listMyDevices が 503 → 箱は出ず「も�
   await again.click();
   await expect(rows(page, "この端末のアプリ")).toHaveCount(2, WAIT);
   await expect(rows(page, "この端末のアプリ").nth(0).locator(".k-set-pill")).toHaveText("入っている");
-  expect(m.pcReads).toBe(before + 1);
+  await expect.poll(() => m.pcReads).toBe(before + 1);
   await expect(again).toHaveCount(0);
   expect(m.appCalls).toBe(0);
 });
