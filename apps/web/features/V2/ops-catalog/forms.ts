@@ -3,30 +3,25 @@
 import type { AbilityOut, CatalogAbility, PlanKey, PlanName } from "./abilities";
 import type { CatalogHook, HookDraft, HookDraftErrors } from "./hooks";
 import { hookUsing, planNamesOf } from "./shape";
-import type { CatalogSkill } from "./views";
 
-/** この小窓で作れる 2 つの種類（フック・テンプレは別の小窓） */
-export type CreateKind = "abilities" | "skills";
-
-/** 作る小窓に入れてある値。種類ごとに使う欄だけを出す */
+/** 「スキルを作る」の小窓に入れてある値（フック・テンプレは別の小窓） */
 export interface CreateDraft {
-  kind: CreateKind;
   name: string;
-  /** スキル＝すること（1 行）／目標スキル＝何を決めるか */
+  /** すること（1 行）。目標の立て方の型なら、何を決めるか */
   text: string;
-  /** スキル＝手順の決まり（1 行に 1 つ）／目標スキル＝業種 */
+  /** 手順の決まり（1 行に 1 つ） */
   extra: string;
-  /** スキルだけ：外に出るか */
+  /** 外に出るか */
   out: AbilityOut;
-  /** スキルだけ：使うのに要るログイン情報の名前（要らなければ空） */
+  /** 使うのに要るログイン情報の名前（要らなければ空） */
   login: string;
   plans: readonly PlanKey[];
 }
 export type CreateErrors = Partial<Record<"name" | "text" | "extra" | "plans", string>>;
 
 /** 何も入れていない小窓（配るプランは全部に印） */
-export function blankCreate(kind: CreateKind, defs: readonly PlanName[]): CreateDraft {
-  return { kind, name: "", text: "", extra: "", out: "inside", login: "", plans: defs.map((d) => d.key) };
+export function blankCreate(defs: readonly PlanName[]): CreateDraft {
+  return { name: "", text: "", extra: "", out: "inside", login: "", plans: defs.map((d) => d.key) };
 }
 
 const lines = (text: string): string[] =>
@@ -35,13 +30,9 @@ const lines = (text: string): string[] =>
     .map((l) => l.trim())
     .filter((l) => l !== "");
 
-/** 作る小窓の誤り。names＝同じ種類にもう在る名前 */
+/** 作る小窓の誤り。names＝もう在るスキルの名前 */
 export function createErrors(d: CreateDraft, names: readonly string[]): CreateErrors {
   const name = d.name.trim();
-  const extraMsg: Record<CreateKind, string> = {
-    abilities: "手順を 1 行に 1 つ、1 つ以上書いてください",
-    skills: "業種を入れてください",
-  };
   return {
     ...(name === ""
       ? { name: "名前を入れてください" }
@@ -49,7 +40,7 @@ export function createErrors(d: CreateDraft, names: readonly string[]): CreateEr
         ? { name: "同じ名前の物がもう在ります。別の名前にしてください" }
         : {}),
     ...(d.text.trim() === "" ? { text: "入れてください" } : {}),
-    ...(lines(d.extra).length === 0 ? { extra: extraMsg[d.kind] } : {}),
+    ...(lines(d.extra).length === 0 ? { extra: "手順を 1 行に 1 つ、1 つ以上書いてください" } : {}),
     ...(d.plans.length === 0 ? { plans: "配るプランを 1 つ以上選んでください" } : {}),
   };
 }
@@ -82,17 +73,6 @@ export function abilityOfCreate(d: CreateDraft, id: string, defs: readonly PlanN
     },
   };
 }
-
-/** 作る小窓の値 → 目標スキルの下書きの行 */
-export const skillOfCreate = (d: CreateDraft, id: string): CatalogSkill => ({
-  id,
-  name: d.name.trim(),
-  industry: d.extra.trim(),
-  decides: d.text.trim(),
-  version: DRAFT_VERSION,
-  plans: d.plans,
-  using: 0,
-});
 
 // ---- フック ----
 

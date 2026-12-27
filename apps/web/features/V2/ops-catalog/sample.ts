@@ -1,19 +1,13 @@
 // 運営：配るもの の仮の値（K-2011）。プランは今の運営の画面と同じ 無料 21・チーム 19・ビジネス 8（合わせて 48 のワークスペース）。
 //   プランの名前・値段・上限は features/V2/plans-sample.ts の 1 つの見本から読む（支払いの画面と同じ並び）。値段は仮（無料 ¥0・チーム ¥15,000・ビジネス ¥40,000）。使っている数は、配るプランのワークスペースの数を超えない
-//   スキルは 8 つ（配っている 5・止まっている 1・下書き 1・止めた 1）。プランの見本の「スキル」の数は、配っているスキル（止まっている 1 つも数える）の配るプランと合う（無料 5・チーム 6・ビジネス 6）
+//   スキルは 11（配っている 8・止まっている 1・下書き 1・止めた 1）。うち 3 つは目標の立て方の型で、タグ「目標」が付く（決める人 2026-12-27：目標スキルのタブはなくし、スキルは 1 本）。
+//   名前・状態・配るプラン・タグは given.ts の 1 つの並びから読む（プランの見本の「スキル」の数も同じ並びから数える：無料 5・チーム 8・ビジネス 9）
 //   止まっているスキル（台帳に入れる）は運営が直して版を出す。ユーザーの側に直す画面は無い（決める人 2026-12-27）
-import type {
-  CatalogAbility,
-  CatalogHook,
-  CatalogSkill,
-  HookDraft,
-  HookPlace,
-  OpsCatalogViewProps,
-  PlanKey,
-} from "./views";
+import type { CatalogAbility, CatalogHook, HookDraft, HookPlace, OpsCatalogViewProps, PlanKey } from "./views";
 import { PLAN_DEFS, planNames, type PlanDef } from "@/features/V2/plans-sample";
 import { mockHref } from "@/features/V2/soon";
 import { blankCreate } from "./forms";
+import { EVERY_PLAN, PAID_PLAN, TOP_PLAN, givenOf } from "./given";
 import { HOOK_FILTER_NONE } from "./hook-filter";
 import type { OpsCatalogHostSamples } from "./host";
 import { OUTWARD_CAUTION, editedAbility } from "./shape";
@@ -21,9 +15,9 @@ import { TEMPLATE_FILTER_NONE, blankTemplateForm, formOfTemplate } from "./templ
 import { TEMPLATES } from "./template-sample";
 import { UPLOAD_PICK, abilityOfRead, type UploadRead } from "./upload";
 
-const EVERY: readonly PlanKey[] = ["free", "team", "business"];
-const PAID: readonly PlanKey[] = ["team", "business"];
-const TOP: readonly PlanKey[] = ["business"];
+const EVERY: readonly PlanKey[] = EVERY_PLAN;
+const PAID: readonly PlanKey[] = PAID_PLAN;
+const TOP: readonly PlanKey[] = TOP_PLAN;
 
 /** 配った先の升（プラン・使っているワークスペース・使わない形にしている所） */
 const sent = (plans: string, using: number, off: number): CatalogAbility["body"]["sent"] => [
@@ -34,13 +28,9 @@ const sent = (plans: string, using: number, off: number): CatalogAbility["body"]
 
 const ABILITIES: readonly CatalogAbility[] = [
   {
-    id: "ticket-new",
-    tags: ["営業", "チケット"],
-    name: "チケットを作る",
+    ...givenOf("ticket-new"),
     summary: "話した中身やメールから、種別・期限・担当つきのチケットを起こす",
     version: "v3 ・ 12/05",
-    state: "live",
-    plans: EVERY,
     out: "inside",
     using: 44,
     body: {
@@ -64,13 +54,9 @@ const ABILITIES: readonly CatalogAbility[] = [
     },
   },
   {
-    id: "ticket-edit",
-    tags: ["チケット"],
-    name: "チケットを直す",
+    ...givenOf("ticket-edit"),
     summary: "状態・期限・担当・本文を、頼まれた通りに書き替える",
     version: "v2 ・ 11/28",
-    state: "live",
-    plans: EVERY,
     out: "inside",
     using: 41,
     body: {
@@ -90,13 +76,9 @@ const ABILITIES: readonly CatalogAbility[] = [
     },
   },
   {
-    id: "ledger-add",
-    tags: ["台帳", "営業"],
-    name: "台帳に入れる",
+    ...givenOf("ledger-add"),
     summary: "案件・入金・名刺などを、決まった項目で台帳に 1 行入れる",
     version: "v3 ・ 12/02",
-    state: "broken",
-    plans: EVERY,
     out: "inside",
     login: "発注ナビ",
     using: 36,
@@ -127,13 +109,9 @@ const ABILITIES: readonly CatalogAbility[] = [
     },
   },
   {
-    id: "mail-send",
-    tags: ["メール", "外に出る"],
-    name: "メールを送る",
+    ...givenOf("mail-send"),
     summary: "チケットの中身から文面を作り、承認の後に本人のアドレスから送る",
     version: "v6 ・ 12/20",
-    state: "live",
-    plans: EVERY,
     out: "approval",
     login: "Gmail",
     using: 41,
@@ -155,13 +133,9 @@ const ABILITIES: readonly CatalogAbility[] = [
     },
   },
   {
-    id: "quote-draft",
-    tags: ["見積", "営業"],
-    name: "見積の下書きを作る",
+    ...givenOf("quote-draft"),
     summary: "チケットの依頼の中身から、内訳つきの見積の下書きを作る",
     version: "v1（下書き）",
-    state: "draft",
-    plans: PAID,
     out: "inside",
     using: 0,
     body: {
@@ -178,13 +152,9 @@ const ABILITIES: readonly CatalogAbility[] = [
     },
   },
   {
-    id: "invoice-new",
-    tags: ["請求", "外に出る"],
-    name: "請求書を作る",
+    ...givenOf("invoice-new"),
     summary: "納品が済んだチケットから請求書を作り、承認の後に発行する",
     version: "v4 ・ 12/10",
-    state: "live",
-    plans: EVERY,
     out: "approval",
     login: "freee・マネーフォワード",
     using: 38,
@@ -206,13 +176,9 @@ const ABILITIES: readonly CatalogAbility[] = [
     },
   },
   {
-    id: "inquiry-reply",
-    tags: ["問い合わせ", "外に出る"],
-    name: "問い合わせに一次返信する",
+    ...givenOf("inquiry-reply"),
     summary: "届いた問い合わせに、受け取った事と次の動きを返す",
     version: "v2 ・ 11/20",
-    state: "live",
-    plans: PAID,
     out: "approval",
     login: "Gmail",
     using: 12,
@@ -233,13 +199,9 @@ const ABILITIES: readonly CatalogAbility[] = [
     },
   },
   {
-    id: "x-post",
-    tags: ["広報", "外に出る"],
-    name: "X に投稿する",
+    ...givenOf("x-post"),
     summary: "チケットの中身から投稿の文を作り、承認の後に投稿する",
     version: "v1 ・ 12/22 に止めた",
-    state: "stopped",
-    plans: TOP,
     out: "approval",
     login: "X",
     using: 0,
@@ -257,6 +219,71 @@ const ABILITIES: readonly CatalogAbility[] = [
         { k: "v1 ・ 12/15", v: "最初の版" },
       ],
       sent: sent(planNames(TOP), 0, 8),
+    },
+  },
+  // ---- 目標の立て方の型（タグ「目標」）。チケットは実行せず、ワークスペースの人が目標を組む時に自分のAIが読む ----
+  {
+    ...givenOf("goal-sales-dev"),
+    summary: "件数・単価・工程（引合 → 提案 → 受注）・ふりかえりの観点",
+    version: "v3 ・ 12/12",
+    out: "inside",
+    using: 14,
+    body: {
+      what: "受託開発の会社が営業の目標を組む時の型です。工程・置く数・ふりかえりの観点を決めます。チケットは実行しません。",
+      steps: [
+        "目標を組む画面で、この型の工程と置く数を下書きに入れる",
+        "数の値は入れない（件数・単価は、会社の人が決める）",
+        "ふりかえりの時に、観点を上から順に出す",
+      ],
+      checks: ["工程の並びを、会社が直した並びで上書きしていない", "数の値を、勝手に埋めていない"],
+      done: "目標の下書きに、工程・置く数・ふりかえりの観点が入っている",
+      history: [
+        { k: "v3 ・ 12/12", v: "ふりかえりの観点に「失注の訳」を足した" },
+        { k: "v2 ・ 11/26", v: "置く数に 1 件あたりの単価を足した" },
+        { k: "v1 ・ 11/10", v: "最初の版" },
+      ],
+      sent: sent(planNames(PAID), 14, 13),
+    },
+  },
+  {
+    ...givenOf("goal-sales-food"),
+    summary: "来店・客単価・リピート・工程",
+    version: "v1 ・ 12/08",
+    out: "inside",
+    using: 3,
+    body: {
+      what: "飲食の店が売上の目標を組む時の型です。工程・置く数・ふりかえりの観点を決めます。チケットは実行しません。",
+      steps: [
+        "目標を組む画面で、この型の工程と置く数を下書きに入れる",
+        "数の値は入れない（来店の数・客単価は、店の人が決める）",
+        "ふりかえりの時に、観点を上から順に出す",
+      ],
+      checks: ["数の値を、勝手に埋めていない", "店が足した工程を消していない"],
+      done: "目標の下書きに、工程・置く数・ふりかえりの観点が入っている",
+      history: [{ k: "v1 ・ 12/08", v: "最初の版" }],
+      sent: sent(planNames(TOP), 3, 5),
+    },
+  },
+  {
+    ...givenOf("goal-due-make"),
+    summary: "納期・手戻り・レビューの指摘",
+    version: "v2 ・ 12/15",
+    out: "inside",
+    using: 9,
+    body: {
+      what: "制作の会社が納期を守る目標を組む時の型です。工程・置く数・ふりかえりの観点を決めます。チケットは実行しません。",
+      steps: [
+        "目標を組む画面で、この型の工程と置く数を下書きに入れる",
+        "数の値は入れない（納期を守った割合などは、会社の人が決める）",
+        "ふりかえりの時に、観点を上から順に出す",
+      ],
+      checks: ["数の値を、勝手に埋めていない", "会社が直した工程の並びを上書きしていない"],
+      done: "目標の下書きに、工程・置く数・ふりかえりの観点が入っている",
+      history: [
+        { k: "v2 ・ 12/15", v: "工程に「社内レビュー」を足した" },
+        { k: "v1 ・ 11/18", v: "最初の版" },
+      ],
+      sent: sent(planNames(PAID), 9, 18),
     },
   },
 ];
@@ -437,36 +464,6 @@ const HOOK_DRAFT: HookDraft = {
   message: QUIET_MESSAGE,
 };
 
-const SKILLS: readonly CatalogSkill[] = [
-  {
-    id: "k1",
-    name: "営業目標（受託開発）",
-    industry: "受託開発",
-    decides: "件数・単価・工程（引合 → 提案 → 受注）・ふりかえりの観点",
-    version: "v3",
-    plans: PAID,
-    using: 14,
-  },
-  {
-    id: "k2",
-    name: "営業目標（飲食）",
-    industry: "飲食",
-    decides: "来店・客単価・リピート・工程",
-    version: "v1",
-    plans: TOP,
-    using: 3,
-  },
-  {
-    id: "k3",
-    name: "納期を守る（制作）",
-    industry: "制作",
-    decides: "納期・手戻り・レビューの指摘",
-    version: "v2",
-    plans: PAID,
-    using: 9,
-  },
-];
-
 /** 配る先に選べるプランは、運営の「プラン」の画面・支払いの画面と同じ 1 つの見本（features/V2/plans-sample.ts）から読む */
 const PLANS: readonly PlanDef[] = PLAN_DEFS;
 
@@ -476,7 +473,6 @@ export const OPS_CATALOG: OpsCatalogViewProps = {
   hooks: HOOKS,
   hookPlaces: HOOK_PLACES,
   templates: TEMPLATES,
-  skills: SKILLS,
   plans: PLANS,
   plansHref: mockHref("ops-plans"),
 };
@@ -596,7 +592,7 @@ export const OPS_CATALOG_UPLOAD_DONE: OpsCatalogViewProps = {
 /** 「スキルを作る」の小窓（何も入れていない） */
 export const OPS_CATALOG_ABILITY_NEW: OpsCatalogViewProps = {
   ...OPS_CATALOG,
-  createDraft: blankCreate("abilities", PLANS),
+  createDraft: blankCreate(PLANS),
 };
 /** スキル「メールを送る」を止める確かめ */
 export const OPS_CATALOG_ABILITY_STOP: OpsCatalogViewProps = { ...OPS_CATALOG, stopAsk: "mail-send" };
@@ -671,5 +667,4 @@ export const OPS_CATALOG_EMPTY: OpsCatalogViewProps = {
   ...OPS_CATALOG,
   abilities: [],
   templates: [],
-  skills: [],
 };

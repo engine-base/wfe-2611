@@ -29,7 +29,7 @@ export const SCREEN: V2Screen = {
   states: [
     state(
       "default",
-      "スキル：8 つ（版・状態・配るプランの印・外に出るか・札「ログイン情報が要る」・使っているワークスペースの数。止まっている 1 行つき）",
+      "スキル：11（版・状態・配るプランの印・外に出るか・札「ログイン情報が要る」・使っているワークスペースの数。止まっている 1 行つき。うち 3 つは目標の立て方の型で、タグ「目標」が付く）",
       OPS_CATALOG,
     ),
     state(
@@ -92,14 +92,18 @@ export const SCREEN: V2Screen = {
     ),
     state("template-edit", "開いた所から「中身を直す」の小窓（アプローチ文の件名と文面）", OPS_CATALOG_TEMPLATE_EDIT),
     state("template-release", "開いた所から「版を出す」の確かめ（請求書 v3 → v4）", OPS_CATALOG_TEMPLATE_RELEASE),
-    state("skills", "目標スキル：3 行", { ...OPS_CATALOG, tab: "skills" }),
+    state(
+      "skills",
+      "目標の立て方の型（前の「目標スキル」のタブはなくした）：3 つはスキルの一覧に入り、タグ「目標」と業種のタグが付く",
+      OPS_CATALOG,
+    ),
     state(
       "release",
       "新しい版を配る確かめの小窓（スキル「メールを送る」 v6 → v7・効く先 41 か所）",
       OPS_CATALOG_RELEASE,
     ),
     state("empty", "まだ何も配っていない（スキルが 0 個）", OPS_CATALOG_EMPTY),
-    state("abilities", "スキルのタブ：配っている 5・止まっている 1・下書き 1・止めた 1（運営がスキルを管理する所）", {
+    state("abilities", "スキルのタブ：配っている 8・止まっている 1・下書き 1・止めた 1（運営がスキルを管理する所）", {
       ...OPS_CATALOG,
       tab: "abilities",
     }),

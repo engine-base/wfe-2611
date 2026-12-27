@@ -5,8 +5,8 @@ import { useRef, useState } from "react";
 import { notify } from "@/components/k";
 import type { PlanName } from "./abilities";
 import { abilityOfCreate, blankCreate, createErrors, hookErrors } from "./forms";
-import { hookOfDraft, skillOfCreate } from "./forms";
-import type { CreateDraft, CreateErrors, CreateKind } from "./forms";
+import { hookOfDraft } from "./forms";
+import type { CreateDraft, CreateErrors } from "./forms";
 import type { HookDraft, HookDraftErrors } from "./hooks";
 import type { CatalogRows } from "./use-rows";
 import type { CatalogTab, OpsCatalogViewProps } from "./views";
@@ -27,15 +27,9 @@ type FormProps = Pick<
 
 export interface CatalogForms {
   props: FormProps;
-  /** 頭のボタンを押した時（フック・スキル・目標スキル。テンプレは別） */
+  /** 頭のボタンを押した時（フック・スキル。テンプレは別） */
   create: (tab: CatalogTab) => void;
 }
-
-const CREATE_KINDS: readonly CreateKind[] = ["abilities", "skills"];
-const KIND_NAME: Record<CreateKind, string> = {
-  abilities: "スキル",
-  skills: "目標スキル",
-};
 
 /** init＝最初の値・hookBlank＝「フックを足す」の小窓の最初の中身・rows＝表の行・defs＝いまのプランの並び */
 export function useCatalogForms(
@@ -76,25 +70,19 @@ export function useCatalogForms(
 
   const onCreateSave = (): void => {
     if (!draft) return;
-    const p = rows.props;
-    const taken: Record<CreateKind, readonly { name: string }[]> = {
-      abilities: p.abilities,
-      skills: p.skills,
-    };
     const errors = createErrors(
       draft,
-      taken[draft.kind].map((r) => r.name),
+      rows.abilities.map((r) => r.name),
     );
     setErrs(errors);
     if (Object.keys(errors).length > 0) return;
-    const id = freshId(draft.kind);
-    if (draft.kind === "abilities") rows.setAbilities([...p.abilities, abilityOfCreate(draft, id, defs, today)]);
-    if (draft.kind === "skills") rows.setSkills([...p.skills, skillOfCreate(draft, id)]);
+    const id = freshId("abilities");
+    rows.setAbilities([...rows.abilities, abilityOfCreate(draft, id, defs, today)]);
     setDraft(null);
-    notify(`${KIND_NAME[draft.kind]}「${draft.name.trim()}」の下書きを作りました`, {
+    notify(`スキル「${draft.name.trim()}」の下書きを作りました`, {
       description: "中身を確かめてから、版を出すと配られます",
     });
-    if (draft.kind === "abilities") rows.open(id);
+    rows.open(id);
   };
 
   return {
@@ -123,10 +111,9 @@ export function useCatalogForms(
         setHook({ ...hookBlank, ...hookChoices() });
         return;
       }
-      const kind = CREATE_KINDS.find((k) => k === tab);
-      if (!kind) return;
+      if (tab !== "abilities") return;
       setErrs({});
-      setDraft(blankCreate(kind, defs));
+      setDraft(blankCreate(defs));
     },
   };
 }

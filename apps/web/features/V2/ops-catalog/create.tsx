@@ -1,13 +1,13 @@
 "use client";
 // 運営：配るもの の「作る」の小窓（K-2011）。見た目だけ（値と口は props だけ）。
-//   頭のボタン「スキルを作る」「目標スキルを作る」が同じ小窓を開き、種類ごとに使う欄だけを出す（テンプレは形式と中身を持つので別の小窓 template-form.tsx）。
-//   作った物は下書きの行（版「v1（下書き）」）になり、行の「版を出す」（スキルは中身の小窓の下）で配る。誤りは欄の下
+//   頭のボタン「スキルを作る」が開く（テンプレは形式と中身を持つので別の小窓 template-form.tsx）。目標の立て方の型も、ここで作るスキルの 1 つ（タグ「目標」を付ける）。
+//   作った物は下書きの行（版「v1（下書き）」）になり、開いた中身の「版を出して配る」で配る。誤りは欄の下
 import { Radio, RadioGroup, TextArea, TextField } from "@/components/k";
 import { Stack } from "@/features/V2/parts";
 import { type AbilityOut, type PlanName } from "./abilities";
 import { FormDialog } from "./form-dialog";
 import { PlanChecks } from "./plan-checks";
-import { type CreateDraft, type CreateErrors, type CreateKind } from "./forms";
+import { type CreateDraft, type CreateErrors } from "./forms";
 
 export interface CreateDialogProps {
   draft: CreateDraft;
@@ -19,29 +19,13 @@ export interface CreateDialogProps {
   onClose: (() => void) | undefined;
 }
 
-/** 種類ごとの字：小窓の題・名前の欄・すること等の欄 */
-const COPY: Record<CreateKind, { title: string; name: string; text: string; sub: string }> = {
-  abilities: {
-    title: "スキルを作る",
-    name: "スキルの名前",
-    text: "すること（1 行）",
-    sub: "自分のAIがチケットに対して実行できる事を 1 つ作ります",
-  },
-  skills: {
-    title: "目標スキルを作る",
-    name: "目標スキルの名前",
-    text: "何を決めるか",
-    sub: "目標の立て方の型を 1 つ作ります",
-  },
-};
-
 const OUT_ORDER: readonly AbilityOut[] = ["inside", "approval"];
 const OUT_COPY: Record<AbilityOut, { label: string; hint: string }> = {
   inside: { label: "外に出ない", hint: "チケットを作る・台帳に入れる など。承認なしで実行できます" },
   approval: { label: "外に出る（承認が要る）", hint: "メールを送る・請求書を作る など。実行の前に人の承認を挟みます" },
 };
 
-/** スキルだけの欄：手順の決まり・外に出るか・要るログイン情報 */
+/** 手順の決まり・外に出るか・要るログイン情報 */
 function AbilityFields({ p }: { p: CreateDialogProps }) {
   const d = p.draft;
   return (
@@ -81,44 +65,33 @@ function AbilityFields({ p }: { p: CreateDialogProps }) {
 
 export function CreateDialog(p: CreateDialogProps) {
   const d = p.draft;
-  const copy = COPY[d.kind];
   return (
     <FormDialog
-      wide={d.kind === "abilities"}
-      title={copy.title}
-      subtitle={`${copy.sub}。作った物は下書きになり、版を出すと配られます`}
+      wide
+      title="スキルを作る"
+      subtitle="自分のAIがチケットに対して実行できる事を 1 つ作ります。作った物は下書きになり、版を出すと配られます"
       saveLabel="下書きを作る"
       onSave={p.onSave}
       onClose={p.onClose}
     >
       <Stack>
         <TextField
-          label={copy.name}
+          label="スキルの名前"
           name="create-name"
           required
           value={d.name}
           error={p.errors?.name}
           onChange={(e) => p.onChange?.({ ...d, name: e.target.value })}
         />
-        {d.kind === "skills" ? (
-          <TextField
-            label="業種"
-            name="create-industry"
-            required
-            value={d.extra}
-            error={p.errors?.extra}
-            onChange={(e) => p.onChange?.({ ...d, extra: e.target.value })}
-          />
-        ) : null}
         <TextField
-          label={copy.text}
+          label="すること（1 行）"
           name="create-text"
           required
           value={d.text}
           error={p.errors?.text}
           onChange={(e) => p.onChange?.({ ...d, text: e.target.value })}
         />
-        {d.kind === "abilities" ? <AbilityFields p={p} /> : null}
+        <AbilityFields p={p} />
         <PlanChecks
           name="create"
           plans={p.plans}

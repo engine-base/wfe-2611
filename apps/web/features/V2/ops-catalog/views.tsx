@@ -1,6 +1,6 @@
 "use client";
 // 運営：配るもの /ops/catalog（K-2011・D-027・D-037・D-026・D-076.10・D-077.5）。見た目だけ（値は props・口は呼ばない）
-//   運営が配る スキル・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。
+//   運営が配る スキル・フック・テンプレを版で持ち、プランごとに出し分ける。
 //   プランそのもの（名前・値段・上限・おすすめ）はここには置かない（決める人 2026-12-27「プランは配るものではない」）。決めるのは「プラン」の画面（下絵 v2-ops-plans）で、ここはそのプランの中から配る先を選ぶだけ。
 //   フック＝仕組みで止める物（実行させない・実行の前に人の承認が要る・決まった時間は外に出さない）。かけるのは運営だけ。
 //   前の「ルール」のタブを作り替えた（決める人 2026-12-27：言葉のルールは置かない。表と「フックを足す」の小窓は hooks.tsx・1 件の中身は hook-detail.tsx）。
@@ -13,22 +13,24 @@
 //   テンプレは形式（書類・メールの文・表・スライド・PDF など）を持ち、行を押すと 1 件の中身の本文の所に実物の見た目が出る。そこから「中身を直す」「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx）。
 //   スキルは「スキルをアップロード」でも入れられる（upload.tsx）。
 //   くり返すチケットのひな形は置かない（決める人 2026-12-27：くり返すか・いつくり返すかは、チケットの詳細の中で決める）。
-//   タブは 4 つ（スキル・フック・テンプレ・目標スキル）。どれも今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表）：
-//   スキルと目標スキルは features/V2/ops-list.tsx の OpsList、条件を重ねて絞るフックとテンプレは同じ札と欄の filter-list.tsx
+//   タブは 3 つ（スキル・フック・テンプレ）。目標スキルのタブは置かない（決める人 2026-12-27「目標スキルとスキルを別々にする必要はない」）：
+//     目標の立て方の型もスキルの 1 つで、タグ「目標」が付く（業種もタグ）。
+//   どれも今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表）：スキルは features/V2/ops-list.tsx の OpsList、条件を重ねて絞るフックとテンプレは同じ札と欄の filter-list.tsx
 import { Plus, Upload } from "lucide-react";
 import type { ReactNode } from "react";
-import { Badge, Button, Callout, Confirm } from "@/components/k";
+import { Button, Callout, Confirm } from "@/components/k";
 import { Empty, PageBody, PageHeader, Tabs } from "@/components/k";
 import { TextLink } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { HeadActs } from "@/features/V2/head-acts";
 import { ABILITY_FILTERS, abilityColumns, abilityNext, abilityNow, abilityText } from "./abilities";
-import { type CatalogAbility, type PlanKey, type PlanName } from "./abilities";
+import { type CatalogAbility, type PlanKey } from "./abilities";
 import { HOOK_FILTER_NONE, type HookFilter, type HookPlace } from "./hook-filter";
 import { HookPanel } from "./hook-panel";
 import { HookDialog } from "./hooks";
 import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
 import { CreateDialog } from "./create";
+import { GOAL_TAG } from "./given";
 import { type DetailPlace } from "./item-detail";
 import { CatalogDetail, detailOnPage } from "./open-detail";
 import { type AbilityPatch, type HookPatch } from "./shape";
@@ -42,7 +44,7 @@ import { type UploadHow, type UploadState } from "./upload";
 import { UploadDialog } from "./upload-dialog";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { type PlanDef } from "@/features/V2/plans-sample";
-import { Inline, Note, Stack } from "@/features/V2/parts";
+import { Note, Stack } from "@/features/V2/parts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 
 export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
@@ -50,18 +52,9 @@ export type { CatalogHook, HookAction, HookDraft, HookScope, HookState } from ".
 export type { HookFilter, HookPlace } from "./hook-filter";
 export type { CatalogTemplate } from "./template";
 
-/** abilities＝スキル（自分のAIがチケットに対して実行できる事）／hooks＝フック（仕組みで止める物）／skills＝目標スキル（目標の立て方の型） */
-export type CatalogTab = "abilities" | "hooks" | "templates" | "skills";
+/** abilities＝スキル（自分のAIがチケットに対して実行できる事。目標の立て方の型もここ）／hooks＝フック（仕組みで止める物）／templates＝テンプレ */
+export type CatalogTab = "abilities" | "hooks" | "templates";
 
-export interface CatalogSkill {
-  id: string;
-  name: string;
-  industry: string;
-  decides: string;
-  version: string;
-  plans: readonly PlanKey[];
-  using: number;
-}
 /** 版を出す確かめに出す中身 */
 export interface ReleaseDraft {
   name: string;
@@ -78,7 +71,7 @@ export interface CatalogDialogProps {
   /** フックの小窓の欄ごとの誤り */
   hookErrors?: HookDraftErrors;
   onHookNewChange?: (next: HookDraft) => void;
-  /** 「作る」の小窓（スキル・目標スキル） */
+  /** 「スキルを作る」の小窓 */
   createDraft?: CreateDraft | null;
   createErrors?: CreateErrors;
   onCreateChange?: (next: CreateDraft) => void;
@@ -130,7 +123,6 @@ export interface OpsCatalogViewProps extends CatalogDialogProps {
   /** 「フックを足す」の小窓（開いているときだけ中身を持つ） */
   hookNew?: HookDraft | null;
   templates: readonly CatalogTemplate[];
-  skills: readonly CatalogSkill[];
   /** 配る先に選べるプラン（「プラン」の画面で決めた並びと名前。下見の間は features/V2/plans-store.ts の置き場から読む） */
   plans: readonly PlanDef[];
   /** 「プラン」の画面の道（下絵 v2-ops-plans） */
@@ -169,61 +161,15 @@ const CREATE_LABEL: Record<CatalogTab, string> = {
   abilities: "スキルを作る",
   hooks: "フックを足す",
   templates: "テンプレを作る",
-  skills: "目標スキルを作る",
 };
 
-/** 配るプランの札。並びと名前は「プラン」の画面で決めたとおり */
-function PlanBadges({ plans, defs }: { plans: readonly PlanKey[]; defs: readonly PlanName[] }) {
-  return (
-    <Inline>
-      {defs
-        .filter((d) => plans.includes(d.key))
-        .map((d) => (
-          <Badge key={d.key} tone={d.key === "free" ? "neutral" : "progress"}>
-            {d.name}
-          </Badge>
-        ))}
-    </Inline>
-  );
-}
-
-function ReleaseButton({ name, onClick }: { name: string; onClick: (() => void) | undefined }) {
-  return (
-    <Button
-      size="sm"
-      variant="outlined"
-      icon={<Upload size={14} />}
-      aria-label={`${name} の新しい版を出す`}
-      onClick={onClick ?? noop}
-    >
-      版を出す
-    </Button>
-  );
-}
-
 type Acts = Pick<OpsCatalogViewProps, "onRelease" | "onOpen" | "onStop" | "onTogglePlan">;
-const releaseOf = (a: Acts, id: string) => (a.onRelease ? () => a.onRelease?.(id) : undefined);
-
-/** 行の「版を出す」の列（目標スキル） */
-function releaseColumn<R extends { id: string; name: string }>(acts: Acts): RespColumn<R> {
-  return {
-    key: "act",
-    header: "操作",
-    card: "action",
-    cell: (r) => <ReleaseButton name={r.name} onClick={releaseOf(acts, r.id)} />,
-  };
-}
-
-/** 配るプランで絞る札（「プラン」の画面で決めた並びのとおり）。配るプランを持つ行の表で同じ */
-function planFilters<R extends { plans: readonly PlanKey[] }>(defs: readonly PlanName[]): OpsFilter<R>[] {
-  return defs.map((d) => ({ key: d.key, label: d.name, test: (r: R) => r.plans.includes(d.key) }));
-}
 
 function TablePanel<R>({
   caption,
   name,
   lead,
-  foot,
+  foots,
   empty,
   columns,
   rows,
@@ -237,7 +183,8 @@ function TablePanel<R>({
   /** 探す欄の name に使う半角の短い名前 */
   name: string;
   lead: ReactNode;
-  foot?: ReactNode;
+  /** 表の下の注（1 つずつ箱で出す） */
+  foots?: readonly string[];
   /** 0 件のときの題 */
   empty: string;
   columns: RespColumn<R>[];
@@ -263,21 +210,11 @@ function TablePanel<R>({
         text={text}
         {...(filters ? { filters, filtersLabel: filtersLabel ?? "配るプラン" } : {})}
       />
-      {foot ? <Callout>{foot}</Callout> : null}
+      {(foots ?? []).map((f) => (
+        <Callout key={f}>{f}</Callout>
+      ))}
     </Stack>
   );
-}
-
-function skillColumns(acts: Acts, defs: readonly PlanName[]): RespColumn<CatalogSkill>[] {
-  return [
-    { key: "name", header: "目標スキル", card: "title", cell: (r) => r.name },
-    { key: "industry", header: "業種", nowrap: true, cell: (r) => r.industry },
-    { key: "decides", header: "何を決めるか", cell: (r) => r.decides },
-    { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
-    { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} defs={defs} /> },
-    { key: "using", header: "使っているワークスペース", num: true, cell: (r) => r.using },
-    releaseColumn(acts),
-  ];
 }
 
 function ReleaseConfirm({ p }: { p: OpsCatalogViewProps }) {
@@ -447,9 +384,12 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                     lead={
                       p.abilities.length === 0
                         ? "作って配ると、選んだプランのワークスペースの人が、自分のAIで使えるようになります。"
-                        : "自分のAIが、チケットに対して実行できる事です（チケットを作る・メールを送る など）。運営が作って配り、ワークスペースの人が自分のAIで使います。中身を直せるのは運営だけです。"
+                        : `自分のAIが、チケットに対して実行できる事です（チケットを作る・メールを送る など）。運営が作って配り、ワークスペースの人が自分のAIで使います。中身を直せるのは運営だけです。タグ「${GOAL_TAG}」が付いたスキルは、目標の立て方の型です（業種ごとの工程・数・ふりかえりの観点）。チケットは実行せず、ワークスペースの人が目標を組む時に自分のAIが読みます。`
                     }
-                    foot="外に出るスキル（メールを送る・請求書を作る・X に投稿する など）は、実行の前に人の承認を挟みます。外に出ないスキル（チケットを作る・台帳に入れる など）は、承認なしで実行できます。"
+                    foots={[
+                      "外に出るスキル（メールを送る・請求書を作る・X に投稿する など）は、実行の前に人の承認を挟みます。外に出ないスキル（チケットを作る・台帳に入れる など）は、承認なしで実行できます。",
+                      `ワークスペースの目標の画面には「どのスキルで組んだか」が出ます。タグ「${GOAL_TAG}」のスキルを直しても、ワークスペースの目標は版を上げるまで変わりません。`,
+                    ]}
                     columns={abilityColumns(acts, p.plans)}
                     rows={p.abilities}
                     rowKey={(r) => r.id}
@@ -484,25 +424,6 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                     filter={p.templateFilter ?? TEMPLATE_FILTER_NONE}
                     onFilter={p.onTemplateFilter}
                     onOpen={p.onTemplateOpen}
-                  />
-                ),
-              },
-              {
-                value: "skills",
-                label: `目標スキル ${p.skills.length}`,
-                panel: (
-                  <TablePanel
-                    caption="目標スキル"
-                    name="skills"
-                    filters={planFilters<CatalogSkill>(p.plans)}
-                    find="目標スキル・業種・何を決めるかで探す"
-                    text={(r) => `${r.name} ${r.industry} ${r.decides} ${r.version}`}
-                    empty="まだ配る目標スキルがありません"
-                    lead="目標の立て方の型です（業種ごとの工程・数・ふりかえりの観点）。運営が配り、ワークスペースの人が目標を組む時に自分のAIが読みます。スキルとの違い：スキルはチケットに対して実行する事、目標スキルは目標の形を決めるだけで、チケットは実行しません。"
-                    foot="ワークスペースの目標の画面には「どの目標スキルで組んだか」が出ます。目標スキルを直しても、ワークスペースの目標は版を上げるまで変わりません。"
-                    columns={skillColumns(acts, p.plans)}
-                    rows={p.skills}
-                    rowKey={(r) => r.id}
                   />
                 ),
               },

@@ -1,5 +1,5 @@
 // 運営：配るもの の下絵で、押した結果の行を作る決まり（K-2011）。値を受けて新しい値を返すだけ（画面も置き場も持たない・元の値は変えない）。
-//   版を配る：スキルは「v6 ・ 12/20」→「v7 ・ 12/27」・下書きは今の版のまま配る・止まっていた物は配ると動く。目標スキルは「v3」→「v4」（テンプレは版ごとに中身を持つ：template.ts）。
+//   版を配る：スキルは「v6 ・ 12/20」→「v7 ・ 12/27」・下書きは今の版のまま配る・止まっていた物は配ると動く。テンプレは版ごとに中身を持つ（template.ts）。
 //   その場で直す：開いた中身で題名・項目・本文を直すと、次の版の下書きになる（いまの版は配ったまま。まだ配っていない下書きの行は、その下書きを直す）。
 //   止める：配るのを止める（行は残る）。フック：かかっているワークスペースの数は、かける先から数える
 import type { AbilityBody, AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
@@ -19,10 +19,6 @@ export const planNamesOf = (defs: readonly PlanName[], keys: readonly PlanKey[])
 /** まだ配っていない行か（版の字が「（下書き）」で終わる） */
 export const isDraftVersion = (version: string): boolean => version.endsWith("（下書き）");
 
-/** 次に配る版の番号：下書きは今の番号のまま（無ければ 1）・ほかは 1 つ上 */
-const nextNo = (version: string): number =>
-  isDraftVersion(version) ? Math.max(versionNo(version), 1) : versionNo(version) + 1;
-
 /** 鍵を 1 つ外した写し（元の値は変えない） */
 function without<T extends object, K extends keyof T>(o: T, key: K): Omit<T, K> {
   return Object.fromEntries(Object.entries(o).filter(([k]) => k !== key)) as Omit<T, K>;
@@ -38,21 +34,6 @@ export function abilityRelease(a: CatalogAbility, defs: readonly PlanName[]): Re
     to_plans: planNamesOf(defs, a.plans),
     using: a.using,
     ...(a.out === "approval" ? { outward: OUTWARD_CAUTION } : {}),
-  };
-}
-
-/** 目標スキルの版を配る確かめの中身 */
-export function rowRelease(
-  r: { name: string; version: string; plans: readonly PlanKey[]; using?: number },
-  defs: readonly PlanName[],
-): ReleaseDraft {
-  const first = isDraftVersion(r.version);
-  return {
-    name: r.name,
-    from: first ? "" : `v${versionNo(r.version)}`,
-    to: `v${nextNo(r.version)}`,
-    to_plans: planNamesOf(defs, r.plans),
-    using: r.using ?? 0,
   };
 }
 
@@ -74,11 +55,6 @@ export function releasedAbility(a: CatalogAbility, to: string, today: string): C
     state: "live",
     body: { ...body, history: [{ k: version, v: why[a.state] }, ...history] },
   };
-}
-
-/** 版を配った後の、目標スキルの行（版の字だけ替わる） */
-export function releasedRow<R extends { version: string }>(r: R, to: string): R {
-  return { ...r, version: to };
 }
 
 /** 止めた後のスキルの行：状態は「止めた」・使っているワークスペースは 0・版の履歴の頭に 1 行足す */
