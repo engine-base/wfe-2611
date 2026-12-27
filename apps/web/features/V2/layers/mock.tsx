@@ -10,8 +10,9 @@ const LAYER_NAMES: readonly string[] = LAYER_ROWS.map((r) => r.name);
 export const SCREEN: V2Screen = {
   id: "layers",
   frame: "work",
-  // 左のメニューのいまの場所（グループ）と同じ名前で終える。グループはメンバーの画面の中に在る（D-128.47）ので、親にメンバーを置く
-  crumbs: [WS_CRUMB, { label: "メンバー", href: "/members" }, { label: "グループ" }],
+  // グループはメンバーの画面の中に在る（D-128.47・専用の画面は持たない）。題「メンバー」・管理の中のメニューのいまの場所「メンバー」と同じ名前で終える
+  //   （本体のメンバーの画面 features/F10/invite/members-page.tsx のパンくず「ワークスペースの管理 › メンバー」と同じ形）
+  crumbs: [WS_CRUMB, { label: "メンバー" }],
   states: [
     {
       key: "default",

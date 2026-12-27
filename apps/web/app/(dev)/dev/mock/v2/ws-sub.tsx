@@ -4,12 +4,14 @@
 //   管理に属する v2 の画面は、左のメニューに別のまとまりとして並べず、この第 2 ナビの中に入れる（決める人 2026-12-27 の通話
 //   「ワークスペースの管理とかの中にあるはずではないの？」）。
 //   本番の第 2 ナビ（WsSub）は行を増やす口が無いので、同じ見た目の決まり（components/k/me-sub.css の k-me-sub-*）で
-//   本番の 5 つの行（並び・名前はそのまま）の下に v2 の行を並べる。本番の部品は直していない
+//   本番の 5 つの行（並び・名前はそのまま）の下に v2 の行を並べる。本番の部品は直していない。
+//   グループを足す・直す・並べ替える（v2-layers）は、本番のメンバーの画面の上に小窓が開く形（D-128.47）なので、別の行「グループ」は置かず、
+//   本番の行「メンバー」をいまの場所にする（題「メンバー」・パンくず「ワークスペースの管理 › メンバー」と同じ名前・決める人 2026-12-27）。
+//   下見では、その行はメンバーの画面の下絵（v2-layers）へ行く（本体の道 /members はログインが要る）
 import {
   Bot,
   ClipboardList,
   CreditCard,
-  Layers,
   LogOut,
   Route,
   Settings,
@@ -43,7 +45,7 @@ const real = (label: string, icon: LucideIcon, href: string): WsEntry => ({
   href,
   pending: !isBuilt(href),
 });
-/** v2 で足す項目（下絵の道） */
+/** 下絵が在る項目（下絵の道）：v2 で足す行と、本番の行のうち下絵が在る物（メンバー） */
 const v2 = (screen: string, label: string, icon: LucideIcon): WsEntry => ({
   screen,
   label,
@@ -53,12 +55,11 @@ const v2 = (screen: string, label: string, icon: LucideIcon): WsEntry => ({
 });
 
 export const V2_WS_ENTRIES: readonly WsEntry[] = [
-  real("メンバー", Users, "/members"),
+  v2("layers", "メンバー", Users),
   real("チケットの設定", SlidersHorizontal, "/workspace/ticket-settings"),
   real("記録", ClipboardList, "/audit"),
   real("つないだ AI", Bot, "/workspace/ai"),
   real("設定", Settings, "/settings/company"),
-  v2("layers", "グループ", Layers),
   v2("billing-setup", "支払い方法", CreditCard),
   v2("llm-routes", "AI の動かし方", Route),
   v2("account-close", "退会する", LogOut),

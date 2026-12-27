@@ -133,7 +133,7 @@ export function LayersView({ groups, open, dialog, acts }: LayersViewProps) {
 /** グループを作る・直す権限が無い人（メンバー・閲覧のみ）が道を直に開いたとき。外の箱は本体の管理の頁の「権限なし」と同じ（features/F10/ws/audit-screen.tsx） */
 export function LayersNoAccessView({ onAsk }: { onAsk?: () => void }) {
   return (
-    <section className="k-root k-page k-me-page k-inv-page" aria-label="グループ">
+    <section className="k-root k-page k-me-page k-inv-page" aria-label="メンバー">
       <ErrorState code={PAGE_ERROR.forbidden} heading={1} acts={[onAsk ?? idle, "/tickets"]} />
     </section>
   );
