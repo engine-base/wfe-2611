@@ -28,7 +28,8 @@
   aspect-ratio: 210 / 297;
   border: var(--k-c-dialog-group-border);
   border-radius: var(--k-r-md);
-  background: var(--k-surface-variant);
+  /* 紙は白（画像の地は透けているので、ここで白を敷く） */
+  background: var(--k-card);
 }
 /* スキルのフォルダ：左にファイルの並び（いちばん長い名前の幅）・右に開いたファイル。狭い幅は縦に積む */
 .k-v2oc-folder {
