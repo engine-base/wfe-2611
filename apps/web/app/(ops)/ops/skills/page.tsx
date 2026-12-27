@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
-// 配るもの（K-991）。いまはプランへ送る（仮・操作とひな形の頁は K-994）。入れ物（layout・運営の外枠）は K-946
+// 配るもの（K-991）。ひな形へ送る（K-2016・K-2028：プランは配るものの外に出たので、配るものの入口はひな形。操作・ひな形・プランは頁の頭の「配るものの中」で行き来する）。
+//   入れ物（layout・運営の外枠）は K-946
 export default function OpsSkillsPage() {
-  redirect("/ops/skills/plans");
+  redirect("/ops/skills/templates");
 }

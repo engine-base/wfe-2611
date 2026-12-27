@@ -71,9 +71,19 @@ const DROPPED: readonly string[] = [
   "import",
 ];
 /** 足した画面（flow.json にはまだ無いが、下絵に置く）：skills＝運営が管理するスキルを自分のAI で使う・ticket-repeat＝くり返すチケット・knowledge-upload＝本体のナレッジの作成の中に「ファイルをアップロードする」を置いた形（本体の /knowledge を土台にした下絵）・ops-plans＝運営のプランの画面（本体の /ops/skills/plans を土台にした下絵）・notices＝自分の設定 › お知らせ に届け方「プッシュ」を足した形（本体の /notifications を土台にした下絵。flow.json に在るが、もう道が在るので「まだ無い画面」には出ない）（決める人 2026-12-27） */
-const ADDED: readonly string[] = ["skills", "ticket-repeat", "knowledge-upload", "ops-plans", "notices"];
+// K-2028：本物の道ができた画面（layers＝K-2013・clone-thread＝K-2015・app-setup＝K-2023）は「まだ無い画面」から外れるので、下絵に残す画面としてここに足す
+const ADDED: readonly string[] = [
+  "skills",
+  "ticket-repeat",
+  "knowledge-upload",
+  "ops-plans",
+  "notices",
+  "layers",
+  "clone-thread",
+  "app-setup",
+];
 /** 本体にもう道が在る画面の下絵（本体の画面を土台に、今日足す物だけを足して見せる）。「本物の道はまだ無い」の突き合わせからは除く */
-const ON_BUILT: readonly string[] = ["ops-plans", "knowledge-upload", "notices"];
+const ON_BUILT: readonly string[] = ["ops-plans", "knowledge-upload", "notices", "layers", "clone-thread", "app-setup"];
 
 interface Entry {
   id: string;
@@ -137,7 +147,7 @@ test("K2000-MK-001 状態の並びは 27 行で、まだ無い画面 27 個の i
   expect(missing, `features/V2 に中身が無い画面：${missing.join("・")}`).toEqual([]);
 });
 
-test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作った道で、24 個の本物の道はまだ無い（本体の画面を土台にした ops-plans と knowledge-upload と notices は除く）", () => {
+test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作った道で、21 個の本物の道はまだ無い（本体の画面を土台にした ops-plans と knowledge-upload と notices、本物の道ができた layers と clone-thread と app-setup は除く）", () => {
   expect(isBuilt("/dev/mock/v2")).toBe(true);
   expect(isBuilt("/dev/mock/v2/v2-today")).toBe(true);
   const built = mockEntries()

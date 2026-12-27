@@ -50,6 +50,7 @@ const WORK: readonly string[] = [
   "/settings/company",
   "/settings/template-updates",
   "/settings/credentials",
+  "/settings/app",
   "/workspace/ai",
   "/workspace/ticket-settings",
   "/account",
@@ -61,6 +62,9 @@ const WORK: readonly string[] = [
 const EXEMPT: Readonly<Record<string, string>> = {
   "/tickets/:id": "詳細は本文の形をした専用の棒（NotionDetailSkeleton・K-1482 が形を見る）",
   "/ai/talk": "会話の画面：左の並びと打つ欄を先に出す（棒の箱を持たない）",
+  "/ai/thread": "会話の画面：左の並びと打つ欄を先に出す（棒の箱を持たない・/ai/talk と同じ入れ物・K-2015）",
+  "/workspace/members/groups":
+    "メンバーの頁へ置き換えで送る入口（自分の読み込み中の箱を持たない・着いた先 /members を測る・K-2013）",
   "/ai/chat": "はじめの設定の会話の画面（段の門が先に行き先を決める）",
 };
 const OPS: readonly string[] = [
