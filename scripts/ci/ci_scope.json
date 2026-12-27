@@ -9788,6 +9788,19 @@
   },
   {
    "paths": [
+    "apps/web/features/F12/ops/use-plan-choices.ts",
+    "apps/web/features/F12/ops/ws-dialogs.tsx",
+    "apps/web/features/F12/ops/ws-list-shape.ts",
+    "apps/web/features/F12/ops/ws-list-screen.tsx",
+    "apps/web/features/F12/ops2/notice-write-screen.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k1937-added-plans-shape.test.ts",
+    "apps/web/tests/k/k1937-ops-added-plans.spec.ts"
+   ]
+  },
+  {
+   "paths": [
     "apps/api/src/hooks/test-specs-order.ts",
     "apps/api/src/features/F4/test-spec/**",
     "packages/db/migrations/20261226020000_test_spec_order.sql"
@@ -10427,6 +10440,7 @@
   "apps/api/test/features/contract/k144.d/K-1934.ts": "口の振る舞いの hooks のファイルを動的 import で読む（試験の土台・最初の要求の前に 1 回・運営の口の入口の uuid の行）・K-1934",
   "apps/web/tests/k/k1935-ops-plan-add.spec.ts": "答えの見本 ops-plans-mock.ts・ops-mock.ts・ops-answers.ts を読む（実ブラウザの試験は web の組が流す）・K-1935",
   "apps/web/tests/k/k1936-ops-plan-choices.spec.ts": "答えの見本 ops-mock.ts・ops-ws-mock.ts・ops-ws-answers.ts を読む（実ブラウザの試験は web の組が流す）・K-1936",
+  "apps/web/tests/k/k1937-ops-added-plans.spec.ts": "答えの見本 ops-mock.ts・ops-notices-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-1937",
   "apps/api/test/features/contract/k144.d/K-1945.ts": "葉の hooks のファイルを F3/leaf-hooks.ts の動的 import で読む。読む物と使う試験は data_links で結ぶ・K-1945"
  },
  "web_select": {
