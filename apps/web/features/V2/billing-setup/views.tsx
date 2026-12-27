@@ -1,5 +1,6 @@
 "use client";
 // 支払い方法を登録する（K-2010・billing-setup・/billing-setup）。見た目だけの部品（入力は props だけ・口を呼ばない）。
+//   利用者に見せる字に「Stripe」の名前を書かない（決める人 2026-12-27）。「カードを登録」「カードの登録の画面」と書く。
 //   プランを選び、カードは Stripe の画面で登録する。カード番号はここを通らない。請求書払いなら何もしなくてよい（D-082）。
 //   外枠なしの画面（ログインの外と同じ細い箱）。地の色は画面いっぱいに同じ色（真ん中の列だけ色が違う、を作らない）。進みは棒（Meter）と手順の字。
 //   その場で持つのは「どちらの支払い方法を選んでいるか」だけ（主ボタンの字が変わる）
@@ -74,8 +75,8 @@ function Choose({ lead, phase }: { lead: string; phase: BillingChoose }) {
           className="k-v2-choices"
           onValueChange={(v) => setMethod(v === "invoice" ? "invoice" : "card")}
         >
-          <Radio value="card" description="Stripe の画面で登録します。カード番号は Kaname を通りません">
-            カード（Stripe）
+          <Radio value="card" description="カードの登録の画面で登録します。カード番号は Kaname を通りません">
+            カード
           </Radio>
           <Radio value="invoice" description="毎月の請求書を受け取り、振込で払います。運営が入金を記録します">
             請求書払い
@@ -83,12 +84,12 @@ function Choose({ lead, phase }: { lead: string; phase: BillingChoose }) {
         </RadioGroup>
         <div className="k-v2bs-acts">
           <Button size="lg" icon={card ? <CreditCard size={16} /> : <FileText size={16} />}>
-            {card ? "Stripe で登録する" : "請求書払いにする"}
+            {card ? "カードで登録する" : "請求書払いにする"}
           </Button>
         </div>
         <Note>
           {card
-            ? "Stripe の画面が開きます。戻ってくると、登録の結果がここに出ます。"
+            ? "カードの登録の画面が開きます。戻ってくると、登録の結果がここに出ます。"
             : "カードの登録は要りません。毎月 1 日に請求書が届きます。"}
         </Note>
       </Stack>

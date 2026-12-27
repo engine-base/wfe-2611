@@ -19,9 +19,9 @@ const CHOSEN_LINE = `${planName(CHOSEN)} ${CHOSEN_PRICE} ／月（税別）`;
 
 const BASE = {
   brand: "Kaname ・ ENGINE BASE",
-  lead: "毎月自動で請求・引き落とし。領収書とカードの変更は Stripe の画面でします。カード番号は Kaname を通りません。",
+  lead: "毎月自動で請求・引き落とし。領収書とカードの変更は、支払いの画面でできます。カード番号は Kaname を通りません。",
 } as const;
-const CARD_STEPS = ["プランを選ぶ", "Stripe で登録", "確認"] as const;
+const CARD_STEPS = ["プランを選ぶ", "カードを登録", "確認"] as const;
 const INVOICE_STEPS = ["プランを選ぶ", "請求書払い", "確認"] as const;
 const NEXT = { href: "/setup/bridge", label: "PC をつなぐへ進む" } as const;
 
@@ -54,7 +54,7 @@ export const BILLING_SETUP_DONE: BillingSetupViewProps = {
       { k: "プラン", v: CHOSEN_LINE },
       { k: "支払い方法", v: "カード Visa ···· 4242（有効期限 12/28）" },
       { k: "次の請求", v: "2027/1/1（12/26 からの日割りの分も一緒に）" },
-      { k: "変更・領収書", v: "Stripe の画面（設定 › プランと支払い）" },
+      { k: "変更・領収書", v: "支払いの画面（設定 › プランと支払い）" },
     ],
     next: NEXT,
   },
