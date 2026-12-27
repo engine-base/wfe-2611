@@ -1,50 +1,37 @@
-// 運営：配るもの の、テンプレの中身の見え方（K-2011）。見た目だけ（値は props）。形式に合った形で出す：
-//   請求書＝紙の上に 宛先などの升・内訳の表・小計と消費税と合計／メールの文＝件名と文面／会社モデルの定義＝区切りごとの升／表＝表／スライド＝ 1 枚ずつの紙／
-//   書類・PDF で文だけの物＝文／上げたファイル＝ファイルの名前（下見ではファイルの中は開かない）。
+"use client";
+// 運営：配るもの の、テンプレの実物の見え方（K-2011・決める人 2026-12-27「テンプレは実物」）。見た目だけ（値は props）。元のファイルから読んだ中身を、形式に合った形で出す：
+//   PDF＝ファイルそのものを、ブラウザの PDF の見え方で（紙の形のまま）／メールの文＝件名と文面／会社モデルの定義＝区切りごとの升／表＝表／スライド＝ 1 枚ずつの紙／書類＝段落ごとの文。
+//   メールの文は、できあがりの形の上で直せる（onMail を渡した時だけ：件名と文面の行を押して書く。文字の欄を別に出さない）。
 //   部品は台帳の 1 件と同じ（features/V2/detail.tsx の DetailSection・Facts・Paper）と本体の表（components/k の Table）
-import { FileText } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Table } from "@/components/k";
 import { DetailSection, Facts, Paper } from "@/features/V2/detail";
-import { Inline, Note, Stack, Text } from "@/features/V2/parts";
-import type { InvoiceLine, TemplateBody } from "./template";
+import { Note, Stack, Text } from "@/features/V2/parts";
+import { EditText, linesAfter } from "./item-fields";
+import type { TemplateBody } from "./template";
+import { blobOf, type TemplateFile } from "./template-file";
+import "./ops-catalog.css";
 
-const yen = (n: number): string => `¥${n.toLocaleString("ja-JP")}`;
-/** 消費税の率（見本の請求書は 10%） */
-const TAX = 0.1;
+type MailBody = Extract<TemplateBody, { kind: "mail" }>;
 
-type InvoiceBody = Extract<TemplateBody, { kind: "invoice" }>;
-
-function Invoice({ b }: { b: InvoiceBody }) {
-  const sum = b.lines.reduce((acc, l) => acc + l.qty * l.price, 0);
-  const tax = Math.round(sum * TAX);
+/** PDF の実物：ファイルから一時の道を作り、ブラウザの PDF の見え方にそのまま渡す（道は、画面に出た後で作る。閉じたら捨てる） */
+function PdfFrame({ file }: { file: TemplateFile }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const made = URL.createObjectURL(blobOf(file));
+    setUrl(made);
+    return () => URL.revokeObjectURL(made);
+  }, [file]);
+  if (!url) return <Note>{`${file.name} を開いています…`}</Note>;
   return (
-    <Paper>
-      <Stack>
-        <Text>
-          <b>{b.title}</b>
-        </Text>
-        <Facts items={b.facts} />
-        <Table<InvoiceLine & { id: string }>
-          caption="内訳"
-          columns={[
-            { key: "name", header: "品名", cell: (l) => l.name },
-            { key: "qty", header: "数量", num: true, cell: (l) => l.qty },
-            { key: "price", header: "単価", num: true, cell: (l) => yen(l.price) },
-            { key: "amount", header: "金額", num: true, cell: (l) => yen(l.qty * l.price) },
-          ]}
-          rows={b.lines.map((l, i) => ({ ...l, id: String(i) }))}
-          rowKey={(l) => l.id}
-        />
-        <Facts
-          items={[
-            { k: "小計", v: yen(sum) },
-            { k: "消費税（10%）", v: yen(tax) },
-            { k: "合計（税込）", v: <b>{yen(sum + tax)}</b> },
-          ]}
-        />
-        {b.note ? <Note>{`備考：${b.note}`}</Note> : null}
-      </Stack>
-    </Paper>
+    <object
+      className="k-v2oc-pdf"
+      data={`${url}#toolbar=0&navpanes=0&view=FitH`}
+      type="application/pdf"
+      aria-label={`${file.name} の中身`}
+    >
+      <Note>この画面で PDF を開けない時は、「取り出す」で手元に取り出して開いてください。</Note>
+    </object>
   );
 }
 
@@ -60,26 +47,90 @@ function Sheet({ b }: { b: Extract<TemplateBody, { kind: "sheet" }> }) {
   );
 }
 
-/** テンプレの中身 1 つ（選んだ版の物） */
-export function TemplatePreview({ body }: { body: TemplateBody }) {
-  switch (body.kind) {
-    case "invoice":
-      return <Invoice b={body} />;
-    case "mail":
-      return (
-        <Paper>
-          <Stack>
-            <Facts items={[{ k: "件名", v: body.subject }]} />
-            {body.paragraphs.map((para) => (
-              <Stack key={para} gap="sm">
-                {para.split("\n").map((line) => (
-                  <Text key={line}>{line}</Text>
-                ))}
-              </Stack>
+/** メールの文（読むだけ）：件名と、段落ごとの文面 */
+function Mail({ b }: { b: MailBody }) {
+  return (
+    <Paper>
+      <Stack>
+        <Facts items={[{ k: "件名", v: b.subject }]} />
+        {b.paragraphs.map((para, i) => (
+          <Stack key={`${i}-${para}`} gap="sm">
+            {para.split("\n").map((line, j) => (
+              <Text key={`${j}-${line}`}>{line}</Text>
             ))}
           </Stack>
-        </Paper>
-      );
+        ))}
+      </Stack>
+    </Paper>
+  );
+}
+
+/** メールの文（できあがりの形の上で直す）：件名と文面の行を押して書く。行を空にすると消える・段落の終わりの薄い行に書くと行が増える・いちばん下の薄い行に書くと段落が増える */
+function MailEdit({ b, onMail }: { b: MailBody; onMail: (next: MailBody) => void }) {
+  const setPara = (at: number, lines: string[]): void => {
+    const paragraphs =
+      at >= b.paragraphs.length
+        ? [...b.paragraphs, lines.join("\n")]
+        : b.paragraphs.map((p, i) => (i === at ? lines.join("\n") : p));
+    onMail({ ...b, paragraphs: paragraphs.filter((p) => p !== "") });
+  };
+  return (
+    <Paper>
+      <Stack>
+        <Facts
+          items={[
+            {
+              k: "件名",
+              v: (
+                <EditText
+                  label="件名"
+                  value={b.subject}
+                  placeholder="件名を書く"
+                  onChange={(subject) => onMail({ ...b, subject })}
+                />
+              ),
+            },
+          ]}
+        />
+        {[...b.paragraphs, ""].map((para, i) => {
+          const lines = para === "" ? [] : para.split("\n");
+          const last = i === b.paragraphs.length;
+          return (
+            <Stack key={`${i}-${para}`} gap="sm">
+              {[...lines, ""].map((line, j) => (
+                <Text key={`${j}-${line}`}>
+                  <EditText
+                    label={last ? "新しい段落" : `${i + 1} 段落目の ${j + 1} 行目`}
+                    value={line}
+                    placeholder={last ? "段落を足す（押して書く）" : "行を足す"}
+                    onChange={(text) => setPara(i, linesAfter(lines, j, text))}
+                  />
+                </Text>
+              ))}
+            </Stack>
+          );
+        })}
+      </Stack>
+    </Paper>
+  );
+}
+
+export interface TemplatePreviewProps {
+  /** 元のファイル（PDF は、これをそのまま出す） */
+  file: TemplateFile;
+  /** ファイルから読んだ中身 */
+  body: TemplateBody;
+  /** メールの文を、この形の上で直した時（渡さなければ読むだけ） */
+  onMail?: ((next: MailBody) => void) | undefined;
+}
+
+/** テンプレの実物 1 つ（選んだ版の物） */
+export function TemplatePreview({ file, body, onMail }: TemplatePreviewProps) {
+  switch (body.kind) {
+    case "pdf":
+      return <PdfFrame file={file} />;
+    case "mail":
+      return onMail ? <MailEdit b={body} onMail={onMail} /> : <Mail b={body} />;
     case "model":
       return (
         <Stack>
@@ -102,8 +153,8 @@ export function TemplatePreview({ body }: { body: TemplateBody }) {
                 <Text>
                   <b>{s.title}</b>
                 </Text>
-                {s.points.map((x) => (
-                  <Text key={x}>{`・${x}`}</Text>
+                {s.points.map((x, j) => (
+                  <Text key={`${j}-${x}`}>{`・${x}`}</Text>
                 ))}
               </Stack>
             </Paper>
@@ -117,18 +168,6 @@ export function TemplatePreview({ body }: { body: TemplateBody }) {
             {body.lines.map((line, i) => (
               <Text key={`${i}-${line}`}>{line}</Text>
             ))}
-          </Stack>
-        </Paper>
-      );
-    case "file":
-      return (
-        <Paper>
-          <Stack gap="sm">
-            <Inline>
-              <FileText size={16} aria-hidden="true" />
-              <b>{body.file}</b>
-            </Inline>
-            <Note>上げたファイルです。下見では、ファイルの中は開きません（本番では、この場所に中身が出ます）。</Note>
           </Stack>
         </Paper>
       );

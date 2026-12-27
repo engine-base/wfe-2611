@@ -4,27 +4,26 @@
 //   どのスキルが使うかは、テンプレの側では決めない（決める人 2026-12-27「スキルから選ぶようにする」）：スキルの「使えるテンプレ」で選び、
 //   ここは選ばれた結果（使っているスキルの名前）を出すだけ（出どころは 1 つ：スキルの側の値から作る usedBy）。同じテンプレを、いくつのスキルでも使える。
 //   止める：スキルが 1 つでも使っている間は止められない（先に、スキルの「使えるテンプレ」から外す）。
+//   テンプレは実物（決める人 2026-12-27）：版ごとに元のファイル（請求書なら PDF・メールならメールの文のファイル・表なら表のファイル）を持つ。
+//     自分のAIは、その実物のファイルを見て、同じ形で作る・そのまま使う。画面に出す中身（body）は、ファイルから読んだ物（決まりは template-file.ts）。
 //   作る・直すと下書きの版が頭に入り、「版を出す」で配る（いまの版は配ったまま）。形式「会社モデルの定義」は決定ログ「テンプレ＝会社モデルのスナップショット」から足した
 import type { PlanKey, PlanName } from "./abilities";
 import { FILTER_ALL } from "./hook-filter";
 import { planNamesOf, versionNo } from "./shape";
+import type { TemplateFile } from "./template-file";
 import type { ReleaseDraft } from "./views";
 
 /** テンプレの形式 */
 export type TemplateFormat = "doc" | "mail" | "sheet" | "slide" | "pdf" | "model";
 
-/** 形式ごとの字：名前・その場で書く時の欄の説明・受けるファイルの拡張子 */
-export const TEMPLATE_FORMAT: Record<TemplateFormat, { label: string; hint: string; ext: readonly string[] }> = {
-  doc: { label: "書類", hint: "1 行ずつ、書類の文を書きます", ext: [".docx", ".md"] },
-  mail: { label: "メールの文", hint: "段落の間は 1 行あけます", ext: [".txt", ".md"] },
-  sheet: { label: "表", hint: "1 行目が見出し。列は「,」で区切ります", ext: [".xlsx", ".csv"] },
-  slide: { label: "スライド", hint: "1 枚ごとに題を 1 行、その下に「・」で始まる行で中身を書きます", ext: [".pptx"] },
-  pdf: { label: "PDF", hint: "1 行ずつ、紙に出す文を書きます", ext: [".pdf"] },
-  model: {
-    label: "会社モデルの定義",
-    hint: "区切りの名前を「■」で始まる行に、その下に「項目：値」を 1 行ずつ書きます",
-    ext: [".json"],
-  },
+/** 形式ごとの字：名前・受けるファイルの拡張子（上げたファイルの拡張子から、形式を自動で入れる） */
+export const TEMPLATE_FORMAT: Record<TemplateFormat, { label: string; ext: readonly string[] }> = {
+  doc: { label: "書類", ext: [".docx", ".md"] },
+  mail: { label: "メールの文", ext: [".txt", ".eml"] },
+  sheet: { label: "表", ext: [".xlsx", ".csv"] },
+  slide: { label: "スライド", ext: [".pptx"] },
+  pdf: { label: "PDF", ext: [".pdf"] },
+  model: { label: "会社モデルの定義", ext: [".json"] },
 };
 export const TEMPLATE_FORMAT_ORDER: readonly TemplateFormat[] = ["doc", "mail", "sheet", "slide", "pdf", "model"];
 
@@ -32,26 +31,24 @@ export interface TemplateKV {
   k: string;
   v: string;
 }
-export interface InvoiceLine {
-  name: string;
-  qty: number;
-  price: number;
-}
-/** テンプレの中身（形式に合った見せ方をする）。〔 〕の中は、スキルが実行の時に入れる所 */
+/** テンプレの中身の見え方（元のファイルから読んだ物。形式に合った見せ方をする）。〔 〕の中は、スキルが実行の時に入れる所。
+ *  pdf＝ファイルそのものを、ブラウザの PDF の見え方で出す（中の字は読まない） */
 export type TemplateBody =
-  | { kind: "invoice"; title: string; facts: readonly TemplateKV[]; lines: readonly InvoiceLine[]; note: string }
+  | { kind: "pdf" }
   | { kind: "mail"; subject: string; paragraphs: readonly string[] }
   | { kind: "model"; sections: readonly { title: string; items: readonly TemplateKV[] }[] }
   | { kind: "sheet"; head: readonly string[]; rows: readonly (readonly string[])[] }
   | { kind: "slides"; slides: readonly { title: string; points: readonly string[] }[] }
-  | { kind: "text"; lines: readonly string[] }
-  | { kind: "file"; file: string };
+  | { kind: "text"; lines: readonly string[] };
 
 /** テンプレの版 1 つ。v＝「v3」・at＝配った日（下書きは作った日）・note＝この版で変えた事 */
 export interface TemplateVersion {
   v: string;
   at: string;
   note: string;
+  /** 元のファイル（実物）。取り出せる */
+  file: TemplateFile;
+  /** ファイルから読んだ中身（実物の見え方） */
   body: TemplateBody;
   /** まだ配っていない下書きの版（頭の 1 つだけが持てる） */
   draft?: boolean;
@@ -126,7 +123,9 @@ export function releasedTemplate(before: CatalogTemplate, today: string): Catalo
   if (draft) {
     return {
       ...t,
-      versions: t.versions.map((v) => (v === draft ? { v: v.v, at: today, note: v.note, body: v.body } : v)),
+      versions: t.versions.map((v) =>
+        v === draft ? { v: v.v, at: today, note: v.note, file: v.file, body: v.body } : v,
+      ),
     };
   }
   const now = currentOf(t);
@@ -134,7 +133,7 @@ export function releasedTemplate(before: CatalogTemplate, today: string): Catalo
   return {
     ...t,
     versions: [
-      { v: nextV(t), at: today, note: "中身は前の版のまま、新しい版として配った", body: now.body },
+      { v: nextV(t), at: today, note: "中身は前の版のまま、新しい版として配った", file: now.file, body: now.body },
       ...t.versions,
     ],
   };
@@ -147,7 +146,14 @@ export type TemplatePatch = Partial<Pick<CatalogTemplate, "name" | "plans">>;
 export function touchedTemplate(t: CatalogTemplate, patch: TemplatePatch, today: string): CatalogTemplate {
   const now = currentOf(t);
   if (draftOf(t) || !now) return { ...t, ...patch };
-  const draft: TemplateVersion = { v: nextV(t), at: today, note: "項目を直した", body: now.body, draft: true };
+  const draft: TemplateVersion = {
+    v: nextV(t),
+    at: today,
+    note: "項目を直した",
+    file: now.file,
+    body: now.body,
+    draft: true,
+  };
   return { ...t, ...patch, versions: [draft, ...t.versions] };
 }
 
@@ -187,194 +193,73 @@ export function filterTemplates(
 
 // ---- 作る・直す の小窓 ----
 
-/** 入れ方：file＝ファイルを上げる／write＝その場で書く */
-export type TemplateHow = "file" | "write";
-
-/** 「テンプレを作る」「直す」の小窓に入れてある値 */
+/** 「テンプレを作る」「直す」の小窓に入れてある値。
+ *  入れ方は「ファイルを上げる」が主（上げた物が、その場で実物の形で見える）。メールの文だけは、できあがりの形の上で直せる（write） */
 export interface TemplateForm {
   /** 直しているテンプレの id（作る時は null） */
   id: string | null;
   name: string;
+  /** 形式（上げたファイルの拡張子から自動で入る。同じ拡張子を受ける形式が 2 つ在る時だけ、選び直せる） */
   format: TemplateFormat;
-  how: TemplateHow;
-  /** 上げたファイルの名前（選んでいなければ空） */
-  file: string;
-  /** 中身の頭の 1 行（メールの文＝件名／請求書＝備考。ほかは使わない） */
-  head: string;
-  /** 中身の文（形式ごとの書き方は TEMPLATE_FORMAT の hint） */
-  text: string;
+  /** 上げたファイル（まだ無ければ null）。メールの文をここで直している時は、直した文から作り直したファイル */
+  file: TemplateFile | null;
+  /** ファイルから読めた中身（できあがりの形で見せる） */
+  body: TemplateBody | null;
+  /** ファイルを読んでいる間 */
+  reading?: boolean;
+  /** メールの文を、できあがりの形の上で直している（ファイルなしで書き始めた・メールの文のテンプレを直している） */
+  write?: boolean;
   /** 直す時：この版で変えた事 */
   note: string;
   plans: readonly PlanKey[];
-  /** 直す時：元の中身の種類（請求書の形のまま直す時に使う） */
-  base?: TemplateBody;
 }
-export type TemplateFormErrors = Partial<Record<"name" | "file" | "head" | "text" | "note" | "plans", string>>;
+export type TemplateFormErrors = Partial<Record<"name" | "file" | "note" | "plans", string>>;
 
-const linesOf = (text: string): string[] =>
-  text
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l !== "");
-const cells = (line: string): string[] => line.split(",").map((c) => c.trim());
-
-/** 中身 → 小窓の欄の字（頭の 1 行と文） */
-export function draftOfBody(b: TemplateBody): { head: string; text: string } {
-  switch (b.kind) {
-    case "invoice":
-      return { head: b.note, text: b.lines.map((l) => `${l.name}, ${l.qty}, ${l.price}`).join("\n") };
-    case "mail":
-      return { head: b.subject, text: b.paragraphs.join("\n\n") };
-    case "model":
-      return {
-        head: "",
-        text: b.sections.map((s) => [`■${s.title}`, ...s.items.map((i) => `${i.k}：${i.v}`)].join("\n")).join("\n"),
-      };
-    case "sheet":
-      return { head: "", text: [b.head, ...b.rows].map((r) => r.join(", ")).join("\n") };
-    case "slides":
-      return { head: "", text: b.slides.map((s) => [s.title, ...s.points.map((x) => `・${x}`)].join("\n")).join("\n") };
-    case "text":
-      return { head: "", text: b.lines.join("\n") };
-    case "file":
-      return { head: "", text: "" };
-  }
-}
-
-/** その場で書く時の、中身の種類（直す時は元の種類のまま・作る時は形式から決める） */
-function writeKind(f: TemplateForm): Exclude<TemplateBody["kind"], "file"> {
-  if (f.base && f.base.kind !== "file") return f.base.kind;
-  const byFormat: Record<TemplateFormat, Exclude<TemplateBody["kind"], "file" | "invoice">> = {
-    doc: "text",
-    mail: "mail",
-    sheet: "sheet",
-    slide: "slides",
-    pdf: "text",
-    model: "model",
-  };
-  return byFormat[f.format];
-}
-
-/** 頭の 1 行の欄の名前（その欄を使わない中身なら無い） */
-export function headLabel(f: TemplateForm): string | undefined {
-  if (f.how === "file") return undefined;
-  const kind = writeKind(f);
-  return kind === "mail" ? "件名" : kind === "invoice" ? "備考" : undefined;
-}
-/** 中身の欄の名前と書き方 */
-export function textLabel(f: TemplateForm): { label: string; hint: string } {
-  return writeKind(f) === "invoice"
-    ? { label: "内訳", hint: "1 行に 1 つ：品名, 数量, 単価" }
-    : { label: "中身", hint: TEMPLATE_FORMAT[f.format].hint };
-}
-
-/** 小窓の値 → 中身 */
-export function bodyOfForm(f: TemplateForm): TemplateBody {
-  if (f.how === "file") return { kind: "file", file: f.file };
-  const rows = linesOf(f.text);
-  const kind = writeKind(f);
-  if (kind === "invoice") {
-    const base = f.base?.kind === "invoice" ? f.base : undefined;
-    return {
-      kind,
-      title: base?.title ?? "請求書",
-      facts: base?.facts ?? [],
-      lines: rows.map((r) => {
-        const [name = "", qty = "", price = ""] = cells(r);
-        return { name, qty: Number(qty) || 0, price: Number(price) || 0 };
-      }),
-      note: f.head.trim(),
-    };
-  }
-  if (kind === "mail") {
-    const paragraphs = f.text
-      .split(/\n\s*\n/)
-      .map((p) => p.trim())
-      .filter((p) => p !== "");
-    return { kind, subject: f.head.trim(), paragraphs };
-  }
-  if (kind === "sheet") return { kind, head: cells(rows[0] ?? ""), rows: rows.slice(1).map(cells) };
-  if (kind === "slides") {
-    const slides = rows.reduce<{ title: string; points: string[] }[]>((acc, r) => {
-      const last = acc[acc.length - 1];
-      if (r.startsWith("・") && last) return [...acc.slice(0, -1), { ...last, points: [...last.points, r.slice(1)] }];
-      return [...acc, { title: r, points: [] }];
-    }, []);
-    return { kind, slides };
-  }
-  if (kind === "model") {
-    const sections = rows.reduce<{ title: string; items: TemplateKV[] }[]>((acc, r) => {
-      const last = acc[acc.length - 1];
-      if (r.startsWith("■") || !last) return [...acc, { title: r.replace(/^■/, ""), items: [] }];
-      const at = r.indexOf("：");
-      const item = at < 0 ? { k: r, v: "" } : { k: r.slice(0, at), v: r.slice(at + 1) };
-      return [...acc.slice(0, -1), { ...last, items: [...last.items, item] }];
-    }, []);
-    return { kind, sections };
-  }
-  return { kind, lines: rows };
-}
-
-/** 何も入れていない「テンプレを作る」の小窓（配るプランは全部に印） */
+/** 何も入れていない「テンプレを作る」の小窓（配るプランは全部に印。形式はファイルを上げると入る） */
 export function blankTemplateForm(defs: readonly PlanName[]): TemplateForm {
-  return {
-    id: null,
-    name: "",
-    format: "doc",
-    how: "write",
-    file: "",
-    head: "",
-    text: "",
-    note: "",
-    plans: defs.map((d) => d.key),
-  };
+  return { id: null, name: "", format: "pdf", file: null, body: null, note: "", plans: defs.map((d) => d.key) };
 }
 
-/** テンプレ → 「直す」の小窓に入れてある値（いちばん新しい版の中身から始める） */
+/** テンプレ → 「直す」の小窓に入れてある値（いちばん新しい版の実物から始める） */
 export function formOfTemplate(t: CatalogTemplate): TemplateForm {
   const top = t.versions[0];
-  const body: TemplateBody = top?.body ?? { kind: "text", lines: [] };
   return {
     id: t.id,
     name: t.name,
     format: t.format,
-    how: body.kind === "file" ? "file" : "write",
-    file: body.kind === "file" ? body.file : "",
-    ...draftOfBody(body),
+    file: top?.file ?? null,
+    body: top?.body ?? null,
+    ...(t.format === "mail" ? { write: true } : {}),
     note: "",
     plans: t.plans,
-    base: body,
   };
 }
-
-/** 選んだファイルが、その形式で受ける拡張子か */
-export const fileFits = (format: TemplateFormat, file: string): boolean =>
-  TEMPLATE_FORMAT[format].ext.some((e) => file.toLowerCase().endsWith(e));
 
 /** 小窓の誤り。names＝ほかのテンプレの名前 */
 export function templateFormErrors(f: TemplateForm, names: readonly string[]): TemplateFormErrors {
   const name = f.name.trim();
-  const head = headLabel(f);
-  const exts = TEMPLATE_FORMAT[f.format].ext.join("・");
+  const mail = f.body?.kind === "mail" ? f.body : undefined;
   return {
     ...(name === ""
       ? { name: "名前を入れてください" }
       : names.includes(name)
         ? { name: "同じ名前のテンプレがもう在ります。別の名前にしてください" }
         : {}),
-    ...(f.how === "file" && f.file === "" ? { file: "ファイルを選んでください" } : {}),
-    ...(f.how === "file" && f.file !== "" && !fileFits(f.format, f.file)
-      ? { file: `${f.file} は、この形式で受けるファイル（${exts}）ではありません` }
-      : {}),
-    ...(head === "件名" && f.head.trim() === "" ? { head: "件名を入れてください" } : {}),
-    ...(f.how === "write" && linesOf(f.text).length === 0 ? { text: "中身を入れてください" } : {}),
+    ...(!f.file || !f.body
+      ? { file: "テンプレのファイルを上げてください" }
+      : mail && mail.subject.trim() === ""
+        ? { file: "件名を入れてください" }
+        : mail && mail.paragraphs.length === 0
+          ? { file: "文面を 1 行以上入れてください" }
+          : {}),
     ...(f.id !== null && f.note.trim() === "" ? { note: "この版で変えた事を入れてください" } : {}),
     ...(f.plans.length === 0 ? { plans: "配るプランを 1 つ以上選んでください" } : {}),
   };
 }
 
-/** 作る小窓の値 → テンプレの下書きの行（版は v1 の下書き） */
-export function templateOfForm(f: TemplateForm, id: string, today: string): CatalogTemplate {
+/** 作る小窓の値 → テンプレの下書きの行（版は v1 の下書き）。ファイルがまだ無ければ作らない（null） */
+export function templateOfForm(f: TemplateForm, id: string, today: string): CatalogTemplate | null {
+  if (!f.file || !f.body) return null;
   return {
     id,
     name: f.name.trim(),
@@ -382,14 +267,29 @@ export function templateOfForm(f: TemplateForm, id: string, today: string): Cata
     plans: f.plans,
     using: 0,
     versions: [
-      { v: "v1", at: today, note: `まだ配っていない。${today} に作り始めた`, body: bodyOfForm(f), draft: true },
+      {
+        v: "v1",
+        at: today,
+        note: `まだ配っていない。${today} に ${f.file.name} を上げた`,
+        file: f.file,
+        body: f.body,
+        draft: true,
+      },
     ],
   };
 }
 
-/** 直す小窓の値 → 直した後のテンプレ：名前・配るプランが替わり、中身は下書きの版として頭に入る（下書きがもう在れば置き換える） */
+/** 直す小窓の値 → 直した後のテンプレ：名前・配るプランが替わり、差し替えたファイルは下書きの版として頭に入る（下書きがもう在れば置き換える） */
 export function editedTemplate(t: CatalogTemplate, f: TemplateForm, today: string): CatalogTemplate {
-  const draft: TemplateVersion = { v: nextV(t), at: today, note: f.note.trim(), body: bodyOfForm(f), draft: true };
+  if (!f.file || !f.body) return t;
+  const draft: TemplateVersion = {
+    v: nextV(t),
+    at: today,
+    note: f.note.trim(),
+    file: f.file,
+    body: f.body,
+    draft: true,
+  };
   return {
     ...t,
     name: f.name.trim(),

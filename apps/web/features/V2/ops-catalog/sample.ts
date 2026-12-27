@@ -16,6 +16,8 @@ import type { OpsCatalogHostSamples } from "./host";
 import { OUTWARD_CAUTION, editedAbility, editedHook } from "./shape";
 import { TAG_MANAGE_OPEN, TAG_NEW, tagNameError } from "./tags";
 import { TEMPLATE_FILTER_NONE, blankTemplateForm, formOfTemplate } from "./template";
+import { TEMPLATE_EXT, mailFile } from "./template-file";
+import { INVOICE_V3_PDF } from "./template-files";
 import { TEMPLATES } from "./template-sample";
 import { UPLOAD_PICK, abilityOfRead, type UploadRead } from "./upload";
 
@@ -534,6 +536,13 @@ export const OPS_CATALOG_ABILITY_NEW: OpsCatalogViewProps = {
 export const OPS_CATALOG_ABILITY_STOP: OpsCatalogViewProps = { ...OPS_CATALOG, stopAsk: "mail-send" };
 
 const TEMPLATE_TAB: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "templates" };
+/** メールの文をここで書いている途中の見本（件名と 1 段落） */
+const NEW_MAIL = {
+  kind: "mail" as const,
+  subject: "〔相手の会社名〕様 本日のお礼",
+  paragraphs: ["〔相手の担当者名〕様\n本日はお時間をいただき、ありがとうございました。"],
+};
+const NEW_MAIL_FILE = mailFile("お礼のメール.txt", NEW_MAIL);
 /** テンプレの 1 行を開いた：請求書（PDF）の実物の見た目 */
 export const OPS_CATALOG_TEMPLATE_OPEN: OpsCatalogViewProps = { ...TEMPLATE_TAB, openTemplate: "t1" };
 /** 前の版に切り替えた：請求書の v2 */
@@ -553,16 +562,51 @@ export const OPS_CATALOG_TEMPLATE_FORMAT: OpsCatalogViewProps = {
   ...TEMPLATE_TAB,
   templateFilter: { ...TEMPLATE_FILTER_NONE, format: "mail" },
 };
-/** 「テンプレを作る」の小窓（何も入れていない・形式は書類・その場で書く） */
+/** 「テンプレを作る」の小窓（何も入れていない：名前・ファイルを上げる所・配るプラン。「中身」の文字の欄は無い） */
 export const OPS_CATALOG_TEMPLATE_NEW: OpsCatalogViewProps = {
   ...TEMPLATE_TAB,
   templateForm: blankTemplateForm(PLANS),
 };
-/** 開いた所から「直す」を押した：アプローチ文の件名と文面が入った小窓 */
+/** ファイルを上げた後：形式（PDF）が自動で入り、上げた請求書が実物の形で見える（名前は、ファイルの名前から入る） */
+export const OPS_CATALOG_TEMPLATE_NEW_FILE: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  templateForm: {
+    ...blankTemplateForm(PLANS),
+    name: "invoice-v3",
+    format: "pdf",
+    file: INVOICE_V3_PDF,
+    body: { kind: "pdf" },
+  },
+};
+/** 「ファイルなしで、メールの文をここで書く」：できあがりの形（件名と文面）の上で、押して書く */
+export const OPS_CATALOG_TEMPLATE_NEW_MAIL: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  templateForm: {
+    ...blankTemplateForm(PLANS),
+    name: "お礼のメール",
+    format: "mail",
+    write: true,
+    file: NEW_MAIL_FILE,
+    body: NEW_MAIL,
+  },
+};
+/** 受けない形式のファイルを選んだ（欄の下に訳） */
+export const OPS_CATALOG_TEMPLATE_NEW_BAD: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  templateForm: blankTemplateForm(PLANS),
+  templateErrors: { file: `見積の控え.png は、テンプレで受けるファイル（${TEMPLATE_EXT.join("・")}）ではありません` },
+};
+/** 開いた所から「中身を直す」を押した：アプローチ文（メールの文）は、できあがりの形の上で件名と文面を直す */
 export const OPS_CATALOG_TEMPLATE_EDIT: OpsCatalogViewProps = {
   ...TEMPLATE_TAB,
   openTemplate: "t2",
   templateForm: TEMPLATES.slice(1, 2).map(formOfTemplate)[0] ?? null,
+};
+/** 開いた所から「中身を直す」を押した：請求書（PDF）は、ファイルを差し替える（いまの実物が見えている） */
+export const OPS_CATALOG_TEMPLATE_EDIT_FILE: OpsCatalogViewProps = {
+  ...TEMPLATE_TAB,
+  openTemplate: "t1",
+  templateForm: TEMPLATES.slice(0, 1).map(formOfTemplate)[0] ?? null,
 };
 /** 開いた所から「止める」を押した：請求書はスキル「請求書を作る」が使っているので、止められない訳が出る */
 export const OPS_CATALOG_TEMPLATE_STOP_USED: OpsCatalogViewProps = {

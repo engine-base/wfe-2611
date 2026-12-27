@@ -16,6 +16,8 @@ import { OPS_CATALOG_TEMPLATE_EDIT, OPS_CATALOG_TEMPLATE_FORMAT, OPS_CATALOG_TEM
 import { OPS_CATALOG_TEMPLATE_MODEL, OPS_CATALOG_TEMPLATE_NEW, OPS_CATALOG_TEMPLATE_OLD } from "./sample";
 import { OPS_CATALOG_TEMPLATE_OPEN, OPS_CATALOG_TEMPLATE_RELEASE } from "./sample";
 import { OPS_CATALOG_TEMPLATE_STOP, OPS_CATALOG_TEMPLATE_STOP_USED } from "./sample";
+import { OPS_CATALOG_TEMPLATE_EDIT_FILE, OPS_CATALOG_TEMPLATE_NEW_BAD } from "./sample";
+import { OPS_CATALOG_TEMPLATE_NEW_FILE, OPS_CATALOG_TEMPLATE_NEW_MAIL } from "./sample";
 import { OpsCatalogHost } from "./host";
 import type { OpsCatalogViewProps } from "./views";
 
@@ -87,33 +89,65 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "templates",
-      "テンプレ：3 行（形式の列＝PDF・メールの文・会社モデルの定義。列「使っているスキル」＝スキルの側で選ばれた結果：請求書を作る・メールを送る・会社モデルは「—」。配るプランと形式の札で絞れる。行を押すと、チケットの詳細と同じ形で中身が開く）",
+      "テンプレ：3 行（どれも実物のファイルを持つ。形式の列＝PDF・メールの文・会社モデルの定義。列「使っているスキル」＝スキルの側で選ばれた結果：請求書を作る・メールを送る・会社モデルは「—」。配るプランと形式の札で絞れる。行を押すと、チケットの詳細と同じ形で中身が開く）",
       { ...OPS_CATALOG, tab: "templates" },
     ),
     state("templates-format", "テンプレ：形式の札で絞った（メールの文だけ 1 行）", OPS_CATALOG_TEMPLATE_FORMAT),
     state(
       "template-open",
-      "テンプレの 1 行を開いた（請求書：本体のチケットの詳細と同じ形の右の窓。項目の行＝形式・使っているスキル（見せるだけ：請求書を作る）・版・配るプラン・使っているワークスペース、本文の所に請求書の形、その下に版の履歴）",
+      "テンプレの 1 行を開いた（請求書：本体のチケットの詳細と同じ形の右の窓。項目の行＝形式・使っているスキル（見せるだけ：請求書を作る）・版・配るプラン・使っているワークスペース・元のファイル＝名前と大きさと「取り出す」、本文の所に請求書の PDF の実物、その下に版の履歴）",
       OPS_CATALOG_TEMPLATE_OPEN,
     ),
     state(
       "template-page",
-      "テンプレの中身を頁で開いた（請求書：左に項目の行と請求書の形、右のパネルに 版の履歴＝前の版と今の版の切り替え。上の帯のパンくずは「配るもの › 請求書」）",
+      "テンプレの中身を頁で開いた（請求書：左に項目の行と請求書の PDF の実物、右のパネルに 版の履歴＝前の版と今の版の切り替え。上の帯のパンくずは「配るもの › 請求書」）",
       OPS_CATALOG_TEMPLATE_PAGE,
     ),
-    state("template-old", "テンプレの前の版に切り替えた（請求書の v2）", OPS_CATALOG_TEMPLATE_OLD),
-    state("template-mail", "メールの文のテンプレを開いた（アプローチ文：件名と文面）", OPS_CATALOG_TEMPLATE_MAIL),
+    state(
+      "template-old",
+      "テンプレの前の版に切り替えた（請求書の v2：その版の実物とファイルに替わる）",
+      OPS_CATALOG_TEMPLATE_OLD,
+    ),
+    state(
+      "template-mail",
+      "メールの文のテンプレを開いた（アプローチ文：元のファイル approach-v2.txt から読んだ件名と文面）",
+      OPS_CATALOG_TEMPLATE_MAIL,
+    ),
     state(
       "template-model",
-      "会社モデルの定義のテンプレを開いた（受託開発（一人社長）：目標・台帳の形・スキル・組織。使っているスキルは「—」と、スキルの書式ではない訳）",
+      "会社モデルの定義のテンプレを開いた（受託開発（一人社長）：元のファイル company-model-dev-v4.json から読んだ 目標・台帳の形・スキル・組織。使っているスキルは「—」と、スキルの書式ではない訳）",
       OPS_CATALOG_TEMPLATE_MODEL,
     ),
     state(
       "template-new",
-      "「テンプレを作る」の小窓（名前・形式・入れ方・中身・配るプラン。どのスキルで使うかの欄は無い：スキルの側で選ぶ）",
+      "「テンプレを作る」の小窓（名前・ファイルを上げる所・配るプラン。「中身」の文字の欄は無い。どのスキルで使うかの欄も無い：スキルの側で選ぶ）",
       OPS_CATALOG_TEMPLATE_NEW,
     ),
-    state("template-edit", "開いた所から「中身を直す」の小窓（アプローチ文の件名と文面）", OPS_CATALOG_TEMPLATE_EDIT),
+    state(
+      "template-new-file",
+      "テンプレを作る：ファイルを上げた後（請求書の PDF：形式が自動で入り、上げた実物が紙の形のまま見える。名前はファイルの名前から入る）",
+      OPS_CATALOG_TEMPLATE_NEW_FILE,
+    ),
+    state(
+      "template-new-mail",
+      "テンプレを作る：「ファイルなしで、メールの文をここで書く」（できあがりの形の上で、件名と文面を押して書く）",
+      OPS_CATALOG_TEMPLATE_NEW_MAIL,
+    ),
+    state(
+      "template-new-bad",
+      "テンプレを作る：受けない形式のファイルを選んだ（欄の下に訳）",
+      OPS_CATALOG_TEMPLATE_NEW_BAD,
+    ),
+    state(
+      "template-edit",
+      "開いた所から「中身を直す」の小窓（アプローチ文：メールの文は、できあがりの形の上で件名と文面を直す）",
+      OPS_CATALOG_TEMPLATE_EDIT,
+    ),
+    state(
+      "template-edit-file",
+      "開いた所から「中身を直す」の小窓（請求書：いまの実物が見え、ファイルを差し替える）",
+      OPS_CATALOG_TEMPLATE_EDIT_FILE,
+    ),
     state("template-release", "開いた所から「版を出す」の確かめ（請求書 v3 → v4）", OPS_CATALOG_TEMPLATE_RELEASE),
     state(
       "template-stop-used",

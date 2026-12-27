@@ -12,7 +12,8 @@
 //   頭のボタンと行の操作は、押すと小窓が開き、決めると表の行が替わる（値と小窓は入れ物 host.tsx が持つ・ここは描くだけ）。
 //   どのスキルがどのテンプレを使えるかは、スキルの側で決める（決める人 2026-12-27「スキルから選ぶようにする」：スキルの中身と作る所の「使えるテンプレ」template-pick.tsx）。
 //     テンプレの一覧の列と中身の項目の行「使っているスキル」は、その結果を出すだけ。スキルが使っている間は、テンプレを止められない。
-//   テンプレは形式（書類・メールの文・表・スライド・PDF など）を持ち、行を押すと 1 件の中身の本文の所に実物の見た目が出る。そこから「中身を直す」「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx）。
+//   テンプレは実物のファイル（決める人 2026-12-27）：形式（書類・メールの文・表・スライド・PDF など）は上げたファイルから自動で入り、行を押すと 1 件の中身の本文の所に実物が出る（PDF は紙の形のまま）。
+//     元のファイルの名前・大きさ・「取り出す」も中身に在る。そこから「中身を直す」（ファイルの差し替え）「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx・template-file.ts）。
 //   スキルは「スキルをアップロード」でも入れられる（upload.tsx）。
 //   くり返すチケットのひな形は置かない（決める人 2026-12-27：くり返すか・いつくり返すかは、チケットの詳細の中で決める）。
 //   タブは 3 つ（スキル・フック・テンプレ）。目標スキルのタブは置かない（決める人 2026-12-27「目標スキルとスキルを別々にする必要はない」）：
@@ -131,6 +132,10 @@ export interface CatalogDialogProps {
   /** 開いたテンプレの中身でその場で直した（直した欄だけを受ける） */
   onTemplatePatch?: (id: string, patch: TemplatePatch) => void;
   onTemplateFormChange?: (next: TemplateForm) => void;
+  /** 小窓でファイルを選んだ（入れ物が読んで、形式と実物の見え方を入れる） */
+  onTemplateFile?: (file: File) => void;
+  /** 小窓で「ファイルなしで、メールの文をここで書く」を押した */
+  onTemplateWrite?: () => void;
   onTemplateFormSave?: () => void;
   onTemplateFormClose?: () => void;
   /** 状態の入口だけが使う：版を配る確かめを開いているテンプレの id */
@@ -343,6 +348,8 @@ function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
           errors={p.templateErrors}
           plans={p.plans}
           onChange={p.onTemplateFormChange}
+          onFile={p.onTemplateFile}
+          onWrite={p.onTemplateWrite}
           onSave={p.onTemplateFormSave}
           onClose={p.onTemplateFormClose}
         />
