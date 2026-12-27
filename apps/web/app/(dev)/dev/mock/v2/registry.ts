@@ -1,4 +1,4 @@
-// 26 個の画面の下絵の入口（K-2000）。画面ごとの中身は features/V2/<画面>/mock.tsx の SCREEN（葉 K-2001〜K-2012 が持つ）。
+// 25 個の画面の下絵の入口（K-2000）。画面ごとの中身は features/V2/<画面>/mock.tsx の SCREEN（葉 K-2001〜K-2012 が持つ）。
 import type { V2Screen } from "@/features/V2/types";
 import { SCREEN as S_ACCOUNT_CLOSE } from "@/features/V2/account-close/mock";
 import { SCREEN as S_APP_SETUP } from "@/features/V2/app-setup/mock";
@@ -17,7 +17,6 @@ import { SCREEN as S_MY_PROGRESS } from "@/features/V2/my-progress/mock";
 import { SCREEN as S_OPS_AUDIT } from "@/features/V2/ops-audit/mock";
 import { SCREEN as S_OPS_CATALOG } from "@/features/V2/ops-catalog/mock";
 import { SCREEN as S_OPS_LLM } from "@/features/V2/ops-llm/mock";
-import { SCREEN as S_OPS_SERVICES } from "@/features/V2/ops-services/mock";
 import { SCREEN as S_RECORD_DETAIL } from "@/features/V2/record-detail/mock";
 import { SCREEN as S_RECORDS } from "@/features/V2/records/mock";
 import { SCREEN as S_REVIEW } from "@/features/V2/review/mock";
@@ -50,6 +49,5 @@ export const SCREENS: Readonly<Record<string, V2Screen>> = {
   "billing-setup": S_BILLING_SETUP,
   "ops-audit": S_OPS_AUDIT,
   "ops-catalog": S_OPS_CATALOG,
-  "ops-services": S_OPS_SERVICES,
   "ops-llm": S_OPS_LLM,
 };

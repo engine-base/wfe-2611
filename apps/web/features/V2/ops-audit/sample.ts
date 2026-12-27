@@ -27,7 +27,7 @@ const LOGS: readonly AuditLogRow[] = [
     at: "12/22 11:00",
     who: "高本 聖斗",
     place: ALL,
-    what: "サービス台帳に 3 サービスを足した",
+    what: "フック「規約で禁止のサービスは実行させない」を足した",
     reason: "規約が変わったサービスが 3 つあった",
   },
   {

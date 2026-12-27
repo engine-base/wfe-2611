@@ -14,7 +14,6 @@ import {
   ClipboardList,
   FileText,
   LayoutList,
-  Library,
   ListChecks,
   Route,
   Settings,
@@ -164,7 +163,6 @@ export function V2IndexLink() {
 }
 
 const OPS_ICONS: Record<string, LucideIcon> = {
-  "ops-services": Library,
   "ops-audit": ClipboardList,
   "ops-llm": Route,
   "ops-disclosure": FileText,
