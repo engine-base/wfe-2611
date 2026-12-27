@@ -1,9 +1,8 @@
 // グループ（メンバーの中）の画面（K-2008）。専用の画面は持たず、メンバーの画面の上に小窓が開く（D-128.47）。
 //   メンバーの画面と小窓は、もう在る本物の部品（features/F10/members・前の段の下絵 f10 の gr-*）をそのまま使う。ここは並べるだけ。
 //   後ろの頁は、ほかの「ワークスペースの管理」の下絵と同じ作り：題と、その横の「何をする所か」の 1 行 → 本文。
-//   今の本番の会社の帯（ENGINE BASE／ワークスペースの管理）と頁の中の第 2 ナビは置かない
-//   （下見では「ワークスペースの管理」の中の入口が左のメニューに並ぶので、頁の中にもう 1 本置くと、いまの場所の印が 2 か所で食い違う）
-import { ErrorState, PAGE_ERROR, PageBody } from "@/components/k";
+//   会社の帯（ENGINE BASE／ワークスペースの管理）と管理の中のメニューは、下見の外枠（管理の枠）が出す。頁の中には置かない
+import { ErrorState, PAGE_ERROR } from "@/components/k";
 import "@/components/k/me-sub.css";
 import { GroupDialog } from "@/features/F10/members/group-dialogs";
 import { LayersDialog } from "@/features/F10/members/group-dialogs";
@@ -60,11 +59,11 @@ export function LayersView({ groups, open, dialog }: LayersViewProps) {
   );
 }
 
-/** グループを作る・直す権限が無い人（メンバー・閲覧のみ）が道を直に開いたとき */
+/** グループを作る・直す権限が無い人（メンバー・閲覧のみ）が道を直に開いたとき。外の箱は本体の管理の頁の「権限なし」と同じ（features/F10/ws/audit-screen.tsx） */
 export function LayersNoAccessView({ onAsk }: { onAsk?: () => void }) {
   return (
-    <PageBody>
+    <section className="k-root k-page k-me-page k-inv-page" aria-label="グループ">
       <ErrorState code={PAGE_ERROR.forbidden} heading={1} acts={[onAsk ?? idle, "/tickets"]} />
-    </PageBody>
+    </section>
   );
 }
