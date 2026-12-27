@@ -366,7 +366,7 @@ test("K2015-UI-017 PC がまだ × AI が止まっている：PC をつなぐ案
     "href",
     "/setup/bridge",
   );
-  await expect(composerOf(page)).toBeDisabled();
+  await expectDisabled(composerOf(page));
   await expect(composerOf(page)).toHaveAttribute("placeholder", "PC をつなぐと話せます");
 });
 
@@ -511,7 +511,7 @@ test("K2015-UI-025 スレッドが止まった（PC が閉じている）：赤�
   });
   await openThread(page, threadPath());
   await expect(chat(page).locator(".k-callout").filter({ hasText: "AI が止まりました" })).toHaveCount(1);
-  await expect(composerOf(page)).toBeDisabled();
+  await expectDisabled(composerOf(page));
   await expect(composerOf(page)).toHaveAttribute("placeholder", "PC を開くと話せます");
 });
 
@@ -555,7 +555,7 @@ for (const [label, path, o] of [
     await expect(chat(page)).not.toContainText("つなぐまでは話せません");
     await expect(stoppedBand(page)).toHaveCount(1);
     await expect(stoppedBand(page)).toContainText(STOPPED_TEXT);
-    await expect(composerOf(page)).toBeDisabled();
+    await expectDisabled(composerOf(page));
     await expect(composerOf(page)).toHaveAttribute("placeholder", OFF_HINT);
     await expectDisabled(send(page));
     expect(m.talk.room.writes).toEqual([]);
