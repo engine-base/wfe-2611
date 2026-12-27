@@ -1,0 +1,20 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/F12/ops/use-plan-choices.ts",
+    "apps/web/features/F12/ops/ws-dialogs.tsx",
+    "apps/web/features/F12/ops/ws-list-shape.ts",
+    "apps/web/features/F12/ops/ws-list-screen.tsx",
+    "apps/web/features/F12/ops2/notice-write-screen.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k1937-added-plans-shape.test.ts",
+    "apps/web/tests/k/k1937-ops-added-plans.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k1937-ops-added-plans.spec.ts": "答えの見本 ops-mock.ts・ops-notices-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-1937"
+ }
+}

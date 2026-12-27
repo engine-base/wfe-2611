@@ -38,7 +38,7 @@ describe("K-1960 使った量の箱の字と帯", () => {
     });
   });
 
-  it("K1960-UT-004 値が無い・読めない窓は null（箱は空のまま）。答えの 5 時間の枠と今月だけを箱にする（週の枠は箱にしない）", () => {
+  it("K1960-UT-004 値が無い・読めない窓は null（箱は空のまま）。答えの 5 時間の枠と週の枠だけを箱にする（今月は箱にしない・K-1946）", () => {
     for (const raw of [
       null,
       undefined,
@@ -60,9 +60,11 @@ describe("K-1960 使った量の箱の字と帯", () => {
       NOW,
     );
     expect(v.five_hour?.percent).toBe(32);
-    expect(v.month).toBeNull();
-    expect(Object.keys(v).sort()).toEqual(["five_hour", "month"]);
-    expect(usageViewOf(null, NOW)).toEqual({ five_hour: null, month: null });
+    expect(v.week?.percent).toBe(41);
+    expect(v.week?.line).toBe("いま 41% ・ 12/09 14:10 にまた満ちる");
+    expect(Object.keys(v).sort()).toEqual(["five_hour", "week"]);
+    expect(usageViewOf(null, NOW)).toEqual({ five_hour: null, week: null });
+    expect(usageViewOf({ five_hour: { percent: 32, resets_at: null, observed_at: NOW } }, NOW).week).toBeNull();
   });
 
   it("K1960-UT-005 読めなかった時に箱に出す番号：ログイン切れ・口が無い（404・501）・見られないは出さない。正本に在る番号はそのまま・無い番号は E-PAGE-007", () => {
@@ -71,5 +73,19 @@ describe("K-1960 使った量の箱の字と帯", () => {
     expect(failedCodeOf({ kind: "failed", code: "E-PAGE-003" })).toBe("E-PAGE-003");
     expect(failedCodeOf({ kind: "failed", code: "INTERNAL" })).toBe("E-PAGE-007");
     expect(failedCodeOf({ kind: "rate_limited", code: "RATE_LIMITED" })).toBe("E-PAGE-007");
+  });
+
+  it("K1946-UT-001 2 つ目の箱は週の枠（D-197.1）：答えの week を箱にし、month に値が在っても箱にしない。5 時間の枠が無くても週の枠は出る", () => {
+    const v = usageViewOf(
+      {
+        five_hour: { percent: null, resets_at: null, observed_at: null },
+        week: { percent: 77, resets_at: "2026-12-06T09:30:00Z", observed_at: NOW },
+        month: { percent: 55, resets_at: "2027-01-01T00:00:00Z", observed_at: NOW },
+      },
+      NOW,
+    );
+    expect(v.five_hour).toBeNull();
+    expect(v.week).toEqual({ percent: 77, bar: 77, line: "いま 77% ・ 18:30 にまた満ちる" });
+    expect(JSON.stringify(v)).not.toContain("55");
   });
 });

@@ -482,20 +482,20 @@ test("K230-UI-014 この PC に Bridge が入っている：小窓は開かな�
   await expect(page.getByTestId("pairing-code")).toHaveCount(0);
 });
 
-test("K230-UI-015 使った量の箱（つながっている）：「5 時間の枠」「今月」と「ワークスペースごとの内訳（今月）」の箱は出すが、本当の値が無いので数（%）も帯の長さも出さない（D-145.9）", async ({
+test("K230-UI-015 使った量の箱（つながっている）：「5 時間の枠」「週の枠」と「ワークスペースごとの内訳（週の枠）」の箱は出すが、本当の値が無いので数（%）も帯の長さも出さない（D-145.9）", async ({
   page,
 }) => {
   await mockApi(page, { devices: ["live"] });
   await open(page);
   const usage = page.locator(`${BODY} .k-pc-usage`);
   await expect(usage).toContainText("5 時間の枠");
-  await expect(usage).toContainText("今月");
+  await expect(usage).toContainText("週の枠");
   expect(await usage.innerText()).not.toMatch(/\d+\s*%/);
   const bars = usage.locator(".k-pc-bar > span");
   await expect.poll(() => bars.count()).toBeGreaterThanOrEqual(2);
   for (let i = 0; i < (await bars.count()); i += 1)
     expect(Math.round((await bars.nth(i).boundingBox())?.width ?? 0)).toBe(0);
-  const per = page.locator(`${BODY} .k-pc-card`, { hasText: "ワークスペースごとの内訳（今月）" });
+  const per = page.locator(`${BODY} .k-pc-card`, { hasText: "ワークスペースごとの内訳（週の枠）" });
   await expect(per).toBeVisible();
   await expect(per.locator(".k-pc-row")).toHaveCount(0);
 });

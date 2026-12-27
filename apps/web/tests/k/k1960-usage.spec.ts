@@ -42,12 +42,13 @@ const answer = (five: ReturnType<typeof win>, week = win(null, null)): Reply => 
 const usage = (page: Page) => page.locator(`${BODY} .k-pc-usage`);
 const box = (page: Page, title: string) => usage(page).locator(":scope > div", { hasText: title });
 
-test("K1960-UI-001 5 時間の枠に値が在る：「いま 32% ・ HH:MM にまた満ちる」（日本時間）と、長さ 32% の帯が出る。今月は数も帯の長さも出ない", async ({
+test("K1960-UI-001 5 時間の枠に値が在る：「いま 32% ・ HH:MM にまた満ちる」（日本時間）と、長さ 32% の帯が出る。週の枠にも「いま 41% ・ MM/DD HH:MM にまた満ちる」と長さ 41% の帯が出る（K-1946）。「今月」の箱は無い", async ({
   page,
 }) => {
   await mockApi(page, [mac()]);
   const at = inMin(90);
-  const calls = await usageApi(page, () => answer(win(32, at), win(41, inMin(3000))));
+  const weekAt = inMin(3000);
+  const calls = await usageApi(page, () => answer(win(32, at), win(41, weekAt)));
   await open(page);
   await expect(pill(page)).toHaveText("使える");
   const five = box(page, "5 時間の枠");
@@ -63,12 +64,13 @@ test("K1960-UI-001 5 時間の枠に値が在る：「いま 32% ・ HH:MM に�
   await expect(bar).toHaveAttribute("value", "32");
   await expect(bar).toHaveAttribute("max", "100");
   await expect(bar).toHaveAccessibleName("5 時間の枠 32%");
-  const month = box(page, "今月");
-  expect(await month.innerText()).not.toMatch(/\d+\s*%/);
-  await expect(month.locator("progress")).toHaveCount(0);
-  expect(Math.round((await month.locator(".k-pc-bar > span").boundingBox())?.width ?? 0)).toBe(0);
-  // 週の枠の値は箱に出さない（枠の呼び方は決める人の決め待ち）
-  await expect(usage(page)).not.toContainText("41%");
+  // 2 つ目の箱は「週の枠」（D-197.1）。50 時間先に戻るので日付つき
+  const week = box(page, "週の枠");
+  await expect(week.locator(".k-pc-usage-desc")).toHaveText(/^いま 41% ・ \d\d\/\d\d \d\d:\d\d にまた満ちる$/);
+  const weekBar = week.locator("progress.k-pc-meter");
+  await expect(weekBar).toHaveAttribute("value", "41");
+  await expect(weekBar).toHaveAccessibleName("週の枠 41%");
+  await expect(usage(page)).not.toContainText("今月");
   await expect.poll(() => calls.n).toBe(1);
 });
 
@@ -121,4 +123,23 @@ test("K1960-UI-005 使った量の箱を出さない状態（PC がまだ使え�
   await expect(pill(page)).toHaveText("確かめています", WAIT);
   await expect(usage(page)).toHaveCount(0);
   expect(calls.n).toBe(0);
+});
+
+test("K1946-UI-001 週の枠だけ値が在る：2 つ目の箱「週の枠」に「いま 77% ・ MM/DD HH:MM にまた満ちる」と長さ 77% の帯。5 時間の枠は空のまま。内訳の題は「ワークスペースごとの内訳（週の枠）」で行は無い", async ({
+  page,
+}) => {
+  await mockApi(page, [mac()]);
+  const weekAt = inMin(4000);
+  await usageApi(page, () => answer(win(null, null), win(77, weekAt)));
+  await open(page);
+  await expect(pill(page)).toHaveText("使える");
+  const week = box(page, "週の枠");
+  await expect(week.locator(".k-pc-usage-desc")).toHaveText(/^いま 77% ・ \d\d\/\d\d \d\d:\d\d にまた満ちる$/, WAIT);
+  await expect(week.locator("progress.k-pc-meter")).toHaveAttribute("value", "77");
+  const five = box(page, "5 時間の枠");
+  await expect(five.locator("progress")).toHaveCount(0);
+  expect(await five.innerText()).not.toMatch(/\d+\s*%/);
+  const per = page.locator(`${BODY} .k-pc-card`, { hasText: "ワークスペースごとの内訳（週の枠）" });
+  await expect(per).toBeVisible();
+  await expect(per.locator(".k-pc-row")).toHaveCount(0);
 });

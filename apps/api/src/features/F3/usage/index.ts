@@ -3,6 +3,7 @@
 //   元は Bridge が届ける窓（five_hour・week）のいちばん新しい値（DB の関数 app.my_usage・アカウント全体）。
 //   percent は 0 以上の整数（utilization × 100 を丸める。枠を超えた報告は 100 を超えてよい）。
 //   戻る時刻（resets_at）を過ぎた窓は、枠が戻っているので percent 0・resets_at null で返す（古い値を「いま」と言わない）。
+//   画面の箱は five_hour と week（5 時間の枠・週の枠・D-197.1）。month（今月）は箱にしない。
 //   month（今月）と by_workspace（ワークスペースごとの内訳）は元の値がまだ無い：percent null・空の並びで返す（作った数を返さない）。
 //   notify_at_percent・on_exhausted は今の決まった動き（80% で会話に案内・使い切ったら戻るまで待つ）をそのまま返す。変える口はまだ無い。
 //   DB の失敗は 503・E-PAGE-003

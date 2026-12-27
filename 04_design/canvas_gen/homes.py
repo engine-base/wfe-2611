@@ -46,7 +46,7 @@ save("OvGroup.dc.html", "グループのメンバーと決まり", drawer(O, dr,
 mi = lambda t, sub="", href="#", danger=False: '<a href="%s" style="display: flex; flex-direction: column; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: %s">%s%s</a>' % (href, "#B91C1C" if danger else "#131B27", t, '<span style="font-size: 11px; color: %s">%s</span>' % (MUTED, sub) if sub else "")
 me = ('<div style="display: flex; gap: 10px; align-items: center; padding: 4px 6px 10px">' + av("高", "#6B5B99", 36) + '<div><b>高本 聖斗</b><div style="font-size: 11px; color: %s">株式会社ENGINE BASE ・ 営業</div></div></div>' % MUTED
   + '<div style="display: flex; align-items: center; gap: 8px; border: 1px solid #DDE2E9; border-radius: 8px; padding: 6px 10px; margin: 0 4px 6px; font-size: 12px"><span style="width: 8px; height: 8px; border-radius: 99px; background: #166534"></span><span style="flex: 1">高本の MacBook がつながっている<span style="display: block; font-size: 11px; color: %s">分身はこの PC で実行する</span></span></div>' % MUTED
-  + mi("分身の部屋", "高本のAI ・ 覚えたいこと 4", "Room.dc.html") + mi("自分の設定", "名前・ログイン・PC・預けたログイン情報・知らせ", "MeProfile.dc.html") + mi("自分の使った量", "5 時間の枠 32% ・ 今月 41%", "MePC.dc.html")
+  + mi("分身の部屋", "高本のAI ・ 覚えたいこと 4", "Room.dc.html") + mi("自分の設定", "名前・ログイン・PC・預けたログイン情報・知らせ", "MeProfile.dc.html") + mi("自分の使った量", "5 時間の枠 32% ・ 週の枠 41%", "MePC.dc.html")
   + SEP + '<div style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 12px; flex-wrap: wrap"><span style="flex: 1; white-space: nowrap">見た目</span>' + chip("明るい", True) + chip("暗い") + chip("PC に合わせる") + '</div>'
   + mi("キーボードの操作", "? で一覧") + mi("困ったとき・お知らせ")
   + SEP + mi("ログアウト", "", "#", True))

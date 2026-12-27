@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:d9f12d2ec6720afa
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:f0bc72151241bd2c
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -330,7 +330,7 @@ export const NAV: NavData = {
       },
       {
         "label": "PC と使った量",
-        "desc": "つないでいる PC・5 時間の枠と今月の量"
+        "desc": "つないでいる PC・5 時間の枠と週の枠の量"
       },
       {
         "label": "預けたログイン情報",
