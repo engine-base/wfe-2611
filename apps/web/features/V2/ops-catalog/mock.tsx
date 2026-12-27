@@ -16,7 +16,7 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "duties",
-      label: "担当業務：4 行",
+      label: "くり返すチケットのひな形：4 行",
       render: () => <OpsCatalogView {...OPS_CATALOG} tab="duties" />,
     },
     {
@@ -71,7 +71,7 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "empty-duties",
-      label: "まだ何も配っていない（担当業務が 0 件）",
+      label: "まだ何も配っていない（くり返すチケットのひな形が 0 件）",
       render: () => <OpsCatalogView {...OPS_CATALOG_EMPTY} tab="duties" />,
     },
   ],

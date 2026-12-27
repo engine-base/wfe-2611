@@ -6,6 +6,8 @@
 //   足す場所：グループの行の下に見出し「v2 で足す画面」を置き、その下にまとまりごと（Shell の差し込み口 belowGroups）
 //   ・「今日」の入口は置かない（決める人 2026-12-26 の通話「今日やることはなしにしてタスクだけに」）。今日の下絵は索引からだけ開ける
 //   ・「覚え直させる」の入口は置かない（決める人 2026-12-27：ユーザー側からなくす。画面ごと下絵から消した。止まったスキルは運営が直す）
+//   ・「担当業務」の入口は置かない（決める人 2026-12-27：画面ごと下絵から消した。決まった時に回す仕事は、くり返すチケットとしてチケットの側に置く）。
+//     代わりに「タスク」の次に「チケット（くり返し）」を 1 行
 //   本番の並びを変えるときは flow.json の navigation を直す（ここは下見だけで、本番には効かない）
 
 export type V2NavIcon = "tasks" | "work" | "ai" | "goal" | "knowledge" | "model" | "admin";
@@ -42,6 +44,12 @@ const mock = (screen: string, label: string): V2NavLeaf => ({
 export const V2_NAV_MAIN: readonly V2NavGroup[] = [
   { key: "tasks", label: "タスク", icon: "tasks", items: [mock("tasks", "タスク")] },
   {
+    key: "ticket-repeat",
+    label: "チケット（くり返し）",
+    icon: "tasks",
+    items: [mock("ticket-repeat", "チケット（くり返し）")],
+  },
+  {
     key: "work",
     label: "台帳",
     icon: "work",
@@ -76,7 +84,7 @@ export const V2_NAV_MAIN: readonly V2NavGroup[] = [
     key: "model",
     label: "会社モデル",
     icon: "model",
-    items: [mock("company-model", "会社モデル"), mock("duties", "担当業務"), mock("policies", "ルール")],
+    items: [mock("company-model", "会社モデル"), mock("policies", "ルール")],
   },
   {
     key: "company",

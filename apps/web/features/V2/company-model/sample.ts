@@ -6,15 +6,20 @@ export const MODEL: CompanyModelViewProps = {
   core: {
     version: "会社モデル · 第 4 版 · 12/10",
     title: "ENGINE BASE の定義",
-    note: "目標・台帳・担当業務・スキル・組織・ルール・記憶を、1 つの定義として持っています。画面も AI も自動実行も、この定義を読んで動きます。",
+    note: "目標・台帳・くり返すチケット・スキル・組織・ルール・記憶を、1 つの定義として持っています。画面も AI も自動実行も、この定義を読んで動きます。",
   },
   recent: {
     aiName: "高本のAI",
-    text: "第 4 版で変わったのは 2 か所です。担当業務「発注ナビの案件を探す」の条件と、記憶 2 件（京蟻は税込を先に・請求書は内訳の行を付ける）。",
+    text: "第 4 版で変わったのは 2 か所です。くり返すチケット「発注ナビの案件を探す」の条件と、記憶 2 件（京蟻は税込を先に・請求書は内訳の行を付ける）。",
   },
   readers: [
     { id: "screen", icon: "screen", title: "画面", note: "どの画面も、この定義どおりに描く" },
-    { id: "staff", icon: "staff", title: "1 人ずつのAI", note: "担当業務・ルール・記憶を読み、スキルを使って動く" },
+    {
+      id: "staff",
+      icon: "staff",
+      title: "1 人ずつのAI",
+      note: "くり返すチケット・ルール・記憶を読み、スキルを使って動く",
+    },
     { id: "auto", icon: "auto", title: "自動実行", note: "毎朝 6:00 ／ 6:30 ／ 納品のとき" },
   ],
   parts: [
@@ -54,9 +59,9 @@ export const MODEL: CompanyModelViewProps = {
     {
       id: "duty",
       icon: "duty",
-      title: "担当業務",
-      count: "7 業務",
-      href: "/duties",
+      title: "くり返すチケット",
+      count: "7 件",
+      href: "/tickets",
       viz: {
         kind: "pairs",
         rows: [
@@ -137,7 +142,13 @@ export const MODEL: CompanyModelViewProps = {
     },
   ],
   versions: [
-    { id: "v4", version: "第 4 版", at: "12/10", what: "担当業務の条件 · 記憶 2 件", by: "高本のAI（承認済み）" },
+    {
+      id: "v4",
+      version: "第 4 版",
+      at: "12/10",
+      what: "くり返すチケットの条件 · 記憶 2 件",
+      by: "高本のAI（承認済み）",
+    },
     { id: "v3", version: "第 3 版", at: "12/8", what: "目標「今期の売上」を改訂", by: "高本 聖斗" },
     { id: "v2", version: "第 2 版", at: "12/5", what: "使うスキルを確定", by: "高本 聖斗" },
     { id: "v1", version: "第 1 版", at: "12/4", what: "はじめの形（高本のAIのたたき台）", by: "高本のAI → 高本 聖斗" },

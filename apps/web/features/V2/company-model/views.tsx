@@ -49,7 +49,7 @@ export type PartViz =
   | { kind: "items"; rows: readonly PartRow[] }
   | { kind: "pairs"; rows: readonly PairRow[] };
 
-/** 会社モデルの中身の 1 つ（目標・台帳の形・担当業務 …） */
+/** 会社モデルの中身の 1 つ（目標・台帳の形・くり返すチケット …） */
 export interface ModelPart {
   id: string;
   icon: ModelIcon;
@@ -237,7 +237,7 @@ export function CompanyModelView(p: CompanyModelViewProps) {
       title="会社モデル"
       sub={
         p.empty
-          ? "目標・台帳・担当業務・組織・ルール・記憶が、1 つの定義として今どうなっているかを見ます"
+          ? "目標・台帳・くり返すチケット・組織・ルール・記憶が、1 つの定義として今どうなっているかを見ます"
           : `会社の定義が今どうなっているかを見て、中身ごとの画面へ進みます · ${p.core.version}`
       }
     />

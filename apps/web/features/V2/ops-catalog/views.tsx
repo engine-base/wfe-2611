@@ -1,6 +1,6 @@
 "use client";
 // 運営：配るもの /ops/catalog（K-2011・D-027・D-037・D-026・D-076.10・D-077.5）。見た目だけ（値は props・口は呼ばない）
-//   運営が配る スキル・担当業務・ルール・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。プランの定義もここで見る。
+//   運営が配る スキル・くり返すチケットのひな形・ルール・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。プランの定義もここで見る。
 //   スキル＝利用者が自分のAIでチケットに対して実行できる事。運営が管理して配る（表と行の中身は abilities.tsx）。
 //   版を出す前には確かめの小窓（Confirm）を挟む（全部のワークスペースに効くため）。
 //   6 つの種類はどれも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。スキルも同じ表で出す
@@ -25,7 +25,7 @@ export type CatalogTab = "abilities" | "duties" | "rules" | "templates" | "skill
 export interface CatalogDuty {
   id: string;
   name: string;
-  /** この担当業務が使うスキルの名前 */
+  /** このくり返すチケットのひな形が使うスキルの名前 */
   ability: string;
   version: string;
   plans: readonly PlanKey[];
@@ -109,7 +109,7 @@ const noop = () => undefined;
 /** 作れるタブと、頭のボタンの字（ルールとプランの定義は、ここでは作らない） */
 const CREATE_LABEL: Partial<Record<CatalogTab, string>> = {
   abilities: "スキルを作る",
-  duties: "担当業務を作る",
+  duties: "くり返すチケットのひな形を作る",
   templates: "テンプレを作る",
   skills: "目標スキルを作る",
 };
@@ -143,7 +143,7 @@ function ReleaseButton({ name, onClick }: { name: string; onClick: (() => void) 
 type Acts = Pick<OpsCatalogViewProps, "onRelease" | "onOpen" | "onStop" | "onTogglePlan">;
 const releaseOf = (a: Acts, id: string) => (a.onRelease ? () => a.onRelease?.(id) : undefined);
 
-/** 行の「版を出す」の列（担当業務・テンプレ・目標スキルで同じ） */
+/** 行の「版を出す」の列（くり返すチケットのひな形・テンプレ・目標スキルで同じ） */
 function releaseColumn<R extends { id: string; name: string }>(acts: Acts): RespColumn<R> {
   return {
     key: "act",
@@ -214,7 +214,7 @@ const RULE_FILTERS: readonly OpsFilter<CatalogRule>[] = [
 
 function dutyColumns(acts: Acts): RespColumn<CatalogDuty>[] {
   return [
-    { key: "name", header: "担当業務", card: "title", cell: (r) => r.name },
+    { key: "name", header: "くり返すチケットのひな形", card: "title", cell: (r) => r.name },
     { key: "ability", header: "使うスキル", nowrap: true, cell: (r) => r.ability },
     { key: "version", header: "版", nowrap: true, cell: (r) => r.version },
     { key: "plans", header: "配るプラン", cell: (r) => <PlanBadges plans={r.plans} /> },
@@ -270,7 +270,7 @@ const PLAN_COLUMNS: RespColumn<CatalogPlan>[] = [
   { key: "places", header: "ワークスペース", num: true, cell: (r) => r.places },
   { key: "people", header: "人数", nowrap: true, cell: (r) => r.people },
   { key: "abilities", header: "スキル", nowrap: true, cell: (r) => r.abilities },
-  { key: "duties", header: "担当業務", nowrap: true, cell: (r) => r.duties },
+  { key: "duties", header: "くり返すチケット", nowrap: true, cell: (r) => r.duties },
   { key: "runs", header: "自分で動く回数（1 日）", nowrap: true, cell: (r) => r.runs },
   { key: "gives", header: "配るもの", cell: (r) => r.gives },
 ];
@@ -357,16 +357,16 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
               },
               {
                 value: "duties",
-                label: `担当業務 ${p.duties.length}`,
+                label: `くり返すチケットのひな形 ${p.duties.length}`,
                 panel: (
                   <TablePanel
-                    caption="運営が配る担当業務"
+                    caption="運営が配るくり返すチケットのひな形"
                     name="duties"
                     filters={planFilters<CatalogDuty>()}
-                    find="担当業務・使うスキルで探す"
+                    find="ひな形の名前・使うスキルで探す"
                     text={(r) => `${r.name} ${r.ability} ${r.version}`}
-                    empty="まだ配る担当業務がありません"
-                    lead="自分のAIに任せる仕事の型で、スキルを使って動きます。ワークスペースは「使う・使わない」だけを選びます。写せば自分用に直せます。"
+                    empty="まだ配るくり返すチケットのひな形がありません"
+                    lead="決まった時にくり返すチケットのひな形です。チケットの側に置き、自分のAIがスキルで実行します。ワークスペースは「使う・使わない」だけを選びます。写せば自分用に直せます。"
                     columns={dutyColumns(acts)}
                     rows={p.duties}
                     rowKey={(r) => r.id}

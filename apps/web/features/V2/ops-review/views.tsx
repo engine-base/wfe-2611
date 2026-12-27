@@ -1,6 +1,6 @@
 "use client";
 // 運営：公開の審査 /ops/review（K-2011・D-027・D-074.4・D-077.3）。見た目だけ（値は props・口は呼ばない）
-//   ワークスペースが自分で「公開する」と決めたテンプレ・担当業務を、全部のワークスペースをまたいで並べる入口。
+//   ワークスペースが自分で「公開する」と決めたテンプレ・くり返すチケットのひな形を、全部のワークスペースをまたいで並べる入口。
 //   匿名化を 4 つの観点で確かめ、承認して公開する・置き換えを頼んで差し戻す・却下する。承認の前には確かめの小窓（Confirm）、
 //   差し戻す・却下するは理由を書く小窓（Dialog）を挟む
 //   形は三画面（features/V2/detail.tsx の Panes）：左に出されたものの一覧（今の運営の画面と同じ表・状態の札と探す欄＝features/V2/ops-list.tsx の OpsList）、
@@ -19,7 +19,7 @@ import "./ops-review.css";
 
 /** 一覧の絞り込み（状態の札）：審査待ち・承認した・却下した */
 export type ReviewTab = "waiting" | "approved" | "rejected";
-export type ReviewKind = "テンプレ" | "担当業務";
+export type ReviewKind = "テンプレ" | "くり返すチケットのひな形";
 /** 開いている小窓：承認の確かめ・差し戻す（頼む中身）・却下する（理由） */
 export type ReviewDialog = "approve" | "return" | "reject";
 
@@ -271,7 +271,7 @@ export function OpsReviewView(p: OpsReviewViewProps) {
       />
       {p.rows.length === 0 ? (
         <Empty title="審査を待っているものはありません">
-          ワークスペースがテンプレか担当業務を「公開する」と決めると、ここに並びます。
+          ワークスペースがテンプレかくり返すチケットのひな形を「公開する」と決めると、ここに並びます。
         </Empty>
       ) : (
         <Panes

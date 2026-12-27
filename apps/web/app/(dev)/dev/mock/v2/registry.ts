@@ -6,7 +6,6 @@ import { SCREEN as S_BILLING_SETUP } from "@/features/V2/billing-setup/mock";
 import { SCREEN as S_CLONE_THREAD } from "@/features/V2/clone-thread/mock";
 import { SCREEN as S_COMPANY_MODEL } from "@/features/V2/company-model/mock";
 import { SCREEN as S_DISCLOSURE } from "@/features/V2/disclosure/mock";
-import { SCREEN as S_DUTIES } from "@/features/V2/duties/mock";
 import { SCREEN as S_GOAL_ALLOCATION } from "@/features/V2/goal-allocation/mock";
 import { SCREEN as S_GOAL_EDIT } from "@/features/V2/goal-edit/mock";
 import { SCREEN as S_GOALS } from "@/features/V2/goals/mock";
@@ -31,6 +30,7 @@ import { SCREEN as S_SECURITY_BRIEF } from "@/features/V2/security-brief/mock";
 import { SCREEN as S_SERVICES } from "@/features/V2/services/mock";
 import { SCREEN as S_SKILLS } from "@/features/V2/skills/mock";
 import { SCREEN as S_TASKS } from "@/features/V2/tasks/mock";
+import { SCREEN as S_TICKET_REPEAT } from "@/features/V2/ticket-repeat/mock";
 import { SCREEN as S_TODAY } from "@/features/V2/today/mock";
 import { SCREEN as S_WORK_TYPES } from "@/features/V2/work-types/mock";
 
@@ -51,7 +51,7 @@ export const SCREENS: Readonly<Record<string, V2Screen>> = {
   "account-close": S_ACCOUNT_CLOSE,
   skills: S_SKILLS,
   "clone-thread": S_CLONE_THREAD,
-  duties: S_DUTIES,
+  "ticket-repeat": S_TICKET_REPEAT,
   policies: S_POLICIES,
   rules: S_RULES,
   "work-types": S_WORK_TYPES,

@@ -6,7 +6,8 @@
 //   2026-12-27 決める人：持ち出す機能は作らない（「全部なしで」）。画面 export を範囲から外した：36 個 → 35 個・K-2005 は import と account-close の 2 つ。
 //   2026-12-27 決める人：別の AI社員は置かない。運営が管理するスキルを自分の AI で使う形にする。v2-ai-staff・v2-ai-staff-detail を外し v2-skills を足した：35 個 → 34 個・K-2006 は skills と clone-thread の 2 つ。
 //   2026-12-27 決める人：「覚え直させる」（v2-automation-repair）はユーザーの側に作らない（スキルは運営が管理し、止まった時に直すのは運営）。34 個 → 33 個・K-2007 は duties と policies の 2 つ。
-//     flow.json は書き換えない決まりなので、画面 ai-staff・ai-staff-detail・automation-repair は「作らないと決めた画面」、flow.json にまだ無い skills は「足した画面」として突き合わせる
+//   2026-12-27 決める人：担当業務（v2-duties）の画面は作らない（決まった時に回す仕事は、くり返すチケットとしてチケットの側に置き、自分のAI がスキルで実行する）。v2-duties を外し v2-ticket-repeat「チケット（くり返し）」を足した：33 個のまま・K-2007 は ticket-repeat と policies の 2 つ。
+//     flow.json は書き換えない決まりなので、画面 ai-staff・ai-staff-detail・automation-repair・duties は「作らないと決めた画面」、flow.json にまだ無い skills・ticket-repeat は「足した画面」として突き合わせる
 //     見る中身（全部描ける・はみ出し 0・部品は見た目だけ）は前のまま
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -27,7 +28,7 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-2004": ["records", "record-detail", "ledger-def"],
   "K-2005": ["import", "account-close"],
   "K-2006": ["skills", "clone-thread"],
-  "K-2007": ["duties", "policies"],
+  "K-2007": ["ticket-repeat", "policies"],
   "K-2008": ["rules", "work-types", "layers"],
   "K-2009": ["services", "llm-routes", "app-setup"],
   "K-2010": ["security-brief", "disclosure", "billing-setup"],
@@ -35,12 +36,12 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-2012": ["ops-services", "ops-disclosure", "ops-llm"],
 };
 const ALL = Object.values(LEAVES).flat();
-/** 葉が作る画面の数：3 つずつ。K-2005 は 2 つ（持ち出す画面を作らない）・K-2006 も 2 つ（人とは別の AI の担い手の 2 画面を作らず、スキルの画面を足した）・K-2007 も 2 つ（覚え直させる画面をユーザーの側に作らない） */
+/** 葉が作る画面の数：3 つずつ。K-2005 は 2 つ（持ち出す画面を作らない）・K-2006 も 2 つ（人とは別の AI の担い手の 2 画面を作らず、スキルの画面を足した）・K-2007 も 2 つ（覚え直させる画面をユーザーの側に作らない。担当業務の画面は作らず、チケット（くり返し）の画面を足した） */
 const leafSize = (leaf: string): number => (["K-2005", "K-2006", "K-2007"].includes(leaf) ? 2 : 3);
-/** 作らないと決めた画面（flow.json には残るが、下絵にも本物の道にも置かない）：export＝持ち出す・ai-staff と ai-staff-detail＝人とは別の AI の担い手・automation-repair＝覚え直させる（止まったスキルを直すのは運営）（決める人 2026-12-27） */
-const DROPPED: readonly string[] = ["export", "ai-staff", "ai-staff-detail", "automation-repair"];
-/** 足した画面（flow.json にはまだ無いが、下絵に置く）：skills＝運営が管理するスキルを自分のAI で使う（決める人 2026-12-27） */
-const ADDED: readonly string[] = ["skills"];
+/** 作らないと決めた画面（flow.json には残るが、下絵にも本物の道にも置かない）：export＝持ち出す・ai-staff と ai-staff-detail＝人とは別の AI の担い手・automation-repair＝覚え直させる（止まったスキルを直すのは運営）・duties＝担当業務（くり返すチケットとしてチケットの側に置く）（決める人 2026-12-27） */
+const DROPPED: readonly string[] = ["export", "ai-staff", "ai-staff-detail", "automation-repair", "duties"];
+/** 足した画面（flow.json にはまだ無いが、下絵に置く）：skills＝運営が管理するスキルを自分のAI で使う・ticket-repeat＝くり返すチケット（決める人 2026-12-27） */
+const ADDED: readonly string[] = ["skills", "ticket-repeat"];
 
 interface Entry {
   id: string;
