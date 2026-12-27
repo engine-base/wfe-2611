@@ -5,6 +5,7 @@ import { Lock, Pencil, Plus, ScrollText } from "lucide-react";
 import { Badge, Button, Callout, Empty, PageBody } from "@/components/k";
 import { PageHeader, Section, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
+import { HeadActs } from "@/features/V2/head-acts";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { Note, Stack } from "@/features/V2/parts";
 
@@ -141,9 +142,13 @@ export function OpsServicesView(p: OpsServicesViewProps) {
             ? `外部サービスごとに、AI社員が自動で操作してよいかを決める所です。全社に効きます。${p.current}`
             : "外部サービスごとに、AI社員が自動で操作してよいかを決める所です。全社に効きます。"
         }
-        actions={<Button icon={<Plus size={14} />}>サービスを足す</Button>}
+        actions={
+          <HeadActs>
+            <Button icon={<Plus size={14} />}>サービスを足す</Button>
+          </HeadActs>
+        }
       />
-      <Section title="サービス台帳">
+      <Section title="サービスごとの可否">
         {p.services.length === 0 ? (
           <Empty title="まだサービスがありません">
             サービスを足すと第 1 版になり、その版から全社の AI社員に効きます。台帳に無いサービスは自動で動かし、

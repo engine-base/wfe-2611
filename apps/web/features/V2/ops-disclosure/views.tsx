@@ -1,13 +1,14 @@
 "use client";
 // 運営：開示資料 /ops/disclosure（K-2012・D-085）。見た目だけ（値は props・口は呼ばない）
-//   表は 2 つとも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）。
-//   新しい版が全社に届くまでの流れは、レーンの流れ図（features/V2/detail.tsx の Lanes）
+//   表は 3 つとも、今の運営の画面と同じ表（幅で出し分ける表＝features/V2/ops-list.tsx の OpsList。版とサブプロセッサには絞り込みの札・探す欄）。
+//   新しい版が全社に届くまでの流れも同じ表（いつ・誰が・何を・進み）：狭い幅は 1 行 1 枚の組になり、右の列が画面の外に出ない
 import { Plus, Send, Undo2, Upload } from "lucide-react";
 import { Badge, Button, Callout, Empty, PageBody } from "@/components/k";
 import { PageHeader, Section, TextLink } from "@/components/k";
 import { type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
-import { Lanes, type StepData } from "@/features/V2/detail";
+import { HeadActs } from "@/features/V2/head-acts";
+import { type StepData } from "@/features/V2/detail";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { ToneBadge } from "@/features/V2/parts";
 import { KV, Note, Stack } from "@/features/V2/parts";
@@ -88,6 +89,22 @@ const VERSION_COLUMNS: RespColumn<DisclosureVersionRow>[] = [
   },
 ];
 
+/** 流れの 1 つの進み（済み・差し戻し・いま・待ち）の札。レーンの流れ図（features/V2/detail.tsx の Lanes）の色分けと同じ意味 */
+const STEP_MARK: Record<NonNullable<StepData["mark"]>, { label: string; tone: BadgeTone }> = {
+  done: { label: "済み", tone: "success" },
+  back: { label: "差し戻し", tone: "danger" },
+  now: { label: "いま", tone: "progress" },
+  wait: { label: "待ち", tone: "warning" },
+};
+/** 新しい版が全社に届くまでの表の 1 行（並びの順の番号つき） */
+type FlowRow = StepData & { no: number };
+const FLOW_COLUMNS: RespColumn<FlowRow>[] = [
+  { key: "at", header: "いつ", nowrap: true, cell: (r) => r.at },
+  { key: "who", header: "誰が", nowrap: true, cell: (r) => r.who },
+  { key: "what", header: "何を", card: "title", cell: (r) => r.what },
+  { key: "mark", header: "進み", nowrap: true, cell: (r) => <ToneBadge of={STEP_MARK[r.mark ?? "done"]} /> },
+];
+
 const SUB_COLUMNS: RespColumn<SubprocessorRow>[] = [
   { key: "name", header: "会社", card: "title", cell: (r) => r.name },
   { key: "purpose", header: "目的", cell: (r) => r.purpose },
@@ -119,9 +136,11 @@ export function OpsDisclosureView(p: OpsDisclosureViewProps) {
         title="開示資料"
         sub="会社に見せる開示資料の版を出し、全社に知らせる所です。中身は設計から機械で作り、人が書くのは DPA の雛形だけです。"
         actions={
-          <Button icon={<Upload size={14} />} disabled={!p.hasDiff}>
-            新しい版を出す
-          </Button>
+          <HeadActs>
+            <Button icon={<Upload size={14} />} disabled={!p.hasDiff}>
+              新しい版を出す
+            </Button>
+          </HeadActs>
         }
       />
       <Section title="開示資料の版">
@@ -137,8 +156,14 @@ export function OpsDisclosureView(p: OpsDisclosureViewProps) {
             )}
             {p.flow ? (
               <>
-                <Note>新しい版が全社に届くまで（誰が・いつ・何を）</Note>
-                <Lanes label="新しい版が全社に届くまで" log={p.flow} />
+                <Note>新しい版が全社に届くまで（いつ・誰が・何を）</Note>
+                <OpsList
+                  caption="新しい版が全社に届くまで"
+                  name="flow"
+                  columns={FLOW_COLUMNS}
+                  rows={p.flow.map((s, i) => ({ ...s, no: i + 1 }))}
+                  rowKey={(r) => String(r.no)}
+                />
               </>
             ) : null}
             <OpsList

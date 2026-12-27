@@ -1,6 +1,12 @@
 /* AI の経路（K-2009・llm-routes）。値は --k-* だけ。
    スマホ幅（767 以下）：経路を選ぶ区画を見ている間、「保存する」を下のタブ（メニュー）のすぐ上に残す
-   （選んだすぐ下の押す物が、下のタブの後ろに入って見えない、を無くす。考えは features/V2/detail.css の押す物の帯と同じ） */
+   （選んだすぐ下の押す物が、下のタブの後ろに入って見えない、を無くす。考えは features/V2/detail.css の押す物の帯と同じ）。
+   帯の上には地の色のぼかしを重ねる（線 1 本だけだと、流れる中身の字が帯に重なって見える。ぼかしで「下に続きが在る」と分かる）。
+   いちばん下まで送った所（帯が元の位置に収まる所）では、最後の選択肢と帯の間をぼかしの高さだけ空ける（中身にぼかしが掛からない） */
+/* 最後の選択肢の説明と「保存する」の間（どの幅でも） */
+.k-v2llm-save {
+  margin-top: var(--k-s-md);
+}
 @media (max-width: 767px) {
   .k-v2llm-save {
     position: sticky;
@@ -9,5 +15,15 @@
     padding: var(--k-s-sm) 0;
     border-top: var(--k-c-dialog-group-border);
     background: var(--k-page);
+  }
+  .k-v2llm-save::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: var(--k-s-lg);
+    background: linear-gradient(to bottom, transparent, var(--k-page));
+    pointer-events: none;
   }
 }

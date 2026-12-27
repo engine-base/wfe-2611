@@ -1,3 +1,4 @@
+import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
 import { LAYERS, LAYER_ROWS, NEW_GROUP, ORDER } from "./sample";
 import { LayersNoAccessView, LayersView } from "./views";
@@ -5,7 +6,8 @@ import { LayersNoAccessView, LayersView } from "./views";
 export const SCREEN: V2Screen = {
   id: "layers",
   frame: "work",
-  crumbs: [{ label: "ワークスペースの管理" }, { label: "メンバー", href: "/members" }],
+  // 左のメニューのいまの場所（グループ）と同じ名前で終える。グループはメンバーの画面の中に在る（D-128.47）ので、親にメンバーを置く
+  crumbs: [WS_CRUMB, { label: "メンバー", href: "/members" }, { label: "グループ" }],
   states: [
     {
       key: "default",

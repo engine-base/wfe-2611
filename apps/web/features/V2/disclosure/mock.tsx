@@ -1,3 +1,4 @@
+import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
 import { DISCLOSURE, DISCLOSURE_PDF_ERROR } from "./sample";
 import { DisclosureView } from "./views";
@@ -5,7 +6,7 @@ import { DisclosureView } from "./views";
 export const SCREEN: V2Screen = {
   id: "disclosure",
   frame: "work",
-  crumbs: [{ label: "できること・できないこと", href: "/security" }, { label: "開示資料" }],
+  crumbs: [WS_CRUMB, { label: "できること・できないこと", href: "/security" }, { label: "開示資料" }],
   states: [
     {
       key: "default",

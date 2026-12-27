@@ -111,7 +111,7 @@ function RouteChoice({
   value: string;
 }) {
   return (
-    <RadioGroup legend={legend} hideLegend name={name} defaultValue={value}>
+    <RadioGroup legend={legend} hideLegend name={name} defaultValue={value} className="k-v2-choices">
       {options.map((o) => (
         <Radio key={o.value} value={o.value} description={o.note}>
           {o.label}

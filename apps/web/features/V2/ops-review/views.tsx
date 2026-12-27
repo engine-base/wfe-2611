@@ -274,32 +274,30 @@ export function OpsReviewView(p: OpsReviewViewProps) {
           ワークスペースがテンプレか担当業務を「公開する」と決めると、ここに並びます。
         </Empty>
       ) : (
-        <div className="k-fixed k-v2opsrev">
-          <Panes
-            label="公開の審査"
-            wide
-            mview={p.mview}
-            back={p.backHref}
-            list={
-              <div className="k-v2d-pane-top">
-                <OpsList
-                  caption="審査に出されたもの"
-                  name="review"
-                  columns={ROW_COLUMNS}
-                  rows={p.rows}
-                  rowKey={(r) => r.id}
-                  rowAttrs={(r) => ({ "data-picked": r.id === picked ? "" : undefined })}
-                  filters={STATUS_FILTERS}
-                  filtersLabel="状態"
-                  filter={p.tab}
-                  find="出されたもの・ワークスペースで探す"
-                  text={(r) => `${r.name} ${r.workspace} ${r.kind} ${r.result}`}
-                />
-              </div>
-            }
-            detail={p.target ? <ReviewDetail p={p} target={p.target} /> : <Note>行を選ぶと、ここに中身が出ます。</Note>}
-          />
-        </div>
+        <Panes
+          label="公開の審査"
+          wide
+          mview={p.mview}
+          back={p.backHref}
+          list={
+            <div className="k-v2d-pane-top k-v2opsrev">
+              <OpsList
+                caption="審査に出されたもの"
+                name="review"
+                columns={ROW_COLUMNS}
+                rows={p.rows}
+                rowKey={(r) => r.id}
+                rowAttrs={(r) => ({ "data-picked": r.id === picked ? "" : undefined })}
+                filters={STATUS_FILTERS}
+                filtersLabel="状態"
+                filter={p.tab}
+                find="出されたもの・ワークスペースで探す"
+                text={(r) => `${r.name} ${r.workspace} ${r.kind} ${r.result}`}
+              />
+            </div>
+          }
+          detail={p.target ? <ReviewDetail p={p} target={p.target} /> : <Note>行を選ぶと、ここに中身が出ます。</Note>}
+        />
       )}
       {p.target ? <ReviewDialogs p={p} target={p.target} /> : null}
     </PageBody>

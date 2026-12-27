@@ -81,6 +81,12 @@
     min-height: 0;
     overflow-y: auto;
   }
+  /* 左右の白い箱を画面の下の端まで届かせる：頁の箱の下の余白（components/k/page.css の .k-page・正本 page-body-pad の下の分）は、
+     頁全体が流れる形のための物。2 つ割りの頁（中の箱だけが流れる）に付くと、箱の下に頁の地の帯が残り、一覧の最後の行がその線で切れて見える。
+     2 つ割りを持つ頁（間に k-fixed の箱やタブを挟む形も）では取らない。流れる中身の最後の余白は、左右の箱がそれぞれ持つ（下の .k-v2d-pane-scroll と .k-v2d） */
+  .k-page.k-fixed:has(.k-v2d-panes) {
+    padding-bottom: 0;
+  }
 }
 @media (min-width: 1024px) and (min-height: 480px) {
   .k-fixed > .k-v2d-panes {
@@ -202,21 +208,37 @@
   position: sticky;
   bottom: 0;
   z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-sm);
+  align-items: center;
   padding: var(--k-s-sm) 0 var(--k-s-md);
   border-top: var(--k-c-dialog-group-border);
   background: var(--k-card);
 }
+/* 押す物を素のまま並べて渡した時も、間を空けて並べる（くっつけない）。1 つの並び（Row）で渡した時はそのまま */
+.k-v2d-acts > * {
+  min-width: 0;
+}
 /* 押す物の帯のすぐ上：流れる中身が帯の線でぷつりと切れて見えないよう、帯の上に地の色のぼかしを重ねる（下に続きが在ると分かる）。
-   いちばん下まで送ると、最後の区画と帯の間は .k-v2d の間（lg）が空く（ぼかしはその間に収まり、中身には掛からない） */
+   ぼかしは区画の題 1 行より高く取る（題だけがはっきり見えて、中身が帯の裏、という見え方にしない：題ごと薄くなる）。
+   いちばん下まで送ると、最後の区画と帯の間はぼかしの高さだけ空く（.k-v2d の間 lg ＋ 下の余白 lg。ぼかしはその間に収まり、中身には掛からない） */
 .k-v2d-acts::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 100%;
-  height: var(--k-s-lg);
+  height: var(--k-s-xl);
   background: linear-gradient(to bottom, transparent, var(--k-card));
   pointer-events: none;
+}
+/* 流れる中身の最後の余白：押す物の帯が在る時は、帯のすぐ前の区画の下（ぼかしの分）。帯が無い時は、中身の最後 */
+.k-v2d:has(> .k-v2d-acts) > :nth-last-child(2) {
+  margin-bottom: var(--k-s-lg);
+}
+.k-v2d:not(:has(> .k-v2d-acts)) {
+  padding-bottom: var(--k-s-lg);
 }
 
 /* この件の動き：レーンの流れ図（行＝誰・列＝いつ・箱＝何を）。箱の中で横に流す */
@@ -280,16 +302,25 @@
     bottom: var(--k-c-shell-tabs-height);
   }
   /* レーンの流れ図は箱の中で横に流れる。送れる側にだけ影を出して「横に続きが在る」と分かる形にする
-     （本文の道具の帯 features/F4/doc/doc.css と同じやり方：local の覆いが端で影を隠す） */
+     （本文の道具の帯 features/F4/doc/doc.css と同じやり方：local の覆いが端で影を隠す）。
+     覆いは影の幅（md）まで地の色で塗り切ってから薄くする（薄くなる途中の覆いだと、送る物が無い時にも影が四角く透ける）。影は端に寄った丸いぼかし */
   .k-v2d-lanes {
     overscroll-behavior-x: contain;
     background:
-      linear-gradient(to right, var(--k-card), transparent) left / var(--k-s-lg) 100% no-repeat local,
-      linear-gradient(to left, var(--k-card), transparent) right / var(--k-s-lg) 100% no-repeat local,
-      linear-gradient(to right, color-mix(in srgb, var(--k-on-surface) 22%, transparent), transparent) left /
-        var(--k-s-md) 100% no-repeat scroll,
-      linear-gradient(to left, color-mix(in srgb, var(--k-on-surface) 22%, transparent), transparent) right /
-        var(--k-s-md) 100% no-repeat scroll;
+      linear-gradient(to right, var(--k-card) var(--k-s-md), transparent) left / var(--k-s-lg) 100% no-repeat local,
+      linear-gradient(to left, var(--k-card) var(--k-s-md), transparent) right / var(--k-s-lg) 100% no-repeat local,
+      radial-gradient(
+          farthest-side at left center,
+          color-mix(in srgb, var(--k-on-surface) 22%, transparent),
+          transparent
+        )
+        left / var(--k-s-md) 100% no-repeat scroll,
+      radial-gradient(
+          farthest-side at right center,
+          color-mix(in srgb, var(--k-on-surface) 22%, transparent),
+          transparent
+        )
+        right / var(--k-s-md) 100% no-repeat scroll;
     background-color: var(--k-card);
   }
 }

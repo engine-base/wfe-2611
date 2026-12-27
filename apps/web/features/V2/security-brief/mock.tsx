@@ -1,3 +1,4 @@
+import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
 import { SECURITY_BRIEF } from "./sample";
 import { SecurityBriefView } from "./views";
@@ -5,7 +6,7 @@ import { SecurityBriefView } from "./views";
 export const SCREEN: V2Screen = {
   id: "security-brief",
   frame: "work",
-  crumbs: [{ label: "できること・できないこと" }],
+  crumbs: [WS_CRUMB, { label: "できること・できないこと" }],
   states: [
     {
       key: "default",

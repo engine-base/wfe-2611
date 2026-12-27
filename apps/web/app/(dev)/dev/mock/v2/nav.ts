@@ -130,7 +130,8 @@ export const V2_NAV_OPS: readonly V2NavLeaf[] = [
   mock("ops-catalog", "配るもの"),
   mock("ops-services", "サービス台帳"),
   mock("ops-review", "公開の審査"),
-  mock("ops-audit", "運営の証跡"),
+  // 名前は本番の運営の画面の言い方（「運営の記録」）と、この画面の題・パンくずに合わせる
+  mock("ops-audit", "運営の記録"),
   mock("ops-llm", "AI の経路と使用量"),
   mock("ops-disclosure", "開示資料"),
 ];

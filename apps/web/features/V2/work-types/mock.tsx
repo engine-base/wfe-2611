@@ -7,7 +7,7 @@ import { WorkTypesView } from "./views";
 export const SCREEN: V2Screen = {
   id: "work-types",
   frame: "work",
-  crumbs: [{ label: "業務の型" }],
+  crumbs: [{ label: "高本のAI" }, { label: "業務の型" }],
   states: [
     {
       key: "default",

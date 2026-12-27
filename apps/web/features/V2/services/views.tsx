@@ -3,12 +3,15 @@
 //   三画面（features/V2/detail の Panes）：左に「使っているサービス」の表（絞り込みと検索つき）と「今の接続」の表・右に選んだ 1 件（Detail）。
 //   右の 1 件：自動操作の可否と理由・今の接続・正規連携（範囲・つないだ日・状態）。押す物（つなぐ・外す・覚え直させる）は下の端。
 //   表はチケットの一覧と同じ表（features/V2/list-table の ListTable）。1023 以下は一覧 → 行を押すと中身 →「一覧へ」
+import { Plus } from "lucide-react";
 import { Badge, Button, Callout, Empty, PageBody } from "@/components/k";
 import { PageHeader, Section, TextLink } from "@/components/k";
 import { type BadgeTone } from "@/components/k";
+import { HeadActs } from "@/features/V2/head-acts";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { Detail, DetailSection, Facts, Panes, type TagData } from "@/features/V2/detail";
 import { Note, Text } from "@/features/V2/parts";
+import "@/features/V2/list-roomy.css";
 
 /** 自動操作の可否：正規連携／ブラウザ操作してよい／規約をまだ確かめていない／銀行／規約で禁止 */
 export type ServiceRule = "api" | "allowed" | "unspecified" | "bank" | "forbidden";
@@ -192,7 +195,15 @@ export function ServicesView(p: ServicesViewProps) {
       id="services-title"
       title="外部サービスの連携"
       sub="使っているサービスごとに、AI が自動で操作してよいか・その理由・今の接続を見て、正規連携をつなぎます"
-      {...(p.services.length > 0 ? { actions: <Button>つなぐ</Button> } : {})}
+      {...(p.services.length > 0
+        ? {
+            actions: (
+              <HeadActs>
+                <Button icon={<Plus size={16} aria-hidden="true" />}>つなぐ</Button>
+              </HeadActs>
+            ),
+          }
+        : {})}
     />
   );
   if (p.services.length === 0) {
@@ -233,6 +244,7 @@ export function ServicesView(p: ServicesViewProps) {
             <Section title={`使っているサービス（${p.services.length}）`}>
               <Note>禁止と銀行は、AI が下書きまで作り、外に出す操作は人が自分の手で行います。</Note>
               <ListTable
+                className="k-v2lt-roomy"
                 label="使っているサービス"
                 columns={SERVICE_COLUMNS}
                 rows={p.services}
@@ -254,7 +266,13 @@ export function ServicesView(p: ServicesViewProps) {
             </Section>
             <Section title="今の接続">
               <Note>今どこを通って動いているか。止まっているものは札の色が変わります。</Note>
-              <ListTable label="今の接続" columns={CONNECTION_COLUMNS} rows={p.connections} rowKey={(r) => r.id} />
+              <ListTable
+                className="k-v2lt-roomy"
+                label="今の接続"
+                columns={CONNECTION_COLUMNS}
+                rows={p.connections}
+                rowKey={(r) => r.id}
+              />
             </Section>
           </div>
         }

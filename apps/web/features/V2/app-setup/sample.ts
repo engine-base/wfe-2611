@@ -12,7 +12,7 @@ export const APP_SETUP: AppSetupViewProps = {
   pc: [
     { k: "Bridge", v: "入っている（第 5 版 · MacBook Pro）" },
     { k: "画面", v: "Bridge のメニュー「Kaname を開く」で、この画面が窓で開きます" },
-    { k: "通知", v: "承認待ち・AI が止まった・お知らせ を PC の通知に出します" },
+    { k: "通知", v: "承認待ち・AI が止まった・お知らせを PC の通知に出します" },
   ],
   devices: [
     {

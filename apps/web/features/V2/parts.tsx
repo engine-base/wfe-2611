@@ -172,6 +172,11 @@ export function Item({
   );
 }
 
+/** 升の中の短い物の並び（チェック・押す物・札）。運営の表の升では 1 行に置き、狭い幅の組では入り切らなければ折り返す */
+export function Inline({ children }: { children: ReactNode }) {
+  return <span className="k-v2-inline">{children}</span>;
+}
+
 /** 道具の帯（左に絞り込み・右に操作。狭い幅は折り返す） */
 export function Bar({ left, right }: { left?: ReactNode; right?: ReactNode }) {
   return (

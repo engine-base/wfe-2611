@@ -70,8 +70,6 @@ export const ORDER: readonly OrderRow[] = GROUPS.map((g) => ({
 export const LAYER_ROWS: readonly LayerRow[] = GROUPS.map((g) => ({ name: g.name, groups: 1 }));
 
 export const LAYERS: LayersViewProps = {
-  company: { name: "ENGINE BASE", initial: "E" },
-  memberCount: 5,
   groups: GROUPS,
   open: GROUPS.map((g) => g.code),
 };

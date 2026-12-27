@@ -1,4 +1,5 @@
 // 外部サービスの連携 /services の下絵（K-2009）。状態は元の下絵 06_mockup/v1/v1-services.html と同じ 3 つ＋右の 1 件を開いた形 3 つ。
+import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
 import { SERVICES, SERVICES_ATTENTION, SERVICES_DETAIL } from "./sample";
 import { SERVICES_EMPTY, SERVICES_FORBIDDEN, SERVICES_STOPPED } from "./sample";
@@ -7,7 +8,7 @@ import { ServicesView } from "./views";
 export const SCREEN: V2Screen = {
   id: "services",
   frame: "work",
-  crumbs: [{ label: "設定", href: "/settings" }, { label: "外部サービスの連携" }],
+  crumbs: [WS_CRUMB, { label: "外部サービスの連携" }],
   states: [
     {
       key: "default",

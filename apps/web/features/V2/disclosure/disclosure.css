@@ -1,6 +1,6 @@
-/* 開示資料（K-2010・disclosure）。値は --k-* だけ。表は features/V2/list-table.css。ここは資料の名前の頭の絵だけ */
+/* 開示資料（K-2010・disclosure）。値は --k-* だけ。表は features/V2/list-table.css。ここは資料の名前の頭の絵だけ（2 行に折れる行の上下の余白は features/V2/list-roomy.css） */
 .k-v2dis-doc {
-  display: inline-flex;
+  display: flex;
   gap: var(--k-s-sm);
   align-items: center;
 }

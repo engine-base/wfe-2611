@@ -1,6 +1,8 @@
 /* 上のタブを包む箱（K-2000・tabs-scroll.tsx）。値は --k-* だけ。本番のタブ（components/k の Tabs）は変えない。
    狭い幅（767 以下）でタブが入り切らない時、タブの並びは横に流れる。送れる側にだけ影を出して「横に続きが在る」と分かる形にする
-   （本文の道具の帯 features/F4/doc/doc.css と同じやり方：local の覆いが端で影を隠す。入り切っている時は影が出ない） */
+   （本文の道具の帯 features/F4/doc/doc.css と同じやり方：local の覆いが端で影を隠す。入り切っている時は影が出ない）。
+   覆いは影の幅（md）まで地の色で塗り切ってから薄くする（薄くなる途中の覆いだと、送る物が無い時にも影が灰色の四角に透ける）。
+   影は端に寄った丸いぼかし（四角い帯にしない）。下見の運営の上の段（app/(dev)/dev/mock/v2/nav.css の k-v2nav-strip）も同じ決まり */
 .k-v2ts {
   min-width: 0;
 }
@@ -8,12 +10,20 @@
   .k-v2ts .k-tabs-list {
     overscroll-behavior-x: contain;
     background:
-      linear-gradient(to right, var(--k-page), transparent) left / var(--k-s-lg) 100% no-repeat local,
-      linear-gradient(to left, var(--k-page), transparent) right / var(--k-s-lg) 100% no-repeat local,
-      linear-gradient(to right, color-mix(in srgb, var(--k-on-surface) 22%, transparent), transparent) left /
-        var(--k-s-md) 100% no-repeat scroll,
-      linear-gradient(to left, color-mix(in srgb, var(--k-on-surface) 22%, transparent), transparent) right /
-        var(--k-s-md) 100% no-repeat scroll;
+      linear-gradient(to right, var(--k-page) var(--k-s-md), transparent) left / var(--k-s-lg) 100% no-repeat local,
+      linear-gradient(to left, var(--k-page) var(--k-s-md), transparent) right / var(--k-s-lg) 100% no-repeat local,
+      radial-gradient(
+          farthest-side at left center,
+          color-mix(in srgb, var(--k-on-surface) 22%, transparent),
+          transparent
+        )
+        left / var(--k-s-md) 100% no-repeat scroll,
+      radial-gradient(
+          farthest-side at right center,
+          color-mix(in srgb, var(--k-on-surface) 22%, transparent),
+          transparent
+        )
+        right / var(--k-s-md) 100% no-repeat scroll;
     background-color: var(--k-page);
   }
 }

@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GroupMark, type Group } from "@/components/k";
 import { routeOf } from "@/components/k/route-of";
 import {
@@ -185,10 +185,20 @@ export function V2SideNav({ screen, memberName, groups }: V2SideNavProps) {
   );
 }
 
-/** 運営の外枠の帯の上の段：運営のまだ無い画面 6 個の入口（運営の外枠の左のバーには入口を増やす口が無い） */
+/** 運営の外枠の帯の上の段：運営のまだ無い画面 6 個の入口（運営の外枠の左のバーには入口を増やす口が無い）。
+ *  1 行に並べ、入り切らない幅は段の中で横に送る（nav.css）。いまの画面の入口が段の外に在る時は、見える所まで送っておく */
 export function V2OpsNav({ screen }: { screen: string }) {
+  const strip = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = strip.current;
+    const here = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!el || !here) return;
+    // 段の中だけを横に送る（頁は動かさない）：いまの入口の右の端が段の外なら、その端が見える所まで
+    const over = here.offsetLeft + here.offsetWidth - (el.offsetLeft + el.clientWidth);
+    if (over > 0) el.scrollLeft = over;
+  }, [screen]);
   return (
-    <nav className="k-v2nav-strip" aria-label="運営のまだ無い画面" data-v2nav="ops">
+    <nav ref={strip} className="k-v2nav-strip" aria-label="運営のまだ無い画面" data-v2nav="ops">
       {V2_NAV_OPS.map((it) => (
         <Leaf key={it.screen} it={it} current={it.screen === screen} />
       ))}

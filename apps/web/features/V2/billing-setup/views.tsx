@@ -60,7 +60,7 @@ function Choose({ lead, phase }: { lead: string; phase: BillingChoose }) {
     <PageBody labelledBy={TITLE_ID}>
       <PageHeader id={TITLE_ID} title="支払い方法を登録する" sub={lead} />
       <Stack>
-        <RadioGroup legend="プラン" name="plan" defaultValue={phase.plan}>
+        <RadioGroup legend="プラン" name="plan" defaultValue={phase.plan} className="k-v2-choices">
           {phase.plans.map((pl) => (
             <Radio key={pl.id} value={pl.id} description={pl.note}>
               {pl.name} ・ {pl.price}
@@ -71,6 +71,7 @@ function Choose({ lead, phase }: { lead: string; phase: BillingChoose }) {
           legend="支払い方法"
           name="method"
           defaultValue={phase.method}
+          className="k-v2-choices"
           onValueChange={(v) => setMethod(v === "invoice" ? "invoice" : "card")}
         >
           <Radio value="card" description="Stripe の画面で登録します。カード番号は Kaname を通りません">

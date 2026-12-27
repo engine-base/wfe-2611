@@ -362,3 +362,27 @@
   padding: var(--k-s-2xl) var(--k-s-md);
   min-width: 0;
 }
+
+/* 升の中で短い物（チェック・押す物・札）を横に並べる。運営の表（広い幅の表の形）の升では折り返さず 1 行に置く
+   （升の中で 2 段に積むと、その行だけ背が高くなる）。狭い幅の 1 行 1 枚の組では、入り切らなければ折り返す */
+.k-v2-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-xs) var(--k-s-sm);
+  align-items: center;
+  min-width: 0;
+}
+.k-f12-rt-table .k-v2-inline {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.k-f12-rt-table .k-v2-inline > * {
+  flex: none;
+}
+
+/* 選ぶ丸の組（components/k の RadioGroup に className="k-v2-choices" を渡す）：選択肢と選択肢の間・見える見出しと最初の選択肢の間を空ける
+   （説明つきの選択肢が詰まると、どの説明がどの丸の物か読みにくい） */
+.k-v2-choices > .k-choice + .k-choice,
+.k-v2-choices > legend:not(.sr-only) + .k-choice {
+  margin-top: var(--k-s-sm);
+}

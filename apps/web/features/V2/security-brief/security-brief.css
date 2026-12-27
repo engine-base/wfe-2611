@@ -50,3 +50,17 @@
     transform: rotate(90deg);
   }
 }
+
+/* 数の箱 4 つ：スマホ幅（767 以下）は 2 列に並べる（共通の Grid は 1 列に落ちる。値 1 字の箱が縦に 4 つ並ぶと、1 画面が数の箱だけで終わる） */
+.k-v2sb-stats {
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .k-v2sb-stats > .k-v2-grid[data-cols="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--k-s-sm);
+  }
+  .k-v2sb-stats .k-v2-card {
+    padding: var(--k-s-sm);
+  }
+}

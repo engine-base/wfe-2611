@@ -127,10 +127,31 @@
   }
 }
 
-/* 運営の外枠の帯の上の段：入口を横に並べ、入り切らなければ折り返す */
+/* 運営の外枠の帯の上の段：入口を 1 行に並べる。入り切らない幅（スマホ）は折り返さず、段の中で横に送る
+   （折り返すと 3 行になり、画面の上を広く使う）。送れる側にだけ丸いぼかしの影を出す
+   （上のタブを包む箱 features/V2/tabs-scroll.css と同じ決まり：local の覆いが端で影を隠す・入り切っている時は影が出ない）。
+   いまの画面の入口は、開いた時に見える所まで送る（side-nav.tsx） */
 .k-v2nav-strip {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--k-s-xs);
   min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background:
+    linear-gradient(to right, var(--k-page) var(--k-s-md), transparent) left / var(--k-s-lg) 100% no-repeat local,
+    linear-gradient(to left, var(--k-page) var(--k-s-md), transparent) right / var(--k-s-lg) 100% no-repeat local,
+    radial-gradient(farthest-side at left center, color-mix(in srgb, var(--k-on-surface) 22%, transparent), transparent)
+      left / var(--k-s-md) 100% no-repeat scroll,
+    radial-gradient(
+        farthest-side at right center,
+        color-mix(in srgb, var(--k-on-surface) 22%, transparent),
+        transparent
+      )
+      right / var(--k-s-md) 100% no-repeat scroll;
+  background-color: var(--k-page);
+}
+.k-v2nav-strip > .k-v2nav-item {
+  flex: none;
 }

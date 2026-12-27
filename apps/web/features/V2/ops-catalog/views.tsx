@@ -6,11 +6,12 @@
 import { Eye, Lock, Plus, Upload } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Button, Callout, Checkbox, Confirm } from "@/components/k";
-import { Empty, PageBody, PageHeader, Row, Tabs } from "@/components/k";
+import { Empty, PageBody, PageHeader, Tabs } from "@/components/k";
 import { TextLink } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
+import { HeadActs } from "@/features/V2/head-acts";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
-import { Note, Stack } from "@/features/V2/parts";
+import { Inline, Note, Stack } from "@/features/V2/parts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 
 export type CatalogTab = "staff" | "duties" | "rules" | "templates" | "skills" | "plans";
@@ -115,13 +116,13 @@ const CREATE_LABEL: Partial<Record<CatalogTab, string>> = {
 
 function PlanBadges({ plans }: { plans: readonly PlanKey[] }) {
   return (
-    <Row>
+    <Inline>
       {PLAN_ORDER.filter((k) => plans.includes(k)).map((k) => (
         <Badge key={k} tone={k === "free" ? "neutral" : "progress"}>
           {PLAN_LABEL[k]}
         </Badge>
       ))}
-    </Row>
+    </Inline>
   );
 }
 
@@ -175,7 +176,7 @@ function staffColumns(acts: Acts): RespColumn<CatalogStaff>[] {
       key: "plans",
       header: "配るプラン",
       cell: (r) => (
-        <Row>
+        <Inline>
           {PLAN_ORDER.map((k) => (
             <Checkbox
               key={k}
@@ -188,7 +189,7 @@ function staffColumns(acts: Acts): RespColumn<CatalogStaff>[] {
               {PLAN_LABEL[k]}
             </Checkbox>
           ))}
-        </Row>
+        </Inline>
       ),
     },
     { key: "using", header: "使っているワークスペース", num: true, cell: (r) => r.using },
@@ -199,7 +200,7 @@ function staffColumns(acts: Acts): RespColumn<CatalogStaff>[] {
       header: "操作",
       card: "action",
       cell: (r) => (
-        <Row>
+        <Inline>
           <ReleaseButton name={r.name} onClick={releaseOf(acts, r.id)} />
           <Button
             size="sm"
@@ -210,7 +211,7 @@ function staffColumns(acts: Acts): RespColumn<CatalogStaff>[] {
           >
             中身
           </Button>
-        </Row>
+        </Inline>
       ),
     },
   ];
@@ -368,9 +369,11 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
         {...(create
           ? {
               actions: (
-                <Button icon={<Plus size={14} />} onClick={() => p.onCreate?.(p.tab)}>
-                  {create}
-                </Button>
+                <HeadActs>
+                  <Button icon={<Plus size={14} />} onClick={() => p.onCreate?.(p.tab)}>
+                    {create}
+                  </Button>
+                </HeadActs>
               ),
             }
           : {})}

@@ -6,6 +6,7 @@
 import { Download } from "lucide-react";
 import { Badge, Button, Empty, PageBody, PageHeader, Tabs, TextLink, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
+import { HeadActs } from "@/features/V2/head-acts";
 import { Note, Stack } from "@/features/V2/parts";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
@@ -189,13 +190,15 @@ export function OpsAuditView(p: OpsAuditViewProps) {
         title="運営の記録"
         sub="運営の誰が・どのワークスペースに・何をしたかを、後から確かめる所です。運営がしたことは全部ここに残り、消せません"
         actions={
-          <Button
-            icon={<Download size={14} />}
-            disabled={p.logs.length === 0}
-            {...(p.onExport ? { onClick: p.onExport } : {})}
-          >
-            書き出す
-          </Button>
+          <HeadActs>
+            <Button
+              icon={<Download size={14} />}
+              disabled={p.logs.length === 0}
+              {...(p.onExport ? { onClick: p.onExport } : {})}
+            >
+              書き出す
+            </Button>
+          </HeadActs>
         }
       />
       <Stack>

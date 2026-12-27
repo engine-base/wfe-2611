@@ -10,10 +10,12 @@ import { ErrorState, PAGE_ERROR, PageBody, PageHeader } from "@/components/k";
 import { RadioGroup, Radio, Row, Select } from "@/components/k";
 import { TextArea, TextField, TextLink } from "@/components/k";
 import { type SelectOption } from "@/components/k";
+import { HeadActs } from "@/features/V2/head-acts";
 import { ListTable, RowLead, RowTitle, optionsOf } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
 import { Detail, DetailSection, Facts, Panes } from "@/features/V2/detail";
 import { Card, Item, KV, List, Note, Stack, Steps, Text } from "@/features/V2/parts";
+import "@/features/V2/list-roomy.css";
 import "./work-types.css";
 
 export type TypePlace = "ops-all" | "ops-company" | "company" | "group" | "mine";
@@ -336,6 +338,7 @@ function TypeList({ p }: { p: WorkTypesViewProps }) {
         <Note>{`会社・グループ・自分の型はまだありません。「型を作る」から、${p.aiName}と話して作れます。`}</Note>
       ) : null}
       <ListTable
+        className="k-v2lt-roomy"
         label="業務の型"
         columns={cols}
         rows={rowsOf(p.groups)}
@@ -408,7 +411,13 @@ export function WorkTypesView(p: WorkTypesViewProps) {
         id="work-types-title"
         title="業務の型"
         sub={`仕事のやり方の型を探して開く・作る・広げる。${p.aiName}がチケットの仕事で使います`}
-        actions={failed ? undefined : <Button icon={<Plus size={16} aria-hidden="true" />}>型を作る</Button>}
+        actions={
+          failed ? undefined : (
+            <HeadActs>
+              <Button icon={<Plus size={16} aria-hidden="true" />}>型を作る</Button>
+            </HeadActs>
+          )
+        }
       />
       {failed ? (
         <ErrorState code={PAGE_ERROR.loadFailed} acts={[p.onRetry ?? idle]} />

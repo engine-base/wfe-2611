@@ -101,7 +101,7 @@ const PERMIT_COLUMNS: RespColumn<PermitRow>[] = [
         );
       if (r.status === "allowed")
         return (
-          <Button variant="ghost" size="sm" icon={<Ban size={14} />} aria-label={`${r.company} の許可を止める`}>
+          <Button variant="outlined" size="sm" icon={<Ban size={14} />} aria-label={`${r.company} の許可を止める`}>
             止める
           </Button>
         );

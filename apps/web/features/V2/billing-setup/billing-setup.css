@@ -13,6 +13,11 @@
   background: var(--k-card);
   overflow: hidden;
 }
+/* 箱の中身の地は箱と同じ白にする：中の頁の箱（components/k の PageBody＝.k-root）は頁の地の色を自分で敷くので、
+   そのままだと題の帯だけ白く、下（プラン・支払い方法・押す物）が頁と同じ灰色になり、中身が箱の外に見える */
+.k-v2bs-box > .k-page {
+  background: var(--k-card);
+}
 .k-v2bs-acts {
   display: grid;
   gap: var(--k-s-sm);

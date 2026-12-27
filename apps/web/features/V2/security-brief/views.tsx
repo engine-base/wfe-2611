@@ -5,9 +5,11 @@
 import { ArrowRight, Building2, Check, Download, Laptop, Sparkles, X } from "lucide-react";
 import { Badge, Button, Callout, PageBody, PageHeader } from "@/components/k";
 import { Row, Section, TextLink, type BadgeTone } from "@/components/k";
+import { HeadActs } from "@/features/V2/head-acts";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { ToneBadge } from "@/features/V2/parts";
 import { Card, Grid, Item, List, Note, Stack, Stat, Text } from "@/features/V2/parts";
+import "@/features/V2/list-roomy.css";
 import "./security-brief.css";
 
 /** できること・できないことの 1 行（題・補足・どの記録で確かめられるか） */
@@ -42,7 +44,7 @@ export interface BriefDataRow {
   reason: string;
 }
 export interface SecurityBriefViewProps {
-  /** 見出しの下の 1 行（誰に向けた頁か・いつの版か） */
+  /** 本文の頭の 1 行（誰に向けた頁か・いつの版か） */
   lead: string;
   /** 約束の札（全操作に証跡 など） */
   promises: readonly string[];
@@ -139,22 +141,23 @@ export function SecurityBriefView(p: SecurityBriefViewProps) {
     <PageBody labelledBy="security-brief-title">
       <PageHeader
         id="security-brief-title"
-        title="この製品でできること・できないこと"
-        sub={p.lead}
+        title="できること・できないこと"
+        sub="この製品ができること・できないことを、情シス・コンプラの方にそのまま見せる所です"
         actions={
-          <>
+          <HeadActs>
             <TextLink href={p.auditHref}>証跡を書き出す</TextLink>
             <Button icon={<Download size={16} />}>PDFで出す</Button>
-          </>
+          </HeadActs>
         }
       />
-      <Stack gap="lg">
+      <Stack>
         <Stack>
           {p.stopped ? (
             <Callout tone="warn" title="AI は止まっています">
               止まっている間も、この頁の中身は同じです。PDF もそのまま出せます。
             </Callout>
           ) : null}
+          <Note>{p.lead}</Note>
           <Row>
             {p.promises.map((t) => (
               <Badge key={t} tone="success">
@@ -162,20 +165,22 @@ export function SecurityBriefView(p: SecurityBriefViewProps) {
               </Badge>
             ))}
           </Row>
-          <Grid cols={4}>
-            <Card label="できることの数">
-              <Stat label="できること" value={p.cans.length} note="これ以外はできません" />
-            </Card>
-            <Card label="できないことの数">
-              <Stat label="できないこと" value={p.cannots.length} note="運営のルール。誰も上書きできません" />
-            </Card>
-            <Card label="Kaname のサーバーに送るものの数">
-              <Stat label="Kaname のサーバーに送るもの" value={toServer} note="下の表のとおり" />
-            </Card>
-            <Card label="AI モデルに送らないものの数">
-              <Stat label="AI モデルに送らないもの" value={notToModel} note="下の表のとおり" />
-            </Card>
-          </Grid>
+          <div className="k-v2sb-stats">
+            <Grid cols={4}>
+              <Card label="できることの数">
+                <Stat label="できること" value={p.cans.length} note="これ以外はできません" />
+              </Card>
+              <Card label="できないことの数">
+                <Stat label="できないこと" value={p.cannots.length} note="運営のルール。誰も上書きできません" />
+              </Card>
+              <Card label="Kaname のサーバーに送るものの数">
+                <Stat label="Kaname のサーバーに送るもの" value={toServer} note="下の表のとおり" />
+              </Card>
+              <Card label="AI モデルに送らないものの数">
+                <Stat label="AI モデルに送らないもの" value={notToModel} note="下の表のとおり" />
+              </Card>
+            </Grid>
+          </div>
         </Stack>
 
         <Grid>
@@ -203,6 +208,7 @@ export function SecurityBriefView(p: SecurityBriefViewProps) {
         <Section title="送るもの・送らないもの">
           <Stack>
             <ListTable
+              className="k-v2lt-roomy"
               label="送るもの・送らないもの"
               columns={COLUMNS}
               rows={p.rows}

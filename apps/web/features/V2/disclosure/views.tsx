@@ -5,8 +5,10 @@
 import { Building2, Clock, Download, FileText, ListChecks, ShieldCheck, Trash2 } from "lucide-react";
 import { Tabs, TextLink, PageBody, PageHeader } from "@/components/k";
 import { Badge, Button, Callout, type BadgeTone } from "@/components/k";
+import { HeadActs } from "@/features/V2/head-acts";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { Note, Stack } from "@/features/V2/parts";
+import "@/features/V2/list-roomy.css";
 import "./disclosure.css";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 
@@ -26,7 +28,7 @@ export interface DisclosureVersion {
   notice: string;
 }
 export interface DisclosureViewProps {
-  /** 見出しの下の 1 行（いまの版・作った日・作り方） */
+  /** 本文の頭の 1 行（いまの版・作った日・作り方） */
   lead: string;
   docs: readonly DisclosureDoc[];
   versions: readonly DisclosureVersion[];
@@ -84,7 +86,7 @@ function Docs({ docs }: { docs: readonly DisclosureDoc[] }) {
   return (
     <Stack gap="sm">
       <Note>資料ごとに、中身・いまの版の状態を見て、1 つずつ PDF で出せます。</Note>
-      <ListTable label="資料の一覧" columns={DOC_COLUMNS} rows={docs} rowKey={(d) => d.kind} />
+      <ListTable className="k-v2lt-roomy" label="資料の一覧" columns={DOC_COLUMNS} rows={docs} rowKey={(d) => d.kind} />
     </Stack>
   );
 }
@@ -101,7 +103,13 @@ function History({ versions, noticesHref }: { versions: readonly DisclosureVersi
       <Note>
         中身が変わると新しい版になり、<TextLink href={noticesHref}>お知らせ</TextLink>で届きます。
       </Note>
-      <ListTable label="版の履歴" columns={columns} rows={versions} rowKey={(v) => v.version} />
+      <ListTable
+        className="k-v2lt-roomy"
+        label="版の履歴"
+        columns={columns}
+        rows={versions}
+        rowKey={(v) => v.version}
+      />
     </Stack>
   );
 }
@@ -112,8 +120,12 @@ export function DisclosureView(p: DisclosureViewProps) {
       <PageHeader
         id="disclosure-title"
         title="開示資料"
-        sub={p.lead}
-        actions={<Button icon={<Download size={16} />}>まとめて PDF で出す</Button>}
+        sub="会社に見せる開示資料の中身と版を確かめて、PDF で出す所です"
+        actions={
+          <HeadActs>
+            <Button icon={<Download size={16} />}>まとめて PDF で出す</Button>
+          </HeadActs>
+        }
       />
       <Stack>
         {p.pdfError ? (
@@ -126,6 +138,7 @@ export function DisclosureView(p: DisclosureViewProps) {
             止まっている間も、資料の中身は同じです。PDF もそのまま出せます。
           </Callout>
         ) : null}
+        <Note>{p.lead}</Note>
         <TabsScroll>
           <Tabs
             label="開示資料の中身"
