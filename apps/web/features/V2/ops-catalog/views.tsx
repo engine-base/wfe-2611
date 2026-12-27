@@ -463,7 +463,6 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                     text={(r) => `${r.name} ${r.use} ${r.version}`}
                     empty="まだ配るテンプレがありません"
                     lead="スキルが作る物の書式です（請求書の並び・メールの文の形 など）。運営が配り、スキルが実行の時に読みます。ワークスペースは写して自分用に直せます。決めるのは「どんな形で作るか」だけで、いつ・何の仕事をするかは持ちません。"
-                    foot="ほかのワークスペースが作ったものは、自動では配りません。そのワークスペースが「公開する」と決めたものだけが、匿名化と運営の審査を通ってここに入ります。"
                     columns={templateColumns(acts, p.plans)}
                     rows={p.templates}
                     rowKey={(r) => r.id}
