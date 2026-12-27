@@ -2,10 +2,13 @@
 // 運営：AI の動かし方と使用量 の下絵の入れ物（K-2012）。会社ごとに個別に変えた上限と、開いている小窓の中身を持ち、OpsLlmView に値と口を渡すだけ。
 //   行の「上限を変える」→ 小窓 → 数字を入れて「決める」で、表の上限・超過・請求がその場で替わり、その会社に札「個別」が付く。
 //   「プランの値に戻す」で個別の値が外れる。やめる・×・Esc は何も変えずに閉じる。保存はしない（口は呼ばない）。
+//   「決める」「プランの値に戻す」の後、反映の前に本人確認の小窓を出す（confirm）。確かめられたら反映・やめたら元の小窓に戻る（何も変わらない）・
+//   失敗は小窓の中に本体の誤りの文（E-AUTH-021）。下絵なので実際の認証はしない：passkeyFails が真の入口だけ、押すたびに失敗する。数が変わらない時は確かめない。
 //   変えた・戻した事は、誰が・いつ・どの会社の上限を・いくつからいくつに、を 1 行の記録にして持ち（小窓の履歴に出す）、
 //   下見の間だけの置き場（limit-log.ts）にも書く（運営の記録の下絵 ops-audit がそこから読んで 1 行で出す）。数が変わらない時は記録しない。
 //   状態 key ごとの入口（?state=…）は、この入れ物の最初の値（個別の上限・開いている会社）を変えた物
 import { useState } from "react";
+import { CATALOG } from "@kaname/errors/catalog";
 import { stampOf, type LimitChange } from "./limit-change";
 import { appendLimitChange } from "./limit-log";
 import {
@@ -21,7 +24,15 @@ import {
   type LimitOverrides,
   type LlmCompany,
 } from "./limits";
-import { OpsLlmView, type LimitEdit, type PlanLimit, type ProviderUsageRow } from "./views";
+import { OpsLlmView, type LimitConfirm, type LimitEdit, type PlanLimit, type ProviderUsageRow } from "./views";
+
+/** 本人か確かめられなかった時の文（本体の取り直しの小窓と同じ正本の文） */
+const failedText = (): string => CATALOG["E-AUTH-021"]?.message ?? "";
+/** 本人確認の小窓の「何の前の確かめか」 */
+const CONFIRM_REASON = {
+  save: "上限を変える前に、本人か確かめます",
+  reset: "上限をプランの値に戻す前に、本人か確かめます",
+} as const;
 
 export interface OpsLlmHostProps {
   companies: readonly LlmCompany[];
@@ -34,6 +45,12 @@ export interface OpsLlmHostProps {
   overrides?: LimitOverrides;
   /** 最初から「上限を変える」の小窓を開いておく会社の id */
   editing?: string;
+  /** 小窓を開いておく時に、欄に入れておく字（無ければいまの上限） */
+  editingValue?: string;
+  /** 最初から本人確認の小窓を開いておく（editing と editingValue の値を決める所まで進んだ形） */
+  confirming?: boolean;
+  /** 本人確認が通らない入口（押すたびに失敗の文が出る。最初から文を出しておく） */
+  passkeyFails?: boolean;
   /** 上限を変える運営の人の名前（記録の「誰が」） */
   actor: string;
   /** 最初から在る上限の変更の記録（見本・新しい順） */
@@ -46,6 +63,11 @@ interface Draft {
   value: string;
   error: string | null;
 }
+/** 本人確認を待っている変更（limit が null ならプランの値に戻す）と、確かめられなかった時の文 */
+interface Pending {
+  limit: number | null;
+  error: string | null;
+}
 
 export function OpsLlmHost(p: OpsLlmHostProps) {
   const [overrides, setOverrides] = useState<LimitOverrides>(p.overrides ?? {});
@@ -56,7 +78,14 @@ export function OpsLlmHost(p: OpsLlmHostProps) {
     const limit = c ? limitOf(p.planLimits, now, c) : null;
     return limit === null ? null : { id, value: String(limit), error: null };
   };
-  const [draft, setDraft] = useState<Draft | null>(() => (p.editing ? draftOf(p.editing, p.overrides ?? {}) : null));
+  const [draft, setDraft] = useState<Draft | null>(() => {
+    const first = p.editing ? draftOf(p.editing, p.overrides ?? {}) : null;
+    return first && p.editingValue !== undefined ? { ...first, value: p.editingValue } : first;
+  });
+  const [pending, setPending] = useState<Pending | null>(() => {
+    const n = p.confirming && p.editingValue !== undefined ? parseLimit(p.editingValue) : null;
+    return n === null ? null : { limit: n, error: p.passkeyFails ? failedText() : null };
+  });
 
   const target = draft ? p.companies.find((c) => c.id === draft.id) : undefined;
   const planLimit = target ? planLimitOf(p.planLimits, target.planKey) : null;
@@ -98,6 +127,12 @@ export function OpsLlmHost(p: OpsLlmHostProps) {
     setDraft(null);
   };
 
+  /** 反映の前に本人か確かめる。数が変わらない時は確かめずに閉じる（何も変わらない・記録もしない） */
+  const ask = (limit: number | null) => {
+    if (!target || planLimit === null) return;
+    if (limitOf(p.planLimits, overrides, target) === (limit ?? planLimit)) return apply(limit);
+    setPending({ limit, error: null });
+  };
   const save = () => {
     if (!draft) return;
     const n = parseLimit(draft.value);
@@ -106,9 +141,23 @@ export function OpsLlmHost(p: OpsLlmHostProps) {
       return;
     }
     // プランの値と同じ数を入れたら、個別ではなくプランの値に戻った物として扱う
-    apply(n === planLimit ? null : n);
+    ask(n === planLimit ? null : n);
   };
-  const reset = () => apply(null);
+  const reset = () => ask(null);
+
+  const confirmed = () => {
+    if (!pending) return;
+    if (p.passkeyFails) {
+      setPending({ ...pending, error: failedText() });
+      return;
+    }
+    apply(pending.limit);
+    setPending(null);
+  };
+  const limitConfirm: LimitConfirm | null =
+    pending && limitEdit
+      ? { reason: CONFIRM_REASON[pending.limit === null ? "reset" : "save"], error: pending.error }
+      : null;
 
   return (
     <OpsLlmView
@@ -119,6 +168,9 @@ export function OpsLlmHost(p: OpsLlmHostProps) {
       planLimits={p.planLimits}
       limitEdit={limitEdit}
       logUnsaved={logUnsaved}
+      limitConfirm={limitConfirm}
+      onLimitConfirm={confirmed}
+      onLimitConfirmCancel={() => setPending(null)}
       onLimitOpen={(id) => setDraft(draftOf(id, overrides))}
       onLimitInput={(value) => setDraft(draft ? { ...draft, value, error: null } : null)}
       onLimitSave={save}

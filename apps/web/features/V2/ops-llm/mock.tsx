@@ -48,6 +48,19 @@ export const SCREEN: V2Screen = {
       render: () => <OpsLlmHost {...host(OPS_LLM)} {...CUSTOM} editing="engine-base" />,
     },
     {
+      key: "limit-confirm",
+      label:
+        "上限を 150 → 200 万に決めた後、反映の前の本人確認の小窓（パスキーで確かめると反映して記録に残る・やめると元の小窓に戻る）",
+      render: () => <OpsLlmHost {...host(OPS_LLM)} {...CUSTOM} editing="engine-base" editingValue="200" confirming />,
+    },
+    {
+      key: "limit-confirm-fail",
+      label: "本人確認が通らなかった（小窓の中に誤りの文。上限は変わらない・記録も残らない）",
+      render: () => (
+        <OpsLlmHost {...host(OPS_LLM)} {...CUSTOM} editing="engine-base" editingValue="200" confirming passkeyFails />
+      ),
+    },
+    {
       key: "empty",
       label: "会社も使用も無い",
       render: () => <OpsLlmHost {...host(OPS_LLM_EMPTY)} />,

@@ -6,10 +6,15 @@
 //   費用の表の行の「上限を変える」→ 小窓（Dialog と TextField）→ 決める。個別に変えた会社には札「個別」。小窓の「プランの値に戻す」で外れる。
 //   記録（決める人 2026-12-27）：上限を変えた・プランの値に戻した事は、誰が・いつ・いくつからいくつに、を運営の記録に 1 行残す。
 //   小窓の下に、その会社の上限の変更の履歴（本体の運営の記録の並び＝features/F12/ops/ops-parts.tsx の Feed）と、運営の記録への行き先。
+//   本人確認（決める人 2026-12-27「パスキーかログインとかで確認を取るような形にしたいね、運営側だから」）：小窓の「決める」「プランの値に戻す」の後、
+//   反映の前に、本体の本人確認の取り直しの小窓（features/F1/security/views.tsx の StepUpDialog）を出す。形は本体の運営の人の形（step-up-shape.tsx の OPS_SHAPE＝パスキー）。
+//   確かめられたら反映して記録に残る・やめたら何も変わらず元の小窓に戻る・失敗は小窓の中に本体の誤りの文。下絵なので実際の認証はしない。
 //   個別の値と小窓の開け閉めは入れ物（flow.tsx）が持つ。ここは渡された値を描き、押されたら口を呼ぶだけ
 import { Ban, Check, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { Badge, Button, Callout, Dialog, Empty, PageBody } from "@/components/k";
 import { PageHeader, Section, TextField, TextLink } from "@/components/k";
+import { OPS_SHAPE } from "@/features/F1/security/step-up-shape";
+import { StepUpDialog } from "@/features/F1/security/views";
 import { Feed, type FeedItem } from "@/features/F12/ops/ops-parts";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
@@ -65,6 +70,13 @@ export interface LimitEdit {
   /** この会社の上限の変更の履歴（新しい順） */
   history: readonly LimitHistoryItem[];
 }
+/** 反映の前の本人確認の小窓の中身（開いていなければ null を渡す） */
+export interface LimitConfirm {
+  /** 何の前の確かめか（例「上限を変える前に、本人か確かめます」） */
+  reason: string;
+  /** 確かめられなかった時の文（無ければ null） */
+  error: string | null;
+}
 export interface ProviderUsageRow {
   provider: string;
   companies: number;
@@ -97,6 +109,12 @@ export interface OpsLlmViewProps {
   planLimits: readonly PlanLimit[];
   /** 開いている「上限を変える」の小窓（無ければ null） */
   limitEdit?: LimitEdit | null | undefined;
+  /** 開いている本人確認の小窓（無ければ null）。開いている間は「上限を変える」の小窓を出さない */
+  limitConfirm?: LimitConfirm | null | undefined;
+  /** 本人確認の小窓の「パスキーで確かめる」を押したとき */
+  onLimitConfirm?: (() => void) | undefined;
+  /** 本人確認の小窓をやめたとき（やめる・×・Esc） */
+  onLimitConfirmCancel?: (() => void) | undefined;
   /** 上限を変えた記録を、この端末の下見の置き場に書けなかった（運営の記録の頁には出ない） */
   logUnsaved?: boolean | undefined;
   /** 行の「上限を変える」を押したとき（会社の id） */
@@ -256,7 +274,7 @@ function LimitDialog({
           }}
         />
         <Note>
-          決めると、この画面の上限・超過・請求の字がその場で替わり、誰が・いつ・いくつからいくつに変えたかが{" "}
+          決めると、本人か確かめた後に、この画面の上限・超過・請求の字が替わり、誰が・いつ・いくつからいくつに変えたかが{" "}
           <TextLink href={mockHref("ops-audit")}>運営の記録</TextLink> に残ります。
         </Note>
         <Section title="この会社の上限の変更の履歴">
@@ -366,7 +384,19 @@ export function OpsLlmView(p: OpsLlmViewProps) {
           。この画面で会社ごとに変えた上限には、札「個別」が付きます。
         </Note>
       </Section>
-      {p.limitEdit ? (
+      {p.limitConfirm ? (
+        <StepUpDialog
+          open
+          reason={p.limitConfirm.reason}
+          withCode={OPS_SHAPE.withCode}
+          withPasskey={OPS_SHAPE.withPasskey}
+          error={p.limitConfirm.error}
+          onOpenChange={(o) => {
+            if (!o) p.onLimitConfirmCancel?.();
+          }}
+          onSubmit={() => p.onLimitConfirm?.()}
+        />
+      ) : p.limitEdit ? (
         <LimitDialog
           edit={p.limitEdit}
           onInput={p.onLimitInput}
