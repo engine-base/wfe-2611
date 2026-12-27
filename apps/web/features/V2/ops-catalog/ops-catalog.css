@@ -29,3 +29,38 @@
   border-radius: var(--k-r-md);
   background: var(--k-surface-variant);
 }
+/* スキルのフォルダ：左にファイルの並び（いちばん長い名前の幅）・右に開いたファイル。狭い幅は縦に積む */
+.k-v2oc-folder {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--k-s-lg);
+  align-items: start;
+  min-width: 0;
+}
+.k-v2oc-tree,
+.k-v2oc-tree-group {
+  display: grid;
+  gap: var(--k-s-xs);
+  justify-items: start;
+}
+.k-v2oc-tree {
+  gap: var(--k-s-md);
+}
+.k-v2oc-file {
+  min-width: 0;
+}
+/* scripts/ のファイルの中身（字はそのまま・長い行は横に送る） */
+.k-v2oc-code {
+  margin: 0;
+  padding: var(--k-s-md);
+  overflow-x: auto;
+  border: var(--k-c-dialog-group-border);
+  border-radius: var(--k-r-md);
+  background: var(--k-surface-variant);
+  font-family: var(--k-font-code);
+}
+@media (max-width: 767px) {
+  .k-v2oc-folder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

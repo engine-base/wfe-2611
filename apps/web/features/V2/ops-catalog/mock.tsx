@@ -6,7 +6,9 @@ import { OPS_CATALOG_HOOK_NEW, OPS_CATALOG_HOOKS_ON } from "./sample";
 import { OPS_CATALOG_HOOK_OPEN, OPS_CATALOG_TEMPLATE_PAGE } from "./sample";
 import { OPS_CATALOG_HOOK_DRAFT, OPS_CATALOG_HOOK_EDITED, OPS_CATALOG_HOOK_PAGE } from "./sample";
 import { OPS_CATALOG_ABILITY_NEW, OPS_CATALOG_ABILITY_STOP, OPS_CATALOG_SAMPLES } from "./sample";
-import { OPS_CATALOG_UPLOAD } from "./sample";
+import { OPS_CATALOG_UPLOAD, OPS_CATALOG_UPLOAD_NO_SKILL } from "./sample";
+import { OPS_CATALOG_ABILITY_ASSET, OPS_CATALOG_ABILITY_FILE } from "./sample";
+import { OPS_CATALOG_ABILITY_NEW_DRAFTED, OPS_CATALOG_ABILITY_NEW_TRIED } from "./sample";
 import { OPS_CATALOG_TAGS, OPS_CATALOG_TAG_BAD, OPS_CATALOG_TAG_DELETE, OPS_CATALOG_TAG_EDIT } from "./sample";
 import { OPS_CATALOG_GOALS, OPS_CATALOG_GOAL_OLD, OPS_CATALOG_GOAL_OPEN, OPS_CATALOG_GROUPED } from "./sample";
 import { OPS_CATALOG_TAG_QUICK_BAD } from "./sample";
@@ -176,7 +178,7 @@ export const SCREEN: V2Screen = {
     }),
     state(
       "ability-open",
-      "スキルの 1 行を開いた（メールを送る：本体のチケットの詳細と同じ形の右の窓。題名・項目の行（「使えるテンプレ」＝運営が配るテンプレから選んで足す・外す。いまはアプローチ文）・本文＝目的・手順・確認項目・完了の条件・版の履歴・配った先。その場で直せる）",
+      "スキルの 1 行を開いた（メールを送る：本体のチケットの詳細と同じ形の右の窓。題名・項目の行（「使えるテンプレ」＝運営が配るテンプレから選んで足す・外す。いまはアプローチ文）・本文＝スキルのフォルダ（左に SKILL.md・references/tone.md・assets/approach-v2.txt の並び・右に開いた SKILL.md＝name・description と字数・目的・手順・確認項目・完了の条件）・試した結果・版の履歴・配った先。その場で直せる）",
       OPS_CATALOG_ABILITY_OPEN,
     ),
     state(
@@ -186,12 +188,12 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "ability-page",
-      "スキルの中身を頁で開いた（中央の窓の「このスキルの頁に移動する」の後。左に題名・項目の行・本文、右のパネルのタブに 版の履歴・配った先。上の帯のパンくずは「配るもの › メールを送る」）",
+      "スキルの中身を頁で開いた（中央の窓の「このスキルの頁に移動する」の後。左に題名・項目の行・スキルのフォルダ、右のパネルのタブに 試した結果（頼み方の例 3 個の、スキルあり・なしの比べ）・版の履歴・配った先。上の帯のパンくずは「配るもの › メールを送る」）",
       OPS_CATALOG_ABILITY_PAGE,
     ),
     state(
       "ability-edited",
-      "スキルの中身をその場で直した後（メールを送る：手順を 1 行足した。札「v7 の下書き」が付き、押す物が「v7 を配る」になる）",
+      "スキルの中身をその場で直した後（メールを送る：手順を 1 行足した。札「v7 の下書き」が付き、押す物が「v7 を配る」になる。試した結果は「いまの中身では、まだ試していません」に戻り、「頼み方の例で試す」が出る）",
       OPS_CATALOG_ABILITY_EDITED,
     ),
     state(
@@ -205,8 +207,18 @@ export const SCREEN: V2Screen = {
       OPS_CATALOG_ABILITY_RELEASE,
     ),
     state(
+      "ability-file",
+      "スキルのフォルダで、references/ のファイルを開いた（メールを送る：tone.md。行を押して直せる・「取り出す」つき）",
+      OPS_CATALOG_ABILITY_FILE,
+    ),
+    state(
+      "ability-asset",
+      "スキルのフォルダで、assets/ のファイルを開いた（請求書を作る：項目の行「使えるテンプレ」で付けた請求書の、いまの版の実物の PDF。出どころはテンプレの 1 つだけ）",
+      OPS_CATALOG_ABILITY_ASSET,
+    ),
+    state(
       "upload",
-      "「スキルをアップロード」の小窓：入れる前（受ける形式の説明・付けるタグを選ぶ・ファイルを選ぶ）",
+      "スキルを作る入口「zip を上げる」の小窓：入れる前（受ける形式の説明＝スキル名のフォルダ・SKILL.md の name と description・付けるタグを選ぶ・ファイルを選ぶ・「見本の zip で試す」）",
       OPS_CATALOG_UPLOAD,
     ),
     state(
@@ -216,19 +228,34 @@ export const SCREEN: V2Screen = {
     ),
     state("upload-bad", "アップロード：形式が合わない（別のファイルを選び直せる）", OPS_CATALOG_UPLOAD_BAD),
     state(
+      "upload-no-skill",
+      "zip を上げる：.zip の中に SKILL.md が無い（訳つきで受け取れない・別のファイルを選び直せる）",
+      OPS_CATALOG_UPLOAD_NO_SKILL,
+    ),
+    state(
       "upload-same",
       "アップロード：同じ名前がある（新しい版として入れるか・別の名前で入れるか）",
       OPS_CATALOG_UPLOAD_SAME,
     ),
     state(
       "upload-done",
-      "アップロード：入った（下書きの行が 1 つ増え、その中身がチケットの詳細と同じ形で開いている。ここから版を出して配る）",
+      "zip を上げる：入った（下書きの行が 1 つ増え、スキルのフォルダの形の頁で開いている＝SKILL.md・references/wording.md。「自分のAI と話して作る」の下書きと同じ画面。ここから試して、版を出して配る）",
       OPS_CATALOG_UPLOAD_DONE,
     ),
     state(
       "ability-new",
-      "「スキルを作る」の小窓（何も入れていない。タグを選ぶ欄と、その場で新しいタグを足す欄・「使えるテンプレ」を選ぶ欄つき）",
+      "スキルを作る入口「自分のAI と話して作る」を押した（小窓は出ない。空の下書きが、スキルのフォルダの形の頁で開く。帯に、自分のAI に頼む事を書く所と「下書きを書いてもらう」。SKILL.md の name・description が空なので、決まりの訳が出ている）",
       OPS_CATALOG_ABILITY_NEW,
+    ),
+    state(
+      "ability-new-drafted",
+      "「下書きを書いてもらう」の後（自分のAI が書いた下書き＝議事録からチケットを起こす：SKILL.md の name・description・本文と references/format.md がフォルダに入っている。試した結果は、まだ試していない）",
+      OPS_CATALOG_ABILITY_NEW_DRAFTED,
+    ),
+    state(
+      "ability-new-tried",
+      "その下書きを「頼み方の例で試す」の後（右のパネル「試した結果」に、頼み方の例 3 個の スキルあり・なしの比べ。ここから「版を出して配る」で一覧に増える）",
+      OPS_CATALOG_ABILITY_NEW_TRIED,
     ),
     state("ability-stop", "スキルを止める確かめの小窓（メールを送る）", OPS_CATALOG_ABILITY_STOP),
     state(

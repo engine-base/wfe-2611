@@ -1,7 +1,7 @@
 "use client";
 // 運営：配るもの の下絵の入れ物の一部（K-2011）：スキルに付けるタグのマスターと、「タグを管理する」の小窓を持つ。
 //   足す・名前を変える・色を変える（名前は境界で確かめ、誤りは欄の下）／つまみで並べ替える（本体の use-grip-order）／消す確かめ → 消すと、付いていたスキルからそのタグが外れる。
-//   その場で足す（スキルを作る・直す・アップロードの時）口 quick もここ。決まりは tags.ts。口は呼ばない・保存はしない
+//   その場で足す（スキルの中身を直す時・zip を上げる時）口 quick もここ。決まりは tags.ts。口は呼ばない・保存はしない
 import { useRef, useState } from "react";
 import { notify } from "@/components/k";
 import { gripLive, useGripOrder } from "@/features/F9/settings/use-grip-order";

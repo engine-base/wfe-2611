@@ -4,6 +4,7 @@
 //   止める：配るのを止める（行は残る）。フック：かかっているワークスペースの数は、かける先から数える
 import type { AbilityBody, AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
 import type { CatalogHook } from "./hooks";
+import type { SkillFolder } from "./skill-folder";
 import type { ReleaseDraft } from "./views";
 
 /** 外に出るスキルの版を配る時に、確かめの小窓に足す注意の 1 行 */
@@ -34,6 +35,7 @@ export function abilityRelease(a: CatalogAbility, defs: readonly PlanName[]): Re
     to_plans: planNamesOf(defs, a.plans),
     using: a.using,
     ...(a.out === "approval" ? { outward: OUTWARD_CAUTION } : {}),
+    ...(a.folder.tries.length > 0 && !a.folder.tried ? { untried: true } : {}),
   };
 }
 
@@ -88,11 +90,15 @@ export function hookUsing(
 export type AbilityPatch = Partial<Pick<CatalogAbility, "name" | "summary" | "plans" | "out" | "templates">> & {
   login?: string;
   body?: Partial<Pick<AbilityBody, "what" | "steps" | "checks" | "done" | "goal">>;
+  /** スキルのフォルダの直した所（SKILL.md の name・description、references/ のファイル、自分のAI に頼む事） */
+  folder?: Partial<Pick<SkillFolder, "slug" | "description" | "refs" | "talk">>;
 };
 
 /** タグを付け外しした後のスキルの行。タグは運営が一覧を分けるための物で、配る中身ではないので、版は変わらない（下書きにもならない） */
 export const taggedAbility = (a: CatalogAbility, tags: readonly string[]): CatalogAbility => ({ ...a, tags });
 
+/** 頼み方の例で試した後のスキルの行（試すだけでは版は変わらない） */
+export const triedAbility = (a: CatalogAbility): CatalogAbility => ({ ...a, folder: { ...a.folder, tried: true } });
 /** 下書きの版の履歴の 1 行 */
 const draftLine = (pending: string, today: string): { k: string; v: string } => ({
   k: `${pending}（下書き）`,
@@ -101,13 +107,21 @@ const draftLine = (pending: string, today: string): { k: string; v: string } => 
 
 /** その場で直した後のスキルの行：直した欄が替わり、次の版の下書きの印が付く（版の履歴の頭に下書きの 1 行） */
 export function editedAbility(a: CatalogAbility, patch: AbilityPatch, today: string): CatalogAbility {
-  const { login, body, ...top } = patch;
+  const { login, body, folder, ...top } = patch;
   const base = login === undefined ? a : login === "" ? without(a, "login") : { ...a, login };
+  // 配る中身（名前と配るプランのほか）を直したら、頼み方の例で試した結果は「まだ試していない」に戻る
+  const content = Object.keys(patch).some((k) => k !== "name" && k !== "plans");
   const pending = a.state === "draft" ? undefined : (a.pending ?? `v${versionNo(a.version) + 1}`);
   const history = pending
     ? [draftLine(pending, today), ...a.body.history.filter((h) => !isDraftVersion(h.k))]
     : a.body.history;
-  return { ...base, ...top, ...(pending ? { pending } : {}), body: { ...a.body, ...body, history } };
+  return {
+    ...base,
+    ...top,
+    ...(pending ? { pending } : {}),
+    folder: { ...a.folder, ...folder, tried: content ? false : a.folder.tried },
+    body: { ...a.body, ...body, history },
+  };
 }
 
 /** フックの直した所（直した欄だけを持つ）。target は空の字で「かける先の名前なし」（全部） */

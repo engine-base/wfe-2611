@@ -289,3 +289,13 @@ export const nameOfFile = (file: string): string => file.slice(0, file.length - 
 export function mailFile(name: string, body: Extract<TemplateBody, { kind: "mail" }>): TemplateFile {
   return textFile(`${nameOfFile(name) || "メールの文"}.txt`, mailText(body));
 }
+
+/** 実物を手元に取り出す（ブラウザの保存の道に渡す。一時の道は、渡した後で捨てる） */
+export function takeOut(file: TemplateFile): void {
+  const url = URL.createObjectURL(blobOf(file));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = file.name;
+  a.click();
+  URL.revokeObjectURL(url);
+}

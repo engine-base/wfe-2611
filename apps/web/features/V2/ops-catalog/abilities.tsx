@@ -7,6 +7,7 @@ import { Badge, Button, ColorFace, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { RowTitle } from "@/features/V2/list-table";
 import { Inline } from "@/features/V2/parts";
+import type { SkillFolder } from "./skill-folder";
 import { tagLook, tagsOf, type CatalogTag } from "./tags";
 
 /** プランの鍵（機械の鍵）。運営がプランを足せるので、決まった 3 つに絞らない（D-192.18） */
@@ -82,6 +83,8 @@ export interface CatalogAbility {
   templates: readonly string[];
   /** アップロードした・その場で直した新しい版の下書き（「v7」）。まだ配っていない間だけ持つ（いまの版は配ったまま） */
   pending?: string;
+  /** スキルのフォルダの中身（SKILL.md の name・description、references/・scripts/ のファイル、頼み方の例で試した結果）。本文は body・assets/ は templates から作る */
+  folder: SkillFolder;
   body: AbilityBody;
 }
 

@@ -8,12 +8,13 @@ import type { OpsCatalogViewProps, PlanKey } from "./views";
 import { PLAN_DEFS, planNames, type PlanDef } from "@/features/V2/plans-sample";
 import { mockHref } from "@/features/V2/soon";
 import { ABILITY_FILTER_NONE } from "./ability-filter";
-import { blankCreate, hookOfDraft } from "./forms";
+import { abilityOfTalk, draftedAbility, hookOfDraft } from "./forms";
 import { EVERY_PLAN, GOAL_TAG_ID, PAID_PLAN, TOP_PLAN, givenOf } from "./given";
 import { HOOK_FILTER_NONE } from "./hook-filter";
 import { HOOKS, HOOK_DRAFT, HOOK_PLACES } from "./hook-sample";
 import type { OpsCatalogHostSamples } from "./host";
-import { OUTWARD_CAUTION, editedAbility, editedHook } from "./shape";
+import { OUTWARD_CAUTION, editedAbility, editedHook, triedAbility } from "./shape";
+import { TALK_SAMPLE, skillFolderOf } from "./skill-sample";
 import { TAG_MANAGE_OPEN, TAG_NEW, tagNameError } from "./tags";
 import { TEMPLATE_FILTER_NONE, blankTemplateForm, formOfTemplate } from "./template";
 import { TEMPLATE_EXT, mailFile } from "./template-file";
@@ -81,7 +82,8 @@ const GOAL_BODY_MAKE = {
   done: "目標の下書きに、工程・置く数・ふりかえりの観点が入っている",
 };
 
-const ABILITIES: readonly CatalogAbility[] = [
+/** スキルの行（フォルダの中身＝SKILL.md の name・description・references/・scripts/・頼み方の例 は、skill-sample.ts から足す） */
+const ABILITY_ROWS: readonly Omit<CatalogAbility, "folder">[] = [
   {
     ...givenOf("ticket-new"),
     summary: "話した中身やメールから、種別・期限・担当つきのチケットを起こす",
@@ -355,6 +357,7 @@ const ABILITIES: readonly CatalogAbility[] = [
   },
 ];
 
+const ABILITIES: readonly CatalogAbility[] = ABILITY_ROWS.map((a) => ({ ...a, folder: skillFolderOf(a.id) }));
 /** 配る先に選べるプランは、運営の「プラン」の画面・支払いの画面と同じ 1 つの見本（features/V2/plans-sample.ts）から読む */
 const PLANS: readonly PlanDef[] = PLAN_DEFS;
 
@@ -367,6 +370,7 @@ export const OPS_CATALOG: OpsCatalogViewProps = {
   tags: TAGS,
   plans: PLANS,
   plansHref: mockHref("ops-plans"),
+  uploadSample: "estimate-followup.zip",
 };
 
 const OUTWARD = OUTWARD_CAUTION;
@@ -432,6 +436,37 @@ const UPLOAD_NEW: UploadRead = {
   out: "approval",
   login: "Gmail",
   plans: PAID,
+  checks: ["値段・納期に触れていない", "承認した文面と、送った文面が同じである"],
+  done: "承認の後に後追いの文面を送り、送った文面が元のチケットに残っている",
+  folder: {
+    slug: "estimate-followup",
+    description:
+      "見積を送って 3 日たっても返事が無い案件に、後追いの文面を作り、人の承認の後に送る。「見積の後追いをして」と頼まれた時・見積を送って 3 日たった時に使う。値段を変える・納期を約束する文面には使わない。",
+    refs: [
+      {
+        name: "wording.md",
+        text: [
+          "後追いは 1 案件に 2 回まで。2 回目は 7 日あけて出す",
+          "「ご検討の状況はいかがでしょうか」の形で聞く。返事を急がせる言い方はしない",
+          "値段を変える・納期を約束する中身は書かない（人に回す）",
+        ].join("\n"),
+      },
+    ],
+    scripts: [],
+    tries: [
+      {
+        ask: "見積を送ったまま返事が無い案件に、後追いを出して",
+        withSkill: "台帳で 3 日たった 2 件を見つけ、文面を承認カードに出した。もう 2 回出した 1 件は除いた",
+        without: "見積を送った案件の全部（昨日送った物も）に、文面を作った",
+      },
+      {
+        ask: "返事が無いので、1 割引くと伝えて",
+        withSkill: "値段を変える中身なので文面を作らず、人に回すと返した",
+        without: "「1 割お引きします」と書いた文面を作った",
+      },
+    ],
+    tried: false,
+  },
 };
 /** mail-send.zip を入れると、もう在る「メールを送る」と同じ名前として読める */
 const UPLOAD_MAIL: UploadRead = {
@@ -447,6 +482,7 @@ const UPLOAD_MAIL: UploadRead = {
   out: "approval",
   login: "Gmail",
   plans: EVERY,
+  folder: { ...skillFolderOf("mail-send"), tried: false },
 };
 
 /** 入れ物だけが使う見本の値（どの状態の入口でも同じ） */
@@ -454,14 +490,25 @@ export const OPS_CATALOG_SAMPLES: OpsCatalogHostSamples = {
   hookDraft: HOOK_DRAFT,
   today: TODAY,
   upload: { reads: { "mail-send": UPLOAD_MAIL }, fallback: UPLOAD_NEW },
+  talk: TALK_SAMPLE,
 };
 
-/** 「スキルをアップロード」の小窓：入れる前 */
+/** 「zip を上げる」の小窓：入れる前 */
 export const OPS_CATALOG_UPLOAD: OpsCatalogViewProps = { ...OPS_CATALOG, upload: UPLOAD_PICK };
 /** 読み込み中（この入口は読み込み中のまま止めてある） */
 export const OPS_CATALOG_UPLOAD_READING: OpsCatalogViewProps = {
   ...OPS_CATALOG,
   upload: { ...UPLOAD_PICK, look: "reading", file: "estimate-followup.zip" },
+};
+/** .zip として読めたが、SKILL.md が無い（訳つきで「受け取れません」） */
+export const OPS_CATALOG_UPLOAD_NO_SKILL: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  upload: {
+    ...UPLOAD_PICK,
+    look: "bad",
+    file: "資料一式.zip",
+    why: "SKILL.md がありません。スキル名のフォルダ（直下に SKILL.md）を .zip にしてください",
+  },
 };
 /** 形式が合わない */
 export const OPS_CATALOG_UPLOAD_BAD: OpsCatalogViewProps = {
@@ -481,6 +528,7 @@ export const OPS_CATALOG_UPLOAD_DONE: OpsCatalogViewProps = {
     abilityOfRead(UPLOAD_NEW, "upload-0", UPLOAD_NEW.name, "estimate-followup.zip", PLANS, TODAY, ["sales", "quote"]),
   ],
   openAbility: "upload-0",
+  place: "page",
 };
 
 /** スキルの一覧を、タグ「目標」の札で絞った（前の「目標スキル」のタブの 3 つ） */
@@ -527,10 +575,48 @@ export const OPS_CATALOG_TAG_DELETE: OpsCatalogViewProps = {
   tagManage: { ...TAG_MANAGE_OPEN, deleting: "sales" },
 };
 
-/** 「スキルを作る」の小窓（何も入れていない） */
+/** 「自分のAI と話して作る」を押した：空の下書きが、スキルのフォルダの形の頁で開いている（帯に、自分のAI に頼む所） */
+const TALK_ROW = abilityOfTalk("new-abilities-0", "新しいスキル", PLANS, TODAY);
 export const OPS_CATALOG_ABILITY_NEW: OpsCatalogViewProps = {
   ...OPS_CATALOG,
-  createDraft: blankCreate(PLANS),
+  abilities: [...ABILITIES, TALK_ROW],
+  openAbility: TALK_ROW.id,
+  place: "page",
+};
+/** 「下書きを書いてもらう」の後：自分のAI が書いた SKILL.md・references/ がフォルダに入っている（まだ試していない） */
+const TALK_DRAFTED = draftedAbility(
+  {
+    ...TALK_ROW,
+    folder: {
+      ...TALK_ROW.folder,
+      talk: { ask: "会議の議事録から、やる事をチケットに起こすスキルを作って", done: false },
+    },
+  },
+  TALK_SAMPLE,
+  ABILITIES.map((a) => a.name),
+);
+export const OPS_CATALOG_ABILITY_NEW_DRAFTED: OpsCatalogViewProps = {
+  ...OPS_CATALOG_ABILITY_NEW,
+  abilities: [...ABILITIES, TALK_DRAFTED],
+};
+/** その下書きを、頼み方の例で試した後：右のパネル「試した結果」に、スキルあり・なしの比べ */
+export const OPS_CATALOG_ABILITY_NEW_TRIED: OpsCatalogViewProps = {
+  ...OPS_CATALOG_ABILITY_NEW,
+  abilities: [...ABILITIES, triedAbility(TALK_DRAFTED)],
+};
+/** スキルのフォルダで、references/ のファイルを開いた（メールを送る：tone.md） */
+export const OPS_CATALOG_ABILITY_FILE: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  openAbility: "mail-send",
+  place: "page",
+  abilityFile: "references/tone.md",
+};
+/** スキルのフォルダで、assets/ のファイルを開いた（請求書を作る：付けたテンプレ「請求書」の実物の PDF） */
+export const OPS_CATALOG_ABILITY_ASSET: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  openAbility: "invoice-new",
+  place: "page",
+  abilityFile: "assets/invoice-v3.pdf",
 };
 /** スキル「メールを送る」を止める確かめ */
 export const OPS_CATALOG_ABILITY_STOP: OpsCatalogViewProps = { ...OPS_CATALOG, stopAsk: "mail-send" };

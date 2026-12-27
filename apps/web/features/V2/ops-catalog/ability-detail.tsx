@@ -1,7 +1,9 @@
 "use client";
 // 運営：配るもの の、スキルの 1 件の中身（K-2011）。見た目だけ（値と口は props）。器は item-detail.tsx（本体のチケットの詳細と同じ部品）で、ここはスキルの中身をその形に直すだけ。
 //   上の行：種類・状態の札・下書きの版の札・いまの版 → 題名（スキルの名前）→ 項目の行（タグ・何を決めるか／すること・状態・版・配るプラン・使っているワークスペース・外に出るか・要るログイン情報）
-//   → （止まっている時だけ）止まった訳 → 本文（目的・手順・確認項目・完了の条件）→ 右側（版の履歴・配った先）。
+//   → （止まっている時だけ）止まった訳 → 本文＝スキルのフォルダ（skill-folder.tsx：左に SKILL.md・references/・assets/・scripts/ の並び・右に開いたファイル。Claude のスキルの形）
+//   → 右側（試した結果＝頼み方の例でスキルあり・なしを比べた物・版の履歴・配った先）。
+//   作っている下書きも、この同じ形で開く（「自分のAI と話して作る」は、帯に頼む所が出る。「zip を上げる」は、読めたフォルダがそのまま並ぶ）。
 //   題名・配るプラン・外に出るか・要るログイン情報・本文は、その場で直せる。直すと次の版の下書きになり、「新しい版を配る」で配る。「止める」も残す。
 //   使えるテンプレ：運営が配るテンプレから選んで足す・外す（いくつでも：template-pick.tsx）。付け外しは次の版の下書きになる。テンプレの側は結果を出すだけ。
 //   タグは、タグのマスター（tags.ts）から選ぶ（いくつでも・その場で新しいタグも足せる：tag-pick.tsx）。タグの付け外しでは版は変わらない。
@@ -16,9 +18,10 @@ import { Inline, Stack } from "@/features/V2/parts";
 import { ABILITY_OUT, ABILITY_STATE, LoginBadge, StateBadge, planLabel } from "./abilities";
 import type { AbilityBody, AbilityGoal, AbilityOut, CatalogAbility, PlanName } from "./abilities";
 import type { ItemView } from "./item-detail";
-import { EditText, ItemDoc, PlansRow, VersionChips, VersionRow, plainOption, renameWith } from "./item-fields";
+import { EditText, PlansRow, VersionChips, VersionRow, plainOption, renameWith } from "./item-fields";
 import type { DocPart } from "./item-fields";
 import { versionNo, type AbilityPatch } from "./shape";
+import { SkillFolderView, SkillTries, TalkAsk } from "./skill-folder-view";
 import { TagPick } from "./tag-pick";
 import { GOAL_TAG_ID, type CatalogTag } from "./tags";
 import type { CatalogTemplate } from "./template";
@@ -46,6 +49,12 @@ export interface AbilityViewActs {
   onEdit?: ((patch: AbilityPatch) => void) | undefined;
   onRelease?: (() => void) | undefined;
   onStop?: (() => void) | undefined;
+  /** 最初に開くフォルダのファイルの道（状態の入口だけが使う。無ければ SKILL.md） */
+  file?: string | undefined;
+  /** 「頼み方の例で試す」を押した */
+  onTry?: (() => void) | undefined;
+  /** 「下書きを書いてもらう」を押した（自分のAI と話して作る下書き） */
+  onTalk?: (() => void) | undefined;
 }
 
 const OUT_OPTIONS = (["inside", "approval"] as const).map((k) => plainOption(k, ABILITY_OUT[k].label));
@@ -215,10 +224,13 @@ export function abilityView(row: CatalogAbility, o: AbilityViewActs): ItemView {
   // 前の版を見ている間は、その版の中身を読むだけで出す（直せるのは今の版だけ）
   const old = (row.body.olds ?? []).find((x) => x.k === o.shown);
   const body: ShownBody = old ? old.body : row.body;
+  const talk = row.folder.talk;
   const band = old ? (
     <Callout title={`前の版（${old.k}）の中身を見ています`}>
       直せるのは今の版だけです。版の履歴の札で、今の版に戻ります。
     </Callout>
+  ) : talk ? (
+    <TalkAsk talk={talk} onAsk={(ask) => o.onEdit?.({ folder: { talk: { ask, done: false } } })} onDraft={o.onTalk} />
   ) : row.body.broken ? (
     <Callout tone="warn" title="このスキルは止まっています">
       <Facts items={row.body.broken} />
@@ -232,13 +244,19 @@ export function abilityView(row: CatalogAbility, o: AbilityViewActs): ItemView {
     rows: <Rows row={row} o={o} body={body} />,
     ...(band ? { band } : {}),
     doc: (
-      <ItemDoc
+      <SkillFolderView
+        key={row.id}
+        row={row}
+        templates={o.templates}
         parts={partsOf(body, isGoal(row))}
         readOnly={old !== undefined}
-        onChange={(key, lines) => o.onEdit?.(bodyPatch(row, key, lines))}
+        initial={o.file}
+        onBody={(key, lines) => o.onEdit?.(bodyPatch(row, key, lines))}
+        onEdit={o.onEdit}
       />
     ),
     side: [
+      { key: "tries", label: "試した結果", body: <SkillTries folder={row.folder} onTry={o.onTry} /> },
       { key: "history", label: "版の履歴", body: <History row={row} o={o} on={old ? old.k : NOW} /> },
       { key: "sent", label: "配った先", body: <Facts items={sent} /> },
     ],

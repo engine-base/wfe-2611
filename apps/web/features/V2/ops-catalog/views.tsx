@@ -10,19 +10,21 @@
 //   版を出す前には確かめの小窓（Confirm）を挟む（全部のワークスペースに効くため）。
 //   タブを開いた頭に、そのタブが何で・誰が何のために使うかを 1 行で出す（決める人 2026-12-27「そもそもこれ見えないんだけど」。重なって見える物は違いも書く）。
 //   頭のボタンと行の操作は、押すと小窓が開き、決めると表の行が替わる（値と小窓は入れ物 host.tsx が持つ・ここは描くだけ）。
+//   スキルを作る入口は 2 つ（決める人 2026-12-27「スキルを作る所を、Claude のスキルの形に」）：「自分のAI と話して作る」と「zip を上げる」。
+//     「スキルを作る」の小窓は無い。どちらも下書きの行ができ、スキルのフォルダの形（左に SKILL.md・references/・assets/・scripts/ の並び・右に開いたファイル：skill-folder-view.tsx）で開く。
+//     中身を見る画面と作る画面は同じ 1 つ（器は item-detail.tsx のまま・本文の所がフォルダ）。版を出す前に、頼み方の例で試した結果（スキルあり・なしの比べ）が見える。
 //   どのスキルがどのテンプレを使えるかは、スキルの側で決める（決める人 2026-12-27「スキルから選ぶようにする」：スキルの中身と作る所の「使えるテンプレ」template-pick.tsx）。
 //     テンプレの一覧の列と中身の項目の行「使っているスキル」は、その結果を出すだけ。スキルが使っている間は、テンプレを止められない。
 //   テンプレは実物のファイル（決める人 2026-12-27）：形式（書類・メールの文・表・スライド・PDF など）は上げたファイルから自動で入り、行を押すと 1 件の中身の本文の所に実物が出る（PDF は紙の形のまま）。
 //     元のファイルの名前・大きさ・「取り出す」も中身に在る。そこから「中身を直す」（ファイルの差し替え）「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx・template-file.ts）。
-//   スキルは「スキルをアップロード」でも入れられる（upload.tsx）。
 //   くり返すチケットのひな形は置かない（決める人 2026-12-27：くり返すか・いつくり返すかは、チケットの詳細の中で決める）。
 //   タブは 3 つ（スキル・フック・テンプレ）。目標スキルのタブは置かない（決める人 2026-12-27「目標スキルとスキルを別々にする必要はない」）：
 //     目標の立て方の型もスキルの 1 つで、タグ「目標」が付く（業種もタグ）。
 //   タグはマスターで持つ（足す・名前と色を変える・並べ替える・消す：スキルのタブの「タグを管理する」の小窓 tag-manage.tsx・決まりは tags.ts）。
-//   スキルにタグを当てはめる：作る・アップロードの小窓と、開いた中身の項目の行で選ぶ（いくつでも・その場で新しいタグも足せる：tag-pick.tsx）。
+//   スキルにタグを当てはめる：「zip を上げる」の小窓と、開いた中身の項目の行で選ぶ（いくつでも・その場で新しいタグも足せる：tag-pick.tsx）。
 //   スキルの一覧は、列にタグ・タグの札で絞れる・「タグごとにまとめる」で区切りに分けられる（ability-panel.tsx・計算は ability-filter.ts）。
 //   どれも今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表）：条件を重ねて絞る filter-list.tsx の 1 つ
-import { Plus, Upload } from "lucide-react";
+import { Plus, Sparkles, Upload } from "lucide-react";
 import { Button, Callout, Confirm } from "@/components/k";
 import { PageBody, PageHeader, Tabs } from "@/components/k";
 import { TextLink } from "@/components/k";
@@ -35,14 +37,12 @@ import { HOOK_FILTER_NONE, type HookFilter, type HookPlace } from "./hook-filter
 import { HookPanel } from "./hook-panel";
 import { HookDialog } from "./hooks";
 import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
-import { CreateDialog } from "./create";
 import { FormDialog } from "./form-dialog";
 import { type DetailPlace } from "./item-detail";
 import { CatalogDetail, detailOnPage } from "./open-detail";
 import { type AbilityPatch, type HookPatch } from "./shape";
 import { TagManageDialog, type TagManageProps } from "./tag-manage";
 import { tagUse } from "./tags";
-import { type CreateDraft, type CreateErrors } from "./forms";
 import { type HookDraftErrors } from "./hooks";
 import { TEMPLATE_FILTER_NONE, usedBy, type CatalogTemplate, type TemplateFilter } from "./template";
 import { type TemplateForm, type TemplateFormErrors, type TemplatePatch } from "./template";
@@ -84,30 +84,35 @@ export interface ReleaseDraft {
   outward?: string;
   /** フックの版（字を「配る」でなく「かける」にする） */
   hook?: boolean;
+  /** スキルの版：いまの中身では、まだ頼み方の例で試していない（確かめに 1 行足す） */
+  untried?: boolean;
 }
-/** その場でタグを足した所：create＝スキルを作る小窓／upload＝アップロードの小窓／ability＝開いたスキルの中身 */
-export type TagQuickWhere = "create" | "upload" | "ability";
+/** その場でタグを足した所：upload＝「zip を上げる」の小窓／ability＝開いたスキルの中身 */
+export type TagQuickWhere = "upload" | "ability";
 /** 押して動く小窓の値と口（どれも入れ物 host.tsx が持つ。開いているときだけ中身を持つ） */
 export interface CatalogDialogProps {
   /** フックの小窓の欄ごとの誤り */
   hookErrors?: HookDraftErrors;
   onHookNewChange?: (next: HookDraft) => void;
-  /** 「スキルを作る」の小窓 */
-  createDraft?: CreateDraft | null;
-  createErrors?: CreateErrors;
-  onCreateChange?: (next: CreateDraft) => void;
-  onCreateSave?: () => void;
-  onCreateClose?: () => void;
-  /** その場で新しいタグを足す（スキルを作る小窓・アップロードの小窓・開いたスキルの中身から。足せたら、そこにそのまま付く） */
+  /** 「下書きを書いてもらう」を押した（「自分のAI と話して作る」で開いた下書き） */
+  onAbilityTalk?: (id: string) => void;
+  /** 「頼み方の例で試す」を押した（試すだけでは版は変わらない） */
+  onAbilityTry?: (id: string) => void;
+  /** 状態の入口だけが使う：開いたスキルのフォルダで、最初に開くファイルの道（「references/tone.md」） */
+  abilityFile?: string;
+  /** その場で新しいタグを足す（「zip を上げる」の小窓・開いたスキルの中身から。足せたら、そこにそのまま付く） */
   onTagQuick?: (where: TagQuickWhere, name: string) => void;
   /** その場で足そうとしたタグの名前の誤り（欄の下に出す） */
   tagQuickError?: string | undefined;
-  /** 「スキルをアップロード」の小窓 */
+  /** 「zip を上げる」の小窓 */
   upload?: UploadState | null;
   /** アップロードするスキルに付けるタグを選び直した */
   onUploadTags?: (ids: string[]) => void;
   onUpload?: () => void;
-  onUploadPick?: (file: string) => void;
+  /** ファイルを選んだ（名前と、選んだファイル。「見本の zip で試す」は名前だけ） */
+  onUploadPick?: (name: string, file?: File) => void;
+  /** 「見本の zip で試す」で入れる見本のファイルの名前 */
+  uploadSample?: string;
   onUploadHow?: (how: UploadHow) => void;
   onUploadRename?: (name: string) => void;
   onUploadSameSave?: () => void;
@@ -200,9 +205,11 @@ export interface OpsCatalogViewProps extends CatalogDialogProps, TagManageProps 
 }
 
 const noop = () => undefined;
+const UNTRIED_CAUTION =
+  "いまの中身では、まだ頼み方の例で試していません。中身の「試した結果」で、スキルあり・なしを比べてから配れます。";
 /** 頭のボタンの字（タブごと） */
 const CREATE_LABEL: Record<CatalogTab, string> = {
-  abilities: "スキルを作る",
+  abilities: "自分のAI と話して作る",
   hooks: "フックを足す",
   templates: "テンプレを作る",
 };
@@ -235,7 +242,7 @@ function ReleaseConfirm({ p }: { p: OpsCatalogViewProps }) {
       tone="primary"
       title={text.title}
       description={d.from ? text.now : text.first}
-      caution={[text.caution, ...(d.outward ? [d.outward] : [])]}
+      caution={[text.caution, ...(d.outward ? [d.outward] : []), ...(d.untried ? [UNTRIED_CAUTION] : [])]}
       confirmLabel={text.confirm}
       onOpenChange={(o) => {
         if (!o) p.onReleaseClose?.();
@@ -298,7 +305,7 @@ function TemplateStop({ p }: { p: OpsCatalogViewProps }) {
   );
 }
 
-/** 入れて決める小窓（フック・作る・アップロード・テンプレ）。開いている物だけを出す */
+/** 入れて決める小窓（フック・zip を上げる・テンプレ）。開いている物だけを出す */
 function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
   const same = p.upload?.read ? p.abilities.find((a) => a.name === p.upload?.read?.name) : undefined;
   return (
@@ -312,20 +319,6 @@ function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
           onSave={p.onHookNewSave}
         />
       ) : null}
-      {p.createDraft ? (
-        <CreateDialog
-          draft={p.createDraft}
-          errors={p.createErrors}
-          plans={p.plans}
-          tags={p.tags}
-          templates={p.templates}
-          tagError={p.tagQuickError}
-          onTagNew={(name) => p.onTagQuick?.("create", name)}
-          onChange={p.onCreateChange}
-          onSave={p.onCreateSave}
-          onClose={p.onCreateClose}
-        />
-      ) : null}
       {p.upload ? (
         <UploadDialog
           state={p.upload}
@@ -336,6 +329,7 @@ function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
           onTags={p.onUploadTags}
           onTagNew={(name) => p.onTagQuick?.("upload", name)}
           onPick={p.onUploadPick}
+          sample={p.uploadSample}
           onHow={p.onUploadHow}
           onRename={p.onUploadRename}
           onSameSave={p.onUploadSameSave}
@@ -405,10 +399,13 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
           <HeadActs>
             {p.tab === "abilities" ? (
               <Button variant="outlined" icon={<Upload size={14} />} onClick={() => p.onUpload?.()}>
-                スキルをアップロード
+                zip を上げる
               </Button>
             ) : null}
-            <Button icon={<Plus size={14} />} onClick={() => p.onCreate?.(p.tab)}>
+            <Button
+              icon={p.tab === "abilities" ? <Sparkles size={14} /> : <Plus size={14} />}
+              onClick={() => p.onCreate?.(p.tab)}
+            >
               {create}
             </Button>
           </HeadActs>

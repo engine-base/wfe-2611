@@ -17,7 +17,7 @@ import { ItemDoc, PlansRow, VersionChips, VersionRow, renameWith } from "./item-
 import { NO_SKILL, NO_SKILL_WHY, TEMPLATE_FORMAT, currentOf, draftOf } from "./template";
 import { templateVersionText, versionLabel } from "./template";
 import type { CatalogTemplate, TemplatePatch, TemplateVersion } from "./template";
-import { blobOf, fileSizeText, type TemplateFile } from "./template-file";
+import { fileSizeText, takeOut } from "./template-file";
 import { TemplatePreview } from "./template-preview";
 
 export interface TemplateViewActs {
@@ -37,16 +37,6 @@ export interface TemplateViewActs {
   /** 「中身を直す」の小窓を開く */
   onEdit?: (() => void) | undefined;
   onRelease?: (() => void) | undefined;
-}
-
-/** 実物を手元に取り出す（ブラウザの保存の道に渡す。一時の道は、渡した後で捨てる） */
-function takeOut(file: TemplateFile): void {
-  const url = URL.createObjectURL(blobOf(file));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file.name;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 function Rows({

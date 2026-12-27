@@ -7,7 +7,8 @@ import { notify } from "@/components/k";
 import type { CatalogAbility, PlanName } from "./abilities";
 import { scopeText, type CatalogHook } from "./hooks";
 import { abilityRelease, editedAbility, hookUsing, releasedAbility } from "./shape";
-import { editedHook, hookRelease, releasedHook, stoppedAbility, taggedAbility } from "./shape";
+import { editedHook, hookRelease, releasedHook, stoppedAbility, taggedAbility, triedAbility } from "./shape";
+import { folderErrors } from "./skill-folder";
 import type { AbilityPatch, HookPatch } from "./shape";
 import type { OpsCatalogViewProps, ReleaseDraft } from "./views";
 
@@ -27,6 +28,7 @@ type RowProps = Pick<
   | "onOpenClose"
   | "onAbilityEdit"
   | "onAbilityTags"
+  | "onAbilityTry"
   | "abilityShown"
   | "onAbilityVersion"
   | "openHook"
@@ -82,7 +84,15 @@ export function useCatalogRows(
 
   const onRelease = (id: string): void => {
     const a = abilities.find((r) => r.id === id);
-    if (a) return setReleasing({ kind: "abilities", id, draft: abilityRelease(a, defs) });
+    if (a) {
+      // SKILL.md の頭（name・description）が決まりに合わない間は、版を出せない
+      const errors = folderErrors(a.folder);
+      if (errors.length > 0) {
+        notify("SKILL.md の頭を直してから、版を出します", { type: "error", description: errors.join("／") });
+        return;
+      }
+      return setReleasing({ kind: "abilities", id, draft: abilityRelease(a, defs) });
+    }
     const h = hooks.find((r) => r.id === id);
     if (h) setReleasing({ kind: "hooks", id, draft: hookRelease(h, `かける先「${scopeText(h)}」`) });
   };
@@ -141,6 +151,10 @@ export function useCatalogRows(
       onOpenClose: () => open(null),
       onAbilityEdit,
       onAbilityTags: (id, tags) => setAbilities(swap(abilities, id, (r) => taggedAbility(r, tags))),
+      onAbilityTry: (id) => {
+        setAbilities(swap(abilities, id, triedAbility));
+        notify("頼み方の例で、スキルあり・なしを比べました", { description: "結果は「試した結果」に出ています" });
+      },
       abilityShown: shown,
       onAbilityVersion: setShown,
       openHook: openedHook,
