@@ -1,0 +1,8 @@
+{
+  "data_links": [
+    {
+      "paths": ["apps/web/app/(work)/workspace/members/groups/**"],
+      "tests": ["apps/web/tests/k/k2013-groups-route.spec.ts"]
+    }
+  ]
+}
