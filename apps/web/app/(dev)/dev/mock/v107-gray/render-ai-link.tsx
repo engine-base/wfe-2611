@@ -1,7 +1,7 @@
 "use client";
 // 「AI との連携」の下絵の描き手（K-1948・Kaname の中のチケット DEV-10）：本番の部品 AiLink に見本の値を渡すだけ（口は呼ばない）
 import type { ReactNode } from "react";
-import { AiLink, type AiLinkItem } from "@/features/F3/connect-pc/ai-link";
+import { AI_SCREEN_NAME, AiLink, AiRoute, type AiLinkItem } from "@/features/F3/connect-pc/ai-link";
 
 const CLAUDE_LINKED: AiLinkItem = {
   id: "claude",
@@ -34,7 +34,7 @@ function Frame({ children }: { children: ReactNode }) {
   return (
     <main className="k-root k-page" aria-labelledby="mock-v107-ai-link-state">
       <header className="k-page-head">
-        <h1 id="mock-v107-ai-link-state">自分の設定：AI との連携</h1>
+        <h1 id="mock-v107-ai-link-state">自分の設定：{AI_SCREEN_NAME}</h1>
       </header>
       {children}
     </main>
@@ -46,6 +46,7 @@ const view = (items: readonly AiLinkItem[], pcReady = true) =>
     return (
       <Frame>
         <AiLink items={items} pcReady={pcReady} />
+        <AiRoute />
       </Frame>
     );
   };

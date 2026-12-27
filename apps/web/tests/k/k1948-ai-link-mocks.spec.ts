@@ -1,6 +1,7 @@
 // 「AI との連携」の下絵（/dev/mock/v107-gray/v107-ai-link…）の画面の試験（実 Chrome）。行 ID（K1948-MK-…）は 11_tickets/K-1948.md の表に 1 対 1 で結ぶ。
 //   下絵は本番の部品 AiLink に見本の値を渡すだけ（口は呼ばない）。テストはチケットを切る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page } from "@playwright/test";
+import { expectDisabled } from "../_lib/hydrated";
 
 const BASE = "/dev/mock/v107-gray";
 type Id = "v107-ai-link" | "v107-ai-link-waiting" | "v107-ai-link-done" | "v107-ai-link-no-pc";
@@ -73,7 +74,7 @@ test("K1948-MK-004 下絵 v107-ai-link-no-pc：「Claude と連携する」「Ch
   expect(id).toBeTruthy();
   for (const name of ["Claude と連携する", "ChatGPT と連携する"]) {
     const b = card(page).getByRole("button", { name, exact: true });
-    await expect(b).toBeDisabled();
+    await expectDisabled(b);
     await expect(b).toHaveAttribute("aria-describedby", id ?? "");
   }
 });
@@ -88,5 +89,22 @@ test("K1948-MK-005 下絵 v107-ai-link・-waiting 幅 375・1440：頁が横に�
       );
       expect(over, `${id} 幅 ${width}`).toBeLessThanOrEqual(0);
     }
+  }
+});
+
+test("K1948-MK-006 下絵 v107-ai-link・-no-pc：同じ頁に「AI を動かす場所」のカードが 1 つ。行は「あなたの PC」「今の動かし方」の 1 行だけでボタンなし。題は「自分の設定：AI との連携」で、「AI の経路」「準備中」の字は頁に無い", async ({
+  page,
+}) => {
+  for (const id of ["v107-ai-link", "v107-ai-link-no-pc"] as const) {
+    await state(page, id);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("自分の設定：AI との連携");
+    await expect(card(page)).toHaveCount(1);
+    const route = page.getByRole("region", { name: "AI を動かす場所", exact: true });
+    await expect(route.locator("li")).toHaveCount(1);
+    await expect(route.locator("li").getByText("あなたの PC", { exact: true })).toBeVisible();
+    await expect(route.locator("li").getByText("今の動かし方", { exact: true })).toBeVisible();
+    await expect(route.getByRole("button")).toHaveCount(0);
+    await expect(page.getByText("AI の経路")).toHaveCount(0);
+    await expect(page.getByText("準備中")).toHaveCount(0);
   }
 });

@@ -1,5 +1,5 @@
 "use client";
-// 自分の設定 ›「AI との連携」の部品（Kaname の中のチケット DEV-10・K-1948）。Claude と ChatGPT を同じ画面に並べる。
+// 自分の設定 ›「AI との連携」の部品（Kaname の中のチケット DEV-10・K-1948）。Claude と ChatGPT を同じ画面に並べ、前の画面「AI の経路」の中身（動かす場所）も同じ画面に置く。
 //   見せるだけの部品：値と押した結果は props で受け、口は呼ばない（口につなぐのは後の葉）。
 //   見た目は「つないでいる PC」と同じ部品の組（connect-pc.css・pc-row-parts.css）。新しい色・大きさは足さない
 import { Button } from "@/components/k";
@@ -25,6 +25,12 @@ export const AI_NAME: Readonly<Record<AiId, string>> = { claude: "Claude", chatg
 export const AI_LINKED_TEXT = "連携済み";
 export const AI_UNLINKED_TEXT = "まだ連携していません";
 export const AI_WAITING_TEXT = "連携の途中";
+/** 画面の名前。左メニュー・パンくず・題はこの 1 つの名前にそろえる（「AI の経路」はこの画面にまとめた・2026-12-27 決める人「まとめます。」） */
+export const AI_SCREEN_NAME = "AI との連携";
+export const AI_ROUTE_TITLE = "AI を動かす場所";
+export const AI_ROUTE_PC_TEXT = "あなたの PC";
+export const AI_ROUTE_NOW_TEXT = "今の動かし方";
+export const AI_ROUTE_DETAIL = "PC が開いている間に動きます。費用は、連携した AI のあなたのサブスクに含まれます";
 export const AI_NEED_PC_TEXT = "先に「PC と使った量」で、この PC をつないでください";
 const NEED_PC_ID = "ai-link-need-pc";
 
@@ -98,7 +104,7 @@ export function AiLink({ items, pcReady, onLink, onCancel }: AiLinkProps) {
   return (
     <section className="k-pc-card" aria-labelledby="ai-link-title">
       <div className="k-pc-card-head">
-        <h2 id="ai-link-title">AI との連携</h2>
+        <h2 id="ai-link-title">{AI_SCREEN_NAME}</h2>
       </div>
       <ul className="k-pc-list">
         {items.map((item) => (
@@ -110,6 +116,30 @@ export function AiLink({ items, pcReady, onLink, onCancel }: AiLinkProps) {
           {AI_NEED_PC_TEXT}
         </p>
       )}
+    </section>
+  );
+}
+
+/** 「AI を動かす場所」のカード：前の画面「AI の経路」の中身をここに置く。今ある動かし方（あなたの PC）だけを 1 行で見せる（まだ無い動かし方は並べない） */
+export function AiRoute() {
+  return (
+    <section className="k-pc-card" aria-labelledby="ai-route-title">
+      <div className="k-pc-card-head">
+        <h2 id="ai-route-title">{AI_ROUTE_TITLE}</h2>
+      </div>
+      <ul className="k-pc-list">
+        <li className="k-pc-row" data-route="pc">
+          <div className="k-pc-main">
+            <span className="k-pc-name">
+              <span className="k-pc-label">{AI_ROUTE_PC_TEXT}</span>{" "}
+              <span className="k-pc-pill" data-tone="success">
+                {AI_ROUTE_NOW_TEXT}
+              </span>
+            </span>
+            <span className="k-pc-detail">{AI_ROUTE_DETAIL}</span>
+          </div>
+        </li>
+      </ul>
     </section>
   );
 }
