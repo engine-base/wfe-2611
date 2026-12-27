@@ -1,10 +1,11 @@
 // 運営：AI の経路と使用量の仮の値（K-2012）。つじつま：許可 2 社の使用量の和＝提供者 3 社のトークン相当の和（いつも 62+88=150 万・従量 62+131=193 万）。従量は 1 万あたり 300 円
 import type { CostRow, OpsLlmViewProps, PermitRow } from "./views";
+import { planName } from "@/features/V2/plans-sample";
 
 const ENGINE_BASE: PermitRow = {
   id: "engine-base",
   company: "株式会社ENGINE BASE",
-  plan: "チーム",
+  plan: planName("team"),
   route: "本人の PC",
   routeClosed: "運営のキー",
   status: "allowed",
@@ -14,7 +15,7 @@ const ENGINE_BASE: PermitRow = {
 const SUMIRE: PermitRow = {
   id: "sumire",
   company: "スミレ食品",
-  plan: "チーム",
+  plan: planName("team"),
   route: "本人の PC",
   routeClosed: "運営のキー",
   status: "allowed",
@@ -24,7 +25,7 @@ const SUMIRE: PermitRow = {
 const MINATO: PermitRow = {
   id: "minato",
   company: "合同会社ミナト企画",
-  plan: "ビジネス",
+  plan: planName("business"),
   route: "自分のキー（Anthropic）",
   routeClosed: "自分のキー（Anthropic）",
   status: "unneeded",
@@ -41,7 +42,7 @@ const COST_ENGINE_BASE: CostRow = {
 const YAMADA: PermitRow = {
   id: "yamada",
   company: "山田設計",
-  plan: "無料",
+  plan: planName("free"),
   route: "本人の PC",
   routeClosed: "待つ",
   status: "requested",
