@@ -1,0 +1,58 @@
+"use client";
+// 「AI との連携」の下絵の描き手（K-1948・Kaname の中のチケット DEV-10）：本番の部品 AiLink に見本の値を渡すだけ（口は呼ばない）
+import type { ReactNode } from "react";
+import { AiLink, type AiLinkItem } from "@/features/F3/connect-pc/ai-link";
+
+const CLAUDE_LINKED: AiLinkItem = {
+  id: "claude",
+  state: "linked",
+  detail: "MacBook Pro ・ 12/27 10:12 に確かめました",
+};
+const CLAUDE_UNLINKED: AiLinkItem = {
+  id: "claude",
+  state: "unlinked",
+  detail: "あなたの Claude のサブスクでログインします",
+};
+const CHATGPT_UNLINKED: AiLinkItem = {
+  id: "chatgpt",
+  state: "unlinked",
+  detail: "あなたの ChatGPT のサブスクでログインします",
+};
+const CHATGPT_WAITING: AiLinkItem = {
+  id: "chatgpt",
+  state: "waiting",
+  detail: "あなたの ChatGPT のサブスクでログインします",
+  url: "https://example.com/login",
+};
+const CHATGPT_LINKED: AiLinkItem = {
+  id: "chatgpt",
+  state: "linked",
+  detail: "MacBook Pro ・ 12/27 23:20 に確かめました",
+};
+
+function Frame({ children }: { children: ReactNode }) {
+  return (
+    <main className="k-root k-page" aria-labelledby="mock-v107-ai-link-state">
+      <header className="k-page-head">
+        <h1 id="mock-v107-ai-link-state">自分の設定：AI との連携</h1>
+      </header>
+      {children}
+    </main>
+  );
+}
+
+const view = (items: readonly AiLinkItem[], pcReady = true) =>
+  function AiLinkMock() {
+    return (
+      <Frame>
+        <AiLink items={items} pcReady={pcReady} />
+      </Frame>
+    );
+  };
+
+export const AI_LINK_VIEWS: Readonly<Record<string, () => ReactNode>> = {
+  "v107-ai-link": view([CLAUDE_LINKED, CHATGPT_UNLINKED]),
+  "v107-ai-link-waiting": view([CLAUDE_LINKED, CHATGPT_WAITING]),
+  "v107-ai-link-done": view([CLAUDE_LINKED, CHATGPT_LINKED]),
+  "v107-ai-link-no-pc": view([CLAUDE_UNLINKED, CHATGPT_UNLINKED], false),
+};

@@ -1,0 +1,115 @@
+"use client";
+// 自分の設定 ›「AI との連携」の部品（Kaname の中のチケット DEV-10・K-1948）。Claude と ChatGPT を同じ画面に並べる。
+//   見せるだけの部品：値と押した結果は props で受け、口は呼ばない（口につなぐのは後の葉）。
+//   見た目は「つないでいる PC」と同じ部品の組（connect-pc.css・pc-row-parts.css）。新しい色・大きさは足さない
+import { Button } from "@/components/k";
+import "./connect-pc.css";
+import { RowNote } from "./pc-row-parts";
+
+export type AiId = "claude" | "chatgpt";
+/** linked＝連携済み／unlinked＝まだ／waiting＝ブラウザでの許可を待っている */
+export type AiLinkState = "linked" | "unlinked" | "waiting";
+
+export interface AiLinkItem {
+  id: AiId;
+  state: AiLinkState;
+  /** 名前の下の 1 行（どの PC で・いつ確かめたか・何でログインするか） */
+  detail: string;
+  /** 待っている間の、ログインの入口（https）。ブラウザが開かなかったときに押す */
+  url?: string | null;
+  /** 押した結果の失敗 */
+  error?: string | null;
+}
+
+export const AI_NAME: Readonly<Record<AiId, string>> = { claude: "Claude", chatgpt: "ChatGPT" };
+export const AI_LINKED_TEXT = "連携済み";
+export const AI_UNLINKED_TEXT = "まだ連携していません";
+export const AI_WAITING_TEXT = "連携の途中";
+export const AI_NEED_PC_TEXT = "先に「PC と使った量」で、この PC をつないでください";
+const NEED_PC_ID = "ai-link-need-pc";
+
+const PILL: Readonly<Record<AiLinkState, { text: string; tone: "success" | "neutral" | "warning" }>> = {
+  linked: { text: AI_LINKED_TEXT, tone: "success" },
+  unlinked: { text: AI_UNLINKED_TEXT, tone: "neutral" },
+  waiting: { text: AI_WAITING_TEXT, tone: "warning" },
+};
+
+export interface AiLinkProps {
+  items: readonly AiLinkItem[];
+  /** この PC が Kaname につながっているか。false なら「連携する」は押せない形で、理由を下に出す */
+  pcReady: boolean;
+  onLink?: (id: AiId) => void;
+  onCancel?: (id: AiId) => void;
+}
+
+function Row({ item, pcReady, onLink, onCancel }: { item: AiLinkItem } & Omit<AiLinkProps, "items">) {
+  const name = AI_NAME[item.id];
+  const pill = PILL[item.state];
+  return (
+    <li className="k-pc-row" data-ai={item.id} data-state={item.state}>
+      <div className="k-pc-main">
+        <span className="k-pc-name">
+          <span className="k-pc-label">{name}</span>{" "}
+          <span className="k-pc-pill" data-tone={pill.tone}>
+            {pill.text}
+          </span>
+        </span>
+        <span className="k-pc-detail">{item.detail}</span>
+        {item.state === "waiting" ? (
+          <>
+            <RowNote>
+              ブラウザで {name} にログインして、許可してください。終わると、ここが「{AI_LINKED_TEXT}」に変わります
+            </RowNote>
+            {item.url ? (
+              <RowNote>
+                ブラウザが開かないときは{" "}
+                <a className="k-link" href={item.url} target="_blank" rel="noopener noreferrer">
+                  この入口
+                </a>{" "}
+                を押してください
+              </RowNote>
+            ) : null}
+          </>
+        ) : null}
+        {item.error ? <RowNote tone="danger">{item.error}</RowNote> : null}
+      </div>
+      {item.state === "unlinked" ? (
+        <Button
+          className="k-pc-btn"
+          data-act="ai-link"
+          disabled={!pcReady}
+          aria-describedby={pcReady ? undefined : NEED_PC_ID}
+          onClick={pcReady ? () => onLink?.(item.id) : undefined}
+        >
+          {name} と連携する
+        </Button>
+      ) : null}
+      {item.state === "waiting" ? (
+        <Button variant="outlined" className="k-pc-btn" data-act="ai-link-cancel" onClick={() => onCancel?.(item.id)}>
+          やめる
+        </Button>
+      ) : null}
+    </li>
+  );
+}
+
+/** 「AI との連携」のカード：AI ごとに 1 行（名前・札・1 行の説明・一手） */
+export function AiLink({ items, pcReady, onLink, onCancel }: AiLinkProps) {
+  return (
+    <section className="k-pc-card" aria-labelledby="ai-link-title">
+      <div className="k-pc-card-head">
+        <h2 id="ai-link-title">AI との連携</h2>
+      </div>
+      <ul className="k-pc-list">
+        {items.map((item) => (
+          <Row key={item.id} item={item} pcReady={pcReady} onLink={onLink} onCancel={onCancel} />
+        ))}
+      </ul>
+      {pcReady ? null : (
+        <p className="k-pc-add-reason" id={NEED_PC_ID} data-ai-reason>
+          {AI_NEED_PC_TEXT}
+        </p>
+      )}
+    </section>
+  );
+}
