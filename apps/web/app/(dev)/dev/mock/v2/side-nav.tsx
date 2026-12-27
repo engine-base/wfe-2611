@@ -11,16 +11,21 @@ import {
   Building2,
   ChevronDown,
   ChevronRight,
+  BadgeCheck,
   ClipboardList,
+  FileText,
   LayoutList,
+  Library,
   ListChecks,
+  Route,
   Settings,
   Target,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { routeOf } from "@/components/k/route-of";
+import type { OpsExtraNav } from "@/features/F12/ops/ops-shell";
 import { V2_INDEX, V2_NAV_MAIN, V2_NAV_OPS, type V2NavGroup, type V2NavIcon, type V2NavLeaf } from "./nav";
 import "./nav.css";
 
@@ -159,26 +164,23 @@ export function V2IndexLink() {
   );
 }
 
-/** 運営の外枠の帯の上の段：運営のまだ無い画面 6 個の入口（運営の外枠の左のバーには入口を増やす口が無い）。
- *  1 行に並べ、入り切らない幅は段の中で横に送る（nav.css）。いまの画面の入口が段の外に在る時は、見える所まで送っておく */
-export function V2OpsNav({ screen }: { screen: string }) {
-  const strip = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = strip.current;
-    const here = el?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!el || !here) return;
-    // 段の中だけを横に送る（頁は動かさない）：いまの入口の右の端が段の外なら、その端が見える所まで
-    const over = here.offsetLeft + here.offsetWidth - (el.offsetLeft + el.clientWidth);
-    if (over > 0) el.scrollLeft = over;
-  }, [screen]);
-  return (
-    <nav ref={strip} className="k-v2nav-strip" aria-label="運営のまだ無い画面" data-v2nav="ops">
-      {V2_NAV_OPS.map((it) => (
-        <Leaf key={it.screen} it={it} current={it.screen === screen} />
-      ))}
-      <Link className="k-v2nav-item" href={routeOf(V2_INDEX)} title="下絵の一覧" data-nav="index">
-        <span className="k-v2nav-label">下絵の一覧</span>
-      </Link>
-    </nav>
-  );
-}
+const OPS_ICONS: Record<string, LucideIcon> = {
+  "ops-services": Library,
+  "ops-review": BadgeCheck,
+  "ops-audit": ClipboardList,
+  "ops-llm": Route,
+  "ops-disclosure": FileText,
+};
+
+/** 運営の左のバーで v2 で増える行（本番の ワークスペース・問い合わせ・お知らせ・請求・配るもの のすぐ下。運営の外枠 OpsShell の口 extraNav に渡す）。
+ *  「配るもの」（ops-catalog）は本番の項目そのものなので、ここには入れない。行は本番の外枠が本番の行と同じ見た目で描く。
+ *  見るための入口「下絵の一覧」は一番下に 1 つだけ */
+export const opsExtraNav = (screen: string): OpsExtraNav[] => [
+  ...V2_NAV_OPS.map((it) => ({
+    label: it.label,
+    href: it.href,
+    icon: OPS_ICONS[it.screen] ?? ClipboardList,
+    current: it.screen === screen,
+  })),
+  { label: "下絵の一覧", href: V2_INDEX, icon: LayoutList },
+];

@@ -3,4 +3,4 @@
 import "./ops-shell.css";
 
 export { OPS_NAV, OPS_TEAM_NAV, OpsShell } from "@/components/k/ops-shell";
-export type { OpsNavItem, OpsScreen, OpsShellProps } from "@/components/k/ops-shell";
+export type { OpsExtraNav, OpsNavItem, OpsScreen, OpsShellProps } from "@/components/k/ops-shell";

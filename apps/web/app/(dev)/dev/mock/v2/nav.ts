@@ -68,9 +68,8 @@ export const V2_NAV_MAIN: readonly V2NavGroup[] = [
   { key: "model", label: "会社モデル", icon: "model", items: [mock("company-model", "会社モデル")] },
 ];
 
-/** 運営の場所のまだ無い画面（運営の外枠の左のバーには足す口が無いので、帯の上の段に並べる） */
+/** 運営の場所で v2 で増える行（運営の左のバーの 配るもの のすぐ下・OpsShell の口 afterMain）。配るもの（ops-catalog）は本番の項目そのものなので入れない */
 export const V2_NAV_OPS: readonly V2NavLeaf[] = [
-  mock("ops-catalog", "配るもの"),
   mock("ops-services", "サービス台帳"),
   mock("ops-review", "公開の審査"),
   // 名前は本番の運営の画面の言い方（「運営の記録」）と、この画面の題・パンくずに合わせる

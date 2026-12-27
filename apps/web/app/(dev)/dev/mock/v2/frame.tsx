@@ -10,7 +10,7 @@ import { MeSub, Shell, Toaster, type Crumb, type Group, type MeSubExtra } from "
 import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
 import type { V2Screen } from "@/features/V2/types";
 import type { Theme } from "@/lib/theme";
-import { V2IndexLink, V2OpsNav, V2SideNav } from "./side-nav";
+import { opsExtraNav, V2IndexLink, V2SideNav } from "./side-nav";
 import { isWsScreen, V2WsFrame } from "./ws-sub";
 
 const GROUPS: readonly Group[] = [
@@ -29,8 +29,8 @@ const meExtra = (screen: string): MeSubExtra[] =>
 /** 「チケットを作る」：下見では押しても何も開かない（見た目と場所を本番と同じにするために置く） */
 const noCreate = (): void => undefined;
 
-/** 運営の左のバーの「いまの場所」：配るもの（ops-catalog）は今の「配るもの」の項目。ほかの 5 つは左のバーに項目が無いので前のまま */
-const opsScreenOf = (id: string): OpsScreen => (id === "ops-catalog" ? "ops-skills" : "ops-home");
+/** 運営の左のバーの「いまの場所」：配るもの（ops-catalog）は本番の「配るもの」の項目。ほかの 5 つは v2 で増える行（V2OpsSide）がいまの場所になるので、本番の項目には印を付けない */
+const opsScreenOf = (id: string): OpsScreen | null => (id === "ops-catalog" ? "ops-skills" : null);
 
 export function Frame({ screen, theme, children }: { screen: V2Screen; theme: Theme; children: ReactNode }) {
   const crumbs: Crumb[] = [...screen.crumbs];
@@ -42,7 +42,7 @@ export function Frame({ screen, theme, children }: { screen: V2Screen; theme: Th
           screen={opsScreenOf(screen.id)}
           crumbs={crumbs}
           operator={{ name: "高本 聖斗", initial: "高" }}
-          banner={<V2OpsNav screen={screen.id} />}
+          extraNav={opsExtraNav(screen.id)}
         >
           {children}
         </OpsShell>

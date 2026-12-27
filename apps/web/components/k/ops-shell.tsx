@@ -74,9 +74,18 @@ export const OPS_TEAM_NAV: OpsNavItem = {
 };
 const NOTE = "顧客の画面とは別の場所。操作はすべて運営の記録に残る";
 
+/** 左のバーに渡して足す行（K-2000）。見た目は上の項目と同じ */
+export interface OpsExtraNav {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  /** いま開いている行か */
+  current?: boolean;
+}
+
 export interface OpsShellProps {
-  /** いま見ている画面（左のバーの印がこれで決まる） */
-  screen: OpsScreen;
+  /** いま見ている画面（左のバーの印がこれで決まる）。null なら、どの項目にも印を付けない（afterMain に入れた行がいまの場所の時・K-2000） */
+  screen: OpsScreen | null;
   /** いまの場所（「ワークスペース › 合同会社ミナト企画」）。最後の 1 つは押せない */
   crumbs: Crumb[];
   /** 左のバーの数の印（問い合わせ・請求）。0 や無しなら出さない */
@@ -94,6 +103,8 @@ export interface OpsShellProps {
   onSignOut?: () => void;
   /** 自分のメニューの「見た目」の最初の値 */
   theme?: Theme;
+  /** 左のバーと引き出しの、上の項目のすぐ下に並べる行。v2 で増える行を渡す口（K-2000）。無ければ何も変わらない */
+  extraNav?: readonly OpsExtraNav[];
   /** 帯の上に置く帯（中を見ている間の帯など）。無ければ何も出さない */
   banner?: ReactNode;
   /** 狭い幅の引き出しを最初から開いて描く（見本用） */
@@ -283,16 +294,28 @@ function NavList({ p }: { p: OpsShellProps }) {
           key={it.key}
           it={it}
           href={p.hrefs?.[it.key] ?? it.href}
-          current={it.screens.includes(p.screen)}
+          current={p.screen !== null && it.screens.includes(p.screen)}
           badge={badgeOf(it.key)}
         />
+      ))}
+      {(p.extraNav ?? []).map((x) => (
+        <Link
+          key={x.href}
+          className="k-nav-item k-op-nav-item"
+          href={routeOf(x.href)}
+          title={x.label}
+          aria-current={x.current === true ? "page" : undefined}
+        >
+          <x.icon size={16} aria-hidden="true" />
+          <span className="k-nav-label">{x.label}</span>
+        </Link>
       ))}
       <div className="k-nav-fill" />
       {shows(p, "team") ? (
         <NavItem
           it={OPS_TEAM_NAV}
           href={p.hrefs?.team ?? OPS_TEAM_NAV.href}
-          current={OPS_TEAM_NAV.screens.includes(p.screen)}
+          current={p.screen !== null && OPS_TEAM_NAV.screens.includes(p.screen)}
         />
       ) : null}
       <p className="k-nav-label k-op-note">{NOTE}</p>
