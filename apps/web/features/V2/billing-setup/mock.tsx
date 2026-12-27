@@ -42,7 +42,7 @@ export const SCREEN: V2Screen = {
     ),
     state("confirm", "3 確認（カード）：プラン・金額・支払い方法・次の請求日 →「確定する」", BILLING_SETUP_CONFIRM),
     state("confirm-invoice", "3 確認（請求書払い）：宛先つき →「確定する」", BILLING_SETUP_CONFIRM_INVOICE),
-    state("done", "登録できた（カード）：PC をつなぐへ進む・プランと支払いへ戻る", BILLING_SETUP_DONE),
+    state("done", "決済が完了した（カード）：PC をつなぐへ進む・プランと支払いへ戻る", BILLING_SETUP_DONE),
     state("invoice", "請求書払いにした", BILLING_SETUP_INVOICE),
   ],
 };

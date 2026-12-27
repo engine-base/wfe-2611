@@ -161,7 +161,7 @@ function Done({ p }: { p: BillingSetupViewProps }) {
   return (
     <StepBody
       titleId={TITLE_ID}
-      title={card ? "登録できました" : "請求書払いにしました"}
+      title={card ? "決済が完了しました" : "請求書払いにしました"}
       sub={
         card
           ? "毎月 1 日に、登録したカードから引き落とします。"
