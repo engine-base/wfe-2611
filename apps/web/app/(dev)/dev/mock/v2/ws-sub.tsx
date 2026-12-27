@@ -10,12 +10,10 @@ import {
   Bot,
   ClipboardList,
   CreditCard,
-  FileText,
   Layers,
   LogOut,
   Route,
   Settings,
-  ShieldCheck,
   SlidersHorizontal,
   Upload,
   Users,
@@ -67,8 +65,6 @@ export const V2_WS_ENTRIES: readonly WsEntry[] = [
   v2("import", "取り込み", Upload),
   v2("llm-routes", "AI の経路", Route),
   v2("app-setup", "アプリと通知", Bell),
-  v2("security-brief", "できること・できないこと", ShieldCheck),
-  v2("disclosure", "開示資料", FileText),
   v2("account-close", "退会する", LogOut),
 ];
 

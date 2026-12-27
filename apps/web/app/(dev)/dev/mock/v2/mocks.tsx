@@ -1,4 +1,4 @@
-// まだ無い画面 29 個の下絵（K-2000。持ち出す画面は作らない・人とは別の AI の担い手の 2 画面は作らず、スキルの画面を足した・覚え直させる画面はユーザーの側に作らない・担当業務の画面は作らず、チケット（くり返し）の画面を足した・会社のルールの画面はユーザーの側に作らない（やり方・決まりの文はナレッジ、確実に止める物は運営のフック）・自分のAIのルールの画面もユーザーの側に作らない（中身はナレッジに書く物、止めたい事は運営のフック）・業務の型の画面もユーザーの側に作らない（やり方はナレッジ、実行は運営が管理するスキル）・外部サービスの連携の画面もユーザーの側に作らない（つなぐのは AI の側のコネクタ、ログインが要るサービスは預けたログイン情報で AI が操作する）：決める人 2026-12-27）。1 つの id ＝ 1 つの画面（状態は features/V2/<画面>/mock.tsx の states・索引 /dev/mock/v2 から開く）。
+// まだ無い画面 27 個の下絵（K-2000。持ち出す画面は作らない・人とは別の AI の担い手の 2 画面は作らず、スキルの画面を足した・覚え直させる画面はユーザーの側に作らない・担当業務の画面は作らず、チケット（くり返し）の画面を足した・会社のルールの画面はユーザーの側に作らない（やり方・決まりの文はナレッジ、確実に止める物は運営のフック）・自分のAIのルールの画面もユーザーの側に作らない（中身はナレッジに書く物、止めたい事は運営のフック）・業務の型の画面もユーザーの側に作らない（やり方はナレッジ、実行は運営が管理するスキル）・外部サービスの連携の画面もユーザーの側に作らない（つなぐのは AI の側のコネクタ、ログインが要るサービスは預けたログイン情報で AI が操作する）：決める人 2026-12-27）。1 つの id ＝ 1 つの画面（状態は features/V2/<画面>/mock.tsx の states・索引 /dev/mock/v2 から開く）。
 //   本番と同じ部品（components/k・features/V2/<画面>/views.tsx）に仮の値を渡すだけ（口は呼ばない）。本人の OK が出た画面から、同じ views を本物の道につなぐ。
 //   状態の並びは機械が読む（scripts/ci/canvas_field_gate.py）：{ id, screen, label, ticket } の順と引用符を崩さない。
 
@@ -37,8 +37,6 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v2-layers", screen: "layers", label: "グループ（メンバーの中）", ticket: "K-2008", route: "/workspace/members/groups", source: "" },
   { id: "v2-llm-routes", screen: "llm-routes", label: "AI の動かし方", ticket: "K-2009", route: "/settings/llm", source: "06_mockup/v2/v2-llm-routes.html" },
   { id: "v2-app-setup", screen: "app-setup", label: "アプリと通知", ticket: "K-2009", route: "/settings/app", source: "06_mockup/v2/v2-app-setup.html" },
-  { id: "v2-security-brief", screen: "security-brief", label: "この製品でできること・できないこと", ticket: "K-2010", route: "/security", source: "06_mockup/v1/v1-security-brief.html" },
-  { id: "v2-disclosure", screen: "disclosure", label: "開示資料", ticket: "K-2010", route: "/security/disclosure", source: "06_mockup/v2/v2-disclosure.html" },
   { id: "v2-billing-setup", screen: "billing-setup", label: "支払い方法を登録する", ticket: "K-2010", route: "/billing-setup", source: "06_mockup/v2/v2-billing-setup.html" },
   { id: "v2-ops-audit", screen: "ops-audit", label: "運営：運営の証跡", ticket: "K-2011", route: "/ops/audit", source: "06_mockup/v1/v1-ops-audit.html" },
   { id: "v2-ops-catalog", screen: "ops-catalog", label: "運営：配るもの", ticket: "K-2011", route: "/ops/catalog", source: "06_mockup/v1/v1-ops-catalog.html" },
