@@ -330,7 +330,7 @@ export function RowTitle({
   );
 }
 
-/** 行の中の印と字（AI社員の顔と名前 など） */
+/** 行の中の印と字（だれのAI かの印と名前 など） */
 export function RowLead({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <span className="k-v2lt-lead">

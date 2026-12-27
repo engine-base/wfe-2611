@@ -57,7 +57,7 @@
   line-height: var(--k-lh-body-sm);
   color: var(--k-on-surface-variant);
 }
-/* 行の中の印と字（AI社員の顔と名前 など） */
+/* 行の中の印と字（だれのAI かの印と名前 など） */
 .k-v2lt-lead {
   display: inline-flex;
   gap: var(--k-s-xs);

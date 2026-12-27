@@ -87,7 +87,7 @@ const TAKA_MINE: readonly WorkTypeCard[] = [
     id: "m1",
     name: "週のふりかえりを書く",
     desc: "今週終わったチケットから、できた事と来週の事を書く",
-    usedBy: "高本AI だけ",
+    usedBy: "高本のAI だけ",
     canSpread: true,
   },
 ];
@@ -133,8 +133,8 @@ const NAV = { mview: "list", openHref: "?state=detail", backHref: "?state=defaul
 export const WORK_TYPES: WorkTypesViewProps = {
   ...NAV,
   open: DETAIL_GROUP,
-  aiName: "高本AI",
-  groups: groupsOf(TAKA_MINE, "高本AI"),
+  aiName: "高本のAI",
+  groups: groupsOf(TAKA_MINE, "高本のAI"),
   requests: [
     {
       id: "r1",
@@ -148,25 +148,25 @@ export const WORK_TYPES: WorkTypesViewProps = {
 export const WORK_TYPES_MEMBER: WorkTypesViewProps = {
   ...NAV,
   open: { ...DETAIL_GROUP, edit: "none" },
-  aiName: "鈴木AI",
+  aiName: "鈴木のAI",
   groups: groupsOf(
     [
       {
         id: "s1",
         name: "見積の一次返信",
         desc: "見積の頼みに、分かる範囲の金額と次に聞く事を返す",
-        usedBy: "鈴木AI だけ",
+        usedBy: "鈴木のAI だけ",
         asked: "営業",
       },
       {
         id: "s2",
         name: "訪問の前の下調べ",
         desc: "訪ねる会社の公開の情報を集めて 1 枚にまとめる",
-        usedBy: "鈴木AI だけ",
+        usedBy: "鈴木のAI だけ",
         canSpread: true,
       },
     ],
-    "鈴木AI",
+    "鈴木のAI",
   ),
   requests: [],
 };
@@ -175,13 +175,13 @@ export const WORK_TYPES_MEMBER: WorkTypesViewProps = {
 export const WORK_TYPES_EMPTY: WorkTypesViewProps = {
   ...NAV,
   open: DETAIL_OPS,
-  aiName: "高本AI",
-  groups: groupsOf([], "高本AI").map((g) => (g.place === "ops-all" ? g : { ...g, types: [] })),
+  aiName: "高本のAI",
+  groups: groupsOf([], "高本のAI").map((g) => (g.place === "ops-all" ? g : { ...g, types: [] })),
   requests: [],
 };
 
 const PLACES = [
-  { value: "mine", label: "自分（高本AI だけ）" },
+  { value: "mine", label: "自分（高本のAI だけ）" },
   { value: "company", label: "会社（ENGINE BASE の全員のAI）" },
 ];
 
@@ -189,7 +189,7 @@ type CreateDialog = Extract<WorkTypeDialog, { kind: "create" }>;
 
 export const CREATE: CreateDialog = {
   kind: "create",
-  aiName: "高本AI",
+  aiName: "高本のAI",
   from: "talk",
   place: "mine",
   placeOptions: PLACES,
@@ -212,7 +212,7 @@ const WEEKLY: TypeFields = {
 
 export const DRAFT: WorkTypeDialog = {
   kind: "draft",
-  aiName: "高本AI",
+  aiName: "高本のAI",
   name: "週のふりかえりを書く",
   fields: WEEKLY,
   check: "ok",
@@ -220,7 +220,7 @@ export const DRAFT: WorkTypeDialog = {
 
 export const DRAFT_SECRET: WorkTypeDialog = {
   kind: "draft",
-  aiName: "高本AI",
+  aiName: "高本のAI",
   name: "週のふりかえりを書く",
   fields: { ...WEEKLY, caution: "台帳に入るときのパスワードは ●●●●●●●● を使う" },
   check: "secret",

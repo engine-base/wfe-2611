@@ -4,7 +4,7 @@ import type { ImportFinding, ImportViewProps } from "./views";
 const KINDS: ImportViewProps["kinds"] = [
   { from: "顧客リスト（CSV・Excel）", to: "台帳の下書き" },
   { from: "過去の請求書・提案書（PDF・Word）", to: "書式（ひな形）の案" },
-  { from: "画面のスクリーンショット", to: "AI社員に覚えさせる操作の元" },
+  { from: "画面のスクリーンショット", to: "自分のAI に覚えさせる操作の元" },
   { from: "メール", to: "やりとりの型（記憶の元）" },
 ];
 
@@ -29,14 +29,14 @@ const FINDINGS: readonly ImportFinding[] = [
     id: "screenshot",
     file: "案件サイト_絞り込み.png",
     found: "画面の操作 6 手順",
-    proposal: "AI社員「営業」に覚えさせる操作の案",
+    proposal: "高本のAI に覚えさせる操作の案",
     status: "waiting",
     action: "覚えさせる",
   },
 ];
 
 const BASE: ImportViewProps = {
-  aiName: "高本AI",
+  aiName: "高本のAI",
   kinds: KINDS,
   findings: FINDINGS,
   aiNote:

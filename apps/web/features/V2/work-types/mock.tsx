@@ -26,7 +26,7 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "create",
-      label: "「型を作る」①：高本AIと話して作る",
+      label: "「型を作る」①：高本のAIと話して作る",
       render: () => <WorkTypesView {...WORK_TYPES} dialog={CREATE} />,
     },
     {
@@ -36,7 +36,7 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "draft",
-      label: "「型を作る」②：高本AIが埋めた下書きを欄ごとに直す（検査を通った）",
+      label: "「型を作る」②：高本のAIが埋めた下書きを欄ごとに直す（検査を通った）",
       render: () => <WorkTypesView {...WORK_TYPES} dialog={DRAFT} />,
     },
     {

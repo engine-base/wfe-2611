@@ -3,19 +3,19 @@ import type { CompanyModelViewProps } from "./views";
 
 export const MODEL: CompanyModelViewProps = {
   goalsHref: "/goals",
-  repairHref: "/ai-staff",
+  repairHref: "/automations/hacchu-navi/repair",
   core: {
     version: "会社モデル · 第 4 版 · 12/10",
     title: "ENGINE BASE の定義",
-    note: "目標・台帳・担当業務・AI社員・組織・ルール・記憶を、1 つの定義として持っています。画面も AI も自動実行も、この定義を読んで動きます。",
+    note: "目標・台帳・担当業務・スキル・組織・ルール・記憶を、1 つの定義として持っています。画面も AI も自動実行も、この定義を読んで動きます。",
   },
   recent: {
-    aiName: "高本AI",
+    aiName: "高本のAI",
     text: "第 4 版で変わったのは 2 か所です。担当業務「発注ナビの案件を探す」の条件と、記憶 2 件（京蟻は税込を先に・請求書は内訳の行を付ける）。",
   },
   readers: [
     { id: "screen", icon: "screen", title: "画面", note: "どの画面も、この定義どおりに描く" },
-    { id: "staff", icon: "staff", title: "AI社員 3 体", note: "担当業務・ルール・記憶を読んで動く" },
+    { id: "staff", icon: "staff", title: "1 人ずつのAI", note: "担当業務・ルール・記憶を読み、スキルを使って動く" },
     { id: "auto", icon: "auto", title: "自動実行", note: "毎朝 6:00 ／ 6:30 ／ 納品のとき" },
   ],
   parts: [
@@ -72,31 +72,31 @@ export const MODEL: CompanyModelViewProps = {
     {
       id: "staff",
       icon: "staff",
-      title: "AI社員",
-      count: "3 体",
-      href: "/ai-staff",
+      title: "スキル",
+      count: "8 つ",
+      href: "/ai/skills",
       viz: {
         kind: "items",
         rows: [
-          { title: "営業社員", note: "運営が配った", badge: { label: "止まっている", tone: "danger" } },
-          { title: "経理社員", note: "運営が配った", badge: { label: "稼働中", tone: "success" } },
-          { title: "CS社員", note: "会社で作った", badge: { label: "稼働中", tone: "success" } },
+          { title: "チケットを作る", note: "承認なしで実行できる", badge: { label: "出ない", tone: "success" } },
+          { title: "メールを送る", note: "外に出る前に人が承認する", badge: { label: "承認が要る", tone: "warning" } },
+          { title: "請求書を作る", note: "外に出る前に人が承認する", badge: { label: "承認が要る", tone: "warning" } },
         ],
       },
-      foot: "プランの上限 5 体",
+      foot: "運営が配る · 自分のAI で使う",
     },
     {
       id: "org",
       icon: "org",
       title: "組織",
-      count: "4 人と 3 体",
+      count: "4 人",
       href: "/members",
       viz: {
         kind: "pairs",
         rows: [
           { k: "代表", v: "高本 聖斗" },
           { k: "メンバー", v: "田中 美咲 · 佐藤 花子 · 鈴木 一郎（招待中）" },
-          { k: "AI社員", v: "営業社員 · 経理社員 · CS社員" },
+          { k: "1 人ずつのAI", v: "高本のAI · 田中のAI · 佐藤のAI" },
         ],
       },
       foot: "層：会社 › グループ › 個人（この会社の呼び方）",
@@ -129,7 +129,7 @@ export const MODEL: CompanyModelViewProps = {
           { k: "会社", v: "4 件" },
           { k: "グループ", v: "3 件" },
           { k: "個人", v: "3 件" },
-          { k: "AI社員", v: "2 件" },
+          { k: "自分のAI", v: "2 件" },
           { k: "確認待ち", v: "2 件" },
         ],
       },
@@ -138,17 +138,17 @@ export const MODEL: CompanyModelViewProps = {
     },
   ],
   versions: [
-    { id: "v4", version: "第 4 版", at: "12/10", what: "担当業務の条件 · 記憶 2 件", by: "高本AI（承認済み）" },
+    { id: "v4", version: "第 4 版", at: "12/10", what: "担当業務の条件 · 記憶 2 件", by: "高本のAI（承認済み）" },
     { id: "v3", version: "第 3 版", at: "12/8", what: "目標「今期の売上」を改訂", by: "高本 聖斗" },
-    { id: "v2", version: "第 2 版", at: "12/5", what: "AI社員 3 体を確定", by: "高本 聖斗" },
-    { id: "v1", version: "第 1 版", at: "12/4", what: "はじめの形（高本AIのたたき台）", by: "高本AI → 高本 聖斗" },
+    { id: "v2", version: "第 2 版", at: "12/5", what: "使うスキルを確定", by: "高本 聖斗" },
+    { id: "v1", version: "第 1 版", at: "12/4", what: "はじめの形（高本のAIのたたき台）", by: "高本のAI → 高本 聖斗" },
   ],
   templates: [
     {
       id: "t1",
       name: "受託開発（一人社長）",
       source: "運営が配った",
-      body: "目標 2 階層 · 台帳 3 · AI社員 3",
+      body: "目標 2 階層 · 台帳 3 · スキル 8",
       act: "base",
     },
     { id: "t2", name: "自社のいまの定義", source: "会社で作った", body: "第 4 版の写し", act: "save" },
@@ -157,17 +157,15 @@ export const MODEL: CompanyModelViewProps = {
     "テンプレは勝手には共有されません。運営が配ったもの・会社で作ったもの・自分で公開したものだけです。業種ごとの別の製品は作りません。定義の写しが違うだけです。",
 };
 
-/** 層が無い会社（会社 → あなた → AI社員 の 3 段だけ） */
+/** 層が無い会社（会社 → あなた → 自分のAI の 3 段だけ） */
 export const MODEL_SOLO: CompanyModelViewProps = {
   ...MODEL,
-  core: { ...MODEL.core, version: "会社モデル · 第 4 版 · 層が無い会社（会社 → あなた → AI社員 の 3 段）" },
+  core: { ...MODEL.core, version: "会社モデル · 第 4 版 · 層が無い会社（会社 → あなた → 自分のAI の 3 段）" },
   solo: {
     top: { id: "company", title: "会社（あなた）", note: "受注 10 件／四半期 · 売上 3,000 万円" },
     nodes: [
       { id: "me", title: "あなた", note: "受注 6 件 · 提案 · 制作" },
-      { id: "sales", title: "営業社員", note: "新規リード 40 件 · 発注ナビ" },
-      { id: "acct", title: "経理社員", note: "請求の当日発行 100%" },
-      { id: "cs", title: "CS社員", note: "一次返信 24 時間以内" },
+      { id: "ai", title: "高本のAI", note: "新規リード 40 件 · 請求の当日発行 100% · 一次返信 24 時間以内" },
     ],
     note: "人を招くと「層」が増え、目標は層ごとに配れるようになります。",
     editHref: "/goals/g-orders/edit",

@@ -81,7 +81,7 @@ export interface ConnectionView {
 }
 
 export interface ServicesViewProps {
-  /** 自分のAI の名前（例「高本AI」） */
+  /** 自分のAI の名前（例「高本のAI」） */
   aiName: string;
   services: readonly ServiceView[];
   /** 正規連携でつないでいるサービス（id はサービスの id と同じ） */

@@ -26,8 +26,10 @@ export interface Duty {
   when: string;
   /** いつ動くか（条件つきの長い形・中身の欄に出す） */
   whenFull: string;
-  /** 受け持つ AI社員 */
+  /** 任せるAI（だれのAI か。例「高本のAI」「佐藤のAI」） */
   staff: string;
+  /** この業務で使うスキル（運営が配るスキルの名前） */
+  skills: readonly string[];
   /** 効く範囲（運営配布／会社／グループ・営業／個人） */
   scope: string;
   /** 外に出る（メール・請求書など）＝承認が要る */
@@ -71,7 +73,7 @@ export interface DutyTest {
   aiText: string;
 }
 export interface DutiesViewProps {
-  /** 見出しの下の 1 行（何をする所か と 数。例「AI社員がやる仕事を決めます ・ 3 体 ・ 7 業務」） */
+  /** 見出しの下の 1 行（何をする所か と 数。例「自分のAI に任せる仕事を決めます ・ 3 人のAI ・ 7 業務」） */
   summary: string;
   groups: readonly DutyGroup[];
   /** 最初に開く見方：全部／グループごと／効く範囲 */
@@ -107,8 +109,8 @@ const scopeKind = (scope: string): string => {
   return scope.startsWith("個人") ? "個人" : scope;
 };
 const DUTY_SEARCH: ListSearch<DutyRow> = {
-  label: "担当業務・AI社員で探す",
-  text: (r) => `${r.name} ${r.staff} ${r.group} ${r.scope} ${r.when} ${r.handover ?? ""}`,
+  label: "担当業務・だれのAIで探す",
+  text: (r) => `${r.name} ${r.staff} ${r.skills.join(" ")} ${r.group} ${r.scope} ${r.when} ${r.handover ?? ""}`,
 };
 
 /** 選んだ 1 件：何の業務か → 何をする所か → この業務について → 中身を直す → 覚えた操作。押す物は下の端に残る */
@@ -146,7 +148,8 @@ function DutyDetailView({ x }: { x: DutyDetail }) {
         <Facts
           items={[
             { k: "グループ", v: x.groupName },
-            { k: "受け持つ AI社員", v: d.staff },
+            { k: "任せるAI", v: d.staff },
+            { k: "この業務で使うスキル", v: d.skills.join(" ・ ") },
             { k: "引き継ぎ先", v: d.handover ?? "—" },
             { k: "覚えた操作", v: `${d.learned} 件` },
           ]}
@@ -178,7 +181,7 @@ function DutyDetailView({ x }: { x: DutyDetail }) {
 }
 
 /** 全部：左に担当業務の表（グループの札で絞る・検索）・右に選んだ 1 件の中身。
- *  列は 4 つ（担当業務と、その下に「いつ」・グループ・AI社員・外に出る）：左の箱の幅（半分）に収め、右端の札を切らない */
+ *  列は 4 つ（担当業務と、その下に「いつ」・グループ・だれのAI・外に出る）：左の箱の幅（半分）に収め、右端の札を切らない */
 function AllPanel({ p }: { p: DutiesViewProps }) {
   const picked = p.detail?.duty.id;
   const cols: readonly ListColumn<DutyRow>[] = [
@@ -193,7 +196,7 @@ function AllPanel({ p }: { p: DutiesViewProps }) {
       ),
     },
     { key: "group", header: "グループ", cell: (r) => <ColorTag color={r.color}>{r.group}</ColorTag> },
-    { key: "staff", header: "AI社員", cell: staffCell },
+    { key: "staff", header: "だれのAI", cell: staffCell },
     { key: "out", header: "外に出る", cell: outCell },
   ];
   const filter: ListGroup<DutyRow> = {
@@ -226,7 +229,7 @@ function AllPanel({ p }: { p: DutiesViewProps }) {
   );
 }
 
-/** グループごと：カンバン。列＝この会社のグループ。札を別の列へ動かすと、そのグループの AI社員に引き継ぐ */
+/** グループごと：カンバン。列＝この会社のグループ。札を別の列へ動かすと、そのグループの人のAI に引き継ぐ */
 function GroupsPanel({ groups }: { groups: readonly DutyGroup[] }) {
   const lanes: KanbanLaneData[] = groups.map((g) => ({ id: g.key, name: g.name, color: g.color }));
   const cards: KanbanCardData[] = groups.flatMap((g) =>
@@ -242,8 +245,8 @@ function GroupsPanel({ groups }: { groups: readonly DutyGroup[] }) {
   return (
     <>
       <Note>
-        列はこの会社のグループです。札を別の列へ動かすと、そのグループの
-        AI社員に引き継がれ、効く範囲もそのグループに変わります。
+        列はこの会社のグループです。札を別の列へ動かすと、そのグループの人のAI
+        に引き継がれ、効く範囲もそのグループに変わります。
       </Note>
       <Kanban label="グループごとの担当業務" lanes={lanes} cards={cards} />
     </>
@@ -253,7 +256,7 @@ function GroupsPanel({ groups }: { groups: readonly DutyGroup[] }) {
 const SCOPE_COLS: readonly ListColumn<DutyRow>[] = [
   { key: "name", header: "担当業務", cell: (r) => r.name },
   { key: "scope", header: "効く範囲", cell: (r) => <Badge>{r.scope}</Badge> },
-  { key: "staff", header: "AI社員", cell: staffCell },
+  { key: "staff", header: "だれのAI", cell: staffCell },
   { key: "handover", header: "引き継ぎ先", cell: (r) => r.handover ?? "—" },
 ];
 const SCOPE_FILTER: ListGroup<DutyRow> = {
@@ -375,7 +378,7 @@ function Body({ p }: { p: DutiesViewProps }) {
         icon={<Bot size={24} />}
         action={<Button icon={<Plus size={16} />}>担当業務を足す</Button>}
       >
-        AI社員がやる仕事をここで決めます。最初の 1 件を足すと、ここに並びます。
+        自分のAI に任せる仕事をここで決めます。最初の 1 件を足すと、ここに並びます。
       </Empty>
     );
   if (p.solo)

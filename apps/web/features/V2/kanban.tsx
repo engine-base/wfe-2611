@@ -1,6 +1,6 @@
 // カンバン（K-2001 が作り、ほかの画面も同じ物を使う）。見た目だけ（口を呼ばない・状態を持たない）。値は kanban.css（--k-* だけ）。
 //   列は固定で書かない：状態の一覧（名前・色の鍵・終わりの段か）を受け、その並びのとおりに列を描く（会社が名前を変えても・段を足しても同じ部品）。
-//   列の頭：色の印と名前（色のタグ ColorTag）＋件数。カード：番号・AI社員の印 → 題名 → 自由な 1 行（金額 など）→ 親子の進み → 期限（遅れは赤）・見込み・札 → 担当の丸。
+//   列の頭：色の印と名前（色のタグ ColorTag）＋件数。カード：番号・AI の印（担当が人ごとの AI の時）→ 題名 → 自由な 1 行（金額 など）→ 親子の進み → 期限（遅れは赤）・見込み・札 → 担当の丸。
 //   止まっているカード（alert）は赤い枠。
 //   列は横に並び、箱の中で縦にも横にも流れる（頁は横にはみ出さない）。列の頭は流しても上に残る
 import { Bot, CalendarClock, Check, Flame, Timer } from "lucide-react";
@@ -31,7 +31,7 @@ export interface KanbanCardData {
   /** 押すと開く先（無ければ字だけ） */
   href?: string;
   due?: KanbanDueData;
-  /** 担当（ai＝AI社員） */
+  /** 担当（ai＝人ごとの AI。例「高本のAI」） */
   owner?: { id: string; name: string; ai?: boolean };
   /** 親の、子の進み（終わった数／全部） */
   progress?: { done: number; total: number };
@@ -70,7 +70,7 @@ export function KanbanCard({ card, done = false }: { card: KanbanCardData; done?
         {owner?.ai ? (
           <span className="k-v2kb-ai">
             <Bot aria-hidden="true" size={14} />
-            AI社員
+            AI
           </span>
         ) : null}
       </div>

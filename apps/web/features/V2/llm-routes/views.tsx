@@ -51,7 +51,7 @@ export interface RouteAlert {
 }
 
 export interface LlmRoutesViewProps {
-  /** 自分のAI の名前（例「高本AI」） */
+  /** 自分のAI の名前（例「高本のAI」） */
   aiName: string;
   defaults: readonly RouteOption[];
   defaultValue: string;
@@ -143,7 +143,7 @@ function KeyDialog({ provider }: { provider: string }) {
           description="貼り付けた瞬間に暗号化して保管され、画面には二度と出ません。提供者に 1 回だけ確かめます。"
         />
         <Callout tone="info">
-          キーは AI社員にも運営にも渡りません。使うのは、Kaname のサーバーで AI を動かすときだけです。
+          キーは AI にも運営にも渡りません。使うのは、Kaname のサーバーで AI を動かすときだけです。
         </Callout>
       </Stack>
     </Dialog>
@@ -182,7 +182,7 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
       ) : null}
       <Section title="既定の経路">
         <Stack gap="sm">
-          <Note>{`AI社員と ${p.aiName} が普段どこで動くか`}</Note>
+          <Note>{`${p.aiName} が普段どこで動くか`}</Note>
           <RouteChoice legend="既定の経路" name="llm-default" options={p.defaults} value={p.defaultValue} />
         </Stack>
       </Section>

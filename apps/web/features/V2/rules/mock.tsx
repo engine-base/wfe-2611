@@ -14,7 +14,7 @@ export const SCREEN: V2Screen = {
       label: "管理者が見た形：グループの置き場（入っている営業・直すのはマネージャー）",
       render: () => <RulesView {...RULES} tab="group" />,
     },
-    { key: "mine", label: "自分の置き場（高本AI だけに効く）", render: () => <RulesView {...RULES} tab="mine" /> },
+    { key: "mine", label: "自分の置き場（高本のAI だけに効く）", render: () => <RulesView {...RULES} tab="mine" /> },
     {
       key: "write",
       label: "「ルールを書く」を押した：置き場を選んで 1 行で書く小窓",

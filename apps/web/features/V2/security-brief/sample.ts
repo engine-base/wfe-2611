@@ -138,7 +138,7 @@ export const SECURITY_BRIEF: SecurityBriefViewProps = {
   footnote:
     "学習には使わせません。データの所在（リージョン）はあなたが選びます。退会時の残留物はゼロです（30 日で完全に消します）。",
   ai: {
-    name: "高本AI",
+    name: "高本のAI",
     text: "情シスから「何を送っているか」と聞かれたら、この頁をそのまま渡してください。全操作の証跡は、管理者が「記録」の画面で見られます。",
   },
   auditHref: "/audit",

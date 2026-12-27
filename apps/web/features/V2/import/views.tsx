@@ -35,7 +35,7 @@ export interface ImportDone {
 }
 
 export interface ImportViewProps {
-  /** 自分のAIの名前（「高本AI」） */
+  /** 自分のAIの名前（「高本のAI」） */
   aiName: string;
   /** 何を入れると何の案になるか */
   kinds: readonly { from: string; to: string }[];

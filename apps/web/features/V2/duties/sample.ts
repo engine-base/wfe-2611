@@ -4,9 +4,10 @@ import type { DutiesViewProps, Duty, DutyDetail, DutyGroup, DutyTest } from "./v
 const NAVI: Duty = {
   id: "d1",
   name: "発注ナビの新着を台帳に入れる",
+  skills: ["台帳に入れる", "チケットを作る"],
   when: "毎朝 6:00",
   whenFull: "毎朝 6:00 ・ 100万円以上・Web/アプリ",
-  staff: "営業社員",
+  staff: "佐藤のAI",
   scope: "会社",
   outbound: false,
   learned: 1,
@@ -23,9 +24,10 @@ export const GROUPS: readonly DutyGroup[] = [
       {
         id: "d2",
         name: "アプローチ文を下書きする",
+        skills: ["メールを送る"],
         when: "新着が入ったら",
         whenFull: "新着が入ったら",
-        staff: "営業社員",
+        staff: "佐藤のAI",
         scope: "会社",
         outbound: true,
         learned: 0,
@@ -34,9 +36,10 @@ export const GROUPS: readonly DutyGroup[] = [
       {
         id: "d3",
         name: "見積の下書きを作る",
+        skills: ["見積の下書きを作る"],
         when: "要件が揃ったら",
         whenFull: "要件が揃ったら",
-        staff: "営業社員",
+        staff: "佐藤のAI",
         scope: "グループ ・ 営業",
         outbound: true,
         learned: 0,
@@ -52,9 +55,10 @@ export const GROUPS: readonly DutyGroup[] = [
       {
         id: "d4",
         name: "問い合わせに一次返信する",
+        skills: ["問い合わせに一次返信する"],
         when: "来たら",
         whenFull: "来たら ・ 承認済みのテンプレの範囲 ・ 値段の話はしない",
-        staff: "CS社員",
+        staff: "高本のAI",
         scope: "会社",
         outbound: false,
         learned: 0,
@@ -63,9 +67,10 @@ export const GROUPS: readonly DutyGroup[] = [
       {
         id: "d5",
         name: "納品先に近況メールを出す",
+        skills: ["メールを送る"],
         when: "納品の 3 か月後",
         whenFull: "納品の 3 か月後 ・ 施策「近況メール」",
-        staff: "CS社員",
+        staff: "高本のAI",
         scope: "グループ ・ 受託開発",
         outbound: true,
         learned: 0,
@@ -81,9 +86,10 @@ export const GROUPS: readonly DutyGroup[] = [
       {
         id: "d6",
         name: "納品済みの案件の請求書を作る",
+        skills: ["請求書を作る"],
         when: "納品になったら",
         whenFull: "納品になったら ・ 会計ソフトの正規の連携",
-        staff: "経理社員",
+        staff: "田中のAI",
         scope: "運営配布",
         outbound: true,
         learned: 0,
@@ -92,9 +98,10 @@ export const GROUPS: readonly DutyGroup[] = [
       {
         id: "d7",
         name: "入金を照合して台帳に書く",
+        skills: ["台帳に入れる"],
         when: "毎朝 6:30",
         whenFull: "毎朝 6:30 ・ 会計ソフトから読む",
-        staff: "経理社員",
+        staff: "田中のAI",
         scope: "運営配布",
         outbound: false,
         learned: 0,
@@ -115,12 +122,12 @@ const DETAIL: DutyDetail = {
   ],
   learnedNote: "発注ナビ 新着案件の取り込み ・ 6 手順 ・ 最後に動いたのは 9/10",
   learnedHref: "/automations/navi-new/repair",
-  aiName: "高本AI",
-  aiText: "条件を変えると、営業社員の次の実行から効きます。この業務は目標「新規リード 60 件／月」につながっています。",
+  aiName: "高本のAI",
+  aiText: "条件を変えると、佐藤のAI の次の実行から効きます。この業務は目標「新規リード 60 件／月」につながっています。",
 };
 
 const TEST: DutyTest = {
-  what: "発注ナビの新着を台帳に入れる（営業社員）",
+  what: "発注ナビの新着を台帳に入れる（佐藤のAI）",
   change: "条件：100万円以上・Web/アプリ → 80万円以上・Web/アプリ/業務システム",
   promises: [
     "実際のデータは読む（発注ナビの新着 12 件）",
@@ -137,7 +144,7 @@ const TEST: DutyTest = {
     { step: "5 台帳へ（仮）", result: "5 件 ・ 本番なら案件が 5 件増える", tone: "warning" },
     { step: "6 見送りの理由", result: "できた ・ 7 件", tone: "success" },
   ],
-  aiName: "高本AI",
+  aiName: "高本のAI",
   aiText: "本番だと案件が 5 件増え、うち 2 件は既にある会社です。この条件でよければ「本番で動かす」に切り替えます。",
 };
 
@@ -148,13 +155,14 @@ const SOLO_GROUPS: readonly DutyGroup[] = [
     name: "会社",
     color: "gray",
     duties: [
-      { ...NAVI, when: "毎朝 7:00" },
+      { ...NAVI, when: "毎朝 7:00", staff: "高本のAI" },
       {
         id: "s2",
         name: "アプローチ文を作る",
+        skills: ["メールを送る"],
         when: "新着ごと",
         whenFull: "新着ごと",
-        staff: "営業社員",
+        staff: "高本のAI",
         scope: "会社",
         outbound: true,
         learned: 0,
@@ -162,9 +170,10 @@ const SOLO_GROUPS: readonly DutyGroup[] = [
       {
         id: "s3",
         name: "請求書を作る",
+        skills: ["請求書を作る"],
         when: "月末・着手金",
         whenFull: "月末・着手金",
-        staff: "経理社員",
+        staff: "高本のAI",
         scope: "会社",
         outbound: true,
         learned: 0,
@@ -172,9 +181,10 @@ const SOLO_GROUPS: readonly DutyGroup[] = [
       {
         id: "s4",
         name: "入金を照合する",
+        skills: ["台帳に入れる"],
         when: "毎朝",
         whenFull: "毎朝",
-        staff: "経理社員",
+        staff: "高本のAI",
         scope: "会社",
         outbound: false,
         learned: 0,
@@ -182,9 +192,10 @@ const SOLO_GROUPS: readonly DutyGroup[] = [
       {
         id: "s5",
         name: "問い合わせに一次返信する",
+        skills: ["問い合わせに一次返信する"],
         when: "来たら",
         whenFull: "来たら",
-        staff: "CS社員",
+        staff: "高本のAI",
         scope: "個人（あなた）",
         outbound: true,
         learned: 0,
@@ -194,7 +205,8 @@ const SOLO_GROUPS: readonly DutyGroup[] = [
 ];
 
 const BASE: DutiesViewProps = {
-  summary: "AI社員がやる仕事を決めます。行を選んで、やること・いつ・効く範囲を直します ・ AI社員 3 体 ・ 7 業務",
+  summary:
+    "自分のAI に任せる仕事を決めます。行を選んで、やること・いつ・効く範囲・使うスキルを見て直します ・ 3 人のAI ・ 7 業務",
   groups: GROUPS,
   view: "all",
   detail: DETAIL,
@@ -215,10 +227,10 @@ export const DUTIES_TEST: DutiesViewProps = {
   test: TEST,
 };
 export const DUTIES_SOLO: DutiesViewProps = {
-  summary: "AI社員がやる仕事を決めます ・ AI社員 3 体 ・ 5 業務 ・ グループが無いので、効く範囲は 会社 か 個人",
+  summary: "自分のAI に任せる仕事を決めます ・ 5 業務 ・ グループが無いので、効く範囲は 会社 か 個人",
   groups: SOLO_GROUPS,
   view: "all",
   solo: true,
 };
-export const DUTIES_EMPTY: DutiesViewProps = { summary: "AI社員がやる仕事を決めます", groups: [], view: "all" };
+export const DUTIES_EMPTY: DutiesViewProps = { summary: "自分のAI に任せる仕事を決めます", groups: [], view: "all" };
 export const DUTIES_STOPPED: DutiesViewProps = { ...BASE, stoppedHref: "/automations/navi-new/repair" };

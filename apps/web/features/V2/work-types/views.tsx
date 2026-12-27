@@ -97,7 +97,7 @@ export type WorkTypeDialog =
     };
 
 export interface WorkTypesViewProps {
-  /** 見ている人のAIの名前（例：高本AI） */
+  /** 見ている人のAIの名前（例：高本のAI） */
   aiName: string;
   groups: readonly WorkTypeGroup[];
   requests: readonly SpreadRequest[];

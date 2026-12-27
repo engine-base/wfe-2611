@@ -69,7 +69,7 @@ export interface GoalEditViewProps {
   /** 直す目標の名前（例「会社 › 受注」） */
   goal: string;
   sub: string;
-  /** 自分のAI の名前（例「高本AI」） */
+  /** 自分のAI の名前（例「高本のAI」） */
   aiName: string;
   goalsHref: string;
   allocationHref: string;
@@ -86,7 +86,7 @@ export interface GoalEditViewProps {
   end: EndTarget;
   linked: readonly LinkedRow[];
   history: readonly HistoryRow[];
-  /** 層が無い会社（逆算は自分と AI社員の行だけ・無くす／下への影響の区画は改訂の中に畳む） */
+  /** 層が無い会社（逆算は自分と 自分のAI の行だけ・無くす／下への影響の区画は改訂の中に畳む） */
   solo?: boolean;
   tab?: EditTab;
   aiStopped?: boolean;

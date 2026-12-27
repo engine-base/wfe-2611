@@ -33,7 +33,7 @@ const OPS: PolicyScope = {
 
 const COMPANY_RULES: readonly Policy[] = [
   { id: "c1", kind: "approve", title: "外に出るものは必ず承認", note: "メール・請求書・投稿・外のサービスの更新" },
-  { id: "c2", kind: "deny", title: "金額の話は AI社員がしない", note: "値引き・見積の提示は人がする" },
+  { id: "c2", kind: "deny", title: "金額の話は AI がしない", note: "値引き・見積の提示は人がする" },
   { id: "c3", kind: "draft", title: "夜間（22〜6 時）は外に出さない", note: "下書きまで。朝の承認で出る" },
 ];
 const JD_RULES: readonly Policy[] = [
@@ -44,7 +44,7 @@ const TAKA_RULE: Policy = {
   id: "p1",
   kind: "way",
   title: "初回は紹介でも値引きしない",
-  note: "記憶「判断の癖」から高本AI が提案 ・ 高本 聖斗が承認",
+  note: "記憶「判断の癖」から高本のAI が提案 ・ 高本 聖斗が承認",
 };
 
 const company = (editable: boolean, rules: readonly Policy[] = COMPANY_RULES): PolicyScope => ({
@@ -76,12 +76,12 @@ const LADDER: PolicyLadder = {
   levels: [
     { kind: "auto", items: ["台帳への書き込み", "下書き（メール・請求書）", "記憶に覚える（人が書いたもの）"] },
     { kind: "draft", items: ["夜間の外向き（22〜6 時）", "記憶に覚える（AI が拾ったもの）"] },
-    { kind: "approve", items: ["送信・送付・投稿", "外のサービスの更新", "CS社員の一次返信"] },
+    { kind: "approve", items: ["送信・送付・投稿", "外のサービスの更新", "問い合わせの一次返信"] },
     { kind: "deny", items: ["支払い・購入", "銀行の画面", "画像認証", "値引き・金額の提示"] },
   ],
-  aiName: "高本AI",
+  aiName: "高本のAI",
   aiText:
-    "「送信は必ず承認」を「CS社員の一次返信だけ自動」に緩めると、承認待ちが 1 日 2 件減ります。承認済みのテンプレの範囲に限るなら、危なさは低いと思います。",
+    "「送信は必ず承認」を「問い合わせの一次返信だけ自動」に緩めると、承認待ちが 1 日 2 件減ります。承認済みのテンプレの範囲に限るなら、危なさは低いと思います。",
 };
 
 const MINE: PolicyMine = {

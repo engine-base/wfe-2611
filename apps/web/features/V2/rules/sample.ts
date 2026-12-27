@@ -60,7 +60,7 @@ const DEV: RuleShelf = {
 const MINE: RuleShelf = {
   key: "mine",
   name: "自分",
-  appliesTo: "高本AI だけ",
+  appliesTo: "高本のAI だけ",
   editor: "自分",
   canEdit: true,
   cap: 10,
@@ -89,7 +89,7 @@ export const RULES: RulesViewProps = {
 export const RULES_MANAGER: RulesViewProps = {
   tabs: tabsOf(readOnly(COMPANY), [SALES, DEV], {
     ...MINE,
-    appliesTo: "佐藤AI だけ",
+    appliesTo: "佐藤のAI だけ",
     rules: [{ id: "h1", title: "朝いちばんに、期限が今日のチケットを先に並べる", by: "佐藤 花子 ・ 12/16" }],
   }),
   tab: "group",
@@ -100,7 +100,7 @@ export const RULES_MANAGER: RulesViewProps = {
 export const RULES_MEMBER: RulesViewProps = {
   tabs: tabsOf(readOnly(COMPANY), [readOnly(SALES)], {
     ...MINE,
-    appliesTo: "鈴木AI だけ",
+    appliesTo: "鈴木のAI だけ",
     rules: [{ id: "s1", title: "返信は、相手の質問を 1 つずつ引用して答える", by: "鈴木 一郎 ・ 12/21" }],
   }),
   tab: "company",
@@ -117,13 +117,13 @@ export const RULES_EMPTY: RulesViewProps = {
 /** 管理者（高本 聖斗）が選べる置き場 */
 const ADMIN_SHELVES = [
   { value: "company", label: "会社（ENGINE BASE の全員のAI）" },
-  { value: "mine", label: "自分（高本AI だけ）" },
+  { value: "mine", label: "自分（高本のAI だけ）" },
 ];
 /** マネージャー（佐藤 花子）が選べる置き場 */
 const MANAGER_SHELVES = [
   { value: "eg", label: "グループ：営業" },
   { value: "jd", label: "グループ：受託開発" },
-  { value: "mine", label: "自分（佐藤AI だけ）" },
+  { value: "mine", label: "自分（佐藤のAI だけ）" },
 ];
 
 export const DRAFT_NEW: RuleDraft = {

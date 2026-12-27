@@ -17,7 +17,7 @@ export const STOPPED: RepairStopped = {
     { no: 5, text: "条件に合うものを台帳「案件」に入れる", status: "pending" },
     { no: 6, text: "合わないものは理由を付けて見送る", status: "pending" },
   ],
-  aiName: "高本AI",
+  aiName: "高本のAI",
   aiText:
     "発注ナビの絞り込みが「検索条件」のパネルに移っています。AI に画面を見せて手順 3 だけ作り直させます。あなたのブラウザで動くので、ログインし直しは要りません。2〜3 分です。",
   choices: [

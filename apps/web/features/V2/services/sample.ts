@@ -4,7 +4,7 @@ import type { ServicesViewProps } from "./views";
 const REPAIR = "/automations/hacchu-navi/repair";
 
 export const SERVICES: ServicesViewProps = {
-  aiName: "高本AI",
+  aiName: "高本のAI",
   services: [
     {
       id: "freee",

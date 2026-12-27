@@ -22,7 +22,7 @@ export const SCREEN: V2Screen = {
     { key: "history", label: "版の履歴", render: () => <GoalEditView {...EDIT} tab="history" /> },
     {
       key: "solo",
-      label: "層が無い会社（一人社長）：逆算は自分と AI社員の 2 行",
+      label: "層が無い会社（一人社長）：逆算は自分と 自分のAI の 2 行",
       render: () => <GoalEditView {...EDIT_SOLO} />,
     },
     {

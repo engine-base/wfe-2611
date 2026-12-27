@@ -2,7 +2,7 @@
 import type { LlmRoutesViewProps } from "./views";
 
 export const LLM_ROUTES: LlmRoutesViewProps = {
-  aiName: "高本AI",
+  aiName: "高本のAI",
   defaults: [
     {
       value: "bridge",
@@ -35,7 +35,7 @@ export const LLM_ROUTES: LlmRoutesViewProps = {
     {
       value: "managed",
       label: "運営マネージドで動かす",
-      note: "上限に近づくと 高本AI が先に言います。",
+      note: "上限に近づくと 高本のAI が先に言います。",
     },
   ],
   offlineValue: "wait",

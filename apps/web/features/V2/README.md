@@ -57,7 +57,7 @@ export function TodayView(p: TodayViewProps) {
 - 並べ方の箱は `@/features/V2/parts`（Stack・Grid・Split・Card・Note・Text・Stat・Meter・KV・List・Item・Bar・Board・Steps・Center）。**同じ並べ方を自分で書かない**（6 行以上同じ字が 2 つのファイルに在ると写しの検査で赤）。足りない箱は、自分の `<id>.css` と views.tsx の中に小さく作る。
 - アイコンは `lucide-react` だけ。絵文字は 1 つも書かない。
 - **生の値を書かない**：.tsx に `style={`・`#色`・`数字px` を書かない。CSS の値は `var(--k-…)` だけ（`apps/web/styles/k-tokens.css` に在る名前。間は `--k-s-xs/sm/md/lg/xl/2xl`・角は `--k-r-*`・字は `--k-text-*`／`--k-lh-*`／`--k-fw-*`・色は `--k-on-surface`・`--k-on-surface-variant`・`--k-card`・`--k-surface-variant`・`--k-primary`・`--k-st-*`・`--k-pal-*`）。線は `border: var(--k-c-dialog-group-border);`。割合（%）・`fr`・`minmax(0, 1fr)`・`@media (max-width: 767px)` は書いてよい。新しいトークンは作らない。
-- 画面の言葉は今の決めに合わせる：製品名は半角の Kaname だけ／「クローン」「COO」は「自分のAI」（画面では「高本AI」のように本人の名前＋AI）／設計者の言葉・内部の id を画面に出さない／件数・金額は仮の値でよいが、つじつまを合わせる。
+- 画面の言葉は今の決めに合わせる：製品名は半角の Kaname だけ／「クローン」「COO」は「自分のAI」（画面では「高本のAI」のように本人の名前＋のAI。人とは別の AI の担い手の名前は使わない。自分のAI がチケットに対して実行できる事は「スキル」：決める人 2026-12-27）／設計者の言葉・内部の id を画面に出さない／件数・金額は仮の値でよいが、つじつまを合わせる。
 - 押せる物は本物の形で置く（Button・リンク）。押した後の動きは作らない（小窓は「開いた状態」を states に置く）。行き先のリンクは `href="#"` でなく、本物の道（例 `/goals`）を `TextLink` か `next/link` で書く。
 
 ## 元の下絵の読み方

@@ -102,7 +102,7 @@ export interface CompanyModelViewProps {
   templateNote: string;
   /** 自分のAI が示す、直近で変わったところ */
   recent?: { aiName: string; text: string };
-  /** 層が無い会社：会社 → あなた → AI社員 の 3 段だけを出す */
+  /** 層が無い会社：会社 → あなた → 自分のAI の 3 段だけを出す */
   solo?: { top: SoloNode; nodes: readonly SoloNode[]; note: string; editHref: string };
   tab?: ModelTab;
   aiStopped?: boolean;
@@ -137,7 +137,7 @@ const TEMPLATE_COLUMNS: ListColumn<TemplateRow>[] = [
 
 function Viz({ part }: { part: ModelPart }) {
   const v = part.viz;
-  // 行の頭の印：その箱の印（AI社員・ルール）を各行にも出す（印の場所だけ空いて、字が右にずれて見える形にしない）
+  // 行の頭の印：その箱の印（スキル・ルール）を各行にも出す（印の場所だけ空いて、字が右にずれて見える形にしない）
   const Icon = ICONS[part.icon];
   if (v.kind === "meters")
     return (

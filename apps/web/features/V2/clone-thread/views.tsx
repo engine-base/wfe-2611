@@ -1,5 +1,5 @@
 "use client";
-// 自分のAIとAI社員のやりとり（/ai/thread）の見た目だけの部品（K-2006）。入力は props だけ。仮の値は sample.ts
+// AI どうしのやりとり（/ai/thread：自分のAI と、ほかの人のAI のやりとり）の見た目だけの部品（K-2006）。入力は props だけ。仮の値は sample.ts
 //   三画面（features/V2/detail.tsx の Panes）：左にやりとりの一覧（表・絞り込みと検索つき）・右に選んだ 1 件（Detail）。
 //   会話の並びと書く欄は、本体の会話の部品（features/F5/room/talk の Thread・ChatComposer）をそのまま使う（共通の部品）。
 //   経緯はレーンの流れ図（Lanes）。人が答える時の押す物は下の端に残る
@@ -18,7 +18,7 @@ interface Mark {
   tone: BadgeTone;
 }
 export type ThreadLine =
-  /** side：me＝見ている本人（右）・ai＝自分のAI と AI社員（左）。who は吹き出しの頭に出す名前（「高本AI → 経理社員」） */
+  /** side：me＝見ている本人（右）・ai＝自分のAI と、ほかの人のAI（左）。who は吹き出しの頭に出す名前（「高本のAI → 田中のAI」） */
   | { kind: "msg"; id: string; side: "me" | "ai"; who: string; time: string; text: string }
   | { kind: "sys"; text: string }
   | { kind: "day"; label: string };
@@ -37,7 +37,7 @@ export interface ThreadRow {
 export interface ThreadData {
   /** 一覧のどの行か */
   id: string;
-  /** 何の件か（「経理社員・A 社 請求書の作成」） */
+  /** 何の件か（「田中のAI・A 社 請求書の作成」） */
   title: string;
   badge?: Mark;
   /** 何をする所か（題名のすぐ下の 1 行） */
@@ -45,7 +45,7 @@ export interface ThreadData {
   lines: readonly ThreadLine[];
   /** 自分のAI が人に聞いているときの答えの選択肢（下の端に残る） */
   choices?: readonly string[];
-  /** 書く欄の名前（「高本AI に伝える」） */
+  /** 書く欄の名前（「高本のAI に伝える」） */
   composerLabel: string;
   composerPlaceholder: string;
   facts?: readonly { k: string; v: string }[];
@@ -59,7 +59,7 @@ export interface ThreadData {
   link?: { href: string; label: string };
 }
 export interface CloneThreadViewProps {
-  /** 画面の見出し（管理者・マネージャーは左のメニューと同じ「AI社員とのやりとり」・メンバーは「佐藤AI とのやりとり」） */
+  /** 画面の見出し（管理者・マネージャーは左のメニューと同じ「AI どうしのやりとり」・メンバーは「佐藤のAI とのやりとり」） */
   title: string;
   sub: string;
   cloneName: string;
@@ -98,7 +98,7 @@ const toEntry = (l: ThreadLine): Entry =>
     : l;
 
 const SEARCH: ListSearch<ThreadRow> = {
-  label: "仕事・AI社員で探す",
+  label: "仕事・相手のAIで探す",
   text: (r) => `${r.work} ${r.staff} ${r.now.label}`,
 };
 const FILTER: ListGroup<ThreadRow> = {
@@ -118,7 +118,7 @@ function ThreadList({ p }: { p: CloneThreadViewProps }) {
     },
     {
       key: "staff",
-      header: "AI社員",
+      header: "相手のAI",
       cell: (r) => <RowLead icon={<Bot size={16} aria-hidden="true" />}>{r.staff}</RowLead>,
     },
     { key: "now", header: "今", cell: (r) => <Badge tone={r.now.tone}>{r.now.label}</Badge> },
@@ -129,7 +129,7 @@ function ThreadList({ p }: { p: CloneThreadViewProps }) {
     return (
       <div className="k-v2d-pane-top">
         <Empty title="差し戻し中のものはありません" icon={<Repeat size={24} />}>
-          {p.cloneName}がAI社員に差し戻すと、ここに並びます。何を直させたかは 1 件ずつ開いて追えます。
+          {p.cloneName}がほかの人のAI に差し戻すと、ここに並びます。何を直してもらったかは 1 件ずつ開いて追えます。
         </Empty>
       </div>
     );

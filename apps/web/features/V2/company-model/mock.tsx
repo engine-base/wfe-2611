@@ -17,7 +17,7 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "solo",
-      label: "層が無い会社（一人社長）：会社 → あなた → AI社員",
+      label: "層が無い会社（一人社長）：会社 → あなた → 自分のAI",
       render: () => <CompanyModelView {...MODEL_SOLO} />,
     },
     { key: "empty", label: "会社モデルがまだ無い", render: () => <CompanyModelView {...MODEL} empty /> },

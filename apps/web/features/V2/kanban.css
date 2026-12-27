@@ -66,7 +66,7 @@
   text-align: center;
 }
 
-/* カード：番号・AI社員の印 → 題名 → 親子の進み → 期限・見込み・札 → 担当の丸 */
+/* カード：番号・AI の印 → 題名 → 親子の進み → 期限・見込み・札 → 担当の丸 */
 .k-v2kb-card {
   display: grid;
   gap: var(--k-s-sm);
