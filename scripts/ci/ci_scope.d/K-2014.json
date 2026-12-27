@@ -1,0 +1,19 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/V2/notices/**",
+    "apps/web/app/(work)/notifications/**",
+    "apps/web/features/F10/account/notify*.ts*",
+    "apps/web/features/F10/account/use-notify.ts",
+    "apps/web/features/F10/account/use-ws-notify.ts",
+    "apps/web/features/F10/account/quiet-hours.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2014-notices.spec.ts",
+    "apps/web/tests/k/k843-notify.spec.ts",
+    "apps/web/test/k2014-notices-shape.test.ts"
+   ]
+  }
+ ]
+}
