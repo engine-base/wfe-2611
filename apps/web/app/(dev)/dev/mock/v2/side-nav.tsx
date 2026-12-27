@@ -1,6 +1,6 @@
 "use client";
-// 下見（/dev/mock/v2）の左のメニューに足す分（K-2000）。外枠 Shell の差し込み口 belowGroups に入れる（本番の部品は直さない）。
-//   土台は本番の左のメニューそのまま（Shell が出す）。ここは見出し「v2 で足す画面」と、v2 で足す画面の入口だけ。
+// 下見（/dev/mock/v2）の左のメニューで v2 で増える主ナビの項目（K-2000）。外枠 Shell の口 afterMain に入れる。
+//   土台は本番の左のメニューそのまま（Shell が出す）。下見を見るための見出し・まとまりは置かない。
 //   並びは nav.ts。最初はいまいるまとまりだけ中を開き、いまの画面の入口に aria-current="page" を付ける。
 //   中を持つまとまりは、行の右端の山形の印のボタンで開く・閉じる（どのまとまりも同じ動き）。行の字を押すと前と同じくまとまりの頭の画面へ行く。
 //   開閉の覚えは保存しない（画面が替わると「いまいるまとまりだけ開く」に戻る）
@@ -125,7 +125,7 @@ export interface V2SideNavProps {
   memberName: string;
 }
 
-/** 社内の外枠の左のメニューに足す分：見出し「v2 で足す画面」→ まとまりごとの入口 → 下絵の一覧（本番の項目は Shell が出す） */
+/** 社内の外枠の左のメニューで v2 で増える主ナビの項目（本番の項目のすぐ下・見出しは置かない） */
 export function V2SideNav({ screen, memberName }: V2SideNavProps) {
   const [memo, setMemo] = useState<OpenMemo>({ screen, byKey: {} });
   // 画面が替わったら前の画面で押した開閉は使わない（いまいるまとまりだけ開く、に戻る）
@@ -133,7 +133,6 @@ export function V2SideNav({ screen, memberName }: V2SideNavProps) {
   const onToggle = (key: string, next: boolean): void => setMemo({ screen, byKey: { ...byKey, [key]: next } });
   return (
     <div className="k-v2nav" data-v2nav="work">
-      <div className="k-v2nav-sec">v2 で足す画面</div>
       {V2_NAV_MAIN.map((g) => (
         <GroupRows
           key={g.key}
@@ -144,6 +143,14 @@ export function V2SideNav({ screen, memberName }: V2SideNavProps) {
           onToggle={onToggle}
         />
       ))}
+    </div>
+  );
+}
+
+/** 見るための入口「下絵の一覧」（左のメニューの一番下・これ 1 つだけ） */
+export function V2IndexLink() {
+  return (
+    <div className="k-v2nav" data-v2nav="index">
       <Link className="k-v2nav-item" href={routeOf(V2_INDEX)} title="下絵の一覧" data-nav="index">
         <LayoutList size={16} aria-hidden="true" />
         <span className="k-v2nav-label">下絵の一覧</span>

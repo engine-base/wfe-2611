@@ -3,13 +3,14 @@
 //   見本の値：顧客 ENGINE BASE・人は 高本 聖斗（R2）。葉（K-2001〜K-2012）は書き換えない（足したい物は K-2000 に足す）
 //   左のメニュー：土台は本番の物そのまま（Shell に役 R2 を渡して lib/nav.ts ← flow.json の並びを出す：
 //   「チケットを作る」・チケット・承認待ち・（名前）のAI・ナレッジ・届いた依頼・グループ・ワークスペースの管理）。
-//   v2 で足す画面の入口だけを、差し込み口 belowGroups（グループの行の下）に足す（side-nav.tsx）。本番の部品は直していない
+//   v2 で増える主ナビ（タスク・台帳・目標・会社モデル）は本番の項目のすぐ下（Shell の口 afterMain）。下見用の見出しは置かない。
+//   見るための入口「下絵の一覧」だけ一番下（belowGroups）。Shell には口 afterMain を 1 つ足した（渡さなければ何も変わらない）
 import type { ReactNode } from "react";
 import { Shell, Toaster, type Crumb, type Group } from "@/components/k";
 import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
 import type { V2Screen } from "@/features/V2/types";
 import type { Theme } from "@/lib/theme";
-import { V2OpsNav, V2SideNav } from "./side-nav";
+import { V2IndexLink, V2OpsNav, V2SideNav } from "./side-nav";
 import { isWsScreen, V2WsFrame } from "./ws-sub";
 
 const GROUPS: readonly Group[] = [
@@ -52,7 +53,8 @@ export function Frame({ screen, theme, children }: { screen: V2Screen; theme: Th
         member={MEMBER}
         groups={[...GROUPS]}
         onCreate={noCreate}
-        belowGroups={<V2SideNav screen={screen.id} memberName={MEMBER.name} />}
+        afterMain={<V2SideNav screen={screen.id} memberName={MEMBER.name} />}
+        belowGroups={<V2IndexLink />}
         bridgeConnected
         theme={theme}
       >
