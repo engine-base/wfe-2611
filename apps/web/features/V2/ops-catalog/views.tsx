@@ -19,7 +19,9 @@ import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { HeadActs } from "@/features/V2/head-acts";
 import { ABILITY_FILTERS, AbilityDialog, abilityColumns, abilityNext, abilityNow, abilityText } from "./abilities";
 import { type CatalogAbility, type PlanKey, type PlanName } from "./abilities";
-import { HOOK_FILTERS, HookDialog, hookColumns, hookText } from "./hooks";
+import { HOOK_FILTER_NONE, type HookFilter, type HookPlace } from "./hook-filter";
+import { HookPanel } from "./hook-panel";
+import { HookDialog } from "./hooks";
 import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
 import { CreateDialog } from "./create";
 import { type CreateDraft, type CreateErrors } from "./forms";
@@ -34,6 +36,7 @@ import { TabsScroll } from "@/features/V2/tabs-scroll";
 
 export type { AbilityBody, AbilityOut, AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
 export type { CatalogHook, HookAction, HookDraft, HookScope, HookState } from "./hooks";
+export type { HookFilter, HookPlace } from "./hook-filter";
 export type { CatalogPlan } from "./plans";
 
 /** abilities＝スキル（自分のAIがチケットに対して実行できる事）／hooks＝フック（仕組みで止める物）／skills＝目標スキル（目標の立て方の型） */
@@ -105,8 +108,11 @@ export interface OpsCatalogViewProps extends CatalogDialogProps {
   onTab?: (tab: CatalogTab) => void;
   abilities: readonly CatalogAbility[];
   hooks: readonly CatalogHook[];
-  /** フックの表で最初に押してある絞り込みの札（無ければ「すべて」） */
-  hooksFilter?: string;
+  /** フックの一覧にいま掛かっている条件（無ければ何も掛けていない） */
+  hookFilter?: HookFilter;
+  onHookFilter?: (next: HookFilter) => void;
+  /** フックをかけられるワークスペース（絞り込みの選ぶ欄の中身） */
+  hookPlaces: readonly HookPlace[];
   /** 「フックを足す」の小窓（開いているときだけ中身を持つ） */
   hookNew?: HookDraft | null;
   templates: readonly CatalogTemplate[];
@@ -208,7 +214,6 @@ function TablePanel<R>({
   rowKey,
   filters,
   filtersLabel,
-  filter,
   find,
   text,
 }: {
@@ -224,8 +229,6 @@ function TablePanel<R>({
   rowKey: (r: R) => string;
   filters?: readonly OpsFilter<R>[];
   filtersLabel?: string;
-  /** 最初に押してある札の key */
-  filter?: string;
   find: string;
   text: (r: R) => string;
 }) {
@@ -243,7 +246,6 @@ function TablePanel<R>({
         find={find}
         text={text}
         {...(filters ? { filters, filtersLabel: filtersLabel ?? "配るプラン" } : {})}
-        {...(filter ? { filter } : {})}
       />
       {foot ? <Callout>{foot}</Callout> : null}
     </Stack>
@@ -434,20 +436,13 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
                 value: "hooks",
                 label: `フック ${p.hooks.length}`,
                 panel: (
-                  <TablePanel
-                    caption="運営のフック"
-                    name="hooks"
-                    filters={HOOK_FILTERS}
-                    filtersLabel="状態"
-                    {...(p.hooksFilter ? { filter: p.hooksFilter } : {})}
-                    find="フックの名前・何をするか・かける先で探す"
-                    text={hookText}
-                    empty="まだフックをかけていません"
-                    lead="仕組みで止める物です。かけるのは運営だけで、ワークスペースの人は外せません。スキルごと・ワークスペースごと・全部 のどれかにかけます。"
-                    foot="言葉で書いた決まりは、ここには置きません。やり方・決まりの文はワークスペースがナレッジに書き、確実に止める物だけを運営がフックでかけます。止まった時は、チケットの右の詳細に「運営の決まりで止まっています」と訳が出ます。"
-                    columns={hookColumns(hookActs)}
-                    rows={p.hooks}
-                    rowKey={(r) => r.id}
+                  <HookPanel
+                    hooks={p.hooks}
+                    abilities={p.abilities}
+                    places={p.hookPlaces}
+                    filter={p.hookFilter ?? HOOK_FILTER_NONE}
+                    onFilter={p.onHookFilter}
+                    acts={hookActs}
                   />
                 ),
               },

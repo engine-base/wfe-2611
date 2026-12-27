@@ -5,12 +5,14 @@
 //   前の「ルール」のタブを作り替えた物（タブの数は増やさない）。表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。
 //   「フックを足す」と行の「直す」は小窓（Dialog）：フックの名前 → かける先 → 何をするか → 止まった時にユーザーに出す文。
 //   行の「止める」「効かせる」は、その場で状態が替わる（入れ物 host.tsx が行を持つ）
+//   一覧は、状態・かける先・何をするか の札と、ワークスペース・スキルの選ぶ欄と、文字で探す欄で絞れる（絞る決まりは hook-filter.ts・表は hook-panel.tsx）
 import { Ban, Play } from "lucide-react";
 import { Button, Radio, RadioGroup, Select, TextArea, TextField, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
-import { type OpsFilter } from "@/features/V2/ops-list";
 import { Inline, Note, Stack, ToneBadge } from "@/features/V2/parts";
 import { FormDialog } from "./form-dialog";
+import { type FilterGroup } from "./filter-list";
+import { FILTER_ALL, SCOPE_EVERY, type HookFilter, type HookReach } from "./hook-filter";
 import { EditButton } from "./row-acts";
 
 /** 何をするか：block＝実行させない／approve＝実行の前に人の承認が要る／quiet＝決まった時間は外に出さない */
@@ -94,18 +96,67 @@ const scopeText = (r: CatalogHook): string =>
 export const hookText = (r: CatalogHook): string =>
   `${r.name} ${ACTION[r.action].label} ${scopeText(r)} ${STATE[r.state].label} ${r.message}`;
 
-/** 状態で絞る札（効いている・止めた） */
-export const HOOK_FILTERS: readonly OpsFilter<CatalogHook>[] = (["on", "off"] as const).map((s) => ({
-  key: s,
-  label: STATE[s].label,
-  test: (r: CatalogHook) => r.state === s,
-}));
+/** ワークスペースを選んだ時の、その会社へのかかり方の印（全部にかかる物か・この会社だけの物かが分かる） */
+const REACH: Record<HookReach, { label: string; tone: BadgeTone }> = {
+  all: { label: "全部にかかる", tone: "neutral" },
+  skill: { label: "スキルごとにかかる", tone: "neutral" },
+  own: { label: "この会社だけ", tone: "progress" },
+};
 
-export function hookColumns(acts: HookActs): RespColumn<CatalogHook>[] {
+/** 絞り込みの札の組（状態・かける先・何をするか）。count＝その札に替えた時に残る行の数（ほかの条件は今のまま） */
+export function hookFilterGroups(f: HookFilter, count: (part: Partial<HookFilter>) => number): FilterGroup[] {
+  return [
+    {
+      key: "state",
+      label: "状態",
+      value: f.state,
+      all: count({ state: FILTER_ALL }),
+      options: (["on", "off"] as const).map((s) => ({ value: s, label: STATE[s].label, count: count({ state: s }) })),
+    },
+    {
+      key: "scope",
+      label: "かける先",
+      value: f.scope,
+      all: count({ scope: FILTER_ALL }),
+      options: [
+        { value: SCOPE_EVERY, label: SCOPE.all.label, count: count({ scope: SCOPE_EVERY }) },
+        { value: "workspace", label: SCOPE.workspace.label, count: count({ scope: "workspace" }) },
+        { value: "skill", label: SCOPE.skill.label, count: count({ scope: "skill" }) },
+      ],
+    },
+    {
+      key: "action",
+      label: "何をするか",
+      value: f.action,
+      all: count({ action: FILTER_ALL }),
+      options: ACTION_ORDER.map((a) => ({ value: a, label: ACTION[a].label, count: count({ action: a }) })),
+    },
+  ];
+}
+
+/** reachOf＝ワークスペースを選んでいる時だけ渡す（その会社へのかかり方の列を足す） */
+export function hookColumns(
+  acts: HookActs,
+  reachOf?: ((r: CatalogHook) => HookReach | null) | undefined,
+): RespColumn<CatalogHook>[] {
+  const reach: RespColumn<CatalogHook>[] = reachOf
+    ? [
+        {
+          key: "reach",
+          header: "この会社へのかかり方",
+          nowrap: true,
+          cell: (r) => {
+            const how = reachOf(r);
+            return how ? <ToneBadge of={REACH[how]} /> : "—";
+          },
+        },
+      ]
+    : [];
   return [
     { key: "name", header: "フック", card: "title", cell: (r) => <b>{r.name}</b> },
     { key: "action", header: "何をするか", nowrap: true, cell: (r) => <ToneBadge of={ACTION[r.action]} /> },
     { key: "scope", header: "かける先", cell: (r) => scopeText(r) },
+    ...reach,
     { key: "state", header: "状態", nowrap: true, cell: (r) => <ToneBadge of={STATE[r.state]} /> },
     { key: "using", header: "かかっているワークスペース", num: true, cell: (r) => r.using },
     {

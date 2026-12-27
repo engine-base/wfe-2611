@@ -5,7 +5,7 @@ import { OPS_CATALOG_HOOK_NEW, OPS_CATALOG_HOOKS_ON, OPS_CATALOG_PLAN_RECOMMEND 
 import { OPS_CATALOG_ABILITY_NEW, OPS_CATALOG_ABILITY_STOP, OPS_CATALOG_SAMPLES } from "./sample";
 import { OPS_CATALOG_PLAN_EDIT, OPS_CATALOG_PLAN_NEW, OPS_CATALOG_UPLOAD } from "./sample";
 import { OPS_CATALOG_UPLOAD_BAD, OPS_CATALOG_UPLOAD_DONE, OPS_CATALOG_UPLOAD_READING } from "./sample";
-import { OPS_CATALOG_UPLOAD_SAME } from "./sample";
+import { OPS_CATALOG_HOOKS_NONE, OPS_CATALOG_HOOKS_PLACE, OPS_CATALOG_UPLOAD_SAME } from "./sample";
 import { OpsCatalogHost } from "./host";
 import type { OpsCatalogViewProps } from "./views";
 
@@ -29,13 +29,23 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "rules",
-      "フック（前の「ルール」のタブを作り替えた）：効いているフックだけに絞った 4 行",
+      "フック（前の「ルール」のタブを作り替えた）：状態の札で、効いているフックだけに絞った 8 行",
       OPS_CATALOG_HOOKS_ON,
     ),
     state(
       "hooks",
-      "フック：5 行（何をするか＝実行させない・実行の前に人の承認が要る・決まった時間は外に出さない／かける先＝スキルごと・ワークスペースごと・全部／効いている 4・止めた 1）",
+      "フック：10 行（絞り込み＝状態・かける先・何をするか の札と、ワークスペース・スキルの選ぶ欄と、文字で探す欄。全部 2・スキルごと 4・ワークスペースごと 4／効いている 8・止めた 2）",
       { ...OPS_CATALOG, tab: "hooks" },
+    ),
+    state(
+      "hooks-place",
+      "フック：ワークスペース（山田工務店）を選んだ所（その会社にかかる 8 行・うち止めた 2。全部にかかる・スキルごとにかかる・この会社だけ の印つき）",
+      OPS_CATALOG_HOOKS_PLACE,
+    ),
+    state(
+      "hooks-none",
+      "フック：絞り込みを重ねて 0 件（あおば設計 × かける先＝ワークスペースごと。「絞り込みを外す」で戻る）",
+      OPS_CATALOG_HOOKS_NONE,
     ),
     state(
       "hook-new",

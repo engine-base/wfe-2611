@@ -9,11 +9,13 @@ import type {
   CatalogSkill,
   CatalogTemplate,
   HookDraft,
+  HookPlace,
   OpsCatalogViewProps,
   PlanKey,
 } from "./views";
 import { PLAN_DEFS, planNames } from "@/features/V2/plans-sample";
 import { blankCreate } from "./forms";
+import { HOOK_FILTER_NONE } from "./hook-filter";
 import type { OpsCatalogHostSamples } from "./host";
 import { blankPlanDraft, draftOfPlan } from "./plan-form";
 import { OUTWARD_CAUTION } from "./shape";
@@ -232,26 +234,38 @@ const ABILITIES: readonly CatalogAbility[] = [
   },
 ];
 
-/** フック＝仕組みで止める物（前の「ルール」の行のうち、言葉の決まりは置かず、仕組みで止める物だけを言い換えた）。全部＝48 のワークスペース */
+/** フックをかけられるワークスペース（絞り込みの選ぶ欄と、「フックを足す」の小窓の選ぶ欄の中身）。会社の名前と、いまのプラン */
+const HOOK_PLACES: readonly HookPlace[] = [
+  { id: "minato", name: "合同会社ミナト企画", plan: "business" },
+  { id: "sakura", name: "株式会社サクラ会計", plan: "team" },
+  { id: "yamada", name: "山田工務店", plan: "free" },
+  { id: "aoba", name: "株式会社あおば設計", plan: "team" },
+];
+
+/** フック＝仕組みで止める物（言葉の決まりは置かず、仕組みで止める物だけ）。全部＝48 のワークスペース。
+ *  絞り込みが意味を持つ数と散らばり：全部 2・スキルごと 4・ワークスペースごと 4（3 社。あおば設計はこの会社だけの物を持たない）／効いている 8・止めた 2。
+ *  かかっているワークスペースの数：全部＝48・スキルごと＝そのスキルを使っている数・ワークスペースごと＝1・止めた＝0 */
 const QUIET_MESSAGE = "運営の決まりで止まっています（22:00〜7:00 は外に出しません）。7:00 に続きを実行します。";
 const HOOKS: readonly CatalogHook[] = [
   {
     id: "h1",
-    name: "「X に投稿する」は実行させない",
-    action: "block",
-    scope: "all",
+    name: "「メールを送る」は実行の前に人の承認",
+    action: "approve",
+    scope: "skill",
+    target: "メールを送る",
     state: "on",
-    using: 48,
-    message: "運営の決まりで止まっています（X への投稿は実行できません）。",
+    using: 41,
+    message: "運営の決まりで、メールは人が承認してから送ります。承認待ちに並べました。",
   },
   {
     id: "h2",
-    name: "「メールを送る」は実行の前に人の承認",
+    name: "「請求書を作る」は実行の前に人の承認",
     action: "approve",
-    scope: "all",
+    scope: "skill",
+    target: "請求書を作る",
     state: "on",
-    using: 48,
-    message: "運営の決まりで、メールは人が承認してから送ります。承認待ちに並べました。",
+    using: 38,
+    message: "運営の決まりで、請求書は人が承認してから発行します。承認待ちに並べました。",
   },
   {
     id: "h3",
@@ -264,16 +278,65 @@ const HOOKS: readonly CatalogHook[] = [
   },
   {
     id: "h4",
-    name: "「請求書を作る」は実行させない",
+    name: "支払いが止まっている間は実行させない",
     action: "block",
+    scope: "all",
+    state: "on",
+    using: 48,
+    message: "運営の決まりで止まっています（支払いが確かめられるまで、スキルを実行できません）。",
+  },
+  {
+    id: "h5",
+    name: "「問い合わせに一次返信する」は土日は外に出さない",
+    action: "quiet",
+    scope: "skill",
+    target: "問い合わせに一次返信する",
+    state: "on",
+    using: 12,
+    message: "運営の決まりで止まっています（土日は返信を外に出しません）。月曜の 9:00 に続きを実行します。",
+  },
+  {
+    id: "h6",
+    name: "山田工務店は実行の前に人の承認",
+    action: "approve",
     scope: "workspace",
     target: "山田工務店",
     state: "on",
     using: 1,
-    message: "運営の決まりで止まっています（このワークスペースでは、請求書を作るスキルを実行できません）。",
+    message: "運営の決まりで、このワークスペースでは人が承認してから実行します。承認待ちに並べました。",
   },
   {
-    id: "h5",
+    id: "h7",
+    name: "サクラ会計は 18:00〜9:00 は外に出さない",
+    action: "quiet",
+    scope: "workspace",
+    target: "株式会社サクラ会計",
+    state: "on",
+    using: 1,
+    message: "運営の決まりで止まっています（18:00〜9:00 は外に出しません）。9:00 に続きを実行します。",
+  },
+  {
+    id: "h8",
+    name: "ミナト企画は実行させない（やめる手続きの間）",
+    action: "block",
+    scope: "workspace",
+    target: "合同会社ミナト企画",
+    state: "on",
+    using: 1,
+    message: "運営の決まりで止まっています（やめる手続きの間は、スキルを実行できません）。",
+  },
+  {
+    id: "h9",
+    name: "山田工務店は 20:00〜8:00 は外に出さない",
+    action: "quiet",
+    scope: "workspace",
+    target: "山田工務店",
+    state: "off",
+    using: 0,
+    message: "運営の決まりで止まっています（20:00〜8:00 は外に出しません）。8:00 に続きを実行します。",
+  },
+  {
+    id: "h10",
     name: "規約で禁止のサービスは実行させない",
     action: "block",
     scope: "skill",
@@ -295,11 +358,7 @@ const HOOK_DRAFT: HookDraft = {
     { value: "ledger-add", label: "台帳に入れる" },
     { value: "x-post", label: "X に投稿する" },
   ],
-  workspaces: [
-    { value: "minato", label: "合同会社ミナト企画" },
-    { value: "sakura", label: "株式会社サクラ会計" },
-    { value: "yamada", label: "山田工務店" },
-  ],
+  workspaces: HOOK_PLACES.map((p) => ({ value: p.id, label: p.name })),
   action: "quiet",
   hours: "22:00〜7:00",
   message: QUIET_MESSAGE,
@@ -354,6 +413,7 @@ export const OPS_CATALOG: OpsCatalogViewProps = {
   tab: "abilities",
   abilities: ABILITIES,
   hooks: HOOKS,
+  hookPlaces: HOOK_PLACES,
   templates: TEMPLATES,
   skills: SKILLS,
   plans: PLANS,
@@ -477,7 +537,25 @@ export const OPS_CATALOG_PLAN_EDIT: OpsCatalogViewProps = {
 };
 
 /** フックのタブ（前の「ルール」のタブの状態 key の中身）：効いているフックだけに絞った所 */
-export const OPS_CATALOG_HOOKS_ON: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "hooks", hooksFilter: "on" };
+export const OPS_CATALOG_HOOKS_ON: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  tab: "hooks",
+  hookFilter: { ...HOOK_FILTER_NONE, state: "on" },
+};
+
+/** フックの一覧で、ワークスペース（山田工務店）を選んだ所：その会社で実際に効く物が、かかり方の印つきで並ぶ */
+export const OPS_CATALOG_HOOKS_PLACE: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  tab: "hooks",
+  hookFilter: { ...HOOK_FILTER_NONE, place: "yamada" },
+};
+
+/** フックの一覧で、絞り込みを重ねて 0 件になった所（あおば設計 × かける先＝ワークスペースごと） */
+export const OPS_CATALOG_HOOKS_NONE: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  tab: "hooks",
+  hookFilter: { ...HOOK_FILTER_NONE, place: "aoba", scope: "workspace" },
+};
 
 /** 「フックを足す」の小窓を開いた */
 export const OPS_CATALOG_HOOK_NEW: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "hooks", hookNew: HOOK_DRAFT };
