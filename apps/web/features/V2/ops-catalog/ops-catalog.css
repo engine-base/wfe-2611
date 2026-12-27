@@ -1,0 +1,22 @@
+/* 運営：配るもの の 1 件の中身（K-2011）。その場で直せる字の欄だけ（器は本体のチケットの詳細の CSS のまま）。値はトークンだけ */
+.k-v2oc-edit {
+  border-radius: var(--k-r-md);
+  outline: 0;
+  cursor: text;
+}
+.k-v2oc-edit:hover,
+.k-v2oc-edit:focus {
+  background: var(--k-surface-variant);
+}
+/* まだ何も書いていない欄：薄い字の案内（押すとそのまま書ける） */
+.k-v2oc-edit:empty::before {
+  content: attr(data-placeholder);
+  color: var(--k-on-surface-variant);
+}
+/* 項目の行の値に、選ぶ欄を 2 つ並べる（フックのかける先） */
+.k-v2oc-pair {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-s-xs);
+}

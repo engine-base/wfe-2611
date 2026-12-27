@@ -1,13 +1,13 @@
 "use client";
 // 運営：配るもの の「スキル」のタブ（K-2011）。見た目だけ（値は props・口は呼ばない）
 //   スキル＝利用者が自分のAIでチケットに対して実行できる事（チケットを作る・メールを送る など）。運営が管理して配り、ワークスペースの人は自分のAIで使う。
-//   表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。行の「中身」は小窓（Dialog）に、台帳の 1 件と同じ区切り（DetailSection・Facts・Paper）で出す
-import { Ban, Eye, Upload, Wrench } from "lucide-react";
-import { Badge, Button, Dialog, type BadgeTone } from "@/components/k";
+//   表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。行の名前か「中身」を押すと、本体のチケットの詳細と同じ形で 1 件が開く（ability-detail.tsx・器は item-detail.tsx）
+import { Eye } from "lucide-react";
+import { Badge, Button, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
-import { DetailSection, Facts, Paper } from "@/features/V2/detail";
+import { RowTitle } from "@/features/V2/list-table";
 import { type OpsFilter } from "@/features/V2/ops-list";
-import { Inline, Stack, Text } from "@/features/V2/parts";
+import { Inline } from "@/features/V2/parts";
 
 /** プランの鍵（機械の鍵）。運営がプランを足せるので、決まった 3 つに絞らない（D-192.18） */
 export type PlanKey = string;
@@ -28,10 +28,14 @@ export type AbilityOut = "inside" | "approval";
 
 /** 行を開いた時の中身 */
 export interface AbilityBody {
-  /** 何をするか */
+  /** 目的（何をするか） */
   what: string;
   /** 手順の決まり（上から順に） */
   steps: readonly string[];
+  /** 確認項目（実行の後に確かめる事） */
+  checks: readonly string[];
+  /** 完了の条件 */
+  done: string;
   /** 版の履歴（新しい順。k＝「v6 ・ 12/20」・v＝何を変えたか） */
   history: readonly { k: string; v: string }[];
   /** 配った先（プラン・ワークスペースの数 など） */
@@ -52,7 +56,9 @@ export interface CatalogAbility {
   /** 使うのに要るログイン情報の名前（「Gmail」など。利用者が預けた物で自分のAIが操作する）。要らなければ持たない */
   login?: string;
   using: number;
-  /** アップロードした新しい版の下書き（「v7」）。まだ配っていない間だけ持つ（いまの版は配ったまま） */
+  /** タグ（タグのマスターは次の直しで作る。今は見本の字） */
+  tags?: readonly string[];
+  /** アップロードした・その場で直した新しい版の下書き（「v7」）。まだ配っていない間だけ持つ（いまの版は配ったまま） */
   pending?: string;
   body: AbilityBody;
 }
@@ -64,31 +70,30 @@ export interface AbilityActs {
   onTogglePlan?: (id: string, plan: PlanKey, on: boolean) => void;
 }
 
-const noop = () => undefined;
-
 /** スキルの状態の札。チケットの状態ではないので、色は選ぶマスタを持たず決まった色で出す */
-const STATE: Record<AbilityState, { label: string; tone: BadgeTone }> = {
+export const ABILITY_STATE: Record<AbilityState, { label: string; tone: BadgeTone }> = {
   live: { label: "配っている", tone: "success" },
   broken: { label: "止まっている", tone: "warning" },
   draft: { label: "下書き", tone: "neutral" },
   stopped: { label: "止めた", tone: "danger" },
 };
-function StateBadge({ of }: { of: AbilityState }) {
+const STATE = ABILITY_STATE;
+export function StateBadge({ of }: { of: AbilityState }) {
   const s = STATE[of];
   return <Badge tone={s.tone}>{s.label}</Badge>;
 }
 
-const OUT: Record<AbilityOut, { label: string; tone: BadgeTone }> = {
+export const ABILITY_OUT: Record<AbilityOut, { label: string; tone: BadgeTone }> = {
   inside: { label: "出ない", tone: "neutral" },
   approval: { label: "承認が要る", tone: "warning" },
 };
 function OutBadge({ of }: { of: AbilityOut }) {
-  const o = OUT[of];
+  const o = ABILITY_OUT[of];
   return <Badge tone={o.tone}>{o.label}</Badge>;
 }
 
 /** 使うのにログイン情報が要るスキルの札（利用者の側のスキルの画面 features/V2/skills と同じ言い方・同じ部品・同じ色） */
-function LoginBadge() {
+export function LoginBadge() {
   return <Badge tone="warning">ログイン情報が要る</Badge>;
 }
 
@@ -108,7 +113,7 @@ export const ABILITY_FILTERS: readonly OpsFilter<CatalogAbility>[] = (
 
 export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): RespColumn<CatalogAbility>[] {
   return [
-    // 列が多いので、名前は 1 行で（何をするかは「中身」の小窓で読む）。ログイン情報が要るスキルは、名前の横の札で分かる
+    // 列が多いので、名前は 1 行で（何をするかは、開いた中身で読む）。ログイン情報が要るスキルは、名前の横の札で分かる
     {
       key: "name",
       header: "スキル",
@@ -116,7 +121,7 @@ export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): Re
       nowrap: true,
       cell: (r) => (
         <Inline>
-          <b>{r.name}</b>
+          <RowTitle onPick={() => acts.onOpen?.(r.id)}>{r.name}</RowTitle>
           {r.login ? <LoginBadge /> : null}
         </Inline>
       ),
@@ -150,7 +155,7 @@ export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): Re
       header: "操作",
       card: "action",
       cell: (r) => (
-        // 行の押す物は「中身」だけ（新しい版を配る・止めるは中身の小窓の下。列が多く、右の端が切れていた）
+        // 行の押す物は「中身」だけ（新しい版を配る・止めるは開いた中身の中。列が多く、右の端が切れていた）
         <Button
           size="sm"
           variant="outlined"
@@ -163,90 +168,4 @@ export function abilityColumns(acts: AbilityActs, defs: readonly PlanName[]): Re
       ),
     },
   ];
-}
-
-/** スキルの 1 行を開いた中身：（止まっている時だけ）止まった訳 → 何をするか → 手順の決まり → 版の履歴 → 配った先。
- *  押す物は下（新しい版を配る・止める）。止まっている時は「直して版を出す」（ユーザーの側に直す画面は無い：決める人 2026-12-27） */
-export function AbilityDialog({
-  row,
-  acts,
-  onClose,
-}: {
-  row: CatalogAbility;
-  acts: AbilityActs;
-  onClose: (() => void) | undefined;
-}) {
-  return (
-    <Dialog
-      open
-      title={row.name}
-      target={`${abilityNow(row)}${row.pending ? ` ・ ${row.pending} の下書きあり` : ""} ・ 外に出る：${OUT[row.out].label}`}
-      onOpenChange={(o) => {
-        if (!o) onClose?.();
-      }}
-      actions={
-        <>
-          <Button variant="outlined" onClick={onClose ?? noop}>
-            閉じる
-          </Button>
-          {row.state === "live" || row.state === "broken" ? (
-            <Button variant="outlined" icon={<Ban size={14} />} onClick={() => acts.onStop?.(row.id)}>
-              止める
-            </Button>
-          ) : null}
-          {row.state === "broken" ? (
-            <Button icon={<Wrench size={14} />} onClick={() => acts.onRelease?.(row.id)}>
-              直して版を出す
-            </Button>
-          ) : (
-            <Button icon={<Upload size={14} />} onClick={() => acts.onRelease?.(row.id)}>
-              {row.state === "draft" ? "版を出して配る" : row.pending ? `${row.pending} を配る` : "新しい版を配る"}
-            </Button>
-          )}
-        </>
-      }
-    >
-      <Stack>
-        {row.body.broken ? (
-          <DetailSection title="止まった訳">
-            <Facts items={row.body.broken} />
-          </DetailSection>
-        ) : null}
-        <DetailSection title="何をするか">
-          <Text>{row.body.what}</Text>
-          <Facts
-            items={[
-              { k: "外に出る", v: <OutBadge of={row.out} /> },
-              {
-                k: "要るログイン情報",
-                v: row.login ? (
-                  <Inline>
-                    {`${row.login}（利用者が預けた物で、自分のAIが操作する）`}
-                    <LoginBadge />
-                  </Inline>
-                ) : (
-                  "なし"
-                ),
-              },
-            ]}
-          />
-        </DetailSection>
-        <DetailSection title="手順の決まり">
-          <Paper>
-            <Stack gap="sm">
-              {row.body.steps.map((s, i) => (
-                <Text key={s}>{`${i + 1}. ${s}`}</Text>
-              ))}
-            </Stack>
-          </Paper>
-        </DetailSection>
-        <DetailSection title="版の履歴">
-          <Facts items={row.body.history} />
-        </DetailSection>
-        <DetailSection title="配った先">
-          <Facts items={row.body.sent} />
-        </DetailSection>
-      </Stack>
-    </Dialog>
-  );
 }

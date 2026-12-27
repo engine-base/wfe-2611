@@ -16,7 +16,7 @@ import { mockHref } from "@/features/V2/soon";
 import { blankCreate } from "./forms";
 import { HOOK_FILTER_NONE } from "./hook-filter";
 import type { OpsCatalogHostSamples } from "./host";
-import { OUTWARD_CAUTION } from "./shape";
+import { OUTWARD_CAUTION, editedAbility } from "./shape";
 import { TEMPLATE_FILTER_NONE, blankTemplateForm, formOfTemplate } from "./template";
 import { TEMPLATES } from "./template-sample";
 import { UPLOAD_PICK, abilityOfRead, type UploadRead } from "./upload";
@@ -35,6 +35,7 @@ const sent = (plans: string, using: number, off: number): CatalogAbility["body"]
 const ABILITIES: readonly CatalogAbility[] = [
   {
     id: "ticket-new",
+    tags: ["営業", "チケット"],
     name: "チケットを作る",
     summary: "話した中身やメールから、種別・期限・担当つきのチケットを起こす",
     version: "v3 ・ 12/05",
@@ -49,6 +50,11 @@ const ABILITIES: readonly CatalogAbility[] = [
         "種別・期限・担当を入れる。分からない項目は空のままにして、本人に聞く",
         "作った事を、頼んだ人の「今日」に出す",
       ],
+      checks: [
+        "同じ中身のチケットが、もう 1 件できていない",
+        "種別・期限・担当のうち、分からない項目を勝手に埋めていない",
+      ],
+      done: "チケットが 1 件でき、頼んだ人の「今日」に出ている",
       history: [
         { k: "v3 ・ 12/05", v: "同じ中身のチケットを先に探す手順を足した" },
         { k: "v2 ・ 11/12", v: "期限が無い時は空のままにする形に直した" },
@@ -59,6 +65,7 @@ const ABILITIES: readonly CatalogAbility[] = [
   },
   {
     id: "ticket-edit",
+    tags: ["チケット"],
     name: "チケットを直す",
     summary: "状態・期限・担当・本文を、頼まれた通りに書き替える",
     version: "v2 ・ 11/28",
@@ -73,6 +80,8 @@ const ABILITIES: readonly CatalogAbility[] = [
         "頼んだ人が直せないチケットは直さず、直せる人の名前を返す",
         "直した所を、チケットの動きに 1 行で書く",
       ],
+      checks: ["直す前の中身が版に残っている", "頼まれていない項目を書き替えていない"],
+      done: "頼まれた項目が書き替わり、チケットの動きに 1 行残っている",
       history: [
         { k: "v2 ・ 11/28", v: "直す前の中身を版に残す手順を足した" },
         { k: "v1 ・ 11/01", v: "最初の版" },
@@ -82,6 +91,7 @@ const ABILITIES: readonly CatalogAbility[] = [
   },
   {
     id: "ledger-add",
+    tags: ["台帳", "営業"],
     name: "台帳に入れる",
     summary: "案件・入金・名刺などを、決まった項目で台帳に 1 行入れる",
     version: "v3 ・ 12/02",
@@ -97,6 +107,8 @@ const ABILITIES: readonly CatalogAbility[] = [
         "必須の項目が埋まらない時は入れず、足りない項目を本人に聞く",
         "入れた行の道を、元のチケットに付ける",
       ],
+      checks: ["同じ行を 2 回入れていない", "必須の項目が全部埋まっている"],
+      done: "台帳に 1 行入り、元のチケットにその行の道が付いている",
       history: [
         { k: "v3 ・ 12/02", v: "発注ナビの新着の読み方を直した" },
         { k: "v2 ・ 11/15", v: "同じ行を足さない手順を足した" },
@@ -116,6 +128,7 @@ const ABILITIES: readonly CatalogAbility[] = [
   },
   {
     id: "mail-send",
+    tags: ["メール", "外に出る"],
     name: "メールを送る",
     summary: "チケットの中身から文面を作り、承認の後に本人のアドレスから送る",
     version: "v6 ・ 12/20",
@@ -131,6 +144,8 @@ const ABILITIES: readonly CatalogAbility[] = [
         "文面を承認カードに出し、本人が承認してから送る",
         "送った文面と日時を、元のチケットに残す",
       ],
+      checks: ["宛先が、チケットか台帳に在るアドレスである", "承認した文面と、送った文面が同じである"],
+      done: "承認の後に送り終え、送った文面と日時が元のチケットに残っている",
       history: [
         { k: "v6 ・ 12/20", v: "宛先を台帳のアドレスに限る手順を足した" },
         { k: "v5 ・ 12/08", v: "添付は承認カードに名前を出す形に直した" },
@@ -141,6 +156,7 @@ const ABILITIES: readonly CatalogAbility[] = [
   },
   {
     id: "quote-draft",
+    tags: ["見積", "営業"],
     name: "見積の下書きを作る",
     summary: "チケットの依頼の中身から、内訳つきの見積の下書きを作る",
     version: "v1（下書き）",
@@ -155,12 +171,15 @@ const ABILITIES: readonly CatalogAbility[] = [
         "下書きを元のチケットに付ける",
         "先方に送るのは、スキル「メールを送る」で承認を挟んでから",
       ],
+      checks: ["単価が台帳の値と合っている", "内訳の合計が合っている"],
+      done: "見積の下書きが、元のチケットに付いている",
       history: [{ k: "v1（下書き）", v: "まだ配っていない。12/24 に作り始めた" }],
       sent: sent(`${planNames(PAID)}（配る予定）`, 0, 0),
     },
   },
   {
     id: "invoice-new",
+    tags: ["請求", "外に出る"],
     name: "請求書を作る",
     summary: "納品が済んだチケットから請求書を作り、承認の後に発行する",
     version: "v4 ・ 12/10",
@@ -176,6 +195,8 @@ const ABILITIES: readonly CatalogAbility[] = [
         "請求書を承認カードに出し、本人が承認してから、預かったログイン情報で会計ソフトを操作して発行する",
         "銀行は操作しない（入金の照合は、会計ソフトの中の記録だけで見る）",
       ],
+      checks: ["金額が、チケットと台帳の値と合っている", "銀行を操作していない"],
+      done: "承認の後に請求書を発行し、発行した番号が元のチケットに残っている",
       history: [
         { k: "v4 ・ 12/10", v: "入金の照合の手順を直した" },
         { k: "v3 ・ 11/22", v: "内訳の行を税込で出す形に直した" },
@@ -186,6 +207,7 @@ const ABILITIES: readonly CatalogAbility[] = [
   },
   {
     id: "inquiry-reply",
+    tags: ["問い合わせ", "外に出る"],
     name: "問い合わせに一次返信する",
     summary: "届いた問い合わせに、受け取った事と次の動きを返す",
     version: "v2 ・ 11/20",
@@ -201,6 +223,8 @@ const ABILITIES: readonly CatalogAbility[] = [
         "文面を承認カードに出し、本人が承認してから返す",
         "返した文面を、元のチケットに残す",
       ],
+      checks: ["値段・納期・契約に触れていない", "承認した文面と、返した文面が同じである"],
+      done: "承認の後に一次返信を返し、返した文面が元のチケットに残っている",
       history: [
         { k: "v2 ・ 11/20", v: "値段・納期に触れない決まりを足した" },
         { k: "v1 ・ 11/05", v: "最初の版" },
@@ -210,6 +234,7 @@ const ABILITIES: readonly CatalogAbility[] = [
   },
   {
     id: "x-post",
+    tags: ["広報", "外に出る"],
     name: "X に投稿する",
     summary: "チケットの中身から投稿の文を作り、承認の後に投稿する",
     version: "v1 ・ 12/22 に止めた",
@@ -225,6 +250,8 @@ const ABILITIES: readonly CatalogAbility[] = [
         "文を承認カードに出し、本人が承認してから投稿する",
         "投稿した文と道を、元のチケットに残す",
       ],
+      checks: ["承認した文と、投稿した文が同じである", "預かっていない人の分を実行していない"],
+      done: "承認の後に投稿し、投稿した文と道が元のチケットに残っている",
       history: [
         { k: "12/22 に止めた", v: "X の規約の改定で、今の投稿の手順が使えなくなった。作り直すまで止める" },
         { k: "v1 ・ 12/15", v: "最初の版" },
@@ -418,6 +445,31 @@ export const OPS_CATALOG_RELEASE: OpsCatalogViewProps = {
 
 /** スキルの 1 行（メールを送る）の中身を開いた */
 export const OPS_CATALOG_ABILITY_OPEN: OpsCatalogViewProps = { ...OPS_CATALOG, openAbility: "mail-send" };
+
+/** 同じ中身を、中央の窓で開いた（右の窓の「中央で開く」を押した後） */
+export const OPS_CATALOG_ABILITY_CENTER: OpsCatalogViewProps = { ...OPS_CATALOG_ABILITY_OPEN, place: "center" };
+
+/** 同じ中身を、頁で開いた（中央の窓の「このスキルの頁に移動する」を押した後。右のパネルに 版の履歴・配った先） */
+export const OPS_CATALOG_ABILITY_PAGE: OpsCatalogViewProps = { ...OPS_CATALOG_ABILITY_OPEN, place: "page" };
+
+/** 開いた中身で、手順をその場で直した後：次の版（v7）の下書きの札が付き、「v7 を配る」になる */
+export const OPS_CATALOG_ABILITY_EDITED: OpsCatalogViewProps = {
+  ...OPS_CATALOG,
+  abilities: ABILITIES.map((a) =>
+    a.id === "mail-send"
+      ? editedAbility(
+          a,
+          {
+            body: {
+              steps: [...a.body.steps.slice(0, 1), "同じ相手に 1 日 3 通を超えて送らない", ...a.body.steps.slice(1)],
+            },
+          },
+          "12/27",
+        )
+      : a,
+  ),
+  openAbility: "mail-send",
+};
 
 /** 止まっているスキル（台帳に入れる）の中身を開いた：止まった訳と「直して版を出す」 */
 export const OPS_CATALOG_ABILITY_BROKEN: OpsCatalogViewProps = { ...OPS_CATALOG, openAbility: "ledger-add" };

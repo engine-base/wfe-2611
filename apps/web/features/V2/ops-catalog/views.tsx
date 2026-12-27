@@ -4,7 +4,9 @@
 //   プランそのもの（名前・値段・上限・おすすめ）はここには置かない（決める人 2026-12-27「プランは配るものではない」）。決めるのは「プラン」の画面（下絵 v2-ops-plans）で、ここはそのプランの中から配る先を選ぶだけ。
 //   フック＝仕組みで止める物（実行させない・実行の前に人の承認が要る・決まった時間は外に出さない）。かけるのは運営だけ。
 //   前の「ルール」のタブを作り替えた（決める人 2026-12-27：言葉のルールは置かない。表と「フックを足す」の小窓は hooks.tsx）。
-//   スキル＝利用者が自分のAIでチケットに対して実行できる事。運営が管理して配る（表と行の中身は abilities.tsx）。
+//   スキル＝利用者が自分のAIでチケットに対して実行できる事。運営が管理して配る（表は abilities.tsx）。
+//   行を押すと、1 件の中身が本体のチケットの詳細と同じ形で開く（右の窓 → 中央の窓 → 頁。器は item-detail.tsx・どれを開いているかは open-detail.tsx）。
+//     頁で開いている間は、この画面の題とタブを出さず、頁だけを出す（本体のチケットの詳細の頁と同じ：見出しは 1 件の題名）。
 //   版を出す前には確かめの小窓（Confirm）を挟む（全部のワークスペースに効くため）。
 //   タブを開いた頭に、そのタブが何で・誰が何のために使うかを 1 行で出す（決める人 2026-12-27「そもそもこれ見えないんだけど」。重なって見える物は違いも書く）。
 //   頭のボタンと行の操作は、押すと小窓が開き、決めると表の行が替わる（値と小窓は入れ物 host.tsx が持つ・ここは描くだけ）。
@@ -20,13 +22,16 @@ import { Empty, PageBody, PageHeader, Tabs } from "@/components/k";
 import { TextLink } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { HeadActs } from "@/features/V2/head-acts";
-import { ABILITY_FILTERS, AbilityDialog, abilityColumns, abilityNext, abilityNow, abilityText } from "./abilities";
+import { ABILITY_FILTERS, abilityColumns, abilityNext, abilityNow, abilityText } from "./abilities";
 import { type CatalogAbility, type PlanKey, type PlanName } from "./abilities";
 import { HOOK_FILTER_NONE, type HookFilter, type HookPlace } from "./hook-filter";
 import { HookPanel } from "./hook-panel";
 import { HookDialog } from "./hooks";
 import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
 import { CreateDialog } from "./create";
+import { type DetailPlace } from "./item-detail";
+import { CatalogDetail, detailOnPage } from "./open-detail";
+import { type AbilityPatch } from "./shape";
 import { type CreateDraft, type CreateErrors } from "./forms";
 import { type HookDraftErrors } from "./hooks";
 import { TEMPLATE_FILTER_NONE, type CatalogTemplate, type TemplateFilter } from "./template";
@@ -133,6 +138,11 @@ export interface OpsCatalogViewProps extends CatalogDialogProps {
   release?: ReleaseDraft | null;
   /** 中身を開いているスキルの id（開いていなければ持たない） */
   openAbility?: string | null;
+  /** 開いた 1 件の開き方（右の窓・中央の窓・頁）。無ければ右の窓 */
+  place?: DetailPlace;
+  onPlace?: (place: DetailPlace) => void;
+  /** 開いた中身でその場で直した（直した欄だけを受ける） */
+  onAbilityEdit?: (id: string, patch: AbilityPatch) => void;
   onCreate?: (tab: CatalogTab) => void;
   onRelease?: (id: string) => void;
   onOpen?: (id: string) => void;
@@ -371,8 +381,22 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
     ...(p.onHookToggle ? { onHookToggle: p.onHookToggle } : {}),
   };
   const create = CREATE_LABEL[p.tab];
-  const opened = p.openAbility ? p.abilities.find((a) => a.id === p.openAbility) : undefined;
   const openedTemplate = p.openTemplate ? p.templates.find((t) => t.id === p.openTemplate) : undefined;
+  const dialogs = (
+    <>
+      <FormDialogs p={p} />
+      <ReleaseConfirm p={p} />
+      <StopConfirm p={p} />
+    </>
+  );
+  if (detailOnPage(p)) {
+    return (
+      <>
+        <CatalogDetail p={p} />
+        {dialogs}
+      </>
+    );
+  }
   return (
     <PageBody labelledBy="ops-catalog-title">
       <PageHeader
@@ -481,7 +505,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
           />
         </TabsScroll>
       </Stack>
-      {opened && !p.release && !p.stopAsk ? <AbilityDialog row={opened} acts={acts} onClose={p.onOpenClose} /> : null}
+      <CatalogDetail p={p} />
       {openedTemplate && !p.release && !p.templateForm ? (
         <TemplateDialog
           row={openedTemplate}
@@ -493,9 +517,7 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
           onClose={p.onTemplateClose}
         />
       ) : null}
-      <FormDialogs p={p} />
-      <ReleaseConfirm p={p} />
-      <StopConfirm p={p} />
+      {dialogs}
     </PageBody>
   );
 }

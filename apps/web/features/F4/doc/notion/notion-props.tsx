@@ -93,10 +93,20 @@ export interface PropListProps {
   className?: string;
   /** 並びの終わりに置く物（重ね先に開いた期限の小窓など） */
   after?: ReactNode;
+  /** 行の並びごとの差し替え（チケットでない物の詳細を同じ器で描く下絵：運営の配るもの・K-2011）。渡さなければ見本の 9 行 */
+  rows?: ReactNode;
 }
 
-export function PropList({ open = null, values = {}, className, after }: PropListProps) {
+export function PropList({ open = null, values = {}, className, after, rows }: PropListProps) {
   const v = (key: PropKey, fallback: ReactNode): ReactNode => (key in values ? values[key] : fallback);
+  if (rows !== undefined) {
+    return (
+      <section className={className ? `k-props ${className}` : "k-props"} aria-label="属性">
+        {rows}
+        {after}
+      </section>
+    );
+  }
   return (
     <section className={className ? `k-props ${className}` : "k-props"} aria-label="属性">
       <PropRow icon={CircleDot} name="状態">

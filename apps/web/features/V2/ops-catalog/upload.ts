@@ -84,6 +84,8 @@ export function abilityOfRead(
     body: {
       what: read.what,
       steps: read.steps,
+      checks: [],
+      done: "",
       history: [{ k: version, v: `まだ配っていない。${today} に ${file} をアップロードした` }],
       sent: [
         { k: "配るプラン", v: `${planNamesOf(defs, read.plans)}（配る予定）` },

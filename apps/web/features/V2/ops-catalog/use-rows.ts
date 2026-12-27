@@ -1,12 +1,13 @@
 "use client";
 // 運営：配るもの の下絵の入れ物の一部（K-2011）：表の行（スキル・フック・目標スキル）と、行の操作の結果を持つ。
-//   中身を開く／版を配る確かめ → 配ると版が上がる／止める確かめ → 止めると状態が「止めた」／フックの「止める」「効かせる」はその場で替わる。口は呼ばない
+//   中身を開く（開き方＝右の窓・中央の窓・頁 は host.tsx が持つ）／開いた中身でその場で直す → 次の版の下書きになる／版を配る確かめ → 配ると版が上がる／止める確かめ → 止めると状態が「止めた」／フックの「止める」「効かせる」はその場で替わる。口は呼ばない
 import { useState } from "react";
 import { notify } from "@/components/k";
 import type { CatalogAbility, PlanName } from "./abilities";
 import type { CreateKind } from "./forms";
 import type { CatalogHook } from "./hooks";
-import { abilityRelease, hookUsing, releasedAbility, releasedRow, rowRelease, stoppedAbility } from "./shape";
+import { abilityRelease, editedAbility, hookUsing, releasedAbility, releasedRow, rowRelease } from "./shape";
+import { stoppedAbility, type AbilityPatch } from "./shape";
 import type { CatalogSkill, OpsCatalogViewProps, ReleaseDraft } from "./views";
 
 /** 版を配る確かめを開いている行（どの表の・どの行か）と、確かめに出す中身 */
@@ -24,6 +25,7 @@ type RowProps = Pick<
   | "openAbility"
   | "onOpen"
   | "onOpenClose"
+  | "onAbilityEdit"
   | "release"
   | "onRelease"
   | "onReleaseConfirm"
@@ -95,6 +97,15 @@ export function useCatalogRows(
     notify(`${row.name} を配るのを止めました`);
   };
 
+  /** 開いた中身でその場で直した：次の版の下書きになる（配るプランを 0 個にはできない） */
+  const onAbilityEdit = (id: string, patch: AbilityPatch): void => {
+    if (patch.plans && patch.plans.length === 0) {
+      notify("配るプランを 1 つ以上選んでください", { type: "error" });
+      return;
+    }
+    setAbilities(swap(abilities, id, (r) => editedAbility(r, patch, today)));
+  };
+
   const onHookToggle = (id: string, on: boolean): void => {
     const row = hooks.find((h) => h.id === id);
     if (!row) return;
@@ -111,6 +122,7 @@ export function useCatalogRows(
       openAbility: opened,
       onOpen: setOpened,
       onOpenClose: () => setOpened(null),
+      onAbilityEdit,
       release: releasing?.draft ?? null,
       onRelease,
       onReleaseConfirm,

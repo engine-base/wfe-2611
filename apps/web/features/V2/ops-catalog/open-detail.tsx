@@ -1,0 +1,42 @@
+"use client";
+// 運営：配るもの の、いま開いている 1 件（K-2011）。見た目だけ（値と口は props）。
+//   開いている物（スキル・フック・テンプレのどれか 1 つ）を、1 つの器 item-detail.tsx の形に直して渡す。写しを作らない
+import { abilityView } from "./ability-detail";
+import { ItemDetail, type ItemView } from "./item-detail";
+import type { OpsCatalogViewProps } from "./views";
+
+interface Opened {
+  view: ItemView;
+  close: (() => void) | undefined;
+}
+
+/** 同じ種類にもう在る名前（題名を直す時に確かめる） */
+const SAME_NAME = "同じ名前の物がもう在ります。別の名前にしてください";
+const taken = (rows: readonly { id: string; name: string }[], id: string, name: string): string | null =>
+  rows.some((r) => r.id !== id && r.name === name) ? SAME_NAME : null;
+
+function openedOf(p: OpsCatalogViewProps): Opened | null {
+  const ability = p.openAbility ? p.abilities.find((a) => a.id === p.openAbility) : undefined;
+  if (ability) {
+    return {
+      view: abilityView(ability, {
+        plans: p.plans,
+        nameError: (name) => taken(p.abilities, ability.id, name),
+        onEdit: (patch) => p.onAbilityEdit?.(ability.id, patch),
+        onRelease: () => p.onRelease?.(ability.id),
+        onStop: () => p.onStop?.(ability.id),
+      }),
+      close: p.onOpenClose,
+    };
+  }
+  return null;
+}
+
+/** 1 件を頁で開いているか（頁の間は、画面の題とタブを出さない） */
+export const detailOnPage = (p: OpsCatalogViewProps): boolean => p.place === "page" && openedOf(p) !== null;
+
+export function CatalogDetail({ p }: { p: OpsCatalogViewProps }) {
+  const opened = openedOf(p);
+  if (!opened) return null;
+  return <ItemDetail view={opened.view} place={p.place ?? "side"} onPlace={p.onPlace} onClose={opened.close} />;
+}

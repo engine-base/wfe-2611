@@ -72,6 +72,8 @@ export function abilityOfCreate(d: CreateDraft, id: string, defs: readonly PlanN
     body: {
       what: d.text.trim(),
       steps: lines(d.extra),
+      checks: [],
+      done: "",
       history: [{ k: DRAFT_VERSION, v: `まだ配っていない。${today} に作り始めた` }],
       sent: [
         { k: "配るプラン", v: `${planNamesOf(defs, d.plans)}（配る予定）` },

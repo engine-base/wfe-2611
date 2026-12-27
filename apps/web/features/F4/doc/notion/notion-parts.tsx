@@ -518,20 +518,37 @@ export function PanelClose() {
   );
 }
 
+/** 右のパネルのタブの差し替え（チケットでない物の詳細を同じ器で描く下絵：運営の配るもの・K-2011） */
+export interface PanelTabs {
+  /** 読み上げのパネルの名前 */
+  label: string;
+  tabs: readonly { label: string; current: boolean; onPick: () => void }[];
+}
+
 /** 右のパネル：今の詳細の右のパネルの形のまま、やり取りと AI だけを持つ（属性は題名の下へ移した・answer=995d11b3a16a）。
- *  1023 以下は今の詳細と同じく本文の下に回る（ticket-detail.css の .k-detail の決まり） */
-export function NotionPanel({ children }: { children?: ReactNode } = {}) {
+ *  1023 以下は今の詳細と同じく本文の下に回る（ticket-detail.css の .k-detail の決まり）。panel を渡すとタブの並びを差し替える（渡さなければ今のまま） */
+export function NotionPanel({ children, panel }: { children?: ReactNode; panel?: PanelTabs } = {}) {
   return (
-    <aside aria-label="チケットのパネル" className="k-detail-panel">
+    <aside aria-label={panel?.label ?? "チケットのパネル"} className="k-detail-panel">
       <PanelClose />
       <nav aria-label="パネルのタブ" className="k-detail-tabs">
-        <button type="button" aria-current="page">
-          やり取り
-        </button>
-        <button type="button" aria-disabled="true" tabIndex={-1} title="まだ使えません">
-          <Bot size={14} aria-hidden="true" />
-          高本のAI
-        </button>
+        {panel ? (
+          panel.tabs.map((t) => (
+            <button key={t.label} type="button" aria-current={t.current ? "page" : undefined} onClick={t.onPick}>
+              {t.label}
+            </button>
+          ))
+        ) : (
+          <>
+            <button type="button" aria-current="page">
+              やり取り
+            </button>
+            <button type="button" aria-disabled="true" tabIndex={-1} title="まだ使えません">
+              <Bot size={14} aria-hidden="true" />
+              高本のAI
+            </button>
+          </>
+        )}
       </nav>
       {children ?? <TalkBody />}
     </aside>
@@ -555,6 +572,15 @@ export interface NotionSlots {
   doc?: ReactNode;
   /** チケット 1 枚の中の一番下（本番の子チケット・つながりのカード）。NotionDetailPage だけが置く */
   after?: ReactNode;
+  /** ここから下の 4 つは、チケットでない物の詳細を同じ器で描く下絵の口（運営の配るもの・K-2011）。渡さなければ今のまま */
+  /** 上の行の左（番号・コピー・作成の所）の差し替え */
+  top?: ReactNode;
+  /** 属性の並びの行ごとの差し替え（PropList の rows） */
+  props?: ReactNode;
+  /** 題名を直した時（Enter か外へ焦点が移った時）に書いた字を受ける */
+  onTitle?: (text: string) => Promise<CommitResult>;
+  /** 右のパネルのタブの差し替え。NotionDetailPage だけが読む */
+  panel?: PanelTabs;
 }
 
 /** 詳細の頁（広い画面は 2 列：左に題名・属性・本文、右にやり取りと AI のパネル。1023 以下は 1 列でパネルが本文の下） */
@@ -597,22 +623,26 @@ export function NotionDetailPage({
           {...(slots ? { slots } : {})}
         />
       </section>
-      <NotionPanel>{talk}</NotionPanel>
+      <NotionPanel {...(slots?.panel ? { panel: slots.panel } : {})}>{talk}</NotionPanel>
     </div>
   );
 }
 
 // ---------------------------------------------------------------- 頁の組み立て
 /** 頁の上の行：番号と操作（題名の上・小さく）。操作は今の詳細と同じ並び */
-export function PageTop({ compact = false, acts }: { compact?: boolean; acts?: ReactNode }) {
+export function PageTop({ compact = false, acts, id }: { compact?: boolean; acts?: ReactNode; id?: ReactNode }) {
   return (
     <div className="k-ntop">
       <span className="k-ntop-id">
-        <span className="k-ntop-number">EG-128</span>
-        <button type="button" className="k-nblock-btn" aria-label="番号をコピー" title="番号をコピー">
-          <Copy size={12} aria-hidden="true" />
-        </button>
-        <span className="k-ntop-dim">作成 11/20 17:44 ・ 高本</span>
+        {id ?? (
+          <>
+            <span className="k-ntop-number">EG-128</span>
+            <button type="button" className="k-nblock-btn" aria-label="番号をコピー" title="番号をコピー">
+              <Copy size={12} aria-hidden="true" />
+            </button>
+            <span className="k-ntop-dim">作成 11/20 17:44 ・ 高本</span>
+          </>
+        )}
       </span>
       {compact ? null : (
         <span className="k-ntop-acts">
@@ -674,18 +704,20 @@ export function NotionTicket({
 }) {
   return (
     <article className="k-nticket" data-compact={compact || undefined}>
-      {creating ? null : <PageTop compact={compact} acts={slots.acts} />}
+      {creating ? null : <PageTop compact={compact} acts={slots.acts} id={slots.top} />}
       <InlineTitle
         value={titleEditing ? EDITING_TITLE : title}
         editing={titleEditing}
         level={compact ? 2 : 1}
         {...(compact ? { className: "k-list-detail-title" } : {})}
+        {...(slots.onTitle ? { onCommit: slots.onTitle } : {})}
       />
       <PropList
         open={open}
         {...(slots.values ? { values: slots.values } : {})}
         className={slots.dueAnchor ? "k-f7-due-anchor" : undefined}
         after={slots.propsAfter}
+        rows={slots.props}
       />
       {slots.band !== undefined ? <div className="k-detail-bands">{slots.band}</div> : null}
       {slots.doc ?? <NotionDoc mode={mode} />}

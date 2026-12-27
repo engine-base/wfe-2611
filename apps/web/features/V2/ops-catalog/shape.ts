@@ -1,7 +1,8 @@
 // 運営：配るもの の下絵で、押した結果の行を作る決まり（K-2011）。値を受けて新しい値を返すだけ（画面も置き場も持たない・元の値は変えない）。
 //   版を配る：スキルは「v6 ・ 12/20」→「v7 ・ 12/27」・下書きは今の版のまま配る・止まっていた物は配ると動く。目標スキルは「v3」→「v4」（テンプレは版ごとに中身を持つ：template.ts）。
+//   その場で直す：開いた中身で題名・項目・本文を直すと、次の版の下書きになる（いまの版は配ったまま。まだ配っていない下書きの行は、その下書きを直す）。
 //   止める：配るのを止める（行は残る）。フック：かかっているワークスペースの数は、かける先から数える
-import type { AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
+import type { AbilityBody, AbilityState, CatalogAbility, PlanKey, PlanName } from "./abilities";
 import type { CatalogHook } from "./hooks";
 import type { ReleaseDraft } from "./views";
 
@@ -103,4 +104,29 @@ export function hookUsing(
   if (h.scope === "all") return places;
   if (h.scope === "workspace") return 1;
   return abilities.find((a) => a.name === h.target)?.using ?? 0;
+}
+
+// ---- 開いた中身で、その場で直す ----
+
+/** スキルの直した所（直した欄だけを持つ）。login は空の字で「要らない」 */
+export type AbilityPatch = Partial<Pick<CatalogAbility, "name" | "plans" | "out">> & {
+  login?: string;
+  body?: Partial<Pick<AbilityBody, "what" | "steps" | "checks" | "done">>;
+};
+
+/** 下書きの版の履歴の 1 行 */
+const draftLine = (pending: string, today: string): { k: string; v: string } => ({
+  k: `${pending}（下書き）`,
+  v: `まだ配っていない。${today} に中身を直した`,
+});
+
+/** その場で直した後のスキルの行：直した欄が替わり、次の版の下書きの印が付く（版の履歴の頭に下書きの 1 行） */
+export function editedAbility(a: CatalogAbility, patch: AbilityPatch, today: string): CatalogAbility {
+  const { login, body, ...top } = patch;
+  const base = login === undefined ? a : login === "" ? without(a, "login") : { ...a, login };
+  const pending = a.state === "draft" ? undefined : (a.pending ?? `v${versionNo(a.version) + 1}`);
+  const history = pending
+    ? [draftLine(pending, today), ...a.body.history.filter((h) => !isDraftVersion(h.k))]
+    : a.body.history;
+  return { ...base, ...top, ...(pending ? { pending } : {}), body: { ...a.body, ...body, history } };
 }

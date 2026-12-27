@@ -1,5 +1,6 @@
 import type { V2Screen } from "@/features/V2/types";
 import { OPS_CATALOG, OPS_CATALOG_ABILITY_OPEN, OPS_CATALOG_ABILITY_RELEASE } from "./sample";
+import { OPS_CATALOG_ABILITY_CENTER, OPS_CATALOG_ABILITY_EDITED, OPS_CATALOG_ABILITY_PAGE } from "./sample";
 import { OPS_CATALOG_ABILITY_BROKEN, OPS_CATALOG_EMPTY, OPS_CATALOG_RELEASE } from "./sample";
 import { OPS_CATALOG_HOOK_NEW, OPS_CATALOG_HOOKS_ON } from "./sample";
 import { OPS_CATALOG_ABILITY_NEW, OPS_CATALOG_ABILITY_STOP, OPS_CATALOG_SAMPLES } from "./sample";
@@ -93,12 +94,27 @@ export const SCREEN: V2Screen = {
     }),
     state(
       "ability-open",
-      "スキルの 1 行を開いた（メールを送る：何をするか・手順の決まり・版の履歴・配った先）",
+      "スキルの 1 行を開いた（メールを送る：本体のチケットの詳細と同じ形の右の窓。題名・項目の行・本文＝目的・手順・確認項目・完了の条件・版の履歴・配った先。その場で直せる）",
       OPS_CATALOG_ABILITY_OPEN,
     ),
     state(
+      "ability-center",
+      "スキルの中身を中央の窓で開いた（右の窓の「中央で開く」の後。本体のチケットの窓と同じ 2 段目）",
+      OPS_CATALOG_ABILITY_CENTER,
+    ),
+    state(
+      "ability-page",
+      "スキルの中身を頁で開いた（中央の窓の「このスキルの頁に移動する」の後。左に題名・項目の行・本文、右のパネルのタブに 版の履歴・配った先）",
+      OPS_CATALOG_ABILITY_PAGE,
+    ),
+    state(
+      "ability-edited",
+      "スキルの中身をその場で直した後（メールを送る：手順を 1 行足した。札「v7 の下書き」が付き、押す物が「v7 を配る」になる）",
+      OPS_CATALOG_ABILITY_EDITED,
+    ),
+    state(
       "ability-broken",
-      "止まっているスキルの 1 行を開いた（台帳に入れる：止まった訳・直して版を出す）",
+      "止まっているスキルの 1 行を開いた（台帳に入れる：項目の行の下に止まった訳の帯・下に「直して版を出す」）",
       OPS_CATALOG_ABILITY_BROKEN,
     ),
     state(
@@ -120,7 +136,7 @@ export const SCREEN: V2Screen = {
     ),
     state(
       "upload-done",
-      "アップロード：入った（下書きの行が 1 つ増え、その中身が開いている。ここから版を出して配る）",
+      "アップロード：入った（下書きの行が 1 つ増え、その中身がチケットの詳細と同じ形で開いている。ここから版を出して配る）",
       OPS_CATALOG_UPLOAD_DONE,
     ),
     state("ability-new", "「スキルを作る」の小窓（何も入れていない）", OPS_CATALOG_ABILITY_NEW),
