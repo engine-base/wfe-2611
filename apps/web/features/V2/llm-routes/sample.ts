@@ -1,6 +1,41 @@
 // AI の動かし方 /settings/llm の仮の値（K-2009）。顧客は ENGINE BASE・管理者は 高本 聖斗。会社が決める設定なので、言い方は会社（このワークスペース）。
 import type { LlmRoutesViewProps } from "./views";
 
+/** この会社（ENGINE BASE）のプランの鍵。運営マネージドの月の上限は、運営の プラン の画面で決めた値（features/V2/plans-sample.ts の llmLimit）から読む */
+export const LLM_PLAN_KEY = "team";
+/** 下の見本の字に書いてある上限（万トークン）。プランの値がこれと違う時は withLimit が字と目盛りを作り直す */
+export const LLM_BASE_LIMIT = 100;
+const pct = (used: number, limit: number): number => (limit > 0 ? Math.round((used / limit) * 100) : 0);
+
+/** 見本の「今月の使用量と上限」「見込み」「上限に届いた注意」を、プランの上限 limit（万トークン）に合わせた物。上限に届いた見本（100 万 / 100 万）は、届いたまま（limit / limit）にする */
+export function withLimit(p: LlmRoutesViewProps, limit: number): LlmRoutesViewProps {
+  if (limit === LLM_BASE_LIMIT) return p;
+  const managed = p.usage.find((u) => u.meter);
+  const was = managed?.meter?.value ?? 0;
+  const used = was >= LLM_BASE_LIMIT ? limit : was;
+  return {
+    ...p,
+    usage: p.usage.map((u) =>
+      u.meter ? { ...u, text: `${used} 万 / ${limit} 万トークン`, meter: { ...u.meter, value: used, max: limit } } : u,
+    ),
+    ...(p.forecast
+      ? {
+          forecast: p.forecast
+            .replace(`${pct(was, LLM_BASE_LIMIT)}%`, `${pct(used, limit)}%`)
+            .replace(/このペースなら [^。]+。/, ""),
+        }
+      : {}),
+    ...(p.alerts
+      ? {
+          alerts: p.alerts.map((a) => ({
+            ...a,
+            body: a.body.replace(`（${LLM_BASE_LIMIT} 万トークン）`, `（${limit} 万トークン）`),
+          })),
+        }
+      : {}),
+  };
+}
+
 export const LLM_ROUTES: LlmRoutesViewProps = {
   defaults: [
     {

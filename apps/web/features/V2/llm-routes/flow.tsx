@@ -3,9 +3,12 @@
 //   丸を選ぶと選んだ道が替わる（各自の Bridge を選んだ時だけ、各自がつなぐ場所の案内が出る）→「保存する」で知らせが出る。
 //   「キーを預ける」・行の「預ける」「新しいキーを預ける」→ 小窓 →「確かめて預ける」でその提供者が 有効 になり、キーの注意が消える。「やめる」・×・Esc は閉じる。
 //   行の「失効させる」でその提供者が 未登録 に戻る。注意の帯の「Bridge に戻す」は動かす道を各自の Bridge に替えて注意を消す・「従量で続ける」は注意を消す。
+//   今月の使用量の上限は、運営の プラン の画面（v2-ops-plans）で決めた値を読む（固定の字にしない）。
 //   状態の入口（?state=…）は、最初の値 init を変えた物
 import { useState } from "react";
 import { notify } from "@/components/k";
+import { usePlans } from "@/features/V2/plans-store";
+import { LLM_BASE_LIMIT, LLM_PLAN_KEY, withLimit } from "./sample";
 import { KEY_ACT, LlmRoutesView, type KeyView, type LlmRoutesViewProps } from "./views";
 
 export function LlmRoutesFlow({ init, me, today }: { init: LlmRoutesViewProps; me: string; today: string }) {
@@ -14,6 +17,11 @@ export function LlmRoutesFlow({ init, me, today }: { init: LlmRoutesViewProps; m
   const [keys, setKeys] = useState<readonly KeyView[]>(init.keys);
   const [keyFor, setKeyFor] = useState(init.keyDialogFor);
   const [alerts, setAlerts] = useState(init.alerts ?? []);
+
+  // 運営マネージドの月の上限は、運営の プラン の画面で決めた値（下見の間の置き場）から読む：そこで上限を変えると、ここの字と目盛りも替わる
+  const { plans } = usePlans();
+  const limit = plans.find((d) => d.key === LLM_PLAN_KEY)?.llmLimit ?? LLM_BASE_LIMIT;
+  const shown = withLimit({ ...init, alerts }, limit);
 
   /** キーを預ける注意（主の操作が「新しいキーを預ける」の帯） */
   const isKeyAlert = (a: { acts: readonly [string, string] }): boolean => a.acts[0] === KEY_ACT["無効"];
@@ -25,7 +33,9 @@ export function LlmRoutesFlow({ init, me, today }: { init: LlmRoutesViewProps; m
       offlineValue={offlineValue}
       keys={keys}
       keyDialogFor={keyFor}
-      alerts={alerts}
+      usage={shown.usage}
+      {...(shown.forecast ? { forecast: shown.forecast } : {})}
+      alerts={shown.alerts ?? alerts}
       acts={{
         onDefault: setDefaultValue,
         onOffline: setOfflineValue,

@@ -204,7 +204,7 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
       <SettingCard title="このワークスペースの AI を動かす道" aside="1 つ選ぶ" labelledBy="llm-route">
         <ChoiceRows name="llm-default" options={p.defaults} value={p.defaultValue} onPick={p.acts?.onDefault} />
         {p.defaultValue === p.memberRoute ? (
-          <SettingNote>各自は 自分の設定 › AI との連携 でつなぎます</SettingNote>
+          <SettingNote>各自は 自分の設定 › つないだ AI でつなぎます</SettingNote>
         ) : null}
         <SettingNote>使える機能はどの道でも同じです。1 社でも使えない機能は、どの道でも出しません</SettingNote>
       </SettingCard>
