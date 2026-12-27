@@ -24,7 +24,7 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "empty",
-      label: "記録が 0 件（運営を始めたばかり・書き出すは押せない）",
+      label: "記録が 0 件（運営を始めたばかり）",
       render: () => <OpsAuditView {...OPS_AUDIT_EMPTY} />,
     },
     {

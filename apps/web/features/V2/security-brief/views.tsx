@@ -1,9 +1,9 @@
 "use client";
 // この製品でできること・できないこと（K-2010・security-brief・/security）。見た目だけの部品（入力は props だけ・口を呼ばない）。
-//   情シス・コンプラに、Bridge が何をして何をしないかをそのまま見せる（D-042・D-085）。主な操作は「PDFで出す」1 つ
+//   情シス・コンプラに、Bridge が何をして何をしないかをそのまま見せる（D-042・D-085）。書き出し・PDF は作らない（D-154.4）
 //   「送るもの・送らないもの」はチケットの一覧と同じ表（ListTable）：AI モデルへ送るかで絞り込み・データの名前と根拠で検索
-import { ArrowRight, Building2, Check, Download, Laptop, Sparkles, X } from "lucide-react";
-import { Badge, Button, Callout, PageBody, PageHeader } from "@/components/k";
+import { ArrowRight, Building2, Check, Laptop, Sparkles, X } from "lucide-react";
+import { Badge, Callout, PageBody, PageHeader } from "@/components/k";
 import { Row, Section, TextLink, type BadgeTone } from "@/components/k";
 import { HeadActs } from "@/features/V2/head-acts";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
@@ -144,8 +144,7 @@ export function SecurityBriefView(p: SecurityBriefViewProps) {
         sub="この製品ができること・できないことを、情シス・コンプラの方にそのまま見せる所です"
         actions={
           <HeadActs>
-            <TextLink href={p.auditHref}>証跡を書き出す</TextLink>
-            <Button icon={<Download size={16} />}>PDFで出す</Button>
+            <TextLink href={p.auditHref}>記録を開く</TextLink>
           </HeadActs>
         }
       />
@@ -153,7 +152,7 @@ export function SecurityBriefView(p: SecurityBriefViewProps) {
         <Stack>
           {p.stopped ? (
             <Callout tone="warn" title="AI は止まっています">
-              止まっている間も、この頁の中身は同じです。PDF もそのまま出せます。
+              止まっている間も、この頁の中身は同じです。
             </Callout>
           ) : null}
           <Note>{p.lead}</Note>
