@@ -3,7 +3,7 @@
 //   ワークスペースごとのタブ（getMe の workspaces の順・初めは今の会社）。タブを開いたときだけ、そのワークスペースを 1 回読む。
 //   押したら保存（押した項目だけ・答えで差し替え・失敗は前に戻す）。ほかのワークスペースに写す小窓。保存だけ（D-154.24）。
 //   401 は call が入り直しへ送る。読めないタブは ErrorState と「もう一度読む」（ほかのタブは使える）
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Button,
   ErrorState,
@@ -167,17 +167,24 @@ export function CopyLayer({ copy, from }: { copy: ReturnType<typeof useCopy>; fr
   );
 }
 
-export function NotifyScreen() {
-  const { q, me, selected, setPicked, copy, fromName } = useNotifyTabs();
-
-  let body;
+/** 自分を読めない・読んでいる間の本文（読めていれば null）。本体の頁と v2 の頁が同じ物を出す */
+export function notifyWait(q: ReturnType<typeof useMe>, selected: string | undefined): ReactNode {
   if (q.isError)
-    body = (
+    return (
       <section className="k-page k-me-page" aria-label="お知らせ">
         <ReadFailed err={q.error.err} retry={() => void q.refetch()} />
       </section>
     );
-  else if (!me || !selected) body = <NotifyBody content={<LoadingBody shape="table" />} />;
+  if (!q.data || !selected) return <NotifyBody content={<LoadingBody shape="table" />} />;
+  return null;
+}
+
+export function NotifyScreen() {
+  const { q, me, selected, setPicked, copy, fromName } = useNotifyTabs();
+
+  const wait = notifyWait(q, selected);
+  let body;
+  if (wait || !me || !selected) body = wait;
   else
     body = (
       <>

@@ -4,10 +4,10 @@
 //   届け方は口の答えで決まる：今の口（ベル・メール）なら 2 つ、口がプッシュを返すようになったら 3 つ。
 //   入っているワークスペースが 1 つならタブ・写すボタンを出さない。2 つ以上なら本体と同じタブと写す小窓
 import { useState } from "react";
-import { Callout, Loading, LoadingBody } from "@/components/k";
+import { Callout, Loading } from "@/components/k";
 import { MeShell } from "@/features/F10/account/me-shell";
 import { NotifyBody, QuietCard } from "@/features/F10/account/notify";
-import { CopyLayer, ReadFailed, useNotifyTabs } from "@/features/F10/account/notify-screen";
+import { CopyLayer, ReadFailed, notifyWait, useNotifyTabs } from "@/features/F10/account/notify-screen";
 import { toPanel } from "@/features/F10/account/notify-shape";
 import { useNotifySettings } from "@/features/F10/account/use-notify";
 import { useWsNotify } from "@/features/F10/account/use-ws-notify";
@@ -91,14 +91,9 @@ function WsNoticesPanel({ workspaceId, timezone }: { workspaceId: string; timezo
 export function NoticesScreen() {
   const { q, me, selected, setPicked, copy, fromName } = useNotifyTabs();
 
+  const wait = notifyWait(q, selected);
   let body;
-  if (q.isError)
-    body = (
-      <section className="k-page k-me-page" aria-label="お知らせ">
-        <ReadFailed err={q.error.err} retry={() => void q.refetch()} />
-      </section>
-    );
-  else if (!me || !selected) body = <NotifyBody content={<LoadingBody shape="table" />} />;
+  if (wait || !me || !selected) body = wait;
   else {
     const panelOf = (id: string) => <WsNoticesPanel key={id} workspaceId={id} timezone={me.member.timezone} />;
     body =
