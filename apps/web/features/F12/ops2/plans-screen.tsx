@@ -21,15 +21,23 @@ import {
   useOpsPlans,
   usePlanProposals,
 } from "./use-ops-plans";
+import { usePlanCrumbs } from "./plan-crumbs";
+import { PLANS_PATH } from "./plan-crumbs-shape";
 import { PlanAddDialog } from "./views-add";
 import { PlansPage, type PlansHrefs } from "./views-plans";
 
-export const PLANS_PATH = "/ops/skills/plans";
+export { PLANS_PATH } from "./plan-crumbs-shape";
+/** ひな形・操作の頁の「配るものの中」の行き先（プランの頁は配るものの外なので出さない・K-2016） */
+export const SKILLS_NAV = {
+  ops: "/ops/skills/operations",
+  templates: "/ops/skills/templates",
+  plans: PLANS_PATH,
+} as const;
 export const proposalPath = (id: string) => `${PLANS_PATH}/proposals/${encodeURIComponent(id)}`;
 /** 配るものの中の行き先・プランの見方の札（本番の道） */
 export function plansHrefs(open: string | null): PlansHrefs {
   return {
-    nav: { ops: "/ops/skills/operations", templates: "/ops/skills/templates", plans: PLANS_PATH },
+    nav: null,
     chips: {
       now: PLANS_PATH,
       log: `${PLANS_PATH}/history`,
@@ -136,6 +144,7 @@ function usePlanAdd(firstBase: string, onDone: () => void) {
 }
 
 export function PlansScreen() {
+  usePlanCrumbs(null);
   const router = useRouter();
   const list = useOpsPlans();
   const proposals = usePlanProposals(); // 待っている新しいプランの案の箱（K-1935）。読めなくても頁は出す（箱を出さないだけ）

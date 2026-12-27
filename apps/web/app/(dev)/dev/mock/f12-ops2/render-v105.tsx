@@ -66,6 +66,7 @@ function MockPage({
   const [g, setG] = useState<McpGrid>(grid);
   return (
     <PlanMcpPage
+      hrefs={{ nav: null }}
       load={load}
       groups={GROUPS}
       plans={plans}
@@ -154,7 +155,7 @@ export function planMcpV105(id: string): V105State | null {
         ),
       };
     case "oq-plan-mcp-log":
-      return { crumb: "記録", body: <PlanLogPage items={LOG_ITEMS} /> };
+      return { crumb: "記録", body: <PlanLogPage items={LOG_ITEMS} hrefs={{ nav: null }} /> };
     default:
       return null;
   }

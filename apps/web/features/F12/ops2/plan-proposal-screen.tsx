@@ -26,6 +26,8 @@ import {
 } from "./plans-shape";
 import { ReturnDialog } from "./return-dialog";
 import { ADD_NOTICE, addFacts, addSteps, addTitle, isAddProposal } from "./plan-add-shape";
+import { usePlanCrumbs } from "./plan-crumbs";
+import { proposalTitle, reviewTitle } from "./plan-crumbs-shape";
 import { PLANS_PATH, PlansFallback, openProposals, plansHrefs, proposalPath, useRelogin } from "./plans-screen";
 import {
   PLANS_KEY,
@@ -368,7 +370,7 @@ function ProposalReview({
         locked={!p.can_decide}
         {...(added ? { added: addFacts(p) } : {})}
         proposal={{
-          title: added ? addTitle(p) : `${p.plan_name} v${p.from_version} → v${p.to_version} の案`,
+          title: reviewTitle(p),
           head: reviewHead(p, me),
           price: facts.price,
           members: facts.members,
@@ -402,6 +404,22 @@ function ProposalReview({
   );
 }
 
+/** 案の頁の題（いまの場所の終わり）。出せない間は null */
+function crumbTitleOf(
+  waiting: boolean,
+  id: string | null,
+  planKey: string | null,
+  plans: Read<PlanOps[]> | undefined,
+  proposals: Read<PlanProposal[]> | undefined,
+): string | null {
+  if (waiting || plans?.kind !== "ok") return null;
+  const rowOf = (key: string | null) => plans.data.find((r) => r.plan_key === key);
+  if (id === null) return proposalTitle(rowOf(planKey), null);
+  if (proposals?.kind !== "ok") return null;
+  const p = proposals.data.find((x) => x.id === id);
+  return p ? proposalTitle(rowOf(p.plan_key), p) : null;
+}
+
 export function PlanProposalScreen({ id, plan: planKey }: { id: string | null; plan: string | null }) {
   const plans = useOpsPlans();
   const proposals = usePlanProposals(id !== null);
@@ -411,6 +429,8 @@ export function PlanProposalScreen({ id, plan: planKey }: { id: string | null; p
   useRelogin(reads.some((r) => r?.kind === "login"));
 
   const waiting = plans.isPending || (id !== null && (proposals.isPending || impact.isPending || me.isPending));
+  // 外枠のいまの場所（プラン › 題）：題は今の読みの答えから決める。待つ間・読めない・案が無い間は「プラン」だけ
+  usePlanCrumbs(crumbTitleOf(waiting, id, planKey, plans.data, proposals.data));
   if (reads.some((r) => r?.kind === "login")) return null;
   // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
   if (waiting) return <PageLoading />;
