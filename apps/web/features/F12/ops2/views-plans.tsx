@@ -32,7 +32,10 @@ const TABS: readonly (readonly [SkillsTab, string, number, string])[] = [
 ];
 
 /** 配るものの中の行き先（操作・ひな形・プラン）。配るものは全部のワークスペースに効く。hrefs を渡すと本番の道 */
-export function SkillsNav({ on, hrefs }: { on: SkillsTab; hrefs?: Partial<Record<SkillsTab, string>> }) {
+type SkillsHrefs = Partial<Record<SkillsTab, string>> | null | undefined;
+/** hrefs が null なら出さない（プランを配るものの外に置く時） */
+export function SkillsNav({ on, hrefs }: { on: SkillsTab; hrefs?: SkillsHrefs }) {
+  if (hrefs === null) return null;
   return (
     <nav aria-label="配るものの中">
       <ul className="k-oq-subnav">
@@ -55,7 +58,7 @@ export function SkillsNav({ on, hrefs }: { on: SkillsTab; hrefs?: Partial<Record
 export type PlansView = "now" | "proposal" | "log" | "mcp";
 /** 本番の行き先（配るものの中・プランの見方の札） */
 export interface PlansHrefs {
-  nav?: Partial<Record<SkillsTab, string>>;
+  nav?: Partial<Record<SkillsTab, string>> | null;
   chips?: Partial<Record<PlansView, string>>;
 }
 export function PlansChips({
@@ -192,7 +195,7 @@ export function PlansPage({
         }
       />
       <div className="k-op-body">
-        <SkillsNav on="plans" {...(hrefs?.nav ? { hrefs: hrefs.nav } : {})} />
+        <SkillsNav on="plans" hrefs={hrefs?.nav} />
         <PlansChips on="now" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} />
         {status ? (
           <p role="status" className="k-op-note-text">
@@ -438,7 +441,7 @@ export function PlanEditPage({
         }
       />
       <div className="k-op-body">
-        <SkillsNav on="plans" {...(hrefs?.nav ? { hrefs: hrefs.nav } : {})} />
+        <SkillsNav on="plans" hrefs={hrefs?.nav} />
         {alert ? <Callout tone="danger">{alert}</Callout> : null}
         <Card title="変えるところ">
           <div className="k-oq-grid2">
@@ -633,7 +636,7 @@ export function PlanReviewPage({
     <PageBody labelledBy="oq-plan-review-title">
       <PageHeader id="oq-plan-review-title" title={p.title} sub={head} />
       <div className="k-op-body">
-        <SkillsNav on="plans" {...(hrefs?.nav ? { hrefs: hrefs.nav } : {})} />
+        <SkillsNav on="plans" hrefs={hrefs?.nav} />
         <PlansChips on="proposal" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} />
         {self ? (
           <Band
@@ -760,7 +763,7 @@ export function PlanLogPage({
         sub="値段・中身・Claude から使える物を変えた記録。消せない・直せない"
       />
       <div className="k-op-body">
-        <SkillsNav on="plans" {...(hrefs?.nav ? { hrefs: hrefs.nav } : {})} />
+        <SkillsNav on="plans" hrefs={hrefs?.nav} />
         <PlansChips on="log" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} />
         <div className="k-op-chips" role="group" aria-label="プラン">
           {chips.map(([key, label]) => (

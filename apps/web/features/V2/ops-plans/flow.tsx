@@ -22,7 +22,6 @@ import { PlanAddDialog } from "@/features/F12/ops2/views-add";
 import { PlansPage, type PlanBox, type PlansHrefs } from "@/features/F12/ops2/views-plans";
 import type { PlanDef } from "@/features/V2/plans-sample";
 import { usePlans } from "@/features/V2/plans-store";
-import { mockHref } from "@/features/V2/soon";
 import { WRITE_FAILED, viewHref, type OpsPlansCtx, type OpsPlansView } from "./ctx";
 import { LogFlow, McpFlow } from "./log-flow";
 import { EditFlow, ReviewFlow } from "./proposal-flow";
@@ -61,10 +60,10 @@ function openView(m: MockProposal | undefined): OpsPlansView | null {
   return m.p.state === "waiting" ? "review" : "edit";
 }
 
-/** 本体の部品に渡す行き先：配るものの中（操作・ひな形は下絵の「配るもの」へ）と、プランの見方の札 */
+/** 本体の部品に渡す行き先：プランの見方の札。プランは「配るもの」の外（左のメニューの独立した項目）なので、頭の「配るものの中」の行き先は出さない（決める人 2026-12-27） */
 function hrefsOf(first: OpsPlansView | null): PlansHrefs {
   return {
-    nav: { ops: mockHref("ops-catalog"), templates: mockHref("ops-catalog", "templates"), plans: viewHref("now") },
+    nav: null,
     chips: {
       now: viewHref("now"),
       log: viewHref("log"),

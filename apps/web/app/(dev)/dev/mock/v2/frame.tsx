@@ -29,9 +29,8 @@ const meExtra = (screen: string): MeSubExtra[] =>
 /** 「チケットを作る」：下見では押しても何も開かない（見た目と場所を本番と同じにするために置く） */
 const noCreate = (): void => undefined;
 
-/** 運営の左のバーの「いまの場所」：配るもの（ops-catalog）と、その下の本体の頁プラン（ops-plans・/ops/skills/plans）は本番の「配るもの」の項目。ほかは v2 で増える行（V2OpsSide）がいまの場所になるので、本番の項目には印を付けない */
-const opsScreenOf = (id: string): OpsScreen | null =>
-  id === "ops-catalog" || id === "ops-plans" ? "ops-skills" : null;
+/** 運営の左のバーの「いまの場所」：配るもの（ops-catalog）は本番の「配るもの」の項目。プラン（ops-plans）は配るものの外の独立した行（決める人 2026-12-27）。ほかは v2 で増える行（V2OpsSide）がいまの場所になるので、本番の項目には印を付けない */
+const opsScreenOf = (id: string): OpsScreen | null => (id === "ops-catalog" ? "ops-skills" : null);
 
 export function Frame({ screen, theme, children }: { screen: V2Screen; theme: Theme; children: ReactNode }) {
   const crumbs: Crumb[] = [...screen.crumbs];

@@ -1,4 +1,3 @@
-import { mockHref } from "@/features/V2/soon";
 import type { V2Screen } from "@/features/V2/types";
 import type { OpsPlansView } from "./ctx";
 import { OpsPlansFlow } from "./flow";
@@ -15,7 +14,7 @@ const state = (key: string, label: string, view: OpsPlansView, seed: OpsPlansSta
 export const SCREEN: V2Screen = {
   id: "ops-plans",
   frame: "ops",
-  crumbs: [{ label: "配るもの", href: mockHref("ops-catalog") }, { label: "プラン" }],
+  crumbs: [{ label: "プラン" }],
   states: [
     state("default", "いまのプラン：3 つの箱（チームに札「おすすめ」・変える案が 1 つ待っている）", "now"),
     state("add", "［プランを足す］の小窓（名前・月の値段・人数の上限・お試しの日数・元にするプラン・理由）", "add"),

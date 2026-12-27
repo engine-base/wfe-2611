@@ -184,7 +184,7 @@ export function PlanMcpPage(props: PlanMcpPageProps) {
         }
       />
       <div className="k-op-body">
-        <SkillsNav on="plans" {...(hrefs?.nav ? { hrefs: hrefs.nav } : {})} />
+        <SkillsNav on="plans" hrefs={hrefs?.nav} />
         <PlansChips on="mcp" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} guard={guard} />
         {body}
       </div>

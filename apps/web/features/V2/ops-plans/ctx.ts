@@ -30,7 +30,7 @@ export interface OpsPlansCtx {
   save: (next: OpsPlansState) => boolean;
   /** 案と記録を替えてから、別の頁へ移る。移れなかった時は知らせの文（移れたら null） */
   go: (next: OpsPlansState, view: OpsPlansView) => string | null;
-  /** 本体の部品に渡す行き先（配るものの中・プランの見方の札） */
+  /** 本体の部品に渡す行き先（プランの見方の札。配るものの中の行き先は出さない） */
   hrefs: PlansHrefs;
   /** 開いている案の数（札の数） */
   open: number;
