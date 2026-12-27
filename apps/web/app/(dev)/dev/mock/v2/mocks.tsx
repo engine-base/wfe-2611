@@ -35,7 +35,7 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v2-clone-thread", screen: "clone-thread", label: "会話（スレッド）", ticket: "K-2006", route: "/ai/thread", source: "06_mockup/v1/v1-clone-thread.html" },
   { id: "v2-ticket-repeat", screen: "ticket-repeat", label: "チケット（くり返し）", ticket: "K-2007", route: "/tickets/:id/repeat", source: "" },
   { id: "v2-layers", screen: "layers", label: "グループ（メンバーの中）", ticket: "K-2008", route: "/workspace/members/groups", source: "" },
-  { id: "v2-llm-routes", screen: "llm-routes", label: "AI の経路", ticket: "K-2009", route: "/settings/llm", source: "06_mockup/v2/v2-llm-routes.html" },
+  { id: "v2-llm-routes", screen: "llm-routes", label: "AI の動かし方", ticket: "K-2009", route: "/settings/llm", source: "06_mockup/v2/v2-llm-routes.html" },
   { id: "v2-app-setup", screen: "app-setup", label: "アプリと通知", ticket: "K-2009", route: "/settings/app", source: "06_mockup/v2/v2-app-setup.html" },
   { id: "v2-security-brief", screen: "security-brief", label: "この製品でできること・できないこと", ticket: "K-2010", route: "/security", source: "06_mockup/v1/v1-security-brief.html" },
   { id: "v2-disclosure", screen: "disclosure", label: "開示資料", ticket: "K-2010", route: "/security/disclosure", source: "06_mockup/v2/v2-disclosure.html" },
