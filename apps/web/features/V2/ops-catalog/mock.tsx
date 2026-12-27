@@ -3,6 +3,7 @@ import { OPS_CATALOG, OPS_CATALOG_ABILITY_OPEN, OPS_CATALOG_ABILITY_RELEASE } fr
 import { OPS_CATALOG_ABILITY_CENTER, OPS_CATALOG_ABILITY_EDITED, OPS_CATALOG_ABILITY_PAGE } from "./sample";
 import { OPS_CATALOG_ABILITY_BROKEN, OPS_CATALOG_EMPTY, OPS_CATALOG_RELEASE } from "./sample";
 import { OPS_CATALOG_HOOK_NEW, OPS_CATALOG_HOOKS_ON } from "./sample";
+import { OPS_CATALOG_HOOK_OPEN, OPS_CATALOG_TEMPLATE_PAGE } from "./sample";
 import { OPS_CATALOG_ABILITY_NEW, OPS_CATALOG_ABILITY_STOP, OPS_CATALOG_SAMPLES } from "./sample";
 import { OPS_CATALOG_UPLOAD } from "./sample";
 import { OPS_CATALOG_UPLOAD_BAD, OPS_CATALOG_UPLOAD_DONE, OPS_CATALOG_UPLOAD_READING } from "./sample";
@@ -52,20 +53,30 @@ export const SCREEN: V2Screen = {
       OPS_CATALOG_HOOKS_NONE,
     ),
     state(
+      "hook-open",
+      "フックの 1 行を開いた（「メールを送る」は実行の前に人の承認：本体のチケットの詳細と同じ形の右の窓。項目の行＝状態・かける先・何をするか・版、本文＝止める訳・条件・止まった時にユーザーに出す文、版の履歴・かかっている先。その場で直せる）",
+      OPS_CATALOG_HOOK_OPEN,
+    ),
+    state(
       "hook-new",
       "「フックを足す」の小窓（フックの名前 → かける先 → 何をするか → 止まった時にユーザーに出す文）",
       OPS_CATALOG_HOOK_NEW,
     ),
     state(
       "templates",
-      "テンプレ：3 行（形式の列＝PDF・メールの文・会社モデルの定義。配るプランと形式の札で絞れる。行を押すと中身が開く）",
+      "テンプレ：3 行（形式の列＝PDF・メールの文・会社モデルの定義。配るプランと形式の札で絞れる。行を押すと、チケットの詳細と同じ形で中身が開く）",
       { ...OPS_CATALOG, tab: "templates" },
     ),
     state("templates-format", "テンプレ：形式の札で絞った（メールの文だけ 1 行）", OPS_CATALOG_TEMPLATE_FORMAT),
     state(
       "template-open",
-      "テンプレの 1 行を開いた（請求書：形式・使いみち・版・配るプラン・使っているワークスペースと、請求書の形の中身）",
+      "テンプレの 1 行を開いた（請求書：本体のチケットの詳細と同じ形の右の窓。項目の行＝形式・使いみち・版・配るプラン・使っているワークスペース、本文の所に請求書の形、その下に版の履歴）",
       OPS_CATALOG_TEMPLATE_OPEN,
+    ),
+    state(
+      "template-page",
+      "テンプレの中身を頁で開いた（請求書：左に項目の行と請求書の形、右のパネルに 版の履歴＝前の版と今の版の切り替え）",
+      OPS_CATALOG_TEMPLATE_PAGE,
     ),
     state("template-old", "テンプレの前の版に切り替えた（請求書の v2）", OPS_CATALOG_TEMPLATE_OLD),
     state("template-mail", "メールの文のテンプレを開いた（アプローチ文：件名と文面）", OPS_CATALOG_TEMPLATE_MAIL),
@@ -79,7 +90,7 @@ export const SCREEN: V2Screen = {
       "「テンプレを作る」の小窓（形式を選ぶ・ファイルを上げるか、その場で書くか）",
       OPS_CATALOG_TEMPLATE_NEW,
     ),
-    state("template-edit", "開いた所から「直す」の小窓（アプローチ文の件名と文面）", OPS_CATALOG_TEMPLATE_EDIT),
+    state("template-edit", "開いた所から「中身を直す」の小窓（アプローチ文の件名と文面）", OPS_CATALOG_TEMPLATE_EDIT),
     state("template-release", "開いた所から「版を出す」の確かめ（請求書 v3 → v4）", OPS_CATALOG_TEMPLATE_RELEASE),
     state("skills", "目標スキル：3 行", { ...OPS_CATALOG, tab: "skills" }),
     state(

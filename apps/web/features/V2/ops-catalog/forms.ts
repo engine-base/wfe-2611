@@ -115,17 +115,17 @@ function targetLabel(d: HookDraft): string | undefined {
   return options.find((o) => o.value === d.target)?.label ?? d.target;
 }
 
-/** フックの小窓の値 → フックの行（足した物は「効いている」・直した物は元の状態のまま） */
+/** フックの小窓の値 → フックの行（足した物は「効いている」・版は v1。止める訳と条件は、開いた中身で書く） */
 export function hookOfDraft(
   d: HookDraft,
   id: string,
-  before: CatalogHook | undefined,
   abilities: readonly CatalogAbility[],
   places: number,
+  today: string,
 ): CatalogHook {
   const target = targetLabel(d);
-  const state = before?.state ?? "on";
-  const base = { scope: d.scope, state, ...(target ? { target } : {}) };
+  const base = { scope: d.scope, state: "on" as const, ...(target ? { target } : {}) };
+  const version = `v1 ・ ${today}`;
   return {
     id,
     name: d.name.trim(),
@@ -133,21 +133,9 @@ export function hookOfDraft(
     ...base,
     using: hookUsing(base, abilities, places),
     message: d.message.trim(),
-  };
-}
-
-/** フックの行 → 「直す」の小窓に入れてある値。choices＝選ぶ欄の中身（足す小窓と同じ） */
-export function draftOfHook(h: CatalogHook, choices: Pick<HookDraft, "skills" | "workspaces" | "hours">): HookDraft {
-  const options = h.scope === "skill" ? choices.skills : h.scope === "workspace" ? choices.workspaces : [];
-  return {
-    id: h.id,
-    name: h.name,
-    scope: h.scope,
-    target: options.find((o) => o.label === h.target)?.value ?? "",
-    skills: choices.skills,
-    workspaces: choices.workspaces,
-    action: h.action,
-    hours: choices.hours,
-    message: h.message,
+    version,
+    why: "",
+    cond: d.action === "quiet" ? `${d.hours.trim()} の間` : "",
+    history: [{ k: version, v: "最初にかけた" }],
   };
 }

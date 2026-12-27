@@ -118,6 +118,17 @@ export function releasedTemplate(t: CatalogTemplate, today: string): CatalogTemp
   };
 }
 
+/** 開いた中身で、その場で直した所（直した欄だけを持つ） */
+export type TemplatePatch = Partial<Pick<CatalogTemplate, "name" | "use" | "plans">>;
+
+/** その場で直した後のテンプレ：直した欄が替わり、次の版の下書きが頭に入る（中身はいまの版のまま。下書きがもう在れば、その下書きのまま） */
+export function touchedTemplate(t: CatalogTemplate, patch: TemplatePatch, today: string): CatalogTemplate {
+  const now = currentOf(t);
+  if (draftOf(t) || !now) return { ...t, ...patch };
+  const draft: TemplateVersion = { v: nextV(t), at: today, note: "項目を直した", body: now.body, draft: true };
+  return { ...t, ...patch, versions: [draft, ...t.versions] };
+}
+
 // ---- 絞り込み ----
 
 /** テンプレの一覧にいま掛かっている条件（入れ物が持つ） */

@@ -1,10 +1,10 @@
 "use client";
-// 運営：配るもの の下絵の入れ物の一部（K-2011）：頭の「作る」の小窓と、フックの「足す」「直す」の小窓を持つ。
-//   入れた値を確かめ（誤りは欄の下）、通ったら表に行を足す・直して、知らせを出す。作った物は下書きの行。口は呼ばない
+// 運営：配るもの の下絵の入れ物の一部（K-2011）：頭の「作る」の小窓と、「フックを足す」の小窓を持つ（フックを直すのは、開いた中身でその場で）。
+//   入れた値を確かめ（誤りは欄の下）、通ったら表に行を足して、知らせを出す。作った物は下書きの行。口は呼ばない
 import { useRef, useState } from "react";
 import { notify } from "@/components/k";
 import type { PlanName } from "./abilities";
-import { abilityOfCreate, blankCreate, createErrors, draftOfHook, hookErrors } from "./forms";
+import { abilityOfCreate, blankCreate, createErrors, hookErrors } from "./forms";
 import { hookOfDraft, skillOfCreate } from "./forms";
 import type { CreateDraft, CreateErrors, CreateKind } from "./forms";
 import type { HookDraft, HookDraftErrors } from "./hooks";
@@ -18,7 +18,6 @@ type FormProps = Pick<
   | "onHookNewChange"
   | "onHookNewSave"
   | "onHookNewClose"
-  | "onHookEdit"
   | "createDraft"
   | "createErrors"
   | "onCreateChange"
@@ -69,11 +68,10 @@ export function useCatalogForms(
     const errors = hookErrors(hook);
     setHookErrs(errors);
     if (Object.keys(errors).length > 0) return;
-    const before = rows.hooks.find((h) => h.id === hook.id);
-    const row = hookOfDraft(hook, before?.id ?? freshId("hook"), before, rows.abilities, places);
-    rows.setHooks(before ? rows.hooks.map((h) => (h.id === before.id ? row : h)) : [...rows.hooks, row]);
+    const row = hookOfDraft(hook, freshId("hook"), rows.abilities, places, today);
+    rows.setHooks([...rows.hooks, row]);
     setHook(null);
-    notify(before ? `フック「${row.name}」を直しました` : `フック「${row.name}」をかけました`);
+    notify(`フック「${row.name}」をかけました`, { description: "止める訳と条件は、行の「中身」を開いて書けます" });
   };
 
   const onCreateSave = (): void => {
@@ -109,12 +107,6 @@ export function useCatalogForms(
       },
       onHookNewSave: onHookSave,
       onHookNewClose: () => setHook(null),
-      onHookEdit: (id) => {
-        const row = rows.hooks.find((h) => h.id === id);
-        if (!row) return;
-        setHookErrs({});
-        setHook(draftOfHook(row, hookChoices()));
-      },
       createDraft: draft,
       createErrors: errs,
       onCreateChange: (next) => {

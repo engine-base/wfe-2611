@@ -1,11 +1,14 @@
 "use client";
 // 運営：配るもの の 1 件の中身の、その場で直せる欄（K-2011）。見た目だけ（値と口は props）。スキル・フック・テンプレが同じ物を使う。
+//   PlansRow＝項目の行「配るプラン」（本体の選ぶ欄・いくつでも選べる）。VersionRow＝項目の行「版」（下書きの版が在れば札）。
 //   EditText＝項目の行の字（本体の属性の並びの字の欄 k-prop-text と同じ形：押すと書ける・外へ出るか Enter で決まる）。
 //   ItemDoc＝本文（本体の本文の器 k-f4d-doc k-ndoc と行 BlockRow）。区切りの見出しごとに行が並び、行を押すとそのまま書ける。
 //     行を空にすると消える・並びの終わりの薄い行に書くと 1 行増える
 import { Fragment, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
-import { BlockRow } from "@/features/F4/doc/notion/notion-parts";
-import type { KOption } from "@/components/k";
+import { GitBranch, Layers } from "lucide-react";
+import { Badge, KSelect, type KOption } from "@/components/k";
+import { BlockRow, PropRow } from "@/features/F4/doc/notion/notion-parts";
+import { Inline } from "@/features/V2/parts";
 import "./ops-catalog.css";
 
 /** 選ぶ欄の 1 つ（字だけの顔） */
@@ -28,6 +31,51 @@ const onEnter = (e: KeyboardEvent<HTMLElement>): void => {
   e.preventDefault();
   e.currentTarget.blur();
 };
+
+/** 項目の行「配るプラン」：プランの並びは「プラン」の画面で決めたとおり。選び直すと、その並びの順で鍵を渡す */
+export function PlansRow(p: {
+  /** 選ぶ欄の name（半角） */
+  name: string;
+  plans: readonly { key: string; name: string }[];
+  value: readonly string[];
+  onChange?: ((next: string[]) => void) | undefined;
+}) {
+  return (
+    <PropRow icon={Layers} name="配るプラン" propKey="plans">
+      <KSelect
+        multiple
+        label="配るプラン"
+        labelHidden
+        name={p.name}
+        size="row"
+        options={p.plans.map((d) => plainOption(d.key, d.name))}
+        value={p.value}
+        onChange={(v) => p.onChange?.(p.plans.map((d) => d.key).filter((k) => v.includes(k)))}
+      />
+    </PropRow>
+  );
+}
+
+/** 項目の行「版」：いまの版の字と、まだ出していない下書きの版の札 */
+export function VersionRow({ version, pending }: { version: string; pending?: string | undefined }) {
+  return (
+    <PropRow icon={GitBranch} name="版" propKey="version">
+      <Inline>
+        {version}
+        {pending ? <Badge tone="neutral">{`${pending} の下書き`}</Badge> : null}
+      </Inline>
+    </PropRow>
+  );
+}
+
+/** 題名を直した時の受け方：受けられない名前なら文を返し、受けられて前と違う時だけ rename を呼ぶ */
+export const renameWith =
+  (now: string, nameError: (name: string) => string | null, rename: (name: string) => void) =>
+  (name: string): string | null => {
+    const error = nameError(name);
+    if (!error && name !== now) rename(name);
+    return error;
+  };
 
 export interface EditTextProps {
   /** 読み上げの欄の名前 */

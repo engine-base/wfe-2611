@@ -283,6 +283,13 @@ const HOOKS: readonly CatalogHook[] = [
     state: "on",
     using: 41,
     message: "運営の決まりで、メールは人が承認してから送ります。承認待ちに並べました。",
+    version: "v2 ・ 12/10",
+    why: "メールは外に出ると取り消せない。宛先や文面の間違いを、送る前に人が止められるようにする",
+    cond: "スキル「メールを送る」が、メールを送ろうとした時",
+    history: [
+      { k: "v2 ・ 12/10", v: "止まった時に出す文を、承認待ちに並んだ事が分かる文に直した" },
+      { k: "v1 ・ 11/01", v: "最初にかけた" },
+    ],
   },
   {
     id: "h2",
@@ -293,6 +300,10 @@ const HOOKS: readonly CatalogHook[] = [
     state: "on",
     using: 38,
     message: "運営の決まりで、請求書は人が承認してから発行します。承認待ちに並べました。",
+    version: "v1 ・ 11/08",
+    why: "請求書は金額の間違いがそのまま先方に届く。発行の前に人が確かめる",
+    cond: "スキル「請求書を作る」が、請求書を発行しようとした時",
+    history: [{ k: "v1 ・ 11/08", v: "最初にかけた" }],
   },
   {
     id: "h3",
@@ -302,6 +313,13 @@ const HOOKS: readonly CatalogHook[] = [
     state: "on",
     using: 48,
     message: QUIET_MESSAGE,
+    version: "v2 ・ 12/01",
+    why: "夜の間に先方へメールや投稿が届くと、相手の迷惑になり、間違いにも朝まで気づけない",
+    cond: "22:00〜7:00 の間に、外に出るスキルが実行されようとした時",
+    history: [
+      { k: "v2 ・ 12/01", v: "時間を 23:00〜6:00 から 22:00〜7:00 に広げた" },
+      { k: "v1 ・ 11/01", v: "最初にかけた" },
+    ],
   },
   {
     id: "h4",
@@ -311,6 +329,10 @@ const HOOKS: readonly CatalogHook[] = [
     state: "on",
     using: 48,
     message: "運営の決まりで止まっています（支払いが確かめられるまで、スキルを実行できません）。",
+    version: "v1 ・ 11/01",
+    why: "支払いが確かめられない間に、AI の使用量だけが増えるのを止める",
+    cond: "ワークスペースの支払いが止まっている間に、スキルが実行されようとした時",
+    history: [{ k: "v1 ・ 11/01", v: "最初にかけた" }],
   },
   {
     id: "h5",
@@ -321,6 +343,10 @@ const HOOKS: readonly CatalogHook[] = [
     state: "on",
     using: 12,
     message: "運営の決まりで止まっています（土日は返信を外に出しません）。月曜の 9:00 に続きを実行します。",
+    version: "v1 ・ 11/20",
+    why: "土日に一次返信が出ると、続きの問い合わせに月曜まで人が答えられない",
+    cond: "土曜・日曜に、スキル「問い合わせに一次返信する」が返信を出そうとした時",
+    history: [{ k: "v1 ・ 11/20", v: "最初にかけた" }],
   },
   {
     id: "h6",
@@ -331,6 +357,10 @@ const HOOKS: readonly CatalogHook[] = [
     state: "on",
     using: 1,
     message: "運営の決まりで、このワークスペースでは人が承認してから実行します。承認待ちに並べました。",
+    version: "v1 ・ 12/03",
+    why: "山田工務店から、慣れるまでは全部の実行を人が確かめたいと頼まれた",
+    cond: "山田工務店で、スキルが実行されようとした時（全部のスキル）",
+    history: [{ k: "v1 ・ 12/03", v: "最初にかけた" }],
   },
   {
     id: "h7",
@@ -341,6 +371,10 @@ const HOOKS: readonly CatalogHook[] = [
     state: "on",
     using: 1,
     message: "運営の決まりで止まっています（18:00〜9:00 は外に出しません）。9:00 に続きを実行します。",
+    version: "v1 ・ 12/05",
+    why: "サクラ会計から、営業時間の外に先方へ連絡が出ないようにと頼まれた",
+    cond: "株式会社サクラ会計で、18:00〜9:00 の間に、外に出るスキルが実行されようとした時",
+    history: [{ k: "v1 ・ 12/05", v: "最初にかけた" }],
   },
   {
     id: "h8",
@@ -351,6 +385,10 @@ const HOOKS: readonly CatalogHook[] = [
     state: "on",
     using: 1,
     message: "運営の決まりで止まっています（やめる手続きの間は、スキルを実行できません）。",
+    version: "v1 ・ 12/18",
+    why: "やめる手続きの間に、新しい実行が始まらないようにする",
+    cond: "合同会社ミナト企画で、スキルが実行されようとした時（全部のスキル）",
+    history: [{ k: "v1 ・ 12/18", v: "最初にかけた" }],
   },
   {
     id: "h9",
@@ -361,6 +399,10 @@ const HOOKS: readonly CatalogHook[] = [
     state: "off",
     using: 0,
     message: "運営の決まりで止まっています（20:00〜8:00 は外に出しません）。8:00 に続きを実行します。",
+    version: "v1 ・ 12/03",
+    why: "山田工務店から、夜の間は外に出さないでほしいと頼まれた（12/15 に、全部にかかる 22:00〜7:00 で足りると分かり止めた）",
+    cond: "山田工務店で、20:00〜8:00 の間に、外に出るスキルが実行されようとした時",
+    history: [{ k: "v1 ・ 12/03", v: "最初にかけた" }],
   },
   {
     id: "h10",
@@ -371,6 +413,10 @@ const HOOKS: readonly CatalogHook[] = [
     state: "off",
     using: 0,
     message: "運営の決まりで止まっています（規約で自動の操作を禁じるサービスは操作しません）。",
+    version: "v1 ・ 11/15",
+    why: "自動の操作を規約で禁じているサービスを、スキルが操作しないようにする（12/02 にスキルの側の手順で止める形にして、止めた）",
+    cond: "スキル「台帳に入れる」が、規約で自動の操作を禁じるサービスを操作しようとした時",
+    history: [{ k: "v1 ・ 11/15", v: "最初にかけた" }],
   },
 ];
 
@@ -568,6 +614,8 @@ export const OPS_CATALOG_TEMPLATE_OLD: OpsCatalogViewProps = {
 export const OPS_CATALOG_TEMPLATE_MAIL: OpsCatalogViewProps = { ...TEMPLATE_TAB, openTemplate: "t2" };
 /** 会社モデルの定義のテンプレを開いた：受託開発（一人社長） */
 export const OPS_CATALOG_TEMPLATE_MODEL: OpsCatalogViewProps = { ...TEMPLATE_TAB, openTemplate: "t3" };
+/** 請求書のテンプレを、頁で開いた（左に項目の行と請求書の形、右のパネルに 版の履歴＝前の版と今の版の切り替え） */
+export const OPS_CATALOG_TEMPLATE_PAGE: OpsCatalogViewProps = { ...TEMPLATE_TAB, openTemplate: "t1", place: "page" };
 /** 形式の札で絞った：メールの文だけ */
 export const OPS_CATALOG_TEMPLATE_FORMAT: OpsCatalogViewProps = {
   ...TEMPLATE_TAB,
@@ -611,6 +659,9 @@ export const OPS_CATALOG_HOOKS_NONE: OpsCatalogViewProps = {
   tab: "hooks",
   hookFilter: { ...HOOK_FILTER_NONE, place: "aoba", scope: "workspace" },
 };
+
+/** フックの 1 行（「メールを送る」は実行の前に人の承認）の中身を開いた：本体のチケットの詳細と同じ形の右の窓 */
+export const OPS_CATALOG_HOOK_OPEN: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "hooks", openHook: "h1" };
 
 /** 「フックを足す」の小窓を開いた */
 export const OPS_CATALOG_HOOK_NEW: OpsCatalogViewProps = { ...OPS_CATALOG, tab: "hooks", hookNew: HOOK_DRAFT };

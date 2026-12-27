@@ -1,11 +1,13 @@
 "use client";
 // 運営：配るもの の下絵の入れ物の一部（K-2011）：テンプレの行・一覧の絞り込みの条件・中身の小窓（見ている版）・作る／直すの小窓・版を配る確かめ を持つ。
-//   行を押す → 中身が開く → 版の札で前の版と今の版を切り替える／「直す」→ 小窓 → 次の版の下書きが頭に入る／「版を出す」→ 確かめ → 配ると版が上がる。
+//   行を押す → 中身が開く（本体のチケットの詳細と同じ形）→ 版の履歴で前の版と今の版を切り替える／題名・使いみち・配るプランはその場で直せる（次の版の下書きになる）／
+//   「中身を直す」→ 小窓 → 次の版の下書きが頭に入る／「版を出す」→ 確かめ → 配ると版が上がる。
 //   頭の「テンプレを作る」→ 小窓（形式・入れ方）→ 下書きの行が増えて中身が開く。保存はしない（その場で表と中身が替わる）。決まりは template.ts。口は呼ばない
 import { useRef, useState } from "react";
 import { notify } from "@/components/k";
 import type { PlanName } from "./abilities";
 import { TEMPLATE_FILTER_NONE, blankTemplateForm, editedTemplate, formOfTemplate, releasedTemplate } from "./template";
+import { touchedTemplate } from "./template";
 import { templateFormErrors, templateOfForm, templateRelease } from "./template";
 import type { CatalogTemplate, TemplateFilter, TemplateForm, TemplateFormErrors } from "./template";
 import type { OpsCatalogViewProps, ReleaseDraft } from "./views";
@@ -23,6 +25,7 @@ type TemplateProps = Pick<
   | "templateForm"
   | "templateErrors"
   | "onTemplateEdit"
+  | "onTemplatePatch"
   | "onTemplateFormChange"
   | "onTemplateFormSave"
   | "onTemplateFormClose"
@@ -106,6 +109,13 @@ export function useCatalogTemplates(
         if (!row) return;
         setErrs({});
         setForm(formOfTemplate(row));
+      },
+      onTemplatePatch: (id, patch) => {
+        if (patch.plans && patch.plans.length === 0) {
+          notify("配るプランを 1 つ以上選んでください", { type: "error" });
+          return;
+        }
+        setRows(rows.map((t) => (t.id === id ? touchedTemplate(t, patch, today) : t)));
       },
       onTemplateFormChange: (next) => {
         setForm(next);

@@ -3,17 +3,18 @@
 //   フック＝仕組みで止める物。かけるのは運営だけ（決める人 2026-12-27：言葉で書いたルールは守られる保証が無い。
 //   やり方・決まりの文はワークスペースがナレッジに書き、確実に止める物は運営がフックをかける）。
 //   前の「ルール」のタブを作り替えた物（タブの数は増やさない）。表はほかのタブと同じ（features/V2/ops-list.tsx の OpsList）。
-//   「フックを足す」と行の「直す」は小窓（Dialog）：フックの名前 → かける先 → 何をするか → 止まった時にユーザーに出す文。
+//   「フックを足す」は小窓（Dialog）：フックの名前 → かける先 → 何をするか → 止まった時にユーザーに出す文。
+//   行の名前か「中身」を押すと、本体のチケットの詳細と同じ形で 1 件が開き、そこで直す（hook-detail.tsx・器は item-detail.tsx）。
 //   行の「止める」「効かせる」は、その場で状態が替わる（入れ物 host.tsx が行を持つ）
 //   一覧は、状態・かける先・何をするか の札と、ワークスペース・スキルの選ぶ欄と、文字で探す欄で絞れる（絞る決まりは hook-filter.ts・表は hook-panel.tsx）
-import { Ban, Play } from "lucide-react";
+import { Ban, Eye, Play } from "lucide-react";
 import { Button, Radio, RadioGroup, Select, TextArea, TextField, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
+import { RowTitle } from "@/features/V2/list-table";
 import { Inline, Note, Stack, ToneBadge } from "@/features/V2/parts";
 import { FormDialog } from "./form-dialog";
 import { type FilterGroup } from "./filter-list";
 import { FILTER_ALL, SCOPE_EVERY, type HookFilter, type HookReach } from "./hook-filter";
-import { EditButton } from "./row-acts";
 
 /** 何をするか：block＝実行させない／approve＝実行の前に人の承認が要る／quiet＝決まった時間は外に出さない */
 export type HookAction = "block" | "approve" | "quiet";
@@ -34,12 +35,20 @@ export interface CatalogHook {
   using: number;
   /** 止まった時にユーザーに出す文（チケットの右の詳細に出る） */
   message: string;
+  /** いまの版（「v2 ・ 12/10」） */
+  version: string;
+  /** その場で直した次の版の下書き（「v3」）。まだかけていない間だけ持つ */
+  pending?: string;
+  /** 止める訳（なぜこのフックをかけるか） */
+  why: string;
+  /** 条件（どんな時に効くか） */
+  cond: string;
+  /** 版の履歴（新しい順。k＝「v2 ・ 12/10」・v＝何を変えたか） */
+  history: readonly { k: string; v: string }[];
 }
 
-/** 「フックを足す」「直す」の小窓の中身 */
+/** 「フックを足す」の小窓の中身 */
 export interface HookDraft {
-  /** 直しているフックの id（足す時は持たない） */
-  id?: string;
   /** フックの名前（表の 1 列目に出る） */
   name: string;
   scope: HookScope;
@@ -57,11 +66,11 @@ export interface HookDraft {
 export type HookDraftErrors = Partial<Record<"name" | "target" | "hours" | "message", string>>;
 
 export interface HookActs {
-  onHookEdit?: (id: string) => void;
+  onHookOpen?: (id: string) => void;
   onHookToggle?: (id: string, on: boolean) => void;
 }
 
-const ACTION: Record<HookAction, { label: string; tone: BadgeTone; hint: string }> = {
+export const HOOK_ACTION: Record<HookAction, { label: string; tone: BadgeTone; hint: string }> = {
   block: { label: "実行させない", tone: "danger", hint: "かける先では、このスキルを実行できません" },
   approve: {
     label: "実行の前に人の承認が要る",
@@ -74,22 +83,27 @@ const ACTION: Record<HookAction, { label: string; tone: BadgeTone; hint: string 
     hint: "決めた時間の間は外に出さず、時間が明けたら続きを実行します",
   },
 };
-const ACTION_ORDER: readonly HookAction[] = ["block", "approve", "quiet"];
+const ACTION = HOOK_ACTION;
+export const ACTION_ORDER: readonly HookAction[] = ["block", "approve", "quiet"];
 
-const SCOPE: Record<HookScope, { label: string; hint: string }> = {
+export const HOOK_SCOPE: Record<HookScope, { label: string; hint: string }> = {
   skill: { label: "スキルごと", hint: "選んだスキルを使う、全部のワークスペースに効きます" },
   workspace: { label: "ワークスペースごと", hint: "選んだワークスペースだけに効きます" },
   all: { label: "全部", hint: "全部のワークスペースの、全部の人のAIに効きます" },
 };
-const SCOPE_ORDER: readonly HookScope[] = ["skill", "workspace", "all"];
+const SCOPE = HOOK_SCOPE;
+export const SCOPE_ORDER: readonly HookScope[] = ["skill", "workspace", "all"];
 
 /** フックの状態の札。チケットの状態ではないので、色は選ぶマスタを持たず決まった色で出す */
-const STATE: Record<HookState, { label: string; tone: BadgeTone }> = {
+export const HOOK_STATE: Record<HookState, { label: string; tone: BadgeTone }> = {
   on: { label: "効いている", tone: "success" },
   off: { label: "止めた", tone: "neutral" },
 };
 
-const scopeText = (r: CatalogHook): string =>
+const STATE = HOOK_STATE;
+
+/** かける先の字（「スキルごと：メールを送る」「全部」） */
+export const scopeText = (r: CatalogHook): string =>
   r.target ? `${SCOPE[r.scope].label}：${r.target}` : SCOPE[r.scope].label;
 
 /** 探す欄で当てる字 */
@@ -153,7 +167,12 @@ export function hookColumns(
       ]
     : [];
   return [
-    { key: "name", header: "フック", card: "title", cell: (r) => <b>{r.name}</b> },
+    {
+      key: "name",
+      header: "フック",
+      card: "title",
+      cell: (r) => <RowTitle onPick={() => acts.onHookOpen?.(r.id)}>{r.name}</RowTitle>,
+    },
     { key: "action", header: "何をするか", nowrap: true, cell: (r) => <ToneBadge of={ACTION[r.action]} /> },
     { key: "scope", header: "かける先", cell: (r) => scopeText(r) },
     ...reach,
@@ -165,7 +184,15 @@ export function hookColumns(
       card: "action",
       cell: (r) => (
         <Inline>
-          <EditButton label={`${r.name} を直す`} onClick={() => acts.onHookEdit?.(r.id)} />
+          <Button
+            size="sm"
+            variant="outlined"
+            icon={<Eye size={14} />}
+            aria-label={`${r.name} の中身を見る`}
+            onClick={() => acts.onHookOpen?.(r.id)}
+          >
+            中身
+          </Button>
           {r.state === "on" ? (
             <Button
               size="sm"
@@ -193,7 +220,7 @@ export function hookColumns(
   ];
 }
 
-/** 「フックを足す」「直す」の小窓：フックの名前 → かける先（スキル／ワークスペース／全部）→ 何をするか（3 つから選ぶ）→ 止まった時にユーザーに出す文。
+/** 「フックを足す」の小窓：フックの名前 → かける先（スキル／ワークスペース／全部）→ 何をするか（3 つから選ぶ）→ 止まった時にユーザーに出す文。
  *  値は入れ物が持つ（選び直すと、かける先の欄・時間の欄がその場で替わる）。誤りは欄の下 */
 export function HookDialog({
   draft,
@@ -209,13 +236,12 @@ export function HookDialog({
   onSave: (() => void) | undefined;
 }) {
   const set = (part: Partial<HookDraft>): void => onChange?.({ ...draft, ...part });
-  const editing = draft.id !== undefined;
   return (
     <FormDialog
       wide
-      title={editing ? "フックを直す" : "フックを足す"}
+      title="フックを足す"
       subtitle="仕組みで止めます。かけた時から、かける先の全部の人のAIに効きます"
-      saveLabel={editing ? "直したフックをかける" : "フックをかける"}
+      saveLabel="フックをかける"
       onSave={onSave}
       onClose={onClose}
     >

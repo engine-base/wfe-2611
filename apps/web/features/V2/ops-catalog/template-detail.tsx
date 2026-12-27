@@ -1,89 +1,114 @@
 "use client";
-// 運営：配るもの の、テンプレの 1 行を開いた中身の小窓（K-2011）。見た目だけ（値と口は props）。
-//   上から：形式・使いみち・版・配るプラン・使っているワークスペース → 版を選ぶ札（前の版と今の版を切り替える）→ 選んだ版の実物の見た目（template-preview.tsx）。
-//   押す物は下（閉じる・直す・版を出す）。スキルの中身の小窓（abilities.tsx の AbilityDialog）と同じ部品（本体の Dialog・DetailSection・Facts）
-import { Pencil, Upload } from "lucide-react";
-import { Badge, Button, Dialog } from "@/components/k";
+// 運営：配るもの の、テンプレの 1 件の中身（K-2011）。見た目だけ（値と口は props）。器は item-detail.tsx（本体のチケットの詳細と同じ部品）で、ここはテンプレの中身をその形に直すだけ。
+//   上の行：種類・形式の札・下書きの版の札・いまの版 → 題名（テンプレの名前）→ 項目の行（形式・使いみち・版・配るプラン・使っているワークスペースの数）
+//   → 本文の所に、選んだ版の実物の見た目（template-preview.tsx）→ 右側（版の履歴：前の版と今の版を切り替える）。
+//   題名・使いみち・配るプランは、その場で直せる（次の版の下書きになる）。中身は形式ごとの形を持つので「中身を直す」の小窓（template-form.tsx）で直す。「版を出す」で配る
+import { FileText, NotebookPen, Pencil, Upload, Users } from "lucide-react";
+import { Badge, Button } from "@/components/k";
 import { Chip } from "@/features/F12/ops/ops-parts";
-import { DetailSection, Facts } from "@/features/V2/detail";
+import { BlockRow, PropRow } from "@/features/F4/doc/notion/notion-parts";
+import { Facts, type TagData } from "@/features/V2/detail";
 import { Note, Stack } from "@/features/V2/parts";
-import { onClosed } from "@/features/V2/soon";
-import { planLabel, type PlanName } from "./abilities";
-import {
-  TEMPLATE_FORMAT,
-  currentOf,
-  draftOf,
-  templateVersionText,
-  versionLabel,
-  type CatalogTemplate,
-} from "./template";
+import { type PlanName } from "./abilities";
+import type { ItemView } from "./item-detail";
+import { EditText, ItemDoc, PlansRow, VersionRow, renameWith } from "./item-fields";
+import { TEMPLATE_FORMAT, currentOf, draftOf, templateVersionText, versionLabel } from "./template";
+import type { CatalogTemplate, TemplatePatch } from "./template";
 import { TemplatePreview } from "./template-preview";
 
-export interface TemplateDialogProps {
-  row: CatalogTemplate;
+export interface TemplateViewActs {
+  /** 配る先に選べるプラン（「プラン」の画面で決めた並びと名前） */
   plans: readonly PlanName[];
   /** いま見ている版（「v3」）。無ければいちばん新しい版 */
   shown?: string | null | undefined;
+  /** 題名に受けられない名前の時の文（受けられるなら null） */
+  nameError: (name: string) => string | null;
   onVersion?: ((v: string) => void) | undefined;
-  onEdit?: ((id: string) => void) | undefined;
-  onRelease?: ((id: string) => void) | undefined;
-  onClose: (() => void) | undefined;
+  /** 題名・使いみち・配るプランをその場で直した */
+  onPatch?: ((patch: TemplatePatch) => void) | undefined;
+  /** 「中身を直す」の小窓を開く */
+  onEdit?: (() => void) | undefined;
+  onRelease?: (() => void) | undefined;
 }
 
-const noop = () => undefined;
-
-export function TemplateDialog({ row, plans, shown, onVersion, onEdit, onRelease, onClose }: TemplateDialogProps) {
-  const version = row.versions.find((v) => v.v === shown) ?? row.versions[0];
+function Rows({ row, o }: { row: CatalogTemplate; o: TemplateViewActs }) {
   const draft = draftOf(row);
-  const close = onClose ?? noop;
-  const releaseLabel = draft ? (currentOf(row) ? `${draft.v} を配る` : "版を出して配る") : "版を出す";
   return (
-    <Dialog
-      open
-      size="connect"
-      title={row.name}
-      target={`${TEMPLATE_FORMAT[row.format].label} ・ ${templateVersionText(row)}${draft && currentOf(row) ? ` ・ ${draft.v} の下書きあり` : ""}`}
-      onOpenChange={onClosed(close)}
-      actions={
-        <>
-          <Button variant="outlined" onClick={close}>
-            閉じる
-          </Button>
-          <Button variant="outlined" icon={<Pencil size={14} />} onClick={() => onEdit?.(row.id)}>
-            直す
-          </Button>
-          <Button icon={<Upload size={14} />} onClick={() => onRelease?.(row.id)}>
-            {releaseLabel}
-          </Button>
-        </>
-      }
-    >
-      <Stack>
-        <Facts
-          items={[
-            { k: "形式", v: <Badge>{TEMPLATE_FORMAT[row.format].label}</Badge> },
-            { k: "使いみち", v: row.use },
-            { k: "版", v: templateVersionText(row) },
-            { k: "配るプラン", v: row.plans.map((k) => planLabel(plans, k)).join("・") },
-            { k: "使っているワークスペース", v: `${row.using} か所` },
-          ]}
-        />
-        <DetailSection title="中身">
-          <div className="k-op-chips" role="group" aria-label="見る版">
-            {row.versions.map((v) => (
-              <Chip key={v.v} on={v === version} onClick={() => onVersion?.(v.v)}>
-                {versionLabel(row, v)}
-              </Chip>
-            ))}
-          </div>
-          {version ? (
+    <>
+      <PropRow icon={FileText} name="形式" propKey="format">
+        <Badge>{TEMPLATE_FORMAT[row.format].label}</Badge>
+      </PropRow>
+      <PropRow icon={NotebookPen} name="使いみち" propKey="use">
+        <EditText label="使いみち" value={row.use} onChange={(use) => (use ? o.onPatch?.({ use }) : undefined)} />
+      </PropRow>
+      <VersionRow version={templateVersionText(row)} pending={draft && currentOf(row) ? draft.v : undefined} />
+      <PlansRow name="template-plans" plans={o.plans} value={row.plans} onChange={(plans) => o.onPatch?.({ plans })} />
+      <PropRow icon={Users} name="使っているワークスペース" propKey="using">
+        {`${row.using} か所`}
+      </PropRow>
+    </>
+  );
+}
+
+/** テンプレの行 → 1 件の中身の形 */
+export function templateView(row: CatalogTemplate, o: TemplateViewActs): ItemView {
+  const version = row.versions.find((v) => v.v === o.shown) ?? row.versions[0];
+  const draft = draftOf(row);
+  const tags: readonly TagData[] = [
+    { label: TEMPLATE_FORMAT[row.format].label, tone: "neutral" },
+    ...(draft && currentOf(row) ? [{ label: `${draft.v} の下書き`, tone: "neutral" as const }] : []),
+  ];
+  const releaseLabel = draft ? (currentOf(row) ? `${draft.v} を配る` : "版を出して配る") : "版を出す";
+  return {
+    kind: "テンプレ",
+    title: row.name,
+    tags,
+    when: templateVersionText(row),
+    rows: <Rows row={row} o={o} />,
+    doc: (
+      <ItemDoc
+        parts={[]}
+        after={
+          version ? (
             <>
-              <Note>{`${versionLabel(row, version)} ・ ${version.at} ・ ${version.note}`}</Note>
+              <BlockRow>
+                <h2>{`中身（${versionLabel(row, version)}）`}</h2>
+              </BlockRow>
+              <Note>{`${version.at} ・ ${version.note}`}</Note>
               <TemplatePreview body={version.body} />
             </>
-          ) : null}
-        </DetailSection>
-      </Stack>
-    </Dialog>
-  );
+          ) : null
+        }
+      />
+    ),
+    side: [
+      {
+        key: "history",
+        label: "版の履歴",
+        body: (
+          <Stack gap="sm">
+            <div className="k-op-chips" role="group" aria-label="見る版">
+              {row.versions.map((v) => (
+                <Chip key={v.v} on={v === version} onClick={() => o.onVersion?.(v.v)}>
+                  {versionLabel(row, v)}
+                </Chip>
+              ))}
+            </div>
+            <Facts items={row.versions.map((v) => ({ k: `${versionLabel(row, v)} ・ ${v.at}`, v: v.note }))} />
+          </Stack>
+        ),
+      },
+    ],
+    acts: (
+      <>
+        <Button variant="outlined" size="sm" icon={<Pencil size={14} />} onClick={o.onEdit}>
+          中身を直す
+        </Button>
+        <Button size="sm" icon={<Upload size={14} />} onClick={o.onRelease}>
+          {releaseLabel}
+        </Button>
+      </>
+    ),
+    onTitle: renameWith(row.name, o.nameError, (name) => o.onPatch?.({ name })),
+  };
 }

@@ -2,6 +2,8 @@
 // 運営：配るもの の、いま開いている 1 件（K-2011）。見た目だけ（値と口は props）。
 //   開いている物（スキル・フック・テンプレのどれか 1 つ）を、1 つの器 item-detail.tsx の形に直して渡す。写しを作らない
 import { abilityView } from "./ability-detail";
+import { hookView } from "./hook-detail";
+import { templateView } from "./template-detail";
 import { ItemDetail, type ItemView } from "./item-detail";
 import type { OpsCatalogViewProps } from "./views";
 
@@ -27,6 +29,35 @@ function openedOf(p: OpsCatalogViewProps): Opened | null {
         onStop: () => p.onStop?.(ability.id),
       }),
       close: p.onOpenClose,
+    };
+  }
+  const hook = p.openHook ? p.hooks.find((h) => h.id === p.openHook) : undefined;
+  if (hook) {
+    return {
+      view: hookView(hook, {
+        skills: p.abilities.map((a) => a.name),
+        places: p.hookPlaces.map((x) => x.name),
+        nameError: (name) => taken(p.hooks, hook.id, name),
+        onEdit: (patch) => p.onHookPatch?.(hook.id, patch),
+        onRelease: () => p.onRelease?.(hook.id),
+        onToggle: (on) => p.onHookToggle?.(hook.id, on),
+      }),
+      close: p.onHookClose,
+    };
+  }
+  const template = p.openTemplate ? p.templates.find((t) => t.id === p.openTemplate) : undefined;
+  if (template) {
+    return {
+      view: templateView(template, {
+        plans: p.plans,
+        shown: p.templateShown,
+        nameError: (name) => taken(p.templates, template.id, name),
+        onVersion: p.onTemplateVersion,
+        onPatch: (patch) => p.onTemplatePatch?.(template.id, patch),
+        onEdit: () => p.onTemplateEdit?.(template.id),
+        onRelease: () => p.onRelease?.(template.id),
+      }),
+      close: p.onTemplateClose,
     };
   }
   return null;

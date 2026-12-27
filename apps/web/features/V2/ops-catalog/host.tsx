@@ -61,8 +61,32 @@ export function OpsCatalogHost({ init, samples }: OpsCatalogHostProps) {
       }}
       place={place}
       onPlace={setPlace}
+      // 開く 1 件は 1 つだけ：別の種類の 1 件を開いたら、前に開いていた物は閉じる
+      onOpen={(id) => {
+        rows.props.onHookClose?.();
+        templates.props.onTemplateClose?.();
+        rows.props.onOpen?.(id);
+      }}
+      onHookOpen={(id) => {
+        rows.props.onOpenClose?.();
+        templates.props.onTemplateClose?.();
+        rows.props.onHookOpen?.(id);
+      }}
+      onTemplateOpen={(id) => {
+        rows.props.onOpenClose?.();
+        rows.props.onHookClose?.();
+        templates.props.onTemplateOpen?.(id);
+      }}
       onOpenClose={() => {
         rows.props.onOpenClose?.();
+        setPlace("side");
+      }}
+      onHookClose={() => {
+        rows.props.onHookClose?.();
+        setPlace("side");
+      }}
+      onTemplateClose={() => {
+        templates.props.onTemplateClose?.();
         setPlace("side");
       }}
       tab={tab}

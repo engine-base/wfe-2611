@@ -3,14 +3,14 @@
 //   運営が配る スキル・テンプレ・目標スキルを版で持ち、プランごとに出し分ける。
 //   プランそのもの（名前・値段・上限・おすすめ）はここには置かない（決める人 2026-12-27「プランは配るものではない」）。決めるのは「プラン」の画面（下絵 v2-ops-plans）で、ここはそのプランの中から配る先を選ぶだけ。
 //   フック＝仕組みで止める物（実行させない・実行の前に人の承認が要る・決まった時間は外に出さない）。かけるのは運営だけ。
-//   前の「ルール」のタブを作り替えた（決める人 2026-12-27：言葉のルールは置かない。表と「フックを足す」の小窓は hooks.tsx）。
+//   前の「ルール」のタブを作り替えた（決める人 2026-12-27：言葉のルールは置かない。表と「フックを足す」の小窓は hooks.tsx・1 件の中身は hook-detail.tsx）。
 //   スキル＝利用者が自分のAIでチケットに対して実行できる事。運営が管理して配る（表は abilities.tsx）。
 //   行を押すと、1 件の中身が本体のチケットの詳細と同じ形で開く（右の窓 → 中央の窓 → 頁。器は item-detail.tsx・どれを開いているかは open-detail.tsx）。
 //     頁で開いている間は、この画面の題とタブを出さず、頁だけを出す（本体のチケットの詳細の頁と同じ：見出しは 1 件の題名）。
 //   版を出す前には確かめの小窓（Confirm）を挟む（全部のワークスペースに効くため）。
 //   タブを開いた頭に、そのタブが何で・誰が何のために使うかを 1 行で出す（決める人 2026-12-27「そもそもこれ見えないんだけど」。重なって見える物は違いも書く）。
 //   頭のボタンと行の操作は、押すと小窓が開き、決めると表の行が替わる（値と小窓は入れ物 host.tsx が持つ・ここは描くだけ）。
-//   テンプレは形式（書類・メールの文・表・スライド・PDF など）を持ち、行を押すと実物の見た目が小窓に開く。そこから「直す」「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx）。
+//   テンプレは形式（書類・メールの文・表・スライド・PDF など）を持ち、行を押すと 1 件の中身の本文の所に実物の見た目が出る。そこから「中身を直す」「版を出す」（templates.tsx・template-detail.tsx・template-form.tsx）。
 //   スキルは「スキルをアップロード」でも入れられる（upload.tsx）。
 //   くり返すチケットのひな形は置かない（決める人 2026-12-27：くり返すか・いつくり返すかは、チケットの詳細の中で決める）。
 //   タブは 4 つ（スキル・フック・テンプレ・目標スキル）。どれも今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表）：
@@ -31,12 +31,11 @@ import { type CatalogHook, type HookActs, type HookDraft } from "./hooks";
 import { CreateDialog } from "./create";
 import { type DetailPlace } from "./item-detail";
 import { CatalogDetail, detailOnPage } from "./open-detail";
-import { type AbilityPatch } from "./shape";
+import { type AbilityPatch, type HookPatch } from "./shape";
 import { type CreateDraft, type CreateErrors } from "./forms";
 import { type HookDraftErrors } from "./hooks";
 import { TEMPLATE_FILTER_NONE, type CatalogTemplate, type TemplateFilter } from "./template";
-import { type TemplateForm, type TemplateFormErrors } from "./template";
-import { TemplateDialog } from "./template-detail";
+import { type TemplateForm, type TemplateFormErrors, type TemplatePatch } from "./template";
 import { TemplateFormDialog } from "./template-form";
 import { TemplatePanel } from "./templates";
 import { type UploadHow, type UploadState } from "./upload";
@@ -110,6 +109,8 @@ export interface CatalogDialogProps {
   templateForm?: TemplateForm | null;
   templateErrors?: TemplateFormErrors;
   onTemplateEdit?: (id: string) => void;
+  /** 開いたテンプレの中身でその場で直した（直した欄だけを受ける） */
+  onTemplatePatch?: (id: string, patch: TemplatePatch) => void;
   onTemplateFormChange?: (next: TemplateForm) => void;
   onTemplateFormSave?: () => void;
   onTemplateFormClose?: () => void;
@@ -151,7 +152,12 @@ export interface OpsCatalogViewProps extends CatalogDialogProps {
   onTogglePlan?: (id: string, plan: PlanKey, on: boolean) => void;
   onReleaseConfirm?: () => void;
   onReleaseClose?: () => void;
-  onHookEdit?: (id: string) => void;
+  /** 中身を開いているフックの id（開いていなければ持たない） */
+  openHook?: string | null;
+  onHookOpen?: (id: string) => void;
+  onHookClose?: () => void;
+  /** 開いたフックの中身でその場で直した（直した欄だけを受ける） */
+  onHookPatch?: (id: string, patch: HookPatch) => void;
   onHookToggle?: (id: string, on: boolean) => void;
   onHookNewSave?: () => void;
   onHookNewClose?: () => void;
@@ -377,11 +383,10 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
     ...(p.onTogglePlan ? { onTogglePlan: p.onTogglePlan } : {}),
   };
   const hookActs: HookActs = {
-    ...(p.onHookEdit ? { onHookEdit: p.onHookEdit } : {}),
+    ...(p.onHookOpen ? { onHookOpen: p.onHookOpen } : {}),
     ...(p.onHookToggle ? { onHookToggle: p.onHookToggle } : {}),
   };
   const create = CREATE_LABEL[p.tab];
-  const openedTemplate = p.openTemplate ? p.templates.find((t) => t.id === p.openTemplate) : undefined;
   const dialogs = (
     <>
       <FormDialogs p={p} />
@@ -506,17 +511,6 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
         </TabsScroll>
       </Stack>
       <CatalogDetail p={p} />
-      {openedTemplate && !p.release && !p.templateForm ? (
-        <TemplateDialog
-          row={openedTemplate}
-          plans={p.plans}
-          shown={p.templateShown}
-          onVersion={p.onTemplateVersion}
-          onEdit={p.onTemplateEdit}
-          onRelease={p.onRelease}
-          onClose={p.onTemplateClose}
-        />
-      ) : null}
       {dialogs}
     </PageBody>
   );

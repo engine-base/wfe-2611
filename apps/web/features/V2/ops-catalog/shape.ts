@@ -130,3 +130,52 @@ export function editedAbility(a: CatalogAbility, patch: AbilityPatch, today: str
     : a.body.history;
   return { ...base, ...top, ...(pending ? { pending } : {}), body: { ...a.body, ...body, history } };
 }
+
+/** フックの直した所（直した欄だけを持つ）。target は空の字で「かける先の名前なし」（全部） */
+export type HookPatch = Partial<Pick<CatalogHook, "name" | "action" | "scope" | "why" | "cond" | "message">> & {
+  target?: string;
+};
+
+/** その場で直した後のフックの行：次の版の下書きの印が付く。かかっているワークスペースの数は、かける先から数え直す */
+export function editedHook(
+  h: CatalogHook,
+  patch: HookPatch,
+  today: string,
+  abilities: readonly CatalogAbility[],
+  places: number,
+): CatalogHook {
+  const { target, ...top } = patch;
+  const base = target === undefined ? h : target === "" ? without(h, "target") : { ...h, target };
+  const pending = h.pending ?? `v${versionNo(h.version) + 1}`;
+  const next = { ...base, ...top };
+  return {
+    ...next,
+    pending,
+    using: hookUsing(next, abilities, places),
+    history: [draftLine(pending, today), ...h.history.filter((x) => !isDraftVersion(x.k))],
+  };
+}
+
+/** フックの版をかける確かめの中身 */
+export function hookRelease(h: CatalogHook, where: string): ReleaseDraft {
+  return {
+    name: h.name,
+    from: `v${versionNo(h.version)}`,
+    to: h.pending ?? `v${versionNo(h.version) + 1}`,
+    to_plans: where,
+    using: h.using,
+  };
+}
+
+/** 版をかけた後のフックの行：版が上がり、下書きの印は消える */
+export function releasedHook(h: CatalogHook, to: string, today: string): CatalogHook {
+  const version = `${to} ・ ${today}`;
+  return {
+    ...without(h, "pending"),
+    version,
+    history: [
+      { k: version, v: h.pending ? "直した中身をかけた" : "中身は前の版のまま、新しい版としてかけた" },
+      ...h.history.filter((x) => !isDraftVersion(x.k)),
+    ],
+  };
+}

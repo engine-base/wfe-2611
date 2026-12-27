@@ -4,7 +4,7 @@
 //   → （止まっている時だけ）止まった訳 → 本文（目的・手順・確認項目・完了の条件）→ 右側（版の履歴・配った先）。
 //   題名・配るプラン・外に出るか・要るログイン情報・本文は、その場で直せる。直すと次の版の下書きになり、「新しい版を配る」で配る。「止める」も残す。
 //   タグは場所だけ（タグのマスターは次の直しで作る。今は見本の字で、直せない）
-import { Ban, CircleDot, GitBranch, KeyRound, Layers, Send, Tag, Upload, Wrench } from "lucide-react";
+import { Ban, CircleDot, KeyRound, Send, Tag, Upload, Wrench } from "lucide-react";
 import { Badge, Button, Callout, KSelect } from "@/components/k";
 import { PropRow } from "@/features/F4/doc/notion/notion-parts";
 import { Facts, type TagData } from "@/features/V2/detail";
@@ -12,7 +12,7 @@ import { Inline } from "@/features/V2/parts";
 import { ABILITY_OUT, ABILITY_STATE, LoginBadge, StateBadge, planLabel } from "./abilities";
 import type { AbilityOut, CatalogAbility, PlanName } from "./abilities";
 import type { ItemView } from "./item-detail";
-import { EditText, ItemDoc, plainOption, type DocPart } from "./item-fields";
+import { EditText, ItemDoc, PlansRow, VersionRow, plainOption, renameWith, type DocPart } from "./item-fields";
 import type { AbilityPatch } from "./shape";
 
 export interface AbilityViewActs {
@@ -49,24 +49,8 @@ function Rows({ row, o }: { row: CatalogAbility; o: AbilityViewActs }) {
       <PropRow icon={CircleDot} name="状態" propKey="state">
         <StateBadge of={row.state} />
       </PropRow>
-      <PropRow icon={GitBranch} name="版" propKey="version">
-        <Inline>
-          {row.version}
-          {row.pending ? <Badge tone="neutral">{`${row.pending} の下書き`}</Badge> : null}
-        </Inline>
-      </PropRow>
-      <PropRow icon={Layers} name="配るプラン" propKey="plans">
-        <KSelect
-          multiple
-          label="配るプラン"
-          labelHidden
-          name="ability-plans"
-          size="row"
-          options={o.plans.map((d) => plainOption(d.key, d.name))}
-          value={row.plans}
-          onChange={(v) => o.onEdit?.({ plans: o.plans.map((d) => d.key).filter((k) => v.includes(k)) })}
-        />
-      </PropRow>
+      <VersionRow version={row.version} pending={row.pending} />
+      <PlansRow name="ability-plans" plans={o.plans} value={row.plans} onChange={(plans) => o.onEdit?.({ plans })} />
       <PropRow icon={Send} name="外に出るか" propKey="out">
         <KSelect
           label="外に出るか"
@@ -159,10 +143,6 @@ export function abilityView(row: CatalogAbility, o: AbilityViewActs): ItemView {
       { key: "sent", label: "配った先", body: <Facts items={sent} /> },
     ],
     acts: <Acts row={row} o={o} />,
-    onTitle: (name) => {
-      const error = o.nameError(name);
-      if (!error && name !== row.name) o.onEdit?.({ name });
-      return error;
-    },
+    onTitle: renameWith(row.name, o.nameError, (name) => o.onEdit?.({ name })),
   };
 }
