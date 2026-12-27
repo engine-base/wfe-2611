@@ -1,5 +1,5 @@
 "use client";
-// まだ無い画面 33 個の下絵の描き手（K-2000）：画面の SCREEN（features/V2/<画面>/mock.tsx）の状態を外枠に載せるだけ。
+// まだ無い画面 32 個の下絵の描き手（K-2000）：画面の SCREEN（features/V2/<画面>/mock.tsx）の状態を外枠に載せるだけ。
 import type { Theme } from "@/lib/theme";
 import { Frame } from "./frame";
 import { SCREENS } from "./registry";

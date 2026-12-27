@@ -6,7 +6,7 @@ export const MODEL: CompanyModelViewProps = {
   core: {
     version: "会社モデル · 第 4 版 · 12/10",
     title: "ENGINE BASE の定義",
-    note: "目標・台帳・くり返すチケット・スキル・組織・ルール・記憶を、1 つの定義として持っています。画面も AI も自動実行も、この定義を読んで動きます。",
+    note: "目標・台帳・くり返すチケット・スキル・組織・決まり・記憶を、1 つの定義として持っています。画面も AI も自動実行も、この定義を読んで動きます。",
   },
   recent: {
     aiName: "高本のAI",
@@ -18,7 +18,7 @@ export const MODEL: CompanyModelViewProps = {
       id: "staff",
       icon: "staff",
       title: "1 人ずつのAI",
-      note: "くり返すチケット・ルール・記憶を読み、スキルを使って動く",
+      note: "くり返すチケット・ナレッジの決まり・記憶を読み、スキルを使って動く",
     },
     { id: "auto", icon: "auto", title: "自動実行", note: "毎朝 6:00 ／ 6:30 ／ 納品のとき" },
   ],
@@ -108,18 +108,18 @@ export const MODEL: CompanyModelViewProps = {
     {
       id: "rule",
       icon: "rule",
-      title: "ルール",
-      count: "8 件",
-      href: "/policies",
+      title: "決まり（ナレッジ）",
+      count: "4 ページ",
+      href: "/knowledge",
       viz: {
         kind: "items",
         rows: [
-          { title: "銀行はブラウザで触らない", badge: { label: "運営", tone: "danger" } },
-          { title: "外に出るものは承認が要る", badge: { label: "会社", tone: "warning" } },
-          { title: "初回は値引きしない", badge: { label: "個人", tone: "neutral" } },
+          { title: "外に出るものは承認を通す", badge: { label: "会社", tone: "warning" } },
+          { title: "見積は税込を先に書く", badge: { label: "グループ", tone: "neutral" } },
+          { title: "初回は値引きしない", badge: { label: "自分", tone: "neutral" } },
         ],
       },
-      foot: "運営 4（変えられない）· 会社 3 · 個人 1",
+      foot: "ナレッジに書く（会社 2 · グループ 1 · 自分 1）· 確実に止める物は運営のフック",
     },
     {
       id: "memory",

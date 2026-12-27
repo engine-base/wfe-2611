@@ -136,7 +136,7 @@ const TEMPLATE_COLUMNS: ListColumn<TemplateRow>[] = [
 
 function Viz({ part }: { part: ModelPart }) {
   const v = part.viz;
-  // 行の頭の印：その箱の印（スキル・ルール）を各行にも出す（印の場所だけ空いて、字が右にずれて見える形にしない）
+  // 行の頭の印：その箱の印（スキル・決まり）を各行にも出す（印の場所だけ空いて、字が右にずれて見える形にしない）
   const Icon = ICONS[part.icon];
   if (v.kind === "meters")
     return (
@@ -237,7 +237,7 @@ export function CompanyModelView(p: CompanyModelViewProps) {
       title="会社モデル"
       sub={
         p.empty
-          ? "目標・台帳・くり返すチケット・組織・ルール・記憶が、1 つの定義として今どうなっているかを見ます"
+          ? "目標・台帳・くり返すチケット・組織・決まり・記憶が、1 つの定義として今どうなっているかを見ます"
           : `会社の定義が今どうなっているかを見て、中身ごとの画面へ進みます · ${p.core.version}`
       }
     />

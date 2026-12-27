@@ -1,13 +1,14 @@
-// K-2000「まだ無い画面 33 個の下絵の土台」と K-2001〜K-2012（画面 3 つずつ・K-2005 と K-2006 と K-2007 だけ 2 つ）の試験（実 Chrome と、ファイルを読む試験・実装より先に積む）。
+// K-2000「まだ無い画面 32 個の下絵の土台」と K-2001〜K-2012（画面 3 つずつ・K-2005 と K-2006 だけ 2 つ・K-2007 は 1 つ）の試験（実 Chrome と、ファイルを読む試験・実装より先に積む）。
 //   的：開発用の置き場 /dev/mock/v2（索引）と /dev/mock/v2/v2-<画面>（?state=<状態>）。下絵は本番と同じ部品（components/k・features/V2/<画面>/views.tsx）に
 //   仮の値を渡したもの（別の HTML でなく本物と同じ React・決める人 2026-12-26 0:53）。本人の OK が出た画面から、同じ views を本物の道につなぐ。
-//   見ること：33 個が全部描ける・幅 375／768／1440 で横のはみ出し 0・部品は見た目だけ（口を呼ばない・生の値を書かない）。
+//   見ること：32 個が全部描ける・幅 375／768／1440 で横のはみ出し 0・部品は見た目だけ（口を呼ばない・生の値を書かない）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 //   2026-12-27 決める人：持ち出す機能は作らない（「全部なしで」）。画面 export を範囲から外した：36 個 → 35 個・K-2005 は import と account-close の 2 つ。
 //   2026-12-27 決める人：別の AI社員は置かない。運営が管理するスキルを自分の AI で使う形にする。v2-ai-staff・v2-ai-staff-detail を外し v2-skills を足した：35 個 → 34 個・K-2006 は skills と clone-thread の 2 つ。
 //   2026-12-27 決める人：「覚え直させる」（v2-automation-repair）はユーザーの側に作らない（スキルは運営が管理し、止まった時に直すのは運営）。34 個 → 33 個・K-2007 は duties と policies の 2 つ。
 //   2026-12-27 決める人：担当業務（v2-duties）の画面は作らない（決まった時に回す仕事は、くり返すチケットとしてチケットの側に置き、自分のAI がスキルで実行する）。v2-duties を外し v2-ticket-repeat「チケット（くり返し）」を足した：33 個のまま・K-2007 は ticket-repeat と policies の 2 つ。
-//     flow.json は書き換えない決まりなので、画面 ai-staff・ai-staff-detail・automation-repair・duties は「作らないと決めた画面」、flow.json にまだ無い skills・ticket-repeat は「足した画面」として突き合わせる
+//   2026-12-27 決める人：「会社のルール」（v2-policies）の画面はユーザーの側に作らない（言葉で書いたルールは守られる保証が無い。やり方・決まりの文はナレッジに書き、確実に止める物は運営がフックをかける）。33 個 → 32 個・K-2007 は ticket-repeat の 1 つ。
+//     flow.json は書き換えない決まりなので、画面 policies・ai-staff・ai-staff-detail・automation-repair・duties は「作らないと決めた画面」、flow.json にまだ無い skills・ticket-repeat は「足した画面」として突き合わせる
 //     見る中身（全部描ける・はみ出し 0・部品は見た目だけ）は前のまま
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -28,7 +29,7 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-2004": ["records", "record-detail", "ledger-def"],
   "K-2005": ["import", "account-close"],
   "K-2006": ["skills", "clone-thread"],
-  "K-2007": ["ticket-repeat", "policies"],
+  "K-2007": ["ticket-repeat"],
   "K-2008": ["rules", "work-types", "layers"],
   "K-2009": ["services", "llm-routes", "app-setup"],
   "K-2010": ["security-brief", "disclosure", "billing-setup"],
@@ -36,10 +37,10 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-2012": ["ops-services", "ops-disclosure", "ops-llm"],
 };
 const ALL = Object.values(LEAVES).flat();
-/** 葉が作る画面の数：3 つずつ。K-2005 は 2 つ（持ち出す画面を作らない）・K-2006 も 2 つ（人とは別の AI の担い手の 2 画面を作らず、スキルの画面を足した）・K-2007 も 2 つ（覚え直させる画面をユーザーの側に作らない。担当業務の画面は作らず、チケット（くり返し）の画面を足した） */
-const leafSize = (leaf: string): number => (["K-2005", "K-2006", "K-2007"].includes(leaf) ? 2 : 3);
-/** 作らないと決めた画面（flow.json には残るが、下絵にも本物の道にも置かない）：export＝持ち出す・ai-staff と ai-staff-detail＝人とは別の AI の担い手・automation-repair＝覚え直させる（止まったスキルを直すのは運営）・duties＝担当業務（くり返すチケットとしてチケットの側に置く）（決める人 2026-12-27） */
-const DROPPED: readonly string[] = ["export", "ai-staff", "ai-staff-detail", "automation-repair", "duties"];
+/** 葉が作る画面の数：3 つずつ。K-2005 は 2 つ（持ち出す画面を作らない）・K-2006 も 2 つ（人とは別の AI の担い手の 2 画面を作らず、スキルの画面を足した）・K-2007 は 1 つ（覚え直させる画面と会社のルールの画面をユーザーの側に作らない。担当業務の画面は作らず、チケット（くり返し）の画面を足した） */
+const leafSize = (leaf: string): number => (leaf === "K-2007" ? 1 : ["K-2005", "K-2006"].includes(leaf) ? 2 : 3);
+/** 作らないと決めた画面（flow.json には残るが、下絵にも本物の道にも置かない）：export＝持ち出す・ai-staff と ai-staff-detail＝人とは別の AI の担い手・automation-repair＝覚え直させる（止まったスキルを直すのは運営）・duties＝担当業務（くり返すチケットとしてチケットの側に置く）・policies＝会社のルール（やり方・決まりの文はナレッジ、確実に止める物は運営のフック）（決める人 2026-12-27） */
+const DROPPED: readonly string[] = ["export", "ai-staff", "ai-staff-detail", "automation-repair", "duties", "policies"];
 /** 足した画面（flow.json にはまだ無いが、下絵に置く）：skills＝運営が管理するスキルを自分のAI で使う・ticket-repeat＝くり返すチケット（決める人 2026-12-27） */
 const ADDED: readonly string[] = ["skills", "ticket-repeat"];
 
@@ -87,9 +88,9 @@ async function statePaths(page: Page, screen: string): Promise<string[]> {
 
 // ---- ファイルの突き合わせ（ブラウザ不要） ----
 
-test("K2000-MK-001 状態の並びは 33 行で、まだ無い画面 33 個の id とちょうど同じ・持ち主は K-2001〜K-2012 に 3 つずつ（K-2005 と K-2006 と K-2007 だけ 2 つ）・画面ごとに features/V2/<画面>/mock.tsx が在る", () => {
+test("K2000-MK-001 状態の並びは 32 行で、まだ無い画面 32 個の id とちょうど同じ・持ち主は K-2001〜K-2012 に 3 つずつ（K-2005 と K-2006 だけ 2 つ・K-2007 は 1 つ）・画面ごとに features/V2/<画面>/mock.tsx が在る", () => {
   const es = mockEntries();
-  expect(es.length).toBe(33);
+  expect(es.length).toBe(32);
   expect(es.map((e) => e.id)).toEqual(es.map((e) => `v2-${e.screen}`));
   expect([...es.map((e) => e.screen)].sort()).toEqual([...ALL].sort());
   expect(
@@ -105,7 +106,7 @@ test("K2000-MK-001 状態の並びは 33 行で、まだ無い画面 33 個の i
   expect(missing, `features/V2 に中身が無い画面：${missing.join("・")}`).toEqual([]);
 });
 
-test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作った道で、33 個の本物の道はまだ無い", () => {
+test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作った道で、32 個の本物の道はまだ無い", () => {
   expect(isBuilt("/dev/mock/v2")).toBe(true);
   expect(isBuilt("/dev/mock/v2/v2-today")).toBe(true);
   const built = mockEntries()
@@ -116,7 +117,7 @@ test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作�
 
 test("K2000-MK-004 部品は見た目だけ：features/V2 の .tsx は口を呼ばない（fetch・lib/api・useRouter・lib/auth・useQuery）・生の色や大きさを書かない（style=・#色・px）", () => {
   const files = walk(V2, [".tsx", ".ts"]);
-  expect(files.length, "部品のファイルが 99 に満たない（33 画面 × views・sample・mock）").toBeGreaterThanOrEqual(99);
+  expect(files.length, "部品のファイルが 96 に満たない（32 画面 × views・sample・mock）").toBeGreaterThanOrEqual(96);
   const bad: string[] = [];
   for (const f of files) {
     const src = readFileSync(f, "utf8")
@@ -131,10 +132,10 @@ test("K2000-MK-004 部品は見た目だけ：features/V2 の .tsx は口を呼�
 
 // ---- 実 Chrome ----
 
-test("K2000-MK-002 索引 /dev/mock/v2 に 33 個の画面の入口（最初の状態）が全部出る", async ({ page }) => {
+test("K2000-MK-002 索引 /dev/mock/v2 に 32 個の画面の入口（最初の状態）が全部出る", async ({ page }) => {
   await guard(page);
   await page.goto("/dev/mock/v2");
-  await expect(page.locator("a[data-entry]")).toHaveCount(33);
+  await expect(page.locator("a[data-entry]")).toHaveCount(32);
   const hrefs = await page.locator("a[data-entry]").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
   expect([...hrefs].sort()).toEqual(ALL.map((s) => `/dev/mock/v2/v2-${s}`).sort());
 });
