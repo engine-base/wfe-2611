@@ -238,7 +238,7 @@ export function SkillFolderView(p: SkillFolderViewProps) {
   );
 }
 
-const NO_RUN = "下絵では実行しないので、結果は出ません";
+const NO_RUN = "結果がありません";
 
 /** 頼み方の例で試した結果：スキルあり・なしの比べ。いまの中身で試していなければ、例と「試す」だけを出す */
 export function SkillTries({ folder, onTry }: { folder: SkillFolder; onTry?: (() => void) | undefined }) {
@@ -269,7 +269,7 @@ export function SkillTries({ folder, onTry }: { folder: SkillFolder; onTry?: (()
   }
   return (
     <Stack gap="sm">
-      <Note>{`頼み方の例 ${folder.tries.length} 個を、スキルあり・なしで実行して比べた結果です（下絵では見本の結果）。`}</Note>
+      <Note>{`頼み方の例 ${folder.tries.length} 個を、スキルあり・なしで実行して比べた結果です。`}</Note>
       {folder.tries.map((t, i) => (
         <DetailSection key={`${i}-${t.ask}`} title={`${i + 1}. ${t.ask}`}>
           <Facts

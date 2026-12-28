@@ -23,7 +23,7 @@ export interface TemplateOut {
 }
 
 const NOT_MADE =
-  "下絵では作りません（日本語の字を埋めたファイルを、その場では作れないため）。本物では、同じデザインからサーバーで作ります。いまは HTML で取り出して、ブラウザの印刷から PDF にできます。";
+  "この形式では、まだ取り出せません（日本語の字を埋めたファイルを、その場では作れないため）。HTML で取り出して、ブラウザの印刷から PDF にできます。";
 
 const OUT: Record<TemplateOutKey, TemplateOut> = {
   pdf: { key: "pdf", label: "PDF", ext: ".pdf", real: false, why: NOT_MADE },
