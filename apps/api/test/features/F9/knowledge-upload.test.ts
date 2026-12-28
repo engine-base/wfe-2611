@@ -1,7 +1,11 @@
 // K-2034「ナレッジのアップロード」の口の試験（本物の Postgres・本物の口の入口・試験だけの置き場）。行 ID は 11_tickets/K-2034.md の表と 1 対 1。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
 import { createHash, randomUUID } from "node:crypto";
+import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { HookArgs } from "../../../src/contract/deps.js";
+import { createSubmitKnowledgeUploadResult } from "../../../src/features/F9/knowledge-upload/result.js";
+import { createGetKnowledgeUploadRules } from "../../../src/features/F9/knowledge-upload/rules.js";
 import type { World } from "../F12/inquiry.harness.js";
 import { startKit, UPLOADS, type Begun, type Kit } from "./knowledge-upload.kit.js";
 
@@ -227,7 +231,7 @@ describe("K-2034 PC が返す", () => {
     expect("upload" in (await k.page(w.asker, id))).toBe(false);
   });
 
-  it("K2034-API-011 DB が落ちると、求める口は 503 E-PAGE-003 で行を残さない", async () => {
+  it("K2034-API-011 DB が落ちると、求める口は 503 E-PAGE-003 で行を残さない。決まりを読む口と PC が結果を返す口も 503 E-PAGE-003", async () => {
     const fix = await k.t.breakWrites("knowledge_uploads", { tenant_id: w.tenantId });
     try {
       const r = await k.start(w.asker, { size: 3 * MB });
@@ -235,6 +239,20 @@ describe("K-2034 PC が返す", () => {
       expect(await code(r)).toBe("E-PAGE-003");
     } finally {
       await fix();
+    }
+    // 残りの 2 つは、つなげない DB を渡して振る舞いを直に呼ぶ
+    const down = () => Promise.reject(new Error("つなげない"));
+    const pool = { connect: down, query: down } as unknown as pg.Pool;
+    const ctx = { tenantId: w.tenantId, userId: w.asker.id, role: "member", sessionId: randomUUID() };
+    const c = { req: { json: () => Promise.resolve({ failed: "読めませんでした" }) } };
+    const args = { ctx, id: randomUUID(), c } as unknown as HookArgs;
+    const objects = { delete: () => Promise.reject(new Error("置き場には触らない")) };
+    for (const r of [
+      await createGetKnowledgeUploadRules(pool)(args),
+      await createSubmitKnowledgeUploadResult({ appPool: pool, objects })(args),
+    ]) {
+      expect(r.status).toBe(503);
+      expect(r.body).toMatchObject({ code: "E-PAGE-003" });
     }
   });
 });

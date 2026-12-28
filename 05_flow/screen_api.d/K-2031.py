@@ -41,6 +41,13 @@ RESPONSES = {
 # 表の列 last_seen_at は null 可だが、DB の関数 app.app_device_row が coalesce(last_seen_at, created_at) で返す
 NOT_NULL_ANSWERS = {
     "listMyAppDevices.last_seen_at": "DB の関数 app.app_device_row が coalesce(last_seen_at, created_at) で返し、null にはしない（push_devices.last_seen_at は null 可）",
+    "listMyAppDevices.install_id": "一覧の関数 app.app_devices が install_id の在る行だけを返す（where d.install_id is not null）",
+    "listMyAppDevices.device_label": "install_id の在る行は putMyAppDevice だけが作り、device_label は必須の入力（1〜60 字）",
+    "listMyAppDevices.permission_at": "DB の関数 app.app_device_row が coalesce(permission_at, created_at) で返し、null にはしない",
+    "putMyAppDevice.install_id": "道の :install_id（uuid）をそのまま書いた行を返すので、null にはならない",
+    "putMyAppDevice.device_label": "必須の入力（1〜60 字）を書いた行を返すので、null にはならない",
+    "putMyAppDevice.permission_at": "DB の関数 app.app_device_row が coalesce(permission_at, created_at) で返し、null にはしない",
+    "askMyAppDevicePermission.asked_at": "たずねた時刻を now() で書いた行の値だけを返すので、null にはならない",
     "putMyAppDevice.last_seen_at": "届けた時に last_seen_at を now() にして、同じ関数 app.app_device_row の形で返す。null にはしない（push_devices.last_seen_at は null 可）",
 }
 # 届ける・たずねるは新しい物を作った答えにしない（同じ端末の行を直すだけの時も同じ 200）

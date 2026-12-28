@@ -125,6 +125,7 @@ export const BUILT_ROUTES: readonly string[] = [
   "/onboard/testrun",
   "/ops",
   "/ops/[...rest]",
+  "/ops/audit",
   "/ops/billing",
   "/ops/billing/template",
   "/ops/disclosure",

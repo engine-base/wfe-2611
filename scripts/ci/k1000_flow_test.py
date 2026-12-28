@@ -27,7 +27,7 @@ USER_APIS = [
     "listWorkspacePlans", "changePlan",
 ]
 WORK_TYPE_APIS = ["getOpsWorkType", "getWorkTypeUpload", "listOpsWorkTypes", "releaseOpsWorkType", "rollbackOpsWorkType", "uploadWorkTypePackage"]
-R6_NAV = ["ops-home", "ops-tenant", "ops-support", "ops-notices", "ops-billing", "ops-skills", "ops-plans", "ops-llm", "ops-disclosure", "ops-team"]
+R6_NAV = ["ops-home", "ops-tenant", "ops-support", "ops-notices", "ops-billing", "ops-skills", "ops-plans", "ops-audit", "ops-llm", "ops-disclosure", "ops-team"]
 GONE = "業務の型"
 
 

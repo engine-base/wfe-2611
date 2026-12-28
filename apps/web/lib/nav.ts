@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:e42ebf0422f54fbe
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:ead5ee5fecc28cbf
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -132,6 +132,7 @@ export const NAV: NavData = {
         "ops-billing",
         "ops-skills",
         "ops-plans",
+        "ops-audit",
         "ops-llm",
         "ops-disclosure",
         "ops-team"
@@ -270,6 +271,7 @@ export const NAV: NavData = {
       "ops-billing",
       "ops-skills",
       "ops-plans",
+      "ops-audit",
       "ops-llm",
       "ops-disclosure",
       "ops-team"
@@ -1376,16 +1378,16 @@ export const NAV: NavData = {
     },
     "ops-audit": {
       "id": "ops-audit",
-      "name": "運営：運営の証跡",
+      "name": "運営：運営の記録",
       "route": "/ops/audit",
       "needsLogin": true,
       "hasShell": true,
       "roles": [
         "R6"
       ],
-      "purpose": "運営全体の証跡（誰が・どの会社に・何をしたか）とセキュリティの出来事を横断で見て、運営メンバーの権限を決める。会社ごとの証跡は会社の詳細にもある",
-      "primaryAction": "書き出す",
-      "release": "v2"
+      "purpose": "全部のワークスペースをまたいで、運営の誰が・どこに・何をしたかと、セキュリティの出来事と、運営の人のできることを見る。読むだけで消せない。1 社の分は会社の詳細の「記録」にもある",
+      "primaryAction": "ワークスペースの記録を開く",
+      "release": "v1"
     },
     "member-detail": {
       "id": "member-detail",

@@ -121,7 +121,8 @@
     "F11",
     "F3",
     "F5",
-    "F7"
+    "F7",
+    "F9"
    ],
    "reads": [],
    "boundary": true,
@@ -129,15 +130,23 @@
     "F11→F3",
     "F11→F5",
     "F11→F7",
+    "F11→F9",
     "F3→F11",
     "F3→F5",
     "F3→F7",
+    "F3→F9",
     "F5→F11",
     "F5→F3",
     "F5→F7",
+    "F5→F9",
     "F7→F11",
     "F7→F3",
-    "F7→F5"
+    "F7→F5",
+    "F7→F9",
+    "F9→F11",
+    "F9→F3",
+    "F9→F5",
+    "F9→F7"
    ]
   },
   "bridge_pairing_codes": {
@@ -294,6 +303,22 @@
    "lines": []
   },
   "knowledge_shares": {
+   "writes": [
+    "F9"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "knowledge_upload_settings": {
+   "writes": [],
+   "reads": [
+    "F9"
+   ],
+   "boundary": false,
+   "lines": []
+  },
+  "knowledge_uploads": {
    "writes": [
     "F9"
    ],
