@@ -94,7 +94,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "resendOpsVerification", "sendWorkspaceNotice", "openPeek", "changeOpsWorkspacePlan", "ackOpsPwned",
         "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd", "listOpsAudit",
         "getOpsCatalog", "createOpsCatalogItem", "updateOpsCatalogItem", "releaseOpsCatalogItem", "switchOpsCatalogItem",
-        "saveOpsCatalogTags",
+        "saveOpsCatalogTags", "chargeOpsCardInvoices",
     ),
     "ログイン・認証（範囲の外。MCP は OAuth で入る）": (
         "getInvitation", "acceptInvitation", "requestInvitationResend", "confirmInvitationJoin", "startOpsSetup",
@@ -128,6 +128,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     ),
     "請求・支払い（範囲の外）": (
         "downloadInvoicePdf", "getBilling", "updateBillingContact", "changePlan", "listWorkspacePlans",
+        "startCardSetup", "saveCard", "removeCard",   # カードは画面の中の欄で人が入れる（K-2043）
     ),
     "AI との連携（自分の ChatGPT のアカウントを画面でつなぐ・外す）。ブラウザで本人が許す流れで、Claude から動かす用が無い（K-1951）": (
         "getMyAiLinks", "startChatgptLink", "finishChatgptLink", "removeChatgptLink",

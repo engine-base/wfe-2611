@@ -1,0 +1,123 @@
+{
+ "ops": {
+  "startCardSetup": {
+   "file": "apps/api/test/features/F12/billing-card.test.ts",
+   "reason": "決済の会社の答えとカードの登録の進みで結末が変わる。生成の試験の種では作れない（K-2043）",
+   "covers": {
+    "test_post_workspace_payment_method_card_setup_ok": "K2043-API-002",
+    "test_post_workspace_payment_method_card_setup_shape": "K2043-API-002",
+    "test_post_workspace_payment_method_card_setup_rejected_401": "K2043-API-005",
+    "test_post_workspace_payment_method_card_setup_rejected_403": "K2043-API-005",
+    "test_post_workspace_payment_method_card_setup_conflict": "K2043-API-001",
+    "test_post_workspace_payment_method_card_setup_upstream_failed": "K2043-API-006",
+    "test_post_workspace_payment_method_card_setup_session_unresolved": "K2043-API-007",
+    "test_post_workspace_payment_method_card_setup_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_workspace_payment_method_card_setup_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_workspace_payment_method_card_setup_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    }
+   },
+   "na": {
+    "test_post_workspace_payment_method_card_setup_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
+    "test_post_workspace_payment_method_card_setup_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_workspace_payment_method_card_setup_rejected_422": "欄を持たない空の形の口。知らない欄の 422 は入口の共通の確かめ（契約の strict・K-144）で、口ごとに見ない"
+   }
+  },
+  "saveCard": {
+   "file": "apps/api/test/features/F12/billing-card.test.ts",
+   "reason": "決済の会社の答えとカードの登録の進みで結末が変わる。生成の試験の種では作れない（K-2043）",
+   "covers": {
+    "test_put_workspace_payment_method_card_ok": "K2043-API-003",
+    "test_put_workspace_payment_method_card_shape": "K2043-API-003",
+    "test_put_workspace_payment_method_card_rejected_401": "K2043-API-005",
+    "test_put_workspace_payment_method_card_rejected_403": "K2043-API-005",
+    "test_put_workspace_payment_method_card_rejected_403_2": "K2043-API-005",
+    "test_put_workspace_payment_method_card_rejected_422": "K2043-API-004",
+    "test_put_workspace_payment_method_card_rejected_422_2": "K2043-API-004",
+    "test_put_workspace_payment_method_card_not_found": "K2043-API-004",
+    "test_put_workspace_payment_method_card_conflict": "K2043-API-001",
+    "test_put_workspace_payment_method_card_upstream_failed": "K2043-API-006",
+    "test_put_workspace_payment_method_card_session_unresolved": "K2043-API-007",
+    "test_put_workspace_payment_method_card_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_workspace_payment_method_card_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_workspace_payment_method_card_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    }
+   },
+   "na": {
+    "test_put_workspace_payment_method_card_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
+    "test_put_workspace_payment_method_card_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "removeCard": {
+   "file": "apps/api/test/features/F12/billing-card.test.ts",
+   "reason": "決済の会社の答えとカードの登録の進みで結末が変わる。生成の試験の種では作れない（K-2043）",
+   "covers": {
+    "test_delete_workspace_payment_method_card_ok": "K2043-API-008",
+    "test_delete_workspace_payment_method_card_shape": "K2043-API-008",
+    "test_delete_workspace_payment_method_card_rejected_401": "K2043-API-005",
+    "test_delete_workspace_payment_method_card_rejected_403": "K2043-API-005",
+    "test_delete_workspace_payment_method_card_rejected_403_2": "K2043-API-005",
+    "test_delete_workspace_payment_method_card_conflict": "K2043-API-009",
+    "test_delete_workspace_payment_method_card_upstream_failed": "K2043-API-006",
+    "test_delete_workspace_payment_method_card_session_unresolved": "K2043-API-007",
+    "test_delete_workspace_payment_method_card_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_delete_workspace_payment_method_card_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    }
+   },
+   "na": {
+    "test_delete_workspace_payment_method_card_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
+    "test_delete_workspace_payment_method_card_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "chargeOpsCardInvoices": {
+   "file": "apps/api/test/features/F12/billing-card.test.ts",
+   "reason": "待っている請求書とカードの登録、決済の会社の答えで数が変わる。生成の試験の種では作れない（K-2043）",
+   "covers": {
+    "test_post_ops_invoices_card_charges_ok": "K2043-OPS-001",
+    "test_post_ops_invoices_card_charges_shape": "K2043-OPS-001",
+    "test_post_ops_invoices_card_charges_rejected_401": "K2043-OPS-003",
+    "test_post_ops_invoices_card_charges_rejected_403": "K2043-OPS-003",
+    "test_post_ops_invoices_card_charges_not_found": "K2043-OPS-005",
+    "test_post_ops_invoices_card_charges_conflict": "K2043-API-001",
+    "test_post_ops_invoices_card_charges_session_unresolved": "K2043-OPS-007",
+    "test_post_ops_invoices_card_charges_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ops_invoices_card_charges_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_invoices_card_charges_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    }
+   },
+   "na": {
+    "test_post_ops_invoices_card_charges_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
+    "test_post_ops_invoices_card_charges_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_ops_invoices_card_charges_rejected_422": "欄を持たない空の形の口。知らない欄の 422 は入口の共通の確かめ（契約の strict・K-144）で、口ごとに見ない"
+   }
+  }
+ }
+}

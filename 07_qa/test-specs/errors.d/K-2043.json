@@ -1,0 +1,90 @@
+{
+ "errors": [
+  {
+   "id": "E-PAY-007",
+   "class": "conflict",
+   "where": {
+    "screen": "billing-setup"
+   },
+   "when": "カード払いの用意がまだ無い環境で、カードの登録・変更・引き落としをしようとした",
+   "false_when": "カード払いの設定が在る",
+   "message": "カード払いは準備中です。請求書払いを選んでください",
+   "action": "請求書払いにする",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "カード払いの設定（PAYMENT_*）が無い環境",
+    "steps": [
+     "カードの登録を始める口を直に叩く"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-202.5"
+   ]
+  },
+  {
+   "id": "E-PAY-008",
+   "class": "conflict",
+   "where": {
+    "screen": "billing-setup"
+   },
+   "when": "カードの引き落としが進んでいるか、払われた知らせがまだ届いていない間に、請求書払いへ変えようとした",
+   "false_when": "進んでいる引き落としが無い",
+   "message": "カードの引き落としが進んでいるので、いまは変えられません。終わってからもう一度お試しください",
+   "action": "少し待ってからもう一度試す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API",
+    "DB"
+   ],
+   "must_not": true,
+   "reproduce": {
+    "setup": "カード払いの会社で、引き落としを始めた請求書が在る",
+    "steps": [
+     "支払い方法を請求書払いに変える"
+    ],
+    "needs": "なし"
+   },
+   "severity": "medium",
+   "source": [
+    "D-202.6"
+   ]
+  },
+  {
+   "id": "E-BILL-008",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-billing"
+   },
+   "when": "運営が、カードで引き落とす請求書に振込の入金を記録しようとした、またはカードの入金を手で取り消そうとした",
+   "false_when": "振込で払う請求書",
+   "message": "カードで引き落とす請求書なので、入金の記録は要りません",
+   "action": "支払い方法を確かめる",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API",
+    "DB"
+   ],
+   "must_not": true,
+   "reproduce": {
+    "setup": "カード払いの会社の請求書",
+    "steps": [
+     "運営 › 請求 で、その請求書に入金を記録する（直に API）"
+    ],
+    "needs": "なし"
+   },
+   "severity": "medium",
+   "source": [
+    "D-202.6"
+   ]
+  }
+ ]
+}
