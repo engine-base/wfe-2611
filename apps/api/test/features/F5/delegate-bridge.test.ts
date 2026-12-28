@@ -213,10 +213,10 @@ describe("K-62 AI に任せる：PC が取る・様子を返す・終わる（PC
         })
       ).status,
     ).toBe(201);
-    await k.finish(pc, d.job_id, { state: "stopped", reason: "サブスクの 5 時間の枠に達しました" });
+    await k.finish(pc, d.job_id, { state: "stopped", reason: "Claude の 5 時間の枠を使い切ったので止まりました" });
     expect(await runRow(d.run_id)).toMatchObject({
       status_id: "stopped",
-      error_summary: "サブスクの 5 時間の枠に達しました",
+      error_summary: "Claude の 5 時間の枠を使い切ったので止まりました",
     });
     expect(
       await k.n("select count(*) as n from agent_usage_snapshots where member_id = $1 and window_id = 'five_hour'", [
@@ -230,7 +230,7 @@ describe("K-62 AI に任せる：PC が取る・様子を返す・終わる（PC
     expect(Number(snap[0]!.r)).toBe(resets); // 戻る時刻がそのまま残る
     expect(await k.stageOf(t)).toBe("doing");
     const v = await data<{ stopped_reason: string; status: string }>(await k.run(p, d.run_id));
-    expect(v).toMatchObject({ status: "stopped", stopped_reason: "サブスクの 5 時間の枠に達しました" });
+    expect(v).toMatchObject({ status: "stopped", stopped_reason: "Claude の 5 時間の枠を使い切ったので止まりました" });
   });
 
   it("K62-API-013 動いている × 最後の出来事から 9 分 59 秒・10 分 1 秒（確認待ちは 29 分 59 秒・30 分 1 秒）：10 分を過ぎたら silent。行は書き換えない（E-TO-005）", async () => {

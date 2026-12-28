@@ -1,6 +1,6 @@
 // K-1960 自分の AI の使った量を読む口の試験（本物の DB・偽の画面のログイン。土台 F10/me.harness.ts）。
 //   行 ID（K1960-API-…）は 11_tickets/K-1960.md の表と 1 対 1。
-//   getMyUsage  GET /me/usage → 200 { data: { five_hour, week, month, by_workspace, notify_at_percent, on_exhausted } }
+//   getMyUsage  GET /me/usage → 200 { data: { five_hour, week, month, by_workspace, notify_at_percent } }
 //     five_hour・week・month は { percent: 整数か null, resets_at: ISO か null, observed_at: ISO か null }
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
 import { describe, expect, it } from "vitest";
@@ -53,22 +53,19 @@ describe("K-1960 自分の AI の使った量を読む（getMyUsage）", () => {
     expect(d["week"]).toEqual({ percent: 41, resets_at: week.resets, observed_at: week.observed });
   });
 
-  it("K1960-API-002 形：鍵はちょうど 6 つ・値の無い人は窓が 3 つとも空・今月と内訳は元の値が無いので空・80 と wait", async () => {
+  it("K1960-API-002 形：鍵はちょうど 5 つ・値の無い人は窓が 3 つとも空・今月と内訳は元の値が無いので空・知らせるは 80", async () => {
     await h.ready();
     const w = await h.world();
     const r = await read(w.member);
     expect(r.status).toBe(200);
     const d = (await h.json(r)).data as Record<string, unknown>;
-    expect(Object.keys(d).sort()).toEqual(
-      ["by_workspace", "five_hour", "month", "notify_at_percent", "on_exhausted", "week"].sort(),
-    );
+    expect(Object.keys(d).sort()).toEqual(["by_workspace", "five_hour", "month", "notify_at_percent", "week"].sort());
     expect(d).toEqual({
       five_hour: EMPTY,
       week: EMPTY,
       month: EMPTY,
       by_workspace: [],
       notify_at_percent: 80,
-      on_exhausted: "wait",
     });
     // 値が在っても今月と内訳は空のまま（作った数を返さない）
     await snap(w.member, "five_hour", 0.5);

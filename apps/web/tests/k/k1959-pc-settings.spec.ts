@@ -27,7 +27,6 @@ async function usageApi(page: Page, at: number | null, onPatch?: (b: Patch) => v
         month: EMPTY,
         by_workspace: [],
         notify_at_percent: m.at,
-        on_exhausted: "wait",
       },
     });
   });

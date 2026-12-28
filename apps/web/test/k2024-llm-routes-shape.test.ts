@@ -185,27 +185,31 @@ describe("K-2024 AI の動かし方の字と形", () => {
         },
       }),
     );
-    expect(byok.map((r) => r.label)).toEqual(["運営マネージド", "会社の API キー（Anthropic）", "会社の API キー（Mistral）"]);
+    expect(byok.map((r) => r.label)).toEqual([
+      "運営マネージド",
+      "会社の API キー（Anthropic）",
+      "会社の API キー（Mistral）",
+    ]);
     expect(byok[1]).toMatchObject({ text: "18 万トークン", note: "参考・上限なし。費用は会社へ請求" });
     expect(byok[1]!.meter).toBeUndefined();
     expect(byok[2]!.text).toBe("2.5 万トークン");
   });
 
-  it("K2024-UT-004 forecastOf：割合と、今月の内に届く時だけ日付（日本時間の日で数える）。量 0・上限なしは出さない。届いたら片づけ前と後の文", () => {
+  it("K2024-UT-004 forecastOf：割合と、今月の内に届く時だけ日付（日本時間の日で数える）。量 0・上限なしは出さない。届いたら片づけ前も後も、止まっている文", () => {
     const a = withUsage(62 * MAN, 100 * MAN);
     expect(forecastOf(a, DEC16)).toBe(
-      "運営マネージドが 62% です。このペースなら 12/26 に上限に届きます。超えた分は同じ請求書に従量で乗ります",
+      "運営マネージドが 62% です。このペースなら 12/26 に上限に届きます。上限に届くと、運営マネージドの AI は止まります",
     );
     // 12/20 の 62% は 1 日 3.1 万 → 届くのは 33 日目＝今月の外。日付の文は出さない
-    expect(forecastOf(a, DEC20)).toBe("運営マネージドが 62% です。超えた分は同じ請求書に従量で乗ります");
+    expect(forecastOf(a, DEC20)).toBe("運営マネージドが 62% です。上限に届くと、運営マネージドの AI は止まります");
     expect(forecastOf(a, DEC16_JUST)).toContain("12/26 に上限に届きます");
     expect(forecastOf(withUsage(0, 100 * MAN), DEC16)).toBeUndefined();
     expect(forecastOf(withUsage(62 * MAN, null), DEC16)).toBeUndefined();
     expect(forecastOf(withUsage(100 * MAN, 100 * MAN), DEC16)).toBe(
-      "運営マネージドが今月の上限に届きました。続けるか、動かす道を Bridge に戻すかを選んでください",
+      "運営マネージドが今月の上限に届いたので、止まっています。使う AI を選び直してください",
     );
     expect(forecastOf(withUsage(100 * MAN, 100 * MAN, { overage_acknowledged: true }), DEC16)).toBe(
-      "運営マネージドが今月の上限に届きました。超えた分は同じ請求書に従量で乗ります",
+      "運営マネージドが今月の上限に届いたので、止まっています。使う AI を選び直してください",
     );
   });
 
@@ -227,16 +231,16 @@ describe("K-2024 AI の動かし方の字と形", () => {
     expect(two).toHaveLength(1);
     expect(two[0]!.body.startsWith("Anthropic・OpenAI のキーが無効です")).toBe(true);
     expect(two[0]!.body).not.toContain("Google");
-    expect(alertsOf({ ...BASE, keys: [invalid("anthropic", "Anthropic", true), BASE.keys[1]!, BASE.keys[2]!] })).toEqual(
-      [],
-    );
+    expect(
+      alertsOf({ ...BASE, keys: [invalid("anthropic", "Anthropic", true), BASE.keys[1]!, BASE.keys[2]!] }),
+    ).toEqual([]);
 
     const over = alertsOf(withUsage(100 * MAN, 100 * MAN));
     expect(over).toEqual([
       {
         title: OVER_TITLE,
-        body: "今月の上限（100 万トークン）に届きました。超えた分は従量で同じ請求書に乗ります。止めるなら、動かす道を Bridge に戻してください。",
-        acts: ["従量で続ける", "Bridge に戻す"],
+        body: "今月の上限（100 万トークン）に届いたので、運営マネージドの AI は止まっています。動かす道を、各自の PC の Bridge か会社の API キーに変えてください。",
+        acts: ["Bridge に戻す"],
       },
     ]);
     expect(alertsOf(withUsage(150 * MAN, 100 * MAN))).toHaveLength(1);
@@ -293,7 +297,14 @@ describe("K-2024 AI の動かし方の字と形", () => {
     // 1 桁の月と日・日本時間で日が変わる時刻
     const jan: LlmRoutesAnswer = {
       ...BASE,
-      keys: [key("anthropic", "Anthropic", { state: "valid", by: "山田 太郎", since: "2027-01-05", checked_at: "2027-01-04T15:07:00Z" })],
+      keys: [
+        key("anthropic", "Anthropic", {
+          state: "valid",
+          by: "山田 太郎",
+          since: "2027-01-05",
+          checked_at: "2027-01-04T15:07:00Z",
+        }),
+      ],
     };
     expect(keysOf(jan)[0]).toEqual({
       provider: "Anthropic",

@@ -94,7 +94,7 @@ test("K2024-UI-001 管理者が開く（下絵 default と同じ値の答え）�
   await expect(usageCard(page)).toContainText("18 万トークン");
   await expect(usageCard(page)).toContainText("参考・上限なし。費用は会社へ請求");
   await expect(usageCard(page)).toContainText("運営マネージドが 62% です");
-  await expect(usageCard(page)).toContainText("超えた分は同じ請求書に従量で乗ります");
+  await expect(usageCard(page)).toContainText("上限に届くと、運営マネージドの AI は止まります");
 
   await expect(page.locator(SEC)).not.toContainText(OVER_TITLE);
   await expect(page.locator(SEC)).not.toContainText(KEY_TITLE);
@@ -198,28 +198,34 @@ test("K2024-UI-005 運営の許可が無い答え：運営マネージドの丸�
   await expect(usageCard(page)).not.toContainText("% です");
 });
 
-test("K2024-UI-006 上限に届いた答えで「従量で続ける」：片づける口 1 回・保存の口 0 回・帯が消える・知らせ「従量で続けるにしました」", async ({
+test("K2024-UI-006 上限に届いた答え：止まっている訳の帯が出て、押す物は「Bridge に戻す」だけ（従量で続ける道は無い・K-2042）。前に片づけた会社は帯が無く、使用量の箱に止まっている字が残る", async ({
   page,
 }) => {
   const reached = used({ ...BASE, default_route: "managed" }, 100 * MAN, 100 * MAN);
   const api = await mock(page, reached);
   await openAt(page, owner.token, PATH);
   await expect(bandOf(page, OVER_TITLE)).toHaveCount(1);
-  await expect(page.locator(SEC)).toContainText("今月の上限（100 万トークン）に届きました");
+  await expect(page.locator(SEC)).toContainText(
+    "今月の上限（100 万トークン）に届いたので、運営マネージドの AI は止まっています",
+  );
   await expect(usageCard(page)).toContainText("100 万 / 100 万トークン");
-  await expect(usageCard(page)).toContainText("続けるか、動かす道を Bridge に戻すかを選んでください");
-  await bandBtn(page, "従量で続ける").click();
-  await expect.poll(() => api.acks).toBe(1);
-  await expect(toast(page)).toContainText("従量で続けるにしました");
-  await expect(bandBtn(page, "従量で続ける")).toHaveCount(0);
-  await expect(bandBtn(page, "Bridge に戻す")).toHaveCount(0);
-  // 消えるのは帯だけ。使用量の箱の見通しは、片づけた後の文に替わって残る（K2024-UT-004 と同じ字）
+  await expect(usageCard(page)).toContainText(
+    "運営マネージドが今月の上限に届いたので、止まっています。使う AI を選び直してください",
+  );
+  await expect(bandBtn(page, "Bridge に戻す")).toBeEnabled();
+  await expect(page.locator(SEC)).not.toContainText("従量");
+
+  api.get = () => ok({ ...reached, overage_acknowledged: true });
+  await page.reload();
+  await expect(usageCard(page)).toContainText(
+    "運営マネージドが今月の上限に届いたので、止まっています。使う AI を選び直してください",
+  );
   await expect(bandOf(page, OVER_TITLE)).toHaveCount(0);
-  await expect(usageCard(page)).toContainText(`${OVER_TITLE}。超えた分は同じ請求書に従量で乗ります`);
-  await expect(usageCard(page)).not.toContainText("続けるか、動かす道を Bridge に戻すかを選んでください");
+  await expect(bandBtn(page, "Bridge に戻す")).toHaveCount(0);
+  await expect(page.locator(SEC)).not.toContainText("従量");
   await expect(radio(page, "llm-default", "managed")).toBeChecked();
   expect(api.puts).toHaveLength(0);
-  await expect.poll(() => api.gets).toBe(1);
+  expect(api.acks).toBe(0);
 });
 
 test("K2024-UI-007「Bridge に戻す」（上限の帯）：保存（動かす道だけ bridge・PC が閉じているときは今のまま）→ 片づける、の順に 1 回ずつ・帯が消えて Bridge に丸。保存が 503 なら片づける口は呼ばず帯は残る", async ({

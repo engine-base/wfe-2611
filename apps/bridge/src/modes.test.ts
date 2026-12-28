@@ -71,21 +71,48 @@ describe("buildArgs", () => {
   });
 });
 
-describe("limitReason（E-LIM-010）", () => {
-  it("達した枠と戻る時刻（PC の時計）を出す。分からなければ一般の文", () => {
-    const at = new Date(2026, 8, 27, 18, 40).getTime() / 1000;
-    expect(limitReason([{ window: "five_hour", utilization: 1, resets_at: at }])).toBe(
-      "サブスクの 5 時間の枠に達しました。18:40 に戻ります。それまで自分のAI は動けません。ここで書いたことは送れます（戻ったら順に）",
+describe("limitReason・whyStopped（E-LIM-010・K-2042）", () => {
+  const now = new Date(2026, 8, 27, 15, 0);
+  const at = new Date(2026, 8, 27, 18, 40).getTime() / 1000;
+  const LOGIN = "Claude Code にログインできていません";
+  const failed = (more: Record<string, unknown>) =>
+    JSON.stringify({ type: "result", subtype: "success", is_error: true, terminal_reason: "api_error", ...more });
+
+  it("K2042-BRG-001 使い切った枠と戻る時刻だけを言う。今日でなければ日付も付ける", () => {
+    expect(limitReason({ window: "five_hour", resets_at: at }, now)).toBe(
+      "Claude の 5 時間の枠を使い切ったので止まりました。18:40 に戻ります",
     );
-    expect(limitReason([{ window: "week", utilization: 1.2, resets_at: at }])).toContain(
-      "サブスクの週の枠に達しました",
+    const later = new Date(2026, 9, 2, 9, 5).getTime() / 1000;
+    expect(limitReason({ window: "week", resets_at: later }, now)).toBe(
+      "Claude の週の枠を使い切ったので止まりました。10/2 9:05 に戻ります",
     );
-    expect(limitReason([])).toContain("上限に当たりました");
-    expect(
-      whyStopped('{"subtype":"error","error":"rate_limit"}', "", 1, [
-        { window: "five_hour", utilization: 1, resets_at: at },
-      ]),
-    ).toContain("18:40 に戻ります");
+  });
+  it("K2042-BRG-002 戻る時刻・どの枠かの値が無ければ、その分は言わない", () => {
+    expect(limitReason({ window: "week", resets_at: null }, now)).toBe("Claude の週の枠を使い切ったので止まりました");
+    expect(limitReason({ window: null, resets_at: null }, now)).toBe("Claude の枠を使い切ったので止まりました");
+  });
+  it("K2042-BRG-003 枠切れは api_error で来ても、ログインの文にしない", () => {
+    const said = whyStopped(failed({ result: "You've hit your limit" }), "", null, {
+      window: "five_hour",
+      resets_at: at,
+    });
+    expect(said).toContain("Claude の 5 時間の枠を使い切ったので止まりました");
+    expect(said).not.toContain(LOGIN);
+  });
+  it("K2042-BRG-004 ログインの失敗とはっきり分かる時は、枠の知らせが在ってもログインの文", () => {
+    const hit = { window: "five_hour" as const, resets_at: at };
+    expect(whyStopped(failed({ result: "Failed to authenticate: OAuth session expired" }), "", null, hit)).toContain(
+      LOGIN,
+    );
+    expect(whyStopped(failed({}), "", null)).toContain(LOGIN);
+  });
+  it("K2042-BRG-005 字に rate や limit が在るだけでは「使い切った」と言わない", () => {
+    for (const err of ["failed to generate output", "memory limit exceeded", "usage: claude [options]"]) {
+      const said = whyStopped("", err, 1);
+      expect(said).toContain("途中で終わりました");
+      expect(said).not.toContain("使い切った");
+    }
+    expect(whyStopped('{"subtype":"error","error":"rate_limit"}', "", 1)).not.toContain("使い切った");
   });
 });
 

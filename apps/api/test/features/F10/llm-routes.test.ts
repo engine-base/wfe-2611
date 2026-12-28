@@ -69,7 +69,7 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     });
     expect(routeOf(d, "managed")).toMatchObject({
       label: "運営マネージド",
-      note: "運営のキーで動きます。プランの上限まで含み、超えた分は同じ請求書に従量で乗ります。",
+      note: "運営のキーで動きます。プランの上限まで使えます。上限に届くと止まります。",
       selectable: false,
       reason: "not_allowed",
       needs_allow: true,
@@ -502,9 +502,10 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     ).toBe(0);
 
     // キーの表：会社の人の文脈からは読めず書けない
-    await h.f.admin.query("insert into llm_keys (tenant_id, provider_key, vault_ref) values ($1, 'anthropic', 'sec_seed')", [
-      w.tenantId,
-    ]);
+    await h.f.admin.query(
+      "insert into llm_keys (tenant_id, provider_key, vault_ref) values ($1, 'anthropic', 'sec_seed')",
+      [w.tenantId],
+    );
     expect(await k.sqlState(k.fn(w.admin, "select vault_ref from llm_keys where tenant_id = $1", [w.tenantId]))).toBe(
       "42501",
     );
@@ -517,14 +518,16 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     ).toBe("42501");
     // 台帳：読めるが書けない。確かめ先の列は読めない
     expect(await k.sqlState(k.fn(w.admin, "select key, label from llm_route_kinds"))).toBe("");
-    expect(await k.sqlState(k.fn(w.admin, "update llm_route_kinds set label = 'x' where key = 'bridge'"))).toBe("42501");
+    expect(await k.sqlState(k.fn(w.admin, "update llm_route_kinds set label = 'x' where key = 'bridge'"))).toBe(
+      "42501",
+    );
     expect(await k.sqlState(k.fn(w.admin, "select key, label from llm_providers"))).toBe("");
     expect(await k.sqlState(k.fn(w.admin, "select verify_url from llm_providers"))).toBe("42501");
     expect(await k.sqlState(k.fn(w.admin, "update llm_providers set label = 'x' where key = 'openai'"))).toBe("42501");
     // 実行の側の関数（無効にする）と運営の葉の関数（上限）は、会社の人の文脈から呼べない
-    expect(
-      await k.sqlState(k.fn(w.admin, "select app.llm_key_mark_invalid($1, $2)", [w.tenantId, "anthropic"])),
-    ).toBe("42501");
+    expect(await k.sqlState(k.fn(w.admin, "select app.llm_key_mark_invalid($1, $2)", [w.tenantId, "anthropic"]))).toBe(
+      "42501",
+    );
     expect(await k.sqlState(k.fn(w.admin, "select app.llm_limit_for($1)", [w.tenantId]))).toBe("42501");
     expect((await k.keyRows(w.tenantId))[0]!.state).toBe("valid");
 
@@ -535,7 +538,9 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
       ),
     ).toBe("23503");
     expect(
-      await k.sqlState(h.f.admin.query("update llm_routes set offline_kind_id = 'nope' where tenant_id = $1", [w.tenantId])),
+      await k.sqlState(
+        h.f.admin.query("update llm_routes set offline_kind_id = 'nope' where tenant_id = $1", [w.tenantId]),
+      ),
     ).toBe("23503");
     expect(await k.sqlState(h.f.admin.query("insert into llm_routes (tenant_id) values ($1)", [w.tenantId]))).toBe(
       "23505",

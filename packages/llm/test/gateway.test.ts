@@ -83,11 +83,30 @@ describe("関門 C3（llm.invoke）", () => {
     }
     expect(sent).toBe(0);
   });
-  it("プラン上限に達していたら denied（E-LIM-004 の文言）", async () => {
-    const g = new LlmGateway(repo, bridge(), { withinPlanLimit: async () => false });
-    const r = await g.invoke({ purpose: "p", instructions: "x" }, boss());
+  it("K2042-LLM-001 運営が払う経路は、今月の枠を使い切っていたら AI を呼ばずに denied（E-LIM-004 の文言）", async () => {
+    let sent = 0;
+    const t = bridge();
+    t.send = async () => {
+      sent++;
+      return { text: "x", completionId: "c" };
+    };
+    const g = new LlmGateway(repo, t, { withinPlanLimit: async () => false });
+    const r = await g.invoke({ purpose: "p", instructions: "x", route: "managed" }, boss());
     expect(r.status).toBe("denied");
-    expect(r.reason).toMatch(/上限/);
+    expect(r.reason).toContain("枠を使い切ったので止まりました");
+    expect(sent).toBe(0);
+  });
+  it("K2042-LLM-002 本人のサブスク（Bridge）は、上限の決まりを見ないで動く", async () => {
+    let asked = 0;
+    const g = new LlmGateway(repo, bridge(), {
+      withinPlanLimit: async () => {
+        asked++;
+        return false;
+      },
+    });
+    const r = await g.invoke({ purpose: "p", instructions: "x" }, boss());
+    expect(r.status).toBe("done");
+    expect(asked).toBe(0);
   });
   it("G-12：Bridge が切れていたら黙って待たず failed＋一手", async () => {
     const r = await new LlmGateway(repo, bridge({ connected: false })).invoke(

@@ -353,6 +353,34 @@ describe("K-1952 動かす係（runServerTalk）", () => {
     }
   });
 
+  it("K2042-API-009 本人の ChatGPT の枠を使い切った 429：訳は「ChatGPT の枠を使い切ったので止まりました」。戻る時刻は値が在る時だけ付ける（日本時間・今日でなければ日付も）。枠と書かれていない 429 は推測で言わない", async () => {
+    const w = await h.world("k2042-009");
+    await link(w.me);
+    const t = await tools();
+    const HEAD = "ChatGPT の枠を使い切ったので止まりました";
+    // 2026-12-28 15:00（日本時間）に動かす
+    const now = Date.parse("2026-12-28T06:00:00Z");
+    const at = (iso: string) => Date.parse(iso) / 1000;
+    const cases: [unknown, string][] = [
+      [{ error: { code: "insufficient_quota" } }, HEAD],
+      [{ error: { type: "usage_limit_reached", resets_at: at("2026-12-28T09:40:00Z") } }, `${HEAD}。18:40 に戻ります`],
+      [
+        { error: { type: "usage_limit_reached", resets_at: at("2026-12-30T00:05:00Z") } },
+        `${HEAD}。12/30 9:05 に戻ります`,
+      ],
+      [{ error: { type: "usage_limit_reached", resets_at: "soon" } }, HEAD],
+      [{ error: { code: "rate_limit_exceeded" } }, WHY.refused],
+    ];
+    for (const [body, why] of cases) {
+      fresh();
+      far.answers = [{ status: 429, body }];
+      const a = await queued(w);
+      await runServerTalk(t.deps, ctxOf(w.me), a.job, now);
+      expect((await jobsOf(a.conv))[0], why).toMatchObject({ state_id: "stopped", stopped_reason: why });
+      expect((await msgsOf(a.conv)).filter((m) => m.kind === "stopped").map((m) => m.body)).toEqual([why]);
+    }
+  });
+
   it("K1952-API-010 設定が無い環境（client ID が無い・答えを作る口の URL かモデルの名前が無い）：外を呼ばず、仕事は stopped で「まだ会話で使えません」の行が出る（壊れない）", async () => {
     const w = await h.world("k1952-010");
     await link(w.me);
