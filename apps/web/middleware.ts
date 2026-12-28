@@ -5,7 +5,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { WEB_ENV } from "@/lib/env";
 import { edgeEnv, proxyPlan } from "@/lib/edge-proxy";
-import { newNonce, securityHeaders } from "@/lib/security-headers";
+import { CARD_PATH, newNonce, securityHeaders } from "@/lib/security-headers";
 
 export function middleware(req: NextRequest) {
   const plan = proxyPlan(req, edgeEnv());
@@ -21,6 +21,7 @@ export function middleware(req: NextRequest) {
     apiBase: WEB_ENV.apiBase,
     dev: !WEB_ENV.isProduction,
     bridgeChannel: WEB_ENV.bridgeChannel,
+    cardFields: req.nextUrl.pathname === CARD_PATH,
   });
   const reqHeaders = new Headers(req.headers);
   reqHeaders.set("x-nonce", nonce);

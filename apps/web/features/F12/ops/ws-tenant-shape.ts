@@ -3,6 +3,7 @@
 //   字は下絵（ops-sample.ts・tenant-tabs.tsx）が正。時刻の字は日本時間（Asia/Tokyo）
 
 import { initialOf } from "../../../components/k/tone";
+import { brandText } from "../billing/payment-shape";
 
 // ---------------------------------------------------------------- 口の答えの形（使う欄だけ）
 export interface WsDetail {
@@ -272,7 +273,7 @@ export function payView(p: WsPayment | null | undefined): { label: string; text:
     ? `。引き落とせていない請求が ${p.problem.count} 件${limit ? `（${limit} まで）` : ""}。止めるかは人が決める`
     : "";
   return {
-    label: `カード ${p.card.brand} ···· ${p.card.last4}`,
+    label: `カード ${brandText(p.card.brand)} ···· ${p.card.last4}`,
     text: `請求書を出すと、登録したカードから自動で引き落とす。引き落とせると「払われた」になる${failed}`,
   };
 }

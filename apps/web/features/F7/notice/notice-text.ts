@@ -151,6 +151,7 @@ const KIND_TEXT: Record<string, TextOf> = {
   // 段 13 の請求（K-960・D-156.73・D-156.83）：決まった字（月・額・期限は params に通らないので文に出さない）。行き先は口の href（/billing）
   "billing.contact_changed": () => "請求先が変わりました",
   "billing.invoice_issued": () => "新しい請求書が届きました",
+  "billing.card_failed": () => "カードの引き落としができませんでした。支払い方法を確かめてください",
   "billing.overdue": () => "お支払いの期限を過ぎた請求書があります",
   "billing.overdue_week": () => "お支払いの期限から 1 週間たった請求書があります。このままだと止めることがあります",
   // 段 13 の止める日（K-1008・D-156.73・D-156.23）：決まった字（日付は params に通らないので文に出さない・上の帯で確かめる）。行き先は口の href（無ければ押せない行）

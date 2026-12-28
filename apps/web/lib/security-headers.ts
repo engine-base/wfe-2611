@@ -11,7 +11,17 @@ export interface HeaderOptions {
   dev: boolean;
   /** 画面が話す Bridge のチャンネル（WEB_ENV.bridgeChannel・D-191.3）。無ければ本番（口 38617 だけ）。next dev かでは決めない */
   bridgeChannel?: "prod" | "dev";
+  /** カードを入れる画面（CARD_PATH）だけ true。決済の会社の埋め込みの欄（番号は Kaname を通らない）を読み込める（K-2043・D-202） */
+  cardFields?: boolean;
 }
+
+/** カードの欄を置く、ただ 1 つの道。ほかの画面には決済の会社の先を許さない */
+export const CARD_PATH = "/billing-setup";
+const CARD_ORIGINS = {
+  script: ["https://js.stripe.com", "https://*.js.stripe.com"],
+  connect: ["https://api.stripe.com"],
+  frame: ["https://js.stripe.com", "https://*.js.stripe.com", "https://hooks.stripe.com"],
+} as const;
 
 /** Bridge のこの PC の中だけの口（apps/bridge/src/local.ts の LOCAL_PORT） */
 export const BRIDGE_LOCAL = "http://127.0.0.1:38617";
@@ -21,9 +31,16 @@ export const BRIDGE_LOCAL_DEV = "http://127.0.0.1:38618";
 export function contentSecurityPolicy(o: HeaderOptions): string {
   // 口の住所が空（画面と同じ住所・K-262）なら 'self' で足りる。空の出どころを書かない
   const api = o.apiBase ? [new URL(o.apiBase).origin] : [];
+  const card = (k: keyof typeof CARD_ORIGINS): readonly string[] => (o.cardFields ? CARD_ORIGINS[k] : []);
   const d: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", `'nonce-${o.nonce}'`, "'strict-dynamic'", ...(o.dev ? ["'unsafe-eval'"] : [])],
+    "script-src": [
+      "'self'",
+      `'nonce-${o.nonce}'`,
+      "'strict-dynamic'",
+      ...card("script"),
+      ...(o.dev ? ["'unsafe-eval'"] : []),
+    ],
     // 部品が style 属性で寸法を渡すので、style だけは inline を許す（スクリプトは許さない）
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", ...api],
@@ -34,12 +51,13 @@ export function contentSecurityPolicy(o: HeaderOptions): string {
       "'self'",
       ...api,
       BRIDGE_LOCAL,
+      ...card("connect"),
       ...(o.bridgeChannel === "dev" ? [BRIDGE_LOCAL_DEV] : []),
       ...(o.dev ? ["ws:"] : []),
     ],
     "media-src": ["'self'", "blob:", ...api],
     // Bridge を起こす（kaname-bridge:// を見えない枠で叩く・D-015.8）。ほかの枠は開かない
-    "frame-src": ["kaname-bridge:"],
+    "frame-src": ["kaname-bridge:", ...card("frame")],
     "frame-ancestors": ["'none'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
