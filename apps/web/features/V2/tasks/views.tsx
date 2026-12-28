@@ -134,7 +134,8 @@ const errOf = (errors: DialogHooks["errors"], name: string): { error?: string } 
   return e ? { error: e } : {};
 };
 
-function AddDialog({ aiName, a, h }: { aiName: string; a: TaskAddData; h: DialogHooks }) {
+/** 足す小窓（一覧の外＝まだ 1 件も無い画面からも、本体の頁がこれを開く） */
+export function TaskAddDialog({ aiName, a, h }: { aiName: string; a: TaskAddData; h: DialogHooks }) {
   const act = useTaskAct();
   const { onClose, onAdd, errors, busy = false } = h;
   const [v, setV] = useState<TaskAddValues>({
@@ -178,7 +179,12 @@ function AddDialog({ aiName, a, h }: { aiName: string; a: TaskAddData; h: Dialog
           onChange={(e) => set({ title: e.target.value })}
           {...errOf(errors, "title")}
         />
-        <TextField label="次の一手" name="next" value={v.nextMove} onChange={(e) => set({ nextMove: e.target.value })} />
+        <TextField
+          label="次の一手"
+          name="next"
+          value={v.nextMove}
+          onChange={(e) => set({ nextMove: e.target.value })}
+        />
         <RadioGroup legend="どの目標に" name="goal" value={v.goal} onValueChange={(goal) => set({ goal })}>
           {a.goals.map((g) => (
             <Radio key={g.value} value={g.value} {...(g.hint ? { description: g.hint } : {})}>
@@ -487,7 +493,7 @@ export function TasksView(p: TasksViewProps) {
           ]}
         />
       </div>
-      {p.add ? <AddDialog aiName={p.aiName} a={p.add} h={hooksOf(p)} /> : null}
+      {p.add ? <TaskAddDialog aiName={p.aiName} a={p.add} h={hooksOf(p)} /> : null}
       {p.handover ? <HandoverDialog h={p.handover} hooks={hooksOf(p)} /> : null}
     </PageBody>
   );

@@ -42,7 +42,15 @@ function Small(p: Base & { title: string; subtitle?: string; go: string; onGo: (
 
 /** 選ぶだけの小窓（丸の選び 1 組と、押す物 1 つ） */
 function ChoiceDialog(
-  p: Base & { title: string; subtitle?: string; legend: string; go: string; choices: readonly TaskChoice[]; value: string; onGo: (value: string) => void },
+  p: Base & {
+    title: string;
+    subtitle?: string;
+    legend: string;
+    go: string;
+    choices: readonly TaskChoice[];
+    value: string;
+    onGo: (value: string) => void;
+  },
 ) {
   const [value, setValue] = useState(p.value);
   return (
@@ -63,7 +71,13 @@ function ChoiceDialog(
 export function CapacityDialog(p: Base & { value: string; onGo: (value: string) => void }) {
   const [value, setValue] = useState(p.value);
   return (
-    <Small {...p} title="使える時間を変える" subtitle="今日、タスクに使える時間です" go="変える" onGo={() => p.onGo(value)}>
+    <Small
+      {...p}
+      title="使える時間を変える"
+      subtitle="今日、タスクに使える時間です"
+      go="変える"
+      onGo={() => p.onGo(value)}
+    >
       <TextField
         label="使える時間（分）"
         name="capacity"
@@ -77,21 +91,33 @@ export function CapacityDialog(p: Base & { value: string; onGo: (value: string) 
 }
 
 /** 行き先のないタスクの「目標を選ぶ」 */
-export function GoalDialog(p: Base & { target: string; choices: readonly TaskChoice[]; onGo: (value: string) => void }) {
+export function GoalDialog(
+  p: Base & { target: string; choices: readonly TaskChoice[]; onGo: (value: string) => void },
+) {
   return <ChoiceDialog {...p} title="目標を選ぶ" subtitle={p.target} legend="どの目標に" go="決める" value="" />;
 }
 
 /** 会話のまとめの、上げる候補の「上げ先を変える」 */
-export function RaiseDialog(p: Base & { target: string; choices: readonly TaskChoice[]; value: string; onGo: (value: string) => void }) {
+export function RaiseDialog(
+  p: Base & { target: string; choices: readonly TaskChoice[]; value: string; onGo: (value: string) => void },
+) {
   return <ChoiceDialog {...p} title="上げ先を変える" subtitle={p.target} legend="どのグループに" go="変える" />;
 }
 
 /** 会話のまとめの、覚えたことの「直す」 */
-export function LearnedDialog(p: Base & { title: string; note: string; onGo: (v: { title: string; note: string }) => void }) {
+export function LearnedDialog(
+  p: Base & { title: string; note: string; onGo: (v: { title: string; note: string }) => void },
+) {
   const [title, setTitle] = useState(p.title);
   const [note, setNote] = useState(p.note);
   return (
-    <Small onClose={p.onClose} {...(p.busy !== undefined ? { busy: p.busy } : {})} title="覚えたことを直す" go="直す" onGo={() => p.onGo({ title, note })}>
+    <Small
+      onClose={p.onClose}
+      {...(p.busy !== undefined ? { busy: p.busy } : {})}
+      title="覚えたことを直す"
+      go="直す"
+      onGo={() => p.onGo({ title, note })}
+    >
       <TextField
         label="覚えたこと"
         name="title"

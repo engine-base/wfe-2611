@@ -5,8 +5,9 @@ import type { ColorKey } from "@/components/k";
 import type { GanttRow, LegendStage } from "@/features/F7/gantt/views";
 import type { KanbanCardData, KanbanLaneData } from "@/features/V2/kanban";
 import type { TasksNavData } from "./nav";
-import type { ActData, TaskColData, TaskDetailData } from "./rows";
+import type { ActData, TaskDetailData } from "./rows";
 import type { TaskGroupData, TaskRowData } from "./rows";
+import { AI_COLS, DONE_COLS, SUB_COLS } from "./task-data";
 import type { TasksBoardData, TasksGanttData } from "./views";
 
 export const AI_NAME = "高本のAI";
@@ -25,26 +26,6 @@ export const LANE_TODO = TODO;
 export const LANE_DOING = DOING;
 export const LANE_DONE = DONE;
 export const LANES: readonly KanbanLaneData[] = [TODO, DOING, RUNNING, CHECKING, WAITING, REPLY, HOLD, DONE];
-
-// ---- 一覧の列（群ごと）。自分の分は担当を出さない・AI の分は担当を出す ----
-const AI_COLS: readonly TaskColData[] = [
-  { key: "number", label: "番号" },
-  { key: "title", label: "題名" },
-  { key: "stage", label: "状態" },
-  { key: "owner", label: "担当者" },
-];
-const DONE_COLS: readonly TaskColData[] = [
-  { key: "number", label: "番号" },
-  { key: "title", label: "題名" },
-  { key: "stage", label: "状態" },
-  { key: "time", label: "実績" },
-];
-const SUB_COLS: readonly TaskColData[] = [
-  { key: "number", label: "番号" },
-  { key: "title", label: "題名" },
-  { key: "stage", label: "状態" },
-  { key: "time", label: "見込み" },
-];
 
 /** 今日のタスク（親 2 件とその子・分けていない 1 件） */
 export const TODAY_ROWS: readonly TaskRowData[] = [

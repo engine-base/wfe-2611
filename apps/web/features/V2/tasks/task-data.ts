@@ -9,6 +9,7 @@ import type { CandidatesBody, TaskChild, TaskDay, TaskDayItem, TaskNotes, TaskSt
 
 export { atText, boardOf, dayTitle, digestOf, dueText, ganttOf, hmText, laneOf } from "./task-data-more";
 export { mdText, minutesText, navOf, nextDay, queueOf, screenOf } from "./task-data-more";
+export { BLOCKED_COLS, QUEUE_COLS } from "./task-data-more";
 export type { BoardWho, CandidatesBody, DigestBody, DigestItem, EveningBody, LetterBody } from "./task-data-more";
 export type { QueueCounts, QueueRow, QueueView, QueueViewKey, TaskChild, TaskDay, TaskDayItem } from "./task-data-more";
 export type { TaskNote, TaskNotes, TaskPlan, TaskQueue, TaskScreen, TaskStage } from "./task-data-more";
@@ -54,19 +55,20 @@ const WAIT_COLS: readonly TaskColData[] = [
   { key: "due", label: "期限・待ち" },
   { key: "act", label: "操作" },
 ];
-const AI_COLS: readonly TaskColData[] = [
+// 列（自分の分は担当を出さない・AI の分は担当を出す）。下絵の仮の値 sample.ts も同じ物を読む
+export const AI_COLS: readonly TaskColData[] = [
   { key: "number", label: "番号" },
   { key: "title", label: "題名" },
   { key: "stage", label: "状態" },
   { key: "owner", label: "担当者" },
 ];
-const DONE_COLS: readonly TaskColData[] = [
+export const DONE_COLS: readonly TaskColData[] = [
   { key: "number", label: "番号" },
   { key: "title", label: "題名" },
   { key: "stage", label: "状態" },
   { key: "time", label: "実績" },
 ];
-const SUB_COLS: readonly TaskColData[] = [
+export const SUB_COLS: readonly TaskColData[] = [
   { key: "number", label: "番号" },
   { key: "title", label: "題名" },
   { key: "stage", label: "状態" },
@@ -154,7 +156,14 @@ function waitGroup(d: TaskDay, ui: TaskUi, x: GroupCtx): TaskGroupData {
       ...(x.hrefOf ? { href: x.hrefOf(w.id) } : {}),
     };
   });
-  return { key: "wait", title: "承認待ち", count: rows.length, rows, cols: WAIT_COLS, link: { label: "承認待ちへ", href: "/approvals" } };
+  return {
+    key: "wait",
+    title: "承認待ち",
+    count: rows.length,
+    rows,
+    cols: WAIT_COLS,
+    link: { label: "承認待ちへ", href: "/approvals" },
+  };
 }
 function aiGroup(ui: TaskUi, x: GroupCtx): TaskGroupData {
   const name = x.aiName ?? AI_FALLBACK;
@@ -169,7 +178,14 @@ function aiGroup(ui: TaskUi, x: GroupCtx): TaskGroupData {
     ...(ui.open === a.id ? { selected: true } : {}),
     ...(x.hrefOf ? { href: x.hrefOf(a.id) } : {}),
   }));
-  return { key: "ai", title: `${name}が進めている`, count: rows.length, rows, cols: AI_COLS, link: { label: "動きを見る", href: "/ai" } };
+  return {
+    key: "ai",
+    title: `${name}が進めている`,
+    count: rows.length,
+    rows,
+    cols: AI_COLS,
+    link: { label: "動きを見る", href: "/ai" },
+  };
 }
 function eveningTag(t: TaskDayItem, ui: TaskUi, aiName: string): TagData | undefined {
   const mine = ui.moves[t.id];
@@ -184,7 +200,12 @@ export const leftOf = (d: TaskDay): TaskDayItem[] => d.items.filter((t) => !t.do
 /** 一覧の区画（朝＝候補と承認待ち／日中＝今日のタスク・承認待ち・AI が進めている・完了／夕方＝残ったもの／別の日＝その日のタスク） */
 export function groupsOf(d: TaskDay, mode: TaskMode, ui: TaskUi, x: GroupCtx): TaskGroupData[] {
   const o: RowOpts = { today: d.today, open: ui.open, ...(x.hrefOf ? { hrefOf: x.hrefOf } : {}) };
-  const group = (key: string, title: string, items: readonly TaskDayItem[], more: Partial<RowOpts> = {}): TaskGroupData => ({
+  const group = (
+    key: string,
+    title: string,
+    items: readonly TaskDayItem[],
+    more: Partial<RowOpts> = {},
+  ): TaskGroupData => ({
     key,
     title,
     count: items.length,
@@ -208,20 +229,35 @@ export function groupsOf(d: TaskDay, mode: TaskMode, ui: TaskUi, x: GroupCtx): T
     group("today", "今日のタスク", leftOf(d)),
     waitGroup(d, ui, x),
     aiGroup(ui, x),
-    { ...group("done", "完了", d.items.filter((t) => t.done)), cols: DONE_COLS },
+    {
+      ...group(
+        "done",
+        "完了",
+        d.items.filter((t) => t.done),
+      ),
+      cols: DONE_COLS,
+    },
   ];
 }
 
 // ---- 一日の流れの部品 ----
 const CAPACITY_NOTE = "見込みの合計が使える時間を超えても、確定できます。";
 const CAPACITY_ACT = "使える時間を変える";
+const MORE_CANDIDATES = "候補が多いので、先の 50 本だけ出しています。残りはチケットの一覧で見られます";
 
 /** 朝の「見込みと使える時間」：数 3 つ（見込み・使える時間・空き）と文。AI の候補の文が在ればその文と、AI が付けた押す物 */
-export function capacityOf(estimate: number, unestimated: number, capacity: number | null, ai: CandidatesBody | null): CapacityData {
+export function capacityOf(
+  estimate: number,
+  unestimated: number,
+  capacity: number | null,
+  ai: CandidatesBody | null,
+): CapacityData {
   const free = capacity === null ? null : capacity - estimate;
   const own = (): string => {
     if (free === null) return "使える時間を入れると、見込みと比べられます。";
-    return free >= 0 ? `まだ ${minutesText(free)} 空いています。` : `見込みが使える時間を ${minutesText(-free)} 超えています。`;
+    return free >= 0
+      ? `まだ ${minutesText(free)} 空いています。`
+      : `見込みが使える時間を ${minutesText(-free)} 超えています。`;
   };
   const suggest = ai?.suggest_ticket_id && ai.suggest_label ? ai.suggest_label : null;
   return {
@@ -230,7 +266,10 @@ export function capacityOf(estimate: number, unestimated: number, capacity: numb
       { label: "使える時間", value: capacity === null ? "—" : minutesText(capacity) },
       { label: "空き", value: free === null ? "—" : minutesText(Math.max(0, free)) },
     ],
-    note: unestimated > 0 ? `${CAPACITY_NOTE}見込みの無いチケットが ${unestimated} 件あります（合計に入っていません）。` : CAPACITY_NOTE,
+    note:
+      unestimated > 0
+        ? `${CAPACITY_NOTE}見込みの無いチケットが ${unestimated} 件あります（合計に入っていません）。`
+        : CAPACITY_NOTE,
     ai: ai?.text ? ai.text : own(),
     act: suggest ?? CAPACITY_ACT,
     ...(suggest ? { more: CAPACITY_ACT } : {}),
@@ -241,7 +280,9 @@ const ready = <B>(n: { state: string; body: B | null } | undefined): B | null =>
 function letterOf(n: TaskNotes | null, mode: TaskMode, aiName: string): LetterData | undefined {
   if (mode === "evening") {
     const e = ready(n?.evening);
-    return e ? { at: n?.evening.done_at ? atText(n.evening.done_at) : "", lead: e.lead, text: e.text, links: [] } : undefined;
+    return e
+      ? { at: n?.evening.done_at ? atText(n.evening.done_at) : "", lead: e.lead, text: e.text, links: [] }
+      : undefined;
   }
   const l = ready(n?.letter);
   if (!l) return undefined;
@@ -280,7 +321,9 @@ export function partsOf(d: TaskDay, n: TaskNotes | null, mode: TaskMode, ui: Tas
   const load = pickedLoad(d, ui.picked);
   return {
     ...(letter ? { letter } : {}),
-    ...(d.plan.committed_at && mode !== "morning" ? { plan: `朝の計画 ${hmText(d.plan.committed_at)} に確定${count}` } : {}),
+    ...(d.plan.committed_at && mode !== "morning"
+      ? { plan: `朝の計画 ${hmText(d.plan.committed_at)} に確定${count}` }
+      : {}),
     ...(digest ? { digest } : {}),
     ...(mode === "morning"
       ? { capacity: capacityOf(load.estimate, load.unestimated, d.plan.capacity_minutes, ready(n?.candidates)) }
@@ -289,6 +332,7 @@ export function partsOf(d: TaskDay, n: TaskNotes | null, mode: TaskMode, ui: Tas
     ...(d.plan.state === "committed" && isToday && mode === "day"
       ? { evening: { at: "", text: `${aiName}が残りの振り分け案（消す／明日へ／引き継いでもらう）を出します。` } }
       : {}),
+    ...(d.more ? { more: MORE_CANDIDATES } : {}),
   };
 }
 
@@ -327,12 +371,19 @@ const MODE_TAG: Readonly<Record<TaskMode, TagData | null>> = {
 };
 const STOPPED_TEXT = "運営が直しています。";
 
-function stateOf(t: TaskDayItem, mode: TaskMode, x: DetailCtx): Pick<TaskDetailData, "acts" | "stopped" | "hooked"> & { tag: TagData | null } {
-  const watch: readonly ActData[] = [{ label: `${x.aiName ?? AI_FALLBACK}の動きを見る`, variant: "outlined", href: "/ai" }];
+function stateOf(
+  t: TaskDayItem,
+  mode: TaskMode,
+  x: DetailCtx,
+): Pick<TaskDetailData, "acts" | "stopped" | "hooked"> & { tag: TagData | null } {
+  const watch: readonly ActData[] = [
+    { label: `${x.aiName ?? AI_FALLBACK}の動きを見る`, variant: "outlined", href: "/ai" },
+  ];
   if (t.done) return { tag: { label: "完了", tone: "success" }, acts: UNDO };
   if (x.run?.status === "stopped" && x.run.reason_kind === "ops_hook" && x.run.hook)
     return { tag: { label: "運営の決まりで待っている", tone: "warning" }, acts: watch, hooked: x.run.hook };
-  if (x.run?.status === "stopped") return { tag: { label: "止まっている", tone: "danger" }, acts: watch, stopped: STOPPED_TEXT };
+  if (x.run?.status === "stopped")
+    return { tag: { label: "止まっている", tone: "danger" }, acts: watch, stopped: STOPPED_TEXT };
   return { tag: MODE_TAG[mode], acts: ACTS[mode] };
 }
 function factsOf(t: TaskDayItem, x: DetailCtx): TaskFactData[] {
@@ -348,7 +399,11 @@ function timeMeter(t: TaskDayItem): TaskDetailData["time"] {
   if (t.estimate_minutes === null) return undefined;
   const actual = t.actual_minutes;
   const plan = `見込み ${minutesText(t.estimate_minutes)}`;
-  return { value: actual ?? 0, max: t.estimate_minutes, text: actual === null ? plan : `実 ${minutesText(actual)} / ${plan}` };
+  return {
+    value: actual ?? 0,
+    max: t.estimate_minutes,
+    text: actual === null ? plan : `実 ${minutesText(actual)} / ${plan}`,
+  };
 }
 
 /** 選んだ 1 件の中身（札・次の一手・状態と担当と期限・見込みと実績・子タスク・この件の動き・下の押す物） */
@@ -393,7 +448,17 @@ export function findItem(d: TaskDay, id: string | null): TaskDayItem | undefined
   if (hit) return hit;
   const child = all.flatMap((t) => t.children).find((c) => c.id === id);
   return child
-    ? { ...child, start_on: null, overdue: false, reason: "picked", moved: null, next_move: null, ai_pick: false, proposal: null, children: [] }
+    ? {
+        ...child,
+        start_on: null,
+        overdue: false,
+        reason: "picked",
+        moved: null,
+        next_move: null,
+        ai_pick: false,
+        proposal: null,
+        children: [],
+      }
     : undefined;
 }
 
@@ -414,7 +479,10 @@ export function approvalDetailOf(
     acts: [
       ...(w.decide_inline ? [{ label: "承認して送る", variant: "primary" as const }] : []),
       ...(w.decide_inline ? [{ label: "直してから送る", variant: "outlined" as const }] : []),
-      { label: `${x.aiName ?? AI_FALLBACK}に戻す`, variant: "ghost", href: `/approvals/${w.id}` },
+      // 戻すは理由を書く小窓を開く（頁の入れ物が受ける）。その場で決められない物は承認待ちの画面で決める
+      w.decide_inline
+        ? { label: `${x.aiName ?? AI_FALLBACK}に戻す`, variant: "ghost" as const }
+        : { label: "承認待ちで決める", variant: "ghost" as const, href: "/approvals" },
     ],
     now: "あなた · 承認待ち",
     log: [],
@@ -423,5 +491,8 @@ export function approvalDetailOf(
 
 /** 締める時の行き先：自分で選んだ行き先 → AI の案（明日へ・消す）→ ほかは明日へ */
 export function closeMovesOf(d: TaskDay, ui: TaskUi): { ticket_id: string; to: "tomorrow" | "drop" }[] {
-  return leftOf(d).map((t) => ({ ticket_id: t.id, to: ui.moves[t.id] ?? (t.proposal === "drop" ? "drop" : "tomorrow") }));
+  return leftOf(d).map((t) => ({
+    ticket_id: t.id,
+    to: ui.moves[t.id] ?? (t.proposal === "drop" ? "drop" : "tomorrow"),
+  }));
 }

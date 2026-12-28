@@ -41,6 +41,8 @@ export interface TaskDayParts {
   summary?: string;
   /** 夕方に出る整理の予告 */
   evening?: { at: string; text: string };
+  /** 候補が多くて全部は出していない時の知らせ */
+  more?: string;
 }
 
 /** 申し送り（畳んだ形）：まず何をするかの 1 行。開くと全文 */
@@ -158,10 +160,11 @@ function AfterRow({ title, text, act }: { title: string; text: string; act: stri
 
 /** 先頭の区画の表の下（流れる）：昨日の会話をまとめる・夕方の整理の予告。表の場所を取らないよう、小さい 1 行ずつ */
 export function DayAfter({ parts }: { parts: TaskDayParts }) {
-  const { digest, evening } = parts;
-  if (!digest && !evening) return null;
+  const { digest, evening, more } = parts;
+  if (!digest && !evening && !more) return null;
   return (
     <div className="k-v2task-after">
+      {more ? <Note>{more}</Note> : null}
       {digest ? <AfterRow title="昨日の会話をまとめる" text={digest} act="まとめる" /> : null}
       {evening ? <AfterRow title={`夕方 ${evening.at}`} text={evening.text} act="今すぐ整理する" /> : null}
     </div>

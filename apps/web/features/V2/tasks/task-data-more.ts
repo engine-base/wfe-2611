@@ -186,15 +186,19 @@ export function screenOf(a: { forbidden: boolean; view: string | null; setupLeft
 }
 
 // ---- 詰まっている・引き継げる仕事・行き先のないタスク ----
-export type QueueView = Pick<TasksQueueViewProps, "title" | "sub" | "rows" | "cols" | "search" | "picks" | "note" | "ai">;
-const BLOCKED_COLS: readonly TaskColData[] = [
+export type QueueView = Pick<
+  TasksQueueViewProps,
+  "title" | "sub" | "rows" | "cols" | "search" | "picks" | "note" | "ai"
+>;
+export const BLOCKED_COLS: readonly TaskColData[] = [
   { key: "title", label: "やること" },
   { key: "owner", label: "担当" },
   { key: "reason", label: "理由" },
   { key: "since", label: "いつから" },
   { key: "act", label: "一手" },
 ];
-const QUEUE_COLS: readonly TaskColData[] = [
+/** 引き継げる仕事・行き先のないタスクの列：担当を出し、行の中で操作できる */
+export const QUEUE_COLS: readonly TaskColData[] = [
   { key: "title", label: "題名" },
   { key: "owner", label: "担当" },
   { key: "due", label: "期限" },
@@ -314,7 +318,12 @@ const DIGEST_RULES: readonly DigestRule[] = [
       { label: "消す", variant: "ghost" },
     ],
   },
-  { key: "merged", title: "まとめた（前と後を残しています）", shown: ["kept"], acts: [{ label: "戻す", variant: "ghost" }] },
+  {
+    key: "merged",
+    title: "まとめた（前と後を残しています）",
+    shown: ["kept"],
+    acts: [{ label: "戻す", variant: "ghost" }],
+  },
   {
     key: "raise",
     title: "上のグループに上げる候補（送るまで上がりません）",
@@ -324,7 +333,12 @@ const DIGEST_RULES: readonly DigestRule[] = [
       { label: "送る", variant: "outlined" },
     ],
   },
-  { key: "dropped", title: "捨てた（今回だけの話）", shown: ["removed"], acts: [{ label: "拾い直す", variant: "ghost" }] },
+  {
+    key: "dropped",
+    title: "捨てた（今回だけの話）",
+    shown: ["removed"],
+    acts: [{ label: "拾い直す", variant: "ghost" }],
+  },
   { key: "upper", title: "上のグループで変わったこと", shown: ["kept", "removed", "sent"], acts: [] },
 ];
 
@@ -346,7 +360,8 @@ export function digestOf(body: DigestBody, doneAt: string | null): TasksDigestVi
 
 // ---- カンバン・ガント ----
 const BOARD_NOTE = "列は会社の状態の一覧のとおりに並びます。";
-const local = (ymd: string): Date => new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, Number(ymd.slice(8, 10)));
+const local = (ymd: string): Date =>
+  new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, Number(ymd.slice(8, 10)));
 const shift = (d: Date, days: number): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
 const slash = (d: Date): string => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
 const timeOf = (t: TaskChild): string | undefined => {
@@ -372,7 +387,15 @@ export function boardOf(d: TaskDay, stages: readonly TaskStage[], x: BoardWho): 
       number: t.number,
       title: t.title,
       href: x.hrefOf(t.id),
-      ...(due ? { due: { label: due, ...(t.overdue && !t.done ? { late: true } : {}), ...(t.due_on === d.today ? { today: true } : {}) } } : {}),
+      ...(due
+        ? {
+            due: {
+              label: due,
+              ...(t.overdue && !t.done ? { late: true } : {}),
+              ...(t.due_on === d.today ? { today: true } : {}),
+            },
+          }
+        : {}),
       owner: t.delegated_to_clone ? { id: x.aiName, name: x.aiName, ai: true } : { id: x.me, name: x.me },
       ...(kids > 0 ? { progress: { done: t.children.filter((c) => c.done).length, total: kids } } : {}),
       ...(time ? { estimate: time } : {}),
