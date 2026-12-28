@@ -1,6 +1,7 @@
 "use client";
 // 2 段階認証で入れなくなった人の問い合わせ（K-2045）の下絵：本体と同じ InboxPage・RecoveryPanel に見本の値を渡す（口は呼ばない）
 import type { ReactNode } from "react";
+import { INBOX_ROWS, type InboxRow } from "@/features/F12/ops2/ops2-sample";
 import type { TwoFactorHelp } from "@/features/F12/ops2/recovery-shape";
 import { InboxPage, type InboxThread } from "@/features/F12/ops2/views-inbox";
 import {
@@ -80,22 +81,33 @@ const threadOf = (help: TwoFactorHelp, draft: RecoveryDraft): InboxThread => ({
   unreadable: help.state === "open",
 });
 
+/** 一覧の 1 行目を、開いている問い合わせにそろえる（済んだ後は「済み」） */
+const rowsOf = (state: InboxRow["state"]): InboxRow[] =>
+  INBOX_ROWS.map((r, i) => (i === 0 ? { ...r, title: "2 段階認証で入れなくなった", state } : r));
+const page = (help: TwoFactorHelp, reason = "") => (
+  <InboxPage
+    open
+    rows={rowsOf(help.state === "open" ? "進行中" : "済み")}
+    sample={threadOf(help, { ...EMPTY_DRAFT, reason })}
+  />
+);
+
 export function recoveryMock(id: string): ReactNode {
   switch (id) {
     case "oq-2fa-ready":
-      return <InboxPage open sample={threadOf(READY, { ...EMPTY_DRAFT, reason: REASON })} />;
+      return page(READY, REASON);
     case "oq-2fa-done":
-      return <InboxPage open sample={threadOf(DONE, EMPTY_DRAFT)} />;
+      return page(DONE);
     case "oq-2fa-refused":
-      return <InboxPage open sample={threadOf(REFUSED, EMPTY_DRAFT)} />;
+      return page(REFUSED);
     case "oq-2fa-settings":
       return (
         <>
-          <InboxPage open sample={threadOf(BEFORE, EMPTY_DRAFT)} />
+          {page(BEFORE)}
           <RecoverySettingsDialog value={{ code_required: true, contact_required: true }} />
         </>
       );
     default:
-      return <InboxPage open sample={threadOf(BEFORE, EMPTY_DRAFT)} />;
+      return page(BEFORE);
   }
 }
