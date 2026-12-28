@@ -134,17 +134,24 @@ export function toView(a: MembersAnswer): MembersView {
   return { groups, scopes: a.groups.map((g) => ({ id: g.id, name: g.name })), count: a.count, answer: a };
 }
 
+const MEMBERS_QUERY = {
+  queryKey: MEMBERS_KEY,
+  retry: false,
+  refetchOnWindowFocus: false,
+  queryFn: async (): Promise<MembersView> => {
+    const r = await call("getWorkspaceMembers", { screenId: SCREEN });
+    if (!r.ok) throw Object.assign(new Error(r.code), { result: r });
+    return toView(r.data as unknown as MembersAnswer);
+  },
+};
+
 export function useMembers() {
-  return useQuery({
-    queryKey: MEMBERS_KEY,
-    retry: false,
-    refetchOnWindowFocus: false,
-    queryFn: async (): Promise<MembersView> => {
-      const r = await call("getWorkspaceMembers", { screenId: SCREEN });
-      if (!r.ok) throw Object.assign(new Error(r.code), { result: r });
-      return toView(r.data as unknown as MembersAnswer);
-    },
-  });
+  return useQuery(MEMBERS_QUERY);
+}
+
+/** もう読んだ並びの人数（手元に無ければ undefined）。見るだけで、ここからは読みに行かない（K-2036） */
+export function useKeptMemberCount(): number | undefined {
+  return useQuery({ ...MEMBERS_QUERY, enabled: false }).data?.count;
 }
 
 // ---------------------------------------------------------------- 宛てをそろえる（登録と同じ：NFKC・空白を消す・小文字）

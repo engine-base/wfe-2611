@@ -36,7 +36,7 @@ interface Place {
 const holderOf = (p: Place): Holder =>
   p.flow ? "flow" : p.detail ? "detail" : p.box ? "box" : p.panel ? "panel" : "page";
 
-/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。87 ファイル・105 か所 */
+/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。85 ファイル・103 か所 */
 const PLACES: Readonly<Record<string, Place>> = {
   "app/(ops)/ops/audit/screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading・K-2033）" },
   "app/(ops)/ops/llm/ops-llm-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
@@ -52,9 +52,7 @@ const PLACES: Readonly<Record<string, Place>> = {
   "app/(work)/settings/ledgers/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
   "app/(work)/settings/ledgers/screen.tsx": { n: 1, at: "頁の枠の中（見出しの下・K-2018）" },
   "app/(work)/settings/llm/screen.tsx": { n: 1, at: "頁の枠の中（見出しの下・K-2024）" },
-  "app/(work)/audit/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
   "app/(work)/settings/app/screen.tsx": { n: 1, at: "頁の枠 .k-page.k-me-page の中（見出しの下・K-2023）" },
-  "app/(work)/workspace/ai/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
   "app/(work)/workspace/members/groups/page.tsx": { n: 1, at: "頁の入口（置き換える間・頁の枠なし・K-2013）" },
   "components/wizard/require-setup.tsx": { n: 2, at: "頁の枠ごと（PageLoading）" },
   "features/F1/security/security-screen.tsx": { n: 2, at: "頁の枠 section.k-page の中" },

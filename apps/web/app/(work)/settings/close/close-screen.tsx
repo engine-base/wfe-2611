@@ -64,7 +64,7 @@ function useGuardedSend(run: () => Promise<DeletionOutcome>, settled: (r: Deleti
   };
 }
 
-/** 管理の枠（会社の帯・中のメニュー）。管理者と分かるまで（読み中・読めない時）は、中のメニューを出さない（K-2034） */
+/** 管理の枠（会社の帯・中のメニュー）。読み中・読めない時は known＝false：管理者と分かっている人には中のメニューを出したまま（K-2036） */
 const Admin = ({ known = true, children }: { known?: boolean; children: ReactNode }) => (
   <AdminFrame active="close" known={known}>
     <div className="k-inv-fill">{children}</div>

@@ -10,6 +10,7 @@ const ME_LABEL: Record<MeSubKey, string> = {
   profile: "プロフィール",
   login: "ログインと安全",
   ai: "つないだ AI",
+  app: "アプリと通知",
   ailink: "AI との連携",
   bridge: "PC と使った量",
   credentials: "預けたログイン情報",

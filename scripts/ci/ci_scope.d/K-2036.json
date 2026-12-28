@@ -1,0 +1,29 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/F10/ws/admin-frame.tsx",
+    "apps/web/features/F10/ws/audit-screen.tsx",
+    "apps/web/features/F10/ai/ws-ai-screen.tsx",
+    "apps/web/features/F10/ai-link/ai-link-screen.tsx",
+    "apps/web/features/F10/invite/use-members.ts",
+    "apps/web/features/F10/account/me-shell.tsx",
+    "apps/web/features/F4/create-ticket/shell-frames.ts",
+    "apps/web/components/k/me-sub.tsx",
+    "apps/web/components/wizard/require-setup.tsx",
+    "apps/web/app/(work)/audit/page.tsx",
+    "apps/web/app/(work)/workspace/ai/page.tsx",
+    "apps/web/app/(work)/account/ai-link/page.tsx",
+    "apps/web/app/(work)/settings/app/screen.tsx",
+    "apps/web/app/(work)/settings/llm/screen.tsx",
+    "apps/web/app/(work)/settings/close/close-screen.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2036-steady-nav.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2036-steady-nav.spec.ts": "道具 f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2036"
+ }
+}

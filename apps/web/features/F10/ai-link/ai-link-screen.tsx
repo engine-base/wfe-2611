@@ -6,7 +6,7 @@
 //   client ID の無い環境（available.chatgpt が偽）では、ChatGPT の行は出さない（壊さない）
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Route } from "next";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ErrorState, LoadingBody, PAGE_ERROR } from "@/components/k";
 import { MeShell } from "@/features/F10/account/me-shell";
 import { AI_SCREEN_NAME, AiLink, AiRoute, type AiId, type AiLinkItem } from "@/features/F3/connect-pc/ai-link";
@@ -43,6 +43,32 @@ export function itemsOf(v: AiLinksView, error: string | null): AiLinkItem[] {
       : // 途中の行（許す前に戻った・別のタブで始めた）も「まだ」の形で出し、もう一度始められるようにする
         { id: "chatgpt", state: "unlinked", detail: CHATGPT_DETAIL, error };
   return [claude, chatgpt];
+}
+
+function Frame({ children }: { children: ReactNode }) {
+  return (
+    <MeShell current="ailink">
+      <section className="k-page k-me-page" aria-labelledby="ai-link-page-title">
+        <header className="k-page-head">
+          <h1 id="ai-link-page-title">{AI_SCREEN_NAME}</h1>
+          <p className="k-desc">{LEAD}</p>
+        </header>
+        {children}
+      </section>
+    </MeShell>
+  );
+}
+
+/** 読み込み中の形 */
+const WAITING = (
+  <Frame>
+    <LoadingBody label={LOADING} shape="list" />
+  </Frame>
+);
+
+/** 頁の部品を読む間の仮の形（page.tsx の fallback）。読み込み中と同じ形（K-2036：前は空で、中のメニューごと消えていた） */
+export function AiLinkLoading() {
+  return WAITING;
 }
 
 export function AiLinkScreen() {
@@ -98,31 +124,23 @@ export function AiLinkScreen() {
     });
   };
 
-  const body = (() => {
-    if (load.state === "loading") return <LoadingBody label={LOADING} shape="list" />;
-    if (load.state === "error") return <ErrorState code={PAGE_ERROR.loadFailed} acts={[() => void reload()]} />;
+  if (load.state === "loading") return WAITING;
+  if (load.state === "error")
     return (
-      <>
-        <AiLink
-          items={itemsOf(load.view, error)}
-          pcReady={load.view.pcReady}
-          onLink={onLink}
-          onUnlink={onUnlink}
-          busy={busy}
-        />
-        <AiRoute />
-      </>
+      <Frame>
+        <ErrorState code={PAGE_ERROR.loadFailed} acts={[() => void reload()]} />
+      </Frame>
     );
-  })();
   return (
-    <MeShell current="ailink">
-      <section className="k-page k-me-page" aria-labelledby="ai-link-page-title">
-        <header className="k-page-head">
-          <h1 id="ai-link-page-title">{AI_SCREEN_NAME}</h1>
-          <p className="k-desc">{LEAD}</p>
-        </header>
-        {body}
-      </section>
-    </MeShell>
+    <Frame>
+      <AiLink
+        items={itemsOf(load.view, error)}
+        pcReady={load.view.pcReady}
+        onLink={onLink}
+        onUnlink={onUnlink}
+        busy={busy}
+      />
+      <AiRoute />
+    </Frame>
   );
 }

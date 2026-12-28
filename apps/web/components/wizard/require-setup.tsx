@@ -35,6 +35,9 @@ export function RequireSetup({ children, fallback }: { children: ReactNode; fall
   }, [session, loading, step, back, router]);
   // 入っていないときは何もしない。画面の RequireSession が入り直し（/login?next=…）へ送る（D-086.4）
   if (session === null) return <>{children}</>;
+  // 自分の設定の中は、段がどこでも戻さない（上の back がいつも null）。段と役の答えを待たずに描く（K-2036：待つ間、設定の中のメニューごと消えて出直していた）。
+  //   見られない役の人には、中の RequireRole が役の分かった後に理由を出す
+  if (inSettings) return <>{children}</>;
   // 段と役が分かるまで：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
   if (session === undefined || loading || step === null || roles === undefined) return fallback ?? <PageLoading />;
   // 戻している最中。中身を一瞬でも見せない。まっさらにもしない（読み込み中の形のまま次の頁へ・K-1576）

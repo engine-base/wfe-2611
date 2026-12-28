@@ -51,6 +51,8 @@ export const SHELL_FRAMES: readonly (readonly [string, ShellScreen])[] = [
   ["/tasks", "tasks"],
   ["/company-model", "company-model"],
   ["/account/ai", "account"],
+  // 送るだけの道でも、無いと左のメニューごと消えて出直す（K-2036）
+  ["/workspace/members/groups", "members"],
   ["/account/ai-link", "account"], // K-1953（本線で足された画面）
   // /today は /tasks へ送るだけなので入れない（K-2017）
 ];

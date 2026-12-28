@@ -37,7 +37,7 @@ const fail = (r: LlmSent): void => {
   if (!r.ok) notify(r.text, { type: "error" });
 };
 
-/** 管理の枠（会社の帯・中のメニュー）。管理者と分かるまで（読み中・読めない時）は、中のメニューを出さない（K-2034） */
+/** 管理の枠（会社の帯・中のメニュー）。読み中・読めない時は known＝false：管理者と分かっている人には中のメニューを出したまま（K-2036） */
 const Admin = ({ known = true, children }: { known?: boolean; children: ReactNode }) => (
   <AdminFrame active="llm" known={known}>
     {children}

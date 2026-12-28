@@ -7,7 +7,7 @@
 //   （Shell の口 afterMain）。下見用の見出しは置かない。
 //   見るための入口「下絵の一覧」だけ一番下（belowGroups）。Shell には口 afterMain を 1 つ足した（渡さなければ何も変わらない）
 import { useEffect, type ReactNode } from "react";
-import { MeSub, Shell, Toaster, type Crumb, type Group, type MeSubExtra, type MeSubKey } from "@/components/k";
+import { MeSub, Shell, Toaster, type Crumb, type Group, type MeSubKey } from "@/components/k";
 import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
 import { mockHref } from "@/features/V2/soon";
 import type { V2Screen, V2Viewer } from "@/features/V2/types";
@@ -21,16 +21,13 @@ const GROUPS: readonly Group[] = [
   { code: "KR", name: "経理", href: "/tickets?scope=kr", pending: true, tone: "amber" },
 ];
 const MEMBER: V2Viewer = { name: "高本", initial: "高", id: "taka" };
-/** 自分の設定に属する下絵の画面：本番の 自分の設定 の中のメニュー（MeSub）に行を渡して、その中に置く */
-const ME_SCREENS: Record<string, { head: string; label: string; icon: string }> = {
-  "app-setup": { head: "アカウント", label: "アプリと通知", icon: "bell" },
-};
 /** 本体の 自分の設定 のメニューにもう行が在る画面の下絵（本体の画面を土台にした物）：その行を今の場所にする */
-const ME_HERE: Record<string, MeSubKey> = { notices: "notices" };
+const ME_HERE: Record<string, MeSubKey> = { notices: "notices", "app-setup": "app" };
 /** 下見では、本体の行のうち下絵が在る物は下絵へ行く（本体の道はログインが要る） */
-const ME_HREFS: Partial<Record<MeSubKey, string>> = { notices: mockHref("notices") };
-const meExtra = (screen: string): MeSubExtra[] =>
-  Object.entries(ME_SCREENS).map(([id, e]) => ({ ...e, href: `/dev/mock/v2/v2-${id}`, current: id === screen }));
+const ME_HREFS: Partial<Record<MeSubKey, string>> = {
+  notices: mockHref("notices"),
+  app: mockHref("app-setup"),
+};
 
 /** 左のメニューに自分の行が無い画面：本番で置く場所の行を「いまの場所」にする（題・パンくず・左のメニューを食い違わせない・決める人 2026-12-27）。
  *  本番の項目（Shell）：チケットのくり返し＝チケット／スキル・会話のスレッド＝（名前）のAI／ナレッジの作成でアップロード＝ナレッジ */
@@ -123,7 +120,7 @@ export function Frame({
   // 管理に属する画面：左のメニューは本番の「ワークスペースの管理」をいまの場所にし、本文は管理の枠（会社の帯＋中のメニュー）の中に置く
   const ws = isWsScreen(screen.id);
   const here = ME_HERE[screen.id];
-  const me = screen.id in ME_SCREENS || here !== undefined;
+  const me = here !== undefined;
   return (
     <Toaster>
       <Shell
@@ -144,7 +141,7 @@ export function Frame({
           <V2WsFrame screen={screen.id}>{children}</V2WsFrame>
         ) : me ? (
           <div className="k-me-wrap">
-            <MeSub {...(here ? { current: here } : {})} extra={meExtra(screen.id)} hrefs={ME_HREFS} />
+            <MeSub {...(here ? { current: here } : {})} hrefs={ME_HREFS} />
             {children}
           </div>
         ) : (
