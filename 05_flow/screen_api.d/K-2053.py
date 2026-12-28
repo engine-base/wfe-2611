@@ -153,11 +153,11 @@ UNEXPRESSIBLE_422 = {
 # 木の 1 行（rows・children・linkable・goal）の鍵は app.goal_rows の列（migrations/20261229130000）
 RESPONSES = {
     "listGoals": ("GoalBoard", {"today": "string", "pc": "boolean", "member_id": "uuid", "ai_name": "string", "role": "string", "layers": "array", "groups": "array",
-                                "units": "array", "tickets": "array", "loose_count": "integer", "loose": "array", "rows": "array", "plan": "array", "spend": "array",
+                                "units": "array", "shows": "array", "tickets": "array", "loose_count": "integer", "loose": "array", "rows": "array", "plan": "array", "spend": "array",
                                 "landing": "object?"}),
     "createGoal": ("GoalCreated", {"id": "uuid"}),
     "updateGoal": ("GoalUpdated", {"id": "uuid"}),
-    "getGoalTrend": ("GoalTrend", {"goal_id": "uuid", "today": "string", "points": "array", "months": "array", "entries": "array"}),
+    "getGoalTrend": ("GoalTrend", {"goal_id": "uuid", "today": "string", "landing": "number?", "points": "array", "months": "array", "entries": "array"}),
     "recordGoalActual": ("GoalActual", {"id": "uuid"}),
     "removeGoalActual": ("GoalActualRemoved", {"id": "uuid"}),
     "createGoalUnit": ("GoalUnit", {"id": "uuid", "label": "string", "symbol": "string", "decimals": "integer"}),

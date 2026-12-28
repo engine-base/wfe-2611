@@ -666,6 +666,12 @@ begin
                  from scopes s where s.tenant_id = v_t and s.deleted_at is null and s.id = any(visible_scopes(v_me))),
     'units', (select coalesce(jsonb_agg(coalesce(nullif(u.symbol, ''), u.label) order by u.created_at, u.id), '[]'::jsonb)
                 from units u where u.tenant_id = v_t and u.deleted_at is null),
+    -- 目標 1 本ごとの見せる相手（決めた物・層の決まり）。rule より広くはできない
+    'shows', (select coalesce(jsonb_agg(jsonb_build_object('goal_id', g.id, 'show_to', g.show_to,
+                       'rule', case when g.owner_kind = 'scope' then app.goal_scope_rule(g.scope_id, 'show_to')
+                                    else coalesce((select r.show_to from app.goal_layer_rules r where r.tenant_id = v_t and r.rule_key = g.owner_kind), 'owner') end)
+                     order by g.id), '[]'::jsonb)
+                from goals g where g.tenant_id = v_t and g.deleted_at is null and g.ended_at is null and app.goal_visible(g.id)),
     'tickets', (
       select coalesce(jsonb_agg(jsonb_build_object(
                'id', q.id, 'number', q.number, 'title', q.title, 'goal_id', q.goal_id, 'owner_id', q.assignee_member_id, 'owner', app.member_name(q.assignee_member_id),
@@ -692,6 +698,21 @@ revoke all on function app.goal_board_read() from public;
 grant execute on function app.goal_board_read() to kaname_app;
 
 -- 選んだ目標 1 本のグラフの元：期の頭から終わりまでの点（p_points に分ける）と、月ごとの実績・入れた記録
+-- このままの着地：今までの速さが期の終わりまで続いた時の数。いまの値を入れ直す目標・平均で積み上がる目標は、いまの数のまま。
+--   期が無い・まだ始まっていない・実績が無い時は null（作り物の数を出さない）
+create or replace function app.goal_landing(p_goal uuid) returns numeric
+language sql stable security definer set search_path = public, app, pg_temp as $$
+  select case
+           when n.actual is null or g.period_start is null or g.period_end is null or app.goal_today() < g.period_start then null
+           when app.goal_today() >= g.period_end or g.entry_mode = 'latest'
+             or exists (select 1 from goals c where c.parent_id = g.id and c.deleted_at is null and c.rollup_kind_id = 'avg') then n.actual
+           else round(n.actual * (g.period_end - g.period_start + 1) / (app.goal_today() - g.period_start + 1),
+                      coalesce((select u.decimals from units u where u.id = g.unit_id), 0)) end
+    from goals g cross join lateral (select app.goal_actual_at(g.id, app.goal_today(), 0) as actual) n
+   where g.id = p_goal and app.goal_visible(g.id)
+$$;
+revoke all on function app.goal_landing(uuid) from public;
+
 create or replace function app.goal_trend(p_goal uuid, p_points int) returns jsonb
 language plpgsql stable security definer set search_path = public, app, pg_temp as $$
 declare g goals%rowtype; v_from date; v_to date; v_n int := greatest(least(coalesce(p_points, 13), 60), 2); v_span int; v_today date := app.goal_today();
@@ -701,11 +722,11 @@ begin
   v_from := g.period_start;
   v_to := g.period_end;
   if v_from is null or v_to is null or v_to <= v_from or v_to - v_from > 3700 then
-    return jsonb_build_object('ok', true, 'data', jsonb_build_object('goal_id', g.id, 'today', v_today, 'points', '[]'::jsonb, 'months', '[]'::jsonb, 'entries', app.goal_entries_of(g.id)));
+    return jsonb_build_object('ok', true, 'data', jsonb_build_object('goal_id', g.id, 'today', v_today, 'landing', null, 'points', '[]'::jsonb, 'months', '[]'::jsonb, 'entries', app.goal_entries_of(g.id)));
   end if;
   v_span := v_to - v_from;
   return jsonb_build_object('ok', true, 'data', jsonb_build_object(
-    'goal_id', g.id, 'today', v_today,
+    'goal_id', g.id, 'today', v_today, 'landing', app.goal_landing(g.id),
     'points', (select jsonb_agg(jsonb_build_object('on', q.d, 'total', case when q.d <= v_today then app.goal_actual_at(g.id, q.d, 0) end) order by q.d)
                  from (select distinct v_from + round(i * v_span::numeric / (v_n - 1))::int as d from generate_series(0, v_n - 1) i) q),
     'months', (select coalesce(jsonb_agg(jsonb_build_object(
