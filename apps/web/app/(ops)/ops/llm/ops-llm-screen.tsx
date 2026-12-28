@@ -6,7 +6,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { CATALOG } from "@kaname/errors/catalog";
 import { useRef, useState, type ReactNode } from "react";
-import { Callout, ErrorState, PageBody, PageHeader, PageLoading } from "@/components/k";
+import { Callout, ErrorState, PageBody, PageHeader } from "@/components/k";
 import { StepUp } from "@/features/F1/security/step-up";
 import { isReasonEmpty } from "@/features/F12/ops/reason-field";
 import { tabSearch } from "@/features/F12/ops/ws-tenant-shape";
@@ -55,11 +55,14 @@ const stepUpOf = (s: LimitConfirmSlotProps): ReactNode => (
   <StepUp open reason={s.reason} onDone={s.onSubmit} onCancel={s.onCancel} screenId="ops-llm" />
 );
 
+/** 答えを待つ間に views へ渡す空の値 */
+const WAIT_VIEW = { permits: [], usage: [], costs: [], metered: [], planLimits: [] } as const;
+
 export function OpsLlmScreen() {
   const q = useOpsLlm();
   useRelogin(q.data?.kind === "login");
   if (q.data?.kind === "login") return null;
-  if (q.isPending) return <PageLoading title={TITLE} />;
+  if (q.isPending) return <OpsLlmView {...WAIT_VIEW} loading />;
   if (q.data?.kind !== "ok")
     return (
       <PageBody labelledBy="ops-llm-failed">

@@ -120,7 +120,7 @@ export interface PlanMcpPageProps {
   /** 押せない訳（見るだけ・保存中）。あればトグル・保存・帯のボタンを押せない（隠さない） */
   lockedNote?: string | undefined;
   hrefs?: PlansHrefs;
-  proposals?: number;
+  proposals?: number | null;
   /** 札で移る前に通す（書きかけの確かめ） */
   guard?: (go: () => void) => void;
   onToggle?: (plan: string, group: string) => void;
@@ -186,7 +186,12 @@ export function PlanMcpPage(props: PlanMcpPageProps) {
       />
       <div className="k-op-body">
         <SkillsNav on="plans" hrefs={hrefs?.nav} />
-        <PlansChips on="mcp" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} guard={guard} />
+        <PlansChips
+          on="mcp"
+          {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})}
+          count={proposals === undefined ? 1 : proposals}
+          guard={guard}
+        />
         {body}
       </div>
     </PageBody>

@@ -3,7 +3,17 @@
 //   押す関数・行・字は任意の props で受ける（K-986）。渡さない呼び方（モック）は下絵のまま
 import { Fingerprint, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Button, Callout, Checkbox, Confirm, Dialog, PageBody, PageHeader, TextField } from "@/components/k";
+import {
+  Button,
+  Callout,
+  Checkbox,
+  Confirm,
+  Dialog,
+  LoadingBody,
+  PageBody,
+  PageHeader,
+  TextField,
+} from "@/components/k";
 import { NoteBox, ResultBox } from "@/components/k/auth-parts";
 import { KanameLogo } from "@/components/k/brand";
 import "@/features/F1/sign-up/sign-up.css";
@@ -80,10 +90,12 @@ export interface TeamPageProps extends RowActs {
   rows?: readonly TeamRow[];
   /** 足した・外した後の知らせ（role=status） */
   status?: string | null;
+  /** 一覧の答えを待つ間（題とボタンは出したまま・K-2038） */
+  loading?: boolean;
 }
 
 /** 運営の人の一覧（できることの印・パスキー） */
-export function TeamPage({ onAdd, rows, status, onEdit, onRemove, rowLock }: TeamPageProps) {
+export function TeamPage({ onAdd, rows, status, onEdit, onRemove, rowLock, loading = false }: TeamPageProps) {
   return (
     <PageBody labelledBy="op-team-title">
       <PageHeader
@@ -91,7 +103,7 @@ export function TeamPage({ onAdd, rows, status, onEdit, onRemove, rowLock }: Tea
         title="運営の人"
         sub="運営の場所に入れる人と、できること"
         actions={
-          <Button icon={<Plus size={14} />} onClick={onAdd}>
+          <Button icon={<Plus size={14} />} onClick={onAdd} disabled={loading}>
             運営の人を足す
           </Button>
         }
@@ -102,17 +114,21 @@ export function TeamPage({ onAdd, rows, status, onEdit, onRemove, rowLock }: Tea
             {status}
           </p>
         ) : null}
-        <RespTable
-          stack="wide"
-          caption="運営の人とできること"
-          columns={columnsOf({
-            ...(onEdit ? { onEdit } : {}),
-            ...(onRemove ? { onRemove } : {}),
-            ...(rowLock ? { rowLock } : {}),
-          })}
-          rows={[...(rows ?? TEAM)]}
-          rowKey={keyOf}
-        />
+        {loading ? (
+          <LoadingBody />
+        ) : (
+          <RespTable
+            stack="wide"
+            caption="運営の人とできること"
+            columns={columnsOf({
+              ...(onEdit ? { onEdit } : {}),
+              ...(onRemove ? { onRemove } : {}),
+              ...(rowLock ? { rowLock } : {}),
+            })}
+            rows={[...(rows ?? TEAM)]}
+            rowKey={keyOf}
+          />
+        )}
         <Note>
           運営の人はパスキーでしか入れない。値段は案を作る人と決める人を分ける（自分の案は自分で決められない。「値段を決める」ができる人が
           1

@@ -3,7 +3,7 @@
 //   K-971：値の props（stats・recent・members・onResend・resend・billing・inquiries・log）を任意で受ける。
 //   渡さない呼び方（モック）は今の見た目のまま
 import { Button, Callout, Empty } from "@/components/k";
-import { Card, Feed, Note, Person, Stat, StatGrid, StatusBadge, type FeedItem } from "./ops-parts";
+import { Card, Feed, Note, OpsLink, Person, Stat, StatGrid, StatusBadge, type FeedItem } from "./ops-parts";
 import { MEMBERS } from "./ops-sample";
 import { RespTable, type RespColumn } from "@/features/F12/shared/resp-table";
 import type {
@@ -241,9 +241,9 @@ export function BillingTab({ billing = SAMPLE_BILLING, onPlan, payHref }: Billin
       cell: (b) =>
         b.paid ?? (
           // 入金は請求の画面の小窓で記録する（その請求書の小窓を開いた形で移る・K-1931）
-          <a className="k-btn" data-variant="outlined" data-size="sm" href={b.payHref ?? payHref ?? "/ops/billing"}>
+          <OpsLink button="sm" href={b.payHref ?? payHref ?? "/ops/billing"}>
             入金を記録
-          </a>
+          </OpsLink>
         ),
     },
   ];
@@ -342,11 +342,7 @@ export function InquiriesTab({ inquiries }: { inquiries?: readonly InquiryView[]
     {
       key: "t",
       header: "題",
-      cell: (q) => (
-        <a className="k-link" href={q.href ?? "/dev/mock/f12-ops2/oq-inbox-thread"}>
-          {q.title}
-        </a>
-      ),
+      cell: (q) => <OpsLink href={q.href ?? "/dev/mock/f12-ops2/oq-inbox-thread"}>{q.title}</OpsLink>,
     },
     { key: "k", header: "種類", cell: (q) => <StatusBadge tone="neutral">{q.kind}</StatusBadge> },
     { key: "w", header: "聞いた人", cell: (q) => q.who },

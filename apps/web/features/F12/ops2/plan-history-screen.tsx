@@ -4,8 +4,9 @@
 //   プランの札で ?plan=<key>、種類の札で ?kind=price|mcp を道に載せ（戻るで戻れる）、値段の口には plan_key で絞って聞く。消せない・直せない（読むだけ）
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { ErrorState, PageLoading } from "@/components/k";
+import { ErrorState } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
+import { useShown } from "@/features/F12/ops/use-shown";
 import { planLogItems } from "@/features/F12/ops-plan-mcp/plan-mcp-shape";
 import { useMcpCaps } from "@/features/F12/ops-plan-mcp/use-plan-mcp";
 import { usePlanCrumbs } from "./plan-crumbs";
@@ -33,13 +34,14 @@ export function PlanHistoryScreen({ plan, kind = null }: { plan: string | null; 
   const log = usePlanHistory(key);
   const caps = useMcpCaps(); // 可否の記録（記録と同時に読む）
   const plans = useOpsPlans(); // 変える案の札の数と行き先だけ（記録と同時に読む）
+  const shownKey = useShown(key, log.isSuccess && !log.isPlaceholderData);
   const needPrice = kind !== "mcp";
   const needMcp = kind !== "price";
   useRelogin((needPrice && log.data?.kind === "login") || (needMcp && caps.data?.kind === "login"));
 
   if ((needPrice && log.data?.kind === "login") || (needMcp && caps.data?.kind === "login")) return null;
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if ((needPrice && log.isPending) || (needMcp && caps.isPending)) return <PageLoading title="プランの記録" />;
+  // 答えを待つ間：題・札は出したまま、記録の所だけを棒にする（K-1576・K-2038）
+  const loading = (needPrice && log.isPending) || (needMcp && caps.isPending);
   if (needPrice && log.data?.kind === "forbidden") return <PlansFallback title="プランの記録" kind="forbidden" />;
   const priceOk = log.data?.kind === "ok" ? log.data.data : null;
   const mcpOk = caps.data?.kind === "ok" ? caps.data.data : null;
@@ -58,7 +60,7 @@ export function PlanHistoryScreen({ plan, kind = null }: { plan: string | null; 
               mcp: mcpOk?.history ?? [],
               groups: mcpOk?.groups ?? [],
               kind,
-              planKey: key,
+              planKey: needPrice ? shownKey : key,
             })
           : []
       }
@@ -67,7 +69,9 @@ export function PlanHistoryScreen({ plan, kind = null }: { plan: string | null; 
       kind={kind}
       onKind={(k) => router.push(historyHref(key, k))}
       hrefs={plansHrefs(open.first)}
-      proposals={open.count}
+      proposals={plans.isPending ? null : open.count}
+      loading={loading}
+      stale={needPrice && log.isPlaceholderData}
       {...(plans.data?.kind === "ok" ? { plans: plans.data.data.map((p) => [p.plan_key, p.name] as const) } : {})}
       {...(ok ? {} : { fallback: <ErrorState code={PAGE_ERROR.loadFailed} acts={[retry]} /> })}
     />

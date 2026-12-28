@@ -27,8 +27,8 @@
 //   どれも今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表）：条件を重ねて絞る filter-list.tsx の 1 つ
 import { Plus, Sparkles, Upload } from "lucide-react";
 import { Button, Callout, Confirm } from "@/components/k";
-import { PageBody, PageHeader, Tabs } from "@/components/k";
-import { TextLink } from "@/components/k";
+import { LoadingBody, PageBody, PageHeader, Tabs } from "@/components/k";
+import { OpsLink } from "@/features/F12/ops/ops-parts";
 import { HeadActs } from "@/features/V2/head-acts";
 import { abilityNext, abilityNow } from "./abilities";
 import { ABILITY_FILTER_NONE, type AbilityFilter } from "./ability-filter";
@@ -360,6 +360,85 @@ function FormDialogs({ p }: { p: OpsCatalogViewProps }) {
   );
 }
 
+/** 頭：題・この画面の説明・いまのタブで足すボタン（答えを待つ間は押せない） */
+function CatalogHead({
+  tab,
+  plansHref,
+  onUpload,
+  onCreate,
+  waiting = false,
+}: {
+  tab: CatalogTab;
+  plansHref: string;
+  onUpload?: () => void;
+  onCreate?: () => void;
+  waiting?: boolean;
+}) {
+  return (
+    <PageHeader
+      id="ops-catalog-title"
+      title="配るもの"
+      sub={
+        <>
+          {
+            "運営が配るもの（スキル・フック・テンプレ）の版を出し、どのプランのワークスペースに配るかを選ぶ所です。全部のワークスペースに効きます。プランそのもの（名前・値段・上限・おすすめ）は "
+          }
+          <OpsLink href={plansHref}>プラン</OpsLink>
+          {" の画面で決めます。"}
+        </>
+      }
+      actions={
+        <HeadActs>
+          {tab === "abilities" ? (
+            <Button variant="outlined" disabled={waiting} icon={<Upload size={14} />} onClick={onUpload}>
+              zip を上げる
+            </Button>
+          ) : null}
+          <Button
+            disabled={waiting}
+            icon={tab === "abilities" ? <Sparkles size={14} /> : <Plus size={14} />}
+            onClick={onCreate}
+          >
+            {CREATE_LABEL[tab]}
+          </Button>
+        </HeadActs>
+      }
+    />
+  );
+}
+
+/** 答えを待つ間：題・タブは出したまま、面の中だけを棒にする（数は出さない・K-2038） */
+export function OpsCatalogLoading({
+  tab,
+  onTab,
+  plansHref,
+}: {
+  tab: CatalogTab;
+  onTab: (tab: CatalogTab) => void;
+  plansHref: string;
+}) {
+  const panel = <LoadingBody shape="table" />;
+  return (
+    <PageBody labelledBy="ops-catalog-title">
+      <CatalogHead tab={tab} plansHref={plansHref} waiting />
+      <Stack>
+        <TabsScroll>
+          <Tabs
+            label="配るものの種類"
+            value={tab}
+            onValueChange={(v) => onTab(v as CatalogTab)}
+            items={[
+              { value: "abilities", label: "スキル", panel },
+              { value: "hooks", label: "フック", panel },
+              { value: "templates", label: "テンプレ", panel },
+            ]}
+          />
+        </TabsScroll>
+      </Stack>
+    </PageBody>
+  );
+}
+
 export function OpsCatalogView(p: OpsCatalogViewProps) {
   const acts: Acts = {
     ...(p.onRelease ? { onRelease: p.onRelease } : {}),
@@ -371,7 +450,6 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
     ...(p.onHookOpen ? { onHookOpen: p.onHookOpen } : {}),
     ...(p.onHookToggle ? { onHookToggle: p.onHookToggle } : {}),
   };
-  const create = CREATE_LABEL[p.tab];
   const dialogs = (
     <>
       <FormDialogs p={p} />
@@ -391,33 +469,11 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
   }
   return (
     <PageBody labelledBy="ops-catalog-title">
-      <PageHeader
-        id="ops-catalog-title"
-        title="配るもの"
-        sub={
-          <>
-            {
-              "運営が配るもの（スキル・フック・テンプレ）の版を出し、どのプランのワークスペースに配るかを選ぶ所です。全部のワークスペースに効きます。プランそのもの（名前・値段・上限・おすすめ）は "
-            }
-            <TextLink href={p.plansHref}>プラン</TextLink>
-            {" の画面で決めます。"}
-          </>
-        }
-        actions={
-          <HeadActs>
-            {p.tab === "abilities" ? (
-              <Button variant="outlined" icon={<Upload size={14} />} onClick={() => p.onUpload?.()}>
-                zip を上げる
-              </Button>
-            ) : null}
-            <Button
-              icon={p.tab === "abilities" ? <Sparkles size={14} /> : <Plus size={14} />}
-              onClick={() => p.onCreate?.(p.tab)}
-            >
-              {create}
-            </Button>
-          </HeadActs>
-        }
+      <CatalogHead
+        tab={p.tab}
+        plansHref={p.plansHref}
+        onUpload={() => p.onUpload?.()}
+        onCreate={() => p.onCreate?.(p.tab)}
       />
       <Stack>
         <TabsScroll>

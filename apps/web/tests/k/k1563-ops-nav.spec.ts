@@ -8,6 +8,7 @@
 //   「一瞬も出ない」は、頁を読む前に置いた MutationObserver が、描かれた左のメニューの項目の字を全部覚えて見る（描く前に走る）。
 //   K-2030（2026-12-28 の決め）：左のメニューに独立した行「プラン」（配るもの のすぐ下・/ops/plans・できることは plan_propose か plan_decide）が増えた。
 //   できること 6 つの人（plan_propose を持つ）は 5 つ・全部を持つ人は 7 つ・棒は 7 に替えた（11_tickets/K-2030.md「前からの試験を替えた所」）。
+//   K-2038：棒は、誰にでも出る 3 行の分も置くので 7 → 10 に替えた（11_tickets/K-2038.md「前からの試験を替えた所」）。
 //   D-200.4・D-200.5・D-200.16：運営の人なら誰にでも出る 3 行（運営の記録・AI の動かし方と使用量・開示資料）が、できることで出る項目の下に増えた。
 //   題の「n つ」はできることで出る項目の数。並びの期待は 3 行を入れた全部（ops-mock.ts の withExtra）で、ほかの行が混ざれば赤になる
 //   行 ID は 11_tickets/K-1563.md の表と 1 対 1。テストはチケットを切る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）
@@ -268,7 +269,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     for (const t of HIDDEN_SIX) expect(s, t).not.toContain(t);
   });
 
-  test("K1563-UI-012 印が無く外枠の口を待つ間：メニューに棒 7・項目 0（K-1409 の形・K-2030 で 7）。答え（できること 6 つ）で 5 つになり、請求・運営の人 は一度も描かれない", async ({
+  test("K1563-UI-012 印が無く外枠の口を待つ間：メニューに棒 10・項目 0（K-1409 の形・K-2038 で 10）。答え（できること 6 つ）で 5 つになり、請求・運営の人 は一度も描かれない", async ({
     page,
   }) => {
     const m = await mockOps(page);
@@ -277,7 +278,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     await seed(page, null);
     const release = await holdShell(page);
     await openOps(page);
-    await expect(skels(page)).toHaveCount(7);
+    await expect(skels(page)).toHaveCount(10);
     await expect(items(page)).toHaveCount(0);
     release();
     await expect(labels(page)).toHaveText(NAV_SIX);
@@ -336,7 +337,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     expect(await storedMark(page)).toEqual(keptOf(SIX));
   });
 
-  test("K1563-UI-021 caps を持たない古い印（K-1409 の形）があり外枠の口を待つ間：メニューの所に棒 7・項目 0（入り直しを求めない）。答え（できること 6 つ）で 5 つ・棒 0、請求・運営の人 は一度も描かれず、印は前回のできることを持つ形に書き直る（D-192.3）", async ({
+  test("K1563-UI-021 caps を持たない古い印（K-1409 の形）があり外枠の口を待つ間：メニューの所に棒 10・項目 0（入り直しを求めない）。答え（できること 6 つ）で 5 つ・棒 0、請求・運営の人 は一度も描かれず、印は前回のできることを持つ形に書き直る（D-192.3）", async ({
     page,
   }) => {
     const m = await mockOps(page);
@@ -345,7 +346,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     await seed(page, OLD_KEPT);
     const release = await holdShell(page);
     await openOps(page);
-    await expect(skels(page)).toHaveCount(7);
+    await expect(skels(page)).toHaveCount(10);
     await expect(items(page)).toHaveCount(0);
     expect(new URL(page.url()).pathname).toBe("/ops");
     release();
@@ -360,7 +361,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     ["caps を持たない古い印", OLD_KEPT],
     ["残した印が無い", null],
   ] as const)
-    test(`K1563-UI-022 ${kind}で外枠の口が 503：メニューの所に棒 7・項目 0・数の印 0（項目は一度も描かれない）。頁の見出しは出る（D-192.3）`, async ({
+    test(`K1563-UI-022 ${kind}で外枠の口が 503：メニューの所に棒 10・項目 0・数の印 0（項目は一度も描かれない）。頁の見出しは出る（D-192.3）`, async ({
       page,
     }) => {
       const m = await mockOps(page);
@@ -370,7 +371,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
       await openOps(page);
       await expect(page.locator("#k-main h1").first()).toBeVisible();
       await expect.poll(() => shellCalls(m)).toBeGreaterThan(0);
-      await expect(skels(page)).toHaveCount(7);
+      await expect(skels(page)).toHaveCount(10);
       await expect(items(page)).toHaveCount(0);
       await expect(badges(page)).toHaveCount(0);
       expect(await seen(page)).toEqual([]);
@@ -380,7 +381,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     ["残した印（前回のできることの全部）がある", keptOf(ALL)],
     ["残した印が無い", null],
   ] as const)
-    test(`K1563-UI-023 ${kind}とき外枠の口が 503 で /ops/billing/template を開く：いまの場所は頁が渡した「請求」「請求書の型」のまま（答えの後の枝は Provider と crumbs を残す）。左のメニューは印ありなら 7 つ・印なしなら棒 7（D-192.3）`, async ({
+    test(`K1563-UI-023 ${kind}とき外枠の口が 503 で /ops/billing/template を開く：いまの場所は頁が渡した「請求」「請求書の型」のまま（答えの後の枝は Provider と crumbs を残す）。左のメニューは印ありなら 7 つ・印なしなら棒 10（D-192.3）`, async ({
       page,
     }) => {
       // 請求書の型の口の答えは問わない（ops-mock の既定の答え 501 で、頁は見出しと読めない形を出す）
@@ -396,7 +397,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
         await expect(labels(page)).toHaveText(NAV_ALL);
         await expect(skels(page)).toHaveCount(0);
       } else {
-        await expect(skels(page)).toHaveCount(7);
+        await expect(skels(page)).toHaveCount(10);
         await expect(items(page)).toHaveCount(0);
       }
       await expect(badges(page)).toHaveCount(0);

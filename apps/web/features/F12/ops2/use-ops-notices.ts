@@ -5,7 +5,7 @@
 //   作る・直す・出すの 3 つの書く口（成功で 1 件の 2 つの鍵と一覧の鍵を捨てる）と、誰に › ワークスペースを選ぶ の候補（listOpsWorkspaces・選んだときだけ 1 回・並びは口のまま）。
 //   外枠の口は入れ物（K-946）と同じ鍵で、ここからは読み直さない（二重に呼ばない・D-156.4）。
 //   印は顧客の画面と同じ Bearer（call・K-946 と同じ取り方）。401 は顧客のログインへ送らない（keepOn401・運営のログインへ移すのは画面）
-import { useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { call, type CallErr } from "@/lib/api/call";
 import { fetchOpsShell, fetchOpsWorkspaces } from "@/lib/ops-shell-api";
 import { fetchOpsNotice, fetchOpsNotices, postIncidentUpdate, type OpsNoticeResult } from "@/lib/ops-notices-api";
@@ -50,12 +50,13 @@ export function useOpsCaps(): { pending: boolean; caps: string[] } {
   return { pending: q.isPending, caps };
 }
 
-/** 一覧（札が すべて でなければ問い合わせを 1 つ付ける）。できることが無ければ呼ばない */
+/** 一覧（札が すべて でなければ問い合わせを 1 つ付ける）。できることが無ければ呼ばない。札を替えて待つ間は前の並びを持つ（K-2038） */
 export function useOpsNotices(chip: NoticeChip, enabled: boolean) {
   return useQuery({
     queryKey: noticesListKey(chip),
     queryFn: () => fetchOpsNotices(noticesSearch({ chip })),
     enabled,
+    placeholderData: keepPreviousData,
     ...once,
   });
 }

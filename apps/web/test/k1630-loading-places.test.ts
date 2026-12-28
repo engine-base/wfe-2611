@@ -36,10 +36,8 @@ interface Place {
 const holderOf = (p: Place): Holder =>
   p.flow ? "flow" : p.detail ? "detail" : p.box ? "box" : p.panel ? "panel" : "page";
 
-/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。85 ファイル・103 か所 */
+/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。83 ファイル・105 か所 */
 const PLACES: Readonly<Record<string, Place>> = {
-  "app/(ops)/ops/audit/screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading・K-2033）" },
-  "app/(ops)/ops/llm/ops-llm-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "app/(ops)/ops/skills/catalog-screen.tsx": { n: 1, at: "頁の枠 PageBody の中（見出しの下・K-2032）" },
   "app/(work)/ai/skills/skills-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "app/(work)/company-model/screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading・K-2020）" },
@@ -75,23 +73,28 @@ const PLACES: Readonly<Record<string, Place>> = {
   "features/F12/help/notice-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "features/F12/help/thread-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "features/F12/ops-plan-mcp/plan-mcp-views.tsx": { n: 1, at: "頁の枠の中（.k-op-body）" },
-  "features/F12/ops/ops-frame.tsx": { n: 2, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops/team-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
+  "features/F12/ops/ops-frame.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
+  "features/F12/ops/ops-parts.tsx": {
+    n: 1,
+    at: "頁の枠 PageBody の中（題・中のメニューの下・.k-op-body。1 件と書く頁の OpsLoading・K-2038）",
+  },
+  "features/F12/ops/tenant-frame.tsx": { n: 1, at: "頁の枠の中（タブの面・K-2038）" },
+  "features/F12/ops/views-list.tsx": { n: 1, at: "頁の枠の中（.k-op-body・探す欄の下・K-2038）" },
+  "features/F12/ops/views-team.tsx": { n: 1, at: "頁の枠の中（.k-op-body・K-2038）" },
   "features/F12/ops/ws-list-screen.tsx": { n: 1, at: "頁の枠 PageBody の中" },
-  "features/F12/ops/ws-tenant-screen.tsx": { n: 2, at: "頁の枠ごと 1・余白のある区画の中 1（形 lines）" },
-  "features/F12/ops2/bills-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/inbox-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/invoice-template-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/notice-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/notice-write-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/notices-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/operations-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/plan-history-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/plan-proposal-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/plans-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/template-edit-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
+  "features/F12/ops/ws-tenant-screen.tsx": { n: 1, at: "余白のある区画の中（形 lines）" },
   "features/F12/ops2/template-update-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "features/F12/ops2/templates-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
+  "features/F12/ops2/views-bills.tsx": { n: 1, at: "頁の枠の中（.k-op-body・上の数の下・K-2038）" },
+  "features/F12/ops2/views-inbox.tsx": {
+    n: 3,
+    at: "頁の枠の中（.k-op-body・札の下）1・開いた 1 件の場所 .k-oq-thread 1・余白のある箱 .k-op-card の中 1（形 lines・K-2038）",
+  },
+  "features/F12/ops2/views-notices.tsx": { n: 1, at: "頁の枠の中（.k-op-body・札の下・K-2038）" },
+  "features/F12/ops2/views-plans.tsx": { n: 2, at: "頁の枠の中（.k-op-body・札の下）2（プラン・記録・K-2038）" },
+  "features/F12/ops2/views-skills.tsx": {
+    n: 2,
+    at: "頁の枠の中（.k-op-body・中のメニューの下）2（ひな形・操作・K-2038）",
+  },
   "features/F11/share/views.tsx": { n: 1, at: "小窓 Dialog の本文（余白のある .k-dialog-body・形 lines）" },
   "features/F3/connect-pc/connect-pc.tsx": { n: 2, at: "頁の枠 PcFrame の中" },
   "features/F3/credentials/credentials-screen.tsx": { n: 1, at: "頁の枠の中（タブの下）" },
@@ -171,6 +174,9 @@ const PLACES: Readonly<Record<string, Place>> = {
   "features/F9/settings/views.tsx": { n: 1, at: "頁の枠の中（形 lines）" },
   "features/V2/notices/screen.tsx": { n: 1, at: "タブの面の中（本体の WsPanel と同じ置き方・K-2014）" },
   "features/V2/ops-disclosure/views.tsx": { n: 1, at: "頁の枠の中（見出しの下・K-2026）" },
+  "features/V2/ops-audit/views.tsx": { n: 3, at: "頁の枠の中のタブの面 3 つ（K-2038）" },
+  "features/V2/ops-catalog/views.tsx": { n: 1, at: "頁の枠の中のタブの面（3 つのタブで同じ 1 つ・K-2038）" },
+  "features/V2/ops-llm/views.tsx": { n: 1, at: "頁の枠の中（見出しの下・K-2038）" },
   "features/V2/ops-catalog/upload-dialog.tsx": {
     n: 1,
     box: 1,
@@ -371,7 +377,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 88, sites: 106 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 83, sites: 105 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {

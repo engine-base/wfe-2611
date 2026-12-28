@@ -57,7 +57,7 @@ export function PlanMcpScreen() {
   if (caps.data?.kind === "login") return null;
   if (caps.data?.kind === "forbidden") return <PlansFallback title="Claude から使える物" kind="forbidden" />;
   const open = plans.data?.kind === "ok" ? openProposals(plans.data.data) : { count: 0, first: null };
-  const frame = { hrefs: plansHrefs(open.first), proposals: open.count };
+  const frame = { hrefs: plansHrefs(open.first), proposals: plans.isPending ? null : open.count };
   if (caps.isPending) return <PlanMcpPage load="loading" groups={[]} plans={[]} grid={{}} notice={null} {...frame} />;
   if (caps.data?.kind !== "ok")
     return (
@@ -83,7 +83,7 @@ function PlanMcpEditor({
   data: McpCaps;
   reread: () => void;
   hrefs: ReturnType<typeof plansHrefs>;
-  proposals: number;
+  proposals: number | null;
 }) {
   const qc = useQueryClient();
   const router = useRouter();

@@ -1,7 +1,8 @@
 /* 運営の画面の本文（段 13・領域 ops・領域 ops2 も使う）。クラスは k-op-。値は全部 --k-*（色・字・角丸・余白・正本の部品の値）。生の長さは書かない */
 
 /* ---- 本文の並べ方 ---- */
-.k-op-body {
+.k-op-body,
+.k-op-stale {
   display: flex;
   flex-direction: column;
   gap: var(--k-s-md);
@@ -463,4 +464,48 @@
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
+}
+
+/* ---- スマホの幅（320〜430）で崩さない（K-2038） ---- */
+/* 切れ目の無い長い字（メール・英数の名前・URL）は、どの幅でも箱の中で折る */
+.k-op-shell .k-page-head h1,
+.k-op-name,
+.k-op-person-text,
+.k-op-stat-value,
+.k-op-card-head h3,
+.k-op-card-aside,
+.k-op-feed-main,
+.k-op-reason-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.k-op-chip {
+  max-width: 100%;
+}
+.k-op-rowacts {
+  flex-wrap: wrap;
+}
+/* 表が組になった時、名前の列は箱の半分まで（値の字の場所を残す）。共通の表の見た目は変えず、運営の外枠の中だけ */
+.k-op-shell .k-f12-rt-row dt {
+  max-width: 50%;
+}
+@media (max-width: 767px) {
+  /* 指で押せる高さ（札と、配るものの中のメニュー） */
+  .k-op-chip {
+    min-height: var(--k-c-button-outlined-height);
+  }
+}
+@media (max-width: 575px) {
+  /* 数のカード：半分の幅に大きい字（金額）が入らないので、1 枚に 1 行（名前と値） */
+  .k-op-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-s-sm);
+  }
+  /* 名前とボタンの行：ボタンは下の行に落とす（字の列が細くならない） */
+  .k-op-reasons li {
+    flex-wrap: wrap;
+  }
+  .k-op-reason-text {
+    flex-basis: 100%;
+  }
 }

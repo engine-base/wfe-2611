@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CATALOG } from "@kaname/errors/catalog";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
-import { ErrorState, NoAccess, PageBody, PageHeader, PageLoading } from "@/components/k";
+import { ErrorState, NoAccess, PageBody, PageHeader } from "@/components/k";
 import { FALLBACKS } from "@/lib/nav";
 import type { CallErr } from "@/lib/api/call";
 import { RecommendAct, RecommendConfirm, RecommendMark } from "@/features/V2/ops-plans/views";
@@ -73,6 +73,7 @@ export function PlansFallback({
   kind: "forbidden" | "failed" | "missing";
   retry?: () => void;
 }): ReactNode {
+  const router = useRouter();
   return (
     <PageBody labelledBy="oq-plans-fallback">
       <PageHeader
@@ -83,7 +84,7 @@ export function PlansFallback({
       {kind === "forbidden" ? (
         <NoAccess />
       ) : kind === "missing" ? (
-        <ErrorState code={PAGE_ERROR.notFound} acts={[PLANS_PATH]} />
+        <ErrorState code={PAGE_ERROR.notFound} acts={[() => router.push(PLANS_PATH as Route)]} />
       ) : (
         <ErrorState code={PAGE_ERROR.loadFailed} acts={retry ? [retry] : []} />
       )}
@@ -195,8 +196,8 @@ export function PlansScreen() {
   useRelogin(list.data?.kind === "login" || add.login || rec.login);
 
   if (list.data?.kind === "login") return null;
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if (list.isPending) return <PageLoading />;
+  // 答えを待つ間：題・札は出したまま、箱の所だけを棒にする（K-1576・K-2038）
+  if (list.isPending) return <PlansPage loading plans={[]} hrefs={plansHrefs(null)} proposals={null} status={status} />;
   const res = list.data;
   if (res?.kind === "forbidden") return <PlansFallback title="プラン" kind="forbidden" />;
   if (res?.kind !== "ok") return <PlansFallback title="プラン" kind="failed" retry={() => void list.refetch()} />;

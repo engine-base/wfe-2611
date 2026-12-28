@@ -34,6 +34,7 @@ const OWNER: Readonly<Record<string, string>> = {
   "oq-inbox-thread": "K-976",
   "oq-inbox-empty": "K-976",
   "oq-inbox-taken": "K-976",
+  "oq-inbox-wait": "K-2038",
   "oq-notices": "K-980",
   "oq-notice-new": "K-1015",
   "oq-notice": "K-980",
@@ -77,7 +78,7 @@ const COMPANY_SIDE = "oq-template-update";
 
 // ---- ファイルの突き合わせ（ブラウザ不要） ----
 
-test("K942-MK-001 状態の一覧が 40 件（段 13 の 23 件と v1.0.5 の K-1518 の 13 件と DEV-18 の K-1931 の 1 件・K-1932 の 1 件・K-1935 の 2 件）で、持ち主は切り方 1 章の画面の葉（ticket と leaf は同じ K-番号・重なり 0）", () => {
+test("K942-MK-001 状態の一覧が 41 件（段 13 の 23 件と v1.0.5 の K-1518 の 13 件と DEV-18 の K-1931 の 1 件・K-1932 の 1 件・K-1935 の 2 件・K-2038 の 1 件）で、持ち主は切り方 1 章の画面の葉（ticket と leaf は同じ K-番号・重なり 0）", () => {
   const rows = entries(DIR);
   const ids = rows.map((r) => r.id);
   expect(new Set(ids).size, "同じ id が 2 つある").toBe(ids.length);

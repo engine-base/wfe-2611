@@ -38,6 +38,15 @@ export const MOCKS: readonly MockEntry[] = [
     leaf: "K-976",
   },
   {
+    id: "oq-inbox-wait",
+    no: "10-5",
+    screen: "ops-support",
+    label:
+      "押した 1 件を読んでいる間（一覧・札・右の様子の場所は出したまま。狭い幅では一覧の代わりに出て［一覧に戻る］）",
+    ticket: "K-2038",
+    leaf: "K-2038",
+  },
+  {
     id: "oq-notices",
     no: "11-1",
     screen: "ops-notices",

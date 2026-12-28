@@ -13,10 +13,21 @@
 .k-oq-inbox > * {
   min-width: 0;
 }
+/* 広い幅は一覧と 1 件が横に並ぶので［一覧に戻る］は出さない */
+.k-oq-back {
+  display: none;
+}
 @media (max-width: 1279px) {
   .k-oq-inbox,
   .k-oq-inbox[data-open] {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* 1 列の幅で 1 件を開いたら、一覧の代わりにその 1 件を出す（一覧の下に出て、押しても何も起きないように見えるのを防ぐ・K-2038） */
+  .k-oq-inbox[data-open] > .k-oq-listbox {
+    display: none;
+  }
+  .k-oq-back {
+    display: block;
   }
 }
 .k-oq-list {
@@ -35,6 +46,7 @@
   padding: var(--k-s-sm) var(--k-s-md);
   border-bottom: var(--k-c-detail-rule-border-bottom);
   font-size: var(--k-text-body);
+  overflow-wrap: anywhere;
 }
 .k-oq-list li[aria-current="true"] {
   background: var(--k-surface-variant);
@@ -89,6 +101,8 @@
 }
 .k-oq-msg p {
   margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .k-oq-acts {
   display: flex;
@@ -217,6 +231,11 @@
   font-size: var(--k-text-body);
   color: var(--k-on-surface-variant);
   text-decoration: none;
+}
+@media (max-width: 767px) {
+  .k-oq-subnav a {
+    min-height: var(--k-c-button-outlined-height);
+  }
 }
 .k-oq-subnav a[aria-current="page"] {
   background: var(--k-surface-variant);

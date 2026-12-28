@@ -7,7 +7,7 @@ import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { ErrorState, NoAccess, PageBody, PageHeader, PageLoading } from "@/components/k";
+import { ErrorState, NoAccess, PageBody, PageHeader } from "@/components/k";
 import { errorCodeOf, PAGE_ERROR } from "@/components/k/error-of";
 import type { CallErr } from "@/lib/api/call";
 import {
@@ -37,6 +37,8 @@ function failText(err: CallErr | null): string {
   return CATALOG[code]?.message ?? CATALOG[PAGE_ERROR.loadFailed]?.message ?? "";
 }
 
+const titleOf = (edit: boolean): string => (edit ? "お知らせを書き直す" : "お知らせを書く");
+
 /** 読めない・見えないときの頁（見出しと中身だけ） */
 function Fallback({
   edit,
@@ -47,13 +49,14 @@ function Fallback({
   kind: "forbidden" | "missing" | "failed";
   retry?: () => void;
 }) {
+  const router = useRouter();
   return (
     <PageBody labelledBy="oq-notice-new-title">
-      <PageHeader id="oq-notice-new-title" title={edit ? "お知らせを書き直す" : "お知らせを書く"} />
+      <PageHeader id="oq-notice-new-title" title={titleOf(edit)} />
       {kind === "forbidden" ? (
         <NoAccess />
       ) : kind === "missing" ? (
-        <ErrorState code={PAGE_ERROR.notFound} acts={["/ops/notices"]} />
+        <ErrorState code={PAGE_ERROR.notFound} acts={[() => router.push("/ops/notices" as Route)]} />
       ) : (
         <ErrorState code={PAGE_ERROR.loadFailed} acts={retry ? [retry] : []} />
       )}
@@ -77,8 +80,8 @@ export function NoticeWriteScreen({ id }: { id?: string }) {
   if (!allowed) return <Fallback edit={edit} kind="forbidden" />;
   if (!edit) return <WriteBody detail={null} />;
   if (login) return null;
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if (one.isPending) return <PageLoading />;
+  // 答えを待つ間：題は出したまま、欄の所だけを棒にする（K-1576・K-2038）
+  if (one.isPending) return <OpsLoading title={titleOf(true)} />;
   const r = one.data;
   if (r?.kind === "forbidden") return <Fallback edit kind="forbidden" />;
   if (r?.kind === "missing") return <Fallback edit kind="missing" />;
