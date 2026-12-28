@@ -1,4 +1,4 @@
-// K-2029「プランごとの上限の行と知らせる %」の単体の試験（画面の外の、決まった形だけ）：
+// K-2029「プランごとの上限の行と知らせる %・案で名前を変える・おすすめ」の単体の試験（画面の外の、決まった形だけ）：
 //   口の値（listOpsPlans の 1 行・案の changes）→ 小窓の値 → 誤りの字 → 口の体（変えた鍵だけ）→ 決める頁・箱の字
 //   （features/F12/ops2/plan-shape.ts と、plans-shape.ts の planBox・plan-add-shape.ts の addBody）。
 //   ブラウザ・口は使わない。数・単位・% はどれも試験の中だけの見本。行 ID は 11_tickets/K-2029.md の表
@@ -7,11 +7,16 @@ import {
   QUOTA_MAX,
   addQuotaRow,
   hasShapeErrors,
+  nameBody,
+  nameError,
   notifyText,
   quotaText,
+  recommendDone,
+  recommendView,
   removeQuotaRow,
   setQuotaRow,
   shapeBody,
+  shapeChanges,
   shapeErrors,
   shapeFormOf,
   shapeNowOf,
@@ -23,7 +28,7 @@ import {
   type QuotaRow,
 } from "../features/F12/ops2/plan-shape";
 import { addBody, addErrors, emptyAddForm } from "../features/F12/ops2/plan-add-shape";
-import { planBox } from "../features/F12/ops2/plans-shape";
+import { historyItem, planBox } from "../features/F12/ops2/plans-shape";
 import { PLANS_A } from "../tests/k/ops-plans-mock";
 
 const LLM: PlanQuota = { key: "llm_monthly", label: "AI の使用量（月）", amount: 100, unit: "万トークン相当", note: "" };
@@ -254,5 +259,87 @@ describe("K-2029 字", () => {
     expect(addErrors(open)).toEqual({});
     expect(addBody(open)).toEqual({ ...plain, member_limit: null, quotas: [] });
     expect(addErrors({ ...filled, members: "" }).members).toBe("1 〜 10,000 の整数で入れてください");
+  });
+});
+
+describe("K-2029 名前を変える・おすすめ", () => {
+  const PLANS = PLANS_A.map((p) => ({ plan_key: p.plan_key, name: p.name }));
+
+  it("K2029-UT-010 nameError：空・空白だけは「名前を入れてください」・41 字は「名前は 40 字までです」・ほかのプランと同じは「同じ名前のプランがもうあります」。今の名前のまま・40 字・前後に空白の付いた新しい名前は誤りなし。nameBody：今と違う時だけ、前後の空白を落とした name を返す", () => {
+    expect([nameError("", PLANS, "team"), nameError("   ", PLANS, "team")]).toEqual([
+      "名前を入れてください",
+      "名前を入れてください",
+    ]);
+    expect(nameError("あ".repeat(41), PLANS, "team")).toBe("名前は 40 字までです");
+    expect(nameError("ビジネス", PLANS, "team")).toBe("同じ名前のプランがもうあります");
+    expect(nameError(" ビジネス ", PLANS, "team")).toBe("同じ名前のプランがもうあります");
+    expect([
+      nameError("チーム", PLANS, "team"),
+      nameError("あ".repeat(40), PLANS, "team"),
+      nameError("  チームプラス  ", PLANS, "team"),
+      nameError("ビジネス", PLANS, "business"),
+    ]).toEqual([undefined, undefined, undefined, undefined]);
+    expect(nameBody("チーム", "チーム")).toEqual({});
+    expect(nameBody("  チーム  ", "チーム")).toEqual({});
+    expect(nameBody("  チームプラス  ", "チーム")).toEqual({ name: "チームプラス" });
+  });
+
+  it("K2029-UT-011 shapeChanges：案の changes に鍵が在る物だけ、名前・人数・上限の行・知らせ の順に { label, from, to }。名前だけの案は 1 行。鍵が無ければ 0 行。shapeRows は同じ並びの「前 → 後」（名前の行も入る）", () => {
+    const p = {
+      before: { price_monthly: 15000, member_limit: 10, name: "チーム", quotas: [], notify_percent: null },
+      changes: {
+        price_monthly: 15000,
+        member_limit: null,
+        name: "チームプラス",
+        quotas: [LLM],
+        notify_percent: 60,
+      },
+    };
+    expect(shapeChanges(p)).toEqual([
+      { label: "名前", from: "チーム", to: "チームプラス" },
+      { label: "人数", from: "10 人まで", to: "上限なし" },
+      { label: "上限の行", from: "なし", to: "AI の使用量（月） 100 万トークン相当" },
+      { label: "知らせ", from: "決めていない", to: "60% で知らせる" },
+    ]);
+    expect(shapeRows(p)[0]).toEqual(["名前", "チーム → チームプラス"]);
+    expect(shapeRows(p)).toHaveLength(4);
+    expect(
+      shapeChanges({
+        before: { price_monthly: 15000, member_limit: 10, name: "チーム" },
+        changes: { price_monthly: 15000, member_limit: 10, name: "チームプラス" },
+      }),
+    ).toEqual([{ label: "名前", from: "チーム", to: "チームプラス" }]);
+    expect(
+      shapeChanges({
+        before: { price_monthly: 15000, member_limit: 10 },
+        changes: { price_monthly: 18000, member_limit: 12 },
+      }),
+    ).toEqual([]);
+  });
+
+  it("K2029-UT-012 recommendView：recommended が真の行は mark・can_recommend が真の行は act・どちらの鍵も無い行（今までの答え）と偽の行は null。recommendDone は知らせの字。historyItem：plan.recommend の行は「が <プランの名前> をおすすめにした」（版の字・値段・人数の字は無い）", () => {
+    const team = PLANS_A[1]!;
+    expect(recommendView({ ...team, recommended: true, can_recommend: false })).toBe("mark");
+    expect(recommendView({ ...team, recommended: false, can_recommend: true })).toBe("act");
+    expect(recommendView({ ...team, recommended: false, can_recommend: false })).toBeNull();
+    expect(recommendView(team)).toBeNull();
+    // 印が真なら、can_recommend が真で来ても札だけ（おすすめの行に「おすすめにする」は出さない）
+    expect(recommendView({ ...team, recommended: true, can_recommend: true })).toBe("mark");
+    expect(recommendDone("ビジネス")).toBe(
+      "ビジネスをおすすめにしました。顧客の「支払い方法を登録する」と「プランを変える」に札が出ます",
+    );
+    const item = historyItem({
+      id: "h1",
+      at: "2026-11-09T01:00:00Z",
+      actor_name: "高本 聖斗",
+      action: "plan.recommend",
+      plan_name: "ビジネス",
+      to_version: null as unknown as number,
+      reason: null,
+      price: null,
+      members: null,
+    });
+    expect([item.who, item.text]).toEqual(["高本", "が ビジネス をおすすめにした"]);
+    expect("detail" in item).toBe(false);
   });
 });
