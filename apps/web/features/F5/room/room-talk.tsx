@@ -12,7 +12,7 @@ import { CATALOG } from "@kaname/errors/catalog";
 import { Callout, errorText } from "@/components/k";
 import type { CallErr } from "@/lib/api/call";
 import { PcNone, RoomFailed, RoomLoading } from "./overview";
-import { RoomFrame, type RoomFrameProps } from "./room-frame";
+import { useMobileChat } from "./room-pages";
 import { roomName } from "./room-words";
 import { TalkBody, TalkNotice, type ComposerMode, type ConvItem, type Entry } from "./talk";
 import { talkBox } from "./flow-box";
@@ -62,7 +62,6 @@ export interface TalkShape {
 export interface TalkPort {
   /** 頁の道（既定 /ai/talk） */
   base?: string;
-  frame?: Pick<RoomFrameProps, "links" | "crumbTab">;
   /** 一覧に並べる会話の種類（口 listConversations の kinds。渡さなければ今までどおり＝ふつうの会話だけ・K-2031） */
   kinds?: string;
   useShape?: (view: ConversationView | undefined, hasMore: boolean, rows: readonly ConversationRow[]) => TalkShape;
@@ -124,11 +123,8 @@ export function RoomTalkPage(port: TalkPort = {}) {
   const rows = convs.data ?? [];
   // スマホで ?c も ?new も無く、会話が在る（読み中を含む）→ 一覧だけの画面
   const mview = !c && !isNew && (convs.isPending || rows.length > 0) ? "list" : "chat";
-  return (
-    <RoomFrame tab="talk" mobileChat={mview === "chat"} {...(port.frame ?? {})}>
-      <RoomTalk c={c} isNew={isNew} mview={mview} port={port} />
-    </RoomFrame>
-  );
+  useMobileChat(mview === "chat");
+  return <RoomTalk c={c} isNew={isNew} mview={mview} port={port} />;
 }
 
 function RoomTalk({
