@@ -7,7 +7,7 @@
  "counts": {
   "api": 450,
   "api_built": 411,
-  "api_only_later_phase": 25,
+  "api_only_later_phase": 23,
   "legacy_routes": 16,
   "db": 201,
   "ui": 30,
@@ -1520,8 +1520,10 @@
    "method": "GET",
    "path": "/api/v1/company-model",
    "what": "取得（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ",
-   "flows": [],
-   "only_later_phase": true,
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
    "tables": [
     "tenants"
    ],
@@ -1535,8 +1537,10 @@
    "method": "POST",
    "path": "/api/v1/company-model/templates",
    "what": "作成・実行（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ",
-   "flows": [],
-   "only_later_phase": true,
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
    "tables": [
     "tenants"
    ],
@@ -9284,7 +9288,8 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [
     "F1",
-    "F10"
+    "F10",
+    "F9"
    ],
    "reads": [
     "F12"

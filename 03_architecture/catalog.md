@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 450（作った 411・後のフェーズの行為だけ 25）・前の道すじ 16・表 201・画面の部品 30・共通の処理 13・エラー 608・部品 85・設定 55
+API 450（作った 411・後のフェーズの行為だけ 23）・前の道すじ 16・表 201・画面の部品 30・共通の処理 13・エラー 608・部品 85・設定 55
 
 ## 共通の処理
 
@@ -180,7 +180,7 @@ API 450（作った 411・後のフェーズの行為だけ 25）・前の道す
 | `task_day_notes` | internal |  |  |  |
 | `tenant_distributions` | skeleton | F5,F9 |  | ○ |
 | `tenant_memberships` | skeleton | F1,F10,F4 |  | ○ |
-| `tenants` | skeleton | F1,F10 | F12 | ○ |
+| `tenants` | skeleton | F1,F10,F9 | F12 | ○ |
 | `terms_consents` | skeleton | F1 |  |  |
 | `terms_versions` | skeleton |  | F1 |  |
 | `test_specs` | skeleton | F4 |  |  |
@@ -577,6 +577,8 @@ API 450（作った 411・後のフェーズの行為だけ 25）・前の道す
 | `previewTicketHandover` | GET /api/v1/tickets/:id/handover-preview | 取得（tickets）— 上から配る（人・グループへ）／引き継ぐ（他の人の仕事の引き取りを申し出る） | F8 | 作った | K-401 |
 | `listTicketHandovers` | GET /api/v1/tickets/:id/handovers | 取得（ticket_handovers）— チケットの渡しの今と前の渡し（新しい順・50 件まで） | F8 | 作った | K-405 |
 | `createTicketHandover` | POST /api/v1/tickets/:id/handovers | 作成・実行（tickets）— 上から配る（人・グループへ）／上へ上げる（判断を仰ぐ・上位の承認を求める・詰まりを上げ | F8 | 作った | K-401 |
+| `getCompanyModel` | GET /api/v1/company-model | 取得（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ | F9 | 作った | K-2020 |
+| `saveCompanyModelTemplate` | POST /api/v1/company-model/templates | 作成・実行（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ | F9 | 作った | K-2020 |
 | `listKnowledgeApprovals` | GET /api/v1/knowledge/approvals | 取得（knowledge_requests）— 自分が承認できる承認待ちを新しい順に見る | F9 | 作った | K-688 |
 | `createKnowledgeFolder` | POST /api/v1/knowledge/folders | 作成・実行（knowledge）— ナレッジのページを書く・直す（会社・グループ・自分の棚。 | F9 | 作った | K-678 |
 | `updateKnowledgeFolder` | PATCH /api/v1/knowledge/folders/:id | 更新（knowledge）— ナレッジのページを書く・直す（会社・グループ・自分の棚。 | F9 | 作った | K-678 |
@@ -646,8 +648,6 @@ API 450（作った 411・後のフェーズの行為だけ 25）・前の道す
 | `getBridgeQuestionAnswer` | GET /api/v1/bridge/jobs/:id/questions/:qid | 取得（bridge）— 自分のAIの許可に答える・許可のモードを選ぶ | （後のフェーズ） | 契約だけ（501） | K-73 |
 | `reportUsage` | POST /api/v1/bridge/usage | 作成・実行（bridge）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい | （後のフェーズ） | 契約だけ（501） | K-73 |
 | `updateMyClone` | PATCH /api/v1/clones/me | 更新（clones）— 自分のAIの許可に答える・許可のモードを選ぶ | （後のフェーズ） | 契約だけ（501） | K-73 |
-| `getCompanyModel` | GET /api/v1/company-model | 取得（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ | （後のフェーズ） | 作った | K-2020 |
-| `saveCompanyModelTemplate` | POST /api/v1/company-model/templates | 作成・実行（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ | （後のフェーズ） | 作った | K-2020 |
 | `listConversations` | GET /api/v1/conversations | 取得（conversations）— 自分の AI との会話の一覧（新しい順・続きの鍵つき・探す・星は作らない） | （後のフェーズ） | 作った | K-61,K-757 |
 | `getConversation` | GET /api/v1/conversations/:id | 取得（conversations）— 自分のAIとの会話を分けて始める・一覧から選んで続きを話 | （後のフェーズ） | 作った | K-61,K-757 |
 | `updateConversation` | PATCH /api/v1/conversations/:id | 更新（conversations）— 自分のAIとの会話を分けて始める・一覧から選んで続きを話 | （後のフェーズ） | 作った | K-73 |

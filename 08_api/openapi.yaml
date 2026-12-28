@@ -35052,6 +35052,7 @@ paths:
       - D-105.7
       - D-125.167
       - D-200.14
+      - D-201.1
       x-permission: device
       x-permission-scope: PC の印だけ。自分の PC が取った案の仕事の結果だけ返せる
       x-step-up: false
@@ -47707,6 +47708,7 @@ paths:
       - D-071
       - D-125.167
       - D-200.14
+      - D-201.1
       x-permission: self
       x-permission-scope: 本人の分だけ。閲覧のみの人はできない
       x-step-up: false
@@ -47786,6 +47788,7 @@ paths:
       - D-105.7
       - D-125.167
       - D-200.14
+      - D-201.1
       x-permission: self
       x-permission-scope: 本人の分だけ。閲覧のみの人はできない
       x-step-up: false
@@ -58026,6 +58029,7 @@ paths:
       - D-038
       - D-125.167
       - D-200.11
+      - D-201.1
       x-permission: write
       x-permission-scope: その台帳のグループを扱える人（管理者・そのグループのマネージャー・ledger_records の edit を持つ人。DB の関数が確かめる。無ければ 403・台帳が見えなければ 404）
       x-step-up: false
@@ -58114,6 +58118,7 @@ paths:
       - D-038
       - D-125.167
       - D-200.11
+      - D-201.1
       x-permission: write
       x-permission-scope: その台帳のグループを扱える人（管理者・そのグループのマネージャー・ledger_records の edit を持つ人。DB の関数が確かめる。無ければ 403・台帳が見えなければ 404）
       x-step-up: false
@@ -58471,6 +58476,7 @@ paths:
       - D-038
       - D-125.167
       - D-200.11
+      - D-201.1
       x-permission: read
       x-permission-scope: 会社のメンバー（扱える人は全部・メンバーは自分の担当の件・取引先の人は渡された件だけ。見える範囲は DB の関数が確かめる）
       x-step-up: false
