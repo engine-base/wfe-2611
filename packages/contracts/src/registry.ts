@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:9251da721c066aa8
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:3bfa1042b0a03ebc
 export type EndpointKind = "list" | "get" | "create" | "update" | "delete";
 export interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -1672,13 +1672,13 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "POST",
-    "path": "/api/v1/auth/recovery/admin-request",
-    "operationId": "requestAdminRecovery",
-    "table": "security_events",
+    "path": "/api/v1/auth/recovery/help",
+    "operationId": "requestRecoveryHelp",
+    "table": "inquiries",
     "kind": "create",
-    "input": "AdminRecoveryInput",
+    "input": "RecoveryHelpInput",
     "success": 201,
-    "output": "AdminRecoveryResult",
+    "output": "RecoveryHelpReceived",
     "outputList": false,
     "generic": false,
     "auth": "public",
@@ -1695,6 +1695,8 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       409,
       422,
       401,
+      403,
+      429,
       500,
       413,
       429,
@@ -3683,7 +3685,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A92"
     ],
     "screens": [
-      "tasks"
+      "tickets"
     ],
     "perm": {
       "word": "device",
@@ -5257,6 +5259,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       404,
       409,
       422,
+      409,
       409,
       409,
       409,
@@ -10803,7 +10806,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A92"
     ],
     "screens": [
-      "tasks"
+      "tickets"
     ],
     "perm": {
       "word": "self",
@@ -10851,7 +10854,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A55"
     ],
     "screens": [
-      "tasks"
+      "tickets"
     ],
     "perm": {
       "word": "self",
@@ -10905,7 +10908,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A55"
     ],
     "screens": [
-      "tasks"
+      "tickets"
     ],
     "perm": {
       "word": "self",
@@ -10959,7 +10962,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A56"
     ],
     "screens": [
-      "tasks"
+      "tickets"
     ],
     "perm": {
       "word": "self",
@@ -11007,7 +11010,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A14"
     ],
     "screens": [
-      "tasks"
+      "tickets"
     ],
     "perm": {
       "word": "self",
@@ -11063,7 +11066,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A92"
     ],
     "screens": [
-      "tasks"
+      "tickets"
     ],
     "perm": {
       "word": "self",
@@ -11111,7 +11114,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A50"
     ],
     "screens": [
-      "tasks"
+      "tickets"
     ],
     "perm": {
       "word": "self",
@@ -12064,62 +12067,6 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     ],
     "screens": [
       "member-detail"
-    ],
-    "perm": {
-      "word": "admin",
-      "target": "members",
-      "ability": "edit",
-      "scope": "workspace",
-      "adminOnly": false,
-      "cap": null,
-      "stepUp": "always",
-      "row": null
-    },
-    "termsOpen": false,
-    "mfaOpen": false,
-    "ignoresScope": false
-  },
-  {
-    "method": "POST",
-    "path": "/api/v1/members/:id/two-factor/reset",
-    "operationId": "resetMemberTwoFactor",
-    "table": "security_events",
-    "kind": "create",
-    "input": "SecurityEventsInput",
-    "success": 201,
-    "output": "SecurityEvents",
-    "outputList": false,
-    "generic": false,
-    "auth": "member",
-    "rateLimit": {
-      "perMinute": 60,
-      "key": "user"
-    },
-    "uuidParams": [
-      "id"
-    ],
-    "chokePoints": [
-      "C2",
-      "C8"
-    ],
-    "errors": [
-      401,
-      403,
-      404,
-      409,
-      422,
-      413,
-      429,
-      403,
-      403,
-      503
-    ],
-    "acts": [
-      "A04"
-    ],
-    "screens": [
-      "member-detail",
-      "mfa-setup"
     ],
     "perm": {
       "word": "admin",
@@ -13234,6 +13181,289 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "POST",
+    "path": "/api/v1/ops/inquiries/:id/recovery/code",
+    "operationId": "sendOpsRecoveryCode",
+    "table": "inquiries",
+    "kind": "create",
+    "input": "OpsRecoveryCodeSendInput",
+    "success": 201,
+    "output": "OpsRecovery",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 10,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C6"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      429,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A70"
+    ],
+    "screens": [
+      "ops-support"
+    ],
+    "perm": {
+      "word": "ops:inquiry",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "inquiry",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/inquiries/:id/recovery/code/check",
+    "operationId": "checkOpsRecoveryCode",
+    "table": "inquiries",
+    "kind": "create",
+    "input": "OpsRecoveryCodeCheckInput",
+    "success": 200,
+    "output": "OpsRecovery",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 20,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C6"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A70"
+    ],
+    "screens": [
+      "ops-support"
+    ],
+    "perm": {
+      "word": "ops:inquiry",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "inquiry",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/inquiries/:id/recovery/contact",
+    "operationId": "saveOpsRecoveryContact",
+    "table": "inquiries",
+    "kind": "update",
+    "input": "OpsRecoveryContactInput",
+    "success": 200,
+    "output": "OpsRecovery",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C6"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A70"
+    ],
+    "screens": [
+      "ops-support"
+    ],
+    "perm": {
+      "word": "ops:inquiry",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "inquiry",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/inquiries/:id/recovery/refuse",
+    "operationId": "refuseOpsRecovery",
+    "table": "inquiries",
+    "kind": "create",
+    "input": "OpsRecoveryRefuseInput",
+    "success": 200,
+    "output": "OpsRecovery",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C6"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A70"
+    ],
+    "screens": [
+      "ops-support"
+    ],
+    "perm": {
+      "word": "ops:inquiry",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "inquiry",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/inquiries/:id/recovery/reset",
+    "operationId": "resetOpsTwoFactor",
+    "table": "inquiries",
+    "kind": "create",
+    "input": "OpsTwoFactorResetInput",
+    "success": 200,
+    "output": "OpsRecovery",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C6"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A70"
+    ],
+    "screens": [
+      "ops-support"
+    ],
+    "perm": {
+      "word": "ops:ops_people",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "ops_people",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
     "path": "/api/v1/ops/inquiries/:id/replies",
     "operationId": "replyOpsInquiry",
     "table": "messages",
@@ -13463,6 +13693,59 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       404,
       409,
       422,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A72"
+    ],
+    "screens": [
+      "ops-billing"
+    ],
+    "perm": {
+      "word": "ops:money",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "money",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/invoices/card-charges",
+    "operationId": "chargeOpsCardInvoices",
+    "table": "invoices",
+    "kind": "create",
+    "input": "CardChargesInput",
+    "success": 200,
+    "output": "CardCharges",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 20,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      503,
       413,
       429,
       403,
@@ -15116,6 +15399,104 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "scope": "ops_all",
       "adminOnly": false,
       "cap": "any",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ops/recovery_settings",
+    "operationId": "getOpsRecoverySettings",
+    "table": "inquiries",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "OpsRecoverySettings",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A70"
+    ],
+    "screens": [
+      "ops-support"
+    ],
+    "perm": {
+      "word": "ops:inquiry",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "inquiry",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/recovery_settings",
+    "operationId": "updateOpsRecoverySettings",
+    "table": "inquiries",
+    "kind": "update",
+    "input": "OpsRecoverySettingsInput",
+    "success": 200,
+    "output": "OpsRecoverySettings",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C6"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A70"
+    ],
+    "screens": [
+      "ops-support"
+    ],
+    "perm": {
+      "word": "ops:ops_people",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "ops_people",
       "stepUp": null,
       "row": null
     },
@@ -19072,6 +19453,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       403,
       409,
       409,
+      409,
       503,
       413,
       429,
@@ -21366,6 +21748,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       409,
       422,
       409,
+      409,
       503,
       413,
       429,
@@ -21889,6 +22272,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       404,
       409,
       422,
+      409,
       409,
       413,
       429,
@@ -23101,7 +23485,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A50"
     ],
     "screens": [
-      "tasks"
+      "tickets"
     ],
     "perm": {
       "word": "write",
@@ -24247,6 +24631,170 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   },
   {
+    "method": "PUT",
+    "path": "/api/v1/workspace/payment-method/card",
+    "operationId": "saveCard",
+    "table": "payment_methods",
+    "kind": "update",
+    "input": "CardSaveInput",
+    "success": 200,
+    "output": "CardSaved",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 10,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C7"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      403,
+      402,
+      404,
+      409,
+      502,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A05"
+    ],
+    "screens": [
+      "billing-setup"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "payment_methods",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/workspace/payment-method/card",
+    "operationId": "removeCard",
+    "table": "payment_methods",
+    "kind": "delete",
+    "input": null,
+    "success": 200,
+    "output": "PaymentMethodNow",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 10,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C7"
+    ],
+    "errors": [
+      401,
+      403,
+      403,
+      409,
+      502,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A05"
+    ],
+    "screens": [
+      "billing-setup"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "payment_methods",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workspace/payment-method/card-setup",
+    "operationId": "startCardSetup",
+    "table": "payment_methods",
+    "kind": "create",
+    "input": "CardSetupInput",
+    "success": 201,
+    "output": "CardSetup",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 10,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C7"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      502,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A05"
+    ],
+    "screens": [
+      "billing-setup"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "payment_methods",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
     "method": "PATCH",
     "path": "/api/v1/workspace/permissions",
     "operationId": "updateWorkspacePermissions",
@@ -24503,4 +25051,4 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   }
 ];
-export const OPENAPI_HASH = "9251da721c066aa8";
+export const OPENAPI_HASH = "3bfa1042b0a03ebc";

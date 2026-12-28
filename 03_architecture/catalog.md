@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 456（作った 416・後のフェーズの行為だけ 24）・前の道すじ 16・表 204・画面の部品 30・共通の処理 13・エラー 613・部品 85・設定 55
+API 466（作った 427・後のフェーズの行為だけ 23）・前の道すじ 16・表 207・画面の部品 30・共通の処理 13・エラー 613・部品 85・設定 58
 
 ## 共通の処理
 
@@ -10,7 +10,7 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 |---|---|
 | `@kaname/actions` | 関門 C1 ネットワーク：外に出る操作は executeAction(actionRef, input, ctx) だけ。生の fetch はこのパッケージの中でしか呼べない（CI G16 が静的に検出）。 |
 | `@kaname/auth` | 認証（Better Auth 1.7）。境界 B2：better-auth を import してよいのはこのパッケージだけ（CI G7）。 |
-| `@kaname/billing` | 関門 C7 決済・課金：billing.<op>(input, ctx) だけ。stripe SDK はこのパッケージの外では使えない（CI G22）。段階 1 は請求書払い（D-002・D-075.4）。 |
+| `@kaname/billing` | 関門 C7 決済・課金：billing.<op>(input, ctx) だけ。stripe SDK はこのパッケージの外では使えない（CI G22）。請求書払いとカード払いの両方（D-206）。カードの呼び出しは card-provider.ts。 |
 | `@kaname/config` | 起動時のブート設定（例外 X-002：process.env をここだけが読む）。1 回だけ読み、型付きで配る。顧客の資格情報は絶対に扱わない（それは関門 C8）。 |
 | `@kaname/contracts` | 契約（OpenAPI）と生成型。信頼源は 08_api/openapi.yaml。types.ts と registry.ts は scripts/ci/contract.mjs gen が生成する（手で直さない）。 |
 | `@kaname/db` | 関門 C2（永続化）の置き場。実体（repository・接続プール・RLS の SET LOCAL）は T-F-02／T-F-03。 |
@@ -27,7 +27,7 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | ファイル | 出すもの | 何をするか |
 |---|---|---|
 | `apps/web/components/k/button` | Button | ボタン（K-24・正本 components.button-*）。1 画面に主ボタン（primary）は 1 つ。danger は取り消せない操作 |
-| `apps/web/components/k/field` | TextField, TextArea, PasswordField | 入力（K-24・正本 components.input）。見出し・説明・理由（422 の項目ごとの理由）を 1 つの組にする（Base UI Field） |
+| `apps/web/components/k/field` | TextField, TextArea, PasswordField, SlotField | 入力（K-24・正本 components.input）。見出し・説明・理由（422 の項目ごとの理由）を 1 つの組にする（Base UI Field） |
 | `apps/web/components/k/select` | Select | 選ぶ（K-24 の前の名前のまま・K-1441）。中は共通の選ぶ欄 KSelect（K-1435・字だけの顔 plain）を 1 つ描く（D-128.191・要望 R3）。 |
 | `apps/web/components/k/kselect` | KSelect | 選ぶ欄（v1.0.4・K-1435・D-128.191・要望 R3）。全部のプルダウンをこれ 1 つにする（状態・担当者・優先度・種別・マイルストーン・グループ・並べ方 …）。 |
 | `apps/web/components/k/choice` | Checkbox, Radio, RadioGroup | 丸い選択・四角い選択（K-642・正本 components.choice・choice-box）。画面はネイティブの丸・四角を直に書かず、ここだけを使う |
@@ -72,6 +72,7 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `artifacts` | skeleton |  | F4 |  |
 | `attachments` | skeleton | F11,F12,F4 | F5 | ○ |
 | `audit_events` | skeleton |  | F10 |  |
+| `billing_events` | internal |  |  |  |
 | `bridge_job_events` | skeleton | F5 |  |  |
 | `bridge_jobs` | skeleton | F11,F3,F5,F7,F9 |  | ○ |
 | `bridge_pairing_codes` | skeleton | F3 |  |  |
@@ -157,6 +158,8 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `ops_plan_proposals` | skeleton | F12 |  |  |
 | `ops_setup_links` | internal |  |  |  |
 | `ops_skill_tags` | internal |  |  |  |
+| `payment_methods` | internal |  |  |  |
+| `payment_settings` | internal |  |  |  |
 | `payments` | skeleton | F12 |  |  |
 | `pc_settings` | internal |  |  |  |
 | `permissions` | skeleton | F10 |  |  |
@@ -208,10 +211,12 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `ticket_task_marks` | internal |  |  |  |
 | `ticket_thread_seen` | internal |  |  |  |
 | `tickets` | skeleton | F3,F4,F5,F6,F7 | F11,F8 | ○ |
+| `two_factor_help_settings` | internal |  |  |  |
+| `two_factor_helps` | internal |  |  |  |
 | `units` | skeleton |  |  |  |
 | `usage_meters` | skeleton |  |  |  |
 
-凍結の表（55）：`acceptances`・`account_event_items`・`agent_usage_snapshots`・`ai_employees`・`billing_events`・`bridge_job_states`・`bridge_pairings`・`checks`・`class_axes`・`class_values`・`client_contacts`・`client_groups`・`clients`・`credential_kinds`・`duties`・`duty_versions`・`erasure_certificates`・`goal_contributions`・`goal_kinds`・`hypotheses`・`imports`・`integrations`・`kind_sections`・`knowledge_links`・`learned_procedures`・`learning_candidates`・`llm_capabilities`・`measures`・`memory_digests`・`memory_kinds`・`notification_preferences`・`payment_methods`・`permission_rules`・`plan_change_requests`・`policies`・`procedure_steps`・`retention_holds`・`review_requests`・`revoke_reasons`・`role_bundle_defaults`・`rollup_kinds`・`service_registry`・`service_registry_versions`・`service_requests`・`session_kinds`・`setup_steps`・`skill_attachments`・`skill_test_runs`・`skill_versions`・`skills`・`task_handovers`・`tasks`・`ticket_class_values`・`triggers`・`validations`
+凍結の表（53）：`acceptances`・`account_event_items`・`agent_usage_snapshots`・`ai_employees`・`bridge_job_states`・`bridge_pairings`・`checks`・`class_axes`・`class_values`・`client_contacts`・`client_groups`・`clients`・`credential_kinds`・`duties`・`duty_versions`・`erasure_certificates`・`goal_contributions`・`goal_kinds`・`hypotheses`・`imports`・`integrations`・`kind_sections`・`knowledge_links`・`learned_procedures`・`learning_candidates`・`llm_capabilities`・`measures`・`memory_digests`・`memory_kinds`・`notification_preferences`・`permission_rules`・`plan_change_requests`・`policies`・`procedure_steps`・`retention_holds`・`review_requests`・`revoke_reasons`・`role_bundle_defaults`・`rollup_kinds`・`service_registry`・`service_registry_versions`・`service_requests`・`session_kinds`・`setup_steps`・`skill_attachments`・`skill_test_runs`・`skill_versions`・`skills`・`task_handovers`・`tasks`・`ticket_class_values`・`triggers`・`validations`
 
 ## API の口
 
@@ -223,7 +228,7 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `decideOAuthConsent` | POST /api/v1/auth/oauth/consent | 作成・実行（auth）— ログインする（パスキー／パスワード＋2 段階） | F1 | 作った | K-1514 |
 | `requestPasswordReset` | POST /api/v1/auth/password/forgot | 作成・実行（auth）— パスワードを再設定する | F1 | 作った | K-313 |
 | `resetPassword` | POST /api/v1/auth/password/reset | 作成・実行（auth）— パスワードを再設定する | F1 | 作った | K-314 |
-| `requestAdminRecovery` | POST /api/v1/auth/recovery/admin-request | 作成・実行（auth）— ログインする（パスキー／パスワード＋2 段階） | F1 | 契約だけ（501） | K-305 |
+| `requestRecoveryHelp` | POST /api/v1/auth/recovery/help | 作成・実行（auth）— ログインする（パスキー／パスワード＋2 段階） | F1 | 契約だけ（501） | K-2045 |
 | `getServiceStatus` | GET /api/v1/auth/service-status | 取得（auth）— ログインする（パスキー／パスワード＋2 段階）／ログインできない・困ったときに、自分で解くか運営に聞く | F1 | 作った | K-307 |
 | `signInWithPassword` | POST /api/v1/auth/sign-in | 作成・実行（auth）— ログインする（パスキー／パスワード＋2 段階） | F1 | 作った | K-301 |
 | `signOut` | POST /api/v1/auth/sign-out | 作成・実行（auth）— ログインする（パスキー／パスワード＋2 段階） | F1 | 作った | K-306 |
@@ -343,11 +348,17 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `getOpsInquiry` | GET /api/v1/ops/inquiries/:id | 取得（ops）— 問い合わせに答える | F12 | 作った | K-973 |
 | `updateOpsInquiry` | PATCH /api/v1/ops/inquiries/:id | 更新（ops）— 問い合わせに答える | F12 | 作った | K-974 |
 | `addOpsInquiryNote` | POST /api/v1/ops/inquiries/:id/notes | 作成・実行（ops）— 問い合わせに答える | F12 | 作った | K-975 |
+| `sendOpsRecoveryCode` | POST /api/v1/ops/inquiries/:id/recovery/code | 作成・実行（ops）— 問い合わせに答える | F12 | 作った | K-2045 |
+| `checkOpsRecoveryCode` | POST /api/v1/ops/inquiries/:id/recovery/code/check | 作成・実行（ops）— 問い合わせに答える | F12 | 作った | K-2045 |
+| `saveOpsRecoveryContact` | PUT /api/v1/ops/inquiries/:id/recovery/contact | 置き換え（ops）— 問い合わせに答える | F12 | 作った | K-2045 |
+| `refuseOpsRecovery` | POST /api/v1/ops/inquiries/:id/recovery/refuse | 作成・実行（ops）— 問い合わせに答える | F12 | 作った | K-2045 |
+| `resetOpsTwoFactor` | POST /api/v1/ops/inquiries/:id/recovery/reset | 作成・実行（ops）— 問い合わせに答える | F12 | 作った | K-2045 |
 | `replyOpsInquiry` | POST /api/v1/ops/inquiries/:id/replies | 作成・実行（ops）— 問い合わせに答える | F12 | 作った | K-975 |
 | `getOpsInvoiceTemplate` | GET /api/v1/ops/invoice-template | 取得（ops）— 請求書を出し、入金を記録する | F12 | 作った | K-72,K-1107 |
 | `updateOpsInvoiceTemplate` | PUT /api/v1/ops/invoice-template | 置き換え（ops）— 請求書を出し、入金を記録する | F12 | 作った | K-72,K-1107 |
 | `listOpsInvoices` | GET /api/v1/ops/invoices | 取得（invoices）— 運営が月ごとの請求書を見る（お支払い待ち・払われた・期限を過ぎた・入金の並びつき） | F12 | 作った | K-983 |
 | `recordPayment` | POST /api/v1/ops/invoices/:id/payments | 作成・実行（ops）— 請求書を出し、入金を記録する | F12 | 作った | K-982 |
+| `chargeOpsCardInvoices` | POST /api/v1/ops/invoices/card-charges | 作成・実行（ops）— 請求書を出し、入金を記録する | F12 | 作った | K-2043 |
 | `issueOpsInvoices` | POST /api/v1/ops/invoices/issue | 作成・実行（ops）— 請求書を出し、入金を記録する | F12 | 作った | K-981 |
 | `getOpsLlm` | GET /api/v1/ops/llm | 取得（ops）— 運営のキーを会社ごとに許可する・止める。使用量と費用を見 | F12 | 作った | K-2025 |
 | `getOpsMcpPlanCaps` | GET /api/v1/ops/mcp_plan_caps | 取得（ops）— プランの値段・中身を変える案を作り、別の人が決める | F12 | 作った | K-1517 |
@@ -379,6 +390,8 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `recommendOpsPlan` | POST /api/v1/ops/plans/:plan_key/recommend | 作成・実行（ops）— プランの値段・中身を変える案を作り、別の人が決める | F12 | 作った | K-2029 |
 | `listOpsPwned` | GET /api/v1/ops/pwned | 取得（security_events）— 照合が使えなかった登録の会社を新しい順に見る（日時・ワークスペース・人・件数。確かめていない会社だけ） | F12 | 作った | K-72,K-995 |
 | `ackOpsPwnedPending` | POST /api/v1/ops/pwned/pending/ack | 作成・実行（ops）— パスワードの照合が使えなかった登録を確かめる（件数・一覧 | F12 | 作った | K-72,K-1110 |
+| `getOpsRecoverySettings` | GET /api/v1/ops/recovery_settings | 取得（ops）— 問い合わせに答える | F12 | 作った | K-2045 |
+| `updateOpsRecoverySettings` | PUT /api/v1/ops/recovery_settings | 置き換え（ops）— 問い合わせに答える | F12 | 作った | K-2045 |
 | `getOpsShell` | GET /api/v1/ops/shell | 取得（ops）— 各ワークスペースの様子を見る（気にかける） | F12 | 作った | K-963 |
 | `listOpsSkills` | GET /api/v1/ops/skills | 取得（distributions）— 運営が持つスキルの全部（作った順） | F12 | 作った | K-2021 |
 | `createOpsSkill` | POST /api/v1/ops/skills | 作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配 | F12 | 作った | K-2021 |
@@ -407,6 +420,9 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `getServiceStatusForMember` | GET /api/v1/service-status | 取得（service-status）— お知らせを見る | F12 | 作った | K-72,K-955 |
 | `getBilling` | GET /api/v1/workspace/billing | 取得（workspace）— プラン・利用量・請求書を見る | F12 | 作った | K-72,K-958 |
 | `updateBillingContact` | PATCH /api/v1/workspace/billing-contact | 更新（workspace）— プラン・利用量・請求書を見る | F12 | 作った | K-72,K-959 |
+| `saveCard` | PUT /api/v1/workspace/payment-method/card | 置き換え（workspace）— 支払い方法を登録する（カードか請求書払い）・変える | F12 | 作った | K-2043 |
+| `removeCard` | DELETE /api/v1/workspace/payment-method/card | 削除（workspace）— 支払い方法を登録する（カードか請求書払い）・変える | F12 | 作った | K-2043 |
+| `startCardSetup` | POST /api/v1/workspace/payment-method/card-setup | 作成・実行（workspace）— 支払い方法を登録する（カードか請求書払い）・変える | F12 | 作った | K-2043 |
 | `changePlan` | POST /api/v1/workspace/plan | 作成・実行（workspace）— プラン・利用量・請求書を見る | F12 | 作った | K-72,K-961 |
 | `listWorkspacePlans` | GET /api/v1/workspace/plans | 取得（workspace）— プラン・利用量・請求書を見る | F12 | 作った | K-72,K-961 |
 | `getInvitation` | GET /api/v1/auth/invitations/:token | 取得（auth）— 招待を受けて参加する（今のアカウントで別のテナントにも） | F2 | 作った | K-331 |
@@ -456,7 +472,7 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `listTicketKinds` | GET /api/v1/ticket_kinds | 取得（ticket_kinds）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 作った | K-60 |
 | `deleteTicketLink` | DELETE /api/v1/ticket_links/:id | 削除（ticket_links）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 作った | K-59,K-441 |
 | `listTicketStages` | GET /api/v1/ticket_stages | 取得（ticket_stages）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 作った | K-705 |
-| `listTickets` | GET /api/v1/tickets | 取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認で絞る・くり返すチケットで絞る・並べ | F4,F7 | 作った | K-92 |
+| `listTickets` | GET /api/v1/tickets | 取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認・渡されたもので絞る・くり返すチケッ | F4,F7 | 作った | K-92 |
 | `getTicket` | GET /api/v1/tickets/:id | 取得（tickets）— チケットの中身（区画）を書く・直す | F4 | 作った | K-60 |
 | `updateTicket` | PATCH /api/v1/tickets/:id | 更新（tickets）— 振り分ける（責任者・期限・分類・親）。AI と相談しても／期限間近・炎・詰まりを片付ける | F4,F6,F7 | 作った | K-387 |
 | `applyTicketAgentProposal` | POST /api/v1/tickets/:id/agent-session/apply | 作成・実行（tickets）— チケットの中身（区画）を書く・直す | F4 | 契約だけ（501） | K-59 |
@@ -535,13 +551,13 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `markTicketTimelineSeen` | POST /api/v1/tickets/:id/timeline/seen | 作成・実行（tickets）— チケットのスレッドで話す（@ で知らせる） | F6 | 作った | K-384 |
 | `takeoverActionRun` | POST /api/v1/action_runs/:id/takeover | 作成・実行（action_runs）— 止まった理由を見て一手を打つ（PC が閉じている・壊れた | F7 | 作った | K-67,K-485 |
 | `submitLedgerAiResult` | POST /api/v1/bridge/jobs/:id/ledger-result | 作成・実行（bridge）— 台帳の 1 件を一覧で見る・足す・リストを取り込む | F7 | 作った | K-2019 |
-| `reportTaskNote` | POST /api/v1/bridge/jobs/:id/task-note | 作成・実行（bridge）— タスクをひらいて、自分のAI の申し送りを読む／「昨日の会話をまとめる」を押して、まとめの行を直す・消す | F7 | 作った | K-2017 |
+| `reportTaskNote` | POST /api/v1/bridge/jobs/:id/task-note | 作成・実行（bridge）— チケットの「今日やること」をひらいて、自分のAI の申し／「昨日の会話をまとめる」を押して、まとめの行を直す・消す | F7 | 作った | K-2017 |
 | `updateTalkDigestItem` | PATCH /api/v1/me/talk-digest-items/:id | 更新（me）— 「昨日の会話をまとめる」を押して、まとめの行を直す・消す | F7 | 作った | K-2017 |
 | `getMyTaskDay` | GET /api/v1/me/task-day | 取得（me）— 朝、今日やる分を選んで確定する（見込みの合計と使える時間 | F7 | 作った | K-2017 |
 | `commitMyTaskDay` | PUT /api/v1/me/task-day | 置き換え（me）— 朝、今日やる分を選んで確定する（見込みの合計と使える時間 | F7 | 作った | K-2017 |
-| `closeMyTaskDay` | POST /api/v1/me/task-day/close | 作成・実行（me）— 夕方、残ったものを 明日へ／消す に振り分けてその日を締 | F7 | 作った | K-2017 |
-| `getMyTaskNotes` | GET /api/v1/me/task-day/notes | 取得（me）— タスクをひらいて、自分のAI の申し送りを読む | F7 | 作った | K-2017 |
-| `requestMyTaskNote` | POST /api/v1/me/task-day/notes | 作成・実行（me）— タスクをひらいて、自分のAI の申し送りを読む／「昨日の会話をまとめる」を押して、まとめの行を直す・消す | F7 | 作った | K-2017 |
+| `closeMyTaskDay` | POST /api/v1/me/task-day/close | 作成・実行（me）— 夕方、残ったチケットを 明日へ／今日から外す に振り分け | F7 | 作った | K-2017 |
+| `getMyTaskNotes` | GET /api/v1/me/task-day/notes | 取得（me）— チケットの「今日やること」をひらいて、自分のAI の申し | F7 | 作った | K-2017 |
+| `requestMyTaskNote` | POST /api/v1/me/task-day/notes | 作成・実行（me）— チケットの「今日やること」をひらいて、自分のAI の申し／「昨日の会話をまとめる」を押して、まとめの行を直す・消す | F7 | 作った | K-2017 |
 | `listMyTaskQueue` | GET /api/v1/me/task-queue | 取得（me）— チケットに次の一手と目標の選びを付ける・詰まっている／引 | F7 | 作った | K-2017 |
 | `listNotifications` | GET /api/v1/notifications | 取得（notifications）— 自分宛ての知らせを新しい順に見る（未読だけ・人で絞る・20 件ずつ・読んだものは 30 日分） | F7 | 作った | K-461 |
 | `readNotification` | PATCH /api/v1/notifications/:id | 更新（notifications）— 知らせを見てチケットへ行く | F7 | 作った | K-462 |
@@ -562,14 +578,14 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `unlinkLedgerRecordTicket` | DELETE /api/v1/records/:id/tickets/:ticket_id | 削除（records）— 台帳の 1 件を開いて中を見る・直す・チケットを付ける・ | F7 | 作った | K-2019 |
 | `importLedgerRecords` | POST /api/v1/records/import | 作成・実行（records）— 台帳の 1 件を一覧で見る・足す・リストを取り込む | F7 | 作った | K-2019 |
 | `listSavedViews` | GET /api/v1/saved_views | 取得（saved_views）— 保存した検索条件を名前の順に開く（自分の物と、見えるグループの全員向けの物） | F7 | 作った | K-67,K-475 |
-| `createSavedView` | POST /api/v1/saved_views | 作成・実行（saved_views）— 見え方を切り替える（一覧と詳細・カレンダー・ガント） | F7 | 作った | K-67,K-475 |
-| `updateSavedView` | PATCH /api/v1/saved_views/:id | 更新（saved_views）— 見え方を切り替える（一覧と詳細・カレンダー・ガント） | F7 | 作った | K-476 |
-| `deleteSavedView` | DELETE /api/v1/saved_views/:id | 削除（saved_views）— 見え方を切り替える（一覧と詳細・カレンダー・ガント） | F7 | 作った | K-476 |
-| `setScopeFavorite` | PUT /api/v1/scopes/:id/favorite | 置き換え（scopes）— 見え方を切り替える（一覧と詳細・カレンダー・ガント） | F7 | 作った | K-1918 |
-| `unsetScopeFavorite` | DELETE /api/v1/scopes/:id/favorite | 削除（scopes）— 見え方を切り替える（一覧と詳細・カレンダー・ガント） | F7 | 作った | K-1918 |
-| `getScopeOverview` | GET /api/v1/scopes/:id/overview | 取得（scopes）— 見え方を切り替える（一覧と詳細・カレンダー・ガント） | F7 | 作った | K-67,K-477 |
+| `createSavedView` | POST /api/v1/saved_views | 作成・実行（saved_views）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-67,K-475 |
+| `updateSavedView` | PATCH /api/v1/saved_views/:id | 更新（saved_views）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-476 |
+| `deleteSavedView` | DELETE /api/v1/saved_views/:id | 削除（saved_views）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-476 |
+| `setScopeFavorite` | PUT /api/v1/scopes/:id/favorite | 置き換え（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-1918 |
+| `unsetScopeFavorite` | DELETE /api/v1/scopes/:id/favorite | 削除（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-1918 |
+| `getScopeOverview` | GET /api/v1/scopes/:id/overview | 取得（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-67,K-477 |
 | `search` | GET /api/v1/search | 取得（search）— 探す（チケット・決定・自分の会話・ナレッジのページ）。種類ごとに上位の分だけ。総数・続きは返さない | F7 | 作った | K-468 |
-| `getShell` | GET /api/v1/shell | 取得（shell）— 見え方を切り替える（一覧と詳細・カレンダー・ガント） | F7 | 作った | K-465 |
+| `getShell` | GET /api/v1/shell | 取得（shell）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-465 |
 | `deleteTicket` | DELETE /api/v1/tickets/:id | 削除（tickets）— チケットを消す・アーカイブする（子孫の扱いを決める） | F7 | 作った | K-67,K-488 |
 | `previewTicketDelete` | GET /api/v1/tickets/:id/delete-preview | 取得（tickets）— チケットを消す・アーカイブする（子孫の扱いを決める） | F7 | 作った | K-67,K-487 |
 | `restoreTicket` | POST /api/v1/tickets/:id/restore | 作成・実行（tickets）— チケットを消す・アーカイブする（子孫の扱いを決める） | F7 | 作った | K-67,K-489 |
@@ -671,7 +687,6 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `startTwoFactor` | POST /api/v1/me/two-factor/enable | 作成・実行（me）— 2段階認証を設定する | （後のフェーズ） | 作った | K-311 |
 | `getMyUsage` | GET /api/v1/me/usage | 取得（me）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい | （後のフェーズ） | 作った | K-73 |
 | `updateMyUsage` | PATCH /api/v1/me/usage | 更新（me）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい | （後のフェーズ） | 作った | K-1959 |
-| `resetMemberTwoFactor` | POST /api/v1/members/:id/two-factor/reset | 作成・実行（members）— 2段階認証を設定する | （後のフェーズ） | 契約だけ（501） | K-73 |
 | `createArtifactFromMessage` | POST /api/v1/messages/:id/artifacts | 作成・実行（messages）— 自分のAIの返事を成果物に書き出し、会話の横で開いて直す | （後のフェーズ） | 契約だけ（501） | K-73 |
 
 ## 前の道すじ（契約の外・apps/api/src/auth/ext.ts）
@@ -752,6 +767,9 @@ API 456（作った 416・後のフェーズの行為だけ 24）・前の道す
 | `BILLING_ISSUER_ADDRESS` | 請求書の PDF の出す側の住所・連絡先・備考（K-1013）。空なら PDF に行なし |
 | `BILLING_ISSUER_CONTACT` | 請求書の PDF の出す側の住所・連絡先・備考（K-1013）。空なら PDF に行なし |
 | `BILLING_NOTE` | 請求書の PDF の出す側の住所・連絡先・備考（K-1013）。空なら PDF に行なし |
+| `PAYMENT_SECRET_KEY` | サーバーだけが使う鍵（sk_ か rk_ で始まる） |
+| `PAYMENT_PUBLISHABLE_KEY` | 画面に渡す公開の鍵（pk_ で始まる） |
+| `PAYMENT_WEBHOOK_SECRET` | 受け口 POST /api/webhooks/payment の署名を確かめる鍵（whsec_ で始まる） |
 
 ## 使っている部品
 

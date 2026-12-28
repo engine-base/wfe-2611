@@ -15,6 +15,9 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.delete("/api/v1/workspace/deletion", op(deps, "cancelWorkspaceDeletion"));
   app.post("/api/v1/workspace/logo", op(deps, "uploadWorkspaceLogo"));
   app.get("/api/v1/workspace/members", op(deps, "getWorkspaceMembers"));
+  app.put("/api/v1/workspace/payment-method/card", op(deps, "saveCard"));
+  app.delete("/api/v1/workspace/payment-method/card", op(deps, "removeCard"));
+  app.post("/api/v1/workspace/payment-method/card-setup", op(deps, "startCardSetup"));
   app.patch("/api/v1/workspace/permissions", op(deps, "updateWorkspacePermissions"));
   app.post("/api/v1/workspace/plan", op(deps, "changePlan"));
   app.get("/api/v1/workspace/plans", op(deps, "listWorkspacePlans"));

@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:9251da721c066aa8
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:3bfa1042b0a03ebc
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -33,7 +33,7 @@ export interface Ops {
   startOpsSetup: { params: never; query: never; body: T.OpsSetupInput; data: T.OpsSetupSession };
   requestPasswordReset: { params: never; query: never; body: T.PasswordForgotInput; data: T.PasswordForgotAccepted };
   resetPassword: { params: never; query: never; body: T.PasswordResetInput; data: T.PasswordResetDone };
-  requestAdminRecovery: { params: never; query: never; body: T.AdminRecoveryInput; data: T.AdminRecoveryResult };
+  requestRecoveryHelp: { params: never; query: never; body: T.RecoveryHelpInput; data: T.RecoveryHelpReceived };
   getServiceStatus: { params: never; query: never; body: never; data: T.PublicServiceStatus };
   signInWithPassword: { params: never; query: never; body: T.SignInInput; data: T.SignInResult };
   signOut: { params: never; query: never; body: T.SignOutInput; data: T.SignedOut };
@@ -229,7 +229,6 @@ export interface Ops {
   resumeMember: { params: { id: string }; query: never; body: T.MemberResumeInput; data: T.MemberStateChanged };
   updateMemberRole: { params: { id: string }; query: never; body: T.MemberRoleInput; data: T.MemberRoleChanged };
   suspendMember: { params: { id: string }; query: never; body: T.MemberSuspendInput; data: T.MemberStateChanged };
-  resetMemberTwoFactor: { params: { id: string }; query: never; body: T.SecurityEventsInput; data: T.SecurityEvents };
   createArtifactFromMessage: { params: { id: string }; query: never; body: T.ArtifactsInput; data: T.Artifacts };
   listNotices: { params: never; query: { "kind"?: string | number; "unread"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.Notice[] };
   markNoticeRead: { params: { id: string }; query: never; body: T.NoticeReadInput; data: T.NoticeRead };
@@ -251,11 +250,17 @@ export interface Ops {
   getOpsInquiry: { params: { id: string }; query: never; body: never; data: T.OpsInquiryDetail };
   updateOpsInquiry: { params: { id: string }; query: never; body: T.OpsInquiryUpdateInput; data: T.OpsInquiryRow };
   addOpsInquiryNote: { params: { id: string }; query: never; body: T.OpsInquiryNoteInput; data: T.OpsInquiryMessage };
+  sendOpsRecoveryCode: { params: { id: string }; query: never; body: T.OpsRecoveryCodeSendInput; data: T.OpsRecovery };
+  checkOpsRecoveryCode: { params: { id: string }; query: never; body: T.OpsRecoveryCodeCheckInput; data: T.OpsRecovery };
+  saveOpsRecoveryContact: { params: { id: string }; query: never; body: T.OpsRecoveryContactInput; data: T.OpsRecovery };
+  refuseOpsRecovery: { params: { id: string }; query: never; body: T.OpsRecoveryRefuseInput; data: T.OpsRecovery };
+  resetOpsTwoFactor: { params: { id: string }; query: never; body: T.OpsTwoFactorResetInput; data: T.OpsRecovery };
   replyOpsInquiry: { params: { id: string }; query: never; body: T.OpsInquiryReplyInput; data: T.OpsInquiryMessage };
   getOpsInvoiceTemplate: { params: never; query: never; body: never; data: T.OpsInvoiceTemplate };
   updateOpsInvoiceTemplate: { params: never; query: never; body: T.OpsInvoiceTemplateInput; data: T.OpsInvoiceTemplate };
   listOpsInvoices: { params: never; query: { "month"?: string | number; "state"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsInvoiceRow[] };
   recordPayment: { params: { id: string }; query: never; body: T.PaymentRecordInput; data: T.OpsInvoiceRow };
+  chargeOpsCardInvoices: { params: never; query: never; body: T.CardChargesInput; data: T.CardCharges };
   issueOpsInvoices: { params: never; query: never; body: T.OpsInvoiceIssueInput; data: T.OpsInvoiceIssue };
   getOpsLlm: { params: never; query: never; body: never; data: T.OpsLlm };
   getOpsMcpPlanCaps: { params: never; query: never; body: never; data: T.OpsMcpPlanCaps };
@@ -287,6 +292,8 @@ export interface Ops {
   recommendOpsPlan: { params: { plan_key: string }; query: never; body: T.PlansInput; data: T.PlanOps };
   listOpsPwned: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsPwnedRow[] };
   ackOpsPwnedPending: { params: never; query: never; body: T.OpsPwnedPendingAckInput; data: T.OpsPwnedPendingAck };
+  getOpsRecoverySettings: { params: never; query: never; body: never; data: T.OpsRecoverySettings };
+  updateOpsRecoverySettings: { params: never; query: never; body: T.OpsRecoverySettingsInput; data: T.OpsRecoverySettings };
   getOpsShell: { params: never; query: never; body: never; data: T.OpsShell };
   listOpsSkills: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.OpsSkillRow[] };
   createOpsSkill: { params: never; query: never; body: T.OpsSkillCreateInput; data: T.OpsSkillRow };
@@ -395,7 +402,7 @@ export interface Ops {
   updateTicketStage: { params: { id: string }; query: never; body: T.TicketStageUpdateInput; data: T.TicketStageSetting };
   deleteTicketStage: { params: { id: string }; query: never; body: never; data: T.TicketStageDeleted };
   reorderTicketStages: { params: never; query: never; body: T.TicketStageOrderInput; data: T.TicketStageSetting[] };
-  listTickets: { params: never; query: { "view"?: string | number; "q"?: string | number; "scope_id"?: string | number; "kind_id"?: string | number; "stage_id"?: string | number; "assignee_id"?: string | number; "kind_ids"?: string | number; "assignee_ids"?: string | number; "done"?: string | number; "due"?: string | number; "delegated"?: string | number; "approving"?: string | number; "due_from"?: string | number; "due_to"?: string | number; "start_from"?: string | number; "start_to"?: string | number; "overdue"?: string | number; "fire"?: string | number; "parent"?: string | number; "fields"?: string | number; "milestone_id"?: string | number; "priority"?: string | number; "ids"?: string | number; "cf"?: string | number; "cf_fields"?: string | number; "tree"?: string | number; "gantt"?: string | number; "days_from"?: string | number; "repeat"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.Tickets[] };
+  listTickets: { params: never; query: { "view"?: string | number; "q"?: string | number; "scope_id"?: string | number; "kind_id"?: string | number; "stage_id"?: string | number; "assignee_id"?: string | number; "kind_ids"?: string | number; "assignee_ids"?: string | number; "done"?: string | number; "due"?: string | number; "delegated"?: string | number; "approving"?: string | number; "handed"?: string | number; "due_from"?: string | number; "due_to"?: string | number; "start_from"?: string | number; "start_to"?: string | number; "overdue"?: string | number; "fire"?: string | number; "parent"?: string | number; "fields"?: string | number; "milestone_id"?: string | number; "priority"?: string | number; "ids"?: string | number; "cf"?: string | number; "cf_fields"?: string | number; "tree"?: string | number; "gantt"?: string | number; "days_from"?: string | number; "repeat"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.Tickets[] };
   createTicket: { params: never; query: never; body: T.TicketCreateInput; data: T.Tickets };
   getTicket: { params: { id: string }; query: never; body: never; data: T.TicketDetail };
   updateTicket: { params: { id: string }; query: never; body: T.TicketUpdateInput; data: T.TicketUpdated };
@@ -454,6 +461,9 @@ export interface Ops {
   cancelWorkspaceDeletion: { params: never; query: never; body: never; data: T.WorkspaceDeletion };
   uploadWorkspaceLogo: { params: never; query: never; body: T.WorkspaceLogoInput; data: T.WorkspaceLogo };
   getWorkspaceMembers: { params: never; query: never; body: never; data: T.WorkspaceMembers };
+  saveCard: { params: never; query: never; body: T.CardSaveInput; data: T.CardSaved };
+  removeCard: { params: never; query: never; body: never; data: T.PaymentMethodNow };
+  startCardSetup: { params: never; query: never; body: T.CardSetupInput; data: T.CardSetup };
   updateWorkspacePermissions: { params: never; query: never; body: T.WorkspacePermissionsInput; data: T.WorkspacePermissions };
   changePlan: { params: never; query: never; body: T.PlanChangeInput; data: T.PlanChange };
   listWorkspacePlans: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.PlanChoice[] };
