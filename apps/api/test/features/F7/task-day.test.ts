@@ -1,24 +1,28 @@
-// K-2017 今日（今日やる事・朝の計画・夕方の締め）の口の試験（本物の DB・偽の画面のログイン。土台 F10/me.harness.ts）。
-//   行 ID（K2017-API-…）は 11_tickets/K-2017.md の行の表と 1 対 1。
-//   getMyToday     GET  /me/today?date=YYYY-MM-DD → 200 { data: Today }
-//   commitMyToday  PUT  /me/today        体 { date, ticket_ids, capacity_minutes? } → 200 { data: Today }
-//   closeMyToday   POST /me/today/close  体 { date, moves? }                      → 200 { data: Today }
-//   Today：{ date, today, plan: { state, capacity_minutes, committed_at, closed_at, estimate_minutes, unestimated, over }, items, candidates, more }
-//   行（TodayItem）：{ id, number, title, stage: { id, name, key, color_key }, due_on, start_on, estimate_minutes, actual_minutes,
-//                      done, overdue, delegated_to_clone, reason, moved }
-//   今日やる事の行はチケット（tickets）。タスクの表（tasks）は読まない。日は日本時間。
+// K-2017 タスク /tasks の「今日の分」の口の試験（本物の DB・偽の画面のログイン。土台 F10/me.harness.ts）。
+//   行 ID（K2017-API-…）は 11_tickets/K-2017.md の行の表と 1 対 1。タスクの表は持たない：行はチケット（tickets）。タスクの表（tasks）は読まない。日は日本時間。
+//   getMyTaskDay       GET  /me/task-day?date=YYYY-MM-DD → 200 { data: TaskDay }
+//   commitMyTaskDay    PUT  /me/task-day        体 { date, ticket_ids, capacity_minutes? } → 200 { data: TaskDay }
+//   closeMyTaskDay     POST /me/task-day/close  体 { date, moves? }                      → 200 { data: TaskDay }
+//   getMyTaskNotes     GET  /me/task-day/notes?date= → 200 { data: { date, pc, backlog, letter, candidates, evening, digest } }
+//   requestMyTaskNote  POST /me/task-day/notes  体 { date, kind } → 201 { data: { job_id, kind, state: "pending" } }
+//   setTicketTaskMark  PUT  /tickets/:id/task-mark 体 { next_move?, goal_state?, goal_id? } → 200 { data: { ticket_id, next_move, goal_state, goal } }
+//   listMyTaskQueue    GET  /me/task-queue?view=blocked|pool|orphan → 200 { data: { view, counts, rows, more } }
+//   updateTalkDigestItem PATCH /me/talk-digest-items/:id 体 { state?, title?, note?, raise_group_id? } → 200 { data: DigestItem }
+//   TaskDay：{ date, today, view, plan: { state, capacity_minutes, committed_at, closed_at, estimate_minutes, unestimated, over, candidate_count }, items, candidates, more }
+//   行（TaskDayItem）：{ id, number, title, stage: { id, name, key, color_key }, due_on, start_on, estimate_minutes, actual_minutes,
+//                        done, overdue, delegated_to_clone, reason, moved, next_move, ai_pick, proposal, children }
+//   PC が案を返す口（reportTaskNote）は task-note-report.test.ts。
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { setupMe, type MeWorld, type P } from "../F10/me.harness.js";
+import { setupMe, type P } from "../F10/me.harness.js";
+import { ids, jst, taskWorld, type Row } from "./task-day.world.js";
 
-const h = setupMe("today.ts");
-const OPS = ["getMyToday", "commitMyToday", "closeMyToday"] as const;
-
-/** 日本時間の日付（今日から offset 日）。口の今日（features/F4/create-ticket/input.ts の todayJst）と同じ式 */
-const jst = (offset = 0): string => new Date(Date.now() + 9 * 3600_000 + offset * 86_400_000).toISOString().slice(0, 10);
-const TODAY_KEYS = ["candidates", "date", "items", "more", "plan", "today"];
+const h = setupMe("task-day.ts");
+const { world, ticket, complete, read, commit, close, dataOf, plans, picks } = taskWorld(h);
+const TODAY_KEYS = ["candidates", "date", "items", "more", "plan", "today", "view"];
 const PLAN_KEYS = [
+  "candidate_count",
   "capacity_minutes",
   "closed_at",
   "committed_at",
@@ -29,14 +33,18 @@ const PLAN_KEYS = [
 ];
 const ITEM_KEYS = [
   "actual_minutes",
+  "ai_pick",
+  "children",
   "delegated_to_clone",
   "done",
   "due_on",
   "estimate_minutes",
   "id",
   "moved",
+  "next_move",
   "number",
   "overdue",
+  "proposal",
   "reason",
   "stage",
   "start_on",
@@ -44,6 +52,7 @@ const ITEM_KEYS = [
 ];
 const OPEN_PLAN = {
   state: "open",
+  candidate_count: null,
   capacity_minutes: null,
   committed_at: null,
   closed_at: null,
@@ -52,98 +61,17 @@ const OPEN_PLAN = {
   over: false,
 };
 
-type Row = Record<string, unknown>;
-interface Today {
-  date: string;
-  today: string;
-  plan: Row;
-  items: Row[];
-  candidates: Row[];
-  more: boolean;
-}
-interface TicketOpts {
-  title?: string;
-  due?: string | null;
-  start?: string | null;
-  est?: number | null;
-  /** 置くグループ（既定は営業） */
-  scope?: string;
-  /** 置く会社（既定は w の会社） */
-  tenantId?: string;
-}
 
-/** 上限は上限の行だけで確かめる。ほかの行では上げておく */
-async function world(): Promise<MeWorld> {
-  await h.ready();
-  for (const op of OPS) h.limits[op] = 10_000;
-  return h.world();
-}
-/** チケットを 1 本、DB に直に入れる（担当＝to・未着手） */
-async function ticket(w: { tenantId: string; eg: string }, to: P, o: TicketOpts = {}): Promise<string> {
-  const tenant = o.tenantId ?? w.tenantId;
-  const kind = (
-    await h.one<{ id: string }>(
-      "select id from ticket_kinds where tenant_id = $1 and name = 'タスク' and deleted_at is null",
-      [tenant],
-    )
-  ).id;
-  const stage = (
-    await h.one<{ id: string }>(
-      "select id from ticket_stages where tenant_id = $1 and key = 'todo' and deleted_at is null",
-      [tenant],
-    )
-  ).id;
-  return (
-    await h.one<{ id: string }>(
-      `insert into tickets (tenant_id, scope_id, number, kind_id, stage_id, title, assignee_member_id, due_on, start_on, estimate_minutes, created_by, updated_by)
-       values ($1, $2, '', $3, $4, $5, $6, $7, $8, $9, $6, $6) returning id`,
-      [
-        tenant,
-        o.scope ?? w.eg,
-        kind,
-        stage,
-        o.title ?? "見積もりを送る",
-        to.id,
-        o.due ?? null,
-        o.start ?? null,
-        o.est ?? null,
-      ],
-    )
-  ).id;
-}
-const complete = (id: string) =>
-  h.f.admin.query(
-    `update tickets t set stage_id = s.id, completed_at = now(), completed_by = t.assignee_member_id
-       from ticket_stages s where t.id = $1 and s.tenant_id = t.tenant_id and s.key = 'done'`,
-    [id],
-  );
-const read = (p: P, date?: string, headers?: Record<string, string>) =>
-  h.call(p, "GET", `/me/today${date === undefined ? "" : `?date=${encodeURIComponent(date)}`}`, headers ? { headers } : {});
-const commit = (p: P, body: unknown, headers?: Record<string, string>) =>
-  h.call(p, "PUT", "/me/today", { body, ...(headers ? { headers } : {}) });
-const close = (p: P, body: unknown, headers?: Record<string, string>) =>
-  h.call(p, "POST", "/me/today/close", { body, ...(headers ? { headers } : {}) });
-const dataOf = async (r: Response): Promise<Today> => {
-  expect(r.status, await r.clone().text()).toBe(200);
-  return (await h.json(r)).data as unknown as Today;
-};
-const ids = (rows: Row[]) => rows.map((x) => x["id"]);
-const plans = (p: P) => h.num("select count(*) as n from daily_plans where member_id = $1 and deleted_at is null", [p.id]);
-const picks = (p: P, date: string) =>
-  h.rows<{ ticket_id: string; position: number }>(
-    `select i.ticket_id, i.position from app.today_plan_items i join daily_plans d on d.id = i.daily_plan_id
-      where d.member_id = $1 and d.plan_date = $2 and d.deleted_at is null order by i.position`,
-    [p.id, date],
-  );
-
-describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
-  it("K2017-API-001 読む・形：計画の無い日は 200・state open・今日やる事は空。候補は 持ち越し → 期限切れ → 今日が期限 → 開始日が来た の順で、鍵はちょうど決めた数", async () => {
+describe("K-2017 今日（getMyTaskDay・commitMyTaskDay・closeMyTaskDay）", () => {
+  it("K2017-API-001 読む・形：計画の無い日は 200・state open・今日やる事は空。候補は 持ち越し → 期限切れ → 今日が期限 → 開始日が来た の順で、鍵はちょうど決めた数（data 7・plan 8・行 17）。見え方 view は会社の役で決まる（メンバーは member・管理者は full）", async () => {
     const w = await world();
     const start = await ticket(w, w.member, { title: "開始日が来た", start: jst(-1), due: jst(5), est: 30 });
     const due = await ticket(w, w.member, { title: "今日が期限", due: jst(0), est: 20 });
     const late = await ticket(w, w.member, { title: "期限切れ", due: jst(-2) });
     const d = await dataOf(await read(w.member));
     expect(Object.keys(d).sort()).toEqual(TODAY_KEYS);
+    expect((d as unknown as Row)["view"]).toBe("member");
+    expect(((await dataOf(await read(w.admin))) as unknown as Row)["view"]).toBe("full");
     expect(d.date).toBe(jst(0));
     expect(d.today).toBe(jst(0));
     expect(Object.keys(d.plan).sort()).toEqual(PLAN_KEYS);
@@ -161,6 +89,10 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
       start_on: null,
       estimate_minutes: 20,
       actual_minutes: null,
+      next_move: null,
+      ai_pick: false,
+      proposal: null,
+      children: [],
       done: false,
       overdue: false,
       delegated_to_clone: false,
@@ -198,6 +130,7 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
     const d = await dataOf(await commit(w.member, { date: jst(0), ticket_ids: [b, a], capacity_minutes: 240 }));
     expect(d.plan["state"]).toBe("committed");
     expect(d.plan["capacity_minutes"]).toBe(240);
+    expect(d.plan["candidate_count"]).toBe(3);
     expect(new Date(String(d.plan["committed_at"])).toISOString()).toBe(d.plan["committed_at"]);
     expect(d.plan["closed_at"]).toBeNull();
     expect(d.plan["estimate_minutes"]).toBe(20);
@@ -218,7 +151,7 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
     expect(plan["committed_at"]).not.toBeNull();
     expect(plan["closed_at"]).toBeNull();
     expect(plan["tenant_id"]).toBe(w.tenantId);
-    expect(await h.audits(w.tenantId, "today.commit")).toBe(1);
+    expect(await h.audits(w.tenantId, "task_day.commit")).toBe(1);
     expect(await dataOf(await read(w.member))).toEqual(d);
   });
 
@@ -235,7 +168,7 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
     expect(second.plan["capacity_minutes"]).toBe(240);
     expect(second.plan["estimate_minutes"]).toBe(60);
     expect(await plans(w.member)).toBe(1);
-    expect(await h.audits(w.tenantId, "today.commit")).toBe(2);
+    expect(await h.audits(w.tenantId, "task_day.commit")).toBe(2);
     const over = await dataOf(await commit(w.member, { date: jst(0), ticket_ids: [a, c], capacity_minutes: 30 }));
     expect(over.plan["capacity_minutes"]).toBe(30);
     expect(over.plan["over"]).toBe(true);
@@ -274,12 +207,12 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
       expect(JSON.stringify(j["details"]), JSON.stringify(body)).toContain(field);
     }
     expect(await plans(w.member)).toBe(0);
-    expect(await h.audits(w.tenantId, "today.commit")).toBe(0);
+    expect(await h.audits(w.tenantId, "task_day.commit")).toBe(0);
     // 30 日先までは確定できる（端の値）
     expect((await commit(w.member, { date: jst(30), ticket_ids: [] })).status).toBe(200);
   });
 
-  it("K2017-API-006 確定で選べないチケット：409・E-TODAY-002（error と code だけ・どれが駄目かを答えない）・何も書かない（ほかの人の担当・完了・消した・別の会社・無い id・見えないグループ）", async () => {
+  it("K2017-API-006 確定で選べないチケット：409・E-TASK-002（error と code だけ・どれが駄目かを答えない）・何も書かない（ほかの人の担当・完了・消した・別の会社・無い id・見えないグループ）", async () => {
     const w = await world();
     const ok = await ticket(w, w.member, { due: jst(0) });
     const others = await ticket(w, w.admin, { due: jst(0) });
@@ -303,19 +236,19 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
     ] as [P, string][]) {
       const r = await commit(who, { date: jst(0), ticket_ids: who === kid ? [bad] : [ok, bad] });
       expect(r.status, bad).toBe(409);
-      expect(await h.json(r)).toEqual({ error: "conflict", code: "E-TODAY-002" });
+      expect(await h.json(r)).toEqual({ error: "conflict", code: "E-TASK-002" });
     }
     expect(await plans(w.member)).toBe(0);
     expect(await plans(kid)).toBe(0);
-    expect(await h.audits(w.tenantId, "today.commit")).toBe(0);
+    expect(await h.audits(w.tenantId, "task_day.commit")).toBe(0);
   });
 
-  it("K2017-API-007 時間：過ぎた日の確定は 409・E-TODAY-001／明日の分は確定でき、今日の計画には触らない／読む日が 31 日より前・30 日より先・形の違う日付は 422／計画の無い過ぎた日は open で候補は空", async () => {
+  it("K2017-API-007 時間：過ぎた日の確定は 409・E-TASK-001／明日の分は確定でき、今日の計画には触らない／読む日が 31 日より前・30 日より先・形の違う日付は 422／計画の無い過ぎた日は open で候補は空", async () => {
     const w = await world();
     const a = await ticket(w, w.member, { due: jst(0) });
     const past = await commit(w.member, { date: jst(-1), ticket_ids: [a] });
     expect(past.status).toBe(409);
-    expect(await h.json(past)).toEqual({ error: "conflict", code: "E-TODAY-001" });
+    expect(await h.json(past)).toEqual({ error: "conflict", code: "E-TASK-001" });
     expect(await plans(w.member)).toBe(0);
     const tomorrow = await dataOf(await commit(w.member, { date: jst(1), ticket_ids: [a] }));
     expect(tomorrow.date).toBe(jst(1));
@@ -355,7 +288,7 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
     expect(ids(again.candidates)).toEqual([b]);
     const r = await commit(w.member, { date: jst(0), ticket_ids: [a, c] });
     expect(r.status).toBe(409);
-    expect((await h.json(r))["code"]).toBe("E-TODAY-002");
+    expect((await h.json(r))["code"]).toBe("E-TASK-002");
   });
 
   it("K2017-API-009 締める：200・state closed・残りは渡した先（渡さない物は明日へ）・完了した物は moved null・候補は空・持ち越しの記録と証跡 1 つ・明日の候補の先頭に持ち越しが出る", async () => {
@@ -382,42 +315,42 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
       ])
     ).carry_over;
     expect(carry).toEqual({ tomorrow: [c], dropped: [b] });
-    expect(await h.audits(w.tenantId, "today.close")).toBe(1);
+    expect(await h.audits(w.tenantId, "task_day.close")).toBe(1);
     expect(await dataOf(await read(w.member))).toEqual(d);
     const next = await dataOf(await read(w.member, jst(1)));
     expect(ids(next.candidates)).toEqual([c, due]);
     expect(next.candidates.map((x) => x["reason"])).toEqual(["carry", "due"]);
   });
 
-  it("K2017-API-010 締められない状態：確定していない日・先の日は 409・E-TODAY-004／締めた後の締め・確定は 409・E-TODAY-003／残りに無いチケット（完了・選んでいない・無い id）を渡すと 409・E-TODAY-002。どれも何も変わらない", async () => {
+  it("K2017-API-010 締められない状態：確定していない日・先の日は 409・E-TASK-004／締めた後の締め・確定は 409・E-TASK-003／残りに無いチケット（完了・選んでいない・無い id）を渡すと 409・E-TASK-002。どれも何も変わらない", async () => {
     const w = await world();
     const a = await ticket(w, w.member, { title: "終える" });
     const b = await ticket(w, w.member, { title: "残る" });
     const c = await ticket(w, w.member, { title: "選ばない" });
     const none = await close(w.member, { date: jst(0) });
     expect(none.status).toBe(409);
-    expect(await h.json(none)).toEqual({ error: "conflict", code: "E-TODAY-004" });
+    expect(await h.json(none)).toEqual({ error: "conflict", code: "E-TASK-004" });
     await dataOf(await commit(w.member, { date: jst(1), ticket_ids: [b] }));
     const future = await close(w.member, { date: jst(1) });
     expect(future.status).toBe(409);
-    expect((await h.json(future))["code"]).toBe("E-TODAY-004");
+    expect((await h.json(future))["code"]).toBe("E-TASK-004");
     await dataOf(await commit(w.member, { date: jst(0), ticket_ids: [a, b] }));
     await complete(a);
     for (const bad of [a, c, randomUUID()]) {
       const r = await close(w.member, { date: jst(0), moves: [{ ticket_id: bad, to: "drop" }] });
       expect(r.status, bad).toBe(409);
-      expect(await h.json(r)).toEqual({ error: "conflict", code: "E-TODAY-002" });
+      expect(await h.json(r)).toEqual({ error: "conflict", code: "E-TASK-002" });
     }
     expect((await dataOf(await read(w.member))).plan["state"]).toBe("committed");
-    expect(await h.audits(w.tenantId, "today.close")).toBe(0);
+    expect(await h.audits(w.tenantId, "task_day.close")).toBe(0);
     await dataOf(await close(w.member, { date: jst(0) }));
     const twice = await close(w.member, { date: jst(0) });
     expect(twice.status).toBe(409);
-    expect(await h.json(twice)).toEqual({ error: "conflict", code: "E-TODAY-003" });
+    expect(await h.json(twice)).toEqual({ error: "conflict", code: "E-TASK-003" });
     const late = await commit(w.member, { date: jst(0), ticket_ids: [b, c] });
     expect(late.status).toBe(409);
-    expect((await h.json(late))["code"]).toBe("E-TODAY-003");
-    expect(await h.audits(w.tenantId, "today.close")).toBe(1);
+    expect((await h.json(late))["code"]).toBe("E-TASK-003");
+    expect(await h.audits(w.tenantId, "task_day.close")).toBe(1);
     expect((await picks(w.member, jst(0))).map((x) => x.ticket_id)).toEqual([a, b]);
   });
 
@@ -454,7 +387,7 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
     expect((await dataOf(await read(w.member))).plan["state"]).toBe("committed");
   });
 
-  it("K2017-API-012 守り：計画は本人の分だけ（同じ会社のほかの人・別の会社の人からは見えず、書いても混ざらない）。閲覧のみの人も自分の分は使える。ログインなしは 3 つの口とも 401", async () => {
+  it("K2017-API-012 守り：計画は本人の分だけ（同じ会社のほかの人・別の会社の人からは見えず、書いても混ざらない）。閲覧のみの人は 3 つの口とも 403 で行は増えない。ログインなしは 3 つの口とも 401", async () => {
     const w = await world();
     const a = await ticket(w, w.member, { due: jst(0) });
     const mine = await ticket(w, w.admin, { due: jst(0) });
@@ -468,8 +401,15 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
     expect(out.plan).toEqual(OPEN_PLAN);
     expect(out.candidates).toEqual([]);
     const viewer = await h.make({ tenantId: w.tenantId, eg: w.eg }, "viewer", "閲覧のみの人", { role: "viewer" });
-    expect((await commit(viewer, { date: jst(0), ticket_ids: [] })).status).toBe(200);
-    expect((await close(viewer, { date: jst(0) })).status).toBe(200);
+    for (const r of [
+      await read(viewer),
+      await commit(viewer, { date: jst(0), ticket_ids: [] }),
+      await close(viewer, { date: jst(0) }),
+    ]) {
+      expect(r.status).toBe(403);
+      expect((await h.json(r))["code"]).toBe("FORBIDDEN");
+    }
+    expect(await plans(viewer)).toBe(0);
     const anon = { authorization: "" };
     expect((await read(w.member, undefined, anon)).status).toBe(401);
     expect((await commit(w.member, { date: jst(0), ticket_ids: [a] }, anon)).status).toBe(401);
@@ -513,7 +453,7 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
     const w = await world();
     const a = await ticket(w, w.member, { due: jst(0) });
     const b = await ticket(w, w.member, { due: jst(0) });
-    h.limits["commitMyToday"] = 2;
+    h.limits["commitMyTaskDay"] = 2;
     try {
       expect((await commit(w.member, { date: jst(0), ticket_ids: [a] })).status).toBe(200);
       expect((await commit(w.member, { date: jst(0), ticket_ids: [b] })).status).toBe(200);
@@ -521,7 +461,7 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
       expect(r.status).toBe(429);
       expect(typeof (await h.json(r))["retry_after_sec"]).toBe("number");
     } finally {
-      h.limits["commitMyToday"] = 10_000;
+      h.limits["commitMyTaskDay"] = 10_000;
     }
     expect((await picks(w.member, jst(0))).map((x) => x.ticket_id)).toEqual([b]);
   });
@@ -562,3 +502,4 @@ describe("K-2017 今日（getMyToday・commitMyToday・closeMyToday）", () => {
     expect(d.candidates[0]!["id"]).toBe(late);
   });
 });
+
