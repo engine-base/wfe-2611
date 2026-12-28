@@ -1,8 +1,9 @@
 // 運営の受信箱の画面（/ops/support・K-976）の試験の道具と答えの見本（K-976 が持ち込む・ブラウザの試験と画面の外の試験の両方が読む）。
 //   ops-mock.ts（K-965：運営のログインと外枠）の後ろに、受信箱の口の差し替えを足す（後に足した route が先に効く）。
-//   答えの形は 11_tickets/K-948.md（listOpsInquiries の 1 行 10 欄・getOpsInquiry の 13 欄・OpsInquiryMessage の 6 欄）。
+//   答えの形は 11_tickets/K-948.md（listOpsInquiries の 1 行 10 欄・getOpsInquiry の 14 欄（two_factor_help は K-2045・ふつうの問い合わせは null）・OpsInquiryMessage の 6 欄）。
 //   字・数は下絵（features/F12/ops2/ops2-sample.ts の INBOX_ROWS・views-inbox.tsx）と同じになる値。固定の待ちは使わない
 import type { Page, Request, Route } from "@playwright/test";
+import type { TwoFactorHelp } from "../../features/F12/ops2/recovery-shape";
 import { uid } from "./ops-answers";
 
 export interface InqRowA {
@@ -77,6 +78,7 @@ export const detailOf = (o: Partial<InqRowA> = {}) => ({
   ] as InqMsgA[],
   context: { path: "/tickets/KN-212", at: "2026-11-02T00:38:00Z", browser: "Chrome 130", pc: true },
   workspace_status: { plan_name: "チーム", members: 8, pc: "connected", stuck_runs: 3, overdue: 0 },
+  two_factor_help: null as TwoFactorHelp | null,
 });
 function msg(n: number, kind: InqMsgA["kind"], author: string, body: string, at: string): InqMsgA {
   return { id: uid(0x9770 + n), kind, author_name: author, body, attachments: [], created_at: at };

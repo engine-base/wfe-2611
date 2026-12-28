@@ -263,15 +263,11 @@ describe("K-1353 口の答えを替える前に、前の頼みが着いたかを
     expect(all, "前の頼みが着いたかを確かめずに口の答えを替えている").toEqual([]);
   });
 
-  it("K1353-SWAP-006 直した 5 か所：答えを替える直前に、前の頼みが着いた数を待ち、期待（口の数・字）は前のまま", () => {
+  it("K1353-SWAP-006 直した所（k317 の管理者に頼む流れは K-2045 で無くなり、同じ形は k2045 の問い合わせが持つ）：答えを替える直前に、前の頼みが着いた数を待ち、期待（口の数・字）は前のまま", () => {
     const read = (p: string) => readFileSync(join(TESTS, p), "utf8");
-    const k317 = read("k/k317-login-passkey.spec.ts");
-    expect(k317).toMatch(
-      /await expect\.poll\(\(\) => m\.recovers\.length\)\.toBe\(2\);\n\s+m\.on\.recover = \(\) => \(\{ status: 201, body: \{ data: \{ result: "sent" \} \} \}\);/,
-    );
-    expect(k317).toMatch(
-      /new RegExp\(MSG\.sent\)\);\n\s+await expect\.poll\(\(\) => m\.recovers\)\.toHaveLength\(3\);\n\}\);/,
-    );
+    const k2045 = read("k/k2045-two-factor-help.spec.ts");
+    expect(k2045).toMatch(/await expect\.poll\(\(\) => m\.helps\.length\)\.toBe\(1\);\n\s+m\.on\.help = accepted;/);
+    expect(k2045).toMatch(/await expect\.poll\(\(\) => m\.helps\.length\)\.toBe\(2\);/);
     const k452 = read("k/k452-links.spec.ts");
     expect(k452).toMatch(
       /await expect\.poll\(\(\) => l\.adds\.length\)\.toBe\(5\);\n\s+l\.on\.add = \(\) => forbidden\(\);/,

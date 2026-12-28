@@ -1,8 +1,8 @@
 // K-317「ログインの画面を口につなぐ：パスキー・スマホの QR（ブラウザの QR）・この PC にも・端末をなくした・いまの様子の帯・別のアカウント・ログアウトの後」
 //   の画面の試験（実 Chrome・実装より先に積む）。
-//   正の絵：モック /dev/mock/f1/<状態>（login-pk-failed・pk-unsupported・added・recover・recover-ready・recover-sent・recover-failed・
+//   正の絵：モック /dev/mock/f1/<状態>（login-pk-failed・pk-unsupported・added・recover・
 //   other-account・status-incident・status-both）。画面は views.tsx の LoginMain・LoginRecover・LoginAdded・AuthPage で組む。
-//   呼ぶ口：パスキーは部品の口（/api/auth/passkey/*・K-304）、管理者に頼むは requestAdminRecovery（POST /api/v1/auth/recovery/admin-request・K-305）、
+//   呼ぶ口：パスキーは部品の口（/api/auth/passkey/*・K-304）、運営への問い合わせは requestRecoveryHelp（K-2045・k2045-two-factor-help.spec.ts が見る）、
 //   ログアウトは signOut（POST /api/v1/auth/sign-out・K-306）、いまの様子は getServiceStatus（GET /api/v1/auth/service-status・K-307）。
 //   口は網の手前で差し替える（振る舞いは K-304〜K-307 の口の試験が本物の DB で持つ）。本人の Bridge（127.0.0.1:38617）にも届かせない。
 //   パスキーは Chrome の仮の認証器（CDP WebAuthn）で本物のブラウザの手順を通す。WebAuthn は IP の宛先で動かないので、パスキーの行は localhost で開く。
@@ -36,11 +36,6 @@ const MAINT_LATER = { title: "メンテナンス", from: "2026-11-26T17:00:00Z",
 const MSG = {
   pkFailed: "パスキーで入れませんでした。もう一度か、メールとパスワードで入ってください",
   unsupported: "このブラウザはパスキーに対応していません。メールとパスワードで入ってください",
-  sent: "管理者に頼みました。戻してもらったら、もう一度ログインしてください",
-  already: "もう頼んであります。管理者が戻すまで、お待ちください",
-  noAdmin:
-    "頼んだことを記録しました。ほかに管理者がいないので、運営が本人を確かめて戻します。困ったときから運営に連絡してください",
-  failed: "送れませんでした。もう一度押してください",
   member: "このアカウントは、いま止められています。ワークスペースの管理者に聞いてください",
   lock: "15 分間ロックしました。15 分たってから、もう一度入ってください",
 } as const;
@@ -54,12 +49,10 @@ interface Mock {
   challengeHeads: string[];
   /** パスキーの問いと応答の要求の頭 authorization（前の人の印を付けて行かない・Q の指摘） */
   passkeyAuths: string[];
-  recovers: Record<string, unknown>[];
   statusCalls: number;
   on: {
     signIn: () => Reply;
     passkeyVerify: () => Reply;
-    recover: () => Reply;
     status: () => Reply | "abort";
   };
 }
@@ -85,7 +78,6 @@ async function mockAuth(page: Page, o: { twoFactor?: boolean } = {}): Promise<Mo
     verifies: [],
     challengeHeads: [],
     passkeyAuths: [],
-    recovers: [],
     statusCalls: 0,
     on: {
       signIn: () => ({
@@ -97,7 +89,6 @@ async function mockAuth(page: Page, o: { twoFactor?: boolean } = {}): Promise<Mo
         },
       }),
       passkeyVerify: passkeyOk,
-      recover: () => ({ status: 201, body: { data: { result: "sent" } } }),
       status: () => ({ status: 200, body: { data: { incidents: [], maintenance: null } } }),
     },
   };
@@ -128,9 +119,6 @@ async function mockAuth(page: Page, o: { twoFactor?: boolean } = {}): Promise<Mo
       m.challengeHeads.push(req.headers()["x-passkey-challenge"] ?? "");
       m.passkeyAuths.push(req.headers()["authorization"] ?? "");
       r = m.on.passkeyVerify();
-    } else if (p === "/api/v1/auth/recovery/admin-request") {
-      m.recovers.push((req.postDataJSON() as Record<string, unknown>) ?? {});
-      r = m.on.recover();
     } else if (p === "/api/v1/auth/service-status") {
       m.statusCalls += 1;
       const x = m.on.status();
@@ -371,9 +359,9 @@ test("K317-UI-009 「パスキーで入る」を続けて 2 回押す：問い�
   await expect.poll(() => m.options).toBe(1);
 });
 
-// ---- 端末をなくした（K-305） ----
+// ---- 端末をなくした（K-305 → K-2045 で運営への問い合わせに替えた） ----
 
-test("K317-UI-010 パスワードの前に「端末をなくした」：h1「端末をなくしたとき」と 2 つのカード。管理者に頼むは出すがグレーで押せず「先にメールとパスワードで入ってから頼めます」。リカバリーコードのカードはメールとパスワードの画面に戻してメールの欄にフォーカス。「← ログインに戻る」も戻る", async ({
+test("K317-UI-010 パスワードの前に「端末をなくした」：h1「端末をなくしたとき」と 2 つのカード。運営に問い合わせるは出すがグレーで押せず、先にメールとパスワードを入れる事と次の画面での道順を言う（K-2045）。リカバリーコードのカードはメールとパスワードの画面に戻してメールの欄にフォーカス。「← ログインに戻る」も戻る", async ({
   page,
   baseURL,
 }) => {
@@ -381,93 +369,19 @@ test("K317-UI-010 パスワードの前に「端末をなくした」：h1「端
   await open(page, local(baseURL));
   await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();
   await expect(page.locator(`${BOX} h1`)).toHaveText("端末をなくしたとき");
-  const ask = recoverCard(page, "ワークスペースの管理者に再設定を頼む");
-  await expect(ask).toContainText("先にメールとパスワードで入ってから頼めます");
+  await expect(page.locator(BOX)).not.toContainText("管理者に再設定を頼む");
+  const ask = recoverCard(page, "運営に問い合わせる");
+  await expect(ask).toContainText("先にメールとパスワードを入れてください");
   await expectDisabled(ask);
   await ask.click({ force: true });
-  expect(m.recovers).toEqual([]);
+  await expect(page.locator(`${BOX} h1`)).toHaveText("端末をなくしたとき");
+  expect(m.calls.filter((c) => c.includes("/auth/recovery/"))).toEqual([]);
   await recoverCard(page, "リカバリーコードで入る").click();
   await expect(page.locator(`${BOX} h1`)).toHaveText("ログイン");
   await expect(mail(page)).toBeFocused();
   await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();
   await page.locator(BOX).getByRole("button", { name: "← ログインに戻る" }).click();
   await expect(page.locator(`${BOX} h1`)).toHaveText("ログイン");
-});
-
-test("K317-UI-011 パスワードを通った直後（確認のコードの画面）に「端末をなくした」：頼める形の「端末をなくしたとき」（確認のコードの画面の「認証アプリが使えない」の下の「端末をなくした」から・代表の答え ④ answer=9177d9dbe0d9）。管理者のカードが押せ、説明は「管理者が本人であることを確かめて…」。リカバリーコードのカードはリカバリーコードの欄へ", async ({
-  page,
-  baseURL,
-}) => {
-  await mockAuth(page, { twoFactor: true });
-  await open(page, local(baseURL));
-  await passwordToCode(page);
-  const lost = page.locator(`${BOX} .k-login-alt-col`).getByRole("button", { name: "端末をなくした" });
-  const cant = page.locator(`${BOX} .k-login-alt-col`).getByRole("button", { name: "認証アプリが使えない" });
-  expect((await lost.boundingBox())!.y).toBeGreaterThan((await cant.boundingBox())!.y);
-  await lost.click();
-  await expect(page.locator(`${BOX} h1`)).toHaveText("端末をなくしたとき");
-  const ask = recoverCard(page, "ワークスペースの管理者に再設定を頼む");
-  await expect(ask).toContainText("管理者が本人であることを確かめて");
-  await expect(ask).toBeEnabled();
-  await recoverCard(page, "リカバリーコードで入る").click();
-  await expect(page.locator(`${BOX} h1`)).toHaveText("リカバリーコードで入る");
-});
-
-test("K317-UI-012 管理者に頼む：POST /api/v1/auth/recovery/admin-request に { pending } が 1 回（答え result: sent）。淡い紺の箱（role=status）に「管理者に頼みました。…」が出て、カードは押せなくなる（もう一度押しても口は増えない）", async ({
-  page,
-  baseURL,
-}) => {
-  const m = await mockAuth(page, { twoFactor: true });
-  await open(page, local(baseURL));
-  await passwordToCode(page);
-  await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();
-  const ask = recoverCard(page, "ワークスペースの管理者に再設定を頼む");
-  await ask.click();
-  await expect(page.locator(`${BOX} .k-auth-result[data-tone="ok"]`)).toHaveText(new RegExp(MSG.sent));
-  await expect(page.locator(`${BOX} .k-auth-result[data-tone="ok"]`)).toHaveAttribute("role", "status");
-  await expect.poll(() => m.recovers).toEqual([{ pending: "tf-k317" }]);
-  await expectDisabled(ask);
-  await ask.click({ force: true });
-  await expect.poll(() => m.recovers.length).toBe(1);
-});
-
-test("K317-UI-013 もう頼んである（答えが result: already）：「もう頼んであります。管理者が戻すまで、お待ちください」が出て、カードは押せない", async ({
-  page,
-  baseURL,
-}) => {
-  const m = await mockAuth(page, { twoFactor: true });
-  m.on.recover = () => ({ status: 201, body: { data: { result: "already" } } });
-  await open(page, local(baseURL));
-  await passwordToCode(page);
-  await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();
-  await recoverCard(page, "ワークスペースの管理者に再設定を頼む").click();
-  await expect(page.locator(`${BOX} .k-auth-result[data-tone="ok"]`)).toHaveText(new RegExp(MSG.already));
-  await expectDisabled(recoverCard(page, "ワークスペースの管理者に再設定を頼む"));
-});
-
-test("K317-UI-014 管理者への知らせが送れない（201・result: failed・記録は残る／口そのものが 500）：どちらも赤の箱（role=alert）に「送れませんでした。もう一度押してください」。カードは押せたままで、もう一度押すと口が呼ばれ、届けば「頼みました」に替わる（送れたとは言わない）", async ({
-  page,
-  baseURL,
-}) => {
-  const m = await mockAuth(page, { twoFactor: true });
-  m.on.recover = () => ({ status: 201, body: { data: { result: "failed" } } });
-  await open(page, local(baseURL));
-  await passwordToCode(page);
-  await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();
-  const ask = recoverCard(page, "ワークスペースの管理者に再設定を頼む");
-  await ask.click();
-  await expect(page.locator(`${BOX} .k-auth-result[data-tone="bad"]`)).toHaveText(new RegExp(MSG.failed));
-  await expect(page.locator(`${BOX} .k-auth-result[data-tone="ok"]`)).toHaveCount(0);
-  await expect(ask).toBeEnabled();
-  m.on.recover = () => fail(500, "E-PAGE-003", "落ちています");
-  await ask.click();
-  await expect(page.locator(`${BOX} .k-auth-result[data-tone="bad"]`)).toHaveText(new RegExp(MSG.failed));
-  // 上の確かめは 1 回目と同じ字なので 2 回目の答えを待たない。2 回目が口に着いてから答えを替える（K-1353）
-  await expect.poll(() => m.recovers.length).toBe(2);
-  m.on.recover = () => ({ status: 201, body: { data: { result: "sent" } } });
-  await ask.click();
-  await expect(page.locator(`${BOX} .k-auth-result[data-tone="ok"]`)).toHaveText(new RegExp(MSG.sent));
-  await expect.poll(() => m.recovers).toHaveLength(3);
 });
 
 // ---- いまの様子の帯（K-307） ----
@@ -663,23 +577,6 @@ test("K317-UI-027 別のアカウントでログイン中に入る：新しい�
   expect(await token(page)).toBe("tok-k317");
 });
 
-test("K317-UI-028 ほかに管理者がいない（答えが result: no_admin）：淡い紺の箱に「頼んだことを記録しました。ほかに管理者がいないので、運営が本人を確かめて戻します。困ったときから運営に連絡してください」・カードは押せない（代表の答え ⑥ answer=75dc21e85b2e）", async ({
-  page,
-  baseURL,
-}) => {
-  const m = await mockAuth(page, { twoFactor: true });
-  m.on.recover = () => ({ status: 201, body: { data: { result: "no_admin" } } });
-  await open(page, local(baseURL));
-  await passwordToCode(page);
-  await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();
-  const ask = recoverCard(page, "ワークスペースの管理者に再設定を頼む");
-  await ask.click();
-  await expect(page.locator(`${BOX} .k-auth-result[data-tone="ok"]`)).toHaveText(new RegExp(MSG.noAdmin));
-  await expectDisabled(ask);
-  await ask.click({ force: true });
-  await expect.poll(() => m.recovers.length).toBe(1);
-});
-
 test("K317-UI-030 別のアカウントでログイン中にパスキーで入る：パスキーの問いと応答の要求に前の人の印（Authorization）を付けない（部品が選べるパスキーを前の人の物に絞らない・代表の答え ⑤・Q の指摘）。入れたら前のログインを前の印で 1 回閉じる", async ({
   page,
   baseURL,
@@ -710,7 +607,7 @@ test("K317-UI-030 別のアカウントでログイン中にパスキーで入�
   expect(await draft(page)).toBeNull();
 });
 
-test("K317-UI-031 確認のコードの画面で待ちの印が切れた（401・E-AUTH-013）後に「端末をなくした」→「リカバリーコードで入る」：ログインの画面はまっさら（赤の文なし・メールは残りパスワードは空・メールにフォーカス）。パスワードを入れ直すと確認のコードの画面がふつうに使え、6 けたで入れる（Q の指摘）", async ({
+test("K317-UI-031 確認のコードの画面で待ちの印が切れた（401・E-AUTH-013）後に「最初からログインし直す」：運営への問い合わせの道は出さず（K-2045・印が無いと本人の口座に結べない）、ログインの画面はまっさら（赤の文なし・メールは残りパスワードは空・メールにフォーカス）。パスワードを入れ直すと確認のコードの画面がふつうに使え、6 けたで入れる（Q の指摘）", async ({
   page,
   baseURL,
 }) => {
@@ -737,10 +634,9 @@ test("K317-UI-031 確認のコードの画面で待ちの印が切れた（401�
   await page.keyboard.type("482913", { delay: 20 });
   await expect(page.locator(BOX).getByRole("alert")).toBeVisible();
   await expect.poll(() => verifies).toBe(1);
-  await page.locator(`${BOX} .k-login-alt-col`).getByRole("button", { name: "端末をなくした" }).click();
-  await expect(page.locator(`${BOX} h1`)).toHaveText("端末をなくしたとき");
-  await expectDisabled(recoverCard(page, "ワークスペースの管理者に再設定を頼む"));
-  await recoverCard(page, "リカバリーコードで入る").click();
+  await page.locator(`${BOX} .k-login-alt-col`).getByRole("button", { name: "リカバリーコードで入る" }).click();
+  await expect(page.locator(BOX).getByRole("button", { name: "リカバリーコードも無い" })).toHaveCount(0);
+  await page.locator(BOX).getByRole("button", { name: "最初からログインし直す" }).click();
   await expect(page.locator(`${BOX} h1`)).toHaveText("ログイン");
   await expect(page.locator(BOX).getByRole("alert")).toHaveCount(0);
   await expect(mail(page)).toHaveValue(EMAIL);
@@ -755,24 +651,6 @@ test("K317-UI-031 確認のコードの画面で待ちの印が切れた（401�
   await page.keyboard.type("482913", { delay: 20 });
   await page.waitForURL((u) => u.pathname === NEXT);
   await expect.poll(() => verifies).toBe(2);
-});
-
-test("K317-UI-032 管理者に頼む口が「待ちの印が切れた」（401・E-AUTH-013）を返す：送れなかったとは出さず、管理者のカードは押せない形（「先にメールとパスワードで入ってから頼めます」）に戻る。もう一度押しても口は増えない（Q の指摘）", async ({
-  page,
-  baseURL,
-}) => {
-  const m = await mockAuth(page, { twoFactor: true });
-  m.on.recover = () => fail(401, "E-AUTH-013", "確認の時間が切れました。もう一度ログインしてください");
-  await open(page, local(baseURL));
-  await passwordToCode(page);
-  await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();
-  const ask = recoverCard(page, "ワークスペースの管理者に再設定を頼む");
-  await ask.click();
-  await expectDisabled(ask);
-  await expect(ask).toContainText("先にメールとパスワードで入ってから頼めます");
-  await expect(page.locator(`${BOX} .k-auth-result`)).toHaveCount(0);
-  await ask.click({ force: true });
-  await expect.poll(() => m.recovers.length).toBe(1);
 });
 
 /** チケットの一覧（外枠つき）を開き、ログアウトの口を差し替える（list-mock の上に足す。後から足した道が先に当たる） */
@@ -992,19 +870,6 @@ const STATUS_BOTH = {
     },
   },
 };
-const toRecover =
-  (ask?: Reply): Drive =>
-  async (page) => {
-    const m = await mockAuth(page, { twoFactor: true });
-    if (ask) m.on.recover = () => ask;
-    await open(page, base(), page.viewportSize()!.width);
-    await passwordToCode(page);
-    await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();
-    if (ask) {
-      await recoverCard(page, "ワークスペースの管理者に再設定を頼む").click();
-      await expect(page.locator(`${BOX} .k-auth-result`)).toBeVisible();
-    }
-  };
 const STATES: [string, Drive][] = [
   [
     "login-pk-failed",
@@ -1039,10 +904,6 @@ const STATES: [string, Drive][] = [
       await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();
     },
   ],
-  ["login-recover-ready", toRecover()],
-  ["login-recover-sent", toRecover({ status: 201, body: { data: { result: "sent" } } })],
-  ["login-recover-no-admin", toRecover({ status: 201, body: { data: { result: "no_admin" } } })],
-  ["login-recover-failed", toRecover({ status: 201, body: { data: { result: "failed" } } })],
   [
     "login-other-account",
     async (page) => {

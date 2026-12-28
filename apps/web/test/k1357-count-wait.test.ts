@@ -122,9 +122,9 @@ describe("K-1357 記録の数を待って読む", () => {
     expect(hits.map((h) => `${h.file}:${h.line} ${h.text}`)).toEqual([]);
   });
 
-  it("K1357-CNT-005 直した形：直した 55 か所は await expect.poll(() => <数>).toBe(<N>)（期待の数は前のまま）。揺れた K708-UI-017 の形に当たる k317 の頼みの数も poll で読む", () => {
-    const k317 = readFileSync(join(TESTS, "k/k317-login-passkey.spec.ts"), "utf8");
-    expect(k317).toMatch(/await expect\.poll\(\(\) => m\.recovers\.length\)\.toBe\(1\)/);
+  it("K1357-CNT-005 直した形：直した 55 か所は await expect.poll(() => <数>).toBe(<N>)（期待の数は前のまま）。揺れた K708-UI-017 の形に当たる、問い合わせの頼みの数（k2045・前は k317）も poll で読む", () => {
+    const k2045 = readFileSync(join(TESTS, "k/k2045-two-factor-help.spec.ts"), "utf8");
+    expect(k2045).toMatch(/await expect\.poll\(\(\) => m\.helps\.length\)\.toBe\(1\)/);
     const k446 = readFileSync(join(TESTS, "k/k446-duplicate.spec.ts"), "utf8");
     expect(
       k446.match(/await expect\.poll\(\(\) => a\.d\.post\.posts\.length\)\.toBe\(\d\)/g)?.length ?? 0,

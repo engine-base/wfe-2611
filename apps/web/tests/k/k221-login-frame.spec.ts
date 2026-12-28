@@ -6,7 +6,7 @@
 //     h1「ログイン」・主「パスキーで入る」（[data-act="passkey"]・押せる：K-317 がつないだ）・その下の説明と「スマホで QR を読み取る」（button・押せる・QR はブラウザが出す）・
 //     区切り「またはメールとパスワード」・目に見える項目名の無い 2 つの欄（placeholder「メール」「パスワード」・読み上げの名前は「メールアドレス」「パスワード」）・
 //     従「次へ」（submit・outlined）・「パスワードを忘れた｜端末をなくした（button・押せる：K-317）」・線の下に「はじめての方は アカウントを作る」
-//     6 けた：h1「確認のコード」・6 つの枠（1 つめだけ autocomplete="one-time-code"）・6 つそろうと自動で進む・主「入る」・「認証アプリが使えない」でリカバリーコードへ
+//     6 けた：h1「確認のコード」・6 つの枠（1 つめだけ autocomplete="one-time-code"）・6 つそろうと自動で進む・主「入る」・「リカバリーコードで入る」でリカバリーコードへ
 //   期待は決める人の決まり（D-145.9：キャンバスに在る物は機能がまだでも出し、使えない物はグレーで押せない）と、PM の決め（30 日きかないのチェックは出さない・幅 375 の入力欄はキャンバスの側を直す）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { readFileSync } from "node:fs";
@@ -390,7 +390,7 @@ test("K221-UI-013 6 けた：h1「確認のコード」・説明 13px・枠が 6
   await expect(page.locator(`${BOX} form[data-state='m'] h1`)).toHaveText("確認のコード");
   const hint = page.locator(BOX).getByText("数字は 30 秒ごとに変わる ・ 6 つそろうと自動で進む");
   expect(await hint.evaluate((e) => getComputedStyle(e).fontSize)).toBe("11px");
-  const cant = page.locator(BOX).getByRole("button", { name: "認証アプリが使えない" });
+  const cant = page.locator(BOX).getByRole("button", { name: "リカバリーコードで入る" });
   expect(await cant.evaluate((e) => getComputedStyle(e).fontSize)).toBe("12px");
   for (let n = 1; n <= 6; n += 1) {
     const d = digit(page, n);
@@ -461,13 +461,13 @@ test("K221-UI-016 6 けた：主「入る」で送れる（そろう前に押す
   expect(m.verifies).toHaveLength(0);
 });
 
-test("K221-UI-017 「認証アプリが使えない」：リカバリーコードの欄（1 つ・placeholder「例：7KQM-2XPA」）に替わり、「入る」で backup_code が届く。全角は半角に・前後の空白は落とし、大文字と小文字はそのまま送る", async ({
+test("K221-UI-017 「リカバリーコードで入る」：リカバリーコードの欄（1 つ・placeholder「例：7KQM-2XPA」）に替わり、「入る」で backup_code が届く。全角は半角に・前後の空白は落とし、大文字と小文字はそのまま送る", async ({
   page,
 }) => {
   const m = await mockAuth(page, { twoFactor: true });
   await open(page);
   await toTwoFactor(page);
-  await page.locator(BOX).getByRole("button", { name: "認証アプリが使えない" }).click();
+  await page.locator(BOX).getByRole("button", { name: "リカバリーコードで入る" }).click();
   await expect(page.locator(`${BOX} form[data-state='m'] h1`)).toHaveText("リカバリーコードで入る");
   const bk = page.getByRole("textbox", { name: "リカバリーコード" });
   await expect(bk).toHaveAttribute("placeholder", "例：7KQM-2XPA");
@@ -855,7 +855,7 @@ test("K221-UI-031 空のリカバリーコードで「入る」：口を呼ば�
   const m = await mockAuth(page, { twoFactor: true });
   await open(page);
   await toTwoFactor(page);
-  await page.locator(BOX).getByRole("button", { name: "認証アプリが使えない" }).click();
+  await page.locator(BOX).getByRole("button", { name: "リカバリーコードで入る" }).click();
   await page.getByRole("textbox", { name: "リカバリーコード" }).fill("　 ");
   await page.locator(BOX).getByRole("button", { name: "入る", exact: true }).click();
   await expect(page.locator(BOX).getByRole("alert")).toHaveText("コードを入れてください");
