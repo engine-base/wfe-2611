@@ -3,7 +3,7 @@
 //   無い日（22007・22008）と形の 2 層目（22023）→ 422／duplicate → 409 E-DISC-007／notice_too_short → 409 E-DISC-006（detail なし）／知らない言葉 → 503。
 //   ログは場所と SQLSTATE だけ（サブプロセッサの名前を出さない）
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
-import { opsErrorReply } from "../ops/db.js";
+import { opsErrorReply, opsTyped } from "../ops/db.js";
 import {
   callFn,
   conflictReply,
@@ -26,13 +26,15 @@ const text = (v: unknown): string | null => (typeof v === "string" ? v : null);
 
 export function createAddOpsSubprocessor(d: OpsDisclosureDeps): (a: HookArgs) => Promise<HookReply> {
   return async (a) => {
-    const kinds = a.input["data_kinds"];
+    // 顧客に出す字なので打ったまま渡す（入口の NFKC で「（）」などを変えない）
+    const input = await opsTyped(a, ["name", "purpose", "region", "data_kinds"]);
+    const kinds = input["data_kinds"];
     const body = {
-      name: text(a.input["name"]),
-      purpose: text(a.input["purpose"]),
-      region: text(a.input["region"]),
+      name: text(input["name"]),
+      purpose: text(input["purpose"]),
+      region: text(input["region"]),
       data_kinds: Array.isArray(kinds) ? kinds.filter((k): k is string => typeof k === "string") : null,
-      effective_from: text(a.input["effective_from"]),
+      effective_from: text(input["effective_from"]),
     };
     let r: FnAnswer | null;
     try {

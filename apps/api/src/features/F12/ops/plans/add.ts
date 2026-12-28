@@ -8,7 +8,7 @@
 import type pg from "pg";
 import { kanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../../contract/deps.js";
-import { opsErrorReply, opsTx } from "../db.js";
+import { opsErrorReply, opsTx, opsTyped } from "../db.js";
 import {
   MEMBERS_MAX,
   MEMBERS_MIN,
@@ -18,6 +18,7 @@ import {
   REASON_MAX,
   TRIAL_MAX,
   TRIAL_MIN,
+  TYPED_FIELDS,
   invalid,
   type Answer,
   type Detail,
@@ -71,7 +72,7 @@ const propose = async (cl: pg.PoolClient, body: Record<string, unknown>): Promis
 
 export function createProposeOpsPlanAdd(appPool: pg.Pool): (a: HookArgs) => Promise<HookReply> {
   return async (a) => {
-    const c = checkAdd(a.input);
+    const c = checkAdd(await opsTyped(a, TYPED_FIELDS));
     if ("reply" in c) return c.reply;
     let r: Answer | undefined;
     try {

@@ -7,7 +7,7 @@
 import type pg from "pg";
 import { kanameError } from "@kaname/errors";
 import { withTenant, type TenantContext } from "@kaname/db/context";
-import type { HookReply } from "../../../contract/deps.js";
+import type { HookArgs, HookReply } from "../../../contract/deps.js";
 
 /** 運営の文脈の 1 つの取引で fn を流す。運営の文脈でなければ投げる（会社の文脈で運営の関数を呼ばない） */
 export async function opsTx<T>(
@@ -59,6 +59,25 @@ export function opsErrorReply(e: unknown, where: string): HookReply {
   if (state === "P0002") return { status: 404, body: { error: "not_found", code: "NOT_FOUND" } };
   console.error(`[ops] ${where} の DB が失敗した（${state}）`);
   return { status: 503, body: { error: "unavailable", code: "E-PAGE-003" } };
+}
+
+/** 字の前後の空白だけを落とす（並び・物の中も）。中の字は変えない */
+function trimmed(v: unknown): unknown {
+  if (typeof v === "string") return v.trim();
+  if (Array.isArray(v)) return v.map(trimmed);
+  if (v && typeof v === "object")
+    return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, trimmed(x)]));
+  return v;
+}
+
+/** 入力のうち keys の欄を、打ったままの字に替えた物。入口は字を NFKC で揃えるので「（月）」が「(月)」に変わる。
+ *  人が読む字（プランの名前・上限の行・目的・スキルの中身・理由）は打ったまま残す（K-2025 の理由と同じ）。形は入口が先に見ている */
+export async function opsTyped(a: HookArgs, keys: readonly string[]): Promise<Record<string, unknown>> {
+  const raw = (await a.c.req.json().catch(() => null)) as unknown;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return a.input;
+  const sent = raw as Record<string, unknown>;
+  const typed = keys.filter((k) => a.input[k] !== undefined && sent[k] !== undefined);
+  return { ...a.input, ...Object.fromEntries(typed.map((k) => [k, trimmed(sent[k])])) };
 }
 
 /** 運営の口の 503（E-PAGE-003）。ログは場所と訳の言葉だけ（理由の字・会社の名前を出さない） */

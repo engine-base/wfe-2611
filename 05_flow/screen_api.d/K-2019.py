@@ -4,7 +4,7 @@
 #   linkLedgerRecordTicket・unlinkLedgerRecordTicket／setLedgerRecordShares（取引先のグループに渡す）／setLedgerStageDispatch（段階ごとの配るもの）／
 #   submitLedgerAiResult（PC が答えを返す・auth device）。
 #   見える・扱えるは DB の関数の中で確かめる（行に結ぶ決まり perm.row は付けない：会社の根の台帳をグループの人も読み、担当のメンバーは自分の件だけ・
-#   取引先の人は渡された件だけを読むため。scripts/ci/row_rules.mjs の ROW_EXEMPT）。止まっていると数える日数・一覧と取り込みの上限は表 ledger_limits の行。
+#   取引先の人は渡された件だけを読むため。scripts/ci/row_rules.mjs の ROW_EXEMPT_FIELDS）。止まっていると数える日数・一覧と取り込みの上限は表 ledger_limits の行。
 #   振る舞いの本体は apps/api/src/features/V2/records/ と packages/db/migrations/20261228201900〜201902
 _REC = "ledger_records"
 _AI = "ledger_ai_tasks"

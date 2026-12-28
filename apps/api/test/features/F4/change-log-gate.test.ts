@@ -226,6 +226,10 @@ describe("K-1467 更新の行の関門の検査", () => {
       bridge_client_request_draft_result: "依頼の下書きだけ（チケットを作らない）",
       bridge_credential_check_report: "ログインの確かめの仕事だけ（チケットの仕事でない）",
       device_browser_check: "ブラウザの確かめの仕事だけ（チケットの仕事でない）",
+      task_note_report: "1 日の案（app.task_day_notes）と、その仕事の終わりの印だけ（チケット・実行を変えない・K-2017）",
+      bridge_ledger_ai_result: "台帳の案（ledger_ai_tasks）と、その仕事の終わりの印だけ（チケットは人が決めた時に作る・K-2019）",
+      bridge_knowledge_upload_result:
+        "ナレッジの下書きと、その仕事の終わりの印だけ（チケット・実行を変えない・K-2034）",
     };
     const all = await fns();
     const writes = (x: { src: string }) =>

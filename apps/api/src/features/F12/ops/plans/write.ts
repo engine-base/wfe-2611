@@ -9,7 +9,7 @@
 import type pg from "pg";
 import { kanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../../contract/deps.js";
-import { opsErrorReply, opsTx } from "../db.js";
+import { opsErrorReply, opsTx, opsTyped } from "../db.js";
 import { checkShape } from "./shape.js";
 
 const WHERE = "plans";
@@ -29,6 +29,8 @@ export const TRIAL_MIN = 0;
 export const TRIAL_MAX = 365;
 /** 名前の長さ（顧客の画面と請求書に出る） */
 export const NAME_MAX = 40;
+/** 打ったままの字で持つ欄（顧客の画面・請求書・運営の記録に出る） */
+export const TYPED_FIELDS: readonly string[] = ["name", "quotas", "reason"];
 /** checkShape に回す欄（badValue に回さない） */
 const SHAPE_FIELDS: readonly string[] = ["quotas", "notify_percent"];
 /** 直すで受ける欄（plan_key は直せない） */
@@ -140,7 +142,7 @@ export function checkUpdate(input: Record<string, unknown>): { body: Record<stri
   const shape = checkShape(input);
   if (!shape.ok) details.push(...shape.details);
   if (details.length || !shape.ok) return { reply: invalid(details) };
-  const body = { ...Object.fromEntries(given), ...trimmedName(input), ...shape.patch };
+  const body: Record<string, unknown> = { ...Object.fromEntries(given), ...trimmedName(input), ...shape.patch };
   return { body: typeof body["reason"] === "string" ? { ...body, reason: body["reason"].trim() } : body };
 }
 
@@ -178,7 +180,7 @@ async function call(appPool: pg.Pool, a: HookArgs, sql: string, params: unknown[
 
 export function createCreatePlanProposal(appPool: pg.Pool): (a: HookArgs) => Promise<HookReply> {
   return async (a) => {
-    const c = checkCreate(a.input);
+    const c = checkCreate(await opsTyped(a, TYPED_FIELDS));
     if ("reply" in c) return c.reply;
     const r = await call(
       appPool,
@@ -194,7 +196,7 @@ export function createCreatePlanProposal(appPool: pg.Pool): (a: HookArgs) => Pro
 
 export function createUpdatePlanProposal(appPool: pg.Pool): (a: HookArgs) => Promise<HookReply> {
   return async (a) => {
-    const c = checkUpdate(a.input);
+    const c = checkUpdate(await opsTyped(a, TYPED_FIELDS));
     if ("reply" in c) return c.reply;
     return call(
       appPool,

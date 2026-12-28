@@ -1,7 +1,7 @@
 // K-2032「運営の配るもの：スキル・フック・テンプレ・タグの口 6 本と、フックを効かせる」の統合の試験
 //   （本物の DB・本物の入口・偽のログイン（本人確認の取り直しの秒）・土台 ops-plans.harness.ts）。
 // テストの名前の頭の行 ID（K2032-API-…）は 11_tickets/K-2032.md の表の行に 1 対 1 で結ぶ。
-//   口：GET・POST /ops/catalog、PATCH /ops/catalog/:id、POST /ops/catalog/:id/release、PUT /ops/catalog/:id/state、PUT /ops/catalog/tags
+//   口：GET・POST /ops/catalog、PATCH /ops/catalog/:id、POST /ops/catalog/:id/release、PUT /ops/catalog/:id/state、PUT /ops/catalog-tags
 //   どの口も一覧の全部 { items, tags, plans, workspaces, changed_id } を返す。
 // この試験が作ったプラン・配るもの・タグは afterAll で消す（共用の DB・G-10）。フックは、この試験のスキルだけにかける（ほかの試験の会社を止めない）
 import { randomUUID } from "node:crypto";
@@ -166,7 +166,7 @@ describe("K-2032 配るものを読む・作る・直す・版を出す", () => 
       ["PATCH", `${PATH}/${skill.id}`, { rev: skill.rev, name: label("断る") }],
       ["POST", `${PATH}/${skill.id}/release`, { rev: skill.rev }],
       ["PUT", `${PATH}/${skill.id}/state`, { rev: skill.rev, on: false }],
-      ["PUT", `${PATH}/tags`, { tags: tagsBody(c.tags) }],
+      ["PUT", `${PATH}-tags`, { tags: tagsBody(c.tags) }],
     ];
     for (const [method, path, body] of calls) {
       await refused(await send(null, method, path, body), 401);
@@ -304,7 +304,7 @@ describe("K-2032 フックを効かせる", () => {
 
 describe("K-2032 タグのマスターと入力の形", () => {
   it("K2032-API-009 タグを足す・名前と色を変える・並べ替える・消す。消すとスキルから外れる。印「目標」は消せない（422）", async () => {
-    const save = (tags: unknown) => send(dealer, "PUT", `${PATH}/tags`, { tags });
+    const save = (tags: unknown) => send(dealer, "PUT", `${PATH}-tags`, { tags });
     const before = (await read()).tags;
     const name = `建設 ${RUN}`;
     const added = await okOf(await save([...tagsBody(before), { name, color_key: "green" }]));

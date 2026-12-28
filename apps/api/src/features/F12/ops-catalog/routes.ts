@@ -6,7 +6,7 @@
 import type pg from "pg";
 import { isUuid } from "../../F3/embedding/shape.js";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
-import { opsDbReply, opsDown, opsInvalid, opsTx } from "../ops/db.js";
+import { opsDbReply, opsDown, opsInvalid, opsTx, opsTyped } from "../ops/db.js";
 import { anyContent, contentOf, isKind, isObj, type Json } from "./content.js";
 import { tagsOf } from "./tags.js";
 
@@ -55,7 +55,8 @@ function route(
   more: { tagField?: string; conflict?: (v: unknown) => HookReply | null } = {},
 ): Fn {
   return async (a) => {
-    const p = params(a);
+    // 配る中身・名前・メモ・タグは打ったままの字で持つ（入口の NFKC で SKILL.md の中の「（）」などを変えない）
+    const p = params({ ...a, input: await opsTyped(a, ["name", "content", "note", "tags"]) });
     if (!Array.isArray(p)) return p;
     let v: unknown;
     try {

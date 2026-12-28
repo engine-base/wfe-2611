@@ -482,7 +482,11 @@ function handler(deps: ContractDeps, operationId: string, def: EndpointDef, sche
       input = parsed.data as Row;
       // 契約の形を入口に任せた口（contractAtEntry）：必須の欄（x-required-by: hooks）・欄ごとの形・形全体の決まりに合わなければ 422
       if (def.input && atEntry) {
-        const missing = (REQUIRED_BY_HOOKS[def.input] ?? []).filter((k) => input[k] === undefined || input[k] === null);
+        // null も「無い」と同じ。契約が null を許す欄（nullable・例：上限を「プランの値に戻す」K-2025）だけは、null が値
+        const shapes = (INPUT_SHAPES[def.input]?.["properties"] ?? {}) as Record<string, { nullable?: boolean }>;
+        const missing = (REQUIRED_BY_HOOKS[def.input] ?? []).filter(
+          (k) => input[k] === undefined || (input[k] === null && shapes[k]?.nullable !== true),
+        );
         const details = missing.length
           ? missing.map((k) => ({ field: k, message: "必須" }))
           : shapeIssues(INPUT_SHAPES[def.input], input);

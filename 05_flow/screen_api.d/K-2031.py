@@ -1,6 +1,6 @@
 # K-2031 アプリの端末と通知の許可の状態（listMyAppDevices・putMyAppDevice・askMyAppDevicePermission）の契約の宣言
 #   振る舞いの本体は apps/api/src/features/F3/app-setup/（DB の関数 app.app_devices・app.app_device_put・app.app_device_ask）。
-#   端末はアカウント（ログインの人）の物（D-128.156）。道の :id の行は入口では読まない（scripts/ci/row_rules.mjs の ROW_EXEMPT）。
+#   端末はアカウント（ログインの人）の物（D-128.156）。道の :id の行は入口では読まない（scripts/ci/row_rules.mjs の ROW_EXEMPT_FIELDS）。
 #   知らせの設定の口（プッシュ・出来事 9 つ）は K-837.py、会話の一覧の口（talk_kind・thread）は K-757.py の今ある行を直した。
 #   会話の一覧の問い合わせ kinds の値域だけ、ここに足す（QUERIES の名前は本体 screen_api.py の今ある行）
 _UUID = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
