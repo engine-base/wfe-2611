@@ -257,7 +257,7 @@ test("K2046-UI-005 承認待ち：札を替えて待つ間、題・札・一覧�
   await steady(page, "札［渡された］");
   await chip("AI の成果物").click();
   await settled(page);
-  await expect(page.locator(card)).toContainText("いま決めるものはありません");
+  await expect(page.locator(card)).toContainText("「AI の成果物」で決めるものはありません");
   await chip("すべて").click();
   await settled(page);
   await expect(row("見積を出す")).toHaveCount(1);

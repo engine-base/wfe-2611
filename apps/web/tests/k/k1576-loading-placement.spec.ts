@@ -86,6 +86,7 @@ const EXEMPT: Readonly<Record<string, string>> = {
     "チケットの「今日やること」へ送る入口（自分の読み込み中の箱を持たない・着いた先 /tickets?view=today を測る・K-2037）",
   "/tasks":
     "チケットの「今日やること」へ送る入口（自分の読み込み中の箱を持たない・着いた先 /tickets?view=today を測る・K-2037）",
+  "/billing-setup": "外枠の無い頁（下見 v2-billing-setup と同じ。読み込み中は頁全体の棒・K-2043）",
   "/ai/chat": "はじめの設定の会話の画面（段の門が先に行き先を決める）",
 };
 const OPS: readonly string[] = [

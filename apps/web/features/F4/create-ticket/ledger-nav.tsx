@@ -8,9 +8,9 @@ import type { ReactNode } from "react";
 import { GatedSuspense } from "@/components/k/hydration-gate";
 import { NavSubs, type NavSubRow, type OnHere } from "@/components/k/nav-link";
 import { pickLedger } from "@/features/V2/ledger-def/to-view";
-import type { LedgerA } from "./answer";
-import { listKey, useLedgerDefsQuery } from "./defs";
-import { setName } from "./ledgers";
+import type { LedgerA } from "@/features/V2/records/answer";
+import { listKey, useLedgerDefsQuery } from "./ledger-defs";
+import { setName } from "@/features/V2/records/ledgers";
 
 export const LEDGER_INSIDE = "台帳の中";
 export const LEDGER_NONE = "まだ台帳がありません";

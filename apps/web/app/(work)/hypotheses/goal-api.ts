@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import { aiStoppedOf } from "@/features/V2/company-model/model-shape";
-import { failed, type Read } from "@/features/V2/records/defs";
+import { failed, type Read } from "@/features/F4/create-ticket/ledger-defs";
 import { call, type CallErr } from "@/lib/api/call";
 import { ONCE } from "@/lib/api/once";
 import { isBuilt } from "@/lib/built-routes";

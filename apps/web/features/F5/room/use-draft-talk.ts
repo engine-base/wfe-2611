@@ -311,7 +311,8 @@ export function setHowAi(on: boolean): void {
   const u = new URL(window.location.href);
   if (on) u.searchParams.set("how", "ai");
   else u.searchParams.delete("how");
-  window.history.replaceState(window.history.state, "", u);
+  // Next が道を持つ印（__NA）は外して渡す：印つきの replaceState は Next が道の記録を直さず、後の描き直しで how が消える
+  window.history.replaceState({ ...window.history.state, __NA: undefined, _N: undefined }, "", u);
   window.dispatchEvent(new Event(HOW_EVENT));
 }
 

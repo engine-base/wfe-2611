@@ -16,7 +16,7 @@ import {
   type LedgerStageA,
 } from "@/features/V2/ledger-def/to-view";
 import { LedgerDefView, READ_ONLY } from "@/features/V2/ledger-def/views";
-import type { LedgerBoard } from "@/features/V2/records/defs";
+import type { LedgerBoard } from "@/features/F4/create-ticket/ledger-defs";
 import { STALE, useLedgerDefs, type LedgerDefsApi, type LedgerSent } from "./use-ledger-defs";
 
 const SAVED = "台帳の形を保存しました";

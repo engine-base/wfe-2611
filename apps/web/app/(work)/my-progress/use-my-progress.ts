@@ -8,7 +8,7 @@ import { isObj } from "@/features/V2/hypotheses/answer";
 import type { Body, FormError } from "@/features/V2/hypotheses/form-kit";
 import type { ProgressForm } from "@/features/V2/my-progress/ops";
 import { isMyProgress, type MyProgress } from "@/features/V2/my-progress/progress-shape";
-import type { Read } from "@/features/V2/records/defs";
+import type { Read } from "@/features/F4/create-ticket/ledger-defs";
 import { call } from "@/lib/api/call";
 import { ONCE } from "@/lib/api/once";
 import { readOne, refusedText, useAiStopped, useWrite } from "../hypotheses/goal-api";

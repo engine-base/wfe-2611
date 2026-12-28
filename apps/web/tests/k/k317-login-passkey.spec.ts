@@ -198,7 +198,7 @@ async function passwordToCode(page: Page) {
   await page.locator(BOX).getByRole("button", { name: "次へ", exact: true }).click();
   await expect(page.locator(`${BOX} h1`)).toHaveText("確認のコード");
 }
-const recoverCard = (page: Page, name: string) => page.locator(`${BOX} .k-auth-choice`, { hasText: name });
+const recoverCard = (page: Page, name: string | RegExp) => page.locator(`${BOX} .k-auth-choice`, { hasText: name });
 
 // ---- パスキーで入る（K-304 の部品の口） ----
 
@@ -376,7 +376,7 @@ test("K317-UI-010 パスワードの前に「端末をなくした」：h1「端
   await ask.click({ force: true });
   await expect(page.locator(`${BOX} h1`)).toHaveText("端末をなくしたとき");
   expect(m.calls.filter((c) => c.includes("/auth/recovery/"))).toEqual([]);
-  await recoverCard(page, "リカバリーコードで入る").click();
+  await recoverCard(page, /^リカバリーコードで入る/).click(); // もう 1 枚の説明の文にも同じ字がある
   await expect(page.locator(`${BOX} h1`)).toHaveText("ログイン");
   await expect(mail(page)).toBeFocused();
   await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();

@@ -726,7 +726,7 @@ test("K874-UI-019 幅 320・375・768・1024・1440：ゲストのタブ・招�
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBeLessThanOrEqual(0);
-    await page.reload();
+    // 次の幅は openGuests が頁を開き直す（読み直しの途中で次へ移ると、手放した要求が見張りの外へ出てログインが切れる）
   }
 });
 

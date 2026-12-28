@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { NavSubs, type OnHere } from "@/components/k/nav-link";
 import { LedgerFrame, LedgerTabs } from "@/features/V2/records/ledger-frame";
-import { LEDGER_INSIDE, LEDGER_NONE } from "@/features/V2/records/ledger-nav";
+import { LEDGER_INSIDE, LEDGER_NONE } from "@/features/F4/create-ticket/ledger-nav";
 import { mockLedgerHref, mockLedgerOf, type MockLedgerScreen } from "@/features/V2/records/mock-ledgers";
 import { LEDGER_SETS } from "@/features/V2/records/sample";
 import { mockHref } from "@/features/V2/soon";

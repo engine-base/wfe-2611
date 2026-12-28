@@ -112,6 +112,8 @@ const ADDED: readonly string[] = [
   "my-progress",
   "review",
   "hypotheses",
+  // 支払い方法を登録する /billing-setup は K-2043 で本物の道ができた（D-206）
+  "billing-setup",
 ];
 /** 本体にもう道が在る画面の下絵（本体の画面を土台に、今日足す物だけを足して見せる）。「本物の道はまだ無い」の突き合わせからは除く */
 const ON_BUILT: readonly string[] = [
@@ -143,6 +145,7 @@ const ON_BUILT: readonly string[] = [
   "my-progress",
   "review",
   "hypotheses",
+  "billing-setup",
 ];
 
 interface Entry {

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { notify } from "@/components/k";
 import { roomName } from "@/features/F5/room/room-words";
 import { useCloneMe } from "@/features/F5/room/use-clone";
-import type { Read } from "@/features/V2/records/defs";
+import type { Read } from "@/features/F4/create-ticket/ledger-defs";
 import { isReview, shareItems, type ReviewA } from "@/features/V2/review/review-shape";
 import type { ReviewTab, ShareChoice } from "@/features/V2/review/views";
 import { call } from "@/lib/api/call";

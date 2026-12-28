@@ -2,7 +2,7 @@
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { describe, expect, it } from "vitest";
 import { ledgerOf, type LedgerA } from "@/features/V2/records/answer";
-import { ledgerHere, ledgerRowName } from "@/features/V2/records/ledger-nav";
+import { ledgerHere, ledgerRowName } from "@/features/F4/create-ticket/ledger-nav";
 
 const def = (id: string, name: string, group: string | null): LedgerA =>
   ledgerOf({

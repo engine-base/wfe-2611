@@ -11,7 +11,7 @@ import type { Body, FormError } from "@/features/V2/hypotheses/form-kit";
 import { withItem } from "@/features/V2/hypotheses/hyp-shape";
 import type { FormOf, StatusAction } from "@/features/V2/hypotheses/ops";
 import type { AiSuggest } from "@/features/V2/hypotheses/views";
-import type { Read } from "@/features/V2/records/defs";
+import type { Read } from "@/features/F4/create-ticket/ledger-defs";
 import { call } from "@/lib/api/call";
 import { ONCE } from "@/lib/api/once";
 import { BUSY, STALE, readOne, refusedText, useAiStopped, usePoll, useWrite, type Written } from "./goal-api";

@@ -9,6 +9,7 @@
     "apps/web/components/k/page.css",
     "apps/web/components/k/setting-parts.css",
     "apps/web/components/k/shell.css",
+    "apps/web/components/k/touch.css",
     "apps/web/features/F10/members/groups.css",
     "apps/web/features/F10/members/members.css",
     "apps/web/features/F3/connect-pc/connect-pc.css",

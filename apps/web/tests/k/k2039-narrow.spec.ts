@@ -86,8 +86,9 @@ const measure = (page: Page) =>
 
 /** 口の答え・書体を待って落ち着いた形にする（棒が消え、字が読めている） */
 async function settle(page: Page): Promise<void> {
-  await expect(page.locator(".k-main")).toBeVisible();
-  await expect(page.locator('.k-main [aria-busy="true"]')).toHaveCount(0);
+  // 外枠の無い頁（/billing-setup・下見と同じ）は、頁の入れ物を見る
+  await expect(page.locator(".k-main, .k-v2bs-page")).toBeVisible();
+  await expect(page.locator(':is(.k-main, .k-v2bs-page) [aria-busy="true"]')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 async function walk(page: Page, paths: readonly string[]): Promise<void> {
@@ -154,6 +155,7 @@ test("K2039-UI-002 仕事の全部の道（本番）：チケット・台帳・�
 }) => {
   test.setTimeout(240_000);
   const me = await owner(page);
+  await page.goto("/account"); // 口はその人の画面から呼ぶ（asPerson）ので、先に頁を開く
   const id = await makeTicket(page, me, "セイコー商事 更新の見積を作って先方に送る");
   await walk(page, [
     "/tickets",
@@ -237,6 +239,7 @@ test("K2039-UI-005 書く所の字はスマホで 16px 以上（iPhone が拡大
   const id = await makeTicket(page, me, "字の大きさを見るチケット");
   await page.setViewportSize({ width: 375, height: H });
   await page.goto(`/tickets/${id}`);
+  await page.getByRole("button", { name: "本文を直す", exact: true }).click();
   await expect(page.locator('.k-f4d-pm[contenteditable="true"]').first()).toBeVisible();
   expect(await px(page, '.k-f4d-pm[contenteditable="true"]', "fontSize")).toBeGreaterThanOrEqual(16);
 });
