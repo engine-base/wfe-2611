@@ -1,8 +1,8 @@
 // 設定を読む口（K-827）：getWorkspaceSettings（GET /api/v1/workspace・D-154.4・D-154.5・D-154.16・D-154.22・D-154.83）。読むだけ。
 //   入口（op.ts）は write の言葉（ログインした会社の人だけ・運営は通さない）だけを見る。開けるかは口の中で決める：
 //   DB の関数 app.workspace_settings() が、管理者か app.workspace_can('billing'／'delete_workspace') が可の人だけに答え、
-//   どちらでもなければ 42501 → 403（data なし）。取引は 1 つ・関数は 1 つ。
-//   答え：{ workspace: { id, name, logo }, permissions, fixed_rules, deletion, access }。
+//   どちらでもなければ 42501 → 403（data なし）。取引は 1 つ・文は 1 つ。
+//   答え：{ workspace: { id, name, logo }, permissions, fixed_rules, deletion, access, signals }。signals は期限間近・詰まりの印を出す 3 つの日数（K-1957）。
 //   プランと支払い・取引先の見える人の既定・依頼の届け先・書き出しは読まない（段 13 の口・D-154.22・D-154.4）。
 //   ロゴは置き場（関門 C4）の期限つき URL。作れなければ文字（頭文字）に落とす。Cache-Control: private, no-store は入口が付ける
 import type pg from "pg";
@@ -60,6 +60,7 @@ interface SettingsRow {
   who: { billing: string; delete_workspace: string };
   deletion: Record<string, unknown>;
   access: { admin: boolean; billing: boolean; delete_workspace: boolean };
+  signals: Record<string, number>;
 }
 
 /** ロゴ：ref が無ければ文字。在れば置き場の期限つき URL に口の住所を付けた url（filesUrl・K-1567。作れなければ文字に落とす） */
@@ -95,8 +96,10 @@ export function createGetWorkspaceSettings(d: { appPool: pg.Pool; objects: Objec
     let row: SettingsRow;
     try {
       row = await withTenant(d.appPool, a.ctx, async (cl) => {
-        const r = await cl.query<{ v: SettingsRow }>("select app.workspace_settings() as v");
-        return r.rows[0]!.v;
+        const r = await cl.query<{ v: Omit<SettingsRow, "signals">; s: SettingsRow["signals"] }>(
+          "select app.workspace_settings() as v, app.workspace_signals() as s",
+        );
+        return { ...r.rows[0]!.v, signals: r.rows[0]!.s };
       });
     } catch (e) {
       if (pgCode(e) === "42501") return forbidden();
@@ -119,6 +122,7 @@ export function createGetWorkspaceSettings(d: { appPool: pg.Pool; objects: Objec
           fixed_rules: FIXED_RULES.map((f) => ({ ...f })),
           deletion: row.deletion,
           access: row.access,
+          signals: row.signals,
         },
       },
     };

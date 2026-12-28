@@ -63,6 +63,7 @@ const LINES: Record<string, (r: LineRow) => string> = {
   },
   "workspace.logo_changed": () => "ロゴを変えた",
   "workspace.permissions_changed": () => "「誰ができるか」を変えた",
+  "workspace.signals_changed": () => "期限間近・詰まりの印を出す日数を変えた",
   "workspace.deletion_requested": () => "ワークスペースを消す手続きを始めた",
   "workspace.deletion_cancelled": () => "ワークスペースを消す手続きを取り消した",
 };

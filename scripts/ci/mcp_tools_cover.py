@@ -172,6 +172,9 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     "会社の権限の束・会社を消す（本人確認 always・戻せない）": (
         "updateWorkspacePermissions", "requestWorkspaceDeletion", "cancelWorkspaceDeletion",
     ),
+    "会社の印の日数（K-1957・管理者が画面の設定でまれに変えるだけで、Claude から変える用が薄い）": (
+        "updateWorkspaceSignals",
+    ),
     "ナレッジを上げる頼みの承認（承認は範囲の外とおすすめ・聞くこと Q1）": (
         "listKnowledgeApprovals", "approveKnowledgeRequest", "declineKnowledgeRequest",
     ),

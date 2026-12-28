@@ -20,6 +20,7 @@ import { ListSideLinks } from "./render-list-side";
 import { LogOps } from "./render-log-ops";
 import { OverviewAmounts, OverviewAmountsNone } from "./render-overview-amounts";
 import { PcSettings } from "./render-pc-settings";
+import { SignalDays } from "./render-signals";
 import { RunLogFilter } from "./render-run-log";
 
 const NOW = "2026-12-06T03:00:00Z";
@@ -129,6 +130,7 @@ const VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-due-soon": DueSoon,
   "v107-pc-settings": PcSettings,
   "v107-list-side": ListSideLinks,
+  "v107-signals": SignalDays,
   "v107-log-ops": LogOps,
   "v107-overview-amounts": OverviewAmounts,
   "v107-overview-amounts-none": OverviewAmountsNone,

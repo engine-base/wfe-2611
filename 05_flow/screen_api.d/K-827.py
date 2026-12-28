@@ -1,13 +1,14 @@
 # K-827 設定を読む口（getWorkspaceSettings）と名前を直す口（updateWorkspace）
 # 読む（D-154.83）：名前・ロゴの今・誰ができるか 2 つ・決まっている物・消す手続きの今・押せる区画（access）。
 #   プランと支払い・取引先の見える人の既定・書き出しは読まない（D-154.22・D-154.4）。入口の言葉は write（本体の PERMS）で、開けるかは口の中で決める
+#   signals（期限間近・詰まりの印を出す 3 つの日数）は K-1957
 # 直す：名前だけ（前後の空白を削って 1〜100 字・コードポイントで数える）。strict（ほかの欄は 422）
 INPUTS = {
     "updateWorkspace": ("WorkspaceUpdateInput", {"name": "string"}),
 }
 
 RESPONSES = {
-    "getWorkspaceSettings": ("WorkspaceSettings", {"workspace": "object", "permissions": "array", "fixed_rules": "array", "deletion": "object", "access": "object"}),
+    "getWorkspaceSettings": ("WorkspaceSettings", {"workspace": "object", "permissions": "array", "fixed_rules": "array", "deletion": "object", "access": "object", "signals": "object"}),
     # 直した後の名前（rename.ts は { workspace: { id, name, logo } } を返す。前例 updateTicket の TicketUpdated と同じ形）
     "updateWorkspace": ("WorkspaceRenamed", {"workspace": "object"}),
 }
