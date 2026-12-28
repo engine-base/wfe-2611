@@ -9,10 +9,9 @@ import { withTenant } from "@kaname/db/context";
 import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
 import { cleanName, tokenHash, UPLOAD_TTL_SEC } from "../../F12/inquiries/upload.js";
 import { checkKnowledgeInput } from "../knowledge/input.js";
-import { folderFits, WRITABLE_SQL } from "../knowledge/page-create.js";
-import { forbidden, notFound, unavailable } from "../knowledge/reply.js";
+import { writablePlace } from "../knowledge/page-create.js";
+import { forbidden, unavailable } from "../knowledge/reply.js";
 import type { ShelfKind } from "../knowledge/shape.js";
-import { resolveShelf } from "../knowledge/shelf.js";
 import { refusal } from "./refuse.js";
 import { blockedName, RULES_SQL, type UploadRules } from "./rules.js";
 
@@ -44,12 +43,9 @@ async function begin(cl: pg.PoolClient, a: HookArgs, hash: string): Promise<Hook
   if (input.size > rules.max_bytes) return { status: 422, body: refusal("E-KNW-130") };
   const name = cleanName(input.name);
   if (blockedName(name, rules.blocked_extensions)) return { status: 422, body: refusal("E-KNW-131") };
-  const shelf = await resolveShelf(cl, { shelf: input.shelf, group_id: input.group_id ?? null });
-  if (!shelf) return notFound();
-  const ok = (await cl.query<{ ok: boolean }>(WRITABLE_SQL, [shelf.scopeId, shelf.isPersonal])).rows[0]?.ok;
-  if (ok !== true) return forbidden();
-  const folderId = input.folder_id ?? null;
-  if (folderId && !(await folderFits(cl, shelf, folderId, a.ctx.userId ?? ""))) return notFound();
+  const at = await writablePlace(cl, input, a.ctx.userId ?? "");
+  if (at.refused) return at.refused;
+  const { shelf, folderId } = at;
   const v = (
     await cl.query<{ v: Started }>(START_SQL, [
       shelf.scopeId,

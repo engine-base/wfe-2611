@@ -3,26 +3,15 @@
 //   判定（認証・役・棚の権限・大きさ・種類・同時の数・字の上限）は口が持つ。道具は口の答えを toResult に通して返す。
 //   中身は base64 で受け、解いて上げ先へ置く（ctx.send・関門 C1・K-1537 の添付と同じ形）。ログ・答えの文に名前を出さない。
 //   PC が結果を返す口 submitKnowledgeUploadResult は道具にしない（PC の印の口）
-import type { ApiReply, McpTool, ToolResult } from "../types.js";
+import type { ApiReply, McpTool } from "../types.js";
+import { decodeBase64, isOk, refuse } from "../attach.js";
 import { toResult } from "../gate.js";
 
 /** 解いた中身の上限（/mcp の体の上限 4.5MB に base64 の 4/3 倍で収まる大きさ） */
 const MAX_BYTES = 3 * 1024 * 1024;
-const BASE64_RE = /^[A-Za-z0-9+/]*={0,2}$/;
 
-const refuse = (text: string): ToolResult => ({ content: [{ type: "text", text }], isError: true });
-const isOk = (r: ApiReply): boolean => r.status >= 200 && r.status < 300;
 const dataOf = (r: ApiReply): Record<string, unknown> =>
   (((r.body ?? {}) as Record<string, unknown>)["data"] ?? {}) as Record<string, unknown>;
-
-/** base64 の字を解く。base64 でない・解いて 0 バイトなら null */
-function decode(s: unknown): Buffer | null {
-  if (typeof s !== "string") return null;
-  const t = s.replace(/\s+/g, "");
-  if (t.length === 0 || t.length % 4 !== 0 || !BASE64_RE.test(t)) return null;
-  const b = Buffer.from(t, "base64");
-  return b.length > 0 ? b : null;
-}
 
 export const tools: readonly McpTool[] = [
   {
@@ -46,10 +35,10 @@ export const tools: readonly McpTool[] = [
       "読み終わったかは get_knowledge_page の upload.status で分かります。中身は解いて 3MB まで。大きいファイルは Kaname の画面でアップロードしてください。" +
       "文がもう手元に在る時は、この道具ではなく create_knowledge_page と save_knowledge_draft を使ってください。",
     operationIds: ["uploadKnowledgeFile"],
-    readOnly: false,
-    destructive: false,
     group: "knowledge",
     card: null,
+    readOnly: false,
+    destructive: false,
     inputSchema: {
       type: "object",
       properties: {
@@ -69,7 +58,7 @@ export const tools: readonly McpTool[] = [
     },
     run: async (input, api, ctx) => {
       const { content_base64, ...rest } = input as Record<string, unknown>;
-      const bytes = decode(content_base64);
+      const bytes = decodeBase64(content_base64);
       if (!bytes) return refuse("ファイルの中身を読めません（base64 で渡してください）");
       if (bytes.length > MAX_BYTES)
         return refuse(

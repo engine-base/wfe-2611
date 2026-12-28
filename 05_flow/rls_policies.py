@@ -480,12 +480,12 @@ POLICIES: dict[str, list[dict]] = {
     # 足した項目を過去の分まで埋める頼み：同じ会社の人が読める。書くのは security definer の関数（app.ledger_def_save・app.ledger_fill_report）だけ
     "ledger_field_fills": [{"name": "ledger_field_fills_tenant_read", "operation": "select", "role": "member", "predicate": "tenant_id = app.tenant_id()",
                             "rationale": "頼みは台帳の形の答えの中に出る物で、会社をまたがない。値を届けるのは頼んだ本人だけ（関数が確かめる）", "source": ["D-200.8"]}],
-    # ナレッジのアップロード（K-2034・D-200.17）：読めるのは自分の行だけ。書くのは security definer の関数だけ
+    # ナレッジのアップロード（K-2034・D-200.18）：読めるのは自分の行だけ。書くのは security definer の関数だけ
     "knowledge_uploads": [{"name": "knowledge_uploads_own", "operation": "select", "role": "member",
                            "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
-                           "rationale": "上げた物は書き終えるまで本人だけの物。書くのは関数 app.knowledge_upload_start・knowledge_upload_done・bridge_knowledge_upload_result だけ", "source": ["D-200.17"]}],
+                           "rationale": "上げた物は書き終えるまで本人だけの物。書くのは関数 app.knowledge_upload_start・knowledge_upload_done・bridge_knowledge_upload_result だけ", "source": ["D-200.18"]}],
     "knowledge_upload_settings": [{"name": "knowledge_upload_settings_tenant_read", "operation": "select", "role": "member", "predicate": "tenant_id = app.tenant_id()",
-                                   "rationale": "受ける大きさや数は運営が決める値。会社の人は自分の会社の行を読むだけで、書けない（今効く値は関数 app.knowledge_upload_rules が返す）", "source": ["D-200.17"]}],
+                                   "rationale": "受ける大きさや数は運営が決める値。会社の人は自分の会社の行を読むだけで、書けない（今効く値は関数 app.knowledge_upload_rules が返す）", "source": ["D-200.18"]}],
     # 1 人ずつの「自分のAI でスキルを使う」と使った記録（K-2021・D-200.9）：読めるのは自分の行だけ。書くのは security definer の関数だけ
     "member_skill_uses": [{"name": "member_skill_uses_own", "operation": "select", "role": "member",
                            "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",

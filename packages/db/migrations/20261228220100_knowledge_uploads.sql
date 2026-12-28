@@ -1,4 +1,4 @@
--- 20261228220100 ナレッジのアップロード（K-2034・D-200.17・関門 C2・C4・C5）
+-- 20261228220100 ナレッジのアップロード（K-2034・D-200.18・関門 C2・C4・C5）
 --   ① knowledge_upload_settings：受ける大きさ・同時の数・断る拡張子（全体の既定の 1 行と、会社ごとの行。会社の行が先）
 --   ② knowledge_uploads：上げた 1 つ（1 回だけの印の hash・できた下書きのページ・PC の仕事・読んだ結果の状態）。関数だけが書く
 --   ③ bridge_jobs の種類に knowledge_file を足す（前の種類は残す）
@@ -75,6 +75,13 @@ alter table bridge_jobs drop constraint if exists bridge_jobs_kind_check;
 alter table bridge_jobs add constraint bridge_jobs_kind_check
   check (kind in ('chat', 'login_check', 'ticket', 'client_request_draft', 'task_letter', 'task_candidates', 'task_evening', 'task_digest',
                   'ledger_ai', 'knowledge_file'));
+-- 結果を返す口が前からの仕事と違うので、約束の版 7 以上の PC にだけ渡す（決まりの元は 20261228210400・K-2017 の D-200.17。その並びに knowledge_file を足した写し）
+create or replace function app.bridge_kind_ok(p_kind text, p_protocol int) returns boolean
+language sql immutable set search_path = public, app, pg_temp as $$
+  select coalesce(p_protocol, 0) >= 7
+      or p_kind not in ('ledger_ai', 'task_letter', 'task_candidates', 'task_evening', 'task_digest', 'knowledge_file')
+$$;
+revoke all on function app.bridge_kind_ok(text, int) from public;
 
 -- ---------------------------------------------------------------- ④ 口と受け口が呼ぶ関数
 -- 今の人に効く決まりと、本人の PC がつながっているか

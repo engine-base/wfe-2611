@@ -1,4 +1,4 @@
-# K-2034 ナレッジのアップロード（画面 knowledge・行為 A114・D-200.17）。口 3 本：
+# K-2034 ナレッジのアップロード（画面 knowledge・行為 A114・D-200.18）。口 3 本：
 #   getKnowledgeUploadRules／uploadKnowledgeFile／submitKnowledgeUploadResult（PC の印で叩く口）。
 #   体（ファイル）は口を通さず、置き場の上げ先へ直に置く。上げ終わりの受け口 POST /api/uploads/knowledge/:token/done は契約の口の外（apps/api/src/uploads/route.ts）。
 #   大きさ・同時の数・断る拡張子は表 knowledge_upload_settings の行で決まる。契約に上限の数を書かない（今の値は getKnowledgeUploadRules の答え）。

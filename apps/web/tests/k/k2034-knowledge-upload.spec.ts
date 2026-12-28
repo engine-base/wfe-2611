@@ -3,6 +3,7 @@
 //   固定の待ちは使わない。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page } from "@playwright/test";
 import { loginAs, signupViaApi } from "../_lib/api";
+import { expectDisabled } from "../_lib/hydrated";
 import {
   EMPTY_DOC,
   H2,
@@ -109,7 +110,7 @@ test("K2034-UI-001 小窓の入口 → 選ぶ・外す → 押すと閉じ、下
   const s = await mock(page);
   await openUpload(page);
   await expect(dlg(page)).toContainText("自分の棚");
-  await expect(submit(page)).toBeDisabled();
+  await expectDisabled(submit(page));
   await pick(page, "手順.txt", "余り.txt");
   await dlg(page).getByRole("button", { name: "「余り.txt」を外す", exact: true }).click();
   await submit(page).click();
@@ -119,8 +120,8 @@ test("K2034-UI-001 小窓の入口 → 選ぶ・外す → 押すと閉じ、下
   expect(s.puts).toBe(1);
   await expect(card(page).getByRole("heading", { level: 1 })).toHaveText("「手順.txt」をアップロードして作った下書き");
   await expect(card(page)).toContainText("が読んでいます");
+  await expectDisabled(finish(page));
   await expect(card(page).locator('input[name="kn_title"]')).not.toBeEditable();
-  await expect(finish(page)).toBeDisabled();
   s.set("ready", {
     title: "請求書の送り方",
     desc: "送る前に",
@@ -154,7 +155,7 @@ test("K2034-UI-003 読めない：赤い知らせと「アップロードし直�
   await expect(card(page)).toContainText("このファイルは読めませんでした");
   await card(page).getByRole("button", { name: "アップロードし直す", exact: true }).click();
   await expect(dlg(page)).toBeVisible();
-  await expect(submit(page)).toBeDisabled();
+  await expectDisabled(submit(page));
   s.set("mismatch");
   await page.reload();
   await expect(card(page)).toContainText("形式が合いません（顧客リスト）");
@@ -168,7 +169,7 @@ test("K2034-UI-004 選べない物は選んだ時に訳を出す。口が断っ�
   await openUpload(page);
   await pick(page, "道具.exe");
   await expect(dlg(page)).toContainText("道具.exe");
-  await expect(submit(page)).toBeDisabled();
+  await expectDisabled(submit(page));
   await pick(page, "手順.txt");
   await submit(page).click();
   await expect.poll(() => s.starts.length).toBe(1);
