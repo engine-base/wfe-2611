@@ -31,9 +31,10 @@ const ME_HREFS: Partial<Record<MeSubKey, string>> = {
 };
 
 /** 左のメニューに自分の行が無い画面：本番で置く場所の行を「いまの場所」にする（題・パンくず・左のメニューを食い違わせない・決める人 2026-12-27）。
- *  本番の項目（Shell）：チケットのくり返し＝チケット／スキル・会話のスレッド＝（名前）のAI／ナレッジの作成でアップロード＝ナレッジ */
+ *  本番の項目（Shell）：チケットのくり返し・カンバン＝チケット／スキル・会話のスレッド＝（名前）のAI／ナレッジの作成でアップロード＝ナレッジ */
 const SHELL_HERE: Record<string, string> = {
   today: "tickets",
+  "ticket-board": "tickets",
   "ticket-repeat": "tickets",
   skills: "clone-chat",
   "clone-thread": "clone-chat",

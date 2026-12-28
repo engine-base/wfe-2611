@@ -4,6 +4,7 @@
 import { useState, type ReactNode } from "react";
 import { Button, notify } from "@/components/k";
 import { ListViews } from "@/features/F4/ticket-list/list-views";
+import type { ListView } from "@/features/F4/ticket-list/use-ticket-list";
 import "@/features/F4/ticket-list/ticket-list.css";
 import "@/features/F4/ticket-list/ticket-list-fixed.css";
 import { mockHref } from "@/features/V2/soon";
@@ -23,8 +24,18 @@ const BACK = mockHref("today");
 const said = (title: string): void => void notify(title, { description: "下絵なので、中身は変わりません。" });
 const openTicket = (r: { number: string }): void => said(`${r.number} のチケットの窓が、ここに重なって開きます`);
 
-/** チケットの画面の枠（見出し・見え方のタブ・本文の箱） */
-export function TicketsFrame({ children }: { children: ReactNode }) {
+/** チケットの画面の枠（見出し・見え方のタブ・本文の箱）。view と label は今いる見え方、panes は中の箱だけが流れる本文（カンバンの下絵も使う・K-2050） */
+export function TicketsFrame({
+  children,
+  view = "today",
+  label = "今日やること",
+  panes,
+}: {
+  children: ReactNode;
+  view?: ListView;
+  label?: string;
+  panes?: "all";
+}) {
   return (
     <div className="k-root k-list-page k-fixed">
       <header className="k-page-head k-list-head">
@@ -32,10 +43,10 @@ export function TicketsFrame({ children }: { children: ReactNode }) {
           <h1 id="tickets-title">チケット</h1>
           <span className="k-list-dim">すべてのグループ</span>
         </div>
-        <ListViews view="today" />
+        <ListViews view={view} />
       </header>
-      <div className="k-list-body k-fixed-scroll">
-        <section className="k-list-main" aria-label="今日やること">
+      <div className="k-list-body k-fixed-scroll" data-panes={panes}>
+        <section className="k-list-main" aria-label={label}>
           {children}
         </section>
       </div>

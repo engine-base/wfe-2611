@@ -1,11 +1,15 @@
 "use client";
-// カレンダー・ガントに出すチケットが無いとき（絵無し・案）。共通の「空」の型（components/k の Empty）のまま、見え方ごとの文だけ替える
+// カンバン・カレンダー・ガントに出すチケットが無いとき（絵無し・案）。共通の「空」の型（components/k の Empty）のまま、見え方ごとの文だけ替える
 import type { ReactNode } from "react";
 import { Empty } from "@/components/k";
 
-export type EmptyView = "calendar" | "gantt";
+export type EmptyView = "board" | "calendar" | "gantt";
 
 const TEXT: Readonly<Record<EmptyView, { title: string; body: string }>> = {
+  board: {
+    title: "カンバンに出すチケットがありません",
+    body: "チケットを作ると、状態ごとの列に並びます",
+  },
   calendar: {
     title: "カレンダーに出すチケットがありません",
     body: "期限が決まったチケットが、その日に並びます",

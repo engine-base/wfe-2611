@@ -1,0 +1,13 @@
+/* チケットの「カンバン」（K-2050）：字・列の箱・「もっと見る」を縦に並べる。列とカードは kanban.css、画面の固定の割り方は ticket-list-fixed.css */
+.k-v2tb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-s-sm);
+  min-width: 0;
+}
+.k-v2tb-note {
+  margin: 0;
+  color: var(--k-on-surface-variant);
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+}

@@ -1,15 +1,15 @@
-// まだ無い画面 26 個の下絵（K-2000。持ち出す画面は作らない・人とは別の AI の担い手の 2 画面は作らず、スキルの画面を足した・覚え直させる画面はユーザーの側に作らない・担当業務の画面は作らず、チケット（くり返し）の画面を足した・会社のルールの画面はユーザーの側に作らない（やり方・決まりの文はナレッジ、確実に止める物は運営のフック）・自分のAIのルールの画面もユーザーの側に作らない（中身はナレッジに書く物、止めたい事は運営のフック）・業務の型の画面もユーザーの側に作らない（やり方はナレッジ、実行は運営が管理するスキル）・外部サービスの連携の画面もユーザーの側に作らない（つなぐのは AI の側のコネクタ、ログインが要るサービスは預けたログイン情報で AI が操作する）・管理の「取り込み」の画面も作らず、本体のナレッジの作成（木の「＋」）の中に「ファイルをアップロードする」を置いた形（ナレッジ（作成でアップロード））を足した（顧客リストは台帳の「リストを取り込む」）・運営のプランの画面は、本体に在る画面（/ops/plans）を土台にした下絵（運営：プラン）を足した：決める人 2026-12-27）。1 つの id ＝ 1 つの画面（状態は features/V2/<画面>/mock.tsx の states・索引 /dev/mock/v2 から開く）。
+// まだ無い画面 27 個の下絵（K-2000。持ち出す画面は作らない・人とは別の AI の担い手の 2 画面は作らず、スキルの画面を足した・覚え直させる画面はユーザーの側に作らない・担当業務の画面は作らず、チケット（くり返し）の画面を足した・会社のルールの画面はユーザーの側に作らない（やり方・決まりの文はナレッジ、確実に止める物は運営のフック）・自分のAIのルールの画面もユーザーの側に作らない（中身はナレッジに書く物、止めたい事は運営のフック）・業務の型の画面もユーザーの側に作らない（やり方はナレッジ、実行は運営が管理するスキル）・外部サービスの連携の画面もユーザーの側に作らない（つなぐのは AI の側のコネクタ、ログインが要るサービスは預けたログイン情報で AI が操作する）・管理の「取り込み」の画面も作らず、本体のナレッジの作成（木の「＋」）の中に「ファイルをアップロードする」を置いた形（ナレッジ（作成でアップロード））を足した（顧客リストは台帳の「リストを取り込む」）・運営のプランの画面は、本体に在る画面（/ops/plans）を土台にした下絵（運営：プラン）を足した：決める人 2026-12-27・「タスク」の画面はやめ（K-2037）、チケットの見え方の「カンバン」を足した（K-2050）：2026-12-29）。1 つの id ＝ 1 つの画面（状態は features/V2/<画面>/mock.tsx の states・索引 /dev/mock/v2 から開く）。
 //   本番と同じ部品（components/k・features/V2/<画面>/views.tsx）に仮の値を渡すだけ（口は呼ばない）。本人の OK が出た画面から、同じ views を本物の道につなぐ。
 //   状態の並びは機械が読む（scripts/ci/canvas_field_gate.py）：{ id, screen, label, ticket } の順と引用符を崩さない。
 
 export interface MockEntry {
   id: string;
-  /** 画面の id（05_flow/flow.json の screens。skills と ticket-repeat と knowledge-upload と ops-plans は flow.json にまだ無い：決める人 2026-12-27 の声から足した画面） */
+  /** 画面の id（05_flow/flow.json の screens。skills と ticket-repeat と knowledge-upload と ops-plans と ticket-board は flow.json にまだ無い：決める人 2026-12-27 の声から足した画面） */
   screen: string;
   label: string;
   /** この画面を作る葉 */
   ticket: string;
-  /** 本物の道（まだ作っていない。ops-plans と knowledge-upload は本体に在る道） */
+  /** 本物の道（まだ作っていない。ops-plans と knowledge-upload と ticket-board は本体に在る道） */
   route: string;
   /** 元の下絵（無ければ空：案を作った画面） */
   source: string;
@@ -18,6 +18,7 @@ export interface MockEntry {
 // prettier-ignore
 export const MOCKS: readonly MockEntry[] = [
   { id: "v2-today", screen: "today", label: "今日やること", ticket: "K-2001", route: "/tickets?view=today", source: "06_mockup/v1/v1-today.html" },
+  { id: "v2-ticket-board", screen: "ticket-board", label: "チケット（カンバン）", ticket: "K-2050", route: "/tickets?view=board", source: "" },
   { id: "v2-my-progress", screen: "my-progress", label: "自分の目標", ticket: "K-2001", route: "/my-progress", source: "06_mockup/v1/v1-my-progress.html" },
   { id: "v2-review", screen: "review", label: "ふりかえり", ticket: "K-2002", route: "/review", source: "06_mockup/v1/v1-review.html" },
   { id: "v2-hypotheses", screen: "hypotheses", label: "仮説と施策", ticket: "K-2002", route: "/hypotheses", source: "06_mockup/v1/v1-hypotheses.html" },

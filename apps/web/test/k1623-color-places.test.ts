@@ -21,6 +21,7 @@ import { hitViewOf } from "@/features/F7/search/search-hit-view";
 import {
   CALENDAR_KEY,
   CREATE_MILESTONES_KEY,
+  BOARD_KEY,
   GANTT_KEY,
   LIST_KINDS_KEY,
   LIST_STAGES_KEY,
@@ -277,6 +278,7 @@ describe("K-1623 どの場所の色も口の color_key だけで決まる", () =
       [...GANTT_KEY, "bars", "s1"],
       [...CALENDAR_KEY, "month", "s1"],
       [...SEARCH_KEY, "請求"],
+      [...BOARD_KEY, "s1", "", ""],
     ];
     const ALL: QueryKey[] = [
       SETTINGS_STAGES_KEY,

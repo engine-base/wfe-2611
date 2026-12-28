@@ -27,6 +27,7 @@
 //   見えないグループ・無いグループ・外枠の口の失敗の見え方は外枠の答えだけで決める（待つ間は、口の答えも失敗も出さずに読み込み中のまま）。
 //   概要・カレンダー・ガントは待つ間も同じ位置に同じ部品を置き、待つ間の形を waiting で渡す。はじめにやることの口はグループの一覧では読まない（箱を出さない）
 // K-2037：「今日やること」（?view=today）は自分の今日の分。本文は today-body.tsx（自分の口を読む・一覧の口は読まない）・見た目は features/V2/today。グループでは絞らない
+// K-2050：「カンバン」（?view=board）の本文は board-body.tsx（一覧の口を自分で読む）・見た目は features/V2/ticket-board。グループ・待つ間の形はカレンダー・ガントと同じ
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isUuid } from "@kaname/contracts";
@@ -37,8 +38,9 @@ import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import * as F7 from "@/features/F7/list-slots";
 import { FILTER_KEYS } from "@/features/F7/saved/filter-params";
 import { TodayBody } from "./today-body";
+import { BoardBody } from "./board-body";
 import { getToken } from "@/lib/api/client";
-import { CALENDAR_KEY, GANTT_KEY, TODAY_KEY } from "@/lib/api/master-keys";
+import { BOARD_KEY, CALENDAR_KEY, GANTT_KEY, TODAY_KEY } from "@/lib/api/master-keys";
 import { me } from "@/lib/auth/ext";
 import { SCOPES_KEY, readScopes, type ScopeRow } from "../create-ticket/ticket-shell";
 import { ShellFrame } from "../create-ticket/shell-host";
@@ -86,6 +88,7 @@ const VIEW_LABEL: Record<ListView, string> = {
   calendar: "カレンダー",
   gantt: "ガント",
   today: "今日やること",
+  board: "カンバン",
 };
 
 /** 窓から消した後・元に戻した後に読み直す、今の見え方の読み（概要は持たない）。
@@ -100,6 +103,7 @@ function useViewReload(view: ListView, data: TicketList): PeekReload | undefined
   return useMemo(() => {
     if (view === "calendar") return () => void qc.invalidateQueries({ queryKey: CALENDAR_KEY });
     if (view === "gantt") return () => void qc.invalidateQueries({ queryKey: GANTT_KEY });
+    if (view === "board") return () => void qc.invalidateQueries({ queryKey: BOARD_KEY });
     if (view === "today") return () => void qc.invalidateQueries({ queryKey: TODAY_KEY });
     if (view === "overview") return undefined;
     return () => now.current.refresh();
@@ -389,7 +393,7 @@ export function TicketListPage({ view, scope = null, onCreate }: TicketListPageP
   }, [view, scope]);
   const group = useScope(scope, ready);
   // 概要・カレンダー・ガント（tickets-page.tsx が区画の本物の見え方だけを通す）はグループがあっても残す。それ以外でグループがあれば一覧
-  const listView: ListView = isViewTab(view) ? view : scope !== null ? "all" : view;
+  const listView: ListView = isViewTab(view) || view === "board" ? view : scope !== null ? "all" : view;
   // 言葉は今の見え方・グループのときだけ効く（替えたら空から）
   const place = `${listView}|${scope ?? ""}`;
   const [query, setQuery] = useState({ place, q: "" });
@@ -416,6 +420,7 @@ export function TicketListPage({ view, scope = null, onCreate }: TicketListPageP
     ready &&
     !isViewTab(listView) &&
     listView !== "today" &&
+    listView !== "board" &&
     (group.state === "none" || group.state === "ok" || waiting);
   // 追加項目の絞り込み（cf）はマスタと照らしてから送る（一覧だけ。自分に関わるものは帯が無く、届いた cf のまま送る）
   const cf = useCfReady(extra, enabled && listView === "all");
@@ -453,6 +458,8 @@ export function TicketListPage({ view, scope = null, onCreate }: TicketListPageP
           </div>
         ) : listView === "today" ? (
           <TodayBody onOpen={peek.open} openNumber={peek.number} onCreate={onCreate} />
+        ) : listView === "board" ? (
+          <BoardBody scopeId={readScopeId} onOpen={peek.open} openNumber={peek.number} onCreate={onCreate} {...held} />
         ) : listView === "overview" ? (
           // 概要は待つ間も同じ部品を置く（口を始める・答えの後に部品を作り直さない）。待つ間の見え方は既定の棒だけ
           <F7.OverviewSlot scopeId={readScopeId} waiting={waiting} />

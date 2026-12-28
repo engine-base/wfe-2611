@@ -207,7 +207,7 @@ const sameCustom = (a: CfValue, b: CfValue): boolean => {
 };
 
 export interface FilterBandProps {
-  where: "一覧" | "カレンダー" | "ガント";
+  where: "一覧" | "カンバン" | "カレンダー" | "ガント";
   extra: ListExtra;
   /** 渡さないとき（下絵）は押しても何も起きない */
   onExtra?: (next: ListExtra) => void;
