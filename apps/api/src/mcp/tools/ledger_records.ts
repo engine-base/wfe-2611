@@ -334,9 +334,9 @@ export const tools: readonly McpTool[] = [
   },
   {
     name: "set_ledger_record_shares",
-    title: "台帳の 1 件を取引先に渡す",
+    title: "台帳の 1 件をゲストに渡す",
     description:
-      "台帳の 1 件を、取引先のグループに渡す（見せる項目つき）。渡した並びが今の全部になる（空の並びで全部外す）。渡された人は閲覧のみで見る。",
+      "台帳の 1 件を、ゲストのグループに渡す（見せる項目つき）。渡した並びが今の全部になる（空の並びで全部外す）。渡された人は閲覧のみで見る。",
     operationIds: ["setLedgerRecordShares"],
     readOnly: false,
     destructive: false,
@@ -352,7 +352,7 @@ export const tools: readonly McpTool[] = [
           items: {
             type: "object",
             properties: {
-              guest_group_id: { type: "string", description: "取引先のグループの id（uuid）" },
+              guest_group_id: { type: "string", description: "ゲストのグループの id（uuid）" },
               field_ids: { type: "array", description: "見せる項目の id（uuid）の並び", items: { type: "string" } },
             },
             required: ["guest_group_id", "field_ids"],

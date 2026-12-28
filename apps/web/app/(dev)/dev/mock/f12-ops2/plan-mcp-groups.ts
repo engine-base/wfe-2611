@@ -72,7 +72,7 @@ export const MCP_GROUPS_SAMPLE: readonly McpGroup[] = [
       ["resolve_ledger_advice", "自分のAI の案を片付ける"],
       ["link_ledger_record_ticket", "台帳の 1 件にチケットを付ける"],
       ["unlink_ledger_record_ticket", "台帳の 1 件からチケットを外す"],
-      ["set_ledger_record_shares", "台帳の 1 件を取引先に渡す"],
+      ["set_ledger_record_shares", "台帳の 1 件をゲストに渡す"],
       ["set_ledger_stage_dispatch", "段階の配るものを決める"],
       ["restore_ticket_version", "本文を前の版に戻す"],
       ["restore_ticket_items", "項目を前の点に戻す"],

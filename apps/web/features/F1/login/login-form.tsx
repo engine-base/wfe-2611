@@ -138,7 +138,7 @@ export function LoginForm({ next }: { next: string | null }) {
       .catch(() => undefined); // 読めない：ログイン中と見なさず、ふつうのログインの画面のまま
   }, [next, router]);
 
-  // 端末をなくしたときから「リカバリーコードで入る」で戻った：メールの欄にフォーカス
+  // 端末をなくしたときから「リカバリーコードで入る」・待ちの印が切れて「最初からログインし直す」で戻った：メールの欄にフォーカス
   useEffect(() => {
     if (step !== "main" || !focusMail.current) return;
     focusMail.current = false;
@@ -224,6 +224,11 @@ export function LoginForm({ next }: { next: string | null }) {
     setNote("");
     setStopped(false);
     setExpired(false);
+  };
+  /** 待ちの印が切れた後の「最初からログインし直す」：戻ったらメールの欄から入れ直せる */
+  const startOver = () => {
+    focusMail.current = true;
+    restart();
   };
   const block = (text: string) => {
     setPending(null);
@@ -486,7 +491,7 @@ export function LoginForm({ next }: { next: string | null }) {
         onBackupChange={setBackup}
         onSubmit={submitCode}
         onToggleBackup={switchBackup}
-        {...(expired ? { onRestart: restart } : {})}
+        {...(expired ? { onRestart: startOver } : {})}
         {...(pending !== null && !expired ? { onNoCode: openHelp } : {})}
       />
     );

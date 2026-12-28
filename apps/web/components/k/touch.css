@@ -1,0 +1,31 @@
+/* 指で押す幅の、押せる所の広げ方（K-2039・全部の頁）。生の値を置かない page.css（K-217）には負の計算を書けないので、ここに分けた */
+/* 1 つで立つ字のリンク・字の形のボタン：狭い幅は、見た目と並べ方を変えずに押せる所だけ上下へ広げる（24 以上・K-2039）。
+   広げた分は負の外の余白で打ち消すので、行の高さも隣の物の位置も動かない。詳しさは使う所の指定に勝つため 2 つ分 */
+@media (max-width: 767px) {
+  :root
+    :is(
+      .k-auth-foot a,
+      .k-f7-calendar-day-main,
+      .k-v2kb-link,
+      .k-f4-links-link,
+      .k-f4d-back,
+      .k-f11q-back,
+      .k-hnd-mcard-title,
+      .k-more-mcard-title
+    ) {
+    margin-block: calc(var(--k-s-xs) * -1);
+    padding-block: var(--k-s-xs);
+  }
+  /* 本文のリンクと字の形のボタンは、箱の大きさと位置を変えず（キャンバスの値と同じ）、透明な面を重ねて押せる所だけ広げる */
+  :where(.k-link, .k-pc-text-btn, .k-login-textbtn) {
+    position: relative;
+  }
+  :is(.k-link, .k-pc-text-btn, .k-login-textbtn)::after {
+    position: absolute;
+    inset: calc(var(--k-s-xs) * -1) 0;
+    content: "";
+  }
+  :root :is(.k-inv-more-sum, .k-pc-fix-steps > summary) {
+    padding-block: var(--k-s-xs);
+  }
+}
