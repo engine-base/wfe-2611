@@ -88,7 +88,8 @@ export function permitRows(
           ? null
           : meterOf(c, c.used, limit, c.id in overrides, `${c.used} / ${limit} 万`),
     };
-    return c.since ? { ...row, since: c.since } : row;
+    const open = c.used !== null && limit === null ? { unlimited: `${c.used} 万（上限なし）` } : {};
+    return { ...row, ...open, ...(c.since ? { since: c.since } : {}) };
   });
 }
 

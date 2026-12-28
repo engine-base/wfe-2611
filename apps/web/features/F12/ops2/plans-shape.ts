@@ -1,7 +1,15 @@
 // プランの画面（K-991）の、口の答え → 部品の値。画面の外の純粋な関数（@/ を読まない・単体の試験 k991-plans-shape.test.ts）。
 //   答えの形は 11_tickets/K-987.md（PlanOps・PlanProposal・PlanHistoryRow）・K-989.md（影響）・K-1104.md（trial_days）。字は下絵（views-plans.tsx）が正。
 //   時刻は日本時間で出す。上限の行・知らせる %・人数の上限なし・名前・おすすめ（K-2029）の字は plan-shape.ts
-import { notifyText, quotaText, type PlanQuota } from "./plan-shape";
+import {
+  MANAGED_LABEL,
+  isManagedRow,
+  managedLimitOf,
+  managedText,
+  notifyText,
+  quotaText,
+  type PlanQuota,
+} from "./plan-shape";
 
 export interface PlanFact {
   label: string;
@@ -190,7 +198,9 @@ const proposalText = (p: PlanOpenProposal): string | null => {
 export function planBox(p: PlanOps): PlanBoxView {
   const rows: (readonly [string, string])[] = p.facts.map((f) => [f.label, f.value] as const);
   if (p.price_monthly > 0) rows.push(["無料期間", trialText(p.trial_days ?? 0)]);
-  for (const q of p.quotas ?? []) rows.push([q.label, quotaText(q)]);
+  // 運営が用意する API の上限は、無い時も「上限なし」と出す（K-2059）
+  if (p.quotas) rows.push([MANAGED_LABEL, managedText(managedLimitOf(p.quotas))]);
+  for (const q of p.quotas ?? []) if (!isManagedRow(q)) rows.push([q.label, quotaText(q)]);
   if (typeof p.notify_percent === "number") rows.push(["知らせ", notifyText(p.notify_percent)]);
   const proposal = p.proposal ? proposalText(p.proposal) : null;
   return {

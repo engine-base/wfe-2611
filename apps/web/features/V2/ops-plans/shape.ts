@@ -2,7 +2,7 @@
 //   値を受けて新しい値を返すだけ（画面も置き場も持たない・元の値は変えない）。
 //   本体の画面の部品（PlansPage ほか）と本体の形の関数（planBox・reviewFacts・decideSteps・historyItem ほか）にそのまま渡せる形に当てはめる。
 //   足した物（K-2029）：案で名前を変える・上限の行と知らせる %（種類は決め打ちにしない。本体と同じく案の changes・before に持つ）。
-//   見本の llmLimit（features/V2/plans-sample.ts・支払いの画面の下絵と同じ値）は、上限の行 1 つの見本として出すだけ
+//   見本の llmLimit（features/V2/plans-sample.ts・支払いの画面の下絵と同じ値）は、運営が用意する API の上限の行（本体と同じ鍵）として出す
 import {
   planBox,
   yen,
@@ -16,6 +16,8 @@ import {
 } from "@/features/F12/ops2/plans-shape";
 import { addChanges, isAddProposal, type PlanAddBody } from "@/features/F12/ops2/plan-add-shape";
 import {
+  managedLimitOf,
+  managedQuota,
   nameBody,
   nameError,
   shapeBody,
@@ -54,16 +56,11 @@ export const DECIDER: PlanPerson = { member_id: "op-takamoto", name: "高本 聖
 export const digits = (text: string): number => Number(text.replace(/[^\d]/g, "")) || 0;
 export const versionOf = (d: PlanDef): number => d.version ?? 1;
 export const trialOf = (d: PlanDef): number => d.trial ?? 0;
-/** 見本の llmLimit を出す上限の行の鍵（下絵の中だけ） */
-const LLM_KEY = "llm_monthly";
 /** 人数の上限（字に数字が無ければ上限なし） */
 export const membersOf = (d: PlanDef): number | null => (/\d/.test(d.people) ? digits(d.people) : null);
 const peopleText = (n: number | null): string => (n === null ? "上限なし" : `${n} 人まで`);
-/** 見本の 1 行の上限の行（llmLimit が在れば 1 行・無ければ 0 行） */
-export const quotasOf = (d: PlanDef): PlanQuota[] =>
-  d.llmLimit === undefined
-    ? []
-    : [{ key: LLM_KEY, label: "AI の使用量（月）", amount: d.llmLimit, unit: "万トークン相当", note: "" }];
+/** 見本の 1 行の上限の行（llmLimit＝運営が用意する API の上限が在れば 1 行・無ければ 0 行。行の作りは本体と同じ関数） */
+export const quotasOf = (d: PlanDef): PlanQuota[] => (d.llmLimit === undefined ? [] : [managedQuota(d.llmLimit)]);
 /** 見本の 1 行の今の形（知らせる % は見本に無い＝決めていない） */
 export const shapeNowOfDef = (d: PlanDef): PlanShapeNow =>
   shapeNowOf({ member_limit: membersOf(d), quotas: quotasOf(d), notify_percent: null });
@@ -365,11 +362,10 @@ export function decided(plans: readonly PlanDef[], m: MockProposal): PlanDef[] {
   }
   return plans.map((d) => (d.key === m.p.plan_key ? decidedDef(d, m.p.changes, m.p.to_version) : d));
 }
-/** 決めた後の見本の 1 行。見本が持てる上限は llmLimit の 1 つだけなので、上限の行のうちその鍵の数だけを写す（ほかの行と知らせる % は、下絵では決めた後に残らない） */
+/** 決めた後の見本の 1 行。見本が持てる上限は llmLimit の 1 つだけなので、運営が用意する API の上限だけを写す（ほかの行と知らせる % は、下絵では決めた後に残らない） */
 function decidedDef(d: PlanDef, c: PlanValues, version: number): PlanDef {
   const { llmLimit: kept, ...rest } = d;
-  const amount = c.quotas?.find((q) => q.key === LLM_KEY)?.amount;
-  const limit = c.quotas === undefined ? kept : typeof amount === "number" ? amount : undefined;
+  const limit = c.quotas === undefined ? kept : (managedLimitOf(c.quotas) ?? undefined);
   return {
     ...rest,
     name: c.name ?? d.name,
