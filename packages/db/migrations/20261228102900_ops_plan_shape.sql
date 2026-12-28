@@ -109,7 +109,7 @@ begin
           and (p ->> 'notify_percent')::integer between 1 and 100 then
       v := v || jsonb_build_object('notify_percent', (p ->> 'notify_percent')::integer);
     else
-      raise exception '知らせる % の決まりの外' using errcode = 'invalid_parameter_value';
+      raise exception '知らせる %% の決まりの外' using errcode = 'invalid_parameter_value';
     end if;
   end if;
   return v;
