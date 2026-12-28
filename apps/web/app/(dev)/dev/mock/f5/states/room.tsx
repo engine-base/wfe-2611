@@ -16,6 +16,7 @@ import {
   TalkEntry,
 } from "@/features/F5/room/overview";
 import { CreateTalk, EMPTY_VALUES, type CreateValues } from "@/features/F5/room/create-talk";
+import type { ConvFind, ConvStar } from "@/features/F5/room/conv-tools";
 import { TalkBody, TalkNotice } from "@/features/F5/room/talk";
 import { AiPanel, RunningBandTalk } from "@/features/F5/room/ticket-talk";
 import type { Theme } from "@/lib/theme";
@@ -61,12 +62,27 @@ const NO_WAIT = { approvals: 0, stopped: 0 } as const;
 const NO_CONV = [] as const;
 const noop = (): ReactNode => null;
 
+/** 会話の一覧の星と探す（本番と同じ押せる形・K-2057）。下絵は見た目だけで、押しても変わらない */
+const STAR: ConvStar = { ids: new Set<string>(), only: false, onOnly: noop, onStar: noop };
+const FIND: ConvFind = { open: false, onOpen: noop, q: "", onQ: noop, hits: null };
+
 function talk(
   entries: Parameters<typeof TalkBody>[0]["entries"],
   composer: Parameters<typeof TalkBody>[0]["composer"],
   rest?: Partial<Parameters<typeof TalkBody>[0]>,
 ): ReactNode {
-  return <TalkBody name={`${ME}のAI`} convs={CONVS} current="c1" entries={entries} composer={composer} {...rest} />;
+  return (
+    <TalkBody
+      name={`${ME}のAI`}
+      convs={CONVS}
+      current="c1"
+      entries={entries}
+      composer={composer}
+      star={STAR}
+      find={FIND}
+      {...rest}
+    />
+  );
 }
 
 type CtRest = Partial<Parameters<typeof CreateTalk>[0]>;
@@ -321,6 +337,8 @@ function view(id: string, theme: Theme): ReactNode {
             entries={[]}
             composer={{ mode: "no-pc" }}
             notice={<PcNone />}
+            star={STAR}
+            find={FIND}
           />
         </RoomPage>
       );

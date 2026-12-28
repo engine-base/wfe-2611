@@ -34,6 +34,8 @@ export interface ConversationView {
     talk_kind: string;
     ticket_id: string | null;
     updated_at: string;
+    /** 星の有無（K-2057） */
+    starred?: boolean;
   };
   messages: MessageView[];
   has_more: boolean;
@@ -54,6 +56,10 @@ export interface ConversationRow {
   title: string | null;
   updated_at: string;
   last_text: string | null;
+  /** 星の有無（K-2057） */
+  starred?: boolean;
+  /** 探した時だけ：話した中身の当たった所の 1 行（題だけに当たれば null） */
+  hit?: string | null;
   talk_kind?: string;
   /** チケットから始まった会話（スレッド）の時だけ。ふつうの会話・kinds 無しの答えには無い */
   thread?: ThreadRef | null;

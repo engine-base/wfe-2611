@@ -1,6 +1,6 @@
 "use client";
 // 分身の部屋「話す」の読みと書き（K-762）：会話の口（K-757・K-758・K-73）を呼ぶだけ。DB・外・PC に直に触らない。
-//   一覧は listConversations（30 件・続きは読まない）・会話は getConversation。古い行は人が上の端まで巻いたときだけ listConversationMessages。
+//   一覧は listConversations（30 件・続きは読まない。星と言葉で絞った一覧は use-conv-tools.tsx）・会話は getConversation。古い行は人が上の端まで巻いたときだけ listConversationMessages。
 //   言う：今の会話が無ければ createConversation（体 {}）で作ってから sendConversationMessage（体 { text }）。答えを待つ間の二度押しは 1 回にする。
 //   止める：stopConversation（体なし）1 回。答えの形は 11_tickets/K-757.md の「画面が使う答えの形」
 import { useMutation, useQuery, type QueryClient } from "@tanstack/react-query";
@@ -10,8 +10,8 @@ import { call, type CallErr } from "@/lib/api/call";
 import { getToken } from "@/lib/api/client";
 import { olderCursor, type ConversationRow, type ConversationView, type MessageView } from "./talk-words";
 
-const SCREEN = "clone-chat";
-const LIST_LIMIT = 30;
+export const SCREEN = "clone-chat";
+export const LIST_LIMIT = 30;
 /** 流れが使えない間、作業中なら見に行く間隔 */
 export const POLL_MS = 5_000;
 
