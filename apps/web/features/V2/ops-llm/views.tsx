@@ -15,9 +15,9 @@
 //   個別の値と小窓の開け閉めは入れ物（flow.tsx）が持つ。ここは渡された値を描き、押されたら口を呼ぶだけ
 import { Ban, Check, RotateCcw, SlidersHorizontal } from "lucide-react";
 import type { ReactNode } from "react";
-import { Badge, Button, Callout, Dialog, Empty, PageBody } from "@/components/k";
-import { PageHeader, Section, TextField, TextLink } from "@/components/k";
-import { Feed, type FeedItem } from "@/features/F12/ops/ops-parts";
+import { Badge, Button, Callout, Dialog, Empty, LoadingBody, PageBody } from "@/components/k";
+import { PageHeader, Section, TextField } from "@/components/k";
+import { Feed, OpsLink, type FeedItem } from "@/features/F12/ops/ops-parts";
 import { ReasonField, isReasonEmpty } from "@/features/F12/ops/reason-field";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
@@ -112,6 +112,8 @@ export interface MeteredNotice {
   toldBy: string | null;
 }
 export interface OpsLlmViewProps {
+  /** 答えを待つ間（題は出したまま、下を棒にする・K-2038） */
+  loading?: boolean;
   permits: readonly PermitRow[];
   usage: readonly ProviderUsageRow[];
   costs: readonly CostRow[];
@@ -192,7 +194,7 @@ function permitColumns(
       key: "company",
       header: "会社",
       card: "title",
-      cell: (r) => <TextLink href={`/ops/tenants/${r.id}`}>{r.company}</TextLink>,
+      cell: (r) => <OpsLink href={`/ops/tenants/${r.id}`}>{r.company}</OpsLink>,
     },
     { key: "plan", header: "プラン", nowrap: true, cell: (r) => r.plan },
     { key: "route", header: "いつもの動かし方", cell: (r) => r.route },
@@ -251,7 +253,7 @@ function costColumns(canEdit: boolean, onLimitOpen: ((companyId: string) => void
       key: "company",
       header: "会社",
       card: "title",
-      cell: (r) => <TextLink href={`/ops/tenants/${r.id}`}>{r.company}</TextLink>,
+      cell: (r) => <OpsLink href={`/ops/tenants/${r.id}`}>{r.company}</OpsLink>,
     },
     { key: "usage", header: "使用 / 上限", cell: (r) => <UsageBar usage={r.usage} /> },
     { key: "over", header: "超過", num: true, cell: (r) => r.over },
@@ -351,7 +353,7 @@ function LimitDialog({
         <ReasonField value={edit.reason} onValue={busy ? undefined : onReason} readOnly={busy} />
         <Note>
           決めると、本人か確かめた後に、この画面の上限・超過・請求の字が替わり、誰が・いつ・いくつからいくつに変えたかと理由が{" "}
-          <TextLink href={auditHref}>運営の記録</TextLink> に残ります。
+          <OpsLink href={auditHref}>運営の記録</OpsLink> に残ります。
         </Note>
         <Section title="この会社の上限の変更の履歴">
           {edit.history.length > 0 ? (
@@ -379,13 +381,23 @@ const COST_FILTERS: readonly OpsFilter<CostRow>[] = [
 export function OpsLlmView(p: OpsLlmViewProps) {
   const requested = p.permits.filter((r) => r.status === "requested").length;
   const canEdit = p.canEdit ?? true;
+  const head = (
+    <PageHeader
+      id="ops-llm-title"
+      title="AI の動かし方と使用量"
+      sub="運営のキーで動かしてよい会社を許可し、提供者 3 社の使用量と費用を見る所です。キーの中身と会社の会話の中身は見ません。"
+    />
+  );
+  if (p.loading)
+    return (
+      <PageBody labelledBy="ops-llm-title">
+        {head}
+        <LoadingBody shape="table" />
+      </PageBody>
+    );
   return (
     <PageBody labelledBy="ops-llm-title">
-      <PageHeader
-        id="ops-llm-title"
-        title="AI の動かし方と使用量"
-        sub="運営のキーで動かしてよい会社を許可し、提供者 3 社の使用量と費用を見る所です。キーの中身と会社の会話の中身は見ません。"
-      />
+      {head}
       {p.notice}
       {p.logUnsaved ? (
         <Callout tone="warn" title="運営の記録の頁に出せませんでした">
@@ -396,7 +408,7 @@ export function OpsLlmView(p: OpsLlmViewProps) {
         <Callout key={m.companyId} tone="warn" title="従量に切り替わった会社があります">
           {m.company}が今月の上限に届きました。従量で続ける設定です。
           {m.toldBy === null ? "" : `会社側では${m.toldBy}が先に伝えています。`}{" "}
-          <TextLink href={`/ops/tenants/${m.companyId}`}>会社の詳細を開く</TextLink>
+          <OpsLink href={`/ops/tenants/${m.companyId}`}>会社の詳細を開く</OpsLink>
         </Callout>
       ))}
       <Section title={requested > 0 ? `運営のキーの許可（申請 ${requested}）` : "運営のキーの許可"}>
@@ -458,7 +470,7 @@ export function OpsLlmView(p: OpsLlmViewProps) {
           />
         )}
         <Note>
-          プランの上限は <TextLink href={p.plansHref ?? mockHref("ops-plans")}>プラン</TextLink> で決めます
+          プランの上限は <OpsLink href={p.plansHref ?? mockHref("ops-plans")}>プラン</OpsLink> で決めます
           {p.planLimits.length > 0 ? `（${p.planLimits.map((x) => `${x.name} ${x.limit} 万`).join("・")}）` : ""}
           。この画面で会社ごとに変えた上限には、札「個別」が付きます。
         </Note>

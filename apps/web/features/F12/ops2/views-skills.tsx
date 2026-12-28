@@ -4,8 +4,8 @@
 //   会社が手を付けていない所だけ「こう変わります」と知らせる（代表の答え 2026-11-23・D-156.20）。業務の型は描かない（段 10 の決め）
 //   本番（K-994）は任意の props で値と行き先を渡す。渡さない呼び方（モック）は下絵の見た目のまま
 import { Fingerprint, Plus } from "lucide-react";
-import { Band, Button, Callout, Dialog, Empty, PageBody, PageHeader } from "@/components/k";
-import { Bullets, Card, Note, StatusBadge } from "@/features/F12/ops/ops-parts";
+import { Band, Button, Callout, Dialog, Empty, LoadingBody, PageBody, PageHeader } from "@/components/k";
+import { Bullets, Card, Note, OpsLink, StatusBadge } from "@/features/F12/ops/ops-parts";
 import { SkillsNav, type SkillsTab } from "./views-plans";
 import "@/features/F12/ops/ops.css";
 import "./ops2.css";
@@ -59,9 +59,9 @@ function NewVersion({ row, href }: { row: TemplateRow; href?: string | undefined
   const label = `${row.name} の新しい版を作る`;
   if (href)
     return (
-      <a className="k-btn" data-variant="outlined" data-size="sm" href={href} aria-label={label}>
+      <OpsLink button="sm" href={href} label={label}>
         {NEW_LABEL}
-      </a>
+      </OpsLink>
     );
   return (
     <Button size="sm" variant="outlined" aria-label={label} aria-disabled="true" tabIndex={-1} title="まだ使えません">
@@ -98,12 +98,15 @@ export function TemplatesPage({
   newHref,
   nav,
   status,
+  loading = false,
 }: {
   rows?: readonly TemplateRow[];
   newHref?: (row: TemplateRow) => string;
   nav?: SkillsHrefs;
   /** 新しい版を出した後の知らせ（role=status・K-1111） */
   status?: string | null;
+  /** 答えを待つ間（題・中のメニューは出したまま、表の所だけを棒にする・K-2038） */
+  loading?: boolean;
 } = {}) {
   return (
     <PageBody labelledBy="oq-templates-title">
@@ -119,7 +122,11 @@ export function TemplatesPage({
           </p>
         ) : null}
         <SkillsNav on="templates" {...(nav ? { hrefs: nav } : {})} />
-        <RespTable caption="ひな形の一覧" columns={columns(newHref)} rows={[...rows]} rowKey={(r) => r.id} />
+        {loading ? (
+          <LoadingBody shape="table" />
+        ) : (
+          <RespTable caption="ひな形の一覧" columns={columns(newHref)} rows={[...rows]} rowKey={(r) => r.id} />
+        )}
         <Card title="新しい版を出すと">
           <ol className="k-oq-numbered">
             <li>新しく入るワークスペースは、最新の既定で始まる</li>
@@ -278,6 +285,7 @@ export function OperationsPage({
   versionDisabled = true,
   nav,
   onVersion,
+  loading = false,
 }: {
   operations?: readonly OperationView[];
   /** ［版を見る］を押せない形で出す（onVersion を渡さないときの既定） */
@@ -285,6 +293,8 @@ export function OperationsPage({
   nav?: SkillsHrefs;
   /** ［版を見る］を押したとき（その 1 枚の版の小窓を開く・K-1931）。渡したら押せる */
   onVersion?: ((o: OperationView) => void) | undefined;
+  /** 答えを待つ間（題・中のメニューは出したまま、箱の所だけを棒にする・K-2038） */
+  loading?: boolean;
 } = {}) {
   const off =
     versionDisabled && !onVersion ? ({ "aria-disabled": "true", tabIndex: -1, title: "まだ使えません" } as const) : {};
@@ -297,7 +307,8 @@ export function OperationsPage({
       />
       <div className="k-op-body">
         <SkillsNav on="ops" {...(nav ? { hrefs: nav } : {})} />
-        {operations.map((o) => (
+        {loading ? <LoadingBody /> : null}
+        {(loading ? [] : operations).map((o) => (
           <Card key={o.key} title={o.title} aside={o.aside}>
             <p>{o.body}</p>
             <div className="k-op-inline">

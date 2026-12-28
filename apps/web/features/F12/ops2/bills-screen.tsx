@@ -9,11 +9,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { ErrorState, NoAccess, PageBody, PageHeader, PageLoading } from "@/components/k";
+import { ErrorState, NoAccess, PageBody, PageHeader } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import type { CallErr } from "@/lib/api/call";
 import { FALLBACKS } from "@/lib/nav";
 import { StepUp } from "@/features/F1/security/step-up";
+import { OpsLoading } from "@/features/F12/ops/ops-parts";
+import { useShown } from "@/features/F12/ops/use-shown";
 import { OPS_SHELL_KEY } from "@/features/F12/ops/use-ops-shell";
 import {
   billRowView,
@@ -70,6 +72,11 @@ function Frame({ sub, children }: { sub?: string; children: ReactNode }) {
   );
 }
 
+/** 頁の部品を読む間（page.tsx の fallback）。月と札は、見る権限が分かってから出す */
+export function BillsLoading() {
+  return <OpsLoading title="請求" shape="table" />;
+}
+
 export function BillsScreen() {
   const sp = useSearchParams();
   const [now] = useState(() => new Date());
@@ -108,7 +115,10 @@ function BillsBody({ q, now, payId }: { q: BillsQuery; now: Date; payId: string 
 
   // URL の pay の行を 1 回だけ開く（描く間に比べて開く。閉じた後・読み直しでは開き直さない。行が無い・記録できない行は開かない）
   const [askedPay, setAskedPay] = useState<string | null>(null);
-  const loaded = list.data?.kind === "ok" ? list.data.rows : null;
+  // 月・札を替えて待つ間の前の並びでは開かない（新しい並びが届いてから探す・K-2038）
+  const settled = list.isSuccess && !list.isPlaceholderData;
+  const shownQ = useShown(q, settled);
+  const loaded = settled && list.data?.kind === "ok" ? list.data.rows : null;
   if (payId && loaded && askedPay !== payId) {
     setAskedPay(payId);
     const r = loaded.find((x) => x.id === payId);
@@ -176,8 +186,6 @@ function BillsBody({ q, now, payId }: { q: BillsQuery; now: Date; payId: string 
     });
 
   if (relogin) return null;
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if (list.isPending) return <PageLoading />;
   const res = list.data;
   if (res?.kind === "forbidden")
     return (
@@ -185,17 +193,20 @@ function BillsBody({ q, now, payId }: { q: BillsQuery; now: Date; payId: string 
         <NoAccess />
       </Frame>
     );
-  if (res?.kind !== "ok")
+  if (!list.isPending && res?.kind !== "ok")
     return (
       <Frame>
         <ErrorState code={PAGE_ERROR.loadFailed} acts={[() => void list.refetch()]} />
       </Frame>
     );
 
-  const rows = res.rows;
+  // 答えを待つ間：題・月・札は出したまま、数と表の所だけを棒にする（K-1576・K-2038）
+  const loading = res?.kind !== "ok";
+  const rows = res?.kind === "ok" ? res.rows : [];
   const month = lastMonth(now);
   const go = (next: BillsQuery) => router.push(`${PATH}${billsSearch(next, now)}` as Route);
-  const s = statsView(rows, q.month, res.totals);
+  // 月・札を替えて待つ間は、出している答えの月と札で数の名前を作る
+  const s = res?.kind === "ok" ? statsView(rows, shownQ.month, res.totals) : statsView([], q.month);
   const hidden = stepUp !== null; // 取り直しの間は小窓を下げて値を持つ
 
   /** 下書きを読む（確かめの小窓の値）。keep は出せなかった字を残す */
@@ -283,7 +294,12 @@ function BillsBody({ q, now, payId }: { q: BillsQuery; now: Date; payId: string 
     <>
       <BillsPage
         months={{ options: monthOptions(now), value: q.month, onChange: (v) => go({ ...q, month: v }) }}
-        chips={s.chips.map((c) => ({ ...c, on: c.key === q.state }))}
+        chips={s.chips.map(({ key: k, label, count }) => ({
+          key: k,
+          label,
+          on: k === q.state,
+          ...(loading ? {} : { count }),
+        }))}
         onChip={(k) => go({ ...q, state: k as BillsQuery["state"] })}
         stats={s.stats}
         rows={rows.map((r) => billRowView(r, now))}
@@ -296,6 +312,8 @@ function BillsBody({ q, now, payId }: { q: BillsQuery; now: Date; payId: string 
         }}
         status={status}
         templateHref="/ops/billing/template"
+        loading={loading}
+        stale={list.isPlaceholderData}
       />
       {issue?.draft ? (
         <BillsIssueConfirm

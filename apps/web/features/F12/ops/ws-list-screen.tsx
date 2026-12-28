@@ -113,8 +113,8 @@ function PwnedBox({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** 一覧の初めての読み込み（見出しを先に出し、本文は棒・K-1401 の部品） */
-function FirstLoading() {
+/** 頁の部品を読む間（page.tsx の fallback）。見出しを先に出し、本文は棒 */
+export function WsListLoading() {
   return (
     <PageBody labelledBy="op-list-title">
       <PageHeader id="op-list-title" title="ワークスペース" />
@@ -158,10 +158,11 @@ export function WsListScreen() {
   }, [relogin, router, pathname]);
 
   if (shell.isPending || relogin) return null;
-  if (list.isPending) return <FirstLoading />;
   const shellData = shell.data?.kind === "ok" ? shellOfData(shell.data.data) : null;
   const rows = list.data?.kind === "ok" ? rowsOf(list.data.data) : null;
-  if (!shellData || !rows) return <Failed onRetry={() => void Promise.all([shell.refetch(), list.refetch()])} />;
+  // 一覧の答えを待つ間：題・上の数・札・探す欄は出したまま、表の所だけを棒にする（K-2038）
+  if (!shellData || (!rows && !list.isPending))
+    return <Failed onRetry={() => void Promise.all([shell.refetch(), list.refetch()])} />;
 
   const s = statsView(shellData);
   const money = shellData.invoices !== null; // 上の数と同じ印（K-963 が caps の money で invoices を null にする・D-156.67）
@@ -191,7 +192,8 @@ export function WsListScreen() {
       <WsListPage
         pwned={pwnedCountOf(shell.data?.kind === "ok" ? shell.data.data : null)}
         onPwned={() => setPwnedOpen(true)}
-        rows={rows.map((r) => wsRowView(r, now, money))}
+        loading={list.isPending}
+        rows={(rows ?? []).map((r) => wsRowView(r, now, money))}
         query={viewLq.q}
         total={s.total}
         stats={s}

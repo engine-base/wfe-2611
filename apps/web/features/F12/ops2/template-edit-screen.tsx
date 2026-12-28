@@ -9,7 +9,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { ErrorState, NoAccess, PageBody, PageHeader, PageLoading } from "@/components/k";
+import { ErrorState, NoAccess, PageBody, PageHeader } from "@/components/k";
+import { OpsLoading } from "@/features/F12/ops/ops-parts";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import type { CallErr } from "@/lib/api/call";
 import { useSession } from "@/lib/auth/session";
@@ -53,10 +54,12 @@ import {
   type ReleaseWrite,
   type TemplateOne,
 } from "./use-template-edit";
+import { SkillsNav } from "./views-plans";
 import { TemplateEditPage, TemplateReleaseConfirm, type EditRow, type TemplateAlert } from "./views-skills";
 
 const STEP_UP_REASON = "ひな形の新しい版を出す前に、本人か確かめます"; // （仮）
 const DRAFT_FAILED = "この PC に下書きを残せませんでした。もう一度押してください"; // （仮）
+const TITLE = "ひな形の新しい版";
 const FORBIDDEN_SUB = "見る権限がありません";
 const textOf = (code: string): string => CATALOG[code]?.message ?? "";
 const failText = (r: CallErr): string =>
@@ -75,7 +78,7 @@ const invalidKeyOf = (r: CallErr): string | null => {
 function Frame({ sub, children }: { sub?: string; children: ReactNode }) {
   return (
     <PageBody labelledBy="oq-template-edit-title">
-      <PageHeader id="oq-template-edit-title" title="ひな形の新しい版" {...(sub ? { sub } : {})} />
+      <PageHeader id="oq-template-edit-title" title={TITLE} {...(sub ? { sub } : {})} />
       {children}
     </PageBody>
   );
@@ -109,8 +112,8 @@ function EditBody({ id }: { id: string }) {
   }, [relogin, router]);
 
   if (relogin) return null;
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if (one.isPending) return <PageLoading />;
+  // 答えを待つ間：題は出したまま、中身の所だけを棒にする（K-1576・K-2038）
+  if (one.isPending) return <OpsLoading title={TITLE} tools={<SkillsNav on="templates" hrefs={SKILLS_NAV} />} />;
   if (res?.kind === "forbidden")
     return (
       <Frame sub={FORBIDDEN_SUB}>
@@ -120,7 +123,7 @@ function EditBody({ id }: { id: string }) {
   if (res?.kind === "missing")
     return (
       <Frame>
-        <ErrorState code={PAGE_ERROR.notFound} acts={[TEMPLATES_PATH]} />
+        <ErrorState code={PAGE_ERROR.notFound} acts={[() => router.push(TEMPLATES_PATH as Route)]} />
       </Frame>
     );
   if (res?.kind !== "ok")

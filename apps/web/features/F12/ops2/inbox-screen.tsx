@@ -6,9 +6,11 @@ import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { ErrorState, NoAccess, PageBody, PageHeader, PageLoading } from "@/components/k";
+import { ErrorState, NoAccess, PageBody, PageHeader } from "@/components/k";
 import { errorCodeOf, errorText, PAGE_ERROR } from "@/components/k/error-of";
 import { useSession } from "@/lib/auth/session";
+import { OpsLoading } from "@/features/F12/ops/ops-parts";
+import { useShown } from "@/features/F12/ops/use-shown";
 import {
   BOXES,
   inboxQuery,
@@ -63,6 +65,11 @@ function Failed({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+/** 頁の部品を読む間（page.tsx の fallback）。札は、見る権限が分かってから出す */
+export function InboxLoading() {
+  return <OpsLoading title="問い合わせ" />;
+}
+
 /** 右の様子：［中を見る］の行き先は「中を見る」ができる人だけ（できない人には押せない形・K-1931） */
 function sideOf(d: InqDetail, canPeek: boolean) {
   const { peekHref, ...side } = sideView(d);
@@ -81,6 +88,7 @@ export function InboxScreen() {
   const list = useInboxList(q, can);
   const sideId = q.id ?? list.data?.[0]?.id ?? null;
   const one = useInboxOne(sideId, can);
+  const shownBox = useShown(q.box, list.isSuccess && !list.isPlaceholderData);
   const id = q.id ?? "";
   const me = s ? { member_id: s.me, name: session?.user.name ?? "" } : null;
   const update = useInboxUpdate(id);
@@ -93,9 +101,7 @@ export function InboxScreen() {
   if (shell.isPending) return null;
   if (!s) return <Failed onRetry={() => void shell.refetch()} />;
   if (!can) return <NoAccess />;
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if (list.isPending) return <PageLoading />;
-  if (list.isError || !list.data) return <Failed onRetry={() => void list.refetch()} />;
+  if (list.isError) return <Failed onRetry={() => void list.refetch()} />;
 
   const now = new Date();
   const go = (next: InboxQuery) => router.push(`${pathname ?? HOME}${inboxSearch(next)}` as Route);
@@ -113,7 +119,8 @@ export function InboxScreen() {
       onClick: () => go({ ...q, topic: t, id: null }),
     })),
   ];
-  const rows = list.data.map((r) => rowView(r, s.me, now));
+  // 答えを待つ間：題・箱・種類の札は出したまま、下だけを棒にする（K-1576・K-2038）。箱・種類を替えて待つ間は前の並びを薄く出す
+  const rows = (list.data ?? []).map((r) => rowView(r, s.me, now));
   const mine = s.counts.mine;
   const sub = `顧客から届いた問い合わせ${mine !== undefined ? ` ・ 自分の担当 ${mine} 件` : ""}`;
   const detail = one.data && (q.id === null || one.data.id === q.id) ? one.data : null;
@@ -209,8 +216,12 @@ export function InboxScreen() {
       boxes={boxes}
       topics={topics}
       rows={rows}
-      listLabel={BOX_LABEL[q.box]}
+      listLabel={BOX_LABEL[shownBox]}
+      loading={list.isPending}
+      stale={list.isPlaceholderData}
+      oneLoading={sideId !== null && one.isPending}
       empty={rows.length === 0}
+      onBack={() => go({ ...q, id: null })}
       {...(q.id ? { current: q.id } : {})}
       onRow={(rid) => go({ ...q, id: rid })}
       {...(thread ? { thread } : {})}

@@ -276,7 +276,8 @@ function NavItem({
   );
 }
 
-/** 読み中のメニュー：上の出す項目の数だけ棒（1 つ目は長い）・下の 1 つ（運営の人）を出すならその所に棒 */
+/** 読み中のメニュー：上の出す項目と足す行（extraNav）の数だけ棒（1 つ目は長い）・下の 1 つ（運営の人）を出すならその所に棒。
+ *  足す行の棒も置くのは、答えの後に行が増えて下の行が動かないようにするため（K-2038） */
 function NavPending({ p }: { p: OpsShellProps }) {
   const top = OPS_NAV.filter((it) => shows(p, it.key));
   return (
@@ -284,6 +285,9 @@ function NavPending({ p }: { p: OpsShellProps }) {
       <div className="k-op-gap" />
       {top.map((it, i) => (
         <NavSkel key={it.key} w={i === 0 ? "wide" : "half"} />
+      ))}
+      {(p.extraNav ?? []).map((x) => (
+        <NavSkel key={x.href} w="half" />
       ))}
       <div className="k-nav-fill" />
       {shows(p, "team") ? <NavSkel w="half" /> : null}

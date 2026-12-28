@@ -18,7 +18,7 @@ import { abilityRelease, hookRelease } from "@/features/V2/ops-catalog/shape";
 import { folderErrors } from "@/features/V2/ops-catalog/skill-folder";
 import { TEMPLATE_FILTER_NONE, templateRelease, type TemplateFilter } from "@/features/V2/ops-catalog/template";
 import { toView, type CatalogView } from "@/features/V2/ops-catalog/to-view";
-import { OpsCatalogView, type CatalogTab, type ReleaseDraft } from "@/features/V2/ops-catalog/views";
+import { OpsCatalogLoading, OpsCatalogView, type CatalogTab, type ReleaseDraft } from "@/features/V2/ops-catalog/views";
 import { useHookRows } from "./use-hook-rows";
 import { jobs, useCatalogSend, useOpsCatalog } from "./use-ops-catalog";
 import { useSkillRows } from "./use-skill-rows";
@@ -32,10 +32,14 @@ const STEP_UP_REASON = "配るものは全部のワークスペースに効く�
 
 export function OpsCatalogScreen() {
   const q = useOpsCatalog();
+  const [tab, setTab] = useState<CatalogTab>("abilities"); // 待つ間に押したタブも、答えの後にそのまま
+  const inItem = useSearchParams().get("item") !== null;
   useRelogin(q.data?.kind === "login");
   if (q.data?.kind === "login") return null;
   if (q.data?.kind === "forbidden")
     return <PlansFallback title={TITLE} kind="forbidden" retry={() => void q.refetch()} />;
+  // 答えを待つ間：題・タブは出したまま（K-2038）。道で 1 件を開いている時は、タブの無い頁になるので題だけ
+  if (q.isPending && !inItem) return <OpsCatalogLoading tab={tab} onTab={setTab} plansHref="/ops/plans" />;
   if (q.isPending)
     return (
       <PageBody labelledBy="ops-catalog-title">
@@ -44,7 +48,7 @@ export function OpsCatalogScreen() {
       </PageBody>
     );
   if (q.data?.kind !== "ok") return <PlansFallback title={TITLE} kind="failed" retry={() => void q.refetch()} />;
-  return <Editor cat={q.data.data} />;
+  return <Editor cat={q.data.data} tab={tab} setTab={setTab} />;
 }
 
 /** 版を出す確かめの中身。出せない時は誤りの文 */
@@ -110,11 +114,10 @@ function ItemCrumb({ name }: { name: string }) {
   return null;
 }
 
-function Editor({ cat }: { cat: OpsCatalog }) {
+function Editor({ cat, tab, setTab }: { cat: OpsCatalog; tab: CatalogTab; setTab: (tab: CatalogTab) => void }) {
   const view = toView(cat);
   const { send, stepUp, relogin } = useCatalogSend();
   useRelogin(relogin);
-  const [tab, setTab] = useState<CatalogTab>("abilities");
   const [abilityFilter, setAbilityFilter] = useState<AbilityFilter>(ABILITY_FILTER_NONE);
   const [hookFilter, setHookFilter] = useState<HookFilter>(HOOK_FILTER_NONE);
   const [templateFilter, setTemplateFilter] = useState<TemplateFilter>(TEMPLATE_FILTER_NONE);
@@ -132,7 +135,7 @@ function Editor({ cat }: { cat: OpsCatalog }) {
   // 頁で開いた時（道から入った時も）、閉じた後にその種類のタブへ戻す
   useEffect(() => {
     if (kind) setTab(kind === "skill" ? "abilities" : kind === "hook" ? "hooks" : "templates");
-  }, [kind]);
+  }, [kind, setTab]);
 
   const releaseDraft = releasing ? releaseOf(view, releasing) : null;
   const open = (id: string): void => {

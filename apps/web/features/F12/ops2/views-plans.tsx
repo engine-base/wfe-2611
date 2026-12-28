@@ -4,16 +4,20 @@
 //   本番（K-991）は任意の props で値と押したときの関数を渡す。渡さない呼び方（モック）は下絵の見た目のまま
 import type { Route } from "next";
 import { Plus } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ChangeEvent, ReactNode } from "react";
-import { Band, Button, Callout, PageBody, PageHeader, TextArea, TextField } from "@/components/k";
+import { Band, Button, Callout, LoadingBody, PageBody, PageHeader, TextArea, TextField } from "@/components/k";
+import { routeOf } from "@/components/k/route-of";
 import {
   Card,
   Chip,
   Facts,
   Feed,
   Note,
+  OpsLink,
   RadioChoice,
+  StaleArea,
   Stat,
   StatGrid,
   StatusBadge,
@@ -41,10 +45,10 @@ export function SkillsNav({ on, hrefs }: { on: SkillsTab; hrefs?: SkillsHrefs })
       <ul className="k-oq-subnav">
         {TABS.map(([k, label, n, href]) => (
           <li key={k}>
-            <a href={hrefs?.[k] ?? href} {...(k === on ? { "aria-current": "page" as const } : {})}>
+            <Link href={routeOf(hrefs?.[k] ?? href)} {...(k === on ? { "aria-current": "page" as const } : {})}>
               {label}
               <StatusBadge tone="neutral">{n}</StatusBadge>
-            </a>
+            </Link>
           </li>
         ))}
         <li>
@@ -69,7 +73,8 @@ export function PlansChips({
 }: {
   on: PlansView;
   hrefs?: Partial<Record<PlansView, string>>;
-  count?: number;
+  /** 変える案の数。null は読んでいる間（数を出さない。0 や見本の 1 を出して後から替えない・K-2038） */
+  count?: number | null;
   /** 移る前に通す（書きかけの確かめ・K-1518）。無ければそのまま移る */
   guard?: ((go: () => void) => void) | undefined;
 }) {
@@ -85,7 +90,7 @@ export function PlansChips({
       <Chip on={on === "now"} onClick={go("now")}>
         いまのプラン
       </Chip>
-      <Chip on={on === "proposal"} count={count} onClick={go("proposal")}>
+      <Chip on={on === "proposal"} {...(count === null ? {} : { count })} onClick={go("proposal")}>
         変える案
       </Chip>
       <Chip on={on === "log"} onClick={go("log")}>
@@ -153,11 +158,13 @@ export interface PlansPageProps {
   onPropose?: (key: string) => void;
   hrefs?: PlansHrefs;
   /** 変える案の数（札の数） */
-  proposals?: number;
+  proposals?: number | null;
   /** 決めた・差し戻した後の知らせ（role=status） */
   status?: string | null;
   /** 読めない・見えないときの中身（箱の代わり） */
   fallback?: ReactNode;
+  /** 答えを待つ間（題・札は出したまま、箱の所だけを棒にする・K-2038） */
+  loading?: boolean;
   /** ［プランを足す］を押したとき（K-1935・小窓を開く）。値段の案を作れるかは口が見る（［変える案を作る］と同じ） */
   onAdd?: () => void;
   /** 決める人を待っている新しいプランの案（K-1935）。あるときだけ箱を出す */
@@ -181,6 +188,7 @@ export function PlansPage({
   fallback,
   onAdd,
   adds = [],
+  loading = false,
 }: PlansPageProps) {
   return (
     <PageBody labelledBy="oq-plans-title">
@@ -189,14 +197,18 @@ export function PlansPage({
         title="プラン"
         sub="値段と中身。変えるときは新しい版の案を作り、別の人が決める"
         actions={
-          <Button icon={<Plus size={14} />} {...(onAdd ? { onClick: onAdd } : {})}>
+          <Button icon={<Plus size={14} />} disabled={loading} {...(onAdd ? { onClick: onAdd } : {})}>
             プランを足す
           </Button>
         }
       />
       <div className="k-op-body">
         <SkillsNav on="plans" hrefs={hrefs?.nav} />
-        <PlansChips on="now" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} />
+        <PlansChips
+          on="now"
+          {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})}
+          count={proposals === undefined ? 1 : proposals}
+        />
         {status ? (
           <p role="status" className="k-op-note-text">
             {status}
@@ -217,57 +229,54 @@ export function PlansPage({
                     <span>{a.by}</span>
                   </span>
                   {a.href ? (
-                    <a
-                      className="k-btn"
-                      data-variant="outlined"
-                      data-size="sm"
-                      href={a.href}
-                      aria-label={`${a.name} の案を見る`}
-                    >
+                    <OpsLink button="sm" href={a.href} label={`${a.name} の案を見る`}>
                       案を見る
-                    </a>
+                    </OpsLink>
                   ) : null}
                 </li>
               ))}
             </ul>
           </Card>
         ) : null}
-        {fallback ?? (
-          <div className="k-oq-plans">
-            {plans.map((p) => (
-              <Card
-                key={p.key ?? p.name}
-                title={p.name}
-                aside={
-                  p.mark ? (
-                    <>
-                      {p.mark} {`${p.ver} ・ ${p.places} か所`}
-                    </>
-                  ) : (
-                    `${p.ver} ・ ${p.places} か所`
-                  )
-                }
-              >
-                <p className="k-op-price">
-                  <b>{p.price}</b>
-                  {p.price === "¥0" ? "" : " ／月・税別"}
-                </p>
-                <Facts rows={p.rows} />
-                {p.proposal ? <Note>案 ・ {p.proposal}</Note> : null}
-                <div className="k-oq-acts">
-                  <Button
-                    size="sm"
-                    variant="outlined"
-                    {...(onPropose ? { onClick: () => onPropose(p.key ?? p.name) } : {})}
+        {loading ? <LoadingBody /> : null}
+        {loading
+          ? null
+          : (fallback ?? (
+              <div className="k-oq-plans">
+                {plans.map((p) => (
+                  <Card
+                    key={p.key ?? p.name}
+                    title={p.name}
+                    aside={
+                      p.mark ? (
+                        <>
+                          {p.mark} {`${p.ver} ・ ${p.places} か所`}
+                        </>
+                      ) : (
+                        `${p.ver} ・ ${p.places} か所`
+                      )
+                    }
                   >
-                    変える案を作る
-                  </Button>
-                  {p.acts}
-                </div>
-              </Card>
+                    <p className="k-op-price">
+                      <b>{p.price}</b>
+                      {p.price === "¥0" ? "" : " ／月・税別"}
+                    </p>
+                    <Facts rows={p.rows} />
+                    {p.proposal ? <Note>案 ・ {p.proposal}</Note> : null}
+                    <div className="k-oq-acts">
+                      <Button
+                        size="sm"
+                        variant="outlined"
+                        {...(onPropose ? { onClick: () => onPropose(p.key ?? p.name) } : {})}
+                      >
+                        変える案を作る
+                      </Button>
+                      {p.acts}
+                    </div>
+                  </Card>
+                ))}
+              </div>
             ))}
-          </div>
-        )}
         <Note>
           変える流れ：「値段の案」ができる人が案を作る → 「値段を決める」ができる別の人が影響を見て決める →
           いまの顧客へのお知らせが自動で出る → 決めた日に効く。すべて「記録」に残る
@@ -584,7 +593,7 @@ export interface PlanReviewPageProps {
   /** 断られたときの字（role=alert） */
   alert?: string | null;
   hrefs?: PlansHrefs;
-  proposals?: number;
+  proposals?: number | null;
   /** 新しいプランの案（K-1935）：「変わること」の行をこの並びにし、お知らせの文の欄を出さない（顧客が居ないのでお知らせは出ない） */
   added?: readonly (readonly [string, string])[];
   /** 「変わること」の行の後ろに足す行。渡さなければ今までどおり */
@@ -637,7 +646,11 @@ export function PlanReviewPage({
       <PageHeader id="oq-plan-review-title" title={p.title} sub={head} />
       <div className="k-op-body">
         <SkillsNav on="plans" hrefs={hrefs?.nav} />
-        <PlansChips on="proposal" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} />
+        <PlansChips
+          on="proposal"
+          {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})}
+          count={proposals === undefined ? 1 : proposals}
+        />
         {self ? (
           <Band
             tone="info"
@@ -735,11 +748,15 @@ export interface PlanLogPageProps {
   kind?: PlanLogKind | null;
   onKind?: (kind: PlanLogKind | null) => void;
   hrefs?: PlansHrefs;
-  proposals?: number;
+  proposals?: number | null;
   /** 読めない・見えないときの中身 */
   fallback?: ReactNode;
   /** プランの札（鍵と名前）。渡さなければ見本の 3 つ。運営が足したプランも並ぶ（K-1935） */
   plans?: readonly (readonly [string, string])[];
+  /** 答えを待つ間（題・札は出したまま、記録の所だけを棒にする・K-2038） */
+  loading?: boolean;
+  /** プランの札を替えて、新しい並びを待つ間（前の並びを薄く出したまま・K-2038） */
+  stale?: boolean;
 }
 
 /** プランの記録（値段・中身・Claude から使える物）：消せない・直せない */
@@ -753,6 +770,8 @@ export function PlanLogPage({
   proposals,
   fallback,
   plans,
+  loading = false,
+  stale = false,
 }: PlanLogPageProps) {
   const chips: readonly (readonly [string | null, string])[] = plans ? [[null, "すべて"], ...plans] : LOG_PLANS;
   return (
@@ -764,7 +783,11 @@ export function PlanLogPage({
       />
       <div className="k-op-body">
         <SkillsNav on="plans" hrefs={hrefs?.nav} />
-        <PlansChips on="log" {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})} count={proposals ?? 1} />
+        <PlansChips
+          on="log"
+          {...(hrefs?.chips ? { hrefs: hrefs.chips } : {})}
+          count={proposals === undefined ? 1 : proposals}
+        />
         <div className="k-op-chips" role="group" aria-label="プラン">
           {chips.map(([key, label]) => (
             <Chip key={key ?? "all"} on={plan === key} {...(onPlan ? { onClick: () => onPlan(key) } : {})}>
@@ -779,10 +802,16 @@ export function PlanLogPage({
             </Chip>
           ))}
         </div>
-        {fallback ?? (
-          <Card>
-            <Feed label="プランの記録" items={items} />
-          </Card>
+        {loading ? (
+          <LoadingBody />
+        ) : (
+          (fallback ?? (
+            <StaleArea stale={stale}>
+              <Card>
+                <Feed label="プランの記録" items={items} />
+              </Card>
+            </StaleArea>
+          ))
         )}
         <Note>消せない・直せない。決めた版は、どのワークスペースがどの版にいるかと一緒に残る</Note>
       </div>

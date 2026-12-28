@@ -1,7 +1,18 @@
 "use client";
 // 運営の画面の補助の部品（段 13・領域 ops）。値を受け取って描くだけ。領域 ops2 も使える。クラスは k-op-（ops.css）
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge, Radio, type BadgeTone } from "@/components/k";
+import {
+  Badge,
+  LoadingBody,
+  PageBody,
+  PageHeader,
+  Radio,
+  SkelBar,
+  type BadgeTone,
+  type PageShape,
+} from "@/components/k";
+import { routeOf } from "@/components/k/route-of";
 import { personTone } from "@/components/k/tone";
 import "@/features/F7/overview/tones.css";
 import "./ops.css";
@@ -47,6 +58,64 @@ export function Chip({
       {children}
       {count !== undefined ? <span className="k-op-chip-n">{count}</span> : null}
     </button>
+  );
+}
+
+/** 運営の頁の中のリンク（K-2038）。生の a は頁ごと読み直し、左のメニューごと消えて出直すので、運営の頁の行き先は全部これか next/link を使う。
+ *  button を渡すとボタンの見た目（枠線）、渡さなければ文字のリンク */
+export function OpsLink({
+  href,
+  button,
+  label,
+  children,
+}: {
+  href: string;
+  button?: "sm" | "md";
+  label?: string | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={routeOf(href)}
+      aria-label={label}
+      {...(button ? { className: "k-btn", "data-variant": "outlined", "data-size": button } : { className: "k-link" })}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/** 1 件・書く頁の読み込み中（K-2038）。頁の枠・見出し・中のメニューや札（tools）は出したまま、中身の所だけを棒にする。
+ *  題がまだ分からない頁は、題の字の所を棒にする。一覧の頁はこれでなく、その頁の部品に loading を渡す（題・札・タブが同じ物のまま） */
+export function OpsLoading({
+  title,
+  sub,
+  tools,
+  shape = "list",
+}: {
+  title?: string;
+  sub?: ReactNode;
+  tools?: ReactNode;
+  shape?: PageShape;
+}) {
+  return (
+    <PageBody labelledBy="k-op-loading-title">
+      <PageHeader id="k-op-loading-title" title={title ?? <SkelBar w="short" />} sub={sub ?? <SkelBar w="half" />} />
+      <div className="k-op-body">
+        {tools}
+        <LoadingBody shape={shape} />
+      </div>
+    </PageBody>
+  );
+}
+
+/** 条件を替えた後、新しい答えを待つ間も前の中身を薄く出したままにする器（K-2038・一覧の K-1398 と同じ見た目）。
+ *  待つ間は中を押せない（前の答えの行に書かない）。器はいつも在り、待っても中身を作り直さない */
+export function StaleArea({ stale, children }: { stale: boolean; children: ReactNode }) {
+  return (
+    <div className="k-op-stale" {...(stale ? { "data-stale": "", "aria-busy": true, inert: true } : {})}>
+      {children}
+    </div>
   );
 }
 

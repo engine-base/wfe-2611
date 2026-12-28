@@ -1,9 +1,10 @@
 "use client";
 // 問い合わせの受信箱（段 13・領域 ops2・キャンバス OpInbox）。値を受け取って描くだけ（口は呼ばない）。
 //   値と押したときの関数を渡さない呼び方（モック）は下絵の値のまま描く（K-942）。本番（K-976）は任意の props で値と関数を渡す
+import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button, Callout, Empty, PageBody, PageHeader, Select, TextArea } from "@/components/k";
-import { Card, Chip, Facts, Note, StatusBadge } from "@/features/F12/ops/ops-parts";
+import { Button, Callout, Empty, LoadingBody, PageBody, PageHeader, Select, TextArea } from "@/components/k";
+import { Card, Chip, Facts, Note, OpsLink, StaleArea, StatusBadge } from "@/features/F12/ops/ops-parts";
 import { INBOX_ROWS, type InboxRow } from "./ops2-sample";
 import "@/features/F12/ops/ops.css";
 import "./ops2.css";
@@ -66,7 +67,7 @@ function InboxList({
   onRow?: (id: string) => void;
 }) {
   return (
-    <section aria-label="問い合わせの一覧">
+    <section className="k-oq-listbox" aria-label="問い合わせの一覧">
       <div className="k-oq-sub">
         <b>
           {label} ・ {rows.length}
@@ -147,13 +148,13 @@ function WsSide({ side }: { side: InboxSide }) {
           )}
         />
         <div className="k-oq-acts">
-          <a className="k-btn" data-variant="outlined" data-size="sm" href={side.href}>
+          <OpsLink button="sm" href={side.href}>
             1 社を開く
-          </a>
+          </OpsLink>
           {side.peekHref ? (
-            <a className="k-btn" data-variant="outlined" data-size="sm" href={side.peekHref}>
+            <OpsLink button="sm" href={side.peekHref}>
               中を見る
-            </a>
+            </OpsLink>
           ) : (
             <Button size="sm" variant="outlined" aria-disabled="true" tabIndex={-1} title={NO_PEEK}>
               中を見る
@@ -349,11 +350,38 @@ export interface InboxPageProps {
   listLabel?: string;
   current?: string;
   onRow?: (id: string) => void;
+  /** 狭い幅の［一覧に戻る］（狭い幅では、1 件を開くと一覧の代わりにその 1 件を出す・K-2038） */
+  onBack?: () => void;
   /** 開いた 1 件の値 */
   thread?: InboxThread;
   /** 1 件の代わりに出す物（見つからない・読めない） */
   threadState?: ReactNode;
   side?: InboxSide | null;
+  /** 一覧の答えを待つ間（題・箱・種類の札は出したまま、下だけを棒にする・K-2038） */
+  loading?: boolean;
+  /** 箱か種類を替えて、新しい並びを待つ間（前の並びを薄く出したまま・K-2038） */
+  stale?: boolean;
+  /** 1 件の答えを待つ間（開いた 1 件と右の様子の場所は取ったまま、中だけを棒にする・K-2038） */
+  oneLoading?: boolean;
+}
+
+/** 1 件の答えを待つ間の、開いた 1 件の場所 */
+function ThreadWait() {
+  return (
+    <section className="k-oq-thread" aria-label="開いた問い合わせ">
+      <LoadingBody shape="list" />
+    </section>
+  );
+}
+/** 1 件の答えを待つ間の、右の様子の場所 */
+function SideWait() {
+  return (
+    <div className="k-ops2-side">
+      <Card title="ワークスペースの様子">
+        <LoadingBody shape="lines" />
+      </Card>
+    </div>
+  );
 }
 
 /** 問い合わせ：5 つの箱・種類・新しい順・右にそのワークスペースの様子 */
@@ -368,12 +396,16 @@ export function InboxPage({
   listLabel = "自分",
   current,
   onRow,
+  onBack,
   thread,
   threadState,
   side,
+  loading = false,
+  stale = false,
+  oneLoading = false,
 }: InboxPageProps) {
   const live = thread !== undefined || boxes !== undefined;
-  const opened = live ? thread !== undefined || threadState !== undefined : open;
+  const opened = live ? thread !== undefined || threadState !== undefined || current !== undefined : open;
   const mockBoxes = empty ? BOXES.map((b) => ({ ...b, on: b.label === "後で" })) : BOXES;
   const sideValue = side === undefined ? (live ? null : SIDE_SAMPLE) : side;
   return (
@@ -384,23 +416,41 @@ export function InboxPage({
           <ChipRow label="箱" chips={boxes ?? mockBoxes} />
           <ChipRow label="種類" chips={topics} named />
         </div>
-        {empty ? (
-          <Empty title="この箱に問い合わせはありません">
-            新しい問い合わせが届くと「まだ誰も持っていない」に入ります。担当を取ると「自分」に移ります
-          </Empty>
-        ) : (
-          <div className="k-oq-inbox" {...(opened ? { "data-open": "" } : {})}>
-            <InboxList
-              rows={rows}
-              label={listLabel}
-              {...(live ? (current ? { current } : {}) : open ? { current: "i1" } : {})}
-              {...(onRow ? { onRow } : {})}
-            />
-            {thread ? <ThreadPane v={thread} live={live} /> : null}
-            {!thread && threadState ? threadState : null}
-            {!live && open ? <ThreadPane v={sampleThread(taken)} live={false} /> : null}
-            {sideValue ? <WsSide side={sideValue} /> : null}
-          </div>
+        {loading ? <LoadingBody shape="list" /> : null}
+        {loading ? null : (
+          <StaleArea stale={stale}>
+            {empty ? (
+              <Empty title="この箱に問い合わせはありません">
+                新しい問い合わせが届くと「まだ誰も持っていない」に入ります。担当を取ると「自分」に移ります
+              </Empty>
+            ) : (
+              <div className="k-oq-inbox" {...(opened ? { "data-open": "" } : {})}>
+                <InboxList
+                  rows={rows}
+                  label={listLabel}
+                  {...(live ? (current ? { current } : {}) : open ? { current: "i1" } : {})}
+                  {...(onRow ? { onRow } : {})}
+                />
+                {opened ? (
+                  <div className="k-oq-back">
+                    <Button
+                      size="sm"
+                      variant="outlined"
+                      icon={<ArrowLeft size={14} />}
+                      {...(onBack ? { onClick: onBack } : {})}
+                    >
+                      一覧に戻る
+                    </Button>
+                  </div>
+                ) : null}
+                {thread ? <ThreadPane v={thread} live={live} /> : null}
+                {!thread && threadState ? threadState : null}
+                {!thread && !threadState && opened && live && oneLoading ? <ThreadWait /> : null}
+                {!live && open ? <ThreadPane v={sampleThread(taken)} live={false} /> : null}
+                {sideValue ? <WsSide side={sideValue} /> : live && oneLoading ? <SideWait /> : null}
+              </div>
+            )}
+          </StaleArea>
         )}
       </div>
     </PageBody>

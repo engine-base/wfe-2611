@@ -2,9 +2,12 @@
 // 運営のお知らせの 1 件の画面（/ops/notices/[id]・K-980）。外枠の答え（caps）と 1 件の口を読み → 部品に値と押したときの関数を渡す。
 //   障害は［足して出す］［直ったにする］で続報の口を 1 回呼び、1 件と一覧を読み直す。直った後は押せない形（隠さない・D-145.9）。
 //   読めなければ E-PAGE-007・無ければ E-PAGE-001。続報の失敗は正本の字の赤い箱で、書いた続報は残す
+import type { Route } from "next";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ErrorState, NoAccess, PageLoading } from "@/components/k";
+import { ErrorState, NoAccess } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf, errorText } from "@/components/k/error-of";
+import { OpsLoading } from "@/features/F12/ops/ops-parts";
 import type { CallErrorKind } from "@/lib/api/call";
 import { capsOf, feedOf, headSub, noticeDetailOf, placeView, stepsOf, updateBody } from "./notices-shape";
 import { NOTICES_HOME, NoticeBodyState, useOpsRelogin } from "./notices-screen";
@@ -25,6 +28,7 @@ function errorView(status: number, code: string): NoticeErrorView {
 }
 
 export function NoticeScreen({ id }: { id: string }) {
+  const router = useRouter();
   const shell = useOpsShellOnce();
   const shellData = shellDataOf(shell.data);
   const allowed = capsOf(shellData).includes("notice");
@@ -50,13 +54,13 @@ export function NoticeScreen({ id }: { id: string }) {
         <NoAccess />
       </NoticeBodyState>
     );
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if (one.isPending) return <PageLoading />;
+  // 答えを待つ間：頁の枠は出したまま、題の字と中身だけを棒にする（K-1576・K-2038）
+  if (one.isPending) return <OpsLoading />;
   const r = one.data;
   if (r?.kind === "failed" && r.status === 404)
     return (
       <NoticeBodyState title="お知らせ">
-        <ErrorState code={PAGE_ERROR.notFound} acts={[NOTICES_HOME]} />
+        <ErrorState code={PAGE_ERROR.notFound} acts={[() => router.push(NOTICES_HOME as Route)]} />
       </NoticeBodyState>
     );
   const d = r?.kind === "ok" ? noticeDetailOf(r.data) : null;

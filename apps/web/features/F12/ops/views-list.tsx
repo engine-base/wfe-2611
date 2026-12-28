@@ -7,6 +7,7 @@ import {
   Dialog,
   Empty,
   KSelect,
+  LoadingBody,
   PageBody,
   PageHeader,
   TextField,
@@ -14,7 +15,7 @@ import {
   type CalloutTone,
   type KOption,
 } from "@/components/k";
-import { Chip, Note, Stat, StatGrid, StatusBadge } from "./ops-parts";
+import { Chip, Note, OpsLink, Stat, StatGrid, StatusBadge } from "./ops-parts";
 import { PWNED_ROWS, WS_ROWS, type PwnedRow, type WsRow } from "./ops-sample";
 import { RespTable, type RespColumn } from "@/features/F12/shared/resp-table";
 
@@ -38,9 +39,7 @@ const columnsOf = (href: (r: WsRow) => string): RespColumn<WsRow>[] => [
     header: "ワークスペース",
     cell: (r) => (
       <span className="k-op-name">
-        <a className="k-link" href={href(r)}>
-          {r.name}
-        </a>
+        <OpsLink href={href(r)}>{r.name}</OpsLink>
         <span>{r.admin}</span>
       </span>
     ),
@@ -115,6 +114,8 @@ export interface WsListPageProps {
   plans?: readonly ListChip[];
   /** 探す欄で打った字（打ちながら・部品 useLiveQuery が打ち終わって渡す。渡すと欄に書ける・K-1398） */
   onQuery?: (q: string) => void;
+  /** 一覧の答えをまだ一度も持っていない間（題・数・札・探す欄は出したまま、表の所だけを棒にする・K-2038） */
+  loading?: boolean;
   /** 新しい答えを待つ間（前の並びを薄く出したまま・K-1398） */
   stale?: boolean;
   sort?: WsSort;
@@ -209,6 +210,7 @@ export function WsListPage({
   chips = SAMPLE_CHIPS.map((c) => ({ ...c, onClick: () => undefined })),
   plans = PLAN_CHIPS.map(([label, count]) => ({ label, count, on: false, onClick: () => undefined })),
   onQuery,
+  loading = false,
   stale = false,
   sort = "care",
   onSort,
@@ -269,7 +271,9 @@ export function WsListPage({
           )}
           <SortField sort={sort} onSort={onSort} />
         </div>
-        {rows.length === 0 ? (
+        {loading ? (
+          <LoadingBody />
+        ) : rows.length === 0 ? (
           stale ? (
             <div data-stale="" aria-busy="true">
               <NoRows empty={empty} query={query} onClear={onClear} onResetFilter={onResetFilter} />

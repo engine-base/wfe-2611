@@ -3,7 +3,7 @@
 //   既定でない month・state だけを問い合わせに付ける。外枠の答え（caps と請求の数）は入れ物（K-946）と同じ鍵で、ここからは読み直さない。
 //   書く口は issueOpsInvoices（K-981・K-1013・K-1109）と recordPayment（K-982）。印は顧客の画面と同じ Bearer（call）。
 //   401 は顧客のログインへ送らない（keepOn401・運営のログインへ移すのは画面）
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { call, type CallErr } from "@/lib/api/call";
 export { useOpsShellData } from "@/features/F12/ops/use-ops-workspaces";
 import {
@@ -50,7 +50,7 @@ export async function fetchBills(query: { month?: string; state?: BillState }, m
 
 const once = { retry: false, refetchOnWindowFocus: false } as const;
 
-/** 一覧（enabled は caps に money があるときだけ） */
+/** 一覧（enabled は caps に money があるときだけ）。月・札を替えて待つ間は前の並びを持つ（K-2038） */
 export function useOpsBills(
   key: { month: string; state: string },
   query: { month?: string; state?: BillState },
@@ -60,6 +60,7 @@ export function useOpsBills(
     queryKey: billsKey(key.month, key.state),
     queryFn: () => fetchBills(query, key.month),
     enabled,
+    placeholderData: keepPreviousData,
     ...once,
   });
 }

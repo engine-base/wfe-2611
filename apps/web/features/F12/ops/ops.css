@@ -1,7 +1,8 @@
 /* 運営の画面の本文（段 13・領域 ops・領域 ops2 も使う）。クラスは k-op-。値は全部 --k-*（色・字・角丸・余白・正本の部品の値）。生の長さは書かない */
 
 /* ---- 本文の並べ方 ---- */
-.k-op-body {
+.k-op-body,
+.k-op-stale {
   display: flex;
   flex-direction: column;
   gap: var(--k-s-md);
