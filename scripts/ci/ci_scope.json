@@ -9869,6 +9869,18 @@
   },
   {
    "paths": [
+    "apps/api/src/features/F3/connect-pc/hooks.ts",
+    "apps/api/src/features/F5/delegate/bridge.ts",
+    "packages/db/migrations/20261228210400_bridge_new_kinds.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/task-note-protocol.test.ts",
+    "apps/api/test/features/F5/delegate-bridge.test.ts",
+    "apps/api/test/features/F3/bridge-probe.test.ts"
+   ]
+  },
+  {
+   "paths": [
     "apps/bridge/src/task-note.ts",
     "apps/bridge/src/loop.ts",
     "apps/bridge/src/runner.ts"

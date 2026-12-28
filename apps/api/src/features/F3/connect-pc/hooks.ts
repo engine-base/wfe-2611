@@ -28,7 +28,7 @@ import { cleanLabel, newCode, newDeviceToken, normalizeCode, normalizeMachineId,
 import { rawBody } from "../../F5/delegate/bridge.js";
 import { compareBridgeVersion, newChallenge, parseProbeResult, probeCode } from "./probe.js";
 
-/** この版より古い Bridge には仕事を渡さない（apps/bridge/src/loop.ts の BRIDGE_PROTOCOL と揃える） */
+/** この版より古い Bridge には仕事を 1 つも渡さない。新しい種類の仕事（ledger_ai・task_*）だけは 7 以上に渡す（DB の app.bridge_kind_ok・D-200.17） */
 export const BRIDGE_PROTOCOL_MIN = 5;
 /** 古い Bridge のとき、自己診断に足す 1 行（画面は fix=update を見て入れ直しを案内する・E-CONN-012） */
 export const OUTDATED_CHECK = {
@@ -178,7 +178,7 @@ export function connectPcHooks(d: ConnectPcDeps): Record<string, Hook> {
       before: async (a: HookArgs) => {
         const sid = a.ctx.sessionId;
         if (!sid) return { status: 401, body: { error: "unauthenticated", code: "UNAUTHENTICATED" } };
-        const outdated = !(Number(a.input["protocol"]) >= BRIDGE_PROTOCOL_MIN);
+        const tooOld = !(Number(a.input["protocol"]) >= BRIDGE_PROTOCOL_MIN);
         // 自己診断の行は Bridge が書いたとおりに残す：入口（op.ts）は字を NFKC でそろえるので「（Claude in Chrome）」が「(Claude in Chrome)」になり、
         //   画面が行の名前で Chrome の行を見つけられず一手が出なかった（K1150-M1-03）。正規化の前の体を読む（K-742 の rawBody と同じ作り）
         const body = await rawBody(a);
@@ -189,8 +189,8 @@ export function connectPcHooks(d: ConnectPcDeps): Record<string, Hook> {
               .filter((x) => x !== null)
               .slice(0, HEALTH_MAX)
           : [];
-        const withVersion = outdated ? [...health, OUTDATED_CHECK] : health;
         const version = typeof a.input["version"] === "string" ? a.input["version"].slice(0, 40) : null;
+        let outdated: boolean;
         let alive: boolean;
         let browser: string | null;
         let probe: unknown;
@@ -202,6 +202,16 @@ export function connectPcHooks(d: ConnectPcDeps): Record<string, Hook> {
             newChallenge(),
           ]);
           probe = p.rows[0]?.p ?? null;
+          // 下限は満たすが、この版には渡せない新しい種類の仕事が待っている PC にも、同じ「古い」の行を足す（D-200.17・画面は fix=update を見て入れ直す区画を出す）
+          outdated =
+            tooOld ||
+            (
+              await d.appPool.query<{ v: boolean }>("select app.bridge_needs_update($1, $2) as v", [
+                sid,
+                protocolOf(a.input["protocol"]),
+              ])
+            ).rows[0]?.v === true;
+          const withVersion = outdated ? [...health, OUTDATED_CHECK] : health;
           const ok = await d.appPool.query<{ ok: boolean }>("select app.bridge_beat($1, $2::jsonb, $3) as ok", [
             sid,
             raw === undefined && !outdated ? null : JSON.stringify(withVersion),

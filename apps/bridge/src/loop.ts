@@ -33,7 +33,7 @@ const CONTROL_POLL_MS = 1_500;
 const PARTIAL_MS = 400;
 /** Kaname と話す約束の版。問い合わせの答え・止めずに直す・禁止の関門など、やりとりの形を変えたら上げる。
  *  API はこれより古い Bridge に仕事を渡さない（古い版が答えを落としていた・2026-09-28） */
-export const BRIDGE_PROTOCOL = 6; // 6：1 往復の確かめ（probe）に答えられる（K-1511）
+export const BRIDGE_PROTOCOL = 7; // 6：1 往復の確かめ（probe）に答えられる（K-1511）。7：台帳とタスクの案の仕事（ledger_ai・task_*）の結果を返せる（D-200.17）
 /** 結果の上限（Kaname の finish が受ける長さ・K-62）。超えたら送らずに止まったとする */
 export const RESULT_MAX = 200_000;
 export const RESULT_TOO_LONG = "結果が長すぎて受け取れません";

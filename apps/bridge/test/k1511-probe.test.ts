@@ -161,8 +161,8 @@ describe("K-1511 1 往復の確かめに答える（輪の中）", () => {
     expect(last(r.verifies)).toMatchObject({ state: "failed", reason: PROBE_MISMATCH });
   });
 
-  it("K1511-BRG-034 約束の版：BRIDGE_PROTOCOL は 6（確かめに答えられる版）で、生きている知らせと仕事を取る口の体の protocol も 6", async () => {
-    expect(BRIDGE_PROTOCOL).toBe(6);
+  it("K1511-BRG-034 約束の版：BRIDGE_PROTOCOL は 7（確かめに答えられる 6 の次・D-200.17）で、生きている知らせと仕事を取る口の体の protocol も 7", async () => {
+    expect(BRIDGE_PROTOCOL).toBe(7);
     const r = await run(
       {},
       {
@@ -170,8 +170,8 @@ describe("K-1511 1 往復の確かめに答える（輪の中）", () => {
           h.some((x) => x.path === "/api/v1/bridge/jobs/take") && h.some((x) => x.path === "/api/v1/bridge/heartbeat"),
       },
     );
-    expect(r.hits.find((h) => h.path === "/api/v1/bridge/heartbeat")?.body?.["protocol"]).toBe(6);
-    expect(r.hits.find((h) => h.path === "/api/v1/bridge/jobs/take")?.body?.["protocol"]).toBe(6);
+    expect(r.hits.find((h) => h.path === "/api/v1/bridge/heartbeat")?.body?.["protocol"]).toBe(7);
+    expect(r.hits.find((h) => h.path === "/api/v1/bridge/jobs/take")?.body?.["protocol"]).toBe(7);
   });
 
   it("K1511-BRG-031 失敗（手順 2 答えが 404 E-CONN-020＝その確かめは Kaname で終わっている：時間切れ・新しい確かめに替わった）：verify は failed・理由「確かめの時間が切れました。…」（確かめていないのに「確かめています」と出し続けない）。鍵は捨てない。新しい id の確かめが来たら checking に戻って答え直す", async () => {
