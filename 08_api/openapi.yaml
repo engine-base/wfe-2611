@@ -635,6 +635,13 @@ components:
         updated_at:
           type: string
           format: date-time
+        actual_from:
+          type: string
+        alloc_version:
+          type: integer
+        create_key:
+          type: string
+          nullable: true
         created_by:
           type: string
           format: uuid
@@ -643,15 +650,39 @@ components:
           type: string
           format: date-time
           nullable: true
+        entry_mode:
+          type: string
+        hand_mode:
+          type: string
+          nullable: true
+        owner_kind:
+          type: string
+        owner_member_id:
+          type: string
+          format: uuid
+          nullable: true
+        revised_at:
+          type: string
+          format: date-time
+          nullable: true
         scope_id:
           type: string
           format: uuid
+        show_to:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
         updated_by:
           type: string
           format: uuid
           nullable: true
         version:
           type: integer
+        why:
+          type: string
+          nullable: true
       required:
       - id
       x-table: goals
@@ -704,6 +735,18 @@ components:
         updated_at:
           type: string
           format: date-time
+        agreed_value:
+          type: string
+          pattern: ^-?[0-9]+(\.[0-9]+)?$
+          nullable: true
+        answered_at:
+          type: string
+          format: date-time
+          nullable: true
+        child_goal_id:
+          type: string
+          format: uuid
+          nullable: true
         created_by:
           type: string
           format: uuid
@@ -871,6 +914,18 @@ components:
         updated_at:
           type: string
           format: date-time
+        adopted_at:
+          type: string
+          format: date-time
+          nullable: true
+        adopted_by:
+          type: string
+          format: uuid
+          nullable: true
+        baseline_value:
+          type: string
+          pattern: ^-?[0-9]+(\.[0-9]+)?$
+          nullable: true
         created_by:
           type: string
           format: uuid
@@ -879,13 +934,51 @@ components:
           type: string
           format: date-time
           nullable: true
+        judge_on:
+          type: string
+          format: date
+          nullable: true
+        judged_at:
+          type: string
+          format: date-time
+          nullable: true
+        learned:
+          type: string
+          nullable: true
+        member_id:
+          type: string
+          format: uuid
+          nullable: true
+        metric:
+          type: string
+          nullable: true
+        metric_unit:
+          type: string
+          nullable: true
+        need:
+          type: string
+          nullable: true
         scope_id:
           type: string
           format: uuid
+        source:
+          type: string
+        source_note_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          type: string
+        target_value:
+          type: string
+          pattern: ^-?[0-9]+(\.[0-9]+)?$
+          nullable: true
         updated_by:
           type: string
           format: uuid
           nullable: true
+        version:
+          type: integer
       required:
       - id
       x-table: hypotheses
@@ -924,6 +1017,14 @@ components:
         updated_at:
           type: string
           format: date-time
+        budget_yen:
+          type: string
+          pattern: ^-?[0-9]+(\.[0-9]+)?$
+          nullable: true
+        cost_yen:
+          type: string
+          pattern: ^-?[0-9]+(\.[0-9]+)?$
+          nullable: true
         created_by:
           type: string
           format: uuid
@@ -932,13 +1033,28 @@ components:
           type: string
           format: date-time
           nullable: true
+        draft_steps: {}
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        member_id:
+          type: string
+          format: uuid
+          nullable: true
         scope_id:
           type: string
           format: uuid
+        starts_on:
+          type: string
+          format: date
+          nullable: true
         updated_by:
           type: string
           format: uuid
           nullable: true
+        version:
+          type: integer
       required:
       - id
       x-table: measures
@@ -981,6 +1097,9 @@ components:
         updated_at:
           type: string
           format: date-time
+        confidence:
+          type: string
+          nullable: true
         created_by:
           type: string
           format: uuid
@@ -988,6 +1107,19 @@ components:
         deleted_at:
           type: string
           format: date-time
+          nullable: true
+        effect:
+          type: integer
+          nullable: true
+        hypothesis_id:
+          type: string
+          format: uuid
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        sample_size:
+          type: integer
           nullable: true
         updated_by:
           type: string
@@ -3509,6 +3641,10 @@ components:
         deleted_at:
           type: string
           format: date-time
+          nullable: true
+        goal_ai_note_id:
+          type: string
+          format: uuid
           nullable: true
         kind:
           type: string
@@ -43321,17 +43457,32 @@ paths:
         schema:
           type: string
           enum:
+          - adopted_at
+          - adopted_by
+          - baseline_value
           - created_at
           - created_by
           - deleted_at
           - evidence
           - goal_id
           - id
+          - judge_on
+          - judged_at
+          - learned
+          - member_id
+          - metric
+          - metric_unit
+          - need
           - scope_id
+          - source
+          - source_note_id
           - statement
+          - status
+          - target_value
           - tenant_id
           - updated_at
           - updated_by
+          - version
       responses:
         '200':
           description: 成功

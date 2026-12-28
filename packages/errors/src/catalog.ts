@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。620 件
+// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。640 件
 export interface CatalogEntry {
   id: string;
   cls: string;
@@ -11076,6 +11076,353 @@ export const CATALOG: Record<string, CatalogEntry> = {
     "where": {
       "screen": "ops-support",
       "state": "two-factor-help"
+    }
+  },
+  "E-GOAL-001": {
+    "id": "E-GOAL-001",
+    "cls": "conflict",
+    "message": "ほかの人が先に変えました。読み直してから、もう一度お試しください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-001",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goals"
+    }
+  },
+  "E-GOAL-002": {
+    "id": "E-GOAL-002",
+    "cls": "conflict",
+    "message": "その目標にはつなげません。上の目標を選び直してください",
+    "action": "上の目標を選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-002",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goals"
+    }
+  },
+  "E-GOAL-003": {
+    "id": "E-GOAL-003",
+    "cls": "conflict",
+    "message": "選んだ相手には目標を渡せません。読み直してから選び直してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-003",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goal-allocation"
+    }
+  },
+  "E-GOAL-004": {
+    "id": "E-GOAL-004",
+    "cls": "conflict",
+    "message": "単位が違うので、そのままは足せません。「変換して足す」か「足さない」を選んでください",
+    "action": "つなぎ方を選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-004",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goals"
+    }
+  },
+  "E-GOAL-005": {
+    "id": "E-GOAL-005",
+    "cls": "conflict",
+    "message": "上から配られた目標なので、ここでは変えられません。配った人に相談してください",
+    "action": "配った人に相談する",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-005",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goal-edit"
+    }
+  },
+  "E-GOAL-006": {
+    "id": "E-GOAL-006",
+    "cls": "conflict",
+    "message": "この目標には、もう答えています。読み直してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-006",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goals"
+    }
+  },
+  "E-GOAL-007": {
+    "id": "E-GOAL-007",
+    "cls": "conflict",
+    "message": "この目標はもう終えています。読み直してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-007",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goals"
+    }
+  },
+  "E-GOAL-008": {
+    "id": "E-GOAL-008",
+    "cls": "conflict",
+    "message": "同じ単位がもうあります。今ある単位を選んでください",
+    "action": "今ある単位を選ぶ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-008",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goal-allocation"
+    }
+  },
+  "E-GOAL-009": {
+    "id": "E-GOAL-009",
+    "cls": "conflict",
+    "message": "自分の PC がつながっていないので、AI に頼めません。PC をつないでからお試しください",
+    "action": "PC をつなぐ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-009",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goals"
+    }
+  },
+  "E-GOAL-010": {
+    "id": "E-GOAL-010",
+    "cls": "conflict",
+    "message": "いま AI が書いています。終わるまでお待ちください",
+    "action": "待つ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-010",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goals"
+    }
+  },
+  "E-GOAL-011": {
+    "id": "E-GOAL-011",
+    "cls": "conflict",
+    "message": "層で決めた範囲より広くは見せられません。先に層の決まりを変えてください",
+    "action": "層の決まりを変える",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-011",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goal-allocation"
+    }
+  },
+  "E-GOAL-012": {
+    "id": "E-GOAL-012",
+    "cls": "conflict",
+    "message": "前の版と同じです。変えるところを直してから押してください",
+    "action": "数か期間を直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-012",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goal-edit"
+    }
+  },
+  "E-GOAL-013": {
+    "id": "E-GOAL-013",
+    "cls": "conflict",
+    "message": "動かせないチケットか目標が入っています。読み直してから、もう一度お試しください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "GOAL-013",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "goal-edit"
+    }
+  },
+  "E-HYP-001": {
+    "id": "E-HYP-001",
+    "cls": "conflict",
+    "message": "ほかの人が先に変えました。読み直してから、もう一度やり直してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "HYP-001",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "hypotheses",
+      "state": "default"
+    }
+  },
+  "E-HYP-002": {
+    "id": "E-HYP-002",
+    "cls": "conflict",
+    "message": "いまの状態ではできません。読み直してから確かめてください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "HYP-002",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "hypotheses",
+      "state": "default"
+    }
+  },
+  "E-HYP-003": {
+    "id": "E-HYP-003",
+    "cls": "conflict",
+    "message": "PC がつながると自分のAI が書けます。PC をつないでから、もう一度お試しください",
+    "action": "PC をつなぐ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "HYP-003",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "hypotheses",
+      "state": "default"
+    }
+  },
+  "E-HYP-004": {
+    "id": "E-HYP-004",
+    "cls": "conflict",
+    "message": "自分のAI がいま作っています。少し待ってから読み直してください",
+    "action": "少し待つ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "HYP-004",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "hypotheses",
+      "state": "default"
+    }
+  },
+  "E-HYP-005": {
+    "id": "E-HYP-005",
+    "cls": "conflict",
+    "message": "読む目標がまだありません。先に目標を作ってください",
+    "action": "目標を作る",
+    "undo": false,
+    "severity": "low",
+    "support_code": "HYP-005",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "hypotheses",
+      "state": "default"
+    }
+  },
+  "E-HYP-006": {
+    "id": "E-HYP-006",
+    "cls": "validation",
+    "message": "目標が見つかりませんでした。目標を選び直してください",
+    "action": "目標を選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "HYP-006",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "hypotheses",
+      "state": "default"
+    }
+  },
+  "E-HYP-007": {
+    "id": "E-HYP-007",
+    "cls": "validation",
+    "message": "担当にできる人が見つかりませんでした。メンバーを選び直してください",
+    "action": "メンバーを選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "HYP-007",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "hypotheses",
+      "state": "default"
     }
   }
 };

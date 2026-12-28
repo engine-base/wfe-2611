@@ -4279,7 +4279,27 @@
     "E-MOCK-017",
     "E-MOCK-018",
     "E-MOCK-024",
-    "E-MOCK-030"
+    "E-MOCK-030",
+    "E-GOAL-001",
+    "E-GOAL-002",
+    "E-GOAL-003",
+    "E-GOAL-004",
+    "E-GOAL-005",
+    "E-GOAL-006",
+    "E-GOAL-007",
+    "E-GOAL-008",
+    "E-GOAL-009",
+    "E-GOAL-010",
+    "E-GOAL-011",
+    "E-GOAL-012",
+    "E-GOAL-013",
+    "E-HYP-001",
+    "E-HYP-002",
+    "E-HYP-003",
+    "E-HYP-004",
+    "E-HYP-005",
+    "E-HYP-006",
+    "E-HYP-007"
    ],
    "policies": [
     "C2"
@@ -4761,7 +4781,14 @@
    "error_paths": [
     "E-PERM-001",
     "E-DEP-002",
-    "E-MOCK-017"
+    "E-MOCK-017",
+    "E-GOAL-001",
+    "E-GOAL-002",
+    "E-GOAL-004",
+    "E-GOAL-006",
+    "E-GOAL-007",
+    "E-GOAL-009",
+    "E-GOAL-010"
    ],
    "policies": [],
    "notifications": [],
