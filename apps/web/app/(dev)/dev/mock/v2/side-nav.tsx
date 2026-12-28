@@ -14,7 +14,6 @@ import {
   ClipboardList,
   FileText,
   LayoutList,
-  ListChecks,
   Route,
   Settings,
   Target,
@@ -28,8 +27,6 @@ import { V2_INDEX, V2_NAV_MAIN, V2_NAV_OPS, type V2NavGroup, type V2NavIcon, typ
 import "./nav.css";
 
 const ICONS: Record<V2NavIcon, LucideIcon> = {
-  tasks: ListChecks,
-  work: ClipboardList,
   ai: Bot,
   goal: Target,
   knowledge: BookOpen,

@@ -792,6 +792,18 @@
   "talk_digest_items": {
    "class": "internal",
    "why": "会話のまとめの 1 行（app スキーマ・アプリの役は直に触れない）。関数 app.task_note_report・app.talk_digest_item_update が書く（K-2017）"
+  },
+  "account_close_settings": {
+   "class": "internal",
+   "why": "退会を取り消せる日数などの設定（app スキーマ・アプリの役は直に触れない）。退会の関数が読む（K-2027）"
+  },
+  "ops_catalog_items": {
+   "class": "internal",
+   "why": "運営が配るスキル・フック・テンプレの 1 行（app スキーマ・アプリの役は直に触れない）。運営の「配るもの」の関数が読み書きする（K-2032）"
+  },
+  "ops_skill_tags": {
+   "class": "internal",
+   "why": "配るスキルのタグの一覧（app スキーマ・アプリの役は直に触れない）。運営の「配るもの」の関数が読み書きする（K-2032）"
   }
  }
 }

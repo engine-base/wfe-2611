@@ -11591,7 +11591,7 @@
    "meta_tags": {
     "screen_id": "tasks",
     "screen_name": "タスク",
-    "category": "outside",
+    "category": "tasks",
     "status": "decided",
     "version": "v1"
    },
@@ -17070,7 +17070,7 @@
    "meta_tags": {
     "screen_id": "records",
     "screen_name": "台帳",
-    "category": "outside",
+    "category": "records",
     "status": "decided",
     "version": "v1"
    },
@@ -18446,7 +18446,7 @@
    "meta_tags": {
     "screen_id": "record-detail",
     "screen_name": "台帳の1件",
-    "category": "outside",
+    "category": "records",
     "status": "decided",
     "version": "v1"
    },

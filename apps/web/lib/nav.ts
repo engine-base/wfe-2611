@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:3a40e2ddc35f7f62
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:bacd779a5dacb7c5
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -76,6 +76,23 @@ export const NAV: NavData = {
       ]
     },
     {
+      "key": "tasks",
+      "label": "タスク",
+      "icon": "list-checks",
+      "screens": [
+        "tasks"
+      ]
+    },
+    {
+      "key": "records",
+      "label": "台帳",
+      "icon": "clipboard-list",
+      "screens": [
+        "records",
+        "record-detail"
+      ]
+    },
+    {
       "key": "me",
       "label": "自分のメニュー",
       "icon": "circle-user",
@@ -121,6 +138,8 @@ export const NAV: NavData = {
       "knowledge",
       "company",
       "requests",
+      "tasks",
+      "records",
       "me"
     ],
     "R2": [
@@ -130,6 +149,8 @@ export const NAV: NavData = {
       "knowledge",
       "company",
       "requests",
+      "tasks",
+      "records",
       "me"
     ],
     "R3": [
@@ -138,6 +159,8 @@ export const NAV: NavData = {
       "ai",
       "knowledge",
       "company",
+      "tasks",
+      "records",
       "me"
     ],
     "R4": [
@@ -168,6 +191,9 @@ export const NAV: NavData = {
       "llm-routes",
       "ledger-def",
       "requests",
+      "tasks",
+      "records",
+      "record-detail",
       "account",
       "credentials",
       "bridge-setup",
@@ -193,6 +219,9 @@ export const NAV: NavData = {
       "llm-routes",
       "ledger-def",
       "requests",
+      "tasks",
+      "records",
+      "record-detail",
       "account",
       "credentials",
       "bridge-setup",
@@ -207,6 +236,9 @@ export const NAV: NavData = {
       "clone-chat",
       "skills",
       "knowledge",
+      "tasks",
+      "records",
+      "record-detail",
       "account",
       "credentials",
       "bridge-setup",

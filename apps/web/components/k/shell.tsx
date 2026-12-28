@@ -14,8 +14,10 @@ import Link from "next/link";
 import {
   Bell,
   CircleUser,
+  ClipboardList,
   Inbox,
   LifeBuoy,
+  ListChecks,
   PanelLeft,
   PanelRight,
   Search,
@@ -69,8 +71,14 @@ const CANVAS_ICON: Record<string, ReactNode> = {
   building: <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />,
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
 };
-/** キャンバスに絵が無い項目（運営・クライアントの場所・自分のメニュー）は部品の絵 */
-const OTHER_ICON: Record<string, LucideIcon> = { "circle-user": CircleUser, inbox: Inbox, "life-buoy": LifeBuoy };
+/** キャンバスに絵が無い項目（運営・クライアントの場所・自分のメニュー・タスク・台帳）は部品の絵 */
+const OTHER_ICON: Record<string, LucideIcon> = {
+  "circle-user": CircleUser,
+  inbox: Inbox,
+  "life-buoy": LifeBuoy,
+  "list-checks": ListChecks,
+  "clipboard-list": ClipboardList,
+};
 const Icon = ({ name, size = 16 }: { name: string; size?: number }) => {
   const lines = CANVAS_ICON[name];
   if (lines)

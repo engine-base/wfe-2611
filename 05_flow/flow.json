@@ -1777,7 +1777,7 @@
     },
     {
      "id": "A18",
-     "act": "台帳の 1 件を開いて中を見る・直す・チケットを付ける・取引先のグループに渡す",
+     "act": "台帳の 1 件を開いて中を見る・直す・チケットを付ける・ゲストのグループに渡す",
      "roles": [
       "R1",
       "R2",
@@ -5764,7 +5764,7 @@
   },
   "A18": {
    "id": "A18",
-   "human": "1 件の中身・次の一手・子チケット・つながり・動きを見る。名前・担当・金額・項目を直す。チケットを付ける・外す。取引先のグループに渡す項目を決める",
+   "human": "1 件の中身・次の一手・子チケット・つながり・動きを見る。名前・担当・金額・項目を直す。チケットを付ける・外す。ゲストのグループに渡す項目を決める",
    "screen": "record-detail",
    "auto": "—",
    "backstage": "版で更新する。直した・消した・付けた・外した・渡した事を証跡に残す（値は残さない）",
@@ -11386,6 +11386,29 @@
     ]
    },
    {
+    "key": "tasks",
+    "label": "タスク",
+    "icon": "list-checks",
+    "screens": [
+     "tasks"
+    ],
+    "source": [
+     "D-200.14"
+    ]
+   },
+   {
+    "key": "records",
+    "label": "台帳",
+    "icon": "clipboard-list",
+    "screens": [
+     "records",
+     "record-detail"
+    ],
+    "source": [
+     "D-200.11"
+    ]
+   },
+   {
     "key": "me",
     "label": "自分のメニュー",
     "icon": "circle-user",
@@ -11448,6 +11471,8 @@
     "knowledge",
     "company",
     "requests",
+    "tasks",
+    "records",
     "me"
    ],
    "R2": [
@@ -11457,6 +11482,8 @@
     "knowledge",
     "company",
     "requests",
+    "tasks",
+    "records",
     "me"
    ],
    "R3": [
@@ -11465,6 +11492,8 @@
     "ai",
     "knowledge",
     "company",
+    "tasks",
+    "records",
     "me"
    ],
    "R4": [
@@ -11605,6 +11634,9 @@
     "llm-routes",
     "ledger-def",
     "requests",
+    "tasks",
+    "records",
+    "record-detail",
     "account",
     "credentials",
     "bridge-setup",
@@ -11630,6 +11662,9 @@
     "llm-routes",
     "ledger-def",
     "requests",
+    "tasks",
+    "records",
+    "record-detail",
     "account",
     "credentials",
     "bridge-setup",
@@ -11644,6 +11679,9 @@
     "clone-chat",
     "skills",
     "knowledge",
+    "tasks",
+    "records",
+    "record-detail",
     "account",
     "credentials",
     "bridge-setup",

@@ -7,9 +7,9 @@ const ALL = Object.values(NAV.screens).map((s) => s.route);
 const keys = (xs: { key: string }[]) => xs.map((x) => x.key);
 
 describe("外枠の並べ方（K-25）", () => {
-  it("代表（R1）：主ナビはチケット・承認待ち・AI・ナレッジ・届いた依頼（取引先は持たない・answer=4961f0280e9a）。ワークスペースの管理は下、自分のメニューは右上", () => {
+  it("代表（R1）：主ナビはチケット・承認待ち・AI・ナレッジ・届いた依頼・タスク・台帳（取引先は持たない・answer=4961f0280e9a）。ワークスペースの管理は下、自分のメニューは右上", () => {
     const n = navFor("R1", { memberName: "高本", built: ALL, screen: "tickets" });
-    expect(keys(n.main)).toEqual(["tickets", "approvals", "ai", "knowledge", "requests"]);
+    expect(keys(n.main)).toEqual(["tickets", "approvals", "ai", "knowledge", "requests", "tasks", "records"]);
     expect(keys(n.bottom)).toEqual(["company"]);
     expect(n.main.find((x) => x.key === "ai")!.label).toBe("高本のAI");
     expect(n.main.filter((x) => x.current).map((x) => x.key)).toEqual(["tickets"]);

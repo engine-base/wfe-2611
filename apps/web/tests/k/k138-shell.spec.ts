@@ -228,11 +228,22 @@ test("K138-SH-001 役 owner（R1）・/tickets：左のメニューの項目が 
   await mockApi(page, { role: "owner" });
   await open(page, PATHS.tickets);
   const want = expectedLabels("R1");
-  expect(want).toEqual(["チケット", "承認待ち", "高本のAI", "ナレッジ", "届いた依頼", "ワークスペースの管理"]);
+  expect(want).toEqual([
+    "チケット",
+    "承認待ち",
+    "高本のAI",
+    "ナレッジ",
+    "届いた依頼",
+    "タスク",
+    "台帳",
+    "ワークスペースの管理",
+  ]);
   await expect.poll(() => navLabels(page)).toEqual(want);
   const canvas = await canvasSigs(browser, "Main", ".kn-nav > a.kn-item:not(:has(> span:not(.kn-lbl)))", 1440);
   expect(canvas).toHaveLength(6);
-  expect(await svgSigs(page, ".k-nav > .k-nav-item:not(:has(.k-group-mark))")).toEqual(canvas);
+  // タスク・台帳（6 つ目・7 つ目）は v2 で足した項目で、キャンバスに絵が無い（正は下見 /dev/mock/v2）。ほかの 6 つを比べる
+  const sigs = await svgSigs(page, ".k-nav > .k-nav-item:not(:has(.k-group-mark))");
+  expect(sigs.filter((_, i) => i !== 5 && i !== 6)).toEqual(canvas);
 });
 
 test("K138-SH-002 役 staff（R3）：項目が lib/nav.ts の R3 と同じ（届いた依頼が無い）", async ({ page }) => {

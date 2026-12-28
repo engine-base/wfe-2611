@@ -3,7 +3,8 @@
 //   下見を見るための見出し・まとまり（「v2 で足す画面」「管理に足す画面」）は置かない。
 //   ・本番の今の項目（チケットを作る・チケット・承認待ち・（名前）のAI・ナレッジ・届いた依頼・グループ・ワークスペースの管理）は
 //     外枠 Shell がそのまま出す（消さない・並べ替えない）
-//   ・v2 で増える主ナビ：タスク・台帳・目標・会社モデル（本番の項目のすぐ下・Shell の口 afterMain）
+//   ・v2 で増える主ナビ：タスク・台帳は本番の項目になった（flow.json の navigation・外枠 Shell がそのまま出す。ここに入れると二重に出る）。
+//     まだ本番の項目でない 目標・会社モデル だけを、本番の項目のすぐ下に出す（Shell の口 afterMain）
 //   ・主ナビに置かない物（本番で置く場所の中に在る）：
 //       スキル＝（名前）のAI の中／会話のスレッド＝（名前）のAI の「話す」の中／チケットのくり返し＝チケットの中／台帳の 1 件＝台帳の行を開いた先
 //       管理に属する画面＝ワークスペースの管理の中のメニュー（ws-sub.tsx）
@@ -12,7 +13,7 @@
 //   ・「外部サービスの連携」の入口は置かない（決める人 2026-12-27：画面ごと下絵から消した。サービスとつなぐのは AI の側のコネクタに任せ、
 //     ログインが要るサービスは、本番の「預けたログイン情報」に預けた物で AI が操作する）
 //   本番の並びを変えるときは flow.json の navigation を直す（ここは下見だけで、本番には効かない）
-export type V2NavIcon = "tasks" | "work" | "ai" | "goal" | "knowledge" | "model" | "admin";
+export type V2NavIcon = "ai" | "goal" | "knowledge" | "model" | "admin";
 
 export interface V2NavLeaf {
   /** 画面の id（flow.json の screens） */
@@ -44,13 +45,6 @@ const mock = (screen: string, label: string): V2NavLeaf => ({
 });
 /** v2 で増える主ナビの項目（本番の項目のすぐ下に並ぶ） */
 export const V2_NAV_MAIN: readonly V2NavGroup[] = [
-  { key: "tasks", label: "タスク", icon: "tasks", items: [mock("tasks", "タスク")] },
-  {
-    key: "work",
-    label: "台帳",
-    icon: "work",
-    items: [mock("records", "台帳"), mock("ledger-def", "台帳の形")],
-  },
   {
     key: "goal",
     label: "目標",
