@@ -220,6 +220,7 @@ describe("K-560 一覧の行の scope（チケットを置いたグループ）"
         "due_on",
         "due_soon",
         "due_time",
+        "handed",
         "id",
         "kind",
         "number",

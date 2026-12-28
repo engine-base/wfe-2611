@@ -1,8 +1,8 @@
 // K-474「一覧の上の数の札（meta.counts）」の単体の試験（口・本物の DB）。名前の頭の行 ID（K474-API-…）は 11_tickets/K-474.md の行の表と 1 対 1。
 // 口：GET /api/v1/tickets（listTickets）。答えの meta に counts を足す（数だけの口は作らない・D-128.111・D-144.3）。
-//   counts は「自分に関わるもの」（view=mine）の 1 回目（cursor なし）の答えだけに付く。鍵はちょうど 5 つ（数はどれも 0 以上の整数・完了のチケットは数えない）：
+//   counts は「自分に関わるもの」（view=mine）の 1 回目（cursor なし）の答えだけに付く。鍵はちょうど 6 つ（数はどれも 0 以上の整数・完了のチケットは数えない）：
 //     overdue＝期限が日本時間の今日より前／today＝期限が日本時間の今日／assigned＝担当が自分（AI に任せているものも）／ai＝担当が自分で AI に任せている／
-//     approve＝自分が承認する（まだ決めていない）。「渡されたもの」は数えず、鍵も作らない（D-148.13）。
+//     approve＝自分が承認する（まだ決めていない）。／handed＝渡されて自分がまだ答えていない（D-203.1・K-2044 で足した。前は数えなかった）。
 //   数は自分に関わるものの全体で、q・scope_id・K-472 と K-473 の絞り込み・並び・limit では変わらない。見える範囲（行の守り）の中だけを数える。
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -27,7 +27,7 @@ let f: Fixture;
 const world = (prefix = "EG") => makeWorld(f, prefix);
 const make = (w: World, o: Parameters<typeof makeT>[2] = {}) => makeT(f, w, o);
 const NOW = "2026-11-20T03:00:00Z"; // 日本時間 2026-11-20 12:00
-const KEYS = ["ai", "approve", "assigned", "overdue", "today"];
+const KEYS = ["ai", "approve", "assigned", "handed", "overdue", "today"];
 
 beforeAll(async () => {
   f = await setupList();
@@ -76,11 +76,11 @@ async function scenario() {
 }
 
 describe("K-474 一覧の上の数の札：何を数えるか", () => {
-  it("K474-API-001 鍵はちょうど 5 つ（overdue・today・assigned・ai・approve）で、どれも 0 以上の整数。チケットが 1 件も無い会社では全部 0（null にしない）", async () => {
+  it("K474-API-001 鍵はちょうど 6 つ（overdue・today・assigned・ai・approve・handed）で、どれも 0 以上の整数。チケットが 1 件も無い会社では全部 0（null にしない）", async () => {
     const w = await world();
     const empty = await counts(w.me, "view=mine&limit=1"); // 1 件も返らない答えにも counts は付く（行が 0 件でも数える）
     expect(Object.keys(empty).sort()).toEqual(KEYS);
-    expect(empty).toEqual({ overdue: 0, today: 0, assigned: 0, ai: 0, approve: 0 });
+    expect(empty).toEqual({ overdue: 0, today: 0, assigned: 0, ai: 0, approve: 0, handed: 0 });
     const s = await scenario();
     at();
     const got = await counts(s.w.me);
@@ -153,7 +153,7 @@ describe("K-474 一覧の上の数の札：何を数えるか", () => {
     expect((await counts(s.w.me)).approve).toBe(1);
   });
 
-  it("K474-API-007 渡されたもの（自分が答える渡し・待っている）は数えず、counts に「渡されたもの」の鍵も無い（D-148.13）", async () => {
+  it("K474-API-007 渡されたもの（自分が答える渡し・待っている）は handed に数え、自分に関わるものなので期限切れの数にも入る。担当・AI・承認の数は変わらない（D-203.1・K-2044 で改めた）", async () => {
     const s = await scenario();
     at();
     const before = await counts(s.w.me);
@@ -163,7 +163,7 @@ describe("K-474 一覧の上の数の札：何を数えるか", () => {
       [s.w.tenantId, handed, s.w.mate.id, s.w.me.id],
     );
     const after = await counts(s.w.me);
-    expect(after).toEqual(before);
+    expect(after).toEqual({ ...before, overdue: before.overdue + 1, handed: 1 });
     expect(Object.keys(after).sort()).toEqual(KEYS);
   });
 });
@@ -185,7 +185,7 @@ describe("K-474 一覧の上の数の札：いつ付くか・変わらないも�
     const s = await scenario();
     at();
     const base = await counts(s.w.me);
-    expect(base).toEqual({ overdue: 2, today: 1, assigned: 4, ai: 1, approve: 1 });
+    expect(base).toEqual({ overdue: 2, today: 1, assigned: 4, ai: 1, approve: 1, handed: 0 });
     const stage = (await f.admin.query<{ s: string }>("select stage_id as s from tickets where id = $1", [s.a]))
       .rows[0]!.s;
     for (const q of [
@@ -217,7 +217,7 @@ describe("K-474 一覧の上の数の札：いつ付くか・変わらないも�
       )
     ).rows[0]!.id;
     await setCols(f, draft, { draft_import_id: imp });
-    expect(await counts(s.w.me)).toEqual({ overdue: 2, today: 1, assigned: 4, ai: 1, approve: 1 });
+    expect(await counts(s.w.me)).toEqual({ overdue: 2, today: 1, assigned: 4, ai: 1, approve: 1, handed: 0 });
   });
 
   it("K474-API-011 権限が変わった後：担当のチケットは、担当者のグループの権限を外されても担当として数える。消したら数が減る（見えなくなったものは数えない）", async () => {
@@ -250,12 +250,12 @@ describe("K-474 一覧の上の数の札：いつ付くか・変わらないも�
     expect(assigned.data).toHaveLength(c.assigned);
   });
 
-  it("K474-API-013 答えの形は変わらない：1 件の鍵は K-92 の 12 個のまま・counts を付けても data の並びと次の分は同じ・counts の鍵は 5 つだけ（総数を返さない）", async () => {
+  it("K474-API-013 答えの形は変わらない：1 件の鍵は K-92 の 12 個のまま・counts を付けても data の並びと次の分は同じ・counts の鍵は 6 つだけ（総数を返さない）", async () => {
     const s = await scenario();
     at();
     const p = await listOk(f, s.w.me, "view=mine&limit=2");
-    // K-92 の 12 個に、段5 の K-560 がいつも付ける scope・K-1965 の due_soon と stuck・K-1966 の due_time を足した 16 個（K473-API-016 と同じ数え方）
-    expect(Object.keys(p.data[0]!)).toHaveLength(16);
+    // K-92 の 12 個に、段5 の K-560 がいつも付ける scope・K-1965 の due_soon と stuck・K-1966 の due_time・K-2044 の handed を足した 17 個（K473-API-016 と同じ数え方）
+    expect(Object.keys(p.data[0]!)).toHaveLength(17);
     expect(Object.keys(p.meta).sort()).toEqual(["counts", "next_cursor"]);
     expect(Object.keys(p.meta.counts!).sort()).toEqual(KEYS);
     const r = await list(f, s.w.me, "view=mine&limit=2");

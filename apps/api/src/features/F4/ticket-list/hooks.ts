@@ -1,12 +1,13 @@
 // チケットの一覧の口（K-92）：listTickets。読むだけ（口の中で書かない）。
 //   見える範囲は行の守り（tickets_read）の上で読み、口でも消したもの（deleted_at）と他の人の下書きを外す（2 重・D-128.158）。
-//   mine：担当者が自分（AI に任せているものも）か、自分が承認する（決めていない）もの（D-128.11・D-128.161）。all：見えるもの全部。
+//   mine：担当者が自分（AI に任せているものも）か、自分が承認する（決めていない）ものか、渡されて自分がまだ答えていないもの（D-128.11・D-203.1・条件は query.ts の MINE_SQL の 1 か所）。all：見えるもの全部。
+//   渡しの印（handed・K-2044）：渡されて自分がまだ答えていない行に { id: 渡しの id, from: { id, display_name } }。ほかの行は null。
 //   並び（sort・K-473）：付けなければ mine は期限の近い順（無いものは最後）→ 更新の新しい順 → id、all は更新の新しい順 → id。start_on は開始日、created_at は作った新しい順。
 //     due_on_desc（K-1592）は期限の新しい順（無いものは最後）→ 更新の新しい順 → id。ガントが上限に届かない分を完了で新しい期限から埋める読みが使う。
 //   並びの表 SORTS（query.ts）から order by と続きの条件を組む。次の分は keyset（読んでいる間に動いても重ならない・鍵は [view, sort, …並びの値, id]）。
 //   印は期限切れ（D-128.159）：日本時間の今日より前の期限で、段が完了でないもの。期限間近（due_soon）と詰まり（stuck）は会社の決めた日数で付く（K-1965）。総数は返さない（D-144.3）。
-//   数の札（K-474）：mine の 1 回目（cursor なし）だけ、答えの meta.counts（overdue・today・assigned・ai・approve）を同じ 1 文の中で数える（数だけの口は作らない・D-128.111）。
-//   数は自分に関わるものの全体（完了は数えない）で、q・scope_id・絞り込み・並び・limit では変わらない。「渡されたもの」は数えない（D-148.13）。
+//   数の札（K-474）：mine の 1 回目（cursor なし）だけ、答えの meta.counts（overdue・today・assigned・ai・approve・handed）を同じ 1 文の中で数える（数だけの口は作らない・D-128.111）。
+//   数は自分に関わるものの全体（完了は数えない）で、q・scope_id・絞り込み・並び・limit では変わらない。
 //   絞り込み（K-472・K-473）：欄ごとの表 FILTERS（query.ts）が where の条件と値を足す。全部 AND・値は $9 から。
 //   見せる欄（fields・K-473）：付けた欄だけ select と 1 件の鍵に足す（FIELDS）。
 //   scope（チケットを置いたグループ { id, name, code }・K-560）は fields に関わらずいつも付ける（fields=scope は付けても同じ鍵 1 つ）。
@@ -32,8 +33,10 @@ import {
   DELEGATED_SQL,
   encodeCursor,
   FILTERS,
+  HANDED_SQL,
   IS_FIRE,
   LOOKUP_CTES,
+  MINE_SQL,
   parseListQuery,
   SORTS,
   type Cursor,
@@ -68,6 +71,8 @@ interface ListRow {
   due_soon: number | null;
   /** 今の詰まり（K-1965・app.ticket_stuck）。詰まっていなければ null */
   stuck: { by: string; reason: string | null; days: number } | null;
+  /** 渡されて自分がまだ答えていない渡し（K-2044）。無ければ null */
+  handed: { id: string; from: { id: string; display_name: string } } | null;
   updated_at: Date;
   updated_key: string;
   parent_ticket_id: string | null;
@@ -85,8 +90,10 @@ interface ListRow {
   c_assigned?: number;
   c_ai?: number;
   c_approve?: number;
+  c_handed?: number;
 }
-type Counts = { overdue: number; today: number; assigned: number; ai: number; approve: number };
+type CountCols = "c_overdue" | "c_today" | "c_assigned" | "c_ai" | "c_approve" | "c_handed";
+type Counts = { overdue: number; today: number; assigned: number; ai: number; approve: number; handed: number };
 
 // $1 mine か・$2 今日（日本時間）・$3 題名の LIKE・$4 番号・$5 グループ・$6 鍵の並びの値（jsonb の配列）・$7 鍵の id・$8 読む件数（limit + 1）
 // 並び：既定の mine は索引 tickets_list_mine_idx（tenant_id, coalesce(due_on, infinity), updated_at desc, id）、all は tickets_list_all_idx と同じ式にする
@@ -121,8 +128,6 @@ const FIELDS: Readonly<Record<FieldKey, string>> = {
 /** fields のうち、いつも付ける scope を除いた物（同じ鍵を 2 つ選ばない） */
 const extraFields = (fields: readonly FieldKey[]): FieldKey[] => fields.filter((k) => k !== "scope");
 
-/** 自分に関わるもの（D-128.11・D-128.161）：担当者が自分か、自分が承認する決めていないもの。一覧（mine）と数の札が同じ物を使う（数だけ別に書かない） */
-const MINE_SQL = `(t.assignee_member_id = app.user_id() or ${APPROVING_SQL})`;
 /** 完了でない（K-472 の done=false と同じ・欄の表から読む） */
 const NOT_DONE = FILTERS.find((f) => f.name === "done")!.sql(false, () => "")!;
 /** 数の札の select（mine の 1 回目だけ一覧の文の CTE に入れる）。絞り込み・q・scope_id・cursor は入れない（札は絞り込みの入口） */
@@ -132,7 +137,8 @@ cnt as (
          (count(*) filter (where t.due_on = $2::date))::int as today,
          (count(*) filter (where t.assignee_member_id = app.user_id()))::int as assigned,
          (count(*) filter (where ${DELEGATED_SQL}))::int as ai,
-         (count(*) filter (where ${APPROVING_SQL}))::int as approve
+         (count(*) filter (where ${APPROVING_SQL}))::int as approve,
+         (count(*) filter (where ${HANDED_SQL}))::int as handed
     from tickets t
    where t.tenant_id = app.tenant_id()
      and t.deleted_at is null
@@ -140,7 +146,7 @@ cnt as (
      and ${MINE_SQL}
      and ${NOT_DONE}
 ),`;
-const COUNT_COLS = `,\n       c.overdue as c_overdue, c.today as c_today, c.assigned as c_assigned, c.ai as c_ai, c.approve as c_approve`;
+const COUNT_COLS = `,\n       c.overdue as c_overdue, c.today as c_today, c.assigned as c_assigned, c.ai as c_ai, c.approve as c_approve, c.handed as c_handed`;
 /** 数の札を付けるのは mine の 1 回目（cursor なし）だけ */
 const withCounts = (q: ListQuery): boolean => q.view === "mine" && q.cursor === null;
 
@@ -195,6 +201,8 @@ select p.id, p.number, p.title, k.id as kind_id, k.name as kind_name, k.color_ke
              and p.due_on - $2::date between 0 and (select (app.workspace_signals() ->> 'due_soon_days')::int)
             then p.due_on - $2::date end as due_soon,
        app.ticket_stuck(p.id) as stuck,
+       (select jsonb_build_object('id', h.handover_id, 'from', jsonb_build_object('id', h.from_member_id, 'display_name', h.from_name))
+          from handed_rows h where h.ticket_id = p.id) as handed,
        p.updated_at, to_json(p.updated_at) #>> '{}' as updated_key, p.parent_ticket_id,
        (select count(*)::int from (
           with recursive up(id, parent_id, n) as (
@@ -310,7 +318,7 @@ const build = (q: ListQuery, today: string): { text: string; values: unknown[] }
 };
 
 /** 木の 1 本目の 1 行（counts の文は、木が空でも id が null の行を 1 行返す） */
-type BoneRow = Pick<ListRow, "c_overdue" | "c_today" | "c_assigned" | "c_ai" | "c_approve"> & {
+type BoneRow = Pick<ListRow, CountCols> & {
   id: string | null;
   parent_id: string | null;
   context: boolean;
@@ -352,6 +360,7 @@ const toItem = (r: ListRow, fields: readonly FieldKey[], withCustom: boolean) =>
   overdue: r.overdue,
   due_soon: r.due_soon,
   stuck: r.stuck,
+  handed: r.handed ?? null,
   updated_at: r.updated_at.toISOString(),
   parent_ticket_id: r.parent_ticket_id,
   depth: r.depth,
@@ -361,11 +370,16 @@ const toItem = (r: ListRow, fields: readonly FieldKey[], withCustom: boolean) =>
 });
 
 /** 数の札（数の行は ::int で整数）。数の行が無いのは起きない（集計は常に 1 行）が、無ければ 0 にせず落とす */
-function countsOf(
-  r: Partial<Pick<ListRow, "c_overdue" | "c_today" | "c_assigned" | "c_ai" | "c_approve">> | undefined,
-): Counts {
+function countsOf(r: Partial<Pick<ListRow, CountCols>> | undefined): Counts {
   if (r?.c_overdue === undefined) throw new Error("数の札の行が返らなかった");
-  return { overdue: r.c_overdue, today: r.c_today!, assigned: r.c_assigned!, ai: r.c_ai!, approve: r.c_approve! };
+  return {
+    overdue: r.c_overdue,
+    today: r.c_today!,
+    assigned: r.c_assigned!,
+    ai: r.c_ai!,
+    approve: r.c_approve!,
+    handed: r.c_handed!,
+  };
 }
 
 const treeFields = (r: TreeRow) => ({
