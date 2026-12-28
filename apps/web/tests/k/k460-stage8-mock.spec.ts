@@ -60,6 +60,8 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-1610": ["f7-search-excerpt"],
   // v1.0.7 K-1614：言葉の一致だけで探した時の 1 行（探すの結果・1 個。指摘の決め 2026-12-24：K-1610 と同じ形で状態を足す）
   "K-1614": ["f7-search-lexical"],
+  // v1.0.7 K-1954：人が止めた後の白い箱の［自分で直す］（担当者が押せる形・1 個）
+  "K-1954": ["f7-stop-by-hand"],
 };
 const ALL = Object.values(LEAVES).flat();
 const OWNER = new Map(Object.entries(LEAVES).flatMap(([k, ids]) => ids.map((id) => [id, k] as const)));
@@ -104,12 +106,12 @@ const runPy = (args: string[]) =>
 
 // ---- ファイルの突き合わせ（ブラウザ不要） ----
 
-test("K460-MK-001 モックの状態は 46 個で、画面の葉 15 本（K-466 1・K-467 6・K-471 6・K-478 8・K-479 3・K-480 1・K-481 3・K-482 4・K-484 2・K-486 4・K-590 4・K-1592 1・K-1594 1・K-1610 1・K-1614 1）が持つ状態の和とちょうど同じ（余りも欠けも重なりも 0）", () => {
+test("K460-MK-001 モックの状態は 47 個で、画面の葉 16 本（K-466 1・K-467 6・K-471 6・K-478 8・K-479 3・K-480 1・K-481 3・K-482 4・K-484 2・K-486 4・K-590 4・K-1592 1・K-1594 1・K-1610 1・K-1614 1・K-1954 1）が持つ状態の和とちょうど同じ（余りも欠けも重なりも 0）", () => {
   const ids = mockEntries().map((e) => e.id);
-  expect(ids.length).toBe(46);
+  expect(ids.length).toBe(47);
   expect(new Set(ids).size, "同じ id が 2 つある").toBe(ids.length);
   expect([...ids].sort()).toEqual([...ALL].sort());
-  expect(ALL.length).toBe(46);
+  expect(ALL.length).toBe(47);
 });
 
 test("K460-MK-002 各状態の持ち主は画面の葉（口の葉・試験の葉を指さない）・leaf の欄と ticket の欄が同じ字・screen は shell か tickets", () => {
@@ -400,19 +402,19 @@ test("K460-NT-001 お知らせに押せるボタン：components/k/notice.tsx �
 
 // ---- モックの置き場（実 Chrome） ----
 
-test("K460-UI-001 索引 /dev/mock/f7 に 46 のリンク（/dev/mock/f7/<状態>）。「この状態はありません」が無い", async ({
+test("K460-UI-001 索引 /dev/mock/f7 に 47 のリンク（/dev/mock/f7/<状態>）。「この状態はありません」が無い", async ({
   page,
 }) => {
   await guard(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   expect((await page.goto("/dev/mock/f7"))?.status()).toBe(200);
   const links = page.locator('a[href^="/dev/mock/f7/"]');
-  await expect(links).toHaveCount(46);
+  await expect(links).toHaveCount(47);
   const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect([...hrefs].sort()).toEqual(ALL.map((id) => `/dev/mock/f7/${id}`).sort());
 });
 
-/** 46 の状態を前半 21・後半 25 に分けて開く（1 つの試験に 46 を詰めると、台が混んだときに上限の 240 秒に足りなくなる） */
+/** 47 の状態を前半 21・後半 26 に分けて開く（1 つの試験に 47 を詰めると、台が混んだときに上限の 240 秒に足りなくなる） */
 const FIRST = ALL.slice(0, 21);
 const SECOND = ALL.slice(21);
 
@@ -435,7 +437,7 @@ test("K460-UI-002 幅 375（前半 21 の状態）：200 で開き、「この�
   test.setTimeout(240_000);
   await statesAt(page, FIRST, 375);
 });
-test("K460-UI-009 幅 375（後半 25 の状態）：200 で開き、「この状態はありません」が無く、横のはみ出し 0", async ({
+test("K460-UI-009 幅 375（後半 26 の状態）：200 で開き、「この状態はありません」が無く、横のはみ出し 0", async ({
   page,
 }) => {
   test.setTimeout(240_000);
@@ -447,7 +449,7 @@ test("K460-UI-003 幅 768（前半 21 の状態）：200 で開き、「この�
   test.setTimeout(240_000);
   await statesAt(page, FIRST, 768);
 });
-test("K460-UI-010 幅 768（後半 25 の状態）：200 で開き、「この状態はありません」が無く、横のはみ出し 0", async ({
+test("K460-UI-010 幅 768（後半 26 の状態）：200 で開き、「この状態はありません」が無く、横のはみ出し 0", async ({
   page,
 }) => {
   test.setTimeout(240_000);
@@ -459,7 +461,7 @@ test("K460-UI-004 幅 1440（前半 21 の状態）：200 で開き、「この�
   test.setTimeout(240_000);
   await statesAt(page, FIRST, 1440);
 });
-test("K460-UI-011 幅 1440（後半 25 の状態）：200 で開き、「この状態はありません」が無く、横のはみ出し 0", async ({
+test("K460-UI-011 幅 1440（後半 26 の状態）：200 で開き、「この状態はありません」が無く、横のはみ出し 0", async ({
   page,
 }) => {
   test.setTimeout(240_000);
@@ -486,7 +488,7 @@ test("K460-UI-005 描き直し（前半 21 の状態）：pageerror と hydratio
   const errors = await errorsOf(page, FIRST);
   expect(errors, errors.join("\n")).toEqual([]);
 });
-test("K460-UI-012 描き直し（後半 25 の状態）：pageerror と hydration のお知らせが 0", async ({ page }) => {
+test("K460-UI-012 描き直し（後半 26 の状態）：pageerror と hydration のお知らせが 0", async ({ page }) => {
   test.setTimeout(240_000);
   const errors = await errorsOf(page, SECOND);
   expect(errors, errors.join("\n")).toEqual([]);

@@ -42,7 +42,7 @@ interface Assignee {
   id: string | null;
   name: string;
 }
-function assigneeOf(detail: SlotTicket["detail"]): Assignee {
+export function assigneeOf(detail: SlotTicket["detail"]): Assignee {
   const a = detail["assignee"];
   if (!a || typeof a !== "object") return { id: null, name: "" };
   const o = a as { id?: unknown; display_name?: unknown };
