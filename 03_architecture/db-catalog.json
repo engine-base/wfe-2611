@@ -812,6 +812,14 @@
   "company_model_templates": {
    "class": "internal",
    "why": "会社の定義の写し（テンプレ・app スキーマ・アプリの役は直に触れない）。関数 app.company_model_template_save が書き、app.company_model_read を口 getCompanyModel が読む（K-2020）"
+  },
+  "knowledge_uploads": {
+   "class": "internal",
+   "why": "アップロードしたファイル 1 つ（1 回だけの印のハッシュ・出来た下書き・PC の仕事・読んだ状態）。書くのは app の関数だけ。口 uploadKnowledgeFile と上げ終わりの受け口が書き、getKnowledgePage の upload として出る（K-2034）"
+  },
+  "knowledge_upload_settings": {
+   "class": "internal",
+   "why": "アップロードの大きさ・同時の数・断る拡張子（全体の既定と会社の行）。関数 app.knowledge_upload_rules が読み、口 getKnowledgeUploadRules の答えになる（K-2034）"
   }
  }
 }
