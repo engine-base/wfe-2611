@@ -30,7 +30,7 @@ function CreateHost({ n }: { n: number }) {
             <h1>チケットを作る</h1>
           </header>
           <section className="k-f4d-box" aria-label="項目の表">
-            <SpecsItem mode="create" lines={lines} onChange={setLines} />
+            <SpecsItem mode="create" lines={lines} onChange={setLines} onAskAi={() => undefined} />
           </section>
           <output aria-label="送る値">{JSON.stringify({ specs: lines })}</output>
         </form>

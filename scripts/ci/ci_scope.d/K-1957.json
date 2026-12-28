@@ -1,0 +1,22 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/api/src/hooks/workspace-signals.ts",
+    "apps/api/src/features/F10/workspace/signals.ts",
+    "packages/db/migrations/20261228060000_workspace_signals.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/workspace-signals.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F10/workspace-signals.test.ts"
+   ],
+   "readers": [
+    "apps/api/test/generated/patch_workspace_signals.test.ts"
+   ]
+  }
+ ]
+}

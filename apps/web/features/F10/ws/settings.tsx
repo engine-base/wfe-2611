@@ -28,8 +28,11 @@ import {
   nameProblem,
   type PermKey,
   type PermValue,
+  type SignalKey,
+  type Signals,
   type WhoRow,
 } from "./settings-shape";
+import { SignalsCard } from "./settings-signals";
 import "./ws.css";
 
 const inert = { "aria-disabled": true, tabIndex: -1, title: "まだ使えません" } as const;
@@ -222,6 +225,13 @@ export interface SettingsPageProps {
   permBusy?: boolean;
   /** 誰ができるかの区画の上の赤い箱 */
   permNotice?: ReactNode;
+  /** 印を出す日数（無ければ下絵の値・K-1957） */
+  signals?: Signals;
+  /** 日数を選び直した（今の値なら呼ばない） */
+  onSignal?: (key: SignalKey, days: number) => void;
+  signalBusy?: boolean;
+  /** 日数の区画の上の赤い箱 */
+  signalNotice?: ReactNode;
   /** 名前の欄を離れた・Enter（打った字のまま渡す） */
   onName?: (text: string) => void;
   /** 名前の欄の下の誤り（口の断り・保存の失敗） */
@@ -282,6 +292,10 @@ export function SettingsPage({
   onPerm,
   permBusy = false,
   permNotice,
+  signals,
+  onSignal,
+  signalBusy = false,
+  signalNotice,
   onName,
   nameError,
   logoUrl,
@@ -363,6 +377,7 @@ export function SettingsPage({
         ))}
         <SettingNote>{fixedNote}</SettingNote>
       </SettingCard>
+      <SignalsCard signals={signals} disabled={readOnly || signalBusy} onPick={onSignal} notice={signalNotice} />
       <SettingCard title="ワークスペースを消す" labelledBy="ws-del">
         <SettingRow
           name="ワークスペースを消す"

@@ -87,6 +87,8 @@ export interface Dev {
   verified_at?: string | null;
   protocol?: number | null;
   probe?: Probe | null;
+  /** いつも使う PC（K-1959）。鍵が無いのは前の答え（札は出ない） */
+  always_use?: boolean;
 }
 export const dev = (id: string, label: string, o: Partial<Dev> = {}): Dev => ({
   id,
@@ -305,7 +307,8 @@ export async function open(page: Page, width = 1440, height = 1000) {
 export const dialog = (page: Page) => page.locator(".k-dialog");
 export const step = (page: Page, n: number) => dialog(page).locator(".k-steps > li").nth(n);
 export const row = (page: Page, name = MAC) => page.locator(`${BODY} .k-pc-row`, { hasText: name });
-export const pill = (page: Page, name = MAC) => row(page, name).locator(".k-pc-name > .k-pc-pill:not(.k-pc-pill-off)");
+export const pill = (page: Page, name = MAC) =>
+  row(page, name).locator(".k-pc-name > .k-pc-pill:not([data-always-use])");
 export const card = (page: Page) => page.locator(`${BODY} .k-pc-this`);
 export const steps = (scope: ReturnType<Page["locator"]>, label = "1 往復の確かめ") =>
   scope.locator(`ol[aria-label="${label}"]`);

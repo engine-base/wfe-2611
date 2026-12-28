@@ -7,7 +7,7 @@ REQUIRED_INPUTS = {
 NO_REQUIRED_INPUTS = {}
 PATH_PATTERNS = {}
 VALUE_RANGES = {
-    "createTicketLink": {"kind": {"enum": ["related", "derived_from"]}},
+    "createTicketLink": {"kind": {"enum": ["related", "derived_from", "follows"]}},
 }
 UNEXPRESSIBLE_422 = {}
 AGENT_ANSWERS = {}

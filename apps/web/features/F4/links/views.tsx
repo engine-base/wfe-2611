@@ -1,6 +1,6 @@
 "use client";
 // 子チケット・つながりの見た目（段 5・K-452・キャンバス TdLink。枝 c/段5 の下絵・部品先行）。口とはまだつながず、値と押したときの関数を props で受けて描くだけ。
-//   代表に聞くことのおすすめ：つながりは「関連」「派生元」の 2 つだけ（絵の提案文「これが終わったら始める」は使わない）。
+//   つながりは「関連」「派生元」「先にやる（続く）」。「続く」は期限を動かすときに一緒に動かせる（K-1967）。作る面で足せるのは関連と派生元だけ。
 //   子チケットは「子チケットを作る」から（親の担当・期限を写せる）。つながりは今あるチケットを探して足す／外す（チケットは消えない）。
 import type { ChangeEvent, ReactNode, Ref } from "react";
 import { Badge, Button, ColorTag, Confirm, Dialog, Radio, Tabs, TextField, type ColorKey } from "@/components/k";
@@ -24,25 +24,34 @@ export interface TicketRef {
   /** 題名も行き先にする（台帳の 1 件の区画・K-2019）。無ければ番号だけがリンク */
   titleInLink?: boolean;
 }
-/** つながりの種類：derived＝自分から見て「派生元」（自分はそこから生まれた）／source＝「派生先」（相手が自分から生まれた）／related＝「関連」 */
-export type LinkKind = "derived" | "source" | "related";
+/** つながりの種類：derived＝自分から見て「派生元」（自分はそこから生まれた）／source＝「派生先」（相手が自分から生まれた）／related＝「関連」
+ *  after＝「先にやる」（自分は相手のあとに続く）／before＝「あとに続く」（相手が自分のあとに続く） */
+export type LinkKind = "derived" | "source" | "after" | "before" | "related";
 export interface LinkRow extends TicketRef {
   id: string;
   kind: LinkKind;
   /** 外せる（口の答えの can_remove）。false なら「外す」を出さない。無ければ外せる */
   canRemove?: boolean;
 }
-/** 小窓で足せる種類（派生先は相手の側から足すので、ここには出ない） */
-export type AddLinkKind = "related" | "derived";
+/** 小窓で足せる種類（派生先・あとに続くは相手の側から足すので、ここには出ない） */
+export type AddLinkKind = "related" | "derived" | "after";
 
 export const LINK_KIND_LABEL: Record<LinkKind, string> = {
   derived: "派生元",
   source: "派生先",
+  after: "先にやる",
+  before: "あとに続く",
   related: "関連",
 };
 const LINK_KIND_HELP: Record<AddLinkKind, string> = {
   related: "つながりがあるだけ。順番は決めない",
   derived: "このチケットは、選んだチケットから生まれた",
+  after: "選んだチケットが終わってから進む。期限を動かすとき、一緒に動かせる",
+};
+/** 小窓に出す種類の並び（作る口の links は関連と派生元だけを受ける） */
+const ADD_KINDS: Record<"detail" | "create", readonly AddLinkKind[]> = {
+  detail: ["related", "derived", "after"],
+  create: ["related", "derived"],
 };
 /** 見えない相手の字 */
 export const HIDDEN_TICKET = "見えないチケット";
@@ -107,7 +116,7 @@ export interface LinksSectionProps {
   readOnly?: boolean;
 }
 
-const KIND_ORDER: readonly LinkKind[] = ["derived", "source", "related"];
+const KIND_ORDER: readonly LinkKind[] = ["derived", "source", "after", "before", "related"];
 
 /** 詳細の「子チケット・つながり」のカード（外側のクラスは詳細のカードのまま） */
 export function LinksSection({
@@ -304,7 +313,7 @@ function LinkPanel({ p }: { p: LinkAddDialogProps }) {
                   <small>{k.help}</small>
                 </Radio>
               ))
-            : (["related", "derived"] as const).map((k) => (
+            : ADD_KINDS[p.mode ?? "detail"].map((k) => (
                 <Radio
                   key={k}
                   size="sm"

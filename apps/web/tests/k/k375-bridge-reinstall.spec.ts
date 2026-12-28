@@ -71,6 +71,8 @@ interface Dev {
   health_at: string | null;
   browser?: "chrome" | "dedicated" | "off";
   revoke_reason: null;
+  /** いつも使う PC（K-1959） */
+  always_use?: boolean;
 }
 /** モックの行と同じ補足の字になる値（11/02 につないだ ・ Kaname の常駐アプリ v0.8.1） */
 const dev = (id: string, label: string, o: Partial<Dev> = {}): Dev => ({
@@ -434,7 +436,8 @@ for (const [id, c] of Object.entries(DRIVE)) {
               Object.defineProperty(navigator, "maxTouchPoints", { get: () => 5 });
             }, IPHONE_UA);
           }
-          const m = await mockApi(page, [dev(D1, MAC), mini()]);
+          // 下絵の 1 行目は「いつも使う」の札つき（口は always_use で返す・K-1959）
+          const m = await mockApi(page, [dev(D1, MAC, { always_use: true }), mini()]);
           m.download = c.download ?? null;
           await open(page, w, w === 375 ? 812 : 900);
           if (c.act) await c.act(page);

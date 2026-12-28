@@ -1,0 +1,12 @@
+{
+ "ops": {
+  "updateTicket": {
+   "covers": {
+    "test_patch_tickets_id_conflict_24": {
+     "file": "apps/api/test/features/F7/due-follow.test.ts",
+     "mark": "K1967-API-004"
+    }
+   }
+  }
+ }
+}

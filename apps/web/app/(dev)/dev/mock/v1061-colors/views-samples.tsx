@@ -143,6 +143,8 @@ function OverviewColors() {
           { name: "10 月の締め", percent: 100, end: "10/31 終了", color: "violet" },
           { name: "保守契約の更新", percent: 40, end: "01/15 まで ・ 残り 9 件", color: "sage" },
         ]}
+        remaining={null}
+        classes={null}
       />
       <section aria-label="自分の行（スマホ）">
         <h2>自分の行（スマホ）</h2>

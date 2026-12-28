@@ -141,13 +141,15 @@ const hhmm = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
-/** 使用量（D-104.16）：5 時間の枠が 80% を超えたら案内、100% なら「戻るまで動けません」 */
+/** 使用量（D-104.16）：枠が本人の決めた割合（K-1959・near_at。null＝知らせない・無ければ 80%）を超えたら案内、100% なら「戻るまで動けません」 */
 export const USAGE_NEAR = 0.8;
+const isNear = (x: { utilization: number; near_at?: number | null }): boolean =>
+  x.near_at !== null && x.utilization >= (x.near_at ?? USAGE_NEAR);
 export function UsageLine({ usage }: { usage: Usage | undefined }) {
   const w = usage?.five_hour;
   const week = usage?.week;
   const hit = [w, week].find((x) => x && x.utilization >= 1);
-  const near = !hit ? [w, week].find((x) => x && x.utilization >= USAGE_NEAR) : undefined;
+  const near = !hit ? [w, week].find((x) => x && isNear(x)) : undefined;
   const which = (x: typeof w) => (x === week ? "週" : "5 時間");
   if (hit)
     return (

@@ -122,8 +122,8 @@ class StagingSpecsFollowScreens(unittest.TestCase):
             self.assertIn("const PC_SEC = 'section[aria-labelledby=\"pc-list-title\"]';", text, f"{spec.name}：PC の行は「つないでいる PC」の区画の中で探す")
             self.assertRegex(text, r"const pcRow = \(page: Page, label: string\) => page\.locator\(`\$\{PC_SEC\} \.k-pc-row`, \{ hasText: label \}\);",
                              f"{spec.name}：行は PC の名前で 1 つに絞る")
-            self.assertRegex(text, r'pcRow\(page, label\)\.locator\("\.k-pc-pill:not\(\.k-pc-pill-off\)"\)',
-                             f"{spec.name}：札は「いつも使う」の押せない札を外して読む")
+            self.assertRegex(text, r'pcRow\(page, label\)\.locator\("\.k-pc-pill:not\(\[data-always-use\]\)"\)',
+                             f"{spec.name}：札は「いつも使う」の札を外して読む")
             self.assertRegex(text, r'toHaveAttribute\("data-state", "live", \{\s*timeout: LIMIT\.firstView,?\s*\}\)',
                              f"{spec.name}：最初の知らせから行の state が live になるのを 30 秒まで待つ")
 
@@ -193,7 +193,7 @@ class StagingSpecsFollowScreens(unittest.TestCase):
         self.assertIn('aria-labelledby="pc-list-title"', cards, "「つないでいる PC」の区画")
         self.assertRegex(cards, r'<li className="k-pc-row" data-state=\{d\.state\}', "行の state は data-state")
         self.assertRegex(cards, r'className="k-pc-pill" data-tone=\{p\.tone\}>\s*\{p\.text\}', "行の札は k-pc-pill に pillOf の字")
-        self.assertIn('className="k-pc-pill k-pc-pill-off"', cards, "「いつも使う」の押せない札は k-pc-pill-off を持つ")
+        self.assertIn('className="k-pc-pill" data-tone="neutral" data-always-use>', cards, "「いつも使う」の札は印 data-always-use を持つ（K-1959 で本当の値の札になり、押せない形 k-pc-pill-off をやめた）")
         self.assertRegex(hook, r'freshUsable === "ready"', "小窓が自分で閉じるのは新しい行が ready になったとき")
         self.assertRegex(hook, r'dialogOpen && where === "web"\s*\?\s*\(devices \?\? \[\]\)\.filter\(\(d\) => openIds\.current\.has\(d\.id\) \|\| usableOf\(d\) === null\)',
                          "小窓が開いている間は、後から出た行（usable の在る答え）を一覧に並べない（試験が一覧の行を小窓の後で見る訳）")

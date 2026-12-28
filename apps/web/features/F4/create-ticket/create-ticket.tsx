@@ -94,7 +94,7 @@ import { DraftsButton } from "./drafts-button";
 import { NotifyPicker } from "./notify-picker";
 import { CreateTalkFrame, type ApplyProposal } from "@/features/F5/room/create-talk-aside";
 import { draftOf, type DraftKey, type DraftNow } from "@/features/F5/room/draft-words";
-import { useDraftTalk } from "@/features/F5/room/use-draft-talk";
+import { askInDraftTalk, useDraftTalk } from "@/features/F5/room/use-draft-talk";
 import { useCreateRepeat } from "@/features/F4/repeat/create-repeat";
 
 export interface KindChoice {
@@ -775,7 +775,12 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
             <section className="k-detail-specs" aria-labelledby={SPECS_HEAD_ID}>
               <h2 id={SPECS_HEAD_ID}>確認項目</h2>
               <FieldMark applied={applied.checks} now={markKey(nowDraft, "checks")} />
-              <SpecsItem mode="create" lines={d.specs ?? []} onChange={(specs) => set({ specs })} />
+              <SpecsItem
+                mode="create"
+                lines={d.specs ?? []}
+                onChange={(specs) => set({ specs })}
+                onAskAi={(ask) => askInDraftTalk(talk, ask)}
+              />
             </section>
             <div className="k-f4d-links">
               <LinksSlot value={d.links ?? []} onChange={(links) => set({ links })} busy={busy} title={d.title ?? ""} />

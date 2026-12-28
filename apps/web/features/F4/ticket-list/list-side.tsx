@@ -1,9 +1,10 @@
 // 一覧の画面の右の列（K-251）。幅 340 まで・1023 以下は本文の下（ticket-list.css）。
-//   はじめて（0 件・キャンバス OnHome）：はじめにやること（K-250 の口・D-145.10〜.15）と いつでもできること（押せない・ひな形の行は字だけで値は空）。
+//   はじめて（0 件・キャンバス OnHome）：はじめにやること（K-250 の口・D-145.10〜.15）と いつでもできること（今ある画面へのリンク・K-1968。ひな形の行は字だけで値は空）。
+//     メンバーとチケットの設定は、開ける役（ワークスペースの管理が出る役）にだけ出す
 //     はじめにやること：数は「済みか飛ばした数 ／ 使える項目の数」。使えない項目（パスキー）はグレーで押せず ✓ を出さない（D-145.11）。
 //     まだの項目は口の href へのリンク（PC は「つなぐ」・ログイン情報は「預ける」）、任意の項目は横に「あとで」（飛ばす・D-145.13・D-145.14）。
 //     「いまは閉じる」で箱を閉じる。閉じた・全部済んだ・読めないときは箱を出さない
-//   チケットが在る（キャンバス Main）：自分の承認を待っているもの（承認待ちの口の番号と題名）・〈名前〉のAI のいま・最近のお知らせ（見出しだけで中身は空）。
+//   チケットが在る（キャンバス Main）：自分の承認を待っているもの（承認待ちの口の番号と題名）・〈名前〉のAI のいま・最近のお知らせ（見出しだけで中身は空）。「すべて」は承認待ち・「分身の部屋へ」は分身の部屋へのリンク（K-1968）。
 //     表示設定の「右に出すもの」で外した区画は描かない（自分だけ・このブラウザに覚える・features/F7/overview/use-mine-view.ts・K-478）
 import { errorText, PAGE_ERROR } from "@/components/k/error-of";
 import { useMineView, type SideKey } from "@/features/F7/overview/use-mine-view";
@@ -93,21 +94,26 @@ function SetupBox({ setup }: { setup: SetupTasks }) {
   );
 }
 
-const ANYTIME = ["メンバーを招く", "ナレッジのページを書く", "チケットの形を自社に合わせる"] as const;
+/** いつでもできること。admin の物は、その画面を開ける役にだけ出す */
+const ANYTIME = [
+  { label: "メンバーを招く", href: "/members", admin: true },
+  { label: "ナレッジのページを書く", href: "/knowledge", admin: false },
+  { label: "チケットの形を自社に合わせる", href: "/workspace/ticket-settings", admin: true },
+] as const;
 
-function Anytime() {
+function Anytime({ admin }: { admin: boolean }) {
   return (
     <section className="k-list-anytime" aria-labelledby="k-list-anytime-title">
       <h2 id="k-list-anytime-title" className="k-list-anytime-title">
         いつでもできること
       </h2>
       <p>
-        {ANYTIME.map((t, i) => (
-          <span key={t}>
+        {ANYTIME.filter((t) => admin || !t.admin).map((t, i) => (
+          <span key={t.href}>
             {i ? " ・ " : null}
-            <span className="k-list-off" aria-disabled="true" title={`${t}（準備中）`}>
-              {t}
-            </span>
+            <a className="k-list-text-btn" href={t.href}>
+              {t.label}
+            </a>
           </span>
         ))}
       </p>
@@ -124,23 +130,24 @@ function Anytime() {
   );
 }
 
-export function FirstSide({ setup }: { setup: SetupTasks }) {
+/** admin：ワークスペースの管理を開ける役（owner・admin）か。渡さないとき（下絵）は開ける形 */
+export function FirstSide({ setup, admin = true }: { setup: SetupTasks; admin?: boolean }) {
   return (
     <aside className="k-list-side" aria-label="はじめての案内">
       {setup.show ? <SetupBox setup={setup} /> : null}
-      <Anytime />
+      <Anytime admin={admin} />
     </aside>
   );
 }
 
-function BoxHead({ id, title, more }: { id: string; title: string; more?: string }) {
+function BoxHead({ id, title, more }: { id: string; title: string; more?: { label: string; href: string } }) {
   return (
     <h2 id={id} className="k-list-box-title">
       {title}
       {more ? (
-        <span className="k-list-off k-list-box-more" aria-disabled="true" title={`${more}（準備中）`}>
-          {more}
-        </span>
+        <a className="k-list-box-more" href={more.href}>
+          {more.label}
+        </a>
       ) : null}
     </h2>
   );
@@ -186,14 +193,18 @@ export function MainSide({ name, approvals, hidden }: MainSideProps) {
     <aside className="k-list-side" aria-label="自分に関わるものの右の列">
       {off.has("approvals") ? null : (
         <section className="k-list-box" aria-labelledby="k-list-ap-title">
-          <BoxHead id="k-list-ap-title" title="自分の承認を待っているもの" more="すべて" />
+          <BoxHead
+            id="k-list-ap-title"
+            title="自分の承認を待っているもの"
+            more={{ label: "すべて", href: "/approvals" }}
+          />
           <ApprovalRows approvals={approvals} />
         </section>
       )}
       {/* AI のいま・最近のお知らせは、読む口ができるまで見出しだけ（中身は空・D-144.3） */}
       {off.has("ai-now") ? null : (
         <section className="k-list-box" aria-label={ai}>
-          <BoxHead id="k-list-ai-title" title={ai} more="分身の部屋へ" />
+          <BoxHead id="k-list-ai-title" title={ai} more={{ label: "分身の部屋へ", href: "/ai" }} />
         </section>
       )}
       {off.has("notices") ? null : (

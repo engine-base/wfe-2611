@@ -3,6 +3,7 @@
 //   本番では段 5 の葉が本物のデータと動きをつなぐ。色・字・余白は doc.css（正本のトークンだけ）
 import type { ReactNode } from "react";
 import { Button, Checkbox, ColorTag, Select, TextArea, TextField } from "@/components/k";
+import { SpecActButtons } from "./spec-act-buttons";
 import { ParentEntry } from "@/features/F4/parent/views";
 import { NotifyPicker } from "@/features/F4/create-ticket/notify-picker";
 import { BAR_GROUPS } from "./bar-tools";
@@ -330,12 +331,7 @@ export function SpecsItem({ lines, compact = false }: { lines: readonly SpecLine
         </ul>
       )}
       <div className="k-f4d-spec-acts">
-        <Button variant="outlined" size="sm">
-          ＋ 確認項目を足す
-        </Button>
-        <Button variant="outlined" size="sm" aria-disabled="true" tabIndex={-1} title="まだ使えません">
-          AI の案を出す
-        </Button>
+        <SpecActButtons />
       </div>
     </div>
   );

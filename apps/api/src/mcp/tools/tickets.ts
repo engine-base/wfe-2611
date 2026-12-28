@@ -403,7 +403,10 @@ const LINK_CREATE_INPUT = schema(
   {
     ticket_id: id("つなぐ元のチケット"),
     other_ticket_id: id("つなぐ相手のチケット"),
-    kind: oneOf(["related", "derived_from"], "related＝関連・derived_from＝ここから生まれた"),
+    kind: oneOf(
+      ["related", "derived_from", "follows"],
+      "related＝関連・derived_from＝ここから生まれた・follows＝つなぐ相手が終わってから進む（あとに続く）",
+    ),
   },
   ["ticket_id", "other_ticket_id", "kind"],
 );

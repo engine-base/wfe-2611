@@ -47,7 +47,7 @@ test("K1444-MK-001 ファイル：condition-builder.tsx と view-settings.tsx �
   expect(SRC("features/F7/saved/saved.css")).not.toMatch(/select\.k-f7-saved-pick/);
 });
 
-test("K1444-UI-001 条件の行の 項目：KSelect の引き金（.k-kselect-trigger・combobox「項目」）で「項目を選ぶ」。開くと 担当者・状態・種別・期限・分類 の 5 つで、分類は押せない項目（aria-disabled=true）", async ({
+test("K1444-UI-001 条件の行の 項目：KSelect の引き金（.k-kselect-trigger・combobox「項目」）で「項目を選ぶ」。開くと 担当者・状態・種別・期限 の 4 つ（押せない「分類」は K-1958 で消した）", async ({
   page,
 }) => {
   await openBuilder(page);
@@ -55,8 +55,7 @@ test("K1444-UI-001 条件の行の 項目：KSelect の引き金（.k-kselect-tr
   await expect(f).toHaveClass(/\bk-kselect-trigger\b/);
   await expect(f).toHaveText("項目を選ぶ");
   await f.click();
-  await expect(kList(page).getByRole("option")).toHaveText(["担当者", "状態", "種別", "期限", "分類"]);
-  await expect(kList(page).getByRole("option", { name: "分類", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await expect(kList(page).getByRole("option")).toHaveText(["担当者", "状態", "種別", "期限"]);
   await page.keyboard.press("Escape");
   await expect(kList(page)).toBeHidden();
 });

@@ -52,6 +52,7 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.post("/api/v1/me/two-factor/confirm", op(deps, "confirmTwoFactor"));
   app.post("/api/v1/me/two-factor/enable", op(deps, "startTwoFactor"));
   app.get("/api/v1/me/usage", op(deps, "getMyUsage"));
+  app.patch("/api/v1/me/usage", op(deps, "updateMyUsage"));
   app.post("/api/v1/me/workspaces", op(deps, "createMyWorkspace"));
   app.delete("/api/v1/me/workspaces/:id", op(deps, "leaveWorkspace"));
   app.post("/api/v1/me/workspaces/:id/switch", op(deps, "switchWorkspace"));

@@ -1,6 +1,6 @@
 "use client";
 // 期限を変える小窓の状態と口の呼び出し（K-484・D-151.11）。K-481（カレンダー）・K-482（ガント）も同じ呼び方を使う。
-//   送るのは契約の updateTicket の期限の組 { due_on, due_reason, expected_due_on }（K-483）。成功の答えの中身は使わず、getTicket を読み直す。
+//   送るのは契約の updateTicket の期限の組 { due_on, due_reason, expected_due_on }（K-483）と、時刻を変えたときだけ due_time（K-1966）。成功の答えの中身は使わず、getTicket を読み直す。
 //   確かめは手元でも先にする（口と 2 層）：理由（NFKC と前後の空白の後で空・200 字超え）・過去日・今の期限と同じ日。
 //   断りの置き場（D-148.31・D-148.32）：理由の誤り＝理由の欄の下／日付に関わる断り＝格子の下／口が断った＝小窓の上の赤い箱。どれも書いた中身は消さない
 import { useCallback, useState } from "react";
@@ -24,9 +24,7 @@ import type { DuePopoverProps } from "./due-popover";
 const DATE_CODES = new Set(["E-VAL-012", "E-VAL-028", "E-DUE-005", "E-DUE-006"]);
 /** 断られた直後に getTicket を読み直す番号（開き直すと今の期限が出る） */
 const RELOAD_CODES = new Set(["E-DUE-007", "E-DUE-008"]);
-/** 時刻は日付だけの期限なので読むだけ（送らない・D-145.9） */
-const TIME = "18:00";
-/** 今の期限と同じ日の「〇〇 にする」の訳 */
+/** 今の期限と同じ日・同じ時刻の「〇〇 にする」の訳 */
 const SAME_DAY = "いまの期限と同じです";
 /** 期限が無いときの「期限をなくす」の訳 */
 const NO_DUE = "期限がありません";
@@ -37,6 +35,8 @@ export interface DueTarget {
   id: string;
   /** 今の期限（YYYY-MM-DD か null） */
   due: string | null;
+  /** 今の期限の時刻（HH:MM か null・K-1966） */
+  time?: string | null | undefined;
   /** 承認する人の名前（無ければ空） */
   approver: string;
   reload: () => Promise<void>;
@@ -46,15 +46,17 @@ interface Draft {
   expected: string | null;
   picked: string;
   month: MonthView;
+  /** 選んでいる時刻（空なら時刻なし） */
+  time: string;
   reason: string;
   reasonError?: string | undefined;
   dateError?: string | undefined;
   notice?: string | undefined;
 }
 
-function fresh(due: string | null, today: string): Draft {
+function fresh(due: string | null, today: string, time: string | null | undefined): Draft {
   const picked = initialPick(due, today);
-  return { expected: due, picked, month: monthOf(picked), reason: "" };
+  return { expected: due, picked, month: monthOf(picked), time: time ?? "", reason: "" };
 }
 
 /** 口の断り → 置き場ごとの字 */
@@ -91,10 +93,13 @@ export function useDueChange(t: DueTarget): DueChange {
   const set = useCallback((f: (d: Draft) => Draft) => setDraft((d) => (d ? f(d) : d)), []);
 
   const close = useCallback(() => setDraft(null), []);
-  const toggle = useCallback(() => setDraft((d) => (d ? null : fresh(t.due, jstToday(new Date())))), [t.due]);
+  const toggle = useCallback(
+    () => setDraft((d) => (d ? null : fresh(t.due, jstToday(new Date()), t.time))),
+    [t.due, t.time],
+  );
   const openAt = useCallback(
-    (day: string) => setDraft({ ...fresh(t.due, jstToday(new Date())), picked: day, month: monthOf(day) }),
-    [t.due],
+    (day: string) => setDraft({ ...fresh(t.due, jstToday(new Date()), t.time), picked: day, month: monthOf(day) }),
+    [t.due, t.time],
   );
 
   const pick = (day: string) =>
@@ -108,7 +113,10 @@ export function useDueChange(t: DueTarget): DueChange {
   const send = async (due_on: string | null) => {
     if (!draft || busy) return;
     const r = checkReason(draft.reason);
-    const past = due_on !== null && isPast(due_on, today);
+    // 時刻だけを変えるときは、過ぎた期限のままでよい（口と同じ・期限の日が変わるときだけ今日以後）
+    const past = due_on !== null && due_on !== draft.expected && isPast(due_on, today);
+    const time = due_on === null ? null : draft.time || null;
+    const timeChanged = due_on !== null && time !== (t.time ?? null);
     if (r.code || past) {
       set((d) => ({
         ...d,
@@ -122,12 +130,21 @@ export function useDueChange(t: DueTarget): DueChange {
     try {
       const res = await call("updateTicket", {
         params: { id: t.id },
-        body: { due_on, due_reason: r.value, expected_due_on: draft.expected },
+        body: {
+          due_on,
+          due_reason: r.value,
+          expected_due_on: draft.expected,
+          ...(timeChanged ? { due_time: time } : {}),
+        },
         screenId: "tickets",
       });
       if (res.ok) {
         setDraft(null);
-        notify(due_on === null ? "期限をなくしました" : `期限を ${label(due_on)} に変えました`);
+        notify(
+          due_on === null
+            ? "期限をなくしました"
+            : `期限を ${[label(due_on), time].filter(Boolean).join(" ")} に変えました`,
+        );
         await t.reload();
         return;
       }
@@ -146,13 +163,14 @@ export function useDueChange(t: DueTarget): DueChange {
     }
   };
 
-  const d = draft ?? fresh(t.due, today);
+  const d = draft ?? fresh(t.due, today, t.time);
   const pop: DuePopoverProps = {
     today,
     picked: d.picked,
     month: d.month,
     quick: quickChoices(today),
-    time: TIME,
+    time: d.time,
+    onTime: (time) => set((x) => ({ ...x, time })),
     approver: t.approver,
     reason: d.reason,
     dateError: d.dateError,
@@ -166,7 +184,7 @@ export function useDueChange(t: DueTarget): DueChange {
     onSubmit: () => void send(d.picked),
     onClear: () => void send(null),
     onClose: close,
-    submitDisabled: d.expected !== null && d.picked === d.expected ? SAME_DAY : undefined,
+    submitDisabled: d.expected !== null && d.picked === d.expected && d.time === (t.time ?? "") ? SAME_DAY : undefined,
     clearDisabled: d.expected === null ? NO_DUE : undefined,
   };
   return { open: draft !== null, toggle, openAt, close, pop };

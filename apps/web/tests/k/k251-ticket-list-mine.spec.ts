@@ -7,8 +7,10 @@ import { expect, test, type Locator } from "@playwright/test";
 import {
   CFG,
   DISABLED_OPACITY,
+  ME,
   TASKS,
   WIDTHS,
+  WS,
   compareGroup,
   css,
   expectDisabled,
@@ -470,7 +472,7 @@ test("K251-UI-023 はじめにやることを「いまは閉じる」：閉じ�
 });
 
 for (const w of [1440, 1900]) {
-  test(`K251-UI-024 幅 ${w}：右の列は本文の右に在り幅 340 以下。「いつでもできること」の 3 つはグレーで押せない・ひな形の行は固定の字だけで値は空`, async ({
+  test(`K251-UI-024 幅 ${w}：右の列は本文の右に在り幅 340 以下。「いつでもできること」の 3 つは今ある画面へのリンク（K-1968）・ひな形の行は固定の字だけで値は空`, async ({
     page,
   }) => {
     await mockList(page, { list: () => ok([], { next_cursor: null }) });
@@ -481,18 +483,51 @@ for (const w of [1440, 1900]) {
     expect(c.x).toBeGreaterThanOrEqual(body.x + body.width);
     expect(c.width).toBeLessThanOrEqual(340);
     const any = col.getByRole("region", { name: "いつでもできること" });
-    for (const t of ["メンバーを招く", "ナレッジのページを書く", "チケットの形を自社に合わせる"]) {
-      const it = any.locator('[aria-disabled="true"]', { hasText: t });
-      await expect(it, t).toHaveCount(1);
-      await expect(any.getByRole("link", { name: t }), t).toHaveCount(0);
-      expect(Number(await it.evaluate((e) => getComputedStyle(e).opacity)), t).toBeCloseTo(DISABLED_OPACITY, 3);
-    }
+    for (const [t, href] of [
+      ["メンバーを招く", "/members"],
+      ["ナレッジのページを書く", "/knowledge"],
+      ["チケットの形を自社に合わせる", "/workspace/ticket-settings"],
+    ] as const)
+      await expect(any.getByRole("link", { name: t, exact: true }), t).toHaveAttribute("href", href);
+    await expect(any.locator('[aria-disabled="true"]')).toHaveCount(0);
     const tpl = any.locator('[data-part="template"]');
     await expect(tpl).toContainText("のひな形");
     await expect(tpl.locator("[data-value]")).toHaveCount(4);
     for (const v of await tpl.locator("[data-value]").allInnerTexts()) expect(v.trim()).toBe("");
   });
 }
+
+test("K1968-UI-001 管理の画面を開けない役（メンバー）：「いつでもできること」は「ナレッジのページを書く」だけ（開けない画面へのリンクを出さない）", async ({
+  page,
+}) => {
+  await mockList(page, { list: () => ok([], { next_cursor: null }) });
+  await page.route(/\/api\/auth-ext\/me$/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        data: { member_id: ME, tenant_id: WS, display_name: "高本", role_id: "member", scope_id: null },
+      }),
+    }),
+  );
+  await open(page);
+  const any = page.locator("aside.k-list-side").getByRole("region", { name: "いつでもできること" });
+  await expect(any.getByRole("link", { name: "ナレッジのページを書く", exact: true })).toBeVisible();
+  await expect(any.getByRole("link")).toHaveCount(1);
+});
+
+test("K1968-MK-001 下絵 v107-list-side：5 つともリンクで、押せない物は無い", async ({ page }) => {
+  await page.goto("/dev/mock/v107-gray/v107-list-side");
+  for (const t of [
+    "メンバーを招く",
+    "ナレッジのページを書く",
+    "チケットの形を自社に合わせる",
+    "すべて",
+    "分身の部屋へ",
+  ])
+    await expect(page.getByRole("link", { name: t, exact: true }), t).toBeVisible();
+  await expect(page.locator('main [aria-disabled="true"]')).toHaveCount(0);
+});
 
 test("K251-UI-025 ログイン情報を預けるの横の「あとで」（キャンバス OnHomeLater）：押すと閉じる口に key credentials を渡して 1 回呼び、その項目は飛ばした印になり、数は「1 ／ 2」（D-145.13・D-145.14）", async ({
   page,
@@ -536,7 +571,7 @@ test("K251-UI-026 自分に関わるもの（キャンバス Main）の部品：
   expect(m.otherCalls.filter((c) => !c.startsWith("GET "))).toEqual([]);
 });
 
-test("K251-UI-027 自分に関わるもの（キャンバス Main）の右の列：「自分の承認を待っているもの」は承認待ちの口の行（題名・番号）・「高本のAI のいま」と「最近のお知らせ」は箱と見出しだけで中身は空・「すべて」「分身の部屋へ」はグレー", async ({
+test("K251-UI-027 自分に関わるもの（キャンバス Main）の右の列：「自分の承認を待っているもの」は承認待ちの口の行（題名・番号）・「高本のAI のいま」と「最近のお知らせ」は箱と見出しだけで中身は空・「すべて」は承認待ち（/approvals）・「分身の部屋へ」は /ai へのリンク（K-1968）", async ({
   page,
 }) => {
   await mockList(page, {
@@ -561,8 +596,8 @@ test("K251-UI-027 自分に関わるもの（キャンバス Main）の右の列
     const rest = (await box.innerText()).replace(name, "").replace("分身の部屋へ", "").trim();
     expect(rest, name).toBe("");
   }
-  await expectDisabled(page, side.locator('[aria-disabled="true"]', { hasText: "分身の部屋へ" }), "分身の部屋へ");
-  await expectDisabled(page, ap.locator('[aria-disabled="true"]', { hasText: "すべて" }), "すべて");
+  await expect(side.getByRole("link", { name: "分身の部屋へ", exact: true })).toHaveAttribute("href", "/ai");
+  await expect(ap.getByRole("link", { name: "すべて", exact: true })).toHaveAttribute("href", "/approvals");
 });
 
 test("K251-UI-028 「いまは閉じる」「あとで」：2 回押しても口は 1 回。口が 500 なら箱とその項目はそのまま残り、ボタンはまた押せる", async ({

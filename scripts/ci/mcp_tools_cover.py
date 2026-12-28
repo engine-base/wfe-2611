@@ -110,6 +110,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "mirrorConversationEntries", "finishBridgeJob", "reportJobProgress", "askFromBridge",
         "getBridgeQuestionAnswer", "callKanameTool", "takeBridgeJob", "listMirrorTargets", "createPairingCode",
         "downloadBridgeRelease", "getLatestBridgeRelease", "reportUsage", "submitKnowledgeUploadResult",
+        "updateMyUsage",  # PC と使った量の設定（K-1959・自分の PC と AI の枠）
         "askDeviceProbe",
         "putMyAppDevice",   # 端末そのものが自分の通知の許可の状態を届ける口（K-2031・読む・たずねるは道具 list_my_app_devices・ask_my_app_device_permission）
     ),
@@ -177,6 +178,9 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     ),
     "会社の API キーを預ける（キーの値が Claude との会話に残る。預けるのは Kaname の画面だけ・K-2024）": (
         "putLlmKey",
+    ),
+    "会社の印の日数（K-1957・管理者が画面の設定でまれに変えるだけで、Claude から変える用が薄い）": (
+        "updateWorkspaceSignals",
     ),
     "ナレッジを上げる頼みの承認（承認は範囲の外とおすすめ・聞くこと Q1）": (
         "listKnowledgeApprovals", "approveKnowledgeRequest", "declineKnowledgeRequest",

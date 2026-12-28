@@ -3,6 +3,7 @@
 //   口：getWorkspaceSettings（K-827）を 1 回読む。名前は updateWorkspace（K-827）・ロゴは uploadWorkspaceLogo（K-828・multipart）・
 //   誰ができるかは updateWorkspacePermissions（K-829・本人確認の取り直し）。書いた答えで差し替え、読み直さない。
 //   押せるかは口の答えの access で決める（役で決めない・D-154.83）。閲覧のみ（依頼する側）は役で先に止める（口 0 回）。口の 403 も同じ「権限なし」
+//   K-1957：印を出す日数（signals）は updateWorkspaceSignals（use-signals.ts）。
 //   K-832：消す手続きの小窓（SETTINGS_DIALOGS の delete）に読み直しと権限なしを渡し、手続き中の帯（読みの deletion）と取り消し（cancelWorkspaceDeletion）をつなぐ
 import { WS_CRUMB } from "@/components/k/crumb-parents";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -18,6 +19,7 @@ import { usePlans } from "@/features/F12/billing/use-plans";
 import { AdminFrame } from "./admin-frame";
 import { SettingsLoading, SettingsPage } from "./settings";
 import { useCancelDeletion } from "./delete-flow";
+import { useSignals } from "./use-signals";
 import { SETTINGS_DIALOGS, openable, useOpenDialog } from "./settings-dialogs";
 import {
   LOGO_MAX_BYTES,
@@ -113,6 +115,7 @@ export function SettingsScreen() {
   const pending = useRef<PermBody | null>(null);
   const reload = () => q.refetch();
   const cancelFlow = useCancelDeletion({ reload, onDenied: () => setDenied(true) });
+  const signal = useSignals({ onDenied: () => setDenied(true) });
   const data = q.data;
 
   // 口が取り直しを求めた後は、やめて押し直しても送らず取り直しの小窓から（前の送りを繰り返さない・K-820 の形に揃える PM の決め 2026-11-28）
@@ -243,6 +246,10 @@ export function SettingsScreen() {
           onPerm={pickPerm}
           permBusy={permBusy || stepUp !== null}
           {...(permNotice ? { permNotice } : {})}
+          signals={data.signals}
+          onSignal={signal.pick}
+          signalBusy={signal.busy}
+          {...(signal.notice ? { signalNotice: signal.notice } : {})}
           onName={(text) => void saveName(text)}
           {...(name.error ? { nameError: name.error } : {})}
           logoUrl={data.workspace.logo.kind === "image" ? data.workspace.logo.url : null}

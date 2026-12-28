@@ -49,6 +49,7 @@ import {
   type ReactNode,
 } from "react";
 import { Button, Checkbox } from "@/components/k";
+import { SpecActButtons } from "../spec-act-buttons";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
 import { BillTable, Img } from "../views";
 import { TalkBody } from "../thread-views";
@@ -401,7 +402,7 @@ export function BubbleBar() {
 }
 
 // ---------------------------------------------------------------- 確認項目の足した直後（下絵・K-1459 の v104-notion-specs）
-/** 確認項目の欄の終わり：足した直後の行（ホバーで「＋」「⋮⋮」）と「＋ 確認項目を足す」「AI の案を出す」（押せない形） */
+/** 確認項目の欄の終わり：足した直後の行（ホバーで「＋」「⋮⋮」）と「＋ 確認項目を足す」「AI の案を出す」 */
 function SpecsTail() {
   return (
     <>
@@ -410,10 +411,7 @@ function SpecsTail() {
       </BlockRow>
       <BlockRow>
         <div className="k-f4d-spec-acts">
-          <Button variant="outlined" size="sm">
-            ＋ 確認項目を足す
-          </Button>
-          <InertButton size="sm">AI の案を出す</InertButton>
+          <SpecActButtons />
         </div>
       </BlockRow>
     </>

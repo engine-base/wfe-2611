@@ -1869,6 +1869,14 @@
     "test_patch_tickets_id_conflict_20": {
      "file": "apps/api/test/features/F4/ticket-kind-scope.test.ts",
      "mark": "K1457-API-025"
+    },
+    "test_patch_tickets_id_conflict_23": {
+     "file": "apps/api/test/features/F7/stuck.test.ts",
+     "mark": "K1965-API-005"
+    },
+    "test_patch_tickets_id_conflict_24": {
+     "file": "apps/api/test/features/F7/due-follow.test.ts",
+     "mark": "K1967-API-004"
     }
    }
   },
@@ -9391,6 +9399,71 @@
     "test_delete_me_ai_links_chatgpt_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない（K-836 と同じ扱い）",
     "test_delete_me_ai_links_chatgpt_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-802 と同じ扱い）",
     "test_delete_me_ai_links_chatgpt_rejected_422": "体を受けない（道の値も問い合わせも無い）"
+   }
+  },
+  "updateWorkspaceSignals": {
+   "file": "apps/api/test/features/F10/workspace-signals.test.ts",
+   "reason": "日数は、役・同じ値・同時の変更・DB の失敗で答えが変わる。生成の試験の種では作れない（K-1957）",
+   "covers": {
+    "test_patch_workspace_signals_ok": "K1957-API-001",
+    "test_patch_workspace_signals_shape": "K1957-API-001",
+    "test_patch_workspace_signals_rejected_401": "K1957-API-004",
+    "test_patch_workspace_signals_rejected_403": "K1957-API-004",
+    "test_patch_workspace_signals_rejected_422": "K1957-API-003",
+    "test_patch_workspace_signals_unavailable": "K1957-API-005",
+    "test_patch_workspace_signals_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_patch_workspace_signals_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_patch_workspace_signals_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_patch_workspace_signals_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_patch_workspace_signals_rate_limited": "上限は入口の共通（op.ts の limits）で、口ごとの上限の数を契約に持たない（K-829 と同じ扱い）",
+    "test_patch_workspace_signals_mfa_pending": "2 段階を付けるまで進めない止めは入口の共通の決まり（K-308）。口ごとに見ない（K-829 と同じ扱い）"
+   }
+  },
+  "updateMyUsage": {
+   "file": "apps/api/test/features/F3/usage-settings.test.ts",
+   "reason": "設定は、同じログインの人のほかのワークスペースの行・つないだ PC の行との組み合わせで答えが変わる。生成の試験の種ではその行を作れない（K-1959）",
+   "covers": {
+    "test_patch_me_usage_ok": "K1959-API-001",
+    "test_patch_me_usage_shape": "K1959-API-001",
+    "test_patch_me_usage_not_found": "K1959-API-003",
+    "test_patch_me_usage_rejected_422": "K1959-API-004",
+    "test_patch_me_usage_rejected_401": "K1959-API-005",
+    "test_patch_me_usage_unavailable": "K1959-API-006",
+    "test_patch_me_usage_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_patch_me_usage_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_patch_me_usage_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_patch_me_usage_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_patch_me_usage_rejected_403": "本人だけの口で役を見ない（閲覧のみの人も自分の設定は変えられる・受けは K1959-API-005）",
+    "test_patch_me_usage_rate_limited": "上限は入口の共通（op.ts の limits）で、口ごとの上限の振る舞いを自分で持たない（K-421 と同じ扱い）",
+    "test_patch_me_usage_mfa_pending": "止めは全部の口で同じ 1 か所の入口（op.ts）。口ごとの止めは作った口の生成の試験 mfa_pending が見る（K-321）"
    }
   },
   "getMyUsage": {

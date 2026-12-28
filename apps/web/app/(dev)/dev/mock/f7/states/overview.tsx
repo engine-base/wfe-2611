@@ -21,6 +21,7 @@ import {
   type DayItem,
 } from "@/features/F7/calendar/views";
 import { GanttChart, HoldHint, MoveImpactDialog } from "@/features/F7/gantt/views";
+import { classCountsOf, remainingLineOf } from "@/features/F7/overview/amounts-data";
 import {
   MobileMineBody,
   OverviewPanels,
@@ -462,6 +463,33 @@ export const OVERVIEW: OverviewPanelsProps = {
     ],
   },
   milestones: [],
+  // 残りの量・分類ごと（K-1958）：キャンバス Overview の見本の値
+  remaining: remainingLineOf({
+    milestone: { id: "m1", name: "11月 末締め", due_on: "2026-11-30" },
+    start_on: "2026-11-01",
+    today: "2026-11-19",
+    total_minutes: 2400,
+    points: [
+      { day: "2026-11-01", minutes: 2400 },
+      { day: "2026-11-05", minutes: 2160 },
+      { day: "2026-11-09", minutes: 1980 },
+      { day: "2026-11-13", minutes: 1500 },
+      { day: "2026-11-19", minutes: 1150 },
+    ],
+    behind_minutes: 240,
+  }),
+  classes: classCountsOf(
+    {
+      field: { id: "f1", name: "分類" },
+      options: [
+        { id: "o1", name: "請求", color_key: "teal", total: 12, done: 9 },
+        { id: "o2", name: "提案", color_key: "blue", total: 14, done: 6 },
+        { id: "o3", name: "問い合わせ", color_key: "violet", total: 24, done: 20 },
+        { id: "o4", name: "応募", color_key: "brown", total: 22, done: 10 },
+      ],
+    },
+    "s1",
+  ),
 };
 
 // ---------------------------------------------------------------- カレンダー（#15・#16）
@@ -661,7 +689,7 @@ export const OVERVIEW_MOCKS: readonly MockEntry[] = [
   {
     id: "f7-gantt-move",
     screen: "tickets",
-    label: "期限を動かす確かめ（親の期限・あとに続くものは押せない・土日を飛ばす・理由が要る）",
+    label: "期限を動かす確かめ（親の期限・あとに続くものは無い・土日を飛ばす・理由が要る）",
     ticket: "K-482",
     leaf: "K-482",
     widths: [1440],
@@ -677,9 +705,9 @@ export const OVERVIEW_MOCKS: readonly MockEntry[] = [
             to="11/08（日）"
             shift="3 日後ろへ"
             parent={{ number: "EG-124", due: "11/15", fits: true }}
-            followers={[{ text: "つながりの「続く」はまだ使えません" }]}
-            followLabel="あとに続く EG-129 も 3 日ずらす"
-            followNote="11/06〜11/12 → 11/09〜11/15"
+            followers={[]}
+            followLabel=""
+            followNote=""
             weekend={{ checked: true, note: "11/08（日）→ 11/09（月）になる" }}
             owner="鈴木"
             reason="先方の確認待ちで後ろへ"
@@ -707,7 +735,7 @@ export const OVERVIEW_MOCKS: readonly MockEntry[] = [
   {
     id: "f7-hold-view",
     screen: "tickets",
-    label: "保留中の出し方（ガントの保留色・指すと理由と再開の条件・詰まりの印は押せない形）",
+    label: "保留中の出し方（ガントの保留色・指すと理由と再開の条件・詰まりの印）",
     ticket: "K-482",
     leaf: "K-482",
     widths: [1440],
@@ -722,6 +750,7 @@ export const OVERVIEW_MOCKS: readonly MockEntry[] = [
               reason="先方の確認待ち"
               resume="山田様から回答が届いたら"
               since="保留から 12 日"
+              stuck="保留が 12 日続いています"
             />
           }
         />

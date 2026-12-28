@@ -19,6 +19,7 @@ const isSpec = (c: ChangeEntry): boolean => c.field === "test_spec";
 const FIXED_FIELDS: Readonly<Record<string, string>> = {
   assignee: "担当者",
   due_on: "期限",
+  due_time: "期限の時刻",
   start_on: "開始日",
   priority: "優先度",
   estimate_minutes: "予定時間",
@@ -39,6 +40,9 @@ const CLONED_FROM = /^(.+?)\s*を複製して作った$/;
 const LINK_ADDED: Readonly<Record<string, (to: string) => string>> = {
   derived_from: (to) => `派生元を ${to} にしました`,
   derived_to: (to) => `${to} の派生元になりました`,
+  // K-1967「続く」
+  follows: (to) => `${to} のあとに続くようにしました`,
+  followed_by: (to) => `${to} が、あとに続くようになりました`,
 };
 const changed = (name: string, c: ChangeEntry): string => `${name}を ${show(c.from)} → ${show(c.to)} に変えました`;
 
@@ -141,6 +145,13 @@ export const STAGE5_RULES: readonly ChangeRule[] = [
     id: "delegated",
     match: (c) => c.field === "delegated_to_clone" && boolOf(c.to) !== null,
     text: (c) => (boolOf(c.to) ? "AI に任せる印を付けました" : "AI に任せる印を外しました"),
+  },
+  // K-1965：手で上げた詰まり
+  {
+    id: "stuck",
+    match: (c) => c.field === "stuck_reason",
+    text: (c) =>
+      isEmpty(c.to) ? "「詰まっています」を外しました" : `「詰まっています」と上げました（理由：${show(c.to)}）`,
   },
   {
     id: "no-spec-reason",

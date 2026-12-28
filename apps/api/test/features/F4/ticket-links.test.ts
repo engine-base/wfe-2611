@@ -4,7 +4,7 @@
 //
 // 試験が決める口の形（契約は 05_flow/screen_api.d/K-441.py で作る）:
 //   listTicketLinks   GET    /api/v1/tickets/:id/links   200 { data: Link[] }（派生元が先・上限 200）
-//   createTicketLink  POST   /api/v1/tickets/:id/links   body { other_ticket_id, kind: "related" | "derived_from" }  201 { data: Link }
+//   createTicketLink  POST   /api/v1/tickets/:id/links   body { other_ticket_id, kind: "related" | "derived_from" | "follows"（K-1967） }  201 { data: Link }
 //   deleteTicketLink  DELETE /api/v1/ticket_links/:id    200 { data: { id } }（論理削除）
 //   Link = { id, kind, side: "derived" | "source" | null, other: { id, number, title, stage: {id,key,name}, scope: {id,name}, visible }, can_remove, created_at }
 //          相手が見えないときは other = { id: null, number, title: null, stage: null, scope: null, visible: false }

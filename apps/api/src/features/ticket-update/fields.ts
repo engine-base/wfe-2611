@@ -6,6 +6,7 @@ import type pg from "pg";
 import type { Row } from "@kaname/db/repository";
 import type { HookReply } from "../../contract/deps.js";
 import { dueFields } from "../F7/due/fields.js";
+import { stuckFields } from "../F7/stuck/fields.js";
 import { ticketEstimateFields } from "../F4/ticket-estimate/fields.js";
 import { ticketFieldsFields } from "../F4/ticket-fields/fields.js";
 import { ticketKindScopeFields } from "../F4/ticket-kind-scope/fields.js";
@@ -31,7 +32,7 @@ export interface TicketFieldGroup {
 /** 欄の組の並び（この順に apply を呼ぶ）。K-387：段・実績・保留（F6/progress）／K-440：優先度・親（F4/ticket-sort）／
  *  K-1457：種別とグループ（F4/ticket-kind-scope・追加項目の値より先：種別と値を 1 回で送ると、値は新しい種別で確かめる）／
  *  K-564：追加項目の値（F4/ticket-fields）／K-583：予定時間（F4/ticket-estimate）／K-483：期限・開始日（F7/due）／
- *  K-1492：マイルストーン（F4/ticket-milestone）／K-1456：題名（F4/ticket-title） */
+ *  K-1492：マイルストーン（F4/ticket-milestone）／K-1456：題名（F4/ticket-title）／K-1965：詰まり（F7/stuck） */
 export const TICKET_FIELD_GROUPS: readonly TicketFieldGroup[] = [
   progressFields,
   ticketSortFields,
@@ -41,4 +42,5 @@ export const TICKET_FIELD_GROUPS: readonly TicketFieldGroup[] = [
   dueFields,
   ticketMilestoneFields,
   ticketTitleFields,
+  stuckFields,
 ];

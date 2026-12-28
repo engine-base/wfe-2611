@@ -4,11 +4,13 @@
 //   詳細（mode="detail"）：閉じた形は「N 件 ・ 開く」だけ（N は getTicket の spec_count）。開くとき 1 回だけ listTestSpecs を読む。開いたあとは閉じない。
 //     足す・付け外す・直す・外すは口の答えの meta.can_edit が true のときだけ。足す小窓は「＋ 確認項目を足す」か合図（kaname:f4:open-spec-add）で開く。
 //     addOpen・onAddOpenChange を渡すと親が開閉を持つ（欄は合図を聞かない・畳んだままでも小窓は開く・K-571 が使う）
-//   見た目の class は下絵の k-f4d-specs・k-f4d-spec-*（features/F4/doc/detail-extra.tsx の SpecsItemV3）。「AI の案を出す」は押せない形
+//   見た目の class は下絵の k-f4d-specs・k-f4d-spec-*（features/F4/doc/detail-extra.tsx の SpecsItemV3）。「AI の案を出す」は、自分の AI との会話を
+//   頼む文を書く欄に入れて開く（K-1969・送るのは本人）。足せない間は押せない形
 import { useCallback, useRef, useState, type RefObject } from "react";
 import { Button, Callout } from "@/components/k";
 import "@/features/F4/doc/doc.css";
 import "@/features/F4/doc/extra.css";
+import { openAiTab } from "@/features/F5/more/fills/talk";
 import { gripLive, useGripOrder } from "@/features/F9/settings/use-grip-order";
 import { SpecAddDialog } from "./spec-add-dialog";
 import { SpecRow } from "./spec-row";
@@ -27,6 +29,8 @@ export type SpecsItemProps =
       /** 文の並び（足した順） */
       lines: readonly string[];
       onChange: (lines: string[]) => void;
+      /** 「AI の案を出す」：作る画面の会話の書く欄に頼む文を入れて開く */
+      onAskAi: (ask: string) => void;
     }
   | {
       mode: "detail";
@@ -43,8 +47,9 @@ interface ActsProps {
   addTitle?: string;
   onAdd: () => void;
   addRef: RefObject<HTMLButtonElement | null>;
+  onAskAi: (ask: string) => void;
 }
-function Acts({ addOff, addTitle, onAdd, addRef }: ActsProps) {
+function Acts({ addOff, addTitle, onAdd, addRef, onAskAi }: ActsProps) {
   return (
     <div className="k-f4d-spec-acts">
       <Button
@@ -62,10 +67,10 @@ function Acts({ addOff, addTitle, onAdd, addRef }: ActsProps) {
       <Button
         variant="outlined"
         size="sm"
-        aria-disabled="true"
-        tabIndex={-1}
-        title={TEXT.notYet}
-        onClick={() => undefined}
+        {...(addOff ? { "aria-disabled": true, tabIndex: -1, title: TEXT.aiOff } : {})}
+        onClick={() => {
+          if (!addOff) onAskAi(TEXT.aiAsk);
+        }}
       >
         AI の案を出す
       </Button>
@@ -80,7 +85,15 @@ function useReturnFocus(addRef: RefObject<HTMLButtonElement | null>) {
   }, [addRef]);
 }
 
-function CreateSpecs({ lines, onChange }: { lines: readonly string[]; onChange: (lines: string[]) => void }) {
+function CreateSpecs({
+  lines,
+  onChange,
+  onAskAi,
+}: {
+  lines: readonly string[];
+  onChange: (lines: string[]) => void;
+  onAskAi: (ask: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   const addRef = useRef<HTMLButtonElement>(null);
   const back = useReturnFocus(addRef);
@@ -109,7 +122,13 @@ function CreateSpecs({ lines, onChange }: { lines: readonly string[]; onChange: 
           ))}
         </ul>
       )}
-      <Acts addOff={full} {...(full ? { addTitle: TEXT.limit } : {})} onAdd={() => setOpen(true)} addRef={addRef} />
+      <Acts
+        addOff={full}
+        {...(full ? { addTitle: TEXT.limit } : {})}
+        onAdd={() => setOpen(true)}
+        addRef={addRef}
+        onAskAi={onAskAi}
+      />
       <SpecAddDialog
         open={open}
         onOpenChange={(o) => {
@@ -230,14 +249,15 @@ function DetailSpecs({
           ))}
         </ul>
       ) : null}
-      <Acts addOff={addOff} onAdd={() => setDialog(true)} addRef={addRef} />
+      <Acts addOff={addOff} onAdd={() => setDialog(true)} addRef={addRef} onAskAi={(ask) => openAiTab(ticketId, ask)} />
       {dialog}
     </div>
   );
 }
 
 export function SpecsItem(props: SpecsItemProps) {
-  if (props.mode === "create") return <CreateSpecs lines={props.lines} onChange={props.onChange} />;
+  if (props.mode === "create")
+    return <CreateSpecs lines={props.lines} onChange={props.onChange} onAskAi={props.onAskAi} />;
   return (
     <DetailSpecs
       ticketId={props.ticketId}

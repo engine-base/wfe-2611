@@ -42,6 +42,8 @@ export const TODAY = "2026-11-02";
 export interface DueOptions {
   /** 今の期限（null は期限なし）。既定は 11/01（1 日過ぎ） */
   due?: string | null;
+  /** 今の期限の時刻（K-1966）。鍵を渡さなければ答えに due_time が無い（前の形） */
+  time?: string | null;
   /** 段（既定は承認待ち。モックの f7-tidy-due と同じ） */
   stage?: string;
   /** getTicket の can.due。鍵を渡さなければ書ける人（true・K-483 が足す値）。undefined を渡すと鍵ごと無い（前からの土台と同じ） */
@@ -56,6 +58,7 @@ export interface DueMock {
   api: Mock;
   /** 今の期限（PATCH が通ると替わる。次の getTicket から） */
   due: string | null;
+  time: string | null | undefined;
   patches: { body: Record<string, unknown>; key: string | undefined }[];
   ticketReads: number;
   gate: Promise<void>;
@@ -84,6 +87,7 @@ export async function mockDue(page: Page, o: DueOptions = {}): Promise<DueMock> 
   const d: DueMock = {
     api,
     due: o.due === undefined ? OVERDUE : o.due,
+    time: o.time,
     patches: [],
     ticketReads: 0,
     gate: Promise.resolve(),
@@ -94,8 +98,9 @@ export async function mockDue(page: Page, o: DueOptions = {}): Promise<DueMock> 
     },
     on: {
       patch: (req) => {
-        const b = req.postDataJSON() as { due_on?: string | null };
+        const b = req.postDataJSON() as { due_on?: string | null; due_time?: string | null };
         d.due = b.due_on ?? null;
+        if (b.due_time !== undefined) d.time = b.due_time;
         return ok({
           ticket: { id: TICKET, due_on: d.due },
           changed: true,
@@ -123,6 +128,7 @@ export async function mockDue(page: Page, o: DueOptions = {}): Promise<DueMock> 
           number: NUMBER,
           title: TITLE,
           due_on: d.due,
+          ...(d.time !== undefined ? { due_time: d.time } : {}),
           start_on: "2026-10-30",
           created_at: "2026-10-30T08:44:00Z",
         },

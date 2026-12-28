@@ -71,8 +71,8 @@ const held: {
 
 const credRow = (page: Page, name: string) => page.locator(`${CRED_SEC} .k-set-row`, { hasText: name });
 const pcRow = (page: Page, label: string) => page.locator(`${PC_SEC} .k-pc-row`, { hasText: label });
-/** 行の札（「いつも使う」の押せない札 k-pc-pill-off は外す） */
-const pcPill = (page: Page, label: string) => pcRow(page, label).locator(".k-pc-pill:not(.k-pc-pill-off)");
+/** 行の札（「いつも使う」の札 [data-always-use] は外す・K-1959） */
+const pcPill = (page: Page, label: string) => pcRow(page, label).locator(".k-pc-pill:not([data-always-use])");
 type Listed = { id?: string; name?: string; device_label?: string; browser?: string };
 const listOf = (r: { data: unknown }): Listed[] => (Array.isArray(r.data) ? (r.data as Listed[]) : []);
 

@@ -1,6 +1,6 @@
 "use client";
 // 保留中のチケットを指したときの出し方（案・D-125.33）：理由と再開の条件。保留の小窓と帯は段 7 の物なので、ここは「見る」だけ。
-//   詰まりの印は日数を決める F9 の後でないと出せないので、グレーで押せない形で置く（D-145.9）
+//   詰まっている（保留が会社の日数より続いた・手で上げた。詳細の答えの stuck・K-1965）ときだけ「詰まり」の印を足す
 import { ColorTag, type ColorKey } from "@/components/k";
 import "./gantt.css";
 
@@ -13,9 +13,11 @@ export interface HoldHintProps {
   resume: string;
   /** 「保留から 12 日」 */
   since: string;
+  /** 詰まりの訳の 1 行（詰まっていなければ渡さない） */
+  stuck?: string | undefined;
 }
 
-export function HoldHint({ number, title, stage, reason, resume, since }: HoldHintProps) {
+export function HoldHint({ number, title, stage, reason, resume, since, stuck }: HoldHintProps) {
   return (
     <div className="k-f7-gantt-hold" role="note" aria-label={`${number} の保留`}>
       <div className="k-f7-gantt-hold-head">
@@ -26,9 +28,11 @@ export function HoldHint({ number, title, stage, reason, resume, since }: HoldHi
           {number} {title}
         </b>
         <span className="k-list-dim">{since}</span>
-        <span className="k-f7-gantt-stuck" aria-disabled="true" title="詰まりの印（準備中）">
-          詰まり
-        </span>
+        {stuck !== undefined ? (
+          <span className="k-f7-gantt-stuck" title={stuck}>
+            詰まり
+          </span>
+        ) : null}
       </div>
       <dl className="k-f7-gantt-hold-body">
         <div>

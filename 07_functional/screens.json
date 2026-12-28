@@ -29876,6 +29876,24 @@
      ]
     },
     {
+     "act": "A94",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/me/usage",
+     "table": "sessions",
+     "operation_id": "updateMyUsage",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-061"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-104.16"
+     ]
+    },
+    {
      "act": "A74",
      "role": "data_fetch",
      "method": "GET",
@@ -30860,6 +30878,24 @@
      "related_entities": [
       "E-048",
       "E-039"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-104.16"
+     ]
+    },
+    {
+     "act": "A94",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/me/usage",
+     "table": "sessions",
+     "operation_id": "updateMyUsage",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-061"
      ],
      "choke_points": [
       "C2"
@@ -31868,6 +31904,30 @@
      ]
     },
     {
+     "act": "A75",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/workspace/signals",
+     "table": "tenants",
+     "operation_id": "updateWorkspaceSignals",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-001",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-075",
+      "D-127.9",
+      "D-125.167",
+      "D-076.2",
+      "D-042",
+      "D-042.5"
+     ]
+    },
+    {
      "act": "A69",
      "role": "data_fetch",
      "method": "GET",
@@ -32467,6 +32527,30 @@
      "related_entities": [
       "E-058",
       "E-057",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-075",
+      "D-127.9",
+      "D-125.167",
+      "D-076.2",
+      "D-042",
+      "D-042.5"
+     ]
+    },
+    {
+     "act": "A75",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/workspace/signals",
+     "table": "tenants",
+     "operation_id": "updateWorkspaceSignals",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-001",
       "E-052"
      ],
      "choke_points": [

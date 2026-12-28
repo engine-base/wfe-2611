@@ -38,7 +38,8 @@ const MSG = {
   cancelDesc: "取り消した印と理由が残ります（消えません）", // モック dec-cancel
   conflict: "この決定は、いま別の人が改めました。読み直してから、もう一度お試しください", // ㉒・E-CONF-031（K-391）
   conflictCancelled: "この決定は、いま別の人が取り消しました。読み直してから、もう一度お試しください", // E-CONF-033（K-391・仮）
-  aiInert: "AI が一文にまとめた案 ── AI の案は、自分の AI と話す画面ができてから使えます", // ⑯
+  aiAsk: "AI に一文にまとめてもらう", // K-1969（前は押せない箱・⑯）
+  aiMismatch: "本文と食い違う所を AI に聞く",
   newReq: "決めたことを書いてください", // E-VAL-042（K-390・K-391 の改めるで新しい決定が空のときも同じ番号）
   cancelReq: "取り消す理由を書いてください", // E-VAL-045（K-391・モック dec-cancel と同じ）
   forbidden:
@@ -159,7 +160,7 @@ const DLG_PAIRS: FidelityPair[] = (
     ["dialog-label", ".k-dialog .k-label", ["x", "y", ...TEXT]],
     ["dialog-input", ".k-dialog .k-input", BOX],
     ["dialog-err", ".k-dialog .k-err", ["x", "y", ...TEXT]],
-    ["dialog-inert", ".k-dialog .k-dec-inert", [...BOX, ...TEXT]],
+    ["dialog-ask", ".k-dialog .k-dec-ask button", [...BOX, ...TEXT]],
     ["dialog-callout", ".k-dialog .k-callout", [...BOX, ...TEXT]],
     ["dialog-btn", ".k-dialog .k-dialog-actions button", [...BOX, "font-size", "color", "texts"]],
   ] as [string, string, string[]][]
@@ -245,7 +246,7 @@ for (const [id, go] of Object.entries(DRIVE)) {
 
 // ---------------------------------------------------------------- 書き込みを決定にする
 
-test("K398-UI-002 鈴木の書き込みの「決定にする」：小窓の題・説明・元の箱（名前と時刻と本文）・決めたことは本文で始まる・グレーの箱 2 つ・取引先の選び肢は無い", async ({
+test("K398-UI-002 鈴木の書き込みの「決定にする」：小窓の題・説明・元の箱（名前と時刻と本文）・決めたことは本文で始まる・AI に頼むボタン 2 つ（K-1969）・取引先の選び肢は無い", async ({
   page,
 }) => {
   await ready(page, [D2]);
@@ -259,10 +260,9 @@ test("K398-UI-002 鈴木の書き込みの「決定にする」：小窓の題�
   await expect(src).toContainText("11/01 10:20");
   await expect(src).toContainText(SUZU_BODY);
   await expect(dlg.getByRole("textbox", { name: /決めたこと/ })).toHaveValue(SUZU_BODY);
-  const inert = dlg.locator(".k-dec-inert");
-  await expect(inert).toHaveCount(2);
-  await expect(inert.first()).toHaveText(MSG.aiInert);
-  for (const i of await inert.all()) await expect(i).toHaveAttribute("aria-disabled", "true");
+  const ask = dlg.locator(".k-dec-ask button");
+  await expect(ask).toHaveText([MSG.aiAsk, MSG.aiMismatch]);
+  for (const b of await ask.all()) await expect(b).toBeEnabled();
   // 取引先を持たない（answer=4961f0280e9a）：「取引先」の選び肢は無い
   await expect(dlg.getByRole("radio", { name: /取引先/ })).toHaveCount(0);
 });

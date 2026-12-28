@@ -154,6 +154,7 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
         "mirrorConversationEntries", "finishBridgeJob", "reportJobProgress", "askFromBridge",
         "getBridgeQuestionAnswer", "callKanameTool", "takeBridgeJob", "listMirrorTargets", "createPairingCode",
         "downloadBridgeRelease", "getLatestBridgeRelease", "reportUsage",
+        "updateMyUsage",  # PC と使った量の設定（K-1959・自分の PC と AI の枠）
         # v1.0.5 で契約に増える：PC の 1 往復の確かめ（K-1510）
         "askDeviceProbe",
         "putMyAppDevice",
@@ -223,6 +224,9 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
     ),
     "会社の API キーを預ける（キーの値が Claude との会話に残る。預けるのは Kaname の画面だけ・K-2024）": (
         "putLlmKey",
+    ),
+    "会社の印の日数（K-1957・管理者が画面の設定でまれに変えるだけで、Claude から変える用が薄い）": (
+        "updateWorkspaceSignals",
     ),
     "ナレッジを上げる頼みの承認（承認は範囲の外とおすすめ・聞くこと Q1）": (
         "listKnowledgeApprovals", "approveKnowledgeRequest", "declineKnowledgeRequest",
@@ -416,7 +420,7 @@ class Constants(unittest.TestCase):
         self.assertEqual(set(m.IN_SCOPE), set(EXPECTED_IN_SCOPE))
         self.assertEqual(len(m.IN_SCOPE), 161)
         want_ex = {op: reason for reason, ops in EXPECTED_EXCLUDED.items() for op in ops}
-        self.assertEqual(len(want_ex), 213)
+        self.assertEqual(len(want_ex), 215)
         self.assertEqual(dict(m.EXCLUDED), want_ex)
         self.assertEqual(set(m.IN_SCOPE) & set(m.EXCLUDED), set())
         self.assertEqual(tuple(m.AUTO_EXCLUDED_PATHS), ("/api/v1/me/ai-connections", "/api/v1/ai-connections"))

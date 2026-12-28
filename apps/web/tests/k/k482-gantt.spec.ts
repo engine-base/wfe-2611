@@ -8,7 +8,7 @@
 //   外枠・一覧・口は前からの土台 list-mock.ts と K-478 の f7-list-mock.ts。固定の待ちは使わない。時計は page.clock で固定（2026-11-02 月曜 10:00 日本時間）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
-import { countWrites, expectInert, overflowX, quietFor, WIDTHS } from "./kit";
+import { countWrites, overflowX, quietFor, WIDTHS } from "./kit";
 import { gate, item, ok, open } from "./list-mock";
 import { SALES, idOf, mockMine, queryOf, type Reply } from "./f7-list-mock";
 import { matchMock } from "./stage2-match";
@@ -136,6 +136,7 @@ async function setup(page: Page, o: { rows?: Row[]; none?: Row[] } = {}) {
             stage: { name: "保留", key: "hold" },
             assignee: { display_name: "高本" },
             hold: HOLD,
+            stuck: { by: "hold", reason: null, days: 12 }, // K-1965
           },
         }),
       });
@@ -166,6 +167,14 @@ async function setup(page: Page, o: { rows?: Row[]; none?: Row[] } = {}) {
       body: JSON.stringify({ data: { changed: true } }),
     });
   });
+  // K-1967：小窓を開いたら続く物を 1 回読む（この試験の行には無い）
+  await page.route(/\/api\/v1\/tickets\/[^/]+\/links(\?|$)/, (route: Route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ data: [], meta: { limit: 200, children: [] } }),
+    }),
+  );
   await page.clock.setFixedTime(new Date(NOW));
   return { c, m };
 }
@@ -310,20 +319,15 @@ test("K482-UI-006 親の期限の確かめ：親 EG-124 の期限 11/15 に収�
   expect(c.patches).toEqual([]);
 });
 
-test("K482-UI-007 あとに続くもの：「あとに続くものにかかる」の枠と「あとに続くものも動かす」は押せない形（aria-disabled・チェックは付かず disabled・口に何も送らない）。つながりの「続く」がまだ無い旨の 1 行が出る", async ({
+test("K482-UI-007 あとに続くもの：「続く」のつながりが無ければ、枠に「あとに続くチケットはありません」だけが出て、一緒に動かすチェックは出ない（在るときは K-1967）。口に何も送らない", async ({
   page,
 }) => {
   const { c } = await setup(page);
-  const writes = countWrites(page);
   await openGantt(page);
   await dragBar(page, bar(page, "EG-126"), 3 * DAY);
-  await expect(dlg(page)).toBeVisible();
-  const box = dlg(page).locator('[aria-disabled="true"]', { hasText: "あとに続くものにかかる" });
-  await expect(box).toContainText("つながりの「続く」はまだ使えません");
-  const check = dlg(page).getByRole("checkbox", { name: /あとに続くものも動かす/ });
-  await expectDisabled(check);
-  // 共通の部品（K-642・K-1311）は aria-disabled を四角の input に渡す。押せない形（aria-disabled・薄さ）は input で見る
-  await expectInert(page, check, "あとに続くものも動かす", writes, 1);
+  await expect(dlg(page)).toContainText("あとに続くものにかかる");
+  await expect(dlg(page)).toContainText("あとに続くチケットはありません");
+  await expect(dlg(page).getByRole("checkbox")).toHaveCount(1);
   expect(c.patches).toEqual([]);
 });
 
@@ -517,7 +521,7 @@ test("K482-UI-014 日を入れる：「EG-131 に日を入れる」を押すと�
   await expect(bar(page, "EG-131")).toBeVisible();
 });
 
-test("K482-UI-015 保留の出し方：保留（EG-118）の棒に指を置く（焦点でも）と、棒の下に「保留」の札・番号と題名・「保留から 12 日」・理由「先方の確認待ち」・再開の条件「山田様から回答が届いたら」。詳細の口（getTicket）はその 1 回だけで、同じ棒をもう一度指しても読み直さない。詰まりの印は押せない形", async ({
+test("K482-UI-015 保留の出し方：保留（EG-118）の棒に指を置く（焦点でも）と、棒の下に「保留」の札・番号と題名・「保留から 12 日」・理由「先方の確認待ち」・再開の条件「山田様から回答が届いたら」。詳細の口（getTicket）はその 1 回だけで、同じ棒をもう一度指しても読み直さない。「詰まり」の印（title が訳「保留が 12 日続いています」・K-1965）", async ({
   page,
 }) => {
   const { c } = await setup(page);
@@ -529,7 +533,10 @@ test("K482-UI-015 保留の出し方：保留（EG-118）の棒に指を置く�
   await expect(note).toContainText("保留から 12 日");
   await expect(note).toContainText("先方の確認待ち");
   await expect(note).toContainText("山田様から回答が届いたら");
-  await expectInert(page, note.locator('[aria-disabled="true"]', { hasText: "詰まり" }), "詰まり", writes);
+  const stuck = note.getByText("詰まり", { exact: true });
+  await expect(stuck).toHaveAttribute("title", "保留が 12 日続いています");
+  await expect(stuck).not.toHaveAttribute("aria-disabled", "true");
+  expect(writes.n).toBe(0);
   await bar(page, "EG-126").hover();
   await bar(page, "EG-118").hover();
   await expect.poll(() => c.tickets).toEqual([idOf(118)]);
@@ -664,8 +671,8 @@ const MOVE_PAIRS = [
   pair("dates", ".k-f7-gantt-move-dates", ["height", "x"]),
   pair("parent", ".k-f7-gantt-move-parent", ["height", "x", "color"]),
   pair("follow", ".k-f7-gantt-move-follow", ["x", "opacity"]),
-  // 押せる方のチェック（土日を飛ばす）で比べる。「あとに続くものも動かす」は準備中で、見本の 2 行目（続くチケットと日付）の中身が本番に無い
-  pair("check", ".k-f7-gantt-move-check:not(:has(input[aria-disabled]))", ["height", "x"]),
+  // 押せる方のチェック（土日を飛ばす）で比べる。見本も本番も、あとに続くものは無い形（K-1967）
+  pair("check", ".k-f7-gantt-move-check", ["height", "x"]),
 ];
 const NODATE_PAIRS = [
   pair("tray", ".k-f7-calendar-tray-panel", ["width", "background-color", "border-top-left-radius"]),

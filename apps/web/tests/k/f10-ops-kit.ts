@@ -126,6 +126,8 @@ export interface Settings {
   };
   /** 読んだ人がどの区画を押せるか（K-827・D-154.83）。管理者は全部 true */
   access: { admin: boolean; billing: boolean; delete_workspace: boolean };
+  /** 印を出す日数（K-1957） */
+  signals: { due_soon_days: number; stuck_hold_days: number; stuck_reply_days: number };
 }
 export const settings = (o: Partial<Settings> = {}): Settings => ({
   workspace: { id: WS_ID, name: "株式会社ENGINE BASE", logo: { kind: "text", url: null } },
@@ -165,6 +167,7 @@ export const settings = (o: Partial<Settings> = {}): Settings => ({
     preview: { tickets: 69, members: 5 },
   },
   access: { admin: true, billing: true, delete_workspace: true },
+  signals: { due_soon_days: 2, stuck_hold_days: 7, stuck_reply_days: 3 },
   ...o,
 });
 /** 消す手続き中（あと 13 日・始めた人は高本 聖斗・11/09 10:12 ＝ 01:12Z）の deletion */
@@ -245,6 +248,7 @@ export type OpName =
   | "rename"
   | "logo"
   | "perms"
+  | "signals"
   | "deletion"
   | "cancelDeletion"
   | "me"
@@ -263,6 +267,7 @@ const TABLE: readonly [OpName, string, RegExp][] = [
   ["rename", "PATCH", /\/api\/v1\/workspace$/],
   ["logo", "POST", /\/api\/v1\/workspace\/logo$/],
   ["perms", "PATCH", /\/api\/v1\/workspace\/permissions$/],
+  ["signals", "PATCH", /\/api\/v1\/workspace\/signals$/],
   ["deletion", "POST", /\/api\/v1\/workspace\/deletion$/],
   ["cancelDeletion", "DELETE", /\/api\/v1\/workspace\/deletion$/],
   ["me", "GET", /\/api\/v1\/me$/],
@@ -345,6 +350,13 @@ export async function mockOps(page: Page, o: OpsOpts = {}): Promise<OpApi> {
         })),
       };
       return ok({ permissions: st.settings.permissions.map((p) => ({ key: p.key, value: p.value })) });
+    },
+    signals: (c) => {
+      st.settings = {
+        ...st.settings,
+        signals: { ...st.settings.signals, ...(c.body as Partial<Settings["signals"]>) },
+      };
+      return ok(st.settings.signals);
     },
     deletion: () => {
       const at = new Date();

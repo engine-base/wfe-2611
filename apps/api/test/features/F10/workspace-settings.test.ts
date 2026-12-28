@@ -466,10 +466,10 @@ describe("K-827 名前を直す（updateWorkspace）", () => {
 });
 
 describe("K-827 口と契約", () => {
-  it("K827-API-019 答えの形：workspace・permissions・fixed_rules・deletion・access だけ（契約の .d と同じ鍵）・名前の欄の長さは契約の maxLength 100 と同じ", async () => {
+  it("K827-API-019 答えの形：workspace・permissions・fixed_rules・deletion・access・signals（K-1957）だけ（契約の .d と同じ鍵）・名前の欄の長さは契約の maxLength 100 と同じ", async () => {
     await ready();
     const d = (await json(await get(admin))).data!;
-    expect(Object.keys(d).sort()).toEqual(["access", "deletion", "fixed_rules", "permissions", "workspace"]);
+    expect(Object.keys(d).sort()).toEqual(["access", "deletion", "fixed_rules", "permissions", "signals", "workspace"]);
     const yaml = readFileSync(join(ROOT, "08_api/openapi.yaml"), "utf8");
     expect(yaml).not.toMatch(/WorkspaceSettings:[\s\S]{0,400}price_change/);
     expect(msg("E-PAGE-003").length).toBeGreaterThan(0);

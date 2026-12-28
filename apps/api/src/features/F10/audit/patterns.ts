@@ -4,7 +4,7 @@
 //   ことば（q・K-850）：空・空白だけ・101 字以上は 422・E-AUD-010（欄 q）。字数は送られたままの字のコードポイントで数える（契約の maxLength と同じ数え方）
 import { isUuid } from "@kaname/contracts";
 
-/** 画面の絞りの札（DB の関数 app.audit_kind が決める。ops は会社の記録に行が無いので常に 0 件） */
+/** 画面の絞りの札（DB の関数 app.audit_kind が決める。ops は運営がした行＝actor_role が ops・K-1964） */
 export const AUDIT_KINDS = ["perm", "out", "device", "ai", "deleted", "ops"] as const;
 export type AuditKind = (typeof AUDIT_KINDS)[number];
 export const AUDIT_LIMIT_DEFAULT = 50;

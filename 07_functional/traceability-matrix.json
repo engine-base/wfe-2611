@@ -2191,6 +2191,7 @@
     "POST /api/me/email-change/verify",
     "DELETE /api/me/workspaces/:id",
     "GET /api/me/usage",
+    "PATCH /api/me/usage",
     "GET /api/me/setup-tasks",
     "POST /api/me/setup-tasks/dismiss",
     "GET /api/me/notification-settings",
@@ -2292,6 +2293,7 @@
     "PATCH /api/workspace",
     "POST /api/workspace/logo",
     "PATCH /api/workspace/permissions",
+    "PATCH /api/workspace/signals",
     "GET /api/workspace/plans",
     "POST /api/workspace/plan",
     "POST /api/workspace/deletion",
@@ -9651,6 +9653,12 @@
      "path_draft": "/api/me/usage"
     },
     {
+     "act": "A94",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/me/usage"
+    },
+    {
      "act": "A74",
      "role": "data_fetch",
      "method": "GET",
@@ -10033,6 +10041,12 @@
      "role": "action",
      "method": "PATCH",
      "path_draft": "/api/workspace/permissions"
+    },
+    {
+     "act": "A75",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/workspace/signals"
     },
     {
      "act": "A69",

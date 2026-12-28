@@ -634,7 +634,7 @@ export const SAVED_MOCKS: readonly MockEntry[] = [
   {
     id: "f7-tidy-stuck-up",
     screen: "tickets",
-    label: "「詰まっています」と手で上げる（押せない形）",
+    label: "「詰まっています」と手で上げる",
     ticket: "K-478",
     leaf: "K-478",
     widths: [375, 1440],

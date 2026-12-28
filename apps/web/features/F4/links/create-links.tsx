@@ -8,13 +8,15 @@ import "@/features/F4/doc/extra.css";
 import type { LinksSlotProps } from "@/features/F4/create-ticket/create-slot-types";
 import { useTicketSearch, type TicketSearchRow } from "@/features/F4/pick/use-ticket-search";
 import { LINKS_MAX, addLink, isLinked, removeLink, type CreateLinkKind } from "./create-links-model";
-import { apiKindOf, candidateRows } from "./link-search";
+import { candidateRows } from "./link-search";
 import { CreateLinkList, LinkAddDialog, type AddLinkKind, type ChosenLinkRow } from "./views";
 
 const CANDIDATE_FAILED = "候補を読み込めませんでした";
 const FULL_HINT = `つながりは ${LINKS_MAX} 件までです`;
 const NEW_TICKET = "作成中のチケット";
 
+/** 作る面で足せるのは関連と派生元だけ（小窓も 2 つだけ出す） */
+const createKind = (k: AddLinkKind): CreateLinkKind => (k === "related" ? "related" : "derived_from");
 const viewKind = (k: CreateLinkKind): AddLinkKind => (k === "related" ? "related" : "derived");
 const targetOf = (title: string): string => (title.trim() ? `作成中：${title.trim()}` : NEW_TICKET);
 
@@ -25,7 +27,7 @@ export function CreateLinks({ value, onChange, busy, title }: LinksSlotProps): R
   const [kind, setKind] = useState<AddLinkKind>("related");
   const [chosen, setChosen] = useState<TicketSearchRow | null>(null);
 
-  const linkedNow = (id: string, k: AddLinkKind): boolean => isLinked(value, apiKindOf(k), id);
+  const linkedNow = (id: string, k: AddLinkKind): boolean => isLinked(value, createKind(k), id);
   const full = value.length >= LINKS_MAX;
 
   const openAdd = () => {
@@ -55,7 +57,7 @@ export function CreateLinks({ value, onChange, busy, title }: LinksSlotProps): R
       ? { stage: { key: chosen.stage.key, name: chosen.stage.name, color_key: chosen.stage.color_key ?? null } }
       : {};
     onChange(
-      addLink(value, { kind: apiKindOf(kind), id: chosen.id, number: chosen.number, title: chosen.title, ...stage }),
+      addLink(value, { kind: createKind(kind), id: chosen.id, number: chosen.number, title: chosen.title, ...stage }),
     );
     close();
   };
@@ -84,7 +86,7 @@ export function CreateLinks({ value, onChange, busy, title }: LinksSlotProps): R
         addRef={addRef}
         onAdd={openAdd}
         onRemove={(k, id) => {
-          if (!busy) onChange(removeLink(value, apiKindOf(k), id));
+          if (!busy) onChange(removeLink(value, createKind(k), id));
         }}
       />
       <LinkAddDialog

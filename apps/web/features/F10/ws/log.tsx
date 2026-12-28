@@ -22,13 +22,13 @@ import "./ws.css";
 const inert = { "aria-disabled": true, tabIndex: -1, title: "まだ使えません" } as const;
 
 export type LogTab = "perm" | "out" | "device" | "ai" | "deleted" | "ops";
-export const LOG_TABS: readonly { key: LogTab; label: string; inert?: boolean }[] = [
+export const LOG_TABS: readonly { key: LogTab; label: string }[] = [
   { key: "perm", label: "権限が変わった" },
   { key: "out", label: "外に出した" },
   { key: "device", label: "新しい端末で入った" },
   { key: "ai", label: "分身に許可した" },
   { key: "deleted", label: "消した（30 日は戻せる）" },
-  { key: "ops", label: "運営がしたこと", inert: true },
+  { key: "ops", label: "運営がしたこと" },
 ];
 
 export interface LogEntry {
@@ -214,7 +214,7 @@ export function LogPage({
                   type="button"
                   className="k-f10w-chip"
                   aria-pressed={tab === t.key}
-                  {...(t.inert ? inert : onTab ? { onClick: () => onTab(tab === t.key ? null : t.key) } : {})}
+                  {...(onTab ? { onClick: () => onTab(tab === t.key ? null : t.key) } : {})}
                 >
                   {t.label}
                 </button>

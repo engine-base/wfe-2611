@@ -184,6 +184,16 @@ describe("PATCH /api/v1/tickets/:id", () => {
     // 本物の試験：apps/api/test/features/F4/ticket-priority-master.test.ts の「K1424-API-007」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F4/ticket-priority-master.test.ts", "utf8")).toContain("K1424-API-007");
   });
+  it("test_patch_tickets_id_conflict_23", () => {
+    // UNWANTED: IF 完了したチケットの詰まりを変えようとしたら、Kaname は 409 と E-CONF-018 を返し、何も書かない
+    // 本物の試験：apps/api/test/features/F7/stuck.test.ts の「K1965-API-005」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/stuck.test.ts", "utf8")).toContain("K1965-API-005");
+  });
+  it("test_patch_tickets_id_conflict_24", () => {
+    // UNWANTED: IF あとに続くチケットに動かせない物があるなら、Kaname は 409 と E-DUE-009 を返し、元のチケットの期限も含めて何も書かない
+    // 本物の試験：apps/api/test/features/F7/due-follow.test.ts の「K1967-API-004」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/due-follow.test.ts", "utf8")).toContain("K1967-API-004");
+  });
   it("test_patch_tickets_id_too_large", () => {
     // UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない
     // 本物の試験：apps/api/test/features/contract/k144-contract.test.ts の「K144-API-042」（同じ CI の G3 で流れる）

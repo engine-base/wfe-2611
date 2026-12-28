@@ -185,7 +185,7 @@ export function NotionCreateForm({ title = "", body = "", checks = [], marks = {
       <section className="k-detail-specs" aria-labelledby="k-create-specs-head">
         <h2 id="k-create-specs-head">確認項目</h2>
         {markOf(marks.checks)}
-        <SpecsItem mode="create" lines={checks} onChange={noop} />
+        <SpecsItem mode="create" lines={checks} onChange={noop} onAskAi={noop} />
       </section>
       <div className="k-f4d-links">{links ?? <CreateLinkList rows={[]} />}</div>
       <div className="k-create-drop" role="group" aria-label="ファイルを置く" aria-disabled="true">

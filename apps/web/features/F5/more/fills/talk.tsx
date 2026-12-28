@@ -31,8 +31,36 @@ export function takeComposerFocus(): boolean {
   return w;
 }
 
-/** 合図を出す。受ける詳細が無ければ（横の詳細）、そのチケットの詳細を ?ai=1 で開く */
-export function openAiTab(ticketId: string): void {
+// ---- 書く欄に入れる頼む文（K-1969）：詳細の頁へ移っても残るよう、このタブの sessionStorage に置き、書く欄が 1 回だけ取り出す
+const ASK_KEY = "kaname.f5.ai-ask";
+function putAsk(ticketId: string, ask: string): void {
+  try {
+    window.sessionStorage.setItem(ASK_KEY, JSON.stringify({ ticketId, ask }));
+  } catch (e) {
+    // 保存を止めているブラウザ：AI のタブは開く（頼む文だけ入らない）
+    console.warn("AI に頼む文を渡せませんでした", e);
+  }
+}
+/** そのチケットの頼む文を 1 回だけ取り出す（無ければ null） */
+export function takeAsk(ticketId: string): string | null {
+  try {
+    const raw = window.sessionStorage.getItem(ASK_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { ticketId?: unknown; ask?: unknown };
+    if (v.ticketId !== ticketId) return null;
+    window.sessionStorage.removeItem(ASK_KEY);
+    return typeof v.ask === "string" ? v.ask : null;
+  } catch (e) {
+    console.warn("AI に頼む文を読めませんでした", e);
+    return null;
+  }
+}
+/** 書く欄の今の字に頼む文を足す（書きかけは消さない） */
+export const addAsk = (cur: string, ask: string): string => (cur.trim() === "" ? ask : `${cur}\n\n${ask}`);
+
+/** 合図を出す。受ける詳細が無ければ（横の詳細）、そのチケットの詳細を ?ai=1 で開く。ask は書く欄に入れる頼む文（送るのは本人・K-1969） */
+export function openAiTab(ticketId: string, ask?: string): void {
+  if (ask) putAsk(ticketId, ask);
   const ev = new CustomEvent<OpenAiTabDetail>(OPEN_AI_TAB_EVENT, { detail: { ticketId }, cancelable: true });
   const unhandled = window.dispatchEvent(ev);
   if (unhandled) window.location.assign(`/tickets/${encodeURIComponent(ticketId)}?ai=1`);

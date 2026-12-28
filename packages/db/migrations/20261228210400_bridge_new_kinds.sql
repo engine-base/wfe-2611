@@ -4,7 +4,7 @@
 --   前からの種類（chat・ticket・login_check・client_request_draft）は今までどおり（下限は口の BRIDGE_PROTOCOL_MIN = 5 が見る）。
 --   関数：
 --     app.bridge_kind_ok(種類, 版)            その版の PC に渡してよい種類か（新しい種類の並びはここ 1 か所）
---     app.bridge_take_job_inner(PC, 止めるか, 版)  20261127035400 の本体の写しに、選ぶ条件 ⑥ を 1 つ足す。引数が増えるので前の形は消す
+--     app.bridge_take_job_inner(PC, 止めるか, 版)  20261228040000（K-1959・いつも使う PC）の本体の写しに、選ぶ条件 ⑥ を 1 つ足す（いつも使う PC の条件は ⑦）。引数が増えるので前の形は消す
 --     app.bridge_take_job(PC, 止めるか, 版)   口が呼ぶ形。2 つの引数の形は残す（版を渡さない＝新しい種類は渡さない。前の版の API が動いている間も壊れない）
 --     app.bridge_take_gate                     20261206100000 の本体の写し。渡せない仕事だけが待つ PC に、10 分ごとの確かめ（AI を 1 回動かす）を作らない
 --     app.bridge_needs_update(PC, 版)         渡せない新しい仕事が待っていて、代わりに受け取れる生きた PC も無い → 真（口が「入れ直してください」E-CONN-012 を出す）
@@ -25,10 +25,15 @@ returns table (job_id uuid, prompt text, agent_session_id text, conversation_id 
                kind text, credential_id uuid, ticket_id uuid, phase text)
 language plpgsql security definer set search_path = public, app, pg_temp as $$
 #variable_conflict use_column
-declare v_member uuid; v_job uuid;
+declare v_member uuid; v_job uuid; v_primary uuid; v_primary_live boolean := false; v_primary_protocol int;
 begin
   select s.member_id into v_member from sessions s where s.id = p_session and s.kind_id = 'bridge' and s.revoked_at is null and s.deleted_at is null;
   if v_member is null then return; end if;
+  v_primary := app.pc_primary_chosen(v_member);
+  if v_primary is not null then
+    select coalesce(s.alive_at is not null and s.last_seen_at > now() - interval '75 seconds', false), s.bridge_protocol
+      into v_primary_live, v_primary_protocol from sessions s where s.id = v_primary;
+  end if;
   select x.id into v_job from bridge_jobs x
    where x.member_id in (select app.account_members(v_member)) and x.state_id = 'queued' and x.deleted_at is null
      and not exists (select 1 from bridge_jobs y where y.conversation_id = x.conversation_id and y.state_id in ('running', 'asking') and y.deleted_at is null)
@@ -47,6 +52,13 @@ begin
      and x.sweep_failed_at is null
      -- ⑥ 新しい種類の仕事（K-2017・K-2019）は、答えの返し方を知っている版（7 以上）の PC にだけ渡す。前からの種類は版を見ない（下限は口が見る）
      and app.bridge_kind_ok(x.kind, p_protocol)
+     -- ⑦ いつも使う PC を選んでいる人の、宛先の無い仕事（K-1959）：その PC が生きている間は、その PC だけが受け取る。
+     --    承認の後の実行は、その PC が閉じていてもほかの PC に渡さない。続きの記録を持つ PC（resume_session_id）は受け取れる。
+     --    いつも使う PC の版が古くてその種類を受け取れない時は、受け取れるほかの PC に渡す（待ったままにしない）
+     and (x.target_session_id is not null or x.resume_session_id = p_session
+          or v_primary is null or v_primary = p_session
+          or (not (coalesce(v_primary_live, false) and app.bridge_kind_ok(x.kind, v_primary_protocol))
+              and not exists (select 1 from action_runs ar where ar.bridge_job_id = x.id and ar.phase = 'execute')))
    order by x.created_at limit 1 for update skip locked;
   if v_job is null then return; end if;
   update bridge_jobs j set state_id = 'running', started_at = now(), taken_session_id = p_session,

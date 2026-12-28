@@ -3,7 +3,7 @@
 //   口の形は口の葉 K-441 の md（listTicketLinks・createTicketLink・deleteTicketLink・断り E-LNK-001〜003）と同じ。
 //   子の一覧は listTicketLinks の答えの meta.children（K-441）。候補は前からの一覧の口 listTickets（view=all・q・グループは行の scope＝K-560）で探す。
 //   カードは閉じた形が既定（見出しの行に件数 子 N ・ つながり M と「開く」）。「開く」を押したときに口を 1 回読む（k237 の口の数 6 を保つ・K452-UI-026）。
-//   つながりは「関連」「派生元」の 2 つだけ（D-150.16・D-150.22）。画面は役の名前で出し分けず、口の答え（can_remove・visible・side）で出し分ける。
+//   つながりは「関連」「派生元」と、K-1967 の「先にやる」（続く）。画面は役の名前で出し分けず、口の答え（can_remove・visible・side）で出し分ける。
 //   見ること：足す・外すの結果は画面だけでなく、開き直して口を読み直した答えにも出る。固定の待ちは使わない（要素と口の数を待つ）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page } from "@playwright/test";
