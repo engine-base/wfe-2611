@@ -1,7 +1,7 @@
 {
  "version": "v3",
  "skill": "api-design",
- "endpoints_count": 450,
+ "endpoints_count": 454,
  "ac_seeds": [
   {
    "endpoint": "GET /api/v1/action_runs/:id",
@@ -2332,6 +2332,42 @@
     "D-153.18",
     "D-153.19",
     "D-153.2"
+   ]
+  },
+  {
+   "endpoint": "POST /api/v1/bridge/jobs/:id/knowledge-result",
+   "feature_id": "F-011",
+   "screen_ids": [
+    "knowledge"
+   ],
+   "acts": [
+    "A114"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN POST /api/v1/bridge/jobs/:id/knowledge-result が「木からページを選び、書く・書き終える・やめる・動かす・消す。必ず守るを付ける・外す」として呼ばれたとき THEN Kaname は「下書きは自動で保存・書き終えると版を残す・必ず守るは上限まで」を行い 2xx を返す",
+    "UNWANTED: IF PC の印が無いか失効しているなら、Kaname は 401 を返し、何も書かない",
+    "UNWANTED: IF PC の印でない人が結果を返そうとしたなら、Kaname は 403 を返し、何も書かない",
+    "UNWANTED: IF この PC が受け取った動いているナレッジのファイルの仕事でないなら、Kaname は 404 を返し、何も書かない",
+    "UNWANTED: IF 同じ冪等キーで二度来たら、Kaname は最初の結果を返し副作用を繰り返さない",
+    "UNWANTED: IF 入力が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、下書きを変えない",
+    "UNWANTED: IF アップロードの行を読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 60/min/device を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: POST /api/v1/bridge/jobs/:id/knowledge-result の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-125.113",
+    "D-125.167",
+    "D-125.34",
+    "D-152.1",
+    "D-152.14",
+    "D-152.15",
+    "D-152.16",
+    "D-152.28",
+    "D-152.3",
+    "D-152.33",
+    "D-152.34"
    ]
   },
   {
@@ -5495,6 +5531,81 @@
    ]
   },
   {
+   "endpoint": "POST /api/v1/knowledge_uploads",
+   "feature_id": "F-011",
+   "screen_ids": [
+    "knowledge"
+   ],
+   "acts": [
+    "A114"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN POST /api/v1/knowledge_uploads が「木からページを選び、書く・書き終える・やめる・動かす・消す。必ず守るを付ける・外す」として呼ばれたとき THEN Kaname は「下書きは自動で保存・書き終えると版を残す・必ず守るは上限まで」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 書けない棚へのアップロードなら、Kaname は 403 を返し、何も作らない",
+    "UNWANTED: IF 同時にアップロードできる数を超えるなら、Kaname は 409 と E-KNW-133 を返し、何も作らない",
+    "UNWANTED: IF ファイルが上限より大きいなら、Kaname は 422 と E-KNW-130 を返し、何も作らない",
+    "UNWANTED: IF 置く棚かフォルダが無いか見えないなら、Kaname は 404 を返し、在るかを漏らさず何も作らない",
+    "UNWANTED: IF 実行できる形式のファイルなら、Kaname は 422 と E-KNW-131 を返し、何も作らない",
+    "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も作らない",
+    "UNWANTED: IF アップロードの行を読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: POST /api/v1/knowledge_uploads の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-125.113",
+    "D-125.167",
+    "D-125.34",
+    "D-152.1",
+    "D-152.14",
+    "D-152.15",
+    "D-152.16",
+    "D-152.28",
+    "D-152.3",
+    "D-152.33",
+    "D-152.34"
+   ]
+  },
+  {
+   "endpoint": "GET /api/v1/knowledge_uploads/rules",
+   "feature_id": "F-011",
+   "screen_ids": [
+    "knowledge"
+   ],
+   "acts": [
+    "A114"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN GET /api/v1/knowledge_uploads/rules が「木からページを選び、書く・書き終える・やめる・動かす・消す。必ず守るを付ける・外す」として呼ばれたとき THEN Kaname は「下書きは自動で保存・書き終えると版を残す・必ず守るは上限まで」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF アップロードの行を読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 120/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: GET /api/v1/knowledge_uploads/rules の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-125.113",
+    "D-125.167",
+    "D-125.34",
+    "D-152.1",
+    "D-152.14",
+    "D-152.15",
+    "D-152.16",
+    "D-152.28",
+    "D-152.3",
+    "D-152.33",
+    "D-152.34"
+   ]
+  },
+  {
    "endpoint": "GET /api/v1/layers",
    "feature_id": "F-011",
    "screen_ids": [
@@ -8126,6 +8237,36 @@
     "D-125.130",
     "D-125.167",
     "D-125.41"
+   ]
+  },
+  {
+   "endpoint": "GET /api/v1/ops/audit",
+   "feature_id": "F-019",
+   "screen_ids": [
+    "ops-audit"
+   ],
+   "acts": [
+    "A65"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN GET /api/v1/ops/audit が「運営の記録の頁で、新しい順の表を見る。タブで、セキュリティの出来事（手当てと、本人の確かめを待っている物）と、運営の人のできることも見る。ワークスペースの名前を押すと、その 1 社の記録に着く」として呼ばれたとき THEN Kaname は「ops_audit_events・security_events・新しい端末の通知・ops_members を読むだけ。消せない。出来事の中身（detail）は出さない。問い合わせの題は「問い合わせ」を持つ運営の人にだけ出す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: GET /api/v1/ops/audit の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-042",
+    "D-074.4",
+    "D-075.6",
+    "D-077.4",
+    "D-077.7",
+    "D-125.167",
+    "D-200.16"
    ]
   },
   {

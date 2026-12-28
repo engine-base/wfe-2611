@@ -703,6 +703,17 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/knowledge-result",
+   "implementation_path": "apps/api/src/routes/bridge_jobs.ts::submitKnowledgeUploadResult",
+   "screen_ids_referencing": [
+    "knowledge"
+   ],
+   "acts": [
+    "A114"
+   ]
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/bridge/jobs/:id/ledger-result",
    "implementation_path": "apps/api/src/routes/bridge_jobs.ts::submitLedgerAiResult",
    "screen_ids_referencing": [
@@ -1640,6 +1651,28 @@
    ]
   },
   {
+   "method": "POST",
+   "path": "/api/v1/knowledge_uploads",
+   "implementation_path": "apps/api/src/routes/knowledge_uploads.ts::uploadKnowledgeFile",
+   "screen_ids_referencing": [
+    "knowledge"
+   ],
+   "acts": [
+    "A114"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/knowledge_uploads/rules",
+   "implementation_path": "apps/api/src/routes/knowledge_upload_settings.ts::getKnowledgeUploadRules",
+   "screen_ids_referencing": [
+    "knowledge"
+   ],
+   "acts": [
+    "A114"
+   ]
+  },
+  {
    "method": "GET",
    "path": "/api/v1/layers",
    "implementation_path": "apps/api/src/routes/layers.ts::listLayers",
@@ -2532,6 +2565,17 @@
    ],
    "acts": [
     "A109"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ops/audit",
+   "implementation_path": "apps/api/src/routes/ops_audit_events.ts::listOpsAudit",
+   "screen_ids_referencing": [
+    "ops-audit"
+   ],
+   "acts": [
+    "A65"
    ]
   },
   {

@@ -3,9 +3,9 @@
  "created_at": "2026-12-10",
  "_doc": "entities.json の access_control_policies × 場合（見える範囲／見えない層／他の会社／SET LOCAL 無し／権限なし）。1 行 1 test。pnpm ci:access-matrix が全行を実 Postgres で流す",
  "counts": {
-  "entities": 174,
-  "policies": 462,
-  "cases": 1734
+  "entities": 176,
+  "policies": 464,
+  "cases": 1742
  },
  "cases": [
   {
@@ -22731,6 +22731,118 @@
    "source": [
     "D-152.6",
     "D-152.27"
+   ]
+  },
+  {
+   "entity": "E-176",
+   "table": "knowledge_uploads",
+   "policy": "knowledge_uploads_own",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "同じ会社・見える範囲",
+   "expected": "OK",
+   "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+   "source": [
+    "D-200.17"
+   ]
+  },
+  {
+   "entity": "E-176",
+   "table": "knowledge_uploads",
+   "policy": "knowledge_uploads_own",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "同じ会社・見えない層",
+   "expected": "NG（0 行）",
+   "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+   "source": [
+    "D-200.17"
+   ]
+  },
+  {
+   "entity": "E-176",
+   "table": "knowledge_uploads",
+   "policy": "knowledge_uploads_own",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "他の会社（SET LOCAL を別テナントに）",
+   "expected": "NG（0 行）",
+   "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+   "source": [
+    "D-200.17"
+   ]
+  },
+  {
+   "entity": "E-176",
+   "table": "knowledge_uploads",
+   "policy": "knowledge_uploads_own",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "SET LOCAL を飛ばす",
+   "expected": "NG（0 行・エラー）",
+   "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+   "source": [
+    "D-200.17"
+   ]
+  },
+  {
+   "entity": "E-177",
+   "table": "knowledge_upload_settings",
+   "policy": "knowledge_upload_settings_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "同じ会社・見える範囲",
+   "expected": "OK",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.17"
+   ]
+  },
+  {
+   "entity": "E-177",
+   "table": "knowledge_upload_settings",
+   "policy": "knowledge_upload_settings_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "同じ会社・見えない層",
+   "expected": "NG（0 行）",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.17"
+   ]
+  },
+  {
+   "entity": "E-177",
+   "table": "knowledge_upload_settings",
+   "policy": "knowledge_upload_settings_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "他の会社（SET LOCAL を別テナントに）",
+   "expected": "NG（0 行）",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.17"
+   ]
+  },
+  {
+   "entity": "E-177",
+   "table": "knowledge_upload_settings",
+   "policy": "knowledge_upload_settings_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "SET LOCAL を飛ばす",
+   "expected": "NG（0 行・エラー）",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.17"
    ]
   },
   {

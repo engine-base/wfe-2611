@@ -22,6 +22,7 @@ import { register as invitations } from "./invitations.js";
 import { register as invoices } from "./invoices.js";
 import { register as knowledge } from "./knowledge.js";
 import { register as knowledge_pages } from "./knowledge_pages.js";
+import { register as knowledge_uploads } from "./knowledge_uploads.js";
 import { register as layers } from "./layers.js";
 import { register as ledger_defs } from "./ledger_defs.js";
 import { register as llm_routes } from "./llm_routes.js";
@@ -79,6 +80,7 @@ export function registerAll(app: Hono<Vars>, deps: ContractDeps): void {
   invoices(app, deps);
   knowledge(app, deps);
   knowledge_pages(app, deps);
+  knowledge_uploads(app, deps);
   layers(app, deps);
   ledger_defs(app, deps);
   llm_routes(app, deps);

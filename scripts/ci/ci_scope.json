@@ -10549,6 +10549,142 @@
     "apps/web/test/k2032-catalog-shape.test.ts",
     "apps/web/tests/k/k2032-ops-catalog.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228220000_ops_audit_read.sql",
+    "apps/api/src/features/F12/ops-audit/read.ts",
+    "apps/api/src/features/F10/audit/patterns.ts",
+    "apps/api/src/hooks/ops-audit.ts",
+    "05_flow/screen_api.d/K-2033.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-audit.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-audit.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/ops-audit.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ops_audit.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-audit/audit-shape.ts",
+    "apps/web/features/V2/ops-audit/views.tsx",
+    "apps/web/features/V2/ops-audit/flow.tsx",
+    "apps/web/features/V2/ops-audit/mock.tsx",
+    "apps/web/features/V2/ops-audit/sample.ts",
+    "apps/web/app/(ops)/ops/audit/use-ops-audit.ts",
+    "apps/web/app/(ops)/ops/audit/screen.tsx",
+    "apps/web/app/(ops)/ops/audit/page.tsx",
+    "apps/web/features/F12/ops/ops-frame.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2033-audit-shape.test.ts",
+    "apps/web/tests/k/k2033-ops-audit.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228220100_knowledge_uploads.sql",
+    "apps/api/src/uploads/**",
+    "apps/api/src/features/F12/inquiries/upload-route.ts",
+    "apps/api/src/features/F9/knowledge-upload/**",
+    "apps/api/src/features/F9/knowledge/page-create.ts",
+    "apps/api/src/features/F9/knowledge/read.ts",
+    "apps/api/src/hooks/knowledge-upload.ts",
+    "05_flow/screen_api.d/K-2034.py",
+    "apps/api/test/features/F9/knowledge-upload.kit.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/uploads/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/inquiry-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/mcp/attach.ts",
+    "apps/api/src/mcp/tools/knowledge_upload.ts"
+   ],
+   "tests": [
+    "apps/api/test/mcp/tools/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/bridge/src/knowledge-file.ts",
+    "apps/bridge/src/office-text.ts",
+    "apps/bridge/src/loop.ts",
+    "apps/bridge/src/runner.ts"
+   ],
+   "tests": [
+    "apps/bridge/test/knowledge-file.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_knowledge_uploads_rules.test.ts",
+    "apps/api/test/generated/post_knowledge_uploads.test.ts",
+    "apps/api/test/generated/post_bridge_jobs_id_knowledge_result.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F9/knowledge/upload-shape.ts",
+    "apps/web/features/F9/knowledge/use-upload.ts",
+    "apps/web/features/F9/knowledge/upload-panel.tsx",
+    "apps/web/features/F9/knowledge/tree-ops-slot.tsx",
+    "apps/web/features/F9/knowledge/use-tree-ops.ts",
+    "apps/web/features/F9/knowledge/writing-page.tsx",
+    "apps/web/features/F9/knowledge/writing-slot.tsx",
+    "apps/web/features/V2/knowledge-upload/**",
+    "apps/web/features/V2/drop-zone.tsx",
+    "apps/web/lib/upload-net.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2034-upload-shape.test.ts",
+    "apps/web/tests/k/k2034-knowledge-upload.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F10/invite/views.tsx",
+    "apps/web/features/F10/ws/admin-frame.tsx",
+    "apps/web/app/(work)/settings/llm/screen.tsx",
+    "apps/web/app/(work)/settings/close/close-screen.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2034-ws-nav.spec.ts"
+   ]
   }
  ],
  "reads_ok": {
@@ -11189,7 +11325,10 @@
   "apps/web/tests/k/k2027-account-close.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2027",
   "apps/web/tests/k/k2029-ops-plan-shape.spec.ts": "答えの見本 ops-plans-mock.ts・ops-mock.ts・ops-answers.ts を読む（実ブラウザの試験は web の組が流す）・K-2029",
   "apps/web/test/k2030-plan-old-path.test.ts": "features/F12/ops2/plan-old-path の planNewPath と plan-crumbs-shape の PLANS_PATH を import して呼ぶだけ（repo のファイルは読まない）・K-2030",
-  "apps/web/tests/k/k2032-ops-catalog.spec.ts": "答えの見本 ops-catalog-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2032"
+  "apps/web/tests/k/k2032-ops-catalog.spec.ts": "答えの見本 ops-catalog-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2032",
+  "apps/web/tests/k/k2033-ops-audit.spec.ts": "答えの見本 ops-audit-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2033",
+  "apps/web/tests/k/k2034-knowledge-upload.spec.ts": "答えの見本 knowledge-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2034",
+  "apps/web/tests/k/k2034-ws-nav.spec.ts": "答えの見本 k2024-kit.ts・f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2034"
  },
  "web_select": {
   "_doc": "web の組でチケットの範囲の回に流す画面の試験の選び方（K-177・scripts/ci/web_select.py）。registry：みんなが書き足す一覧のファイル（作った人で選ばない）。all_on：変えたら全部の物。web_own：画面ごとのコード（作ったチケットの試験・当たらなければ全部）。web_tests：試験の置き場。gates：専用の段の画面の試験（G48・G59 の一覧に無く、その段が流す。tests が試験・on が変えたらその段を起こすファイル・K-238）。always_when_enrolled：突き合わせに入れた組が在るとき、画面の組が起きる回には必ず選ぶ段（K-379）",

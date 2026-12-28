@@ -438,6 +438,7 @@
     "ops-billing",
     "ops-skills",
     "ops-plans",
+    "ops-audit",
     "ops-llm",
     "ops-disclosure",
     "ops-team"

@@ -5,11 +5,11 @@
   "D-128.129"
  ],
  "counts": {
-  "api": 450,
-  "api_built": 411,
+  "api": 454,
+  "api_built": 414,
   "api_only_later_phase": 23,
   "legacy_routes": 16,
-  "db": 201,
+  "db": 203,
   "ui": 30,
   "packages": 13,
   "errors": 608,
@@ -1093,6 +1093,23 @@
    "status": "作った",
    "owner_tickets": [
     "K-62"
+   ]
+  },
+  {
+   "op": "submitKnowledgeUploadResult",
+   "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/knowledge-result",
+   "what": "作成・実行（bridge）— ナレッジのページを書く・直す（会社・グループ・自分の棚。",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "bridge_jobs"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2034"
    ]
   },
   {
@@ -2543,6 +2560,40 @@
    ]
   },
   {
+   "op": "uploadKnowledgeFile",
+   "method": "POST",
+   "path": "/api/v1/knowledge_uploads",
+   "what": "作成・実行（knowledge_uploads）— ナレッジのページを書く・直す（会社・グループ・自分の棚。",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "knowledge_uploads"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2034"
+   ]
+  },
+  {
+   "op": "getKnowledgeUploadRules",
+   "method": "GET",
+   "path": "/api/v1/knowledge_uploads/rules",
+   "what": "取得（knowledge_uploads）— ナレッジのページを書く・直す（会社・グループ・自分の棚。",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "knowledge_upload_settings"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2034"
+   ]
+  },
+  {
    "op": "listLayers",
    "method": "GET",
    "path": "/api/v1/layers",
@@ -3918,6 +3969,23 @@
    "status": "作った",
    "owner_tickets": [
     "K-462"
+   ]
+  },
+  {
+   "op": "listOpsAudit",
+   "method": "GET",
+   "path": "/api/v1/ops/audit",
+   "what": "取得（ops_audit_events・security_events・ops_members）— 全部のワークスペースをまたぐ運営の記録を新しい順に読む（区画ごとに 50 件ずつ）",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ops_audit_events"
+   ],
+   "status": "契約だけ（501）",
+   "owner_tickets": [
+    "K-2033"
    ]
   },
   {
@@ -8417,6 +8485,22 @@
    "writes": [
     "F9"
    ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "knowledge_upload_settings",
+   "class": "internal",
+   "why": "アップロードの大きさ・同時の数・断る拡張子（全体の既定と会社の行）。関数 app.knowledge_upload_rules が読み、口 getKnowledgeUploadRules の答えになる（K-2034）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "knowledge_uploads",
+   "class": "internal",
+   "why": "アップロードしたファイル 1 つ（1 回だけの印のハッシュ・出来た下書き・PC の仕事・読んだ状態）。書くのは app の関数だけ。口 uploadKnowledgeFile と上げ終わりの受け口が書き、getKnowledgePage の upload として出る（K-2034）",
+   "writes": [],
    "reads": [],
    "boundary": false
   },

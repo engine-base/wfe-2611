@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:68410435acad5400
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:8fb297b94cdc4ef8
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -66,6 +66,7 @@ export interface Ops {
   getJobControl: { params: { id: string }; query: never; body: never; data: T.JobControl };
   mirrorConversationEntries: { params: { id: string }; query: never; body: T.ConversationEntriesInput; data: T.ConversationEntriesMirrored };
   finishBridgeJob: { params: { id: string }; query: never; body: T.BridgeFinishInput; data: T.BridgeFinish };
+  submitKnowledgeUploadResult: { params: { id: string }; query: never; body: T.KnowledgeUploadResultInput; data: T.KnowledgeUploadResult };
   submitLedgerAiResult: { params: { id: string }; query: never; body: T.LedgerAiResultInput; data: T.LedgerAiResult };
   reportJobProgress: { params: { id: string }; query: never; body: T.BridgeProgressInput; data: T.BridgeJobEvents };
   askFromBridge: { params: { id: string }; query: never; body: T.MessagesInput; data: T.Messages };
@@ -151,6 +152,8 @@ export interface Ops {
   requestKnowledgeRaise: { params: { id: string }; query: never; body: T.KnowledgeRaiseInput; data: T.KnowledgeRequest };
   listKnowledgeVersions: { params: { id: string }; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.KnowledgeVersionItem[] };
   getKnowledgePageVersion: { params: { id: string; v: string }; query: never; body: never; data: T.KnowledgeVersion };
+  uploadKnowledgeFile: { params: never; query: never; body: T.KnowledgeUploadInput; data: T.KnowledgeUploadStarted };
+  getKnowledgeUploadRules: { params: never; query: never; body: never; data: T.KnowledgeUploadRules };
   listLayers: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.Layer[] };
   createLayer: { params: never; query: never; body: T.LayerCreateInput; data: T.LayerCreated };
   updateLayer: { params: { id: string }; query: never; body: T.LayerUpdateInput; data: T.LayerUpdated };
@@ -232,6 +235,7 @@ export interface Ops {
   listNotifications: { params: never; query: { "unread"?: string | number; "actor_member_id"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.Notification[] };
   readNotification: { params: { id: string }; query: never; body: T.NotificationReadInput; data: T.Notification };
   readAllNotifications: { params: never; query: never; body: T.NotificationReadAllInput; data: T.NotificationsRead };
+  listOpsAudit: { params: never; query: { "part"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsAudit };
   getOpsCatalog: { params: never; query: never; body: never; data: T.OpsCatalog };
   createOpsCatalogItem: { params: never; query: never; body: T.OpsCatalogCreateInput; data: T.OpsCatalog };
   saveOpsCatalogTags: { params: never; query: never; body: T.OpsCatalogTagsInput; data: T.OpsCatalog };

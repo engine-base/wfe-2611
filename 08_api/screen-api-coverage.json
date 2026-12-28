@@ -3,8 +3,8 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 46,
-  "total_apis": 450,
+  "total_screens": 47,
+  "total_apis": 454,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -2838,6 +2838,67 @@
    "missing": []
   },
   {
+   "screen_id": "ops-audit",
+   "screen_name": "運営：運営の記録",
+   "mock_path": "06_mockup/v1/v1-ops-audit.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/audit",
+     "act": "A65"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
    "screen_id": "member-detail",
    "screen_name": "メンバーの 1 人",
    "mock_path": "06_mockup/v1/v1-member-detail.html",
@@ -3767,6 +3828,21 @@
      "role": "data_fetch",
      "endpoint": "GET /api/v1/knowledge/review",
      "act": "A93"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/knowledge_uploads/rules",
+     "act": "A114"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/knowledge_uploads",
+     "act": "A114"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/knowledge-result",
+     "act": "A114"
     }
    ],
    "transitions": [],

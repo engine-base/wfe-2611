@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 450（作った 411・後のフェーズの行為だけ 23）・前の道すじ 16・表 201・画面の部品 30・共通の処理 13・エラー 608・部品 85・設定 55
+API 454（作った 414・後のフェーズの行為だけ 23）・前の道すじ 16・表 203・画面の部品 30・共通の処理 13・エラー 608・部品 85・設定 55
 
 ## 共通の処理
 
@@ -112,6 +112,8 @@ API 450（作った 411・後のフェーズの行為だけ 23）・前の道す
 | `knowledge_pages` | skeleton | F9 |  |  |
 | `knowledge_requests` | skeleton | F9 |  |  |
 | `knowledge_shares` | skeleton | F9 |  |  |
+| `knowledge_upload_settings` | internal |  |  |  |
+| `knowledge_uploads` | internal |  |  |  |
 | `layers` | skeleton | F10 |  |  |
 | `ledger_ai_tasks` | internal | F7 |  |  |
 | `ledger_definitions` | skeleton | F9 |  |  |
@@ -324,6 +326,7 @@ API 450（作った 411・後のフェーズの行為だけ 23）・前の道す
 | `downloadInvoicePdf` | GET /api/v1/invoices/:id/pdf | 取得（invoices）— プラン・利用量・請求書を見る | F12 | 作った | K-72,K-958 |
 | `listNotices` | GET /api/v1/notices | 取得（notices）— 自分に届いたお知らせを新しい順に読む（本文と障害の続報まで・1 件を開く口は無い） | F12 | 作った | K-72,K-954 |
 | `markNoticeRead` | POST /api/v1/notices/:id/read | 作成・実行（notices）— お知らせを見る | F12 | 作った | K-72,K-954 |
+| `listOpsAudit` | GET /api/v1/ops/audit | 取得（ops_audit_events・security_events・ops_members）— 全部のワークスペースをまたぐ運営の記録を新しい順に読む（区画ごとに 50 件ずつ） | F12 | 契約だけ（501） | K-2033 |
 | `getOpsCatalog` | GET /api/v1/ops/catalog | 取得（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配 | F12 | 作った | K-2032 |
 | `createOpsCatalogItem` | POST /api/v1/ops/catalog | 作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配 | F12 | 作った | K-2032 |
 | `saveOpsCatalogTags` | PUT /api/v1/ops/catalog-tags | 置き換え（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配 | F12 | 作った | K-2032 |
@@ -577,6 +580,7 @@ API 450（作った 411・後のフェーズの行為だけ 23）・前の道す
 | `previewTicketHandover` | GET /api/v1/tickets/:id/handover-preview | 取得（tickets）— 上から配る（人・グループへ）／引き継ぐ（他の人の仕事の引き取りを申し出る） | F8 | 作った | K-401 |
 | `listTicketHandovers` | GET /api/v1/tickets/:id/handovers | 取得（ticket_handovers）— チケットの渡しの今と前の渡し（新しい順・50 件まで） | F8 | 作った | K-405 |
 | `createTicketHandover` | POST /api/v1/tickets/:id/handovers | 作成・実行（tickets）— 上から配る（人・グループへ）／上へ上げる（判断を仰ぐ・上位の承認を求める・詰まりを上げ | F8 | 作った | K-401 |
+| `submitKnowledgeUploadResult` | POST /api/v1/bridge/jobs/:id/knowledge-result | 作成・実行（bridge）— ナレッジのページを書く・直す（会社・グループ・自分の棚。 | F9 | 作った | K-2034 |
 | `getCompanyModel` | GET /api/v1/company-model | 取得（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ | F9 | 作った | K-2020 |
 | `saveCompanyModelTemplate` | POST /api/v1/company-model/templates | 作成・実行（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ | F9 | 作った | K-2020 |
 | `listKnowledgeApprovals` | GET /api/v1/knowledge/approvals | 取得（knowledge_requests）— 自分が承認できる承認待ちを新しい順に見る | F9 | 作った | K-688 |
@@ -604,6 +608,8 @@ API 450（作った 411・後のフェーズの行為だけ 23）・前の道す
 | `requestKnowledgeRaise` | POST /api/v1/knowledge_pages/:id/raise | 作成・実行（knowledge_pages）— ナレッジを上の棚に上げる・グループを選んで共有する・写し | F9 | 作った | K-687 |
 | `listKnowledgeVersions` | GET /api/v1/knowledge_pages/:id/versions | 取得（knowledge_page_versions）— ページの公開した版を新しい順に見る | F9 | 作った | K-677 |
 | `getKnowledgePageVersion` | GET /api/v1/knowledge_pages/:id/versions/:v | 取得（knowledge_pages）— ナレッジのページを書く・直す（会社・グループ・自分の棚。 | F9 | 作った | K-677 |
+| `uploadKnowledgeFile` | POST /api/v1/knowledge_uploads | 作成・実行（knowledge_uploads）— ナレッジのページを書く・直す（会社・グループ・自分の棚。 | F9 | 作った | K-2034 |
+| `getKnowledgeUploadRules` | GET /api/v1/knowledge_uploads/rules | 取得（knowledge_uploads）— ナレッジのページを書く・直す（会社・グループ・自分の棚。 | F9 | 作った | K-2034 |
 | `listLedgerDefs` | GET /api/v1/ledger-defs | 取得（ledger_definitions）— 見える台帳の形の全部（グループの並び → 名前 → 会社の全部は最後） | F9 | 作った | K-2018 |
 | `createLedgerDef` | POST /api/v1/ledger-defs | 作成・実行（ledger-defs）— 台帳の項目・段階を変える・形を変えられる人に頼む・足した | F9 | 作った | K-2018 |
 | `updateLedgerDef` | PATCH /api/v1/ledger-defs/:id | 更新（ledger-defs）— 台帳の項目・段階を変える・形を変えられる人に頼む・足した | F9 | 作った | K-2018 |

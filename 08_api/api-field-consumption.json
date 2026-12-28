@@ -464,7 +464,6 @@
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers",
@@ -509,7 +508,6 @@
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers",
@@ -554,7 +552,6 @@
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers",
@@ -599,7 +596,6 @@
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers",
@@ -644,7 +640,6 @@
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers",
@@ -689,7 +684,6 @@
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers",
@@ -734,7 +728,6 @@
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers",
@@ -779,7 +772,6 @@
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers",
@@ -824,7 +816,6 @@
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers",
@@ -5807,6 +5798,7 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
     "ticket-repeat",
     "skills",
@@ -5851,6 +5843,7 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
     "ticket-repeat",
     "skills",
@@ -5895,6 +5888,7 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
     "ticket-repeat",
     "skills",
@@ -5939,6 +5933,7 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
     "ticket-repeat",
     "skills",
@@ -5983,6 +5978,7 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
     "ticket-repeat",
     "skills",
@@ -6027,6 +6023,7 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
     "ticket-repeat",
     "skills",
@@ -6071,6 +6068,7 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
     "ticket-repeat",
     "skills",
@@ -6115,6 +6113,7 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
     "ticket-repeat",
     "skills",
@@ -6175,7 +6174,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -6201,7 +6199,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -6227,7 +6224,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -6289,7 +6285,6 @@
     "account",
     "company-settings",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers"
@@ -6315,7 +6310,6 @@
     "account",
     "company-settings",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers"
@@ -6348,7 +6342,6 @@
     "account",
     "company-settings",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers"
@@ -6374,7 +6367,6 @@
     "account",
     "company-settings",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers"
@@ -6400,7 +6392,6 @@
     "account",
     "company-settings",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers"
@@ -6591,6 +6582,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6620,6 +6612,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6649,6 +6642,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6678,6 +6672,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6707,6 +6702,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6736,6 +6732,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6765,6 +6762,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6794,6 +6792,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6823,6 +6822,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6852,6 +6852,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6881,6 +6882,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6910,6 +6912,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6939,6 +6942,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -8592,6 +8596,7 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
@@ -8620,6 +8625,7 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
@@ -8648,6 +8654,7 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
@@ -8676,6 +8683,7 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
@@ -8711,6 +8719,7 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
@@ -8739,6 +8748,7 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
@@ -8767,6 +8777,7 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
@@ -8795,6 +8806,7 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
@@ -10658,6 +10670,7 @@
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -10675,6 +10688,7 @@
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -10699,6 +10713,7 @@
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -10716,6 +10731,7 @@
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -10733,6 +10749,7 @@
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -10750,6 +10767,7 @@
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -10767,6 +10785,7 @@
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -14605,6 +14624,146 @@
    "reason": null
   },
   {
+   "entity": "knowledge_uploads",
+   "field": "<common>",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "member_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "scope_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "is_personal",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "folder_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "name",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "mime",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "size",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "token_hash",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "expires_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "upload_ref",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "attachment_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "page_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "page_title",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "job_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "state",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_upload_settings",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・同時の数・断る拡張子の表（全体の既定と会社の行）。口 getKnowledgeUploadRules の答えとして出る"
+  },
+  {
+   "entity": "knowledge_upload_settings",
+   "field": "max_bytes",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・同時の数・断る拡張子の表（全体の既定と会社の行）。口 getKnowledgeUploadRules の答えとして出る"
+  },
+  {
+   "entity": "knowledge_upload_settings",
+   "field": "max_files",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・同時の数・断る拡張子の表（全体の既定と会社の行）。口 getKnowledgeUploadRules の答えとして出る"
+  },
+  {
+   "entity": "knowledge_upload_settings",
+   "field": "blocked_extensions",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・同時の数・断る拡張子の表（全体の既定と会社の行）。口 getKnowledgeUploadRules の答えとして出る"
+  },
+  {
    "entity": "clients",
    "field": "<common>",
    "consumed_by_screens": [],
@@ -16682,7 +16841,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -16715,7 +16873,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -16741,7 +16898,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -16767,7 +16923,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -16793,7 +16948,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
