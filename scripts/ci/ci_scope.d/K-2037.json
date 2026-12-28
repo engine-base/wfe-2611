@@ -1,0 +1,24 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/V2/today/**",
+    "apps/web/features/F4/ticket-list/**",
+    "apps/web/features/F4/create-ticket/tickets-page.tsx",
+    "apps/web/features/F4/create-ticket/shell-frames.ts",
+    "apps/web/app/(work)/tasks/page.tsx",
+    "apps/web/app/(work)/today/page.tsx",
+    "apps/web/lib/api/member-names.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2037-today.spec.ts",
+    "apps/web/tests/k/k2037-today-more.spec.ts",
+    "apps/web/test/k2037-today-rows.test.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2037-today.spec.ts": "道具 k2037-today-mock.ts・list-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2037",
+  "apps/web/tests/k/k2037-today-more.spec.ts": "道具 k2037-today-mock.ts・list-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2037"
+ }
+}
