@@ -1,7 +1,7 @@
 /* チケットの見え方（自分に関わるもの・一覧・概要・カレンダー・ガント）の固定の割り方（K-1880・T-55）。
    見出しとタブ（.k-list-head）は動かない。本文（.k-list-body）は、
      ・印なし（概要・空・失敗・はじめて）…… 本文がまるごと流れる
-     ・data-panes="all"（一覧・ガント）…… 768 以上で、検索の段と道具は動かず、表の行・棒の行だけが流れる
+     ・data-panes="all"（一覧・カンバン・ガント）…… 768 以上で、検索の段と道具は動かず、表の行・棒の行だけが流れる
      ・data-panes="wide"（自分に関わるもの・カレンダー・概要 ← K-1903）…… 右の列が横に並ぶ 1024 以上で同じ形。それより狭ければ本文がまるごと流れる
    窓が低くて表に数行ぶんも残らないときは、左の列（.k-list-main）が流れる（表をつぶさない）。
    幅と高さの区切りは components/k/shell.css の「画面の固定」と同じ。値は正本のトークンだけ */
@@ -31,6 +31,18 @@
     display: flex;
     flex-direction: column;
     min-height: calc(var(--k-c-list-td-height) * 7);
+  }
+  /* カンバン（K-2050）：帯・字・「もっと見る」は動かず、列の箱（.k-v2kb）だけが縦にも横にも流れる */
+  .k-list-body[data-panes="all"] > .k-list-main > .k-v2tb {
+    flex: 1 1 0;
+    min-height: calc(var(--k-c-list-td-height) * 7);
+  }
+  .k-list-body[data-panes="all"] .k-v2tb > * {
+    flex: none;
+  }
+  .k-list-body[data-panes="all"] .k-v2tb > .k-v2kb {
+    flex: 0 1 auto;
+    min-height: 0;
   }
   /* ガントは中にもう 1 段の箱がある */
   .k-list-body[data-panes="all"] > .k-list-main > .k-list-body:has(.k-f7-gantt-card) {

@@ -21,7 +21,7 @@ import { APPROVALS_KEY, ONCE, readApprovals, type ApprovalsAnswer } from "../cre
 import { mergeRows, totalsOf, type TreeTotals } from "./list-tree";
 import { TREE_FIRST_SIZE, askTree, readTreeAgain, readTreeMore, type TreeRead } from "./list-tree-read";
 
-export type ListView = "mine" | "all" | "overview" | "calendar" | "gantt" | "today";
+export type ListView = "mine" | "all" | "overview" | "calendar" | "gantt" | "today" | "board";
 
 /** 一覧の口の問い合わせにそのまま足す欄の組（URL の問い合わせから読む・K-600。名前は K-472・K-473 の欄の表の名前だけ） */
 export type ListExtra = Readonly<Record<string, string>>;
@@ -166,7 +166,7 @@ export interface ListFilter {
   tree?: boolean;
 }
 
-/** 口に渡す見え方（一覧の口が知るのは mine と all だけ。概要・カレンダー・ガントのときは一覧の口を読まない） */
+/** 口に渡す見え方（一覧の口が知るのは mine と all だけ。概要・カンバン・カレンダー・ガントのときは一覧の口を読まない） */
 type ApiView = "mine" | "all";
 const apiViewOf = (view: ListView): ApiView => (view === "all" ? "all" : "mine");
 

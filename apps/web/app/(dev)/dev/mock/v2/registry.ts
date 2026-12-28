@@ -24,11 +24,13 @@ import { SCREEN as S_RECORD_DETAIL } from "@/features/V2/record-detail/mock";
 import { SCREEN as S_RECORDS } from "@/features/V2/records/mock";
 import { SCREEN as S_REVIEW } from "@/features/V2/review/mock";
 import { SCREEN as S_SKILLS } from "@/features/V2/skills/mock";
+import { SCREEN as S_TICKET_BOARD } from "@/features/V2/ticket-board/mock";
 import { SCREEN as S_TICKET_REPEAT } from "@/features/V2/ticket-repeat/mock";
 import { SCREEN as S_TODAY } from "@/features/V2/today/mock";
 
 export const SCREENS: Readonly<Record<string, V2Screen>> = {
   today: S_TODAY,
+  "ticket-board": S_TICKET_BOARD,
   "my-progress": S_MY_PROGRESS,
   review: S_REVIEW,
   hypotheses: S_HYPOTHESES,

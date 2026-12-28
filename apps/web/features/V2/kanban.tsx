@@ -2,8 +2,10 @@
 //   列は固定で書かない：状態の一覧（名前・色の鍵・終わりの段か）を受け、その並びのとおりに列を描く（会社が名前を変えても・段を足しても同じ部品）。
 //   列の頭：色の印と名前（色のタグ ColorTag）＋件数。カード：番号・AI の印（担当が人ごとの AI の時）→ 題名 → 自由な 1 行（金額 など）→ 親子の進み → 期限（遅れは赤）・見込み・札 → 担当の丸。
 //   止まっているカード（alert）は赤い枠。
+//   onOpen（省ける）：カードの題名をふつうに押した時に、移らずに呼ぶ（チケットの窓を開く・K-2050）。修飾キーつき・中ボタンはリンクのまま。渡さなければリンクのとおり移る。
 //   列は横に並び、箱の中で縦にも横にも流れる（頁は横にはみ出さない）。列の頭は流しても上に残る
 import { Bot, CalendarClock, Check, Flame, Timer } from "lucide-react";
+import type { MouseEvent } from "react";
 import { Avatar, Badge, ColorTag, type BadgeTone, type ColorKey } from "@/components/k";
 import "./kanban.css";
 
@@ -52,8 +54,26 @@ function dueTone(due: KanbanDueData): BadgeTone {
   return due.today ? "progress" : "neutral";
 }
 
+/** カードの題名を押した時の受け手（カードの id） */
+export type OpenCard = (id: string) => void;
+function openClick(id: string, onOpen: OpenCard) {
+  return (e: MouseEvent<HTMLAnchorElement>): void => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onOpen(id);
+  };
+}
+
 /** カード 1 枚（列の中の 1 件）。done＝終わりの段のカード */
-export function KanbanCard({ card, done = false }: { card: KanbanCardData; done?: boolean }) {
+export function KanbanCard({
+  card,
+  done = false,
+  onOpen,
+}: {
+  card: KanbanCardData;
+  done?: boolean;
+  onOpen?: OpenCard | undefined;
+}) {
   const { due, owner, progress } = card;
   return (
     <li
@@ -76,7 +96,7 @@ export function KanbanCard({ card, done = false }: { card: KanbanCardData; done?
       </div>
       <p className="k-v2kb-title">
         {card.href ? (
-          <a className="k-v2kb-link" href={card.href}>
+          <a className="k-v2kb-link" href={card.href} {...(onOpen ? { onClick: openClick(card.id, onOpen) } : {})}>
             {card.title}
           </a>
         ) : (
@@ -127,12 +147,15 @@ export function Kanban({
   lanes,
   cards,
   empty = "0 件",
+  onOpen,
 }: {
   label: string;
   lanes: readonly KanbanLaneData[];
   cards: readonly KanbanCardData[];
   /** カードの無い列に出す字 */
   empty?: string;
+  /** 題名を押した時（渡さなければリンクのとおり移る） */
+  onOpen?: OpenCard;
 }) {
   return (
     <div className="k-v2kb k-fixed-scroll" role="group" aria-label={label} tabIndex={0}>
@@ -147,7 +170,7 @@ export function Kanban({
             {mine.length > 0 ? (
               <ul className="k-v2kb-cards">
                 {mine.map((c) => (
-                  <KanbanCard key={c.id} card={c} done={lane.done ?? false} />
+                  <KanbanCard key={c.id} card={c} done={lane.done ?? false} onOpen={onOpen} />
                 ))}
               </ul>
             ) : (

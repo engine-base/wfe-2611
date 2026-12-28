@@ -98,8 +98,8 @@ export interface FilterBarProps {
   choices: FilterChoices;
   onChange?: (next: FilterValue) => void;
   open?: FilterOpen;
-  /** どの見え方の帯か（data-where に出す。読み上げの名前は 3 つとも「検索条件」） */
-  where: "一覧" | "カレンダー" | "ガント";
+  /** どの見え方の帯か（data-where に出す。読み上げの名前はどれも「検索条件」） */
+  where: "一覧" | "カンバン" | "カレンダー" | "ガント";
   /** 帯の頭の行（一覧の 検索条件・かんたん／詳しく・保存）。「条件」のボタンと言葉の欄を受けて並べる */
   head?: (fold: ReactNode, word: ReactNode) => ReactNode;
   /** 状態の札の行の後ろに並べる札の行（一覧の親子） */

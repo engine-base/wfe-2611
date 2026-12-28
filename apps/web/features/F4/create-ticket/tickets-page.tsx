@@ -139,9 +139,9 @@ const withNew = (open: boolean) => {
   window.history.replaceState(null, "", `${u.pathname}${u.search}`);
 };
 
-/** ?view= の読み：all・today（今日やること・K-2037）、または区画が本物の見え方（F7 の viewReady が true）ならその名前、それ以外は mine（K-600） */
+/** ?view= の読み：all・today（今日やること・K-2037）・board（カンバン・K-2050）、または区画が本物の見え方（F7 の viewReady が true）ならその名前、それ以外は mine（K-600） */
 const viewOf = (raw: string | null): ListView => {
-  if (raw === "all" || raw === "today") return raw;
+  if (raw === "all" || raw === "today" || raw === "board") return raw;
   if ((raw === "overview" || raw === "calendar" || raw === "gantt") && viewReady(raw)) return raw;
   return "mine";
 };
