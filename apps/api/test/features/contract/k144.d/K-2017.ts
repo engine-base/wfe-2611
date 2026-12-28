@@ -4,8 +4,8 @@
 import { randomUUID } from "node:crypto";
 import type { K144Leaf } from "./_base.js";
 
-/** 日本時間の今日（口の今日と同じ式） */
-const TODAY = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+/** 体の見本の日付。形だけを見る（この 3 つの口は uuid の行を持たず、今日かどうかは task-day.test.ts が見る） */
+const DATE = "2026-12-28";
 
 export const leaf: K144Leaf = {
   setup: async (f) => {
@@ -18,9 +18,9 @@ export const leaf: K144Leaf = {
     ["K144-API-0892", "reportTaskNote", "path", "id"], // K-2017
   ],
   BODIES: {
-    commitMyTaskDay: { date: TODAY, ticket_ids: [randomUUID()] }, // K-2017
-    closeMyTaskDay: { date: TODAY }, // K-2017
-    requestMyTaskNote: { date: TODAY, kind: "letter" }, // K-2017
+    commitMyTaskDay: { date: DATE, ticket_ids: [randomUUID()] }, // K-2017
+    closeMyTaskDay: { date: DATE }, // K-2017
+    requestMyTaskNote: { date: DATE, kind: "letter" }, // K-2017
     setTicketTaskMark: { next_move: "試験" }, // K-2017
     updateTalkDigestItem: { state: "kept" }, // K-2017
     reportTaskNote: { failed: "試験" }, // K-2017

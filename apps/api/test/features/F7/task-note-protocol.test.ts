@@ -2,12 +2,20 @@
 //   本物の DB・本物の PC の印・本物の口（POST /bridge/jobs/take・POST /bridge/heartbeat）。行 ID（K2017-API-044〜047）は 11_tickets/K-2017.md の行の表と 1 対 1。
 //   仕事は表 bridge_jobs に直に置く（頼む口の試験は task-notes.test.ts・ledger-records-ai.test.ts）。
 import { describe, expect, it } from "vitest";
+import { delegateHooks } from "../../../src/hooks/delegate.js";
 import { setupMe, type MeWorld, type P } from "../F10/me.harness.js";
 import { device, type RW } from "../F11/requests-world.js";
 import { taskWorld, type Row } from "./task-day.world.js";
 
 const h = setupMe("task-day.ts");
-const { world } = taskWorld(h);
+const { world: base } = taskWorld(h);
+/** 仕事を取る口（takeBridgeJob）は「AI に任せる」の口の一覧に在る。PC の印で叩く入口（h.f.req）に差す（知らせの口は土台が差している） */
+const world = async (): Promise<MeWorld> => {
+  const w = await base();
+  h.f.hooks["takeBridgeJob"] = delegateHooks(h.f.pool)["takeBridgeJob"]!;
+  for (const op of ["takeBridgeJob", "sendHeartbeat"]) h.f.limits[op] = 10_000;
+  return w;
+};
 const NEW_KINDS = ["ledger_ai", "task_letter", "task_candidates", "task_evening", "task_digest"] as const;
 const OLD_KINDS = ["chat", "ticket", "client_request_draft"] as const;
 

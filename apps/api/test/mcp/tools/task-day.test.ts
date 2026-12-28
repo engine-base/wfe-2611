@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import type { HookDeps, HookModule } from "../../../src/hooks/registry.js";
 import { setupMe, type MeWorld, type P } from "../../features/F10/me.harness.js";
 import { mcpWorld, type Any, type World } from "../mcp.harness.js";
+import { jstDay } from "../../jst-clock.js";
 
 const h = setupMe("task-day.ts");
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -27,7 +28,7 @@ const OPS = [
   "listMyTaskQueue",
   "updateTalkDigestItem",
 ] as const;
-const jst = (offset = 0): string => new Date(Date.now() + 9 * 3600_000 + offset * 86_400_000).toISOString().slice(0, 10);
+const jst = (offset = 0): string => jstDay(offset);
 
 type Row = Record<string, unknown>;
 interface Out {

@@ -12,12 +12,20 @@
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { taskDayHooks } from "../../../src/hooks/task-day.js";
 import { setupMe, type MeWorld, type P } from "../F10/me.harness.js";
 import { device, hasNoDetail, type RW } from "../F11/requests-world.js";
 import { jst, taskWorld, type Row } from "./task-day.world.js";
 
 const h = setupMe("task-day.ts");
-const { world, ticket } = taskWorld(h);
+const { world: base, ticket } = taskWorld(h);
+/** PC の印で叩く口は土台のもう 1 つの入口（h.f.req）を通る。そちらにも同じ口の振る舞いを差す（h.ready が差すのは画面のログインの入口だけ） */
+const world = async (): Promise<MeWorld> => {
+  const w = await base();
+  Object.assign(h.f.hooks, taskDayHooks({ appPool: h.f.pool }));
+  h.f.limits["reportTaskNote"] = 10_000;
+  return w;
+};
 
 const LETTER = { lead: "まず見積もりを今日中に。", text: "おはようございます。夜のうちに 3 件を進めました。" };
 /** 案の行（pending）と、それを指す仕事（kind task_<案の種類>）を 1 組、DB に直に置く */

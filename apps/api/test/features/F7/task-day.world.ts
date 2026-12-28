@@ -3,6 +3,7 @@
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。
 import { expect } from "vitest";
 import type { MeHarness, MeWorld, P } from "../F10/me.harness.js";
+import { jstDay } from "../../jst-clock.js";
 
 export const TASK_OPS = [
   "getMyTaskDay",
@@ -15,8 +16,7 @@ export const TASK_OPS = [
   "updateTalkDigestItem",
 ] as const;
 /** 日本時間の日付（今日から offset 日）。口の今日（features/F4/create-ticket/input.ts の todayJst）と同じ式 */
-export const jst = (offset = 0): string =>
-  new Date(Date.now() + 9 * 3600_000 + offset * 86_400_000).toISOString().slice(0, 10);
+export const jst = (offset = 0): string => jstDay(offset);
 
 export type Row = Record<string, unknown>;
 export interface Today {
