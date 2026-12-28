@@ -34,15 +34,7 @@ function Denied() {
 }
 
 /** known＝false：答えの前。管理者と分かっている人には会社の帯と第 2 ナビを出したまま（AdminFrame が決める） */
-function Assembled({
-  children,
-  dialog,
-  known = true,
-}: {
-  children: ReactNode;
-  dialog?: ReactNode;
-  known?: boolean;
-}) {
+function Assembled({ children, dialog, known = true }: { children: ReactNode; dialog?: ReactNode; known?: boolean }) {
   return (
     <ShellFrame screen={SCREEN} crumbs={CRUMBS}>
       <AdminFrame active="ai" known={known}>
