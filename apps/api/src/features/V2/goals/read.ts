@@ -81,13 +81,21 @@ function rootOf(rows: readonly Row[], id: string): string {
   return at;
 }
 
-/** 逆算の案（AI の案が在れば、その割合で） */
-export function planOf(rows: readonly Row[], id: string, target: number | null, note: Row | null): CascadeStep[] {
+/** 逆算の案（AI の案が在れば、その割合で）。合意を待っている目標は、待っている数を今の数として割る */
+export async function planOf(
+  ask: Ask,
+  rows: readonly Row[],
+  id: string,
+  target: number | null,
+  note: Row | null,
+): Promise<CascadeStep[]> {
+  const waiting = await ask("select app.goal_waiting_values() as v", []);
+  const now = rows.map((r) => ({ ...r, target_value: waiting[String(r["id"])] ?? r["target_value"] }));
   const body = note?.["state"] === "ready" ? (note["body"] as Row | null) : null;
   const w = new Map(
     ((body?.["rows"] as Row[] | undefined) ?? []).map((r) => [String(r["goal_id"]), Number(r["value"])] as const),
   );
-  return cascadeOf(rows as unknown as CascadeRow[], id, target, w);
+  return cascadeOf(now as unknown as CascadeRow[], id, target, w);
 }
 
 const TARGET = /^[0-9]{1,15}([.][0-9]{1,6})?$/;
@@ -122,7 +130,7 @@ export function createGetGoalRevision(d: GoalDeps): Before {
             goal,
             rows,
             target: next,
-            cascade: planOf(rows, id, next, cascadeNote),
+            cascade: await planOf(ask, rows, id, next, cascadeNote),
             cascade_note: cascadeNote,
             settle_note: await noteOf(ask, "goal_settle", id),
             plan: list(await ask(PLAN, [])).filter((p) => mine.has(String(p["goal_id"]))),

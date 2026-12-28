@@ -158,9 +158,11 @@ async function applyCascade(ask: Ask, id: string, version: unknown): Promise<{ c
   if (!goal) return stop("not_found");
   if (goal["can_edit"] !== true) return stop("forbidden");
   if (goal["version"] !== version) return stop("stale");
-  const steps = planOf(rows, id, goal["target_value"] as number | null, await noteOf(ask, "goal_cascade", id));
+  const note = await noteOf(ask, "goal_cascade", id);
+  const steps = await planOf(ask, rows, id, goal["target_value"] as number | null, note);
   const editable = new Set(rows.filter((r) => r["can_edit"] === true).map((r) => r.id));
-  const held = new Set<string>(); // 合意を待っている目標：その下は動かさない
+  // 合意を待っている目標（前から待っている物も）：その下は動かさない
+  const held = new Set(rows.filter((r) => r["agreement"] === "waiting").map((r) => r.id));
   let changed = 0;
   let waiting = 0;
   // 行は親の後に子の順なので、上から順に配れる
@@ -195,17 +197,21 @@ export function createApplyGoalCascade(d: GoalDeps): Before {
   return async (a) => {
     if (!isUuid(a.id)) return invalidField("id");
     try {
-      const data = await withTenant(d.appPool, a.ctx, (cl) =>
-        applyCascade(
-          async (sql, params) => {
-            const v = (await cl.query<{ v: Row | null }>(sql, [...params])).rows[0]?.v;
-            if (!v) throw new Error("関数の答えが無い");
-            return v;
-          },
-          String(a.id),
-          a.input["version"],
-        ),
-      );
+      const data = await withTenant(d.appPool, a.ctx, async (cl) => {
+        const ask: Ask = async (sql, params) => {
+          const v = (await cl.query<{ v: Row | null }>(sql, [...params])).rows[0]?.v;
+          if (!v) throw new Error("関数の答えが無い");
+          return v;
+        };
+        // 要求 1 つの取引の中なので、断りの時はここまでを自分で巻き戻す（例外だけでは commit される・packages/db/src/context.ts の withRequest）
+        await cl.query("savepoint goal_cascade");
+        try {
+          return await applyCascade(ask, String(a.id), a.input["version"]);
+        } catch (e) {
+          await cl.query("rollback to savepoint goal_cascade");
+          throw e;
+        }
+      });
       return { status: 200, body: { data } };
     } catch (e) {
       if (e instanceof Refused) return e.reply;

@@ -106,6 +106,16 @@ language sql security definer set search_path = public, app, pg_temp as $$
 $$;
 revoke all on function app.goal_unit_id(uuid, text) from public;
 
+-- 単位を足さずに探す。空は null・無い名前は「どの単位でもない」印（断る前に単位を増やさない）
+create or replace function app.goal_unit_peek(p_label text) returns uuid
+language sql stable security definer set search_path = public, app, pg_temp as $$
+  select case when left(btrim(coalesce(p_label, '')), 20) = '' then null
+              else coalesce((select u.id from units u
+                              where u.tenant_id = app.tenant_id() and u.deleted_at is null and left(btrim(p_label), 20) in (u.label, u.symbol)
+                              order by u.created_at limit 1), '00000000-0000-0000-0000-000000000000'::uuid) end
+$$;
+revoke all on function app.goal_unit_peek(text) from public;
+
 -- 作る。p：owner_kind・owner_scope_id・owner_member_id・parent_id・title・why・target_value・unit・period_start・period_end・actual_from・entry_mode・rollup_kind・factor・note
 create or replace function app.goal_create(p jsonb, p_key text) returns jsonb
 language plpgsql security definer set search_path = public, app, pg_temp as $$
@@ -162,11 +172,12 @@ begin
     if v_err is not null then return jsonb_build_object('error', 'parent'); end if;
     if v_roll = 'convert' and (v_factor is null or v_factor <= 0) then return jsonb_build_object('error', 'input'); end if;
   end if;
-  v_unit := app.goal_unit_id(v_scope, p->>'unit');
+  v_unit := app.goal_unit_peek(p->>'unit');
   if v_parent is not null and v_roll in ('sum', 'avg')
      and v_unit is distinct from (select g.unit_id from goals g where g.id = v_parent) then
     return jsonb_build_object('error', 'unit');   -- 単位が違う時は、変換して足すか足さない
   end if;
+  v_unit := app.goal_unit_id(v_scope, p->>'unit');
   insert into goals (tenant_id, scope_id, owner_kind, owner_member_id, parent_id, title, why, target_value, unit_id, period_start, period_end,
                      actual_from, entry_mode, rollup_kind_id, rollup_spec, create_key, created_by, updated_by)
     values (v_t, v_scope, v_kind, v_member, v_parent, v_title, nullif(btrim(coalesce(p->>'why', '')), ''), v_target, v_unit, v_from, v_to,
@@ -351,6 +362,17 @@ begin
 end $$;
 revoke all on function app.goal_take(uuid, numeric, text) from public;
 
+-- 合意を待っている数 { 目標の id: 待っている数 }。逆算の案は、待っている数をその目標の今の数として割る（2 回配っても案が動かない）
+create or replace function app.goal_waiting_values() returns jsonb
+language sql stable security definer set search_path = public, app, pg_temp as $$
+  select coalesce(jsonb_object_agg(a.child_goal_id, a.allocated_value), '{}'::jsonb)
+    from goal_allocations a
+   where a.tenant_id = app.tenant_id() and a.deleted_at is null and a.agreement_status_id = 'waiting'
+     and a.child_goal_id is not null and app.goal_visible(a.child_goal_id)
+$$;
+revoke all on function app.goal_waiting_values() from public;
+grant execute on function app.goal_waiting_values() to kaname_app;
+
 -- 終える（下に配った目標もいっしょに）。結んだチケットのうち終えていない物は「まだ決めない」に戻し、前の目標を残す
 create or replace function app.goal_close(p_goal uuid) returns int
 language plpgsql security definer set search_path = public, app, pg_temp as $$
@@ -384,11 +406,16 @@ begin
      or (select count(distinct x->>'key') from jsonb_array_elements(p_rows) x) <> jsonb_array_length(p_rows) then
     return jsonb_build_object('error', 'input');
   end if;
+  -- 1 行でも駄目なら、どれも配らない（書く前に全部の行を見る）
+  if exists (select 1 from jsonb_array_elements(p_rows) x where (x->>'value')::numeric not between 0 and 1e15) then
+    return jsonb_build_object('error', 'input');
+  end if;
+  if exists (select 1 from jsonb_array_elements(p_rows) x where not exists (select 1 from app.goal_receivers(g.id) q where q.key = x->>'key')) then
+    return jsonb_build_object('error', 'owner');
+  end if;
   for e in select x.value as v from jsonb_array_elements(p_rows) x loop
     select * into r from app.goal_receivers(g.id) q where q.key = e.v->>'key';
-    if r.key is null then return jsonb_build_object('error', 'owner'); end if;
     v_value := (e.v->>'value')::numeric;
-    if v_value is not null and (v_value < 0 or v_value > 1e15) then return jsonb_build_object('error', 'input'); end if;
     c := null;
     a := null;
     select x.* into c from goals x
@@ -537,8 +564,8 @@ begin
       select coalesce(jsonb_agg(jsonb_build_object(
                'id', t.id, 'number', t.number, 'title', t.title, 'owner', app.member_name(t.assignee_member_id), 'done', t.completed_at is not null,
                'goal_id', k.goal_id, 'from_goal_id', case when k.goal_state = 'none' then k.from_goal_id end,
-               'changed', k.goal_id is not null and t.completed_at is null
-                          and k.updated_at < (select x.revised_at from goals x where x.id = k.goal_id),
+               'changed', coalesce(k.goal_id is not null and t.completed_at is null
+                          and k.updated_at < (select x.revised_at from goals x where x.id = k.goal_id), false),
                'can_move', app.ticket_writable(t.id)) order by t.completed_at is not null, t.number), '[]'::jsonb)
         from app.ticket_task_marks k join tickets t on t.id = k.ticket_id
        where k.tenant_id = g.tenant_id and (k.goal_id = any(v_ids) or (k.goal_state = 'none' and k.from_goal_id = any(v_ids)))
@@ -562,7 +589,7 @@ begin
     return jsonb_build_object('error', 'allocated');
   end if;
   v_target := case when p ? 'target_value' then (p->>'target_value')::numeric else g.target_value end;
-  v_unit := case when p ? 'unit' then app.goal_unit_id(g.scope_id, p->>'unit') else g.unit_id end;
+  v_unit := case when p ? 'unit' then app.goal_unit_peek(p->>'unit') else g.unit_id end;
   v_from := case when p ? 'period_start' then (p->>'period_start')::date else g.period_start end;
   v_to := case when p ? 'period_end' then (p->>'period_end')::date else g.period_end end;
   if (v_target is not null and (v_target < 0 or v_target > 1e15)) or (v_from is not null and v_to is not null and v_to < v_from) then
@@ -577,6 +604,7 @@ begin
      and v_from is not distinct from g.period_start and v_to is not distinct from g.period_end then
     return jsonb_build_object('error', 'same');
   end if;
+  if p ? 'unit' then v_unit := app.goal_unit_id(g.scope_id, p->>'unit'); end if;
   update goals set target_value = v_target, unit_id = v_unit, period_start = v_from, period_end = v_to,
          version = version + 1, revised_at = now(), updated_by = app.user_id() where id = g.id;
   update goal_allocations set allocated_value = v_target, agreed_value = v_target, agreement_status_id = 'agreed', updated_by = app.user_id()
