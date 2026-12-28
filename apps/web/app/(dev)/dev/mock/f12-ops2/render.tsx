@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import { Shell, Toaster, type Crumb } from "@/components/k";
 import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
-import { InboxPage } from "@/features/F12/ops2/views-inbox";
+import { BOXES, InboxPage } from "@/features/F12/ops2/views-inbox";
 import { NoticeNewPage, NoticePage, NoticePublishConfirm, NoticesPage } from "@/features/F12/ops2/views-notices";
 import { BillsIssueConfirm, BillsPage, PayDialog } from "@/features/F12/ops2/views-bills";
 import { shapeFormOf, shapeNowOf, shapeSummary } from "@/features/F12/ops2/plan-shape";
@@ -106,6 +106,12 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
           crumbs={[{ label: "問い合わせ", href: "/dev/mock/f12-ops2/oq-inbox" }, { label: "承認したのに動かない" }]}
         >
           <InboxPage open taken />
+        </Ops>
+      );
+    case "oq-inbox-wait":
+      return (
+        <Ops screen="ops-support" crumbs={[{ label: "問い合わせ" }, { label: "自分" }]}>
+          <InboxPage boxes={BOXES} current="i1" oneLoading />
         </Ops>
       );
     case "oq-notices":

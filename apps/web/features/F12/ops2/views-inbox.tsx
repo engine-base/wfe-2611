@@ -17,7 +17,7 @@ export interface InboxChip {
   onClick?: () => void;
 }
 
-const BOXES: readonly InboxChip[] = (
+export const BOXES: readonly InboxChip[] = (
   [
     ["まだ誰も持っていない", 2],
     ["自分", 3],

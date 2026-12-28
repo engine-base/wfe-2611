@@ -2,6 +2,8 @@
  "data_links": [
   {
    "paths": [
+    "apps/web/app/(dev)/dev/mock/f12-ops2/mocks.tsx",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/render.tsx",
     "apps/web/app/(ops)/ops/audit/screen.tsx",
     "apps/web/app/(ops)/ops/billing/page.tsx",
     "apps/web/app/(ops)/ops/llm/ops-llm-screen.tsx",
