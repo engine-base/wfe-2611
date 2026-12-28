@@ -27,7 +27,7 @@ USER_APIS = [
     "listWorkspacePlans", "changePlan",
 ]
 WORK_TYPE_APIS = ["getOpsWorkType", "getWorkTypeUpload", "listOpsWorkTypes", "releaseOpsWorkType", "rollbackOpsWorkType", "uploadWorkTypePackage"]
-R6_NAV = ["ops-home", "ops-tenant", "ops-support", "ops-notices", "ops-billing", "ops-skills", "ops-plans", "ops-team"]
+R6_NAV = ["ops-home", "ops-tenant", "ops-support", "ops-notices", "ops-billing", "ops-skills", "ops-plans", "ops-llm", "ops-disclosure", "ops-team"]
 GONE = "業務の型"
 
 
@@ -71,20 +71,20 @@ class FlowTest(unittest.TestCase):
         self.assertIn("A138", f12["acts"])
 
     def test_K1000_FL_003_ops_skills_screen(self) -> None:
-        """画面 ops-skills（配るもの）の目的と扱う物に「業務の型」が無く、目的に「操作」「ひな形」が在り、扱う物はその 2 つ。プランの行為 A133 を持たない（K-2030：プランは配るものの外）"""
+        """画面 ops-skills（配るもの）の目的と扱う物に「業務の型」が無く、目的に「スキル」「フック」「テンプレ」「操作」「ひな形」が在り、扱う物は前の 3 つ（K-2032・D-200.15）。プランの行為 A133 を持たない（K-2030：プランは配るものの外）"""
         s = [x for x in flow()["screens"] if x["id"] == "ops-skills"][0]
         self.assertNotIn(GONE, s["purpose"])
-        for w in ("操作", "ひな形"):
+        for w in ("スキル", "フック", "テンプレ", "操作", "ひな形"):
             self.assertIn(w, s["purpose"])
-        self.assertEqual(s["objects"], ["操作", "ひな形"])
+        self.assertEqual(s["objects"], ["スキル", "フック", "テンプレ"])
         self.assertNotIn("A133", s["acts"])
         self.assertEqual(s["route"], "/ops/skills")
 
     def test_K1000_FL_004_ops_nav(self) -> None:
-        """運営（R6）の主ナビは ワークスペース・1 社・問い合わせ・お知らせ・請求・配るもの・プラン・運営の人 の順（D-156.1 を K-2030 で改めた）で、配るものの第 2 ナビは 操作・ひな形 の 2 つ（プランは無い）"""
+        """運営（R6）の主ナビは ワークスペース・1 社・問い合わせ・お知らせ・請求・配るもの・プラン・AI の動かし方と使用量・開示資料・運営の人 の順（D-156.1 を K-2030・K-2024・K-2026 で改めた）で、配るものの第 2 ナビは スキル・フック・テンプレ の 3 つ（K-2032。プランは無い）"""
         nav = flow()["navigation"]
         self.assertEqual(nav["by_role"]["R6"], R6_NAV)
-        self.assertEqual([x["label"] for x in nav["sub_by_screen"]["ops-skills"]], ["操作", "ひな形"])
+        self.assertEqual([x["label"] for x in nav["sub_by_screen"]["ops-skills"]], ["スキル", "フック", "テンプレ"])
         self.assertNotIn("ops-plans", nav["sub_by_screen"])
 
     def test_K1000_FL_008_ops_plans_screen(self) -> None:

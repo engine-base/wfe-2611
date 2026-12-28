@@ -143,7 +143,7 @@ test.describe("K-2030 左のメニューの独立した行「プラン」", () =
     }
   });
 
-  test("K2030-UI-003 配るものの頁（ひな形・操作・/ops/skills から送られた先）：今の印は「配るもの」の 1 つだけで「プラン」には付かない。/ops/skills はひな形に着く", async ({
+  test("K2030-UI-003 配るものの頁（ひな形・操作・/ops/skills）：今の印は「配るもの」の 1 つだけで「プラン」には付かない。/ops/skills は送らずにそのまま開く（K-2032）", async ({
     page,
     baseURL,
   }) => {
@@ -155,7 +155,8 @@ test.describe("K-2030 左のメニューの独立した行「プラン」", () =
     await expect(subnav(page).getByRole("link").filter({ hasText: "操作" })).toHaveAttribute("aria-current", "page");
     await expect(here(page)).toHaveText(["配るもの"]);
     await page.goto(`${local(baseURL)}/ops/skills`);
-    await expectArrived(page, (u) => u.pathname === TPL);
+    await expect(h1(page)).toHaveText("配るもの");
+    expect(pathOf(page)).toBe("/ops/skills");
     await expect(here(page)).toHaveText(["配るもの"]);
     await expectPlanRow(page);
   });
