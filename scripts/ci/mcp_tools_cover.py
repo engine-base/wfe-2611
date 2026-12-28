@@ -95,10 +95,13 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd", "listOpsAudit",
         "getOpsCatalog", "createOpsCatalogItem", "updateOpsCatalogItem", "releaseOpsCatalogItem", "switchOpsCatalogItem",
         "saveOpsCatalogTags",
+        # K-2045：2 段階認証で入れなくなった人の本人確認と、外す・断る・決め
+        "sendOpsRecoveryCode", "checkOpsRecoveryCode", "saveOpsRecoveryContact", "resetOpsTwoFactor", "refuseOpsRecovery",
+        "getOpsRecoverySettings", "updateOpsRecoverySettings",
     ),
     "ログイン・認証（範囲の外。MCP は OAuth で入る）": (
         "getInvitation", "acceptInvitation", "requestInvitationResend", "confirmInvitationJoin", "startOpsSetup",
-        "requestPasswordReset", "resetPassword", "requestAdminRecovery", "getServiceStatus", "signInWithPassword",
+        "requestPasswordReset", "resetPassword", "requestRecoveryHelp", "getServiceStatus", "signInWithPassword",
         "signOut", "createSignup", "resendSignupEmail", "getSignupStatus", "verifySignup", "stepUp",
         "consentToTerms", "getCurrentTerms", "verifySignInCode",
         "getOAuthConsent", "decideOAuthConsent",

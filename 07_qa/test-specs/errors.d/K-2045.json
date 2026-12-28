@@ -1,0 +1,125 @@
+{
+ "errors": [
+  {
+   "id": "E-OPS-029",
+   "class": "validation",
+   "where": {
+    "screen": "ops-support",
+    "state": "two-factor-help"
+   },
+   "when": "運営が本人確認の番号を確かめるとき、送った番号と違う",
+   "false_when": "送った番号と同じ",
+   "message": "番号が違います。本人から返ってきたメールの番号を確かめてください",
+   "action": "番号を入れ直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "2 段階認証で入れなくなった人の問い合わせを 1 件用意し、問い合わせを持つ運営の人で開く",
+    "steps": [
+     "番号を送る",
+     "違う番号を入れて確かめる"
+    ],
+    "needs": "なし"
+   },
+   "severity": "medium",
+   "source": [
+    "D-202.1"
+   ]
+  },
+  {
+   "id": "E-OPS-030",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-support",
+    "state": "two-factor-help"
+   },
+   "when": "運営が本人確認の番号を確かめるとき、番号を送っていない・24 時間を過ぎた・5 回違えた・送った後に登録のメールが変わった",
+   "false_when": "使える番号が在る",
+   "message": "この番号はもう使えません。新しい番号を送ってください",
+   "action": "新しい番号を送る",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "2 段階認証で入れなくなった人の問い合わせを 1 件用意し、問い合わせを持つ運営の人で開く",
+    "steps": [
+     "番号を送る",
+     "違う番号を 5 回入れる",
+     "正しい番号を入れる"
+    ],
+    "needs": "なし"
+   },
+   "severity": "medium",
+   "source": [
+    "D-202.1"
+   ]
+  },
+  {
+   "id": "E-OPS-031",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-support",
+    "state": "two-factor-help"
+   },
+   "when": "運営が 2 段階認証を外すとき、要る確かめ（登録のメールの番号・会社への確かめ）がそろっていない",
+   "false_when": "要る確かめが全部そろっている",
+   "message": "本人の確かめがそろっていないので、まだ外せません",
+   "action": "残りの確かめを済ませる",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "2 段階認証で入れなくなった人の問い合わせを 1 件用意し、問い合わせを持つ運営の人で開く",
+    "steps": [
+     "確かめをしないで、外す口（POST /ops/inquiries/:id/recovery/reset）を呼ぶ"
+    ],
+    "needs": "本人確認の取り直し（15 分の内）"
+   },
+   "severity": "high",
+   "source": [
+    "D-202.1"
+   ]
+  },
+  {
+   "id": "E-OPS-032",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-support",
+    "state": "two-factor-help"
+   },
+   "when": "運営が確かめ・外す・断るを押したとき、頼みやその確かめがもう済んでいるか、選んだ連絡先が今の登録に無い",
+   "false_when": "頼みが開いていて、その確かめがまだで、連絡先が登録に在る",
+   "message": "開いた後に様子が変わりました。今の様子を確かめてください",
+   "action": "読み直した今の様子を見る",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "2 段階認証で入れなくなった人の問い合わせを 1 件用意し、問い合わせを持つ運営の人で開く",
+    "steps": [
+     "2 つの画面で同じ問い合わせを開く",
+     "片方で外す",
+     "もう片方で外す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-202.1"
+   ]
+  }
+ ]
+}

@@ -138,10 +138,13 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
         # K-2032：配るもの（スキル・フック・テンプレ）の口 6 本
         "getOpsCatalog", "createOpsCatalogItem", "updateOpsCatalogItem", "releaseOpsCatalogItem", "switchOpsCatalogItem",
         "saveOpsCatalogTags",
+        # K-2045：2 段階認証で入れなくなった人の本人確認と、外す・断る・決め
+        "sendOpsRecoveryCode", "checkOpsRecoveryCode", "saveOpsRecoveryContact", "resetOpsTwoFactor", "refuseOpsRecovery",
+        "getOpsRecoverySettings", "updateOpsRecoverySettings",
     ),
     "ログイン・認証（範囲の外。MCP は OAuth で入る）": (
         "getInvitation", "acceptInvitation", "requestInvitationResend", "confirmInvitationJoin", "startOpsSetup",
-        "requestPasswordReset", "resetPassword", "requestAdminRecovery", "getServiceStatus", "signInWithPassword",
+        "requestPasswordReset", "resetPassword", "requestRecoveryHelp", "getServiceStatus", "signInWithPassword",
         "signOut", "createSignup", "resendSignupEmail", "getSignupStatus", "verifySignup", "stepUp",
         "consentToTerms", "getCurrentTerms", "verifySignInCode",
         # v1.0.5 で契約に増える：Claude をつなぐ許可の画面の 2 口（K-1514）

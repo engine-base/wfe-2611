@@ -58,7 +58,9 @@ export const KINDS: Readonly<Record<string, KindRule>> = {
   "handover.withdrawn": { tag: "write", ticket: false, href: null, afterDelete: true },
   // 設定（前から：0083・0112・0089・20261119051731）
   "security.new_device": settingKind("/mfa-setup"),
-  "security.admin_recovery_requested": settingKind(null), // 管理者が受け取る知らせ。本人の 2 段階認証の設定の道では用が足りない
+  "security.admin_recovery_requested": settingKind(null), // 管理者に頼む道は無くした（K-2045）。前に届いた行を出すためだけに残す
+  // 運営が本人を確かめて 2 段階認証を外した（K-2045）：その人の会社の管理者に。押すとメンバーの画面
+  "security.two_factor_reset": settingKind("/members"),
   "bridge.connected": settingKind("/setup/bridge"),
   // 使った量が、本人の決めた割合（既定 80%）を超えた（K-1959・app.usage_notify_near）。割合と窓は params に通さない（決まった字・画面で確かめる）
   "usage.near": settingKind("/setup/bridge"),

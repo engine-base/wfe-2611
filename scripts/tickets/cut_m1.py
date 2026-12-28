@@ -20,7 +20,7 @@ PLAN = {
     "KN-8": [
         ("登録とメールの確認の口", "API", ["createSignup", "resendSignupEmail", "getSignupStatus", "getCurrentTerms", "verifySignup", "consentToTerms"], [],
          "登録（保留の申し込み）・確認のメール・確認・規約の同意を契約の口で作る（今の /api/auth-ext の登録の道すじを移す・K-21 と一緒に）。"),
-        ("ログインと 2 段階のコードの口", "API", ["signInWithPassword", "signOut", "verifySignInCode", "getServiceStatus", "requestAdminRecovery"], [],
+        ("ログインと 2 段階のコードの口", "API", ["signInWithPassword", "signOut", "verifySignInCode", "getServiceStatus", "requestRecoveryHelp"], [],
          "パスワード＋2 段階のコードのログイン・ログアウト・止まっているときの知らせ・管理者に戻してもらう申し出を契約の口で作る。"),
         ("パスワードの再設定の口", "API", ["requestPasswordReset", "resetPassword"], [],
          "メールで届くリンクから新しいパスワードを決め、済んだら全部の端末と Bridge を切る。"),

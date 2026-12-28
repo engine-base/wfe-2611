@@ -28,7 +28,7 @@ class K638ContractTest(unittest.TestCase):
             self.assertFalse(fits("signInWithPassword", {"email": e, "password": "pw"}), repr(e))
 
     def test_K638_SHAPE_003_pending_is_not_blank(self) -> None:
-        for op, extra in (("requestAdminRecovery", {}), ("verifySignInCode", {"code": "123456"})):
+        for op, extra in (("requestRecoveryHelp", {}), ("verifySignInCode", {"code": "123456"})):
             self.assertTrue(fits(op, {"pending": "p", **extra}), op)
             for p in ["", " ", "\t", "  \n "]:
                 self.assertFalse(fits(op, {"pending": p, **extra}), f"{op} {p!r}")

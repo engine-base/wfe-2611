@@ -7,6 +7,7 @@ import { CATALOG } from "@kaname/errors/catalog";
 import { useRef, useState } from "react";
 import { errorCodeOf, errorText, PAGE_ERROR } from "@/components/k/error-of";
 import { StepUp } from "@/features/F1/security/step-up";
+import { waitText } from "@/features/F1/sign-up/wait-text";
 import type { TwoFactorHelp } from "./recovery-shape";
 import { inboxOneKey, InboxWriteError } from "./use-ops-inbox";
 import { readSettings, saveSettings, useRecoveryStep, type RecoveryStep } from "./use-recovery";
@@ -22,6 +23,7 @@ export const STEP_UP_REASON = "2 段階認証を外す前に、本人か確か�
 
 function failText(e: unknown): string {
   if (!(e instanceof InboxWriteError)) return errorText(PAGE_ERROR.loadFailed).title;
+  if (e.err.status === 429 && e.err.retryAfterSec !== null) return waitText(e.err.retryAfterSec);
   const code = errorCodeOf(e.err);
   if (code in CATALOG) return errorText(code).title;
   return e.err.message ?? errorText(PAGE_ERROR.loadFailed).title;

@@ -9,6 +9,11 @@ const withLabel = (text: string, r: LineRow): string => {
   const label = str(r.payload["target_label"]);
   return label ? `${text}（${label}）` : text;
 };
+/** 名前と理由の両方（「（だれ）：理由」） */
+const withReason = (text: string, r: LineRow): string => {
+  const reason = str(r.payload["reason"]);
+  return reason ? `${withLabel(text, r)}：${reason}` : withLabel(text, r);
+};
 const inquiry = (r: LineRow, tail: string): string => {
   const title = str(r.payload["target_label"]);
   return title ? `問い合わせ「${title}」${tail}` : `問い合わせ${tail}`;
@@ -24,6 +29,13 @@ export const OPS_LINES: Readonly<Record<string, (r: LineRow) => string>> = {
   "workspace.stop": () => "ワークスペースを止めた",
   "workspace.resume": () => "ワークスペースを再開した",
   "verification.resend": (r) => withLabel("本人確認のメールを送り直した", r),
+  // 2 段階認証で入れなくなった人（K-2045）：だれの分かと、理由・どう確かめたか（payload.reason）を出す
+  "two_factor.reset": (r) => withReason("2 段階認証を外した", r),
+  "two_factor_help.refuse": (r) => withReason("2 段階認証を外す頼みを断った", r),
+  "two_factor_help.contact": (r) => withReason("2 段階認証を外す前に、会社に確かめた", r),
+  "two_factor_help.code_send": (r) => withLabel("本人確認の番号を登録のメールへ送った", r),
+  "two_factor_help.code_ok": (r) => withLabel("本人確認の番号が合った", r),
+  "two_factor_help.code_wrong": (r) => withLabel("本人確認の番号が違った", r),
   "plan.change": (r) => withLabel("代わりにプランを変えた", r),
   "invoice.issue": (r) => withLabel("請求書を出した", r),
   "invoice.overdue_notice": (r) => withLabel("支払いの期限を過ぎた知らせを出した", r),
