@@ -9,10 +9,9 @@ import { TextLink } from "@/components/k";
 import { TreeSplit, type NodeDetail, type TreeNode } from "@/features/V2/goals/tree";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { Bar, Card, Grid, Note, Stack, Stat } from "@/features/V2/parts";
+import { narrowed, type Scope } from "./narrowed";
 
 const TITLE_ID = "my-progress-title";
-
-type Scope = "all" | "mine";
 
 /** 本体の動き（下見は渡さない）。渡すと、押す物が本当に動く */
 export interface MyProgressLive {
@@ -70,20 +69,6 @@ export interface MyProgressViewProps {
   /** AI が止まっている時の知らせ */
   stopped?: { text: string; link: { label: string; href: string } };
   live?: MyProgressLive;
-}
-
-/** 範囲と言葉に合う行と、その上の目標だけを残す（木は親の後に子が並ぶ） */
-export function narrowed(nodes: readonly TreeNode[], scope: Scope, query: string): readonly TreeNode[] {
-  const q = query.trim().toLowerCase();
-  if (scope === "all" && q === "") return nodes;
-  const parent = new Map(nodes.map((n) => [n.id, n.parentId] as const));
-  const keep = new Set<string>();
-  for (const n of nodes) {
-    if (scope === "mine" && !n.mine) continue;
-    if (q !== "" && ![n.title, n.layer, n.owner.name].some((s) => s.toLowerCase().includes(q))) continue;
-    for (let at: string | null | undefined = n.id; at && !keep.has(at); at = parent.get(at)) keep.add(at);
-  }
-  return nodes.filter((n) => keep.has(n.id));
 }
 
 const AI_COLS: ListColumn<AiStaffShareData>[] = [

@@ -209,7 +209,8 @@ export const tools: readonly McpTool[] = [
     ...VIEW,
     name: "get_my_progress",
     title: "自分の目標の進みを読む",
-    description: "自分が担当で、目標に結んだチケットを読む。閲覧のみの人には、渡された案件だけを返す。",
+    description:
+      "自分に見える目標の行（mine が true なら自分の目標）と、自分が担当で目標に結んだチケットを読む。閲覧のみの人には、渡された案件だけを返す。",
     operationIds: ["getMyProgress"],
     inputSchema: schema({}, []),
     run: async (_input, api, ctx) => toResult(await api("getMyProgress", {}), ctx.openLink("/my-progress")),

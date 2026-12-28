@@ -70,7 +70,7 @@ export const MY_PROGRESS: MyProgressViewProps = {
   aiShares: AI_SHARES,
 };
 
-/** 自分の分だけ：自分の行と、その親だけを出した形（残すのは部品 views.tsx の narrowed） */
+/** 自分の分だけ：自分の行と、その親だけを出した形（残すのは narrowed.ts の narrowed） */
 export const MY_PROGRESS_MINE: MyProgressViewProps = {
   ...MY_PROGRESS,
   scope: "mine",

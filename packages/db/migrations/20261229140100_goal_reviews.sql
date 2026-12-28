@@ -128,7 +128,9 @@ declare
   v_today date := (now() at time zone 'Asia/Tokyo')::date;
   v_view text;
 begin
-  if v_me is null or v_t is null or v_role is null or not coalesce(app.member_ok(), false) then
+  -- 渡された案件だけを見る人：閲覧のみ・依頼する人（取引先のグループの人は member_ok に入らないので is_guest_member で見る）
+  if v_me is null or v_t is null or v_role is null
+     or not (coalesce(app.member_ok(), false) or coalesce(app.is_guest_member(), false)) then
     return jsonb_build_object('error', 'forbidden');
   end if;
   v_view := case when v_role in ('viewer', 'requester') then 'shared' else 'own' end;
