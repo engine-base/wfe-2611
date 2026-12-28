@@ -4,9 +4,12 @@
 //   答えの鍵はちょうど 6（member・groups・assigned・clone・login・recent_events）。人ごとの「できること」は返さない（D-154.10）
 //   K-1702：担当と期限切れの数は、開いた人がチケットの一覧をその人で絞ったときと同じ数にする（一覧と同じ条件の式を同じ文の中で、行の守りのまま数える）。
 //     見えないグループにある分があるときだけ assigned.hidden（件数だけ。どこの何かは返さない）、写真がある人だけ member.photo_url（期限つきの url）、会社そのもののグループがある会社だけ member.company_scope_id を足す
+//   K-2057：その人の使った量（5 時間の枠・週の枠）を clone.usage に足す。値の読み方は自分の設定の口 getMyUsage と同じ（windowOf）。
+//     読むのはいまのワークスペースのその人の行だけ（ほかのワークスペースの行は読まない）。会話の中身は返さない。値がまだ 1 つも無い人は鍵ごと無い
 import { withTenant } from "@kaname/db/context";
 import { kanameError } from "@kaname/errors";
 import type { HookReply } from "../../../../contract/deps.js";
+import { windowOf, type UsageWindow } from "../../../F3/usage/index.js";
 import { todayJst } from "../../../F4/create-ticket/input.js";
 import { ASSIGNEE_COUNT_SQL } from "../../../F4/ticket-list/assignee-count.js";
 import { avatarOf } from "../../me/member-shape.js";
@@ -19,6 +22,7 @@ export const DETAIL_KEYS = ["member", "groups", "assigned", "clone", "login", "r
 interface Detail {
   member: Record<string, unknown> & { name: string };
   assigned: Record<string, unknown>;
+  clone: Record<string, unknown>;
   [k: string]: unknown;
 }
 type Answer = { error: string; [k: string]: unknown } | { ok: true; detail: Detail; error?: undefined };
@@ -28,9 +32,20 @@ interface Row {
   shown: { tickets: number; overdue: number };
   /** app.member_detail_more の答え（見る権限が無い・相手が居ないときは null） */
   more: { open_all: number; avatar_ref: string | null; company_scope_id: string | null } | null;
+  /** app.member_usage の答え（窓ごとの値・無ければ {}） */
+  usage: Record<string, unknown> | null;
 }
 
-const READ_SQL = `select app.member_detail($1::uuid) as v, app.member_detail_more($1::uuid) as more, ${ASSIGNEE_COUNT_SQL} as shown`;
+const READ_SQL = `select app.member_detail($1::uuid) as v, app.member_detail_more($1::uuid) as more, app.member_usage($1::uuid) as usage, ${ASSIGNEE_COUNT_SQL} as shown`;
+
+/** 窓の値 → clone.usage（どちらの窓にも値が無ければ null） */
+export function usageOf(
+  raw: Record<string, unknown> | null,
+  nowMs: number,
+): { five_hour: UsageWindow; week: UsageWindow } | null {
+  const usage = { five_hour: windowOf(raw?.["five_hour"], nowMs), week: windowOf(raw?.["week"], nowMs) };
+  return usage.five_hour.percent === null && usage.week.percent === null ? null : usage;
+}
 
 const unavailable = (): HookReply => {
   const e = kanameError("E-PAGE-003").toJSON();
@@ -51,6 +66,7 @@ export const run: AdminOp = async ({ d, a }) => {
     return unavailable();
   }
   const { v, shown, more } = row;
+  const usage = usageOf(row.usage, Date.now());
   if (typeof v.error === "string") return readRefused(v as { error: string });
   const { detail } = v as { detail: Detail };
   const hidden = more ? Math.max(0, more.open_all - shown.tickets) : 0;
@@ -72,6 +88,7 @@ export const run: AdminOp = async ({ d, a }) => {
         ...(photo?.url ? { photo_url: photo.url } : {}),
         ...(more?.company_scope_id ? { company_scope_id: more.company_scope_id } : {}),
       },
+      clone: { ...detail.clone, ...(usage ? { usage } : {}) },
       assigned: { ...detail.assigned, ...shown, ...(hidden > 0 ? { hidden } : {}) },
     },
     DETAIL_KEYS,

@@ -416,7 +416,7 @@ export const tools: readonly McpTool[] = [
   {
     name: "get_member",
     title: "人を読む",
-    description: `1 人の所属（兼務）と役割を読みます。${ADMIN_NOTE}`,
+    description: `1 人の所属（兼務）と役割と、その人の AI の使った量（clone.usage・値がまだ無ければ出ません）を読みます。${ADMIN_NOTE}`,
     operationIds: ["getMember"],
     readOnly: true,
     destructive: false,
