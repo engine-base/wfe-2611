@@ -2514,6 +2514,72 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/ops/catalog",
+   "implementation_path": "apps/api/src/routes/distributions.ts::getOpsCatalog",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/catalog",
+   "implementation_path": "apps/api/src/routes/distributions.ts::createOpsCatalogItem",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/catalog-tags",
+   "implementation_path": "apps/api/src/routes/distributions.ts::saveOpsCatalogTags",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/ops/catalog/:id",
+   "implementation_path": "apps/api/src/routes/distributions.ts::updateOpsCatalogItem",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/catalog/:id/release",
+   "implementation_path": "apps/api/src/routes/distributions.ts::releaseOpsCatalogItem",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/catalog/:id/state",
+   "implementation_path": "apps/api/src/routes/distributions.ts::switchOpsCatalogItem",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/ops/disclosure",
    "implementation_path": "apps/api/src/routes/disclosure_versions.ts::getOpsDisclosure",
    "screen_ids_referencing": [

@@ -4,7 +4,7 @@
  "frozen_at": "2026-12-11",
  "summary": {
   "total_screens": 45,
-  "total_apis": 442,
+  "total_apis": 448,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -2107,6 +2107,36 @@
     {
      "role": "action",
      "endpoint": "PUT /api/v1/ops/skills/:id/plans",
+     "act": "A59"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/catalog",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/catalog",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/ops/catalog/:id",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/catalog/:id/release",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/ops/catalog/:id/state",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/ops/catalog-tags",
      "act": "A59"
     }
    ],

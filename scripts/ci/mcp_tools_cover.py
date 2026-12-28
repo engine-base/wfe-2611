@@ -93,6 +93,8 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "listOpsWorkspaceAudit", "getOpsWorkspaceBilling", "listOpsWorkspaceInquiries", "listOpsWorkspaceMembers",
         "resendOpsVerification", "sendWorkspaceNotice", "openPeek", "changeOpsWorkspacePlan", "ackOpsPwned",
         "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd",
+        "getOpsCatalog", "createOpsCatalogItem", "updateOpsCatalogItem", "releaseOpsCatalogItem", "switchOpsCatalogItem",
+        "saveOpsCatalogTags",
     ),
     "ログイン・認証（範囲の外。MCP は OAuth で入る）": (
         "getInvitation", "acceptInvitation", "requestInvitationResend", "confirmInvitationJoin", "startOpsSetup",

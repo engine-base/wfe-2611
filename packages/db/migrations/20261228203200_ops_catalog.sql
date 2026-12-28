@@ -336,7 +336,8 @@ begin
 end $$;
 
 -- 直す：渡された欄だけを次の版の下書きに入れる（null は変えない）。タグだけは下書きにせず、その場で替える
-create or replace function app.ops_catalog_edit(p_id uuid, p_rev integer, p_name text, p_plans uuid[], p_tags uuid[], p_content jsonb, p_note text) returns jsonb
+create or replace function app.ops_catalog_edit(p_id uuid, p_rev integer, p_name text, p_plans uuid[], p_tags uuid[], p_content jsonb, p_note text,
+  p_kind text) returns jsonb
 language plpgsql volatile security definer set search_path = public, app, pg_temp as $$
 declare d distributions; i app.ops_catalog_items; v_draft jsonb;
 begin
@@ -348,6 +349,8 @@ begin
   insert into app.ops_catalog_items (distribution_id) values (d.id) on conflict do nothing;
   select x.* into i from app.ops_catalog_items x where x.distribution_id = d.id for update;
   if i.rev <> p_rev then return jsonb_build_object('error', 'rev'); end if;
+  -- 種類の違う中身（p_kind＝口が読み取った中身の種類）は入れない
+  if p_content is not null and p_kind is distinct from d.kind_id then return jsonb_build_object('error', 'bad_ref'); end if;
   if p_name is not null and app.catalog_name_taken(d.kind_id, p_name, d.id) then return jsonb_build_object('error', 'same_name'); end if;
   if p_plans is not null and not app.catalog_plans_ok(p_plans) then return jsonb_build_object('error', 'bad_plan'); end if;
   if p_tags is not null and not app.catalog_tags_ok(p_tags) then return jsonb_build_object('error', 'bad_tag'); end if;
@@ -504,10 +507,10 @@ end $$;
 revoke all on function app.skill_hook_state(uuid, uuid), app.catalog_row(uuid), app.catalog_all(), app.catalog_name_taken(text, text, uuid),
   app.catalog_plans_ok(uuid[]), app.catalog_tags_ok(uuid[]), app.catalog_refs_ok(text, jsonb), app.catalog_deal(uuid, uuid[]),
   app.ops_catalog(), app.ops_catalog_add(text, text, uuid[], uuid[], jsonb, text),
-  app.ops_catalog_edit(uuid, integer, text, uuid[], uuid[], jsonb, text), app.ops_catalog_release(uuid, integer),
+  app.ops_catalog_edit(uuid, integer, text, uuid[], uuid[], jsonb, text, text), app.ops_catalog_release(uuid, integer),
   app.ops_catalog_switch(uuid, integer, boolean), app.ops_catalog_tags_save(jsonb) from public;
 grant execute on function app.ops_catalog(), app.ops_catalog_add(text, text, uuid[], uuid[], jsonb, text),
-  app.ops_catalog_edit(uuid, integer, text, uuid[], uuid[], jsonb, text), app.ops_catalog_release(uuid, integer),
+  app.ops_catalog_edit(uuid, integer, text, uuid[], uuid[], jsonb, text, text), app.ops_catalog_release(uuid, integer),
   app.ops_catalog_switch(uuid, integer, boolean), app.ops_catalog_tags_save(jsonb) to kaname_app;
 
 insert into app.schema_migrations (name) values ('20261228203200_ops_catalog.sql') on conflict do nothing;

@@ -1,0 +1,178 @@
+{
+ "errors": [
+  {
+   "id": "E-CAT-001",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-skills",
+    "state": "default"
+   },
+   "when": "運営の人が配るものを作る・名前を直すとき、同じ種類に同じ名前の物が在る",
+   "false_when": "同じ種類に同じ名前の物が無い",
+   "message": "同じ名前の物がもう在ります。別の名前にしてください",
+   "action": "名前を直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/ops/skills を開く",
+    "steps": [
+     "在るスキルと同じ名前で作る口（POST /ops/catalog）を呼ぶ"
+    ],
+    "needs": "配るもの（distribute）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.15"
+   ]
+  },
+  {
+   "id": "E-CAT-002",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-skills",
+    "state": "default"
+   },
+   "when": "運営の人が配るものを直す・版を出す・止めるとき、開いている間に別の人が変えた",
+   "false_when": "開いた時から誰も変えていない",
+   "message": "開いている間に、ほかの人が変えました。読み直した中身を確かめて、もう一度直してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/ops/skills を開く",
+    "steps": [
+     "開いた時の rev のまま、もう一度直す口（PATCH /ops/catalog/:id）を呼ぶ"
+    ],
+    "needs": "配るもの（distribute）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.15"
+   ]
+  },
+  {
+   "id": "E-CAT-003",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-skills",
+    "state": "default"
+   },
+   "when": "運営の人がテンプレを止めるとき、スキルが使っている",
+   "false_when": "どのスキルも使っていない",
+   "message": "スキルが使っているので、いまは止められません。先に、スキルの「使えるテンプレ」から外してください",
+   "action": "スキルから外す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/ops/skills を開く",
+    "steps": [
+     "スキルが使うテンプレを止める口（PUT /ops/catalog/:id/state）を呼ぶ"
+    ],
+    "needs": "配るもの（distribute）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.15"
+   ]
+  },
+  {
+   "id": "E-CAT-004",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-skills",
+    "state": "default"
+   },
+   "when": "運営の人が版を出すとき、中身が足りない",
+   "false_when": "要る欄が全部入っている",
+   "message": "中身が足りないので、版を出せません。要る欄を入れてから出してください",
+   "action": "欄を入れる",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/ops/skills を開く",
+    "steps": [
+     "SKILL.md の name が空の下書きで、版を出す口（POST /ops/catalog/:id/release）を呼ぶ"
+    ],
+    "needs": "配るもの（distribute）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.15"
+   ]
+  },
+  {
+   "id": "E-CAT-005",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-skills",
+    "state": "default"
+   },
+   "when": "運営の人が、まだ配っていない下書きを止める・効かせる",
+   "false_when": "1 度は版を出した",
+   "message": "まだ配っていない下書きです。先に版を出してください",
+   "action": "版を出す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/ops/skills を開く",
+    "steps": [
+     "下書きを止める口（PUT /ops/catalog/:id/state）を呼ぶ"
+    ],
+    "needs": "配るもの（distribute）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.15"
+   ]
+  },
+  {
+   "id": "E-SKILL-006",
+   "class": "conflict",
+   "where": {
+    "screen": "skills",
+    "state": "default"
+   },
+   "when": "メンバーがスキルを使うにする・自分のAI が使ったと残すとき、運営のフックで止めてある",
+   "false_when": "そのスキルを止めるフックが効いていない",
+   "message": "運営の決まりで、いまはこのスキルを使えません",
+   "action": "—",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/ai/skills を開く",
+    "steps": [
+     "運営が「実行させない」フックをかけたスキルを、使うにする"
+    ],
+    "needs": "スキルが配られた会社のメンバー"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.15"
+   ]
+  }
+ ]
+}

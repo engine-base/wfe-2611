@@ -43,7 +43,11 @@
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
     },
-    "test_patch_me_skills_id_shape": "K2021-API-006"
+    "test_patch_me_skills_id_shape": "K2021-API-006",
+    "test_patch_me_skills_id_conflict_3": {
+     "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+     "mark": "K2032-API-007"
+    }
    },
    "na": {
     "test_patch_me_skills_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
@@ -129,7 +133,11 @@
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
     },
-    "test_post_me_skills_id_runs_shape": "K2021-API-029"
+    "test_post_me_skills_id_runs_shape": "K2021-API-029",
+    "test_post_me_skills_id_runs_conflict_4": {
+     "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+     "mark": "K2032-API-007"
+    }
    },
    "na": {
     "test_post_me_skills_id_runs_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"

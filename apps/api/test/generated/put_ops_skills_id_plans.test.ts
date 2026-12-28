@@ -13,7 +13,7 @@ afterAll(async () => {
 });
 describe("PUT /api/v1/ops/skills/:id/plans", () => {
   it("test_put_ops_skills_id_plans_ok", async () => {
-    // EVENT-DRIVEN: WHEN PUT /api/v1/ops/skills/:id/plans が「スキルの鍵・名前・中身を決めて作る。中身を直して新しい版を出す。配るプランを選ぶ」として呼ばれたとき THEN Kaname は「配るプランの会社に配りを足し、外れた会社の配りを消した印にする。作った・版を出した・配った事を運営の記録に残す」を行い 2xx を返す
+    // EVENT-DRIVEN: WHEN PUT /api/v1/ops/skills/:id/plans が「スキル・フック・テンプレの 3 つのタブで、1 件を開いて中身を直す（次の版の下書きになる）。配るプランを選び、確かめてから版を出す。止める。スキルに付けるタグを管理する」として呼ばれたとき THEN Kaname は「版を出すと、配るプランの会社に配りを足し、外れた会社の配りを消した印にする。フックは、かけた時からスキルを止める・承認を挟む。作った・直した・版を出した・止めた事を運営の記録に残す」を行い 2xx を返す
     const who = e.auth === "ops" ? "ops" : "boss"; const r = await h.call(e, who, await args(h, e, who)); expect([200, 201]).toContain(r.status); const b = (await r.json()) as { data: unknown }; expect(b.data).toBeDefined(); if (e.kind === "create") expect((b.data as { id: string }).id).toBeTruthy();
   });
   it("test_put_ops_skills_id_plans_rejected_401", async () => {
@@ -57,7 +57,7 @@ describe("PUT /api/v1/ops/skills/:id/plans", () => {
     const a = await args(h, e, e.auth === "ops" ? "ops" : "boss"); const before = await h.count(e.table); const r = await h.call(e, "down", a); expect(r.status).toBe(503); expect(((await r.json()) as { code: string }).code).toBe("E-PAGE-003"); expect(await h.count(e.table)).toBe(before);
   });
   it("test_put_ops_skills_id_plans_shape", async () => {
-    // UBIQUITOUS: PUT /api/v1/ops/skills/:id/plans の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う
+    // UBIQUITOUS: PUT /api/v1/ops/skills/:id/plans の副作用は関門 C2・C4 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う
     const who = e.auth === "ops" ? "ops" : "boss"; const r = await h.call(e, who, await args(h, e, who)); const b = (await r.json()) as Record<string, unknown>; if (r.status < 300) { expect(b).toHaveProperty("data"); if (e.kind === "list") { expect(Array.isArray(b["data"])).toBe(true); expect(b["meta"]).toHaveProperty("limit"); } } else { expect(b).toHaveProperty("error"); expect(b).toHaveProperty("code"); }
   });
 });

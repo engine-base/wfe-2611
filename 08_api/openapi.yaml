@@ -22915,6 +22915,107 @@ components:
       properties: {}
       additionalProperties: false
       x-operation: askMyAppDevicePermission
+    OpsCatalogCreateInput:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - skill
+          - hook
+          - template
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        content:
+          type: object
+        plan_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        tag_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        note:
+          type: string
+          maxLength: 500
+      additionalProperties: false
+      x-operation: createOpsCatalogItem
+      required:
+      - kind
+      - name
+      - content
+      - plan_ids
+      x-required-by: hooks
+    OpsCatalogUpdateInput:
+      type: object
+      properties:
+        rev:
+          type: integer
+          minimum: 0
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        content:
+          type: object
+        plan_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        tag_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        note:
+          type: string
+          maxLength: 500
+      additionalProperties: false
+      x-operation: updateOpsCatalogItem
+      required:
+      - rev
+      x-required-by: hooks
+    OpsCatalogReleaseInput:
+      type: object
+      properties:
+        rev:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      x-operation: releaseOpsCatalogItem
+      required:
+      - rev
+      x-required-by: hooks
+    OpsCatalogSwitchInput:
+      type: object
+      properties:
+        rev:
+          type: integer
+          minimum: 0
+        'on':
+          type: boolean
+      additionalProperties: false
+      x-operation: switchOpsCatalogItem
+      required:
+      - rev
+      - 'on'
+      x-required-by: hooks
+    OpsCatalogTagsInput:
+      type: object
+      properties:
+        tags:
+          type: array
+      additionalProperties: false
+      x-operation: saveOpsCatalogTags
+      required:
+      - tags
+      x-required-by: hooks
     ScopeOverview:
       type: object
       properties:
@@ -27990,6 +28091,30 @@ components:
         asked_at:
           type: string
       x-operation: askMyAppDevicePermission
+    OpsCatalog:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+        tags:
+          type: array
+          items:
+            type: object
+        plans:
+          type: array
+          items:
+            type: object
+        workspaces:
+          type: array
+          items:
+            type: object
+        changed_id:
+          type: string
+          format: uuid
+          nullable: true
+      x-operation: saveOpsCatalogTags
     TicketKindRef:
       type: object
       properties:
@@ -46782,7 +46907,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: E-SKILL-001／E-SKILL-002
+          description: E-SKILL-001／E-SKILL-002／E-SKILL-006
           content:
             application/json:
               schema:
@@ -46979,7 +47104,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: E-SKILL-001／E-SKILL-002／E-SKILL-003
+          description: E-SKILL-001／E-SKILL-002／E-SKILL-003／E-SKILL-006
           content:
             application/json:
               schema:
@@ -49783,6 +49908,615 @@ paths:
                 $ref: '#/components/schemas/Error'
         '422':
           description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/ops/catalog:
+    get:
+      operationId: getOpsCatalog
+      summary: 取得（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配
+      tags:
+      - distributions
+      x-acts:
+      - A59
+      x-screens:
+      - ops-skills
+      x-choke-points:
+      - C4
+      x-source:
+      - D-026
+      - D-026.2
+      - D-027
+      - D-027.2
+      - D-037
+      - D-037.1
+      - D-037.2
+      - D-039.3
+      - D-073.7
+      - D-076.10
+      - D-077.4
+      - D-077.6
+      - D-125.152
+      - D-125.167
+      - D-126.18
+      - D-156.12
+      - D-156.17
+      - D-200.15
+      - D-200.9
+      x-permission: ops:distribute
+      x-permission-scope: 配るものを持つ運営の人
+      x-step-up: false
+      security:
+      - session: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OpsCatalog'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createOpsCatalogItem
+      summary: 作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配
+      tags:
+      - distributions
+      x-acts:
+      - A59
+      x-screens:
+      - ops-skills
+      x-choke-points:
+      - C2
+      - C4
+      x-source:
+      - D-026
+      - D-026.2
+      - D-027
+      - D-027.2
+      - D-037
+      - D-037.1
+      - D-037.2
+      - D-039.3
+      - D-073.7
+      - D-076.10
+      - D-077.4
+      - D-077.6
+      - D-125.152
+      - D-125.167
+      - D-126.18
+      - D-156.12
+      - D-156.17
+      - D-200.15
+      - D-200.9
+      x-permission: ops:distribute
+      x-permission-scope: 同上。下書きを作るだけで、どの会社にも効かない
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpsCatalogCreateInput'
+      responses:
+        '201':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OpsCatalog'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: E-CAT-001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR（契約に書けない値の決まり：content が、その種類の形に合わない（欄 content.… の名前つき）・plan_ids に運営のプランに無い id・tag_ids にマスターに無い id・content が指すテンプレ・スキル・会社が無い）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          x-unexpressible-422:
+          - content が、その種類の形に合わない（欄 content.… の名前つき）
+          - plan_ids に運営のプランに無い id・tag_ids にマスターに無い id・content が指すテンプレ・スキル・会社が無い
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/ops/catalog-tags:
+    put:
+      operationId: saveOpsCatalogTags
+      summary: 置き換え（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配
+      tags:
+      - distributions
+      x-acts:
+      - A59
+      x-screens:
+      - ops-skills
+      x-choke-points:
+      - C2
+      - C4
+      x-source:
+      - D-026
+      - D-026.2
+      - D-027
+      - D-027.2
+      - D-037
+      - D-037.1
+      - D-037.2
+      - D-039.3
+      - D-073.7
+      - D-076.10
+      - D-077.4
+      - D-077.6
+      - D-125.152
+      - D-125.167
+      - D-126.18
+      - D-156.12
+      - D-156.17
+      - D-200.15
+      - D-200.9
+      x-permission: ops:distribute
+      x-permission-scope: 同上。タグは運営が一覧を分ける物で、会社には出ない
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpsCatalogTagsInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OpsCatalog'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR（契約に書けない値の決まり：名前が空・20 字より長い・同じ名前が 2 つ在る・選べる色でない・知らない id・印の付いたタグ（目標）が抜けている）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          x-unexpressible-422:
+          - 名前が空・20 字より長い・同じ名前が 2 つ在る・選べる色でない・知らない id・印の付いたタグ（目標）が抜けている
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/ops/catalog/{id}:
+    patch:
+      operationId: updateOpsCatalogItem
+      summary: 更新（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配
+      tags:
+      - distributions
+      x-acts:
+      - A59
+      x-screens:
+      - ops-skills
+      x-choke-points:
+      - C2
+      - C4
+      x-source:
+      - D-026
+      - D-026.2
+      - D-027
+      - D-027.2
+      - D-037
+      - D-037.1
+      - D-037.2
+      - D-039.3
+      - D-073.7
+      - D-076.10
+      - D-077.4
+      - D-077.6
+      - D-125.152
+      - D-125.167
+      - D-126.18
+      - D-156.12
+      - D-156.17
+      - D-200.15
+      - D-200.9
+      x-permission: ops:distribute
+      x-permission-scope: 同上。次の版の下書きに入るだけで、どの会社にも効かない
+      x-step-up: false
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpsCatalogUpdateInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OpsCatalog'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR（契約に書けない値の決まり：rev のほかに変える欄が 1 つも無い・content がどの種類の形にも合わない・plan_ids に運営のプランに無い id・tag_ids にマスターに無い id・content が指すテンプレ・スキル・会社が無い）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          x-unexpressible-422:
+          - rev のほかに変える欄が 1 つも無い・content がどの種類の形にも合わない
+          - plan_ids に運営のプランに無い id・tag_ids にマスターに無い id・content が指すテンプレ・スキル・会社が無い
+        '409':
+          description: E-CAT-001／E-CAT-002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/ops/catalog/{id}/release:
+    post:
+      operationId: releaseOpsCatalogItem
+      summary: 作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配
+      tags:
+      - distributions
+      x-acts:
+      - A59
+      x-screens:
+      - ops-skills
+      x-choke-points:
+      - C2
+      - C4
+      x-source:
+      - D-026
+      - D-026.2
+      - D-027
+      - D-027.2
+      - D-037
+      - D-037.1
+      - D-037.2
+      - D-039.3
+      - D-073.7
+      - D-076.10
+      - D-077.4
+      - D-077.6
+      - D-125.152
+      - D-125.167
+      - D-126.18
+      - D-156.12
+      - D-156.17
+      - D-200.15
+      - D-200.9
+      x-permission: ops:distribute
+      x-permission-scope: 同上。会社に効くので本人確認の取り直しが要る
+      x-step-up: true
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpsCatalogReleaseInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OpsCatalog'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: E-CAT-002／E-CAT-004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/ops/catalog/{id}/state:
+    put:
+      operationId: switchOpsCatalogItem
+      summary: 置き換え（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配
+      tags:
+      - distributions
+      x-acts:
+      - A59
+      x-screens:
+      - ops-skills
+      x-choke-points:
+      - C2
+      - C4
+      x-source:
+      - D-026
+      - D-026.2
+      - D-027
+      - D-027.2
+      - D-037
+      - D-037.1
+      - D-037.2
+      - D-039.3
+      - D-073.7
+      - D-076.10
+      - D-077.4
+      - D-077.6
+      - D-125.152
+      - D-125.167
+      - D-126.18
+      - D-156.12
+      - D-156.17
+      - D-200.15
+      - D-200.9
+      x-permission: ops:distribute
+      x-permission-scope: 同上。会社に効くので本人確認の取り直しが要る
+      x-step-up: true
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpsCatalogSwitchInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OpsCatalog'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: E-CAT-002／E-CAT-003／E-CAT-005
           content:
             application/json:
               schema:
@@ -53882,7 +54616,8 @@ paths:
       - A59
       x-screens:
       - ops-skills
-      x-choke-points: []
+      x-choke-points:
+      - C4
       x-source:
       - D-026
       - D-026.2
@@ -53901,6 +54636,7 @@ paths:
       - D-126.18
       - D-156.12
       - D-156.17
+      - D-200.15
       - D-200.9
       x-permission: ops:distribute
       x-permission-scope: 配るものを持つ運営の人
@@ -53986,7 +54722,7 @@ paths:
                 $ref: '#/components/schemas/Error'
     post:
       operationId: createOpsSkill
-      summary: 作成・実行（ops）— 運営がスキルを作り、新しい版を出し、プランを選んで配る
+      summary: 作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配
       tags:
       - distributions
       x-acts:
@@ -53995,6 +54731,7 @@ paths:
       - ops-skills
       x-choke-points:
       - C2
+      - C4
       x-source:
       - D-026
       - D-026.2
@@ -54013,6 +54750,7 @@ paths:
       - D-126.18
       - D-156.12
       - D-156.17
+      - D-200.15
       - D-200.9
       x-permission: ops:distribute
       x-permission-scope: 配るものを持つ運営の人（本人確認の取り直しが要る）
@@ -54082,7 +54820,7 @@ paths:
   /api/v1/ops/skills/{id}/plans:
     put:
       operationId: dealOpsSkill
-      summary: 置き換え（ops）— 運営がスキルを作り、新しい版を出し、プランを選んで配る
+      summary: 置き換え（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配
       tags:
       - distributions
       x-acts:
@@ -54091,6 +54829,7 @@ paths:
       - ops-skills
       x-choke-points:
       - C2
+      - C4
       x-source:
       - D-026
       - D-026.2
@@ -54109,6 +54848,7 @@ paths:
       - D-126.18
       - D-156.12
       - D-156.17
+      - D-200.15
       - D-200.9
       x-permission: ops:distribute
       x-permission-scope: 同上。配るプランの会社に配りを足し、外れた会社の配りを消した印にする
@@ -54190,7 +54930,7 @@ paths:
   /api/v1/ops/skills/{id}/versions:
     post:
       operationId: releaseOpsSkill
-      summary: 作成・実行（ops）— 運営がスキルを作り、新しい版を出し、プランを選んで配る
+      summary: 作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配
       tags:
       - distributions
       x-acts:
@@ -54199,6 +54939,7 @@ paths:
       - ops-skills
       x-choke-points:
       - C2
+      - C4
       x-source:
       - D-026
       - D-026.2
@@ -54217,6 +54958,7 @@ paths:
       - D-126.18
       - D-156.12
       - D-156.17
+      - D-200.15
       - D-200.9
       x-permission: ops:distribute
       x-permission-scope: 同上

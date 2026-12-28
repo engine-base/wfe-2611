@@ -1,6 +1,6 @@
 // スキルの口（K-2021）の答え：DB の関数の答え → 口の答え。
 //   断りの言葉：forbidden → 403 FORBIDDEN／not_found → 404 NOT_FOUND（体は error と code だけ＝在るかを漏らさない）／
-//     workspace_off → 409 E-SKILL-001／no_login → 409 E-SKILL-002／not_using → 409 E-SKILL-003／same_key → 409 E-SKILL-004／same → 409 E-SKILL-005／
+//     workspace_off → 409 E-SKILL-001／no_login → 409 E-SKILL-002／not_using → 409 E-SKILL-003／same_key → 409 E-SKILL-004／same → 409 E-SKILL-005／hook_stop（運営のフック・K-2032）→ 409 E-SKILL-006／
 //     知らない言葉・形の違う答え・例外 → 503 E-PAGE-003。断りの体にスキルの名前も id も入れない
 import type { HookReply } from "../../../contract/deps.js";
 import { fnCaller, forbidden, unavailable, type Outcome } from "../../F9/settings/fn-reply.js";
@@ -13,6 +13,7 @@ const CONFLICTS: Readonly<Record<string, string>> = {
   not_using: "E-SKILL-003",
   same_key: "E-SKILL-004",
   same: "E-SKILL-005",
+  hook_stop: "E-SKILL-006",
 };
 
 export const gone = (): HookReply => ({ status: 404, body: { error: "not_found", code: "NOT_FOUND" } });

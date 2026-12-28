@@ -1223,13 +1223,15 @@
   "D-199.3",
   "D-199.4",
   "D-199.5",
-  "D-199.6"
+  "D-199.6",
+  "D-200.15",
+  "D-200.9"
  ],
  "inputs": {
   "tickets": 218,
   "l1_rows": 5094,
-  "ears_endpoints": 442,
-  "ears_tests": 5271,
+  "ears_endpoints": 448,
+  "ears_tests": 5343,
   "entities": 174,
   "policies": 462,
   "access_cases": 1734,

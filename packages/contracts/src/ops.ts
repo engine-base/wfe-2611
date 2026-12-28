@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:0d6abf9964c8e833
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:270b7315b191539c
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -230,6 +230,12 @@ export interface Ops {
   listNotifications: { params: never; query: { "unread"?: string | number; "actor_member_id"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.Notification[] };
   readNotification: { params: { id: string }; query: never; body: T.NotificationReadInput; data: T.Notification };
   readAllNotifications: { params: never; query: never; body: T.NotificationReadAllInput; data: T.NotificationsRead };
+  getOpsCatalog: { params: never; query: never; body: never; data: T.OpsCatalog };
+  createOpsCatalogItem: { params: never; query: never; body: T.OpsCatalogCreateInput; data: T.OpsCatalog };
+  saveOpsCatalogTags: { params: never; query: never; body: T.OpsCatalogTagsInput; data: T.OpsCatalog };
+  updateOpsCatalogItem: { params: { id: string }; query: never; body: T.OpsCatalogUpdateInput; data: T.OpsCatalog };
+  releaseOpsCatalogItem: { params: { id: string }; query: never; body: T.OpsCatalogReleaseInput; data: T.OpsCatalog };
+  switchOpsCatalogItem: { params: { id: string }; query: never; body: T.OpsCatalogSwitchInput; data: T.OpsCatalog };
   getOpsDisclosure: { params: never; query: never; body: never; data: T.OpsDisclosure };
   addOpsSubprocessor: { params: never; query: never; body: T.OpsSubprocessorInput; data: T.OpsDisclosure };
   publishOpsDisclosure: { params: never; query: never; body: T.OpsDisclosurePublishInput; data: T.OpsDisclosure };

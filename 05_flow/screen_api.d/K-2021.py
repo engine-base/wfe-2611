@@ -120,6 +120,9 @@ _OFF = {"status": 409, "code": "E-SKILL-001", "body": {"error": "conflict", "cod
 _LOGIN = {"status": 409, "code": "E-SKILL-002", "body": {"error": "conflict", "code": "E-SKILL-002"}, "errors": ["E-SKILL-002"],
           "trigger": "スキルが操作する外部サービスのログイン情報を、本人が使える形で預けていない（無い・失効した・消した・ほかの人の個人の物）",
           "ears_form": "UNWANTED: IF スキルが要るログイン情報を預けていないなら、Kaname は 409 と E-SKILL-002 を返し、値も記録も変えない"}
+_HOOK = {"status": 409, "code": "E-SKILL-006", "body": {"error": "conflict", "code": "E-SKILL-006"}, "errors": ["E-SKILL-006"],
+         "trigger": "運営のフックで止めてある（実行させない。使った記録は、外に出さない時間の外に出るスキルも）・K-2032",
+         "ears_form": "UNWANTED: IF そのスキルを運営のフックが止めているなら、Kaname は 409 と E-SKILL-006 を返し、値も記録も変えない"}
 _INVALID = {"status": 422, "code": "VALIDATION_ERROR", "body": {"error": "validation_failed", "details": []}, "errors": [],
             "trigger": "要る欄が無い・型が違う・字数や形が決まりの外・知らない欄（strict）・:id が uuid でない",
             "ears_form": "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない"}
@@ -131,7 +134,7 @@ _OPS_GONE = {"status": 404, "code": "NOT_FOUND", "body": {"error": "not_found", 
              "ears_form": "UNWANTED: IF 指した物が運営のスキルでないなら、Kaname は 404 を返し、版も配りも変えない"}
 ERRORS_4XX = {
     "listMySkills": [dict(_FORBIDDEN), dict(_DOWN)],
-    "updateMySkill": [dict(_FORBIDDEN), dict(_GONE), dict(_OFF), dict(_LOGIN), dict(_INVALID), dict(_DOWN)],
+    "updateMySkill": [dict(_FORBIDDEN), dict(_GONE), dict(_OFF), dict(_LOGIN), dict(_HOOK), dict(_INVALID), dict(_DOWN)],
     "updateWorkspaceSkill": [dict(_FORBIDDEN), dict(_GONE), dict(_INVALID), dict(_DOWN)],
     "listMySkillRuns": [dict(_FORBIDDEN), dict(_GONE), dict(_INVALID), dict(_DOWN)],
     "recordMySkillRun": [
@@ -139,7 +142,7 @@ ERRORS_4XX = {
         {"status": 409, "code": "E-SKILL-003", "body": {"error": "conflict", "code": "E-SKILL-003"}, "errors": ["E-SKILL-003"],
          "trigger": "本人がそのスキルを「使う」にしていない",
          "ears_form": "UNWANTED: IF 本人がそのスキルを使うにしていないなら、Kaname は 409 と E-SKILL-003 を返し、記録も証跡も足さない"},
-        dict(_INVALID), dict(_DOWN),
+        dict(_HOOK), dict(_INVALID), dict(_DOWN),
     ],
     "listOpsSkills": [dict(_DOWN)],
     "createOpsSkill": [

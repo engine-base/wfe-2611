@@ -2434,15 +2434,16 @@
    "features": [
     "F-020",
     "F-026",
+    "F-028",
     "F-030"
    ],
    "entities": [
-    "E-133 operations",
     "E-065 distributions",
     "E-066 distribution_versions",
     "E-067 tenant_distributions",
     "E-171 member_skill_uses",
     "E-172 member_skill_runs",
+    "E-133 operations",
     "E-080 notifications",
     "E-072 ops_audit_events",
     "E-081 plans"
@@ -2456,6 +2457,12 @@
     "POST /api/ops/skills",
     "POST /api/ops/skills/:id/versions",
     "PUT /api/ops/skills/:id/plans",
+    "GET /api/ops/catalog",
+    "POST /api/ops/catalog",
+    "PATCH /api/ops/catalog/:id",
+    "POST /api/ops/catalog/:id/release",
+    "PUT /api/ops/catalog/:id/state",
+    "PUT /api/ops/catalog-tags",
     "navigate /account",
     "navigate /settings/close",
     "navigate /ai",
@@ -10081,6 +10088,42 @@
      "role": "action",
      "method": "PUT",
      "path_draft": "/api/ops/skills/:id/plans"
+    },
+    {
+     "act": "A59",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/catalog"
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/catalog"
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/ops/catalog/:id"
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/catalog/:id/release"
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/catalog/:id/state"
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/catalog-tags"
     },
     {
      "role": "transition",
@@ -18554,8 +18597,9 @@
     "E-172"
    ],
    "api_endpoints_draft": [
-    "GET /api/operations",
-    "POST /api/operations"
+    "GET /api/distributions",
+    "PATCH /api/distributions/:id",
+    "POST /api/distributions"
    ]
   },
   {
@@ -18936,6 +18980,7 @@
     "import",
     "inquiry",
     "ops-plans",
+    "ops-skills",
     "ops-team"
    ],
    "entities": [],

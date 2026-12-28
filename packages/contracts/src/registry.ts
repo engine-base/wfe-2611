@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:0d6abf9964c8e833
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:270b7315b191539c
 export type EndpointKind = "list" | "get" | "create" | "update" | "delete";
 export interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -10370,6 +10370,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       422,
       409,
       409,
+      409,
       503,
       413,
       429,
@@ -10477,6 +10478,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       404,
       409,
       422,
+      409,
       409,
       409,
       503,
@@ -12132,6 +12134,327 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "adminOnly": false,
       "cap": null,
       "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ops/catalog",
+    "operationId": "getOpsCatalog",
+    "table": "distributions",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/catalog",
+    "operationId": "createOpsCatalogItem",
+    "table": "distributions",
+    "kind": "create",
+    "input": "OpsCatalogCreateInput",
+    "success": 201,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/catalog-tags",
+    "operationId": "saveOpsCatalogTags",
+    "table": "distributions",
+    "kind": "update",
+    "input": "OpsCatalogTagsInput",
+    "success": 200,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/ops/catalog/:id",
+    "operationId": "updateOpsCatalogItem",
+    "table": "distributions",
+    "kind": "update",
+    "input": "OpsCatalogUpdateInput",
+    "success": 200,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/catalog/:id/release",
+    "operationId": "releaseOpsCatalogItem",
+    "table": "distributions",
+    "kind": "create",
+    "input": "OpsCatalogReleaseInput",
+    "success": 200,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/catalog/:id/state",
+    "operationId": "switchOpsCatalogItem",
+    "table": "distributions",
+    "kind": "update",
+    "input": "OpsCatalogSwitchInput",
+    "success": 200,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": "always",
       "row": null
     },
     "termsOpen": false,
@@ -14510,7 +14833,9 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "key": "user"
     },
     "uuidParams": [],
-    "chokePoints": [],
+    "chokePoints": [
+      "C4"
+    ],
     "errors": [
       401,
       403,
@@ -14559,7 +14884,8 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     },
     "uuidParams": [],
     "chokePoints": [
-      "C2"
+      "C2",
+      "C4"
     ],
     "errors": [
       401,
@@ -14613,7 +14939,8 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "id"
     ],
     "chokePoints": [
-      "C2"
+      "C2",
+      "C4"
     ],
     "errors": [
       401,
@@ -14667,7 +14994,8 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "id"
     ],
     "chokePoints": [
-      "C2"
+      "C2",
+      "C4"
     ],
     "errors": [
       401,
@@ -23767,4 +24095,4 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   }
 ];
-export const OPENAPI_HASH = "0d6abf9964c8e833";
+export const OPENAPI_HASH = "270b7315b191539c";

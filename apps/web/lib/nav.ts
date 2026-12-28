@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:8f6f7b8d648bb3f7
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:3a40e2ddc35f7f62
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -424,12 +424,16 @@ export const NAV: NavData = {
     ],
     "ops-skills": [
       {
-        "label": "操作",
-        "desc": "読むだけ。版はコードで出す"
+        "label": "スキル",
+        "desc": "作る・直す・版を出す・止める・タグを管理する"
       },
       {
-        "label": "ひな形",
-        "desc": "種別・状態・追加項目の版を出す"
+        "label": "フック",
+        "desc": "足す・直す・版をかける・止める／効かせる"
+      },
+      {
+        "label": "テンプレ",
+        "desc": "作る・直す・版を出す・取り出す・止める"
       }
     ]
   },
@@ -1199,7 +1203,7 @@ export const NAV: NavData = {
       "roles": [
         "R6"
       ],
-      "purpose": "全部のワークスペースに効く物を版で持つ：操作（読むだけ・版はコードで出す）・ひな形（新しく入る会社が最初に使う既定の形。種別・状態・追加項目の版を出し、会社が手を付けていない所だけ「そのままにする／変える」を選ぶ）",
+      "purpose": "全部のワークスペースに効く物を版で持つ：スキル（自分のAI がチケットに対して実行できる事）・フック（仕組みで止める物）・テンプレ（スキルが作る物の書式）の 3 つのタブ。1 件を開いて中身を直し、版を出す。ほかに、操作（読むだけ・版はコードで出す）とひな形（新しく入る会社が最初に使う既定の形）の頁を持つ",
       "primaryAction": "版を出す",
       "release": "v1"
     },
