@@ -44,7 +44,8 @@ export const tools: readonly McpTool[] = [
         cursor: { type: "string", description: "続きの印（前の答えの meta.cursor）" },
         kinds: {
           type: "string",
-          description: "一覧に出す会話の種類（clone＝ふつうの会話・ticket＝チケットのスレッド。「clone,ticket」のようにカンマでつなぐ）",
+          description:
+            "一覧に出す会話の種類（clone＝ふつうの会話・ticket＝チケットのスレッド。「clone,ticket」のようにカンマでつなぐ）",
         },
       },
       additionalProperties: false,

@@ -261,7 +261,13 @@ function dutyRows(live: readonly RepeatRow[]): PairRow[] {
 function dutyPart(d: CompanyModelData, o: ModelViewOpts): ModelPart {
   const title = "くり返すチケット";
   if (o.repeats === null)
-    return partOf(d, "duty", { title, count: "—", viz: { kind: "pairs", rows: [] }, foot: UNREADABLE, href: "/tickets" });
+    return partOf(d, "duty", {
+      title,
+      count: "—",
+      viz: { kind: "pairs", rows: [] },
+      foot: UNREADABLE,
+      href: "/tickets",
+    });
   const live = o.repeats.filter((r) => r.next_kind !== "off");
   const c = d.changed["duty"];
   const names = c ? (d.versions.find((v) => v.no === c.no)?.changes.find((x) => x.part === "duty")?.names ?? []) : [];
@@ -277,12 +283,20 @@ function dutyPart(d: CompanyModelData, o: ModelViewOpts): ModelPart {
 function staffPart(d: CompanyModelData, o: ModelViewOpts): ModelPart {
   const href = o.built("/ai/skills") ? "/ai/skills" : undefined;
   if (o.skills === null)
-    return partOf(d, "staff", { title: "スキル", count: "—", viz: { kind: "items", rows: [] }, foot: UNREADABLE, href });
-  const rows: PartRow[] = o.skills.rows.slice(0, 3).map((s): PartRow =>
-    s.out === "none"
-      ? { title: s.name, note: "承認なしで実行できる", badge: { label: "出ない", tone: "success" } }
-      : { title: s.name, note: "外に出る前に人が承認する", badge: { label: "承認が要る", tone: "warning" } },
-  );
+    return partOf(d, "staff", {
+      title: "スキル",
+      count: "—",
+      viz: { kind: "items", rows: [] },
+      foot: UNREADABLE,
+      href,
+    });
+  const rows: PartRow[] = o.skills.rows
+    .slice(0, 3)
+    .map((s): PartRow =>
+      s.out === "none"
+        ? { title: s.name, note: "承認なしで実行できる", badge: { label: "出ない", tone: "success" } }
+        : { title: s.name, note: "外に出る前に人が承認する", badge: { label: "承認が要る", tone: "warning" } },
+    );
   return partOf(d, "staff", {
     title: "スキル",
     count: `${o.skills.count} つ`,

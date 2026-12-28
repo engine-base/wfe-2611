@@ -67,7 +67,9 @@ export function parsePage(
 }
 
 /** kinds（「clone」「ticket」をカンマでつなぐ・1〜2 個・重なり無し）を読む。鍵が無ければ null（今までどおり）。外れは誤り */
-export function parseKinds(raw: string | undefined): { ok: true; kinds: string[] | null } | { ok: false; details: Issue[] } {
+export function parseKinds(
+  raw: string | undefined,
+): { ok: true; kinds: string[] | null } | { ok: false; details: Issue[] } {
   if (raw === undefined) return { ok: true, kinds: null };
   const parts = raw.split(",");
   const bad =
@@ -75,7 +77,11 @@ export function parseKinds(raw: string | undefined): { ok: true; kinds: string[]
     parts.length > LIST_KINDS.length ||
     parts.some((k) => !LIST_KINDS.includes(k)) ||
     new Set(parts).size !== parts.length;
-  if (bad) return { ok: false, details: [{ field: "kinds", message: `${LIST_KINDS.join("・")}（カンマでつなぐ・同じ字は 1 回）` }] };
+  if (bad)
+    return {
+      ok: false,
+      details: [{ field: "kinds", message: `${LIST_KINDS.join("・")}（カンマでつなぐ・同じ字は 1 回）` }],
+    };
   return { ok: true, kinds: parts };
 }
 

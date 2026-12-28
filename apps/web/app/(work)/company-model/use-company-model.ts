@@ -57,7 +57,8 @@ async function readStopped(): Promise<boolean> {
   }
 }
 
-const isSkill = (v: unknown): v is SkillRow => isObj(v) && typeof v["name"] === "string" && typeof v["out"] === "string";
+const isSkill = (v: unknown): v is SkillRow =>
+  isObj(v) && typeof v["name"] === "string" && typeof v["out"] === "string";
 
 async function readSkills(): Promise<Skills> {
   try {
