@@ -9,7 +9,9 @@ import { defineHooks, type HookDeps } from "./registry.js";
 export function knowledgeUploadHooks(d: HookDeps): Record<string, Hook> {
   return {
     getKnowledgeUploadRules: { before: createGetKnowledgeUploadRules(d.appPool) },
-    uploadKnowledgeFile: uploadKnowledgeFileHook({ appPool: d.appPool, objects: d.objects, baseUrl: d.config.baseUrl }),
+    uploadKnowledgeFile: {
+      ...uploadKnowledgeFileHook({ appPool: d.appPool, objects: d.objects, baseUrl: d.config.baseUrl }),
+    },
     submitKnowledgeUploadResult: {
       before: createSubmitKnowledgeUploadResult({ appPool: d.appPool, objects: d.objects }),
     },
