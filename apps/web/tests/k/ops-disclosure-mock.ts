@@ -1,6 +1,7 @@
 // 運営：開示資料（/ops/disclosure・K-2026）の試験の道具と答えの見本（K-2026 が持ち込む・ブラウザの試験と画面の外の試験の両方が読む）。
-//   ops-mock.ts（K-965：運営のログインと外枠）の後ろに、開示資料の口 5 本と本人確認の取り直しの口の差し替えを足す（後に足した route が先に効く）。
-//   答えの形は 11_tickets/K-2026.md の「口」の表（OpsDisclosure 5 欄）。字・数は下絵（apps/web/features/V2/ops-disclosure/sample.ts）と同じになる値。
+//   ops-mock.ts（K-965：運営のログインと外枠）の後ろに、開示資料の口 4 本の差し替えを足す（後に足した route が先に効く）。
+//   答えの形は 11_tickets/K-2026.md の「口」の表（OpsDisclosure 6 欄）。字・数は下絵（apps/web/features/V2/ops-disclosure/sample.ts）と同じになる値。
+//   下書きの行は DB に無い行（設計から作り直した中身が公開中と違う時に、読む口が先頭に足す・id は null）。
 //   今は 2026-12-27 12:00（日本時間）に止める。固定の待ちは使わない
 import type { Page, Request, Route } from "@playwright/test";
 import { uid } from "./ops-answers";
@@ -8,19 +9,27 @@ import { uid } from "./ops-answers";
 export const DISC_NOW = new Date("2026-12-27T03:00:00Z");
 export const DISC_PATH = "/ops/disclosure";
 export const TODAY = "2026-12-27";
-/** 今日＋30 日（足す小窓の日の欄の min） */
+/** 運営が決めた「何日前に知らせるか」（見本の値） */
+export const NOTICE_DAYS = 30;
+/** 今日＋NOTICE_DAYS（足す小窓の日の欄の min） */
 export const MIN_EFFECTIVE = "2027-01-26";
+/** 今日＋10 日（notice_days を 10 にした時の min） */
+export const MIN_EFFECTIVE_10 = "2027-01-06";
 
-export const V8 = uid(20268);
 export const V7 = uid(20267);
 export const V6 = uid(20266);
 export const V9 = uid(20269);
+export const HASH_8 = "8".repeat(64);
+export const HASH_7 = "7".repeat(64);
+export const HASH_6 = "6".repeat(64);
+export const HASH_1 = "1".repeat(64);
 
 export interface VersionA {
-  id: string;
+  id: string | null;
   version: number;
   state: "draft" | "live" | "old";
   summary: string;
+  content_hash: string;
   generated_at: string;
   released_at: string | null;
   noticed_at: string | null;
@@ -38,39 +47,43 @@ export interface SubA {
 }
 export interface DisclosureA {
   versions: VersionA[];
-  draft: { id: string; version: number; summary: string; body: string; rev: number } | null;
+  has_diff: boolean;
   can_edit: boolean;
   subprocessors: SubA[];
+  notice_days: number;
   today: string;
 }
 
-const DRAFT_ROW: VersionA = {
-  id: V8,
+export const DRAFT_ROW: VersionA = {
+  id: null,
   version: 8,
   state: "draft",
-  summary: "できる操作に決済 2 件を追加",
+  summary: "できる操作に 2 件を追加",
+  content_hash: HASH_8,
   generated_at: "2026-12-26T02:40:00Z",
   released_at: null,
   noticed_at: null,
   released_by_name: null,
   reverted_from: null,
 };
-const LIVE_ROW: VersionA = {
+export const LIVE_ROW: VersionA = {
   id: V7,
   version: 7,
   state: "live",
   summary: "サブプロセッサに Stripe を追加",
+  content_hash: HASH_7,
   generated_at: "2026-12-16T01:00:00Z",
   released_at: "2026-12-16T02:00:00Z",
   noticed_at: "2026-12-16T02:00:00Z",
   released_by_name: "高本 聖斗",
   reverted_from: null,
 };
-const OLD_ROW: VersionA = {
+export const OLD_ROW: VersionA = {
   id: V6,
   version: 6,
   state: "old",
   summary: "覚えた操作の再生を追加",
+  content_hash: HASH_6,
   generated_at: "2026-12-10T01:00:00Z",
   released_at: "2026-12-10T02:00:00Z",
   noticed_at: "2026-12-10T02:00:00Z",
@@ -84,68 +97,83 @@ const s = (
   region: string,
   data: string,
   effective_from: string,
-  announced_at: string | null = null,
+  announced_at: string,
 ): SubA => ({ id: uid(202600 + n), name, purpose, region, data_kinds: [data], effective_from, announced_at });
-/** 下絵と同じ 6 社（有効になる日の古い順・同じ日は名前の順） */
+const FIRST = "2026-07-01T00:00:00Z";
+const DEC16 = "2026-12-16T02:00:00Z";
+/** 下絵と同じ 6 社（足した順） */
 export const SUBS_A: SubA[] = [
-  s(1, "Railway", "サーバーでの実行", "東京", "実行中の一時データ", "2026-07-01"),
-  s(2, "Resend", "メールの送出", "米国", "メールアドレス・件名", "2026-07-01"),
-  s(3, "Supabase", "DB・認証・ストレージ", "東京", "会社モデル・台帳・証跡（暗号化）", "2026-07-01"),
-  s(4, "Vercel", "画面の配信", "東京", "画面の静的ファイル", "2026-07-01"),
-  s(5, "Anthropic／OpenAI／Google", "運営のキーで動かす AI", "米国", "会話の断片（名前や番号は送らない）", "2027-01-15", "2026-12-16T02:00:00Z"),
-  s(6, "Stripe", "カード決済", "米国", "請求先・カードの参照（番号は Stripe）", "2027-01-15", "2026-12-16T02:00:00Z"),
+  s(1, "Supabase", "DB・認証・ストレージ", "東京", "会社モデル・台帳・証跡（暗号化）", "2026-07-01", FIRST),
+  s(2, "Railway", "サーバーでの実行", "東京", "実行中の一時データ", "2026-07-01", FIRST),
+  s(3, "Vercel", "画面の配信", "東京", "画面の静的ファイル", "2026-07-01", FIRST),
+  s(4, "Anthropic／OpenAI／Google", "運営のキーで動かす AI", "米国", "会話の断片（名前や番号は送らない）", "2027-01-15", DEC16),
+  s(5, "Stripe", "カード決済", "米国", "請求先・カードの参照（番号は Stripe）", "2027-01-15", DEC16),
+  s(6, "Resend", "メールの送出", "米国", "メールアドレス・件名", "2026-07-01", FIRST),
 ];
 
-export const DRAFT_BODY = "第 8 版の文\nできる操作：決済を始める・決済を取り消す を足した";
+const BASE = { can_edit: true, notice_days: NOTICE_DAYS, today: TODAY };
 /** 下書きの第 8 版が在り、出せる（公開中は第 7 版） */
 export const DISC_A: DisclosureA = {
+  ...BASE,
   versions: [DRAFT_ROW, LIVE_ROW, OLD_ROW],
-  draft: { id: V8, version: 8, summary: DRAFT_ROW.summary, body: DRAFT_BODY, rev: 2 },
-  can_edit: true,
+  has_diff: true,
   subprocessors: SUBS_A,
-  today: TODAY,
 };
-/** 下書きが無い（出せない） */
-export const DISC_NO_DRAFT: DisclosureA = { ...DISC_A, versions: [LIVE_ROW, OLD_ROW], draft: null };
-/** まだ何も無い */
-export const DISC_EMPTY: DisclosureA = { versions: [], draft: null, can_edit: true, subprocessors: [], today: TODAY };
+/** 差分が無い（出せない） */
+export const DISC_NO_DIFF: DisclosureA = { ...DISC_A, versions: [LIVE_ROW, OLD_ROW], has_diff: false };
+/** まだ何も出していない（設計から作った第 1 版の下書きだけ・サブプロセッサ 0） */
+export const DISC_EMPTY: DisclosureA = {
+  ...BASE,
+  versions: [
+    { ...DRAFT_ROW, version: 1, summary: "設計から作った最初の版", content_hash: HASH_1, generated_at: "2026-12-27T01:00:00Z" },
+  ],
+  has_diff: true,
+  subprocessors: [],
+};
 /** 読むだけの運営の人 */
 export const DISC_READONLY: DisclosureA = { ...DISC_A, can_edit: false };
+/** 何日前に知らせるかを運営が 10 日にしている */
+export const DISC_DAYS_10: DisclosureA = { ...DISC_A, notice_days: 10 };
+const NOW_ISO = DISC_NOW.toISOString();
 /** 第 8 版を出した後 */
 export const DISC_PUBLISHED: DisclosureA = {
   ...DISC_A,
   versions: [
-    { ...DRAFT_ROW, state: "live", released_at: DISC_NOW.toISOString(), noticed_at: DISC_NOW.toISOString(), released_by_name: "高本 聖斗" },
+    { ...DRAFT_ROW, id: uid(20268), state: "live", released_at: NOW_ISO, noticed_at: NOW_ISO, released_by_name: "高本 聖斗" },
     { ...LIVE_ROW, state: "old" },
     OLD_ROW,
   ],
-  draft: null,
+  has_diff: false,
 };
-/** 下書きが無い時に第 6 版へ戻した後（第 8 版が公開中） */
-export const DISC_REVERTED: DisclosureA = {
-  ...DISC_NO_DRAFT,
+/** 第 1 版を出した後 */
+export const DISC_FIRST_PUBLISHED: DisclosureA = {
+  ...DISC_EMPTY,
   versions: [
+    { ...DISC_EMPTY.versions[0]!, id: uid(20261), state: "live", released_at: NOW_ISO, noticed_at: NOW_ISO, released_by_name: "高本 聖斗" },
+  ],
+  has_diff: false,
+};
+/** 差分が無い時に第 6 版へ戻した後（第 8 版が公開中。設計とは違う中身になるので、第 9 版の下書きが先頭に出る） */
+export const DISC_REVERTED: DisclosureA = {
+  ...DISC_NO_DIFF,
+  versions: [
+    { ...DRAFT_ROW, version: 9, summary: "サブプロセッサに 2 件を追加", content_hash: "9".repeat(64), generated_at: "2026-12-16T01:00:00Z" },
     {
       id: V9,
       version: 8,
       state: "live",
       summary: "第 6 版の中身に戻した",
-      generated_at: DISC_NOW.toISOString(),
-      released_at: DISC_NOW.toISOString(),
-      noticed_at: DISC_NOW.toISOString(),
+      content_hash: HASH_6,
+      generated_at: NOW_ISO,
+      released_at: NOW_ISO,
+      noticed_at: NOW_ISO,
       released_by_name: "高本 聖斗",
       reverted_from: 6,
     },
     { ...LIVE_ROW, state: "old" },
     OLD_ROW,
   ],
-};
-export const NEW_DRAFT = { summary: "保持期間の書き方を直した", body: "第 8 版の文（新しく入れた下書き）" };
-/** 下書きが無い所に下書きを入れた後 */
-export const DISC_DRAFT_SAVED: DisclosureA = {
-  ...DISC_NO_DRAFT,
-  versions: [{ ...DRAFT_ROW, summary: NEW_DRAFT.summary, generated_at: DISC_NOW.toISOString() }, LIVE_ROW, OLD_ROW],
-  draft: { id: V8, version: 8, ...NEW_DRAFT, rev: 1 },
+  has_diff: true,
 };
 export const NEW_SUB = {
   name: "Cloudflare",
@@ -154,15 +182,21 @@ export const NEW_SUB = {
   data_kinds: ["接続元の IP アドレス"],
   effective_from: "2027-02-01",
 };
-/** サブプロセッサを足した後 */
+/** 差分が無い所にサブプロセッサを足した後（まだ知らせていない行と、第 8 版の下書きが出る） */
 export const DISC_SUB_ADDED: DisclosureA = {
-  ...DISC_A,
-  subprocessors: [...SUBS_A, { id: uid(202607), ...NEW_SUB, announced_at: DISC_NOW.toISOString() }],
+  ...DISC_NO_DIFF,
+  versions: [
+    { ...DRAFT_ROW, summary: "サブプロセッサに Cloudflare を追加", content_hash: "a".repeat(64), generated_at: NOW_ISO },
+    LIVE_ROW,
+    OLD_ROW,
+  ],
+  has_diff: true,
+  subprocessors: [...SUBS_A, { id: uid(202607), ...NEW_SUB, announced_at: null }],
 };
 
-export const STEP_UP = { error: "step_up_required", code: "STEP_UP_REQUIRED" };
 export const FORBIDDEN_A = { error: "forbidden", code: "FORBIDDEN" };
 export const DOWN = { error: "unavailable", code: "E-PAGE-003" };
+export const NOT_FOUND_A = { error: "not_found", code: "NOT_FOUND" };
 export const conflict = (code: string, detail?: Record<string, unknown>) => ({
   error: "conflict",
   code,
@@ -170,7 +204,7 @@ export const conflict = (code: string, detail?: Record<string, unknown>) => ({
 });
 
 export type Reply = { status: number; body: unknown } | "abort";
-export type DiscKey = "read" | "draft" | "publish" | "revert" | "sub";
+export type DiscKey = "read" | "publish" | "revert" | "sub";
 export interface DiscMock {
   calls: string[];
   bodies: Partial<Record<DiscKey, unknown[]>>;
@@ -179,35 +213,23 @@ export interface DiscMock {
 }
 const ROUTES: readonly [DiscKey, string, RegExp][] = [
   ["read", "GET", /^\/api\/v1\/ops\/disclosure$/],
-  ["draft", "PUT", /^\/api\/v1\/ops\/disclosure\/draft$/],
-  ["publish", "POST", /^\/api\/v1\/ops\/disclosure\/versions\/[0-9a-f-]{36}\/publish$/],
+  ["publish", "POST", /^\/api\/v1\/ops\/disclosure\/versions$/],
   ["revert", "POST", /^\/api\/v1\/ops\/disclosure\/versions\/[0-9a-f-]{36}\/revert$/],
   ["sub", "POST", /^\/api\/v1\/ops\/disclosure\/subprocessors$/],
 ];
 
-/** mockOps（ops-mock.ts）を呼んだ後に呼ぶ。本人確認の取り直しの口もここで差し替える（ops-plan-mcp-mock.ts と同じ形） */
+/** mockOps（ops-mock.ts）を呼んだ後に呼ぶ */
 export async function mockDisclosure(page: Page): Promise<DiscMock> {
   const m: DiscMock = {
     calls: [],
     bodies: {},
     on: {
       read: () => ({ status: 200, body: { data: DISC_A } }),
-      draft: () => ({ status: 200, body: { data: DISC_DRAFT_SAVED } }),
       publish: () => ({ status: 200, body: { data: DISC_PUBLISHED } }),
       revert: () => ({ status: 200, body: { data: DISC_REVERTED } }),
       sub: () => ({ status: 200, body: { data: DISC_SUB_ADDED } }),
     },
   };
-  await page.route(/\/api\/v1\/(me\/security|auth\/step-up)$/, async (route: Route, req: Request) => {
-    const p = new URL(req.url()).pathname;
-    m.calls.push(`${req.method()} ${p}`);
-    const mine = p.endsWith("/me/security");
-    await route.fulfill({
-      status: mine ? 403 : 201,
-      contentType: "application/json",
-      body: JSON.stringify(mine ? FORBIDDEN_A : { data: { step_up_at: new Date().toISOString() } }),
-    });
-  });
   await page.route(/\/api\/v1\/ops\/disclosure/, async (route: Route, req: Request) => {
     const u = new URL(req.url());
     const hit = ROUTES.find(([, method, rx]) => method === req.method() && rx.test(u.pathname));
