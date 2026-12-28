@@ -3,7 +3,7 @@
   {
    "paths": [
     "packages/db/migrations/20261228220000_ops_audit_read.sql",
-    "apps/api/src/features/F12/ops/audit-read.ts",
+    "apps/api/src/features/F12/ops-audit/read.ts",
     "apps/api/src/features/F10/audit/patterns.ts",
     "apps/api/src/hooks/ops-audit.ts",
     "05_flow/screen_api.d/K-2033.py"

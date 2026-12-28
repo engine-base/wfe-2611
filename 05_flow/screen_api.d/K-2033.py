@@ -1,7 +1,7 @@
 # K-2033 運営：運営の記録（画面 /ops/audit・D-042・D-074.4・D-075.6・D-200.16）。口 1 本：
 #   listOpsAudit（全部のワークスペースをまたいで、運営の記録・セキュリティの出来事・運営の人 を読む・運営の人なら誰でも）。
 #   part（log・security）で 1 つの区画だけ・cursor は part と組・limit は 1〜100（既定 50）。
-#   振る舞いの本体は apps/api/src/features/F12/ops/audit-read.ts と 20261228220000_ops_audit_read.sql
+#   振る舞いの本体は apps/api/src/features/F12/ops-audit/read.ts と 20261228220000_ops_audit_read.sql
 SCREEN_API = {
     "ops-audit": [
         ("GET", "/ops/audit", "A65", "ops_audit_events", "listOpsAudit", ["security_events", "notifications", "ops_members"]),
