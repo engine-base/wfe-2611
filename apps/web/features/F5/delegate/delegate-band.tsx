@@ -28,6 +28,7 @@ import { me } from "@/lib/auth/ext";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
 import * as F7 from "@/features/F7/detail-slots";
+import { TakeoverAct } from "./takeover-act";
 import { stoppedBy } from "@/features/F5/stop/stopped-box";
 import { useApprovalDetail } from "@/features/F5/approve-complete/decide";
 import {
@@ -182,7 +183,7 @@ function RunBox({
           tone="danger"
           role="alert"
           title={`${nameOf(run)} が止まりました`}
-          acts={slot ? <F7.TakeoverAct ticket={slot} run={run} onChanged={onChanged} fallback={fix} /> : fix}
+          acts={slot ? <TakeoverAct ticket={slot} run={run} onChanged={onChanged} fallback={fix} /> : fix}
         >
           {run.stopped_reason ? <BandLine>{run.stopped_reason}</BandLine> : null}
         </Band>

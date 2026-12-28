@@ -6,10 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { me } from "@/lib/auth/ext";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
-import type { RunView } from "@/features/F5/delegate/use-run";
-import { assigneeOf, showsStopBand } from "./stopped-hand-slot";
-import { useStoppedHand } from "./use-stopped-hand";
-import { StopHand, TakeoverConfirm } from "./views";
+import { assigneeOf, showsStopBand } from "@/features/F7/stopped/stopped-hand-slot";
+import { useStoppedHand } from "@/features/F7/stopped/use-stopped-hand";
+import { StopHand, TakeoverConfirm } from "@/features/F7/stopped/views";
+import type { RunView } from "./use-run";
 
 const ONCE = { retry: false, staleTime: Infinity, refetchOnWindowFocus: false, refetchOnReconnect: false } as const;
 
