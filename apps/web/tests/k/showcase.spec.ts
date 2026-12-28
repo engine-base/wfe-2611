@@ -114,6 +114,7 @@ row(R["KSC-01-015"], async (page) => {
   await group.click();
   await expect(inside).toHaveCount(0);
 });
+navLink("KSC-01-018", /^目標/, "/goals"); // K-2053：見本の枠は中の行を渡さないので、そのまま行き先のリンク
 
 // ---- 外枠（上の帯） ----
 row(R["KSC-02-001"], async (page) => {

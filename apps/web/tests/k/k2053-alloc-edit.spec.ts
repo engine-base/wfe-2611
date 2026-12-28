@@ -2,6 +2,7 @@
 //   口は網の手前で差し替える（k2053-kit.ts）。固定の待ちは使わない。行 ID（K2053-UI-…）は 11_tickets/K-2053.md の表と 1 対 1
 import { expect, test, type Page } from "@playwright/test";
 import { expectArrived } from "../_lib/arrive";
+import { expectDisabled } from "../_lib/hydrated";
 import { ALLOCATION, COMPANY, K_DEV, K_SALES, OPEN_TICKET, OWN, REVISION, ROOT, TODAY } from "./k2053-goals-sample";
 import {
   PATHS,
@@ -178,7 +179,7 @@ test("K2053-UI-024 改訂する：数を書き替えるとその数の逆算の�
   await box(page, "目標").fill("120");
   const plan = page.getByRole("table", { name: "逆算の案" });
   await expect(plan).toContainText("営業 › 受注 60 件 → 120 件");
-  await expect(button(page, "この案で配る")).toBeDisabled();
+  await expectDisabled(button(page, "この案で配る"));
   expect(m.read).toContain(`/goals/${ROOT}/revision?target=120`);
   expect(m.sent).toEqual([]);
   await box(page, "なぜ変えるか（版に残る）").fill("受注が増えた");
@@ -219,7 +220,7 @@ test("K2053-UI-025 逆算の案で配る・自分のAI に案を頼む：1 回�
     return null;
   };
   await button(page, "案を変えてもらう").click();
-  await expect(button(page, "案を作っています")).toBeDisabled();
+  await expectDisabled(button(page, "案を作っています"));
   expect(m.sent).toEqual([
     { op: `POST /goals/${ROOT}/cascade`, body: { version: 2 } },
     { op: "POST /goal-notes", body: { kind: "goal_cascade", goal_id: ROOT } },
@@ -229,7 +230,7 @@ test("K2053-UI-025 逆算の案で配る・自分のAI に案を頼む：1 回�
   m.revision = { ...REVISION, pc: false };
   await page.reload();
   await expect(page.getByText("AI は止まっています")).toBeVisible(WAIT);
-  await expect(button(page, "案を変えてもらう")).toBeDisabled();
+  await expectDisabled(button(page, "案を変えてもらう"));
   await expect(button(page, "この案で配る")).toBeEnabled();
 });
 
