@@ -4,7 +4,7 @@
  "summary": {
   "screens_count": 74,
   "features_count": 32,
-  "entities_count": 161,
+  "entities_count": 162,
   "uncovered_screens": [],
   "static_screens": [
    {
@@ -1550,6 +1550,7 @@
    ],
    "entities": [
     "E-104 disclosure_versions",
+    "E-163 disclosure_settings",
     "E-105 subprocessors",
     "E-052 audit_events",
     "E-072 ops_audit_events",
@@ -2618,20 +2619,23 @@
    "screen_name": "運営：開示資料",
    "features": [
     "F-016",
-    "F-026",
-    "F-028",
-    "F-030"
+    "F-026"
    ],
    "entities": [
     "E-104 disclosure_versions",
+    "E-163 disclosure_settings",
     "E-105 subprocessors",
     "E-075 notices",
     "E-076 notice_deliveries",
     "E-077 status_incidents",
-    "E-156 notice_updates"
+    "E-156 notice_updates",
+    "E-072 ops_audit_events"
    ],
    "related_apis": [
-    "PATCH /api/disclosure_versions/:id"
+    "GET /api/ops/disclosure",
+    "POST /api/ops/disclosure/versions",
+    "POST /api/ops/disclosure/versions/:id/revert",
+    "POST /api/ops/disclosure/subprocessors"
    ],
    "access_roles": [
     "R6"
@@ -9974,9 +9978,27 @@
    "required_apis": [
     {
      "act": "A86",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/disclosure"
+    },
+    {
+     "act": "A86",
      "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/disclosure_versions/:id"
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/versions"
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/versions/:id/revert"
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/subprocessors"
     }
    ]
   },
@@ -13269,6 +13291,7 @@
     "ops-notices",
     "ops-billing",
     "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -14021,6 +14044,18 @@
   {
    "entity_id": "E-105",
    "entity_name": "subprocessors",
+   "used_by_screens": [
+    "disclosure",
+    "ops-disclosure"
+   ],
+   "used_by_features": [
+    "F-012",
+    "F-016"
+   ]
+  },
+  {
+   "entity_id": "E-163",
+   "entity_name": "disclosure_settings",
    "used_by_screens": [
     "disclosure",
     "ops-disclosure"
@@ -15769,7 +15804,8 @@
     "E-130",
     "E-131",
     "E-132",
-    "E-142"
+    "E-142",
+    "E-163"
    ],
    "api_endpoints_draft": [
     "DELETE /api/members/:id",
@@ -16005,7 +16041,8 @@
     "E-156",
     "E-160",
     "E-161",
-    "E-162"
+    "E-162",
+    "E-163"
    ],
    "api_endpoints_draft": [
     "GET /api/audit_events",
@@ -16545,7 +16582,6 @@
     "export",
     "import",
     "inquiry",
-    "ops-disclosure",
     "ops-plans",
     "ops-team"
    ],
@@ -16573,7 +16609,6 @@
     "inquiry",
     "knowledge",
     "members",
-    "ops-disclosure",
     "ops-notices",
     "ops-plans",
     "ops-skills",

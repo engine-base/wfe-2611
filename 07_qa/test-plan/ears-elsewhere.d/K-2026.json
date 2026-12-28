@@ -1,0 +1,91 @@
+{
+ "ops": {
+  "getOpsDisclosure": {
+   "file": "apps/api/test/features/F12/ops-disclosure.test.ts",
+   "reason": "出した版・設計から作った中身・サブプロセッサの行で答えが変わる。種では作れない（K-2026）",
+   "covers": {
+    "test_get_ops_disclosure_ok": "K2026-API-001",
+    "test_get_ops_disclosure_shape": "K2026-API-001",
+    "test_get_ops_disclosure_rejected_401": "K2026-API-003",
+    "test_get_ops_disclosure_rejected_403": "K2026-API-003"
+   },
+   "na": {
+    "test_get_ops_disclosure_rate_limited": "読む口の上限（60/min/user）は入口の共通の作り（K-144）で、運営の一覧の口と同じ数え方。この口だけの行は持たない",
+    "test_get_ops_disclosure_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_disclosure_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）",
+    "test_get_ops_disclosure_session_unresolved": "運営の文脈が解けない時の 401 は入口の共通の作り（K-144）。口ごとに見ない"
+   }
+  },
+  "publishOpsDisclosure": {
+   "file": "apps/api/test/features/F12/ops-disclosure.test.ts",
+   "reason": "出すは、できること・公開中との差分・見ていたハッシュ・知らせる日数で答えが変わり、版とお知らせと記録を書く。種では作れない（K-2026）",
+   "covers": {
+    "test_post_ops_disclosure_versions_ok": "K2026-API-005",
+    "test_post_ops_disclosure_versions_shape": "K2026-API-005",
+    "test_post_ops_disclosure_versions_rejected_401": "K2026-API-003",
+    "test_post_ops_disclosure_versions_rejected_403": "K2026-API-004",
+    "test_post_ops_disclosure_versions_rejected_422": "K2026-API-009",
+    "test_post_ops_disclosure_versions_conflict": "K2026-API-007",
+    "test_post_ops_disclosure_versions_conflict_2": "K2026-API-008",
+    "test_post_ops_disclosure_versions_conflict_3": "K2026-API-020",
+    "test_post_ops_disclosure_versions_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_ops_disclosure_versions_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_post_ops_disclosure_versions_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_disclosure_versions_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）",
+    "test_post_ops_disclosure_versions_session_unresolved": "運営の文脈が解けない時の 401 は入口の共通の作り（K-144）。口ごとに見ない"
+   }
+  },
+  "revertOpsDisclosure": {
+   "file": "apps/api/test/features/F12/ops-disclosure.test.ts",
+   "reason": "戻すは、できること・指した版が公開中か・中身が同じかで答えが変わり、版とお知らせと記録を書く。種では作れない（K-2026）",
+   "covers": {
+    "test_post_ops_disclosure_versions_id_revert_ok": "K2026-API-015",
+    "test_post_ops_disclosure_versions_id_revert_shape": "K2026-API-015",
+    "test_post_ops_disclosure_versions_id_revert_rejected_401": "K2026-API-003",
+    "test_post_ops_disclosure_versions_id_revert_rejected_403": "K2026-API-004",
+    "test_post_ops_disclosure_versions_id_revert_not_found": "K2026-API-016",
+    "test_post_ops_disclosure_versions_id_revert_rejected_422": "K2026-API-016",
+    "test_post_ops_disclosure_versions_id_revert_conflict": "K2026-API-016",
+    "test_post_ops_disclosure_versions_id_revert_conflict_2": "K2026-API-016",
+    "test_post_ops_disclosure_versions_id_revert_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_ops_disclosure_versions_id_revert_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_post_ops_disclosure_versions_id_revert_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_disclosure_versions_id_revert_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）",
+    "test_post_ops_disclosure_versions_id_revert_session_unresolved": "運営の文脈が解けない時の 401 は入口の共通の作り（K-144）。口ごとに見ない"
+   }
+  },
+  "addOpsSubprocessor": {
+   "file": "apps/api/test/features/F12/ops-disclosure.test.ts",
+   "reason": "足すは、できること・公開中の版の有無・知らせる日数・同じ名前の行で答えが変わり、行と記録を書く。種では作れない（K-2026）",
+   "covers": {
+    "test_post_ops_disclosure_subprocessors_ok": "K2026-API-018",
+    "test_post_ops_disclosure_subprocessors_shape": "K2026-API-018",
+    "test_post_ops_disclosure_subprocessors_rejected_401": "K2026-API-003",
+    "test_post_ops_disclosure_subprocessors_rejected_403": "K2026-API-004",
+    "test_post_ops_disclosure_subprocessors_rejected_422": "K2026-API-022",
+    "test_post_ops_disclosure_subprocessors_conflict": "K2026-API-019",
+    "test_post_ops_disclosure_subprocessors_conflict_2": "K2026-API-021",
+    "test_post_ops_disclosure_subprocessors_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_ops_disclosure_subprocessors_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_post_ops_disclosure_subprocessors_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_disclosure_subprocessors_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）",
+    "test_post_ops_disclosure_subprocessors_session_unresolved": "運営の文脈が解けない時の 401 は入口の共通の作り（K-144）。口ごとに見ない"
+   }
+  }
+ }
+}

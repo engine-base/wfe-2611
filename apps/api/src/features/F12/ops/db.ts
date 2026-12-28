@@ -5,6 +5,7 @@
 //   opsErrorReply … DB の断り → 口の答え：42501 → 403 FORBIDDEN／P0002 → 404 NOT_FOUND（欄・details なし）／ほか → 503 E-PAGE-003
 //                   ログは場所と SQLSTATE だけ（例外の文・値を出さない）
 import type pg from "pg";
+import { kanameError } from "@kaname/errors";
 import { withTenant, type TenantContext } from "@kaname/db/context";
 import type { HookReply } from "../../../contract/deps.js";
 
@@ -59,3 +60,35 @@ export function opsErrorReply(e: unknown, where: string): HookReply {
   console.error(`[ops] ${where} の DB が失敗した（${state}）`);
   return { status: 503, body: { error: "unavailable", code: "E-PAGE-003" } };
 }
+
+/** 運営の口の 503（E-PAGE-003）。ログは場所と訳の言葉だけ（理由の字・会社の名前を出さない） */
+export function opsDown(where: string, why: string): HookReply {
+  console.error(`[ops] ${where} の DB が失敗した（${why}）`);
+  return { status: 503, body: kanameError("E-PAGE-003").toJSON() };
+}
+
+/** DB の誤りの SQLSTATE（無ければ null） */
+export function sqlStateOf(e: unknown): string | null {
+  const code = (e as { code?: unknown } | null)?.code;
+  return typeof code === "string" ? code : null;
+}
+
+/** DB の断り → 答え。形の 2 層目（22023）だけ 422 に読み替え、ほかは運営の口の共通の読み替え（opsErrorReply） */
+export function opsDbReply(e: unknown, where: string): HookReply {
+  if (sqlStateOf(e) === "22023") {
+    console.error(`[ops] ${where} の形の 2 層目が断った（22023）`);
+    return { status: 422, body: { error: "validation_failed", code: "VALIDATION_ERROR", details: [] } };
+  }
+  return opsErrorReply(e, where);
+}
+
+/** 取り合いの断り（changed）→ 409 E-OPS-027。detail は { by_name, at }（欄と details は付けない） */
+export function opsChangedReply(r: { by_name?: string | null; at?: string | null }): HookReply {
+  return {
+    status: 409,
+    body: { ...kanameError("E-OPS-027").toJSON(), detail: { by_name: r.by_name ?? null, at: r.at ?? null } },
+  };
+}
+
+/** 関数が返した断りの言葉をログに出せる形にする（英小文字と _ だけ。ほかは unknown） */
+export const opsErrorWord = (error: unknown): string => (/^[a-z_]+$/.test(String(error)) ? String(error) : "unknown");

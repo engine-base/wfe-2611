@@ -381,8 +381,9 @@ erDiagram
 | **`llm_routes`** | `<common>` / `default_kind_id`（bridge ／ byok ／ managed）/ `offline_kind_id` / `provider_id`（anthropic ／ openai ／ google）/ `credential_id`（vault 参照・任意）/ `managed_allowed_by_ops_member_id` / `managed_allowed_at` | **★段階 2（D-083.1・D-083.4・D-083.6）。**会社ごとの AI の経路。運営マネージドの許可は運営が書く |
 | **`llm_capabilities`** | `key`（provider:capability）/ `label` / `provider_id` / `capability_id` / `supported` | **★段階 2（D-083.2・D-004）。マスタ。**3 社で揃えた能力表。揃わない能力はどの経路でも出さない |
 | **`push_devices`** | `<common>` / `member_id` / `install_id`（端末の中で作る印）/ `platform_id`（ios ／ android ／ mac ／ win）/ `device_label` / `app_version_name` / `permission`（granted ／ pending ／ denied）/ `permission_at` / `asked_at` / `token_ref` / `app_version` / `last_seen_at` / `revoked_at` | **★段階 2（D-084.3・K-2031）。**アプリを入れた端末と通知の許可の状態。端末はアカウントの物（同じログインの人のどのワークスペースからも同じ行）。読むのも書くのも本人だけ。上限は 1 つのログインに 20 台。失効は即時（G-14）。token_ref・app_version はプッシュを送る側が出来るまで null |
-| **`disclosure_versions`** | `<common>`（tenant_id＝運営）/ `version` / `generated_at` / `content_hash` / `pdf_ref`（C4）/ `dpa_ref` / `released_by` / `notice_id` | **★段階 2（D-085.1・D-085.2）。**成果物から生成した開示資料の版。変わったらお知らせ |
-| **`subprocessors`** | `<common>`（tenant_id＝運営）/ `name` / `purpose` / `region` / `data_kinds text[]` / `effective_from` / `announced_at` / `retired_at` | **★段階 2（D-085.2・D-042）。**顧客のデータを触る外部の会社。変更は事前通知 |
+| **`disclosure_versions`** | `<common>`（tenant_id＝運営）/ `version` / `summary`（何が変わったか）/ `content jsonb`（節の並び）/ `generated_at` / `content_hash`（content の sha256）/ `released_at` / `reverted_from`（戻した元の版）/ `pdf_ref`（C4）/ `dpa_ref` / `released_by` / `notice_id` | **（K-2026・D-085.1・D-085.2・D-200.5）。**設計から機械で作った開示資料の、出した版だけを持つ（下書きは持たない）。(tenant_id, version) は消していない行で一意。出す・戻すと全社向けのお知らせが同じ取引で 1 つ出る |
+| **`subprocessors`** | `<common>`（tenant_id＝運営）/ `name` / `name_key`（比べる鍵：NFKC・小文字・前後の空白なし）/ `purpose` / `region` / `data_kinds text[]` / `effective_from` / `announced_at` / `retired_at` | **（K-2026・D-085.2・D-042・D-200.5）。**顧客のデータを触る外部の会社。運営の人が足し、次の版を出した時に全社に知らせた事になる（announced_at）。(tenant_id, name_key) は消していない行で一意 |
+| **`disclosure_settings`** | `<common>`（tenant_id＝運営・1 行）/ `notice_days`（1〜365） | **★新設（K-2026・D-085.2・D-200.5）。**サブプロセッサを足す時に、有効になる何日前に全社へ知らせるか。関数と画面はこの値を読む（コードに数を書かない） |
 
 `llm_capabilities` は運営のマスタ（3 社 × 能力）。`llm_routes.provider_id` が byok のときは `credential_id`（kind=llm_api_key）が要る。`push_devices.token_ref` は関門 C8 の参照（token の実体は vault）。
 
@@ -613,8 +614,8 @@ erDiagram
 | LLM の経路 | `llm_routes` | 段階 2（D-083）。運営の許可を含む |
 | 能力表 | `llm_capabilities` | 段階 2（D-083.2）。3 社で揃える |
 | 通知の端末 | `push_devices` | 段階 2（D-084.3） |
-| 開示資料 | `disclosure_versions` | 段階 2（D-085）。運営の版 |
-| サブプロセッサ | `subprocessors` | 段階 2（D-085.2）。事前通知 |
+| 開示資料 | `disclosure_versions` `disclosure_settings` | 運営の版（K-2026・D-200.5）。何日前に知らせるかは `disclosure_settings` |
+| サブプロセッサ | `subprocessors` | 事前通知（K-2026・D-085.2） |
 | 操作 | `operations` | 第1フェーズは汎用のブラウザ操作だけ（D-126.19） |
 | 区画 | `ticket_sections` `ticket_section_versions` `kind_sections` | |
 | テスト仕様 | `test_specs` | |

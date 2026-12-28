@@ -30,7 +30,7 @@ insert into target_kinds (key, label) values ('ops_llm_limits', 'ops_llm_limits'
 grant select, insert, update, delete on ops_llm_limits to kaname_app;
 
 -- 個別の行は「決めた時の会社のプラン」に付く。プランを添えずに足した行には、その会社の今のプランを入れる（列は null を許さない）
-create or replace function app.ops_llm_limits_plan_default() returns trigger
+create or replace function app.llm_limit_plan_default() returns trigger
 language plpgsql security definer set search_path = public, app, pg_temp as $$
 begin
   if new.plan_id is null and new.target_tenant_id is not null then
@@ -38,10 +38,10 @@ begin
   end if;
   return new;
 end $$;
-revoke all on function app.ops_llm_limits_plan_default() from public;
+revoke all on function app.llm_limit_plan_default() from public;
 drop trigger if exists ops_llm_limits_plan_default on ops_llm_limits;
 create trigger ops_llm_limits_plan_default before insert on ops_llm_limits
-  for each row execute function app.ops_llm_limits_plan_default();
+  for each row execute function app.llm_limit_plan_default();
 
 -- ① プランの形から読む（鍵の名前はここだけ）
 create or replace function app.plan_llm_limit_of(p_shape jsonb) returns integer

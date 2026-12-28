@@ -154,8 +154,8 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "disclosure_versions": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "distribution_versions": {
    "class": "internal",
@@ -538,8 +538,8 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "subprocessors": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "subscriptions": {
    "class": "skeleton",
@@ -708,6 +708,10 @@
   "mail_outbox": {
    "class": "internal",
    "why": "staging で送らなかった試験の宛先のメールの中身（app スキーマ・アプリの役は insert だけ・読むのは staging の読むだけの役 kaname_ci_read）。口の mailer が MAIL_SUPPRESS_PREFIX に当たる宛先のときだけ書く（D-140.5・D-140.1 を改めた 2026-12-23）"
+  },
+  "disclosure_settings": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   }
  }
 }

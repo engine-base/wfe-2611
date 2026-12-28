@@ -5,9 +5,8 @@
 //   DB の断りは opsErrorReply（42501 → 403・P0002 → 404・ほか 503）。ログは場所と SQLSTATE だけ
 import type pg from "pg";
 import { isUuid } from "@kaname/contracts";
-import { kanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
-import { opsErrorReply, opsTx } from "../ops/db.js";
+import { opsDbReply, opsDown, opsTx } from "../ops/db.js";
 
 export const WHERE = "ops-llm";
 
@@ -23,24 +22,9 @@ export const badId = (): HookReply => ({
   body: { error: "validation_failed", code: "VALIDATION_ERROR", details: [{ field: "id", message: "uuid の形" }] },
 });
 
-export const down = (why: string): HookReply => {
-  console.error(`[ops] ${WHERE} の DB が失敗した（${why}）`);
-  return { status: 503, body: kanameError("E-PAGE-003").toJSON() };
-};
+export const down = (why: string): HookReply => opsDown(WHERE, why);
 
-const sqlState = (e: unknown): string | null => {
-  const code = (e as { code?: unknown } | null)?.code;
-  return typeof code === "string" ? code : null;
-};
-
-/** DB の断り → 答え。形の 2 層目（22023）だけ 422 に読み替え、ほかは運営の口の共通の読み替え */
-export function dbReply(e: unknown): HookReply {
-  if (sqlState(e) === "22023") {
-    console.error(`[ops] ${WHERE} の形の 2 層目が断った（22023）`);
-    return { status: 422, body: { error: "validation_failed", code: "VALIDATION_ERROR", details: [] } };
-  }
-  return opsErrorReply(e, WHERE);
-}
+export const dbReply = (e: unknown): HookReply => opsDbReply(e, WHERE);
 
 /** 関数を 1 回呼び、答えの 1 つ目の欄 v を返す（無ければ null） */
 export async function callOne<T>(d: OpsLlmDeps, a: HookArgs, sql: string, params: unknown[]): Promise<T | null> {

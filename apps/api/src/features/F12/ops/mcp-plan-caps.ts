@@ -8,10 +8,9 @@
 //   ログは場所と SQLSTATE だけ（理由の字・会社の名前を出さない）
 import type pg from "pg";
 import { MCP_GROUPS, MCP_GROUP_INFO } from "@kaname/billing";
-import { kanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
 import { rawBody } from "../../F5/delegate/bridge.js";
-import { opsErrorReply, opsTx } from "./db.js";
+import { opsChangedReply, opsDbReply, opsDown, opsErrorWord, opsTx } from "./db.js";
 
 const WHERE = "mcp-plan-caps";
 
@@ -42,24 +41,9 @@ export const mcpGroupRows = (): McpGroupRow[] =>
 /** DB の ⑤ の答え（6 欄）に groups を足して 7 欄にする */
 const withGroups = (caps: Json): Json => ({ ...caps, groups: mcpGroupRows() });
 
-const down = (why: string): HookReply => {
-  console.error(`[ops] ${WHERE} の DB が失敗した（${why}）`);
-  return { status: 503, body: kanameError("E-PAGE-003").toJSON() };
-};
+const down = (why: string): HookReply => opsDown(WHERE, why);
 
-const sqlState = (e: unknown): string | null => {
-  const code = (e as { code?: unknown } | null)?.code;
-  return typeof code === "string" ? code : null;
-};
-
-/** DB の断り → 答え。形の 2 層目（22023）だけ 422 に読み替え、ほかは運営の口の共通の読み替え */
-function dbReply(e: unknown): HookReply {
-  if (sqlState(e) === "22023") {
-    console.error(`[ops] ${WHERE} の形の 2 層目が断った（22023）`);
-    return { status: 422, body: { error: "validation_failed", code: "VALIDATION_ERROR", details: [] } };
-  }
-  return opsErrorReply(e, WHERE);
-}
+const dbReply = (e: unknown): HookReply => opsDbReply(e, WHERE);
 
 /** 表記ゆらぎ（K1517-API-016）：入口は字を NFKC と前後の空白で揃えるので、まとまりの鍵は直す前の体で見る。
  *  鍵は機械の鍵：大文字・前後の空白・全角は 12 の鍵と同じ字でなければ 422（欄 closed） */
@@ -132,14 +116,8 @@ export function createUpdateOpsMcpPlanCaps(d: OpsMcpPlanCapsDeps): (a: HookArgs)
       return dbReply(e);
     }
     if (!r) return down("empty");
-    if (r.error === "changed") {
-      const body: Json = {
-        ...kanameError("E-OPS-027").toJSON(),
-        detail: { by_name: r.by_name ?? null, at: r.at ?? null },
-      };
-      return { status: 409, body };
-    }
-    if (r.error !== undefined || !r.data) return down(/^[a-z_]+$/.test(String(r.error)) ? String(r.error) : "unknown");
+    if (r.error === "changed") return opsChangedReply(r);
+    if (r.error !== undefined || !r.data) return down(opsErrorWord(r.error));
     return {
       status: 200,
       body: { data: withGroups(r.data), meta: r.meta ?? { notified_places: 0, notified_people: 0 } },

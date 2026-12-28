@@ -465,6 +465,10 @@ POLICIES: dict[str, list[dict]] = {
     "ops_llm_limits": [{"name": "ops_llm_limits_ops_all", "operation": "all", "role": "ops",
                         "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
                         "rationale": "会社ごとの上限は運営が決める。会社の人は表を読めず書けず、効く上限だけを関数から受け取る。会社の境は target_tenant_id を関数の中だけで見る", "source": ["D-083.5"]}],
+    # 何日前に知らせるか（K-2026・D-085.2）：運営の会社の 1 行。会社の人は読めず書けない
+    "disclosure_settings": [{"name": "disclosure_settings_ops_all", "operation": "all", "role": "ops",
+                             "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+                             "rationale": "何日前に知らせるかは運営が決める。会社の人は読めない", "source": ["D-085.2"]}],
     # MCP のまとまりを使った回数（K-1517）：運営の会社の行。書くのは判定の関数（security definer）だけ。会社の人は読めず書けない
     "mcp_group_uses": [{"name": "mcp_group_uses_ops_all", "operation": "all", "role": "ops",
                         "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",

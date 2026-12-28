@@ -39,6 +39,8 @@ describe("POST /api/v1/ops/plan_proposals/:id/decide", () => {
     // 本物の試験：apps/api/test/features/F12/ops-plans-decide.test.ts の「K990-API-004」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F12/ops-plans-decide.test.ts", "utf8")).toContain("K990-API-004");
   });
+  // 本物の試験はまだ無い（apps/api/test/features/F12/ops-plans-decide.test.ts）：UNWANTED: IF 決める時に同じ名前のプランが在るなら、Kaname は 409 と E-OPS-019 を返し、版の行も名前も案も変えない
+  it.todo("test_post_ops_plan_proposals_id_decide_conflict_3");
   it("test_post_ops_plan_proposals_id_decide_too_large", () => {
     // UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない
     // 本物の試験：apps/api/test/features/contract/k144-contract.test.ts の「K144-API-042」（同じ CI の G3 で流れる）

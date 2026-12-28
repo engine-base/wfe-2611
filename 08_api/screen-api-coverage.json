@@ -3,8 +3,8 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 36,
-  "total_apis": 384,
+  "total_screens": 37,
+  "total_apis": 388,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -2057,6 +2057,36 @@
      "role": "action",
      "endpoint": "PUT /api/v1/ops/workspaces/:id/llm_permit",
      "act": "A85"
+    }
+   ],
+   "transitions": [],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "ops-disclosure",
+   "screen_name": "運営：開示資料",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/disclosure",
+     "act": "A86"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/disclosure/versions",
+     "act": "A86"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/disclosure/versions/:id/revert",
+     "act": "A86"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/disclosure/subprocessors",
+     "act": "A86"
     }
    ],
    "transitions": [],

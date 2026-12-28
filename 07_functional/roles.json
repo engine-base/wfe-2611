@@ -414,6 +414,7 @@
     "ops-skills",
     "ops-plans",
     "ops-llm",
+    "ops-disclosure",
     "ops-team"
    ],
    "object_constraints": [

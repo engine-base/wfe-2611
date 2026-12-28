@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:9db9a74ecb17e589
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:44983f87420890ea
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -205,6 +205,10 @@ export interface Ops {
   listNotifications: { params: never; query: { "unread"?: string | number; "actor_member_id"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.Notification[] };
   readNotification: { params: { id: string }; query: never; body: T.NotificationReadInput; data: T.Notification };
   readAllNotifications: { params: never; query: never; body: T.NotificationReadAllInput; data: T.NotificationsRead };
+  getOpsDisclosure: { params: never; query: never; body: never; data: T.OpsDisclosure };
+  addOpsSubprocessor: { params: never; query: never; body: T.OpsSubprocessorInput; data: T.OpsDisclosure };
+  publishOpsDisclosure: { params: never; query: never; body: T.OpsDisclosurePublishInput; data: T.OpsDisclosure };
+  revertOpsDisclosure: { params: { id: string }; query: never; body: T.OpsDisclosureRevertInput; data: T.OpsDisclosure };
   listOpsInquiries: { params: never; query: { "box"?: string | number; "topic"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsInquiryRow[] };
   getOpsInquiry: { params: { id: string }; query: never; body: never; data: T.OpsInquiryDetail };
   updateOpsInquiry: { params: { id: string }; query: never; body: T.OpsInquiryUpdateInput; data: T.OpsInquiryRow };

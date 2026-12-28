@@ -30,7 +30,7 @@ describe("POST /api/v1/ops/plan_proposals", () => {
     expect(readFileSync("apps/api/test/features/F12/ops-plans-write.test.ts", "utf8")).toContain("K988-API-008");
   });
   it("test_post_ops_plan_proposals_conflict_2", () => {
-    // UNWANTED: IF 値段と人数が今のプランと同じなら、Kaname は 409 と E-OPS-020 を返し、案も記録も変えない
+    // UNWANTED: IF 値段と人数と名前と上限の行と知らせる % が今のプランと同じなら、Kaname は 409 と E-OPS-020 を返し、案も記録も変えない
     // 本物の試験：apps/api/test/features/F12/ops-plans-write.test.ts の「K988-API-004」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F12/ops-plans-write.test.ts", "utf8")).toContain("K988-API-004");
   });

@@ -10637,12 +10637,28 @@
      "note": null
     },
     {
+     "name": "summary",
+     "note": "何が変わったか"
+    },
+    {
+     "name": "content",
+     "note": "jsonb（節の並び"
+    },
+    {
      "name": "generated_at",
      "note": null
     },
     {
      "name": "content_hash",
+     "note": "content の sha256"
+    },
+    {
+     "name": "released_at",
      "note": null
+    },
+    {
+     "name": "reverted_from",
+     "note": "戻した元の版"
     },
     {
      "name": "pdf_ref",
@@ -10691,14 +10707,15 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★段階 2（D-085.1・D-085.2）。**成果物から生成した開示資料の版。変わったらお知らせ",
+   "note": "**（K-2026・D-085.1・D-085.2・D-200.5）。**設計から機械で作った開示資料の、出した版だけを持つ（下書きは持たない）。(tenant_id, version) は消していない行で一意。出す・戻すと全社向けのお知らせが同じ取引で 1 つ出る",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
     "D-082",
     "D-085",
     "D-085.1",
-    "D-085.2"
+    "D-085.2",
+    "D-200.5"
    ]
   },
   {
@@ -10714,6 +10731,10 @@
     {
      "name": "name",
      "note": null
+    },
+    {
+     "name": "name_key",
+     "note": "比べる鍵：NFKC・小文字・前後の空白なし"
     },
     {
      "name": "purpose",
@@ -10770,14 +10791,64 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★段階 2（D-085.2・D-042）。**顧客のデータを触る外部の会社。変更は事前通知",
+   "note": "**（K-2026・D-085.2・D-042・D-200.5）。**顧客のデータを触る外部の会社。運営の人が足し、次の版を出した時に全社に知らせた事になる（announced_at）。(tenant_id, name_key) は消していない行で一意",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
     "D-042",
     "D-082",
     "D-085",
-    "D-085.2"
+    "D-085.2",
+    "D-200.5"
+   ]
+  },
+  {
+   "id": "E-163",
+   "name": "disclosure_settings",
+   "table_name": "disclosure_settings",
+   "section": "15. 段階 2 で足す表",
+   "fields": [
+    {
+     "name": "<common>",
+     "note": "tenant_id＝運営・1 行"
+    },
+    {
+     "name": "notice_days",
+     "note": "1〜365"
+    }
+   ],
+   "relations": [],
+   "soft_delete": true,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "ops_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "disclosure_settings_ops_all",
+     "operation": "all",
+     "role": "ops",
+     "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+     "rationale": "何日前に知らせるかは運営が決める。会社の人は読めない",
+     "source": [
+      "D-085.2"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2026・D-085.2・D-200.5）。**サブプロセッサを足す時に、有効になる何日前に全社へ知らせるか。関数と画面はこの値を読む（コードに数を書かない）",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-082",
+    "D-085",
+    "D-085.2",
+    "D-200.5"
    ]
   },
   {

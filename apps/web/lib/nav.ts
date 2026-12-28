@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:914b74ebd103ae3c
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:32b48c42219ce150
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -103,6 +103,7 @@ export const NAV: NavData = {
         "ops-skills",
         "ops-plans",
         "ops-llm",
+        "ops-disclosure",
         "ops-team"
       ]
     }
@@ -209,6 +210,7 @@ export const NAV: NavData = {
       "ops-skills",
       "ops-plans",
       "ops-llm",
+      "ops-disclosure",
       "ops-team"
     ]
   },
@@ -1293,9 +1295,9 @@ export const NAV: NavData = {
       "roles": [
         "R6"
       ],
-      "purpose": "成果物から生成した開示資料の版を出し、DPA の雛形とサブプロセッサ一覧を整える。変えたら全社にお知らせ",
-      "primaryAction": "版を出す",
-      "release": "v2"
+      "purpose": "設計から機械で作った開示資料の版を出す・前の版に戻す。サブプロセッサを足す。出すと全社にお知らせが出る。人が書くのは DPA の雛形だけ",
+      "primaryAction": "新しい版を出す",
+      "release": "v1"
     },
     "ops-tenant": {
       "id": "ops-tenant",

@@ -2237,6 +2237,50 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/ops/disclosure",
+   "implementation_path": "apps/api/src/routes/disclosure_versions.ts::getOpsDisclosure",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/subprocessors",
+   "implementation_path": "apps/api/src/routes/subprocessors.ts::addOpsSubprocessor",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/versions",
+   "implementation_path": "apps/api/src/routes/disclosure_versions.ts::publishOpsDisclosure",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/versions/:id/revert",
+   "implementation_path": "apps/api/src/routes/disclosure_versions.ts::revertOpsDisclosure",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/ops/inquiries",
    "implementation_path": "apps/api/src/routes/inquiries.ts::listOpsInquiries",
    "screen_ids_referencing": [

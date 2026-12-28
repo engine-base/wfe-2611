@@ -7,6 +7,7 @@ import { isUuid } from "@kaname/contracts";
 import { kanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
 import { rawBody } from "../../F5/delegate/bridge.js";
+import { opsChangedReply, opsErrorWord } from "../ops/db.js";
 import { badId, callOne, dbReply, down, type Json, type OpsLlmDeps } from "./read.js";
 
 interface SetAnswer {
@@ -35,15 +36,9 @@ export function createUpdateOpsLlmLimit(d: OpsLlmDeps): (a: HookArgs) => Promise
       return dbReply(e);
     }
     if (!r) return down("empty");
-    if (r.error === "changed") {
-      const body: Json = {
-        ...kanameError("E-OPS-027").toJSON(),
-        detail: { by_name: r.by_name ?? null, at: r.at ?? null },
-      };
-      return { status: 409, body };
-    }
+    if (r.error === "changed") return opsChangedReply(r);
     if (r.error === "no_plan_limit") return { status: 409, body: kanameError("E-OPS-028").toJSON() };
-    if (r.error !== undefined || !r.data) return down(/^[a-z_]+$/.test(String(r.error)) ? String(r.error) : "unknown");
+    if (r.error !== undefined || !r.data) return down(opsErrorWord(r.error));
     return { status: 200, body: { data: r.data } };
   };
 }

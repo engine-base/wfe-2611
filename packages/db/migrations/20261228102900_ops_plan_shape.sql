@@ -722,6 +722,7 @@ grant execute on function app.ops_plans() to kaname_app;
 create or replace function app.ops_plan_one(p_key text) returns jsonb
 language plpgsql stable security definer set search_path = public, app, pg_temp as $$
 begin
+  perform app.ops_require('any');
   return (select x.j from app.ops_plan_rows(p_key) x limit 1);
 end $$;
 revoke all on function app.ops_plan_one(text) from public;

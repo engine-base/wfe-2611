@@ -6,7 +6,7 @@
 
 | 種別 | 件数 | 根拠（source）| 備考 |
 |---|---|---|---|
-| エンティティ | 161 | 全件 | ER図 §1〜§14 の表から。table_name・tenant_isolation・access_control_policies |
+| エンティティ | 162 | 全件 | ER図 §1〜§14 の表から。table_name・tenant_isolation・access_control_policies |
 | 機能 | 32 | 全件 | 用事 24 ＋ 関門 8。api_endpoints（下書き）・ears_ac_seed |
 | ロール | 5 | 全件 | 権限の型（誰に×何に×どの層で×できること）を access_predicate_expr で |
 | 画面 | 74 | 全件 | flow.json と 1 対 1。states はモックの状態タブ、transitions はモックのリンクから |
@@ -124,6 +124,7 @@
 | E-103 | `push_devices` | 15. 段階 2 で足す表 | account_scoped | 2 | D-082 D-084 D-084.3 D-085 |
 | E-104 | `disclosure_versions` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-085.1 D-085.2 |
 | E-105 | `subprocessors` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-042 D-082 D-085 D-085.2 |
+| E-163 | `disclosure_settings` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-085.2 D-200.5 |
 | E-106 | `tickets` | 16. 第1フェーズの表 | scope_layered | 6 | D-125 D-125.27 D-127.1 D-128 |
 | E-107 | `ticket_sections` | 16. 第1フェーズの表 | account_scoped | 3 | D-125 D-125.27 D-125.53 D-128 |
 | E-108 | `ticket_section_versions` | 16. 第1フェーズの表 | account_scoped | 3 | D-125 D-128 D-128.115 |
@@ -208,9 +209,9 @@
 | F-025 | 関門 C1 ネットワーク | 5 | 5 | 0 | 3 | D-013 D-014 D-040 |
 | F-026 | 関門 C2 永続化（書き込み） | 116 | 68 | 0 | 3 | D-010 D-038 D-026 |
 | F-027 | 関門 C3 モデル呼び出し | 30 | 22 | 0 | 3 | D-004 D-007 D-047 |
-| F-028 | 関門 C4 ファイル / オブジェクト | 12 | 10 | 0 | 3 | D-029 D-025 D-050 |
+| F-028 | 関門 C4 ファイル / オブジェクト | 11 | 9 | 0 | 3 | D-029 D-025 D-050 |
 | F-029 | 関門 C5 プロセス起動 | 6 | 5 | 0 | 3 | D-015 D-044 D-045 |
-| F-030 | 関門 C6 通知送出 | 21 | 14 | 0 | 3 | D-012 D-043 D-050 |
+| F-030 | 関門 C6 通知送出 | 20 | 13 | 0 | 3 | D-012 D-043 D-050 |
 | F-031 | 関門 C7 決済・課金 | 2 | 2 | 0 | 3 | D-002 D-004 D-050 |
 | F-032 | 関門 C8 秘密の読み出し | 6 | 5 | 0 | 3 | D-017 D-042 D-050 |
 
@@ -265,7 +266,7 @@
 | ai-staff | AI社員 | A37 | 1 | 0 | 1 | 13 | R1 R2 |
 | ai-staff-detail | AI社員の1体 | A46 A81 | 1 | 0 | 2 | 12 | R1 R2 |
 | security-brief | この製品でできること・できないこと | A39 | 1 | 0 | 1 | 5 | R1 R2 |
-| disclosure | 開示資料 | A84 | 4 | 0 | 1 | 5 | R1 R2 |
+| disclosure | 開示資料 | A84 | 4 | 0 | 1 | 6 | R1 R2 |
 | export | 持ち出す | A41 | 1 | 0 | 1 | 9 | R1 R2 |
 | account-close | 退会する | A42 | 1 | 0 | 1 | 13 | R1 R2 |
 | ops-support | 運営：問い合わせ | A43 A70 | 2 | 45 | 50 | 10 | R6 |
@@ -285,7 +286,7 @@
 | ops-notices | 運営：お知らせ | A71 | 2 | 45 | 51 | 5 | R6 |
 | ops-billing | 運営：請求 | A72 A87 | 2 | 45 | 50 | 17 | R6 |
 | ops-llm | 運営：AI の動かし方と使用量 | A85 | 1 | 0 | 4 | 16 | R6 |
-| ops-disclosure | 運営：開示資料 | A86 | 3 | 0 | 1 | 6 | R6 |
+| ops-disclosure | 運営：開示資料 | A86 | 1 | 0 | 4 | 8 | R6 |
 | ops-tenant | 運営：ワークスペースの 1 社 | A127 A64 | 1 | 45 | 59 | 34 | R6 |
 | ops-review | 運営：公開の審査 | A63 | 1 | 0 | 1 | 6 | R6 |
 | ops-audit | 運営：運営の証跡 | A65 A73 | 1 | 0 | 2 | 9 | R6 |

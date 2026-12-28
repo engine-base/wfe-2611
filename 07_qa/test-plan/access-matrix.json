@@ -3,9 +3,9 @@
  "created_at": "2026-12-10",
  "_doc": "entities.json の access_control_policies × 場合（見える範囲／見えない層／他の会社／SET LOCAL 無し／権限なし）。1 行 1 test。pnpm ci:access-matrix が全行を実 Postgres で流す",
  "counts": {
-  "entities": 161,
-  "policies": 449,
-  "cases": 1687
+  "entities": 162,
+  "policies": 450,
+  "cases": 1690
  },
  "cases": [
   {
@@ -17317,6 +17317,48 @@
    "source": [
     "D-073.7",
     "D-077.4"
+   ]
+  },
+  {
+   "entity": "E-163",
+   "table": "disclosure_settings",
+   "policy": "disclosure_settings_ops_all",
+   "role": "ops",
+   "role_ja": "運営（R6）",
+   "operation": "all",
+   "case": "運営の文脈",
+   "expected": "OK",
+   "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+   "source": [
+    "D-085.2"
+   ]
+  },
+  {
+   "entity": "E-163",
+   "table": "disclosure_settings",
+   "policy": "disclosure_settings_ops_all",
+   "role": "ops",
+   "role_ja": "運営（R6）",
+   "operation": "all",
+   "case": "会社の人（自社の文脈）",
+   "expected": "NG（0 行）",
+   "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+   "source": [
+    "D-085.2"
+   ]
+  },
+  {
+   "entity": "E-163",
+   "table": "disclosure_settings",
+   "policy": "disclosure_settings_ops_all",
+   "role": "ops",
+   "role_ja": "運営（R6）",
+   "operation": "all",
+   "case": "SET LOCAL を飛ばす",
+   "expected": "NG（0 行）",
+   "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+   "source": [
+    "D-085.2"
    ]
   },
   {

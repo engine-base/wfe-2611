@@ -4,6 +4,10 @@ import type { Vars } from "../middleware/tenant.js";
 import { op, type ContractDeps } from "../contract/op.js";
 
 export function register(app: Hono<Vars>, deps: ContractDeps): void {
+  app.get("/api/v1/ops/disclosure", op(deps, "getOpsDisclosure"));
+  app.post("/api/v1/ops/disclosure/subprocessors", op(deps, "addOpsSubprocessor"));
+  app.post("/api/v1/ops/disclosure/versions", op(deps, "publishOpsDisclosure"));
+  app.post("/api/v1/ops/disclosure/versions/:id/revert", op(deps, "revertOpsDisclosure"));
   app.get("/api/v1/ops/inquiries", op(deps, "listOpsInquiries"));
   app.get("/api/v1/ops/inquiries/:id", op(deps, "getOpsInquiry"));
   app.patch("/api/v1/ops/inquiries/:id", op(deps, "updateOpsInquiry"));

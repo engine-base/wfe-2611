@@ -19956,9 +19956,9 @@
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-104",
+      "E-163",
       "E-105",
-      "E-052",
-      "E-072"
+      "E-052"
      ],
      "choke_points": [
       "C2",
@@ -19981,9 +19981,9 @@
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-104",
+      "E-163",
       "E-105",
-      "E-052",
-      "E-072"
+      "E-052"
      ],
      "choke_points": [
       "C2",
@@ -19999,6 +19999,7 @@
    ],
    "related_entities": [
     "E-104",
+    "E-163",
     "E-105",
     "E-052",
     "E-072",
@@ -34463,7 +34464,7 @@
   {
    "id": "ops-disclosure",
    "name": "運営：開示資料",
-   "purpose": "成果物から生成した開示資料の版を出し、DPA の雛形とサブプロセッサ一覧を整える。変えたら全社にお知らせ",
+   "purpose": "設計から機械で作った開示資料の版を出す・前の版に戻す。サブプロセッサを足す。出すと全社にお知らせが出る。人が書くのは DPA の雛形だけ",
    "acts": [
     "A86"
    ],
@@ -34472,24 +34473,16 @@
     "サブプロセッサ",
     "お知らせ"
    ],
-   "primary_action": "版を出す",
+   "primary_action": "新しい版を出す",
    "fields": [],
    "layout": "single",
    "actions": [
-    "版を出す"
+    "新しい版を出す"
    ],
    "states": [
     {
      "id": "n",
-     "label": "版"
-    },
-    {
-     "id": "d",
-     "label": "DPA とサブプロセッサ"
-    },
-    {
-     "id": "ge",
-     "label": "空"
+     "label": "通常"
     }
    ],
    "transitions": [],
@@ -34509,80 +34502,235 @@
    "related_apis": [
     {
      "act": "A86",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/disclosure_versions/:id",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/disclosure",
+     "table": "disclosure_versions",
+     "operation_id": "getOpsDisclosure",
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-104",
       "E-105",
-      "E-075",
-      "E-076"
+      "E-163",
+      "E-075"
      ],
      "choke_points": [
-      "C2",
-      "C4",
-      "C6"
+      "C2"
      ],
      "source": [
+      "D-200.5",
       "D-085.1",
       "D-085.2",
-      "D-085.3"
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/versions",
+     "table": "disclosure_versions",
+     "operation_id": "publishOpsDisclosure",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-104",
+      "E-105",
+      "E-163",
+      "E-075",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/versions/:id/revert",
+     "table": "disclosure_versions",
+     "operation_id": "revertOpsDisclosure",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-104",
+      "E-075",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/subprocessors",
+     "table": "subprocessors",
+     "operation_id": "addOpsSubprocessor",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-105",
+      "E-163",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
      ]
     }
    ],
    "required_apis": [
     {
      "act": "A86",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/disclosure_versions/:id",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/disclosure",
+     "table": "disclosure_versions",
+     "operation_id": "getOpsDisclosure",
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-104",
       "E-105",
-      "E-075",
-      "E-076"
+      "E-163",
+      "E-075"
      ],
      "choke_points": [
-      "C2",
-      "C4",
-      "C6"
+      "C2"
      ],
      "source": [
+      "D-200.5",
       "D-085.1",
       "D-085.2",
-      "D-085.3"
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/versions",
+     "table": "disclosure_versions",
+     "operation_id": "publishOpsDisclosure",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-104",
+      "E-105",
+      "E-163",
+      "E-075",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/versions/:id/revert",
+     "table": "disclosure_versions",
+     "operation_id": "revertOpsDisclosure",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-104",
+      "E-075",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/subprocessors",
+     "table": "subprocessors",
+     "operation_id": "addOpsSubprocessor",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-105",
+      "E-163",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
      ]
     }
    ],
    "related_entities": [
     "E-104",
+    "E-163",
     "E-105",
     "E-075",
     "E-076",
     "E-077",
-    "E-156"
+    "E-156",
+    "E-072"
    ],
-   "mock_path": "06_mockup/v2/v2-ops-disclosure.html",
+   "mock_path": null,
    "route": "/ops/disclosure",
    "meta_tags": {
     "screen_id": "ops-disclosure",
     "screen_name": "運営：開示資料",
-    "category": "outside",
+    "category": "admin",
     "status": "decided",
-    "version": "v2"
+    "version": "v1"
    },
    "h1_text": "運営：開示資料",
    "kpi_labels": [],
    "section_h2_texts": [],
    "checklist": [],
-   "release": "v2",
+   "release": "v1",
    "has_shell": true,
    "legacy_drift_notes": null,
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
+    "D-200.5",
     "D-085.1",
     "D-085.2",
     "D-085.3"

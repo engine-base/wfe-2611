@@ -1,0 +1,154 @@
+{
+ "errors": [
+  {
+   "id": "E-DISC-003",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-disclosure",
+    "state": "default"
+   },
+   "when": "運営の人が新しい版を出す・前の版に戻すとき、出そうとした中身が公開中の版と同じ",
+   "false_when": "出そうとした中身が公開中の版と違う",
+   "message": "公開中の版と同じ中身です。差分があるときだけ新しい版を出せます",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "版を 1 つ出した直後の /ops/disclosure を開く",
+    "steps": [
+     "同じ content_hash で出す口（POST /ops/disclosure/versions）を呼ぶ"
+    ],
+    "needs": "お知らせ（notice）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-085.2",
+    "D-200.5"
+   ]
+  },
+  {
+   "id": "E-DISC-004",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-disclosure",
+    "state": "default"
+   },
+   "when": "運営の人が新しい版を出すとき、画面で見ていた間に設計かサブプロセッサが変わった",
+   "false_when": "画面で見ていた中身が今の中身と同じ",
+   "message": "見ていた間に中身が変わりました。読み直してから出してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/ops/disclosure を開いた後、ほかの運営の人がサブプロセッサを足す",
+    "steps": [
+     "開いた時の content_hash で出す口を呼ぶ"
+    ],
+    "needs": "お知らせ（notice）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-085.2",
+    "D-200.5"
+   ]
+  },
+  {
+   "id": "E-DISC-005",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-disclosure",
+    "state": "default"
+   },
+   "when": "運営の人が前の版に戻すとき、指した版がいま公開中",
+   "false_when": "指した版が前の版",
+   "message": "この版はいま公開中です。前の版にだけ戻せます",
+   "action": "一覧を読み直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "版を 2 つ出した /ops/disclosure を開く",
+    "steps": [
+     "公開中の版の id で戻す口（POST /ops/disclosure/versions/:id/revert）を呼ぶ"
+    ],
+    "needs": "お知らせ（notice）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-085.2",
+    "D-200.5"
+   ]
+  },
+  {
+   "id": "E-DISC-006",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-disclosure",
+    "state": "default"
+   },
+   "when": "公開中の版が在る時に、サブプロセッサの有効になる日が、全社に知らせる日から決まった日数より前（足す時・出す時）",
+   "false_when": "有効になる日が、今日から決まった日数より後",
+   "message": "有効になる日が近すぎます。全社に知らせる日から、決まった日数より後の日にしてください",
+   "action": "日を直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "版を 1 つ出した /ops/disclosure を開く",
+    "steps": [
+     "有効になる日を明日にして足す口（POST /ops/disclosure/subprocessors）を呼ぶ"
+    ],
+    "needs": "お知らせ（notice）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-085.2",
+    "D-200.5"
+   ]
+  },
+  {
+   "id": "E-DISC-007",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-disclosure",
+    "state": "default"
+   },
+   "when": "運営の人がサブプロセッサを足すとき、同じ名前の、もう全社に知らせた行が在る",
+   "false_when": "同じ名前の行が無いか、まだ知らせていない",
+   "message": "同じ名前のサブプロセッサが、もう全社に知らせてあります",
+   "action": "名前を直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "サブプロセッサを 1 つ足して版を出した /ops/disclosure を開く",
+    "steps": [
+     "同じ名前で足す口を呼ぶ"
+    ],
+    "needs": "お知らせ（notice）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-085.2",
+    "D-200.5"
+   ]
+  }
+ ]
+}

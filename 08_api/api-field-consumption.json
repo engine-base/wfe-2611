@@ -6700,6 +6700,7 @@
     "ops-notices",
     "ops-billing",
     "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6729,6 +6730,7 @@
     "ops-notices",
     "ops-billing",
     "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6758,6 +6760,7 @@
     "ops-notices",
     "ops-billing",
     "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6787,6 +6790,7 @@
     "ops-notices",
     "ops-billing",
     "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6816,6 +6820,7 @@
     "ops-notices",
     "ops-billing",
     "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6845,6 +6850,7 @@
     "ops-notices",
     "ops-billing",
     "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6874,6 +6880,7 @@
     "ops-notices",
     "ops-billing",
     "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6903,6 +6910,7 @@
     "ops-notices",
     "ops-billing",
     "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -10454,148 +10462,161 @@
    "field": "<common>",
    "consumed_by_screens": [],
    "internal": true,
-   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "version",
    "consumed_by_screens": [],
    "internal": true,
-   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
+  },
+  {
+   "entity": "disclosure_versions",
+   "field": "summary",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
+  },
+  {
+   "entity": "disclosure_versions",
+   "field": "content",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "generated_at",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "content_hash",
    "consumed_by_screens": [],
    "internal": true,
-   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
+  },
+  {
+   "entity": "disclosure_versions",
+   "field": "released_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
+  },
+  {
+   "entity": "disclosure_versions",
+   "field": "reverted_from",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "pdf_ref",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "dpa_ref",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "released_by",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "notice_id",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "<common>",
    "consumed_by_screens": [],
    "internal": true,
-   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "name",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
+  },
+  {
+   "entity": "subprocessors",
+   "field": "name_key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "purpose",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "region",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "data_kinds",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "effective_from",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "announced_at",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "retired_at",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
+  },
+  {
+   "entity": "disclosure_settings",
+   "field": "<common>",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "何日前に知らせるか。運営の口が数だけ返す（K-2026）"
+  },
+  {
+   "entity": "disclosure_settings",
+   "field": "notice_days",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "何日前に知らせるか。運営の口が数だけ返す（K-2026）"
   },
   {
    "entity": "tickets",
