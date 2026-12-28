@@ -161,7 +161,7 @@ describe("K-1511 1 往復の確かめに答える（輪の中）", () => {
     expect(last(r.verifies)).toMatchObject({ state: "failed", reason: PROBE_MISMATCH });
   });
 
-  it("K1511-BRG-034 約束の版：BRIDGE_PROTOCOL は 7（確かめに答えられる 6 の次・D-200.17）で、生きている知らせと仕事を取る口の体の protocol も 7", async () => {
+  it("K1511-BRG-034 約束の版：BRIDGE_PROTOCOL は 7（確かめに答えられる 6 の次・D-201.1）で、生きている知らせと仕事を取る口の体の protocol も 7", async () => {
     expect(BRIDGE_PROTOCOL).toBe(7);
     const r = await run(
       {},

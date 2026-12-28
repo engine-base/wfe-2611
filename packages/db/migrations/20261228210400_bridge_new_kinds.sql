@@ -1,4 +1,4 @@
--- 20261228210400 Bridge の約束の版 7（K-2017・K-2019・D-200.17・関門 C2）
+-- 20261228210400 Bridge の約束の版 7（K-2017・K-2019・D-201.1・関門 C2）
 --   新しい種類の仕事（ledger_ai・task_letter・task_candidates・task_evening・task_digest）は、結果を返す口が前からの仕事と違う。
 --   前の版の Bridge（6 以下）に渡すと、会話の答えとして返してしまい、案や下書きが出来ないまま仕事だけが終わる。だから 7 以上の PC にだけ渡す。
 --   前からの種類（chat・ticket・login_check・client_request_draft）は今までどおり（下限は口の BRIDGE_PROTOCOL_MIN = 5 が見る）。

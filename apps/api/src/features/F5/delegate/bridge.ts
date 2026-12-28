@@ -56,11 +56,11 @@ type TakenJob = {
 export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
   const one = async <T>(sql: string, args: unknown[]): Promise<T | undefined> =>
     (await pool.query<{ v: T }>(sql, args)).rows[0]?.v;
-  /** 仕事を 1 件取る。protocol は体の約束の版（新しい種類の仕事は 7 以上の PC にだけ渡る・D-200.17）。holdExecute（その回の片付けに失敗した）なら、承認の後の実行は 1 つも取らない（K-189・0099） */
+  /** 仕事を 1 件取る。protocol は体の約束の版（新しい種類の仕事は 7 以上の PC にだけ渡る・D-201.1）。holdExecute（その回の片付けに失敗した）なら、承認の後の実行は 1 つも取らない（K-189・0099） */
   const takeOne = async (sid: string, holdExecute: boolean, protocol: number): Promise<TakenJob | null> =>
     (await pool.query<TakenJob>("select * from app.bridge_take_job($1, $2, $3)", [sid, holdExecute, protocol]))
       .rows[0] ?? null;
-  /** この PC の版では渡せない新しい種類の仕事が待っているか（D-200.17） */
+  /** この PC の版では渡せない新しい種類の仕事が待っているか（D-201.1） */
   const needsUpdate = async (sid: string, protocol: number): Promise<boolean> =>
     (await one<boolean>("select app.bridge_needs_update($1, $2) as v", [sid, protocol])) === true;
   /** 渡す前の片付け（K-164）を 1 回流す。片付けだけの取引なので、失敗したら片付けだけが戻る。失敗しても投げず、通ったかを返す。
@@ -204,7 +204,7 @@ export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
           if (Date.now() >= until) break;
           await new Promise((r) => setTimeout(r, TAKE_TICK_MS));
         }
-        // 渡せない新しい種類の仕事だけが待っている：「古い」と返す（Bridge が自分で最新を確かめて入れ替わる・D-200.17）
+        // 渡せない新しい種類の仕事だけが待っている：「古い」と返す（Bridge が自分で最新を確かめて入れ替わる・D-201.1）
         const outdated = await needsUpdate(sid, protocol);
         return {
           status: 201,

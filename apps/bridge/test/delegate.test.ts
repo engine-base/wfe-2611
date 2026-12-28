@@ -123,7 +123,7 @@ const finishes = (h: Hit[]) => h.filter((x) => x.path === `/api/v1/bridge/jobs/$
 const finished = (h: Hit[]) => finishes(h).some((x) => x.method === "POST");
 
 describe("K-62 Bridge が契約の口でチケットの仕事を運ぶ", { timeout: 30_000 }, () => {
-  it("K62-BRG-001 取る・様子・終わるを契約の口で呼ぶ（体に仕事の id を入れない・PC の印を頭で送る・約束の版は 7＝台帳とタスクの案の仕事を返せる版・D-200.17）。前の道すじは呼ばない", async () => {
+  it("K62-BRG-001 取る・様子・終わるを契約の口で呼ぶ（体に仕事の id を入れない・PC の印を頭で送る・約束の版は 7＝台帳とタスクの案の仕事を返せる版・D-201.1）。前の道すじは呼ばない", async () => {
     control = { stop: false };
     const h = await runOne(ticketJob("見積を作る"), finished);
     expect(BRIDGE_PROTOCOL).toBe(7);

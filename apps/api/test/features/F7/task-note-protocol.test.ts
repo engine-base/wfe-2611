@@ -1,4 +1,4 @@
-// K-2017 Bridge の約束の版 7（D-200.17）：新しい種類の仕事（ledger_ai・task_letter・task_candidates・task_evening・task_digest）は 7 以上の PC にだけ渡す。
+// K-2017 Bridge の約束の版 7（D-201.1）：新しい種類の仕事（ledger_ai・task_letter・task_candidates・task_evening・task_digest）は 7 以上の PC にだけ渡す。
 //   本物の DB・本物の PC の印・本物の口（POST /bridge/jobs/take・POST /bridge/heartbeat）。行 ID（K2017-API-044〜047）は 11_tickets/K-2017.md の行の表と 1 対 1。
 //   仕事は表 bridge_jobs に直に置く（頼む口の試験は task-notes.test.ts・ledger-records-ai.test.ts）。
 import { describe, expect, it } from "vitest";

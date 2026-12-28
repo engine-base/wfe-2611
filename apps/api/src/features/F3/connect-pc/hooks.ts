@@ -28,7 +28,7 @@ import { cleanLabel, newCode, newDeviceToken, normalizeCode, normalizeMachineId,
 import { rawBody } from "../../F5/delegate/bridge.js";
 import { compareBridgeVersion, newChallenge, parseProbeResult, probeCode } from "./probe.js";
 
-/** この版より古い Bridge には仕事を 1 つも渡さない。新しい種類の仕事（ledger_ai・task_*）だけは 7 以上に渡す（DB の app.bridge_kind_ok・D-200.17） */
+/** この版より古い Bridge には仕事を 1 つも渡さない。新しい種類の仕事（ledger_ai・task_*）だけは 7 以上に渡す（DB の app.bridge_kind_ok・D-201.1） */
 export const BRIDGE_PROTOCOL_MIN = 5;
 /** 古い Bridge のとき、自己診断に足す 1 行（画面は fix=update を見て入れ直しを案内する・E-CONN-012） */
 export const OUTDATED_CHECK = {
@@ -202,7 +202,7 @@ export function connectPcHooks(d: ConnectPcDeps): Record<string, Hook> {
             newChallenge(),
           ]);
           probe = p.rows[0]?.p ?? null;
-          // 下限は満たすが、この版には渡せない新しい種類の仕事が待っている PC にも、同じ「古い」の行を足す（D-200.17・画面は fix=update を見て入れ直す区画を出す）
+          // 下限は満たすが、この版には渡せない新しい種類の仕事が待っている PC にも、同じ「古い」の行を足す（D-201.1・画面は fix=update を見て入れ直す区画を出す）
           outdated =
             tooOld ||
             (
