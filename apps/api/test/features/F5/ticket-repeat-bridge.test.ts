@@ -46,7 +46,7 @@ describe("K-2022 PC が仕事を取りに来た時に、くり返しの回を作
     expect(runTicket).not.toBeNull();
     expect(got.job, "回のチケットの仕事が渡る").not.toBeNull();
     expect(got.job!.ticket_id).toBe(runTicket);
-    const queued = await k.q<{ id: string }>("select id from bridge_jobs where ticket_id = $1", [runTicket]);
+    const queued = await k.q<{ id: string }>("select bridge_job_id as id from action_runs where ticket_id = $1", [runTicket]);
     expect(queued.map((x) => x.id)).toEqual([got.job!.job_id]);
     expect(await k.stageOf(runTicket)).toBe("running");
     // 元のチケットは変わらない・同じ回は 2 つ出来ない
@@ -61,6 +61,8 @@ describe("K-2022 PC が仕事を取りに来た時に、くり返しの回を作
     const d = await delegateOk(k, p, waiting);
     const t = await k.ticket(p, { purpose: "落ちる回の元" });
     await dueRule(t, p);
+    // 会社はこのファイルの試験で分け合う（前の試験の回のチケットが残る）ので、前後の数で比べる
+    const before = await runTicketsIn(p.tenantId, "%の回）");
     await k.f.admin.query(
       "create or replace function public.k2022_break_fire() returns trigger language plpgsql as $$ begin raise exception 'K2022-JOB-015 の壊れ'; end $$",
     );
@@ -74,7 +76,7 @@ describe("K-2022 PC が仕事を取りに来た時に、くり返しの回を作
       const got = await data<Taken>(r);
       expect(got.job?.job_id).toBe(d.job_id);
       expect((await runsOf(t)).length).toBe(0);
-      expect(await runTicketsIn(p.tenantId, "%の回）")).toBe(0);
+      expect(await runTicketsIn(p.tenantId, "%の回）")).toBe(before);
     } finally {
       await k.f.admin.query("drop trigger if exists k2022_break_fire on audit_events");
       await k.f.admin.query("drop function if exists public.k2022_break_fire()");

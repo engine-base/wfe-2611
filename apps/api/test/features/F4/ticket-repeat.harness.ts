@@ -11,7 +11,9 @@
 //   回を作る試験は、決まりを「毎日 00:00」にして next_run_at を日本時間の今日の 0 時（か N 日前の 0 時）へ直に書き換える（時計を待たない）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { withTenant, type TenantContext } from "@kaname/db/context";
+import { quietWrite } from "../fixture.js";
 import type { Json, Person, SpecHarness, World } from "./test-spec.harness.js";
+import { jstDay } from "../../jst-clock.js";
 
 /** この葉の口の振る舞いのファイル（apps/api/src/hooks/ticket-repeat.ts） */
 export const REPEAT_HOOKS = ["ticket-repeat"] as const;
@@ -145,8 +147,7 @@ export interface FireResult {
 }
 
 /** 日本時間の暦の日（days 日後） */
-export const jstYmd = (days = 0): string =>
-  new Date(Date.now() + 9 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
+export const jstYmd = (days = 0): string => jstDay(days);
 
 /** 決める体：毎日・休みの日もそのまま動く。time と from_on は呼び手が上書きする */
 export const dailyBody = (version: number, o: Record<string, unknown> = {}): Record<string, unknown> => ({
@@ -239,8 +240,13 @@ export function repeatKit(h: SpecHarness) {
           "select (date_trunc('day', now() at time zone 'Asia/Tokyo') at time zone 'Asia/Tokyo') as t",
         )
       ).rows[0]!.t.toISOString(),
-    /** その人の PC の行（Bridge のセッション）を入れる */
+    /** その人の PC の行（Bridge のセッション）を入れる。AI に任せられるのは会社に入っている人だけなので（K-699）、会社の席の行も入れる */
     pc: async (p: Person): Promise<void> => {
+      await quietWrite(
+        h.f,
+        "insert into tenant_memberships (tenant_id, member_id, role, status) values ($1, $2, 'member', 'active') on conflict (tenant_id, member_id) do nothing",
+        [p.tenantId, p.id],
+      );
       await admin(
         "insert into sessions (tenant_id, member_id, kind_id, device_label) values ($1, $2, 'bridge', 'K-2022 の PC')",
         [p.tenantId, p.id],
