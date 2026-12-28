@@ -37,18 +37,9 @@ export function recoveryHelpFeature(d: RecoveryHelpDeps) {
   const input = (raw: unknown): { input: Record<string, unknown> } | { reply: HookReply } => {
     const b = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
     const p = b["pending"];
-    if (typeof p !== "string" || p.trim() === "")
-      return {
-        reply: {
-          status: 422,
-          body: {
-            error: "validation_failed",
-            code: "VALIDATION_ERROR",
-            details: [{ field: "pending", message: "待ちの印が要る" }],
-          },
-        },
-      };
-    return { input: b };
+    if (typeof p === "string" && p.trim() !== "") return { input: b };
+    const details = [{ field: "pending", message: "待ちの印が要る" }];
+    return { reply: { status: 422, body: { error: "validation_failed", code: "VALIDATION_ERROR", details } } };
   };
 
   const tellReceived = async (email: string): Promise<void> => {

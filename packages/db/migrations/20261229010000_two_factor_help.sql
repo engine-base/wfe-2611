@@ -235,7 +235,7 @@ begin
   select h.state, h.auth_user_id into v_state, v_user from app.two_factor_helps h where h.inquiry_id = p_inquiry for update;
   if not found then raise exception '2 段階認証の頼みが無い' using errcode = 'no_data_found'; end if;
   -- 運営の人が、自分の口座の 2 段階認証を自分で外す事はできない
-  if exists (select 1 from members m where m.id = app.user_id() and m.auth_user_id = v_user) then
+  if exists (select 1 from app.current_members_of_auth_user(v_user) c where c.member_id = app.user_id()) then
     raise exception '自分の口座は扱えない' using errcode = 'insufficient_privilege';
   end if;
   if v_state <> 'open' then return 'closed'; end if;
