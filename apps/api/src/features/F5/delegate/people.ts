@@ -6,6 +6,7 @@ import type pg from "pg";
 import { withTenant } from "@kaname/db/context";
 import { kanameError } from "@kaname/errors";
 import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
+import { managedStop } from "../talk/quota-stop.js";
 import { listQueryIssues } from "../../../contract/list_query.js";
 import { mailOverdue, type OverdueMailOptions } from "../approve-complete/queue.js";
 import { SWEEP_TICKET_AND_OVERDUE, sweepWithOverdue } from "../approve-complete/sweep.js";
@@ -87,7 +88,8 @@ export function peopleHooks(
           case "NOT_DELEGABLE":
             return fromCatalog("E-CONF-014", 409);
           case "NO_PC":
-            return fromCatalog("E-CONN-001", 409, { href: SETUP_BRIDGE });
+            // 会社の AI（運営が用意する API）の枠切れなら、PC をつなぐ画面でなく使う AI を選ぶ画面の道を返す（K-2042）
+            return (await managedStop(pool, a)) ?? fromCatalog("E-CONN-001", 409, { href: SETUP_BRIDGE });
           case "NO_SPEC":
             return noDetail(fromCatalog("E-CONF-020", 409));
           case "REASON_INVALID":

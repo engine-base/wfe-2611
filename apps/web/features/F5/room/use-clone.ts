@@ -12,7 +12,11 @@ export type ClonePcState = "none" | "live" | "asleep";
 export interface ClonePc {
   state: ClonePcState;
   label: string | null;
+  /** PC が無く、運営が用意する AI で動く会社で、その今月の枠を使い切っている時だけ true（K-2042） */
+  managed_over?: boolean;
 }
+/** PC がまだつながっていない案内を出すか。運営の AI の枠切れの間は出さない（書く欄は開けておき、送った時に使う AI を選ぶ画面へ移す・K-2042） */
+export const pcMissing = (pc: ClonePc | undefined): boolean => pc?.state === "none" && pc.managed_over !== true;
 export interface CloneMe {
   name: string;
   full_name: string;

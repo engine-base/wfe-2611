@@ -52,8 +52,8 @@ export interface UsageView {
 export interface RouteAlert {
   title: string;
   body: string;
-  /** 主の操作（1 つ目）と戻す操作（2 つ目） */
-  acts: readonly [string, string];
+  /** 主の操作（1 つ目）と戻す操作（2 つ目。無い帯もある） */
+  acts: readonly [string, string?];
 }
 
 export interface LlmRoutesViewProps {
@@ -226,9 +226,11 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
           sub={a.body}
           acts={
             <>
-              <Button variant="outlined" size="sm" onClick={() => p.acts?.onAlert(a.title, 1)} disabled={busy}>
-                {a.acts[1]}
-              </Button>
+              {a.acts[1] ? (
+                <Button variant="outlined" size="sm" onClick={() => p.acts?.onAlert(a.title, 1)} disabled={busy}>
+                  {a.acts[1]}
+                </Button>
+              ) : null}
               <Button size="sm" onClick={() => p.acts?.onAlert(a.title, 0)} disabled={busy}>
                 {a.acts[0]}
               </Button>

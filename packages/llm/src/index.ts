@@ -1,5 +1,5 @@
 // 関門 C3 モデル呼び出し：LLM を呼ぶ唯一の入口 llm.invoke(request, ctx)。各社 SDK はこのパッケージの外では import できない（CI G18）。
-// 関門の中で 1 回だけ：経路解決（段階 1 は Bridge だけ・D-055）→ 能力表 → 支払者 → プラン上限 → 実行（完了信号を待つ・G-15）→ トークン／時間の計測 → トレース → 証跡。外部由来の文はデータ扱い（プロンプトインジェクション対策）。
+// 関門の中で 1 回だけ：支払者 → 運営が払う経路の上限（K-2042）→ 経路解決（段階 1 は Bridge だけ・D-055）→ 能力表 → 実行（完了信号を待つ・G-15）→ トークン／時間の計測 → トレース → 証跡。外部由来の文はデータ扱い（プロンプトインジェクション対策）。
 import type { TenantContext } from "@kaname/db/context";
 import type { Repository } from "@kaname/db/repository";
 
@@ -43,7 +43,7 @@ export interface BridgeTransport {
   isConnected(memberId: string): Promise<boolean>;
 }
 export interface LlmHooks {
-  /** プラン上限（今月の実行量）。false なら E-LIM-004 */
+  /** 運営が用意する AI（支払者が ops）の今月の上限。false なら E-LIM-004 で止める。本人・会社の契約で動く時は見ない（K-2042） */
   withinPlanLimit?: (ctx: TenantContext, purpose: string) => Promise<boolean>;
   /** 計測（usage_meters）。段階 1 は Bridge＝本人のサブスクなので課金しないが件数は数える */
   meter?: (ctx: TenantContext, r: LlmResult, payer: "member" | "tenant" | "ops") => Promise<void>;
@@ -81,6 +81,15 @@ export class LlmGateway {
 
   async invoke(req: LlmRequest, ctx: TenantContext): Promise<LlmOutcome> {
     const route: Route = req.route ?? "bridge";
+    const payer = PAYER_OF[route];
+    // 0 運営が払う経路の今月の上限（超えても続ける道は無い・K-2042）。本人のサブスク・会社のキーの量は、ここでは制限しない
+    const limited = payer === "ops" && ctx.tenantId !== null && this.hooks.withinPlanLimit !== undefined;
+    if (limited && !(await this.hooks.withinPlanLimit?.(ctx, req.purpose)))
+      return this.finish(ctx, req, {
+        status: "denied",
+        reason: "今月の会社の AI の枠を使い切ったので止まりました。使う AI を選び直すと、続けられます",
+        handoff: "使う AI を選ぶ画面を開く",
+      });
     // 1 経路解決（段階 1 は Bridge だけ）
     if (!ENABLED_ROUTES.has(route))
       return this.finish(ctx, req, {
@@ -97,23 +106,15 @@ export class LlmGateway {
         reason: "誰の Bridge で動かすかが決まらない",
         handoff: "AI社員の託し先（人）を決める",
       });
-    // 2 能力表（段階 1：Bridge は全部できる・D-047）／ 3 支払者（bridge＝本人のサブスク）
-    const payer = PAYER_OF[route];
-    // 4 プラン上限
-    if (this.hooks.withinPlanLimit && !(await this.hooks.withinPlanLimit(ctx, req.purpose)))
-      return this.finish(ctx, req, {
-        status: "denied",
-        reason: "今月の AI の実行量が上限に達しました。来月まで待つか、プランを変えると続けられます",
-        handoff: "プランと請求を開く",
-      });
-    // 5 Bridge がつながっているか（切れた直後でも黙って待たない・G-12）
+    // 2 能力表（段階 1：Bridge は全部できる・D-047）
+    // 3 Bridge がつながっているか（切れた直後でも黙って待たない・G-12）
     if (!(await this.bridge.isConnected(memberId)))
       return this.finish(ctx, req, {
         status: "failed",
         reason: "AI は止まっています（本人の PC がつながっていない）",
         handoff: "PC を開いて Bridge をつなぐ。押した内容は失われない",
       });
-    // 6 実行（外部由来はデータとして包む・完了信号を待つ・時間で切る）
+    // 4 実行（外部由来はデータとして包む・完了信号を待つ・時間で切る）
     const prompt = req.instructions + guardExternal(req.externalData ?? []);
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), this.timeoutMs);

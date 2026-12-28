@@ -25,7 +25,7 @@ import {
 import type { Entry } from "./talk";
 import { PcNone } from "./overview";
 import { TalkNotice } from "./talk";
-import { useCloneMe } from "./use-clone";
+import { pcMissing, useCloneMe } from "./use-clone";
 import { roomName } from "./room-words";
 import { setHowAi, useHowAi, useMobile, type DraftTalk } from "./use-draft-talk";
 
@@ -143,7 +143,7 @@ export function CreateTalkAside({
   onApply?: ApplyProposal;
 }): ReactNode {
   const me = useCloneMe();
-  const noPc = me.data?.pc?.state === "none";
+  const noPc = pcMissing(me.data?.pc);
   const locked = talk.block?.kind === "locked";
   const entries = useProposalCards(talk.entries, draft, onApply);
   return (
