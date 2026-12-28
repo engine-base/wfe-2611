@@ -37,6 +37,10 @@
   color: var(--k-on-surface);
   overflow-wrap: anywhere;
 }
+/* 開いた行は、入り切りを行の上にそろえる（縦の真ん中のままだと、長い並びの途中まで離れて見えなくなる） */
+.k-f12-rt-table tr:has(.k-pm-ops[open]) > td {
+  vertical-align: top;
+}
 .k-pm-planhead {
   display: flex;
   flex-direction: column;
