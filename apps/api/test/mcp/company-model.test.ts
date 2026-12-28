@@ -26,7 +26,7 @@ const templateCount = async (tenantId: string) =>
   );
 
 describe("K-2020 MCP の道具：会社モデルを見る・いまの定義をテンプレとして保存する", () => {
-  it("K2020-API-014 管理者が読む道具を呼ぶ：口を直に呼んだ答えの体と同じ中身を返し、記録 mcp.tool_call が 1 行", async () => {
+  it("K2020-API-014 管理者が読む道具を呼ぶ：口を直に呼んだ答えの体と同じ中身を返す。読む道具なので記録 mcp.tool_call は書かない", async () => {
     const w = await up();
     await h.f.admin.query(
       "insert into ledger_definitions (tenant_id, scope_id, version, name) values ($1, $2, 1, '案件')",
@@ -40,7 +40,7 @@ describe("K-2020 MCP の道具：会社モデルを見る・いまの定義を�
     const data = r.data["data"] as Obj;
     expect((data["workspace"] as Obj)["name"]).toBe(await nameOf(w.tenantId));
     expect(((data["parts"] as Obj)["ledger"] as Obj)["count"]).toBe(1);
-    expect((await h.mcpAudits(w.tenantId, "get_company_model")).length).toBe(1);
+    expect((await h.mcpAudits(w.tenantId, "get_company_model")).length).toBe(0); // 記録は書く道具だけ（K1516-API-014）
   });
 
   it("K2020-API-015 メンバーが読む道具を呼ぶ：isError で { status: 403, code: FORBIDDEN }・会社の名前を返さない", async () => {

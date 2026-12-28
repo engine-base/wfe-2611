@@ -131,8 +131,9 @@ const stage = (c: Co, def: string, key: string, orderNo: number, deleted = false
   );
 const record = (c: Co, def: string, stageId: string, deleted = false) =>
   id(
-    `insert into ledger_records (tenant_id, scope_id, definition_id, stage_id, deleted_at)
-     values ($1, $2, $3, $4, case when $5 then now() end) returning id`,
+    `insert into ledger_records (tenant_id, scope_id, definition_id, stage_id, seq_no, deleted_at)
+     values ($1, $2, $3, $4, (select coalesce(max(seq_no), 0) + 1 from ledger_records where definition_id = $3),
+             case when $5 then now() end) returning id`,
     [c.tenantId, c.eg, def, stageId, deleted],
   );
 const layer = (c: Co, key: string, label: string, orderNo: number) =>
