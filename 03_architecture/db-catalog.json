@@ -190,8 +190,8 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "goal_allocations": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "goal_contributions": {
    "class": "frozen",
@@ -202,12 +202,12 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "goal_versions": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "goals": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "guest_group_members": {
    "class": "skeleton",
@@ -350,8 +350,8 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "memories": {
-   "class": "frozen",
-   "why": "AI の記憶は物として無くした（D-152.20）。AI に覚えさせたいことはナレッジのページで受ける。口もコードも読まない・書かない。表と行は残す（AI の「覚えて」の印と道具 remember が DB の関数で書く間は行が増える。読む所は無い・K-712）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "memory_digests": {
    "class": "frozen",
@@ -362,8 +362,8 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "memory_proposals": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "messages": {
    "class": "skeleton",
@@ -670,8 +670,8 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "units": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "usage_meters": {
    "class": "skeleton",
@@ -804,6 +804,14 @@
   "ops_skill_tags": {
    "class": "internal",
    "why": "配るスキルのタグの一覧（app スキーマ・アプリの役は直に触れない）。運営の「配るもの」の関数が読み書きする（K-2032）"
+   },
+  "company_model_changes": {
+   "class": "internal",
+   "why": "会社の定義に書いた時の変更の記録（app スキーマ・アプリの役は直に触れない）。定義の表の trigger が関数 app.company_model_mark で書き、app.company_model_read を口 getCompanyModel が読む（K-2020）"
+  },
+  "company_model_templates": {
+   "class": "internal",
+   "why": "会社の定義の写し（テンプレ・app スキーマ・アプリの役は直に触れない）。関数 app.company_model_template_save が書き、app.company_model_read を口 getCompanyModel が読む（K-2020）"
   }
  }
 }
