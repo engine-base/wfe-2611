@@ -15,9 +15,9 @@ import "./flow.css";
 export interface FlowCell {
   id: string;
   /** 層の列（0＝いちばん上） */
-  col: 0 | 1 | 2 | 3;
+  col: number;
   /** 箱の高さ（下にぶら下がる末の箱の数。子が無ければ 1） */
-  span: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  span: number;
   owner: NodeOwner;
   me?: boolean;
   goal: string;
@@ -42,8 +42,8 @@ export interface FlowBoardProps {
   layers: readonly string[];
   cells: readonly FlowCell[];
   note?: string;
-  /** 未配分の箱の「配る」の行き先 */
-  allocHref: string;
+  /** 未配分の箱の「配る」の行き先（箱の href が先）。どちらも無ければ押す物を出さない */
+  allocHref?: string;
 }
 
 function Owner({ owner }: { owner: NodeOwner }) {
@@ -56,25 +56,28 @@ function Owner({ owner }: { owner: NodeOwner }) {
   );
 }
 
-function Cell({ c, allocHref }: { c: FlowCell; allocHref: string }) {
+/** 箱の高さと列は CSS の並びで決める（flow.css）。並びより深い列・高い箱は、いちばん端の値で出す（箱は順に積まれるので重ならない） */
+const COL_MAX = 7;
+const SPAN_MAX = 24;
+const colOf = (n: number): number => Math.min(n, COL_MAX);
+
+function Cell({ c, allocHref }: { c: FlowCell; allocHref: string | undefined }) {
+  const at = { "data-col": colOf(c.col), "data-span": Math.min(c.span, SPAN_MAX) };
+  const to = c.href ?? allocHref;
   if (c.ghost)
     return (
-      <div className="k-v2flow-cell" data-col={c.col} data-span={c.span} data-ghost="true">
+      <div className="k-v2flow-cell" {...at} data-ghost="true">
         <span className="k-v2flow-ghost-title">{`未配分 ${c.target}`}</span>
         <span className="k-v2flow-sub">{`${c.goal} · まだ誰にも配っていません`}</span>
-        <a className="k-btn" data-variant="outlined" data-size="sm" href={allocHref}>
-          配る
-        </a>
+        {to ? (
+          <a className="k-btn" data-variant="outlined" data-size="sm" href={to}>
+            配る
+          </a>
+        ) : null}
       </div>
     );
   return (
-    <div
-      className="k-v2flow-cell"
-      data-col={c.col}
-      data-span={c.span}
-      data-me={c.me ? "true" : undefined}
-      data-root={c.root ? "true" : undefined}
-    >
+    <div className="k-v2flow-cell" {...at} data-me={c.me ? "true" : undefined} data-root={c.root ? "true" : undefined}>
       {c.link ? (
         <span className="k-v2flow-link">
           <Link2 aria-hidden="true" size={12} />
@@ -118,9 +121,9 @@ export function FlowBoard({ layers, cells, note, allocHref }: FlowBoardProps) {
         </span>
       </div>
       <div className="k-v2flow-scroll" role="group" aria-label="配分と実績の図" tabIndex={0}>
-        <div className="k-v2flow-grid" data-cols={layers.length}>
-          {layers.map((l, i) => (
-            <span key={l} className="k-v2flow-layer" data-col={i}>
+        <div className="k-v2flow-grid" data-cols={colOf(layers.length - 1) + 1}>
+          {layers.slice(0, COL_MAX + 1).map((l, i) => (
+            <span key={`${l}-${i}`} className="k-v2flow-layer" data-col={i}>
               {l}
             </span>
           ))}

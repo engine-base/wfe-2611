@@ -3,6 +3,7 @@
 //   - いつ出すか：目標の画面の「配分と実績」の下。選んだ目標 1 本ぶん。
 //   - どの形で出すか：左＝期の頭からの累計（実績の線と面・目標のペースの破線・このままの着地の点線・今日の縦線）。右＝月ごとの棒（目標値の灰の棒の前に実績の棒）。
 //   - 押した後：何も起きない（見るための図）。目標を替えるのは上の選ぶ欄。
+import { numText } from "./goal-shape";
 import "./flow.css";
 
 export interface TrendData {
@@ -16,6 +17,8 @@ export interface TrendData {
   actual: readonly number[];
   /** 期の全体を等しい間に分けた点の数（actual の長さ以上） */
   steps: number;
+  /** いまの点（期の頭から終わりまでの割合と数）。渡すと線の最後をここに置く。無ければ actual の最後の点 */
+  now?: { at: number; value: number };
   /** このままの着地（期の終わりの見込み） */
   landing: number;
   /** 横の字（月の名前） */
@@ -39,10 +42,14 @@ const yOf = (v: number, max: number): number => H - (max > 0 ? (v / max) * H : 0
 export function TrendChart({ d }: { d: TrendData }) {
   const last = d.steps > 1 ? d.steps - 1 : 1;
   const xOf = (i: number): number => (i / last) * W;
-  const points = d.actual.map((v, i) => `${xOf(i)},${yOf(v, d.max)}`);
-  const nowI = d.actual.length - 1;
-  const nowV = d.actual[nowI] ?? 0;
-  const area = `0,${H} ${points.join(" ")} ${xOf(nowI)},${H}`;
+  const past = d.actual.length - 1;
+  const nowX = d.now ? d.now.at * W : xOf(past);
+  const nowV = d.now?.value ?? d.actual[past] ?? 0;
+  const points = [
+    ...d.actual.map((v, i) => `${xOf(i)},${yOf(v, d.max)}`),
+    ...(d.now ? [`${nowX},${yOf(nowV, d.max)}`] : []),
+  ];
+  const area = `0,${H} ${points.join(" ")} ${nowX},${H}`;
   return (
     <div className="k-v2chart">
       <div className="k-v2chart-legend">
@@ -50,12 +57,12 @@ export function TrendChart({ d }: { d: TrendData }) {
         <span className="k-v2chart-key" data-line="pace">
           目標のペース
         </span>
-        <span className="k-v2chart-key" data-line="landing">{`このままの着地 ${d.landing} ${d.unit}`}</span>
+        <span className="k-v2chart-key" data-line="landing">{`このままの着地 ${numText(d.landing, d.unit)}`}</span>
       </div>
       <div className="k-v2chart-plot">
         <div className="k-v2chart-y" aria-hidden="true">
-          <span>{`${d.max} ${d.unit}`}</span>
-          <span>{`${d.max / 2}`}</span>
+          <span>{numText(d.max, d.unit)}</span>
+          <span>{numText(d.max / 2, null)}</span>
           <span>0</span>
         </div>
         <svg
@@ -63,19 +70,19 @@ export function TrendChart({ d }: { d: TrendData }) {
           viewBox={`0 0 ${W} ${H}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label={`${d.title}の累計。目標値 ${d.target} ${d.unit}、いま ${nowV} ${d.unit}、このままの着地 ${d.landing} ${d.unit}`}
+          aria-label={`${d.title}の累計。目標値 ${numText(d.target, d.unit)}、いま ${numText(nowV, d.unit)}、このままの着地 ${numText(d.landing, d.unit)}`}
         >
           <line className="k-v2chart-grid" x1={0} x2={W} y1={H / 2} y2={H / 2} />
           <line className="k-v2chart-grid" x1={0} x2={W} y1={yOf(d.target, d.max)} y2={yOf(d.target, d.max)} />
           <polygon className="k-v2chart-area" points={area} />
           <line className="k-v2chart-pace" x1={0} y1={H} x2={W} y2={yOf(d.target, d.max)} />
-          <line className="k-v2chart-landing" x1={xOf(nowI)} y1={yOf(nowV, d.max)} x2={W} y2={yOf(d.landing, d.max)} />
+          <line className="k-v2chart-landing" x1={nowX} y1={yOf(nowV, d.max)} x2={W} y2={yOf(d.landing, d.max)} />
           <polyline className="k-v2chart-actual" points={points.join(" ")} />
-          <line className="k-v2chart-now" x1={xOf(nowI)} x2={xOf(nowI)} y1={0} y2={H} />
+          <line className="k-v2chart-now" x1={nowX} x2={nowX} y1={0} y2={H} />
         </svg>
         <div className="k-v2chart-x" aria-hidden="true">
-          {d.months.map((m) => (
-            <span key={m}>{m}</span>
+          {d.months.map((m, i) => (
+            <span key={`${m}-${i}`}>{m}</span>
           ))}
         </div>
       </div>
@@ -109,8 +116,8 @@ export function MonthBars({
       </div>
       <div className="k-v2chart-plot">
         <div className="k-v2chart-y" aria-hidden="true">
-          <span>{`${max} ${unit}`}</span>
-          <span>{`${max / 2}`}</span>
+          <span>{numText(max, unit)}</span>
+          <span>{numText(max / 2, null)}</span>
           <span>0</span>
         </div>
         <svg
