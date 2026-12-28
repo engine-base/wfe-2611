@@ -12,7 +12,16 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { HookDeps, HookModule } from "../../../src/hooks/registry.js";
 import { setupMe, type MeWorld, type P } from "../../features/F10/me.harness.js";
-import { fakeSecrets, featureWith, KEY_A, kit, MAN, monthStart, SRC, type Answer } from "../../features/F10/llm-routes.kit.js";
+import {
+  fakeSecrets,
+  featureWith,
+  KEY_A,
+  kit,
+  MAN,
+  monthStart,
+  SRC,
+  type Answer,
+} from "../../features/F10/llm-routes.kit.js";
 import { mcpWorld, tokenOf, type Any, type World as McpWorld } from "../mcp.harness.js";
 
 const h = setupMe("llm-routes.ts");
@@ -76,11 +85,20 @@ async function connect(w: MeWorld): Promise<McpWorld> {
   await h.ready();
   const mine = (await import(TOOLS_FILE)) as Any;
   const reg = (await import(HOOKS_FILE)) as { register: HookModule };
-  return mcpWorld(h.f, w.tenantId, [w.admin, w.member] as Any, {
-    tools: () => [...mine.tools],
-    hooks: reg.register.make({ appPool: h.f.pool, secrets: vault.gateway, config: { env: "test" } } as unknown as HookDeps),
-    limits: Object.fromEntries(["getLlmRoutes", ...WRITE_OPS].map((op) => [op, 100_000])),
-  } as Any);
+  return mcpWorld(
+    h.f,
+    w.tenantId,
+    [w.admin, w.member] as Any,
+    {
+      tools: () => [...mine.tools],
+      hooks: reg.register.make({
+        appPool: h.f.pool,
+        secrets: vault.gateway,
+        config: { env: "test" },
+      } as unknown as HookDeps),
+      limits: Object.fromEntries(["getLlmRoutes", ...WRITE_OPS].map((op) => [op, 100_000])),
+    } as Any,
+  );
 }
 let seq = 0;
 async function send(mcp: McpWorld, who: P, method: string, params: unknown): Promise<Record<string, unknown>> {
@@ -103,7 +121,7 @@ async function tool(mcp: McpWorld, who: P, name: string, args: Record<string, un
 /** プランの上限 100 万の会社に、今月の量を入れる */
 const reached = async (tenantId: string, tokens: number) => {
   await k.planLimit(tenantId, 100);
-  await k.meter(tenantId, "llm.managed", tokens);
+  await k.meter(tenantId, "llm.managed.anthropic.tokens", tokens);
 };
 const calledOps = (mcp: McpWorld): string[] => mcp.calls.map((c) => c.op);
 const countOf = (mcp: McpWorld, op: string): number => calledOps(mcp).filter((x) => x === op).length;
@@ -137,7 +155,8 @@ describe("K-2024 AI の動かし方の MCP の道具", () => {
     const w = await h.world();
     const mcp = await connect(w);
     const listed = (
-      ((await send(mcp, w.admin, "tools/list", {}))["result"] as { tools?: { name: string }[] } | undefined)?.tools ?? []
+      ((await send(mcp, w.admin, "tools/list", {}))["result"] as { tools?: { name: string }[] } | undefined)?.tools ??
+      []
     )
       .map((t) => t.name)
       .filter((n) => NAMES.includes(n));

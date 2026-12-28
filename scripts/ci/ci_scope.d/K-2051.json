@@ -1,0 +1,27 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261229120000_ops_llm_no_metered.sql",
+    "apps/api/src/features/F12/ops/plans/shape.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-llm.test.ts",
+    "apps/api/test/features/F12/ops-plan-shape.test.ts",
+    "apps/api/test/features/F10/llm-routes.test.ts",
+    "apps/api/test/mcp/tools/llm-routes.test.ts",
+    "apps/api/test/features/F5/k2042-quota-stop.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-llm/**",
+    "apps/web/app/(ops)/ops/llm/**"
+   ],
+   "tests": [
+    "apps/web/test/k2025-ops-llm-shape.test.ts",
+    "apps/web/tests/k/k2025-ops-llm.spec.ts"
+   ]
+  }
+ ]
+}

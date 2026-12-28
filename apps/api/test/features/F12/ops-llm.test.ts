@@ -4,7 +4,7 @@
 //   updateOpsLlmPermit（PUT /api/v1/ops/workspaces/:id/llm_permit＝運営のキーを許可する・止める・運営の記録と会社の記録）。
 //   テストの名前の頭の行 ID（K2025-…）は 11_tickets/K-2025.md の表の行に 1 対 1 で結ぶ。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
-//   プランの上限・従量の値段・知らせる % は、K-2029 のプランの形（plan_versions.quotas の行・notify_percent）にこの試験が置く仮の値（手伝い planLlm の 1 か所）。
+//   プランの上限・知らせる % は、K-2029 のプランの形（plan_versions.quotas の行・notify_percent）にこの試験が置く仮の値（手伝い planLlm の 1 か所）。
 //   置く前の値を覚えて afterAll で戻す（この回に足した版の行は、土台 ops-plans.harness.ts が afterAll で消す）。
 //   個別の上限（ops_llm_limits）・動かし方（llm_routes）・使用量（usage_meters）はこの回の会社の行だけを afterAll で消す。
 //   運営の記録（ops_audit_events）・会社の記録（audit_events）は追記専用なので消さず、前の数との差で数える。
@@ -13,7 +13,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PoolClient } from "pg";
 import { withTenant, type TenantContext } from "@kaname/db/context";
 import type { Person } from "../fixture.js";
-import { OPS_TENANT, STEP, startOpsPlans, type OpsPlans, type PlanKey } from "./ops-plans.harness.js";
+import { OPS_TENANT, PLANS_PATH, STEP, startOpsPlans, type OpsPlans, type PlanKey } from "./ops-plans.harness.js";
 
 type Row = Record<string, unknown>;
 type Ws = Awaited<ReturnType<OpsPlans["ws"]>>;
@@ -25,7 +25,6 @@ const COMPANY_KEYS = [
   "allowed_on",
   "custom",
   "limit_man",
-  "metered_yen_per_man",
   "name",
   "plan_key",
   "plan_limit_man",
@@ -63,8 +62,8 @@ let reader: Person;
 const tenants: string[] = [];
 
 /** プランの「上限の行」と「知らせる %」を、そのプランの今の版の行に直に置く（K-2029 の形：plan_versions.quotas・notify_percent）。
- *  limit＝運営のキーの月の上限（万・行の鍵 llm_managed）／yen＝超過 1 万あたりの円（行の鍵 llm_managed_metered_yen）。null・省くとその行を置かない。
- *  K-2029 の形が変わったら、直すのはここと DB の関数 app.plan_llm_limit_of・app.plan_llm_metered_yen_of の中だけ */
+ *  limit＝運営のキーの月の上限（万・行の鍵 llm_managed）／yen＝前に在った超過の値段の行（鍵 llm_managed_metered_yen・もう読まない・K-2051）。null・省くとその行を置かない。
+ *  K-2029 の形が変わったら、直すのはここと DB の関数 app.plan_llm_limit_of の中だけ */
 const planLlm = async (key: PlanKey, o: { limit: number | null; yen?: number | null; notify?: number | null }) => {
   const p = await t.plan(key);
   const quotas = [
@@ -85,7 +84,7 @@ const planLlm = async (key: PlanKey, o: { limit: number | null; yen?: number | n
 let shapesBefore: { id: string; quotas: unknown; notify_percent: number | null }[] = [];
 
 beforeAll(async () => {
-  t = await startOpsPlans("k2025", ["ops-llm"]);
+  t = await startOpsPlans("k2025", ["ops-llm", "ops-plans-read"]);
   ops2 = await t.ops("お金 佐野", ["money"]);
   reader = await t.ops("受付", ["inquiry"]);
   shapesBefore = (
@@ -95,7 +94,7 @@ beforeAll(async () => {
       [OPS_TENANT, ["free", "team", "business"]],
     )
   ).rows;
-  // 仮の値：無料は上限 20 万（値段と知らせる % は決めていない）・チームは上限 100 万と従量 300 円と知らせる 80%・ビジネスは上限の行なし
+  // 仮の値：無料は上限 20 万（値段と知らせる % は決めていない）・チームは上限 100 万と、もう読まない超過の値段の行と、知らせる 80%・ビジネスは上限の行なし
   await planLlm("free", { limit: 20 });
   await planLlm("team", { limit: 100, yen: 300, notify: 80 });
   await planLlm("business", { limit: null });
@@ -197,11 +196,14 @@ const routeRows = async (w: Ws) =>
     )
   ).rows;
 const permitAudits = (w: Ws) =>
-  t.n("select count(*) as n from ops_audit_events where target_tenant_id = $1 and action like 'llm.permit_%'", [w.tenantId]);
-const wsPermitAudits = (w: Ws) =>
-  t.n("select count(*) as n from audit_events where tenant_id = $1 and action like 'llm.permit_%' and actor_role = 'ops'", [
+  t.n("select count(*) as n from ops_audit_events where target_tenant_id = $1 and action like 'llm.permit_%'", [
     w.tenantId,
   ]);
+const wsPermitAudits = (w: Ws) =>
+  t.n(
+    "select count(*) as n from audit_events where tenant_id = $1 and action like 'llm.permit_%' and actor_role = 'ops'",
+    [w.tenantId],
+  );
 const lastPermitAudit = (w: Ws) =>
   t.row<{ action: string; target_type: string; payload: Row; ops_member_id: string }>(
     `select action, target_type, payload, ops_member_id from ops_audit_events
@@ -209,11 +211,14 @@ const lastPermitAudit = (w: Ws) =>
     [w.tenantId],
   );
 const opsAudits = (w: Ws) =>
-  t.n("select count(*) as n from ops_audit_events where target_tenant_id = $1 and action like 'llm.limit_%'", [w.tenantId]);
-const wsAudits = (w: Ws) =>
-  t.n("select count(*) as n from audit_events where tenant_id = $1 and action like 'llm.limit_%' and actor_role = 'ops'", [
+  t.n("select count(*) as n from ops_audit_events where target_tenant_id = $1 and action like 'llm.limit_%'", [
     w.tenantId,
   ]);
+const wsAudits = (w: Ws) =>
+  t.n(
+    "select count(*) as n from audit_events where tenant_id = $1 and action like 'llm.limit_%' and actor_role = 'ops'",
+    [w.tenantId],
+  );
 const override = (w: Ws) =>
   t.row<{ limit_man: number; updated_by: string; plan_id: string }>(
     "select limit_man, updated_by, plan_id from ops_llm_limits where target_tenant_id = $1",
@@ -242,7 +247,7 @@ describe("K-2025 読む（全社）", () => {
     expect((d["companies"] as Row[]).some((c) => c["tenant_id"] === OPS_TENANT)).toBe(false);
   });
 
-  it("K2025-API-002 会社の行：許可済み・申請あり・不要の 3 つの状態と、動かし方・提供者・許可した日・プラン・上限・知らせる %・17 欄", async () => {
+  it("K2025-API-002 会社の行：許可済み・申請あり・不要の 3 つの状態と、動かし方・提供者・許可した日・プラン・上限・知らせる %・16 欄", async () => {
     const a = await managed("許可済み");
     const b = await ws("申請", "free");
     await route(b, { closed: "managed" });
@@ -250,7 +255,9 @@ describe("K-2025 読む（全社）", () => {
     await route(c, { def: "byok", closed: "byok", provider: "anthropic" });
     const [ra, rb, rc] = [await companyOf(a), await companyOf(b), await companyOf(c)];
     expect(Object.keys(ra!).sort()).toEqual(COMPANY_KEYS);
-    const day = await t.row<{ d: string }>("select to_char((now() - interval '3 days') at time zone 'Asia/Tokyo', 'YYYY-MM-DD') as d");
+    const day = await t.row<{ d: string }>(
+      "select to_char((now() - interval '3 days') at time zone 'Asia/Tokyo', 'YYYY-MM-DD') as d",
+    );
     expect(ra).toMatchObject({
       name: a.name,
       plan_key: "team",
@@ -265,7 +272,6 @@ describe("K-2025 読む（全社）", () => {
       plan_limit_man: 100,
       limit_man: 100,
       custom: false,
-      metered_yen_per_man: 300,
       warn_percent: 80,
       told_by: null,
     });
@@ -277,7 +283,6 @@ describe("K-2025 読む（全社）", () => {
       used_man: null,
       plan_limit_man: 20,
       limit_man: 20,
-      metered_yen_per_man: null,
       warn_percent: null,
     });
     expect(rc).toMatchObject({
@@ -313,7 +318,9 @@ describe("K-2025 読む（全社）", () => {
     expect((await companyOf(b))?.["used_man"]).toBe(90); // floor((880,000 + 20,000) / 10,000)
     const after = await providersNow();
     const diff = (p: string, k: string) => Number(after[p]?.[k] ?? 0) - Number(before[p]?.[k] ?? 0);
-    expect([diff("anthropic", "companies"), diff("openai", "companies"), diff("google", "companies")]).toEqual([2, 1, 0]);
+    expect([diff("anthropic", "companies"), diff("openai", "companies"), diff("google", "companies")]).toEqual([
+      2, 1, 0,
+    ]);
     expect(diff("anthropic", "cost_yen")).toBe(18_600);
     // 提供者の万は、提供者ごとの和を切り捨てる（会社ごとに切り捨ててから足さない）
     const sum = await t.n(
@@ -322,7 +329,44 @@ describe("K-2025 読む（全社）", () => {
     );
     expect(after["anthropic"]?.["used_man"]).toBe(sum);
     expect(Object.keys(after["anthropic"]!).sort()).toEqual(["companies", "cost_yen", "provider", "used_man"]);
-    expect(after[`k2025_${t.run.replace(/[^a-z0-9]/g, "_")}`]).toMatchObject({ companies: 1, used_man: 2, cost_yen: null });
+    expect(after[`k2025_${t.run.replace(/[^a-z0-9]/g, "_")}`]).toMatchObject({
+      companies: 1,
+      used_man: 2,
+      cost_yen: null,
+    });
+  });
+
+  it("K2051-API-001 従量は口に出ない：前に決めた超過の値段の行が版に在っても、読む口の答えに従量の欄が無く、プランの一覧の上限の行にもその行は出ない。版の行の値は消えずに残る", async () => {
+    await managed("従量なし");
+    const { r, j } = await list();
+    expect(r.status).toBe(200);
+    expect(JSON.stringify(j)).not.toContain("metered");
+    const plans = (await t.json(await t.act(ops, "GET", PLANS_PATH))).data as Row[];
+    const team = plans.find((p) => p["plan_key"] === "team");
+    expect((team?.["quotas"] as Row[]).map((q) => q["key"])).toEqual(["llm_managed"]);
+    const p = await t.plan("team");
+    const kept = await t.row<{ quotas: Row[] }>(
+      "select quotas from plan_versions where plan_id = $1 and version = $2",
+      [p.id, p.version],
+    );
+    expect(kept?.quotas.map((q) => q["key"])).toEqual(["llm_managed", "llm_managed_metered_yen"]);
+  });
+
+  it("K2051-API-002 会社の側と運営の側は同じ量を読む：提供者ごとの行の和が、会社の側の量（app.llm_managed_tokens）と運営の used_man・reached の両方に出る。鍵 llm.managed だけの行・費用の行・先月の行はどちらも数えない", async () => {
+    const w = await managed("同じ量");
+    const own = async () =>
+      Number((await t.row<{ n: string }>("select app.llm_managed_tokens($1) as n", [w.tenantId]))!.n);
+    await meter(w, "llm.managed", 9_000_000);
+    await meter(w, "llm.managed.anthropic.cost_yen", 8_000_000);
+    await meter(w, "llm.managed.anthropic.tokens", 7_000_000, 1);
+    expect([await own(), (await companyOf(w))?.["used_man"]]).toEqual([0, 0]);
+    await meter(w, "llm.managed.anthropic.tokens", 600_000);
+    await meter(w, "llm.managed.google.tokens", 399_999);
+    expect(await own()).toBe(999_999);
+    expect(await companyOf(w)).toMatchObject({ used_man: 99, reached: false });
+    await meter(w, "llm.managed.openai.tokens", 1);
+    expect(await own()).toBe(1_000_000);
+    expect(await companyOf(w)).toMatchObject({ used_man: 100, reached: true });
   });
 
   it("K2025-API-004 プランの上限：上限を持つプランだけ plan_limits に出る（値段の安い順）・持たないプランの会社は上限が null のまま読める", async () => {
@@ -525,15 +569,23 @@ describe("K-2025 上限を変える", () => {
     expect([r.status, j["code"]]).toEqual([409, "E-OPS-028"]);
     expect([await override(w), await opsAudits(w)]).toEqual([undefined, 0]);
     const g = await getLimit(w.tenantId);
-    expect([g.r.status, (g.j.data as Row)["plan_limit_man"], (g.j.data as Row)["limit_man"]]).toEqual([200, null, null]);
+    expect([g.r.status, (g.j.data as Row)["plan_limit_man"], (g.j.data as Row)["limit_man"]]).toEqual([
+      200,
+      null,
+      null,
+    ]);
   });
 
   it("K2025-API-017 動かし方の行が無い会社・申請中の会社でも、上限は変えられる（上限は会社のプランに付く）", async () => {
     const bare = await ws("行なし・変える");
     const asked = await ws("申請中・変える", "free");
     await route(asked, { closed: "managed" });
-    expect((await put(bare.tenantId, { limit_man: 120, expected_limit_man: 100, reason: "先に上げる" })).r.status).toBe(200);
-    expect((await put(asked.tenantId, { limit_man: 30, expected_limit_man: 20, reason: "先に上げる" })).r.status).toBe(200);
+    expect((await put(bare.tenantId, { limit_man: 120, expected_limit_man: 100, reason: "先に上げる" })).r.status).toBe(
+      200,
+    );
+    expect((await put(asked.tenantId, { limit_man: 30, expected_limit_man: 20, reason: "先に上げる" })).r.status).toBe(
+      200,
+    );
     expect([(await override(bare))?.limit_man, (await override(asked))?.limit_man]).toEqual([120, 30]);
   });
 });
@@ -566,7 +618,9 @@ describe("K-2025 入力", () => {
     }
     expect([await override(w), await opsAudits(w)]).toEqual([undefined, 0]);
     // 境目：1 と 99999 と 500 字の理由は通る
-    expect((await put(w.tenantId, { limit_man: 1, expected_limit_man: 100, reason: "あ".repeat(500) })).r.status).toBe(200);
+    expect((await put(w.tenantId, { limit_man: 1, expected_limit_man: 100, reason: "あ".repeat(500) })).r.status).toBe(
+      200,
+    );
     expect((await put(w.tenantId, { limit_man: 99999, expected_limit_man: 1, reason: "境目" })).r.status).toBe(200);
   });
 
@@ -723,7 +777,10 @@ describe("K-2025 運営のキーを許可する・止める", () => {
     expect([await permitAudits(a), await permitAudits(b)]).toEqual([0, 0]);
     const c = await ws("同時に許可", "free");
     await route(c, { closed: "managed" });
-    const both = await Promise.all([permit(c.tenantId, { allowed: true }), permit(c.tenantId, { allowed: true }, ops2)]);
+    const both = await Promise.all([
+      permit(c.tenantId, { allowed: true }),
+      permit(c.tenantId, { allowed: true }, ops2),
+    ]);
     expect(both.map((z) => z.r.status)).toEqual([200, 200]);
     expect(await permitAudits(c)).toBe(1);
     const bare = await ws("行なし・許可");
@@ -754,7 +811,14 @@ describe("K-2025 運営のキーを許可する・止める", () => {
       expect([p.r.status, p.j["code"]], id).toEqual([404, "NOT_FOUND"]);
     }
     expect((await permit("abc", { allowed: true })).r.status).toBe(422);
-    const bad: unknown[] = [{}, { allowed: "true" }, { allowed: 1 }, { allowed: null }, { allowed: true, reason: "知らない欄" }, []];
+    const bad: unknown[] = [
+      {},
+      { allowed: "true" },
+      { allowed: 1 },
+      { allowed: null },
+      { allowed: true, reason: "知らない欄" },
+      [],
+    ];
     for (const body of bad) {
       const { r, j } = await permit(w.tenantId, body);
       expect([r.status, j["code"]], JSON.stringify(body)).toEqual([422, "VALIDATION_ERROR"]);
@@ -779,7 +843,7 @@ describe("K-2025 運営のキーを許可する・止める", () => {
     expect((await companyOf(w))?.["status"]).toBe("requested");
   });
 
-  it("K2025-API-030 届いた境と先に伝えた人：999,999 トークン／100 万は reached false・ちょうど 1,000,000 は reached true（used_man 100）。今月の「従量で続ける」の証跡の人の名前が told_by・先月の証跡だけなら null", async () => {
+  it("K2025-API-030 届いた境と先に伝えた人：999,999 トークン／100 万は reached false・ちょうど 1,000,000 は reached true（used_man 100）。今月の上限の知らせを片づけた証跡の人の名前が told_by・先月の証跡だけなら null", async () => {
     const w = await managed("届いた境");
     await meter(w, "llm.managed.anthropic.tokens", 999_999);
     expect(await companyOf(w)).toMatchObject({ used_man: 99, limit_man: 100, reached: false, told_by: null });

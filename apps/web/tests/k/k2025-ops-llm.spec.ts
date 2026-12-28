@@ -21,7 +21,7 @@ import {
   LLM_ALLOWED,
   LLM_CUSTOM,
   LLM_EMPTY,
-  LLM_METERED,
+  LLM_STOPPED_AT_LIMIT,
   LLM_NO_PRICE,
   LLM_NOW,
   LLM_PATH,
@@ -113,10 +113,13 @@ test.describe("K-2025 読む", () => {
   }) => {
     const m = await open(page, baseURL, (x) => void (x.on.list = () => ({ status: 200, body: { data: LLM_A } })));
     await expect(page.getByRole("heading", { level: 1, name: "AI の動かし方と使用量", exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "運営のキーの許可（申請 1）", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "運営のキーの許可（申請 1）", exact: true }),
+    ).toBeVisible();
     await expect(permits(page).getByRole("row")).toHaveCount(5); // 頭の行＋4 社
     const eb = rowOf(permits(page), "株式会社ENGINE BASE");
-    for (const text of ["チーム", "本人の PC", "運営のキー", "許可・12/1", "62 / 100 万"]) await expect(eb).toContainText(text);
+    for (const text of ["チーム", "本人の PC", "運営のキー", "許可・12/1", "62 / 100 万"])
+      await expect(eb).toContainText(text);
     const yamada = rowOf(permits(page), "山田設計");
     for (const text of ["無料", "本人の PC", "待つ", "申請あり"]) await expect(yamada).toContainText(text);
     const minato = rowOf(permits(page), "合同会社ミナト企画");
@@ -126,35 +129,63 @@ test.describe("K-2025 読む", () => {
       `/ops/tenants/${ENGINE_BASE_ID}`,
     );
     await expect(usage(page).getByRole("row")).toHaveCount(4);
-    for (const text of ["Anthropic", "112", "33,600 円"]) await expect(rowOf(usage(page), "Anthropic")).toContainText(text);
+    for (const text of ["Anthropic", "112", "33,600 円"])
+      await expect(rowOf(usage(page), "Anthropic")).toContainText(text);
     await expect(costs(page).getByRole("row")).toHaveCount(3); // 頭の行＋運営のキーを使っている 2 社
-    for (const text of ["62 万 / 100 万", "上限内"]) await expect(rowOf(costs(page), "株式会社ENGINE BASE")).toContainText(text);
+    for (const text of ["62 万 / 100 万", "上限内"])
+      await expect(rowOf(costs(page), "株式会社ENGINE BASE")).toContainText(text);
     await expect(page.getByText("（無料 20 万・チーム 100 万・ビジネス 300 万）")).toBeVisible();
     await expect(page.getByRole("link", { name: "プラン", exact: true })).toHaveAttribute("href", "/ops/plans");
-    await expect(page.getByText("従量に切り替わった会社があります")).toHaveCount(0);
+    await expect(page.getByText("上限に届いて止まっている会社があります")).toHaveCount(0);
+    await expect(page.getByText(/従量|超過|請求書/)).toHaveCount(0);
     await expect.poll(() => countLlm(m, LIST_GET)).toBe(1);
   });
 
-  test("K2025-UI-002 従量：上限に届いた会社に知らせ（先に伝えた人のAI の名前つき）・超過 31 万・請求「従量 9,300 円・1/1 の請求書へ」。先に伝えた人が居なければその 1 文は無い・値段が無い間は金額を出さない", async ({
+  test("K2025-UI-002 止まっている会社：上限に届いた会社に知らせ（先に伝えた人のAI の名前つき）・費用の表は「上限に届いて停止中」。先に伝えた人が居なければその 1 文は無い。従量・超過・請求書の字はどこにも無い（K-2051）", async ({
     page,
     baseURL,
   }) => {
-    let data = LLM_METERED;
+    let data = LLM_STOPPED_AT_LIMIT;
     await open(page, baseURL, (x) => void (x.on.list = () => ({ status: 200, body: { data } })));
     const note = () =>
-      page.locator(".k-callout, [role='status'], [role='alert']").filter({ hasText: "従量に切り替わった会社があります" });
+      page
+        .locator(".k-callout, [role='status'], [role='alert']")
+        .filter({ hasText: "上限に届いて止まっている会社があります" });
     await expect(note()).toContainText(
-      "スミレ食品が今月の上限に届きました。従量で続ける設定です。会社側では佐藤 花のAIが先に伝えています。",
+      "スミレ食品が今月の上限に届きました。運営のキーの AI は止まっています。会社側では佐藤 花のAIが先に伝えています。",
     );
     const sumire = rowOf(costs(page), "スミレ食品");
-    for (const text of ["131 万 / 100 万", "31 万", "従量 9,300 円・1/1 の請求書へ"]) await expect(sumire).toContainText(text);
+    for (const text of ["100 万 / 100 万", "上限に届いて停止中"]) await expect(sumire).toContainText(text);
+    await expect(rowOf(costs(page), "株式会社ENGINE BASE")).toContainText("上限内");
+    await expect(page.getByText(/従量|超過|請求書/)).toHaveCount(0);
     data = LLM_NO_PRICE; // 前の頼みは着いている（上の字が出た後）
     await page.reload();
-    await expect(rowOf(costs(page), "スミレ食品")).toContainText("従量・1/1 の請求書へ");
-    await expect(rowOf(costs(page), "スミレ食品")).not.toContainText("円");
+    await expect(rowOf(costs(page), "スミレ食品")).toContainText("上限に届いて停止中");
     await expect(rowOf(usage(page), "Anthropic")).toContainText("—");
-    await expect(note()).toContainText("スミレ食品が今月の上限に届きました。従量で続ける設定です。");
+    await expect(note()).toContainText("スミレ食品が今月の上限に届きました。運営のキーの AI は止まっています。");
     await expect(note()).not.toContainText("が先に伝えています");
+  });
+
+  test("K2051-UI-001 費用の表の絞り：「上限に届いた」は止まっている会社だけ・「上限内」はほかの会社だけ", async ({
+    page,
+    baseURL,
+  }) => {
+    await open(page, baseURL, (x) => void (x.on.list = () => ({ status: 200, body: { data: LLM_STOPPED_AT_LIMIT } })));
+    const section = page
+      .locator("section.k-section")
+      .filter({ has: page.getByRole("heading", { level: 2, name: "費用", exact: true }) });
+    await section
+      .locator(".k-op-chip")
+      .filter({ hasText: /^上限に届いた\d*$/ })
+      .click();
+    await expect(rowOf(costs(page), "スミレ食品")).toHaveCount(1);
+    await expect(rowOf(costs(page), "株式会社ENGINE BASE")).toHaveCount(0);
+    await section
+      .locator(".k-op-chip")
+      .filter({ hasText: /^上限内\d*$/ })
+      .click();
+    await expect(rowOf(costs(page), "スミレ食品")).toHaveCount(0);
+    await expect(rowOf(costs(page), "株式会社ENGINE BASE")).toHaveCount(1);
   });
 
   test("K2025-UI-003 空：会社も使用も無いときの 3 つの文", async ({ page, baseURL }) => {
@@ -367,7 +398,10 @@ test.describe("K-2025 入力と操作の揺れ", () => {
     await expect.poll(() => (m.bodies[1] as { limit_man?: unknown } | undefined)?.limit_man).toBe(1200);
   });
 
-  test("K2025-UI-014 プランの値と同じ数：100 を入れて決めると、戻すと同じ体（limit_man: null）を送る", async ({ page, baseURL }) => {
+  test("K2025-UI-014 プランの値と同じ数：100 を入れて決めると、戻すと同じ体（limit_man: null）を送る", async ({
+    page,
+    baseURL,
+  }) => {
     const m = await open(page, baseURL, (x) => void (x.on.save = () => ({ status: 200, body: { data: LIMIT_RESET } })));
     await openLimit(page);
     await fillAndPress(page, "100");
@@ -375,7 +409,10 @@ test.describe("K-2025 入力と操作の揺れ", () => {
     await expect.poll(() => m.bodies).toEqual([{ limit_man: null, expected_limit_man: 150, reason: REASON }]);
   });
 
-  test("K2025-UI-015 数が変わらない：今と同じ 150 のまま決めると、口も本人確認の小窓も出ずに閉じる", async ({ page, baseURL }) => {
+  test("K2025-UI-015 数が変わらない：今と同じ 150 のまま決めると、口も本人確認の小窓も出ずに閉じる", async ({
+    page,
+    baseURL,
+  }) => {
     const m = await open(page, baseURL);
     await openLimit(page);
     await fillAndPress(page, null);
@@ -406,7 +443,10 @@ test.describe("K-2025 入力と操作の揺れ", () => {
     await expect.poll(() => puts(m)).toBe(1);
   });
 
-  test("K2025-UI-017 やめる・Esc：何も送らずに閉じ、開き直すと入れた数と理由は残っていない", async ({ page, baseURL }) => {
+  test("K2025-UI-017 やめる・Esc：何も送らずに閉じ、開き直すと入れた数と理由は残っていない", async ({
+    page,
+    baseURL,
+  }) => {
     const m = await open(page, baseURL);
     for (const close of ["やめる", "Escape"]) {
       await openLimit(page);
@@ -493,7 +533,9 @@ test.describe("K-2025 断りと失敗", () => {
     await openLimit(page);
     await fillAndPress(page, "200");
     await pass(page);
-    await expect(dialog(page).getByRole("alert")).toContainText("この会社のプランには、AI の使用量の上限がまだ決まっていません");
+    await expect(dialog(page).getByRole("alert")).toContainText(
+      "この会社のプランには、AI の使用量の上限がまだ決まっていません",
+    );
     await expect.poll(() => puts(m)).toBe(3);
     await btn(dialog(page), "決める").click();
     await pass(page);
@@ -505,7 +547,10 @@ test.describe("K-2025 断りと失敗", () => {
     page,
     baseURL,
   }) => {
-    const replies: Reply[] = [{ status: 503, body: DOWN_A }, { status: 200, body: { data: LIMIT_A } }];
+    const replies: Reply[] = [
+      { status: 503, body: DOWN_A },
+      { status: 200, body: { data: LIMIT_A } },
+    ];
     await open(page, baseURL, (x) => void (x.on.limit = () => replies.shift() ?? "abort"));
     await btn(costs(page), "株式会社ENGINE BASE の上限を変える").click();
     await expect(page.getByText("上限を読み込めませんでした")).toBeVisible();
@@ -551,7 +596,9 @@ test.describe("K-2025 利用者の状態と、運営のキーの許可", () => {
         return { status: 200, body: { data: { tenant_id: YAMADA_ID, status: "allowed", allowed_on: "2026-12-27" } } };
       };
     });
-    await expect(page.getByRole("heading", { level: 2, name: "運営のキーの許可（申請 1）", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "運営のキーの許可（申請 1）", exact: true }),
+    ).toBeVisible();
     await btn(permits(page), "山田設計 に運営のキーを許可する").click();
     await expect.poll(() => m.bodies).toEqual([{ allowed: true }]);
     const yamada = rowOf(permits(page), "山田設計");
@@ -582,7 +629,9 @@ test.describe("K-2025 利用者の状態と、運営のキーの許可", () => {
     const eb = rowOf(permits(page), "株式会社ENGINE BASE");
     for (const text of ["申請あり", "待つ", "62 / 150 万"]) await expect(eb).toContainText(text);
     await expect(btn(permits(page), "株式会社ENGINE BASE に運営のキーを許可する")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "運営のキーの許可（申請 2）", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "運営のキーの許可（申請 2）", exact: true }),
+    ).toBeVisible();
     await expect(rowOf(costs(page), "株式会社ENGINE BASE")).toContainText("62 万 / 150 万");
     await expect.poll(() => permitPuts(m, ENGINE_BASE_ID)).toBe(1);
     await expect.poll(() => countLlm(m, LIST_GET)).toBe(2);
