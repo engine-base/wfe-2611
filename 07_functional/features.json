@@ -8668,13 +8668,13 @@
      "act": "A85",
      "role": "action",
      "method": "PATCH",
-     "path_draft": "/api/llm_routes/:id",
+     "path_draft": "/api/plans/:id",
      "auth": "session（会社・層・権限）",
      "related_entities": [
+      "E-081",
       "E-101",
       "E-164",
-      "E-165",
-      "E-166"
+      "E-165"
      ],
      "choke_points": [
       "C2"

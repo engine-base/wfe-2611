@@ -11,8 +11,8 @@
 | ears_endpoints | 456 |
 | ears_tests | 5436 |
 | entities | 176 |
-| policies | 464 |
-| access_cases | 1742 |
+| policies | 462 |
+| access_cases | 1735 |
 | errors | 613 |
 | journey_rows | 88 |
 | critical_tasks | 88 |
@@ -183,12 +183,12 @@ python3 scripts/ci/ci_scope.py run-merge && python3 scripts/ci/ci_scope.py check
 | UNWANTED | 4513 |
 | UBIQUITOUS | 436 |
 
-## RLS の場合表（1742 行・access-matrix.json）
+## RLS の場合表（1735 行・access-matrix.json）
 
 | 役 | policy 数 | 場合 数 |
 |---|---|---|
-| 会社の人（R1〜R4・権限で分かれる） | 270 | 1072 |
-| 運営（R6） | 154 | 575 |
+| 会社の人（R1〜R4・権限で分かれる） | 269 | 1068 |
+| 運営（R6） | 153 | 572 |
 | ログイン済み（本人のもの） | 25 | 50 |
 | 取引先の人（クライアントの場所） | 12 | 36 |
 

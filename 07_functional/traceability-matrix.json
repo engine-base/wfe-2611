@@ -19178,7 +19178,6 @@
     "GET /api/invoices",
     "GET /api/plans",
     "PATCH /api/disclosure_versions/:id",
-    "PATCH /api/llm_routes/:id",
     "PATCH /api/ops_members/:id",
     "PATCH /api/plans/:id",
     "POST /api/inquiries",

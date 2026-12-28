@@ -128,7 +128,7 @@
 | E-098 | `skill_attachments` | 14. スキル | account_scoped | 3 | D-078 D-078.3 D-078.4 D-078.7 |
 | E-099 | `payment_methods` | 15. 段階 2 で足す表 | account_scoped | 3 | D-082 D-082.1 D-082.2 D-085 |
 | E-100 | `billing_events` | 15. 段階 2 で足す表 | account_scoped | 3 | D-082 D-082.3 D-082.4 D-085 |
-| E-101 | `llm_routes` | 15. 段階 2 で足す表 | account_scoped | 4 | D-082 D-083 D-083.1 D-083.4 |
+| E-101 | `llm_routes` | 15. 段階 2 で足す表 | account_scoped | 2 | D-082 D-083 D-083.1 D-083.4 |
 | E-164 | `llm_route_kinds` | 15. 段階 2 で足す表 | none | 1 | D-082 D-085 D-200.7 |
 | E-165 | `llm_providers` | 15. 段階 2 で足す表 | none | 1 | D-082 D-085 D-200.7 |
 | E-166 | `llm_keys` | 15. 段階 2 で足す表 | account_scoped | 1 | D-082 D-083.3 D-085 |

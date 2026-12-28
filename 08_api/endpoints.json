@@ -30832,9 +30832,7 @@
    "access_control_policies": [
     "members_permission_write",
     "subscriptions_permission_write",
-    "usage_meters_permission_write",
-    "llm_routes_permission_write",
-    "llm_routes_ops_write"
+    "usage_meters_permission_write"
    ],
    "outputs_4xx": [
     {
@@ -31043,9 +31041,7 @@
    "access_control_policies": [
     "members_permission_write",
     "subscriptions_permission_write",
-    "usage_meters_permission_write",
-    "llm_routes_permission_write",
-    "llm_routes_ops_write"
+    "usage_meters_permission_write"
    ],
    "outputs_4xx": [
     {
@@ -31275,9 +31271,7 @@
    "access_control_policies": [
     "members_permission_write",
     "subscriptions_permission_write",
-    "usage_meters_permission_write",
-    "llm_routes_permission_write",
-    "llm_routes_ops_write"
+    "usage_meters_permission_write"
    ],
    "outputs_4xx": [
     {
@@ -31465,9 +31459,7 @@
    "access_control_policies": [
     "members_permission_write",
     "subscriptions_permission_write",
-    "usage_meters_permission_write",
-    "llm_routes_permission_write",
-    "llm_routes_ops_write"
+    "usage_meters_permission_write"
    ],
    "outputs_4xx": [
     {
@@ -31691,9 +31683,7 @@
    "access_control_policies": [
     "members_permission_write",
     "subscriptions_permission_write",
-    "usage_meters_permission_write",
-    "llm_routes_permission_write",
-    "llm_routes_ops_write"
+    "usage_meters_permission_write"
    ],
    "outputs_4xx": [
     {
@@ -56126,10 +56116,7 @@
     "scheme": "session（Better Auth・sessions 表を見る。app.tenant_id / app.user_id / app.role を SET LOCAL）"
    },
    "rate_limit": "60/min/user",
-   "access_control_policies": [
-    "llm_routes_permission_write",
-    "llm_routes_ops_write"
-   ],
+   "access_control_policies": [],
    "outputs_4xx": [
     {
      "status": 401,
