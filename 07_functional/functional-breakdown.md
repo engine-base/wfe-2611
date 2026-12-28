@@ -6,7 +6,7 @@
 
 | 種別 | 件数 | 根拠（source）| 備考 |
 |---|---|---|---|
-| エンティティ | 171 | 全件 | ER図 §1〜§14 の表から。table_name・tenant_isolation・access_control_policies |
+| エンティティ | 174 | 全件 | ER図 §1〜§14 の表から。table_name・tenant_isolation・access_control_policies |
 | 機能 | 32 | 全件 | 用事 24 ＋ 関門 8。api_endpoints（下書き）・ears_ac_seed |
 | ロール | 5 | 全件 | 権限の型（誰に×何に×どの層で×できること）を access_predicate_expr で |
 | 画面 | 76 | 全件 | flow.json と 1 対 1。states はモックの状態タブ、transitions はモックのリンクから |
@@ -42,7 +42,10 @@
 | E-172 | `member_skill_runs` | 3. 会社モデル ── 台帳 | account_scoped | 1 | D-200.9 |
 | E-020 | `ledger_stages` | 3. 会社モデル ── 台帳 | account_scoped | 3 | D-010 |
 | E-021 | `ledger_views` | 3. 会社モデル ── 台帳 | scope_layered | 3 | D-010 |
-| E-022 | `ledger_records` | 3. 会社モデル ── 台帳 | scope_layered | 3 | D-010 |
+| E-022 | `ledger_records` | 3. 会社モデル ── 台帳 | scope_layered | 3 | D-200.11 |
+| E-173 | `ledger_record_tickets` | 3. 会社モデル ── 台帳 | account_scoped | 1 | D-200.11 |
+| E-174 | `ledger_record_guest_shares` | 3. 会社モデル ── 台帳 | account_scoped | 1 | D-200.11 |
+| E-175 | `ledger_ai_tasks` | 3. 会社モデル ── 台帳 | account_scoped | 1 | D-076 D-200.11 |
 | E-023 | `duties` | 4. 会社モデル ── 担当業務・記憶 | scope_layered | 3 | D-110 |
 | E-024 | `duty_versions` | 4. 会社モデル ── 担当業務・記憶 | account_scoped | 3 | D-010 |
 | E-025 | `learned_procedures` | 4. 会社モデル ── 担当業務・記憶 | scope_layered | 3 | D-010 |
@@ -217,7 +220,7 @@
 | F-024 | 管理しながら仕事をスムーズに進めたい。毎日の作業を効率化し、自分の分身（自分の  | 6 | 3 | 6 | 93 | D-003.9 D-007 D-007.2 |
 | F-025 | 関門 C1 ネットワーク | 6 | 6 | 0 | 3 | D-013 D-014 D-040 |
 | F-026 | 関門 C2 永続化（書き込み） | 118 | 70 | 0 | 3 | D-010 D-038 D-026 |
-| F-027 | 関門 C3 モデル呼び出し | 28 | 20 | 0 | 3 | D-004 D-007 D-047 |
+| F-027 | 関門 C3 モデル呼び出し | 27 | 19 | 0 | 3 | D-004 D-007 D-047 |
 | F-028 | 関門 C4 ファイル / オブジェクト | 11 | 9 | 0 | 3 | D-029 D-025 D-050 |
 | F-029 | 関門 C5 プロセス起動 | 6 | 5 | 0 | 3 | D-015 D-044 D-045 |
 | F-030 | 関門 C6 通知送出 | 20 | 13 | 0 | 3 | D-012 D-043 D-050 |
@@ -246,7 +249,7 @@
 | login | ログインする | A13 | 3 | 3 | 13 | 15 | R1 R2 R3 R4 |
 | password-reset | パスワードの再設定 | A31 | 3 | 1 | 3 | 8 | R1 R2 R3 R4 |
 | onboard-interview | 自分のAIと話す | A06 | 1 | 0 | 1 | 6 | R1 R2 |
-| onboard-draft | たたき台を確かめる | A07 A08 | 1 | 0 | 2 | 19 | R1 R2 |
+| onboard-draft | たたき台を確かめる | A07 A08 | 1 | 0 | 2 | 22 | R1 R2 |
 | bridge-setup | PC をつなぐ | A09 | 11 | 48 | 80 | 20 | R1 R2 R3 |
 | credentials | 預けたログイン情報 | A10 | 5 | 48 | 54 | 7 | R1 R2 R3 |
 | onboard-testrun | テストで動かす | A11 | 1 | 0 | 1 | 6 | R1 R2 |
@@ -257,8 +260,8 @@
 | tasks | タスク | A50 | 1 | 0 | 1 | 10 | R1 R2 R3 |
 | clone-chat | 分身の部屋：会話と知っていること | A100 A131 A20 A88 A90 A91 A95 | 21 | 45 | 69 | 20 | R1 R2 R3 R4 |
 | ai-activity | 分身の部屋：やったこと | A53 A57 | 4 | 45 | 49 | 17 | R1 R2 R3 |
-| records | 台帳 | A24 A47 | 1 | 0 | 2 | 4 | R1 R2 R3 R4 |
-| record-detail | 台帳の1件 | A18 A19 | 1 | 0 | 2 | 7 | R1 R2 R3 R4 |
+| records | 台帳 | A24 A47 | 6 | 46 | 54 | 11 | R1 R2 R3 R4 |
+| record-detail | 台帳の1件 | A18 A19 | 3 | 46 | 54 | 18 | R1 R2 R3 R4 |
 | goals | 目標 | A22 A54 | 1 | 0 | 2 | 14 | R1 R2 R3 |
 | goal-allocation | 目標の配分 | A23 | 1 | 0 | 1 | 10 | R1 R2 |
 | goal-edit | 目標を改訂する | A29 A52 | 1 | 0 | 2 | 6 | R1 R2 |
@@ -266,8 +269,8 @@
 | review | ふりかえり | A26 | 1 | 0 | 1 | 4 | R1 R2 |
 | hypotheses | 仮説と施策 | A27 | 1 | 0 | 1 | 5 | R1 R2 |
 | duties | 担当業務 | A28 | 1 | 0 | 1 | 5 | R1 R2 |
-| ledger-def | 台帳の形 | A44 | 3 | 45 | 51 | 11 | R1 R2 |
-| company-model | 会社モデル | A45 | 1 | 0 | 1 | 23 | R1 R2 |
+| ledger-def | 台帳の形 | A44 | 3 | 45 | 51 | 14 | R1 R2 |
+| company-model | 会社モデル | A45 | 1 | 0 | 1 | 26 | R1 R2 |
 | automation-repair | 覚え直させる | A32 | 1 | 0 | 1 | 2 | R1 R2 |
 | audit | 記録 | A33 A34 A38 A40 A66 | 6 | 45 | 47 | 8 | R1 R2 |
 | policies | ルール | A35 | 1 | 0 | 1 | 7 | R1 R2 R3 R4 |

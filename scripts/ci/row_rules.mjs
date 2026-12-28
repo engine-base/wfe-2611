@@ -25,6 +25,14 @@ export const ROW_EXEMPT = {
     "台帳の形（K-2018・D-200.8）。会社の全部で使う台帳は scope が会社の根で、行の守り（ledger_definitions_tenant_read）の中で読むとグループの人が 404 になる（決めは「読める・書けなければ 403」）。見える・書けるの確かめは DB の関数 app.ledger_def_save（行を for update で取り、見える → 書ける → 版の順）が持つ",
   "/api/v1/ledger-defs/fills":
     "足した項目を埋める頼み（K-2018）。頼んだ本人だけが届けられ、ほかの人・別の会社・消えた頼みは同じ 404 にする。表 ledger_field_fills は書く決まりを持たず、持ち主の確かめは DB の関数 app.ledger_fill_report（行を for update で取る）が持つ",
+  "/api/v1/records":
+    "台帳の 1 件（K-2019・D-200.11）。会社の根の台帳の件をグループの人も読み、担当のメンバーは自分の件だけ・取引先の人は渡された件だけを読む。行の守りの中で読むと、決めた見える範囲とずれる（見える人が 404・見えない人が 403 になる）。見える・扱えるの確かめは DB の関数 app.ledger_rec_level・app.ledger_rec_mode（1 件の行を for update で取り、見える → 版 → 入力の順）が持つ",
+  "/api/v1/record-import-drafts":
+    "台帳の取り込みの下書き（K-2019）。頼んだ本人だけが読め、ほかの人・別の会社・無い下書きは同じ 404 にする。表 ledger_ai_tasks は直に読み書きさせず、持ち主の確かめは DB の関数 app.ledger_import_draft_get が持つ",
+  "/api/v1/record-advice":
+    "止まっている件の案（K-2019）。道の :id は表 ledger_ai_tasks の行で、アプリの役は直に読めない。台帳を扱えるか・案がまだ在るかの確かめは DB の関数 app.ledger_advice_resolve（行を for update で取る）が持つ",
+  "/api/v1/record-stages":
+    "段階ごとの配るもの（K-2019）。道の :id は台帳の段階（ledger_stages）で、会社の根の台帳の段階は行の守りの中でグループの人が読めない（K-2018 の台帳の形と同じ訳）。台帳の形を変えられるかの確かめは DB の関数 app.ledger_stage_dispatch_set（段階の行を for update で取る）が持つ",
   "/api/v1/me/skills":
     "スキル（K-2021・D-200.9）。道の :id は配るもの（distributions）の行で、運営の会社の物なので会社の人は行の守りの中で読めず、入口で読むとどのスキルも 404 になる。今の会社に配られたか・使えるかの確かめは DB の関数 app.member_skill_set・app.member_skill_runs・app.member_skill_run_add（配りの行を for share で取る）が持つ",
   "/api/v1/workspace/skills":

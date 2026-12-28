@@ -104,16 +104,19 @@ export function draftBody(f: Finish | null): Record<string, unknown> {
   return draft ? { draft } : { failed: DRAFT_FAILED.shape };
 }
 
-/** 案の仕事を 1 件こなす：道具を全部止めて AI を 1 回起こし、結果を 1 回返す（やり直さない） */
-export async function runRequestDraft(deps: RequestDraftDeps, job: Job): Promise<void> {
-  let f: Finish | null;
+/** 道具を全部止めて AI を 1 回だけ起こす（会話の無い仕事で共にする・K-929・K-2019）。起こせなかったら null（輪は止めない） */
+export async function runWithoutTools(run: typeof runClaude, job: Job): Promise<Finish | null> {
   try {
-    f = await deps.run(
+    return await run(
       { ...job, tools: [], allowed_tools: [], browser: "off", conversation_id: null, tool_token: null },
       { ask: async () => DRAFT_ASK_DENY },
     );
   } catch {
-    f = null; // 起こせなかった＝動かなかった（輪は止めない）
+    return null;
   }
-  await deps.report(draftBody(f));
+}
+
+/** 案の仕事を 1 件こなす：道具を全部止めて AI を 1 回起こし、結果を 1 回返す（やり直さない） */
+export async function runRequestDraft(deps: RequestDraftDeps, job: Job): Promise<void> {
+  await deps.report(draftBody(await runWithoutTools(deps.run, job)));
 }

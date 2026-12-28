@@ -12,6 +12,7 @@ import { aiEntries, joinResponse, sessionFile, sizeOf } from "./transcript";
 import type { Answer, Finish, Guard, Job } from "./runner";
 import { runJob, stopRunning } from "./provider";
 import { runLoginCheck } from "./login-check";
+import { runLedgerAi } from "./ledger-ai";
 import { runRequestDraft } from "./request-draft";
 import { label, phaseText, type Entry } from "./stream";
 import { BRIDGE_UA } from "./pairing";
@@ -182,8 +183,14 @@ export function startLoop(d: LoopDeps): LoopControl {
 
   /** 仕事の結末の口へ送る（K-62 の finish・K-929 の案の結果）。届かない・Kaname が一時的に落ちている（5xx）ときは、同じ冪等キーで送り直す（1 回分だけ入る）。
    *  鍵が通らない（401／403／410）・仕事がもう無い（404）・形が違う（422）は送り直さない */
-  const sendResult = async (jobId: string, what: string, key: string, body: Record<string, unknown>): Promise<void> => {
-    for (let i = 0; i < FINISH_TRIES && !stopped; i++) {
+  const sendResult = async (
+    jobId: string,
+    what: string,
+    key: string,
+    body: Record<string, unknown>,
+    tries: number = FINISH_TRIES,
+  ): Promise<void> => {
+    for (let i = 0; i < tries && !stopped; i++) {
       const sid = d.sessionId();
       if (!sid) return;
       try {
@@ -331,6 +338,17 @@ export function startLoop(d: LoopDeps): LoopControl {
           run: runJob,
           report: (body) => sendResult(job.job_id, "client-request-draft", `draft-${job.job_id}`, body),
         },
+        job,
+      );
+      state.working = null;
+      d.onChange({ ...state });
+      return 0;
+    }
+    // 台帳の仕事（取り込みの下書き・止まっている件の案・K-2019）：道具を全部止めて AI を 1 回起こし、結果を台帳の口へ返す。会話の道には入らない
+    if (job.kind === "ledger_ai") {
+      await runLedgerAi(
+        // 結果は 1 回だけ送る（断られても送り直さない：作り直すのは押し直した人）
+        { run: runJob, report: (body) => sendResult(job.job_id, "ledger-result", `ledger-${job.job_id}`, body, 1) },
         job,
       );
       state.working = null;

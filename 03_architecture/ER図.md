@@ -100,7 +100,10 @@ erDiagram
 | **`member_skill_runs`** | `id` / `tenant_id` / `member_id` / `distribution_id` / `ticket_id` / `note` / `used_at` / `created_at` / `created_by` | **★新設（K-2021・D-200.9）。**自分のAI がスキルをチケットに使った記録（足すだけ）。読めるのは自分の行だけ・書くのは app の関数だけ |
 | `ledger_stages` | `<common>` / `definition_id` / `key` / `label` / `color_key`（→ `app.color_keys`・K-2018）/ `is_done`（終わりの段階・K-2018）/ `order_no` / `rules jsonb` | `rules` ← **E18**（値域・状態遷移・しきい値・期限） |
 | `ledger_views` | `<scoped>` / `definition_id` / `kind_id` / `filters jsonb` / `sorts jsonb` / `columns jsonb` / `order_no`（見え方の並び・K-2018）| `kind` = list / kanban / calendar / chart ← **E17** |
-| **`ledger_records`** | `<scoped>` / `definition_id` / **`stage_id`** / **`amount numeric(18,4)`** / **`occurred_on date`** / **`assignee_id`** / **`goal_id`（任意）** / **`measure_id`（任意）** / `data jsonb` | **太字＝固定列**（目標の集計に使う）。それ以外は `data` |
+| **`ledger_records`** | `<scoped>` / `definition_id` / **`stage_id`** / **`amount numeric(18,4)`** / **`occurred_on date`** / **`assignee_id`** / **`goal_id`（任意）** / **`measure_id`（任意）** / `data jsonb` / `title` / `seq_no`（台帳ごとの連番・消した行の番号も使い回さない）/ `body` / `stage_entered_at` / `version` | **太字＝固定列**（目標の集計に使う）。それ以外は `data`（鍵は `ledger_fields.key`）。**K-2019・D-200.11 で名前・番号・本文・段階に入った時刻・版を足した** |
+| **`ledger_record_tickets`** | `id` / `tenant_id` / `record_id` / `ticket_id` / `kind`（child ／ related）/ `created_at` / `updated_at` / `created_by` / `updated_by` / `deleted_at` | **★新設（K-2019・D-200.11）。**台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数だけ |
+| **`ledger_record_guest_shares`** | `id` / `tenant_id` / `record_id` / `guest_group_id` / `field_ids uuid[]`（見せる項目）/ `shared_by` / `created_at` / `updated_at` / `created_by` / `updated_by` / `deleted_at` | **★新設（K-2019・D-200.11）。**台帳の 1 件を渡した取引先のグループ。書くのは app の関数だけ |
+| **`ledger_ai_tasks`** | `id` / `tenant_id` / `definition_id` / `record_id`（案が指す 1 件）/ `kind`（import_draft ／ advice）/ `state`（pending ／ ready ／ failed ／ used ／ dealt ／ taken ／ stale）/ `member_id`（頼んだ人）/ `job_id`（bridge_jobs）/ `input` / `result` / `ticket_id` / `created_at` / `updated_at` / `created_by` / `updated_by` / `deleted_at` | **★新設（K-2019・D-200.11・D-076）。**自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。`bridge_jobs.ledger_ai_task_id` が指す（仕事の種類 `ledger_ai`）。書くのは app の関数だけ |
 
 ### インデックス
 
@@ -569,7 +572,7 @@ erDiagram
 | 施策 | `measures` | |
 | 検証 | `validations` | |
 | 台帳 | `ledger_definitions` `ledger_views` | |
-| 台帳の定義 | `ledger_definitions` `ledger_fields` `ledger_stages` `ledger_field_types` `ledger_field_roles` `ledger_limits` `ledger_field_fills` | 種類・役の印・上限は表の行（K-2018） |
+| 台帳の定義 | `ledger_definitions` `ledger_fields` `ledger_stages` `ledger_field_types` `ledger_field_roles` `ledger_limits` `ledger_field_fills` `ledger_record_tickets` `ledger_record_guest_shares` `ledger_ai_tasks` | 種類・役の印・上限は表の行（K-2018） |
 | スキル | `distributions`（kind_id = skill）`distribution_versions` `tenant_distributions` `member_skill_uses` `member_skill_runs` | 運営が配るものの 1 種類。1 人ずつの使う・使った記録は K-2021 の表（D-200.9） |
 | レコード | `ledger_records` | |
 | 段階 | `ledger_stages` | |

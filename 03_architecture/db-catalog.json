@@ -749,6 +749,18 @@
    "class": "internal",
    "why": "口は無いが、台帳の形の関数（app.ledger_limit・K-2018）が上限を読む"
   },
+  "ledger_record_tickets": {
+   "class": "internal",
+   "why": "台帳の 1 件に付けたチケット。口 linkLedgerRecordTicket ほかが app の関数を通して読み書きする（K-2019・D-200.11）"
+  },
+  "ledger_record_guest_shares": {
+   "class": "internal",
+   "why": "台帳の 1 件を渡した取引先のグループと見せる項目。口 setLedgerRecordShares が app の関数を通して書く（K-2019・D-200.11）"
+  },
+  "ledger_ai_tasks": {
+   "class": "internal",
+   "why": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。口 requestLedgerImportDraft ほかが app の関数を通して読み書きする（K-2019・D-200.11）"
+  },
   "rest_days": {
    "class": "internal",
    "why": "休みの日（全部の会社の行と会社ごとの行・app スキーマ・アプリの役は直に触れない）。くり返しの次に動く日を数える関数 app.ticket_repeat_rest_days が読む（K-2022）"

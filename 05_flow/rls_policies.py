@@ -487,6 +487,13 @@ POLICIES: dict[str, list[dict]] = {
     "member_skill_runs": [{"name": "member_skill_runs_own", "operation": "select", "role": "member",
                            "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
                            "rationale": "使った記録は本人の自分のAI の物。ほかの人の記録は読めない。足すのは関数 app.member_skill_run_add だけ", "source": ["D-200.9"]}],
+    # 台帳の 1 件（K-2019・D-200.11）：付けたチケット・渡す先・自分のAI の仕事の行は、会社の人の文脈からは読めず書けない（読み書きは security definer の関数だけ）
+    "ledger_record_tickets": [{"name": "ledger_record_tickets_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                               "rationale": "1 件に付けたチケットは、1 件が見える人にだけ口の答えの tickets として出す（関数 app.ledger_rec_detail が見えるチケットだけを組む）", "source": ["D-200.11"]}],
+    "ledger_record_guest_shares": [{"name": "ledger_record_guest_shares_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                                    "rationale": "渡す先は扱える人だけが見る（口の答えの shares）。渡された人の見える範囲は関数 app.ledger_rec_level が決める", "source": ["D-200.11"]}],
+    "ledger_ai_tasks": [{"name": "ledger_ai_tasks_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                         "rationale": "取り込みの下書きは頼んだ本人だけ・案は扱える人だけが読む。入れたリストの中身を持つので、表を直に読ませない", "source": ["D-200.11", "D-076"]}],
     # 会社ごとの AI の使用量の上限（K-2025・D-083.5）：運営の会社の行（1 社 1 行）。会社の人は直に読めない（効く値は関数 app.llm_limit_for だけが返す）
     "ops_llm_limits": [{"name": "ops_llm_limits_ops_all", "operation": "all", "role": "ops",
                         "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",

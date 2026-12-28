@@ -1,0 +1,565 @@
+{
+ "errors": [
+  {
+   "id": "E-REC-001",
+   "class": "validation",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "台帳の 1 件を足す・直す・取り込むとき、名前が前後の空白を落とすと空になる",
+   "false_when": "名前に 1 字以上の字が在る",
+   "message": "名前を入れてください",
+   "action": "名前を入れる",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "台帳を扱える人で入る",
+    "steps": [
+     "名前を空白だけにして 1 件を足す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-001"
+  },
+  {
+   "id": "E-REC-002",
+   "class": "validation",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "台帳の 1 件を足す・直す・取り込むとき、名前に改行などの制御文字が入っている",
+   "false_when": "名前が 1 行の字だけ",
+   "message": "名前に改行などの制御文字は使えません",
+   "action": "名前を直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "台帳を扱える人で入る",
+    "steps": [
+     "名前に改行を入れて 1 件を足す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-002"
+  },
+  {
+   "id": "E-REC-003",
+   "class": "validation",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "追加項目の値・渡す項目に、その台帳の項目の id でない鍵か、名前・金額・担当の列に結ぶ項目が在る",
+   "false_when": "その台帳の消していない項目の id だけを渡す",
+   "message": "この台帳に無い項目があります。台帳の形を確かめてください",
+   "action": "台帳の形を確かめる",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "台帳を扱える人で入る",
+    "steps": [
+     "台帳の形に無い鍵を data に入れて 1 件を足す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-003"
+  },
+  {
+   "id": "E-REC-004",
+   "class": "validation",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "追加項目の値が、その項目の種類（数・日付・人・選び肢・リンク）に合わない",
+   "false_when": "値が項目の種類に合う",
+   "message": "項目の値が種類に合いません。数・日付・人を確かめてください",
+   "action": "値を直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "確度（0〜100）の項目が在る台帳を扱える人で入る",
+    "steps": [
+     "確度に 200 を入れて 1 件を直す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-004"
+  },
+  {
+   "id": "E-REC-005",
+   "class": "validation",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "1 件の担当・配るものの担当に、同じ会社の消えていない人（配るものは人か AI社員）でない id を渡した",
+   "false_when": "同じ会社の今のメンバーを担当にする",
+   "message": "担当にできる人が見つかりませんでした。メンバーを選び直してください",
+   "action": "メンバーを選び直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "台帳を扱える人で入る",
+    "steps": [
+     "別の会社の人を担当にして 1 件を直す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-005"
+  },
+  {
+   "id": "E-REC-006",
+   "class": "validation",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "足す・動かす先の段階が、その台帳の消していない段階でない",
+   "false_when": "その台帳の今ある段階を渡す",
+   "message": "この台帳に無い段階です。段階を選び直してください",
+   "action": "段階を選び直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "台帳を扱える人で入る",
+    "steps": [
+     "別の台帳の段階へ 1 件を動かす"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-006"
+  },
+  {
+   "id": "E-REC-020",
+   "class": "conflict",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "1 件を直す・動かすとき、読んだ後に別の人が同じ 1 件を変えていた（版が進んでいる）",
+   "false_when": "読んだ時の版のまま直す・動かす",
+   "message": "ほかの人が先に変えました。読み直してから、もう一度やり直してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "同じ 1 件を 2 人で開く",
+    "steps": [
+     "1 人目が名前を直す",
+     "2 人目が古い版のまま名前を直す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-020"
+  },
+  {
+   "id": "E-REC-021",
+   "class": "conflict",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "1 件を、今と同じ段階へ動かそうとした",
+   "false_when": "今と違う段階へ動かす",
+   "message": "もうその段階です",
+   "action": "閉じる",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "台帳を扱える人で 1 件を開く",
+    "steps": [
+     "今の段階を選んで動かす"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-021"
+  },
+  {
+   "id": "E-REC-022",
+   "class": "conflict",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "段階が 1 つも無い台帳に、1 件を足す・取り込む・リストの下書きを頼む",
+   "false_when": "段階が 1 つ以上在る台帳に足す",
+   "message": "この台帳にはまだ段階がありません。先に台帳の形で段階を決めてください",
+   "action": "台帳の形で段階を決める",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "段階の無い台帳を扱える人で入る",
+    "steps": [
+     "その台帳に 1 件を足す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-022"
+  },
+  {
+   "id": "E-REC-030",
+   "class": "connectivity",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "リストの下書き・止まっている件の案を頼んだ人の PC がつながっていない",
+   "false_when": "頼んだ人の PC がつながっている",
+   "message": "PC がつながると自分のAI が読めます。PC をつないでから、もう一度お試しください",
+   "action": "PC をつなぐ",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "PC をつないでいない人で /records を開く",
+    "steps": [
+     "リストを取り込むの小窓で「読ませる」を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-076"
+   ],
+   "support_code": "REC-030"
+  },
+  {
+   "id": "E-REC-031",
+   "class": "conflict",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "同じ台帳の同じ種類の仕事を自分のAI が作っている途中（10 分以内）か、未決の案がもう在る",
+   "false_when": "作っている途中の仕事も未決の案も無い",
+   "message": "自分のAI がいま作っています。少し待ってから読み直してください",
+   "action": "少し待って読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "PC をつないだ人で /records を開く",
+    "steps": [
+     "リストの下書きを頼む",
+     "終わる前にもう一度頼む"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-076"
+   ],
+   "support_code": "REC-031"
+  },
+  {
+   "id": "E-REC-032",
+   "class": "conflict",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "取り込みに付けた下書きが、まだ出来ていない・別の台帳の物・別の人の物・もう入れた物",
+   "false_when": "自分が頼んだ出来た下書きを、その台帳に 1 回だけ入れる",
+   "message": "この下書きはもう使えません。リストを入れ直してください",
+   "action": "リストを入れ直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "下書きから台帳に入れた人で入る",
+    "steps": [
+     "同じ下書きの id でもう一度取り込む"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-076"
+   ],
+   "support_code": "REC-032"
+  },
+  {
+   "id": "E-REC-033",
+   "class": "conflict",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "止まっている件が 1 件も無い台帳で、自分のAI の案を頼んだ",
+   "false_when": "止まっている件が 1 件以上在る",
+   "message": "止まっているものはありません",
+   "action": "閉じる",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "止まっている件の無い台帳を扱える人で入る",
+    "steps": [
+     "その台帳で案を頼む"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-076"
+   ],
+   "support_code": "REC-033"
+  },
+  {
+   "id": "E-REC-034",
+   "class": "conflict",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "片付けた案・古くなった案（件が動いた・消えた・担当が変わった）を、もう一度片付けようとした",
+   "false_when": "未決の案を 1 回だけ片付ける",
+   "message": "この案はもうありません。読み直してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "案が出ている台帳を 2 人で開く",
+    "steps": [
+     "1 人目が「配る」を押す",
+     "2 人目が同じ案の「私がやる」を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-076"
+   ],
+   "support_code": "REC-034"
+  },
+  {
+   "id": "E-REC-040",
+   "class": "validation",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "1 件に付けるチケットが無い・見えない・別の会社の物",
+   "false_when": "見えるチケットを付ける",
+   "message": "チケットが見つかりませんでした。番号を確かめてください",
+   "action": "番号を確かめる",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "台帳を扱える人で 1 件を開く",
+    "steps": [
+     "見えないチケットの id を付ける"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-040"
+  },
+  {
+   "id": "E-REC-041",
+   "class": "conflict",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "同じチケットが、同じ 1 件にもう付いている",
+   "false_when": "まだ付いていないチケットを付ける",
+   "message": "そのチケットはもう付いています",
+   "action": "閉じる",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "チケットが 1 つ付いた 1 件を開く",
+    "steps": [
+     "同じチケットをもう一度付ける"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-041"
+  },
+  {
+   "id": "E-REC-050",
+   "class": "validation",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "1 件を渡す先の取引先のグループが無い・消した・別の会社の物",
+   "false_when": "同じ会社の今ある取引先のグループに渡す",
+   "message": "渡す先のグループが見つかりませんでした。選び直してください",
+   "action": "グループを選び直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "台帳を扱える人で入る",
+    "steps": [
+     "消した取引先のグループに 1 件を渡す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-050"
+  },
+  {
+   "id": "E-REC-051",
+   "class": "validation",
+   "where": {
+    "screen": "records",
+    "state": "default"
+   },
+   "when": "段階を動かす時に渡した配るものの id が、動かす先の段階の配るものに無い",
+   "false_when": "動かす先の段階の配るものの id だけを渡す",
+   "message": "この段階に無い配るものがあります。読み直してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "配るものの在る段階を持つ台帳を扱える人で入る",
+    "steps": [
+     "別の段階の配るものの id を付けて動かす"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.11",
+    "D-038"
+   ],
+   "support_code": "REC-051"
+  }
+ ]
+}

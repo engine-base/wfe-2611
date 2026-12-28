@@ -169,7 +169,7 @@ describe("K-2019 段階を動かす（moveLedgerRecordStage・本物の DB）", 
     const moved = await moveRecord(W.mate, id, { version: 2, stage_id: l.stage.talk });
     expect(moved.status).toBe(200);
     expect(rowOf(await json(moved))).toMatchObject({ stage_id: l.stage.talk, version: 3, stuck_days: null });
-    expect((await audits("ledger_records.stage", id))[0]!.payload).toEqual({ from: null, to: l.stage.talk });
+    expect((await audits("ledger_records.stage", id))[0]!.payload).toEqual({ from: null, to: l.stage.talk, dispatched: [] });
     const gone = await seedRecord(l, { title: "段階が消えた件 2", noStage: true });
     expect((await deleteRecord(W.manager, gone)).status).toBe(200);
   });

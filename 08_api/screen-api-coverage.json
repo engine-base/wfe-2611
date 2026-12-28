@@ -3,8 +3,8 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 42,
-  "total_apis": 417,
+  "total_screens": 44,
+  "total_apis": 433,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -898,6 +898,200 @@
    "transitions": [
     "account",
     "account-close",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "records",
+   "screen_name": "台帳",
+   "mock_path": "06_mockup/v1/v1-records.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/records",
+     "act": "A24"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/records",
+     "act": "A47"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/records/import",
+     "act": "A47"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/record-import-drafts",
+     "act": "A47"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/record-import-drafts/:id",
+     "act": "A47"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/record-advice",
+     "act": "A24"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/record-advice/:id/resolve",
+     "act": "A24"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/ledger-result",
+     "act": "A47"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "record-detail",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "record-detail",
+   "screen_name": "台帳の1件",
+   "mock_path": "06_mockup/v1/v1-record-detail.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/records/:id",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/records/:id",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/records/:id/stage",
+     "act": "A19"
+    },
+    {
+     "role": "action",
+     "endpoint": "DELETE /api/v1/records/:id",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/records/:id/tickets",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "DELETE /api/v1/records/:id/tickets/:ticket_id",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/records/:id/shares",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/record-stages/:id/dispatch",
+     "act": "A19"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
     "ai-staff",
     "approvals",
     "audit",

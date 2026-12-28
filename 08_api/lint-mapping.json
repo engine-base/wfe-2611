@@ -703,6 +703,17 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/ledger-result",
+   "implementation_path": "apps/api/src/routes/bridge_jobs.ts::submitLedgerAiResult",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A47"
+   ]
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/bridge/jobs/:id/progress",
    "implementation_path": "apps/api/src/routes/bridge_job_events.ts::reportJobProgress",
    "screen_ids_referencing": [
@@ -3267,6 +3278,171 @@
    ],
    "acts": [
     "A125"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/record-advice",
+   "implementation_path": "apps/api/src/routes/ledger_ai_tasks.ts::requestLedgerAdvice",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A24"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/record-advice/:id/resolve",
+   "implementation_path": "apps/api/src/routes/ledger_ai_tasks.ts::resolveLedgerAdvice",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A24"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/record-import-drafts",
+   "implementation_path": "apps/api/src/routes/ledger_ai_tasks.ts::requestLedgerImportDraft",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A47"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/record-import-drafts/:id",
+   "implementation_path": "apps/api/src/routes/ledger_ai_tasks.ts::getLedgerImportDraft",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A47"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/record-stages/:id/dispatch",
+   "implementation_path": "apps/api/src/routes/ledger_stages.ts::setLedgerStageDispatch",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A19"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/records",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::listLedgerRecords",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A24"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/records",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::createLedgerRecord",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A47"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/records/:id",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::getLedgerRecord",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/records/:id",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::updateLedgerRecord",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/records/:id",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::deleteLedgerRecord",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/records/:id/shares",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::setLedgerRecordShares",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/records/:id/stage",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::moveLedgerRecordStage",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A19"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/records/:id/tickets",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::linkLedgerRecordTicket",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/records/:id/tickets/:ticket_id",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::unlinkLedgerRecordTicket",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/records/import",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::importLedgerRecords",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A47"
    ]
   },
   {

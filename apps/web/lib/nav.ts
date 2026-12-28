@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:7e9acbbcf4bd4693
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:da57a950298ff0e9
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -775,9 +775,9 @@ export const NAV: NavData = {
         "R3",
         "R4"
       ],
-      "purpose": "案件・請求・問い合わせを工程のカンバンか一覧で見て、止まっているものを見つける",
+      "purpose": "グループごとの台帳の 1 件を、工程のカンバンかリストで見て、止まっているものを見つける。台帳ごとに画面は作らない。顧客リストは自分のAI の下書きを確かめてから入れる",
       "primaryAction": "1件をひらく",
-      "release": "v2"
+      "release": "v1"
     },
     "record-detail": {
       "id": "record-detail",
@@ -791,9 +791,9 @@ export const NAV: NavData = {
         "R3",
         "R4"
       ],
-      "purpose": "1件の中身・段階・関連するタスクと証跡を見て、次の段階へ動かす",
+      "purpose": "1 件の中身・次の一手・子チケット・つながり・動きを見て、次の段階へ動かす。動かすと、その段階に決めてある仕事が配られる",
       "primaryAction": "次の段階へ",
-      "release": "v2"
+      "release": "v1"
     },
     "goals": {
       "id": "goals",

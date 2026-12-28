@@ -2577,6 +2577,26 @@
     {
      "name": "data",
      "note": "jsonb"
+    },
+    {
+     "name": "title",
+     "note": null
+    },
+    {
+     "name": "seq_no",
+     "note": "台帳ごとの連番・消した行の番号も使い回さない"
+    },
+    {
+     "name": "body",
+     "note": null
+    },
+    {
+     "name": "stage_entered_at",
+     "note": null
+    },
+    {
+     "name": "version",
+     "note": null
     }
    ],
    "relations": [
@@ -2640,11 +2660,275 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**太字＝固定列**（目標の集計に使う）。それ以外は `data`",
+   "note": "**太字＝固定列**（目標の集計に使う）。それ以外は `data`（鍵は `ledger_fields.key`）。**K-2019・D-200.11 で名前・番号・本文・段階に入った時刻・版を足した**",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
-    "D-010"
+    "D-200.11"
+   ]
+  },
+  {
+   "id": "E-173",
+   "name": "ledger_record_tickets",
+   "table_name": "ledger_record_tickets",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "record_id",
+     "note": null
+    },
+    {
+     "name": "ticket_id",
+     "note": null
+    },
+    {
+     "name": "kind",
+     "note": "child ／ related"
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    },
+    {
+     "name": "created_by",
+     "note": null
+    },
+    {
+     "name": "updated_by",
+     "note": null
+    },
+    {
+     "name": "deleted_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "ledger_record_tickets_no_direct",
+     "operation": "all",
+     "role": "member",
+     "predicate": "false",
+     "rationale": "1 件に付けたチケットは、1 件が見える人にだけ口の答えの tickets として出す（関数 app.ledger_rec_detail が見えるチケットだけを組む）",
+     "source": [
+      "D-200.11"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2019・D-200.11）。**台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.11"
+   ]
+  },
+  {
+   "id": "E-174",
+   "name": "ledger_record_guest_shares",
+   "table_name": "ledger_record_guest_shares",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "record_id",
+     "note": null
+    },
+    {
+     "name": "guest_group_id",
+     "note": null
+    },
+    {
+     "name": "field_ids",
+     "note": "uuid[]（見せる項目"
+    },
+    {
+     "name": "shared_by",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    },
+    {
+     "name": "created_by",
+     "note": null
+    },
+    {
+     "name": "updated_by",
+     "note": null
+    },
+    {
+     "name": "deleted_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "ledger_record_guest_shares_no_direct",
+     "operation": "all",
+     "role": "member",
+     "predicate": "false",
+     "rationale": "渡す先は扱える人だけが見る（口の答えの shares）。渡された人の見える範囲は関数 app.ledger_rec_level が決める",
+     "source": [
+      "D-200.11"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2019・D-200.11）。**台帳の 1 件を渡した取引先のグループ。書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.11"
+   ]
+  },
+  {
+   "id": "E-175",
+   "name": "ledger_ai_tasks",
+   "table_name": "ledger_ai_tasks",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "definition_id",
+     "note": null
+    },
+    {
+     "name": "record_id",
+     "note": "案が指す 1 件"
+    },
+    {
+     "name": "kind",
+     "note": "import_draft ／ advice"
+    },
+    {
+     "name": "state",
+     "note": "pending ／ ready ／ failed ／ used ／ dealt ／ taken ／ stale"
+    },
+    {
+     "name": "member_id",
+     "note": "頼んだ人"
+    },
+    {
+     "name": "job_id",
+     "note": "bridge_jobs"
+    },
+    {
+     "name": "input",
+     "note": null
+    },
+    {
+     "name": "result",
+     "note": null
+    },
+    {
+     "name": "ticket_id",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    },
+    {
+     "name": "created_by",
+     "note": null
+    },
+    {
+     "name": "updated_by",
+     "note": null
+    },
+    {
+     "name": "deleted_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "ledger_ai_tasks_no_direct",
+     "operation": "all",
+     "role": "member",
+     "predicate": "false",
+     "rationale": "取り込みの下書きは頼んだ本人だけ・案は扱える人だけが読む。入れたリストの中身を持つので、表を直に読ませない",
+     "source": [
+      "D-200.11",
+      "D-076"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2019・D-200.11・D-076）。**自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。`bridge_jobs.ledger_ai_task_id` が指す（仕事の種類 `ledger_ai`）。書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-076",
+    "D-200.11"
    ]
   },
   {

@@ -446,6 +446,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -491,6 +492,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -536,6 +538,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -581,6 +584,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -626,6 +630,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -671,6 +676,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -716,6 +722,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -761,6 +768,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -806,6 +814,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -1684,6 +1693,8 @@
    "field": "definition_id",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1695,6 +1706,8 @@
    "field": "key",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1706,6 +1719,8 @@
    "field": "label",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1717,6 +1732,8 @@
    "field": "data_type_id",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1728,6 +1745,8 @@
    "field": "required",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1739,6 +1758,8 @@
    "field": "options_master_id",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1750,6 +1771,8 @@
    "field": "options",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1761,6 +1784,8 @@
    "field": "role_id",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1772,6 +1797,8 @@
    "field": "order_no",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1783,6 +1810,8 @@
    "field": "is_filterable",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1794,6 +1823,8 @@
    "field": "is_sortable",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -2429,6 +2460,324 @@
    ],
    "internal": false,
    "reason": null
+  },
+  {
+   "entity": "ledger_records",
+   "field": "title",
+   "consumed_by_screens": [
+    "records",
+    "record-detail",
+    "hypotheses",
+    "ledger-def",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_records",
+   "field": "seq_no",
+   "consumed_by_screens": [
+    "records",
+    "record-detail",
+    "hypotheses",
+    "ledger-def",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_records",
+   "field": "body",
+   "consumed_by_screens": [
+    "records",
+    "record-detail",
+    "hypotheses",
+    "ledger-def",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_records",
+   "field": "stage_entered_at",
+   "consumed_by_screens": [
+    "records",
+    "record-detail",
+    "hypotheses",
+    "ledger-def",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_records",
+   "field": "version",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "record_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "ticket_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "kind",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "created_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "updated_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "deleted_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "record_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "guest_group_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "field_ids",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "shared_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "created_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "updated_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "deleted_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "definition_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "record_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "kind",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "state",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "member_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "job_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "input",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "result",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "ticket_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "created_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "updated_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "deleted_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
   },
   {
    "entity": "duties",
@@ -5188,7 +5537,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -5202,7 +5550,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -5223,7 +5570,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -5237,7 +5583,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -5251,7 +5596,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -5265,7 +5609,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -5279,7 +5622,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -5293,7 +5635,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -5307,7 +5648,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -5321,7 +5661,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -5426,6 +5765,7 @@
     "onboard-testrun",
     "approvals",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
     "ledger-def",
@@ -5468,6 +5808,7 @@
     "onboard-testrun",
     "approvals",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
     "ledger-def",
@@ -5510,6 +5851,7 @@
     "onboard-testrun",
     "approvals",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
     "ledger-def",
@@ -5552,6 +5894,7 @@
     "onboard-testrun",
     "approvals",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
     "ledger-def",
@@ -5594,6 +5937,7 @@
     "onboard-testrun",
     "approvals",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
     "ledger-def",
@@ -5636,6 +5980,7 @@
     "onboard-testrun",
     "approvals",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
     "ledger-def",
@@ -5678,6 +6023,7 @@
     "onboard-testrun",
     "approvals",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
     "ledger-def",
@@ -5720,6 +6066,7 @@
     "onboard-testrun",
     "approvals",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
     "ledger-def",
@@ -10259,7 +10606,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
@@ -10277,7 +10623,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
@@ -10302,7 +10647,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
@@ -10320,7 +10664,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
@@ -10338,7 +10681,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
@@ -10356,7 +10698,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
@@ -10374,7 +10715,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
@@ -11481,6 +11821,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11503,6 +11845,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11525,6 +11869,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11547,6 +11893,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11569,6 +11917,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11591,6 +11941,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11613,6 +11965,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11635,6 +11989,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11657,6 +12013,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11679,6 +12037,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11701,6 +12061,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11723,6 +12085,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11745,6 +12109,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11767,6 +12133,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11789,6 +12157,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11811,6 +12181,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11833,6 +12205,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11855,6 +12229,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11877,6 +12253,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11899,6 +12277,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11921,6 +12301,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11943,6 +12325,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11965,6 +12349,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -11994,6 +12380,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -12016,6 +12404,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -12554,6 +12944,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -12571,6 +12962,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -14854,6 +15246,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -14871,6 +15264,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -14888,6 +15282,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -14909,6 +15304,7 @@
    "entity": "guest_groups",
    "field": "name",
    "consumed_by_screens": [
+    "record-detail",
     "members",
     "tickets",
     "requests",
@@ -14921,6 +15317,7 @@
    "entity": "guest_groups",
    "field": "name_key",
    "consumed_by_screens": [
+    "record-detail",
     "members",
     "tickets",
     "requests",
@@ -14933,6 +15330,7 @@
    "entity": "guest_groups",
    "field": "request_scope_id",
    "consumed_by_screens": [
+    "record-detail",
     "members",
     "tickets",
     "requests",
@@ -15015,6 +15413,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15032,6 +15431,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15049,6 +15449,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15066,6 +15467,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15083,6 +15485,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15100,6 +15503,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15117,6 +15521,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15134,6 +15539,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15151,6 +15557,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15168,6 +15575,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15185,6 +15593,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15202,6 +15611,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15219,6 +15629,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15236,6 +15647,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15253,6 +15665,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15270,6 +15683,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15287,6 +15701,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15311,6 +15726,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15328,6 +15744,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15345,6 +15762,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15369,6 +15787,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15386,6 +15805,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15403,6 +15823,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15427,6 +15848,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15451,6 +15873,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15468,6 +15891,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15485,6 +15909,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15502,6 +15927,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15519,6 +15945,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15536,6 +15963,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",

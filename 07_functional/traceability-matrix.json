@@ -4,7 +4,7 @@
  "summary": {
   "screens_count": 76,
   "features_count": 32,
-  "entities_count": 171,
+  "entities_count": 174,
   "uncovered_screens": [],
   "static_screens": [
    {
@@ -312,6 +312,9 @@
     "E-168 ledger_field_roles",
     "E-169 ledger_limits",
     "E-170 ledger_field_fills",
+    "E-173 ledger_record_tickets",
+    "E-174 ledger_record_guest_shares",
+    "E-175 ledger_ai_tasks",
     "E-024 duty_versions",
     "E-007 ai_employees",
     "E-004 members",
@@ -965,11 +968,70 @@
     "E-018 ledger_definitions",
     "E-021 ledger_views",
     "E-022 ledger_records",
-    "E-020 ledger_stages"
+    "E-020 ledger_stages",
+    "E-019 ledger_fields",
+    "E-175 ledger_ai_tasks",
+    "E-174 ledger_record_guest_shares",
+    "E-052 audit_events",
+    "E-044 bridge_jobs",
+    "E-106 tickets",
+    "E-173 ledger_record_tickets"
    ],
    "related_apis": [
-    "PATCH /api/ledger_definitions/:id",
-    "GET /api/ledger_definitions"
+    "GET /api/records",
+    "POST /api/records",
+    "POST /api/records/import",
+    "POST /api/record-import-drafts",
+    "GET /api/record-import-drafts/:id",
+    "POST /api/record-advice",
+    "POST /api/record-advice/:id/resolve",
+    "POST /api/bridge/jobs/:id/ledger-result",
+    "navigate /account",
+    "navigate /settings/close",
+    "navigate /ai",
+    "navigate /ai-staff",
+    "navigate /approvals",
+    "navigate /audit",
+    "navigate /automations/:id/repair",
+    "navigate /billing",
+    "navigate /setup/bridge",
+    "navigate /ai/talk",
+    "navigate /clone-memory",
+    "navigate /ai/thread",
+    "navigate /company-model",
+    "navigate /settings/company",
+    "navigate /settings/credentials",
+    "navigate /duties",
+    "navigate /export",
+    "navigate /goals/:id/allocation",
+    "navigate /goals/:id/edit",
+    "navigate /goals",
+    "navigate /hypotheses",
+    "navigate /import",
+    "navigate /inquiry",
+    "navigate /settings/ledgers",
+    "navigate /members/:id",
+    "navigate /members",
+    "navigate /my-progress",
+    "navigate /notices",
+    "navigate /onboard/interview",
+    "navigate /ops/audit",
+    "navigate /ops/billing",
+    "navigate /ops/catalog",
+    "navigate /ops",
+    "navigate /ops/notices",
+    "navigate /ops/review",
+    "navigate /ops/services",
+    "navigate /ops/skills",
+    "navigate /ops/support",
+    "navigate /ops/tenants/:id",
+    "navigate /policies",
+    "navigate /records/:id",
+    "navigate /review",
+    "navigate /security",
+    "navigate /services",
+    "navigate /tasks",
+    "navigate /today"
    ],
    "access_roles": [
     "R1",
@@ -983,21 +1045,83 @@
    "screen_name": "台帳の1件",
    "features": [
     "F-007",
-    "F-026",
-    "F-027"
+    "F-026"
    ],
    "entities": [
     "E-022 ledger_records",
     "E-020 ledger_stages",
-    "E-094 attachments",
+    "E-106 tickets",
+    "E-114 ticket_class_values",
+    "E-135 ticket_links",
+    "E-136 ticket_handovers",
+    "E-137 saved_views",
+    "E-138 ticket_imports",
+    "E-128 acceptances",
     "E-052 audit_events",
     "E-072 ops_audit_events",
     "E-073 security_events",
-    "E-050 artifacts"
+    "E-173 ledger_record_tickets",
+    "E-174 ledger_record_guest_shares",
+    "E-175 ledger_ai_tasks",
+    "E-019 ledger_fields",
+    "E-147 guest_groups",
+    "E-004 members"
    ],
    "related_apis": [
-    "GET /api/ledger_records",
-    "PATCH /api/ledger_records/:id"
+    "GET /api/records/:id",
+    "PATCH /api/records/:id",
+    "POST /api/records/:id/stage",
+    "DELETE /api/records/:id",
+    "POST /api/records/:id/tickets",
+    "DELETE /api/records/:id/tickets/:ticket_id",
+    "PUT /api/records/:id/shares",
+    "PUT /api/record-stages/:id/dispatch",
+    "navigate /account",
+    "navigate /settings/close",
+    "navigate /ai",
+    "navigate /ai-staff",
+    "navigate /approvals",
+    "navigate /audit",
+    "navigate /automations/:id/repair",
+    "navigate /billing",
+    "navigate /setup/bridge",
+    "navigate /ai/talk",
+    "navigate /clone-memory",
+    "navigate /ai/thread",
+    "navigate /company-model",
+    "navigate /settings/company",
+    "navigate /settings/credentials",
+    "navigate /duties",
+    "navigate /export",
+    "navigate /goals/:id/allocation",
+    "navigate /goals/:id/edit",
+    "navigate /goals",
+    "navigate /hypotheses",
+    "navigate /import",
+    "navigate /inquiry",
+    "navigate /settings/ledgers",
+    "navigate /members/:id",
+    "navigate /members",
+    "navigate /my-progress",
+    "navigate /notices",
+    "navigate /onboard/interview",
+    "navigate /ops/audit",
+    "navigate /ops/billing",
+    "navigate /ops/catalog",
+    "navigate /ops",
+    "navigate /ops/notices",
+    "navigate /ops/review",
+    "navigate /ops/services",
+    "navigate /ops/skills",
+    "navigate /ops/support",
+    "navigate /ops/tenants/:id",
+    "navigate /policies",
+    "navigate /records",
+    "navigate /review",
+    "navigate /security",
+    "navigate /services",
+    "navigate /tasks",
+    "navigate /today"
    ],
    "access_roles": [
     "R1",
@@ -1205,6 +1329,9 @@
     "E-168 ledger_field_roles",
     "E-169 ledger_limits",
     "E-170 ledger_field_fills",
+    "E-173 ledger_record_tickets",
+    "E-174 ledger_record_guest_shares",
+    "E-175 ledger_ai_tasks",
     "E-021 ledger_views",
     "E-052 audit_events",
     "E-022 ledger_records",
@@ -1291,6 +1418,9 @@
     "E-168 ledger_field_roles",
     "E-169 ledger_limits",
     "E-170 ledger_field_fills",
+    "E-173 ledger_record_tickets",
+    "E-174 ledger_record_guest_shares",
+    "E-175 ledger_ai_tasks",
     "E-024 duty_versions",
     "E-004 members",
     "E-058 permissions",
@@ -6008,15 +6138,327 @@
    "required_apis": [
     {
      "act": "A24",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/records"
+    },
+    {
+     "act": "A47",
      "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ledger_definitions/:id"
+     "method": "POST",
+     "path_draft": "/api/records"
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/records/import"
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/record-import-drafts"
     },
     {
      "act": "A47",
      "role": "data_fetch",
      "method": "GET",
-     "path_draft": "/api/ledger_definitions"
+     "path_draft": "/api/record-import-drafts/:id"
+    },
+    {
+     "act": "A24",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/record-advice"
+    },
+    {
+     "act": "A24",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/record-advice/:id/resolve"
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/bridge/jobs/:id/ledger-result"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/account",
+     "to_screen": "account"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/close",
+     "to_screen": "account-close"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai",
+     "to_screen": "ai-activity"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai-staff",
+     "to_screen": "ai-staff"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/approvals",
+     "to_screen": "approvals"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/audit",
+     "to_screen": "audit"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/automations/:id/repair",
+     "to_screen": "automation-repair"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/billing",
+     "to_screen": "billing"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/setup/bridge",
+     "to_screen": "bridge-setup"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/talk",
+     "to_screen": "clone-chat"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/clone-memory",
+     "to_screen": "clone-memory"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/thread",
+     "to_screen": "clone-thread"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/company-model",
+     "to_screen": "company-model"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/company",
+     "to_screen": "company-settings"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/credentials",
+     "to_screen": "credentials"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/duties",
+     "to_screen": "duties"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/export",
+     "to_screen": "export"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/allocation",
+     "to_screen": "goal-allocation"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/edit",
+     "to_screen": "goal-edit"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals",
+     "to_screen": "goals"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/hypotheses",
+     "to_screen": "hypotheses"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/import",
+     "to_screen": "import"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/inquiry",
+     "to_screen": "inquiry"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/ledgers",
+     "to_screen": "ledger-def"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members/:id",
+     "to_screen": "member-detail"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members",
+     "to_screen": "members"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/my-progress",
+     "to_screen": "my-progress"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/notices",
+     "to_screen": "notices"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/onboard/interview",
+     "to_screen": "onboard-interview"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/audit",
+     "to_screen": "ops-audit"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/billing",
+     "to_screen": "ops-billing"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/catalog",
+     "to_screen": "ops-catalog"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops",
+     "to_screen": "ops-home"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/notices",
+     "to_screen": "ops-notices"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/review",
+     "to_screen": "ops-review"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/services",
+     "to_screen": "ops-services"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/skills",
+     "to_screen": "ops-skills"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/support",
+     "to_screen": "ops-support"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/tenants/:id",
+     "to_screen": "ops-tenant"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/policies",
+     "to_screen": "policies"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/records/:id",
+     "to_screen": "record-detail"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/review",
+     "to_screen": "review"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/security",
+     "to_screen": "security-brief"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/services",
+     "to_screen": "services"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/tasks",
+     "to_screen": "tasks"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/today",
+     "to_screen": "today"
     }
    ]
   },
@@ -6028,13 +6470,325 @@
      "act": "A18",
      "role": "data_fetch",
      "method": "GET",
-     "path_draft": "/api/ledger_records"
+     "path_draft": "/api/records/:id"
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/records/:id"
     },
     {
      "act": "A19",
      "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ledger_records/:id"
+     "method": "POST",
+     "path_draft": "/api/records/:id/stage"
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/records/:id"
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/records/:id/tickets"
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/records/:id/tickets/:ticket_id"
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/records/:id/shares"
+    },
+    {
+     "act": "A19",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/record-stages/:id/dispatch"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/account",
+     "to_screen": "account"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/close",
+     "to_screen": "account-close"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai",
+     "to_screen": "ai-activity"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai-staff",
+     "to_screen": "ai-staff"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/approvals",
+     "to_screen": "approvals"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/audit",
+     "to_screen": "audit"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/automations/:id/repair",
+     "to_screen": "automation-repair"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/billing",
+     "to_screen": "billing"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/setup/bridge",
+     "to_screen": "bridge-setup"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/talk",
+     "to_screen": "clone-chat"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/clone-memory",
+     "to_screen": "clone-memory"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/thread",
+     "to_screen": "clone-thread"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/company-model",
+     "to_screen": "company-model"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/company",
+     "to_screen": "company-settings"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/credentials",
+     "to_screen": "credentials"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/duties",
+     "to_screen": "duties"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/export",
+     "to_screen": "export"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/allocation",
+     "to_screen": "goal-allocation"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/edit",
+     "to_screen": "goal-edit"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals",
+     "to_screen": "goals"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/hypotheses",
+     "to_screen": "hypotheses"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/import",
+     "to_screen": "import"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/inquiry",
+     "to_screen": "inquiry"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/ledgers",
+     "to_screen": "ledger-def"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members/:id",
+     "to_screen": "member-detail"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members",
+     "to_screen": "members"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/my-progress",
+     "to_screen": "my-progress"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/notices",
+     "to_screen": "notices"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/onboard/interview",
+     "to_screen": "onboard-interview"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/audit",
+     "to_screen": "ops-audit"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/billing",
+     "to_screen": "ops-billing"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/catalog",
+     "to_screen": "ops-catalog"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops",
+     "to_screen": "ops-home"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/notices",
+     "to_screen": "ops-notices"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/review",
+     "to_screen": "ops-review"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/services",
+     "to_screen": "ops-services"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/skills",
+     "to_screen": "ops-skills"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/support",
+     "to_screen": "ops-support"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/tenants/:id",
+     "to_screen": "ops-tenant"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/policies",
+     "to_screen": "policies"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/records",
+     "to_screen": "records"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/review",
+     "to_screen": "review"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/security",
+     "to_screen": "security-brief"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/services",
+     "to_screen": "services"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/tasks",
+     "to_screen": "tasks"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/today",
+     "to_screen": "today"
     }
    ]
   },
@@ -12977,6 +13731,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -13008,6 +13763,7 @@
     "F-004",
     "F-005",
     "F-006",
+    "F-007",
     "F-008",
     "F-010",
     "F-011",
@@ -13255,6 +14011,8 @@
    "entity_name": "ledger_fields",
    "used_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -13421,6 +14179,60 @@
     "F-009",
     "F-011",
     "F-017"
+   ]
+  },
+  {
+   "entity_id": "E-173",
+   "entity_name": "ledger_record_tickets",
+   "used_by_screens": [
+    "onboard-draft",
+    "records",
+    "record-detail",
+    "ledger-def",
+    "company-model"
+   ],
+   "used_by_features": [
+    "F-001",
+    "F-007",
+    "F-008",
+    "F-011",
+    "F-013"
+   ]
+  },
+  {
+   "entity_id": "E-174",
+   "entity_name": "ledger_record_guest_shares",
+   "used_by_screens": [
+    "onboard-draft",
+    "records",
+    "record-detail",
+    "ledger-def",
+    "company-model"
+   ],
+   "used_by_features": [
+    "F-001",
+    "F-007",
+    "F-008",
+    "F-011",
+    "F-013"
+   ]
+  },
+  {
+   "entity_id": "E-175",
+   "entity_name": "ledger_ai_tasks",
+   "used_by_screens": [
+    "onboard-draft",
+    "records",
+    "record-detail",
+    "ledger-def",
+    "company-model"
+   ],
+   "used_by_features": [
+    "F-001",
+    "F-007",
+    "F-008",
+    "F-011",
+    "F-013"
    ]
   },
   {
@@ -13770,6 +14582,7 @@
     "bridge-setup",
     "credentials",
     "clone-chat",
+    "records",
     "member-detail",
     "requests",
     "portal"
@@ -13778,6 +14591,7 @@
     "F-004",
     "F-005",
     "F-006",
+    "F-007",
     "F-010",
     "F-011",
     "F-013",
@@ -13874,7 +14688,6 @@
     "approvals",
     "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "used_by_features": [
@@ -13882,7 +14695,6 @@
     "F-004",
     "F-005",
     "F-006",
-    "F-007",
     "F-010",
     "F-011",
     "F-013",
@@ -13924,6 +14736,7 @@
     "onboard-testrun",
     "approvals",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
     "ledger-def",
@@ -14928,7 +15741,6 @@
    "used_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
@@ -14942,7 +15754,6 @@
     "F-004",
     "F-005",
     "F-006",
-    "F-007",
     "F-010",
     "F-011",
     "F-013",
@@ -15169,6 +15980,8 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -15185,6 +15998,7 @@
     "F-004",
     "F-005",
     "F-006",
+    "F-007",
     "F-010",
     "F-011",
     "F-012",
@@ -15338,6 +16152,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15350,6 +16165,7 @@
     "F-004",
     "F-005",
     "F-006",
+    "F-007",
     "F-010",
     "F-011",
     "F-013",
@@ -15710,6 +16526,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15722,6 +16539,7 @@
     "F-004",
     "F-005",
     "F-006",
+    "F-007",
     "F-010",
     "F-011",
     "F-013",
@@ -15827,6 +16645,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15839,6 +16658,7 @@
     "F-004",
     "F-005",
     "F-006",
+    "F-007",
     "F-010",
     "F-011",
     "F-013",
@@ -15852,6 +16672,7 @@
    "entity_id": "E-147",
    "entity_name": "guest_groups",
    "used_by_screens": [
+    "record-detail",
     "members",
     "tickets",
     "requests",
@@ -15862,6 +16683,7 @@
     "F-004",
     "F-005",
     "F-006",
+    "F-007",
     "F-010",
     "F-013",
     "F-021",
@@ -15913,6 +16735,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15925,6 +16748,7 @@
     "F-004",
     "F-005",
     "F-006",
+    "F-007",
     "F-010",
     "F-011",
     "F-013",
@@ -15941,6 +16765,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15953,6 +16778,7 @@
     "F-004",
     "F-005",
     "F-006",
+    "F-007",
     "F-010",
     "F-011",
     "F-013",
@@ -15969,6 +16795,7 @@
     "approvals",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
@@ -15981,6 +16808,7 @@
     "F-004",
     "F-005",
     "F-006",
+    "F-007",
     "F-010",
     "F-011",
     "F-013",
@@ -16209,7 +17037,10 @@
     "E-167",
     "E-168",
     "E-169",
-    "E-170"
+    "E-170",
+    "E-173",
+    "E-174",
+    "E-175"
    ],
    "api_endpoints_draft": [
     "GET /api/invitations",
@@ -16586,27 +17417,37 @@
     "records"
    ],
    "entities": [
+    "E-004",
     "E-018",
     "E-019",
     "E-020",
     "E-021",
     "E-022",
-    "E-050",
+    "E-044",
     "E-052",
     "E-072",
     "E-073",
     "E-080",
-    "E-094",
+    "E-106",
+    "E-114",
+    "E-128",
+    "E-135",
+    "E-136",
+    "E-137",
+    "E-138",
+    "E-147",
     "E-167",
     "E-168",
     "E-169",
-    "E-170"
+    "E-170",
+    "E-173",
+    "E-174",
+    "E-175"
    ],
    "api_endpoints_draft": [
-    "GET /api/ledger_definitions",
-    "GET /api/ledger_records",
     "PATCH /api/ledger_definitions/:id",
-    "PATCH /api/ledger_records/:id"
+    "PATCH /api/ledger_records/:id",
+    "POST /api/ledger_definitions"
    ]
   },
   {
@@ -16651,7 +17492,10 @@
     "E-169",
     "E-170",
     "E-171",
-    "E-172"
+    "E-172",
+    "E-173",
+    "E-174",
+    "E-175"
    ],
    "api_endpoints_draft": [
     "GET /api/goals",
@@ -16911,7 +17755,10 @@
     "E-167",
     "E-168",
     "E-169",
-    "E-170"
+    "E-170",
+    "E-173",
+    "E-174",
+    "E-175"
    ],
    "api_endpoints_draft": [
     "DELETE /api/members/:id",
@@ -17067,7 +17914,10 @@
     "E-167",
     "E-168",
     "E-169",
-    "E-170"
+    "E-170",
+    "E-173",
+    "E-174",
+    "E-175"
    ],
    "api_endpoints_draft": [
     "GET /api/conversations",
@@ -17735,7 +18585,6 @@
     "onboard-draft",
     "onboard-interview",
     "onboard-testrun",
-    "record-detail",
     "requests",
     "review",
     "tasks",

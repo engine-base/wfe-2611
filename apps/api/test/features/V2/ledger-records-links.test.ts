@@ -425,7 +425,7 @@ describe("K-2019 回数の上限と設定の値", () => {
       { label: "提案中", calc: "count", field_id: null, stage_ids: [l.stage.offer], month_field_id: null },
       { label: "今月の提案", calc: "count", field_id: null, stage_ids: [], month_field_id: l.field.proposed },
     ];
-    await f.admin.query("update ledger_definitions set summary = ::jsonb where id = ", [l.id, JSON.stringify(parts)]);
+    await f.admin.query("update ledger_definitions set summary = $2::jsonb where id = $1", [l.id, JSON.stringify(parts)]);
     expect(metaOf(await json(await listOf(W.admin, l)))["summary"]).toEqual([
       { label: "見込みの合計", value: 300, unit: "円" },
       { label: "提案中", value: 1, unit: "件" },

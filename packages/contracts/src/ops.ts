@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:c95a76ba93bea61e
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:ab5b4e4479b31606
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -66,6 +66,7 @@ export interface Ops {
   getJobControl: { params: { id: string }; query: never; body: never; data: T.JobControl };
   mirrorConversationEntries: { params: { id: string }; query: never; body: T.ConversationEntriesInput; data: T.ConversationEntriesMirrored };
   finishBridgeJob: { params: { id: string }; query: never; body: T.BridgeFinishInput; data: T.BridgeFinish };
+  submitLedgerAiResult: { params: { id: string }; query: never; body: T.LedgerAiResultInput; data: T.LedgerAiResult };
   reportJobProgress: { params: { id: string }; query: never; body: T.BridgeProgressInput; data: T.BridgeJobEvents };
   askFromBridge: { params: { id: string }; query: never; body: T.MessagesInput; data: T.Messages };
   getBridgeQuestionAnswer: { params: { id: string; qid: string }; query: never; body: never; data: T.Messages };
@@ -299,6 +300,21 @@ export interface Ops {
   askPortalRequestQuestions: { params: never; query: never; body: T.PortalQuestionsInput; data: T.PortalQuestions };
   getPortalTicket: { params: { id: string }; query: never; body: never; data: T.PortalTicket };
   postPortalTicketMessage: { params: { id: string }; query: never; body: T.PortalTicketMessageInput; data: T.PortalTicketMessageCreated };
+  requestLedgerAdvice: { params: never; query: never; body: T.LedgerAdviceRequestInput; data: T.LedgerAdviceRequested };
+  resolveLedgerAdvice: { params: { id: string }; query: never; body: T.LedgerAdviceResolveInput; data: T.LedgerAdviceResolved };
+  requestLedgerImportDraft: { params: never; query: never; body: T.LedgerImportDraftInput; data: T.LedgerImportDraft };
+  getLedgerImportDraft: { params: { id: string }; query: never; body: never; data: T.LedgerImportDraft };
+  setLedgerStageDispatch: { params: { id: string }; query: never; body: T.LedgerStageDispatchInput; data: T.LedgerStageDispatch };
+  listLedgerRecords: { params: never; query: { "ledger_id"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.LedgerRecordRow[] };
+  createLedgerRecord: { params: never; query: never; body: T.LedgerRecordCreateInput; data: T.LedgerRecordDetail };
+  getLedgerRecord: { params: { id: string }; query: never; body: never; data: T.LedgerRecordDetail };
+  updateLedgerRecord: { params: { id: string }; query: never; body: T.LedgerRecordUpdateInput; data: T.LedgerRecordDetail };
+  deleteLedgerRecord: { params: { id: string }; query: never; body: never; data: T.LedgerRecordDeleted };
+  setLedgerRecordShares: { params: { id: string }; query: never; body: T.LedgerRecordSharesInput; data: T.LedgerRecordDetail };
+  moveLedgerRecordStage: { params: { id: string }; query: never; body: T.LedgerRecordMoveInput; data: T.LedgerRecordDetail };
+  linkLedgerRecordTicket: { params: { id: string }; query: never; body: T.LedgerRecordLinkInput; data: T.LedgerRecordDetail };
+  unlinkLedgerRecordTicket: { params: { id: string; ticket_id: string }; query: never; body: never; data: T.LedgerRecordDetail };
+  importLedgerRecords: { params: never; query: never; body: T.LedgerRecordImportInput; data: T.LedgerRecordImported };
   listSavedViews: { params: never; query: { "share"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.SavedView[] };
   createSavedView: { params: never; query: never; body: T.SavedViewInput; data: T.SavedView };
   updateSavedView: { params: { id: string }; query: never; body: T.SavedViewUpdateInput; data: T.SavedView };

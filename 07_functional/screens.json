@@ -2831,6 +2831,9 @@
     "E-168",
     "E-169",
     "E-170",
+    "E-173",
+    "E-174",
+    "E-175",
     "E-024",
     "E-007",
     "E-004",
@@ -14542,7 +14545,7 @@
   {
    "id": "records",
    "name": "台帳",
-   "purpose": "案件・請求・問い合わせを工程のカンバンか一覧で見て、止まっているものを見つける",
+   "purpose": "グループごとの台帳の 1 件を、工程のカンバンかリストで見て、止まっているものを見つける。台帳ごとに画面は作らない。顧客リストは自分のAI の下書きを確かめてから入れる",
    "acts": [
     "A24",
     "A47"
@@ -14560,11 +14563,78 @@
    ],
    "states": [
     {
+     "id": "k",
+     "label": "カンバン（工程）"
+    },
+    {
      "id": "n",
-     "label": "通常"
+     "label": "リスト"
+    },
+    {
+     "id": "s",
+     "label": "止まっている"
+    },
+    {
+     "id": "o",
+     "label": "別の台帳（請求）"
+    },
+    {
+     "id": "ge",
+     "label": "空"
+    },
+    {
+     "id": "gs",
+     "label": "AI が止まっている"
     }
    ],
-   "transitions": [],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "record-detail",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
    "responsive": "375/768/1024/1440（横溢れ 0・本文 720 以上）",
    "responsive_breakpoints": [
     "375",
@@ -14586,86 +14656,1242 @@
    "related_apis": [
     {
      "act": "A24",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ledger_definitions/:id",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/records",
+     "table": "ledger_records",
+     "operation_id": "listLedgerRecords",
      "auth": "session（会社・層・権限）",
      "related_entities": [
-      "E-018",
-      "E-021",
       "E-022",
-      "E-020"
+      "E-018",
+      "E-020",
+      "E-019",
+      "E-175",
+      "E-174"
      ],
      "choke_points": [
       "C2"
      ],
      "source": [
+      "D-200.11",
       "D-038",
-      "D-014"
+      "D-014",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/records",
+     "table": "ledger_records",
+     "operation_id": "createLedgerRecord",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-018",
+      "E-020",
+      "E-019",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-076",
+      "D-125.167",
+      "D-026"
+     ]
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/records/import",
+     "table": "ledger_records",
+     "operation_id": "importLedgerRecords",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-018",
+      "E-020",
+      "E-019",
+      "E-175",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-076",
+      "D-125.167",
+      "D-026"
+     ]
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/record-import-drafts",
+     "table": "ledger_ai_tasks",
+     "operation_id": "requestLedgerImportDraft",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-175",
+      "E-018",
+      "E-044",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-076",
+      "D-125.167",
+      "D-026"
      ]
     },
     {
      "act": "A47",
      "role": "data_fetch",
      "method": "GET",
-     "path_draft": "/api/ledger_definitions",
+     "path_draft": "/api/record-import-drafts/:id",
+     "table": "ledger_ai_tasks",
+     "operation_id": "getLedgerImportDraft",
      "auth": "session（会社・層・権限）",
      "related_entities": [
-      "E-018",
-      "E-021",
-      "E-022",
-      "E-020"
+      "E-175"
      ],
      "choke_points": [
       "C2"
      ],
      "source": [
+      "D-200.11",
       "D-038",
       "D-010",
+      "D-076",
+      "D-125.167",
       "D-026"
+     ]
+    },
+    {
+     "act": "A24",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/record-advice",
+     "table": "ledger_ai_tasks",
+     "operation_id": "requestLedgerAdvice",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-175",
+      "E-018",
+      "E-022",
+      "E-044",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-014",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A24",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/record-advice/:id/resolve",
+     "table": "ledger_ai_tasks",
+     "operation_id": "resolveLedgerAdvice",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-175",
+      "E-022",
+      "E-106",
+      "E-173",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-014",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/bridge/jobs/:id/ledger-result",
+     "table": "bridge_jobs",
+     "operation_id": "submitLedgerAiResult",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-044",
+      "E-175",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-076",
+      "D-125.167",
+      "D-026"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/account",
+     "to_screen": "account",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/close",
+     "to_screen": "account-close",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai",
+     "to_screen": "ai-activity",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai-staff",
+     "to_screen": "ai-staff",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/approvals",
+     "to_screen": "approvals",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/audit",
+     "to_screen": "audit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/automations/:id/repair",
+     "to_screen": "automation-repair",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/billing",
+     "to_screen": "billing",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/setup/bridge",
+     "to_screen": "bridge-setup",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/talk",
+     "to_screen": "clone-chat",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/clone-memory",
+     "to_screen": "clone-memory",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/thread",
+     "to_screen": "clone-thread",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/company-model",
+     "to_screen": "company-model",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/company",
+     "to_screen": "company-settings",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/credentials",
+     "to_screen": "credentials",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/duties",
+     "to_screen": "duties",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/export",
+     "to_screen": "export",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/allocation",
+     "to_screen": "goal-allocation",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/edit",
+     "to_screen": "goal-edit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals",
+     "to_screen": "goals",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/hypotheses",
+     "to_screen": "hypotheses",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/import",
+     "to_screen": "import",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/inquiry",
+     "to_screen": "inquiry",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/ledgers",
+     "to_screen": "ledger-def",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members/:id",
+     "to_screen": "member-detail",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members",
+     "to_screen": "members",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/my-progress",
+     "to_screen": "my-progress",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/notices",
+     "to_screen": "notices",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/onboard/interview",
+     "to_screen": "onboard-interview",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/audit",
+     "to_screen": "ops-audit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/billing",
+     "to_screen": "ops-billing",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/catalog",
+     "to_screen": "ops-catalog",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops",
+     "to_screen": "ops-home",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/notices",
+     "to_screen": "ops-notices",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/review",
+     "to_screen": "ops-review",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/services",
+     "to_screen": "ops-services",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/skills",
+     "to_screen": "ops-skills",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/support",
+     "to_screen": "ops-support",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/tenants/:id",
+     "to_screen": "ops-tenant",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/policies",
+     "to_screen": "policies",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/records/:id",
+     "to_screen": "record-detail",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/review",
+     "to_screen": "review",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/security",
+     "to_screen": "security-brief",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/services",
+     "to_screen": "services",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/tasks",
+     "to_screen": "tasks",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/today",
+     "to_screen": "today",
+     "source": [
+      "D-200.11"
      ]
     }
    ],
    "required_apis": [
     {
      "act": "A24",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ledger_definitions/:id",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/records",
+     "table": "ledger_records",
+     "operation_id": "listLedgerRecords",
      "auth": "session（会社・層・権限）",
      "related_entities": [
-      "E-018",
-      "E-021",
       "E-022",
-      "E-020"
+      "E-018",
+      "E-020",
+      "E-019",
+      "E-175",
+      "E-174"
      ],
      "choke_points": [
       "C2"
      ],
      "source": [
+      "D-200.11",
       "D-038",
-      "D-014"
+      "D-014",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/records",
+     "table": "ledger_records",
+     "operation_id": "createLedgerRecord",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-018",
+      "E-020",
+      "E-019",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-076",
+      "D-125.167",
+      "D-026"
+     ]
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/records/import",
+     "table": "ledger_records",
+     "operation_id": "importLedgerRecords",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-018",
+      "E-020",
+      "E-019",
+      "E-175",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-076",
+      "D-125.167",
+      "D-026"
+     ]
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/record-import-drafts",
+     "table": "ledger_ai_tasks",
+     "operation_id": "requestLedgerImportDraft",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-175",
+      "E-018",
+      "E-044",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-076",
+      "D-125.167",
+      "D-026"
      ]
     },
     {
      "act": "A47",
      "role": "data_fetch",
      "method": "GET",
-     "path_draft": "/api/ledger_definitions",
+     "path_draft": "/api/record-import-drafts/:id",
+     "table": "ledger_ai_tasks",
+     "operation_id": "getLedgerImportDraft",
      "auth": "session（会社・層・権限）",
      "related_entities": [
-      "E-018",
-      "E-021",
-      "E-022",
-      "E-020"
+      "E-175"
      ],
      "choke_points": [
       "C2"
      ],
      "source": [
+      "D-200.11",
       "D-038",
       "D-010",
+      "D-076",
+      "D-125.167",
       "D-026"
+     ]
+    },
+    {
+     "act": "A24",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/record-advice",
+     "table": "ledger_ai_tasks",
+     "operation_id": "requestLedgerAdvice",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-175",
+      "E-018",
+      "E-022",
+      "E-044",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-014",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A24",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/record-advice/:id/resolve",
+     "table": "ledger_ai_tasks",
+     "operation_id": "resolveLedgerAdvice",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-175",
+      "E-022",
+      "E-106",
+      "E-173",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-014",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A47",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/bridge/jobs/:id/ledger-result",
+     "table": "bridge_jobs",
+     "operation_id": "submitLedgerAiResult",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-044",
+      "E-175",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-076",
+      "D-125.167",
+      "D-026"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/account",
+     "to_screen": "account",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/close",
+     "to_screen": "account-close",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai",
+     "to_screen": "ai-activity",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai-staff",
+     "to_screen": "ai-staff",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/approvals",
+     "to_screen": "approvals",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/audit",
+     "to_screen": "audit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/automations/:id/repair",
+     "to_screen": "automation-repair",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/billing",
+     "to_screen": "billing",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/setup/bridge",
+     "to_screen": "bridge-setup",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/talk",
+     "to_screen": "clone-chat",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/clone-memory",
+     "to_screen": "clone-memory",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/thread",
+     "to_screen": "clone-thread",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/company-model",
+     "to_screen": "company-model",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/company",
+     "to_screen": "company-settings",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/credentials",
+     "to_screen": "credentials",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/duties",
+     "to_screen": "duties",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/export",
+     "to_screen": "export",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/allocation",
+     "to_screen": "goal-allocation",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/edit",
+     "to_screen": "goal-edit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals",
+     "to_screen": "goals",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/hypotheses",
+     "to_screen": "hypotheses",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/import",
+     "to_screen": "import",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/inquiry",
+     "to_screen": "inquiry",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/ledgers",
+     "to_screen": "ledger-def",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members/:id",
+     "to_screen": "member-detail",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members",
+     "to_screen": "members",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/my-progress",
+     "to_screen": "my-progress",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/notices",
+     "to_screen": "notices",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/onboard/interview",
+     "to_screen": "onboard-interview",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/audit",
+     "to_screen": "ops-audit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/billing",
+     "to_screen": "ops-billing",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/catalog",
+     "to_screen": "ops-catalog",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops",
+     "to_screen": "ops-home",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/notices",
+     "to_screen": "ops-notices",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/review",
+     "to_screen": "ops-review",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/services",
+     "to_screen": "ops-services",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/skills",
+     "to_screen": "ops-skills",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/support",
+     "to_screen": "ops-support",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/tenants/:id",
+     "to_screen": "ops-tenant",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/policies",
+     "to_screen": "policies",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/records/:id",
+     "to_screen": "record-detail",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/review",
+     "to_screen": "review",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/security",
+     "to_screen": "security-brief",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/services",
+     "to_screen": "services",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/tasks",
+     "to_screen": "tasks",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/today",
+     "to_screen": "today",
+     "source": [
+      "D-200.11"
      ]
     }
    ],
@@ -14673,30 +15899,39 @@
     "E-018",
     "E-021",
     "E-022",
-    "E-020"
+    "E-020",
+    "E-019",
+    "E-175",
+    "E-174",
+    "E-052",
+    "E-044",
+    "E-106",
+    "E-173"
    ],
-   "mock_path": null,
+   "mock_path": "06_mockup/v1/v1-records.html",
    "route": "/records",
    "meta_tags": {
     "screen_id": "records",
     "screen_name": "台帳",
     "category": "outside",
     "status": "decided",
-    "version": "v2"
+    "version": "v1"
    },
    "h1_text": "台帳",
    "kpi_labels": [],
    "section_h2_texts": [],
    "checklist": [],
-   "release": "v2",
+   "release": "v1",
    "has_shell": true,
    "legacy_drift_notes": null,
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
+    "D-200.11",
     "D-038",
     "D-039",
     "D-014",
+    "D-076",
     "D-068",
     "D-003.8",
     "D-006.2",
@@ -14714,7 +15949,7 @@
   {
    "id": "record-detail",
    "name": "台帳の1件",
-   "purpose": "1件の中身・段階・関連するタスクと証跡を見て、次の段階へ動かす",
+   "purpose": "1 件の中身・次の一手・子チケット・つながり・動きを見て、次の段階へ動かす。動かすと、その段階に決めてある仕事が配られる",
    "acts": [
     "A18",
     "A19"
@@ -14722,10 +15957,8 @@
    "objects": [
     "レコード",
     "段階",
-    "タスク",
-    "添付",
-    "証跡",
-    "成果物"
+    "チケット",
+    "証跡"
    ],
    "primary_action": "次の段階へ",
    "fields": [],
@@ -14736,10 +15969,65 @@
    "states": [
     {
      "id": "n",
-     "label": "通常"
+     "label": "中身"
+    },
+    {
+     "id": "m",
+     "label": "次の段階へ"
+    },
+    {
+     "id": "gs",
+     "label": "AI が止まっている"
     }
    ],
-   "transitions": [],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
    "responsive": "375/768/1024/1440（横溢れ 0・本文 720 以上）",
    "responsive_breakpoints": [
     "375",
@@ -14763,41 +16051,607 @@
      "act": "A18",
      "role": "data_fetch",
      "method": "GET",
-     "path_draft": "/api/ledger_records",
+     "path_draft": "/api/records/:id",
+     "table": "ledger_records",
+     "operation_id": "getLedgerRecord",
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-022",
-      "E-020",
-      "E-094",
+      "E-173",
+      "E-174",
+      "E-175",
       "E-052"
      ],
      "choke_points": [
       "C2"
      ],
      "source": [
+      "D-200.11",
       "D-038",
-      "D-010"
+      "D-010",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/records/:id",
+     "table": "ledger_records",
+     "operation_id": "updateLedgerRecord",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-019",
+      "E-175",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-125.167"
      ]
     },
     {
      "act": "A19",
      "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ledger_records/:id",
+     "method": "POST",
+     "path_draft": "/api/records/:id/stage",
+     "table": "ledger_records",
+     "operation_id": "moveLedgerRecordStage",
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-022",
       "E-020",
-      "E-094",
+      "E-106",
+      "E-173",
+      "E-175",
       "E-052"
      ],
      "choke_points": [
-      "C2",
-      "C3"
+      "C2"
      ],
      "source": [
+      "D-200.11",
       "D-038",
-      "D-039"
+      "D-039",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/records/:id",
+     "table": "ledger_records",
+     "operation_id": "deleteLedgerRecord",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-175",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/records/:id/tickets",
+     "table": "ledger_records",
+     "operation_id": "linkLedgerRecordTicket",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-173",
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/records/:id/tickets/:ticket_id",
+     "table": "ledger_records",
+     "operation_id": "unlinkLedgerRecordTicket",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-173",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/records/:id/shares",
+     "table": "ledger_records",
+     "operation_id": "setLedgerRecordShares",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-174",
+      "E-147",
+      "E-019",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A19",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/record-stages/:id/dispatch",
+     "table": "ledger_stages",
+     "operation_id": "setLedgerStageDispatch",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-020",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-039",
+      "D-125.167"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/account",
+     "to_screen": "account",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/close",
+     "to_screen": "account-close",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai",
+     "to_screen": "ai-activity",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai-staff",
+     "to_screen": "ai-staff",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/approvals",
+     "to_screen": "approvals",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/audit",
+     "to_screen": "audit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/automations/:id/repair",
+     "to_screen": "automation-repair",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/billing",
+     "to_screen": "billing",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/setup/bridge",
+     "to_screen": "bridge-setup",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/talk",
+     "to_screen": "clone-chat",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/clone-memory",
+     "to_screen": "clone-memory",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/thread",
+     "to_screen": "clone-thread",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/company-model",
+     "to_screen": "company-model",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/company",
+     "to_screen": "company-settings",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/credentials",
+     "to_screen": "credentials",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/duties",
+     "to_screen": "duties",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/export",
+     "to_screen": "export",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/allocation",
+     "to_screen": "goal-allocation",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/edit",
+     "to_screen": "goal-edit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals",
+     "to_screen": "goals",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/hypotheses",
+     "to_screen": "hypotheses",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/import",
+     "to_screen": "import",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/inquiry",
+     "to_screen": "inquiry",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/ledgers",
+     "to_screen": "ledger-def",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members/:id",
+     "to_screen": "member-detail",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members",
+     "to_screen": "members",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/my-progress",
+     "to_screen": "my-progress",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/notices",
+     "to_screen": "notices",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/onboard/interview",
+     "to_screen": "onboard-interview",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/audit",
+     "to_screen": "ops-audit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/billing",
+     "to_screen": "ops-billing",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/catalog",
+     "to_screen": "ops-catalog",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops",
+     "to_screen": "ops-home",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/notices",
+     "to_screen": "ops-notices",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/review",
+     "to_screen": "ops-review",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/services",
+     "to_screen": "ops-services",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/skills",
+     "to_screen": "ops-skills",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/support",
+     "to_screen": "ops-support",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/tenants/:id",
+     "to_screen": "ops-tenant",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/policies",
+     "to_screen": "policies",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/records",
+     "to_screen": "records",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/review",
+     "to_screen": "review",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/security",
+     "to_screen": "security-brief",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/services",
+     "to_screen": "services",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/tasks",
+     "to_screen": "tasks",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/today",
+     "to_screen": "today",
+     "source": [
+      "D-200.11"
      ]
     }
    ],
@@ -14806,72 +16660,650 @@
      "act": "A18",
      "role": "data_fetch",
      "method": "GET",
-     "path_draft": "/api/ledger_records",
+     "path_draft": "/api/records/:id",
+     "table": "ledger_records",
+     "operation_id": "getLedgerRecord",
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-022",
-      "E-020",
-      "E-094",
+      "E-173",
+      "E-174",
+      "E-175",
       "E-052"
      ],
      "choke_points": [
       "C2"
      ],
      "source": [
+      "D-200.11",
       "D-038",
-      "D-010"
+      "D-010",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/records/:id",
+     "table": "ledger_records",
+     "operation_id": "updateLedgerRecord",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-019",
+      "E-175",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-125.167"
      ]
     },
     {
      "act": "A19",
      "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ledger_records/:id",
+     "method": "POST",
+     "path_draft": "/api/records/:id/stage",
+     "table": "ledger_records",
+     "operation_id": "moveLedgerRecordStage",
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-022",
       "E-020",
-      "E-094",
+      "E-106",
+      "E-173",
+      "E-175",
       "E-052"
      ],
      "choke_points": [
-      "C2",
-      "C3"
+      "C2"
      ],
      "source": [
+      "D-200.11",
       "D-038",
-      "D-039"
+      "D-039",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/records/:id",
+     "table": "ledger_records",
+     "operation_id": "deleteLedgerRecord",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-175",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/records/:id/tickets",
+     "table": "ledger_records",
+     "operation_id": "linkLedgerRecordTicket",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-173",
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/records/:id/tickets/:ticket_id",
+     "table": "ledger_records",
+     "operation_id": "unlinkLedgerRecordTicket",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-173",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A18",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/records/:id/shares",
+     "table": "ledger_records",
+     "operation_id": "setLedgerRecordShares",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-022",
+      "E-174",
+      "E-147",
+      "E-019",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-010",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A19",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/record-stages/:id/dispatch",
+     "table": "ledger_stages",
+     "operation_id": "setLedgerStageDispatch",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-020",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.11",
+      "D-038",
+      "D-039",
+      "D-125.167"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/account",
+     "to_screen": "account",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/close",
+     "to_screen": "account-close",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai",
+     "to_screen": "ai-activity",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai-staff",
+     "to_screen": "ai-staff",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/approvals",
+     "to_screen": "approvals",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/audit",
+     "to_screen": "audit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/automations/:id/repair",
+     "to_screen": "automation-repair",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/billing",
+     "to_screen": "billing",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/setup/bridge",
+     "to_screen": "bridge-setup",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/talk",
+     "to_screen": "clone-chat",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/clone-memory",
+     "to_screen": "clone-memory",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/thread",
+     "to_screen": "clone-thread",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/company-model",
+     "to_screen": "company-model",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/company",
+     "to_screen": "company-settings",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/credentials",
+     "to_screen": "credentials",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/duties",
+     "to_screen": "duties",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/export",
+     "to_screen": "export",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/allocation",
+     "to_screen": "goal-allocation",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/edit",
+     "to_screen": "goal-edit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals",
+     "to_screen": "goals",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/hypotheses",
+     "to_screen": "hypotheses",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/import",
+     "to_screen": "import",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/inquiry",
+     "to_screen": "inquiry",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/ledgers",
+     "to_screen": "ledger-def",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members/:id",
+     "to_screen": "member-detail",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members",
+     "to_screen": "members",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/my-progress",
+     "to_screen": "my-progress",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/notices",
+     "to_screen": "notices",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/onboard/interview",
+     "to_screen": "onboard-interview",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/audit",
+     "to_screen": "ops-audit",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/billing",
+     "to_screen": "ops-billing",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/catalog",
+     "to_screen": "ops-catalog",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops",
+     "to_screen": "ops-home",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/notices",
+     "to_screen": "ops-notices",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/review",
+     "to_screen": "ops-review",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/services",
+     "to_screen": "ops-services",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/skills",
+     "to_screen": "ops-skills",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/support",
+     "to_screen": "ops-support",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/tenants/:id",
+     "to_screen": "ops-tenant",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/policies",
+     "to_screen": "policies",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/records",
+     "to_screen": "records",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/review",
+     "to_screen": "review",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/security",
+     "to_screen": "security-brief",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/services",
+     "to_screen": "services",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/tasks",
+     "to_screen": "tasks",
+     "source": [
+      "D-200.11"
+     ]
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/today",
+     "to_screen": "today",
+     "source": [
+      "D-200.11"
      ]
     }
    ],
    "related_entities": [
     "E-022",
     "E-020",
-    "E-094",
+    "E-106",
+    "E-114",
+    "E-135",
+    "E-136",
+    "E-137",
+    "E-138",
+    "E-128",
     "E-052",
     "E-072",
     "E-073",
-    "E-050"
+    "E-173",
+    "E-174",
+    "E-175",
+    "E-019",
+    "E-147",
+    "E-004"
    ],
-   "mock_path": null,
+   "mock_path": "06_mockup/v1/v1-record-detail.html",
    "route": "/records/:id",
    "meta_tags": {
     "screen_id": "record-detail",
     "screen_name": "台帳の1件",
     "category": "outside",
     "status": "decided",
-    "version": "v2"
+    "version": "v1"
    },
    "h1_text": "台帳の1件",
    "kpi_labels": [],
    "section_h2_texts": [],
    "checklist": [],
-   "release": "v2",
+   "release": "v1",
    "has_shell": true,
    "legacy_drift_notes": null,
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
+    "D-200.11",
     "D-038",
     "D-039",
     "D-010",
@@ -17306,6 +19738,9 @@
     "E-168",
     "E-169",
     "E-170",
+    "E-173",
+    "E-174",
+    "E-175",
     "E-021",
     "E-052",
     "E-022",
@@ -17458,6 +19893,9 @@
     "E-168",
     "E-169",
     "E-170",
+    "E-173",
+    "E-174",
+    "E-175",
     "E-024",
     "E-004",
     "E-058",
