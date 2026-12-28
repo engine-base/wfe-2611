@@ -8679,7 +8679,7 @@
   {
    "table": "memories",
    "class": "skeleton",
-   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "why": "会社モデルの口 getCompanyModel が数と題を読む（D-200.13 が D-152.20 の凍結を改めた）。書く口は足さない",
    "writes": [],
    "reads": [],
    "boundary": false
