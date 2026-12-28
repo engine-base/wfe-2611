@@ -15,7 +15,8 @@ import f12_contract_kit as k  # noqa: E402
 from portable_regex import portable  # noqa: E402  作り手が契約に書くときの直し（K-1117）
 
 BILL_STATES = ["unpaid", "paid", "overdue"]
-OPS_INVOICE = {"id", "workspace", "plan_name", "month", "amount_total", "state", "paid_total", "difference", "due_on", "can_record_payment", "payments"}
+OPS_INVOICE = {"id", "workspace", "plan_name", "month", "amount_total", "state", "paid_total", "difference", "due_on", "can_record_payment", "payments",
+               "payment_method", "card_state"}
 PLAN_CHOICE = {"plan_key", "name", "price_monthly", "member_limit", "current", "can_choose", "reason", "effective_from",
                "summary", "recommended", "upgrade", "upcoming"}
 PLAN_CHANGE = {"plan_key", "effective_from", "prorated_amount", "next_invoice_on"}
@@ -23,8 +24,8 @@ PLAN_CHANGE = {"plan_key", "effective_from", "prorated_amount", "next_invoice_on
 
 class UserBilling(unittest.TestCase):
     def test_K1005_DC_001_get_billing(self) -> None:
-        """K1005-DC-001 getBilling：答えは terms・payee・contact・invoices・overdue・free・can_edit_contact の 7 欄（表の写しの subscriptions を返さない）"""
-        self.assertEqual(k.output_fields("getBilling"), {"terms", "payee", "contact", "invoices", "overdue", "free", "can_edit_contact"})
+        """K1005-DC-001 getBilling：答えは terms・payee・contact・invoices・overdue・free・can_edit_contact・payment（支払い方法の今・K-2043）の 8 欄（表の写しの subscriptions を返さない）"""
+        self.assertEqual(k.output_fields("getBilling"), {"terms", "payee", "contact", "invoices", "overdue", "free", "can_edit_contact", "payment"})
 
     def test_K1005_DC_002_pdf_unchanged(self) -> None:
         """K1005-DC-002 downloadInvoicePdf の形は今のまま（url と expires_at・書き出しではない＝D-156.13）"""
@@ -85,8 +86,8 @@ class OpsBilling(unittest.TestCase):
         self.assertEqual(k.output_fields("recordPayment"), OPS_INVOICE)
 
     def test_K1005_DC_009_workspace_billing(self) -> None:
-        """K1005-DC-009 getOpsWorkspaceBilling：答えは plan・members・payment_terms・invoices の 4 欄（利用量は人数だけ・D-156.36）"""
-        self.assertEqual(k.output_fields("getOpsWorkspaceBilling"), {"plan", "members", "payment_terms", "invoices"})
+        """K1005-DC-009 getOpsWorkspaceBilling：答えは plan・members・payment_terms・payment（支払い方法の今・K-2043）・invoices の 5 欄（利用量は人数だけ・D-156.36）"""
+        self.assertEqual(k.output_fields("getOpsWorkspaceBilling"), {"plan", "members", "payment_terms", "payment", "invoices"})
 
     def test_K1005_DC_010_ops_change_plan(self) -> None:
         """K1005-DC-010 changeOpsWorkspacePlan：入力は plan_key と inquiry_id（頼まれた問い合わせ・uuid・どちらも必須）・答えは changePlan と同じ 4 欄"""

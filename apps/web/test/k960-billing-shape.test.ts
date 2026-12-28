@@ -25,6 +25,15 @@ const billing = (over: Partial<BillingIn> = {}): BillingIn =>
     overdue: null,
     free: false,
     can_edit_contact: true,
+    payment: {
+      method: "invoice",
+      card: null,
+      problem: null,
+      transfer_due: false,
+      charge_day: null,
+      card_ready: true,
+      publishable_key: null,
+    },
     ...over,
   }) as BillingIn;
 

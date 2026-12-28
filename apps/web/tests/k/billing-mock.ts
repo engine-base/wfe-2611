@@ -23,7 +23,18 @@ export interface InvoiceA {
   state: "unpaid" | "paid" | "overdue";
   paid_on?: string;
 }
+/** 支払い方法の今（K-2043）。カードの用意が在る環境の、請求書払いの会社 */
+export const PAY_INVOICE = {
+  method: "invoice" as "card" | "invoice",
+  card: null as { brand: string; last4: string; expires_on: string } | null,
+  problem: null as { count: number; amount_total: number; month: string; deadline: string } | null,
+  transfer_due: false,
+  charge_day: null as number | null,
+  card_ready: true,
+  publishable_key: "test-publishable-key" as string | null,
+};
 export interface BillingA {
+  payment: typeof PAY_INVOICE;
   terms: string;
   payee: { lines: string[] };
   contact: { company: string; attn: string; email: string };
@@ -86,6 +97,7 @@ export const billingTaka = (): BillingA => ({
   overdue: null,
   free: false,
   can_edit_contact: true,
+  payment: { ...PAY_INVOICE },
 });
 export const billingOverdue = (): BillingA => {
   const b = billingTaka();
@@ -148,7 +160,8 @@ export const plansPriceChange = (): PlanA[] =>
   );
 
 // ---------------------------------------------------------------- 差し替え
-export type BOp = "billing" | "pdf" | "contact" | "plans" | "plan" | "security" | "stepUp";
+export type BOp =
+  "billing" | "pdf" | "contact" | "plans" | "plan" | "security" | "stepUp" | "cardSetup" | "cardSave" | "cardRemove";
 export interface Reply {
   status: number;
   body: unknown;
@@ -179,7 +192,7 @@ export const invalid = (field: string, message: string): Reply => ({
 });
 
 const API =
-  /\/api\/v1\/(workspace\/(billing|billing-contact|plans|plan)|invoices\/[^/]+\/pdf|me\/security|auth\/step-up)(\?|$)/;
+  /\/api\/v1\/(workspace\/(billing|billing-contact|plans|plan|payment-method\/card|payment-method\/card-setup)|invoices\/[^/]+\/pdf|me\/security|auth\/step-up)(\?|$)/;
 
 export async function mockBilling(
   page: Page,
@@ -241,6 +254,24 @@ export async function mockBilling(
         const b = mk.calls.at(-1)!.body as BillingA["contact"];
         mk.billing = { ...mk.billing, contact: { company: b.company, attn: b.attn, email: b.email } };
         return ok(mk.billing.contact);
+      });
+    if (p === "/workspace/payment-method/card-setup" && m === "POST")
+      return answer("cardSetup", route, req, undefined, () =>
+        ok({ client_secret: "setup_1_secret", setup_ref: "setup_1" }, undefined, 201),
+      );
+    if (p === "/workspace/payment-method/card" && m === "PUT")
+      return answer("cardSave", route, req, undefined, () => {
+        const card = { brand: "visa", last4: "4242", expires_on: "2031-02-28" };
+        mk.billing = { ...mk.billing, payment: { ...mk.billing.payment, method: "card", card, problem: null } };
+        return ok({ payment: mk.billing.payment, charged: 0, charge_failed: 0 });
+      });
+    if (p === "/workspace/payment-method/card" && m === "DELETE")
+      return answer("cardRemove", route, req, undefined, () => {
+        mk.billing = {
+          ...mk.billing,
+          payment: { ...mk.billing.payment, method: "invoice", card: null, problem: null },
+        };
+        return ok(mk.billing.payment);
       });
     if (p === "/workspace/plans" && m === "GET")
       return answer("plans", route, req, undefined, () =>
