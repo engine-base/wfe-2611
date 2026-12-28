@@ -1110,7 +1110,7 @@ QUERIES = {
     "listSavedViews": ["share"],
     "listApprovalQueue": ["kind", "sort"],
     "listApprovalHistory": ["decision", "from", "to", "ticket_id"],   # ticket_id：1 つのチケットの分だけ（K-1676）
-    "listConversations": ["kinds"],   # 探す（q）・星（starred）は作らない（D-153.16・K-757）。cursor と limit はいつも付く。kinds は一覧に出す会話の種類（clone・ticket・K-2031）
+    "listConversations": ["kinds", "q", "starred"],   # q は題と話した中身から探す・starred は星の付いた会話だけ（K-2057・D-213）。cursor と limit はいつも付く。kinds は一覧に出す会話の種類（clone・ticket・K-2031）
     "listCloneActivity": ["kind", "from", "to"],
     "listCredentials": [],   # 絞り込みを受けない（会社はセッションから決める・cursor と limit は形だけ・K-351）
     "listPlanProposals": ["state"],

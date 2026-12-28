@@ -4,6 +4,7 @@
 //   スマホ（767 以下）では会話の一覧だけの画面（いちばん新しい会話に選んだ印・?c は付けない）。会話が 1 つも無いときと ?new=1 はスマホでも会話の画面。
 //   流れ（talk-stream.ts）は開いている会話ごとに 1 本。流れが使えない間は、作業中の間だけ 5 秒ごとに見に行く（use-talk.ts の useConv）。
 //   PC がまだ・閉じて止まった・言う口の断りは書く欄の上に出す。書いた字は断られても欄に残す
+//   会話の一覧の星と探すは use-conv-tools.tsx（K-2057）
 //   運営の AI の枠切れ（E-LIM-004・K-2042）は、書いた字を残してから、使う AI を選ぶ画面へ移す（quota-stop.ts・送った時の 1 回だけ）
 import { useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
@@ -28,6 +29,7 @@ import {
   type MessageView,
 } from "./talk-words";
 import { useAiChoice } from "./use-ai-choice";
+import { useConvTools } from "./use-conv-tools";
 import { keepWords, quotaHref, takeWords } from "./quota-stop";
 import { pcMissing, useCloneMe } from "./use-clone";
 import {
@@ -166,6 +168,7 @@ function RoomTalk({
   const older = useOlder(openId);
   const hasMore = older.more ?? view?.has_more ?? false;
   const shape = (port.useShape ?? noShape)(view, hasMore, rows);
+  const tools = useConvTools({ kinds: port.kinds, rows, view, today, name });
 
   // 読み直しをまとめる：読み直し中に来た分は 1 回だけ後ろに積む
   const refetch = useRef(conv.refetch);
@@ -352,6 +355,7 @@ function RoomTalk({
       name={name}
       convs={shape.convs?.(toConvItems(rows, today, name)) ?? toConvItems(rows, today, name)}
       current={current}
+      {...tools}
       entries={view ? (shape.entries?.(toEntries(messages, work, today)) ?? toEntries(messages, work, today)) : []}
       mview={mview}
       notFound={notFound}

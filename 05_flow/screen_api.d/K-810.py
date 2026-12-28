@@ -1,6 +1,7 @@
 # K-810 メンバーの 1 人を読む口（getMember・GET /api/v1/members/:id）。形は K-800 の「契約」の節で決めた物（この葉の口の分をこの葉が書く）
 #   体を受けない GET なので INPUTS・REQUIRED_INPUTS・VALUE_RANGES・INPUT_RULES は持たない。
 #   答えは鍵ちょうど 6（member・groups・assigned・clone・login・recent_events）。人ごとの「できること」（role_bundle・granted・revoked）は返さない（D-154.10）。
+#   clone は pc・pc_days_away・device と、使った量の値が在る人だけ usage（five_hour・week：getMyUsage と同じ { percent, resets_at, observed_at }・K-2057）
 #   本体 screen_api.py の前の答えの行（9 の鍵）は K-800 が消す（同じ鍵を 2 つのファイルが持つと作り手が止まる）
 RESPONSES = {
     "getMember": ("MemberDetail", {"member": "object", "groups": "array", "assigned": "object", "clone": "object", "login": "object", "recent_events": "array"}),

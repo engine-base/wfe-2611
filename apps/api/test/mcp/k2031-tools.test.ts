@@ -107,7 +107,7 @@ describe("K-2031 MCP の道具", () => {
 
   it("K2031-MCP-003 list_conversations：入力 kinds（字・「clone,ticket」の形）が足され、渡した時だけ口 listConversations の query.kinds にそのまま入る。渡さなければ query に kinds の鍵は無い（今までどおり）", async () => {
     const t = await tool("conversations", "list_conversations");
-    expect(Object.keys(t.inputSchema.properties).sort()).toEqual(["cursor", "kinds", "limit"]);
+    expect(Object.keys(t.inputSchema.properties).sort()).toEqual(["cursor", "kinds", "limit", "q", "starred"]); // q と starred は K-2057
     expect(t.inputSchema.properties["kinds"]?.type).toBe("string");
     expect(t.description).toContain("kinds");
     const a = record({ status: 200, body: { data: [], meta: { limit: 30, cursor: null } } });

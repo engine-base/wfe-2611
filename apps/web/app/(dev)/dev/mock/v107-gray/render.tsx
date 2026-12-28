@@ -2,7 +2,8 @@
 // グレー表示の直しの下絵の描き手（K-1960・K-1961 と、案 K-1962・K-1963）：本番の部品に見本の値を渡すだけ（口は呼ばない）。
 //   使った量の字は本番と同じ関数 meterOf（features/F3/connect-pc/usage-text.ts）で作る。時刻は 2026-12-06 12:00（日本時間）に固定
 import type { ComponentType, ReactNode } from "react";
-import { Dialog, colorOf } from "@/components/k";
+import { colorOf } from "@/components/k";
+import { MemberUsageDialog } from "@/features/F10/member/usage-dialog";
 import "@/features/F3/connect-pc/connect-pc.css";
 import { UsageMeters } from "@/features/F3/connect-pc/pc-cards";
 import { meterOf } from "@/features/F3/connect-pc/usage-text";
@@ -122,14 +123,12 @@ function CalendarWeek() {
 /** 1 人の使った量の小窓（K-1963）。メンバーの 1 人の画面の「詳しく」からも同じ物を開く（K-2040） */
 function UsageDialog({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   return (
-    <Dialog
-      open
-      title="鈴木さんの使った量"
-      subtitle="最後に届いた値 ・ 12/06 12:00"
+    <MemberUsageDialog
+      short="鈴木"
+      at="最後に届いた値 ・ 12/06 12:00"
+      view={{ five_hour: meter(64, "2026-12-06T05:10:00Z"), week: null }}
       {...(onOpenChange ? { onOpenChange } : {})}
-    >
-      <UsageMeters usage={{ five_hour: meter(64, "2026-12-06T05:10:00Z"), week: null }} />
-    </Dialog>
+    />
   );
 }
 

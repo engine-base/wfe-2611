@@ -75,9 +75,9 @@ PERMS = {
     "putMyAppDevice": ("self", "端末そのものが自分の状態を届ける。自分の行だけ", False),
     "askMyAppDevicePermission": ("self", "自分の許可待ちの端末だけ（ほかの人・消した・失効した端末は 404）", False),
 }
-# 会話の一覧の問い合わせ kinds（clone・ticket をカンマでつなぐ。重なりは口が 422）
+# 会話の一覧の問い合わせ kinds（clone・ticket をカンマでつなぐ。重なりは口が 422）・q（100 字まで）・starred（K-2057）
 QUERY_RANGES = {
-    "listConversations": {"kinds": {"pattern": "^(?:clone|ticket)(?:,(?:clone|ticket))?$"}},
+    "listConversations": {"kinds": {"pattern": "^(?:clone|ticket)(?:,(?:clone|ticket))?$"}, "q": {"maxLength": 100}, "starred": {"enum": ["true", "false"]}},
 }
 
 _DOWN = {"status": 503, "code": "E-PAGE-003", "body": {"error": "unavailable", "code": "E-PAGE-003"}, "errors": ["E-PAGE-003"]}

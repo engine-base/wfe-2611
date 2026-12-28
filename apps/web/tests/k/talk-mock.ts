@@ -7,6 +7,7 @@
 //     POST /api/v1/conversations/:id/messages    … sendConversationMessage  ← { text } → 201 { data: { id, conversation_id, job_id } }（K-758）
 //     POST /api/v1/conversations/:id/stop        … stopConversation    201 { data: { state: "stopping"|"cancelled"|"none" } }（K-758）
 //     GET  /api/v1/conversations/:id/stream      … streamConversation  text/event-stream の合図（ready・change・down・end）（K-759）
+//     PATCH /api/v1/conversations/:id            … updateConversation  ← { starred_at } → { data: { id } }（星・K-2057）
 //   流れは「合図の列」を本文に入れて返す（試験が stream を差し替える）。固定の待ちは使わない（時間は page.clock で進める）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import type { Page, Request } from "@playwright/test";
@@ -96,8 +97,13 @@ export interface TalkMock {
   olders: Record<string, string>[];
   streams: string[];
   lists: number;
+  /** 一覧の口の問い合わせ（読んだ順・K-2057） */
+  listQueries: Record<string, string>[];
+  /** 星の付け外しの体（飛んだ順・K-2057） */
+  stars: { id: string; body: Record<string, unknown> }[];
   on: {
-    list: () => Reply;
+    list: (q: Record<string, string>) => Reply;
+    star: (id: string, body: Record<string, unknown>) => Reply;
     view: (id: string) => Reply;
     older: (id: string, q: Record<string, string>) => Reply;
     create: () => Reply;
@@ -131,7 +137,10 @@ export async function mockTalk(
     olders: [],
     streams: [],
     lists: 0,
+    listQueries: [],
+    stars: [],
     on: {
+      star: (id) => ({ status: 200, body: { data: { id } } }),
       list: () => ({ status: 200, body: { data: rows, meta: { limit: 30 } } }),
       view: (id) => ({
         status: 200,
@@ -156,12 +165,20 @@ export async function mockTalk(
         return t.on.create();
       }
       t.lists++;
-      return t.on.list();
+      const q = Object.fromEntries(new URL(req.url()).searchParams.entries());
+      t.listQueries.push(q);
+      return t.on.list(q);
     }
     const m = /^\/api\/v1\/conversations\/([^/]+)(\/[a-z]+)?$/.exec(p);
     if (!m) return null;
     const id = m[1]!;
     const tail = m[2] ?? "";
+    if (tail === "" && req.method() === "PATCH") {
+      const body = (req.postDataJSON() ?? {}) as Record<string, unknown>;
+      t.stars.push({ id, body });
+      await room.gate;
+      return t.on.star(id, body);
+    }
     if (tail === "" && !post) {
       t.reads.push(id);
       return t.on.view(id);

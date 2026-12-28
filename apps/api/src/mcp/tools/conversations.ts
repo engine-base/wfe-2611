@@ -31,7 +31,7 @@ export const tools: readonly McpTool[] = [
     name: "list_conversations",
     title: "自分の AI との会話の一覧を読む",
     description:
-      "自分の AI との会話の一覧を新しい順に返します。続きは答えの meta.cursor を次の cursor に入れて読みます（null なら終わり）。kinds を渡さなければ、チケットや作る画面の会話・消した会話は出ません。kinds に「clone,ticket」を渡すと、チケットのスレッドも同じ並びに出て、1 行に talk_kind と thread（チケットの番号・題・印）が付きます。",
+      "自分の AI との会話の一覧を新しい順に返します。続きは答えの meta.cursor を次の cursor に入れて読みます（null なら終わり）。kinds を渡さなければ、チケットや作る画面の会話・消した会話は出ません。kinds に「clone,ticket」を渡すと、チケットのスレッドも同じ並びに出て、1 行に talk_kind と thread（チケットの番号・題・印）が付きます。q を渡すと題と話した中身から探し、当たった所を hit に返します。starred に true を渡すと、星の付いた会話だけになります。1 行の starred が星の有無です。",
     operationIds: ["listConversations"],
     readOnly: true,
     destructive: false,
@@ -47,12 +47,14 @@ export const tools: readonly McpTool[] = [
           description:
             "一覧に出す会話の種類（clone＝ふつうの会話・ticket＝チケットのスレッド。「clone,ticket」のようにカンマでつなぐ）",
         },
+        q: { type: "string", description: "探す言葉（100 字まで。題と、自分と AI が話した中身に当てる）" },
+        starred: { type: "boolean", description: "星の付いた会話だけにするなら true" },
       },
       additionalProperties: false,
     },
     run: async (input, api, ctx) =>
       toResult(
-        await api("listConversations", { query: queryOf(input, ["limit", "cursor", "kinds"]) }),
+        await api("listConversations", { query: queryOf(input, ["limit", "cursor", "kinds", "q", "starred"]) }),
         ctx.openLink("/"),
       ),
   },
