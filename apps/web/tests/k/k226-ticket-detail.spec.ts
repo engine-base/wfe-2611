@@ -402,7 +402,7 @@ test("K226-UI-018 実行の記録（最新）：いちばん新しい 1 件だ�
   await expect(sec).toHaveAttribute("data-runs", "0");
 });
 
-test("K226-UI-019 「実行の記録をすべて見る」：押すと小窓「実行の記録」に全部の実行が新しい順で出る。絞り込みの札は在るが押せない。Esc で閉じる", async ({
+test("K226-UI-019 「実行の記録をすべて見る」：押すと小窓「実行の記録」に全部の実行が新しい順で出る。絞り込みの札は押せる形（K-1955 で本物にした）。Esc で閉じる", async ({
   page,
 }) => {
   const writes = countWrites(page);
@@ -418,7 +418,7 @@ test("K226-UI-019 「実行の記録をすべて見る」：押すと小窓「�
   const chips = dlg.getByRole("group", { name: "絞り込み" }).getByRole("button");
   await expect.poll(() => chips.count()).toBeGreaterThan(0);
   for (let i = 0; i < (await chips.count()); i++) {
-    await expect(chips.nth(i)).toHaveAttribute("aria-disabled", "true");
+    await expect(chips.nth(i)).not.toHaveAttribute("aria-disabled", "true");
   }
   expect(writes.n).toBe(0);
   await page.keyboard.press("Escape");

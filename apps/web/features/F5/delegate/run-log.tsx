@@ -3,7 +3,8 @@
 //   ・右のパネルの「実行の記録（最新）」：いちばん新しい 1 件だけを「〈名前〉のAI ・ MM/DD HH:MM → HH:MM（N 分）」で。
 //     走っている実行は終わりの時刻と分を出さない。無ければ「まだ AI に任せていません」。読み終えた件数を data-runs に（読み中は付けない）
 //   ・「実行の記録をすべて見る」で開く小窓「実行の記録」：右から出る幅 540 の板（キャンバス TdRunLog・正本の部品 run-sheet）。
-//     全部を新しい順に、誰の AI か・作る／承認の後の実行・状態・始めた時刻だけ。絞り込みの札はキャンバスに在るがまだ使えない（押せない形・D-145.9）。
+//     全部を新しい順に、誰の AI か・作る／承認の後の実行・状態・始めた時刻だけ。絞り込みの札（すべて・通った・落ちた）で、読み終えた並びを画面の中で絞る（口は呼ばない・K-1955）。
+//     通った＝終わりました（done）／落ちた＝止まりました・やめました（stopped・cancelled）。動いている・待っている実行は「すべて」にだけ出る。
 //     components/k の Dialog（真ん中に置く形だけ）は変えず、Base UI の Dialog をここで組み、頭・題・×・本文は .k-dialog-* を使い回す
 //   途中の様子・止まった理由は帯（作る段は K-62・承認の後の実行は K-63）が出す（同じことを 2 か所で言わない・D-128.178）
 import { Dialog as D } from "@base-ui/react/dialog";
@@ -79,7 +80,17 @@ export function RunLatest({ runs }: { runs: RunView[] | null }) {
   );
 }
 
-const CHIPS = ["通った", "落ちた"] as const;
+type RunFilter = "all" | "passed" | "failed";
+const FAILED = new Set(["stopped", "cancelled"]);
+const MATCH: Record<RunFilter, (r: RunView) => boolean> = {
+  all: () => true,
+  passed: (r) => r.status === "done",
+  failed: (r) => FAILED.has(r.status),
+};
+const CHIPS: readonly { key: RunFilter; label: string }[] = [
+  { key: "passed", label: "通った" },
+  { key: "failed", label: "落ちた" },
+];
 
 /** 小窓「実行の記録」（キャンバス TdRunLog）：右から出る板。全部の実行を新しい順に。最初のフォーカスは板そのもの（× に乗せない） */
 export function RunLogDialog({
@@ -91,7 +102,9 @@ export function RunLogDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const list = runs ?? [];
+  const all = runs ?? [];
+  const [filter, setFilter] = useState<RunFilter>("all");
+  const list = all.filter(MATCH[filter]);
   const sheet = useRef<HTMLDivElement>(null);
   return (
     <D.Root open={open} onOpenChange={(o) => onOpenChange(o)}>
@@ -105,23 +118,22 @@ export function RunLogDialog({
             </D.Close>
           </div>
           <div role="group" aria-label="絞り込み" className="k62-run-chips">
-            {[`すべて ${list.length}`, ...CHIPS].map((c, i) => (
+            {[{ key: "all" as const, label: `すべて ${all.length}` }, ...CHIPS].map((c) => (
               <button
-                key={c}
+                key={c.key}
                 type="button"
                 className="k62-run-chip"
-                aria-pressed={i === 0}
-                aria-disabled="true"
-                tabIndex={-1}
-                title={`${c}（まだ使えません）`}
+                aria-pressed={filter === c.key}
+                onClick={() => setFilter(c.key)}
               >
-                {c}
+                {c.label}
               </button>
             ))}
           </div>
           <div className="k-dialog-body">
             {runs === null ? <p className="k-desc">読み込んでいます</p> : null}
-            {runs !== null && list.length === 0 ? <p className="k-desc">まだ AI に任せていません</p> : null}
+            {runs !== null && all.length === 0 ? <p className="k-desc">まだ AI に任せていません</p> : null}
+            {all.length > 0 && list.length === 0 ? <p className="k-desc">当てはまる実行はありません</p> : null}
             <ul className="k62-run-list">
               {list.map((r) => (
                 <li key={r.id} data-run-id={r.id}>
