@@ -49,6 +49,8 @@ interface Overview {
     by: { id: string; display_name: string } | null;
     text: string;
   }[];
+  remaining: unknown;
+  classes: unknown;
   total: number;
 }
 const overview = (who: Person, scope: string) => f.req("GET", `/scopes/${scope}/overview`, { headers: who.auth });
@@ -201,14 +203,22 @@ afterAll(async () => {
 });
 
 describe("K-477 グループの概要を読む（getScopeOverview・本物の DB）", () => {
-  it("K477-API-001 答えの形：鍵は by_stage・decisions・milestones・recent・total ちょうど／by_stage の 1 件は {stage:{id,key,name}, count}／recent の 1 件は {ticket:{id,number,title}, at, by, kind, text, count}／Cache-Control に private と no-store", async () => {
+  it("K477-API-001 答えの形：鍵は by_stage・classes・decisions・milestones・recent・remaining・total ちょうど（classes・remaining は K-1958）／by_stage の 1 件は {stage:{id,key,name}, count}／recent の 1 件は {ticket:{id,number,title}, at, by, kind, text, count}／Cache-Control に private と no-store", async () => {
     const w = await world("形");
     const t = await ticket(w, { scope: w.g1, title: "形を見る" });
     await message(w, t, { by: w.a, body: "書いた" });
     const r = await overview(w.a, w.g1);
     expect(r.status, await r.clone().text()).toBe(200);
     const d = await dataOf(r);
-    expect(Object.keys(d).sort()).toEqual(["by_stage", "decisions", "milestones", "recent", "total"]);
+    expect(Object.keys(d).sort()).toEqual([
+      "by_stage",
+      "classes",
+      "decisions",
+      "milestones",
+      "recent",
+      "remaining",
+      "total",
+    ]);
     expect(Object.keys(d.by_stage[0]!).sort()).toEqual(["count", "stage"]);
     expect(Object.keys(d.by_stage[0]!.stage).sort()).toEqual(["color_key", "id", "key", "name"]);
     expect(d.recent).toHaveLength(1);
@@ -552,5 +562,115 @@ describe("K-1944 グループの概要：直近の決定（getScopeOverview の 
     const d = await overviewOk(w.a, w.g1);
     expect(d.recent).toEqual([]);
     expect(d.decisions).toHaveLength(1);
+  });
+
+  // ---- 残りの量・分類ごと（K-1958）
+  const JST = "(now() at time zone 'Asia/Tokyo')::date";
+  const milestone = async (w: World, name: string, dueIn: number): Promise<string> =>
+    (
+      await one<{ id: string }>(
+        `insert into ticket_milestones (tenant_id, name, due_on, position) values ($1, $2, ${JST} + $3::int, 100 + $3::int) returning id`,
+        [w.tenantId, name, dueIn],
+      )
+    ).id;
+  /** 見積・マイルストーン・始まり・終わった日を直に置く（日は今日からの差） */
+  const amount = (
+    t: { id: string },
+    m: string,
+    minutes: number | null,
+    o: { startIn?: number; doneAgo?: number; parent?: string } = {},
+  ) =>
+    f.admin.query(
+      `update tickets set milestone_id = $2, estimate_minutes = $3, start_on = ${JST} + $4::int,
+              completed_at = case when $5::int is null then null else now() - make_interval(days => $5::int) end,
+              parent_ticket_id = $6
+        where id = $1`,
+      [t.id, m, minutes, o.startIn ?? -10, o.doneAgo ?? null, o.parent ?? null],
+    );
+  const day = async (n: number): Promise<string> =>
+    (await one<{ d: string }>(`select to_char(${JST} + $1::int, 'YYYY-MM-DD') as d`, [n])).d;
+
+  it("K1958-API-001 残りの量：マイルストーンの見積の合計・終わった日ごとの残り・初めの日と今日の点・予定との差（10 日前に始まり 10 日後が期日・240 分のうち 60 分が終わった → 残り 180・予定 120・60 分の遅れ）", async () => {
+    const w = await world("残り");
+    const m = await milestone(w, "今の締め", 10);
+    await amount(await ticket(w, { scope: w.g1, stage: "done" }), m, 60, { doneAgo: 4 });
+    await amount(await ticket(w, { scope: w.g1a }), m, 180);
+    const { remaining } = await overviewOk(w.a, w.g1);
+    expect(remaining).toEqual({
+      milestone: { id: m, name: "今の締め", due_on: await day(10) },
+      start_on: await day(-10),
+      today: await day(0),
+      total_minutes: 240,
+      points: [
+        { day: await day(-10), minutes: 240 },
+        { day: await day(-4), minutes: 180 },
+        { day: await day(0), minutes: 180 },
+      ],
+      behind_minutes: 60,
+    });
+  });
+
+  it("K1958-API-002 出すマイルストーン：全部終わった物・見積の無い物は選ばない。期日が先でいちばん近い物、無ければ過ぎた物（予定の残りは 0）。どれも無ければ null", async () => {
+    const w = await world("選び");
+    expect((await overviewOk(w.a, w.g1)).remaining).toBeNull();
+    const late = await milestone(w, "過ぎた", -2);
+    await amount(await ticket(w, { scope: w.g1 }), late, 30);
+    expect((await overviewOk(w.a, w.g1)).remaining).toMatchObject({ milestone: { id: late }, behind_minutes: 30 });
+    const finished = await milestone(w, "終わった", 1);
+    await amount(await ticket(w, { scope: w.g1, stage: "done" }), finished, 30, { doneAgo: 1 });
+    await amount(await ticket(w, { scope: w.g1 }), await milestone(w, "見積なし", 2), null);
+    const far = await milestone(w, "遠い", 20);
+    await amount(await ticket(w, { scope: w.g1 }), far, 30);
+    const near = await milestone(w, "近い", 5);
+    await amount(await ticket(w, { scope: w.g1 }), near, 30);
+    expect((await overviewOk(w.a, w.g1)).remaining).toMatchObject({ milestone: { id: near } });
+  });
+
+  it("K1958-API-003 数えない物：同じマイルストーンに見積を持つ子がいる親・消した物・ほかのグループの物・ほかの人の下書き", async () => {
+    const w = await world("数えない見積");
+    const m = await milestone(w, "締め", 5);
+    const parent = await ticket(w, { scope: w.g1 });
+    await amount(parent, m, 500);
+    await amount(await ticket(w, { scope: w.g1 }), m, 60, { parent: parent.id });
+    await amount(await ticket(w, { scope: w.g1, deleted: true }), m, 70);
+    await amount(await ticket(w, { scope: w.g2 }), m, 80);
+    await amount(await ticket(w, { scope: w.g1, draftBy: w.a }), m, 90);
+    expect((await overviewOk(w.top, w.g1)).remaining).toMatchObject({ total_minutes: 60 });
+  });
+
+  it("K1958-API-004 分類ごと：並びのいちばん前の「1 つ選ぶ」型の項目の選択肢ごとの全部と完了の数（0 件の選択肢も並びのまま）。項目が無ければ null・消した項目とほかの型は選ばない", async () => {
+    const w = await world("分類");
+    await f.admin.query("update custom_fields set deleted_at = now() where tenant_id = $1", [w.tenantId]);
+    expect((await overviewOk(w.a, w.g1)).classes).toBeNull();
+    const [o1, o2] = [randomUUID(), randomUUID()];
+    const options = JSON.stringify([
+      { id: o1, name: "請求", color_key: "teal" },
+      { id: o2, name: "提案", color_key: "blue" },
+    ]);
+    const field = async (name: string, type: string, position: number) =>
+      (
+        await one<{ id: string }>(
+          "insert into custom_fields (tenant_id, name, field_type, options, position) values ($1, $2, $3, $4::jsonb, $5) returning id",
+          [w.tenantId, name, type, options, position],
+        )
+      ).id;
+    await field("後ろの項目", "select", 9);
+    await field("複数の項目", "multi_select", 1);
+    const target = await field("分類", "select", 2);
+    const put = (t: { id: string }, option: string) =>
+      f.admin.query(
+        "insert into ticket_field_values (tenant_id, ticket_id, field_id, value) values ($1, $2, $3, to_jsonb($4::text))",
+        [w.tenantId, t.id, target, option],
+      );
+    await put(await ticket(w, { scope: w.g1, stage: "done" }), o1);
+    await put(await ticket(w, { scope: w.g1 }), o1);
+    await put(await ticket(w, { scope: w.g2 }), o2);
+    expect((await overviewOk(w.a, w.g1)).classes).toEqual({
+      field: { id: target, name: "分類" },
+      options: [
+        { id: o1, name: "請求", color_key: "teal", total: 2, done: 1 },
+        { id: o2, name: "提案", color_key: "blue", total: 0, done: 0 },
+      ],
+    });
   });
 });

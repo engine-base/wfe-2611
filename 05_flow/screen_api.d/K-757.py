@@ -11,8 +11,9 @@ RESPONSES = {
     # 1 つの会話の今（ConversationView・鍵ちょうど 6）。messages は新しい 50 件を古い順に。work は動いている・答えを待っている仕事
     "getConversation": ("ConversationView", {"conversation": "object", "messages": "array", "has_more": "boolean",
                                              "running_job_id": "uuid?", "work": "object?", "stopped": "object?"}),
-    # 自分の AI との会話（clone）の一覧の 1 行（鍵ちょうど 4）。last_text は人か AI の最新の行の先頭 60 字
-    "listConversations": ("ConversationRow", {"id": "uuid", "title": "string", "updated_at": "string", "last_text": "string?"}),
+    # 自分の AI との会話（clone）の一覧の 1 行（鍵ちょうど 4）。last_text は人か AI の最新の行の先頭 60 字。
+    #   問い合わせ kinds を付けた時だけ（K-2031）、talk_kind（clone・ticket）と thread（スレッドなら { ticket_id, number, title, mark }・ふつうの会話は null）が付いて鍵は 6 つ
+    "listConversations": ("ConversationRow", {"id": "uuid", "title": "string", "updated_at": "string", "last_text": "string?", "talk_kind": "string?", "thread": "object?"}),
     "listConversationMessages": ("MessageView", dict(_MESSAGE)),
 }
 # 一覧の題は DB の関数 app.conversation_list が coalesce(title, '新しい会話') で返す（conversations.title は null 可・K144-SHAPE-013）

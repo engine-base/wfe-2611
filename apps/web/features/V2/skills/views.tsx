@@ -14,7 +14,7 @@ import { type BadgeTone } from "@/components/k";
 import { Switch } from "@/components/k/switch";
 import { ListTable, RowTitle } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup, type ListSearch } from "@/features/V2/list-table";
-import { RoomTabs } from "@/features/F5/room/head";
+import { RoomTabs, type RoomExtraTab, type RoomTab } from "@/features/F5/room/head";
 import { Detail, DetailSection, Facts, Panes, type TagData } from "@/features/V2/detail";
 import { ROOM_TAB_LINKS, roomExtraTabs } from "@/features/V2/room-tabs";
 import { Inline, Item, List, Note, Text } from "@/features/V2/parts";
@@ -89,6 +89,15 @@ export interface SkillsViewProps {
   onWsOff?: (id: string) => void;
   /** 狭い幅の「一覧へ」を押した時（渡すと、道を移らずに一覧の側へ戻す） */
   onBack?: () => void;
+  /** 頭のタブの道と、足す行（渡さなければ下絵の道）。本物の頁が本体の道を渡す（K-2021） */
+  tabLinks?: Partial<Record<RoomTab, string>>;
+  tabExtra?: readonly RoomExtraTab[];
+  /** 「知っていること」の行き先（渡さなければ押しても動かないボタン） */
+  knowledgeHref?: string;
+  /** 切り替えの答えを待っているスキルの id。その間、そのスキルの切り替えは押せない */
+  busyId?: string;
+  /** 選んだスキルの最近使ったチケットを読んでいる間（loading）・読めなかった時（error）。渡さなければ recent の並び */
+  recentState?: "loading" | "error";
 }
 
 const TITLE_ID = "skills-title";
@@ -151,6 +160,8 @@ function SkillDetail({ s, aiName, admin, p }: { s: SkillView; aiName: string; ad
     ...(needsService(s) ? [{ label: "ログイン情報が要る", tone: "warning" as const }] : []),
   ];
   const lock = lockOf(s, admin);
+  const busy = p.busyId === s.id ? BUSY_NOTE : undefined;
+  const useLock = lock ?? busy;
   return (
     <Detail
       tags={tags}
@@ -170,7 +181,7 @@ function SkillDetail({ s, aiName, admin, p }: { s: SkillView; aiName: string; ad
                   checked={s.on && !s.wsOff}
                   label={`${s.name} を${aiName}で使う`}
                   text={{ on: "使う", off: "使わない" }}
-                  {...(lock ? { lockedNote: lock } : {})}
+                  {...(useLock ? { lockedNote: useLock } : {})}
                   {...(p.onUse ? { onToggle: () => p.onUse?.(s.id) } : {})}
                 />
               ),
@@ -184,6 +195,7 @@ function SkillDetail({ s, aiName, admin, p }: { s: SkillView; aiName: string; ad
                         checked={s.wsOff ?? false}
                         label={`${s.name} をワークスペースの全員に使わせない`}
                         text={{ on: "使わせない", off: "使わせている" }}
+                        {...(busy ? { lockedNote: busy } : {})}
                         {...(p.onWsOff ? { onToggle: () => p.onWsOff?.(s.id) } : {})}
                       />
                     ),
@@ -239,7 +251,9 @@ function SkillDetail({ s, aiName, admin, p }: { s: SkillView; aiName: string; ad
         <Note>スキルの中身は運営が管理します。直してほしい事・足してほしいスキルは、問い合わせで頼めます。</Note>
       </DetailSection>
       <DetailSection title="このスキルを最近使ったチケット">
-        {s.recent.length > 0 ? (
+        {p.recentState === "loading" ? null : p.recentState === "error" ? (
+          <Note>{RECENT_FAILED}</Note>
+        ) : s.recent.length > 0 ? (
           <List label="このスキルを最近使ったチケット">
             {s.recent.map((r) => (
               <Item key={r.id} lead={<Ticket size={16} aria-hidden="true" />} title={r.title} note={r.note} />
@@ -255,10 +269,13 @@ function SkillDetail({ s, aiName, admin, p }: { s: SkillView; aiName: string; ad
 
 /** 頭のタブに足す行「スキル」（いまの場所） */
 const TAB_EXTRA = roomExtraTabs(true);
+/** 切り替えの答えを待つ間の、押せない訳 */
+const BUSY_NOTE = "切り替えています";
+const RECENT_FAILED = "このスキルを使ったチケットを読めませんでした。";
 
 /** 頭：題「スキル」と、「（名前）のAI」の中のタブの並び（本体の部屋の頭と同じ形・同じ部品。いまの場所は「スキル」）。
  *  スキルは「（名前）のAI」の中の頁なので、パンくずは「（名前）のAI › スキル」・左のメニューは「（名前）のAI」が光る */
-function SkillsHead({ sub }: { sub: string }) {
+function SkillsHead({ sub, p }: { sub: string; p: SkillsViewProps }) {
   return (
     <header className="k-page-head k-room-head">
       <div className="k-room-who">
@@ -267,14 +284,19 @@ function SkillsHead({ sub }: { sub: string }) {
           <p className="k-room-sub">{sub}</p>
         </div>
       </div>
-      <RoomTabs active={null} links={ROOM_TAB_LINKS} extra={TAB_EXTRA} />
+      <RoomTabs
+        active={null}
+        links={p.tabLinks ?? ROOM_TAB_LINKS}
+        extra={p.tabExtra ?? TAB_EXTRA}
+        knowledgeHref={p.knowledgeHref}
+      />
     </header>
   );
 }
 
 export function SkillsView(p: SkillsViewProps) {
   const head = (
-    <SkillsHead sub={`運営が配るスキルを、${p.aiName}で使うかどうかを選びます。外に出る物は人の承認を通ります`} />
+    <SkillsHead sub={`運営が配るスキルを、${p.aiName}で使うかどうかを選びます。外に出る物は人の承認を通ります`} p={p} />
   );
   if (p.denied)
     return (

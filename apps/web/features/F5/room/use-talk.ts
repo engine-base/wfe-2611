@@ -34,15 +34,19 @@ const fail = (r: CallErr): never => {
 };
 const signedIn = (): boolean => typeof window !== "undefined" && Boolean(getToken());
 
-export function useConvs() {
+/** 会話の一覧。kinds（例 "clone,ticket"）を渡した頁だけ、スレッドも印つきで読む（K-2031）。渡さなければ今までどおり */
+export function useConvs(kinds?: string) {
   return useQuery({
-    queryKey: CONVS_KEY,
+    queryKey: kinds ? [...CONVS_KEY, kinds] : CONVS_KEY,
     enabled: signedIn(),
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     retry: false,
     queryFn: async (): Promise<ConversationRow[]> => {
-      const r = await call("listConversations", { screenId: SCREEN, query: { limit: LIST_LIMIT } });
+      const r = await call("listConversations", {
+        screenId: SCREEN,
+        query: { limit: LIST_LIMIT, ...(kinds ? { kinds } : {}) },
+      });
       return r.ok ? (r.data as unknown as ConversationRow[]) : fail(r);
     },
   });

@@ -8,7 +8,7 @@
 //   K-1594：一覧・グループの一覧は親子の木（tree を渡したとき）。行は口が返した木の並び（親 → 子 → 孫・50 行ずつ・K-1675）で、閉じた親の子孫の行は描かない（tr を出さない）。
 //     行に id（つまみの aria-controls が指す）・data-depth（字下げの段 0〜2）・data-level（木の上の段 1〜）・data-ctx（絞り込みの外の親）。
 //     題名の列に字下げ・つまみ・子の数・札（list-tree-cell.tsx）。絞り込みの外の親は選ぶ印を出さず（セルは空）、期限切れの印も出さない（字を薄く）
-import { Bot, Flame } from "lucide-react";
+import { Bot, Flame, Repeat } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { Fragment, memo, type MouseEvent, type ReactNode } from "react";
@@ -94,6 +94,7 @@ export function cellOf(
   row: ListItem,
   onOpen?: OpenRow,
   tree?: TreeCellProps,
+  marks?: ReadonlyMap<string, string>,
 ): { className?: string; late?: boolean; body: ReactNode } {
   const href = `/tickets/${encodeURIComponent(row.id)}` as Route;
   switch (key) {
@@ -109,6 +110,18 @@ export function cellOf(
           </Link>
         ),
       };
+    case "repeat": {
+      // くり返すチケットの印（K-2022）。印の無い行の升は空
+      const mark = marks?.get(row.id);
+      return {
+        body: mark ? (
+          <span className="k-list-repeat" role="img" aria-label={`くり返す（${mark}）`}>
+            <Repeat size={14} aria-hidden="true" />
+            {mark}
+          </span>
+        ) : null,
+      };
+    }
     case "title":
       if (tree)
         return {
@@ -143,7 +156,7 @@ export function cellOf(
         late: row.overdue,
         body: (
           <>
-            {mmdd(row.due_on)}
+            {row.due_on && row.due_time ? `${mmdd(row.due_on)} ${row.due_time}` : mmdd(row.due_on)}
             <F7.DueMarkSlot row={row}>
               {row.overdue ? (
                 <span className="k-list-late" role="img" aria-label="期限切れ">
@@ -179,10 +192,12 @@ interface RowProps {
   onOpen: OpenRow | undefined;
   /** 木の行（K-1594）：行の木の 1 行・id の頭・その行が開いているか・開け閉め。どれも、ほかの行の開け閉めでは替わらない */
   tree?: TreeCellProps;
+  /** くり返すチケットの印（K-2022） */
+  marks?: ReadonlyMap<string, string> | undefined;
 }
 
 /** 1 行。memo：渡す物が同じ行は描き直さない（木で 1 つ開け閉めしたとき、替わる行だけ描く・K-1594） */
-const Row = memo(function Row({ row, columns, selectable, open, onOpen, tree }: RowProps) {
+const Row = memo(function Row({ row, columns, selectable, open, onOpen, tree, marks }: RowProps) {
   const ctx = tree?.node.ctx === true;
   // 絞り込みの外の親は期限切れの印を出さない（条件に合う行ではない・字を薄くするだけ）
   const shown = ctx && row.overdue ? { ...row, overdue: false } : row;
@@ -197,7 +212,7 @@ const Row = memo(function Row({ row, columns, selectable, open, onOpen, tree }: 
     >
       {selectable ? ctx ? <td className="k-list-pick" /> : <PickCell label={`${row.number} を選ぶ`} /> : null}
       {columns.map((k) => {
-        const c = cellOf(k, shown, onOpen, tree);
+        const c = cellOf(k, shown, onOpen, tree, marks);
         return (
           <td key={k} className={c.className} data-late={c.late || undefined}>
             {c.body}
@@ -255,13 +270,15 @@ export interface ListTableProps {
   stale?: boolean;
   /** 親子の木（K-1594）。渡したら rows の代わりに木の並びで描く（期限の区切りはしない） */
   tree?: TreeView;
+  /** くり返すチケットの印（チケットの id → 印の字・K-2022）。列 repeat の升に出す */
+  marks?: ReadonlyMap<string, string>;
 }
 
-type BodyProps = Pick<ListTableProps, "rows" | "columns" | "sections" | "onOpen" | "openId" | "tree"> & {
+type BodyProps = Pick<ListTableProps, "rows" | "columns" | "sections" | "onOpen" | "openId" | "tree" | "marks"> & {
   selectable: boolean;
 };
 
-function Body({ rows, columns, sections, selectable, onOpen, openId, tree }: BodyProps) {
+function Body({ rows, columns, sections, selectable, onOpen, openId, tree, marks }: BodyProps) {
   if (tree)
     return tree.rows.map((node) => (
       <Row
@@ -272,10 +289,19 @@ function Body({ rows, columns, sections, selectable, onOpen, openId, tree }: Bod
         open={node.id === openId}
         onOpen={onOpen}
         tree={{ node, uid: tree.uid, open: tree.isOpen(node.id), setOpen: tree.setOpen }}
+        marks={marks}
       />
     ));
   const row = (r: ListItem) => (
-    <Row key={r.id} row={r} columns={columns} selectable={selectable} open={r.id === openId} onOpen={onOpen} />
+    <Row
+      key={r.id}
+      row={r}
+      columns={columns}
+      selectable={selectable}
+      open={r.id === openId}
+      onOpen={onOpen}
+      marks={marks}
+    />
   );
   if (!sections) return rows.map(row);
   const now = Date.now();
@@ -306,6 +332,7 @@ export function ListTable({
   openId = null,
   stale = false,
   tree,
+  marks,
 }: ListTableProps) {
   return (
     <>
@@ -334,6 +361,7 @@ export function ListTable({
               onOpen={onOpen}
               openId={openId}
               {...(tree ? { tree } : {})}
+              {...(marks ? { marks } : {})}
             />
           </tbody>
         </table>

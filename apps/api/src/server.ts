@@ -18,13 +18,14 @@ import { createApp } from "./app.js";
 import { edgeRequest } from "./edge.js";
 import { authExt } from "./auth/ext.js";
 import { registerSiwc, siwcDestinationAllowed } from "./features/F10/me/ai-link-oidc.js";
+import { llmVerifyDestinationAllowed } from "./features/F10/llm-routes/verify.js";
 import { InfisicalVault, MemoryVault, SecretsGateway, type Vault } from "@kaname/secrets";
 import { resendMail, type MailLike } from "@kaname/notify";
 import { createMailer, outboxWriter } from "./mailer.js";
 import { ActionGateway, RateLimiter } from "@kaname/actions";
 import { assertApiStartup } from "./startup.js";
 import { nearLimitNotifier } from "./ops-alert.js";
-import { inquiryUploadRoute } from "./features/F12/inquiries/upload-route.js";
+import { uploadRoute } from "./uploads/route.js";
 import {
   CIMD_ACTION,
   cimdFetcher,
@@ -157,13 +158,15 @@ export async function bootApi(config: Config, o: BootOptions = {}): Promise<Boot
   //   OAuth の AI の身元の文書（K-1514・行為 oauth.cimd：宛先は client_id の URL の名前だけ・公開の番地だけは行為の中で確かめる）
   //   MCP の道具の送り（mcp.send・K-1516・A1）は置き場の上げ先の host だけ（問い合わせの添付の上げ・K-1537）
   const uploadHosts = storageHosts(config.storage.endpoint, config.storage.bucket);
+  const llmVerifyAllowed = llmVerifyDestinationAllowed(appPool);
   const outboundHooks = {
     policy: async () => "auto" as const,
     destinationAllowed: async (r: { actionRef: string; destination?: string }) =>
       r.destination === "api.pwnedpasswords.com" ||
       r.actionRef === CIMD_ACTION ||
       siwcDestinationAllowed(config.siwc, r) ||
-      (r.actionRef === MCP_SEND && r.destination !== undefined && uploadHosts.has(r.destination)),
+      (r.actionRef === MCP_SEND && r.destination !== undefined && uploadHosts.has(r.destination)) ||
+      (await llmVerifyAllowed(r)), // 会社の API キーの確かめ（K-2024）：台帳の生きた提供者の確かめ先だけ
   };
   const limiter = new RateLimiter(OUTBOUND_PER_MINUTE);
   const actions = o.outboundFetch
@@ -225,7 +228,7 @@ export async function bootApi(config: Config, o: BootOptions = {}): Promise<Boot
     contract: { hooks },
   });
   // 問い合わせの添付の上げ終わり（契約の口の外・K-950）。外の置き場が無いときだけローカルの上げ先も持つ
-  app.route("/api/uploads", inquiryUploadRoute(hookDeps));
+  app.route("/api/uploads", uploadRoute(hookDeps));
   // MCP の口 POST /mcp（K-1516・D-191.5）。鍵は K-1514 の確かめ・プランは K-1517 の判定・外への送りは関門 C1
   const checkToken = createOAuthTokenCheck({ authPool, baseURL: config.baseUrl });
   actions.register(MCP_SEND, mcpSendHandler);

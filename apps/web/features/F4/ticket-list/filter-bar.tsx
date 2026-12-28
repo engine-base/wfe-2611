@@ -4,7 +4,7 @@
 //     マスタを読む前は、初めの状態 7 つと同じ大きさの空の札で場所を取る（後から札が現れて帯が動かない）。読めないときは「すべて」「完了以外」と
 //     「状態を読めませんでした・もう一度読む」。URL に状態の指定があれば押せない形の「指定あり」（種別・担当者と同じ見せ方）
 //   種別・優先度・担当者は複数選べる選ぶ欄（components/k の KSelect・色の札と人の丸）。担当者は名前で探せ、右に「自分だけ」
-//   マイルストーンは 1 つ（マイルストーンのマスタの並び・先頭の「すべて」で外す・K-1495・D-128.212。マスタが 0 件か読めない間は押せない形）・分類は準備中で押せない形・AI に任せている は どちらも／任せている／任せていない
+//   マイルストーンは 1 つ（マイルストーンのマスタの並び・先頭の「すべて」で外す・K-1495・D-128.212。マスタが 0 件か読めない間は押せない形）・分類は会社の追加項目の絞り込みが受け持つ（K-1958 で押せない欄を消した）・AI に任せている は どちらも／任せている／任せていない
 //   会社の追加項目（選ぶ型）は 1 つにつき選ぶ欄 1 つ（custom-field-filters.tsx・K-1596）。追加項目の無い会社では何も出さない
 //   言葉の欄は打ちながら絞る（useLiveQuery・K-1398・K-1400）。値を受けて描くだけで、口は呼ばない（URL と口は容れ物 filter-band.tsx）
 //   head（一覧の頭の行）と groups（一覧の親子の札）は一覧だけが渡す差し込み口。カレンダー・ガントは渡さない
@@ -31,6 +31,8 @@ export interface FilterValue {
   milestone: string | null;
   assignees: string[];
   delegated: string | null;
+  /** くり返し（"true"・"false"・K-2022）。無ければ選んでいない */
+  repeat?: string | null;
   q: string;
   /** 会社の追加項目の絞り込み（項目の id → 選んだ選択肢の id・K-1596）。無ければ何も選んでいない */
   custom?: CfValue;
@@ -65,6 +67,8 @@ export interface FilterChoices {
   milestonesFailed?: boolean;
   /** 会社の追加項目のマスタ（K-1596）。無い・空なら追加項目の欄を出さない */
   customFields?: readonly CustomFieldDef[];
+  /** 絞り込み「くり返し」を出す（くり返すチケットが 1 件以上在るか、URL に指定が在る一覧だけ・K-2022） */
+  repeatShown?: boolean;
 }
 /** 開いた形で描く欄（下絵） */
 export type FilterOpen = "kind" | "priority" | "milestone" | "assignee" | "delegated" | `cf:${string}` | null;
@@ -320,7 +324,6 @@ export function FilterBar({
           options={capped(priorities, value.priorities)}
           onChange={(next) => set({ priorities: next })}
         />
-        <KSelect size="bar" label="分類" name="category" placeholder={STAGE_ALL} value={null} options={[]} disabled />
         <KSelect
           size="bar"
           label="マイルストーン"
@@ -382,6 +385,20 @@ export function FilterBar({
           ]}
           onChange={(delegated) => set({ delegated })}
         />
+        {choices.repeatShown ? (
+          <KSelect
+            size="bar"
+            label="くり返し"
+            name="repeat"
+            placeholder="どちらも"
+            value={value.repeat ?? null}
+            options={[
+              { value: "true", label: "くり返す", look: { kind: "plain", name: "くり返す" } },
+              { value: "false", label: "くり返さない", look: { kind: "plain", name: "くり返さない" } },
+            ]}
+            onChange={(repeat) => set({ repeat })}
+          />
+        ) : null}
       </div>
     </section>
   );

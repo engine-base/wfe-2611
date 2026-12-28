@@ -18,6 +18,8 @@ import { PROGRESS_KINDS, REPLY_MAX, charLength, progressPayload, type ProgressKi
 const TAKE_WAIT_MAX_SEC = 20;
 const TAKE_TICK_MS = 1_000;
 const TAKE_IDLE_MS = 5_000;
+/** 約束の版を DB へ渡す時の上限（形の決まりが無い値なので、DB の整数に入る数で止める） */
+const PROTOCOL_CAP = 1_000_000;
 const FINISH_STATES = new Set(["done", "stopped", "cancelled"]);
 
 const gone = (): HookReply => ({ status: 401, body: { error: "unauthenticated", code: "UNAUTHENTICATED" } });
@@ -54,9 +56,13 @@ type TakenJob = {
 export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
   const one = async <T>(sql: string, args: unknown[]): Promise<T | undefined> =>
     (await pool.query<{ v: T }>(sql, args)).rows[0]?.v;
-  /** 仕事を 1 件取る。holdExecute（その回の片付けに失敗した）なら、承認の後の実行は 1 つも取らない（K-189・0099） */
-  const takeOne = async (sid: string, holdExecute: boolean): Promise<TakenJob | null> =>
-    (await pool.query<TakenJob>("select * from app.bridge_take_job($1, $2)", [sid, holdExecute])).rows[0] ?? null;
+  /** 仕事を 1 件取る。protocol は体の約束の版（新しい種類の仕事は 7 以上の PC にだけ渡る・D-201.1）。holdExecute（その回の片付けに失敗した）なら、承認の後の実行は 1 つも取らない（K-189・0099） */
+  const takeOne = async (sid: string, holdExecute: boolean, protocol: number): Promise<TakenJob | null> =>
+    (await pool.query<TakenJob>("select * from app.bridge_take_job($1, $2, $3)", [sid, holdExecute, protocol]))
+      .rows[0] ?? null;
+  /** この PC の版では渡せない新しい種類の仕事が待っているか（D-201.1） */
+  const needsUpdate = async (sid: string, protocol: number): Promise<boolean> =>
+    (await one<boolean>("select app.bridge_needs_update($1, $2) as v", [sid, protocol])) === true;
   /** 渡す前の片付け（K-164）を 1 回流す。片付けだけの取引なので、失敗したら片付けだけが戻る。失敗しても投げず、通ったかを返す。
    *   withTenant の中で呼ぶ（外だと app.user_id() が空で何もしない）。ログは場所と例外の種類だけ（仕事の中身・id・人の名前を出さない） */
   const sweepBeforeTake = async (ctx: HookArgs["ctx"], sid: string): Promise<boolean> => {
@@ -77,6 +83,17 @@ export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
       await withTenant(pool, ctx, (cl) => cl.query("select app.dry_run_expire($1)", [sid]));
     } catch (e) {
       console.error(`[delegate] takeBridgeJob：渡す前の試し打ちの片付けに失敗した（${(e as Error)?.name ?? "Error"}）`);
+    }
+  };
+
+  /** 渡す前に、その PC の人が動かす人の「時刻を過ぎたくり返しの回」を作る（K-2022）。片付けだけの取引で 1 回。
+   *   PC の印の文脈を member として流す（PC の持ち主本人の決まりだけを見るので境は広がらない）。失敗は記録だけで取る口を止めない。
+   *   ログは場所と例外の種類だけ（チケットの題名・id・人の名前を出さない） */
+  const fireRepeatsBeforeTake = async (ctx: HookArgs["ctx"]): Promise<void> => {
+    try {
+      await withTenant(pool, { ...ctx, role: "member" }, (cl) => cl.query("select app.ticket_repeat_fire()"));
+    } catch (e) {
+      console.error(`[delegate] takeBridgeJob：くり返しの回を作れなかった（${(e as Error)?.name ?? "Error"}）`);
     }
   };
 
@@ -140,7 +157,8 @@ export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
         const hot = await one<boolean | null>("select app.bridge_poll($1) as v", [sid]);
         if (hot === null || hot === undefined) return gone();
         // 古い Bridge には仕事を渡さない。生きている知らせだけ受ける（E-CONN-012）
-        if (!(Number(a.input["protocol"]) >= BRIDGE_PROTOCOL_MIN))
+        const protocol = Math.min(Math.trunc(Number(a.input["protocol"])), PROTOCOL_CAP);
+        if (!(protocol >= BRIDGE_PROTOCOL_MIN))
           return {
             status: 201,
             body: { data: { job: null, forbidden_domains: [], next_ms: TAKE_IDLE_MS, outdated: true } },
@@ -163,12 +181,14 @@ export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
         //   「失敗した」はこの要求の中だけで持つ（待ちの輪の中の取り直しも同じ向き。次の要求はまた片付けから）
         const holdExecute = !(await sweepBeforeTake(a.ctx, sid));
         await sweepDryRunBeforeTake(a.ctx, sid);
+        // 決めた時刻を過ぎたくり返しの回を作る（K-2022）：出来た回の仕事は、この後の取る所で渡る
+        await fireRepeatsBeforeTake(a.ctx);
         const until = Date.now() + (hot ? wait * 1000 : 0);
         for (let first = true; ; first = false) {
           // 待ち受けの輪の中でも、取る前に毎回門を見直す（待ちの間に積まれた仕事にも 10 分の決まりを当てる・P40）。1 回目は上で見たばかり
           const again = first ? null : await takeGate(sid);
           if (again) return gateReply(again);
-          const job = await takeOne(sid, holdExecute);
+          const job = await takeOne(sid, holdExecute, protocol);
           if (job)
             return {
               status: 201,
@@ -184,6 +204,8 @@ export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
           if (Date.now() >= until) break;
           await new Promise((r) => setTimeout(r, TAKE_TICK_MS));
         }
+        // 渡せない新しい種類の仕事だけが待っている：「古い」と返す（Bridge が自分で最新を確かめて入れ替わる・D-201.1）
+        const outdated = await needsUpdate(sid, protocol);
         return {
           status: 201,
           body: {
@@ -191,7 +213,7 @@ export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
               job: null,
               forbidden_domains: forbidden,
               next_ms: hot && wait > 0 ? 0 : TAKE_IDLE_MS,
-              outdated: false,
+              outdated,
             },
           },
         };

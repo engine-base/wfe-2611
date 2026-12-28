@@ -303,7 +303,7 @@ describe("K-473 親・並び・見せる欄", () => {
     expect(await fieldsOf(bad)).toContain("cursor");
   });
 
-  it("K473-API-016 fields：付けた欄だけ 1 件の鍵に足す（start_on・priority・estimate_minutes・actual_minutes・scope を空白なしでコンマでつなぐ。重なりは 1 つ）。付けなければ K-92 の 13 個（12 個＋ K-560 がいつも付ける scope）のまま。scope はいつも付くので、付けても鍵は増えない", async () => {
+  it("K473-API-016 fields：付けた欄だけ 1 件の鍵に足す（start_on・priority・estimate_minutes・actual_minutes・scope を空白なしでコンマでつなぐ。重なりは 1 つ）。付けなければ 16 個（K-92 の 12 個＋ K-560 がいつも付ける scope＋ K-1965 の due_soon・stuck＋ K-1966 の due_time）のまま。scope はいつも付くので、付けても鍵は増えない", async () => {
     const w = await world();
     const t = await dated(w, "2026-12-30", "2026-12-02");
     await setCols(f, t, { priority: "high", priority_reason: "急ぎ", estimate_minutes: 90, actual_minutes: 30 });
@@ -314,20 +314,20 @@ describe("K-473 親・並び・見せる欄", () => {
       )
     ).rows[0]!;
     const base = (await L(w, "view=all")).data[0]!;
-    expect(Object.keys(base)).toHaveLength(13);
+    expect(Object.keys(base)).toHaveLength(16);
     expect(base["scope"]).toEqual({ id: w.root, name: rootScope.name, code: rootScope.code, color_key: null });
     const one = (await L(w, "view=all&fields=start_on,priority")).data[0]!;
     expect(one["start_on"]).toBe("2026-12-02");
     expect(one["priority"]).toBe("high");
-    expect(Object.keys(one)).toHaveLength(15);
+    expect(Object.keys(one)).toHaveLength(18);
     const all = (await L(w, "view=all&fields=start_on,priority,estimate_minutes,actual_minutes,scope,start_on"))
       .data[0]!;
     expect(all["estimate_minutes"]).toBe(90);
     expect(all["actual_minutes"]).toBe(30);
     expect(all["scope"]).toEqual({ id: w.root, name: rootScope.name, code: rootScope.code, color_key: null });
-    expect(Object.keys(all)).toHaveLength(17);
+    expect(Object.keys(all)).toHaveLength(20);
     const blank = (await L(w, "view=all&fields=")).data[0]!;
-    expect(Object.keys(blank)).toHaveLength(13);
+    expect(Object.keys(blank)).toHaveLength(16);
   });
 
   it("K473-API-017 fields が契約の形（小文字の 5 つの名前を空白なしでコンマでつないだだけ）に合わなければ 422・欄 fields：知らない欄・空の項目・大文字・全角・空白。付けても絞り込み・並び・次の分は変わらない", async () => {

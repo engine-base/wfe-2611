@@ -24,6 +24,8 @@ export interface JsonProp {
   properties?: Record<string, JsonProp>;
   required?: readonly string[];
   additionalProperties?: false;
+  /** 必須の欄でも null を通す（「外す」を null で伝える欄・K-2022）。書かなければ今までどおり null は「無い」 */
+  nullable?: true;
 }
 
 export interface JsonSchema {

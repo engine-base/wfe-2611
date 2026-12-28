@@ -45,6 +45,9 @@ ERRORS_4XX = {
         {**_NOT_FOUND, "ears_form": "UNWANTED: IF 無い案か消した案を決めようとしたなら、Kaname は 404 を返し、欄を付けない"},
         {**_STATE, "ears_form": "UNWANTED: IF 待っていない案を決めようとしたなら、Kaname は 409 と E-OPS-021 を返し、版の行もお知らせも作らない"},
         {**_SELF, "ears_form": "UNWANTED: IF ほかに値段を決める人が居るのに自分の案を決めようとしたなら、Kaname は 409 と E-OPS-022 を返し、案を待っているのまま残す"},
+        {"status": 409, "code": "E-OPS-019", "body": {"error": "conflict", "code": "E-OPS-019"}, "errors": ["E-OPS-019"],
+         "trigger": "名前を変える案・新しいプランの案を決める時に、同じ名前のプランがもう在る（K-2029）。欄なし",
+         "ears_form": "UNWANTED: IF 決める時に同じ名前のプランが在るなら、Kaname は 409 と E-OPS-019 を返し、版の行も名前も案も変えない"},
     ],
     "returnPlanProposal": [
         {**_NOT_FOUND, "ears_form": "UNWANTED: IF 無い案か消した案を差し戻そうとしたなら、Kaname は 404 を返し、欄を付けない"},

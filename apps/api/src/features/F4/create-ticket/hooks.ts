@@ -125,7 +125,7 @@ interface TicketProgressInfo {
 /** 詳細に足す欄を読む 1 文（文の数を増やさない・K234-API-004）。列は関数ごとに 1 つ。
  *  欄を足す葉は、この文に列を 1 つ足し（例 app.ticket_handover_now($1) as h）、DetailExtras と detailExtras に鍵を 1 つ足す */
 const DETAIL_EXTRAS_SQL =
-  "select app.ticket_band($1) as v, app.ticket_progress_info($1) as p, app.ticket_guest_share_state($1) as g, app.ticket_handover_current($1) as h, app.ticket_handover_kinds($1) as k, app.ticket_read_adds($1) as f, app.ticket_milestone_of($1) as m";
+  "select app.ticket_band($1) as v, app.ticket_progress_info($1) as p, app.ticket_guest_share_state($1) as g, app.ticket_handover_current($1) as h, app.ticket_handover_kinds($1) as k, app.ticket_read_adds($1) as f, app.ticket_milestone_of($1) as m, app.ticket_stuck($1) as s";
 /** 見せる相手（DB の app.ticket_guest_share_state の答え・K-881）。詳細に載せるのは shared の id と名前と can_change だけ（K-905） */
 interface TicketGuestShareState {
   shared?: { guest_group_id?: unknown; name?: unknown }[];
@@ -143,6 +143,8 @@ interface DetailExtras {
   f: TicketReadAdds | null;
   /** 今のマイルストーン（K-1492・app.ticket_milestone_of。名前と期日と色はいつも今の値・due_on は YYYY-MM-DD・color_key は K-1621。無い・見えなければ null） */
   m: { id: string; name: string; due_on: string; color_key: string } | null;
+  /** 今の詰まり（K-1965・app.ticket_stuck。by：hand・hold・handover。詰まっていなければ null） */
+  s: { by: string; reason: string | null; days: number } | null;
 }
 /** 詳細に足す読み（DB の app.ticket_read_adds の答え・K-560） */
 interface TicketReadAdds {
@@ -211,6 +213,7 @@ function detailExtras(x: DetailExtras | undefined, t: Row): Row {
     handover_kinds: x?.k ?? [],
     // 今のマイルストーン（K-1492）
     milestone: x?.m ?? null,
+    stuck: x?.s ?? null,
     ...readAdds(x?.f),
   };
 }

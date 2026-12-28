@@ -26,9 +26,12 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.get("/api/v1/bridge/jobs/:id/control", op(deps, "getJobControl"));
   app.post("/api/v1/bridge/jobs/:id/conversation-entries", op(deps, "mirrorConversationEntries"));
   app.post("/api/v1/bridge/jobs/:id/finish", op(deps, "finishBridgeJob"));
+  app.post("/api/v1/bridge/jobs/:id/knowledge-result", op(deps, "submitKnowledgeUploadResult"));
+  app.post("/api/v1/bridge/jobs/:id/ledger-result", op(deps, "submitLedgerAiResult"));
   app.post("/api/v1/bridge/jobs/:id/progress", op(deps, "reportJobProgress"));
   app.post("/api/v1/bridge/jobs/:id/questions", op(deps, "askFromBridge"));
   app.get("/api/v1/bridge/jobs/:id/questions/:qid", op(deps, "getBridgeQuestionAnswer"));
+  app.post("/api/v1/bridge/jobs/:id/task-note", op(deps, "reportTaskNote"));
   app.post("/api/v1/bridge/jobs/:id/tools/:name", op(deps, "callKanameTool"));
   app.get("/api/v1/bridge/mirror-targets", op(deps, "listMirrorTargets"));
   app.post("/api/v1/bridge/pairing-codes", op(deps, "createPairingCode"));

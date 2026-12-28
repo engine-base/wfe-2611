@@ -1,0 +1,257 @@
+{
+ "ops": {
+  "getMyTaskDay": {
+   "file": "apps/api/test/features/F7/task-day.test.ts",
+   "reason": "今日の分の答えは、担当・期限・開始日・持ち越し・会社の役・案の行で変わる。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_get_me_task_day_ok": "K2017-API-001",
+    "test_get_me_task_day_rejected_401": "K2017-API-012",
+    "test_get_me_task_day_rejected_403": "K2017-API-012",
+    "test_get_me_task_day_rejected_422": "K2017-API-007",
+    "test_get_me_task_day_session_unresolved": "K2017-API-013",
+    "test_get_me_task_day_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_me_task_day_shape": "K2017-API-001",
+    "test_get_me_task_day_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    }
+   },
+   "na": {
+    "test_get_me_task_day_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_me_task_day_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "commitMyTaskDay": {
+   "file": "apps/api/test/features/F7/task-day.test.ts",
+   "reason": "確定は、選んだチケットが使えるか・日・締めた後かで答えが変わり、DB の関数が計画・選んだ行・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_put_me_task_day_conflict": "K2017-API-007",
+    "test_put_me_task_day_conflict_2": "K2017-API-006",
+    "test_put_me_task_day_conflict_3": "K2017-API-010",
+    "test_put_me_task_day_ok": "K2017-API-003",
+    "test_put_me_task_day_rate_limited": "K2017-API-014",
+    "test_put_me_task_day_rejected_401": "K2017-API-012",
+    "test_put_me_task_day_rejected_403": "K2017-API-012",
+    "test_put_me_task_day_rejected_422": "K2017-API-005",
+    "test_put_me_task_day_session_unresolved": "K2017-API-013",
+    "test_put_me_task_day_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_me_task_day_shape": "K2017-API-003",
+    "test_put_me_task_day_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_me_task_day_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_put_me_task_day_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "closeMyTaskDay": {
+   "file": "apps/api/test/features/F7/task-day.test.ts",
+   "reason": "締めは、計画の状態・残りのチケットで答えが変わり、DB の関数が締めの時刻・振り分け・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_post_me_task_day_close_conflict": "K2017-API-010",
+    "test_post_me_task_day_close_conflict_2": "K2017-API-010",
+    "test_post_me_task_day_close_conflict_3": "K2017-API-010",
+    "test_post_me_task_day_close_ok": "K2017-API-009",
+    "test_post_me_task_day_close_rejected_401": "K2017-API-012",
+    "test_post_me_task_day_close_rejected_403": "K2017-API-012",
+    "test_post_me_task_day_close_rejected_422": "K2017-API-011",
+    "test_post_me_task_day_close_session_unresolved": "K2017-API-013",
+    "test_post_me_task_day_close_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_task_day_close_shape": "K2017-API-009",
+    "test_post_me_task_day_close_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_me_task_day_close_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_me_task_day_close_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_me_task_day_close_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "getMyTaskNotes": {
+   "file": "apps/api/test/features/F7/task-notes.test.ts",
+   "reason": "案の答えは、頼んだか・出来たか・PC がつながっているか・溜まった会話で変わる。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_get_me_task_day_notes_ok": "K2017-API-032",
+    "test_get_me_task_day_notes_rejected_401": "K2017-API-039",
+    "test_get_me_task_day_notes_rejected_403": "K2017-API-039",
+    "test_get_me_task_day_notes_rejected_422": "K2017-API-032",
+    "test_get_me_task_day_notes_session_unresolved": "K2017-API-039",
+    "test_get_me_task_day_notes_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_me_task_day_notes_shape": "K2017-API-032",
+    "test_get_me_task_day_notes_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    }
+   },
+   "na": {
+    "test_get_me_task_day_notes_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_me_task_day_notes_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "requestMyTaskNote": {
+   "file": "apps/api/test/features/F7/task-notes.test.ts",
+   "reason": "案を頼む口は、PC がつながっているか・日・作っている途中か・計画の状態で答えが変わり、DB の関数が案・仕事・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_post_me_task_day_notes_conflict": "K2017-API-034",
+    "test_post_me_task_day_notes_conflict_2": "K2017-API-034",
+    "test_post_me_task_day_notes_conflict_3": "K2017-API-034",
+    "test_post_me_task_day_notes_conflict_4": "K2017-API-034",
+    "test_post_me_task_day_notes_ok": "K2017-API-033",
+    "test_post_me_task_day_notes_ok_2": "K2017-API-033",
+    "test_post_me_task_day_notes_rate_limited": "K2017-API-039",
+    "test_post_me_task_day_notes_rejected_401": "K2017-API-039",
+    "test_post_me_task_day_notes_rejected_403": "K2017-API-039",
+    "test_post_me_task_day_notes_rejected_422": "K2017-API-034",
+    "test_post_me_task_day_notes_session_unresolved": "K2017-API-039",
+    "test_post_me_task_day_notes_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_task_day_notes_shape": "K2017-API-033",
+    "test_post_me_task_day_notes_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_me_task_day_notes_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_me_task_day_notes_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "reportTaskNote": {
+   "file": "apps/api/test/features/F7/task-note-report.test.ts",
+   "reason": "案を返す口は、その PC が取った動いている仕事か・案の種類・押し直されたかで答えが変わる。生成の試験の偽のセッションでは PC の印と仕事を作れない（K-2017）",
+   "covers": {
+    "test_post_bridge_jobs_id_task_note_not_found": "K2017-API-042",
+    "test_post_bridge_jobs_id_task_note_ok": "K2017-API-040",
+    "test_post_bridge_jobs_id_task_note_ok_2": "K2017-API-041",
+    "test_post_bridge_jobs_id_task_note_rejected_401": "K2017-API-042",
+    "test_post_bridge_jobs_id_task_note_rejected_403": "K2017-API-042",
+    "test_post_bridge_jobs_id_task_note_rejected_422": "K2017-API-041",
+    "test_post_bridge_jobs_id_task_note_rejected_422_2": "K2017-API-041",
+    "test_post_bridge_jobs_id_task_note_session_unresolved": "K2017-API-043",
+    "test_post_bridge_jobs_id_task_note_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_bridge_jobs_id_task_note_shape": "K2017-API-040",
+    "test_post_bridge_jobs_id_task_note_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_bridge_jobs_id_task_note_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "updateTalkDigestItem": {
+   "file": "apps/api/test/features/F7/task-notes.test.ts",
+   "reason": "まとめの 1 行は、本人の行か・行の種類と今の状態で答えが変わる。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_patch_me_talk_digest_items_id_conflict": "K2017-API-038",
+    "test_patch_me_talk_digest_items_id_not_found": "K2017-API-038",
+    "test_patch_me_talk_digest_items_id_ok": "K2017-API-038",
+    "test_patch_me_talk_digest_items_id_rejected_401": "K2017-API-039",
+    "test_patch_me_talk_digest_items_id_rejected_403": "K2017-API-039",
+    "test_patch_me_talk_digest_items_id_rejected_422": "K2017-API-038",
+    "test_patch_me_talk_digest_items_id_session_unresolved": "K2017-API-039",
+    "test_patch_me_talk_digest_items_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_patch_me_talk_digest_items_id_shape": "K2017-API-038",
+    "test_patch_me_talk_digest_items_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_patch_me_talk_digest_items_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_patch_me_talk_digest_items_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_patch_me_talk_digest_items_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "setTicketTaskMark": {
+   "file": "apps/api/test/features/F7/task-notes.test.ts",
+   "reason": "印は、チケットが見えるか・書けるか・目標が使えるかで答えが変わり、DB の関数が印と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_put_tickets_id_task_mark_conflict": "K2017-API-036",
+    "test_put_tickets_id_task_mark_not_found": "K2017-API-036",
+    "test_put_tickets_id_task_mark_ok": "K2017-API-036",
+    "test_put_tickets_id_task_mark_rejected_401": "K2017-API-039",
+    "test_put_tickets_id_task_mark_rejected_403": "K2017-API-036",
+    "test_put_tickets_id_task_mark_rejected_422": "K2017-API-036",
+    "test_put_tickets_id_task_mark_session_unresolved": "K2017-API-039",
+    "test_put_tickets_id_task_mark_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_tickets_id_task_mark_shape": "K2017-API-036",
+    "test_put_tickets_id_task_mark_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_tickets_id_task_mark_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_put_tickets_id_task_mark_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_put_tickets_id_task_mark_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "listMyTaskQueue": {
+   "file": "apps/api/test/features/F7/task-notes.test.ts",
+   "reason": "3 つの見え方の答えは、担当・グループ・保留の理由・承認・印の行で変わる。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_get_me_task_queue_ok": "K2017-API-037",
+    "test_get_me_task_queue_rejected_401": "K2017-API-039",
+    "test_get_me_task_queue_rejected_403": "K2017-API-039",
+    "test_get_me_task_queue_rejected_422": "K2017-API-037",
+    "test_get_me_task_queue_session_unresolved": "K2017-API-039",
+    "test_get_me_task_queue_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_me_task_queue_shape": "K2017-API-037",
+    "test_get_me_task_queue_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    }
+   },
+   "na": {
+    "test_get_me_task_queue_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_me_task_queue_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  }
+ }
+}

@@ -1,6 +1,7 @@
-// 配るもの › プラン の［プランを足す］（K-1935・D-192.18）の形：小窓の値 → 口の体（proposeOpsPlanAdd）、
+// プラン の［プランを足す］（K-1935・D-192.18）の形：小窓の値 → 口の体（proposeOpsPlanAdd）、
 //   新しいプランの案（listPlanProposals の 1 行のうち from_version が null の物）→ プランの頁の箱・決める頁の字。
 //   画面の外の純粋な関数（@/ を読まない・単体の試験 k1935-plan-add-shape.test.ts）。値の範囲は契約（05_flow/screen_api.d/K-1935.py）と同じ字
+import { shapeChanges } from "./plan-shape";
 import { familyName, jstStamp, trialText, yen, type PlanProposal } from "./plans-shape";
 
 export const ADD_NAME_MAX = 40;
@@ -19,15 +20,19 @@ export interface PlanAddForm {
   trial: string;
   base: string;
   reason: string;
+  /** 人数の上限を決めない（上限なし）・元にするプランの上限の行を写さない（K-2029。無い・false は付けていない） */
+  membersNone?: boolean;
+  noQuotas?: boolean;
 }
-export type PlanAddField = keyof PlanAddForm;
+export type PlanAddField = "name" | "price" | "members" | "trial" | "base" | "reason";
 export interface PlanAddBody {
   name: string;
   price_monthly: number;
-  member_limit: number;
+  member_limit: number | null;
   trial_days: number;
   base_plan_key: string;
   reason: string;
+  quotas?: [];
 }
 
 /** 始めの値。元にするプランは渡した鍵（無ければ空＝選ぶまで送れない） */
@@ -52,7 +57,8 @@ export function addErrors(f: PlanAddForm): Partial<Record<PlanAddField, string>>
   const price = intOf(f.price);
   if (price === null || price > ADD_PRICE_MAX) e.price = "0 〜 10,000,000 の整数で入れてください";
   const members = intOf(f.members);
-  if (members === null || members < 1 || members > ADD_MEMBERS_MAX) e.members = "1 〜 10,000 の整数で入れてください";
+  if (f.membersNone !== true && (members === null || members < 1 || members > ADD_MEMBERS_MAX))
+    e.members = "1 〜 10,000 の整数で入れてください";
   const trial = intOf(f.trial);
   if (trial === null || trial > ADD_TRIAL_MAX) e.trial = "0 〜 365 の整数で入れてください";
   if (f.base === "") e.base = "元にするプランを選んでください";
@@ -68,10 +74,11 @@ export function addBody(f: PlanAddForm): PlanAddBody | null {
   return {
     name: f.name.trim(),
     price_monthly: Number(f.price.trim()),
-    member_limit: Number(f.members.trim()),
+    member_limit: f.membersNone === true ? null : Number(f.members.trim()),
     trial_days: Number(f.trial.trim()),
     base_plan_key: f.base,
     reason: f.reason.trim(),
+    ...(f.noQuotas === true ? { quotas: [] as [] } : {}),
   };
 }
 
@@ -81,7 +88,8 @@ export const isAddProposal = (p: Pick<PlanProposal, "from_version">): boolean =>
 
 interface AddChanges {
   price: number;
-  members: number;
+  /** null は上限なし（K-2029） */
+  members: number | null;
   trial: number;
   base: string;
 }
@@ -92,11 +100,12 @@ export function addChanges(p: Pick<PlanProposal, "changes">): AddChanges {
   const base = c["base_plan_name"] ?? c["base_plan_key"];
   return {
     price: num(c["price_monthly"]),
-    members: num(c["member_limit"]),
+    members: c["member_limit"] === null ? null : num(c["member_limit"]),
     trial: num(c["trial_days"]),
     base: typeof base === "string" ? base : "",
   };
 }
+const membersText = (n: number | null): string => (n === null ? "上限なし" : `${n} 人まで`);
 const priceText = (n: number): string => (n === 0 ? yen(0) : `${yen(n)} ／月・税別`);
 
 export interface PlanAddBox {
@@ -115,7 +124,7 @@ export function addBox(p: PlanProposal): PlanAddBox {
     name: p.plan_name,
     facts: [
       priceText(c.price),
-      `${c.members} 人まで`,
+      membersText(c.members),
       `お試し ${trialText(c.trial)}`,
       ...(c.base ? [`使えるものは${c.base}と同じ`] : []),
     ].join(" ・ "),
@@ -128,22 +137,27 @@ export const waitingAdds = (list: readonly PlanProposal[]): PlanProposal[] =>
 
 /** 決める頁の見出し */
 export const addTitle = (p: Pick<PlanProposal, "plan_name">): string => `新しいプラン「${p.plan_name}」の案`;
-/** 決める頁の「変わること」の行（前の値が無いので、足す中身をそのまま並べる） */
+/** 足す中身のうち、名前・人数は決める頁の行が別に持つ（同じ行を 2 つ出さない） */
+const OWN_ROWS: readonly string[] = ["名前", "人数"];
+/** 決める頁の「足すプラン」の行（前の値が無いので「前 → 後」にせず、足す中身をそのまま並べる）。上限の行・知らせは案が鍵を持つ時だけ後ろに足す（K-2029） */
 export function addFacts(p: PlanProposal): (readonly [string, string])[] {
   const c = addChanges(p);
   return [
     ["名前", p.plan_name],
     ["値段（月・税別）", yen(c.price)],
-    ["人数", `${c.members} 人まで`],
+    ["人数", membersText(c.members)],
     ["無料期間", trialText(c.trial)],
     ["使えるもの", c.base ? `${c.base}と同じ` : "—"],
+    ...shapeChanges(p)
+      .filter((r) => !OWN_ROWS.includes(r.label))
+      .map((r) => [r.label, r.to] as const),
   ];
 }
 /** 決めると起きること */
 export function addSteps(p: PlanProposal): string[] {
   const c = addChanges(p);
   return [
-    `プラン「${p.plan_name}」v1 ができる（${priceText(c.price)}・${c.members} 人まで）`,
+    `プラン「${p.plan_name}」v1 ができる（${priceText(c.price)}・${membersText(c.members)}）`,
     "いまの顧客は居ないので、お知らせは出ない",
     `決めたらすぐ、運営のプランの一覧と、顧客の「プランを変える」に${p.plan_name}が出る`,
   ];

@@ -180,6 +180,7 @@ SCREEN_API = {
         ("POST", "/me/email-change/verify", "A74", "security_events", "verifyEmailChange", ["members"]),
         ("DELETE", "/me/workspaces/:id", "A74", "tenant_memberships", "leaveWorkspace", ["tickets", "approvals", "memories"]),
         ("GET", "/me/usage", "A94", "agent_usage_snapshots", "getMyUsage", ["action_runs"]),
+        ("PATCH", "/me/usage", "A94", "sessions", "updateMyUsage", []),
         ("GET", "/me/setup-tasks", "A74", "members", "listSetupTasks", ["passkeys", "sessions", "credentials"]),
         ("POST", "/me/setup-tasks/dismiss", "A74", "members", "dismissSetupTasks", []),
         ("GET", "/me/notification-settings", "A74", "notification_settings", "getNotificationSettings", ["notification_preferences"]),
@@ -229,13 +230,16 @@ SCREEN_API = {
         ("GET", "/ops/templates", "A128", "distributions", "listOpsTemplates", ["tenant_distributions"]),
         ("GET", "/ops/templates/:id", "A128", "distributions", "getOpsTemplate", ["tenant_distributions"]),
         ("POST", "/ops/templates/:id/versions", "A128", "distributions", "releaseOpsTemplate", ["tenant_distributions", "notifications", "ops_audit_events"]),
+    ],
+    # ---------------------------------------------------------------- 運営：プラン（配るものの外の独立した画面・D-200.2）
+    "ops-plans": [
         # プランの値段と中身（D-128.72）
         ("GET", "/ops/plans", "A133", "plans", "listOpsPlans", ["plan_versions", "subscriptions"]),
         ("GET", "/ops/plan_proposals", "A133", "ops_plan_proposals", "listPlanProposals", []),
         ("POST", "/ops/plan_proposals", "A133", "ops_plan_proposals", "createPlanProposal", ["plans"]),
         ("PATCH", "/ops/plan_proposals/:id", "A133", "ops_plan_proposals", "updatePlanProposal", []),
         ("GET", "/ops/plan_proposals/:id/impact", "A133", "ops_plan_proposals", "getPlanProposalImpact", ["subscriptions", "tenants"]),
-        ("POST", "/ops/plan_proposals/:id/submit", "A133", "ops_plan_proposals", "submitPlanProposal", []),   # 運営の人へ鈴を出さない（待っている案は 配るもの › プラン の数で見る・K-988）
+        ("POST", "/ops/plan_proposals/:id/submit", "A133", "ops_plan_proposals", "submitPlanProposal", []),   # 運営の人へ鈴を出さない（待っている案は プラン の数で見る・K-988）
         ("POST", "/ops/plan_proposals/:id/decide", "A133", "ops_plan_proposals", "decidePlanProposal", ["plan_versions", "notices", "ops_audit_events"]),
         ("POST", "/ops/plan_proposals/:id/return", "A133", "ops_plan_proposals", "returnPlanProposal", ["ops_audit_events"]),
         ("GET", "/ops/plan_history", "A133", "ops_audit_events", "listPlanHistory", ["ops_plan_proposals"]),
@@ -279,6 +283,7 @@ SCREEN_API = {
         ("PATCH", "/workspace", "A75", "tenants", "updateWorkspace", ["audit_events"]),
         ("POST", "/workspace/logo", "A75", "tenants", "uploadWorkspaceLogo", ["attachments"]),
         ("PATCH", "/workspace/permissions", "A75", "permissions", "updateWorkspacePermissions", ["abilities", "audit_events"]),
+        ("PATCH", "/workspace/signals", "A75", "tenants", "updateWorkspaceSignals", ["audit_events"]),
         ("GET", "/workspace/plans", "A69", "plans", "listWorkspacePlans", ["subscriptions", "usage_meters"]),
         ("POST", "/workspace/plan", "A69", "subscriptions", "changePlan", ["plan_change_requests", "invoices", "audit_events"]),
         ("POST", "/workspace/deletion", "A75", "account_events", "requestWorkspaceDeletion", ["notifications", "audit_events"]),
@@ -968,7 +973,7 @@ REF_SITES = {
     "MilestoneRef": ["getTicket: milestone", "getScopeOverview: milestones[].milestone", "listTicketMilestones: data[]"],
 }
 RESPONSES = {
-    "getScopeOverview": ("ScopeOverview", {"by_stage": "array", "milestones": "array", "recent": "array", "decisions": "array", "total": "integer"}),   # decisions：直近 14 日の改められていない決定（新しい順 10 件・{ticket, at, by, text}・K-1944）
+    "getScopeOverview": ("ScopeOverview", {"by_stage": "array", "milestones": "array", "recent": "array", "decisions": "array", "remaining": "object?", "classes": "object?", "total": "integer"}),   # decisions：直近 14 日の改められていない決定（新しい順 10 件・{ticket, at, by, text}・K-1944）
     "previewTicketKindChange": ("TicketKindChangePreview", {"added_sections": "array", "removed_sections": "array", "moved_to_body": "array", "checks_reset": "boolean"}),
     "previewTicketDelete": ("TicketDeletePreview", {"children": "integer", "descendants": "integer", "attachments": "integer", "artifacts": "integer", "pending_approvals": "integer", "links": "integer", "running_runs": "integer", "descendant_pending_approvals": "integer", "descendant_running_runs": "integer", "restorable_until": "string"}),
     "search": ("SearchHit", {"kind": "string", "id": "string", "title": "string", "snippet": "string", "url": "string", "color_key": "string?"}),   # color_key：チケットの当たりだけ状態の色の鍵・ほかは null（K-1621）
@@ -1018,7 +1023,7 @@ RESPONSES = {
     "changePassword": ("PasswordChanged", {"revoked": "integer"}),
     "setMyPassword": ("PasswordSet", {"ok": "boolean"}),
     "getMe": ("Me", {"member": "object", "workspaces": "array", "workspace_name": "string?"}),   # workspace_name：今いる会社の名前（前後の空白を取り、空なら null）。今は GET /api/auth-ext/me が返す（K-253）
-    "getMyUsage": ("MyUsage", {"five_hour": "object", "week": "object", "month": "object", "by_workspace": "array", "notify_at_percent": "integer", "on_exhausted": "string"}),
+    "getMyUsage": ("MyUsage", {"five_hour": "object", "week": "object", "month": "object", "by_workspace": "array", "notify_at_percent": "integer?", "on_exhausted": "string"}),
     # K-250：はじめにやること（passkey・pc・credentials の 3 つ）。passkey は機能ができるまで available false・行き先 null（D-145.11）。credentials は任意（optional）で「あとで」で飛ばせる（skipped・D-145.13）
     "listSetupTasks": ("SetupTask", {"key": "string", "label": "string", "desc": "string", "done": "boolean", "href": "string?", "available": "boolean", "optional": "boolean", "skipped": "boolean"}),
     # K-250：閉じる・飛ばすの後の今の状態（箱を閉じたか・飛ばした項目）
@@ -1028,7 +1033,7 @@ RESPONSES = {
     # 置き場が外なら短い期限の署名 URL（D-128.153）。手元のフォルダならファイルそのもの（JSON ではない）
     "downloadBridgeRelease": ("BridgeReleaseLink", {"url": "string", "expires_at": "string"}),
     # can：見ている人ができること（K-62 が delegate を足す・D-128.138）
-    "getTicket": ("TicketDetail", {"ticket": "object", "kind": "object?", "stage": "object?", "assignee": "object?", "can": "object", "approval": "object?", "completed": "object?", "time": "object", "hold": "object?", "guest_share": "object", "handover": "object?", "handover_kinds": "string[]", "body": "object", "fields": "array", "spec_count": "integer", "spec_unchecked": "integer", "no_spec_reason": "string?", "parent": "object?", "child_count": "integer", "link_count": "integer", "results": "object", "milestone": "object?"}),   # milestone（マイルストーンの id・名前・期日 YYYY-MM-DD か null）は K-1492。approval：決まっていない承認待ち 1 つ（K-162・D-128.178）。can.complete と completed（完了の時刻と押した人の名前。完了の前は null）は K-165。can.progress・can.actual・time（予定・人の分・AI の分）・hold（保留の理由・再開の条件・時刻・人。保留でなければ null）は K-387。guest_share（見せているゲストのグループ shared の id と名前・見ている人が変えられるか can_change）は K-905。handover（今の渡し 1 件か null・待っている物か一番新しい物・中身は TicketHandover の 17 の鍵）と handover_kinds（見ている人が渡せる種類 pass・distribute・offer）は K-405。body（本文 { doc, text, version }・行が無ければ空の本文で版 0）・fields（その種別で出す追加項目と値）・spec_count と spec_unchecked（確認項目の数と未チェックの数）・no_spec_reason・parent（見える親は鍵 6・見えない親は番号だけ・無ければ null）・child_count（見える直接の子）・link_count・results（成果物・決定ログ・申し送りが在るときだけ鍵が出る）は K-560
+    "getTicket": ("TicketDetail", {"ticket": "object", "kind": "object?", "stage": "object?", "assignee": "object?", "can": "object", "approval": "object?", "completed": "object?", "time": "object", "hold": "object?", "guest_share": "object", "handover": "object?", "handover_kinds": "string[]", "body": "object", "fields": "array", "spec_count": "integer", "spec_unchecked": "integer", "no_spec_reason": "string?", "parent": "object?", "child_count": "integer", "link_count": "integer", "results": "object", "milestone": "object?", "stuck": "object?", "repeat": "object?"}),   # repeat（使うスキルとくり返し・中身は getTicketRepeat の答え TicketRepeat と同じ形。読めなければ null。詳細を開く口を増やさない・K-2022）。stuck（今の詰まり { by: hand|hold|handover, reason, days } か null）は K-1965。milestone（マイルストーンの id・名前・期日 YYYY-MM-DD か null）は K-1492。approval：決まっていない承認待ち 1 つ（K-162・D-128.178）。can.complete と completed（完了の時刻と押した人の名前。完了の前は null）は K-165。can.progress・can.actual・time（予定・人の分・AI の分）・hold（保留の理由・再開の条件・時刻・人。保留でなければ null）は K-387。guest_share（見せているゲストのグループ shared の id と名前・見ている人が変えられるか can_change）は K-905。handover（今の渡し 1 件か null・待っている物か一番新しい物・中身は TicketHandover の 17 の鍵）と handover_kinds（見ている人が渡せる種類 pass・distribute・offer）は K-405。body（本文 { doc, text, version }・行が無ければ空の本文で版 0）・fields（その種別で出す追加項目と値）・spec_count と spec_unchecked（確認項目の数と未チェックの数）・no_spec_reason・parent（見える親は鍵 6・見えない親は番号だけ・無ければ null）・child_count（見える直接の子）・link_count・results（成果物・決定ログ・申し送りが在るときだけ鍵が出る）は K-560
     "listTicketKinds": ("TicketKindChoice", {"id": "string", "name": "string", "color": "string?", "position": "integer", "is_builtin": "boolean", "body_template": "object?", "fields": "array", "color_key": "string?"}),   # 区画 sections は K-578 が外した。body_template（種別のひな形）と fields（その種別で出す追加項目のマスタ・値なし・TicketField の鍵 7）は K-560。color_key（見分けの色 8 つの鍵）は K-704
     "listMyTicketDrafts": ("TicketDraft", {"draft_id": "string", "body": "object?", "saved_at": "string?"}),
     "saveMyTicketDraft": ("TicketDraft", {"draft_id": "string", "body": "object?", "saved_at": "string?"}),   # 捨てた・使い終わった下書きは body・saved_at が null
@@ -1066,7 +1071,7 @@ RESPONSES = {
     "getPortalRequest": ("PortalRequest", {"request": "object", "messages": "array", "can_write": "boolean"}),
     "getPortalTicket": ("PortalTicket", {"ticket": "object", "messages": "array"}),
     "getKnowledgeTree": ("KnowledgeTree", {"company_name": "string", "company_nodes": "array", "groups": "array", "my_nodes": "array", "can_write": "object", "admin_counts": "object?", "truncated": "boolean"}),   # K-675（土台 3.1）
-    "getKnowledgePage": ("KnowledgePageDetail", {"id": "uuid", "title": "string", "desc": "string", "state": "string", "must": "boolean", "must_blocked": "string?", "place": "object", "acts": "string[]", "body": "object?", "draft": "object?", "request": "object?", "copied_from": "object?", "shared_from": "object?", "raise_to": "object?", "foot": "object"}),   # K-675（土台 3.1）
+    "getKnowledgePage": ("KnowledgePageDetail", {"id": "uuid", "title": "string", "desc": "string", "state": "string", "must": "boolean", "must_blocked": "string?", "place": "object", "acts": "string[]", "body": "object?", "draft": "object?", "request": "object?", "copied_from": "object?", "shared_from": "object?", "raise_to": "object?", "foot": "object", "upload": "object?"}),   # K-675（土台 3.1）・upload は K-2034（アップロードで作った自分の下書きの間だけ在る { file_name, status }。ほかは鍵ごと無い）
     # K-1006：1 行は数と種類だけ（中身を返さない・D-156.3）。members は { count, limit }・pc は { connected, total } か null・attention は { kind, label_value } の並び（kind は overdue・stuck・pc・D-156.24・D-156.72）
     #   billing_state は unpaid・paid・overdue か null・state は active・stopped・closing
     "listOpsWorkspaces": ("OpsWorkspaceRow", {"id": "uuid", "name": "string", "admin_name": "string", "plan_name": "string?", "members": "object", "pc": "object?", "runs_month": "integer?", "attention": "array", "billing_state": "string?", "state": "string", "state_since": "string"}),
@@ -1121,7 +1126,7 @@ QUERIES = {
     "listSavedViews": ["share"],
     "listApprovalQueue": ["kind", "sort"],
     "listApprovalHistory": ["decision", "from", "to", "ticket_id"],   # ticket_id：1 つのチケットの分だけ（K-1676）
-    "listConversations": [],   # 探す（q）・星（starred）は作らない（D-153.16・K-757）。cursor と limit はいつも付く
+    "listConversations": ["kinds"],   # 探す（q）・星（starred）は作らない（D-153.16・K-757）。cursor と limit はいつも付く。kinds は一覧に出す会話の種類（clone・ticket・K-2031）
     "listCloneActivity": ["kind", "from", "to"],
     "listCredentials": [],   # 絞り込みを受けない（会社はセッションから決める・cursor と limit は形だけ・K-351）
     "listPlanProposals": ["state"],
@@ -1279,6 +1284,7 @@ PERMS = {
     "verifyEmailChange": ("self", "確かめのメールのリンクを持つ本人（1 回だけ・期限つき）。古いアドレスにも知らせる", False),
     "leaveWorkspace": ("self", "本人。担当を渡し終わってから（D-128.65）。最後の管理者は抜けられない", True),
     "getMyUsage": ("self", "自分の分身の使った量だけ", False),
+    "updateMyUsage": ("self", "自分のアカウントの知らせる割合と、いつも使う PC（K-1959）", False),
     "listSetupTasks": ("self", "自分のものだけ", False),
     "dismissSetupTasks": ("self", "自分のものだけ", False),
     "getNotificationSettings": ("self", "自分の知らせの設定だけ（ワークスペースごと）", False),
@@ -1355,6 +1361,7 @@ PERMS = {
     "getWorkspaceSettings": ("write", "管理者と、口の中で workspace_can が可の人（D-154.83）。どちらでもなければ 403", False),
     "updateWorkspace": ("admin", "管理者だけ（名前。可になったマネージャーも名前は直せない・D-154.83）", False),
     "uploadWorkspaceLogo": ("admin", "同上", False),
+    "updateWorkspaceSignals": ("admin", "管理者だけ（期限間近・詰まりの印を出す日数・K-1957）", False),
     "updateWorkspacePermissions": ("admin", "管理者だけ（権限を付けた人でも「誰ができるか」は変えられない）", True),
     "listWorkspacePlans": ("admin", "プランと支払いの権限のある人（既定は管理者）", False),
     "changePlan": ("admin", "同上。上げるとすぐ・下げると次の請求日から。人数が上限を超えるときは下げられない（D-128.65）", True),

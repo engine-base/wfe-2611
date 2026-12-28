@@ -1,0 +1,45 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/api/src/hooks/task-day.ts",
+    "apps/api/src/features/F7/task-day/**",
+    "apps/api/src/mcp/tools/task_day.ts",
+    "packages/db/migrations/20261228100000_task_day.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/task-day.test.ts",
+    "apps/api/test/features/F7/task-notes.test.ts",
+    "apps/api/test/features/F7/task-note-report.test.ts",
+    "apps/api/test/mcp/tools/task-day.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F3/connect-pc/hooks.ts",
+    "apps/api/src/features/F5/delegate/bridge.ts",
+    "packages/db/migrations/20261228210400_bridge_new_kinds.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/task-note-protocol.test.ts",
+    "apps/api/test/features/F5/delegate-bridge.test.ts",
+    "apps/api/test/features/F3/bridge-probe.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/bridge/src/task-note.ts",
+    "apps/bridge/src/loop.ts",
+    "apps/bridge/src/runner.ts"
+   ],
+   "tests": [
+    "apps/bridge/test/k2017-task-note.test.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/api/test/features/contract/k144.d/K-2017.ts": "葉の hooks のファイルを F3/leaf-hooks.ts の動的 import で読む。読む物と使う試験は data_links で結ぶ・K-2017",
+  "apps/api/test/mcp/tools/task-day.test.ts": "葉の hooks と道具のファイルを it の中の動的 import で読む（まだ無いファイルを準備で読まない）。読む物と使う試験は data_links で結ぶ・K-2017"
+ }
+}

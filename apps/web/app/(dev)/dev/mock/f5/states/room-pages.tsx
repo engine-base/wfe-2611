@@ -12,6 +12,7 @@ import "@/features/F4/create-ticket/create-ticket.css";
 import { sampleKind, sampleStage } from "@/features/F4/ticket-list/sample-masters";
 import "@/features/F5/more/more.css";
 import { RoomHead, type RoomTab } from "@/features/F5/room/head";
+import { SKILL_TAB } from "@/features/F5/room/room-frame";
 import { AiPanelTabs, TicketMobileBar } from "@/features/F5/room/ticket-talk";
 import type { Theme } from "@/lib/theme";
 import type { ProductState } from "../types";
@@ -87,6 +88,7 @@ export function RoomPage({
             subShort={roomSubShort({ ps })}
             active={tab}
             mobileChat={mchat}
+            extraTabs={SKILL_TAB}
           />
           <div className={fixed ? "k-room-body k-fixed" : "k-room-body"}>{children}</div>
         </PageBody>

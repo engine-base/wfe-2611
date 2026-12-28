@@ -1,4 +1,4 @@
-// K-1518「配るもの › プラン › Claude から使う」の単体の試験（画面の外の、決まった形だけ）：
+// K-1518「運営のプラン › Claude から使う」の単体の試験（画面の外の、決まった形だけ）：
 //   口の答え（K-1517 の OpsMcpPlanCaps・OpsMcpPlanCapsImpact・409 の detail）→ 部品の値（features/F12/ops-plan-mcp/plan-mcp-shape.ts）と、
 //   鈴の行の文 mcp.plan_closed（features/F7/notice/notice-text.ts）。字は下絵（apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-v105-data.ts）が正。
 //   ブラウザ・口は使わない。行 ID は 11_tickets/K-1518.md の表。テストはチケットを作る人が書き、実装する人は変えない

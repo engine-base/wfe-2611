@@ -1,7 +1,7 @@
-// 配るもの › プラン の［プランを足す］の小窓（DEV-18・K-1932・K-1935・D-192.18）。値を受け取って描くだけ（口は呼ばない）。
+// プラン の［プランを足す］の小窓（DEV-18・K-1932・K-1935・D-192.18）。値を受け取って描くだけ（口は呼ばない）。
 //   ［ひな形を足す］［操作を上げる］は出さない決め（D-192.19・D-192.20・K-1933）なので、小窓も持たない。
 //   form を渡すと欄は渡した値で動く（本体）。渡さなければ見本の値（下絵）
-import { Button, Callout, Dialog, Select, TextArea, TextField } from "@/components/k";
+import { Button, Callout, Checkbox, Dialog, Select, TextArea, TextField } from "@/components/k";
 import type { PlanAddField, PlanAddForm } from "./plan-add-shape";
 import "@/features/F12/ops/ops.css";
 
@@ -52,6 +52,13 @@ export function PlanAddDialog({
     form
       ? { value: f[k], onChange: (e: { target: { value: string } }) => set(k)(e.target.value) }
       : { defaultValue: f[k] };
+  const check = (k: "membersNone" | "noQuotas") =>
+    form
+      ? {
+          checked: f[k] === true,
+          onChange: (e: { target: { checked: boolean } }) => onChange({ ...f, [k]: e.target.checked }),
+        }
+      : { defaultChecked: f[k] === true };
   const err = (k: PlanAddField) => (errors[k] ? { error: errors[k] } : {});
   return (
     <Dialog
@@ -90,9 +97,13 @@ export function PlanAddDialog({
           label="人数の上限"
           name="member_limit"
           inputMode="numeric"
+          disabled={f.membersNone === true}
           {...text("members")}
-          {...err("members")}
+          {...(f.membersNone === true ? {} : err("members"))}
         />
+        <Checkbox name="members_none" {...check("membersNone")}>
+          人数の上限を決めない（上限なし）
+        </Checkbox>
         <TextField
           label="お試しの日数"
           name="trial_days"
@@ -109,6 +120,9 @@ export function PlanAddDialog({
           options={[...bases]}
           {...err("base")}
         />
+        <Checkbox name="no_quotas" {...check("noQuotas")}>
+          元にするプランの上限の行を写さない（上限の行を持たないプランにする）
+        </Checkbox>
         <TextArea label="理由" name="reason" rows={2} {...text("reason")} {...err("reason")} />
         <Callout tone="info">
           足すのは案です。「値段を決める」ができる別の運営の人が、本人確認を取り直して決めると、顧客の「プランを変える」に出ます

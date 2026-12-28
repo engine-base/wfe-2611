@@ -1,7 +1,7 @@
 // 運営：配るもの の「zip を上げる」で、スキルのフォルダを読む（K-2011・決める人 2026-12-27「スキルを作る所を、Claude のスキルの形に」）。
 //   受ける物：スキル名のフォルダを .zip にした物 1 つ。SKILL.md（頭に name・description）が要る。任意で references/・scripts/・assets/・evals/evals.json。
 //   読み方：SKILL.md の頭の name・description をそのまま入れる。本文は「## 見出し」で分け、目的・手順・確認項目・完了の条件 の見出しはその区切りに入れる（ほかの行は、手順に入れる）。
-//     references/・scripts/ の字のファイルは、そのまま入れる。evals/evals.json の頼み方（prompt）は、頼み方の例に入れる（結果は、試すまで無い）。
+//     references/・scripts/ の字のファイルは、そのまま入れる。evals/evals.json の頼み方（prompt）と、在れば結果（with_skill・without_skill）は、頼み方の例に入れる（結果が全部そろっていれば「試した」）。
 //     assets/ のファイルは入れない（数だけ返す）：テンプレの出どころは「テンプレ」のタブの 1 つだけなので、そこで上げて「使えるテンプレ」で付ける。
 //   読めない物（.zip でない・SKILL.md が無い・name が無い・大きすぎる）は、訳の字を持った誤りを投げる（飲み込まない）。境界の確かめはここ
 import type { PlanKey } from "./abilities";
@@ -73,7 +73,7 @@ async function textFiles(entries: readonly ZipEntry[], root: string, dir: string
   );
 }
 
-/** evals/evals.json の頼み方（prompt）。無ければ空・読めなければ誤り */
+/** evals/evals.json の頼み方（prompt）と結果（with_skill・without_skill）。無ければ空・読めなければ誤り */
 async function triesOf(entries: readonly ZipEntry[], root: string): Promise<SkillTry[]> {
   const entry = entries.find((e) => e.name === `${root}evals/evals.json`);
   if (!entry) return [];
@@ -85,11 +85,12 @@ async function triesOf(entries: readonly ZipEntry[], root: string): Promise<Skil
   }
   const list = typeof parsed === "object" && parsed !== null && "evals" in parsed ? parsed.evals : undefined;
   if (!Array.isArray(list)) return [];
-  return list.flatMap((x: unknown) =>
-    typeof x === "object" && x !== null && "prompt" in x && typeof x.prompt === "string" && x.prompt.trim() !== ""
-      ? [{ ask: x.prompt.trim(), withSkill: "", without: "" }]
-      : [],
-  );
+  const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+  return list.flatMap((x: unknown) => {
+    const row = typeof x === "object" && x !== null ? (x as Record<string, unknown>) : {};
+    const ask = text(row["prompt"]);
+    return ask === "" ? [] : [{ ask, withSkill: text(row["with_skill"]), without: text(row["without_skill"]) }];
+  });
 }
 
 /** 1 行の説明：description の最初の文 */
@@ -139,7 +140,14 @@ export async function readSkillZip(file: File, plans: readonly PlanKey[]): Promi
     done: parts.done.join(" "),
     out: "inside",
     plans,
-    folder: { slug, description, refs, scripts, tries, tried: false },
+    folder: {
+      slug,
+      description,
+      refs,
+      scripts,
+      tries,
+      tried: tries.length > 0 && tries.every((t) => t.withSkill !== "" && t.without !== ""),
+    },
     skipped: entries.filter((e) => e.name.startsWith(`${root}assets/`)).length,
   };
 }

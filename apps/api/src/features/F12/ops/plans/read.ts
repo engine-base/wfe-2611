@@ -1,4 +1,4 @@
-// 配るもの › プランを読む口 3 本（K-987・関門 C2・D-156.3・D-156.21・D-156.63・D-128.72）。
+// 運営のプランを読む口 3 本（K-987・関門 C2・D-156.3・D-156.21・D-156.63・D-128.72）。
 //   listOpsPlans（GET /api/v1/ops/plans）・listPlanProposals（GET /api/v1/ops/plan_proposals）・listPlanHistory（GET /api/v1/ops/plan_history）。
 //   読むだけ（DB に書かない・運営の記録も書かない）。振る舞いの本体は DB の関数 app.ops_plans・app.ops_plan_proposals・app.ops_plan_history
 //   （20261128012700_ops_plans_read.sql）。上限・認証・運営の人か（ops:any）・state／plan_key の値の形は契約の入口（op.ts）が先に確かめ、

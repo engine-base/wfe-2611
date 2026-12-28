@@ -9,6 +9,7 @@ import { DocView } from "@/features/F4/doc/editor";
 import { PageEdit, PageView } from "@/features/F9/knowledge/page-views";
 import { EXPENSE, INVOICE, INVOICE_DOC, PLACE, treeFor } from "@/features/F9/knowledge/samples";
 import type { TreeData, TreeNode } from "@/features/F9/knowledge/types";
+import { UploadEntry } from "@/features/V2/knowledge-upload/views";
 import type { Theme } from "@/lib/theme";
 import { KnowledgeFrame } from "./frame";
 import { ADMIN_TAKA, expense } from "./render-knowledge";
@@ -82,7 +83,17 @@ export function renderTreeOps(id: string, theme: Theme): ReactNode | null {
       return invoice(theme, { moreOpen: true });
     case "kn-add":
       return invoice(theme, {
-        dialog: <AddDialog shelf="会社" kind="page" name="" folders={FOLDERS} folder="f-keiri" />,
+        // 「ファイルをアップロードする」の入口（K-2034・通した下見 v2-knowledge-upload）も本番と同じに置く。下絵なので押しても動かない
+        dialog: (
+          <AddDialog
+            shelf="会社"
+            kind="page"
+            name=""
+            folders={FOLDERS}
+            folder="f-keiri"
+            extra={<UploadEntry onUpload={() => undefined} />}
+          />
+        ),
       });
     case "kn-move":
       return invoice(theme, {

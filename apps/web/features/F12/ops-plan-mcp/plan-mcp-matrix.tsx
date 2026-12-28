@@ -1,5 +1,5 @@
 "use client";
-// 配るもの › プラン › Claude から使う（K-1518）：可否の表（行＝まとまり・列＝プラン・マス＝入り切り）。下絵 plan-mcp-v105-matrix.tsx の McpMatrix を本番へ移した。
+// プラン › Claude から使う（K-1518）：可否の表（行＝まとまり・列＝プラン・マス＝入り切り）。下絵 plan-mcp-v105-matrix.tsx の McpMatrix を本番へ移した。
 //   値を受け取って描くだけ（口を呼ばない・状態を持たない）。狭い幅は RespTable が 1 まとまり 1 枚にする。入り切りは共通の部品 Switch
 import { Badge } from "@/components/k";
 import { Switch } from "@/components/k/switch";

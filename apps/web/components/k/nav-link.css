@@ -1,0 +1,93 @@
+/* 左のメニューの、中を持つまとまり（K-2017・nav-link.tsx）。形は通した下絵（/dev/mock/v2 の左のメニュー）と同じ。値は --k-* だけ */
+.k-nav-parent {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.k-nav-parent > .k-nav-item {
+  flex: 1;
+  min-width: 0;
+  padding-right: 0;
+}
+/* 中を開いているまとまりの行（いまの画面の印は中の行に付く） */
+.k-nav-parent[data-open] > .k-nav-item {
+  font-weight: var(--k-fw-h3);
+}
+.k-nav-more {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--k-s-lg);
+  height: var(--k-c-button-primary-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--k-r-md);
+  background: transparent;
+  color: var(--k-on-surface-variant);
+  cursor: pointer;
+}
+.k-nav-more:hover {
+  background: var(--k-surface-variant);
+  color: var(--k-on-surface);
+}
+.k-nav-subs {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 0 var(--k-s-lg);
+  list-style: none;
+}
+.k-nav-subs > li {
+  min-width: 0;
+}
+.k-nav-sub {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--k-c-saved-nav-group-height);
+  padding: var(--k-c-saved-nav-group-pad);
+  border-radius: var(--k-r-md);
+  color: var(--k-on-surface);
+  text-decoration: none;
+}
+.k-nav-sub:hover {
+  background: var(--k-surface-variant);
+  text-decoration: none;
+}
+.k-nav-sub[aria-current="page"] {
+  background: var(--k-primary);
+  color: var(--k-on-primary);
+  font-weight: var(--k-fw-label-md);
+}
+.k-nav-sub[aria-disabled="true"] {
+  opacity: var(--k-c-button-disabled-opacity);
+  cursor: not-allowed;
+}
+.k-nav-sub[aria-disabled="true"]:hover {
+  background: transparent;
+}
+
+/* 畳んだ形（自分で・レール）：絵だけ。中の行と山形は出さず、まとまりの絵にいまの場所の印を付ける */
+.k-shell[data-railed] .k-nav .k-nav-subs,
+.k-shell[data-railed] .k-nav .k-nav-more {
+  display: none;
+}
+.k-shell[data-railed] .k-nav .k-nav-parent[data-here] > .k-nav-item {
+  background: var(--k-primary);
+  color: var(--k-on-primary);
+}
+@media (max-width: 1023px) {
+  .k-nav .k-nav-subs,
+  .k-nav .k-nav-more {
+    display: none;
+  }
+  .k-nav .k-nav-parent[data-here] > .k-nav-item {
+    background: var(--k-primary);
+    color: var(--k-on-primary);
+  }
+}
+@media (max-width: 767px) {
+  .k-sheet .k-nav-sub {
+    min-height: var(--k-c-shell-bar-tool-height);
+  }
+}

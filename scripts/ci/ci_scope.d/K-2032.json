@@ -1,0 +1,51 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261228203200_ops_catalog.sql",
+    "apps/api/src/features/F12/ops-catalog/content.ts",
+    "apps/api/src/features/F12/ops-catalog/tags.ts",
+    "apps/api/src/features/F12/ops-catalog/routes.ts",
+    "apps/api/src/hooks/ops-catalog.ts",
+    "05_flow/screen_api.d/K-2032.py",
+    "scripts/ci/contract_shape.d/K-2032.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-catalog.test.ts",
+    "apps/api/test/features/F5/member-skills.test.ts",
+    "apps/api/test/features/F5/member-skills-ops.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/ops-catalog.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ops_catalog.test.ts",
+    "apps/api/test/generated/post_ops_catalog.test.ts",
+    "apps/api/test/generated/patch_ops_catalog_id.test.ts",
+    "apps/api/test/generated/post_ops_catalog_id_release.test.ts",
+    "apps/api/test/generated/put_ops_catalog_id_state.test.ts",
+    "apps/api/test/generated/put_ops_catalog_tags.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-catalog/catalog-data.ts",
+    "apps/web/features/V2/ops-catalog/to-view.ts",
+    "apps/web/features/V2/ops-catalog/to-body.ts",
+    "apps/web/app/(ops)/ops/skills/page.tsx",
+    "apps/web/app/(ops)/ops/skills/catalog-screen.tsx",
+    "apps/web/app/(ops)/ops/skills/use-ops-catalog.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2032-catalog-shape.test.ts",
+    "apps/web/tests/k/k2032-ops-catalog.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2032-ops-catalog.spec.ts": "答えの見本 ops-catalog-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2032"
+ }
+}

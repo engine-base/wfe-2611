@@ -58,7 +58,8 @@ class FlowTest(unittest.TestCase):
         """主ナビの「（名前）のAI」は clone-chat・ai-activity だけ（rules・work-types は外れ）。どの役の by_role にも rules・work-types が出ない。ナレッジの第 2 ナビは「ページ」「管理」・チケットの設定は「種別」「状態」「項目」"""
         ai = next(s for s in NAV["sections"] if s["key"] == "ai")
         # 並びは K-762 が AI の場所の頭（/ai）を ai-activity にした形（段6）
-        self.assertEqual(ai["screens"], ["ai-activity", "clone-chat"])
+        # スキル（skills）は（名前）のAI の中（D-200.9・K-2021）
+        self.assertEqual(ai["screens"], ["ai-activity", "clone-chat", "skills"])
         for role, ids in NAV["by_role"].items():
             self.assertTrue({"rules", "work-types"}.isdisjoint(ids), role)
         sub = NAV["sub_by_screen"]

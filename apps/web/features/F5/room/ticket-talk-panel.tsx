@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObjec
 import { CATALOG } from "@kaname/errors/catalog";
 import { Callout, ErrorState, errorText } from "@/components/k";
 import type { CallErr } from "@/lib/api/call";
-import { takeComposerFocus } from "@/features/F5/more/fills/talk";
+import { OPEN_AI_TAB_EVENT, addAsk, takeAsk, takeComposerFocus } from "@/features/F5/more/fills/talk";
 import { AiPanel, type PanelState } from "./ticket-talk";
 import type { ComposerMode } from "./talk";
 import { openTalkStream } from "./talk-stream";
@@ -115,6 +115,19 @@ function useComposerFocus(ready: boolean): void {
   }, [ready]);
 }
 
+/** ほかの所から頼まれた文（確認項目の案・決定のまとめ・K-1969）を書く欄に入れる：開いたときと、開いている間の合図で 1 回ずつ */
+function useAsked(ticketId: string, setText: (f: (cur: string) => string) => void): void {
+  useEffect(() => {
+    const take = () => {
+      const ask = takeAsk(ticketId);
+      if (ask) setText((cur) => addAsk(cur, ask));
+    };
+    take();
+    window.addEventListener(OPEN_AI_TAB_EVENT, take);
+    return () => window.removeEventListener(OPEN_AI_TAB_EVENT, take);
+  }, [ticketId, setText]);
+}
+
 export interface TicketTalkPanelProps {
   ticketId: string;
   me: string;
@@ -131,6 +144,7 @@ export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps):
   const say = useTicketSay(ticketId);
   const stop = useStop();
   const [text, setText] = useState("");
+  useAsked(ticketId, setText);
   const [notice, setNotice] = useState<Notice | null>(null);
   const reread = useCallback(() => {
     void qc.refetchQueries({ queryKey: ticketSessionKey(ticketId), exact: true });

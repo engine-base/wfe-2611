@@ -1,4 +1,5 @@
 "use client";
+import type { Route } from "next";
 import Link from "next/link";
 import { MOCKS } from "./mocks";
 import { SCREENS } from "./registry";
@@ -17,7 +18,7 @@ export default function MockV2Index() {
             {(SCREENS[m.screen]?.states ?? []).slice(1).map((s) => (
               <span key={s.key}>
                 {" ／ "}
-                <Link href={`/dev/mock/v2/${m.id}?state=${s.key}`} data-state-of={m.id}>
+                <Link href={`/dev/mock/v2/${m.id}?state=${s.key}` as Route} data-state-of={m.id}>
                   {s.label}
                 </Link>
               </span>

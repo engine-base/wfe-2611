@@ -1,4 +1,4 @@
-// 運営：開示資料の仮の値（K-2012）。つじつま：版 3 つ（下書き 1・公開中 1・前の版 1）・サブプロセッサ 6 行・DPA の締結 3 社
+// 運営：開示資料の仮の値（K-2012・K-2026）。つじつま：版 3 つ（下書き 1・公開中 1・前の版 1）・サブプロセッサ 6 行・DPA の締結 3 社
 import type { DisclosureVersionRow, OpsDisclosureViewProps } from "./views";
 
 const LIVE: DisclosureVersionRow = {
@@ -18,6 +18,7 @@ const OLD: DisclosureVersionRow = {
 
 export const OPS_DISCLOSURE: OpsDisclosureViewProps = {
   hasDiff: true,
+  noticeDays: 30,
   flow: [
     { at: "12/26 11:40", who: "自動", what: "設計から第 8 版を作った" },
     { at: "いま", who: "運営", what: "中身を見て出す", mark: "now" },
@@ -108,7 +109,32 @@ export const OPS_DISCLOSURE_NO_DIFF: OpsDisclosureViewProps = {
 /** まだ何も無い（最初の版を出す前） */
 export const OPS_DISCLOSURE_EMPTY: OpsDisclosureViewProps = {
   hasDiff: true,
+  noticeDays: 30,
   versions: [],
   dpa: null,
   subprocessors: [],
 };
+
+/** 足したばかりで、まだ全社に知らせていないサブプロセッサが 1 行在る */
+export const OPS_DISCLOSURE_SUB_PENDING: OpsDisclosureViewProps = {
+  ...OPS_DISCLOSURE,
+  subprocessors: [
+    ...OPS_DISCLOSURE.subprocessors,
+    {
+      id: "pending",
+      name: "Cloudflare",
+      purpose: "画面の配信の守り",
+      place: "米国",
+      data: "アクセスの記録",
+      since: "2027/2/1",
+      noticed: "未通知",
+      announced: false,
+    },
+  ],
+};
+
+/** 「お知らせ」ができない運営の人（読むだけ） */
+export const OPS_DISCLOSURE_READONLY: OpsDisclosureViewProps = { ...OPS_DISCLOSURE, canEdit: false };
+
+/** 足す小窓の日の欄の min（今日 2026/12/27 の 30 日後） */
+export const OPS_DISCLOSURE_MIN_EFFECTIVE = "2027-01-26";

@@ -43,6 +43,8 @@ interface Base {
   disabled?: boolean;
   /** 開いた形で描く（下絵） */
   defaultOpen?: boolean;
+  /** 一覧が開いた（選ぶ中身を、開いた時に初めて読む欄が使う・K-2022） */
+  onOpen?: (() => void) | undefined;
   /** 項目名を目に見せない（表の行の中など。読み上げの名前には残す） */
   labelHidden?: boolean;
   /** 選べる物が 1 つも無いときに一覧に出す字（無ければ何も出さない・マイルストーンが 0 件の会社 など・K-1442） */
@@ -139,6 +141,9 @@ export function KSelect(p: KSelectProps) {
     if (p.multiple) p.onChange?.(((v as KOption[] | string[]) ?? []).map((x) => (typeof x === "string" ? x : x.value)));
     else p.onChange?.(v == null ? null : typeof v === "string" ? v : (v as KOption).value);
   };
+  const opened = (open: boolean): void => {
+    if (open) p.onOpen?.();
+  };
   const body = p.searchable ? (
     <C.Root
       items={p.options}
@@ -149,6 +154,7 @@ export function KSelect(p: KSelectProps) {
       isItemEqualToValue={(a: KOption, b: KOption) => a.value === b.value}
       filter={(o: KOption, q: string) => matchesSearch([o.label], q)}
       onItemHighlighted={(_v, d) => setQuiet(d.reason === "none")}
+      onOpenChange={opened}
       defaultOpen={p.defaultOpen ?? false}
       disabled={p.disabled ?? false}
     >
@@ -180,6 +186,7 @@ export function KSelect(p: KSelectProps) {
       multiple={p.multiple ?? false}
       value={(p.multiple ? [...p.value] : p.value) as never}
       onValueChange={(v) => emit(v)}
+      onOpenChange={opened}
       defaultOpen={p.defaultOpen ?? false}
       disabled={p.disabled ?? false}
       required={p.required ?? false}

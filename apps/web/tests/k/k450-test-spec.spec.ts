@@ -1,5 +1,5 @@
 // K-450「確認項目の欄（項目の表の中の 1 つの項目：作る面は画面の中に持って作るとき文の並びで送る／詳細のパネルは「N 件・開く」で畳み、
-//   開くと読む・チェックを付け外す・文を直す・外す・足す小窓。AI の案は押せない形）」の試験
+//   開くと読む・チェックを付け外す・文を直す・外す・足す小窓。AI の案は K-1969 から会話を開く）」の試験
 //   （実 Chrome・口は網の手前で差し替え：tests/k/test-spec-mock.ts・実装より先に積む）。開く場所は開発用の頁 /dev/f4-specs（作る面と詳細は
 //   K-442・K-571 がこの部品を組む。この葉は部品の動きを見る）。モックとの突き合わせは /dev/mock/f4v2 の 5 つの状態（specs・spec-add・spec-edit・spec-add-error・create-specs）。
 //   見ること：足す・付け外す・直す・外すの結果は、画面だけでなく、頁を読み直して開き直した答えにも出る（作った答えだけで合格にしない）。
@@ -68,6 +68,8 @@ const reopen = async (page: Page): Promise<void> => {
   await expect(openBtn(page)).toHaveCount(0);
 };
 const note = (page: Page, text: string) => expect(toastOf(page, text).first()).toBeVisible();
+/** 前の操作の答えが画面に戻るまで待つ。答えを待つ間の行（aria-busy）は、次の付け外しを受けない（K450-UI-021 の二度押し） */
+const saved = (page: Page, title: string) => expect(lineOf(page, title)).not.toHaveAttribute("aria-busy", "true");
 const typeInto = async (page: Page, text: string): Promise<void> => {
   const d = await openAdd(page);
   await d.getByRole("textbox", { name: "確かめること", exact: true }).fill(text);
@@ -85,7 +87,7 @@ test("K450-UI-001 詳細・閉じた形（件数 4）：「4 件 ・」の字と
   expect(m.reads).toBe(0);
 });
 
-test("K450-UI-002 「開く」を押す（5 件・チェック付き 3・付かない 2）：listTestSpecs が 1 回・行が答えの並びで 5 つ・箱の名前は行の文・付いた行は箱が付き・各行に「〈文〉を外す」・「＋ 確認項目を足す」と aria-disabled の「AI の案を出す」・閉じる道は無い", async ({
+test("K450-UI-002 「開く」を押す（5 件・チェック付き 3・付かない 2）：listTestSpecs が 1 回・行が答えの並びで 5 つ・箱の名前は行の文・付いた行は箱が付き・各行に「〈文〉を外す」・「＋ 確認項目を足す」と押せる「AI の案を出す」（K-1969）・閉じる道は無い", async ({
   page,
 }) => {
   const m = await openSpecs(page);
@@ -98,19 +100,18 @@ test("K450-UI-002 「開く」を押す（5 件・チェック付き 3・付か�
   for (const t of [T[0]!, T[1]!, T[3]!]) await expect(boxOf(page, t)).toBeChecked();
   for (const t of [T[2]!, T[4]!]) await expect(boxOf(page, t)).not.toBeChecked();
   await expect(addBtn(page)).toBeVisible();
-  await expect(aiBtn(page)).toHaveAttribute("aria-disabled", "true");
+  await expect(aiBtn(page)).not.toHaveAttribute("aria-disabled", "true");
   await expect(openBtn(page)).toHaveCount(0);
 });
 
-test("K450-UI-003 0 件の詳細を開く・AI の案：説明の文が出て行は無く「＋ 確認項目を足す」は押せ・「AI の案を出す」は在る・aria-disabled・薄さ 0.55・押しても Enter でも口が呼ばれず小窓が開かない", async ({
+test("K450-UI-003 0 件の詳細を開く・AI の案：説明の文が出て行は無く「＋ 確認項目を足す」は押せ・「AI の案を出す」も押せる形（押した先は K1969-UI-001）", async ({
   page,
 }) => {
-  const w = countWrites(page);
   await openSpecs(page, { specs: [] });
   await expect(specsOf(page)).toContainText(HINT);
   await expect(lines(page)).toHaveCount(0);
   await expect(addBtn(page)).not.toHaveAttribute("aria-disabled", "true");
-  await expectInert(page, aiBtn(page), "AI の案を出す", w);
+  await expect(aiBtn(page)).not.toHaveAttribute("aria-disabled", "true");
 });
 
 test("K450-UI-004 足す（「＋ 確認項目を足す」→ 小窓「確認項目を足す」→ 確かめること → 「足す」）：createTestSpec が 1 回・体は { title } の 1 鍵だけ・小窓が閉じ・行が末尾に増えて箱は付かず・読み直して開き直しても同じ行が末尾にある", async ({
@@ -201,9 +202,11 @@ test("K450-UI-008 チェックを付ける：箱を押すと updateTestSpec が 
   await expect.poll(() => m.updates.length).toBe(1);
   await expect.poll(() => m.updates[0]?.body).toEqual({ version: 1, checked: true });
   await expect(boxOf(page, T[2]!)).toBeChecked();
+  await saved(page, T[2]!);
   await boxOf(page, T[2]!).uncheck();
   await expect.poll(() => m.updates.length).toBe(2);
   await expect.poll(() => m.updates[1]?.body).toEqual({ version: 2, checked: false });
+  await saved(page, T[2]!);
   await boxOf(page, T[2]!).check();
   await expect.poll(() => m.updates.length).toBe(3);
   await reopen(page);
@@ -334,6 +337,7 @@ test("K450-UI-014 行の文の直しが口の決まりで断られる（409 E-SP
   await boxOf(page, k.title).check();
   await expect.poll(() => m2.updates.length).toBe(1);
   await expect.poll(() => m2.updates[0]?.body).toEqual({ version: 1, checked: true });
+  await saved(page, k.title);
   await boxOf(page, k.title).uncheck();
   await expect.poll(() => m2.updates.length).toBe(2);
   await expect.poll(() => m2.updates[1]?.body).toEqual({ version: 2, checked: false });
@@ -433,6 +437,7 @@ test("K450-UI-019 行の操作が 503（E-PAGE-003）：小さな知らせに正
   await note(page, msg("E-PAGE-003"));
   await expect(boxOf(page, T[2]!)).not.toBeChecked();
   await expect.poll(() => m.specs.find((s) => s.title === T[2])?.checked).toBe(false);
+  await saved(page, T[2]!);
   await boxOf(page, T[2]!).check();
   await expect.poll(() => m.updates.length).toBe(2);
   await expect(boxOf(page, T[2]!)).toBeChecked();

@@ -150,12 +150,12 @@
    "why": "第1フェーズの口が使う（K-563）"
   },
   "daily_plans": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json・タスクの今日の分 K-2017・2026-12-28 の決めで使い始めた）"
   },
   "disclosure_versions": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "distribution_versions": {
    "class": "internal",
@@ -190,8 +190,8 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "goal_allocations": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "goal_contributions": {
    "class": "frozen",
@@ -202,12 +202,12 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "goal_versions": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "goals": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "guest_group_members": {
    "class": "skeleton",
@@ -294,32 +294,32 @@
    "why": "覚えたいことの候補は物として無くした（D-152.20）。口もコードも読まない・書かない。表と行は残す"
   },
   "ledger_definitions": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "ledger_fields": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "ledger_records": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "ledger_stages": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "ledger_views": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "llm_capabilities": {
    "class": "frozen",
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "llm_routes": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "login_attempts": {
    "class": "internal",
@@ -337,13 +337,21 @@
    "class": "internal",
    "why": "口は無いがコードが使う（packages/db/src/seeds.ts ほか）"
   },
+  "member_skill_runs": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "member_skill_uses": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
   "members": {
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "memories": {
-   "class": "frozen",
-   "why": "AI の記憶は物として無くした（D-152.20）。AI に覚えさせたいことはナレッジのページで受ける。口もコードも読まない・書かない。表と行は残す（AI の「覚えて」の印と道具 remember が DB の関数で書く間は行が増える。読む所は無い・K-712）"
+   "class": "skeleton",
+   "why": "会社モデルの口 getCompanyModel が数と題を読む（D-200.13 が D-152.20 の凍結を改めた）。書く口は足さない"
   },
   "memory_digests": {
    "class": "frozen",
@@ -354,8 +362,8 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "memory_proposals": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "messages": {
    "class": "skeleton",
@@ -409,6 +417,10 @@
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
+  "pc_settings": {
+   "class": "internal",
+   "why": "人ごとの使った量の知らせる割合と、いつも使う PC。app スキーマ・アプリの役は直に触れず、app の関数だけが読み書きする（口 updateMyUsage・PC の一覧・K-1959）"
+  },
   "permission_rules": {
    "class": "frozen",
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
@@ -438,8 +450,8 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "push_devices": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "reference_logs": {
    "class": "skeleton",
@@ -538,8 +550,8 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "subprocessors": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "subscriptions": {
    "class": "skeleton",
@@ -662,12 +674,12 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "units": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "usage_meters": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "validations": {
    "class": "frozen",
@@ -689,6 +701,22 @@
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
+  "ops_llm_limits": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "llm_route_kinds": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "llm_providers": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "llm_keys": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
   "mcp_group_uses": {
    "class": "internal",
    "why": "口は無いが、判定の関数 app.mcp_plan_gate が書き、運営の関数が数える（K-1517）"
@@ -704,6 +732,98 @@
   "mail_outbox": {
    "class": "internal",
    "why": "staging で送らなかった試験の宛先のメールの中身（app スキーマ・アプリの役は insert だけ・読むのは staging の読むだけの役 kaname_ci_read）。口の mailer が MAIL_SUPPRESS_PREFIX に当たる宛先のときだけ書く（D-140.5・D-140.1 を改めた 2026-12-23）"
+  },
+  "disclosure_settings": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "ledger_field_fills": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "ledger_field_types": {
+   "class": "internal",
+   "why": "口は無いが、台帳の形の関数（app.ledger_def_board・app.ledger_def_check・K-2018）が項目の種類を読む"
+  },
+  "ledger_field_roles": {
+   "class": "internal",
+   "why": "口は無いが、台帳の形の関数（app.ledger_def_check・K-2018）が役の印を読む"
+  },
+  "ledger_limits": {
+   "class": "internal",
+   "why": "口は無いが、台帳の形の関数（app.ledger_limit・K-2018）が上限を読む"
+  },
+  "ledger_record_tickets": {
+   "class": "internal",
+   "why": "台帳の 1 件に付けたチケット。口 linkLedgerRecordTicket ほかが app の関数を通して読み書きする（K-2019・D-200.11）"
+  },
+  "ledger_record_guest_shares": {
+   "class": "internal",
+   "why": "台帳の 1 件を渡した取引先のグループと見せる項目。口 setLedgerRecordShares が app の関数を通して書く（K-2019・D-200.11）"
+  },
+  "ledger_ai_tasks": {
+   "class": "internal",
+   "why": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。口 requestLedgerImportDraft ほかが app の関数を通して読み書きする（K-2019・D-200.11）"
+  },
+  "rest_days": {
+   "class": "internal",
+   "why": "休みの日（全部の会社の行と会社ごとの行・app スキーマ・アプリの役は直に触れない）。くり返しの次に動く日を数える関数 app.ticket_repeat_rest_days が読む（K-2022）"
+  },
+  "ticket_repeat_rules": {
+   "class": "internal",
+   "why": "チケットのくり返しの決まり（app スキーマ・アプリの役は直に触れない）。関数 app.ticket_repeat_set・app.ticket_repeat_pause が書き、app.ticket_repeat_get・app.ticket_repeat_list を口が読む（K-2022）"
+  },
+  "ticket_repeat_runs": {
+   "class": "internal",
+   "why": "くり返しで動いた回・動かせなかった回の記録（app スキーマ・アプリの役は直に触れない）。関数 app.ticket_repeat_fire が書く（K-2022）"
+  },
+  "ticket_skills": {
+   "class": "internal",
+   "why": "チケットで使うスキル（app スキーマ・アプリの役は直に触れない）。関数 app.ticket_skill_set が書き、app.ticket_repeat_get と頼みの文の関数が読む（K-2022）"
+  },
+  "task_day_items": {
+   "class": "internal",
+   "why": "その日の分に選んだチケットの並び（app スキーマ・アプリの役は直に触れない）。口 getMyTaskDay・commitMyTaskDay・closeMyTaskDay が app の関数を通して読み書きする（K-2017）"
+  },
+  "ticket_task_marks": {
+   "class": "internal",
+   "why": "チケットに付けるタスクの印（次の一手・目標の選び・app スキーマ・アプリの役は直に触れない）。関数 app.ticket_task_mark_set が書き、口 getMyTaskDay・listMyTaskQueue が読む（K-2017）"
+  },
+  "task_day_notes": {
+   "class": "internal",
+   "why": "自分のAI が書く案（申し送り・今日の候補・夕方の振り分け・会話のまとめ・app スキーマ・アプリの役は直に触れない）。関数 app.task_note_enqueue・app.task_note_report が書き、口 getMyTaskNotes が読む（K-2017）"
+  },
+  "talk_digest_items": {
+   "class": "internal",
+   "why": "会話のまとめの 1 行（app スキーマ・アプリの役は直に触れない）。関数 app.task_note_report・app.talk_digest_item_update が書く（K-2017）"
+  },
+  "account_close_settings": {
+   "class": "internal",
+   "why": "退会を取り消せる日数などの設定（app スキーマ・アプリの役は直に触れない）。退会の関数が読む（K-2027）"
+  },
+  "ops_catalog_items": {
+   "class": "internal",
+   "why": "運営が配るスキル・フック・テンプレの 1 行（app スキーマ・アプリの役は直に触れない）。運営の「配るもの」の関数が読み書きする（K-2032）"
+  },
+  "ops_skill_tags": {
+   "class": "internal",
+   "why": "配るスキルのタグの一覧（app スキーマ・アプリの役は直に触れない）。運営の「配るもの」の関数が読み書きする（K-2032）"
+  },
+  "company_model_changes": {
+   "class": "internal",
+   "why": "会社の定義に書いた時の変更の記録（app スキーマ・アプリの役は直に触れない）。定義の表の trigger が関数 app.company_model_mark で書き、app.company_model_read を口 getCompanyModel が読む（K-2020）"
+  },
+  "company_model_templates": {
+   "class": "internal",
+   "why": "会社の定義の写し（テンプレ・app スキーマ・アプリの役は直に触れない）。関数 app.company_model_template_save が書き、app.company_model_read を口 getCompanyModel が読む（K-2020）"
+  },
+  "knowledge_uploads": {
+   "class": "internal",
+   "why": "アップロードしたファイル 1 つ（1 回だけの印のハッシュ・出来た下書き・PC の仕事・読んだ状態）。書くのは app の関数だけ。口 uploadKnowledgeFile と上げ終わりの受け口が書き、getKnowledgePage の upload として出る（K-2034）"
+  },
+  "knowledge_upload_settings": {
+   "class": "internal",
+   "why": "アップロードの大きさ・同時の数・断る拡張子（全体の既定と会社の行）。関数 app.knowledge_upload_rules が読み、口 getKnowledgeUploadRules の答えになる（K-2034）"
   }
  }
 }

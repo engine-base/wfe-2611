@@ -5,7 +5,7 @@
 
 export interface MockEntry {
   id: string;
-  screen: "tickets" | "bridge-setup" | "members";
+  screen: "tickets" | "bridge-setup" | "members" | "audit" | "company-settings";
   label: string;
   /** この状態を本物にする葉 */
   ticket: string;
@@ -25,4 +25,14 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-ai-link-unlink", screen: "bridge-setup", label: "AI との連携：本番の頁の形（連携済みの ChatGPT の行に「連携を外す」・Claude の行には出さない）", ticket: "K-1953" },
   { id: "v107-run-log-filter", screen: "tickets", label: "実行の記録の小窓：絞り込みの札「すべて 4・通った・落ちた」が押せる（押すと並びをその場で絞る・口は呼ばない）", ticket: "K-1955" },
   { id: "v107-due-soon", screen: "tickets", label: "一覧の期限のセルの印：期限間近（今日まで・あと 1 日・あと 2 日）は普通の印で出る。3 日より先・終わった物・期限切れ（炎）には出ない", ticket: "K-1956" },
+  { id: "v107-pc-settings", screen: "bridge-setup", label: "PC と使った量：2 台のうち 1 台に札「いつも使う」（「…」から選ぶ・外す）・「80% を超えたら知らせる」の切り替えと割合が選べる", ticket: "K-1959" },
+  { id: "v107-overview-amounts", screen: "tickets", label: "概要の右の列：残りの量（実績の線・予定の点線・「予定より 4h 遅れ」）と分類ごと（選択肢ごとの帯と「9 / 12」）", ticket: "K-1958" },
+  { id: "v107-overview-amounts-none", screen: "tickets", label: "概要の右の列：元の値が無いとき（残りの量・分類ごとに、何を入れると出るかの 1 行）", ticket: "K-1958" },
+  { id: "v107-log-ops", screen: "audit", label: "記録：札「運営がしたこと」で絞った形（「佐藤（Kaname の運営） が ワークスペースの中を見た」・理由・人の丸は付けない）", ticket: "K-1964" },
+  { id: "v107-list-side", screen: "tickets", label: "一覧の右の列：「いつでもできること」の 3 つと「すべて」「分身の部屋へ」が、今ある画面へのリンク", ticket: "K-1968" },
+  { id: "v107-signals", screen: "company-settings", label: "設定：区画「期限と詰まりの印」（期限間近 2 日・保留が続いて詰まり 7 日・返事が無くて詰まり 3 日を選び直せる）", ticket: "K-1957" },
+  { id: "v107-stuck", screen: "tickets", label: "「詰まっています」の印（手で上げた理由・保留が 7 日・渡しの返事が 3 日無い）と、上げるボタン → 理由の小窓", ticket: "K-1965" },
+  { id: "v107-due-time", screen: "tickets", label: "期限を変える小窓：時刻も選べる（空なら時刻なし・理由は今までどおり必須）", ticket: "K-1966" },
+  { id: "v107-follow", screen: "tickets", label: "ガントで期限を動かす確かめ：あとに続くチケットと動いた後の日付が並び、一緒に動かすかを選べる", ticket: "K-1967" },
+  { id: "v107-ai-ask", screen: "tickets", label: "決定にする小窓：「AI に一文にまとめてもらう」と「本文と食い違う所を AI に聞く」が押せる（押すと自分の AI との会話に頼む文が入る）", ticket: "K-1969" },
 ];

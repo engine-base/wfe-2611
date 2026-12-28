@@ -95,6 +95,8 @@ for en in EN:
             # 同じ表に「ログイン済みなら読める」（運営が全社に出す版・型）があれば、会社の人が読めるのはそちらの守り
             if p["name"].endswith(("_ops_own", "_ops_all")) and "会社の人" in case and any(x["role"] == "authenticated" and x["operation"] == "select" for x in en["access_control_policies"]):
                 exp = "OK（全社向けの読みの policy で読める）"
+            # 誰にも直に触らせない表（書きも読みも関数だけ）：権限があっても通らないのが正
+            if p["role"] == "member" and p["predicate"] == "false" and exp == "OK": exp = "NG（弾く・関数だけが読み書きする）"
             if p["name"].endswith("self_only_write") and "権限なし" in case: exp = "OK（自分の行だけ）・他人の行は NG"
             am.append({"entity": en["id"], "table": en["table_name"], "policy": p["name"], "role": p["role"], "role_ja": ROLE_JA.get(p["role"], p["role"]), "operation": p["operation"], "case": case, "expected": exp, "predicate": p["predicate"][:160], "source": p.get("source", [])})
 json.dump({"version": "v3", "created_at": TODAY, "_doc": "entities.json の access_control_policies × 場合（見える範囲／見えない層／他の会社／SET LOCAL 無し／権限なし）。1 行 1 test。pnpm ci:access-matrix が全行を実 Postgres で流す",

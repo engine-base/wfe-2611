@@ -75,7 +75,18 @@ export function BrandLoading({ label = "読み込んでいます…", delayMs = 
 /** 一手：正本の action の順に、押したら何をするか（関数か行き先）。足りない一手は出さない */
 export type ErrorAct = (() => void) | string;
 
-export function ErrorState({ code, acts = [], heading = 2 }: { code: string; acts?: ErrorAct[]; heading?: 1 | 2 }) {
+export function ErrorState({
+  code,
+  acts = [],
+  heading = 2,
+  busy = false,
+}: {
+  code: string;
+  acts?: ErrorAct[];
+  heading?: 1 | 2;
+  /** 一手の答えを待つ間（押す一手は押せない・K-2018） */
+  busy?: boolean;
+}) {
   const t = errorText(code);
   const H = heading === 1 ? "h1" : "h2";
   const danger = t.entry.severity === "critical" || t.entry.cls === "permission";
@@ -101,7 +112,7 @@ export function ErrorState({ code, acts = [], heading = 2 }: { code: string; act
               {label}
             </a>
           ) : (
-            <Button key={label} variant={variant} onClick={act}>
+            <Button key={label} variant={variant} onClick={act} disabled={busy}>
               {label}
             </Button>
           );
@@ -112,8 +123,8 @@ export function ErrorState({ code, acts = [], heading = 2 }: { code: string; act
   );
 }
 
-export function NoAccess({ acts }: { acts?: ErrorAct[] }) {
-  return <ErrorState code={PAGE_ERROR.forbidden} {...(acts ? { acts } : {})} />;
+export function NoAccess({ acts, busy = false }: { acts?: ErrorAct[]; busy?: boolean }) {
+  return <ErrorState code={PAGE_ERROR.forbidden} busy={busy} {...(acts ? { acts } : {})} />;
 }
 
 const subscribe = (cb: () => void) => {

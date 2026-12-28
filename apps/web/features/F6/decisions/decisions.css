@@ -74,11 +74,7 @@
   background: var(--k-page);
   font-size: var(--k-text-body-sm);
 }
-.k-dec-inert {
-  padding: var(--k-s-sm);
-  border-radius: var(--k-r-md);
-  background: var(--k-select);
-  color: var(--k-on-surface-variant);
-  font-size: var(--k-text-body-sm);
-  opacity: var(--k-c-button-disabled-opacity);
+/* AI に頼むボタンの行：欄の幅いっぱいに伸ばさない */
+.k-dec-ask {
+  display: flex;
 }

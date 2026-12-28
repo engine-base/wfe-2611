@@ -258,6 +258,11 @@ a.k-btn.k-list-act {
   text-decoration: underline;
   cursor: pointer;
 }
+/* リンクは行の中の字なので、高さが効く形にする（押せる所は 24px 以上） */
+a.k-list-text-btn {
+  display: inline-flex;
+  align-items: center;
+}
 .k-list-text-btn:disabled {
   opacity: var(--k-c-button-disabled-opacity);
   cursor: not-allowed;
@@ -538,6 +543,15 @@ button.k-list-tool:hover {
   color: var(--k-primary);
   font-size: var(--k-text-body-sm);
   text-decoration: underline;
+}
+/* くり返すチケットの印（K-2022）：くり返しの絵と決まりの字を 1 行に */
+.k-list-repeat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+  color: var(--k-on-surface-variant);
+  font-size: var(--k-text-body-sm);
+  white-space: nowrap;
 }
 .k-list-table td[data-late] {
   color: var(--k-st-danger);

@@ -3,6 +3,7 @@
 //   （値段を決めるを持つか・案の状態・自分の案かは関数の中で見る。版の行・お知らせ・記録も同じ取引で書く）。
 //   関数の断りの言葉 → 番号：state → 409 E-OPS-021・self → 409 E-OPS-022（どちらも欄なし）。知らない言葉は止める側（503）。
 //   DB の断りは opsErrorReply（42501 → 403／P0002 → 404 欄なし／ほか → 503 E-PAGE-003・1 取引なので何も残らない）。
+//   決める時に同じ名前のプランが在る（23505・K-2029）は 409 E-OPS-019（欄なし・何も変わらない）。
 //   ただし関数を呼ぶ権限そのものがアプリの接続に無い（aclcheck_error＝配備の誤り）は 403 にせず 503。
 //   本人確認の取り直し（決める）・上限・入力の形（1〜2,000／1〜500 字・空白だけ・ほかの欄）は契約の入口が先に確かめる
 import type pg from "pg";
@@ -49,6 +50,9 @@ async function callOps(d: OpsPlanDecideDeps, a: HookArgs, sql: string, text: unk
     return { status: 200, body: { data: v.data ?? null } };
   } catch (e) {
     if (isExecuteDenied(e)) return unavailable("42501");
+    // 決める時に同じ名前のプランが在る（K-2029・DB の関数が出す 23505）は、何も変えずに 409
+    if ((e as { code?: unknown } | null)?.code === "23505")
+      return { status: 409, body: kanameError("E-OPS-019").toJSON() };
     return opsErrorReply(e, WHERE);
   }
 }

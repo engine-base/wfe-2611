@@ -14,7 +14,7 @@ _CLOSED = {"type": "object", "additionalProperties": False,
            "patternProperties": {_PLAN_KEY: dict(_GROUP_LIST)}}
 
 SCREEN_API = {
-    "ops-skills": [
+    "ops-plans": [
         ("GET", "/ops/mcp_plan_caps", "A133", "ops_mcp_plan_caps", "getOpsMcpPlanCaps", ["plans", "subscriptions", "mcp_group_uses", "ops_audit_events"]),
         ("POST", "/ops/mcp_plan_caps/impact", "A133", "ops_mcp_plan_caps", "previewOpsMcpPlanCaps", ["mcp_group_uses", "tenants", "subscriptions"]),
         ("PUT", "/ops/mcp_plan_caps", "A133", "ops_mcp_plan_caps", "updateOpsMcpPlanCaps", ["mcp_group_uses", "notifications", "ops_audit_events"]),

@@ -32,6 +32,7 @@ import { SHELL_ANSWER_KEY } from "@/lib/api/master-keys";
 import { readShellView, writeShellView, type ShellView } from "@/lib/shell-view";
 import { signOut } from "@/lib/auth";
 import { navRoleOfRoleId } from "@/lib/auth/role";
+import type { ScreenId } from "@/lib/nav";
 import { THEME_COOKIE, parseTheme, type Theme } from "@/lib/theme";
 
 /** 外枠の口は 1 画面で 1 回：自分では読み直さない */
@@ -151,24 +152,7 @@ export const fetchScopes = (qc: QueryClient, screen: string): Promise<Scopes> =>
 
 export interface TicketShellProps {
   /** いま見ている画面（flow の screen id）。左のメニューの今いる項目になる */
-  screen:
-    | "tickets"
-    | "approvals"
-    | "bridge-setup"
-    | "mfa-setup"
-    | "credentials"
-    | "audit"
-    | "account"
-    | "company-settings"
-    | "member-detail"
-    | "members"
-    | "ai-activity"
-    | "clone-chat"
-    | "requests"
-    | "notices"
-    | "billing"
-    | "masters"
-    | "knowledge";
+  screen: ScreenId;
   /** 上の帯のいまの場所 */
   crumbs: Crumb[];
   /** 左のメニューの数（まとまりの鍵 → 数）。承認待ちの画面は自分で読んだ数を渡す（外枠は二重に読まない） */

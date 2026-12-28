@@ -25,7 +25,7 @@ export interface DuePopoverProps {
   /** 見ている月 */
   month: { year: number; month: number };
   quick: readonly DueQuick[];
-  /** 時刻（HH:MM） */
+  /** 時刻（HH:MM・空なら決めていない） */
   time: string;
   /** 先方の締め（あれば「□ 先方の締め 11/05」を出す。日は YYYY-MM-DD） */
   clientDeadline?: string | undefined;
@@ -43,6 +43,8 @@ export interface DuePopoverProps {
   onDay?: (value: string) => void;
   /** 前の月（-1）・次の月（+1） */
   onMonth?: (delta: number) => void;
+  /** 時刻を変えた（HH:MM・空なら時刻なし・K-1966）。渡さなければ読むだけ */
+  onTime?: (value: string) => void;
   /** 理由を書いた */
   onReason?: (text: string) => void;
   /** 「〇〇 にする」 */
@@ -90,6 +92,7 @@ export function DuePopover({
   onQuick,
   onDay,
   onMonth,
+  onTime,
   onReason,
   onSubmit,
   onClear,
@@ -180,7 +183,15 @@ export function DuePopover({
       <div className="k-f7-due-time">
         <label className="k-f7-due-time-field">
           <span className="k-label">時刻</span>
-          <input className="k-input" type="time" value={time} readOnly aria-label="時刻" />
+          <input
+            className="k-input"
+            type="time"
+            value={time}
+            aria-label="時刻"
+            {...(onTime
+              ? { onChange: (e: React.ChangeEvent<HTMLInputElement>) => onTime(e.target.value) }
+              : { readOnly: true })}
+          />
         </label>
         {clientDeadline ? (
           <Checkbox size="sm" data-choice="f7-due" readOnly checked={false} onChange={() => undefined}>

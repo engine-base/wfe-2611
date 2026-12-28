@@ -1,6 +1,6 @@
 "use client";
 // 期限を決める小窓（K-444・段 5 の下絵・部品先行）。値と押したときの関数を受け取って描くだけで、口は呼ばない。
-//   決め：日付だけ（時刻の行は押せない形）・今日から（過去は選べない）・期限をなくす道は作らない。
+//   決め：日付だけ（時刻は作った後に詳細の「期限を変える」で決める・K-1966）・今日から（過去は選べない）・期限をなくす道は作らない。
 //   作る面（create）は日付を選ぶだけ。詳細から変える（change）ときは理由の欄が要る（絵に足した・代表に聞くことのおすすめ）
 //   今日は引数で受ける（時計に触らない）。日付の計算は ./dates
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -141,10 +141,6 @@ export function DueDialog(p: DueDialogProps) {
             {p.dateError}
           </p>
         ) : null}
-        <div className="k-f4-due-time" aria-disabled="true" title="まだ使えません">
-          <span>時刻</span>
-          <span aria-hidden="true">18:00 ▾</span>
-        </div>
         {change && p.notice ? <p className="k-f4-due-note">{p.notice}</p> : null}
         {change ? (
           <TextArea

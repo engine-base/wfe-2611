@@ -1,0 +1,27 @@
+{
+ "ops": {
+  "recommendOpsPlan": {
+   "file": "apps/api/test/features/F12/ops-plan-shape.test.ts",
+   "reason": "おすすめの印は、値段を決めるを持つか・今のおすすめ・まだ決めていない新しいプランかで答えが変わり、プランの印と運営の記録を書く。種では作れない（K-2029）",
+   "covers": {
+    "test_post_ops_plans_plan_key_recommend_ok": "K2029-API-025",
+    "test_post_ops_plans_plan_key_recommend_shape": "K2029-API-025",
+    "test_post_ops_plans_plan_key_recommend_rejected_401": "K2029-API-026",
+    "test_post_ops_plans_plan_key_recommend_rejected_403": "K2029-API-026",
+    "test_post_ops_plans_plan_key_recommend_not_found": "K2029-API-026",
+    "test_post_ops_plans_plan_key_recommend_rejected_422": "K2029-API-026",
+    "test_post_ops_plans_plan_key_recommend_session_unresolved": "K2029-API-027",
+    "test_post_ops_plans_plan_key_recommend_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_ops_plans_plan_key_recommend_rejected_422_2": "体は読まない。道の plan_key の形（鍵の形でなければ 422）は契約の pattern と口の 2 層目（recommend.ts）が断るが、行の表に形の外の鍵の行が無い（K-2029 の報告に書いた・試験は実装の段で足さない）",
+    "test_post_ops_plans_plan_key_recommend_rate_limited": "60/min/user は入口の共通の上限の作り（K-144）。この口だけの数え方は持たない",
+    "test_post_ops_plans_plan_key_recommend_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_plans_plan_key_recommend_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  }
+ }
+}

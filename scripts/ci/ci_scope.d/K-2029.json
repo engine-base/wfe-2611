@@ -1,0 +1,50 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261228102900_ops_plan_shape.sql",
+    "apps/api/src/features/F12/ops/plans/shape.ts",
+    "apps/api/src/features/F12/ops/plans/write.ts",
+    "apps/api/src/features/F12/ops/plans/add.ts",
+    "apps/api/src/features/F12/ops/plans/decide.ts",
+    "apps/api/src/features/F12/ops/plans/recommend.ts",
+    "apps/api/src/hooks/ops-plans-recommend.ts",
+    "05_flow/screen_api.d/K-987.py",
+    "05_flow/screen_api.d/K-988.py",
+    "05_flow/screen_api.d/K-990.py",
+    "05_flow/screen_api.d/K-1935.py",
+    "05_flow/screen_api.d/K-2029.py",
+    "scripts/ci/contract_shape.d/K-988.py",
+    "scripts/ci/contract_shape.d/K-1935.py",
+    "scripts/ci/contract_shape.d/K-2029.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-plan-shape.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/ops-plan-shape.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/post_ops_plans_plan_key_recommend.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/ops2/plan-shape.ts",
+    "apps/web/features/F12/ops2/views-plan-shape.tsx",
+    "apps/web/features/F12/ops2/plans-shape.ts",
+    "apps/web/features/F12/ops2/plan-add-shape.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2029-plan-shape.test.ts",
+    "apps/web/tests/k/k2029-ops-plan-shape.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2029-ops-plan-shape.spec.ts": "答えの見本 ops-plans-mock.ts・ops-mock.ts・ops-answers.ts を読む（実ブラウザの試験は web の組が流す）・K-2029"
+ }
+}

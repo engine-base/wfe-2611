@@ -1,0 +1,65 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261228100000_ledger_def_shape.sql",
+    "packages/db/policies/20261228100000_ledger_def_shape.sql",
+    "apps/api/src/features/F9/ledger-def/shape.ts",
+    "apps/api/src/features/F9/ledger-def/input.ts",
+    "apps/api/src/features/F9/ledger-def/list.ts",
+    "apps/api/src/features/F9/ledger-def/create.ts",
+    "apps/api/src/features/F9/ledger-def/save.ts",
+    "apps/api/src/features/F9/ledger-def/ask.ts",
+    "apps/api/src/features/F9/ledger-def/fills.ts",
+    "apps/api/src/hooks/ledger-def.ts",
+    "apps/api/src/mcp/tools/ledger_def.ts",
+    "apps/api/test/features/F9/ledger-def.harness.ts",
+    "05_flow/screen_api.d/K-2018.py",
+    "scripts/ci/contract_shape.d/K-2018.py",
+    "scripts/ci/row_rules.mjs"
+   ],
+   "tests": [
+    "apps/api/test/features/F9/ledger-def.test.ts",
+    "apps/api/test/features/F9/ledger-def-more.test.ts",
+    "apps/api/test/mcp/tools/ledger-def.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F9/ledger-def.test.ts",
+    "apps/api/test/features/F9/ledger-def-more.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ledger_defs.test.ts",
+    "apps/api/test/generated/post_ledger_defs.test.ts",
+    "apps/api/test/generated/patch_ledger_defs_id.test.ts",
+    "apps/api/test/generated/post_ledger_defs_ask.test.ts",
+    "apps/api/test/generated/get_ledger_defs_fills.test.ts",
+    "apps/api/test/generated/post_ledger_defs_fills_id.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ledger-def/to-view.ts",
+    "apps/web/features/V2/ledger-def/views.tsx",
+    "apps/web/features/V2/ledger-def/flow.tsx",
+    "apps/web/features/V2/ledger-def/sample.ts",
+    "apps/web/app/(work)/settings/ledgers/use-ledger-defs.ts",
+    "apps/web/app/(work)/settings/ledgers/screen.tsx",
+    "apps/web/app/(work)/settings/ledgers/page.tsx",
+    "apps/web/tests/k/k2018-ledger-def-mock.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2018-to-view.test.ts",
+    "apps/web/tests/k/k2018-ledger-def.spec.ts",
+    "apps/web/tests/k/k2018-ledger-def-more.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2018-ledger-def.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2018",
+  "apps/web/tests/k/k2018-ledger-def-more.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2018"
+ }
+}

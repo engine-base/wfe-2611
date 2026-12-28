@@ -41,6 +41,14 @@ export function withStart(entries: readonly Entry[], text: string, hasMore: bool
 
 export const threadPlaceholder = (name: string): string => `このスレッドで${name} に伝える`;
 
+/** AI があなたの答えを待っている時の帯と、書く欄の案内（K-2031） */
+export const waitingNotice = (name: string) =>
+  ({
+    title: `${name} があなたの答えを待っています`,
+    text: "下の欄に答えを書いて送ると、続きを進めます。",
+    placeholder: "答えを書いて送る",
+  }) as const;
+
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 /** 稼働状況：分身の実行（runs）が down の時だけ真（形が違う物は偽） */
 export function runsDown(status: unknown): boolean {

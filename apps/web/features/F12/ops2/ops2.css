@@ -107,6 +107,26 @@
   align-items: center;
 }
 
+/* ---- プランの「上限と知らせ」（K-2029）：升と、小窓の上限の行 ---- */
+.k-oq-shape {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-s-xs);
+  min-width: 0;
+}
+.k-oq-shape > p {
+  margin: 0;
+}
+.k-oq-quota {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-s-sm);
+  padding: var(--k-s-md);
+  border: var(--k-c-detail-card-border);
+  border-radius: var(--k-r-card);
+  min-width: 0;
+}
+
 /* ---- 書く・直す ---- */
 .k-oq-grid2 {
   display: grid;

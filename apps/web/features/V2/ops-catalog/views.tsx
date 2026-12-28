@@ -1,5 +1,5 @@
 "use client";
-// 運営：配るもの /ops/catalog（K-2011・D-027・D-037・D-026・D-076.10・D-077.5）。見た目だけ（値は props・口は呼ばない）
+// 運営：配るもの /ops/skills（K-2011・D-027・D-037・D-026・D-076.10・D-077.5）。見た目だけ（値は props・口は呼ばない）
 //   運営が配る スキル・フック・テンプレを版で持ち、プランごとに出し分ける。
 //   プランそのもの（名前・値段・上限・おすすめ）はここには置かない（決める人 2026-12-27「プランは配るものではない」）。決めるのは「プラン」の画面（下絵 v2-ops-plans）で、ここはそのプランの中から配る先を選ぶだけ。
 //   フック＝仕組みで止める物（実行させない・実行の前に人の承認が要る・決まった時間は外に出さない）。かけるのは運営だけ。
@@ -177,6 +177,8 @@ export interface OpsCatalogViewProps extends CatalogDialogProps, TagManageProps 
   plans: readonly PlanDef[];
   /** 「プラン」の画面の道（下絵 v2-ops-plans） */
   plansHref: string;
+  /** 1 件を頁で開く道 */
+  itemHref: (id: string) => string;
   /** 版を出す確かめの小窓（開いているときだけ中身を持つ） */
   release?: ReleaseDraft | null;
   /** 中身を開いているスキルの id（開いていなければ持たない） */
@@ -476,3 +478,31 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
     </PageBody>
   );
 }
+
+/** テンプレの欄の面と、止める確かめの口（下見と本体の入れ物が同じ物を渡す） */
+export type TemplateFormKeys =
+  | "templateForm"
+  | "templateErrors"
+  | "onTemplateEdit"
+  | "onTemplatePatch"
+  | "onTemplateFormChange"
+  | "onTemplateFile"
+  | "onTemplateWrite"
+  | "onTemplateFormSave"
+  | "onTemplateFormClose"
+  | "templateStopAsk"
+  | "onTemplateStop"
+  | "onTemplateStopConfirm"
+  | "onTemplateStopClose";
+/** 「zip を上げる」の小窓の口 */
+export type UploadProps = Pick<
+  OpsCatalogViewProps,
+  | "upload"
+  | "onUpload"
+  | "onUploadPick"
+  | "onUploadTags"
+  | "onUploadHow"
+  | "onUploadRename"
+  | "onUploadSameSave"
+  | "onUploadClose"
+>;

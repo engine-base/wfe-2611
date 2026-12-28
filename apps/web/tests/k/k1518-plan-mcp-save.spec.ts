@@ -1,4 +1,4 @@
-// K-1518「運営の管理画面：プランごとに Claude から使える物（12 のまとまり）を変える（/ops/skills/plans/mcp）」の画面の試験（実 Chrome・実装より先に積む）。
+// K-1518「運営の管理画面：プランごとに Claude から使える物（12 のまとまり）を変える（/ops/plans/mcp）」の画面の試験（実 Chrome・実装より先に積む）。
 //   正の絵：モック /dev/mock/f12-ops2 の oq-plan-mcp・oq-plan-mcp-*（13 状態・この葉が持ち主）。部品は features/F12/ops-plan-mcp（モックも同じ部品で描く）。
 //   口は網の手前で差し替える（ops-mock.ts → ops-plans-mock.ts → ops-plan-mcp-mock.ts の順）。今は ops-plan-mcp-mock.ts の MCP_NOW に止める（page.clock）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。行 ID は 11_tickets/K-1518.md の表と 1 対 1
@@ -32,7 +32,7 @@ import { expectArrived } from "../_lib/arrive";
 const overflowX = (page: Page): Promise<number> =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-const HISTORY = "/ops/skills/plans/history";
+const HISTORY = "/ops/plans/history";
 const SAVE_LABEL = "本人確認をして保存する";
 const OPEN_CONFIRM = "確かめて保存する…";
 
@@ -274,7 +274,7 @@ test.describe("K-1518 保存", () => {
     );
     await toggle3(p2);
     await p2.locator(".k-page-head").getByRole("button", { name: OPEN_CONFIRM, exact: true }).click();
-    await expectArrived(p2, /\/ops\/login\?next=%2Fops%2Fskills%2Fplans%2Fmcp$/);
+    await expectArrived(p2, /\/ops\/login\?next=%2Fops%2Fplans%2Fmcp$/);
   });
 
   test("K1518-UI-037 保存が 401 なら運営のログインへ", async ({ page, baseURL }) => {
@@ -289,7 +289,7 @@ test.describe("K-1518 保存", () => {
       .getByLabel(/^理由\*?$/)
       .fill(REASON);
     await btn(page, SAVE_LABEL).click();
-    await expectArrived(page, /\/ops\/login\?next=%2Fops%2Fskills%2Fplans%2Fmcp$/);
+    await expectArrived(page, /\/ops\/login\?next=%2Fops%2Fplans%2Fmcp$/);
   });
 
   test("K1518-UI-038 「確かめて保存する…」の 2 回押し：影響の口は 1 回（止めを外して小窓が出た後に数える）", async ({
@@ -377,7 +377,7 @@ test.describe("K-1518 読めない・見るだけ・守り", () => {
       MCP_PATH,
       (x) => void (x.mcp.on.caps = () => ({ status: 401, body: { code: "UNAUTHORIZED" } })),
     );
-    await expectArrived(page2, /\/ops\/login\?next=%2Fops%2Fskills%2Fplans%2Fmcp$/);
+    await expectArrived(page2, /\/ops\/login\?next=%2Fops%2Fplans%2Fmcp$/);
   });
 
   test("K1518-UI-027 見るだけ（can_edit が偽）：帯「見るだけです」・トグルは押しても変わらず訳つき・保存は押せない訳つき・書く口 0", async ({
@@ -451,7 +451,7 @@ test.describe("K-1518 読めない・見るだけ・守り", () => {
     const leave = page.getByRole("alertdialog").filter({ hasText: "この頁から移りますか" });
     await expect(leave).toBeVisible();
     await leave.getByRole("button", { name: "戻って書き続ける", exact: true }).click();
-    await expectArrived(page, /\/ops\/skills\/plans\/mcp$/);
+    await expectArrived(page, /\/ops\/plans\/mcp$/);
     await expect(bar(page)).toContainText("変えたところ 1 つ");
     await page
       .getByRole("group", { name: "プランの見方", exact: true })
@@ -459,7 +459,7 @@ test.describe("K-1518 読めない・見るだけ・守り", () => {
       .click();
     await expect(leave).toBeVisible();
     await leave.getByRole("button", { name: "戻って書き続ける", exact: true }).click();
-    await expectArrived(page, /\/ops\/skills\/plans\/mcp$/);
+    await expectArrived(page, /\/ops\/plans\/mcp$/);
     await page.locator(".k-page-head").getByRole("button", { name: OPEN_CONFIRM, exact: true }).click();
     await dialog(page)
       .getByLabel(/^理由\*?$/)

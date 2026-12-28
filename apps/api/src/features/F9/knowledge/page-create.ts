@@ -50,6 +50,37 @@ async function folderFits(cl: pg.PoolClient, shelf: ShelfRef, folderId: string, 
   );
 }
 
+/** 入れる場所を決める（作る口と K-2034 のアップロードが使う）：棚（見えない・無いは 404）→ 書けるか（403）→ フォルダ（合わないは 404）。
+ *  断る時は refused に答えを入れて返す */
+export async function writablePlace(
+  cl: pg.PoolClient,
+  o: { shelf: ShelfKind; group_id?: string | null; folder_id?: string | null },
+  me: string,
+): Promise<{ refused: HookReply } | { refused: null; shelf: ShelfRef; folderId: string | null }> {
+  const shelf = await resolveShelf(cl, { shelf: o.shelf, group_id: o.group_id ?? null });
+  if (!shelf) return { refused: notFound() };
+  const ok = (await cl.query<{ ok: boolean }>(WRITABLE_SQL, [shelf.scopeId, shelf.isPersonal])).rows[0]?.ok;
+  if (ok !== true) return { refused: forbidden() };
+  const folderId = o.folder_id ?? null;
+  if (folderId && !(await folderFits(cl, shelf, folderId, me))) return { refused: notFound() };
+  return { refused: null, shelf, folderId };
+}
+
+/** 下書きのページを 1 つ作る（並び → ページ → 空の下書きの版 → 証跡）。棚とフォルダは呼ぶ側が確かめた物（作る口と K-2034 のアップロードが使う） */
+export async function createDraftPage(
+  cl: pg.PoolClient,
+  shelf: Pick<ShelfRef, "scopeId" | "isPersonal">,
+  o: { folderId: string | null; title: string; desc: string },
+): Promise<DraftPageRow> {
+  const position = await nextPagePosition(cl, shelf, o.folderId);
+  const row = (
+    await cl.query<DraftPageRow>(INSERT_SQL, [shelf.scopeId, shelf.isPersonal, o.title, o.desc, o.folderId, position])
+  ).rows[0]!;
+  await cl.query(VERSION_SQL, [row.id, EMPTY_BODY]);
+  await auditPage(cl, "knowledge.page.create", row.id);
+  return row;
+}
+
 export function createCreateKnowledgePage(appPool: pg.Pool): (a: HookArgs) => Promise<HookReply> {
   return async (a: HookArgs): Promise<HookReply> => {
     const bad = checkKnowledgeInput("createKnowledgePage", a.input);
@@ -57,25 +88,10 @@ export function createCreateKnowledgePage(appPool: pg.Pool): (a: HookArgs) => Pr
     const input = a.input as unknown as CreateInput;
     try {
       return await withTenant(appPool, a.ctx, async (cl): Promise<HookReply> => {
-        const shelf = await resolveShelf(cl, { shelf: input.shelf, group_id: input.group_id ?? null });
-        if (!shelf) return notFound();
-        const ok = (await cl.query<{ ok: boolean }>(WRITABLE_SQL, [shelf.scopeId, shelf.isPersonal])).rows[0]?.ok;
-        if (ok !== true) return forbidden();
-        const folderId = input.folder_id ?? null;
-        if (folderId && !(await folderFits(cl, shelf, folderId, a.ctx.userId ?? ""))) return notFound();
-        const position = await nextPagePosition(cl, shelf, folderId);
-        const row = (
-          await cl.query<DraftPageRow>(INSERT_SQL, [
-            shelf.scopeId,
-            shelf.isPersonal,
-            input.title,
-            input.desc ?? "",
-            folderId,
-            position,
-          ])
-        ).rows[0]!;
-        await cl.query(VERSION_SQL, [row.id, EMPTY_BODY]);
-        await auditPage(cl, "knowledge.page.create", row.id);
+        const at = await writablePlace(cl, input, a.ctx.userId ?? "");
+        if (at.refused) return at.refused;
+        const { shelf, folderId } = at;
+        const row = await createDraftPage(cl, shelf, { folderId, title: input.title, desc: input.desc ?? "" });
         return { status: 201, body: { data: toPageStub(row, await readPlaceOf(cl, row)) } };
       });
     } catch (e) {

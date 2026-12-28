@@ -3,7 +3,7 @@
 //   表は 3 つとも、今の運営の画面と同じ表（幅で出し分ける表＝features/V2/ops-list.tsx の OpsList。版とサブプロセッサには絞り込みの札・探す欄）。
 //   新しい版が全社に届くまでの流れも同じ表（いつ・誰が・何を・進み）：狭い幅は 1 行 1 枚の組になり、右の列が画面の外に出ない
 import { Plus, Send, Undo2, Upload } from "lucide-react";
-import { Badge, Button, Callout, Empty, PageBody } from "@/components/k";
+import { Badge, Button, Callout, Empty, ErrorState, LoadingBody, PageBody } from "@/components/k";
 import { PageHeader, Section } from "@/components/k";
 import { type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
@@ -38,8 +38,10 @@ export interface SubprocessorRow {
   place: string;
   data: string;
   since: string;
-  /** 全社へのお知らせ（例「済」「12/16 通知」） */
+  /** 全社へのお知らせ（例「済」「12/16 通知」「未通知」） */
   noticed: string;
+  /** もう全社に知らせたか（false の時だけ札を色なしで出す。渡さなければ知らせた形） */
+  announced?: boolean;
 }
 export interface OpsDisclosureViewProps {
   versions: readonly DisclosureVersionRow[];
@@ -53,7 +55,21 @@ export interface OpsDisclosureViewProps {
   onPublish?: () => void;
   /** 前の版の行の「この版に戻す」を押した時（版の名前） */
   onRevert?: (version: string) => void;
+  /** 何日前に全社へ知らせるか（運営が決めた値） */
+  noticeDays: number;
+  /** 読み込み中・読めなかった時は、表の代わりにその形を出す */
+  load?: "loading" | "error";
+  onRetry?: () => void;
+  /** 変えられる運営の人か（渡さなければ変えられる） */
+  canEdit?: boolean;
+  /** 「サブプロセッサを足す」を押した時（無ければ準備中の形） */
+  onAddSubprocessor?: () => void;
 }
+
+export const READONLY_TITLE = "「お知らせ」ができる運営の人だけが変えられます";
+/** 押せない形（変えられない運営の人）。Tab は止まるが、押しても何も呼ばない */
+const locked = (canEdit: boolean) => (canEdit ? {} : { "aria-disabled": true, title: READONLY_TITLE });
+const canEditOf = (p: OpsDisclosureViewProps): boolean => p.canEdit !== false;
 
 const STATUS: Record<DisclosureStatus, { label: string; tone: BadgeTone }> = {
   draft: { label: "下書き", tone: "warning" },
@@ -83,7 +99,8 @@ const versionColumns = (p: OpsDisclosureViewProps): RespColumn<DisclosureVersion
             size="sm"
             icon={<Send size={14} />}
             aria-label={`${r.version} を出す（全社にお知らせ）`}
-            onClick={p.onPublish}
+            {...locked(canEditOf(p))}
+            onClick={canEditOf(p) ? p.onPublish : undefined}
           >
             出す（全社にお知らせ）
           </Button>
@@ -95,7 +112,8 @@ const versionColumns = (p: OpsDisclosureViewProps): RespColumn<DisclosureVersion
             size="sm"
             icon={<Undo2 size={14} />}
             aria-label={`${r.version} に戻す`}
-            onClick={() => p.onRevert?.(r.version)}
+            {...locked(canEditOf(p))}
+            onClick={canEditOf(p) ? () => p.onRevert?.(r.version) : undefined}
           >
             この版に戻す
           </Button>
@@ -127,7 +145,12 @@ const SUB_COLUMNS: RespColumn<SubprocessorRow>[] = [
   { key: "place", header: "所在", nowrap: true, cell: (r) => r.place },
   { key: "data", header: "扱うデータ", cell: (r) => r.data },
   { key: "since", header: "有効", nowrap: true, cell: (r) => r.since },
-  { key: "noticed", header: "通知", nowrap: true, cell: (r) => <Badge tone="success">{r.noticed}</Badge> },
+  {
+    key: "noticed",
+    header: "通知",
+    nowrap: true,
+    cell: (r) => (r.announced === false ? <Badge>{r.noticed}</Badge> : <Badge tone="success">{r.noticed}</Badge>),
+  },
 ];
 
 const VERSION_FILTERS: readonly OpsFilter<DisclosureVersionRow>[] = (["draft", "live", "old"] as const).map((s) => ({
@@ -145,6 +168,7 @@ const placeFilters = (rows: readonly SubprocessorRow[]): OpsFilter<SubprocessorR
   }));
 
 export function OpsDisclosureView(p: OpsDisclosureViewProps) {
+  const canEdit = canEditOf(p);
   return (
     <PageBody labelledBy="ops-disclosure-title">
       <PageHeader
@@ -153,12 +177,31 @@ export function OpsDisclosureView(p: OpsDisclosureViewProps) {
         sub="会社に見せる開示資料の版を出し、全社に知らせる所です。中身は設計から機械で作り、人が書くのは DPA の雛形だけです。"
         actions={
           <HeadActs>
-            <Button icon={<Upload size={14} />} disabled={!p.hasDiff} onClick={p.onPublish}>
+            <Button
+              icon={<Upload size={14} />}
+              disabled={canEdit && (!p.hasDiff || p.load !== undefined)}
+              {...locked(canEdit)}
+              onClick={canEdit ? p.onPublish : undefined}
+            >
               新しい版を出す
             </Button>
           </HeadActs>
         }
       />
+      {p.load === "loading" ? (
+        <LoadingBody label="開示資料を読み込んでいます…" shape="table" />
+      ) : p.load === "error" ? (
+        <ErrorState code="E-PAGE-003" acts={[p.onRetry ?? (() => undefined)]} />
+      ) : (
+        <DisclosureBody p={p} canEdit={canEdit} />
+      )}
+    </PageBody>
+  );
+}
+
+function DisclosureBody({ p, canEdit }: { p: OpsDisclosureViewProps; canEdit: boolean }) {
+  return (
+    <>
       <Section title="開示資料の版">
         {p.versions.length === 0 ? (
           <Empty title="まだ版がありません">
@@ -237,15 +280,20 @@ export function OpsDisclosureView(p: OpsDisclosureViewProps) {
               text={(r) => `${r.name} ${r.purpose} ${r.data} ${r.place}`}
             />
           )}
-          <Note>足す・変えるときは、有効になる 30 日前に全社へお知らせします。</Note>
+          <Note>足す・変えるときは、有効になる {p.noticeDays} 日前に全社へお知らせします。</Note>
           <div>
-            {/* 足す欄（会社・目的・所在・扱うデータ・有効になる日）の小窓はまだ無い（準備中の形） */}
-            <Button variant="outlined" icon={<Plus size={14} />} {...soon("サブプロセッサを足す")}>
+            {/* 足す小窓（dialogs.tsx）は入れ物が開く。押したときの関数が無ければ準備中の形 */}
+            <Button
+              variant="outlined"
+              icon={<Plus size={14} />}
+              {...(!canEdit ? locked(false) : p.onAddSubprocessor ? {} : soon("サブプロセッサを足す"))}
+              onClick={canEdit ? p.onAddSubprocessor : undefined}
+            >
               サブプロセッサを足す
             </Button>
           </div>
         </Stack>
       </Section>
-    </PageBody>
+    </>
   );
 }

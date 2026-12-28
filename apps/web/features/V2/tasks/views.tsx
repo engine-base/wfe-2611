@@ -24,7 +24,7 @@ import { narrowGroups, taskBand, useTaskFilter } from "./filter";
 import { TaskGroupBody, type TaskDayData } from "./list";
 import { soon } from "@/features/V2/soon";
 import { useTaskAct } from "./act";
-import { TITLE_ID, TasksNav, type TasksNavData } from "./nav";
+import { TITLE_ID, TasksNav, type TasksNavData, type TasksNavHrefs } from "./nav";
 import { AiBox } from "./rows";
 import { type AiSayData, type TaskDetailData } from "./rows";
 import { type TaskGroupData } from "./rows";
@@ -56,11 +56,27 @@ export interface TaskAddData {
   owner: string;
   estimate: string;
   due: string;
-  ai: string;
+  /** 自分のAIの候補の文（在る時だけ出す） */
+  ai?: string;
+}
+/** 足す小窓で入れた値（goal・owner は選んだ value） */
+export interface TaskAddValues {
+  title: string;
+  nextMove: string;
+  goal: string;
+  owner: string;
+  estimate: string;
+  due: string;
+}
+/** 引き継いでもらう小窓で入れた値（to は選んだ相手の value） */
+export interface TaskHandoverValues {
+  to: string;
+  word: string;
 }
 export interface TaskHandoverData {
   target: string;
-  people: readonly { value: string; label: string; load: string; free: string; how: string }[];
+  /** load・free・how＝今週の負荷・手が空く時・渡り方（3 つとも在る人だけ、名前の下に出す） */
+  people: readonly { value: string; label: string; load?: string; free?: string; how?: string }[];
   to: string;
   word: string;
   note: string;
@@ -90,15 +106,51 @@ export interface TasksViewProps {
   /** AI が止まっている時の知らせ（人の分はそのまま進められる。直すのは運営なので、直す画面への入口は置かない） */
   stopped?: string;
   /** 終わりにした直後の知らせと、自分のAIが出す次の案 */
-  finished?: { text: string; ai: AiSayData };
+  finished?: { text: string; ai?: AiSayData };
   add?: TaskAddData;
   handover?: TaskHandoverData;
   /** 小窓（足す・引き継いでもらう）を閉じる（×・Esc・外を押した時） */
   onClose?: () => void;
+  /** 道しるべの行き先（渡さなければ下絵の道） */
+  hrefs?: TasksNavHrefs;
+  /** 足す小窓の［足す］（ai＝false）・［<AI>にやらせる］（ai＝true）を押した時。渡さなければ、押された字を受け口へ渡すだけ */
+  onAdd?: (v: TaskAddValues, ai: boolean) => void;
+  /** 引き継いでもらう小窓の［引き継いでもらう］（pass）・［担当だけ変える（指示）］（distribute）を押した時 */
+  onHandover?: (v: TaskHandoverValues, kind: "pass" | "distribute") => void;
+  /** 小窓の欄の下に出す訳（欄の name → 文） */
+  errors?: Readonly<Record<string, string>>;
+  /** 答えを待っている間（見出しの右と小窓の押す物を押せなくする） */
+  busy?: boolean;
+  /** 朝の計画の［直す］を押した時（渡した時は押せる） */
+  onFix?: () => void;
+  /** 行の無い区画に出す字（区画の鍵 → 文。無い区画は「いまは 0 件です。」） */
+  empties?: Readonly<Record<string, string>>;
 }
 
-function AddDialog({ aiName, a, onClose }: { aiName: string; a: TaskAddData; onClose?: () => void }) {
+/** 小窓に渡す、本体の頁からの受け口 */
+type DialogHooks = Pick<TasksViewProps, "onClose" | "onAdd" | "onHandover" | "errors" | "busy">;
+const errOf = (errors: DialogHooks["errors"], name: string): { error?: string } => {
+  const e = errors?.[name];
+  return e ? { error: e } : {};
+};
+
+/** 足す小窓（一覧の外＝まだ 1 件も無い画面からも、本体の頁がこれを開く） */
+export function TaskAddDialog({ aiName, a, h }: { aiName: string; a: TaskAddData; h: DialogHooks }) {
   const act = useTaskAct();
+  const { onClose, onAdd, errors, busy = false } = h;
+  const [v, setV] = useState<TaskAddValues>({
+    title: a.title,
+    nextMove: a.nextMove,
+    goal: a.goal,
+    owner: a.owner,
+    estimate: a.estimate,
+    due: a.due,
+  });
+  const set = (patch: Partial<TaskAddValues>) => setV((prev) => ({ ...prev, ...patch }));
+  const press = (label: string, ai: boolean) => () => {
+    if (onAdd) onAdd(v, ai);
+    else act?.(label);
+  };
   return (
     <Dialog
       open
@@ -109,36 +161,78 @@ function AddDialog({ aiName, a, onClose }: { aiName: string; a: TaskAddData; onC
       subtitle="必ず目標か自主目標に紐づけます"
       actions={
         <>
-          <Button variant="outlined" onClick={act ? () => act(`${aiName}にやらせる`) : undefined}>
+          <Button variant="outlined" disabled={busy} onClick={press(`${aiName}にやらせる`, true)}>
             {`${aiName}にやらせる`}
           </Button>
-          <Button onClick={act ? () => act("足す") : undefined}>足す</Button>
+          <Button disabled={busy} onClick={press("足す", false)}>
+            足す
+          </Button>
         </>
       }
     >
       <Stack>
-        <TextField label="やること" name="title" required defaultValue={a.title} />
-        <TextField label="次の一手" name="next" defaultValue={a.nextMove} />
-        <RadioGroup legend="どの目標に" name="goal" defaultValue={a.goal}>
+        <TextField
+          label="やること"
+          name="title"
+          required
+          value={v.title}
+          onChange={(e) => set({ title: e.target.value })}
+          {...errOf(errors, "title")}
+        />
+        <TextField
+          label="次の一手"
+          name="next"
+          value={v.nextMove}
+          onChange={(e) => set({ nextMove: e.target.value })}
+        />
+        <RadioGroup legend="どの目標に" name="goal" value={v.goal} onValueChange={(goal) => set({ goal })}>
           {a.goals.map((g) => (
             <Radio key={g.value} value={g.value} {...(g.hint ? { description: g.hint } : {})}>
               {g.label}
             </Radio>
           ))}
         </RadioGroup>
-        <Select label="担当" name="owner" options={[...a.owners]} defaultValue={a.owner} />
-        <TextField label="見込み時間" name="estimate" defaultValue={a.estimate} />
-        <TextField label="期限" name="due" required defaultValue={a.due} />
-        <AiBox name={aiName} kicker="候補">
-          {a.ai}
-        </AiBox>
+        <Select
+          label="担当"
+          name="owner"
+          options={[...a.owners]}
+          value={v.owner}
+          onValueChange={(owner) => set({ owner: owner ?? a.owner })}
+        />
+        <TextField
+          label="見込み時間"
+          name="estimate"
+          value={v.estimate}
+          onChange={(e) => set({ estimate: e.target.value })}
+          {...errOf(errors, "estimate")}
+        />
+        <TextField
+          label="期限"
+          name="due"
+          required
+          value={v.due}
+          onChange={(e) => set({ due: e.target.value })}
+          {...errOf(errors, "due")}
+        />
+        {a.ai ? (
+          <AiBox name={aiName} kicker="候補">
+            {a.ai}
+          </AiBox>
+        ) : null}
       </Stack>
     </Dialog>
   );
 }
 
-function HandoverDialog({ h, onClose }: { h: TaskHandoverData; onClose?: () => void }) {
+function HandoverDialog({ h, hooks }: { h: TaskHandoverData; hooks: DialogHooks }) {
   const act = useTaskAct();
+  const { onClose, onHandover, errors, busy = false } = hooks;
+  const [v, setV] = useState<TaskHandoverValues>({ to: h.to, word: h.word });
+  const press = (label: string, kind: "pass" | "distribute") => () => {
+    if (onHandover) onHandover(v, kind);
+    else act?.(label);
+  };
+  const toError = errors?.["to"];
   return (
     <Dialog
       open
@@ -151,22 +245,42 @@ function HandoverDialog({ h, onClose }: { h: TaskHandoverData; onClose?: () => v
       target={h.target}
       actions={
         <>
-          <Button variant="outlined" onClick={act ? () => act("担当だけ変える（指示）") : undefined}>
+          <Button variant="outlined" disabled={busy} onClick={press("担当だけ変える（指示）", "distribute")}>
             担当だけ変える（指示）
           </Button>
-          <Button onClick={act ? () => act("引き継いでもらう") : undefined}>引き継いでもらう</Button>
+          <Button disabled={busy} onClick={press("引き継いでもらう", "pass")}>
+            引き継いでもらう
+          </Button>
         </>
       }
     >
       <Stack>
-        <RadioGroup legend="誰に（今週の負荷を見てから）" name="to" defaultValue={h.to}>
+        <RadioGroup
+          legend={h.people.some((p) => p.load) ? "誰に（今週の負荷を見てから）" : "誰に"}
+          name="to"
+          value={v.to}
+          onValueChange={(to) => setV((prev) => ({ ...prev, to }))}
+        >
           {h.people.map((p) => (
-            <Radio key={p.value} value={p.value} description={`今週 ${p.load} · 手が空くのは ${p.free} · ${p.how}`}>
+            <Radio
+              key={p.value}
+              value={p.value}
+              {...(p.load && p.free && p.how
+                ? { description: `今週 ${p.load} · 手が空くのは ${p.free} · ${p.how}` }
+                : {})}
+            >
               {p.label}
             </Radio>
           ))}
         </RadioGroup>
-        <TextArea label="ひとこと" name="word" defaultValue={h.word} />
+        {toError ? <Note>{toError}</Note> : null}
+        <TextArea
+          label="ひとこと"
+          name="word"
+          value={v.word}
+          onChange={(e) => setV((prev) => ({ ...prev, word: e.target.value }))}
+          {...errOf(errors, "word")}
+        />
         <Note>{h.note}</Note>
       </Stack>
     </Dialog>
@@ -174,21 +288,28 @@ function HandoverDialog({ h, onClose }: { h: TaskHandoverData; onClose?: () => v
 }
 
 /** 見出しの右の押す物：日中＝足す／朝＝今日を確定する／夕方＝1 件ずつ・案どおりに整理する。押された字は受け口（act.tsx）へ渡す */
-function HeadActions({ mode, aiName }: { mode: TasksViewProps["mode"]; aiName: string }) {
+function HeadActions({ mode, aiName, busy }: { mode: TasksViewProps["mode"]; aiName: string; busy: boolean }) {
   const act = useTaskAct();
   const on = (label: string) => (act ? () => act(label) : undefined);
-  if (mode === "morning") return <Button onClick={on("今日を確定する")}>今日を確定する</Button>;
+  if (mode === "morning")
+    return (
+      <Button disabled={busy} onClick={on("今日を確定する")}>
+        今日を確定する
+      </Button>
+    );
   if (mode === "evening")
     return (
       <>
-        <Button variant="outlined" onClick={on("1 件ずつ")}>
+        <Button variant="outlined" disabled={busy} onClick={on("1 件ずつ")}>
           1 件ずつ
         </Button>
-        <Button onClick={on(`${aiName}の案どおりに整理する`)}>{`${aiName}の案どおりに整理する`}</Button>
+        <Button disabled={busy} onClick={on(`${aiName}の案どおりに整理する`)}>
+          {`${aiName}の案どおりに整理する`}
+        </Button>
       </>
     );
   return (
-    <Button icon={<Plus aria-hidden="true" size={16} />} onClick={on("タスクを足す")}>
+    <Button icon={<Plus aria-hidden="true" size={16} />} disabled={busy} onClick={on("タスクを足す")}>
       タスクを足す
     </Button>
   );
@@ -241,7 +362,13 @@ function ListPanel({ p }: { p: TasksViewProps }) {
           back={p.backHref}
           head={
             <>
-              <DayHead aiName={p.aiName} day={p.day} parts={p.parts} {...(p.onDay ? { onDay: p.onDay } : {})} />
+              <DayHead
+                aiName={p.aiName}
+                day={p.day}
+                parts={p.parts}
+                {...(p.onDay ? { onDay: p.onDay } : {})}
+                {...(p.onFix ? { onFix: p.onFix } : {})}
+              />
               <div className="k-v2task-band">
                 <ListBand
                   searchLabel="番号・題名で探す"
@@ -254,7 +381,11 @@ function ListPanel({ p }: { p: TasksViewProps }) {
           list={
             <div className="k-v2task-tabbody">
               {i === 0 ? <DayTop parts={p.parts} /> : null}
-              <TaskGroupBody group={g} narrowed={f.narrowed} />
+              {g.rows.length === 0 && !f.narrowed && p.empties?.[g.key] ? (
+                <Note>{p.empties[g.key]}</Note>
+              ) : (
+                <TaskGroupBody group={g} narrowed={f.narrowed} />
+              )}
               {i === 0 ? <DayAfter parts={p.parts} /> : null}
             </div>
           }
@@ -267,11 +398,21 @@ function ListPanel({ p }: { p: TasksViewProps }) {
   return (
     <div className="k-fixed k-v2task-secs" data-mview={p.mview}>
       <TabsScroll>
-        <Tabs label="区画" defaultValue={first.key} items={items} />
+        {/* 区画の組が替わったら（朝 → 日中 → 夕方）、選んでいるタブを作り直す（前の区画の鍵が残らないように） */}
+        <Tabs key={all.map((g) => g.key).join("|")} label="区画" defaultValue={first.key} items={items} />
       </TabsScroll>
     </div>
   );
 }
+
+/** 小窓に渡す受け口だけを抜き出す（渡されていない物は鍵ごと付けない） */
+const hooksOf = (p: TasksViewProps): DialogHooks => ({
+  ...(p.onClose ? { onClose: p.onClose } : {}),
+  ...(p.onAdd ? { onAdd: p.onAdd } : {}),
+  ...(p.onHandover ? { onHandover: p.onHandover } : {}),
+  ...(p.errors ? { errors: p.errors } : {}),
+  ...(p.busy !== undefined ? { busy: p.busy } : {}),
+});
 
 /** タスク（リスト／カンバン／ガント）。小窓（足す・引き継いでもらう）は開いた形を props で渡す */
 export function TasksView(p: TasksViewProps) {
@@ -315,10 +456,10 @@ export function TasksView(p: TasksViewProps) {
         id={TITLE_ID}
         title="タスク"
         sub="人と AI の分を同じ一覧で片づけます。どのタスクも目標に紐づきます"
-        actions={<HeadActions mode={p.mode} aiName={p.aiName} />}
+        actions={<HeadActions mode={p.mode} aiName={p.aiName} busy={p.busy ?? false} />}
       />
       <div className="k-v2task-top">
-        <TasksNav nav={p.nav} />
+        <TasksNav nav={p.nav} {...(p.hrefs ? { hrefs: p.hrefs } : {})} />
         {p.moved ? <Callout title="「今日」はタスクにまとめました">{p.moved}</Callout> : null}
         {p.stopped ? (
           <Callout tone="warn" title="AI は止まっています">
@@ -333,9 +474,11 @@ export function TasksView(p: TasksViewProps) {
                 取り消す
               </Button>
             </Callout>
-            <AiBox name={p.aiName} acts={p.finished.ai.acts}>
-              {p.finished.ai.text}
-            </AiBox>
+            {p.finished.ai ? (
+              <AiBox name={p.aiName} acts={p.finished.ai.acts}>
+                {p.finished.ai.text}
+              </AiBox>
+            ) : null}
           </>
         ) : null}
       </div>
@@ -350,8 +493,8 @@ export function TasksView(p: TasksViewProps) {
           ]}
         />
       </div>
-      {p.add ? <AddDialog aiName={p.aiName} a={p.add} {...(p.onClose ? { onClose: p.onClose } : {})} /> : null}
-      {p.handover ? <HandoverDialog h={p.handover} {...(p.onClose ? { onClose: p.onClose } : {})} /> : null}
+      {p.add ? <TaskAddDialog aiName={p.aiName} a={p.add} h={hooksOf(p)} /> : null}
+      {p.handover ? <HandoverDialog h={p.handover} hooks={hooksOf(p)} /> : null}
     </PageBody>
   );
 }

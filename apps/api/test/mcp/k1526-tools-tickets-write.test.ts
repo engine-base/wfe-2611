@@ -405,7 +405,7 @@ describe("K-1526 つながり", () => {
     expect(sc(await run(tool("list_ticket_links"), w.boss, { ticket_id: a.id }))["data"]).toEqual([]);
   });
 
-  it("K1526-API-093 見えないチケットへはつなげない（404・つながりは増えない）・種類は related と derived_from だけ", async () => {
+  it("K1526-API-093 見えないチケットへはつなげない（404・つながりは増えない）・種類は related・derived_from・follows だけ（K-1967）", async () => {
     await ready();
     const w = await world(fx(), "K1526-093");
     const secret = await hiddenScope(w);
@@ -425,7 +425,11 @@ describe("K-1526 つながり", () => {
       )
     ).rows[0]!.n;
     expect(n).toBe(0);
-    expect(tool("create_ticket_link").inputSchema.properties["kind"]?.enum).toEqual(["related", "derived_from"]);
+    expect(tool("create_ticket_link").inputSchema.properties["kind"]?.enum).toEqual([
+      "related",
+      "derived_from",
+      "follows",
+    ]);
   });
 });
 

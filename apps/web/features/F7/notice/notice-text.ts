@@ -52,7 +52,7 @@ export function peopleOf(x: unknown): NoticePerson[] {
   );
 }
 
-const SETTING_KINDS = new Set(["bridge.connected", "invitation_resend_requested"]);
+const SETTING_KINDS = new Set(["bridge.connected", "usage.near", "invitation_resend_requested"]);
 const isSetting = (kind: string) => kind.startsWith("security.") || SETTING_KINDS.has(kind);
 
 /** 口の札（K-461 の tag）→ 画面の札の種類 */
@@ -146,6 +146,8 @@ const KIND_TEXT: Record<string, TextOf> = {
     (n) => `${n} の渡しが取り消されました`,
   ),
   "security.new_device": () => "新しい PC からログインがありました。心当たりが無いときは設定で確かめてください",
+  // 使った量の知らせ（K-1959）：決まった字（割合と窓は params に通らないので文に出さない）。行き先は口の href（/setup/bridge）
+  "usage.near": () => "AI の使った量が、知らせる割合を超えました。「PC と使った量」で確かめられます",
   // 段 13 の請求（K-960・D-156.73・D-156.83）：決まった字（月・額・期限は params に通らないので文に出さない）。行き先は口の href（/billing）
   "billing.contact_changed": () => "請求先が変わりました",
   "billing.invoice_issued": () => "新しい請求書が届きました",
@@ -166,6 +168,9 @@ const KIND_TEXT: Record<string, TextOf> = {
     const what = client ? `あなたの ${client} のつなぎ` : "あなたのつなぎ";
     return from ? `${from} さんが、${what}を取り消しました` : `${what}が取り消されました`;
   },
+  // 台帳の形を変えてほしい（K-2018）：頼んだ人の名前だけ。行き先は口の href（/settings/ledgers）
+  "ledger_def.ask": (who) =>
+    who ? `${who}さんが、台帳の形を変えてほしいと頼んでいます` : "台帳の形を変えてほしいと頼まれました",
 };
 /** 固有の文が無い種類は札ごとの汎用の文 */
 const TAG_TEXT: Record<NoticeKind, TextOf> = {

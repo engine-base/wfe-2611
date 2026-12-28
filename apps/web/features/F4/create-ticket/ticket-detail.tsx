@@ -33,6 +33,7 @@ import "@/features/F5/delegate/delegate.css";
 import * as F6 from "@/features/F6/detail-slots";
 import * as F8 from "@/features/F8/handover/detail-slots";
 import * as F7 from "@/features/F7/detail-slots";
+import { StuckSlot } from "@/features/F7/due/stuck-slot";
 import { SpecsItem } from "@/features/F4/specs/specs-item";
 import { useOpenAddSignal } from "@/features/F4/specs/use-open-add-signal";
 import { RunLatest } from "@/features/F5/delegate/run-log";
@@ -45,6 +46,8 @@ import { DetailTop, InertButton, StagePill, TopActs } from "./detail-head";
 import { DetailPanel } from "./detail-panel";
 import { DetailPin } from "./detail-pin";
 import { DetailProps } from "./detail-props";
+import { useRepeatSlots, type RepeatSlots } from "@/features/F4/repeat/repeat-slots";
+import { takeRepeat } from "@/features/F4/repeat/use-ticket-repeat";
 import { DetailSkeleton } from "./detail-skeleton";
 import { bandYieldTo, useBandOrder, type SlotDetail, type SlotTicket } from "./detail-slots";
 import { SCOPES_KEY, readScopes, type ScopeRow } from "./ticket-shell";
@@ -119,6 +122,8 @@ function DetailBody({
   const scopes = useQuery({ queryKey: SCOPES_KEY, queryFn: () => readScopes("tickets"), enabled: signedIn, ...ONCE });
   // 優先度のマスタ（属性の並びの優先度の顔・K-1427）も詳細と同時に読み始める（答えの後に口を作らない・K235-UI-003）
   const priorities = useTicketPriorities("tickets");
+  // 使うスキルとくり返し（K-2022）は詳細の答えに載って来る（口を増やさない・K235-UI-003。読めなければ行を出さないだけ）
+  const repeat = useRepeatSlots(id);
   // 実行の一覧は道の id で引けるので、詳細の答えを待たずに詳細と同時に読む（段を 1 にする・K-235）
   const runs = useRuns(id, signedIn && isUuid(id));
   // 段 7 の口を詳細と同時に先読みする差し込み口（この葉では何もしない・K-392）。一覧の右の詳細はパネルを描かないので読まない
@@ -132,16 +137,18 @@ function DetailBody({
   const differs = useCallback(
     (detail: Detail): boolean => {
       const was = shown.current;
-      const text = JSON.stringify(detail);
+      // repeat は除く（「今」の時刻が読むたびに進むので、下の見え方を余分に読み直してしまう）
+      const text = JSON.stringify({ ...detail, repeat: undefined });
       shown.current = { id, text };
       return was !== null && was.id === id && was.text !== text;
     },
     [id],
   );
   const load = useCallback(
-    (): Promise<boolean> =>
+    (since = Date.now()): Promise<boolean> =>
       fetchLatest(qc, { queryKey: ticketKey(id), queryFn: () => readTicket<Detail>(id), retry: false }).then(
         (detail) => {
+          takeRepeat(qc, id, detail.repeat, since);
           setD(detail);
           onNumber?.(detail.ticket.number);
           return differs(detail);
@@ -229,6 +236,7 @@ function DetailBody({
       refresh={refresh}
       onTicket={onTicket}
       moreAt={moreAt}
+      repeat={repeat}
     />
   );
 }
@@ -246,6 +254,7 @@ function DetailView({
   refresh,
   onTicket,
   moreAt,
+  repeat,
 }: {
   id: string;
   d: Detail;
@@ -265,6 +274,8 @@ function DetailView({
   onTicket: (d: Detail) => void;
   /** 窓の頭の「…」の置き場（窓の中の横の形だけ） */
   moreAt: HTMLElement | null;
+  /** 使うスキルとくり返しの差し込み（K-2022・読めない時は 3 つとも null） */
+  repeat: RepeatSlots;
 }) {
   const [panelOpen, setPanelOpen] = useState(true);
   const openPanel = useCallback(() => setPanelOpen(true), []);
@@ -383,9 +394,11 @@ function DetailView({
                   fields={d.fields ?? []}
                   onReload={() => void reload()}
                   slot={st}
+                  after={repeat.props}
                 />
                 <div className="k-detail-bands" ref={bands.ref} data-shown={[...bands.shown].join(" ") || undefined}>
                   <DetailBandSet {...bandProps} live />
+                  {repeat.band}
                 </div>
                 <BodyBlock detail={d} st={st} />
                 <section className="k-detail-specs" aria-labelledby={`${titleId}-specs`}>
@@ -430,6 +443,7 @@ function DetailView({
                 closeRef={closeRef}
                 onClose={() => togglePanel(false)}
                 slot={st}
+                top={repeat.panel}
               />
             )}
             {side ? <PeekMore at={moreAt} ticket={st} /> : null}
@@ -503,6 +517,7 @@ function DetailBandSet({
         yieldTo={bandYieldTo("hold", bands.shown)}
         onWant={live ? bands.want("hold") : noWant}
       />
+      <StuckSlot ticket={st} />
     </>
   );
 }

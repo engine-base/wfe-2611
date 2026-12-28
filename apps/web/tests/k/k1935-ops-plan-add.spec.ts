@@ -1,4 +1,4 @@
-// K-1935「配るもの › プラン：［プランを足す］」の画面の試験（実 Chrome）。
+// K-1935「運営のプラン：［プランを足す］」の画面の試験（実 Chrome）。
 //   的：プランの頁の［プランを足す］→ 小窓 → proposeOpsPlanAdd（POST /api/v1/ops/plans）→ 箱「新しいプランの案」→ 決める頁（足すプラン）。
 //   口は網の手前で差し替える（ops-mock.ts → ops-plans-mock.ts の後ろに、足す口 1 つをこの試験が足す）。
 //   今は ops-plans-mock.ts の NOW に止める。行 ID は 11_tickets/K-1935.md の表と 1 対 1。
@@ -8,7 +8,7 @@ import { count, ME, mockPlans, NOW, proposalOf, SANO, type PlansMock } from "./o
 import { uid } from "./ops-answers";
 import { expectArrived } from "../_lib/arrive";
 
-const PATH = "/ops/skills/plans";
+const PATH = "/ops/plans";
 const ADD_ID = uid(0x9950);
 const ONE = `${PATH}/proposals/${ADD_ID}`;
 const ADD_BODY = {

@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:04e72e1789f31f44
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:9251da721c066aa8
 export type EndpointKind = "list" | "get" | "create" | "update" | "delete";
 export interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -3382,6 +3382,112 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "POST",
+    "path": "/api/v1/bridge/jobs/:id/knowledge-result",
+    "operationId": "submitKnowledgeUploadResult",
+    "table": "bridge_jobs",
+    "kind": "create",
+    "input": "KnowledgeUploadResultInput",
+    "success": 200,
+    "output": "KnowledgeUploadResult",
+    "outputList": false,
+    "generic": false,
+    "auth": "device",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      503,
+      413,
+      429,
+      503
+    ],
+    "acts": [
+      "A114"
+    ],
+    "screens": [
+      "knowledge"
+    ],
+    "perm": {
+      "word": "device",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/bridge/jobs/:id/ledger-result",
+    "operationId": "submitLedgerAiResult",
+    "table": "bridge_jobs",
+    "kind": "create",
+    "input": "LedgerAiResultInput",
+    "success": 200,
+    "output": "LedgerAiResult",
+    "outputList": false,
+    "generic": false,
+    "auth": "device",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      503,
+      413,
+      429,
+      503
+    ],
+    "acts": [
+      "A47"
+    ],
+    "screens": [
+      "records"
+    ],
+    "perm": {
+      "word": "device",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
     "path": "/api/v1/bridge/jobs/:id/progress",
     "operationId": "reportJobProgress",
     "table": "bridge_job_events",
@@ -3524,6 +3630,60 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     ],
     "screens": [
       "bridge-setup"
+    ],
+    "perm": {
+      "word": "device",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/bridge/jobs/:id/task-note",
+    "operationId": "reportTaskNote",
+    "table": "bridge_jobs",
+    "kind": "create",
+    "input": "TaskNoteResultInput",
+    "success": 200,
+    "output": "TaskNoteResult",
+    "outputList": false,
+    "generic": false,
+    "auth": "device",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      503,
+      413,
+      429,
+      503
+    ],
+    "acts": [
+      "A14",
+      "A92"
+    ],
+    "screens": [
+      "tasks"
     ],
     "perm": {
       "word": "device",
@@ -4571,6 +4731,106 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     ],
     "perm": {
       "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/company-model",
+    "operationId": "getCompanyModel",
+    "table": "tenants",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "CompanyModel",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A45"
+    ],
+    "screens": [
+      "company-model"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/company-model/templates",
+    "operationId": "saveCompanyModelTemplate",
+    "table": "tenants",
+    "kind": "create",
+    "input": "TenantsInput",
+    "success": 200,
+    "output": "CompanyModelTemplate",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A45"
+    ],
+    "screens": [
+      "company-model"
+    ],
+    "perm": {
+      "word": "write",
       "target": null,
       "ability": null,
       "scope": "workspace",
@@ -7800,6 +8060,109 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   },
   {
+    "method": "POST",
+    "path": "/api/v1/knowledge_uploads",
+    "operationId": "uploadKnowledgeFile",
+    "table": "knowledge_uploads",
+    "kind": "create",
+    "input": "KnowledgeUploadInput",
+    "success": 201,
+    "output": "KnowledgeUploadStarted",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      422,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A114"
+    ],
+    "screens": [
+      "knowledge"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/knowledge_uploads/rules",
+    "operationId": "getKnowledgeUploadRules",
+    "table": "knowledge_upload_settings",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "KnowledgeUploadRules",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A114"
+    ],
+    "screens": [
+      "knowledge"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
     "method": "GET",
     "path": "/api/v1/layers",
     "operationId": "listLayers",
@@ -7940,6 +8303,650 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "perm": {
       "word": "admin",
       "target": "layers",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ledger-defs",
+    "operationId": "listLedgerDefs",
+    "table": "ledger_definitions",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "LedgerDef",
+    "outputList": true,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "scope_id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A44"
+    ],
+    "screens": [
+      "ledger-def"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ledger-defs",
+    "operationId": "createLedgerDef",
+    "table": "ledger_definitions",
+    "kind": "create",
+    "input": "LedgerDefCreateInput",
+    "success": 201,
+    "output": "LedgerDef",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A44"
+    ],
+    "screens": [
+      "ledger-def"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/ledger-defs/:id",
+    "operationId": "updateLedgerDef",
+    "table": "ledger_definitions",
+    "kind": "update",
+    "input": "LedgerDefUpdateInput",
+    "success": 200,
+    "output": "LedgerDef",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A44"
+    ],
+    "screens": [
+      "ledger-def"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ledger-defs/ask",
+    "operationId": "askLedgerDefManager",
+    "table": "ledger_definitions",
+    "kind": "create",
+    "input": "LedgerDefAskInput",
+    "success": 200,
+    "output": "LedgerDefAsked",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 10,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A44"
+    ],
+    "screens": [
+      "ledger-def"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ledger-defs/fills",
+    "operationId": "listLedgerFills",
+    "table": "ledger_definitions",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "LedgerFillTask",
+    "outputList": true,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "scope_id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A44"
+    ],
+    "screens": [
+      "ledger-def"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ledger-defs/fills/:id",
+    "operationId": "reportLedgerFill",
+    "table": "ledger_definitions",
+    "kind": "create",
+    "input": "LedgerFillReportInput",
+    "success": 200,
+    "output": "LedgerFill",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A44"
+    ],
+    "screens": [
+      "ledger-def"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/llm-routes",
+    "operationId": "getLlmRoutes",
+    "table": "llm_routes",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/llm-routes",
+    "operationId": "updateLlmRoutes",
+    "table": "llm_routes",
+    "kind": "update",
+    "input": "UpdateLlmRoutesInput",
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C1",
+      "C2",
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      409,
+      503,
+      413,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "llm_routes",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/llm-routes/keys/:provider",
+    "operationId": "putLlmKey",
+    "table": "llm_keys",
+    "kind": "update",
+    "input": "LlmKeyInput",
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 10,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C1",
+      "C2",
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      404,
+      502,
+      503,
+      413,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "llm_keys",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/llm-routes/keys/:provider",
+    "operationId": "revokeLlmKey",
+    "table": "llm_keys",
+    "kind": "delete",
+    "input": null,
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C1",
+      "C2",
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      503,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "llm_keys",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/llm-routes/keys/:provider/alert-ack",
+    "operationId": "ackLlmKeyAlert",
+    "table": "llm_keys",
+    "kind": "create",
+    "input": "LlmKeysInput",
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C1",
+      "C2",
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      503,
+      413,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "llm_keys",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/llm-routes/overage-ack",
+    "operationId": "ackLlmOverage",
+    "table": "llm_routes",
+    "kind": "create",
+    "input": "LlmRoutesInput",
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C1",
+      "C2",
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      503,
+      413,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "llm_routes",
       "ability": "edit",
       "scope": "workspace",
       "adminOnly": false,
@@ -8337,6 +9344,164 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     ],
     "acts": [
       "A74"
+    ],
+    "screens": [
+      "account"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/me/app-devices",
+    "operationId": "listMyAppDevices",
+    "table": "push_devices",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "AppDevice",
+    "outputList": true,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A83"
+    ],
+    "screens": [
+      "account"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/me/app-devices/:id/ask",
+    "operationId": "askMyAppDevicePermission",
+    "table": "push_devices",
+    "kind": "create",
+    "input": "AppDeviceAskInput",
+    "success": 200,
+    "output": "AppDeviceAsked",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 6,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C6"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A83"
+    ],
+    "screens": [
+      "account"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/me/app-devices/:install_id",
+    "operationId": "putMyAppDevice",
+    "table": "push_devices",
+    "kind": "update",
+    "input": "AppDeviceInput",
+    "success": 200,
+    "output": "AppDevice",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [
+      "install_id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C6"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A83"
     ],
     "screens": [
       "account"
@@ -9387,6 +10552,583 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "GET",
+    "path": "/api/v1/me/skills",
+    "operationId": "listMySkills",
+    "table": "tenant_distributions",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "SkillItem",
+    "outputList": true,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A81"
+    ],
+    "screens": [
+      "skills"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/me/skills/:id",
+    "operationId": "updateMySkill",
+    "table": "member_skill_uses",
+    "kind": "update",
+    "input": "MySkillUseInput",
+    "success": 200,
+    "output": "SkillItem",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A81"
+    ],
+    "screens": [
+      "skills"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/me/skills/:id/runs",
+    "operationId": "listMySkillRuns",
+    "table": "member_skill_runs",
+    "kind": "get",
+    "input": null,
+    "success": 200,
+    "output": "SkillRun",
+    "outputList": true,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A81"
+    ],
+    "screens": [
+      "skills"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/me/skills/:id/runs",
+    "operationId": "recordMySkillRun",
+    "table": "member_skill_runs",
+    "kind": "create",
+    "input": "MySkillRunInput",
+    "success": 201,
+    "output": "SkillRun",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A81"
+    ],
+    "screens": [
+      "skills"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/me/talk-digest-items/:id",
+    "operationId": "updateTalkDigestItem",
+    "table": "daily_plans",
+    "kind": "update",
+    "input": "TalkDigestItemInput",
+    "success": 200,
+    "output": "TalkDigestItem",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A92"
+    ],
+    "screens": [
+      "tasks"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/me/task-day",
+    "operationId": "getMyTaskDay",
+    "table": "daily_plans",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "TaskDay",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A55"
+    ],
+    "screens": [
+      "tasks"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/me/task-day",
+    "operationId": "commitMyTaskDay",
+    "table": "daily_plans",
+    "kind": "update",
+    "input": "TaskDayCommitInput",
+    "success": 200,
+    "output": "TaskDay",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      409,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A55"
+    ],
+    "screens": [
+      "tasks"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/me/task-day/close",
+    "operationId": "closeMyTaskDay",
+    "table": "daily_plans",
+    "kind": "create",
+    "input": "TaskDayCloseInput",
+    "success": 200,
+    "output": "TaskDay",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A56"
+    ],
+    "screens": [
+      "tasks"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/me/task-day/notes",
+    "operationId": "getMyTaskNotes",
+    "table": "daily_plans",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "TaskNotes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A14"
+    ],
+    "screens": [
+      "tasks"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/me/task-day/notes",
+    "operationId": "requestMyTaskNote",
+    "table": "daily_plans",
+    "kind": "create",
+    "input": "TaskNoteRequestInput",
+    "success": 201,
+    "output": "TaskNoteRequested",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 6,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      409,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A14",
+      "A92"
+    ],
+    "screens": [
+      "tasks"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/me/task-queue",
+    "operationId": "listMyTaskQueue",
+    "table": "tickets",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "TaskQueue",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A50"
+    ],
+    "screens": [
+      "tasks"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/me/ticket-drafts",
     "operationId": "listMyTicketDrafts",
     "table": "tenant_memberships",
@@ -9660,6 +11402,58 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       403,
       422,
       503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A94"
+    ],
+    "screens": [
+      "account"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/me/usage",
+    "operationId": "updateMyUsage",
+    "table": "sessions",
+    "kind": "update",
+    "input": "MyUsageSettingsInput",
+    "success": 200,
+    "output": "MyUsageSettings",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      404,
+      503,
+      413,
       429,
       403,
       403,
@@ -10656,6 +12450,581 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "GET",
+    "path": "/api/v1/ops/audit",
+    "operationId": "listOpsAudit",
+    "table": "ops_audit_events",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "OpsAudit",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A65"
+    ],
+    "screens": [
+      "ops-audit"
+    ],
+    "perm": {
+      "word": "ops:any",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "any",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ops/catalog",
+    "operationId": "getOpsCatalog",
+    "table": "distributions",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/catalog",
+    "operationId": "createOpsCatalogItem",
+    "table": "distributions",
+    "kind": "create",
+    "input": "OpsCatalogCreateInput",
+    "success": 201,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/catalog-tags",
+    "operationId": "saveOpsCatalogTags",
+    "table": "distributions",
+    "kind": "update",
+    "input": "OpsCatalogTagsInput",
+    "success": 200,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/ops/catalog/:id",
+    "operationId": "updateOpsCatalogItem",
+    "table": "distributions",
+    "kind": "update",
+    "input": "OpsCatalogUpdateInput",
+    "success": 200,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/catalog/:id/release",
+    "operationId": "releaseOpsCatalogItem",
+    "table": "distributions",
+    "kind": "create",
+    "input": "OpsCatalogReleaseInput",
+    "success": 200,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/catalog/:id/state",
+    "operationId": "switchOpsCatalogItem",
+    "table": "distributions",
+    "kind": "update",
+    "input": "OpsCatalogSwitchInput",
+    "success": 200,
+    "output": "OpsCatalog",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ops/disclosure",
+    "operationId": "getOpsDisclosure",
+    "table": "disclosure_versions",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "OpsDisclosure",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A86"
+    ],
+    "screens": [
+      "ops-disclosure"
+    ],
+    "perm": {
+      "word": "ops:any",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "any",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/disclosure/subprocessors",
+    "operationId": "addOpsSubprocessor",
+    "table": "subprocessors",
+    "kind": "create",
+    "input": "OpsSubprocessorInput",
+    "success": 200,
+    "output": "OpsDisclosure",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A86"
+    ],
+    "screens": [
+      "ops-disclosure"
+    ],
+    "perm": {
+      "word": "ops:notice",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "notice",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/disclosure/versions",
+    "operationId": "publishOpsDisclosure",
+    "table": "disclosure_versions",
+    "kind": "create",
+    "input": "OpsDisclosurePublishInput",
+    "success": 200,
+    "output": "OpsDisclosure",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      409,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A86"
+    ],
+    "screens": [
+      "ops-disclosure"
+    ],
+    "perm": {
+      "word": "ops:notice",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "notice",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/disclosure/versions/:id/revert",
+    "operationId": "revertOpsDisclosure",
+    "table": "disclosure_versions",
+    "kind": "create",
+    "input": "OpsDisclosureRevertInput",
+    "success": 200,
+    "output": "OpsDisclosure",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A86"
+    ],
+    "screens": [
+      "ops-disclosure"
+    ],
+    "perm": {
+      "word": "ops:notice",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "notice",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/ops/inquiries",
     "operationId": "listOpsInquiries",
     "table": "inquiries",
@@ -11176,6 +13545,54 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "GET",
+    "path": "/api/v1/ops/llm",
+    "operationId": "getOpsLlm",
+    "table": "llm_routes",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "OpsLlm",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      404,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A85"
+    ],
+    "screens": [
+      "ops-llm"
+    ],
+    "perm": {
+      "word": "ops:any",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "any",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/ops/mcp_plan_caps",
     "operationId": "getOpsMcpPlanCaps",
     "table": "ops_mcp_plan_caps",
@@ -11208,7 +13625,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:any",
@@ -11262,7 +13679,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:distribute",
@@ -11316,7 +13733,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:distribute",
@@ -12049,7 +14466,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:any",
@@ -12098,7 +14515,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:any",
@@ -12152,7 +14569,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_propose",
@@ -12209,7 +14626,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_propose",
@@ -12256,6 +14673,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       409,
       422,
       409,
+      409,
       413,
       429,
       403,
@@ -12266,7 +14684,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_decide",
@@ -12318,7 +14736,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:any",
@@ -12375,7 +14793,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_decide",
@@ -12431,7 +14849,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_propose",
@@ -12480,7 +14898,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:any",
@@ -12534,7 +14952,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_propose",
@@ -12543,6 +14961,60 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "scope": "ops_all",
       "adminOnly": false,
       "cap": "plan_propose",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/plans/:plan_key/recommend",
+    "operationId": "recommendOpsPlan",
+    "table": "plans",
+    "kind": "create",
+    "input": "PlansInput",
+    "success": 200,
+    "output": "PlanOps",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C4",
+      "C6"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A133"
+    ],
+    "screens": [
+      "ops-plans"
+    ],
+    "perm": {
+      "word": "ops:plan_decide",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "plan_decide",
       "stepUp": null,
       "row": null
     },
@@ -12693,6 +15165,220 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "adminOnly": false,
       "cap": "any",
       "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ops/skills",
+    "operationId": "listOpsSkills",
+    "table": "distributions",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "OpsSkillRow",
+    "outputList": true,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/skills",
+    "operationId": "createOpsSkill",
+    "table": "distributions",
+    "kind": "create",
+    "input": "OpsSkillCreateInput",
+    "success": 201,
+    "output": "OpsSkillRow",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/skills/:id/plans",
+    "operationId": "dealOpsSkill",
+    "table": "distributions",
+    "kind": "update",
+    "input": "OpsSkillDealInput",
+    "success": 200,
+    "output": "OpsSkillRow",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/skills/:id/versions",
+    "operationId": "releaseOpsSkill",
+    "table": "distributions",
+    "kind": "create",
+    "input": "OpsSkillReleaseInput",
+    "success": 201,
+    "output": "OpsSkillRow",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2",
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": "always",
       "row": null
     },
     "termsOpen": false,
@@ -13093,6 +15779,164 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "scope": "ops_tenant",
       "adminOnly": false,
       "cap": "inquiry",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ops/workspaces/:id/llm_limit",
+    "operationId": "getOpsLlmLimit",
+    "table": "ops_llm_limits",
+    "kind": "get",
+    "input": null,
+    "success": 200,
+    "output": "OpsLlmLimit",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A85"
+    ],
+    "screens": [
+      "ops-llm"
+    ],
+    "perm": {
+      "word": "ops:any",
+      "target": null,
+      "ability": null,
+      "scope": "ops_tenant",
+      "adminOnly": false,
+      "cap": "any",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/workspaces/:id/llm_limit",
+    "operationId": "updateOpsLlmLimit",
+    "table": "ops_llm_limits",
+    "kind": "update",
+    "input": "OpsLlmLimitInput",
+    "success": 200,
+    "output": "OpsLlmLimit",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A85"
+    ],
+    "screens": [
+      "ops-llm"
+    ],
+    "perm": {
+      "word": "ops:money",
+      "target": null,
+      "ability": null,
+      "scope": "ops_tenant",
+      "adminOnly": false,
+      "cap": "money",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/workspaces/:id/llm_permit",
+    "operationId": "updateOpsLlmPermit",
+    "table": "llm_routes",
+    "kind": "update",
+    "input": "OpsLlmPermitInput",
+    "success": 200,
+    "output": "OpsLlmPermit",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A85"
+    ],
+    "screens": [
+      "ops-llm"
+    ],
+    "perm": {
+      "word": "ops:money",
+      "target": null,
+      "ability": null,
+      "scope": "ops_tenant",
+      "adminOnly": false,
+      "cap": "money",
       "stepUp": null,
       "row": null
     },
@@ -14035,6 +16879,812 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     ],
     "perm": {
       "word": "client",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/record-advice",
+    "operationId": "requestLedgerAdvice",
+    "table": "ledger_ai_tasks",
+    "kind": "create",
+    "input": "LedgerAdviceRequestInput",
+    "success": 201,
+    "output": "LedgerAdviceRequested",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 10,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A24"
+    ],
+    "screens": [
+      "records"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/record-advice/:id/resolve",
+    "operationId": "resolveLedgerAdvice",
+    "table": "ledger_ai_tasks",
+    "kind": "create",
+    "input": "LedgerAdviceResolveInput",
+    "success": 200,
+    "output": "LedgerAdviceResolved",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A24"
+    ],
+    "screens": [
+      "records"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/record-import-drafts",
+    "operationId": "requestLedgerImportDraft",
+    "table": "ledger_ai_tasks",
+    "kind": "create",
+    "input": "LedgerImportDraftInput",
+    "success": 201,
+    "output": "LedgerImportDraft",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 10,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A47"
+    ],
+    "screens": [
+      "records"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/record-import-drafts/:id",
+    "operationId": "getLedgerImportDraft",
+    "table": "ledger_ai_tasks",
+    "kind": "get",
+    "input": null,
+    "success": 200,
+    "output": "LedgerImportDraft",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A47"
+    ],
+    "screens": [
+      "records"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/record-stages/:id/dispatch",
+    "operationId": "setLedgerStageDispatch",
+    "table": "ledger_stages",
+    "kind": "update",
+    "input": "LedgerStageDispatchInput",
+    "success": 200,
+    "output": "LedgerStageDispatch",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A19"
+    ],
+    "screens": [
+      "record-detail"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/records",
+    "operationId": "listLedgerRecords",
+    "table": "ledger_records",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "LedgerRecordRow",
+    "outputList": true,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "ledger_id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      404,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A24"
+    ],
+    "screens": [
+      "records"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/records",
+    "operationId": "createLedgerRecord",
+    "table": "ledger_records",
+    "kind": "create",
+    "input": "LedgerRecordCreateInput",
+    "success": 201,
+    "output": "LedgerRecordDetail",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A47"
+    ],
+    "screens": [
+      "records"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/records/:id",
+    "operationId": "getLedgerRecord",
+    "table": "ledger_records",
+    "kind": "get",
+    "input": null,
+    "success": 200,
+    "output": "LedgerRecordDetail",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A18"
+    ],
+    "screens": [
+      "record-detail"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/records/:id",
+    "operationId": "updateLedgerRecord",
+    "table": "ledger_records",
+    "kind": "update",
+    "input": "LedgerRecordUpdateInput",
+    "success": 200,
+    "output": "LedgerRecordDetail",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A18"
+    ],
+    "screens": [
+      "record-detail"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/records/:id",
+    "operationId": "deleteLedgerRecord",
+    "table": "ledger_records",
+    "kind": "delete",
+    "input": null,
+    "success": 200,
+    "output": "LedgerRecordDeleted",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A18"
+    ],
+    "screens": [
+      "record-detail"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/records/:id/shares",
+    "operationId": "setLedgerRecordShares",
+    "table": "ledger_records",
+    "kind": "update",
+    "input": "LedgerRecordSharesInput",
+    "success": 200,
+    "output": "LedgerRecordDetail",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A18"
+    ],
+    "screens": [
+      "record-detail"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/records/:id/stage",
+    "operationId": "moveLedgerRecordStage",
+    "table": "ledger_records",
+    "kind": "create",
+    "input": "LedgerRecordMoveInput",
+    "success": 200,
+    "output": "LedgerRecordDetail",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A19"
+    ],
+    "screens": [
+      "record-detail"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/records/:id/tickets",
+    "operationId": "linkLedgerRecordTicket",
+    "table": "ledger_records",
+    "kind": "create",
+    "input": "LedgerRecordLinkInput",
+    "success": 201,
+    "output": "LedgerRecordDetail",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A18"
+    ],
+    "screens": [
+      "record-detail"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/records/:id/tickets/:ticket_id",
+    "operationId": "unlinkLedgerRecordTicket",
+    "table": "ledger_records",
+    "kind": "delete",
+    "input": null,
+    "success": 200,
+    "output": "LedgerRecordDetail",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id",
+      "ticket_id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A18"
+    ],
+    "screens": [
+      "record-detail"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/records/import",
+    "operationId": "importLedgerRecords",
+    "table": "ledger_records",
+    "kind": "create",
+    "input": "LedgerRecordImportInput",
+    "success": 201,
+    "output": "LedgerRecordImported",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 10,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A47"
+    ],
+    "screens": [
+      "records"
+    ],
+    "perm": {
+      "word": "write",
       "target": null,
       "ability": null,
       "scope": "workspace",
@@ -15153,6 +18803,54 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "word": "admin",
       "target": "custom_fields",
       "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ticket-repeats",
+    "operationId": "listTicketRepeats",
+    "table": "tickets",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "TicketRepeatRow",
+    "outputList": true,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A139"
+    ],
+    "screens": [
+      "tickets"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
       "scope": "workspace",
       "adminOnly": false,
       "cap": null,
@@ -17430,6 +21128,8 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       404,
       409,
       409,
+      409,
+      409,
       413,
       429,
       403,
@@ -19020,6 +22720,179 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   },
   {
+    "method": "GET",
+    "path": "/api/v1/tickets/:id/repeat",
+    "operationId": "getTicketRepeat",
+    "table": "tickets",
+    "kind": "get",
+    "input": null,
+    "success": 200,
+    "output": "TicketRepeat",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A139"
+    ],
+    "screens": [
+      "ticket-repeat"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": {
+        "table": "tickets",
+        "sql": "true"
+      }
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/tickets/:id/repeat",
+    "operationId": "setTicketRepeat",
+    "table": "tickets",
+    "kind": "update",
+    "input": "TicketRepeatInput",
+    "success": 200,
+    "output": "TicketRepeat",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A139"
+    ],
+    "screens": [
+      "ticket-repeat"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": {
+        "table": "tickets",
+        "sql": "app.ticket_writable(id)"
+      }
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/tickets/:id/repeat/pause",
+    "operationId": "pauseTicketRepeat",
+    "table": "tickets",
+    "kind": "create",
+    "input": "TicketRepeatPauseInput",
+    "success": 200,
+    "output": "TicketRepeat",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A139"
+    ],
+    "screens": [
+      "ticket-repeat"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": {
+        "table": "tickets",
+        "sql": "app.ticket_writable(id)"
+      }
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
     "method": "POST",
     "path": "/api/v1/tickets/:id/restore",
     "operationId": "restoreTicket",
@@ -19124,6 +22997,123 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "row": {
         "table": "tickets",
         "sql": "true"
+      }
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/tickets/:id/skill",
+    "operationId": "setTicketSkill",
+    "table": "tickets",
+    "kind": "update",
+    "input": "TicketSkillInput",
+    "success": 200,
+    "output": "TicketRepeat",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A140"
+    ],
+    "screens": [
+      "ticket-repeat"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": {
+        "table": "tickets",
+        "sql": "app.ticket_writable(id)"
+      }
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/tickets/:id/task-mark",
+    "operationId": "setTicketTaskMark",
+    "table": "tickets",
+    "kind": "update",
+    "input": "TicketTaskMarkInput",
+    "success": 200,
+    "output": "TicketTaskMark",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A50"
+    ],
+    "screens": [
+      "tasks"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": {
+        "table": "tickets",
+        "sql": "app.ticket_writable(id)"
       }
     },
     "termsOpen": false,
@@ -19899,6 +23889,158 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   },
   {
+    "method": "GET",
+    "path": "/api/v1/workspace/closure",
+    "operationId": "getWorkspaceClosure",
+    "table": "account_events",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "WorkspaceClosureView",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A42"
+    ],
+    "screens": [
+      "account-close"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workspace/closure",
+    "operationId": "requestWorkspaceClosure",
+    "table": "account_events",
+    "kind": "create",
+    "input": "WorkspaceClosureInput",
+    "success": 200,
+    "output": "WorkspaceClosure",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      403,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A42"
+    ],
+    "screens": [
+      "account-close"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/workspace/closure",
+    "operationId": "cancelWorkspaceClosure",
+    "table": "account_events",
+    "kind": "delete",
+    "input": null,
+    "success": 200,
+    "output": "WorkspaceClosure",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      403,
+      409,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A42"
+    ],
+    "screens": [
+      "account-close"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
     "method": "POST",
     "path": "/api/v1/workspace/deletion",
     "operationId": "requestWorkspaceDeletion",
@@ -20254,6 +24396,111 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "termsOpen": false,
     "mfaOpen": false,
     "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/workspace/signals",
+    "operationId": "updateWorkspaceSignals",
+    "table": "tenants",
+    "kind": "update",
+    "input": "WorkspaceSignalsInput",
+    "success": 200,
+    "output": "WorkspaceSignals",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A75"
+    ],
+    "screens": [
+      "company-settings"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "tenants",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/workspace/skills/:id",
+    "operationId": "updateWorkspaceSkill",
+    "table": "tenant_distributions",
+    "kind": "update",
+    "input": "WorkspaceSkillOffInput",
+    "success": 200,
+    "output": "SkillItem",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A81"
+    ],
+    "screens": [
+      "skills"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
   }
 ];
-export const OPENAPI_HASH = "04e72e1789f31f44";
+export const OPENAPI_HASH = "9251da721c066aa8";

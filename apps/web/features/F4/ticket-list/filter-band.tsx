@@ -19,7 +19,7 @@ import { KINDS_KEY, MEMBERS_KEY, useListFields, useListNames, useStageNames } fr
 import { useTicketMilestones } from "@/features/F9/settings/use-milestones";
 import { useTicketPriorities } from "@/features/F9/settings/use-priorities";
 import { me } from "@/lib/auth/ext";
-import { MILESTONE_KEY, cleanBand, keepKnown, keepMilestone, listOf, withList } from "./band-params";
+import { MILESTONE_KEY, REPEAT_KEY, cleanBand, keepKnown, keepMilestone, listOf, withList } from "./band-params";
 import { CF_KEY, formatCf, keepKnownCf, parseCf, type CfValue, type CustomFieldDef } from "./custom-fields";
 import {
   FilterBar,
@@ -31,6 +31,7 @@ import {
 } from "./filter-bar";
 import { conditionsOf } from "@/features/F7/saved/summary";
 import { useBandFold } from "./use-band-fold";
+import { useRepeatMarks } from "../repeat/use-repeat-marks";
 import type { ListExtra } from "./use-ticket-list";
 
 const ONCE = { retry: false, staleTime: Infinity, refetchOnWindowFocus: false, refetchOnReconnect: false } as const;
@@ -259,6 +260,9 @@ function BandBody({
   const who = useQuery({ queryKey: ["me"], queryFn: me, enabled: live, ...ONCE, retryOnMount: false });
   const stage = useStagePick(extra, set, live);
   const custom = useCustomBand(extra, set, live);
+  // くり返しの絞り込みは一覧の帯だけ（印の口は表と同じ鍵＝1 回・K-2022）
+  const repeatBand = live && where === "一覧";
+  const marks = useRepeatMarks(repeatBand);
   const value: FilterValue = {
     stage: stageOf(extra, stage.stages),
     kinds: listOf(extra, "kind_ids", "kind_id"),
@@ -266,6 +270,7 @@ function BandBody({
     milestone: ms.value,
     assignees: listOf(extra, "assignee_ids", "assignee_id"),
     delegated: extra["delegated"] ?? null,
+    repeat: extra[REPEAT_KEY] ?? null,
     q,
     custom: custom.value,
   };
@@ -285,6 +290,7 @@ function BandBody({
     milestones: ms.choices.milestones,
     milestonesFailed: ms.choices.milestonesFailed,
     customFields: custom.fields,
+    repeatShown: repeatBand && (marks.size > 0 || extra[REPEAT_KEY] !== undefined),
   };
   const onChange = (next: FilterValue) => {
     if (next.q !== value.q) {
@@ -300,6 +306,8 @@ function BandBody({
     if (!sameList(next.priorities, value.priorities))
       return set(withParams(extra, { priority: next.priorities.join(",") || null }));
     if (next.delegated !== value.delegated) return set(withParams(extra, { delegated: next.delegated }));
+    if ((next.repeat ?? null) !== (value.repeat ?? null))
+      return set(withParams(extra, { [REPEAT_KEY]: next.repeat ?? null }));
     if (next.milestone !== value.milestone) return ms.onChange(next.milestone);
     const nextCustom = next.custom ?? {};
     if (!sameCustom(nextCustom, custom.value)) return set(withParams(extra, { [CF_KEY]: formatCf(nextCustom) }));

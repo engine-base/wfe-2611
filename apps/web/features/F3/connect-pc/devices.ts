@@ -22,6 +22,8 @@ export interface Device {
   probe?: unknown;
   /** つないだ日（契約 BridgeDevice） */
   connected_at?: string | null;
+  /** いつも使う PC（K-1959）：選んだ PC。選んでいなくて 1 台だけならその PC。前の答えには無い */
+  always_use?: boolean;
 }
 export const POLL_MS = 5_000;
 

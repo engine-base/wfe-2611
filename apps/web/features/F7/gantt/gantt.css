@@ -375,12 +375,10 @@
 }
 .k-f7-gantt-stuck {
   padding: var(--k-c-list-tag-pad);
-  border: var(--k-c-state-empty-border);
   border-radius: var(--k-c-list-tag-radius);
-  color: var(--k-on-surface-variant);
+  background: var(--k-st-danger-container);
+  color: var(--k-st-on-danger-container);
   font-size: var(--k-c-list-tag-text);
-  opacity: var(--k-c-button-disabled-opacity);
-  cursor: not-allowed;
 }
 
 /* ---- 保留を指したときの出し方 ---- */
@@ -443,18 +441,6 @@
   border-radius: var(--k-r-md);
   background: var(--k-surface);
   font-size: var(--k-text-body-sm);
-}
-.k-f7-gantt-move-follow[aria-disabled="true"] {
-  opacity: var(--k-c-button-disabled-opacity);
-  cursor: not-allowed;
-}
-/* 準備中の印の行（印の input が aria-disabled を持つ・K-1311）。印は部品の input:disabled が薄くするので、
-   ここは字だけを薄くする（行ごと薄くすると印に二重に掛かる） */
-.k-f7-gantt-move-check:has(input[aria-disabled="true"]) {
-  cursor: not-allowed;
-}
-.k-f7-gantt-move-check:has(input[aria-disabled="true"]) .k-choice-text {
-  opacity: var(--k-c-button-disabled-opacity);
 }
 .k-f7-gantt-move-checks {
   display: grid;

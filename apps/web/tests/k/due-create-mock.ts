@@ -48,7 +48,6 @@ export const DUE_PAIRS: FidelityPair[] = [
   ["month", ".k-f4-due-month", ["height", "font-size", "texts"]],
   ["day", ".k-f4-due-day", ["width", "height", "x", "opacity", "background-color", "color", "font-size"]],
   ["day-on", ".k-f4-due-day[aria-pressed='true']", ["width", "height", "x", "background-color", "color", "font-size"]],
-  ["time", ".k-f4-due-time", ["x", "width", "height", "opacity", "texts"]],
   ["err", ".k-dialog .k-err", ["x", ...TEXT]],
   ["note", ".k-f4-due-note", ["x", "width", ...TEXT]],
   ["label", ".k-dialog .k-label", ["font-size", "font-weight", "texts"]],

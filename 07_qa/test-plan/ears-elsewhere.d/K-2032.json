@@ -1,0 +1,155 @@
+{
+ "ops": {
+  "getOpsCatalog": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_get_ops_catalog_ok": "K2032-API-001",
+    "test_get_ops_catalog_shape": "K2032-API-001",
+    "test_get_ops_catalog_rejected_401": "K2032-API-001",
+    "test_get_ops_catalog_rejected_403": "K2032-API-001",
+    "test_get_ops_catalog_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ops_catalog_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_get_ops_catalog_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_catalog_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない",
+    "test_get_ops_catalog_rejected_422": "体を受けない読む口。問い合わせの形の確かめは入口の共通の作り（K-144）"
+   }
+  },
+  "createOpsCatalogItem": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_post_ops_catalog_ok": "K2032-API-002",
+    "test_post_ops_catalog_shape": "K2032-API-002",
+    "test_post_ops_catalog_rejected_401": "K2032-API-001",
+    "test_post_ops_catalog_rejected_403": "K2032-API-001",
+    "test_post_ops_catalog_rejected_422": "K2032-API-010",
+    "test_post_ops_catalog_conflict": "K2032-API-004",
+    "test_post_ops_catalog_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_catalog_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_catalog_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_post_ops_catalog_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_catalog_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない"
+   }
+  },
+  "updateOpsCatalogItem": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_patch_ops_catalog_id_ok": "K2032-API-003",
+    "test_patch_ops_catalog_id_shape": "K2032-API-003",
+    "test_patch_ops_catalog_id_rejected_401": "K2032-API-001",
+    "test_patch_ops_catalog_id_rejected_403": "K2032-API-001",
+    "test_patch_ops_catalog_id_rejected_422": "K2032-API-010",
+    "test_patch_ops_catalog_id_not_found": "K2032-API-010",
+    "test_patch_ops_catalog_id_conflict": "K2032-API-004",
+    "test_patch_ops_catalog_id_conflict_2": "K2032-API-004",
+    "test_patch_ops_catalog_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_patch_ops_catalog_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_patch_ops_catalog_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_patch_ops_catalog_id_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_patch_ops_catalog_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない"
+   }
+  },
+  "releaseOpsCatalogItem": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_post_ops_catalog_id_release_ok": "K2032-API-002",
+    "test_post_ops_catalog_id_release_shape": "K2032-API-002",
+    "test_post_ops_catalog_id_release_rejected_401": "K2032-API-001",
+    "test_post_ops_catalog_id_release_rejected_403": "K2032-API-010",
+    "test_post_ops_catalog_id_release_rejected_422": "K2032-API-010",
+    "test_post_ops_catalog_id_release_not_found": "K2032-API-010",
+    "test_post_ops_catalog_id_release_conflict": "K2032-API-004",
+    "test_post_ops_catalog_id_release_conflict_2": "K2032-API-005",
+    "test_post_ops_catalog_id_release_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_catalog_id_release_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_catalog_id_release_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_post_ops_catalog_id_release_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_catalog_id_release_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない"
+   }
+  },
+  "switchOpsCatalogItem": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_put_ops_catalog_id_state_ok": "K2032-API-007",
+    "test_put_ops_catalog_id_state_shape": "K2032-API-007",
+    "test_put_ops_catalog_id_state_rejected_401": "K2032-API-001",
+    "test_put_ops_catalog_id_state_rejected_403": "K2032-API-010",
+    "test_put_ops_catalog_id_state_rejected_422": "K2032-API-010",
+    "test_put_ops_catalog_id_state_not_found": "K2032-API-010",
+    "test_put_ops_catalog_id_state_conflict": "K2032-API-004",
+    "test_put_ops_catalog_id_state_conflict_2": "K2032-API-006",
+    "test_put_ops_catalog_id_state_conflict_3": "K2032-API-007",
+    "test_put_ops_catalog_id_state_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_catalog_id_state_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_ops_catalog_id_state_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_put_ops_catalog_id_state_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_catalog_id_state_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない"
+   }
+  },
+  "saveOpsCatalogTags": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_put_ops_catalog_tags_ok": "K2032-API-009",
+    "test_put_ops_catalog_tags_shape": "K2032-API-009",
+    "test_put_ops_catalog_tags_rejected_401": "K2032-API-001",
+    "test_put_ops_catalog_tags_rejected_403": "K2032-API-001",
+    "test_put_ops_catalog_tags_rejected_422": "K2032-API-009",
+    "test_put_ops_catalog_tags_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_catalog_tags_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_ops_catalog_tags_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_put_ops_catalog_tags_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_catalog_tags_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない"
+   }
+  }
+ }
+}

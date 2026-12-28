@@ -10,7 +10,8 @@ import { ListBand } from "@/features/V2/list-table";
 import { mockHref } from "@/features/V2/soon";
 import { narrowRows, taskBand, useTaskFilter, type TaskPickData } from "./filter";
 import { TaskTable } from "./list";
-import { TITLE_ID, TasksNav, type TasksNavData } from "./nav";
+import { TITLE_ID, TasksNav, type TasksNavData, type TasksNavHrefs } from "./nav";
+import { TaskActProvider } from "./act";
 import { Acts, AiBox } from "./rows";
 import { type ActData, type AiSayData } from "./rows";
 import { type TaskColData, type TaskRowData } from "./rows";
@@ -35,7 +36,12 @@ export interface TasksQueueViewProps {
   search: string;
   picks?: readonly TaskPickData[];
   note?: string;
-  ai: AiSayData;
+  /** 自分のAIの案（在る時だけ出す） */
+  ai?: AiSayData;
+  /** 道しるべの行き先（渡さなければ下絵の道） */
+  hrefs?: TasksNavHrefs;
+  /** 行が 1 つも無い時の字（渡さなければ「いまは 0 件です。」） */
+  empty?: string;
 }
 
 /** 表（リストと同じ表）と、その上の絞り込みと検索の行・下に自分のAIの案 */
@@ -51,7 +57,7 @@ export function TasksQueueView(p: TasksQueueViewProps) {
         {...(p.badge ? { actions: <Badge>{p.badge}</Badge> } : {})}
       />
       <Stack>
-        {p.nav ? <TasksNav nav={p.nav} /> : null}
+        {p.nav ? <TasksNav nav={p.nav} {...(p.hrefs ? { hrefs: p.hrefs } : {})} /> : null}
         {p.who ? <Note>{p.who}</Note> : null}
         <div className="k-v2task-first">
           <Section title={p.title}>
@@ -60,7 +66,7 @@ export function TasksQueueView(p: TasksQueueViewProps) {
               label={p.title}
               rows={shown}
               cols={p.cols}
-              empty={f.narrowed ? "条件に合うタスクはありません。" : "いまは 0 件です。"}
+              empty={f.narrowed ? "条件に合うタスクはありません。" : (p.empty ?? "いまは 0 件です。")}
             />
             {p.note ? (
               <div className="k-v2task-foot">
@@ -69,16 +75,18 @@ export function TasksQueueView(p: TasksQueueViewProps) {
             ) : null}
           </Section>
         </div>
-        <AiBox name={p.aiName} acts={p.ai.acts}>
-          {p.ai.text}
-        </AiBox>
+        {p.ai ? (
+          <AiBox name={p.aiName} acts={p.ai.acts}>
+            {p.ai.text}
+          </AiBox>
+        ) : null}
       </Stack>
     </PageBody>
   );
 }
 
 /** まだ 1 件も無い（本番のデータが入る前） */
-export function TasksEmptyView({ body }: { body: string }) {
+export function TasksEmptyView({ body, addHref = mockHref("tasks", "add") }: { body: string; addHref?: string }) {
   return (
     <PageBody labelledBy={TITLE_ID}>
       <PageHeader id={TITLE_ID} title="タスク" />
@@ -86,7 +94,7 @@ export function TasksEmptyView({ body }: { body: string }) {
         title="まだタスクがありません"
         icon={<ListTodo aria-hidden="true" size={24} />}
         action={
-          <a className="k-btn" data-variant="primary" data-size="md" href={mockHref("tasks", "add")}>
+          <a className="k-btn" data-variant="primary" data-size="md" href={addHref}>
             <Plus aria-hidden="true" size={16} />
             タスクを足す
           </a>
@@ -141,6 +149,18 @@ export interface TasksDigestViewProps {
   /** まとめた範囲（いつからいつ・会話の数・まとめた時刻） */
   range: string;
   groups: readonly DigestGroupData[];
+  /** 「タスクの一覧へ戻る」の行き先（渡さなければ下絵の道） */
+  backHref?: string;
+  /** まとめがまだ無い・作っている間の字（渡すと、範囲と区画の代わりにこの字だけを出す） */
+  empty?: string;
+  /** 行の押す物を押した時（どの行の・どの字か。渡さなければ、押された字を受け口 act.tsx へ渡すだけ） */
+  onItem?: (id: string, label: string) => void;
+}
+
+/** 行の押す物。onItem が在れば、この行の id を添えて渡す */
+function ItemActs({ item, onItem }: { item: TalkDigestRowData; onItem: TasksDigestViewProps["onItem"] }) {
+  const acts = <Acts acts={item.acts} size="sm" />;
+  return onItem ? <TaskActProvider value={(label) => onItem(item.id, label)}>{acts}</TaskActProvider> : acts;
 }
 
 /** 昨日の会話から覚えたこと：覚えた・まとめた・上に上げる候補・捨てた・上で変わったこと。その場で直す・戻す・拾い直す */
@@ -151,11 +171,11 @@ export function TasksDigestView(p: TasksDigestViewProps) {
         id={TITLE_ID}
         title="タスク"
         sub="昨日の会話から覚えたことを確かめます"
-        actions={<TextLink href={mockHref("tasks")}>タスクの一覧へ戻る</TextLink>}
+        actions={<TextLink href={p.backHref ?? mockHref("tasks")}>タスクの一覧へ戻る</TextLink>}
       />
       <div className="k-v2task-first">
         <Section title="昨日の会話から覚えたこと">
-          <Note>{p.range}</Note>
+          <Note>{p.empty ?? p.range}</Note>
           <Stack>
             {p.groups.map((g) => (
               <Card
@@ -168,7 +188,7 @@ export function TasksDigestView(p: TasksDigestViewProps) {
               >
                 <List label={g.title}>
                   {g.items.map((i) => (
-                    <Item key={i.id} title={i.title} note={i.note} side={<Acts acts={i.acts} size="sm" />} />
+                    <Item key={i.id} title={i.title} note={i.note} side={<ItemActs item={i} onItem={p.onItem} />} />
                   ))}
                 </List>
               </Card>

@@ -1,11 +1,11 @@
-# K-1935 配るもの › プラン の［プランを足す］：新しいプランの案を出す口（決める人 2026-12-26 answer=940c382a8f24・D-192.18）
+# K-1935 プラン の［プランを足す］：新しいプランの案を出す口（決める人 2026-12-26 answer=940c382a8f24・D-192.18）
 #   proposeOpsPlanAdd：名前・月の値段・人数の上限・お試しの日数・元にするプラン・理由で、新しいプランの案を「決める人を待っている」で 1 つ作る。
 #   決める・差し戻す・一覧・記録は今ある値段の案の口（decidePlanProposal・returnPlanProposal・listPlanProposals・listPlanHistory）をそのまま使う。
 #   答えは K-987 の案の 1 行（PlanProposal）。新しいプランの案は from_version が null・to_version が 1 で、changes に name・base_plan_key・base_plan_name を持つ。
 #   決めるまで、運営のプランの一覧にも顧客の「プランを変える」にも出ない。使えるもの（facts・summary）は元にするプランの今の値を写す。
 #   振る舞いの本体は apps/api/src/features/F12/ops/plans/add.ts と DB の関数 app.ops_plan_add_propose（20261226002000_ops_plan_add.sql）
 SCREEN_API = {
-    "ops-skills": [
+    "ops-plans": [
         ("POST", "/ops/plans", "A133", "ops_plan_proposals", "proposeOpsPlanAdd", ["plans", "ops_audit_events"]),
     ],
 }
@@ -16,8 +16,9 @@ PERMS = {
 
 # 体は strict（知らない欄は 422）
 INPUTS = {
-    "proposeOpsPlanAdd": ("OpsPlanAddInput", {"name": "string", "price_monthly": "integer", "member_limit": "integer",
-                                             "trial_days": "integer", "base_plan_key": "string", "reason": "string"}),
+    "proposeOpsPlanAdd": ("OpsPlanAddInput", {"name": "string", "price_monthly": "integer", "member_limit": "integer?",
+                                             "trial_days": "integer", "base_plan_key": "string", "reason": "string",
+                                             "quotas": "array", "notify_percent": "integer?"}),
 }
 REQUIRED_INPUTS = {
     "proposeOpsPlanAdd": ["name", "price_monthly", "member_limit", "trial_days", "base_plan_key", "reason"],
@@ -31,6 +32,16 @@ VALUE_RANGES = {
         "trial_days": {"minimum": 0, "maximum": 365},
         "base_plan_key": {"pattern": "^[a-z][a-z0-9_]{0,39}$"},
         "reason": {"minLength": 1, "maxLength": 1000, "pattern": "\\S"},
+        # 上限の行・知らせる % は任意（省くと、決めた時に元にするプランの今の版の値を写す）。member_limit の null は上限なし（K-2029）
+        "quotas": {"type": "array", "maxItems": 20,
+                   "items": {"type": "object", "additionalProperties": False,
+                             "properties": {"key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
+                                            "label": {"type": "string", "minLength": 1, "maxLength": 40, "pattern": "\\S"},
+                                            "amount": {"type": ["integer", "null"], "minimum": 0, "maximum": 2000000000},
+                                            "unit": {"type": "string", "maxLength": 20},
+                                            "note": {"type": "string", "maxLength": 200}},
+                             "required": ["label"]}},
+        "notify_percent": {"minimum": 1, "maximum": 100},
     },
 }
 

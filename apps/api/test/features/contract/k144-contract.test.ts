@@ -5,7 +5,7 @@
 //   契約そのもの（openapi の additionalProperties・format: uuid・応答の並び）は scripts/ci/contract_shape_test.py が見る。
 //   決まり（D-129.42）：uuid の欄は入口で正式な uuid の形を確かめ、違えば 422（欄の名前・理由 "uuid"）。中で 500 にしない。知らない項目も 422
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -568,9 +568,12 @@ const hit = (op: string, where: "path" | "query", name: string, value: string) =
   });
 };
 
+/** 空の値も断る必須の問い合わせ（契約の NO_EMPTY_QUERIES・05_flow/screen_api.d）。「空は指定なし」の決まりの外で、空は 422・欄の名前つき */
+const NO_EMPTY = new Set(["listLedgerRecords ledger_id"]); // K-2019：どの台帳かが無いと一覧を出せない
+
 describe("K-144 ⑫ 入口が uuid の道の値と問い合わせを確かめる（registry の uuidParams・権限の確かめより前・D-129.42）", () => {
   for (const [row, op, where, name] of [...UUID_PARAM_CASES, ...LEAVES.UUID_PARAM_CASES]) {
-    it(`${row} ${op} の ${where === "path" ? "道の値 :" : "問い合わせ ?"}${name}：uuid でない（36 個のハイフン・版の桁が 0）は 422・欄 ${name}・理由 uuid。正しい uuid は 422 にしない${where === "query" ? "・空の値は指定なし" : ""}`, async () => {
+    it(`${row} ${op} の ${where === "path" ? "道の値 :" : "問い合わせ ?"}${name}：uuid でない（36 個のハイフン・版の桁が 0）は 422・欄 ${name}・理由 uuid。正しい uuid は 422 にしない${where !== "query" ? "" : NO_EMPTY.has(`${op} ${name}`) ? "・必須なので空の値も 422" : "・空の値は指定なし"}`, async () => {
       expect(def(op).errors).toContain(422);
       for (const v of ["------------------------------------", "3fa85f64-5717-0562-b3fc-2c963f66afa6", "not-a-uuid"]) {
         const r = await hit(op, where, name, v);
@@ -584,7 +587,10 @@ describe("K-144 ⑫ 入口が uuid の道の値と問い合わせを確かめる
       await conforms(op, good);
       if (where === "query") {
         const empty = await hit(op, where, name, "");
-        expect(empty.status, `${op} ${name}=（空）`).not.toBe(422);
+        if (NO_EMPTY.has(`${op} ${name}`)) {
+          expect(empty.status, `${op} ${name}=（空）`).toBe(422);
+          expect(fields(await json(empty)), `${op} ${name}=（空）`).toContain(name);
+        } else expect(empty.status, `${op} ${name}=（空）`).not.toBe(422);
         await conforms(op, empty);
       }
     });
@@ -1163,9 +1169,8 @@ describe("K-144 ㉓ 送る量の守り（D-130.1・PM の判断 2026-11-09）：
 
 /** 縮まない（DB の圧縮で小さくならない）n 字の文：漢字（U+4E00〜U+9FFF・NFKC で変わらない）と 4 バイトの字を混ぜる */
 const noisy = (n: number): string => {
-  const b = randomBytes(n * 2);
   let s = "";
-  for (let i = 0; i < n; i++) s += i % 97 === 0 ? "😀" : String.fromCharCode(0x4e00 + (b.readUInt16LE(i * 2) % 0x5200));
+  for (let i = 0; i < n; i++) s += i % 97 === 0 ? "😀" : String.fromCharCode(0x4e00 + randomInt(0x5200));
   return s;
 };
 

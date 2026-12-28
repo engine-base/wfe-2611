@@ -96,8 +96,9 @@ export function parseComponents(yaml) {
     // 必須の欄の無いときの答えを口の振る舞いが持つ形（K-144 ⑱）：zod ではその欄を .optional() のままにする
     if ((m = /^      x-required-by: (\S+)/.exec(l))) { out[name].requiredBy = m[1]; sec = null; continue; }
     if (/^      [\w-]+:/.test(l) && !/^      (properties|required):/.test(l)) { sec = null; continue; }
-    if (sec === "req" && (m = /^      - (\w+)/.exec(l))) { out[name].required.push(m[1]); continue; }
-    if (sec === "props" && (m = /^        (\w+):(?: &(\w+))?$/.exec(l))) { prop = m[1]; propAnchor = m[2] ?? null; out[name].props[prop] = {}; if (propAnchor) anchors[propAnchor] = out[name].props[prop]; continue; }
+    if (sec === "req" && (m = /^      - '?(\w+)'?/.exec(l))) { out[name].required.push(m[1]); continue; }
+    // YAML が引用符で包む鍵（off・on・yes・no など真偽に読める名前）も欄として読む（K-2021 の off）
+    if (sec === "props" && (m = /^        '?(\w+)'?:(?: &(\w+))?$/.exec(l))) { prop = m[1]; propAnchor = m[2] ?? null; out[name].props[prop] = {}; if (propAnchor) anchors[propAnchor] = out[name].props[prop]; continue; }
     if (sec === "props" && (m = /^        (\w+):(?: &(\w+))? \{\}$/.exec(l))) { out[name].props[m[1]] = {}; if (m[2]) anchors[m[2]] = out[name].props[m[1]]; prop = null; continue; } // 形を問わない欄（z.unknown()・K-57）。別名つき（payload: &id324 {}）も落とさない（K-144）
     if (sec === "props" && (m = /^        (\w+): \*(\w+)$/.exec(l))) { out[name].props[m[1]] = anchors[m[2]] ?? {}; prop = null; continue; }
     if (sec === "props" && prop && (m = /^          (type|format): (\S+)/.exec(l))) { out[name].props[prop][m[1]] = m[2]; continue; }

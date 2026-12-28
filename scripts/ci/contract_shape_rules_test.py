@@ -532,6 +532,9 @@ class ContractShapeRulesTest(unittest.TestCase):
     # 契約の口の振る舞い（apps/api/src/hooks と apps/api/src/features）で、入力を `.slice(0, 数)` で黙って切る所は、ここに理由つきで載せたものだけ。
     #   人が自由に書く欄（区画・下書き・記憶の本文と題・会話の名前）は切らない（D-130.1・D-130.4）。載せた所は人が書く欄でない（日付の形・外の理由のログ・Bridge が送る値）
     SLICE_ALLOWED: dict[str, list[tuple[str, str]]] = {
+        # K-2034：アップロードしたファイルの名前から下書きの題名を作る・自分のAI が返した案を欄の長さに合わせる（どちらも人が書く欄でない）
+        "apps/api/src/features/F9/knowledge-upload/done.ts": [("slice(0, TITLE_MAX)", "ファイルの名前（255 字まで）から作る下書きの題名を、題名の欄の長さにそろえる（元の名前は upload.file_name に残る・人が書く欄でない）")],
+        "apps/api/src/features/F9/knowledge-upload/result.ts": [("slice(0, LINE_MAX)", "自分のAI が返した題名と 1 行の説明の案を、欄の長さにそろえる（人が書く欄でない・人は書き終える前に直せる）")],
         # K-1614：探した結果の並び（言葉で当たったチケット＋近いチケット）を、頼まれた件数にそろえる
         "apps/api/src/features/F7/search/tickets.ts": [("words.slice(0, input.limit - near.length)", "DB から取った検索の結果の並びを、頼まれた件数にそろえる（入力でない）")],
         # K-475：保存した条件の一覧（DB から上限 +1 件取った行を、超えたかを見た後に上限の 500 件に戻す・K-351 の credentials/list.ts と同じ形）

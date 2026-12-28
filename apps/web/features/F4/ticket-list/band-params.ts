@@ -7,6 +7,9 @@ import { CF_KEY, cleanCf } from "./custom-fields";
 
 type Extra = Readonly<Record<string, string>>;
 
+/** 一覧の絞り込み「くり返し」の欄（true・false・K-2022）。一覧の口だけが受けるので BAND_KEYS（カレンダー・ガントも送る欄）には入れない */
+export const REPEAT_KEY = "repeat";
+
 /** 帯のマイルストーンの欄（1 つ・uuid・K-1495） */
 export const MILESTONE_KEY = "milestone_id";
 
@@ -57,6 +60,7 @@ function cleanOne(key: string, value: string): string | null {
       return list.length ? list.join(",") : null;
     }
     case "delegated":
+    case REPEAT_KEY:
     case "done":
       return BOOL.has(value) ? value : null;
     // マイルストーンは uuid の 1 つだけ（コンマで 2 つは uuid でない）。口の id は小文字なので小文字にそろえる

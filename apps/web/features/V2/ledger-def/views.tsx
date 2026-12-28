@@ -13,6 +13,7 @@ import { Card, Item, List, Note, Split, Stack, Text } from "@/features/V2/parts"
 import { HeadActs } from "@/features/V2/head-acts";
 import { soon } from "@/features/V2/soon";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
+import { dropProps, gripProps, type GripLive } from "@/features/F9/settings/use-grip-order";
 import { GroupTag, setKey, setName } from "@/features/V2/records/ledgers";
 import { type LedgerSet, type RecordsStage } from "@/features/V2/records/ledgers";
 import "./ledger-def.css";
@@ -58,25 +59,48 @@ export interface LedgerDefActs {
   /** 題の帯の「保存する」「やめる」 */
   onSave: () => void;
   onCancel: () => void;
+  /** ここから下は本体の入れ物（K-2018）が渡す。渡さなければ今までどおり（下絵） */
+  /** 段階のつまみの並べ替え（つかむ・動かす・落とす）。つまみと行の鍵は段階の名前 */
+  onStageMove?: GripLive;
+  /** 書く口の答えを待つ間（「保存する」「やめる」・×・つまみは押せない） */
+  busy?: boolean;
+  /** 最後に読んだ形から変えたか（変えていなければ「保存する」「やめる」は押せない）。渡さなければいつも押せる */
+  dirty?: boolean;
+  /** 選んだ台帳の形を変えられない人（読めるが、×・つまみ・「保存する」は押せない形） */
+  readOnly?: boolean;
+  /** 「マネージャーに頼む」の答えを待つ間 */
+  asking?: boolean;
+}
+
+/** 書けない台帳の押せない形に付ける字 */
+export const READ_ONLY = "この台帳の形を変える権限がありません";
+/** 行の × に渡す物：書けない台帳は押せない形（訳つき）・待つ間は押せない・それ以外は押した時の口 */
+function removeProps(a: LedgerDefActs | undefined, onClick: (() => void) | undefined) {
+  if (a?.readOnly) return { "aria-disabled": true, tabIndex: -1, title: READ_ONLY } as const;
+  return { ...(a?.busy ? { disabled: true } : {}), ...(onClick ? { onClick } : {}) };
 }
 
 const SUB =
   "グループ（部署）ごとの台帳の、段階（カンバンの列）と項目（表の列）を決める所です。台帳ごとに画面は作りません";
 
 /** 段階の並び：1 行ずつ（つまみで並べ替える・色のタグ・名前を変える・消す）。下に「段階を足す」 */
-function Stages({ stages, onRemove }: { stages: readonly RecordsStage[]; onRemove?: (name: string) => void }) {
+function Stages({ stages, acts }: { stages: readonly RecordsStage[]; acts?: LedgerDefActs | undefined }) {
+  const live = acts?.onStageMove;
+  const locked = acts?.readOnly ? READ_ONLY : undefined;
   return (
     <div className="k-v2ld-stages">
       <List label="段階の並び">
         {stages.map((s, i) => (
           <Item
             key={s.name}
+            drop={dropProps(s.name, locked ? undefined : live)}
             lead={
               <Button
                 variant="ghost"
                 size="sm"
                 aria-label={`段階「${s.name}」をつかんで並べ替える`}
                 icon={<GripVertical size={16} />}
+                {...gripProps({ id: s.name, locked }, live)}
               />
             }
             title={<ColorTag color={s.color}>{s.name}</ColorTag>}
@@ -96,7 +120,7 @@ function Stages({ stages, onRemove }: { stages: readonly RecordsStage[]; onRemov
                   size="sm"
                   aria-label={`段階「${s.name}」を消す`}
                   icon={<X size={16} />}
-                  {...(onRemove ? { onClick: () => onRemove(s.name) } : {})}
+                  {...removeProps(acts, acts ? () => acts.onStageRemove(s.name) : undefined)}
                 />
               </Row>
             }
@@ -157,7 +181,7 @@ function StagesByGroup({ sets, currentId }: { sets: readonly LedgerSet[]; curren
   );
 }
 
-const fieldCols = (onRemove?: (id: string) => void): readonly ListColumn<LedgerField>[] => [
+const fieldCols = (acts: LedgerDefActs | undefined): readonly ListColumn<LedgerField>[] => [
   { key: "name", header: "項目", cell: (f) => f.name },
   { key: "type", header: "種類", cell: (f) => f.type },
   {
@@ -181,7 +205,7 @@ const fieldCols = (onRemove?: (id: string) => void): readonly ListColumn<LedgerF
         size="sm"
         aria-label={`追加項目「${f.name}」を消す`}
         icon={<X size={16} />}
-        {...(onRemove ? { onClick: () => onRemove(f.id) } : {})}
+        {...removeProps(acts, acts ? () => acts.onFieldRemove(f.id) : undefined)}
       />
     ),
   },
@@ -197,13 +221,13 @@ const FIELD_GROUPS: readonly ListGroup<LedgerField>[] = [
   },
 ];
 
-function Fields({ fields, onRemove }: { fields: readonly LedgerField[]; onRemove?: (id: string) => void }) {
+function Fields({ fields, acts }: { fields: readonly LedgerField[]; acts?: LedgerDefActs | undefined }) {
   return (
     <ListTable
       className="k-v2lt-roomy"
       label="項目の一覧"
       search={{ label: "項目を探す（名前・種類）", text: (f) => `${f.name} ${f.type}` }}
-      columns={fieldCols(onRemove)}
+      columns={fieldCols(acts)}
       rows={fields}
       rowKey={(f) => f.id}
       groups={FIELD_GROUPS}
@@ -224,7 +248,10 @@ export function LedgerDefView(p: LedgerDefViewProps) {
     return (
       <PageBody labelledBy="ledger-def-title">
         <PageHeader id="ledger-def-title" title="台帳の形" sub={SUB} />
-        <NoAccess acts={[p.onAskManager ?? (() => undefined), p.recordsHref ?? "/records"]} />
+        <NoAccess
+          acts={[p.onAskManager ?? (() => undefined), p.recordsHref ?? "/records"]}
+          {...(p.acts?.asking ? { busy: true } : {})}
+        />
       </PageBody>
     );
   }
@@ -245,6 +272,8 @@ export function LedgerDefView(p: LedgerDefViewProps) {
       </PageBody>
     );
   }
+  /** 「保存する」「やめる」を押せない間：答えを待つ間・変えていない時 */
+  const still = p.acts?.busy === true || p.acts?.dirty === false;
   const body = (
     <Split
       main={
@@ -252,11 +281,11 @@ export function LedgerDefView(p: LedgerDefViewProps) {
           {/* 左の最初の区画：見出しの上の余白を取らない（右の箱と頭をそろえる・ledger-def.css） */}
           <div className="k-v2ld-first">
             <Section title={`${setName(set.group)}の台帳「${cur.name}」の段階`}>
-              <Stages stages={cur.stages} {...(p.acts ? { onRemove: p.acts.onStageRemove } : {})} />
+              <Stages stages={cur.stages} acts={p.acts} />
             </Section>
           </div>
           <Section title="項目">
-            <Fields fields={p.fields} {...(p.acts ? { onRemove: p.acts.onFieldRemove } : {})} />
+            <Fields fields={p.fields} acts={p.acts} />
           </Section>
         </>
       }
@@ -301,12 +330,18 @@ export function LedgerDefView(p: LedgerDefViewProps) {
             <Button variant="outlined" icon={<Plus size={16} />} {...soon("台帳を足す")}>
               台帳を足す
             </Button>
-            <Button variant="ghost" onClick={p.acts?.onCancel}>
+            <Button variant="ghost" onClick={p.acts?.onCancel} disabled={still}>
               やめる
             </Button>
-            <Button icon={<Check size={16} />} onClick={p.acts?.onSave}>
-              保存する
-            </Button>
+            {p.acts?.readOnly ? (
+              <Button icon={<Check size={16} />} aria-disabled tabIndex={-1} title={READ_ONLY}>
+                保存する
+              </Button>
+            ) : (
+              <Button icon={<Check size={16} />} onClick={p.acts?.onSave} disabled={still}>
+                保存する
+              </Button>
+            )}
           </HeadActs>
         }
       />

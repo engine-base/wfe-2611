@@ -10,19 +10,7 @@ import { UPLOAD_PICK, abilityOfRead, abilityWithPending, isSkillPackage, readOfF
 import type { UploadRead, UploadState } from "./upload";
 import { SkillZipError, readSkillZip } from "./skill-zip";
 import type { CatalogRows } from "./use-rows";
-import type { OpsCatalogViewProps } from "./views";
-
-type UploadProps = Pick<
-  OpsCatalogViewProps,
-  | "upload"
-  | "onUpload"
-  | "onUploadPick"
-  | "onUploadTags"
-  | "onUploadHow"
-  | "onUploadRename"
-  | "onUploadSameSave"
-  | "onUploadClose"
->;
+import type { OpsCatalogViewProps, UploadProps } from "./views";
 
 /** 読めた中身の見本：reads＝ファイルの名前（拡張子を除く）ごと・fallback＝ほかの名前の時 */
 export interface UploadSamples {

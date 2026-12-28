@@ -77,11 +77,19 @@ export function PriorityPropValue({ slot, priority, priorities }: PriorityPropPr
 }
 
 /** 属性「期限」の値：炎 → 日付の欄（書けない人は字）→ 過ぎた日数 */
-export function DuePropValue({ slot, due }: { slot: SlotTicket; due: string | null }): ReactNode {
+export function DuePropValue({
+  slot,
+  due,
+  time,
+}: {
+  slot: SlotTicket;
+  due: string | null;
+  time?: string | null | undefined;
+}): ReactNode {
   const over = daysOver(due);
   return (
     <>
-      <F7.DueSlot ticket={slot}>{due ? mmddWeek(due) : ""}</F7.DueSlot>
+      <F7.DueSlot ticket={slot}>{due ? [mmddWeek(due), time].filter(Boolean).join(" ") : ""}</F7.DueSlot>
       {over > 0 ? <span data-over>{`${over} 日過ぎ`}</span> : null}
     </>
   );
@@ -156,6 +164,7 @@ export interface PropsTicket {
   scope_id?: string | null;
   start_on: string | null;
   due_on: string | null;
+  due_time?: string | null;
   priority: string;
 }
 
@@ -179,6 +188,8 @@ export interface DetailPropsProps {
   onReload: () => void;
   /** 差し込み口に渡す値（K-380） */
   slot: SlotTicket;
+  /** 追加項目の行の後に置く行（使うスキル・くり返し・K-2022） */
+  after?: ReactNode;
 }
 
 const groupOf = (scopes: ScopeRow[] | null, id: string | null | undefined): string => {
@@ -198,6 +209,7 @@ export function DetailProps(p: DetailPropsProps) {
       fields={p.fields as unknown as PanelFields}
       onReload={p.onReload}
       className="k-f7-due-anchor"
+      after={p.after}
       slots={{
         stage: p.stageSlot,
         assignee: (
@@ -217,7 +229,7 @@ export function DetailProps(p: DetailPropsProps) {
         approver: p.approver ?? "",
         priority: <PriorityPropValue slot={p.slot} priority={t.priority} priorities={p.priorities} />,
         kind: <KindPropValue slot={p.slot} />,
-        due: <DuePropValue slot={p.slot} due={t.due_on} />,
+        due: <DuePropValue slot={p.slot} due={t.due_on} time={t.due_time} />,
         start: <StartPropValue slot={p.slot} start={t.start_on} />,
         estimate: <F6.EstimateSlot ticket={p.slot}>{""}</F6.EstimateSlot>,
         // 実績時間は詳細の答えに時間（time）があるときだけ行を出す（無ければ行ごと出さない・K1454-UI-002）

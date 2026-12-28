@@ -34,7 +34,7 @@ import { PAGE_ERROR } from "@/components/k/error-of";
 import { call, type CallErr } from "@/lib/api/call";
 import { requestLeave } from "@/lib/leave-guard-state";
 import { DocEditor } from "@/features/F4/doc/editor";
-import { ItemsTable, personOptions } from "@/features/F4/items/items-table";
+import { ItemsTable, personOptions, priorityStateOf } from "@/features/F4/items/items-table";
 import { toLinksPayload } from "@/features/F4/links/create-links-model";
 import {
   checkFields,
@@ -44,7 +44,6 @@ import {
   type FieldValue,
   type PriorityChoice,
 } from "@/features/F4/items/field-values";
-import { priorityStateOf } from "@/features/F4/items/items-table";
 import { useTicketFields, useTicketKinds } from "@/features/F4/items/use-ticket-fields";
 import { useTicketPriorities } from "@/features/F9/settings/use-priorities";
 import { SpecsItem } from "@/features/F4/specs/specs-item";
@@ -90,11 +89,13 @@ import {
   type DraftList,
   type OpenResult,
 } from "./draft";
+import { BASE_DRAFT, draftKey } from "./draft-shape";
 import { DraftsButton } from "./drafts-button";
 import { NotifyPicker } from "./notify-picker";
 import { CreateTalkFrame, type ApplyProposal } from "@/features/F5/room/create-talk-aside";
 import { draftOf, type DraftKey, type DraftNow } from "@/features/F5/room/draft-words";
-import { useDraftTalk } from "@/features/F5/room/use-draft-talk";
+import { askInDraftTalk, useDraftTalk } from "@/features/F5/room/use-draft-talk";
+import { useCreateRepeat } from "@/features/F4/repeat/create-repeat";
 
 export interface KindChoice {
   id: string;
@@ -128,10 +129,6 @@ export interface CreateSeed {
 /** 誤りの欄にキーボードの場所を移す順（画面の上から：題名 → 属性の並びの行の順・K-1460） */
 const FOCUS_ORDER = ["title", "assignee_member_id", "priority_reason", "kind_id", "due_on", "start_on", "scope_id"];
 const SPECS_HEAD_ID = "k-create-specs-head";
-const BASE: DraftBody = { priority: "mid", notify_member_ids: [], fields: {}, specs: [] };
-/** 書きかけかを比べる鍵：空の字・null は無いのと同じ（書いて空に戻したら書きかけでない・K1471-UI-004） */
-const draftKey = (v: DraftBody): string =>
-  JSON.stringify(v, (_k, x: unknown) => (x === "" || x === null ? undefined : x));
 
 interface CreateTicketProps {
   choices: Choices;
@@ -147,7 +144,7 @@ type Opened = { kind: "loading" } | { kind: "ready"; missing: boolean } | { kind
 export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: CreateTicketProps) {
   /** 下書きから開く id（道の ?draft=）。無ければ空から */
   const draftParam = useSearchParams().get("draft");
-  const [d, setD] = useState<DraftBody>(BASE);
+  const [d, setD] = useState<DraftBody>(BASE_DRAFT);
   const [opened, setOpened] = useState<Opened>(draftParam ? { kind: "loading" } : { kind: "ready", missing: false });
   /** 開いたとき（読み終えた後）の中身。今の中身と違えば書きかけ（閉じるで残す・K-1471 が離れるときの確かめに使う） */
   const [base, setBase] = useState<DraftBody | null>(null);
@@ -171,6 +168,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
   const [box, setBox] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState<number | null>(null);
+  const repeat = useCreateRepeat();
   /** 作る口が 413（送る内容が 1MB を超えた・D-130.1）を返したときの答えの文。書いたものは残す */
   const [tooLarge, setTooLarge] = useState<string | null>(null);
   /** 開き終えたか。下書きから開くときは読み終えるまで欄を出さない（読み終えた中身で、先に書いた欄を上書きしない・K-60） */
@@ -219,7 +217,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
     (got: DraftBody | null) => {
       const task = choices.kinds.find((k) => k.name === "タスク") ?? choices.kinds[0];
       const merged: DraftBody = {
-        ...BASE,
+        ...BASE_DRAFT,
         kind_id: task?.id ?? null,
         scope_id: seedScopeOf(choices.scopes, seed?.scope),
         ...(got ?? {}),
@@ -365,6 +363,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
     };
     setErrors(f);
     if (Object.keys(f).length) return focusFirst(f);
+    if (!repeat.check()) return;
     sending.current = true;
     setBusy(true);
     try {
@@ -401,6 +400,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
       });
       if (!r.ok) return fromServer(r);
       const id = String((r.data as { id: string }).id);
+      await repeat.after({ id, number: String((r.data as { number?: string }).number ?? "") });
       // 作る時の会話があれば、このチケットへ移して右のパネルの AI のタブで開く（無ければ今までどおり・K-767・D-153.36）
       const adopted = await talk.adopt(id);
       // 作れたので確かめを外してから移る（開いていた確かめの小窓も閉じる・K1471-UI-022）
@@ -633,6 +633,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
               priorities={prioRows}
               prioritiesState={prioState}
               onRetryPriorities={() => void prios.refetch()}
+              after={repeat.rows}
               slots={{
                 assignee: (
                   <div className="k-f4d-inline">
@@ -770,7 +771,12 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
             <section className="k-detail-specs" aria-labelledby={SPECS_HEAD_ID}>
               <h2 id={SPECS_HEAD_ID}>確認項目</h2>
               <FieldMark applied={applied.checks} now={markKey(nowDraft, "checks")} />
-              <SpecsItem mode="create" lines={d.specs ?? []} onChange={(specs) => set({ specs })} />
+              <SpecsItem
+                mode="create"
+                lines={d.specs ?? []}
+                onChange={(specs) => set({ specs })}
+                onAskAi={(ask) => askInDraftTalk(talk, ask)}
+              />
             </section>
             <div className="k-f4d-links">
               <LinksSlot value={d.links ?? []} onChange={(links) => set({ links })} busy={busy} title={d.title ?? ""} />

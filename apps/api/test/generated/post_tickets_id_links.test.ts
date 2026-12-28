@@ -25,7 +25,7 @@ describe("POST /api/v1/tickets/:id/links", () => {
     expect(readFileSync("apps/api/test/features/F4/ticket-links.test.ts", "utf8")).toContain("K441-API-010");
   });
   it("test_post_tickets_id_links_conflict", () => {
-    // UNWANTED: IF 自分自身とつなごうとしたか、もうつながっているか、派生元が輪になるなら、Kaname は 409 とその理由（E-LNK-001・002・003）を返し、行も証跡も書かない
+    // UNWANTED: IF 自分自身とつなごうとしたか、もうつながっているか、派生元か続くが輪になるなら、Kaname は 409 とその理由（E-LNK-001・002・003）を返し、行も証跡も書かない
     // 本物の試験：apps/api/test/features/F4/ticket-links.test.ts の「K441-API-007」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F4/ticket-links.test.ts", "utf8")).toContain("K441-API-007");
   });

@@ -6,21 +6,28 @@
 import { useState, type ReactNode } from "react";
 import { addFacts, addSteps, addTitle, isAddProposal } from "@/features/F12/ops2/plan-add-shape";
 import { ReturnDialog } from "@/features/F12/ops2/return-dialog";
+import {
+  hasShapeErrors,
+  shapeChanges,
+  shapeErrors,
+  shapeSummary,
+  type PlanShapeForm,
+} from "@/features/F12/ops2/plan-shape";
 import { decideSteps, defaultNotice, impactView, reviewFacts, reviewHead } from "@/features/F12/ops2/plans-shape";
+import { PlanShapeCell, PlanShapeDialog } from "@/features/F12/ops2/views-plan-shape";
 import { PlanEditPage, PlanReviewPage, type PlanEditForm } from "@/features/F12/ops2/views-plans";
 import type { PlanDef } from "@/features/V2/plans-sample";
 import { WRITE_FAILED, usePlanCrumb, type OpsPlansCtx } from "./ctx";
 import {
   DECIDER,
-  LIMIT_LABEL,
   PROPOSER,
   changeProposal,
   decided,
   editErrors,
   formOf,
   impactOf,
-  limitText,
   logRow,
+  shapeNowOfDef,
   trialOf,
   withProposal,
   type EditErrors,
@@ -38,10 +45,12 @@ export interface EditFlowProps {
   d: PlanDef;
   /** 直す案（下書き・差し戻された案）。無ければ新しい案 */
   prev: MockProposal | undefined;
+  /** 最初から小窓「上限と知らせ」を開いておく時の、小窓の値（状態 shape・shape-none の入口） */
+  dialog?: PlanShapeForm | undefined;
 }
 
 /** 変える案を作る：下書きにする（影響が出る）・決める人に回す（案を決める頁へ） */
-export function EditFlow({ ctx, d, prev }: EditFlowProps): ReactNode {
+export function EditFlow({ ctx, d, prev, dialog }: EditFlowProps): ReactNode {
   const [init] = useState(() => formOf(d, prev));
   const [form, setForm] = useState<PlanEditForm>(init.form);
   const [extra, setExtra] = useState<EditExtra>(init.extra);
@@ -49,6 +58,9 @@ export function EditFlow({ ctx, d, prev }: EditFlowProps): ReactNode {
   const [alert, setAlert] = useState<string | null>(null);
   const [dateField, setDateField] = useState<boolean>(init.form.newcomer === "date");
   const [saved, setSaved] = useState<MockProposal | undefined>(prev);
+  // 小窓「上限と知らせ」の下書き（［この形にする］で extra.shape に入る・［やめる］で捨てる）
+  const [draft, setDraft] = useState<PlanShapeForm | null>(dialog ?? null);
+  const [tried, setTried] = useState<boolean>(false);
   // パンくずの終わりは、この頁の題（本体の部品 PlanEditPage の題）と同じ字
   usePlanCrumb(ctx.io, `${form.planName}の値段を変える案`);
 
@@ -84,7 +96,7 @@ export function EditFlow({ ctx, d, prev }: EditFlowProps): ReactNode {
     setForm((f) => ({ ...f, ...patch }));
   };
 
-  return (
+  const page = (
     <PlanEditPage
       form={form}
       onChange={onChange}
@@ -100,13 +112,41 @@ export function EditFlow({ ctx, d, prev }: EditFlowProps): ReactNode {
       extra={
         <PlanEditExtra
           name={extra.name}
-          llmLimit={extra.llmLimit}
-          now={{ name: d.name, llmLimit: d.llmLimit }}
-          errors={{ name: errors.name, llmLimit: errors.llmLimit }}
-          onChange={(patch) => setExtra((x) => ({ ...x, ...patch }))}
-        />
+          now={d.name}
+          error={errors.name}
+          onChange={(name) => setExtra((x) => ({ ...x, name }))}
+        >
+          <PlanShapeCell
+            summary={shapeSummary(extra.shape)}
+            onOpen={() => {
+              setTried(false);
+              setDraft(extra.shape);
+            }}
+          />
+        </PlanEditExtra>
       }
     />
+  );
+  const done = (): void => {
+    if (!draft) return;
+    if (hasShapeErrors(shapeErrors(draft))) return setTried(true);
+    setExtra((x) => ({ ...x, shape: draft }));
+    setDraft(null);
+  };
+  return (
+    <>
+      {page}
+      {draft ? (
+        <PlanShapeDialog
+          form={draft}
+          now={shapeNowOfDef(d)}
+          errors={tried ? shapeErrors(draft) : { rows: {} }}
+          onChange={setDraft}
+          onClose={() => setDraft(null)}
+          onDone={done}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -123,24 +163,9 @@ export interface ReviewFlowProps {
   returning: boolean;
 }
 
-/** 今日足した欄の「変わること」の行（名前・AI の使用量の上限。変えた物だけ） */
-function moreRows(m: MockProposal, d: PlanDef | undefined): (readonly [string, ReactNode])[] {
-  return [
-    ...(m.name !== undefined && d ? [["名前", <FromTo key="name" from={d.name} to={m.name} />] as const] : []),
-    ...(m.llmLimit !== undefined
-      ? [
-          [
-            LIMIT_LABEL,
-            <FromTo
-              key="limit"
-              from={d?.llmLimit === undefined ? "決めていない" : limitText(d.llmLimit)}
-              to={limitText(m.llmLimit)}
-            />,
-          ] as const,
-        ]
-      : []),
-  ];
-}
+/** 足した物の「変わること」の行（名前・人数の上限なし・上限の行・知らせ。案が持つ鍵だけ・本体と同じ関数） */
+const moreRows = (m: MockProposal): (readonly [string, ReactNode])[] =>
+  shapeChanges(m.p).map((c) => [c.label, <FromTo key={c.label} from={c.from} to={c.to} />] as const);
 
 /** 案を決める：決める（プランの並びが替わる）・差し戻す（理由を書く）→ いまのプランへ戻って知らせ */
 export function ReviewFlow({ ctx, m, d, self, locked, returning: startReturning }: ReviewFlowProps): ReactNode {
@@ -203,7 +228,7 @@ export function ReviewFlow({ ctx, m, d, self, locked, returning: startReturning 
         self={self}
         locked={locked}
         {...(added ? { added: addFacts(p) } : {})}
-        moreRows={moreRows(m, d)}
+        moreRows={added ? [] : moreRows(m)}
         proposal={{
           title,
           head: reviewHead(p, self ? PROPOSER.member_id : DECIDER.member_id),

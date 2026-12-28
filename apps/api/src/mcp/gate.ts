@@ -158,7 +158,8 @@ function fieldProblems(
   const errs: string[] = [];
   const props = schema.properties;
   for (const key of schema.required ?? []) {
-    if (args[key] === undefined || args[key] === null) errs.push(`${key}（必須）`);
+    const empty = args[key] === undefined || (args[key] === null && props[key]?.nullable !== true);
+    if (empty) errs.push(`${key}（必須）`);
   }
   for (const [key, v] of Object.entries(args)) {
     const prop = props[key];
@@ -238,6 +239,7 @@ export function normalizeIds(
       else out[key] = id;
     } else if (
       prop.type === "array" &&
+      prop.items?.type !== "object" && // 物の並びは識別子の並びではない（中の識別子は口が確かめる）
       Array.isArray(v) &&
       (UUID_MARK.test(prop.description ?? "") || UUID_MARK.test(prop.items?.description ?? ""))
     ) {

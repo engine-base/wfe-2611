@@ -28,6 +28,8 @@ const titleBox = (page: Page) => page.getByRole("textbox", { name: "題名", exa
 const props = (page: Page) =>
   page.locator("section.k-props").and(page.getByRole("region", { name: "属性", exact: true }));
 const specs = (page: Page) => page.locator("section.k-detail-specs");
+/** 属性の並びの終わりに在る 2 行（使うスキル・くり返し・K-2022。くり返さない間は下の行は無い） */
+const REPEAT_ROWS = ["skill", "repeat"];
 const rowOf = (page: Page, key: string) => props(page).locator(`.k-prop-row[data-prop="${key}"]`);
 const make = (page: Page) => page.locator("header.k-page-head").getByRole("button", { name: "作る", exact: true });
 const top = async (l: Locator): Promise<number> => (await l.first().boundingBox())!.y;
@@ -170,7 +172,7 @@ test("K1900-UI-002 まだ選んでいない欄（マイルストーンの「選�
   expect(inputW, "行の幅より短い").toBeLessThan(rowW! / 2);
 });
 
-test("K1460-UI-004 属性の並びの行：名前は上から 状態・担当者・優先度・種別・期限・開始日・予定時間・節目・グループ・親 の順（K-1454 の詳細と同じ順・承認する人と実績時間は作る画面に無い・グループ 1 つでも行は出る）。最後は会社の項目で、確認項目は属性に無い。行は data-prop の鍵を持ち、名前の列の左端はそろう", async ({
+test("K1460-UI-004 属性の並びの行：名前は上から 状態・担当者・優先度・種別・期限・開始日・予定時間・節目・グループ・親 の順（K-1454 の詳細と同じ順・承認する人と実績時間は作る画面に無い・グループ 1 つでも行は出る）。その後ろは会社の項目、最後は 使うスキル・くり返し（K-2022）で、確認項目は属性に無い。行は data-prop の鍵を持ち、名前の列の左端はそろう", async ({
   page,
 }) => {
   await open(page);
@@ -185,8 +187,8 @@ test("K1460-UI-004 属性の並びの行：名前は上から 状態・担当者
     .evaluateAll((els) => els.map((e) => e.getAttribute("data-prop") ?? ""));
   const core = ["stage", "assignee", "priority", "kind", "due", "start", "estimate", "milestone", "group", "parent"];
   expect(keys.filter((k) => core.includes(k))).toEqual(core);
-  // 会社の項目は K1460-UI-013（この準備では 0 件なので親が最後）
-  expect(keys.indexOf("parent")).toBe(keys.length - 1);
+  // 会社の項目は K1460-UI-013（この準備では 0 件なので、親のすぐ後ろが K-2022 の 2 行）
+  expect(keys.slice(keys.indexOf("parent") + 1)).toEqual(REPEAT_ROWS);
   const xs = await props(page)
     .locator(".k-prop-name")
     .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
@@ -381,7 +383,7 @@ test("K1460-UI-012 種別を属性の並びで変える：本文のひな形の�
   expect(await top(note)).toBeLessThan((await top(bodyBox(page))) + 1);
 });
 
-test('K1460-UI-013 会社の項目（種別の項目が 3 つ：支払期日・PJコード・請求額）：属性の並びの行（.k-prop-row[data-prop="field:<id>"]）として親の後ろにマスタの順で出る。必須の 2 つ（支払期日・PJコード）は data-required、請求額は付かない。属性の中に前の表の行（.k-f4d-pair）は無い', async ({
+test('K1460-UI-013 会社の項目（種別の項目が 3 つ：支払期日・PJコード・請求額）：属性の並びの行（.k-prop-row[data-prop="field:<id>"]）として親の後ろ・使うスキルの前にマスタの順で出る。必須の 2 つ（支払期日・PJコード）は data-required、請求額は付かない。属性の中に前の表の行（.k-f4d-pair）は無い', async ({
   page,
 }) => {
   await mockCreate(page, { masters: { [TASK]: [...MASTER_3] } });
@@ -390,7 +392,9 @@ test('K1460-UI-013 会社の項目（種別の項目が 3 つ：支払期日・P
   const keys = await props(page)
     .locator(".k-prop-row")
     .evaluateAll((els) => els.map((e) => e.getAttribute("data-prop") ?? ""));
-  const fields = keys.slice(keys.indexOf("parent") + 1);
+  const after = keys.slice(keys.indexOf("parent") + 1);
+  expect(after.slice(-REPEAT_ROWS.length)).toEqual(REPEAT_ROWS);
+  const fields = after.slice(0, -REPEAT_ROWS.length);
   expect(fields).toHaveLength(3);
   expect(
     fields.every((k) => /^field:.+/.test(k)),

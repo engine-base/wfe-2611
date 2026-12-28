@@ -123,9 +123,9 @@ export async function codeOnScreen(page: Page): Promise<string> {
  *  行は小窓の外に見える */
 export const pcRow = (page: Page, label: string): Locator =>
   page.locator('section[aria-labelledby="pc-list-title"] .k-pc-row').filter({ hasText: label });
-/** 行の札（「いつも使う」の押せない札 .k-pc-pill-off を除く 1 つ）。v1.0.5 の作り替え（K-1510・K-1512）からは、知らせが届いただけでは
+/** 行の札（「いつも使う」の札 [data-always-use]（K-1959）を除く 1 つ）。v1.0.5 の作り替え（K-1510・K-1512）からは、知らせが届いただけでは
  *  「確かめています」で、Bridge が 1 往復の確かめ（probe）に答えて ready になってから「使える」（usable.ts の PILL）。usable の無い古い口は「つながっている」 */
-export const pcPill = (row: Locator): Locator => row.locator(".k-pc-pill:not(.k-pc-pill-off)");
+export const pcPill = (row: Locator): Locator => row.locator(".k-pc-pill:not([data-always-use])");
 /** 【前の名前・新しく使わない】一覧の読み上げの 1 行「使えます：<PC の名前>・Bridge <版>」（pc-cards.tsx の usable が ready の行だけ）。
  *  前の「つながっています」は usable の無い古い口だけの字なので、今の口では当たらない。ほかの葉の試験が pcRow・pcPill に寄せるまで名前を残す */
 export const liveOn = (page: Page): Locator =>

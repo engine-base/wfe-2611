@@ -1,5 +1,5 @@
 "use client";
-// v1.0.5：段 13 の下絵（配るもの › プラン）に足す札「Claude から使う」の状態（oq-plan-mcp-*・持ち主 K-1518）。
+// v1.0.5：段 13 の下絵（プラン）に足す札「Claude から使う」の状態（oq-plan-mcp-*・持ち主 K-1518）。
 //   外枠は render.tsx の Ops（OpsShell）と道しるべ PLANS をそのまま使い、ここは中身と道しるべの最後の字だけを返す。
 //   中身は本番の部品（features/F12/ops-plan-mcp/plan-mcp-views の PlanMcpPage・McpSaveConfirm と features/F12/ops2/views-plans の PlanLogPage）で描く。
 //   下絵の中で押して試せるよう、表だけを小さな包み（useState と toggleCell・revertGrid）で持つ（口は呼ばない）
@@ -40,7 +40,7 @@ import {
 } from "./plan-mcp-v105-data";
 
 export interface V105State {
-  /** 道しるべの最後の字（配るもの › プラン › <これ>） */
+  /** 道しるべの最後の字（プラン › <これ>） */
   crumb: string;
   body: ReactNode;
 }

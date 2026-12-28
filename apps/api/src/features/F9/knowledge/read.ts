@@ -1,7 +1,7 @@
 // ページを読む口（K-677・契約の口 getKnowledgePage・GET /api/v1/knowledge_pages/:id）。読むだけ（DB に書かない・お知らせも AI も呼ばない）。
 //   見られないページ（app.kpage_visible が偽・消した・state が draft／published でない・別の会社・無い id）は 404（体は error と code だけ）。
-//   答えは土台 3.1 の 15 鍵。帯の操作・頼みの帯・上げる先・共有された側の帯は page-parts/（後ろの葉が中身を差し替える）。
-//   取引は 1 つ（withTenant）・文は 4〜6（ページ・版・部品）。ログに題名・本文を出さない
+//   答えは土台 3.1 の 15 鍵（アップロードで作った下書きは upload を足して 16・K-2034）。帯の操作・頼みの帯・上げる先・共有された側の帯は page-parts/（後ろの葉が中身を差し替える）。
+//   取引は 1 つ（withTenant）・文は 4〜7（ページ・版・部品・下書きはアップロードの状態）。ログに題名・本文を出さない
 import type pg from "pg";
 import { withTenant, type TenantContext } from "@kaname/db/context";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
@@ -36,6 +36,9 @@ const VERSIONS_SQL = `select pub.body as pub_body, char_length(coalesce(pub.body
                         and v.author_member_id = app.user_id()
                       order by v.version desc limit 1) dr on true`;
 
+/** ③ 下書きのとき：アップロードした名前と、読んだ状態 */
+const UPLOAD_SQL = "select app.knowledge_upload_view($1) as v";
+
 type Row = PageRow & { shelf_kind: ShelfKind; shelf_name: string; folders: string[]; writable: boolean };
 interface Body {
   readonly doc: unknown;
@@ -64,6 +67,8 @@ async function load(appPool: pg.Pool, ctx: TenantContext, id: string): Promise<R
       writable: row.writable === true,
     });
     const published = row.state === "published";
+    // アップロードで作った自分の下書きの間だけ、鍵 upload を足す（K-2034。ほかのページでは鍵ごと無い）
+    const upload = published ? null : (await cl.query<{ v: unknown }>(UPLOAD_SQL, [id])).rows[0]?.v;
     const tooLong = published && !row.is_must && Number(v.pub_len ?? 0) > KNOWLEDGE_MUST_TEXT_MAX;
     return {
       id: row.id,
@@ -88,6 +93,7 @@ async function load(appPool: pg.Pool, ctx: TenantContext, id: string): Promise<R
       shared_from: parts.shared_from,
       raise_to: parts.raise_to,
       foot: parts.foot,
+      ...(upload ? { upload } : {}),
     };
   });
 }

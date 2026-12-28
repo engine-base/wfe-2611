@@ -29,7 +29,7 @@ export function limitReasonText(c: LimitChange): string {
 }
 
 /** 記録の「何をした」の字（運営の記録の行と、この画面の履歴で同じ言い方） */
-export function limitChangeText(c: LimitChange): string {
+export function limitChangeText(c: Pick<LimitChange, "from" | "to" | "reset">): string {
   return c.reset
     ? `AI の使用量の上限をプランの値に戻した（${c.from} 万 → ${c.to} 万）`
     : `AI の使用量の上限を変えた（${c.from} 万 → ${c.to} 万）`;

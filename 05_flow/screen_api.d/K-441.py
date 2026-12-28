@@ -1,6 +1,6 @@
 # K-441 つながりの口（listTicketLinks・createTicketLink・deleteTicketLink）
-# つながりは関連（向きなし・行は 1 つ）と派生元（from＝派生した側・to＝元）の 2 つだけ（D-125.50・D-128.80・D-150.16）。
-#   足す入力は other_ticket_id（uuid・相手）と kind（related か derived_from）の 2 欄だけ（strict）。道の :id が足す側
+# つながりは関連（向きなし・行は 1 つ）・派生元（from＝派生した側・to＝元）・続く（from＝あとに続く方・to＝先にやる方・K-1967）の 3 つ。
+#   足す入力は other_ticket_id（uuid・相手）と kind（related・derived_from・follows）の 2 欄だけ（strict）。道の :id が足す側
 #   答えは表の写し（TicketLinks）でなく、番号・題名・段・グループの形（片方が見えないときは番号だけ・D-128.115）
 INPUTS = {
     "createTicketLink": ("TicketLinkInput", {"other_ticket_id": "uuid", "kind": "string"}),
@@ -13,17 +13,17 @@ RESPONSES = {
     "deleteTicketLink": ("TicketLinkDeleted", {"id": "uuid"}),
 }
 
-# apps/api/src/features/F4/ticket-links/hooks.ts（両方の欄が無ければ 422・kind は 2 つだけ）
+# apps/api/src/features/F4/ticket-links/hooks.ts（両方の欄が無ければ 422・kind は決めた 3 つだけ）
 REQUIRED_INPUTS = {
     "createTicketLink": ["other_ticket_id", "kind"],
 }
 VALUE_RANGES = {
-    "createTicketLink": {"kind": {"enum": ["related", "derived_from"]}},
+    "createTicketLink": {"kind": {"enum": ["related", "derived_from", "follows"]}},
 }
 
 # 一覧は 1 つのチケットのつながりが少ない（多くても数十）ので全部を返す（上限 200 行）。子のチケット（meta.children）も同じ答えで返す（K-452 が使う）
 LIST_DETAILS = {
-    "listTicketLinks": {"sort": False, "desc": "取得（ticket_links）— チケットのつながり（関連・派生元）を見る。片方が見えないときは番号だけ。子チケットは meta.children", "meta": "{ limit, children }"},
+    "listTicketLinks": {"sort": False, "desc": "取得（ticket_links）— チケットのつながり（関連・派生元・続く）を見る。片方が見えないときは番号だけ。子チケットは meta.children", "meta": "{ limit, children }"},
 }
 META = {
     "listTicketLinks": {"children": "array"},
@@ -56,10 +56,10 @@ ERRORS_4XX = {
          "trigger": "相手のチケットが無い・消した・別の会社・自分に見えない（口の答え・在るかを漏らさない）",
          "ears_form": "UNWANTED: IF 相手のチケットが見えないなら、Kaname は 404 と E-PAGE-001 を返し、行も証跡も書かない"},
         {"status": 409, "code": "E-LNK-001", "body": {"error": "conflict", "code": "E-LNK-001"}, "errors": ["E-LNK-001", "E-LNK-002", "E-LNK-003"],
-         "trigger": "同じチケットとつなごうとした（E-LNK-001）・もうつながっている（同じ向き・関連の逆向きを含む・E-LNK-002）・派生元が輪になる（E-LNK-003）",
-         "ears_form": "UNWANTED: IF 自分自身とつなごうとしたか、もうつながっているか、派生元が輪になるなら、Kaname は 409 とその理由（E-LNK-001・002・003）を返し、行も証跡も書かない"},
+         "trigger": "同じチケットとつなごうとした（E-LNK-001）・もうつながっている（同じ向き・関連の逆向きを含む・E-LNK-002）・派生元か続くが輪になる（E-LNK-003）",
+         "ears_form": "UNWANTED: IF 自分自身とつなごうとしたか、もうつながっているか、派生元か続くが輪になるなら、Kaname は 409 とその理由（E-LNK-001・002・003）を返し、行も証跡も書かない"},
         {"status": 422, "code": "VALIDATION_ERROR", "body": {"error": "validation_failed", "details": []}, "errors": [],
-         "trigger": "other_ticket_id が uuid でない・無い／kind が related・derived_from でない・無い／本文に知らない欄",
+         "trigger": "other_ticket_id が uuid でない・無い／kind が related・derived_from・follows でない・無い／本文に知らない欄",
          "ears_form": "UNWANTED: IF 入力が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、行も証跡も書かない"},
         {"status": 503, "code": "E-PAGE-003", "body": {"error": "dependency", "code": "E-PAGE-003"}, "errors": ["E-PAGE-003"],
          "trigger": "つながりと証跡を書く DB が落ちた・DB の関数が知らない言葉を返した",

@@ -142,7 +142,10 @@ describe("DB の守り", () => {
     expect(await s.n("select count(*) n from ticket_priorities where tenant_id = $1", [w.tenantId])).toBe(3);
     expect(
       await s.n(
-        "select count(*) n from tenants t where not exists (select 1 from ticket_priorities p where p.tenant_id = t.id and p.key = 'mid')",
+        // 退会で中身を消し終えた会社は行だけが残り、段は無いのが正しい（account_events の close が erased）
+        `select count(*) n from tenants t
+          where not exists (select 1 from ticket_priorities p where p.tenant_id = t.id and p.key = 'mid')
+            and not exists (select 1 from account_events e where e.tenant_id = t.id and e.kind_id = 'close' and e.status_id = 'erased')`,
       ),
     ).toBe(0);
   });

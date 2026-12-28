@@ -1,8 +1,9 @@
-// K-2016「運営のプランの頁（/ops/skills/plans と中の 4 頁）を 配るもの の外に出す」の画面の試験（実 Chrome・実装より先に積む）。
+// K-2016「運営のプランの頁（/ops/plans と中の 4 頁）を 配るもの の外に出す」の画面の試験（実 Chrome・実装より先に積む）。
 //   正の絵：下絵 /dev/mock/v2/v2-ops-plans（features/V2/ops-plans）。本体の頁と下絵の違いのうち、今ある口のままで直せる 2 つを見る：
 //     ① 頁の頭の「配るものの中：操作・ひな形・プラン」を、プランの 5 頁では出さない ② いまの場所は「プラン」・中の頁は「プラン › その頁の題」。
-//   口が要る 3 つ（おすすめにする・名前を変える欄・AI の使用量の上限）は、口ができるまで本体に出さない（K2016-UI-015 が今の形を固める）。
+//   おすすめ・名前を変える欄は K-2029 が本体に入れた（k2029 の試験が見る）。K2016-UI-015 は印の鍵が無い答えの形を固める。
 //   口は網の手前で差し替える（ops-mock.ts → ops-plans-mock.ts → ops-plan-mcp-mock.ts → ops-templates-mock.ts）。今は ops-plans-mock.ts の NOW に止める。
+//   K-2030（2026-12-28 の決め）：道を /ops/skills/plans から /ops/plans に替え、UI-012 を「配るものの中は 操作・ひな形 の 2 つ（プランの行き先は無い）」に替えた（11_tickets/K-2030.md「前からの試験を替えた所」）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。行 ID は 11_tickets/K-2016.md の表と 1 対 1
 import { expect, test, type Page } from "@playwright/test";
 import { overflowX } from "./f12-mock-kit";
@@ -13,7 +14,7 @@ import { mockTemplates } from "./ops-templates-mock";
 import { uid } from "./ops-answers";
 import { expectArrived } from "../_lib/arrive";
 
-const PATH = "/ops/skills/plans";
+const PATH = "/ops/plans";
 const NEW_TEAM = `${PATH}/new?plan=team`;
 const ONE = `${PATH}/proposals/${PROPOSAL_ID}`;
 const HISTORY = `${PATH}/history`;
@@ -95,7 +96,7 @@ const draft = (o: Record<string, unknown> = {}) =>
   proposalOf({ state: "draft", can_edit: true, can_decide: false, submitted_at: null, ...o });
 
 test.describe("K-2016 運営のプランの頁を 配るもの の外に出す", () => {
-  test("K2016-UI-001 いまのプラン（/ops/skills/plans）：題「プラン」・いまの場所は「プラン」の 1 つ（押せる親は無い）・頁の頭に「配るものの中」が無い・札「プランの見方」の 4 つと 3 つの箱は今のまま", async ({
+  test("K2016-UI-001 いまのプラン（/ops/plans）：題「プラン」・いまの場所は「プラン」の 1 つ（押せる親は無い）・頁の頭に「配るものの中」が無い・札「プランの見方」の 4 つと 3 つの箱は今のまま", async ({
     page,
     baseURL,
   }) => {
@@ -111,7 +112,7 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expect(page.locator(".k-oq-plans .k-op-card")).toHaveCount(3);
   });
 
-  test("K2016-UI-002 記録（/ops/skills/plans/history）：題「プランの記録」・いまの場所は「プラン › プランの記録」（「プラン」は /ops/skills/plans への行き先・終わりに今の印）・「配るものの中」が無い", async ({
+  test("K2016-UI-002 記録（/ops/plans/history）：題「プランの記録」・いまの場所は「プラン › プランの記録」（「プラン」は /ops/plans への行き先・終わりに今の印）・「配るものの中」が無い", async ({
     page,
     baseURL,
   }) => {
@@ -122,7 +123,7 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expectInner(page, T_LOG);
   });
 
-  test("K2016-UI-003 新しい案を作る（/ops/skills/plans/new?plan=team）：題「チームの値段を変える案」・いまの場所は「プラン › チームの値段を変える案」・「配るものの中」が無い", async ({
+  test("K2016-UI-003 新しい案を作る（/ops/plans/new?plan=team）：題「チームの値段を変える案」・いまの場所は「プラン › チームの値段を変える案」・「配るものの中」が無い", async ({
     page,
     baseURL,
   }) => {
@@ -136,7 +137,7 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expectInner(page, T_EDIT);
   });
 
-  test("K2016-UI-004 決める人を待っている案（/ops/skills/plans/proposals/<id>）：題「チーム v1 → v2 の案」・いまの場所は「プラン › チーム v1 → v2 の案」。決めた案・自分の案（押せない形）も同じ", async ({
+  test("K2016-UI-004 決める人を待っている案（/ops/plans/proposals/<id>）：題「チーム v1 → v2 の案」・いまの場所は「プラン › チーム v1 → v2 の案」。決めた案・自分の案（押せない形）も同じ", async ({
     page,
     baseURL,
   }) => {
@@ -180,7 +181,7 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expectInner(page, T_ADD);
   });
 
-  test("K2016-UI-007 Claude から使う（/ops/skills/plans/mcp）：題「Claude から使える物」・いまの場所は「プラン › Claude から使える物」・「配るものの中」が無い。変えて確かめの小窓（題「Claude から使える物を変える」）に進んでも、いまの場所は同じ", async ({
+  test("K2016-UI-007 Claude から使う（/ops/plans/mcp）：題「Claude から使える物」・いまの場所は「プラン › Claude から使える物」・「配るものの中」が無い。変えて確かめの小窓（題「Claude から使える物を変える」）に進んでも、いまの場所は同じ", async ({
     page,
     baseURL,
   }) => {
@@ -199,14 +200,14 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expect(subnav(page)).toHaveCount(0);
   });
 
-  test("K2016-UI-008 いまの場所の「プラン」を押す：記録の頁から /ops/skills/plans へ移り、いまの場所は「プラン」だけになる。Claude から使う頁で変えたままなら共通の確かめ「この頁から移りますか」が出て、戻ると頁のまま・移るで /ops/skills/plans", async ({
+  test("K2016-UI-008 いまの場所の「プラン」を押す：記録の頁から /ops/plans へ移り、いまの場所は「プラン」だけになる。Claude から使う頁で変えたままなら共通の確かめ「この頁から移りますか」が出て、戻ると頁のまま・移るで /ops/plans", async ({
     page,
     baseURL,
   }) => {
     await open(page, baseURL, HISTORY);
     await expectInner(page, T_LOG);
     await crumbNav(page).getByRole("link", { name: "プラン", exact: true }).click();
-    await expectArrived(page, /\/ops\/skills\/plans$/);
+    await expectArrived(page, /\/ops\/plans$/);
     await expect(h1(page)).toHaveText("プラン");
     await expect(crumbs(page)).toHaveText(["プラン"]);
 
@@ -217,11 +218,11 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     const leave = page.getByRole("alertdialog").filter({ hasText: "この頁から移りますか" });
     await expect(leave).toBeVisible();
     await leave.getByRole("button", { name: "戻って書き続ける", exact: true }).click();
-    await expectArrived(page, /\/ops\/skills\/plans\/mcp$/);
+    await expectArrived(page, /\/ops\/plans\/mcp$/);
     await expect(crumbs(page)).toHaveText(["プラン", T_MCP]);
     await crumbNav(page).getByRole("link", { name: "プラン", exact: true }).click();
     await leave.getByRole("button", { name: "移る（書いた内容を捨てる）", exact: true }).click();
-    await expectArrived(page, /\/ops\/skills\/plans$/);
+    await expectArrived(page, /\/ops\/plans$/);
     await expect(crumbs(page)).toHaveText(["プラン"]);
   });
 
@@ -232,22 +233,22 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await open(page, baseURL);
     await expect(crumbs(page)).toHaveText(["プラン"]);
     await chips(page).getByRole("button", { name: "記録", exact: true }).click();
-    await expectArrived(page, /\/ops\/skills\/plans\/history$/);
+    await expectArrived(page, /\/ops\/plans\/history$/);
     await expect(crumbs(page)).toHaveText(["プラン", T_LOG]);
     await chips(page).getByRole("button", { name: "いまのプラン", exact: true }).click();
-    await expectArrived(page, /\/ops\/skills\/plans$/);
+    await expectArrived(page, /\/ops\/plans$/);
     await expect(crumbs(page)).toHaveText(["プラン"]);
     await chips(page).getByRole("button", { name: "Claude から使う", exact: true }).click();
-    await expectArrived(page, /\/ops\/skills\/plans\/mcp$/);
+    await expectArrived(page, /\/ops\/plans\/mcp$/);
     await expect(crumbs(page)).toHaveText(["プラン", T_MCP]);
     await page.goBack();
-    await expectArrived(page, /\/ops\/skills\/plans$/);
+    await expectArrived(page, /\/ops\/plans$/);
     await expect(crumbs(page)).toHaveText(["プラン"]);
     // 札「変える案」で、開いている案の頁へ（チームの待っている案）
     await chips(page)
       .getByRole("button", { name: /^変える案/ })
       .click();
-    await expectArrived(page, new RegExp(`/ops/skills/plans/proposals/${PROPOSAL_ID}$`));
+    await expectArrived(page, new RegExp(`/ops/plans/proposals/${PROPOSAL_ID}$`));
     await expect(crumbs(page)).toHaveText(["プラン", T_REVIEW]);
   });
 
@@ -318,26 +319,21 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expect(subnav(page)).toHaveCount(0);
   });
 
-  test("K2016-UI-012 ひな形・操作の頁（/ops/skills/templates・/ops/skills/operations）：「配るものの中」は今のまま 操作・ひな形・プラン の 3 つで、行き先は本番の道・今の頁に今の印。「プラン」を押すと /ops/skills/plans へ移り、移った先には「配るものの中」が無い", async ({
+  test("K2016-UI-012 ひな形・操作の頁（/ops/skills/templates・/ops/skills/operations）：「配るものの中」は 操作・ひな形 の 2 つで、行き先は本番の道・今の頁に今の印。「プラン」の行き先は無い（K-2030：プランは左のメニューの独立した行）", async ({
     page,
     baseURL,
   }) => {
     await open(page, baseURL, TPL, undefined, ["distribute"]);
     const link = (n: string) => subnav(page).getByRole("link").filter({ hasText: n });
-    await expect(subnav(page).getByRole("link")).toHaveCount(3);
+    await expect(subnav(page).getByRole("link")).toHaveCount(2);
     await expect(link("操作")).toHaveAttribute("href", OPS);
     await expect(link("ひな形")).toHaveAttribute("href", TPL);
-    await expect(link("プラン")).toHaveAttribute("href", PATH);
+    await expect(link("プラン")).toHaveCount(0);
     await expect(link("ひな形")).toHaveAttribute("aria-current", "page");
     await page.goto(`${local(baseURL)}${OPS}`);
-    await expect(subnav(page).getByRole("link")).toHaveCount(3);
+    await expect(subnav(page).getByRole("link")).toHaveCount(2);
     await expect(link("操作")).toHaveAttribute("aria-current", "page");
-    await expect(link("プラン")).toHaveAttribute("href", PATH);
-    await link("プラン").click();
-    await expectArrived(page, /\/ops\/skills\/plans$/);
-    await expect(h1(page)).toHaveText("プラン");
-    await expect(subnav(page)).toHaveCount(0);
-    await expect(crumbs(page)).toHaveText(["プラン"]);
+    await expect(link("プラン")).toHaveCount(0);
   });
 
   test("K2016-UI-013 幅：プランの 5 頁が 320・375・768・1024・1440 で横のはみ出し 0 以下。767 以下ではいまの場所は出ず（外枠の今の決まり）題だけが見え、768 以上では「プラン › 題」が見える。どの幅でも「配るものの中」が無い", async ({
@@ -398,7 +394,7 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     }
   });
 
-  test("K2016-UI-015 口ができるまで本体に出さない物：いまのプランに札「おすすめ」と［…をおすすめにする］が無い・案を作る頁に欄「名前」（plan_name）と「AI の使用量の上限」（llm_limit）が無い・決める頁の「変わること」に行「名前」「AI の使用量の上限（月）」が無い。下書きにすると、口に送る体の鍵は今の 8 つの内だけ", async ({
+  test("K2016-UI-015 答えに印の鍵が無い時：いまのプランに札「おすすめ」と［…をおすすめにする］が無い・名前を変えない案の「変わること」に行「名前」が無い。案を作る頁に欄「名前」（plan_name）は 1 つ（K-2029）・「AI の使用量の上限」（llm_limit）の欄は無い。値段だけ変えて下書きにすると、口に送る体の鍵は今の 8 つの内だけ", async ({
     page,
     baseURL,
   }) => {
@@ -414,7 +410,7 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
 
     await page.goto(`${local(baseURL)}${NEW_TEAM}`);
     await expect(h1(page)).toHaveText(T_EDIT);
-    await expect(page.locator('[name="plan_name"]')).toHaveCount(0);
+    await expect(page.locator('[name="plan_name"]')).toHaveCount(1);
     await expect(page.locator('[name="llm_limit"]')).toHaveCount(0);
     await expect(page.locator('[name="price"]')).toHaveCount(1);
     await page.locator('[name="price"]').fill("18000");
@@ -474,7 +470,7 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     await expectInner(page, T_LOG);
   });
 
-  test("K2016-UI-018 できることを 1 つも持たない運営の人が /ops/skills/plans を直に開く：頁は出て、題「プラン」・いまの場所「プラン」・「配るものの中」が無い", async ({
+  test("K2016-UI-018 できることを 1 つも持たない運営の人が /ops/plans を直に開く：頁は出て、題「プラン」・いまの場所「プラン」・「配るものの中」が無い", async ({
     page,
     baseURL,
   }) => {

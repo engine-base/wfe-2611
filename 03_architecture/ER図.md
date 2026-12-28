@@ -90,11 +90,20 @@ erDiagram
 
 | テーブル | 主な列 | 備考 |
 |---|---|---|
-| `ledger_definitions` | `<versioned>` / `kind_id` / `name` / `json_schema jsonb` | `kind` = funnel / transaction ← **E4** |
-| `ledger_fields` | `<common>` / `definition_id` / `key` / `label` / `data_type_id` / `required` / `options_master_id` / `order_no` / **`is_filterable`** / `is_sortable` | `is_filterable=true` の項目に**式インデックスを自動生成** |
-| `ledger_stages` | `<common>` / `definition_id` / `key` / `label` / `order_no` / `rules jsonb` | `rules` ← **E18**（値域・状態遷移・しきい値・期限） |
-| `ledger_views` | `<scoped>` / `definition_id` / `kind_id` / `filters jsonb` / `sorts jsonb` / `columns jsonb` | `kind` = list / kanban / calendar / chart ← **E17** |
-| **`ledger_records`** | `<scoped>` / `definition_id` / **`stage_id`** / **`amount numeric(18,4)`** / **`occurred_on date`** / **`assignee_id`** / **`goal_id`（任意）** / **`measure_id`（任意）** / `data jsonb` | **太字＝固定列**（目標の集計に使う）。それ以外は `data` |
+| `ledger_definitions` | `<versioned>` / `kind_id` / `name` / `json_schema jsonb` / `summary jsonb`（台帳の上に出す要約の形・K-2018）| `kind` = funnel / transaction ← **E4**。同じ会社・同じ scope に同じ名前の消していない台帳は 1 つ（一意の索引 `ledger_definitions_scope_name_uq`・K-2018）。scope が会社の根＝会社の全部で使う台帳。`json_schema` は自分のAI が読む写し（表の行が正） |
+| `ledger_fields` | `<common>` / `definition_id` / `key` / `label` / `data_type_id`（→ `ledger_field_types`）/ `required` / `options_master_id` / `options jsonb`（選び肢の字の並び・K-2018）/ `role_id`（→ `ledger_field_roles`・K-2018）/ `order_no` / **`is_filterable`** / `is_sortable` | `is_filterable=true` の項目に**式インデックスを自動生成**。`key` は 1 件の `data` の鍵（足した後は変わらない） |
+| **`ledger_field_types`** | `key`（主キー）/ `label` / `has_options` / `position` | **★新設（K-2018・D-200.8）。**項目の種類の表（会社の境を持たない・最初の行は text・money・percent・select・member・date・link）。行を足せば種類が増える。読むのは app の関数だけ |
+| **`ledger_field_roles`** | `key`（主キー）/ `label` / `type_key`（→ `ledger_field_types`）/ `position` | **★新設（K-2018・D-200.8）。**項目の役の印の表（最初の行は title・sub・amount・owner）。種類が合う項目にだけ付く。読むのは app の関数だけ |
+| **`ledger_limits`** | `id` / `tenant_id`（null＝全体の既定）/ `key` / `value` | **★新設（K-2018・D-200.8）。**台帳の数の上限（ledgers・stages・fields・options・name_chars・option_chars・summary_parts）。会社の行が在ればその値・無ければ全体の既定。書くのは運営（migration と DB）だけ |
+| **`ledger_field_fills`** | `id` / `tenant_id` / `definition_id` / `field_id` / `member_id`（頼んだ人）/ `status_id`（waiting ／ done）/ `total` / `filled` / `created_at` / `updated_at` / `finished_at` / `deleted_at` | **★新設（K-2018・D-200.8）。**足した項目を過去の 1 件まで埋める頼み。保存した人の自分のAI が値を届ける。書くのは app の関数だけ |
+| **`member_skill_uses`** | `id` / `tenant_id` / `member_id` / `distribution_id` / `in_use` / `created_at` / `updated_at` / `created_by` / `updated_by` | **★新設（K-2021・D-200.9）。**1 人ずつの「自分のAI でスキルを使う」。会社・人・スキルで 1 行。読めるのは自分の行だけ・書くのは app の関数だけ |
+| **`member_skill_runs`** | `id` / `tenant_id` / `member_id` / `distribution_id` / `ticket_id` / `note` / `used_at` / `created_at` / `created_by` | **★新設（K-2021・D-200.9）。**自分のAI がスキルをチケットに使った記録（足すだけ）。読めるのは自分の行だけ・書くのは app の関数だけ |
+| `ledger_stages` | `<common>` / `definition_id` / `key` / `label` / `color_key`（→ `app.color_keys`・K-2018）/ `is_done`（終わりの段階・K-2018）/ `order_no` / `rules jsonb` | `rules` ← **E18**（値域・状態遷移・しきい値・期限） |
+| `ledger_views` | `<scoped>` / `definition_id` / `kind_id` / `filters jsonb` / `sorts jsonb` / `columns jsonb` / `order_no`（見え方の並び・K-2018）| `kind` = list / kanban / calendar / chart ← **E17** |
+| **`ledger_records`** | `<scoped>` / `definition_id` / **`stage_id`** / **`amount numeric(18,4)`** / **`occurred_on date`** / **`assignee_id`** / **`goal_id`（任意）** / **`measure_id`（任意）** / `data jsonb` / `title` / `seq_no`（台帳ごとの連番・消した行の番号も使い回さない）/ `body` / `stage_entered_at` / `version` | **太字＝固定列**（目標の集計に使う）。それ以外は `data`（鍵は `ledger_fields.key`）。**K-2019・D-200.11 で名前・番号・本文・段階に入った時刻・版を足した** |
+| **`ledger_record_tickets`** | `id` / `tenant_id` / `record_id` / `ticket_id` / `kind`（child ／ related）/ `created_at` / `updated_at` / `created_by` / `updated_by` / `deleted_at` | **★新設（K-2019・D-200.11）。**台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数だけ |
+| **`ledger_record_guest_shares`** | `id` / `tenant_id` / `record_id` / `guest_group_id` / `field_ids uuid[]`（見せる項目）/ `shared_by` / `created_at` / `updated_at` / `created_by` / `updated_by` / `deleted_at` | **★新設（K-2019・D-200.11）。**台帳の 1 件を渡した取引先のグループ。書くのは app の関数だけ |
+| **`ledger_ai_tasks`** | `id` / `tenant_id` / `definition_id` / `record_id`（案が指す 1 件）/ `kind`（import_draft ／ advice）/ `state`（pending ／ ready ／ failed ／ used ／ dealt ／ taken ／ stale）/ `member_id`（頼んだ人）/ `job_id`（bridge_jobs）/ `input` / `result` / `ticket_id` / `created_at` / `updated_at` / `created_by` / `updated_by` / `deleted_at` | **★新設（K-2019・D-200.11・D-076）。**自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。`bridge_jobs.ledger_ai_task_id` が指す（仕事の種類 `ledger_ai`）。書くのは app の関数だけ |
 
 ### インデックス
 
@@ -313,11 +322,12 @@ erDiagram
 | **`notification_preferences`** | `<common>` / `member_id` / `event_kind_id`（approval_waiting / ai_stopped / sole_approver / notice_incident / notice_release / inquiry_answered）/ `channel_id`（in_app / email / push）/ `enabled` | **★新設（D-075.3・D-043）。**通知の届け先。関門 C6 が宛先解決に読む |
 | **`notifications`** | `<common>` / `member_id` / `channel_id` / `event_kind_id` / `payload jsonb` / `dedupe_key` / `sent_at` / `failed_at` / **`read_at`**（読んだ時刻・空＝未読 ← D-151.2。鈴が読むのはこの列だけで、`sent_at`・`failed_at` は段 9 のメールの印のまま）/ `retry_count` | **★新設（D-043・C6）。**送出の outbox。重複抑止・再送・証跡は関門 C6 の責務。鈴の一覧は契約の口 `listNotifications`（自分宛て・未読は全部・読んだものは読んだ時刻から 30 日・K-461）。**守り：読むのも書くのも自分宛てだけ**（`notifications_self_read`・`notifications_self_only_write`・D-151.3。権限のある人も他人宛ての行に触れない。書き手は security definer の関数で守りの外）。索引：未読だけ（`notifications_inbox_unread_idx`）と新しい順（`notifications_inbox_idx`） |
 | **`plans`** | `<common>`（tenant_id＝運営）/ `key`（entry / standard / pro）/ `name` / `price_monthly` / `limits jsonb`（AI社員・担当業務・自律実行／日・人・層）/ `current_version` | **★新設（D-076.6・D-077.5）。マスタ。**「配るもの」の画面で版管理。段階 2 の注記（注 7）から段階 1 に繰り上げ |
-| **`plan_versions`** | `plan_id` / `version` / `snapshot jsonb` / `released_at` / `price_monthly` / `member_limit` / `new_from date` / `existing_from date` / `proposal_id` / `decided_by` / **`trial_days`**（その版の無料期間の日数・0〜365・既定 0＝無し・K-1104・D-156.62） | 価格・上限・無料期間の版。会社は始めた日（そのプランにした日）から N 日は請求しない（`app.plan_trial_days`・版は `app.plan_terms` のまま）。決めた案から作る（K-990・D-128.72）：新しく入る人に効く日（null は決めた日）・いまの顧客が変わる月（null は前の版のまま） |
+| **`plan_versions`** | `plan_id` / `version` / `snapshot jsonb` / `released_at` / `price_monthly` / `member_limit` / `new_from date` / `existing_from date` / `proposal_id` / `decided_by` / **`trial_days`**（その版の無料期間の日数・0〜365・既定 0＝無し・K-1104・D-156.62）/ **`quotas jsonb`**（上限の行の並び・0〜20 行の { key, label, amount, unit, note }・null は持たない・K-2029）/ **`notify_percent`**（使用量を知らせる %・1〜100・null は決めていない・K-2029） | 価格・上限・無料期間の版。会社は始めた日（そのプランにした日）から N 日は請求しない（`app.plan_trial_days`・版は `app.plan_terms` のまま）。決めた案から作る（K-990・D-128.72）：新しく入る人に効く日（null は決めた日）・いまの顧客が変わる月（null は前の版のまま） |
 | **`subscriptions`** | `<common>` / `plan_id` / `status_id`（active / suspended / closing / closed）/ `started_at` / `suspended_at` / `ended_at` / `billing_contact jsonb` / `payment_method_id`（段階 2・D-082.1）/ `stripe_customer_ref` / `stripe_subscription_ref`（Stripe の写し・D-082.3）| **★新設（D-075.4）。**会社の契約。休止（D-076.13）は `status=suspended`。請求先は会社の設定（D-076.2） |
 | **`plan_change_requests`** | `<common>` / `from_plan_id` / `to_plan_id` / `requested_by` / `status_id` / `dependencies_event_id` / `decided_by_ops_member_id` / `decided_at` / `effective_from`（効く日・上げる＝今日・下げる＝来月 1 日・K-961）/ `prorated_amount`（上げた月の日割り・税込の円・下げは 0・K-981 が次の請求書に足す）| status_id は applied（上げた）・scheduled（下げる予定）・cancelled（取り消した）。下げるときは `account_events(kind=plan_change)` を作って依存を片づけてから |
 | **`usage_meters`** | `<common>` / `meter_key`（ai_employees / duties / autonomous_runs_day / members / layers）/ `period_start` / `value` / `limit_value` | **★新設（D-075.5）。**上限に近いものを自分のAIが先に言う。上限超過は止まるだけで消えない |
 | **`ops_mcp_plan_caps`** | `<common>`（tenant_id＝運営・1 行）/ `closed jsonb`（プランの鍵 → 閉じたまとまりの鍵の並び）/ `version` / `updated_by` / `updated_at` | **★新設（K-1517・D-191.7）。**プランごとの MCP の道具の可否（12 のまとまり）。行が無い・鍵が無い＝全部開いている（既定は全プランで全部可）。判定は関数 `app.mcp_plan_gate()` の 1 か所 |
+| **`ops_llm_limits`** | `<common>`（tenant_id＝運営）/ `target_tenant_id`（会社・1 社 1 行）/ `plan_id`（決めた時の会社のプラン）/ `limit_man`（万トークン・1〜99999）/ `updated_by` / `updated_at` | **★新設（K-2025・D-083.5）。**運営マネージドの AI の使用量の上限を会社ごとに変えた値。行が無い・行のプランが会社の今のプランと違う＝プランの値（plan_versions.quotas の鍵 llm_managed）。効く値は関数 `app.llm_limit_for()` の 1 か所 |
 | **`mcp_group_uses`** | `<common>`（tenant_id＝運営）/ `target_tenant_id` / `member_id` / `group_key` / `used_on` / `uses` | **★新設（K-1517・D-191.7）。**Claude から MCP の道具を使った回数（会社・人・まとまり・日本の暦の日ごとに 1 行）。書くのは判定の関数だけ。閉じると困る会社（この 30 日に使った会社）を数える |
 | **`invoices`** | `<common>` / `subscription_id` / `period_start` / `period_end` / `amount` / `issued_at` / `due_on` / `status_id`（issued / paid / overdue / void）/ `pdf_ref` / `plan_name` / `price_amount`（税別）/ `tax_amount` / `prorated_amount`（日割り・税込）（内訳・K-981）/ `overdue_noticed_at` / `overdue_week_noticed_at`（期限を過ぎた・期限から 7 日の知らせを出した印・運営が請求の一覧を開いたときに書く・K-983・D-156.54）/ `stripe_invoice_ref` / `hosted_url`（Stripe の請求書・領収書 PDF・D-082.6）| **★新設（D-075.4）。段階 1 は請求書払い。**会社と月で 1 枚（出した消していない行の一意の索引 `invoices_tenant_period_uq`・K-981）。カードは段階 2（D-002）で `payments.method` が増えるだけ |
 | **`ops_invoice_templates`** | `<common>`（tenant_id＝運営・1 行）/ `company` / `address` / `reg_no`（`^T[0-9]{13}$`）/ `contact` / `payee` / `note` / `version` / `updated_by` / `updated_at` | **★新設（K-1107・D-156.60）。**請求書の型は 1 つ（一意 `tenant_id`）。運営が設定で出す側の会社の情報・振込先・備考を直す。請求書の PDF と顧客の振込先は関数 `app.invoice_issuer()` から読む。保存していない間は設定の値 |
@@ -377,11 +387,15 @@ erDiagram
 |---|---|---|
 | **`payment_methods`** | `<common>` / `kind_id`（invoice ／ card）/ `stripe_customer_ref` / `brand` / `last4` / `expires_on` / `registered_at` | **★段階 2（D-082.1・D-082.2）。**会社が選んだ支払い方法。カードの実体は Stripe。番号は持たない |
 | **`billing_events`** | `<common>` / `stripe_event_ref` / `kind` / `payload jsonb` / `received_at` / `processed_at` / `signature_ok` | **★段階 2（D-082.3・D-082.4）。**Stripe の webhook の写し。同じ出来事は二度処理しない（stripe_event_ref に unique）。失敗 → 猶予 → 休止の判定の元 |
-| **`llm_routes`** | `<common>` / `default_kind_id`（bridge ／ byok ／ managed）/ `offline_kind_id` / `provider_id`（anthropic ／ openai ／ google）/ `credential_id`（vault 参照・任意）/ `managed_allowed_by_ops_member_id` / `managed_allowed_at` | **★段階 2（D-083.1・D-083.4・D-083.6）。**会社ごとの AI の経路。運営マネージドの許可は運営が書く |
+| **`llm_routes`** | `<common>` / `default_kind_id`（bridge ／ byok ／ managed）/ `offline_kind_id` / `provider_id`（anthropic ／ openai ／ google）/ `credential_id`（vault 参照・任意）/ `managed_allowed_by_ops_member_id` / `managed_allowed_at` / `overage_ack_period`（上限に届いた知らせを片づけた月・K-2024）| **★段階 2（D-083.1・D-083.4・D-083.6）。**会社ごとの AI の経路。運営マネージドの許可は運営が書く |
+| **`llm_route_kinds`** | `key`（主キー）/ `label` / `note` / `offline_label` / `offline_note` / `use_default` / `use_offline` / `is_default_pick` / `is_offline_pick` / `member_side` / `needs_ops_allow` / `sort` / `enabled` / `created_at` / `updated_at` | **★新設（K-2024・D-200.7）。マスタ。**AI を動かす道の台帳（会社の境を持たない・最初の行は bridge・byok・managed・wait）。画面と MCP は名前・説明・並びをこの行から読む。行を足せば道が増える。アプリの役は読むだけ |
+| **`llm_providers`** | `key`（主キー）/ `label` / `verify_url`（https だけ）/ `verify_header` / `verify_prefix` / `verify_extra jsonb` / `sort` / `enabled` / `created_at` / `updated_at` | **★新設（K-2024・D-200.7）。マスタ。**会社の API キーの提供者の台帳（最初の行は anthropic・openai・google）。アプリの役が読めるのは key・label・sort・enabled だけ。確かめ先の列は関数の中からだけ読む |
+| **`llm_keys`** | `<common>` / `provider_key` / `vault_ref`（金庫の参照）/ `state`（valid ／ invalid）/ `deposited_by` / `deposited_at` / `checked_at` / `invalid_ack_at` / `revoked_at` | **★新設（K-2024・D-083.3）。**会社の API キーの行。会社と提供者に生きた行は 1 つ（一意の索引 `llm_keys_live_uidx`）。預け直しは前の行を失効させて新しい行。アプリの役は表を読めず書けず、app の関数だけが触る |
 | **`llm_capabilities`** | `key`（provider:capability）/ `label` / `provider_id` / `capability_id` / `supported` | **★段階 2（D-083.2・D-004）。マスタ。**3 社で揃えた能力表。揃わない能力はどの経路でも出さない |
-| **`push_devices`** | `<common>` / `member_id` / `platform_id`（ios ／ android ／ desktop）/ `token_ref` / `app_version` / `last_seen_at` / `revoked_at` | **★段階 2（D-084.3）。**アプリのプッシュ通知の届け先。失効は即時（G-14） |
-| **`disclosure_versions`** | `<common>`（tenant_id＝運営）/ `version` / `generated_at` / `content_hash` / `pdf_ref`（C4）/ `dpa_ref` / `released_by` / `notice_id` | **★段階 2（D-085.1・D-085.2）。**成果物から生成した開示資料の版。変わったらお知らせ |
-| **`subprocessors`** | `<common>`（tenant_id＝運営）/ `name` / `purpose` / `region` / `data_kinds text[]` / `effective_from` / `announced_at` / `retired_at` | **★段階 2（D-085.2・D-042）。**顧客のデータを触る外部の会社。変更は事前通知 |
+| **`push_devices`** | `<common>` / `member_id` / `install_id`（端末の中で作る印）/ `platform_id`（ios ／ android ／ mac ／ win）/ `device_label` / `app_version_name` / `permission`（granted ／ pending ／ denied）/ `permission_at` / `asked_at` / `token_ref` / `app_version` / `last_seen_at` / `revoked_at` | **★段階 2（D-084.3・K-2031）。**アプリを入れた端末と通知の許可の状態。端末はアカウントの物（同じログインの人のどのワークスペースからも同じ行）。読むのも書くのも本人だけ。上限は 1 つのログインに 20 台。失効は即時（G-14）。token_ref・app_version はプッシュを送る側が出来るまで null |
+| **`disclosure_versions`** | `<common>`（tenant_id＝運営）/ `version` / `summary`（何が変わったか）/ `content jsonb`（節の並び）/ `generated_at` / `content_hash`（content の sha256）/ `released_at` / `reverted_from`（戻した元の版）/ `pdf_ref`（C4）/ `dpa_ref` / `released_by` / `notice_id` | **（K-2026・D-085.1・D-085.2・D-200.5）。**設計から機械で作った開示資料の、出した版だけを持つ（下書きは持たない）。(tenant_id, version) は消していない行で一意。出す・戻すと全社向けのお知らせが同じ取引で 1 つ出る |
+| **`subprocessors`** | `<common>`（tenant_id＝運営）/ `name` / `name_key`（比べる鍵：NFKC・小文字・前後の空白なし）/ `purpose` / `region` / `data_kinds text[]` / `effective_from` / `announced_at` / `retired_at` | **（K-2026・D-085.2・D-042・D-200.5）。**顧客のデータを触る外部の会社。運営の人が足し、次の版を出した時に全社に知らせた事になる（announced_at）。(tenant_id, name_key) は消していない行で一意 |
+| **`disclosure_settings`** | `<common>`（tenant_id＝運営・1 行）/ `notice_days`（1〜365） | **★新設（K-2026・D-085.2・D-200.5）。**サブプロセッサを足す時に、有効になる何日前に全社へ知らせるか。関数と画面はこの値を読む（コードに数を書かない） |
 
 `llm_capabilities` は運営のマスタ（3 社 × 能力）。`llm_routes.provider_id` が byok のときは `credential_id`（kind=llm_api_key）が要る。`push_devices.token_ref` は関門 C8 の参照（token の実体は vault）。
 
@@ -450,6 +464,14 @@ erDiagram
 | **`ticket_messages`** | `<common>` / `ticket_id` / `author_member_id` / `kind`（書き込み・変更・仕組み）/ `body` / `mentions uuid[]` / `changes jsonb`（期限 11/01 → 11/02 など）/ `quote_of_id` / `reactions jsonb` / `notify_member_ids uuid[]`（知らせる人に選ばれた人）/ `quote_text`（引用した元の頭の 2 行の写し）/ `edited_at`（本文を直した時刻・☆ では変えない）/ `deleted_by`（消した人）/ `guest_visible`（ゲストに見える書き込みか・見せたチケットに見せた後で書いた post に引き金が付ける）/ `from_request`（依頼から来た書き込み・既定 false）/ `actor_kind`（誰が：member・ai・system ← K-1462） | **★新設（D-125.29・D-125.131・D-128.45）。**チケットのスレッド。足した 4 列は K-383・guest_visible と from_request は K-882（D-155.53）・actor_kind は K-1462（D-150.63） |
 | **`app.ticket_thread_seen`** | `tenant_id` / `ticket_id` / `member_id` / `seen_at`（最後にやり取りを開いた時刻）/ `created_at` / `updated_at`（主キーは tenant_id・ticket_id・member_id） | **★新設（K-383）。**アプリの役が触れない表（app.ticket_drafts と同じ。読み書きは security definer の関数だけ）。「新しい」の印と数に使う |
 | **`app.scope_favorites`** | `tenant_id` / `member_id` / `scope_id` / `created_at` / `updated_at`（主キーは member_id・scope_id） | **★新設（K-1918・D-192.16）。**グループのお気に入り（自分だけの印）。アプリの役が触れない表（app.ticket_thread_seen と同じ。読み書きは security definer の関数 `app.scope_favorite_set`・`app.scope_favorite_ids` だけ）。外枠のグループの並びの上に集める |
+| **`app.ticket_repeat_rules`** | `ticket_id`（主キー）/ `tenant_id` / `enabled` / `paused` / `unit` / `weekdays` / `month_day` / `interval_n` / `interval_unit` / `run_time` / `from_on` / `until_on` / `holiday` / `runner_member_id` / `next_run_at` / `last_tried_at` / `version` / `created_at` / `updated_at` / `created_by` / `updated_by` | **★新設（K-2022・D-200.10）。**チケットのくり返しの決まり。アプリの役が触れない表（読み書きは security definer の関数 `app.ticket_repeat_set`・`app.ticket_repeat_pause`・`app.ticket_repeat_get`・`app.ticket_repeat_list`・`app.ticket_repeat_fire` だけ） |
+| **`app.ticket_repeat_runs`** | `id` / `tenant_id` / `ticket_id` / `slot_at` / `run_ticket_id` / `state` / `reason` / `runner_member_id` / `created_at`（ticket_id・slot_at は一意） | **★新設（K-2022・D-200.10）。**くり返しで動いた回・動かせなかった回。書くのは `app.ticket_repeat_fire` だけ |
+| **`app.task_day_items`** | `daily_plan_id` / `tenant_id` / `ticket_id` / `position` / `created_at`（主キーは daily_plan_id・ticket_id） | **★新設（K-2017・D-068・2026-12-28 の決め）。**その日の分に選んだチケットの並び。タスクは別のデータを持たず、行はチケット。アプリの役が触れない表（読み書きは security definer の関数 `app.my_task_day`・`app.my_task_day_commit`・`app.my_task_day_close` だけ） |
+| **`app.ticket_task_marks`** | `ticket_id`（主キー）/ `tenant_id` / `next_move`（次の一手・200 字まで）/ `goal_state`（goal ／ own ／ none）/ `goal_id` / `updated_by` / `updated_at` | **★新設（K-2017・D-068）。**チケットに付けるタスクの印（次の一手・目標の選び）。書くのは `app.ticket_task_mark_set` だけ |
+| **`app.task_day_notes`** | `id` / `tenant_id` / `member_id` / `plan_date` / `kind`（letter ／ candidates ／ evening ／ digest）/ `state`（pending ／ ready ／ failed）/ `bridge_job_id` / `body jsonb` / `failed_reason` / `requested_at` / `done_at`（tenant_id・member_id・plan_date・kind は一意） | **★新設（K-2017・D-071）。**自分のAI が書く案（申し送り・今日の候補・夕方の振り分け・会話のまとめ）。頼むのは `app.task_note_enqueue`・PC が返すのは `app.task_note_report` だけ |
+| **`app.talk_digest_items`** | `id` / `tenant_id` / `member_id` / `note_id` / `grp`（learned ／ merged ／ raise ／ dropped ／ upper）/ `title` / `note` / `state`（kept ／ removed ／ sent）/ `raise_group_id` / `position` / `created_at` / `updated_at` | **★新設（K-2017・2026-12-28 の決め）。**会話のまとめの 1 行。書くのは `app.task_note_report`・`app.talk_digest_item_update` だけ |
+| **`app.ticket_skills`** | `ticket_id`（主キー）/ `tenant_id` / `distribution_id` / `created_at` / `updated_at` / `updated_by` | **★新設（K-2022・D-200.10）。**チケットで使うスキル（配るものの行を指す）。書くのは `app.ticket_skill_set` と回を作る関数だけ |
+| **`app.rest_days`** | `id` / `tenant_id`（null＝全部の会社）/ `day` / `kind` / `name` / `created_at` | **★新設（K-2022・D-200.10）。**休みの日。最初は空（土日だけを休みと見る）。行を足せば次に動く日の計算に入る |
 | **`app.ai_links`** | `tenant_id` / `member_id` / `provider` / `subject` / `scopes` / `secret_ref` / `linked_at` / `updated_at`（主キーは member_id・provider） | **★新設（K-1950）。**人ごとの AI との連携（今の提供元は chatgpt だけ・OpenAI の公式のログインの口）。token は置かない（預け先 C8 の参照 secret_ref だけ）。アプリの役が触れない表（読み書きは security definer の関数 `app.ai_link_save`・`app.ai_link_remove`・`app.ai_link_list` だけ） |
 | **`app.ai_link_attempts`** | `state` / `tenant_id` / `member_id` / `provider` / `verifier` / `nonce` / `created_at` / `expires_at`（主キーは state） | **★新設（K-1950）。**連携の途中（ブラウザで許すのを待つ間）の state・PKCE の verifier・nonce。寿命は 10 分・使ったら消す（`app.ai_link_begin`・`app.ai_link_take`）。アプリの役が触れない表 |
 | **`reference_logs`** | `<common>` / `ticket_id` / `action_run_id` / `member_id` / `bridge_job_id` / `ref_type`（ページ・記憶・添付・外の URL）/ `ref_id` / `url` / `title` / `seen_at` | **★新設（D-125.28・D-125.35）。**外は URL・題名・時刻だけ。AI がページを開いた記録（K-698）は会話の仕事ならチケットなし（`bridge_job_id` で結ぶ・どちらかは要る）。同じ仕事・同じページは 1 行 |
@@ -461,6 +483,8 @@ erDiagram
 | **`knowledge_limits`** | `shelf`（主キー：会社・グループ・自分）/ `must_max`（0 以上） | **★新設（K-685・D-152.16）。マスタ（製品共通の設定・会社の列を持たない）。**必ず守るの上限（会社 30・グループ 20〔グループごと〕・自分 10〔本人ごと〕）。アプリの役は読むだけで、運営が行を直して変える |
 | **`knowledge_requests`** | `<common>` / `kind`（上げる・共有）/ `page_id`（上げるは要る）/ `folder_id`（共有でフォルダのとき・page_id とどちらか 1 つ）/ `from_scope_id` / `from_is_personal`（元の棚）/ `to_scope_id`（先：グループか会社のいちばん上）/ `to_folder_id`（入れるフォルダ）/ `requested_by` / `message`（1,000 字まで）/ `state`（承認待ち・承認済み・断り・取り下げ）/ `decided_by` / `decided_at` / `decline_reason` / `dismissed_at`（断りの帯を消した） | **★新設（K-687・D-152.2・D-152.13）。**上の棚に上げる・共有するの頼み（K-688 の承認・断る、K-689 の共有も同じ表）。同じ物・種類・先の承認待ちは 1 つだけ。アプリの役は読むだけで、書くのは DB の関数（`app.kn_raise_request`・`app.kn_request_end`）だけ |
 | **`knowledge_shares`** | `<common>` / `page_id` / `folder_id`（どちらか 1 つ）/ `group_id`（見せる先のグループ）/ `request_id`（共有の頼み）/ `shared_by` / `ended_at` / `ended_by`（共有をやめた） | **★新設（K-689・D-152.6・D-152.27）。**グループの棚のページ・フォルダをほかのグループに見せる（元は 1 つ・共有先は読むだけ・フォルダの共有は中の物全部）。同じ物・同じグループの生きている共有は 1 つだけ。アプリの役は読むだけで、書くのは DB の関数（`app.kn_share_set`・`app.kn_apply_share`）だけ |
+| **`knowledge_uploads`** | `<common>` / `member_id`（アップロードした人）/ `scope_id` / `is_personal`（入れる棚）/ `folder_id` / `name` / `mime` / `size` / `token_hash`（上げ終わりの 1 回だけの印のハッシュ）/ `expires_at` / `upload_ref`（置き場の道・読み終わったら消す）/ `attachment_id` / `page_id`（出来た下書き）/ `page_title`（案を入れてよいかを見る、作った時の題名）/ `job_id`（→ `bridge_jobs`）/ `state`（open ／ pending ／ ready ／ failed ／ mismatch ／ discarded） | **★新設（K-2034・D-200.17）。**ナレッジにアップロードしたファイル 1 つ。上げ終わると下書きのページができ、本人の PC の自分のAI が読んで案を入れる。書くのは app の関数だけ |
+| **`knowledge_upload_settings`** | `tenant_id`（空＝全体の既定）/ `max_bytes` / `max_files`（同時の数）/ `blocked_extensions text[]`（断る拡張子） | **★新設（K-2034・D-200.17）。マスタ。**アップロードの決まり。会社の行が全体の既定より先。アプリの役は app の関数を通して読むだけで、運営が行を直して変える |
 | **`clients`** | `<common>` / `name` / `owner_member_id`（取引先の担当）/ `visibility`（全員・担当グループだけ）/ `default_share jsonb`（種別ごとの既定の見せ方）/ `routing`（分身が振り分ける）/ `email_domain`（招待はドメインが合う人だけ） | **★新設（D-125.121・D-128.53・D-128.54）** **凍結（K-883・取引先を持たない・D-155.35）** |
 | **`client_groups`** | `<common>` / `client_id` / `scope_id` | 担当グループ（いくつでも ← D-128.54） **凍結（K-883・取引先を持たない・D-155.35）** |
 | **`client_contacts`** | `<common>` / `client_id` / `name` / `email` / `role`（依頼できる・見るだけ）/ `member_id`（クライアントの場所に入るとき）/ `cc_role`（請求の宛先・CC・使わない） | 先方の人 **凍結（K-883・取引先を持たない・D-155.35）** |
@@ -554,11 +578,12 @@ erDiagram
 | 施策 | `measures` | |
 | 検証 | `validations` | |
 | 台帳 | `ledger_definitions` `ledger_views` | |
-| 台帳の定義 | `ledger_definitions` `ledger_fields` `ledger_stages` | |
+| 台帳の定義 | `ledger_definitions` `ledger_fields` `ledger_stages` `ledger_field_types` `ledger_field_roles` `ledger_limits` `ledger_field_fills` `ledger_record_tickets` `ledger_record_guest_shares` `ledger_ai_tasks` | 種類・役の印・上限は表の行（K-2018） |
+| スキル | `distributions`（kind_id = skill）`distribution_versions` `tenant_distributions` `member_skill_uses` `member_skill_runs` | 運営が配るものの 1 種類。1 人ずつの使う・使った記録は K-2021 の表（D-200.9） |
 | レコード | `ledger_records` | |
 | 段階 | `ledger_stages` | |
 | チケット | `tickets` `ticket_class_values` `ticket_links` `ticket_handovers` `saved_views` `ticket_imports` `acceptances` | 本文は `ticket_sections`（D-125.27・D-127.1）。つながり・渡す・保存した検索条件・CSV の取り込み（D-128.80・D-128.83）。`acceptances` は凍結（K-883・検収を作らない・D-155.44） |
-| 一日の計画 | `daily_plans` | |
+| 一日の計画 | `daily_plans` `task_day_items` `ticket_task_marks` `task_day_notes` `talk_digest_items` | タスク /tasks の今日の分（K-2017）。行はチケットで、足すのは今日の分の印だけ |
 | 承認 | `approvals` | 4 つのボタン・差し戻しの理由・本人確認（D-125.103）。第1フェーズで足す列は §16 の注記 |
 | 差し戻し | `approvals` `messages` | 差し戻し＝`approvals.status_id = returned` ＋ 理由の `messages` |
 | 申し送り | `messages` `daily_plans` | 自分のAIの朝の申し送り＝`messages.kind = status`、夕方の持ち越しは `daily_plans.carry_over` |
@@ -582,7 +607,7 @@ erDiagram
 | テストモード実行 | `action_runs` | `mode_id = test`（外に出ない・台帳は仮想） |
 | 添付 | `attachments` | |
 | 通知 | `notifications` `notification_preferences` `notification_settings` `notice_deliveries` | 第1フェーズは受け箱とメールのまとめ（D-128.92） |
-| プラン | `plans` `plan_versions` `subscriptions` `usage_meters` `plan_change_requests` `ops_plan_proposals` `ops_mcp_plan_caps` `mcp_group_uses` | 値段を変える案と決めた記録は `ops_plan_proposals`（D-128.72） |
+| プラン | `plans` `plan_versions` `subscriptions` `usage_meters` `plan_change_requests` `ops_plan_proposals` `ops_mcp_plan_caps` `mcp_group_uses` `ops_llm_limits` | 値段を変える案と決めた記録は `ops_plan_proposals`（D-128.72） |
 | 問い合わせ | `inquiries` `conversations` | |
 | お知らせ | `notices` `notice_deliveries` `status_incidents` `notice_updates` | |
 | 請求 | `invoices` `payments` `ops_invoice_templates` | 段階 1 は請求書払い |
@@ -609,11 +634,11 @@ erDiagram
 | 端末 | `sessions` `bridge_pairing_codes` | web / bridge / push の宛先。PC は接続コードでつなぐ（D-128.93） |
 | 支払い方法 | `payment_methods` | 段階 2（D-082）。カードは Stripe の参照だけ |
 | 決済の出来事 | `billing_events` | 段階 2（D-082.3）。webhook の写し |
-| LLM の経路 | `llm_routes` | 段階 2（D-083）。運営の許可を含む |
+| LLM の経路 | `llm_routes` `llm_route_kinds` `llm_providers` `llm_keys` | 段階 2（D-083）。運営の許可を含む |
 | 能力表 | `llm_capabilities` | 段階 2（D-083.2）。3 社で揃える |
 | 通知の端末 | `push_devices` | 段階 2（D-084.3） |
-| 開示資料 | `disclosure_versions` | 段階 2（D-085）。運営の版 |
-| サブプロセッサ | `subprocessors` | 段階 2（D-085.2）。事前通知 |
+| 開示資料 | `disclosure_versions` `disclosure_settings` | 運営の版（K-2026・D-200.5）。何日前に知らせるかは `disclosure_settings` |
+| サブプロセッサ | `subprocessors` | 事前通知（K-2026・D-085.2） |
 | 操作 | `operations` | 第1フェーズは汎用のブラウザ操作だけ（D-126.19） |
 | 区画 | `ticket_sections` `ticket_section_versions` `kind_sections` | |
 | テスト仕様 | `test_specs` | |
@@ -627,6 +652,7 @@ erDiagram
 | 優先度の段 | `ticket_priorities` | 会社ごとに変える優先度のマスタ（K-1422・D-150.62） |
 | 切り替えの決まり | `handover_rules` | |
 | ナレッジのページ | `knowledge_pages` `knowledge_page_versions` `knowledge_links` `knowledge_breaches` | |
+| ナレッジのアップロード | `knowledge_uploads` `knowledge_upload_settings` | ファイルから下書きを作る（K-2034・D-200.17） |
 | ナレッジのフォルダ | `knowledge_folders` `knowledge_shares` | 棚の中の入れ子とグループへの共有（K-674・K-689） |
 | 追加項目 | `custom_fields` `ticket_field_values` `custom_field_kinds` | 項目の定義・チケットごとの値・型のマスタ（D-152.32） |
 | ゲストのグループ | `guest_groups` `guest_group_members` `ticket_guest_shares` | |
@@ -775,4 +801,4 @@ erDiagram
 | D-015 | Bridge の配布：インストーラは Kaname のサーバーから配り、自動更新も同じ置き場を見る 表は持たず、置き場の目録ファイル `kaname-bridge.json`（D-109.8）。画面は `/api/auth-ext/bridge/download?os=` を通す |
 
 <!-- 段10:K-722 -->
-凍結した表（K-722・D-152.20）：memories（自分のAI の記憶・決まり・好み）・skills（業務の型・スキル）・skill_versions（業務の型の版）・skill_test_runs（業務の型を出す前の試し）・policies（AI の動きの決まり）・learning_candidates（覚えたいことの候補）・knowledge_links（ナレッジのつながり）・imports（資料の取り込み）の 8 つは、記憶と業務の型を物として無くした（D-152）ので、今は口もコードも誰も読まない・書かない。表と行は消さずに残す（db-catalog.json の frozen）
+凍結した表（K-722・D-152.20）：memories（自分のAI の記憶・決まり・好み）・skills（業務の型・スキル）・skill_versions（業務の型の版）・skill_test_runs（業務の型を出す前の試し）・policies（AI の動きの決まり）・learning_candidates（覚えたいことの候補）・knowledge_links（ナレッジのつながり）・imports（資料の取り込み）の 8 つは、記憶と業務の型を物として無くした（D-152）ので、今は口もコードも誰も読まない・書かない。表と行は消さずに残す（db-catalog.json の frozen）。このうち memories だけは 2026-12-28 の D-200.13 で改め、会社モデルの口 getCompanyModel が数と題を読む（書く口は足さない・目録は skeleton）

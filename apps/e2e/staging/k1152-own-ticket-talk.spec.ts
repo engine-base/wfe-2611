@@ -81,8 +81,8 @@ const tab = (page: Page, name: RegExp) =>
 const post = (page: Page, text: string) => panel(page).locator("article.k-talk-post").filter({ hasText: text });
 const logSec = (page: Page) => page.locator("section:has(#sec-decisions)").first();
 const pcRow = (page: Page, label: string) => page.locator(`${PC_SEC} .k-pc-row`, { hasText: label });
-/** 行の札（「いつも使う」の押せない札 k-pc-pill-off は外す） */
-const pcPill = (page: Page, label: string) => pcRow(page, label).locator(".k-pc-pill:not(.k-pc-pill-off)");
+/** 行の札（「いつも使う」の札 [data-always-use] は外す・K-1959） */
+const pcPill = (page: Page, label: string) => pcRow(page, label).locator(".k-pc-pill:not([data-always-use])");
 /** やり取りのタブで書いて、書き込みの口の答えの番号を返す */
 async function write(page: Page, text: string): Promise<number> {
   await tab(page, /^やり取り/).click();

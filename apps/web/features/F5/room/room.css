@@ -18,6 +18,8 @@
 /* ---- 頭 ---- */
 .k-page-head.k-room-head {
   flex-direction: column;
+  /* .k-page-head の折り返しを継ぐと、縦並びの行の幅がタブの並びの幅まで広がり、狭い幅で頁ごと横にはみ出す（K-2021 でタブが 5 つ） */
+  flex-wrap: nowrap;
   align-items: stretch;
   row-gap: 0;
   padding-bottom: 0;
@@ -709,7 +711,7 @@
 
 /* ================= スマホ（767 以下） ================= */
 @media (max-width: 767px) {
-  /* ---- 頭：ひとことは短い 1 行・タブは 1 段（4 つとも収まる） ---- */
+  /* ---- 頭：ひとことは短い 1 行・タブは 1 段（5 つ。入りきらない幅ではタブの並びの中だけ横に送る） ---- */
   .k-page-head.k-room-head {
     padding-inline: var(--k-s-md);
   }
@@ -733,6 +735,8 @@
   }
   /* 会話の画面では頭を畳む（見出しは読み上げ用に残し、会話の頭が代わりに立つ） */
   .k-room-head[data-mchat] {
+    /* 幅 0 に畳んでもタブを縮ませない（縮むと、ボタンの下絵とリンクの本番で幅がずれる） */
+    flex-wrap: wrap;
     position: absolute;
     width: 0;
     height: 0;

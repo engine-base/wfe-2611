@@ -31,7 +31,7 @@ const SUB_NONE = "高本 聖斗 の分身 ・ 今日から ・ PC がまだ";
 const SUB_ASLEEP = "高本 聖斗 の分身 ・ 高本の MacBook は閉じています ・ 2026/09/12 から一緒に働いている";
 const main = (p: Page) => p.locator("#k-main");
 
-test("K755-UI-001 入口：/ai を開くと頭に「高本のAI」・ひとこと・タブ 3 つと「知っていること」が出て、ようすが選ばれている", async ({
+test("K755-UI-001 入口：/ai を開くと頭に「高本のAI」・ひとこと・タブ 3 つと「スキル」「知っていること」が出て、ようすが選ばれている", async ({
   page,
 }) => {
   await mockRoom(page);
@@ -41,6 +41,7 @@ test("K755-UI-001 入口：/ai を開くと頭に「高本のAI」・ひとこ�
   await expect(t.getByRole("link", { name: "ようす", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(t.getByRole("link", { name: "話す", exact: true })).toHaveAttribute("href", "/ai/talk");
   await expect(t.getByRole("link", { name: "やったこと", exact: true })).toHaveAttribute("href", "/ai/done");
+  await expect(t.getByRole("link", { name: "スキル", exact: true })).toHaveAttribute("href", "/ai/skills");
   await expect(t.getByRole("link", { name: "知っていること", exact: true })).toHaveAttribute("href", "/knowledge");
 });
 

@@ -5,14 +5,14 @@
   "D-128.129"
  ],
  "counts": {
-  "api": 376,
-  "api_built": 337,
-  "api_only_later_phase": 20,
+  "api": 456,
+  "api_built": 416,
+  "api_only_later_phase": 24,
   "legacy_routes": 16,
-  "db": 174,
+  "db": 204,
   "ui": 30,
   "packages": 13,
-  "errors": 542,
+  "errors": 613,
   "stack": 85,
   "env": 55
  },
@@ -821,8 +821,7 @@
    "status": "作った",
    "owner_tickets": [
     "K-57",
-    "K-1510",
-    "K-1953"
+    "K-1510"
    ]
   },
   {
@@ -1097,6 +1096,40 @@
    ]
   },
   {
+   "op": "submitKnowledgeUploadResult",
+   "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/knowledge-result",
+   "what": "作成・実行（bridge）— ナレッジのページを書く・直す（会社・グループ・自分の棚。",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "bridge_jobs"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2034"
+   ]
+  },
+  {
+   "op": "submitLedgerAiResult",
+   "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/ledger-result",
+   "what": "作成・実行（bridge）— 台帳の 1 件を一覧で見る・足す・リストを取り込む",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "bridge_jobs"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
    "op": "reportJobProgress",
    "method": "POST",
    "path": "/api/v1/bridge/jobs/:id/progress",
@@ -1141,6 +1174,23 @@
    "status": "契約だけ（501）",
    "owner_tickets": [
     "K-73"
+   ]
+  },
+  {
+   "op": "reportTaskNote",
+   "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/task-note",
+   "what": "作成・実行（bridge）— タスクをひらいて、自分のAI の申し送りを読む／「昨日の会話をまとめる」を押して、まとめの行を直す・消す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "bridge_jobs"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2017"
    ]
   },
   {
@@ -1483,6 +1533,40 @@
    ]
   },
   {
+   "op": "getCompanyModel",
+   "method": "GET",
+   "path": "/api/v1/company-model",
+   "what": "取得（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tenants"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2020"
+   ]
+  },
+  {
+   "op": "saveCompanyModelTemplate",
+   "method": "POST",
+   "path": "/api/v1/company-model/templates",
+   "what": "作成・実行（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tenants"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2020"
+   ]
+  },
+  {
    "op": "listConversations",
    "method": "GET",
    "path": "/api/v1/conversations",
@@ -1610,9 +1694,7 @@
    "status": "作った",
    "owner_tickets": [
     "K-61",
-    "K-758",
-    "K-1952",
-    "K-1953"
+    "K-758"
    ]
   },
   {
@@ -2478,6 +2560,40 @@
    ]
   },
   {
+   "op": "uploadKnowledgeFile",
+   "method": "POST",
+   "path": "/api/v1/knowledge_uploads",
+   "what": "作成・実行（knowledge_uploads）— ナレッジのページを書く・直す（会社・グループ・自分の棚。",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "knowledge_uploads"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2034"
+   ]
+  },
+  {
+   "op": "getKnowledgeUploadRules",
+   "method": "GET",
+   "path": "/api/v1/knowledge_uploads/rules",
+   "what": "取得（knowledge_uploads）— ナレッジのページを書く・直す（会社・グループ・自分の棚。",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "knowledge_upload_settings"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2034"
+   ]
+  },
+  {
    "op": "listLayers",
    "method": "GET",
    "path": "/api/v1/layers",
@@ -2529,6 +2645,210 @@
    "owner_tickets": [
     "K-70",
     "K-803"
+   ]
+  },
+  {
+   "op": "listLedgerDefs",
+   "method": "GET",
+   "path": "/api/v1/ledger-defs",
+   "what": "取得（ledger_definitions）— 見える台帳の形の全部（グループの並び → 名前 → 会社の全部は最後）",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_definitions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2018"
+   ]
+  },
+  {
+   "op": "createLedgerDef",
+   "method": "POST",
+   "path": "/api/v1/ledger-defs",
+   "what": "作成・実行（ledger-defs）— 台帳の項目・段階を変える・形を変えられる人に頼む・足した",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_definitions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2018"
+   ]
+  },
+  {
+   "op": "updateLedgerDef",
+   "method": "PATCH",
+   "path": "/api/v1/ledger-defs/:id",
+   "what": "更新（ledger-defs）— 台帳の項目・段階を変える・形を変えられる人に頼む・足した",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_definitions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2018"
+   ]
+  },
+  {
+   "op": "askLedgerDefManager",
+   "method": "POST",
+   "path": "/api/v1/ledger-defs/ask",
+   "what": "作成・実行（ledger-defs）— 台帳の項目・段階を変える・形を変えられる人に頼む・足した",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_definitions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2018"
+   ]
+  },
+  {
+   "op": "listLedgerFills",
+   "method": "GET",
+   "path": "/api/v1/ledger-defs/fills",
+   "what": "取得（ledger_field_fills）— 本人が頼んだ、まだ済んでいない埋める頼み（作った順）",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_definitions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2018"
+   ]
+  },
+  {
+   "op": "reportLedgerFill",
+   "method": "POST",
+   "path": "/api/v1/ledger-defs/fills/:id",
+   "what": "作成・実行（ledger-defs）— 台帳の項目・段階を変える・形を変えられる人に頼む・足した",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_definitions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2018"
+   ]
+  },
+  {
+   "op": "getLlmRoutes",
+   "method": "GET",
+   "path": "/api/v1/llm-routes",
+   "what": "取得（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "llm_routes"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2024"
+   ]
+  },
+  {
+   "op": "updateLlmRoutes",
+   "method": "PUT",
+   "path": "/api/v1/llm-routes",
+   "what": "置き換え（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "llm_routes"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2024"
+   ]
+  },
+  {
+   "op": "putLlmKey",
+   "method": "PUT",
+   "path": "/api/v1/llm-routes/keys/:provider",
+   "what": "置き換え（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "llm_keys"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2024"
+   ]
+  },
+  {
+   "op": "revokeLlmKey",
+   "method": "DELETE",
+   "path": "/api/v1/llm-routes/keys/:provider",
+   "what": "削除（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "llm_keys"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2024"
+   ]
+  },
+  {
+   "op": "ackLlmKeyAlert",
+   "method": "POST",
+   "path": "/api/v1/llm-routes/keys/:provider/alert-ack",
+   "what": "作成・実行（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "llm_keys"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2024"
+   ]
+  },
+  {
+   "op": "ackLlmOverage",
+   "method": "POST",
+   "path": "/api/v1/llm-routes/overage-ack",
+   "what": "作成・実行（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の",
+   "flows": [
+    "F9"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "llm_routes"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2024"
    ]
   },
   {
@@ -2615,8 +2935,7 @@
    ],
    "status": "作った",
    "owner_tickets": [
-    "K-1951",
-    "K-1953"
+    "K-1951"
    ]
   },
   {
@@ -2633,8 +2952,7 @@
    ],
    "status": "作った",
    "owner_tickets": [
-    "K-1951",
-    "K-1953"
+    "K-1951"
    ]
   },
   {
@@ -2651,8 +2969,7 @@
    ],
    "status": "作った",
    "owner_tickets": [
-    "K-1951",
-    "K-1953"
+    "K-1951"
    ]
   },
   {
@@ -2669,8 +2986,52 @@
    ],
    "status": "作った",
    "owner_tickets": [
-    "K-1951",
-    "K-1953"
+    "K-1951"
+   ]
+  },
+  {
+   "op": "listMyAppDevices",
+   "method": "GET",
+   "path": "/api/v1/me/app-devices",
+   "what": "取得（push_devices）— 自分がアプリを入れた端末と通知の許可の状態（最後に見えた時の新しい順）",
+   "flows": [],
+   "only_later_phase": true,
+   "tables": [
+    "push_devices"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2031"
+   ]
+  },
+  {
+   "op": "askMyAppDevicePermission",
+   "method": "POST",
+   "path": "/api/v1/me/app-devices/:id/ask",
+   "what": "作成・実行（me）— スマホ／PC のアプリを入れて、通知を受け取る端末を整え",
+   "flows": [],
+   "only_later_phase": true,
+   "tables": [
+    "push_devices"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2031"
+   ]
+  },
+  {
+   "op": "putMyAppDevice",
+   "method": "PUT",
+   "path": "/api/v1/me/app-devices/:install_id",
+   "what": "置き換え（me）— スマホ／PC のアプリを入れて、通知を受け取る端末を整え",
+   "flows": [],
+   "only_later_phase": true,
+   "tables": [
+    "push_devices"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2031"
    ]
   },
   {
@@ -3022,6 +3383,193 @@
    ]
   },
   {
+   "op": "listMySkills",
+   "method": "GET",
+   "path": "/api/v1/me/skills",
+   "what": "取得（tenant_distributions）— 今の会社に配られたスキルの全部（作った順）",
+   "flows": [
+    "F5"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tenant_distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2021"
+   ]
+  },
+  {
+   "op": "updateMySkill",
+   "method": "PATCH",
+   "path": "/api/v1/me/skills/:id",
+   "what": "更新（me）— 配られたスキルを見て、自分のAI で使うかを選ぶ・管理者",
+   "flows": [
+    "F5"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "member_skill_uses"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2021"
+   ]
+  },
+  {
+   "op": "listMySkillRuns",
+   "method": "GET",
+   "path": "/api/v1/me/skills/:id/runs",
+   "what": "取得（member_skill_runs）— 本人がそのスキルを使った、見えるチケットの記録（新しい順・省くと 20 件）",
+   "flows": [
+    "F5"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "member_skill_runs"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2021"
+   ]
+  },
+  {
+   "op": "recordMySkillRun",
+   "method": "POST",
+   "path": "/api/v1/me/skills/:id/runs",
+   "what": "作成・実行（me）— 配られたスキルを見て、自分のAI で使うかを選ぶ・管理者",
+   "flows": [
+    "F5"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "member_skill_runs"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2021"
+   ]
+  },
+  {
+   "op": "updateTalkDigestItem",
+   "method": "PATCH",
+   "path": "/api/v1/me/talk-digest-items/:id",
+   "what": "更新（me）— 「昨日の会話をまとめる」を押して、まとめの行を直す・消す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "daily_plans"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2017"
+   ]
+  },
+  {
+   "op": "getMyTaskDay",
+   "method": "GET",
+   "path": "/api/v1/me/task-day",
+   "what": "取得（me）— 朝、今日やる分を選んで確定する（見込みの合計と使える時間",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "daily_plans"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2017"
+   ]
+  },
+  {
+   "op": "commitMyTaskDay",
+   "method": "PUT",
+   "path": "/api/v1/me/task-day",
+   "what": "置き換え（me）— 朝、今日やる分を選んで確定する（見込みの合計と使える時間",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "daily_plans"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2017"
+   ]
+  },
+  {
+   "op": "closeMyTaskDay",
+   "method": "POST",
+   "path": "/api/v1/me/task-day/close",
+   "what": "作成・実行（me）— 夕方、残ったものを 明日へ／消す に振り分けてその日を締",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "daily_plans"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2017"
+   ]
+  },
+  {
+   "op": "getMyTaskNotes",
+   "method": "GET",
+   "path": "/api/v1/me/task-day/notes",
+   "what": "取得（me）— タスクをひらいて、自分のAI の申し送りを読む",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "daily_plans"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2017"
+   ]
+  },
+  {
+   "op": "requestMyTaskNote",
+   "method": "POST",
+   "path": "/api/v1/me/task-day/notes",
+   "what": "作成・実行（me）— タスクをひらいて、自分のAI の申し送りを読む／「昨日の会話をまとめる」を押して、まとめの行を直す・消す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "daily_plans"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2017"
+   ]
+  },
+  {
+   "op": "listMyTaskQueue",
+   "method": "GET",
+   "path": "/api/v1/me/task-queue",
+   "what": "取得（me）— チケットに次の一手と目標の選びを付ける・詰まっている／引",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tickets"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2017"
+   ]
+  },
+  {
    "op": "listMyTicketDrafts",
    "method": "GET",
    "path": "/api/v1/me/ticket-drafts",
@@ -3113,6 +3661,21 @@
    "status": "作った",
    "owner_tickets": [
     "K-73"
+   ]
+  },
+  {
+   "op": "updateMyUsage",
+   "method": "PATCH",
+   "path": "/api/v1/me/usage",
+   "what": "更新（me）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい",
+   "flows": [],
+   "only_later_phase": true,
+   "tables": [
+    "sessions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-1959"
    ]
   },
   {
@@ -3424,6 +3987,193 @@
    ]
   },
   {
+   "op": "listOpsAudit",
+   "method": "GET",
+   "path": "/api/v1/ops/audit",
+   "what": "取得（ops_audit_events・security_events・ops_members）— 全部のワークスペースをまたぐ運営の記録を新しい順に読む（区画ごとに 50 件ずつ）",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ops_audit_events"
+   ],
+   "status": "契約だけ（501）",
+   "owner_tickets": [
+    "K-2033"
+   ]
+  },
+  {
+   "op": "getOpsCatalog",
+   "method": "GET",
+   "path": "/api/v1/ops/catalog",
+   "what": "取得（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2032"
+   ]
+  },
+  {
+   "op": "createOpsCatalogItem",
+   "method": "POST",
+   "path": "/api/v1/ops/catalog",
+   "what": "作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2032"
+   ]
+  },
+  {
+   "op": "saveOpsCatalogTags",
+   "method": "PUT",
+   "path": "/api/v1/ops/catalog-tags",
+   "what": "置き換え（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2032"
+   ]
+  },
+  {
+   "op": "updateOpsCatalogItem",
+   "method": "PATCH",
+   "path": "/api/v1/ops/catalog/:id",
+   "what": "更新（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2032"
+   ]
+  },
+  {
+   "op": "releaseOpsCatalogItem",
+   "method": "POST",
+   "path": "/api/v1/ops/catalog/:id/release",
+   "what": "作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2032"
+   ]
+  },
+  {
+   "op": "switchOpsCatalogItem",
+   "method": "PUT",
+   "path": "/api/v1/ops/catalog/:id/state",
+   "what": "置き換え（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2032"
+   ]
+  },
+  {
+   "op": "getOpsDisclosure",
+   "method": "GET",
+   "path": "/api/v1/ops/disclosure",
+   "what": "取得（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "disclosure_versions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2026"
+   ]
+  },
+  {
+   "op": "addOpsSubprocessor",
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/subprocessors",
+   "what": "作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "subprocessors"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2026"
+   ]
+  },
+  {
+   "op": "publishOpsDisclosure",
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/versions",
+   "what": "作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "disclosure_versions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2026"
+   ]
+  },
+  {
+   "op": "revertOpsDisclosure",
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/versions/:id/revert",
+   "what": "作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "disclosure_versions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2026"
+   ]
+  },
+  {
    "op": "listOpsInquiries",
    "method": "GET",
    "path": "/api/v1/ops/inquiries",
@@ -3593,6 +4343,23 @@
    "status": "作った",
    "owner_tickets": [
     "K-981"
+   ]
+  },
+  {
+   "op": "getOpsLlm",
+   "method": "GET",
+   "path": "/api/v1/ops/llm",
+   "what": "取得（ops）— 運営のキーを会社ごとに許可する・止める。使用量と費用を見",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "llm_routes"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2025"
    ]
   },
   {
@@ -4048,6 +4815,23 @@
    ]
   },
   {
+   "op": "recommendOpsPlan",
+   "method": "POST",
+   "path": "/api/v1/ops/plans/:plan_key/recommend",
+   "what": "作成・実行（ops）— プランの値段・中身を変える案を作り、別の人が決める",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "plans"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2029"
+   ]
+  },
+  {
    "op": "listOpsPwned",
    "method": "GET",
    "path": "/api/v1/ops/pwned",
@@ -4098,6 +4882,74 @@
    "status": "作った",
    "owner_tickets": [
     "K-963"
+   ]
+  },
+  {
+   "op": "listOpsSkills",
+   "method": "GET",
+   "path": "/api/v1/ops/skills",
+   "what": "取得（distributions）— 運営が持つスキルの全部（作った順）",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2021"
+   ]
+  },
+  {
+   "op": "createOpsSkill",
+   "method": "POST",
+   "path": "/api/v1/ops/skills",
+   "what": "作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2021"
+   ]
+  },
+  {
+   "op": "dealOpsSkill",
+   "method": "PUT",
+   "path": "/api/v1/ops/skills/:id/plans",
+   "what": "置き換え（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2021"
+   ]
+  },
+  {
+   "op": "releaseOpsSkill",
+   "method": "POST",
+   "path": "/api/v1/ops/skills/:id/versions",
+   "what": "作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2021"
    ]
   },
   {
@@ -4237,6 +5089,57 @@
    "status": "作った",
    "owner_tickets": [
     "K-1011"
+   ]
+  },
+  {
+   "op": "getOpsLlmLimit",
+   "method": "GET",
+   "path": "/api/v1/ops/workspaces/:id/llm_limit",
+   "what": "取得（ops）— 運営のキーを会社ごとに許可する・止める。使用量と費用を見",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ops_llm_limits"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2025"
+   ]
+  },
+  {
+   "op": "updateOpsLlmLimit",
+   "method": "PUT",
+   "path": "/api/v1/ops/workspaces/:id/llm_limit",
+   "what": "置き換え（ops）— 運営のキーを会社ごとに許可する・止める。使用量と費用を見",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ops_llm_limits"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2025"
+   ]
+  },
+  {
+   "op": "updateOpsLlmPermit",
+   "method": "PUT",
+   "path": "/api/v1/ops/workspaces/:id/llm_permit",
+   "what": "置き換え（ops）— 運営のキーを会社ごとに許可する・止める。使用量と費用を見",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "llm_routes"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2025"
    ]
   },
   {
@@ -4544,6 +5447,261 @@
    "status": "作った",
    "owner_tickets": [
     "K-882"
+   ]
+  },
+  {
+   "op": "requestLedgerAdvice",
+   "method": "POST",
+   "path": "/api/v1/record-advice",
+   "what": "作成・実行（record-advice）— 止まっている 1 件を見つけて、自分のAI の案を配る・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_ai_tasks"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "resolveLedgerAdvice",
+   "method": "POST",
+   "path": "/api/v1/record-advice/:id/resolve",
+   "what": "作成・実行（record-advice）— 止まっている 1 件を見つけて、自分のAI の案を配る・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_ai_tasks"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "requestLedgerImportDraft",
+   "method": "POST",
+   "path": "/api/v1/record-import-drafts",
+   "what": "作成・実行（record-import-drafts）— 台帳の 1 件を一覧で見る・足す・リストを取り込む",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_ai_tasks"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "getLedgerImportDraft",
+   "method": "GET",
+   "path": "/api/v1/record-import-drafts/:id",
+   "what": "取得（record-import-drafts）— 台帳の 1 件を一覧で見る・足す・リストを取り込む",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_ai_tasks"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "setLedgerStageDispatch",
+   "method": "PUT",
+   "path": "/api/v1/record-stages/:id/dispatch",
+   "what": "置き換え（record-stages）— 台帳の 1 件を次の段階へ動かす・段階ごとの配るものを決",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_stages"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "listLedgerRecords",
+   "method": "GET",
+   "path": "/api/v1/records",
+   "what": "取得（ledger_records）— その台帳の見える件（新しい順 → 番号の小さい順。件数の上限は表 ledger_limits の行）",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_records"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "createLedgerRecord",
+   "method": "POST",
+   "path": "/api/v1/records",
+   "what": "作成・実行（records）— 台帳の 1 件を一覧で見る・足す・リストを取り込む",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_records"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "getLedgerRecord",
+   "method": "GET",
+   "path": "/api/v1/records/:id",
+   "what": "取得（records）— 台帳の 1 件を開いて中を見る・直す・チケットを付ける・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_records"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "updateLedgerRecord",
+   "method": "PATCH",
+   "path": "/api/v1/records/:id",
+   "what": "更新（records）— 台帳の 1 件を開いて中を見る・直す・チケットを付ける・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_records"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "deleteLedgerRecord",
+   "method": "DELETE",
+   "path": "/api/v1/records/:id",
+   "what": "削除（records）— 台帳の 1 件を開いて中を見る・直す・チケットを付ける・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_records"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "setLedgerRecordShares",
+   "method": "PUT",
+   "path": "/api/v1/records/:id/shares",
+   "what": "置き換え（records）— 台帳の 1 件を開いて中を見る・直す・チケットを付ける・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_records"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "moveLedgerRecordStage",
+   "method": "POST",
+   "path": "/api/v1/records/:id/stage",
+   "what": "作成・実行（records）— 台帳の 1 件を次の段階へ動かす・段階ごとの配るものを決",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_records"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "linkLedgerRecordTicket",
+   "method": "POST",
+   "path": "/api/v1/records/:id/tickets",
+   "what": "作成・実行（records）— 台帳の 1 件を開いて中を見る・直す・チケットを付ける・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_records"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "unlinkLedgerRecordTicket",
+   "method": "DELETE",
+   "path": "/api/v1/records/:id/tickets/:ticket_id",
+   "what": "削除（records）— 台帳の 1 件を開いて中を見る・直す・チケットを付ける・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_records"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
+   ]
+  },
+  {
+   "op": "importLedgerRecords",
+   "method": "POST",
+   "path": "/api/v1/records/import",
+   "what": "作成・実行（records）— 台帳の 1 件を一覧で見る・足す・リストを取り込む",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "ledger_records"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2019"
    ]
   },
   {
@@ -4907,6 +6065,23 @@
    "status": "作った",
    "owner_tickets": [
     "K-717"
+   ]
+  },
+  {
+   "op": "listTicketRepeats",
+   "method": "GET",
+   "path": "/api/v1/ticket-repeats",
+   "what": "取得（tickets）— 見えるチケットのくり返しの決まり（次に動く時刻の早い順・止めている物は後。件数の上限は DB の関数が持つ）",
+   "flows": [
+    "F4"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tickets"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2022"
    ]
   },
   {
@@ -5549,7 +6724,7 @@
    "op": "listTickets",
    "method": "GET",
    "path": "/api/v1/tickets",
-   "what": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認で絞る・並べる・見せる欄を足す・id",
+   "what": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認で絞る・くり返すチケットで絞る・並べ",
    "flows": [
     "F4",
     "F7"
@@ -6019,7 +7194,7 @@
    "op": "listTicketLinks",
    "method": "GET",
    "path": "/api/v1/tickets/:id/links",
-   "what": "取得（ticket_links）— チケットのつながり（関連・派生元）を見る。片方が見えないときは番号だけ。子チケットは meta.children",
+   "what": "取得（ticket_links）— チケットのつながり（関連・派生元・続く）を見る。片方が見えないときは番号だけ。子チケットは meta.children",
    "flows": [
     "F4"
    ],
@@ -6086,6 +7261,57 @@
    ]
   },
   {
+   "op": "getTicketRepeat",
+   "method": "GET",
+   "path": "/api/v1/tickets/:id/repeat",
+   "what": "取得（tickets）— チケットのくり返しを決める・一時的に止める・再開する",
+   "flows": [
+    "F4"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tickets"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2022"
+   ]
+  },
+  {
+   "op": "setTicketRepeat",
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/repeat",
+   "what": "置き換え（tickets）— チケットのくり返しを決める・一時的に止める・再開する",
+   "flows": [
+    "F4"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tickets"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2022"
+   ]
+  },
+  {
+   "op": "pauseTicketRepeat",
+   "method": "POST",
+   "path": "/api/v1/tickets/:id/repeat/pause",
+   "what": "作成・実行（tickets）— チケットのくり返しを決める・一時的に止める・再開する",
+   "flows": [
+    "F4"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tickets"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2022"
+   ]
+  },
+  {
    "op": "restoreTicket",
    "method": "POST",
    "path": "/api/v1/tickets/:id/restore",
@@ -6118,6 +7344,40 @@
    "status": "作った",
    "owner_tickets": [
     "K-62"
+   ]
+  },
+  {
+   "op": "setTicketSkill",
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/skill",
+   "what": "置き換え（tickets）— チケットで使うスキルを選ぶ・外す",
+   "flows": [
+    "F4"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tickets"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2022"
+   ]
+  },
+  {
+   "op": "setTicketTaskMark",
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/task-mark",
+   "what": "置き換え（tickets）— チケットに次の一手と目標の選びを付ける・詰まっている／引",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tickets"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2017"
    ]
   },
   {
@@ -6366,6 +7626,57 @@
    ]
   },
   {
+   "op": "getWorkspaceClosure",
+   "method": "GET",
+   "path": "/api/v1/workspace/closure",
+   "what": "取得（workspace）— 退会する（取り消せる期間の後にワークスペースのデータを消",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "account_events"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2027"
+   ]
+  },
+  {
+   "op": "requestWorkspaceClosure",
+   "method": "POST",
+   "path": "/api/v1/workspace/closure",
+   "what": "作成・実行（workspace）— 退会する（取り消せる期間の後にワークスペースのデータを消",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "account_events"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2027"
+   ]
+  },
+  {
+   "op": "cancelWorkspaceClosure",
+   "method": "DELETE",
+   "path": "/api/v1/workspace/closure",
+   "what": "削除（workspace）— 退会する（取り消せる期間の後にワークスペースのデータを消",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "account_events"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2027"
+   ]
+  },
+  {
    "op": "requestWorkspaceDeletion",
    "method": "POST",
    "path": "/api/v1/workspace/deletion",
@@ -6486,6 +7797,40 @@
     "K-72",
     "K-961"
    ]
+  },
+  {
+   "op": "updateWorkspaceSignals",
+   "method": "PATCH",
+   "path": "/api/v1/workspace/signals",
+   "what": "更新（workspace）— 会社の設定を決める",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tenants"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-1957"
+   ]
+  },
+  {
+   "op": "updateWorkspaceSkill",
+   "method": "PATCH",
+   "path": "/api/v1/workspace/skills/:id",
+   "what": "更新（workspace）— 配られたスキルを見て、自分のAI で使うかを選ぶ・管理者",
+   "flows": [
+    "F5"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tenant_distributions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2021"
+   ]
   }
  ],
  "legacy_routes": [
@@ -6519,6 +7864,14 @@
    "table": "acceptances",
    "class": "frozen",
    "why": "検収を作らない（D-155.44）。コードは使わない",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "account_close_settings",
+   "class": "internal",
+   "why": "退会を取り消せる日数などの設定（app スキーマ・アプリの役は直に触れない）。退会の関数が読む（K-2027）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -6672,7 +8025,9 @@
    "writes": [
     "F11",
     "F3",
-    "F5"
+    "F5",
+    "F7",
+    "F9"
    ],
    "reads": [],
    "boundary": true
@@ -6780,6 +8135,22 @@
    "boundary": false
   },
   {
+   "table": "company_model_changes",
+   "class": "internal",
+   "why": "会社の定義に書いた時の変更の記録（app スキーマ・アプリの役は直に触れない）。定義の表の trigger が関数 app.company_model_mark で書き、app.company_model_read を口 getCompanyModel が読む（K-2020）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "company_model_templates",
+   "class": "internal",
+   "why": "会社の定義の写し（テンプレ・app スキーマ・アプリの役は直に触れない）。関数 app.company_model_template_save が書き、app.company_model_read を口 getCompanyModel が読む（K-2020）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "conversations",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
@@ -6830,17 +8201,29 @@
   },
   {
    "table": "daily_plans",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json・タスクの今日の分 K-2017・2026-12-28 の決めで使い始めた）",
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "disclosure_settings",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [],
    "reads": [],
    "boundary": false
   },
   {
    "table": "disclosure_versions",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
-   "writes": [],
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [
+    "F12"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -6928,8 +8311,8 @@
   },
   {
    "table": "goal_allocations",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -6952,16 +8335,16 @@
   },
   {
    "table": "goal_versions",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [],
    "reads": [],
    "boundary": false
   },
   {
    "table": "goals",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -7139,6 +8522,26 @@
    "boundary": false
   },
   {
+   "table": "knowledge_upload_settings",
+   "class": "internal",
+   "why": "アップロードの大きさ・同時の数・断る拡張子（全体の既定と会社の行）。関数 app.knowledge_upload_rules が読み、口 getKnowledgeUploadRules の答えになる（K-2034）",
+   "writes": [],
+   "reads": [
+    "F9"
+   ],
+   "boundary": false
+  },
+  {
+   "table": "knowledge_uploads",
+   "class": "internal",
+   "why": "アップロードしたファイル 1 つ（1 回だけの印のハッシュ・出来た下書き・PC の仕事・読んだ状態）。書くのは app の関数だけ。口 uploadKnowledgeFile と上げ終わりの受け口が書き、getKnowledgePage の upload として出る（K-2034）",
+   "writes": [
+    "F9"
+   ],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "layers",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
@@ -7165,41 +8568,105 @@
    "boundary": false
   },
   {
+   "table": "ledger_ai_tasks",
+   "class": "internal",
+   "why": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。口 requestLedgerImportDraft ほかが app の関数を通して読み書きする（K-2019・D-200.11）",
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "ledger_definitions",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [
+    "F9"
+   ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "ledger_field_fills",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "ledger_field_roles",
+   "class": "internal",
+   "why": "口は無いが、台帳の形の関数（app.ledger_def_check・K-2018）が役の印を読む",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "ledger_field_types",
+   "class": "internal",
+   "why": "口は無いが、台帳の形の関数（app.ledger_def_board・app.ledger_def_check・K-2018）が項目の種類を読む",
    "writes": [],
    "reads": [],
    "boundary": false
   },
   {
    "table": "ledger_fields",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "ledger_limits",
+   "class": "internal",
+   "why": "口は無いが、台帳の形の関数（app.ledger_limit・K-2018）が上限を読む",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "ledger_record_guest_shares",
+   "class": "internal",
+   "why": "台帳の 1 件を渡した取引先のグループと見せる項目。口 setLedgerRecordShares が app の関数を通して書く（K-2019・D-200.11）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "ledger_record_tickets",
+   "class": "internal",
+   "why": "台帳の 1 件に付けたチケット。口 linkLedgerRecordTicket ほかが app の関数を通して読み書きする（K-2019・D-200.11）",
    "writes": [],
    "reads": [],
    "boundary": false
   },
   {
    "table": "ledger_records",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
-   "writes": [],
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
   {
    "table": "ledger_stages",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
-   "writes": [],
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
   {
    "table": "ledger_views",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -7213,12 +8680,41 @@
    "boundary": false
   },
   {
-   "table": "llm_routes",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "table": "llm_keys",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [
+    "F9"
+   ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "llm_providers",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [],
    "reads": [],
    "boundary": false
+  },
+  {
+   "table": "llm_route_kinds",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "llm_routes",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [
+    "F12",
+    "F9"
+   ],
+   "reads": [],
+   "boundary": true
   },
   {
    "table": "login_attempts",
@@ -7269,6 +8765,26 @@
    "boundary": false
   },
   {
+   "table": "member_skill_runs",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [
+    "F5"
+   ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "member_skill_uses",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [
+    "F5"
+   ],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "members",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
@@ -7283,8 +8799,8 @@
   },
   {
    "table": "memories",
-   "class": "frozen",
-   "why": "AI の記憶は物として無くした（D-152.20）。AI に覚えさせたいことはナレッジのページで受ける。口もコードも読まない・書かない。表と行は残す（AI の「覚えて」の印と道具 remember が DB の関数で書く間は行が増える。読む所は無い・K-712）",
+   "class": "skeleton",
+   "why": "会社モデルの口 getCompanyModel が数と題を読む（D-200.13 が D-152.20 の凍結を改めた）。書く口は足さない",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -7307,8 +8823,8 @@
   },
   {
    "table": "memory_proposals",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -7405,7 +8921,25 @@
    "boundary": false
   },
   {
+   "table": "ops_catalog_items",
+   "class": "internal",
+   "why": "運営が配るスキル・フック・テンプレの 1 行（app スキーマ・アプリの役は直に触れない）。運営の「配るもの」の関数が読み書きする（K-2032）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "ops_invoice_templates",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [
+    "F12"
+   ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "ops_llm_limits",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [
@@ -7453,6 +8987,14 @@
    "boundary": false
   },
   {
+   "table": "ops_skill_tags",
+   "class": "internal",
+   "why": "配るスキルのタグの一覧（app スキーマ・アプリの役は直に触れない）。運営の「配るもの」の関数が読み書きする（K-2032）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "payment_methods",
    "class": "frozen",
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
@@ -7467,6 +9009,14 @@
    "writes": [
     "F12"
    ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "pc_settings",
+   "class": "internal",
+   "why": "人ごとの使った量の知らせる割合と、いつも使う PC。app スキーマ・アプリの役は直に触れず、app の関数だけが読み書きする（口 updateMyUsage・PC の一覧・K-1959）",
+   "writes": [],
    "reads": [],
    "boundary": false
   },
@@ -7508,10 +9058,10 @@
    "table": "plans",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
-   "writes": [],
-   "reads": [
+   "writes": [
     "F12"
    ],
+   "reads": [],
    "boundary": false
   },
   {
@@ -7532,8 +9082,8 @@
   },
   {
    "table": "push_devices",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -7546,6 +9096,14 @@
    "reads": [
     "F4"
    ],
+   "boundary": false
+  },
+  {
+   "table": "rest_days",
+   "class": "internal",
+   "why": "休みの日（全部の会社の行と会社ごとの行・app スキーマ・アプリの役は直に触れない）。くり返しの次に動く日を数える関数 app.ticket_repeat_rest_days が読む（K-2022）",
+   "writes": [],
+   "reads": [],
    "boundary": false
   },
   {
@@ -7754,9 +9312,11 @@
   },
   {
    "table": "subprocessors",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
-   "writes": [],
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [
+    "F12"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -7781,9 +9341,33 @@
    "boundary": false
   },
   {
+   "table": "talk_digest_items",
+   "class": "internal",
+   "why": "会話のまとめの 1 行（app スキーマ・アプリの役は直に触れない）。関数 app.task_note_report・app.talk_digest_item_update が書く（K-2017）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "target_kinds",
    "class": "internal",
    "why": "口は無いがコードが使う（packages/db/src/seeds.ts ほか）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "task_day_items",
+   "class": "internal",
+   "why": "その日の分に選んだチケットの並び（app スキーマ・アプリの役は直に触れない）。口 getMyTaskDay・commitMyTaskDay・closeMyTaskDay が app の関数を通して読み書きする（K-2017）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "task_day_notes",
+   "class": "internal",
+   "why": "自分のAI が書く案（申し送り・今日の候補・夕方の振り分け・会話のまとめ・app スキーマ・アプリの役は直に触れない）。関数 app.task_note_enqueue・app.task_note_report が書き、口 getMyTaskNotes が読む（K-2017）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -7809,10 +9393,11 @@
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [
+    "F5",
     "F9"
    ],
    "reads": [],
-   "boundary": false
+   "boundary": true
   },
   {
    "table": "tenant_memberships",
@@ -7832,7 +9417,8 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [
     "F1",
-    "F10"
+    "F10",
+    "F9"
    ],
    "reads": [
     "F12"
@@ -7996,6 +9582,22 @@
    "boundary": false
   },
   {
+   "table": "ticket_repeat_rules",
+   "class": "internal",
+   "why": "チケットのくり返しの決まり（app スキーマ・アプリの役は直に触れない）。関数 app.ticket_repeat_set・app.ticket_repeat_pause が書き、app.ticket_repeat_get・app.ticket_repeat_list を口が読む（K-2022）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "ticket_repeat_runs",
+   "class": "internal",
+   "why": "くり返しで動いた回・動かせなかった回の記録（app スキーマ・アプリの役は直に触れない）。関数 app.ticket_repeat_fire が書く（K-2022）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "ticket_section_versions",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
@@ -8016,6 +9618,14 @@
    "boundary": false
   },
   {
+   "table": "ticket_skills",
+   "class": "internal",
+   "why": "チケットで使うスキル（app スキーマ・アプリの役は直に触れない）。関数 app.ticket_skill_set が書き、app.ticket_repeat_get と頼みの文の関数が読む（K-2022）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "ticket_stages",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
@@ -8026,6 +9636,14 @@
     "F4"
    ],
    "boundary": true
+  },
+  {
+   "table": "ticket_task_marks",
+   "class": "internal",
+   "why": "チケットに付けるタスクの印（次の一手・目標の選び・app スキーマ・アプリの役は直に触れない）。関数 app.ticket_task_mark_set が書き、口 getMyTaskDay・listMyTaskQueue が読む（K-2017）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
   },
   {
    "table": "ticket_thread_seen",
@@ -8062,16 +9680,16 @@
   },
   {
    "table": "units",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [],
    "reads": [],
    "boundary": false
   },
   {
    "table": "usage_meters",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [],
    "reads": [],
    "boundary": false

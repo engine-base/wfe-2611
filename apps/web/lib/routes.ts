@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:b4cb783d58285c12
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:80d460eba31414e7
 export interface RouteDef {
   id: string;
   route: string;
@@ -35,6 +35,12 @@ export const ROUTES: readonly RouteDef[] = [
     "route": "/ai/rules",
     "needsLogin": true,
     "release": "v2"
+  },
+  {
+    "id": "skills",
+    "route": "/ai/skills",
+    "needsLogin": true,
+    "release": "v1"
   },
   {
     "id": "clone-chat",
@@ -88,7 +94,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "company-model",
     "route": "/company-model",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "duties",
@@ -232,7 +238,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "ops-audit",
     "route": "/ops/audit",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "ops-billing",
@@ -250,17 +256,23 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "ops-disclosure",
     "route": "/ops/disclosure",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "ops-llm",
     "route": "/ops/llm",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "ops-notices",
     "route": "/ops/notices",
+    "needsLogin": true,
+    "release": "v1"
+  },
+  {
+    "id": "ops-plans",
+    "route": "/ops/plans",
     "needsLogin": true,
     "release": "v1"
   },
@@ -322,13 +334,13 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "records",
     "route": "/records",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "record-detail",
     "route": "/records/:id",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "requests",
@@ -370,7 +382,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "account-close",
     "route": "/settings/close",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "company-settings",
@@ -388,13 +400,13 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "ledger-def",
     "route": "/settings/ledgers",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "llm-routes",
     "route": "/settings/llm",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "bridge-setup",
@@ -412,7 +424,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "tasks",
     "route": "/tasks",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "tickets",
@@ -421,10 +433,10 @@ export const ROUTES: readonly RouteDef[] = [
     "release": "v1"
   },
   {
-    "id": "today",
-    "route": "/today",
+    "id": "ticket-repeat",
+    "route": "/tickets/:id/repeat",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "verify-email",

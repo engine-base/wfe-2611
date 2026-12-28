@@ -3,8 +3,8 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 34,
-  "total_apis": 376,
+  "total_screens": 47,
+  "total_apis": 456,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -694,6 +694,117 @@
    "missing": []
   },
   {
+   "screen_id": "tasks",
+   "screen_name": "タスク",
+   "mock_path": "06_mockup/v1/v1-tasks.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/task-day",
+     "act": "A55"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/me/task-day",
+     "act": "A55"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/task-day/close",
+     "act": "A56"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/task-day/notes",
+     "act": "A14"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/task-day/notes",
+     "act": "A14"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/task-day/notes",
+     "act": "A92"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/task-note",
+     "act": "A14"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/task-note",
+     "act": "A92"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/me/talk-digest-items/:id",
+     "act": "A92"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/tickets/:id/task-mark",
+     "act": "A50"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/task-queue",
+     "act": "A50"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
    "screen_id": "clone-chat",
    "screen_name": "分身の部屋：会話と知っていること",
    "mock_path": "06_mockup/v1/v1-clone-chat.html",
@@ -946,6 +1057,352 @@
    "missing": []
   },
   {
+   "screen_id": "records",
+   "screen_name": "台帳",
+   "mock_path": "06_mockup/v1/v1-records.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/records",
+     "act": "A24"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/records",
+     "act": "A47"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/records/import",
+     "act": "A47"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/record-import-drafts",
+     "act": "A47"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/record-import-drafts/:id",
+     "act": "A47"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/record-advice",
+     "act": "A24"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/record-advice/:id/resolve",
+     "act": "A24"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/ledger-result",
+     "act": "A47"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "record-detail",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "record-detail",
+   "screen_name": "台帳の1件",
+   "mock_path": "06_mockup/v1/v1-record-detail.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/records/:id",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/records/:id",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/records/:id/stage",
+     "act": "A19"
+    },
+    {
+     "role": "action",
+     "endpoint": "DELETE /api/v1/records/:id",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/records/:id/tickets",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "DELETE /api/v1/records/:id/tickets/:ticket_id",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/records/:id/shares",
+     "act": "A18"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/record-stages/:id/dispatch",
+     "act": "A19"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "ledger-def",
+   "screen_name": "台帳の形",
+   "mock_path": "06_mockup/v1/v1-ledger-def.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ledger-defs",
+     "act": "A44"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ledger-defs",
+     "act": "A44"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/ledger-defs/:id",
+     "act": "A44"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ledger-defs/ask",
+     "act": "A44"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ledger-defs/fills",
+     "act": "A44"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ledger-defs/fills/:id",
+     "act": "A44"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "company-model",
+   "screen_name": "会社モデル",
+   "mock_path": "06_mockup/v1/v1-company-model.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/company-model",
+     "act": "A45"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/company-model/templates",
+     "act": "A45"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
    "screen_id": "audit",
    "screen_name": "記録",
    "mock_path": "06_mockup/v1/v1-audit.html",
@@ -1104,6 +1561,77 @@
     "inquiry",
     "ledger-def",
     "member-detail",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "account-close",
+   "screen_name": "退会する",
+   "mock_path": "06_mockup/v1/v1-account-close.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/workspace/closure",
+     "act": "A42"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/workspace/closure",
+     "act": "A42"
+    },
+    {
+     "role": "action",
+     "endpoint": "DELETE /api/v1/workspace/closure",
+     "act": "A42"
+    }
+   ],
+   "transitions": [
+    "account",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
     "my-progress",
     "notices",
     "onboard-interview",
@@ -1346,6 +1874,11 @@
      "act": "A94"
     },
     {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/me/usage",
+     "act": "A94"
+    },
+    {
      "role": "data_fetch",
      "endpoint": "GET /api/v1/me/setup-tasks",
      "act": "A74"
@@ -1399,6 +1932,21 @@
      "role": "action",
      "endpoint": "DELETE /api/v1/me/ai-links/chatgpt",
      "act": "A74"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/app-devices",
+     "act": "A83"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/me/app-devices/:install_id",
+     "act": "A83"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/app-devices/:id/ask",
+     "act": "A83"
     }
    ],
    "transitions": [
@@ -1477,6 +2025,11 @@
      "act": "A75"
     },
     {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/workspace/signals",
+     "act": "A75"
+    },
+    {
      "role": "data_fetch",
      "endpoint": "GET /api/v1/workspace/plans",
      "act": "A69"
@@ -1548,6 +2101,46 @@
    "missing": []
   },
   {
+   "screen_id": "llm-routes",
+   "screen_name": "AI の動かし方",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/llm-routes",
+     "act": "A82"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/llm-routes",
+     "act": "A82"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/llm-routes/overage-ack",
+     "act": "A82"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/llm-routes/keys/:provider",
+     "act": "A82"
+    },
+    {
+     "role": "action",
+     "endpoint": "DELETE /api/v1/llm-routes/keys/:provider",
+     "act": "A82"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/llm-routes/keys/:provider/alert-ack",
+     "act": "A82"
+    }
+   ],
+   "transitions": [],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
    "screen_id": "ops-skills",
    "screen_name": "運営：配るもの",
    "mock_path": "06_mockup/v1/v1-ops-skills.html",
@@ -1574,68 +2167,53 @@
     },
     {
      "role": "data_fetch",
-     "endpoint": "GET /api/v1/ops/plans",
-     "act": "A133"
+     "endpoint": "GET /api/v1/ops/skills",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/skills",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/skills/:id/versions",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/ops/skills/:id/plans",
+     "act": "A59"
     },
     {
      "role": "data_fetch",
-     "endpoint": "GET /api/v1/ops/plan_proposals",
-     "act": "A133"
+     "endpoint": "GET /api/v1/ops/catalog",
+     "act": "A59"
     },
     {
      "role": "action",
-     "endpoint": "POST /api/v1/ops/plan_proposals",
-     "act": "A133"
+     "endpoint": "POST /api/v1/ops/catalog",
+     "act": "A59"
     },
     {
      "role": "action",
-     "endpoint": "PATCH /api/v1/ops/plan_proposals/:id",
-     "act": "A133"
-    },
-    {
-     "role": "data_fetch",
-     "endpoint": "GET /api/v1/ops/plan_proposals/:id/impact",
-     "act": "A133"
+     "endpoint": "PATCH /api/v1/ops/catalog/:id",
+     "act": "A59"
     },
     {
      "role": "action",
-     "endpoint": "POST /api/v1/ops/plan_proposals/:id/submit",
-     "act": "A133"
+     "endpoint": "POST /api/v1/ops/catalog/:id/release",
+     "act": "A59"
     },
     {
      "role": "action",
-     "endpoint": "POST /api/v1/ops/plan_proposals/:id/decide",
-     "act": "A133"
+     "endpoint": "PUT /api/v1/ops/catalog/:id/state",
+     "act": "A59"
     },
     {
      "role": "action",
-     "endpoint": "POST /api/v1/ops/plan_proposals/:id/return",
-     "act": "A133"
-    },
-    {
-     "role": "data_fetch",
-     "endpoint": "GET /api/v1/ops/plan_history",
-     "act": "A133"
-    },
-    {
-     "role": "data_fetch",
-     "endpoint": "GET /api/v1/ops/mcp_plan_caps",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "POST /api/v1/ops/mcp_plan_caps/impact",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "PUT /api/v1/ops/mcp_plan_caps",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "POST /api/v1/ops/plans",
-     "act": "A133"
+     "endpoint": "PUT /api/v1/ops/catalog-tags",
+     "act": "A59"
     }
    ],
    "transitions": [
@@ -2084,6 +2662,66 @@
    "missing": []
   },
   {
+   "screen_id": "ops-llm",
+   "screen_name": "運営：AI の動かし方と使用量",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/llm",
+     "act": "A85"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/workspaces/:id/llm_limit",
+     "act": "A85"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/ops/workspaces/:id/llm_limit",
+     "act": "A85"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/ops/workspaces/:id/llm_permit",
+     "act": "A85"
+    }
+   ],
+   "transitions": [],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "ops-disclosure",
+   "screen_name": "運営：開示資料",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/disclosure",
+     "act": "A86"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/disclosure/versions",
+     "act": "A86"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/disclosure/versions/:id/revert",
+     "act": "A86"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/disclosure/subprocessors",
+     "act": "A86"
+    }
+   ],
+   "transitions": [],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
    "screen_id": "ops-tenant",
    "screen_name": "運営：ワークスペースの 1 社",
    "mock_path": "06_mockup/v1/v1-ops-tenant.html",
@@ -2198,6 +2836,67 @@
     "ops-services",
     "ops-skills",
     "ops-support",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "ops-audit",
+   "screen_name": "運営：運営の記録",
+   "mock_path": "06_mockup/v1/v1-ops-audit.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/audit",
+     "act": "A65"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
     "policies",
     "records",
     "review",
@@ -2824,6 +3523,11 @@
      "role": "action",
      "endpoint": "POST /api/v1/tickets/:id/test-specs/order",
      "act": "A102"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ticket-repeats",
+     "act": "A139"
     }
    ],
    "transitions": [],
@@ -3134,6 +3838,21 @@
      "role": "data_fetch",
      "endpoint": "GET /api/v1/knowledge/review",
      "act": "A93"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/knowledge_uploads/rules",
+     "act": "A114"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/knowledge_uploads",
+     "act": "A114"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/knowledge-result",
+     "act": "A114"
     }
    ],
    "transitions": [],
@@ -3179,6 +3898,151 @@
      "role": "action",
      "endpoint": "POST /api/v1/client_requests/:id/draft",
      "act": "A122"
+    }
+   ],
+   "transitions": [],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "ticket-repeat",
+   "screen_name": "チケットのくり返し",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/tickets/:id/repeat",
+     "act": "A139"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/tickets/:id/repeat",
+     "act": "A139"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/tickets/:id/repeat/pause",
+     "act": "A139"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/tickets/:id/skill",
+     "act": "A140"
+    }
+   ],
+   "transitions": [],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "skills",
+   "screen_name": "（名前）のAI：スキル",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/skills",
+     "act": "A81"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/me/skills/:id",
+     "act": "A81"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/workspace/skills/:id",
+     "act": "A81"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/skills/:id/runs",
+     "act": "A81"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/skills/:id/runs",
+     "act": "A81"
+    }
+   ],
+   "transitions": [],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "ops-plans",
+   "screen_name": "運営：プラン",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/plans",
+     "act": "A133"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/plan_proposals",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plan_proposals",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/ops/plan_proposals/:id",
+     "act": "A133"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/plan_proposals/:id/impact",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plan_proposals/:id/submit",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plan_proposals/:id/decide",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plan_proposals/:id/return",
+     "act": "A133"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/plan_history",
+     "act": "A133"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/mcp_plan_caps",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/mcp_plan_caps/impact",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/ops/mcp_plan_caps",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plans",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plans/:plan_key/recommend",
+     "act": "A133"
     }
    ],
    "transitions": [],

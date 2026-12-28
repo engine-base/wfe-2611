@@ -91,8 +91,18 @@ class FlowTest(unittest.TestCase):
 
     def test_K722_FL_005_frozen_catalog(self) -> None:
         """目録 03_architecture/db-catalog.json の 8 つの表（memories・skills・skill_versions・skill_test_runs・policies・learning_candidates・knowledge_links・imports）が
-        frozen・理由に「無くした」と D-152 を含む。class_axes・kind_sections は段 5（K-563・K-578）の持ち物で、この葉は区分を変えない（試験は見ない）"""
+        frozen・理由に「無くした」と D-152 を含む。class_axes・kind_sections は段 5（K-563・K-578）の持ち物で、この葉は区分を変えない（試験は見ない）。
+        memories だけは D-200.13（2026-12-28）が改めた：会社モデルの口 getCompanyModel が読む。ほかに触るのは、人が抜ける時の片付けの 3 口だけ（それより増えたら赤）"""
+        self.assertEqual(CATALOG["memories"]["class"], "skeleton")
+        self.assertIn("D-200.13", CATALOG["memories"].get("why", ""))
+        sys.path.insert(0, str(ROOT / "05_flow"))
+        import screen_api
+
+        users = sorted(r[4] for rows in screen_api.SCREEN_API.values() for r in rows if "memories" in r[5])
+        self.assertEqual(users, ["getCompanyModel", "leaveWorkspace", "previewMemberRemoval", "removeMember"], "memories に触る口")
         for t in FROZEN:
+            if t == "memories":
+                continue
             self.assertEqual(CATALOG[t]["class"], "frozen", t)
             why = CATALOG[t].get("why", "")
             self.assertIn("D-152", why, t)

@@ -45,7 +45,7 @@ SCREEN = [
     (STEPS, "/^使えます：/", "features/F3/connect-pc/pc-cards.tsx", "`使えます：${name}`"),
     (STEPS, 'section[aria-labelledby="pc-list-title"] .k-pc-row', "features/F3/connect-pc/pc-cards.tsx", '<section className="k-pc-card" aria-labelledby="pc-list-title">'),
     (STEPS, ".k-pc-row", "features/F3/connect-pc/pc-cards.tsx", '<li className="k-pc-row" data-state={d.state} data-device={d.id}>'),
-    (STEPS, '".k-pc-pill:not(.k-pc-pill-off)"', "features/F3/connect-pc/pc-cards.tsx", '<span className="k-pc-pill" data-tone={p.tone}>'),
+    (STEPS, '".k-pc-pill:not([data-always-use])"', "features/F3/connect-pc/pc-cards.tsx", '<span className="k-pc-pill" data-tone={p.tone}>'),
     (SPEC, 'toHaveText("使える"', "features/F3/connect-pc/usable.ts", 'ready: { tone: "success", text: "使える" },'),
     (SPEC, 'toHaveAttribute("data-state", "live")', "features/F3/connect-pc/pc-cards.tsx", "data-state={d.state}"),
     (STEPS, 'getByTestId("pairing-code")', "features/F3/connect-pc/connect-dialog.tsx", 'data-testid="pairing-code"'),
@@ -188,7 +188,7 @@ class StagingCommonSteps(unittest.TestCase):
         steps = code(STEPS)
         self.assertRegex(steps, r"export const pcRow = \(page: Page, label: string\): Locator =>\s*page\.locator\('section\[aria-labelledby=\"pc-list-title\"\] \.k-pc-row'\)\.filter\(\{ hasText: label \}\);",
                          "PC をつないだ後の確かめの共通の 1 歩 pcRow（PM の決め）")
-        self.assertRegex(steps, r'export const pcPill = \(row: Locator\): Locator => row\.locator\("\.k-pc-pill:not\(\.k-pc-pill-off\)"\);')
+        self.assertRegex(steps, r'export const pcPill = \(row: Locator\): Locator => row\.locator\("\.k-pc-pill:not\(\[data-always-use\]\)"\);')
         live = re.search(r"export const liveOn = \(page: Page\): Locator =>(.*?);\n", steps, flags=re.S)
         self.assertIsNotNone(live, "liveOn の名前は残す（K-596・K-716・K-773・K-1151・K-1152 が pcRow・pcPill に寄せるまで）")
         self.assertRegex(live.group(1), r'getByRole\("status"\)\s*\.filter\(\{ hasText: /\^使えます：/ \}\)')

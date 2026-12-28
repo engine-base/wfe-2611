@@ -14,6 +14,7 @@ import { MEMORY_DENY, memoryOffEnv } from "./claude-memory";
 import { KANAME_TOOL_RULE, kanameServer, mcpArgs, type KanameTools } from "./kaname-tools";
 import { DEDICATED_SERVER, DEDICATED_TOOL_RULE, dedicatedServer, type DedicatedBrowser } from "./browser";
 import { modeArgs, optionArgs } from "./modes";
+import { isTaskNote } from "./task-note";
 import { controlResponse, label, parseLine, splitLines, userMessage, type Entry, type Ev, type Usage } from "./stream";
 
 const WIN = process.platform === "win32";
@@ -156,8 +157,20 @@ export interface Job {
   /** AI が使うブラウザ（D-119）：chrome＝本人の Chrome（Claude in Chrome）／off＝使わない。無ければ使わない（古い Kaname） */
   browser?: "chrome" | "dedicated" | "off" | null;
   /** 仕事の種類（D-117.1）：login_check＝預けたログイン情報で 1 回だけ入ってみる（AI は起こさない）。
-   *  client_request_draft＝届いた依頼の分身の案を道具なしで 1 回作る（K-929）。無ければ会話 */
-  kind?: "chat" | "login_check" | "ticket" | "client_request_draft" | null;
+   *  client_request_draft＝届いた依頼の分身の案を道具なしで 1 回作る（K-929）。ledger_ai＝台帳の下書き・案を道具なしで 1 回作る（K-2019）。
+   *  task_letter・task_candidates・task_evening・task_digest＝タスクの申し送り・候補・夕方の案・会話のまとめを道具なしで 1 回作る（K-2017）。無ければ会話 */
+  kind?:
+    | "chat"
+    | "login_check"
+    | "ticket"
+    | "client_request_draft"
+    | "ledger_ai"
+    | "knowledge_file"
+    | "task_letter"
+    | "task_candidates"
+    | "task_evening"
+    | "task_digest"
+    | null;
   /** チケットの仕事（K-62）：任されたチケットと段（make＝成果物を作る・execute＝承認の後の実行） */
   ticket_id?: string | null;
   /** make＝成果物を作る・execute＝承認の後の実行・dry_run＝試し打ち（K-746・確認項目を変えない仕事） */
@@ -302,6 +315,9 @@ export function runEnv(job: Job, guard?: Guard | null): NodeJS.ProcessEnv {
 const noTools = (job: Job): boolean => Array.isArray(job.tools) && job.tools.length === 0;
 /** 道具なしの仕事で、組み込みの道具・本人の設定の MCP・スキル・本人の CLAUDE.md と記憶を外す引数（K-1302・D-128.101） */
 const NO_TOOL_ARGS = ["--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--safe-mode"] as const;
+/** ファイルを読むだけの仕事か（K-2034）。道具は Read だけ・MCP とスキルと本人の作り込みを外す・見せるのは渡したフォルダだけ */
+const readsOnly = (job: Job): boolean => job.kind === "knowledge_file";
+const READ_ONLY_ARGS = ["--tools", "Read", "--strict-mcp-config", "--disable-slash-commands", "--safe-mode"] as const;
 /** 道具なしの仕事の一時の作業の場所の名前の頭（OS の一時の置き場の直下・git の外） */
 const NONE_PREFIX = "kaname-none-";
 /** 結末が決まってから CLI が閉じるのを待つ長さ。過ぎたら止めて、閉じてから場所を消す（K-1302） */
@@ -328,21 +344,27 @@ export function buildArgs(
     "stdio",
   ];
   if (job.agent_session_id) args.push("--resume", job.agent_session_id);
-  args.push(...modeArgs(job.permission_mode));
+  const reads = readsOnly(job);
+  args.push(...modeArgs(reads ? null : job.permission_mode));
   // 道具なしの仕事（K-1302）：道具・MCP・スキル・本人の作り込みを外す。可変長の --tools の値（空）のすぐ後ろは -- の引数
-  const none = noTools(job);
+  const none = !reads && noTools(job);
   if (none) args.push(...NO_TOOL_ARGS);
+  if (reads) args.push(...READ_ONLY_ARGS);
   // 本人の Chrome を使う（Claude in Chrome・D-119）。可変長の引数より前に置く
-  const chrome = !none && job.browser === "chrome";
+  const chrome = !none && !reads && job.browser === "chrome";
   if (chrome) args.push("--chrome");
   // Kaname の道具（D-110）と Bridge 専用のブラウザ（D-119）を 1 本の設定で渡す。
   // --mcp-config は可変長なので、すぐ後ろに別の引数（--append-system-prompt 等）が来る位置に置く
-  // 届いた依頼の案（client_request_draft・K-929）は道具なしで作る仕事なので、Kaname の道具のサーバーも渡さない
+  // 届いた依頼の案（client_request_draft・K-929）・台帳の仕事（ledger_ai・K-2019）・タスクの案（task_…・K-2017）は道具なしで作る仕事なので、Kaname の道具のサーバーも渡さない
   const kaname =
-    none || job.kind === "client_request_draft"
+    none ||
+    job.kind === "knowledge_file" ||
+    job.kind === "client_request_draft" ||
+    job.kind === "ledger_ai" ||
+    isTaskNote(job.kind)
       ? null
       : kanameServer(tools, job.tool_token, job.kind ?? "chat", job.talk_kind, job.phase);
-  const own = !none && job.browser === "dedicated" && dedicated ? dedicatedServer(dedicated) : null;
+  const own = !none && !reads && job.browser === "dedicated" && dedicated ? dedicatedServer(dedicated) : null;
   args.push(...mcpArgs({ kaname, [DEDICATED_SERVER]: own }));
   // 会話の仕事にだけ Kaname の書き方を渡す（記憶のまとめなど会話の無い仕事は、渡した文の指示だけで動く）
   if (job.conversation_id) {
@@ -361,7 +383,8 @@ export function buildArgs(
     ...(chrome ? [CHROME_TOOL_RULE] : []),
     ...(own ? [DEDICATED_TOOL_RULE] : []),
   ];
-  const allowed = none ? null : extra.length ? [...(job.allowed_tools ?? []), ...extra] : (job.allowed_tools ?? null);
+  const allowed =
+    none || reads ? null : extra.length ? [...(job.allowed_tools ?? []), ...extra] : (job.allowed_tools ?? null);
   args.push(...optionArgs({ model: job.model ?? null, effort: job.effort ?? null, allowed_tools: allowed }));
   return args;
 }
@@ -429,7 +452,7 @@ function runOnce(
     const env = runEnv(job, guard);
     // 道具なしの仕事（K-1302）は、毎回新しく作る中身の無い一時の場所で起こす（本人の作業の場所の道・git の名前を AI の前に置かない）
     let scratch: string | null = null;
-    if (noTools(job)) {
+    if (noTools(job) || readsOnly(job)) {
       try {
         scratch = mkdtempSync(join(tmpdir(), NONE_PREFIX));
       } catch {

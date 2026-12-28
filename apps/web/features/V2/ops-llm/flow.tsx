@@ -14,6 +14,7 @@ import { isReasonEmpty } from "@/features/F12/ops/reason-field";
 import { stampOf, type LimitChange } from "./limit-change";
 import { appendLimitChange } from "./limit-log";
 import {
+  CONFIRM_REASON,
   LIMIT_ERROR,
   historyItems,
   costRows,
@@ -30,11 +31,6 @@ import { OpsLlmView, type LimitConfirm, type LimitEdit, type PlanLimit, type Pro
 
 /** 本人か確かめられなかった時の文（本体の取り直しの小窓と同じ正本の文） */
 const failedText = (): string => CATALOG["E-AUTH-021"]?.message ?? "";
-/** 本人確認の小窓の「何の前の確かめか」 */
-const CONFIRM_REASON = {
-  save: "上限を変える前に、本人か確かめます",
-  reset: "上限をプランの値に戻す前に、本人か確かめます",
-} as const;
 
 export interface OpsLlmHostProps {
   companies: readonly LlmCompany[];

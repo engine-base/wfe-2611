@@ -1,5 +1,5 @@
 "use client";
-// 概要の画面（K-480・行為 A58・D-128.10）：グループの状態の内訳・最近の更新・マイルストーンの進み（K-1497）・空の枠（残りの量・分類ごと）。
+// 概要の画面（K-480・行為 A58・D-128.10）：グループの状態の内訳・最近の更新・マイルストーンの進み（K-1497）・残りの量・分類ごと（K-1958）。
 //   口は getScopeOverview を 1 回だけ（一覧の口は呼ばない）。更新の種類の札は手元で絞る（口を呼び直さない）。書かない
 //   グループを選んでいないとき（K-1414・R7）：外枠の問い合わせ（SHELL_KEY・口を足さない）のグループを札で並べる。
 //     作れる役（外枠の答えの役が owner・admin）にだけ「グループを作る」（/members?add=group）。役が分からない・ops には出さない
@@ -8,6 +8,7 @@ import { useState } from "react";
 import { ErrorState, Loading } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import { colorOf } from "@/components/k/color-of";
+import { classCountsOf, remainingLineOf } from "./amounts-data";
 import { feedDaysOf, filtersOf, milestoneRowsOf, statusOf, type FeedFilter } from "./overview-data";
 import { OverviewPanels } from "./panels";
 import { OverviewPickGroup } from "./pick-group";
@@ -81,6 +82,8 @@ export function OverviewView({ scopeId, waiting = false }: { scopeId: string | n
       }}
       status={statusOf(read.data.stages, read.data.total)}
       milestones={milestoneRowsOf(read.data.milestones, scopeId ?? "")}
+      remaining={remainingLineOf(read.data.remaining)}
+      classes={classCountsOf(read.data.classes, scopeId ?? "")}
     />
   );
 }

@@ -298,7 +298,7 @@ describe("K-823 記録を探す（listAuditEvents）", () => {
       expect(await one("select app.audit_kind($1) as v", [a]), a).toBe("perm");
   });
 
-  it("K823-API-004 札で絞る：deleted は消した行だけ。運営の札は 0 件・持ち出しの札（書き出しは作らない）は無い札で 422 で、運営の記録（ops_audit_events）は出ない", async () => {
+  it("K823-API-004 札で絞る：deleted は消した行だけ。運営がした行が無い会社では運営の札は 0 件・持ち出しの札（書き出しは作らない）は無い札で 422 で、運営の記録（ops_audit_events）は出ない", async () => {
     await ready();
     const del = await ids(await get(admin, "kind=deleted&limit=100&from=" + at(0) + "&to=" + at(200)));
     expect(sortSet(del)).toEqual(sortSet([E["a3"]!, E["a4"]!, E["a8"]!, E["a12"]!]));
@@ -604,5 +604,47 @@ describe("K-823 記録を探す（listAuditEvents）", () => {
     for (const k of AUDIT_KINDS) expect(block).toContain(k);
     expect(AUDIT_LIMIT_MAX).toBe(100);
     expect(block).toMatch(/maximum:\s*100/);
+  });
+
+  it("K1964-API-001 運営がした行（actor_role が ops）：札は ops・起こした人は運営の会社の人の名前・文は決めの字。会社の人の同じ操作は perm のまま。ほかの札と混ざらない", async () => {
+    await ready();
+    const OPS = "00000000-0000-4000-8000-000000000001";
+    const sc = await one(
+      "insert into scopes (tenant_id, name, ticket_prefix) values ($1, 'k1964 運営', '') returning id as v",
+      [OPS],
+    );
+    const person = await f.person(OPS, sc, { name: "運営の佐藤", role: "ops" });
+    const put = (role: string, actor: string, action: string, payload: Record<string, unknown>, sec: number) =>
+      one(
+        `insert into audit_events (tenant_id, actor_member_id, actor_role, action, target_type, target_id, payload, occurred_at)
+         values ($1, $2, $3, $4, 'tenants', $7, $5, $6) returning id as v`,
+        [O.tenantId, actor, role, action, payload, at(sec), O.tenantId],
+      );
+    const peek = await put("ops", person.id, "peek.open", { target_label: "会社", reason: "調べ" }, 9001);
+    const stop = await put("ops", person.id, "workspace.stop", { reason: "支払いが無い", note: "社内の控え" }, 9002);
+    const memo = await put("ops", person.id, "inquiry.note", { target_label: "開けない" }, 9003);
+    const plan = await put("ops", person.id, "plan.change", { target_label: "無料 → チーム" }, 9004);
+    const mine = await put("member", outsider.id, "workspace.renamed", { to: "新しい名前" }, 9005);
+    const r = await get(outsider, "kind=ops&limit=100");
+    const list = (await json(r)).data!.entries;
+    expect(list.map((x) => x.id)).toEqual([plan, memo, stop, peek]);
+    expect(list.map((x) => x.text)).toEqual([
+      "代わりにプランを変えた（無料 → チーム）",
+      "問い合わせ「開けない」の対応を進めた",
+      "ワークスペースを止めた",
+      "ワークスペースの中を見た",
+    ]);
+    expect(list.every((x) => x.kind === "ops" && x.actor?.name === "運営の佐藤")).toBe(true);
+    expect(list.map((x) => x.reason)).toEqual([null, null, "支払いが無い", "調べ"]);
+    expect(await r.clone().text()).not.toContain("社内の控え");
+    const perm = await ids(await get(outsider, "kind=perm&limit=100"));
+    expect(perm).toContain(mine);
+    expect(perm).not.toContain(stop);
+  });
+
+  it("K1964-API-002 守り：ほかの会社の管理者には出ない・自分の範囲だけの人（メンバー）は運営の行を読めない", async () => {
+    await ready();
+    expect(await ids(await get(admin, "kind=ops"))).toEqual([]);
+    expect(await ids(await get(worker, "kind=ops"))).toEqual([]);
   });
 });

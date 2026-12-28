@@ -5,12 +5,15 @@
 //   期限は「土日を飛ばす」（既定は入り）で土日なら次の月曜に直す。棒ごと動かしたときの開始日は直さない（土日に始まってよい・口は曜日を問わない）。
 //   親の期限を過ぎる日は「にする」を押せない形（口も 409 E-DUE-005 で守る）。送るのは updateTicket の
 //   { due_on, start_on・expected_start_on（棒ごとのときだけ）, due_reason, expected_due_on }。成功は書いた日付を渡して読み直す（onMoved に id と日付・答えの中身は使わない）。先に変えられていたときは id だけを渡す（読み直すだけ）。
+//   あとに続くもの（K-1967）：小窓を開いたら listTicketLinks で続く物を読む。読み終わるまで「にする」は押せない。在ってチェックが付いていれば move_followers を足して送る。
 //   日付の計算・理由の確かめは K-484 の due-dates.ts を呼ぶ（写さない）
 import { useCallback, useRef, useState } from "react";
 import { PAGE_ERROR, errorCodeOf, errorText, useNotify } from "@/components/k";
 import { call, type CallErr } from "@/lib/api/call";
 import { CATALOG } from "@kaname/errors/catalog";
 import { addDays, checkReason, exceedsParent, jstToday, label, skipWeekend } from "../due/due-dates";
+import { HIDDEN_TICKET } from "@/features/F4/links/views";
+import type { ApiLink } from "@/features/F4/links/link-search";
 import type { GanttMove, GanttScale } from "./gantt-inner";
 import type { NewDates } from "./gantt-read";
 
@@ -21,8 +24,10 @@ export const START_AFTER_DUE = "開始日は、期限より後にはできませ
 /** 左の端を、チケットを作った日より前へ動かしたときのお知らせ */
 export const startFloorText = (made: string): string =>
   `開始日は、チケットを作った日（${label(made)}）より前にはできません`;
-/** あとに続くものの枠の 1 行（つながりに「続く」がまだ無い） */
-export const NO_FOLLOW = "つながりの「続く」はまだ使えません";
+/** あとに続くもの（K-1967・つながりの「続く」）を読んでいる間・読めなかったときの字 */
+const FOLLOW_READING = "あとに続くものを読んでいます";
+const FOLLOW_FAILED = "あとに続くものを読めませんでした。このチケットだけを動かします";
+const FOLLOW_NOTE = "その先に続くものも一緒に動きます。完了したものと期限の無いものは動きません";
 /** 断られた後に棒の口を読み直す番号（先に変えられた・消えた） */
 const RELOAD_CODES = new Set(["E-DUE-007", "E-DUE-008"]);
 
@@ -81,7 +86,27 @@ export interface MoveRow {
   parent: { number: string; due: string | null } | null;
 }
 
+/** 続く物の日付（手元の行に在る物だけ出す） */
+export type DatesOf = (id: string) => { start: string | null; due: string } | null;
+interface Follower {
+  id: string | null;
+  text: string;
+}
+/** 直に続く物だけ（完了した物は動かないので出さない） */
+const followersOf = (links: readonly ApiLink[]): Follower[] =>
+  links
+    .filter((l) => l.kind === "follows" && l.side === "before" && l.other.stage?.key !== "done")
+    .map((l) => ({
+      id: l.other.id,
+      text: `${l.other.number} ${l.other.visible ? (l.other.title ?? "") : HIDDEN_TICKET}`,
+    }));
+
 interface Draft {
+  /** 小窓 1 回分の印（前の小窓の読みの答えを入れない） */
+  opened: string;
+  /** null＝読んでいる・"failed"＝読めなかった */
+  followers: Follower[] | null | "failed";
+  follow: boolean;
   row: MoveRow;
   edge: GanttMove["edge"];
   /** 動かした先（土日を直す前） */
@@ -100,6 +125,11 @@ export interface MoveDialogState {
   to: string;
   shift: string;
   parent?: { number: string; due: string; fits: boolean };
+  followers: { text: string }[];
+  followEmpty?: string;
+  followLabel: string;
+  followNote: string;
+  followChecked: boolean;
   weekend: { checked: boolean; note: string };
   owner: string;
   reason: string;
@@ -107,6 +137,8 @@ export interface MoveDialogState {
   notice: string | null;
   confirmDate: string;
   busy: boolean;
+  /** 続く物を読んでいる（「にする」だけ押せない・やめるは押せる） */
+  waiting: boolean;
 }
 
 /** 詳細の口の答えのうち、作った時刻だけ */
@@ -126,8 +158,20 @@ const newKey = (): string =>
 
 const finalDue = (d: Draft): string => (d.weekend ? skipWeekend(d.rawDue).day : d.rawDue);
 
-function view(d: Draft, busy: boolean): MoveDialogState {
+const shiftText = (days: number): string => (days >= 0 ? `${days} 日後ろへ` : `${-days} 日前へ`);
+const spanText = (start: string | null, due: string): string => (start ? `${label(start)}〜${label(due)}` : label(due));
+const listOf = (d: Draft): Follower[] => (Array.isArray(d.followers) ? d.followers : []);
+
+function view(d: Draft, busy: boolean, datesOf: DatesOf): MoveDialogState {
   const due = finalDue(d);
+  // 続く物は、土日を直した後の期限と前の期限の差だけ動く（口と同じ）
+  const days = daysBetween(d.row.due, due);
+  const followText = (f: Follower): string => {
+    const at = f.id ? datesOf(f.id) : null;
+    if (!at?.due) return f.text;
+    const to = spanText(at.start ? addDays(at.start, days) : null, addDays(at.due, days));
+    return `${f.text}（${spanText(at.start, at.due)} → ${to}）`;
+  };
   const shift = daysBetween(d.row.due, d.rawDue);
   const fixed = d.weekend ? skipWeekend(d.rawDue) : { day: d.rawDue, moved: false };
   const p = d.row.parent;
@@ -135,7 +179,16 @@ function view(d: Draft, busy: boolean): MoveDialogState {
     ticket: { number: d.row.number, title: d.row.title },
     from: dayLabel(d.row.due),
     to: dayLabel(d.rawDue),
-    shift: shift >= 0 ? `${shift} 日後ろへ` : `${-shift} 日前へ`,
+    shift: shiftText(shift),
+    followers: listOf(d).map((f) => ({ text: followText(f) })),
+    ...(d.followers === null
+      ? { followEmpty: FOLLOW_READING }
+      : d.followers === "failed"
+        ? { followEmpty: FOLLOW_FAILED }
+        : {}),
+    followLabel: `あとに続くものも ${shiftText(days)}動かす`,
+    followNote: FOLLOW_NOTE,
+    followChecked: d.follow,
     ...(p && p.due ? { parent: { number: p.number, due: label(p.due), fits: !exceedsParent(due, p.due) } } : {}),
     weekend: { checked: d.weekend, note: fixed.moved ? `${dayLabel(d.rawDue)}→ ${dayLabel(fixed.day)}になる` : "" },
     owner: d.row.owner,
@@ -144,6 +197,7 @@ function view(d: Draft, busy: boolean): MoveDialogState {
     notice: d.notice ?? null,
     confirmDate: label(due),
     busy,
+    waiting: d.followers === null,
   };
 }
 
@@ -152,11 +206,18 @@ export interface MoveBars {
   openMove: (row: MoveRow, move: GanttMove, scale: GanttScale) => void;
   onReason: (text: string) => void;
   onWeekend: (checked: boolean) => void;
+  onFollow: (checked: boolean) => void;
   submit: () => void;
   cancel: () => void;
 }
 
-export function useMoveBars({ onMoved }: { onMoved: (id: string, to?: NewDates) => void }): MoveBars {
+export function useMoveBars({
+  onMoved,
+  datesOf,
+}: {
+  onMoved: (id: string, to?: NewDates) => void;
+  datesOf: DatesOf;
+}): MoveBars {
   const notify = useNotify();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -208,6 +269,16 @@ export function useMoveBars({ onMoved }: { onMoved: (id: string, to?: NewDates) 
     [notify, onMoved],
   );
 
+  /** 小窓を開いた後に、続く物を 1 回読む。読めなければその旨を出し、このチケットだけを動かせる */
+  const readFollowers = useCallback(
+    async (id: string, opened: string) => {
+      const r = await call("listTicketLinks", { params: { id }, screenId: "tickets" }).catch(() => null);
+      const links = r?.ok && Array.isArray(r.data) ? (r.data as unknown as ApiLink[]) : null;
+      set((d) => (d.opened === opened ? { ...d, followers: links ? followersOf(links) : "failed" } : d));
+    },
+    [set],
+  );
+
   const openMove = useCallback(
     (row: MoveRow, move: GanttMove, scale: GanttScale) => {
       if (move.edge === "start") {
@@ -217,13 +288,26 @@ export function useMoveBars({ onMoved }: { onMoved: (id: string, to?: NewDates) 
       }
       const rawDue = shiftBy(row.due, move.diff, scale);
       const start = move.edge === "move" && row.start ? shiftBy(row.start, move.diff, scale) : null;
-      setDraft({ row, edge: move.edge, rawDue, start, weekend: true, reason: "", key: newKey() });
+      const opened = newKey();
+      setDraft({
+        opened,
+        followers: null,
+        follow: true,
+        row,
+        edge: move.edge,
+        rawDue,
+        start,
+        weekend: true,
+        reason: "",
+        key: newKey(),
+      });
+      void readFollowers(row.id, opened);
     },
-    [moveStart],
+    [moveStart, readFollowers],
   );
 
   const submit = async () => {
-    if (!draft || sending.current) return;
+    if (!draft || sending.current || draft.followers === null) return;
     const due = finalDue(draft);
     const p = draft.row.parent;
     if (p?.due && exceedsParent(due, p.due)) return;
@@ -236,6 +320,7 @@ export function useMoveBars({ onMoved }: { onMoved: (id: string, to?: NewDates) 
     setBusy(true);
     set((d) => ({ ...d, reasonError: undefined, notice: undefined }));
     const withStart = draft.start !== null;
+    const follow = draft.follow && listOf(draft).length > 0;
     try {
       const res = await call("updateTicket", {
         params: { id: draft.row.id },
@@ -245,13 +330,19 @@ export function useMoveBars({ onMoved }: { onMoved: (id: string, to?: NewDates) 
           due_reason: r.value,
           expected_due_on: draft.row.due,
           ...(withStart ? { expected_start_on: draft.row.start } : {}),
+          ...(follow ? { move_followers: true } : {}),
         },
         idempotencyKey: draft.key,
         screenId: "tickets",
       });
       if (res.ok) {
         setDraft(null);
-        notify(`期限を ${label(due)} に変えました`);
+        const moved = Number((res.data as unknown as { followers_moved?: number }).followers_moved ?? 0);
+        notify(
+          moved > 0
+            ? `期限を ${label(due)} に変えました。あとに続く ${moved} 件も動かしました`
+            : `期限を ${label(due)} に変えました`,
+        );
         onMoved(draft.row.id, { due, ...(draft.start !== null ? { start: draft.start } : {}) });
         return;
       }
@@ -268,10 +359,11 @@ export function useMoveBars({ onMoved }: { onMoved: (id: string, to?: NewDates) 
   };
 
   return {
-    dialog: draft ? view(draft, busy) : null,
+    dialog: draft ? view(draft, busy, datesOf) : null,
     openMove,
     onReason: (text) => set((d) => ({ ...d, reason: text, reasonError: undefined })),
     onWeekend: (checked) => set((d) => ({ ...d, weekend: checked })),
+    onFollow: (checked) => set((d) => ({ ...d, follow: checked })),
     submit: () => void submit(),
     cancel: () => {
       if (!sending.current) setDraft(null);

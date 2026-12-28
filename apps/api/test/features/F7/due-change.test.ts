@@ -69,7 +69,7 @@ describe("K-483 期限を変える（updateTicket の期限の組・本物の DB
     expect(r.status, await r.clone().text()).toBe(200);
     const d = (await json(r)).data as Record<string, unknown>;
     expect(Object.keys(d).sort()).toEqual(["changed", "message_id", "ticket"]);
-    expect(Object.keys(d["ticket"] as object).sort()).toEqual(["due_on", "id", "number", "updated_at"]);
+    expect(Object.keys(d["ticket"] as object).sort()).toEqual(["due_on", "due_time", "id", "number", "updated_at"]);
     expect([d["changed"], (d["ticket"] as Record<string, unknown>)["due_on"]]).toEqual([true, jst(10)]);
     expect((await row(t.id)).due_on).toBe(jst(10));
     const ls = await lines(t.id);
@@ -301,7 +301,14 @@ describe("K-483 期限を変える（updateTicket の期限の組・本物の DB
       [jst(1), jst(3)],
     ]);
     const d = (await json(r)).data as Record<string, unknown>;
-    expect(Object.keys(d["ticket"] as object).sort()).toEqual(["due_on", "id", "number", "start_on", "updated_at"]);
+    expect(Object.keys(d["ticket"] as object).sort()).toEqual([
+      "due_on",
+      "due_time",
+      "id",
+      "number",
+      "start_on",
+      "updated_at",
+    ]);
     expect((await notices(t.id)).map((n) => n.member_id)).toEqual([boss.id]);
     expect(await audits(t.id)).toHaveLength(1);
   });

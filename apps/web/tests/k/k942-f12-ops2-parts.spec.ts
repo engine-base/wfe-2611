@@ -2,7 +2,7 @@
 //   （K-72 の葉・W0）」の試験（実 Chrome と、ファイル・検査を読む試験・実装より先に積む）。
 //   的：開発用の置き場 /dev/mock/f12-ops2（索引と 23 状態）。運営の外枠・表・選ぶ欄の並び・試験の道具は K-941 が運んだ物を読む。
 //   見ること：23 状態が全部描ける・幅 375／768／1440 で横のはみ出し 0・運営の画面は運営の外枠（会社の側の 13-9 だけ顧客の外枠）・
-//   配るものは 操作・ひな形・プラン の 3 つ（業務の型は無い）・書き出し・取引先の字が無い・部品は口を呼ばない・デザインの検査（G37・G72）が緑。
+//   配るものは 操作・ひな形 の 2 つ（業務の型は無い。プランは配るものの外の独立した行・K-2030）・書き出し・取引先の字が無い・部品は口を呼ばない・デザインの検査（G37・G72）が緑。
 //   画面に出す字と並びは下絵が正。テストはチケットを作る人が書き、実装する人は変えない
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
@@ -57,7 +57,7 @@ const OWNER: Readonly<Record<string, string>> = {
   "oq-plans-add-waiting": "K-1935",
   "oq-plan-add-review": "K-1935",
   "oq-template-update": "K-1016",
-  // v1.0.5 K-1518 が書き足した 13 状態（配るもの › プラン › Claude から使う）。前の 23 状態は変えない
+  // v1.0.5 K-1518 が書き足した 13 状態（プラン › Claude から使う）。前の 23 状態は変えない
   "oq-plan-mcp": "K-1518",
   "oq-plan-mcp-loading": "K-1518",
   "oq-plan-mcp-empty": "K-1518",
@@ -241,7 +241,7 @@ test("K942-UI-006 40 状態のどれを開いても、口（/api/）を 1 回も
   expect(bridge).toBe(0);
 });
 
-test("K942-UI-007 運営の 33 状態は運営の外枠で、左のメニューの今の印が場所に合う（受信箱→問い合わせ・お知らせ→お知らせ・請求→請求・プラン→配るもの）。会社の側（oq-template-update）だけ顧客の外枠", async ({
+test("K942-UI-007 運営の 33 状態は運営の外枠で、左のメニューの今の印が場所に合う（受信箱→問い合わせ・お知らせ→お知らせ・請求→請求・ひな形と操作→配るもの・プラン→プラン。K-2030：プランは配るものの外の独立した行）。会社の側（oq-template-update）だけ顧客の外枠", async ({
   page,
 }) => {
   await guard(page);
@@ -254,7 +254,11 @@ test("K942-UI-007 運営の 33 状態は運営の外枠で、左のメニュー�
     ["oq-inbox", "問い合わせ"],
     ["oq-notices", "お知らせ"],
     ["oq-bills", "請求"],
-    ["oq-plans", "配るもの"],
+    ["oq-templates", "配るもの"],
+    ["oq-operations", "配るもの"],
+    ["oq-plans", "プラン"],
+    ["oq-plan-edit", "プラン"],
+    ["oq-plan-log", "プラン"],
   ] as const) {
     await openState(page, DIR, id, 1440);
     await expect(nav.locator('a[aria-current="page"] .k-nav-label'), id).toHaveText(label);
@@ -341,7 +345,7 @@ test("K942-UI-013 請求：見出し「請求」と組「絞り込み」。ま�
   }
 });
 
-test("K942-UI-014 配るもの：操作・ひな形の頁の中の行き先「配るものの中」は 操作・ひな形・プラン の 3 つだけ（業務の型は無い・D-156.7）で、開いている物が今の印。プランの頁（oq-plans）には「配るものの中」が無い（K-2016：プランは 配るもの の外・下絵は部品に hrefs={{ nav: null }} を渡す）", async ({
+test("K942-UI-014 配るもの：操作・ひな形の頁の中の行き先「配るものの中」は 操作・ひな形 の 2 つだけ（業務の型は無い・D-156.7。プランは無い・K-2030）で、開いている物が今の印。プランの頁（oq-plans）には「配るものの中」が無い（K-2016・K-2030：プランは 配るもの の外）", async ({
   page,
 }) => {
   await guard(page);
@@ -351,8 +355,8 @@ test("K942-UI-014 配るもの：操作・ひな形の頁の中の行き先「�
   ] as const) {
     await openState(page, DIR, id, 1440);
     const sub = page.getByRole("navigation", { name: "配るものの中", exact: true }).getByRole("link");
-    await expect(sub).toHaveCount(3);
-    await expect(sub).toHaveText([/^操作/, /^ひな形/, /^プラン/]);
+    await expect(sub).toHaveCount(2);
+    await expect(sub).toHaveText([/^操作/, /^ひな形/]);
     await expect(sub.filter({ hasText: label }), id).toHaveAttribute("aria-current", "page");
   }
   // K-2016：プランの頁は 配るもの の外。題が出てから（描き終わってから）nav が 0 なのを見る

@@ -3,13 +3,7 @@
 //   正の絵：下絵 /dev/mock/v2/v2-ops-plans（features/V2/ops-plans の usePlanCrumb：中の頁は「プラン › その頁の題」・題とパンくずの終わりは同じ字）。
 //   ブラウザ・口は使わない。行 ID は 11_tickets/K-2016.md の表と 1 対 1。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { describe, expect, it } from "vitest";
-import {
-  PLANS_PATH,
-  editTitle,
-  planCrumbs,
-  proposalTitle,
-  reviewTitle,
-} from "../features/F12/ops2/plan-crumbs-shape";
+import { PLANS_PATH, editTitle, planCrumbs, proposalTitle, reviewTitle } from "../features/F12/ops2/plan-crumbs-shape";
 import { addTitle } from "../features/F12/ops2/plan-add-shape";
 import type { PlanProposal } from "../features/F12/ops2/plans-shape";
 import { proposalOf } from "../tests/k/ops-plans-mock";
@@ -28,11 +22,11 @@ describe("K-2016 いまの場所の並び", () => {
     expect(Object.keys(planCrumbs(null)[0] ?? {})).toEqual(["label"]);
   });
 
-  it("K2016-UT-002 題が在る：「プラン」（行き先 /ops/skills/plans）と、題（行き先なし）の 2 つ。題の前後の空白は落とす", () => {
-    expect(PLANS_PATH).toBe("/ops/skills/plans");
-    expect(planCrumbs("プランの記録")).toEqual([{ label: "プラン", href: "/ops/skills/plans" }, { label: "プランの記録" }]);
+  it("K2016-UT-002 題が在る：「プラン」（行き先 /ops/plans）と、題（行き先なし）の 2 つ。題の前後の空白は落とす", () => {
+    expect(PLANS_PATH).toBe("/ops/plans");
+    expect(planCrumbs("プランの記録")).toEqual([{ label: "プラン", href: "/ops/plans" }, { label: "プランの記録" }]);
     expect(planCrumbs("  Claude から使える物　")).toEqual([
-      { label: "プラン", href: "/ops/skills/plans" },
+      { label: "プラン", href: "/ops/plans" },
       { label: "Claude から使える物" },
     ]);
     expect(Object.keys(planCrumbs("プランの記録")[1] ?? {})).toEqual(["label"]);
@@ -46,7 +40,7 @@ describe("K-2016 いまの場所の並び", () => {
     expect(a[0]).not.toBe(b[0]);
     a.push({ label: "足した" });
     (a[0] as { label: string }).label = "書き換えた";
-    expect(planCrumbs("プランの記録")).toEqual([{ label: "プラン", href: "/ops/skills/plans" }, { label: "プランの記録" }]);
+    expect(planCrumbs("プランの記録")).toEqual([{ label: "プラン", href: "/ops/plans" }, { label: "プランの記録" }]);
     expect(planCrumbs(null)).not.toBe(planCrumbs(null));
   });
 
@@ -74,7 +68,9 @@ describe("K-2016 案の頁の題", () => {
     // 無い鍵（/new?plan=zzz）・まだ読めていない
     expect(proposalTitle(undefined, null)).toBeNull();
     // 下書き・差し戻された案：作る形（題は案の plan_name から。プランの行が無くても出る）
-    expect(proposalTitle(team, p({ state: "draft", can_edit: true, can_decide: false }))).toBe("チームの値段を変える案");
+    expect(proposalTitle(team, p({ state: "draft", can_edit: true, can_decide: false }))).toBe(
+      "チームの値段を変える案",
+    );
     expect(proposalTitle(undefined, p({ state: "returned", can_edit: true, can_decide: false }))).toBe(
       "チームの値段を変える案",
     );

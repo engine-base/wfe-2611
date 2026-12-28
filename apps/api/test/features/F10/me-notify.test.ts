@@ -18,6 +18,9 @@ const EVENTS = [
   "clone_finished",
   "ticket_changed",
   "new_device",
+  // K-2031（2026-12-28 の決め「下絵が正」）：出来事は 9 つ・届け方にプッシュ（11_tickets/K-2031.md「前からの試験を替えた所」）
+  "notice",
+  "inquiry",
 ];
 const get = (p: P, ws?: string) => h.call(p, "GET", `/me/notification-settings${ws ? `?workspace_id=${ws}` : ""}`);
 const patch = (p: P, body: unknown, key?: string) =>
@@ -75,7 +78,7 @@ describe("K-837 知らせの設定（getNotificationSettings・updateNotificatio
     });
     expect([...d["urgent_override"]].sort()).toEqual(["approval_due_today", "clone_stopped"]);
     expect((d["events"] as Record<string, unknown>[]).map((e) => e.key)).toEqual(EVENTS);
-    expect(Object.keys(d["events"][0]).sort()).toEqual(["bell", "fixed", "key", "mail"]);
+    expect(Object.keys(d["events"][0]).sort()).toEqual(["bell", "fixed", "key", "mail", "push"]);
     expect(ev(d, "approval_waiting")).toMatchObject({ bell: true, mail: true, fixed: false });
     expect(ev(d, "clone_finished")).toMatchObject({ bell: true, mail: false, fixed: false });
     expect(ev(d, "new_device")).toMatchObject({ bell: true, mail: true, fixed: true });
@@ -169,7 +172,7 @@ describe("K-837 知らせの設定（getNotificationSettings・updateNotificatio
     const w = await h.world();
     for (const [field, body] of [
       ["events", { events: [{ key: "nope", bell: true }] }],
-      ["events", { events: Array.from({ length: 8 }, (_, i) => ({ key: EVENTS[i % 7], bell: true })) }],
+      ["events", { events: Array.from({ length: 10 }, (_, i) => ({ key: EVENTS[i % 9], bell: true })) }],
       ["events", { events: [{ key: "learning_suggested", bell: true }] }],
       ["events", { events: [{ key: "mentioned" }] }],
       ["events", { events: [{ key: "mentioned", bell: "yes" }] }],

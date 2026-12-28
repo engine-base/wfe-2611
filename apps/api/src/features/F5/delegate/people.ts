@@ -1,4 +1,4 @@
-// AI に任せる（K-62）の人が呼ぶ口：delegateTicket（任せる）・listTicketRuns（実行の一覧）・getActionRun（実行の 1 件）と、getTicket の can.delegate。
+// AI に任せる（K-62）の人が呼ぶ口：delegateTicket（任せる）・listTicketRuns（実行の一覧）・getActionRun（実行の 1 件）と、getTicket の can.delegate・repeat（使うスキルとくり返し・K-2022）。
 //   任せられるのはそのチケットを直せる人なら誰でも（D-128.138）。動くのは押した人の AI（その人の PC）。
 //   書くのは関門 C2 の app.ticket_delegate（仕事・実行の記録・段・やり取りの 1 行を 1 つの処理で・0091）だけ。
 //   守りの所で例外になったら通さず止める側に倒す（503・E-PAGE-003・何も積まない）。ログに本文を出さない
@@ -10,6 +10,7 @@ import { listQueryIssues } from "../../../contract/list_query.js";
 import { mailOverdue, type OverdueMailOptions } from "../approve-complete/queue.js";
 import { SWEEP_TICKET_AND_OVERDUE, sweepWithOverdue } from "../approve-complete/sweep.js";
 import type { OverdueMail } from "../../F8/handovers/overdue.js";
+import { isRow, toTicketRepeat, type TicketRepeat } from "../../F4/ticket-repeat/shape.js";
 
 /** PC をつなぐ画面（E-CONN-001 の一手） */
 export const SETUP_BRIDGE = "/setup/bridge";
@@ -28,6 +29,16 @@ const down = (where: string, e: unknown): HookReply => {
   console.error(`[delegate] ${where}：止める側に倒した（${(e as Error)?.name ?? "Error"}）`);
   return fromCatalog("E-PAGE-003", 503);
 };
+/** 詳細に載せる 2 つ：任せられるか（can.delegate）と、使うスキル・くり返し（repeat・K-2022。GET /tickets/:id/repeat の data と同じ形・読めなければ null） */
+interface Extras {
+  can: boolean;
+  repeat: TicketRepeat | null;
+}
+/** DB への往復は 1 回のまま（画面が詳細と別に /repeat を読まずに済む・K235-UI-003） */
+const EXTRAS_SQL =
+  "select jsonb_build_object('can', app.ticket_can_delegate($1), 'repeat', app.ticket_repeat_get($1)) as v";
+const CAN_SQL = "select app.ticket_can_delegate($1) as v";
+
 const notFound = (): HookReply => ({ status: 404, body: { error: "not_found", code: "NOT_FOUND" } });
 
 export function peopleHooks(
@@ -38,6 +49,20 @@ export function peopleHooks(
   const inTenant = <T>(a: HookArgs, sql: string, args: unknown[]) =>
     withTenant(pool, a.ctx, async (cl) => (await cl.query<{ v: T }>(sql, args)).rows[0]?.v);
   const getTicket = base["getTicket"];
+  /** くり返しが読めない時も詳細は止めない：repeat は null にして、任せられるかだけを読み直す */
+  const extrasOf = async (a: HookArgs): Promise<Extras> => {
+    try {
+      const v = await inTenant<unknown>(a, EXTRAS_SQL, [a.id]);
+      if (!isRow(v)) return { can: false, repeat: null };
+      const repeat = isRow(v["repeat"]) ? toTicketRepeat(v["repeat"]["data"]) : null;
+      return { can: v["can"] === true, repeat };
+    } catch (e) {
+      console.error(
+        `[delegate] チケットの詳細：くり返しを読めなかったので飛ばした（${(e as Error)?.name ?? "Error"}）`,
+      );
+      return { can: (await inTenant<boolean>(a, CAN_SQL, [a.id])) === true, repeat: null };
+    }
+  };
   return {
     delegateTicket: {
       before: async (a: HookArgs) => {
@@ -118,9 +143,9 @@ export function peopleHooks(
         const r = getTicket?.before ? await getTicket.before(a) : undefined;
         if (!r || r.status !== 200) return r;
         const body = r.body as { data: Record<string, unknown> };
-        const can = await inTenant<boolean>(a, "select app.ticket_can_delegate($1) as v", [a.id]);
+        const { can, repeat } = await extrasOf(a);
         const prev = (body.data["can"] ?? {}) as Record<string, unknown>;
-        return { ...r, body: { ...body, data: { ...body.data, can: { ...prev, delegate: can === true } } } };
+        return { ...r, body: { ...body, data: { ...body.data, can: { ...prev, delegate: can }, repeat } } };
       },
     },
   };

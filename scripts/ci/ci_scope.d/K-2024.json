@@ -1,0 +1,62 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261228202400_llm_routes_settings.sql",
+    "packages/db/migrations/20261228120000_ops_llm_limits.sql",
+    "packages/db/policies/20261228202400_llm_routes_settings.sql",
+    "apps/api/src/features/F10/llm-routes/index.ts",
+    "apps/api/src/features/F10/llm-routes/keys.ts",
+    "apps/api/src/features/F10/llm-routes/verify.ts",
+    "apps/api/src/hooks/llm-routes.ts",
+    "apps/api/src/mcp/tools/llm_routes.ts",
+    "apps/api/src/server.ts",
+    "apps/api/test/features/F10/llm-routes.kit.ts",
+    "05_flow/screen_api.d/K-2024.py",
+    "scripts/ci/contract_shape.d/K-2024.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/llm-routes.test.ts",
+    "apps/api/test/features/F10/llm-keys.test.ts",
+    "apps/api/test/mcp/tools/llm-routes.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F10/llm-routes.test.ts",
+    "apps/api/test/features/F10/llm-keys.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_llm_routes.test.ts",
+    "apps/api/test/generated/put_llm_routes.test.ts",
+    "apps/api/test/generated/post_llm_routes_overage_ack.test.ts",
+    "apps/api/test/generated/put_llm_routes_keys_provider.test.ts",
+    "apps/api/test/generated/delete_llm_routes_keys_provider.test.ts",
+    "apps/api/test/generated/post_llm_routes_keys_provider_alert_ack.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/llm-routes/shape.ts",
+    "apps/web/features/V2/llm-routes/views.tsx",
+    "apps/web/features/V2/llm-routes/flow.tsx",
+    "apps/web/features/V2/llm-routes/sample.ts",
+    "apps/web/app/(work)/settings/llm/use-llm-routes.ts",
+    "apps/web/app/(work)/settings/llm/screen.tsx",
+    "apps/web/app/(work)/settings/llm/page.tsx",
+    "apps/web/tests/k/k2024-kit.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2024-llm-routes-shape.test.ts",
+    "apps/web/tests/k/k2024-llm-routes.spec.ts",
+    "apps/web/tests/k/k2024-llm-keys.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2024-llm-routes.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2024",
+  "apps/web/tests/k/k2024-llm-keys.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2024"
+ }
+}

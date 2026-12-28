@@ -4,9 +4,13 @@
 //   どれでもなければ children（読む形）。URL には持たない（K-682 の決め）
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNotify } from "@/components/k";
 import type { PageAnswer } from "./shape";
+import { UploadPanel, UploadWatch } from "./upload-panel";
+import { statusOf } from "./upload-shape";
+import { useReloadKnowledge } from "./use-knowledge";
+import { targetOfPage } from "./use-tree-ops";
 import { WritingPage } from "./writing-page";
 
 export interface WritingSlotProps {
@@ -24,14 +28,33 @@ export function isWriting(page: PageAnswer, editing: boolean): boolean {
 export function WritingSlot({ page, editing, setEditing, children }: WritingSlotProps): ReactNode {
   const router = useRouter();
   const notify = useNotify();
+  const reload = useReloadKnowledge(page.id);
+  const [reuploadOf, setReuploadOf] = useState<string | null>(null);
   if (!isWriting(page, editing)) return children;
+  const go = (href: string): void => router.push(href as Route);
+  // 案が入ったら欄を作り直す（K-2034）。人が先に書いていた時は口が案を捨てるので、ready にならず書いた物が残る
+  const filled = statusOf(page.upload) === "ready";
   return (
-    <WritingPage
-      key={page.id}
-      page={page}
-      setEditing={setEditing}
-      go={(href) => router.push(href as Route)}
-      notify={(text) => notify(text)}
-    />
+    <>
+      <WritingPage
+        key={`${page.id}:${filled ? "filled" : "open"}`}
+        page={page}
+        setEditing={setEditing}
+        go={go}
+        notify={(text) => notify(text)}
+        onReupload={() => setReuploadOf(page.id)}
+      />
+      {page.upload ? <UploadWatch key={page.id} page={page} /> : null}
+      {reuploadOf === page.id ? (
+        <UploadPanel
+          target={targetOfPage(page)}
+          folder={page.place.folder_id ?? undefined}
+          shelfName={page.place.shelf_name}
+          go={go}
+          reloadTree={() => reload({ tree: true })}
+          onClose={() => setReuploadOf(null)}
+        />
+      ) : null}
+    </>
   );
 }

@@ -3,7 +3,7 @@
 //   全部のワークスペースをまたいで、運営の誰が・どこに・何をしたかと、セキュリティの出来事を見る入口。
 //   行のワークスペースを押すと、そのワークスペースの詳細の「記録」に着く。運営の人のできることを変えるのは「運営の人」の画面
 //   表は 3 つとも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）
-import { Badge, Empty, PageBody, PageHeader, Tabs, TextLink, type BadgeTone } from "@/components/k";
+import { Badge, Button, Empty, PageBody, PageHeader, Tabs, TextLink, type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { Note, Stack } from "@/features/V2/parts";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
@@ -54,6 +54,32 @@ export interface OpsAuditViewProps {
   people: readonly OpsPersonRow[];
   /** 「運営の人」の画面の道 */
   teamHref: string;
+  /** 運営の記録の全部の数（まだ読んでいない前の分も。無ければ渡した行の数） */
+  logTotal?: number;
+  /** 本人の確かめを待っている出来事の全部の数（無ければ渡した行から数える） */
+  waitingTotal?: number;
+  /** 前の分がまだ在る時だけ渡す。押すと後ろに足される */
+  moreLogs?: MoreProps;
+  moreSecurity?: MoreProps;
+}
+export interface MoreProps {
+  busy: boolean;
+  onMore: () => void;
+}
+
+/** 前の分がまだ在る時だけ表の下に出す。札と探す欄は読み込んだ分だけを絞るので、そのことも書く */
+function More({ more }: { more: MoreProps | undefined }) {
+  if (!more) return null;
+  return (
+    <Stack>
+      <Note>まだ前の分があります。絞り込みと探す欄は、いま出ている分の中だけを探します。</Note>
+      <div>
+        <Button variant="outlined" loading={more.busy} onClick={more.onMore}>
+          もっと前を読む
+        </Button>
+      </div>
+    </Stack>
+  );
 }
 
 const SECURITY_STATE: Record<SecurityState, { label: string; tone: BadgeTone }> = {
@@ -179,7 +205,7 @@ function PeoplePanel({ people, teamHref }: { people: readonly OpsPersonRow[]; te
 }
 
 export function OpsAuditView(p: OpsAuditViewProps) {
-  const waiting = p.security.filter((s) => s.state === "waiting").length;
+  const waiting = p.waitingTotal ?? p.security.filter((s) => s.state === "waiting").length;
   return (
     <PageBody labelledBy="ops-audit-title">
       <PageHeader
@@ -194,11 +220,25 @@ export function OpsAuditView(p: OpsAuditViewProps) {
             value={p.tab}
             onValueChange={(v) => p.onTab?.(v as OpsAuditTab)}
             items={[
-              { value: "log", label: `運営の記録 ${p.logs.length}`, panel: <LogPanel logs={p.logs} /> },
+              {
+                value: "log",
+                label: `運営の記録 ${p.logTotal ?? p.logs.length}`,
+                panel: (
+                  <>
+                    <LogPanel logs={p.logs} />
+                    <More more={p.moreLogs} />
+                  </>
+                ),
+              },
               {
                 value: "security",
                 label: waiting > 0 ? `セキュリティの出来事 ${waiting}` : "セキュリティの出来事",
-                panel: <SecurityPanel security={p.security} />,
+                panel: (
+                  <>
+                    <SecurityPanel security={p.security} />
+                    <More more={p.moreSecurity} />
+                  </>
+                ),
               },
               {
                 value: "people",

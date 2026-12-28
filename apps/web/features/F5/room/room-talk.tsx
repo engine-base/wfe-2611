@@ -17,7 +17,15 @@ import { roomName } from "./room-words";
 import { TalkBody, TalkNotice, type ComposerMode, type ConvItem, type Entry } from "./talk";
 import { talkBox } from "./flow-box";
 import { openTalkStream } from "./talk-stream";
-import { jstDay, stopNotice, toConvItems, toEntries, type ConversationView, type MessageView } from "./talk-words";
+import {
+  jstDay,
+  stopNotice,
+  toConvItems,
+  toEntries,
+  type ConversationRow,
+  type ConversationView,
+  type MessageView,
+} from "./talk-words";
 import { useAiChoice } from "./use-ai-choice";
 import { useCloneMe } from "./use-clone";
 import {
@@ -54,8 +62,10 @@ export interface TalkShape {
 export interface TalkPort {
   /** 頁の道（既定 /ai/talk） */
   base?: string;
-  frame?: Pick<RoomFrameProps, "links" | "extraTabs" | "crumbTab">;
-  useShape?: (view: ConversationView | undefined, hasMore: boolean) => TalkShape;
+  frame?: Pick<RoomFrameProps, "links" | "crumbTab">;
+  /** 一覧に並べる会話の種類（口 listConversations の kinds。渡さなければ今までどおり＝ふつうの会話だけ・K-2031） */
+  kinds?: string;
+  useShape?: (view: ConversationView | undefined, hasMore: boolean, rows: readonly ConversationRow[]) => TalkShape;
 }
 const NO_SHAPE: TalkShape = {};
 const noShape = (): TalkShape => NO_SHAPE;
@@ -110,7 +120,7 @@ export function RoomTalkPage(port: TalkPort = {}) {
   useLayoutEffect(() => {
     void qc.invalidateQueries({ queryKey: TALK_KEY, refetchType: "none" });
   }, [qc]);
-  const convs = useConvs();
+  const convs = useConvs(port.kinds);
   const rows = convs.data ?? [];
   // スマホで ?c も ?new も無く、会話が在る（読み中を含む）→ 一覧だけの画面
   const mview = !c && !isNew && (convs.isPending || rows.length > 0) ? "list" : "chat";
@@ -139,7 +149,7 @@ function RoomTalk({
   const me = useCloneMe();
   const name = roomName(me.isSuccess ? me.data : undefined);
   const pc = me.isSuccess ? me.data.pc : undefined;
-  const convs = useConvs();
+  const convs = useConvs(port.kinds);
   const rows = convs.data ?? [];
   const today = jstDay(new Date().toISOString());
 
@@ -157,7 +167,7 @@ function RoomTalk({
   const view = conv.data;
   const older = useOlder(openId);
   const hasMore = older.more ?? view?.has_more ?? false;
-  const shape = (port.useShape ?? noShape)(view, hasMore);
+  const shape = (port.useShape ?? noShape)(view, hasMore, rows);
 
   // 読み直しをまとめる：読み直し中に来た分は 1 回だけ後ろに積む
   const refetch = useRef(conv.refetch);
@@ -257,7 +267,8 @@ function RoomTalk({
     asked.current = true;
     setSayNote(null);
     setText("");
-    void qc.invalidateQueries({ queryKey: CONVS_KEY, exact: true });
+    // 一覧は kinds つきの鍵も同じ頭なので、頭で当てて読み直す
+    void qc.invalidateQueries({ queryKey: CONVS_KEY });
     if (r.created) router.replace(go(`?c=${r.id}`), { scroll: false });
     else
       void qc.refetchQueries({ queryKey: convKey(r.id), exact: true }).finally(() => {
@@ -330,7 +341,7 @@ function RoomTalk({
   return (
     <TalkBody
       name={name}
-      convs={shape.convs?.(toConvItems(rows, today)) ?? toConvItems(rows, today)}
+      convs={shape.convs?.(toConvItems(rows, today, name)) ?? toConvItems(rows, today, name)}
       current={current}
       entries={view ? (shape.entries?.(toEntries(messages, work, today)) ?? toEntries(messages, work, today)) : []}
       mview={mview}

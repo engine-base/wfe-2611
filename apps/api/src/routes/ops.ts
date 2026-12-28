@@ -4,6 +4,17 @@ import type { Vars } from "../middleware/tenant.js";
 import { op, type ContractDeps } from "../contract/op.js";
 
 export function register(app: Hono<Vars>, deps: ContractDeps): void {
+  app.get("/api/v1/ops/audit", op(deps, "listOpsAudit"));
+  app.get("/api/v1/ops/catalog", op(deps, "getOpsCatalog"));
+  app.post("/api/v1/ops/catalog", op(deps, "createOpsCatalogItem"));
+  app.put("/api/v1/ops/catalog-tags", op(deps, "saveOpsCatalogTags"));
+  app.patch("/api/v1/ops/catalog/:id", op(deps, "updateOpsCatalogItem"));
+  app.post("/api/v1/ops/catalog/:id/release", op(deps, "releaseOpsCatalogItem"));
+  app.put("/api/v1/ops/catalog/:id/state", op(deps, "switchOpsCatalogItem"));
+  app.get("/api/v1/ops/disclosure", op(deps, "getOpsDisclosure"));
+  app.post("/api/v1/ops/disclosure/subprocessors", op(deps, "addOpsSubprocessor"));
+  app.post("/api/v1/ops/disclosure/versions", op(deps, "publishOpsDisclosure"));
+  app.post("/api/v1/ops/disclosure/versions/:id/revert", op(deps, "revertOpsDisclosure"));
   app.get("/api/v1/ops/inquiries", op(deps, "listOpsInquiries"));
   app.get("/api/v1/ops/inquiries/:id", op(deps, "getOpsInquiry"));
   app.patch("/api/v1/ops/inquiries/:id", op(deps, "updateOpsInquiry"));
@@ -14,6 +25,7 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.get("/api/v1/ops/invoices", op(deps, "listOpsInvoices"));
   app.post("/api/v1/ops/invoices/issue", op(deps, "issueOpsInvoices"));
   app.post("/api/v1/ops/invoices/:id/payments", op(deps, "recordPayment"));
+  app.get("/api/v1/ops/llm", op(deps, "getOpsLlm"));
   app.get("/api/v1/ops/mcp_plan_caps", op(deps, "getOpsMcpPlanCaps"));
   app.put("/api/v1/ops/mcp_plan_caps", op(deps, "updateOpsMcpPlanCaps"));
   app.post("/api/v1/ops/mcp_plan_caps/impact", op(deps, "previewOpsMcpPlanCaps"));
@@ -40,9 +52,14 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.post("/api/v1/ops/plan_proposals/:id/submit", op(deps, "submitPlanProposal"));
   app.get("/api/v1/ops/plans", op(deps, "listOpsPlans"));
   app.post("/api/v1/ops/plans", op(deps, "proposeOpsPlanAdd"));
+  app.post("/api/v1/ops/plans/:plan_key/recommend", op(deps, "recommendOpsPlan"));
   app.get("/api/v1/ops/pwned", op(deps, "listOpsPwned"));
   app.post("/api/v1/ops/pwned/pending/ack", op(deps, "ackOpsPwnedPending"));
   app.get("/api/v1/ops/shell", op(deps, "getOpsShell"));
+  app.get("/api/v1/ops/skills", op(deps, "listOpsSkills"));
+  app.post("/api/v1/ops/skills", op(deps, "createOpsSkill"));
+  app.put("/api/v1/ops/skills/:id/plans", op(deps, "dealOpsSkill"));
+  app.post("/api/v1/ops/skills/:id/versions", op(deps, "releaseOpsSkill"));
   app.get("/api/v1/ops/templates", op(deps, "listOpsTemplates"));
   app.get("/api/v1/ops/templates/:id", op(deps, "getOpsTemplate"));
   app.post("/api/v1/ops/templates/:id/versions", op(deps, "releaseOpsTemplate"));
@@ -51,6 +68,9 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.get("/api/v1/ops/workspaces/:id/audit", op(deps, "listOpsWorkspaceAudit"));
   app.get("/api/v1/ops/workspaces/:id/billing", op(deps, "getOpsWorkspaceBilling"));
   app.get("/api/v1/ops/workspaces/:id/inquiries", op(deps, "listOpsWorkspaceInquiries"));
+  app.get("/api/v1/ops/workspaces/:id/llm_limit", op(deps, "getOpsLlmLimit"));
+  app.put("/api/v1/ops/workspaces/:id/llm_limit", op(deps, "updateOpsLlmLimit"));
+  app.put("/api/v1/ops/workspaces/:id/llm_permit", op(deps, "updateOpsLlmPermit"));
   app.get("/api/v1/ops/workspaces/:id/members", op(deps, "listOpsWorkspaceMembers"));
   app.post("/api/v1/ops/workspaces/:id/members/:mid/resend-verification", op(deps, "resendOpsVerification"));
   app.post("/api/v1/ops/workspaces/:id/notices", op(deps, "sendWorkspaceNotice"));

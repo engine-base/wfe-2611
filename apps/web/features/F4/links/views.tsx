@@ -1,6 +1,6 @@
 "use client";
 // 子チケット・つながりの見た目（段 5・K-452・キャンバス TdLink。枝 c/段5 の下絵・部品先行）。口とはまだつながず、値と押したときの関数を props で受けて描くだけ。
-//   代表に聞くことのおすすめ：つながりは「関連」「派生元」の 2 つだけ（絵の提案文「これが終わったら始める」は使わない）。
+//   つながりは「関連」「派生元」「先にやる（続く）」。「続く」は期限を動かすときに一緒に動かせる（K-1967）。作る面で足せるのは関連と派生元だけ。
 //   子チケットは「子チケットを作る」から（親の担当・期限を写せる）。つながりは今あるチケットを探して足す／外す（チケットは消えない）。
 import type { ChangeEvent, ReactNode, Ref } from "react";
 import { Badge, Button, ColorTag, Confirm, Dialog, Radio, Tabs, TextField, type ColorKey } from "@/components/k";
@@ -21,26 +21,37 @@ export interface TicketRef {
   href?: string;
   /** false＝見えない相手（番号と「見えないチケット」だけを出し、題名と段の札は出さない・番号はリンクにしない） */
   visible?: false;
+  /** 題名も行き先にする（台帳の 1 件の区画・K-2019）。無ければ番号だけがリンク */
+  titleInLink?: boolean;
 }
-/** つながりの種類：derived＝自分から見て「派生元」（自分はそこから生まれた）／source＝「派生先」（相手が自分から生まれた）／related＝「関連」 */
-export type LinkKind = "derived" | "source" | "related";
+/** つながりの種類：derived＝自分から見て「派生元」（自分はそこから生まれた）／source＝「派生先」（相手が自分から生まれた）／related＝「関連」
+ *  after＝「先にやる」（自分は相手のあとに続く）／before＝「あとに続く」（相手が自分のあとに続く） */
+export type LinkKind = "derived" | "source" | "after" | "before" | "related";
 export interface LinkRow extends TicketRef {
   id: string;
   kind: LinkKind;
   /** 外せる（口の答えの can_remove）。false なら「外す」を出さない。無ければ外せる */
   canRemove?: boolean;
 }
-/** 小窓で足せる種類（派生先は相手の側から足すので、ここには出ない） */
-export type AddLinkKind = "related" | "derived";
+/** 小窓で足せる種類（派生先・あとに続くは相手の側から足すので、ここには出ない） */
+export type AddLinkKind = "related" | "derived" | "after";
 
 export const LINK_KIND_LABEL: Record<LinkKind, string> = {
   derived: "派生元",
   source: "派生先",
+  after: "先にやる",
+  before: "あとに続く",
   related: "関連",
 };
 const LINK_KIND_HELP: Record<AddLinkKind, string> = {
   related: "つながりがあるだけ。順番は決めない",
   derived: "このチケットは、選んだチケットから生まれた",
+  after: "選んだチケットが終わってから進む。期限を動かすとき、一緒に動かせる",
+};
+/** 小窓に出す種類の並び（作る口の links は関連と派生元だけを受ける） */
+const ADD_KINDS: Record<"detail" | "create", readonly AddLinkKind[]> = {
+  detail: ["related", "derived", "after"],
+  create: ["related", "derived"],
 };
 /** 見えない相手の字 */
 export const HIDDEN_TICKET = "見えないチケット";
@@ -75,7 +86,13 @@ function RefBody({ t }: { t: TicketRef }) {
   return (
     <>
       <TicketNo t={t} />
-      <span className="k-f4-links-title">{t.title}</span>
+      {t.titleInLink && t.href ? (
+        <a className="k-f4-links-title k-f4-links-link" href={t.href}>
+          {t.title}
+        </a>
+      ) : (
+        <span className="k-f4-links-title">{t.title}</span>
+      )}
       <StageBadge t={t} />
     </>
   );
@@ -95,9 +112,11 @@ export interface LinksSectionProps {
   onAddChild?: (() => void) | undefined;
   onAddLink?: (() => void) | undefined;
   onUnlink?: ((id: string) => void) | undefined;
+  /** 読むだけの形（足す・外すを出さない・K-2019 の直せない人）。渡さなければ今までどおり */
+  readOnly?: boolean;
 }
 
-const KIND_ORDER: readonly LinkKind[] = ["derived", "source", "related"];
+const KIND_ORDER: readonly LinkKind[] = ["derived", "source", "after", "before", "related"];
 
 /** 詳細の「子チケット・つながり」のカード（外側のクラスは詳細のカードのまま） */
 export function LinksSection({
@@ -110,6 +129,7 @@ export function LinksSection({
   onAddChild,
   onAddLink,
   onUnlink,
+  readOnly = false,
 }: LinksSectionProps) {
   if (collapsed) {
     return (
@@ -128,7 +148,7 @@ export function LinksSection({
     <section className="k-detail-links" aria-label="子チケット・つながり">
       <div className="k-detail-links-head">
         <h2>子チケット・つながり</h2>
-        {notice ? null : (
+        {notice || readOnly ? null : (
           <>
             <Button variant="outlined" size="sm" onClick={onAddChild}>
               子を足す
@@ -170,7 +190,7 @@ export function LinksSection({
                       <li key={l.id} className="k-f4-links-row">
                         <Badge tone="neutral">{LINK_KIND_LABEL[l.kind]}</Badge>
                         <RefBody t={l} />
-                        {l.canRemove === false ? null : (
+                        {l.canRemove === false || readOnly ? null : (
                           <Button
                             variant="ghost"
                             size="sm"
@@ -228,6 +248,11 @@ export interface LinkAddDialogProps {
   targetLabel?: string;
   /** 主ボタンの字（既定は「つなぐ」） */
   confirmLabel?: string;
+  /** つながりの種類の選び肢を替える（台帳の 1 件は「子チケット」「関連」・K-2019）。渡さなければ今までどおり（関連・派生元） */
+  kinds?: readonly { value: string; label: string; help: string }[];
+  /** kinds を渡した時の、選んでいる値と替えた時 */
+  kindValue?: string;
+  onKindValue?: (value: string) => void;
 }
 
 function Candidates({ p }: { p: LinkAddDialogProps }) {
@@ -274,19 +299,33 @@ function LinkPanel({ p }: { p: LinkAddDialogProps }) {
       <fieldset className="k-dialog-group">
         <legend>つながりの種類</legend>
         <div className="k-f4-links-types">
-          {(["related", "derived"] as const).map((k) => (
-            <Radio
-              key={k}
-              size="sm"
-              data-choice="f4-links-pick"
-              name="link-kind"
-              checked={p.kind === k}
-              onChange={() => p.onKind?.(k)}
-            >
-              {LINK_KIND_LABEL[k]}
-              <small>{LINK_KIND_HELP[k]}</small>
-            </Radio>
-          ))}
+          {p.kinds
+            ? p.kinds.map((k) => (
+                <Radio
+                  key={k.value}
+                  size="sm"
+                  data-choice="f4-links-pick"
+                  name="link-kind"
+                  checked={p.kindValue === k.value}
+                  onChange={() => p.onKindValue?.(k.value)}
+                >
+                  {k.label}
+                  <small>{k.help}</small>
+                </Radio>
+              ))
+            : ADD_KINDS[p.mode ?? "detail"].map((k) => (
+                <Radio
+                  key={k}
+                  size="sm"
+                  data-choice="f4-links-pick"
+                  name="link-kind"
+                  checked={p.kind === k}
+                  onChange={() => p.onKind?.(k)}
+                >
+                  {LINK_KIND_LABEL[k]}
+                  <small>{LINK_KIND_HELP[k]}</small>
+                </Radio>
+              ))}
         </div>
       </fieldset>
       <TextField

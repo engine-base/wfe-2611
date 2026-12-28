@@ -1,6 +1,7 @@
-import { PlansScreen } from "@/features/F12/ops2/plans-screen";
+import { redirect } from "next/navigation";
+import { planNewPath, type OldQuery } from "@/features/F12/ops2/plan-old-path";
 
-// 配るもの › プラン › いまのプラン（K-991）。入れ物（layout・運営の外枠）は K-946
-export default function OpsPlansPage() {
-  return <PlansScreen />;
+// 古い道（配るものの下のプラン）。プランは配るものの外に出たので、新しい道 /ops/plans へ送る（K-2030）
+export default async function OldOpsPlansPage({ searchParams }: { searchParams: Promise<OldQuery> }) {
+  redirect(planNewPath("", await searchParams));
 }

@@ -1,4 +1,4 @@
-// 配るもの › プラン › Claude から使う（/ops/skills/plans/mcp・K-1518）の試験の道具と答えの見本（K-1518 が持ち込む・ブラウザの試験と画面の外の試験の両方が読む）。
+// 運営のプラン › Claude から使う（/ops/plans/mcp・K-1518）の試験の道具と答えの見本（K-1518 が持ち込む・ブラウザの試験と画面の外の試験の両方が読む）。
 //   ops-mock.ts（K-965：運営のログインと外枠）と ops-plans-mock.ts（K-991：プランの口）の後ろに、可否の口 3 本と本人確認の取り直しの口の差し替えを足す（後に足した route が先に効く）。
 //   答えの形は 11_tickets/K-1517.md の「口」の表（OpsMcpPlanCaps 7 欄・OpsMcpPlanCapsImpact 6 欄・meta）。
 //   字・数は下絵（apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-v105-data.ts）と同じになる値。今は 2026-12-06 10:15（日本時間）に止める。固定の待ちは使わない
@@ -6,7 +6,7 @@ import type { Page, Request, Route } from "@playwright/test";
 import { uid } from "./ops-answers";
 
 export const MCP_NOW = new Date("2026-12-06T01:15:00Z");
-export const MCP_PATH = "/ops/skills/plans/mcp";
+export const MCP_PATH = "/ops/plans/mcp";
 
 /** 12 のまとまり（K-1517 の MCP_GROUPS と MCP_GROUP_INFO の字そのまま・並びも同じ） */
 export const GROUPS_A = [

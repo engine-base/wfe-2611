@@ -4,13 +4,14 @@
 //   K-1512：札と補足は一覧の usable で決める（usable.ts の pillOf・detailOf・D-191.1）。切れた行のボタンは、この PC の行だけ「つなぎ直す」・
 //   ほかの PC の行はボタンなし（usable の無い前の答えは今の「Bridge を起こす」のまま）。この PC の Bridge のカードは this-pc-bridge.tsx に移した。
 //   使った量：箱は出し、本当の値が無いので数は出さない（D-145.9）。
-//   値の無い物（どの PC をいつも使うか・PC の操作のメニュー）はキャンバスどおり出し、グレーで押せない形にする（D-145.9）
+//   いつも使う PC の札は一覧の always_use（K-1959・選ぶのは行の「…」）。知らせる割合は usage-notify.tsx
 import type { ReactNode } from "react";
 import { Button } from "@/components/k";
 import { errorText } from "@/components/k/error-of";
 import type { Device } from "./devices";
 import { AddPcButton, AddPcReason } from "./pc-row-parts";
 import { detailOf, jstStamp, pillOf, usableOf } from "./usable";
+import { NotifyRow, type NotifySetting } from "./usage-notify";
 import type { UsageMeter, UsageView } from "./usage-text";
 
 /** 日本時間の MM/DD（HH:MM）は決まりの関数 usable.ts に置いた（React を読まない所からも使う）。読む側のためにここからも出す */
@@ -40,7 +41,6 @@ function More({ name }: { name: string }) {
 
 function Row({
   d,
-  first,
   thisPc,
   onWake,
   onReconnect,
@@ -48,7 +48,6 @@ function Row({
   more,
 }: {
   d: Device;
-  first: boolean;
   /** この PC の行（/ping の device_id か覚えた id・K-1512） */
   thisPc: boolean;
   onWake: () => void;
@@ -69,10 +68,10 @@ function Row({
   const head = (
     <span className="k-pc-name">
       <span className="k-pc-label">{name}</span> {pill}
-      {first ? (
+      {d.always_use === true ? (
         <>
           {" "}
-          <span className="k-pc-pill k-pc-pill-off" data-tone="neutral" aria-disabled="true">
+          <span className="k-pc-pill" data-tone="neutral" data-always-use>
             いつも使う
           </span>
         </>
@@ -174,11 +173,10 @@ export function PcList({
       {onAdd ? <AddPcReason canPair={canPair} /> : null}
       {devices.length ? (
         <ul className="k-pc-list">
-          {devices.map((d, i) => (
+          {devices.map((d) => (
             <Row
               key={d.id}
               d={d}
-              first={i === 0}
               thisPc={thisId !== null && d.id === thisId}
               onWake={onWake}
               onReconnect={onReconnect ?? onWake}
@@ -198,7 +196,11 @@ export function PcList({
  *  値は口 getMyUsage の答え（use-usage.ts）。値のある窓は「いま N% ・ HH:MM にまた満ちる」と帯の長さを出す。
  *  値の無い窓・読む前は、今までどおり数も帯の長さも出さない（D-145.9）。
  *  読めなかった時は 5 時間の枠の箱に正本の文を 1 行で出す */
-export function Usage({ usage, failed }: { usage?: UsageView | null; failed?: string | null } = {}) {
+export function Usage({
+  usage,
+  failed,
+  notify,
+}: { usage?: UsageView | null; failed?: string | null; notify?: NotifySetting | null } = {}) {
   return (
     <>
       <UsageMeters {...(usage ? { usage } : {})} {...(failed ? { failed } : {})} />
@@ -207,7 +209,7 @@ export function Usage({ usage, failed }: { usage?: UsageView | null; failed?: st
           <h2 id="pc-per-ws-title">ワークスペースごとの内訳（週の枠）</h2>
         </div>
       </section>
-      <Limits />
+      <Limits notify={notify ?? null} />
     </>
   );
 }
@@ -237,28 +239,15 @@ export function UsageMeters({ usage, failed }: { usage?: UsageView | null; faile
   );
 }
 
-/** 超えそうなとき（キャンバス MePC）。決める口がまだ無い（選べる中身の決めが無い）ので、中身は空で押せない形（D-145.9）。
- *  切り替えは「切」の形（今は知らせが出ないのが本当）・選ぶ欄は値の字を出さない */
-function Limits() {
+/** 超えそうなとき（キャンバス MePC）。知らせる割合は本人が決める（K-1959）。
+ *  「枠を使い切ったら」は選べる中身の決めが無いので、空で押せない形のまま（D-145.9） */
+function Limits({ notify }: { notify: NotifySetting | null }) {
   return (
     <section className="k-pc-card" aria-labelledby="pc-limits-title">
       <div className="k-pc-card-head">
         <h2 id="pc-limits-title">超えそうなとき</h2>
       </div>
-      <div className="k-pc-set-row">
-        <span className="k-pc-set-label">80% を超えたら知らせる</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked="false"
-          aria-disabled="true"
-          tabIndex={-1}
-          aria-label="80% を超えたら知らせる（まだ選べません）"
-          className="k-pc-switch"
-        >
-          <span aria-hidden="true" />
-        </button>
-      </div>
+      <NotifyRow notify={notify} />
       <div className="k-pc-set-row">
         <span className="k-pc-set-label">枠を使い切ったら</span>
         <button

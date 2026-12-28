@@ -1,6 +1,6 @@
 // v1.0.4 K-1446（R8・D-128.195）「一覧の検索条件を、一覧・カレンダー・ガントで同じ検索条件の帯（FilterBar）にする」の画面の試験（実 Chrome・実装より先に積む）。
 //   正のモック：/dev/mock/v104-controls の list-filter・list-filter-mine・list-filter-kind-open・list-filter-assignee-open（写し .ticket-flow/out/v1.0.4/controls/shots/list-filter*）。
-//   状態は状態の色の札（1 つを選ぶ）・種別・優先度・担当者は複数選べる色の札の選ぶ欄（KSelect・K-1435）・担当者は名前で探せ「自分だけ」・節目と分類は押せない形・AI に任せている は 3 つ。
+//   状態は状態の色の札（1 つを選ぶ）・種別・優先度・担当者は複数選べる色の札の選ぶ欄（KSelect・K-1435）・担当者は名前で探せ「自分だけ」・節目はマスタが無ければ押せない形・AI に任せている は 3 つ。
 //   条件は頁の URL（stage_id・done・kind_ids・assignee_ids・priority・delegated）に置き、口 listTickets にそのまま送る（kind_ids・assignee_ids は K-1449・priority は K-1429）。
 //   口は網の手前で差し替える（f7-list-mock.ts の mockMine・priorities-mock.ts の mockPriorities）。固定の待ちは使わない。テストはチケットを作る人が書き、実装する人は変えない
 import { expect, test, type Page } from "@playwright/test";
@@ -206,12 +206,13 @@ test("K1446-UI-009 優先度のマスタが読めない（503）：優先度の�
   await expectArrived(page, (u) => u.searchParams.get("priority") === "low");
 });
 
-test("K1446-UI-010 分類と節目は押せない形（ネイティブの disabled）で、押しても口を呼ばない・一覧も開かない", async ({
+test("K1446-UI-010 節目は（マスタが無ければ）押せない形（ネイティブの disabled）で、押しても口を呼ばない・一覧も開かない。押せない「分類」の欄は無い（K-1958：追加項目の欄が受け持つ）", async ({
   page,
 }) => {
   const { m } = await setup(page);
   const calls = m.listCalls.length;
-  for (const name of ["分類", "マイルストーン"]) {
+  await expect(field(page, "分類")).toHaveCount(0);
+  for (const name of ["マイルストーン"]) {
     await expectDisabled(field(page, name), name);
     await field(page, name).click({ force: true });
     await expect(kList(page), name).toBeHidden();
@@ -353,12 +354,12 @@ test("K1446-UI-017 幅 320・375・768・1024・1440：帯を出した一覧と�
   }
 });
 
-test("K1446-UI-018 幅 375：項目は 1 列に並び、選ぶ欄の左の端が 1 本にそろう（種別・優先度・分類・節目・担当者・AI に任せている の箱の左の端の差が 1px 以内）", async ({
+test("K1446-UI-018 幅 375：項目は 1 列に並び、選ぶ欄の左の端が 1 本にそろう（種別・優先度・節目・担当者・AI に任せている の箱の左の端の差が 1px 以内）", async ({
   page,
 }) => {
   await setup(page, ALL, { width: 375 });
   const xs: number[] = [];
-  for (const name of ["種別", "優先度", "分類", "マイルストーン", "担当者", "AI に任せている"]) {
+  for (const name of ["種別", "優先度", "マイルストーン", "担当者", "AI に任せている"]) {
     const b = await field(page, name).boundingBox();
     expect(b, name).not.toBeNull();
     xs.push(b!.x);

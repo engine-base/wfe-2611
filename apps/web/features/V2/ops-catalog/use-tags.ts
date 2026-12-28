@@ -17,6 +17,18 @@ export interface CatalogTags {
   quick: (name: string) => { id: string } | { error: string };
 }
 
+/** 小窓の開閉と、つまみの並べ替えの見え方（下見と本体の入れ物が同じ物を渡す） */
+export const tagWindow = (
+  manage: TagManage | null,
+  grip: ReturnType<typeof useGripOrder>,
+  setManage: (next: TagManage | null) => void,
+): Required<Pick<TagManageProps, "tagManage" | "tagOrder" | "onTagManage">> & Pick<TagManageProps, "tagGrip"> => ({
+  tagManage: manage,
+  tagOrder: grip.order,
+  tagGrip: gripLive(grip, false),
+  onTagManage: (open) => setManage(open ? TAG_MANAGE_OPEN : null),
+});
+
 /** init＝最初の値（状態の入口ごと）・rows＝表の行（タグを消した時に、スキルから外す） */
 export function useCatalogTags(init: TagManageProps, rows: CatalogRows): CatalogTags {
   const [tags, setTags] = useState<readonly CatalogTag[]>(init.tags);
@@ -57,10 +69,7 @@ export function useCatalogTags(init: TagManageProps, rows: CatalogRows): Catalog
   return {
     props: {
       tags,
-      tagManage: manage,
-      tagOrder: grip.order,
-      tagGrip: gripLive(grip, false),
-      onTagManage: (open) => setManage(open ? TAG_MANAGE_OPEN : null),
+      ...tagWindow(manage, grip, setManage),
       onTagEdit: (id) => {
         if (!manage) return;
         const row = tags.find((t) => t.id === id);

@@ -7,9 +7,9 @@ const ALL = Object.values(NAV.screens).map((s) => s.route);
 const keys = (xs: { key: string }[]) => xs.map((x) => x.key);
 
 describe("外枠の並べ方（K-25）", () => {
-  it("代表（R1）：主ナビはチケット・承認待ち・AI・ナレッジ・届いた依頼（取引先は持たない・answer=4961f0280e9a）。ワークスペースの管理は下、自分のメニューは右上", () => {
+  it("代表（R1）：主ナビはチケット・承認待ち・AI・ナレッジ・届いた依頼・タスク・台帳・会社モデル（取引先は持たない・answer=4961f0280e9a／v2 の 3 つは K-2017）。ワークスペースの管理は下、自分のメニューは右上", () => {
     const n = navFor("R1", { memberName: "高本", built: ALL, screen: "tickets" });
-    expect(keys(n.main)).toEqual(["tickets", "approvals", "ai", "knowledge", "requests"]);
+    expect(keys(n.main)).toEqual(["tickets", "approvals", "ai", "knowledge", "requests", "tasks", "records", "model"]);
     expect(keys(n.bottom)).toEqual(["company"]);
     expect(n.main.find((x) => x.key === "ai")!.label).toBe("高本のAI");
     expect(n.main.filter((x) => x.current).map((x) => x.key)).toEqual(["tickets"]);
@@ -36,6 +36,23 @@ describe("外枠の並べ方（K-25）", () => {
         Object.values(NAV.screens).some((s) => s.route === it.href),
         it.key,
       ).toBe(true);
+  });
+  it("台帳は中に 台帳・台帳の形 を持つ。1 件の画面では「台帳」の行がいまの場所。台帳の形に入れない担当者（R3）には中の行が無い", () => {
+    const records = (role: "R1" | "R3", screen: string) =>
+      navFor(role, { memberName: "a", built: ALL, screen }).main.find((x) => x.key === "records")!;
+    const now = (screen: string) => (records("R1", screen).subs ?? []).filter((x) => x.current).map((x) => x.key);
+    expect(keys(records("R1", "tickets").subs ?? [])).toEqual(["records", "ledger-def"]);
+    expect(now("tickets")).toEqual([]);
+    expect(now("records")).toEqual(["records"]);
+    expect(now("record-detail")).toEqual(["records"]);
+    expect(now("ledger-def")).toEqual(["ledger-def"]);
+    expect(records("R3", "records").subs).toBeUndefined();
+  });
+  it("行き先の差し替え（下見だけ）：差し替えた画面はその道へ行き、押せる。ほかは道のまま", () => {
+    const n = navFor("R1", { memberName: "a", built: ["/tickets"], hrefs: { tasks: "/dev/mock/v2/v2-tasks" } });
+    const tasks = n.main.find((x) => x.key === "tasks")!;
+    expect([tasks.href, tasks.pending]).toEqual(["/dev/mock/v2/v2-tasks", false]);
+    expect(n.main.find((x) => x.key === "tickets")!.href).toBe("/tickets");
   });
   it("まだ作っていない画面は「準備中」（押させない）。数は渡したものだけ出る", () => {
     const n = navFor("R1", { memberName: "a", built: ["/tickets"], badges: { approvals: 2 } });

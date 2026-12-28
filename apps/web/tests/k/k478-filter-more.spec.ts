@@ -68,15 +68,15 @@ test("K478-UI-016 一覧のかんたん：状態の札（作業中・完了以�
   await expect.poll(() => m.reads.kinds).toBeLessThanOrEqual(1);
 });
 
-test("K478-UI-017 一覧のかんたん：分類・節目の選びは押せない形のまま（口に絞りの欄が無い）。言葉の欄（題名か番号）は前からのとおり打ち終わってから 1 回だけ口を呼び、状態の札と重なる", async ({
+test("K478-UI-017 一覧のかんたん：節目の選びは押せない形のまま（口に絞りの欄が無い）。言葉の欄（題名か番号）は前からのとおり打ち終わってから 1 回だけ口を呼び、状態の札と重なる", async ({
   page,
 }) => {
   const m = await mockMine(page);
   const writes = countWrites(page);
   await open(page, "/tickets?view=all");
   await expect(rowsOf(page)).toHaveCount(3);
-  // 分類・節目は共通の選ぶ欄（KSelect）のネイティブの disabled（v1.0.4 K-1446）。押しても口を呼ばず書く口も 0
-  for (const t of ["分類", "マイルストーン"]) {
+  // 節目は共通の選ぶ欄（KSelect）のネイティブの disabled（v1.0.4 K-1446）。押しても口を呼ばず書く口も 0
+  for (const t of ["マイルストーン"]) {
     const it = box(page).getByRole("combobox", { name: t, exact: true });
     await expectDisabled(it, t);
     const before = m.listCalls.length;
@@ -169,7 +169,7 @@ test("K478-UI-020 条件の誤り：期限を「範囲」にして始めが終�
   await expect.poll(() => m.listCalls.length).toBe(calls);
 });
 
-test("K478-UI-021 条件を組むの押せない物：「まとまり」を足す・「ことばで探す」の「条件にする」・項目の「分類」は押せない形（口が AND だけ・分類の欄が無い）。押しても口を呼ばず、条件の行は増えない", async ({
+test("K478-UI-021 条件を組むの押せない物：「まとまり」を足す・「ことばで探す」の「条件にする」は押せない形（口が AND だけ）。項目に押せない「分類」は出ない（K-1958）。押しても口を呼ばず、条件の行は増えない", async ({
   page,
 }) => {
   await mockMine(page);
@@ -186,9 +186,10 @@ test("K478-UI-021 条件を組むの押せない物：「まとまり」を足�
   await expectInert(page, builder(page).getByRole("button", { name: "条件にする", exact: true }), "条件にする", writes);
   await builder(page).getByRole("button", { name: "＋ 条件", exact: true }).click();
   const row = builder(page).getByRole("list", { name: "条件", exact: true }).getByRole("listitem").first();
-  // 項目の選ぶ欄は共通の KSelect（K-1444）：開いた一覧（portal）の「分類」は押せない項目（aria-disabled）
+  // 項目の選ぶ欄は共通の KSelect（K-1444）：開いた一覧（portal）に押せない「分類」は無い（K-1958）
   await row.getByRole("combobox", { name: "項目", exact: true }).click();
-  await expect(kList(page).getByRole("option", { name: "分類", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await expect(kList(page).getByRole("option", { name: "担当者", exact: true })).toBeVisible();
+  await expect(kList(page).getByRole("option", { name: "分類", exact: true })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(kList(page)).toBeHidden();
   await expect(builder(page).getByRole("list", { name: "条件", exact: true }).getByRole("listitem")).toHaveCount(1);

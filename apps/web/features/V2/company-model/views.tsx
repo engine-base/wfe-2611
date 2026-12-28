@@ -55,7 +55,8 @@ export interface ModelPart {
   icon: ModelIcon;
   title: string;
   count: string;
-  href: string;
+  /** 行き先。その画面がまだ無い間は渡さない（リンクの代わりに件数の字だけを出す） */
+  href?: string;
   viz: PartViz;
   /** その版で変わったところ（あれば札で出す） */
   changed?: string;
@@ -86,7 +87,7 @@ export interface TemplateRow {
   source: string;
   body: string;
   /** この会社の元になったテンプレ（操作は出さない）か、いまの定義を保存できる行か */
-  act: "base" | "save";
+  act: "base" | "save" | "saved";
 }
 export interface SoloNode {
   id: string;
@@ -103,11 +104,14 @@ export interface CompanyModelViewProps {
   /** 自分のAI が示す、直近で変わったところ */
   recent?: { aiName: string; text: string };
   /** 層が無い会社：会社 → あなた → 自分のAI の 3 段だけを出す */
-  solo?: { top: SoloNode; nodes: readonly SoloNode[]; note: string; editHref: string };
+  solo?: { top: SoloNode; nodes: readonly SoloNode[]; note: string; editHref?: string };
   tab?: ModelTab;
   aiStopped?: boolean;
   empty?: boolean;
-  goalsHref: string;
+  /** 目標の画面の道。まだ無い間は渡さない（空の画面の「目標を作る」を出さない） */
+  goalsHref?: string;
+  /** 保存の答えを待つ間（「保存する」を押せなくする） */
+  saving?: boolean;
   /** テンプレの行の「保存する」を押した時（行の id） */
   onSaveTemplate?: (id: string) => void;
 }
@@ -118,7 +122,7 @@ const VERSION_COLUMNS: ListColumn<VersionRow>[] = [
   { key: "what", header: "変わったところ", cell: (r) => r.what, wrap: true },
   { key: "by", header: "誰が", cell: (r) => r.by },
 ];
-const templateColumns = (onSave?: (id: string) => void): ListColumn<TemplateRow>[] => [
+const templateColumns = (onSave?: (id: string) => void, saving = false): ListColumn<TemplateRow>[] => [
   { key: "name", header: "テンプレ", cell: (r) => r.name },
   { key: "source", header: "出どころ", cell: (r) => <Badge>{r.source}</Badge> },
   { key: "body", header: "中身", cell: (r) => r.body, wrap: true },
@@ -131,10 +135,13 @@ const templateColumns = (onSave?: (id: string) => void): ListColumn<TemplateRow>
           variant="outlined"
           size="sm"
           aria-label={`${r.name} をテンプレとして保存する`}
+          {...(saving ? { disabled: true } : {})}
           {...(onSave ? { onClick: () => onSave(r.id) } : {})}
         >
           保存する
         </Button>
+      ) : r.act === "saved" ? (
+        "保存した写し"
       ) : (
         "これを元に作った"
       ),
@@ -178,7 +185,7 @@ function PartCard({ part }: { part: ModelPart }) {
           <Icon size={16} aria-hidden="true" /> {part.title}
         </>
       }
-      acts={<TextLink href={part.href}>{`${part.count} を見る`}</TextLink>}
+      acts={part.href ? <TextLink href={part.href}>{`${part.count} を見る`}</TextLink> : <Note>{part.count}</Note>}
     >
       <Viz part={part} />
       <Note>
@@ -192,7 +199,10 @@ function AllPanel(p: CompanyModelViewProps) {
   if (p.solo)
     return (
       <Stack>
-        <Card title={p.solo.top.title} acts={<TextLink href={p.solo.editHref}>改訂する</TextLink>}>
+        <Card
+          title={p.solo.top.title}
+          {...(p.solo.editHref ? { acts: <TextLink href={p.solo.editHref}>改訂する</TextLink> } : {})}
+        >
           <Text>{p.solo.top.note}</Text>
         </Card>
         <Grid cols={4}>
@@ -253,7 +263,10 @@ export function CompanyModelView(p: CompanyModelViewProps) {
     return (
       <PageBody labelledBy="company-model-title">
         {head}
-        <Empty title="まだ会社モデルがありません" action={<TextLink href={p.goalsHref}>目標を作る</TextLink>}>
+        <Empty
+          title="まだ会社モデルがありません"
+          {...(p.goalsHref ? { action: <TextLink href={p.goalsHref}>目標を作る</TextLink> } : {})}
+        >
           <p>目標や台帳を作ると、ここに 1 つの定義として並びます。</p>
         </Empty>
       </PageBody>
@@ -266,14 +279,18 @@ export function CompanyModelView(p: CompanyModelViewProps) {
       panel: (
         <Stack gap="sm">
           <Note>会社モデル全体が、いつ・誰の手で・どこが変わったかを版ごとに見ます。</Note>
-          <ListTable
-            className="k-v2lt-roomy"
-            label="版の履歴（会社モデル全体）"
-            columns={VERSION_COLUMNS}
-            rows={p.versions}
-            rowKey={(r) => r.id}
-            search={{ label: "変わったところ・人で探す", text: (r) => `${r.version} ${r.what} ${r.by}` }}
-          />
+          {p.versions.length === 0 ? (
+            <Empty title="版の履歴はまだありません" />
+          ) : (
+            <ListTable
+              className="k-v2lt-roomy"
+              label="版の履歴（会社モデル全体）"
+              columns={VERSION_COLUMNS}
+              rows={p.versions}
+              rowKey={(r) => r.id}
+              search={{ label: "変わったところ・人で探す", text: (r) => `${r.version} ${r.what} ${r.by}` }}
+            />
+          )}
         </Stack>
       ),
     },
@@ -285,7 +302,7 @@ export function CompanyModelView(p: CompanyModelViewProps) {
           <ListTable
             className="k-v2lt-roomy"
             label="テンプレ（定義の写し）"
-            columns={templateColumns(p.onSaveTemplate)}
+            columns={templateColumns(p.onSaveTemplate, p.saving)}
             rows={p.templates}
             rowKey={(r) => r.id}
           />

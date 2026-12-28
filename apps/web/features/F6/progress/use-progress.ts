@@ -15,7 +15,8 @@ import { setBusy, setNotice, useProgressState } from "./notice";
 export type UpdateBody =
   | { stage_key: "todo" | "doing" }
   | { stage_key: "hold"; hold_reason: string; resume_condition: string }
-  | { actual_minutes: number };
+  | { actual_minutes: number }
+  | { stuck_reason: string | null };
 
 export interface Sent {
   /** 200 で受けた */
@@ -29,7 +30,7 @@ export interface Sent {
 }
 
 const SKIPPED: Sent = { ok: false, skipped: true, close: false, details: [] };
-const FIELDS = new Set(["hold_reason", "resume_condition", "actual_minutes"]);
+const FIELDS = new Set(["hold_reason", "resume_condition", "actual_minutes", "stuck_reason"]);
 const CLOSING = new Set([403, 404, 409]);
 const inflight = new Set<string>();
 

@@ -1,5 +1,5 @@
 "use client";
-// 配るもの › プラン › 案（/ops/skills/plans/new?plan=<key>・/ops/skills/plans/proposals/<id>・K-991）。
+// プラン › 案（/ops/plans/new?plan=<key>・/ops/plans/proposals/<id>・K-991）。
 //   新しい案・下書き・差し戻された案（作った本人）は「作る形」（PlanEditPage）、待っている・決めた案は「決める人の形」（PlanReviewPage）。
 //   1 件の案は listPlanProposals から id で拾う（無ければ「見つかりませんでした」）。影響は案ができてから getPlanProposalImpact。
 //   決めるは本人確認の取り直しが要る：口が 403 STEP_UP_REQUIRED → 取り直しの小窓（形は StepUp が決める・運営はパスキー） → 通ったら同じ体で 1 回だけやり直す。
@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
+import { FromTo, PlanEditExtra } from "@/features/V2/ops-plans/views";
 import { CATALOG } from "@kaname/errors/catalog";
 import { PageLoading } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
@@ -28,7 +29,28 @@ import { ReturnDialog } from "./return-dialog";
 import { ADD_NOTICE, addFacts, addSteps, addTitle, isAddProposal } from "./plan-add-shape";
 import { usePlanCrumbs } from "./plan-crumbs";
 import { proposalTitle, reviewTitle } from "./plan-crumbs-shape";
-import { PLANS_PATH, PlansFallback, openProposals, plansHrefs, proposalPath, useRelogin } from "./plans-screen";
+import {
+  nameBody,
+  nameError,
+  shapeBody,
+  shapeChanges,
+  shapeErrors,
+  shapeFormOf,
+  shapeNowOf,
+  shapeSummary,
+  shapeValues,
+  hasShapeErrors,
+  type PlanShapeForm,
+} from "./plan-shape";
+import {
+  NAME_TAKEN,
+  PLANS_PATH,
+  PlansFallback,
+  openProposals,
+  plansHrefs,
+  proposalPath,
+  useRelogin,
+} from "./plans-screen";
 import {
   PLANS_KEY,
   PROPOSALS_KEY,
@@ -46,6 +68,7 @@ import {
   type ProposalInput,
   type Read,
 } from "./use-ops-plans";
+import { PlanShapeCell, PlanShapeDialog } from "./views-plan-shape";
 import { PlanEditPage, PlanReviewPage, type ImpactData, type PlanEditForm } from "./views-plans";
 
 const STEP_UP_REASON = "値段を決める前に、本人か確かめます"; // （仮）
@@ -53,6 +76,7 @@ const DECIDED = "決めました"; // （仮）
 const RETURNED = "差し戻しました"; // （仮）
 const IMPACT_FAILED = "影響を読めませんでした"; // （仮）
 const SHORT_NOTICE = "30 日より短くはできません";
+const SHAPE_REFUSED = "上限と知らせの値を直してください";
 const SELF_REFUSED = "E-OPS-022";
 const textOf = (code: string): string => CATALOG[code]?.message ?? "";
 const failText = (r: CallErr): string =>
@@ -154,12 +178,15 @@ const FIELD_OF: Record<string, keyof NonNullable<Parameters<typeof PlanEditPage>
   reason: "reason",
   new_from: "newFrom",
 };
-/** 422 の項目ごとの理由（口は detail.field か field で返す） */
-function fieldErrors(r: CallErr, f: PlanEditForm): Partial<Record<string, string>> {
+/** 422 が指した欄（口は detail.field か field で返す） */
+function refusedFields(r: CallErr): Record<string, string> {
   const top = typeof r.body["field"] === "string" ? { [r.body["field"]]: "" } : {};
-  const all: Record<string, string> = { ...top, ...r.fields };
+  return { ...top, ...r.fields };
+}
+/** 422 の項目ごとの理由 */
+function fieldErrors(r: CallErr, f: PlanEditForm): Partial<Record<string, string>> {
   return Object.fromEntries(
-    Object.entries(all).flatMap(([field, msg]) => {
+    Object.entries(refusedFields(r)).flatMap(([field, msg]) => {
       const k = FIELD_OF[field];
       if (!k) return [];
       if (k === "days" && num(f.days) < 30) return [[k, SHORT_NOTICE]];
@@ -210,16 +237,24 @@ function formOf(plan: PlanOps | undefined, p: PlanProposal | null, places: numbe
   };
 }
 
+/** 名前・人数の上限なし・上限の行・知らせる % を、口の形で全部（今ある案を直す時の比べに使う・K-2029） */
+function extraOf(name: string, shape: PlanShapeForm, f: PlanEditForm): ProposalInput {
+  return { name: name.trim(), member_limit: shape.membersNone ? null : num(f.members), ...shapeValues(shape) };
+}
+
 /** 作る形（新しい案・下書き・差し戻された案） */
 function ProposalEdit({
   planKey,
   plan,
+  plans,
   proposal,
   impact,
   open,
 }: {
   planKey: string;
   plan: PlanOps | undefined;
+  /** 今あるプラン（同じ名前を見る） */
+  plans: readonly PlanOps[];
   proposal: PlanProposal | null;
   impact: Read<PlanImpact> | undefined;
   open: { count: number; first: string | null };
@@ -234,11 +269,27 @@ function ProposalEdit({
   const [alert, setAlert] = useState<string | null>(null);
   const [dateField, setDateField] = useState(false);
   const planTrial = plan?.trial_days ?? 0;
+  // 名前・上限と知らせ（K-2029）：最初の値は案がもう持つ値、無ければ今の版の値
+  const planName = plan?.name ?? form.planName;
+  const shapeNow = shapeNowOf(plan ?? {});
+  const [initialName] = useState(() => proposal?.changes.name ?? planName);
+  const [name, setName] = useState(initialName);
+  const [nameErr, setNameErr] = useState<string | null>(null);
+  const [initialShape] = useState(() => shapeFormOf(shapeNow, proposal?.changes ?? {}));
+  const [shape, setShape] = useState(initialShape);
+  const [shapeErr, setShapeErr] = useState<string | null>(null);
+  const [draft, setDraft] = useState<PlanShapeForm | null>(null);
+  const [tried, setTried] = useState(false);
 
   const refuse = (r: CallErr) => {
     const fe = r.kind === "invalid" ? fieldErrors(r, form) : {};
+    const refused = r.kind === "invalid" ? refusedFields(r) : {};
+    const badName = "name" in refused;
+    const badShape = "quotas" in refused || "notify_percent" in refused;
     setErrors(fe);
-    setAlert(Object.keys(fe).length > 0 ? null : failText(r));
+    setNameErr(badName ? NAME_TAKEN : null);
+    setShapeErr(badShape ? SHAPE_REFUSED : null);
+    setAlert(Object.keys(fe).length > 0 || badName || badShape ? null : failText(r));
   };
   const reread = async (id: string) => {
     await Promise.all([
@@ -251,10 +302,24 @@ function ProposalEdit({
   const save = (then: (id: string) => Promise<void> | void) => {
     setErrors({});
     setAlert(null);
-    const body = bodyOf(form, planTrial);
+    setShapeErr(null);
+    const bad = nameError(name, plans, planKey);
+    setNameErr(bad ?? null);
+    if (bad) return; // 名前の誤り：送らない
+    const base = bodyOf(form, planTrial);
+    // 新しい案：変えた鍵だけを重ねる。人数の上限なしの間は、人数の欄の字を読まずに null
+    const body: ProposalInput = {
+      ...base,
+      ...nameBody(name, planName),
+      ...(shapeBody(shape, shapeNow) ?? {}),
+      ...(shape.membersNone ? { member_limit: null } : {}),
+    };
     const job = proposal
       ? () => {
-          const diff = changedOf(body, bodyOf(initial, planTrial));
+          const diff = changedOf(
+            { ...base, ...extraOf(name, shape, form) },
+            { ...bodyOf(initial, planTrial), ...extraOf(initialName, initialShape, initial) },
+          );
           return Object.keys(diff).length === 0
             ? Promise.resolve<Res>({ ok: true, data: proposal })
             : updateProposal(proposal.id, diff);
@@ -291,12 +356,49 @@ function ProposalEdit({
         onSubmit={onSubmit}
         impact={proposal ? impactOf(impact, { price_monthly: num(form.price), name: form.planName }) : null}
         {...(proposal && impact?.kind !== "ok" ? { impactNote: IMPACT_FAILED } : {})}
-        errors={errors}
+        errors={
+          shape.membersNone ? Object.fromEntries(Object.entries(errors).filter(([k]) => k !== "members")) : errors
+        }
         alert={alert ?? w.offline}
         busy={w.busy}
         dateField={dateField}
         hrefs={plansHrefs(open.first)}
+        extra={
+          <PlanEditExtra
+            name={name}
+            now={planName}
+            error={nameErr}
+            onChange={(v) => {
+              setName(v);
+              setNameErr(null);
+            }}
+          >
+            <PlanShapeCell
+              summary={shapeSummary(shape)}
+              error={shapeErr}
+              onOpen={() => {
+                setTried(false);
+                setDraft(shape);
+              }}
+            />
+          </PlanEditExtra>
+        }
       />
+      {draft ? (
+        <PlanShapeDialog
+          form={draft}
+          now={shapeNow}
+          errors={tried ? shapeErrors(draft) : { rows: {} }}
+          onChange={setDraft}
+          onClose={() => setDraft(null)}
+          onDone={() => {
+            if (hasShapeErrors(shapeErrors(draft))) return setTried(true);
+            setShape(draft);
+            setShapeErr(null);
+            setDraft(null);
+          }}
+        />
+      ) : null}
       {w.stepUpNode}
     </>
   );
@@ -390,6 +492,9 @@ function ProposalReview({
         alert={alert ?? w.offline}
         hrefs={plansHrefs(open.first)}
         proposals={open.count}
+        moreRows={
+          added ? [] : shapeChanges(p).map((c) => [c.label, <FromTo key={c.label} from={c.from} to={c.to} />] as const)
+        }
       />
       <ReturnDialog
         open={returning}
@@ -453,6 +558,7 @@ export function PlanProposalScreen({ id, plan: planKey }: { id: string | null; p
         key={row.plan_key}
         planKey={row.plan_key}
         plan={row}
+        plans={rows}
         proposal={null}
         impact={undefined}
         open={open}
@@ -469,6 +575,7 @@ export function PlanProposalScreen({ id, plan: planKey }: { id: string | null; p
         key={`${p.id}-${p.state}`}
         planKey={p.plan_key}
         plan={row}
+        plans={rows}
         proposal={p}
         impact={impact.data}
         open={open}

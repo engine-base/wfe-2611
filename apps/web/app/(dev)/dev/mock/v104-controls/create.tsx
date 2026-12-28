@@ -16,6 +16,7 @@ import { DocEditor, FreeDoc, SpecsItem, SPEC_LINES } from "@/features/F4/doc/vie
 import { ItemsTable } from "@/features/F4/items/items-table";
 import type { Theme } from "@/lib/theme";
 import { Frame } from "../f4/frame";
+import { CreateRepeatRows } from "../f4v2/create-repeat-rows";
 import {
   CREATE_STAGE_OPTIONS,
   GROUP_OPTIONS,
@@ -268,6 +269,9 @@ export function CreateMock({
                 </div>
               </DocEditor>
               <ItemsTable mode="create" fields={[]} values={{}} onChange={() => undefined} slots={slots} />
+            </section>
+            <section className="k-props" aria-label="使うスキルとくり返し">
+              <CreateRepeatRows today={TODAY} />
             </section>
             <NotifyPicker
               people={PEOPLE.map((p) => ({ id: p.id, display_name: p.name }))}

@@ -32,6 +32,7 @@ export const down = (where: string, word: string): HookReply => {
 };
 
 export const DATE_MESSAGE = "YYYY-MM-DD の暦にある日付か null で送ってください";
+export const TIME_MESSAGE = "HH:MM の時刻か null で送ってください";
 export const ONLY_WITH_DUE = "期限を変えるときだけ書けます";
 export const PAIR_MESSAGE = "一緒に変える欄と送ってください";
 
@@ -55,13 +56,23 @@ export function replyOf(r: { error?: unknown; field?: unknown }, where: string):
       return bare("E-DUE-006", 409);
     case "order_state":
       return bare("E-VAL-028", 409);
+    case "follower_blocked":
+      return bare("E-DUE-009", 409);
     case "past":
       return bare("E-VAL-012", 409);
     // 守りの二重の層（口の前処理と同じ決まり。口を通れば起きない）
     case "bad_date":
       return invalid([{ field, message: DATE_MESSAGE }]);
+    case "bad_time":
+      return invalid([{ field, message: TIME_MESSAGE }]);
     case "bad_input":
-      return invalid([{ field, message: field === "due_reason" ? ONLY_WITH_DUE : PAIR_MESSAGE }]);
+      return invalid([
+        {
+          field,
+          message:
+            field === "due_reason" || field === "due_time" || field === "move_followers" ? ONLY_WITH_DUE : PAIR_MESSAGE,
+        },
+      ]);
     case "reason_required":
       return withField("E-DUE-001", "due_reason");
     case "reason_long":

@@ -18,6 +18,34 @@ export interface SettingsAnswer {
   };
   /** 読んだ人がどの区画を押せるか（K-827・D-154.83）。管理者は全部 true */
   access: { admin: boolean; billing: boolean; delete_workspace: boolean };
+  /** 期限間近・詰まりの印を出す日数（K-1957） */
+  signals: Signals;
+}
+
+/** 印を出す日数の鍵と値（K-1957） */
+export type SignalKey = "due_soon_days" | "stuck_hold_days" | "stuck_reply_days";
+export type Signals = Record<SignalKey, number>;
+export interface SignalRow {
+  key: SignalKey;
+  name: string;
+  detail: string;
+}
+export const SIGNAL_ROWS: readonly SignalRow[] = [
+  { key: "due_soon_days", name: "期限間近", detail: "期限まで何日になったら印を出すか" },
+  { key: "stuck_hold_days", name: "保留が続いて詰まり", detail: "保留が何日続いたら「詰まっています」と出すか" },
+  {
+    key: "stuck_reply_days",
+    name: "返事が無くて詰まり",
+    detail: "渡しの返事が何日無かったら「詰まっています」と出すか",
+  },
+];
+const SIGNAL_CHOICES: readonly number[] = [1, 2, 3, 5, 7, 10, 14, 30];
+/** 選べる日数（今の値が並びに無ければ足す） */
+export const signalChoices = (now: number): number[] => [...new Set([...SIGNAL_CHOICES, now])].sort((a, b) => a - b);
+
+/** 日数を変えた答え（3 つの今の値）で差し替える */
+export function withSignals(answer: SettingsAnswer, signals: Signals): SettingsAnswer {
+  return { ...answer, signals };
 }
 
 /** 部品の「誰ができるか」の 1 行（値と選びは字にして渡す） */

@@ -1,0 +1,333 @@
+{
+ "errors": [
+  {
+   "id": "E-TASK-001",
+   "class": "conflict",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "今日の分を確定するとき、確定する日が今日より前",
+   "false_when": "確定する日が今日か先の日",
+   "message": "その日はもう過ぎています。今日の分を開き直してください",
+   "action": "今日を開き直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "自分が担当のチケットを持つメンバーで入り、タスクを開く",
+    "steps": [
+     "前の日を開いたまま日付が変わるまで待ち、［今日を確定する］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-001"
+  },
+  {
+   "id": "E-TASK-002",
+   "class": "conflict",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "確定・締めで渡したチケットに、今日の分に入れられない物が在る（自分の担当でない・見えない・消した・終えた・その日の残りに無い）",
+   "false_when": "渡したチケットが全部、自分が担当の見える終えていないチケット",
+   "message": "選んだチケットに、今日の分に入れられない物があります。読み直してから、もう一度お試しください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "自分が担当のチケットを持つメンバーで入り、タスクを開く",
+    "steps": [
+     "候補を選んだ後、別の画面でそのチケットの担当をほかの人に替えてから［今日を確定する］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-002"
+  },
+  {
+   "id": "E-TASK-003",
+   "class": "conflict",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "締めた日の分を確定し直す・もう一度締める",
+   "false_when": "その日をまだ締めていない",
+   "message": "この日はもう締めてあります",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "自分が担当のチケットを持つメンバーで入り、タスクを開く",
+    "steps": [
+     "2 つの画面で同じ日を開き、片方で締めた後、もう片方で［今日を確定する］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-003"
+  },
+  {
+   "id": "E-TASK-004",
+   "class": "conflict",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "その日の計画が無い・まだ確定していない・先の日を締めようとした",
+   "false_when": "確定した今日か前の日を締める",
+   "message": "この日はまだ締められません。先に今日の分を確定してください",
+   "action": "今日の分を確定する",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "自分が担当のチケットを持つメンバーで入り、タスクを開く",
+    "steps": [
+     "今日の分を確定しないまま、道具 close_my_task_day で今日を締める"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-004"
+  },
+  {
+   "id": "E-TASK-011",
+   "class": "conflict",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "今日でない日の案（申し送り・候補・夕方の案・会話のまとめ）を頼んだ",
+   "false_when": "今日の分の案を頼む",
+   "message": "今日の分だけ頼めます。今日を開いてから、もう一度お試しください",
+   "action": "今日を開く",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "自分が担当のチケットを持つメンバーで入り、タスクを開く",
+    "steps": [
+     "明日の分を開いて、道具 request_my_task_note で候補を頼む"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-011"
+  },
+  {
+   "id": "E-TASK-012",
+   "class": "conflict",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "案を頼んだ人の PC がつながっていない",
+   "false_when": "頼んだ人の PC がつながっている",
+   "message": "あなたの PC がつながっていません。PC で Kaname Bridge を開いてから、もう一度お試しください",
+   "action": "PC をつなぐ",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "自分が担当のチケットを持つメンバーで入り、タスクを開く",
+    "steps": [
+     "PC の Kaname Bridge を閉じたまま［今すぐ整理する］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-012"
+  },
+  {
+   "id": "E-TASK-013",
+   "class": "conflict",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "同じ日・同じ種類の案を作っている途中（頼んでから 10 分以内）にもう一度頼んだ",
+   "false_when": "その案が出来た・失敗した・頼んでから 10 分を過ぎた",
+   "message": "いま作っています。少し待ってから開き直してください",
+   "action": "少し待って読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "自分が担当のチケットを持つメンバーで入り、タスクを開く",
+    "steps": [
+     "［まとめる］を押した直後に、別の画面でもう一度［まとめる］を押す"
+    ],
+    "needs": "つながっている PC"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-013"
+  },
+  {
+   "id": "E-TASK-014",
+   "class": "conflict",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "確定していない日・締めた日の夕方の案を頼んだ",
+   "false_when": "確定してまだ締めていない今日の夕方の案を頼む",
+   "message": "先に今日の分を確定してください。確定した後に、残りの振り分け案を頼めます",
+   "action": "今日の分を確定する",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "自分が担当のチケットを持つメンバーで入り、タスクを開く",
+    "steps": [
+     "今日の分を確定しないまま、道具 request_my_task_note で夕方の案を頼む"
+    ],
+    "needs": "つながっている PC"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-014"
+  },
+  {
+   "id": "E-TASK-020",
+   "class": "not_found",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "PC が、自分が受け取った動いている案の仕事でない仕事に案を返した（別の人の PC・案の仕事でない・もう終わった・無い仕事）",
+   "false_when": "その PC が受け取った動いている案の仕事に返す",
+   "message": "この仕事の結果は受け取れません",
+   "action": "閉じる",
+   "undo": false,
+   "layers": [
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "PC の Kaname Bridge をつなぐ",
+    "steps": [
+     "もう終わった案の仕事の番号で、PC の印を付けて結果の口を叩く"
+    ],
+    "needs": "つながっている PC"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-020"
+  },
+  {
+   "id": "E-TASK-030",
+   "class": "conflict",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "会話のまとめの行に、その行ではできない変え方をした（上で変わったことを変える・送った後に戻す・覚えたこと以外の題を直す・上げる候補でない行の上げ先）",
+   "false_when": "その行にできる変え方（覚えたことを直す・消す／まとめたことを戻す／上げる候補を送る／捨てたことを拾い直す）",
+   "message": "この行は、その変え方ができません。読み直してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "自分が担当のチケットを持つメンバーで入り、タスクを開く",
+    "steps": [
+     "会話のまとめを 2 つの画面で開き、片方で上げる候補を［送る］にした後、もう片方で同じ行の上げ先を変える"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-030"
+  },
+  {
+   "id": "E-TASK-040",
+   "class": "conflict",
+   "where": {
+    "screen": "tasks"
+   },
+   "when": "チケットの印に選んだ目標が使えない（別の会社・終わった目標・無い目標）",
+   "false_when": "選んだ目標が同じ会社の終わっていない目標",
+   "message": "その目標は選べません。読み直してから、選び直してください",
+   "action": "目標を選び直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "自分が担当のチケットを持つメンバーで入り、タスクを開く",
+    "steps": [
+     "目標を選ぶ小窓を開いたまま、別の画面でその目標を終わりにしてから［目標を選ぶ］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.14",
+    "D-068"
+   ],
+   "support_code": "TASK-040"
+  }
+ ]
+}

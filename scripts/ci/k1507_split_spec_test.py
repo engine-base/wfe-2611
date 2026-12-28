@@ -38,6 +38,7 @@ SPECS = [f for s in SPLIT.values() for k, f in s.items() if k != "kit"]
 # 塊の指紋（空白を除いた字の sha256 の頭 16 字）。前の版＝段の枝 i/v1.0.4（45b3ebcb81）の 2 本に DW1 の直しを当てた物
 # （k395:881 `await expectDisabled(stageBtn(page));`・k478:439 `await expectDisabled(it, t);`・前の葉の枝 t/K-1505 c651550d3a と同じ字）
 # K395-UI-001 だけは、K-1440 の足し（ac5f344ff7・K-1440.md:236）を K-1484 の取り込み 59cbd3a2e4 が段の枝へ運んだ `blur: d.blur` を受けた字（段の枝 i/v1.0.4 2bbd4f401d の版）
+# K478-UI-017・K478-UI-021 は、K-1958 で押せない「分類」の欄と項目を画面から消した決めに合わせて替えた字
 BLOCKS: dict[str, dict[str, str]] = {
     SPLIT["k395"]["main"]: {
         "K395-UI-001": "f9f1d2f9013c92ab", "K395-UI-002": "013615de428d15ca", "K395-UI-003": "4841cabf5bbc19b0",
@@ -61,8 +62,8 @@ BLOCKS: dict[str, dict[str, str]] = {
         "K478-UI-013": "a92c9f48d3f2d7ce", "K478-UI-014": "3ac49cf1ce15e722", "K478-UI-015": "974b54c7dd4d7390",
     },
     SPLIT["k478"]["more"]: {
-        "K478-UI-016": "7a7584a4e62eb2d7", "K478-UI-017": "07d4818c2ac1f0f3", "K478-UI-018": "45c5f05d8d86370e",
-        "K478-UI-019": "f0325ada7d885015", "K478-UI-020": "57da0229ff2d1f5c", "K478-UI-021": "9fbf2f66cac415f8",
+        "K478-UI-016": "7a7584a4e62eb2d7", "K478-UI-017": "d20ec22fefe72700", "K478-UI-018": "45c5f05d8d86370e",
+        "K478-UI-019": "f0325ada7d885015", "K478-UI-020": "57da0229ff2d1f5c", "K478-UI-021": "fb5e1073d48423ef",
         "K478-UI-022": "5387c769aa289f81", "K478-UI-023": "9052da3885a7f11b", "K478-UI-024": "6ec9a38f42eb32fd",
         "K478-UI-025": "bb92315a9a4a5b3a", "K478-UI-026": "93af10da167e3fe7", "K478-UI-027": "f19a1e0f555f8d55",
         "K478-UI-028": "611903653380b47f", "K478-UI-029": "ee9095b6d6dfdae9", "K478-UI-030": "79dcb914b0711563",

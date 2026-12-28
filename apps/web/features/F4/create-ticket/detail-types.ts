@@ -53,6 +53,8 @@ export interface Detail {
     number: string;
     title: string;
     due_on: string | null;
+    /** 期限の時刻 HH:MM（K-1966） */
+    due_time?: string | null;
     start_on: string | null;
     /** 優先度の段の key（会社の優先度のマスタ ticket_priorities.key・K-1427） */
     priority: string;
@@ -87,6 +89,8 @@ export interface Detail {
     note?: string | null;
     approver_name?: string | null;
   } | null;
+  /** 使うスキルとくり返し（K-2022・getTicketRepeat の答えと同じ形。読めなければ null）。形の確かめは features/F4/repeat の takeRepeat */
+  repeat?: unknown;
 }
 
 /** 題の行・パネル・カードの入口の差し込み口（複製・版と差分・親の行・子とつながり） */

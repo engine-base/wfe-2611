@@ -12,10 +12,8 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
-  CreditCard,
   FileText,
   LayoutList,
-  ListChecks,
   Route,
   Settings,
   Target,
@@ -29,8 +27,6 @@ import { V2_INDEX, V2_NAV_MAIN, V2_NAV_OPS, type V2NavGroup, type V2NavIcon, typ
 import "./nav.css";
 
 const ICONS: Record<V2NavIcon, LucideIcon> = {
-  tasks: ListChecks,
-  work: ClipboardList,
   ai: Bot,
   goal: Target,
   knowledge: BookOpen,
@@ -164,7 +160,6 @@ export function V2IndexLink() {
 }
 
 const OPS_ICONS: Record<string, LucideIcon> = {
-  "ops-plans": CreditCard,
   "ops-audit": ClipboardList,
   "ops-llm": Route,
   "ops-disclosure": FileText,

@@ -286,6 +286,7 @@ const LIST_INPUT = schema({
   due_from: str(`期限がこの日以降（${DATE}）`),
   due_to: str(`期限がこの日以前（${DATE}）`),
   overdue: oneOf(["true", "false"], "true＝期限を過ぎた物だけ"),
+  repeat: oneOf(["true", "false"], "true＝くり返すチケットだけ・false＝くり返さない物だけ"),
   parent_ticket_id: id("親のチケット（その親の直の子だけを返す）"),
   ...PAGE,
   // 口の並びには due_on_desc（期限の新しい順・K-1592）も在るが、MCP には出さない：ガントが上限に届かない分を完了で埋める読みのための並びで、
@@ -402,7 +403,10 @@ const LINK_CREATE_INPUT = schema(
   {
     ticket_id: id("つなぐ元のチケット"),
     other_ticket_id: id("つなぐ相手のチケット"),
-    kind: oneOf(["related", "derived_from"], "related＝関連・derived_from＝ここから生まれた"),
+    kind: oneOf(
+      ["related", "derived_from", "follows"],
+      "related＝関連・derived_from＝ここから生まれた・follows＝つなぐ相手が終わってから進む（あとに続く）",
+    ),
   },
   ["ticket_id", "other_ticket_id", "kind"],
 );
@@ -424,7 +428,7 @@ export const tools: readonly McpTool[] = [
     name: "list_tickets",
     title: "チケットの一覧を読む",
     description:
-      "Kaname のチケットの一覧を読む（見える物だけ）。担当・段・期限・完了・親（parent_ticket_id でその親の直の子だけ）で絞れる。続きは meta.next_cursor を cursor に渡す",
+      "Kaname のチケットの一覧を読む（見える物だけ）。担当・段・期限・完了・くり返し・親（parent_ticket_id でその親の直の子だけ）で絞れる。続きは meta.next_cursor を cursor に渡す",
     operationIds: ["listTickets"],
     readOnly: true,
     destructive: false,

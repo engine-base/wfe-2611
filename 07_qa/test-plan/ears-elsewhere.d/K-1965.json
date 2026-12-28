@@ -1,0 +1,12 @@
+{
+ "ops": {
+  "updateTicket": {
+   "covers": {
+    "test_patch_tickets_id_conflict_23": {
+     "file": "apps/api/test/features/F7/stuck.test.ts",
+     "mark": "K1965-API-005"
+    }
+   }
+  }
+ }
+}

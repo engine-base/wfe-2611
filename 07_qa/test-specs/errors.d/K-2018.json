@@ -1,0 +1,160 @@
+{
+ "errors": [
+  {
+   "id": "E-LDG-001",
+   "class": "conflict",
+   "where": {
+    "screen": "ledger-def",
+    "state": "default"
+   },
+   "when": "台帳を足す・台帳の名前を変えるとき、同じグループに同じ名前（前後の空白を落とし、字の形をそろえた後）の台帳がすでにある",
+   "false_when": "別のグループの同じ名前・消した台帳と同じ名前",
+   "message": "同じ名前の台帳が、このグループにすでにあります",
+   "action": "別の名前にする",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "営業のグループに「商談」の台帳がある会社の、台帳の形を変えられる人で入る",
+    "steps": [
+     "営業のグループに「商談」の名前で台帳を足す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.8",
+    "D-038"
+   ],
+   "support_code": "LDG-001"
+  },
+  {
+   "id": "E-LDG-002",
+   "class": "conflict",
+   "where": {
+    "screen": "ledger-def",
+    "state": "default"
+   },
+   "when": "台帳の形を保存するとき、読んだ後に別の人が同じ台帳の形を保存していた（版が進んでいる）",
+   "false_when": "読んだ時の版のまま保存する",
+   "message": "別の人が先にこの台帳の形を変えました。読み直してから、もう一度お試しください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "2 人が同じ台帳の /settings/ledgers を開いておき、片方が先に保存する",
+    "steps": [
+     "もう片方が段階を 1 つ消す",
+     "「保存する」を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.8",
+    "D-038"
+   ],
+   "support_code": "LDG-002"
+  },
+  {
+   "id": "E-LDG-003",
+   "class": "conflict",
+   "where": {
+    "screen": "ledger-def",
+    "state": "default"
+   },
+   "when": "台帳・段階・項目・選び肢・要約を足すとき、その会社の上限（表 ledger_limits）を超える",
+   "false_when": "上限ちょうどの数まで足す",
+   "message": "これ以上は足せません。使っていない物を消してから、もう一度お試しください",
+   "action": "減らす",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "段階の上限を 3 にした会社で、段階が 3 つの台帳を開く",
+    "steps": [
+     "段階を 1 つ足した形で保存する"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.8",
+    "D-038"
+   ],
+   "support_code": "LDG-003"
+  },
+  {
+   "id": "E-LDG-004",
+   "class": "conflict",
+   "where": {
+    "screen": "ledger-def",
+    "state": "no-access"
+   },
+   "when": "権限の無い人が「マネージャーに頼む」を押したとき、台帳の形を変えられる人（本人を除く）が 1 人もいない",
+   "false_when": "台帳の形を変えられる人が本人のほかに 1 人以上いる",
+   "message": "台帳の形を変えられる人が、まだいません。ワークスペースの管理者にお問い合わせください",
+   "action": "戻る",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "台帳の形を変えられる人がいない会社の、権限の無い人で /settings/ledgers を開く",
+    "steps": [
+     "「マネージャーに頼む」を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.8",
+    "D-038"
+   ],
+   "support_code": "LDG-004"
+  },
+  {
+   "id": "E-LDG-005",
+   "class": "conflict",
+   "where": {
+    "screen": "ledger-def",
+    "state": "ai"
+   },
+   "when": "自分の AI が埋めた値を届けるとき、その頼みがもう埋め終わっている",
+   "false_when": "待っている・途中の頼みに届ける",
+   "message": "この項目は、もう埋め終わっています",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "項目を足して出来た頼みを、done つきで 1 回届けておく",
+    "steps": [
+     "同じ頼みにもう一度届ける"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.8",
+    "D-038"
+   ],
+   "support_code": "LDG-005"
+  }
+ ]
+}

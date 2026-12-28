@@ -221,6 +221,8 @@ export const FILTERS: readonly FilterDef[] = [
     sql: () => "t.due_on is null",
   },
   boolFilter("delegated", DELEGATED_SQL),
+  // K-2022：くり返すチケット（決まりが在って切っていない・止めている物も入る）
+  boolFilter("repeat", "app.ticket_repeat_on(t.id)"),
   boolFilter("approving", APPROVING_SQL),
   {
     // K-1429：会社の優先度の key をコンマで 8 つまで・どれか（OR）。在るかは確かめない（無い key は何にも当たらず 0 件・段の在る無しを漏らさない）

@@ -150,7 +150,7 @@ class K1102StagingShape(unittest.TestCase):
         for name in ["運営のログイン", "パスキーで入る", "自分が持つ", "返す", "お知らせを送る", "題", "本文", "送る", "中を見る", "理由",
                      "見る時間", "見るだけで開く", "パスキーで確かめる", "そのほかの操作", "止める", "再開する", "変える案を作る"]:
             self.assertIn(f'"{name}"', lib, f"道具に画面の名前「{name}」が在る")
-        for path in ['"/ops/login"', '"/ops/support"', '"/ops/skills/plans"', "/ops/tenants/", r"ops\/inquiries\/[^/]+\/replies",
+        for path in ['"/ops/login"', '"/ops/support"', '"/ops/plans"', "/ops/tenants/", r"ops\/inquiries\/[^/]+\/replies",
                      r"ops\/workspaces\/[^/]+\/peeks", r"ops\/workspaces\/[^/]+\/stop", r"ops\/workspaces\/[^/]+\/resume"]:
             self.assertIn(path, lib, f"道具に道 {path} が在る")
         spec = read(SPEC)

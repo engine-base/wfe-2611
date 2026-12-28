@@ -1,4 +1,4 @@
-// 配るもの › プラン › Claude から使う（K-1518）：口の答え（K-1517 の OpsMcpPlanCaps・OpsMcpPlanCapsImpact・409 の detail）→ 部品の値。
+// プラン › Claude から使う（K-1518）：口の答え（K-1517 の OpsMcpPlanCaps・OpsMcpPlanCapsImpact・409 の detail）→ 部品の値。
 //   画面の外の純粋な関数（@/ を読まない・元の値を変えない）。字は下絵 oq-plan-mcp-*（f12-ops2）が正
 import { familyName, historyItem, jstStamp, type HistoryItemView, type PlanHistoryRow } from "../ops2/plans-shape";
 

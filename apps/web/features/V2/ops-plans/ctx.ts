@@ -7,11 +7,26 @@ import type { V2FrameIo } from "@/features/V2/types";
 import type { OpsPlansState } from "./shape";
 
 /** 頁の種類（本体の道と同じ分け方）：
- *  now＝いまのプラン（/ops/skills/plans）・add＝その上に［プランを足す］の小窓・recommend＝その上に「おすすめにする」の確かめ・
+ *  now＝いまのプラン（/ops/plans）・add＝その上に［プランを足す］の小窓・recommend＝その上に「おすすめにする」の確かめ・
  *  edit＝変える案を作る（…/new）・review＝案を決める（…/proposals/<id>）・review-self＝自分の案（決められない）・return＝差し戻す理由の小窓・
- *  add-review＝新しいプランの案を決める・log＝記録（…/history）・mcp＝Claude から使う（…/mcp） */
+ *  add-review＝新しいプランの案を決める・log＝記録（…/history）・mcp＝Claude から使う（…/mcp）・
+ *  shape＝案を作る頁で小窓「上限と知らせ」を開いた形・shape-none＝同じ小窓で上限を持たない形・shape-review＝上限の行と知らせを変える案を決める・
+ *  add-none＝［プランを足す］の小窓でチェック 2 つを付けた形（K-2029） */
 export type OpsPlansView =
-  "now" | "add" | "recommend" | "edit" | "review" | "review-self" | "return" | "add-review" | "log" | "mcp";
+  | "now"
+  | "add"
+  | "recommend"
+  | "edit"
+  | "review"
+  | "review-self"
+  | "return"
+  | "add-review"
+  | "log"
+  | "mcp"
+  | "shape"
+  | "shape-none"
+  | "shape-review"
+  | "add-none";
 
 /** 頁の道（下絵の状態の入口）。いまのプランは最初の状態 */
 export const viewHref = (view: OpsPlansView): string => mockHref("ops-plans", view === "now" ? undefined : view);

@@ -703,6 +703,28 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/knowledge-result",
+   "implementation_path": "apps/api/src/routes/bridge_jobs.ts::submitKnowledgeUploadResult",
+   "screen_ids_referencing": [
+    "knowledge"
+   ],
+   "acts": [
+    "A114"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/ledger-result",
+   "implementation_path": "apps/api/src/routes/bridge_jobs.ts::submitLedgerAiResult",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A47"
+   ]
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/bridge/jobs/:id/progress",
    "implementation_path": "apps/api/src/routes/bridge_job_events.ts::reportJobProgress",
    "screen_ids_referencing": [
@@ -732,6 +754,18 @@
    ],
    "acts": [
     "A91"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/task-note",
+   "implementation_path": "apps/api/src/routes/bridge_jobs.ts::reportTaskNote",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A14",
+    "A92"
    ]
   },
   {
@@ -952,6 +986,28 @@
    ],
    "acts": [
     "A53"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/company-model",
+   "implementation_path": "apps/api/src/routes/tenants.ts::getCompanyModel",
+   "screen_ids_referencing": [
+    "company-model"
+   ],
+   "acts": [
+    "A45"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/company-model/templates",
+   "implementation_path": "apps/api/src/routes/tenants.ts::saveCompanyModelTemplate",
+   "screen_ids_referencing": [
+    "company-model"
+   ],
+   "acts": [
+    "A45"
    ]
   },
   {
@@ -1595,6 +1651,28 @@
    ]
   },
   {
+   "method": "POST",
+   "path": "/api/v1/knowledge_uploads",
+   "implementation_path": "apps/api/src/routes/knowledge_uploads.ts::uploadKnowledgeFile",
+   "screen_ids_referencing": [
+    "knowledge"
+   ],
+   "acts": [
+    "A114"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/knowledge_uploads/rules",
+   "implementation_path": "apps/api/src/routes/knowledge_upload_settings.ts::getKnowledgeUploadRules",
+   "screen_ids_referencing": [
+    "knowledge"
+   ],
+   "acts": [
+    "A114"
+   ]
+  },
+  {
    "method": "GET",
    "path": "/api/v1/layers",
    "implementation_path": "apps/api/src/routes/layers.ts::listLayers",
@@ -1625,6 +1703,138 @@
    ],
    "acts": [
     "A117"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ledger-defs",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::listLedgerDefs",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ledger-defs",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::createLedgerDef",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/ledger-defs/:id",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::updateLedgerDef",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ledger-defs/ask",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::askLedgerDefManager",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ledger-defs/fills",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::listLedgerFills",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ledger-defs/fills/:id",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::reportLedgerFill",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/llm-routes",
+   "implementation_path": "apps/api/src/routes/llm_routes.ts::getLlmRoutes",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/llm-routes",
+   "implementation_path": "apps/api/src/routes/llm_routes.ts::updateLlmRoutes",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/llm-routes/keys/:provider",
+   "implementation_path": "apps/api/src/routes/llm_keys.ts::putLlmKey",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/llm-routes/keys/:provider",
+   "implementation_path": "apps/api/src/routes/llm_keys.ts::revokeLlmKey",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/llm-routes/keys/:provider/alert-ack",
+   "implementation_path": "apps/api/src/routes/llm_keys.ts::ackLlmKeyAlert",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/llm-routes/overage-ack",
+   "implementation_path": "apps/api/src/routes/llm_routes.ts::ackLlmOverage",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
    ]
   },
   {
@@ -1714,6 +1924,39 @@
    ],
    "acts": [
     "A74"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/me/app-devices",
+   "implementation_path": "apps/api/src/routes/push_devices.ts::listMyAppDevices",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A83"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/me/app-devices/:id/ask",
+   "implementation_path": "apps/api/src/routes/push_devices.ts::askMyAppDevicePermission",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A83"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/me/app-devices/:install_id",
+   "implementation_path": "apps/api/src/routes/push_devices.ts::putMyAppDevice",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A83"
    ]
   },
   {
@@ -1939,6 +2182,128 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/me/skills",
+   "implementation_path": "apps/api/src/routes/tenant_distributions.ts::listMySkills",
+   "screen_ids_referencing": [
+    "skills"
+   ],
+   "acts": [
+    "A81"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/me/skills/:id",
+   "implementation_path": "apps/api/src/routes/member_skill_uses.ts::updateMySkill",
+   "screen_ids_referencing": [
+    "skills"
+   ],
+   "acts": [
+    "A81"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/me/skills/:id/runs",
+   "implementation_path": "apps/api/src/routes/member_skill_runs.ts::listMySkillRuns",
+   "screen_ids_referencing": [
+    "skills"
+   ],
+   "acts": [
+    "A81"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/me/skills/:id/runs",
+   "implementation_path": "apps/api/src/routes/member_skill_runs.ts::recordMySkillRun",
+   "screen_ids_referencing": [
+    "skills"
+   ],
+   "acts": [
+    "A81"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/me/talk-digest-items/:id",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::updateTalkDigestItem",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A92"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/me/task-day",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::getMyTaskDay",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A55"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/me/task-day",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::commitMyTaskDay",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A55"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/me/task-day/close",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::closeMyTaskDay",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A56"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/me/task-day/notes",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::getMyTaskNotes",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A14"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/me/task-day/notes",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::requestMyTaskNote",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A14",
+    "A92"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/me/task-queue",
+   "implementation_path": "apps/api/src/routes/tickets.ts::listMyTaskQueue",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A50"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/me/ticket-drafts",
    "implementation_path": "apps/api/src/routes/tenant_memberships.ts::listMyTicketDrafts",
    "screen_ids_referencing": [
@@ -1996,6 +2361,17 @@
    "method": "GET",
    "path": "/api/v1/me/usage",
    "implementation_path": "apps/api/src/routes/agent_usage_snapshots.ts::getMyUsage",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A94"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/me/usage",
+   "implementation_path": "apps/api/src/routes/sessions.ts::updateMyUsage",
    "screen_ids_referencing": [
     "account"
    ],
@@ -2204,6 +2580,127 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/ops/audit",
+   "implementation_path": "apps/api/src/routes/ops_audit_events.ts::listOpsAudit",
+   "screen_ids_referencing": [
+    "ops-audit"
+   ],
+   "acts": [
+    "A65"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ops/catalog",
+   "implementation_path": "apps/api/src/routes/distributions.ts::getOpsCatalog",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/catalog",
+   "implementation_path": "apps/api/src/routes/distributions.ts::createOpsCatalogItem",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/catalog-tags",
+   "implementation_path": "apps/api/src/routes/distributions.ts::saveOpsCatalogTags",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/ops/catalog/:id",
+   "implementation_path": "apps/api/src/routes/distributions.ts::updateOpsCatalogItem",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/catalog/:id/release",
+   "implementation_path": "apps/api/src/routes/distributions.ts::releaseOpsCatalogItem",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/catalog/:id/state",
+   "implementation_path": "apps/api/src/routes/distributions.ts::switchOpsCatalogItem",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ops/disclosure",
+   "implementation_path": "apps/api/src/routes/disclosure_versions.ts::getOpsDisclosure",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/subprocessors",
+   "implementation_path": "apps/api/src/routes/subprocessors.ts::addOpsSubprocessor",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/versions",
+   "implementation_path": "apps/api/src/routes/disclosure_versions.ts::publishOpsDisclosure",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/versions/:id/revert",
+   "implementation_path": "apps/api/src/routes/disclosure_versions.ts::revertOpsDisclosure",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/ops/inquiries",
    "implementation_path": "apps/api/src/routes/inquiries.ts::listOpsInquiries",
    "screen_ids_referencing": [
@@ -2314,10 +2811,21 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/ops/llm",
+   "implementation_path": "apps/api/src/routes/llm_routes.ts::getOpsLlm",
+   "screen_ids_referencing": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/ops/mcp_plan_caps",
    "implementation_path": "apps/api/src/routes/ops_mcp_plan_caps.ts::getOpsMcpPlanCaps",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2328,7 +2836,7 @@
    "path": "/api/v1/ops/mcp_plan_caps",
    "implementation_path": "apps/api/src/routes/ops_mcp_plan_caps.ts::updateOpsMcpPlanCaps",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2339,7 +2847,7 @@
    "path": "/api/v1/ops/mcp_plan_caps/impact",
    "implementation_path": "apps/api/src/routes/ops_mcp_plan_caps.ts::previewOpsMcpPlanCaps",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2493,7 +3001,7 @@
    "path": "/api/v1/ops/plan_history",
    "implementation_path": "apps/api/src/routes/ops_audit_events.ts::listPlanHistory",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2504,7 +3012,7 @@
    "path": "/api/v1/ops/plan_proposals",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::listPlanProposals",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2515,7 +3023,7 @@
    "path": "/api/v1/ops/plan_proposals",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::createPlanProposal",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2526,7 +3034,7 @@
    "path": "/api/v1/ops/plan_proposals/:id",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::updatePlanProposal",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2537,7 +3045,7 @@
    "path": "/api/v1/ops/plan_proposals/:id/decide",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::decidePlanProposal",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2548,7 +3056,7 @@
    "path": "/api/v1/ops/plan_proposals/:id/impact",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::getPlanProposalImpact",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2559,7 +3067,7 @@
    "path": "/api/v1/ops/plan_proposals/:id/return",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::returnPlanProposal",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2570,7 +3078,7 @@
    "path": "/api/v1/ops/plan_proposals/:id/submit",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::submitPlanProposal",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2581,7 +3089,7 @@
    "path": "/api/v1/ops/plans",
    "implementation_path": "apps/api/src/routes/plans.ts::listOpsPlans",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2592,7 +3100,18 @@
    "path": "/api/v1/ops/plans",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::proposeOpsPlanAdd",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
+   ],
+   "acts": [
+    "A133"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/plans/:plan_key/recommend",
+   "implementation_path": "apps/api/src/routes/plans.ts::recommendOpsPlan",
+   "screen_ids_referencing": [
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2629,6 +3148,50 @@
    ],
    "acts": [
     "A60"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ops/skills",
+   "implementation_path": "apps/api/src/routes/distributions.ts::listOpsSkills",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/skills",
+   "implementation_path": "apps/api/src/routes/distributions.ts::createOpsSkill",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/skills/:id/plans",
+   "implementation_path": "apps/api/src/routes/distributions.ts::dealOpsSkill",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/skills/:id/versions",
+   "implementation_path": "apps/api/src/routes/distributions.ts::releaseOpsSkill",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
    ]
   },
   {
@@ -2717,6 +3280,39 @@
    ],
    "acts": [
     "A64"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ops/workspaces/:id/llm_limit",
+   "implementation_path": "apps/api/src/routes/ops_llm_limits.ts::getOpsLlmLimit",
+   "screen_ids_referencing": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/workspaces/:id/llm_limit",
+   "implementation_path": "apps/api/src/routes/ops_llm_limits.ts::updateOpsLlmLimit",
+   "screen_ids_referencing": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/workspaces/:id/llm_permit",
+   "implementation_path": "apps/api/src/routes/llm_routes.ts::updateOpsLlmPermit",
+   "screen_ids_referencing": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
    ]
   },
   {
@@ -2915,6 +3511,171 @@
    ],
    "acts": [
     "A125"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/record-advice",
+   "implementation_path": "apps/api/src/routes/ledger_ai_tasks.ts::requestLedgerAdvice",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A24"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/record-advice/:id/resolve",
+   "implementation_path": "apps/api/src/routes/ledger_ai_tasks.ts::resolveLedgerAdvice",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A24"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/record-import-drafts",
+   "implementation_path": "apps/api/src/routes/ledger_ai_tasks.ts::requestLedgerImportDraft",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A47"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/record-import-drafts/:id",
+   "implementation_path": "apps/api/src/routes/ledger_ai_tasks.ts::getLedgerImportDraft",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A47"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/record-stages/:id/dispatch",
+   "implementation_path": "apps/api/src/routes/ledger_stages.ts::setLedgerStageDispatch",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A19"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/records",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::listLedgerRecords",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A24"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/records",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::createLedgerRecord",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A47"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/records/:id",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::getLedgerRecord",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/records/:id",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::updateLedgerRecord",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/records/:id",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::deleteLedgerRecord",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/records/:id/shares",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::setLedgerRecordShares",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/records/:id/stage",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::moveLedgerRecordStage",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A19"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/records/:id/tickets",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::linkLedgerRecordTicket",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/records/:id/tickets/:ticket_id",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::unlinkLedgerRecordTicket",
+   "screen_ids_referencing": [
+    "record-detail"
+   ],
+   "acts": [
+    "A18"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/records/import",
+   "implementation_path": "apps/api/src/routes/ledger_records.ts::importLedgerRecords",
+   "screen_ids_referencing": [
+    "records"
+   ],
+   "acts": [
+    "A47"
    ]
   },
   {
@@ -3146,6 +3907,17 @@
    ],
    "acts": [
     "A118"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ticket-repeats",
+   "implementation_path": "apps/api/src/routes/tickets.ts::listTicketRepeats",
+   "screen_ids_referencing": [
+    "tickets"
+   ],
+   "acts": [
+    "A139"
    ]
   },
   {
@@ -3918,6 +4690,39 @@
    ]
   },
   {
+   "method": "GET",
+   "path": "/api/v1/tickets/:id/repeat",
+   "implementation_path": "apps/api/src/routes/tickets.ts::getTicketRepeat",
+   "screen_ids_referencing": [
+    "ticket-repeat"
+   ],
+   "acts": [
+    "A139"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/repeat",
+   "implementation_path": "apps/api/src/routes/tickets.ts::setTicketRepeat",
+   "screen_ids_referencing": [
+    "ticket-repeat"
+   ],
+   "acts": [
+    "A139"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/tickets/:id/repeat/pause",
+   "implementation_path": "apps/api/src/routes/tickets.ts::pauseTicketRepeat",
+   "screen_ids_referencing": [
+    "ticket-repeat"
+   ],
+   "acts": [
+    "A139"
+   ]
+  },
+  {
    "method": "POST",
    "path": "/api/v1/tickets/:id/restore",
    "implementation_path": "apps/api/src/routes/tickets.ts::restoreTicket",
@@ -3938,6 +4743,28 @@
    ],
    "acts": [
     "A104"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/skill",
+   "implementation_path": "apps/api/src/routes/tickets.ts::setTicketSkill",
+   "screen_ids_referencing": [
+    "ticket-repeat"
+   ],
+   "acts": [
+    "A140"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/task-mark",
+   "implementation_path": "apps/api/src/routes/tickets.ts::setTicketTaskMark",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A50"
    ]
   },
   {
@@ -4096,6 +4923,39 @@
    ]
   },
   {
+   "method": "GET",
+   "path": "/api/v1/workspace/closure",
+   "implementation_path": "apps/api/src/routes/account_events.ts::getWorkspaceClosure",
+   "screen_ids_referencing": [
+    "account-close"
+   ],
+   "acts": [
+    "A42"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workspace/closure",
+   "implementation_path": "apps/api/src/routes/account_events.ts::requestWorkspaceClosure",
+   "screen_ids_referencing": [
+    "account-close"
+   ],
+   "acts": [
+    "A42"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/workspace/closure",
+   "implementation_path": "apps/api/src/routes/account_events.ts::cancelWorkspaceClosure",
+   "screen_ids_referencing": [
+    "account-close"
+   ],
+   "acts": [
+    "A42"
+   ]
+  },
+  {
    "method": "POST",
    "path": "/api/v1/workspace/deletion",
    "implementation_path": "apps/api/src/routes/account_events.ts::requestWorkspaceDeletion",
@@ -4170,6 +5030,28 @@
    ],
    "acts": [
     "A69"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/workspace/signals",
+   "implementation_path": "apps/api/src/routes/tenants.ts::updateWorkspaceSignals",
+   "screen_ids_referencing": [
+    "company-settings"
+   ],
+   "acts": [
+    "A75"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/workspace/skills/:id",
+   "implementation_path": "apps/api/src/routes/tenant_distributions.ts::updateWorkspaceSkill",
+   "screen_ids_referencing": [
+    "skills"
+   ],
+   "acts": [
+    "A81"
    ]
   }
  ]

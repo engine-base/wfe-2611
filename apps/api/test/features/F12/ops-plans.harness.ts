@@ -19,15 +19,19 @@ export { OPS_TENANT, PLANS, STEP, type PlanKey };
 export const PLANS_PATH = "/ops/plans";
 export const PROPOSALS = "/ops/plan_proposals";
 export const HISTORY = "/ops/plan_history";
-/** listOpsPlans の 1 行の 9 欄（K-987 の 8 欄＋K-1104 の trial_days） */
+/** listOpsPlans の 1 行の 13 欄（K-987 の 8 欄＋K-1104 の trial_days＋K-2029 の can_recommend・notify_percent・quotas・recommended） */
 export const PLAN_ROW_KEYS = [
+  "can_recommend",
   "facts",
   "member_limit",
   "name",
+  "notify_percent",
   "places",
   "plan_key",
   "price_monthly",
   "proposal",
+  "quotas",
+  "recommended",
   "trial_days",
   "version",
 ] as const;

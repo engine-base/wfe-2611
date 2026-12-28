@@ -1,0 +1,110 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261228201900_ledger_records_ops.sql",
+    "packages/db/migrations/20261228201901_ledger_records_ai.sql",
+    "packages/db/migrations/20261228201902_ledger_records_links.sql",
+    "packages/db/policies/20261228201900_ledger_records_ops.sql",
+    "apps/api/src/features/V2/records/ai.ts",
+    "apps/api/src/features/V2/records/input.ts",
+    "apps/api/src/features/V2/records/links.ts",
+    "apps/api/src/features/V2/records/list.ts",
+    "apps/api/src/features/V2/records/reply.ts",
+    "apps/api/src/features/V2/records/write.ts",
+    "apps/api/src/hooks/ledger-records.ts",
+    "apps/api/src/mcp/tools/ledger_records.ts",
+    "apps/api/test/features/V2/ledger-records.harness.ts",
+    "apps/api/test/features/V2/ledger-records-ai.harness.ts",
+    "05_flow/screen_api.d/K-2019.py",
+    "scripts/ci/contract_shape.d/K-2019.py",
+    "scripts/ci/row_rules.mjs"
+   ],
+   "tests": [
+    "apps/api/test/features/V2/ledger-records-read.test.ts",
+    "apps/api/test/features/V2/ledger-records-write.test.ts",
+    "apps/api/test/features/V2/ledger-records-move.test.ts",
+    "apps/api/test/features/V2/ledger-records-ai.test.ts",
+    "apps/api/test/features/V2/ledger-records-links.test.ts",
+    "apps/api/test/mcp/ledger-records.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/V2/ledger-records-read.test.ts",
+    "apps/api/test/features/V2/ledger-records-write.test.ts",
+    "apps/api/test/features/V2/ledger-records-move.test.ts",
+    "apps/api/test/features/V2/ledger-records-ai.test.ts",
+    "apps/api/test/features/V2/ledger-records-links.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/delete_records_id.test.ts",
+    "apps/api/test/generated/delete_records_id_tickets_ticket_id.test.ts",
+    "apps/api/test/generated/get_record_import_drafts_id.test.ts",
+    "apps/api/test/generated/get_records.test.ts",
+    "apps/api/test/generated/get_records_id.test.ts",
+    "apps/api/test/generated/patch_records_id.test.ts",
+    "apps/api/test/generated/post_bridge_jobs_id_ledger_result.test.ts",
+    "apps/api/test/generated/post_record_advice.test.ts",
+    "apps/api/test/generated/post_record_advice_id_resolve.test.ts",
+    "apps/api/test/generated/post_record_import_drafts.test.ts",
+    "apps/api/test/generated/post_records.test.ts",
+    "apps/api/test/generated/post_records_id_stage.test.ts",
+    "apps/api/test/generated/post_records_id_tickets.test.ts",
+    "apps/api/test/generated/post_records_import.test.ts",
+    "apps/api/test/generated/put_record_stages_id_dispatch.test.ts",
+    "apps/api/test/generated/put_records_id_shares.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/bridge/src/ledger-ai.ts",
+    "apps/bridge/src/request-draft.ts",
+    "apps/bridge/src/loop.ts",
+    "apps/bridge/src/runner.ts"
+   ],
+   "tests": [
+    "apps/bridge/test/ledger-ai.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/records/answer.ts",
+    "apps/web/features/V2/records/list-draft.ts",
+    "apps/web/features/V2/records/to-props.ts",
+    "apps/web/features/V2/records/views.tsx",
+    "apps/web/features/V2/records/list-import.tsx",
+    "apps/web/features/V2/record-detail/to-props.ts",
+    "apps/web/features/V2/record-detail/views.tsx",
+    "apps/web/features/F4/links/views.tsx",
+    "apps/web/app/(work)/records/read.ts",
+    "apps/web/app/(work)/records/use-records.ts",
+    "apps/web/app/(work)/records/use-advice.ts",
+    "apps/web/app/(work)/records/use-list-import.ts",
+    "apps/web/app/(work)/records/records-screen.tsx",
+    "apps/web/app/(work)/records/page.tsx",
+    "apps/web/app/(work)/records/[id]/use-record.ts",
+    "apps/web/app/(work)/records/[id]/use-fields-edit.ts",
+    "apps/web/app/(work)/records/[id]/use-record-links.ts",
+    "apps/web/app/(work)/records/[id]/record-detail-screen.tsx",
+    "apps/web/app/(work)/records/[id]/page.tsx",
+    "apps/web/tests/k/k2019-records-mock.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2019-list-draft.test.ts",
+    "apps/web/tests/k/k2019-records.spec.ts",
+    "apps/web/tests/k/k2019-record-detail.spec.ts",
+    "apps/web/tests/k/k2019-records-ai.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/api/test/features/contract/k144.d/K-2019.ts": "hooks の束を動的 import で読む（準備で読んで準備ごと落とさない）・K-2019",
+  "apps/api/test/mcp/ledger-records.test.ts": "道具と hooks を it の中で動的 import で読む（準備で読んで準備ごと落とさない）・K-2019",
+  "apps/web/tests/k/k2019-records.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2019",
+  "apps/web/tests/k/k2019-record-detail.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2019",
+  "apps/web/tests/k/k2019-records-ai.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2019"
+ }
+}

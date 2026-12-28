@@ -41,11 +41,22 @@ export interface ConversationView {
   work: WorkView | null;
   stopped: StoppedView | null;
 }
+/** スレッドの今の様子の印（口 listConversations が kinds つきの時だけ返す・K-2031） */
+export type ThreadMark = "approval" | "waiting_answer" | "working" | "done";
+export interface ThreadRef {
+  ticket_id: string;
+  number: string | null;
+  title: string | null;
+  mark: ThreadMark | null;
+}
 export interface ConversationRow {
   id: string;
   title: string | null;
   updated_at: string;
   last_text: string | null;
+  talk_kind?: string;
+  /** チケットから始まった会話（スレッド）の時だけ。ふつうの会話・kinds 無しの答えには無い */
+  thread?: ThreadRef | null;
 }
 
 const JST_MS = 9 * 3600_000;
@@ -82,13 +93,28 @@ export function convSub(updatedAt: string, today: string): string {
 export const convGroup = (updatedAt: string, today: string): string =>
   jstDay(updatedAt) === today ? "今日" : "それ以前";
 
-export function toConvItems(rows: readonly ConversationRow[], today: string): ConvItem[] {
-  return rows.map((r) => ({
-    id: r.id,
-    title: r.title ?? NEW_TITLE,
-    sub: convSub(r.updated_at, today),
-    group: convGroup(r.updated_at, today),
-  }));
+/** スレッドの印の字（name は「高本のAI」の形） */
+export const threadMark = (mark: ThreadMark, name: string): string =>
+  ({
+    approval: "承認待ちへ",
+    waiting_answer: "あなたの答え待ち",
+    working: `${name}が直している`,
+    done: "終わり",
+  })[mark];
+
+/** 一覧の行。スレッド（thread が在る行）は題「番号 題」・下の字「スレッド ・ 〈印〉 ・ 〈いつ〉」（印が無ければ「スレッド ・ 〈いつ〉」） */
+export function toConvItems(rows: readonly ConversationRow[], today: string, name = ""): ConvItem[] {
+  return rows.map((r) => {
+    const when = convSub(r.updated_at, today);
+    const t = r.thread ?? null;
+    const head = t && t.number !== null && t.title !== null ? `${t.number} ${t.title}` : null;
+    return {
+      id: r.id,
+      title: head ?? r.title ?? NEW_TITLE,
+      sub: t ? ["スレッド", ...(t.mark ? [threadMark(t.mark, name)] : []), when].join(" ・ ") : when,
+      group: convGroup(r.updated_at, today),
+    };
+  });
 }
 
 /** 会話の行（古い順）と作業中の様子 → 部品の並び。日本時間の日付が変わるところに日の見出し */

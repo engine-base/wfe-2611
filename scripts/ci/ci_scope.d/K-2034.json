@@ -1,0 +1,99 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261228220100_knowledge_uploads.sql",
+    "apps/api/src/uploads/**",
+    "apps/api/src/features/F12/inquiries/upload-route.ts",
+    "apps/api/src/features/F9/knowledge-upload/**",
+    "apps/api/src/features/F9/knowledge/page-create.ts",
+    "apps/api/src/features/F9/knowledge/read.ts",
+    "apps/api/src/hooks/knowledge-upload.ts",
+    "05_flow/screen_api.d/K-2034.py",
+    "apps/api/test/features/F9/knowledge-upload.kit.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/uploads/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/inquiry-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/mcp/attach.ts",
+    "apps/api/src/mcp/tools/knowledge_upload.ts"
+   ],
+   "tests": [
+    "apps/api/test/mcp/tools/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/bridge/src/knowledge-file.ts",
+    "apps/bridge/src/office-text.ts",
+    "apps/bridge/src/loop.ts",
+    "apps/bridge/src/runner.ts"
+   ],
+   "tests": [
+    "apps/bridge/test/knowledge-file.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_knowledge_uploads_rules.test.ts",
+    "apps/api/test/generated/post_knowledge_uploads.test.ts",
+    "apps/api/test/generated/post_bridge_jobs_id_knowledge_result.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F9/knowledge/upload-shape.ts",
+    "apps/web/features/F9/knowledge/use-upload.ts",
+    "apps/web/features/F9/knowledge/upload-panel.tsx",
+    "apps/web/features/F9/knowledge/tree-ops-slot.tsx",
+    "apps/web/features/F9/knowledge/use-tree-ops.ts",
+    "apps/web/features/F9/knowledge/writing-page.tsx",
+    "apps/web/features/F9/knowledge/writing-slot.tsx",
+    "apps/web/features/V2/knowledge-upload/**",
+    "apps/web/features/V2/drop-zone.tsx",
+    "apps/web/lib/upload-net.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2034-upload-shape.test.ts",
+    "apps/web/tests/k/k2034-knowledge-upload.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F10/invite/views.tsx",
+    "apps/web/features/F10/ws/admin-frame.tsx",
+    "apps/web/app/(work)/settings/llm/screen.tsx",
+    "apps/web/app/(work)/settings/close/close-screen.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2034-ws-nav.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2034-knowledge-upload.spec.ts": "答えの見本 knowledge-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2034",
+  "apps/web/tests/k/k2034-ws-nav.spec.ts": "答えの見本 k2024-kit.ts・f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2034"
+ }
+}

@@ -47,6 +47,8 @@ export interface ItemsPanelProps {
   /** 並びに足す class（段 8 の期限の小窓を重ねる印 k-f7-due-anchor・K-599） */
   className?: string;
   onReload: () => void;
+  /** 追加項目の行の後に置く行（使うスキル・くり返し・K-2022）。渡さなければ今までどおり */
+  after?: ReactNode;
 }
 
 interface RowDef {
@@ -73,7 +75,7 @@ const ROWS: readonly RowDef[] = [
   { key: "parent", name: "親", icon: CornerLeftUp },
 ];
 
-export function ItemsPanel({ ticketId, fields, slots = {}, className, onReload }: ItemsPanelProps) {
+export function ItemsPanel({ ticketId, fields, slots = {}, className, onReload, after }: ItemsPanelProps) {
   const saver = useFieldSave(ticketId);
   const sorted = [...fields].sort((a, b) => a.position - b.position);
   return (
@@ -88,6 +90,7 @@ export function ItemsPanel({ ticketId, fields, slots = {}, className, onReload }
           <PanelValue field={f} saver={saver} onReload={onReload} />
         </FieldPropRow>
       ))}
+      {after}
     </section>
   );
 }

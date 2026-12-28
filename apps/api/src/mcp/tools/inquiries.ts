@@ -4,12 +4,12 @@
 //   添付は base64 で受け、解いて上げ先へ置き（ctx.send・関門 C1）、上げ終わった id を口に渡す（決め A1・answer=b738a900d1dd）。
 //   ログ・答えの文に題・内容・ファイルの名前を出さない。
 import type { ApiReply, CallApi, McpTool, ToolContext, ToolResult } from "../types.js";
+import { decodeBase64, isOk, refuse } from "../attach.js";
 import { toResult } from "../gate.js";
 
 /** 1 回で付けられる添付の数と、解いた中身の合計（/mcp の体の上限 4.5MB に base64 の 4/3 倍で収まる大きさ） */
 const MAX_FILES = 5;
 const MAX_TOTAL_BYTES = 3 * 1024 * 1024;
-const BASE64_RE = /^[A-Za-z0-9+/]*={0,2}$/;
 
 /** 入力の欄の形（K-1516 の JsonProp を McpTool から引く） */
 type Prop = McpTool["inputSchema"]["properties"][string];
@@ -27,9 +27,6 @@ const INQUIRY_ID_PROP: Prop = { type: "string", description: "問い合わせの
 const webOf = (ctx: ToolContext): string => ctx.openLink("/").replace(/\/+$/, "");
 
 /** 口を呼ばずに返す道具の失敗（structuredContent なし） */
-const refuse = (text: string): ToolResult => ({ content: [{ type: "text", text }], isError: true });
-
-const isOk = (r: ApiReply): boolean => r.status >= 200 && r.status < 300;
 
 interface Decoded {
   name: string;
@@ -39,15 +36,6 @@ interface Decoded {
 type Checked = { ok: true; files: Decoded[] } | { ok: false; result: ToolResult };
 type Uploaded = { ok: true; ids: string[] } | { ok: false; result: ToolResult };
 
-/** base64 の字を解く。base64 でない・解いて 0 バイトなら null */
-function decode(s: unknown): Buffer | null {
-  if (typeof s !== "string") return null;
-  const t = s.replace(/\s+/g, "");
-  if (t.length === 0 || t.length % 4 !== 0 || !BASE64_RE.test(t)) return null;
-  const b = Buffer.from(t, "base64");
-  return b.length > 0 ? b : null;
-}
-
 /** 口を呼ぶ前に、数・中身・合計の大きさを全部確かめる */
 function checkAll(raw: unknown, ctx: ToolContext): Checked {
   const list = Array.isArray(raw) ? raw : [];
@@ -55,7 +43,7 @@ function checkAll(raw: unknown, ctx: ToolContext): Checked {
   const files: Decoded[] = [];
   for (const [i, x] of list.entries()) {
     const item = (x ?? {}) as Record<string, unknown>;
-    const bytes = decode(item["content_base64"]);
+    const bytes = decodeBase64(item["content_base64"]);
     const name = item["name"];
     const contentType = item["content_type"];
     if (!bytes || typeof name !== "string" || typeof contentType !== "string")

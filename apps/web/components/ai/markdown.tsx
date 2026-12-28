@@ -161,7 +161,7 @@ export function closeOpen(md: string): string {
 /** Kaname の中の実物へのリンク（kaname://goal/<id> 等）を画面の道に（D-104.3）。知らない種類は null */
 const KIND: Record<string, { route: (id: string) => string; label: string; icon: ReactNode }> = {
   goal: { route: (id) => `/goals?id=${encodeURIComponent(id)}`, label: "目標", icon: <Target /> },
-  task: { route: (id) => `/tasks?id=${encodeURIComponent(id)}`, label: "タスク", icon: <ListChecks /> },
+  task: { route: (id) => `/tasks?open=${encodeURIComponent(id)}`, label: "タスク", icon: <ListChecks /> },
   member: { route: (id) => `/members/${encodeURIComponent(id)}`, label: "人", icon: <User /> },
   staff: { route: (id) => `/ai-staff/${encodeURIComponent(id)}`, label: "AI社員", icon: <Bot /> },
   approval: { route: (id) => `/approvals?id=${encodeURIComponent(id)}`, label: "承認待ち", icon: <Inbox /> },

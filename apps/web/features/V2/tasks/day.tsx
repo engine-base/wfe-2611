@@ -26,6 +26,8 @@ export interface CapacityData {
   ai: string;
   /** 自分のAIの案をその場で入れる押す物の字 */
   act: string;
+  /** 2 つ目の押す物の字（AI の案の押す物が在る時の「使える時間を変える」） */
+  more?: string;
 }
 /** 一日の流れで一覧に足す物（どれも在る時だけ出す） */
 export interface TaskDayParts {
@@ -39,6 +41,8 @@ export interface TaskDayParts {
   summary?: string;
   /** 夕方に出る整理の予告 */
   evening?: { at: string; text: string };
+  /** 候補が多くて全部は出していない時の知らせ */
+  more?: string;
 }
 
 /** 申し送り（畳んだ形）：まず何をするかの 1 行。開くと全文 */
@@ -69,11 +73,14 @@ export function DayHead({
   day,
   parts,
   onDay,
+  onFix,
 }: {
   aiName: string;
   day: TaskDayData;
   parts: TaskDayParts;
   onDay?: (ymd: string | null) => void;
+  /** 朝の計画の［直す］を押した時（渡した時は押せる。渡さなければ準備中の形） */
+  onFix?: () => void;
 }) {
   return (
     <>
@@ -83,7 +90,7 @@ export function DayHead({
           parts.plan ? (
             <>
               <Note>{parts.plan}</Note>
-              <Button variant="ghost" size="sm" {...soon("朝の計画を直す")}>
+              <Button variant="ghost" size="sm" {...(onFix ? { onClick: onFix } : soon("朝の計画を直す"))}>
                 直す
               </Button>
             </>
@@ -114,9 +121,16 @@ export function DayTop({ parts }: { parts: TaskDayParts }) {
           <Bar
             left={<Text>{capacity.ai}</Text>}
             right={
-              <Button variant="ghost" size="sm" onClick={act ? () => act(capacity.act) : undefined}>
-                {capacity.act}
-              </Button>
+              <>
+                <Button variant="ghost" size="sm" onClick={act ? () => act(capacity.act) : undefined}>
+                  {capacity.act}
+                </Button>
+                {capacity.more ? (
+                  <Button variant="ghost" size="sm" onClick={act ? () => act(capacity.more ?? "") : undefined}>
+                    {capacity.more}
+                  </Button>
+                ) : null}
+              </>
             }
           />
         </Card>
@@ -146,10 +160,11 @@ function AfterRow({ title, text, act }: { title: string; text: string; act: stri
 
 /** 先頭の区画の表の下（流れる）：昨日の会話をまとめる・夕方の整理の予告。表の場所を取らないよう、小さい 1 行ずつ */
 export function DayAfter({ parts }: { parts: TaskDayParts }) {
-  const { digest, evening } = parts;
-  if (!digest && !evening) return null;
+  const { digest, evening, more } = parts;
+  if (!digest && !evening && !more) return null;
   return (
     <div className="k-v2task-after">
+      {more ? <Note>{more}</Note> : null}
       {digest ? <AfterRow title="昨日の会話をまとめる" text={digest} act="まとめる" /> : null}
       {evening ? <AfterRow title={`夕方 ${evening.at}`} text={evening.text} act="今すぐ整理する" /> : null}
     </div>

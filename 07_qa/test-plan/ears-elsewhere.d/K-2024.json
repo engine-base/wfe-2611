@@ -1,0 +1,194 @@
+{
+ "ops": {
+  "getLlmRoutes": {
+   "file": "apps/api/test/features/F10/llm-routes.test.ts",
+   "reason": "読む口の答えは、保存した行・台帳の行・運営の許可・今月の使用量・プランの上限・キーの行で変わる。生成の試験の種では作れない（K-2024）",
+   "covers": {
+    "test_get_llm_routes_ok": "K2024-API-001",
+    "test_get_llm_routes_shape": "K2024-API-001",
+    "test_get_llm_routes_rejected_401": "K2024-API-007",
+    "test_get_llm_routes_rejected_403": "K2024-API-007",
+    "test_get_llm_routes_session_unresolved": "K2024-API-012",
+    "test_get_llm_routes_rate_limited": "K2024-API-013",
+    "test_get_llm_routes_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_llm_routes_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_llm_routes_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_get_llm_routes_upstream_failed": "外を呼ばない（提供者を呼ぶのは預ける口だけ・その断りは K2024-KEY-004）",
+    "test_get_llm_routes_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "updateLlmRoutes": {
+   "file": "apps/api/test/features/F10/llm-routes.test.ts",
+   "reason": "保存は、台帳の行・運営の許可・今の値と同じかで答えが変わり、DB の関数が行と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2024）",
+   "covers": {
+    "test_put_llm_routes_ok": "K2024-API-008",
+    "test_put_llm_routes_shape": "K2024-API-008",
+    "test_put_llm_routes_rejected_401": "K2024-API-007",
+    "test_put_llm_routes_rejected_403": "K2024-API-007",
+    "test_put_llm_routes_rejected_422": "K2024-API-006",
+    "test_put_llm_routes_conflict": "K2024-API-005",
+    "test_put_llm_routes_session_unresolved": "K2024-API-012",
+    "test_put_llm_routes_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_llm_routes_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_llm_routes_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_llm_routes_rate_limited": "1 分の上限は入口の共通の作り（K-144）。この葉は読む口で見る（K2024-API-013）",
+    "test_put_llm_routes_upstream_failed": "外を呼ばない（提供者を呼ぶのは預ける口だけ・その断りは K2024-KEY-004）",
+    "test_put_llm_routes_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "ackLlmOverage": {
+   "file": "apps/api/test/features/F10/llm-routes.test.ts",
+   "reason": "片づけは、今月の量と上限・もう片づけたかで答えが変わる。生成の試験の種では作れない（K-2024）",
+   "covers": {
+    "test_post_llm_routes_overage_ack_ok": "K2024-API-011",
+    "test_post_llm_routes_overage_ack_shape": "K2024-API-011",
+    "test_post_llm_routes_overage_ack_rejected_401": "K2024-API-007",
+    "test_post_llm_routes_overage_ack_rejected_403": "K2024-API-007",
+    "test_post_llm_routes_overage_ack_conflict": "K2024-API-011",
+    "test_post_llm_routes_overage_ack_session_unresolved": "K2024-API-012",
+    "test_post_llm_routes_overage_ack_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_llm_routes_overage_ack_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_llm_routes_overage_ack_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_llm_routes_overage_ack_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_post_llm_routes_overage_ack_rate_limited": "1 分の上限は入口の共通の作り（K-144）。この葉は読む口で見る（K2024-API-013）",
+    "test_post_llm_routes_overage_ack_upstream_failed": "外を呼ばない（提供者を呼ぶのは預ける口だけ・その断りは K2024-KEY-004）",
+    "test_post_llm_routes_overage_ack_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "putLlmKey": {
+   "file": "apps/api/test/features/F10/llm-keys.test.ts",
+   "reason": "預ける口は、提供者の確かめ・金庫・台帳の行・前のキーで答えが変わる。生成の試験の種（偽の確かめと金庫が無い）では作れない（K-2024）",
+   "covers": {
+    "test_put_llm_routes_keys_provider_ok": "K2024-KEY-001",
+    "test_put_llm_routes_keys_provider_shape": "K2024-KEY-001",
+    "test_put_llm_routes_keys_provider_rejected_401": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_put_llm_routes_keys_provider_rejected_403": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_put_llm_routes_keys_provider_rejected_422": "K2024-KEY-003",
+    "test_put_llm_routes_keys_provider_not_found": "K2024-KEY-003",
+    "test_put_llm_routes_keys_provider_upstream_failed": "K2024-KEY-004",
+    "test_put_llm_routes_keys_provider_session_unresolved": "K2024-KEY-005",
+    "test_put_llm_routes_keys_provider_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_llm_routes_keys_provider_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_llm_routes_keys_provider_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_llm_routes_keys_provider_rate_limited": "1 分の上限は入口の共通の作り（K-144）。この葉は読む口で見る（K2024-API-013）",
+    "test_put_llm_routes_keys_provider_upstream_failed_2": "外の完了信号を待つ口ではない。提供者に確かめられない時の 502 は K2024-KEY-004 が見る",
+    "test_put_llm_routes_keys_provider_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "revokeLlmKey": {
+   "file": "apps/api/test/features/F10/llm-keys.test.ts",
+   "reason": "失効は、生きたキーの行と金庫の物で答えが変わる。生成の試験の種では作れない（K-2024）",
+   "covers": {
+    "test_delete_llm_routes_keys_provider_ok": "K2024-KEY-008",
+    "test_delete_llm_routes_keys_provider_shape": "K2024-KEY-008",
+    "test_delete_llm_routes_keys_provider_rejected_401": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_delete_llm_routes_keys_provider_rejected_403": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_delete_llm_routes_keys_provider_not_found": "K2024-KEY-003",
+    "test_delete_llm_routes_keys_provider_session_unresolved": "K2024-KEY-008",
+    "test_delete_llm_routes_keys_provider_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_delete_llm_routes_keys_provider_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_delete_llm_routes_keys_provider_rate_limited": "1 分の上限は入口の共通の作り（K-144）。この葉は読む口で見る（K2024-API-013）",
+    "test_delete_llm_routes_keys_provider_upstream_failed": "外を呼ばない（提供者を呼ぶのは預ける口だけ・その断りは K2024-KEY-004）",
+    "test_delete_llm_routes_keys_provider_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "ackLlmKeyAlert": {
+   "file": "apps/api/test/features/F10/llm-keys.test.ts",
+   "reason": "片づけは、その提供者のキーが無効か・もう片づけたかで答えが変わる。生成の試験の種では作れない（K-2024）",
+   "covers": {
+    "test_post_llm_routes_keys_provider_alert_ack_ok": "K2024-KEY-009",
+    "test_post_llm_routes_keys_provider_alert_ack_shape": "K2024-KEY-009",
+    "test_post_llm_routes_keys_provider_alert_ack_rejected_401": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_post_llm_routes_keys_provider_alert_ack_rejected_403": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_post_llm_routes_keys_provider_alert_ack_conflict": "K2024-KEY-009",
+    "test_post_llm_routes_keys_provider_alert_ack_not_found": "K2024-KEY-003",
+    "test_post_llm_routes_keys_provider_alert_ack_session_unresolved": "K2024-KEY-009",
+    "test_post_llm_routes_keys_provider_alert_ack_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_llm_routes_keys_provider_alert_ack_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_llm_routes_keys_provider_alert_ack_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_llm_routes_keys_provider_alert_ack_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_post_llm_routes_keys_provider_alert_ack_rate_limited": "1 分の上限は入口の共通の作り（K-144）。この葉は読む口で見る（K2024-API-013）",
+    "test_post_llm_routes_keys_provider_alert_ack_upstream_failed": "外を呼ばない（提供者を呼ぶのは預ける口だけ・その断りは K2024-KEY-004）",
+    "test_post_llm_routes_keys_provider_alert_ack_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  }
+ }
+}

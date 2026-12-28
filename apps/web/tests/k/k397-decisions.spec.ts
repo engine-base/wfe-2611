@@ -34,7 +34,7 @@ const MSG = {
   failed: "決定を読み込めませんでした", // モック（talk と同じ形の読めない箱）
   textReq: "決めたことを書いてください", // E-VAL-042（口の葉 K-390 が正本に足す・モック dec-add と同じ）
   byInvalid: "決めた人は、この会社のメンバーから選んでください", // 404 E-PAGE-001 の欄 decided_by_member_id の文（K-390）
-  aiInert: "AI が一文にまとめた案 ── AI の案は、自分の AI と話す画面ができてから使えます", // ⑯
+  aiAsk: "AI に一文にまとめてもらう", // K-1969（前は押せない箱・⑯）
   peopleFailed: "ほかのメンバーを読み込めませんでした（自分を選べます）", // 切る段の仮
   gone: "元の書き込みは消されました", // ⑪
   forbidden:
@@ -78,7 +78,7 @@ const DEC_PAIRS: FidelityPair[] = (
     ["dialog-label", '[role="dialog"] .k-label', ["x", "y", ...TEXT]],
     ["dialog-input", '[role="dialog"] .k-input', BOX],
     ["dialog-err", '[role="dialog"] .k-err', ["x", "y", ...TEXT]],
-    ["dialog-inert", '[role="dialog"] .k-dec-inert', [...BOX, ...TEXT]],
+    ["dialog-ask", '[role="dialog"] .k-dec-ask button', [...BOX, ...TEXT]],
     ["dialog-btn", '[role="dialog"] .k-dialog-actions button', [...BOX, "font-size", "color", "texts"]],
   ] as [string, string, string[]][]
 ).map(([role, sel, props]) => ({ name: role, role, canvas: sel, app: sel, props }));
@@ -214,7 +214,7 @@ test("K397-UI-008 閲覧のみ（meta.can_write false）：一覧は出る・「
 
 // ---------------------------------------------------------------- 足す
 
-test("K397-UI-009 「＋ 決定を足す」の小窓：欄・AI の案のグレーの箱（押せない）・決めた人の既定は本人・候補 3 人・「どこまで効かせる」の欄は無い・本文と食い違う箱は無い・焦点は決めたこと", async ({
+test("K397-UI-009 「＋ 決定を足す」の小窓：欄・「AI に一文にまとめてもらう」が押せる（K-1969）・決めた人の既定は本人・候補 3 人・「どこまで効かせる」の欄は無い・本文と食い違う箱は無い・焦点は決めたこと", async ({
   page,
 }) => {
   await decisionsApi(page);
@@ -223,10 +223,10 @@ test("K397-UI-009 「＋ 決定を足す」の小窓：欄・AI の案のグレ�
   const dlg = addDialog(page);
   await expect(dlg.locator(".k-dialog-sub")).toHaveCount(0);
   await expect(textOf(page)).toBeFocused();
-  const inert = dlg.locator(".k-dec-inert");
-  await expect(inert).toHaveCount(1);
-  await expect(inert).toHaveText(MSG.aiInert);
-  await expect(inert).toHaveAttribute("aria-disabled", "true");
+  const ask = dlg.locator(".k-dec-ask button");
+  await expect(ask).toHaveCount(1);
+  await expect(ask).toHaveText(MSG.aiAsk);
+  await expect(ask).toBeEnabled();
   await expect(byOf(page)).toContainText("高本 聖斗");
   await byOf(page).click();
   await expect(page.getByRole("option")).toHaveText(["高本 聖斗", "鈴木 一郎", "佐藤 花子"]);

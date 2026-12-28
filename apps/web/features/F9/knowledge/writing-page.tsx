@@ -2,13 +2,16 @@
 // K-683 書いている画面。部品 PageEdit（page-views.tsx）に値と関数を渡す。状態と口は use-page-writing.ts、
 //   書き終えるの前の小窓は差し込み口（publish-gate.tsx）、やめるの確かめと 401 の帯は write-dialogs.tsx。外枠・木は入れ物（K-682）のまま
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Doc } from "@kaname/contracts";
 import { NoticeBox, errorText } from "@/components/k";
+import { DraftTop } from "@/features/V2/knowledge-upload/views";
 import { mayTakeFocus } from "@/lib/focus-claim";
 import { PageEdit } from "./page-views";
 import { usePublishGate } from "./publish-gate";
 import { placeOf, type PageAnswer } from "./shape";
+import { useAiName } from "./upload-panel";
+import { statusOf } from "./upload-shape";
 import { usePageWriting, type SavedKind } from "./use-page-writing";
 import { DiscardDialog, DiscardPageDialog, LoginLostBand } from "./write-dialogs";
 
@@ -53,14 +56,30 @@ function useFocusBody(): void {
   }, []);
 }
 
+/** アップロードで作った下書きの上の 1 行（K-2034）。人が先に書き始めていたら、読んでいる間の「待つ」知らせは出さない */
+function UploadTop({ page, written, onReupload }: { page: PageAnswer; written: boolean; onReupload: () => void }) {
+  const ai = useAiName();
+  const status = statusOf(page.upload);
+  return (
+    <DraftTop
+      ai={ai}
+      page={{ file: page.upload?.file_name, status: status === "reading" && written ? "blank" : status }}
+      recordsHref="/records"
+      onReupload={onReupload}
+    />
+  );
+}
+
 export interface WritingPageProps {
   page: PageAnswer;
   setEditing: (on: boolean) => void;
   go: (href: string) => void;
   notify: (text: string) => void;
+  /** 「アップロードし直す」を押した（K-2034） */
+  onReupload: () => void;
 }
 
-export function WritingPage({ page, setEditing, go, notify }: WritingPageProps) {
+export function WritingPage({ page, setEditing, go, notify, onReupload }: WritingPageProps) {
   const gate = usePublishGate();
   const path = usePathname();
   const w = usePageWriting({ page, gate, setEditing, go, notify });
@@ -70,11 +89,27 @@ export function WritingPage({ page, setEditing, go, notify }: WritingPageProps) 
     if (st.focusTitle) document.querySelector<HTMLElement>(`${EDIT_SEL} input[name="kn_title"]`)?.focus();
   }, [st.focusTitle]);
 
-  const notice = st.loginLost ? (
+  // 自分のAI が読んでいる間は、題名と説明を読むだけにする（読み終わった案と入れ替わるため）。待つ間に人が書き始めていたら止めない
+  const [written, setWritten] = useState(false);
+  const locked = statusOf(page.upload) === "reading" && !written;
+  const changeText = (field: "title" | "desc") => (v: string) => {
+    setWritten(true);
+    w.change(field, v);
+  };
+
+  const box = st.loginLost ? (
     <LoginLostBand next={path ?? "/knowledge"} />
   ) : st.box ? (
     <NoticeBox>{errorText(st.box.code).entry.message}</NoticeBox>
   ) : null;
+  const notice = page.upload ? (
+    <>
+      <UploadTop page={page} written={written} onReupload={onReupload} />
+      {box}
+    </>
+  ) : (
+    box
+  );
   const dialogProps = {
     busy: st.dialogBusy,
     errorCode: st.dialogBox,
@@ -88,14 +123,14 @@ export function WritingPage({ page, setEditing, go, notify }: WritingPageProps) 
         title={st.fields.title}
         desc={st.fields.desc}
         doc={st.fields.doc}
-        saved={savedLabel(st.saved, st.savedAt)}
+        saved={locked ? "" : savedLabel(st.saved, st.savedAt)}
         savedKind={st.saved}
         titleError={st.titleError}
         busy={st.busy}
-        doneDisabled={st.conflict}
+        doneDisabled={st.conflict || locked}
         notice={notice}
-        onTitle={(v) => w.change("title", v)}
-        onDesc={(v) => w.change("desc", v)}
+        onTitle={locked ? undefined : changeText("title")}
+        onDesc={locked ? undefined : changeText("desc")}
         onDoc={(d: Doc) => w.change("doc", d)}
         onCancel={w.cancel}
         onFinish={() => void w.finish()}

@@ -18,7 +18,7 @@ import {
   checking,
   failed,
   lost,
-  mac,
+  mac as macRow,
   mini,
   gate,
   ping,
@@ -36,6 +36,9 @@ import {
   type Res,
   type Mock,
 } from "./k1512-connect-pc-kit";
+
+/** 下絵の 1 行目は「いつも使う」の札つき。口もその PC に always_use を付けて返す（K-1959） */
+const mac = (o: Partial<Dev> = {}): Dev => macRow({ always_use: true, ...o });
 
 // ---------------------------------------------------------------- モックとの突き合わせ（共通の道具 matchMock・置き場は /dev/mock/f3-pc）
 //   本文の中は本文の箱の上端から、小窓の中は手順の並びの上端から y を比べる（外枠・見出しの行は K-220・K-230 の受け持ち）。
@@ -74,8 +77,8 @@ export function pairs(): FidelityPair[] {
     ({ name, role: name, canvas: sel, app: sel, props: [...props, "y"], y_from: y }) as FidelityPair;
   const R = (n: number) => `${BODY} .k-pc-row:nth-child(${n})`;
   return [
-    p("pill-1", `${R(1)} .k-pc-name > .k-pc-pill:not(.k-pc-pill-off)`, ["x", "background-color", ...TXT]),
-    p("pill-2", `${R(2)} .k-pc-name > .k-pc-pill:not(.k-pc-pill-off)`, ["x", "background-color", ...TXT]),
+    p("pill-1", `${R(1)} .k-pc-name > .k-pc-pill:not([data-always-use])`, ["x", "background-color", ...TXT]),
+    p("pill-2", `${R(2)} .k-pc-name > .k-pc-pill:not([data-always-use])`, ["x", "background-color", ...TXT]),
     p("detail-1", `${R(1)} .k-pc-detail`, ["x", ...TXT]),
     p("detail-2", `${R(2)} .k-pc-detail`, ["x", ...TXT]),
     p("row-steps", `${BODY} .k-pc-row ol[aria-label="1 往復の確かめ"]`, ["x", "width", "height"]),

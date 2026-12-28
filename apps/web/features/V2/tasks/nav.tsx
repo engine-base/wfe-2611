@@ -7,17 +7,34 @@ export const TITLE_ID = "tasks-title";
 
 export interface TasksNavData {
   current: "all" | "blocked" | "pool" | "orphan";
-  blocked: number;
-  pool: number;
-  orphan: number;
+  /** 件数（読めなかった時は null＝数を出さない） */
+  blocked: number | null;
+  pool: number | null;
+  orphan: number | null;
 }
 
-export function TasksNav({ nav }: { nav: TasksNavData }) {
+/** 道しるべの行き先（本体の頁が渡す。渡さなければ下絵の道） */
+export interface TasksNavHrefs {
+  all: string;
+  blocked: string;
+  pool: string;
+  orphan: string;
+}
+const MOCK_HREFS: TasksNavHrefs = {
+  all: mockHref("tasks"),
+  blocked: mockHref("tasks", "blocked"),
+  pool: mockHref("tasks", "pool"),
+  orphan: mockHref("tasks", "orphan"),
+};
+
+const withCount = (label: string, n: number | null): string => (n === null ? label : `${label} ${n}`);
+
+export function TasksNav({ nav, hrefs = MOCK_HREFS }: { nav: TasksNavData; hrefs?: TasksNavHrefs }) {
   const items = [
-    { key: "all", label: "一覧", href: mockHref("tasks") },
-    { key: "blocked", label: `詰まっている ${nav.blocked}`, href: mockHref("tasks", "blocked") },
-    { key: "pool", label: `引き継げる仕事 ${nav.pool}`, href: mockHref("tasks", "pool") },
-    { key: "orphan", label: `行き先のないタスク ${nav.orphan}`, href: mockHref("tasks", "orphan") },
+    { key: "all", label: "一覧", href: hrefs.all },
+    { key: "blocked", label: withCount("詰まっている", nav.blocked), href: hrefs.blocked },
+    { key: "pool", label: withCount("引き継げる仕事", nav.pool), href: hrefs.pool },
+    { key: "orphan", label: withCount("行き先のないタスク", nav.orphan), href: hrefs.orphan },
   ] as const;
   return (
     <nav aria-label="タスクの見方">

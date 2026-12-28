@@ -6,6 +6,7 @@
 //   決定の効く範囲を選ぶ欄は持たない：外の会社ごとの決まりを持たず（answer=4961f0280e9a）、選び肢が「このチケットだけ」1 つになったため外した（PM の決め 2026-11-23）
 import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { Button, Callout, Confirm, Dialog, Select, TextArea, TextField } from "@/components/k";
+import { mismatchAsk, summaryAsk } from "./ask-words";
 import "./decisions.css";
 
 export interface DecisionView {
@@ -176,9 +177,11 @@ export interface DecisionDialogProps {
   busy?: boolean;
   onCancel?: () => void;
   onSubmit?: (values: DecisionFormValues) => void;
+  /** 小窓を閉じ、頼む文を入れて自分の AI との会話を開く（K-1969） */
+  onAskAi?: (ask: string) => void;
 }
 
-/** 決定にする（書き込みから）／決定を足す（直接書く）小窓。AI の案の欄・本文を直す案はグレー */
+/** 決定にする（書き込みから）／決定を足す（直接書く）小窓。AI に頼む 2 つは、自分の AI との会話を開く（K-1969） */
 export function DecisionDialog({
   open,
   from,
@@ -193,6 +196,7 @@ export function DecisionDialog({
   busy,
   onCancel,
   onSubmit,
+  onAskAi,
 }: DecisionDialogProps) {
   const title = from ? "決定にする" : "決定を足す";
   const [v, setV] = useState<DecisionFormValues>({ text, by, note: byNote, reason });
@@ -243,8 +247,10 @@ export function DecisionDialog({
         rows={2}
         error={edited.text ? undefined : errors?.text}
       />
-      <div className="k-dec-inert" aria-disabled="true">
-        AI が一文にまとめた案 ── AI の案は、自分の AI と話す画面ができてから使えます
+      <div className="k-dec-ask">
+        <Button variant="outlined" size="sm" disabled={busy} onClick={() => onAskAi?.(summaryAsk(v.text))}>
+          AI に一文にまとめてもらう
+        </Button>
       </div>
       <Select
         label="決めた人"
@@ -264,8 +270,15 @@ export function DecisionDialog({
       />
       <TextField label="理由" name="decision_reason" value={v.reason} onChange={(e) => set("reason")(e.target.value)} />
       {from ? (
-        <div className="k-dec-inert" aria-disabled="true">
-          本文と食い違う所を AI が見つけて、直す案を出す（まだ使えません）
+        <div className="k-dec-ask">
+          <Button
+            variant="outlined"
+            size="sm"
+            disabled={busy || v.text.trim() === ""}
+            onClick={() => onAskAi?.(mismatchAsk(v.text))}
+          >
+            本文と食い違う所を AI に聞く
+          </Button>
         </div>
       ) : null}
     </Dialog>

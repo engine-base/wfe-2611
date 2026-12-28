@@ -149,7 +149,7 @@ async function openBuilderRow(page: Page) {
   return builder(page).getByRole("list", { name: "条件", exact: true }).getByRole("listitem").first();
 }
 
-test("K1596-UI-001 追加項目が 1 つも無い会社：帯に追加項目の欄が無い（選ぶ欄の数は前のまま）・「詳しく」の項目は 担当者・状態・種別・期限・分類 の 5 つのまま・表示設定に「追加項目」の組が無い・口に cf も cf_fields も付かない", async ({
+test("K1596-UI-001 追加項目が 1 つも無い会社：帯に追加項目の欄が無い（選ぶ欄の数は前のまま）・「詳しく」の項目は 担当者・状態・種別・期限 の 4 つのまま・表示設定に「追加項目」の組が無い・口に cf も cf_fields も付かない", async ({
   page,
 }) => {
   const { m, k } = await setup(page, ALL, { fields: NO_FIELDS });
@@ -162,7 +162,7 @@ test("K1596-UI-001 追加項目が 1 つも無い会社：帯に追加項目の�
   await page.keyboard.press("Escape");
   const row = await openBuilderRow(page);
   const names = await kOptions(page, row.getByRole("combobox", { name: "項目", exact: true }));
-  expect(names).toEqual(["担当者", "状態", "種別", "期限", "分類"]);
+  expect(names).toEqual(["担当者", "状態", "種別", "期限"]);
   expect(m.listCalls.some((q) => q.has("cf") || q.has("cf_fields"))).toBe(false);
 });
 
@@ -244,13 +244,13 @@ test("K1596-UI-005 マスタに無い物・形の外：無い追加項目・無�
   await other.close();
 });
 
-test("K1596-UI-006 「詳しく」：項目に 担当者・状態・種別・期限 の後ろへ選ぶ型の追加項目（作業の区分・札）が並び、分類（押せない）が最後・文字の型は出ない。作業の区分を選ぶと言い方は「が」・値はその項目の選択肢。「この条件で見る」で口に cf=<項目>:<選択肢>（帯の欄も同じ値）", async ({
+test("K1596-UI-006 「詳しく」：項目に 担当者・状態・種別・期限 の後ろへ選ぶ型の追加項目（作業の区分・札）が並ぶ・文字の型は出ない。作業の区分を選ぶと言い方は「が」・値はその項目の選択肢。「この条件で見る」で口に cf=<項目>:<選択肢>（帯の欄も同じ値）", async ({
   page,
 }) => {
   const { m } = await setup(page);
   const row = await openBuilderRow(page);
   const pick = (name: string) => row.getByRole("combobox", { name, exact: true });
-  expect(await kOptions(page, pick("項目"))).toEqual(["担当者", "状態", "種別", "期限", "作業の区分", "札", "分類"]);
+  expect(await kOptions(page, pick("項目"))).toEqual(["担当者", "状態", "種別", "期限", "作業の区分", "札"]);
   await kPick(page, pick("項目"), "作業の区分");
   await expect(pick("言い方")).toHaveText("が");
   expect(await kOptions(page, pick("値"))).toEqual(["バグ・改修・更新", "スキルの更新"]);

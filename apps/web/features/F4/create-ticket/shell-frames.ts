@@ -40,6 +40,19 @@ export const SHELL_FRAMES: readonly (readonly [string, ShellScreen])[] = [
   ["/settings/template-updates", "masters"],
   // K-1690（漏れていた 1 画面：ここに無いと、このタブへ移るたびに外枠ごと作り直していた）
   ["/workspace/ai", "members"],
+  // v2 の画面（下見 /dev/mock/v2 を本体に入れた物）。ここに無いと、移るたびに外枠ごと作り直す・退会の頁は外枠が出ない
+  ["/ai/skills", "skills"],
+  ["/tickets/:id/repeat", "tickets"],
+  ["/records", "records"],
+  ["/records/:id", "record-detail"],
+  ["/settings/llm", "llm-routes"],
+  ["/settings/ledgers", "ledger-def"],
+  ["/settings/close", "account-close"],
+  ["/tasks", "tasks"],
+  ["/company-model", "company-model"],
+  ["/account/ai", "account"],
+  ["/account/ai-link", "account"], // K-1953（本線で足された画面）
+  // /today は /tasks へ送るだけなので入れない（K-2017）
 ];
 
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

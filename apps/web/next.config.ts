@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   typedRoutes: true,
+  // 古い道（配るものの下のプラン）は、頁を描く前にここで新しい道へ送る（K-2030）。頁の redirect だけだと、運営の外枠が答えを待つ間は
+  //   頁が描かれず送られないので、入っていない人はログインの戻り先が古い道のままになる。問い合わせの字は Next.js がそのまま付ける
+  redirects: async () => [{ source: "/ops/skills/plans/:path*", destination: "/ops/plans/:path*", permanent: false }],
   transpilePackages: ["@kaname/contracts", "@kaname/config"], // workspace は src（.ts）を export している
   // 規約・プライバシーポリシーの文面のページ（K-53）は、ひな形（content/legal/*.md）を要求のときに読む。配布物にひな形を含める
   outputFileTracingIncludes: { "/legal/[kind]": ["./content/legal/**"] },

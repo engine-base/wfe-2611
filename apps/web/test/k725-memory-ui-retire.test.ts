@@ -13,8 +13,9 @@ const OLD_PAGE = "apps/web/app/(dev)/dev/memory/page.tsx";
 const NEW_PAGE = "apps/web/app/(dev)/dev/ai-settings/page.tsx";
 const OLD_PART = "apps/web/components/ai/memory.tsx";
 /** 消した呼び出し・部品・道の名前（ext.ts の記憶の関数 7 つ・型 4 つ・部品 2 つ・旧い道・見本の頁の道） */
+// 旧い型 DigestItem は頭が単語の始まりの物だけ（タスクのまとめの口 updateTalkDigestItem・K-2017 は別の物）
 const GONE =
-  "agent/memory|MemoryDigest|MemoryReviews|memoryDigest|memoryReviews|memoryEdit|memoryDelete|dev/memory|proposalSend|proposalDecide|DigestStatus|DigestResult|DigestItem";
+  "agent/memory|MemoryDigest|MemoryReviews|memoryDigest|memoryReviews|memoryEdit|memoryDelete|dev/memory|proposalSend|proposalDecide|DigestStatus|DigestResult|(^|[^A-Za-z])DigestItem";
 /** 日本語のファイル名も読めるよう -z で区切る（TP-TOOL-01） */
 function grepFiles(pattern: string, extra: string[] = []): string[] {
   try {

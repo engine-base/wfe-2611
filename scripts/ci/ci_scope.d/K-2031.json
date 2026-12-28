@@ -1,0 +1,38 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/api/src/features/F3/app-setup/**",
+    "apps/api/src/hooks/app-setup.ts",
+    "apps/api/src/mcp/tools/app_devices.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F3/app-devices.test.ts",
+    "apps/api/test/mcp/k2031-tools.test.ts",
+    "apps/web/tests/k/k2031-app-setup.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F10/me/notify-events.ts",
+    "apps/api/src/features/F10/me/notify.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/k2031-notify-push.test.ts",
+    "apps/api/test/features/F10/me-notify.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F5/talk/read.ts",
+    "apps/web/features/F5/room/talk-words.ts",
+    "apps/web/app/(work)/ai/thread/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/k2031-thread-list.test.ts",
+    "apps/web/tests/k/k2031-thread.spec.ts",
+    "apps/web/tests/k/k2015-thread.spec.ts"
+   ]
+  }
+ ]
+}

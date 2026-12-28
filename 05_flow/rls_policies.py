@@ -461,6 +461,58 @@ POLICIES: dict[str, list[dict]] = {
     "ops_mcp_plan_caps": [{"name": "ops_mcp_plan_caps_ops_all", "operation": "all", "role": "ops",
                            "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
                            "rationale": "プランごとの可否は運営が直す（1 つ）。会社の人は表を読めず、判定の関数の答えだけを受け取る", "source": ["D-191.7"]}],
+    # AI の動かし方の台帳（K-2024・D-200.7）：道と提供者の行は、どの会社にも同じ台帳（会社の境を持たない）。書くのは migration だけ
+    "llm_route_kinds": [{"name": "llm_route_kinds_all_read", "operation": "select", "role": "authenticated", "predicate": "true",
+                         "rationale": "動かす道の台帳は全社に同じ行。会社の境を持たず、誰が読んでも同じ。書く権限はアプリの役に渡さない", "source": ["D-200.7", "D-083.4"]}],
+    "llm_providers": [{"name": "llm_providers_all_read", "operation": "select", "role": "authenticated", "predicate": "true",
+                       "rationale": "提供者の台帳は全社に同じ行。アプリの役が読めるのは名前と並びの列だけで、確かめ先の列は関数の中からだけ読む", "source": ["D-200.7", "D-083.2"]}],
+    # 会社の API キーの行（K-2024・D-083.3）：会社の人の文脈からは読めず書けない。読む・書くのは security definer の関数だけ
+    "llm_keys": [{"name": "llm_keys_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                  "rationale": "金庫の参照を持つ行なので、表を直に読ませない。状態は関数 app.llm_routes_read が組んで返す", "source": ["D-200.7", "D-083.3"]}],
+    # AI の動かし方（K-2024・D-200.7）：会社の人は読むだけ。書く権限はアプリの役から外してあり、書くのは security definer の関数だけ
+    #   （管理者が運営の許可の列を自分で入れられないように。運営が許可する・止めるのも関数 app.ops_llm_permit_set）
+    "llm_routes": [{"name": "llm_routes_tenant_read", "operation": "select", "role": "member", "predicate": f"tenant_id = {T}",
+                    "rationale": "ワークスペースのメンバーは読む。書くのは関数 app.llm_routes_save・llm_overage_ack・ops_llm_permit_set だけ", "source": ["D-200.7", "D-083.5"]},
+                   ops_read("llm_routes")],
+    # 台帳の形（K-2018・D-200.8）：項目の種類と役の印は全社に同じ行で、会社の人の文脈からは読めず書けない（読むのは security definer の関数だけ）
+    "ledger_field_types": [{"name": "ledger_field_types_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                            "rationale": "項目の種類の表は関数の中からだけ読む。画面と道具には口 listLedgerDefs の meta.field_types として出す。行を足すのは運営だけ", "source": ["D-200.8"]}],
+    "ledger_field_roles": [{"name": "ledger_field_roles_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                            "rationale": "役の印の表は関数の中からだけ読む。行を足すのは運営だけ", "source": ["D-200.8"]}],
+    # 台帳の数の上限：会社の行は同じ会社の人が読める（全体の既定の行は関数だけが読む）。書く決まりは持たない（書くのは運営だけ）
+    "ledger_limits": [{"name": "ledger_limits_tenant_read", "operation": "select", "role": "member", "predicate": "tenant_id = app.tenant_id()",
+                       "rationale": "上限は運営が決める値。会社の人は自分の会社の行を読むだけで、書けない", "source": ["D-200.8"]}],
+    # 足した項目を過去の分まで埋める頼み：同じ会社の人が読める。書くのは security definer の関数（app.ledger_def_save・app.ledger_fill_report）だけ
+    "ledger_field_fills": [{"name": "ledger_field_fills_tenant_read", "operation": "select", "role": "member", "predicate": "tenant_id = app.tenant_id()",
+                            "rationale": "頼みは台帳の形の答えの中に出る物で、会社をまたがない。値を届けるのは頼んだ本人だけ（関数が確かめる）", "source": ["D-200.8"]}],
+    # ナレッジのアップロード（K-2034・D-200.17）：読めるのは自分の行だけ。書くのは security definer の関数だけ
+    "knowledge_uploads": [{"name": "knowledge_uploads_own", "operation": "select", "role": "member",
+                           "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+                           "rationale": "上げた物は書き終えるまで本人だけの物。書くのは関数 app.knowledge_upload_start・knowledge_upload_done・bridge_knowledge_upload_result だけ", "source": ["D-200.17"]}],
+    "knowledge_upload_settings": [{"name": "knowledge_upload_settings_tenant_read", "operation": "select", "role": "member", "predicate": "tenant_id = app.tenant_id()",
+                                   "rationale": "受ける大きさや数は運営が決める値。会社の人は自分の会社の行を読むだけで、書けない（今効く値は関数 app.knowledge_upload_rules が返す）", "source": ["D-200.17"]}],
+    # 1 人ずつの「自分のAI でスキルを使う」と使った記録（K-2021・D-200.9）：読めるのは自分の行だけ。書くのは security definer の関数だけ
+    "member_skill_uses": [{"name": "member_skill_uses_own", "operation": "select", "role": "member",
+                           "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+                           "rationale": "使うかは 1 人ずつの値。ほかの人の値は読めない。書くのは関数 app.member_skill_set だけ", "source": ["D-200.9"]}],
+    "member_skill_runs": [{"name": "member_skill_runs_own", "operation": "select", "role": "member",
+                           "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+                           "rationale": "使った記録は本人の自分のAI の物。ほかの人の記録は読めない。足すのは関数 app.member_skill_run_add だけ", "source": ["D-200.9"]}],
+    # 台帳の 1 件（K-2019・D-200.11）：付けたチケット・渡す先・自分のAI の仕事の行は、会社の人の文脈からは読めず書けない（読み書きは security definer の関数だけ）
+    "ledger_record_tickets": [{"name": "ledger_record_tickets_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                               "rationale": "1 件に付けたチケットは、1 件が見える人にだけ口の答えの tickets として出す（関数 app.ledger_rec_detail が見えるチケットだけを組む）", "source": ["D-200.11"]}],
+    "ledger_record_guest_shares": [{"name": "ledger_record_guest_shares_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                                    "rationale": "渡す先は扱える人だけが見る（口の答えの shares）。渡された人の見える範囲は関数 app.ledger_rec_level が決める", "source": ["D-200.11"]}],
+    "ledger_ai_tasks": [{"name": "ledger_ai_tasks_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                         "rationale": "取り込みの下書きは頼んだ本人だけ・案は扱える人だけが読む。入れたリストの中身を持つので、表を直に読ませない", "source": ["D-200.11", "D-076"]}],
+    # 会社ごとの AI の使用量の上限（K-2025・D-083.5）：運営の会社の行（1 社 1 行）。会社の人は直に読めない（効く値は関数 app.llm_limit_for だけが返す）
+    "ops_llm_limits": [{"name": "ops_llm_limits_ops_all", "operation": "all", "role": "ops",
+                        "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+                        "rationale": "会社ごとの上限は運営が決める。会社の人は表を読めず書けず、効く上限だけを関数から受け取る。会社の境は target_tenant_id を関数の中だけで見る", "source": ["D-083.5"]}],
+    # 何日前に知らせるか（K-2026・D-085.2）：運営の会社の 1 行。会社の人は読めず書けない
+    "disclosure_settings": [{"name": "disclosure_settings_ops_all", "operation": "all", "role": "ops",
+                             "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+                             "rationale": "何日前に知らせるかは運営が決める。会社の人は読めない", "source": ["D-085.2"]}],
     # MCP のまとまりを使った回数（K-1517）：運営の会社の行。書くのは判定の関数（security definer）だけ。会社の人は読めず書けない
     "mcp_group_uses": [{"name": "mcp_group_uses_ops_all", "operation": "all", "role": "ops",
                         "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
@@ -471,6 +523,15 @@ POLICIES: dict[str, list[dict]] = {
                            "predicate": f"tenant_id = {T} AND target_type_id = 'tickets' AND app.ticket_visible(target_id)",
                            "rationale": "元の行（チケット）を読める人だけ。見えないチケットのベクトルは候補にも出ない", "source": ["D-098.3", "D-193.3"]},
                           ops_read("search_embeddings")],
+    # ---- アプリの端末（K-2031・D-084.3・D-128.156）：端末はアカウント（ログインの人）の物。読むのも書くのも本人だけ
+    #      （同じ会社のほかの人・権限のある人・運営にも見せない。口は security definer の関数 app.app_devices・app.app_device_put・app.app_device_ask を通す）
+    "push_devices": [
+        {"name": "push_devices_self_read", "operation": "select", "role": "member",
+         "predicate": "member_id IN (SELECT app.my_account_members())",   # app.account_members は誰にも渡さない（D-128.171）。今の人の分だけを返す包みを呼ぶ
+         "rationale": "自分（同じログインの人）の端末だけ（同じ会社のほかの人にも見せない）", "source": ["D-084.3", "D-128.156", "D-073.1"]},
+        {"name": "push_devices_self_only_write", "operation": "insert,update,delete", "role": "member", "predicate": f"tenant_id = {T} AND member_id = {U}",
+         "rationale": "本人のもの（個人の範囲）は権限なしで自由", "source": ["D-073.1"]},
+    ],
 }
 
 # ゲストのグループ（K-876 が表と社内の人の方針を足す）に、ゲストが自分のグループの行だけを読む方針を足す（K-878）。

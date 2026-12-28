@@ -6,6 +6,7 @@
 import { useCallback, useRef, type ReactNode } from "react";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
 import { mmddTime } from "@/features/F4/create-ticket/detail-head";
+import { useAskAi } from "../decisions/use-ask-ai";
 import { useAddDecision, useDecisions, useReloadAll } from "../decisions/use-decisions";
 import { DecisionDialog } from "../decisions/views";
 import { usePanelTab, type PanelTab } from "../scope";
@@ -43,6 +44,7 @@ function DecideFromMessage({
     [],
   );
   const add = useAddDecision(ticket.id, ticket.me, reload, back, item.id);
+  const askAi = useAskAi(ticket.id, add.cancel);
   return (
     <>
       <DecideAct
@@ -63,6 +65,7 @@ function DecideFromMessage({
         busy={add.busy}
         onCancel={add.cancel}
         onSubmit={(v) => void add.submit(v)}
+        onAskAi={askAi}
       />
     </>
   );

@@ -1732,6 +1732,10 @@
     {
      "name": "json_schema",
      "note": "jsonb"
+    },
+    {
+     "name": "summary",
+     "note": "jsonb（台帳の上に出す要約の形・K-2018"
     }
    ],
    "relations": [
@@ -1803,7 +1807,7 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "`kind` = funnel / transaction ← **E4**",
+   "note": "`kind` = funnel / transaction ← **E4**。同じ会社・同じ scope に同じ名前の消していない台帳は 1 つ（一意の索引 `ledger_definitions_scope_name_uq`・K-2018）。scope が会社の根＝会社の全部で使う台帳。`json_schema` は自分のAI が読む写し（表の行が正）",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
@@ -1835,7 +1839,7 @@
     },
     {
      "name": "data_type_id",
-     "note": null
+     "note": "→ ledger_field_types"
     },
     {
      "name": "required",
@@ -1844,6 +1848,14 @@
     {
      "name": "options_master_id",
      "note": null
+    },
+    {
+     "name": "options",
+     "note": "jsonb（選び肢の字の並び・K-2018"
+    },
+    {
+     "name": "role_id",
+     "note": "→ ledger_field_roles・K-2018"
     },
     {
      "name": "order_no",
@@ -1915,11 +1927,407 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "`is_filterable=true` の項目に**式インデックスを自動生成**",
+   "note": "`is_filterable=true` の項目に**式インデックスを自動生成**。`key` は 1 件の `data` の鍵（足した後は変わらない）",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
     "D-010"
+   ]
+  },
+  {
+   "id": "E-167",
+   "name": "ledger_field_types",
+   "table_name": "ledger_field_types",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "key",
+     "note": "主キー"
+    },
+    {
+     "name": "label",
+     "note": null
+    },
+    {
+     "name": "has_options",
+     "note": null
+    },
+    {
+     "name": "position",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": null,
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "none",
+    "column": null,
+    "fk_table": null
+   },
+   "access_control_policies": [
+    {
+     "name": "ledger_field_types_no_direct",
+     "operation": "all",
+     "role": "member",
+     "predicate": "false",
+     "rationale": "項目の種類の表は関数の中からだけ読む。画面と道具には口 listLedgerDefs の meta.field_types として出す。行を足すのは運営だけ",
+     "source": [
+      "D-200.8"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2018・D-200.8）。**項目の種類の表（会社の境を持たない・最初の行は text・money・percent・select・member・date・link）。行を足せば種類が増える。読むのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "id": "E-168",
+   "name": "ledger_field_roles",
+   "table_name": "ledger_field_roles",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "key",
+     "note": "主キー"
+    },
+    {
+     "name": "label",
+     "note": null
+    },
+    {
+     "name": "type_key",
+     "note": "→ ledger_field_types"
+    },
+    {
+     "name": "position",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": null,
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "none",
+    "column": null,
+    "fk_table": null
+   },
+   "access_control_policies": [
+    {
+     "name": "ledger_field_roles_no_direct",
+     "operation": "all",
+     "role": "member",
+     "predicate": "false",
+     "rationale": "役の印の表は関数の中からだけ読む。行を足すのは運営だけ",
+     "source": [
+      "D-200.8"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2018・D-200.8）。**項目の役の印の表（最初の行は title・sub・amount・owner）。種類が合う項目にだけ付く。読むのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "id": "E-169",
+   "name": "ledger_limits",
+   "table_name": "ledger_limits",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": "null＝全体の既定"
+    },
+    {
+     "name": "key",
+     "note": null
+    },
+    {
+     "name": "value",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "ledger_limits_tenant_read",
+     "operation": "select",
+     "role": "member",
+     "predicate": "tenant_id = app.tenant_id()",
+     "rationale": "上限は運営が決める値。会社の人は自分の会社の行を読むだけで、書けない",
+     "source": [
+      "D-200.8"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2018・D-200.8）。**台帳の数の上限（ledgers・stages・fields・options・name_chars・option_chars・summary_parts）。会社の行が在ればその値・無ければ全体の既定。書くのは運営（migration と DB）だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "id": "E-170",
+   "name": "ledger_field_fills",
+   "table_name": "ledger_field_fills",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "definition_id",
+     "note": null
+    },
+    {
+     "name": "field_id",
+     "note": null
+    },
+    {
+     "name": "member_id",
+     "note": "頼んだ人"
+    },
+    {
+     "name": "status_id",
+     "note": "waiting ／ done"
+    },
+    {
+     "name": "total",
+     "note": null
+    },
+    {
+     "name": "filled",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    },
+    {
+     "name": "finished_at",
+     "note": null
+    },
+    {
+     "name": "deleted_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "ledger_field_fills_tenant_read",
+     "operation": "select",
+     "role": "member",
+     "predicate": "tenant_id = app.tenant_id()",
+     "rationale": "頼みは台帳の形の答えの中に出る物で、会社をまたがない。値を届けるのは頼んだ本人だけ（関数が確かめる）",
+     "source": [
+      "D-200.8"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2018・D-200.8）。**足した項目を過去の 1 件まで埋める頼み。保存した人の自分のAI が値を届ける。書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "id": "E-171",
+   "name": "member_skill_uses",
+   "table_name": "member_skill_uses",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "member_id",
+     "note": null
+    },
+    {
+     "name": "distribution_id",
+     "note": null
+    },
+    {
+     "name": "in_use",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    },
+    {
+     "name": "created_by",
+     "note": null
+    },
+    {
+     "name": "updated_by",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "member_skill_uses_own",
+     "operation": "select",
+     "role": "member",
+     "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+     "rationale": "使うかは 1 人ずつの値。ほかの人の値は読めない。書くのは関数 app.member_skill_set だけ",
+     "source": [
+      "D-200.9"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2021・D-200.9）。**1 人ずつの「自分のAI でスキルを使う」。会社・人・スキルで 1 行。読めるのは自分の行だけ・書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.9"
+   ]
+  },
+  {
+   "id": "E-172",
+   "name": "member_skill_runs",
+   "table_name": "member_skill_runs",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "member_id",
+     "note": null
+    },
+    {
+     "name": "distribution_id",
+     "note": null
+    },
+    {
+     "name": "ticket_id",
+     "note": null
+    },
+    {
+     "name": "note",
+     "note": null
+    },
+    {
+     "name": "used_at",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "created_by",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "member_skill_runs_own",
+     "operation": "select",
+     "role": "member",
+     "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+     "rationale": "使った記録は本人の自分のAI の物。ほかの人の記録は読めない。足すのは関数 app.member_skill_run_add だけ",
+     "source": [
+      "D-200.9"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2021・D-200.9）。**自分のAI がスキルをチケットに使った記録（足すだけ）。読めるのは自分の行だけ・書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.9"
    ]
   },
   {
@@ -1943,6 +2351,14 @@
     {
      "name": "label",
      "note": null
+    },
+    {
+     "name": "color_key",
+     "note": "→ app.color_keys・K-2018"
+    },
+    {
+     "name": "is_done",
+     "note": "終わりの段階・K-2018"
     },
     {
      "name": "order_no",
@@ -2050,6 +2466,10 @@
     {
      "name": "columns",
      "note": "jsonb"
+    },
+    {
+     "name": "order_no",
+     "note": "見え方の並び・K-2018"
     }
    ],
    "relations": [
@@ -2157,6 +2577,26 @@
     {
      "name": "data",
      "note": "jsonb"
+    },
+    {
+     "name": "title",
+     "note": null
+    },
+    {
+     "name": "seq_no",
+     "note": "台帳ごとの連番・消した行の番号も使い回さない"
+    },
+    {
+     "name": "body",
+     "note": null
+    },
+    {
+     "name": "stage_entered_at",
+     "note": null
+    },
+    {
+     "name": "version",
+     "note": null
     }
    ],
    "relations": [
@@ -2220,11 +2660,275 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**太字＝固定列**（目標の集計に使う）。それ以外は `data`",
+   "note": "**太字＝固定列**（目標の集計に使う）。それ以外は `data`（鍵は `ledger_fields.key`）。**K-2019・D-200.11 で名前・番号・本文・段階に入った時刻・版を足した**",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
-    "D-010"
+    "D-200.11"
+   ]
+  },
+  {
+   "id": "E-173",
+   "name": "ledger_record_tickets",
+   "table_name": "ledger_record_tickets",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "record_id",
+     "note": null
+    },
+    {
+     "name": "ticket_id",
+     "note": null
+    },
+    {
+     "name": "kind",
+     "note": "child ／ related"
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    },
+    {
+     "name": "created_by",
+     "note": null
+    },
+    {
+     "name": "updated_by",
+     "note": null
+    },
+    {
+     "name": "deleted_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "ledger_record_tickets_no_direct",
+     "operation": "all",
+     "role": "member",
+     "predicate": "false",
+     "rationale": "1 件に付けたチケットは、1 件が見える人にだけ口の答えの tickets として出す（関数 app.ledger_rec_detail が見えるチケットだけを組む）",
+     "source": [
+      "D-200.11"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2019・D-200.11）。**台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.11"
+   ]
+  },
+  {
+   "id": "E-174",
+   "name": "ledger_record_guest_shares",
+   "table_name": "ledger_record_guest_shares",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "record_id",
+     "note": null
+    },
+    {
+     "name": "guest_group_id",
+     "note": null
+    },
+    {
+     "name": "field_ids",
+     "note": "uuid[]（見せる項目"
+    },
+    {
+     "name": "shared_by",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    },
+    {
+     "name": "created_by",
+     "note": null
+    },
+    {
+     "name": "updated_by",
+     "note": null
+    },
+    {
+     "name": "deleted_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "ledger_record_guest_shares_no_direct",
+     "operation": "all",
+     "role": "member",
+     "predicate": "false",
+     "rationale": "渡す先は扱える人だけが見る（口の答えの shares）。渡された人の見える範囲は関数 app.ledger_rec_level が決める",
+     "source": [
+      "D-200.11"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2019・D-200.11）。**台帳の 1 件を渡した取引先のグループ。書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.11"
+   ]
+  },
+  {
+   "id": "E-175",
+   "name": "ledger_ai_tasks",
+   "table_name": "ledger_ai_tasks",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "definition_id",
+     "note": null
+    },
+    {
+     "name": "record_id",
+     "note": "案が指す 1 件"
+    },
+    {
+     "name": "kind",
+     "note": "import_draft ／ advice"
+    },
+    {
+     "name": "state",
+     "note": "pending ／ ready ／ failed ／ used ／ dealt ／ taken ／ stale"
+    },
+    {
+     "name": "member_id",
+     "note": "頼んだ人"
+    },
+    {
+     "name": "job_id",
+     "note": "bridge_jobs"
+    },
+    {
+     "name": "input",
+     "note": null
+    },
+    {
+     "name": "result",
+     "note": null
+    },
+    {
+     "name": "ticket_id",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    },
+    {
+     "name": "created_by",
+     "note": null
+    },
+    {
+     "name": "updated_by",
+     "note": null
+    },
+    {
+     "name": "deleted_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "ledger_ai_tasks_no_direct",
+     "operation": "all",
+     "role": "member",
+     "predicate": "false",
+     "rationale": "取り込みの下書きは頼んだ本人だけ・案は扱える人だけが読む。入れたリストの中身を持つので、表を直に読ませない",
+     "source": [
+      "D-200.11",
+      "D-076"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2019・D-200.11・D-076）。**自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。`bridge_jobs.ledger_ai_task_id` が指す（仕事の種類 `ledger_ai`）。書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-076",
+    "D-200.11"
    ]
   },
   {
@@ -8051,6 +8755,14 @@
     {
      "name": "trial_days",
      "note": "その版の無料期間の日数・0〜365・既定 0＝無し・K-1104・D-156.62"
+    },
+    {
+     "name": "quotas",
+     "note": "jsonb（上限の行の並び・0〜20 行の { key, label, amount, unit, note }・null は持たない・K-2029"
+    },
+    {
+     "name": "notify_percent",
+     "note": "使用量を知らせる %・1〜100・null は決めていない・K-2029"
     }
    ],
    "relations": [
@@ -8510,6 +9222,71 @@
     "D-075",
     "D-076",
     "D-191.7"
+   ]
+  },
+  {
+   "id": "E-162",
+   "name": "ops_llm_limits",
+   "table_name": "ops_llm_limits",
+   "section": "12. 運営と顧客の間で往復するもの・自分で整えるもの",
+   "fields": [
+    {
+     "name": "<common>",
+     "note": "tenant_id＝運営"
+    },
+    {
+     "name": "target_tenant_id",
+     "note": "会社・1 社 1 行"
+    },
+    {
+     "name": "plan_id",
+     "note": "決めた時の会社のプラン"
+    },
+    {
+     "name": "limit_man",
+     "note": "万トークン・1〜99999"
+    },
+    {
+     "name": "updated_by",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": true,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "ops_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "ops_llm_limits_ops_all",
+     "operation": "all",
+     "role": "ops",
+     "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+     "rationale": "会社ごとの上限は運営が決める。会社の人は表を読めず書けず、効く上限だけを関数から受け取る。会社の境は target_tenant_id を関数の中だけで見る",
+     "source": [
+      "D-083.5"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2025・D-083.5）。**運営マネージドの AI の使用量の上限を会社ごとに変えた値。行が無い・行のプランが会社の今のプランと違う＝プランの値（plan_versions.quotas の鍵 llm_managed）。効く値は関数 `app.llm_limit_for()` の 1 か所",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-069",
+    "D-075",
+    "D-076",
+    "D-083.5"
    ]
   },
   {
@@ -10280,6 +11057,10 @@
     {
      "name": "managed_allowed_at",
      "note": null
+    },
+    {
+     "name": "overage_ack_period",
+     "note": "上限に届いた知らせを片づけた月・K-2024"
     }
    ],
    "relations": [
@@ -10308,23 +11089,10 @@
      "operation": "select",
      "role": "member",
      "predicate": "tenant_id = current_setting('app.tenant_id', true)::uuid",
-     "rationale": "会社の中・見える層だけ（担当者・閲覧のみも自分の範囲は見える）",
+     "rationale": "ワークスペースのメンバーは読む。書くのは関数 app.llm_routes_save・llm_overage_ack・ops_llm_permit_set だけ",
      "source": [
-      "D-026.1",
-      "D-058.5",
-      "D-073.1"
-     ]
-    },
-    {
-     "name": "llm_routes_permission_write",
-     "operation": "insert,update,delete",
-     "role": "member",
-     "predicate": "tenant_id = current_setting('app.tenant_id', true)::uuid AND has_permission(current_setting('app.user_id', true)::uuid, 'llm_routes', NULL, 'edit')",
-     "rationale": "権限＝誰に×何に×どの層で×できること",
-     "source": [
-      "D-073.1",
-      "D-073.2",
-      "D-073.3"
+      "D-200.7",
+      "D-083.5"
      ]
     },
     {
@@ -10332,24 +11100,9 @@
      "operation": "select",
      "role": "ops",
      "predicate": "current_setting('app.role', true) = 'ops' AND EXISTS (SELECT 1 FROM support_access_grants g WHERE g.tenant_id = llm_routes.tenant_id AND g.expires_at > now() AND g.revoked_at IS NULL)",
-     "rationale": "運営は既定で読めない。規約で先に許可をもらい、中を見るを持つ運営の人が理由を書いて開いた 1 時間だけ（見るだけ）。したことは両側の証跡へ",
+     "rationale": "運営は理由つき・1 時間・見るだけの許可があるときだけ（D-128.68）",
      "source": [
-      "D-074.5",
-      "D-125.128",
-      "D-128.68",
-      "D-128.108",
-      "D-077.7"
-     ]
-    },
-    {
-     "name": "llm_routes_ops_write",
-     "operation": "update",
-     "role": "ops",
-     "predicate": "current_setting('app.role', true) = 'ops' AND tenant_id = current_setting('app.tenant_id', true)::uuid",
-     "rationale": "運営が対応して書く行（managed_allowed_by_ops_member_id）。会社の 1 社の中で・証跡に残す",
-     "source": [
-      "D-075",
-      "D-077.1"
+      "D-128.68"
      ]
     }
    ],
@@ -10363,6 +11116,265 @@
     "D-083.1",
     "D-083.4",
     "D-083.6",
+    "D-085"
+   ]
+  },
+  {
+   "id": "E-164",
+   "name": "llm_route_kinds",
+   "table_name": "llm_route_kinds",
+   "section": "15. 段階 2 で足す表",
+   "fields": [
+    {
+     "name": "key",
+     "note": "主キー"
+    },
+    {
+     "name": "label",
+     "note": null
+    },
+    {
+     "name": "note",
+     "note": null
+    },
+    {
+     "name": "offline_label",
+     "note": null
+    },
+    {
+     "name": "offline_note",
+     "note": null
+    },
+    {
+     "name": "use_default",
+     "note": null
+    },
+    {
+     "name": "use_offline",
+     "note": null
+    },
+    {
+     "name": "is_default_pick",
+     "note": null
+    },
+    {
+     "name": "is_offline_pick",
+     "note": null
+    },
+    {
+     "name": "member_side",
+     "note": null
+    },
+    {
+     "name": "needs_ops_allow",
+     "note": null
+    },
+    {
+     "name": "sort",
+     "note": null
+    },
+    {
+     "name": "enabled",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": null,
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "none",
+    "column": null,
+    "fk_table": null
+   },
+   "access_control_policies": [
+    {
+     "name": "llm_route_kinds_all_read",
+     "operation": "select",
+     "role": "authenticated",
+     "predicate": "true",
+     "rationale": "動かす道の台帳は全社に同じ行。会社の境を持たず、誰が読んでも同じ。書く権限はアプリの役に渡さない",
+     "source": [
+      "D-200.7",
+      "D-083.4"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2024・D-200.7）。マスタ。**AI を動かす道の台帳（会社の境を持たない・最初の行は bridge・byok・managed・wait）。画面と MCP は名前・説明・並びをこの行から読む。行を足せば道が増える。アプリの役は読むだけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-082",
+    "D-085",
+    "D-200.7"
+   ]
+  },
+  {
+   "id": "E-165",
+   "name": "llm_providers",
+   "table_name": "llm_providers",
+   "section": "15. 段階 2 で足す表",
+   "fields": [
+    {
+     "name": "key",
+     "note": "主キー"
+    },
+    {
+     "name": "label",
+     "note": null
+    },
+    {
+     "name": "verify_url",
+     "note": "https だけ"
+    },
+    {
+     "name": "verify_header",
+     "note": null
+    },
+    {
+     "name": "verify_prefix",
+     "note": null
+    },
+    {
+     "name": "verify_extra",
+     "note": "jsonb"
+    },
+    {
+     "name": "sort",
+     "note": null
+    },
+    {
+     "name": "enabled",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": null,
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "none",
+    "column": null,
+    "fk_table": null
+   },
+   "access_control_policies": [
+    {
+     "name": "llm_providers_all_read",
+     "operation": "select",
+     "role": "authenticated",
+     "predicate": "true",
+     "rationale": "提供者の台帳は全社に同じ行。アプリの役が読めるのは名前と並びの列だけで、確かめ先の列は関数の中からだけ読む",
+     "source": [
+      "D-200.7",
+      "D-083.2"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2024・D-200.7）。マスタ。**会社の API キーの提供者の台帳（最初の行は anthropic・openai・google）。アプリの役が読めるのは key・label・sort・enabled だけ。確かめ先の列は関数の中からだけ読む",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-082",
+    "D-085",
+    "D-200.7"
+   ]
+  },
+  {
+   "id": "E-166",
+   "name": "llm_keys",
+   "table_name": "llm_keys",
+   "section": "15. 段階 2 で足す表",
+   "fields": [
+    {
+     "name": "<common>",
+     "note": null
+    },
+    {
+     "name": "provider_key",
+     "note": null
+    },
+    {
+     "name": "vault_ref",
+     "note": "金庫の参照"
+    },
+    {
+     "name": "state",
+     "note": "valid ／ invalid"
+    },
+    {
+     "name": "deposited_by",
+     "note": null
+    },
+    {
+     "name": "deposited_at",
+     "note": null
+    },
+    {
+     "name": "checked_at",
+     "note": null
+    },
+    {
+     "name": "invalid_ack_at",
+     "note": null
+    },
+    {
+     "name": "revoked_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": true,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "llm_keys_no_direct",
+     "operation": "all",
+     "role": "member",
+     "predicate": "false",
+     "rationale": "金庫の参照を持つ行なので、表を直に読ませない。状態は関数 app.llm_routes_read が組んで返す",
+     "source": [
+      "D-200.7",
+      "D-083.3"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2024・D-083.3）。**会社の API キーの行。会社と提供者に生きた行は 1 つ（一意の索引 `llm_keys_live_uidx`）。預け直しは前の行を失効させて新しい行。アプリの役は表を読めず書けず、app の関数だけが触る",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-082",
+    "D-083.3",
     "D-085"
    ]
   },
@@ -10454,8 +11466,32 @@
      "note": null
     },
     {
+     "name": "install_id",
+     "note": "端末の中で作る印"
+    },
+    {
      "name": "platform_id",
-     "note": "ios ／ android ／ desktop"
+     "note": "ios ／ android ／ mac ／ win"
+    },
+    {
+     "name": "device_label",
+     "note": null
+    },
+    {
+     "name": "app_version_name",
+     "note": null
+    },
+    {
+     "name": "permission",
+     "note": "granted ／ pending ／ denied"
+    },
+    {
+     "name": "permission_at",
+     "note": null
+    },
+    {
+     "name": "asked_at",
+     "note": null
     },
     {
      "name": "token_ref",
@@ -10492,14 +11528,14 @@
    },
    "access_control_policies": [
     {
-     "name": "push_devices_tenant_read",
+     "name": "push_devices_self_read",
      "operation": "select",
      "role": "member",
-     "predicate": "tenant_id = current_setting('app.tenant_id', true)::uuid",
-     "rationale": "会社の中・見える層だけ（担当者・閲覧のみも自分の範囲は見える）",
+     "predicate": "member_id IN (SELECT app.my_account_members())",
+     "rationale": "自分（同じログインの人）の端末だけ（同じ会社のほかの人にも見せない）",
      "source": [
-      "D-026.1",
-      "D-058.5",
+      "D-084.3",
+      "D-128.156",
       "D-073.1"
      ]
     },
@@ -10512,36 +11548,10 @@
      "source": [
       "D-073.1"
      ]
-    },
-    {
-     "name": "push_devices_permission_write",
-     "operation": "insert,update,delete",
-     "role": "member",
-     "predicate": "tenant_id = current_setting('app.tenant_id', true)::uuid AND has_permission(current_setting('app.user_id', true)::uuid, 'push_devices', NULL, 'edit')",
-     "rationale": "権限＝誰に×何に×どの層で×できること",
-     "source": [
-      "D-073.1",
-      "D-073.2",
-      "D-073.3"
-     ]
-    },
-    {
-     "name": "push_devices_ops_read_with_grant",
-     "operation": "select",
-     "role": "ops",
-     "predicate": "current_setting('app.role', true) = 'ops' AND EXISTS (SELECT 1 FROM support_access_grants g WHERE g.tenant_id = push_devices.tenant_id AND g.expires_at > now() AND g.revoked_at IS NULL)",
-     "rationale": "運営は既定で読めない。規約で先に許可をもらい、中を見るを持つ運営の人が理由を書いて開いた 1 時間だけ（見るだけ）。したことは両側の証跡へ",
-     "source": [
-      "D-074.5",
-      "D-125.128",
-      "D-128.68",
-      "D-128.108",
-      "D-077.7"
-     ]
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★段階 2（D-084.3）。**アプリのプッシュ通知の届け先。失効は即時（G-14）",
+   "note": "**★段階 2（D-084.3・K-2031）。**アプリを入れた端末と通知の許可の状態。端末はアカウントの物（同じログインの人のどのワークスペースからも同じ行）。読むのも書くのも本人だけ。上限は 1 つのログインに 20 台。失効は即時（G-14）。token_ref・app_version はプッシュを送る側が出来るまで null",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
@@ -10566,12 +11576,28 @@
      "note": null
     },
     {
+     "name": "summary",
+     "note": "何が変わったか"
+    },
+    {
+     "name": "content",
+     "note": "jsonb（節の並び"
+    },
+    {
      "name": "generated_at",
      "note": null
     },
     {
      "name": "content_hash",
+     "note": "content の sha256"
+    },
+    {
+     "name": "released_at",
      "note": null
+    },
+    {
+     "name": "reverted_from",
+     "note": "戻した元の版"
     },
     {
      "name": "pdf_ref",
@@ -10620,14 +11646,15 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★段階 2（D-085.1・D-085.2）。**成果物から生成した開示資料の版。変わったらお知らせ",
+   "note": "**（K-2026・D-085.1・D-085.2・D-200.5）。**設計から機械で作った開示資料の、出した版だけを持つ（下書きは持たない）。(tenant_id, version) は消していない行で一意。出す・戻すと全社向けのお知らせが同じ取引で 1 つ出る",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
     "D-082",
     "D-085",
     "D-085.1",
-    "D-085.2"
+    "D-085.2",
+    "D-200.5"
    ]
   },
   {
@@ -10643,6 +11670,10 @@
     {
      "name": "name",
      "note": null
+    },
+    {
+     "name": "name_key",
+     "note": "比べる鍵：NFKC・小文字・前後の空白なし"
     },
     {
      "name": "purpose",
@@ -10699,14 +11730,64 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★段階 2（D-085.2・D-042）。**顧客のデータを触る外部の会社。変更は事前通知",
+   "note": "**（K-2026・D-085.2・D-042・D-200.5）。**顧客のデータを触る外部の会社。運営の人が足し、次の版を出した時に全社に知らせた事になる（announced_at）。(tenant_id, name_key) は消していない行で一意",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
     "D-042",
     "D-082",
     "D-085",
-    "D-085.2"
+    "D-085.2",
+    "D-200.5"
+   ]
+  },
+  {
+   "id": "E-163",
+   "name": "disclosure_settings",
+   "table_name": "disclosure_settings",
+   "section": "15. 段階 2 で足す表",
+   "fields": [
+    {
+     "name": "<common>",
+     "note": "tenant_id＝運営・1 行"
+    },
+    {
+     "name": "notice_days",
+     "note": "1〜365"
+    }
+   ],
+   "relations": [],
+   "soft_delete": true,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "ops_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "disclosure_settings_ops_all",
+     "operation": "all",
+     "role": "ops",
+     "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+     "rationale": "何日前に知らせるかは運営が決める。会社の人は読めない",
+     "source": [
+      "D-085.2"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2026・D-085.2・D-200.5）。**サブプロセッサを足す時に、有効になる何日前に全社へ知らせるか。関数と画面はこの値を読む（コードに数を書かない）",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-082",
+    "D-085",
+    "D-085.2",
+    "D-200.5"
    ]
   },
   {
@@ -13649,6 +14730,166 @@
     "D-128",
     "D-152.27",
     "D-152.6"
+   ]
+  },
+  {
+   "id": "E-176",
+   "name": "knowledge_uploads",
+   "table_name": "knowledge_uploads",
+   "section": "16. 第1フェーズの表",
+   "fields": [
+    {
+     "name": "<common>",
+     "note": null
+    },
+    {
+     "name": "member_id",
+     "note": "アップロードした人"
+    },
+    {
+     "name": "scope_id",
+     "note": null
+    },
+    {
+     "name": "is_personal",
+     "note": "入れる棚"
+    },
+    {
+     "name": "folder_id",
+     "note": null
+    },
+    {
+     "name": "name",
+     "note": null
+    },
+    {
+     "name": "mime",
+     "note": null
+    },
+    {
+     "name": "size",
+     "note": null
+    },
+    {
+     "name": "token_hash",
+     "note": "上げ終わりの 1 回だけの印のハッシュ"
+    },
+    {
+     "name": "expires_at",
+     "note": null
+    },
+    {
+     "name": "upload_ref",
+     "note": "置き場の道・読み終わったら消す"
+    },
+    {
+     "name": "attachment_id",
+     "note": null
+    },
+    {
+     "name": "page_id",
+     "note": "出来た下書き"
+    },
+    {
+     "name": "page_title",
+     "note": "案を入れてよいかを見る、作った時の題名"
+    },
+    {
+     "name": "job_id",
+     "note": "→ bridge_jobs"
+    },
+    {
+     "name": "state",
+     "note": "open ／ pending ／ ready ／ failed ／ mismatch ／ discarded"
+    }
+   ],
+   "relations": [],
+   "soft_delete": true,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "knowledge_uploads_own",
+     "operation": "select",
+     "role": "member",
+     "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+     "rationale": "上げた物は書き終えるまで本人だけの物。書くのは関数 app.knowledge_upload_start・knowledge_upload_done・bridge_knowledge_upload_result だけ",
+     "source": [
+      "D-200.17"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2034・D-200.17）。**ナレッジにアップロードしたファイル 1 つ。上げ終わると下書きのページができ、本人の PC の自分のAI が読んで案を入れる。書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-125",
+    "D-128",
+    "D-200.17"
+   ]
+  },
+  {
+   "id": "E-177",
+   "name": "knowledge_upload_settings",
+   "table_name": "knowledge_upload_settings",
+   "section": "16. 第1フェーズの表",
+   "fields": [
+    {
+     "name": "tenant_id",
+     "note": "空＝全体の既定"
+    },
+    {
+     "name": "max_bytes",
+     "note": null
+    },
+    {
+     "name": "max_files",
+     "note": "同時の数"
+    },
+    {
+     "name": "blocked_extensions",
+     "note": "text[]（断る拡張子"
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "knowledge_upload_settings_tenant_read",
+     "operation": "select",
+     "role": "member",
+     "predicate": "tenant_id = app.tenant_id()",
+     "rationale": "受ける大きさや数は運営が決める値。会社の人は自分の会社の行を読むだけで、書けない（今効く値は関数 app.knowledge_upload_rules が返す）",
+     "source": [
+      "D-200.17"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2034・D-200.17）。マスタ。**アップロードの決まり。会社の行が全体の既定より先。アプリの役は app の関数を通して読むだけで、運営が行を直して変える",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-125",
+    "D-128",
+    "D-200.17"
    ]
   },
   {

@@ -5,10 +5,12 @@
 import type { ReactNode } from "react";
 import { useNotify } from "@/components/k";
 import { DocView } from "@/features/F4/doc/editor";
+import { UploadEntry } from "@/features/V2/knowledge-upload/views";
 import type { PageCtx, PageSlot } from "./page-slots";
 import { AddDialog, DeleteDialog, MoveDialog, VersionsDialog } from "./tree-ops";
 import type { PageAnswer } from "./shape";
-import { TEXT, shelfNameOf, useTreeOps, type UseTreeOps } from "./use-tree-ops";
+import { UploadPanel } from "./upload-panel";
+import { ROOT, TEXT, shelfNameOf, useTreeOps, type UseTreeOps } from "./use-tree-ops";
 import type { MoreItem } from "./types";
 
 const placeLine = (p: PageAnswer): string => [p.place.shelf_name, ...p.place.folders, p.title].join(" › ");
@@ -32,6 +34,18 @@ function Overlay({ ops, ctx }: { ops: UseTreeOps; ctx: PageCtx }): ReactNode {
           onName={(name) => ops.setAdd({ name })}
           onFolder={(folder) => ops.setAdd({ folder })}
           onSubmit={() => void ops.submitAdd()}
+          onClose={ops.close}
+          extra={<UploadEntry onUpload={ops.openUpload} />}
+        />
+      );
+    case "upload":
+      return (
+        <UploadPanel
+          target={d.target}
+          folder={d.folder === ROOT ? undefined : d.folder}
+          shelfName={shelfNameOf(ctx.tree, d.target)}
+          go={ctx.go}
+          reloadTree={() => ctx.reload({ tree: true })}
           onClose={ops.close}
         />
       );

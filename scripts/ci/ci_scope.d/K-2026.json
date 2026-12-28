@@ -1,0 +1,56 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261228202600_ops_disclosure_base.sql",
+    "packages/db/policies/20261228202600_ops_disclosure_base.sql",
+    "apps/api/src/features/F12/ops-disclosure/static.ts",
+    "apps/api/src/features/F12/ops-disclosure/content.generated.json",
+    "apps/api/src/features/F12/ops-disclosure/shape.ts",
+    "apps/api/src/features/F12/ops-disclosure/read.ts",
+    "apps/api/src/features/F12/ops-disclosure/publish.ts",
+    "apps/api/src/features/F12/ops-disclosure/subprocessors.ts",
+    "apps/api/src/hooks/ops-disclosure.ts",
+    "scripts/disclosure/gen_disclosure.py",
+    "05_flow/screen_api.d/K-2026.py",
+    "scripts/ci/contract_shape.d/K-2026.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-disclosure.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/ops-disclosure.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ops_disclosure.test.ts",
+    "apps/api/test/generated/post_ops_disclosure_subprocessors.test.ts",
+    "apps/api/test/generated/post_ops_disclosure_versions.test.ts",
+    "apps/api/test/generated/post_ops_disclosure_versions_id_revert.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-disclosure/disclosure-shape.ts",
+    "apps/web/features/V2/ops-disclosure/dialogs.tsx",
+    "apps/web/features/V2/ops-disclosure/views.tsx",
+    "apps/web/features/V2/ops-disclosure/flow.tsx",
+    "apps/web/features/V2/ops-disclosure/mock.tsx",
+    "apps/web/features/V2/ops-disclosure/sample.ts",
+    "apps/web/app/(ops)/ops/disclosure/use-ops-disclosure.ts",
+    "apps/web/app/(ops)/ops/disclosure/screen.tsx",
+    "apps/web/app/(ops)/ops/disclosure/page.tsx",
+    "apps/web/features/F12/ops/ops-frame.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2026-disclosure-shape.test.ts",
+    "apps/web/tests/k/k2026-ops-disclosure.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2026-ops-disclosure.spec.ts": "答えの見本 ops-disclosure-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2026"
+ }
+}

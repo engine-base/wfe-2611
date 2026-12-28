@@ -8829,8 +8829,8 @@
   {
    "paths": [
     "apps/web/features/F12/ops-plan-mcp/**",
-    "apps/web/app/(ops)/ops/skills/plans/mcp/**",
-    "apps/web/app/(ops)/ops/skills/plans/history/**",
+    "apps/web/app/(ops)/ops/plans/mcp/**",
+    "apps/web/app/(ops)/ops/plans/history/**",
     "apps/web/features/F12/ops2/views-plans.tsx",
     "apps/web/features/F12/ops2/plans-screen.tsx",
     "apps/web/features/F12/ops2/plan-history-screen.tsx",
@@ -9822,6 +9822,93 @@
   },
   {
    "paths": [
+    "apps/api/src/hooks/workspace-signals.ts",
+    "apps/api/src/features/F10/workspace/signals.ts",
+    "packages/db/migrations/20261228060000_workspace_signals.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/workspace-signals.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F10/workspace-signals.test.ts"
+   ],
+   "readers": [
+    "apps/api/test/generated/patch_workspace_signals.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F7/overview/amounts.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/scope-overview.test.ts",
+    "apps/api/test/features/F7/overview-milestones.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/hooks/my-usage.ts",
+    "apps/api/src/features/F3/usage/**",
+    "packages/db/migrations/20261228040000_pc_settings.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F3/usage-settings.test.ts",
+    "apps/api/test/features/F3/my-usage.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F3/usage-settings.test.ts"
+   ],
+   "readers": [
+    "apps/api/test/generated/patch_me_usage.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228050000_audit_list_ops.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/audit-list.test.ts",
+    "apps/api/test/features/F10/audit-search.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F7/stuck/**",
+    "apps/api/src/features/ticket-update/**",
+    "apps/api/src/hooks/ticket-update.ts",
+    "packages/db/migrations/20261228070000_ticket_stuck.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/stuck.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F7/due/",
+    "apps/api/src/features/ticket-update/**",
+    "apps/api/src/hooks/ticket-update.ts",
+    "packages/db/migrations/20261228080000_ticket_due_time.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/due-time.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F7/due/",
+    "apps/api/src/features/F4/ticket-links/",
+    "packages/db/migrations/20261228090000_ticket_follow.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/due-follow.test.ts"
+   ]
+  },
+  {
+   "paths": [
     "apps/web/features/V2/**",
     "apps/web/app/(dev)/dev/mock/v2/**"
    ],
@@ -9854,11 +9941,836 @@
   },
   {
    "paths": [
+    "apps/api/src/hooks/task-day.ts",
+    "apps/api/src/features/F7/task-day/**",
+    "apps/api/src/mcp/tools/task_day.ts",
+    "packages/db/migrations/20261228100000_task_day.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/task-day.test.ts",
+    "apps/api/test/features/F7/task-notes.test.ts",
+    "apps/api/test/features/F7/task-note-report.test.ts",
+    "apps/api/test/mcp/tools/task-day.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F3/connect-pc/hooks.ts",
+    "apps/api/src/features/F5/delegate/bridge.ts",
+    "packages/db/migrations/20261228210400_bridge_new_kinds.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/task-note-protocol.test.ts",
+    "apps/api/test/features/F5/delegate-bridge.test.ts",
+    "apps/api/test/features/F3/bridge-probe.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/bridge/src/task-note.ts",
+    "apps/bridge/src/loop.ts",
+    "apps/bridge/src/runner.ts"
+   ],
+   "tests": [
+    "apps/bridge/test/k2017-task-note.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228100000_ledger_def_shape.sql",
+    "packages/db/policies/20261228100000_ledger_def_shape.sql",
+    "apps/api/src/features/F9/ledger-def/shape.ts",
+    "apps/api/src/features/F9/ledger-def/input.ts",
+    "apps/api/src/features/F9/ledger-def/list.ts",
+    "apps/api/src/features/F9/ledger-def/create.ts",
+    "apps/api/src/features/F9/ledger-def/save.ts",
+    "apps/api/src/features/F9/ledger-def/ask.ts",
+    "apps/api/src/features/F9/ledger-def/fills.ts",
+    "apps/api/src/hooks/ledger-def.ts",
+    "apps/api/src/mcp/tools/ledger_def.ts",
+    "apps/api/test/features/F9/ledger-def.harness.ts",
+    "05_flow/screen_api.d/K-2018.py",
+    "scripts/ci/contract_shape.d/K-2018.py",
+    "scripts/ci/row_rules.mjs"
+   ],
+   "tests": [
+    "apps/api/test/features/F9/ledger-def.test.ts",
+    "apps/api/test/features/F9/ledger-def-more.test.ts",
+    "apps/api/test/mcp/tools/ledger-def.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F9/ledger-def.test.ts",
+    "apps/api/test/features/F9/ledger-def-more.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ledger_defs.test.ts",
+    "apps/api/test/generated/post_ledger_defs.test.ts",
+    "apps/api/test/generated/patch_ledger_defs_id.test.ts",
+    "apps/api/test/generated/post_ledger_defs_ask.test.ts",
+    "apps/api/test/generated/get_ledger_defs_fills.test.ts",
+    "apps/api/test/generated/post_ledger_defs_fills_id.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ledger-def/to-view.ts",
+    "apps/web/features/V2/ledger-def/views.tsx",
+    "apps/web/features/V2/ledger-def/flow.tsx",
+    "apps/web/features/V2/ledger-def/sample.ts",
+    "apps/web/app/(work)/settings/ledgers/use-ledger-defs.ts",
+    "apps/web/app/(work)/settings/ledgers/screen.tsx",
+    "apps/web/app/(work)/settings/ledgers/page.tsx",
+    "apps/web/tests/k/k2018-ledger-def-mock.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2018-to-view.test.ts",
+    "apps/web/tests/k/k2018-ledger-def.spec.ts",
+    "apps/web/tests/k/k2018-ledger-def-more.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228201900_ledger_records_ops.sql",
+    "packages/db/migrations/20261228201901_ledger_records_ai.sql",
+    "packages/db/migrations/20261228201902_ledger_records_links.sql",
+    "packages/db/policies/20261228201900_ledger_records_ops.sql",
+    "apps/api/src/features/V2/records/ai.ts",
+    "apps/api/src/features/V2/records/input.ts",
+    "apps/api/src/features/V2/records/links.ts",
+    "apps/api/src/features/V2/records/list.ts",
+    "apps/api/src/features/V2/records/reply.ts",
+    "apps/api/src/features/V2/records/write.ts",
+    "apps/api/src/hooks/ledger-records.ts",
+    "apps/api/src/mcp/tools/ledger_records.ts",
+    "apps/api/test/features/V2/ledger-records.harness.ts",
+    "apps/api/test/features/V2/ledger-records-ai.harness.ts",
+    "05_flow/screen_api.d/K-2019.py",
+    "scripts/ci/contract_shape.d/K-2019.py",
+    "scripts/ci/row_rules.mjs"
+   ],
+   "tests": [
+    "apps/api/test/features/V2/ledger-records-read.test.ts",
+    "apps/api/test/features/V2/ledger-records-write.test.ts",
+    "apps/api/test/features/V2/ledger-records-move.test.ts",
+    "apps/api/test/features/V2/ledger-records-ai.test.ts",
+    "apps/api/test/features/V2/ledger-records-links.test.ts",
+    "apps/api/test/mcp/ledger-records.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/V2/ledger-records-read.test.ts",
+    "apps/api/test/features/V2/ledger-records-write.test.ts",
+    "apps/api/test/features/V2/ledger-records-move.test.ts",
+    "apps/api/test/features/V2/ledger-records-ai.test.ts",
+    "apps/api/test/features/V2/ledger-records-links.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/delete_records_id.test.ts",
+    "apps/api/test/generated/delete_records_id_tickets_ticket_id.test.ts",
+    "apps/api/test/generated/get_record_import_drafts_id.test.ts",
+    "apps/api/test/generated/get_records.test.ts",
+    "apps/api/test/generated/get_records_id.test.ts",
+    "apps/api/test/generated/patch_records_id.test.ts",
+    "apps/api/test/generated/post_bridge_jobs_id_ledger_result.test.ts",
+    "apps/api/test/generated/post_record_advice.test.ts",
+    "apps/api/test/generated/post_record_advice_id_resolve.test.ts",
+    "apps/api/test/generated/post_record_import_drafts.test.ts",
+    "apps/api/test/generated/post_records.test.ts",
+    "apps/api/test/generated/post_records_id_stage.test.ts",
+    "apps/api/test/generated/post_records_id_tickets.test.ts",
+    "apps/api/test/generated/post_records_import.test.ts",
+    "apps/api/test/generated/put_record_stages_id_dispatch.test.ts",
+    "apps/api/test/generated/put_records_id_shares.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/bridge/src/ledger-ai.ts",
+    "apps/bridge/src/request-draft.ts",
+    "apps/bridge/src/loop.ts",
+    "apps/bridge/src/runner.ts"
+   ],
+   "tests": [
+    "apps/bridge/test/ledger-ai.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/records/answer.ts",
+    "apps/web/features/V2/records/list-draft.ts",
+    "apps/web/features/V2/records/to-props.ts",
+    "apps/web/features/V2/records/views.tsx",
+    "apps/web/features/V2/records/list-import.tsx",
+    "apps/web/features/V2/record-detail/to-props.ts",
+    "apps/web/features/V2/record-detail/views.tsx",
+    "apps/web/features/F4/links/views.tsx",
+    "apps/web/app/(work)/records/read.ts",
+    "apps/web/app/(work)/records/use-records.ts",
+    "apps/web/app/(work)/records/use-advice.ts",
+    "apps/web/app/(work)/records/use-list-import.ts",
+    "apps/web/app/(work)/records/records-screen.tsx",
+    "apps/web/app/(work)/records/page.tsx",
+    "apps/web/app/(work)/records/[id]/use-record.ts",
+    "apps/web/app/(work)/records/[id]/use-fields-edit.ts",
+    "apps/web/app/(work)/records/[id]/use-record-links.ts",
+    "apps/web/app/(work)/records/[id]/record-detail-screen.tsx",
+    "apps/web/app/(work)/records/[id]/page.tsx",
+    "apps/web/tests/k/k2019-records-mock.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2019-list-draft.test.ts",
+    "apps/web/tests/k/k2019-records.spec.ts",
+    "apps/web/tests/k/k2019-record-detail.spec.ts",
+    "apps/web/tests/k/k2019-records-ai.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/hooks/company-model.ts",
+    "apps/api/src/features/F10/company-model/**",
+    "apps/api/src/mcp/tools/company_model.ts",
+    "packages/db/migrations/20261228210300_company_model.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/company-model.test.ts",
+    "apps/api/test/mcp/company-model.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F10/company-model.test.ts",
+    "apps/api/test/mcp/company-model.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_company_model.test.ts",
+    "apps/api/test/generated/post_company_model_templates.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228202100_member_skills_use.sql",
+    "packages/db/policies/20261228202100_member_skills_use.sql",
+    "apps/api/src/features/F5/member-skills/reply.ts",
+    "apps/api/src/features/F5/member-skills/shape.ts",
+    "apps/api/src/features/F5/member-skills/list.ts",
+    "apps/api/src/features/F5/member-skills/use.ts",
+    "apps/api/src/features/F5/member-skills/workspace-off.ts",
+    "apps/api/src/features/F5/member-skills/runs.ts",
+    "apps/api/src/features/F5/member-skills/ops-read.ts",
+    "apps/api/src/features/F5/member-skills/ops-write.ts",
+    "apps/api/src/hooks/member-skills.ts",
+    "apps/api/src/mcp/tools/member_skills.ts",
+    "apps/api/test/features/F5/member-skills.harness.ts",
+    "05_flow/screen_api.d/K-2021.py",
+    "scripts/ci/contract_shape.d/K-2021.py",
+    "scripts/ci/row_rules.mjs"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/member-skills.test.ts",
+    "apps/api/test/features/F5/member-skill-runs.test.ts",
+    "apps/api/test/features/F5/member-skills-ops.test.ts",
+    "apps/api/test/mcp/tools/member-skills.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F5/member-skills.test.ts",
+    "apps/api/test/features/F5/member-skill-runs.test.ts",
+    "apps/api/test/features/F5/member-skills-ops.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_me_skills.test.ts",
+    "apps/api/test/generated/patch_me_skills_id.test.ts",
+    "apps/api/test/generated/patch_workspace_skills_id.test.ts",
+    "apps/api/test/generated/get_me_skills_id_runs.test.ts",
+    "apps/api/test/generated/post_me_skills_id_runs.test.ts",
+    "apps/api/test/generated/get_ops_skills.test.ts",
+    "apps/api/test/generated/post_ops_skills.test.ts",
+    "apps/api/test/generated/post_ops_skills_id_versions.test.ts",
+    "apps/api/test/generated/put_ops_skills_id_plans.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/skills/to-view.ts",
+    "apps/web/features/V2/skills/use-pick.ts",
+    "apps/web/features/V2/skills/views.tsx",
+    "apps/web/features/V2/skills/flow.tsx",
+    "apps/web/features/V2/skills/sample.ts",
+    "apps/web/app/(work)/ai/skills/use-skills.ts",
+    "apps/web/app/(work)/ai/skills/use-skill-runs.ts",
+    "apps/web/app/(work)/ai/skills/skills-screen.tsx",
+    "apps/web/app/(work)/ai/skills/page.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2021-skills.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228202200_ticket_repeat_rules.sql",
+    "apps/api/src/hooks/ticket-repeat.ts",
+    "apps/api/src/features/F4/ticket-repeat/reply.ts",
+    "apps/api/src/features/F4/ticket-repeat/shape.ts",
+    "apps/api/src/features/F4/ticket-repeat/read.ts",
+    "apps/api/src/features/F4/ticket-repeat/write.ts",
+    "apps/api/src/features/F4/ticket-repeat/skill.ts",
+    "apps/api/src/mcp/tools/ticket_repeat.ts",
+    "apps/api/src/mcp/gate.ts",
+    "apps/api/src/mcp/types.ts",
+    "apps/api/test/features/F4/ticket-repeat.harness.ts",
+    "05_flow/screen_api.d/K-2022.py",
+    "scripts/ci/contract_shape.d/K-2022.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/ticket-repeat.test.ts",
+    "apps/api/test/features/F4/ticket-repeat-skill.test.ts",
+    "apps/api/test/features/F4/ticket-repeat-fire.test.ts",
+    "apps/api/test/mcp/tools/ticket-repeat.test.ts",
+    "apps/api/test/features/F5/ticket-repeat-bridge.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F5/delegate/bridge.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/ticket-repeat-bridge.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F4/ticket-list/query.ts",
+    "05_flow/screen_api.d/K-472.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/ticket-repeat-skill.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/hooks/ticket-repeat.ts",
+    "05_flow/screen_api.d/K-2022.py"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ticket_repeats.test.ts",
+    "apps/api/test/generated/get_tickets_id_repeat.test.ts",
+    "apps/api/test/generated/post_tickets_id_repeat_pause.test.ts",
+    "apps/api/test/generated/put_tickets_id_repeat.test.ts",
+    "apps/api/test/generated/put_tickets_id_skill.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/app/(work)/tickets/[id]/repeat/page.tsx",
+    "apps/web/features/F4/create-ticket/create-ticket.tsx",
+    "apps/web/features/F4/create-ticket/detail-panel.tsx",
+    "apps/web/features/F4/create-ticket/detail-props.tsx",
+    "apps/web/features/F4/create-ticket/ticket-detail.tsx",
+    "apps/web/features/F4/items/items-panel.tsx",
+    "apps/web/features/F4/items/items-table.tsx",
+    "apps/web/features/F4/repeat/create-repeat.tsx",
+    "apps/web/features/F4/repeat/repeat-page.tsx",
+    "apps/web/features/F4/repeat/repeat-slots.tsx",
+    "apps/web/features/F4/repeat/use-repeat-marks.ts",
+    "apps/web/features/F4/repeat/use-ticket-repeat.ts",
+    "apps/web/features/F4/ticket-list/band-params.ts",
+    "apps/web/features/F4/ticket-list/filter-band.tsx",
+    "apps/web/features/F4/ticket-list/filter-bar.tsx",
+    "apps/web/features/F4/ticket-list/list-columns.tsx",
+    "apps/web/features/F4/ticket-list/list-page.tsx",
+    "apps/web/features/F4/ticket-list/list-table.tsx",
+    "apps/web/features/F4/ticket-list/ticket-list.css",
+    "apps/web/features/V2/ticket-repeat/api-shape.ts",
+    "apps/web/features/V2/ticket-repeat/detail.tsx",
+    "apps/web/features/V2/ticket-repeat/repeat-fields.tsx",
+    "apps/web/features/V2/ticket-repeat/repeat-rows.tsx",
+    "apps/web/features/V2/ticket-repeat/repeat-runs.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2022-ticket-repeat.spec.ts",
+    "apps/web/tests/k/k2022-ticket-repeat-places.spec.ts",
+    "apps/web/test/k2022-repeat-rule.test.ts"
+   ]
+  },
+  {
+   "paths": [
     "apps/web/features/V2/app-setup/**",
     "apps/web/app/(work)/settings/app/**"
    ],
    "tests": [
     "apps/web/tests/k/k2023-app-setup.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228202400_llm_routes_settings.sql",
+    "packages/db/migrations/20261228120000_ops_llm_limits.sql",
+    "packages/db/policies/20261228202400_llm_routes_settings.sql",
+    "apps/api/src/features/F10/llm-routes/index.ts",
+    "apps/api/src/features/F10/llm-routes/keys.ts",
+    "apps/api/src/features/F10/llm-routes/verify.ts",
+    "apps/api/src/hooks/llm-routes.ts",
+    "apps/api/src/mcp/tools/llm_routes.ts",
+    "apps/api/src/server.ts",
+    "apps/api/test/features/F10/llm-routes.kit.ts",
+    "05_flow/screen_api.d/K-2024.py",
+    "scripts/ci/contract_shape.d/K-2024.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/llm-routes.test.ts",
+    "apps/api/test/features/F10/llm-keys.test.ts",
+    "apps/api/test/mcp/tools/llm-routes.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F10/llm-routes.test.ts",
+    "apps/api/test/features/F10/llm-keys.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_llm_routes.test.ts",
+    "apps/api/test/generated/put_llm_routes.test.ts",
+    "apps/api/test/generated/post_llm_routes_overage_ack.test.ts",
+    "apps/api/test/generated/put_llm_routes_keys_provider.test.ts",
+    "apps/api/test/generated/delete_llm_routes_keys_provider.test.ts",
+    "apps/api/test/generated/post_llm_routes_keys_provider_alert_ack.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/llm-routes/shape.ts",
+    "apps/web/features/V2/llm-routes/views.tsx",
+    "apps/web/features/V2/llm-routes/flow.tsx",
+    "apps/web/features/V2/llm-routes/sample.ts",
+    "apps/web/app/(work)/settings/llm/use-llm-routes.ts",
+    "apps/web/app/(work)/settings/llm/screen.tsx",
+    "apps/web/app/(work)/settings/llm/page.tsx",
+    "apps/web/tests/k/k2024-kit.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2024-llm-routes-shape.test.ts",
+    "apps/web/tests/k/k2024-llm-routes.spec.ts",
+    "apps/web/tests/k/k2024-llm-keys.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228120000_ops_llm_limits.sql",
+    "packages/db/policies/20261228120000_ops_llm_limits.sql",
+    "apps/api/src/features/F12/ops-llm/read.ts",
+    "apps/api/src/features/F12/ops-llm/limit.ts",
+    "apps/api/src/features/F12/ops-llm/permit.ts",
+    "apps/api/src/hooks/ops-llm.ts",
+    "05_flow/screen_api.d/K-2025.py",
+    "scripts/ci/contract_shape.d/K-2025.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-llm.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/ops-llm.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ops_llm.test.ts",
+    "apps/api/test/generated/get_ops_workspaces_id_llm_limit.test.ts",
+    "apps/api/test/generated/put_ops_workspaces_id_llm_limit.test.ts",
+    "apps/api/test/generated/put_ops_workspaces_id_llm_permit.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-llm/ops-llm-shape.ts",
+    "apps/web/features/V2/ops-llm/limits.ts",
+    "apps/web/features/V2/ops-llm/views.tsx",
+    "apps/web/features/V2/ops-llm/flow.tsx",
+    "apps/web/features/V2/ops-llm/sample.ts",
+    "apps/web/app/(ops)/ops/llm/use-ops-llm.ts",
+    "apps/web/app/(ops)/ops/llm/ops-llm-screen.tsx",
+    "apps/web/app/(ops)/ops/llm/page.tsx",
+    "apps/web/features/F12/ops/ops-frame.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2025-ops-llm-shape.test.ts",
+    "apps/web/tests/k/k2025-ops-llm.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228202600_ops_disclosure_base.sql",
+    "packages/db/policies/20261228202600_ops_disclosure_base.sql",
+    "apps/api/src/features/F12/ops-disclosure/static.ts",
+    "apps/api/src/features/F12/ops-disclosure/content.generated.json",
+    "apps/api/src/features/F12/ops-disclosure/shape.ts",
+    "apps/api/src/features/F12/ops-disclosure/read.ts",
+    "apps/api/src/features/F12/ops-disclosure/publish.ts",
+    "apps/api/src/features/F12/ops-disclosure/subprocessors.ts",
+    "apps/api/src/hooks/ops-disclosure.ts",
+    "scripts/disclosure/gen_disclosure.py",
+    "05_flow/screen_api.d/K-2026.py",
+    "scripts/ci/contract_shape.d/K-2026.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-disclosure.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/ops-disclosure.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ops_disclosure.test.ts",
+    "apps/api/test/generated/post_ops_disclosure_subprocessors.test.ts",
+    "apps/api/test/generated/post_ops_disclosure_versions.test.ts",
+    "apps/api/test/generated/post_ops_disclosure_versions_id_revert.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-disclosure/disclosure-shape.ts",
+    "apps/web/features/V2/ops-disclosure/dialogs.tsx",
+    "apps/web/features/V2/ops-disclosure/views.tsx",
+    "apps/web/features/V2/ops-disclosure/flow.tsx",
+    "apps/web/features/V2/ops-disclosure/mock.tsx",
+    "apps/web/features/V2/ops-disclosure/sample.ts",
+    "apps/web/app/(ops)/ops/disclosure/use-ops-disclosure.ts",
+    "apps/web/app/(ops)/ops/disclosure/screen.tsx",
+    "apps/web/app/(ops)/ops/disclosure/page.tsx",
+    "apps/web/features/F12/ops/ops-frame.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2026-disclosure-shape.test.ts",
+    "apps/web/tests/k/k2026-ops-disclosure.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261227231000_account_close_functions.sql",
+    "apps/api/src/features/F10/account-close/dispositions.ts",
+    "apps/api/src/features/F10/account-close/closure.ts",
+    "apps/api/src/features/F10/account-close/erase-job.ts",
+    "apps/api/src/hooks/workspace-closure.ts",
+    "apps/api/src/mcp/tools/closure.ts",
+    "05_flow/screen_api.d/K-2027.py",
+    "scripts/ci/contract_shape.d/K-2027.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/account-close.test.ts",
+    "apps/api/test/features/F10/account-close-erase.test.ts",
+    "apps/api/test/mcp/tools/closure.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F10/account-close.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_workspace_closure.test.ts",
+    "apps/api/test/generated/post_workspace_closure.test.ts",
+    "apps/api/test/generated/delete_workspace_closure.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/account-close/close-shape.ts",
+    "apps/web/features/V2/account-close/views.tsx",
+    "apps/web/features/V2/account-close/flow.tsx",
+    "apps/web/features/F10/ws/use-deletion.ts",
+    "apps/web/app/(work)/settings/close/use-closure.ts",
+    "apps/web/app/(work)/settings/close/close-screen.tsx",
+    "apps/web/app/(work)/settings/close/page.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2027-close-shape.test.ts",
+    "apps/web/tests/k/k2027-account-close.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228102900_ops_plan_shape.sql",
+    "apps/api/src/features/F12/ops/plans/shape.ts",
+    "apps/api/src/features/F12/ops/plans/write.ts",
+    "apps/api/src/features/F12/ops/plans/add.ts",
+    "apps/api/src/features/F12/ops/plans/decide.ts",
+    "apps/api/src/features/F12/ops/plans/recommend.ts",
+    "apps/api/src/hooks/ops-plans-recommend.ts",
+    "05_flow/screen_api.d/K-987.py",
+    "05_flow/screen_api.d/K-988.py",
+    "05_flow/screen_api.d/K-990.py",
+    "05_flow/screen_api.d/K-1935.py",
+    "05_flow/screen_api.d/K-2029.py",
+    "scripts/ci/contract_shape.d/K-988.py",
+    "scripts/ci/contract_shape.d/K-1935.py",
+    "scripts/ci/contract_shape.d/K-2029.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-plan-shape.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/ops-plan-shape.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/post_ops_plans_plan_key_recommend.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/ops2/plan-shape.ts",
+    "apps/web/features/F12/ops2/views-plan-shape.tsx",
+    "apps/web/features/F12/ops2/plans-shape.ts",
+    "apps/web/features/F12/ops2/plan-add-shape.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2029-plan-shape.test.ts",
+    "apps/web/tests/k/k2029-ops-plan-shape.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/ops2/plan-old-path.ts",
+    "apps/web/app/(ops)/ops/skills/plans/**",
+    "apps/web/app/(ops)/ops/plans/page.tsx",
+    "apps/web/app/(ops)/ops/plans/new/**",
+    "apps/web/app/(ops)/ops/plans/proposals/**"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2030-ops-plans-nav.spec.ts",
+    "apps/web/test/k2030-plan-old-path.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F3/app-setup/**",
+    "apps/api/src/hooks/app-setup.ts",
+    "apps/api/src/mcp/tools/app_devices.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F3/app-devices.test.ts",
+    "apps/api/test/mcp/k2031-tools.test.ts",
+    "apps/web/tests/k/k2031-app-setup.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F10/me/notify-events.ts",
+    "apps/api/src/features/F10/me/notify.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/k2031-notify-push.test.ts",
+    "apps/api/test/features/F10/me-notify.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F5/talk/read.ts",
+    "apps/web/features/F5/room/talk-words.ts",
+    "apps/web/app/(work)/ai/thread/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/k2031-thread-list.test.ts",
+    "apps/web/tests/k/k2031-thread.spec.ts",
+    "apps/web/tests/k/k2015-thread.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228203200_ops_catalog.sql",
+    "apps/api/src/features/F12/ops-catalog/content.ts",
+    "apps/api/src/features/F12/ops-catalog/tags.ts",
+    "apps/api/src/features/F12/ops-catalog/routes.ts",
+    "apps/api/src/hooks/ops-catalog.ts",
+    "05_flow/screen_api.d/K-2032.py",
+    "scripts/ci/contract_shape.d/K-2032.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-catalog.test.ts",
+    "apps/api/test/features/F5/member-skills.test.ts",
+    "apps/api/test/features/F5/member-skills-ops.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/ops-catalog.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ops_catalog.test.ts",
+    "apps/api/test/generated/post_ops_catalog.test.ts",
+    "apps/api/test/generated/patch_ops_catalog_id.test.ts",
+    "apps/api/test/generated/post_ops_catalog_id_release.test.ts",
+    "apps/api/test/generated/put_ops_catalog_id_state.test.ts",
+    "apps/api/test/generated/put_ops_catalog_tags.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-catalog/catalog-data.ts",
+    "apps/web/features/V2/ops-catalog/to-view.ts",
+    "apps/web/features/V2/ops-catalog/to-body.ts",
+    "apps/web/app/(ops)/ops/skills/page.tsx",
+    "apps/web/app/(ops)/ops/skills/catalog-screen.tsx",
+    "apps/web/app/(ops)/ops/skills/use-ops-catalog.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2032-catalog-shape.test.ts",
+    "apps/web/tests/k/k2032-ops-catalog.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228220000_ops_audit_read.sql",
+    "apps/api/src/features/F12/ops-audit/read.ts",
+    "apps/api/src/features/F10/audit/patterns.ts",
+    "apps/api/src/hooks/ops-audit.ts",
+    "05_flow/screen_api.d/K-2033.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-audit.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-audit.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/ops-audit.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ops_audit.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-audit/audit-shape.ts",
+    "apps/web/features/V2/ops-audit/views.tsx",
+    "apps/web/features/V2/ops-audit/flow.tsx",
+    "apps/web/features/V2/ops-audit/mock.tsx",
+    "apps/web/features/V2/ops-audit/sample.ts",
+    "apps/web/app/(ops)/ops/audit/use-ops-audit.ts",
+    "apps/web/app/(ops)/ops/audit/screen.tsx",
+    "apps/web/app/(ops)/ops/audit/page.tsx",
+    "apps/web/features/F12/ops/ops-frame.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2033-audit-shape.test.ts",
+    "apps/web/tests/k/k2033-ops-audit.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228220100_knowledge_uploads.sql",
+    "apps/api/src/uploads/**",
+    "apps/api/src/features/F12/inquiries/upload-route.ts",
+    "apps/api/src/features/F9/knowledge-upload/**",
+    "apps/api/src/features/F9/knowledge/page-create.ts",
+    "apps/api/src/features/F9/knowledge/read.ts",
+    "apps/api/src/hooks/knowledge-upload.ts",
+    "05_flow/screen_api.d/K-2034.py",
+    "apps/api/test/features/F9/knowledge-upload.kit.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/uploads/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/inquiry-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/mcp/attach.ts",
+    "apps/api/src/mcp/tools/knowledge_upload.ts"
+   ],
+   "tests": [
+    "apps/api/test/mcp/tools/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/bridge/src/knowledge-file.ts",
+    "apps/bridge/src/office-text.ts",
+    "apps/bridge/src/loop.ts",
+    "apps/bridge/src/runner.ts"
+   ],
+   "tests": [
+    "apps/bridge/test/knowledge-file.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_knowledge_uploads_rules.test.ts",
+    "apps/api/test/generated/post_knowledge_uploads.test.ts",
+    "apps/api/test/generated/post_bridge_jobs_id_knowledge_result.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F9/knowledge/upload-shape.ts",
+    "apps/web/features/F9/knowledge/use-upload.ts",
+    "apps/web/features/F9/knowledge/upload-panel.tsx",
+    "apps/web/features/F9/knowledge/tree-ops-slot.tsx",
+    "apps/web/features/F9/knowledge/use-tree-ops.ts",
+    "apps/web/features/F9/knowledge/writing-page.tsx",
+    "apps/web/features/F9/knowledge/writing-slot.tsx",
+    "apps/web/features/V2/knowledge-upload/**",
+    "apps/web/features/V2/drop-zone.tsx",
+    "apps/web/lib/upload-net.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2034-upload-shape.test.ts",
+    "apps/web/tests/k/k2034-knowledge-upload.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F10/invite/views.tsx",
+    "apps/web/features/F10/ws/admin-frame.tsx",
+    "apps/web/app/(work)/settings/llm/screen.tsx",
+    "apps/web/app/(work)/settings/close/close-screen.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2034-ws-nav.spec.ts"
    ]
   }
  ],
@@ -10482,7 +11394,29 @@
   "apps/web/tests/k/k1935-ops-plan-add.spec.ts": "答えの見本 ops-plans-mock.ts・ops-mock.ts・ops-answers.ts を読む（実ブラウザの試験は web の組が流す）・K-1935",
   "apps/web/tests/k/k1936-ops-plan-choices.spec.ts": "答えの見本 ops-mock.ts・ops-ws-mock.ts・ops-ws-answers.ts を読む（実ブラウザの試験は web の組が流す）・K-1936",
   "apps/web/tests/k/k1937-ops-added-plans.spec.ts": "答えの見本 ops-mock.ts・ops-notices-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-1937",
-  "apps/api/test/features/contract/k144.d/K-1945.ts": "葉の hooks のファイルを F3/leaf-hooks.ts の動的 import で読む。読む物と使う試験は data_links で結ぶ・K-1945"
+  "apps/api/test/features/contract/k144.d/K-1945.ts": "葉の hooks のファイルを F3/leaf-hooks.ts の動的 import で読む。読む物と使う試験は data_links で結ぶ・K-1945",
+  "apps/api/test/features/contract/k144.d/K-1959.ts": "葉の hooks のファイルを F3/leaf-hooks.ts の動的 import で読む。読む物と使う試験は data_links で結ぶ・K-1959",
+  "apps/api/test/features/contract/k144.d/K-2017.ts": "葉の hooks のファイルを F3/leaf-hooks.ts の動的 import で読む。読む物と使う試験は data_links で結ぶ・K-2017",
+  "apps/api/test/mcp/tools/task-day.test.ts": "葉の hooks と道具のファイルを it の中の動的 import で読む（まだ無いファイルを準備で読まない）。読む物と使う試験は data_links で結ぶ・K-2017",
+  "apps/web/tests/k/k2018-ledger-def.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2018",
+  "apps/web/tests/k/k2018-ledger-def-more.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2018",
+  "apps/api/test/features/contract/k144.d/K-2019.ts": "hooks の束を動的 import で読む（準備で読んで準備ごと落とさない）・K-2019",
+  "apps/api/test/mcp/ledger-records.test.ts": "道具と hooks を it の中で動的 import で読む（準備で読んで準備ごと落とさない）・K-2019",
+  "apps/web/tests/k/k2019-records.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2019",
+  "apps/web/tests/k/k2019-record-detail.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2019",
+  "apps/web/tests/k/k2019-records-ai.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2019",
+  "apps/web/tests/k/k2021-skills.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2021",
+  "apps/web/tests/k/k2024-llm-routes.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2024",
+  "apps/web/tests/k/k2024-llm-keys.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2024",
+  "apps/web/tests/k/k2025-ops-llm.spec.ts": "答えの見本 ops-llm-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2025",
+  "apps/web/tests/k/k2026-ops-disclosure.spec.ts": "答えの見本 ops-disclosure-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2026",
+  "apps/web/tests/k/k2027-account-close.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2027",
+  "apps/web/tests/k/k2029-ops-plan-shape.spec.ts": "答えの見本 ops-plans-mock.ts・ops-mock.ts・ops-answers.ts を読む（実ブラウザの試験は web の組が流す）・K-2029",
+  "apps/web/test/k2030-plan-old-path.test.ts": "features/F12/ops2/plan-old-path の planNewPath と plan-crumbs-shape の PLANS_PATH を import して呼ぶだけ（repo のファイルは読まない）・K-2030",
+  "apps/web/tests/k/k2032-ops-catalog.spec.ts": "答えの見本 ops-catalog-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2032",
+  "apps/web/tests/k/k2033-ops-audit.spec.ts": "答えの見本 ops-audit-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2033",
+  "apps/web/tests/k/k2034-knowledge-upload.spec.ts": "答えの見本 knowledge-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2034",
+  "apps/web/tests/k/k2034-ws-nav.spec.ts": "答えの見本 k2024-kit.ts・f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2034"
  },
  "web_select": {
   "_doc": "web の組でチケットの範囲の回に流す画面の試験の選び方（K-177・scripts/ci/web_select.py）。registry：みんなが書き足す一覧のファイル（作った人で選ばない）。all_on：変えたら全部の物。web_own：画面ごとのコード（作ったチケットの試験・当たらなければ全部）。web_tests：試験の置き場。gates：専用の段の画面の試験（G48・G59 の一覧に無く、その段が流す。tests が試験・on が変えたらその段を起こすファイル・K-238）。always_when_enrolled：突き合わせに入れた組が在るとき、画面の組が起きる回には必ず選ぶ段（K-379）",

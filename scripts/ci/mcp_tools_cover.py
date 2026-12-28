@@ -63,7 +63,7 @@ IN_SCOPE = frozenset({
     "saveKnowledgeDraft", "discardKnowledgeDraft", "publishKnowledgePage", "updateKnowledgePage",
     "copyKnowledgePage", "deleteKnowledgePage", "setKnowledgeMust", "createKnowledgeFolder", "updateKnowledgeFolder",
     "deleteKnowledgeFolder", "getKnowledgeShares", "setKnowledgeShares", "requestKnowledgeRaise",
-    "withdrawKnowledgeRequest", "listConversations", "getConversation", "listConversationMessages",
+    "withdrawKnowledgeRequest", "getKnowledgeUploadRules", "uploadKnowledgeFile", "listConversations", "getConversation", "listConversationMessages",
     "updateConversation", "deleteConversation", "listNotifications", "readNotification", "readAllNotifications",
     "listNotices", "markNoticeRead", "getServiceStatusForMember", "listSavedViews", "createSavedView",
     "updateSavedView", "deleteSavedView", "getMe", "updateMe", "getNotificationSettings",
@@ -92,7 +92,9 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "listOpsTemplates", "getOpsTemplate", "releaseOpsTemplate", "listOpsWorkspaces", "getOpsWorkspace",
         "listOpsWorkspaceAudit", "getOpsWorkspaceBilling", "listOpsWorkspaceInquiries", "listOpsWorkspaceMembers",
         "resendOpsVerification", "sendWorkspaceNotice", "openPeek", "changeOpsWorkspacePlan", "ackOpsPwned",
-        "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd",
+        "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd", "listOpsAudit",
+        "getOpsCatalog", "createOpsCatalogItem", "updateOpsCatalogItem", "releaseOpsCatalogItem", "switchOpsCatalogItem",
+        "saveOpsCatalogTags",
     ),
     "ログイン・認証（範囲の外。MCP は OAuth で入る）": (
         "getInvitation", "acceptInvitation", "requestInvitationResend", "confirmInvitationJoin", "startOpsSetup",
@@ -107,8 +109,10 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "putArtifactFromBridge", "reportBrowserState", "reportClientRequestDraft", "getJobControl",
         "mirrorConversationEntries", "finishBridgeJob", "reportJobProgress", "askFromBridge",
         "getBridgeQuestionAnswer", "callKanameTool", "takeBridgeJob", "listMirrorTargets", "createPairingCode",
-        "downloadBridgeRelease", "getLatestBridgeRelease", "reportUsage",
+        "downloadBridgeRelease", "getLatestBridgeRelease", "reportUsage", "submitKnowledgeUploadResult",
+        "updateMyUsage",  # PC と使った量の設定（K-1959・自分の PC と AI の枠）
         "askDeviceProbe",
+        "putMyAppDevice",   # 端末そのものが自分の通知の許可の状態を届ける口（K-2031・読む・たずねるは道具 list_my_app_devices・ask_my_app_device_permission）
     ),
     "取引先の口（/portal・取引先の人だけ。MCP は社内の人のアカウント）": (
         "getPortalHome", "uploadPortalAttachment", "listPortalNotices", "createPortalRequest", "getPortalRequest",
@@ -170,6 +174,13 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     ),
     "会社の権限の束・会社を消す（本人確認 always・戻せない）": (
         "updateWorkspacePermissions", "requestWorkspaceDeletion", "cancelWorkspaceDeletion",
+        "requestWorkspaceClosure", "cancelWorkspaceClosure",   # K-2027 退会する（今を読む道具 get_workspace_closure は作る）
+    ),
+    "会社の API キーを預ける（キーの値が Claude との会話に残る。預けるのは Kaname の画面だけ・K-2024）": (
+        "putLlmKey",
+    ),
+    "会社の印の日数（K-1957・管理者が画面の設定でまれに変えるだけで、Claude から変える用が薄い）": (
+        "updateWorkspaceSignals",
     ),
     "ナレッジを上げる頼みの承認（承認は範囲の外とおすすめ・聞くこと Q1）": (
         "listKnowledgeApprovals", "approveKnowledgeRequest", "declineKnowledgeRequest",

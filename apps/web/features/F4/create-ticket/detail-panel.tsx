@@ -4,7 +4,7 @@
 //   属性（担当者・期限ほか）は題名の下の属性の並び（detail-props.tsx）へ、確認項目・ゲストに見せる・実行の記録は左の列へ移した（answer=995d11b3a16a）。
 //   閉じる・開くは今のまま（閉じたら左の列が広がる）
 import { Bot, PanelRight } from "lucide-react";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import * as F6 from "@/features/F6/detail-slots";
 import type { SlotTicket } from "./detail-slots";
 
@@ -18,6 +18,8 @@ export interface DetailPanelProps {
   onClose: () => void;
   /** 差し込み口に渡す値（K-380） */
   slot: SlotTicket;
+  /** 閉じるボタンの後・タブの前に置く区画（これまで動いた回・K-2022） */
+  top?: ReactNode;
 }
 
 export function DetailPanel(p: DetailPanelProps) {
@@ -37,6 +39,7 @@ export function DetailPanel(p: DetailPanelProps) {
       >
         <PanelRight size={16} aria-hidden="true" />
       </button>
+      {p.top}
       <F6.PanelTabsSlot ticket={p.slot}>
         <nav aria-label="パネルのタブ" className="k-detail-tabs">
           <button type="button" aria-current="page">

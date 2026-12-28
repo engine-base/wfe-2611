@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:f0bc72151241bd2c
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:ead5ee5fecc28cbf
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -9,7 +9,7 @@ export interface NavData {
   productStates: readonly ProductState[]; screens: Record<ScreenId, ScreenMeta>; roles: readonly { id: RoleId; name: string }[];
 }
 export type RoleId = "R1" | "R2" | "R3" | "R4" | "R6";
-export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "today" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "ops-team" | "legal" | "help" | "portal";
+export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "ticket-repeat" | "skills" | "ops-plans" | "ops-team" | "legal" | "help" | "portal";
 export const NAV: NavData = {
   "sections": [
     {
@@ -17,7 +17,8 @@ export const NAV: NavData = {
       "label": "チケット",
       "icon": "list",
       "screens": [
-        "tickets"
+        "tickets",
+        "ticket-repeat"
       ],
       "tab": "チケット"
     },
@@ -36,7 +37,8 @@ export const NAV: NavData = {
       "icon": "bot",
       "screens": [
         "ai-activity",
-        "clone-chat"
+        "clone-chat",
+        "skills"
       ],
       "tab": "AI"
     },
@@ -59,7 +61,9 @@ export const NAV: NavData = {
         "masters",
         "audit",
         "company-settings",
-        "billing"
+        "billing",
+        "account-close",
+        "llm-routes"
       ]
     },
     {
@@ -68,6 +72,32 @@ export const NAV: NavData = {
       "icon": "briefcase",
       "screens": [
         "requests"
+      ]
+    },
+    {
+      "key": "tasks",
+      "label": "タスク",
+      "icon": "list-checks",
+      "screens": [
+        "tasks"
+      ]
+    },
+    {
+      "key": "records",
+      "label": "台帳",
+      "icon": "clipboard-list",
+      "screens": [
+        "records",
+        "ledger-def",
+        "record-detail"
+      ]
+    },
+    {
+      "key": "model",
+      "label": "会社モデル",
+      "icon": "building-2",
+      "screens": [
+        "company-model"
       ]
     },
     {
@@ -101,6 +131,10 @@ export const NAV: NavData = {
         "ops-notices",
         "ops-billing",
         "ops-skills",
+        "ops-plans",
+        "ops-audit",
+        "ops-llm",
+        "ops-disclosure",
         "ops-team"
       ]
     }
@@ -111,8 +145,11 @@ export const NAV: NavData = {
       "approvals",
       "ai",
       "knowledge",
-      "company",
       "requests",
+      "tasks",
+      "records",
+      "model",
+      "company",
       "me"
     ],
     "R2": [
@@ -120,8 +157,11 @@ export const NAV: NavData = {
       "approvals",
       "ai",
       "knowledge",
-      "company",
       "requests",
+      "tasks",
+      "records",
+      "model",
+      "company",
       "me"
     ],
     "R3": [
@@ -129,6 +169,8 @@ export const NAV: NavData = {
       "approvals",
       "ai",
       "knowledge",
+      "tasks",
+      "records",
       "company",
       "me"
     ],
@@ -143,10 +185,18 @@ export const NAV: NavData = {
   "byRole": {
     "R1": [
       "tickets",
+      "ticket-repeat",
       "approvals",
       "ai-activity",
       "clone-chat",
+      "skills",
       "knowledge",
+      "requests",
+      "tasks",
+      "records",
+      "ledger-def",
+      "record-detail",
+      "company-model",
       "members",
       "member-detail",
       "layers",
@@ -154,7 +204,8 @@ export const NAV: NavData = {
       "audit",
       "company-settings",
       "billing",
-      "requests",
+      "account-close",
+      "llm-routes",
       "account",
       "credentials",
       "bridge-setup",
@@ -163,10 +214,18 @@ export const NAV: NavData = {
     ],
     "R2": [
       "tickets",
+      "ticket-repeat",
       "approvals",
       "ai-activity",
       "clone-chat",
+      "skills",
       "knowledge",
+      "requests",
+      "tasks",
+      "records",
+      "ledger-def",
+      "record-detail",
+      "company-model",
       "members",
       "member-detail",
       "layers",
@@ -174,7 +233,8 @@ export const NAV: NavData = {
       "audit",
       "company-settings",
       "billing",
-      "requests",
+      "account-close",
+      "llm-routes",
       "account",
       "credentials",
       "bridge-setup",
@@ -183,10 +243,15 @@ export const NAV: NavData = {
     ],
     "R3": [
       "tickets",
+      "ticket-repeat",
       "approvals",
       "ai-activity",
       "clone-chat",
+      "skills",
       "knowledge",
+      "tasks",
+      "records",
+      "record-detail",
       "account",
       "credentials",
       "bridge-setup",
@@ -205,6 +270,10 @@ export const NAV: NavData = {
       "ops-notices",
       "ops-billing",
       "ops-skills",
+      "ops-plans",
+      "ops-audit",
+      "ops-llm",
+      "ops-disclosure",
       "ops-team"
     ]
   },
@@ -401,16 +470,16 @@ export const NAV: NavData = {
     ],
     "ops-skills": [
       {
-        "label": "操作",
-        "desc": "読むだけ。版はコードで出す"
+        "label": "スキル",
+        "desc": "作る・直す・版を出す・止める・タグを管理する"
       },
       {
-        "label": "ひな形",
-        "desc": "種別・状態・追加項目の版を出す"
+        "label": "フック",
+        "desc": "足す・直す・版をかける・止める／効かせる"
       },
       {
-        "label": "プラン",
-        "desc": "いまのプラン・変える案（別の人が決める）・記録"
+        "label": "テンプレ",
+        "desc": "作る・直す・版を出す・取り出す・止める"
       }
     ]
   },
@@ -652,22 +721,6 @@ export const NAV: NavData = {
       "primaryAction": "切り替える",
       "release": "v2"
     },
-    "today": {
-      "id": "today",
-      "name": "今日",
-      "route": "/today",
-      "needsLogin": true,
-      "hasShell": true,
-      "roles": [
-        "R1",
-        "R2",
-        "R3",
-        "R4"
-      ],
-      "purpose": "朝に自分のAIの候補から今日やる分を確定し、申し送りと承認待ちを把握し、夕方に持ち越しを整理する",
-      "primaryAction": "今日を確定する",
-      "release": "v2"
-    },
     "approvals": {
       "id": "approvals",
       "name": "承認待ち",
@@ -709,9 +762,9 @@ export const NAV: NavData = {
         "R2",
         "R3"
       ],
-      "purpose": "人とAI社員の分を同じ一覧で片づける。足す・引き継いでもらう・引き継ぐ・詰まりを解くがここででき、必ず目標に紐づく。リスト／カンバン／カレンダー／ガントに切り替えられる。親タスクは子に分けて開ける",
-      "primaryAction": "終わりにする",
-      "release": "v2"
+      "purpose": "自分が担当のチケットを今日の分で見る。朝に今日やる分を決め、日中に片づけ、夕方に残りを整理する。申し送り・AI の候補・会話のまとめ・詰まっている・引き継げる仕事・行き先のないタスクもここで見る。タスクは別のデータを持たず、行はチケット",
+      "primaryAction": "今日を確定する",
+      "release": "v1"
     },
     "clone-chat": {
       "id": "clone-chat",
@@ -756,9 +809,9 @@ export const NAV: NavData = {
         "R3",
         "R4"
       ],
-      "purpose": "案件・請求・問い合わせを工程のカンバンか一覧で見て、止まっているものを見つける",
+      "purpose": "グループごとの台帳の 1 件を、工程のカンバンかリストで見て、止まっているものを見つける。台帳ごとに画面は作らない。顧客リストは自分のAI の下書きを確かめてから入れる",
       "primaryAction": "1件をひらく",
-      "release": "v2"
+      "release": "v1"
     },
     "record-detail": {
       "id": "record-detail",
@@ -772,9 +825,9 @@ export const NAV: NavData = {
         "R3",
         "R4"
       ],
-      "purpose": "1件の中身・段階・関連するタスクと証跡を見て、次の段階へ動かす",
+      "purpose": "1 件の中身・次の一手・子チケット・つながり・動きを見て、次の段階へ動かす。動かすと、その段階に決めてある仕事が配られる",
       "primaryAction": "次の段階へ",
-      "release": "v2"
+      "release": "v1"
     },
     "goals": {
       "id": "goals",
@@ -887,9 +940,9 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "この会社の台帳の項目と段階を決める。台帳ごとに画面は作らない",
+      "purpose": "この会社の台帳ごとに、段階（進む状態）と項目（台帳の列）を決める。台帳ごとに画面は作らない。変えると今ある 1 件に何が起きるかを先に見て保存する。足した項目は自分のAI が過去の分まで埋める",
       "primaryAction": "保存する",
-      "release": "v2"
+      "release": "v1"
     },
     "company-model": {
       "id": "company-model",
@@ -901,9 +954,9 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "目標・台帳・担当業務・組織・ルール・記憶が1つの定義として今どうなっているかを見る",
+      "purpose": "目標・台帳の形・くり返すチケット・スキル・組織・決まり・記憶が 1 つの定義として今どうなっているかと、版の履歴・テンプレを見る。いまの定義をテンプレとして保存する",
       "primaryAction": "中身を見る",
-      "release": "v2"
+      "release": "v1"
     },
     "automation-repair": {
       "id": "automation-repair",
@@ -1043,9 +1096,9 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "全オブジェクトで何が消えて何が残るかを見て、持ち出してから退会する。全端末・接続・資格情報は即失効、データは 30 日猶予",
+      "purpose": "何が消えて何が残るかを確かめ、ワークスペースの名前を打って退会を申し込む。全員のセッションと接続はその場で切れ、データは取り消せる期間の後に消える。期間の中は取り消せる",
       "primaryAction": "退会する",
-      "release": "v2"
+      "release": "v1"
     },
     "ops-support": {
       "id": "ops-support",
@@ -1118,7 +1171,7 @@ export const NAV: NavData = {
     },
     "llm-routes": {
       "id": "llm-routes",
-      "name": "AI の経路",
+      "name": "AI の動かし方",
       "route": "/settings/llm",
       "needsLogin": true,
       "hasShell": true,
@@ -1126,9 +1179,9 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "Bridge／自分の API キー／運営マネージド を、会社の既定と PC が閉じているときの経路として選ぶ。キーは預けるだけで見えない。使用量と上限もここ",
+      "purpose": "このワークスペースの AI をどの道で動かすか（各自の PC の Bridge／会社の API キー／運営マネージド）と、PC が閉じているときの道を、会社で決める。会社の API キーは預けるだけで見えない。今月の使用量と上限もここで見る",
       "primaryAction": "保存する",
-      "release": "v2"
+      "release": "v1"
     },
     "app-setup": {
       "id": "app-setup",
@@ -1196,7 +1249,7 @@ export const NAV: NavData = {
       "roles": [
         "R6"
       ],
-      "purpose": "全部のワークスペースに効く物を版で持つ：操作（読むだけ・版はコードで出す）・ひな形（新しく入る会社が最初に使う既定の形。種別・状態・追加項目の版を出し、会社が手を付けていない所だけ「そのままにする／変える」を選ぶ）・プラン（値段と中身。変えるときは案を作り別の人が決める）",
+      "purpose": "全部のワークスペースに効く物を版で持つ：スキル（自分のAI がチケットに対して実行できる事）・フック（仕組みで止める物）・テンプレ（スキルが作る物の書式）の 3 つのタブ。1 件を開いて中身を直し、版を出す。ほかに、操作（読むだけ・版はコードで出す）とひな形（新しく入る会社が最初に使う既定の形）の頁を持つ",
       "primaryAction": "版を出す",
       "release": "v1"
     },
@@ -1273,16 +1326,16 @@ export const NAV: NavData = {
     },
     "ops-llm": {
       "id": "ops-llm",
-      "name": "運営：AI の経路と使用量",
+      "name": "運営：AI の動かし方と使用量",
       "route": "/ops/llm",
       "needsLogin": true,
       "hasShell": true,
       "roles": [
         "R6"
       ],
-      "purpose": "会社ごとに運営マネージドの経路を許可し、3 社の使用量と費用を横断で見る。キーの中身は見ない",
+      "purpose": "会社ごとに運営のキーを許可し・止め、提供者ごとの今月の使用量と費用を横断で見る。1 社の月の上限を個別に変える（理由・本人確認の取り直し）。キーの中身は見ない",
       "primaryAction": "許可する",
-      "release": "v2"
+      "release": "v1"
     },
     "ops-disclosure": {
       "id": "ops-disclosure",
@@ -1293,9 +1346,9 @@ export const NAV: NavData = {
       "roles": [
         "R6"
       ],
-      "purpose": "成果物から生成した開示資料の版を出し、DPA の雛形とサブプロセッサ一覧を整える。変えたら全社にお知らせ",
-      "primaryAction": "版を出す",
-      "release": "v2"
+      "purpose": "設計から機械で作った開示資料の版を出す・前の版に戻す。サブプロセッサを足す。出すと全社にお知らせが出る。人が書くのは DPA の雛形だけ",
+      "primaryAction": "新しい版を出す",
+      "release": "v1"
     },
     "ops-tenant": {
       "id": "ops-tenant",
@@ -1325,16 +1378,16 @@ export const NAV: NavData = {
     },
     "ops-audit": {
       "id": "ops-audit",
-      "name": "運営：運営の証跡",
+      "name": "運営：運営の記録",
       "route": "/ops/audit",
       "needsLogin": true,
       "hasShell": true,
       "roles": [
         "R6"
       ],
-      "purpose": "運営全体の証跡（誰が・どの会社に・何をしたか）とセキュリティの出来事を横断で見て、運営メンバーの権限を決める。会社ごとの証跡は会社の詳細にもある",
-      "primaryAction": "書き出す",
-      "release": "v2"
+      "purpose": "全部のワークスペースをまたいで、運営の誰が・どこに・何をしたかと、セキュリティの出来事と、運営の人のできることを見る。読むだけで消せない。1 社の分は会社の詳細の「記録」にもある",
+      "primaryAction": "ワークスペースの記録を開く",
+      "release": "v1"
     },
     "member-detail": {
       "id": "member-detail",
@@ -1451,6 +1504,49 @@ export const NAV: NavData = {
       ],
       "purpose": "ゲストからの依頼とやり取りを見て、受けてチケットにする／断る",
       "primaryAction": "受けてチケットにする",
+      "release": "v1"
+    },
+    "ticket-repeat": {
+      "id": "ticket-repeat",
+      "name": "チケットのくり返し",
+      "route": "/tickets/:id/repeat",
+      "needsLogin": true,
+      "hasShell": true,
+      "roles": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "purpose": "チケットごとに、使うスキルとくり返し（くり返し方・何時に・いつから・いつまで・休みの日の扱い）を決め、次に動く日時とこれまで動いた回を見る。チケットの詳細・作る小窓の属性の並びからも同じ行で決められる",
+      "primaryAction": "くり返しを決める",
+      "release": "v1"
+    },
+    "skills": {
+      "id": "skills",
+      "name": "（名前）のAI：スキル",
+      "route": "/ai/skills",
+      "needsLogin": true,
+      "hasShell": true,
+      "roles": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "purpose": "運営が配ったスキルの一覧から 1 つ選んで中身（何をするか・外に出る時に承認が要るか・操作する外部サービス・版・最近使ったチケット）を見て、自分のAI で使うかを切り替える。管理者はスキルごとに全員に使わせないを選ぶ",
+      "primaryAction": "使うを切り替える",
+      "release": "v1"
+    },
+    "ops-plans": {
+      "id": "ops-plans",
+      "name": "運営：プラン",
+      "route": "/ops/plans",
+      "needsLogin": true,
+      "hasShell": true,
+      "roles": [
+        "R6"
+      ],
+      "purpose": "プランの値段と中身を版で持つ。変えるときは案を作り別の人が決める（いまのプラン・変える案・記録・Claude から使える物）。配るものの外の独立した画面",
+      "primaryAction": "変える案を作る",
       "release": "v1"
     },
     "ops-team": {

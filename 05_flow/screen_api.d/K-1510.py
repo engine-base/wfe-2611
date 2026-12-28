@@ -33,7 +33,7 @@ RESPONSES = {
     # 前からの口（screen_api.py から移した・K-1510）。足したのは usable・verified_at・protocol・probe／probe／compare／取る口の probe
     "getLatestBridgeRelease": ("BridgeRelease", {"released": "boolean", "version": "string", "released_at": "string", "update": "object?", "compare": "string?"}),   # その OS・CPU の更新が無いと update: null。?version= を付けた時だけ compare（same／old／newer／broken・配っていなければ unknown）
     "sendHeartbeat": ("BridgeHeartbeat", {"ok": "boolean", "browser": "string?", "outdated": "boolean", "device_id": "string", "probe": "object?"}),   # probe は 1 往復の確かめ { id, challenge }（答えを待っている時だけ・ほかは null）
-    "listMyDevices": ("BridgeDevice", {"id": "string", "device_label": "string?", "state": "string", "last_seen_at": "string?", "connected_at": "string", "version": "string?", "health": "array", "health_at": "string?", "browser": "string", "revoke_reason": "string?", "usable": "string", "verified_at": "string?", "protocol": "integer?", "probe": "object?"}),   # usable は waiting／checking／ready／failed／lost／old
+    "listMyDevices": ("BridgeDevice", {"id": "string", "device_label": "string?", "state": "string", "last_seen_at": "string?", "connected_at": "string", "version": "string?", "health": "array", "health_at": "string?", "browser": "string", "revoke_reason": "string?", "always_use": "boolean", "usable": "string", "verified_at": "string?", "protocol": "integer?", "probe": "object?"}),   # usable は waiting／checking／ready／failed／lost／old
     "takeBridgeJob": ("BridgeJob", {"job": "object?", "forbidden_domains": "array", "next_ms": "integer", "outdated": "boolean", "probe": "object?"}),   # probe は渡す前の 1 往復の確かめ（要る時だけ・付かない時は鍵ごと無い・A7）
 }
 

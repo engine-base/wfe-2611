@@ -60,6 +60,8 @@ export const KINDS: Readonly<Record<string, KindRule>> = {
   "security.new_device": settingKind("/mfa-setup"),
   "security.admin_recovery_requested": settingKind(null), // 管理者が受け取る知らせ。本人の 2 段階認証の設定の道では用が足りない
   "bridge.connected": settingKind("/setup/bridge"),
+  // 使った量が、本人の決めた割合（既定 80%）を超えた（K-1959・app.usage_notify_near）。割合と窓は params に通さない（決まった字・画面で確かめる）
+  "usage.near": settingKind("/setup/bridge"),
   invitation_resend_requested: settingKind(null), // 開く画面がまだ無い
   // 秘密の置き場（K-354・20261119120700）：使える場所の外で渡そうとして止まったことを持ち主に知らせる。開く画面がまだ無い（K-357 が決めるまで押せない行）
   "credential.wrong_destination": settingKind(null),
@@ -102,6 +104,8 @@ export const KINDS: Readonly<Record<string, KindRule>> = {
   //   行き先はこの版では null のまま（決める人の答え answer=9333afd1fda1：凍った試験 K461-API-015 の行き先の一覧に /account/ai が無いため付け替えない）。
   //   文の決まった字は K-1518 が notice-text.ts に足す
   "ai.revoked": settingKind(null),
+  // 台帳の形を変えてほしい（K-2018）：形を変えられる人に。行き先は台帳の形
+  "ledger_def.ask": settingKind("/settings/ledgers"),
 };
 
 /** 鈴に出してよい種類（表の鍵） */

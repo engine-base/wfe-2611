@@ -1,7 +1,7 @@
 "use client";
 // 運営：配るもの の、テンプレの「取り出す」（K-2011・決める人 2026-12-27「その時にいろんな形式に変えられるようにする」）。
 //   押すと、出せる形式の一覧が開く（本体のメニュー components/k の Menu）。形式を選ぶと、同じデザインから、その形式のファイルを作って手元に取り出す。
-//   下絵で本当に作る形式は、その場でファイルを作る。下絵では作らない形式（PDF・画像）は、一覧に「下絵では作りません」と出し、選ぶと作らない訳を知らせる（作ったふりをしない）。
+//   下絵で本当に作る形式は、その場でファイルを作る。下絵では作らない形式（PDF・画像）は、一覧に「まだ作れません」と出し、選ぶと作らない訳を知らせる（作ったふりをしない）。
 //   出せる形式の一覧と、ファイルの作り方は template-out.ts
 import { ChevronDown, Download } from "lucide-react";
 import { Menu, MenuItem, MenuPopup, MenuTrigger, notify } from "@/components/k";
@@ -25,7 +25,7 @@ export function TemplateTake({ name, base, design, open = false }: TemplateTakeP
   const pick = (out: TemplateOut): void => {
     const file = fileOfOut(design, out, base, name);
     if (!file) {
-      notify(`${out.label} は、下絵では取り出せません`, { description: out.why ?? "" });
+      notify(`${out.label} は、まだ取り出せません`, { description: out.why ?? "" });
       return;
     }
     takeOut(file);
@@ -43,7 +43,7 @@ export function TemplateTake({ name, base, design, open = false }: TemplateTakeP
           <MenuItem key={out.key} onSelect={() => pick(out)}>
             <span className="k-v2oc-out">
               <span>{`${out.label}（${out.ext}）`}</span>
-              {out.real ? null : <span className="k-v2oc-out-sub">下絵では作りません</span>}
+              {out.real ? null : <span className="k-v2oc-out-sub">まだ作れません</span>}
             </span>
           </MenuItem>
         ))}

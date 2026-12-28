@@ -1,10 +1,10 @@
 "use client";
 // 運営：プラン の下絵の入れ物（K-2011・決める人 2026-12-27「今の本体の運営画面には、もともとプランを作る所が作ってある」）。
-//   本体のプランの画面（/ops/skills/plans・features/F12/ops2 の PlansPage・PlanAddDialog・PlanEditPage・PlanReviewPage・PlanLogPage）を
+//   本体のプランの画面（/ops/plans・features/F12/ops2 の PlansPage・PlanAddDialog・PlanEditPage・PlanReviewPage・PlanLogPage）を
 //   そのまま描き、押した結果を持つだけ（口は呼ばない）。本体と同じく頁が分かれている：
 //   いまのプラン →［プランを足す］→ 小窓 →「案として出す」→ 箱「新しいプランの案」→「案を見る」→ 決める → 一覧に増える
-//   いまのプラン →［変える案を作る］→ 名前・値段・人数・無料期間・AI の使用量の上限を変える →「決める人に回す」→ 決める → 箱の値が替わる
-//   今日足した物：箱の札「おすすめ」と「おすすめにする」（1 つだけ）・AI の使用量の上限・名前を変える欄。
+//   いまのプラン →［変える案を作る］→ 値段・人数・無料期間・名前・上限と知らせを変える →「決める人に回す」→ 決める → 箱の値が替わる
+//   足した物：箱の札「おすすめ」と「おすすめにする」（1 つだけ）・名前を変える欄・升と小窓「上限と知らせ」（上限の行と知らせる %・K-2029）。
 //   プランの並びは features/V2/plans-store.ts（支払いの画面の下絵と同じ置き場）に書くので、ここで足した・変えた・おすすめにしたプランがそのまま支払いの画面に出る。
 //   頁を移っても案と記録が残るよう、案と記録も下見の間だけの置き場（store.ts）に書く。状態 key ごとの入口（?state=…）は、頁の種類と、置き場が空の時の見本の値
 import { useEffect, useState, type ReactNode } from "react";
@@ -18,6 +18,7 @@ import {
   type PlanAddField,
   type PlanAddForm,
 } from "@/features/F12/ops2/plan-add-shape";
+import { recommendDone, recommendView } from "@/features/F12/ops2/plan-shape";
 import { PlanAddDialog } from "@/features/F12/ops2/views-add";
 import { PlansPage, type PlanBox, type PlansHrefs } from "@/features/F12/ops2/views-plans";
 import type { PlanDef } from "@/features/V2/plans-sample";
@@ -34,10 +35,12 @@ import {
   changeOf,
   logRow,
   openProposals,
+  planOps,
   recommendRow,
   type MockProposal,
   type OpsPlansState,
 } from "./shape";
+import { SHAPE_NONE, SHAPE_ROWS } from "./sample";
 import { useOpsPlansStore } from "./store";
 import { RecommendAct, RecommendConfirm, RecommendMark } from "./views";
 
@@ -113,7 +116,11 @@ function NowFlow({ ctx, start, flash }: NowFlowProps): ReactNode {
   const { plans, state } = ctx;
   const [status, setStatus] = useState<string | null>(null);
   const [form, setForm] = useState<PlanAddForm | null>(() =>
-    start === "add" ? emptyAddForm(plans[0]?.key ?? "") : null,
+    start === "add"
+      ? emptyAddForm(plans[0]?.key ?? "")
+      : start === "add-none"
+        ? { ...emptyAddForm(plans[0]?.key ?? ""), membersNone: true, noQuotas: true }
+        : null,
   );
   const [tried, setTried] = useState<boolean>(false);
   const [target, setTarget] = useState<string | null>(() =>
@@ -154,19 +161,18 @@ function NowFlow({ ctx, start, flash }: NowFlowProps): ReactNode {
     const ok = ctx.savePlans(plans.map((p) => ({ ...p, recommended: p.key === picked.key })));
     ctx.save({ ...state, log: [recommendRow(picked, DECIDER, at), ...state.log] });
     setTarget(null);
-    setStatus(
-      ok
-        ? `${picked.name}をおすすめにしました。顧客の「支払い方法を登録する」と「プランを変える」に札が出ます`
-        : `${picked.name}をおすすめにしました。${WRITE_FAILED}`,
-    );
+    setStatus(ok ? recommendDone(picked.name) : `${picked.name}をおすすめにしました。${WRITE_FAILED}`);
   };
 
-  const boxes: PlanBox[] = plans.map((d) => ({
-    ...boxOf(d, state.proposals),
-    ...(d.recommended
-      ? { mark: <RecommendMark /> }
-      : { acts: <RecommendAct name={d.name} onClick={() => setTarget(d.key)} /> }),
-  }));
+  // 札とボタンは本体と同じ決め方（口の答えの印 recommended・can_recommend）
+  const boxes: PlanBox[] = plans.map((d) => {
+    const view = recommendView(planOps(d, state.proposals));
+    return {
+      ...boxOf(d, state.proposals),
+      ...(view === "mark" ? { mark: <RecommendMark /> } : {}),
+      ...(view === "act" ? { acts: <RecommendAct name={d.name} onClick={() => setTarget(d.key)} /> } : {}),
+    };
+  });
   return (
     <>
       <PlansPage
@@ -245,11 +251,18 @@ export function OpsPlansFlow({ view, seed, reset = false, io }: OpsPlansFlowProp
 
   if (view === "log") return <LogFlow ctx={ctx} />;
   if (view === "mcp") return <McpFlow ctx={ctx} />;
-  if (view === "edit") {
+  if (view === "edit" || view === "shape" || view === "shape-none") {
     const t = editTarget(ctx);
-    if (t) return <EditFlow key={`${stamp}-${t.d.key}`} ctx={ctx} d={t.d} prev={t.prev} />;
+    const dialog = view === "shape" ? SHAPE_ROWS : view === "shape-none" ? SHAPE_NONE : undefined;
+    if (t) return <EditFlow key={`${stamp}-${t.d.key}`} ctx={ctx} d={t.d} prev={t.prev} dialog={dialog} />;
   }
-  if (view === "review" || view === "review-self" || view === "return" || view === "add-review") {
+  if (
+    view === "review" ||
+    view === "review-self" ||
+    view === "return" ||
+    view === "add-review" ||
+    view === "shape-review"
+  ) {
     const t = reviewTarget(ctx, seed, view === "add-review");
     if (t)
       return (

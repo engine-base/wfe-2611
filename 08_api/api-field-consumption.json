@@ -26,10 +26,11 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -50,10 +51,11 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -74,10 +76,11 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -98,10 +101,11 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -122,10 +126,11 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -146,10 +151,11 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -170,10 +176,11 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -194,10 +201,11 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -218,10 +226,11 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -242,10 +251,11 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -432,10 +442,10 @@
     "onboard-draft",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -450,13 +460,14 @@
     "ops-home",
     "ops-catalog",
     "account",
+    "llm-routes",
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -475,10 +486,10 @@
     "onboard-draft",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -493,13 +504,14 @@
     "ops-home",
     "ops-catalog",
     "account",
+    "llm-routes",
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -518,10 +530,10 @@
     "onboard-draft",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -536,13 +548,14 @@
     "ops-home",
     "ops-catalog",
     "account",
+    "llm-routes",
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -561,10 +574,10 @@
     "onboard-draft",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -579,13 +592,14 @@
     "ops-home",
     "ops-catalog",
     "account",
+    "llm-routes",
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -604,10 +618,10 @@
     "onboard-draft",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -622,13 +636,14 @@
     "ops-home",
     "ops-catalog",
     "account",
+    "llm-routes",
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -647,10 +662,10 @@
     "onboard-draft",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -665,13 +680,14 @@
     "ops-home",
     "ops-catalog",
     "account",
+    "llm-routes",
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -690,10 +706,10 @@
     "onboard-draft",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -708,13 +724,14 @@
     "ops-home",
     "ops-catalog",
     "account",
+    "llm-routes",
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -733,10 +750,10 @@
     "onboard-draft",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -751,13 +768,14 @@
     "ops-home",
     "ops-catalog",
     "account",
+    "llm-routes",
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -776,10 +794,10 @@
     "onboard-draft",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "clone-thread",
     "tasks",
     "clone-chat",
+    "record-detail",
     "goal-allocation",
     "my-progress",
     "duties",
@@ -794,13 +812,14 @@
     "ops-home",
     "ops-catalog",
     "account",
+    "llm-routes",
     "import",
     "ops-billing",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -832,11 +851,13 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
+    "company-model",
     "import",
-    "tickets"
+    "tickets",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -847,11 +868,13 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
+    "company-model",
     "import",
-    "tickets"
+    "tickets",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -871,14 +894,12 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "goal-allocation",
     "my-progress",
     "duties",
     "policies",
     "ai-staff",
     "ai-staff-detail",
-    "account-close",
     "ops-catalog"
    ],
    "internal": false,
@@ -892,14 +913,12 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "goal-allocation",
     "my-progress",
     "duties",
     "policies",
     "ai-staff",
     "ai-staff-detail",
-    "account-close",
     "ops-catalog"
    ],
    "internal": false,
@@ -913,14 +932,12 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "goal-allocation",
     "my-progress",
     "duties",
     "policies",
     "ai-staff",
     "ai-staff-detail",
-    "account-close",
     "ops-catalog"
    ],
    "internal": false,
@@ -934,14 +951,12 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "goal-allocation",
     "my-progress",
     "duties",
     "policies",
     "ai-staff",
     "ai-staff-detail",
-    "account-close",
     "ops-catalog"
    ],
    "internal": false,
@@ -955,14 +970,12 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "goal-allocation",
     "my-progress",
     "duties",
     "policies",
     "ai-staff",
     "ai-staff-detail",
-    "account-close",
     "ops-catalog"
    ],
    "internal": false,
@@ -1002,7 +1015,8 @@
    "consumed_by_screens": [
     "goals",
     "goal-allocation",
-    "goal-edit"
+    "goal-edit",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1013,7 +1027,8 @@
    "consumed_by_screens": [
     "goals",
     "goal-allocation",
-    "goal-edit"
+    "goal-edit",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1024,7 +1039,8 @@
    "consumed_by_screens": [
     "goals",
     "goal-allocation",
-    "goal-edit"
+    "goal-edit",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1035,7 +1051,8 @@
    "consumed_by_screens": [
     "goals",
     "goal-allocation",
-    "goal-edit"
+    "goal-edit",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1046,7 +1063,8 @@
    "consumed_by_screens": [
     "goals",
     "goal-allocation",
-    "goal-edit"
+    "goal-edit",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1266,7 +1284,8 @@
     "goals",
     "goal-allocation",
     "goal-edit",
-    "my-progress"
+    "my-progress",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1278,7 +1297,8 @@
     "goals",
     "goal-allocation",
     "goal-edit",
-    "my-progress"
+    "my-progress",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1290,7 +1310,8 @@
     "goals",
     "goal-allocation",
     "goal-edit",
-    "my-progress"
+    "my-progress",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1302,7 +1323,8 @@
     "goals",
     "goal-allocation",
     "goal-edit",
-    "my-progress"
+    "my-progress",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1374,7 +1396,6 @@
    "field": "goal_id",
    "consumed_by_screens": [
     "onboard-draft",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
@@ -1397,7 +1418,6 @@
    "field": "name",
    "consumed_by_screens": [
     "onboard-draft",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
@@ -1413,7 +1433,6 @@
    "field": "snapshot",
    "consumed_by_screens": [
     "onboard-draft",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
@@ -1429,7 +1448,6 @@
    "field": "changed_at",
    "consumed_by_screens": [
     "onboard-draft",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
@@ -1445,7 +1463,6 @@
    "field": "changed_by",
    "consumed_by_screens": [
     "onboard-draft",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
@@ -1507,7 +1524,6 @@
    "entity": "measures",
    "field": "hypothesis_id",
    "consumed_by_screens": [
-    "tasks",
     "hypotheses"
    ],
    "internal": false,
@@ -1517,7 +1533,6 @@
    "entity": "measures",
    "field": "statement",
    "consumed_by_screens": [
-    "tasks",
     "hypotheses"
    ],
    "internal": false,
@@ -1527,7 +1542,6 @@
    "entity": "measures",
    "field": "expected_effect",
    "consumed_by_screens": [
-    "tasks",
     "hypotheses"
    ],
    "internal": false,
@@ -1633,6 +1647,21 @@
    "reason": null
   },
   {
+   "entity": "ledger_definitions",
+   "field": "summary",
+   "consumed_by_screens": [
+    "onboard-draft",
+    "onboard-golive",
+    "records",
+    "ledger-def",
+    "company-model",
+    "export",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
    "entity": "ledger_fields",
    "field": "<common>",
    "consumed_by_screens": [],
@@ -1644,6 +1673,8 @@
    "field": "definition_id",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1655,6 +1686,8 @@
    "field": "key",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1666,6 +1699,8 @@
    "field": "label",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1677,6 +1712,8 @@
    "field": "data_type_id",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1688,6 +1725,8 @@
    "field": "required",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1699,6 +1738,34 @@
    "field": "options_master_id",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
+    "ledger-def",
+    "company-model"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_fields",
+   "field": "options",
+   "consumed_by_screens": [
+    "onboard-draft",
+    "records",
+    "record-detail",
+    "ledger-def",
+    "company-model"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_fields",
+   "field": "role_id",
+   "consumed_by_screens": [
+    "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1710,6 +1777,8 @@
    "field": "order_no",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1721,6 +1790,8 @@
    "field": "is_filterable",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
@@ -1732,11 +1803,363 @@
    "field": "is_sortable",
    "consumed_by_screens": [
     "onboard-draft",
+    "records",
+    "record-detail",
     "ledger-def",
     "company-model"
    ],
    "internal": false,
    "reason": null
+  },
+  {
+   "entity": "ledger_field_types",
+   "field": "key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_types",
+   "field": "label",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_types",
+   "field": "has_options",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_types",
+   "field": "position",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_roles",
+   "field": "key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_roles",
+   "field": "label",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_roles",
+   "field": "type_key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_roles",
+   "field": "position",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_limits",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の数の上限の表（全体の既定と会社の行）。書くのは運営だけ。口 listLedgerDefs の meta.limits として出る"
+  },
+  {
+   "entity": "ledger_limits",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の数の上限の表（全体の既定と会社の行）。書くのは運営だけ。口 listLedgerDefs の meta.limits として出る"
+  },
+  {
+   "entity": "ledger_limits",
+   "field": "key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の数の上限の表（全体の既定と会社の行）。書くのは運営だけ。口 listLedgerDefs の meta.limits として出る"
+  },
+  {
+   "entity": "ledger_limits",
+   "field": "value",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の数の上限の表（全体の既定と会社の行）。書くのは運営だけ。口 listLedgerDefs の meta.limits として出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "definition_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "field_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "member_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "status_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "total",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "filled",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "finished_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "deleted_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "member_id",
+   "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
+    "ops-skills",
+    "ticket-repeat",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "distribution_id",
+   "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
+    "ops-skills",
+    "ticket-repeat",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "in_use",
+   "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
+    "ops-skills",
+    "ticket-repeat",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "created_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "updated_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "member_id",
+   "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
+    "ops-skills",
+    "ticket-repeat",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "distribution_id",
+   "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
+    "ops-skills",
+    "ticket-repeat",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "ticket_id",
+   "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
+    "ops-skills",
+    "ticket-repeat",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "note",
+   "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
+    "ops-skills",
+    "ticket-repeat",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "used_at",
+   "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
+    "ops-skills",
+    "ticket-repeat",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "created_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
   },
   {
    "entity": "ledger_stages",
@@ -1774,6 +2197,32 @@
   {
    "entity": "ledger_stages",
    "field": "label",
+   "consumed_by_screens": [
+    "onboard-draft",
+    "records",
+    "record-detail",
+    "ledger-def",
+    "company-model"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_stages",
+   "field": "color_key",
+   "consumed_by_screens": [
+    "onboard-draft",
+    "records",
+    "record-detail",
+    "ledger-def",
+    "company-model"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_stages",
+   "field": "is_done",
    "consumed_by_screens": [
     "onboard-draft",
     "records",
@@ -1878,6 +2327,18 @@
    "reason": null
   },
   {
+   "entity": "ledger_views",
+   "field": "order_no",
+   "consumed_by_screens": [
+    "records",
+    "ledger-def",
+    "export",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
    "entity": "ledger_records",
    "field": "<scoped>",
    "consumed_by_screens": [],
@@ -1891,6 +2352,8 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -1903,6 +2366,8 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -1915,6 +2380,8 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -1927,6 +2394,8 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -1939,6 +2408,8 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -1951,6 +2422,8 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -1963,6 +2436,8 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -1975,10 +2450,334 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
    "reason": null
+  },
+  {
+   "entity": "ledger_records",
+   "field": "title",
+   "consumed_by_screens": [
+    "records",
+    "record-detail",
+    "hypotheses",
+    "ledger-def",
+    "company-model",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_records",
+   "field": "seq_no",
+   "consumed_by_screens": [
+    "records",
+    "record-detail",
+    "hypotheses",
+    "ledger-def",
+    "company-model",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_records",
+   "field": "body",
+   "consumed_by_screens": [
+    "records",
+    "record-detail",
+    "hypotheses",
+    "ledger-def",
+    "company-model",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_records",
+   "field": "stage_entered_at",
+   "consumed_by_screens": [
+    "records",
+    "record-detail",
+    "hypotheses",
+    "ledger-def",
+    "company-model",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_records",
+   "field": "version",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "record_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "ticket_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "kind",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "created_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "updated_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_tickets",
+   "field": "deleted_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件に付けたチケット（子チケット・つながり）。書くのは app の関数（K-2019）だけ。1 件の答えの tickets として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "record_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "guest_group_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "field_ids",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "shared_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "created_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "updated_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_record_guest_shares",
+   "field": "deleted_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の 1 件を渡した取引先のグループと、見せる項目。書くのは app の関数（K-2019）だけ。1 件の答えの shares として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "definition_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "record_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "kind",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "state",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "member_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "job_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "input",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "result",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "ticket_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "created_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "updated_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
+  },
+  {
+   "entity": "ledger_ai_tasks",
+   "field": "deleted_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "自分のAI の仕事の行（取り込みの下書き・止まっている件の案）。書くのは app の関数（K-2019）だけ。口 getLedgerImportDraft の答えと、一覧の meta.advice・1 件の advice として出る"
   },
   {
    "entity": "duties",
@@ -2445,7 +3244,7 @@
    "entity": "memory_digests",
    "field": "member_id",
    "consumed_by_screens": [
-    "today"
+    "tasks"
    ],
    "internal": false,
    "reason": null
@@ -2454,7 +3253,7 @@
    "entity": "memory_digests",
    "field": "from_on",
    "consumed_by_screens": [
-    "today"
+    "tasks"
    ],
    "internal": false,
    "reason": null
@@ -2463,7 +3262,7 @@
    "entity": "memory_digests",
    "field": "to_on",
    "consumed_by_screens": [
-    "today"
+    "tasks"
    ],
    "internal": false,
    "reason": null
@@ -2472,7 +3271,7 @@
    "entity": "memory_digests",
    "field": "conversation_count",
    "consumed_by_screens": [
-    "today"
+    "tasks"
    ],
    "internal": false,
    "reason": null
@@ -2481,7 +3280,7 @@
    "entity": "memory_digests",
    "field": "state_id",
    "consumed_by_screens": [
-    "today"
+    "tasks"
    ],
    "internal": false,
    "reason": null
@@ -2490,7 +3289,7 @@
    "entity": "memory_digests",
    "field": "result",
    "consumed_by_screens": [
-    "today"
+    "tasks"
    ],
    "internal": false,
    "reason": null
@@ -2499,7 +3298,7 @@
    "entity": "memory_digests",
    "field": "bridge_job_id",
    "consumed_by_screens": [
-    "today"
+    "tasks"
    ],
    "internal": false,
    "reason": null
@@ -2508,7 +3307,7 @@
    "entity": "memory_digests",
    "field": "started_at",
    "consumed_by_screens": [
-    "today"
+    "tasks"
    ],
    "internal": false,
    "reason": null
@@ -2517,7 +3316,7 @@
    "entity": "memory_digests",
    "field": "finished_at",
    "consumed_by_screens": [
-    "today"
+    "tasks"
    ],
    "internal": false,
    "reason": null
@@ -2878,7 +3677,6 @@
    "entity": "daily_plans",
    "field": "member_id",
    "consumed_by_screens": [
-    "today",
     "tasks"
    ],
    "internal": false,
@@ -2888,7 +3686,6 @@
    "entity": "daily_plans",
    "field": "plan_date",
    "consumed_by_screens": [
-    "today",
     "tasks"
    ],
    "internal": false,
@@ -2898,7 +3695,6 @@
    "entity": "daily_plans",
    "field": "capacity_minutes",
    "consumed_by_screens": [
-    "today",
     "tasks"
    ],
    "internal": false,
@@ -2908,7 +3704,6 @@
    "entity": "daily_plans",
    "field": "committed_at",
    "consumed_by_screens": [
-    "today",
     "tasks"
    ],
    "internal": false,
@@ -2918,7 +3713,6 @@
    "entity": "daily_plans",
    "field": "closed_at",
    "consumed_by_screens": [
-    "today",
     "tasks"
    ],
    "internal": false,
@@ -2928,7 +3722,6 @@
    "entity": "daily_plans",
    "field": "carry_over",
    "consumed_by_screens": [
-    "today",
     "tasks"
    ],
    "internal": false,
@@ -3120,6 +3913,7 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
+    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3135,6 +3929,7 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
+    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3150,6 +3945,7 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
+    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3165,6 +3961,7 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
+    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3180,6 +3977,7 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
+    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3195,6 +3993,7 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
+    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3219,6 +4018,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3227,7 +4027,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3240,6 +4041,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3248,7 +4050,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3261,6 +4064,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3269,7 +4073,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3282,6 +4087,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3290,7 +4096,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3303,6 +4110,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3311,7 +4119,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3324,6 +4133,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3332,7 +4142,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3345,6 +4156,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3353,7 +4165,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3366,6 +4179,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3374,7 +4188,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3387,6 +4202,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3395,7 +4211,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3408,6 +4225,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3416,7 +4234,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3429,6 +4248,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3437,7 +4257,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3450,6 +4271,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3458,7 +4280,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3471,6 +4294,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3479,7 +4303,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3492,6 +4317,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3500,7 +4326,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3513,6 +4340,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3521,7 +4349,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3534,6 +4363,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3542,7 +4372,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3555,6 +4386,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3563,7 +4395,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3576,6 +4409,7 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -3584,7 +4418,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "internal": false,
    "reason": null
@@ -3669,7 +4504,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3682,7 +4518,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3695,7 +4532,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3708,7 +4546,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3721,7 +4560,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3734,7 +4574,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3747,7 +4588,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3760,7 +4602,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3780,7 +4623,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3793,7 +4637,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -4413,8 +5258,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4431,8 +5276,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4449,8 +5294,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4467,8 +5312,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4485,8 +5330,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4503,8 +5348,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4521,8 +5366,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4539,8 +5384,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4557,8 +5402,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4575,8 +5420,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4593,8 +5438,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4611,8 +5456,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4629,8 +5474,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4647,8 +5492,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4665,8 +5510,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4683,8 +5528,8 @@
    "consumed_by_screens": [
     "onboard-interview",
     "bridge-setup",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -4708,9 +5553,7 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -4722,9 +5565,7 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -4743,9 +5584,7 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -4757,9 +5596,7 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -4771,9 +5608,7 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -4785,9 +5620,7 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -4799,9 +5632,7 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -4813,9 +5644,7 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -4827,9 +5656,7 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -4841,9 +5668,7 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
-    "record-detail",
     "tickets"
    ],
    "internal": false,
@@ -4947,9 +5772,12 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -4959,8 +5787,10 @@
     "account-close",
     "ops-home",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -4968,7 +5798,10 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -4984,9 +5817,12 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -4996,8 +5832,10 @@
     "account-close",
     "ops-home",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5005,7 +5843,10 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5021,9 +5862,12 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5033,8 +5877,10 @@
     "account-close",
     "ops-home",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5042,7 +5888,10 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5058,9 +5907,12 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5070,8 +5922,10 @@
     "account-close",
     "ops-home",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5079,7 +5933,10 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5095,9 +5952,12 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5107,8 +5967,10 @@
     "account-close",
     "ops-home",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5116,7 +5978,10 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5132,9 +5997,12 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5144,8 +6012,10 @@
     "account-close",
     "ops-home",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5153,7 +6023,10 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5169,9 +6042,12 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5181,8 +6057,10 @@
     "account-close",
     "ops-home",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5190,7 +6068,10 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5206,9 +6087,12 @@
     "credentials",
     "onboard-testrun",
     "approvals",
+    "tasks",
     "clone-chat",
+    "records",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5218,8 +6102,10 @@
     "account-close",
     "ops-home",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5227,7 +6113,10 @@
     "tickets",
     "masters",
     "layers",
+    "knowledge",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5278,7 +6167,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -5286,7 +6174,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -5305,7 +6192,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -5313,7 +6199,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -5332,7 +6217,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -5340,7 +6224,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -5394,7 +6277,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -5403,7 +6285,6 @@
     "account",
     "company-settings",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers"
@@ -5421,7 +6302,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -5430,7 +6310,6 @@
     "account",
     "company-settings",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers"
@@ -5455,7 +6334,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -5464,7 +6342,6 @@
     "account",
     "company-settings",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers"
@@ -5482,7 +6359,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -5491,7 +6367,6 @@
     "account",
     "company-settings",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers"
@@ -5509,7 +6384,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -5518,7 +6392,6 @@
     "account",
     "company-settings",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "tickets",
     "layers"
@@ -5623,7 +6496,6 @@
    "field": "event_id",
    "consumed_by_screens": [
     "ai-staff-detail",
-    "account-close",
     "member-detail"
    ],
    "internal": false,
@@ -5634,7 +6506,6 @@
    "field": "object_kind",
    "consumed_by_screens": [
     "ai-staff-detail",
-    "account-close",
     "member-detail"
    ],
    "internal": false,
@@ -5645,7 +6516,6 @@
    "field": "disposition_id",
    "consumed_by_screens": [
     "ai-staff-detail",
-    "account-close",
     "member-detail"
    ],
    "internal": false,
@@ -5656,7 +6526,6 @@
    "field": "target_ref",
    "consumed_by_screens": [
     "ai-staff-detail",
-    "account-close",
     "member-detail"
    ],
    "internal": false,
@@ -5667,7 +6536,6 @@
    "field": "decided_by",
    "consumed_by_screens": [
     "ai-staff-detail",
-    "account-close",
     "member-detail"
    ],
    "internal": false,
@@ -5678,7 +6546,6 @@
    "field": "done_at",
    "consumed_by_screens": [
     "ai-staff-detail",
-    "account-close",
     "member-detail"
    ],
    "internal": false,
@@ -5702,6 +6569,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5714,6 +6582,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -5730,6 +6599,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5742,6 +6612,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -5758,6 +6629,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5770,6 +6642,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -5786,6 +6659,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5798,6 +6672,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -5814,6 +6689,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5826,6 +6702,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -5842,6 +6719,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5854,6 +6732,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -5870,6 +6749,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5882,6 +6762,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -5898,6 +6779,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5910,6 +6792,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -5926,6 +6809,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5938,6 +6822,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -5954,6 +6839,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5966,6 +6852,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -5982,6 +6869,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -5994,6 +6882,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6010,6 +6899,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -6022,6 +6912,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6038,6 +6929,7 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
+    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
@@ -6050,6 +6942,7 @@
     "ops-tenant",
     "member-detail",
     "tickets",
+    "knowledge",
     "ops-team"
    ],
    "internal": false,
@@ -6170,7 +7063,6 @@
    "field": "issued_at",
    "consumed_by_screens": [
     "ai-staff-detail",
-    "account-close",
     "member-detail"
    ],
    "internal": false,
@@ -6188,7 +7080,6 @@
    "field": "sent_to",
    "consumed_by_screens": [
     "ai-staff-detail",
-    "account-close",
     "member-detail"
    ],
    "internal": false,
@@ -6212,8 +7103,13 @@
    "entity": "distributions",
    "field": "kind_id",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6222,8 +7118,13 @@
    "entity": "distributions",
    "field": "key",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6232,8 +7133,13 @@
    "entity": "distributions",
    "field": "name",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6242,8 +7148,13 @@
    "entity": "distributions",
    "field": "current_version",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6252,8 +7163,13 @@
    "entity": "distributions",
    "field": "plan_ids",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6262,8 +7178,13 @@
    "entity": "distributions",
    "field": "is_locked",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6321,8 +7242,13 @@
    "entity": "tenant_distributions",
    "field": "distribution_id",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6331,8 +7257,13 @@
    "entity": "tenant_distributions",
    "field": "version_in_use",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6341,8 +7272,13 @@
    "entity": "tenant_distributions",
    "field": "enabled",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6351,8 +7287,13 @@
    "entity": "tenant_distributions",
    "field": "override",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6361,8 +7302,13 @@
    "entity": "tenant_distributions",
    "field": "disabled_by",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6371,8 +7317,13 @@
    "entity": "tenant_distributions",
    "field": "offered_version",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6381,8 +7332,13 @@
    "entity": "tenant_distributions",
    "field": "offered_at",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6391,8 +7347,13 @@
    "entity": "tenant_distributions",
    "field": "chosen",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6401,8 +7362,13 @@
    "entity": "tenant_distributions",
    "field": "chosen_at",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6411,8 +7377,13 @@
    "entity": "tenant_distributions",
    "field": "chosen_by",
    "consumed_by_screens": [
+    "goals",
+    "company-model",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "ticket-repeat",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6681,9 +7652,12 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6708,9 +7682,12 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6735,9 +7712,12 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6762,9 +7742,12 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6789,9 +7772,12 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6816,9 +7802,12 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6843,9 +7832,12 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6870,9 +7862,12 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
+    "ops-disclosure",
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -7233,12 +8228,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7251,12 +8246,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7269,12 +8264,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7287,12 +8282,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7305,12 +8300,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7323,12 +8318,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7341,12 +8336,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7592,6 +8587,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7600,10 +8596,12 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7618,6 +8616,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7626,10 +8625,12 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7644,6 +8645,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7652,10 +8654,12 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7670,6 +8674,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7678,10 +8683,12 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7703,6 +8710,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7711,10 +8719,12 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7729,6 +8739,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7737,10 +8748,12 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7755,6 +8768,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7763,10 +8777,12 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7781,6 +8797,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7789,10 +8806,12 @@
     "inquiry",
     "ops-billing",
     "ops-tenant",
+    "ops-audit",
     "member-detail",
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7814,10 +8833,13 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -7831,10 +8853,13 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -7848,10 +8873,13 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -7865,10 +8893,13 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -7882,10 +8913,13 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -7968,6 +9002,20 @@
    "reason": "マスタ。label は各画面の札・選択肢として出る"
   },
   {
+   "entity": "plan_versions",
+   "field": "quotas",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "plan_versions",
+   "field": "notify_percent",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
    "entity": "subscriptions",
    "field": "<common>",
    "consumed_by_screens": [],
@@ -7983,10 +9031,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8000,10 +9050,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8017,10 +9069,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8034,10 +9088,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8051,10 +9107,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8068,10 +9126,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8085,10 +9145,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8102,10 +9164,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8119,10 +9183,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8143,10 +9209,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8160,10 +9228,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8177,10 +9247,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8194,10 +9266,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8211,10 +9285,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8228,10 +9304,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8245,10 +9323,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8262,10 +9342,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8279,10 +9361,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8303,10 +9387,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8320,10 +9406,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8337,10 +9425,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8354,10 +9444,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8378,10 +9470,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8408,6 +9502,84 @@
    "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
   },
   {
+   "entity": "ops_llm_limits",
+   "field": "<common>",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "ops_llm_limits",
+   "field": "target_tenant_id",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ai-staff",
+    "ops-home",
+    "ops-catalog",
+    "company-settings",
+    "llm-routes",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ops_llm_limits",
+   "field": "plan_id",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ai-staff",
+    "ops-home",
+    "ops-catalog",
+    "company-settings",
+    "llm-routes",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ops_llm_limits",
+   "field": "limit_man",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ai-staff",
+    "ops-home",
+    "ops-catalog",
+    "company-settings",
+    "llm-routes",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ops_llm_limits",
+   "field": "updated_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "ops_llm_limits",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
    "entity": "mcp_group_uses",
    "field": "<common>",
    "consumed_by_screens": [],
@@ -8423,10 +9595,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8440,10 +9614,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8457,10 +9633,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8474,10 +9652,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8491,10 +9671,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -9421,8 +10603,7 @@
    "entity": "export_jobs",
    "field": "requested_by",
    "consumed_by_screens": [
-    "export",
-    "account-close"
+    "export"
    ],
    "internal": false,
    "reason": null
@@ -9431,8 +10612,7 @@
    "entity": "export_jobs",
    "field": "kind_id",
    "consumed_by_screens": [
-    "export",
-    "account-close"
+    "export"
    ],
    "internal": false,
    "reason": null
@@ -9448,8 +10628,7 @@
    "entity": "export_jobs",
    "field": "status_id",
    "consumed_by_screens": [
-    "export",
-    "account-close"
+    "export"
    ],
    "internal": false,
    "reason": null
@@ -9458,8 +10637,7 @@
    "entity": "export_jobs",
    "field": "expires_at",
    "consumed_by_screens": [
-    "export",
-    "account-close"
+    "export"
    ],
    "internal": false,
    "reason": null
@@ -9468,8 +10646,7 @@
    "entity": "export_jobs",
    "field": "downloaded_at",
    "consumed_by_screens": [
-    "export",
-    "account-close"
+    "export"
    ],
    "internal": false,
    "reason": null
@@ -9487,13 +10664,13 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -9505,13 +10682,13 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -9530,13 +10707,13 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -9548,13 +10725,13 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -9566,13 +10743,13 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -9584,13 +10761,13 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -9602,13 +10779,13 @@
    "consumed_by_screens": [
     "bridge-setup",
     "clone-chat",
-    "record-detail",
     "ops-support",
     "account",
     "company-settings",
     "import",
     "inquiry",
     "tickets",
+    "knowledge",
     "portal"
    ],
    "internal": false,
@@ -10124,6 +11301,254 @@
    "reason": null
   },
   {
+   "entity": "llm_routes",
+   "field": "overage_ack_period",
+   "consumed_by_screens": [
+    "llm-routes",
+    "ops-llm"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "label",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "note",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "offline_label",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "offline_note",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "use_default",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "use_offline",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "is_default_pick",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "is_offline_pick",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "member_side",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "needs_ops_allow",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "sort",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "enabled",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_route_kinds",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_providers",
+   "field": "key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_providers",
+   "field": "label",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_providers",
+   "field": "verify_url",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_providers",
+   "field": "verify_header",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_providers",
+   "field": "verify_prefix",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_providers",
+   "field": "verify_extra",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_providers",
+   "field": "sort",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_providers",
+   "field": "enabled",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_providers",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_providers",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "llm_keys",
+   "field": "<common>",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "会社の API キーの行（金庫の参照・状態・預けた人）。会社の人は表を読めず書けず、app の関数（K-2024）だけが触る。画面には提供者ごとの状態（有効・未登録・無効）として出る"
+  },
+  {
+   "entity": "llm_keys",
+   "field": "provider_key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "会社の API キーの行（金庫の参照・状態・預けた人）。会社の人は表を読めず書けず、app の関数（K-2024）だけが触る。画面には提供者ごとの状態（有効・未登録・無効）として出る"
+  },
+  {
+   "entity": "llm_keys",
+   "field": "vault_ref",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "会社の API キーの行（金庫の参照・状態・預けた人）。会社の人は表を読めず書けず、app の関数（K-2024）だけが触る。画面には提供者ごとの状態（有効・未登録・無効）として出る"
+  },
+  {
+   "entity": "llm_keys",
+   "field": "state",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "会社の API キーの行（金庫の参照・状態・預けた人）。会社の人は表を読めず書けず、app の関数（K-2024）だけが触る。画面には提供者ごとの状態（有効・未登録・無効）として出る"
+  },
+  {
+   "entity": "llm_keys",
+   "field": "deposited_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "会社の API キーの行（金庫の参照・状態・預けた人）。会社の人は表を読めず書けず、app の関数（K-2024）だけが触る。画面には提供者ごとの状態（有効・未登録・無効）として出る"
+  },
+  {
+   "entity": "llm_keys",
+   "field": "deposited_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "会社の API キーの行（金庫の参照・状態・預けた人）。会社の人は表を読めず書けず、app の関数（K-2024）だけが触る。画面には提供者ごとの状態（有効・未登録・無効）として出る"
+  },
+  {
+   "entity": "llm_keys",
+   "field": "checked_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "会社の API キーの行（金庫の参照・状態・預けた人）。会社の人は表を読めず書けず、app の関数（K-2024）だけが触る。画面には提供者ごとの状態（有効・未登録・無効）として出る"
+  },
+  {
+   "entity": "llm_keys",
+   "field": "invalid_ack_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "会社の API キーの行（金庫の参照・状態・預けた人）。会社の人は表を読めず書けず、app の関数（K-2024）だけが触る。画面には提供者ごとの状態（有効・未登録・無効）として出る"
+  },
+  {
+   "entity": "llm_keys",
+   "field": "revoked_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "会社の API キーの行（金庫の参照・状態・預けた人）。会社の人は表を読めず書けず、app の関数（K-2024）だけが触る。画面には提供者ごとの状態（有効・未登録・無効）として出る"
+  },
+  {
    "entity": "llm_capabilities",
    "field": "key",
    "consumed_by_screens": [],
@@ -10169,6 +11594,17 @@
    "entity": "push_devices",
    "field": "member_id",
    "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "install_id",
+   "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10178,6 +11614,57 @@
    "entity": "push_devices",
    "field": "platform_id",
    "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "device_label",
+   "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "app_version_name",
+   "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "permission",
+   "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "permission_at",
+   "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "asked_at",
+   "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10187,6 +11674,7 @@
    "entity": "push_devices",
    "field": "token_ref",
    "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10196,6 +11684,7 @@
    "entity": "push_devices",
    "field": "app_version",
    "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10205,6 +11694,7 @@
    "entity": "push_devices",
    "field": "last_seen_at",
    "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10214,6 +11704,7 @@
    "entity": "push_devices",
    "field": "revoked_at",
    "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10224,148 +11715,161 @@
    "field": "<common>",
    "consumed_by_screens": [],
    "internal": true,
-   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "version",
    "consumed_by_screens": [],
    "internal": true,
-   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
+  },
+  {
+   "entity": "disclosure_versions",
+   "field": "summary",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
+  },
+  {
+   "entity": "disclosure_versions",
+   "field": "content",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "generated_at",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "content_hash",
    "consumed_by_screens": [],
    "internal": true,
-   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
+  },
+  {
+   "entity": "disclosure_versions",
+   "field": "released_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
+  },
+  {
+   "entity": "disclosure_versions",
+   "field": "reverted_from",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "pdf_ref",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "dpa_ref",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "released_by",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "disclosure_versions",
    "field": "notice_id",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "開示資料の版。運営の口（getOpsDisclosure ほか）が関数の組んだ形で返し、中身 content は返さない（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "<common>",
    "consumed_by_screens": [],
    "internal": true,
-   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "name",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
+  },
+  {
+   "entity": "subprocessors",
+   "field": "name_key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "purpose",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "region",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "data_kinds",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "effective_from",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "announced_at",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
   },
   {
    "entity": "subprocessors",
    "field": "retired_at",
-   "consumed_by_screens": [
-    "disclosure",
-    "ops-disclosure"
-   ],
-   "internal": false,
-   "reason": null
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "サブプロセッサ。運営の口が関数の組んだ形で返す（K-2026）"
+  },
+  {
+   "entity": "disclosure_settings",
+   "field": "<common>",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "何日前に知らせるか。運営の口が数だけ返す（K-2026）"
+  },
+  {
+   "entity": "disclosure_settings",
+   "field": "notice_days",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "何日前に知らせるか。運営の口が数だけ返す（K-2026）"
   },
   {
    "entity": "tickets",
@@ -10380,8 +11884,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10389,6 +11896,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10400,8 +11909,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10409,6 +11921,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10420,8 +11934,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10429,6 +11946,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10440,8 +11959,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10449,6 +11971,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10460,8 +11984,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10469,6 +11996,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10480,8 +12009,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10489,6 +12021,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10500,8 +12034,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10509,6 +12046,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10520,8 +12059,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10529,6 +12071,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10540,8 +12084,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10549,6 +12096,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10560,8 +12109,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10569,6 +12121,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10580,8 +12134,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10589,6 +12146,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10600,8 +12159,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10609,6 +12171,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10620,8 +12184,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10629,6 +12196,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10640,8 +12209,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10649,6 +12221,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10660,8 +12234,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10669,6 +12246,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10680,8 +12259,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10689,6 +12271,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10700,8 +12284,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10709,6 +12296,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10720,8 +12309,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10729,6 +12321,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10740,8 +12334,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10749,6 +12346,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10760,8 +12359,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10769,6 +12371,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10780,8 +12384,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10789,6 +12396,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10800,8 +12409,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10809,6 +12421,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10820,8 +12434,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10829,6 +12446,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10847,8 +12466,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10856,6 +12478,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -10867,8 +12491,11 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "records",
+    "record-detail",
     "audit",
     "account",
     "ops-tenant",
@@ -10876,6 +12503,8 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11162,6 +12791,7 @@
    "entity": "ticket_stages",
    "field": "key",
    "consumed_by_screens": [
+    "tasks",
     "tickets",
     "masters"
    ],
@@ -11172,6 +12802,7 @@
    "entity": "ticket_stages",
    "field": "name",
    "consumed_by_screens": [
+    "tasks",
     "tickets",
     "masters"
    ],
@@ -11182,6 +12813,7 @@
    "entity": "ticket_stages",
    "field": "color_key",
    "consumed_by_screens": [
+    "tasks",
     "tickets",
     "masters"
    ],
@@ -11192,6 +12824,7 @@
    "entity": "ticket_stages",
    "field": "position",
    "consumed_by_screens": [
+    "tasks",
     "tickets",
     "masters"
    ],
@@ -11202,6 +12835,7 @@
    "entity": "ticket_stages",
    "field": "is_fixed",
    "consumed_by_screens": [
+    "tasks",
     "tickets",
     "masters"
    ],
@@ -11403,11 +13037,15 @@
    "field": "ticket_id",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11418,11 +13056,15 @@
    "field": "value_id",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -12301,6 +13943,7 @@
    "entity": "knowledge_pages",
    "field": "is_personal",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12311,6 +13954,7 @@
    "entity": "knowledge_pages",
    "field": "parent_page_id",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12321,6 +13965,7 @@
    "entity": "knowledge_pages",
    "field": "title",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12331,6 +13976,7 @@
    "entity": "knowledge_pages",
    "field": "summary",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12341,6 +13987,7 @@
    "entity": "knowledge_pages",
    "field": "is_must",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12351,6 +13998,7 @@
    "entity": "knowledge_pages",
    "field": "copied_from_page_id",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12361,6 +14009,7 @@
    "entity": "knowledge_pages",
    "field": "folder_id",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12371,6 +14020,7 @@
    "entity": "knowledge_pages",
    "field": "position",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12381,6 +14031,7 @@
    "entity": "knowledge_pages",
    "field": "owner_member_id",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12391,6 +14042,7 @@
    "entity": "knowledge_pages",
    "field": "state",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12401,6 +14053,7 @@
    "entity": "knowledge_pages",
    "field": "verify_interval_days",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12411,6 +14064,7 @@
    "entity": "knowledge_pages",
    "field": "verified_at",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12421,6 +14075,7 @@
    "entity": "knowledge_pages",
    "field": "verify_due_on",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12431,6 +14086,7 @@
    "entity": "knowledge_pages",
    "field": "topics",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12441,6 +14097,7 @@
    "entity": "knowledge_pages",
    "field": "current_version",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12451,6 +14108,7 @@
    "entity": "knowledge_pages",
    "field": "form",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12461,6 +14119,7 @@
    "entity": "knowledge_pages",
    "field": "archived_at",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12471,6 +14130,7 @@
    "entity": "knowledge_pages",
    "field": "archived_to_page_id",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -12964,6 +14624,146 @@
    "reason": null
   },
   {
+   "entity": "knowledge_uploads",
+   "field": "<common>",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "member_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "scope_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "is_personal",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "folder_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "name",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "mime",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "size",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "token_hash",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "expires_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "upload_ref",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "attachment_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "page_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "page_title",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "job_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_uploads",
+   "field": "state",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "アップロードした 1 つ（1 回だけの印の hash・できた下書き・PC の仕事・読んだ状態）。書くのは app の関数（K-2034）だけ。ページの答えの upload として出る"
+  },
+  {
+   "entity": "knowledge_upload_settings",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・同時の数・断る拡張子の表（全体の既定と会社の行）。口 getKnowledgeUploadRules の答えとして出る"
+  },
+  {
+   "entity": "knowledge_upload_settings",
+   "field": "max_bytes",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・同時の数・断る拡張子の表（全体の既定と会社の行）。口 getKnowledgeUploadRules の答えとして出る"
+  },
+  {
+   "entity": "knowledge_upload_settings",
+   "field": "max_files",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・同時の数・断る拡張子の表（全体の既定と会社の行）。口 getKnowledgeUploadRules の答えとして出る"
+  },
+  {
+   "entity": "knowledge_upload_settings",
+   "field": "blocked_extensions",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・同時の数・断る拡張子の表（全体の既定と会社の行）。口 getKnowledgeUploadRules の答えとして出る"
+  },
+  {
    "entity": "clients",
    "field": "<common>",
    "consumed_by_screens": [],
@@ -13402,6 +15202,7 @@
     "verify-email",
     "invite-accept",
     "login",
+    "company-model",
     "members",
     "account",
     "ops-tenant",
@@ -13418,6 +15219,7 @@
     "verify-email",
     "invite-accept",
     "login",
+    "company-model",
     "members",
     "account",
     "ops-tenant",
@@ -13434,6 +15236,7 @@
     "verify-email",
     "invite-accept",
     "login",
+    "company-model",
     "members",
     "account",
     "ops-tenant",
@@ -13450,6 +15253,7 @@
     "verify-email",
     "invite-accept",
     "login",
+    "company-model",
     "members",
     "account",
     "ops-tenant",
@@ -13466,6 +15270,7 @@
     "verify-email",
     "invite-accept",
     "login",
+    "company-model",
     "members",
     "account",
     "ops-tenant",
@@ -13699,11 +15504,15 @@
    "field": "from_ticket_id",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13714,11 +15523,15 @@
    "field": "to_ticket_id",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13729,11 +15542,15 @@
    "field": "kind",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13750,6 +15567,7 @@
    "entity": "guest_groups",
    "field": "name",
    "consumed_by_screens": [
+    "record-detail",
     "members",
     "tickets",
     "requests",
@@ -13762,6 +15580,7 @@
    "entity": "guest_groups",
    "field": "name_key",
    "consumed_by_screens": [
+    "record-detail",
     "members",
     "tickets",
     "requests",
@@ -13774,6 +15593,7 @@
    "entity": "guest_groups",
    "field": "request_scope_id",
    "consumed_by_screens": [
+    "record-detail",
     "members",
     "tickets",
     "requests",
@@ -13854,11 +15674,15 @@
    "field": "ticket_id",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13869,11 +15693,15 @@
    "field": "kind",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13884,11 +15712,15 @@
    "field": "from_member_id",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13899,11 +15731,15 @@
    "field": "to_member_id",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13914,11 +15750,15 @@
    "field": "to_scope_id",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13929,11 +15769,15 @@
    "field": "reason",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13944,11 +15788,15 @@
    "field": "ask",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13959,11 +15807,15 @@
    "field": "reply_due",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13974,11 +15826,15 @@
    "field": "switch",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -13989,11 +15845,15 @@
    "field": "state",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14004,11 +15864,15 @@
    "field": "decline_reason",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14019,11 +15883,15 @@
    "field": "decided_at",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14034,11 +15902,15 @@
    "field": "notify_managers",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14049,11 +15921,15 @@
    "field": "reminded_at",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14064,11 +15940,15 @@
    "field": "overdue_notified_at",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14079,11 +15959,15 @@
    "field": "switch_applied",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14094,11 +15978,15 @@
    "field": "answered_by",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14116,11 +16004,15 @@
    "field": "member_id",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14131,11 +16023,15 @@
    "field": "name",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14146,11 +16042,15 @@
    "field": "share",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14168,11 +16068,15 @@
    "field": "filters",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14183,11 +16087,15 @@
    "field": "columns",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14198,11 +16106,15 @@
    "field": "density",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14220,11 +16132,15 @@
    "field": "uploaded_by",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14242,11 +16158,15 @@
    "field": "source",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14257,11 +16177,15 @@
    "field": "mapping",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14272,11 +16196,15 @@
    "field": "rows",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14287,11 +16215,15 @@
    "field": "errors",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14302,11 +16234,15 @@
    "field": "state",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14317,11 +16253,15 @@
    "field": "committed_at",
    "consumed_by_screens": [
     "approvals",
+    "tasks",
     "clone-chat",
     "ai-activity",
+    "record-detail",
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14340,10 +16280,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14354,10 +16295,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14368,10 +16310,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14382,10 +16325,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14396,10 +16340,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14410,10 +16355,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14424,10 +16370,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14438,10 +16385,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14452,10 +16400,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14466,10 +16415,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14480,10 +16430,11 @@
    "consumed_by_screens": [
     "onboard-interview",
     "onboard-draft",
-    "today",
     "clone-thread",
+    "tasks",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -14628,10 +16579,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14645,10 +16598,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14662,10 +16617,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14679,10 +16636,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14696,10 +16655,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14713,10 +16674,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14730,10 +16693,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14747,10 +16712,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14764,10 +16731,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14781,10 +16750,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14798,10 +16769,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14815,10 +16788,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14832,10 +16807,12 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
+    "llm-routes",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14857,7 +16834,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -14865,7 +16841,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -14891,7 +16866,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -14899,7 +16873,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -14918,7 +16891,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -14926,7 +16898,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -14945,7 +16916,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -14953,7 +16923,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",
@@ -14972,7 +16941,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "tasks",
     "goal-allocation",
     "company-model",
     "audit",
@@ -14980,7 +16948,6 @@
     "account-close",
     "account",
     "ops-tenant",
-    "ops-audit",
     "member-detail",
     "layers",
     "rules",

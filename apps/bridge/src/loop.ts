@@ -12,7 +12,10 @@ import { aiEntries, joinResponse, sessionFile, sizeOf } from "./transcript";
 import type { Answer, Finish, Guard, Job } from "./runner";
 import { runJob, stopRunning } from "./provider";
 import { runLoginCheck } from "./login-check";
+import { runKnowledgeFile } from "./knowledge-file";
+import { runLedgerAi } from "./ledger-ai";
 import { runRequestDraft } from "./request-draft";
+import { isTaskNote, runTaskNote } from "./task-note";
 import { label, phaseText, type Entry } from "./stream";
 import { BRIDGE_UA } from "./pairing";
 import { FINISH_TRIES, PROBE_WAIT_MS, probeSlot, retryMs, sendProbeResult, type Verify } from "./probe";
@@ -31,7 +34,7 @@ const CONTROL_POLL_MS = 1_500;
 const PARTIAL_MS = 400;
 /** Kaname と話す約束の版。問い合わせの答え・止めずに直す・禁止の関門など、やりとりの形を変えたら上げる。
  *  API はこれより古い Bridge に仕事を渡さない（古い版が答えを落としていた・2026-09-28） */
-export const BRIDGE_PROTOCOL = 6; // 6：1 往復の確かめ（probe）に答えられる（K-1511）
+export const BRIDGE_PROTOCOL = 7; // 6：1 往復の確かめ（probe）に答えられる（K-1511）。7：台帳とタスクの案の仕事（ledger_ai・task_*）の結果を返せる（D-201.1）
 /** 結果の上限（Kaname の finish が受ける長さ・K-62）。超えたら送らずに止まったとする */
 export const RESULT_MAX = 200_000;
 export const RESULT_TOO_LONG = "結果が長すぎて受け取れません";
@@ -182,8 +185,14 @@ export function startLoop(d: LoopDeps): LoopControl {
 
   /** 仕事の結末の口へ送る（K-62 の finish・K-929 の案の結果）。届かない・Kaname が一時的に落ちている（5xx）ときは、同じ冪等キーで送り直す（1 回分だけ入る）。
    *  鍵が通らない（401／403／410）・仕事がもう無い（404）・形が違う（422）は送り直さない */
-  const sendResult = async (jobId: string, what: string, key: string, body: Record<string, unknown>): Promise<void> => {
-    for (let i = 0; i < FINISH_TRIES && !stopped; i++) {
+  const sendResult = async (
+    jobId: string,
+    what: string,
+    key: string,
+    body: Record<string, unknown>,
+    tries: number = FINISH_TRIES,
+  ): Promise<void> => {
+    for (let i = 0; i < tries && !stopped; i++) {
       const sid = d.sessionId();
       if (!sid) return;
       try {
@@ -330,6 +339,42 @@ export function startLoop(d: LoopDeps): LoopControl {
         {
           run: runJob,
           report: (body) => sendResult(job.job_id, "client-request-draft", `draft-${job.job_id}`, body),
+        },
+        job,
+      );
+      state.working = null;
+      d.onChange({ ...state });
+      return 0;
+    }
+    // 台帳の仕事（取り込みの下書き・止まっている件の案・K-2019）：道具を全部止めて AI を 1 回起こし、結果を台帳の口へ返す。会話の道には入らない
+    if (job.kind === "ledger_ai") {
+      await runLedgerAi(
+        // 結果は 1 回だけ送る（断られても送り直さない：作り直すのは押し直した人）
+        { run: runJob, report: (body) => sendResult(job.job_id, "ledger-result", `ledger-${job.job_id}`, body, 1) },
+        job,
+      );
+      state.working = null;
+      d.onChange({ ...state });
+      return 0;
+    }
+    // タスクの案（申し送り・候補・夕方の案・会話のまとめ・K-2017）：道具を全部止めて AI を 1 回起こし、結果を案の口へ返す。会話の道には入らない
+    if (isTaskNote(job.kind)) {
+      await runTaskNote(
+        { run: runJob, report: (body) => sendResult(job.job_id, "task-note", `note-${job.job_id}`, body) },
+        job,
+        job.kind,
+      );
+      state.working = null;
+      d.onChange({ ...state });
+      return 0;
+    }
+    // ナレッジのファイル（K-2034）：読む道具だけで AI を 1 回起こし、結果をナレッジの結果の口へ 1 回だけ返す（断られても送り直さない）
+    if (job.kind === "knowledge_file") {
+      await runKnowledgeFile(
+        {
+          run: runJob,
+          fetch: fetchAttachments,
+          report: async (body) => void (await post(jobPath(job.job_id, "knowledge-result"), body)),
         },
         job,
       );

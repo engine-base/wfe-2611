@@ -295,7 +295,7 @@ function MockRow({
           {first ? (
             <>
               {" "}
-              <span className="k-pc-pill k-pc-pill-off" data-tone="neutral" aria-disabled="true">
+              <span className="k-pc-pill" data-tone="neutral" data-always-use>
                 いつも使う
               </span>
             </>

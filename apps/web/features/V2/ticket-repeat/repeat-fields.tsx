@@ -24,6 +24,14 @@ export interface RepeatFieldsProps {
   prefix: string;
   /** 決めを変えた（渡さなければ描くだけ） */
   onChange?: ((patch: Partial<RepeatRule>) => void) | undefined;
+  /** 字の欄（何時に・間隔の数）から出た（読めた字を決まった形に直した後の値。本物の頁はここで保存する） */
+  onTidy?: ((patch: Partial<RepeatRule>) => void) | undefined;
+  /** 変えられない形で出す（読むだけの人・答えを待つ間） */
+  disabled?: boolean | undefined;
+  /** 休みの日の補足の字（渡さなければ「休みの日は、土日と祝日です」） */
+  restNote?: string | undefined;
+  /** 次に動く日時の行に、計算の代わりに出す字（動かす人が使えない など） */
+  nextOverride?: string | undefined;
 }
 
 export const plain = (value: string, name: string): KOption => ({
@@ -60,9 +68,18 @@ const UNTIL_DAYS = 90;
 /** 選んだ字が、決まった値の 1 つならその値 */
 const pick = <T extends string>(keys: readonly T[], v: string | null): T | undefined => keys.find((k) => k === v);
 
-export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFieldsProps) {
-  const set = (patch: Partial<RepeatRule>): void => onChange?.(patch);
-  const tidy = (): void => set(tidyRule(rule));
+/** 変えられない訳（スイッチの title と読み上げに出す） */
+const LOCKED_NOTE = "変えられません";
+
+export function RepeatFields(p: RepeatFieldsProps) {
+  const { rule, now, restDays, prefix } = p;
+  const off = p.disabled === true;
+  const set = (patch: Partial<RepeatRule>): void => (off ? undefined : p.onChange?.(patch));
+  const tidy = (): void => {
+    const patch = tidyRule(rule);
+    set(patch);
+    if (!off) p.onTidy?.(patch);
+  };
   const errors = ruleErrors(rule);
   const toggleDay = (w: number, checked: boolean): void =>
     set({ weekdays: checked ? [...rule.weekdays, w] : rule.weekdays.filter((x) => x !== w) });
@@ -76,6 +93,7 @@ export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFi
             label="このチケットをくり返す"
             text={{ on: "くり返す", off: "くり返さない" }}
             onToggle={() => set({ on: !rule.on })}
+            {...(off ? { lockedNote: LOCKED_NOTE } : {})}
           />
         </span>
       </PropRow>
@@ -89,6 +107,7 @@ export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFi
               size="row"
               options={UNIT_OPTIONS}
               value={rule.unit}
+              disabled={off}
               onChange={(v: string | null) => {
                 const unit = pick(UNIT_KEYS, v);
                 if (unit) set({ unit });
@@ -105,6 +124,7 @@ export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFi
                     name={`${prefix}-weekday`}
                     value={String(w)}
                     checked={rule.weekdays.includes(w)}
+                    disabled={off}
                     onChange={(e) => toggleDay(w, e.target.checked)}
                   >
                     {weekName(w)}
@@ -128,6 +148,7 @@ export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFi
                   size="row"
                   options={MONTH_DAY_OPTIONS}
                   value={rule.monthDay}
+                  disabled={off}
                   onChange={(v: string | null) => (v ? set({ monthDay: v }) : undefined)}
                 />
                 <span className="k-v2tr-hint">その月に無い日は、月末に動きます</span>
@@ -143,6 +164,7 @@ export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFi
                     name={`${prefix}-interval`}
                     inputMode="numeric"
                     value={rule.intervalN}
+                    disabled={off}
                     error={errors.interval}
                     onChange={(e) => set({ intervalN: e.target.value })}
                     onBlur={tidy}
@@ -155,6 +177,7 @@ export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFi
                   size="row"
                   options={INTERVAL_OPTIONS}
                   value={rule.intervalUnit}
+                  disabled={off}
                   onChange={(v: string | null) => {
                     const intervalUnit = pick(INTERVAL_KEYS, v);
                     if (intervalUnit) set({ intervalUnit });
@@ -170,6 +193,7 @@ export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFi
                 name={`${prefix}-time`}
                 placeholder="6:00"
                 value={rule.time}
+                disabled={off}
                 error={errors.time}
                 onChange={(e) => set({ time: e.target.value })}
                 onBlur={tidy}
@@ -195,6 +219,7 @@ export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFi
                 size="row"
                 options={UNTIL_OPTIONS}
                 value={rule.until === null ? UNTIL_NONE : UNTIL_DATE}
+                disabled={off}
                 onChange={(v: string | null) => {
                   if (v === UNTIL_NONE) set({ until: null });
                   else if (v === UNTIL_DATE && rule.until === null) set({ until: addDays(rule.from, UNTIL_DAYS) });
@@ -221,17 +246,18 @@ export function RepeatFields({ rule, now, restDays, prefix, onChange }: RepeatFi
                 size="row"
                 options={HOLIDAY_OPTIONS}
                 value={rule.holiday}
+                disabled={off}
                 onChange={(v: string | null) => {
                   const holiday = pick(HOLIDAY_KEYS, v);
                   if (holiday) set({ holiday });
                 }}
               />
-              <span className="k-v2tr-hint">休みの日は、土日と祝日です</span>
+              <span className="k-v2tr-hint">{p.restNote ?? "休みの日は、土日と祝日です"}</span>
             </span>
           </PropRow>
           <PropRow icon={CalendarClock} name="次に動く日時" propKey="repeat-next">
             <span className="k-v2tr-val" data-paused={rule.paused || undefined} aria-live="polite">
-              {nextText(nextRun(rule, now, restDays), now.ymd)}
+              {p.nextOverride ?? nextText(nextRun(rule, now, restDays), now.ymd)}
             </span>
           </PropRow>
           <Note>

@@ -2,6 +2,7 @@
 import type { TasksQueueViewProps } from "./others";
 import type { ActData, TaskColData, TaskRowData } from "./rows";
 import { AI_NAME, LANE_DOING, LANE_DONE, LANE_TODO, NAV } from "./sample";
+import { BLOCKED_COLS, QUEUE_COLS } from "./task-data";
 import type { TaskAddData, TaskHandoverData } from "./views";
 
 export const ADD: TaskAddData = {
@@ -37,13 +38,6 @@ export const HANDOVER: TaskHandoverData = {
   note: "引き継いでもらうと、田中さんに合意待ちが届きます。受けたらタスクは田中さんの今日のタスクに並び、終えた時の実績はあなたの受注 7件に積まれます。",
 };
 
-const BLOCKED_COLS: readonly TaskColData[] = [
-  { key: "title", label: "やること" },
-  { key: "owner", label: "担当" },
-  { key: "reason", label: "理由" },
-  { key: "since", label: "いつから" },
-  { key: "act", label: "一手" },
-];
 const BLOCKED_ROWS: readonly TaskRowData[] = [
   {
     id: "k1",
@@ -111,14 +105,6 @@ export const TASKS_BLOCKED: TasksQueueViewProps = {
   },
 };
 
-/** 引き継げる仕事・行き先のないタスクの列：担当を出し、行の中で操作できる */
-const QUEUE_COLS: readonly TaskColData[] = [
-  { key: "title", label: "題名" },
-  { key: "owner", label: "担当" },
-  { key: "due", label: "期限" },
-  { key: "time", label: "見込み" },
-  { key: "act", label: "操作" },
-];
 const TAKE: readonly ActData[] = [{ label: "引き継ぐ", variant: "outlined" }];
 
 export const TASKS_POOL: TasksQueueViewProps = {

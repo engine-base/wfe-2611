@@ -4,7 +4,7 @@
 //   並び（sort・K-473）：付けなければ mine は期限の近い順（無いものは最後）→ 更新の新しい順 → id、all は更新の新しい順 → id。start_on は開始日、created_at は作った新しい順。
 //     due_on_desc（K-1592）は期限の新しい順（無いものは最後）→ 更新の新しい順 → id。ガントが上限に届かない分を完了で新しい期限から埋める読みが使う。
 //   並びの表 SORTS（query.ts）から order by と続きの条件を組む。次の分は keyset（読んでいる間に動いても重ならない・鍵は [view, sort, …並びの値, id]）。
-//   印は期限切れだけ（D-128.159）：日本時間の今日より前の期限で、段が完了でないもの。総数は返さない（D-144.3）。
+//   印は期限切れ（D-128.159）：日本時間の今日より前の期限で、段が完了でないもの。期限間近（due_soon）と詰まり（stuck）は会社の決めた日数で付く（K-1965）。総数は返さない（D-144.3）。
 //   数の札（K-474）：mine の 1 回目（cursor なし）だけ、答えの meta.counts（overdue・today・assigned・ai・approve）を同じ 1 文の中で数える（数だけの口は作らない・D-128.111）。
 //   数は自分に関わるものの全体（完了は数えない）で、q・scope_id・絞り込み・並び・limit では変わらない。「渡されたもの」は数えない（D-148.13）。
 //   絞り込み（K-472・K-473）：欄ごとの表 FILTERS（query.ts）が where の条件と値を足す。全部 AND・値は $9 から。
@@ -59,9 +59,15 @@ interface ListRow {
   assignee_name: string | null;
   delegated_to_clone: boolean;
   due_on: string | null;
+  /** 期限の時刻 HH:MM（K-1966）。決めていなければ null */
+  due_time: string | null;
   /** 並びの主の値の文字（date の並びは日付か infinity・stamp の並びは時刻）。次の分の鍵に入れる */
   sort_key: string;
   overdue: boolean;
+  /** 期限間近（K-1965）：あと何日か（今日＝0）。会社の日数（due_soon_days）より先・期限切れ・完了・期限なしは null */
+  due_soon: number | null;
+  /** 今の詰まり（K-1965・app.ticket_stuck）。詰まっていなければ null */
+  stuck: { by: string; reason: string | null; days: number } | null;
   updated_at: Date;
   updated_key: string;
   parent_ticket_id: string | null;
@@ -173,7 +179,7 @@ const sqlFor = (
 with recursive ${LOOKUP_CTES}
 ${SCOPE_DOWN_CTE}${counts ? COUNTS_CTE : ""}
 page as (
-  select t.id, t.number, t.title, t.kind_id, t.stage_id, t.assignee_member_id, t.delegated_to_clone, t.due_on,
+  select t.id, t.number, t.title, t.kind_id, t.stage_id, t.assignee_member_id, t.delegated_to_clone, t.due_on, t.due_time,
          ${d.expr} as sort_key, t.updated_at, t.parent_ticket_id, ${SCOPE_EXPR} as scope${extraFields(fields)
            .map((k) => `,\n         ${FIELDS[k]} as f_${k}`)
            .join("")}${byDay ? ", t.day_count" : ""}
@@ -183,8 +189,12 @@ page as (
 )
 select p.id, p.number, p.title, k.id as kind_id, k.name as kind_name, k.color_key as kind_color_key, s.id as stage_id, s.name as stage_name, s.key as stage_key, s.color_key as stage_color_key,
        m.id as assignee_id, m.display_name as assignee_name, p.delegated_to_clone,
-       p.due_on::text as due_on, ${d.kind === "date" ? "p.sort_key::text" : "to_json(p.sort_key) #>> '{}'"} as sort_key,
+       p.due_on::text as due_on, p.due_time, ${d.kind === "date" ? "p.sort_key::text" : "to_json(p.sort_key) #>> '{}'"} as sort_key,
        (p.due_on is not null and p.due_on < $2::date and s.key is distinct from 'done') as overdue,
+       case when s.key is distinct from 'done'
+             and p.due_on - $2::date between 0 and (select (app.workspace_signals() ->> 'due_soon_days')::int)
+            then p.due_on - $2::date end as due_soon,
+       app.ticket_stuck(p.id) as stuck,
        p.updated_at, to_json(p.updated_at) #>> '{}' as updated_key, p.parent_ticket_id,
        (select count(*)::int from (
           with recursive up(id, parent_id, n) as (
@@ -338,7 +348,10 @@ const toItem = (r: ListRow, fields: readonly FieldKey[], withCustom: boolean) =>
   assignee: r.assignee_id ? { id: r.assignee_id, display_name: r.assignee_name ?? "" } : null,
   delegated_to_clone: r.delegated_to_clone,
   due_on: r.due_on,
+  due_time: r.due_time,
   overdue: r.overdue,
+  due_soon: r.due_soon,
+  stuck: r.stuck,
   updated_at: r.updated_at.toISOString(),
   parent_ticket_id: r.parent_ticket_id,
   depth: r.depth,

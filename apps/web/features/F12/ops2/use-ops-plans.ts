@@ -1,10 +1,11 @@
 "use client";
-// 配るもの › プランの口を読む・書く（K-991）。読む口 4 本は 1 つずつの鍵で 1 回（StrictMode でも 1 回・retry しない）。
+// プランの口を読む・書く（K-991）。読む口 4 本は 1 つずつの鍵で 1 回（StrictMode でも 1 回・retry しない）。
 //   1 件の案の頁は listPlanProposals から id で拾う（1 件の口は持たない）。印は顧客の画面と同じ Bearer（call・K-946 と同じ取り方）。
 //   401 は顧客のログインへ送らない（keepOn401・運営のログインへ移すのは画面）。答えの形は K-987・K-989・K-1104（契約の型が追いつくまで読む欄だけを持つ）
 import { useQuery } from "@tanstack/react-query";
 import { call, type CallErr } from "@/lib/api/call";
 import type { PlanAddBody } from "./plan-add-shape";
+import type { PlanQuota } from "./plan-shape";
 import type { PlanHistoryRow, PlanImpact, PlanOps, PlanProposal } from "./plans-shape";
 
 const SCREEN = "ops-skills";
@@ -73,12 +74,16 @@ export const useMe = (enabled = true) =>
 export interface ProposalInput {
   plan_key?: string;
   price_monthly?: number;
-  member_limit?: number;
+  member_limit?: number | null;
   existing_policy?: string;
   notice_days?: number;
   new_from?: string | null;
   trial_days?: number;
   reason?: string;
+  /** 名前・上限の行・知らせる %（K-2029・変えた時だけ送る） */
+  name?: string;
+  quotas?: readonly (Omit<PlanQuota, "key"> | PlanQuota)[];
+  notify_percent?: number | null;
 }
 const w = (body: unknown) => ({ ...opts, body: body as never });
 export const createProposal = (body: ProposalInput) => call("createPlanProposal", w(body));
@@ -89,6 +94,8 @@ export const decideProposal = (id: string, notice_body: string) =>
   call("decidePlanProposal", { ...w({ notice_body }), params: { id } });
 export const returnProposal = (id: string, reason: string) =>
   call("returnPlanProposal", { ...w({ reason }), params: { id } });
+/** おすすめを付け替える（K-2029・recommendOpsPlan）。答えはそのプランの 1 行 */
+export const recommendPlan = (plan_key: string) => call("recommendOpsPlan", { ...w({}), params: { plan_key } });
 /** 新しいプランの案を出す（K-1935・proposeOpsPlanAdd）。答えは案の 1 行（待っている） */
 export const proposePlanAdd = (body: PlanAddBody) => call("proposeOpsPlanAdd", w(body));
 

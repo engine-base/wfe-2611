@@ -56,6 +56,8 @@ export interface S {
   time?: Time;
   run?: Record<string, unknown> | null;
   completed?: { at: string; by: string } | null;
+  /** 今の詰まり（K-1965）。省くと答えに鍵が無い */
+  stuck?: { by: string; reason: string | null; days: number } | null;
   /** モックと同じ題名・番号にする（見比べ） */
   asMock?: boolean;
 }
@@ -89,6 +91,7 @@ export function detailOf(s: S): object {
     can: { ...base["can"], progress: s.can ?? true, actual: s.actual ?? s.can ?? true },
     hold: s.stage === "hold" ? (s.hold === undefined ? HOLD : s.hold) : null,
     time: s.time ?? TIME,
+    ...(s.stuck !== undefined ? { stuck: s.stuck } : {}),
   });
 }
 
@@ -164,6 +167,10 @@ export async function progressApi(page: Page, init: S): Promise<Prog> {
       };
     if (typeof body["actual_minutes"] === "number")
       p.s = { ...p.s, time: { ...(p.s.time ?? TIME), human_minutes: body["actual_minutes"] } };
+    if ("stuck_reason" in body) {
+      const why = body["stuck_reason"] as string | null;
+      p.s = { ...p.s, stuck: why === null ? null : { by: "hand", reason: why, days: 0 } };
+    }
     return route.fulfill({
       status: 200,
       contentType: "application/json",

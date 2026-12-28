@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:04e72e1789f31f44
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:9251da721c066aa8
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -66,9 +66,12 @@ export interface Ops {
   getJobControl: { params: { id: string }; query: never; body: never; data: T.JobControl };
   mirrorConversationEntries: { params: { id: string }; query: never; body: T.ConversationEntriesInput; data: T.ConversationEntriesMirrored };
   finishBridgeJob: { params: { id: string }; query: never; body: T.BridgeFinishInput; data: T.BridgeFinish };
+  submitKnowledgeUploadResult: { params: { id: string }; query: never; body: T.KnowledgeUploadResultInput; data: T.KnowledgeUploadResult };
+  submitLedgerAiResult: { params: { id: string }; query: never; body: T.LedgerAiResultInput; data: T.LedgerAiResult };
   reportJobProgress: { params: { id: string }; query: never; body: T.BridgeProgressInput; data: T.BridgeJobEvents };
   askFromBridge: { params: { id: string }; query: never; body: T.MessagesInput; data: T.Messages };
   getBridgeQuestionAnswer: { params: { id: string; qid: string }; query: never; body: never; data: T.Messages };
+  reportTaskNote: { params: { id: string }; query: never; body: T.TaskNoteResultInput; data: T.TaskNoteResult };
   callKanameTool: { params: { id: string; name: string }; query: never; body: T.BridgeToolInput; data: T.BridgeToolResult };
   takeBridgeJob: { params: never; query: never; body: T.BridgeTakeInput; data: T.BridgeJob };
   listMirrorTargets: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.MirrorTarget[] };
@@ -89,7 +92,9 @@ export interface Ops {
   listCloneActivity: { params: never; query: { "kind"?: string | number; "from"?: string | number; "to"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.CloneActivity[] };
   getCloneGrowth: { params: never; query: never; body: never; data: T.CloneGrowth };
   getCloneNow: { params: never; query: never; body: never; data: T.CloneNow };
-  listConversations: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.ConversationRow[] };
+  getCompanyModel: { params: never; query: never; body: never; data: T.CompanyModel };
+  saveCompanyModelTemplate: { params: never; query: never; body: T.TenantsInput; data: T.CompanyModelTemplate };
+  listConversations: { params: never; query: { "kinds"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.ConversationRow[] };
   createConversation: { params: never; query: never; body: T.ConversationsInput; data: T.ConversationCreated };
   getConversation: { params: { id: string }; query: never; body: never; data: T.ConversationView };
   updateConversation: { params: { id: string }; query: never; body: T.UpdateConversationInput; data: T.ConversationUpdated };
@@ -147,9 +152,23 @@ export interface Ops {
   requestKnowledgeRaise: { params: { id: string }; query: never; body: T.KnowledgeRaiseInput; data: T.KnowledgeRequest };
   listKnowledgeVersions: { params: { id: string }; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.KnowledgeVersionItem[] };
   getKnowledgePageVersion: { params: { id: string; v: string }; query: never; body: never; data: T.KnowledgeVersion };
+  uploadKnowledgeFile: { params: never; query: never; body: T.KnowledgeUploadInput; data: T.KnowledgeUploadStarted };
+  getKnowledgeUploadRules: { params: never; query: never; body: never; data: T.KnowledgeUploadRules };
   listLayers: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.Layer[] };
   createLayer: { params: never; query: never; body: T.LayerCreateInput; data: T.LayerCreated };
   updateLayer: { params: { id: string }; query: never; body: T.LayerUpdateInput; data: T.LayerUpdated };
+  listLedgerDefs: { params: never; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.LedgerDef[] };
+  createLedgerDef: { params: never; query: never; body: T.LedgerDefCreateInput; data: T.LedgerDef };
+  updateLedgerDef: { params: { id: string }; query: never; body: T.LedgerDefUpdateInput; data: T.LedgerDef };
+  askLedgerDefManager: { params: never; query: never; body: T.LedgerDefAskInput; data: T.LedgerDefAsked };
+  listLedgerFills: { params: never; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.LedgerFillTask[] };
+  reportLedgerFill: { params: { id: string }; query: never; body: T.LedgerFillReportInput; data: T.LedgerFill };
+  getLlmRoutes: { params: never; query: never; body: never; data: T.LlmRoutes };
+  updateLlmRoutes: { params: never; query: never; body: T.UpdateLlmRoutesInput; data: T.LlmRoutes };
+  putLlmKey: { params: { provider: string }; query: never; body: T.LlmKeyInput; data: T.LlmRoutes };
+  revokeLlmKey: { params: { provider: string }; query: never; body: never; data: T.LlmRoutes };
+  ackLlmKeyAlert: { params: { provider: string }; query: never; body: T.LlmKeysInput; data: T.LlmRoutes };
+  ackLlmOverage: { params: never; query: never; body: T.LlmRoutesInput; data: T.LlmRoutes };
   getMe: { params: never; query: never; body: never; data: T.Me };
   updateMe: { params: never; query: never; body: T.MeUpdateInput; data: T.MeUpdated };
   listMyAiConnections: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.MyAiConnections };
@@ -158,6 +177,9 @@ export interface Ops {
   removeChatgptLink: { params: never; query: never; body: never; data: T.ChatgptLinkRemoved };
   finishChatgptLink: { params: never; query: never; body: T.ChatgptLinkFinishInput; data: T.ChatgptLinkState };
   startChatgptLink: { params: never; query: never; body: T.ChatgptLinkStartInput; data: T.ChatgptLinkStarted };
+  listMyAppDevices: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.AppDevice[] };
+  askMyAppDevicePermission: { params: { id: string }; query: never; body: T.AppDeviceAskInput; data: T.AppDeviceAsked };
+  putMyAppDevice: { params: { install_id: string }; query: never; body: T.AppDeviceInput; data: T.AppDevice };
   uploadAvatar: { params: never; query: never; body: T.AvatarUploadInput; data: T.Avatar };
   regenerateBackupCodes: { params: never; query: never; body: T.BackupCodesRegenerateInput; data: T.BackupCodes };
   requestEmailChange: { params: never; query: never; body: T.EmailChangeInput; data: T.EmailChangeRequested };
@@ -178,12 +200,24 @@ export interface Ops {
   revokeOtherSessions: { params: never; query: never; body: T.MySessionsRevokeInput; data: T.MySessionsRevoked };
   listSetupTasks: { params: never; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.SetupTask[] };
   dismissSetupTasks: { params: never; query: never; body: T.DismissSetupTasksInput; data: T.SetupTasksDismissed };
+  listMySkills: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.SkillItem[] };
+  updateMySkill: { params: { id: string }; query: never; body: T.MySkillUseInput; data: T.SkillItem };
+  listMySkillRuns: { params: { id: string }; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.SkillRun[] };
+  recordMySkillRun: { params: { id: string }; query: never; body: T.MySkillRunInput; data: T.SkillRun };
+  updateTalkDigestItem: { params: { id: string }; query: never; body: T.TalkDigestItemInput; data: T.TalkDigestItem };
+  getMyTaskDay: { params: never; query: { "date"?: string | number }; body: never; data: T.TaskDay };
+  commitMyTaskDay: { params: never; query: never; body: T.TaskDayCommitInput; data: T.TaskDay };
+  closeMyTaskDay: { params: never; query: never; body: T.TaskDayCloseInput; data: T.TaskDay };
+  getMyTaskNotes: { params: never; query: { "date"?: string | number }; body: never; data: T.TaskNotes };
+  requestMyTaskNote: { params: never; query: never; body: T.TaskNoteRequestInput; data: T.TaskNoteRequested };
+  listMyTaskQueue: { params: never; query: { "view"?: string | number }; body: never; data: T.TaskQueue };
   listMyTicketDrafts: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.TicketDraft[] };
   saveMyTicketDraft: { params: never; query: never; body: T.TicketDraftInput; data: T.TicketDraft };
   disableTwoFactor: { params: never; query: never; body: never; data: T.TwoFactorDisabled };
   confirmTwoFactor: { params: never; query: never; body: T.TwoFactorConfirmInput; data: T.TwoFactorEnabled };
   startTwoFactor: { params: never; query: never; body: T.TwoFactorStartInput; data: T.TwoFactorSetup };
   getMyUsage: { params: never; query: never; body: never; data: T.MyUsage };
+  updateMyUsage: { params: never; query: never; body: T.MyUsageSettingsInput; data: T.MyUsageSettings };
   createMyWorkspace: { params: never; query: never; body: T.MyWorkspaceCreateInput; data: T.MyWorkspaceCreated };
   leaveWorkspace: { params: { id: string }; query: never; body: never; data: T.WorkspaceLeft };
   switchWorkspace: { params: { id: string }; query: never; body: T.WorkspaceSwitchInput; data: T.WorkspaceSwitched };
@@ -202,6 +236,17 @@ export interface Ops {
   listNotifications: { params: never; query: { "unread"?: string | number; "actor_member_id"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.Notification[] };
   readNotification: { params: { id: string }; query: never; body: T.NotificationReadInput; data: T.Notification };
   readAllNotifications: { params: never; query: never; body: T.NotificationReadAllInput; data: T.NotificationsRead };
+  listOpsAudit: { params: never; query: { "part"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsAudit };
+  getOpsCatalog: { params: never; query: never; body: never; data: T.OpsCatalog };
+  createOpsCatalogItem: { params: never; query: never; body: T.OpsCatalogCreateInput; data: T.OpsCatalog };
+  saveOpsCatalogTags: { params: never; query: never; body: T.OpsCatalogTagsInput; data: T.OpsCatalog };
+  updateOpsCatalogItem: { params: { id: string }; query: never; body: T.OpsCatalogUpdateInput; data: T.OpsCatalog };
+  releaseOpsCatalogItem: { params: { id: string }; query: never; body: T.OpsCatalogReleaseInput; data: T.OpsCatalog };
+  switchOpsCatalogItem: { params: { id: string }; query: never; body: T.OpsCatalogSwitchInput; data: T.OpsCatalog };
+  getOpsDisclosure: { params: never; query: never; body: never; data: T.OpsDisclosure };
+  addOpsSubprocessor: { params: never; query: never; body: T.OpsSubprocessorInput; data: T.OpsDisclosure };
+  publishOpsDisclosure: { params: never; query: never; body: T.OpsDisclosurePublishInput; data: T.OpsDisclosure };
+  revertOpsDisclosure: { params: { id: string }; query: never; body: T.OpsDisclosureRevertInput; data: T.OpsDisclosure };
   listOpsInquiries: { params: never; query: { "box"?: string | number; "topic"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsInquiryRow[] };
   getOpsInquiry: { params: { id: string }; query: never; body: never; data: T.OpsInquiryDetail };
   updateOpsInquiry: { params: { id: string }; query: never; body: T.OpsInquiryUpdateInput; data: T.OpsInquiryRow };
@@ -212,6 +257,7 @@ export interface Ops {
   listOpsInvoices: { params: never; query: { "month"?: string | number; "state"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsInvoiceRow[] };
   recordPayment: { params: { id: string }; query: never; body: T.PaymentRecordInput; data: T.OpsInvoiceRow };
   issueOpsInvoices: { params: never; query: never; body: T.OpsInvoiceIssueInput; data: T.OpsInvoiceIssue };
+  getOpsLlm: { params: never; query: never; body: never; data: T.OpsLlm };
   getOpsMcpPlanCaps: { params: never; query: never; body: never; data: T.OpsMcpPlanCaps };
   updateOpsMcpPlanCaps: { params: never; query: never; body: T.OpsMcpPlanCapsInput; data: T.OpsMcpPlanCaps };
   previewOpsMcpPlanCaps: { params: never; query: never; body: T.OpsMcpPlanCapsPreviewInput; data: T.OpsMcpPlanCapsImpact };
@@ -238,9 +284,14 @@ export interface Ops {
   submitPlanProposal: { params: { id: string }; query: never; body: T.OpsPlanProposalsInput; data: T.PlanProposal };
   listOpsPlans: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.PlanOps[] };
   proposeOpsPlanAdd: { params: never; query: never; body: T.OpsPlanAddInput; data: T.PlanProposal };
+  recommendOpsPlan: { params: { plan_key: string }; query: never; body: T.PlansInput; data: T.PlanOps };
   listOpsPwned: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsPwnedRow[] };
   ackOpsPwnedPending: { params: never; query: never; body: T.OpsPwnedPendingAckInput; data: T.OpsPwnedPendingAck };
   getOpsShell: { params: never; query: never; body: never; data: T.OpsShell };
+  listOpsSkills: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.OpsSkillRow[] };
+  createOpsSkill: { params: never; query: never; body: T.OpsSkillCreateInput; data: T.OpsSkillRow };
+  dealOpsSkill: { params: { id: string }; query: never; body: T.OpsSkillDealInput; data: T.OpsSkillRow };
+  releaseOpsSkill: { params: { id: string }; query: never; body: T.OpsSkillReleaseInput; data: T.OpsSkillRow };
   listOpsTemplates: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsTemplateRow[] };
   getOpsTemplate: { params: { id: string }; query: never; body: never; data: T.OpsTemplate };
   releaseOpsTemplate: { params: { id: string }; query: never; body: T.OpsTemplateReleaseInput; data: T.OpsTemplateRow };
@@ -249,6 +300,9 @@ export interface Ops {
   listOpsWorkspaceAudit: { params: { id: string }; query: { "from"?: string | number; "to"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsWorkspaceAuditRow[] };
   getOpsWorkspaceBilling: { params: { id: string }; query: never; body: never; data: T.OpsWorkspaceBilling };
   listOpsWorkspaceInquiries: { params: { id: string }; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.OpsWorkspaceInquiry[] };
+  getOpsLlmLimit: { params: { id: string }; query: never; body: never; data: T.OpsLlmLimit };
+  updateOpsLlmLimit: { params: { id: string }; query: never; body: T.OpsLlmLimitInput; data: T.OpsLlmLimit };
+  updateOpsLlmPermit: { params: { id: string }; query: never; body: T.OpsLlmPermitInput; data: T.OpsLlmPermit };
   listOpsWorkspaceMembers: { params: { id: string }; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.OpsWorkspaceMember[] };
   resendOpsVerification: { params: { id: string; mid: string }; query: never; body: T.OpsVerificationResendInput; data: T.OpsVerificationResent };
   sendWorkspaceNotice: { params: { id: string }; query: never; body: T.WorkspaceNoticeInput; data: T.OpsNoticeDetail };
@@ -267,6 +321,21 @@ export interface Ops {
   askPortalRequestQuestions: { params: never; query: never; body: T.PortalQuestionsInput; data: T.PortalQuestions };
   getPortalTicket: { params: { id: string }; query: never; body: never; data: T.PortalTicket };
   postPortalTicketMessage: { params: { id: string }; query: never; body: T.PortalTicketMessageInput; data: T.PortalTicketMessageCreated };
+  requestLedgerAdvice: { params: never; query: never; body: T.LedgerAdviceRequestInput; data: T.LedgerAdviceRequested };
+  resolveLedgerAdvice: { params: { id: string }; query: never; body: T.LedgerAdviceResolveInput; data: T.LedgerAdviceResolved };
+  requestLedgerImportDraft: { params: never; query: never; body: T.LedgerImportDraftInput; data: T.LedgerImportDraft };
+  getLedgerImportDraft: { params: { id: string }; query: never; body: never; data: T.LedgerImportDraft };
+  setLedgerStageDispatch: { params: { id: string }; query: never; body: T.LedgerStageDispatchInput; data: T.LedgerStageDispatch };
+  listLedgerRecords: { params: never; query: { "ledger_id"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.LedgerRecordRow[] };
+  createLedgerRecord: { params: never; query: never; body: T.LedgerRecordCreateInput; data: T.LedgerRecordDetail };
+  getLedgerRecord: { params: { id: string }; query: never; body: never; data: T.LedgerRecordDetail };
+  updateLedgerRecord: { params: { id: string }; query: never; body: T.LedgerRecordUpdateInput; data: T.LedgerRecordDetail };
+  deleteLedgerRecord: { params: { id: string }; query: never; body: never; data: T.LedgerRecordDeleted };
+  setLedgerRecordShares: { params: { id: string }; query: never; body: T.LedgerRecordSharesInput; data: T.LedgerRecordDetail };
+  moveLedgerRecordStage: { params: { id: string }; query: never; body: T.LedgerRecordMoveInput; data: T.LedgerRecordDetail };
+  linkLedgerRecordTicket: { params: { id: string }; query: never; body: T.LedgerRecordLinkInput; data: T.LedgerRecordDetail };
+  unlinkLedgerRecordTicket: { params: { id: string; ticket_id: string }; query: never; body: never; data: T.LedgerRecordDetail };
+  importLedgerRecords: { params: never; query: never; body: T.LedgerRecordImportInput; data: T.LedgerRecordImported };
   listSavedViews: { params: never; query: { "share"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.SavedView[] };
   createSavedView: { params: never; query: never; body: T.SavedViewInput; data: T.SavedView };
   updateSavedView: { params: { id: string }; query: never; body: T.SavedViewUpdateInput; data: T.SavedView };
@@ -288,6 +357,7 @@ export interface Ops {
   updateTicketField: { params: { id: string }; query: never; body: T.TicketFieldUpdateInput; data: T.TicketFieldSetting };
   deleteTicketField: { params: { id: string }; query: never; body: never; data: T.TicketFieldDeleted };
   reorderTicketFields: { params: never; query: never; body: T.TicketFieldOrderInput; data: T.TicketFieldSetting[] };
+  listTicketRepeats: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.TicketRepeatRow[] };
   updateTicketDecision: { params: { id: string }; query: never; body: T.TicketDecisionUpdateInput; data: T.TicketDecisionChange };
   startDraftConversation: { params: never; query: never; body: T.DraftConversationStartInput; data: T.DraftConversationStarted };
   adoptDraftConversation: { params: { id: string }; query: never; body: T.ConversationAdoptInput; data: T.ConversationAdopted };
@@ -325,7 +395,7 @@ export interface Ops {
   updateTicketStage: { params: { id: string }; query: never; body: T.TicketStageUpdateInput; data: T.TicketStageSetting };
   deleteTicketStage: { params: { id: string }; query: never; body: never; data: T.TicketStageDeleted };
   reorderTicketStages: { params: never; query: never; body: T.TicketStageOrderInput; data: T.TicketStageSetting[] };
-  listTickets: { params: never; query: { "view"?: string | number; "q"?: string | number; "scope_id"?: string | number; "kind_id"?: string | number; "stage_id"?: string | number; "assignee_id"?: string | number; "kind_ids"?: string | number; "assignee_ids"?: string | number; "done"?: string | number; "due"?: string | number; "delegated"?: string | number; "approving"?: string | number; "due_from"?: string | number; "due_to"?: string | number; "start_from"?: string | number; "start_to"?: string | number; "overdue"?: string | number; "fire"?: string | number; "parent"?: string | number; "fields"?: string | number; "milestone_id"?: string | number; "priority"?: string | number; "ids"?: string | number; "cf"?: string | number; "cf_fields"?: string | number; "tree"?: string | number; "gantt"?: string | number; "days_from"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.Tickets[] };
+  listTickets: { params: never; query: { "view"?: string | number; "q"?: string | number; "scope_id"?: string | number; "kind_id"?: string | number; "stage_id"?: string | number; "assignee_id"?: string | number; "kind_ids"?: string | number; "assignee_ids"?: string | number; "done"?: string | number; "due"?: string | number; "delegated"?: string | number; "approving"?: string | number; "due_from"?: string | number; "due_to"?: string | number; "start_from"?: string | number; "start_to"?: string | number; "overdue"?: string | number; "fire"?: string | number; "parent"?: string | number; "fields"?: string | number; "milestone_id"?: string | number; "priority"?: string | number; "ids"?: string | number; "cf"?: string | number; "cf_fields"?: string | number; "tree"?: string | number; "gantt"?: string | number; "days_from"?: string | number; "repeat"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.Tickets[] };
   createTicket: { params: never; query: never; body: T.TicketCreateInput; data: T.Tickets };
   getTicket: { params: { id: string }; query: never; body: never; data: T.TicketDetail };
   updateTicket: { params: { id: string }; query: never; body: T.TicketUpdateInput; data: T.TicketUpdated };
@@ -356,8 +426,13 @@ export interface Ops {
   createTicketLink: { params: { id: string }; query: never; body: T.TicketLinkInput; data: T.TicketLink };
   createTicketMessage: { params: { id: string }; query: never; body: T.TicketMessageInput; data: T.TimelineItem };
   listTicketReferences: { params: { id: string }; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.ReferenceLogs[] };
+  getTicketRepeat: { params: { id: string }; query: never; body: never; data: T.TicketRepeat };
+  setTicketRepeat: { params: { id: string }; query: never; body: T.TicketRepeatInput; data: T.TicketRepeat };
+  pauseTicketRepeat: { params: { id: string }; query: never; body: T.TicketRepeatPauseInput; data: T.TicketRepeat };
   restoreTicket: { params: { id: string }; query: never; body: T.TicketRestoreInput; data: T.TicketRestored };
   listTicketRuns: { params: { id: string }; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.ActionRunView[] };
+  setTicketSkill: { params: { id: string }; query: never; body: T.TicketSkillInput; data: T.TicketRepeat };
+  setTicketTaskMark: { params: { id: string }; query: never; body: T.TicketTaskMarkInput; data: T.TicketTaskMark };
   listTestSpecs: { params: { id: string }; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.TestSpecItem[] };
   createTestSpec: { params: { id: string }; query: never; body: T.TestSpecCreateInput; data: T.TestSpecItem };
   lintTestSpecs: { params: { id: string }; query: never; body: T.TestSpecsInput; data: T.TestSpecLint };
@@ -372,6 +447,9 @@ export interface Ops {
   updateWorkspace: { params: never; query: never; body: T.WorkspaceUpdateInput; data: T.WorkspaceRenamed };
   getBilling: { params: never; query: never; body: never; data: T.Billing };
   updateBillingContact: { params: never; query: never; body: T.BillingContactInput; data: T.BillingContact };
+  getWorkspaceClosure: { params: never; query: never; body: never; data: T.WorkspaceClosureView };
+  requestWorkspaceClosure: { params: never; query: never; body: T.WorkspaceClosureInput; data: T.WorkspaceClosure };
+  cancelWorkspaceClosure: { params: never; query: never; body: never; data: T.WorkspaceClosure };
   requestWorkspaceDeletion: { params: never; query: never; body: T.WorkspaceDeletionInput; data: T.WorkspaceDeletion };
   cancelWorkspaceDeletion: { params: never; query: never; body: never; data: T.WorkspaceDeletion };
   uploadWorkspaceLogo: { params: never; query: never; body: T.WorkspaceLogoInput; data: T.WorkspaceLogo };
@@ -379,5 +457,7 @@ export interface Ops {
   updateWorkspacePermissions: { params: never; query: never; body: T.WorkspacePermissionsInput; data: T.WorkspacePermissions };
   changePlan: { params: never; query: never; body: T.PlanChangeInput; data: T.PlanChange };
   listWorkspacePlans: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.PlanChoice[] };
+  updateWorkspaceSignals: { params: never; query: never; body: T.WorkspaceSignalsInput; data: T.WorkspaceSignals };
+  updateWorkspaceSkill: { params: { id: string }; query: never; body: T.WorkspaceSkillOffInput; data: T.SkillItem };
 }
 export type OpName = keyof Ops;

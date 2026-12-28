@@ -3,6 +3,7 @@
 //   保存だけ作る（受け箱の行・メールの送出・会社の記録は作らない・D-154.55）。読んで送るのは F7（K-67）で、出来事の一覧は notify-events.ts。
 //   入口の zod は契約の INPUT_RULES・VALUE_RANGES（出来事の形・enum）を見ないので、同じ決まりを入口の前処理（inputUpdate・inputCopy）が確かめて 422 を返す。
 //   静かにする時間は { night, off_days, holidays }（K-1593・D-192.11。始まりと終わりが同じ時刻・30 分きざみでない・知らない曜日・重なる曜日は 422）。
+//   届け方は ベル・メール・プッシュ・出来事は 9 つ（K-2031。プッシュは保存だけ）。
 //   止められない出来事（new_device）を切る体は 409・E-ME-040（同じ体のほかの変更も入れない）。写し先に写し元を含めれば 409・E-ME-041。
 //   同じログインが入っていない会社は同じ 404（欄・details なし）。DB の失敗は 503・E-PAGE-003（ログには場所と例外の種類だけ）
 import type pg from "pg";
@@ -11,6 +12,7 @@ import { KanameError, kanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
 import {
   EMAIL_DIGEST_DEFAULT,
+  NOTIFY_CHANNELS,
   NOTIFY_EVENT_KEYS,
   NOTIFY_EVENTS,
   QUIET_DAYS,
@@ -18,6 +20,7 @@ import {
   QUIET_FROM_PRESET,
   QUIET_TIME,
   URGENT_OVERRIDES,
+  type NotifyChannel,
   type NotifyEvent,
   type QuietHours,
 } from "./notify-events.js";
@@ -62,13 +65,15 @@ function down(where: string, e: unknown): HookReply {
   };
 }
 
-/** 出来事の 1 行の誤り（知らない出来事・ベルもメールも無い・真偽でない・知らない欄） */
+const isChannel = (k: string): k is NotifyChannel => (NOTIFY_CHANNELS as readonly string[]).includes(k);
+
+/** 出来事の 1 行の誤り（知らない出来事・ベルもメールもプッシュも無い・真偽でない・知らない欄） */
 function eventIssue(item: unknown): string | null {
   if (!isObject(item)) return "出来事の行の形";
-  if (Object.keys(item).some((k) => k !== "key" && k !== "bell" && k !== "mail")) return "知らない欄";
+  if (Object.keys(item).some((k) => k !== "key" && !isChannel(k))) return "知らない欄";
   if (typeof item["key"] !== "string" || !NOTIFY_EVENT_KEYS.includes(item["key"])) return "知らない出来事";
-  if (!("bell" in item) && !("mail" in item)) return "ベルかメールのどちらか";
-  for (const ch of ["bell", "mail"] as const) if (ch in item && typeof item[ch] !== "boolean") return "真偽";
+  if (!NOTIFY_CHANNELS.some((ch) => ch in item)) return "ベル・メール・プッシュのどれか";
+  for (const ch of NOTIFY_CHANNELS) if (ch in item && typeof item[ch] !== "boolean") return "真偽";
   return null;
 }
 
@@ -128,7 +133,9 @@ function rangeIssue(o: Body): HookReply | null {
 function turnsOffFixed(o: Body): boolean {
   const fixed = new Set(NOTIFY_EVENTS.filter((e) => e.fixed).map((e) => e.key));
   const events = Array.isArray(o["events"]) ? o["events"] : [];
-  return events.some((e) => isObject(e) && fixed.has(String(e["key"])) && (e["bell"] === false || e["mail"] === false));
+  return events.some(
+    (e) => isObject(e) && fixed.has(String(e["key"])) && NOTIFY_CHANNELS.some((ch) => e[ch] === false),
+  );
 }
 
 /** 直すの前処理：変える項目が無い体・値域の外は 422、止められない出来事を切る体は 409。型の違いは入口の契約の形に回す */
@@ -188,10 +195,10 @@ export function quietOf(v: Record<string, unknown> | null | undefined): QuietHou
   return (typeof preset === "string" ? QUIET_FROM_PRESET[preset] : undefined) ?? QUIET_DEFAULT;
 }
 
-/** 保存した値に既定をかぶせて答えの形にする（出来事は 7 つ・決まった順） */
+/** 保存した値に既定をかぶせて答えの形にする（出来事は NOTIFY_EVENTS の順・1 行は key・bell・mail・push・fixed） */
 function shape(v: Stored): Body {
   const rows = v.rows ?? [];
-  const pick = (e: NotifyEvent, ch: "bell" | "mail"): boolean => {
+  const pick = (e: NotifyEvent, ch: NotifyChannel): boolean => {
     const r = rows.find((x) => x.key === e.key && x.channel === ch && typeof x.enabled === "boolean");
     return e.fixed ? true : (r?.enabled ?? e[ch]);
   };
@@ -201,7 +208,13 @@ function shape(v: Stored): Body {
     quiet_hours: quietOf(v.quiet_hours),
     paused_until: v.paused_until ?? null,
     urgent_override: v.urgent_override ?? [...URGENT_OVERRIDES],
-    events: NOTIFY_EVENTS.map((e) => ({ key: e.key, bell: pick(e, "bell"), mail: pick(e, "mail"), fixed: e.fixed })),
+    events: NOTIFY_EVENTS.map((e) => ({
+      key: e.key,
+      bell: pick(e, "bell"),
+      mail: pick(e, "mail"),
+      push: pick(e, "push"),
+      fixed: e.fixed,
+    })),
   };
 }
 

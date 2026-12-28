@@ -1,0 +1,99 @@
+{
+ "ops": {
+  "getOpsLlm": {
+   "file": "apps/api/test/features/F12/ops-llm.test.ts",
+   "reason": "会社の動かし方・許可・今月の使用量・プランの上限・個別の上限で答えが変わる。種では作れない（K-2025）",
+   "covers": {
+    "test_get_ops_llm_ok": "K2025-API-001",
+    "test_get_ops_llm_shape": "K2025-API-001",
+    "test_get_ops_llm_rejected_401": "K2025-API-005",
+    "test_get_ops_llm_rejected_403": "K2025-API-005",
+    "test_get_ops_llm_rate_limited": "K2025-API-006",
+    "test_get_ops_llm_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ops_llm_not_found": "会社を指さない読む口。404 は運営の DB の関数が P0002 を知らせた時の共通の読み替え（ops/db.ts）で、この口の関数は P0002 を出さない",
+    "test_get_ops_llm_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_llm_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "getOpsLlmLimit": {
+   "file": "apps/api/test/features/F12/ops-llm.test.ts",
+   "reason": "会社のプランの上限・個別の行・変更の履歴で答えが変わる。種では作れない（K-2025）",
+   "covers": {
+    "test_get_ops_workspaces_id_llm_limit_ok": "K2025-API-007",
+    "test_get_ops_workspaces_id_llm_limit_shape": "K2025-API-007",
+    "test_get_ops_workspaces_id_llm_limit_rejected_401": "K2025-API-005",
+    "test_get_ops_workspaces_id_llm_limit_rejected_403": "K2025-API-005",
+    "test_get_ops_workspaces_id_llm_limit_not_found": "K2025-API-008",
+    "test_get_ops_workspaces_id_llm_limit_rejected_422": "K2025-API-008",
+    "test_get_ops_workspaces_id_llm_limit_rate_limited": "K2025-API-006",
+    "test_get_ops_workspaces_id_llm_limit_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ops_workspaces_id_llm_limit_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_workspaces_id_llm_limit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "updateOpsLlmLimit": {
+   "file": "apps/api/test/features/F12/ops-llm.test.ts",
+   "reason": "上限は、お金を持つか・本人確認の取り直し・読んだ時の値・プランの上限の有無で答えが変わり、個別の行と運営の記録を書く。種では作れない（K-2025）",
+   "covers": {
+    "test_put_ops_workspaces_id_llm_limit_ok": "K2025-API-009",
+    "test_put_ops_workspaces_id_llm_limit_shape": "K2025-API-009",
+    "test_put_ops_workspaces_id_llm_limit_rejected_401": "K2025-API-005",
+    "test_put_ops_workspaces_id_llm_limit_rejected_403": "K2025-API-005",
+    "test_put_ops_workspaces_id_llm_limit_not_found": "K2025-API-008",
+    "test_put_ops_workspaces_id_llm_limit_rejected_422": "K2025-API-018",
+    "test_put_ops_workspaces_id_llm_limit_rejected_422_2": "K2025-API-008",
+    "test_put_ops_workspaces_id_llm_limit_conflict": "K2025-API-013",
+    "test_put_ops_workspaces_id_llm_limit_conflict_2": "K2025-API-016",
+    "test_put_ops_workspaces_id_llm_limit_step_up_required": "K2025-API-015",
+    "test_put_ops_workspaces_id_llm_limit_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_workspaces_id_llm_limit_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_ops_workspaces_id_llm_limit_rate_limited": "PUT の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_put_ops_workspaces_id_llm_limit_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_workspaces_id_llm_limit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "updateOpsLlmPermit": {
+   "file": "apps/api/test/features/F12/ops-llm.test.ts",
+   "reason": "許可は、お金を持つか・今の許可・動かし方の行の有無で答えが変わり、行の許可の列と運営の記録を書く。種では作れない（K-2025）",
+   "covers": {
+    "test_put_ops_workspaces_id_llm_permit_ok": "K2025-API-025",
+    "test_put_ops_workspaces_id_llm_permit_shape": "K2025-API-025",
+    "test_put_ops_workspaces_id_llm_permit_rejected_401": "K2025-API-028",
+    "test_put_ops_workspaces_id_llm_permit_rejected_403": "K2025-API-028",
+    "test_put_ops_workspaces_id_llm_permit_not_found": "K2025-API-028",
+    "test_put_ops_workspaces_id_llm_permit_rejected_422": "K2025-API-028",
+    "test_put_ops_workspaces_id_llm_permit_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_workspaces_id_llm_permit_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_ops_workspaces_id_llm_permit_rate_limited": "PUT の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_put_ops_workspaces_id_llm_permit_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_workspaces_id_llm_permit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  }
+ }
+}

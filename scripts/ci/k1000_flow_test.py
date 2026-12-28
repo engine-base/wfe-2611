@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """K-1000 の試験（段 13 の流れと文書：flow.json の A80・A138・ops-skills・運営のナビ、親 K-72 の apis、08_api/phase1/10 の上の数）。
 行 ID は K1000-FL-NNN（11_tickets/K-1000.md の表と 1 対 1）。段 10 の K-727 と同じ形：流れの正本は作り手の出力なので、
-phase1.py と flows.json を直して build_flow.py で作り直した flow.json を読む。テストはチケットを作る人が書き、実装する人は変えない"""
+phase1.py と flows.json を直して build_flow.py で作り直した flow.json を読む。テストはチケットを作る人が書き、実装する人は変えない
+K-2030（決める人 2026-12-27・12-28：プランは配るものの外の独立した画面）で FL-003・FL-004 を替え、FL-008 を足した（11_tickets/K-2030.md「前からの試験を替えた所」）"""
 from __future__ import annotations
 
 import json
@@ -26,7 +27,7 @@ USER_APIS = [
     "listWorkspacePlans", "changePlan",
 ]
 WORK_TYPE_APIS = ["getOpsWorkType", "getWorkTypeUpload", "listOpsWorkTypes", "releaseOpsWorkType", "rollbackOpsWorkType", "uploadWorkTypePackage"]
-R6_NAV = ["ops-home", "ops-tenant", "ops-support", "ops-notices", "ops-billing", "ops-skills", "ops-team"]
+R6_NAV = ["ops-home", "ops-tenant", "ops-support", "ops-notices", "ops-billing", "ops-skills", "ops-plans", "ops-audit", "ops-llm", "ops-disclosure", "ops-team"]
 GONE = "業務の型"
 
 
@@ -70,18 +71,37 @@ class FlowTest(unittest.TestCase):
         self.assertIn("A138", f12["acts"])
 
     def test_K1000_FL_003_ops_skills_screen(self) -> None:
-        """画面 ops-skills（配るもの）の目的と扱う物に「業務の型」が無く、目的に「操作」「ひな形」「プラン」が在り、扱う物はその 3 つ"""
+        """画面 ops-skills（配るもの）の目的と扱う物に「業務の型」が無く、目的に「スキル」「フック」「テンプレ」「操作」「ひな形」が在り、扱う物は前の 3 つ（K-2032・D-200.15）。プランの行為 A133 を持たない（K-2030：プランは配るものの外）"""
         s = [x for x in flow()["screens"] if x["id"] == "ops-skills"][0]
         self.assertNotIn(GONE, s["purpose"])
-        for w in ("操作", "ひな形", "プラン"):
+        for w in ("スキル", "フック", "テンプレ", "操作", "ひな形"):
             self.assertIn(w, s["purpose"])
-        self.assertEqual(s["objects"], ["操作", "ひな形", "プラン"])
+        self.assertEqual(s["objects"], ["スキル", "フック", "テンプレ"])
+        self.assertNotIn("A133", s["acts"])
+        self.assertEqual(s["route"], "/ops/skills")
 
     def test_K1000_FL_004_ops_nav(self) -> None:
-        """運営（R6）の主ナビは ワークスペース・1 社・問い合わせ・お知らせ・請求・配るもの・運営の人 の順（D-156.1）で、配るものの第 2 ナビは 操作・ひな形・プラン の 3 つ"""
+        """運営（R6）の主ナビは ワークスペース・1 社・問い合わせ・お知らせ・請求・配るもの・プラン・AI の動かし方と使用量・開示資料・運営の人 の順（D-156.1 を K-2030・K-2024・K-2026 で改めた）で、配るものの第 2 ナビは スキル・フック・テンプレ の 3 つ（K-2032。プランは無い）"""
         nav = flow()["navigation"]
         self.assertEqual(nav["by_role"]["R6"], R6_NAV)
-        self.assertEqual([x["label"] for x in nav["sub_by_screen"]["ops-skills"]], ["操作", "ひな形", "プラン"])
+        self.assertEqual([x["label"] for x in nav["sub_by_screen"]["ops-skills"]], ["スキル", "フック", "テンプレ"])
+        self.assertNotIn("ops-plans", nav["sub_by_screen"])
+
+    def test_K1000_FL_008_ops_plans_screen(self) -> None:
+        """画面 ops-plans（運営：プラン）が配るものとは別の画面として在る：道 /ops/plans・役は R6 だけ・行為は A133・扱う物は「プラン」・第 1 フェーズ。行為 A133 の画面は ops-plans だけ（K-2030）"""
+        f = flow()
+        hit = [x for x in f["screens"] if x["id"] == "ops-plans"]
+        self.assertEqual(len(hit), 1, "画面 ops-plans が 1 つでない")
+        s = hit[0]
+        self.assertEqual(s["name"], "運営：プラン")
+        self.assertEqual(s["route"], "/ops/plans")
+        self.assertEqual(s["roles"], ["R6"])
+        self.assertEqual(s["acts"], ["A133"])
+        self.assertEqual(s["objects"], ["プラン"])
+        self.assertEqual(s["release"], "v1")
+        self.assertNotIn("配るもの ›", s["purpose"])
+        self.assertEqual(f["act_to_screen"]["A133"], ["ops-plans"])
+        self.assertEqual(f["blueprint"]["A133"]["screen"], "ops-plans")
 
     def test_K1000_FL_005_no_work_type_for_ops(self) -> None:
         """運営の役 R6 の説明・用事 J12 の文・流れ F12 の行為の文のどれにも「業務の型」が無い"""
