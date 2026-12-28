@@ -409,6 +409,10 @@
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
+  "pc_settings": {
+   "class": "internal",
+   "why": "人ごとの使った量の知らせる割合と、いつも使う PC。app スキーマ・アプリの役は直に触れず、app の関数だけが読み書きする（口 updateMyUsage・PC の一覧・K-1959）"
+  },
   "permission_rules": {
    "class": "frozen",
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"

@@ -274,7 +274,7 @@ test("K480-UI-007 節目・残りの量・分類ごとの元の値が無いと�
     "マイルストーンのチケットに予定の時間を入れると出ます",
   );
   await expect(side(page).getByRole("region", { name: "分類ごと", exact: true })).toContainText(
-    "追加項目に「1 つ選ぶ」の項目を足すと出ます",
+    "「1 つ選ぶ」の追加項目を足すと出ます",
   );
   await expect(side(page).locator('[aria-disabled="true"]')).toHaveCount(0);
   await expect(page.locator(".k-f7-overview-faces")).toHaveCount(0);

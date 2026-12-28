@@ -108,7 +108,7 @@ export function ClassCounts({ value }: { value: ClassCountsProps | null }) {
   if (!value)
     return (
       <Box id="k-f7-overview-classes" title="分類ごと">
-        <p className="k-f7-overview-none">追加項目に「1 つ選ぶ」の項目を足すと出ます</p>
+        <p className="k-f7-overview-none">「1 つ選ぶ」の追加項目を足すと出ます</p>
       </Box>
     );
   return (
