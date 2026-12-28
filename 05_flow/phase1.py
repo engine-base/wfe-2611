@@ -307,9 +307,9 @@ NAV_SECTIONS = [
  ("knowledge", "ナレッジ", "book", ["knowledge"], ["D-127.10", "D-125.109"]),
  ("company", "ワークスペースの管理", "building", ["members", "member-detail", "layers", "masters", "audit", "company-settings", "company-model", "billing", "account-close", "llm-routes"], ["D-127.10", "D-128.47", "D-128.48", "D-200.6", "D-200.7", "D-200.8", "D-200.13", "D-200.19", "D-003"]),
  ("requests", "届いた依頼", "briefcase", ["requests"], ["D-127.10", "D-155.35"]),
- # v2 で増えた主ナビ（K-2017・通した下絵 /dev/mock/v2 の並び：届いた依頼のすぐ下に 台帳。会社モデルは D-200.19 でワークスペースの管理の中へ移し、タスクの行は D-202.1 で外し、チケットの「今日やること」にまとめた。目標は D-209.7 で 台帳 のすぐ下に足した）
+ # v2 で増えた主ナビ（K-2017・通した下絵 /dev/mock/v2 の並び：届いた依頼のすぐ下に 台帳。会社モデルは D-200.19 でワークスペースの管理の中へ移し、タスクの行は D-202.1 で外し、チケットの「今日やること」にまとめた。目標は D-209.7 で 台帳 のすぐ下に足した。頭はどの役も入れる goals。中の行の並びは features/V2/goals/goals-nav.tsx）
  ("records", "台帳", "clipboard-list", ["records", "ledger-def", "record-detail"], ["D-200.11", "D-038", "D-039"]),
- ("goals", "目標", "target", ["goals", "goal-allocation", "goal-edit"], ["D-209.7", "D-032", "D-034"]),
+ ("goals", "目標", "target", ["goals", "goal-allocation", "goal-edit", "hypotheses", "review", "my-progress"], ["D-209.7", "D-032", "D-034"]),
  ("me", "自分のメニュー", "circle-user", ["account", "credentials", "bridge-setup", "inquiry", "notices"], ["D-127.10", "D-128.55", "D-128.71"]),
  ("portal", "クライアントの場所", "inbox", ["portal"], ["D-127.10", "D-125.46"]),
  ("admin", "運営", "life-buoy", ["ops-home", "ops-tenant", "ops-support", "ops-notices", "ops-billing", "ops-skills", "ops-plans", "ops-audit", "ops-llm", "ops-disclosure", "ops-team"], ["D-127.10", "D-125.129", "D-128.67", "D-200.2", "D-200.4", "D-200.5", "D-200.16"]),

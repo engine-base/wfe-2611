@@ -3,7 +3,7 @@
 //   読む口は getGoalAllocation を 1 回。書いたら読み直す（配った数・合計・状態はサーバーが数え直す）
 import { notify } from "@/components/k";
 import { isAllocation, type GoalAllocation } from "@/features/V2/goals/answer";
-import { readGoal, useGoalRead, useGoalWrite } from "@/features/V2/goals/use-goal-write";
+import { readGoal, useGoalRead, useGoalWrite } from "../../use-goal-write";
 import { allocRows, allocationView } from "@/features/V2/goal-allocation/alloc-view";
 import { GoalAllocationView, type AllocOn } from "@/features/V2/goal-allocation/views";
 import { GoalFrame } from "../../goal-frame";

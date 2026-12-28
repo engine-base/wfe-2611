@@ -11,7 +11,7 @@ import {
   type ShowTo,
 } from "@/features/V2/goals/answer";
 import { createBody, updateBody, type GoalForm } from "@/features/V2/goals/goal-form";
-import { readGoal, useGoalRead, useGoalWrite, type GoalRead } from "@/features/V2/goals/use-goal-write";
+import { readGoal, useGoalRead, useGoalWrite, type GoalRead } from "./use-goal-write";
 import { GOAL_OWN, GOAL_PREFIX } from "@/features/F4/ticket-list/use-today-acts";
 
 export const SCREEN = "goals";

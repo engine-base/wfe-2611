@@ -4,7 +4,7 @@
 //   ・本番の今の項目（チケットを作る・チケット・承認待ち・（名前）のAI・ナレッジ・届いた依頼・グループ・ワークスペースの管理）は
 //     外枠 Shell がそのまま出す（消さない・並べ替えない）
 //   ・台帳（押すと開き、中に会社の台帳の名前が並ぶ・K-2035）は本番の項目になった（K-2017・flow.json の navigation）。Shell が出すので、ここには入れない（二重に出さない）
-//   ・まだ本番に無い主ナビ：目標（本番の項目のすぐ下・Shell の口 afterMain）。目標の葉が本番の項目にしたら、ここから外す
+//   ・目標も本番の項目になった（K-2053・D-209.7）。行は Shell が出し、ここには中に並べる下絵の行だけを持つ（goals-side.tsx）
 //   ・主ナビに置かない物（本番で置く場所の中に在る）：
 //       スキル＝（名前）のAI の中／会話のスレッド＝（名前）のAI の「話す」の中／チケットのくり返し＝チケットの中／台帳の 1 件＝台帳の行を開いた先
 //       管理に属する画面（会社モデルも・K-2048）＝ワークスペースの管理の中のメニュー（ws-sub.tsx）
@@ -13,8 +13,6 @@
 //   ・「外部サービスの連携」の入口は置かない（決める人 2026-12-27：画面ごと下絵から消した。サービスとつなぐのは AI の側のコネクタに任せ、
 //     ログインが要るサービスは、本番の「預けたログイン情報」に預けた物で AI が操作する）
 //   本番の並びを変えるときは flow.json の navigation を直す（ここは下見だけで、本番には効かない）
-export type V2NavIcon = "ai" | "goal" | "knowledge" | "model" | "admin";
-
 export interface V2NavLeaf {
   /** 画面の id（flow.json の screens） */
   screen: string;
@@ -25,13 +23,6 @@ export interface V2NavLeaf {
   /** 下絵の道へ行く入口か（偽なら本物の画面へ出る） */
   mock: boolean;
 }
-export interface V2NavGroup {
-  key: string;
-  label: string;
-  icon: V2NavIcon;
-  items: readonly V2NavLeaf[];
-}
-
 /** 下絵の索引 */
 export const V2_INDEX = "/dev/mock/v2";
 
@@ -43,22 +34,15 @@ const mock = (screen: string, label: string): V2NavLeaf => ({
   pending: false,
   mock: true,
 });
-/** v2 で増える主ナビの項目（本番の項目のすぐ下に並ぶ） */
-export const V2_NAV_MAIN: readonly V2NavGroup[] = [
-  {
-    key: "goal",
-    label: "目標",
-    icon: "goal",
-    items: [
-      // 「仮説と施策」を一番上に（決める人 2026-12-26 の声）。ほかの順は前のまま
-      mock("hypotheses", "仮説と施策"),
-      mock("goals", "目標"),
-      mock("goal-allocation", "目標の配分"),
-      mock("goal-edit", "目標を改訂する"),
-      mock("review", "ふりかえり"),
-      mock("my-progress", "自分の目標"),
-    ],
-  },
+/** 左のメニューの「目標」の中（本番の行 features/V2/goals/goals-nav.tsx と同じ並び。下見では、道に id が要る 2 つも並べて開けるようにする） */
+export const V2_NAV_GOALS: readonly V2NavLeaf[] = [
+  // 「仮説と施策」を一番上に（決める人 2026-12-26 の声）。ほかの順は前のまま
+  mock("hypotheses", "仮説と施策"),
+  mock("goals", "目標"),
+  mock("goal-allocation", "目標の配分"),
+  mock("goal-edit", "目標を改訂する"),
+  mock("review", "ふりかえり"),
+  mock("my-progress", "自分の目標"),
 ];
 
 /** 運営の場所で v2 で増える行（運営の左のバーの プラン のすぐ下・OpsShell の口 extraNav）。配るもの（ops-catalog）とプラン（ops-plans）は本番の項目そのものなので入れない */

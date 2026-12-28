@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Confirm } from "@/components/k";
 import { isRevision, type GoalRevision } from "@/features/V2/goals/answer";
 import { readNumber } from "@/features/V2/goals/goal-form";
-import { readGoal, useGoalRead, useGoalWrite } from "@/features/V2/goals/use-goal-write";
+import { readGoal, useGoalRead, useGoalWrite } from "../../use-goal-write";
 import { editView, reviseBody, settleItems, undecided } from "@/features/V2/goal-edit/edit-view";
 import { GoalEditView, type EditOn } from "@/features/V2/goal-edit/views";
 import { GoalDialog } from "@/features/V2/today/dialogs";

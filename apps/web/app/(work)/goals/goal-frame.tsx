@@ -5,7 +5,7 @@ import { ErrorState, LoadingBody, NoAccess, PageBody, PageHeader } from "@/compo
 import { PAGE_ERROR } from "@/components/k/error-of";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import type { ShellScreen } from "@/features/F4/create-ticket/shell-frames";
-import type { GoalRead } from "@/features/V2/goals/use-goal-write";
+import type { GoalRead } from "./use-goal-write";
 import { getToken } from "@/lib/api/client";
 
 interface Props<T> {

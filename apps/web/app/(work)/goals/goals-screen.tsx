@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ErrorState, LoadingBody, NoAccess, PageBody, PageHeader } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
-import { GOAL_OWN, GOAL_PREFIX } from "@/features/F4/ticket-list/use-today-acts";
+import { goalChoicesOf, namedGoals } from "@/features/F4/ticket-list/use-goal-choices";
 import type { GoalBoard, GoalRow } from "@/features/V2/goals/answer";
 import { allocHref } from "@/features/V2/goals/board-parts";
 import { MENU, SUB, boardView, pickable, type BoardOn } from "@/features/V2/goals/board-view";
@@ -14,7 +14,7 @@ import { EntryDialog, GoalFormDialog, ShowDialog } from "@/features/V2/goals/dia
 import { formOf, newForm, ownerChoices, parentChoices } from "@/features/V2/goals/goal-form";
 import { byIdOf, goalTitle } from "@/features/V2/goals/goal-shape";
 import { GoalsEmptyView, GoalsView, type GoalsTab } from "@/features/V2/goals/views";
-import { GoalDialog, type GoalChoice } from "@/features/V2/today/dialogs";
+import { GoalDialog } from "@/features/V2/today/dialogs";
 import { getToken } from "@/lib/api/client";
 import { isBuilt } from "@/lib/built-routes";
 import { SCREEN, useBoard, useGoalActs, useTrend, type GoalActs } from "./use-goals";
@@ -22,7 +22,6 @@ import { SCREEN, useBoard, useGoalActs, useTrend, type GoalActs } from "./use-go
 const PATH = "/goals";
 const LABEL = "目標";
 const TABS: readonly GoalsTab[] = ["tree", "flow", "timeline", "loose", "spent"];
-const OWN: GoalChoice = { value: GOAL_OWN, label: "自主目標にする", hint: "上と関係なく自分で決める" };
 const CHOOSE = "目標を 1 つ選んでください";
 
 /** 道の ?tab= ?goal= を書き替える（口は呼び直さない） */
@@ -43,7 +42,7 @@ function LinkWindow({ board, acts, ticket }: { board: GoalBoard; acts: GoalActs;
   return (
     <GoalDialog
       target={`${t.number} ${t.title}`}
-      choices={[...board.rows.map((r) => ({ value: `${GOAL_PREFIX}${r.id}`, label: nameOf(board, r) })), OWN]}
+      choices={goalChoicesOf(namedGoals(board))}
       busy={acts.busy}
       onGo={(v) => {
         setUnset(v === "");
