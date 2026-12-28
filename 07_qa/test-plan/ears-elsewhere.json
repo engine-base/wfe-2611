@@ -10369,7 +10369,8 @@
      "file": "apps/api/test/features/F1/terms.test.ts",
      "mark": "K53-API-005"
     },
-    "test_get_company_model_session_unresolved": {
+    "test_get_company_model_session_unresolved": "K2020-API-011",
+    "test_get_company_model_session_unresolved_2": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
     },
@@ -10397,7 +10398,8 @@
      "file": "apps/api/test/features/F1/terms.test.ts",
      "mark": "K53-API-005"
     },
-    "test_post_company_model_templates_session_unresolved": {
+    "test_post_company_model_templates_session_unresolved": "K2020-API-026",
+    "test_post_company_model_templates_session_unresolved_2": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
     },
