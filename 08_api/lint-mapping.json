@@ -2004,6 +2004,17 @@
    ]
   },
   {
+   "method": "PATCH",
+   "path": "/api/v1/me/usage",
+   "implementation_path": "apps/api/src/routes/sessions.ts::updateMyUsage",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A94"
+   ]
+  },
+  {
    "method": "POST",
    "path": "/api/v1/me/workspaces",
    "implementation_path": "apps/api/src/routes/tenants.ts::createMyWorkspace",
@@ -4170,6 +4181,17 @@
    ],
    "acts": [
     "A69"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/workspace/signals",
+   "implementation_path": "apps/api/src/routes/tenants.ts::updateWorkspaceSignals",
+   "screen_ids_referencing": [
+    "company-settings"
+   ],
+   "acts": [
+    "A75"
    ]
   }
  ]

@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:04e72e1789f31f44
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:4fc59ba1aafe858c
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -184,6 +184,7 @@ export interface Ops {
   confirmTwoFactor: { params: never; query: never; body: T.TwoFactorConfirmInput; data: T.TwoFactorEnabled };
   startTwoFactor: { params: never; query: never; body: T.TwoFactorStartInput; data: T.TwoFactorSetup };
   getMyUsage: { params: never; query: never; body: never; data: T.MyUsage };
+  updateMyUsage: { params: never; query: never; body: T.MyUsageSettingsInput; data: T.MyUsageSettings };
   createMyWorkspace: { params: never; query: never; body: T.MyWorkspaceCreateInput; data: T.MyWorkspaceCreated };
   leaveWorkspace: { params: { id: string }; query: never; body: never; data: T.WorkspaceLeft };
   switchWorkspace: { params: { id: string }; query: never; body: T.WorkspaceSwitchInput; data: T.WorkspaceSwitched };
@@ -379,5 +380,6 @@ export interface Ops {
   updateWorkspacePermissions: { params: never; query: never; body: T.WorkspacePermissionsInput; data: T.WorkspacePermissions };
   changePlan: { params: never; query: never; body: T.PlanChangeInput; data: T.PlanChange };
   listWorkspacePlans: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.PlanChoice[] };
+  updateWorkspaceSignals: { params: never; query: never; body: T.WorkspaceSignalsInput; data: T.WorkspaceSignals };
 }
 export type OpName = keyof Ops;

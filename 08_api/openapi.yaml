@@ -3052,6 +3052,8 @@ components:
           type: string
           format: uuid
           nullable: true
+        runner:
+          type: string
         scope_id:
           type: string
           format: uuid
@@ -13321,6 +13323,17 @@ components:
           maxLength: 200
         with_children:
           type: boolean
+        stuck_reason:
+          type: string
+          nullable: true
+          maxLength: 200
+          pattern: '[^ \t\n\r\v\f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff\u0000-\u001f\u007f-\u009f]'
+        due_time:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        move_followers:
+          type: boolean
       additionalProperties: false
       x-operation: updateTicket
       allOf:
@@ -13363,6 +13376,8 @@ components:
           - title
         - required:
           - with_children
+        - required:
+          - stuck_reason
       - anyOf:
         - not:
             required:
@@ -13402,6 +13417,18 @@ components:
         - not:
             required:
             - due_reason
+        - required:
+          - due_on
+      - anyOf:
+        - not:
+            required:
+            - due_time
+        - required:
+          - due_on
+      - anyOf:
+        - not:
+            required:
+            - move_followers
         - required:
           - due_on
       - anyOf:
@@ -15282,6 +15309,7 @@ components:
           enum:
           - related
           - derived_from
+          - follows
       additionalProperties: false
       x-operation: createTicketLink
       required:
@@ -21318,6 +21346,49 @@ components:
       - code
       - state
       x-required-by: hooks
+    WorkspaceSignalsInput:
+      type: object
+      properties:
+        due_soon_days:
+          type: integer
+          minimum: 1
+          maximum: 90
+        stuck_hold_days:
+          type: integer
+          minimum: 1
+          maximum: 90
+        stuck_reply_days:
+          type: integer
+          minimum: 1
+          maximum: 90
+      additionalProperties: false
+      x-operation: updateWorkspaceSignals
+      anyOf:
+      - required:
+        - due_soon_days
+      - required:
+        - stuck_hold_days
+      - required:
+        - stuck_reply_days
+    MyUsageSettingsInput:
+      type: object
+      properties:
+        notify_at_percent:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 100
+        primary_device_id:
+          type: string
+          format: uuid
+          nullable: true
+      additionalProperties: false
+      x-operation: updateMyUsage
+      anyOf:
+      - required:
+        - notify_at_percent
+      - required:
+        - primary_device_id
     ScopeOverview:
       type: object
       properties:
@@ -21337,6 +21408,12 @@ components:
           type: array
           items:
             type: object
+        remaining:
+          type: object
+          nullable: true
+        classes:
+          type: object
+          nullable: true
         total:
           type: integer
       x-operation: getScopeOverview
@@ -21836,6 +21913,7 @@ components:
             type: object
         notify_at_percent:
           type: integer
+          nullable: true
         on_exhausted:
           type: string
       x-operation: getMyUsage
@@ -21962,6 +22040,9 @@ components:
           type: object
           nullable: true
           x-ref: MilestoneRef
+        stuck:
+          type: object
+          nullable: true
       x-operation: getTicket
     TicketKindChoice:
       type: object
@@ -24344,6 +24425,8 @@ components:
           type: object
         access:
           type: object
+        signals:
+          type: object
       x-operation: getWorkspaceSettings
     WorkspaceRenamed:
       type: object
@@ -25374,6 +25457,8 @@ components:
         revoke_reason:
           type: string
           nullable: true
+        always_use:
+          type: boolean
         usable:
           type: string
         verified_at:
@@ -25659,6 +25744,27 @@ components:
         upstream:
           type: string
       x-operation: removeChatgptLink
+    WorkspaceSignals:
+      type: object
+      properties:
+        due_soon_days:
+          type: integer
+        stuck_hold_days:
+          type: integer
+        stuck_reply_days:
+          type: integer
+      x-operation: updateWorkspaceSignals
+    MyUsageSettings:
+      type: object
+      properties:
+        notify_at_percent:
+          type: integer
+          nullable: true
+        primary_device_id:
+          type: string
+          format: uuid
+          nullable: true
+      x-operation: updateMyUsage
     TicketKindRef:
       type: object
       properties:
@@ -43098,6 +43204,84 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+    patch:
+      operationId: updateMyUsage
+      summary: 更新（me）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい
+      tags:
+      - sessions
+      x-acts:
+      - A94
+      x-screens:
+      - account
+      x-choke-points:
+      - C2
+      x-source:
+      - D-104.16
+      x-permission: self
+      x-permission-scope: 自分のアカウントの知らせる割合と、いつも使う PC（K-1959）
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MyUsageSettingsInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/MyUsageSettings'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/me/workspaces:
     post:
       operationId: createMyWorkspace
@@ -56985,7 +57169,7 @@ paths:
           x-unexpressible-422:
           - 追加項目（fields）の欄の名前の決まり（項目の id の uuid）
         '409':
-          description: E-CONF-030／E-CONF-032／E-CONF-034／E-CONF-035／E-CONF-036／E-TKT-001／E-TKT-002／E-TKT-003／E-TKT-004／E-FLD-001／E-FLD-002／E-FLD-003／E-FLD-004／E-VAL-028／E-DUE-005／E-DUE-006／E-DUE-007／E-DUE-008／E-VAL-012／E-HND-004／E-CONF-041／E-CONF-042
+          description: E-CONF-030／E-CONF-032／E-CONF-034／E-CONF-035／E-CONF-036／E-TKT-001／E-TKT-002／E-TKT-003／E-TKT-004／E-FLD-001／E-FLD-002／E-FLD-003／E-FLD-004／E-VAL-028／E-DUE-005／E-DUE-006／E-DUE-007／E-DUE-008／E-VAL-012／E-HND-004／E-CONF-041／E-CONF-042／E-CONF-018／E-DUE-009
           content:
             application/json:
               schema:
@@ -59385,7 +59569,7 @@ paths:
   /api/v1/tickets/{id}/links:
     get:
       operationId: listTicketLinks
-      summary: 取得（ticket_links）— チケットのつながり（関連・派生元）を見る。片方が見えないときは番号だけ。子チケットは meta.children
+      summary: 取得（ticket_links）— チケットのつながり（関連・派生元・続く）を見る。片方が見えないときは番号だけ。子チケットは meta.children
       tags:
       - ticket_links
       x-acts:
@@ -61934,6 +62118,84 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/workspace/signals:
+    patch:
+      operationId: updateWorkspaceSignals
+      summary: 更新（workspace）— 会社の設定を決める
+      tags:
+      - tenants
+      x-acts:
+      - A75
+      x-screens:
+      - company-settings
+      x-choke-points:
+      - C2
+      x-source:
+      - D-042
+      - D-042.5
+      - D-075
+      - D-076.2
+      - D-125.167
+      - D-127.9
+      x-permission: admin
+      x-permission-scope: 管理者だけ（期限間近・詰まりの印を出す日数・K-1957）
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspaceSignalsInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkspaceSignals'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
           content:
             application/json:
               schema:

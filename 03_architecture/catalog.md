@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 376（作った 337・後のフェーズの行為だけ 20）・前の道すじ 16・表 174・画面の部品 30・共通の処理 13・エラー 542・部品 85・設定 55
+API 378（作った 339・後のフェーズの行為だけ 21）・前の道すじ 16・表 174・画面の部品 30・共通の処理 13・エラー 542・部品 85・設定 55
 
 ## 共通の処理
 
@@ -212,10 +212,10 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `updateMe` | PATCH /api/v1/me | 更新（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-70,K-833 |
 | `listMyAiConnections` | GET /api/v1/me/ai-connections | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1524 |
 | `revokeMyAiConnection` | DELETE /api/v1/me/ai-connections/:id | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1524 |
-| `getMyAiLinks` | GET /api/v1/me/ai-links | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951,K-1953 |
-| `removeChatgptLink` | DELETE /api/v1/me/ai-links/chatgpt | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951,K-1953 |
-| `finishChatgptLink` | POST /api/v1/me/ai-links/chatgpt/finish | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951,K-1953 |
-| `startChatgptLink` | POST /api/v1/me/ai-links/chatgpt/start | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951,K-1953 |
+| `getMyAiLinks` | GET /api/v1/me/ai-links | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951 |
+| `removeChatgptLink` | DELETE /api/v1/me/ai-links/chatgpt | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951 |
+| `finishChatgptLink` | POST /api/v1/me/ai-links/chatgpt/finish | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951 |
+| `startChatgptLink` | POST /api/v1/me/ai-links/chatgpt/start | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951 |
 | `uploadAvatar` | POST /api/v1/me/avatar | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-70,K-834 |
 | `requestEmailChange` | POST /api/v1/me/email-change | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-70,K-835 |
 | `cancelEmailChange` | DELETE /api/v1/me/email-change | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1941 |
@@ -248,6 +248,7 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `uploadWorkspaceLogo` | POST /api/v1/workspace/logo | 作成・実行（workspace）— 会社の設定を決める | F10 | 作った | K-828 |
 | `getWorkspaceMembers` | GET /api/v1/workspace/members | 取得（workspace）— 人を招く（層・権限の束） | F10 | 作った | K-70,K-419 |
 | `updateWorkspacePermissions` | PATCH /api/v1/workspace/permissions | 更新（workspace）— 会社の設定を決める | F10 | 作った | K-829 |
+| `updateWorkspaceSignals` | PATCH /api/v1/workspace/signals | 更新（workspace）— 会社の設定を決める | F10 | 作った | K-1957 |
 | `reportClientRequestDraft` | POST /api/v1/bridge/jobs/:id/client-request-draft | 作成・実行（bridge）— 届いた依頼を受けてチケットにする／断る | F11 | 契約だけ（501） | K-897 |
 | `listClientRequests` | GET /api/v1/client_requests | 取得（client_requests）— 届いた依頼を受けてチケットにする／断る | F11 | 作った | K-892 |
 | `getClientRequest` | GET /api/v1/client_requests/:id | 取得（client_requests）— 届いた依頼を受けてチケットにする／断る | F11 | 作った | K-892 |
@@ -345,7 +346,7 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `claimPairingCode` | POST /api/v1/bridge/claim | 作成・実行（bridge）— 自分の PC をつなぐ | F3 | 作った | K-57 |
 | `reportCredentialCheck` | POST /api/v1/bridge/credentials/:id/check-result | 作成・実行（bridge）— 設定（ログイン情報・API キー・決まった値）を整える | F3 | 作った | K-355 |
 | `resolveCredential` | POST /api/v1/bridge/credentials/resolve | 作成・実行（bridge）— 設定（ログイン情報・API キー・決まった値）を整える | F3 | 作った | K-56,K-354 |
-| `listMyDevices` | GET /api/v1/bridge/devices | 取得（bridge）— 自分の PC をつなぐ | F3 | 作った | K-57,K-1510,K-1953 |
+| `listMyDevices` | GET /api/v1/bridge/devices | 取得（bridge）— 自分の PC をつなぐ | F3 | 作った | K-57,K-1510 |
 | `updateMyDevice` | PATCH /api/v1/bridge/devices/:id | 更新（bridge）— 自分の PC をつなぐ | F3 | 作った | K-364 |
 | `revokeMyDevice` | DELETE /api/v1/bridge/devices/:id | 削除（bridge）— 自分の PC をつなぐ | F3 | 作った | K-362 |
 | `checkMyDeviceBrowser` | POST /api/v1/bridge/devices/:id/browser-check | 作成・実行（bridge）— 自分の PC をつなぐ | F3 | 作った | K-365 |
@@ -368,7 +369,7 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `createTicket` | POST /api/v1/tickets | 作成・実行（tickets）— 過去のチケットを複製して作る／見本のチケットを試す | F3,F4 | 作った | K-60 |
 | `getArtifactVersion` | GET /api/v1/artifact_versions/:id | 取得（artifact_versions）— チケットの中身（区画）を書く・直す | F4 | 契約だけ（501） | K-59 |
 | `createConversation` | POST /api/v1/conversations | 作成・実行（conversations）— 自分の AI と壁打ちしてチケットの案を作る／自分のAIとの会話を分けて始める・一覧から選んで続きを話 | F4 | 作った | K-59 |
-| `sendConversationMessage` | POST /api/v1/conversations/:id/messages | 作成・実行（conversations）— 自分の AI と壁打ちしてチケットの案を作る／自分の AI に指示する・相談する（会話・添付・許可・成 | F4,F5 | 作った | K-61,K-758,K-1952,K-1953 |
+| `sendConversationMessage` | POST /api/v1/conversations/:id/messages | 作成・実行（conversations）— 自分の AI と壁打ちしてチケットの案を作る／自分の AI に指示する・相談する（会話・添付・許可・成 | F4,F5 | 作った | K-61,K-758 |
 | `listMyTicketDrafts` | GET /api/v1/me/ticket-drafts | 取得（me）— チケットを作る（画面で・下書きから） | F4 | 作った | K-60 |
 | `saveMyTicketDraft` | POST /api/v1/me/ticket-drafts | 作成・実行（me）— チケットを作る（画面で・下書きから） | F4 | 作った | K-60 |
 | `listMembers` | GET /api/v1/members | 取得（members）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 契約だけ（501） | K-60 |
@@ -394,7 +395,7 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `listTicketItemChanges` | GET /api/v1/tickets/:id/item-changes | 取得（ticket_messages）— 項目の変更の点と、比べる 2 つの点の正味の変わりを見る | F4 | 作った | K-433 |
 | `restoreTicketItems` | POST /api/v1/tickets/:id/item-changes/restore | 作成・実行（tickets）— チケットの中身（区画）を書く・直す | F4 | 作った | K-59,K-576 |
 | `previewTicketKindChange` | GET /api/v1/tickets/:id/kind-change-preview | 取得（tickets）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 契約だけ（501） | K-59 |
-| `listTicketLinks` | GET /api/v1/tickets/:id/links | 取得（ticket_links）— チケットのつながり（関連・派生元）を見る。片方が見えないときは番号だけ。子チケットは meta.children | F4 | 作った | K-59,K-441 |
+| `listTicketLinks` | GET /api/v1/tickets/:id/links | 取得（ticket_links）— チケットのつながり（関連・派生元・続く）を見る。片方が見えないときは番号だけ。子チケットは meta.children | F4 | 作った | K-59,K-441 |
 | `createTicketLink` | POST /api/v1/tickets/:id/links | 作成・実行（tickets）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 作った | K-59,K-441 |
 | `listTicketReferences` | GET /api/v1/tickets/:id/references | 取得（tickets）— チケットの中身（区画）を書く・直す | F4 | 契約だけ（501） | K-59 |
 | `listTestSpecs` | GET /api/v1/tickets/:id/test-specs | 取得（test_specs）— チケットの確認項目を作った順に見る（文・チェック・出どころ） | F4 | 作った | K-59,K-434 |
@@ -544,6 +545,7 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `confirmTwoFactor` | POST /api/v1/me/two-factor/confirm | 作成・実行（me）— 2段階認証を設定する | （後のフェーズ） | 作った | K-311 |
 | `startTwoFactor` | POST /api/v1/me/two-factor/enable | 作成・実行（me）— 2段階認証を設定する | （後のフェーズ） | 作った | K-311 |
 | `getMyUsage` | GET /api/v1/me/usage | 取得（me）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい | （後のフェーズ） | 作った | K-73 |
+| `updateMyUsage` | PATCH /api/v1/me/usage | 更新（me）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい | （後のフェーズ） | 作った | K-1959 |
 | `resetMemberTwoFactor` | POST /api/v1/members/:id/two-factor/reset | 作成・実行（members）— 2段階認証を設定する | （後のフェーズ） | 契約だけ（501） | K-73 |
 | `createArtifactFromMessage` | POST /api/v1/messages/:id/artifacts | 作成・実行（messages）— 自分のAIの返事を成果物に書き出し、会話の横で開いて直す | （後のフェーズ） | 契約だけ（501） | K-73 |
 

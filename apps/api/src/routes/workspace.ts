@@ -15,4 +15,5 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.patch("/api/v1/workspace/permissions", op(deps, "updateWorkspacePermissions"));
   app.post("/api/v1/workspace/plan", op(deps, "changePlan"));
   app.get("/api/v1/workspace/plans", op(deps, "listWorkspacePlans"));
+  app.patch("/api/v1/workspace/signals", op(deps, "updateWorkspaceSignals"));
 }

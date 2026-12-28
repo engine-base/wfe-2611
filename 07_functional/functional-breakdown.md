@@ -270,8 +270,8 @@
 | ops-support | 運営：問い合わせ | A43 A70 | 2 | 45 | 50 | 10 | R6 |
 | ops-home | 運営：ワークスペースの一覧 | A138 A60 | 4 | 45 | 50 | 20 | R6 |
 | ops-catalog | 運営：配るもの | A59 A79 | 1 | 0 | 2 | 13 | R6 |
-| account | 自分の設定 | A74 A94 | 2 | 45 | 66 | 19 | R1 R2 R3 R4 |
-| company-settings | ワークスペースの設定 | A75 | 2 | 45 | 53 | 19 | R1 R2 |
+| account | 自分の設定 | A74 A94 | 2 | 45 | 67 | 19 | R1 R2 R3 R4 |
+| company-settings | ワークスペースの設定 | A75 | 2 | 45 | 54 | 19 | R1 R2 |
 | llm-routes | AI の経路 | A82 | 4 | 0 | 1 | 2 | R1 R2 |
 | app-setup | アプリと通知 | A83 | 3 | 0 | 1 | 7 | R1 R2 R3 R4 |
 | import | 取り込み | A76 | 1 | 0 | 1 | 8 | R1 R2 |

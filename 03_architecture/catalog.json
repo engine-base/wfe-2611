@@ -5,9 +5,9 @@
   "D-128.129"
  ],
  "counts": {
-  "api": 376,
-  "api_built": 337,
-  "api_only_later_phase": 20,
+  "api": 378,
+  "api_built": 339,
+  "api_only_later_phase": 21,
   "legacy_routes": 16,
   "db": 174,
   "ui": 30,
@@ -821,8 +821,7 @@
    "status": "作った",
    "owner_tickets": [
     "K-57",
-    "K-1510",
-    "K-1953"
+    "K-1510"
    ]
   },
   {
@@ -1610,9 +1609,7 @@
    "status": "作った",
    "owner_tickets": [
     "K-61",
-    "K-758",
-    "K-1952",
-    "K-1953"
+    "K-758"
    ]
   },
   {
@@ -2615,8 +2612,7 @@
    ],
    "status": "作った",
    "owner_tickets": [
-    "K-1951",
-    "K-1953"
+    "K-1951"
    ]
   },
   {
@@ -2633,8 +2629,7 @@
    ],
    "status": "作った",
    "owner_tickets": [
-    "K-1951",
-    "K-1953"
+    "K-1951"
    ]
   },
   {
@@ -2651,8 +2646,7 @@
    ],
    "status": "作った",
    "owner_tickets": [
-    "K-1951",
-    "K-1953"
+    "K-1951"
    ]
   },
   {
@@ -2669,8 +2663,7 @@
    ],
    "status": "作った",
    "owner_tickets": [
-    "K-1951",
-    "K-1953"
+    "K-1951"
    ]
   },
   {
@@ -3113,6 +3106,21 @@
    "status": "作った",
    "owner_tickets": [
     "K-73"
+   ]
+  },
+  {
+   "op": "updateMyUsage",
+   "method": "PATCH",
+   "path": "/api/v1/me/usage",
+   "what": "更新（me）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい",
+   "flows": [],
+   "only_later_phase": true,
+   "tables": [
+    "sessions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-1959"
    ]
   },
   {
@@ -6019,7 +6027,7 @@
    "op": "listTicketLinks",
    "method": "GET",
    "path": "/api/v1/tickets/:id/links",
-   "what": "取得（ticket_links）— チケットのつながり（関連・派生元）を見る。片方が見えないときは番号だけ。子チケットは meta.children",
+   "what": "取得（ticket_links）— チケットのつながり（関連・派生元・続く）を見る。片方が見えないときは番号だけ。子チケットは meta.children",
    "flows": [
     "F4"
    ],
@@ -6485,6 +6493,23 @@
    "owner_tickets": [
     "K-72",
     "K-961"
+   ]
+  },
+  {
+   "op": "updateWorkspaceSignals",
+   "method": "PATCH",
+   "path": "/api/v1/workspace/signals",
+   "what": "更新（workspace）— 会社の設定を決める",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tenants"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-1957"
    ]
   }
  ],

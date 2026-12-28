@@ -7846,6 +7846,10 @@
     "type": "timestamp with time zone",
     "nullable": true
    },
+   "due_soon_days": {
+    "type": "integer",
+    "nullable": false
+   },
    "half_made_at": {
     "type": "timestamp with time zone",
     "nullable": true
@@ -7909,6 +7913,14 @@
    "stopped_at": {
     "type": "timestamp with time zone",
     "nullable": true
+   },
+   "stuck_hold_days": {
+    "type": "integer",
+    "nullable": false
+   },
+   "stuck_reply_days": {
+    "type": "integer",
+    "nullable": false
    },
    "tenant_id": {
     "type": "uuid",
@@ -9006,6 +9018,10 @@
     "type": "date",
     "nullable": true
    },
+   "due_time": {
+    "type": "text",
+    "nullable": true
+   },
    "estimate_minutes": {
     "type": "integer",
     "nullable": true
@@ -9060,6 +9076,18 @@
    },
    "start_on": {
     "type": "date",
+    "nullable": true
+   },
+   "stuck_at": {
+    "type": "timestamp with time zone",
+    "nullable": true
+   },
+   "stuck_by": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "stuck_reason": {
+    "type": "text",
     "nullable": true
    },
    "tenant_id": {

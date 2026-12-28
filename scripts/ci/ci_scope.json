@@ -9822,6 +9822,93 @@
   },
   {
    "paths": [
+    "apps/api/src/hooks/workspace-signals.ts",
+    "apps/api/src/features/F10/workspace/signals.ts",
+    "packages/db/migrations/20261228060000_workspace_signals.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/workspace-signals.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F10/workspace-signals.test.ts"
+   ],
+   "readers": [
+    "apps/api/test/generated/patch_workspace_signals.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F7/overview/amounts.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/scope-overview.test.ts",
+    "apps/api/test/features/F7/overview-milestones.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/hooks/my-usage.ts",
+    "apps/api/src/features/F3/usage/**",
+    "packages/db/migrations/20261228040000_pc_settings.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F3/usage-settings.test.ts",
+    "apps/api/test/features/F3/my-usage.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F3/usage-settings.test.ts"
+   ],
+   "readers": [
+    "apps/api/test/generated/patch_me_usage.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261228050000_audit_list_ops.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/audit-list.test.ts",
+    "apps/api/test/features/F10/audit-search.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F7/stuck/**",
+    "apps/api/src/features/ticket-update/**",
+    "apps/api/src/hooks/ticket-update.ts",
+    "packages/db/migrations/20261228070000_ticket_stuck.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/stuck.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F7/due/",
+    "apps/api/src/features/ticket-update/**",
+    "apps/api/src/hooks/ticket-update.ts",
+    "packages/db/migrations/20261228080000_ticket_due_time.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/due-time.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F7/due/",
+    "apps/api/src/features/F4/ticket-links/",
+    "packages/db/migrations/20261228090000_ticket_follow.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/due-follow.test.ts"
+   ]
+  },
+  {
+   "paths": [
     "apps/web/features/V2/**",
     "apps/web/app/(dev)/dev/mock/v2/**"
    ],
@@ -10482,7 +10569,8 @@
   "apps/web/tests/k/k1935-ops-plan-add.spec.ts": "答えの見本 ops-plans-mock.ts・ops-mock.ts・ops-answers.ts を読む（実ブラウザの試験は web の組が流す）・K-1935",
   "apps/web/tests/k/k1936-ops-plan-choices.spec.ts": "答えの見本 ops-mock.ts・ops-ws-mock.ts・ops-ws-answers.ts を読む（実ブラウザの試験は web の組が流す）・K-1936",
   "apps/web/tests/k/k1937-ops-added-plans.spec.ts": "答えの見本 ops-mock.ts・ops-notices-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-1937",
-  "apps/api/test/features/contract/k144.d/K-1945.ts": "葉の hooks のファイルを F3/leaf-hooks.ts の動的 import で読む。読む物と使う試験は data_links で結ぶ・K-1945"
+  "apps/api/test/features/contract/k144.d/K-1945.ts": "葉の hooks のファイルを F3/leaf-hooks.ts の動的 import で読む。読む物と使う試験は data_links で結ぶ・K-1945",
+  "apps/api/test/features/contract/k144.d/K-1959.ts": "葉の hooks のファイルを F3/leaf-hooks.ts の動的 import で読む。読む物と使う試験は data_links で結ぶ・K-1959"
  },
  "web_select": {
   "_doc": "web の組でチケットの範囲の回に流す画面の試験の選び方（K-177・scripts/ci/web_select.py）。registry：みんなが書き足す一覧のファイル（作った人で選ばない）。all_on：変えたら全部の物。web_own：画面ごとのコード（作ったチケットの試験・当たらなければ全部）。web_tests：試験の置き場。gates：専用の段の画面の試験（G48・G59 の一覧に無く、その段が流す。tests が試験・on が変えたらその段を起こすファイル・K-238）。always_when_enrolled：突き合わせに入れた組が在るとき、画面の組が起きる回には必ず選ぶ段（K-379）",
