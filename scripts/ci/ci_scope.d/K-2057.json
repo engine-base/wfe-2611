@@ -1,0 +1,50 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261229170000_conversation_find.sql",
+    "packages/db/migrations/**",
+    "apps/api/src/features/F5/talk/**",
+    "05_flow/screen_api.d/K-757.py",
+    "05_flow/screen_api.d/K-2031.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/k2057-conversation-find.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261229170100_member_usage.sql",
+    "packages/db/migrations/**",
+    "apps/api/src/features/F10/admin/members/get.ts",
+    "apps/api/src/features/F3/usage/index.ts",
+    "05_flow/screen_api.d/K-810.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/k2057-member-usage.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F5/room/**"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2057-conversation-find.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F10/member/**",
+    "apps/web/features/F3/connect-pc/pc-cards.tsx",
+    "apps/web/features/F3/connect-pc/usage-text.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2057-member-usage.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2057-conversation-find.spec.ts": "道具 talk-mock.ts・clone-thread-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2057",
+  "apps/web/tests/k/k2057-member-usage.spec.ts": "道具 f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2057"
+ }
+}
