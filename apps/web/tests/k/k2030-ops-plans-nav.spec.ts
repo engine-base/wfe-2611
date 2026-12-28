@@ -7,6 +7,7 @@
 //   口は網の手前で差し替える（ops-mock.ts → ops-plans-mock.ts → ops-plan-mcp-mock.ts → ops-templates-mock.ts）。今は ops-plans-mock.ts の NOW に止める。固定の待ちは使わない。
 //   D-200.4・D-200.5・D-200.16：運営の人なら誰にでも出る 3 行（運営の記録・AI の動かし方と使用量・開示資料）が、できることで出る項目の下に増えた。
 //   題の「n つ」はできることで出る項目の数。並びの期待は 3 行を入れた全部（ops-mock.ts の withExtra）で、ほかの行が混ざれば赤になる
+//   K-2038：読み中のメニューの棒は、誰にでも出る 3 行の分も置くので 7 → 10 に替えた（11_tickets/K-2038.md「前からの試験を替えた所」）
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。行 ID は 11_tickets/K-2030.md の表と 1 対 1
 import { expect, test, type Page } from "@playwright/test";
 import { expectArrived } from "../_lib/arrive";
@@ -400,7 +401,7 @@ test.describe("K-2030 できること・幅・待つ間・失敗", () => {
     expect(marked).toEqual(["プラン"]);
   });
 
-  test("K2030-UI-016 残した印が無く外枠の口を待つ間に /ops/plans を開く：メニューの所に棒 7・項目 0。答え（できることの全部）で 7 つになり今の印は「プラン」", async ({
+  test("K2030-UI-016 残した印が無く外枠の口を待つ間に /ops/plans を開く：メニューの所に棒 10・項目 0。答え（できることの全部）で 7 つになり今の印は「プラン」", async ({
     page,
   }) => {
     await world(page, ALL);
@@ -408,7 +409,7 @@ test.describe("K-2030 できること・幅・待つ間・失敗", () => {
     const release = await holdShell(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     expect((await page.goto(PLANS))?.status()).toBe(200);
-    await expect(skels(page)).toHaveCount(7);
+    await expect(skels(page)).toHaveCount(10);
     await expect(items(page)).toHaveCount(0);
     release();
     await expect(labels(page)).toHaveText(NAV_ALL);

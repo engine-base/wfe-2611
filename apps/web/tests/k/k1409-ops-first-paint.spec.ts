@@ -7,10 +7,11 @@
 //   この試験の行が見たいのは「全部の項目（K-2030 の後は 7 つ）」なので、外枠の答えと残した値をできることの全部（ALL）の人にした（期待は替えない）。
 //   UI-002・006・012 の置き場の期待は { v: 1, member_id, caps } に替えた（11_tickets/K-1563.md「前からの試験を替えた所」）
 //   K-2030（2026-12-28 の決め）：左のメニューに独立した行「プラン」が増えたので、全部を持つ人の項目と棒の数を 6 → 7 に替えた（11_tickets/K-2030.md「前からの試験を替えた所」）
+//   K-2038（2026-12-28 の決める人の言葉「サイドバーが消えたりとか…ちらつく」）：読み中のメニューに、誰にでも出る 3 行の分の棒も置く（答えの後に行が増えて下の行が動かない）。棒の数を 7 → 10 に替えた（11_tickets/K-2038.md「前からの試験を替えた所」）
 //   D-200.4・D-200.5・D-200.16：運営の人なら誰にでも出る 3 行（運営の記録・AI の動かし方と使用量・開示資料）が、できることで出る項目の下に増えた。
 //   題の「n つ」はできることで出る項目の数。並びの期待は 3 行を入れた全部（ops-mock.ts の withExtra）で、ほかの行が混ざれば赤になる
 import { expect, test, type Page } from "@playwright/test";
-import { MENU, mockOps, shellOf, uid, withExtra, type OpsMock } from "./ops-mock";
+import { EXTRA_LABELS, MENU, mockOps, shellOf, uid, withExtra, type OpsMock } from "./ops-mock";
 
 const KEY = "kaname.shell-view-ops";
 const TOKEN = "tok-k965";
@@ -93,14 +94,14 @@ const opsShape = async (page: Page) => ({
 });
 
 test.describe("K-1409 運営の外枠の読み中", () => {
-  test("K1409-UI-001 残した値が無く外枠の口を待つ間：メニューに棒 7・項目のリンク 0・数の印 0・本文に棒の箱 1・一覧の口 0 回。答えで項目 7・棒 0・一覧の口 1 回", async ({
+  test("K1409-UI-001 残した値が無く外枠の口を待つ間：メニューに棒 10・項目のリンク 0・数の印 0・本文に棒の箱 1・一覧の口 0 回。答えで項目 7・棒 0・一覧の口 1 回", async ({
     page,
   }) => {
     const m = await mockOpsAll(page);
     await seed(page, false);
     const release = await holdShell(page);
     await openOps(page);
-    await expect(skels(page)).toHaveCount(7);
+    await expect(skels(page)).toHaveCount(10);
     await expect(items(page)).toHaveCount(0);
     await expect(badges(page)).toHaveCount(0);
     await expect(page.locator("#k-main .k-skel-box")).toHaveCount(1);
@@ -187,7 +188,7 @@ test.describe("K-1409 運営の外枠の読み中", () => {
     expect(JSON.parse((await stored(page)) ?? "null")).toEqual(KEPT);
   });
 
-  test("K1409-UI-013 印（kaname.token）が無く残した値だけあるとき：残した値を使わず、メニューに棒 7・項目のリンク 0。外枠の口の 401 で運営のログインへ移り、運営の鍵は消える", async ({
+  test("K1409-UI-013 印（kaname.token）が無く残した値だけあるとき：残した値を使わず、メニューに棒 10・項目のリンク 0。外枠の口の 401 で運営のログインへ移り、運営の鍵は消える", async ({
     page,
   }) => {
     const m = await mockOpsAll(page);
@@ -195,7 +196,7 @@ test.describe("K-1409 運営の外枠の読み中", () => {
     await seed(page, true, false);
     const release = await holdShell(page);
     await openOps(page);
-    await expect(skels(page)).toHaveCount(7);
+    await expect(skels(page)).toHaveCount(10);
     await expect(items(page)).toHaveCount(0);
     release();
     await page.waitForURL(/\/ops\/login/);
@@ -272,7 +273,9 @@ test.describe("K-1409 下絵の置き場", () => {
     await seed(page, false);
     await openOps(page);
     await expect(skels(page).first()).toBeVisible();
-    expect(await opsShape(page), "残した値が無い").toEqual(drawn["v104-pages-ops-first"]);
+    // 下絵はできることで出る項目の棒だけを描く。本番はその下に、誰にでも出る 3 行の分の棒も入る（K-2038）
+    const first = drawn["v104-pages-ops-first"]!;
+    expect(await opsShape(page), "残した値が無い").toEqual({ ...first, skels: first.skels + EXTRA_LABELS.length });
     await page.evaluate(({ key, value }) => window.localStorage.setItem(key, value), {
       key: KEY,
       value: JSON.stringify(KEPT),
