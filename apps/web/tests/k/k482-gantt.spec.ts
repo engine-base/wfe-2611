@@ -264,7 +264,7 @@ test("K482-UI-003 道具：目盛り「日」「週」「月」を押すと棒�
     await expect(tools(page).getByRole("button", { name, exact: true })).toHaveCount(0);
 });
 
-test("K482-UI-004 まとめ方・担当者：まとめ方は共通の選ぶ欄で「親子」（選んだ形）・「担当者」「節目」は押せない項目（aria-disabled）。担当者は上の検索条件の帯で選び（v1.0.4 K-1448）、人を選ぶと口に assignee_ids が付いて読み直す", async ({
+test("K482-UI-004 まとめ方・担当者：まとめ方は共通の選ぶ欄で「親子」（選んだ形）・「担当者」「マイルストーン」も選べる（D-212・まとめた形は K-2056 の試験）。担当者は上の検索条件の帯で選び（v1.0.4 K-1448）、人を選ぶと口に assignee_ids が付いて読み直す", async ({
   page,
 }) => {
   const { c } = await setup(page);
@@ -274,7 +274,7 @@ test("K482-UI-004 まとめ方・担当者：まとめ方は共通の選ぶ欄�
   await expect(tools(page).getByRole("combobox", { name: "担当者" })).toHaveCount(0);
   await group.click();
   for (const name of ["担当者", "マイルストーン"])
-    await expect(kList(page).getByRole("option", { name, exact: true })).toHaveAttribute("aria-disabled", "true");
+    await expect(kList(page).getByRole("option", { name, exact: true })).not.toHaveAttribute("aria-disabled", "true");
   await expect(kList(page).getByRole("option", { name: "親子", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Escape");
   await expect(kList(page)).toBeHidden();
