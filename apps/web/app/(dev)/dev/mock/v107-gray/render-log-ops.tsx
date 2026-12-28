@@ -18,5 +18,9 @@ const ENTRIES: readonly LogEntry[] = [
 ];
 
 export function LogOps(): ReactNode {
-  return <LogPage entries={ENTRIES} tab="ops" onTab={() => undefined} />;
+  return (
+    <main>
+      <LogPage entries={ENTRIES} tab="ops" onTab={() => undefined} />
+    </main>
+  );
 }

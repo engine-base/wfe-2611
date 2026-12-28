@@ -23,8 +23,8 @@ describe("DELETE /api/v1/records/:id", () => {
   });
   it("test_delete_records_id_rejected_422", () => {
     // UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない
-    // 本物の試験：apps/api/test/features/contract/k144-contract.test.ts の「K144-API-20195」（同じ CI の G3 で流れる）
-    expect(readFileSync("apps/api/test/features/contract/k144-contract.test.ts", "utf8")).toContain("K144-API-20195");
+    // 本物の試験：apps/api/test/features/contract/k144.d/K-2019.ts の「K144-API-20195」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/contract/k144.d/K-2019.ts", "utf8")).toContain("K144-API-20195");
   });
   it("test_delete_records_id_session_unresolved", () => {
     // UNWANTED: IF 台帳の 1 件を読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない

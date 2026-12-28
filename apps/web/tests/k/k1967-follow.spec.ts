@@ -137,7 +137,7 @@ test("K1967-UI-005 詳細のつながり：「先にやる」を選んで足す�
   await expect(linkRow(page, "JD-150")).toContainText("あとに続く");
   const d = await openAdd(page);
   await d.getByRole("radio", { name: /^先にやる/ }).check();
-  await search(d, "097");
+  await search(d, EG97.number);
   await candidate(d, EG97.number).click();
   await d.getByRole("button", { name: "つなぐ", exact: true }).click();
   await expect.poll(() => l.adds.length).toBe(1);

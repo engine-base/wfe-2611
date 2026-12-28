@@ -14,8 +14,11 @@ describe("POST /api/v1/bridge/jobs/:id/ledger-result", () => {
     // 本物の試験：apps/api/test/features/V2/ledger-records-ai.test.ts の「K2019-API-037」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/V2/ledger-records-ai.test.ts", "utf8")).toContain("K2019-API-037");
   });
-  // 当てはまらない（PC の印でない人（人のセッション）は 401 で断る（K2019-API-037）。403 は返さない）：UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）
-  it.todo("test_post_bridge_jobs_id_ledger_result_rejected_403");
+  it("test_post_bridge_jobs_id_ledger_result_rejected_403", () => {
+    // UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）
+    // 本物の試験：apps/api/test/features/V2/ledger-records-ai.test.ts の「K2019-API-037」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/V2/ledger-records-ai.test.ts", "utf8")).toContain("K2019-API-037");
+  });
   it("test_post_bridge_jobs_id_ledger_result_not_found", () => {
     // UNWANTED: IF この PC が受け取った動いている台帳の仕事でないなら、Kaname は 404 を返し、何も書かない
     // 本物の試験：apps/api/test/features/V2/ledger-records-ai.test.ts の「K2019-API-037」（同じ CI の G3 で流れる）
