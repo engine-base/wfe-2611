@@ -18,6 +18,20 @@ export interface UsageView {
 }
 
 const BAR_MAX = 100;
+/** 知らせる割合の初めの値（DB の app.pc_settings の既定と同じ）と、選べる割合（K-1959） */
+export const NOTIFY_DEFAULT = 80;
+const NOTIFY_CHOICES = [50, 60, 70, 80, 90, 95] as const;
+
+/** 選べる割合。今の値が並びに無ければ足す（口は 1〜100 のどれでも受ける） */
+export const notifyChoices = (at: number): number[] => [...new Set([...NOTIFY_CHOICES, at])].sort((a, b) => a - b);
+
+/** 口の答え（data）の知らせる割合。1〜100 の整数か null（知らせない）。形が違えば undefined（選べない形） */
+export function notifyAtOf(data: unknown): number | null | undefined {
+  const v =
+    data !== null && typeof data === "object" ? (data as Record<string, unknown>)["notify_at_percent"] : undefined;
+  if (v === null) return null;
+  return typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 100 ? v : undefined;
+}
 
 /** 1 つの窓 → 箱の値。読めない・値が無いなら null */
 export function meterOf(raw: unknown, now: string | Date = new Date()): UsageMeter | null {

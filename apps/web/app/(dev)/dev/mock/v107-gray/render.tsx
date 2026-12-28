@@ -16,6 +16,7 @@ import {
 } from "@/features/F7/calendar/views";
 import { AI_LINK_VIEWS } from "./render-ai-link";
 import { DueSoon } from "./render-due-soon";
+import { PcSettings } from "./render-pc-settings";
 import { RunLogFilter } from "./render-run-log";
 
 const NOW = "2026-12-06T03:00:00Z";
@@ -123,6 +124,7 @@ const VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-gray-member-usage": MemberUsage,
   "v107-run-log-filter": RunLogFilter,
   "v107-due-soon": DueSoon,
+  "v107-pc-settings": PcSettings,
   ...AI_LINK_VIEWS,
 };
 

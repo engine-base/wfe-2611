@@ -2,7 +2,7 @@
 #   口 getMyUsage は契約に名前だけあり、API の中身が無かった（呼ぶと 501）。答えの形は screen_api.py の RESPONSES（week を足した）：
 #   five_hour・week・month：{ percent: 整数か null, resets_at: 時刻か null, observed_at: 時刻か null }
 #     five_hour・week は Bridge が届けた窓のいちばん新しい値（アカウント全体）。month は元の値がまだ無いので 3 つとも null
-#   by_workspace：元の値がまだ無いので空の並び／notify_at_percent：80／on_exhausted："wait"（今の決まった動き。変える口はまだ無い）
+#   by_workspace：元の値がまだ無いので空の並び／notify_at_percent：本人の設定（既定 80・null＝知らせない・K-1959）／on_exhausted："wait"（今の決まった動き）
 
 _DOWN = {"status": 503, "code": "E-PAGE-003", "body": {"error": "unavailable", "code": "E-PAGE-003"}, "errors": ["E-PAGE-003"]}
 

@@ -293,10 +293,13 @@ export function BrowserFix({ checking = false, result, openSteps = false, onChec
 export function PcMoreMenu({
   name,
   onRemove,
+  alwaysUse,
   defaultOpen = false,
 }: {
   name: string;
   onRemove?: () => void;
+  /** いつも使う PC の一手（K-1959・2 台以上のときだけ渡す）。on＝今この PC がいつも使う PC */
+  alwaysUse?: { on: boolean; onPick: () => void } | undefined;
   defaultOpen?: boolean;
 }) {
   return (
@@ -305,6 +308,11 @@ export function PcMoreMenu({
         …
       </MenuTrigger>
       <MenuPopup align="end" className="k-pc-menu">
+        {alwaysUse ? (
+          <MenuItem onSelect={alwaysUse.onPick}>
+            {alwaysUse.on ? "いつも使う PC から外す" : "いつも使う PC にする"}
+          </MenuItem>
+        ) : null}
         <MenuItem className="k-pc-menu-danger" onSelect={onRemove}>
           この PC を外す
         </MenuItem>

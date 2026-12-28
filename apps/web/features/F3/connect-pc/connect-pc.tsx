@@ -43,7 +43,7 @@ export function ConnectPc({ from }: { from: string | null }) {
     canPair: s.canPair,
     thisId: s.thisId,
   });
-  const rowMore = usePcRowMore({ reload: s.reload });
+  const rowMore = usePcRowMore({ reload: s.reload, count: s.devices?.length ?? 0 });
   const thisPc = useThisPc({
     where: s.where,
     bridge: s.bridge,
@@ -165,7 +165,7 @@ export function ConnectPc({ from }: { from: string | null }) {
         renderMore={rowMore.more}
         canPair={s.canPair}
       />
-      {usage ? <Usage usage={used.view} failed={used.failed} /> : null}
+      {usage ? <Usage usage={used.view} failed={used.failed} notify={used.notify} /> : null}
 
       <PcFoot note={s.note} />
 

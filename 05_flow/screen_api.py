@@ -180,6 +180,7 @@ SCREEN_API = {
         ("POST", "/me/email-change/verify", "A74", "security_events", "verifyEmailChange", ["members"]),
         ("DELETE", "/me/workspaces/:id", "A74", "tenant_memberships", "leaveWorkspace", ["tickets", "approvals", "memories"]),
         ("GET", "/me/usage", "A94", "agent_usage_snapshots", "getMyUsage", ["action_runs"]),
+        ("PATCH", "/me/usage", "A94", "sessions", "updateMyUsage", []),
         ("GET", "/me/setup-tasks", "A74", "members", "listSetupTasks", ["passkeys", "sessions", "credentials"]),
         ("POST", "/me/setup-tasks/dismiss", "A74", "members", "dismissSetupTasks", []),
         ("GET", "/me/notification-settings", "A74", "notification_settings", "getNotificationSettings", ["notification_preferences"]),
@@ -1018,7 +1019,7 @@ RESPONSES = {
     "changePassword": ("PasswordChanged", {"revoked": "integer"}),
     "setMyPassword": ("PasswordSet", {"ok": "boolean"}),
     "getMe": ("Me", {"member": "object", "workspaces": "array", "workspace_name": "string?"}),   # workspace_name：今いる会社の名前（前後の空白を取り、空なら null）。今は GET /api/auth-ext/me が返す（K-253）
-    "getMyUsage": ("MyUsage", {"five_hour": "object", "week": "object", "month": "object", "by_workspace": "array", "notify_at_percent": "integer", "on_exhausted": "string"}),
+    "getMyUsage": ("MyUsage", {"five_hour": "object", "week": "object", "month": "object", "by_workspace": "array", "notify_at_percent": "integer?", "on_exhausted": "string"}),
     # K-250：はじめにやること（passkey・pc・credentials の 3 つ）。passkey は機能ができるまで available false・行き先 null（D-145.11）。credentials は任意（optional）で「あとで」で飛ばせる（skipped・D-145.13）
     "listSetupTasks": ("SetupTask", {"key": "string", "label": "string", "desc": "string", "done": "boolean", "href": "string?", "available": "boolean", "optional": "boolean", "skipped": "boolean"}),
     # K-250：閉じる・飛ばすの後の今の状態（箱を閉じたか・飛ばした項目）
@@ -1279,6 +1280,7 @@ PERMS = {
     "verifyEmailChange": ("self", "確かめのメールのリンクを持つ本人（1 回だけ・期限つき）。古いアドレスにも知らせる", False),
     "leaveWorkspace": ("self", "本人。担当を渡し終わってから（D-128.65）。最後の管理者は抜けられない", True),
     "getMyUsage": ("self", "自分の分身の使った量だけ", False),
+    "updateMyUsage": ("self", "自分のアカウントの知らせる割合と、いつも使う PC（K-1959）", False),
     "listSetupTasks": ("self", "自分のものだけ", False),
     "dismissSetupTasks": ("self", "自分のものだけ", False),
     "getNotificationSettings": ("self", "自分の知らせの設定だけ（ワークスペースごと）", False),

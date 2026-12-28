@@ -108,6 +108,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "mirrorConversationEntries", "finishBridgeJob", "reportJobProgress", "askFromBridge",
         "getBridgeQuestionAnswer", "callKanameTool", "takeBridgeJob", "listMirrorTargets", "createPairingCode",
         "downloadBridgeRelease", "getLatestBridgeRelease", "reportUsage",
+        "updateMyUsage",  # PC と使った量の設定（K-1959・自分の PC と AI の枠）
         "askDeviceProbe",
     ),
     "取引先の口（/portal・取引先の人だけ。MCP は社内の人のアカウント）": (

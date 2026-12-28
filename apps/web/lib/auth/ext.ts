@@ -137,7 +137,7 @@ export type { PermissionMode } from "@/lib/agent-modes";
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 /** 使用量（D-104.16）：5 時間の枠・週の枠。割合（0〜1）と戻る時刻 */
 export type Usage = Partial<
-  Record<"five_hour" | "week", { utilization: number; resets_at: string; observed_at: string }>
+  Record<"five_hour" | "week", { utilization: number; resets_at: string; observed_at: string; near_at?: number | null }>
 >;
 export interface Asking {
   job_id: string;

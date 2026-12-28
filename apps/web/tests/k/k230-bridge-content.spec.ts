@@ -123,6 +123,7 @@ async function mockApi(page: Page, o: Partial<Mock> = {}): Promise<Mock> {
           state,
           last_seen_at: state === "waiting" ? null : SEEN,
           version: "1.4.0",
+          always_use: i === 0,
         })),
       );
     else if (p === "/api/v1/bridge/pairing-codes" && req.method() === "POST") {
@@ -371,12 +372,12 @@ test("K230-UI-009 つながっている：小窓は開かない。白いカー�
   expect(await color(pill, "background-color")).toBe("rgb(232, 245, 236)");
   expect(await color(pill, "color")).toBe(GREEN);
   await expect(row.locator(".k-pc-icon svg")).toHaveCount(1);
-  // 札「いつも使う」はキャンバスに在る（最初の行・地 #EEF0F4・字 #4A5563）。どの PC をいつも使うかの値が無いので、グレー（薄さ 0.55）で出す
+  // 札「いつも使う」（地 #EEF0F4・字 #4A5563）は、一覧の always_use が true の行に、薄くせずに出す（K-1959）
   const always = rows0(page).locator(".k-pc-pill", { hasText: "いつも使う" });
   await expect(always).toHaveCount(1);
   expect(await color(always, "background-color")).toBe("rgb(238, 240, 244)");
   expect(await color(always, "color")).toBe(MUTED);
-  expect(await seenOpacity(always), "先祖まで掛けた薄さ（二重にしない）").toBeCloseTo(0.55, 2);
+  expect(await seenOpacity(always), "本当の値なので薄くしない（K-1959）").toBeCloseTo(1, 2);
   expect(await seenOpacity(pill), "状態の札は薄くしない").toBeCloseTo(1, 2);
   expect(await seenOpacity(row.getByText("高本の MacBook", { exact: true })), "名前は薄くしない").toBeCloseTo(1, 2);
   const detail = row.locator(".k-pc-detail");
@@ -425,7 +426,7 @@ test("K230-UI-011 切れている：小窓は開かない。橙の札「切れ�
   await expect(page.locator('iframe[src="kaname-bridge://open"]')).toHaveCount(1);
 });
 
-test("K230-UI-012 つないでいる PC の一覧：カードの行は上に線 #EDF0F4 で区切り（点の並びではない）。行の「…」は押せて、メニューに「この PC を外す」が出る（K-363）。札「いつも使う」は 2 台でも最初の行の 1 つだけ", async ({
+test("K230-UI-012 つないでいる PC の一覧：カードの行は上に線 #EDF0F4 で区切り（点の並びではない）。行の「…」は押せて、メニューに「この PC を外す」が出る（K-363）。札「いつも使う」は always_use の 1 行だけ（K-1959）", async ({
   page,
 }) => {
   await mockApi(page, { devices: ["live", "asleep"] });
@@ -444,7 +445,7 @@ test("K230-UI-012 つないでいる PC の一覧：カードの行は上に線 
     await expect(page.getByRole("menu")).toHaveCount(0);
   }
   await expect(page.locator(`${BODY} ul:not([class])`)).toHaveCount(0);
-  // 札「いつも使う」はキャンバスどおり最初の行の 1 つだけ（2 台でも）
+  // 札「いつも使う」は、口が always_use を付けた行の 1 つだけ（K-1959）
   const always = page.locator(`${BODY} .k-pc-card .k-pc-pill`, { hasText: "いつも使う" });
   await expect(always).toHaveCount(1);
   await expect(rows.nth(0).locator(".k-pc-pill", { hasText: "いつも使う" })).toHaveCount(1);
@@ -748,7 +749,7 @@ test("K230-UI-024 小窓を開いている間にこの PC で Bridge が入っ�
   await expect(page.locator(`${BODY} .k-pc-card`, { hasText: "この PC の Bridge" })).toBeVisible();
 });
 
-test("K230-UI-025 超えそうなとき（つながっている）：キャンバスのカードを出す。本当の値が無いので、切り替えと選ぶ欄はグレー（薄さ 0.55）で押せず、押しても変わらない。選ぶ欄に値の字を書かない", async ({
+test("K230-UI-025 超えそうなとき（つながっている）：キャンバスのカードを出す。使った量の口が答えないので（この試験の作り物に無い）、切り替えと選ぶ欄はグレー（薄さ 0.55）で押せず、押しても変わらない。選ぶ欄に値の字を書かない", async ({
   page,
 }) => {
   await mockApi(page, { devices: ["live"] });

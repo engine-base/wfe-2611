@@ -30,10 +30,12 @@ export interface RemovePcProps {
   device: Device;
   reload: () => Promise<void>;
   onBanner: (b: RemoveBanner | null) => void;
+  /** いつも使う PC の一手（K-1959・pc-row-more.tsx）。無ければメニューに出さない */
+  alwaysUse?: { on: boolean; onPick: () => void } | undefined;
 }
 
 /** 1 台ぶん：「…」のボタン（行の直の子）と、小窓（Portal）を並べる */
-export function RemovePc({ device, reload, onBanner }: RemovePcProps) {
+export function RemovePc({ device, reload, onBanner, alwaysUse }: RemovePcProps) {
   const name = nameOf(device);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -90,6 +92,7 @@ export function RemovePc({ device, reload, onBanner }: RemovePcProps) {
     <>
       <PcMoreMenu
         name={name}
+        alwaysUse={alwaysUse}
         onRemove={() => {
           onBanner(null);
           setAsking(true);
