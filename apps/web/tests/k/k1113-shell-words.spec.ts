@@ -39,7 +39,7 @@ async function openMock(page: Page, id: string, width: number) {
 const leftNav = (page: Page) => page.getByRole("navigation", { name: "メニュー", exact: true });
 const canvasFiles = () => readdirSync(CANVAS).filter((f) => f.endsWith(".dc.html"));
 
-test("K1113-UI-001 左のメニュー（役 R1・幅 1440 と 768 のレール）：項目は チケット・承認待ち・高本のAI・ナレッジ・届いた依頼・台帳・会社モデル・ワークスペースの管理 で（届いた依頼は K-870・台帳・会社モデルは K-2017 が足す・「タスク」の行は K-2037 で外した）、「取引先」は押せない形でも無い（字・title・読み上げのどれにも無い）。幅 375 の引き出し「メニュー（全部）」にも無い", async ({
+test("K1113-UI-001 左のメニュー（役 R1・幅 1440 と 768 のレール）：項目は チケット・承認待ち・高本のAI・ナレッジ・届いた依頼・台帳・ワークスペースの管理 で（届いた依頼は K-870・台帳は K-2017 が足す・会社モデルは K-2048 で管理の中へ・「タスク」の行は K-2037 で外した）、「取引先」は押せない形でも無い（字・title・読み上げのどれにも無い）。幅 375 の引き出し「メニュー（全部）」にも無い", async ({
   page,
 }) => {
   await guard(page);
@@ -57,7 +57,6 @@ test("K1113-UI-001 左のメニュー（役 R1・幅 1440 と 768 のレール�
       "ナレッジ",
       "届いた依頼",
       "台帳",
-      "会社モデル",
       "ワークスペースの管理",
     ]);
     await expect(nav.getByRole("link", { name: /取引先/ }), `幅 ${w}`).toHaveCount(0);

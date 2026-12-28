@@ -9643,6 +9643,7 @@
    "has_shell": true,
    "source": [
     "D-200.13",
+    "D-200.19",
     "D-010",
     "D-024",
     "D-003",
@@ -11341,6 +11342,7 @@
      "masters",
      "audit",
      "company-settings",
+     "company-model",
      "billing",
      "account-close",
      "llm-routes"
@@ -11351,7 +11353,10 @@
      "D-128.48",
      "D-200.6",
      "D-200.7",
-     "D-200.8"
+     "D-200.8",
+     "D-200.13",
+     "D-200.19",
+     "D-003"
     ]
    },
    {
@@ -11379,18 +11384,6 @@
      "D-200.11",
      "D-038",
      "D-039"
-    ]
-   },
-   {
-    "key": "model",
-    "label": "会社モデル",
-    "icon": "building-2",
-    "screens": [
-     "company-model"
-    ],
-    "source": [
-     "D-200.13",
-     "D-003"
     ]
    },
    {
@@ -11458,7 +11451,6 @@
     "knowledge",
     "requests",
     "records",
-    "model",
     "company",
     "me"
    ],
@@ -11469,7 +11461,6 @@
     "knowledge",
     "requests",
     "records",
-    "model",
     "company",
     "me"
    ],
@@ -11613,13 +11604,13 @@
     "records",
     "ledger-def",
     "record-detail",
-    "company-model",
     "members",
     "member-detail",
     "layers",
     "masters",
     "audit",
     "company-settings",
+    "company-model",
     "billing",
     "account-close",
     "llm-routes",
@@ -11641,13 +11632,13 @@
     "records",
     "ledger-def",
     "record-detail",
-    "company-model",
     "members",
     "member-detail",
     "layers",
     "masters",
     "audit",
     "company-settings",
+    "company-model",
     "billing",
     "account-close",
     "llm-routes",

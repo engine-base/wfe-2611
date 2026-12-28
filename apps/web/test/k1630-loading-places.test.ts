@@ -40,7 +40,7 @@ const holderOf = (p: Place): Holder =>
 const PLACES: Readonly<Record<string, Place>> = {
   "app/(ops)/ops/skills/catalog-screen.tsx": { n: 1, at: "頁の枠 PageBody の中（見出しの下・K-2032）" },
   "app/(work)/ai/skills/skills-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
-  "app/(work)/company-model/screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading・K-2020）" },
+  "app/(work)/company-model/screen.tsx": { n: 1, at: "管理の枠の頁の枠 PageBody の中（見出しの下・K-2048）" },
   "app/(work)/records/[id]/record-detail-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "app/(work)/(ledger)/records/page.tsx": { n: 1, at: "頁の入口の fallback（台帳の枠の中・タブの下・K-2035）" },
   "app/(work)/records/records-screen.tsx": { n: 1, at: "台帳の枠の中（タブの下・K-2035）" },

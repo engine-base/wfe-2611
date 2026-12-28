@@ -1,0 +1,20 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/app/(work)/company-model/screen.tsx",
+    "apps/web/features/F10/invite/views.tsx",
+    "apps/web/features/F10/ws/admin-frame.tsx",
+    "apps/web/features/V2/company-model/views.tsx",
+    "apps/web/features/V2/company-model/company-model.css"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2048-company-model-ws.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2048-company-model-ws.spec.ts": "道具 k2020-kit.ts・f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2048",
+  "apps/web/tests/k/k2020-company-model.spec.ts": "道具 k2020-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2048"
+ }
+}

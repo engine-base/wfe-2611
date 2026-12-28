@@ -423,6 +423,7 @@ test("K1524-UI-010 /workspace/ai（管理者）：listAiConnections を 1 回。
     "記録",
     "つないだ AI",
     "設定",
+    "会社モデル",
     "AI の動かし方",
     "退会する",
   ]);
