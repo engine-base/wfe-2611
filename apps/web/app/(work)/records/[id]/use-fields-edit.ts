@@ -25,15 +25,10 @@ interface Line {
   /** 今ある項目の id（足した行には無い） */
   saved?: string;
 }
-const lineOf = (f: LedgerFieldA): Line => ({
-  id: f.id,
-  name: f.name,
-  type: f.type,
-  required: f.required,
-  options: f.options,
-  role: f.role,
-  saved: f.id,
-});
+const lineOf = (f: LedgerFieldA): Line => {
+  const { id, name, type, required, options, role } = f;
+  return { id, name, type, required, options, role, saved: id };
+};
 
 export interface FieldsEditApi {
   /** 小窓に渡す物（開いていなければ undefined） */

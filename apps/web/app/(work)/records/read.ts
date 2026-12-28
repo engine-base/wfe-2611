@@ -10,13 +10,8 @@ import { call, type CallErr } from "@/lib/api/call";
 export const DEFS_KEY = ["k2019", "ledger-defs"] as const;
 export const listKey = (ledgerId: string) => ["k2019", "records", ledgerId] as const;
 export const recordKey = (id: string) => ["k2019", "record", id] as const;
-/** 読む口は 1 回だけ（押して読み直す時だけ読み直す） */
-export const ONCE = {
-  retry: false,
-  staleTime: Infinity,
-  refetchOnWindowFocus: false,
-  refetchOnReconnect: false,
-} as const;
+/** 読む口は 1 回だけ（押して読み直す時だけ読み直す）。外枠の口と同じ決まりを使う */
+export { ONCE } from "@/features/F4/create-ticket/ticket-shell";
 
 export type Read<T> = { kind: "ok"; data: T } | { kind: "failed"; code: string };
 export interface LedgerBoard {
