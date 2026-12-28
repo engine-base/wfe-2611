@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 376（作った 337・後のフェーズの行為だけ 20）・前の道すじ 16・表 174・画面の部品 30・共通の処理 13・エラー 542・部品 85・設定 53
+API 376（作った 337・後のフェーズの行為だけ 20）・前の道すじ 16・表 174・画面の部品 30・共通の処理 13・エラー 542・部品 85・設定 55
 
 ## 共通の処理
 
@@ -212,10 +212,10 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `updateMe` | PATCH /api/v1/me | 更新（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-70,K-833 |
 | `listMyAiConnections` | GET /api/v1/me/ai-connections | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1524 |
 | `revokeMyAiConnection` | DELETE /api/v1/me/ai-connections/:id | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1524 |
-| `getMyAiLinks` | GET /api/v1/me/ai-links | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
-| `removeChatgptLink` | DELETE /api/v1/me/ai-links/chatgpt | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
-| `finishChatgptLink` | POST /api/v1/me/ai-links/chatgpt/finish | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
-| `startChatgptLink` | POST /api/v1/me/ai-links/chatgpt/start | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
+| `getMyAiLinks` | GET /api/v1/me/ai-links | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951,K-1953 |
+| `removeChatgptLink` | DELETE /api/v1/me/ai-links/chatgpt | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951,K-1953 |
+| `finishChatgptLink` | POST /api/v1/me/ai-links/chatgpt/finish | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951,K-1953 |
+| `startChatgptLink` | POST /api/v1/me/ai-links/chatgpt/start | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951,K-1953 |
 | `uploadAvatar` | POST /api/v1/me/avatar | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-70,K-834 |
 | `requestEmailChange` | POST /api/v1/me/email-change | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-70,K-835 |
 | `cancelEmailChange` | DELETE /api/v1/me/email-change | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1941 |
@@ -345,7 +345,7 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `claimPairingCode` | POST /api/v1/bridge/claim | 作成・実行（bridge）— 自分の PC をつなぐ | F3 | 作った | K-57 |
 | `reportCredentialCheck` | POST /api/v1/bridge/credentials/:id/check-result | 作成・実行（bridge）— 設定（ログイン情報・API キー・決まった値）を整える | F3 | 作った | K-355 |
 | `resolveCredential` | POST /api/v1/bridge/credentials/resolve | 作成・実行（bridge）— 設定（ログイン情報・API キー・決まった値）を整える | F3 | 作った | K-56,K-354 |
-| `listMyDevices` | GET /api/v1/bridge/devices | 取得（bridge）— 自分の PC をつなぐ | F3 | 作った | K-57,K-1510 |
+| `listMyDevices` | GET /api/v1/bridge/devices | 取得（bridge）— 自分の PC をつなぐ | F3 | 作った | K-57,K-1510,K-1953 |
 | `updateMyDevice` | PATCH /api/v1/bridge/devices/:id | 更新（bridge）— 自分の PC をつなぐ | F3 | 作った | K-364 |
 | `revokeMyDevice` | DELETE /api/v1/bridge/devices/:id | 削除（bridge）— 自分の PC をつなぐ | F3 | 作った | K-362 |
 | `checkMyDeviceBrowser` | POST /api/v1/bridge/devices/:id/browser-check | 作成・実行（bridge）— 自分の PC をつなぐ | F3 | 作った | K-365 |
@@ -368,7 +368,7 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `createTicket` | POST /api/v1/tickets | 作成・実行（tickets）— 過去のチケットを複製して作る／見本のチケットを試す | F3,F4 | 作った | K-60 |
 | `getArtifactVersion` | GET /api/v1/artifact_versions/:id | 取得（artifact_versions）— チケットの中身（区画）を書く・直す | F4 | 契約だけ（501） | K-59 |
 | `createConversation` | POST /api/v1/conversations | 作成・実行（conversations）— 自分の AI と壁打ちしてチケットの案を作る／自分のAIとの会話を分けて始める・一覧から選んで続きを話 | F4 | 作った | K-59 |
-| `sendConversationMessage` | POST /api/v1/conversations/:id/messages | 作成・実行（conversations）— 自分の AI と壁打ちしてチケットの案を作る／自分の AI に指示する・相談する（会話・添付・許可・成 | F4,F5 | 作った | K-61,K-758 |
+| `sendConversationMessage` | POST /api/v1/conversations/:id/messages | 作成・実行（conversations）— 自分の AI と壁打ちしてチケットの案を作る／自分の AI に指示する・相談する（会話・添付・許可・成 | F4,F5 | 作った | K-61,K-758,K-1952,K-1953 |
 | `listMyTicketDrafts` | GET /api/v1/me/ticket-drafts | 取得（me）— チケットを作る（画面で・下書きから） | F4 | 作った | K-60 |
 | `saveMyTicketDraft` | POST /api/v1/me/ticket-drafts | 作成・実行（me）— チケットを作る（画面で・下書きから） | F4 | 作った | K-60 |
 | `listMembers` | GET /api/v1/members | 取得（members）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 契約だけ（501） | K-60 |
@@ -616,6 +616,8 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `OPENAI_SIWC_CLIENT_ID` | client ID（申し込みが通ると出る・秘密ではない） |
 | `OPENAI_SIWC_REDIRECT_URI` | 許した後に戻る先（画面の URL。発行元に登録した物と完全に同じ） |
 | `OPENAI_SIWC_SCOPES` | 求める許しの範囲（空白区切り・openid を含む。プランを使う範囲の名前は公式の頁で確かめてから入れる） |
+| `OPENAI_SIWC_API_BASE` | 答えを作る口（Responses API）の元の URL（https）。空＝連携はできるが、会話ではまだ動かせない（K-1952）。公式の頁で確かめてから入れる |
+| `OPENAI_SIWC_MODEL` | 会話で使うモデルの名前。空＝会話ではまだ動かせない（K-1952） |
 | `BILLING_TERMS` | 請求書の画面の支払い条件（K-958）。空なら「請求書払い ・ 月末締め 翌月 1 日に出す ・ 月末払い」 |
 | `BILLING_PAYEE` | 請求書の画面の振込先（K-958）。行を「|」で区切る。空なら画面は「まだ決まっていません」。口座の番号はここに書かない（環境ごとに入れる） |
 | `BILLING_INVOICE_NO` | 請求書の PDF に載せるインボイスの登録番号（K-1013・T と 13 けた）。空なら PDF に行なし |

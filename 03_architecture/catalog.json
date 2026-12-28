@@ -14,7 +14,7 @@
   "packages": 13,
   "errors": 542,
   "stack": 85,
-  "env": 53
+  "env": 55
  },
  "api": [
   {
@@ -821,7 +821,8 @@
    "status": "作った",
    "owner_tickets": [
     "K-57",
-    "K-1510"
+    "K-1510",
+    "K-1953"
    ]
   },
   {
@@ -1609,7 +1610,9 @@
    "status": "作った",
    "owner_tickets": [
     "K-61",
-    "K-758"
+    "K-758",
+    "K-1952",
+    "K-1953"
    ]
   },
   {
@@ -2611,7 +2614,10 @@
     "members"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-1951",
+    "K-1953"
+   ]
   },
   {
    "op": "removeChatgptLink",
@@ -2626,7 +2632,10 @@
     "members"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-1951",
+    "K-1953"
+   ]
   },
   {
    "op": "finishChatgptLink",
@@ -2641,7 +2650,10 @@
     "members"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-1951",
+    "K-1953"
+   ]
   },
   {
    "op": "startChatgptLink",
@@ -2656,7 +2668,10 @@
     "members"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-1951",
+    "K-1953"
+   ]
   },
   {
    "op": "uploadAvatar",
@@ -8917,6 +8932,14 @@
    {
     "name": "OPENAI_SIWC_SCOPES",
     "what": "求める許しの範囲（空白区切り・openid を含む。プランを使う範囲の名前は公式の頁で確かめてから入れる）"
+   },
+   {
+    "name": "OPENAI_SIWC_API_BASE",
+    "what": "答えを作る口（Responses API）の元の URL（https）。空＝連携はできるが、会話ではまだ動かせない（K-1952）。公式の頁で確かめてから入れる"
+   },
+   {
+    "name": "OPENAI_SIWC_MODEL",
+    "what": "会話で使うモデルの名前。空＝会話ではまだ動かせない（K-1952）"
    },
    {
     "name": "BILLING_TERMS",

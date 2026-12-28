@@ -1040,6 +1040,10 @@
     "type": "uuid",
     "nullable": true
    },
+   "runner": {
+    "type": "text",
+    "nullable": false
+   },
    "scope_id": {
     "type": "uuid",
     "nullable": true

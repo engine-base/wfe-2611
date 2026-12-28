@@ -17245,8 +17245,19 @@
       "error": "validation_failed",
       "code": "VALIDATION_ERROR"
      },
-     "trigger": "text が無い・空・空白だけ（全角も）・文字でない／契約に無い項目（quote・attachment_ids・permission_mode・context・branch_from ほか）",
+     "trigger": "text が無い・空・空白だけ（全角も）・文字でない／provider が claude・chatgpt でない／契約に無い項目（quote・attachment_ids・permission_mode・context・branch_from ほか）",
      "ears_form": "UNWANTED: IF 言う体の形が契約に合わないなら、Kaname は 422 と欄の名前を返し、何も変えない"
+    },
+    {
+     "status": 409,
+     "code": "CONFLICT",
+     "body": {
+      "error": "conflict",
+      "code": "CONFLICT"
+     },
+     "errors": [],
+     "trigger": "provider に chatgpt を選んだが、ChatGPT と連携していない（K-1952）",
+     "ears_form": "UNWANTED: IF ChatGPT と連携していない人が provider に chatgpt を選んで言うなら、Kaname は 409 を返し、行も仕事も作らない"
     },
     {
      "status": 409,
@@ -17355,6 +17366,7 @@
     "UNWANTED: IF 自分の会話でないか無い会話に言う・止めるなら、Kaname は 404 を返し、在るかを漏らさず何も変えない",
     "UNWANTED: IF つながっている自分の PC が無いなら、Kaname は 409 と E-TALK-010 を返し、行も仕事も作らない",
     "UNWANTED: IF 言う体の形が契約に合わないなら、Kaname は 422 と欄の名前を返し、何も変えない",
+    "UNWANTED: IF ChatGPT と連携していない人が provider に chatgpt を選んで言うなら、Kaname は 409 を返し、行も仕事も作らない",
     "UNWANTED: IF 自分の AI との会話でない会話にこの口から言うなら、Kaname は 409 と E-TALK-011 を返し、何も変えない",
     "UNWANTED: IF 1 つの会話で待っている仕事が 20 あるなら、Kaname は 409 と E-TALK-012 を返し、21 個目を積まない",
     "UNWANTED: IF 言う・止める DB の関数が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、取引ごと戻して何も変えない",
