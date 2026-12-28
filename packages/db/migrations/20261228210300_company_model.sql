@@ -390,11 +390,12 @@ begin
        order by d.changed_on desc
        limit 100) q;
 
-  select coalesce(jsonb_agg(app.company_model_template_json(q) order by q.created_at desc, q.id desc), '[]'::jsonb)
+  select coalesce(jsonb_agg(app.company_model_template_json(t) order by t.created_at desc, t.id desc), '[]'::jsonb)
     into v_templates
-    from (select t.* from app.company_model_templates t
-           where t.tenant_id = v_t and t.deleted_at is null
-           order by t.created_at desc, t.id desc limit 100) q;
+    from app.company_model_templates t
+   where t.id in (select x.id from app.company_model_templates x
+                   where x.tenant_id = v_t and x.deleted_at is null
+                   order by x.created_at desc, x.id desc limit 100);
 
   return jsonb_build_object(
     'workspace', v_ws, 'version', v_version, 'layers', v_layers,
