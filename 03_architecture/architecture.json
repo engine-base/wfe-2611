@@ -440,7 +440,7 @@
  },
  "billing": {
   "phase1": "請求書払い。plans → subscriptions → invoices（月次自動発行）→ payments（運営が会社の詳細で入金を記録）。未収 30 日超で休止の案内",
-  "phase2": "カード決済＝Stripe Billing のサブスク（plan_versions → Stripe Product/Price）。登録・変更は Stripe のホスト画面（Checkout／Customer Portal）でカード番号は自社を通らない。subscriptions／invoices／payments は webhook の写し（billing_events で冪等）。失敗は再試行 → 7 日猶予 → account_events(suspend)。上げるは日割り即時・下げるは依存を片づけてから次期。運営マネージド LLM の超過は Stripe の従量価格で同じ請求書。消費税は国内固定 10% を Price に含め、PDF は Stripe のもの。SDK は packages/billing（C7）だけ",
+  "phase2": "カード決済＝Stripe Billing のサブスク（plan_versions → Stripe Product/Price）。登録・変更は Stripe のホスト画面（Checkout／Customer Portal）でカード番号は自社を通らない。subscriptions／invoices／payments は webhook の写し（billing_events で冪等）。失敗は再試行 → 7 日猶予 → account_events(suspend)。上げるは日割り即時・下げるは依存を片づけてから次期。運営マネージド LLM の超過の従量は無い（上限で止まる・D-205）。消費税は国内固定 10% を Price に含め、PDF は Stripe のもの。SDK は packages/billing（C7）だけ",
   "usage": "usage_meters を C2/C3 が書く。上限超過は止まるだけで消えない",
   "source": [
    "D-002",
@@ -521,7 +521,7 @@
  },
  "llm_routes": {
   "phase1": "Bridge だけ（D-055）",
-  "phase2": "BYOK（顧客の API キー）と運営マネージド（既定 OFF・会社ごとに運営が許可）。提供者は Anthropic・OpenAI・Google の 3 社で、能力表（llm_capabilities）を揃え、揃わない能力はどの経路でも出さない。キーは credentials（kind=llm_api_key）に vault 参照だけ（C8）。会社ごとの既定の経路と PC が閉じているときの経路は llm_routes。費用はプランの上限（トークン相当）に含め、超過は従量で同じ請求書（usage_meters → Stripe）。エラー E-LLM-*。C3 の LlmGateway が 3 社を同じ形で呼ぶ（ENABLED_ROUTES を段階 2 で広げる）",
+  "phase2": "BYOK（顧客の API キー）と運営マネージド（既定 OFF・会社ごとに運営が許可）。提供者は Anthropic・OpenAI・Google の 3 社で、能力表（llm_capabilities）を揃え、揃わない能力はどの経路でも出さない。キーは credentials（kind=llm_api_key）に vault 参照だけ（C8）。会社ごとの既定の経路と PC が閉じているときの経路は llm_routes。費用はプランの上限（トークン相当）に含め、上限に届いたら止まる（従量は無い・D-205）。エラー E-LLM-*。C3 の LlmGateway が 3 社を同じ形で呼ぶ（ENABLED_ROUTES を段階 2 で広げる）",
   "source": [
    "D-083.1",
    "D-083.2",

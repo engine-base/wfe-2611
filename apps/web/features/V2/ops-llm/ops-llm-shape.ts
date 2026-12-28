@@ -1,9 +1,9 @@
 // 運営：AI の動かし方と使用量（/ops/llm・K-2025）の、口の答え → 部品の値。状態を持たない（口を呼ぶのは頁の入れ物 app/(ops)/ops/llm）。
-//   口の答え（getOpsLlm・getOpsLlmLimit）の形を使う前に確かめ、下絵と同じ計算（limits.ts の permitRows・costRows・meteredNotices）に渡す形へ直す。
-//   上限・個別の印・届いたか・従量の値段・知らせる % は口の値をそのまま使う（ここで数を決めない）
+//   口の答え（getOpsLlm・getOpsLlmLimit）の形を使う前に確かめ、下絵と同じ計算（limits.ts の permitRows・costRows・stoppedNotices）に渡す形へ直す。
+//   上限・個別の印・届いたか・知らせる % は口の値をそのまま使う（ここで数を決めない）
 import type { LimitChange } from "./limit-change";
-import { costRows, meteredNotices, parseLimit, permitRows, type LimitOverrides, type LlmCompany } from "./limits";
-import type { CostRow, MeteredNotice, PermitRow, PermitStatus, PlanLimit, ProviderUsageRow } from "./views";
+import { costRows, parseLimit, permitRows, stoppedNotices, type LimitOverrides, type LlmCompany } from "./limits";
+import type { CostRow, PermitRow, PermitStatus, PlanLimit, ProviderUsageRow, StoppedNotice } from "./views";
 
 export interface OpsLlmCompany {
   tenant_id: string;
@@ -20,7 +20,6 @@ export interface OpsLlmCompany {
   plan_limit_man: number | null;
   limit_man: number | null;
   custom: boolean;
-  metered_yen_per_man: number | null;
   warn_percent: number | null;
   told_by: string | null;
 }
@@ -98,7 +97,6 @@ function isCompany(v: unknown): boolean {
     intOrNull(v["plan_limit_man"]) &&
     intOrNull(v["limit_man"]) &&
     bool(v["custom"]) &&
-    intOrNull(v["metered_yen_per_man"]) &&
     intOrNull(v["warn_percent"]) &&
     strOrNull(v["told_by"])
   );
@@ -173,12 +171,6 @@ export function sinceOf(day: string): string {
   return `${Number(m)}/${Number(d)}`;
 }
 
-/** 今月 "2026-12" → 超過を載せる請求書の日（翌月の 1 日）「1/1」 */
-export function billOnOf(month: string): string {
-  const m = Number(month.split("-")[1]);
-  return `${(m % 12) + 1}/1`;
-}
-
 /** 提供者ごとの今月の使用量の行 */
 export function usageRows(providers: readonly OpsLlmProvider[]): ProviderUsageRow[] {
   return providers.map((p) => ({
@@ -202,7 +194,6 @@ function companyOf(c: OpsLlmCompany): LlmCompany {
     status: c.status,
     used: c.used_man,
     toldBy: c.told_by === null ? null : `${c.told_by}のAI`,
-    meteredYenPerMan: c.metered_yen_per_man,
     reached: c.reached,
     warnPercent: c.warn_percent,
   };
@@ -213,7 +204,7 @@ export interface OpsLlmViewValues {
   permits: PermitRow[];
   usage: ProviderUsageRow[];
   costs: CostRow[];
-  metered: MeteredNotice[];
+  stopped: StoppedNotice[];
   planLimits: PlanLimit[];
 }
 
@@ -232,8 +223,8 @@ export function viewOf(data: OpsLlmData): OpsLlmViewValues {
   return {
     permits: permitRows(companies, limits, overrides),
     usage: usageRows(data.providers),
-    costs: costRows(companies, limits, overrides, null, billOnOf(data.month)),
-    metered: meteredNotices(companies, limits, overrides),
+    costs: costRows(companies, limits, overrides),
+    stopped: stoppedNotices(companies, limits, overrides),
     planLimits: data.plan_limits.map((p) => ({ key: p.plan_key, name: p.name, limit: p.limit_man })),
   };
 }

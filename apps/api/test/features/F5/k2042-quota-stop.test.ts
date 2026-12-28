@@ -57,9 +57,9 @@ async function company(w: World, o: Setup = {}) {
     "insert into llm_routes (tenant_id, default_kind_id, offline_kind_id, managed_allowed_at) values ($1, $2, $3, now())",
     [w.tenantId, o.route === undefined ? "managed" : o.route, o.offline ?? null],
   );
-  await q("delete from usage_meters where tenant_id = $1 and meter_key = 'llm.managed'", [w.tenantId]);
+  await q("delete from usage_meters where tenant_id = $1 and meter_key like 'llm.managed.%'", [w.tenantId]);
   await q(
-    "insert into usage_meters (tenant_id, meter_key, period_start, value) values ($1, 'llm.managed', $2::date, $3)",
+    "insert into usage_meters (tenant_id, meter_key, period_start, value) values ($1, 'llm.managed.anthropic.tokens', $2::date, $3)",
     [w.tenantId, `${jstDay().slice(0, 7)}-01`, o.tokens ?? MAN],
   );
 }
@@ -190,7 +190,7 @@ describe("K-2042 運営が用意する AI の枠を使い切った時", () => {
     await company(rival, { tokens: 9 * MAN });
     await company(w, { tokens: 0 });
     await q(
-      "insert into usage_meters (tenant_id, meter_key, period_start, value) values ($1, 'llm.managed', ($2::date - interval '1 month')::date, $3)",
+      "insert into usage_meters (tenant_id, meter_key, period_start, value) values ($1, 'llm.managed.anthropic.tokens', ($2::date - interval '1 month')::date, $3)",
       [w.tenantId, `${jstDay().slice(0, 7)}-01`, 9 * MAN],
     );
     const [talk] = await gates(w);

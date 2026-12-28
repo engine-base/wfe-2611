@@ -159,7 +159,8 @@ const Q2 = [
   { label: "  AI の使用量（月）  ", amount: 100, unit: "万トークン相当", note: "" },
   { label: "追加の分", amount: null, unit: "", note: "使った分だけ請求" },
 ];
-const qOf = (n: number) => Array.from({ length: n }, (_, i) => ({ label: `行${i + 1}`, amount: i, unit: "", note: "" }));
+const qOf = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({ label: `行${i + 1}`, amount: i, unit: "", note: "" }));
 
 describe("K-2029 読む", () => {
   it("K2029-API-001 今ある 3 つのプラン：200・1 行は 13 欄。quotas は []・notify_percent は null・人数は今の版の値のまま（数）・facts の先頭は「N 人まで」。recommended は DB の印のまま（真は 1 つまで）・値段を決めるを持たない人には can_recommend が偽。今ある版の行の quotas・notify_percent は null のまま", async () => {
@@ -289,6 +290,22 @@ describe("K-2029 案を作る", () => {
     expect(await proposalCount(p.id)).toBe(before);
   });
 
+  it("K2051-API-003 もう使わない鍵：超過の値段の行（llm_managed_metered_yen）を送ると 422 で欄 quotas が出て案は増えない。DB の app.plan_quotas_ok も偽。上限の行（llm_managed）は 201", async () => {
+    const p = await fresh();
+    const q = (key: string) => [{ key, label: "運営のキー", amount: 300, unit: "", note: "" }];
+    const before = await proposalCount(p.id);
+    const r = await create(proposer, change(p, { quotas: q("llm_managed_metered_yen") }));
+    expect(r.status).toBe(422);
+    const text = await r.clone().text();
+    expect((await t.json(r))["code"]).toBe("VALIDATION_ERROR");
+    expect(text).toContain("quotas");
+    expect(await proposalCount(p.id)).toBe(before);
+    const okOf = async (key: string) =>
+      (await t.row<{ x: boolean }>("select app.plan_quotas_ok($1::jsonb) as x", [JSON.stringify(q(key))]))!.x;
+    expect([await okOf("llm_managed_metered_yen"), await okOf("llm_managed")]).toEqual([false, true]);
+    await ok(await create(proposer, change(p, { quotas: q("llm_managed") })), 201);
+  });
+
   it("K2029-API-006 境の値：quotas 20 個・label 40 字・amount 0 と 2000000000・unit 20 字・note 200 字・notify_percent 1 と 100 は 201 で、送った値のまま入る", async () => {
     const a = await fresh();
     const edge = [
@@ -385,12 +402,7 @@ describe("K-2029 決める", () => {
       false,
     ]);
     const v3 = await version(p.id, 3);
-    expect([v3?.quotas, v3?.notify_percent, v3?.member_limit, v3?.price_monthly]).toEqual([
-      v2?.quotas,
-      60,
-      10,
-      9000,
-    ]);
+    expect([v3?.quotas, v3?.notify_percent, v3?.member_limit, v3?.price_monthly]).toEqual([v2?.quotas, 60, 10, 9000]);
   });
 
   it("K2029-API-012 版が効く会社：いまの顧客は今のまま（keep）で決めると、30 日前から居る会社の app.plan_shape は前の版（quotas []・% null）、決めた後に入る会社（会社 null）は新しい版（1 行・70）", async () => {
@@ -575,10 +587,13 @@ describe("K-2029 入口・影響・失敗・守り", () => {
     expect(await code(ins, [p.id, 90, 0, null])).toBe("23514");
     expect(await code(ins, [p.id, 91, 101, null])).toBe("23514");
     expect(await code(ins, [p.id, 92, null, JSON.stringify({ label: "行" })])).toBe("23514");
-    expect(await t.n("select count(*)::int as n from plan_versions where plan_id = $1 and version >= 90", [p.id])).toBe(0);
+    expect(await t.n("select count(*)::int as n from plan_versions where plan_id = $1 and version >= 90", [p.id])).toBe(
+      0,
+    );
     const okOf = async (v: unknown) =>
-      (await t.row<{ x: boolean }>("select app.plan_quotas_ok($1::jsonb) as x", [v === null ? null : JSON.stringify(v)]))!
-        .x;
+      (await t.row<{ x: boolean }>("select app.plan_quotas_ok($1::jsonb) as x", [
+        v === null ? null : JSON.stringify(v),
+      ]))!.x;
     const q = (o: Row = {}) => ({ key: "a", label: "行", amount: 1, unit: "", note: "", ...o });
     expect([await okOf(null), await okOf([]), await okOf([q()])]).toEqual([true, true, true]);
     expect([
