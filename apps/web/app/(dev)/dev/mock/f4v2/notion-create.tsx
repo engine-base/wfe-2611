@@ -1,7 +1,7 @@
 "use client";
 // K-1460 の作る面（Notion の頁の作法・answer=f5333bdd04b5）の下絵の欄。本番 features/F4/create-ticket/create-ticket.tsx の form と同じ並び・同じ部品で、
 //   値は作る面の試験の作り物（tests/k/create-mock.ts：種別 タスク・課題／人 高本・山田・佐藤／状態の既定 7 つ／マイルストーン 0／優先度 高・中・低／グループ 営業 1 つ）と同じにする。
-//   並び：親の入口 → 題名（.k-create-title の input.k-ntitle）→ 属性の並び（ItemsTable look="props"）→ ひな形の注 → 本文（DocEditor）→ 確認項目 → つながり（.k-f4d-links）→ ファイルを置く枠 → 知らせる人。
+//   並び：親の入口 → 題名（.k-create-title の input.k-ntitle）→ 属性の並び（ItemsTable look="props"・終わりに使うスキルとくり返し）→ ひな形の注 → 本文（DocEditor）→ 確認項目 → つながり（.k-f4d-links）→ ファイルを置く枠 → 知らせる人。
 //   口は呼ばない（押しても値は替わらない）。使うのは f4v2-create-links・f4v2-create-link-add（K-580）と f5 の create-talk-*（K-767・K-777）
 import type { ReactNode } from "react";
 import type { Doc } from "@kaname/contracts";
@@ -17,6 +17,7 @@ import type { PriorityChoice } from "@/features/F4/items/field-values";
 import { CreateLinkList, LinkAddDialog, type ChosenLinkRow, type LinkCandidate } from "@/features/F4/links/views";
 import { SAMPLE_STAGES, sampleKind, sampleStage } from "@/features/F4/ticket-list/sample-masters";
 import { SpecsItem } from "@/features/F4/specs/specs-item";
+import { CreateRepeatRows } from "./create-repeat-rows";
 
 const noop = (): void => undefined;
 const ME = "m-takamoto";
@@ -95,6 +96,7 @@ function Props() {
       me={ME}
       priorities={PRIORITIES}
       prioritiesState="ok"
+      after={<CreateRepeatRows today={TODAY} />}
       slots={{
         assignee: (
           <div className="k-f4d-inline">
