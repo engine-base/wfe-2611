@@ -73,6 +73,7 @@ export function getOpsWorkspaceBilling(d: OpsWorkspaceBillingDeps) {
           plan: v["plan"],
           members: v["members"],
           payment_terms: d.config()?.billing?.terms ?? "",
+          payment: v["payment"],
           invoices: v["invoices"] ?? [],
         },
       },
