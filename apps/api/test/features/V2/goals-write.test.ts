@@ -185,7 +185,10 @@ describe("K-2053 目標を直す・実績", () => {
     });
     const key = randomUUID();
     const first = await ok(entry(w.dev, child, { occurred_on: jst(-1), value: 6, note: "A 社" }, key), 201);
-    expect(await ok(entry(w.dev, child, { occurred_on: jst(-1), value: 6 }, key), 201)).toEqual(first);
+    expect(await ok(entry(w.dev, child, { occurred_on: jst(-1), value: 6, note: "A 社" }, key), 201)).toEqual(first);
+    // 同じ鍵で中身が違えば、入口が断る（別の実績を黙って捨てない）
+    const other = await entry(w.dev, child, { occurred_on: jst(-1), value: 7, note: "A 社" }, key);
+    expect([other.status, (await h.json(other))["code"]]).toEqual([409, "CONFLICT"]);
     await ok(entry(w.boss, team, { occurred_on: jst(0), value: 3 }), 201);
     expect(await row(w.dev, child)).toMatchObject({ actual_value: 6, pct: 30 });
     expect(await row(w.boss, team)).toMatchObject({ actual_value: 9, pct: 15 });
@@ -345,5 +348,41 @@ describe("K-2053 目標を直す・実績", () => {
     expect(
       await h.num("select count(*) as n from app.goal_entries where goal_id = $1 and deleted_at is null", [team]),
     ).toBe(1);
+  });
+
+  it("K2053-API-016 混んだ時：同時に 50 本（一覧 25・別々の目標の直し 25）でも全部 200 で、直しは 1 本も落ちず、接続はプールの上限を超えない", async () => {
+    const w = await world();
+    const ids: string[] = [];
+    for (let i = 0; i < 25; i++) ids.push(await goal(w.member, { title: `目標 ${i}` }));
+    const rs = await Promise.all(
+      ids.flatMap((id, i) => [
+        h.call(w.member, "GET", "/goals"),
+        patch(w.member, id, { version: 1, title: `直した ${i}` }),
+      ]),
+    );
+    expect(rs.map((r) => r.status)).toEqual(Array.from({ length: 50 }, () => 200));
+    expect(h.f.pool.totalCount).toBeLessThanOrEqual(h.f.pool.options.max);
+    expect(new Set((await rowsOf(w.member)).map((r) => r["title"]))).toEqual(new Set(ids.map((_, i) => `直した ${i}`)));
+  });
+
+  it("K2053-API-017 同じ冪等の鍵で同時に 5 本作る：5 本とも 201 で同じ id が返り、目標・初版・証跡は 1 つだけ", async () => {
+    const w = await world();
+    const key = randomUUID();
+    const made = await Promise.all(Array.from({ length: 5 }, () => goal(w.member, { title: "二重に押した" }, key)));
+    expect(new Set(made).size).toBe(1);
+    expect(await rowsOf(w.member)).toHaveLength(1);
+    expect(await g.db(made[0]!)).toMatchObject({ version: 1, versions: 1 });
+    expect(await h.audits(w.tenantId, "goal.create")).toBe(1);
+  });
+
+  it("K2053-API-018 会社から抜けた直後：17 の口のどれも、自分の目標にも 401・403・404 のどれかで断られ、目標も版も単位も増えない（ログインの確かめをすり抜けても DB の関数が断る）", async () => {
+    const w = await world();
+    const mine = await goal(w.dev, { title: "抜けた人の目標", target_value: 5 });
+    const units = await h.num("select count(*) as n from units where tenant_id = $1", [w.tenantId]);
+    await h.f.admin.query("update members set deleted_at = now() where id = $1", [w.dev.id]);
+    for (const op of Object.keys(CALLS)) expect([401, 403, 404], op).toContain((await g.run(w.dev, op, mine)).status);
+    expect(await h.num("select count(*) as n from goals where tenant_id = $1", [w.tenantId])).toBe(1);
+    expect(await h.num("select count(*) as n from units where tenant_id = $1", [w.tenantId])).toBe(units);
+    expect(await g.db(mine)).toMatchObject({ version: 1, versions: 1, ended: false, target: 5 });
   });
 });

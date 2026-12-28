@@ -162,14 +162,54 @@ begin
 end $$;
 revoke all on function app.hyp_lock(uuid, int) from public;
 
+-- 台帳からチケットを作る関数（20261228201900）に期限を足す。作った後に期限を書き替えると、更新の行の無い変わりになる（K-1467）ので、作る時に入れる。
+--   台帳の呼び手（引数 4 つ）は、期限なしのまま同じに動く
+drop function if exists app.ledger_ticket_make(uuid, text, text, uuid);
+create or replace function app.ledger_ticket_make(p_scope uuid, p_title text, p_note text, p_assignee uuid, p_due date default null) returns jsonb
+language plpgsql security definer set search_path = public, app, pg_temp as $$
+declare
+  v_tenant uuid := app.tenant_id();
+  v_me uuid := app.user_id();
+  v_kind uuid; v_stage uuid; v_id uuid; v_number text; v_sid uuid;
+  v_note text := coalesce(p_note, '');
+  v_body jsonb;
+begin
+  select k.id into v_kind from ticket_kinds k
+   where k.tenant_id = v_tenant and k.deleted_at is null order by k.position, k.id limit 1;
+  select s.id into v_stage from ticket_stages s
+   where s.tenant_id = v_tenant and s.deleted_at is null order by s.position, s.id limit 1;
+  if v_kind is null or v_stage is null or not app.ticket_member_ok(v_tenant, p_assignee) then
+    raise exception '台帳からチケットを作れない（種別・段・担当）' using errcode = '22023';
+  end if;
+  v_body := jsonb_build_object(
+    'doc', jsonb_build_object('type', 'doc', 'content',
+      case when v_note = '' then '[]'::jsonb
+           else jsonb_build_array(jsonb_build_object('type', 'paragraph', 'content',
+                  jsonb_build_array(jsonb_build_object('type', 'text', 'text', v_note)))) end),
+    'text', v_note);
+  insert into tickets (tenant_id, scope_id, number, kind_id, stage_id, title, assignee_member_id, priority, due_on, created_by, updated_by)
+    values (v_tenant, p_scope, 'pending', v_kind, v_stage, p_title, p_assignee, 'mid', p_due, v_me, v_me)
+    returning id, number into v_id, v_number;
+  insert into ticket_sections (tenant_id, ticket_id, section_key, position, body, version, created_by, updated_by)
+    values (v_tenant, v_id, 'body', 0, v_body, 1, v_me, v_me) returning id into v_sid;
+  insert into ticket_section_versions (tenant_id, ticket_id, section_id, version, body, edited_by, created_by)
+    values (v_tenant, v_id, v_sid, 1, v_body, v_me, v_me);
+  if p_assignee <> v_me then
+    insert into notifications (tenant_id, member_id, channel_id, event_kind_id, payload, dedupe_key, created_by)
+      values (v_tenant, p_assignee, 'inapp', 'ticket.assigned', jsonb_build_object('ticket_id', v_id, 'number', v_number, 'title', p_title),
+              'ticket_assigned:' || v_id || ':' || p_assignee, v_me);
+  end if;
+  return jsonb_build_object('id', v_id, 'number', v_number, 'title', p_title);
+end $$;
+revoke all on function app.ledger_ticket_make(uuid, text, text, uuid, date) from public;
+
 -- 施策からチケットを 1 つ作る（目標の印と、施策との結びを付ける）
 create or replace function app.hyp_ticket_make(p_goal uuid, p_measure uuid, p_scope uuid, p_title text, p_note text, p_assignee uuid, p_due date) returns uuid
 language plpgsql security definer set search_path = public, app, pg_temp as $$
 declare
   v_id uuid;
 begin
-  v_id := (app.ledger_ticket_make(p_scope, p_title, p_note, p_assignee)->>'id')::uuid;
-  if p_due is not null then update tickets set due_on = p_due where id = v_id; end if;
+  v_id := (app.ledger_ticket_make(p_scope, p_title, p_note, p_assignee, p_due)->>'id')::uuid;
   insert into app.measure_tickets (measure_id, ticket_id, tenant_id, created_by) values (p_measure, v_id, app.tenant_id(), app.user_id());
   insert into app.ticket_task_marks (ticket_id, tenant_id, goal_state, goal_id, updated_by)
     values (v_id, app.tenant_id(), 'goal', p_goal, app.user_id())

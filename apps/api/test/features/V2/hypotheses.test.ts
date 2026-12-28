@@ -423,4 +423,50 @@ describe("K-2054 仮説と施策の口", () => {
     expect(await hypRow(id)).toMatchObject({ status: "running", version: 2 });
     expect(await hypTickets(id)).toEqual([]);
   });
+
+  it("K2054-API-017 混んだ時と二重の送り：同時に 50 本（一覧 25・別々の仮説の直し 25）でも全部 200。同じ冪等の鍵で同時に 5 本足しても、できる仮説は 1 つ", async () => {
+    const goal = await seedGoal("混んだ時の目標");
+    const ids: string[] = [];
+    for (let i = 0; i < 25; i++) {
+      const made = await got(await createHyp(W.manager, { goal_id: goal, title: `仮説 ${i}` }), 201);
+      ids.push(String(made["id"]));
+    }
+    const rs = await Promise.all(
+      ids.flatMap((id, i) => [listHyps(W.manager), patchHyp(W.manager, id, { version: 1, title: `直した ${i}` })]),
+    );
+    expect(rs.map((r) => r.status)).toEqual(Array.from({ length: 50 }, () => 200));
+    const once = await seedGoal("二重に押した目標");
+    const headers = { ...W.manager.auth, "idempotency-key": `k2054-017-${once}` };
+    const five = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        f.req("POST", "/hypotheses", { body: { goal_id: once, title: "二重に押した" }, headers }),
+      ),
+    );
+    expect(five.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
+    expect(await hypCount(once)).toBe(1);
+  });
+
+  it("K2054-API-018 役を外された直後：前は読めて直せたグループの長が、長でなくなった次の 1 回から読む・足す・直す・採るのどれも 403 で、何も変わらない", async () => {
+    const { id, goal } = await fresh();
+    const role = (r: string) =>
+      f.admin.query(
+        "update scope_memberships set role = $3 where tenant_id = $1 and member_id = $2 and deleted_at is null",
+        [W.tenantId, W.manager.id, r],
+      );
+    await role("member");
+    try {
+      for (const r of [
+        await listHyps(W.manager),
+        await createHyp(W.manager, { goal_id: goal, title: "足せない" }),
+        await patchHyp(W.manager, id, { version: 1, title: "直せない" }),
+        await setStatus(W.manager, id, { version: 1, action: "adopt" }),
+      ])
+        expect(r.status).toBe(403);
+      expect(await hypCount(goal)).toBe(1);
+      expect(await hypRow(id)).toMatchObject({ status: "candidate", version: 1 });
+      expect(await hypTickets(id)).toEqual([]);
+    } finally {
+      await role("manager");
+    }
+  });
 });

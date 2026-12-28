@@ -7,7 +7,7 @@ import { setupAdmin, type Person } from "./admin.harness.js";
 const h = setupAdmin();
 const EMPTY = { percent: null, resets_at: null, observed_at: null };
 
-/** PC が届けた窓の行を 1 つ入れる（K-1960 の試験と同じ列） */
+/** PC が届けた窓の行を入れる（K-1960 の試験と同じ列）。届けの関数 app.bridge_progress と同じく、生きた行は人と窓ごとに 1 つで、次の届けは同じ行を書き替える */
 async function snap(
   p: { tenantId: string; id: string },
   window: string,
@@ -18,7 +18,9 @@ async function snap(
   const observed = new Date(Date.now() - (o.observedMinAgo ?? 1) * 60_000);
   await h.f.admin.query(
     `insert into agent_usage_snapshots (tenant_id, member_id, window_id, utilization, resets_at, observed_at, created_by, deleted_at)
-     values ($1, $2, $3, $4, $5, $6, $2, $7)`,
+     values ($1, $2, $3, $4, $5, $6, $2, $7)
+     on conflict (member_id, window_id) where deleted_at is null do update set
+       utilization = excluded.utilization, resets_at = excluded.resets_at, observed_at = excluded.observed_at`,
     [p.tenantId, p.id, window, utilization, resets, observed, o.deleted ? new Date() : null],
   );
   return { resets: resets.toISOString(), observed: observed.toISOString() };

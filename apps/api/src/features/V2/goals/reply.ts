@@ -3,6 +3,7 @@
 //   断りの体は error と code だけ（どの目標・どのチケットが駄目かを答えない）。ログに題・理由の文を出さない
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
 import { forbidden, invalidField, unavailable } from "../../F9/settings/fn-reply.js";
+import { isObj } from "../../F7/task-day/input.js";
 import { gone, inTenant, refuse, type Ask, type Before, type Row, type TaskDayDeps } from "../../F7/task-day/reply.js";
 
 export type { Ask, Before, Row };
@@ -47,10 +48,24 @@ export async function goalRows(ask: Ask, ended = false): Promise<Row[]> {
 type Params = (a: HookArgs) => unknown[] | HookReply;
 type Reply = (v: Row) => HookReply;
 
+/** 人が書いた字の欄。入口の正規化（NFKC）の前の、打ったままの字を残す（チケットの題と同じ決まり・D-128.203）。前後の空白だけ落とす */
+const TYPED = ["title", "why", "reason", "note"] as const;
+
+/** 字の欄を打ったままの字に戻した入力。形は入口が契約で確かめ済みで、長すぎる字は DB の関数が断る */
+async function asTyped(a: HookArgs): Promise<HookArgs> {
+  const keys = TYPED.filter((k) => typeof a.input[k] === "string");
+  if (keys.length === 0) return a;
+  // 体は入口が読み終えて JSON と確かめた物。読めない時（中からの呼び出しで体が無い）は、入口がそろえた字のまま使う
+  const raw = (await a.c.req.json().catch(() => null)) as unknown;
+  if (!isObj(raw)) return a;
+  const typed = keys.flatMap((k) => (typeof raw[k] === "string" ? [[k, raw[k].trim()] as const] : []));
+  return { ...a, input: { ...a.input, ...Object.fromEntries(typed) } };
+}
+
 /** 会社の文脈の 1 つの取引で、DB の関数を 1 つ呼んで答えにする */
 function callFn(d: GoalDeps, where: string, sql: string, params: Params, ok: Reply, refused: Reply): Before {
   return async (a) => {
-    const p = params(a);
+    const p = params(await asTyped(a));
     if (!Array.isArray(p)) return p;
     return inTenant(d, a, where, async (ask) => {
       const v = await ask(sql, p);

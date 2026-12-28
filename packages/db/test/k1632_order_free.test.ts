@@ -29,7 +29,7 @@ const NULL_TENANT =
 
 /** migration が運営の会社の行か、全社に効く既定の行を置く表（表 → 置いている所）。
  *  ① 関数の定義の外の insert で、文の中に運営の会社を指す書き方がある物と、tenant_id に null を置く物
- *  ② 関数の定義の外から引数なしで呼ぶ app の関数のうち、中身が運営の会社を指す物の insert の先 */
+ *  ② 関数の定義の外から引数なしで呼ぶ app の関数のうち、中身が運営の会社を指すか tenant_id に null を置く物の insert の先 */
 function opsTablesPlacedByMigrations(): Map<string, string[]> {
   const dir = join(PKG, "migrations");
   const bodies = new Map<string, string[]>();
@@ -51,7 +51,7 @@ function opsTablesPlacedByMigrations(): Map<string, string[]> {
       if (OPS_MARK.test(m[0]) || NULL_TENANT.test(m[0])) add(m[1]!.toLowerCase(), `${f} の直の insert`);
     for (const m of top.matchAll(/^\s*select\s+(app\.[a-z_0-9]+)\s*\(\s*\)\s*;/gim))
       for (const body of bodies.get(m[1]!.toLowerCase()) ?? [])
-        if (OPS_MARK.test(body))
+        if (OPS_MARK.test(body) || NULL_TENANT.test(body))
           for (const i of body.matchAll(/insert\s+into\s+"?([a-z_0-9.]+)"?/gi))
             add(i[1]!.toLowerCase(), `${f} が呼ぶ ${m[1]}()`);
   }
@@ -174,7 +174,7 @@ const NINE_CAPS = [
 describe("K-1632 会社を消す道は 1 つで、migration が置いた運営の行を全部入れ直す（木を読む）", () => {
   it("K1632-ORD-001 migration が運営の会社に行を置く表は、写して入れ直す表（KEEP_OPS）か、別の道で入れ直す表（RESEEDED_OPS）に全部入っている", () => {
     const placed = opsTablesPlacedByMigrations();
-    // 見つけ方が空振りしていない（今の migration が置いている 10 個は必ず見つかる）
+    // 見つけ方が空振りしていない（今の migration が置いている 11 個は必ず見つかる）
     for (const t of [
       "tenants",
       "plans",
@@ -186,6 +186,7 @@ describe("K-1632 会社を消す道は 1 つで、migration が置いた運営�
       "disclosure_settings",
       "ledger_limits",
       "knowledge_upload_settings",
+      "app.review_settings",
     ])
       expect([...placed.keys()], `${t} を migration が運営の会社か全社の既定に置いている`).toContain(t);
     // 既定の行の見つけ方の形が効いている（会社の id を入れる文・先頭の列が会社でない文は当たらない）
@@ -468,6 +469,12 @@ async function expectOpsDefaults(c: pg.PoolClient, when: string): Promise<void> 
     await n("select count(*) as n from knowledge_upload_settings where tenant_id is null"),
     `${when}：ファイルを上げる設定の全体の既定`,
   ).toBe(1);
+  expect(
+    await n(
+      "select count(*) as n from app.review_settings where tenant_id is null and key in ('monthly', 'quarterly', 'carry')",
+    ),
+    `${when}：ふりかえりの期間の全体の既定`,
+  ).toBe(3);
   expect(
     await n("select notice_days as n from disclosure_settings where tenant_id = app.ops_tenant_id()"),
     `${when}：開示資料を何日前に知らせるか`,

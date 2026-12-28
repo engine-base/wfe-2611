@@ -26,9 +26,16 @@ create table if not exists app.review_settings (
 create unique index if not exists review_settings_key_uq
   on app.review_settings (coalesce(tenant_id, '00000000-0000-0000-0000-000000000000'::uuid), key);
 revoke all on app.review_settings from kaname_app;
-insert into app.review_settings (tenant_id, key, label, form, months, position)
-  values (null, 'monthly', '月次', 'period', 1, 1), (null, 'quarterly', '四半期', 'period', 3, 2), (null, 'carry', '繰り越し', 'carry', 1, 3)
-  on conflict do nothing;
+-- 全体の既定の 3 行。会社を消す試験の種（packages/db/src/seeds.ts の truncate）でも消えたままにしないよう、関数にして両方から呼ぶ
+--   （app.seed_first_terms と同じ形）
+create or replace function app.seed_review_settings() returns void
+language sql volatile security definer set search_path = public, app, pg_temp as $$
+  insert into app.review_settings (tenant_id, key, label, form, months, position)
+    values (null, 'monthly', '月次', 'period', 1, 1), (null, 'quarterly', '四半期', 'period', 3, 2), (null, 'carry', '繰り越し', 'carry', 1, 3)
+    on conflict do nothing
+$$;
+revoke all on function app.seed_review_settings() from public;
+select app.seed_review_settings();
 
 create or replace function app.review_settings_of() returns setof app.review_settings
 language sql stable security definer set search_path = public, app, pg_temp as $$

@@ -27,10 +27,10 @@ CATALOG_MD = ROOT / "03_architecture" / "catalog.md"
 ER = ROOT / "03_architecture" / "ER図.md"
 MIGRATION_0074 = ROOT / "packages" / "db" / "migrations" / "0074_clients.sql"
 FROZEN_NOW = ("clients", "client_contacts", "client_groups", "acceptances")
-# v1.0.7 の口が使い始めて凍結から外した表（D-200.5・D-200.7・D-200.8・D-200.11・D-200.13・D-200.14・D-206 ほか）。凍結に戻すときはここから消す
+# v1.0.7 の口が使い始めて凍結から外した表（D-200.5・D-200.7・D-200.8・D-200.11・D-200.13・D-200.14・D-206・目標と仮説の D-209・D-210 ほか）。凍結に戻すときはここから消す
 THAWED_V107 = (
-    "billing_events", "daily_plans", "disclosure_versions", "goal_allocations", "goal_versions", "goals", "ledger_definitions", "ledger_fields", "ledger_records",
-    "ledger_stages", "ledger_views", "llm_routes", "memories", "memory_proposals", "payment_methods", "push_devices", "subprocessors", "units", "usage_meters",
+    "billing_events", "daily_plans", "disclosure_versions", "goal_allocations", "goal_versions", "goals", "hypotheses", "ledger_definitions", "ledger_fields", "ledger_records",
+    "ledger_stages", "ledger_views", "llm_routes", "measures", "memories", "memory_proposals", "payment_methods", "push_devices", "rollup_kinds", "subprocessors", "units", "usage_meters", "validations",
 )
 FROZEN_TOTAL = 72 - len(THAWED_V107)  # 今まで 60 ＋ この葉の 4 つ ＋ 段10 が凍結した 10（checks・imports・kind_sections・knowledge_links・learning_candidates・memories・policies・skill_test_runs・skill_versions・skills・K-722 ほか）－ 本体の関数が使うので凍結から外した 2（plan_versions・distribution_versions・PM の決め 2026-11-28）
 

@@ -763,8 +763,15 @@ const CHANGED: Record<string, string> = {
   "POST /api/v1/credentials": "D-128.93（預ける：暗号化・本人確認の取り直し）",
   "DELETE /api/v1/members/:id": "D-128.96（外す：引き継ぎ・個人の記憶と預けた情報を消す）",
   "GET /api/v1/inquiries": "D-156.5（問い合わせの答えの形を作り直した。表の素の読みでは動かさない・振る舞いは K-951）",
+  // 目標と仮説：前は表の素の読み書き。今は見える範囲・版・つなぎを DB の関数が見る口。同じ守りは新しい形の試験で見る
+  //   （features/V2/goals-write.test.ts の K2053-API-001〜018・hypotheses.test.ts の K2054-API-001〜018：正常・0 件・401・403・404・422・
+  //   版の食い違い・同時・二重の送り・抜けた直後／役を外された直後・同時 50 本）
+  "GET /api/v1/goals": "D-209（目標の木。見える目標だけを 1 つの体で返す・K-2053）",
+  "PATCH /api/v1/goals/:id": "D-209（版と見える範囲を確かめて題・訳・つなぎを直す・K-2053）",
+  "GET /api/v1/hypotheses": "D-210（仮説と施策。見える目標の分だけを 1 つの体で返す・K-2054）",
+  "PATCH /api/v1/hypotheses/:id": "D-210（版と見える範囲を確かめて直す・K-2054）",
 };
-const retiredOf = (key: string) => RETIRED.get(key) ?? CHANGED[key] ?? null;
+const retiredOf = (key: string) => CHANGED[key] ?? RETIRED.get(key) ?? null;
 /** タスクの口が全部、決定で外した口なら、その決定の ID（タスクごとの G-xx は新しい作業の分解で作り直す） */
 const retiredTask = (task: string) => {
   const ks = MAP.tasks[task] ?? [];

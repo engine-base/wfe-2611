@@ -508,8 +508,10 @@ begin
   if p_key like 'scope:%' then
     v_scope := (app.task_uuid_list(jsonb_build_array(substr(p_key, 7))))[1];
     if not exists (select 1 from scopes s where s.id = v_scope and s.tenant_id = v_t and s.deleted_at is null)
-       or not (v_admin or app.manages_scope(v_scope)) then return jsonb_build_object('error', 'not_found'); end if;
+       then return jsonb_build_object('error', 'not_found'); end if;
+    -- 会社の根は会社の人の全員が知っているので 403。ほかの直せないグループは、在るかを答えない（404）
     if not v_admin and exists (select 1 from scopes s where s.id = v_scope and s.parent_id is null) then return jsonb_build_object('error', 'forbidden'); end if;
+    if not (v_admin or app.manages_scope(v_scope)) then return jsonb_build_object('error', 'not_found'); end if;
     if p ? 'hand_mode' then return jsonb_build_object('error', 'input'); end if;
   elsif p_key in ('member', 'ai') or p_key = 'layer:none'
         or exists (select 1 from layers l where 'layer:' || l.id::text = p_key and l.tenant_id = v_t and l.deleted_at is null) then
@@ -899,8 +901,8 @@ begin
                          order by gv.version desc limit 1),
                'target_value', q.target_value::text,
                'unit', (select coalesce(u.symbol, u.label) from units u where u.id = q.unit_id and u.tenant_id = v_t),
-               'progress_pct', case when q.target_value > 0 then least(round(app.goal_actual_at(q.id, app.goal_today(), 0) / q.target_value * 100), 100000)::int end) order by q.period_start nulls last, q.created_at, q.id)
-        from (select g.* from g where g.parent_id is null
+               'progress_pct', case when q.target_value > 0 and q.actual is not null then least(round(q.actual / q.target_value * 100), 100000)::int end) order by q.period_start nulls last, q.created_at, q.id)
+        from (select g.*, app.goal_actual_at(g.id, app.goal_today(), 0) as actual from g where g.parent_id is null
                order by g.period_start nulls last, g.created_at, g.id limit 3) q), '[]'::jsonb))
     into v_goal;
 

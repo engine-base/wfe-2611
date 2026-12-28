@@ -3,6 +3,7 @@
 import type pg from "pg";
 import { ENDPOINTS, isUuid, type EndpointDef } from "@kaname/contracts";
 import { withTenant } from "@kaname/db/context";
+import { CATALOG } from "@kaname/errors";
 import type { Repository, TableName } from "@kaname/db/repository";
 import type { Hook } from "../contract/deps.js";
 import { CARD_NAMES } from "./cards/uris.js";
@@ -97,8 +98,15 @@ export const webRoot = (webBaseUrl: string): string => webBaseUrl.replace(/\/+$/
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+/** 番号だけを返す口の断りの文：正本（errors.json）の文。差し込みの在る文は、入れる値が無いので使わない */
+function catalogMessage(code: unknown): string | null {
+  const message = typeof code === "string" ? CATALOG[code]?.message : undefined;
+  return message && !message.includes("{") ? message : null;
+}
+
 function inputMessage(body: Record<string, unknown>): string {
-  const head = typeof body["message"] === "string" && body["message"] ? body["message"] : MSG.badInput;
+  const own = typeof body["message"] === "string" && body["message"] ? body["message"] : null;
+  const head = own ?? catalogMessage(body["code"]) ?? MSG.badInput;
   const details = Array.isArray(body["details"]) ? body["details"].filter(isRecord) : [];
   if (!details.length) return head;
   return `${head}（${details.map((d) => `${String(d["field"] ?? "")}：${String(d["message"] ?? "")}`).join("、")}）`;

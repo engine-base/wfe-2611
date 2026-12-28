@@ -45,6 +45,8 @@ const RESTORE_BEFORE_SEED: ReadonlySet<string> = new Set(["disclosure_settings"]
 export const RESEEDED_OPS: Readonly<Record<string, string>> = {
   tenants: "運営の会社の行を insert し直す（会社ごとの初めの行は tenants の after insert の引き金が入れる）",
   terms_versions: "app.seed_first_terms()（migration 0088 と同じ関数）",
+  "app.review_settings":
+    "app.seed_review_settings()（ふりかえりの期間の全体の既定。migration 20261229140100 と同じ関数）",
 };
 
 const TABLE_NAME = /^[a-z_][a-z0-9_]*$/;
@@ -76,6 +78,7 @@ export async function resetTenantsKeepingOps<T>(
   );
   // 版が 1 つも無い状態は作らない（D-128.137）
   await c.query("select app.seed_first_terms()");
+  await c.query("select app.seed_review_settings()");
   const restore = async (first: boolean): Promise<void> => {
     for (const [t, , restorable] of KEEP_OPS)
       if (RESTORE_BEFORE_SEED.has(t) === first)
