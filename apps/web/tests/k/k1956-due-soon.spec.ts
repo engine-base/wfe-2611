@@ -72,10 +72,12 @@ test("K1956-UI-003 本番の一覧（/tickets・時計は 2026-11-04 08:00 日�
   await expect.poll(() => m.listCalls.length).toBe(1);
 });
 
-test("K1956-UI-004 本番の一覧・幅 375：印が出ても頁が横にはみ出さない", async ({ page }) => {
+test("K1956-UI-004 本番の一覧・幅 768（表が出るいちばん狭い幅。767 以下の自分に関わるものは表を隠す・K-478）：印が出ても頁が横にはみ出さない", async ({
+  page,
+}) => {
   await page.clock.setFixedTime(new Date("2026-11-04T08:00:00+09:00"));
   await mockMine(page, { rows: () => [item(2, { due_on: "2026-11-04" }), item(3, { due_on: "2026-11-06" })] });
-  await open(page, "/tickets", 375);
+  await open(page, "/tickets", 768);
   await expect(rowsOf(page)).toHaveCount(2);
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(0);
