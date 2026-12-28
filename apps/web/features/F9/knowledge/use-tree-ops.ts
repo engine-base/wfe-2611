@@ -14,7 +14,7 @@ import type { FolderOption, VersionRow } from "./tree-ops";
 import type { ShelfKind } from "./types";
 
 const SCREEN = "knowledge";
-const ROOT = "root";
+export const ROOT = "root";
 const MAX_DEPTH = 6;
 const VERSIONS_LIMIT = 200;
 const REFOCUS_FRAMES = 30;
@@ -80,7 +80,7 @@ export function folderPathOf(tree: TreeAnswer | undefined, target: AddTarget, fo
   return find(shelfNodes(tree, target), []) ?? [];
 }
 
-const targetOfPage = (p: PageAnswer): AddTarget =>
+export const targetOfPage = (p: PageAnswer): AddTarget =>
   p.place.shelf === "group" && p.place.group_id
     ? { shelf: "group", group_id: p.place.group_id }
     : { shelf: p.place.shelf as ShelfKind };
@@ -136,6 +136,7 @@ export type TreeOpsDialog =
       fieldError?: string;
       notice?: string;
     }
+  | { kind: "upload"; target: AddTarget; folder: string }
   | { kind: "move"; folder: string; notice?: string }
   | { kind: "delete"; notice?: string }
   | { kind: "versions"; list: readonly VersionRow[] | null; selected: number; body: Doc | null; notice?: string };
@@ -149,6 +150,8 @@ export interface UseTreeOps {
   openAdd: (target: AddTarget) => void;
   setAdd: (patch: { addKind?: "page" | "folder"; name?: string; folder?: string }) => void;
   submitAdd: () => Promise<void>;
+  /** 足す小窓を閉じ、同じ棚・同じ場所のアップロードの小窓を開く（K-2034） */
+  openUpload: () => void;
   openMove: () => void;
   setMoveFolder: (v: string) => void;
   submitMove: () => Promise<void>;
@@ -274,6 +277,11 @@ export function useTreeOps(ctx: PageCtx, notifyError: (text: string) => void): U
     }
   };
 
+  const openUpload = (): void => {
+    if (dialog.kind !== "add" || busyRef.current) return;
+    setDialog({ kind: "upload", target: dialog.target, folder: dialog.folder });
+  };
+
   // ---------------------------------------------------------------- 動かす
   const openMove = (): void => {
     if (!page) return;
@@ -397,6 +405,7 @@ export function useTreeOps(ctx: PageCtx, notifyError: (text: string) => void): U
     openAdd,
     setAdd,
     submitAdd,
+    openUpload,
     openMove,
     setMoveFolder,
     submitMove,

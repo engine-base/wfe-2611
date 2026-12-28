@@ -8,10 +8,13 @@ import { PAGE_ERROR, errorCodeOf } from "@/components/k";
 import { call } from "@/lib/api/call";
 import { KNOWLEDGE_TREE_KEY } from "@/lib/api/master-keys";
 import type { PageAnswer, TreeAnswer } from "./shape";
+import { statusOf, stillReading } from "./upload-shape";
 
 const SCREEN = "knowledge";
 export const TREE_KEY = KNOWLEDGE_TREE_KEY;
 export const pageKey = (id: string) => ["k682", "knowledge", "page", id] as const;
+/** 自分のAI がアップロードしたファイルを読み終わるのを待つ間だけ、ページを読み直す間（K-2034） */
+const READ_POLL_MS = 4000;
 const ONCE = {
   retry: false,
   staleTime: Infinity,
@@ -66,6 +69,7 @@ export function useKnowledgePage(
     queryFn: () => readPage(id ?? ""),
     enabled: enabled && Boolean(id),
     ...ONCE,
+    refetchInterval: (q) => (stillReading(statusOf(q.state.data?.upload)) ? READ_POLL_MS : false),
   });
 }
 

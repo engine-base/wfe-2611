@@ -5,7 +5,7 @@
 //   木・小窓・書いている形・読む形は本体のナレッジの部品そのもの（features/F9/knowledge の KnowledgeLayout・AddDialog・PageEdit・PageView）。
 //   ここで足すのは 3 つだけ：小窓の中の入口（UploadEntry）・アップロードの小窓（UploadDialog）・下書きの上の 1 行（DraftTop）
 import { Upload, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import type { Doc } from "@kaname/contracts";
 import { Button, Callout, Dialog, TextLink } from "@/components/k";
 import { DropZone } from "@/features/V2/drop-zone";
@@ -58,7 +58,7 @@ export function UploadEntry({ onUpload }: { onUpload: () => void }) {
 export interface DraftTopProps {
   /** 自分のAIの名前（「高本のAI」） */
   ai: string;
-  page: KuPage;
+  page: Pick<KuPage, "file" | "status">;
   /** 台帳の「リストを取り込む」の行き先（形式が合わない時） */
   recordsHref: string;
   /** 「アップロードし直す」を押した（読めなかった時） */
@@ -131,10 +131,43 @@ export interface UploadDialogProps {
   canPick: boolean;
   /** AI が止まっている（アップロードはできるが、読むのは動き出してから） */
   stopped?: boolean | undefined;
-  onPick: () => void;
+  /** 見本を選ぶ（下絵）。本体は onFiles を渡す */
+  onPick?: (() => void) | undefined;
+  /** 選んだ・落とした本物のファイル（渡すと、本物の選ぶ欄を置く） */
+  onFiles?: ((files: File[]) => void) | undefined;
+  /** 上げている間（押す物を押せない形） */
+  busy?: boolean | undefined;
+  /** 選べない・上げられない訳 */
+  errors?: readonly string[] | undefined;
+  /** 今効く上限の字 */
+  limit?: string | undefined;
   onUnpick: (id: string) => void;
   onClose: () => void;
   onSubmit: () => void;
+}
+
+/** 本物の選ぶ欄：押す物が、目に見えないファイルの欄を開く */
+function FilePick({ disabled, onFiles }: { disabled: boolean; onFiles: (files: File[]) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <Button variant="outlined" disabled={disabled} onClick={() => input.current?.click()}>
+        ファイルを選ぶ
+      </Button>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        hidden
+        aria-label="アップロードするファイル"
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = "";
+          onFiles(files);
+        }}
+      />
+    </>
+  );
 }
 
 /** ファイルをアップロードする小窓（落とす所は台帳の小窓と同じ部品）。押すと閉じ、ファイルごとにページの下書きが木に増える */
@@ -148,10 +181,10 @@ export function UploadDialog(p: UploadDialogProps) {
       target={`${p.shelf}の棚`}
       actions={
         <>
-          <Button variant="outlined" onClick={p.onClose}>
+          <Button variant="outlined" disabled={p.busy} onClick={p.onClose}>
             やめる
           </Button>
-          <Button disabled={p.picked.length === 0} onClick={p.onSubmit}>
+          <Button loading={p.busy} disabled={p.picked.length === 0} onClick={p.onSubmit}>
             アップロードする
           </Button>
         </>
@@ -161,11 +194,26 @@ export function UploadDialog(p: UploadDialogProps) {
         <DropZone
           title="ここにファイルを落とす、または選ぶ"
           note="PDF・Word・Excel・画像・メール・音声など、形式は問いません"
+          onFiles={p.canPick ? p.onFiles : undefined}
         >
-          <Button variant="outlined" disabled={!p.canPick} onClick={p.onPick}>
-            ファイルを選ぶ
-          </Button>
+          {p.onFiles ? (
+            <FilePick disabled={!p.canPick} onFiles={p.onFiles} />
+          ) : (
+            <Button variant="outlined" disabled={!p.canPick} onClick={p.onPick}>
+              ファイルを選ぶ
+            </Button>
+          )}
         </DropZone>
+        {p.limit ? <Note>{p.limit}</Note> : null}
+        {p.errors && p.errors.length > 0 ? (
+          <div role="alert">
+            {p.errors.map((e, i) => (
+              <p key={`${i}:${e}`} className="k-err">
+                {e}
+              </p>
+            ))}
+          </div>
+        ) : null}
         {p.picked.length > 0 ? (
           <div className="k-v2ku-picked">
             <List label="選んだファイル">
@@ -176,6 +224,7 @@ export function UploadDialog(p: UploadDialogProps) {
                   side={
                     <Button
                       variant="ghost"
+                      disabled={p.busy}
                       size="sm"
                       aria-label={`「${f.file}」を外す`}
                       icon={<X size={16} />}

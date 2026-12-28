@@ -83,6 +83,8 @@ export interface PageAnswer {
   shared_from: SharedFromAnswer | null;
   raise_to?: unknown;
   foot: FootAnswer;
+  /** アップロードで作った自分の下書きの間だけ在る（K-2034） */
+  upload?: { file_name: string; status: string };
 }
 
 // ---------------------------------------------------------------- 木
