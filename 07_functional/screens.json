@@ -26972,16 +26972,14 @@
   {
    "id": "ops-skills",
    "name": "運営：配るもの",
-   "purpose": "全部のワークスペースに効く物を版で持つ：操作（読むだけ・版はコードで出す）・ひな形（新しく入る会社が最初に使う既定の形。種別・状態・追加項目の版を出し、会社が手を付けていない所だけ「そのままにする／変える」を選ぶ）・プラン（値段と中身。変えるときは案を作り別の人が決める）",
+   "purpose": "全部のワークスペースに効く物を版で持つ：操作（読むだけ・版はコードで出す）・ひな形（新しく入る会社が最初に使う既定の形。種別・状態・追加項目の版を出し、会社が手を付けていない所だけ「そのままにする／変える」を選ぶ）",
    "acts": [
     "A128",
-    "A133",
     "A80"
    ],
    "objects": [
     "操作",
-    "ひな形",
-    "プラン"
+    "ひな形"
    ],
    "primary_action": "版を出す",
    "fields": [],
@@ -27161,301 +27159,6 @@
      ],
      "source": [
       "D-125.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plans",
-     "table": "plans",
-     "operation_id": "listOpsPlans",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-081",
-      "E-082",
-      "E-083"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plan_proposals",
-     "table": "ops_plan_proposals",
-     "operation_id": "listPlanProposals",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals",
-     "table": "ops_plan_proposals",
-     "operation_id": "createPlanProposal",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134",
-      "E-081"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ops/plan_proposals/:id",
-     "table": "ops_plan_proposals",
-     "operation_id": "updatePlanProposal",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plan_proposals/:id/impact",
-     "table": "ops_plan_proposals",
-     "operation_id": "getPlanProposalImpact",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134",
-      "E-083",
-      "E-001"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals/:id/submit",
-     "table": "ops_plan_proposals",
-     "operation_id": "submitPlanProposal",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals/:id/decide",
-     "table": "ops_plan_proposals",
-     "operation_id": "decidePlanProposal",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134",
-      "E-082",
-      "E-075",
-      "E-072"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals/:id/return",
-     "table": "ops_plan_proposals",
-     "operation_id": "returnPlanProposal",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134",
-      "E-072"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plan_history",
-     "table": "ops_audit_events",
-     "operation_id": "listPlanHistory",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-072",
-      "E-134"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/mcp_plan_caps",
-     "table": "ops_mcp_plan_caps",
-     "operation_id": "getOpsMcpPlanCaps",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-160",
-      "E-081",
-      "E-083",
-      "E-161",
-      "E-072"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/mcp_plan_caps/impact",
-     "table": "ops_mcp_plan_caps",
-     "operation_id": "previewOpsMcpPlanCaps",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-160",
-      "E-161",
-      "E-001",
-      "E-083"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "PUT",
-     "path_draft": "/api/ops/mcp_plan_caps",
-     "table": "ops_mcp_plan_caps",
-     "operation_id": "updateOpsMcpPlanCaps",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-160",
-      "E-161",
-      "E-080",
-      "E-072"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plans",
-     "table": "ops_plan_proposals",
-     "operation_id": "proposeOpsPlanAdd",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134",
-      "E-081",
-      "E-072"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
       "D-125.167"
      ]
     },
@@ -27963,301 +27666,6 @@
      ]
     },
     {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plans",
-     "table": "plans",
-     "operation_id": "listOpsPlans",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-081",
-      "E-082",
-      "E-083"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plan_proposals",
-     "table": "ops_plan_proposals",
-     "operation_id": "listPlanProposals",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals",
-     "table": "ops_plan_proposals",
-     "operation_id": "createPlanProposal",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134",
-      "E-081"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ops/plan_proposals/:id",
-     "table": "ops_plan_proposals",
-     "operation_id": "updatePlanProposal",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plan_proposals/:id/impact",
-     "table": "ops_plan_proposals",
-     "operation_id": "getPlanProposalImpact",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134",
-      "E-083",
-      "E-001"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals/:id/submit",
-     "table": "ops_plan_proposals",
-     "operation_id": "submitPlanProposal",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals/:id/decide",
-     "table": "ops_plan_proposals",
-     "operation_id": "decidePlanProposal",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134",
-      "E-082",
-      "E-075",
-      "E-072"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals/:id/return",
-     "table": "ops_plan_proposals",
-     "operation_id": "returnPlanProposal",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134",
-      "E-072"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plan_history",
-     "table": "ops_audit_events",
-     "operation_id": "listPlanHistory",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-072",
-      "E-134"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/mcp_plan_caps",
-     "table": "ops_mcp_plan_caps",
-     "operation_id": "getOpsMcpPlanCaps",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-160",
-      "E-081",
-      "E-083",
-      "E-161",
-      "E-072"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/mcp_plan_caps/impact",
-     "table": "ops_mcp_plan_caps",
-     "operation_id": "previewOpsMcpPlanCaps",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-160",
-      "E-161",
-      "E-001",
-      "E-083"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "PUT",
-     "path_draft": "/api/ops/mcp_plan_caps",
-     "table": "ops_mcp_plan_caps",
-     "operation_id": "updateOpsMcpPlanCaps",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-160",
-      "E-161",
-      "E-080",
-      "E-072"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plans",
-     "table": "ops_plan_proposals",
-     "operation_id": "proposeOpsPlanAdd",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-134",
-      "E-081",
-      "E-072"
-     ],
-     "choke_points": [
-      "C2",
-      "C4",
-      "C6"
-     ],
-     "source": [
-      "D-128.72",
-      "D-125.167"
-     ]
-    },
-    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
@@ -28666,19 +28074,9 @@
    "related_entities": [
     "E-133",
     "E-065",
-    "E-081",
-    "E-082",
-    "E-083",
-    "E-085",
-    "E-084",
-    "E-134",
-    "E-160",
-    "E-161",
     "E-067",
     "E-080",
-    "E-072",
-    "E-001",
-    "E-075"
+    "E-072"
    ],
    "mock_path": "06_mockup/v1/v1-ops-skills.html",
    "route": "/ops/skills",
@@ -28693,8 +28091,7 @@
    "kpi_labels": [],
    "section_h2_texts": [
     "操作",
-    "ひな形",
-    "プラン"
+    "ひな形"
    ],
    "checklist": [],
    "release": "v1",
@@ -28704,7 +28101,7 @@
    "decided_at": "2026-12-11",
    "source": [
     "D-128.67",
-    "D-128.72",
+    "D-200.2",
     "D-125.72",
     "D-126.3",
     "D-156.7",
@@ -47744,6 +47141,705 @@
     "D-155.37",
     "D-125.123",
     "D-125.46"
+   ]
+  },
+  {
+   "id": "ops-plans",
+   "name": "運営：プラン",
+   "purpose": "プランの値段と中身を版で持つ。変えるときは案を作り別の人が決める（いまのプラン・変える案・記録・Claude から使える物）。配るものの外の独立した画面",
+   "acts": [
+    "A133"
+   ],
+   "objects": [
+    "プラン"
+   ],
+   "primary_action": "変える案を作る",
+   "fields": [],
+   "layout": "single",
+   "actions": [
+    "変える案を作る"
+   ],
+   "states": [
+    {
+     "id": "n",
+     "label": "通常"
+    }
+   ],
+   "transitions": [],
+   "responsive": "375/768/1024/1440（横溢れ 0・本文 720 以上）",
+   "responsive_breakpoints": [
+    "375",
+    "768",
+    "1024",
+    "1440"
+   ],
+   "access_roles": [
+    "R6"
+   ],
+   "edit_roles": [
+    "R6"
+   ],
+   "related_apis": [
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plans",
+     "table": "plans",
+     "operation_id": "listOpsPlans",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-081",
+      "E-082",
+      "E-083"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plan_proposals",
+     "table": "ops_plan_proposals",
+     "operation_id": "listPlanProposals",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals",
+     "table": "ops_plan_proposals",
+     "operation_id": "createPlanProposal",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134",
+      "E-081"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/ops/plan_proposals/:id",
+     "table": "ops_plan_proposals",
+     "operation_id": "updatePlanProposal",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plan_proposals/:id/impact",
+     "table": "ops_plan_proposals",
+     "operation_id": "getPlanProposalImpact",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134",
+      "E-083",
+      "E-001"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals/:id/submit",
+     "table": "ops_plan_proposals",
+     "operation_id": "submitPlanProposal",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals/:id/decide",
+     "table": "ops_plan_proposals",
+     "operation_id": "decidePlanProposal",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134",
+      "E-082",
+      "E-075",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals/:id/return",
+     "table": "ops_plan_proposals",
+     "operation_id": "returnPlanProposal",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plan_history",
+     "table": "ops_audit_events",
+     "operation_id": "listPlanHistory",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-072",
+      "E-134"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/mcp_plan_caps",
+     "table": "ops_mcp_plan_caps",
+     "operation_id": "getOpsMcpPlanCaps",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-160",
+      "E-081",
+      "E-083",
+      "E-161",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/mcp_plan_caps/impact",
+     "table": "ops_mcp_plan_caps",
+     "operation_id": "previewOpsMcpPlanCaps",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-160",
+      "E-161",
+      "E-001",
+      "E-083"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/mcp_plan_caps",
+     "table": "ops_mcp_plan_caps",
+     "operation_id": "updateOpsMcpPlanCaps",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-160",
+      "E-161",
+      "E-080",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plans",
+     "table": "ops_plan_proposals",
+     "operation_id": "proposeOpsPlanAdd",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134",
+      "E-081",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    }
+   ],
+   "required_apis": [
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plans",
+     "table": "plans",
+     "operation_id": "listOpsPlans",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-081",
+      "E-082",
+      "E-083"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plan_proposals",
+     "table": "ops_plan_proposals",
+     "operation_id": "listPlanProposals",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals",
+     "table": "ops_plan_proposals",
+     "operation_id": "createPlanProposal",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134",
+      "E-081"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/ops/plan_proposals/:id",
+     "table": "ops_plan_proposals",
+     "operation_id": "updatePlanProposal",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plan_proposals/:id/impact",
+     "table": "ops_plan_proposals",
+     "operation_id": "getPlanProposalImpact",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134",
+      "E-083",
+      "E-001"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals/:id/submit",
+     "table": "ops_plan_proposals",
+     "operation_id": "submitPlanProposal",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals/:id/decide",
+     "table": "ops_plan_proposals",
+     "operation_id": "decidePlanProposal",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134",
+      "E-082",
+      "E-075",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals/:id/return",
+     "table": "ops_plan_proposals",
+     "operation_id": "returnPlanProposal",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plan_history",
+     "table": "ops_audit_events",
+     "operation_id": "listPlanHistory",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-072",
+      "E-134"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/mcp_plan_caps",
+     "table": "ops_mcp_plan_caps",
+     "operation_id": "getOpsMcpPlanCaps",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-160",
+      "E-081",
+      "E-083",
+      "E-161",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/mcp_plan_caps/impact",
+     "table": "ops_mcp_plan_caps",
+     "operation_id": "previewOpsMcpPlanCaps",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-160",
+      "E-161",
+      "E-001",
+      "E-083"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/mcp_plan_caps",
+     "table": "ops_mcp_plan_caps",
+     "operation_id": "updateOpsMcpPlanCaps",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-160",
+      "E-161",
+      "E-080",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plans",
+     "table": "ops_plan_proposals",
+     "operation_id": "proposeOpsPlanAdd",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-134",
+      "E-081",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    }
+   ],
+   "related_entities": [
+    "E-081",
+    "E-082",
+    "E-083",
+    "E-085",
+    "E-084",
+    "E-134",
+    "E-160",
+    "E-161",
+    "E-001",
+    "E-075",
+    "E-072",
+    "E-080"
+   ],
+   "mock_path": null,
+   "route": "/ops/plans",
+   "meta_tags": {
+    "screen_id": "ops-plans",
+    "screen_name": "運営：プラン",
+    "category": "admin",
+    "status": "decided",
+    "version": "v1"
+   },
+   "h1_text": "運営：プラン",
+   "kpi_labels": [],
+   "section_h2_texts": [
+    "いまのプラン",
+    "変える案",
+    "記録",
+    "Claude から使う"
+   ],
+   "checklist": [],
+   "release": "v1",
+   "has_shell": true,
+   "legacy_drift_notes": null,
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.2",
+    "D-128.72",
+    "D-192.18"
    ]
   },
   {

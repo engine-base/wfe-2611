@@ -45785,12 +45785,13 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C4
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:any
       x-permission-scope: 運営の人なら誰でも読む（見るだけの人の頁も出す）。直せるか（can_edit）は配るものを持つか（K-1517）
       x-step-up: false
@@ -45852,7 +45853,7 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C2
       - C4
@@ -45860,6 +45861,7 @@ paths:
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:distribute
       x-permission-scope: 配るものを持つ運営の人が 1 人で保存する。全部の会社の Claude から使える物が変わるので本人確認を取り直す（D-191.7）
       x-step-up: true
@@ -45945,7 +45947,7 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C2
       - C4
@@ -45953,6 +45955,7 @@ paths:
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:distribute
       x-permission-scope: 配るものを持つ運営の人。閉じると困る会社と数を見るだけで何も書かない（保存の確かめの前・本人確認は要らない）
       x-step-up: false
@@ -47222,12 +47225,13 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C4
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:any
       x-permission-scope: 値段の案か値段を決めるを持つ運営の人（関数の中で見る）
       x-step-up: false
@@ -47327,12 +47331,13 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C4
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:any
       x-permission-scope: 値段の案か値段を決めるを持つ運営の人（関数の中で見る）
       x-step-up: false
@@ -47441,7 +47446,7 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C2
       - C4
@@ -47449,6 +47454,7 @@ paths:
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:plan_propose
       x-permission-scope: 値段の案を持つ運営の人。理由が必須
       x-step-up: false
@@ -47523,7 +47529,7 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C2
       - C4
@@ -47531,6 +47537,7 @@ paths:
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:plan_propose
       x-permission-scope: 案を作った本人（決める人に回す前だけ）
       x-step-up: false
@@ -47618,7 +47625,7 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C2
       - C4
@@ -47626,6 +47633,7 @@ paths:
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:plan_decide
       x-permission-scope: 値段を決めるを持つ運営の人。自分の案は決められない（決められる人が 1 人しかいないときだけ例外）。全部の顧客に効くので本人確認を取り直す（D-128.72）
       x-step-up: true
@@ -47713,12 +47721,13 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C4
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:any
       x-permission-scope: 値段の案か値段を決めるを持つ運営の人（関数の中で見る）
       x-step-up: false
@@ -47788,7 +47797,7 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C2
       - C4
@@ -47796,6 +47805,7 @@ paths:
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:plan_decide
       x-permission-scope: 同上（差し戻す理由が必須）
       x-step-up: false
@@ -47883,7 +47893,7 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C2
       - C4
@@ -47891,6 +47901,7 @@ paths:
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:plan_propose
       x-permission-scope: 案を作った本人
       x-step-up: false
@@ -47978,12 +47989,13 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C4
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:any
       x-permission-scope: 値段の案か値段を決めるを持つ運営の人（関数の中で見る）
       x-step-up: false
@@ -48073,7 +48085,7 @@ paths:
       x-acts:
       - A133
       x-screens:
-      - ops-skills
+      - ops-plans
       x-choke-points:
       - C2
       - C4
@@ -48081,6 +48093,7 @@ paths:
       x-source:
       - D-125.167
       - D-128.72
+      - D-200.2
       x-permission: ops:plan_propose
       x-permission-scope: 値段の案を持つ運営の人。理由が必須。足すのは案で、値段を決めるを持つ別の人が決めると増える（D-192.18・D-128.72）
       x-step-up: false

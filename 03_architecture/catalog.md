@@ -212,10 +212,10 @@ API 376（作った 337・後のフェーズの行為だけ 20）・前の道す
 | `updateMe` | PATCH /api/v1/me | 更新（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-70,K-833 |
 | `listMyAiConnections` | GET /api/v1/me/ai-connections | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1524 |
 | `revokeMyAiConnection` | DELETE /api/v1/me/ai-connections/:id | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1524 |
-| `getMyAiLinks` | GET /api/v1/me/ai-links | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
-| `removeChatgptLink` | DELETE /api/v1/me/ai-links/chatgpt | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
-| `finishChatgptLink` | POST /api/v1/me/ai-links/chatgpt/finish | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
-| `startChatgptLink` | POST /api/v1/me/ai-links/chatgpt/start | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った |  |
+| `getMyAiLinks` | GET /api/v1/me/ai-links | 取得（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951 |
+| `removeChatgptLink` | DELETE /api/v1/me/ai-links/chatgpt | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951 |
+| `finishChatgptLink` | POST /api/v1/me/ai-links/chatgpt/finish | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951 |
+| `startChatgptLink` | POST /api/v1/me/ai-links/chatgpt/start | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1951 |
 | `uploadAvatar` | POST /api/v1/me/avatar | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-70,K-834 |
 | `requestEmailChange` | POST /api/v1/me/email-change | 作成・実行（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-70,K-835 |
 | `cancelEmailChange` | DELETE /api/v1/me/email-change | 削除（me）— 自分のアカウント・端末・テナント・使用量を整える | F10 | 作った | K-1941 |

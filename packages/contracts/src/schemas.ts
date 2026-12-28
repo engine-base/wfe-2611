@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml components）。手で直さない。openapi:d558db193824d777
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml components）。手で直さない。openapi:d0fd30c1c0a4e30f
 import { z } from "zod";
 
 export const Tenants = z.strictObject({

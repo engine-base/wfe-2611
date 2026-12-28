@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:f0bc72151241bd2c
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:f57ef8494b69b1d3
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -9,7 +9,7 @@ export interface NavData {
   productStates: readonly ProductState[]; screens: Record<ScreenId, ScreenMeta>; roles: readonly { id: RoleId; name: string }[];
 }
 export type RoleId = "R1" | "R2" | "R3" | "R4" | "R6";
-export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "today" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "ops-team" | "legal" | "help" | "portal";
+export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "today" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "ops-plans" | "ops-team" | "legal" | "help" | "portal";
 export const NAV: NavData = {
   "sections": [
     {
@@ -101,6 +101,7 @@ export const NAV: NavData = {
         "ops-notices",
         "ops-billing",
         "ops-skills",
+        "ops-plans",
         "ops-team"
       ]
     }
@@ -205,6 +206,7 @@ export const NAV: NavData = {
       "ops-notices",
       "ops-billing",
       "ops-skills",
+      "ops-plans",
       "ops-team"
     ]
   },
@@ -407,10 +409,24 @@ export const NAV: NavData = {
       {
         "label": "ひな形",
         "desc": "種別・状態・追加項目の版を出す"
+      }
+    ],
+    "ops-plans": [
+      {
+        "label": "いまのプラン",
+        "desc": "版と中身"
       },
       {
-        "label": "プラン",
-        "desc": "いまのプラン・変える案（別の人が決める）・記録"
+        "label": "変える案",
+        "desc": "別の人が決める"
+      },
+      {
+        "label": "記録",
+        "desc": "値段と可否の変え"
+      },
+      {
+        "label": "Claude から使う",
+        "desc": "プランごとの可否"
       }
     ]
   },
@@ -1196,7 +1212,7 @@ export const NAV: NavData = {
       "roles": [
         "R6"
       ],
-      "purpose": "全部のワークスペースに効く物を版で持つ：操作（読むだけ・版はコードで出す）・ひな形（新しく入る会社が最初に使う既定の形。種別・状態・追加項目の版を出し、会社が手を付けていない所だけ「そのままにする／変える」を選ぶ）・プラン（値段と中身。変えるときは案を作り別の人が決める）",
+      "purpose": "全部のワークスペースに効く物を版で持つ：操作（読むだけ・版はコードで出す）・ひな形（新しく入る会社が最初に使う既定の形。種別・状態・追加項目の版を出し、会社が手を付けていない所だけ「そのままにする／変える」を選ぶ）",
       "primaryAction": "版を出す",
       "release": "v1"
     },
@@ -1451,6 +1467,19 @@ export const NAV: NavData = {
       ],
       "purpose": "ゲストからの依頼とやり取りを見て、受けてチケットにする／断る",
       "primaryAction": "受けてチケットにする",
+      "release": "v1"
+    },
+    "ops-plans": {
+      "id": "ops-plans",
+      "name": "運営：プラン",
+      "route": "/ops/plans",
+      "needsLogin": true,
+      "hasShell": true,
+      "roles": [
+        "R6"
+      ],
+      "purpose": "プランの値段と中身を版で持つ。変えるときは案を作り別の人が決める（いまのプラン・変える案・記録・Claude から使える物）。配るものの外の独立した画面",
+      "primaryAction": "変える案を作る",
       "release": "v1"
     },
     "ops-team": {

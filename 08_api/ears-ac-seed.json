@@ -7432,7 +7432,7 @@
    "endpoint": "GET /api/v1/ops/mcp_plan_caps",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -7451,14 +7451,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "PUT /api/v1/ops/mcp_plan_caps",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -7479,14 +7480,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "POST /api/v1/ops/mcp_plan_caps/impact",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -7507,7 +7509,8 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
@@ -7929,7 +7932,7 @@
    "endpoint": "GET /api/v1/ops/plan_history",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -7947,14 +7950,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "GET /api/v1/ops/plan_proposals",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -7972,14 +7976,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "POST /api/v1/ops/plan_proposals",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -8000,14 +8005,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "PATCH /api/v1/ops/plan_proposals/:id",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -8029,14 +8035,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "POST /api/v1/ops/plan_proposals/:id/decide",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -8058,14 +8065,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "GET /api/v1/ops/plan_proposals/:id/impact",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -8084,14 +8092,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "POST /api/v1/ops/plan_proposals/:id/return",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -8113,14 +8122,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "POST /api/v1/ops/plan_proposals/:id/submit",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -8141,14 +8151,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "GET /api/v1/ops/plans",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -8166,14 +8177,15 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {
    "endpoint": "POST /api/v1/ops/plans",
    "feature_id": "F-016",
    "screen_ids": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -8194,7 +8206,8 @@
    ],
    "source": [
     "D-125.167",
-    "D-128.72"
+    "D-128.72",
+    "D-200.2"
    ]
   },
   {

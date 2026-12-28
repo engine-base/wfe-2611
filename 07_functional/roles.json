@@ -402,6 +402,7 @@
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "nav": [
@@ -411,6 +412,7 @@
     "ops-notices",
     "ops-billing",
     "ops-skills",
+    "ops-plans",
     "ops-team"
    ],
    "object_constraints": [
@@ -927,6 +929,13 @@
    "R3": "-",
    "R4": "-",
    "R6": "-"
+  },
+  "ops-plans": {
+   "R1": "-",
+   "R2": "-",
+   "R3": "-",
+   "R4": "-",
+   "R6": "edit"
   },
   "ops-team": {
    "R1": "-",

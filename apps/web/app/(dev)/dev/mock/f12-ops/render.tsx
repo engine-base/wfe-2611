@@ -92,7 +92,7 @@ function Tenant({
 
 const LIST_CRUMBS: Crumb[] = [{ label: "ワークスペース" }];
 /** D-192.1 の出す項目（できること → key は K-1563 が作る。下絵は決めた並びを直に渡す） */
-const NAV_SIX: readonly OpsNavItem["key"][] = ["home", "support", "notices", "skills"];
+const NAV_SIX: readonly OpsNavItem["key"][] = ["home", "support", "notices", "skills", "plans"];
 const NAV_INQUIRY: readonly OpsNavItem["key"][] = ["home", "support"];
 const NAV_NONE: readonly OpsNavItem["key"][] = ["home"];
 const TEAM_CRUMBS: Crumb[] = [{ label: "運営の人" }];

@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:d558db193824d777
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:d0fd30c1c0a4e30f
 export type EndpointKind = "list" | "get" | "create" | "update" | "delete";
 export interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -11207,7 +11207,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:any",
@@ -11261,7 +11261,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:distribute",
@@ -11315,7 +11315,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:distribute",
@@ -12048,7 +12048,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:any",
@@ -12097,7 +12097,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:any",
@@ -12151,7 +12151,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_propose",
@@ -12208,7 +12208,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_propose",
@@ -12265,7 +12265,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_decide",
@@ -12317,7 +12317,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:any",
@@ -12374,7 +12374,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_decide",
@@ -12430,7 +12430,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_propose",
@@ -12479,7 +12479,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:any",
@@ -12533,7 +12533,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "A133"
     ],
     "screens": [
-      "ops-skills"
+      "ops-plans"
     ],
     "perm": {
       "word": "ops:plan_propose",
@@ -20255,4 +20255,4 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   }
 ];
-export const OPENAPI_HASH = "d558db193824d777";
+export const OPENAPI_HASH = "d0fd30c1c0a4e30f";

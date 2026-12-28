@@ -26,10 +26,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -50,10 +50,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -74,10 +74,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -98,10 +98,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -122,10 +122,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -146,10 +146,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -170,10 +170,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -194,10 +194,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -218,10 +218,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -242,10 +242,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -6684,6 +6684,7 @@
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6711,6 +6712,7 @@
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6738,6 +6740,7 @@
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6765,6 +6768,7 @@
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6792,6 +6796,7 @@
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6819,6 +6824,7 @@
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6846,6 +6852,7 @@
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -6873,6 +6880,7 @@
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "internal": false,
@@ -7233,12 +7241,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7251,12 +7259,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7269,12 +7277,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7287,12 +7295,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7305,12 +7313,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7323,12 +7331,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7341,12 +7349,12 @@
    "consumed_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -7604,6 +7612,7 @@
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7630,6 +7639,7 @@
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7656,6 +7666,7 @@
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7682,6 +7693,7 @@
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7715,6 +7727,7 @@
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7741,6 +7754,7 @@
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7767,6 +7781,7 @@
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7793,6 +7808,7 @@
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "internal": false,
@@ -7814,10 +7830,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -7831,10 +7847,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -7848,10 +7864,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -7865,10 +7881,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -7882,10 +7898,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -7983,10 +7999,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8000,10 +8016,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8017,10 +8033,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8034,10 +8050,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8051,10 +8067,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8068,10 +8084,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8085,10 +8101,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8102,10 +8118,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8119,10 +8135,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8143,10 +8159,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8160,10 +8176,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8177,10 +8193,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8194,10 +8210,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8211,10 +8227,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8228,10 +8244,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8245,10 +8261,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8262,10 +8278,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8279,10 +8295,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8303,10 +8319,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8320,10 +8336,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8337,10 +8353,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8354,10 +8370,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8378,10 +8394,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8423,10 +8439,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8440,10 +8456,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8457,10 +8473,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8474,10 +8490,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -8491,10 +8507,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14628,10 +14644,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14645,10 +14661,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14662,10 +14678,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14679,10 +14695,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14696,10 +14712,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14713,10 +14729,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14730,10 +14746,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14747,10 +14763,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14764,10 +14780,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14781,10 +14797,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14798,10 +14814,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14815,10 +14831,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null
@@ -14832,10 +14848,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "internal": false,
    "reason": null

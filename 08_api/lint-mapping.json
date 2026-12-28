@@ -2317,7 +2317,7 @@
    "path": "/api/v1/ops/mcp_plan_caps",
    "implementation_path": "apps/api/src/routes/ops_mcp_plan_caps.ts::getOpsMcpPlanCaps",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2328,7 +2328,7 @@
    "path": "/api/v1/ops/mcp_plan_caps",
    "implementation_path": "apps/api/src/routes/ops_mcp_plan_caps.ts::updateOpsMcpPlanCaps",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2339,7 +2339,7 @@
    "path": "/api/v1/ops/mcp_plan_caps/impact",
    "implementation_path": "apps/api/src/routes/ops_mcp_plan_caps.ts::previewOpsMcpPlanCaps",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2493,7 +2493,7 @@
    "path": "/api/v1/ops/plan_history",
    "implementation_path": "apps/api/src/routes/ops_audit_events.ts::listPlanHistory",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2504,7 +2504,7 @@
    "path": "/api/v1/ops/plan_proposals",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::listPlanProposals",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2515,7 +2515,7 @@
    "path": "/api/v1/ops/plan_proposals",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::createPlanProposal",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2526,7 +2526,7 @@
    "path": "/api/v1/ops/plan_proposals/:id",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::updatePlanProposal",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2537,7 +2537,7 @@
    "path": "/api/v1/ops/plan_proposals/:id/decide",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::decidePlanProposal",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2548,7 +2548,7 @@
    "path": "/api/v1/ops/plan_proposals/:id/impact",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::getPlanProposalImpact",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2559,7 +2559,7 @@
    "path": "/api/v1/ops/plan_proposals/:id/return",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::returnPlanProposal",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2570,7 +2570,7 @@
    "path": "/api/v1/ops/plan_proposals/:id/submit",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::submitPlanProposal",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2581,7 +2581,7 @@
    "path": "/api/v1/ops/plans",
    "implementation_path": "apps/api/src/routes/plans.ts::listOpsPlans",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"
@@ -2592,7 +2592,7 @@
    "path": "/api/v1/ops/plans",
    "implementation_path": "apps/api/src/routes/ops_plan_proposals.ts::proposeOpsPlanAdd",
    "screen_ids_referencing": [
-    "ops-skills"
+    "ops-plans"
    ],
    "acts": [
     "A133"

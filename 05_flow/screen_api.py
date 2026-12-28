@@ -229,13 +229,16 @@ SCREEN_API = {
         ("GET", "/ops/templates", "A128", "distributions", "listOpsTemplates", ["tenant_distributions"]),
         ("GET", "/ops/templates/:id", "A128", "distributions", "getOpsTemplate", ["tenant_distributions"]),
         ("POST", "/ops/templates/:id/versions", "A128", "distributions", "releaseOpsTemplate", ["tenant_distributions", "notifications", "ops_audit_events"]),
+    ],
+    # ---------------------------------------------------------------- 運営：プラン（配るものの外の独立した画面・D-200.2）
+    "ops-plans": [
         # プランの値段と中身（D-128.72）
         ("GET", "/ops/plans", "A133", "plans", "listOpsPlans", ["plan_versions", "subscriptions"]),
         ("GET", "/ops/plan_proposals", "A133", "ops_plan_proposals", "listPlanProposals", []),
         ("POST", "/ops/plan_proposals", "A133", "ops_plan_proposals", "createPlanProposal", ["plans"]),
         ("PATCH", "/ops/plan_proposals/:id", "A133", "ops_plan_proposals", "updatePlanProposal", []),
         ("GET", "/ops/plan_proposals/:id/impact", "A133", "ops_plan_proposals", "getPlanProposalImpact", ["subscriptions", "tenants"]),
-        ("POST", "/ops/plan_proposals/:id/submit", "A133", "ops_plan_proposals", "submitPlanProposal", []),   # 運営の人へ鈴を出さない（待っている案は 配るもの › プラン の数で見る・K-988）
+        ("POST", "/ops/plan_proposals/:id/submit", "A133", "ops_plan_proposals", "submitPlanProposal", []),   # 運営の人へ鈴を出さない（待っている案は プラン の数で見る・K-988）
         ("POST", "/ops/plan_proposals/:id/decide", "A133", "ops_plan_proposals", "decidePlanProposal", ["plan_versions", "notices", "ops_audit_events"]),
         ("POST", "/ops/plan_proposals/:id/return", "A133", "ops_plan_proposals", "returnPlanProposal", ["ops_audit_events"]),
         ("GET", "/ops/plan_history", "A133", "ops_audit_events", "listPlanHistory", ["ops_plan_proposals"]),

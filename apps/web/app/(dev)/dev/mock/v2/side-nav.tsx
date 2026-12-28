@@ -12,7 +12,6 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
-  CreditCard,
   FileText,
   LayoutList,
   ListChecks,
@@ -164,7 +163,6 @@ export function V2IndexLink() {
 }
 
 const OPS_ICONS: Record<string, LucideIcon> = {
-  "ops-plans": CreditCard,
   "ops-audit": ClipboardList,
   "ops-llm": Route,
   "ops-disclosure": FileText,

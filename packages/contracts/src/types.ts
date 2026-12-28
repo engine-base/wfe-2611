@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← 08_api/types.ts ← openapi.yaml）。手で直さない。openapi:d558db193824d777
+// 生成物（scripts/ci/contract.mjs gen ← 08_api/types.ts ← openapi.yaml）。手で直さない。openapi:d0fd30c1c0a4e30f
 export type ApiResponse<T> = { data: T; meta?: { cursor?: string; limit?: number; total?: number } };
 export type ApiError = { error: string; code?: string; message?: string; details?: Array<{ field: string; message: string }>; retry_after_sec?: number };
 
@@ -3116,7 +3116,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3127,7 +3127,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3138,7 +3138,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3292,7 +3292,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3303,7 +3303,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3314,7 +3314,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3325,7 +3325,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3336,7 +3336,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3347,7 +3347,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3358,7 +3358,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3369,7 +3369,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3380,7 +3380,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {
@@ -3391,7 +3391,7 @@ export const ENDPOINTS = [
    "A133"
   ],
   "screens": [
-   "ops-skills"
+   "ops-plans"
   ]
  },
  {

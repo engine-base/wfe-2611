@@ -2611,7 +2611,9 @@
     "members"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-1951"
+   ]
   },
   {
    "op": "removeChatgptLink",
@@ -2626,7 +2628,9 @@
     "members"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-1951"
+   ]
   },
   {
    "op": "finishChatgptLink",
@@ -2641,7 +2645,9 @@
     "members"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-1951"
+   ]
   },
   {
    "op": "startChatgptLink",
@@ -2656,7 +2662,9 @@
     "members"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-1951"
+   ]
   },
   {
    "op": "uploadAvatar",

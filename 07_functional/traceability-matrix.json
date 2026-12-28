@@ -2,7 +2,7 @@
  "version": "v3.1",
  "created_at": "2026-12-11",
  "summary": {
-  "screens_count": 73,
+  "screens_count": 74,
   "features_count": 32,
   "entities_count": 160,
   "uncovered_screens": [],
@@ -2128,47 +2128,22 @@
    "screen_id": "ops-skills",
    "screen_name": "運営：配るもの",
    "features": [
-    "F-016",
     "F-020",
     "F-026",
-    "F-028",
     "F-030"
    ],
    "entities": [
     "E-133 operations",
     "E-065 distributions",
-    "E-081 plans",
-    "E-082 plan_versions",
-    "E-083 subscriptions",
-    "E-085 usage_meters",
-    "E-084 plan_change_requests",
-    "E-134 ops_plan_proposals",
-    "E-160 ops_mcp_plan_caps",
-    "E-161 mcp_group_uses",
     "E-067 tenant_distributions",
     "E-080 notifications",
-    "E-072 ops_audit_events",
-    "E-001 tenants",
-    "E-075 notices"
+    "E-072 ops_audit_events"
    ],
    "related_apis": [
     "GET /api/ops/operations",
     "GET /api/ops/templates",
     "GET /api/ops/templates/:id",
     "POST /api/ops/templates/:id/versions",
-    "GET /api/ops/plans",
-    "GET /api/ops/plan_proposals",
-    "POST /api/ops/plan_proposals",
-    "PATCH /api/ops/plan_proposals/:id",
-    "GET /api/ops/plan_proposals/:id/impact",
-    "POST /api/ops/plan_proposals/:id/submit",
-    "POST /api/ops/plan_proposals/:id/decide",
-    "POST /api/ops/plan_proposals/:id/return",
-    "GET /api/ops/plan_history",
-    "GET /api/ops/mcp_plan_caps",
-    "POST /api/ops/mcp_plan_caps/impact",
-    "PUT /api/ops/mcp_plan_caps",
-    "POST /api/ops/plans",
     "navigate /account",
     "navigate /settings/close",
     "navigate /ai",
@@ -3306,6 +3281,48 @@
    "access_roles": [
     "R1",
     "R2"
+   ]
+  },
+  {
+   "screen_id": "ops-plans",
+   "screen_name": "運営：プラン",
+   "features": [
+    "F-016",
+    "F-026",
+    "F-028",
+    "F-030"
+   ],
+   "entities": [
+    "E-081 plans",
+    "E-082 plan_versions",
+    "E-083 subscriptions",
+    "E-085 usage_meters",
+    "E-084 plan_change_requests",
+    "E-134 ops_plan_proposals",
+    "E-160 ops_mcp_plan_caps",
+    "E-161 mcp_group_uses",
+    "E-001 tenants",
+    "E-075 notices",
+    "E-072 ops_audit_events",
+    "E-080 notifications"
+   ],
+   "related_apis": [
+    "GET /api/ops/plans",
+    "GET /api/ops/plan_proposals",
+    "POST /api/ops/plan_proposals",
+    "PATCH /api/ops/plan_proposals/:id",
+    "GET /api/ops/plan_proposals/:id/impact",
+    "POST /api/ops/plan_proposals/:id/submit",
+    "POST /api/ops/plan_proposals/:id/decide",
+    "POST /api/ops/plan_proposals/:id/return",
+    "GET /api/ops/plan_history",
+    "GET /api/ops/mcp_plan_caps",
+    "POST /api/ops/mcp_plan_caps/impact",
+    "PUT /api/ops/mcp_plan_caps",
+    "POST /api/ops/plans"
+   ],
+   "access_roles": [
+    "R6"
    ]
   },
   {
@@ -8085,84 +8102,6 @@
      "path_draft": "/api/ops/templates/:id/versions"
     },
     {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plans"
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plan_proposals"
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals"
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ops/plan_proposals/:id"
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plan_proposals/:id/impact"
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals/:id/submit"
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals/:id/decide"
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plan_proposals/:id/return"
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/plan_history"
-    },
-    {
-     "act": "A133",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ops/mcp_plan_caps"
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/mcp_plan_caps/impact"
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "PUT",
-     "path_draft": "/api/ops/mcp_plan_caps"
-    },
-    {
-     "act": "A133",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/ops/plans"
-    },
-    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
@@ -11741,6 +11680,90 @@
    ]
   },
   {
+   "screen_id": "ops-plans",
+   "screen_name": "運営：プラン",
+   "required_apis": [
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plans"
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plan_proposals"
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals"
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/ops/plan_proposals/:id"
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plan_proposals/:id/impact"
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals/:id/submit"
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals/:id/decide"
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plan_proposals/:id/return"
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/plan_history"
+    },
+    {
+     "act": "A133",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/mcp_plan_caps"
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/mcp_plan_caps/impact"
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/mcp_plan_caps"
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plans"
+    }
+   ]
+  },
+  {
    "screen_id": "ops-team",
    "screen_name": "運営：運営の人",
    "required_apis": [
@@ -11865,10 +11888,10 @@
     "ops-home",
     "account",
     "company-settings",
-    "ops-skills",
     "ops-billing",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ops-plans"
    ],
    "used_by_features": [
     "F-001",
@@ -11884,7 +11907,6 @@
     "F-014",
     "F-016",
     "F-017",
-    "F-020",
     "F-021",
     "F-023",
     "F-024"
@@ -13069,7 +13091,6 @@
    ],
    "used_by_features": [
     "F-011",
-    "F-016",
     "F-020"
    ]
   },
@@ -13095,7 +13116,6 @@
    ],
    "used_by_features": [
     "F-011",
-    "F-016",
     "F-020"
    ]
   },
@@ -13178,6 +13198,7 @@
     "ops-tenant",
     "ops-review",
     "ops-audit",
+    "ops-plans",
     "ops-team"
    ],
    "used_by_features": [
@@ -13258,12 +13279,12 @@
    "used_by_screens": [
     "login",
     "company-settings",
-    "ops-skills",
     "notices",
     "ops-notices",
     "ops-disclosure",
     "ops-tenant",
     "tickets",
+    "ops-plans",
     "help",
     "portal"
    ],
@@ -13277,7 +13298,6 @@
     "F-013",
     "F-015",
     "F-016",
-    "F-020",
     "F-021",
     "F-022",
     "F-023",
@@ -13364,6 +13384,7 @@
     "tickets",
     "knowledge",
     "requests",
+    "ops-plans",
     "portal"
    ],
    "used_by_features": [
@@ -13396,10 +13417,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "used_by_features": [
     "F-001",
@@ -13423,10 +13444,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "used_by_features": [
     "F-001",
@@ -13450,10 +13471,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "used_by_features": [
     "F-001",
@@ -13475,10 +13496,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "used_by_features": [
     "F-001",
@@ -13500,10 +13521,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "used_by_features": [
     "F-001",
@@ -13525,10 +13546,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "used_by_features": [
     "F-001",
@@ -13550,10 +13571,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "used_by_features": [
     "F-001",
@@ -14550,7 +14571,6 @@
    "used_by_features": [
     "F-011",
     "F-013",
-    "F-016",
     "F-020"
    ]
   },
@@ -14774,10 +14794,10 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
-    "ops-skills",
     "billing",
     "ops-billing",
-    "ops-tenant"
+    "ops-tenant",
+    "ops-plans"
    ],
    "used_by_features": [
     "F-001",
@@ -15819,7 +15839,7 @@
     "ops-home",
     "ops-llm",
     "ops-notices",
-    "ops-skills",
+    "ops-plans",
     "ops-support",
     "ops-team",
     "ops-tenant"
@@ -15838,8 +15858,6 @@
     "E-059",
     "E-061",
     "E-062",
-    "E-065",
-    "E-067",
     "E-071",
     "E-072",
     "E-073",
@@ -15865,7 +15883,6 @@
     "E-107",
     "E-129",
     "E-132",
-    "E-133",
     "E-134",
     "E-142",
     "E-150",
@@ -15879,7 +15896,6 @@
     "GET /api/plans",
     "PATCH /api/disclosure_versions/:id",
     "PATCH /api/llm_routes/:id",
-    "PATCH /api/operations/:id",
     "PATCH /api/ops_members/:id",
     "PATCH /api/plans/:id",
     "POST /api/inquiries",
@@ -16012,7 +16028,6 @@
     "ops-skills"
    ],
    "entities": [
-    "E-001",
     "E-004",
     "E-007",
     "E-023",
@@ -16021,7 +16036,6 @@
     "E-065",
     "E-067",
     "E-072",
-    "E-075",
     "E-080",
     "E-081",
     "E-082",
@@ -16344,6 +16358,7 @@
     "ops-home",
     "ops-llm",
     "ops-notices",
+    "ops-plans",
     "ops-review",
     "ops-services",
     "ops-skills",
@@ -16412,7 +16427,7 @@
     "import",
     "inquiry",
     "ops-disclosure",
-    "ops-skills",
+    "ops-plans",
     "ops-team"
    ],
    "entities": [],
@@ -16441,6 +16456,7 @@
     "members",
     "ops-disclosure",
     "ops-notices",
+    "ops-plans",
     "ops-skills",
     "ops-support",
     "password-reset",

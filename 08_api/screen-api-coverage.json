@@ -3,7 +3,7 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 34,
+  "total_screens": 35,
   "total_apis": 376,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
@@ -1571,71 +1571,6 @@
      "role": "action",
      "endpoint": "POST /api/v1/ops/templates/:id/versions",
      "act": "A128"
-    },
-    {
-     "role": "data_fetch",
-     "endpoint": "GET /api/v1/ops/plans",
-     "act": "A133"
-    },
-    {
-     "role": "data_fetch",
-     "endpoint": "GET /api/v1/ops/plan_proposals",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "POST /api/v1/ops/plan_proposals",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "PATCH /api/v1/ops/plan_proposals/:id",
-     "act": "A133"
-    },
-    {
-     "role": "data_fetch",
-     "endpoint": "GET /api/v1/ops/plan_proposals/:id/impact",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "POST /api/v1/ops/plan_proposals/:id/submit",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "POST /api/v1/ops/plan_proposals/:id/decide",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "POST /api/v1/ops/plan_proposals/:id/return",
-     "act": "A133"
-    },
-    {
-     "role": "data_fetch",
-     "endpoint": "GET /api/v1/ops/plan_history",
-     "act": "A133"
-    },
-    {
-     "role": "data_fetch",
-     "endpoint": "GET /api/v1/ops/mcp_plan_caps",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "POST /api/v1/ops/mcp_plan_caps/impact",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "PUT /api/v1/ops/mcp_plan_caps",
-     "act": "A133"
-    },
-    {
-     "role": "action",
-     "endpoint": "POST /api/v1/ops/plans",
-     "act": "A133"
     }
    ],
    "transitions": [
@@ -3179,6 +3114,81 @@
      "role": "action",
      "endpoint": "POST /api/v1/client_requests/:id/draft",
      "act": "A122"
+    }
+   ],
+   "transitions": [],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "ops-plans",
+   "screen_name": "運営：プラン",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/plans",
+     "act": "A133"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/plan_proposals",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plan_proposals",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/ops/plan_proposals/:id",
+     "act": "A133"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/plan_proposals/:id/impact",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plan_proposals/:id/submit",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plan_proposals/:id/decide",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plan_proposals/:id/return",
+     "act": "A133"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/plan_history",
+     "act": "A133"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/mcp_plan_caps",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/mcp_plan_caps/impact",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/ops/mcp_plan_caps",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plans",
+     "act": "A133"
     }
    ],
    "transitions": [],
