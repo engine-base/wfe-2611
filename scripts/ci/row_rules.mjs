@@ -26,6 +26,8 @@ export const ROW_EXEMPT = {
 // 同じ表の行を指す口が複数ある物の理由（外す口は下で 1 本ずつ名指しする）
 const LEDGER_RECORD_WHY =
   "台帳の 1 件（K-2019・D-200.11）。会社の根の台帳の件をグループの人も読み、担当のメンバーは自分の件だけ・取引先の人は渡された件だけを読む。行の守りの中で読むと、決めた見える範囲とずれる（見える人が 404・見えない人が 403 になる）。見える・扱えるの確かめは DB の関数 app.ledger_rec_level・app.ledger_rec_mode（1 件の行を for update で取り、見える → 版 → 入力の順）が持つ";
+const HYPOTHESIS_WHY =
+  "仮説と施策（K-2054・D-210）。会社の根の目標に付いた仮説をグループの長も読み、直せるのは目標を直せる人か担当の本人。行の守りの中で読むと、見える人が 404 になる。見える・直せるの確かめは DB の関数 app.hyp_lock（仮説の行を for update で取り、役 → 見える → 直せる → 版の順）が持つ";
 const MY_SKILL_WHY =
   "スキル（K-2021・D-200.9）。道の :id は配るもの（distributions）の行で、運営の会社の物なので会社の人は行の守りの中で読めず、入口で読むとどのスキルも 404 になる。今の会社に配られたか・使えるかの確かめは DB の関数 app.member_skill_set・app.member_skill_runs・app.member_skill_run_add（配りの行を for share で取る）が持つ";
 /** 入口の行の確かめから外す欄（口の名前 → 欄の名前 → 理由。理由が空なら外さない）。外すのは、道の :id の行を行の守り（RLS）の中で読む確かめだけ。
@@ -40,6 +42,12 @@ export const ROW_EXEMPT_FIELDS = {
   reportLedgerFill: {
     id: "足した項目を埋める頼み（K-2018）。頼んだ本人だけが届けられ、ほかの人・別の会社・消えた頼みは同じ 404 にする。表 ledger_field_fills は書く決まりを持たず、持ち主の確かめは DB の関数 app.ledger_fill_report（行を for update で取る）が持つ",
   },
+  updateHypothesis: { id: HYPOTHESIS_WHY },
+  setHypothesisStatus: { id: HYPOTHESIS_WHY },
+  recordHypothesisResult: { id: HYPOTHESIS_WHY },
+  createHypothesisMeasure: { id: HYPOTHESIS_WHY },
+  updateHypothesisMeasure: { id: HYPOTHESIS_WHY },
+  createMeasureTicket: { id: HYPOTHESIS_WHY },
   getLedgerRecord: { id: LEDGER_RECORD_WHY },
   updateLedgerRecord: { id: LEDGER_RECORD_WHY },
   deleteLedgerRecord: { id: LEDGER_RECORD_WHY },
