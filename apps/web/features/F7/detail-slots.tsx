@@ -6,3 +6,4 @@ export { DueSlot } from "./due/due-slot";
 export { StartSlot } from "./due/start-field";
 export { MoreMenuSlot } from "./delete/more-menu-slot";
 export { StoppedHandSlot } from "./stopped/stopped-hand-slot";
+export { TakeoverAct } from "./stopped/takeover-act";

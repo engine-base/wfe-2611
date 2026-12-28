@@ -60,6 +60,8 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-1610": ["f7-search-excerpt"],
   // v1.0.7 K-1614：言葉の一致だけで探した時の 1 行（探すの結果・1 個。指摘の決め 2026-12-24：K-1610 と同じ形で状態を足す）
   "K-1614": ["f7-search-lexical"],
+  // v1.0.7 K-1954：人が止めた後の白い箱の［自分で直す］（担当者が押せる形・1 個）
+  "K-1954": ["f7-stop-by-hand"],
 };
 const ALL = Object.values(LEAVES).flat();
 const OWNER = new Map(Object.entries(LEAVES).flatMap(([k, ids]) => ids.map((id) => [id, k] as const)));
@@ -104,12 +106,12 @@ const runPy = (args: string[]) =>
 
 // ---- ファイルの突き合わせ（ブラウザ不要） ----
 
-test("K460-MK-001 モックの状態は 46 個で、画面の葉 15 本（K-466 1・K-467 6・K-471 6・K-478 8・K-479 3・K-480 1・K-481 3・K-482 4・K-484 2・K-486 4・K-590 4・K-1592 1・K-1594 1・K-1610 1・K-1614 1）が持つ状態の和とちょうど同じ（余りも欠けも重なりも 0）", () => {
+test("K460-MK-001 モックの状態は 47 個で、画面の葉 16 本（K-466 1・K-467 6・K-471 6・K-478 8・K-479 3・K-480 1・K-481 3・K-482 4・K-484 2・K-486 4・K-590 4・K-1592 1・K-1594 1・K-1610 1・K-1614 1・K-1954 1）が持つ状態の和とちょうど同じ（余りも欠けも重なりも 0）", () => {
   const ids = mockEntries().map((e) => e.id);
-  expect(ids.length).toBe(46);
+  expect(ids.length).toBe(47);
   expect(new Set(ids).size, "同じ id が 2 つある").toBe(ids.length);
   expect([...ids].sort()).toEqual([...ALL].sort());
-  expect(ALL.length).toBe(46);
+  expect(ALL.length).toBe(47);
 });
 
 test("K460-MK-002 各状態の持ち主は画面の葉（口の葉・試験の葉を指さない）・leaf の欄と ticket の欄が同じ字・screen は shell か tickets", () => {

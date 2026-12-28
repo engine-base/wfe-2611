@@ -415,6 +415,15 @@ export const MOCKS: readonly MockEntry[] = [
     render: renderOf("f7-stop-denied"),
   },
   {
+    id: "f7-stop-by-hand",
+    screen: "tickets",
+    label: "人が止めた後の白い箱：［自分で直す］は担当者が押せる形",
+    ticket: "K-1954",
+    leaf: "K-1954",
+    widths: [1440],
+    render: renderOf("f7-stop-by-hand"),
+  },
+  {
     id: "f7-delete-confirm",
     screen: "tickets",
     label: "消す前の確認（一緒に起きること・30 日・理由・やめる／消す）",
