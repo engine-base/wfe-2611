@@ -46,7 +46,7 @@ AUTO_EXCLUDED_PATHS = ("/api/v1/me/ai-connections", "/api/v1/ai-connections")
 
 IN_SCOPE = frozenset({
     "listTickets", "getTicket", "createTicket", "createTicketImport", "getTicketImport", "commitTicketImport",
-    "updateTicket", "bulkUpdateTickets", "previewTicketKindChange", "updateTicketBody", "completeTicket",
+    "updateTicket", "previewTicketKindChange", "updateTicketBody", "completeTicket",
     "deleteTicket", "previewTicketDelete", "restoreTicket", "listTicketVersions", "restoreTicketVersion",
     "listTicketItemChanges", "restoreTicketItems", "listTicketLinks", "createTicketLink", "deleteTicketLink",
     "listTicketReferences", "createTicketAttachment", "listMyTicketDrafts", "saveMyTicketDraft",
@@ -184,6 +184,9 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     ),
     "ナレッジを上げる頼みの承認（承認は範囲の外とおすすめ・聞くこと Q1）": (
         "listKnowledgeApprovals", "approveKnowledgeRequest", "declineKnowledgeRequest",
+    ),
+    "まとめて変える画面の口（1 つの値を何件かに入れる）。MCP では行ごとに値を変えられる update_tickets と create_ticket_handover が、同じ守りで同じ事をする（K-2055）": (
+        "bulkUpdateTickets",
     ),
     "決まった頼みの帯を消す（画面の帯のための口）": (
         "dismissKnowledgeRequest",

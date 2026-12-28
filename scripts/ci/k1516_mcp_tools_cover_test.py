@@ -86,7 +86,7 @@ def tools_file(*tools: str) -> str:
 
 EXPECTED_IN_SCOPE = frozenset({
     "listTickets", "getTicket", "createTicket", "createTicketImport", "getTicketImport", "commitTicketImport",
-    "updateTicket", "bulkUpdateTickets", "previewTicketKindChange", "updateTicketBody", "completeTicket",
+    "updateTicket", "previewTicketKindChange", "updateTicketBody", "completeTicket",
     "deleteTicket", "previewTicketDelete", "restoreTicket", "listTicketVersions", "restoreTicketVersion",
     "listTicketItemChanges", "restoreTicketItems", "listTicketLinks", "createTicketLink", "deleteTicketLink",
     "listTicketReferences", "createTicketAttachment", "listMyTicketDrafts", "saveMyTicketDraft",
@@ -230,6 +230,9 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
     ),
     "ナレッジを上げる頼みの承認（承認は範囲の外とおすすめ・聞くこと Q1）": (
         "listKnowledgeApprovals", "approveKnowledgeRequest", "declineKnowledgeRequest",
+    ),
+    "まとめて変える画面の口（1 つの値を何件かに入れる）。MCP では行ごとに値を変えられる update_tickets と create_ticket_handover が、同じ守りで同じ事をする（K-2055）": (
+        "bulkUpdateTickets",
     ),
     "決まった頼みの帯を消す（画面の帯のための口）": (
         "dismissKnowledgeRequest",
@@ -418,9 +421,9 @@ class Constants(unittest.TestCase):
     def test_K1516_CI_010_scope_and_excluded_lists(self) -> None:
         m = load()
         self.assertEqual(set(m.IN_SCOPE), set(EXPECTED_IN_SCOPE))
-        self.assertEqual(len(m.IN_SCOPE), 161)
+        self.assertEqual(len(m.IN_SCOPE), 160)
         want_ex = {op: reason for reason, ops in EXPECTED_EXCLUDED.items() for op in ops}
-        self.assertEqual(len(want_ex), 215)
+        self.assertEqual(len(want_ex), 216)
         self.assertEqual(dict(m.EXCLUDED), want_ex)
         self.assertEqual(set(m.IN_SCOPE) & set(m.EXCLUDED), set())
         self.assertEqual(tuple(m.AUTO_EXCLUDED_PATHS), ("/api/v1/me/ai-connections", "/api/v1/ai-connections"))
