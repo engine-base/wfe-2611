@@ -9,6 +9,7 @@
 //   ［決めた履歴］＝QueueHistorySlot・「確認」のセル＝QueueCheckCellSlot（最初はどれも今と同じ物を返す）
 import { Fragment, type ReactNode } from "react";
 import { Button } from "@/components/k";
+import { staleAttrs } from "@/components/k/stale";
 import { QueueBulkSlot, QueueCheckCellSlot, QueueHistorySlot, QueueToolsSlot } from "@/features/F5/more/slots";
 import * as F8 from "@/features/F8/handover/detail-slots";
 import { DUE_GROUPS, dueGroupOf, jstDay, type DueGroup } from "./due";
@@ -30,58 +31,74 @@ export interface RowActs {
   onReturn: (row: QueueRow) => void;
 }
 
-export function QueueCard({ rows, total, acts }: { rows: QueueRow[]; total: number; acts: RowActs }) {
+interface QueueCardProps {
+  rows: QueueRow[];
+  total: number;
+  acts: RowActs;
+  /** 前の答えの行を出したまま新しい答えを待つ間：行の所だけ薄く・押せない。札と並べ替えは押せるまま（K-2046） */
+  stale?: boolean;
+  /** 札で絞って 0 件：札と並べ替えを残し、行の所にこれを出す（K-2046） */
+  empty?: ReactNode;
+}
+
+export function QueueCard({ rows, total, acts, stale = false, empty }: QueueCardProps) {
   const groups = DUE_GROUPS.map((g) => [g, rows.filter((r) => dueGroupOf(r.due_on) === g)] as const).filter(
     ([, rs]) => rs.length > 0,
   );
   return (
     <>
       {/* 選んだ N 件の帯は一覧の箱の上（下絵 bulk-select・K-769） */}
-      <QueueBulkSlot part="band" at="table" rows={rows} total={total} />
+      {empty ? null : <QueueBulkSlot part="band" at="table" rows={rows} total={total} />}
       <section className="k-ap-card k-hnd-q-table" aria-label="承認待ちの一覧">
         <Tools total={total} />
-        <div className="k-ap-scroll">
-          <table className="k-ap-table">
-            <thead>
-              <tr>
-                <th scope="col">
-                  <QueueBulkSlot part="head" rows={rows} total={total} />
-                </th>
-                {HEADERS.map((h) => (
-                  <th key={h} scope="col">
-                    {h}
+        {empty ? (
+          <div className="k-ap-none" {...staleAttrs(stale)}>
+            {empty}
+          </div>
+        ) : (
+          <div className="k-ap-scroll" {...staleAttrs(stale)}>
+            <table className="k-ap-table">
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <QueueBulkSlot part="head" rows={rows} total={total} />
                   </th>
-                ))}
-                <th scope="col" className="k-ap-end">
-                  その場で決める
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map(([g, rs]) => (
-                <Fragment key={g}>
-                  <tr className="k-ap-group" data-alert={RED_GROUPS.has(g) || undefined}>
-                    <td colSpan={9}>
-                      <span>{g}</span>
-                      {GAP}
-                      <span>{rs.length} 件</span>
-                    </td>
-                  </tr>
-                  {rs.map((r) => (
-                    <F8.QueueRowSlot key={r.id} row={r} acts={acts}>
-                      <Row row={r} acts={acts} />
-                    </F8.QueueRowSlot>
+                  {HEADERS.map((h) => (
+                    <th key={h} scope="col">
+                      {h}
+                    </th>
                   ))}
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="k-ap-note">{NOTE}</p>
+                  <th scope="col" className="k-ap-end">
+                    その場で決める
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {groups.map(([g, rs]) => (
+                  <Fragment key={g}>
+                    <tr className="k-ap-group" data-alert={RED_GROUPS.has(g) || undefined}>
+                      <td colSpan={9}>
+                        <span>{g}</span>
+                        {GAP}
+                        <span>{rs.length} 件</span>
+                      </td>
+                    </tr>
+                    {rs.map((r) => (
+                      <F8.QueueRowSlot key={r.id} row={r} acts={acts}>
+                        <Row row={r} acts={acts} />
+                      </F8.QueueRowSlot>
+                    ))}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {empty ? null : <p className="k-ap-note">{NOTE}</p>}
       </section>
-      <QueueCards rows={groups.flatMap(([, rs]) => rs)} total={total} acts={acts} />
+      <QueueCards rows={groups.flatMap(([, rs]) => rs)} total={total} acts={acts} stale={stale} empty={empty} />
       {/* スマホのまとめて承認の帯はカードの後ろ（表の区画は幅 767 以下で隠れるので、その外に置く・answer=0050b3906ae6） */}
-      <QueueBulkSlot part="band" at="mobile" rows={rows} total={total} />
+      {empty ? null : <QueueBulkSlot part="band" at="mobile" rows={rows} total={total} />}
     </>
   );
 }

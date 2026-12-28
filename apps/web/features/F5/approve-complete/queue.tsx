@@ -12,6 +12,7 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Callout, Empty, Loading, SkelBar } from "@/components/k";
+import { StaleNote } from "@/components/k/stale";
 import { call, type CallErr } from "@/lib/api/call";
 import { messageOf } from "./message";
 import { ApproveConfirm } from "./approve-confirm";
@@ -84,6 +85,25 @@ export function ApprovalsHead({ total, children }: { total: number | null | unde
   );
 }
 
+/** 初めの読み込みの本文（頁の入口の fallback も同じ） */
+const FirstLoad = () => (
+  <div className="k-ap-body">
+    <Loading shape="table" />
+  </div>
+);
+
+/** 頁の入口の fallback：道の札と並べ替えを読めるまでの形。題と棒は、口の答えを待つ形と同じ */
+export function ApprovalsLoading() {
+  return (
+    <ShellFrame screen="approvals" crumbs={[{ label: "承認待ち" }]}>
+      <section className="k-root k-page" aria-labelledby="approvals-title">
+        <ApprovalsHead total={null} />
+        <FirstLoad />
+      </section>
+    </ShellFrame>
+  );
+}
+
 export function ApprovalsPage() {
   const extra = useQueueQuery();
   const q = useInfiniteQuery({
@@ -93,7 +113,10 @@ export function ApprovalsPage() {
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => readPage(pageParam, extra.query),
     getNextPageParam: (last) => last.cursor,
+    // 札・並べ替えを替えた間は、前の答えを薄く残す（題の数・札・表の形を消さない・K-2046）。前の答えの行は押せない（QueueCard の stale）
+    placeholderData: (prev) => prev,
   });
+  const stale = q.isPlaceholderData;
   useEffect(() => {
     if (!getToken()) window.location.replace(`/login?next=${encodeURIComponent("/approvals")}`);
   }, []);
@@ -101,31 +124,40 @@ export function ApprovalsPage() {
   const total = pages.at(-1)?.total ?? 0;
   const rows = pages.flatMap((p) => p.rows);
   return (
-    <ShellFrame screen="approvals" crumbs={[{ label: "承認待ち" }]} counts={{ approvals: total }}>
+    <ShellFrame
+      screen="approvals"
+      crumbs={[{ label: "承認待ち" }]}
+      {...(q.data ? { counts: { approvals: total } } : {})}
+    >
       <section className="k-root k-page" aria-labelledby="approvals-title">
         <ApprovalsHead total={q.data ? total : q.isError ? undefined : null}>
           {q.data && !q.isError && rows.length > 0 ? <QueueFocusSlot rows={rows} total={total} /> : null}
         </ApprovalsHead>
-        <div className="k-ap-body">
-          {q.isError ? (
+        {q.isError ? (
+          <div className="k-ap-body">
             <div className="k-state" role="alert">
               <p className="k-state-body">{LOAD_FAILED}</p>
               <div className="k-state-actions">
                 <Button onClick={() => void q.refetch()}>もう一度</Button>
               </div>
             </div>
-          ) : !q.data ? (
-            <Loading shape="table" />
-          ) : (
+          </div>
+        ) : !q.data ? (
+          <FirstLoad />
+        ) : (
+          <div className="k-ap-body">
             <QueueView
               rows={rows}
               total={total}
+              stale={stale}
+              filtered={extra.query["kind"] !== undefined}
               more={q.hasNextPage}
               loadingMore={q.isFetchingNextPage}
               onMore={() => void q.fetchNextPage()}
             />
-          )}
-        </div>
+          </div>
+        )}
+        <StaleNote on={stale} label="承認待ちを読み込んでいます" />
       </section>
     </ShellFrame>
   );
@@ -134,6 +166,10 @@ export function ApprovalsPage() {
 interface QueueViewProps {
   rows: QueueRow[];
   total: number;
+  /** 札・並べ替えを替えて新しい答えを待っている間（前の行を薄く出す・行は押せない） */
+  stale: boolean;
+  /** 札で絞っている（0 件でも札と並べ替えを残す） */
+  filtered: boolean;
   more: boolean;
   loadingMore: boolean;
   onMore: () => void;
@@ -148,7 +184,7 @@ function NothingToDecide() {
   );
 }
 
-function QueueView({ rows, total, more, loadingMore, onMore }: QueueViewProps) {
+function QueueView({ rows, total, stale, filtered, more, loadingMore, onMore }: QueueViewProps) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -212,13 +248,25 @@ function QueueView({ rows, total, more, loadingMore, onMore }: QueueViewProps) {
       {notice ? <Callout tone="danger">{notice}</Callout> : null}
       {dialog}
       {confirm}
-      {shown.length === 0 ? (
+      {shown.length === 0 && !filtered && !stale ? (
         <QueueEmptySlot empty={<NothingToDecide />} />
       ) : (
-        <QueueCard rows={shown} total={total} acts={{ busy, onApprove: setConfirming, onReturn: setReturning }} />
+        <QueueCard
+          rows={shown}
+          total={total}
+          stale={stale}
+          acts={{ busy, onApprove: setConfirming, onReturn: setReturning }}
+          {...(shown.length === 0 ? { empty: <QueueEmptySlot empty={<NothingToDecide />} /> } : {})}
+        />
       )}
       {more && shown.length > 0 ? (
-        <Button className="k-ap-more" variant="secondary" loading={loadingMore} disabled={loadingMore} onClick={onMore}>
+        <Button
+          className="k-ap-more"
+          variant="secondary"
+          loading={loadingMore}
+          disabled={loadingMore || stale}
+          onClick={onMore}
+        >
           もっと見る
         </Button>
       ) : null}

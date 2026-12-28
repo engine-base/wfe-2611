@@ -32,14 +32,22 @@ interface CardProps {
   chips?: readonly ChipView[];
   sortOpen?: boolean;
   picked?: readonly string[];
+  /** 札で絞って 0 件：札の下に空の箱（K-2046） */
+  empty?: ReactNode;
 }
-function Card({ rows = QROWS, chips = CHIPS_ALL, sortOpen = false, picked = [] }: CardProps) {
+function Card({ rows = QROWS, chips = CHIPS_ALL, sortOpen = false, picked = [], empty }: CardProps) {
   return (
     <section className="k-ap-card k-more-qcard" aria-label="承認待ちの一覧">
       <QueueTools chips={chips} sortOpen={sortOpen} />
-      <QueueTable rows={rows} picked={picked} />
-      <QueueCards rows={rows} picked={picked} />
-      <p className="k-ap-note k-more-qnote">{QUEUE_NOTE}</p>
+      {empty ? (
+        <div className="k-ap-none">{empty}</div>
+      ) : (
+        <>
+          <QueueTable rows={rows} picked={picked} />
+          <QueueCards rows={rows} picked={picked} />
+          <p className="k-ap-note k-more-qnote">{QUEUE_NOTE}</p>
+        </>
+      )}
     </section>
   );
 }
@@ -62,7 +70,7 @@ export function queueView(id: string, theme: Theme): ReactNode | null {
     case "queue-filter-picked":
       return page(<Card rows={handed} chips={on("渡された")} />, undefined, 3);
     case "queue-filter-empty":
-      return page(<FilteredEmpty label="渡された" />);
+      return page(<Card chips={on("渡された")} empty={<FilteredEmpty label="渡された" />} />);
     case "history-list":
       return page(<Card />, <HistorySheet days={HIST_DAYS} />);
     case "history-empty":
