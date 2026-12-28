@@ -27,7 +27,7 @@ export interface LlmRoutesFeature {
 
 const ROUTE_MAX = 64;
 const routeOk = (v: unknown): v is string => typeof v === "string" && v.length >= 1 && v.length <= ROUTE_MAX;
-const FIELDS = ["default_route", "offline_route"] as const;
+export const ROUTE_FIELDS = ["default_route", "offline_route"] as const;
 
 export function llmRoutesFeature(d: LlmRoutesDeps): LlmRoutesFeature {
   const read: Fn = async (a) => {
@@ -38,8 +38,8 @@ export function llmRoutesFeature(d: LlmRoutesDeps): LlmRoutesFeature {
   const save: Fn = async (a) => {
     // 入口と 2 層：欄が字で 1〜64 字か・知らない欄が無いか
     const bad = [
-      ...FIELDS.filter((f) => !routeOk(a.input[f])),
-      ...Object.keys(a.input).filter((k) => !(FIELDS as readonly string[]).includes(k)),
+      ...ROUTE_FIELDS.filter((f) => !routeOk(a.input[f])),
+      ...Object.keys(a.input).filter((k) => !(ROUTE_FIELDS as readonly string[]).includes(k)),
     ];
     if (bad.length) return invalid(bad);
     const v = await callFn(d.appPool, a, "保存する", "select app.llm_routes_save($1, $2) as v", [

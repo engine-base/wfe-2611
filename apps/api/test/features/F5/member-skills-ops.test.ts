@@ -160,8 +160,10 @@ describe("K-2021 運営がスキルを作る・版を出す（createOpsSkill・r
   });
 
   it("K2021-OPS-002 ログイン情報が要るスキルを作る：service は { name, credential_name } のまま返り、版の中身にも同じ形で残る", async () => {
-    const service = { name: "X（旧 Twitter）", credential_name: "X_LOGIN" };
-    const d = await made({ name: "X に投稿する", service });
+    // 全角の括弧は、どの口でも入口の表記ゆらぎの決まり（NFKC）で半角にそろう
+    const sent = { name: "X（旧 Twitter）", credential_name: "X_LOGIN" };
+    const service = { name: "X(旧 Twitter)", credential_name: "X_LOGIN" };
+    const d = await made({ name: "X に投稿する", service: sent });
     expect(d["service"]).toEqual(service);
     const v = await t.row<{ snapshot: Json }>(
       "select snapshot from distribution_versions where distribution_id = $1 and version = 1",

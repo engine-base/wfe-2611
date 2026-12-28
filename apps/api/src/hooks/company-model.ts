@@ -9,7 +9,7 @@ import { defineHooks } from "./registry.js";
 export function companyModelHooks(appPool: pg.Pool): Record<string, Hook> {
   return {
     getCompanyModel: { before: createGetCompanyModel(appPool) },
-    saveCompanyModelTemplate: { before: createSaveCompanyModelTemplate(appPool) },
+    saveCompanyModelTemplate: { before: createSaveCompanyModelTemplate(appPool), noBody: true },
   };
 }
 

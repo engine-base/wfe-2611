@@ -513,4 +513,12 @@ $$;
 revoke all on function app.llm_verify_host_ok(text) from public;
 grant execute on function app.llm_verify_host_ok(text) to kaname_app;
 
+-- 管理者の束に新しい表 llm_keys を入れる（0080 の決まり）。無いと、管理者がキーの 3 口（権限の言葉 admin・対象 llm_keys）で 403 になる
+select app.refresh_role_bundle_defaults();
+do $$ declare r record; begin
+  for r in select tenant_id, member_id from tenant_memberships where deleted_at is null loop
+    perform app.apply_role_bundles(r.tenant_id, r.member_id);
+  end loop;
+end $$;
+
 insert into app.schema_migrations (name) values ('20261228202400_llm_routes_settings.sql') on conflict do nothing;

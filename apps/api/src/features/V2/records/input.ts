@@ -7,6 +7,7 @@ import { invalidField } from "../../F9/settings/fn-reply.js";
 import { invalidCoded, type Row } from "./reply.js";
 
 export { isUuid };
+export type { Row };
 
 export const TITLE_MAX = 200;
 /** data を JSON にした大きさの守り（バイト） */
@@ -42,11 +43,23 @@ export function isRealDate(v: unknown): boolean {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
 }
 
+/** 決めた欄に無い最初の欄の名前（無ければ undefined） */
+export const unknownKey = (input: Row, keys: readonly string[]): string | undefined =>
+  Object.keys(input).find((k) => !keys.includes(k));
+
+/** 知らない欄だけを欄の名前つきで断る前処理（中身は変えない。物でない体は、そのまま契約の形の確かめに渡す） */
+export const onlyKeys =
+  (keys: readonly string[]) =>
+  (raw: unknown): Pre => {
+    const extra = isObj(raw) ? unknownKey(raw, keys) : undefined;
+    return extra === undefined ? { input: raw as Row } : { reply: invalidField(extra) };
+  };
+
 /** 知らない欄を欄の名前つきで断る前処理を作る。title が在れば正規化する（rows の中は口が見る） */
 export function strictInput(keys: readonly string[]): (raw: unknown) => Pre {
   return (raw: unknown): Pre => {
     if (!isObj(raw)) return { input: {} };
-    const unknown = Object.keys(raw).find((k) => !keys.includes(k));
+    const unknown = unknownKey(raw, keys);
     if (unknown !== undefined) return { reply: invalidField(unknown) };
     if (!("title" in raw)) return { input: raw };
     const t = titleOf(raw["title"], "title");

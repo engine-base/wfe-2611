@@ -5,6 +5,7 @@
 import type { HookReply } from "../../../contract/deps.js";
 import { isUuid } from "../../F3/embedding/shape.js";
 import { invalidField } from "../../F9/settings/fn-reply.js";
+import { unknownKey } from "../../V2/records/input.js";
 import type { Row } from "./reply.js";
 
 export { isUuid };
@@ -18,8 +19,12 @@ const KEY = /^[a-z][a-z0-9_]{0,39}$/;
 const CREDENTIAL = /^[A-Z][A-Z0-9_]{0,63}$/;
 const OUTS: readonly string[] = ["none", "approval"];
 
-const unknownKey = (input: Row, keys: readonly string[]): string | undefined =>
-  Object.keys(input).find((k) => !keys.includes(k));
+/** 口ごとの体の欄（入口の前処理とここの確かめが同じ並びを見る。外れた欄は欄の名前つきで断る） */
+export const RUN_KEYS: readonly string[] = ["ticket_id", "note"];
+const CONTENT_KEYS: readonly string[] = ["summary", "does", "out", "service", "change_reason"];
+export const CREATE_KEYS: readonly string[] = ["key", "name", ...CONTENT_KEYS];
+export const RELEASE_KEYS: readonly string[] = ["name", ...CONTENT_KEYS];
+export const DEAL_KEYS: readonly string[] = ["plan_ids", "change_reason"];
 
 /** 字で、空白を落とした長さが 1〜max か */
 const textOk = (v: unknown, max: number): v is string =>
@@ -35,7 +40,7 @@ export function flagInput(input: Row, key: string): boolean | HookReply {
 
 /** 使った記録の体 → { ticketId, note }（note は前後の空白を落とす）。外れは 422 */
 export function runInput(input: Row): { ticketId: string; note: string } | HookReply {
-  const extra = unknownKey(input, ["ticket_id", "note"]);
+  const extra = unknownKey(input, RUN_KEYS);
   if (extra !== undefined) return invalidField(extra);
   const ticketId = input["ticket_id"];
   if (!isUuid(ticketId)) return invalidField("ticket_id");
@@ -77,8 +82,6 @@ function contentOf(input: Row): { snapshot: Row; reason: string } | HookReply {
   return { snapshot, reason: reason.trim() };
 }
 
-const CONTENT_KEYS = ["summary", "does", "out", "service", "change_reason"];
-
 export interface OpsSkillBody {
   key: string | null;
   name: string | null;
@@ -88,7 +91,7 @@ export interface OpsSkillBody {
 
 /** 作る口の体（key・name は必須）。外れは 422 */
 export function createInput(input: Row): OpsSkillBody | HookReply {
-  const extra = unknownKey(input, ["key", "name", ...CONTENT_KEYS]);
+  const extra = unknownKey(input, CREATE_KEYS);
   if (extra !== undefined) return invalidField(extra);
   const key = input["key"];
   if (typeof key !== "string" || !KEY.test(key)) return invalidField("key");
@@ -99,7 +102,7 @@ export function createInput(input: Row): OpsSkillBody | HookReply {
 
 /** 新しい版を出す口の体（name は省ける＝今の名前のまま）。外れは 422 */
 export function releaseInput(input: Row): OpsSkillBody | HookReply {
-  const extra = unknownKey(input, ["name", ...CONTENT_KEYS]);
+  const extra = unknownKey(input, RELEASE_KEYS);
   if (extra !== undefined) return invalidField(extra);
   const name = input["name"];
   if (name !== undefined && !textOk(name, 40)) return invalidField("name");
@@ -109,7 +112,7 @@ export function releaseInput(input: Row): OpsSkillBody | HookReply {
 
 /** プランで配る口の体。外れは 422 */
 export function dealInput(input: Row): { planIds: string[]; reason: string } | HookReply {
-  const extra = unknownKey(input, ["plan_ids", "change_reason"]);
+  const extra = unknownKey(input, DEAL_KEYS);
   if (extra !== undefined) return invalidField(extra);
   const ids = input["plan_ids"];
   if (!Array.isArray(ids) || !ids.every((x) => isUuid(x))) return invalidField("plan_ids");

@@ -12,6 +12,7 @@ import { withTenant, type TenantContext } from "@kaname/db/context";
 import type { SecretsGateway } from "@kaname/secrets";
 import type { HookArgs, HookReply } from "../../../src/contract/deps.js";
 import type { J, MeHarness, P } from "./me.harness.js";
+import { jstDay } from "../../jst-clock.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SRC = join(HERE, "..", "..", "..", "src");
@@ -92,11 +93,11 @@ export interface VerifySpec {
 
 /** 日本時間の今月（shift 0）・先月（shift -1）の 1 日（YYYY-MM-DD） */
 export const monthStart = (shift = 0): string => {
-  const jst = new Date(Date.now() + 9 * 3_600_000);
-  return new Date(Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth() + shift, 1)).toISOString().slice(0, 10);
+  const [y, m] = jstDay().split("-").map(Number) as [number, number];
+  return new Date(Date.UTC(y, m - 1 + shift, 1)).toISOString().slice(0, 10);
 };
 /** 日本時間の今日（YYYY-MM-DD） */
-export const todayJst = (): string => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+export const todayJst = (): string => jstDay();
 
 /** ログインなしの呼び方（土台の Bearer を空にする） */
 export const ANON = { headers: { authorization: "" } };
