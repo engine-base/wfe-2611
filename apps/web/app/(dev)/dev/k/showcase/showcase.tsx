@@ -1,12 +1,23 @@
 "use client";
 import { useState } from "react";
 import { Callout, Shell, Tabs, Toaster, useNotify } from "@/components/k";
+import { NavSubs, type OnHere } from "@/components/k/nav-link";
 import { NAV } from "@/lib/nav";
 import type { Theme } from "@/lib/theme";
 import { PartsBody } from "../parts";
 import { States } from "../states/states";
 
 const ALL = Object.values(NAV.screens).map((s) => s.route);
+
+/** 中を持つ行「台帳」の見本：会社の台帳の名前（K-2035） */
+const LEDGERS = (onHere: OnHere) => (
+  <NavSubs
+    label="台帳の中"
+    rows={["案件", "請求"].map((label) => ({ key: label, label, href: "/records" }))}
+    none={{ label: "まだ台帳がありません", href: "/records" }}
+    onHere={onHere}
+  />
+);
 
 function Inner({ theme }: { theme: Theme }) {
   const notify = useNotify();
@@ -24,6 +35,7 @@ function Inner({ theme }: { theme: Theme }) {
         { code: "KR", name: "経理", count: 9, href: "#kr", tone: "amber" },
       ]}
       badges={{ approvals: 2 }}
+      navInside={{ records: LEDGERS }}
       notices={3}
       bridgeConnected
       theme={theme}

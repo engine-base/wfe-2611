@@ -30,7 +30,7 @@ import type { ColorKey } from "./color-of";
 import { GroupMark } from "./color-tag";
 import { useMainScroll } from "./main-scroll";
 import { GroupMenu } from "./group-menu";
-import { NavGroup, NavIcon, NavLink } from "./nav-link";
+import { NavGroup, NavIcon, NavLink, type OnHere } from "./nav-link";
 import { EMPTY_NAV, navFor, type NavItem } from "./nav-model";
 import { routeOf } from "./route-of";
 import { ThemeSwitch } from "./theme";
@@ -159,6 +159,9 @@ export interface ShellProps {
   built?: readonly string[];
   /** 左のメニューの行き先を画面ごとに差し替える（下見の中に留まるため。本番は渡さない） */
   navHrefs?: Partial<Record<string, string>>;
+  /** 左のメニューの、中を持つ行の中身（まとまりの鍵 → 中の行・K-2035）。渡したまとまりは開け閉めの行になり、中身は開いている間だけ描く。
+   *  絵だけに畳まれた幅では、まとまりの頭の画面へ行くふつうの行のまま */
+  navInside?: Partial<Record<string, (onHere: OnHere) => ReactNode>>;
   /** 画面が左のバーを 56 に畳ませる（チケットの一覧で横に詳細を開いた 1024〜1279・D-128.14）。本人の好み（k-shell-nav）は書き換えない */
   railed?: boolean;
   children: ReactNode;
@@ -444,9 +447,14 @@ export function Shell(p: ShellProps) {
           <span className="k-nav-label">チケットを作る</span>
         </button>
       ) : null}
-      {nav.main.map((it) =>
-        it.subs ? <NavGroup key={it.key} it={it} subs={it.subs} here={p.screen} /> : <NavLink key={it.key} it={it} />,
-      )}
+      {nav.main.map((it) => {
+        const inside = p.navInside?.[it.key];
+        return inside && !it.pending && (inSheet || !markSwitches) ? (
+          <NavGroup key={it.key} it={it} inside={inside} />
+        ) : (
+          <NavLink key={it.key} it={it} />
+        );
+      })}
       {p.afterMain ?? null}
       {p.pending && !p.role ? (
         <>
