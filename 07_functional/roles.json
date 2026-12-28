@@ -413,6 +413,7 @@
     "ops-billing",
     "ops-skills",
     "ops-plans",
+    "ops-llm",
     "ops-team"
    ],
    "object_constraints": [

@@ -1,0 +1,33 @@
+{
+ "errors": [
+  {
+   "id": "E-OPS-028",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-llm",
+    "state": "limit-edit"
+   },
+   "when": "お金を持つ運営の人が会社ごとの AI の使用量の上限を変えるとき、その会社の今のプランに AI の使用量の上限が決まっていない",
+   "false_when": "会社の今のプランに AI の使用量の上限が決まっている",
+   "message": "この会社のプランには、AI の使用量の上限がまだ決まっていません。先にプランの上限を決めてください",
+   "action": "プランを開く",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "プランに AI の使用量の上限（上限の行 llm_managed）が無い会社を用意し、お金を持つ運営の人で /ops/llm を開く",
+    "steps": [
+     "その会社の上限を変える口（PUT /ops/workspaces/:id/llm_limit）を呼ぶ"
+    ],
+    "needs": "本人確認の取り直し（15 分の内）"
+   },
+   "severity": "low",
+   "source": [
+    "D-083.5"
+   ]
+  }
+ ]
+}

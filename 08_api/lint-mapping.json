@@ -2347,6 +2347,17 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/ops/llm",
+   "implementation_path": "apps/api/src/routes/llm_routes.ts::getOpsLlm",
+   "screen_ids_referencing": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/ops/mcp_plan_caps",
    "implementation_path": "apps/api/src/routes/ops_mcp_plan_caps.ts::getOpsMcpPlanCaps",
    "screen_ids_referencing": [
@@ -2761,6 +2772,39 @@
    ],
    "acts": [
     "A64"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ops/workspaces/:id/llm_limit",
+   "implementation_path": "apps/api/src/routes/ops_llm_limits.ts::getOpsLlmLimit",
+   "screen_ids_referencing": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/workspaces/:id/llm_limit",
+   "implementation_path": "apps/api/src/routes/ops_llm_limits.ts::updateOpsLlmLimit",
+   "screen_ids_referencing": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/workspaces/:id/llm_permit",
+   "implementation_path": "apps/api/src/routes/llm_routes.ts::updateOpsLlmPermit",
+   "screen_ids_referencing": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
    ]
   },
   {

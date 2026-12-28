@@ -3,8 +3,8 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 35,
-  "total_apis": 380,
+  "total_screens": 36,
+  "total_apis": 384,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -2030,6 +2030,36 @@
     "tasks",
     "today"
    ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "ops-llm",
+   "screen_name": "運営：AI の動かし方と使用量",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/llm",
+     "act": "A85"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/workspaces/:id/llm_limit",
+     "act": "A85"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/ops/workspaces/:id/llm_limit",
+     "act": "A85"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/ops/workspaces/:id/llm_permit",
+     "act": "A85"
+    }
+   ],
+   "transitions": [],
    "coverage_status": "OK",
    "missing": []
   },

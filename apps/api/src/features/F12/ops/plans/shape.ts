@@ -3,6 +3,7 @@
 //   契約の VALUE_RANGES（05_flow/screen_api.d/K-988.py）と同じ字。ここは入口に頼らない 2 層目・DB の app.plan_quotas_ok が 3 層目。
 //   渡された並びは書き換えない（新しい並びを返す）
 import { randomBytes } from "node:crypto";
+import type { PlanQuota } from "@kaname/contracts";
 
 export const QUOTA_MAX = 20;
 export const QUOTA_LABEL_MAX = 40;
@@ -13,13 +14,7 @@ export const NOTIFY_MIN = 1;
 export const NOTIFY_MAX = 100;
 export const QUOTA_KEY = /^[a-z][a-z0-9_]{0,39}$/;
 
-export interface PlanQuota {
-  key: string;
-  label: string;
-  amount: number | null;
-  unit: string;
-  note: string;
-}
+export type { PlanQuota };
 export interface ShapeDetail {
   field: string;
   message: string;

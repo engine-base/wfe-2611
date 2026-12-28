@@ -2,16 +2,11 @@
 //   口の値（listOpsPlans の 1 行・案の changes）→ 小窓の値 → 誤りの字 → 口の体（変えた鍵だけ）→ 決める頁・箱の字。
 //   画面の外の純粋な関数（@/ を読まない・単体の試験 k2029-plan-shape.test.ts）。値の範囲は契約（05_flow/screen_api.d/K-988.py）と同じ字。
 //   数・値・種類を決め打ちにしない：上限の行は運営が自由に決める（名前・数・単位・説明）。渡された値は書き換えない
+import type { PlanQuota } from "@kaname/contracts";
 import type { PlanValues } from "./plans-shape";
 
-/** 上限の行 1 つ（口の値） */
-export interface PlanQuota {
-  key: string;
-  label: string;
-  amount: number | null;
-  unit: string;
-  note: string;
-}
+/** 上限の行 1 つ（口の値）。形は契約の包みの 1 か所 */
+export type { PlanQuota };
 /** 小窓の 1 行（字のまま。足したばかりの行は key が ""） */
 export interface QuotaRow {
   key: string;

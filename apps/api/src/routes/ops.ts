@@ -14,6 +14,7 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.get("/api/v1/ops/invoices", op(deps, "listOpsInvoices"));
   app.post("/api/v1/ops/invoices/issue", op(deps, "issueOpsInvoices"));
   app.post("/api/v1/ops/invoices/:id/payments", op(deps, "recordPayment"));
+  app.get("/api/v1/ops/llm", op(deps, "getOpsLlm"));
   app.get("/api/v1/ops/mcp_plan_caps", op(deps, "getOpsMcpPlanCaps"));
   app.put("/api/v1/ops/mcp_plan_caps", op(deps, "updateOpsMcpPlanCaps"));
   app.post("/api/v1/ops/mcp_plan_caps/impact", op(deps, "previewOpsMcpPlanCaps"));
@@ -52,6 +53,9 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.get("/api/v1/ops/workspaces/:id/audit", op(deps, "listOpsWorkspaceAudit"));
   app.get("/api/v1/ops/workspaces/:id/billing", op(deps, "getOpsWorkspaceBilling"));
   app.get("/api/v1/ops/workspaces/:id/inquiries", op(deps, "listOpsWorkspaceInquiries"));
+  app.get("/api/v1/ops/workspaces/:id/llm_limit", op(deps, "getOpsLlmLimit"));
+  app.put("/api/v1/ops/workspaces/:id/llm_limit", op(deps, "updateOpsLlmLimit"));
+  app.put("/api/v1/ops/workspaces/:id/llm_permit", op(deps, "updateOpsLlmPermit"));
   app.get("/api/v1/ops/workspaces/:id/members", op(deps, "listOpsWorkspaceMembers"));
   app.post("/api/v1/ops/workspaces/:id/members/:mid/resend-verification", op(deps, "resendOpsVerification"));
   app.post("/api/v1/ops/workspaces/:id/notices", op(deps, "sendWorkspaceNotice"));

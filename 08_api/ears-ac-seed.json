@@ -1,7 +1,7 @@
 {
  "version": "v3",
  "skill": "api-design",
- "endpoints_count": 380,
+ "endpoints_count": 384,
  "ac_seeds": [
   {
    "endpoint": "GET /api/v1/action_runs/:id",
@@ -7517,6 +7517,34 @@
    ]
   },
   {
+   "endpoint": "GET /api/v1/ops/llm",
+   "feature_id": "F-016",
+   "screen_ids": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN GET /api/v1/ops/llm が「許可の表で「許可する」「止める」を押す。費用の表の「上限を変える」から、理由を書き本人確認を取り直して 1 社の月の上限を変える・プランの値に戻す」として呼ばれたとき THEN Kaname は「llm_routes の許可の列を書く。会社ごとの上限は ops_llm_limits に持つ。今月の使用量を提供者ごと・会社ごとに数えて出す。変えた事は運営の記録と会社の記録に残す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF 指した会社が無いか見えないなら、Kaname は 404 を返し、何も変えない",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: GET /api/v1/ops/llm の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-083.5",
+    "D-083.6",
+    "D-125.167",
+    "D-200.4"
+   ]
+  },
+  {
    "endpoint": "GET /api/v1/ops/mcp_plan_caps",
    "feature_id": "F-016",
    "screen_ids": [
@@ -8669,6 +8697,94 @@
     "D-125.129",
     "D-125.167",
     "D-127.6"
+   ]
+  },
+  {
+   "endpoint": "GET /api/v1/ops/workspaces/:id/llm_limit",
+   "feature_id": "F-016",
+   "screen_ids": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN GET /api/v1/ops/workspaces/:id/llm_limit が「許可の表で「許可する」「止める」を押す。費用の表の「上限を変える」から、理由を書き本人確認を取り直して 1 社の月の上限を変える・プランの値に戻す」として呼ばれたとき THEN Kaname は「llm_routes の許可の列を書く。会社ごとの上限は ops_llm_limits に持つ。今月の使用量を提供者ごと・会社ごとに数えて出す。変えた事は運営の記録と会社の記録に残す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF 指した会社が無いか見えないなら、Kaname は 404 を返し、何も変えない",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: GET /api/v1/ops/workspaces/:id/llm_limit の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-083.5",
+    "D-083.6",
+    "D-125.167",
+    "D-200.4"
+   ]
+  },
+  {
+   "endpoint": "PUT /api/v1/ops/workspaces/:id/llm_limit",
+   "feature_id": "F-016",
+   "screen_ids": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN PUT /api/v1/ops/workspaces/:id/llm_limit が「許可の表で「許可する」「止める」を押す。費用の表の「上限を変える」から、理由を書き本人確認を取り直して 1 社の月の上限を変える・プランの値に戻す」として呼ばれたとき THEN Kaname は「llm_routes の許可の列を書く。会社ごとの上限は ops_llm_limits に持つ。今月の使用量を提供者ごと・会社ごとに数えて出す。変えた事は運営の記録と会社の記録に残す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF 指した会社が無いか見えないなら、Kaname は 404 を返し、何も変えない",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF 送られた今の値が DB の今の値と違い新しい値も違うなら、Kaname は 409 と E-OPS-027 と先に変えた人の名前と時刻を返し、上限も記録も書かない",
+    "UNWANTED: IF 会社のプランに AI の使用量の上限が決まっていないなら、Kaname は 409 と E-OPS-028 を返し、上限も記録も書かない",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: PUT /api/v1/ops/workspaces/:id/llm_limit の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-083.5",
+    "D-083.6",
+    "D-125.167",
+    "D-200.4"
+   ]
+  },
+  {
+   "endpoint": "PUT /api/v1/ops/workspaces/:id/llm_permit",
+   "feature_id": "F-016",
+   "screen_ids": [
+    "ops-llm"
+   ],
+   "acts": [
+    "A85"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN PUT /api/v1/ops/workspaces/:id/llm_permit が「許可の表で「許可する」「止める」を押す。費用の表の「上限を変える」から、理由を書き本人確認を取り直して 1 社の月の上限を変える・プランの値に戻す」として呼ばれたとき THEN Kaname は「llm_routes の許可の列を書く。会社ごとの上限は ops_llm_limits に持つ。今月の使用量を提供者ごと・会社ごとに数えて出す。変えた事は運営の記録と会社の記録に残す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF 指した会社が無いか見えないなら、Kaname は 404 を返し、何も変えない",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: PUT /api/v1/ops/workspaces/:id/llm_permit の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-083.5",
+    "D-083.6",
+    "D-125.167",
+    "D-200.4"
    ]
   },
   {

@@ -7,6 +7,7 @@
 //   答えを待つ間と答えが読めないとき（503・網の切れ・E-AUTH-010・caps の形が違う）は、この PC に残した運営の印（lib/shell-view の
 //   kaname.shell-view-ops）の前回のできることで決めた項目だけを数の印なしで出す（後から増えも減りもしない・D-192.3）。
 //   印が無い（印 kaname.token が無いときも）・caps を持たない古い印ならメニューの所に棒。待つ間の本文は棒で、頁は答えの後に描く（頁の口を答えの前に呼ばない）
+import { Route as RouteIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { PageLoading } from "@/components/k";
@@ -17,7 +18,7 @@ import { signOut } from "@/lib/auth";
 import { useSession } from "@/lib/auth/session";
 import { clearOpsView, readOpsView, type OpsView } from "@/lib/shell-view";
 import { THEME_COOKIE, parseTheme, type Theme } from "@/lib/theme";
-import { OPS_NAV, OPS_TEAM_NAV, OpsShell, type OpsNavItem, type OpsScreen } from "./ops-shell";
+import { OPS_NAV, OPS_TEAM_NAV, OpsShell, type OpsExtraNav, type OpsNavItem, type OpsScreen } from "./ops-shell";
 import { opsBellHref, opsNavShow, opsSearchHref } from "./ops-nav-shape";
 import { useOpsShell } from "./use-ops-shell";
 
@@ -56,6 +57,15 @@ export function opsScreenOf(path: string): OpsScreen {
 }
 const navOf = (screen: OpsScreen) =>
   [...OPS_NAV, OPS_TEAM_NAV].find((it) => it.screens.includes(screen)) ?? OPS_NAV[0]!;
+
+/** 左のバーの、OPS_NAV の下に足す行（v2 で本体に入った画面。下見 /dev/mock/v2 の左のバーと同じ名前・同じ印・同じ置き場。
+ *  運営の人なら誰でも読める頁なので、できることでは出し分けない・D-200.4）。画面が本体に入るたびに 1 行足す */
+export const OPS_EXTRA: readonly Omit<OpsExtraNav, "current">[] = [
+  { label: "AI の動かし方と使用量", href: "/ops/llm", icon: RouteIcon },
+];
+/** いまの道が、足した行の頁か（そうなら OPS_NAV のどの項目にも印を付けない） */
+export const opsExtraOf = (path: string) => OPS_EXTRA.find((x) => under(path, x.href));
+const extraNavOf = (path: string): OpsExtraNav[] => OPS_EXTRA.map((x) => ({ ...x, current: under(path, x.href) }));
 
 /** 頁が外枠の「いまの場所」を渡す口（渡さなければ左のバーの項目の名前 1 つ） */
 const CrumbsContext = createContext<((c: Crumb[] | null) => void) | null>(null);
@@ -107,7 +117,10 @@ function Frame({ path, children }: { path: string; children: ReactNode }) {
   }, [r, router, path]);
   // 移る間は描かない（入っていない人に運営のメニューを見せない）
   if (r?.kind === "login" || r?.kind === "setup") return null;
-  const screen = opsScreenOf(path);
+  const extra = opsExtraOf(path);
+  const screen = extra ? null : opsScreenOf(path);
+  const here = extra?.label ?? navOf(screen ?? "ops-home").label;
+  const extraNav = extraNavOf(path);
   const name = session?.user.name || session?.user.email || "";
   // 丸の色は人の id から決まる。答えの前も残した印の member_id で塗る（別の色からのちらつきを出さない・K-1690）
   const operator = { name, initial: name.slice(0, 1), ...(kept ? { id: kept.member_id } : {}) };
@@ -117,11 +130,12 @@ function Frame({ path, children }: { path: string; children: ReactNode }) {
     return keptCaps ? (
       <OpsShell
         screen={screen}
-        crumbs={[{ label: navOf(screen).label }]}
+        crumbs={[{ label: here }]}
         badges={{}}
         operator={operator}
         hrefs={OPS_HREFS}
         show={opsNavShow(keptCaps)}
+        extraNav={extraNav}
       >
         <PageLoading />
       </OpsShell>
@@ -147,8 +161,9 @@ function Frame({ path, children }: { path: string; children: ReactNode }) {
     <CrumbsContext.Provider value={setCrumbs}>
       <OpsShell
         screen={screen}
-        crumbs={crumbs ?? [{ label: navOf(screen).label }]}
+        crumbs={crumbs ?? [{ label: here }]}
         {...nav}
+        extraNav={extraNav}
         operator={{ ...operator, ...(typeof me === "string" ? { id: me } : {}) }}
         hrefs={OPS_HREFS}
         {...(show ? { onSearch: (q: string) => router.push(routeOf(opsSearchHref(q))) } : {})}

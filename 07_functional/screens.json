@@ -1639,6 +1639,7 @@
     "E-134",
     "E-160",
     "E-161",
+    "E-162",
     "E-099",
     "E-086",
     "E-087",
@@ -19533,7 +19534,8 @@
     "E-084",
     "E-134",
     "E-160",
-    "E-161"
+    "E-161",
+    "E-162"
    ],
    "mock_path": null,
    "route": "/ai-staff",
@@ -22645,6 +22647,7 @@
     "E-134",
     "E-160",
     "E-161",
+    "E-162",
     "E-086",
     "E-087",
     "E-150",
@@ -22878,7 +22881,8 @@
     "E-084",
     "E-134",
     "E-160",
-    "E-161"
+    "E-161",
+    "E-162"
    ],
    "mock_path": null,
    "route": "/ops/catalog",
@@ -26392,6 +26396,7 @@
     "E-134",
     "E-160",
     "E-161",
+    "E-162",
     "E-001",
     "E-075",
     "E-058",
@@ -31668,6 +31673,7 @@
     "E-134",
     "E-160",
     "E-161",
+    "E-162",
     "E-086",
     "E-087",
     "E-150",
@@ -34124,6 +34130,7 @@
     "E-134",
     "E-160",
     "E-161",
+    "E-162",
     "E-001",
     "E-080",
     "E-072",
@@ -34175,14 +34182,14 @@
   },
   {
    "id": "ops-llm",
-   "name": "運営：AI の経路と使用量",
-   "purpose": "会社ごとに運営マネージドの経路を許可し、3 社の使用量と費用を横断で見る。キーの中身は見ない",
+   "name": "運営：AI の動かし方と使用量",
+   "purpose": "会社ごとに運営のキーを許可し・止め、提供者ごとの今月の使用量と費用を横断で見る。1 社の月の上限を個別に変える（理由・本人確認の取り直し）。キーの中身は見ない",
    "acts": [
     "A85"
    ],
    "objects": [
     "LLM の経路",
-    "利用量",
+    "プラン",
     "請求"
    ],
    "primary_action": "許可する",
@@ -34194,15 +34201,7 @@
    "states": [
     {
      "id": "n",
-     "label": "経路と使用量"
-    },
-    {
-     "id": "x",
-     "label": "従量に切り替わった会社"
-    },
-    {
-     "id": "ge",
-     "label": "空"
+     "label": "通常"
     }
    ],
    "transitions": [],
@@ -34222,72 +34221,241 @@
    "related_apis": [
     {
      "act": "A85",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/llm_routes/:id",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/llm",
+     "table": "llm_routes",
+     "operation_id": "getOpsLlm",
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-101",
-      "E-086",
-      "E-087",
-      "E-150"
+      "E-085",
+      "E-081",
+      "E-082",
+      "E-083",
+      "E-001",
+      "E-162",
+      "E-052"
      ],
      "choke_points": [
       "C2"
      ],
      "source": [
+      "D-200.4",
       "D-083.5",
-      "D-083.6"
+      "D-083.6",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A85",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/workspaces/:id/llm_limit",
+     "table": "ops_llm_limits",
+     "operation_id": "getOpsLlmLimit",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-162",
+      "E-081",
+      "E-082",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.4",
+      "D-083.5",
+      "D-083.6",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A85",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/workspaces/:id/llm_limit",
+     "table": "ops_llm_limits",
+     "operation_id": "updateOpsLlmLimit",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-162",
+      "E-072",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.4",
+      "D-083.5",
+      "D-083.6",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A85",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/workspaces/:id/llm_permit",
+     "table": "llm_routes",
+     "operation_id": "updateOpsLlmPermit",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-101",
+      "E-072",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.4",
+      "D-083.5",
+      "D-083.6",
+      "D-125.167"
      ]
     }
    ],
    "required_apis": [
     {
      "act": "A85",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/llm_routes/:id",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/llm",
+     "table": "llm_routes",
+     "operation_id": "getOpsLlm",
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-101",
-      "E-086",
-      "E-087",
-      "E-150"
+      "E-085",
+      "E-081",
+      "E-082",
+      "E-083",
+      "E-001",
+      "E-162",
+      "E-052"
      ],
      "choke_points": [
       "C2"
      ],
      "source": [
+      "D-200.4",
       "D-083.5",
-      "D-083.6"
+      "D-083.6",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A85",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/workspaces/:id/llm_limit",
+     "table": "ops_llm_limits",
+     "operation_id": "getOpsLlmLimit",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-162",
+      "E-081",
+      "E-082",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.4",
+      "D-083.5",
+      "D-083.6",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A85",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/workspaces/:id/llm_limit",
+     "table": "ops_llm_limits",
+     "operation_id": "updateOpsLlmLimit",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-162",
+      "E-072",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.4",
+      "D-083.5",
+      "D-083.6",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A85",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/workspaces/:id/llm_permit",
+     "table": "llm_routes",
+     "operation_id": "updateOpsLlmPermit",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-101",
+      "E-072",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.4",
+      "D-083.5",
+      "D-083.6",
+      "D-125.167"
      ]
     }
    ],
    "related_entities": [
     "E-101",
+    "E-081",
+    "E-082",
+    "E-083",
+    "E-085",
+    "E-084",
+    "E-134",
+    "E-160",
+    "E-161",
+    "E-162",
     "E-086",
     "E-087",
-    "E-150"
+    "E-150",
+    "E-001",
+    "E-052",
+    "E-072"
    ],
-   "mock_path": "06_mockup/v2/v2-ops-llm.html",
+   "mock_path": null,
    "route": "/ops/llm",
    "meta_tags": {
     "screen_id": "ops-llm",
-    "screen_name": "運営：AI の経路と使用量",
-    "category": "outside",
+    "screen_name": "運営：AI の動かし方と使用量",
+    "category": "admin",
     "status": "decided",
-    "version": "v2"
+    "version": "v1"
    },
-   "h1_text": "運営：AI の経路と使用量",
+   "h1_text": "運営：AI の動かし方と使用量",
    "kpi_labels": [],
    "section_h2_texts": [],
    "checklist": [],
-   "release": "v2",
+   "release": "v1",
    "has_shell": true,
    "legacy_drift_notes": null,
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
+    "D-200.4",
     "D-083.5",
     "D-083.6"
    ]
@@ -36190,6 +36358,7 @@
     "E-134",
     "E-160",
     "E-161",
+    "E-162",
     "E-086",
     "E-087",
     "E-150",
@@ -47987,6 +48156,7 @@
     "E-134",
     "E-160",
     "E-161",
+    "E-162",
     "E-001",
     "E-075",
     "E-072",

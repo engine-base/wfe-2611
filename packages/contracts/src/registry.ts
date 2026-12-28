@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:7ee540a87006f5d9
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:9db9a74ecb17e589
 export type EndpointKind = "list" | "get" | "create" | "update" | "delete";
 export interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -11333,6 +11333,54 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "GET",
+    "path": "/api/v1/ops/llm",
+    "operationId": "getOpsLlm",
+    "table": "llm_routes",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "OpsLlm",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      404,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A85"
+    ],
+    "screens": [
+      "ops-llm"
+    ],
+    "perm": {
+      "word": "ops:any",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "any",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/ops/mcp_plan_caps",
     "operationId": "getOpsMcpPlanCaps",
     "table": "ops_mcp_plan_caps",
@@ -13305,6 +13353,164 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "scope": "ops_tenant",
       "adminOnly": false,
       "cap": "inquiry",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ops/workspaces/:id/llm_limit",
+    "operationId": "getOpsLlmLimit",
+    "table": "ops_llm_limits",
+    "kind": "get",
+    "input": null,
+    "success": 200,
+    "output": "OpsLlmLimit",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A85"
+    ],
+    "screens": [
+      "ops-llm"
+    ],
+    "perm": {
+      "word": "ops:any",
+      "target": null,
+      "ability": null,
+      "scope": "ops_tenant",
+      "adminOnly": false,
+      "cap": "any",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/workspaces/:id/llm_limit",
+    "operationId": "updateOpsLlmLimit",
+    "table": "ops_llm_limits",
+    "kind": "update",
+    "input": "OpsLlmLimitInput",
+    "success": 200,
+    "output": "OpsLlmLimit",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A85"
+    ],
+    "screens": [
+      "ops-llm"
+    ],
+    "perm": {
+      "word": "ops:money",
+      "target": null,
+      "ability": null,
+      "scope": "ops_tenant",
+      "adminOnly": false,
+      "cap": "money",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/workspaces/:id/llm_permit",
+    "operationId": "updateOpsLlmPermit",
+    "table": "llm_routes",
+    "kind": "update",
+    "input": "OpsLlmPermitInput",
+    "success": 200,
+    "output": "OpsLlmPermit",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A85"
+    ],
+    "screens": [
+      "ops-llm"
+    ],
+    "perm": {
+      "word": "ops:money",
+      "target": null,
+      "ability": null,
+      "scope": "ops_tenant",
+      "adminOnly": false,
+      "cap": "money",
       "stepUp": null,
       "row": null
     },
@@ -20468,4 +20674,4 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   }
 ];
-export const OPENAPI_HASH = "7ee540a87006f5d9";
+export const OPENAPI_HASH = "9db9a74ecb17e589";

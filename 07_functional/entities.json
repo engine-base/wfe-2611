@@ -8051,6 +8051,14 @@
     {
      "name": "trial_days",
      "note": "その版の無料期間の日数・0〜365・既定 0＝無し・K-1104・D-156.62"
+    },
+    {
+     "name": "quotas",
+     "note": "jsonb（上限の行の並び・0〜20 行の { key, label, amount, unit, note }・null は持たない・K-2029"
+    },
+    {
+     "name": "notify_percent",
+     "note": "使用量を知らせる %・1〜100・null は決めていない・K-2029"
     }
    ],
    "relations": [
@@ -8510,6 +8518,71 @@
     "D-075",
     "D-076",
     "D-191.7"
+   ]
+  },
+  {
+   "id": "E-162",
+   "name": "ops_llm_limits",
+   "table_name": "ops_llm_limits",
+   "section": "12. 運営と顧客の間で往復するもの・自分で整えるもの",
+   "fields": [
+    {
+     "name": "<common>",
+     "note": "tenant_id＝運営"
+    },
+    {
+     "name": "target_tenant_id",
+     "note": "会社・1 社 1 行"
+    },
+    {
+     "name": "plan_id",
+     "note": "決めた時の会社のプラン"
+    },
+    {
+     "name": "limit_man",
+     "note": "万トークン・1〜99999"
+    },
+    {
+     "name": "updated_by",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": true,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "ops_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "ops_llm_limits_ops_all",
+     "operation": "all",
+     "role": "ops",
+     "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+     "rationale": "会社ごとの上限は運営が決める。会社の人は表を読めず書けず、効く上限だけを関数から受け取る。会社の境は target_tenant_id を関数の中だけで見る",
+     "source": [
+      "D-083.5"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2025・D-083.5）。**運営マネージドの AI の使用量の上限を会社ごとに変えた値。行が無い・行のプランが会社の今のプランと違う＝プランの値（plan_versions.quotas の鍵 llm_managed）。効く値は関数 `app.llm_limit_for()` の 1 か所",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-069",
+    "D-075",
+    "D-076",
+    "D-083.5"
    ]
   },
   {

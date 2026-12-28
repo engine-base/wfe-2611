@@ -27,6 +27,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -51,6 +52,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -75,6 +77,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -99,6 +102,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -123,6 +127,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -147,6 +152,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -171,6 +177,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -195,6 +202,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -219,6 +227,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -243,6 +252,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -4961,6 +4971,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -4998,6 +5009,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5035,6 +5047,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5072,6 +5085,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5109,6 +5123,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5146,6 +5161,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5183,6 +5199,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -5220,6 +5237,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6681,6 +6699,7 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6709,6 +6728,7 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6737,6 +6757,7 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6765,6 +6786,7 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6793,6 +6815,7 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6821,6 +6844,7 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6849,6 +6873,7 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -6877,6 +6902,7 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -7832,6 +7858,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -7849,6 +7876,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -7866,6 +7894,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -7883,6 +7912,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -7900,6 +7930,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -7984,6 +8015,20 @@
    "reason": "マスタ。label は各画面の札・選択肢として出る"
   },
   {
+   "entity": "plan_versions",
+   "field": "quotas",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "plan_versions",
+   "field": "notify_percent",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
    "entity": "subscriptions",
    "field": "<common>",
    "consumed_by_screens": [],
@@ -8001,6 +8046,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8018,6 +8064,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8035,6 +8082,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8052,6 +8100,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8069,6 +8118,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8086,6 +8136,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8103,6 +8154,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8120,6 +8172,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8137,6 +8190,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8161,6 +8215,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8178,6 +8233,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8195,6 +8251,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8212,6 +8269,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8229,6 +8287,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8246,6 +8305,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8263,6 +8323,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8280,6 +8341,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8297,6 +8359,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8321,6 +8384,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8338,6 +8402,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8355,6 +8420,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8372,6 +8438,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8396,6 +8463,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8424,6 +8492,81 @@
    "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
   },
   {
+   "entity": "ops_llm_limits",
+   "field": "<common>",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "ops_llm_limits",
+   "field": "target_tenant_id",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ai-staff",
+    "ops-home",
+    "ops-catalog",
+    "company-settings",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ops_llm_limits",
+   "field": "plan_id",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ai-staff",
+    "ops-home",
+    "ops-catalog",
+    "company-settings",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ops_llm_limits",
+   "field": "limit_man",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ai-staff",
+    "ops-home",
+    "ops-catalog",
+    "company-settings",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ops_llm_limits",
+   "field": "updated_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "ops_llm_limits",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
    "entity": "mcp_group_uses",
    "field": "<common>",
    "consumed_by_screens": [],
@@ -8441,6 +8584,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8458,6 +8602,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8475,6 +8620,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8492,6 +8638,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -8509,6 +8656,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14712,6 +14860,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14729,6 +14878,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14746,6 +14896,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14763,6 +14914,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14780,6 +14932,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14797,6 +14950,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14814,6 +14968,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14831,6 +14986,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14848,6 +15004,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14865,6 +15022,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14882,6 +15040,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14899,6 +15058,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14916,6 +15076,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],

@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:7ee540a87006f5d9
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:9db9a74ecb17e589
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -215,6 +215,7 @@ export interface Ops {
   listOpsInvoices: { params: never; query: { "month"?: string | number; "state"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsInvoiceRow[] };
   recordPayment: { params: { id: string }; query: never; body: T.PaymentRecordInput; data: T.OpsInvoiceRow };
   issueOpsInvoices: { params: never; query: never; body: T.OpsInvoiceIssueInput; data: T.OpsInvoiceIssue };
+  getOpsLlm: { params: never; query: never; body: never; data: T.OpsLlm };
   getOpsMcpPlanCaps: { params: never; query: never; body: never; data: T.OpsMcpPlanCaps };
   updateOpsMcpPlanCaps: { params: never; query: never; body: T.OpsMcpPlanCapsInput; data: T.OpsMcpPlanCaps };
   previewOpsMcpPlanCaps: { params: never; query: never; body: T.OpsMcpPlanCapsPreviewInput; data: T.OpsMcpPlanCapsImpact };
@@ -253,6 +254,9 @@ export interface Ops {
   listOpsWorkspaceAudit: { params: { id: string }; query: { "from"?: string | number; "to"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsWorkspaceAuditRow[] };
   getOpsWorkspaceBilling: { params: { id: string }; query: never; body: never; data: T.OpsWorkspaceBilling };
   listOpsWorkspaceInquiries: { params: { id: string }; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.OpsWorkspaceInquiry[] };
+  getOpsLlmLimit: { params: { id: string }; query: never; body: never; data: T.OpsLlmLimit };
+  updateOpsLlmLimit: { params: { id: string }; query: never; body: T.OpsLlmLimitInput; data: T.OpsLlmLimit };
+  updateOpsLlmPermit: { params: { id: string }; query: never; body: T.OpsLlmPermitInput; data: T.OpsLlmPermit };
   listOpsWorkspaceMembers: { params: { id: string }; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.OpsWorkspaceMember[] };
   resendOpsVerification: { params: { id: string; mid: string }; query: never; body: T.OpsVerificationResendInput; data: T.OpsVerificationResent };
   sendWorkspaceNotice: { params: { id: string }; query: never; body: T.WorkspaceNoticeInput; data: T.OpsNoticeDetail };

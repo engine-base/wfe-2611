@@ -10,6 +10,8 @@ export interface LlmCompany {
   company: string;
   /** プランの鍵（features/V2/plans-sample.ts の key） */
   planKey: string;
+  /** プランの名前（本物の口の値。無ければプランの並びから鍵で引く） */
+  planName?: string;
   route: string;
   routeClosed: string;
   status: PermitStatus;
@@ -17,9 +19,21 @@ export interface LlmCompany {
   since?: string;
   /** 今月、運営のキーで使った量（万）。運営のキーを使っていなければ null */
   used: number | null;
-  /** 上限に届いた時に、会社側で先に伝える自分のAIの名前 */
-  toldBy: string;
+  /** 上限に届いた時に、会社側で先に伝えた自分のAIの名前（居なければ null） */
+  toldBy: string | null;
+  /** その会社のプランの、超過 1 万あたりの従量の値段（円）。在れば costRows の値段より先に使う。null＝値段がまだ無い */
+  meteredYenPerMan?: number | null;
+  /** 今月の使用が上限に届いたか（本物の口はトークンの数で決める）。無ければ 万の数で比べる */
+  reached?: boolean;
+  /** プランの知らせる %（棒を黄にする境）。null・無しは黄にしない */
+  warnPercent?: number | null;
 }
+
+/** 本人確認の小窓の「何の前の確かめか」（下絵の入れ物と本物の入れ物が同じ字を読む） */
+export const CONFIRM_REASON = {
+  save: "上限を変える前に、本人か確かめます",
+  reset: "上限をプランの値に戻す前に、本人か確かめます",
+} as const;
 
 /** 会社ごとに個別に変えた上限（会社の id → 万）。無い会社はプランの値 */
 export type LimitOverrides = Readonly<Record<string, number>>;
@@ -52,8 +66,8 @@ export function withLimit(overrides: LimitOverrides, id: string, limit: number |
   return limit === null ? rest : { ...rest, [id]: limit };
 }
 
-function meterOf(used: number, limit: number, custom: boolean, text: string): UsageMeter {
-  return { used, limit, text, custom };
+function meterOf(c: LlmCompany, used: number, limit: number, custom: boolean, text: string): UsageMeter {
+  return { used, limit, text, custom, warnPercent: c.warnPercent ?? null };
 }
 
 /** 許可の表の行（今月の使用量の棒に、いまの上限と「個別」の印を入れる） */
@@ -67,35 +81,47 @@ export function permitRows(
     const row = {
       id: c.id,
       company: c.company,
-      plan: plans.find((p) => p.key === c.planKey)?.name ?? c.planKey,
+      plan: c.planName ?? plans.find((p) => p.key === c.planKey)?.name ?? c.planKey,
       route: c.route,
       routeClosed: c.routeClosed,
       status: c.status,
       usage:
-        c.used === null || limit === null ? null : meterOf(c.used, limit, c.id in overrides, `${c.used} / ${limit} 万`),
+        c.used === null || limit === null
+          ? null
+          : meterOf(c, c.used, limit, c.id in overrides, `${c.used} / ${limit} 万`),
     };
     return c.since ? { ...row, since: c.since } : row;
   });
 }
 
-/** 費用の表の行（運営のキーを使っている会社だけ）。yenPerMan＝超過 1 万あたりの従量の値段（円） */
+/** 超過の従量の請求の字。値段がまだ無ければ金額を書かない */
+function meteredText(over: number, yen: number | null, billOn: string): string {
+  return yen === null
+    ? `従量・${billOn} の請求書へ`
+    : `従量 ${(over * yen).toLocaleString("ja-JP")} 円・${billOn} の請求書へ`;
+}
+
+/** 費用の表の行（運営のキーを使っている会社だけ）。yenPerMan＝超過 1 万あたりの従量の値段（円。会社の行が値段を持てばそれが先）・
+ *  billOn＝超過を載せる請求書の日（例「1/1」） */
 export function costRows(
   companies: readonly LlmCompany[],
   plans: readonly PlanLimit[],
   overrides: LimitOverrides,
-  yenPerMan: number,
+  yenPerMan: number | null,
+  billOn = "1/1",
 ): CostRow[] {
   return companies.flatMap((c) => {
     const limit = limitOf(plans, overrides, c);
     if (c.used === null || limit === null) return [];
     const over = Math.max(0, c.used - limit);
+    const yen = c.meteredYenPerMan === undefined ? yenPerMan : c.meteredYenPerMan;
     return [
       {
         id: c.id,
         company: c.company,
-        usage: meterOf(c.used, limit, c.id in overrides, `${c.used} 万 / ${limit} 万`),
+        usage: meterOf(c, c.used, limit, c.id in overrides, `${c.used} 万 / ${limit} 万`),
         over: over > 0 ? `${over} 万` : "0",
-        metered: over > 0 ? `従量 ${(over * yenPerMan).toLocaleString("ja-JP")} 円・1/1 の請求書へ` : null,
+        metered: over > 0 ? meteredText(over, yen, billOn) : null,
       },
     ];
   });
@@ -109,7 +135,7 @@ export function meteredNotices(
 ): MeteredNotice[] {
   return companies.flatMap((c) => {
     const limit = limitOf(plans, overrides, c);
-    if (c.used === null || limit === null || c.used <= limit) return [];
+    if (c.used === null || limit === null || !(c.reached ?? c.used > limit)) return [];
     return [{ companyId: c.id, company: c.company, toldBy: c.toldBy }];
   });
 }

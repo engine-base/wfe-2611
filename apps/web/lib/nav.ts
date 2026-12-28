@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:97ad1f8d141ba539
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:914b74ebd103ae3c
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -102,6 +102,7 @@ export const NAV: NavData = {
         "ops-billing",
         "ops-skills",
         "ops-plans",
+        "ops-llm",
         "ops-team"
       ]
     }
@@ -207,6 +208,7 @@ export const NAV: NavData = {
       "ops-billing",
       "ops-skills",
       "ops-plans",
+      "ops-llm",
       "ops-team"
     ]
   },
@@ -1271,16 +1273,16 @@ export const NAV: NavData = {
     },
     "ops-llm": {
       "id": "ops-llm",
-      "name": "運営：AI の経路と使用量",
+      "name": "運営：AI の動かし方と使用量",
       "route": "/ops/llm",
       "needsLogin": true,
       "hasShell": true,
       "roles": [
         "R6"
       ],
-      "purpose": "会社ごとに運営マネージドの経路を許可し、3 社の使用量と費用を横断で見る。キーの中身は見ない",
+      "purpose": "会社ごとに運営のキーを許可し・止め、提供者ごとの今月の使用量と費用を横断で見る。1 社の月の上限を個別に変える（理由・本人確認の取り直し）。キーの中身は見ない",
       "primaryAction": "許可する",
-      "release": "v2"
+      "release": "v1"
     },
     "ops-disclosure": {
       "id": "ops-disclosure",

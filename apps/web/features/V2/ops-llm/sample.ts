@@ -31,6 +31,7 @@ const ENGINE_BASE: LlmCompany = {
   since: "12/1",
   used: 62,
   toldBy: "高本AI",
+  warnPercent: 80,
 };
 const SUMIRE: LlmCompany = {
   id: "sumire",
@@ -42,6 +43,7 @@ const SUMIRE: LlmCompany = {
   since: "11/4",
   used: 88,
   toldBy: "佐藤AI",
+  warnPercent: 80,
 };
 const MINATO: LlmCompany = {
   id: "minato",

@@ -461,6 +461,10 @@ POLICIES: dict[str, list[dict]] = {
     "ops_mcp_plan_caps": [{"name": "ops_mcp_plan_caps_ops_all", "operation": "all", "role": "ops",
                            "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
                            "rationale": "プランごとの可否は運営が直す（1 つ）。会社の人は表を読めず、判定の関数の答えだけを受け取る", "source": ["D-191.7"]}],
+    # 会社ごとの AI の使用量の上限（K-2025・D-083.5）：運営の会社の行（1 社 1 行）。会社の人は直に読めない（効く値は関数 app.llm_limit_for だけが返す）
+    "ops_llm_limits": [{"name": "ops_llm_limits_ops_all", "operation": "all", "role": "ops",
+                        "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+                        "rationale": "会社ごとの上限は運営が決める。会社の人は表を読めず書けず、効く上限だけを関数から受け取る。会社の境は target_tenant_id を関数の中だけで見る", "source": ["D-083.5"]}],
     # MCP のまとまりを使った回数（K-1517）：運営の会社の行。書くのは判定の関数（security definer）だけ。会社の人は読めず書けない
     "mcp_group_uses": [{"name": "mcp_group_uses_ops_all", "operation": "all", "role": "ops",
                         "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",

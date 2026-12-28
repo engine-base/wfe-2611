@@ -4,7 +4,7 @@
  "summary": {
   "screens_count": 74,
   "features_count": 32,
-  "entities_count": 160,
+  "entities_count": 161,
   "uncovered_screens": [],
   "static_screens": [
    {
@@ -173,6 +173,7 @@
     "E-134 ops_plan_proposals",
     "E-160 ops_mcp_plan_caps",
     "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits",
     "E-099 payment_methods",
     "E-086 invoices",
     "E-087 payments",
@@ -1475,7 +1476,8 @@
     "E-084 plan_change_requests",
     "E-134 ops_plan_proposals",
     "E-160 ops_mcp_plan_caps",
-    "E-161 mcp_group_uses"
+    "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits"
    ],
    "related_apis": [
     "GET /api/ai_employees"
@@ -1712,6 +1714,7 @@
     "E-134 ops_plan_proposals",
     "E-160 ops_mcp_plan_caps",
     "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits",
     "E-086 invoices",
     "E-087 payments",
     "E-150 ops_invoice_templates",
@@ -1802,7 +1805,8 @@
     "E-084 plan_change_requests",
     "E-134 ops_plan_proposals",
     "E-160 ops_mcp_plan_caps",
-    "E-161 mcp_group_uses"
+    "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits"
    ],
    "related_apis": [
     "GET /api/ai_employees",
@@ -1939,6 +1943,7 @@
     "E-134 ops_plan_proposals",
     "E-160 ops_mcp_plan_caps",
     "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits",
     "E-001 tenants",
     "E-075 notices",
     "E-058 permissions",
@@ -2357,6 +2362,7 @@
     "E-134 ops_plan_proposals",
     "E-160 ops_mcp_plan_caps",
     "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits",
     "E-086 invoices",
     "E-087 payments",
     "E-150 ops_invoice_templates",
@@ -2509,6 +2515,7 @@
     "E-134 ops_plan_proposals",
     "E-160 ops_mcp_plan_caps",
     "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits",
     "E-001 tenants",
     "E-080 notifications",
     "E-072 ops_audit_events",
@@ -2573,19 +2580,34 @@
   },
   {
    "screen_id": "ops-llm",
-   "screen_name": "運営：AI の経路と使用量",
+   "screen_name": "運営：AI の動かし方と使用量",
    "features": [
     "F-016",
     "F-026"
    ],
    "entities": [
     "E-101 llm_routes",
+    "E-081 plans",
+    "E-082 plan_versions",
+    "E-083 subscriptions",
+    "E-085 usage_meters",
+    "E-084 plan_change_requests",
+    "E-134 ops_plan_proposals",
+    "E-160 ops_mcp_plan_caps",
+    "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits",
     "E-086 invoices",
     "E-087 payments",
-    "E-150 ops_invoice_templates"
+    "E-150 ops_invoice_templates",
+    "E-001 tenants",
+    "E-052 audit_events",
+    "E-072 ops_audit_events"
    ],
    "related_apis": [
-    "PATCH /api/llm_routes/:id"
+    "GET /api/ops/llm",
+    "GET /api/ops/workspaces/:id/llm_limit",
+    "PUT /api/ops/workspaces/:id/llm_limit",
+    "PUT /api/ops/workspaces/:id/llm_permit"
    ],
    "access_roles": [
     "R6"
@@ -2631,6 +2653,7 @@
     "E-134 ops_plan_proposals",
     "E-160 ops_mcp_plan_caps",
     "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits",
     "E-086 invoices",
     "E-087 payments",
     "E-150 ops_invoice_templates",
@@ -3305,6 +3328,7 @@
     "E-134 ops_plan_proposals",
     "E-160 ops_mcp_plan_caps",
     "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits",
     "E-001 tenants",
     "E-075 notices",
     "E-072 ops_audit_events",
@@ -9916,13 +9940,31 @@
   },
   {
    "screen_id": "ops-llm",
-   "screen_name": "運営：AI の経路と使用量",
+   "screen_name": "運営：AI の動かし方と使用量",
    "required_apis": [
     {
      "act": "A85",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/llm"
+    },
+    {
+     "act": "A85",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/workspaces/:id/llm_limit"
+    },
+    {
+     "act": "A85",
      "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/llm_routes/:id"
+     "method": "PUT",
+     "path_draft": "/api/ops/workspaces/:id/llm_limit"
+    },
+    {
+     "act": "A85",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/workspaces/:id/llm_permit"
     }
    ]
   },
@@ -11918,6 +11960,7 @@
     "account",
     "company-settings",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "tickets",
     "ops-plans"
@@ -12852,6 +12895,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -13224,6 +13268,7 @@
     "ops-skills",
     "ops-notices",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-review",
     "ops-audit",
@@ -13448,6 +13493,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -13475,6 +13521,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -13502,6 +13549,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -13527,6 +13575,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -13552,6 +13601,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -13577,6 +13627,33 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
+    "ops-tenant",
+    "ops-plans"
+   ],
+   "used_by_features": [
+    "F-001",
+    "F-005",
+    "F-010",
+    "F-011",
+    "F-015",
+    "F-016",
+    "F-018",
+    "F-020"
+   ]
+  },
+  {
+   "entity_id": "E-162",
+   "entity_name": "ops_llm_limits",
+   "used_by_screens": [
+    "billing-setup",
+    "ai-staff",
+    "ops-home",
+    "ops-catalog",
+    "company-settings",
+    "billing",
+    "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -13602,6 +13679,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14827,6 +14905,7 @@
     "company-settings",
     "billing",
     "ops-billing",
+    "ops-llm",
     "ops-tenant",
     "ops-plans"
    ],
@@ -14978,7 +15057,8 @@
     "E-149",
     "E-150",
     "E-160",
-    "E-161"
+    "E-161",
+    "E-162"
    ],
    "api_endpoints_draft": [
     "GET /api/invitations",
@@ -15220,7 +15300,8 @@
     "E-147",
     "E-149",
     "E-160",
-    "E-161"
+    "E-161",
+    "E-162"
    ],
    "api_endpoints_draft": [
     "GET /api/action_runs",
@@ -15519,7 +15600,8 @@
     "E-148",
     "E-149",
     "E-160",
-    "E-161"
+    "E-161",
+    "E-162"
    ],
    "api_endpoints_draft": [
     "DELETE /api/members/:id",
@@ -15627,7 +15709,8 @@
     "E-158",
     "E-159",
     "E-160",
-    "E-161"
+    "E-161",
+    "E-162"
    ],
    "api_endpoints_draft": [
     "GET /api/conversations",
@@ -15852,7 +15935,8 @@
     "E-150",
     "E-156",
     "E-160",
-    "E-161"
+    "E-161",
+    "E-162"
    ],
    "api_endpoints_draft": [
     "GET /api/inquiries",
@@ -15920,7 +16004,8 @@
     "E-150",
     "E-156",
     "E-160",
-    "E-161"
+    "E-161",
+    "E-162"
    ],
    "api_endpoints_draft": [
     "GET /api/audit_events",
@@ -16019,7 +16104,8 @@
     "E-085",
     "E-134",
     "E-160",
-    "E-161"
+    "E-161",
+    "E-162"
    ],
    "api_endpoints_draft": [
     "GET /api/ai_employees",
@@ -16077,7 +16163,8 @@
     "E-133",
     "E-134",
     "E-160",
-    "E-161"
+    "E-161",
+    "E-162"
    ],
    "api_endpoints_draft": [
     "GET /api/ai_employees",

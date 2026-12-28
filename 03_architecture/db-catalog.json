@@ -318,8 +318,8 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "llm_routes": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "login_attempts": {
    "class": "internal",
@@ -666,8 +666,8 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "usage_meters": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "internal",
+   "why": "口は無いがコードが使う（運営の関数 app.ops_llm が今月の使用量を数える・K-2025）"
   },
   "validations": {
    "class": "frozen",
@@ -686,6 +686,10 @@
    "why": "口は無いが、お知らせの関数だけが触る続報の履歴の表（書くのは運営の葉 K-977・K-979・一覧は app の関数が返す・K-954）"
   },
   "ops_mcp_plan_caps": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "ops_llm_limits": {
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
