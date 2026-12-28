@@ -9420,6 +9420,2071 @@
     "test_get_me_usage_rate_limited": "上限は入口の共通（op.ts の limits）で、口ごとの上限の振る舞いを自分で持たない。上限の 429 は入口の共通の試験が見る（K-421 と同じ扱い）",
     "test_get_me_usage_mfa_pending": "止めは全部の口で同じ 1 か所の入口（op.ts）。口ごとの止めは作った口の生成の試験 mfa_pending が見る（K-321）"
    }
+  },
+  "getMyTaskDay": {
+   "file": "apps/api/test/features/F7/task-day.test.ts",
+   "reason": "今日の分の答えは、担当・期限・開始日・持ち越し・会社の役・案の行で変わる。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_get_me_task_day_ok": "K2017-API-001",
+    "test_get_me_task_day_rejected_401": "K2017-API-012",
+    "test_get_me_task_day_rejected_403": "K2017-API-012",
+    "test_get_me_task_day_rejected_422": "K2017-API-007",
+    "test_get_me_task_day_session_unresolved": "K2017-API-013",
+    "test_get_me_task_day_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_me_task_day_shape": "K2017-API-001",
+    "test_get_me_task_day_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    }
+   },
+   "na": {
+    "test_get_me_task_day_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_me_task_day_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "commitMyTaskDay": {
+   "file": "apps/api/test/features/F7/task-day.test.ts",
+   "reason": "確定は、選んだチケットが使えるか・日・締めた後かで答えが変わり、DB の関数が計画・選んだ行・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_put_me_task_day_conflict": "K2017-API-007",
+    "test_put_me_task_day_conflict_2": "K2017-API-006",
+    "test_put_me_task_day_conflict_3": "K2017-API-010",
+    "test_put_me_task_day_ok": "K2017-API-003",
+    "test_put_me_task_day_rate_limited": "K2017-API-014",
+    "test_put_me_task_day_rejected_401": "K2017-API-012",
+    "test_put_me_task_day_rejected_403": "K2017-API-012",
+    "test_put_me_task_day_rejected_422": "K2017-API-005",
+    "test_put_me_task_day_session_unresolved": "K2017-API-013",
+    "test_put_me_task_day_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_me_task_day_shape": "K2017-API-003",
+    "test_put_me_task_day_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_me_task_day_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_put_me_task_day_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "closeMyTaskDay": {
+   "file": "apps/api/test/features/F7/task-day.test.ts",
+   "reason": "締めは、計画の状態・残りのチケットで答えが変わり、DB の関数が締めの時刻・振り分け・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_post_me_task_day_close_conflict": "K2017-API-010",
+    "test_post_me_task_day_close_conflict_2": "K2017-API-010",
+    "test_post_me_task_day_close_conflict_3": "K2017-API-010",
+    "test_post_me_task_day_close_ok": "K2017-API-009",
+    "test_post_me_task_day_close_rejected_401": "K2017-API-012",
+    "test_post_me_task_day_close_rejected_403": "K2017-API-012",
+    "test_post_me_task_day_close_rejected_422": "K2017-API-011",
+    "test_post_me_task_day_close_session_unresolved": "K2017-API-013",
+    "test_post_me_task_day_close_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_task_day_close_shape": "K2017-API-009",
+    "test_post_me_task_day_close_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_me_task_day_close_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_me_task_day_close_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_me_task_day_close_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "getMyTaskNotes": {
+   "file": "apps/api/test/features/F7/task-notes.test.ts",
+   "reason": "案の答えは、頼んだか・出来たか・PC がつながっているか・溜まった会話で変わる。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_get_me_task_day_notes_ok": "K2017-API-032",
+    "test_get_me_task_day_notes_rejected_401": "K2017-API-039",
+    "test_get_me_task_day_notes_rejected_403": "K2017-API-039",
+    "test_get_me_task_day_notes_rejected_422": "K2017-API-032",
+    "test_get_me_task_day_notes_session_unresolved": "K2017-API-039",
+    "test_get_me_task_day_notes_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_me_task_day_notes_shape": "K2017-API-032",
+    "test_get_me_task_day_notes_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    }
+   },
+   "na": {
+    "test_get_me_task_day_notes_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_me_task_day_notes_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "requestMyTaskNote": {
+   "file": "apps/api/test/features/F7/task-notes.test.ts",
+   "reason": "案を頼む口は、PC がつながっているか・日・作っている途中か・計画の状態で答えが変わり、DB の関数が案・仕事・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_post_me_task_day_notes_conflict": "K2017-API-034",
+    "test_post_me_task_day_notes_conflict_2": "K2017-API-034",
+    "test_post_me_task_day_notes_conflict_3": "K2017-API-034",
+    "test_post_me_task_day_notes_conflict_4": "K2017-API-034",
+    "test_post_me_task_day_notes_ok": "K2017-API-033",
+    "test_post_me_task_day_notes_ok_2": "K2017-API-033",
+    "test_post_me_task_day_notes_rate_limited": "K2017-API-039",
+    "test_post_me_task_day_notes_rejected_401": "K2017-API-039",
+    "test_post_me_task_day_notes_rejected_403": "K2017-API-039",
+    "test_post_me_task_day_notes_rejected_422": "K2017-API-034",
+    "test_post_me_task_day_notes_session_unresolved": "K2017-API-039",
+    "test_post_me_task_day_notes_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_task_day_notes_shape": "K2017-API-033",
+    "test_post_me_task_day_notes_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_me_task_day_notes_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_me_task_day_notes_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "reportTaskNote": {
+   "file": "apps/api/test/features/F7/task-note-report.test.ts",
+   "reason": "案を返す口は、その PC が取った動いている仕事か・案の種類・押し直されたかで答えが変わる。生成の試験の偽のセッションでは PC の印と仕事を作れない（K-2017）",
+   "covers": {
+    "test_post_bridge_jobs_id_task_note_not_found": "K2017-API-042",
+    "test_post_bridge_jobs_id_task_note_ok": "K2017-API-040",
+    "test_post_bridge_jobs_id_task_note_ok_2": "K2017-API-041",
+    "test_post_bridge_jobs_id_task_note_rejected_401": "K2017-API-042",
+    "test_post_bridge_jobs_id_task_note_rejected_403": "K2017-API-042",
+    "test_post_bridge_jobs_id_task_note_rejected_422": "K2017-API-041",
+    "test_post_bridge_jobs_id_task_note_rejected_422_2": "K2017-API-041",
+    "test_post_bridge_jobs_id_task_note_session_unresolved": "K2017-API-043",
+    "test_post_bridge_jobs_id_task_note_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_bridge_jobs_id_task_note_shape": "K2017-API-040",
+    "test_post_bridge_jobs_id_task_note_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_bridge_jobs_id_task_note_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "updateTalkDigestItem": {
+   "file": "apps/api/test/features/F7/task-notes.test.ts",
+   "reason": "まとめの 1 行は、本人の行か・行の種類と今の状態で答えが変わる。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_patch_me_talk_digest_items_id_conflict": "K2017-API-038",
+    "test_patch_me_talk_digest_items_id_not_found": "K2017-API-038",
+    "test_patch_me_talk_digest_items_id_ok": "K2017-API-038",
+    "test_patch_me_talk_digest_items_id_rejected_401": "K2017-API-039",
+    "test_patch_me_talk_digest_items_id_rejected_403": "K2017-API-039",
+    "test_patch_me_talk_digest_items_id_rejected_422": "K2017-API-038",
+    "test_patch_me_talk_digest_items_id_session_unresolved": "K2017-API-039",
+    "test_patch_me_talk_digest_items_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_patch_me_talk_digest_items_id_shape": "K2017-API-038",
+    "test_patch_me_talk_digest_items_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_patch_me_talk_digest_items_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_patch_me_talk_digest_items_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_patch_me_talk_digest_items_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "setTicketTaskMark": {
+   "file": "apps/api/test/features/F7/task-notes.test.ts",
+   "reason": "印は、チケットが見えるか・書けるか・目標が使えるかで答えが変わり、DB の関数が印と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_put_tickets_id_task_mark_conflict": "K2017-API-036",
+    "test_put_tickets_id_task_mark_not_found": "K2017-API-036",
+    "test_put_tickets_id_task_mark_ok": "K2017-API-036",
+    "test_put_tickets_id_task_mark_rejected_401": "K2017-API-039",
+    "test_put_tickets_id_task_mark_rejected_403": "K2017-API-036",
+    "test_put_tickets_id_task_mark_rejected_422": "K2017-API-036",
+    "test_put_tickets_id_task_mark_session_unresolved": "K2017-API-039",
+    "test_put_tickets_id_task_mark_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_tickets_id_task_mark_shape": "K2017-API-036",
+    "test_put_tickets_id_task_mark_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_tickets_id_task_mark_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_put_tickets_id_task_mark_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_put_tickets_id_task_mark_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "listMyTaskQueue": {
+   "file": "apps/api/test/features/F7/task-notes.test.ts",
+   "reason": "3 つの見え方の答えは、担当・グループ・保留の理由・承認・印の行で変わる。生成の試験の種では作れない（K-2017）",
+   "covers": {
+    "test_get_me_task_queue_ok": "K2017-API-037",
+    "test_get_me_task_queue_rejected_401": "K2017-API-039",
+    "test_get_me_task_queue_rejected_403": "K2017-API-039",
+    "test_get_me_task_queue_rejected_422": "K2017-API-037",
+    "test_get_me_task_queue_session_unresolved": "K2017-API-039",
+    "test_get_me_task_queue_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_me_task_queue_shape": "K2017-API-037",
+    "test_get_me_task_queue_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    }
+   },
+   "na": {
+    "test_get_me_task_queue_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_me_task_queue_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039）"
+   }
+  },
+  "listLedgerDefs": {
+   "file": "apps/api/test/features/F9/ledger-def.test.ts",
+   "reason": "読む口の答えは、台帳・段階・項目・権限・上限の表・AI の行で変わる。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_get_ledger_defs_ok": "K2018-API-001",
+    "test_get_ledger_defs_shape": "K2018-API-001",
+    "test_get_ledger_defs_rejected_401": "K2018-API-003",
+    "test_get_ledger_defs_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_ledger_defs_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_ledger_defs_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ledger_defs_rejected_403": "メンバーなら誰でも読める口（書けない人は meta.can_manage false で 200・K2018-API-002）。メンバーでない人の 403 は入口の共通の作り",
+    "test_get_ledger_defs_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_get_ledger_defs_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_get_ledger_defs_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "createLedgerDef": {
+   "file": "apps/api/test/features/F9/ledger-def.test.ts",
+   "reason": "足す口は、同じ名前・グループ・上限の表・権限で答えが変わり、DB の関数が行と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_post_ledger_defs_ok": "K2018-API-004",
+    "test_post_ledger_defs_shape": "K2018-API-004",
+    "test_post_ledger_defs_rejected_401": "K2018-API-013",
+    "test_post_ledger_defs_rejected_403": "K2018-API-013",
+    "test_post_ledger_defs_rejected_422": "K2018-API-006",
+    "test_post_ledger_defs_conflict": "K2018-API-007",
+    "test_post_ledger_defs_conflict_2": "K2018-API-008",
+    "test_post_ledger_defs_not_found": "K2018-API-005",
+    "test_post_ledger_defs_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ledger_defs_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_ledger_defs_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ledger_defs_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ledger_defs_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_post_ledger_defs_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "updateLedgerDef": {
+   "file": "apps/api/test/features/F9/ledger-def.test.ts",
+   "reason": "保存は、版・同じ名前・上限の表・権限・1 件の値で答えが変わり、DB の関数が段階・項目・値・頼み・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_patch_ledger_defs_id_ok": "K2018-API-009",
+    "test_patch_ledger_defs_id_shape": "K2018-API-009",
+    "test_patch_ledger_defs_id_rejected_401": "K2018-API-013",
+    "test_patch_ledger_defs_id_rejected_403": "K2018-API-013",
+    "test_patch_ledger_defs_id_rejected_422": "K2018-API-012",
+    "test_patch_ledger_defs_id_conflict": "K2018-API-011",
+    "test_patch_ledger_defs_id_conflict_2": "K2018-API-007",
+    "test_patch_ledger_defs_id_conflict_3": {
+     "file": "apps/api/test/features/F9/ledger-def-more.test.ts",
+     "mark": "K2018-API-018"
+    },
+    "test_patch_ledger_defs_id_not_found": "K2018-API-013",
+    "test_patch_ledger_defs_id_session_unresolved": "K2018-API-014",
+    "test_patch_ledger_defs_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_patch_ledger_defs_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_patch_ledger_defs_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_patch_ledger_defs_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_patch_ledger_defs_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "askLedgerDefManager": {
+   "file": "apps/api/test/features/F9/ledger-def-more.test.ts",
+   "reason": "頼む口は、書ける人の数・その日にもう頼んだかで答えが変わり、鈴の行を書く。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_post_ledger_defs_ask_ok": "K2018-API-021",
+    "test_post_ledger_defs_ask_shape": "K2018-API-021",
+    "test_post_ledger_defs_ask_rejected_401": "K2018-API-022",
+    "test_post_ledger_defs_ask_conflict": "K2018-API-022",
+    "test_post_ledger_defs_ask_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ledger_defs_ask_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_ledger_defs_ask_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ledger_defs_ask_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ledger_defs_ask_rejected_403": "権限の無い人が押す口（メンバーなら誰でも頼める・K2018-API-021）。メンバーでない人の 403 は入口の共通の作り",
+    "test_post_ledger_defs_ask_rejected_422": "体の欄を持たない口（{} だけを受ける）。知らない欄の 422 は入口の共通の作り（K-144）",
+    "test_post_ledger_defs_ask_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_post_ledger_defs_ask_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "listLedgerFills": {
+   "file": "apps/api/test/features/F9/ledger-def-more.test.ts",
+   "reason": "頼みの一覧は、保存で出来た頼みの行と頼んだ人で変わる。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_get_ledger_defs_fills_ok": "K2018-API-024",
+    "test_get_ledger_defs_fills_shape": "K2018-API-024",
+    "test_get_ledger_defs_fills_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_ledger_defs_fills_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_ledger_defs_fills_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ledger_defs_fills_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は読む口・足す口・保存・頼む口で見る（K2018-API-003・K2018-API-013・K2018-API-022）",
+    "test_get_ledger_defs_fills_rejected_403": "自分の AI への頼みだけを返す口（ほかの人には空の並び）。メンバーでない人の 403 は入口の共通の作り",
+    "test_get_ledger_defs_fills_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_get_ledger_defs_fills_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_get_ledger_defs_fills_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "reportLedgerFill": {
+   "file": "apps/api/test/features/F9/ledger-def-more.test.ts",
+   "reason": "届ける口は、頼みの行・頼んだ人・項目の種類・1 件の持ち主で答えが変わり、値と進みを 1 つの取引で書く。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_post_ledger_defs_fills_id_ok": "K2018-API-024",
+    "test_post_ledger_defs_fills_id_shape": "K2018-API-024",
+    "test_post_ledger_defs_fills_id_rejected_422": "K2018-API-025",
+    "test_post_ledger_defs_fills_id_conflict": "K2018-API-025",
+    "test_post_ledger_defs_fills_id_not_found": "K2018-API-025",
+    "test_post_ledger_defs_fills_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ledger_defs_fills_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_ledger_defs_fills_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ledger_defs_fills_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ledger_defs_fills_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は読む口・足す口・保存・頼む口で見る（K2018-API-003・K2018-API-013・K2018-API-022）",
+    "test_post_ledger_defs_fills_id_rejected_403": "ほかの人の頼みは 404 で断る（在る事を明かさない・K2018-API-025）。403 は返さない",
+    "test_post_ledger_defs_fills_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_post_ledger_defs_fills_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "listLedgerRecords": {
+   "file": "apps/api/test/features/V2/ledger-records-read.test.ts",
+   "reason": "一覧の答えは、台帳・段階・担当・権限・上限の表・案の行で変わる。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_get_records_not_found": "K2019-API-002",
+    "test_get_records_ok": "K2019-API-001",
+    "test_get_records_rejected_422": "K2019-API-003",
+    "test_get_records_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_records_shape": "K2019-API-001",
+    "test_get_records_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_records_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_records_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_records_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_get_records_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
+    "test_get_records_rejected_403": "メンバーなら誰でも呼べる口（閲覧のみ・依頼する人は 200 で 0 件・K2019-API-002）。メンバーでない人の 403 は入口の共通の作り"
+   }
+  },
+  "getLedgerRecord": {
+   "file": "apps/api/test/features/V2/ledger-records-read.test.ts",
+   "reason": "1 件の答えは、担当・権限・渡す先・証跡・案の行で変わる。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_get_records_id_not_found": "K2019-API-007",
+    "test_get_records_id_ok": "K2019-API-006",
+    "test_get_records_id_rejected_401": "K2019-API-007",
+    "test_get_records_id_rejected_422": "K2019-API-007",
+    "test_get_records_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_records_id_shape": "K2019-API-006",
+    "test_get_records_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_records_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_records_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_records_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_get_records_id_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない"
+   }
+  },
+  "createLedgerRecord": {
+   "file": "apps/api/test/features/V2/ledger-records-write.test.ts",
+   "reason": "足す口は、台帳の形・段階・権限で答えが変わり、DB の関数が番号を振って 1 件と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_post_records_conflict": "K2019-API-011",
+    "test_post_records_not_found": "K2019-API-011",
+    "test_post_records_ok": "K2019-API-008",
+    "test_post_records_rate_limited": "K2019-API-025",
+    "test_post_records_rejected_403": "K2019-API-011",
+    "test_post_records_rejected_422": "K2019-API-009",
+    "test_post_records_session_unresolved": "K2019-API-024",
+    "test_post_records_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_records_shape": "K2019-API-008",
+    "test_post_records_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_records_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_records_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_records_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）"
+   }
+  },
+  "updateLedgerRecord": {
+   "file": "apps/api/test/features/V2/ledger-records-write.test.ts",
+   "reason": "直す口は、版・担当・台帳の形で答えが変わり、1 件と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_patch_records_id_conflict": "K2019-API-014",
+    "test_patch_records_id_not_found": "K2019-API-015",
+    "test_patch_records_id_ok": "K2019-API-013",
+    "test_patch_records_id_rejected_422": "K2019-API-014",
+    "test_patch_records_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_patch_records_id_shape": "K2019-API-013",
+    "test_patch_records_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_patch_records_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_patch_records_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_patch_records_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_patch_records_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_patch_records_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
+    "test_patch_records_id_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない"
+   }
+  },
+  "moveLedgerRecordStage": {
+   "file": "apps/api/test/features/V2/ledger-records-move.test.ts",
+   "reason": "動かす口は、版・段階・配るものの行で答えが変わり、1 件・配るチケット・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_post_records_id_stage_conflict": "K2019-API-017",
+    "test_post_records_id_stage_conflict_2": "K2019-API-017",
+    "test_post_records_id_stage_not_found": "K2019-API-017",
+    "test_post_records_id_stage_ok": "K2019-API-016",
+    "test_post_records_id_stage_rejected_401": "K2019-API-017",
+    "test_post_records_id_stage_rejected_422": "K2019-API-017",
+    "test_post_records_id_stage_session_unresolved": "K2019-API-029",
+    "test_post_records_id_stage_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_records_id_stage_shape": "K2019-API-016",
+    "test_post_records_id_stage_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_records_id_stage_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_records_id_stage_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_records_id_stage_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_post_records_id_stage_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない"
+   }
+  },
+  "deleteLedgerRecord": {
+   "file": "apps/api/test/features/V2/ledger-records-write.test.ts",
+   "reason": "消す口は、担当・権限で答えが変わり、1 件と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_delete_records_id_not_found": "K2019-API-020",
+    "test_delete_records_id_ok": "K2019-API-019",
+    "test_delete_records_id_rejected_403": "K2019-API-020",
+    "test_delete_records_id_rejected_422": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-20195"
+    },
+    "test_delete_records_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_delete_records_id_shape": "K2019-API-019",
+    "test_delete_records_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_delete_records_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_delete_records_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_delete_records_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_delete_records_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）"
+   }
+  },
+  "importLedgerRecords": {
+   "file": "apps/api/test/features/V2/ledger-records-move.test.ts",
+   "reason": "取り込む口は、台帳の形・段階・上限の表・下書きの行で答えが変わり、行の数だけの 1 件と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_post_records_import_conflict": "K2019-API-023",
+    "test_post_records_import_conflict_2": {
+     "file": "apps/api/test/features/V2/ledger-records-ai.test.ts",
+     "mark": "K2019-API-040"
+    },
+    "test_post_records_import_not_found": "K2019-API-023",
+    "test_post_records_import_ok": "K2019-API-021",
+    "test_post_records_import_rejected_403": "K2019-API-023",
+    "test_post_records_import_rejected_422": "K2019-API-022",
+    "test_post_records_import_session_unresolved": "K2019-API-023",
+    "test_post_records_import_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_records_import_shape": "K2019-API-021",
+    "test_post_records_import_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_records_import_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_records_import_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_records_import_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_post_records_import_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）"
+   }
+  },
+  "requestLedgerImportDraft": {
+   "file": "apps/api/test/features/V2/ledger-records-ai.test.ts",
+   "reason": "下書きを頼む口は、PC のつながり・作っている途中の仕事・上限の表で答えが変わり、仕事の行と PC の仕事を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_post_record_import_drafts_conflict": "K2019-API-033",
+    "test_post_record_import_drafts_conflict_2": "K2019-API-034",
+    "test_post_record_import_drafts_conflict_3": "K2019-API-034",
+    "test_post_record_import_drafts_not_found": "K2019-API-033",
+    "test_post_record_import_drafts_ok": "K2019-API-031",
+    "test_post_record_import_drafts_rate_limited": {
+     "file": "apps/api/test/features/V2/ledger-records-links.test.ts",
+     "mark": "K2019-API-062"
+    },
+    "test_post_record_import_drafts_rejected_403": "K2019-API-033",
+    "test_post_record_import_drafts_rejected_422": "K2019-API-032",
+    "test_post_record_import_drafts_session_unresolved": "K2019-API-047",
+    "test_post_record_import_drafts_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_record_import_drafts_shape": "K2019-API-031",
+    "test_post_record_import_drafts_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_record_import_drafts_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_record_import_drafts_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_record_import_drafts_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）"
+   }
+  },
+  "getLedgerImportDraft": {
+   "file": "apps/api/test/features/V2/ledger-records-ai.test.ts",
+   "reason": "下書きの答えは、頼んだ人・仕事の行・PC が返した答えで変わる。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_get_record_import_drafts_id_not_found": "K2019-API-039",
+    "test_get_record_import_drafts_id_ok": "K2019-API-035",
+    "test_get_record_import_drafts_id_rejected_422": "K2019-API-039",
+    "test_get_record_import_drafts_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_record_import_drafts_id_shape": "K2019-API-035",
+    "test_get_record_import_drafts_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_record_import_drafts_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_record_import_drafts_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_record_import_drafts_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_get_record_import_drafts_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
+    "test_get_record_import_drafts_id_rejected_403": "ほかの人の下書きは 404 で断る（在る事を明かさない・K2019-API-039）。403 は返さない"
+   }
+  },
+  "requestLedgerAdvice": {
+   "file": "apps/api/test/features/V2/ledger-records-ai.test.ts",
+   "reason": "案を頼む口は、止まっている件・PC のつながり・未決の案で答えが変わり、仕事の行と PC の仕事を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_post_record_advice_conflict": "K2019-API-042",
+    "test_post_record_advice_conflict_2": "K2019-API-042",
+    "test_post_record_advice_conflict_3": "K2019-API-042",
+    "test_post_record_advice_not_found": "K2019-API-042",
+    "test_post_record_advice_ok": "K2019-API-041",
+    "test_post_record_advice_rejected_403": "K2019-API-042",
+    "test_post_record_advice_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_record_advice_shape": "K2019-API-041",
+    "test_post_record_advice_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_record_advice_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_record_advice_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_record_advice_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_record_advice_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_post_record_advice_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
+    "test_post_record_advice_rejected_422": "体の欄は ledger_id だけ。形で断る 422（uuid でない・知らない欄）は入口の共通の作り（K-144）。同じ前処理の下書きを頼む口で見る（K2019-API-032）"
+   }
+  },
+  "resolveLedgerAdvice": {
+   "file": "apps/api/test/features/V2/ledger-records-ai.test.ts",
+   "reason": "片付ける口は、案の行・権限で答えが変わり、チケット・付ける行・案の行・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_post_record_advice_id_resolve_conflict": "K2019-API-045",
+    "test_post_record_advice_id_resolve_not_found": "K2019-API-045",
+    "test_post_record_advice_id_resolve_ok": "K2019-API-044",
+    "test_post_record_advice_id_resolve_rejected_403": "K2019-API-045",
+    "test_post_record_advice_id_resolve_rejected_422": "K2019-API-045",
+    "test_post_record_advice_id_resolve_session_unresolved": "K2019-API-047",
+    "test_post_record_advice_id_resolve_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_record_advice_id_resolve_shape": "K2019-API-044",
+    "test_post_record_advice_id_resolve_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_record_advice_id_resolve_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_record_advice_id_resolve_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_record_advice_id_resolve_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_post_record_advice_id_resolve_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）"
+   }
+  },
+  "linkLedgerRecordTicket": {
+   "file": "apps/api/test/features/V2/ledger-records-links.test.ts",
+   "reason": "付ける口は、1 件の担当・チケットの見える範囲で答えが変わり、付ける行と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_post_records_id_tickets_conflict": "K2019-API-051",
+    "test_post_records_id_tickets_not_found": "K2019-API-053",
+    "test_post_records_id_tickets_ok": "K2019-API-050",
+    "test_post_records_id_tickets_rejected_422": "K2019-API-051",
+    "test_post_records_id_tickets_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_records_id_tickets_shape": "K2019-API-050",
+    "test_post_records_id_tickets_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_records_id_tickets_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_records_id_tickets_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_records_id_tickets_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_records_id_tickets_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_post_records_id_tickets_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
+    "test_post_records_id_tickets_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない"
+   }
+  },
+  "unlinkLedgerRecordTicket": {
+   "file": "apps/api/test/features/V2/ledger-records-links.test.ts",
+   "reason": "外す口は、1 件の担当・付ける行で答えが変わり、付ける行と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_delete_records_id_tickets_ticket_id_not_found": "K2019-API-052",
+    "test_delete_records_id_tickets_ticket_id_ok": "K2019-API-052",
+    "test_delete_records_id_tickets_ticket_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_delete_records_id_tickets_ticket_id_shape": "K2019-API-052",
+    "test_delete_records_id_tickets_ticket_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_delete_records_id_tickets_ticket_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_delete_records_id_tickets_ticket_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_delete_records_id_tickets_ticket_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_delete_records_id_tickets_ticket_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
+    "test_delete_records_id_tickets_ticket_id_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない",
+    "test_delete_records_id_tickets_ticket_id_rejected_422": "体を受けない口。道の値が uuid でない時の 422 は入口の共通の作り（K-144）。同じ道の :id の確かめは K144-API-20192〜20195 が見る"
+   }
+  },
+  "setLedgerRecordShares": {
+   "file": "apps/api/test/features/V2/ledger-records-links.test.ts",
+   "reason": "渡す口は、権限・取引先のグループ・台帳の項目で答えが変わり、渡す行と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_put_records_id_shares_not_found": "K2019-API-055",
+    "test_put_records_id_shares_ok": "K2019-API-054",
+    "test_put_records_id_shares_rejected_403": "K2019-API-055",
+    "test_put_records_id_shares_rejected_422": "K2019-API-055",
+    "test_put_records_id_shares_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_records_id_shares_shape": "K2019-API-054",
+    "test_put_records_id_shares_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_records_id_shares_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_records_id_shares_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_records_id_shares_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_put_records_id_shares_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_put_records_id_shares_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）"
+   }
+  },
+  "setLedgerStageDispatch": {
+   "file": "apps/api/test/features/V2/ledger-records-links.test.ts",
+   "reason": "配るものを決める口は、台帳の形を変える権限・担当にできる人で答えが変わり、段階の rules と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_put_record_stages_id_dispatch_not_found": "K2019-API-059",
+    "test_put_record_stages_id_dispatch_ok": "K2019-API-058",
+    "test_put_record_stages_id_dispatch_rejected_403": "K2019-API-059",
+    "test_put_record_stages_id_dispatch_rejected_422": "K2019-API-059",
+    "test_put_record_stages_id_dispatch_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_record_stages_id_dispatch_shape": "K2019-API-058",
+    "test_put_record_stages_id_dispatch_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_record_stages_id_dispatch_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_record_stages_id_dispatch_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_record_stages_id_dispatch_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_put_record_stages_id_dispatch_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_put_record_stages_id_dispatch_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）"
+   }
+  },
+  "submitLedgerAiResult": {
+   "file": "apps/api/test/features/V2/ledger-records-ai.test.ts",
+   "reason": "結果の口は、PC が取った仕事の行・仕事の種類・答えの形で変わり、仕事の結末・下書きか案・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2019）",
+   "covers": {
+    "test_post_bridge_jobs_id_ledger_result_not_found": "K2019-API-037",
+    "test_post_bridge_jobs_id_ledger_result_ok": "K2019-API-035",
+    "test_post_bridge_jobs_id_ledger_result_rejected_401": "K2019-API-037",
+    "test_post_bridge_jobs_id_ledger_result_rejected_422": "K2019-API-036",
+    "test_post_bridge_jobs_id_ledger_result_rejected_422_2": "K2019-API-036",
+    "test_post_bridge_jobs_id_ledger_result_session_unresolved": "K2019-API-047",
+    "test_post_bridge_jobs_id_ledger_result_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_bridge_jobs_id_ledger_result_shape": "K2019-API-035",
+    "test_post_bridge_jobs_id_ledger_result_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_bridge_jobs_id_ledger_result_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
+    "test_post_bridge_jobs_id_ledger_result_rejected_403": "PC の印でない人（人のセッション）は 401 で断る（K2019-API-037）。403 は返さない"
+   }
+  },
+  "listMySkills": {
+   "file": "apps/api/test/features/F5/member-skills.test.ts",
+   "reason": "読む口の答えは、配り・版・預けたログイン情報・役で変わる。生成の試験の種では作れない（K-2021）",
+   "covers": {
+    "test_get_me_skills_ok": "K2021-API-001",
+    "test_get_me_skills_rejected_401": "K2021-API-011",
+    "test_get_me_skills_rejected_403": "K2021-API-011",
+    "test_get_me_skills_terms_pending": "K2021-API-026",
+    "test_get_me_skills_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_me_skills_shape": "K2021-API-001",
+    "test_get_me_skills_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_me_skills_rejected_422": "体を受けない読む口。問い合わせの形の確かめは入口の共通の作り（K-144）",
+    "test_get_me_skills_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2018・K-2024 と同じ扱い）",
+    "test_get_me_skills_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "updateMySkill": {
+   "file": "apps/api/test/features/F5/member-skills.test.ts",
+   "reason": "切り替えは、配り・全員に使わせない・ログイン情報で答えが変わり、DB の関数が値と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2021）",
+   "covers": {
+    "test_patch_me_skills_id_ok": "K2021-API-006",
+    "test_patch_me_skills_id_rejected_401": "K2021-API-011",
+    "test_patch_me_skills_id_rejected_403": "K2021-API-011",
+    "test_patch_me_skills_id_not_found": "K2021-API-010",
+    "test_patch_me_skills_id_rejected_422": "K2021-API-012",
+    "test_patch_me_skills_id_conflict": "K2021-API-008",
+    "test_patch_me_skills_id_conflict_2": "K2021-API-009",
+    "test_patch_me_skills_id_session_unresolved": "K2021-API-021",
+    "test_patch_me_skills_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_patch_me_skills_id_rate_limited": "K2021-API-020",
+    "test_patch_me_skills_id_terms_pending": "K2021-API-026",
+    "test_patch_me_skills_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_patch_me_skills_id_shape": "K2021-API-006",
+    "test_patch_me_skills_id_conflict_3": {
+     "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+     "mark": "K2032-API-007"
+    }
+   },
+   "na": {
+    "test_patch_me_skills_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "updateWorkspaceSkill": {
+   "file": "apps/api/test/features/F5/member-skills.test.ts",
+   "reason": "全員の切り替えは今の役と配りで答えが変わり、DB の関数が配りの行と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2021）",
+   "covers": {
+    "test_patch_workspace_skills_id_ok": "K2021-API-013",
+    "test_patch_workspace_skills_id_rejected_401": "K2021-API-014",
+    "test_patch_workspace_skills_id_rejected_403": "K2021-API-014",
+    "test_patch_workspace_skills_id_not_found": "K2021-API-014",
+    "test_patch_workspace_skills_id_rejected_422": "K2021-API-015",
+    "test_patch_workspace_skills_id_session_unresolved": "K2021-API-021",
+    "test_patch_workspace_skills_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_patch_workspace_skills_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_patch_workspace_skills_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_patch_workspace_skills_id_shape": "K2021-API-013"
+   },
+   "na": {
+    "test_patch_workspace_skills_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2018・K-2024 と同じ扱い）",
+    "test_patch_workspace_skills_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "listMySkillRuns": {
+   "file": "apps/api/test/features/F5/member-skill-runs.test.ts",
+   "reason": "使った記録は、本人・配り・見えるチケットで変わる。生成の試験の種では作れない（K-2021）",
+   "covers": {
+    "test_get_me_skills_id_runs_ok": "K2021-API-034",
+    "test_get_me_skills_id_runs_rejected_401": "K2021-API-033",
+    "test_get_me_skills_id_runs_rejected_403": "K2021-API-033",
+    "test_get_me_skills_id_runs_not_found": "K2021-API-035",
+    "test_get_me_skills_id_runs_rejected_422": "K2021-API-037",
+    "test_get_me_skills_id_runs_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_me_skills_id_runs_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_me_skills_id_runs_shape": "K2021-API-034",
+    "test_get_me_skills_id_runs_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_me_skills_id_runs_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2018・K-2024 と同じ扱い）",
+    "test_get_me_skills_id_runs_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "recordMySkillRun": {
+   "file": "apps/api/test/features/F5/member-skill-runs.test.ts",
+   "reason": "残す口は、使うにしたか・全員に使わせない・ログイン情報・見えるチケットで答えが変わり、DB の関数が記録と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2021）",
+   "covers": {
+    "test_post_me_skills_id_runs_ok": "K2021-API-029",
+    "test_post_me_skills_id_runs_rejected_401": "K2021-API-033",
+    "test_post_me_skills_id_runs_rejected_403": "K2021-API-033",
+    "test_post_me_skills_id_runs_not_found": "K2021-API-031",
+    "test_post_me_skills_id_runs_conflict": "K2021-API-030",
+    "test_post_me_skills_id_runs_rejected_422": "K2021-API-032",
+    "test_post_me_skills_id_runs_conflict_2": "K2021-API-030",
+    "test_post_me_skills_id_runs_conflict_3": "K2021-API-030",
+    "test_post_me_skills_id_runs_session_unresolved": "K2021-API-038",
+    "test_post_me_skills_id_runs_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_me_skills_id_runs_rate_limited": "K2021-API-040",
+    "test_post_me_skills_id_runs_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_me_skills_id_runs_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_skills_id_runs_shape": "K2021-API-029",
+    "test_post_me_skills_id_runs_conflict_4": {
+     "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+     "mark": "K2032-API-007"
+    }
+   },
+   "na": {
+    "test_post_me_skills_id_runs_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "listOpsSkills": {
+   "file": "apps/api/test/features/F5/member-skills-ops.test.ts",
+   "reason": "運営の一覧は、配るもの・版・配りの行で変わる。生成の試験の種では作れない（K-2021）",
+   "covers": {
+    "test_get_ops_skills_ok": "K2021-OPS-001",
+    "test_get_ops_skills_rejected_401": "K2021-OPS-005",
+    "test_get_ops_skills_rejected_403": "K2021-OPS-005",
+    "test_get_ops_skills_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_ops_skills_shape": "K2021-OPS-001",
+    "test_get_ops_skills_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ops_skills_rejected_422": "体を受けない読む口。問い合わせの形の確かめは入口の共通の作り（K-144）",
+    "test_get_ops_skills_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2018・K-2024 と同じ扱い）",
+    "test_get_ops_skills_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_skills_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "createOpsSkill": {
+   "file": "apps/api/test/features/F5/member-skills-ops.test.ts",
+   "reason": "作る口は、同じ鍵・本人確認の取り直しで答えが変わり、DB の関数が配るもの・版・運営の記録を 1 つの取引で書く。生成の試験の種では作れない（K-2021）",
+   "covers": {
+    "test_post_ops_skills_ok": "K2021-OPS-001",
+    "test_post_ops_skills_rejected_401": "K2021-OPS-005",
+    "test_post_ops_skills_rejected_403": "K2021-OPS-005",
+    "test_post_ops_skills_conflict": "K2021-OPS-004",
+    "test_post_ops_skills_rejected_422": "K2021-OPS-003",
+    "test_post_ops_skills_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_skills_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ops_skills_shape": "K2021-OPS-001",
+    "test_post_ops_skills_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_skills_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2018・K-2024 と同じ扱い）",
+    "test_post_ops_skills_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_skills_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "releaseOpsSkill": {
+   "file": "apps/api/test/features/F5/member-skills-ops.test.ts",
+   "reason": "版を出す口は、今の版の中身で答えが変わり、DB の関数が版と運営の記録を 1 つの取引で書く。生成の試験の種では作れない（K-2021）",
+   "covers": {
+    "test_post_ops_skills_id_versions_ok": "K2021-OPS-006",
+    "test_post_ops_skills_id_versions_rejected_401": "K2021-OPS-005",
+    "test_post_ops_skills_id_versions_rejected_403": "K2021-OPS-005",
+    "test_post_ops_skills_id_versions_not_found": "K2021-OPS-007",
+    "test_post_ops_skills_id_versions_conflict": "K2021-OPS-006",
+    "test_post_ops_skills_id_versions_rejected_422": "K2021-OPS-007",
+    "test_post_ops_skills_id_versions_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_skills_id_versions_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ops_skills_id_versions_shape": "K2021-OPS-006",
+    "test_post_ops_skills_id_versions_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_skills_id_versions_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2018・K-2024 と同じ扱い）",
+    "test_post_ops_skills_id_versions_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_skills_id_versions_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "dealOpsSkill": {
+   "file": "apps/api/test/features/F5/member-skills-ops.test.ts",
+   "reason": "配る口は、プランと会社の契約で答えが変わり、DB の関数が配りの行と運営の記録を 1 つの取引で書く。生成の試験の種では作れない（K-2021）",
+   "covers": {
+    "test_put_ops_skills_id_plans_ok": "K2021-OPS-008",
+    "test_put_ops_skills_id_plans_rejected_401": "K2021-OPS-005",
+    "test_put_ops_skills_id_plans_rejected_403": "K2021-OPS-005",
+    "test_put_ops_skills_id_plans_not_found": "K2021-OPS-007",
+    "test_put_ops_skills_id_plans_rejected_422": "K2021-OPS-012",
+    "test_put_ops_skills_id_plans_session_unresolved": "K2021-OPS-012",
+    "test_put_ops_skills_id_plans_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_skills_id_plans_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_ops_skills_id_plans_shape": "K2021-OPS-008"
+   },
+   "na": {
+    "test_put_ops_skills_id_plans_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2018・K-2024 と同じ扱い）",
+    "test_put_ops_skills_id_plans_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_skills_id_plans_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "getTicketRepeat": {
+   "file": "apps/api/test/features/F4/ticket-repeat.test.ts",
+   "reason": "読む口の答えは、決まり・回・使うスキル・役で変わり、読む前に回を作る。生成の試験の種では作れない（K-2022）",
+   "covers": {
+    "test_get_tickets_id_repeat_ok": "K2022-API-001",
+    "test_get_tickets_id_repeat_rejected_401": "K2022-API-005",
+    "test_get_tickets_id_repeat_rejected_403": "K2022-API-005",
+    "test_get_tickets_id_repeat_not_found": "K2022-API-005",
+    "test_get_tickets_id_repeat_rejected_422": "K2022-API-004",
+    "test_get_tickets_id_repeat_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_tickets_id_repeat_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_tickets_id_repeat_shape": "K2022-API-001",
+    "test_get_tickets_id_repeat_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_tickets_id_repeat_rate_limited": "1 分の上限は入口の共通の作り（K-144）。決める口の K2022-API-011 が同じ作りを見る",
+    "test_get_tickets_id_repeat_upstream_failed": "読む口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2022-API-010 が見る",
+    "test_get_tickets_id_repeat_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "listTicketRepeats": {
+   "file": "apps/api/test/features/F4/ticket-repeat.test.ts",
+   "reason": "一覧の答えは、見えるチケットの決まりと順で変わる。生成の試験の種では作れない（K-2022）",
+   "covers": {
+    "test_get_ticket_repeats_ok": "K2022-API-012",
+    "test_get_ticket_repeats_rejected_401": "K2022-API-005",
+    "test_get_ticket_repeats_rejected_403": "K2022-API-005",
+    "test_get_ticket_repeats_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_ticket_repeats_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_ticket_repeats_shape": "K2022-API-012",
+    "test_get_ticket_repeats_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ticket_repeats_rejected_422": "体も問い合わせも受けない読む口（契約に問い合わせの名前が無い）",
+    "test_get_ticket_repeats_rate_limited": "1 分の上限は入口の共通の作り（K-144）。決める口の K2022-API-011 が同じ作りを見る",
+    "test_get_ticket_repeats_upstream_failed": "読む口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2022-API-010 が見る",
+    "test_get_ticket_repeats_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "setTicketRepeat": {
+   "file": "apps/api/test/features/F4/ticket-repeat.test.ts",
+   "reason": "決める口は、版・完了・動いた回のチケット・役で答えが変わり、DB の関数が決まりと証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2022）",
+   "covers": {
+    "test_put_tickets_id_repeat_ok": "K2022-API-002",
+    "test_put_tickets_id_repeat_rejected_401": "K2022-API-005",
+    "test_put_tickets_id_repeat_rejected_403": "K2022-API-005",
+    "test_put_tickets_id_repeat_not_found": "K2022-API-005",
+    "test_put_tickets_id_repeat_rejected_422": "K2022-API-004",
+    "test_put_tickets_id_repeat_conflict": "K2022-API-006",
+    "test_put_tickets_id_repeat_conflict_2": "K2022-API-007",
+    "test_put_tickets_id_repeat_conflict_3": "K2022-API-009",
+    "test_put_tickets_id_repeat_session_unresolved": "K2022-API-010",
+    "test_put_tickets_id_repeat_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_tickets_id_repeat_rate_limited": "K2022-API-011",
+    "test_put_tickets_id_repeat_upstream_failed": "K2022-API-010",
+    "test_put_tickets_id_repeat_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_tickets_id_repeat_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_tickets_id_repeat_shape": "K2022-API-002"
+   },
+   "na": {
+    "test_put_tickets_id_repeat_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "pauseTicketRepeat": {
+   "file": "apps/api/test/features/F4/ticket-repeat.test.ts",
+   "reason": "止める口は、版・完了・動いた回のチケット・役で答えが変わり、DB の関数が決まりと証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2022）",
+   "covers": {
+    "test_post_tickets_id_repeat_pause_ok": "K2022-API-008",
+    "test_post_tickets_id_repeat_pause_rejected_401": "K2022-API-005",
+    "test_post_tickets_id_repeat_pause_rejected_403": "K2022-API-005",
+    "test_post_tickets_id_repeat_pause_not_found": "K2022-API-005",
+    "test_post_tickets_id_repeat_pause_conflict": "K2022-API-007",
+    "test_post_tickets_id_repeat_pause_rejected_422": "K2022-API-004",
+    "test_post_tickets_id_repeat_pause_conflict_2": "K2022-API-008",
+    "test_post_tickets_id_repeat_pause_session_unresolved": "K2022-API-010",
+    "test_post_tickets_id_repeat_pause_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_tickets_id_repeat_pause_upstream_failed": "K2022-API-010",
+    "test_post_tickets_id_repeat_pause_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_tickets_id_repeat_pause_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_tickets_id_repeat_pause_shape": "K2022-API-008"
+   },
+   "na": {
+    "test_post_tickets_id_repeat_pause_rate_limited": "1 分の上限は入口の共通の作り（K-144）。決める口の K2022-API-011 が同じ作りを見る",
+    "test_post_tickets_id_repeat_pause_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "setTicketSkill": {
+   "file": "apps/api/test/features/F4/ticket-repeat-skill.test.ts",
+   "reason": "使うスキルの口は、配り・管理者の切り替え・完了・役で答えが変わり、DB の関数が行と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2022）",
+   "covers": {
+    "test_put_tickets_id_skill_ok": "K2022-API-016",
+    "test_put_tickets_id_skill_rejected_401": "K2022-API-015",
+    "test_put_tickets_id_skill_rejected_403": "K2022-API-015",
+    "test_put_tickets_id_skill_not_found": "K2022-API-017",
+    "test_put_tickets_id_skill_rejected_422": "K2022-API-017",
+    "test_put_tickets_id_skill_conflict": "K2022-API-017",
+    "test_put_tickets_id_skill_conflict_2": "K2022-API-017",
+    "test_put_tickets_id_skill_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_tickets_id_skill_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_tickets_id_skill_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_tickets_id_skill_shape": "K2022-API-016",
+    "test_put_tickets_id_skill_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_tickets_id_skill_rate_limited": "1 分の上限は入口の共通の作り（K-144）。決める口の K2022-API-011 が同じ作りを見る",
+    "test_put_tickets_id_skill_upstream_failed": "同上（K2022-API-010 が同じ作りを見る）",
+    "test_put_tickets_id_skill_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "getLlmRoutes": {
+   "file": "apps/api/test/features/F10/llm-routes.test.ts",
+   "reason": "読む口の答えは、保存した行・台帳の行・運営の許可・今月の使用量・プランの上限・キーの行で変わる。生成の試験の種では作れない（K-2024）",
+   "covers": {
+    "test_get_llm_routes_ok": "K2024-API-001",
+    "test_get_llm_routes_shape": "K2024-API-001",
+    "test_get_llm_routes_rejected_401": "K2024-API-007",
+    "test_get_llm_routes_rejected_403": "K2024-API-007",
+    "test_get_llm_routes_session_unresolved": "K2024-API-012",
+    "test_get_llm_routes_rate_limited": "K2024-API-013",
+    "test_get_llm_routes_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_llm_routes_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_llm_routes_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_get_llm_routes_upstream_failed": "外を呼ばない（提供者を呼ぶのは預ける口だけ・その断りは K2024-KEY-004）",
+    "test_get_llm_routes_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "updateLlmRoutes": {
+   "file": "apps/api/test/features/F10/llm-routes.test.ts",
+   "reason": "保存は、台帳の行・運営の許可・今の値と同じかで答えが変わり、DB の関数が行と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2024）",
+   "covers": {
+    "test_put_llm_routes_ok": "K2024-API-008",
+    "test_put_llm_routes_shape": "K2024-API-008",
+    "test_put_llm_routes_rejected_401": "K2024-API-007",
+    "test_put_llm_routes_rejected_403": "K2024-API-007",
+    "test_put_llm_routes_rejected_422": "K2024-API-006",
+    "test_put_llm_routes_conflict": "K2024-API-005",
+    "test_put_llm_routes_session_unresolved": "K2024-API-012",
+    "test_put_llm_routes_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_llm_routes_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_llm_routes_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_llm_routes_rate_limited": "1 分の上限は入口の共通の作り（K-144）。この葉は読む口で見る（K2024-API-013）",
+    "test_put_llm_routes_upstream_failed": "外を呼ばない（提供者を呼ぶのは預ける口だけ・その断りは K2024-KEY-004）",
+    "test_put_llm_routes_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "ackLlmOverage": {
+   "file": "apps/api/test/features/F10/llm-routes.test.ts",
+   "reason": "片づけは、今月の量と上限・もう片づけたかで答えが変わる。生成の試験の種では作れない（K-2024）",
+   "covers": {
+    "test_post_llm_routes_overage_ack_ok": "K2024-API-011",
+    "test_post_llm_routes_overage_ack_shape": "K2024-API-011",
+    "test_post_llm_routes_overage_ack_rejected_401": "K2024-API-007",
+    "test_post_llm_routes_overage_ack_rejected_403": "K2024-API-007",
+    "test_post_llm_routes_overage_ack_conflict": "K2024-API-011",
+    "test_post_llm_routes_overage_ack_session_unresolved": "K2024-API-012",
+    "test_post_llm_routes_overage_ack_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_llm_routes_overage_ack_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_llm_routes_overage_ack_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_llm_routes_overage_ack_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_post_llm_routes_overage_ack_rate_limited": "1 分の上限は入口の共通の作り（K-144）。この葉は読む口で見る（K2024-API-013）",
+    "test_post_llm_routes_overage_ack_upstream_failed": "外を呼ばない（提供者を呼ぶのは預ける口だけ・その断りは K2024-KEY-004）",
+    "test_post_llm_routes_overage_ack_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "putLlmKey": {
+   "file": "apps/api/test/features/F10/llm-keys.test.ts",
+   "reason": "預ける口は、提供者の確かめ・金庫・台帳の行・前のキーで答えが変わる。生成の試験の種（偽の確かめと金庫が無い）では作れない（K-2024）",
+   "covers": {
+    "test_put_llm_routes_keys_provider_ok": "K2024-KEY-001",
+    "test_put_llm_routes_keys_provider_shape": "K2024-KEY-001",
+    "test_put_llm_routes_keys_provider_rejected_401": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_put_llm_routes_keys_provider_rejected_403": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_put_llm_routes_keys_provider_rejected_422": "K2024-KEY-003",
+    "test_put_llm_routes_keys_provider_not_found": "K2024-KEY-003",
+    "test_put_llm_routes_keys_provider_upstream_failed": "K2024-KEY-004",
+    "test_put_llm_routes_keys_provider_session_unresolved": "K2024-KEY-005",
+    "test_put_llm_routes_keys_provider_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_llm_routes_keys_provider_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_llm_routes_keys_provider_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_llm_routes_keys_provider_rate_limited": "1 分の上限は入口の共通の作り（K-144）。この葉は読む口で見る（K2024-API-013）",
+    "test_put_llm_routes_keys_provider_upstream_failed_2": "外の完了信号を待つ口ではない。提供者に確かめられない時の 502 は K2024-KEY-004 が見る",
+    "test_put_llm_routes_keys_provider_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "revokeLlmKey": {
+   "file": "apps/api/test/features/F10/llm-keys.test.ts",
+   "reason": "失効は、生きたキーの行と金庫の物で答えが変わる。生成の試験の種では作れない（K-2024）",
+   "covers": {
+    "test_delete_llm_routes_keys_provider_ok": "K2024-KEY-008",
+    "test_delete_llm_routes_keys_provider_shape": "K2024-KEY-008",
+    "test_delete_llm_routes_keys_provider_rejected_401": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_delete_llm_routes_keys_provider_rejected_403": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_delete_llm_routes_keys_provider_not_found": "K2024-KEY-003",
+    "test_delete_llm_routes_keys_provider_session_unresolved": "K2024-KEY-008",
+    "test_delete_llm_routes_keys_provider_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_delete_llm_routes_keys_provider_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_delete_llm_routes_keys_provider_rate_limited": "1 分の上限は入口の共通の作り（K-144）。この葉は読む口で見る（K2024-API-013）",
+    "test_delete_llm_routes_keys_provider_upstream_failed": "外を呼ばない（提供者を呼ぶのは預ける口だけ・その断りは K2024-KEY-004）",
+    "test_delete_llm_routes_keys_provider_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "ackLlmKeyAlert": {
+   "file": "apps/api/test/features/F10/llm-keys.test.ts",
+   "reason": "片づけは、その提供者のキーが無効か・もう片づけたかで答えが変わる。生成の試験の種では作れない（K-2024）",
+   "covers": {
+    "test_post_llm_routes_keys_provider_alert_ack_ok": "K2024-KEY-009",
+    "test_post_llm_routes_keys_provider_alert_ack_shape": "K2024-KEY-009",
+    "test_post_llm_routes_keys_provider_alert_ack_rejected_401": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_post_llm_routes_keys_provider_alert_ack_rejected_403": {
+     "file": "apps/api/test/features/F10/llm-routes.test.ts",
+     "mark": "K2024-API-007"
+    },
+    "test_post_llm_routes_keys_provider_alert_ack_conflict": "K2024-KEY-009",
+    "test_post_llm_routes_keys_provider_alert_ack_not_found": "K2024-KEY-003",
+    "test_post_llm_routes_keys_provider_alert_ack_session_unresolved": "K2024-KEY-009",
+    "test_post_llm_routes_keys_provider_alert_ack_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_llm_routes_keys_provider_alert_ack_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_llm_routes_keys_provider_alert_ack_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_llm_routes_keys_provider_alert_ack_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_post_llm_routes_keys_provider_alert_ack_rate_limited": "1 分の上限は入口の共通の作り（K-144）。この葉は読む口で見る（K2024-API-013）",
+    "test_post_llm_routes_keys_provider_alert_ack_upstream_failed": "外を呼ばない（提供者を呼ぶのは預ける口だけ・その断りは K2024-KEY-004）",
+    "test_post_llm_routes_keys_provider_alert_ack_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "getOpsLlm": {
+   "file": "apps/api/test/features/F12/ops-llm.test.ts",
+   "reason": "会社の動かし方・許可・今月の使用量・プランの上限・個別の上限で答えが変わる。種では作れない（K-2025）",
+   "covers": {
+    "test_get_ops_llm_ok": "K2025-API-001",
+    "test_get_ops_llm_shape": "K2025-API-001",
+    "test_get_ops_llm_rejected_401": "K2025-API-005",
+    "test_get_ops_llm_rejected_403": "K2025-API-005",
+    "test_get_ops_llm_rate_limited": "K2025-API-006",
+    "test_get_ops_llm_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ops_llm_not_found": "会社を指さない読む口。404 は運営の DB の関数が P0002 を知らせた時の共通の読み替え（ops/db.ts）で、この口の関数は P0002 を出さない",
+    "test_get_ops_llm_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_llm_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "getOpsLlmLimit": {
+   "file": "apps/api/test/features/F12/ops-llm.test.ts",
+   "reason": "会社のプランの上限・個別の行・変更の履歴で答えが変わる。種では作れない（K-2025）",
+   "covers": {
+    "test_get_ops_workspaces_id_llm_limit_ok": "K2025-API-007",
+    "test_get_ops_workspaces_id_llm_limit_shape": "K2025-API-007",
+    "test_get_ops_workspaces_id_llm_limit_rejected_401": "K2025-API-005",
+    "test_get_ops_workspaces_id_llm_limit_rejected_403": "K2025-API-005",
+    "test_get_ops_workspaces_id_llm_limit_not_found": "K2025-API-008",
+    "test_get_ops_workspaces_id_llm_limit_rejected_422": "K2025-API-008",
+    "test_get_ops_workspaces_id_llm_limit_rate_limited": "K2025-API-006",
+    "test_get_ops_workspaces_id_llm_limit_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ops_workspaces_id_llm_limit_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_workspaces_id_llm_limit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "updateOpsLlmLimit": {
+   "file": "apps/api/test/features/F12/ops-llm.test.ts",
+   "reason": "上限は、お金を持つか・本人確認の取り直し・読んだ時の値・プランの上限の有無で答えが変わり、個別の行と運営の記録を書く。種では作れない（K-2025）",
+   "covers": {
+    "test_put_ops_workspaces_id_llm_limit_ok": "K2025-API-009",
+    "test_put_ops_workspaces_id_llm_limit_shape": "K2025-API-009",
+    "test_put_ops_workspaces_id_llm_limit_rejected_401": "K2025-API-005",
+    "test_put_ops_workspaces_id_llm_limit_rejected_403": "K2025-API-005",
+    "test_put_ops_workspaces_id_llm_limit_not_found": "K2025-API-008",
+    "test_put_ops_workspaces_id_llm_limit_rejected_422": "K2025-API-018",
+    "test_put_ops_workspaces_id_llm_limit_rejected_422_2": "K2025-API-008",
+    "test_put_ops_workspaces_id_llm_limit_conflict": "K2025-API-013",
+    "test_put_ops_workspaces_id_llm_limit_conflict_2": "K2025-API-016",
+    "test_put_ops_workspaces_id_llm_limit_step_up_required": "K2025-API-015",
+    "test_put_ops_workspaces_id_llm_limit_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_workspaces_id_llm_limit_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_ops_workspaces_id_llm_limit_rate_limited": "PUT の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_put_ops_workspaces_id_llm_limit_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_workspaces_id_llm_limit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "updateOpsLlmPermit": {
+   "file": "apps/api/test/features/F12/ops-llm.test.ts",
+   "reason": "許可は、お金を持つか・今の許可・動かし方の行の有無で答えが変わり、行の許可の列と運営の記録を書く。種では作れない（K-2025）",
+   "covers": {
+    "test_put_ops_workspaces_id_llm_permit_ok": "K2025-API-025",
+    "test_put_ops_workspaces_id_llm_permit_shape": "K2025-API-025",
+    "test_put_ops_workspaces_id_llm_permit_rejected_401": "K2025-API-028",
+    "test_put_ops_workspaces_id_llm_permit_rejected_403": "K2025-API-028",
+    "test_put_ops_workspaces_id_llm_permit_not_found": "K2025-API-028",
+    "test_put_ops_workspaces_id_llm_permit_rejected_422": "K2025-API-028",
+    "test_put_ops_workspaces_id_llm_permit_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_workspaces_id_llm_permit_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_ops_workspaces_id_llm_permit_rate_limited": "PUT の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_put_ops_workspaces_id_llm_permit_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_workspaces_id_llm_permit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "getOpsDisclosure": {
+   "file": "apps/api/test/features/F12/ops-disclosure.test.ts",
+   "reason": "出した版・設計から作った中身・サブプロセッサの行で答えが変わる。種では作れない（K-2026）",
+   "covers": {
+    "test_get_ops_disclosure_ok": "K2026-API-001",
+    "test_get_ops_disclosure_shape": "K2026-API-001",
+    "test_get_ops_disclosure_rejected_401": "K2026-API-003",
+    "test_get_ops_disclosure_rejected_403": "K2026-API-003",
+    "test_get_ops_disclosure_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ops_disclosure_rate_limited": "読む口の上限（60/min/user）は入口の共通の作り（K-144）で、運営の一覧の口と同じ数え方。この口だけの行は持たない",
+    "test_get_ops_disclosure_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_disclosure_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "publishOpsDisclosure": {
+   "file": "apps/api/test/features/F12/ops-disclosure.test.ts",
+   "reason": "出すは、できること・公開中との差分・見ていたハッシュ・知らせる日数で答えが変わり、版とお知らせと記録を書く。種では作れない（K-2026）",
+   "covers": {
+    "test_post_ops_disclosure_versions_ok": "K2026-API-005",
+    "test_post_ops_disclosure_versions_shape": "K2026-API-005",
+    "test_post_ops_disclosure_versions_rejected_401": "K2026-API-003",
+    "test_post_ops_disclosure_versions_rejected_403": "K2026-API-004",
+    "test_post_ops_disclosure_versions_rejected_422": "K2026-API-009",
+    "test_post_ops_disclosure_versions_conflict": "K2026-API-007",
+    "test_post_ops_disclosure_versions_conflict_2": "K2026-API-008",
+    "test_post_ops_disclosure_versions_conflict_3": "K2026-API-020",
+    "test_post_ops_disclosure_versions_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_disclosure_versions_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_disclosure_versions_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_post_ops_disclosure_versions_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_disclosure_versions_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "revertOpsDisclosure": {
+   "file": "apps/api/test/features/F12/ops-disclosure.test.ts",
+   "reason": "戻すは、できること・指した版が公開中か・中身が同じかで答えが変わり、版とお知らせと記録を書く。種では作れない（K-2026）",
+   "covers": {
+    "test_post_ops_disclosure_versions_id_revert_ok": "K2026-API-015",
+    "test_post_ops_disclosure_versions_id_revert_shape": "K2026-API-015",
+    "test_post_ops_disclosure_versions_id_revert_rejected_401": "K2026-API-003",
+    "test_post_ops_disclosure_versions_id_revert_rejected_403": "K2026-API-004",
+    "test_post_ops_disclosure_versions_id_revert_not_found": "K2026-API-016",
+    "test_post_ops_disclosure_versions_id_revert_rejected_422": "K2026-API-016",
+    "test_post_ops_disclosure_versions_id_revert_conflict": "K2026-API-016",
+    "test_post_ops_disclosure_versions_id_revert_conflict_2": "K2026-API-016",
+    "test_post_ops_disclosure_versions_id_revert_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_disclosure_versions_id_revert_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_disclosure_versions_id_revert_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_post_ops_disclosure_versions_id_revert_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_disclosure_versions_id_revert_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "addOpsSubprocessor": {
+   "file": "apps/api/test/features/F12/ops-disclosure.test.ts",
+   "reason": "足すは、できること・公開中の版の有無・知らせる日数・同じ名前の行で答えが変わり、行と記録を書く。種では作れない（K-2026）",
+   "covers": {
+    "test_post_ops_disclosure_subprocessors_ok": "K2026-API-018",
+    "test_post_ops_disclosure_subprocessors_shape": "K2026-API-018",
+    "test_post_ops_disclosure_subprocessors_rejected_401": "K2026-API-003",
+    "test_post_ops_disclosure_subprocessors_rejected_403": "K2026-API-004",
+    "test_post_ops_disclosure_subprocessors_rejected_422": "K2026-API-022",
+    "test_post_ops_disclosure_subprocessors_conflict": "K2026-API-019",
+    "test_post_ops_disclosure_subprocessors_conflict_2": "K2026-API-021",
+    "test_post_ops_disclosure_subprocessors_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_disclosure_subprocessors_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_disclosure_subprocessors_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_post_ops_disclosure_subprocessors_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_disclosure_subprocessors_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "getWorkspaceClosure": {
+   "file": "apps/api/test/features/F10/account-close.test.ts",
+   "reason": "退会の今は、手続きの行・取り消せる期間の境・保持の記録・押せる人で答えが変わる。生成の試験の種では作れない（K-2027）",
+   "covers": {
+    "test_get_workspace_closure_ok": "K2027-API-001",
+    "test_get_workspace_closure_shape": "K2027-API-001",
+    "test_get_workspace_closure_rejected_401": "K2027-API-002",
+    "test_get_workspace_closure_rejected_403": "K2027-API-002",
+    "test_get_workspace_closure_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_workspace_closure_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_workspace_closure_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_workspace_closure_rate_limited": "読む口の上限（60/min/user）は入口の共通の作り（K-144）。この口だけの行は持たない（申し込む口の上限は K2027-API-016）",
+    "test_get_workspace_closure_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-830 の口と同じ扱い）",
+    "test_get_workspace_closure_rejected_422": "読む口は入力（道の値・問い合わせの字・体）を受けない。形で断る 422 が起きない"
+   }
+  },
+  "requestWorkspaceClosure": {
+   "file": "apps/api/test/features/F10/account-close.test.ts",
+   "reason": "申し込みは、名前・本人確認・押せる人・すでに手続き中・前からの消す手続き・同時の申し込みで答えが変わる。生成の試験の種では作れない（K-2027）",
+   "covers": {
+    "test_post_workspace_closure_ok": "K2027-API-003",
+    "test_post_workspace_closure_shape": "K2027-API-003",
+    "test_post_workspace_closure_rejected_401": "K2027-API-007",
+    "test_post_workspace_closure_rejected_403": "K2027-API-007",
+    "test_post_workspace_closure_rejected_422": "K2027-API-005",
+    "test_post_workspace_closure_conflict": "K2027-API-008",
+    "test_post_workspace_closure_rejected_403_2": "K2027-API-006",
+    "test_post_workspace_closure_session_unresolved": "K2027-API-010",
+    "test_post_workspace_closure_rate_limited": "K2027-API-016",
+    "test_post_workspace_closure_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_workspace_closure_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_workspace_closure_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_workspace_closure_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-830 の口と同じ扱い）"
+   }
+  },
+  "cancelWorkspaceClosure": {
+   "file": "apps/api/test/features/F10/account-close.test.ts",
+   "reason": "取り消しは、取り消せる期間の境・手続き中かどうか・消す仕事が取りかかったか・押せる人で答えが変わる（K-2027）",
+   "covers": {
+    "test_delete_workspace_closure_ok": "K2027-API-012",
+    "test_delete_workspace_closure_shape": "K2027-API-012",
+    "test_delete_workspace_closure_rejected_401": "K2027-API-013",
+    "test_delete_workspace_closure_rejected_403": "K2027-API-013",
+    "test_delete_workspace_closure_conflict": "K2027-API-014",
+    "test_delete_workspace_closure_rejected_403_2": "K2027-API-013",
+    "test_delete_workspace_closure_session_unresolved": "K2027-API-018",
+    "test_delete_workspace_closure_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_delete_workspace_closure_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_delete_workspace_closure_rate_limited": "上限は入口の共通（op.ts の limits）で、口ごとの上限の数を契約に持たない。上限の 429 は入口の共通の試験と K2027-API-016（申し込む口）が見る",
+    "test_delete_workspace_closure_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-830 の口と同じ扱い）"
+   }
+  },
+  "recommendOpsPlan": {
+   "file": "apps/api/test/features/F12/ops-plan-shape.test.ts",
+   "reason": "おすすめの印は、値段を決めるを持つか・今のおすすめ・まだ決めていない新しいプランかで答えが変わり、プランの印と運営の記録を書く。種では作れない（K-2029）",
+   "covers": {
+    "test_post_ops_plans_plan_key_recommend_ok": "K2029-API-025",
+    "test_post_ops_plans_plan_key_recommend_shape": "K2029-API-025",
+    "test_post_ops_plans_plan_key_recommend_rejected_401": "K2029-API-026",
+    "test_post_ops_plans_plan_key_recommend_rejected_403": "K2029-API-026",
+    "test_post_ops_plans_plan_key_recommend_not_found": "K2029-API-026",
+    "test_post_ops_plans_plan_key_recommend_rejected_422": "K2029-API-026",
+    "test_post_ops_plans_plan_key_recommend_session_unresolved": "K2029-API-027",
+    "test_post_ops_plans_plan_key_recommend_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_ops_plans_plan_key_recommend_rejected_422_2": "体は読まない。道の plan_key の形（鍵の形でなければ 422）は契約の pattern と口の 2 層目（recommend.ts）が断るが、行の表に形の外の鍵の行が無い（K-2029 の報告に書いた・試験は実装の段で足さない）",
+    "test_post_ops_plans_plan_key_recommend_rate_limited": "60/min/user は入口の共通の上限の作り（K-144）。この口だけの数え方は持たない",
+    "test_post_ops_plans_plan_key_recommend_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_plans_plan_key_recommend_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "listMyAppDevices": {
+   "file": "apps/api/test/features/F3/app-devices.test.ts",
+   "reason": "端末の一覧は、同じログインの別のワークスペースの行・消した行・失効した行・最後に見えた時刻の並びで答えが変わる。生成の試験の種では作れない（K-2031）",
+   "covers": {
+    "test_get_me_app_devices_ok": "K2031-API-003",
+    "test_get_me_app_devices_shape": "K2031-API-001",
+    "test_get_me_app_devices_rejected_401": "K2031-API-008",
+    "test_get_me_app_devices_rejected_403": "K2031-API-008",
+    "test_get_me_app_devices_session_unresolved": "K2031-API-009",
+    "test_get_me_app_devices_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_me_app_devices_rejected_422": "入力を受けない GET（並べ替え・絞り込み・続きを持たない）",
+    "test_get_me_app_devices_rate_limited": "読む口の上限は入口の共通の確かめ（K-144）が全部の口で見る。書く口の上限は K2031-API-010",
+    "test_get_me_app_devices_terms_pending": "同意し直しの止めは入口の共通の確かめ（K-53）が見る",
+    "test_get_me_app_devices_mfa_pending": "付けるまで進めないの止めは入口の共通の確かめ（K-321）が見る"
+   }
+  },
+  "putMyAppDevice": {
+   "file": "apps/api/test/features/F3/app-devices.test.ts",
+   "reason": "届ける口は、同じ install_id の行の有無・許可の状態が替わったか・端末の数の上限・失効した行で答えが変わる。生成の試験の種では作れない（K-2031）",
+   "covers": {
+    "test_put_me_app_devices_install_id_ok": "K2031-API-001",
+    "test_put_me_app_devices_install_id_shape": "K2031-API-001",
+    "test_put_me_app_devices_install_id_rejected_401": "K2031-API-008",
+    "test_put_me_app_devices_install_id_rejected_403": "K2031-API-008",
+    "test_put_me_app_devices_install_id_rejected_422": "K2031-API-004",
+    "test_put_me_app_devices_install_id_session_unresolved": "K2031-API-009",
+    "test_put_me_app_devices_install_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_me_app_devices_install_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_me_app_devices_install_id_rate_limited": "K2031-API-010"
+   },
+   "na": {
+    "test_put_me_app_devices_install_id_terms_pending": "同意し直しの止めは入口の共通の確かめ（K-53）が見る",
+    "test_put_me_app_devices_install_id_mfa_pending": "付けるまで進めないの止めは入口の共通の確かめ（K-321）が見る"
+   }
+  },
+  "askMyAppDevicePermission": {
+   "file": "apps/api/test/features/F3/app-devices.test.ts",
+   "reason": "たずねる口は、端末の許可の状態・持ち主・消した／失効した行・前にたずねた時刻で答えが変わる。生成の試験の種では作れない（K-2031）",
+   "covers": {
+    "test_post_me_app_devices_id_ask_ok": "K2031-API-005",
+    "test_post_me_app_devices_id_ask_shape": "K2031-API-005",
+    "test_post_me_app_devices_id_ask_rejected_401": "K2031-API-008",
+    "test_post_me_app_devices_id_ask_rejected_403": "K2031-API-008",
+    "test_post_me_app_devices_id_ask_not_found": "K2031-API-006",
+    "test_post_me_app_devices_id_ask_conflict": "K2031-API-006",
+    "test_post_me_app_devices_id_ask_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2031.ts",
+     "mark": "K144-API-20312"
+    },
+    "test_post_me_app_devices_id_ask_session_unresolved": "K2031-API-009",
+    "test_post_me_app_devices_id_ask_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_app_devices_id_ask_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_me_app_devices_id_ask_rate_limited": "K2031-API-010"
+   },
+   "na": {
+    "test_post_me_app_devices_id_ask_terms_pending": "同意し直しの止めは入口の共通の確かめ（K-53）が見る",
+    "test_post_me_app_devices_id_ask_mfa_pending": "付けるまで進めないの止めは入口の共通の確かめ（K-321）が見る"
+   }
+  },
+  "getOpsCatalog": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_get_ops_catalog_ok": "K2032-API-001",
+    "test_get_ops_catalog_shape": "K2032-API-001",
+    "test_get_ops_catalog_rejected_401": "K2032-API-001",
+    "test_get_ops_catalog_rejected_403": "K2032-API-001",
+    "test_get_ops_catalog_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ops_catalog_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_get_ops_catalog_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_catalog_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない",
+    "test_get_ops_catalog_rejected_422": "体を受けない読む口。問い合わせの形の確かめは入口の共通の作り（K-144）"
+   }
+  },
+  "createOpsCatalogItem": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_post_ops_catalog_ok": "K2032-API-002",
+    "test_post_ops_catalog_shape": "K2032-API-002",
+    "test_post_ops_catalog_rejected_401": "K2032-API-001",
+    "test_post_ops_catalog_rejected_403": "K2032-API-001",
+    "test_post_ops_catalog_rejected_422": "K2032-API-010",
+    "test_post_ops_catalog_conflict": "K2032-API-004",
+    "test_post_ops_catalog_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_catalog_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_catalog_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_post_ops_catalog_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_catalog_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない"
+   }
+  },
+  "updateOpsCatalogItem": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_patch_ops_catalog_id_ok": "K2032-API-003",
+    "test_patch_ops_catalog_id_shape": "K2032-API-003",
+    "test_patch_ops_catalog_id_rejected_401": "K2032-API-001",
+    "test_patch_ops_catalog_id_rejected_403": "K2032-API-001",
+    "test_patch_ops_catalog_id_rejected_422": "K2032-API-010",
+    "test_patch_ops_catalog_id_not_found": "K2032-API-010",
+    "test_patch_ops_catalog_id_conflict": "K2032-API-004",
+    "test_patch_ops_catalog_id_conflict_2": "K2032-API-004",
+    "test_patch_ops_catalog_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_patch_ops_catalog_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_patch_ops_catalog_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_patch_ops_catalog_id_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_patch_ops_catalog_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない"
+   }
+  },
+  "releaseOpsCatalogItem": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_post_ops_catalog_id_release_ok": "K2032-API-002",
+    "test_post_ops_catalog_id_release_shape": "K2032-API-002",
+    "test_post_ops_catalog_id_release_rejected_401": "K2032-API-001",
+    "test_post_ops_catalog_id_release_rejected_403": "K2032-API-010",
+    "test_post_ops_catalog_id_release_rejected_422": "K2032-API-010",
+    "test_post_ops_catalog_id_release_not_found": "K2032-API-010",
+    "test_post_ops_catalog_id_release_conflict": "K2032-API-004",
+    "test_post_ops_catalog_id_release_conflict_2": "K2032-API-005",
+    "test_post_ops_catalog_id_release_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_catalog_id_release_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_catalog_id_release_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_post_ops_catalog_id_release_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_catalog_id_release_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない"
+   }
+  },
+  "switchOpsCatalogItem": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_put_ops_catalog_id_state_ok": "K2032-API-007",
+    "test_put_ops_catalog_id_state_shape": "K2032-API-007",
+    "test_put_ops_catalog_id_state_rejected_401": "K2032-API-001",
+    "test_put_ops_catalog_id_state_rejected_403": "K2032-API-010",
+    "test_put_ops_catalog_id_state_rejected_422": "K2032-API-010",
+    "test_put_ops_catalog_id_state_not_found": "K2032-API-010",
+    "test_put_ops_catalog_id_state_conflict": "K2032-API-004",
+    "test_put_ops_catalog_id_state_conflict_2": "K2032-API-006",
+    "test_put_ops_catalog_id_state_conflict_3": "K2032-API-007",
+    "test_put_ops_catalog_id_state_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_catalog_id_state_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_ops_catalog_id_state_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_put_ops_catalog_id_state_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_catalog_id_state_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない"
+   }
+  },
+  "saveOpsCatalogTags": {
+   "file": "apps/api/test/features/F12/ops-catalog.test.ts",
+   "reason": "配るものの行・版・タグ・配りで答えが変わる。生成の試験の種では作れない（K-2032）",
+   "covers": {
+    "test_put_ops_catalog_tags_ok": "K2032-API-009",
+    "test_put_ops_catalog_tags_shape": "K2032-API-009",
+    "test_put_ops_catalog_tags_rejected_401": "K2032-API-001",
+    "test_put_ops_catalog_tags_rejected_403": "K2032-API-001",
+    "test_put_ops_catalog_tags_rejected_422": "K2032-API-009",
+    "test_put_ops_catalog_tags_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_catalog_tags_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_ops_catalog_tags_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない",
+    "test_put_ops_catalog_tags_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_catalog_tags_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない"
+   }
   }
  }
 }

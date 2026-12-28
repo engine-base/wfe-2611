@@ -13,7 +13,7 @@
 | entities | 174 |
 | policies | 462 |
 | access_cases | 1734 |
-| errors | 542 |
+| errors | 608 |
 | journey_rows | 88 |
 | critical_tasks | 88 |
 

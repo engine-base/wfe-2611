@@ -17,10 +17,13 @@
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
     },
-    "test_get_tickets_id_repeat_shape": "K2022-API-001"
+    "test_get_tickets_id_repeat_shape": "K2022-API-001",
+    "test_get_tickets_id_repeat_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
    },
    "na": {
-    "test_get_tickets_id_repeat_session_unresolved": "読む口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2022-API-010 が見る",
     "test_get_tickets_id_repeat_rate_limited": "1 分の上限は入口の共通の作り（K-144）。決める口の K2022-API-011 が同じ作りを見る",
     "test_get_tickets_id_repeat_upstream_failed": "読む口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2022-API-010 が見る",
     "test_get_tickets_id_repeat_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
@@ -41,11 +44,14 @@
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
     },
-    "test_get_ticket_repeats_shape": "K2022-API-012"
+    "test_get_ticket_repeats_shape": "K2022-API-012",
+    "test_get_ticket_repeats_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
    },
    "na": {
     "test_get_ticket_repeats_rejected_422": "体も問い合わせも受けない読む口（契約に問い合わせの名前が無い）",
-    "test_get_ticket_repeats_session_unresolved": "読む口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2022-API-010 が見る",
     "test_get_ticket_repeats_rate_limited": "1 分の上限は入口の共通の作り（K-144）。決める口の K2022-API-011 が同じ作りを見る",
     "test_get_ticket_repeats_upstream_failed": "読む口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2022-API-010 が見る",
     "test_get_ticket_repeats_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
@@ -139,10 +145,13 @@
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
     },
-    "test_put_tickets_id_skill_shape": "K2022-API-016"
+    "test_put_tickets_id_skill_shape": "K2022-API-016",
+    "test_put_tickets_id_skill_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
    },
    "na": {
-    "test_put_tickets_id_skill_session_unresolved": "書く所で落ちた時の戻り方は、同じ作り（関数を 1 つの取引で 1 回呼ぶ callRepeat）の決める口の K2022-API-010 が見る",
     "test_put_tickets_id_skill_rate_limited": "1 分の上限は入口の共通の作り（K-144）。決める口の K2022-API-011 が同じ作りを見る",
     "test_put_tickets_id_skill_upstream_failed": "同上（K2022-API-010 が同じ作りを見る）",
     "test_put_tickets_id_skill_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"

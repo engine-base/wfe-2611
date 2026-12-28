@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。542 件
+// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。608 件
 export interface CatalogEntry {
   id: string;
   cls: string;
@@ -9685,6 +9685,1184 @@ export const CATALOG: Record<string, CatalogEntry> = {
     "where": {
       "screen": "mfa-setup",
       "state": "sec-remove-last"
+    }
+  },
+  "E-TASK-001": {
+    "id": "E-TASK-001",
+    "cls": "conflict",
+    "message": "その日はもう過ぎています。今日の分を開き直してください",
+    "action": "今日を開き直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-001",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-TASK-002": {
+    "id": "E-TASK-002",
+    "cls": "conflict",
+    "message": "選んだチケットに、今日の分に入れられない物があります。読み直してから、もう一度お試しください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-002",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-TASK-003": {
+    "id": "E-TASK-003",
+    "cls": "conflict",
+    "message": "この日はもう締めてあります",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-003",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-TASK-004": {
+    "id": "E-TASK-004",
+    "cls": "conflict",
+    "message": "この日はまだ締められません。先に今日の分を確定してください",
+    "action": "今日の分を確定する",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-004",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-TASK-011": {
+    "id": "E-TASK-011",
+    "cls": "conflict",
+    "message": "今日の分だけ頼めます。今日を開いてから、もう一度お試しください",
+    "action": "今日を開く",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-011",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-TASK-012": {
+    "id": "E-TASK-012",
+    "cls": "conflict",
+    "message": "あなたの PC がつながっていません。PC で Kaname Bridge を開いてから、もう一度お試しください",
+    "action": "PC をつなぐ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-012",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-TASK-013": {
+    "id": "E-TASK-013",
+    "cls": "conflict",
+    "message": "いま作っています。少し待ってから開き直してください",
+    "action": "少し待って読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-013",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-TASK-014": {
+    "id": "E-TASK-014",
+    "cls": "conflict",
+    "message": "先に今日の分を確定してください。確定した後に、残りの振り分け案を頼めます",
+    "action": "今日の分を確定する",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-014",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-TASK-020": {
+    "id": "E-TASK-020",
+    "cls": "not_found",
+    "message": "この仕事の結果は受け取れません",
+    "action": "閉じる",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-020",
+    "must_not": false,
+    "layers": [
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-TASK-030": {
+    "id": "E-TASK-030",
+    "cls": "conflict",
+    "message": "この行は、その変え方ができません。読み直してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-030",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-TASK-040": {
+    "id": "E-TASK-040",
+    "cls": "conflict",
+    "message": "その目標は選べません。読み直してから、選び直してください",
+    "action": "目標を選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "TASK-040",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tasks"
+    }
+  },
+  "E-LDG-001": {
+    "id": "E-LDG-001",
+    "cls": "conflict",
+    "message": "同じ名前の台帳が、このグループにすでにあります",
+    "action": "別の名前にする",
+    "undo": false,
+    "severity": "low",
+    "support_code": "LDG-001",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "ledger-def",
+      "state": "default"
+    }
+  },
+  "E-LDG-002": {
+    "id": "E-LDG-002",
+    "cls": "conflict",
+    "message": "別の人が先にこの台帳の形を変えました。読み直してから、もう一度お試しください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "LDG-002",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "ledger-def",
+      "state": "default"
+    }
+  },
+  "E-LDG-003": {
+    "id": "E-LDG-003",
+    "cls": "conflict",
+    "message": "これ以上は足せません。使っていない物を消してから、もう一度お試しください",
+    "action": "減らす",
+    "undo": false,
+    "severity": "low",
+    "support_code": "LDG-003",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "ledger-def",
+      "state": "default"
+    }
+  },
+  "E-LDG-004": {
+    "id": "E-LDG-004",
+    "cls": "conflict",
+    "message": "台帳の形を変えられる人が、まだいません。ワークスペースの管理者にお問い合わせください",
+    "action": "戻る",
+    "undo": false,
+    "severity": "low",
+    "support_code": "LDG-004",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "ledger-def",
+      "state": "no-access"
+    }
+  },
+  "E-LDG-005": {
+    "id": "E-LDG-005",
+    "cls": "conflict",
+    "message": "この項目は、もう埋め終わっています",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "LDG-005",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "ledger-def",
+      "state": "ai"
+    }
+  },
+  "E-REC-001": {
+    "id": "E-REC-001",
+    "cls": "validation",
+    "message": "名前を入れてください",
+    "action": "名前を入れる",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-001",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-002": {
+    "id": "E-REC-002",
+    "cls": "validation",
+    "message": "名前に改行などの制御文字は使えません",
+    "action": "名前を直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-002",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-003": {
+    "id": "E-REC-003",
+    "cls": "validation",
+    "message": "この台帳に無い項目があります。台帳の形を確かめてください",
+    "action": "台帳の形を確かめる",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-003",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-004": {
+    "id": "E-REC-004",
+    "cls": "validation",
+    "message": "項目の値が種類に合いません。数・日付・人を確かめてください",
+    "action": "値を直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-004",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-005": {
+    "id": "E-REC-005",
+    "cls": "validation",
+    "message": "担当にできる人が見つかりませんでした。メンバーを選び直してください",
+    "action": "メンバーを選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-005",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-006": {
+    "id": "E-REC-006",
+    "cls": "validation",
+    "message": "この台帳に無い段階です。段階を選び直してください",
+    "action": "段階を選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-006",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-020": {
+    "id": "E-REC-020",
+    "cls": "conflict",
+    "message": "ほかの人が先に変えました。読み直してから、もう一度やり直してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-020",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-021": {
+    "id": "E-REC-021",
+    "cls": "conflict",
+    "message": "もうその段階です",
+    "action": "閉じる",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-021",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-022": {
+    "id": "E-REC-022",
+    "cls": "conflict",
+    "message": "この台帳にはまだ段階がありません。先に台帳の形で段階を決めてください",
+    "action": "台帳の形で段階を決める",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-022",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-030": {
+    "id": "E-REC-030",
+    "cls": "connectivity",
+    "message": "PC がつながると自分のAI が読めます。PC をつないでから、もう一度お試しください",
+    "action": "PC をつなぐ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-030",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-031": {
+    "id": "E-REC-031",
+    "cls": "conflict",
+    "message": "自分のAI がいま作っています。少し待ってから読み直してください",
+    "action": "少し待って読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-031",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-032": {
+    "id": "E-REC-032",
+    "cls": "conflict",
+    "message": "この下書きはもう使えません。リストを入れ直してください",
+    "action": "リストを入れ直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-032",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-033": {
+    "id": "E-REC-033",
+    "cls": "conflict",
+    "message": "止まっているものはありません",
+    "action": "閉じる",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-033",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-034": {
+    "id": "E-REC-034",
+    "cls": "conflict",
+    "message": "この案はもうありません。読み直してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-034",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-040": {
+    "id": "E-REC-040",
+    "cls": "validation",
+    "message": "チケットが見つかりませんでした。番号を確かめてください",
+    "action": "番号を確かめる",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-040",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-041": {
+    "id": "E-REC-041",
+    "cls": "conflict",
+    "message": "そのチケットはもう付いています",
+    "action": "閉じる",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-041",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-050": {
+    "id": "E-REC-050",
+    "cls": "validation",
+    "message": "渡す先のグループが見つかりませんでした。選び直してください",
+    "action": "グループを選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-050",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-REC-051": {
+    "id": "E-REC-051",
+    "cls": "validation",
+    "message": "この段階に無い配るものがあります。読み直してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "REC-051",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "records",
+      "state": "default"
+    }
+  },
+  "E-SKILL-001": {
+    "id": "E-SKILL-001",
+    "cls": "conflict",
+    "message": "管理者が、このスキルをワークスペースの全員に使わせない設定にしています",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "SKILL-001",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "skills",
+      "state": "default"
+    }
+  },
+  "E-SKILL-002": {
+    "id": "E-SKILL-002",
+    "cls": "conflict",
+    "message": "このスキルを使うには、ログイン情報を預けてください",
+    "action": "ログイン情報を預ける",
+    "undo": false,
+    "severity": "low",
+    "support_code": "SKILL-002",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "skills",
+      "state": "default"
+    }
+  },
+  "E-SKILL-003": {
+    "id": "E-SKILL-003",
+    "cls": "conflict",
+    "message": "このスキルは、使うにしていません",
+    "action": "スキルの画面で「使う」を入れる",
+    "undo": false,
+    "severity": "low",
+    "support_code": "SKILL-003",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "skills",
+      "state": "default"
+    }
+  },
+  "E-SKILL-004": {
+    "id": "E-SKILL-004",
+    "cls": "conflict",
+    "message": "同じ鍵のスキルがもう在ります",
+    "action": "別の鍵にする",
+    "undo": false,
+    "severity": "low",
+    "support_code": "SKILL-004",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "ops-skills",
+      "state": "default"
+    }
+  },
+  "E-SKILL-005": {
+    "id": "E-SKILL-005",
+    "cls": "conflict",
+    "message": "今の版と同じ中身です",
+    "action": "中身を直してから出す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "SKILL-005",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "ops-skills",
+      "state": "default"
+    }
+  },
+  "E-RPT-001": {
+    "id": "E-RPT-001",
+    "cls": "conflict",
+    "message": "完了したチケットは、くり返せません。完了を戻すか、複製してからくり返しを入れてください",
+    "action": "なし",
+    "undo": false,
+    "severity": "low",
+    "support_code": "RPT-001",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-RPT-002": {
+    "id": "E-RPT-002",
+    "cls": "conflict",
+    "message": "別の人が先にくり返しの決まりを変えました。読み直してから、もう一度お試しください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "RPT-002",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-RPT-003": {
+    "id": "E-RPT-003",
+    "cls": "conflict",
+    "message": "このチケットは、くり返しで出来た回のチケットです。くり返しは元のチケットで決めてください",
+    "action": "なし",
+    "undo": false,
+    "severity": "low",
+    "support_code": "RPT-003",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-RPT-004": {
+    "id": "E-RPT-004",
+    "cls": "conflict",
+    "message": "このチケットはくり返していません。先に「くり返し」を入れてください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "RPT-004",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-RPT-005": {
+    "id": "E-RPT-005",
+    "cls": "conflict",
+    "message": "このスキルは、いまこのワークスペースで使えません。読み直してから、選び直してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "RPT-005",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-RPT-006": {
+    "id": "E-RPT-006",
+    "cls": "conflict",
+    "message": "完了したチケットは、使うスキルを変えられません。完了を戻してから変えてください",
+    "action": "なし",
+    "undo": false,
+    "severity": "low",
+    "support_code": "RPT-006",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-LLM-005": {
+    "id": "E-LLM-005",
+    "cls": "conflict",
+    "message": "その道は、いま選べません",
+    "action": "選べる道から選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "LLM-005",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "llm-routes",
+      "state": "default"
+    }
+  },
+  "E-LLM-006": {
+    "id": "E-LLM-006",
+    "cls": "conflict",
+    "message": "今月の上限には、まだ届いていません",
+    "action": "画面を読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "LLM-006",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "llm-routes",
+      "state": "alert"
+    }
+  },
+  "E-LLM-007": {
+    "id": "E-LLM-007",
+    "cls": "validation",
+    "message": "このキーは、提供者に受け付けられませんでした",
+    "action": "キーを確かめて、もう一度預ける",
+    "undo": false,
+    "severity": "low",
+    "support_code": "LLM-007",
+    "must_not": false,
+    "layers": [
+      "API"
+    ],
+    "where": {
+      "screen": "llm-routes",
+      "state": "key"
+    }
+  },
+  "E-LLM-008": {
+    "id": "E-LLM-008",
+    "cls": "external",
+    "message": "提供者に確かめられませんでした。キーは預かっていません",
+    "action": "しばらくしてから、もう一度預ける",
+    "undo": false,
+    "severity": "low",
+    "support_code": "LLM-008",
+    "must_not": false,
+    "layers": [
+      "API"
+    ],
+    "where": {
+      "screen": "llm-routes",
+      "state": "key"
+    }
+  },
+  "E-LLM-009": {
+    "id": "E-LLM-009",
+    "cls": "conflict",
+    "message": "このキーは、無効になっていません",
+    "action": "画面を読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "LLM-009",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "llm-routes",
+      "state": "alert"
+    }
+  },
+  "E-OPS-028": {
+    "id": "E-OPS-028",
+    "cls": "conflict",
+    "message": "この会社のプランには、AI の使用量の上限がまだ決まっていません。先にプランの上限を決めてください",
+    "action": "プランを開く",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-OPS-028",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-llm",
+      "state": "limit-edit"
+    }
+  },
+  "E-DISC-003": {
+    "id": "E-DISC-003",
+    "cls": "conflict",
+    "message": "公開中の版と同じ中身です。差分があるときだけ新しい版を出せます",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-003",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
+      "state": "default"
+    }
+  },
+  "E-DISC-004": {
+    "id": "E-DISC-004",
+    "cls": "conflict",
+    "message": "見ていた間に中身が変わりました。読み直してから出してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-004",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
+      "state": "default"
+    }
+  },
+  "E-DISC-005": {
+    "id": "E-DISC-005",
+    "cls": "conflict",
+    "message": "この版はいま公開中です。前の版にだけ戻せます",
+    "action": "一覧を読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-005",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
+      "state": "default"
+    }
+  },
+  "E-DISC-006": {
+    "id": "E-DISC-006",
+    "cls": "conflict",
+    "message": "有効になる日が近すぎます。全社に知らせる日から、決まった日数より後の日にしてください",
+    "action": "日を直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-006",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
+      "state": "default"
+    }
+  },
+  "E-DISC-007": {
+    "id": "E-DISC-007",
+    "cls": "conflict",
+    "message": "同じ名前のサブプロセッサが、もう全社に知らせてあります",
+    "action": "名前を直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-007",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
+      "state": "default"
+    }
+  },
+  "E-WS-040": {
+    "id": "E-WS-040",
+    "cls": "conflict",
+    "message": "すでに退会の手続き中です",
+    "action": "画面を開き直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-WS-040",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "account-close",
+      "state": "confirm"
+    }
+  },
+  "E-WS-041": {
+    "id": "E-WS-041",
+    "cls": "conflict",
+    "message": "取り消せる期間を過ぎました",
+    "action": "運営に問い合わせる",
+    "undo": false,
+    "severity": "medium",
+    "support_code": "E-WS-041",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "account-close",
+      "state": "pending"
+    }
+  },
+  "E-WS-042": {
+    "id": "E-WS-042",
+    "cls": "conflict",
+    "message": "退会の手続き中ではありません",
+    "action": "画面を開き直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-WS-042",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "account-close",
+      "state": "pending"
+    }
+  },
+  "E-WS-043": {
+    "id": "E-WS-043",
+    "cls": "conflict",
+    "message": "ワークスペースを消す手続き中です。先にそちらを取り消してください",
+    "action": "設定を開く",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-WS-043",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "account-close",
+      "state": "confirm"
+    }
+  },
+  "E-CAT-001": {
+    "id": "E-CAT-001",
+    "cls": "conflict",
+    "message": "同じ名前の物がもう在ります。別の名前にしてください",
+    "action": "名前を直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-CAT-001",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-skills",
+      "state": "default"
+    }
+  },
+  "E-CAT-002": {
+    "id": "E-CAT-002",
+    "cls": "conflict",
+    "message": "開いている間に、ほかの人が変えました。読み直した中身を確かめて、もう一度直してください",
+    "action": "読み直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-CAT-002",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-skills",
+      "state": "default"
+    }
+  },
+  "E-CAT-003": {
+    "id": "E-CAT-003",
+    "cls": "conflict",
+    "message": "スキルが使っているので、いまは止められません。先に、スキルの「使えるテンプレ」から外してください",
+    "action": "スキルから外す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-CAT-003",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-skills",
+      "state": "default"
+    }
+  },
+  "E-CAT-004": {
+    "id": "E-CAT-004",
+    "cls": "conflict",
+    "message": "中身が足りないので、版を出せません。要る欄を入れてから出してください",
+    "action": "欄を入れる",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-CAT-004",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-skills",
+      "state": "default"
+    }
+  },
+  "E-CAT-005": {
+    "id": "E-CAT-005",
+    "cls": "conflict",
+    "message": "まだ配っていない下書きです。先に版を出してください",
+    "action": "版を出す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-CAT-005",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-skills",
+      "state": "default"
+    }
+  },
+  "E-SKILL-006": {
+    "id": "E-SKILL-006",
+    "cls": "conflict",
+    "message": "運営の決まりで、いまはこのスキルを使えません",
+    "action": "—",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-SKILL-006",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "skills",
+      "state": "default"
     }
   }
 };

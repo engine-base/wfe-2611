@@ -28,12 +28,16 @@ const FIELDS: Readonly<Record<string, string>> = { bad_plan: "plan_ids", bad_tag
 
 const invalid = (field: string, message = "形が合いません"): HookReply => opsInvalid([{ field, message }]);
 
+/** 1 件の口（作る・直す・版を出す・止める）だけが返す衝突の断り。一覧とタグの口は衝突を返さない */
+function conflictOf(v: unknown): HookReply | null {
+  const code = isObj(v) && typeof v["error"] === "string" ? CONFLICTS[v["error"]] : undefined;
+  return code ? { status: 409, body: { error: "conflict", code } } : null;
+}
+
 /** 関数の答え → 口の答え。tagField＝タグの断りの欄の名前（タグのマスターを保存する口だけ tags） */
 export function catalogReply(v: unknown, status: number, tagField = "tag_ids"): HookReply {
   if (!isObj(v)) return opsDown(WHERE, "empty");
   if (typeof v["error"] === "string") {
-    const code = CONFLICTS[v["error"]];
-    if (code) return { status: 409, body: { error: "conflict", code } };
     const field = v["error"] === "bad_tag" ? tagField : FIELDS[v["error"]];
     return field ? invalid(field, "無い物が入っています") : opsDown(WHERE, "unknown");
   }
@@ -48,7 +52,7 @@ function route(
   sql: string,
   status: number,
   params: (a: HookArgs) => unknown[] | HookReply,
-  tag?: string,
+  more: { tagField?: string; conflict?: (v: unknown) => HookReply | null } = {},
 ): Fn {
   return async (a) => {
     const p = params(a);
@@ -59,7 +63,7 @@ function route(
     } catch (e) {
       return opsDbReply(e, WHERE);
     }
-    return catalogReply(v, status, tag);
+    return more.conflict?.(v) ?? catalogReply(v, status, more.tagField);
   };
 }
 
@@ -112,21 +116,32 @@ function updateParams(a: HookArgs): unknown[] | HookReply {
 
 export const createGetOpsCatalog = (d: OpsCatalogDeps): Fn => route(d, "select app.ops_catalog() as v", 200, () => []);
 export const createCreateOpsCatalogItem = (d: OpsCatalogDeps): Fn =>
-  route(d, "select app.ops_catalog_add($1, $2, $3::uuid[], $4::uuid[], $5::jsonb, $6) as v", 201, createParams);
+  route(d, "select app.ops_catalog_add($1, $2, $3::uuid[], $4::uuid[], $5::jsonb, $6) as v", 201, createParams, {
+    conflict: conflictOf,
+  });
 export const createUpdateOpsCatalogItem = (d: OpsCatalogDeps): Fn =>
   route(
     d,
     "select app.ops_catalog_edit($1, $2, $3, $4::uuid[], $5::uuid[], $6::jsonb, $7, $8) as v",
     200,
     updateParams,
+    { conflict: conflictOf },
   );
 export const createReleaseOpsCatalogItem = (d: OpsCatalogDeps): Fn =>
-  route(d, "select app.ops_catalog_release($1, $2) as v", 200, (a) =>
-    isUuid(a.id) ? [a.id, a.input["rev"]] : invalid("id"),
+  route(
+    d,
+    "select app.ops_catalog_release($1, $2) as v",
+    200,
+    (a) => (isUuid(a.id) ? [a.id, a.input["rev"]] : invalid("id")),
+    { conflict: conflictOf },
   );
 export const createSwitchOpsCatalogItem = (d: OpsCatalogDeps): Fn =>
-  route(d, "select app.ops_catalog_switch($1, $2, $3) as v", 200, (a) =>
-    isUuid(a.id) ? [a.id, a.input["rev"], a.input["on"]] : invalid("id"),
+  route(
+    d,
+    "select app.ops_catalog_switch($1, $2, $3) as v",
+    200,
+    (a) => (isUuid(a.id) ? [a.id, a.input["rev"], a.input["on"]] : invalid("id")),
+    { conflict: conflictOf },
   );
 export const createSaveOpsCatalogTags = (d: OpsCatalogDeps): Fn =>
   route(
@@ -137,5 +152,5 @@ export const createSaveOpsCatalogTags = (d: OpsCatalogDeps): Fn =>
       const tags = tagsOf(a.input["tags"]);
       return tags ? [JSON.stringify(tags)] : invalid("tags");
     },
-    "tags",
+    { tagField: "tags" },
   );

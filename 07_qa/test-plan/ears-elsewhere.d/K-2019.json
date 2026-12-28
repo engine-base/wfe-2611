@@ -15,14 +15,17 @@
     "test_get_records_terms_pending": {
      "file": "apps/api/test/features/F1/terms.test.ts",
      "mark": "K53-API-005"
+    },
+    "test_get_records_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_get_records_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
     "test_get_records_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
     "test_get_records_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
-    "test_get_records_rejected_403": "メンバーなら誰でも呼べる口（閲覧のみ・依頼する人は 200 で 0 件・K2019-API-002）。メンバーでない人の 403 は入口の共通の作り",
-    "test_get_records_session_unresolved": "この口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2019-API-024・K2019-API-029・K2019-API-047 が見る"
+    "test_get_records_rejected_403": "メンバーなら誰でも呼べる口（閲覧のみ・依頼する人は 200 で 0 件・K2019-API-002）。メンバーでない人の 403 は入口の共通の作り"
    }
   },
   "getLedgerRecord": {
@@ -41,13 +44,16 @@
     "test_get_records_id_terms_pending": {
      "file": "apps/api/test/features/F1/terms.test.ts",
      "mark": "K53-API-005"
+    },
+    "test_get_records_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_get_records_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
     "test_get_records_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
-    "test_get_records_id_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない",
-    "test_get_records_id_session_unresolved": "この口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2019-API-024・K2019-API-029・K2019-API-047 が見る"
+    "test_get_records_id_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない"
    }
   },
   "createLedgerRecord": {
@@ -100,14 +106,17 @@
     "test_patch_records_id_too_large": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-042"
+    },
+    "test_patch_records_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_patch_records_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
     "test_patch_records_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
     "test_patch_records_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
-    "test_patch_records_id_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない",
-    "test_patch_records_id_session_unresolved": "この口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2019-API-024・K2019-API-029・K2019-API-047 が見る"
+    "test_patch_records_id_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない"
    }
   },
   "moveLedgerRecordStage": {
@@ -160,13 +169,16 @@
     "test_delete_records_id_terms_pending": {
      "file": "apps/api/test/features/F1/terms.test.ts",
      "mark": "K53-API-005"
+    },
+    "test_delete_records_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_delete_records_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
     "test_delete_records_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
-    "test_delete_records_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
-    "test_delete_records_id_session_unresolved": "この口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2019-API-024・K2019-API-029・K2019-API-047 が見る"
+    "test_delete_records_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）"
    }
   },
   "importLedgerRecords": {
@@ -253,14 +265,17 @@
     "test_get_record_import_drafts_id_terms_pending": {
      "file": "apps/api/test/features/F1/terms.test.ts",
      "mark": "K53-API-005"
+    },
+    "test_get_record_import_drafts_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_get_record_import_drafts_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
     "test_get_record_import_drafts_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
     "test_get_record_import_drafts_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
-    "test_get_record_import_drafts_id_rejected_403": "ほかの人の下書きは 404 で断る（在る事を明かさない・K2019-API-039）。403 は返さない",
-    "test_get_record_import_drafts_id_session_unresolved": "この口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2019-API-024・K2019-API-029・K2019-API-047 が見る"
+    "test_get_record_import_drafts_id_rejected_403": "ほかの人の下書きは 404 で断る（在る事を明かさない・K2019-API-039）。403 は返さない"
    }
   },
   "requestLedgerAdvice": {
@@ -285,14 +300,17 @@
     "test_post_record_advice_too_large": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-042"
+    },
+    "test_post_record_advice_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_post_record_advice_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
     "test_post_record_advice_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
     "test_post_record_advice_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
-    "test_post_record_advice_rejected_422": "体の欄は ledger_id だけ。形で断る 422（uuid でない・知らない欄）は入口の共通の作り（K-144）。同じ前処理の下書きを頼む口で見る（K2019-API-032）",
-    "test_post_record_advice_session_unresolved": "この口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2019-API-024・K2019-API-029・K2019-API-047 が見る"
+    "test_post_record_advice_rejected_422": "体の欄は ledger_id だけ。形で断る 422（uuid でない・知らない欄）は入口の共通の作り（K-144）。同じ前処理の下書きを頼む口で見る（K2019-API-032）"
    }
   },
   "resolveLedgerAdvice": {
@@ -345,14 +363,17 @@
     "test_post_records_id_tickets_too_large": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-042"
+    },
+    "test_post_records_id_tickets_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_post_records_id_tickets_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
     "test_post_records_id_tickets_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
     "test_post_records_id_tickets_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
-    "test_post_records_id_tickets_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない",
-    "test_post_records_id_tickets_session_unresolved": "この口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2019-API-024・K2019-API-029・K2019-API-047 が見る"
+    "test_post_records_id_tickets_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない"
    }
   },
   "unlinkLedgerRecordTicket": {
@@ -369,6 +390,10 @@
     "test_delete_records_id_tickets_ticket_id_terms_pending": {
      "file": "apps/api/test/features/F1/terms.test.ts",
      "mark": "K53-API-005"
+    },
+    "test_delete_records_id_tickets_ticket_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
@@ -376,8 +401,7 @@
     "test_delete_records_id_tickets_ticket_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
     "test_delete_records_id_tickets_ticket_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
     "test_delete_records_id_tickets_ticket_id_rejected_403": "見えない件・担当でない件は 404 で断る（在る事を明かさない）。403 は返さない",
-    "test_delete_records_id_tickets_ticket_id_rejected_422": "体を受けない口。道の値が uuid でない時の 422 は入口の共通の作り（K-144）。同じ道の :id の確かめは K144-API-20192〜20195 が見る",
-    "test_delete_records_id_tickets_ticket_id_session_unresolved": "この口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2019-API-024・K2019-API-029・K2019-API-047 が見る"
+    "test_delete_records_id_tickets_ticket_id_rejected_422": "体を受けない口。道の値が uuid でない時の 422 は入口の共通の作り（K-144）。同じ道の :id の確かめは K144-API-20192〜20195 が見る"
    }
   },
   "setLedgerRecordShares": {
@@ -400,13 +424,16 @@
     "test_put_records_id_shares_too_large": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-042"
+    },
+    "test_put_records_id_shares_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_put_records_id_shares_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
     "test_put_records_id_shares_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
-    "test_put_records_id_shares_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
-    "test_put_records_id_shares_session_unresolved": "この口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2019-API-024・K2019-API-029・K2019-API-047 が見る"
+    "test_put_records_id_shares_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）"
    }
   },
   "setLedgerStageDispatch": {
@@ -429,13 +456,16 @@
     "test_put_record_stages_id_dispatch_too_large": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-042"
+    },
+    "test_put_record_stages_id_dispatch_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_put_record_stages_id_dispatch_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
     "test_put_record_stages_id_dispatch_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
-    "test_put_record_stages_id_dispatch_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）",
-    "test_put_record_stages_id_dispatch_session_unresolved": "この口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2019-API-024・K2019-API-029・K2019-API-047 が見る"
+    "test_put_record_stages_id_dispatch_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は 1 件を読む口と動かす口で見る（K2019-API-007・K2019-API-017）"
    }
   },
   "submitLedgerAiResult": {

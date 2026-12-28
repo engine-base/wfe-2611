@@ -7,13 +7,16 @@
     "test_get_ops_disclosure_ok": "K2026-API-001",
     "test_get_ops_disclosure_shape": "K2026-API-001",
     "test_get_ops_disclosure_rejected_401": "K2026-API-003",
-    "test_get_ops_disclosure_rejected_403": "K2026-API-003"
+    "test_get_ops_disclosure_rejected_403": "K2026-API-003",
+    "test_get_ops_disclosure_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
    },
    "na": {
     "test_get_ops_disclosure_rate_limited": "読む口の上限（60/min/user）は入口の共通の作り（K-144）で、運営の一覧の口と同じ数え方。この口だけの行は持たない",
     "test_get_ops_disclosure_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
-    "test_get_ops_disclosure_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）",
-    "test_get_ops_disclosure_session_unresolved": "運営の文脈が解けない時の 401 は入口の共通の作り（K-144）。口ごとに見ない"
+    "test_get_ops_disclosure_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
    }
   },
   "publishOpsDisclosure": {
@@ -31,13 +34,16 @@
     "test_post_ops_disclosure_versions_too_large": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-042"
+    },
+    "test_post_ops_disclosure_versions_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_post_ops_disclosure_versions_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
     "test_post_ops_disclosure_versions_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
-    "test_post_ops_disclosure_versions_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）",
-    "test_post_ops_disclosure_versions_session_unresolved": "運営の文脈が解けない時の 401 は入口の共通の作り（K-144）。口ごとに見ない"
+    "test_post_ops_disclosure_versions_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
    }
   },
   "revertOpsDisclosure": {
@@ -55,13 +61,16 @@
     "test_post_ops_disclosure_versions_id_revert_too_large": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-042"
+    },
+    "test_post_ops_disclosure_versions_id_revert_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_post_ops_disclosure_versions_id_revert_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
     "test_post_ops_disclosure_versions_id_revert_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
-    "test_post_ops_disclosure_versions_id_revert_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）",
-    "test_post_ops_disclosure_versions_id_revert_session_unresolved": "運営の文脈が解けない時の 401 は入口の共通の作り（K-144）。口ごとに見ない"
+    "test_post_ops_disclosure_versions_id_revert_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
    }
   },
   "addOpsSubprocessor": {
@@ -78,13 +87,16 @@
     "test_post_ops_disclosure_subprocessors_too_large": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-042"
+    },
+    "test_post_ops_disclosure_subprocessors_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
     }
    },
    "na": {
     "test_post_ops_disclosure_subprocessors_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
     "test_post_ops_disclosure_subprocessors_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
-    "test_post_ops_disclosure_subprocessors_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）",
-    "test_post_ops_disclosure_subprocessors_session_unresolved": "運営の文脈が解けない時の 401 は入口の共通の作り（K-144）。口ごとに見ない"
+    "test_post_ops_disclosure_subprocessors_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
    }
   }
  }

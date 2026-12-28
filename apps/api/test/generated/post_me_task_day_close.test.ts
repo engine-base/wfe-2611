@@ -1,71 +1,71 @@
-// 生成物（scripts/ci/gen_ears_tests.mjs ← 07_qa/test-plan/ears-test-mapping.json）。手で直さない。POST /api/v1/me/task-day/close
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { makeHarness, endpointOf, type Harness } from "../harness.js";
-import { args } from "../args.js";
+// 生成物（scripts/ci/gen_ears_tests.mjs ← 07_qa/test-plan/ears-test-mapping.json・ears-elsewhere.json）。手で直さない。POST /api/v1/me/task-day/close
+// 締めは、計画の状態・残りのチケットで答えが変わり、DB の関数が締めの時刻・振り分け・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2017）
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
 
-const e = endpointOf("closeMyTaskDay");
-let h: Harness;
-beforeAll(async () => {
-  h = await makeHarness();
-});
-afterAll(async () => {
-  await h.close();
-});
 describe("POST /api/v1/me/task-day/close", () => {
-  it("test_post_me_task_day_close_ok", async () => {
+  it("test_post_me_task_day_close_ok", () => {
     // EVENT-DRIVEN: WHEN POST /api/v1/me/task-day/close が「残ったチケットの行き先を選んで締める。引き継いでもらう物は引き継ぎの小窓から出す」として呼ばれたとき THEN Kaname は「締めた時刻と振り分け（明日へ・消す）を計画に残す。明日へ送った物は次の日の候補の先頭に出る。締めた事を証跡に残す」を行い 2xx を返す（自動側：頼まれた時だけ、自分のAI が振り分けの案を出す（人が押すまで何も変えない））
-    const who = e.auth === "ops" ? "ops" : "boss"; const r = await h.call(e, who, await args(h, e, who)); expect([200, 201]).toContain(r.status); const b = (await r.json()) as { data: unknown }; expect(b.data).toBeDefined(); if (e.kind === "create") expect((b.data as { id: string }).id).toBeTruthy();
+    // 本物の試験：apps/api/test/features/F7/task-day.test.ts の「K2017-API-009」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/task-day.test.ts", "utf8")).toContain("K2017-API-009");
   });
-  it("test_post_me_task_day_close_rejected_401", async () => {
+  it("test_post_me_task_day_close_rejected_401", () => {
     // UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）
-    const a = await args(h, e, "boss"); const before = await h.count(e.table); const r = await h.call(e, "anon", a); expect(r.status).toBe(e.auth === "public" ? 200 : 401); if (e.auth !== "public") { expect(((await r.json()) as { code: string }).code).toBe("UNAUTHENTICATED"); expect(await h.count(e.table)).toBe(before); }
+    // 本物の試験：apps/api/test/features/F7/task-day.test.ts の「K2017-API-012」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/task-day.test.ts", "utf8")).toContain("K2017-API-012");
   });
-  it("test_post_me_task_day_close_rejected_403", async () => {
+  it("test_post_me_task_day_close_rejected_403", () => {
     // UNWANTED: IF 閲覧のみの人か会社の人でないなら、Kaname は 403 を返し、何も変えない
-    if (e.kind === "create" && e.perm.word === "self") { const a = await args(h, e, "staff"); const r = await h.call(e, "staff", a); expect([201, 403, 404]).toContain(r.status); if (r.status === 201) { const d = ((await r.json()) as { data: Record<string, unknown> }).data; for (const c of ["owner_member_id", "opened_by_member_id", "member_id", "requested_by", "uploaded_by"]) if (c in d) expect(d[c], "持ち主は呼んだ人").toBe(h.S.staffA); } return; } const a = await args(h, e, e.auth === "ops" ? "ops" : "boss"); const before = await h.count(e.table); const who = e.auth === "ops" ? "boss" : e.kind === "list" || e.kind === "get" ? "opsB" : "staff"; const r = await h.call(e, who, a); expect([403, 404]).toContain(r.status); expect(await h.count(e.table)).toBe(before);
+    // 本物の試験：apps/api/test/features/F7/task-day.test.ts の「K2017-API-012」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/task-day.test.ts", "utf8")).toContain("K2017-API-012");
   });
-  it("test_post_me_task_day_close_conflict", async () => {
+  it("test_post_me_task_day_close_conflict", () => {
     // UNWANTED: IF 選べないチケットが在るなら、Kaname は 409 と E-TASK-002 を返し、計画も証跡も変えない
-    if (e.kind !== "create") return; const who = e.auth === "ops" ? "ops" : "boss"; const a = await args(h, e, who); const k = { headers: { "idempotency-key": "k-" + Math.random().toString(36).slice(2) } }; const r1 = await h.call(e, who, { ...a, ...k }); expect([200, 201]).toContain(r1.status); const before = await h.count(e.table); const r2 = await h.call(e, who, { ...a, ...k }); expect(r2.status).toBe(r1.status); expect(await r2.json()).toEqual(await r1.clone().json()); expect(await h.count(e.table)).toBe(before); const r3 = await h.call(e, who, { ...a, body: { ...(a.body as object), __changed: 1 }, ...k }); expect(r3.status).toBe(409);
+    // 本物の試験：apps/api/test/features/F7/task-day.test.ts の「K2017-API-010」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/task-day.test.ts", "utf8")).toContain("K2017-API-010");
   });
-  it("test_post_me_task_day_close_rejected_422", async () => {
+  it("test_post_me_task_day_close_rejected_422", () => {
     // UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない
-    const who = e.auth === "ops" ? "ops" : "boss"; if (e.kind === "list") { const r = await h.call(e, who, { query: { limit: "0" } }); expect(r.status).toBe(422); return; } if (e.kind === "get" || e.kind === "delete") { const r = await h.call(e, who, { id: "not-a-uuid" }); expect(r.status).toBe(422); return; } const a = await args(h, e, who); const before = await h.count(e.table); const r = await h.call(e, who, { ...a, body: { __unknown_field: "x", id: 12345 } }); expect(r.status).toBe(422); const b = (await r.json()) as { code: string; details: unknown[] }; expect(b.code).toBe("VALIDATION_ERROR"); expect(b.details.length).toBeGreaterThan(0); expect(await h.count(e.table)).toBe(before); const r2 = await h.call(e, who, { ...a, body: "{not json" }); expect(r2.status).toBe(422);
+    // 本物の試験：apps/api/test/features/F7/task-day.test.ts の「K2017-API-011」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/task-day.test.ts", "utf8")).toContain("K2017-API-011");
   });
-  it("test_post_me_task_day_close_conflict_2", async () => {
+  it("test_post_me_task_day_close_conflict_2", () => {
     // UNWANTED: IF その日をもう締めてあるなら、Kaname は 409 と E-TASK-003 を返し、計画も証跡も変えない
-    if (e.kind !== "create") return; const who = e.auth === "ops" ? "ops" : "boss"; const a = await args(h, e, who); const k = { headers: { "idempotency-key": "k-" + Math.random().toString(36).slice(2) } }; const r1 = await h.call(e, who, { ...a, ...k }); expect([200, 201]).toContain(r1.status); const before = await h.count(e.table); const r2 = await h.call(e, who, { ...a, ...k }); expect(r2.status).toBe(r1.status); expect(await r2.json()).toEqual(await r1.clone().json()); expect(await h.count(e.table)).toBe(before); const r3 = await h.call(e, who, { ...a, body: { ...(a.body as object), __changed: 1 }, ...k }); expect(r3.status).toBe(409);
+    // 本物の試験：apps/api/test/features/F7/task-day.test.ts の「K2017-API-010」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/task-day.test.ts", "utf8")).toContain("K2017-API-010");
   });
-  it("test_post_me_task_day_close_conflict_3", async () => {
+  it("test_post_me_task_day_close_conflict_3", () => {
     // UNWANTED: IF その日をまだ締められないなら、Kaname は 409 と E-TASK-004 を返し、計画も証跡も変えない
-    if (e.kind !== "create") return; const who = e.auth === "ops" ? "ops" : "boss"; const a = await args(h, e, who); const k = { headers: { "idempotency-key": "k-" + Math.random().toString(36).slice(2) } }; const r1 = await h.call(e, who, { ...a, ...k }); expect([200, 201]).toContain(r1.status); const before = await h.count(e.table); const r2 = await h.call(e, who, { ...a, ...k }); expect(r2.status).toBe(r1.status); expect(await r2.json()).toEqual(await r1.clone().json()); expect(await h.count(e.table)).toBe(before); const r3 = await h.call(e, who, { ...a, body: { ...(a.body as object), __changed: 1 }, ...k }); expect(r3.status).toBe(409);
+    // 本物の試験：apps/api/test/features/F7/task-day.test.ts の「K2017-API-010」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/task-day.test.ts", "utf8")).toContain("K2017-API-010");
   });
-  it("test_post_me_task_day_close_session_unresolved", async () => {
+  it("test_post_me_task_day_close_session_unresolved", () => {
     // UNWANTED: IF 今日の分を読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない
-    const a = await args(h, e, e.auth === "ops" ? "ops" : "boss"); const before = await h.count(e.table); const r = await h.call(e, "down", a); expect(r.status).toBe(503); expect(((await r.json()) as { code: string }).code).toBe("E-PAGE-003"); expect(await h.count(e.table)).toBe(before);
+    // 本物の試験：apps/api/test/features/F7/task-day.test.ts の「K2017-API-013」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/task-day.test.ts", "utf8")).toContain("K2017-API-013");
   });
-  it("test_post_me_task_day_close_too_large", async () => {
+  it("test_post_me_task_day_close_too_large", () => {
     // UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない
-    const who = e.auth === "ops" ? "ops" : "boss"; const a = await args(h, e, who); const before = await h.count(e.table); const r = await h.call(e, who, { ...a, body: JSON.stringify({ x: "a".repeat(1_048_577) }) }); expect(r.status).toBe(413); const b = (await r.json()) as { code: string; message: string }; expect(b.code).toBe("PAYLOAD_TOO_LARGE"); expect(b.message).toBe("送る内容が大きすぎます"); expect(await h.count(e.table)).toBe(before);
+    // 本物の試験：apps/api/test/features/contract/k144-contract.test.ts の「K144-API-042」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/contract/k144-contract.test.ts", "utf8")).toContain("K144-API-042");
   });
-  it("test_post_me_task_day_close_rate_limited", async () => {
-    // UNWANTED: IF 30/min/user を超えたら、Kaname は 429 と retry_after_sec を返す
-    const who = e.auth === "ops" ? "ops" : "boss"; h.limits["closeMyTaskDay"] = 2; const a = await args(h, e, who); await h.call(e, who, a); await h.call(e, who, a); const before = await h.count(e.table); const r = await h.call(e, who, a); expect(r.status).toBe(429); const b = (await r.json()) as { code: string; retry_after_sec: number }; expect(b.code).toBe("RATE_LIMITED"); expect(b.retry_after_sec).toBeGreaterThan(0); expect(await h.count(e.table)).toBe(before); delete h.limits["closeMyTaskDay"];
-  });
-  it("test_post_me_task_day_close_terms_pending", async () => {
+  // 当てはまらない（1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）。この葉は確定の口と案を頼む口で見る（K2017-API-014・K2017-API-039））：UNWANTED: IF 30/min/user を超えたら、Kaname は 429 と retry_after_sec を返す
+  it.todo("test_post_me_task_day_close_rate_limited");
+  it("test_post_me_task_day_close_terms_pending", () => {
     // UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない
-    const a = await args(h, e, e.auth === "ops" ? "ops" : "boss"); const before = await h.count(e.table); const r = await h.call(e, "pending", a); expect(r.status).toBe(403); expect(((await r.json()) as { code: string }).code).toBe("E-AUTH-010"); expect(await h.count(e.table)).toBe(before);
+    // 本物の試験：apps/api/test/features/F1/terms.test.ts の「K53-API-005」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F1/terms.test.ts", "utf8")).toContain("K53-API-005");
   });
-  it("test_post_me_task_day_close_mfa_pending", async () => {
-    // UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない
-    const a = await args(h, e, e.auth === "ops" ? "ops" : "boss"); const before = await h.count(e.table); const r = await h.call(e, "mfa", a); expect(r.status).toBe(403); expect(((await r.json()) as { code: string }).code).toBe("MFA_REQUIRED"); expect(await h.count(e.table)).toBe(before);
-  });
-  it("test_post_me_task_day_close_session_unresolved_2", async () => {
+  // 当てはまらない（止めは全部の口で同じ 1 か所の入口（op.ts）。本物のログインで印を立てて止まることは apps/api/test/features/F1/mfa-gate.test.ts の K321-API-001〜011、口ごとの止めは作った口の生成の試験 mfa_pending が見る）：UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない
+  it.todo("test_post_me_task_day_close_mfa_pending");
+  it("test_post_me_task_day_close_session_unresolved_2", () => {
     // UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない
-    const a = await args(h, e, e.auth === "ops" ? "ops" : "boss"); const before = await h.count(e.table); const r = await h.call(e, "down", a); expect(r.status).toBe(503); expect(((await r.json()) as { code: string }).code).toBe("E-PAGE-003"); expect(await h.count(e.table)).toBe(before);
+    // 本物の試験：apps/api/test/features/contract/k144-contract.test.ts の「K144-API-032」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/contract/k144-contract.test.ts", "utf8")).toContain("K144-API-032");
   });
-  it("test_post_me_task_day_close_shape", async () => {
+  it("test_post_me_task_day_close_shape", () => {
     // UBIQUITOUS: POST /api/v1/me/task-day/close の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う
-    const who = e.auth === "ops" ? "ops" : "boss"; const r = await h.call(e, who, await args(h, e, who)); const b = (await r.json()) as Record<string, unknown>; if (r.status < 300) { expect(b).toHaveProperty("data"); if (e.kind === "list") { expect(Array.isArray(b["data"])).toBe(true); expect(b["meta"]).toHaveProperty("limit"); } } else { expect(b).toHaveProperty("error"); expect(b).toHaveProperty("code"); }
+    // 本物の試験：apps/api/test/features/F7/task-day.test.ts の「K2017-API-009」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F7/task-day.test.ts", "utf8")).toContain("K2017-API-009");
   });
 });

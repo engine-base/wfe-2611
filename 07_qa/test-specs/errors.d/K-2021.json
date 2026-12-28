@@ -27,6 +27,7 @@
    "severity": "low",
    "source": [
     "D-078.4",
+    "D-126.18",
     "D-125.148"
    ],
    "support_code": "SKILL-001"
@@ -58,6 +59,7 @@
    "severity": "low",
    "source": [
     "D-078.4",
+    "D-126.18",
     "D-125.148"
    ],
    "support_code": "SKILL-002"
@@ -89,6 +91,7 @@
    "severity": "low",
    "source": [
     "D-078.4",
+    "D-126.18",
     "D-125.148"
    ],
    "support_code": "SKILL-003"
@@ -120,6 +123,7 @@
    "severity": "low",
    "source": [
     "D-078.4",
+    "D-126.18",
     "D-125.148"
    ],
    "support_code": "SKILL-004"
@@ -151,6 +155,7 @@
    "severity": "low",
    "source": [
     "D-078.4",
+    "D-126.18",
     "D-125.148"
    ],
    "support_code": "SKILL-005"
