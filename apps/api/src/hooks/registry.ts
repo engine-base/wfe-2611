@@ -10,6 +10,7 @@ import type { ObjectStore } from "@kaname/storage";
 import type { SecretsGateway } from "@kaname/secrets";
 import type { MemberHub } from "@kaname/db/listen";
 import type { MailAttachment } from "@kaname/notify/resend";
+import type { CardProvider } from "@kaname/billing";
 import type { Hook } from "../contract/deps.js";
 import type { FreshSession, StreamTiming } from "../features/F5/talk/stream.js";
 import type { EmbedQuery } from "../features/F7/search/embed-port.js";
@@ -42,6 +43,8 @@ export interface HookDeps {
   talkStream?: StreamTiming;
   /** 検索語のベクトルを作る境界（本人の PC の Bridge の取り口・K-1613 がつなぐ）。無ければ探す口は言葉の一致だけで答える（K-1614） */
   embedQuery?: EmbedQuery;
+  /** 決済の会社の呼び出し（関門 C7・K-2043）。設定が無い環境は null＝カードは準備中 */
+  cards?: CardProvider | null;
 }
 
 /** fuzz の的での差し方："same"＝本物と同じ make／{ skip: 理由 }＝的から外す／関数＝的だけ違う引数で作る */

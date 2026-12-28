@@ -1,6 +1,7 @@
 // チケットの表（K-251・キャンバス Main の表・一覧の共通の部品）。列は list-columns.tsx の 9 つのうち表示設定で選んだもの。
 //   番号と題名は /tickets/<id> へのリンク（next/link：画面の中で移り、外枠の口を読み直さない・K-235）。担当者は人の丸（共通の部品 Avatar）と普通の字の名前（色つきの札は種別と状態だけ・K-1675）、AI に任せていれば名前の横に「AI」の札（「〈名前〉のAI」とは書かない・D-128.26）。
 //   グループ・予定・実績は一覧の口に値が無いので空（D-144.3）。期限切れの行は期限の横に炎の印（読み上げ「期限切れ」）。題名は字のまま出す（K251-UI-016）。
+//   渡されて自分がまだ答えていない行は、題名の前に渡した人の印（HandedMark・K-2044）。
 //   自分に関わるものは期限で区切る（期限切れ・今日まで・今週・来週以降・件数は出さない）。読んだ行全部を区切り直し、中は口の並びのまま。
 //   下に「もっと見る」（次がある時だけ・押している間は押せない）。次の分が読めなかったら、読んだ行を残して「もう一度」（木の続きの 429 は待つ秒の間は押せない）
 //   K-252：一覧・グループの一覧は行の頭に選ぶ印（まだ使えない・disabled。列の頭は td で見出しに数えない・selectable）。
@@ -13,6 +14,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { Fragment, memo, type MouseEvent, type ReactNode } from "react";
 import { Avatar, Checkbox, ColorTag, colorOf } from "@/components/k";
+import { HandedMark } from "@/features/F7/due/due-mark";
 import * as F7 from "@/features/F7/list-slots";
 import { COLUMN_LABEL, type ColumnKey } from "./list-columns";
 import { indentOf, type TreeRow } from "./list-tree";
@@ -97,6 +99,7 @@ export function cellOf(
   marks?: ReadonlyMap<string, string>,
 ): { className?: string; late?: boolean; body: ReactNode } {
   const href = `/tickets/${encodeURIComponent(row.id)}` as Route;
+  const handed = row.handed ? <HandedMark from={row.handed.from.display_name} /> : null;
   switch (key) {
     case "kind":
       return {
@@ -130,9 +133,12 @@ export function cellOf(
             <TreeTitle
               {...tree}
               link={
-                <Link className="k-list-link" href={href} prefetch={false} onClick={openClick(row, onOpen)}>
-                  <span className="k-list-tree-title">{row.title}</span>
-                </Link>
+                <>
+                  {handed}
+                  <Link className="k-list-link" href={href} prefetch={false} onClick={openClick(row, onOpen)}>
+                    <span className="k-list-tree-title">{row.title}</span>
+                  </Link>
+                </>
               }
             />
           ),
@@ -140,9 +146,12 @@ export function cellOf(
       return {
         className: "k-list-title-cell",
         body: (
-          <Link className="k-list-link" href={href} prefetch={false} onClick={openClick(row, onOpen)}>
-            {row.title}
-          </Link>
+          <>
+            {handed}
+            <Link className="k-list-link" href={href} prefetch={false} onClick={openClick(row, onOpen)}>
+              {row.title}
+            </Link>
+          </>
         ),
       };
     case "stage":
@@ -175,11 +184,35 @@ export function cellOf(
   }
 }
 
-/** 行の頭の選ぶ印（まとめて操作は K-67 まで使えない・disabled で印は付かない） */
-function PickCell({ label }: { label: string }) {
+/** 選ぶ印を押せる形にする口（K-2040 の下見。渡さなければ押せない形のまま） */
+export interface ListPick {
+  /** 選んでいる行の id */
+  ids: ReadonlySet<string>;
+  onPick: (id: string, on: boolean) => void;
+  /** 列の頭の印：今出ている行を全部選ぶ・全部やめる */
+  onAll: (on: boolean) => void;
+}
+
+interface PickCellProps {
+  label: string;
+  /** 渡したら押せる */
+  live?: { checked: boolean; onChange: (on: boolean) => void } | undefined;
+}
+
+/** 行の頭の選ぶ印（live が無ければ使えない・disabled で印は付かない） */
+function PickCell({ label, live }: PickCellProps) {
   return (
     <td className="k-list-pick">
-      <Checkbox disabled aria-label={label} title="選ぶ（準備中）" data-choice="f4-list-table" />
+      {live ? (
+        <Checkbox
+          aria-label={label}
+          checked={live.checked}
+          onChange={(e) => live.onChange(e.target.checked)}
+          data-choice="f4-list-table"
+        />
+      ) : (
+        <Checkbox disabled aria-label={label} title="選ぶ（準備中）" data-choice="f4-list-table" />
+      )}
     </td>
   );
 }
@@ -194,13 +227,17 @@ interface RowProps {
   tree?: TreeCellProps;
   /** くり返すチケットの印（K-2022） */
   marks?: ReadonlyMap<string, string> | undefined;
+  /** 選んでいるか（pick を渡した時だけ・K-2040） */
+  picked?: boolean | undefined;
+  onPick?: ListPick["onPick"] | undefined;
 }
 
 /** 1 行。memo：渡す物が同じ行は描き直さない（木で 1 つ開け閉めしたとき、替わる行だけ描く・K-1594） */
-const Row = memo(function Row({ row, columns, selectable, open, onOpen, tree, marks }: RowProps) {
+const Row = memo(function Row({ row, columns, selectable, open, onOpen, tree, marks, picked, onPick }: RowProps) {
   const ctx = tree?.node.ctx === true;
   // 絞り込みの外の親は期限切れの印を出さない（条件に合う行ではない・字を薄くするだけ）
   const shown = ctx && row.overdue ? { ...row, overdue: false } : row;
+  const live = onPick ? { checked: picked === true, onChange: (on: boolean) => onPick(row.id, on) } : undefined;
   return (
     <tr
       id={tree ? treeRowId(tree.uid, row.id) : undefined}
@@ -209,8 +246,15 @@ const Row = memo(function Row({ row, columns, selectable, open, onOpen, tree, ma
       data-depth={tree ? indentOf(tree.node.depth) : undefined}
       data-level={tree ? tree.node.depth + 1 : undefined}
       data-ctx={ctx || undefined}
+      data-picked={picked || undefined}
     >
-      {selectable ? ctx ? <td className="k-list-pick" /> : <PickCell label={`${row.number} を選ぶ`} /> : null}
+      {selectable ? (
+        ctx ? (
+          <td className="k-list-pick" />
+        ) : (
+          <PickCell label={`${row.number} を選ぶ`} live={live} />
+        )
+      ) : null}
       {columns.map((k) => {
         const c = cellOf(k, shown, onOpen, tree, marks);
         return (
@@ -244,6 +288,8 @@ function sameRow(a: RowProps, b: RowProps): boolean {
     a.selectable === b.selectable &&
     a.open === b.open &&
     a.onOpen === b.onOpen &&
+    a.picked === b.picked &&
+    a.onPick === b.onPick &&
     sameNode(a.tree?.node, b.tree?.node) &&
     a.tree?.uid === b.tree?.uid &&
     a.tree?.open === b.tree?.open &&
@@ -272,13 +318,19 @@ export interface ListTableProps {
   tree?: TreeView;
   /** くり返すチケットの印（チケットの id → 印の字・K-2022）。列 repeat の升に出す */
   marks?: ReadonlyMap<string, string>;
+  /** 選ぶ印を押せる形にする（K-2040 の下見。渡さなければ押せない形のまま） */
+  pick?: ListPick;
 }
 
-type BodyProps = Pick<ListTableProps, "rows" | "columns" | "sections" | "onOpen" | "openId" | "tree" | "marks"> & {
+type BodyProps = Pick<
+  ListTableProps,
+  "rows" | "columns" | "sections" | "onOpen" | "openId" | "tree" | "marks" | "pick"
+> & {
   selectable: boolean;
 };
 
-function Body({ rows, columns, sections, selectable, onOpen, openId, tree, marks }: BodyProps) {
+function Body({ rows, columns, sections, selectable, onOpen, openId, tree, marks, pick }: BodyProps) {
+  const pickOf = (id: string) => (pick ? { picked: pick.ids.has(id), onPick: pick.onPick } : {});
   if (tree)
     return tree.rows.map((node) => (
       <Row
@@ -290,6 +342,7 @@ function Body({ rows, columns, sections, selectable, onOpen, openId, tree, marks
         onOpen={onOpen}
         tree={{ node, uid: tree.uid, open: tree.isOpen(node.id), setOpen: tree.setOpen }}
         marks={marks}
+        {...pickOf(node.id)}
       />
     ));
   const row = (r: ListItem) => (
@@ -301,6 +354,7 @@ function Body({ rows, columns, sections, selectable, onOpen, openId, tree, marks
       open={r.id === openId}
       onOpen={onOpen}
       marks={marks}
+      {...pickOf(r.id)}
     />
   );
   if (!sections) return rows.map(row);
@@ -333,7 +387,13 @@ export function ListTable({
   stale = false,
   tree,
   marks,
+  pick,
 }: ListTableProps) {
+  // 列の頭の印は、今出ている行（絞り込みの外の親を除く）が全部選ばれている時だけ付く
+  const shownIds = tree ? tree.rows.filter((n) => !n.ctx).map((n) => n.id) : rows.map((r) => r.id);
+  const all = pick
+    ? { checked: shownIds.length > 0 && shownIds.every((id) => pick.ids.has(id)), onChange: pick.onAll }
+    : undefined;
   return (
     <>
       <div
@@ -344,7 +404,7 @@ export function ListTable({
         <table className="k-list-table" aria-label="チケットの一覧" data-tree={tree ? "" : undefined}>
           <thead>
             <tr>
-              {selectable ? <PickCell label="すべて選ぶ" /> : null}
+              {selectable ? <PickCell label="すべて選ぶ" live={all} /> : null}
               {columns.map((k) => (
                 <th key={k} scope="col">
                   {COLUMN_LABEL[k]}
@@ -362,6 +422,7 @@ export function ListTable({
               openId={openId}
               {...(tree ? { tree } : {})}
               {...(marks ? { marks } : {})}
+              {...(pick ? { pick } : {})}
             />
           </tbody>
         </table>

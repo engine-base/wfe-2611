@@ -344,7 +344,7 @@ describe("K-1568 ゲストが自分のセキュリティの設定を読み、入
     expect(theirs.passkeys.map((k) => k.id).sort()).toEqual([o1, o2].sort());
   });
 
-  it("K1568-API-004 ゲストが 2 段階を付ける（ログインから 15 分の内）：始めるが 201（otpauth の URI）・確かめるが 201（バックアップコード 10 個）。付いた後の読みは two_factor true・mfa_pending false、先方の口は 403 MFA_REQUIRED でなくなる。security_events に two_factor_started と two_factor_enabled が 1 行ずつ", async () => {
+  it("K1568-API-004 ゲストが 2 段階を付ける（ログインから 15 分の内）：始めるが 201（otpauth の URI）・確かめるが 201（リカバリーコード 10 個）。付いた後の読みは two_factor true・mfa_pending false、先方の口は 403 MFA_REQUIRED でなくなる。security_events に two_factor_started と two_factor_enabled が 1 行ずつ", async () => {
     const g = await guest("totp");
     const t = await login(g);
     const before = await req("GET", PORTAL, undefined, bearer(t));

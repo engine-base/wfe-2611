@@ -131,7 +131,7 @@ describe("K-322 確認のコードで入る：確かめの前後で DB が落ち
     expect(again.status, await again.clone().text()).toBe(201);
   });
 
-  it("K322-API-003 部品が通った後、残りのバックアップコードを数える所で落ちる（backupCodes が読めない）：500・E-PAGE-003。生きたセッションも認証側のセッションも要求の前と同じ数。直った後に同じ 6 けた（同じ 30 秒）を新しい待ちの印で送ると 201", async () => {
+  it("K322-API-003 部品が通った後、残りのリカバリーコードを数える所で落ちる（backupCodes が読めない）：500・E-PAGE-003。生きたセッションも認証側のセッションも要求の前と同じ数。直った後に同じ 6 けた（同じ 30 秒）を新しい待ちの印で送ると 201", async () => {
     const u = await h.makeUser("countdown", { twoFactor: true });
     const p1 = await pendingOf(h, u);
     const p2 = await pendingOf(h, u);

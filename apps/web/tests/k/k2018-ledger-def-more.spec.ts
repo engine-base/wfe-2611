@@ -53,7 +53,12 @@ test("K2018-UI-015 自分のAI の札：meta.ai が { name: 高本のAI, stopped
   await expect(aiCard(page)).toHaveCount(1);
   await expect(aiCard(page).locator(".k-v2-card-title")).toHaveText("高本のAI");
   await expect(aiCard(page)).toContainText(BEFORE);
-  await expect(cardTitles(page)).toHaveText(["既存への影響", "グループごとの段階", "高本のAI", "計算しないが、結果は持つ"]);
+  await expect(cardTitles(page)).toHaveText([
+    "既存への影響",
+    "グループごとの段階",
+    "高本のAI",
+    "計算しないが、結果は持つ",
+  ]);
   await expect(page.getByText("AI は止まっています", { exact: false })).toHaveCount(0);
 
   await page.unrouteAll({ behavior: "wait" });
@@ -123,15 +128,10 @@ test("K2018-UI-020 埋めている頼み：選んだ台帳の fills に waiting 
   await expect.poll(() => m.reads).toBe(1);
 });
 
-test("K2018-UI-021 パンくず：「いまの場所」に「会社モデル」（行き先 /company-model）と「台帳の形」が出る", async ({
-  page,
-}) => {
+test("K2018-UI-021 パンくず：「いまの場所」に「台帳」（行き先 /records）と「台帳の形」が出る", async ({ page }) => {
   await openDefs(page);
   await expect(stageRows(page)).toHaveCount(5);
-  await expect(crumbs(page).getByRole("link", { name: "会社モデル", exact: true })).toHaveAttribute(
-    "href",
-    "/company-model",
-  );
+  await expect(crumbs(page).getByRole("link", { name: "台帳", exact: true })).toHaveAttribute("href", "/records");
   await expect(crumbs(page).getByText("台帳の形", { exact: true })).toHaveCount(1);
 });
 
@@ -145,7 +145,7 @@ for (const w of WIDTHS) {
     await page.unrouteAll({ behavior: "wait" });
     await mockLedgerDefs(page, { defs: [] });
     await page.reload();
-    await expect(page.getByText("まだ台帳がありません", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "まだ台帳がありません", exact: true })).toBeVisible();
     expect(await overflowX(page)).toBeLessThanOrEqual(1);
     await page.unrouteAll({ behavior: "wait" });
     await mockLedgerDefs(page, { meta: { can_manage: false } });

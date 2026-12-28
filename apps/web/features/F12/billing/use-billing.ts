@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { call, type CallResult } from "@/lib/api/call";
 import { ONCE } from "@/features/F4/create-ticket/ticket-shell";
 import type { BillingIn, ContactIn } from "./billing-shape";
+import { isPayment } from "./payment-shape";
 
 export const SCREEN = "billing";
 export const BILLING_KEY = ["k960", "billing"] as const;
@@ -21,6 +22,7 @@ function billingOf(v: unknown): BillingIn {
   if (!isObj(v) || typeof v["terms"] !== "string" || !Array.isArray(v["invoices"]) || !isObj(v["contact"]))
     throw new BillingReadError(false);
   if (!isObj(v["payee"]) || !Array.isArray(v["payee"]["lines"])) throw new BillingReadError(false);
+  if (!isPayment(v["payment"])) throw new BillingReadError(false);
   return v as unknown as BillingIn;
 }
 

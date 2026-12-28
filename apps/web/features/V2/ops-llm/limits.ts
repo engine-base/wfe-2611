@@ -1,8 +1,8 @@
 // 運営：AI の動かし方と使用量 の上限の計算（K-2012）。状態を持たない（入れ物 flow.tsx が呼び、views.tsx は出来た行を描くだけ）。
 //   会社ごとの上限＝この画面で個別に変えた値が在ればそれ、無ければ会社のプランの上限（運営の プラン の画面で決めた値）。
-//   上限が変わると、棒の右の字・超過・従量の請求・「従量に切り替わった会社」の知らせがその場で替わる
+//   上限が変わると、棒の右の字・状態（上限内／上限に届いて停止中）・「止まっている会社」の知らせがその場で替わる（従量で続ける道は無い・K-2051）
 import { limitChangeText, limitReasonText, type LimitChange } from "./limit-change";
-import type { CostRow, LimitHistoryItem, MeteredNotice, PermitRow, PermitStatus, PlanLimit, UsageMeter } from "./views";
+import type { CostRow, LimitHistoryItem, PermitRow, PermitStatus, PlanLimit, StoppedNotice, UsageMeter } from "./views";
 
 /** 会社の 1 行の元の値（上限は持たない。プランの鍵と今月使った量だけ） */
 export interface LlmCompany {
@@ -21,8 +21,6 @@ export interface LlmCompany {
   used: number | null;
   /** 上限に届いた時に、会社側で先に伝えた自分のAIの名前（居なければ null） */
   toldBy: string | null;
-  /** その会社のプランの、超過 1 万あたりの従量の値段（円）。在れば costRows の値段より先に使う。null＝値段がまだ無い */
-  meteredYenPerMan?: number | null;
   /** 今月の使用が上限に届いたか（本物の口はトークンの数で決める）。無ければ 万の数で比べる */
   reached?: boolean;
   /** プランの知らせる %（棒を黄にする境）。null・無しは黄にしない */
@@ -90,52 +88,45 @@ export function permitRows(
           ? null
           : meterOf(c, c.used, limit, c.id in overrides, `${c.used} / ${limit} 万`),
     };
-    return c.since ? { ...row, since: c.since } : row;
+    const open = c.used !== null && limit === null ? { unlimited: `${c.used} 万（上限なし）` } : {};
+    return { ...row, ...open, ...(c.since ? { since: c.since } : {}) };
   });
 }
 
-/** 超過の従量の請求の字。値段がまだ無ければ金額を書かない */
-function meteredText(over: number, yen: number | null, billOn: string): string {
-  return yen === null
-    ? `従量・${billOn} の請求書へ`
-    : `従量 ${(over * yen).toLocaleString("ja-JP")} 円・${billOn} の請求書へ`;
+/** 今月の上限に届いて止まっているか（いまの上限で見る。会社の側の「止まる」と同じ境＝上限ちょうどで止まる） */
+function isStopped(c: LlmCompany, used: number, limit: number): boolean {
+  return c.reached ?? used >= limit;
 }
 
-/** 費用の表の行（運営のキーを使っている会社だけ）。yenPerMan＝超過 1 万あたりの従量の値段（円。会社の行が値段を持てばそれが先）・
- *  billOn＝超過を載せる請求書の日（例「1/1」） */
+/** 費用の表の行（運営のキーを使っている会社だけ） */
 export function costRows(
   companies: readonly LlmCompany[],
   plans: readonly PlanLimit[],
   overrides: LimitOverrides,
-  yenPerMan: number | null,
-  billOn = "1/1",
 ): CostRow[] {
   return companies.flatMap((c) => {
     const limit = limitOf(plans, overrides, c);
     if (c.used === null || limit === null) return [];
-    const over = Math.max(0, c.used - limit);
-    const yen = c.meteredYenPerMan === undefined ? yenPerMan : c.meteredYenPerMan;
     return [
       {
         id: c.id,
         company: c.company,
         usage: meterOf(c, c.used, limit, c.id in overrides, `${c.used} 万 / ${limit} 万`),
-        over: over > 0 ? `${over} 万` : "0",
-        metered: over > 0 ? meteredText(over, yen, billOn) : null,
+        stopped: isStopped(c, c.used, limit),
       },
     ];
   });
 }
 
-/** 今月、上限に届いて従量に切り替わった会社（いまの上限で見る） */
-export function meteredNotices(
+/** 今月、上限に届いて止まっている会社（いまの上限で見る） */
+export function stoppedNotices(
   companies: readonly LlmCompany[],
   plans: readonly PlanLimit[],
   overrides: LimitOverrides,
-): MeteredNotice[] {
+): StoppedNotice[] {
   return companies.flatMap((c) => {
     const limit = limitOf(plans, overrides, c);
-    if (c.used === null || limit === null || !(c.reached ?? c.used > limit)) return [];
+    if (c.used === null || limit === null || !isStopped(c, c.used, limit)) return [];
     return [{ companyId: c.id, company: c.company, toldBy: c.toldBy }];
   });
 }

@@ -13,7 +13,7 @@ export const MINATO_ID = "0193c5a0-0000-7000-8000-000000020253";
 export const YAMADA_ID = "0193c5a0-0000-7000-8000-000000020254";
 export const ME_NAME = "高本 聖斗";
 export const SANO_NAME = "佐野 美穂";
-/** スミレ食品で今月「従量で続ける」を押した人（知らせの「会社側では◯◯のAIが先に伝えています」の◯◯） */
+/** スミレ食品で今月、上限の知らせを片づけた人（知らせの「会社側では◯◯のAIが先に伝えています」の◯◯） */
 export const SUMIRE_TOLD_BY = "佐藤 花";
 export const REASON = "問い合わせ「決算の資料の取り込みで、来月まで使用量が増える」";
 
@@ -39,11 +39,9 @@ interface CompanyA {
   plan_limit_man: number | null;
   limit_man: number | null;
   custom: boolean;
-  /** そのプランの、超過 1 万あたりの従量の値段（円）。決まっていなければ null */
-  metered_yen_per_man: number | null;
   /** そのプランの知らせる %（決まっていなければ null） */
   warn_percent: number | null;
-  /** 今月「従量で続ける」を押した会社の人の名前（無ければ null） */
+  /** 今月、上限の知らせを片づけた会社の人の名前（無ければ null） */
   told_by: string | null;
 }
 const ENGINE_BASE: CompanyA = {
@@ -61,7 +59,6 @@ const ENGINE_BASE: CompanyA = {
   plan_limit_man: 100,
   limit_man: 100,
   custom: false,
-  metered_yen_per_man: 300,
   warn_percent: 80,
   told_by: null,
 };
@@ -87,7 +84,6 @@ const MINATO: CompanyA = {
   plan_limit_man: 300,
   limit_man: 300,
   custom: false,
-  metered_yen_per_man: 300,
   warn_percent: 80,
   told_by: null,
 };
@@ -106,7 +102,6 @@ const YAMADA: CompanyA = {
   plan_limit_man: 20,
   limit_man: 20,
   custom: false,
-  metered_yen_per_man: 300,
   warn_percent: 80,
   told_by: null,
 };
@@ -124,23 +119,15 @@ export const LLM_A = {
   can_edit: true,
   plan_limits: PLAN_LIMITS_A,
   companies: [ENGINE_BASE, SUMIRE, MINATO, YAMADA],
-  providers: [
-    provider("anthropic", 2, 112, 33600),
-    provider("openai", 1, 28, 7000),
-    provider("google", 1, 10, 2000),
-  ],
+  providers: [provider("anthropic", 2, 112, 33600), provider("openai", 1, 28, 7000), provider("google", 1, 10, 2000)],
 };
 export type LlmA = typeof LLM_A;
 
-/** 下絵の metered：スミレ食品が上限に届き、従量で続けている（131 / 100 万）。会社の側で「従量で続ける」を押した人が居る */
-export const LLM_METERED: LlmA = {
+/** 下絵の stopped：スミレ食品が上限に届き、止まっている（100 / 100 万）。会社の側で知らせを片づけた人が居る */
+export const LLM_STOPPED_AT_LIMIT: LlmA = {
   ...LLM_A,
-  companies: [ENGINE_BASE, { ...SUMIRE, used_man: 131, reached: true, told_by: SUMIRE_TOLD_BY }, MINATO, YAMADA],
-  providers: [
-    provider("anthropic", 2, 148, 44400),
-    provider("openai", 1, 33, 8300),
-    provider("google", 1, 12, 2400),
-  ],
+  companies: [ENGINE_BASE, { ...SUMIRE, used_man: 100, reached: true, told_by: SUMIRE_TOLD_BY }, MINATO, YAMADA],
+  providers: [provider("anthropic", 2, 124, 37200), provider("openai", 1, 28, 7000), provider("google", 1, 10, 2000)],
 };
 /** 下絵の limit-custom：株式会社ENGINE BASE だけ 150 万に上げてある */
 export const LLM_CUSTOM: LlmA = {
@@ -168,11 +155,11 @@ export const LLM_STOPPED: LlmA = {
     c.tenant_id === ENGINE_BASE_ID ? { ...c, status: "requested" as const, allowed_on: null } : c,
   ),
 };
-/** 値段がまだ無い（従量の値段・提供者の費用が null）・会社の側で誰も「従量で続ける」を押していない */
+/** 提供者の費用がまだ無い（null）・会社の側で誰も知らせを片づけていない */
 export const LLM_NO_PRICE: LlmA = {
-  ...LLM_METERED,
-  companies: LLM_METERED.companies.map((c) => ({ ...c, metered_yen_per_man: null, told_by: null })),
-  providers: LLM_METERED.providers.map((p) => ({ ...p, cost_yen: null })),
+  ...LLM_STOPPED_AT_LIMIT,
+  companies: LLM_STOPPED_AT_LIMIT.companies.map((c) => ({ ...c, told_by: null })),
+  providers: LLM_STOPPED_AT_LIMIT.providers.map((p) => ({ ...p, cost_yen: null })),
 };
 
 const change = (id: string, at: string, from_man: number, to_man: number, reset: boolean, reason: string) => ({
@@ -211,21 +198,30 @@ export type LimitA = typeof LIMIT_A;
 export const LIMIT_SAVED: LimitA = {
   ...LIMIT_A,
   limit_man: 200,
-  history: [change("0193c5a0-0000-7000-8000-00000002025b", "2026-12-27T06:05:00Z", 150, 200, false, REASON), ...HISTORY_A],
+  history: [
+    change("0193c5a0-0000-7000-8000-00000002025b", "2026-12-27T06:05:00Z", 150, 200, false, REASON),
+    ...HISTORY_A,
+  ],
 };
 /** プランの値に戻した後の答え */
 export const LIMIT_RESET: LimitA = {
   ...LIMIT_A,
   limit_man: 100,
   custom: false,
-  history: [change("0193c5a0-0000-7000-8000-00000002025c", "2026-12-27T06:05:00Z", 150, 100, true, REASON), ...HISTORY_A],
+  history: [
+    change("0193c5a0-0000-7000-8000-00000002025c", "2026-12-27T06:05:00Z", 150, 100, true, REASON),
+    ...HISTORY_A,
+  ],
 };
 /** ほかの運営の人が先に 180 万に変えていた */
 export const LIMIT_LATEST: LimitA = {
   ...LIMIT_A,
   limit_man: 180,
   history: [
-    { ...change("0193c5a0-0000-7000-8000-00000002025d", "2026-12-27T05:58:00Z", 150, 180, false, "先に変えた"), actor_name: SANO_NAME },
+    {
+      ...change("0193c5a0-0000-7000-8000-00000002025d", "2026-12-27T05:58:00Z", 150, 180, false, "先に変えた"),
+      actor_name: SANO_NAME,
+    },
     ...HISTORY_A,
   ],
 };
@@ -280,22 +276,25 @@ export async function mockOpsLlm(page: Page): Promise<LlmMock> {
     const r = p.endsWith("/me/security") ? { status: 403, body: FORBIDDEN_A } : m.stepUp();
     await route.fulfill({ status: r.status, contentType: "application/json", body: JSON.stringify(r.body) });
   });
-  await page.route(/\/api\/v1\/ops\/(llm$|workspaces\/[0-9a-f-]{36}\/llm_(limit|permit)$)/, async (route: Route, req: Request) => {
-    const u = new URL(req.url());
-    const hit = ROUTES.find(([, method, rx]) => method === req.method() && rx.test(u.pathname));
-    if (!hit) return route.fallback();
-    const [key] = hit;
-    m.calls.push(`${req.method()} ${u.pathname}${u.search}`);
-    if (req.method() !== "GET") m.bodies.push(req.postDataJSON() as unknown);
-    const r = await m.on[key](req);
-    if (r === "abort") return route.abort("failed");
-    await route.fulfill({
-      status: r.status,
-      headers: { "access-control-allow-origin": "*" },
-      contentType: "application/json",
-      body: JSON.stringify(r.body),
-    });
-  });
+  await page.route(
+    /\/api\/v1\/ops\/(llm$|workspaces\/[0-9a-f-]{36}\/llm_(limit|permit)$)/,
+    async (route: Route, req: Request) => {
+      const u = new URL(req.url());
+      const hit = ROUTES.find(([, method, rx]) => method === req.method() && rx.test(u.pathname));
+      if (!hit) return route.fallback();
+      const [key] = hit;
+      m.calls.push(`${req.method()} ${u.pathname}${u.search}`);
+      if (req.method() !== "GET") m.bodies.push(req.postDataJSON() as unknown);
+      const r = await m.on[key](req);
+      if (r === "abort") return route.abort("failed");
+      await route.fulfill({
+        status: r.status,
+        headers: { "access-control-allow-origin": "*" },
+        contentType: "application/json",
+        body: JSON.stringify(r.body),
+      });
+    },
+  );
   return m;
 }
 

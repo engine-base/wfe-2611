@@ -58,7 +58,9 @@ export const KINDS: Readonly<Record<string, KindRule>> = {
   "handover.withdrawn": { tag: "write", ticket: false, href: null, afterDelete: true },
   // 設定（前から：0083・0112・0089・20261119051731）
   "security.new_device": settingKind("/mfa-setup"),
-  "security.admin_recovery_requested": settingKind(null), // 管理者が受け取る知らせ。本人の 2 段階認証の設定の道では用が足りない
+  "security.admin_recovery_requested": settingKind(null), // 管理者に頼む道は無くした（K-2045）。前に届いた行を出すためだけに残す
+  // 運営が本人を確かめて 2 段階認証を外した（K-2045）：その人の会社の管理者に。押すとメンバーの画面
+  "security.two_factor_reset": settingKind("/members"),
   "bridge.connected": settingKind("/setup/bridge"),
   // 使った量が、本人の決めた割合（既定 80%）を超えた（K-1959・app.usage_notify_near）。割合と窓は params に通さない（決まった字・画面で確かめる）
   "usage.near": settingKind("/setup/bridge"),
@@ -87,6 +89,8 @@ export const KINDS: Readonly<Record<string, KindRule>> = {
   "billing.overdue_week": settingKind("/billing"),
   // 運営の請求（K-981・D-156.53）：運営が月の請求書を出したことを管理者に知らせる。行き先は請求書の画面（K-960）
   "billing.invoice_issued": settingKind("/billing"),
+  // カードの引き落としができなかった（K-2043・D-206.4）：管理者全員に、請求書 1 枚につき 1 回。直す画面はプランと支払い
+  "billing.card_failed": settingKind("/billing"),
   // メンバーが抜けた（段11 K-838・D-154.25）：その会社のほかの有効な管理者に。押すと設定のメンバーの画面（決める人の答え answer=730d094adf6a）。
   //   6 つの札にメンバー・会社の動きの札は無いので、いちばん近い setting（管理者が受け取る会社の設定の動き・請求先や止める日と同じ）
   "member.left": settingKind("/members"),

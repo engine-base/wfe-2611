@@ -219,8 +219,46 @@
     padding-bottom: var(--k-s-sm);
     padding-left: var(--k-s-md);
   }
+  /* 押して開く所は、横のボタンと並べて 160 より狭くなるならボタンを次の行へ送る（人数と「マネージャー」が縦書きにならない・K-2039） */
   .k-f10m-toggle {
+    flex-basis: var(--k-c-create-pick-width);
     padding-left: 0;
+  }
+}
+
+/* タブレットの幅（768〜1023）：左と中のメニューで本文が狭いので、名前とメールを 1 行目いっぱいに、役割・状態・最後に使った日を 2 行目に置く。
+   招待中の行の操作は 3 行目（6 列のままだと名前が 1 字ずつ折れる・K-2039） */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .k-inv-row.k-f10m-row,
+  .k-inv-row.k-f10m-row[data-invited] {
+    grid-template-columns: auto minmax(0, auto) minmax(0, auto) minmax(0, 1fr) auto;
+    gap: var(--k-s-xs) var(--k-s-md);
+  }
+  .k-inv-row.k-f10m-row .k-inv-who {
+    grid-column: 2 / 5;
+    grid-row: 1;
+  }
+  .k-inv-row.k-f10m-row .k-inv-role-cell,
+  .k-inv-row.k-f10m-row .k-inv-state,
+  .k-inv-row.k-f10m-row .k-f10m-last {
+    grid-row: 2;
+  }
+  .k-inv-row.k-f10m-row .k-inv-role-cell {
+    grid-column: 2;
+  }
+  .k-inv-row.k-f10m-row .k-inv-state {
+    grid-column: 3;
+  }
+  .k-inv-row.k-f10m-row .k-f10m-last {
+    grid-column: 4;
+  }
+  .k-inv-row.k-f10m-row .k-inv-more {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .k-inv-row.k-f10m-row[data-invited] .k-inv-more {
+    grid-column: 2 / -1;
+    grid-row: 3;
   }
 }
 

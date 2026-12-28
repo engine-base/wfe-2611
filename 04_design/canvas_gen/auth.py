@@ -32,15 +32,15 @@ authpage("Auth2FA.dc.html", "2 段階認証",
   + boxes("4829")
   + '<div style="font-size: 11px; color: %s; text-align: center">数字は 30 秒ごとに変わる ・ 6 つそろうと自動で進む</div>' % MUTED
   + big("入る", "p", "Main.dc.html")
-  + '<div style="border-top: 1px solid #EDF0F4; padding-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; text-align: center"><a href="AuthRecover.dc.html">認証アプリが使えない</a><a href="AuthRecover.dc.html">端末をなくした</a><span style="color: %s">この画面は 2 段階認証を付けている人だけに出る</span></div>' % MUTED)
+  + '<div style="border-top: 1px solid #EDF0F4; padding-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; text-align: center"><a href="AuthRecover.dc.html">リカバリーコードで入る</a><span style="color: %s">この画面は 2 段階認証を付けている人だけに出る</span></div>' % MUTED)
 # 3 端末をなくした
 opt = lambda ic, t, d, href: '<a href="%s" style="display: flex; gap: 12px; align-items: flex-start; border: 1px solid #DDE2E9; border-radius: 10px; padding: 12px 14px; text-decoration: none; color: #131B27">%s<span style="flex: 1"><b style="font-weight: 600; display: block">%s</b><span style="font-size: 12px; color: %s; line-height: 1.6">%s</span></span><span style="color: #8A94A3">›</span></a>' % (href, icon(ic, NAVY, 30), t, MUTED, d)
 authpage("AuthRecover.dc.html", "端末をなくしたとき",
   '<a href="AuthLogin.dc.html" style="font-size: 12px">← ログインに戻る</a><b style="font-size: 18px">端末をなくしたとき</b>'
   + '<div style="font-size: 13px; color: %s; line-height: 1.7">パスキーの端末や認証アプリが使えないときは、次のどちらかで入れます。SMS では入れません（乗っ取りに弱いため）。</div>' % MUTED
-  + opt("鍵", "バックアップコードで入る", "2 段階認証を付けたときに保存した 10 個のコードのうち 1 つを入れる。1 つは 1 回だけ使える", "#")
+  + opt("鍵", "リカバリーコードで入る", "2 段階認証を付けたときに保存した 10 個のコードのうち 1 つを入れる。1 つは 1 回だけ使える", "#")
   + '<div style="display: flex; gap: 8px; margin-top: -4px">' + inp("例：7KQM-2XPA") + '</div>'
-  + opt("管", "ワークスペースの管理者に再設定を頼む", "管理者が本人であることを確かめて、入り方を作り直す。頼んだこと・作り直したことは記録に残る", "#")
+  + opt("運", "リカバリーコードも無いときは、運営に問い合わせる", "運営が、登録のメールと会社の管理者にあなた本人かを確かめてから、2 段階認証を外す。頼んだこと・外したことは記録に残る", "#")
   + '<div style="background: #F7F8FA; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.7">入れたら、すぐに新しいパスキーを付け、なくした端末を「ログインと安全」から取り消してください。なくした端末の分身の作業は止まります</div>', 460)
 
 # 4 2段階認証を付ける（MeLogin の上の小窓）
@@ -51,18 +51,18 @@ s = modal(ML, mhead("パスワードと 2 段階認証を付ける", "MeLogin.dc
   + mbody(step("1", "本人確認", "パスキーで確かめました（11:24）", "done")
   + step("2", "パスワードを決める", '12 文字以上 ・ 漏れたことのあるパスワードは使えない<div style="margin-top: 6px">' + inp("新しいパスワード", "•••••••••••••••", False, "password") + '</div><span style="color: #166534">✓ 強さ：十分（16 文字）</span>', "done")
   + step("3", "認証アプリで読み取る", '<div style="display: flex; gap: 14px; align-items: center; margin-top: 6px; flex-wrap: wrap">' + qr + '<div style="font-size: 12px; line-height: 1.8">Google Authenticator・1Password などで読み取る<br>読み取れないときは手で入れる：<br><code style="font-size: 13px; background: #F2F4F7; border-radius: 4px; padding: 2px 6px">JBSW Y3DP EHPK 3PXP</code> <a href="#" style="font-size: 11px">写す</a></div></div>', "now")
-  + step("4", "アプリに出た 6 けたを入れる", boxes("51") + '<div style="font-size: 11px; color: %s; margin-top: 6px; text-align: center">合っていれば、次にバックアップコードが出る</div>' % MUTED, "next"))
+  + step("4", "アプリに出た 6 けたを入れる", boxes("51") + '<div style="font-size: 11px; color: %s; margin-top: 6px; text-align: center">合っていれば、次にリカバリーコードが出る</div>' % MUTED, "next"))
   + mfoot(btn("やめる", "", "MeLogin.dc.html"), btn("確かめる", "p", "MeBackup.dc.html")), 600, "2 段階認証を付ける")
 save("MeTotp.dc.html", "2 段階認証を付ける", s)
-# 5 バックアップコード
+# 5 リカバリーコード
 codes = ["7KQM-2XPA", "Q9RT-6LMV", "H2DW-8NCE", "P5XB-3JFU", "M8ZK-1TQS", "C4VN-7HRY", "W6GE-9PLD", "T3JA-5BXK", "R1UF-4MWZ", "E7LC-2YQN"]
-s = modal(ML, mhead("バックアップコード", "MeLogin.dc.html", icon("鍵", NAVY, 28), "端末をなくしたときに入るためのコード。いまだけ表示する")
+s = modal(ML, mhead("リカバリーコード", "MeLogin.dc.html", icon("鍵", NAVY, 28), "端末をなくしたときに入るためのコード。いまだけ表示する")
   + mbody('<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; background: #F7F8FA; border-radius: 10px; padding: 14px">' + "".join('<code style="font-size: 15px; letter-spacing: .06em; text-align: center; background: #FFFFFF; border: 1px solid #DDE2E9; border-radius: 6px; padding: 6px">%s</code>' % c for c in codes) + '</div>'
   + '<div style="display: flex; gap: 8px; justify-content: center">' + btn("ダウンロード（.txt）") + btn("写す") + btn("印刷") + '</div>'
   + '<div style="border: 1px solid #F1D9A8; background: #FFF8EE; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.7"><b style="font-weight: 500; color: #7A4A05">この画面を閉じると、二度と表示されません</b><br>パスワード管理アプリか、紙に書いて安全な所にしまってください。1 つは 1 回だけ使えます。足りなくなったら作り直せます（前のコードは使えなくなる）</div>'
   + check("コードを安全な所に保存した", True))
-  + mfoot(btn("2 段階認証を付けて閉じる", "p", "MeLogin.dc.html")), 520, "バックアップコード")
-save("MeBackup.dc.html", "バックアップコード", s)
+  + mfoot(btn("2 段階認証を付けて閉じる", "p", "MeLogin.dc.html")), 520, "リカバリーコード")
+save("MeBackup.dc.html", "リカバリーコード", s)
 
 # 6 スマホのパスキーで入る（K-304・answer=fe708d209427 の 2）：QR は Kaname でなくブラウザが出す。Kaname の QR の絵（qr）は使わず、手順の説明の 1 枚にする
 st = lambda n, t: '<div style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px"><b style="width: 22px; height: 22px; flex: none; border-radius: 99px; background: #EEF3FD; color: #22345C; display: grid; place-items: center; font-size: 11px">%s</b><span style="line-height: 1.6">%s</span></div>' % (n, t)
@@ -84,8 +84,8 @@ ML = open(P + "MeLogin.dc.html", encoding="utf-8").read()
 s = modal(ML, mhead("2 段階認証を付ける", "MeLogin.dc.html", "", "付けると、入るたびに認証アプリの 6 けたも打つ。いつでも外せる")
   + mbody(step("1", "本人確認", "パスキーで確かめました（11:30）", "done")
   + step("2", "認証アプリで QR を読み取る（この 1 回だけ）", '<div style="display: flex; gap: 14px; align-items: center; margin-top: 6px; flex-wrap: wrap">' + qr + '<div style="font-size: 12px; line-height: 1.8">Google Authenticator・1Password などで読み取る<br>読み取ると、アプリにこのアカウントが入る<br>読み取れないときは手で入れる：<br><code style="font-size: 13px; background: #F2F4F7; border-radius: 4px; padding: 2px 6px">JBSW Y3DP EHPK 3PXP</code></div></div>', "now")
-  + step("3", "アプリに出た 6 けたを入れる", boxes("") + '<div style="font-size: 11px; color: %s; margin-top: 6px; text-align: center">合っていれば、バックアップコードが出て、付け終わる</div>' % MUTED, "next")
-  + '<div style="background: #F7F8FA; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.7">付けたあとは、パスキーで入るときも 6 けたを打つ。スマホをなくしたらバックアップコードで入る</div>')
+  + step("3", "アプリに出た 6 けたを入れる", boxes("") + '<div style="font-size: 11px; color: %s; margin-top: 6px; text-align: center">合っていれば、リカバリーコードが出て、付け終わる</div>' % MUTED, "next")
+  + '<div style="background: #F7F8FA; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.7">付けたあとは、パスキーで入るときも 6 けたを打つ。スマホをなくしたらリカバリーコードで入る</div>')
   + mfoot(btn("やめる", "", "MeLogin.dc.html"), btn("確かめる", "p", "MeBackup.dc.html")), 600, "2 段階認証を付ける")
 save("Me2FA.dc.html", "2 段階認証を付ける", s)
 

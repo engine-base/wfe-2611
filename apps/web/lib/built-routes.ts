@@ -16,6 +16,7 @@ export const BUILT_ROUTES: readonly string[] = [
   "/approvals",
   "/audit",
   "/billing",
+  "/billing-setup",
   "/company-model",
   "/dev/ai-settings",
   "/dev/f4-items",

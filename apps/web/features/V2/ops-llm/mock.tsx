@@ -1,14 +1,13 @@
 import type { V2Screen } from "@/features/V2/types";
 import { OpsLlmHost } from "./flow";
 import {
-  METERED_YEN_PER_MAN,
   OPS_LLM,
   OPS_LLM_ACTOR,
   OPS_LLM_CUSTOM,
   OPS_LLM_CUSTOM_LOG,
   OPS_LLM_EDIT_REASON,
   OPS_LLM_EMPTY,
-  OPS_LLM_METERED,
+  OPS_LLM_STOPPED,
   PLAN_LIMITS,
   type OpsLlmBase,
 } from "./sample";
@@ -17,7 +16,6 @@ import {
 const host = (base: OpsLlmBase) => ({
   ...base,
   planLimits: PLAN_LIMITS,
-  yenPerMan: METERED_YEN_PER_MAN,
   actor: OPS_LLM_ACTOR,
 });
 /** 個別に変えた行が在る状態の最初の値（個別の上限と、それを決めた時の記録） */
@@ -36,9 +34,9 @@ export const SCREEN: V2Screen = {
       render: () => <OpsLlmHost {...host(OPS_LLM)} />,
     },
     {
-      key: "metered",
-      label: "上限に届いて従量に切り替わった会社が在る",
-      render: () => <OpsLlmHost {...host(OPS_LLM_METERED)} />,
+      key: "stopped",
+      label: "上限に届いて止まっている会社が在る",
+      render: () => <OpsLlmHost {...host(OPS_LLM_STOPPED)} />,
     },
     {
       key: "limit-custom",

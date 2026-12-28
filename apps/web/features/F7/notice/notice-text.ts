@@ -146,11 +146,17 @@ const KIND_TEXT: Record<string, TextOf> = {
     (n) => `${n} の渡しが取り消されました`,
   ),
   "security.new_device": () => "新しい PC からログインがありました。心当たりが無いときは設定で確かめてください",
+  // 運営が 2 段階認証を外した（K-2045）：外された人の名前（payload の from_name）。行き先は口の href（/members）
+  "security.two_factor_reset": (_w, _n, r) => {
+    const person = textParam(r.params, "from_name");
+    return `運営が本人を確かめて、${person ? `${person}さん` : "メンバー"}の 2 段階認証を外しました`;
+  },
   // 使った量の知らせ（K-1959）：決まった字（割合と窓は params に通らないので文に出さない）。行き先は口の href（/setup/bridge）
   "usage.near": () => "AI の使った量が、知らせる割合を超えました。「PC と使った量」で確かめられます",
   // 段 13 の請求（K-960・D-156.73・D-156.83）：決まった字（月・額・期限は params に通らないので文に出さない）。行き先は口の href（/billing）
   "billing.contact_changed": () => "請求先が変わりました",
   "billing.invoice_issued": () => "新しい請求書が届きました",
+  "billing.card_failed": () => "カードの引き落としができませんでした。支払い方法を確かめてください",
   "billing.overdue": () => "お支払いの期限を過ぎた請求書があります",
   "billing.overdue_week": () => "お支払いの期限から 1 週間たった請求書があります。このままだと止めることがあります",
   // 段 13 の止める日（K-1008・D-156.73・D-156.23）：決まった字（日付は params に通らないので文に出さない・上の帯で確かめる）。行き先は口の href（無ければ押せない行）

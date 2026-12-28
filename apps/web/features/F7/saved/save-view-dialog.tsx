@@ -3,7 +3,7 @@
 //   SaveViewDialog：値を受け取って描く（口は呼ばない）。onName・onSubmit が無ければ読むだけ（モックの見本）。
 //   見える人は 自分だけ／グループの全員。「左のメニューに出す」「増えたら知らせる」は機能がまだなので押せない形（D-151.9・D-145.9）。
 //   失敗は、欄の下の赤い字（名前が空・長い・同じ名前・制御文字）と小窓の上の赤い箱（それ以外）。書いた中身は消さない。文は正本の 1 件（D-142.2）
-//   SaveViewButton：今の URL（K-478 の「URL が状態」）から保存の体を作り、口 createSavedView に 1 回送る。グループを選んでいない一覧では押せない形
+//   SaveViewButton：今の URL（K-478 の「URL が状態」）から保存の体を作り、口 createSavedView に 1 回送る。グループを選んでいない一覧では出さない（K-2058）
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Button, Dialog, NoticeBox, TextField, errorText, notify } from "@/components/k";
 import { useTicketPriorities } from "@/features/F9/settings/use-priorities";
@@ -171,24 +171,14 @@ export interface SaveViewButtonProps {
   q?: string;
 }
 
-/** 「検索条件を保存」。グループの一覧（?scope=）でだけ押せる。押すと小窓を開き、今の URL の絞り・列・行の高さを保存する */
+/** 「検索条件を保存」。グループの一覧（?scope=）でだけ出す。押すと小窓を開き、今の URL の絞り・列・行の高さを保存する */
 export function SaveViewButton({ className = "k-list-tool", q = "" }: SaveViewButtonProps) {
   const search = useUrlSearch();
   const scopeId = search.get("scope");
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
-  if (!scopeId)
-    return (
-      <button
-        type="button"
-        className={className}
-        aria-disabled="true"
-        title="グループの一覧で保存できます"
-        onClick={(e) => e.preventDefault()}
-      >
-        検索条件を保存
-      </button>
-    );
+  // 保存先のグループが無い一覧では出さない（押せないボタンを残さない・K-2058）
+  if (!scopeId) return null;
   return (
     <>
       <button ref={btn} type="button" className={className} onClick={() => setOpen(true)}>

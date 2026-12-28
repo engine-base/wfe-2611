@@ -339,14 +339,14 @@ test("K318-UI-003 パスワードと 2 段階（パスキーなし）：札「�
   const m = await mockApi(page, PASSWORD_2FA);
   await openList(page);
   await expect(pill(page, "認証アプリ")).toHaveText("付けている");
-  await expect(row(page, "認証アプリ")).toContainText("バックアップコード 残り 9 個");
+  await expect(row(page, "認証アプリ")).toContainText("リカバリーコード 残り 9 個");
   await expect(row(page, "認証アプリ").getByRole("button", { name: "外す", exact: true })).toHaveCount(0);
   const b = row(page, "認証アプリ").getByRole("button", { name: "コードを作り直す", exact: true });
   await expect(b).toBeEnabled();
   await b.click();
-  await expect(page.getByText("バックアップコードを作り直しますか？")).toBeVisible();
+  await expect(page.getByText("リカバリーコードを作り直しますか？")).toBeVisible();
   await page.getByRole("button", { name: "やめる", exact: true }).click();
-  await expect(page.getByText("バックアップコードを作り直しますか？")).toHaveCount(0);
+  await expect(page.getByText("リカバリーコードを作り直しますか？")).toHaveCount(0);
   await expect.poll(() => m.reads).toBe(1);
 });
 

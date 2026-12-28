@@ -14,8 +14,9 @@ const TABS = [
   { name: "つないだ AI", path: "/workspace/ai" },
   { name: "設定", path: "/settings/company" },
 ] as const;
-/** 下の 2 行（K-2034 で足した・頁の中の形は k2034-ws-nav.spec.ts が見る） */
+/** 下の 3 行（K-2034・K-2048 で足した・頁の中の形は k2034-ws-nav.spec.ts と k2048-company-model-ws.spec.ts が見る） */
 const MORE = [
+  { name: "会社モデル", path: "/company-model" },
   { name: "AI の動かし方", path: "/settings/llm" },
   { name: "退会する", path: "/settings/close" },
 ] as const;

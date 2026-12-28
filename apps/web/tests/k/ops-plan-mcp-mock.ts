@@ -3,42 +3,14 @@
 //   答えの形は 11_tickets/K-1517.md の「口」の表（OpsMcpPlanCaps 7 欄・OpsMcpPlanCapsImpact 6 欄・meta）。
 //   字・数は下絵（apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-v105-data.ts）と同じになる値。今は 2026-12-06 10:15（日本時間）に止める。固定の待ちは使わない
 import type { Page, Request, Route } from "@playwright/test";
+import { MCP_GROUPS_SAMPLE } from "../../app/(dev)/dev/mock/f12-ops2/plan-mcp-groups";
 import { uid } from "./ops-answers";
 
 export const MCP_NOW = new Date("2026-12-06T01:15:00Z");
 export const MCP_PATH = "/ops/plans/mcp";
 
-/** 12 のまとまり（K-1517 の MCP_GROUPS と MCP_GROUP_INFO の字そのまま・並びも同じ） */
-export const GROUPS_A = [
-  {
-    key: "view",
-    label: "見る",
-    description: "チケットの一覧・1 本・全体・探す・つながり・決定・確認項目・成果物・依頼・人の一覧を読む",
-  },
-  { key: "create", label: "作る", description: "チケット・下書き・決定・確認項目を作る・依頼を受けてチケットにする" },
-  {
-    key: "update",
-    label: "更新",
-    description: "チケットの項目・本文・完了・消す・戻す・つながり・成果物・依頼の振り分けと断り",
-  },
-  { key: "talk", label: "話す", description: "スレッドに書く・直す・消す・星・依頼への返事" },
-  { key: "record", label: "記録", description: "操作の記録・本文の版・項目の変わり・実行の記録を読む" },
-  { key: "handover", label: "渡す", description: "渡す・受ける・断る・引き取る・促す・取り下げ・ゲストに見せる" },
-  { key: "run", label: "実行", description: "Claude がチケットの仕事をする（始める・進み・結果・止める）" },
-  { key: "knowledge", label: "知識", description: "ナレッジの読み書き・公開・共有・上げる頼み" },
-  { key: "conversation", label: "会話", description: "自分の AI との会話を読む・題名を直す・消す" },
-  { key: "self", label: "自分", description: "知らせ・お知らせ・保存した見方・問い合わせ・自分の設定" },
-  {
-    key: "settings_read",
-    label: "設定の読み",
-    description: "グループ・層・ゲスト・種別・段・優先・マイルストーン・追加項目・会社の設定・人の詳細を読む",
-  },
-  {
-    key: "settings_write",
-    label: "設定の変更",
-    description: "上の設定を作る・直す・消す・並べ替え・人を招く（管理者の束）",
-  },
-] as const;
+/** 12 のまとまり（下見と同じ見本 1 つ・中の操作つき） */
+export const GROUPS_A = MCP_GROUPS_SAMPLE;
 export const GROUP_KEYS = GROUPS_A.map((g) => g.key);
 
 type Closed = readonly string[];

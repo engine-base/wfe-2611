@@ -11,6 +11,7 @@ import Link from "next/link";
 import type { ReactNode, SyntheticEvent } from "react";
 import {
   Bot,
+  Building2,
   ClipboardList,
   LogOut,
   Route,
@@ -82,7 +83,7 @@ export function WsHead({
 }
 
 /** 第 2 ナビの項目のキー */
-export type WsSubKey = "members" | "rules" | "log" | "ai" | "settings" | "llm" | "close";
+export type WsSubKey = "members" | "rules" | "log" | "ai" | "settings" | "model" | "llm" | "close";
 interface SubItem {
   key: WsSubKey;
   label: string;
@@ -96,6 +97,8 @@ const WS_ITEMS: readonly SubItem[] = [
   { key: "log", label: "記録", icon: ClipboardList, href: "/audit" },
   { key: "ai", label: "つないだ AI", icon: Bot, href: "/workspace/ai" },
   { key: "settings", label: "設定", icon: Settings, href: "/settings/company" },
+  // 会社モデルは左のメニューからここへ移した（K-2048・D-200.19）
+  { key: "model", label: "会社モデル", icon: Building2, href: "/company-model" },
   // 下見のとおり、管理に属する頁はこの並びに入れる（K-2034）。「支払い方法」は頁が出来てから足す
   { key: "llm", label: "AI の動かし方", icon: Route, href: "/settings/llm" },
   { key: "close", label: "退会する", icon: LogOut, href: "/settings/close" },

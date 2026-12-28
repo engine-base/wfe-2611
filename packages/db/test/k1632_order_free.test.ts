@@ -136,6 +136,7 @@ const PLAN_TESTS: Readonly<Record<string, "stage" | "own" | "nodb">> = {
   "apps/api/test/features/F12/flow-billing-plan.test.ts": "stage",
   "apps/api/test/features/F12/ops-catalog.test.ts": "stage",
   "apps/api/test/features/F12/ops-llm.test.ts": "stage",
+  "apps/api/test/features/F12/ops-managed-limit.test.ts": "stage",
   "apps/api/test/features/F12/ops-mcp-plan-caps.test.ts": "stage",
   "apps/api/test/features/F12/ops-plan-keys.test.ts": "stage",
   "apps/api/test/features/F12/ops-plan-shape.test.ts": "stage",

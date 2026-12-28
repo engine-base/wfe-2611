@@ -1,6 +1,7 @@
 "use client";
 // 概要の右の列の「残りの量」（折れ線）と「分類ごと」（選択肢ごとの完了／全部）。値を受け取って描くだけ（K-1958・キャンバス Overview）。
 //   値が無い（null）ときは、何を入れると出るかの 1 行。データで決まる位置と幅は style でなく svg の属性で書く
+import { AppLink } from "@/components/k/app-link";
 import { ColorTag, type ColorKey } from "@/components/k";
 import { ColorRect } from "../gantt/gantt-bar";
 import { Box } from "./box";
@@ -116,11 +117,11 @@ export function ClassCounts({ value }: { value: ClassCountsProps | null }) {
       <ul className="k-f7-overview-classes">
         {value.items.map((c) => (
           <li key={c.id}>
-            <a className="k-list-link" href={c.href}>
+            <AppLink className="k-list-link" href={c.href}>
               <ColorTag color={c.color} size="sm">
                 {c.name}
               </ColorTag>
-            </a>
+            </AppLink>
             <div className="k-f7-overview-meter" aria-hidden="true">
               <svg className="k-f7-overview-svg" viewBox="0 0 100 1" preserveAspectRatio="none">
                 <ColorRect color={c.color} width={c.total > 0 ? (c.done / c.total) * 100 : 0} />

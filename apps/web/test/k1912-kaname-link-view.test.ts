@@ -13,7 +13,7 @@ describe("K-1912 AI の答えの中の Kaname へのリンクの出し方", () =
     expect(kanameLinkView("/ai/memory?id=m1")).toBe("text");
   });
   it("K1912-UT-003 画面が作られたら、同じ道がリンクに変わる（作った道の一覧だけで決まる）", () => {
-    expect(kanameLinkView("/tasks", (r) => r === "/tasks")).toBe("link");
+    expect(kanameLinkView("/records", (r) => r === "/records")).toBe("link");
     expect(kanameLinkView("/tickets/abc", () => false)).toBe("text");
   });
 });

@@ -2,6 +2,7 @@
 // 子チケット・つながりの見た目（段 5・K-452・キャンバス TdLink。枝 c/段5 の下絵・部品先行）。口とはまだつながず、値と押したときの関数を props で受けて描くだけ。
 //   つながりは「関連」「派生元」「先にやる（続く）」。「続く」は期限を動かすときに一緒に動かせる（K-1967）。作る面で足せるのは関連と派生元だけ。
 //   子チケットは「子チケットを作る」から（親の担当・期限を写せる）。つながりは今あるチケットを探して足す／外す（チケットは消えない）。
+import { TicketLink } from "@/features/F5/approve-complete/ticket-link";
 import type { ChangeEvent, ReactNode, Ref } from "react";
 import { Badge, Button, ColorTag, Confirm, Dialog, Radio, Tabs, TextField, type ColorKey } from "@/components/k";
 import "./links.css";
@@ -65,9 +66,9 @@ function StageBadge({ t }: { t: Pick<TicketRef, "stage" | "color"> }) {
 function TicketNo({ t }: { t: TicketRef }) {
   if (t.href && t.visible !== false) {
     return (
-      <a className="k-f4-links-no k-f4-links-link" href={t.href}>
+      <TicketLink className="k-f4-links-no k-f4-links-link" href={t.href}>
         {t.number}
-      </a>
+      </TicketLink>
     );
   }
   return <span className="k-f4-links-no">{t.number}</span>;
@@ -87,9 +88,9 @@ function RefBody({ t }: { t: TicketRef }) {
     <>
       <TicketNo t={t} />
       {t.titleInLink && t.href ? (
-        <a className="k-f4-links-title k-f4-links-link" href={t.href}>
+        <TicketLink className="k-f4-links-title k-f4-links-link" href={t.href}>
           {t.title}
-        </a>
+        </TicketLink>
       ) : (
         <span className="k-f4-links-title">{t.title}</span>
       )}

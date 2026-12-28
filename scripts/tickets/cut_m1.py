@@ -20,7 +20,7 @@ PLAN = {
     "KN-8": [
         ("登録とメールの確認の口", "API", ["createSignup", "resendSignupEmail", "getSignupStatus", "getCurrentTerms", "verifySignup", "consentToTerms"], [],
          "登録（保留の申し込み）・確認のメール・確認・規約の同意を契約の口で作る（今の /api/auth-ext の登録の道すじを移す・K-21 と一緒に）。"),
-        ("ログインと 2 段階のコードの口", "API", ["signInWithPassword", "signOut", "verifySignInCode", "getServiceStatus", "requestAdminRecovery"], [],
+        ("ログインと 2 段階のコードの口", "API", ["signInWithPassword", "signOut", "verifySignInCode", "getServiceStatus", "requestRecoveryHelp"], [],
          "パスワード＋2 段階のコードのログイン・ログアウト・止まっているときの知らせ・管理者に戻してもらう申し出を契約の口で作る。"),
         ("パスワードの再設定の口", "API", ["requestPasswordReset", "resetPassword"], [],
          "メールで届くリンクから新しいパスワードを決め、済んだら全部の端末と Bridge を切る。"),
@@ -118,7 +118,6 @@ EXPLICIT = {
     "KN-27": ["requestAcceptance", "updateTicketClientShare"],
     "KN-26": ["listClients"],
     "KN-30": ["listOpsPlans", "listPlanHistory", "listPlanProposals", "createPlanProposal", "updatePlanProposal", "getPlanProposalImpact", "submitPlanProposal", "decidePlanProposal", "returnPlanProposal"],
-    "KN-19": ["resetMemberTwoFactor"],
     "K-19": ["stepUp"],
     "KN-21": ["listRules", "createRule", "checkRule"],   # 最初に作るのはルールの画面（節目②）。取引先（節目③）・決まり（節目②）は同じ口を使う
 }

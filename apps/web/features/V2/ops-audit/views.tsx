@@ -3,7 +3,8 @@
 //   全部のワークスペースをまたいで、運営の誰が・どこに・何をしたかと、セキュリティの出来事を見る入口。
 //   行のワークスペースを押すと、そのワークスペースの詳細の「記録」に着く。運営の人のできることを変えるのは「運営の人」の画面
 //   表は 3 つとも、今の運営の画面と同じ表（絞り込みの札・探す欄・幅で出し分ける表＝features/V2/ops-list.tsx の OpsList）
-import { Badge, Button, Empty, PageBody, PageHeader, Tabs, TextLink, type BadgeTone } from "@/components/k";
+import { Badge, Button, Empty, LoadingBody, PageBody, PageHeader, Tabs, type BadgeTone } from "@/components/k";
+import { OpsLink } from "@/features/F12/ops/ops-parts";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { Note, Stack } from "@/features/V2/parts";
 import { OpsList, type OpsFilter } from "@/features/V2/ops-list";
@@ -58,6 +59,8 @@ export interface OpsAuditViewProps {
   logTotal?: number;
   /** 本人の確かめを待っている出来事の全部の数（無ければ渡した行から数える） */
   waitingTotal?: number;
+  /** 答えを待つ間（題・タブは出したまま、面の中だけを棒にする。数は出さない・K-2038） */
+  loading?: boolean;
   /** 前の分がまだ在る時だけ渡す。押すと後ろに足される */
   moreLogs?: MoreProps;
   moreSecurity?: MoreProps;
@@ -88,7 +91,7 @@ const SECURITY_STATE: Record<SecurityState, { label: string; tone: BadgeTone }> 
 };
 
 function Place({ place }: { place: AuditPlace }) {
-  return place.href ? <TextLink href={place.href}>{place.name}</TextLink> : <span>{place.name}</span>;
+  return place.href ? <OpsLink href={place.href}>{place.name}</OpsLink> : <span>{place.name}</span>;
 }
 
 const LOG_COLUMNS: RespColumn<AuditLogRow>[] = [
@@ -196,7 +199,7 @@ function PeoplePanel({ people, teamHref }: { people: readonly OpsPersonRow[]; te
       text={(r) => `${r.name} ${r.role} ${r.can}`}
       foot={
         <Note>
-          運営の人を足す・外す・できることを変えるのは <TextLink href={teamHref}>運営の人</TextLink>{" "}
+          運営の人を足す・外す・できることを変えるのは <OpsLink href={teamHref}>運営の人</OpsLink>{" "}
           の画面で行います。変えたことは、この画面の記録に残ります。
         </Note>
       }
@@ -222,8 +225,10 @@ export function OpsAuditView(p: OpsAuditViewProps) {
             items={[
               {
                 value: "log",
-                label: `運営の記録 ${p.logTotal ?? p.logs.length}`,
-                panel: (
+                label: p.loading ? "運営の記録" : `運営の記録 ${p.logTotal ?? p.logs.length}`,
+                panel: p.loading ? (
+                  <LoadingBody shape="table" />
+                ) : (
                   <>
                     <LogPanel logs={p.logs} />
                     <More more={p.moreLogs} />
@@ -233,7 +238,9 @@ export function OpsAuditView(p: OpsAuditViewProps) {
               {
                 value: "security",
                 label: waiting > 0 ? `セキュリティの出来事 ${waiting}` : "セキュリティの出来事",
-                panel: (
+                panel: p.loading ? (
+                  <LoadingBody shape="table" />
+                ) : (
                   <>
                     <SecurityPanel security={p.security} />
                     <More more={p.moreSecurity} />
@@ -242,8 +249,12 @@ export function OpsAuditView(p: OpsAuditViewProps) {
               },
               {
                 value: "people",
-                label: `運営の人 ${p.people.length}`,
-                panel: <PeoplePanel people={p.people} teamHref={p.teamHref} />,
+                label: p.loading ? "運営の人" : `運営の人 ${p.people.length}`,
+                panel: p.loading ? (
+                  <LoadingBody shape="table" />
+                ) : (
+                  <PeoplePanel people={p.people} teamHref={p.teamHref} />
+                ),
               },
             ]}
           />

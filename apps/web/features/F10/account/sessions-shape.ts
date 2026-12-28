@@ -4,7 +4,8 @@
 export interface SessionItem {
   id: string;
   kind: "web" | "bridge" | "api";
-  name: string;
+  /** 端末の名乗りが無いログイン（確認のメールから入った等）は null（sessions.device_label） */
+  name: string | null;
   place: string | null;
   issued_at: string;
   last_seen_at: string;
@@ -52,7 +53,7 @@ export const EVENT_TEXT: Readonly<Record<string, string>> = {
   passkey_removed: "パスキーを外した",
   password_changed: "パスワードを変えた",
   two_factor_disabled: "2 段階認証を外した",
-  backup_codes_regenerated: "バックアップコードを作り直した",
+  backup_codes_regenerated: "リカバリーコードを作り直した",
   step_up: "本人確認を取り直した",
   sessions_revoked: "端末を切った",
   suspicious_connection: "場所か端末が急に変わったので、入り直しにした",
@@ -97,8 +98,9 @@ export function whenText(iso: string, now: number): string {
   return monthDay(iso);
 }
 
-const nameOf = (s: SessionItem): string => s.name.trim() || NO_NAME;
-const iconOf = (s: SessionItem): DeviceRow["icon"] => (PHONE.test(s.name) ? "phone" : s.current ? "laptop" : "monitor");
+const nameOf = (s: SessionItem): string => (s.name ?? "").trim() || NO_NAME;
+const iconOf = (s: SessionItem): DeviceRow["icon"] =>
+  PHONE.test(s.name ?? "") ? "phone" : s.current ? "laptop" : "monitor";
 
 export function toDevices(answer: SessionsAnswer, now: number): DeviceRow[] {
   return answer.sessions.map((s) => ({

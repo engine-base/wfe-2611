@@ -192,7 +192,7 @@ export function PcList({
   );
 }
 
-/** 使った量（5 時間の枠・週の枠）と、ワークスペースごとの内訳（K-1960）。
+/** 使った量（5 時間の枠・週の枠・K-1960）。ワークスペースごとの内訳は、値が無いので出さない（K-2058）。
  *  値は口 getMyUsage の答え（use-usage.ts）。値のある窓は「いま N% ・ HH:MM にまた満ちる」と帯の長さを出す。
  *  値の無い窓・読む前は、今までどおり数も帯の長さも出さない（D-145.9）。
  *  読めなかった時は 5 時間の枠の箱に正本の文を 1 行で出す */
@@ -204,11 +204,6 @@ export function Usage({
   return (
     <>
       <UsageMeters {...(usage ? { usage } : {})} {...(failed ? { failed } : {})} />
-      <section className="k-pc-card" aria-labelledby="pc-per-ws-title">
-        <div className="k-pc-card-head">
-          <h2 id="pc-per-ws-title">ワークスペースごとの内訳（週の枠）</h2>
-        </div>
-      </section>
       <Limits notify={notify ?? null} />
     </>
   );
@@ -240,7 +235,7 @@ export function UsageMeters({ usage, failed }: { usage?: UsageView | null; faile
 }
 
 /** 超えそうなとき（キャンバス MePC）。知らせる割合は本人が決める（K-1959）。
- *  「枠を使い切ったら」は選べる中身の決めが無いので、空で押せない形のまま（D-145.9） */
+ *  自分のサブスクの枠は Kaname が制限しないので、使い切った時の動きは選ばせない（K-2042・D-205） */
 function Limits({ notify }: { notify: NotifySetting | null }) {
   return (
     <section className="k-pc-card" aria-labelledby="pc-limits-title">
@@ -248,18 +243,6 @@ function Limits({ notify }: { notify: NotifySetting | null }) {
         <h2 id="pc-limits-title">超えそうなとき</h2>
       </div>
       <NotifyRow notify={notify} />
-      <div className="k-pc-set-row">
-        <span className="k-pc-set-label">枠を使い切ったら</span>
-        <button
-          type="button"
-          aria-disabled="true"
-          tabIndex={-1}
-          aria-label="枠を使い切ったら（まだ選べません）"
-          className="k-pc-pick"
-        >
-          <span aria-hidden="true">▾</span>
-        </button>
-      </div>
     </section>
   );
 }

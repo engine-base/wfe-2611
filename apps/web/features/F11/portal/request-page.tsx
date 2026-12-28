@@ -32,7 +32,8 @@ export function RequestPage({ id }: { id: string }) {
   const relogin = () => router.push(`/login?next=${encodeURIComponent(`/portal/requests/${id}`)}`);
 
   if (t.expired) return <SessionExpired onRelogin={relogin} />;
-  if (t.read.isPending) return null;
+  // 空白にしない（ホームから来た時に画面が消えて見えない・K-2046）。会社の名前は出さない
+  if (t.read.isPending) return <p className="k-f11p-note">読み込んでいます</p>;
   const r = t.read.data;
   if (!r || !r.ok) {
     const kind = r?.err.kind;
@@ -41,7 +42,7 @@ export function RequestPage({ id }: { id: string }) {
       return <NotVisible what="この依頼" groupName="" onBack={toHome} />;
     return <ErrorState code={errorCodeOf(r.err)} acts={[() => void t.read.refetch()]} />;
   }
-  if (home.isPending) return null;
+  if (home.isPending) return <p className="k-f11p-note">読み込んでいます</p>;
   if (!h) {
     const kind = home.data?.ok === false ? home.data.err.kind : undefined;
     if (kind === "unauthenticated") return <SessionExpired onRelogin={relogin} />;

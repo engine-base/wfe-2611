@@ -1,0 +1,59 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261229110000_payment_methods_both.sql",
+    "packages/billing/src/card-provider.ts",
+    "apps/api/src/features/F12/billing/card.ts",
+    "apps/api/src/features/F12/ops/card-charges.ts",
+    "apps/api/src/webhooks/payment.ts",
+    "apps/api/src/hooks/billing-card.ts",
+    "apps/api/src/hooks/ops-card-charges.ts",
+    "05_flow/screen_api.d/K-2043.py",
+    "apps/api/test/features/F12/card.kit.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/billing-card.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/billing-card.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/billing-card.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/post_workspace_payment_method_card_setup.test.ts",
+    "apps/api/test/generated/put_workspace_payment_method_card.test.ts",
+    "apps/api/test/generated/delete_workspace_payment_method_card.test.ts",
+    "apps/api/test/generated/post_ops_invoices_card_charges.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/billing/**",
+    "apps/web/features/F12/billing-setup/**",
+    "apps/web/features/V2/billing-setup/**",
+    "apps/web/features/F12/ops2/bills-screen.tsx",
+    "apps/web/features/F12/ops2/bills-shape.ts",
+    "apps/web/features/F12/ops2/use-ops-bills.ts",
+    "apps/web/features/F12/ops/ws-tenant-shape.ts",
+    "apps/web/lib/security-headers.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2043-payment-shape.test.ts",
+    "apps/web/tests/k/k2043-billing-setup.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2043-billing-setup.spec.ts": "答えの見本 billing-mock.ts・ops-bills-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2043",
+  "apps/web/test/k2043-payment-shape.test.ts": "答えの見本 billing-mock.ts を読む・K-2043"
+ }
+}

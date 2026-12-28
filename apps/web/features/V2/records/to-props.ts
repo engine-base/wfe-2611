@@ -94,6 +94,5 @@ export function recordsViewOf(defs: readonly LedgerA[], ledger: LedgerA, list: R
       ? { footNote: LIST_ONLY_NOTE }
       : {}),
     empty: { title: `まだ${ledger.name}がありません`, text: EMPTY_TEXT },
-    ledgerDefHref: "/settings/ledgers",
   };
 }

@@ -10,6 +10,7 @@
 //   下見では、その行はメンバーの画面の下絵（v2-layers）へ行く（本体の道 /members はログインが要る）
 import {
   Bot,
+  Building2,
   ClipboardList,
   CreditCard,
   LogOut,
@@ -60,6 +61,7 @@ export const V2_WS_ENTRIES: readonly WsEntry[] = [
   real("記録", ClipboardList, "/audit"),
   real("つないだ AI", Bot, "/workspace/ai"),
   real("設定", Settings, "/settings/company"),
+  v2("company-model", "会社モデル", Building2),
   v2("billing-setup", "支払い方法", CreditCard),
   v2("llm-routes", "AI の動かし方", Route),
   v2("account-close", "退会する", LogOut),

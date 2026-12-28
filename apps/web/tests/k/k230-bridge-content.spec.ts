@@ -483,7 +483,7 @@ test("K230-UI-014 この PC に Bridge が入っている：小窓は開かな�
   await expect(page.getByTestId("pairing-code")).toHaveCount(0);
 });
 
-test("K230-UI-015 使った量の箱（つながっている）：「5 時間の枠」「週の枠」と「ワークスペースごとの内訳（週の枠）」の箱は出すが、本当の値が無いので数（%）も帯の長さも出さない（D-145.9）", async ({
+test("K230-UI-015 使った量の箱（つながっている）：「5 時間の枠」「週の枠」の箱は出すが、本当の値が無いので数（%）も帯の長さも出さない（D-145.9）", async ({
   page,
 }) => {
   await mockApi(page, { devices: ["live"] });
@@ -496,9 +496,8 @@ test("K230-UI-015 使った量の箱（つながっている）：「5 時間の
   await expect.poll(() => bars.count()).toBeGreaterThanOrEqual(2);
   for (let i = 0; i < (await bars.count()); i += 1)
     expect(Math.round((await bars.nth(i).boundingBox())?.width ?? 0)).toBe(0);
-  const per = page.locator(`${BODY} .k-pc-card`, { hasText: "ワークスペースごとの内訳（週の枠）" });
-  await expect(per).toBeVisible();
-  await expect(per.locator(".k-pc-row")).toHaveCount(0);
+  // 値の無い「ワークスペースごとの内訳」は出さない（K-2058）
+  await expect(page.locator(BODY)).not.toContainText("ワークスペースごとの内訳");
 });
 
 test("K230-UI-016 本文の見出しはキャンバスどおり「PC と使った量」（つながっている状態の level 1 の見出し）。「PC をつなぐ」の見出しは小窓の題だけ", async ({
@@ -749,7 +748,7 @@ test("K230-UI-024 小窓を開いている間にこの PC で Bridge が入っ�
   await expect(page.locator(`${BODY} .k-pc-card`, { hasText: "この PC の Bridge" })).toBeVisible();
 });
 
-test("K230-UI-025 超えそうなとき（つながっている）：キャンバスのカードを出す。使った量の口が答えないので（この試験の作り物に無い）、切り替えと選ぶ欄はグレー（薄さ 0.55）で押せず、押しても変わらない。選ぶ欄に値の字を書かない", async ({
+test("K230-UI-025 超えそうなとき（つながっている）：キャンバスのカードを出す。使った量の口が答えないので（この試験の作り物に無い）、切り替えはグレー（薄さ 0.55）で押せず、押しても変わらない。枠を使い切った時の行は無い（K-2042）", async ({
   page,
 }) => {
   await mockApi(page, { devices: ["live"] });
@@ -757,24 +756,18 @@ test("K230-UI-025 超えそうなとき（つながっている）：キャン�
   const card = page.locator(`${BODY} .k-pc-card`, { hasText: "超えそうなとき" });
   expect(await color(card, "background-color")).toBe(WHITE);
   expect(await color(card, "border-top-left-radius")).toBe("10px");
-  await expect(card.locator(".k-pc-set-row")).toHaveCount(2);
-  await expect(card.locator(".k-pc-set-row").nth(0)).toContainText("80% を超えたら知らせる");
-  await expect(card.locator(".k-pc-set-row").nth(1)).toContainText("枠を使い切ったら");
+  await expect(card.locator(".k-pc-set-row")).toHaveCount(1);
+  await expect(card.locator(".k-pc-set-row")).toContainText("80% を超えたら知らせる");
+  await expect(card).not.toContainText("枠を使い切ったら");
   const sw = card.getByRole("switch");
-  const pick = card.locator(".k-pc-set-row").nth(1).getByRole("button");
-  for (const el of [sw, pick]) {
-    await expect(el).toHaveAttribute("aria-disabled", "true");
-    expect(await seenOpacity(el), "先祖まで掛けた薄さ（二重にしない）").toBeCloseTo(0.55, 2);
-    expect(await el.getAttribute("tabindex")).toBe("-1");
-  }
+  await expect(sw).toHaveAttribute("aria-disabled", "true");
+  expect(await seenOpacity(sw), "先祖まで掛けた薄さ（二重にしない）").toBeCloseTo(0.55, 2);
+  expect(await sw.getAttribute("tabindex")).toBe("-1");
   // 値が無いので「切」の形（aria-checked=false・つまみは左）で出し、押しても変わらない
   await expect(sw).toHaveAttribute("aria-checked", "false");
   await sw.click({ force: true });
   await expect(sw).toHaveAttribute("aria-checked", "false");
-  await pick.click({ force: true });
-  await expect(page.getByRole("listbox")).toHaveCount(0);
-  await expect(card).not.toContainText("満ちるまで待つ");
-  expect((await pick.innerText()).replace(/\s|▾/g, ""), "選ぶ欄に値の字を出さない").toBe("");
+  await expect(card.getByRole("button")).toHaveCount(0);
 });
 
 test("K230-UI-026 見出しの行（幅 375）：戻る・見出しの行と説明の行の縦の間はキャンバスの 10px", async ({ page }) => {

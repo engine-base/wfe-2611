@@ -1,7 +1,7 @@
 "use client";
 // 台帳 の下絵の入れ物（K-2004）：いま見ている台帳・自分のAI の案を配ったか・「リストを取り込む」の小窓の段を持つ。views は描くだけ。
 //   「台帳を切り替える」の箱で台帳を選ぶと、その台帳（案件・制作の進み・請求）の中身に替わる。見本の無い台帳（問い合わせ）は選べない形。
-//   カード・行の題を押すと台帳の 1 件の下絵へ、「台帳の形を変える」は台帳の形の下絵へ移る。
+//   カード・行の題を押すと台帳の 1 件の下絵へ移る。台帳の形へは題の下のタブで移る。
 //   「リストを取り込む」→ 小窓（顧客リストを入れる → 入れる台帳を選ぶ〔いま見ている台帳が最初から選ばれている〕→ 台帳の下書き）
 //     →「台帳に入れる」で小窓が閉じ、選んだ台帳に行が増えて知らせが出る（別の台帳を選んだ時は、その台帳に替わる）。やめる・×・Esc は閉じるだけ。
 //   止まっているものの案の「配る」「私がやる」を押すと、案の箱が消えて知らせが出る。
@@ -10,6 +10,7 @@ import { useState } from "react";
 import { notify } from "@/components/k";
 import { mockHref } from "@/features/V2/soon";
 import { setName } from "./ledgers";
+import { followLedger } from "./mock-ledgers";
 import { ListImportDialog, type ListImportDraft, type ListImportStep } from "./list-import";
 import { RecordsView, type RecordsRow, type RecordsViewProps } from "./views";
 
@@ -65,6 +66,7 @@ export function RecordsFlow({
     setAdded({ ...added, [target.ledgerId]: [...rows, ...(added[target.ledgerId] ?? [])] });
     // 入れた台帳を、箱を閉じた形で出す（別の台帳に入れた時は、その台帳に替わる）
     setCur(target === init ? { ...init, switchOpen: false } : target);
+    if (target.ledgerId !== cur.ledgerId) followLedger("records", target.ledgerId);
     setImp(undefined);
     notify(`台帳「${target.ledgerName}」に ${rows.length} 件入れました`, {
       description: `段階は「${first}」です。担当と金額は、1 件ずつ開いて入れます`,
@@ -82,16 +84,17 @@ export function RecordsFlow({
         {...(stuckAdvice && !dealt ? { stuckAdvice } : {})}
         switchOpen={cur === init && (init.switchOpen ?? false)}
         recordHref={() => mockHref("record-detail")}
-        ledgerDefHref={mockHref("ledger-def")}
         onImport={() => setImp({ step: "file", picked: false, target: cur.ledgerId ?? "" })}
         ledgerOff={off}
         onSwitch={(id) => {
           const next = pool.find((x) => x.ledgerId === id);
           // 選び直した台帳は、箱を閉じた形で出す（最初の値の「箱を開いた形」は引き継がない）
-          if (next) setCur(next === init ? { ...init, switchOpen: false } : next);
+          if (!next) return;
+          setCur(next === init ? { ...init, switchOpen: false } : next);
+          followLedger("records", id);
         }}
         onDeal={() => done(`${stuckAdvice?.ai ?? "自分のAI"}の案のとおりに配りました`)}
-        onSelf={() => done("あなたのタスクに入れました")}
+        onSelf={() => done("あなたのチケットにしました")}
       />
       {imp ? (
         <ListImportDialog

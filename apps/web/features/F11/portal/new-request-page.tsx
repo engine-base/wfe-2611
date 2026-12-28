@@ -24,7 +24,14 @@ export function NewRequestPage() {
   const relogin = () => router.push(`/login?next=${encodeURIComponent(HERE)}`);
 
   if (f.expired) return <SessionExpired onRelogin={relogin} />;
-  if (home.isPending) return null;
+  // 空白にしない（題は先に出す・K-2046）。欄と会社の名前は答えの後
+  if (home.isPending)
+    return (
+      <>
+        <h1 className="k-f11p-h1">依頼を出す</h1>
+        <p className="k-f11p-note">読み込んでいます</p>
+      </>
+    );
   if (!h) {
     const kind = home.data?.ok === false ? home.data.err.kind : undefined;
     if (kind === "unauthenticated") return <SessionExpired onRelogin={relogin} />;

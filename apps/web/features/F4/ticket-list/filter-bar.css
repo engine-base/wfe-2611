@@ -169,6 +169,13 @@
   .k-filter-fields .k-kselect[data-size="bar"] {
     grid-template-columns: var(--k-c-filter-label-narrow-width) minmax(0, 1fr);
   }
+  /* 選ぶ欄が 72 より狭くなるなら「自分だけ」を次の行へ送る（欄の字が縦書きにならない・K-2039） */
+  .k-filter-assignee {
+    flex-wrap: wrap;
+  }
+  .k-filter-assignee > .k-kselect {
+    flex-basis: calc(var(--k-c-filter-label-narrow-width) + var(--k-s-lg) * 3);
+  }
 }
 
 /* ---- 開け閉め（K-1880・T-55） ---- */

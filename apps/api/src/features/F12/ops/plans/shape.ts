@@ -13,6 +13,12 @@ export const QUOTA_AMOUNT_MAX = 2_000_000_000;
 export const NOTIFY_MIN = 1;
 export const NOTIFY_MAX = 100;
 export const QUOTA_KEY = /^[a-z][a-z0-9_]{0,39}$/;
+/** もう使わない行の鍵（超過の値段。運営の AI は上限で止まる・K-2051）。DB の app.plan_quota_retired と同じ */
+const RETIRED_KEYS: readonly string[] = ["llm_managed_metered_yen"];
+/** 運営が用意する API の月の上限の行（万・K-2059）。DB の app.plan_llm_limit_of が読む。範囲の外の数は「上限なし」と読まれるので、書く時に断る */
+const MANAGED_KEY = "llm_managed";
+export const MANAGED_MIN = 1;
+export const MANAGED_MAX = 99_999;
 
 export type { PlanQuota };
 export interface ShapeDetail {
@@ -43,10 +49,12 @@ function quotaOf(raw: unknown): PlanQuota | null {
   const r = raw as Record<string, unknown>;
   if (Object.keys(r).some((k) => !FIELDS.includes(k))) return null;
   if (r["key"] !== undefined && !(typeof r["key"] === "string" && QUOTA_KEY.test(r["key"]))) return null;
+  if (typeof r["key"] === "string" && RETIRED_KEYS.includes(r["key"])) return null;
   const label = typeof r["label"] === "string" ? r["label"].trim() : "";
   if (len(label) < 1 || len(label) > QUOTA_LABEL_MAX) return null;
   const amount = r["amount"] === undefined ? null : r["amount"];
   if (amount !== null && !isInt(amount, 0, QUOTA_AMOUNT_MAX)) return null;
+  if (r["key"] === MANAGED_KEY && !isInt(amount, MANAGED_MIN, MANAGED_MAX)) return null;
   const unit = textOf(r["unit"], QUOTA_UNIT_MAX);
   const note = textOf(r["note"], QUOTA_NOTE_MAX);
   if (unit === null || note === null) return null;

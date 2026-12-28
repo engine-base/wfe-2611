@@ -1,4 +1,4 @@
-// K-2000「まだ無い画面 27 個の下絵の土台」と K-2001〜K-2012（画面 3 つずつ・K-2005 と K-2006 と K-2012 だけ 2 つ・K-2007 と K-2008 と K-2010 は 1 つ）の試験（実 Chrome と、ファイルを読む試験・実装より先に積む）。
+// K-2000「まだ無い画面 27 個の下絵の土台」と K-2001〜K-2012（画面 3 つずつ・K-2001 と K-2005 と K-2006 と K-2012 だけ 2 つ・K-2007 と K-2008 と K-2010 は 1 つ）の試験（実 Chrome と、ファイルを読む試験・実装より先に積む）。
 //   的：開発用の置き場 /dev/mock/v2（索引）と /dev/mock/v2/v2-<画面>（?state=<状態>）。下絵は本番と同じ部品（components/k・features/V2/<画面>/views.tsx）に
 //   仮の値を渡したもの（別の HTML でなく本物と同じ React・決める人 2026-12-26 0:53）。本人の OK が出た画面から、同じ views を本物の道につなぐ。
 //   見ること：27 個が全部描ける・幅 375／768／1440 で横のはみ出し 0・部品は見た目だけ（口を呼ばない・生の値を書かない）。
@@ -18,6 +18,8 @@
 //   2026-12-27 決める人：運営のプランの画面は、本体に在る画面（/ops/skills/plans）を土台にした下絵 v2-ops-plans「運営：プラン」として足す（「今の本体の運営画面には、もともとプランを作る所が作ってある。」「プランは配るものではない。」）。25 個 → 26 個・K-2011 は ops-audit と ops-catalog と ops-plans の 3 つ。本体に道が在る画面なので「本物の道はまだ無い」の突き合わせ（MK-003）からは除く。
 //   2026-12-27 決める人：ナレッジの取り込みは別の画面にしない（「これさ、普通にナレッジを作成するっていう作成のところに、普通にアップロードするでいいんじゃないの？」）。v2-knowledge-import「ナレッジ（取り込む）」をなくし、本体のナレッジの作成（木の「＋」＝ページかフォルダを足す）の中に「ファイルをアップロードする」を置いた下絵 v2-knowledge-upload「ナレッジ（作成でアップロード）」を足した：26 個のまま・K-2005 は account-close と knowledge-upload の 2 つ。本体に道 /knowledge が在る画面なので「本物の道はまだ無い」の突き合わせ（MK-003）からは除く（24 個）。
 //   2026-12-27 決める人：「お知らせ」は「アプリと通知」の状態として出さず、独立した下絵の画面にする（「何アプリと通知っていうところになってるのに、お知らせって出てるし、意味がわかんないんだけど。」）。本体に在る画面 自分の設定 › お知らせ（/notifications）を土台に、届け方に「プッシュ」を足した下絵 v2-notices「お知らせ」を足した：26 個 → 27 個・K-2009 は llm-routes と app-setup と notices の 3 つ。本体に道が在る画面なので「本物の道はまだ無い」の突き合わせ（MK-003）からは除く（24 個のまま）。
+//   2026-12-29 決める人：「タスク」の画面（v2-tasks）はやめる（「同じにしとれや。一つまとめろや。で、今日やることっていう形でまとめれるだろうが」）。v2-today を、チケットの画面の「今日やること」の下絵にした：27 個 → 26 個・K-2001 は today と my-progress の 2 つ（K-2037）。
+//   2026-12-29：チケットの画面の見え方「カンバン」（D-207.1）の下絵 v2-ticket-board「チケット（カンバン）」を足した：26 個 → 27 個・持ち主は K-2050（1 つ）。本体に道 /tickets が在る画面なので「本物の道はまだ無い」の突き合わせ（MK-003）からは除く。
 //     flow.json は書き換えない決まりなので、画面 import・ops-services・ops-review・security-brief・disclosure・services・work-types・rules・policies・ai-staff・ai-staff-detail・automation-repair・duties は「作らないと決めた画面」、flow.json にまだ無い skills・ticket-repeat・knowledge-upload・ops-plans と、本体に在る画面を土台にした notices は「足した画面」として突き合わせる
 //     見る中身（全部描ける・はみ出し 0・部品は見た目だけ）は前のまま
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -33,7 +35,7 @@ const V2 = join(WEB, "features/V2");
 
 /** 葉と、その葉が作る画面（11_tickets/K-2001.md〜K-2012.md の screens:） */
 const LEAVES: Record<string, readonly string[]> = {
-  "K-2001": ["today", "tasks", "my-progress"],
+  "K-2001": ["today", "my-progress"],
   "K-2002": ["review", "hypotheses", "goals"],
   "K-2003": ["goal-allocation", "goal-edit", "company-model"],
   "K-2004": ["records", "record-detail", "ledger-def"],
@@ -45,16 +47,23 @@ const LEAVES: Record<string, readonly string[]> = {
   "K-2010": ["billing-setup"],
   "K-2011": ["ops-audit", "ops-catalog", "ops-plans"],
   "K-2012": ["ops-disclosure", "ops-llm"],
+  "K-2050": ["ticket-board"],
 };
 const ALL = Object.values(LEAVES).flat();
-/** 葉が作る画面の数：3 つずつ。K-2005 は 2 つ（持ち出す画面を作らない）・K-2006 も 2 つ（人とは別の AI の担い手の 2 画面を作らず、スキルの画面を足した）・K-2009 は 3 つ（外部サービスの連携の画面をユーザーの側に作らず、お知らせ の画面を足した）・K-2010 は 1 つ（できること・できないこと と 開示資料 の画面をユーザーの側に作らない）・K-2008 も 1 つ（自分のAIのルールの画面と業務の型の画面をユーザーの側に作らない）・K-2007 は 1 つ（覚え直させる画面と会社のルールの画面をユーザーの側に作らない。担当業務の画面は作らず、チケット（くり返し）の画面を足した） */
+/** 葉が作る画面の数：3 つずつ。K-2001 は 2 つ（「タスク」の画面はやめ、チケットの「今日やること」＝today にまとめた・K-2037）・K-2005 は 2 つ（持ち出す画面を作らない）・K-2006 も 2 つ（人とは別の AI の担い手の 2 画面を作らず、スキルの画面を足した）・K-2009 は 3 つ（外部サービスの連携の画面をユーザーの側に作らず、お知らせ の画面を足した）・K-2010 は 1 つ（できること・できないこと と 開示資料 の画面をユーザーの側に作らない）・K-2008 も 1 つ（自分のAIのルールの画面と業務の型の画面をユーザーの側に作らない）・K-2007 は 1 つ（覚え直させる画面と会社のルールの画面をユーザーの側に作らない。担当業務の画面は作らず、チケット（くり返し）の画面を足した） */
 const leafSize = (leaf: string): number =>
-  ["K-2007", "K-2008", "K-2010"].includes(leaf) ? 1 : ["K-2005", "K-2006", "K-2012"].includes(leaf) ? 2 : 3;
+  ["K-2007", "K-2008", "K-2010", "K-2050"].includes(leaf)
+    ? 1
+    : ["K-2001", "K-2005", "K-2006", "K-2012"].includes(leaf)
+      ? 2
+      : 3;
 /** 作らないと決めた画面（flow.json には残るが、下絵にも本物の道にも置かない）：export＝持ち出す・ai-staff と ai-staff-detail＝人とは別の AI の担い手・automation-repair＝覚え直させる（止まったスキルを直すのは運営）・duties＝担当業務（くり返すチケットとしてチケットの側に置く）・policies＝会社のルール（やり方・決まりの文はナレッジ、確実に止める物は運営のフック）・rules＝自分のAIのルール（中身はナレッジ、止めたい事は運営のフック）・work-types＝業務の型（やり方はナレッジ、実行は運営が管理するスキル）・services＝外部サービスの連携（つなぐのは AI の側のコネクタ、ログインが要るサービスは預けたログイン情報で AI が操作する）（決める人 2026-12-27） */
 /** security-brief＝できること・できないこと、disclosure＝開示資料 も作らない（決める人 2026-12-27：読むだけの頁で操作が無い） */
 /** ops-review＝運営の公開の審査、ops-services＝運営のサービス台帳 も作らない（決める人 2026-12-27） */
 /** import＝管理の取り込み も作らない（決める人 2026-12-27：取り込んだ物はナレッジになる。入口はナレッジの作成の中の「ファイルをアップロードする」と台帳の「リストを取り込む」） */
+/** tasks＝「タスク」も作らない（決める人 2026-12-29：チケットの画面の「今日やること」にまとめた・D-202.1・K-2037） */
 const DROPPED: readonly string[] = [
+  "tasks",
   "export",
   "ai-staff",
   "ai-staff-detail",
@@ -81,9 +90,8 @@ const ADDED: readonly string[] = [
   "layers",
   "clone-thread",
   "app-setup",
-  // K-2017〜K-2027 で本物の道ができた画面（tasks と today＝K-2017・company-model＝K-2020 ほか）
+  // K-2017〜K-2027 で本物の道ができた画面（today＝K-2017 → K-2037 でチケットの「今日やること」・company-model＝K-2020 ほか）
   "today",
-  "tasks",
   "company-model",
   "records",
   "record-detail",
@@ -94,6 +102,10 @@ const ADDED: readonly string[] = [
   "ops-llm",
   // 運営の記録 /ops/audit は K-2033 で本物の道ができた（D-200.16）
   "ops-audit",
+  // チケットの見え方の「カンバン」（K-2050・本体は /tickets?view=board）
+  "ticket-board",
+  // 支払い方法を登録する /billing-setup は K-2043 で本物の道ができた（D-206）
+  "billing-setup",
 ];
 /** 本体にもう道が在る画面の下絵（本体の画面を土台に、今日足す物だけを足して見せる）。「本物の道はまだ無い」の突き合わせからは除く */
 const ON_BUILT: readonly string[] = [
@@ -115,8 +127,9 @@ const ON_BUILT: readonly string[] = [
   "ops-disclosure",
   "ops-llm",
   "today",
-  "tasks",
   "company-model",
+  "ticket-board",
+  "billing-setup",
 ];
 
 interface Entry {
@@ -163,7 +176,7 @@ async function statePaths(page: Page, screen: string): Promise<string[]> {
 
 // ---- ファイルの突き合わせ（ブラウザ不要） ----
 
-test("K2000-MK-001 状態の並びは 27 行で、まだ無い画面 27 個の id とちょうど同じ・持ち主は K-2001〜K-2012 に 3 つずつ（K-2005 と K-2006 と K-2012 だけ 2 つ・K-2007 と K-2008 と K-2010 は 1 つ）・画面ごとに features/V2/<画面>/mock.tsx が在る", () => {
+test("K2000-MK-001 状態の並びは 27 行で、まだ無い画面 27 個の id とちょうど同じ・持ち主は K-2001〜K-2012 に 3 つずつ（K-2001 と K-2005 と K-2006 と K-2012 だけ 2 つ・K-2007 と K-2008 と K-2010 は 1 つ）と K-2050 に 1 つ・画面ごとに features/V2/<画面>/mock.tsx が在る", () => {
   const es = mockEntries();
   expect(es.length).toBe(27);
   expect(es.map((e) => e.id)).toEqual(es.map((e) => `v2-${e.screen}`));

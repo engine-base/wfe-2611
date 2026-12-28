@@ -30,7 +30,7 @@ describe("POST /api/v1/conversations/:id/messages", () => {
     expect(readFileSync("apps/api/test/features/F5/talk-say.test.ts", "utf8")).toContain("K758-API-006");
   });
   it("test_post_conversations_id_messages_conflict", () => {
-    // UNWANTED: IF つながっている自分の PC が無いなら、Kaname は 409 と E-TALK-010 を返し、行も仕事も作らない
+    // UNWANTED: IF 自分の PC が無く会社の AI が今月の枠を使い切っているなら、Kaname は AI を呼ばずに 409 と E-LIM-004 と使う AI を選ぶ画面の道（href）を返し、行も仕事も作らない
     // 本物の試験：apps/api/test/features/F5/talk-say.test.ts の「K758-API-004」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F5/talk-say.test.ts", "utf8")).toContain("K758-API-004");
   });
@@ -40,17 +40,19 @@ describe("POST /api/v1/conversations/:id/messages", () => {
     expect(readFileSync("apps/api/test/features/F5/talk-say.test.ts", "utf8")).toContain("K758-API-003");
   });
   it("test_post_conversations_id_messages_conflict_2", () => {
-    // UNWANTED: IF ChatGPT と連携していない人が provider に chatgpt を選んで言うなら、Kaname は 409 を返し、行も仕事も作らない
+    // UNWANTED: IF つながっている自分の PC が無いなら、Kaname は 409 と E-TALK-010 を返し、行も仕事も作らない
     // 本物の試験：apps/api/test/features/F5/talk-say.test.ts の「K758-API-005」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F5/talk-say.test.ts", "utf8")).toContain("K758-API-005");
   });
   it("test_post_conversations_id_messages_conflict_3", () => {
-    // UNWANTED: IF 自分の AI との会話でない会話にこの口から言うなら、Kaname は 409 と E-TALK-011 を返し、何も変えない
+    // UNWANTED: IF ChatGPT と連携していない人が provider に chatgpt を選んで言うなら、Kaname は 409 を返し、行も仕事も作らない
     // 本物の試験：apps/api/test/features/F5/talk-say.test.ts の「K758-API-008」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F5/talk-say.test.ts", "utf8")).toContain("K758-API-008");
   });
-  // 本物の試験はまだ無い（apps/api/test/features/F5/talk-say.test.ts）：UNWANTED: IF 1 つの会話で待っている仕事が 20 あるなら、Kaname は 409 と E-TALK-012 を返し、21 個目を積まない
+  // 本物の試験はまだ無い（apps/api/test/features/F5/talk-say.test.ts）：UNWANTED: IF 自分の AI との会話でない会話にこの口から言うなら、Kaname は 409 と E-TALK-011 を返し、何も変えない
   it.todo("test_post_conversations_id_messages_conflict_4");
+  // 本物の試験はまだ無い（apps/api/test/features/F5/talk-say.test.ts）：UNWANTED: IF 1 つの会話で待っている仕事が 20 あるなら、Kaname は 409 と E-TALK-012 を返し、21 個目を積まない
+  it.todo("test_post_conversations_id_messages_conflict_5");
   it("test_post_conversations_id_messages_session_unresolved", () => {
     // UNWANTED: IF 言う・止める DB の関数が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、取引ごと戻して何も変えない
     // 本物の試験：apps/api/test/features/F5/talk-say.test.ts の「K758-API-015」（同じ CI の G3 で流れる）

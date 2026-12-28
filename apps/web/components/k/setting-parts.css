@@ -16,8 +16,10 @@
   gap: var(--k-s-sm);
   padding: var(--k-c-pc-card-head-pad);
 }
+/* 見出しは字の長さを元に伸び縮みする：横の字と並べ切れない狭い幅は、横の字が次の行へ下りる（K-2039） */
 .k-set-card-head h2 {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   font-size: var(--k-c-pc-card-title-text);
   line-height: var(--k-c-pc-card-title-lh);

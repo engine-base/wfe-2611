@@ -1,17 +1,21 @@
 "use client";
 // 会社モデル /company-model（K-2003）。見た目だけ（入力は props・口を呼ばない）。
+//   見るだけの頁：新規作成のボタンは置かず、頭の 1 行で「中身はそれぞれの画面で作る」と言い、中身の箱から作る画面へつなぐ（K-2048）
+//   段組は画面でなく本文の幅で決める（ワークスペースの管理の中のメニューの横に入り、本文が狭くなるため・company-model.css）
 //   区画：全体（真ん中の定義・それを読むもの・中身の 7 つ）・版の履歴・テンプレ（タブ）
 //   表はチケットの一覧と同じ表（features/V2/list-table.tsx の ListTable）。版の履歴は検索つき・テンプレは行が少ないので検索なし
 import { Bot, Brain, ClipboardList, MonitorSmartphone } from "lucide-react";
 import { ShieldCheck, Table2, Target, Users, Zap } from "lucide-react";
 import { type LucideIcon } from "lucide-react";
+import { AppLink } from "@/components/k/app-link";
 import { Badge, Band, Button, Empty, PageBody } from "@/components/k";
-import { PageHeader, TextLink, Tabs } from "@/components/k";
+import { PageHeader, Tabs } from "@/components/k";
 import { type BadgeTone } from "@/components/k";
 import { Card, Grid, Item, KV, List, Meter, Note, Split, Stack, Text } from "@/features/V2/parts";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
 import "@/features/V2/list-roomy.css";
+import "./company-model.css";
 
 export type ModelTab = "all" | "versions" | "templates";
 export type ModelIcon = "goal" | "ledger" | "duty" | "staff" | "org" | "rule" | "memory" | "screen" | "auto";
@@ -185,7 +189,7 @@ function PartCard({ part }: { part: ModelPart }) {
           <Icon size={16} aria-hidden="true" /> {part.title}
         </>
       }
-      acts={part.href ? <TextLink href={part.href}>{`${part.count} を見る`}</TextLink> : <Note>{part.count}</Note>}
+      acts={part.href ? <AppLink href={part.href}>{`${part.count} を見る`}</AppLink> : <Note>{part.count}</Note>}
     >
       <Viz part={part} />
       <Note>
@@ -201,7 +205,7 @@ function AllPanel(p: CompanyModelViewProps) {
       <Stack>
         <Card
           title={p.solo.top.title}
-          {...(p.solo.editHref ? { acts: <TextLink href={p.solo.editHref}>改訂する</TextLink> } : {})}
+          {...(p.solo.editHref ? { acts: <AppLink href={p.solo.editHref}>改訂する</AppLink> } : {})}
         >
           <Text>{p.solo.top.note}</Text>
         </Card>
@@ -247,17 +251,12 @@ function AllPanel(p: CompanyModelViewProps) {
   );
 }
 
+/** 頭の 1 行：ここは見る所で、作る所ではない */
+const LEAD = "会社の決まりごとの今の姿を見る所です。中身は、それぞれの画面で作ります";
+
 export function CompanyModelView(p: CompanyModelViewProps) {
   const head = (
-    <PageHeader
-      id="company-model-title"
-      title="会社モデル"
-      sub={
-        p.empty
-          ? "目標・台帳・くり返すチケット・組織・決まり・記憶が、1 つの定義として今どうなっているかを見ます"
-          : `会社の定義が今どうなっているかを見て、中身ごとの画面へ進みます · ${p.core.version}`
-      }
-    />
+    <PageHeader id="company-model-title" title="会社モデル" sub={p.empty ? LEAD : `${LEAD} · ${p.core.version}`} />
   );
   if (p.empty)
     return (
@@ -265,14 +264,22 @@ export function CompanyModelView(p: CompanyModelViewProps) {
         {head}
         <Empty
           title="まだ会社モデルがありません"
-          {...(p.goalsHref ? { action: <TextLink href={p.goalsHref}>目標を作る</TextLink> } : {})}
+          {...(p.goalsHref ? { action: <AppLink href={p.goalsHref}>目標を作る</AppLink> } : {})}
         >
           <p>目標や台帳を作ると、ここに 1 つの定義として並びます。</p>
         </Empty>
       </PageBody>
     );
   const items = [
-    { value: "all", label: "全体", panel: <AllPanel {...p} /> },
+    {
+      value: "all",
+      label: "全体",
+      panel: (
+        <div className="k-cm-all">
+          <AllPanel {...p} />
+        </div>
+      ),
+    },
     {
       value: "versions",
       label: `版の履歴 ${p.versions.length}`,

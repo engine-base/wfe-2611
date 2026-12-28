@@ -4,6 +4,8 @@ export {
   TextField,
   TextArea,
   PasswordField,
+  SlotField,
+  type SlotFieldProps,
   type TextFieldProps,
   type TextAreaProps,
   type PasswordFieldProps,

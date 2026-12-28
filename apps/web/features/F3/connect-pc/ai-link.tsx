@@ -7,8 +7,8 @@ import "./connect-pc.css";
 import { RowNote } from "./pc-row-parts";
 
 export type AiId = "claude" | "chatgpt";
-/** linked＝連携済み／unlinked＝まだ／waiting＝ブラウザでの許可を待っている */
-export type AiLinkState = "linked" | "unlinked" | "waiting";
+/** linked＝連携済み／unlinked＝まだ／waiting＝ブラウザでの許可を待っている／soon＝この環境ではまだ使えない（押す所は出さない・K-2041） */
+export type AiLinkState = "linked" | "unlinked" | "waiting" | "soon";
 
 export interface AiLinkItem {
   id: AiId;
@@ -21,12 +21,20 @@ export interface AiLinkItem {
   error?: string | null;
 }
 
+/** この環境でまだ使えない ChatGPT の行（本番の頁と下絵で同じ値を使う・K-2041） */
+export const CHATGPT_SOON: AiLinkItem = {
+  id: "chatgpt",
+  state: "soon",
+  detail: "まだ使えません。OpenAI の許可が下りると、ここで連携できます",
+};
+
 export const AI_NAME: Readonly<Record<AiId, string>> = { claude: "Claude", chatgpt: "ChatGPT" };
 /** 連携に、つないである PC が要るか。Claude は PC の Claude Code で動く。ChatGPT は公式のログインの口（Sign in with ChatGPT）で連携するので PC は要らない */
 export const AI_NEEDS_PC: Readonly<Record<AiId, boolean>> = { claude: true, chatgpt: false };
 export const AI_LINKED_TEXT = "連携済み";
 export const AI_UNLINKED_TEXT = "まだ連携していません";
 export const AI_WAITING_TEXT = "連携の途中";
+export const AI_SOON_TEXT = "準備中";
 export const AI_UNLINK_TEXT = "連携を外す";
 /** 画面の名前。左メニュー・パンくず・題はこの 1 つの名前にそろえる（「AI の経路」はこの画面にまとめた・2026-12-27 決める人「まとめます。」） */
 export const AI_SCREEN_NAME = "AI との連携";
@@ -41,6 +49,7 @@ const PILL: Readonly<Record<AiLinkState, { text: string; tone: "success" | "neut
   linked: { text: AI_LINKED_TEXT, tone: "success" },
   unlinked: { text: AI_UNLINKED_TEXT, tone: "neutral" },
   waiting: { text: AI_WAITING_TEXT, tone: "warning" },
+  soon: { text: AI_SOON_TEXT, tone: "neutral" },
 };
 
 export interface AiLinkProps {

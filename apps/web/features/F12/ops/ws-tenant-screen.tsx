@@ -11,7 +11,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { CATALOG } from "@kaname/errors/catalog";
-import { ErrorState, NoAccess, PageLoading, LoadingBody } from "@/components/k";
+import { ErrorState, NoAccess, LoadingBody } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
 import { TenantFrame } from "./tenant-frame";
 import { BillingTab, InquiriesTab, LogTab, MembersTab, StatusTab, type ResendState } from "./tenant-tabs";
@@ -68,18 +68,33 @@ function Loaded<T>({
   return <>{children(q.data)}</>;
 }
 
+/** 開いているタブ（URL の tab）と、移る関数（戻るで前のタブに戻る） */
+function useTenantTab() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const tab = tabOf(useSearchParams().get("tab"));
+  const onTab = (t: WsTab) => router.push(`${pathname}${tabSearch(t)}` as Route, { scroll: false });
+  return { tab, onTab };
+}
+
+/** 1 社の読み込み中（page.tsx の fallback も同じ形。fallback は URL を読めないので最初のタブ） */
+export function WsTenantLoading({ tab = "status", onTab }: { tab?: WsTab; onTab?: (t: WsTab) => void }) {
+  return <TenantFrame loading tab={tab} {...(onTab ? { onTab } : {})} />;
+}
+
 export function WsTenantScreen({ id }: { id: string }) {
   const qc = useQueryClient();
   const shell = useOpsShellCaps();
   const ws = useOpsWorkspace(id);
+  const { tab, onTab } = useTenantTab();
   const reload = useCallback(() => void qc.invalidateQueries({ queryKey: wsKey(id) }), [qc, id]);
   const replace = useCallback(
     (next: WsAnswer) => qc.setQueryData<WsData>(wsKey(id), (prev) => ({ ...prev, ...next }) as WsData),
     [qc, id],
   );
 
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if (ws.isPending) return <PageLoading />;
+  // 答えを待つ間：タブと右の情報の箱は出したまま、字の所と中身だけを棒にする（K-1576・K-2038）
+  if (ws.isPending) return <WsTenantLoading tab={tab} onTab={onTab} />;
   if (ws.isError || !ws.data) {
     const code = codeOfError(ws.error);
     return <ErrorState code={code} acts={code === PAGE_ERROR.loadFailed ? [reload] : []} />;
@@ -100,10 +115,8 @@ function WsTenantBody(props: {
     ...props,
     onPlanChanged: () => void qc.invalidateQueries({ queryKey: wsTabKey("billing", id) }),
   });
-  const router = useRouter();
-  const pathname = usePathname();
   const sp = useSearchParams();
-  const tab = tabOf(sp.get("tab"));
+  const { tab, onTab } = useTenantTab();
   // 問い合わせの画面の［中を見る］から来た（?peek=<問い合わせの id>）：その問い合わせを理由に選んだ小窓を 1 回だけ開く（K-1931）。
   //   描く間に比べて開く。「中を見る」ができない人・もう見ている間は開かない
   const peekAsk = sp.get("peek");
@@ -167,7 +180,7 @@ function WsTenantBody(props: {
         tab={tab}
         view={frameView(ws)}
         tabs={tabLabels(ws)}
-        onTab={(t) => router.push(`${pathname}${tabSearch(t)}` as Route, { scroll: false })}
+        onTab={onTab}
         info={infoView(ws)}
         acts={dlg.acts}
         stopBand={dlg.stopBand}

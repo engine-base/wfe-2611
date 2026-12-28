@@ -114,11 +114,10 @@ test("K478-UI-004 押している札をもう一度押す：絞りが外れ、�
   expect(await cards(page).innerText()).toBe(before);
 });
 
-test("K478-UI-005 絞りの札：すべて・自分が担当 11・AI に任せている 5・自分が承認 2 の 4 つが押せ、「渡されたもの」は押せない形（aria-disabled・薄さ 0.55・押しても口を呼ばない）。「自分が担当」は assignee_id=自分・done=false", async ({
+test("K478-UI-005 絞りの札：すべて・自分が担当 11・AI に任せている 5・自分が承認 2・渡されたもの 1 の 5 つが押せる（渡されたものは K-2044 で押せるようにした・D-203.1）。「自分が担当」は assignee_id=自分・done=false", async ({
   page,
 }) => {
   const m = await mockMine(page);
-  const writes = countWrites(page);
   await open(page, "/tickets");
   await expect(rowsOf(page)).toHaveCount(3);
   await expect(chip(page, "すべて")).toHaveAttribute("aria-pressed", "true");
@@ -126,21 +125,12 @@ test("K478-UI-005 絞りの札：すべて・自分が担当 11・AI に任せ�
     ["自分が担当", COUNTS.assigned],
     ["AI に任せている", COUNTS.ai],
     ["自分が承認", COUNTS.approve],
+    ["渡されたもの", COUNTS.handed],
   ] as const)
     await expect(chip(page, label), label).toHaveText(new RegExp(`^${label}\\s*${n}$`));
-  const calls = m.listCalls.length;
-  await expectInert(
-    page,
-    chips(page).getByRole("button", { name: "渡されたもの", exact: true }),
-    "渡されたもの",
-    writes,
-  );
-  await expect.poll(() => m.listCalls.length).toBe(calls);
-  // 「条件を保存」は K-479 が動かすまで押せない形のボタン（button の役・aria-disabled・Tab で止まらない・title に準備中）
-  const save = bar(page).getByRole("button", { name: "条件を保存", exact: true });
-  await expectInert(page, save, "条件を保存", writes);
-  await expect(save).toHaveAttribute("tabindex", "-1");
-  expect(await save.getAttribute("title")).toContain("準備中");
+  await expect(chips(page).locator('[aria-disabled="true"]')).toHaveCount(0);
+  // 「条件を保存」は出さない（K-2058）
+  await expect(bar(page).getByRole("button", { name: "条件を保存", exact: true })).toHaveCount(0);
   await chip(page, "自分が担当").click();
   await expect(chip(page, "自分が担当")).toHaveAttribute("aria-pressed", "true");
   await expect(chip(page, "すべて")).toHaveAttribute("aria-pressed", "false");
@@ -326,7 +316,7 @@ test("K478-UI-014 自分に関わるものの見え方：「上の数字」の�
   expect(await page.evaluate((k) => window.localStorage.getItem(k), MINE_KEY)).not.toBeNull();
 });
 
-test("K478-UI-015 見え方の設定で、まだ使えない項目は押せない形：「今週まで」「自分が担当・承認するものの動き」「表の分け方」の グループ・状態、「入れるもの」の 3 つ。チェックも選びも付かず、口を呼ばず、押しても札と右の列は変わらない", async ({
+test("K478-UI-015 見え方の設定で、まだ使えない項目は押せない形：「今週まで」「自分が担当・承認するものの動き」「表の分け方」の グループ・状態、「入れるもの」の「自分が担当・承認するもの」。チェックも選びも付かず、口を呼ばず、押しても札と右の列は変わらない", async ({
   page,
 }) => {
   await mockMine(page);
@@ -341,8 +331,6 @@ test("K478-UI-015 見え方の設定で、まだ使えない項目は押せな�
     ["右に出すもの（つかんで並べ替え）", "自分が担当・承認するものの動き"],
     ["表の分け方", "グループ"],
     ["表の分け方", "状態"],
-    ["入れるもの", "担当しているもの"],
-    ["入れるもの", "承認するもの・渡されたもの"],
     ["入れるもの", "自分が担当・承認するもの"],
   ];
   for (const [group, name] of pending) {

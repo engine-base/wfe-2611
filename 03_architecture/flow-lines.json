@@ -11,6 +11,7 @@
   "bridge_jobs",
   "conversations",
   "custom_fields",
+  "inquiries",
   "invitations",
   "llm_routes",
   "members",
@@ -239,11 +240,15 @@
   },
   "inquiries": {
    "writes": [
+    "F1",
     "F12"
    ],
    "reads": [],
-   "boundary": false,
-   "lines": []
+   "boundary": true,
+   "lines": [
+    "F1→F12",
+    "F12→F1"
+   ]
   },
   "invitations": {
    "writes": [
@@ -535,6 +540,14 @@
   "passkeys": {
    "writes": [
     "F1"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "payment_methods": {
+   "writes": [
+    "F12"
    ],
    "reads": [],
    "boundary": false,

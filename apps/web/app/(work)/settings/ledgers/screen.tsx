@@ -1,14 +1,11 @@
 "use client";
-// 会社モデル › 台帳の形 /settings/ledgers（K-2018）：下絵 v2-ledger-def の部品 LedgerDefView に、口 listLedgerDefs の値と押した時の動きを渡す入れ物。
+// 台帳の形 /settings/ledgers（K-2018）の中身。題とタブは外の枠（app/(work)/(ledger)/layout.tsx・K-2035）が持つ：下絵 v2-ledger-def の部品 LedgerDefView に、口 listLedgerDefs の値と押した時の動きを渡す入れ物。
 //   × と並べ替えは手元の並び（draft）だけを変える。「保存する」で今の並びを 1 回送る。「やめる」とグループ・タブの替えは、最後に読んだ形に戻す。
 //   答えが替わったら（保存した・読み直した）、手元の並びは答えの形に戻る。台帳を足す・段階を足す・追加項目を足す・名前を変える は下絵のまま準備中の形
 import { useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { LoadingBody, notify } from "@/components/k";
-import "@/components/k/me-sub.css";
-import { MeSubFailed, MeSubFrame } from "@/components/k/me-sub-frame";
+import { useState } from "react";
+import { Button, ErrorState, LoadingBody, Row, notify } from "@/components/k";
 import { gripLive, useGripOrder } from "@/features/F9/settings/use-grip-order";
-import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import {
   adviceOf,
   pickLedger,
@@ -19,20 +16,12 @@ import {
   type LedgerStageA,
 } from "@/features/V2/ledger-def/to-view";
 import { LedgerDefView, READ_ONLY } from "@/features/V2/ledger-def/views";
-import { STALE, useLedgerDefs, type LedgerBoard, type LedgerDefsApi, type LedgerSent } from "./use-ledger-defs";
+import type { LedgerBoard } from "@/features/F4/create-ticket/ledger-defs";
+import { STALE, useLedgerDefs, type LedgerDefsApi, type LedgerSent } from "./use-ledger-defs";
 
-const LABEL = "台帳の形";
-const TITLE_ID = "ledger-def-title";
 const SAVED = "台帳の形を保存しました";
 const ASKED = "マネージャーに頼みました";
 const ALL = "all";
-
-/** 題だけの外枠（読み中・見られない時） */
-const Frame = ({ children }: { children: ReactNode }) => (
-  <MeSubFrame titleId={TITLE_ID} label={LABEL}>
-    {children}
-  </MeSubFrame>
-);
 
 /** 手元の並び（どの答えの台帳から作ったかを持つ。答えが替わったら捨てる） */
 interface Draft {
@@ -48,10 +37,9 @@ const fail = (r: LedgerSent): void => {
   notify(r.status === 403 ? READ_ONLY : r.text, { type: "error" });
 };
 
-function Flow({ board, api, first }: { board: LedgerBoard; api: LedgerDefsApi; first: string | null }) {
-  const [picked, setPicked] = useState<string | null>(first);
+function Flow({ board, api, want }: { board: LedgerBoard; api: LedgerDefsApi; want: string | null }) {
   const [draft, setDraft] = useState<Draft | null>(null);
-  const cur = pickLedger(board.defs, picked);
+  const cur = pickLedger(board.defs, want);
   const now: Draft | null = cur
     ? draft && draft.of === cur
       ? draft
@@ -77,7 +65,8 @@ function Flow({ board, api, first }: { board: LedgerBoard; api: LedgerDefsApi; f
     if (!id) return;
     grip.onRelease();
     setDraft(null); // 替える前に手元で変えた分は捨てる（最後に読んだ形に戻す）
-    setPicked(id);
+    // 選んだ台帳は道の ?ledger が持つ（「台帳」のタブと左のメニューの印が同じ台帳になる）。頁は移らず、口も読まない
+    window.history.replaceState(null, "", `/settings/ledgers?ledger=${encodeURIComponent(id)}`);
   };
 
   // つかんでいる間は、動かしている途中の並びで出す
@@ -151,24 +140,20 @@ function Flow({ board, api, first }: { board: LedgerBoard; api: LedgerDefsApi; f
   );
 }
 
-function Body() {
-  const api = useLedgerDefs();
-  const first = useSearchParams().get("ledger");
-  if (api.loading || !api.read)
-    return (
-      <Frame>
-        <LoadingBody shape="list" />
-      </Frame>
-    );
-  if (api.read.kind === "failed")
-    return <MeSubFailed titleId={TITLE_ID} label={LABEL} code={api.read.code} onReload={() => void api.reload()} />;
-  return <Flow board={api.read.data} api={api} first={first} />;
-}
-
 export function LedgerDefScreen() {
-  return (
-    <ShellFrame screen="ledger-def" crumbs={[{ label: "会社モデル", href: "/company-model" }, { label: LABEL }]}>
-      <Body />
-    </ShellFrame>
-  );
+  const api = useLedgerDefs();
+  const want = useSearchParams().get("ledger");
+  if (api.loading || !api.read) return <LoadingBody shape="list" />;
+  if (api.read.kind === "failed")
+    return (
+      <>
+        <ErrorState code={api.read.code} />
+        <Row>
+          <Button variant="outlined" onClick={() => void api.reload()}>
+            もう一度読み込む
+          </Button>
+        </Row>
+      </>
+    );
+  return <Flow board={api.read.data} api={api} want={want} />;
 }

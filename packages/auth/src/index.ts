@@ -238,7 +238,7 @@ export function createAuth(o: AuthOptions): { auth: Auth; pool: pg.Pool } {
     },
     advanced: { database: { generateId: () => uuidv7(), joins: true } }, // session と user を 1 本で引く（K-233）
     // 2 段階の待ちの印（パスワードを通った後・6 けたの前）は 5 分（部品の既定 10 分を直す・K-301）
-    // 6 けた（とバックアップコード）は 5 回続けて違えたら 15 分止める（人ごと・D-128.141・K-302）。バックアップコードは小文字と数字だけ（answer=6bdcb125e8f7）
+    // 6 けた（とリカバリーコード）は 5 回続けて違えたら 15 分止める（人ごと・D-128.141・K-302）。リカバリーコードは小文字と数字だけ（answer=6bdcb125e8f7）
     // パスキー（K-304）：パスワードのロックの外・6 けたを聞かない（2 段階の after の hook は /sign-in/email だけ・D-128.60）
     plugins: [
       twoFactor({

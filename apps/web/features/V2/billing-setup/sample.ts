@@ -19,7 +19,7 @@ const link = (href: string, label: string): BillingLink => ({ href: isBuilt(href
 
 const TODAY: CardToday = { year: 2026, month: 12 };
 /** 通るカード（仮） */
-const CARD: CardValues = { number: "4242 4242 4242 4242", expiry: "12/28", cvc: "123", name: "MASATO TAKAMOTO" };
+const CARD: CardValues = { number: "4242 4242 4242 4242", expiry: "12/28", cvc: "123", name: "TARO YAMADA" };
 /** カード会社に断られるカード（下絵の決まり：下 4 桁が 0002） */
 const CARD_DECLINED: CardValues = { ...CARD, number: "4000 0000 0000 0002" };
 /** 入力の誤り：番号の桁が足りない・期限切れ・コードが短い・名義が空 */
@@ -38,7 +38,7 @@ export const BILLING_SETUP: BillingSetupInit = {
   today: TODAY,
   // 終わりの主の行き先はチケットの一覧（本体では /tickets＝ログインの後に最初に入る画面。下絵の中では下絵のチケットの画面へ。決める人 2026-12-27）
   next: { href: mockHref("ticket-repeat"), label: "チケットの画面へ進む" },
-  settings: link("/settings/company", "プランと支払いへ戻る"),
+  settings: link("/billing", "プランと支払いへ戻る"),
   step: "choose",
   plan: PLAN_RECOMMENDED,
   method: "card",
@@ -51,6 +51,9 @@ export const BILLING_SETUP: BillingSetupInit = {
 
 /** 1 で請求書払いを選んだ */
 export const BILLING_SETUP_INVOICE_CHOSEN: BillingSetupInit = { ...BILLING_SETUP, method: "invoice" };
+
+/** 1 カードの用意がまだ無い環境：カードは「準備中」で選べず、請求書払いだけ（K-2043） */
+export const BILLING_SETUP_NOT_READY: BillingSetupInit = { ...BILLING_SETUP_INVOICE_CHOSEN, cardReady: false };
 
 /** 2 カードを登録：何も入れていない */
 export const BILLING_SETUP_CARD: BillingSetupInit = { ...BILLING_SETUP, step: "pay" };

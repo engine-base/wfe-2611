@@ -10,6 +10,7 @@ import {
   Confirm,
   Empty,
   PageBody,
+  LoadingBody,
   PageHeader,
   Select,
   TextArea,
@@ -18,7 +19,17 @@ import {
   Checkbox,
   type BadgeTone,
 } from "@/components/k";
-import { Bullets, Card, Chip, Facts, Feed, Note, RadioChoice, StatusBadge } from "@/features/F12/ops/ops-parts";
+import {
+  Bullets,
+  Card,
+  Chip,
+  Facts,
+  Feed,
+  Note,
+  RadioChoice,
+  StaleArea,
+  StatusBadge,
+} from "@/features/F12/ops/ops-parts";
 import "@/features/F12/ops/ops.css";
 import "./ops2.css";
 import { RespTable, type RespColumn } from "@/features/F12/shared/resp-table";
@@ -112,6 +123,10 @@ export interface NoticesPageProps {
   writeHref?: string;
   /** 行が 0 のときの字（渡したときだけ表の代わりに出す） */
   empty?: string;
+  /** 一覧の答えを待つ間（題・札は出したまま、表の所だけを棒にする・K-2038） */
+  loading?: boolean;
+  /** 札を替えて、新しい並びを待つ間（前の並びを薄く出したまま・K-2038） */
+  stale?: boolean;
 }
 
 const CHIP_LABELS = ["すべて", "障害", "メンテ", "リリース", "下書き"] as const;
@@ -123,6 +138,8 @@ export function NoticesPage({
   rowHref = () => MOCK_ONE,
   writeHref = MOCK_NEW,
   empty,
+  loading = false,
+  stale = false,
 }: NoticesPageProps = {}) {
   const chipItems: readonly NoticeChipItem[] =
     chips ?? CHIP_LABELS.map((label, i) => ({ label, on: i === 0, onClick: () => undefined }));
@@ -148,15 +165,21 @@ export function NoticesPage({
             </Chip>
           ))}
         </div>
-        {isEmpty ? (
-          <Empty title={empty} />
+        {loading ? (
+          <LoadingBody />
         ) : (
-          <RespTable
-            caption="お知らせの一覧"
-            columns={colsOf(rowHref)}
-            rows={[...rows]}
-            rowKey={(r) => r.id ?? r.title}
-          />
+          <StaleArea stale={stale}>
+            {isEmpty ? (
+              <Empty title={empty} />
+            ) : (
+              <RespTable
+                caption="お知らせの一覧"
+                columns={colsOf(rowHref)}
+                rows={[...rows]}
+                rowKey={(r) => r.id ?? r.title}
+              />
+            )}
+          </StaleArea>
         )}
         <Note>
           顧客には「困ったとき・お知らせ」の一覧に出る。障害とメンテは上の帯にも出て、メンテ中はメンテナンス中の画面になる。メールは、使えなくなるメンテのときだけ各ワークスペースの管理者に届く

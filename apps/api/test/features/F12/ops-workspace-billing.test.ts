@@ -231,7 +231,7 @@ describe("K-968 代わりにプランを変える", () => {
 });
 
 describe("K-968 プランと請求を読む", () => {
-  it("K968-API-011 読む：200・鍵は plan・members・payment_terms・invoices の 4 つ。plan は team・チーム・15000・始めた日、members は 4 / 10、支払い条件は設定の字、請求書は利用者の請求書と同じ形（払われた行だけ paid_on）", async () => {
+  it("K968-API-011 読む：200・鍵は plan・members・payment_terms・payment（支払い方法の今・K-2043）・invoices の 5 つ。plan は team・チーム・15000・始めた日、members は 4 / 10、支払い条件は設定の字、請求書は利用者の請求書と同じ形（払われた行だけ paid_on）", async () => {
     const w = await world("読む");
     await b.invoice(w.tenantId, { month: "2026-09", dueOn: "2026-10-31", amount: 16500 });
     const paidId = await b.invoice(w.tenantId, { month: "2026-08", dueOn: "2026-09-30", amount: 16500 });
@@ -239,7 +239,7 @@ describe("K-968 プランと請求を読む", () => {
     const { r, j } = await read(w.tenantId);
     expect(r.status, JSON.stringify(j)).toBe(200);
     const d = j.data as Json;
-    expect(Object.keys(d).sort()).toEqual(["invoices", "members", "payment_terms", "plan"]);
+    expect(Object.keys(d).sort()).toEqual(["invoices", "members", "payment", "payment_terms", "plan"]);
     const plan = d["plan"] as Json;
     expect([plan["plan_key"], plan["name"], plan["price_monthly"], plan["since"]]).toEqual([
       "team",

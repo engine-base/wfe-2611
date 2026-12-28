@@ -238,6 +238,13 @@
   background: var(--k-surface-variant);
 }
 
+/* スマホで書く値の字も 16px（K-2039） */
+@media (max-width: 767px) {
+  .k-prop-text[contenteditable] {
+    font-size: var(--k-text-input);
+  }
+}
+
 /* ---- 本文の行：左に溝（「＋」「⋮⋮」の置き場）。ホバーで出す・面は溝の中に角を丸めて ---- */
 .k-ndoc,
 .k-f4d-doc.k-ndoc {

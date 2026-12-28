@@ -38,7 +38,7 @@ export function HelpView({ status, opsEmail }: HelpViewProps) {
           <ChoiceCard
             icon={<Smartphone size={16} />}
             title="パスキーの端末や認証アプリをなくした"
-            desc="バックアップコードで入るか、ワークスペースの管理者に戻してもらう"
+            desc="リカバリーコードで入る。コードも無ければ、ログインの画面から運営に問い合わせる"
             href="/login?step=recover"
           />
           <ChoiceCard

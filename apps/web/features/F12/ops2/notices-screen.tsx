@@ -3,8 +3,9 @@
 //   種類と下書きの札は URL に持つ（router.push で戻るが効く）。notice ができない人には口を呼ばずに見る権限が無い旨。読めなければ E-PAGE-007
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, type ReactNode } from "react";
-import { ErrorState, NoAccess, PageBody, PageHeader, PageLoading } from "@/components/k";
+import { ErrorState, NoAccess, PageBody, PageHeader } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
+import { OpsLoading } from "@/features/F12/ops/ops-parts";
 import { capsOf, noticeRowsOf, noticeRowView, noticesQuery, noticesSearch, type NoticeChip } from "./notices-shape";
 import { shellDataOf, useOpsNotices, useOpsShellOnce } from "./use-ops-notices";
 import { NoticesPage, type NoticeChipItem } from "./views-notices";
@@ -37,6 +38,11 @@ export function useOpsRelogin(relogin: boolean): void {
   }, [relogin, router, pathname]);
 }
 
+/** 頁の部品を読む間（page.tsx の fallback）。札は、見る権限が分かってから出す */
+export function NoticesLoading() {
+  return <OpsLoading title="お知らせ" shape="table" />;
+}
+
 export function NoticesScreen() {
   const router = useRouter();
   const sp = useSearchParams();
@@ -62,10 +68,8 @@ export function NoticesScreen() {
         <NoAccess />
       </NoticeBodyState>
     );
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if (list.isPending) return <PageLoading />;
   const rows = list.data?.kind === "ok" ? noticeRowsOf(list.data.data) : null;
-  if (!rows)
+  if (!rows && !list.isPending)
     return (
       <NoticeBodyState title="お知らせ">
         <ErrorState code={PAGE_ERROR.loadFailed} acts={[() => void list.refetch()]} />
@@ -79,7 +83,9 @@ export function NoticesScreen() {
   }));
   return (
     <NoticesPage
-      rows={rows.map(noticeRowView)}
+      loading={list.isPending}
+      stale={list.isPlaceholderData}
+      rows={(rows ?? []).map(noticeRowView)}
       chips={chips}
       rowHref={(r) => `${NOTICES_HOME}/${encodeURIComponent(r.id ?? "")}`}
       writeHref={`${NOTICES_HOME}/new`}

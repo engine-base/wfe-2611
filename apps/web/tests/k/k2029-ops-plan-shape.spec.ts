@@ -25,7 +25,7 @@ const NEW_TEAM = `${PATH}/new?plan=team`;
 const ONE = `${PATH}/proposals/${PROPOSAL_ID}`;
 const MOCK = "/dev/mock/v2/v2-ops-plans";
 const CAPS = ["plan_propose", "plan_decide", "distribute"];
-const LLM = { key: "llm_monthly", label: "AI の使用量（月）", amount: 100, unit: "万トークン相当", note: "" };
+const FILES = { key: "q0f1e2d3c", label: "ファイルの量（月）", amount: 100, unit: "GB", note: "" };
 const EXTRA = { key: "q1a2b3c4d", label: "追加の分", amount: null, unit: "", note: "使った分だけ請求" };
 const E_LABEL = "名前を入れてください";
 const E_AMOUNT = "0 〜 2,000,000,000 の整数で入れてください（数で決めないなら空のまま）";
@@ -99,12 +99,12 @@ test.describe("K-2029 案を作る頁の升と小窓", () => {
   }) => {
     const m = await open(page, baseURL, NEW_TEAM);
     await openDialog(page);
-    await expect(dialog(page)).toContainText("上限の行はありません（上限を持たないプランです）");
+    await expect(dialog(page)).toContainText("上限の行はありません");
     await btn(dialog(page), "行を足す").click();
     await btn(dialog(page), "行を足す").click();
-    await rowField(page, "quota_label", 0).fill(LLM.label);
+    await rowField(page, "quota_label", 0).fill(FILES.label);
     await rowField(page, "quota_amount", 0).fill("100");
-    await rowField(page, "quota_unit", 0).fill(LLM.unit);
+    await rowField(page, "quota_unit", 0).fill(FILES.unit);
     await rowField(page, "quota_label", 1).fill(EXTRA.label);
     await rowField(page, "quota_note", 1).fill(EXTRA.note);
     await dialog(page).locator('[name="notify_percent"]').fill("60");
@@ -116,7 +116,7 @@ test.describe("K-2029 案を作る頁の升と小窓", () => {
     await expect.poll(() => created(m).length).toBe(1);
     const body = created(m)[0]!;
     expect(body["quotas"]).toEqual([
-      { label: LLM.label, amount: 100, unit: LLM.unit, note: "" },
+      { label: FILES.label, amount: 100, unit: FILES.unit, note: "" },
       { label: EXTRA.label, amount: null, unit: "", note: EXTRA.note },
     ]);
     expect([body["notify_percent"], body["member_limit"], body["plan_key"]]).toEqual([60, 10, "team"]);
@@ -164,7 +164,7 @@ test.describe("K-2029 案を作る頁の升と小窓", () => {
     baseURL,
   }) => {
     await open(page, baseURL, NEW_TEAM, (m) => {
-      m.on.plans = () => ({ status: 200, body: { data: plansWith({ quotas: [LLM], notify_percent: 60 }) } });
+      m.on.plans = () => ({ status: 200, body: { data: plansWith({ quotas: [FILES], notify_percent: 60 }) } });
     });
     await openDialog(page);
     await rowField(page, "quota_amount", 0).fill("999");
@@ -187,11 +187,11 @@ test.describe("K-2029 案を作る頁の升と小窓", () => {
     baseURL,
   }) => {
     const m = await open(page, baseURL, NEW_TEAM, (x) => {
-      x.on.plans = () => ({ status: 200, body: { data: plansWith({ quotas: [LLM, EXTRA], notify_percent: 60 }) } });
+      x.on.plans = () => ({ status: 200, body: { data: plansWith({ quotas: [FILES, EXTRA], notify_percent: 60 }) } });
     });
     await expect(cell(page)).toContainText("上限の行 2 行 ・ 人数 上の欄の値 ・ 知らせ 60%");
     await openDialog(page);
-    await expect(rowField(page, "quota_label", 0)).toHaveValue(LLM.label);
+    await expect(rowField(page, "quota_label", 0)).toHaveValue(FILES.label);
     await expect(rowField(page, "quota_amount", 0)).toHaveValue("100");
     await expect(rowField(page, "quota_amount", 1)).toHaveValue("");
     await expect(rowField(page, "quota_note", 1)).toHaveValue(EXTRA.note);
@@ -203,9 +203,9 @@ test.describe("K-2029 案を作る頁の升と小窓", () => {
 
     await page.goto(`${local(baseURL)}${NEW_TEAM}`);
     await openDialog(page);
-    await btn(dialog(page), `${LLM.label}を外す`).click();
+    await btn(dialog(page), `${FILES.label}を外す`).click();
     await btn(dialog(page), `${EXTRA.label}を外す`).click();
-    await expect(dialog(page)).toContainText("上限の行はありません（上限を持たないプランです）");
+    await expect(dialog(page)).toContainText("上限の行はありません");
     await btn(dialog(page), "この形にする").click();
     await draftSave(page);
     await expect.poll(() => created(m).length).toBe(2);
@@ -223,14 +223,14 @@ test.describe("K-2029 案を作る頁の升と小窓", () => {
       can_edit: true,
       can_decide: false,
       return_reason: "知らせる % を入れてください",
-      before: { price_monthly: 15000, member_limit: 10, quotas: [LLM, EXTRA], notify_percent: 60 },
+      before: { price_monthly: 15000, member_limit: 10, quotas: [FILES, EXTRA], notify_percent: 60 },
       changes: { price_monthly: 18000, member_limit: null, quotas: [EXTRA], notify_percent: null },
     });
     const m = await open(page, baseURL, ONE, (x) => {
       x.on.plans = () => ({
         status: 200,
         body: {
-          data: PLANS_A.map((p) => (p.plan_key === "team" ? { ...p, quotas: [LLM, EXTRA], notify_percent: 60 } : p)),
+          data: PLANS_A.map((p) => (p.plan_key === "team" ? { ...p, quotas: [FILES, EXTRA], notify_percent: 60 } : p)),
         },
       });
       x.on.proposals = () => ({ status: 200, body: { data: [mine] } });
@@ -298,7 +298,7 @@ test.describe("K-2029 決める頁・いまのプラン・足す小窓", () => {
           data: [
             proposalOf({
               before: { price_monthly: 15000, member_limit: 10, quotas: [], notify_percent: null },
-              changes: { price_monthly: 18000, member_limit: null, quotas: [LLM, EXTRA], notify_percent: 60 },
+              changes: { price_monthly: 18000, member_limit: null, quotas: [FILES, EXTRA], notify_percent: 60 },
             }),
           ],
         },
@@ -308,7 +308,7 @@ test.describe("K-2029 決める頁・いまのプラン・足す小窓", () => {
     await expect(facts).toBeVisible();
     await expect(facts).toContainText("10 人まで → 上限なし");
     await expect(facts.getByText("上限の行", { exact: true })).toHaveCount(1);
-    await expect(facts).toContainText("なし → AI の使用量（月） 100 万トークン相当、追加の分 使った分だけ請求");
+    await expect(facts).toContainText("なし → ファイルの量（月） 100 GB、追加の分 使った分だけ請求");
     await expect(facts.getByText("知らせ", { exact: true })).toHaveCount(1);
     await expect(facts).toContainText("決めていない → 60% で知らせる");
 
@@ -330,7 +330,7 @@ test.describe("K-2029 決める頁・いまのプラン・足す小窓", () => {
         body: {
           data: PLANS_A.map((p) =>
             p.plan_key === "team"
-              ? { ...p, proposal: null, quotas: [LLM, EXTRA], notify_percent: 60 }
+              ? { ...p, proposal: null, quotas: [FILES, EXTRA], notify_percent: 60 }
               : p.plan_key === "business"
                 ? { ...p, member_limit: null, facts: [{ label: "人数", value: "上限なし" }, p.facts[1]] }
                 : p,
@@ -341,8 +341,8 @@ test.describe("K-2029 決める頁・いまのプラン・足す小窓", () => {
     const cards = page.locator(".k-oq-plans .k-op-card");
     await expect(cards).toHaveCount(3);
     const team = cards.nth(1);
-    await expect(team.getByText(LLM.label, { exact: true })).toHaveCount(1);
-    await expect(team).toContainText("100 万トークン相当");
+    await expect(team.getByText(FILES.label, { exact: true })).toHaveCount(1);
+    await expect(team).toContainText("100 GB");
     await expect(team.getByText(EXTRA.label, { exact: true })).toHaveCount(1);
     await expect(team).toContainText("使った分だけ請求");
     await expect(team).toContainText("60% で知らせる");
@@ -644,7 +644,7 @@ test.describe("K-2029 下絵", () => {
         }
         if (state === "shape") await expect(dialog(page).locator('[name="quota_label"]'), at).toHaveCount(2);
         if (state === "shape-none") {
-          await expect(dialog(page), at).toContainText("上限の行はありません（上限を持たないプランです）");
+          await expect(dialog(page), at).toContainText("上限の行はありません");
           await expect(dialog(page).locator('[name="members_none"]'), at).toBeChecked();
           await expect(dialog(page).locator('[name="notify_percent"]'), at).toHaveValue("");
         }

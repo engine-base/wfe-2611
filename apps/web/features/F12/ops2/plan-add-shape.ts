@@ -1,7 +1,7 @@
 // プラン の［プランを足す］（K-1935・D-192.18）の形：小窓の値 → 口の体（proposeOpsPlanAdd）、
 //   新しいプランの案（listPlanProposals の 1 行のうち from_version が null の物）→ プランの頁の箱・決める頁の字。
 //   画面の外の純粋な関数（@/ を読まない・単体の試験 k1935-plan-add-shape.test.ts）。値の範囲は契約（05_flow/screen_api.d/K-1935.py）と同じ字
-import { shapeChanges } from "./plan-shape";
+import { MANAGED_LABEL, managedLimitOf, managedText, shapeChanges } from "./plan-shape";
 import { familyName, jstStamp, trialText, yen, type PlanProposal } from "./plans-shape";
 
 export const ADD_NAME_MAX = 40;
@@ -138,16 +138,19 @@ export const waitingAdds = (list: readonly PlanProposal[]): PlanProposal[] =>
 /** 決める頁の見出し */
 export const addTitle = (p: Pick<PlanProposal, "plan_name">): string => `新しいプラン「${p.plan_name}」の案`;
 /** 足す中身のうち、名前・人数は決める頁の行が別に持つ（同じ行を 2 つ出さない） */
-const OWN_ROWS: readonly string[] = ["名前", "人数"];
+const OWN_ROWS: readonly string[] = ["名前", "人数", MANAGED_LABEL];
 /** 決める頁の「足すプラン」の行（前の値が無いので「前 → 後」にせず、足す中身をそのまま並べる）。上限の行・知らせは案が鍵を持つ時だけ後ろに足す（K-2029） */
 export function addFacts(p: PlanProposal): (readonly [string, string])[] {
   const c = addChanges(p);
+  const quotas = p.changes.quotas;
   return [
     ["名前", p.plan_name],
     ["値段（月・税別）", yen(c.price)],
     ["人数", membersText(c.members)],
     ["無料期間", trialText(c.trial)],
     ["使えるもの", c.base ? `${c.base}と同じ` : "—"],
+    // 上限の行を持つ案だけ。無い案は、決めた時に元にするプランの上限の行を写す
+    ...(quotas ? [[MANAGED_LABEL, managedText(managedLimitOf(quotas))] as const] : []),
     ...shapeChanges(p)
       .filter((r) => !OWN_ROWS.includes(r.label))
       .map((r) => [r.label, r.to] as const),

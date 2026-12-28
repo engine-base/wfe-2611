@@ -1,7 +1,7 @@
 "use client";
 // 運営：プラン の下絵（K-2011）の、記録の頁と「Claude から使う」の頁の入れ物。見た目は本体の部品（PlanLogPage・PlanMcpPage）をそのまま使う。
 //   記録：この下絵で作った・回した・決めた・差し戻した・足した・おすすめにした物が、新しい順に並ぶ。プランの札と種類の札で絞れる（本体は道に載せる。下絵はこの頁の中で持つ）。
-//   Claude から使う：今日の直しの外なので、本体の表を見るだけの形で出す（プランの列は今のプランの並びから）
+//   Claude から使う：今日の直しの外なので、本体の表を見るだけの形で出す（プランの列は今のプランの並びから）。まとまりの中の操作は開いて見られる（K-2047）
 import { useState, type ReactNode } from "react";
 import { GROUPS } from "@/app/(dev)/dev/mock/f12-ops2/plan-mcp-v105-data";
 import type { FeedItem } from "@/features/F12/ops/ops-parts";

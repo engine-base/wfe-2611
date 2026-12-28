@@ -2,6 +2,6 @@
 //   本番では葉（K-478 絞る・K-484 期限を変える）が、データと動きをつなぐ。値は正本のトークン（due.css）だけ。
 import "./due.css";
 
-export { DueMark, LateMark, StuckMark, StuckUpButton, type DueMarkProps } from "./due-mark";
+export { DueMark, HandedMark, LateMark, StuckMark, StuckUpButton, type DueMarkProps } from "./due-mark";
 export { DuePopover, type DuePopoverProps, type DueQuick } from "./due-popover";
 export { MineChips, NumberCards, type MineChip, type NumberCard, type NumberCardsProps } from "./number-cards";

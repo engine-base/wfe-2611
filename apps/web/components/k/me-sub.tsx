@@ -1,5 +1,5 @@
 // 自分の設定の第 2 ナビ（K-220・キャンバス MePC の aside.kn-sub）。自分の設定の画面の本文の中に、本文の箱の左に置く。
-//   並べ方はキャンバスどおり：アカウント（プロフィール・ログインと安全・つないだ AI＝K-1524）／分身（PC と使った量・預けたログイン情報）／ワークスペースごと（知らせ）と、一番下に注
+//   並べ方はキャンバスどおり：アカウント（プロフィール・ログインと安全・つないだ AI＝K-1524・アプリと通知＝K-2036）／分身（PC と使った量・預けたログイン情報）／ワークスペースごと（知らせ）と、一番下に注
 //   作った画面（BUILT_ROUTES に在る道）だけ押せる。ほかは出すが押せない（href なし・aria-disabled・Tab で止まらない・正本の使えない状態の薄さ・D-145.9）。
 //   目に見える「準備中」の字は出さない（指を置くと title で読める・D-144.1）。件数は本当の数を返す口が無いので出さない（D-144.3）
 //   幅：1024 以上は 232px・768〜1023 は 64px（絵だけ）・767 以下は本文の上の横 1 列（横に送れる）。見た目は me-sub.css
@@ -51,7 +51,7 @@ const ICON: Record<string, ReactNode> = {
   ),
 };
 
-export type MeSubKey = "profile" | "login" | "ai" | "ailink" | "bridge" | "credentials" | "notices";
+export type MeSubKey = "profile" | "login" | "ai" | "app" | "ailink" | "bridge" | "credentials" | "notices";
 /** v2 で増える行（K-2000）：渡した見出しのまとまりの末に並ぶ。渡さなければ何も変わらない */
 export interface MeSubExtra {
   /** 入れるまとまりの見出し（アカウント／分身／ワークスペースごと） */
@@ -84,6 +84,8 @@ const SECTIONS: Section[] = [
       { key: "profile", label: "プロフィール", icon: "user", href: "/account" },
       { key: "login", label: "ログインと安全", icon: "lock", href: "/mfa-setup" },
       { key: "ai", label: "つないだ AI", icon: "bot", href: "/account/ai" },
+      // どの頁でもいつも出す（K-2036：前はその頁にいる間だけ足していて、移るたびに行が増えたり消えたりした）
+      { key: "app", label: "アプリと通知", icon: "bell", href: "/settings/app" },
     ],
   },
   {

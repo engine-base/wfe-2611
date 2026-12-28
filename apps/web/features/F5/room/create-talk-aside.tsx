@@ -25,9 +25,12 @@ import {
 import type { Entry } from "./talk";
 import { PcNone } from "./overview";
 import { TalkNotice } from "./talk";
-import { useCloneMe } from "./use-clone";
+import { pcMissing, useCloneMe } from "./use-clone";
 import { roomName } from "./room-words";
 import { setHowAi, useHowAi, useMobile, type DraftTalk } from "./use-draft-talk";
+
+/** ［PC をつなぐ］の行き先（部屋の「話す」と同じ） */
+const BRIDGE_HREF = "/setup/bridge";
 
 /** 作り方の並びの「AI と話して作る」（作る面の頭・今のとき aria-current） */
 export function AiHowButton(): ReactNode {
@@ -52,7 +55,7 @@ export function SelfHowButton(): ReactNode {
 function Notice({ talk }: { talk: DraftTalk }): ReactNode {
   const b = talk.block;
   if (!b) return null;
-  if (b.kind === "no-pc") return <PcNone />;
+  if (b.kind === "no-pc") return <PcNone href={BRIDGE_HREF} />;
   if (b.kind === "failed")
     return (
       <TalkNotice tone="danger" title={SEND_FAILED.title}>
@@ -143,7 +146,7 @@ export function CreateTalkAside({
   onApply?: ApplyProposal;
 }): ReactNode {
   const me = useCloneMe();
-  const noPc = me.data?.pc?.state === "none";
+  const noPc = pcMissing(me.data?.pc);
   const locked = talk.block?.kind === "locked";
   const entries = useProposalCards(talk.entries, draft, onApply);
   return (
@@ -153,7 +156,7 @@ export function CreateTalkAside({
       starters={STARTERS}
       noPc={noPc}
       locked={locked}
-      notice={noPc && !talk.block ? <PcNone /> : <Notice talk={talk} />}
+      notice={noPc && !talk.block ? <PcNone href={BRIDGE_HREF} /> : <Notice talk={talk} />}
       composer={{
         text: talk.text,
         mode: talk.mode,

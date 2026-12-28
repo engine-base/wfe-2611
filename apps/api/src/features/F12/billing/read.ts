@@ -11,6 +11,7 @@ import { filesUrl, type ObjectStore } from "@kaname/storage";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
 import { down, forbiddenOf, replyOf } from "./errors.js";
 import { loadInvoiceIssuer } from "./issuer.js";
+import { paymentOf, type CardDeps } from "./card.js";
 
 /** PDF の署名 URL の期限（秒）。10 分 */
 export const PDF_URL_TTL_SEC = 600;
@@ -20,6 +21,8 @@ export interface BillingDeps {
   objects: Pick<ObjectStore, "signUrl">;
   /** 要求の時に読む（材料を作る時に読まない・k144 の葉の土台は appPool しか渡さない） */
   config: () => Partial<Pick<Config, "baseUrl" | "billing">> | undefined;
+  /** カードを使えるか・画面に渡す公開の鍵（K-2043） */
+  card: Pick<CardDeps, "cards" | "publishableKey">;
 }
 
 type Fn = { error?: string; data?: Record<string, unknown>; pdf_ref?: string };
@@ -49,6 +52,7 @@ export function getBilling(d: BillingDeps) {
           ...v.data,
           terms: billing?.terms ?? "",
           payee: { lines: [...payeeLines] },
+          payment: paymentOf(v.data?.["payment"], d.card),
         },
       },
     };

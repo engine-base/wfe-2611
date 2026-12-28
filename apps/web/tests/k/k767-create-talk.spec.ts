@@ -240,6 +240,8 @@ test("K767-UI-009 PC がまだ：pc が none なら「PC をつなぐと、AI �
     .poll(async () => (await chatSide(page).locator(".k-room-empty h2").textContent())?.replace(/⁠/g, ""))
     .toBe("PC をつなぐと、AI と話して作れます");
   await expect(chatSide(page)).toContainText("それまでは、左の欄に自分で書いて作れます");
+  // K2058-UI-001：［PC をつなぐ］は PC の設定へ行ける
+  await expect(chatSide(page).getByRole("link", { name: /PC をつなぐ/ })).toHaveAttribute("href", "/setup/bridge");
   await expectDisabled(
     chatSide(page).getByRole("list", { name: "話しかける例", exact: true }).getByRole("button").first(),
   );

@@ -38,13 +38,13 @@ class ShellHostRestTest(unittest.TestCase):
         self.assertFalse([r for r in routes if r == "/help" or r.startswith("/ops")], routes)
 
     def test_K1342_SITE_003_every_route_has_page_and_count(self) -> None:
-        """道の表のどの道にも頁が在り、組の数は 41（K-1341 の 13＋この葉の 14＋K-1690 の /workspace/ai＋K-2015 の /ai/thread＋K-2023 の /settings/app＋v2 の 9：K-2017・K-2018・K-2019 の 2・K-2020・K-2021・K-2022・K-2024・K-2027＋K-1524 の /account/ai（漏れていた 1 画面）＋K-1953 の /account/ai-link）"""
+        """道の表のどの道にも頁が在り、組の数は 43（K-1341 の 13＋この葉の 14＋K-1690 の /workspace/ai＋K-2015 の /ai/thread＋K-2023 の /settings/app＋v2 の 9：K-2017・K-2018・K-2019 の 2・K-2020・K-2021・K-2022・K-2024・K-2027＋K-1524 の /account/ai（漏れていた 1 画面）＋K-1953 の /account/ai-link＋K-2036 の /workspace/members/groups＋K-2037 の /today）"""
         rows = host.frames()
         pages = {host.route_of(p) for p in host.APP.rglob("page.tsx") if "(dev)" not in p.parts}
         for r, _ in rows:
             self.assertIn(r, pages, r)
         self.assertEqual(dict(rows).get("/workspace/ai"), "members")
-        self.assertEqual(len(rows), 41, rows)
+        self.assertEqual(len(rows), 43, rows)
 
     def test_K1342_SITE_004_ci_wiring(self) -> None:
         """G65 の置き場に 1 行"""

@@ -41,6 +41,13 @@
   font: inherit;
   font-size: var(--k-text-body-sm);
 }
+/* スマホは 16px（それより小さいと iPhone が入力のたびに拡大する・D-144.7）。押せる高さも 24 を下らない（K-2039） */
+@media (max-width: 767px) {
+  .k-f10m-pick-input {
+    min-height: var(--k-s-lg);
+    font-size: var(--k-text-input);
+  }
+}
 /* ---- 並びを替える・層を直す小窓の行 ---- */
 .k-f10m-order {
   display: grid;

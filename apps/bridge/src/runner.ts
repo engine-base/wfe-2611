@@ -15,7 +15,17 @@ import { KANAME_TOOL_RULE, kanameServer, mcpArgs, type KanameTools } from "./kan
 import { DEDICATED_SERVER, DEDICATED_TOOL_RULE, dedicatedServer, type DedicatedBrowser } from "./browser";
 import { modeArgs, optionArgs } from "./modes";
 import { isTaskNote } from "./task-note";
-import { controlResponse, label, parseLine, splitLines, userMessage, type Entry, type Ev, type Usage } from "./stream";
+import {
+  controlResponse,
+  label,
+  parseLine,
+  splitLines,
+  userMessage,
+  type Entry,
+  type Ev,
+  type LimitHit,
+  type Usage,
+} from "./stream";
 
 const WIN = process.platform === "win32";
 const SEP = WIN ? ";" : ":";
@@ -473,7 +483,7 @@ function runOnce(
     let received = 0;
     let usage: Usage | null = null;
     let partial = "";
-    let limits: { window: string; utilization: number; resets_at: number }[] = [];
+    let limitHit: LimitHit | null = null; // 最後の使用量の知らせで、枠を使い切っていたか（K-2042）
     // 道具なしの仕事は、CLI が閉じてから一時の場所を消し、その後で返す（消してから返す・K-1302）
     let pending: Outcome | null = null;
     let released = false;
@@ -564,7 +574,7 @@ function runOnce(
         partial += e.text;
         hooks.onPartial?.(partial);
       } else if (e.type === "progress" || e.type === "limit") {
-        if (e.type === "limit") limits = e.windows;
+        if (e.type === "limit") limitHit = e.hit ?? null;
         if (e.type === "progress")
           for (const t of e.tools) started.set(t.id, { name: t.name, target: t.target, at: Date.now() });
         if (e.type === "progress" && e.entry) hooks.onEntry?.(e.entry);
@@ -642,7 +652,7 @@ function runOnce(
           });
         done({
           state: "stopped",
-          reason: e.reason === "empty" ? NO_SIGNAL_REASON : whyStopped(JSON.stringify(e.raw), err, null, limits),
+          reason: e.reason === "empty" ? NO_SIGNAL_REASON : whyStopped(JSON.stringify(e.raw), err, null, limitHit),
           agent_session_id: session,
           usage: e.usage,
         });
@@ -679,7 +689,7 @@ function runOnce(
       if (!settled)
         done({
           state: "stopped",
-          reason: code === 0 && !err.trim() ? NO_SIGNAL_REASON : whyStopped("", err, code),
+          reason: code === 0 && !err.trim() ? NO_SIGNAL_REASON : whyStopped("", err, code, limitHit),
           agent_session_id: session,
         });
       release();
@@ -695,21 +705,20 @@ function runOnce(
 /** 出力から「ログインが要る／上限に当たった」を読み取る。
  *  Claude Code は終了コードだけでは理由を語らない（終了コード 1・stderr 空 で終わることがある）。
  *  人に「終了コード 1」と見せても次の一手が分からないので、出力の中身から言い換える */
-/** 枠に達したときの理由（E-LIM-010）：どの枠が・いつ戻るか。戻る時刻は PC の時計で */
-export function limitReason(limits: { window: string; utilization: number; resets_at: number }[]): string {
-  const hit = limits.find((w) => w.utilization >= 1) ?? [...limits].sort((a, b) => b.utilization - a.utilization)[0];
-  if (!hit) return "本人のサブスクの上限に当たりました。しばらく待つか、上限を上げてからもう一度お試しください";
+/** 自分のサブスクの枠を使い切って止まった理由（E-LIM-010・K-2042）：使い切った事と、戻る時刻だけを言う。
+ *  戻る時刻は PC の時計で出す。今日でなければ日付も付ける。どの枠か・時刻の値が無ければ、その分は言わない */
+export function limitReason(hit: LimitHit, now = new Date()): string {
+  const which = hit.window === "week" ? " の週" : hit.window === "five_hour" ? " の 5 時間" : " ";
+  const head = `Claude${which}の枠を使い切ったので止まりました`;
+  if (hit.resets_at === null) return head;
   const d = new Date(hit.resets_at * 1000);
-  const at = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
-  return `サブスクの${hit.window === "week" ? "週" : " 5 時間"}の枠に達しました。${at} に戻ります。それまで自分のAI は動けません。ここで書いたことは送れます（戻ったら順に）`;
+  const time = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const day = d.toDateString() === now.toDateString() ? "" : `${d.getMonth() + 1}/${d.getDate()} `;
+  return `${head}。${day}${time} に戻ります`;
 }
 
-export function whyStopped(
-  out: string,
-  err: string,
-  code: number | null,
-  limits: { window: string; utilization: number; resets_at: number }[] = [],
-): string {
+/** hit＝枠を使い切ったとはっきり分かっている時だけ渡る。エラーの字に limit や rate が在るだけでは「使い切った」と言わない（K-2042） */
+export function whyStopped(out: string, err: string, code: number | null, hit: LimitHit | null = null): string {
   const j = (() => {
     try {
       return JSON.parse(out.trim()) as Record<string, unknown>;
@@ -718,9 +727,14 @@ export function whyStopped(
     }
   })();
   const t = `${j["terminal_reason"] ?? ""} ${j["subtype"] ?? ""} ${j["error"] ?? ""} ${err}`.toLowerCase();
-  if (/api_error|unauthor|authentication|not logged|invalid api key|oauth/.test(t))
-    return "Claude Code にログインできていません。Bridge の「ログインする」を押して、ブラウザで 1 回許可してください";
-  if (/rate|quota|limit|usage/.test(t)) return limitReason(limits);
+  const login =
+    "Claude Code にログインできていません。Bridge の「ログインする」を押して、ブラウザで 1 回許可してください";
+  // 失敗した時の result は提供者の断りの字（例「Failed to authenticate: OAuth session expired」）。ログインの印はここにも出る
+  const said = j["is_error"] === true && typeof j["result"] === "string" ? j["result"].toLowerCase() : "";
+  if (/unauthor|authentication|not logged|invalid api key|oauth/.test(`${t} ${said}`)) return login;
+  // 枠切れでも terminal_reason は api_error で来るので、ログインの文より先に見る
+  if (hit) return limitReason(hit);
+  if (/api_error/.test(t)) return login;
   return `Claude Code が途中で終わりました（${err.trim().slice(0, 200) || `終了コード ${code}`}）`;
 }
 

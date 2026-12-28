@@ -31,6 +31,12 @@ export interface LimitWindow {
   utilization: number;
   resets_at: number;
 }
+/** 使い切った枠（K-2042）。CLI がはっきり断った時（status が rejected）か、状態の無い古い形で割合が 1 に届いた時だけ。
+ *  どの枠か・いつ戻るかは、値が在る時だけ持つ（推測で埋めない） */
+export interface LimitHit {
+  window: LimitWindow["window"] | null;
+  resets_at: number | null;
+}
 export type Ev =
   /** 開始。chrome は Claude in Chrome、dedicated は Bridge 専用のブラウザとのつながり（mcp_servers の status：connected／failed 等・D-119）。渡していなければ null */
   | { type: "init"; session: string; chrome: string | null; dedicated: string | null; model: string | null }
@@ -45,7 +51,7 @@ export type Ev =
   | { type: "message_start" }
   /** いま何をしているかの切り替わり（考えている・道具を準備している・返事を書き始めた）。考えている中身は CLI から来ない（2026-09-28 実測） */
   | { type: "phase"; phase: "thinking" | "tool" | "writing"; tool?: string }
-  | { type: "limit"; windows: LimitWindow[] }
+  | { type: "limit"; windows: LimitWindow[]; hit?: LimitHit }
   /** 道具が終わった。browser は ブラウザの道具が「拡張機能とつながっていない」で失敗したとき（D-119・黙って終わらない） */
   | { type: "tool_end"; results: { id: string; ok: boolean }[]; browser?: "disconnected" }
   | { type: "ask"; requestId: string; tool: string; input: unknown; summary: string }
@@ -191,6 +197,18 @@ export function label(tool: string): string {
   return `「${short}」を使っています`;
 }
 
+const LIMIT_WINDOWS: Readonly<Record<string, LimitWindow["window"]>> = { five_hour: "five_hour", seven_day: "week" };
+/** 使い切ったか（使い切っていなければ null）。status が在ればそれだけを信じる（警告の段では言わない） */
+function limitHitOf(info: J, windows: readonly LimitWindow[]): LimitHit | null {
+  const status = info["status"];
+  const full = windows.find((w) => w.utilization >= 1);
+  if (typeof status !== "string") return full ? { window: full.window, resets_at: full.resets_at } : null;
+  if (status !== "rejected") return null;
+  const named = LIMIT_WINDOWS[str(info["rateLimitType"])] ?? full?.window ?? null;
+  const at = Number(info["resetsAt"] ?? windows.find((w) => w.window === named)?.resets_at);
+  return { window: named, resets_at: Number.isFinite(at) && at > 0 ? at : null };
+}
+
 /** 1 行を 1 イベントに。JSON でない行（フックの標準出力 等）は null */
 export function parseLine(line: string): Ev | null {
   const t = line.trim();
@@ -252,7 +270,9 @@ export function parseLine(line: string): Ev | null {
       const r = Number(x["resetsAt"]);
       if (Number.isFinite(u) && Number.isFinite(r)) windows.push({ window: name, utilization: u, resets_at: r });
     }
-    return windows.length ? { type: "limit", windows } : { type: "other", raw: j };
+    const hit = limitHitOf(info, windows);
+    if (!windows.length && !hit) return { type: "other", raw: j };
+    return hit ? { type: "limit", windows, hit } : { type: "limit", windows };
   }
   if (type === "assistant") {
     const m = (j["message"] ?? {}) as J;

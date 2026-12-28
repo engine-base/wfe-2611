@@ -443,7 +443,6 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "record-detail",
     "goal-allocation",
@@ -487,7 +486,6 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "record-detail",
     "goal-allocation",
@@ -531,7 +529,6 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "record-detail",
     "goal-allocation",
@@ -575,7 +572,6 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "record-detail",
     "goal-allocation",
@@ -619,7 +615,6 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "record-detail",
     "goal-allocation",
@@ -663,7 +658,6 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "record-detail",
     "goal-allocation",
@@ -707,7 +701,6 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "record-detail",
     "goal-allocation",
@@ -751,7 +744,6 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "record-detail",
     "goal-allocation",
@@ -795,7 +787,6 @@
     "onboard-testrun",
     "onboard-golive",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "record-detail",
     "goal-allocation",
@@ -852,7 +843,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "company-model",
     "import",
@@ -869,7 +859,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "company-model",
     "import",
@@ -1096,14 +1085,14 @@
    "consumed_by_screens": [
     "onboard-draft",
     "onboard-golive",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
     "my-progress",
     "review",
     "company-model",
-    "export"
+    "export",
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -1114,14 +1103,14 @@
    "consumed_by_screens": [
     "onboard-draft",
     "onboard-golive",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
     "my-progress",
     "review",
     "company-model",
-    "export"
+    "export",
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -1132,14 +1121,14 @@
    "consumed_by_screens": [
     "onboard-draft",
     "onboard-golive",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
     "my-progress",
     "review",
     "company-model",
-    "export"
+    "export",
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -1150,14 +1139,14 @@
    "consumed_by_screens": [
     "onboard-draft",
     "onboard-golive",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
     "my-progress",
     "review",
     "company-model",
-    "export"
+    "export",
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -1168,14 +1157,14 @@
    "consumed_by_screens": [
     "onboard-draft",
     "onboard-golive",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
     "my-progress",
     "review",
     "company-model",
-    "export"
+    "export",
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -1186,14 +1175,14 @@
    "consumed_by_screens": [
     "onboard-draft",
     "onboard-golive",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
     "my-progress",
     "review",
     "company-model",
-    "export"
+    "export",
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -1204,14 +1193,14 @@
    "consumed_by_screens": [
     "onboard-draft",
     "onboard-golive",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
     "my-progress",
     "review",
     "company-model",
-    "export"
+    "export",
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -1222,14 +1211,14 @@
    "consumed_by_screens": [
     "onboard-draft",
     "onboard-golive",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
     "my-progress",
     "review",
     "company-model",
-    "export"
+    "export",
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -1240,14 +1229,14 @@
    "consumed_by_screens": [
     "onboard-draft",
     "onboard-golive",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
     "my-progress",
     "review",
     "company-model",
-    "export"
+    "export",
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -1258,14 +1247,14 @@
    "consumed_by_screens": [
     "onboard-draft",
     "onboard-golive",
-    "tasks",
     "goals",
     "goal-allocation",
     "goal-edit",
     "my-progress",
     "review",
     "company-model",
-    "export"
+    "export",
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -3243,83 +3232,65 @@
   {
    "entity": "memory_digests",
    "field": "member_id",
-   "consumed_by_screens": [
-    "tasks"
-   ],
+   "consumed_by_screens": [],
    "internal": false,
-   "reason": null
+   "reason": "★ どの画面にも出ない"
   },
   {
    "entity": "memory_digests",
    "field": "from_on",
-   "consumed_by_screens": [
-    "tasks"
-   ],
+   "consumed_by_screens": [],
    "internal": false,
-   "reason": null
+   "reason": "★ どの画面にも出ない"
   },
   {
    "entity": "memory_digests",
    "field": "to_on",
-   "consumed_by_screens": [
-    "tasks"
-   ],
+   "consumed_by_screens": [],
    "internal": false,
-   "reason": null
+   "reason": "★ どの画面にも出ない"
   },
   {
    "entity": "memory_digests",
    "field": "conversation_count",
-   "consumed_by_screens": [
-    "tasks"
-   ],
+   "consumed_by_screens": [],
    "internal": false,
-   "reason": null
+   "reason": "★ どの画面にも出ない"
   },
   {
    "entity": "memory_digests",
    "field": "state_id",
-   "consumed_by_screens": [
-    "tasks"
-   ],
+   "consumed_by_screens": [],
    "internal": false,
-   "reason": null
+   "reason": "★ どの画面にも出ない"
   },
   {
    "entity": "memory_digests",
    "field": "result",
-   "consumed_by_screens": [
-    "tasks"
-   ],
+   "consumed_by_screens": [],
    "internal": false,
-   "reason": null
+   "reason": "★ どの画面にも出ない"
   },
   {
    "entity": "memory_digests",
    "field": "bridge_job_id",
-   "consumed_by_screens": [
-    "tasks"
-   ],
+   "consumed_by_screens": [],
    "internal": false,
-   "reason": null
+   "reason": "★ どの画面にも出ない"
   },
   {
    "entity": "memory_digests",
    "field": "started_at",
-   "consumed_by_screens": [
-    "tasks"
-   ],
+   "consumed_by_screens": [],
    "internal": false,
-   "reason": null
+   "reason": "★ どの画面にも出ない"
   },
   {
    "entity": "memory_digests",
    "field": "finished_at",
-   "consumed_by_screens": [
-    "tasks"
-   ],
+   "consumed_by_screens": [],
    "internal": false,
-   "reason": null
+   "reason": "★ どの画面にも出ない"
   },
   {
    "entity": "memory_proposals",
@@ -3677,7 +3648,7 @@
    "entity": "daily_plans",
    "field": "member_id",
    "consumed_by_screens": [
-    "tasks"
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -3686,7 +3657,7 @@
    "entity": "daily_plans",
    "field": "plan_date",
    "consumed_by_screens": [
-    "tasks"
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -3695,7 +3666,7 @@
    "entity": "daily_plans",
    "field": "capacity_minutes",
    "consumed_by_screens": [
-    "tasks"
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -3704,7 +3675,7 @@
    "entity": "daily_plans",
    "field": "committed_at",
    "consumed_by_screens": [
-    "tasks"
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -3713,7 +3684,7 @@
    "entity": "daily_plans",
    "field": "closed_at",
    "consumed_by_screens": [
-    "tasks"
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -3722,7 +3693,7 @@
    "entity": "daily_plans",
    "field": "carry_over",
    "consumed_by_screens": [
-    "tasks"
+    "tickets"
    ],
    "internal": false,
    "reason": null
@@ -3913,7 +3884,6 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
-    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3929,7 +3899,6 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
-    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3945,7 +3914,6 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
-    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3961,7 +3929,6 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
-    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3977,7 +3944,6 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
-    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -3993,7 +3959,6 @@
    "consumed_by_screens": [
     "approvals",
     "clone-thread",
-    "tasks",
     "ai-activity",
     "account",
     "ops-tenant",
@@ -4018,7 +3983,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4041,7 +4005,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4064,7 +4027,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4087,7 +4049,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4110,7 +4071,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4133,7 +4093,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4156,7 +4115,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4179,7 +4137,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4202,7 +4159,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4225,7 +4181,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4248,7 +4203,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4271,7 +4225,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4294,7 +4247,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4317,7 +4269,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4340,7 +4291,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4363,7 +4313,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4386,7 +4335,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -4409,7 +4357,6 @@
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "members",
@@ -5256,10 +5203,10 @@
    "entity": "messages",
    "field": "conversation_id",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5274,10 +5221,10 @@
    "entity": "messages",
    "field": "sender_member_id",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5292,10 +5239,10 @@
    "entity": "messages",
    "field": "body",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5310,10 +5257,10 @@
    "entity": "messages",
    "field": "attachments",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5328,10 +5275,10 @@
    "entity": "messages",
    "field": "action_run_id",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5346,10 +5293,10 @@
    "entity": "messages",
    "field": "kind",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5364,10 +5311,10 @@
    "entity": "messages",
    "field": "options",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5382,10 +5329,10 @@
    "entity": "messages",
    "field": "confidence",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5400,10 +5347,10 @@
    "entity": "messages",
    "field": "citations",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5418,10 +5365,10 @@
    "entity": "messages",
    "field": "parent_message_id",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5436,10 +5383,10 @@
    "entity": "messages",
    "field": "quote",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5454,10 +5401,10 @@
    "entity": "messages",
    "field": "work",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5472,10 +5419,10 @@
    "entity": "messages",
    "field": "send_state",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5490,10 +5437,10 @@
    "entity": "messages",
    "field": "transcript_uuid",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5508,10 +5455,10 @@
    "entity": "messages",
    "field": "undo_action_run_id",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5526,10 +5473,10 @@
    "entity": "messages",
    "field": "read_at",
    "consumed_by_screens": [
+    "login",
     "onboard-interview",
     "bridge-setup",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "ops-support",
     "inquiry",
@@ -5767,12 +5714,12 @@
    "field": "actor_member_id",
    "consumed_by_screens": [
     "mfa-setup",
+    "billing-setup",
     "password-reset",
     "bridge-setup",
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "records",
     "record-detail",
@@ -5785,6 +5732,7 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "company-settings",
     "llm-routes",
@@ -5812,12 +5760,12 @@
    "field": "actor_role",
    "consumed_by_screens": [
     "mfa-setup",
+    "billing-setup",
     "password-reset",
     "bridge-setup",
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "records",
     "record-detail",
@@ -5830,6 +5778,7 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "company-settings",
     "llm-routes",
@@ -5857,12 +5806,12 @@
    "field": "action",
    "consumed_by_screens": [
     "mfa-setup",
+    "billing-setup",
     "password-reset",
     "bridge-setup",
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "records",
     "record-detail",
@@ -5875,6 +5824,7 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "company-settings",
     "llm-routes",
@@ -5902,12 +5852,12 @@
    "field": "target_type",
    "consumed_by_screens": [
     "mfa-setup",
+    "billing-setup",
     "password-reset",
     "bridge-setup",
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "records",
     "record-detail",
@@ -5920,6 +5870,7 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "company-settings",
     "llm-routes",
@@ -5947,12 +5898,12 @@
    "field": "target_id",
    "consumed_by_screens": [
     "mfa-setup",
+    "billing-setup",
     "password-reset",
     "bridge-setup",
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "records",
     "record-detail",
@@ -5965,6 +5916,7 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "company-settings",
     "llm-routes",
@@ -5992,12 +5944,12 @@
    "field": "choke_point_id",
    "consumed_by_screens": [
     "mfa-setup",
+    "billing-setup",
     "password-reset",
     "bridge-setup",
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "records",
     "record-detail",
@@ -6010,6 +5962,7 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "company-settings",
     "llm-routes",
@@ -6037,12 +5990,12 @@
    "field": "payload",
    "consumed_by_screens": [
     "mfa-setup",
+    "billing-setup",
     "password-reset",
     "bridge-setup",
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "records",
     "record-detail",
@@ -6055,6 +6008,7 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "company-settings",
     "llm-routes",
@@ -6082,12 +6036,12 @@
    "field": "occurred_at",
    "consumed_by_screens": [
     "mfa-setup",
+    "billing-setup",
     "password-reset",
     "bridge-setup",
     "credentials",
     "onboard-testrun",
     "approvals",
-    "tasks",
     "clone-chat",
     "records",
     "record-detail",
@@ -6100,6 +6054,7 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "company-settings",
     "llm-routes",
@@ -6569,12 +6524,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6599,12 +6554,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6629,12 +6584,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6659,12 +6614,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6689,12 +6644,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6719,12 +6674,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6749,12 +6704,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6779,12 +6734,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6809,12 +6764,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6839,12 +6794,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6869,12 +6824,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6899,12 +6854,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -6929,12 +6884,12 @@
     "password-reset",
     "bridge-setup",
     "onboard-golive",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "automation-repair",
     "members",
     "security-brief",
+    "ops-support",
     "ops-home",
     "account",
     "app-setup",
@@ -7897,12 +7852,12 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "account",
     "ops-tenant",
     "ops-review",
     "ops-audit",
-    "member-detail",
     "tickets"
    ],
    "internal": false,
@@ -7925,12 +7880,12 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "account",
     "ops-tenant",
     "ops-review",
     "ops-audit",
-    "member-detail",
     "tickets"
    ],
    "internal": false,
@@ -7953,12 +7908,12 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "account",
     "ops-tenant",
     "ops-review",
     "ops-audit",
-    "member-detail",
     "tickets"
    ],
    "internal": false,
@@ -7981,12 +7936,12 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "account",
     "ops-tenant",
     "ops-review",
     "ops-audit",
-    "member-detail",
     "tickets"
    ],
    "internal": false,
@@ -8009,12 +7964,12 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "account",
     "ops-tenant",
     "ops-review",
     "ops-audit",
-    "member-detail",
     "tickets"
    ],
    "internal": false,
@@ -8037,12 +7992,12 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "account",
     "ops-tenant",
     "ops-review",
     "ops-audit",
-    "member-detail",
     "tickets"
    ],
    "internal": false,
@@ -8065,12 +8020,12 @@
     "security-brief",
     "disclosure",
     "account-close",
+    "ops-support",
     "ops-home",
     "account",
     "ops-tenant",
     "ops-review",
     "ops-audit",
-    "member-detail",
     "tickets"
    ],
    "internal": false,
@@ -8087,6 +8042,7 @@
    "entity": "inquiries",
    "field": "opened_by_member_id",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8099,6 +8055,7 @@
    "entity": "inquiries",
    "field": "title",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8111,6 +8068,7 @@
    "entity": "inquiries",
    "field": "topic_key",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8123,6 +8081,7 @@
    "entity": "inquiries",
    "field": "state",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8135,6 +8094,7 @@
    "entity": "inquiries",
    "field": "asker_read_at",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8147,6 +8107,7 @@
    "entity": "inquiries",
    "field": "last_message_at",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8159,6 +8120,7 @@
    "entity": "inquiries",
    "field": "conversation_id",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8171,6 +8133,7 @@
    "entity": "inquiries",
    "field": "assignee_ops_member_id",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8183,6 +8146,7 @@
    "entity": "inquiries",
    "field": "ai_first_answered_at",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8195,6 +8159,7 @@
    "entity": "inquiries",
    "field": "kind_id",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8207,6 +8172,7 @@
    "entity": "inquiries",
    "field": "status_id",
    "consumed_by_screens": [
+    "login",
     "ops-support",
     "ops-home",
     "inquiry",
@@ -8583,8 +8549,6 @@
    "field": "member_id",
    "consumed_by_screens": [
     "invite-accept",
-    "mfa-setup",
-    "login",
     "bridge-setup",
     "approvals",
     "ledger-def",
@@ -8597,7 +8561,6 @@
     "ops-billing",
     "ops-tenant",
     "ops-audit",
-    "member-detail",
     "tickets",
     "knowledge",
     "requests",
@@ -8612,8 +8575,6 @@
    "field": "channel_id",
    "consumed_by_screens": [
     "invite-accept",
-    "mfa-setup",
-    "login",
     "bridge-setup",
     "approvals",
     "ledger-def",
@@ -8626,7 +8587,6 @@
     "ops-billing",
     "ops-tenant",
     "ops-audit",
-    "member-detail",
     "tickets",
     "knowledge",
     "requests",
@@ -8641,8 +8601,6 @@
    "field": "event_kind_id",
    "consumed_by_screens": [
     "invite-accept",
-    "mfa-setup",
-    "login",
     "bridge-setup",
     "approvals",
     "ledger-def",
@@ -8655,7 +8613,6 @@
     "ops-billing",
     "ops-tenant",
     "ops-audit",
-    "member-detail",
     "tickets",
     "knowledge",
     "requests",
@@ -8670,8 +8627,6 @@
    "field": "payload",
    "consumed_by_screens": [
     "invite-accept",
-    "mfa-setup",
-    "login",
     "bridge-setup",
     "approvals",
     "ledger-def",
@@ -8684,7 +8639,6 @@
     "ops-billing",
     "ops-tenant",
     "ops-audit",
-    "member-detail",
     "tickets",
     "knowledge",
     "requests",
@@ -8706,8 +8660,6 @@
    "field": "sent_at",
    "consumed_by_screens": [
     "invite-accept",
-    "mfa-setup",
-    "login",
     "bridge-setup",
     "approvals",
     "ledger-def",
@@ -8720,7 +8672,6 @@
     "ops-billing",
     "ops-tenant",
     "ops-audit",
-    "member-detail",
     "tickets",
     "knowledge",
     "requests",
@@ -8735,8 +8686,6 @@
    "field": "failed_at",
    "consumed_by_screens": [
     "invite-accept",
-    "mfa-setup",
-    "login",
     "bridge-setup",
     "approvals",
     "ledger-def",
@@ -8749,7 +8698,6 @@
     "ops-billing",
     "ops-tenant",
     "ops-audit",
-    "member-detail",
     "tickets",
     "knowledge",
     "requests",
@@ -8764,8 +8712,6 @@
    "field": "read_at",
    "consumed_by_screens": [
     "invite-accept",
-    "mfa-setup",
-    "login",
     "bridge-setup",
     "approvals",
     "ledger-def",
@@ -8778,7 +8724,6 @@
     "ops-billing",
     "ops-tenant",
     "ops-audit",
-    "member-detail",
     "tickets",
     "knowledge",
     "requests",
@@ -8793,8 +8738,6 @@
    "field": "retry_count",
    "consumed_by_screens": [
     "invite-accept",
-    "mfa-setup",
-    "login",
     "bridge-setup",
     "approvals",
     "ledger-def",
@@ -8807,7 +8750,6 @@
     "ops-billing",
     "ops-tenant",
     "ops-audit",
-    "member-detail",
     "tickets",
     "knowledge",
     "requests",
@@ -9899,6 +9841,86 @@
   {
    "entity": "invoices",
    "field": "overdue_week_noticed_at",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ops-support",
+    "ops-home",
+    "company-settings",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "invoices",
+   "field": "card_state",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ops-support",
+    "ops-home",
+    "company-settings",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "invoices",
+   "field": "card_tried_at",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ops-support",
+    "ops-home",
+    "company-settings",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "invoices",
+   "field": "card_started_at",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ops-support",
+    "ops-home",
+    "company-settings",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "invoices",
+   "field": "card_failed_at",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ops-support",
+    "ops-home",
+    "company-settings",
+    "billing",
+    "ops-billing",
+    "ops-llm",
+    "ops-tenant"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "invoices",
+   "field": "card_grace_until",
    "consumed_by_screens": [
     "billing-setup",
     "ops-support",
@@ -11134,7 +11156,8 @@
    "entity": "payment_methods",
    "field": "kind_id",
    "consumed_by_screens": [
-    "billing-setup"
+    "billing-setup",
+    "ops-billing"
    ],
    "internal": false,
    "reason": null
@@ -11143,7 +11166,18 @@
    "entity": "payment_methods",
    "field": "stripe_customer_ref",
    "consumed_by_screens": [
-    "billing-setup"
+    "billing-setup",
+    "ops-billing"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "payment_methods",
+   "field": "stripe_method_ref",
+   "consumed_by_screens": [
+    "billing-setup",
+    "ops-billing"
    ],
    "internal": false,
    "reason": null
@@ -11152,7 +11186,8 @@
    "entity": "payment_methods",
    "field": "brand",
    "consumed_by_screens": [
-    "billing-setup"
+    "billing-setup",
+    "ops-billing"
    ],
    "internal": false,
    "reason": null
@@ -11161,7 +11196,8 @@
    "entity": "payment_methods",
    "field": "last4",
    "consumed_by_screens": [
-    "billing-setup"
+    "billing-setup",
+    "ops-billing"
    ],
    "internal": false,
    "reason": null
@@ -11170,7 +11206,8 @@
    "entity": "payment_methods",
    "field": "expires_on",
    "consumed_by_screens": [
-    "billing-setup"
+    "billing-setup",
+    "ops-billing"
    ],
    "internal": false,
    "reason": null
@@ -11179,7 +11216,8 @@
    "entity": "payment_methods",
    "field": "registered_at",
    "consumed_by_screens": [
-    "billing-setup"
+    "billing-setup",
+    "ops-billing"
    ],
    "internal": false,
    "reason": null
@@ -11884,7 +11922,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -11909,7 +11946,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -11934,7 +11970,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -11959,7 +11994,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -11984,7 +12018,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12009,7 +12042,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12034,7 +12066,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12059,7 +12090,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12084,7 +12114,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12109,7 +12138,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12134,7 +12162,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12159,7 +12186,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12184,7 +12210,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12209,7 +12234,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12234,7 +12258,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12259,7 +12282,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12284,7 +12306,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12309,7 +12330,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12334,7 +12354,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12359,7 +12378,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12384,7 +12402,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12409,7 +12426,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12434,7 +12450,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12466,7 +12481,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12491,7 +12505,6 @@
    "consumed_by_screens": [
     "bridge-setup",
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "records",
@@ -12791,7 +12804,6 @@
    "entity": "ticket_stages",
    "field": "key",
    "consumed_by_screens": [
-    "tasks",
     "tickets",
     "masters"
    ],
@@ -12802,7 +12814,6 @@
    "entity": "ticket_stages",
    "field": "name",
    "consumed_by_screens": [
-    "tasks",
     "tickets",
     "masters"
    ],
@@ -12813,7 +12824,6 @@
    "entity": "ticket_stages",
    "field": "color_key",
    "consumed_by_screens": [
-    "tasks",
     "tickets",
     "masters"
    ],
@@ -12824,7 +12834,6 @@
    "entity": "ticket_stages",
    "field": "position",
    "consumed_by_screens": [
-    "tasks",
     "tickets",
     "masters"
    ],
@@ -12835,7 +12844,6 @@
    "entity": "ticket_stages",
    "field": "is_fixed",
    "consumed_by_screens": [
-    "tasks",
     "tickets",
     "masters"
    ],
@@ -13037,7 +13045,6 @@
    "field": "ticket_id",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -13056,7 +13063,6 @@
    "field": "value_id",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15504,7 +15510,6 @@
    "field": "from_ticket_id",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15523,7 +15528,6 @@
    "field": "to_ticket_id",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15542,7 +15546,6 @@
    "field": "kind",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15674,7 +15677,6 @@
    "field": "ticket_id",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15693,7 +15695,6 @@
    "field": "kind",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15712,7 +15713,6 @@
    "field": "from_member_id",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15731,7 +15731,6 @@
    "field": "to_member_id",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15750,7 +15749,6 @@
    "field": "to_scope_id",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15769,7 +15767,6 @@
    "field": "reason",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15788,7 +15785,6 @@
    "field": "ask",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15807,7 +15803,6 @@
    "field": "reply_due",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15826,7 +15821,6 @@
    "field": "switch",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15845,7 +15839,6 @@
    "field": "state",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15864,7 +15857,6 @@
    "field": "decline_reason",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15883,7 +15875,6 @@
    "field": "decided_at",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15902,7 +15893,6 @@
    "field": "notify_managers",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15921,7 +15911,6 @@
    "field": "reminded_at",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15940,7 +15929,6 @@
    "field": "overdue_notified_at",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15959,7 +15947,6 @@
    "field": "switch_applied",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -15978,7 +15965,6 @@
    "field": "answered_by",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16004,7 +15990,6 @@
    "field": "member_id",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16023,7 +16008,6 @@
    "field": "name",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16042,7 +16026,6 @@
    "field": "share",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16068,7 +16051,6 @@
    "field": "filters",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16087,7 +16069,6 @@
    "field": "columns",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16106,7 +16087,6 @@
    "field": "density",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16132,7 +16112,6 @@
    "field": "uploaded_by",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16158,7 +16137,6 @@
    "field": "source",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16177,7 +16155,6 @@
    "field": "mapping",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16196,7 +16173,6 @@
    "field": "rows",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16215,7 +16191,6 @@
    "field": "errors",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16234,7 +16209,6 @@
    "field": "state",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16253,7 +16227,6 @@
    "field": "committed_at",
    "consumed_by_screens": [
     "approvals",
-    "tasks",
     "clone-chat",
     "ai-activity",
     "record-detail",
@@ -16281,7 +16254,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16296,7 +16268,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16311,7 +16282,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16326,7 +16296,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16341,7 +16310,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16356,7 +16324,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16371,7 +16338,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16386,7 +16352,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16401,7 +16366,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16416,7 +16380,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16431,7 +16394,6 @@
     "onboard-interview",
     "onboard-draft",
     "clone-thread",
-    "tasks",
     "clone-chat",
     "import",
     "skills"
@@ -16985,5 +16947,15 @@
    "reason": "マスタ。label は各画面の札・選択肢として出る"
   }
  ],
- "unconsumed": []
+ "unconsumed": [
+  "memory_digests.member_id",
+  "memory_digests.from_on",
+  "memory_digests.to_on",
+  "memory_digests.conversation_count",
+  "memory_digests.state_id",
+  "memory_digests.result",
+  "memory_digests.bridge_job_id",
+  "memory_digests.started_at",
+  "memory_digests.finished_at"
+ ]
 }

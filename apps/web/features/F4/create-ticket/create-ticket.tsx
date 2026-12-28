@@ -16,20 +16,11 @@
 import { seedScopeOf } from "@/components/k/group-menu-items";
 import "./create-ticket.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isUuid, type Doc } from "@kaname/contracts";
 import { CATALOG } from "@kaname/errors/catalog";
-import {
-  Button,
-  Callout,
-  DateField,
-  KSelect,
-  Loading,
-  TextField,
-  colorOf,
-  useLeaveGuard,
-  type KOption,
-} from "@/components/k";
+import { Button, Callout, DateField, KSelect, Loading, TextField, notify, useLeaveGuard } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
 import { call, type CallErr } from "@/lib/api/call";
 import { requestLeave } from "@/lib/leave-guard-state";
@@ -57,7 +48,15 @@ import {
   type BodyState,
 } from "./create-body";
 import { STAGE_NOT_CREATABLE, placeCreateError } from "./create-errors";
-import { monthDay, notCreatable, useCanMakeMilestone, useCreateMilestones, useCreateStages } from "./create-masters";
+import {
+  kindOptionsOf,
+  milestoneOptionsOf,
+  scopeOptionsOf,
+  stageOptionsOf,
+  useCanMakeMilestone,
+  useCreateMilestones,
+  useCreateStages,
+} from "./create-masters";
 import {
   CreateNotes,
   DropOff,
@@ -195,7 +194,8 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
   const kind = kindOf(d.kind_id);
   const body: BodyState = d.body ?? initialBody(kind);
   /** 右の AI との会話（K-767）。言うたびに渡すのは、その時の欄の中身 */
-  const talk = useDraftTalk();
+  const toChooseAi = useRef<(href: string) => void>(() => undefined);
+  const talk = useDraftTalk({ onQuota: (href) => toChooseAi.current(href) });
   /** 書きかけ（欄を変えた・AI と話した）のまま離れるときの確かめ（K-1471） */
   const guard = useLeaveGuard(dirty || talk.started);
   const now = useRef(d);
@@ -414,10 +414,10 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
     }
   };
 
-  /** 下書きのまま閉じる：書きかけなら 1 回残して答えを待ち、残せたら閉じる。残せなければ留まって知らせる（書いたものは画面に残す） */
-  const closeKeep = async () => {
+  /** 書きかけを残してから leave（閉じる・使う AI を選ぶ画面へ移る）。残せなければ留まって知らせる（書いたものは画面に残す） */
+  const keepAnd = async (leave: () => void) => {
     if (keeping.current || sending.current) return;
-    if (!dirty) return guard.release(onClose);
+    if (!dirty) return guard.release(leave);
     keeping.current = true;
     setClosing(true);
     setKeepNote(null);
@@ -427,7 +427,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
     try {
       const r = await saveDraft(draftId.current, d);
       if (!alive.current) return;
-      if (r.kind === "saved") return guard.release(onClose);
+      if (r.kind === "saved") return guard.release(leave);
       if (r.kind === "expired") return onExpired();
       if (r.kind === "too_large") return setTooLarge(r.message ?? TOO_LARGE);
       // もうチケットになった下書き（別のタブで作った・D-129.13）：次に押したら新しい id で残す
@@ -438,6 +438,15 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
       if (alive.current) setClosing(false);
     }
   };
+  // 運営の AI の枠切れ（K-2042）：欄の書きかけを下書きに残してから移る（会話に書いた字は useDraftTalk が残す）
+  toChooseAi.current = (href) =>
+    void keepAnd(() => {
+      if (dirty) notify("書きかけのチケットを下書きに残しました");
+      router.push(href as Route);
+    });
+
+  /** 下書きのまま閉じる：書きかけなら 1 回残して答えを待ち、残せたら閉じる。残せなければ留まって知らせる（書いたものは画面に残す） */
+  const closeKeep = () => keepAnd(onClose);
 
   /** AI の案を欄に入れる（K-777）：題名・本文は案の字に替え（本文のひな形の薄い節も消す）・確認項目は案が足した後の並び。口は呼ばない */
   const applyProposal: ApplyProposal = (next, keys) => {
@@ -488,27 +497,10 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
     due: d.due_on ?? null,
     ...(errors["parent_ticket_id"] ? { error: errors["parent_ticket_id"] } : {}),
   };
-  const scopeOptions: KOption[] = choices.scopes.map((s) => ({
-    value: s.id,
-    label: s.ticket_prefix ? `${s.name}（${s.ticket_prefix}）` : s.name,
-    look: { kind: "plain", name: s.name, ...(s.ticket_prefix ? { sub: s.ticket_prefix } : {}) },
-  }));
-  const kindOptions: KOption[] = choices.kinds.map((k) => ({
-    value: k.id,
-    label: k.name,
-    look: { kind: "kind", name: k.name, color: colorOf(k) },
-  }));
-  const stageOptions: KOption[] = stages.map((s) => ({
-    value: s.id,
-    label: s.name,
-    look: { kind: "stage", name: s.name, color: colorOf(s) },
-    ...(notCreatable(s) ? { disabled: true } : {}),
-  }));
-  const milestoneOptions: KOption[] = milestones.map((m) => ({
-    value: m.id,
-    label: m.name,
-    look: { kind: "milestone", name: m.name, color: colorOf(m), due: monthDay(m.due_on) },
-  }));
+  const scopeOptions = scopeOptionsOf(choices.scopes);
+  const kindOptions = kindOptionsOf(choices.kinds);
+  const stageOptions = stageOptionsOf(stages);
+  const milestoneOptions = milestoneOptionsOf(milestones);
   // 属性の行の中の選ぶ欄は項目名を読み上げだけに残し（labelHidden）、行の形（size="row"）で置く（名前は行の名前の列が持つ・K-1460）
   const kindSelect = (
     <KSelect

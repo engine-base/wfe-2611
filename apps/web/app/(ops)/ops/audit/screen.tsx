@@ -3,7 +3,7 @@
 //   前の分は「もっと前を読む」を押した時だけ読み、後ろに足す。読めなかったら知らせて、いま出ている行は残す
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { PageLoading, notify } from "@/components/k";
+import { notify } from "@/components/k";
 import { PlansFallback, useRelogin } from "@/features/F12/ops2/plans-screen";
 import { addLogs, addSecurity, toAuditProps, type AuditPart, type OpsAudit } from "@/features/V2/ops-audit/audit-shape";
 import { OpsAuditView, type MoreProps, type OpsAuditTab } from "@/features/V2/ops-audit/views";
@@ -12,19 +12,22 @@ import { OPS_AUDIT_KEY, fetchOpsAudit, useOpsAudit } from "./use-ops-audit";
 const TITLE = "運営の記録";
 const MORE_FAILED = "前の分を読めませんでした。もう一度押してください";
 
+/** 答えを待つ間に views へ渡す空の値 */
+const WAIT_VIEW = { logs: [], security: [], people: [], teamHref: "/ops/team" } as const;
+
 export function OpsAuditScreen() {
   const q = useOpsAudit();
+  const [tab, setTab] = useState<OpsAuditTab>("log"); // 待つ間に押したタブも、答えの後にそのまま（K-2038）
   useRelogin(q.data?.kind === "login");
   if (q.data?.kind === "login") return null;
-  if (q.isPending) return <PageLoading />;
+  if (q.isPending) return <OpsAuditView {...WAIT_VIEW} loading tab={tab} onTab={setTab} />;
   if (q.data?.kind === "forbidden") return <PlansFallback title={TITLE} kind="forbidden" />;
   if (q.data?.kind !== "ok") return <PlansFallback title={TITLE} kind="failed" retry={() => void q.refetch()} />;
-  return <OpsAuditLoaded data={q.data.data} />;
+  return <OpsAuditLoaded data={q.data.data} tab={tab} onTab={setTab} />;
 }
 
-function OpsAuditLoaded({ data }: { data: OpsAudit }) {
+function OpsAuditLoaded({ data, tab, onTab }: { data: OpsAudit; tab: OpsAuditTab; onTab: (tab: OpsAuditTab) => void }) {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<OpsAuditTab>("log");
   const [now] = useState(() => new Date());
   const [busy, setBusy] = useState<AuditPart | null>(null);
   const [relogin, setRelogin] = useState(false);
@@ -58,7 +61,7 @@ function OpsAuditLoaded({ data }: { data: OpsAudit }) {
     <OpsAuditView
       {...toAuditProps(data, now)}
       tab={tab}
-      onTab={setTab}
+      onTab={onTab}
       {...(moreLogs ? { moreLogs } : {})}
       {...(moreSecurity ? { moreSecurity } : {})}
     />

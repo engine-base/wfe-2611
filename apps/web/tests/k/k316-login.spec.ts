@@ -139,15 +139,15 @@ test("K316-UI-002 2 段階を付けた人：答えが two_factor なら確認の
   expect(await token(page)).toBe("tok-k316");
 });
 
-test("K316-UI-003 バックアップコード：「認証アプリが使えない」→ 欄に入れて「入る」で { pending, backup_code } が 1 回届く（全角は半角に・前後の空白は落とす）。trust_device は送らない", async ({
+test("K316-UI-003 リカバリーコード：「リカバリーコードで入る」→ 欄に入れて「入る」で { pending, backup_code } が 1 回届く（全角は半角に・前後の空白は落とす）。trust_device は送らない", async ({
   page,
 }) => {
   const m = await mockAuth(page, { twoFactor: true });
   await open(page);
   await toCode(page);
-  await page.locator(BOX).getByRole("button", { name: "認証アプリが使えない" }).click();
-  await expect(page.locator(`${BOX} h1`)).toHaveText("バックアップコードで入る");
-  await page.getByLabel("バックアップコード").fill(" ７KQM-2XPA ");
+  await page.locator(BOX).getByRole("button", { name: "リカバリーコードで入る" }).click();
+  await expect(page.locator(`${BOX} h1`)).toHaveText("リカバリーコードで入る");
+  await page.getByLabel("リカバリーコード").fill(" ７KQM-2XPA ");
   await enter(page).click();
   await page.waitForURL((u) => u.pathname === NEXT);
   await expect.poll(() => m.verifies).toEqual([{ pending: "tf-k316", backup_code: "7KQM-2XPA" }]);
@@ -529,8 +529,8 @@ const STATES: [string, Drive, string[]][] = [
     "login-backup",
     async (page) => {
       await withCode()(page);
-      await page.locator(BOX).getByRole("button", { name: "認証アプリが使えない" }).click();
-      await page.getByLabel("バックアップコード").fill("7KQM-2XPA");
+      await page.locator(BOX).getByRole("button", { name: "リカバリーコードで入る" }).click();
+      await page.getByLabel("リカバリーコード").fill("7KQM-2XPA");
     },
     [],
   ],

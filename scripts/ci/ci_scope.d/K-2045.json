@@ -1,0 +1,72 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/api/src/features/F1/login/sign-in-code.ts",
+    "apps/api/src/features/F1/my-security/index.ts",
+    "apps/api/src/features/F1/recovery-help/index.ts",
+    "apps/api/src/features/F1/recovery-help/mail.ts",
+    "apps/api/src/features/F1/two-factor/index.ts",
+    "apps/api/src/features/F10/audit/ops-lines.ts",
+    "apps/api/src/features/F12/ops-recovery/index.ts",
+    "apps/api/src/features/F12/ops-recovery/mail.ts",
+    "apps/api/src/features/F12/ops/inbox-read.ts",
+    "apps/api/src/features/F12/ops/inbox-shape.ts",
+    "apps/api/src/features/F7/notifications/kinds.ts",
+    "apps/api/src/hooks/ops-recovery.ts",
+    "apps/api/src/hooks/recovery-help.ts",
+    "apps/api/src/hooks/two-factor.ts",
+    "packages/auth/src/index.ts",
+    "packages/auth/src/two_factor.ts",
+    "packages/db/migrations/20261229010000_two_factor_help.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F1/recovery-help.test.ts",
+    "apps/api/test/features/F12/ops-recovery.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/app/(dev)/dev/mock/f1/mocks.tsx",
+    "apps/web/app/(dev)/dev/mock/f10/mocks.tsx",
+    "apps/web/app/(dev)/dev/mock/f10/render-member.tsx",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/mocks.tsx",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/render-recovery.tsx",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/render.tsx",
+    "apps/web/components/k/auth-parts.css",
+    "apps/web/components/k/auth-parts.tsx",
+    "apps/web/features/F1/help/help-view.tsx",
+    "apps/web/features/F1/login/index.ts",
+    "apps/web/features/F1/login/login-form.tsx",
+    "apps/web/features/F1/login/views.css",
+    "apps/web/features/F1/login/views.tsx",
+    "apps/web/features/F1/security/two-factor-manage.tsx",
+    "apps/web/features/F1/security/two-factor.tsx",
+    "apps/web/features/F1/security/views.tsx",
+    "apps/web/features/F10/account/sessions-shape.ts",
+    "apps/web/features/F10/member/member-shape.ts",
+    "apps/web/features/F10/member/types.ts",
+    "apps/web/features/F10/member/views.tsx",
+    "apps/web/features/F12/ops2/inbox-screen.tsx",
+    "apps/web/features/F12/ops2/inbox-shape.ts",
+    "apps/web/features/F12/ops2/recovery-box.tsx",
+    "apps/web/features/F12/ops2/recovery-shape.ts",
+    "apps/web/features/F12/ops2/recovery.css",
+    "apps/web/features/F12/ops2/use-ops-inbox.ts",
+    "apps/web/features/F12/ops2/use-recovery.ts",
+    "apps/web/features/F12/ops2/views-inbox.tsx",
+    "apps/web/features/F12/ops2/views-recovery.tsx",
+    "apps/web/features/F7/notice/notice-text.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2045-recovery-shape.test.ts",
+    "apps/web/tests/k/k2045-two-factor-help.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/api/test/features/F12/ops-recovery.test.ts": "道具 ops-act.harness.ts を読む（本物の DB の試験は api の組が流す）・K-2045",
+  "apps/web/test/k2045-recovery-shape.test.ts": "部品の値の関数だけを読む単体・K-2045",
+  "apps/web/tests/k/k2045-two-factor-help.spec.ts": "道具 ops-mock.ts・ops-inbox-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2045"
+ }
+}

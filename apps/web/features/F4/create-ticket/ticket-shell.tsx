@@ -25,23 +25,21 @@ import { initialOf } from "@/components/k/tone";
 import { ServiceBands, ServiceGate } from "@/features/F12/help/service-bands";
 import * as F7 from "@/features/F7/shell-slots";
 import { MeMenuBox, OrgMenuBox } from "@/features/F10/account/me-menu";
+import { ledgerInside } from "./ledger-nav";
 import { InvitationsDialog, NewWorkspaceDialog } from "@/features/F10/account/workspace-dialogs";
 import { call } from "@/lib/api/call";
 import { getToken } from "@/lib/api/client";
+import { ONCE } from "@/lib/api/once";
 import { SHELL_ANSWER_KEY } from "@/lib/api/master-keys";
 import { readShellView, writeShellView, type ShellView } from "@/lib/shell-view";
 import { signOut } from "@/lib/auth";
 import { navRoleOfRoleId } from "@/lib/auth/role";
 import type { ScreenId } from "@/lib/nav";
 import { THEME_COOKIE, parseTheme, type Theme } from "@/lib/theme";
+import { ShellRoleContext } from "./shell-role";
 
 /** 外枠の口は 1 画面で 1 回：自分では読み直さない */
-export const ONCE = {
-  retry: false,
-  staleTime: Infinity,
-  refetchOnWindowFocus: false,
-  refetchOnReconnect: false,
-} as const;
+export { ONCE };
 
 export interface ScopeRow {
   id: string;
@@ -219,6 +217,9 @@ function toGroup(g: ShellGroup, onFavorite?: (id: string, next: boolean) => void
   };
 }
 
+/** 左のメニューの、中を持つ行（K-2035）。中の口は開いた時だけ読む */
+const NAV_INSIDE = { records: ledgerInside };
+
 export function TicketShell({ screen, crumbs, counts, onCreate, bridgeConnected, railed, children }: TicketShellProps) {
   const ownCount = counts?.["approvals"] !== undefined;
   const ownBridge = bridgeConnected !== undefined;
@@ -278,6 +279,7 @@ export function TicketShell({ screen, crumbs, counts, onCreate, bridgeConnected,
           belowGroups={<F7.SavedViewSlot enabled={signedIn} />}
           {...(pending ? { pending } : {})}
           {...(role ? { role } : {})}
+          navInside={NAV_INSIDE}
           screen={screen}
           crumbs={crumbs}
           workspace={{ name: company, initial: logoComing ? "" : initialOf(company), ...(logoUrl ? { logoUrl } : {}) }}
@@ -315,7 +317,7 @@ export function TicketShell({ screen, crumbs, counts, onCreate, bridgeConnected,
         >
           <div data-ticket-shell>
             <ServiceBands screen={screen} status={data?.service_status} retry={() => void shell.refetch()} />
-            {children}
+            <ShellRoleContext.Provider value={role ?? null}>{children}</ShellRoleContext.Provider>
           </div>
           <F7.NoticeSlot slot={notice} />
           <F7.SearchSlot slot={search} />

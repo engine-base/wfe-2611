@@ -25,7 +25,7 @@ describe("POST /api/v1/tickets/:id/delegate", () => {
     expect(readFileSync("apps/api/test/features/F5/delegate.test.ts", "utf8")).toContain("K62-API-026");
   });
   it("test_post_tickets_id_delegate_conflict", () => {
-    // UNWANTED: IF PC がつながっていないか、走っている実行があるか、承認待ち・完了なら、Kaname は 409 と理由（E-CONN-001・E-CONF-013 と今の run_id・E-CONF-014）を返し、仕事も実行の記録も積まない
+    // UNWANTED: IF 自分の PC が無く会社の AI が今月の枠を使い切っているなら、Kaname は AI を呼ばずに 409 と E-LIM-004 と使う AI を選ぶ画面の道（href）を返し、仕事も実行の記録も積まない
     // 本物の試験：apps/api/test/features/F5/delegate.test.ts の「K62-API-020」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F5/delegate.test.ts", "utf8")).toContain("K62-API-020");
   });
@@ -35,10 +35,12 @@ describe("POST /api/v1/tickets/:id/delegate", () => {
     expect(readFileSync("apps/api/test/features/F5/delegate.test.ts", "utf8")).toContain("K62-API-030");
   });
   it("test_post_tickets_id_delegate_conflict_2", () => {
-    // UNWANTED: IF 確認項目が 1 つも無く使わない理由も無いなら、Kaname は 409 と E-CONF-020 を返し、仕事も実行の記録も理由も積まない
+    // UNWANTED: IF PC がつながっていないか、走っている実行があるか、承認待ち・完了なら、Kaname は 409 と理由（E-CONN-001・E-CONF-013 と今の run_id・E-CONF-014）を返し、仕事も実行の記録も積まない
     // 本物の試験：apps/api/test/features/F5/delegate-body.test.ts の「K565-API-011」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F5/delegate-body.test.ts", "utf8")).toContain("K565-API-011");
   });
+  // 本物の試験はまだ無い（apps/api/test/features/F5/delegate.test.ts）：UNWANTED: IF 確認項目が 1 つも無く使わない理由も無いなら、Kaname は 409 と E-CONF-020 を返し、仕事も実行の記録も理由も積まない
+  it.todo("test_post_tickets_id_delegate_conflict_3");
   it("test_post_tickets_id_delegate_too_large", () => {
     // UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない
     // 本物の試験：apps/api/test/features/contract/k144-contract.test.ts の「K144-API-042」（同じ CI の G3 で流れる）

@@ -34,6 +34,7 @@ export interface Counts {
   assigned: number;
   ai: number;
   approve: number;
+  handed: number;
 }
 export interface Page {
   data: Item[];

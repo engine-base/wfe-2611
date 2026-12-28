@@ -33,10 +33,11 @@ function Denied() {
   );
 }
 
-function Assembled({ children, dialog }: { children: ReactNode; dialog?: ReactNode }) {
+/** known＝false：答えの前。管理者と分かっている人には会社の帯と第 2 ナビを出したまま（AdminFrame が決める） */
+function Assembled({ children, dialog, known = true }: { children: ReactNode; dialog?: ReactNode; known?: boolean }) {
   return (
     <ShellFrame screen={SCREEN} crumbs={CRUMBS}>
-      <AdminFrame active="ai">
+      <AdminFrame active="ai" known={known}>
         <section className="k-root k-page k-me-page k-inv-page" aria-labelledby="ws-ai-title">
           <header className="k-page-head">
             <h1 id="ws-ai-title">つないだ AI</h1>
@@ -50,6 +51,18 @@ function Assembled({ children, dialog }: { children: ReactNode; dialog?: ReactNo
   );
 }
 
+/** 読み込み中の形 */
+const WAITING = (
+  <Assembled known={false}>
+    <LoadingBody label={LOADING} shape="list" />
+  </Assembled>
+);
+
+/** 頁の部品を読む間の仮の形（page.tsx の fallback）。読み込み中と同じ形（K-2036：前は会社の帯と第 2 ナビが無かった） */
+export function WsAiLoading() {
+  return WAITING;
+}
+
 export function WsAiScreen() {
   const { roles } = useMyRoles();
   const admin = roles?.includes(ADMIN_ROLE) ?? false;
@@ -61,12 +74,7 @@ export function WsAiScreen() {
   const [now] = useState(() => new Date());
   if (roles !== undefined && !admin) return <Denied />;
   if (load.state === "error" && load.forbidden) return <Denied />;
-  if (roles === undefined || load.state === "loading")
-    return (
-      <Assembled>
-        <LoadingBody label={LOADING} shape="list" />
-      </Assembled>
-    );
+  if (roles === undefined || load.state === "loading") return WAITING;
   if (load.state === "error")
     return (
       <Assembled>

@@ -28,15 +28,17 @@ export const STEP = 60;
 /** 試験の設定のインボイスの登録番号と出す人（K-1013・config.billing。本番は BILLING_INVOICE_NO・BILLING_ISSUER） */
 export const INVOICE_NO = "T0000000000000";
 export const ISSUER = "試験の運営";
-/** listOpsInvoices の 1 行の 11 欄（K-1005 の「画面が使う答えの形」・payments は D-156.44） */
+/** listOpsInvoices の 1 行の 13 欄（K-1005 の「画面が使う答えの形」・payments は D-156.44・payment_method と card_state は K-2043） */
 export const OPS_ROW_KEYS = [
   "amount_total",
   "can_record_payment",
+  "card_state",
   "difference",
   "due_on",
   "id",
   "month",
   "paid_total",
+  "payment_method",
   "payments",
   "plan_name",
   "state",
@@ -126,8 +128,12 @@ const memoryDriver = (s: Store): StorageDriver => {
   };
 };
 
-/** hookFiles：読む hooks のファイル名（拡張子なし。例 "ops-invoices-issue"） */
-export async function startBillingOps(prefix: string, hookFiles: readonly string[]): Promise<BillingOps> {
+/** hookFiles：読む hooks のファイル名（拡張子なし。例 "ops-invoices-issue"）。extra は材料に足す物（K-2043 の cards と、config に足す payment） */
+export async function startBillingOps(
+  prefix: string,
+  hookFiles: readonly string[],
+  extra: Partial<Pick<HookDeps, "cards">> & { payment?: HookDeps["config"]["payment"] } = {},
+): Promise<BillingOps> {
   const b = await startBilling(prefix, []);
   const f = b.f;
   const store: Store = { objects: new Map(), puts: [], deletes: [], failPutAt: 0, failDelete: false };
@@ -146,7 +152,9 @@ export async function startBillingOps(prefix: string, hookFiles: readonly string
     config: {
       baseUrl: "http://api.k981.test",
       billing: { terms: TERMS, payeeLines: PAYEE, invoiceNo: INVOICE_NO, issuer: ISSUER },
+      payment: extra.payment ?? null,
     },
+    cards: extra.cards ?? null,
   } as unknown as HookDeps;
   const hooks: Record<string, Hook> = {};
   let loading: Promise<void> | null = null;

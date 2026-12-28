@@ -1,6 +1,7 @@
 // 請求書の画面（K-960）：口の答え（getBilling・K-1005 の「画面が使う答えの形」）→ 部品（views.tsx の Bills）の値と、請求先の欄の確かめ。
 //   画面の外の純粋な関数（@/ を読まない・単体の試験 apps/web/test/k960-billing-shape.test.ts）。
 //   字は下絵が正。2 件以上の注意・欄の誤りの字は下絵に無く、代表の答え 2026-11-23（D-156.70）の案のまま
+import type { PaymentIn } from "./payment-shape";
 
 export type InvoiceState = "unpaid" | "paid" | "overdue";
 export interface InvoiceIn {
@@ -27,6 +28,8 @@ export interface BillingIn {
   overdue: { count: number; amount_total: number } | null;
   free: boolean;
   can_edit_contact: boolean;
+  /** 支払い方法の今（K-2043） */
+  payment: PaymentIn;
 }
 
 /** 部品の請求書の 1 行（views.tsx の BillView と同じ形・id は画面が足す） */
@@ -76,8 +79,13 @@ export function overdueText(b: BillingIn): string | undefined {
   return `期限を過ぎた請求が ${o.count} 件（合計 ${yen(o.amount_total)}）あります。${ASK}`;
 }
 
-/** 支払い条件（見出しの副題） */
-export const termsText = (b: BillingIn): string => (b.free ? "無料のプラン ・ 請求書は出ません" : b.terms);
+/** 支払い条件（見出しの副題）。口の terms は振込の条件なので、カードで払う会社には出さない（K-2043） */
+export function termsText(b: BillingIn): string {
+  if (b.free) return "無料のプラン ・ 請求書は出ません";
+  if (b.payment.method !== "card") return b.terms;
+  const day = b.payment.charge_day;
+  return `カード払い ・ ${day ? `請求書を出した後の ${day} 日` : "請求書を出した日"}に引き落とします`;
+}
 
 /** 請求先の欄の上限（契約 K-1005 と同じ 1〜100 字） */
 export const CONTACT_MAX = 100;

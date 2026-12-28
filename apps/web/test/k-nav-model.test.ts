@@ -7,9 +7,9 @@ const ALL = Object.values(NAV.screens).map((s) => s.route);
 const keys = (xs: { key: string }[]) => xs.map((x) => x.key);
 
 describe("外枠の並べ方（K-25）", () => {
-  it("代表（R1）：主ナビはチケット・承認待ち・AI・ナレッジ・届いた依頼・タスク・台帳・会社モデル（取引先は持たない・answer=4961f0280e9a／v2 の 3 つは K-2017）。ワークスペースの管理は下、自分のメニューは右上", () => {
+  it("代表（R1）：主ナビはチケット・承認待ち・AI・ナレッジ・届いた依頼・台帳（取引先は持たない・answer=4961f0280e9a／「タスク」の行は無い・K-2037／会社モデルはワークスペースの管理の中・K-2048）。ワークスペースの管理は下、自分のメニューは右上", () => {
     const n = navFor("R1", { memberName: "高本", built: ALL, screen: "tickets" });
-    expect(keys(n.main)).toEqual(["tickets", "approvals", "ai", "knowledge", "requests", "tasks", "records", "model"]);
+    expect(keys(n.main)).toEqual(["tickets", "approvals", "ai", "knowledge", "requests", "records"]);
     expect(keys(n.bottom)).toEqual(["company"]);
     expect(n.main.find((x) => x.key === "ai")!.label).toBe("高本のAI");
     expect(n.main.filter((x) => x.current).map((x) => x.key)).toEqual(["tickets"]);
@@ -37,21 +37,39 @@ describe("外枠の並べ方（K-25）", () => {
         it.key,
       ).toBe(true);
   });
-  it("台帳は中に 台帳・台帳の形 を持つ。1 件の画面では「台帳」の行がいまの場所。台帳の形に入れない担当者（R3）には中の行が無い", () => {
+  it("台帳はまとまりが 1 行（中の行は会社の台帳の名前で、口の答えから出すのでここには無い・K-2035）。台帳・1 件・台帳の形のどれを見ていても、その行がいまの場所", () => {
     const records = (role: "R1" | "R3", screen: string) =>
       navFor(role, { memberName: "a", built: ALL, screen }).main.find((x) => x.key === "records")!;
-    const now = (screen: string) => (records("R1", screen).subs ?? []).filter((x) => x.current).map((x) => x.key);
-    expect(keys(records("R1", "tickets").subs ?? [])).toEqual(["records", "ledger-def"]);
-    expect(now("tickets")).toEqual([]);
-    expect(now("records")).toEqual(["records"]);
-    expect(now("record-detail")).toEqual(["records"]);
-    expect(now("ledger-def")).toEqual(["ledger-def"]);
-    expect(records("R3", "records").subs).toBeUndefined();
+    for (const screen of ["records", "record-detail", "ledger-def"])
+      expect(records("R1", screen).current, screen).toBe(true);
+    expect(records("R1", "tickets").current).toBe(false);
+    for (const role of ["R1", "R3"] as const) expect(records(role, "records").href).toBe("/records");
+  });
+  it("K2048-UT-001 会社モデルは左のメニューに行を持たず、見ている間は「ワークスペースの管理」がいまの場所。行き先はメンバーのまま", () => {
+    for (const role of ["R1", "R2", "R3"] as const) {
+      const n = navFor(role, { memberName: "a", built: ALL, screen: "company-model" });
+      expect(
+        [...n.main, ...n.bottom, ...n.me, ...n.tabs].map((x) => x.label),
+        role,
+      ).not.toContain("会社モデル");
+      expect(
+        n.main.filter((x) => x.current).map((x) => x.key),
+        role,
+      ).toEqual([]);
+      expect(
+        n.bottom.map((x) => [x.key, x.current, x.href]),
+        role,
+      ).toEqual([["company", true, "/members"]]);
+    }
   });
   it("行き先の差し替え（下見だけ）：差し替えた画面はその道へ行き、押せる。ほかは道のまま", () => {
-    const n = navFor("R1", { memberName: "a", built: ["/tickets"], hrefs: { tasks: "/dev/mock/v2/v2-tasks" } });
-    const tasks = n.main.find((x) => x.key === "tasks")!;
-    expect([tasks.href, tasks.pending]).toEqual(["/dev/mock/v2/v2-tasks", false]);
+    const n = navFor("R1", {
+      memberName: "a",
+      built: ["/tickets"],
+      hrefs: { records: "/dev/mock/v2/v2-records" },
+    });
+    const records = n.main.find((x) => x.key === "records")!;
+    expect([records.href, records.pending]).toEqual(["/dev/mock/v2/v2-records", false]);
     expect(n.main.find((x) => x.key === "tickets")!.href).toBe("/tickets");
   });
   it("まだ作っていない画面は「準備中」（押させない）。数は渡したものだけ出る", () => {

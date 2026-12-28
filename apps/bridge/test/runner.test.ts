@@ -35,6 +35,14 @@ afterAll(() => {
 });
 
 describe("runClaude（偽の CLI）", () => {
+  it("K2042-BRG-007 枠を使い切って断られた時は、使い切った事と戻る時刻だけを理由に返す（result の無い終わり方でも同じ）", async () => {
+    for (const text of ["QUOTA", "QUOTA_CLOSE"]) {
+      const f = await runClaude(job(text), {});
+      expect(f.state).toBe("stopped");
+      const reason = f.state === "stopped" ? f.reason : "";
+      expect(reason).toMatch(/^Claude の 5 時間の枠を使い切ったので止まりました。.*\d{1,2}:\d{2} に戻ります$/);
+    }
+  });
   it("書きながらの返事を全文で流し、手順・使用量・道具の記録を返し、result で終わる", async () => {
     const partials: string[] = [];
     const events: Ev[] = [];

@@ -10,6 +10,37 @@
   font-size: var(--k-text-body-sm);
   color: var(--k-on-surface-variant);
 }
+/* 中の操作（K-2047）：行の中で開く。幅が在れば列を増やし、狭い幅は 1 列（題は語の途中でも折って、はみ出さない） */
+.k-pm-ops {
+  flex-basis: 100%;
+  min-width: 0;
+  font-size: var(--k-text-body-sm);
+  font-weight: var(--k-fw-body-sm);
+  line-height: var(--k-lh-body-sm);
+}
+.k-pm-ops > summary {
+  width: fit-content;
+  padding-block: var(--k-s-xs);
+  color: var(--k-on-surface-variant);
+  cursor: pointer;
+}
+.k-pm-ops > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--k-s-xl) * 6)), 1fr));
+  gap: var(--k-s-xs) var(--k-s-md);
+  margin: 0;
+  padding: var(--k-s-xs) 0 var(--k-s-sm);
+  list-style: none;
+}
+.k-pm-ops li {
+  min-width: 0;
+  color: var(--k-on-surface);
+  overflow-wrap: anywhere;
+}
+/* 開いた行は、入り切りを行の上にそろえる（縦の真ん中のままだと、長い並びの途中まで離れて見えなくなる） */
+.k-f12-rt-table tr:has(.k-pm-ops[open]) > td {
+  vertical-align: top;
+}
 .k-pm-planhead {
   display: flex;
   flex-direction: column;

@@ -205,7 +205,7 @@ describe("K-472 一覧の絞り込み：人・段・種別・完了", () => {
     expect(paged).toEqual(ids(await L(w, `view=all&assignee_id=${w.mate.id}&limit=100`)));
   });
 
-  it("K472-API-014 答えの形は変わらない：絞り込みを付けても 1 件の鍵は 16 個（K-92 の 12 個＋ K-560 の scope＋ K-1965 の due_soon・stuck＋ K-1966 の due_time）のまま（総数を返さない）", async () => {
+  it("K472-API-014 答えの形は変わらない：絞り込みを付けても 1 件の鍵は 17 個（K-92 の 12 個＋ K-560 の scope＋ K-1965 の due_soon・stuck＋ K-1966 の due_time＋ K-2044 の handed）のまま（総数を返さない）", async () => {
     const w = await world();
     await make(w);
     const p = await L(w, `view=all&assignee_id=${w.me.id}&done=false`);
@@ -218,6 +218,7 @@ describe("K-472 一覧の絞り込み：人・段・種別・完了", () => {
         "due_on",
         "due_soon",
         "due_time",
+        "handed",
         "id",
         "kind",
         "number",

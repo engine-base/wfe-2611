@@ -5,7 +5,7 @@
 //           ③ もう付いている → 409・E-AUTH-017 ④ パスワードが空・違う → 422・欄 password（401 にしない：画面の 401 はログアウト扱い）
 //           ⑤ 部品で鍵を作る（まだ付かない）→ 201 { otpauth_uri, secret }・security_events に two_factor_started（中身に鍵を入れない）
 //   確かめる：始めていない → 409・CONFLICT／もう付いている → 409・E-AUTH-017／6 けたでない → 422・欄 code／
-//           バックアップコードを引けない → 503・E-PAGE-003（付けない）／違う → 422・E-AUTH-004／
+//           リカバリーコードを引けない → 503・E-PAGE-003（付けない）／違う → 422・E-AUTH-004／
 //           付いた → 201 { backup_codes, token }・security_events に two_factor_enabled・app.settle_mfa_pending（その人の全部のセッションの印を下ろす）。
 //           部品が作り直したセッションの印を token で返す。新しいセッションのログインの時刻と写しの始まりの時刻は前のまま引き継ぎ（付けた操作で
 //           15 分の枠も最長の長さも延ばさない）、前のセッションの写し（public.sessions）は閉じる
@@ -13,7 +13,7 @@
 //           → 409・E-AUTH-026（D-128.61）。付いていない → 409・CONFLICT。外した → 200 { two_factor: false }・security_events に two_factor_disabled
 //   コードを作り直す（K-1940・regenerateBackupCodes）：取り直しは入口。付いていない → 409・CONFLICT。
 //           作り直した → 201 { codes: string[10] }（この 1 回だけ）・前のコードは使えない・security_events に backup_codes_regenerated
-//   ログに鍵の文字・otpauth の URI・6 けた・バックアップコード・パスワードを出さない（例外は種類だけ）。鍵とコードは部品が包んで持つ（関門 C8）
+//   ログに鍵の文字・otpauth の URI・6 けた・リカバリーコード・パスワードを出さない（例外は種類だけ）。鍵とコードは部品が包んで持つ（関門 C8）
 import type pg from "pg";
 import type { Auth } from "@kaname/auth";
 import { confirmTotpSetup, removeTotp, renewBackupCodes, startTotpSetup } from "@kaname/auth/two_factor";
@@ -162,7 +162,7 @@ export function twoFactorFeature(d: TwoFactorDeps) {
       await settle(() => record(a, "backup_codes_regenerated"), "作り直した記録");
       return { status: 201, body: { data: { codes: r.backupCodes } } };
     } catch (e) {
-      console.error(`[two-factor] バックアップコードを作り直せなかった（${kindOf(e)}）`);
+      console.error(`[two-factor] リカバリーコードを作り直せなかった（${kindOf(e)}）`);
       return fromCatalog(503, "E-PAGE-003");
     }
   };

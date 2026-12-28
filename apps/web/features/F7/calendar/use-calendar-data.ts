@@ -38,6 +38,9 @@ export interface Moved {
 export interface CalendarData {
   month: ReadState<MonthDays>;
   none: PagedState;
+  /** 帯か言葉を替えて新しい答えを待つ間（month・none は同じ月・同じグループの前の答え・K-2046） */
+  monthStale: boolean;
+  noneStale: boolean;
   reloadMonth: () => void;
   reloadNone: () => void;
   /** 期限なしの続きを読む（失敗の後は「もう一度」） */
@@ -61,6 +64,10 @@ async function dropRow(client: QueryClient, queryKey: QueryKey, id: string): Pro
   if (reading) await client.refetchQueries({ queryKey, type: "active" });
 }
 
+/** 帯と言葉（鍵の末の 2 つ）のほかが同じ＝同じグループ・同じ月の読みか */
+const sameHead = (was: QueryKey | undefined, now: QueryKey): boolean =>
+  was !== undefined && JSON.stringify(was.slice(0, -2)) === JSON.stringify(now.slice(0, -2));
+
 export function useCalendarData(q: CalendarQuery): CalendarData {
   const client = useQueryClient();
   const { from, to } = gridRange(q.year, q.month);
@@ -70,6 +77,8 @@ export function useCalendarData(q: CalendarQuery): CalendarData {
     ...OWN,
     // 前に見た月へ戻ったときは読み直す（覚えた答えを先に出し、裏で読み直す・K481-UI-003）。全体の既定の 5 秒は使わない
     staleTime: 0,
+    // 帯か言葉を替えた間は、同じ月・同じグループの前の行を薄く残す。月・グループを替えた時は残さない（別の月・見えないグループの行を見せない・K-2046）
+    placeholderData: (prev, was) => (sameHead(was?.queryKey, monthKey(q)) ? prev : undefined),
   });
   const none = useInfiniteQuery({
     queryKey: noneKey(q),
@@ -77,6 +86,7 @@ export function useCalendarData(q: CalendarQuery): CalendarData {
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next,
     ...OWN,
+    placeholderData: (prev, was) => (sameHead(was?.queryKey, noneKey(q)) ? prev : undefined),
   });
   /** 今の問い合わせ（送っている間に月や帯が替わっても、答えの後は今の画面の分を直す） */
   const latest = useRef(q);
@@ -125,6 +135,8 @@ export function useCalendarData(q: CalendarQuery): CalendarData {
         ? { state: "error", code: codeOf(month.error) }
         : { state: "loading" },
     none: pagedState(none),
+    monthStale: month.isPlaceholderData,
+    noneStale: none.isPlaceholderData,
     reloadMonth: () => void month.refetch(),
     reloadNone: () => void none.refetch(),
     moreNone: () => readMore(none),

@@ -138,10 +138,15 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
         # K-2032：配るもの（スキル・フック・テンプレ）の口 6 本
         "getOpsCatalog", "createOpsCatalogItem", "updateOpsCatalogItem", "releaseOpsCatalogItem", "switchOpsCatalogItem",
         "saveOpsCatalogTags",
+        # K-2045：2 段階認証で入れなくなった人の本人確認と、外す・断る・決め
+        "sendOpsRecoveryCode", "checkOpsRecoveryCode", "saveOpsRecoveryContact", "resetOpsTwoFactor", "refuseOpsRecovery",
+        "getOpsRecoverySettings", "updateOpsRecoverySettings",
+        # K-2043：カードの引き落としを始める口
+        "chargeOpsCardInvoices",
     ),
     "ログイン・認証（範囲の外。MCP は OAuth で入る）": (
         "getInvitation", "acceptInvitation", "requestInvitationResend", "confirmInvitationJoin", "startOpsSetup",
-        "requestPasswordReset", "resetPassword", "requestAdminRecovery", "getServiceStatus", "signInWithPassword",
+        "requestPasswordReset", "resetPassword", "requestRecoveryHelp", "getServiceStatus", "signInWithPassword",
         "signOut", "createSignup", "resendSignupEmail", "getSignupStatus", "verifySignup", "stepUp",
         "consentToTerms", "getCurrentTerms", "verifySignInCode",
         # v1.0.5 で契約に増える：Claude をつなぐ許可の画面の 2 口（K-1514）
@@ -173,6 +178,8 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
     ),
     "請求・支払い（範囲の外）": (
         "downloadInvoicePdf", "getBilling", "updateBillingContact", "changePlan", "listWorkspacePlans",
+        # K-2043：支払い方法の口 3 本（カードは画面の中の欄で人が入れる）
+        "startCardSetup", "saveCard", "removeCard",
     ),
     "AI との連携（自分の ChatGPT のアカウントを画面でつなぐ・外す）。ブラウザで本人が許す流れで、Claude から動かす用が無い（K-1951）": (
         "getMyAiLinks", "startChatgptLink", "finishChatgptLink", "removeChatgptLink",
@@ -215,7 +222,7 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
     ),
     "メンバーの所属・役割・止める・外す（本人確認 always・パスキーの取り直しが要る。MCP の中では取り直せない→Kaname で開く）": (
         "updateMemberGroups", "removeMember", "resumeMember", "updateMemberRole", "suspendMember",
-        "resetMemberTwoFactor", "previewMemberRemoval",
+        "previewMemberRemoval",
     ),
     "会社の権限の束・会社を消す（本人確認 always・戻せない）": (
         "updateWorkspacePermissions", "requestWorkspaceDeletion", "cancelWorkspaceDeletion",
@@ -420,7 +427,7 @@ class Constants(unittest.TestCase):
         self.assertEqual(set(m.IN_SCOPE), set(EXPECTED_IN_SCOPE))
         self.assertEqual(len(m.IN_SCOPE), 161)
         want_ex = {op: reason for reason, ops in EXPECTED_EXCLUDED.items() for op in ops}
-        self.assertEqual(len(want_ex), 215)
+        self.assertEqual(len(want_ex), 225)
         self.assertEqual(dict(m.EXCLUDED), want_ex)
         self.assertEqual(set(m.IN_SCOPE) & set(m.EXCLUDED), set())
         self.assertEqual(tuple(m.AUTO_EXCLUDED_PATHS), ("/api/v1/me/ai-connections", "/api/v1/ai-connections"))

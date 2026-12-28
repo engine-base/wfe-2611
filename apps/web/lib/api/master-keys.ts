@@ -27,7 +27,11 @@ export const CREATE_MILESTONES_KEY = ["create", "ticket_milestones"] as const;
 export const GANTT_KEY = ["f7-gantt"] as const;
 export const CALENDAR_KEY = ["f7-calendar"] as const;
 export const SEARCH_KEY = ["f7-search"] as const;
-const ROWS: readonly QueryKey[] = [GANTT_KEY, CALENDAR_KEY, SEARCH_KEY];
+/** 「今日やること」（K-2037）の読みの頭（今日の分・案・例外の並び） */
+export const TODAY_KEY = ["today"] as const;
+/** 「カンバン」（K-2050）の読みの頭 */
+export const BOARD_KEY = ["ticket-board"] as const;
+const ROWS: readonly QueryKey[] = [GANTT_KEY, CALENDAR_KEY, SEARCH_KEY, TODAY_KEY, BOARD_KEY];
 
 /** チケットの行を書いた後：行を覚えている見え方に古い印を付ける（口は呼ばない。その見え方を次に開いた時に 1 回読み直す・K-1903）。
  *  いま出ている見え方をその場で読み直すのは、呼ぶ側（窓の PeekActions.reload）が持つ */

@@ -3,7 +3,9 @@
 //   丸の選びはここの state（答えが替わったら答えの値に戻る）。「保存する」はいつも押せ、今の 2 つの丸を送る。
 //   キーの小窓の欄の値もここ（預けた・やめた時に空にする。口の側の state には置かない）。
 //   帯の「Bridge に戻す」は、保存（動かす道だけ各自の側へ）が通った後に、その帯の知らせを片づける。
-//   「AI は止まっています」は、稼働状況の「分身の実行」が止まっている間だけ（稼働状況が読めない時は出さない）
+//   「AI は止まっています」は、稼働状況の「分身の実行」が止まっている間だけ（稼働状況が読めない時は出さない）。
+//   道に from=quota が付いていれば（会話やチケットから枠切れで移されて来た・K-2042）、上限の帯の題を来た訳の 1 文にする
+import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { LoadingBody, NoAccess, notify } from "@/components/k";
 import { WS_CRUMB } from "@/components/k/crumb-parents";
@@ -12,6 +14,7 @@ import { MeSubFailed, MeSubFrame } from "@/components/k/me-sub-frame";
 import { useServiceStatus } from "@/features/F12/help/use-help";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import { AdminFrame } from "@/features/F10/ws/admin-frame";
+import { isFromQuota } from "@/features/F5/room/quota-stop";
 import {
   KEY_ALERT_TITLE,
   alertsOf,
@@ -37,7 +40,7 @@ const fail = (r: LlmSent): void => {
   if (!r.ok) notify(r.text, { type: "error" });
 };
 
-/** 管理の枠（会社の帯・中のメニュー）。管理者と分かるまで（読み中・読めない時）は、中のメニューを出さない（K-2034） */
+/** 管理の枠（会社の帯・中のメニュー）。読み中・読めない時は known＝false：管理者と分かっている人には中のメニューを出したまま（K-2036） */
 const Admin = ({ known = true, children }: { known?: boolean; children: ReactNode }) => (
   <AdminFrame active="llm" known={known}>
     {children}
@@ -57,7 +60,15 @@ interface Picked {
   off: string;
 }
 
-function Flow({ a, api, stopped }: { a: LlmRoutesAnswer; api: LlmRoutesApi; stopped: boolean }) {
+interface FlowProps {
+  a: LlmRoutesAnswer;
+  api: LlmRoutesApi;
+  stopped: boolean;
+  /** 枠切れで移されて来た（道に from=quota） */
+  fromQuota: boolean;
+}
+
+function Flow({ a, api, stopped, fromQuota }: FlowProps) {
   const [pick, setPick] = useState<Picked | null>(null);
   const [dialog, setDialog] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
@@ -134,18 +145,13 @@ function Flow({ a, api, stopped }: { a: LlmRoutesAnswer; api: LlmRoutesApi; stop
           return last;
         });
       }
-      if (act === 1) return backToBridge((w) => w.ackOverage());
-      const done = alertsOf(a).find((x) => x.title === title)?.acts[0] ?? "";
-      void api.run(async (w) => {
-        const r = await w.ackOverage();
-        if (r.ok) notify(`${done}にしました`);
-        else fail(r);
-      });
+      // 上限の帯の押す物は「Bridge に戻す」だけ（従量で続ける道は無い・K-2042）
+      backToBridge((w) => w.ackOverage());
     },
   };
 
   const forecast = forecastOf(a, new Date().toISOString());
-  const alerts = alertsOf(a);
+  const alerts = alertsOf(a, fromQuota);
   return (
     <LlmRoutesView
       defaults={options.defaults}
@@ -168,18 +174,21 @@ function Flow({ a, api, stopped }: { a: LlmRoutesAnswer; api: LlmRoutesApi; stop
   );
 }
 
+/** 読み込み中の形 */
+const WAITING = (
+  <Admin known={false}>
+    <Frame>
+      <LoadingBody shape="list" />
+    </Frame>
+  </Admin>
+);
+
 function Body() {
   const api = useLlmRoutes();
   const status = useServiceStatus();
+  const fromQuota = isFromQuota(useSearchParams());
   const stopped = status.data?.components.find((c) => c.key === RUNS)?.state === "down";
-  if (api.loading || !api.read)
-    return (
-      <Admin known={false}>
-        <Frame>
-          <LoadingBody shape="list" />
-        </Frame>
-      </Admin>
-    );
+  if (api.loading || !api.read) return WAITING;
   if (api.read.kind === "denied")
     return (
       <Frame>
@@ -194,15 +203,26 @@ function Body() {
     );
   return (
     <Admin>
-      <Flow a={api.read.data} api={api} stopped={stopped} />
+      <Flow a={api.read.data} api={api} stopped={stopped} fromQuota={fromQuota} />
     </Admin>
   );
 }
 
+const Shell = ({ children }: { children: ReactNode }) => (
+  <ShellFrame screen="llm-routes" crumbs={[WS_CRUMB, { label: LABEL }]}>
+    {children}
+  </ShellFrame>
+);
+
+/** 頁の部品を読む間の仮の形（page.tsx の fallback）。読み込み中と同じ形 */
+export function LlmRoutesLoading() {
+  return <Shell>{WAITING}</Shell>;
+}
+
 export function LlmRoutesScreen() {
   return (
-    <ShellFrame screen="llm-routes" crumbs={[WS_CRUMB, { label: LABEL }]}>
+    <Shell>
       <Body />
-    </ShellFrame>
+    </Shell>
   );
 }

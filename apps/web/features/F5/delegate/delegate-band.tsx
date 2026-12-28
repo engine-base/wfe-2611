@@ -21,6 +21,8 @@
 //   作業中に戻した後の箱（useBand）は trail.ts の store を読む。知らせと 1 行は承認の帯が承認待ちの箱を出している間は承認の帯が描く（2 回描かない）
 //   文は全部文字として出す（HTML を作らない）。エラーの文は正本（errors.json）から引く
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Route } from "next";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Band, BandLine } from "@/components/k";
 import { errorText } from "@/components/k/error-of";
@@ -200,6 +202,7 @@ function madeSub(checkSummary: string | null | undefined, noSpecReason: string |
 
 export function DelegateBand({ ticket, run, onRun, onChanged, slot }: Props) {
   const qc = useQueryClient();
+  const router = useRouter();
   const flow = useDelegateState(ticket.id);
   const noSpecReason = ticket.noSpecReason !== undefined ? ticket.noSpecReason : flow.info.noSpecReason;
   const target = ticket.target ?? flow.info.target;
@@ -245,7 +248,8 @@ export function DelegateBand({ ticket, run, onRun, onChanged, slot }: Props) {
   /** AI が動いている・承認待ちの間だけ data-busy（押している間の busy とは別・K-620） */
   const bandBusy = (showRun && active) || showMade;
   const sub = showMade ? madeSub(approvalDetail.data?.check_summary, noSpecReason) : null;
-  const deps = { ticketId: ticket.id, specCount: ticket.specCount, qc, onRun, onChanged };
+  const onMove = (href: string) => router.push(href as Route);
+  const deps = { ticketId: ticket.id, specCount: ticket.specCount, qc, onRun, onChanged, onMove };
   return (
     <section aria-label="AI に任せる" className="k62-band k-section" data-busy={bandBusy ? "" : undefined}>
       {notice ? <NoticeLine notice={notice} /> : null}

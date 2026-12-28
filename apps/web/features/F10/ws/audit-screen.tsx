@@ -73,6 +73,24 @@ function useNavigate(): (next: AuditFilters, how: "push" | "replace" | "swap") =
 
 const sameFilters = (a: AuditFilters, b: AuditFilters): boolean => searchOf(a) === searchOf(b);
 
+/** 読み込み中の形（部品でなく関数：答えが来ても頭や言葉の欄を作り直さない） */
+function loadingOf(roles: readonly string[] | undefined): ReactNode {
+  const byRole = !(roles?.includes(ADMIN_ROLE) ?? false); // 答えの前は役から形を決める（答えの scope が違えば後で替わる）
+  const manager = roles === undefined ? null : byRole;
+  return (
+    <Assembled
+      manager={byRole}
+      page={<LogPage entries={[]} manager={manager} content={<LoadingBody shape="table" />} />}
+    />
+  );
+}
+
+/** 頁の部品を読む間の仮の形（page.tsx の fallback）。読み込み中と同じ形（K-2036：前は会社の帯と第 2 ナビが無く、移るたびに消えて出ていた） */
+export function AuditLoading() {
+  const { roles } = useMyRoles();
+  return <>{loadingOf(roles)}</>;
+}
+
 export function AuditScreen() {
   const params = useSearchParams();
   const f = filtersFromUrl((k) => params.get(k));
@@ -85,20 +103,11 @@ export function AuditScreen() {
   const [shownF, setShownF] = useState(f);
   if (q.data && !q.isPlaceholderData && !sameFilters(shownF, f)) setShownF(f);
 
-  const loading = <LoadingBody shape="table" />;
-  if (roles === undefined)
-    return (
-      <Frame crumbs={CRUMBS_ONE}>
-        <LogPage entries={[]} manager={null} content={loading} />
-      </Frame>
-    );
+  if (roles === undefined) return loadingOf(roles);
   if (isForbidden(q.error)) return <Denied />;
   const pages = q.data?.pages ?? [];
   const first = pages[0];
-  if (!first && !q.isError) {
-    const byRole = !roles.includes(ADMIN_ROLE); // 答えの前は役から形を決める（答えの scope が違えば下で替わる）
-    return <Assembled manager={byRole} page={<LogPage entries={[]} manager={byRole} content={loading} />} />;
-  }
+  if (!first && !q.isError) return loadingOf(roles);
 
   const scope: AuditScope = first?.scope ?? "all";
   const self = scope === "self";

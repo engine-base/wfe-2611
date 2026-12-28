@@ -2,7 +2,7 @@
 // メンバーの 1 人の画面の本文（段 11・F10・K-1702 で作り直し＝T-67）。値は props で受け取って描くだけ（口は呼ばない）。
 //   並び：頭（だれか・止める・外す）→ 所属しているグループ（belong.tsx）→ 担当しているチケット（work.tsx）→ 分身とログイン → 最近の記録。
 //   人ごとの「できること」は作らない（権限は役割と所属で決まる・D-154.10）。
-//   「今月の実行・人ごとの枠」と「2 段階認証を戻す」は後のフェーズなので、出すが押せない形（D-145.9・D-154.3）
+//   「今月の実行・人ごとの枠」は後のフェーズなので、出すが押せない形（D-145.9）。2 段階認証を外すのは運営だけ（K-2045）
 //   画面（K-819）が任意の props で渡す物：disabledActions（小窓の登録が無い操作は押せない形）・onAction・recordsDisabled・onRecords・belong。
 //   渡さない呼び方（下絵）は見た目だけ。自分を開いたときは自分の title が disabledActions の「まだ使えません」より勝つ
 import { ArrowLeft } from "lucide-react";
@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Avatar, Band, Button, Face, LoadingBody, SkelBar } from "@/components/k";
 import { colorOf, type ColorKey } from "@/components/k/color-of";
-import { Pill, RowButton, SettingCard, SettingNote, SettingRow } from "@/components/k/setting-parts";
+import { Pill, RowButton, SettingCard, SettingRow } from "@/components/k/setting-parts";
 import "@/features/F10/invite/invite.css";
 import "@/features/F10/members/members.css";
 import { BelongCard, SELF_GROUP, type BelongActs } from "./belong";
@@ -127,20 +127,40 @@ function Head({ d, c }: { d: MemberDetailData | null; c: ActCtx | null }) {
   );
 }
 
-function AvatarCard({ d }: { d: MemberDetailData }) {
+/** 使った量の行（K-2040 の下見。渡さなければ押せない形のまま） */
+export interface MemberUsage {
+  /** 行の下の 1 行（「5 時間の枠は いま 64%」） */
+  line: string;
+  /** 「詳しく」を押した */
+  onOpen: () => void;
+}
+
+function AvatarCard({ d, usage }: { d: MemberDetailData; usage: MemberUsage | undefined }) {
   return (
     <SettingCard title="分身" labelledBy="md-avatar">
       <SettingRow name={d.pcLine} />
-      <SettingRow
-        name={d.runsLine}
-        detail="使った量は、あとで見られるようになります"
-        disabled
-        actions={
-          <RowButton variant="ghost" {...SOON}>
-            詳しく
-          </RowButton>
-        }
-      />
+      {usage ? (
+        <SettingRow
+          name="使った量"
+          detail={usage.line}
+          actions={
+            <RowButton variant="ghost" aria-haspopup="dialog" onClick={usage.onOpen}>
+              詳しく
+            </RowButton>
+          }
+        />
+      ) : (
+        <SettingRow
+          name={d.runsLine}
+          detail="使った量は、あとで見られるようになります"
+          disabled
+          actions={
+            <RowButton variant="ghost" {...SOON}>
+              詳しく
+            </RowButton>
+          }
+        />
+      )}
       <SettingRow name={d.stuckLine} />
     </SettingCard>
   );
@@ -150,23 +170,8 @@ function LoginCard({ d }: { d: MemberDetailData }) {
   return (
     <SettingCard title="ログイン" labelledBy="md-login">
       <SettingRow name="入り方" detail={d.loginHow} />
-      <SettingRow
-        name="2 段階認証"
-        detail={d.twofa}
-        actions={
-          d.twofaApp ? (
-            <RowButton variant="ghost" {...SOON}>
-              2 段階認証を戻す
-            </RowButton>
-          ) : undefined
-        }
-      />
+      <SettingRow name="2 段階認証" detail={d.twofa} />
       <SettingRow name="最後に入った" detail={d.lastLogin} />
-      {d.twofaApp ? (
-        <SettingNote>
-          パスワードで入る人が認証アプリをなくしたときに 2 段階認証を戻す操作は、あとで使えるようになります
-        </SettingNote>
-      ) : null}
     </SettingCard>
   );
 }
@@ -208,6 +213,8 @@ export interface MemberPageProps {
   recordsDisabled?: boolean;
   /** 「記録をすべて見る」を押したとき */
   onRecords?: () => void;
+  /** 使った量の「詳しく」を押せる形にする（K-2040 の下見） */
+  usage?: MemberUsage;
 }
 
 /** メンバーの 1 人の本文（頭・止まっている帯・5 つの区画） */
@@ -221,6 +228,7 @@ export function MemberPage({
   onAction,
   recordsDisabled = false,
   onRecords,
+  usage,
 }: MemberPageProps) {
   const c: ActCtx = { self: d.self, off: disabledActions, on: onAction };
   return (
@@ -243,7 +251,7 @@ export function MemberPage({
         <BelongCard d={d} company={company} toneOf={toneOf} acts={belong} also={actOf("also", c)} />
         <WorkCard d={d} />
         <div className="k-f10n-pair">
-          <AvatarCard d={d} />
+          <AvatarCard d={d} usage={usage} />
           <LoginCard d={d} />
         </div>
         <RecordCard d={d} off={recordsDisabled} onRecords={onRecords} />

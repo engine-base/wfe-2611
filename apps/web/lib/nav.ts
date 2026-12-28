@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:ead5ee5fecc28cbf
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:b9eeb14976a1ea7e
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -9,7 +9,7 @@ export interface NavData {
   productStates: readonly ProductState[]; screens: Record<ScreenId, ScreenMeta>; roles: readonly { id: RoleId; name: string }[];
 }
 export type RoleId = "R1" | "R2" | "R3" | "R4" | "R6";
-export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "ticket-repeat" | "skills" | "ops-plans" | "ops-team" | "legal" | "help" | "portal";
+export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "approvals" | "clone-thread" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "ticket-repeat" | "skills" | "ops-plans" | "ops-team" | "legal" | "help" | "portal";
 export const NAV: NavData = {
   "sections": [
     {
@@ -61,7 +61,9 @@ export const NAV: NavData = {
         "masters",
         "audit",
         "company-settings",
+        "company-model",
         "billing",
+        "billing-setup",
         "account-close",
         "llm-routes"
       ]
@@ -75,14 +77,6 @@ export const NAV: NavData = {
       ]
     },
     {
-      "key": "tasks",
-      "label": "タスク",
-      "icon": "list-checks",
-      "screens": [
-        "tasks"
-      ]
-    },
-    {
       "key": "records",
       "label": "台帳",
       "icon": "clipboard-list",
@@ -90,14 +84,6 @@ export const NAV: NavData = {
         "records",
         "ledger-def",
         "record-detail"
-      ]
-    },
-    {
-      "key": "model",
-      "label": "会社モデル",
-      "icon": "building-2",
-      "screens": [
-        "company-model"
       ]
     },
     {
@@ -146,9 +132,7 @@ export const NAV: NavData = {
       "ai",
       "knowledge",
       "requests",
-      "tasks",
       "records",
-      "model",
       "company",
       "me"
     ],
@@ -158,9 +142,7 @@ export const NAV: NavData = {
       "ai",
       "knowledge",
       "requests",
-      "tasks",
       "records",
-      "model",
       "company",
       "me"
     ],
@@ -169,7 +151,6 @@ export const NAV: NavData = {
       "approvals",
       "ai",
       "knowledge",
-      "tasks",
       "records",
       "company",
       "me"
@@ -192,18 +173,18 @@ export const NAV: NavData = {
       "skills",
       "knowledge",
       "requests",
-      "tasks",
       "records",
       "ledger-def",
       "record-detail",
-      "company-model",
       "members",
       "member-detail",
       "layers",
       "masters",
       "audit",
       "company-settings",
+      "company-model",
       "billing",
+      "billing-setup",
       "account-close",
       "llm-routes",
       "account",
@@ -221,18 +202,18 @@ export const NAV: NavData = {
       "skills",
       "knowledge",
       "requests",
-      "tasks",
       "records",
       "ledger-def",
       "record-detail",
-      "company-model",
       "members",
       "member-detail",
       "layers",
       "masters",
       "audit",
       "company-settings",
+      "company-model",
       "billing",
+      "billing-setup",
       "account-close",
       "llm-routes",
       "account",
@@ -249,7 +230,6 @@ export const NAV: NavData = {
       "clone-chat",
       "skills",
       "knowledge",
-      "tasks",
       "records",
       "record-detail",
       "account",
@@ -280,6 +260,10 @@ export const NAV: NavData = {
   "subByScreen": {
     "tickets": [
       {
+        "label": "今日やること",
+        "desc": "自分の今日の分。朝に選んで確定し、日中に終わりの印を付け、残りを整理する（D-202.1）"
+      },
+      {
         "label": "自分に関わるもの",
         "desc": "既定。担当者が自分・自分の分身が動いている・自分が承認するもの（D-128.11・D-128.25）"
       },
@@ -290,6 +274,10 @@ export const NAV: NavData = {
       {
         "label": "一覧と詳細",
         "desc": "左に一覧、中央に選んだ 1 件。絞り込みの帯で言葉・分類・担当者・状態・日付・期限間近・炎（実行者の欄は持たない・D-128.26）"
+      },
+      {
+        "label": "カンバン",
+        "desc": "会社の状態の一覧のとおりの列に並べる。カードを押すと窓が開く（D-207.1）"
       },
       {
         "label": "カレンダー",
@@ -381,7 +369,7 @@ export const NAV: NavData = {
       },
       {
         "label": "分身とログイン",
-        "desc": "PC・使った量・入り方・2 段階を戻す"
+        "desc": "PC・使った量・入り方"
       },
       {
         "label": "最近の記録",
@@ -585,7 +573,7 @@ export const NAV: NavData = {
         "R3",
         "R4"
       ],
-      "purpose": "パスキーを登録する。パスワードの人は認証アプリとバックアップコードを設定する",
+      "purpose": "パスキーを登録する。パスワードの人は認証アプリとリカバリーコードを設定する",
       "primaryAction": "登録する",
       "release": "v1"
     },
@@ -593,15 +581,15 @@ export const NAV: NavData = {
       "id": "billing-setup",
       "name": "支払い方法を登録する",
       "route": "/billing-setup",
-      "needsLogin": false,
-      "hasShell": false,
+      "needsLogin": true,
+      "hasShell": true,
       "roles": [
         "R1",
         "R2"
       ],
-      "purpose": "プランを選び、Stripe の登録画面でカードを登録する。カード番号はここを通らない。請求書払いなら何もしなくてよい",
+      "purpose": "プランと、カードか請求書払いかを選んで登録する。カードはこの画面の中で入れ、番号は Kaname を通らない。請求書払いなら宛先を確かめる",
       "primaryAction": "登録する",
-      "release": "v2"
+      "release": "v1"
     },
     "login": {
       "id": "login",
@@ -750,21 +738,6 @@ export const NAV: NavData = {
       "purpose": "差し戻したものが今どうなっているか、何を直させたかを追う",
       "primaryAction": "AI社員に伝える",
       "release": "v2"
-    },
-    "tasks": {
-      "id": "tasks",
-      "name": "タスク",
-      "route": "/tasks",
-      "needsLogin": true,
-      "hasShell": true,
-      "roles": [
-        "R1",
-        "R2",
-        "R3"
-      ],
-      "purpose": "自分が担当のチケットを今日の分で見る。朝に今日やる分を決め、日中に片づけ、夕方に残りを整理する。申し送り・AI の候補・会話のまとめ・詰まっている・引き継げる仕事・行き先のないタスクもここで見る。タスクは別のデータを持たず、行はチケット",
-      "primaryAction": "今日を確定する",
-      "release": "v1"
     },
     "clone-chat": {
       "id": "clone-chat",
@@ -1294,7 +1267,7 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "ワークスペースの管理 › 設定 で請求書・振込先・請求先・払われたか と、プランの値段が変わる知らせを見る（請求書払い）",
+      "purpose": "ワークスペースの管理 › 設定 で支払い方法・請求書・振込先・請求先・払われたか と、プランの値段が変わる知らせを見る（カード払いと請求書払い）",
       "primaryAction": "請求書を開く",
       "release": "v1"
     },
@@ -1399,7 +1372,7 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "グループと役割・できること（役割の束と個別に足した／外したもの）・担当しているもの・分身・ログイン・最近の記録。一時的に止める・外す（担当を引き継いでから）・2 段階認証を戻す",
+      "purpose": "グループと役割・できること（役割の束と個別に足した／外したもの）・担当しているもの・分身・ログイン・最近の記録。一時的に止める・外す（担当を引き継いでから）",
       "primaryAction": "保存する",
       "release": "v1"
     },
@@ -1415,7 +1388,7 @@ export const NAV: NavData = {
         "R3",
         "R4"
       ],
-      "purpose": "毎日の入口。チケットを作り（画面で・壁打ちで・複製で）、中身とテスト仕様を書き、AI に任せ、渡し、完了にする。一覧と詳細・カレンダー・ガントを切り替える",
+      "purpose": "毎日の入口。チケットを作り（画面で・壁打ちで・複製で）、中身とテスト仕様を書き、AI に任せ、渡し、完了にする。今日やること・一覧と詳細・カンバン・カレンダー・ガントを切り替える",
       "primaryAction": "作る",
       "release": "v1"
     },

@@ -106,6 +106,9 @@ const CONTACT: ContactView = {
   email: "keiri@engine-base.example",
 };
 const BANK = ["〇〇銀行 本店 普通 1234567", "カ）エンジンベース", "振込手数料はご負担ください（仮）"];
+/** 支払い方法の行（K-2043）。変える先は /billing-setup */
+const PAYMENT_LINE = { line: "請求書払い（振込）", href: "/billing-setup", canEdit: true };
+const PAYMENT = { ...PAYMENT_LINE, note: "毎月、請求書が届きます。振込で払うと、運営が入金を記録します。" };
 const TERMS = "請求書払い ・ 月末締め 翌月 1 日に出す ・ 月末払い";
 const BILLS: readonly BillView[] = [
   { month: "10 月分", amount: "¥16,500", issued: "11/01", due: "11/30", state: "お支払い待ち" },
@@ -195,7 +198,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }) {
       {body}
     </Frame>
   );
-  const bills = <Bills terms={TERMS} bank={BANK} contact={CONTACT} bills={BILLS} />;
+  const bills = <Bills terms={TERMS} bank={BANK} contact={CONTACT} bills={BILLS} payment={PAYMENT} />;
   const thread = {
     title: "PC をつけているのに実行待ちのまま",
     kind: "うまく動かない",
@@ -391,11 +394,21 @@ export function MockView({ id, theme }: { id: string; theme: Theme }) {
           bank={BANK}
           contact={CONTACT}
           bills={OVERDUE_BILLS}
+          payment={PAYMENT}
           overdue="10 月分（¥16,500）の期限（10/31）を過ぎています。振込のご確認をお願いします。"
         />,
       );
     case "ub-bills-empty":
-      return bill(<Bills terms="無料のプラン ・ 請求書は出ません" bank={BANK} contact={CONTACT} bills={[]} free />);
+      return bill(
+        <Bills
+          terms="無料のプラン ・ 請求書は出ません"
+          bank={BANK}
+          contact={CONTACT}
+          bills={[]}
+          payment={PAYMENT_LINE}
+          free
+        />,
+      );
     case "ub-contact":
       return bill(bills, <ContactDialog contact={CONTACT} />);
     case "ub-bills-noaccess":

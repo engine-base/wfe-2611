@@ -512,7 +512,7 @@ function MembersScreen() {
       {members.isPending || who.isPending ? (
         <MembersLoading known guestTab={guestTab} />
       ) : (
-        <AdminFrame active="members" members={view?.count ?? 0}>
+        <AdminFrame active="members" members={view?.count}>
           {guestTab ? (
             <GuestsBody
               groups={gview?.groups ?? []}

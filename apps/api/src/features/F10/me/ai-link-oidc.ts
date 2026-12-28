@@ -367,6 +367,22 @@ export async function refresh(
   };
 }
 
+/** 本人の枠を使い切ったとはっきり分かる誤りの名前だけ（K-2042）。短い間の呼びすぎ（rate_limit_exceeded など）は含めない */
+const QUOTA_CODES: ReadonlySet<unknown> = new Set(["insufficient_quota", "usage_limit_reached"]);
+const errorOf = (json: unknown): Record<string, unknown> => {
+  const e = (json as { error?: unknown } | null)?.error;
+  return typeof e === "object" && e !== null ? (e as Record<string, unknown>) : {};
+};
+const isQuotaUsedUp = (json: unknown): boolean => {
+  const e = errorOf(json);
+  return QUOTA_CODES.has(e["code"]) || QUOTA_CODES.has(e["type"]);
+};
+/** 戻る時刻（秒）。値が無ければ null（推測しない） */
+const resetsAtOf = (json: unknown): number | null => {
+  const at = errorOf(json)["resets_at"];
+  return typeof at === "number" && Number.isFinite(at) && at > 0 ? at : null;
+};
+
 export interface TalkTurn {
   role: "user" | "assistant";
   text: string;
@@ -395,7 +411,13 @@ export async function respond(
   cfg: SiwcConfig,
   accessToken: string,
   turns: readonly TalkTurn[],
-): Promise<{ kind: "ok"; text: string } | { kind: "unauthorized" } | { kind: "rejected"; status: number } | Down> {
+): Promise<
+  | { kind: "ok"; text: string }
+  | { kind: "unauthorized" }
+  | { kind: "quota"; resetsAt: number | null }
+  | { kind: "rejected"; status: number }
+  | Down
+> {
   if (!cfg.apiBase || !cfg.model) return down("答えを作る口の設定が無い");
   const r = await call(gw, ctx, SIWC_JSON, `${cfg.apiBase}/responses`, {
     bearer: accessToken,
@@ -403,6 +425,7 @@ export async function respond(
   });
   if ("kind" in r) return r;
   if (r.status === 401) return { kind: "unauthorized" };
+  if (r.status === 429 && isQuotaUsedUp(r.json)) return { kind: "quota", resetsAt: resetsAtOf(r.json) };
   if (r.status >= 400) return { kind: "rejected", status: r.status };
   const text = answerTextOf(r.json);
   return text ? { kind: "ok", text } : down("答えに字が無い");

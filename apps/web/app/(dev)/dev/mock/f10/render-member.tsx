@@ -14,9 +14,9 @@ import { MemberPage } from "@/features/F10/member/views";
 import type { Theme } from "@/lib/theme";
 import { WsFrame } from "./frame";
 
-const COMPANY = { name: "株式会社ENGINE BASE", initial: "株" };
+export const COMPANY = { name: "株式会社ENGINE BASE", initial: "株" };
 /** 設定で選んだグループの色（左のメニュー frame.tsx の GROUPS と同じ） */
-const SCOPES = [
+export const SCOPES = [
   { id: "eg", color_key: "teal" },
   { id: "jd", color_key: "plum" },
   { id: "kr", color_key: "amber" },
@@ -25,7 +25,7 @@ const EG: BelongGroup = { id: "eg", name: "営業", code: "EG", role: "メンバ
 const JD: BelongGroup = { id: "jd", name: "受託開発", code: "JD", role: "メンバー", primary: false };
 const KR: BelongGroup = { id: "kr", name: "経理", code: "KR", role: "メンバー", primary: false };
 
-const BASE: MemberDetailData = {
+export const BASE: MemberDetailData = {
   id: "suzuki",
   name: "鈴木 一郎",
   short: "鈴木",
@@ -45,7 +45,6 @@ const BASE: MemberDetailData = {
   stuckLine: "止まった（7 日） 0",
   loginHow: "パスキー 2 つ",
   twofa: "付けていない（パスキーで入るので要らない）",
-  twofaApp: false,
   lastLogin: "11/02 09:12",
   records: [
     // 記録のことばは action ごとの決まった字（役割が変わった・K-819 の最近の記録）。前と後の役割は記録の画面（K-825）で見る
@@ -90,7 +89,6 @@ const APP_USER: MemberDetailData = {
   pcTone: "warn",
   loginHow: "パスワード",
   twofa: "付けている（認証アプリ）",
-  twofaApp: true,
 };
 const LAST_ADMIN: MemberDetailData = {
   ...BASE,
@@ -121,15 +119,24 @@ function Page({
   dialog,
   notice,
   belong,
+  members,
 }: {
   theme: Theme;
   d?: MemberDetailData;
   belong?: BelongActs;
+  /** 第 2 ナビの人数（引き継ぎ先の並びを読んだ後の「外す」だけ・K-2036） */
+  members?: number;
   dialog?: ReactNode;
   notice?: ReactNode;
 }) {
   return (
-    <WsFrame theme={theme} active="members" tail={d.name} dialog={dialog}>
+    <WsFrame
+      theme={theme}
+      active="members"
+      tail={d.name}
+      dialog={dialog}
+      {...(members === undefined ? {} : { members })}
+    >
       <MemberPage
         d={d}
         company={COMPANY}
@@ -143,7 +150,7 @@ function Page({
 
 function remove(theme: Theme, mode: RemoveMode): ReactNode {
   const rows = mode === "none" ? [] : TICKETS;
-  return <Page theme={theme} dialog={<RemoveDialog name="鈴木 一郎" mode={mode} tickets={rows} />} />;
+  return <Page theme={theme} members={6} dialog={<RemoveDialog name="鈴木 一郎" mode={mode} tickets={rows} />} />;
 }
 
 export function renderMember(id: string, theme: Theme): ReactNode | null {
@@ -233,6 +240,7 @@ export function renderMember(id: string, theme: Theme): ReactNode | null {
         <Page
           theme={theme}
           d={LAST_ADMIN}
+          members={6}
           notice={
             <Callout tone="danger" title="外せません">
               佐藤 花子は、いまの管理者の最後の 1 人です。先にほかの人を管理者にしてから、外してください

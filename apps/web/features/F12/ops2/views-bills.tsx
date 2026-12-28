@@ -4,8 +4,8 @@
 //   部品の中に開発用の道（/dev/…）を持たない：［請求書の型］は templateHref を渡したときだけ押せるリンク、止める案は行の stopHref
 import { Fingerprint } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button, Confirm, Dialog, PageBody, PageHeader, Select, TextField } from "@/components/k";
-import { Chip, Note, Stat, StatGrid, StatusBadge } from "@/features/F12/ops/ops-parts";
+import { Button, Confirm, Dialog, LoadingBody, PageBody, PageHeader, Select, SkelBar, TextField } from "@/components/k";
+import { Chip, Note, OpsLink, StaleArea, Stat, StatGrid, StatusBadge } from "@/features/F12/ops/ops-parts";
 import { BILL_ROWS, PAYMENT_ROWS, type BillRow, type PaymentRow } from "./ops2-sample";
 import "@/features/F12/ops/ops.css";
 import "./ops2.css";
@@ -55,6 +55,7 @@ const cols = (onPay?: (id: string) => void): RespColumn<BillsRow>[] => [
   { key: "ws", header: "ワークスペース", cell: (r) => r.ws },
   { key: "plan", header: "プラン", cell: (r) => r.plan },
   { key: "amount", header: "金額（税込）", num: true, cell: (r) => r.amount },
+  { key: "method", header: "支払い方法", cell: (r) => r.method },
   {
     key: "state",
     header: "状態",
@@ -62,9 +63,7 @@ const cols = (onPay?: (id: string) => void): RespColumn<BillsRow>[] => [
       <span className="k-op-inline">
         <StatusBadge tone={r.tone}>{r.state}</StatusBadge>
         {r.stopHref ? (
-          <a className="k-link" href={r.stopHref}>
-            止める案
-          </a>
+          <OpsLink href={r.stopHref}>止める案</OpsLink>
         ) : r.stopProposal ? (
           <a className="k-link">止める案</a>
         ) : null}
@@ -94,7 +93,8 @@ const cols = (onPay?: (id: string) => void): RespColumn<BillsRow>[] => [
 export interface BillsChip {
   key: string;
   label: string;
-  count: number;
+  /** 答えを待つ間は渡さない（数を出さない・K-2038） */
+  count?: number;
   on: boolean;
 }
 /** 上の数 */
@@ -126,10 +126,16 @@ export interface BillsPageProps {
   /** ［<先月> 月分をまとめて出す］の字 */
   issueLabel?: string;
   onIssue?: () => void;
+  /** まだ引き落としを始めていないカードの請求書の数と、始めるとき（K-2043。0 件なら出さない） */
+  charge?: { count: number; busy: boolean; onStart: () => void } | null;
   onPay?: (id: string) => void;
   status?: BillsStatus | null;
   /** 渡したときだけ［請求書の型］を押せるリンクにする（渡さなければ href の無い押せない形） */
   templateHref?: string;
+  /** 一覧の答えを待つ間（題・月・札・上の数の名前は出したまま、値と表の所だけを棒にする・K-2038） */
+  loading?: boolean;
+  /** 月か札を替えて、新しい答えを待つ間（前の数と表を薄く出したまま・K-2038） */
+  stale?: boolean;
 }
 
 const SAMPLE_CHIPS: readonly BillsChip[] = [
@@ -146,9 +152,9 @@ const SAMPLE_STATS: readonly BillsStat[] = [
 
 function TemplateLink({ href }: { href?: string | undefined }) {
   return href ? (
-    <a className="k-btn" data-variant="outlined" data-size="md" href={href}>
+    <OpsLink button="md" href={href}>
       請求書の型
-    </a>
+    </OpsLink>
   ) : (
     <a className="k-btn" data-variant="outlined" data-size="md" aria-disabled="true">
       請求書の型
@@ -166,13 +172,21 @@ export function BillsPage({
   sub = "10 月分 ・ 5 件",
   issueLabel = "10 月分をまとめて出す",
   onIssue,
+  charge,
   onPay,
   status,
   templateHref,
+  loading = false,
+  stale = false,
 }: BillsPageProps = {}): ReactNode {
   return (
     <PageBody labelledBy="oq-bills-title">
-      <PageHeader id="oq-bills-title" title="請求" sub={sub} actions={<TemplateLink href={templateHref} />} />
+      <PageHeader
+        id="oq-bills-title"
+        title="請求"
+        sub={loading ? <SkelBar w="half" /> : sub}
+        actions={<TemplateLink href={templateHref} />}
+      />
       <div className="k-op-body">
         {months ? (
           <Select
@@ -192,34 +206,59 @@ export function BillsPage({
         )}
         <div className="k-op-chips" role="group" aria-label="絞り込み">
           {chips.map((c) => (
-            <Chip key={c.key} on={c.on} count={c.count} {...(onChip ? { onClick: () => onChip(c.key) } : {})}>
+            <Chip
+              key={c.key}
+              on={c.on}
+              {...(c.count !== undefined ? { count: c.count } : {})}
+              {...(onChip ? { onClick: () => onChip(c.key) } : {})}
+            >
               {c.label}
             </Chip>
           ))}
         </div>
-        <StatGrid>
-          {stats.map((s) => (
-            <Stat key={s.label} label={s.label} value={s.value} sub={s.sub} {...(s.tone ? { tone: s.tone } : {})} />
-          ))}
-        </StatGrid>
+        <StaleArea stale={stale}>
+          <StatGrid>
+            {stats.map((s, i) => (
+              <Stat
+                key={i}
+                label={s.label}
+                value={loading ? <SkelBar w="half" /> : s.value}
+                sub={loading ? <SkelBar w="full" /> : s.sub}
+                {...(s.tone && !loading ? { tone: s.tone } : {})}
+              />
+            ))}
+          </StatGrid>
+        </StaleArea>
         {status ? (
           <div role="status" className="k-op-note-text">
             <p className="k-op-note-text">{status.text}</p>
             {status.extra ? <p className="k-op-note-text">{status.extra}</p> : null}
           </div>
         ) : null}
-        <RespTable
-          caption="請求の一覧（期限を過ぎたものが上）"
-          columns={cols(onPay)}
-          rows={[...rows]}
-          rowKey={(r) => r.id}
-        />
+        {loading ? (
+          <LoadingBody shape="table" />
+        ) : (
+          <StaleArea stale={stale}>
+            <RespTable
+              caption="請求の一覧（期限を過ぎたものが上）"
+              columns={cols(onPay)}
+              rows={[...rows]}
+              rowKey={(r) => r.id}
+            />
+          </StaleArea>
+        )}
         <Note>
           ［まとめて出す］を押すと、締めた月の請求書を確かめてからまとめて出す。出すと各ワークスペースの請求書の画面に出る。期限を過ぎたものは前の月の分も上に出し、期限から
-          7 日を過ぎたら「止める案」が出る（止めるかは人が決める）。入金は 1
-          件ずつ記録する（銀行とつないだ自動の消し込みは後のフェーズ）。値段は仮
+          7
+          日を過ぎたら「止める案」が出る（止めるかは人が決める）。カードの会社は、請求書を出すと自動で引き落とす。振込の入金は
+          1 件ずつ記録する（銀行とつないだ自動の消し込みは後のフェーズ）。値段は仮
         </Note>
         <div className="k-oq-end">
+          {charge ? (
+            <Button variant="outlined" loading={charge.busy} onClick={charge.onStart}>
+              {`カードの引き落としを始める（${charge.count} 件）`}
+            </Button>
+          ) : null}
           <Button variant="secondary" {...(onIssue ? { onClick: onIssue } : {})}>
             {issueLabel}
           </Button>

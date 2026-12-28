@@ -1,0 +1,32 @@
+/* 本人確認と 2 段階認証を外す（K-2045・運営の受信箱の 1 件の中）。クラスは k-rc-。値は --k-* だけ */
+.k-rc-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-s-sm);
+  min-width: 0;
+  padding-top: var(--k-s-md);
+  border-top: var(--k-c-detail-rule-border-bottom);
+}
+.k-rc-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-s-xs) var(--k-s-sm);
+  font-size: var(--k-text-body);
+}
+.k-rc-need {
+  font-size: var(--k-text-body-sm);
+  color: var(--k-on-surface-variant);
+}
+.k-rc-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--k-s-sm);
+  min-width: 0;
+}
+.k-rc-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

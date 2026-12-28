@@ -75,14 +75,14 @@ export async function signIn(
 
 // ---- 確認のコードで入る（契約の口 verifySignInCode・K-302） ----
 
-/** 6 けたかバックアップコードを続けて違えたら止める回数と長さ（D-128.141：5 回で 15 分） */
+/** 6 けたかリカバリーコードを続けて違えたら止める回数と長さ（D-128.141：5 回で 15 分） */
 export const CODE_LOCK = { maxFailedAttempts: 5, durationSeconds: 900 } as const;
 /** 同じ 30 秒の使い回しの守りで、通った番号を覚えておく長さ（秒）。前後 1 つずつの幅（90 秒）を覆う */
 const USED_STEP_TTL_SEC = 90;
 const TOTP_PERIOD_SEC = 30;
 const BACKUP_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 
-/** バックアップコードを作る：小文字と数字だけ・10 個・xxxxx-xxxxx（代表の答え answer=6bdcb125e8f7）。部品の設定 backupCodeOptions から呼ぶ */
+/** リカバリーコードを作る：小文字と数字だけ・10 個・xxxxx-xxxxx（代表の答え answer=6bdcb125e8f7）。部品の設定 backupCodeOptions から呼ぶ */
 export function generateBackupCodes(): string[] {
   const one = () => Array.from({ length: 10 }, () => BACKUP_ALPHABET[randomInt(BACKUP_ALPHABET.length)]).join("");
   return Array.from({ length: 10 }, () => {
@@ -93,7 +93,7 @@ export function generateBackupCodes(): string[] {
 
 /** 6 けたの書きゆれをそろえる：全角（NFKC）・空白・ハイフンを除く */
 export const normalizeTotpCode = (v: string): string => v.normalize("NFKC").replace(/[\s-]+/g, "");
-/** バックアップコードの書きゆれをそろえる：全角（NFKC）・空白を除き、ハイフンが無ければ 5 文字目の後に入れ、英字は小文字 */
+/** リカバリーコードの書きゆれをそろえる：全角（NFKC）・空白を除き、ハイフンが無ければ 5 文字目の後に入れ、英字は小文字 */
 export function normalizeBackupCode(v: string): string {
   const c = v.normalize("NFKC").replace(/\s+/g, "").toLowerCase();
   return !c.includes("-") && c.length === 10 ? `${c.slice(0, 5)}-${c.slice(5)}` : c;
@@ -103,7 +103,7 @@ export type SignInCodeOutcome =
   | { ok: true; token: string; userId: string; backupCodesLeft: number }
   /** 待ちの印が無い・切れた・使った・でたらめ（E-AUTH-013） */
   | { ok: false; reason: "expired" }
-  /** コードが違う・使ったバックアップコード・同じ 30 秒の使い回し（E-AUTH-004） */
+  /** コードが違う・使ったリカバリーコード・同じ 30 秒の使い回し（E-AUTH-004） */
   | { ok: false; reason: "wrong"; userId: string }
   /** 6 けたの止め（E-AUTH-014）。retryAfterSec は止めの終わりまでの秒 */
   | { ok: false; reason: "locked"; userId: string; retryAfterSec: number }
@@ -115,7 +115,7 @@ export interface SignInCodeInput {
   pending: string;
   /** 6 けた（そろえる前の値）。backupCode とどちらか 1 つ */
   code?: string;
-  /** バックアップコード（そろえる前の値） */
+  /** リカバリーコード（そろえる前の値） */
   backupCode?: string;
   userAgent?: string;
   /** 国（x-vercel-ip-country）。記録に入れる。IP そのものは渡さない */
@@ -248,7 +248,7 @@ async function lockLeft(authPool: pg.Pool, userId: string): Promise<number | nul
   return left == null ? null : Math.min(CODE_LOCK.durationSeconds, Math.max(1, left));
 }
 
-/** 残りのバックアップコードの数（部品の表の暗号を解いて数える） */
+/** 残りのリカバリーコードの数（部品の表の暗号を解いて数える） */
 async function backupCodesLeft(auth: Auth, authPool: pg.Pool, userId: string): Promise<number> {
   const r = await authPool.query<{ codes: string }>(
     'select "backupCodes" as codes from kaname_auth."twoFactor" where "userId" = $1',
@@ -408,7 +408,7 @@ export type ConfirmTotpOutcome =
   | { ok: false; reason: "format" }
   /** コードが違う（E-AUTH-004） */
   | { ok: false; reason: "wrong" }
-  /** バックアップコードを引けない（付けない・503） */
+  /** リカバリーコードを引けない（付けない・503） */
   | { ok: false; reason: "codes_unavailable" }
   /** 同じ人の付ける操作がほかで走っている（2 回同時に送った後の 1 本） */
   | { ok: false; reason: "busy" };
@@ -484,7 +484,7 @@ export async function startTotpSetup(
     if ((await setupState(authPool, userId)) === "enabled") return { ok: false, reason: "already" };
     let uri: string;
     try {
-      uri = (await enableTotp(auth, headers, password)).totpURI; // 部品が作ったバックアップコードは確かめの後に引く（ここでは渡さない）
+      uri = (await enableTotp(auth, headers, password)).totpURI; // 部品が作ったリカバリーコードは確かめの後に引く（ここでは渡さない）
     } catch (e) {
       const x = apiError(e);
       if (x?.code === "INVALID_PASSWORD") return { ok: false, reason: "wrong_password" };
@@ -497,10 +497,10 @@ export async function startTotpSetup(
   return out ?? { ok: false, reason: "busy" };
 }
 
-/** バックアップコードを見せる形にする：部品の形（xxxxx-xxxxx）から区切りを除く（代表の答え ⑭・入れる側は K-302 の normalizeBackupCode が区切りを戻す） */
+/** リカバリーコードを見せる形にする：部品の形（xxxxx-xxxxx）から区切りを除く（代表の答え ⑭・入れる側は K-302 の normalizeBackupCode が区切りを戻す） */
 const showBackupCode = (c: string): string => c.replace(/-/g, "");
 
-/** 2 段階を確かめて付ける。先にバックアップコードを引き（引けなければ付けない）、部品で 6 けたを確かめる。
+/** 2 段階を確かめて付ける。先にリカバリーコードを引き（引けなければ付けない）、部品で 6 けたを確かめる。
  *  部品は付けるときにセッションを作り直す：新しい印を返し、新しいセッションのログインの時刻は前のセッションのまま引き継ぐ
  *  （付けた操作でログインから 15 分の枠を新しくしない）。写し（public.sessions）の始まりの時刻の引き継ぎと前の写しを閉じるのは呼ぶ側 */
 export async function confirmTotpSetup(
@@ -528,7 +528,7 @@ export async function confirmTotpSetup(
         if (!Array.isArray(r.backupCodes) || r.backupCodes.length === 0) throw new Error("NO_BACKUP_CODES");
         codes = r.backupCodes.map((c) => showBackupCode(String(c)));
       } catch (e) {
-        console.error(`[auth] 2 段階を付ける前にバックアップコードを引けなかった（${errKind(e)}）`); // 種類だけ
+        console.error(`[auth] 2 段階を付ける前にリカバリーコードを引けなかった（${errKind(e)}）`); // 種類だけ
         return { ok: false, reason: "codes_unavailable" };
       }
       const before = await auth.api.getSession({ headers });
@@ -570,7 +570,7 @@ export async function confirmTotpSetup(
 
 export type ManageTotpOutcome<T> = ({ ok: true } & T) | { ok: false; reason: "not_enabled" | "busy" };
 
-/** 2 段階を外す（K-1940）：部品の表の行（鍵とバックアップコード）を消し、利用者の印を下ろす（1 つの取引）。
+/** 2 段階を外す（K-1940）：部品の表の行（鍵とリカバリーコード）を消し、利用者の印を下ろす（1 つの取引）。
  *  本人か（取り直し）と外してよいか（パスキーを持つか）は呼ぶ側が先に確かめる。付いていなければ何も変えない */
 export async function removeTotp(authPool: pg.Pool, userId: string): Promise<ManageTotpOutcome<object>> {
   const out = await underSetupLock(authPool, userId, async (): Promise<ManageTotpOutcome<object>> => {
@@ -594,7 +594,7 @@ export async function removeTotp(authPool: pg.Pool, userId: string): Promise<Man
   return out ?? { ok: false, reason: "busy" };
 }
 
-/** バックアップコードを作り直す（K-1940）：新しい 10 個を部品と同じ形（鍵で包んだ JSON の並び）で置き換える。前のコードは使えなくなる。
+/** リカバリーコードを作り直す（K-1940）：新しい 10 個を部品と同じ形（鍵で包んだ JSON の並び）で置き換える。前のコードは使えなくなる。
  *  答えのコードは区切りの無い 10 文字（付けた時と同じ見せ方・この 1 回だけ渡す） */
 export async function renewBackupCodes(
   auth: Auth,

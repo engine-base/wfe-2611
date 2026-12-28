@@ -5,7 +5,9 @@
 //   「問い合わせる」は問い合わせの道（/inquiry・K-953）ができていればそこへ、無ければ押せない形（D-145.9）
 //   問い合わせを送った後（?sent=1・K-953）は上に「運営に届きました」
 import { useSyncExternalStore } from "react";
-import { PageLoading } from "@/components/k";
+import type { Route } from "next";
+import { useRouter } from "next/navigation";
+import { LoadingBody, requestLeave } from "@/components/k";
 import { BUILT_ROUTES } from "@/lib/built-routes";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import { inquiryView, noticeView, statusView } from "./help-shape";
@@ -30,10 +32,14 @@ export function HelpScreen() {
   };
   const now = Date.now();
   const sent = useSentFlag();
+  const router = useRouter();
+  const href = askOf();
+  // 「問い合わせる」は頁を丸ごと読み直さずに移る（K-2046）。道が無い間は押せない形のまま
+  const ask = { askHref: href, ...(href ? { onAsk: () => requestLeave(() => router.push(href as Route)) } : {}) };
   return (
     <ShellFrame screen="notices" crumbs={HELP_CRUMBS}>
       {failed ? (
-        <HelpHome notices={[]} statuses={[]} inquiries={[]} failed onRetry={retry} askHref={askOf()} />
+        <HelpHome notices={[]} statuses={[]} inquiries={[]} failed onRetry={retry} {...ask} />
       ) : ready ? (
         <HelpHome
           notices={(notices.data ?? []).map(noticeView)}
@@ -41,11 +47,11 @@ export function HelpScreen() {
           inquiries={(inquiries.data ?? []).map((q) => inquiryView(q, now))}
           noticeHref={NOTICE_HREF}
           inquiryHref={INQUIRY_HREF}
-          askHref={askOf()}
+          {...ask}
           {...(sent ? { sent: SENT } : {})}
         />
       ) : (
-        <PageLoading title="困ったとき・お知らせ" shape="list" />
+        <HelpHome notices={[]} statuses={[]} inquiries={[]} loading={<LoadingBody shape="list" />} {...ask} />
       )}
     </ShellFrame>
   );

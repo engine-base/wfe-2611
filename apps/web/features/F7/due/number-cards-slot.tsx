@@ -23,7 +23,7 @@ export interface NumberCardsSlotProps {
   children?: ReactNode;
 }
 
-type CardKey = Exclude<FocusKey, "all" | "assigned">;
+type CardKey = Exclude<FocusKey, "all" | "assigned" | "handed">;
 export const CARD_DEFS: readonly { key: CardKey; label: string; tone: NumberCard["tone"] }[] = [
   { key: "overdue", label: "期限切れ", tone: "danger" },
   { key: "today", label: "今日まで", tone: "neutral" },

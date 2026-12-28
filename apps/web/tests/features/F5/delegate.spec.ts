@@ -236,12 +236,12 @@ row(R["K62-UI-005"], async (page) => {
 row(R["K62-UI-006"], async (page) => {
   const stopped = run({
     status: "stopped",
-    stopped_reason: "サブスクの 5 時間の枠に達しました",
+    stopped_reason: "Claude の 5 時間の枠を使い切ったので止まりました",
     finished_at: "2026-11-07T01:10:00Z",
   });
   await mockApi(page, mock({ stage: { key: "doing", name: "作業中" }, runs: [stopped], runSeq: [stopped] }));
   await open(page);
-  await expect(band(page)).toContainText("サブスクの 5 時間の枠に達しました");
+  await expect(band(page)).toContainText("Claude の 5 時間の枠を使い切ったので止まりました");
   await expect(delegateBtn(page)).toBeVisible();
 });
 
@@ -621,7 +621,7 @@ row(R["K62-UI-030"], async (page) => {
   const stopped = run({
     status: "stopped",
     progress: null,
-    stopped_reason: "サブスクの 5 時間の枠に達しました",
+    stopped_reason: "Claude の 5 時間の枠を使い切ったので止まりました",
     finished_at: "2026-11-07T01:10:00Z",
   });
   const m = mock({ stage: { key: "running", name: "実行中" }, canDelegate: false, runSeq: [busy, stopped] });
@@ -636,7 +636,7 @@ row(R["K62-UI-030"], async (page) => {
   m.canDelegate = true;
   m.runs = [stopped];
   await page.clock.runFor(3_000);
-  await expect(band(page)).toContainText("サブスクの 5 時間の枠に達しました");
+  await expect(band(page)).toContainText("Claude の 5 時間の枠を使い切ったので止まりました");
   await expect(band(page)).not.toContainText("のAI が作っています");
   await expect(delegateBtn(page)).toBeVisible();
   await expect(delegateBtn(page)).toBeEnabled();

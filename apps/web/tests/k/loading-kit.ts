@@ -80,7 +80,9 @@ export function measureLoading(page: Page, root = "#k-main"): Promise<LoadingMea
         if (overY && r.right <= ink.left + 0.5) lefts.push(r.right);
         if (overY && r.left >= ink.right - 0.5) rights.push(r.left);
       }
-      const parent = body.parentElement!;
+      // 箱を作らない包み（display: contents の門・K-1356）は「置かれた所」でないので、その外の箱と比べる
+      let parent = body.parentElement!;
+      while (parent !== main && getComputedStyle(parent).display === "contents") parent = parent.parentElement!;
       const pr = parent.getBoundingClientRect();
       const ps = getComputedStyle(parent);
       const bs = getComputedStyle(body);

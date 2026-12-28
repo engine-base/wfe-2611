@@ -9,7 +9,7 @@ import { awayFromStepEdge, mails, msg, pendingOf, setupLogin, totp } from "./log
 const h = setupLogin("k638");
 const FORGOT = "/api/v1/auth/password/forgot";
 const RESET = "/api/v1/auth/password/reset";
-const ADMIN_REQUEST = "/api/v1/auth/recovery/admin-request";
+const RECOVERY_HELP = "/api/v1/auth/recovery/help";
 
 /** 422 の欄：details の並び（入口・前処理の形）か、detail.field（正本のエラーの形・forgot と sign-in の E-VAL-004） */
 const fieldsOf = (j: Record<string, unknown>): string[] => [
@@ -68,14 +68,14 @@ describe("K-638 パスワードで入る：形どおりのメールは 401、形
 });
 
 describe("K-638 待ちの印（pending）：空は 422、形どおりの知らない印は 401", () => {
-  it("K638-API-004 端末をなくした頼み（admin-request）：pending が空・空白だけは 422・欄 pending。形どおりの知らない pending は 401・E-AUTH-013。どちらも管理者に知らせない", async () => {
+  it("K638-API-004 運営への問い合わせ（recovery/help・K-2045）：pending が空・空白だけは 422・欄 pending。形どおりの知らない pending は 401・E-AUTH-013。どちらも何も送らない", async () => {
     const before = mails.length;
     for (const pending of ["", "   "]) {
-      const r = await h.req("POST", ADMIN_REQUEST, { pending });
+      const r = await h.req("POST", RECOVERY_HELP, { pending });
       expect(r.status, JSON.stringify(pending)).toBe(422);
       expect(fieldsOf(await h.json(r))).toContain("pending");
     }
-    const ghost = await h.req("POST", ADMIN_REQUEST, { pending: "k638-no-such-pending" });
+    const ghost = await h.req("POST", RECOVERY_HELP, { pending: "k638-no-such-pending" });
     expect(ghost.status, await ghost.clone().text()).toBe(401);
     expect((await h.json(ghost))["code"]).toBe("E-AUTH-013");
     expect(mails.length).toBe(before);

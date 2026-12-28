@@ -5,6 +5,7 @@ import { BillingSetupFlow, type BillingSetupInit } from "./flow";
 import { BILLING_SETUP, BILLING_SETUP_CARD, BILLING_SETUP_CARD_BUSY, BILLING_SETUP_CARD_OK } from "./sample";
 import { BILLING_SETUP_CARD_WRONG, BILLING_SETUP_CONFIRM, BILLING_SETUP_CONFIRM_INVOICE } from "./sample";
 import { BILLING_SETUP_CONTACT, BILLING_SETUP_CONTACT_WRONG, BILLING_SETUP_DECLINED } from "./sample";
+import { BILLING_SETUP_NOT_READY } from "./sample";
 import { BILLING_SETUP_DONE, BILLING_SETUP_INVOICE, BILLING_SETUP_INVOICE_CHOSEN } from "./sample";
 
 /** 状態 1 つ：key を入れ物の key にも渡す（状態を切り替えたら、持っている値を最初の値に戻す） */
@@ -25,6 +26,7 @@ export const SCREEN: V2Screen = {
       "1 請求書払いを選んだ（主ボタンが「請求書の宛先へ進む」に変わる）",
       BILLING_SETUP_INVOICE_CHOSEN,
     ),
+    state("not-ready", "1 カードの用意がまだ無い環境（カードは「準備中」・請求書払いだけ）", BILLING_SETUP_NOT_READY),
     state("card", "2 カードを登録：何も入れていない（欄はこの画面の中・Kaname の欄）", BILLING_SETUP_CARD),
     state(
       "card-error",
@@ -42,7 +44,7 @@ export const SCREEN: V2Screen = {
     ),
     state("confirm", "3 確認（カード）：プラン・金額・支払い方法・次の請求日 →「確定する」", BILLING_SETUP_CONFIRM),
     state("confirm-invoice", "3 確認（請求書払い）：宛先つき →「確定する」", BILLING_SETUP_CONFIRM_INVOICE),
-    state("done", "決済が完了した（カード）：チケットの画面へ進む・プランと支払いへ戻る", BILLING_SETUP_DONE),
+    state("done", "カードでの支払いにした：チケットの画面へ進む・プランと支払いへ戻る", BILLING_SETUP_DONE),
     state("invoice", "請求書払いにした", BILLING_SETUP_INVOICE),
   ],
 };

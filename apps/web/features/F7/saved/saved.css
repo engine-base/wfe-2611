@@ -171,6 +171,15 @@
   background: var(--k-c-pc-switch-bg);
   cursor: pointer;
 }
+/* 見た目の大きさはそのままに、押せる所だけ上下へ広げる（24・K-2039） */
+.k-f7-saved-switch-btn {
+  position: relative;
+}
+.k-f7-saved-switch-btn::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--k-s-xs) * -1) 0;
+}
 .k-f7-saved-switch-btn > span {
   width: var(--k-c-pc-switch-knob-width);
   height: var(--k-c-pc-switch-knob-height);
@@ -259,6 +268,12 @@
   flex: 1 1 calc(var(--k-c-list-search-label-width) * 2);
   gap: var(--k-s-xs);
   min-width: 0;
+}
+/* 狭い幅：値の欄は外す × と一緒に次の行の幅いっぱいに（値の字が切れず、× が 1 つだけ離れない・K-2039） */
+@media (max-width: 767px) {
+  .k-f7-saved-cond-values {
+    flex-basis: calc(var(--k-c-list-search-label-width) * 5);
+  }
 }
 .k-f7-saved-cond-text {
   font-size: var(--k-text-body-sm);

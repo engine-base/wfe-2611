@@ -1,0 +1,210 @@
+{
+ "ops": {
+  "requestRecoveryHelp": {
+   "file": "apps/api/test/features/F1/recovery-help.test.ts",
+   "reason": "問い合わせは、本物のログインの部品の待ちの印・本物の DB の関数・差し込んだメールの送出先で確かめる。生成の試験の偽のセッションでは確かめられない（K-2045）",
+   "covers": {
+    "test_post_auth_recovery_help_ok": "K2045-API-001",
+    "test_post_auth_recovery_help_rejected_422": "K2045-API-002",
+    "test_post_auth_recovery_help_rejected_422_2": "K2045-API-007",
+    "test_post_auth_recovery_help_rejected_401": "K2045-API-006",
+    "test_post_auth_recovery_help_rejected_403": "K2045-API-009",
+    "test_post_auth_recovery_help_rate_limited": "K2045-API-008",
+    "test_post_auth_recovery_help_server_error": "K2045-API-012",
+    "test_post_auth_recovery_help_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_auth_recovery_help_rate_limited_2": "K2045-API-010",
+    "test_post_auth_recovery_help_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_auth_recovery_help_shape": "K2045-API-001"
+   }
+  },
+  "sendOpsRecoveryCode": {
+   "file": "apps/api/test/features/F12/ops-recovery.test.ts",
+   "reason": "頼みの様子（番号・会社への確かめ・済んだか）・担当・要る確かめの設定で答えが変わり、メールを送って運営と会社の記録を書く。種では作れない（K-2045）",
+   "covers": {
+    "test_post_ops_inquiries_id_recovery_code_ok": "K2045-API-022",
+    "test_post_ops_inquiries_id_recovery_code_rejected_401": "K2045-API-035",
+    "test_post_ops_inquiries_id_recovery_code_rejected_403": "K2045-API-035",
+    "test_post_ops_inquiries_id_recovery_code_not_found": "K2045-API-039",
+    "test_post_ops_inquiries_id_recovery_code_conflict": "K2045-API-038",
+    "test_post_ops_inquiries_id_recovery_code_rejected_422": "K2045-API-039",
+    "test_post_ops_inquiries_id_recovery_code_conflict_2": "K2045-API-023",
+    "test_post_ops_inquiries_id_recovery_code_rate_limited": "K2045-API-025",
+    "test_post_ops_inquiries_id_recovery_code_session_unresolved": "K2045-API-026",
+    "test_post_ops_inquiries_id_recovery_code_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_inquiries_id_recovery_code_rate_limited_2": "K2045-API-041",
+    "test_post_ops_inquiries_id_recovery_code_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ops_inquiries_id_recovery_code_shape": "K2045-API-022"
+   },
+   "na": {
+    "test_post_ops_inquiries_id_recovery_code_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_inquiries_id_recovery_code_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "checkOpsRecoveryCode": {
+   "file": "apps/api/test/features/F12/ops-recovery.test.ts",
+   "reason": "頼みの様子（番号・会社への確かめ・済んだか）・担当・要る確かめの設定で答えが変わり、メールを送って運営と会社の記録を書く。種では作れない（K-2045）",
+   "covers": {
+    "test_post_ops_inquiries_id_recovery_code_check_ok": "K2045-API-023",
+    "test_post_ops_inquiries_id_recovery_code_check_rejected_401": "K2045-API-035",
+    "test_post_ops_inquiries_id_recovery_code_check_rejected_403": "K2045-API-035",
+    "test_post_ops_inquiries_id_recovery_code_check_not_found": "K2045-API-039",
+    "test_post_ops_inquiries_id_recovery_code_check_conflict": "K2045-API-038",
+    "test_post_ops_inquiries_id_recovery_code_check_rejected_422": "K2045-API-023",
+    "test_post_ops_inquiries_id_recovery_code_check_conflict_2": "K2045-API-024",
+    "test_post_ops_inquiries_id_recovery_code_check_conflict_3": "K2045-API-023",
+    "test_post_ops_inquiries_id_recovery_code_check_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_inquiries_id_recovery_code_check_rate_limited": "K2045-API-041",
+    "test_post_ops_inquiries_id_recovery_code_check_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ops_inquiries_id_recovery_code_check_shape": "K2045-API-023"
+   },
+   "na": {
+    "test_post_ops_inquiries_id_recovery_code_check_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_inquiries_id_recovery_code_check_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "saveOpsRecoveryContact": {
+   "file": "apps/api/test/features/F12/ops-recovery.test.ts",
+   "reason": "頼みの様子（番号・会社への確かめ・済んだか）・担当・要る確かめの設定で答えが変わり、メールを送って運営と会社の記録を書く。種では作れない（K-2045）",
+   "covers": {
+    "test_put_ops_inquiries_id_recovery_contact_ok": "K2045-API-027",
+    "test_put_ops_inquiries_id_recovery_contact_rejected_401": "K2045-API-035",
+    "test_put_ops_inquiries_id_recovery_contact_rejected_403": "K2045-API-035",
+    "test_put_ops_inquiries_id_recovery_contact_not_found": "K2045-API-039",
+    "test_put_ops_inquiries_id_recovery_contact_rejected_422": "K2045-API-039",
+    "test_put_ops_inquiries_id_recovery_contact_conflict": "K2045-API-038",
+    "test_put_ops_inquiries_id_recovery_contact_conflict_2": "K2045-API-027",
+    "test_put_ops_inquiries_id_recovery_contact_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_inquiries_id_recovery_contact_rate_limited": "K2045-API-041",
+    "test_put_ops_inquiries_id_recovery_contact_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_ops_inquiries_id_recovery_contact_shape": "K2045-API-027"
+   },
+   "na": {
+    "test_put_ops_inquiries_id_recovery_contact_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_inquiries_id_recovery_contact_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "resetOpsTwoFactor": {
+   "file": "apps/api/test/features/F12/ops-recovery.test.ts",
+   "reason": "頼みの様子（番号・会社への確かめ・済んだか）・担当・要る確かめの設定で答えが変わり、メールを送って運営と会社の記録を書く。種では作れない（K-2045）",
+   "covers": {
+    "test_post_ops_inquiries_id_recovery_reset_ok": "K2045-API-030",
+    "test_post_ops_inquiries_id_recovery_reset_rejected_401": "K2045-API-035",
+    "test_post_ops_inquiries_id_recovery_reset_rejected_403": "K2045-API-035",
+    "test_post_ops_inquiries_id_recovery_reset_not_found": "K2045-API-039",
+    "test_post_ops_inquiries_id_recovery_reset_conflict": "K2045-API-029",
+    "test_post_ops_inquiries_id_recovery_reset_rejected_422": "K2045-API-039",
+    "test_post_ops_inquiries_id_recovery_reset_conflict_2": "K2045-API-031",
+    "test_post_ops_inquiries_id_recovery_reset_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_inquiries_id_recovery_reset_rate_limited": "K2045-API-041",
+    "test_post_ops_inquiries_id_recovery_reset_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ops_inquiries_id_recovery_reset_shape": "K2045-API-030",
+    "test_post_ops_inquiries_id_recovery_reset_step_up_required": "K2045-API-036"
+   },
+   "na": {
+    "test_post_ops_inquiries_id_recovery_reset_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_inquiries_id_recovery_reset_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "refuseOpsRecovery": {
+   "file": "apps/api/test/features/F12/ops-recovery.test.ts",
+   "reason": "頼みの様子（番号・会社への確かめ・済んだか）・担当・要る確かめの設定で答えが変わり、メールを送って運営と会社の記録を書く。種では作れない（K-2045）",
+   "covers": {
+    "test_post_ops_inquiries_id_recovery_refuse_ok": "K2045-API-034",
+    "test_post_ops_inquiries_id_recovery_refuse_rejected_401": "K2045-API-035",
+    "test_post_ops_inquiries_id_recovery_refuse_rejected_403": "K2045-API-035",
+    "test_post_ops_inquiries_id_recovery_refuse_not_found": "K2045-API-039",
+    "test_post_ops_inquiries_id_recovery_refuse_conflict": "K2045-API-038",
+    "test_post_ops_inquiries_id_recovery_refuse_rejected_422": "K2045-API-039",
+    "test_post_ops_inquiries_id_recovery_refuse_conflict_2": "K2045-API-031",
+    "test_post_ops_inquiries_id_recovery_refuse_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_inquiries_id_recovery_refuse_rate_limited": "K2045-API-041",
+    "test_post_ops_inquiries_id_recovery_refuse_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ops_inquiries_id_recovery_refuse_shape": "K2045-API-034"
+   },
+   "na": {
+    "test_post_ops_inquiries_id_recovery_refuse_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_inquiries_id_recovery_refuse_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "getOpsRecoverySettings": {
+   "file": "apps/api/test/features/F12/ops-recovery.test.ts",
+   "reason": "頼みの様子（番号・会社への確かめ・済んだか）・担当・要る確かめの設定で答えが変わり、メールを送って運営と会社の記録を書く。種では作れない（K-2045）",
+   "covers": {
+    "test_get_ops_recovery_settings_ok": "K2045-API-040",
+    "test_get_ops_recovery_settings_rejected_401": "K2045-API-035",
+    "test_get_ops_recovery_settings_rejected_403": "K2045-API-035",
+    "test_get_ops_recovery_settings_rate_limited": "K2045-API-041",
+    "test_get_ops_recovery_settings_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_ops_recovery_settings_shape": "K2045-API-040"
+   },
+   "na": {
+    "test_get_ops_recovery_settings_rejected_422": "問い合わせも体も受けない口。知らない問い合わせの 422 は入口の共通（K-144）",
+    "test_get_ops_recovery_settings_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_recovery_settings_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "updateOpsRecoverySettings": {
+   "file": "apps/api/test/features/F12/ops-recovery.test.ts",
+   "reason": "頼みの様子（番号・会社への確かめ・済んだか）・担当・要る確かめの設定で答えが変わり、メールを送って運営と会社の記録を書く。種では作れない（K-2045）",
+   "covers": {
+    "test_put_ops_recovery_settings_ok": "K2045-API-040",
+    "test_put_ops_recovery_settings_rejected_401": "K2045-API-035",
+    "test_put_ops_recovery_settings_rejected_403": "K2045-API-035",
+    "test_put_ops_recovery_settings_rejected_422": "K2045-API-040",
+    "test_put_ops_recovery_settings_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_ops_recovery_settings_rate_limited": "K2045-API-041",
+    "test_put_ops_recovery_settings_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_ops_recovery_settings_shape": "K2045-API-040"
+   },
+   "na": {
+    "test_put_ops_recovery_settings_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_put_ops_recovery_settings_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  }
+ }
+}

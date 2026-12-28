@@ -1,7 +1,7 @@
 "use client";
-// 外枠の左のメニューの行（K-25・K-2017 で shell.tsx から分けた）：絵・1 行・中を持つまとまり。
-//   まとまり（台帳 → 台帳・台帳の形）は、通した下絵（/dev/mock/v2 の左のメニュー）と同じ動き：字を押すとまとまりの頭の画面へ、
-//   右端の山形のボタンで中を開く・閉じる。最初はいまいるまとまりだけ開き、開閉は覚えない（画面が替わると元に戻る）
+// 外枠の左のメニューの行（K-25・K-2017 で shell.tsx から分けた）：絵・1 行・中を持つ行。
+//   中を持つ行（台帳・K-2035）は行の全体が開け閉めのボタンで、中に会社の物の名前（台帳の名前）が並ぶ。中身は外枠の口 navInside で受ける
+//   （部品は口を読まない）。下見 /dev/mock/v2 も同じ部品を使う
 import {
   Building2,
   ChevronDown,
@@ -14,9 +14,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import type { NavItem } from "./nav-model";
 import { routeOf } from "./route-of";
+import { NavSkel } from "./skeleton";
 import "./nav-link.css";
 
 /** キャンバス（Main・MobileList）の絵の線をそのまま描く（flow の icon の名前と同じ鍵・K-138） */
@@ -109,59 +110,125 @@ export function NavLink({ it, compact }: { it: NavItem; compact?: boolean }) {
   );
 }
 
+/** 中の行の部品が「いまの場所の印は中の行に付いた」を伝える口 */
+export type OnHere = (here: boolean) => void;
 export interface NavGroupProps {
   it: NavItem;
-  subs: readonly NavItem[];
-  /** いま見ている画面。替わったら、押して決めた開閉を使わない */
-  here: string;
+  /** 中の行（NavSubs）。開いている間だけ描く＝口を読むのも開いた時だけ */
+  inside: (onHere: OnHere) => ReactNode;
 }
 
-/** 中を持つまとまり。いまの場所の印は中の行に付くので、閉じているあいだだけまとまりの行に付ける（印がどこにも無い形にしない） */
-export function NavGroup({ it, subs, here }: NavGroupProps) {
-  const subId = useId();
-  const [memo, setMemo] = useState<{ here: string; open: boolean } | null>(null);
-  const open = memo?.here === here ? memo.open : it.current;
+/** 中を持つ行（K-2035）：行のどこを押しても開く・閉じる（どこへも移らない）。最初は、いまいるまとまりだけ開く。
+ *  押して決めた開閉は、まとまりを出入りした時だけ元に戻す（中のタブ・台帳を替えても変わらない）。
+ *  いまの場所の印は 1 つだけ：中の行に付いていれば中、閉じている・まだ付けられない間（読む間・1 件の頁など）はこの行 */
+export function NavGroup({ it, inside }: NavGroupProps) {
+  const boxId = useId();
+  const [now, setNow] = useState({ here: it.current, open: it.current });
+  const [marked, setMarked] = useState(false);
+  if (now.here !== it.current) setNow({ here: it.current, open: it.current });
+  const { open } = now;
   const Mark = open ? ChevronDown : ChevronRight;
   return (
     <>
-      <div className="k-nav-parent" data-open={open || undefined} data-here={it.current || undefined}>
-        <NavLink it={open ? { ...it, current: false } : it} />
-        <button
-          type="button"
-          className="k-nav-more"
-          aria-expanded={open}
-          aria-controls={open ? subId : undefined}
-          aria-label={`${it.label}の中を${open ? "閉じる" : "開く"}`}
-          title={open ? "閉じる" : "開く"}
-          onClick={() => setMemo({ here, open: !open })}
-        >
-          <Mark size={16} aria-hidden="true" />
-        </button>
-      </div>
+      <button
+        type="button"
+        className="k-nav-item k-nav-group"
+        aria-expanded={open}
+        aria-controls={open ? boxId : undefined}
+        aria-current={it.current && !(open && marked) ? "page" : undefined}
+        title={it.label}
+        onClick={() => setNow({ here: it.current, open: !open })}
+      >
+        <NavIcon name={it.icon} />
+        <span className="k-nav-label">{it.label}</span>
+        <Mark className="k-nav-mark" size={16} aria-hidden="true" />
+      </button>
       {open ? (
-        <ul id={subId} className="k-nav-subs" aria-label={`${it.label}の中`}>
-          {subs.map((s) => (
-            <li key={s.key}>
-              <SubLink it={s} />
-            </li>
-          ))}
-        </ul>
+        <div id={boxId} className="k-nav-inside">
+          {inside(setMarked)}
+        </div>
       ) : null}
     </>
   );
 }
 
-/** まとまりの中の 1 行（絵は無い） */
-function SubLink({ it }: { it: NavItem }) {
-  const label = <span className="k-nav-label">{it.label}</span>;
-  if (it.pending)
+/** 中の 1 行 */
+export interface NavSubRow {
+  key: string;
+  label: string;
+  href: string;
+  current?: boolean;
+  /** 行き先がまだ無い（押せない形・下見だけ） */
+  pending?: boolean;
+  onPick?: () => void;
+}
+export interface NavSubsProps {
+  /** 並びの名前（読み上げ） */
+  label: string;
+  /** 行。まだ読んでいる間は null（棒を出す） */
+  rows: readonly NavSubRow[] | null;
+  /** 0 個の時の 1 行 */
+  none: { label: string; href: string };
+  /** 読めなかった時だけ渡す：押すと読み直す 1 行になる */
+  onRetry?: (() => void) | undefined;
+  onHere?: OnHere | undefined;
+}
+
+const RETRY = "読めません。もう一度読む";
+
+/** 中の行の並び：読む間は棒・読めない時は読み直す 1 行・0 個は none の 1 行 */
+export function NavSubs({ label, rows, none, onRetry, onHere }: NavSubsProps) {
+  const here = !onRetry && (rows?.some((r) => r.current) ?? false);
+  useLayoutEffect(() => {
+    onHere?.(here);
+    return () => onHere?.(false);
+  }, [onHere, here]);
+  if (onRetry)
     return (
-      <span className="k-nav-sub" role="link" aria-disabled="true" tabIndex={0} title={`${it.label}（準備中）`}>
+      <ul className="k-nav-subs" aria-label={label}>
+        <li>
+          <button type="button" className="k-nav-sub" onClick={onRetry}>
+            <span className="k-nav-label">{RETRY}</span>
+          </button>
+        </li>
+      </ul>
+    );
+  if (rows === null)
+    return (
+      <div className="k-nav-subs" role="status" aria-label="読み込んでいます…">
+        <NavSkel w="half" />
+        <NavSkel w="wide" />
+      </div>
+    );
+  const shown: readonly NavSubRow[] = rows.length > 0 ? rows : [{ key: "none", ...none }];
+  return (
+    <ul className="k-nav-subs" aria-label={label}>
+      {shown.map((r) => (
+        <li key={r.key}>
+          <SubLink r={r} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 中の 1 行（絵は無い） */
+function SubLink({ r }: { r: NavSubRow }) {
+  const label = <span className="k-nav-label">{r.label}</span>;
+  if (r.pending)
+    return (
+      <span className="k-nav-sub" role="link" aria-disabled="true" tabIndex={0} title={`${r.label}（準備中）`}>
         {label}
       </span>
     );
   return (
-    <Link className="k-nav-sub" href={routeOf(it.href)} title={it.label} aria-current={it.current ? "page" : undefined}>
+    <Link
+      className="k-nav-sub"
+      href={routeOf(r.href)}
+      title={r.label}
+      aria-current={r.current ? "page" : undefined}
+      onClick={r.onPick}
+    >
       {label}
     </Link>
   );

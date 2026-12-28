@@ -101,21 +101,19 @@ const inert = (id: string, name: string) =>
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 inert("KSC-01-013", "会社を切り替える（準備中）");
-navLink("KSC-01-014", /^タスク$/, "/tasks");
-navLink("KSC-01-015", /^台帳$/, "/records");
-row(R["KSC-01-016"], async (page) => {
+row(R["KSC-01-015"], async (page) => {
   await open(page);
   await hydrated(page);
   const inside = nav(page).getByRole("list", { name: "台帳の中", exact: true });
   await expect(inside).toHaveCount(0);
-  await nav(page).getByRole("button", { name: "台帳の中を開く", exact: true }).click();
-  const close = nav(page).getByRole("button", { name: "台帳の中を閉じる", exact: true });
-  await expect(close).toHaveAttribute("aria-expanded", "true");
+  const group = nav(page).getByRole("button", { name: "台帳", exact: true });
+  await expect(group).toHaveAttribute("aria-expanded", "false");
+  await group.click();
+  await expect(group).toHaveAttribute("aria-expanded", "true");
   await expect(inside.getByRole("link").first()).toBeVisible();
-  await close.click();
+  await group.click();
   await expect(inside).toHaveCount(0);
 });
-navLink("KSC-01-017", /^会社モデル$/, "/company-model");
 
 // ---- 外枠（上の帯） ----
 row(R["KSC-02-001"], async (page) => {

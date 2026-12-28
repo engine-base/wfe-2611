@@ -187,14 +187,14 @@ const listOk = (data: unknown[], meta: Record<string, unknown> = { next_cursor: 
   body: { data, meta },
 });
 
-test("K600-UI-001 自分に関わるもの（/tickets・幅 1440）は区画が本物になるまで今のまま：見え方のタブ 5 つ（概要・カレンダー・ガントは READY が false なら押せない形＝aria-disabled でリンクでない・true ならリンク）・今いるのは「自分に関わるもの」・数の札の組（4 つ）・絞りの札 5 つ（READY が false のとき）。F7 の新しい口を呼ばない", async ({
+test("K600-UI-001 自分に関わるもの（/tickets・幅 1440）は区画が本物になるまで今のまま：見え方のタブ 7 つ（先頭の「今日やること」は K-2037・「カンバン」は K-2050・概要・カレンダー・ガントは READY が false なら押せない形＝aria-disabled でリンクでない・true ならリンク）・今いるのは「自分に関わるもの」・数の札の組（4 つ）・絞りの札 5 つ（READY が false のとき）。F7 の新しい口を呼ばない", async ({
   page,
 }) => {
   const hits = watch(page);
   await mockList(page, { list: () => listOk(items(3)) });
   await open(page, "/tickets", 1440);
   await expect(rowsOf(page)).toHaveCount(3);
-  await expect(views(page).locator(".k-list-view")).toHaveCount(5);
+  await expect(views(page).locator(".k-list-view")).toHaveCount(7);
   for (const [name, , sec] of VIEWS) {
     const t = views(page).getByText(name, { exact: true });
     if (ready(sec)) {

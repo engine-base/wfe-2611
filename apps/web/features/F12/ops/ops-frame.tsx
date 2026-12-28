@@ -9,7 +9,15 @@
 //   印が無い（印 kaname.token が無いときも）・caps を持たない古い印ならメニューの所に棒。待つ間の本文は棒で、頁は答えの後に描く（頁の口を答えの前に呼ばない）
 import { ClipboardList, FileText, Route as RouteIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { PageLoading, Toaster } from "@/components/k";
 import { routeOf } from "@/components/k/route-of";
 import type { Crumb } from "@/components/k/shell";
@@ -69,15 +77,22 @@ export const OPS_EXTRA: readonly Omit<OpsExtraNav, "current">[] = [
 export const opsExtraOf = (path: string) => OPS_EXTRA.find((x) => under(path, x.href));
 const extraNavOf = (path: string): OpsExtraNav[] => OPS_EXTRA.map((x) => ({ ...x, current: under(path, x.href) }));
 
+/** 頁が渡した「いまの場所」と、その頁の道。道が違えば使わない（移った先に前の頁の字を残さない） */
+interface PageCrumbs {
+  path: string;
+  crumbs: Crumb[];
+}
 /** 頁が外枠の「いまの場所」を渡す口（渡さなければ左のバーの項目の名前 1 つ） */
-const CrumbsContext = createContext<((c: Crumb[] | null) => void) | null>(null);
+const CrumbsContext = createContext<((c: PageCrumbs | null) => void) | null>(null);
+/** 描く前に渡す（描いた後に渡すと、既定の字が 1 回出てから替わる・K-2038） */
 export function useOpsCrumbs(crumbs: Crumb[]): void {
   const set = useContext(CrumbsContext);
+  const path = usePathname() ?? HOME;
   const key = JSON.stringify(crumbs);
-  useEffect(() => {
-    set?.(JSON.parse(key) as Crumb[]);
+  useLayoutEffect(() => {
+    set?.({ path, crumbs: JSON.parse(key) as Crumb[] });
     return () => set?.(null);
-  }, [set, key]);
+  }, [set, path, key]);
 }
 
 const noSubscribe = () => () => {};
@@ -102,7 +117,7 @@ function Frame({ path, children }: { path: string; children: ReactNode }) {
   const router = useRouter();
   const shell = useOpsShell();
   const { session } = useSession();
-  const [crumbs, setCrumbs] = useState<Crumb[] | null>(null);
+  const [given, setGiven] = useState<PageCrumbs | null>(null);
   const kept = useSyncExternalStore(noSubscribe, keptOpsView, noView);
   const theme = useSyncExternalStore(noSubscribe, readTheme, serverTheme);
   /** ログアウト：手元の印と残した運営の印を消して運営のログインへ（頁ごと読み直すので問いの答えも捨てる） */
@@ -128,24 +143,8 @@ function Frame({ path, children }: { path: string; children: ReactNode }) {
   const operator = { name, initial: name.slice(0, 1), ...(kept ? { id: kept.member_id } : {}) };
   // 残した前回のできること（印あり・caps ありのときだけ・D-192.3）
   const keptCaps = kept?.caps;
-  if (shell.isPending)
-    return keptCaps ? (
-      <OpsShell
-        screen={screen}
-        crumbs={[{ label: here }]}
-        badges={{}}
-        operator={operator}
-        hrefs={OPS_HREFS}
-        show={opsNavShow(keptCaps)}
-        extraNav={extraNav}
-      >
-        <PageLoading />
-      </OpsShell>
-    ) : (
-      <OpsShell pending screen={screen} crumbs={[]} operator={operator} hrefs={OPS_HREFS}>
-        <PageLoading />
-      </OpsShell>
-    );
+  const waiting = shell.isPending;
+  // 待つ間も答えの後も、返す木の形は 1 つ（K-2038）。形を替えると外枠ごと作り直しになり、左のメニューと上の帯が消えて出直す。
   // 答えのできることが有ればそれで出し数の印は答えの数、無ければ残した前回のできること（数の印なし）、それも無ければ棒（D-192.1・D-192.3）
   const caps = r?.kind === "ok" ? capsOfAnswer(r.data.operator) : undefined;
   const nav = caps
@@ -156,24 +155,24 @@ function Frame({ path, children }: { path: string; children: ReactNode }) {
   // 上の帯（K-1915）：できることが分かっているときだけ探す欄を使える形に。鈴は問い合わせを見られる人だけ（数は答えの数）
   const show = caps ? opsNavShow(caps) : keptCaps ? opsNavShow(keptCaps) : undefined;
   const bell = opsBellHref(show);
-  const waiting = caps && r?.kind === "ok" ? r.counts.support : undefined;
+  const unassigned = caps && r?.kind === "ok" ? r.counts.support : undefined;
   // 人の色の id は外枠の口の operator.member_id（members.id＝/ops/team の行の id と同じ）。ログインの id は渡さない（K-1487）
   const me = r?.kind === "ok" ? (r.data.operator as { member_id?: unknown } | undefined)?.member_id : undefined;
   return (
-    <CrumbsContext.Provider value={setCrumbs}>
+    <CrumbsContext.Provider value={setGiven}>
       <OpsShell
         screen={screen}
-        crumbs={crumbs ?? [{ label: here }]}
+        crumbs={given?.path === path ? given.crumbs : waiting && !keptCaps ? [] : [{ label: here }]}
         {...nav}
         extraNav={extraNav}
         operator={{ ...operator, ...(typeof me === "string" ? { id: me } : {}) }}
         hrefs={OPS_HREFS}
         {...(show ? { onSearch: (q: string) => router.push(routeOf(opsSearchHref(q))) } : {})}
-        {...(bell ? { noticesHref: bell, ...(waiting ? { notices: waiting } : {}) } : {})}
+        {...(bell ? { noticesHref: bell, ...(unassigned ? { notices: unassigned } : {}) } : {})}
         onSignOut={leave}
         theme={theme}
       >
-        {children}
+        {waiting ? <PageLoading /> : children}
       </OpsShell>
     </CrumbsContext.Provider>
   );

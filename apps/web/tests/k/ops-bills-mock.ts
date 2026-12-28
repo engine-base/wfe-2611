@@ -1,6 +1,6 @@
 // 運営の請求の画面（/ops/billing・K-984）の試験の道具と答えの見本（K-984 が持ち込む・ブラウザの試験と画面の外の試験の両方が読む）。
 //   ops-mock.ts（K-965：運営のログインと外枠）の後ろに、請求の口の差し替えを足す（後に足した route が先に効く）。
-//   答えの形は 11_tickets/K-1005.md（listOpsInvoices の 1 行 11 欄（入金の並び payments を含む・D-156.44）・issueOpsInvoices の 4 欄と 1 行 6 欄・recordPayment は 1 行）。
+//   答えの形は 11_tickets/K-1005.md（listOpsInvoices の 1 行（入金の並び payments は D-156.44・支払い方法の 2 欄は K-2043）・issueOpsInvoices の 4 欄と 1 行 6 欄・recordPayment は 1 行）。
 //   今は 2026-11-09 10:00（日本時間）に止める（NOW・page.clock）。字・数は下絵（features/F12/ops2/ops2-sample.ts の BILL_ROWS・views-bills.tsx）
 //   と同じになる値。固定の待ちは使わない
 import type { Page, Request, Route } from "@playwright/test";
@@ -19,6 +19,9 @@ export interface BillRowA {
   difference: number;
   due_on: string;
   can_record_payment: boolean;
+  /** 払い方とカードの引き落としの進み（K-2043。無ければ請求書払い） */
+  payment_method?: "card" | "invoice";
+  card_state?: "queued" | "charging" | "paid" | "failed" | null;
   payments: { id: string; paid_on: string; amount: number; payer_name?: string; reversed: boolean }[];
 }
 function bill(
@@ -60,7 +63,11 @@ export const BILLS_A: BillRowA[] = [
   bill(2, "株式会社ハル製作所", "チーム", "2026-08", 33_000, "overdue", "2026-09-30"),
   bill(3, "合同会社ミナト企画", "チーム", "2026-10", 16_500, "unpaid", "2026-11-30"),
   bill(4, "株式会社サクラ会計", "ビジネス", "2026-10", 44_000, "paid", "2026-11-30", 44_000),
-  bill(5, "株式会社オオタ物流", "ビジネス", "2026-10", 44_000, "paid", "2026-11-30", 44_000),
+  {
+    ...bill(5, "株式会社オオタ物流", "ビジネス", "2026-10", 44_000, "paid", "2026-11-30", 44_000),
+    payment_method: "card",
+    card_state: "paid",
+  },
 ];
 /** 下絵 oq-bills-issue の下書き（10 月分・46 件・合計 ¥1,207,800） */
 export const DRAFT_A = {
@@ -88,7 +95,7 @@ export const paidOf = (r: BillRowA, amount: number): BillRowA => ({
 });
 
 type Reply = { status: number; body: unknown } | "abort";
-export type BillsKey = "list" | "issue" | "pay";
+export type BillsKey = "list" | "issue" | "pay" | "charge";
 export interface BillsMock {
   calls: string[];
   /** 一覧の口に来た問い合わせの値（並びのまま） */
@@ -98,6 +105,7 @@ export interface BillsMock {
 }
 const ROUTES: readonly [BillsKey, string, RegExp][] = [
   ["issue", "POST", /^\/api\/v1\/ops\/invoices\/issue$/],
+  ["charge", "POST", /^\/api\/v1\/ops\/invoices\/card-charges$/],
   ["pay", "POST", /^\/api\/v1\/ops\/invoices\/[^/]+\/payments$/],
   ["list", "GET", /^\/api\/v1\/ops\/invoices$/],
 ];
@@ -111,6 +119,7 @@ export async function mockBills(page: Page): Promise<BillsMock> {
     on: {
       list: () => ({ status: 200, body: { data: BILLS_A } }),
       issue: () => ({ status: 201, body: { data: DRAFT_A } }),
+      charge: () => ({ status: 200, body: { data: { started: 0, failed: 0, left: 0 } } }),
       pay: () => ({ status: 501, body: { code: "NOT_IMPLEMENTED" } }),
     },
   };

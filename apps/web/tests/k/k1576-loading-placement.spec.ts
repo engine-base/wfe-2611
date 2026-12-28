@@ -58,7 +58,7 @@ const WORK: readonly string[] = [
   `/tickets/${ID}/repeat`,
   "/records",
   `/records/${ID}`,
-  "/tasks",
+  "/tickets?view=today",
   "/company-model",
   "/workspace/ai",
   "/workspace/ticket-settings",
@@ -75,7 +75,11 @@ const EXEMPT: Readonly<Record<string, string>> = {
   "/ai/thread": "会話の画面：左の並びと打つ欄を先に出す（棒の箱を持たない・/ai/talk と同じ入れ物・K-2015）",
   "/workspace/members/groups":
     "メンバーの頁へ置き換えで送る入口（自分の読み込み中の箱を持たない・着いた先 /members を測る・K-2013）",
-  "/today": "タスクの頁へ送る入口（自分の読み込み中の箱を持たない・着いた先 /tasks を測る・K-2017）",
+  "/today":
+    "チケットの「今日やること」へ送る入口（自分の読み込み中の箱を持たない・着いた先 /tickets?view=today を測る・K-2037）",
+  "/tasks":
+    "チケットの「今日やること」へ送る入口（自分の読み込み中の箱を持たない・着いた先 /tickets?view=today を測る・K-2037）",
+  "/billing-setup": "外枠の無い頁（下見 v2-billing-setup と同じ。読み込み中は頁全体の棒・K-2043）",
   "/ai/chat": "はじめの設定の会話の画面（段の門が先に行き先を決める）",
 };
 const OPS: readonly string[] = [

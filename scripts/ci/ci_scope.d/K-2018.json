@@ -48,7 +48,7 @@
     "apps/web/features/V2/ledger-def/sample.ts",
     "apps/web/app/(work)/settings/ledgers/use-ledger-defs.ts",
     "apps/web/app/(work)/settings/ledgers/screen.tsx",
-    "apps/web/app/(work)/settings/ledgers/page.tsx",
+    "apps/web/app/(work)/(ledger)/settings/ledgers/page.tsx",
     "apps/web/tests/k/k2018-ledger-def-mock.ts"
    ],
    "tests": [

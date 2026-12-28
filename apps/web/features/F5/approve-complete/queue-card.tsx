@@ -10,6 +10,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Button, useNotify } from "@/components/k";
+import { staleAttrs } from "@/components/k/stale";
 import { DeclineFlow } from "@/features/F8/handover/decline-dialog";
 import { formatMoment, targetOfRow, useAnswerCall } from "@/features/F8/handover/answer";
 import * as F8 from "@/features/F8/handover/detail-slots";
@@ -267,7 +268,20 @@ function useNarrow(): boolean {
 }
 
 /** 承認待ちのスマホの全部のカード。rows は表と同じ並び（期限の順）。区切りの見出しは出さない。幅 768 以上では描かない */
-export function QueueCards({ rows, total, acts }: { rows: QueueRow[]; total: number; acts: RowActs }): ReactNode {
+export function QueueCards({
+  rows,
+  total,
+  acts,
+  stale = false,
+  empty,
+}: {
+  rows: QueueRow[];
+  total: number;
+  acts: RowActs;
+  /** 新しい答えを待つ間・札で絞って 0 件（queue-table.tsx と同じ・K-2046） */
+  stale?: boolean;
+  empty?: ReactNode;
+}): ReactNode {
   const narrow = useNarrow();
   if (!narrow) return null;
   return (
@@ -283,15 +297,19 @@ export function QueueCards({ rows, total, acts }: { rows: QueueRow[]; total: num
           </>
         }
       />
-      <LayoutContext.Provider value="card">
-        <ul className="k-hnd-mcards">
-          {rows.map((r) => (
-            <F8.QueueRowSlot key={r.id} row={r} acts={acts}>
-              <RowCard row={r} acts={acts} />
-            </F8.QueueRowSlot>
-          ))}
-        </ul>
-      </LayoutContext.Provider>
+      {empty ? (
+        <div {...staleAttrs(stale)}>{empty}</div>
+      ) : (
+        <LayoutContext.Provider value="card">
+          <ul className="k-hnd-mcards" {...staleAttrs(stale)}>
+            {rows.map((r) => (
+              <F8.QueueRowSlot key={r.id} row={r} acts={acts}>
+                <RowCard row={r} acts={acts} />
+              </F8.QueueRowSlot>
+            ))}
+          </ul>
+        </LayoutContext.Provider>
+      )}
     </section>
   );
 }

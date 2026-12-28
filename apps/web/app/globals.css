@@ -4,6 +4,7 @@
 @import "../components/k/k.css";
 @import "../components/k/check-table.css";
 @import "../components/k/page.css";
+@import "../components/k/touch.css";
 @import "../components/k/fixed.css";
 @import "../components/k/shell.css";
 
@@ -14,6 +15,10 @@ html {
   font-size: 15px;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
+}
+/* 横向きのスマホの切り欠きに中身が隠れない（layout.tsx の viewportFit と組・K-2039）。切り欠きの無い端末では 0 */
+body {
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
 }
 /* hidden は必ず効かせる（モックで .norole{display:grid} が hidden を上書きした事故） */
 [hidden] {

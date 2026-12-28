@@ -146,7 +146,7 @@ export interface User {
   userId: string;
   memberId: string;
   tenantId: string;
-  /** 2 段階を付けたときだけ：TOTP の鍵（base32）とバックアップコード 10 個 */
+  /** 2 段階を付けたときだけ：TOTP の鍵（base32）とリカバリーコード 10 個 */
   secret?: string;
   backupCodes?: string[];
 }

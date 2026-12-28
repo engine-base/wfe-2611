@@ -5,6 +5,8 @@
 //   言う口の断りは書く欄の上に出し、書いた字は欄に残す。「見たもの」の 1 行は出さない（D-153.34・toEntries が took を読まない）
 //   K-767 が足す 1 か所：作る画面の会話をこのチケットへ移せなかったとき（道 ?ai=1&adopt=failed）、区画の中の知らせの先頭に 1 行（AdoptFailedNote）
 import { useQueryClient } from "@tanstack/react-query";
+import type { Route } from "next";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
 import { Callout, ErrorState, errorText } from "@/components/k";
@@ -14,7 +16,8 @@ import { AiPanel, type PanelState } from "./ticket-talk";
 import type { ComposerMode } from "./talk";
 import { openTalkStream } from "./talk-stream";
 import { jstDay, stopNotice, toEntries } from "./talk-words";
-import { useCloneMe } from "./use-clone";
+import { keepWords, quotaHref, takeWords } from "./quota-stop";
+import { pcMissing, useCloneMe } from "./use-clone";
 import { TalkError, useStop } from "./use-talk";
 import { ticketSessionKey, useTicketSession, useTicketSay } from "./use-ticket-talk";
 import { ADOPT_FAILED } from "./draft-words";
@@ -138,12 +141,19 @@ export interface TicketTalkPanelProps {
 
 export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps): ReactNode {
   const qc = useQueryClient();
+  const router = useRouter();
   const [poll, setPoll] = useState(false);
   const s = useTicketSession(ticketId, true, poll);
   const clone = useCloneMe();
   const say = useTicketSay(ticketId);
   const stop = useStop();
   const [text, setText] = useState("");
+  // 運営の AI の枠切れで移る前に残した字を、戻って来た時に 1 回だけ欄へ戻す（K-2042）
+  const keptAt = `ticket.${ticketId}`;
+  useEffect(() => {
+    const kept = takeWords(keptAt);
+    if (kept) setText((cur) => cur || kept);
+  }, [keptAt]);
   useAsked(ticketId, setText);
   const [notice, setNotice] = useState<Notice | null>(null);
   const reread = useCallback(() => {
@@ -160,7 +170,7 @@ export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps):
   useComposerFocus(s.isSuccess || s.isError);
 
   const pc = clone.data?.pc;
-  const noPc = pc?.state === "none";
+  const noPc = pcMissing(pc);
   const stopped = view ? stopNotice(view.stopped, pc) : null;
   const work = view?.work ?? null;
 
@@ -174,6 +184,12 @@ export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps):
     if (r === null) return;
     if (!r.ok) {
       asked.current = false;
+      const moveTo = quotaHref(r.err);
+      if (moveTo) {
+        keepWords(keptAt, text);
+        router.push(moveTo as Route);
+        return;
+      }
       setNotice(sayNoticeOf(r.err));
       return;
     }

@@ -18,6 +18,7 @@ import { catalogText, editedOf, passedText, type DraftNow } from "./draft-words"
 import { itemsOf, type ProposalInput } from "./proposal-apply";
 import type { ComposerMode, Entry } from "./talk";
 import { pageHidden } from "./page-visible";
+import { keepWords, quotaHref, takeWords } from "./quota-stop";
 import { openTalkStream } from "./talk-stream";
 import { POLL_MS } from "./use-talk";
 import { jstDay, toEntries, type MessageView as TalkMessage, type WorkView } from "./talk-words";
@@ -123,7 +124,16 @@ function entriesOf(v: ConversationView | null): Entry[] {
   return out;
 }
 
-export function useDraftTalk({ noPc = false }: { noPc?: boolean } = {}): DraftTalk {
+/** 運営の AI の枠切れで移る前に、書いた字を残す所の名前（K-2042） */
+const KEPT_AT = "create";
+
+export interface DraftTalkOptions {
+  noPc?: boolean;
+  /** 運営の AI の枠切れ：使う AI を選ぶ画面へ移る（作る面が欄の書きかけを下書きに残してから移す）。書いた字はここで残してある */
+  onQuota?: (href: string) => void;
+}
+
+export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): DraftTalk {
   const [convId, setConvId] = useState<string | null>(null);
   const [view, setView] = useState<ConversationView | null>(null);
   const [text, setText] = useState("");
@@ -136,6 +146,12 @@ export function useDraftTalk({ noPc = false }: { noPc?: boolean } = {}): DraftTa
   /** 最後に読んだ会話（流れが「答えを受けている最中か」を今の値で見る・K-1671） */
   const viewRef = useRef<ConversationView | null>(null);
   const prev = useRef<DraftNow | null>(null);
+  const quota = useRef(onQuota);
+  quota.current = onQuota;
+  useEffect(() => {
+    const kept = takeWords(KEPT_AT);
+    if (kept) setText((cur) => cur || kept);
+  }, []);
 
   const read = useCallback(async (id: string) => {
     const r = await call("getConversation", { params: { id }, screenId: SCREEN }).catch(() => null);
@@ -192,7 +208,13 @@ export function useDraftTalk({ noPc = false }: { noPc?: boolean } = {}): DraftTa
           body: { text: words, draft: { ...now }, edited: editedOf(prev.current, now) },
           screenId: SCREEN,
         });
-        if (!r.ok) return setBlock(blockOf(r));
+        if (!r.ok) {
+          const moveTo = quota.current ? quotaHref(r) : null;
+          if (!moveTo) return setBlock(blockOf(r));
+          keepWords(KEPT_AT, words);
+          setText(words); // 話しかける例を押した時も、書いた字として欄に残す
+          return quota.current?.(moveTo);
+        }
         prev.current = now;
         setStarted(true);
         setText("");
@@ -289,7 +311,8 @@ export function setHowAi(on: boolean): void {
   const u = new URL(window.location.href);
   if (on) u.searchParams.set("how", "ai");
   else u.searchParams.delete("how");
-  window.history.replaceState(window.history.state, "", u);
+  // Next が道を持つ印（__NA）は外して渡す：印つきの replaceState は Next が道の記録を直さず、後の描き直しで how が消える
+  window.history.replaceState({ ...window.history.state, __NA: undefined, _N: undefined }, "", u);
   window.dispatchEvent(new Event(HOW_EVENT));
 }
 

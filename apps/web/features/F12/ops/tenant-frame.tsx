@@ -4,7 +4,7 @@
 //   渡さない呼び方（モック）は今の見た目のまま
 //   K-971：頭の値（view）・タブの字（tabs）・タブを押したとき（onTab）・右の情報の行（info）を任意の props で受ける
 import type { ReactNode } from "react";
-import { Band, Button, Menu, MenuItem, MenuPopup, MenuTrigger, Tabs } from "@/components/k";
+import { Band, Button, LoadingBody, Menu, MenuItem, MenuPopup, MenuTrigger, SkelBar, Tabs } from "@/components/k";
 import { Card, Facts, StatusBadge } from "./ops-parts";
 import { WS_INFO } from "./ops-sample";
 import type { FrameView } from "./ws-tenant-shape";
@@ -47,8 +47,10 @@ export interface TenantFrameProps {
   onTab?: (tab: TenantTab) => void;
   /** 右の「ワークスペースの情報」の行。渡さなければ下絵の見本 */
   info?: readonly (readonly [string, string])[];
+  /** 1 社の答えを待つ間（タブと右の情報の箱は出したまま、字の所と中身を棒にする・K-2038） */
+  loading?: boolean;
   /** 開いたタブの中身。ほかのタブの中身は描かない */
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 const TABS: readonly { value: TenantTab; label: string }[] = [
@@ -72,7 +74,27 @@ const SAMPLE_VIEW: FrameView = {
 };
 const TAB_VALUES: readonly string[] = TABS.map((t) => t.value);
 
-export function WsInfoCard({ rows = WS_INFO }: { rows?: readonly (readonly [string, string])[] }) {
+/** 答えを待つ間の「ワークスペースの情報」：行の名前は同じ・値の所だけ棒 */
+const INFO_WAIT = ["名前", "管理者", "プラン", "状態"].map((k) => [k, <SkelBar key={k} w="half" />] as const);
+/** 答えを待つ間のタブの字（数はまだ無い） */
+const TABS_WAIT: Record<TenantTab, string> = {
+  status: "いまの状態",
+  members: "メンバー",
+  billing: "プランと請求",
+  inquiries: "問い合わせ",
+  log: "記録",
+};
+const ACTS_WAIT: TenantActs = {
+  onNotice: () => undefined,
+  onPeek: () => undefined,
+  onStop: () => undefined,
+  onResume: () => undefined,
+  canNotice: false,
+  canPeek: false,
+  canStop: false,
+};
+
+export function WsInfoCard({ rows = WS_INFO }: { rows?: readonly (readonly [string, ReactNode])[] }) {
   return (
     <Card title="ワークスペースの情報">
       <Facts rows={rows} />
@@ -103,16 +125,20 @@ function HeadButton({ can, onClick, children }: { can: boolean; onClick: () => v
 export function TenantFrame({
   tab,
   stopped = false,
-  acts,
+  acts: givenActs,
   stopBand,
   notice,
   resuming = false,
   view = SAMPLE_VIEW,
-  tabs,
+  tabs: givenTabs,
   onTab,
-  info,
+  info: givenInfo,
+  loading = false,
   children,
 }: TenantFrameProps) {
+  const acts = loading ? ACTS_WAIT : givenActs;
+  const tabs = loading ? TABS_WAIT : givenTabs;
+  const info = loading ? INFO_WAIT : givenInfo;
   const band = stopBand ?? (stopped ? SAMPLE_STOP : null);
   const isStopped = band !== null;
   const canStop = acts?.canStop ?? true;
@@ -125,15 +151,15 @@ export function TenantFrame({
     <section className="k-root k-page" aria-labelledby="op-ws-title">
       <header className="k-page-head">
         <span className="k-op-ws-mark" aria-hidden="true">
-          {view.mark}
+          {loading ? "" : view.mark}
         </span>
-        <h1 id="op-ws-title">{view.name}</h1>
-        {band ? (
+        <h1 id="op-ws-title">{loading ? <SkelBar w="short" /> : view.name}</h1>
+        {loading ? null : band ? (
           <StatusBadge tone="danger">止めている（{band.since}〜）</StatusBadge>
         ) : (
           <StatusBadge tone={view.tone}>{view.status}</StatusBadge>
         )}
-        <p className="k-page-sub">{view.sub}</p>
+        <p className="k-page-sub">{loading ? <SkelBar w="chip" /> : view.sub}</p>
         <div className="k-page-acts">
           <HeadButton can={acts?.canNotice ?? true} onClick={() => acts?.onNotice()}>
             お知らせを送る
@@ -182,7 +208,7 @@ export function TenantFrame({
               items={TABS.map((t) => ({
                 ...t,
                 label: tabs?.[t.value] ?? t.label,
-                panel: t.value === tab ? children : null,
+                panel: t.value !== tab ? null : loading ? <LoadingBody shape="list" /> : children,
               }))}
               {...(onTab ? { onValueChange: (v: string) => TAB_VALUES.includes(v) && onTab(v as TenantTab) } : {})}
             />

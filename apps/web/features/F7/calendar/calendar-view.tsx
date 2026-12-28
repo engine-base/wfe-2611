@@ -177,7 +177,9 @@ export function CalendarView({ scopeId, onOpen, waiting }: CalendarViewProps) {
   if (data.month.state === "error") {
     return framed(<ErrorState code={data.month.code} acts={[data.reloadMonth]} />);
   }
-  if (data.month.state === "loading" || (!gridShown && monthRows.length === 0 && data.none.state === "loading")) {
+  // 初めて開いた時だけ棒の箱。一度格子を出した後に月を替えた時は、道具の帯・右の列を残して替えた月の空の格子を薄く出す（K-2046）
+  const loading = data.month.state === "loading";
+  if (!gridShown && (loading || (monthRows.length === 0 && data.none.state === "loading"))) {
     return framed(<CalendarGrid {...tools} cells={[]} content={<LoadingBody shape="table" place="box" />} />);
   }
   if (!gridShown && !narrowed && monthRows.length === 0 && data.none.state === "ok" && noneRows.length === 0) {
@@ -190,13 +192,14 @@ export function CalendarView({ scopeId, onOpen, waiting }: CalendarViewProps) {
     year: month.year,
     month: month.month,
     today: dateOf(today),
-    ...byDayOf(monthRows, data.month.counts, month),
+    ...byDayOf(monthRows, data.month.state === "ok" ? data.month.counts : {}, month),
   }).map((c) => (day && ymdOfKey(c.key) === day ? { ...c, selected: true } : c));
 
   return framed(
     <CalendarGrid
       {...tools}
       cells={cells}
+      stale={loading || data.monthStale}
       onOpenDay={(c) => openDay(ymdOfKey(c.key))}
       onDragItem={onDragItem}
       onDropOn={onDropOn}
@@ -204,6 +207,8 @@ export function CalendarView({ scopeId, onOpen, waiting }: CalendarViewProps) {
         <NoDateTray
           variant="calendar"
           items={noneRows.map((r) => ({ number: r.number, title: r.title }))}
+          loading={data.none.state === "loading"}
+          stale={data.noneStale}
           more={data.none.state === "ok" && data.none.more}
           onMore={
             data.none.state === "ok" && (data.none.more || data.none.moreError)

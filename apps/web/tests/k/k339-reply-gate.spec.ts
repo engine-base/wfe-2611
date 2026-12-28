@@ -65,7 +65,7 @@ async function mockHeld(page: Page, gate: ReplyGate): Promise<{ confirms: unknow
   return seen;
 }
 
-test("K339-UI-001 確かめの答えを門で止めている間は答えを待つ形のまま（確かめるは busy・バックアップコードの小窓は出ない）で、その間に 6 けた目を打ち替えて 6 つそろえ直しても確かめは 2 回目を送らず、門を開けると小窓が 1 つ出る", async ({
+test("K339-UI-001 確かめの答えを門で止めている間は答えを待つ形のまま（確かめるは busy・リカバリーコードの小窓は出ない）で、その間に 6 けた目を打ち替えて 6 つそろえ直しても確かめは 2 回目を送らず、門を開けると小窓が 1 つ出る", async ({
   page,
 }) => {
   const gate = replyGate();
@@ -93,7 +93,7 @@ test("K339-UI-001 確かめの答えを門で止めている間は答えを待�
   await expect(page.getByLabel("確認のコード 6 けた目")).toHaveValue("7");
   // 門を閉じている間：答えを待つ形のまま
   await expect(totp.getByRole("button", { name: "確かめる" })).toHaveAttribute("aria-busy", "true");
-  const backup = page.getByRole("dialog", { name: "バックアップコード" });
+  const backup = page.getByRole("dialog", { name: "リカバリーコード" });
   await expect(backup).toHaveCount(0);
   await expect.poll(() => seen.confirms).toEqual([{ code: "123456" }]);
   gate.open();

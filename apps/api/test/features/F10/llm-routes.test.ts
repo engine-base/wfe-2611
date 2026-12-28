@@ -12,7 +12,7 @@
 // 試験が決める中の形:
 //   動かす道と提供者は台帳の表 llm_route_kinds・llm_providers の行（行を足せば答えに出る）
 //   DB の関数 app.llm_routes_read()・app.llm_routes_save(text, text)・app.llm_overage_ack()・列 llm_routes.overage_ack_period
-//   使用量の行の鍵（運営の葉 K-2025 と同じ）：会社の量＝llm.managed・会社のキー＝llm.byok.<提供者>。提供者ごとの行 llm.managed.<提供者> と費用の行は足さない。
+//   使用量の行の鍵（運営の葉 K-2025 と同じ）：会社の量＝llm.managed.<提供者>.tokens の和・会社のキー＝llm.byok.<提供者>。提供者の付かない行 llm.managed と費用の行は足さない（K-2051）。
 //   上限：K-2025 の関数 app.llm_limit_for（プランの値 plans.limits の llm_monthly_man と個別の表 ops_llm_limits・万）× 10000。usage_meters.limit_value は読まない
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { setupMe, type MeWorld } from "./me.harness.js";
@@ -69,7 +69,7 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     });
     expect(routeOf(d, "managed")).toMatchObject({
       label: "運営マネージド",
-      note: "運営のキーで動きます。プランの上限まで含み、超えた分は同じ請求書に従量で乗ります。",
+      note: "運営のキーで動きます。プランの上限まで使えます。上限に届くと止まります。",
       selectable: false,
       reason: "not_allowed",
       needs_allow: true,
@@ -112,16 +112,16 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     expect(await k.keyRows(w.tenantId)).toHaveLength(0);
   });
 
-  it("K2024-API-002 今月の使用量と上限：会社の量は llm.managed の和・上限はプランの値（万）× 10000・会社の API キーは行の在る提供者だけ・先月と消した行と別の会社と提供者ごとの行と費用の行と知らない鍵と limit_value は出ない。個別の上限が在ればその値", async () => {
+  it("K2024-API-002 今月の使用量と上限：会社の量は llm.managed.<提供者>.tokens の和・上限はプランの値（万）× 10000・会社の API キーは行の在る提供者だけ・先月と消した行と別の会社と提供者の付かない行と費用の行と知らない鍵と limit_value は出ない。個別の上限が在ればその値", async () => {
     w = await fresh();
     await k.planLimit(w.tenantId, 100);
-    await k.meter(w.tenantId, "llm.managed", 62 * MAN, { limit: 5 * MAN });
-    await k.meter(w.tenantId, "llm.managed", 3 * MAN);
+    await k.meter(w.tenantId, "llm.managed.anthropic.tokens", 62 * MAN, { limit: 5 * MAN });
+    await k.meter(w.tenantId, "llm.managed.openai.tokens", 3 * MAN);
     await k.meter(w.tenantId, "llm.byok.anthropic", 18 * MAN);
     // 読まない行
-    await k.meter(w.tenantId, "llm.managed", 900 * MAN, { period: monthStart(-1) });
-    await k.meter(w.tenantId, "llm.managed", 700 * MAN, { deleted: true });
-    await k.meter(w.tenantId, "llm.managed.anthropic", 40 * MAN);
+    await k.meter(w.tenantId, "llm.managed.anthropic.tokens", 900 * MAN, { period: monthStart(-1) });
+    await k.meter(w.tenantId, "llm.managed.anthropic.tokens", 700 * MAN, { deleted: true });
+    await k.meter(w.tenantId, "llm.managed", 40 * MAN);
     await k.meter(w.tenantId, "llm.managed.anthropic.cost_yen", 5_400);
     await k.meter(w.tenantId, "llm.byok.openai", 33 * MAN, { deleted: true });
     await k.meter(w.tenantId, "llm.byok.unknown_provider", 9 * MAN);
@@ -129,7 +129,7 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     await k.meter(w.tenantId, "runs", 777_777);
     await k.meter(w.tenantId, "llm.byok.anthropic", null);
     await k.planLimit(w.other.tenantId, 60);
-    await k.meter(w.other.tenantId, "llm.managed", 55 * MAN);
+    await k.meter(w.other.tenantId, "llm.managed.anthropic.tokens", 55 * MAN);
     await k.meter(w.other.tenantId, "llm.byok.google", 7 * MAN);
 
     const d = await k.dataOf(await k.read(w.admin));
@@ -152,7 +152,7 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
   it("K2024-API-003 月の変わり目（日本時間）：先月の行だけの会社は量 0 で上限はプランの値のまま。先月に片づけた印は今月に効かない", async () => {
     w = await fresh();
     await k.planLimit(w.tenantId, 100);
-    await k.meter(w.tenantId, "llm.managed", 100 * MAN, { period: monthStart(-1) });
+    await k.meter(w.tenantId, "llm.managed.anthropic.tokens", 100 * MAN, { period: monthStart(-1) });
     await h.f.admin.query("insert into llm_routes (tenant_id, overage_ack_period) values ($1, $2::date)", [
       w.tenantId,
       monthStart(-1),
@@ -162,7 +162,7 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     expect(d.usage.managed).toEqual({ tokens: 0, limit: 100 * MAN });
     expect(d.overage_acknowledged).toBe(false);
     // 今月の分が届けば、先月の印が在っても片づけ前
-    await k.meter(w.tenantId, "llm.managed", 100 * MAN);
+    await k.meter(w.tenantId, "llm.managed.anthropic.tokens", 100 * MAN);
     expect((await k.dataOf(await k.read(w.admin))).overage_acknowledged).toBe(false);
   });
 
@@ -235,7 +235,7 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
   it("K2024-API-007 見られる人：マネージャー・メンバー・閲覧のみ・止めた人は 6 口とも 403（data なし）・ログインなしは 401・2 人目の管理者は 200・別の会社の管理者にはこちらの値が出ない", async () => {
     w = await fresh();
     await k.planLimit(w.tenantId, 100);
-    await k.meter(w.tenantId, "llm.managed", 100 * MAN);
+    await k.meter(w.tenantId, "llm.managed.anthropic.tokens", 100 * MAN);
     const mgr = await h.make(w, "sato", "佐藤 花子", { role: "manager" });
     const viewer = await h.make(w, "yamaguchi", "山口 健", { role: "viewer" });
     const all = (p: typeof w.admin, anon = false) => [
@@ -353,7 +353,7 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     // 上限の無いプラン
     const w0 = await fresh();
     await k.planLimit(w0.tenantId, null);
-    await k.meter(w0.tenantId, "llm.managed", 500 * MAN, { limit: 1 * MAN });
+    await k.meter(w0.tenantId, "llm.managed.anthropic.tokens", 500 * MAN, { limit: 1 * MAN });
     const noLimit = await k.ack(w0.admin);
     expect(noLimit.status).toBe(409);
     expect((await h.json(noLimit))["code"]).toBe("E-LLM-006");
@@ -362,14 +362,14 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     // 届いていない（62 万／100 万）
     w = await fresh();
     await k.planLimit(w.tenantId, 100);
-    await k.meter(w.tenantId, "llm.managed", 62 * MAN);
+    await k.meter(w.tenantId, "llm.managed.anthropic.tokens", 62 * MAN);
     const under = await k.ack(w.admin);
     expect(under.status).toBe(409);
     expect((await h.json(under))["code"]).toBe("E-LLM-006");
     expect(await k.liveRows(w.tenantId)).toHaveLength(0);
     expect(await h.audits(w.tenantId, "llm_routes.overage_ack")).toBe(0);
     // ちょうど届いた（100 万／100 万）
-    await k.meter(w.tenantId, "llm.managed", 38 * MAN);
+    await k.meter(w.tenantId, "llm.managed.anthropic.tokens", 38 * MAN);
     expect((await k.dataOf(await k.read(w.admin))).overage_acknowledged).toBe(false);
     const done = await k.ack(w.admin);
     expect(done.status, await done.clone().text()).toBe(200);
@@ -397,11 +397,11 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     // 超えた会社（120 万／100 万）→ 200。その後、運営が上限を 150 万に上げた直後は届いていない形に戻る
     const w2 = await fresh();
     await k.planLimit(w2.tenantId, 100);
-    await k.meter(w2.tenantId, "llm.managed", 120 * MAN);
+    await k.meter(w2.tenantId, "llm.managed.anthropic.tokens", 120 * MAN);
     expect((await k.ack(w2.admin)).status).toBe(200);
     const w3 = await fresh();
     await k.planLimit(w3.tenantId, 100);
-    await k.meter(w3.tenantId, "llm.managed", 120 * MAN);
+    await k.meter(w3.tenantId, "llm.managed.anthropic.tokens", 120 * MAN);
     await k.customLimit(w3.tenantId, 150);
     const raised = await k.ack(w3.admin);
     expect(raised.status).toBe(409);
@@ -434,7 +434,7 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     expect(await k.liveRows(w.tenantId)).toHaveLength(0);
     expect((await k.dataOf(await k.read(w.admin))).default_route).toBe("bridge");
 
-    await k.meter(w.tenantId, "llm.managed", 100 * MAN);
+    await k.meter(w.tenantId, "llm.managed.anthropic.tokens", 100 * MAN);
     await h.breakOn(
       "audit_events",
       w.tenantId,
@@ -502,9 +502,10 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     ).toBe(0);
 
     // キーの表：会社の人の文脈からは読めず書けない
-    await h.f.admin.query("insert into llm_keys (tenant_id, provider_key, vault_ref) values ($1, 'anthropic', 'sec_seed')", [
-      w.tenantId,
-    ]);
+    await h.f.admin.query(
+      "insert into llm_keys (tenant_id, provider_key, vault_ref) values ($1, 'anthropic', 'sec_seed')",
+      [w.tenantId],
+    );
     expect(await k.sqlState(k.fn(w.admin, "select vault_ref from llm_keys where tenant_id = $1", [w.tenantId]))).toBe(
       "42501",
     );
@@ -517,14 +518,16 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
     ).toBe("42501");
     // 台帳：読めるが書けない。確かめ先の列は読めない
     expect(await k.sqlState(k.fn(w.admin, "select key, label from llm_route_kinds"))).toBe("");
-    expect(await k.sqlState(k.fn(w.admin, "update llm_route_kinds set label = 'x' where key = 'bridge'"))).toBe("42501");
+    expect(await k.sqlState(k.fn(w.admin, "update llm_route_kinds set label = 'x' where key = 'bridge'"))).toBe(
+      "42501",
+    );
     expect(await k.sqlState(k.fn(w.admin, "select key, label from llm_providers"))).toBe("");
     expect(await k.sqlState(k.fn(w.admin, "select verify_url from llm_providers"))).toBe("42501");
     expect(await k.sqlState(k.fn(w.admin, "update llm_providers set label = 'x' where key = 'openai'"))).toBe("42501");
     // 実行の側の関数（無効にする）と運営の葉の関数（上限）は、会社の人の文脈から呼べない
-    expect(
-      await k.sqlState(k.fn(w.admin, "select app.llm_key_mark_invalid($1, $2)", [w.tenantId, "anthropic"])),
-    ).toBe("42501");
+    expect(await k.sqlState(k.fn(w.admin, "select app.llm_key_mark_invalid($1, $2)", [w.tenantId, "anthropic"]))).toBe(
+      "42501",
+    );
     expect(await k.sqlState(k.fn(w.admin, "select app.llm_limit_for($1)", [w.tenantId]))).toBe("42501");
     expect((await k.keyRows(w.tenantId))[0]!.state).toBe("valid");
 
@@ -535,7 +538,9 @@ describe("K-2024 AI の動かし方（getLlmRoutes・updateLlmRoutes・ackLlmOve
       ),
     ).toBe("23503");
     expect(
-      await k.sqlState(h.f.admin.query("update llm_routes set offline_kind_id = 'nope' where tenant_id = $1", [w.tenantId])),
+      await k.sqlState(
+        h.f.admin.query("update llm_routes set offline_kind_id = 'nope' where tenant_id = $1", [w.tenantId]),
+      ),
     ).toBe("23503");
     expect(await k.sqlState(h.f.admin.query("insert into llm_routes (tenant_id) values ($1)", [w.tenantId]))).toBe(
       "23505",

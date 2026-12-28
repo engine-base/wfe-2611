@@ -8,9 +8,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
+import { OpsLoading } from "@/features/F12/ops/ops-parts";
 import { FromTo, PlanEditExtra } from "@/features/V2/ops-plans/views";
 import { CATALOG } from "@kaname/errors/catalog";
-import { PageLoading } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import type { CallErr } from "@/lib/api/call";
 import { StepUp } from "@/features/F1/security/step-up";
@@ -69,7 +69,7 @@ import {
   type Read,
 } from "./use-ops-plans";
 import { PlanShapeCell, PlanShapeDialog } from "./views-plan-shape";
-import { PlanEditPage, PlanReviewPage, type ImpactData, type PlanEditForm } from "./views-plans";
+import { PlanEditPage, PlanReviewPage, PlansChips, type ImpactData, type PlanEditForm } from "./views-plans";
 
 const STEP_UP_REASON = "値段を決める前に、本人か確かめます"; // （仮）
 const DECIDED = "決めました"; // （仮）
@@ -537,8 +537,16 @@ export function PlanProposalScreen({ id, plan: planKey }: { id: string | null; p
   // 外枠のいまの場所（プラン › 題）：題は今の読みの答えから決める。待つ間・読めない・案が無い間は「プラン」だけ
   usePlanCrumbs(crumbTitleOf(waiting, id, planKey, plans.data, proposals.data));
   if (reads.some((r) => r?.kind === "login")) return null;
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if (waiting) return <PageLoading />;
+  // 答えを待つ間：頁の枠は出したまま、中身の所だけを棒にする（K-1576・K-2038）。プランの札は、決める頁（直せない案）にだけ在る
+  if (waiting) {
+    const known = proposals.data?.kind === "ok" ? proposals.data.data.find((x) => x.id === id) : undefined;
+    const chips = id !== null && known?.can_edit !== true;
+    return (
+      <OpsLoading
+        {...(chips ? { tools: <PlansChips on="proposal" hrefs={plansHrefs(id).chips ?? {}} count={null} /> } : {})}
+      />
+    );
+  }
   const title = "プラン";
   const fallback = (res: Read<unknown> | undefined, retry: () => void): ReactNode =>
     res?.kind === "forbidden" ? (

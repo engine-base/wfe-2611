@@ -4,6 +4,7 @@
 //   スマホ（767 以下）では会話の一覧だけの画面（いちばん新しい会話に選んだ印・?c は付けない）。会話が 1 つも無いときと ?new=1 はスマホでも会話の画面。
 //   流れ（talk-stream.ts）は開いている会話ごとに 1 本。流れが使えない間は、作業中の間だけ 5 秒ごとに見に行く（use-talk.ts の useConv）。
 //   PC がまだ・閉じて止まった・言う口の断りは書く欄の上に出す。書いた字は断られても欄に残す
+//   運営の AI の枠切れ（E-LIM-004・K-2042）は、書いた字を残してから、使う AI を選ぶ画面へ移す（quota-stop.ts・送った時の 1 回だけ）
 import { useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,7 +13,7 @@ import { CATALOG } from "@kaname/errors/catalog";
 import { Callout, errorText } from "@/components/k";
 import type { CallErr } from "@/lib/api/call";
 import { PcNone, RoomFailed, RoomLoading } from "./overview";
-import { RoomFrame, type RoomFrameProps } from "./room-frame";
+import { useMobileChat } from "./room-pages";
 import { roomName } from "./room-words";
 import { TalkBody, TalkNotice, type ComposerMode, type ConvItem, type Entry } from "./talk";
 import { talkBox } from "./flow-box";
@@ -27,7 +28,8 @@ import {
   type MessageView,
 } from "./talk-words";
 import { useAiChoice } from "./use-ai-choice";
-import { useCloneMe } from "./use-clone";
+import { keepWords, quotaHref, takeWords } from "./quota-stop";
+import { pcMissing, useCloneMe } from "./use-clone";
 import {
   CONVS_KEY,
   TALK_KEY,
@@ -62,7 +64,6 @@ export interface TalkShape {
 export interface TalkPort {
   /** 頁の道（既定 /ai/talk） */
   base?: string;
-  frame?: Pick<RoomFrameProps, "links" | "crumbTab">;
   /** 一覧に並べる会話の種類（口 listConversations の kinds。渡さなければ今までどおり＝ふつうの会話だけ・K-2031） */
   kinds?: string;
   useShape?: (view: ConversationView | undefined, hasMore: boolean, rows: readonly ConversationRow[]) => TalkShape;
@@ -124,11 +125,8 @@ export function RoomTalkPage(port: TalkPort = {}) {
   const rows = convs.data ?? [];
   // スマホで ?c も ?new も無く、会話が在る（読み中を含む）→ 一覧だけの画面
   const mview = !c && !isNew && (convs.isPending || rows.length > 0) ? "list" : "chat";
-  return (
-    <RoomFrame tab="talk" mobileChat={mview === "chat"} {...(port.frame ?? {})}>
-      <RoomTalk c={c} isNew={isNew} mview={mview} port={port} />
-    </RoomFrame>
-  );
+  useMobileChat(mview === "chat");
+  return <RoomTalk c={c} isNew={isNew} mview={mview} port={port} />;
 }
 
 function RoomTalk({
@@ -233,6 +231,12 @@ function RoomTalk({
   const markOlder = useScrollKeeper(openId, view !== undefined, older.rows.length);
 
   const [text, setText] = useState("");
+  // 運営の AI の枠切れで移る前に残した字を、戻って来た時に 1 回だけ欄へ戻す（K-2042）
+  const keptAt = `room${base}`;
+  useEffect(() => {
+    const kept = takeWords(keptAt);
+    if (kept) setText((cur) => cur || kept);
+  }, [keptAt]);
   const [sayNote, setSayNote] = useState<SayNotice | null>(null);
   const [stopCode, setStopCode] = useState<string | null>(null);
   useEffect(() => {
@@ -261,6 +265,11 @@ function RoomTalk({
       sending.current = false;
     });
     if (!r.ok) {
+      const moveTo = quotaHref(r.err);
+      if (moveTo) {
+        keepWords(keptAt, text);
+        return router.push(moveTo as Route);
+      }
       const refused = shape.sayText?.(r.err) ?? null;
       return setSayNote(refused !== null ? { kind: "text", text: refused } : sayNoticeOf(r.err));
     }
@@ -286,7 +295,7 @@ function RoomTalk({
   };
 
   const stopped = view ? stopNotice(view.stopped, pc) : null;
-  const noPc = !viaServer && pc?.state === "none";
+  const noPc = !viaServer && pcMissing(pc);
   const pcOff = noPc || (!viaServer && Boolean(stopped?.off));
   // 渡された形が書く欄を閉じる（PC の案内・作業中の［止める］が先）
   const shapeOff = !pcOff && !work && shape.off !== undefined ? shape.off : null;

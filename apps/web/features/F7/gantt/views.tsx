@@ -4,11 +4,13 @@ export {
   GanttChart,
   toTasks,
   type GanttChartProps,
+  type GanttGroupBy,
   type GanttRow,
   type GanttScale,
   type LegendStage,
 } from "./gantt-chart";
 export { GanttBar } from "./gantt-bar";
+export { groupRows, type GroupKey } from "./gantt-group";
 export { MilestoneFlag } from "./milestone-flag";
 export { MoveImpactDialog, type MoveFollower, type MoveImpactDialogProps } from "./move-impact-dialog";
 export { HoldHint, type HoldHintProps } from "./hold-hint";

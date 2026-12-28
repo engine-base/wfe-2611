@@ -19,7 +19,7 @@ SCREEN_API = {
 PERMS = {
     "getOpsLlm": ("ops:any", "運営の人なら誰でも読む（見るだけの人の頁も出す）。直せるか（can_edit）はお金を持つか（K-2025）", False),
     "getOpsLlmLimit": ("ops:any", "運営の人なら誰でも読む。直せるか（can_edit）はお金を持つか", False),
-    "updateOpsLlmLimit": ("ops:money", "お金を持つ運営の人が 1 人で決める。会社の請求が変わるので本人確認を取り直す（D-083.5）", True),
+    "updateOpsLlmLimit": ("ops:money", "お金を持つ運営の人が 1 人で決める。会社の AI が止まる境が変わるので本人確認を取り直す（D-083.5・D-205.4）", True),
     "updateOpsLlmPermit": ("ops:money", "お金を持つ運営の人。許可する・止めるは運営の記録に残る（D-083.5）", False),
 }
 
@@ -46,8 +46,9 @@ VALUE_RANGES = {
 SUCCESS_STATUS = {"updateOpsLlmLimit": 200, "updateOpsLlmPermit": 200}
 
 # getOpsLlm：month は今月（日本時間の "YYYY-MM"）。plan_limits は { plan_key, name, limit_man }（今の版に上限を持つプランだけ・値段の安い順）。
-#   companies は 17 欄 { tenant_id, name, plan_key, plan_name, route, route_closed, provider, status, allowed_on, used_man, reached, plan_limit_man,
-#   limit_man, custom, metered_yen_per_man, warn_percent, told_by }。providers は { provider, companies, used_man, cost_yen }（今月の使用の行が在る提供者だけ）
+#   companies は 16 欄 { tenant_id, name, plan_key, plan_name, route, route_closed, provider, status, allowed_on, used_man, reached, plan_limit_man,
+#   limit_man, custom, warn_percent, told_by }。providers は { provider, companies, used_man, cost_yen }（今月の使用の行が在る提供者だけ）
+#   会社の今月の量は、会社の側（K-2024）と同じ DB の関数 app.llm_managed_tokens（llm.managed.<提供者>.tokens の和）。上限に届くと止まる（従量は無い・K-2051）
 # getOpsLlmLimit・updateOpsLlmLimit：history は { id, at, actor_name, from_man, to_man, reset, reason }（新しい順・20 件まで）
 _LIMIT = {"tenant_id": "uuid", "name": "string", "plan_key": "string?", "plan_name": "string?", "plan_limit_man": "integer?",
           "limit_man": "integer?", "custom": "boolean", "can_edit": "boolean", "history": "array"}

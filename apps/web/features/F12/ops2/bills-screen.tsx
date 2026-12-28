@@ -3,17 +3,20 @@
 //   caps に money が無ければ本文は「見る権限がない」で、請求の口を呼ばない。一覧が読めなければ「もう一度」（E-PAGE-007・ふつうに見せない）。
 //   まとめて出す：下書き（dry_run）→ 確かめ → 出す。入金を記録・取り消す：答えの 1 行で一覧の行を置き換える。
 //   書く口が 403 STEP_UP_REQUIRED → 取り直しの小窓（形は StepUp が決める・運営はパスキー） → 通ったら同じ体で 1 回だけやり直す。送っている間は 2 回目を送らない。
+//   カードの会社の請求書は、出した後に続けて引き落としを始める（K-2043）。始められずに待っている物が在ればボタンで始め直せる。
 //   外枠の「請求（数）」は外枠の口が数える（この画面は数えない）。書いた後は外枠の鍵を捨てて読み直させる
 import type { Route } from "next";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { ErrorState, NoAccess, PageBody, PageHeader, PageLoading } from "@/components/k";
+import { ErrorState, NoAccess, PageBody, PageHeader } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import type { CallErr } from "@/lib/api/call";
 import { FALLBACKS } from "@/lib/nav";
 import { StepUp } from "@/features/F1/security/step-up";
+import { OpsLoading } from "@/features/F12/ops/ops-parts";
+import { useShown } from "@/features/F12/ops/use-shown";
 import { OPS_SHELL_KEY } from "@/features/F12/ops/use-ops-shell";
 import {
   billRowView,
@@ -27,6 +30,7 @@ import {
   payBody,
   payFormOf,
   payView,
+  queuedCount,
   reverseBody,
   statsView,
   swapTotals,
@@ -38,18 +42,29 @@ import {
 import {
   billsKey,
   capsOf,
+  fetchBills,
   issueInvoices,
   recordPayment,
+  startCharges,
   useOpsBills,
   useOpsShellData,
   type BillWrite,
   type BillsRead,
+  type ChargeCount,
 } from "./use-ops-bills";
 import { BillsIssueConfirm, BillsPage, PayDialog, type BillsAlert, type BillsStatus } from "./views-bills";
 
 const PATH = "/ops/billing";
 const ISSUE_STEP_UP = "請求書を出す前に、本人か確かめます"; // （仮）
 const PAY_STEP_UP = "入金を記録する前に、本人か確かめます"; // （仮）
+const CHARGE_STEP_UP = "カードの引き落としを始める前に、本人か確かめます"; // （仮）
+/** 引き落としを始めた結果の字（始められなかった物・残りを隠さない） */
+const chargeText = (c: ChargeCount): string =>
+  [
+    `カードの引き落としを ${c.started} 件始めました`,
+    ...(c.failed > 0 ? [`${c.failed} 件は始められませんでした。少し待ってから、もう一度始めてください`] : []),
+    ...(c.left > 0 ? [`あと ${c.left} 件残っています`] : []),
+  ].join("。");
 const PAY_INVALID = "入金日と金額（1 円以上の整数）を入れてください"; // （仮）
 const MAIL_FAILED = (n: number) =>
   `${n} 通のメールを送れませんでした。請求書は出ています（鈴と請求書の画面で見られます）`;
@@ -68,6 +83,11 @@ function Frame({ sub, children }: { sub?: string; children: ReactNode }) {
       {children}
     </PageBody>
   );
+}
+
+/** 頁の部品を読む間（page.tsx の fallback）。月と札は、見る権限が分かってから出す */
+export function BillsLoading() {
+  return <OpsLoading title="請求" shape="table" />;
 }
 
 export function BillsScreen() {
@@ -108,7 +128,10 @@ function BillsBody({ q, now, payId }: { q: BillsQuery; now: Date; payId: string 
 
   // URL の pay の行を 1 回だけ開く（描く間に比べて開く。閉じた後・読み直しでは開き直さない。行が無い・記録できない行は開かない）
   const [askedPay, setAskedPay] = useState<string | null>(null);
-  const loaded = list.data?.kind === "ok" ? list.data.rows : null;
+  // 月・札を替えて待つ間の前の並びでは開かない（新しい並びが届いてから探す・K-2038）
+  const settled = list.isSuccess && !list.isPlaceholderData;
+  const shownQ = useShown(q, settled);
+  const loaded = settled && list.data?.kind === "ok" ? list.data.rows : null;
   if (payId && loaded && askedPay !== payId) {
     setAskedPay(payId);
     const r = loaded.find((x) => x.id === payId);
@@ -176,8 +199,6 @@ function BillsBody({ q, now, payId }: { q: BillsQuery; now: Date; payId: string 
     });
 
   if (relogin) return null;
-  // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
-  if (list.isPending) return <PageLoading />;
   const res = list.data;
   if (res?.kind === "forbidden")
     return (
@@ -185,17 +206,20 @@ function BillsBody({ q, now, payId }: { q: BillsQuery; now: Date; payId: string 
         <NoAccess />
       </Frame>
     );
-  if (res?.kind !== "ok")
+  if (!list.isPending && res?.kind !== "ok")
     return (
       <Frame>
         <ErrorState code={PAGE_ERROR.loadFailed} acts={[() => void list.refetch()]} />
       </Frame>
     );
 
-  const rows = res.rows;
+  // 答えを待つ間：題・月・札は出したまま、数と表の所だけを棒にする（K-1576・K-2038）
+  const loading = res?.kind !== "ok";
+  const rows = res?.kind === "ok" ? res.rows : [];
   const month = lastMonth(now);
   const go = (next: BillsQuery) => router.push(`${PATH}${billsSearch(next, now)}` as Route);
-  const s = statsView(rows, q.month, res.totals);
+  // 月・札を替えて待つ間は、出している答えの月と札で数の名前を作る
+  const s = res?.kind === "ok" ? statsView(rows, shownQ.month, res.totals) : statsView([], q.month);
   const hidden = stepUp !== null; // 取り直しの間は小窓を下げて値を持つ
 
   /** 下書きを読む（確かめの小窓の値）。keep は出せなかった字を残す */
@@ -234,13 +258,42 @@ function BillsBody({ q, now, payId }: { q: BillsQuery; now: Date; payId: string 
         const mail = (w.meta["mail"] ?? {}) as { failed?: unknown };
         const failed = typeof mail.failed === "number" ? mail.failed : 0;
         setIssue(null);
-        setStatus({ text: `${w.data.count} 件の請求書を出しました`, extra: failed > 0 ? MAIL_FAILED(failed) : null });
+        const text = `${w.data.count} 件の請求書を出しました`;
+        const mailText = failed > 0 ? MAIL_FAILED(failed) : null;
+        setStatus({ text, extra: mailText });
         await Promise.all([qc.invalidateQueries({ queryKey: key }), rereadShell()]);
+        const charged = await chargeAfterIssue();
+        if (charged) setStatus({ text: `${text}。${charged}`, extra: mailText });
       },
       ISSUE_STEP_UP,
       () => setIssue((cur) => (cur ? { ...cur, error: offline(retry) } : cur)),
     );
   };
+
+  /** 出した月にカードの会社の請求書が在れば、続けて引き落としを始める（K-2043）。在るかは一覧の行で見る。返すのは知らせの字（始める物が無ければ null） */
+  const chargeAfterIssue = async (): Promise<string | null> => {
+    const shown = q.month === month && q.state === "all" ? qc.getQueryData<BillsRead>(key) : undefined;
+    const after = shown ?? (await fetchBills({}, month));
+    if (after.kind !== "ok" || queuedCount(after.rows) === 0) return null;
+    // 請求書はもう出ている。ここで落ちても「出しました」は消さず、始められなかった事を添える
+    const w = await startCharges().catch(() => null);
+    await qc.invalidateQueries({ queryKey: key });
+    if (!w) return `カードの引き落としは始められませんでした。${textOf(PAGE_ERROR.down)}`;
+    return w.ok ? chargeText(w.data) : `カードの引き落としは始められませんでした。${failText(w.err)}`;
+  };
+  const onCharge = () => {
+    setStatus(null);
+    void send(
+      startCharges,
+      async (w) => {
+        setStatus({ text: w.ok ? chargeText(w.data) : failText(w.err) });
+        if (w.ok) await Promise.all([qc.invalidateQueries({ queryKey: key }), rereadShell()]);
+      },
+      CHARGE_STEP_UP,
+      () => setStatus({ text: textOf(PAGE_ERROR.loadFailed) }),
+    );
+  };
+  const queued = queuedCount(rows);
 
   const paying = pay ? rows.find((r) => r.id === pay.id) : undefined;
   const setPayError = (error: BillsAlert | null) => setPay((cur) => (cur ? { ...cur, error } : cur));
@@ -283,19 +336,27 @@ function BillsBody({ q, now, payId }: { q: BillsQuery; now: Date; payId: string 
     <>
       <BillsPage
         months={{ options: monthOptions(now), value: q.month, onChange: (v) => go({ ...q, month: v }) }}
-        chips={s.chips.map((c) => ({ ...c, on: c.key === q.state }))}
+        chips={s.chips.map(({ key: k, label, count }) => ({
+          key: k,
+          label,
+          on: k === q.state,
+          ...(loading ? {} : { count }),
+        }))}
         onChip={(k) => go({ ...q, state: k as BillsQuery["state"] })}
         stats={s.stats}
         rows={rows.map((r) => billRowView(r, now))}
         sub={`${s.stats[0]?.label ?? ""} ・ ${rows.length} 件`}
         issueLabel={issueLabelOf(now)}
         onIssue={onIssue}
+        charge={queued > 0 ? { count: queued, busy, onStart: onCharge } : null}
         onPay={(id) => {
           const r = rows.find((x) => x.id === id);
           if (r) setPay({ id, form: payFormOf(r, now), error: null });
         }}
         status={status}
         templateHref="/ops/billing/template"
+        loading={loading}
+        stale={list.isPlaceholderData}
       />
       {issue?.draft ? (
         <BillsIssueConfirm

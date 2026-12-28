@@ -13,7 +13,7 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.post("/api/v1/auth/ops-setup", op(deps, "startOpsSetup"));
   app.post("/api/v1/auth/password/forgot", op(deps, "requestPasswordReset"));
   app.post("/api/v1/auth/password/reset", op(deps, "resetPassword"));
-  app.post("/api/v1/auth/recovery/admin-request", op(deps, "requestAdminRecovery"));
+  app.post("/api/v1/auth/recovery/help", op(deps, "requestRecoveryHelp"));
   app.get("/api/v1/auth/service-status", op(deps, "getServiceStatus"));
   app.post("/api/v1/auth/sign-in", op(deps, "signInWithPassword"));
   app.post("/api/v1/auth/sign-out", op(deps, "signOut"));

@@ -14,6 +14,18 @@ import { Button, Callout, Menu, MenuItem, MenuPopup, MenuTrigger } from "@/compo
 import { AI_CHOICE_LABEL, type AiChoice } from "./use-ai-choice";
 import { ProposalCard, type Proposal } from "./proposal";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
+import { HitMark } from "@/features/F7/search/hit-mark";
+import {
+  FindBox,
+  FindButton,
+  HitLine,
+  NoConv,
+  StarLine,
+  StarOnlyButton,
+  shownConvs,
+  type ConvFind,
+  type ConvStar,
+} from "./conv-tools";
 import { flowBoxOf } from "./flow-box";
 import "./room.css";
 import "./room-fixed.css";
@@ -260,27 +272,34 @@ export interface ConvItem {
   group?: string;
 }
 
-/** 左の会話の一覧。「＋ 新しく話す」は押せる・星と探すは押せない形。current が null なら新しい会話を始めた状態 */
+/** 左の会話の一覧。「＋ 新しく話す」は押せる・星と探すは、口（star・find）を渡した時だけ押せる（K-2040 の下見）。current が null なら新しい会話を始めた状態 */
 export function ConvList({
-  items,
+  items: all,
   current,
   onPick,
   onNew,
+  star,
+  find,
 }: {
   items: readonly ConvItem[];
   current: string | null;
   onPick?: (id: string) => void;
   onNew?: () => void;
+  star?: ConvStar;
+  find?: ConvFind;
 }) {
+  const items = shownConvs(all, star, find);
   return (
     <nav aria-label="会話の一覧" className="k-room-convs">
       <Button variant="primary" size="sm" {...(onNew ? { onClick: () => onNew() } : {})}>
         ＋ 新しく話す
       </Button>
       <div className="k-room-convs-tools">
-        <InertButton size="sm">星をつけた会話</InertButton>
-        <InertButton size="sm">会話を探す</InertButton>
+        {star ? <StarOnlyButton star={star} /> : <InertButton size="sm">星をつけた会話</InertButton>}
+        {find ? <FindButton find={find} /> : <InertButton size="sm">会話を探す</InertButton>}
       </div>
+      {find?.open ? <FindBox find={find} /> : null}
+      {items.length === 0 ? <NoConv star={star} find={find} /> : null}
       {current === null ? (
         <button type="button" className="k-room-conv" aria-current="true">
           <b>新しい会話</b>
@@ -290,15 +309,18 @@ export function ConvList({
       {items.map((c, i) => (
         <Fragment key={c.id}>
           {c.group && c.group !== items[i - 1]?.group ? <p className="k-room-conv-group">{c.group}</p> : null}
-          <button
-            type="button"
-            className="k-room-conv"
-            {...(c.id === current ? { "aria-current": "true" } : {})}
-            {...(onPick ? { onClick: () => onPick(c.id) } : {})}
-          >
-            <b>{c.title}</b>
-            <span>{c.sub}</span>
-          </button>
+          <StarLine conv={c} star={star}>
+            <button
+              type="button"
+              className="k-room-conv"
+              {...(c.id === current ? { "aria-current": "true" } : {})}
+              {...(onPick ? { onClick: () => onPick(c.id) } : {})}
+            >
+              <b>{find ? <HitMark text={c.title} terms={[find.q.trim()]} /> : c.title}</b>
+              <span>{c.sub}</span>
+              {find ? <HitLine conv={c} find={find} /> : null}
+            </button>
+          </StarLine>
         </Fragment>
       ))}
     </nav>
@@ -362,6 +384,8 @@ export function TalkBody({
   onNew,
   onBack,
   onTop,
+  star,
+  find,
 }: {
   name: string;
   convs: readonly ConvItem[];
@@ -383,11 +407,21 @@ export function TalkBody({
   onTop?: () => void;
   /** 空の会話の見出しを PC がまだの形にするか（渡さなければ書く欄の形から決める。K-2015） */
   startNoPc?: boolean;
+  /** 会話の星・会話を探す（K-2040 の下見。渡さなければ押せない形のまま） */
+  star?: ConvStar;
+  find?: ConvFind;
 }) {
   const title = current === null ? "新しい会話" : (convs.find((c) => c.id === current)?.title ?? "会話");
   return (
     <div className="k-room-talk k-fixed" data-mview={mview}>
-      <ConvList items={convs} current={current} {...(onPick ? { onPick } : {})} {...(onNew ? { onNew } : {})} />
+      <ConvList
+        items={convs}
+        current={current}
+        {...(onPick ? { onPick } : {})}
+        {...(onNew ? { onNew } : {})}
+        {...(star ? { star } : {})}
+        {...(find ? { find } : {})}
+      />
       <section className="k-room-chat" aria-label="会話">
         <ChatBar title={title} name={name} {...(onBack ? { onBack } : {})} />
         {/* 流れるのは会話だけ。帯と書く欄は下に残る（K-1880） */}

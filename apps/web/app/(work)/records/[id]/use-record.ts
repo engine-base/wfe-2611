@@ -6,7 +6,7 @@ import { useCallback, useRef, useState } from "react";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import { isDetail, type DetailA, type LedgerA, type RecordList } from "@/features/V2/records/answer";
 import { call } from "@/lib/api/call";
-import { DEFS_KEY, ONCE, listKey, readDefs, readList, readRecord, recordKey, refusalText, downText } from "../read";
+import { ONCE, listKey, readList, readRecord, recordKey, refusalText, downText, useLedgerDefsQuery } from "../read";
 import type { LedgerBoard, Read } from "../read";
 
 export const SCREEN = "record-detail";
@@ -54,7 +54,7 @@ export function useRecord(id: string): RecordApi {
     enabled: on,
     ...ONCE,
   });
-  const defsQ = useQuery({ queryKey: DEFS_KEY, queryFn: () => readDefs(SCREEN), enabled: on, ...ONCE });
+  const defsQ = useLedgerDefsQuery(SCREEN, on);
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
   const { refetch: refetchOne } = oneQ;

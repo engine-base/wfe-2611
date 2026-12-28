@@ -3,7 +3,7 @@
 //   K-971：値の props（stats・recent・members・onResend・resend・billing・inquiries・log）を任意で受ける。
 //   渡さない呼び方（モック）は今の見た目のまま
 import { Button, Callout, Empty } from "@/components/k";
-import { Card, Feed, Note, Person, Stat, StatGrid, StatusBadge, type FeedItem } from "./ops-parts";
+import { Card, Feed, Note, OpsLink, Person, Stat, StatGrid, StatusBadge, type FeedItem } from "./ops-parts";
 import { MEMBERS } from "./ops-sample";
 import { RespTable, type RespColumn } from "@/features/F12/shared/resp-table";
 import type {
@@ -214,6 +214,11 @@ function Meter({ label, value, pct }: { label: string; value: string; pct: numbe
   );
 }
 
+/** 請求書払いの字（いまの支払い方法の答えが無いとき・下絵） */
+const PAY_INVOICE = {
+  label: "請求書払い",
+  text: "月末締め・翌月 1 日に請求書を出す・月末払い。請求書はワークスペースの管理 › 設定 › 請求書 に出て、請求先のメールにも届く",
+};
 const NO_PLAN = "「お金」ができる運営の人だけ";
 export interface BillingTabProps {
   billing?: BillingView;
@@ -241,12 +246,13 @@ export function BillingTab({ billing = SAMPLE_BILLING, onPlan, payHref }: Billin
       cell: (b) =>
         b.paid ?? (
           // 入金は請求の画面の小窓で記録する（その請求書の小窓を開いた形で移る・K-1931）
-          <a className="k-btn" data-variant="outlined" data-size="sm" href={b.payHref ?? payHref ?? "/ops/billing"}>
+          <OpsLink button="sm" href={b.payHref ?? payHref ?? "/ops/billing"}>
             入金を記録
-          </a>
+          </OpsLink>
         ),
     },
   ];
+  const pay = billing.pay ?? PAY_INVOICE;
   return (
     <>
       <Card
@@ -276,11 +282,8 @@ export function BillingTab({ billing = SAMPLE_BILLING, onPlan, payHref }: Billin
           プランを変えるのはワークスペースの管理者（上げるとすぐ・下げると次の請求日から）。運営は頼まれたときだけ代わりに変え、記録に残す
         </Note>
       </Card>
-      <Card title="払い方" aside={<StatusBadge tone="neutral">請求書払い</StatusBadge>}>
-        <p className="k-op-note-text">
-          月末締め・翌月 1 日に請求書を出す・月末払い。請求書はワークスペースの管理 › 設定 › 請求書
-          に出て、請求先のメールにも届く
-        </p>
+      <Card title="支払い方法" aside={<StatusBadge tone="neutral">{pay.label}</StatusBadge>}>
+        <p className="k-op-note-text">{pay.text}</p>
       </Card>
       <Card title="請求書">
         {billing.bills.length > 0 ? (
@@ -342,11 +345,7 @@ export function InquiriesTab({ inquiries }: { inquiries?: readonly InquiryView[]
     {
       key: "t",
       header: "題",
-      cell: (q) => (
-        <a className="k-link" href={q.href ?? "/dev/mock/f12-ops2/oq-inbox-thread"}>
-          {q.title}
-        </a>
-      ),
+      cell: (q) => <OpsLink href={q.href ?? "/dev/mock/f12-ops2/oq-inbox-thread"}>{q.title}</OpsLink>,
     },
     { key: "k", header: "種類", cell: (q) => <StatusBadge tone="neutral">{q.kind}</StatusBadge> },
     { key: "w", header: "聞いた人", cell: (q) => q.who },

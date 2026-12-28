@@ -1,7 +1,7 @@
 "use client";
 // 一覧の差し込み口：自分に関わるものの絞りの行（K-600 が入れ、K-478 が本物にした）。list-page.tsx の MineFilter を包む（children は出さない）。
-//   絞りの行：見出し・絞りの札（MineChips：すべて・自分が担当・AI に任せている・自分が承認・渡されたもの＝押せない）・並び（メニュー）・
-//     条件を保存（押せない形・K-479 が動かす）・表示設定（列と、自分に関わるものの見え方＝上の数字・右に出すもの・表の分け方・入れるもの）。
+//   絞りの行：見出し・絞りの札（MineChips：すべて・自分が担当・AI に任せている・自分が承認・渡されたもの）・並び（メニュー）・
+//     表示設定（列と、自分に関わるものの見え方＝上の数字・右に出すもの・表の分け方・入れるもの）。
 //   札は数の札と同じ絞り（mine-focus.ts・同時に 1 つ・もう一度押すと戻る）。並びは既定（期限の近い順）と同じなら sort を付けない（K-473）。
 //   幅 767 以下は絞りの行と表の代わりに、スマホの本文（MobileMineBody：絞りの札と 1 件 1 行）を描く（overview.css が出し分ける）
 import { useQuery } from "@tanstack/react-query";
@@ -48,7 +48,7 @@ export const MINE_SORTS = [
 ] as const;
 const MINE_SORT_DEFAULT = "due_on";
 
-const CHIP_DEFS: readonly { key: FocusKey | "handed"; label: string }[] = [
+const CHIP_DEFS: readonly { key: FocusKey; label: string }[] = [
   { key: "all", label: "すべて" },
   { key: "assigned", label: "自分が担当" },
   { key: "ai", label: "AI に任せている" },
@@ -60,9 +60,8 @@ const PHONE_LABEL: Readonly<Record<string, string>> = { ai: "AI が動いてい�
 
 function chipsOf(counts: Counts | null): MineChip[] {
   return CHIP_DEFS.map((c) => {
-    if (c.key === "handed") return { key: c.key, label: c.label, pending: true };
-    if (c.key === "all") return { key: c.key, label: c.label };
-    return { key: c.key, label: c.label, ...(counts ? { count: counts[COUNT_OF[c.key]] } : {}) };
+    const count = c.key === "all" ? undefined : counts?.[COUNT_OF[c.key]];
+    return { key: c.key, label: c.label, ...(count === undefined ? {} : { count }) };
   });
 }
 
@@ -87,6 +86,7 @@ function phoneSections(rows: readonly ListItem[]): MobileSection[] {
         who: r.delegated_to_clone ? `${r.assignee?.display_name ?? ""}のAI` : (r.assignee?.display_name ?? ""),
         due: mmdd(r.due_on),
         late: r.overdue,
+        ...(r.handed ? { handedFrom: r.handed.from.display_name } : {}),
       })),
   })).filter((s) => s.rows.length > 0);
 }
@@ -116,6 +116,8 @@ const check = (key: string, label: string, checked: boolean, pending = false): C
   checked,
   ...(pending ? { pending } : {}),
 });
+/** いつも入る物（外せない・「固定」の札） */
+const always = (key: string, label: string): CheckItem => ({ key, label, checked: true, fixed: true });
 
 function MineSettings({ name }: { name: string }) {
   const view = useMineView();
@@ -130,10 +132,10 @@ function MineSettings({ name }: { name: string }) {
     sideOf("notices", "最近のお知らせ"),
     check("moves", "自分が担当・承認するものの動き", false, true),
   ];
-  // 入れるもの：渡されたものは自分に関わるものに出さない（D-148.13）ので、3 つとも押せない形
+  // 入れるもの：担当しているもの・承認するもの・渡されたものは、いつも入る（D-203.1）。3 つ目はまだ使えない
   const include = [
-    check("mine", "担当しているもの", true, true),
-    check("approve", "承認するもの・渡されたもの", true, true),
+    always("mine", "担当しているもの"),
+    always("approve", "承認するもの・渡されたもの"),
     check("both", "自分が担当・承認するもの", false, true),
   ];
   return (
@@ -171,9 +173,6 @@ export function MineChipsSlot({ columns, name, extra, onExtra, counts, rows }: M
         <MineChips chips={chips} current={current} onPick={pick} />
         <span className="k-list-tools">
           <SortMenu extra={extra} onExtra={onExtra} />
-          <button type="button" className="k-list-tool" aria-disabled="true" tabIndex={-1} title="条件を保存（準備中）">
-            条件を保存
-          </button>
           <ColumnSettings
             columns={columns}
             title="自分に関わるものの見え方"

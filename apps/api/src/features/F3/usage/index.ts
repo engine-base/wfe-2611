@@ -5,7 +5,7 @@
 //   戻る時刻（resets_at）を過ぎた窓は、枠が戻っているので percent 0・resets_at null で返す（古い値を「いま」と言わない）。
 //   画面の箱は five_hour と week（5 時間の枠・週の枠・D-197.1）。month（今月）は箱にしない。
 //   month（今月）と by_workspace（ワークスペースごとの内訳）は元の値がまだ無い：percent null・空の並びで返す（作った数を返さない）。
-//   notify_at_percent は本人の設定（K-1959・行が無ければ 80・null＝知らせない）。on_exhausted は今の決まった動き（使い切ったら戻るまで待つ）で、変える口はまだ無い。
+//   notify_at_percent は本人の設定（K-1959・行が無ければ 80・null＝知らせない）。枠を使い切った時の動きは返さない（本人のサブスクは Kaname が制限しない・K-2042）。
 // K-1959 PC と使った量の設定を変える（updateMyUsage・PATCH /api/v1/me/usage）。体は notify_at_percent（1〜100 の整数か null）と primary_device_id（自分の PC の id か null）。
 //   どちらか 1 つ以上。持ち主は DB の関数 app.pc_settings_set が account_members で確かめる（PC はアカウントの物・D-128.137）。自分の PC でなければ 404 で何も変えない。
 //   DB の失敗は 503・E-PAGE-003
@@ -31,7 +31,6 @@ export interface MyUsage {
   month: UsageWindow;
   by_workspace: never[];
   notify_at_percent: number | null;
-  on_exhausted: "wait";
 }
 
 const EMPTY: UsageWindow = Object.freeze({ percent: null, resets_at: null, observed_at: null });
@@ -100,7 +99,6 @@ export function myUsageFeature(d: MyUsageDeps) {
         month: EMPTY,
         by_workspace: [],
         notify_at_percent: v.notifyAt,
-        on_exhausted: "wait",
       };
       return { status: 200, body: { data } };
     } catch (e) {

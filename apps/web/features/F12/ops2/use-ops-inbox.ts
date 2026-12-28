@@ -2,7 +2,7 @@
 // 運営の受信箱の口を読む・書く（K-976）。一覧は listOpsInquiries（鍵 ["k976","list",box,topic]）、1 件は getOpsInquiry（鍵 ["k976","one",id]）。
 //   書くのは updateOpsInquiry・replyOpsInquiry・addOpsInquiryNote（K-974・K-975）。どれも retry しない・窓に戻っても読み直さない（StrictMode でも 1 回）。
 //   外枠の答え（caps・箱の数）は入れ物（K-946）と同じ鍵で、ここからは読み直さない。書いた後は 1 件と一覧と外枠の鍵を古い印にする
-import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { OpsInquiryUpdateInput } from "@kaname/contracts";
 import { call, type CallErr } from "@/lib/api/call";
 import { fetchOpsShell } from "@/lib/ops-shell-api";
@@ -72,7 +72,7 @@ export function useInboxShell() {
   });
 }
 
-/** 一覧（既定でない box・topic だけを付ける）。enabled は問い合わせを持つ人だけ */
+/** 一覧（既定でない box・topic だけを付ける）。enabled は問い合わせを持つ人だけ。箱・種類を替えて待つ間は前の並びを持つ（K-2038） */
 export function useInboxList(q: InboxQuery, enabled: boolean) {
   return useQuery({
     queryKey: inboxListKey(q.box, q.topic),
@@ -89,6 +89,7 @@ export function useInboxList(q: InboxQuery, enabled: boolean) {
         isRows,
       ),
     enabled,
+    placeholderData: keepPreviousData,
     ...NO_REFETCH,
   });
 }
@@ -144,12 +145,18 @@ export function useInboxPost(id: string, kind: "reply" | "note", me: { member_id
     onSuccess: (m) => {
       const old = qc.getQueryData<InqDetail>(inboxOneKey(id));
       if (old) {
-        const { messages, context, workspace_status, ...base } = old;
+        const { messages, context, workspace_status, two_factor_help = null, ...base } = old;
         const row: InqRow =
           kind === "reply"
             ? { ...base, state: "waiting", last_message_at: m.created_at, owner: base.owner ?? me }
             : { ...base, last_message_at: m.created_at };
-        qc.setQueryData<InqDetail>(inboxOneKey(id), { ...row, context, workspace_status, messages: [...messages, m] });
+        qc.setQueryData<InqDetail>(inboxOneKey(id), {
+          ...row,
+          context,
+          workspace_status,
+          two_factor_help,
+          messages: [...messages, m],
+        });
         patchOne(qc, row);
       }
       staleAfterWrite(qc, id);

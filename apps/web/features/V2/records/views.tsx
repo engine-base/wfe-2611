@@ -1,23 +1,23 @@
 "use client";
 // 台帳 /records（K-2004・下絵）。見た目だけ（口を呼ばない）。台帳ごとに画面を作らない（D-039）：
 //   列（columns）と段階（stages）は台帳の形から渡され、同じ部品が 営業の案件・受託開発の制作の進み・経理の請求 を描く。
-//   台帳はグループ（部署）ごとに持つ：題の帯の「台帳を切り替える」はグループごとにまとまった選ぶ箱（本番の Menu）。
+//   台帳はグループ（部署）ごとに持つ：題とタブは外の枠（ledger-frame.tsx）。中身の頭の行の「台帳を切り替える」はグループごとにまとまった選ぶ箱（本番の Menu）。
 //     いま見ている台帳は、押す物の中に「グループの札 › 台帳の名前」で出す（切り替えられない人には札と字だけ）。段階の名前は台帳ごとに違う。
-//   カンバン：タスクと同じ部品（features/V2/kanban.tsx の Kanban）。列は台帳の形の段階の並びから描く。
+//   カンバン：共通の部品（features/V2/kanban.tsx の Kanban）。列は台帳の形の段階の並びから描く。
 //   リスト：チケットの一覧と同じ表（features/V2/list-table.tsx）。段階は色のタグ。表の上に検索条件の帯（探す欄・絞り込みの札・段階の札）。
 //   その場の切り替え（探す言葉・札・カンバン／リスト）だけ持つ。
 import { useEffect, useState } from "react";
 import { Bot, Check, ChevronDown, Plus, Upload } from "lucide-react";
-import { Badge, Button, Callout, ColorTag, Empty, PageBody } from "@/components/k";
+import { Badge, Button, Callout, ColorTag, Empty } from "@/components/k";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/k";
-import { PageHeader, PersonName, Row, Tabs, TextLink } from "@/components/k";
+import { PersonName, Row, Tabs } from "@/components/k";
 import { type ColorKey } from "@/components/k";
-import { HeadActs } from "@/features/V2/head-acts";
 import { Kanban, type KanbanCardData } from "@/features/V2/kanban";
 import { Card, Note, Text } from "@/features/V2/parts";
 import { soon } from "@/features/V2/soon";
 import { LIST_ALL, ListBand, ListTable, RowTitle, listNone, useListFilter } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup } from "@/features/V2/list-table";
+import { LedgerBar } from "./ledger-frame";
 import { GroupTag, LedgerNow, setKey, setName } from "./ledgers";
 import { type LedgerGroup, type LedgerSet, type RecordsStage } from "./ledgers";
 import "./records.css";
@@ -79,7 +79,7 @@ export interface RecordsViewProps {
   filter?: RecordsFilter;
   /** 「止まって」の列を出す */
   showStuck: boolean;
-  /** 足す・台帳の形を変える を出す（R1・R2） */
+  /** 足す・リストを取り込む を出す（R1・R2） */
   canEdit: boolean;
   /** 台帳が 2 つ以上あり、切り替えられる */
   canSwitch: boolean;
@@ -95,8 +95,6 @@ export interface RecordsViewProps {
   empty?: { title: string; text: string };
   /** 1 件の行き先（無ければ本体の道 /records/<id>） */
   recordHref?: (id: string) => string;
-  /** 「台帳の形を変える」の行き先（無ければ本体の道） */
-  ledgerDefHref?: string;
   /** 「リストを取り込む」を押した時（顧客リストを台帳の下書きにする小窓を開く。小窓は入れ物が持つ） */
   onImport?: () => void;
   /** 選ぶ箱で台帳を選んだ時（台帳の id） */
@@ -112,7 +110,6 @@ export interface RecordsViewProps {
   adviceBusy?: boolean;
 }
 
-const SUB = "グループ（部署）ごとの台帳を工程で追い、止まっているものを見つけて次の一手を配る所です";
 const SHOW = "show";
 const STAGE = "stage";
 const FILTER_LABEL: Record<Exclude<RecordsFilter, "all">, string> = { stuck: "止まっている", mine: "自分の担当" };
@@ -226,7 +223,7 @@ function RecordsBody({ p }: { p: RecordsViewProps }) {
         cards={shown.map((r) => cardOf(r, hrefOfRecord(p)))}
       />
       <Note>
-        列は台帳の形にある段階です。段階の名前と並びは、グループの台帳ごとに違います。列を増やす・減らすのは「台帳の形を変える」から。赤い枠は
+        列は台帳の形にある段階です。段階の名前と並びは、グループの台帳ごとに違います。列を増やす・減らすのは「台帳の形」のタブから。赤い枠は
         7 日以上止まっているものです。
       </Note>
     </div>
@@ -297,7 +294,7 @@ function LedgerSwitch({ p, sets }: { p: RecordsViewProps; sets: readonly LedgerS
         <LedgerNow group={p.group} name={p.ledgerName} />
         <ChevronDown size={16} aria-hidden="true" />
       </MenuTrigger>
-      <MenuPopup align="end" className="k-v2rec-pick">
+      <MenuPopup align="start" className="k-v2rec-pick">
         {sets.map((s) => (
           <div key={setKey(s)} className="k-v2rec-pick-set" role="group" aria-label={`${setName(s.group)}の台帳`}>
             <div className="k-v2rec-pick-head">
@@ -321,64 +318,58 @@ function LedgerSwitch({ p, sets }: { p: RecordsViewProps; sets: readonly LedgerS
   );
 }
 
+/** 押す物：リストを取り込む・1 件を足す（足す小窓はまだ無いので準備中の形で置く） */
+function EditActs({ p }: { p: RecordsViewProps }) {
+  return (
+    <>
+      <Button variant="outlined" icon={<Upload size={16} />} onClick={p.onImport}>
+        リストを取り込む
+      </Button>
+      <Button icon={<Plus size={16} />} {...soon(`${p.ledgerName}を足す`)}>{`${p.ledgerName}を足す`}</Button>
+    </>
+  );
+}
+
+/** 台帳のタブの中身（題とタブは外の枠 ledger-frame.tsx が描く） */
 export function RecordsView(p: RecordsViewProps) {
   const isEmpty = p.rows.length === 0;
   return (
-    <PageBody labelledBy="records-title">
-      <PageHeader
-        id="records-title"
-        title="台帳"
-        sub={SUB}
-        actions={
-          <HeadActs>
-            {p.readOnly ? <Badge>閲覧のみ</Badge> : null}
+    <div className="k-v2rec-body">
+      <LedgerBar
+        lead={
+          <Row>
             {p.canSwitch && p.ledgerSets ? (
               <LedgerSwitch p={p} sets={p.ledgerSets} />
             ) : (
               <LedgerNow group={p.group} name={p.ledgerName} />
             )}
-            {p.canEdit ? <TextLink href={p.ledgerDefHref ?? "/settings/ledgers"}>台帳の形を変える</TextLink> : null}
-            {p.canEdit ? (
-              <Button variant="outlined" icon={<Upload size={16} />} onClick={p.onImport}>
-                リストを取り込む
-              </Button>
-            ) : null}
-            {/* 1 件を足す小窓はまだ無い（準備中の形で置く） */}
-            {p.canEdit && !isEmpty ? (
-              <Button icon={<Plus size={16} />} {...soon(`${p.ledgerName}を足す`)}>{`${p.ledgerName}を足す`}</Button>
-            ) : null}
-          </HeadActs>
+            {p.readOnly ? <Badge>閲覧のみ</Badge> : null}
+          </Row>
         }
-      />
-      <div className="k-v2rec-body">
-        {p.aiStopped ? (
-          <Callout tone="warn" title="AI は止まっています">
-            台帳を見る・足す・段階を動かすのはそのままできます。止まっているものを見つけて配る所だけ止まっています。運営が直しています。
-          </Callout>
-        ) : null}
-        {isEmpty ? (
-          <Empty
-            title={p.empty?.title ?? `まだ${p.ledgerName}がありません`}
-            action={
-              p.canEdit ? (
-                <Row>
-                  <Button
-                    icon={<Plus size={16} />}
-                    {...soon(`${p.ledgerName}を足す`)}
-                  >{`${p.ledgerName}を足す`}</Button>
-                  <Button variant="outlined" icon={<Upload size={16} />} onClick={p.onImport}>
-                    リストを取り込む
-                  </Button>
-                </Row>
-              ) : null
-            }
-          >
-            {p.empty?.text}
-          </Empty>
-        ) : (
-          <RecordsBody p={p} />
-        )}
-      </div>
-    </PageBody>
+      >
+        {p.canEdit && !isEmpty ? <EditActs p={p} /> : null}
+      </LedgerBar>
+      {p.aiStopped ? (
+        <Callout tone="warn" title="AI は止まっています">
+          台帳を見る・足す・段階を動かすのはそのままできます。止まっているものを見つけて配る所だけ止まっています。運営が直しています。
+        </Callout>
+      ) : null}
+      {isEmpty ? (
+        <Empty
+          title={p.empty?.title ?? `まだ${p.ledgerName}がありません`}
+          action={
+            p.canEdit ? (
+              <Row>
+                <EditActs p={p} />
+              </Row>
+            ) : null
+          }
+        >
+          {p.empty?.text}
+        </Empty>
+      ) : (
+        <RecordsBody p={p} />
+      )}
+    </div>
   );
 }

@@ -121,6 +121,8 @@ function ticket(o: {
   due: string;
   late?: boolean;
   minutes: number;
+  /** 渡した人（渡されて自分がまだ答えていない行・K-2044） */
+  handedFrom?: string;
 }): ListItem {
   return {
     id: o.number,
@@ -132,6 +134,9 @@ function ticket(o: {
     delegated_to_clone: o.ai ?? false,
     due_on: o.due,
     overdue: o.late ?? false,
+    ...(o.handedFrom
+      ? { handed: { id: `h-${o.number}`, from: { id: o.handedFrom, display_name: o.handedFrom } } }
+      : {}),
     updated_at: ago(o.minutes),
   };
 }
@@ -196,6 +201,7 @@ const sectionWeek = (): ListItem[] => [
     who: "佐藤",
     due: thisWeek(1),
     minutes: 1440,
+    handedFrom: "佐藤",
   }),
   ticket({
     number: "JD-200",
@@ -308,9 +314,6 @@ function MineDesktop({ theme }: { theme: Theme }) {
                   <button type="button" className="k-list-tool" aria-haspopup="menu">
                     並び：期限の近い順 ▾
                   </button>
-                  <button type="button" className="k-list-tool">
-                    条件を保存
-                  </button>
                   <ColumnSettings columns={COLUMNS} title="自分に関わるものの見え方" />
                 </span>
               </div>
@@ -341,6 +344,7 @@ const phoneRows = (rows: readonly ListItem[]) =>
     who: r.delegated_to_clone ? `${r.assignee?.display_name ?? ""}のAI` : (r.assignee?.display_name ?? ""),
     due: mmdd(r.due_on),
     late: r.overdue,
+    ...(r.handed ? { handedFrom: r.handed.from.display_name } : {}),
   }));
 const phoneSections = (): MobileSection[] => [
   { label: "期限切れ・今日", rows: phoneRows(sectionOverdueToday()) },
@@ -494,7 +498,7 @@ export const OVERVIEW: OverviewPanelsProps = {
 
 // ---------------------------------------------------------------- カレンダー（#15・#16）
 export const TODAY = new Date(2026, 10, 2);
-const cal = (number: string, title: string, kind: string, late = false): CalItem => ({
+export const cal = (number: string, title: string, kind: string, late = false): CalItem => ({
   number,
   title,
   kindColor: colorOf(kindOf(kind)),

@@ -86,6 +86,18 @@
 .k-code-cell + .k-code-cell {
   margin: var(--k-c-pc-code-next-margin);
 }
+/* 狭い幅：升は 1 行のまま、箱の幅に合わせて縮む（K-2039） */
+@media (max-width: 767px) {
+  .k-code {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .k-code-cell {
+    flex: 0 1 var(--k-c-pc-code-cell-width);
+    min-width: 0;
+  }
+}
 .k-code-foot {
   display: flex;
   align-items: center;
@@ -314,7 +326,7 @@
 /* ---- 使った量 ---- */
 .k-pc-card.k-pc-usage {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--k-c-pc-usage-col-width), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-c-pc-usage-col-width)), 1fr));
   gap: var(--k-c-pc-usage-gap);
   padding: var(--k-c-pc-card-wide-pad);
 }
@@ -361,7 +373,7 @@
   background: var(--k-c-pc-bar-fill-bg);
 }
 
-/* ---- 超えそうなとき（1 行目は共通の Switch と KSelect・K-1959。2 行目「枠を使い切ったら」は押せない形） ---- */
+/* ---- 超えそうなとき（共通の Switch と KSelect・K-1959） ---- */
 .k-pc-set-row {
   display: flex;
   flex-wrap: wrap;
@@ -373,21 +385,6 @@
 .k-pc-set-label {
   flex: 1 1 var(--k-c-pc-set-label-width);
   min-width: 0;
-}
-.k-pc-pick {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-height: var(--k-c-pc-pick-height);
-  min-width: var(--k-c-pc-pick-min-width);
-  padding: var(--k-c-pc-pick-pad);
-  border: var(--k-c-pc-pick-border);
-  border-radius: var(--k-c-pc-pick-radius);
-  background: var(--k-c-pc-pick-bg);
-  color: var(--k-on-surface);
-  font: inherit;
-  opacity: var(--k-c-button-disabled-opacity);
-  cursor: not-allowed;
 }
 
 /* ---- 本文の知らせ ---- */

@@ -188,7 +188,7 @@ a.k-auth-choice,
   word-break: break-all;
 }
 
-/* バックアップコード */
+/* リカバリーコード */
 .k-backup {
   display: flex;
   flex-direction: column;

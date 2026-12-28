@@ -51,6 +51,8 @@ export interface BillRow {
   tone: "success" | "warning" | "danger" | "neutral";
   /** 入金の合計（差があれば差も） */
   paid: string;
+  /** 支払い方法の別（K-2043）。「請求書払い」「カード（引き落とし中）」 */
+  method: string;
   canPay: boolean;
   /** 期限から 7 日を過ぎた行に出す「止める案」（1 社の画面へ） */
   stopProposal?: boolean;
@@ -64,6 +66,7 @@ export const BILL_ROWS: readonly BillRow[] = [
     state: "9 月分 期限を過ぎた 9 日",
     tone: "danger",
     paid: "—",
+    method: "請求書払い",
     canPay: true,
     stopProposal: true,
   },
@@ -75,6 +78,7 @@ export const BILL_ROWS: readonly BillRow[] = [
     state: "8 月分 期限を過ぎた 40 日",
     tone: "danger",
     paid: "—",
+    method: "請求書払い",
     canPay: true,
     stopProposal: true, // 期限を 7 日過ぎた行には全部「止める案」（D-156.65・PM の決め 2026-11-28）
   },
@@ -86,6 +90,7 @@ export const BILL_ROWS: readonly BillRow[] = [
     state: "10 月分 お支払い待ち ・ 期限 11/30",
     tone: "warning",
     paid: "—",
+    method: "請求書払い",
     canPay: true,
   },
   {
@@ -96,6 +101,7 @@ export const BILL_ROWS: readonly BillRow[] = [
     state: "10 月分 払われた",
     tone: "success",
     paid: "¥44,000",
+    method: "請求書払い",
     canPay: false,
   },
   {
@@ -106,6 +112,7 @@ export const BILL_ROWS: readonly BillRow[] = [
     state: "10 月分 払われた",
     tone: "success",
     paid: "¥44,000",
+    method: "カード",
     canPay: false,
   },
 ];

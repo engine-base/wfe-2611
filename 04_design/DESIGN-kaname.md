@@ -839,6 +839,8 @@ components:
     typography: "{typography.body-sm}"
   shell-tabs:           # スマホの下のタブ（幅 767 以下・キャンバス MobileList の 60px。スマホは上の帯 shell-bar と下のタブの両方を出す・D-147）。画面の下に貼り付く帯はこの高さの上に置く（K-224）
     height: "60px"
+  shell-tabs-row:       # 下のタブの、押す所の段の高さ。スマホでは shell-tabs の高さ＝この段＋iPhone のホームの棒の分（shell.css・K-2039）
+    height: "60px"
   room-page:            # スマホの分身の部屋・チケットの右のパネルの AI・作る画面の会話の頁の高さの元（画面の高さ。上の帯と下のタブは room.css の calc で引く・K-755）
     height: "100dvh"
   # 作る画面（K-224・D-143.2：値はキャンバス Create の実測）
@@ -1145,14 +1147,6 @@ components:
     height: "12px"
     rounded: "{rounded.full}"
     backgroundColor: "{colors.card}"
-  pc-pick:              # 選ぶ欄（高さ 30・左右 10・線・角丸 md）
-    height: "30px"
-    padding: "0 10px"
-    border: "1px solid {colors.line}"
-    rounded: "{rounded.md}"
-    backgroundColor: "{colors.card}"
-  pc-pick-min:          # 選ぶ欄の幅の下限（min-width 120）
-    width: "120px"
   # チケットの一覧（K-251・D-143.2：値はキャンバス OnHome・Main の実測）。帯（page-head）そのものの余白は 0 で、中の行が余白を持つ
   list-head-row:        # 帯の 1 行目（見出し・すべてのグループ）
     padding: "12px {spacing.lg} 0"
@@ -1196,6 +1190,10 @@ components:
     lineHeight: 1.7
   list-empty-desc-max:  # 空の箱の説明の幅の上限（max-width）
     width: "460px"
+  handed-mark-max:      # 「渡された」の印の幅の上限（題名の前・行の半分まで・max-width・K-2044）
+    width: "50%"
+  ops-row-name-max:     # 運営の表がスマホで組になった時の、名前の列の幅の上限（箱の半分まで・max-width・K-2039）
+    width: "50%"
   list-act:             # 空の箱・はじめにやることのボタン（高さ 30・左右 12・12px・角丸 md）
     height: "30px"
     padding: "0 12px"

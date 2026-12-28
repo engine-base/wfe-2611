@@ -10,6 +10,12 @@
 .k-f4d-pm > * + * {
   margin-top: var(--k-s-sm);
 }
+/* スマホで書く所の字は 16px（それより小さいと iPhone が書くたびに拡大する・D-144.7・K-2039）。読むだけの本文は変えない */
+@media (max-width: 767px) {
+  .k-f4d-pm[contenteditable="true"] {
+    font-size: var(--k-text-input);
+  }
+}
 /* 薄い字（ひな形・ghost）：段落・見出しとも薄い字の色 */
 .k-f4d-pm [data-ghost="true"] {
   color: var(--k-neutral-strong);

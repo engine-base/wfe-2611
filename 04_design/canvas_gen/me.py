@@ -10,7 +10,8 @@ IC2.update({"user": '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 
   "bot": '<path d="M12 8V4H8"></path><rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M2 14h2M20 14h2M15 13v2M9 13v2"></path>'})
 def sub(cur):
     return build("自分の設定の中", [("アカウント", [("MeProfile.dc.html", SV % IC2["user"], "プロフィール", "", False), ("MeLogin.dc.html", SV % IC2["lock"], "ログインと安全", "", False),
-        ("#", SV % IC2["bot"], "つないだ AI", "", False)]),  # v1.0.5 K-1524（D-191.8）：つないだ AI はログインと安全の下
+        ("#", SV % IC2["bot"], "つないだ AI", "", False),  # v1.0.5 K-1524（D-191.8）：つないだ AI はログインと安全の下
+        ("#", SV % IC2["bell"], "アプリと通知", "", False)]),  # v1.0.7 K-2036：アカウントの末にいつも出す
         ("分身", [("#", SV % IC2["bot"], "AI との連携", "", False),  # v1.0.7 K-1953（D-199.2）：AI との連携は「分身」の先頭
         ("MePC.dc.html", SV % IC2["pc"], "PC と使った量", "", False), ("MeSecrets.dc.html", SV % IC2["key"], "預けたログイン情報", "5", False)]),
         ("ワークスペースごと", [("MeNotify.dc.html", SV % IC2["bell"], "お知らせ", "", False)])], cur, "アカウントは 1 人 1 つ。預けたログイン情報とお知らせはワークスペースごと")
@@ -65,7 +66,7 @@ body = (ttl("プロフィール", "アカウント全体に効く")
 page("MeProfileEdit.dc.html", "自分の設定 名前を直す", "プロフィール", body, "MeProfile.dc.html")
 # ---------- ログインと安全 ----------
 TFA_OFF = blk("2 段階認証", [("認証アプリ", "入るときに、パスキーやパスワードに加えて、スマホの認証アプリの 6 けたも打つ。付けるかどうかは自由（パスワードだけで入る人は必須）", pill("付けていない") + btn("付ける", "p", "Me2FA.dc.html"))], '<span style="font-size: 11px; color: #4A5563">いまはパスキーで入っているので、付けなくても 2 段階になっている</span>')
-TFA_ON = blk("2 段階認証", [("認証アプリ", "1Password ・ 11/02 に付けた ・ 入るたびに 6 けたを打つ", pill("付けている", "#E8F5EC", "#166534") + btn("付け直す", "", "Me2FA.dc.html") + btn("外す", "d")), ("バックアップコード", "端末をなくしたときに使う。1 つ 1 回", pill("残り 10") + btn("作り直す", "", "MeBackup.dc.html"))])
+TFA_ON = blk("2 段階認証", [("認証アプリ", "1Password ・ 11/02 に付けた ・ 入るたびに 6 けたを打つ", pill("付けている", "#E8F5EC", "#166534") + btn("付け直す", "", "Me2FA.dc.html") + btn("外す", "d")), ("リカバリーコード", "端末をなくしたときに使う。1 つ 1 回", pill("残り 10") + btn("作り直す", "", "MeBackup.dc.html"))])
 TFA = TFA_OFF
 dev = lambda ic, t, sub_, now=False: '<div style="display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #EDF0F4"><span style="color: #4A5563">%s</span><span style="flex: 1"><span style="display: block">%s%s</span><span style="font-size: 11px; color: %s">%s</span></span>%s</div>' % (SV % IC2["pc"] if ic == "pc" else '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg>', t, " " + OKP("この端末") if now else "", MUTED, sub_, "" if now else btn("切る"))
 act = lambda when, t, warn=False: '<div style="display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid #EDF0F4; font-size: 13px"><span style="width: 90px; color: %s; font-size: 12px">%s</span><span style="flex: 1; color: %s">%s</span></div>' % (MUTED, when, "#7A4A05" if warn else "#131B27", t)

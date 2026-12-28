@@ -1,4 +1,5 @@
 // 会社モデルの下絵（K-2003）。元の下絵 06_mockup/v1/v1-company-model.html の状態を並べる
+import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
 import { MODEL, MODEL_SOLO } from "./sample";
 import { CompanyModelFlow } from "./flow";
@@ -6,7 +7,7 @@ import { CompanyModelFlow } from "./flow";
 export const SCREEN: V2Screen = {
   id: "company-model",
   frame: "work",
-  crumbs: [{ label: "会社モデル" }],
+  crumbs: [WS_CRUMB, { label: "会社モデル" }],
   states: [
     {
       key: "default",

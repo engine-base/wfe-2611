@@ -19,6 +19,7 @@ import { SAMPLE_STAGES, sampleKind, sampleStage } from "@/features/F4/ticket-lis
 import "@/features/F4/ticket-list/ticket-list.css";
 import {
   DueMark,
+  HandedMark,
   DuePopover,
   LateMark,
   MineChips,
@@ -213,9 +214,6 @@ function MinePage({
                   <span className="k-list-off k-list-dim" aria-disabled="true" title="並び（準備中）">
                     並び：期限の近い順 ▾
                   </span>
-                  <button type="button" className="k-list-tool">
-                    条件を保存
-                  </button>
                   <SettingsButton label="表示設定" {...(settings ? { settings } : {})} />
                 </span>
               </div>
@@ -315,6 +313,12 @@ function MarksBoard() {
       t: "発注ナビ 新着案件に応募文を出す",
       due: "11/04",
       mark: <DueMark kind="soon" label="あと 2 日" />,
+    },
+    {
+      n: "EG-119",
+      t: "問い合わせ（山田様）に一次返信する",
+      due: "11/05",
+      mark: <HandedMark from="佐藤" />,
     },
     {
       n: "EG-118",
@@ -551,8 +555,8 @@ export const SAVED_MOCKS: readonly MockEntry[] = [
             ]}
             split="due"
             include={[
-              check("mine", "担当しているもの", true),
-              check("approve", "承認するもの・渡されたもの", true),
+              { ...check("mine", "担当しているもの", true), fixed: true },
+              { ...check("approve", "承認するもの・渡されたもの", true), fixed: true },
               check("both", "自分が担当・承認するもの", false),
             ]}
           />

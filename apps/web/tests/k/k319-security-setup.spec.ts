@@ -1,4 +1,4 @@
-// K-319「ログインと安全の画面を口につなぐ：2 段階認証を付ける・バックアップコード・パスワードを変える／決める・登録の直後の付けるまで進めない」の画面の試験（実 Chrome・実装より先に積む）。
+// K-319「ログインと安全の画面を口につなぐ：2 段階認証を付ける・リカバリーコード・パスワードを変える／決める・登録の直後の付けるまで進めない」の画面の試験（実 Chrome・実装より先に積む）。
 //   正のモック：/dev/mock/f1/sec-forced・sec-forced-back（入口の枠）・sec-totp・sec-totp-error・sec-backup・sec-password-change・sec-password-set（外枠の中の小窓）。部品は features/F1/security/views.tsx。
 //   モックとの見た目の比べ方は共通の道具 stage2-match.ts の matchMock だけ（精査の後の決め 11）。
 //   口（getMySecurity・startTwoFactor（体 { password }・15 分の外は 403）・confirmTwoFactor（201 { backup_codes, token }）・changePassword・
@@ -302,7 +302,7 @@ function pathsSeen(page: Page): string[] {
 }
 const row = (page: Page, text: string) => page.locator(`${SEC} .k-set-row`, { hasText: text }).first();
 const totpDialog = (page: Page) => page.getByRole("dialog", { name: "2 段階認証を付ける" });
-const backupDialog = (page: Page) => page.getByRole("dialog", { name: "バックアップコード" });
+const backupDialog = (page: Page) => page.getByRole("dialog", { name: "リカバリーコード" });
 const pwDialog = (page: Page) => page.getByRole("dialog", { name: "パスワードを変える" });
 const setDialog = (page: Page) => page.getByRole("dialog", { name: "パスワードを決める" });
 const checkDialog = (page: Page) => page.getByRole("dialog", { name: "本人か確かめます" });
@@ -419,7 +419,7 @@ test("K319-UI-004 違う 6 けた（422・E-AUTH-004）：小窓の中に文・6
 test("K319-UI-005 二度送り：6 けた目の直後に Enter でも確かめは 1 回／「変える」を 2 回続けて押しても変えるの口は 1 回", async ({
   page,
 }) => {
-  // 答えは 2 回目を押し終わるまで止める（K-339）。止めないと答えが先に返り、Enter が開いたバックアップコードの小窓の
+  // 答えは 2 回目を押し終わるまで止める（K-339）。止めないと答えが先に返り、Enter が開いたリカバリーコードの小窓の
   //   「保存したので閉じる」に当たって閉じる・2 回目の押しが閉じた小窓の下に当たる（どちらも答えを待つ間の 2 回目を確かめていない）
   const confirmGate = replyGate();
   const passwordGate = replyGate();
@@ -544,14 +544,14 @@ test("K319-UI-010 ダウンロード・写す・印刷：ファイル名と中�
   await expect.poll(() => ({ reads: m.reads, confirms: m.confirms.length, starts: m.starts.length })).toEqual(before);
 });
 
-test("K319-UI-011 確かめは通ったが答えにコードが無い：バックアップコードの小窓は出ず、お知らせ・札は「付けている」", async ({
+test("K319-UI-011 確かめは通ったが答えにコードが無い：リカバリーコードの小窓は出ず、お知らせ・札は「付けている」", async ({
   page,
 }) => {
   await mockApi(page, PASSWORD_ONLY, { once: { confirm: ok({ backup_codes: null, token: null }, 201) } });
   await openList(page);
   await startTotp(page);
   await typeCode(page, "123456");
-  await expect(page.getByText("付きました。バックアップコードを作り直してください").first()).toBeVisible();
+  await expect(page.getByText("付きました。リカバリーコードを作り直してください").first()).toBeVisible();
   await expect(backupDialog(page)).toHaveCount(0);
   await expect(row(page, "認証アプリ").locator(".k-set-pill")).toHaveText("付けている");
 });
@@ -944,7 +944,7 @@ for (const [id, c] of Object.entries(DIALOG_PROD)) {
   }
 }
 
-test("K319-UI-029 幅 320〜1440：付けるまで進めない・2 段階・バックアップコード・パスワードを変えるで横溢れ 0・小窓が画面の中", async ({
+test("K319-UI-029 幅 320〜1440：付けるまで進めない・2 段階・リカバリーコード・パスワードを変えるで横溢れ 0・小窓が画面の中", async ({
   page,
 }) => {
   const over = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -972,7 +972,7 @@ test("K319-UI-029 幅 320〜1440：付けるまで進めない・2 段階・バ�
       .locator(".k-backup-code")
       .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
     expect(Math.max(...codes)).toBeLessThanOrEqual(w + 0.5);
-    expect(await over(), `幅 ${w} バックアップコード`).toBe(0);
+    expect(await over(), `幅 ${w} リカバリーコード`).toBe(0);
     await leave(page);
     await mockApi(page, PASSWORD_2FA);
     await openList(page, w);

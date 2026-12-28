@@ -38,6 +38,29 @@ export const QUOTA_NOTE_MAX = 200;
 export const QUOTA_AMOUNT_MAX = 2_000_000_000;
 export const NAME_MAX = 40;
 
+// 運営が用意する API の月の上限（K-2059・D-205.5）：上限の行のうち、この鍵の 1 行だけが本当に止める値。
+//   読むのは DB の app.plan_llm_limit_of の 1 か所（会社の側の「止まる」も /ops/llm もそこを読む）。行が無ければ上限なし。
+//   鍵は画面に出さない。値の範囲は DB・口（apps/api の plans/shape.ts）と同じ
+const MANAGED_KEY = "llm_managed";
+export const MANAGED_LABEL = "運営が用意する API の上限（月）";
+export const MANAGED_UNIT = "万トークン相当";
+export const MANAGED_MAX = 99_999;
+export const NO_LIMIT = "上限なし";
+export const isManagedRow = (q: { key: string }): boolean => q.key === MANAGED_KEY;
+/** 上限の行 1 つ（口の値） */
+export const managedQuota = (amount: number): PlanQuota => ({
+  key: MANAGED_KEY,
+  label: MANAGED_LABEL,
+  amount,
+  unit: MANAGED_UNIT,
+  note: "",
+});
+/** 今効く上限（万）。行が無い・範囲の外の数は null（上限なし・DB の読み方と同じ） */
+export function managedLimitOf(quotas: readonly PlanQuota[] | undefined): number | null {
+  const n = quotas?.find(isManagedRow)?.amount;
+  return typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= MANAGED_MAX ? n : null;
+}
+
 const NUM = new Intl.NumberFormat("ja-JP");
 const len = (s: string): number => [...s].length;
 /** 半角の数字だけの整数（空・小数・負・全角は null） */
@@ -76,6 +99,12 @@ export function addQuotaRow(f: PlanShapeForm): PlanShapeForm {
   if (f.quotas.length >= QUOTA_MAX) return { ...f, quotas: [...f.quotas] };
   return { ...f, quotas: [...f.quotas, { key: "", label: "", amount: "", unit: "", note: "" }] };
 }
+/** 運営が用意する API の上限を付ける（数が空の行を頭に足す）・外す（上限なし）。もう在る行は変えない。20 行で一杯なら足さない */
+export function setManaged(f: PlanShapeForm, on: boolean): PlanShapeForm {
+  if (!on) return { ...f, quotas: f.quotas.filter((q) => !isManagedRow(q)) };
+  if (f.quotas.some(isManagedRow) || f.quotas.length >= QUOTA_MAX) return { ...f, quotas: [...f.quotas] };
+  return { ...f, quotas: [{ ...rowOf(managedQuota(0)), amount: "" }, ...f.quotas] };
+}
 export function removeQuotaRow(f: PlanShapeForm, index: number): PlanShapeForm {
   return { ...f, quotas: f.quotas.filter((_, i) => i !== index) };
 }
@@ -90,6 +119,7 @@ export interface ShapeErrors {
 }
 
 const E_AMOUNT = "0 〜 2,000,000,000 の整数で入れてください（数で決めないなら空のまま）";
+const E_MANAGED = `1 〜 ${NUM.format(MANAGED_MAX)} の整数で入れてください`;
 const E_NOTIFY = "1 〜 100 の整数で入れてください（決めないなら空のまま）";
 
 /** 1 行の誤り（seen は前の行の名前） */
@@ -108,14 +138,25 @@ function rowErrors(q: QuotaRow, seen: readonly string[]): Partial<Record<RowFiel
   return e;
 }
 
+/** 運営が用意する API の上限の行の誤り（数だけを見る。0 や大きすぎる数は「上限なし」と読まれるので断る） */
+function managedErrors(q: QuotaRow): Partial<Record<RowField, string>> {
+  const n = intOf(q.amount);
+  return n === null || n < 1 || n > MANAGED_MAX ? { amount: E_MANAGED } : {};
+}
+
 /** 小窓の誤りの字。無ければ { rows: {} } */
 export function shapeErrors(f: PlanShapeForm): ShapeErrors {
   const rows: ShapeErrors["rows"] = {};
+  // 運営が用意する API の上限の行は名前の欄を持たないので、同じ名前の誤りはいつもほかの行に出す
+  const managed = f.quotas.filter(isManagedRow);
   f.quotas.forEach((q, i) => {
-    const e = rowErrors(
-      q,
-      f.quotas.slice(0, i).map((x) => x.label.trim()),
-    );
+    const before = f.quotas.slice(0, i).filter((x) => !isManagedRow(x));
+    const e = isManagedRow(q)
+      ? managedErrors(q)
+      : rowErrors(
+          q,
+          [...managed, ...before].map((x) => x.label.trim()),
+        );
     if (Object.keys(e).length > 0) rows[i] = e;
   });
   const notify = f.notify.trim();
@@ -179,12 +220,17 @@ export function shapeValues(f: PlanShapeForm): { quotas: QuotaBody[]; notify_per
 /** 上限の行の字：数（桁区切り）＋単位＋（説明）。数なしは説明 */
 export const quotaText = (q: PlanQuota): string =>
   q.amount === null ? q.note : `${NUM.format(q.amount)}${q.unit ? ` ${q.unit}` : ""}${q.note ? `（${q.note}）` : ""}`;
+/** 運営が用意する API の上限の字。無ければ「上限なし」 */
+export const managedText = (limit: number | null): string =>
+  limit === null ? NO_LIMIT : `${NUM.format(limit)} ${MANAGED_UNIT}`;
 export const notifyText = (p: number | null | undefined): string =>
   typeof p === "number" ? `${p}% で知らせる` : "決めていない";
 /** 升の 1 行 */
 export function shapeSummary(f: PlanShapeForm): string {
   const notify = f.notify.trim();
-  return `上限の行 ${f.quotas.length} 行 ・ 人数 ${f.membersNone ? "上限なし" : "上の欄の値"} ・ 知らせ ${notify === "" ? "決めていない" : `${notify}%`}`;
+  const amount = f.quotas.find(isManagedRow)?.amount ?? "";
+  const rows = f.quotas.filter((q) => !isManagedRow(q)).length;
+  return `上限の行 ${rows} 行 ・ 人数 ${f.membersNone ? "上限なし" : "上の欄の値"} ・ 知らせ ${notify === "" ? "決めていない" : `${notify}%`} ・ 運営が用意する API ${managedText(intOf(amount))}`;
 }
 
 export interface ShapeChange {
@@ -196,15 +242,24 @@ const membersText = (n: number | null | undefined): string => (typeof n === "num
 const quotasText = (list: readonly PlanQuota[] | undefined): string =>
   list && list.length > 0 ? list.map((q) => `${q.label} ${quotaText(q)}`).join("、") : "なし";
 
-/** 決める頁の「変わること」に足す行：案の changes に鍵が在る物だけ、名前・人数（上限なしにする時だけ）・上限の行・知らせ の順 */
+/** 上限の行の変わり目：運営が用意する API の上限は 1 行に分ける。変わったのがそれだけなら「上限の行」は出さない */
+function quotaChanges(before: readonly PlanQuota[] | undefined, after: readonly PlanQuota[]): ShapeChange[] {
+  const rest = (list: readonly PlanQuota[] | undefined) => (list ?? []).filter((q) => !isManagedRow(q));
+  const [a, b] = [managedLimitOf(before), managedLimitOf(after)];
+  const rows = { label: "上限の行", from: quotasText(rest(before)), to: quotasText(rest(after)) };
+  if (a === b) return [rows];
+  const managed = { label: MANAGED_LABEL, from: managedText(a), to: managedText(b) };
+  return rows.from === rows.to ? [managed] : [managed, rows];
+}
+
+/** 決める頁の「変わること」に足す行：案の changes に鍵が在る物だけ、名前・人数（上限なしにする時だけ）・運営が用意する API の上限・上限の行・知らせ の順 */
 export function shapeChanges(p: { before: PlanValues; changes: PlanValues }): ShapeChange[] {
   const { before, changes } = p;
   const out: ShapeChange[] = [];
   if (changes.name !== undefined) out.push({ label: "名前", from: before.name ?? "", to: changes.name });
   if ("member_limit" in changes && changes.member_limit === null)
     out.push({ label: "人数", from: membersText(before.member_limit), to: "上限なし" });
-  if (changes.quotas !== undefined)
-    out.push({ label: "上限の行", from: quotasText(before.quotas), to: quotasText(changes.quotas) });
+  if (changes.quotas !== undefined) out.push(...quotaChanges(before.quotas, changes.quotas));
   if ("notify_percent" in changes)
     out.push({ label: "知らせ", from: notifyText(before.notify_percent), to: notifyText(changes.notify_percent) });
   return out;
