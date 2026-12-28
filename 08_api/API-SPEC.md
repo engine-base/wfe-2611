@@ -394,17 +394,20 @@
 | EP-379 | PATCH | `/api/v1/workspace` | 更新（workspace）— 会社の設定を決める | A75 | 1 | member | C2 | 401 403 422 413 429 403 403 503 |
 | EP-380 | GET | `/api/v1/workspace/billing` | 取得（workspace）— プラン・利用量・請求書を見る | A69 | 1 | member |  | 401 403 422 429 403 403 503 |
 | EP-381 | PATCH | `/api/v1/workspace/billing-contact` | 更新（workspace）— プラン・利用量・請求書を見る | A69 | 1 | member | C2 | 401 403 422 413 429 403 403 503 |
-| EP-382 | POST | `/api/v1/workspace/deletion` | 作成・実行（workspace）— 会社の設定を決める | A75 | 1 | member | C2 | 401 403 409 422 403 503 413 429 403 403 503 |
-| EP-383 | DELETE | `/api/v1/workspace/deletion` | 削除（workspace）— 会社の設定を決める | A75 | 1 | member | C2 | 401 403 403 409 503 429 403 403 503 |
-| EP-384 | POST | `/api/v1/workspace/logo` | 作成・実行（workspace）— 会社の設定を決める | A75 | 1 | member | C2 | 401 403 409 422 413 422 502 503 413 429 403 403 503 |
-| EP-385 | GET | `/api/v1/workspace/members` | 取得（workspace）— 人を招く（層・権限の束） | A36 | 1 | member |  | 401 403 422 429 403 403 503 |
-| EP-386 | PATCH | `/api/v1/workspace/permissions` | 更新（workspace）— 会社の設定を決める | A75 | 1 | member | C2 | 401 403 422 403 503 413 429 403 403 503 |
-| EP-387 | POST | `/api/v1/workspace/plan` | 作成・実行（workspace）— プラン・利用量・請求書を見る | A69 | 1 | member | C2 | 401 403 409 422 404 413 429 403 403 503 |
-| EP-388 | GET | `/api/v1/workspace/plans` | 取得（workspace）— プラン・利用量・請求書を見る | A69 | 1 | member |  | 401 403 422 429 403 403 503 |
+| EP-382 | GET | `/api/v1/workspace/closure` | 取得（workspace）— 退会する（取り消せる期間の後にワークスペー | A42 | 1 | member |  | 401 403 422 503 429 403 403 503 |
+| EP-383 | POST | `/api/v1/workspace/closure` | 作成・実行（workspace）— 退会する（取り消せる期間の後にワーク | A42 | 1 | member | C2 | 401 403 409 422 403 503 413 429 403 403 503 |
+| EP-384 | DELETE | `/api/v1/workspace/closure` | 削除（workspace）— 退会する（取り消せる期間の後にワークスペー | A42 | 1 | member | C2 | 401 403 403 409 503 429 403 403 503 |
+| EP-385 | POST | `/api/v1/workspace/deletion` | 作成・実行（workspace）— 会社の設定を決める | A75 | 1 | member | C2 | 401 403 409 422 403 503 413 429 403 403 503 |
+| EP-386 | DELETE | `/api/v1/workspace/deletion` | 削除（workspace）— 会社の設定を決める | A75 | 1 | member | C2 | 401 403 403 409 503 429 403 403 503 |
+| EP-387 | POST | `/api/v1/workspace/logo` | 作成・実行（workspace）— 会社の設定を決める | A75 | 1 | member | C2 | 401 403 409 422 413 422 502 503 413 429 403 403 503 |
+| EP-388 | GET | `/api/v1/workspace/members` | 取得（workspace）— 人を招く（層・権限の束） | A36 | 1 | member |  | 401 403 422 429 403 403 503 |
+| EP-389 | PATCH | `/api/v1/workspace/permissions` | 更新（workspace）— 会社の設定を決める | A75 | 1 | member | C2 | 401 403 422 403 503 413 429 403 403 503 |
+| EP-390 | POST | `/api/v1/workspace/plan` | 作成・実行（workspace）— プラン・利用量・請求書を見る | A69 | 1 | member | C2 | 401 403 409 422 404 413 429 403 403 503 |
+| EP-391 | GET | `/api/v1/workspace/plans` | 取得（workspace）— プラン・利用量・請求書を見る | A69 | 1 | member |  | 401 403 422 429 403 403 503 |
 
 ## 3. 画面 ↔ API カバレッジ
 
-- 画面 37 ／ OK 36 ／ 未カバー ['legal']
+- 画面 38 ／ OK 37 ／ 未カバー ['legal']
 - endpoint の無い行為（v1）['A137']
 
 ## 4. 逆カバレッジ（フィールド → 画面）
@@ -419,4 +422,4 @@
 
 ## 6. 変更履歴
 
-- v1.0 2026-12-11 凍結（endpoints 388）
+- v1.0 2026-12-11 凍結（endpoints 391）

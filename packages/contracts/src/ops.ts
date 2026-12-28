@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:44983f87420890ea
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:957f4bc318f94733
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -384,6 +384,9 @@ export interface Ops {
   updateWorkspace: { params: never; query: never; body: T.WorkspaceUpdateInput; data: T.WorkspaceRenamed };
   getBilling: { params: never; query: never; body: never; data: T.Billing };
   updateBillingContact: { params: never; query: never; body: T.BillingContactInput; data: T.BillingContact };
+  getWorkspaceClosure: { params: never; query: never; body: never; data: T.WorkspaceClosureView };
+  requestWorkspaceClosure: { params: never; query: never; body: T.WorkspaceClosureInput; data: T.WorkspaceClosure };
+  cancelWorkspaceClosure: { params: never; query: never; body: never; data: T.WorkspaceClosure };
   requestWorkspaceDeletion: { params: never; query: never; body: T.WorkspaceDeletionInput; data: T.WorkspaceDeletion };
   cancelWorkspaceDeletion: { params: never; query: never; body: never; data: T.WorkspaceDeletion };
   uploadWorkspaceLogo: { params: never; query: never; body: T.WorkspaceLogoInput; data: T.WorkspaceLogo };

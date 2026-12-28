@@ -5,12 +5,12 @@
  "_doc": "08_api/ears-ac-seed.json の 1 文 = 1 test。05_flow/build_testplan.py が生成。tickets の tier_2 と同じ文なので、実装者は tasks の列で自分の分を引く",
  "generator": "packages/api/test/generate_from_ears.ts（EARS の文 → vitest/jest の骨組み。EVENT-DRIVEN=正常・UNWANTED=異常・UBIQUITOUS=契約の形）",
  "counts": {
-  "endpoints": 388,
-  "tests": 4602,
+  "endpoints": 391,
+  "tests": 4636,
   "by_form": {
-   "EVENT-DRIVEN": 417,
-   "UNWANTED": 3817,
-   "UBIQUITOUS": 368
+   "EVENT-DRIVEN": 420,
+   "UNWANTED": 3845,
+   "UBIQUITOUS": 371
   }
  },
  "mappings": [
@@ -174248,6 +174248,1268 @@
   },
   {
    "test_id": "TC-4523",
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "EVENT-DRIVEN",
+   "http_code": "",
+   "ears_text": "EVENT-DRIVEN: WHEN GET /api/v1/workspace/closure が「消える物・残る物を確かめ、ワークスペースの名前を打ち、本人確認を取り直して申し込む。期間の中は取り消す」として呼ばれたとき THEN Kaname は「全員のセッションと Claude からの接続を切る。期間が過ぎたら消す仕事がデータを消し、消した証明を残す。証跡に残す」を行い 2xx を返す",
+   "test_file": "apps/api/test/generated/get_workspace_closure.test.ts",
+   "test_function": "test_get_workspace_closure_ok",
+   "test_level": "contract+integration",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4524",
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "401",
+   "ears_text": "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+   "test_file": "apps/api/test/generated/get_workspace_closure.test.ts",
+   "test_function": "test_get_workspace_closure_rejected_401",
+   "test_level": "access",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": [
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-03",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-06",
+    "T-A-06",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-12",
+    "T-A-12",
+    "T-A-12",
+    "T-A-12",
+    "T-A-12",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-15",
+    "T-A-15",
+    "T-A-15",
+    "T-A-15",
+    "T-A-15",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-18",
+    "T-A-18",
+    "T-A-18",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-23",
+    "T-A-23",
+    "T-A-23",
+    "T-A-23",
+    "T-A-23",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-25",
+    "T-A-25",
+    "T-A-25",
+    "T-A-26",
+    "T-A-26",
+    "T-A-27",
+    "T-A-27",
+    "T-A-27",
+    "T-A-27",
+    "T-A-28",
+    "T-A-28",
+    "T-A-28",
+    "T-A-28",
+    "T-U-07",
+    "T-U-09",
+    "T-U-10",
+    "T-U-11",
+    "T-U-13",
+    "T-U-13",
+    "T-U-14",
+    "T-U-15",
+    "T-U-17",
+    "T-U-21",
+    "T-U-21",
+    "T-U-24",
+    "T-U-25",
+    "T-U-26",
+    "T-U-27",
+    "T-U-28",
+    "T-U-29",
+    "T-U-29",
+    "T-U-32",
+    "T-U-33",
+    "T-U-34",
+    "T-U-37",
+    "T-U-38",
+    "T-U-39",
+    "T-U-42",
+    "T-U-45",
+    "T-U-46",
+    "T-U-47",
+    "T-U-48",
+    "T-U-49",
+    "T-U-50",
+    "T-U-51",
+    "T-U-52",
+    "T-U-53",
+    "T-U-55",
+    "T-U-56",
+    "T-U-57",
+    "T-U-60",
+    "T-U-61",
+    "T-U-62",
+    "T-U-63",
+    "T-U-64"
+   ]
+  },
+  {
+   "test_id": "TC-4525",
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 消す権限の無い人が呼んだなら、Kaname は 403 を返し、手続きもセッションも接続も記録も変えない",
+   "test_file": "apps/api/test/generated/get_workspace_closure.test.ts",
+   "test_function": "test_get_workspace_closure_rejected_403",
+   "test_level": "access",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4526",
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "422",
+   "ears_text": "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+   "test_file": "apps/api/test/generated/get_workspace_closure.test.ts",
+   "test_function": "test_get_workspace_closure_rejected_422",
+   "test_level": "unit（検証・表記ゆらぎ）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4527",
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "503",
+   "ears_text": "UNWANTED: IF 手続きを読み書きする DB が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+   "test_file": "apps/api/test/generated/get_workspace_closure.test.ts",
+   "test_function": "test_get_workspace_closure_session_unresolved",
+   "test_level": "unit（入口でセッションを解けない・止める側に倒す・K-53）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4528",
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "429",
+   "ears_text": "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+   "test_file": "apps/api/test/generated/get_workspace_closure.test.ts",
+   "test_function": "test_get_workspace_closure_rate_limited",
+   "test_level": "unit",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4529",
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+   "test_file": "apps/api/test/generated/get_workspace_closure.test.ts",
+   "test_function": "test_get_workspace_closure_terms_pending",
+   "test_level": "access（同意し直し・K-53）",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4530",
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+   "test_file": "apps/api/test/generated/get_workspace_closure.test.ts",
+   "test_function": "test_get_workspace_closure_mfa_pending",
+   "test_level": "access（付けるまで進めない・K-321）",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4531",
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "503",
+   "ears_text": "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+   "test_file": "apps/api/test/generated/get_workspace_closure.test.ts",
+   "test_function": "test_get_workspace_closure_session_unresolved_2",
+   "test_level": "unit（入口でセッションを解けない・止める側に倒す・K-53）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4532",
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UBIQUITOUS",
+   "http_code": "",
+   "ears_text": "UBIQUITOUS: GET /api/v1/workspace/closure の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う",
+   "test_file": "apps/api/test/generated/get_workspace_closure.test.ts",
+   "test_function": "test_get_workspace_closure_shape",
+   "test_level": "contract",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4533",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "EVENT-DRIVEN",
+   "http_code": "",
+   "ears_text": "EVENT-DRIVEN: WHEN POST /api/v1/workspace/closure が「消える物・残る物を確かめ、ワークスペースの名前を打ち、本人確認を取り直して申し込む。期間の中は取り消す」として呼ばれたとき THEN Kaname は「全員のセッションと Claude からの接続を切る。期間が過ぎたら消す仕事がデータを消し、消した証明を残す。証跡に残す」を行い 2xx を返す",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_ok",
+   "test_level": "contract+integration",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4534",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "401",
+   "ears_text": "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_rejected_401",
+   "test_level": "access",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": [
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-03",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-06",
+    "T-A-06",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-12",
+    "T-A-12",
+    "T-A-12",
+    "T-A-12",
+    "T-A-12",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-15",
+    "T-A-15",
+    "T-A-15",
+    "T-A-15",
+    "T-A-15",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-18",
+    "T-A-18",
+    "T-A-18",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-23",
+    "T-A-23",
+    "T-A-23",
+    "T-A-23",
+    "T-A-23",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-25",
+    "T-A-25",
+    "T-A-25",
+    "T-A-26",
+    "T-A-26",
+    "T-A-27",
+    "T-A-27",
+    "T-A-27",
+    "T-A-27",
+    "T-A-28",
+    "T-A-28",
+    "T-A-28",
+    "T-A-28",
+    "T-U-07",
+    "T-U-09",
+    "T-U-10",
+    "T-U-11",
+    "T-U-13",
+    "T-U-13",
+    "T-U-14",
+    "T-U-15",
+    "T-U-17",
+    "T-U-21",
+    "T-U-21",
+    "T-U-24",
+    "T-U-25",
+    "T-U-26",
+    "T-U-27",
+    "T-U-28",
+    "T-U-29",
+    "T-U-29",
+    "T-U-32",
+    "T-U-33",
+    "T-U-34",
+    "T-U-37",
+    "T-U-38",
+    "T-U-39",
+    "T-U-42",
+    "T-U-45",
+    "T-U-46",
+    "T-U-47",
+    "T-U-48",
+    "T-U-49",
+    "T-U-50",
+    "T-U-51",
+    "T-U-52",
+    "T-U-53",
+    "T-U-55",
+    "T-U-56",
+    "T-U-57",
+    "T-U-60",
+    "T-U-61",
+    "T-U-62",
+    "T-U-63",
+    "T-U-64"
+   ]
+  },
+  {
+   "test_id": "TC-4535",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 消す権限の無い人が呼んだなら、Kaname は 403 を返し、手続きもセッションも接続も記録も変えない",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_rejected_403",
+   "test_level": "access",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4536",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "409",
+   "ears_text": "UNWANTED: IF 打った名前が合わないか、すでに退会か消す手続きが進んでいるなら、Kaname は 409 を返し、手続きもセッションも接続も記録も変えない",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_conflict",
+   "test_level": "unit（冪等）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4537",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "422",
+   "ears_text": "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 を返し、手続きを始めない",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_rejected_422",
+   "test_level": "unit（検証・表記ゆらぎ）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4538",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 本人確認の取り直しが無いなら、Kaname は 403 と STEP_UP_REQUIRED を返し、手続きを変えない",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_rejected_403_2",
+   "test_level": "access",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4539",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "503",
+   "ears_text": "UNWANTED: IF 手続きを読み書きする DB が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_session_unresolved",
+   "test_level": "unit（入口でセッションを解けない・止める側に倒す・K-53）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4540",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "413",
+   "ears_text": "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_too_large",
+   "test_level": "unit（送る量の守り・1MB・D-130.1）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4541",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "429",
+   "ears_text": "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_rate_limited",
+   "test_level": "unit",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4542",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_terms_pending",
+   "test_level": "access（同意し直し・K-53）",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4543",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_mfa_pending",
+   "test_level": "access（付けるまで進めない・K-321）",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4544",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "503",
+   "ears_text": "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_session_unresolved_2",
+   "test_level": "unit（入口でセッションを解けない・止める側に倒す・K-53）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4545",
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UBIQUITOUS",
+   "http_code": "",
+   "ears_text": "UBIQUITOUS: POST /api/v1/workspace/closure の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う",
+   "test_file": "apps/api/test/generated/post_workspace_closure.test.ts",
+   "test_function": "test_post_workspace_closure_shape",
+   "test_level": "contract",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4546",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "EVENT-DRIVEN",
+   "http_code": "",
+   "ears_text": "EVENT-DRIVEN: WHEN DELETE /api/v1/workspace/closure が「消える物・残る物を確かめ、ワークスペースの名前を打ち、本人確認を取り直して申し込む。期間の中は取り消す」として呼ばれたとき THEN Kaname は「全員のセッションと Claude からの接続を切る。期間が過ぎたら消す仕事がデータを消し、消した証明を残す。証跡に残す」を行い 2xx を返す",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_ok",
+   "test_level": "contract+integration",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4547",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "401",
+   "ears_text": "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_rejected_401",
+   "test_level": "access",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": [
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-01",
+    "T-A-03",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-04",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-05",
+    "T-A-06",
+    "T-A-06",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-07",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-08",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-09",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-10",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-11",
+    "T-A-12",
+    "T-A-12",
+    "T-A-12",
+    "T-A-12",
+    "T-A-12",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-13",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-14",
+    "T-A-15",
+    "T-A-15",
+    "T-A-15",
+    "T-A-15",
+    "T-A-15",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-16",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-17",
+    "T-A-18",
+    "T-A-18",
+    "T-A-18",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-19",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-20",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-21",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-22",
+    "T-A-23",
+    "T-A-23",
+    "T-A-23",
+    "T-A-23",
+    "T-A-23",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-24",
+    "T-A-25",
+    "T-A-25",
+    "T-A-25",
+    "T-A-26",
+    "T-A-26",
+    "T-A-27",
+    "T-A-27",
+    "T-A-27",
+    "T-A-27",
+    "T-A-28",
+    "T-A-28",
+    "T-A-28",
+    "T-A-28",
+    "T-U-07",
+    "T-U-09",
+    "T-U-10",
+    "T-U-11",
+    "T-U-13",
+    "T-U-13",
+    "T-U-14",
+    "T-U-15",
+    "T-U-17",
+    "T-U-21",
+    "T-U-21",
+    "T-U-24",
+    "T-U-25",
+    "T-U-26",
+    "T-U-27",
+    "T-U-28",
+    "T-U-29",
+    "T-U-29",
+    "T-U-32",
+    "T-U-33",
+    "T-U-34",
+    "T-U-37",
+    "T-U-38",
+    "T-U-39",
+    "T-U-42",
+    "T-U-45",
+    "T-U-46",
+    "T-U-47",
+    "T-U-48",
+    "T-U-49",
+    "T-U-50",
+    "T-U-51",
+    "T-U-52",
+    "T-U-53",
+    "T-U-55",
+    "T-U-56",
+    "T-U-57",
+    "T-U-60",
+    "T-U-61",
+    "T-U-62",
+    "T-U-63",
+    "T-U-64"
+   ]
+  },
+  {
+   "test_id": "TC-4548",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 消す権限の無い人が呼んだなら、Kaname は 403 を返し、手続きもセッションも接続も記録も変えない",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_rejected_403",
+   "test_level": "access",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4549",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 本人確認の取り直しが無いなら、Kaname は 403 と STEP_UP_REQUIRED を返し、手続きを変えない",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_rejected_403_2",
+   "test_level": "access",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4550",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "409",
+   "ears_text": "UNWANTED: IF 退会の手続き中でないか、取り消せる期間を過ぎたなら、Kaname は 409 を返し、手続きも記録も変えない",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_conflict",
+   "test_level": "unit（冪等）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4551",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "503",
+   "ears_text": "UNWANTED: IF 手続きを読み書きする DB が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_session_unresolved",
+   "test_level": "unit（入口でセッションを解けない・止める側に倒す・K-53）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4552",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "429",
+   "ears_text": "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_rate_limited",
+   "test_level": "unit",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4553",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_terms_pending",
+   "test_level": "access（同意し直し・K-53）",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4554",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "403",
+   "ears_text": "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_mfa_pending",
+   "test_level": "access（付けるまで進めない・K-321）",
+   "gate": "backend-access-matrix",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4555",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UNWANTED",
+   "http_code": "503",
+   "ears_text": "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_session_unresolved_2",
+   "test_level": "unit（入口でセッションを解けない・止める側に倒す・K-53）",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4556",
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "acts": [
+    "A42"
+   ],
+   "screens": [
+    "account-close"
+   ],
+   "ears_form": "UBIQUITOUS",
+   "http_code": "",
+   "ears_text": "UBIQUITOUS: DELETE /api/v1/workspace/closure の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う",
+   "test_file": "apps/api/test/generated/delete_workspace_closure.test.ts",
+   "test_function": "test_delete_workspace_closure_shape",
+   "test_level": "contract",
+   "gate": "backend-coverage",
+   "ladder": "L1",
+   "tasks": []
+  },
+  {
+   "test_id": "TC-4557",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174267,7 +175529,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4524",
+   "test_id": "TC-4558",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174481,7 +175743,7 @@
    ]
   },
   {
-   "test_id": "TC-4525",
+   "test_id": "TC-4559",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174501,7 +175763,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4526",
+   "test_id": "TC-4560",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174521,7 +175783,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4527",
+   "test_id": "TC-4561",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174541,7 +175803,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4528",
+   "test_id": "TC-4562",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174561,7 +175823,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4529",
+   "test_id": "TC-4563",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174581,7 +175843,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4530",
+   "test_id": "TC-4564",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174601,7 +175863,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4531",
+   "test_id": "TC-4565",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174621,7 +175883,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4532",
+   "test_id": "TC-4566",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174641,7 +175903,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4533",
+   "test_id": "TC-4567",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174661,7 +175923,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4534",
+   "test_id": "TC-4568",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174681,7 +175943,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4535",
+   "test_id": "TC-4569",
    "endpoint": "POST /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174701,7 +175963,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4536",
+   "test_id": "TC-4570",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174721,7 +175983,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4537",
+   "test_id": "TC-4571",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174935,7 +176197,7 @@
    ]
   },
   {
-   "test_id": "TC-4538",
+   "test_id": "TC-4572",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174955,7 +176217,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4539",
+   "test_id": "TC-4573",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174975,7 +176237,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4540",
+   "test_id": "TC-4574",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -174995,7 +176257,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4541",
+   "test_id": "TC-4575",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -175015,7 +176277,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4542",
+   "test_id": "TC-4576",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -175035,7 +176297,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4543",
+   "test_id": "TC-4577",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -175055,7 +176317,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4544",
+   "test_id": "TC-4578",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -175075,7 +176337,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4545",
+   "test_id": "TC-4579",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -175095,7 +176357,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4546",
+   "test_id": "TC-4580",
    "endpoint": "DELETE /api/v1/workspace/deletion",
    "feature_id": "F-011",
    "acts": [
@@ -175115,7 +176377,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4547",
+   "test_id": "TC-4581",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175135,7 +176397,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4548",
+   "test_id": "TC-4582",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175349,7 +176611,7 @@
    ]
   },
   {
-   "test_id": "TC-4549",
+   "test_id": "TC-4583",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175369,7 +176631,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4550",
+   "test_id": "TC-4584",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175389,7 +176651,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4551",
+   "test_id": "TC-4585",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175409,7 +176671,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4552",
+   "test_id": "TC-4586",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175429,7 +176691,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4553",
+   "test_id": "TC-4587",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175449,7 +176711,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4554",
+   "test_id": "TC-4588",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175469,7 +176731,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4555",
+   "test_id": "TC-4589",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175489,7 +176751,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4556",
+   "test_id": "TC-4590",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175509,7 +176771,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4557",
+   "test_id": "TC-4591",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175529,7 +176791,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4558",
+   "test_id": "TC-4592",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175549,7 +176811,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4559",
+   "test_id": "TC-4593",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175569,7 +176831,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4560",
+   "test_id": "TC-4594",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175589,7 +176851,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4561",
+   "test_id": "TC-4595",
    "endpoint": "POST /api/v1/workspace/logo",
    "feature_id": "F-011",
    "acts": [
@@ -175609,7 +176871,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4562",
+   "test_id": "TC-4596",
    "endpoint": "GET /api/v1/workspace/members",
    "feature_id": "F-010",
    "acts": [
@@ -175629,7 +176891,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4563",
+   "test_id": "TC-4597",
    "endpoint": "GET /api/v1/workspace/members",
    "feature_id": "F-010",
    "acts": [
@@ -175843,7 +177105,7 @@
    ]
   },
   {
-   "test_id": "TC-4564",
+   "test_id": "TC-4598",
    "endpoint": "GET /api/v1/workspace/members",
    "feature_id": "F-010",
    "acts": [
@@ -175863,7 +177125,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4565",
+   "test_id": "TC-4599",
    "endpoint": "GET /api/v1/workspace/members",
    "feature_id": "F-010",
    "acts": [
@@ -175883,7 +177145,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4566",
+   "test_id": "TC-4600",
    "endpoint": "GET /api/v1/workspace/members",
    "feature_id": "F-010",
    "acts": [
@@ -175903,7 +177165,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4567",
+   "test_id": "TC-4601",
    "endpoint": "GET /api/v1/workspace/members",
    "feature_id": "F-010",
    "acts": [
@@ -175923,7 +177185,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4568",
+   "test_id": "TC-4602",
    "endpoint": "GET /api/v1/workspace/members",
    "feature_id": "F-010",
    "acts": [
@@ -175943,7 +177205,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4569",
+   "test_id": "TC-4603",
    "endpoint": "GET /api/v1/workspace/members",
    "feature_id": "F-010",
    "acts": [
@@ -175963,7 +177225,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4570",
+   "test_id": "TC-4604",
    "endpoint": "GET /api/v1/workspace/members",
    "feature_id": "F-010",
    "acts": [
@@ -175983,7 +177245,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4571",
+   "test_id": "TC-4605",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176003,7 +177265,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4572",
+   "test_id": "TC-4606",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176217,7 +177479,7 @@
    ]
   },
   {
-   "test_id": "TC-4573",
+   "test_id": "TC-4607",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176237,7 +177499,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4574",
+   "test_id": "TC-4608",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176257,7 +177519,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4575",
+   "test_id": "TC-4609",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176277,7 +177539,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4576",
+   "test_id": "TC-4610",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176297,7 +177559,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4577",
+   "test_id": "TC-4611",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176317,7 +177579,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4578",
+   "test_id": "TC-4612",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176337,7 +177599,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4579",
+   "test_id": "TC-4613",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176357,7 +177619,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4580",
+   "test_id": "TC-4614",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176377,7 +177639,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4581",
+   "test_id": "TC-4615",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176397,7 +177659,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4582",
+   "test_id": "TC-4616",
    "endpoint": "PATCH /api/v1/workspace/permissions",
    "feature_id": "F-011",
    "acts": [
@@ -176417,7 +177679,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4583",
+   "test_id": "TC-4617",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176437,7 +177699,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4584",
+   "test_id": "TC-4618",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176651,7 +177913,7 @@
    ]
   },
   {
-   "test_id": "TC-4585",
+   "test_id": "TC-4619",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176722,7 +177984,7 @@
    ]
   },
   {
-   "test_id": "TC-4586",
+   "test_id": "TC-4620",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176742,7 +178004,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4587",
+   "test_id": "TC-4621",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176762,7 +178024,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4588",
+   "test_id": "TC-4622",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176782,7 +178044,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4589",
+   "test_id": "TC-4623",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176802,7 +178064,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4590",
+   "test_id": "TC-4624",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176822,7 +178084,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4591",
+   "test_id": "TC-4625",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176842,7 +178104,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4592",
+   "test_id": "TC-4626",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176862,7 +178124,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4593",
+   "test_id": "TC-4627",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176882,7 +178144,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4594",
+   "test_id": "TC-4628",
    "endpoint": "POST /api/v1/workspace/plan",
    "feature_id": "F-015",
    "acts": [
@@ -176902,7 +178164,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4595",
+   "test_id": "TC-4629",
    "endpoint": "GET /api/v1/workspace/plans",
    "feature_id": "F-015",
    "acts": [
@@ -176922,7 +178184,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4596",
+   "test_id": "TC-4630",
    "endpoint": "GET /api/v1/workspace/plans",
    "feature_id": "F-015",
    "acts": [
@@ -177136,7 +178398,7 @@
    ]
   },
   {
-   "test_id": "TC-4597",
+   "test_id": "TC-4631",
    "endpoint": "GET /api/v1/workspace/plans",
    "feature_id": "F-015",
    "acts": [
@@ -177207,7 +178469,7 @@
    ]
   },
   {
-   "test_id": "TC-4598",
+   "test_id": "TC-4632",
    "endpoint": "GET /api/v1/workspace/plans",
    "feature_id": "F-015",
    "acts": [
@@ -177227,7 +178489,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4599",
+   "test_id": "TC-4633",
    "endpoint": "GET /api/v1/workspace/plans",
    "feature_id": "F-015",
    "acts": [
@@ -177247,7 +178509,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4600",
+   "test_id": "TC-4634",
    "endpoint": "GET /api/v1/workspace/plans",
    "feature_id": "F-015",
    "acts": [
@@ -177267,7 +178529,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4601",
+   "test_id": "TC-4635",
    "endpoint": "GET /api/v1/workspace/plans",
    "feature_id": "F-015",
    "acts": [
@@ -177287,7 +178549,7 @@
    "tasks": []
   },
   {
-   "test_id": "TC-4602",
+   "test_id": "TC-4636",
    "endpoint": "GET /api/v1/workspace/plans",
    "feature_id": "F-015",
    "acts": [

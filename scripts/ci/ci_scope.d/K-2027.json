@@ -1,0 +1,50 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261227231000_account_close_functions.sql",
+    "apps/api/src/features/F10/account-close/dispositions.ts",
+    "apps/api/src/features/F10/account-close/closure.ts",
+    "apps/api/src/features/F10/account-close/erase-job.ts",
+    "apps/api/src/hooks/workspace-closure.ts",
+    "apps/api/src/mcp/tools/closure.ts",
+    "05_flow/screen_api.d/K-2027.py",
+    "scripts/ci/contract_shape.d/K-2027.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/account-close.test.ts",
+    "apps/api/test/features/F10/account-close-erase.test.ts",
+    "apps/api/test/mcp/tools/closure.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F10/account-close.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_workspace_closure.test.ts",
+    "apps/api/test/generated/post_workspace_closure.test.ts",
+    "apps/api/test/generated/delete_workspace_closure.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/account-close/close-shape.ts",
+    "apps/web/features/V2/account-close/views.tsx",
+    "apps/web/features/V2/account-close/flow.tsx",
+    "apps/web/features/F10/ws/use-deletion.ts",
+    "apps/web/app/(work)/settings/close/use-closure.ts",
+    "apps/web/app/(work)/settings/close/close-screen.tsx",
+    "apps/web/app/(work)/settings/close/page.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2027-close-shape.test.ts",
+    "apps/web/tests/k/k2027-account-close.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2027-account-close.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2027"
+ }
+}

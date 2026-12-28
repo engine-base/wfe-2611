@@ -1,7 +1,7 @@
 {
  "version": "v3",
  "skill": "api-design",
- "endpoints_count": 388,
+ "endpoints_count": 391,
  "ac_seeds": [
   {
    "endpoint": "GET /api/v1/action_runs/:id",
@@ -13189,6 +13189,97 @@
     "D-125.152",
     "D-125.167",
     "D-126.18"
+   ]
+  },
+  {
+   "endpoint": "GET /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "screen_ids": [
+    "account-close"
+   ],
+   "acts": [
+    "A42"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN GET /api/v1/workspace/closure が「消える物・残る物を確かめ、ワークスペースの名前を打ち、本人確認を取り直して申し込む。期間の中は取り消す」として呼ばれたとき THEN Kaname は「全員のセッションと Claude からの接続を切る。期間が過ぎたら消す仕事がデータを消し、消した証明を残す。証跡に残す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 消す権限の無い人が呼んだなら、Kaname は 403 を返し、手続きもセッションも接続も記録も変えない",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF 手続きを読み書きする DB が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: GET /api/v1/workspace/closure の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-042",
+    "D-042.7",
+    "D-076.13",
+    "D-125.167",
+    "D-200.6"
+   ]
+  },
+  {
+   "endpoint": "POST /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "screen_ids": [
+    "account-close"
+   ],
+   "acts": [
+    "A42"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN POST /api/v1/workspace/closure が「消える物・残る物を確かめ、ワークスペースの名前を打ち、本人確認を取り直して申し込む。期間の中は取り消す」として呼ばれたとき THEN Kaname は「全員のセッションと Claude からの接続を切る。期間が過ぎたら消す仕事がデータを消し、消した証明を残す。証跡に残す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 消す権限の無い人が呼んだなら、Kaname は 403 を返し、手続きもセッションも接続も記録も変えない",
+    "UNWANTED: IF 打った名前が合わないか、すでに退会か消す手続きが進んでいるなら、Kaname は 409 を返し、手続きもセッションも接続も記録も変えない",
+    "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 を返し、手続きを始めない",
+    "UNWANTED: IF 本人確認の取り直しが無いなら、Kaname は 403 と STEP_UP_REQUIRED を返し、手続きを変えない",
+    "UNWANTED: IF 手続きを読み書きする DB が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: POST /api/v1/workspace/closure の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-042",
+    "D-042.7",
+    "D-076.13",
+    "D-125.167",
+    "D-200.6"
+   ]
+  },
+  {
+   "endpoint": "DELETE /api/v1/workspace/closure",
+   "feature_id": "F-011",
+   "screen_ids": [
+    "account-close"
+   ],
+   "acts": [
+    "A42"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN DELETE /api/v1/workspace/closure が「消える物・残る物を確かめ、ワークスペースの名前を打ち、本人確認を取り直して申し込む。期間の中は取り消す」として呼ばれたとき THEN Kaname は「全員のセッションと Claude からの接続を切る。期間が過ぎたら消す仕事がデータを消し、消した証明を残す。証跡に残す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 消す権限の無い人が呼んだなら、Kaname は 403 を返し、手続きもセッションも接続も記録も変えない",
+    "UNWANTED: IF 本人確認の取り直しが無いなら、Kaname は 403 と STEP_UP_REQUIRED を返し、手続きを変えない",
+    "UNWANTED: IF 退会の手続き中でないか、取り消せる期間を過ぎたなら、Kaname は 409 を返し、手続きも記録も変えない",
+    "UNWANTED: IF 手続きを読み書きする DB が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: DELETE /api/v1/workspace/closure の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-042",
+    "D-042.7",
+    "D-076.13",
+    "D-125.167",
+    "D-200.6"
    ]
   },
   {

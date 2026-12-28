@@ -2,6 +2,7 @@
 import type { McpTool } from "../types.js";
 import { tools as appDevices } from "./app_devices.js";
 import { tools as clientRequests } from "./client_requests.js";
+import { tools as closure } from "./closure.js";
 import { tools as conversations } from "./conversations.js";
 import { tools as find } from "./find.js";
 import { tools as handover } from "./handover.js";
@@ -17,4 +18,4 @@ import { tools as ticketSettingsKinds } from "./ticket_settings_kinds.js";
 import { tools as ticketSettingsLists } from "./ticket_settings_lists.js";
 import { tools as tickets } from "./tickets.js";
 import { tools as ticketsBatch } from "./tickets_batch.js";
-export const MCP_TOOL_MODULES: readonly (readonly McpTool[])[] = [appDevices, clientRequests, conversations, find, handover, inquiries, knowledge, org, records, run, self, specs, thread, ticketSettingsKinds, ticketSettingsLists, tickets, ticketsBatch];
+export const MCP_TOOL_MODULES: readonly (readonly McpTool[])[] = [appDevices, clientRequests, closure, conversations, find, handover, inquiries, knowledge, org, records, run, self, specs, thread, ticketSettingsKinds, ticketSettingsLists, tickets, ticketsBatch];

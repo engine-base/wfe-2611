@@ -1,0 +1,83 @@
+{
+ "ops": {
+  "getWorkspaceClosure": {
+   "file": "apps/api/test/features/F10/account-close.test.ts",
+   "reason": "退会の今は、手続きの行・取り消せる期間の境・保持の記録・押せる人で答えが変わる。生成の試験の種では作れない（K-2027）",
+   "covers": {
+    "test_get_workspace_closure_ok": "K2027-API-001",
+    "test_get_workspace_closure_shape": "K2027-API-001",
+    "test_get_workspace_closure_rejected_401": "K2027-API-002",
+    "test_get_workspace_closure_rejected_403": "K2027-API-002",
+    "test_get_workspace_closure_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_workspace_closure_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_workspace_closure_rate_limited": "読む口の上限（60/min/user）は入口の共通の作り（K-144）。この口だけの行は持たない（申し込む口の上限は K2027-API-016）",
+    "test_get_workspace_closure_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-830 の口と同じ扱い）",
+    "test_get_workspace_closure_rejected_422": "読む口は入力（道の値・問い合わせの字・体）を受けない。形で断る 422 が起きない",
+    "test_get_workspace_closure_session_unresolved": "読む口の DB が落ちた時の 503 は入口の共通の作り（opsDown と同じ形・K-144）。取引で書く口の戻り方は K2027-API-010・K2027-API-018 が見る"
+   }
+  },
+  "requestWorkspaceClosure": {
+   "file": "apps/api/test/features/F10/account-close.test.ts",
+   "reason": "申し込みは、名前・本人確認・押せる人・すでに手続き中・前からの消す手続き・同時の申し込みで答えが変わる。生成の試験の種では作れない（K-2027）",
+   "covers": {
+    "test_post_workspace_closure_ok": "K2027-API-003",
+    "test_post_workspace_closure_shape": "K2027-API-003",
+    "test_post_workspace_closure_rejected_401": "K2027-API-007",
+    "test_post_workspace_closure_rejected_403": "K2027-API-007",
+    "test_post_workspace_closure_rejected_422": "K2027-API-005",
+    "test_post_workspace_closure_conflict": "K2027-API-008",
+    "test_post_workspace_closure_rejected_403_2": "K2027-API-006",
+    "test_post_workspace_closure_session_unresolved": "K2027-API-010",
+    "test_post_workspace_closure_rate_limited": "K2027-API-016",
+    "test_post_workspace_closure_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_workspace_closure_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_workspace_closure_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_workspace_closure_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-830 の口と同じ扱い）"
+   }
+  },
+  "cancelWorkspaceClosure": {
+   "file": "apps/api/test/features/F10/account-close.test.ts",
+   "reason": "取り消しは、取り消せる期間の境・手続き中かどうか・消す仕事が取りかかったか・押せる人で答えが変わる（K-2027）",
+   "covers": {
+    "test_delete_workspace_closure_ok": "K2027-API-012",
+    "test_delete_workspace_closure_shape": "K2027-API-012",
+    "test_delete_workspace_closure_rejected_401": "K2027-API-013",
+    "test_delete_workspace_closure_rejected_403": "K2027-API-013",
+    "test_delete_workspace_closure_conflict": "K2027-API-014",
+    "test_delete_workspace_closure_rejected_403_2": "K2027-API-013",
+    "test_delete_workspace_closure_session_unresolved": "K2027-API-018",
+    "test_delete_workspace_closure_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_delete_workspace_closure_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_delete_workspace_closure_rate_limited": "上限は入口の共通（op.ts の limits）で、口ごとの上限の数を契約に持たない。上限の 429 は入口の共通の試験と K2027-API-016（申し込む口）が見る",
+    "test_delete_workspace_closure_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-830 の口と同じ扱い）"
+   }
+  }
+ }
+}

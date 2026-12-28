@@ -1595,27 +1595,69 @@
    "screen_id": "account-close",
    "screen_name": "退会する",
    "features": [
-    "F-012",
-    "F-026",
-    "F-032"
+    "F-011",
+    "F-026"
    ],
    "entities": [
     "E-004 members",
     "E-058 permissions",
     "E-055 layers",
     "E-142 scope_memberships",
-    "E-093 export_jobs",
     "E-052 audit_events",
     "E-072 ops_audit_events",
     "E-073 security_events",
-    "E-007 ai_employees",
     "E-059 account_events",
-    "E-060 account_event_items",
-    "E-063 retention_holds",
-    "E-064 erasure_certificates"
+    "E-063 retention_holds"
    ],
    "related_apis": [
-    "DELETE /api/members/:id"
+    "GET /api/workspace/closure",
+    "POST /api/workspace/closure",
+    "DELETE /api/workspace/closure",
+    "navigate /account",
+    "navigate /ai",
+    "navigate /ai-staff",
+    "navigate /approvals",
+    "navigate /audit",
+    "navigate /automations/:id/repair",
+    "navigate /billing",
+    "navigate /setup/bridge",
+    "navigate /ai/talk",
+    "navigate /clone-memory",
+    "navigate /ai/thread",
+    "navigate /company-model",
+    "navigate /settings/company",
+    "navigate /settings/credentials",
+    "navigate /duties",
+    "navigate /export",
+    "navigate /goals/:id/allocation",
+    "navigate /goals/:id/edit",
+    "navigate /goals",
+    "navigate /hypotheses",
+    "navigate /import",
+    "navigate /inquiry",
+    "navigate /settings/ledgers",
+    "navigate /members/:id",
+    "navigate /members",
+    "navigate /my-progress",
+    "navigate /notices",
+    "navigate /onboard/interview",
+    "navigate /ops/audit",
+    "navigate /ops/billing",
+    "navigate /ops/catalog",
+    "navigate /ops",
+    "navigate /ops/notices",
+    "navigate /ops/review",
+    "navigate /ops/services",
+    "navigate /ops/skills",
+    "navigate /ops/support",
+    "navigate /ops/tenants/:id",
+    "navigate /policies",
+    "navigate /records",
+    "navigate /review",
+    "navigate /security",
+    "navigate /services",
+    "navigate /tasks",
+    "navigate /today"
    ],
    "access_roles": [
     "R1",
@@ -6684,9 +6726,291 @@
    "required_apis": [
     {
      "act": "A42",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/workspace/closure"
+    },
+    {
+     "act": "A42",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/workspace/closure"
+    },
+    {
+     "act": "A42",
      "role": "action",
      "method": "DELETE",
-     "path_draft": "/api/members/:id"
+     "path_draft": "/api/workspace/closure"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/account",
+     "to_screen": "account"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai",
+     "to_screen": "ai-activity"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai-staff",
+     "to_screen": "ai-staff"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/approvals",
+     "to_screen": "approvals"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/audit",
+     "to_screen": "audit"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/automations/:id/repair",
+     "to_screen": "automation-repair"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/billing",
+     "to_screen": "billing"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/setup/bridge",
+     "to_screen": "bridge-setup"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/talk",
+     "to_screen": "clone-chat"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/clone-memory",
+     "to_screen": "clone-memory"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ai/thread",
+     "to_screen": "clone-thread"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/company-model",
+     "to_screen": "company-model"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/company",
+     "to_screen": "company-settings"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/credentials",
+     "to_screen": "credentials"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/duties",
+     "to_screen": "duties"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/export",
+     "to_screen": "export"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/allocation",
+     "to_screen": "goal-allocation"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals/:id/edit",
+     "to_screen": "goal-edit"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/goals",
+     "to_screen": "goals"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/hypotheses",
+     "to_screen": "hypotheses"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/import",
+     "to_screen": "import"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/inquiry",
+     "to_screen": "inquiry"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/settings/ledgers",
+     "to_screen": "ledger-def"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members/:id",
+     "to_screen": "member-detail"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/members",
+     "to_screen": "members"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/my-progress",
+     "to_screen": "my-progress"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/notices",
+     "to_screen": "notices"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/onboard/interview",
+     "to_screen": "onboard-interview"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/audit",
+     "to_screen": "ops-audit"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/billing",
+     "to_screen": "ops-billing"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/catalog",
+     "to_screen": "ops-catalog"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops",
+     "to_screen": "ops-home"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/notices",
+     "to_screen": "ops-notices"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/review",
+     "to_screen": "ops-review"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/services",
+     "to_screen": "ops-services"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/skills",
+     "to_screen": "ops-skills"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/support",
+     "to_screen": "ops-support"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/ops/tenants/:id",
+     "to_screen": "ops-tenant"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/policies",
+     "to_screen": "policies"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/records",
+     "to_screen": "records"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/review",
+     "to_screen": "review"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/security",
+     "to_screen": "security-brief"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/services",
+     "to_screen": "services"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/tasks",
+     "to_screen": "tasks"
+    },
+    {
+     "role": "transition",
+     "method": "navigate",
+     "path_draft": "/today",
+     "to_screen": "today"
     }
    ]
   },
@@ -12155,7 +12479,6 @@
     "policies",
     "ai-staff",
     "ai-staff-detail",
-    "account-close",
     "ops-catalog"
    ],
    "used_by_features": [
@@ -12166,7 +12489,6 @@
     "F-008",
     "F-010",
     "F-011",
-    "F-012",
     "F-013",
     "F-018",
     "F-020"
@@ -13078,7 +13400,6 @@
     "F-006",
     "F-010",
     "F-011",
-    "F-012",
     "F-016"
    ]
   },
@@ -13087,13 +13408,11 @@
    "entity_name": "account_event_items",
    "used_by_screens": [
     "ai-staff-detail",
-    "account-close",
     "member-detail"
    ],
    "used_by_features": [
     "F-006",
-    "F-010",
-    "F-012"
+    "F-010"
    ]
   },
   {
@@ -13160,7 +13479,7 @@
    "used_by_features": [
     "F-006",
     "F-010",
-    "F-012"
+    "F-011"
    ]
   },
   {
@@ -13168,13 +13487,11 @@
    "entity_name": "erasure_certificates",
    "used_by_screens": [
     "ai-staff-detail",
-    "account-close",
     "member-detail"
    ],
    "used_by_features": [
     "F-006",
-    "F-010",
-    "F-012"
+    "F-010"
    ]
   },
   {
@@ -13303,6 +13620,7 @@
     "F-006",
     "F-007",
     "F-010",
+    "F-011",
     "F-012",
     "F-014",
     "F-016",
@@ -13345,6 +13663,7 @@
     "F-006",
     "F-007",
     "F-010",
+    "F-011",
     "F-012",
     "F-013",
     "F-016",
@@ -13851,8 +14170,7 @@
    "entity_id": "E-093",
    "entity_name": "export_jobs",
    "used_by_screens": [
-    "export",
-    "account-close"
+    "export"
    ],
    "used_by_features": [
     "F-012"
@@ -15655,6 +15973,7 @@
    "feature_id": "F-011",
    "feature_name": "会社のやり方（ルール・分類・業務の型・ナレッジ）が、人が替わっても効くようにしたい",
    "screens": [
+    "account-close",
     "clone-chat",
     "company-model",
     "company-settings",
@@ -15696,10 +16015,13 @@
     "E-058",
     "E-059",
     "E-061",
+    "E-063",
     "E-065",
     "E-066",
     "E-067",
     "E-068",
+    "E-072",
+    "E-073",
     "E-075",
     "E-080",
     "E-081",
@@ -15748,6 +16070,7 @@
     "E-162"
    ],
    "api_endpoints_draft": [
+    "DELETE /api/members/:id",
     "GET /api/conversations",
     "GET /api/policies",
     "GET /api/tenants",
@@ -15765,7 +16088,6 @@
    "feature_id": "F-012",
    "feature_name": "安全に使えることを、社内とゲストに説明したい",
    "screens": [
-    "account-close",
     "audit",
     "disclosure",
     "export",
@@ -15778,7 +16100,6 @@
     "E-001",
     "E-002",
     "E-004",
-    "E-007",
     "E-011",
     "E-018",
     "E-021",
@@ -15788,11 +16109,7 @@
     "E-052",
     "E-055",
     "E-058",
-    "E-059",
-    "E-060",
     "E-061",
-    "E-063",
-    "E-064",
     "E-072",
     "E-073",
     "E-080",
@@ -16636,7 +16953,6 @@
    "feature_id": "F-032",
    "feature_name": "関門 C8 秘密の読み出し",
    "screens": [
-    "account-close",
     "credentials",
     "llm-routes",
     "mfa-setup",

@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:32b48c42219ce150
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:f8a2d8e0f4f78989
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -59,7 +59,8 @@ export const NAV: NavData = {
         "masters",
         "audit",
         "company-settings",
-        "billing"
+        "billing",
+        "account-close"
       ]
     },
     {
@@ -157,6 +158,7 @@ export const NAV: NavData = {
       "audit",
       "company-settings",
       "billing",
+      "account-close",
       "requests",
       "account",
       "credentials",
@@ -177,6 +179,7 @@ export const NAV: NavData = {
       "audit",
       "company-settings",
       "billing",
+      "account-close",
       "requests",
       "account",
       "credentials",
@@ -1045,9 +1048,9 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "全オブジェクトで何が消えて何が残るかを見て、持ち出してから退会する。全端末・接続・資格情報は即失効、データは 30 日猶予",
+      "purpose": "何が消えて何が残るかを確かめ、ワークスペースの名前を打って退会を申し込む。全員のセッションと接続はその場で切れ、データは取り消せる期間の後に消える。期間の中は取り消せる",
       "primaryAction": "退会する",
-      "release": "v2"
+      "release": "v1"
     },
     "ops-support": {
       "id": "ops-support",

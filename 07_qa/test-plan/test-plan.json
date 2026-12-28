@@ -1228,8 +1228,8 @@
  "inputs": {
   "tickets": 218,
   "l1_rows": 5094,
-  "ears_endpoints": 388,
-  "ears_tests": 4602,
+  "ears_endpoints": 391,
+  "ears_tests": 4636,
   "entities": 162,
   "policies": 450,
   "access_cases": 1690,

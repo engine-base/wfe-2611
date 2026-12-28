@@ -8,6 +8,9 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.patch("/api/v1/workspace", op(deps, "updateWorkspace"));
   app.get("/api/v1/workspace/billing", op(deps, "getBilling"));
   app.patch("/api/v1/workspace/billing-contact", op(deps, "updateBillingContact"));
+  app.get("/api/v1/workspace/closure", op(deps, "getWorkspaceClosure"));
+  app.post("/api/v1/workspace/closure", op(deps, "requestWorkspaceClosure"));
+  app.delete("/api/v1/workspace/closure", op(deps, "cancelWorkspaceClosure"));
   app.post("/api/v1/workspace/deletion", op(deps, "requestWorkspaceDeletion"));
   app.delete("/api/v1/workspace/deletion", op(deps, "cancelWorkspaceDeletion"));
   app.post("/api/v1/workspace/logo", op(deps, "uploadWorkspaceLogo"));

@@ -1,0 +1,131 @@
+{
+ "errors": [
+  {
+   "id": "E-WS-040",
+   "class": "conflict",
+   "where": {
+    "screen": "account-close",
+    "state": "confirm"
+   },
+   "when": "すでに退会の手続き中のワークスペースで、もう一度申し込んだ（別の管理者が同時に申し込んだ 2 本目・消す仕事が取りかかった後も）",
+   "false_when": "退会の手続き中でないワークスペース",
+   "message": "すでに退会の手続き中です",
+   "action": "画面を開き直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "ワークスペースを消せる人で /settings/close を開く（本人確認を取り直した直後）",
+    "steps": [
+     "別のタブでも名前を打つ小窓を開く",
+     "両方で［退会する］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.6",
+    "D-042"
+   ]
+  },
+  {
+   "id": "E-WS-041",
+   "class": "conflict",
+   "where": {
+    "screen": "account-close",
+    "state": "pending"
+   },
+   "when": "取り消せる期間を過ぎてから（消す仕事が取りかかった後も）取り消した",
+   "false_when": "取り消せる期間の中の取り消し",
+   "message": "取り消せる期間を過ぎました",
+   "action": "運営に問い合わせる",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "ワークスペースを消せる人で /settings/close を開く（本人確認を取り直した直後）",
+    "steps": [
+     "申し込んで取り消せる期間を過ぎてから［本人確認して取り消す］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "medium",
+   "source": [
+    "D-200.6",
+    "D-042"
+   ]
+  },
+  {
+   "id": "E-WS-042",
+   "class": "conflict",
+   "where": {
+    "screen": "account-close",
+    "state": "pending"
+   },
+   "when": "退会の手続き中でないワークスペースで取り消した（別の管理者が先に取り消した）",
+   "false_when": "退会の手続き中のワークスペース",
+   "message": "退会の手続き中ではありません",
+   "action": "画面を開き直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "ワークスペースを消せる人で /settings/close を開く（本人確認を取り直した直後）",
+    "steps": [
+     "別のタブで先に取り消す",
+     "元のタブで［本人確認して取り消す］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.6",
+    "D-042"
+   ]
+  },
+  {
+   "id": "E-WS-043",
+   "class": "conflict",
+   "where": {
+    "screen": "account-close",
+    "state": "confirm"
+   },
+   "when": "前からのワークスペースを消す手続きが進んでいるワークスペースで、退会を申し込んだ",
+   "false_when": "消す手続きが進んでいないワークスペース",
+   "message": "ワークスペースを消す手続き中です。先にそちらを取り消してください",
+   "action": "設定を開く",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "ワークスペースを消せる人で /settings/close を開く（本人確認を取り直した直後）",
+    "steps": [
+     "設定でワークスペースを消す手続きを始める",
+     "/settings/close で名前を打って［退会する］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.6",
+    "D-042"
+   ]
+  }
+ ]
+}

@@ -5,7 +5,7 @@
 //   :id の形はここでも見る（入口に頼らない）
 import { isUuid } from "@kaname/contracts";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
-import { opsErrorReply } from "../ops/db.js";
+import { opsErrorReply, opsInvalid } from "../ops/db.js";
 import { callFn, conflictReply, down, okReply, WHERE, type FnAnswer, type OpsDisclosureDeps } from "./read.js";
 
 const namesOf = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -37,15 +37,7 @@ export function createPublishOpsDisclosure(d: OpsDisclosureDeps): (a: HookArgs) 
 
 export function createRevertOpsDisclosure(d: OpsDisclosureDeps): (a: HookArgs) => Promise<HookReply> {
   return async (a) => {
-    if (!isUuid(a.id ?? ""))
-      return {
-        status: 422,
-        body: {
-          error: "validation_failed",
-          code: "VALIDATION_ERROR",
-          details: [{ field: "id", message: "uuid の形" }],
-        },
-      };
+    if (!isUuid(a.id ?? "")) return opsInvalid([{ field: "id", message: "uuid の形" }]);
     let r: FnAnswer | null;
     try {
       r = await callFn<FnAnswer>(d, a, "select app.ops_disclosure_revert($1::jsonb, $2::uuid) as v", [a.id]);

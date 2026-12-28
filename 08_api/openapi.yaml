@@ -21642,6 +21642,18 @@ components:
       - data_kinds
       - effective_from
       x-required-by: hooks
+    WorkspaceClosureInput:
+      type: object
+      properties:
+        confirm_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+      additionalProperties: false
+      x-operation: requestWorkspaceClosure
+      required:
+      - confirm_name
+      x-required-by: hooks
     AppDeviceInput:
       type: object
       properties:
@@ -26121,6 +26133,34 @@ components:
         today:
           type: string
       x-operation: addOpsSubprocessor
+    WorkspaceClosureView:
+      type: object
+      properties:
+        workspace:
+          type: object
+        closure:
+          type: object
+        legacy_deletion:
+          type: boolean
+        erased:
+          type: array
+          items:
+            type: object
+        kept:
+          type: array
+          items:
+            type: object
+        holds:
+          type: array
+          items:
+            type: object
+      x-operation: getWorkspaceClosure
+    WorkspaceClosure:
+      type: object
+      properties:
+        closure:
+          type: object
+      x-operation: cancelWorkspaceClosure
     AppDevice:
       type: object
       properties:
@@ -62869,6 +62909,216 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/workspace/closure:
+    get:
+      operationId: getWorkspaceClosure
+      summary: 取得（workspace）— 退会する（取り消せる期間の後にワークスペースのデータを消
+      tags:
+      - account_events
+      x-acts:
+      - A42
+      x-screens:
+      - account-close
+      x-choke-points: []
+      x-source:
+      - D-042
+      - D-042.7
+      - D-076.13
+      - D-125.167
+      - D-200.6
+      x-permission: write
+      x-permission-scope: 口の中で消す権限（workspace_can の delete_workspace）を見る（既定は管理者・D-154.83）。無ければ 403（K-2027）
+      x-step-up: false
+      security:
+      - session: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkspaceClosureView'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: requestWorkspaceClosure
+      summary: 作成・実行（workspace）— 退会する（取り消せる期間の後にワークスペースのデータを消
+      tags:
+      - account_events
+      x-acts:
+      - A42
+      x-screens:
+      - account-close
+      x-choke-points:
+      - C2
+      x-source:
+      - D-042
+      - D-042.7
+      - D-076.13
+      - D-125.167
+      - D-200.6
+      x-permission: write
+      x-permission-scope: 同上。名前を打って確かめ、本人確認を取り直す。取り消せる期間の後にデータが消える（D-200.6）
+      x-step-up: true
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspaceClosureInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkspaceClosure'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／STEP_UP_REQUIRED／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: E-WS-030
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: cancelWorkspaceClosure
+      summary: 削除（workspace）— 退会する（取り消せる期間の後にワークスペースのデータを消
+      tags:
+      - account_events
+      x-acts:
+      - A42
+      x-screens:
+      - account-close
+      x-choke-points:
+      - C2
+      x-source:
+      - D-042
+      - D-042.7
+      - D-076.13
+      - D-125.167
+      - D-200.6
+      x-permission: write
+      x-permission-scope: 同上（取り消せる期間の中・申し込んだ人でなくてもよい）。本人確認を取り直す
+      x-step-up: true
+      security:
+      - session: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkspaceClosure'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／STEP_UP_REQUIRED／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: E-WS-042
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
           content:
             application/json:
               schema:

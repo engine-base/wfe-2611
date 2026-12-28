@@ -529,6 +529,7 @@ export type OpsLlmPermitInput = { allowed: boolean };
 export type OpsDisclosurePublishInput = { content_hash: string };
 export type OpsDisclosureRevertInput = Record<string, never>;
 export type OpsSubprocessorInput = { name: string; purpose: string; region: string; data_kinds: string[]; effective_from: string };
+export type WorkspaceClosureInput = { confirm_name: string };
 export type AppDeviceInput = { platform: string; device_label: string; permission: string; app_version?: string | null; asked?: boolean | null };
 export type AppDeviceAskInput = Record<string, never>;
 export type ScopeOverview = { by_stage?: string[]; milestones?: string[]; recent?: string[]; decisions?: string[]; total?: number };
@@ -805,6 +806,8 @@ export type OpsLlm = { month?: string; can_edit?: boolean; plan_limits?: string[
 export type OpsLlmLimit = { tenant_id?: string; name?: string; plan_key?: string | null; plan_name?: string | null; plan_limit_man?: number | null; limit_man?: number | null; custom?: boolean; can_edit?: boolean; history?: string[] };
 export type OpsLlmPermit = { tenant_id?: string; status?: string; allowed_on?: string | null };
 export type OpsDisclosure = { versions?: string[]; has_diff?: boolean; can_edit?: boolean; subprocessors?: string[]; notice_days?: number; today?: string };
+export type WorkspaceClosureView = { workspace?: Record<string, unknown>; closure?: Record<string, unknown>; legacy_deletion?: boolean; erased?: string[]; kept?: string[]; holds?: string[] };
+export type WorkspaceClosure = { closure?: Record<string, unknown> };
 export type AppDevice = { id?: string; install_id?: string; platform?: string; device_label?: string; app_version?: string | null; permission?: string; permission_at?: string; asked_at?: string | null; last_seen_at?: string };
 export type AppDeviceAsked = { id?: string; asked_at?: string };
 export type TicketKindRef = { id: string; name: string; color_key: "gray" | "brown" | "red" | "coral" | "orange" | "amber" | "sage" | "green" | "teal" | "teal-light" | "blue" | "indigo" | "violet" | "lavender" | "plum" | "pink" };
@@ -5042,6 +5045,39 @@ export const ENDPOINTS = [
  },
  {
   "id": "EP-382",
+  "method": "GET",
+  "path": "/api/v1/workspace/closure",
+  "acts": [
+   "A42"
+  ],
+  "screens": [
+   "account-close"
+  ]
+ },
+ {
+  "id": "EP-383",
+  "method": "POST",
+  "path": "/api/v1/workspace/closure",
+  "acts": [
+   "A42"
+  ],
+  "screens": [
+   "account-close"
+  ]
+ },
+ {
+  "id": "EP-384",
+  "method": "DELETE",
+  "path": "/api/v1/workspace/closure",
+  "acts": [
+   "A42"
+  ],
+  "screens": [
+   "account-close"
+  ]
+ },
+ {
+  "id": "EP-385",
   "method": "POST",
   "path": "/api/v1/workspace/deletion",
   "acts": [
@@ -5052,7 +5088,7 @@ export const ENDPOINTS = [
   ]
  },
  {
-  "id": "EP-383",
+  "id": "EP-386",
   "method": "DELETE",
   "path": "/api/v1/workspace/deletion",
   "acts": [
@@ -5063,7 +5099,7 @@ export const ENDPOINTS = [
   ]
  },
  {
-  "id": "EP-384",
+  "id": "EP-387",
   "method": "POST",
   "path": "/api/v1/workspace/logo",
   "acts": [
@@ -5074,7 +5110,7 @@ export const ENDPOINTS = [
   ]
  },
  {
-  "id": "EP-385",
+  "id": "EP-388",
   "method": "GET",
   "path": "/api/v1/workspace/members",
   "acts": [
@@ -5085,7 +5121,7 @@ export const ENDPOINTS = [
   ]
  },
  {
-  "id": "EP-386",
+  "id": "EP-389",
   "method": "PATCH",
   "path": "/api/v1/workspace/permissions",
   "acts": [
@@ -5096,7 +5132,7 @@ export const ENDPOINTS = [
   ]
  },
  {
-  "id": "EP-387",
+  "id": "EP-390",
   "method": "POST",
   "path": "/api/v1/workspace/plan",
   "acts": [
@@ -5107,7 +5143,7 @@ export const ENDPOINTS = [
   ]
  },
  {
-  "id": "EP-388",
+  "id": "EP-391",
   "method": "GET",
   "path": "/api/v1/workspace/plans",
   "acts": [

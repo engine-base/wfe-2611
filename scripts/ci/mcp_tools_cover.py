@@ -171,6 +171,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     ),
     "会社の権限の束・会社を消す（本人確認 always・戻せない）": (
         "updateWorkspacePermissions", "requestWorkspaceDeletion", "cancelWorkspaceDeletion",
+        "requestWorkspaceClosure", "cancelWorkspaceClosure",   # K-2027 退会する（今を読む道具 get_workspace_closure は作る）
     ),
     "ナレッジを上げる頼みの承認（承認は範囲の外とおすすめ・聞くこと Q1）": (
         "listKnowledgeApprovals", "approveKnowledgeRequest", "declineKnowledgeRequest",

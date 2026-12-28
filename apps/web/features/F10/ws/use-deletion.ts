@@ -30,7 +30,8 @@ export type DeletionOutcome =
 export const downText = (): string => CATALOG[PAGE_ERROR.down]?.message ?? "";
 const textOf = (r: CallErr): string => r.message ?? CATALOG[r.code]?.message ?? downText();
 
-function outcomeOf(r: CallErr): DeletionOutcome {
+/** 口の断り → 画面が出し分ける形（退会の入れ物も同じ分け方を使う・K-2027） */
+export function outcomeOf(r: CallErr): DeletionOutcome {
   if (r.kind === "step_up") return { kind: "step_up" };
   if (r.kind === "forbidden") return { kind: "forbidden" };
   if (r.kind === "unauthenticated") return { kind: "signed_out" }; // call が入り直しへ送る
@@ -39,7 +40,8 @@ function outcomeOf(r: CallErr): DeletionOutcome {
   return { kind: "down", text: downText() };
 }
 
-async function settle(run: () => Promise<{ ok: true } | CallErr>): Promise<DeletionOutcome> {
+/** 口を 1 回呼び、答えを分ける。網が切れた時は down */
+export async function settle(run: () => Promise<{ ok: true } | CallErr>): Promise<DeletionOutcome> {
   try {
     const r = await run();
     return r.ok ? { kind: "ok" } : outcomeOf(r);

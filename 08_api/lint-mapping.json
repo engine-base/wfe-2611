@@ -4228,6 +4228,39 @@
    ]
   },
   {
+   "method": "GET",
+   "path": "/api/v1/workspace/closure",
+   "implementation_path": "apps/api/src/routes/account_events.ts::getWorkspaceClosure",
+   "screen_ids_referencing": [
+    "account-close"
+   ],
+   "acts": [
+    "A42"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workspace/closure",
+   "implementation_path": "apps/api/src/routes/account_events.ts::requestWorkspaceClosure",
+   "screen_ids_referencing": [
+    "account-close"
+   ],
+   "acts": [
+    "A42"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/workspace/closure",
+   "implementation_path": "apps/api/src/routes/account_events.ts::cancelWorkspaceClosure",
+   "screen_ids_referencing": [
+    "account-close"
+   ],
+   "acts": [
+    "A42"
+   ]
+  },
+  {
    "method": "POST",
    "path": "/api/v1/workspace/deletion",
    "implementation_path": "apps/api/src/routes/account_events.ts::requestWorkspaceDeletion",

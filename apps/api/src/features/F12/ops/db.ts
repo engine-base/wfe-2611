@@ -92,3 +92,9 @@ export function opsChangedReply(r: { by_name?: string | null; at?: string | null
 
 /** 関数が返した断りの言葉をログに出せる形にする（英小文字と _ だけ。ほかは unknown） */
 export const opsErrorWord = (error: unknown): string => (/^[a-z_]+$/.test(String(error)) ? String(error) : "unknown");
+
+/** 入力の形が合わない（422）。details は欄と訳の並び */
+export const opsInvalid = (details: readonly { field: string; message: string }[]): HookReply => ({
+  status: 422,
+  body: { error: "validation_failed", code: "VALIDATION_ERROR", details: [...details] },
+});
