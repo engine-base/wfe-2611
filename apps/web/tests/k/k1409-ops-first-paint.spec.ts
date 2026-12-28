@@ -4,16 +4,17 @@
 //   開く前に 1 回だけ置き場に置く（読み直しで置き直さない＝消えたことを見られる）。パスキーのログインは通さない（K-946 の試験が持つ）。
 //   行 ID は 11_tickets/K-1409.md の表と 1 対 1。テストはチケットを切る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）
 //   v1.0.6.1（K-1563・D-192.1・D-192.3）：左のメニューはできることに無い項目を出さず、残した印に前回のできること（caps）も置く。
-//   この試験の行が見たいのは「6 つの項目」なので、外枠の答えと残した値をできることの全部（ALL）の人にした（期待は替えない）。
+//   この試験の行が見たいのは「全部の項目（K-2030 の後は 7 つ）」なので、外枠の答えと残した値をできることの全部（ALL）の人にした（期待は替えない）。
 //   UI-002・006・012 の置き場の期待は { v: 1, member_id, caps } に替えた（11_tickets/K-1563.md「前からの試験を替えた所」）
+//   K-2030（2026-12-28 の決め）：左のメニューに独立した行「プラン」が増えたので、全部を持つ人の項目と棒の数を 6 → 7 に替えた（11_tickets/K-2030.md「前からの試験を替えた所」）
 import { expect, test, type Page } from "@playwright/test";
 import { MENU, mockOps, shellOf, uid, type OpsMock } from "./ops-mock";
 
 const KEY = "kaname.shell-view-ops";
 const TOKEN = "tok-k965";
 const MEMBER = uid(0x9a1);
-const NAV = ["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "運営の人"] as const;
-/** できることの全部（ops-team-mock.ts の CAPS と同じ 9 つ・D-192.1 で 6 つ全部が出る人） */
+const NAV = ["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "プラン", "運営の人"] as const;
+/** できることの全部（ops-team-mock.ts の CAPS と同じ 9 つ・D-192.1 で 7 つ全部が出る人） */
 const ALL = ["inquiry", "peek", "money", "stop", "notice", "distribute", "plan_propose", "plan_decide", "ops_people"];
 /** 残した運営の印（K-1563 の後の形：前回のできることも持つ） */
 const KEPT = { v: 1, member_id: MEMBER, caps: ALL };
@@ -59,7 +60,7 @@ async function seed(page: Page, kept: boolean, token = true): Promise<void> {
     { token: token ? TOKEN : "", key: KEY, value: kept ? JSON.stringify(KEPT) : "" },
   );
 }
-/** 外枠の口の作り物を、できることの全部を持つ人の答えにする（K-1563 の後も 6 つの項目を見るため） */
+/** 外枠の口の作り物を、できることの全部を持つ人の答えにする（K-1563 の後も全部の項目を見るため） */
 async function mockOpsAll(page: Page): Promise<OpsMock> {
   const m = await mockOps(page);
   m.on.shell = () => ({ status: 200, body: { data: shellOf({ operator: { member_id: MEMBER, caps: ALL } }) } });
@@ -90,14 +91,14 @@ const opsShape = async (page: Page) => ({
 });
 
 test.describe("K-1409 運営の外枠の読み中", () => {
-  test("K1409-UI-001 残した値が無く外枠の口を待つ間：メニューに棒 6・項目のリンク 0・数の印 0・本文に棒の箱 1・一覧の口 0 回。答えで項目 6・棒 0・一覧の口 1 回", async ({
+  test("K1409-UI-001 残した値が無く外枠の口を待つ間：メニューに棒 7・項目のリンク 0・数の印 0・本文に棒の箱 1・一覧の口 0 回。答えで項目 7・棒 0・一覧の口 1 回", async ({
     page,
   }) => {
     const m = await mockOpsAll(page);
     await seed(page, false);
     const release = await holdShell(page);
     await openOps(page);
-    await expect(skels(page)).toHaveCount(6);
+    await expect(skels(page)).toHaveCount(7);
     await expect(items(page)).toHaveCount(0);
     await expect(badges(page)).toHaveCount(0);
     await expect(page.locator("#k-main .k-skel-box")).toHaveCount(1);
@@ -114,11 +115,11 @@ test.describe("K-1409 運営の外枠の読み中", () => {
     await mockOpsAll(page);
     await seed(page, false);
     await openOps(page);
-    await expect(items(page)).toHaveCount(6);
+    await expect(items(page)).toHaveCount(7);
     await expect.poll(async () => JSON.parse((await stored(page)) ?? "null")).toEqual(KEPT);
   });
 
-  test("K1409-UI-003 残した値があり外枠の口を待つ間：項目 6 が答えの前に出る・「ワークスペース」が今・数の印 0・メニューの棒 0・本文に棒の箱 1・一覧の口 0 回。答えで数の印（問い合わせ 3・請求 2）・一覧の口 1 回", async ({
+  test("K1409-UI-003 残した値があり外枠の口を待つ間：項目 7 が答えの前に出る・「ワークスペース」が今・数の印 0・メニューの棒 0・本文に棒の箱 1・一覧の口 0 回。答えで数の印（問い合わせ 3・請求 2）・一覧の口 1 回", async ({
     page,
   }) => {
     const m = await mockOpsAll(page);
@@ -157,7 +158,7 @@ test.describe("K-1409 運営の外枠の読み中", () => {
     await expect.poll(() => stored(page)).toBeNull();
   });
 
-  test("K1409-UI-006 残した値があり外枠の口が 503：項目 6 は出たまま・数の印 0・運営の鍵は残る・頁が出る", async ({
+  test("K1409-UI-006 残した値があり外枠の口が 503：項目 7 は出たまま・数の印 0・運営の鍵は残る・頁が出る", async ({
     page,
   }) => {
     const m = await mockOpsAll(page);
@@ -165,13 +166,13 @@ test.describe("K-1409 運営の外枠の読み中", () => {
     await seed(page, true);
     await openOps(page);
     await expect.poll(() => listCalls(m)).toBeGreaterThan(0);
-    await expect(items(page)).toHaveCount(6);
+    await expect(items(page)).toHaveCount(7);
     await expect(badges(page)).toHaveCount(0);
     await expect(page.locator("#k-main h1").first()).toBeVisible();
     expect(JSON.parse((await stored(page)) ?? "null")).toEqual(KEPT);
   });
 
-  test("K1409-UI-012 残した値があり外枠の口が網で切れる（abort）：項目 6 は出たまま・数の印 0・運営の鍵は残る・頁が出る", async ({
+  test("K1409-UI-012 残した値があり外枠の口が網で切れる（abort）：項目 7 は出たまま・数の印 0・運営の鍵は残る・頁が出る", async ({
     page,
   }) => {
     const m = await mockOpsAll(page);
@@ -179,12 +180,12 @@ test.describe("K-1409 運営の外枠の読み中", () => {
     await seed(page, true);
     await openOps(page);
     await expect(page.locator("#k-main h1").first()).toBeVisible();
-    await expect(items(page)).toHaveCount(6);
+    await expect(items(page)).toHaveCount(7);
     await expect(badges(page)).toHaveCount(0);
     expect(JSON.parse((await stored(page)) ?? "null")).toEqual(KEPT);
   });
 
-  test("K1409-UI-013 印（kaname.token）が無く残した値だけあるとき：残した値を使わず、メニューに棒 6・項目のリンク 0。外枠の口の 401 で運営のログインへ移り、運営の鍵は消える", async ({
+  test("K1409-UI-013 印（kaname.token）が無く残した値だけあるとき：残した値を使わず、メニューに棒 7・項目のリンク 0。外枠の口の 401 で運営のログインへ移り、運営の鍵は消える", async ({
     page,
   }) => {
     const m = await mockOpsAll(page);
@@ -192,7 +193,7 @@ test.describe("K-1409 運営の外枠の読み中", () => {
     await seed(page, true, false);
     const release = await holdShell(page);
     await openOps(page);
-    await expect(skels(page)).toHaveCount(6);
+    await expect(skels(page)).toHaveCount(7);
     await expect(items(page)).toHaveCount(0);
     release();
     await page.waitForURL(/\/ops\/login/);

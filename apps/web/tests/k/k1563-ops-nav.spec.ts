@@ -6,6 +6,8 @@
 //   道を直に開いたときの「見る権限がありません」と口の 403 は変えない。右上の自分のメニュー・探す・鈴は K-1915 で使える形にした（UI-019 を書き替え）。
 //   口は ops-mock.ts（外枠・ログイン）と ops-team-mock.ts（運営の人の一覧）が網の手前で差し替える。外枠の口はここで止める。固定の待ちは使わない。
 //   「一瞬も出ない」は、頁を読む前に置いた MutationObserver が、描かれた左のメニューの項目の字を全部覚えて見る（描く前に走る）。
+//   K-2030（2026-12-28 の決め）：左のメニューに独立した行「プラン」（配るもの のすぐ下・/ops/plans・できることは plan_propose か plan_decide）が増えた。
+//   できること 6 つの人（plan_propose を持つ）は 5 つ・全部を持つ人は 7 つ・棒は 7 に替えた（11_tickets/K-2030.md「前からの試験を替えた所」）。
 //   行 ID は 11_tickets/K-1563.md の表と 1 対 1。テストはチケットを切る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）
 import { expect, test, type Page } from "@playwright/test";
 import { expectDisabled } from "../_lib/hydrated";
@@ -22,9 +24,9 @@ const NOTE = "顧客の画面とは別の場所。操作はすべて運営の記
 const SIX = ["inquiry", "peek", "stop", "notice", "distribute", "plan_propose"];
 /** できることの全部（ops-team-mock.ts の CAPS と同じ 9 つ） */
 const ALL = ["inquiry", "peek", "money", "stop", "notice", "distribute", "plan_propose", "plan_decide", "ops_people"];
-const NAV_ALL = ["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "運営の人"];
-const NAV_SIX = ["ワークスペース", "問い合わせ", "お知らせ", "配るもの"];
-const HREF_SIX = ["/ops", "/ops/support", "/ops/notices", "/ops/skills"];
+const NAV_ALL = ["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "プラン", "運営の人"];
+const NAV_SIX = ["ワークスペース", "問い合わせ", "お知らせ", "配るもの", "プラン"];
+const HREF_SIX = ["/ops", "/ops/support", "/ops/notices", "/ops/skills", "/ops/plans"];
 /** SIX の人に一度も描かれてはいけない字 */
 const HIDDEN_SIX = ["請求", "運営の人"];
 
@@ -108,7 +110,7 @@ async function signedIn(page: Page, baseURL: string | undefined, caps: string[],
 }
 
 test.describe("K-1563 できることで出す左のメニュー", () => {
-  test("K1563-UI-001 できること 6 つの人（staging の再現）で /ops：左のメニューは ワークスペース・問い合わせ・お知らせ・配るもの の 4 つ。請求（/ops/billing）と運営の人（/ops/team）の項目は無い。下の注記は出る・今の項目は ワークスペース", async ({
+  test("K1563-UI-001 できること 6 つの人（staging の再現）で /ops：左のメニューは ワークスペース・問い合わせ・お知らせ・配るもの・プラン の 5 つ。請求（/ops/billing）と運営の人（/ops/team）の項目は無い。下の注記は出る・今の項目は ワークスペース", async ({
     page,
     baseURL,
   }) => {
@@ -137,7 +139,7 @@ test.describe("K-1563 できることで出す左のメニュー", () => {
     await expect(page.locator(MENU).getByText(NOTE, { exact: true })).toBeVisible();
   });
 
-  test("K1563-UI-004 できることの全部：6 つが上から ワークスペース・問い合わせ・お知らせ・請求・配るもの、下に 運営の人。行き先は /ops の道・数の印は 問い合わせ 3・請求 2", async ({
+  test("K1563-UI-004 できることの全部：7 つが上から ワークスペース・問い合わせ・お知らせ・請求・配るもの・プラン、下に 運営の人。行き先は /ops の道・数の印は 問い合わせ 3・請求 2", async ({
     page,
     baseURL,
   }) => {
@@ -149,13 +151,14 @@ test.describe("K-1563 できることで出す左のメニュー", () => {
       "/ops/notices",
       "/ops/billing",
       "/ops/skills",
+      "/ops/plans",
       "/ops/team",
     ]);
     await expect(items(page).filter({ hasText: "問い合わせ" }).locator(".k-nav-badge")).toHaveText("3");
     await expect(items(page).filter({ hasText: "請求" }).locator(".k-nav-badge")).toHaveText("2");
   });
 
-  test("K1563-UI-005 できることを 1 つだけ持つ人（money・notice・distribute・ops_people・peek）：ワークスペース とその項目だけ（peek は ワークスペース だけ）。money のときは請求の数の印 2", async ({
+  test("K1563-UI-005 できることを 1 つだけ持つ人（money・notice・distribute・plan_propose・plan_decide・ops_people・peek）：ワークスペース とその項目だけ（plan_propose・plan_decide はどちらも プラン・peek は ワークスペース だけ）。money のときは請求の数の印 2", async ({
     page,
     baseURL,
   }) => {
@@ -165,6 +168,8 @@ test.describe("K-1563 できることで出す左のメニュー", () => {
     for (const [cap, want] of [
       ["notice", ["ワークスペース", "お知らせ"]],
       ["distribute", ["ワークスペース", "配るもの"]],
+      ["plan_propose", ["ワークスペース", "プラン"]],
+      ["plan_decide", ["ワークスペース", "プラン"]],
       ["ops_people", ["ワークスペース", "運営の人"]],
       ["peek", ["ワークスペース"]],
     ] as const) {
@@ -205,7 +210,7 @@ test.describe("K-1563 道を直に開く・幅", () => {
     await expect(page.locator(`${MENU} a[href="/ops/team"]`)).toHaveCount(0);
   });
 
-  test("K1563-UI-008 幅 375・できること 6 つ：左のバーは出ず、引き出しに同じ 4 つ。［配るもの］を押すと /ops/skills に移り引き出しが閉じる", async ({
+  test("K1563-UI-008 幅 375・できること 6 つ：左のバーは出ず、引き出しに同じ 5 つ。［配るもの］を押すと /ops/skills に移り引き出しが閉じる", async ({
     page,
     baseURL,
   }) => {
@@ -218,12 +223,12 @@ test.describe("K-1563 道を直に開く・幅", () => {
     await expect(page.locator(DRAWER)).toHaveCount(0);
   });
 
-  test("K1563-UI-009 幅 768（字を隠すレール）・できること 6 つ：項目は 4 つで行き先は /ops・/ops/support・/ops/notices・/ops/skills", async ({
+  test("K1563-UI-009 幅 768（字を隠すレール）・できること 6 つ：項目は 5 つで行き先は /ops・/ops/support・/ops/notices・/ops/skills・/ops/plans", async ({
     page,
     baseURL,
   }) => {
     await signedIn(page, baseURL, SIX, "/ops", 768);
-    await expect(items(page)).toHaveCount(4);
+    await expect(items(page)).toHaveCount(5);
     expect(await hrefs(page)).toEqual(HREF_SIX);
   });
 
@@ -241,7 +246,7 @@ test.describe("K-1563 道を直に開く・幅", () => {
 });
 
 test.describe("K-1563 答えを待つ間・読めないとき", () => {
-  test("K1563-UI-011 この PC に運営の印（前回のできること 6 つ）があり外枠の口を待つ間：左のメニューは残したできることの 4 つ（棒 0・数の印 0）。答え（できること 6 つ）でも 4 つで数の印が付き、請求・運営の人 は一度も描かれない（D-192.3）", async ({
+  test("K1563-UI-011 この PC に運営の印（前回のできること 6 つ）があり外枠の口を待つ間：左のメニューは残したできることの 5 つ（棒 0・数の印 0）。答え（できること 6 つ）でも 5 つで数の印が付き、請求・運営の人 は一度も描かれない（D-192.3）", async ({
     page,
   }) => {
     const m = await mockOps(page);
@@ -260,7 +265,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     for (const t of HIDDEN_SIX) expect(s, t).not.toContain(t);
   });
 
-  test("K1563-UI-012 印が無く外枠の口を待つ間：メニューに棒 6・項目 0（K-1409 のまま）。答え（できること 6 つ）で 4 つになり、請求・運営の人 は一度も描かれない", async ({
+  test("K1563-UI-012 印が無く外枠の口を待つ間：メニューに棒 7・項目 0（K-1409 の形・K-2030 で 7）。答え（できること 6 つ）で 5 つになり、請求・運営の人 は一度も描かれない", async ({
     page,
   }) => {
     const m = await mockOps(page);
@@ -269,7 +274,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     await seed(page, null);
     const release = await holdShell(page);
     await openOps(page);
-    await expect(skels(page)).toHaveCount(6);
+    await expect(skels(page)).toHaveCount(7);
     await expect(items(page)).toHaveCount(0);
     release();
     await expect(labels(page)).toHaveText(NAV_SIX);
@@ -278,7 +283,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     for (const t of HIDDEN_SIX) expect(s, t).not.toContain(t);
   });
 
-  test("K1563-UI-013 運営の印（前回のできること 6 つ）があり外枠の口が 503：残したできることの 4 つ・数の印 0・頁の見出しは出る。請求・運営の人 は一度も描かれず、後から増えも減りもしない。残した印は替わらない（D-192.3）", async ({
+  test("K1563-UI-013 運営の印（前回のできること 6 つ）があり外枠の口が 503：残したできることの 5 つ・数の印 0・頁の見出しは出る。請求・運営の人 は一度も描かれず、後から増えも減りもしない。残した印は替わらない（D-192.3）", async ({
     page,
   }) => {
     const m = await mockOps(page);
@@ -294,7 +299,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     expect(await storedMark(page)).toEqual(keptOf(SIX));
   });
 
-  test("K1563-UI-014 運営の印（前回のできること 6 つ）があり外枠の口が網で切れる（abort）：UI-013 と同じ（残したできることの 4 つ・数の印 0・頁の見出し・請求・運営の人 は一度も描かれない・残した印は替わらない）", async ({
+  test("K1563-UI-014 運営の印（前回のできること 6 つ）があり外枠の口が網で切れる（abort）：UI-013 と同じ（残したできることの 5 つ・数の印 0・頁の見出し・請求・運営の人 は一度も描かれない・残した印は替わらない）", async ({
     page,
   }) => {
     const m = await mockOps(page);
@@ -309,7 +314,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     expect(await storedMark(page)).toEqual(keptOf(SIX));
   });
 
-  test("K1563-UI-015 外枠の口が 200 でも operator.caps が並びでない（字の 1 つ・operator が無い）：答えが読めないので、入ったときの答え（できること 6 つ）で残した前回のできることの 4 つ。残した印は書き替えない（D-192.3）", async ({
+  test("K1563-UI-015 外枠の口が 200 でも operator.caps が並びでない（字の 1 つ・operator が無い）：答えが読めないので、入ったときの答え（できること 6 つ）で残した前回のできることの 5 つ。残した印は書き替えない（D-192.3）", async ({
     page,
     baseURL,
   }) => {
@@ -328,7 +333,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     expect(await storedMark(page)).toEqual(keptOf(SIX));
   });
 
-  test("K1563-UI-021 caps を持たない古い印（K-1409 の形）があり外枠の口を待つ間：メニューの所に棒 6・項目 0（入り直しを求めない）。答え（できること 6 つ）で 4 つ・棒 0、請求・運営の人 は一度も描かれず、印は前回のできることを持つ形に書き直る（D-192.3）", async ({
+  test("K1563-UI-021 caps を持たない古い印（K-1409 の形）があり外枠の口を待つ間：メニューの所に棒 7・項目 0（入り直しを求めない）。答え（できること 6 つ）で 5 つ・棒 0、請求・運営の人 は一度も描かれず、印は前回のできることを持つ形に書き直る（D-192.3）", async ({
     page,
   }) => {
     const m = await mockOps(page);
@@ -337,7 +342,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     await seed(page, OLD_KEPT);
     const release = await holdShell(page);
     await openOps(page);
-    await expect(skels(page)).toHaveCount(6);
+    await expect(skels(page)).toHaveCount(7);
     await expect(items(page)).toHaveCount(0);
     expect(new URL(page.url()).pathname).toBe("/ops");
     release();
@@ -352,7 +357,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     ["caps を持たない古い印", OLD_KEPT],
     ["残した印が無い", null],
   ] as const)
-    test(`K1563-UI-022 ${kind}で外枠の口が 503：メニューの所に棒 6・項目 0・数の印 0（項目は一度も描かれない）。頁の見出しは出る（D-192.3）`, async ({
+    test(`K1563-UI-022 ${kind}で外枠の口が 503：メニューの所に棒 7・項目 0・数の印 0（項目は一度も描かれない）。頁の見出しは出る（D-192.3）`, async ({
       page,
     }) => {
       const m = await mockOps(page);
@@ -362,7 +367,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
       await openOps(page);
       await expect(page.locator("#k-main h1").first()).toBeVisible();
       await expect.poll(() => shellCalls(m)).toBeGreaterThan(0);
-      await expect(skels(page)).toHaveCount(6);
+      await expect(skels(page)).toHaveCount(7);
       await expect(items(page)).toHaveCount(0);
       await expect(badges(page)).toHaveCount(0);
       expect(await seen(page)).toEqual([]);
@@ -372,7 +377,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
     ["残した印（前回のできることの全部）がある", keptOf(ALL)],
     ["残した印が無い", null],
   ] as const)
-    test(`K1563-UI-023 ${kind}とき外枠の口が 503 で /ops/billing/template を開く：いまの場所は頁が渡した「請求」「請求書の型」のまま（答えの後の枝は Provider と crumbs を残す）。左のメニューは印ありなら 6 つ・印なしなら棒 6（D-192.3）`, async ({
+    test(`K1563-UI-023 ${kind}とき外枠の口が 503 で /ops/billing/template を開く：いまの場所は頁が渡した「請求」「請求書の型」のまま（答えの後の枝は Provider と crumbs を残す）。左のメニューは印ありなら 7 つ・印なしなら棒 7（D-192.3）`, async ({
       page,
     }) => {
       // 請求書の型の口の答えは問わない（ops-mock の既定の答え 501 で、頁は見出しと読めない形を出す）
@@ -388,7 +393,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
         await expect(labels(page)).toHaveText(NAV_ALL);
         await expect(skels(page)).toHaveCount(0);
       } else {
-        await expect(skels(page)).toHaveCount(6);
+        await expect(skels(page)).toHaveCount(7);
         await expect(items(page)).toHaveCount(0);
       }
       await expect(badges(page)).toHaveCount(0);
@@ -396,7 +401,7 @@ test.describe("K-1563 答えを待つ間・読めないとき", () => {
 });
 
 test.describe("K-1563 できることが変わった直後", () => {
-  test("K1563-UI-016 外した：全部を持つ人が /ops/team を開いた後に money・ops_people を外された。外枠の口を読み直すまで（頁の中で移るだけでは読み直さない）メニューは 6 つのまま。読み直した直後の 1 回は答えまで残した前回のできることの 6 つ（D-192.3）、答えで 請求・運営の人 が消えて 4 つになり、印も 6 つのできることに書き直る", async ({
+  test("K1563-UI-016 外した：全部を持つ人が /ops/team を開いた後に money・ops_people を外された。外枠の口を読み直すまで（頁の中で移るだけでは読み直さない）メニューは 7 つのまま。読み直した直後の 1 回は答えまで残した前回のできることの 7 つ（D-192.3）、答えで 請求・運営の人 が消えて 5 つになり、印も 6 つのできることに書き直る", async ({
     page,
     baseURL,
   }) => {
@@ -427,7 +432,7 @@ test.describe("K-1563 できることが変わった直後", () => {
     await expect.poll(() => storedMark(page)).toEqual(keptOf(SIX));
   });
 
-  test("K1563-UI-017 付けた：できること 6 つの人に money・ops_people が付いた。読み直すと 請求（数の印 2）と 運営の人 が出て 6 つ", async ({
+  test("K1563-UI-017 付けた：できること 6 つの人に money・ops_people が付いた。読み直すと 請求（数の印 2）と 運営の人 が出て 7 つ", async ({
     page,
     baseURL,
   }) => {

@@ -1,4 +1,4 @@
-// K-991「配るもの › プランの画面」の単体の試験（画面の外の、決まった形だけ）：
+// K-991「運営のプランの画面」の単体の試験（画面の外の、決まった形だけ）：
 //   口の答え（K-987 の PlanOps・PlanHistoryRow・K-989 の影響）→ 部品の値（features/F12/ops2/plans-shape.ts）。
 //   字は下絵（features/F12/ops2/views-plans.tsx・ops2-sample.ts の IMPACT_ROWS）が正。ブラウザ・口は使わない。
 //   行 ID は 11_tickets/K-991.md の表。テストはチケットを作る人が書き、実装する人は変えない

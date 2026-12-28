@@ -1,4 +1,4 @@
-// K-1935「配るもの › プラン：［プランを足す］」の単体の試験（画面の外の、決まった形だけ）：
+// K-1935「運営のプラン：［プランを足す］」の単体の試験（画面の外の、決まった形だけ）：
 //   小窓の値 → 口の体（proposeOpsPlanAdd）、新しいプランの案（listPlanProposals の 1 行）→ プランの頁の箱・決める頁の字
 //   （features/F12/ops2/plan-add-shape.ts）。時刻は日本の暦。ブラウザ・口は使わない。行 ID は 11_tickets/K-1935.md の表
 import { describe, expect, it } from "vitest";

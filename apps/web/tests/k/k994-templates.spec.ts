@@ -110,7 +110,7 @@ test.describe("K-994 中身", () => {
     expect(m.calls.filter((c) => !c.startsWith("GET"))).toEqual([]);
   });
 
-  test("K994-UI-006 中の行き先：操作・ひな形・プランの行き先は本番の道・今の頁に aria-current", async ({
+  test("K994-UI-006 中の行き先：操作・ひな形の 2 つで行き先は本番の道・今の頁に aria-current。プランの行き先は無い（K-2030：プランは配るものの外）", async ({
     page,
     baseURL,
   }) => {
@@ -119,7 +119,8 @@ test.describe("K-994 中身", () => {
     const link = (n: string) => nav.getByRole("link").filter({ hasText: n });
     await expect(link("操作")).toHaveAttribute("href", OPS);
     await expect(link("ひな形")).toHaveAttribute("href", TPL);
-    await expect(link("プラン")).toHaveAttribute("href", "/ops/skills/plans");
+    await expect(nav.getByRole("link")).toHaveCount(2);
+    await expect(link("プラン")).toHaveCount(0);
     await expect(link("ひな形")).toHaveAttribute("aria-current", "page");
   });
 

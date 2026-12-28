@@ -1,0 +1,20 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/F12/ops2/plan-old-path.ts",
+    "apps/web/app/(ops)/ops/skills/plans/**",
+    "apps/web/app/(ops)/ops/plans/page.tsx",
+    "apps/web/app/(ops)/ops/plans/new/**",
+    "apps/web/app/(ops)/ops/plans/proposals/**"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2030-ops-plans-nav.spec.ts",
+    "apps/web/test/k2030-plan-old-path.test.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/test/k2030-plan-old-path.test.ts": "features/F12/ops2/plan-old-path の planNewPath と plan-crumbs-shape の PLANS_PATH を import して呼ぶだけ（repo のファイルは読まない）・K-2030"
+ }
+}

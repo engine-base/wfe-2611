@@ -232,14 +232,22 @@ test("K941-UI-006 27 状態のどれを開いても、口（/api/）を 1 回も
   expect(bridge).toBe(0);
 });
 
-test("K941-UI-007 運営の外枠：左のメニューは ワークスペース・問い合わせ（3）・お知らせ・請求（2）・配るもの の順で下に運営の人、一覧ではワークスペースが今の印、左上は「Kaname」と「運営」の札", async ({
+test("K941-UI-007 運営の外枠：左のメニューは ワークスペース・問い合わせ（3）・お知らせ・請求（2）・配るもの・プラン（K-2030）の順で下に運営の人、一覧ではワークスペースが今の印、左上は「Kaname」と「運営」の札", async ({
   page,
 }) => {
   await guard(page);
   await openState(page, DIR, "op-list", 1440);
   const nav = page.getByRole("navigation", { name: "運営のメニュー", exact: true });
   const items = nav.locator("a.k-nav-item .k-nav-label");
-  await expect(items).toHaveText(["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "運営の人"]);
+  await expect(items).toHaveText([
+    "ワークスペース",
+    "問い合わせ",
+    "お知らせ",
+    "請求",
+    "配るもの",
+    "プラン",
+    "運営の人",
+  ]);
   await expect(nav.getByRole("link", { name: /^ワークスペース/ })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByLabel("3 件", { exact: true })).toBeVisible();
   await expect(nav.getByLabel("2 件", { exact: true })).toBeVisible();

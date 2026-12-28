@@ -1,4 +1,4 @@
-// K-1518「運営の管理画面：プランごとに Claude から使える物（12 のまとまり）を変える（/ops/skills/plans/mcp）」の画面の試験（実 Chrome・実装より先に積む）。
+// K-1518「運営の管理画面：プランごとに Claude から使える物（12 のまとまり）を変える（/ops/plans/mcp）」の画面の試験（実 Chrome・実装より先に積む）。
 //   正の絵：モック /dev/mock/f12-ops2 の oq-plan-mcp・oq-plan-mcp-*（13 状態・この葉が持ち主）。部品は features/F12/ops-plan-mcp（モックも同じ部品で描く）。
 //   口は網の手前で差し替える（ops-mock.ts → ops-plans-mock.ts → ops-plan-mcp-mock.ts の順）。今は ops-plan-mcp-mock.ts の MCP_NOW に止める（page.clock）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。行 ID は 11_tickets/K-1518.md の表と 1 対 1
@@ -55,7 +55,7 @@ const PAIRS: FidelityPair[] = [
   pair("state", ".k-state", [...BOX, "texts"]),
   pair("feed", ".k-op-feed", [...BOX, "texts"]),
 ];
-const HISTORY = "/ops/skills/plans/history";
+const HISTORY = "/ops/plans/history";
 const SAVE_LABEL = "本人確認をして保存する";
 const OPEN_CONFIRM = "確かめて保存する…";
 
@@ -268,13 +268,13 @@ test.describe("K-1518 見た目", () => {
 // ---- 開く・トグル ----
 
 test.describe("K-1518 開く・トグル", () => {
-  test("K1518-UI-014 入口：いまのプランの札「Claude から使う」→ /ops/skills/plans/mcp・札が今の印・読む口 1 回", async ({
+  test("K1518-UI-014 入口：いまのプランの札「Claude から使う」→ /ops/plans/mcp・札が今の印・読む口 1 回", async ({
     page,
     baseURL,
   }) => {
-    const w = await open(page, baseURL, "/ops/skills/plans");
+    const w = await open(page, baseURL, "/ops/plans");
     await btn(page, "Claude から使う").click();
-    await expectArrived(page, /\/ops\/skills\/plans\/mcp$/);
+    await expectArrived(page, /\/ops\/plans\/mcp$/);
     await expect(btn(page, "Claude から使う")).toHaveAttribute("aria-pressed", "true");
     await expect.poll(() => countMcp(w.mcp, "GET /api/v1/ops/mcp_plan_caps")).toBe(1);
   });

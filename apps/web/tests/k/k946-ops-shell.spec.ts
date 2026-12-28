@@ -6,6 +6,7 @@
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。行 ID は 11_tickets/K-946.md の表と 1 対 1
 //   v1.0.6.1（K-1563・D-192.1・D-192.3）：左のメニューはできることに無い項目を出さない。答えが読めないときは、この PC に残した前回のできることで出す。
 //   UI-010・014 は全部を持つ人に、UI-012・013・017 は出る数を替えた（11_tickets/K-1563.md「前からの試験を替えた所」）
+//   K-2030（2026-12-28 の決め）：左のメニューに独立した行「プラン」（配るもの のすぐ下・/ops/plans）が増えた。UI-010・014 の並びと数を 7 つに替えた（11_tickets/K-2030.md「前からの試験を替えた所」）
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
 import { AUTH_PAIRS, MATCH_WIDTHS, matchMock } from "./stage2-match";
@@ -22,8 +23,8 @@ const MSG = {
   termsRequired: "利用規約とプライバシーポリシーが新しくなりました。同意してから続けてください",
 } as const;
 const MENU = 'nav[aria-label="運営のメニュー"]';
-const NAV = ["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの"] as const;
-/** できることの全部（D-192.1・K-1563 の後は、左のメニューに 6 つ全部が出るのはこの人だけ） */
+const NAV = ["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "プラン"] as const;
+/** できることの全部（D-192.1・K-1563 の後は、左のメニューに 7 つ全部が出るのはこの人だけ（K-2030 でプランが増えた）） */
 const ALL_CAPS = [
   "inquiry",
   "peek",
@@ -41,6 +42,7 @@ const NAV_HREF: Record<string, string> = {
   お知らせ: "/ops/notices",
   請求: "/ops/billing",
   配るもの: "/ops/skills",
+  プラン: "/ops/plans",
   運営の人: "/ops/team",
 };
 const CORS = {
@@ -323,7 +325,7 @@ test.describe("K-946 /ops の入れ物（入っていない・役が違う）", 
 });
 
 test.describe("K-946 運営の外枠", () => {
-  test("K946-UI-010 できることの全部を持つ人の左のメニュー：上から ワークスペース・問い合わせ・お知らせ・請求・配るもの、下に 運営の人。行き先は /ops の道。いまの画面に印（K-1563 で全部を持つ人に替えた）", async ({
+  test("K946-UI-010 できることの全部を持つ人の左のメニュー：上から ワークスペース・問い合わせ・お知らせ・請求・配るもの・プラン、下に 運営の人。行き先は /ops の道。いまの画面に印（K-1563 で全部を持つ人に替えた・K-2030 でプランを足した）", async ({
     page,
     baseURL,
   }) => {
@@ -385,7 +387,7 @@ test.describe("K-946 運営の外枠", () => {
     await expect(nav.locator(".k-nav-badge")).toHaveCount(0);
   });
 
-  test("K946-UI-014 狭い幅（375）・できることの全部を持つ人：左のバーを出さず、帯の左のボタンで引き出しが開き、同じ 6 つが出る。押すと閉じて移る（K-1563 で全部を持つ人に替えた）", async ({
+  test("K946-UI-014 狭い幅（375）・できることの全部を持つ人：左のバーを出さず、帯の左のボタンで引き出しが開き、同じ 7 つが出る。押すと閉じて移る（K-1563 で全部を持つ人に替えた・K-2030 で 7 つ）", async ({
     page,
     baseURL,
   }) => {
@@ -395,7 +397,7 @@ test.describe("K-946 運営の外枠", () => {
     await page.getByRole("button", { name: "メニューを開く", exact: true }).click();
     await expect(page.locator(MENU)).toBeHidden();
     const drawer = page.locator("#k-op-drawer");
-    await expect(drawer.locator(".k-nav-item .k-nav-label")).toHaveCount(6);
+    await expect(drawer.locator(".k-nav-item .k-nav-label")).toHaveCount(7);
     await drawer.locator(".k-nav-item", { hasText: "お知らせ" }).click();
     await page.waitForURL(/\/ops\/notices$/);
   });
