@@ -9854,15 +9854,6 @@
   },
   {
    "paths": [
-    "apps/web/features/V2/app-setup/**",
-    "apps/web/app/(work)/settings/app/**"
-   ],
-   "tests": [
-    "apps/web/tests/k/k2023-app-setup.spec.ts"
-   ]
-  },
-  {
-   "paths": [
     "apps/api/src/hooks/task-day.ts",
     "apps/api/src/features/F7/task-day/**",
     "apps/api/src/mcp/tools/task_day.ts",
@@ -10044,6 +10035,28 @@
   },
   {
    "paths": [
+    "apps/api/src/hooks/company-model.ts",
+    "apps/api/src/features/F10/company-model/**",
+    "apps/api/src/mcp/tools/company_model.ts",
+    "packages/db/migrations/20261228210300_company_model.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/company-model.test.ts",
+    "apps/api/test/mcp/company-model.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F10/company-model.test.ts",
+    "apps/api/test/mcp/company-model.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_company_model.test.ts",
+    "apps/api/test/generated/post_company_model_templates.test.ts"
+   ]
+  },
+  {
+   "paths": [
     "packages/db/migrations/20261228202100_member_skills_use.sql",
     "packages/db/policies/20261228202100_member_skills_use.sql",
     "apps/api/src/features/F5/member-skills/reply.ts",
@@ -10190,6 +10203,15 @@
     "apps/web/tests/k/k2022-ticket-repeat.spec.ts",
     "apps/web/tests/k/k2022-ticket-repeat-places.spec.ts",
     "apps/web/test/k2022-repeat-rule.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/app-setup/**",
+    "apps/web/app/(work)/settings/app/**"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2023-app-setup.spec.ts"
    ]
   },
   {
