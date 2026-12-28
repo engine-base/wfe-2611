@@ -1,6 +1,6 @@
 // 運営：プラン の下絵（K-2011）で、本体のプランの画面に今日足した物だけの見た目（決める人 2026-12-27）。値を受け取って描くだけ（口は呼ばない）。
 //   頁そのもの（いまのプラン・案を作る・案を決める・記録・Claude から使う）は本体の部品（features/F12/ops2/views-plans.tsx ほか）をそのまま使い、ここには写さない。
-//   足した物：箱の札「おすすめ」と「おすすめにする」（1 つだけ選べる・確かめの小窓）／案の欄「名前」「AI の使用量の上限」／決める頁のその 2 行／差し戻す理由の小窓（本体の画面の中の小窓と同じ形）
+//   足した物：箱の札「おすすめ」と「おすすめにする」（1 つだけ選べる・確かめの小窓）／案の欄「名前」と升「上限と知らせ」（K-2029）／決める頁のその行／差し戻す理由の小窓（本体の画面の中の小窓と同じ形）
 import type { ChangeEvent, ReactNode } from "react";
 import { Badge, Button, Dialog, TextField } from "@/components/k";
 
@@ -53,14 +53,16 @@ export function RecommendConfirm({ name, now, onClose, onConfirm }: RecommendCon
 
 export interface PlanEditExtraProps {
   name: string;
-  llmLimit: string;
-  /** いまの値（欄の下に出す） */
-  now: { name: string; llmLimit: number | undefined };
-  errors: { name?: string | undefined; llmLimit?: string | undefined };
-  onChange: (patch: { name?: string; llmLimit?: string }) => void;
+  /** いまの名前（欄の下に出す） */
+  now: string;
+  /** 欄の下の誤りの字 */
+  error?: string | null | undefined;
+  onChange: (name: string) => void;
+  /** 升「上限と知らせ」（features/F12/ops2/views-plan-shape.tsx の PlanShapeCell） */
+  children?: ReactNode;
 }
-/** 案の「変えるところ」に足す欄：名前・AI の使用量の上限（運営のキーの月の上限・トークン相当・万） */
-export function PlanEditExtra({ name, llmLimit, now, errors, onChange }: PlanEditExtraProps): ReactNode {
+/** 案の「変えるところ」に足す物：欄「名前」と、升「上限と知らせ」（上限の種類は決め打ちにしない・K-2029） */
+export function PlanEditExtra({ name, now, error, onChange, children }: PlanEditExtraProps): ReactNode {
   return (
     <>
       <TextField
@@ -68,20 +70,11 @@ export function PlanEditExtra({ name, llmLimit, now, errors, onChange }: PlanEdi
         name="plan_name"
         maxLength={40}
         value={name}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => onChange({ name: e.target.value })}
-        error={errors.name}
-        description={`顧客の画面と請求書に出る ・ いま ${now.name}`}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
+        error={error}
+        description={`顧客の画面と請求書に出る ・ いま ${now}`}
       />
-      <TextField
-        label="AI の使用量の上限（月・万トークン相当）"
-        name="llm_limit"
-        type="number"
-        inputMode="numeric"
-        value={llmLimit}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => onChange({ llmLimit: e.target.value })}
-        error={errors.llmLimit}
-        description={`運営のキーで使える月の量 ・ ${now.llmLimit === undefined ? "いまは決めていない" : `いま ${now.llmLimit} 万`}`}
-      />
+      {children}
     </>
   );
 }

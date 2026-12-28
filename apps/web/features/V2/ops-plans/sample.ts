@@ -1,6 +1,7 @@
 // 運営：プラン の下絵（K-2011）の仮の値。プランの並びは持たない（features/V2/plans-sample.ts の 1 つの見本を、置き場 plans-store.ts 越しに読む）。
 //   ここに在るのは、案と記録の最初の値だけ。中身は本体の下絵（features/F12/ops2/views-plans.tsx の見本）と同じ話：
 //   佐野がチームの値段を変える案を作り、高本が 1 度差し戻し、直した案が決める人を待っている
+import { addQuotaRow, setQuotaRow, type PlanShapeForm } from "@/features/F12/ops2/plan-shape";
 import { PLAN_DEFS } from "@/features/V2/plans-sample";
 import {
   DECIDER,
@@ -52,7 +53,7 @@ function businessDraft(): MockProposal[] {
     changeProposal({
       d: BUSINESS,
       form: { ...form, price: "45000", reason: "AI の使用量の上限を広げ、そのぶん値段を見直す" },
-      extra: { ...extra, llmLimit: "400" },
+      extra: { ...extra, shape: setQuotaRow(extra.shape, 0, { amount: "400" }) },
       state: "draft",
       prev: undefined,
       id: "seed-business-v2",
@@ -60,6 +61,39 @@ function businessDraft(): MockProposal[] {
     }),
   ];
 }
+/** 小窓「上限と知らせ」の見本：上限の行 2 つ（数で決める行・数を持たない行）と、知らせる % */
+export const SHAPE_ROWS: PlanShapeForm = {
+  membersNone: false,
+  quotas: [
+    { key: "llm_monthly", label: "AI の使用量（月）", amount: "300", unit: "万トークン相当", note: "" },
+    { key: "", label: "追加の分", amount: "", unit: "", note: "使った分だけ請求" },
+  ],
+  notify: "60",
+};
+/** 同じ小窓で、上限を持たないプランの形（上限の行 0・人数の上限を決めない・知らせる % は空） */
+export const SHAPE_NONE: PlanShapeForm = { membersNone: true, quotas: [], notify: "" };
+/** ビジネスの、上限の行と知らせる % を変える案（決める人を待っている） */
+function businessShape(): MockProposal[] {
+  if (!BUSINESS) return [];
+  const { form, extra } = formOf(BUSINESS, undefined);
+  const rows = addQuotaRow(extra.shape);
+  const last = rows.quotas.length - 1;
+  return [
+    changeProposal({
+      d: BUSINESS,
+      form: { ...form, reason: "上限を超えた分の扱いを書き足し、使用量が 6 割で知らせる" },
+      extra: {
+        ...extra,
+        shape: { ...setQuotaRow(rows, last, { label: "追加の分", note: "使った分だけ請求" }), notify: "60" },
+      },
+      state: "waiting",
+      prev: undefined,
+      id: "seed-business-shape",
+      at: at("12-28", "10:10"),
+    }),
+  ];
+}
+
 /** 新しいプラン「スタート」の案（本体の［プランを足す］の小窓の見本と同じ値） */
 const START: MockProposal = addProposal(
   {
@@ -134,4 +168,9 @@ export const OPS_PLANS_DRAFT: OpsPlansState = {
   ...OPS_PLANS,
   proposals: [...businessDraft(), ...TEAM_WAITING],
   focus: BUSINESS?.key ?? null,
+};
+/** 上限の行と知らせる % を変える案が、決める人を待っている（状態 shape-review の入口） */
+export const OPS_PLANS_SHAPE: OpsPlansState = {
+  ...OPS_PLANS,
+  proposals: [...businessShape(), ...TEAM_WAITING],
 };

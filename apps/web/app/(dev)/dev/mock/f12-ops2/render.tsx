@@ -7,7 +7,9 @@ import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
 import { InboxPage } from "@/features/F12/ops2/views-inbox";
 import { NoticeNewPage, NoticePage, NoticePublishConfirm, NoticesPage } from "@/features/F12/ops2/views-notices";
 import { BillsIssueConfirm, BillsPage, PayDialog } from "@/features/F12/ops2/views-bills";
+import { shapeFormOf, shapeNowOf, shapeSummary } from "@/features/F12/ops2/plan-shape";
 import { PlanAddDialog } from "@/features/F12/ops2/views-add";
+import { PlanShapeCell } from "@/features/F12/ops2/views-plan-shape";
 import { PlanEditPage, PlanLogPage, PlanReviewPage, PlansPage } from "@/features/F12/ops2/views-plans";
 import {
   OperationVersionDialog,
@@ -17,8 +19,11 @@ import {
   TemplatesPage,
   TemplateUpdatePage,
 } from "@/features/F12/ops2/views-skills";
+import { PlanEditExtra } from "@/features/V2/ops-plans/views";
 import type { Theme } from "@/lib/theme";
 import { planMcpV105 } from "./render-v105";
+
+const noop = () => undefined;
 
 function Ops({ screen, crumbs, children }: { screen: OpsScreen; crumbs: Crumb[]; children: ReactNode }) {
   return (
@@ -177,7 +182,15 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
     case "oq-plan-edit":
       return (
         <Ops screen="ops-plans" crumbs={[...PLANS, { label: "チームの値段を変える案" }]}>
-          <PlanEditPage hrefs={{ nav: null }} />
+          <PlanEditPage
+            hrefs={{ nav: null }}
+            extra={
+              // 本物の案を作る頁と同じ升（名前・上限と知らせ・K-2029）。見本なので押しても何も起きない
+              <PlanEditExtra name="チーム" now="チーム" onChange={noop}>
+                <PlanShapeCell summary={shapeSummary(shapeFormOf(shapeNowOf({ member_limit: 10 })))} onOpen={noop} />
+              </PlanEditExtra>
+            }
+          />
         </Ops>
       );
     case "oq-plan-review":

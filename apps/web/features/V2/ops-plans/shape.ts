@@ -1,7 +1,8 @@
 // 運営：プラン の下絵（K-2011）の、下見の 1 つの見本（features/V2/plans-sample.ts の PlanDef）⇄ 本体のプランの形（features/F12/ops2/plans-shape.ts）。
 //   値を受けて新しい値を返すだけ（画面も置き場も持たない・元の値は変えない）。
 //   本体の画面の部品（PlansPage ほか）と本体の形の関数（planBox・reviewFacts・decideSteps・historyItem ほか）にそのまま渡せる形に当てはめる。
-//   今日足した欄は 2 つだけ：名前を変える・AI の使用量の上限（運営のキーの月の上限・トークン相当・万）
+//   足した物（K-2029）：案で名前を変える・上限の行と知らせる %（種類は決め打ちにしない。本体と同じく案の changes・before に持つ）。
+//   見本の llmLimit（features/V2/plans-sample.ts・支払いの画面の下絵と同じ値）は、上限の行 1 つの見本として出すだけ
 import {
   planBox,
   yen,
@@ -14,16 +15,22 @@ import {
   type PlanValues,
 } from "@/features/F12/ops2/plans-shape";
 import { addChanges, isAddProposal, type PlanAddBody } from "@/features/F12/ops2/plan-add-shape";
+import {
+  nameBody,
+  nameError,
+  shapeBody,
+  shapeFormOf,
+  shapeNowOf,
+  type PlanQuota,
+  type PlanShapeForm,
+  type PlanShapeNow,
+} from "@/features/F12/ops2/plan-shape";
 import type { PlanEditForm } from "@/features/F12/ops2/views-plans";
 import type { PlanDef } from "@/features/V2/plans-sample";
 
-/** 案の 1 つ：本体の案の形に、今日足した欄（名前・AI の使用量の上限）を添えた物 */
+/** 案の 1 つ：本体の案の形そのまま（名前・上限の行・知らせる % も p.changes・p.before に持つ） */
 export interface MockProposal {
   p: PlanProposal;
-  /** 名前を変える時だけ（新しい名前） */
-  name?: string;
-  /** AI の使用量の上限を変える時だけ（万） */
-  llmLimit?: number;
 }
 /** 記録の 1 行：本体の記録の形に、絞り込みに使うプランの鍵を添えた物 */
 export interface LogRow extends PlanHistoryRow {
@@ -47,8 +54,19 @@ export const DECIDER: PlanPerson = { member_id: "op-takamoto", name: "高本 聖
 export const digits = (text: string): number => Number(text.replace(/[^\d]/g, "")) || 0;
 export const versionOf = (d: PlanDef): number => d.version ?? 1;
 export const trialOf = (d: PlanDef): number => d.trial ?? 0;
-export const limitText = (man: number): string => `${man} 万トークン相当`;
-export const LIMIT_LABEL = "AI の使用量の上限（月）";
+/** 見本の llmLimit を出す上限の行の鍵（下絵の中だけ） */
+const LLM_KEY = "llm_monthly";
+/** 人数の上限（字に数字が無ければ上限なし） */
+export const membersOf = (d: PlanDef): number | null => (/\d/.test(d.people) ? digits(d.people) : null);
+const peopleText = (n: number | null): string => (n === null ? "上限なし" : `${n} 人まで`);
+/** 見本の 1 行の上限の行（llmLimit が在れば 1 行・無ければ 0 行） */
+export const quotasOf = (d: PlanDef): PlanQuota[] =>
+  d.llmLimit === undefined
+    ? []
+    : [{ key: LLM_KEY, label: "AI の使用量（月）", amount: d.llmLimit, unit: "万トークン相当", note: "" }];
+/** 見本の 1 行の今の形（知らせる % は見本に無い＝決めていない） */
+export const shapeNowOfDef = (d: PlanDef): PlanShapeNow =>
+  shapeNowOf({ member_limit: membersOf(d), quotas: quotasOf(d), notify_percent: null });
 
 const isOpen = (m: MockProposal): boolean => m.p.state === "draft" || m.p.state === "waiting";
 /** 開いている案（下書き・待っている。新しいプランの案も含む） */
@@ -65,14 +83,17 @@ export function planOps(d: PlanDef, list: readonly MockProposal[]): PlanOps {
     name: d.name,
     version: versionOf(d),
     price_monthly: digits(d.price),
-    member_limit: digits(d.people),
+    member_limit: membersOf(d),
     facts: [
       { label: "人数", value: d.people },
       { label: "使えるもの", value: d.gives },
-      ...(d.llmLimit === undefined ? [] : [{ label: LIMIT_LABEL, value: limitText(d.llmLimit) }]),
     ],
     places: d.places,
     trial_days: trialOf(d),
+    quotas: quotasOf(d),
+    notify_percent: null,
+    recommended: d.recommended,
+    can_recommend: !d.recommended,
     proposal: open
       ? {
           id: open.p.id,
@@ -90,13 +111,13 @@ export const boxOf = (d: PlanDef, list: readonly MockProposal[]): PlanBoxView & 
   key: d.key,
 });
 
-/** 今日足した欄の値（字のまま持つ） */
+/** 足した物の値：名前（字のまま）と、小窓「上限と知らせ」の値 */
 export interface EditExtra {
   name: string;
-  llmLimit: string;
+  shape: PlanShapeForm;
 }
 export type EditField = "price" | "members" | "trial" | "days" | "reason" | "newFrom";
-export type EditErrors = Partial<Record<EditField | keyof EditExtra, string>>;
+export type EditErrors = Partial<Record<EditField | "name", string>>;
 
 /** 案を作る形の最初の値（新しい案は今の値・下書きや差し戻された案はその値） */
 export function formOf(d: PlanDef, m: MockProposal | undefined): { form: PlanEditForm; extra: EditExtra } {
@@ -122,7 +143,7 @@ export function formOf(d: PlanDef, m: MockProposal | undefined): { form: PlanEdi
         newFrom: "",
         reason: "",
       },
-      extra: { name: d.name, llmLimit: d.llmLimit === undefined ? "" : String(d.llmLimit) },
+      extra: { name: d.name, shape: shapeFormOf(shapeNowOfDef(d)) },
     };
   const p = m.p;
   return {
@@ -138,24 +159,20 @@ export function formOf(d: PlanDef, m: MockProposal | undefined): { form: PlanEdi
       newFrom: p.new_from ?? "",
       reason: p.reason,
     },
-    extra: {
-      name: m.name ?? d.name,
-      llmLimit: String(m.llmLimit ?? d.llmLimit ?? ""),
-    },
+    extra: { name: p.changes.name ?? d.name, shape: shapeFormOf(shapeNowOfDef(d), p.changes) },
   };
 }
 
 /** 半角の数字だけの整数（空・小数・負・全角は null） */
 const intOf = (s: string): number | null => (/^\d{1,9}$/.test(s.trim()) ? Number(s.trim()) : null);
-const NAME_MAX = 40;
-
 /** 案の欄の誤り（無ければ空の箱）。値の範囲は本体の［プランを足す］と同じ */
 export function editErrors(form: PlanEditForm, extra: EditExtra, plans: readonly PlanDef[], key: string): EditErrors {
   const e: EditErrors = {};
   const price = intOf(form.price);
   if (price === null || price > 10_000_000) e.price = "0 〜 10,000,000 の整数で入れてください";
   const members = intOf(form.members);
-  if (members === null || members < 1 || members > 10_000) e.members = "1 〜 10,000 の整数で入れてください";
+  if (!extra.shape.membersNone && (members === null || members < 1 || members > 10_000))
+    e.members = "1 〜 10,000 の整数で入れてください";
   const trial = intOf(form.trial);
   if (trial === null || trial > 365) e.trial = "0 〜 365 の整数で入れてください";
   if (form.policy === "after_days") {
@@ -165,12 +182,24 @@ export function editErrors(form: PlanEditForm, extra: EditExtra, plans: readonly
   }
   if (form.newcomer === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(form.newFrom)) e.newFrom = "日を選んでください";
   if (form.reason.trim() === "") e.reason = "理由を入れてください";
-  const name = extra.name.trim();
-  if (name === "") e.name = "名前を入れてください";
-  else if ([...name].length > NAME_MAX) e.name = `名前は ${NAME_MAX} 字までです`;
-  else if (plans.some((p) => p.key !== key && p.name === name)) e.name = "同じ名前のプランがもうあります";
-  if (extra.llmLimit.trim() !== "" && intOf(extra.llmLimit) === null) e.llmLimit = "0 以上の整数で入れてください（万）";
+  // 名前の誤りの字は本体と同じ関数（同じ字を 2 か所に書かない）
+  const name = nameError(
+    extra.name,
+    plans.map((p) => ({ plan_key: p.key, name: p.name })),
+    key,
+  );
+  if (name) e.name = name;
   return e;
+}
+
+/** 小窓の値 → 案の changes に重ねる鍵（変えた物だけ）。足したばかりの行には、下絵の中だけの鍵を付ける */
+function mockShape(shape: PlanShapeForm, now: PlanShapeNow): Pick<PlanValues, "quotas" | "notify_percent"> {
+  const body = shapeBody(shape, now);
+  if (!body) return {};
+  return {
+    ...(body.quotas ? { quotas: body.quotas.map((q, i) => ({ key: `row_${i + 1}`, ...q })) } : {}),
+    ...("notify_percent" in body ? { notify_percent: body.notify_percent ?? null } : {}),
+  };
 }
 
 /** 案を作る形の値 → 案（誤りが無い値を渡す）。prev が在ればその案を直した物 */
@@ -184,14 +213,16 @@ export function changeProposal(a: {
   at: string;
 }): MockProposal {
   const { d, form, extra, prev } = a;
+  const now = shapeNowOfDef(d);
   const before: PlanValues = {
+    name: d.name,
     price_monthly: digits(d.price),
-    member_limit: digits(d.people),
+    member_limit: now.member_limit,
     trial_days: trialOf(d),
+    quotas: [...now.quotas],
+    notify_percent: now.notify_percent,
   };
   const trial = Number(form.trial.trim());
-  const name = extra.name.trim();
-  const limit = extra.llmLimit.trim() === "" ? undefined : Number(extra.llmLimit.trim());
   return {
     p: {
       id: prev?.p.id ?? a.id,
@@ -202,8 +233,10 @@ export function changeProposal(a: {
       before,
       changes: {
         price_monthly: Number(form.price.trim()),
-        member_limit: Number(form.members.trim()),
+        member_limit: extra.shape.membersNone ? null : Number(form.members.trim()),
         ...(trial !== trialOf(d) ? { trial_days: trial } : {}),
+        ...nameBody(extra.name, d.name),
+        ...mockShape(extra.shape, now),
       },
       existing_policy: form.policy,
       notice_days: form.policy === "after_days" ? Number(form.days.trim()) : null,
@@ -219,8 +252,6 @@ export function changeProposal(a: {
       can_edit: a.state === "draft",
       can_decide: a.state === "waiting",
     },
-    ...(name !== d.name ? { name } : {}),
-    ...(limit !== undefined && limit !== d.llmLimit ? { llmLimit: limit } : {}),
   };
 }
 
@@ -232,6 +263,7 @@ export function addProposal(body: PlanAddBody, baseName: string, id: string, at:
     trial_days: body.trial_days,
     base_plan_key: body.base_plan_key,
     base_plan_name: baseName,
+    ...(body.quotas ? { quotas: body.quotas } : {}),
   };
   return {
     p: {
@@ -318,7 +350,7 @@ export function decided(plans: readonly PlanDef[], m: MockProposal): PlanDef[] {
       name: m.p.plan_name,
       price: yen(c.price),
       places: 0,
-      people: `${c.members} 人まで`,
+      people: peopleText(c.members),
       abilities: base?.abilities ?? "",
       duties: base?.duties ?? "",
       runs: base?.runs ?? "",
@@ -326,23 +358,27 @@ export function decided(plans: readonly PlanDef[], m: MockProposal): PlanDef[] {
       recommended: false,
       version: 1,
       trial: c.trial,
-      ...(base?.llmLimit === undefined ? {} : { llmLimit: base.llmLimit }),
+      // 上限の行を写さない案（quotas が空）は上限を持たない。写す案は元にするプランの値
+      ...(m.p.changes.quotas !== undefined || base?.llmLimit === undefined ? {} : { llmLimit: base.llmLimit }),
     };
     return [...plans, added];
   }
-  return plans.map((d) =>
-    d.key !== m.p.plan_key
-      ? d
-      : {
-          ...d,
-          name: m.name ?? d.name,
-          price: yen(m.p.changes.price_monthly ?? digits(d.price)),
-          people: `${m.p.changes.member_limit ?? digits(d.people)} 人まで`,
-          version: m.p.to_version,
-          trial: m.p.changes.trial_days ?? trialOf(d),
-          ...(m.llmLimit === undefined ? {} : { llmLimit: m.llmLimit }),
-        },
-  );
+  return plans.map((d) => (d.key === m.p.plan_key ? decidedDef(d, m.p.changes, m.p.to_version) : d));
+}
+/** 決めた後の見本の 1 行。見本が持てる上限は llmLimit の 1 つだけなので、上限の行のうちその鍵の数だけを写す（ほかの行と知らせる % は、下絵では決めた後に残らない） */
+function decidedDef(d: PlanDef, c: PlanValues, version: number): PlanDef {
+  const { llmLimit: kept, ...rest } = d;
+  const amount = c.quotas?.find((q) => q.key === LLM_KEY)?.amount;
+  const limit = c.quotas === undefined ? kept : typeof amount === "number" ? amount : undefined;
+  return {
+    ...rest,
+    name: c.name ?? d.name,
+    price: yen(c.price_monthly ?? digits(d.price)),
+    people: "member_limit" in c ? peopleText(c.member_limit ?? null) : d.people,
+    version,
+    trial: c.trial_days ?? trialOf(d),
+    ...(limit === undefined ? {} : { llmLimit: limit }),
+  };
 }
 
 /** 記録の 1 行（本体の記録の形）。前の値と違う物だけ前後を持つ */
@@ -371,7 +407,7 @@ export function logRow(a: {
         ? null
         : { from: add ? (null as unknown as number) : (p.before.price_monthly ?? price), to: price },
     members:
-      members === undefined
+      members === undefined || members === null
         ? null
         : { from: add ? (null as unknown as number) : (p.before.member_limit ?? members), to: members },
   };

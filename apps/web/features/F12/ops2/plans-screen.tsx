@@ -10,7 +10,9 @@ import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import { ErrorState, NoAccess, PageBody, PageHeader, PageLoading } from "@/components/k";
 import { FALLBACKS } from "@/lib/nav";
 import type { CallErr } from "@/lib/api/call";
+import { RecommendAct, RecommendConfirm, RecommendMark } from "@/features/V2/ops-plans/views";
 import { addBody, addBox, addErrors, emptyAddForm, waitingAdds, type PlanAddForm } from "./plan-add-shape";
+import { recommendDone, recommendView } from "./plan-shape";
 import { planBox, type PlanOps } from "./plans-shape";
 import {
   PLANS_KEY,
@@ -18,6 +20,7 @@ import {
   clearFlash,
   peekFlash,
   proposePlanAdd,
+  recommendPlan,
   useOpsPlans,
   usePlanProposals,
 } from "./use-ops-plans";
@@ -89,13 +92,13 @@ export function PlansFallback({
 }
 
 const ADDED = "新しいプランの案を出しました。「値段を決める」ができる別の人が決めると増えます";
-const NAME_TAKEN = "同じ名前のプランか、決める人を待っている同じ名前の案がもうあります。名前を変えてください";
+/** 同じ名前で断られたときの字（足す小窓と、案を作る頁の欄「名前」の下・K-2029） */
+export const NAME_TAKEN = "同じ名前のプランか、決める人を待っている同じ名前の案がもうあります。名前を変えてください";
 const textOf = (code: string): string => CATALOG[code]?.message ?? "";
 /** 出せなかったときの文。同じ名前（409 E-OPS-019）はこの小窓の字で出す（一覧の字は「このプランにはもう変える案があります」で合わない） */
-const addFailText = (r: CallErr): string =>
-  r.code === "E-OPS-019"
-    ? NAME_TAKEN
-    : textOf(r.code) || r.message || textOf(errorCodeOf(r)) || textOf(PAGE_ERROR.loadFailed);
+const failText = (r: CallErr): string =>
+  textOf(r.code) || r.message || textOf(errorCodeOf(r)) || textOf(PAGE_ERROR.loadFailed);
+const addFailText = (r: CallErr): string => (r.code === "E-OPS-019" ? NAME_TAKEN : failText(r));
 
 /** ［プランを足す］の小窓の値と送り（K-1935）。送っている間は 2 回目を送らない。401 は運営のログインへ */
 function usePlanAdd(firstBase: string, onDone: () => void) {
@@ -142,6 +145,43 @@ function usePlanAdd(firstBase: string, onDone: () => void) {
   return { form, setForm, errors: form && tried ? addErrors(form) : {}, busy, error, login, open, close, submit };
 }
 
+/** 箱の［おすすめにする］の確かめと送り（K-2029）。送っている間は 2 回目を送らない。401 は運営のログインへ */
+function useRecommend(onStatus: (text: string) => void) {
+  const qc = useQueryClient();
+  const [key, setKey] = useState<string | null>(null);
+  const [login, setLogin] = useState(false);
+  const sending = useRef(false);
+  const confirm = async (name: string) => {
+    if (key === null || sending.current) return;
+    sending.current = true;
+    try {
+      const r = await recommendPlan(key);
+      if (!r.ok && r.status === 401) return setLogin(true);
+      setKey(null);
+      if (!r.ok) return onStatus(failText(r));
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: PLANS_KEY }),
+        qc.invalidateQueries({ queryKey: ["k991", "history"] }),
+      ]);
+      onStatus(recommendDone(name));
+    } catch {
+      setKey(null);
+      onStatus(textOf(PAGE_ERROR.offline)); // 網が切れた（口に届かない）
+    } finally {
+      sending.current = false;
+    }
+  };
+  return { key, open: setKey, close: () => setKey(null), confirm, login };
+}
+
+/** 箱の札「おすすめ」か［おすすめにする］（どちらでもなければ足さない＝今までの箱） */
+function recommendParts(p: PlanOps, onOpen: (key: string) => void): { mark?: ReactNode; acts?: ReactNode } {
+  const view = recommendView(p);
+  if (view === "mark") return { mark: <RecommendMark /> };
+  if (view === "act") return { acts: <RecommendAct name={p.name} onClick={() => onOpen(p.plan_key)} /> };
+  return {};
+}
+
 export function PlansScreen() {
   usePlanCrumbs(null);
   const router = useRouter();
@@ -151,7 +191,8 @@ export function PlansScreen() {
   useEffect(() => clearFlash(), []);
   const firstBase = list.data?.kind === "ok" ? (list.data.data[0]?.plan_key ?? "") : "";
   const add = usePlanAdd(firstBase, () => setStatus(ADDED));
-  useRelogin(list.data?.kind === "login" || add.login);
+  const rec = useRecommend(setStatus);
+  useRelogin(list.data?.kind === "login" || add.login || rec.login);
 
   if (list.data?.kind === "login") return null;
   // 答えを待つ間：まっさらにせず、どの頁とも同じ読み込み中の形（K-1576）
@@ -162,10 +203,11 @@ export function PlansScreen() {
 
   const open = openProposals(res.data);
   const adds = proposals.data?.kind === "ok" ? waitingAdds(proposals.data.data) : [];
+  const picked = res.data.find((p) => p.plan_key === rec.key);
   return (
     <>
       <PlansPage
-        plans={res.data.map((p) => ({ ...planBox(p), key: p.plan_key }))}
+        plans={res.data.map((p) => ({ ...planBox(p), key: p.plan_key, ...recommendParts(p, rec.open) }))}
         onPropose={(key) => router.push(`${PLANS_PATH}/new?plan=${encodeURIComponent(key)}` as Route)}
         hrefs={plansHrefs(open.first)}
         proposals={open.count}
@@ -183,6 +225,14 @@ export function PlansScreen() {
           error={add.error}
           onClose={add.close}
           onSubmit={() => void add.submit()}
+        />
+      ) : null}
+      {picked ? (
+        <RecommendConfirm
+          name={picked.name}
+          now={res.data.find((p) => p.recommended === true)?.name ?? null}
+          onClose={rec.close}
+          onConfirm={() => void rec.confirm(picked.name)}
         />
       ) : null}
     </>

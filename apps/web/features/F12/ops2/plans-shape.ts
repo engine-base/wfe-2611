@@ -1,6 +1,7 @@
 // プランの画面（K-991）の、口の答え → 部品の値。画面の外の純粋な関数（@/ を読まない・単体の試験 k991-plans-shape.test.ts）。
 //   答えの形は 11_tickets/K-987.md（PlanOps・PlanProposal・PlanHistoryRow）・K-989.md（影響）・K-1104.md（trial_days）。字は下絵（views-plans.tsx）が正。
-//   時刻は日本時間で出す
+//   時刻は日本時間で出す。上限の行・知らせる %・人数の上限なし・名前・おすすめ（K-2029）の字は plan-shape.ts
+import { notifyText, quotaText, type PlanQuota } from "./plan-shape";
 
 export interface PlanFact {
   label: string;
@@ -19,16 +20,25 @@ export interface PlanOps {
   name: string;
   version: number;
   price_monthly: number;
-  member_limit: number;
+  /** null は上限なし（K-2029） */
+  member_limit: number | null;
   facts: readonly PlanFact[];
   places: number;
   trial_days?: number;
   proposal: PlanOpenProposal | null;
+  /** 上限の行・知らせる %・おすすめの印（K-2029。今までの答えには鍵が無い） */
+  quotas?: readonly PlanQuota[];
+  notify_percent?: number | null;
+  recommended?: boolean;
+  can_recommend?: boolean;
 }
 export interface PlanValues {
   price_monthly?: number;
-  member_limit?: number;
+  member_limit?: number | null;
   trial_days?: number;
+  name?: string;
+  quotas?: readonly PlanQuota[];
+  notify_percent?: number | null;
 }
 export interface PlanPerson {
   member_id: string;
@@ -86,7 +96,8 @@ export interface PlanHistoryRow {
   actor_name: string;
   action: string;
   plan_name: string;
-  to_version: number;
+  /** おすすめを替えた行（plan.recommend）は null */
+  to_version: number | null;
   reason: string | null;
   price: FromTo | null;
   members: FromTo | null;
@@ -179,6 +190,8 @@ const proposalText = (p: PlanOpenProposal): string | null => {
 export function planBox(p: PlanOps): PlanBoxView {
   const rows: (readonly [string, string])[] = p.facts.map((f) => [f.label, f.value] as const);
   if (p.price_monthly > 0) rows.push(["無料期間", trialText(p.trial_days ?? 0)]);
+  for (const q of p.quotas ?? []) rows.push([q.label, quotaText(q)]);
+  if (typeof p.notify_percent === "number") rows.push(["知らせ", notifyText(p.notify_percent)]);
   const proposal = p.proposal ? proposalText(p.proposal) : null;
   return {
     name: p.name,
@@ -241,8 +254,9 @@ export interface ReviewFacts {
   existing: string;
   newcomer: string;
 }
-const pair = (a: number | undefined, b: number | undefined, f: (n: number) => string) =>
-  a === undefined || b === undefined ? null : ([f(a), f(b)] as const);
+/** 前と後がどちらも数の時だけ出す（人数の上限なし＝null の行は plan-shape.ts の shapeChanges が出す） */
+const pair = (a: number | null | undefined, b: number | null | undefined, f: (n: number) => string) =>
+  typeof a !== "number" || typeof b !== "number" ? null : ([f(a), f(b)] as const);
 /** 決める人の画面の「変わること」 */
 export function reviewFacts(p: PlanProposal, impact: PlanImpact | null, plan: { trial_days?: number }): ReviewFacts {
   const nowTrial = plan.trial_days ?? 0;
@@ -277,6 +291,9 @@ const ACTION_TEXT: Record<string, (plan: string) => string> = {
 const hasFrom = (v: FromTo): boolean => typeof (v.from as number | null) === "number" && v.from !== v.to;
 /** 値段の記録の 1 行（部品 Feed） */
 export function historyItem(r: PlanHistoryRow): HistoryItemView {
+  // おすすめを替えた行（K-2029）：版の字も値段・人数の字も付けない
+  if (r.action === "plan.recommend")
+    return { at: jstStamp(r.at), who: familyName(r.actor_name), text: `が ${r.plan_name} をおすすめにした` };
   const plan = `${r.plan_name} v${r.to_version}`;
   const text = (ACTION_TEXT[r.action] ?? ((x: string) => `が ${x} を変えた`))(plan);
   const parts = [
@@ -301,7 +318,7 @@ export function defaultNotice(p: PlanProposal, impact: PlanImpact | null): strin
   if (price !== undefined) lines.push(`${p.plan_name}プランの料金を ${when}月 ${yen(price)}（税別）に改めます。`);
   const a = p.before.member_limit;
   const b = p.changes.member_limit;
-  if (a !== undefined && b !== undefined && a !== b)
+  if (typeof a === "number" && typeof b === "number" && a !== b)
     lines.push(
       `${lines.length > 0 ? "あわせて" : `${p.plan_name}プランの`}人数の上限を ${a} 人から ${b} 人に${b > a ? "広げます" : "改めます"}。`,
     );
