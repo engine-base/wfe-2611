@@ -21,7 +21,6 @@ const todayTasks = (nodes: readonly TreeNode[]): readonly TreeNode[] =>
 const ROW_MENU = ["目標の画面で開く", "自分のAIに聞く"] as const;
 
 // ---- 高本 聖斗（営業のマネージャー）の見え方 ----
-const MINE_IDS = TREE.filter((n) => n.mine === true).map((n) => n.id);
 /** 最初から閉じておく親：自分の今月に関係の薄い所（開けば見える） */
 const CLOSED = ["me-07", "co-sales", "co-delivery", "kr-invoice"] as const;
 
@@ -59,6 +58,7 @@ const AI_SHARES: Readonly<Record<string, AiShareData>> = {
 
 export const MY_PROGRESS: MyProgressViewProps = {
   lead: "会社の目標から自分のタスクまでを 1 本の木で出しています。「あなた」の札の行があなたの分で、本人が直接直せます（すぐ反映・承認なし）。ほかの人の分は薄く出ます。",
+  leadMine: "あなたの分と、その親の目標だけを出しています。「全員」を押すと、ほかの人の分も薄く出ます。",
   period: PERIOD,
   scope: "all",
   summary: SUMMARY,
@@ -70,12 +70,10 @@ export const MY_PROGRESS: MyProgressViewProps = {
   aiShares: AI_SHARES,
 };
 
-/** 自分の分だけ：自分の行と、その親だけを残した木 */
+/** 自分の分だけ：自分の行と、その親だけを出した形（残すのは narrowed.ts の narrowed） */
 export const MY_PROGRESS_MINE: MyProgressViewProps = {
   ...MY_PROGRESS,
-  lead: "あなたの分と、その親の目標だけを出しています。「全員」を押すと、ほかの人の分も薄く出ます。",
   scope: "mine",
-  nodes: keepWithParents(TREE, MINE_IDS),
   closedIds: ["me-07"],
 };
 

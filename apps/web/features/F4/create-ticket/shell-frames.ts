@@ -60,6 +60,10 @@ export const SHELL_FRAMES: readonly (readonly [string, ShellScreen])[] = [
   // 送るだけの道でも、無いと左のメニューごと消えて出直す（K-2036）
   ["/workspace/members/groups", "members"],
   ["/account/ai-link", "account"], // K-1953（本線で足された画面）
+  // 自分の目標・仮説と施策・ふりかえり（K-2054）
+  ["/my-progress", "my-progress"],
+  ["/hypotheses", "hypotheses"],
+  ["/review", "review"],
 ];
 
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

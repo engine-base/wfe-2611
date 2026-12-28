@@ -222,8 +222,8 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "hypotheses": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "internal",
+   "why": "目標に付けた仮説（課題・見る数字・状態・学び）。書くのは app の関数（K-2054）だけ。口 listHypotheses ほかの答えとして出る（D-210）"
   },
   "imports": {
    "class": "frozen",
@@ -326,8 +326,8 @@
    "why": "口は無いがコードが使う（packages/auth/src/signup.ts ほか）"
   },
   "measures": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "internal",
+   "why": "仮説の施策（予算・使ったお金・期間・手順）。書くのは app の関数（K-2054）だけ。口 listHypotheses の measures として出る（D-210）"
   },
   "member_email_changes": {
    "class": "internal",
@@ -686,8 +686,8 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "validations": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "internal",
+   "why": "仮説の判定の記録（測った数・効き目・確度・母数）。書くのは関数 app.hypothesis_result だけ。口 listHypotheses の results と getReview の factors として出る（K-2054・D-210）"
   },
   "knowledge_breaches": {
    "class": "skeleton",
@@ -848,6 +848,18 @@
   "goal_ai_notes": {
    "class": "internal",
    "why": "自分のAI が書く目標の案（app スキーマ・アプリの役は直に触れない）。関数 app.goal_ai_enqueue・app.goal_ai_report が書き、app.goal_ai_notes_of を口が読む（K-2053・K-2054・D-209）"
+  },
+  "measure_tickets": {
+   "class": "internal",
+   "why": "施策とチケットの結び（app スキーマ・アプリの役は直に触れない）。関数 app.hyp_ticket_make が書き、口 listHypotheses の measures の tickets として出る（K-2054・D-210）"
+  },
+  "review_settings": {
+   "class": "internal",
+   "why": "ふりかえりの期間と見せる相手（全体の既定と会社の行・app スキーマ・アプリの役は直に触れない）。関数 app.review_shares_set が書き、口 getReview が読む（K-2054・D-210）"
+  },
+  "hypothesis_idea_goals": {
+   "class": "internal",
+   "why": "仮説の案を頼んだ時に渡した目標（app スキーマ・アプリの役は直に触れない）。関数 app.hypothesis_ideas_request が書き、届いた案を置く引き金が読む（K-2054・D-210）"
   }
  }
 }

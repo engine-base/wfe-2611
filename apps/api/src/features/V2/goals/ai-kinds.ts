@@ -2,6 +2,7 @@
 //   parse は形が違えば null（口が 422 にして、仕事も案も変えない）。決めた欄だけで組み直し、知らない欄は残さない
 import { isUuid } from "../../F3/embedding/shape.js";
 import { isObj } from "../../F7/task-day/input.js";
+import { HYPOTHESIS_AI_KINDS } from "../hypotheses/ai-kinds.js";
 
 export interface GoalAiKind {
   kind: string;
@@ -58,4 +59,4 @@ const settle: GoalAiKind = {
   },
 };
 
-export const GOAL_AI_KINDS: readonly GoalAiKind[] = [landing, cascade, settle];
+export const GOAL_AI_KINDS: readonly GoalAiKind[] = [landing, cascade, settle, ...HYPOTHESIS_AI_KINDS];

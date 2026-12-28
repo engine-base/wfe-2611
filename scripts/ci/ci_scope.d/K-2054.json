@@ -1,0 +1,46 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/api/src/hooks/hypotheses.ts",
+    "apps/api/src/hooks/goal-reviews.ts",
+    "apps/api/src/features/V2/hypotheses/**",
+    "apps/api/src/features/V2/review/**",
+    "apps/api/src/mcp/tools/hypotheses.ts",
+    "packages/db/migrations/20261229140000_hypotheses.sql",
+    "packages/db/migrations/20261229140100_goal_reviews.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/V2/hypotheses.test.ts",
+    "apps/api/test/features/V2/hypotheses-ai.test.ts",
+    "apps/api/test/features/V2/goal-reviews.test.ts",
+    "apps/api/test/features/V2/hypotheses-ai-kinds.test.ts",
+    "apps/api/test/mcp/hypotheses.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/V2/hypotheses.test.ts",
+    "apps/api/test/features/V2/hypotheses-ai.test.ts",
+    "apps/api/test/features/V2/goal-reviews.test.ts",
+    "apps/api/test/features/V2/hypotheses-ai-kinds.test.ts",
+    "apps/api/test/mcp/hypotheses.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_hypotheses.test.ts",
+    "apps/api/test/generated/get_my_progress.test.ts",
+    "apps/api/test/generated/get_review.test.ts",
+    "apps/api/test/generated/patch_hypotheses_id.test.ts",
+    "apps/api/test/generated/patch_measures_id.test.ts",
+    "apps/api/test/generated/post_hypotheses.test.ts",
+    "apps/api/test/generated/post_hypotheses_id_measures.test.ts",
+    "apps/api/test/generated/post_hypotheses_id_results.test.ts",
+    "apps/api/test/generated/post_hypotheses_id_status.test.ts",
+    "apps/api/test/generated/post_hypothesis_ideas.test.ts",
+    "apps/api/test/generated/post_measures_id_tickets.test.ts",
+    "apps/api/test/generated/post_review_readings.test.ts",
+    "apps/api/test/generated/put_review_shares.test.ts"
+   ]
+  }
+ ]
+}

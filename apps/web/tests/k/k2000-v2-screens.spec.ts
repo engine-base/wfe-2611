@@ -108,6 +108,10 @@ const ADDED: readonly string[] = [
   "goals",
   "goal-allocation",
   "goal-edit",
+  // 自分の目標・ふりかえり・仮説と施策 は K-2054 で本物の道ができた
+  "my-progress",
+  "review",
+  "hypotheses",
 ];
 /** 本体にもう道が在る画面の下絵（本体の画面を土台に、今日足す物だけを足して見せる）。「本物の道はまだ無い」の突き合わせからは除く */
 const ON_BUILT: readonly string[] = [
@@ -135,6 +139,10 @@ const ON_BUILT: readonly string[] = [
   "goals",
   "goal-allocation",
   "goal-edit",
+  // 自分の目標・ふりかえり・仮説と施策 は K-2054 で本物の道ができた
+  "my-progress",
+  "review",
+  "hypotheses",
 ];
 
 interface Entry {

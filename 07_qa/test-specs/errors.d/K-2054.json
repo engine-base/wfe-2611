@@ -1,0 +1,223 @@
+{
+ "errors": [
+  {
+   "id": "E-HYP-001",
+   "class": "conflict",
+   "where": {
+    "screen": "hypotheses",
+    "state": "default"
+   },
+   "when": "仮説・施策・見せる相手を変える時、読んだ後に別の人（または別のタブ）が先に変えていた",
+   "false_when": "読んだ時の版が今の版と同じ",
+   "message": "ほかの人が先に変えました。読み直してから、もう一度やり直してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "同じ仮説を 2 つのタブで開く",
+    "steps": [
+     "片方のタブで直して保存する",
+     "もう片方のタブで直して保存する"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-210.1",
+    "D-035"
+   ],
+   "support_code": "HYP-001"
+  },
+  {
+   "id": "E-HYP-002",
+   "class": "conflict",
+   "where": {
+    "screen": "hypotheses",
+    "state": "default"
+   },
+   "when": "採った仮説をもう一度採る・やめた仮説に施策を足す・候補に判定を残す・採る前の施策にチケットを足す",
+   "false_when": "その状態でできる操作をする",
+   "message": "いまの状態ではできません。読み直してから確かめてください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "候補の仮説を 2 つのタブで開く",
+    "steps": [
+     "片方のタブで採る",
+     "もう片方のタブで採る"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-210.1",
+    "D-035"
+   ],
+   "support_code": "HYP-002"
+  },
+  {
+   "id": "E-HYP-003",
+   "class": "conflict",
+   "where": {
+    "screen": "hypotheses",
+    "state": "default"
+   },
+   "when": "仮説の案・ふりかえりの読みを頼んだ人の PC がつながっていない",
+   "false_when": "自分の PC がつながっている",
+   "message": "PC がつながると自分のAI が書けます。PC をつないでから、もう一度お試しください",
+   "action": "PC をつなぐ",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "PC をつないでいない人で入る",
+    "steps": [
+     "仮説の案を頼む"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-210.1",
+    "D-035"
+   ],
+   "support_code": "HYP-003"
+  },
+  {
+   "id": "E-HYP-004",
+   "class": "conflict",
+   "where": {
+    "screen": "hypotheses",
+    "state": "default"
+   },
+   "when": "同じ頼みを自分のAI がまだ作っている途中に、もう一度頼んだ",
+   "false_when": "前の頼みが終わっている",
+   "message": "自分のAI がいま作っています。少し待ってから読み直してください",
+   "action": "少し待つ",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "PC をつないだ人で入る",
+    "steps": [
+     "仮説の案を続けて 2 回頼む"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-210.1",
+    "D-035"
+   ],
+   "support_code": "HYP-004"
+  },
+  {
+   "id": "E-HYP-005",
+   "class": "conflict",
+   "where": {
+    "screen": "hypotheses",
+    "state": "default"
+   },
+   "when": "仮説の案・ふりかえりの読みを頼んだが、読む目標が 1 つも無い",
+   "false_when": "見える目標が 1 つ以上在る",
+   "message": "読む目標がまだありません。先に目標を作ってください",
+   "action": "目標を作る",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "目標が 1 つも無い会社の管理者で入る",
+    "steps": [
+     "仮説の案を頼む"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-210.1",
+    "D-035"
+   ],
+   "support_code": "HYP-005"
+  },
+  {
+   "id": "E-HYP-006",
+   "class": "validation",
+   "where": {
+    "screen": "hypotheses",
+    "state": "default"
+   },
+   "when": "仮説をつなぐ目標が、無い・見えない・終えた物",
+   "false_when": "見える・終えていない目標を選ぶ",
+   "message": "目標が見つかりませんでした。目標を選び直してください",
+   "action": "目標を選び直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "グループの長で入る",
+    "steps": [
+     "終えた目標を指して仮説を足す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-210.1",
+    "D-035"
+   ],
+   "support_code": "HYP-006"
+  },
+  {
+   "id": "E-HYP-007",
+   "class": "validation",
+   "where": {
+    "screen": "hypotheses",
+    "state": "default"
+   },
+   "when": "仮説・施策・チケットの担当に、同じ会社の消えていない人か AI社員でない id を渡した",
+   "false_when": "同じ会社の今のメンバーを担当にする",
+   "message": "担当にできる人が見つかりませんでした。メンバーを選び直してください",
+   "action": "メンバーを選び直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "グループの長で入る",
+    "steps": [
+     "別の会社の人を担当にして施策を直す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-210.1",
+    "D-035"
+   ],
+   "support_code": "HYP-007"
+  }
+ ]
+}
