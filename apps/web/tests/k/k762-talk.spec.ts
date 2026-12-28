@@ -492,13 +492,13 @@ test("K762-UI-028 前の道：/ai/chat を開くと /ai/talk へ送られ（?c=<
   await expect.poll(() => t.reads.at(-1)).toBe(C2);
 });
 
-test("K762-UI-029 前の画面の部品を読まない（ファイルを読む）：/ai/chat の page は送るだけ（AgentChat・ConversationList・useAgentChat を読まない）・入口（/）の行き先は /ai/talk", () => {
+test("K762-UI-029 前の画面の部品を読まない（ファイルを読む）：/ai/chat の page は送るだけ（AgentChat・ConversationList・useAgentChat を読まない）・入口（/）の行き先は flow.json のとおり（FALLBACKS.entry.signedIn）", () => {
   const chatPage = readFileSync(join(ROOT, "apps/web/app/(app)/ai/chat/page.tsx"), "utf8");
   expect(chatPage).not.toMatch(/AgentChat|ConversationList|useAgentChat/);
   expect(chatPage).toMatch(/redirect|replace/);
   const home = readFileSync(join(ROOT, "apps/web/app/page.tsx"), "utf8");
   expect(home).not.toContain('"/ai/chat"');
-  expect(home).toContain('"/ai/talk"');
+  expect(home).toContain("FALLBACKS.entry.signedIn");
 });
 
 const BOX = ["width", "height", "x", "y", "background-color", "border-top-color", "border-top-left-radius"];

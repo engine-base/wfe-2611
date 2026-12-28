@@ -735,6 +735,8 @@
   }
   /* 会話の画面では頭を畳む（見出しは読み上げ用に残し、会話の頭が代わりに立つ） */
   .k-room-head[data-mchat] {
+    /* 幅 0 に畳んでもタブを縮ませない（縮むと、ボタンの下絵とリンクの本番で幅がずれる） */
+    flex-wrap: wrap;
     position: absolute;
     width: 0;
     height: 0;

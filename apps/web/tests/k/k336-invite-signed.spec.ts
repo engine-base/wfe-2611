@@ -182,7 +182,7 @@ test.describe("K-336 招待の画面：ログインの状態 × 招待", () => {
     await open(page, inv.token);
     await expect(page.getByText(/参加すると 株式会社切り替え先 に切り替わります/)).toBeVisible();
     await page.getByRole("button", { name: "今のアカウントで参加する" }).click();
-    await page.waitForURL((u) => u.pathname === "/" || u.pathname === "/today" || u.pathname === "/mine");
+    await page.waitForURL((u) => u.pathname === "/" || u.pathname === "/tickets" || u.pathname === "/mine");
     const token = await page.evaluate(() => window.localStorage.getItem("kaname.token"));
     expect(await sessionTenant(token!)).toBe(dest.tenantId);
   });

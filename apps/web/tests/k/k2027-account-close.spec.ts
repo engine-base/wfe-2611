@@ -384,7 +384,8 @@ test("K2027-UI-016 取り消せなかった：409 E-WS-041 なら口の文「取
   await page.unroute(URL_RX);
   const s = await open(page, { get: [ok(answer(PENDING))], del: [refuse(503, "E-PAGE-003")] });
   await undo(page).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  // Next の読み上げの部品（next-route-announcer）も role=alert なので外す（k1003 と同じ）
+  await expect(page.locator('[role="alert"]:not(#__next-route-announcer__)')).toBeVisible();
   await expect(section(page, "退会の手続き中")).toBeVisible();
   await expect(undo(page)).toBeEnabled();
   await expect.poll(() => s.deletes).toBe(1);

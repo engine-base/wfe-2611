@@ -73,7 +73,8 @@ const btn = (scope: Page | Locator, name: string) => scope.getByRole("button", {
 const tableOf = (page: Page, heading: string | RegExp) =>
   page
     .locator("section.k-section")
-    .filter({ has: page.getByRole("heading", { level: 2, name: heading }) })
+    // 小窓が開いている間は後ろの見出しが読み上げから外れるので、外れた物も拾う
+    .filter({ has: page.getByRole("heading", { level: 2, name: heading, includeHidden: true }) })
     .locator(".k-f12-rt-table");
 const permits = (page: Page) => tableOf(page, /^運営のキーの許可/);
 const usage = (page: Page) => tableOf(page, "使用量（提供者 3 社・今月）");

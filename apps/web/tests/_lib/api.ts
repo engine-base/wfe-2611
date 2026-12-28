@@ -359,9 +359,8 @@ export const jobStates = (memberId: string) =>
     [memberId],
   );
 
-/** ログイン後・入口の行き先。今日（T-U-13）がまだ無い間は、ある画面へ送る（D-086.6）。
- *  画面ができたら built-routes に載るので、このテストの期待も自動で 今日 に切り替わる */
-export const HOME_RE = /\/(today|ai\/talk)$/;
+/** ログイン後・入口の行き先（flow.json の入口の行き先＝チケット・D-125.145）。前の道 /today・/ai/talk には送らない（K-2017） */
+export const HOME_RE = /\/tickets$/;
 /** 「新しい会話」（D-062）。次に言ったことが新しい 1 本になる（最初の質問と選択肢がまた出る） */
 export const agentNewConversation = (token: string) => api("/api/auth-ext/agent/new", {}, token);
 
