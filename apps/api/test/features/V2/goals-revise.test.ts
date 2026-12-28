@@ -114,7 +114,7 @@ describe("K-2053 目標を改訂する", () => {
 });
 
 describe("K-2053 目標を終える", () => {
-  it("K2053-API-034 終える：その目標と、下へ配った目標がいっしょに終わる（消えずに版が読める）。終えていないチケットは「目標が決まっていない」に戻って前の目標を覚え、終えたチケットは結んだまま。受けた人は終えられない（E-GOAL-005）・古い版は E-GOAL-001・2 回目は E-GOAL-007", async () => {
+  it("K2053-API-034 終える：その目標と、下へ配った目標がいっしょに終わる（消えずに版が読める）。終えていないチケットは「目標が決まっていない」に戻って前の目標を覚え、終えたチケットは結んだまま。受けた人は終えられない（E-GOAL-005）・見えるだけの人は 403・古い版は E-GOAL-001・2 回目は E-GOAL-007", async () => {
     const w = await world();
     const { root, team, his, dev } = await tree(w);
     const open = await g.ticket(w, w.dev, { title: "作る", scope: w.jd });
@@ -124,6 +124,7 @@ describe("K-2053 目標を終える", () => {
     await g.complete(done);
     await refused(end(w.dev, dev, 1), 409, "E-GOAL-005");
     await refused(end(w.admin, root, 9), 409, "E-GOAL-001");
+    await refused(end(w.dev, team, 1), 403, "FORBIDDEN"); // 見えるが直せない人
     expect(await ok(end(w.admin, root, 1))).toEqual({ id: root, ended: 4 });
     for (const id of [root, team, his, dev]) expect(await g.db(id)).toMatchObject({ ended: true });
     expect(await g.rowsOf(w.admin)).toEqual([]);

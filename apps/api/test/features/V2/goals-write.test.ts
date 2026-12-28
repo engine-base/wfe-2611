@@ -1,4 +1,4 @@
-// K-2053「目標を読む・作る・直す・実績を入れる・単位を足す」の口の試験（本物の DB・本物の口の入口）。行 ID（K2053-API-001〜013）は 11_tickets/K-2053.md の行の表と 1 対 1。
+// K-2053「目標を読む・作る・直す・実績を入れる・単位を足す」の口の試験（本物の DB・本物の口の入口）。行 ID（K2053-API-001〜015）は 11_tickets/K-2053.md の行の表と 1 対 1。
 //   listGoals GET /goals・createGoal POST /goals・updateGoal PATCH /goals/:id・getGoalTrend GET /goals/:id/trend・recordGoalActual POST /goals/:id/entries・
 //   removeGoalActual DELETE /goal-entries/:id・createGoalUnit POST /goal-units
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。
@@ -125,7 +125,7 @@ describe("K-2053 目標を読む・作る", () => {
 });
 
 describe("K-2053 目標を直す・実績", () => {
-  it("K2053-API-006 題・訳・つなぎを直す：渡した欄だけ変わり、題が変わった時だけ版が 1 つ増える。古い版は E-GOAL-001・自分の下へつなぐと E-GOAL-002・層の決まりより広く見せると E-GOAL-011・見えるだけの人は 403・終えた目標は E-GOAL-007", async () => {
+  it("K2053-API-006 題・訳・つなぎを直す：渡した欄だけ変わり、題が変わった時だけ版が 1 つ増える。古い版は E-GOAL-001・自分の下へつなぐと E-GOAL-002・足すつなぎで単位が違うと E-GOAL-004・配られた目標のつなぎ先を受けた人が変えると E-GOAL-005・層の決まりより広く見せると E-GOAL-011・見えるだけの人は 403・終えた目標は E-GOAL-007", async () => {
     const w = await world();
     const team = await teamGoal(w, { why: "はじめの訳" });
     const under = await goal(w.boss, {
@@ -149,6 +149,20 @@ describe("K-2053 目標を直す・実績", () => {
     await refused(patch(w.boss, team, { version: 2, parent_id: under }), 409, "E-GOAL-002");
     await refused(patch(w.boss, team, { version: 2, show_to: "all" }), 409, "E-GOAL-011");
     await refused(patch(w.dev, team, { version: 2, title: "見えるだけ" }), 403, "FORBIDDEN");
+    // 足すつなぎに変える時も、単位が違えば断る。上から配られた目標のつなぎ先は、受けた人が変えられない
+    const yen = await goal(w.boss, {
+      title: "売上",
+      owner_kind: "scope",
+      owner_scope_id: w.jd,
+      parent_id: team,
+      unit: "円",
+      rollup_kind: "none",
+    });
+    await refused(patch(w.boss, yen, { version: 1, rollup_kind: "sum" }), 409, "E-GOAL-004");
+    const key = `member:${w.dev.id}`;
+    await ok(g.hand(w.boss, team, [{ key, value: 10 }]));
+    const handed = await g.childOf(w.boss, team, key);
+    await refused(patch(w.dev, handed, { version: 1, parent_id: null }), 409, "E-GOAL-005");
     expect((await patch(w.boss, team, { version: 2, title: " " })).status).toBe(422);
     // 狭くするのは通り、グループの人からは見えなくなる
     await ok(patch(w.boss, team, { version: 2, show_to: "managers" }));
@@ -295,5 +309,41 @@ describe("K-2053 目標を直す・実績", () => {
     });
     expect(await h.num("select count(*) as n from goals where tenant_id = $1", [w.tenantId])).toBe(1);
     expect(await g.db(team)).toMatchObject({ version: 1, versions: 1, ended: false, target: 60 });
+  });
+
+  it("K2053-API-014 ログインしていない：17 の口のどれも 401 で、目標も版も単位も増えない", async () => {
+    const w = await world();
+    const team = await teamGoal(w);
+    const units = await h.num("select count(*) as n from units where tenant_id = $1", [w.tenantId]);
+    for (const op of Object.keys(CALLS)) {
+      const [method, path, body] = CALLS[op]!(team);
+      const o = { headers: { authorization: "" }, ...(body === undefined ? {} : { body }) };
+      expect((await h.call(w.admin, method, path, o)).status, op).toBe(401);
+    }
+    expect(await h.num("select count(*) as n from goals where tenant_id = $1", [w.tenantId])).toBe(1);
+    expect(await h.num("select count(*) as n from units where tenant_id = $1", [w.tenantId])).toBe(units);
+    expect(await g.db(team)).toMatchObject({ version: 1, versions: 1, ended: false, target: 60 });
+  });
+
+  it("K2053-API-015 終えた目標には書けない：直す・実績を入れる・取り消す・答える・配る・改訂する・案で配る・終えるのどれも 409 E-GOAL-007 で、版も実績も変わらない", async () => {
+    const w = await world();
+    const team = await teamGoal(w);
+    const made = await ok(entry(w.boss, team, { occurred_on: jst(0), value: 3 }), 201);
+    await ok(h.call(w.boss, "POST", `/goals/${team}/end`, { body: { version: 1 } }));
+    for (const op of [
+      "updateGoal",
+      "recordGoalActual",
+      "answerGoalAllocation",
+      "allocateGoal",
+      "reviseGoal",
+      "applyGoalCascade",
+      "endGoal",
+    ])
+      await refused(g.run(w.boss, op, team), 409, "E-GOAL-007");
+    await refused(g.run(w.boss, "removeGoalActual", String(made["id"])), 409, "E-GOAL-007");
+    expect(await g.db(team)).toMatchObject({ version: 1, versions: 1, ended: true, target: 60 });
+    expect(
+      await h.num("select count(*) as n from app.goal_entries where goal_id = $1 and deleted_at is null", [team]),
+    ).toBe(1);
   });
 });
