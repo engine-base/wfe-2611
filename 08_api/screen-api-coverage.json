@@ -3,8 +3,8 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 41,
-  "total_apis": 412,
+  "total_screens": 42,
+  "total_apis": 417,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -3051,6 +3051,11 @@
      "role": "action",
      "endpoint": "POST /api/v1/tickets/:id/test-specs/order",
      "act": "A102"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ticket-repeats",
+     "act": "A139"
     }
    ],
    "transitions": [],
@@ -3406,6 +3411,36 @@
      "role": "action",
      "endpoint": "POST /api/v1/client_requests/:id/draft",
      "act": "A122"
+    }
+   ],
+   "transitions": [],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "ticket-repeat",
+   "screen_name": "チケットのくり返し",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/tickets/:id/repeat",
+     "act": "A139"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/tickets/:id/repeat",
+     "act": "A139"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/tickets/:id/repeat/pause",
+     "act": "A139"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/tickets/:id/skill",
+     "act": "A140"
     }
    ],
    "transitions": [],

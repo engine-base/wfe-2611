@@ -1,0 +1,185 @@
+{
+ "errors": [
+  {
+   "id": "E-RPT-001",
+   "class": "conflict",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "完了したチケットにくり返しを入れようとしたとき",
+   "false_when": "くり返しを切るとき・完了を戻した後",
+   "message": "完了したチケットは、くり返せません。完了を戻すか、複製してからくり返しを入れてください",
+   "action": "なし",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "完了したチケットを 1 つ用意する",
+    "steps": [
+     "そのチケットのくり返しを入れる"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.10"
+   ],
+   "support_code": "RPT-001"
+  },
+  {
+   "id": "E-RPT-002",
+   "class": "conflict",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "送った version が今と違うとき（先にほかの人が決まりを変えた）",
+   "false_when": "読み直した version で送るとき",
+   "message": "別の人が先にくり返しの決まりを変えました。読み直してから、もう一度お試しください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "くり返しを入れたチケットを 2 つの画面で開く",
+    "steps": [
+     "片方で決まりを変える",
+     "もう片方で、読み直さずに決まりを変える"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.10"
+   ],
+   "support_code": "RPT-002"
+  },
+  {
+   "id": "E-RPT-003",
+   "class": "conflict",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "くり返しで出来た回のチケットにくり返しを入れようとしたとき",
+   "false_when": "元のチケットで決めるとき",
+   "message": "このチケットは、くり返しで出来た回のチケットです。くり返しは元のチケットで決めてください",
+   "action": "なし",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "くり返しで回のチケットが 1 つ出来た状態にする",
+    "steps": [
+     "回のチケットのくり返しを入れる"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.10"
+   ],
+   "support_code": "RPT-003"
+  },
+  {
+   "id": "E-RPT-004",
+   "class": "conflict",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "くり返していないチケットを止めよう・再開しようとしたとき",
+   "false_when": "くり返しを入れた後",
+   "message": "このチケットはくり返していません。先に「くり返し」を入れてください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "くり返しを切ったチケットを用意する",
+    "steps": [
+     "そのチケットのくり返しを一時的に止める"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.10"
+   ],
+   "support_code": "RPT-004"
+  },
+  {
+   "id": "E-RPT-005",
+   "class": "conflict",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "今の会社で使えないスキル（配られていない・管理者が全員に使わせない設定にした・消された・スキルでない配るもの）を選んだとき",
+   "false_when": "今の会社で使えるスキルを選ぶとき・外すとき",
+   "message": "このスキルは、いまこのワークスペースで使えません。読み直してから、選び直してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "スキルを選ぶ欄を開いた後に、管理者がそのスキルを全員に使わせないにする",
+    "steps": [
+     "そのスキルを選ぶ"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.10"
+   ],
+   "support_code": "RPT-005"
+  },
+  {
+   "id": "E-RPT-006",
+   "class": "conflict",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "完了したチケットの使うスキルを変えようとしたとき",
+   "false_when": "完了を戻した後",
+   "message": "完了したチケットは、使うスキルを変えられません。完了を戻してから変えてください",
+   "action": "なし",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "完了したチケットを 1 つ用意する",
+    "steps": [
+     "そのチケットの使うスキルを選ぶ"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-200.10"
+   ],
+   "support_code": "RPT-006"
+  }
+ ]
+}

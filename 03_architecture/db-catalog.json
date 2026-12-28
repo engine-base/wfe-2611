@@ -748,6 +748,22 @@
   "ledger_limits": {
    "class": "internal",
    "why": "口は無いが、台帳の形の関数（app.ledger_limit・K-2018）が上限を読む"
+  },
+  "rest_days": {
+   "class": "internal",
+   "why": "休みの日（全部の会社の行と会社ごとの行・app スキーマ・アプリの役は直に触れない）。くり返しの次に動く日を数える関数 app.ticket_repeat_rest_days が読む（K-2022）"
+  },
+  "ticket_repeat_rules": {
+   "class": "internal",
+   "why": "チケットのくり返しの決まり（app スキーマ・アプリの役は直に触れない）。関数 app.ticket_repeat_set・app.ticket_repeat_pause が書き、app.ticket_repeat_get・app.ticket_repeat_list を口が読む（K-2022）"
+  },
+  "ticket_repeat_runs": {
+   "class": "internal",
+   "why": "くり返しで動いた回・動かせなかった回の記録（app スキーマ・アプリの役は直に触れない）。関数 app.ticket_repeat_fire が書く（K-2022）"
+  },
+  "ticket_skills": {
+   "class": "internal",
+   "why": "チケットで使うスキル（app スキーマ・アプリの役は直に触れない）。関数 app.ticket_skill_set が書き、app.ticket_repeat_get と頼みの文の関数が読む（K-2022）"
   }
  }
 }

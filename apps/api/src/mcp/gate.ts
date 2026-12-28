@@ -158,7 +158,8 @@ function fieldProblems(
   const errs: string[] = [];
   const props = schema.properties;
   for (const key of schema.required ?? []) {
-    if (args[key] === undefined || args[key] === null) errs.push(`${key}（必須）`);
+    const empty = args[key] === undefined || (args[key] === null && props[key]?.nullable !== true);
+    if (empty) errs.push(`${key}（必須）`);
   }
   for (const [key, v] of Object.entries(args)) {
     const prop = props[key];

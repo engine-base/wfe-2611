@@ -2,7 +2,7 @@
  "version": "v3.1",
  "created_at": "2026-12-11",
  "summary": {
-  "screens_count": 75,
+  "screens_count": 76,
   "features_count": 32,
   "entities_count": 171,
   "uncovered_screens": [],
@@ -3211,7 +3211,8 @@
     "PUT /api/scopes/:id/favorite",
     "DELETE /api/scopes/:id/favorite",
     "DELETE /api/me/email-change",
-    "POST /api/tickets/:id/test-specs/order"
+    "POST /api/tickets/:id/test-specs/order",
+    "GET /api/ticket-repeats"
    ],
    "access_roles": [
     "R1",
@@ -3453,6 +3454,43 @@
    "access_roles": [
     "R1",
     "R2"
+   ]
+  },
+  {
+   "screen_id": "ticket-repeat",
+   "screen_name": "チケットのくり返し",
+   "features": [
+    "F-004",
+    "F-005",
+    "F-024",
+    "F-026"
+   ],
+   "entities": [
+    "E-106 tickets",
+    "E-114 ticket_class_values",
+    "E-135 ticket_links",
+    "E-136 ticket_handovers",
+    "E-137 saved_views",
+    "E-138 ticket_imports",
+    "E-128 acceptances",
+    "E-065 distributions",
+    "E-066 distribution_versions",
+    "E-067 tenant_distributions",
+    "E-171 member_skill_uses",
+    "E-172 member_skill_runs",
+    "E-039 action_runs",
+    "E-052 audit_events"
+   ],
+   "related_apis": [
+    "GET /api/tickets/:id/repeat",
+    "PUT /api/tickets/:id/repeat",
+    "POST /api/tickets/:id/repeat/pause",
+    "PUT /api/tickets/:id/skill"
+   ],
+   "access_roles": [
+    "R1",
+    "R2",
+    "R3"
    ]
   },
   {
@@ -12141,6 +12179,12 @@
      "role": "action",
      "method": "POST",
      "path_draft": "/api/tickets/:id/test-specs/order"
+    },
+    {
+     "act": "A139",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ticket-repeats"
     }
    ]
   },
@@ -12567,6 +12611,36 @@
      "role": "action",
      "method": "POST",
      "path_draft": "/api/client_requests/:id/draft"
+    }
+   ]
+  },
+  {
+   "screen_id": "ticket-repeat",
+   "screen_name": "チケットのくり返し",
+   "required_apis": [
+    {
+     "act": "A139",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/tickets/:id/repeat"
+    },
+    {
+     "act": "A139",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/tickets/:id/repeat"
+    },
+    {
+     "act": "A139",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/tickets/:id/repeat/pause"
+    },
+    {
+     "act": "A140",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/tickets/:id/skill"
     }
    ]
   },
@@ -13263,14 +13337,18 @@
     "goals",
     "ai-staff-detail",
     "ops-skills",
+    "ticket-repeat",
     "skills"
    ],
    "used_by_features": [
+    "F-004",
+    "F-005",
     "F-006",
     "F-008",
     "F-009",
     "F-010",
-    "F-020"
+    "F-020",
+    "F-024"
    ]
   },
   {
@@ -13280,14 +13358,18 @@
     "goals",
     "ai-staff-detail",
     "ops-skills",
+    "ticket-repeat",
     "skills"
    ],
    "used_by_features": [
+    "F-004",
+    "F-005",
     "F-006",
     "F-008",
     "F-009",
     "F-010",
-    "F-020"
+    "F-020",
+    "F-024"
    ]
   },
   {
@@ -13592,7 +13674,8 @@
     "account",
     "services",
     "ops-tenant",
-    "tickets"
+    "tickets",
+    "ticket-repeat"
    ],
    "used_by_features": [
     "F-001",
@@ -13865,6 +13948,7 @@
     "masters",
     "layers",
     "requests",
+    "ticket-repeat",
     "skills",
     "portal"
    ],
@@ -14120,15 +14204,19 @@
     "ai-staff-detail",
     "ops-skills",
     "masters",
+    "ticket-repeat",
     "skills"
    ],
    "used_by_features": [
+    "F-004",
+    "F-005",
     "F-006",
     "F-008",
     "F-009",
     "F-010",
     "F-011",
-    "F-020"
+    "F-020",
+    "F-024"
    ]
   },
   {
@@ -14139,15 +14227,19 @@
     "company-model",
     "ai-staff-detail",
     "ops-skills",
+    "ticket-repeat",
     "skills"
    ],
    "used_by_features": [
+    "F-004",
+    "F-005",
     "F-006",
     "F-008",
     "F-009",
     "F-010",
     "F-011",
-    "F-020"
+    "F-020",
+    "F-024"
    ]
   },
   {
@@ -14158,15 +14250,19 @@
     "ai-staff-detail",
     "ops-skills",
     "masters",
+    "ticket-repeat",
     "skills"
    ],
    "used_by_features": [
+    "F-004",
+    "F-005",
     "F-006",
     "F-008",
     "F-009",
     "F-010",
     "F-011",
-    "F-020"
+    "F-020",
+    "F-024"
    ]
   },
   {
@@ -15080,6 +15176,7 @@
     "tickets",
     "masters",
     "requests",
+    "ticket-repeat",
     "skills",
     "portal"
    ],
@@ -15244,6 +15341,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
     "skills",
     "portal"
    ],
@@ -15615,6 +15713,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
     "skills",
     "portal"
    ],
@@ -15731,6 +15830,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
     "skills",
     "portal"
    ],
@@ -15816,6 +15916,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
     "skills",
     "portal"
    ],
@@ -15843,6 +15944,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
     "skills",
     "portal"
    ],
@@ -15870,6 +15972,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "ticket-repeat",
     "skills",
     "portal"
    ],
@@ -16170,6 +16273,7 @@
     "login",
     "my-progress",
     "tasks",
+    "ticket-repeat",
     "tickets",
     "today"
    ],
@@ -16202,6 +16306,9 @@
     "E-055",
     "E-058",
     "E-061",
+    "E-065",
+    "E-066",
+    "E-067",
     "E-071",
     "E-073",
     "E-075",
@@ -16246,7 +16353,9 @@
     "E-145",
     "E-146",
     "E-147",
-    "E-149"
+    "E-149",
+    "E-171",
+    "E-172"
    ],
    "api_endpoints_draft": [
     "DELETE /api/messages/:id",
@@ -16274,6 +16383,7 @@
     "automation-repair",
     "bridge-setup",
     "onboard-golive",
+    "ticket-repeat",
     "tickets"
    ],
    "entities": [
@@ -16303,6 +16413,9 @@
     "E-052",
     "E-058",
     "E-061",
+    "E-065",
+    "E-066",
+    "E-067",
     "E-073",
     "E-075",
     "E-080",
@@ -16349,9 +16462,12 @@
     "E-149",
     "E-160",
     "E-161",
-    "E-162"
+    "E-162",
+    "E-171",
+    "E-172"
    ],
    "api_endpoints_draft": [
+    "DELETE /api/tickets/:id",
     "GET /api/action_runs",
     "GET /api/ai_employees",
     "GET /api/sessions",
@@ -17441,6 +17557,7 @@
    "feature_name": "管理しながら仕事をスムーズに進めたい。毎日の作業を効率化し、自分の分身（自分の AI）に任せて手を減らしたい",
    "screens": [
     "clone-chat",
+    "ticket-repeat",
     "tickets"
    ],
    "entities": [
@@ -17460,6 +17577,9 @@
     "E-052",
     "E-058",
     "E-061",
+    "E-065",
+    "E-066",
+    "E-067",
     "E-073",
     "E-075",
     "E-080",
@@ -17495,10 +17615,13 @@
     "E-145",
     "E-146",
     "E-147",
-    "E-149"
+    "E-149",
+    "E-171",
+    "E-172"
    ],
    "api_endpoints_draft": [
     "GET /api/tickets",
+    "PATCH /api/tickets/:id",
     "POST /api/conversations",
     "POST /api/tickets"
    ]
@@ -17586,6 +17709,7 @@
     "signup",
     "skills",
     "tasks",
+    "ticket-repeat",
     "tickets",
     "today",
     "verify-email",

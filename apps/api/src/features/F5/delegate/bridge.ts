@@ -80,6 +80,17 @@ export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
     }
   };
 
+  /** 渡す前に、その PC の人が動かす人の「時刻を過ぎたくり返しの回」を作る（K-2022）。片付けだけの取引で 1 回。
+   *   PC の印の文脈を member として流す（PC の持ち主本人の決まりだけを見るので境は広がらない）。失敗は記録だけで取る口を止めない。
+   *   ログは場所と例外の種類だけ（チケットの題名・id・人の名前を出さない） */
+  const fireRepeatsBeforeTake = async (ctx: HookArgs["ctx"]): Promise<void> => {
+    try {
+      await withTenant(pool, { ...ctx, role: "member" }, (cl) => cl.query("select app.ticket_repeat_fire()"));
+    } catch (e) {
+      console.error(`[delegate] takeBridgeJob：くり返しの回を作れなかった（${(e as Error)?.name ?? "Error"}）`);
+    }
+  };
+
   /** 会話の仕事の会話の種類（K-737：Bridge が作る画面の会話の仕事にだけ draft_propose を見せる）。会話でない仕事は null。
    *   主キーの読み 1 回（消されていても読む）。会話の表の守り（RLS）は role member だけを通し、PC の印の文脈（device）では行が見えないので、
    *   その PC が取った仕事かを確かめる関数 app.bridge_job_talk_kind で読む（統合の枝で直した） */
@@ -163,6 +174,8 @@ export function bridgeJobHooks(pool: pg.Pool): Record<string, Hook> {
         //   「失敗した」はこの要求の中だけで持つ（待ちの輪の中の取り直しも同じ向き。次の要求はまた片付けから）
         const holdExecute = !(await sweepBeforeTake(a.ctx, sid));
         await sweepDryRunBeforeTake(a.ctx, sid);
+        // 決めた時刻を過ぎたくり返しの回を作る（K-2022）：出来た回の仕事は、この後の取る所で渡る
+        await fireRepeatsBeforeTake(a.ctx);
         const until = Date.now() + (hot ? wait * 1000 : 0);
         for (let first = true; ; first = false) {
           // 待ち受けの輪の中でも、取る前に毎回門を見直す（待ちの間に積まれた仕事にも 10 分の決まりを当てる・P40）。1 回目は上で見たばかり

@@ -409,6 +409,7 @@ export const MIGRATIONS = [
   "20261228120100_k2031_notify_push.sql",
   "20261228120200_k2031_thread_list.sql",
   "20261228202100_member_skills_use.sql",
+  "20261228202200_ticket_repeat_rules.sql",
   "20261228202400_llm_routes_settings.sql",
   "20261228202600_ops_disclosure_base.sql",
 ] as const;

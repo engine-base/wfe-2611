@@ -19,7 +19,7 @@ import { mcpWorld, tokenOf, type Any, type World as McpWorld } from "../mcp.harn
 const h = setupSpecs(REPEAT_HOOKS);
 const k = repeatKit(h);
 const API_SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "src");
-const TOOL_FILE = join(API_SRC, "mcp", "tools", "ticket-repeat.ts");
+const TOOL_FILE = join(API_SRC, "mcp", "tools", "ticket_repeat.ts");
 
 /** 道具の表（11_tickets/K-2022.md の実施事項「MCP」）：口・読むだけ・戻せない・まとまり・必須の欄 */
 const TABLE: Record<string, { op: string; readOnly: boolean; group: string; required: string[] }> = {

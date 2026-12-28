@@ -3501,6 +3501,17 @@
    ]
   },
   {
+   "method": "GET",
+   "path": "/api/v1/ticket-repeats",
+   "implementation_path": "apps/api/src/routes/tickets.ts::listTicketRepeats",
+   "screen_ids_referencing": [
+    "tickets"
+   ],
+   "acts": [
+    "A139"
+   ]
+  },
+  {
    "method": "PATCH",
    "path": "/api/v1/ticket_decisions/:id",
    "implementation_path": "apps/api/src/routes/ticket_decisions.ts::updateTicketDecision",
@@ -4270,6 +4281,39 @@
    ]
   },
   {
+   "method": "GET",
+   "path": "/api/v1/tickets/:id/repeat",
+   "implementation_path": "apps/api/src/routes/tickets.ts::getTicketRepeat",
+   "screen_ids_referencing": [
+    "ticket-repeat"
+   ],
+   "acts": [
+    "A139"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/repeat",
+   "implementation_path": "apps/api/src/routes/tickets.ts::setTicketRepeat",
+   "screen_ids_referencing": [
+    "ticket-repeat"
+   ],
+   "acts": [
+    "A139"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/tickets/:id/repeat/pause",
+   "implementation_path": "apps/api/src/routes/tickets.ts::pauseTicketRepeat",
+   "screen_ids_referencing": [
+    "ticket-repeat"
+   ],
+   "acts": [
+    "A139"
+   ]
+  },
+  {
    "method": "POST",
    "path": "/api/v1/tickets/:id/restore",
    "implementation_path": "apps/api/src/routes/tickets.ts::restoreTicket",
@@ -4290,6 +4334,17 @@
    ],
    "acts": [
     "A104"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/skill",
+   "implementation_path": "apps/api/src/routes/tickets.ts::setTicketSkill",
+   "screen_ids_referencing": [
+    "ticket-repeat"
+   ],
+   "acts": [
+    "A140"
    ]
   },
   {

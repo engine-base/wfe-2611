@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:1bfd4a63dd841c47
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:7e9acbbcf4bd4693
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -9,7 +9,7 @@ export interface NavData {
   productStates: readonly ProductState[]; screens: Record<ScreenId, ScreenMeta>; roles: readonly { id: RoleId; name: string }[];
 }
 export type RoleId = "R1" | "R2" | "R3" | "R4" | "R6";
-export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "today" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "skills" | "ops-plans" | "ops-team" | "legal" | "help" | "portal";
+export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "today" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "ticket-repeat" | "skills" | "ops-plans" | "ops-team" | "legal" | "help" | "portal";
 export const NAV: NavData = {
   "sections": [
     {
@@ -17,7 +17,8 @@ export const NAV: NavData = {
       "label": "チケット",
       "icon": "list",
       "screens": [
-        "tickets"
+        "tickets",
+        "ticket-repeat"
       ],
       "tab": "チケット"
     },
@@ -150,6 +151,7 @@ export const NAV: NavData = {
   "byRole": {
     "R1": [
       "tickets",
+      "ticket-repeat",
       "approvals",
       "ai-activity",
       "clone-chat",
@@ -174,6 +176,7 @@ export const NAV: NavData = {
     ],
     "R2": [
       "tickets",
+      "ticket-repeat",
       "approvals",
       "ai-activity",
       "clone-chat",
@@ -198,6 +201,7 @@ export const NAV: NavData = {
     ],
     "R3": [
       "tickets",
+      "ticket-repeat",
       "approvals",
       "ai-activity",
       "clone-chat",
@@ -1466,6 +1470,21 @@ export const NAV: NavData = {
       ],
       "purpose": "ゲストからの依頼とやり取りを見て、受けてチケットにする／断る",
       "primaryAction": "受けてチケットにする",
+      "release": "v1"
+    },
+    "ticket-repeat": {
+      "id": "ticket-repeat",
+      "name": "チケットのくり返し",
+      "route": "/tickets/:id/repeat",
+      "needsLogin": true,
+      "hasShell": true,
+      "roles": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "purpose": "チケットごとに、使うスキルとくり返し（くり返し方・何時に・いつから・いつまで・休みの日の扱い）を決め、次に動く日時とこれまで動いた回を見る。チケットの詳細・作る小窓の属性の並びからも同じ行で決められる",
+      "primaryAction": "くり返しを決める",
       "release": "v1"
     },
     "skills": {

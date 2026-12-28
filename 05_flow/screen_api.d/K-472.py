@@ -4,7 +4,7 @@
 #   絞り込みの欄は apps/api/src/features/F4/ticket-list/query.ts の FILTERS（K-472：kind_id・stage_id・assignee_id・done／K-473：due_from・due_to・start_from・start_to・overdue・fire・parent・fields・due・delegated・approving と並び sort／K-1494：milestone_id／K-1429：priority／K-1592：ids／K-1596：cf・cf_fields〈custom-fields.ts〉／K-1675：tree〈tree.ts〉／K-1678：gantt〈gantt.ts〉／K-1679：days_from〈days.ts〉）。*_id は契約で uuid（入口が uuid でない値を口の前に断る）
 QUERIES = {
     "listTickets": ["view", "q", "scope_id", "kind_id", "stage_id", "assignee_id", "kind_ids", "assignee_ids", "done",
-                    "due", "delegated", "approving", "due_from", "due_to", "start_from", "start_to", "overdue", "fire", "parent", "fields", "milestone_id", "priority", "ids", "cf", "cf_fields", "tree", "gantt", "days_from"],
+                    "due", "delegated", "approving", "due_from", "due_to", "start_from", "start_to", "overdue", "fire", "parent", "fields", "milestone_id", "priority", "ids", "cf", "cf_fields", "tree", "gantt", "days_from", "repeat"],
 }
 META = {
     "listTickets": {
@@ -20,7 +20,7 @@ META = {
     },
 }
 LIST_DETAILS = {
-    "listTickets": {"limit_max": 100, "desc": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認で絞る・並べる・見せる欄を足す・id を並べて引く〈ids＝uuid をコンマでつないで 100 個まで〉・追加項目で絞る・追加項目の値を足す・親の下に子を並べた木の順で返す〈tree＝true〉・ガントの行を棒の範囲と期間つきで返す〈gantt＝true〉・日ごとの先の2件と件数を引く〈days_from＝最初の日・件数はmeta.days〉・期限切れの印）", "meta": "{ next_cursor, counts?, tree?, period?, days? }"},
+    "listTickets": {"limit_max": 100, "desc": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認で絞る・くり返すチケットで絞る・並べる・見せる欄を足す・id を並べて引く〈ids＝uuid をコンマでつないで 100 個まで〉・追加項目で絞る・追加項目の値を足す・親の下に子を並べた木の順で返す〈tree＝true〉・ガントの行を棒の範囲と期間つきで返す〈gantt＝true〉・日ごとの先の2件と件数を引く〈days_from＝最初の日・件数はmeta.days〉・期限切れの印）", "meta": "{ next_cursor, counts?, tree?, period?, days? }"},
 }
 # 問い合わせの値域を契約に書く（K-468 の仕組み・口が 422 にするのは契約に書ける形に合わない値だけ）
 #   view：mine か all。done：true か false。q：送られたままの文字で 100 文字まで（query.ts の Q_MAX）。
@@ -40,6 +40,7 @@ QUERY_RANGES = {
         "fire": {"enum": ["true", "false"]},
         "delegated": {"enum": ["true", "false"]},
         "approving": {"enum": ["true", "false"]},
+        "repeat": {"enum": ["true", "false"]},   # K-2022：くり返すチケットで絞る（true＝決まりが在って切っていない・止めている物も入る／false＝その否定）
         "due": {"enum": ["none"]},
         "parent": {"anyOf": [{"enum": ["none", "any"]}, {"format": "uuid"}]},   # uuid は手で書かず format: uuid（K-144 の SHAPE_019・口は query.ts で isUuid）
         "sort": {"enum": ["due_on", "due_on_desc", "start_on", "updated_at", "created_at"]},

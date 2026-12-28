@@ -59145,6 +59145,167 @@
    "feature_id": "F-011"
   },
   {
+   "method": "GET",
+   "path": "/api/v1/ticket-repeats",
+   "acts": [
+    "A139"
+   ],
+   "screens": [
+    "tickets"
+   ],
+   "related_entities": [
+    "E-052",
+    "E-106"
+   ],
+   "choke_points": [],
+   "source": [
+    "D-125.167",
+    "D-126.16",
+    "D-200.10"
+   ],
+   "features": [
+    "F-004"
+   ],
+   "table": "tickets",
+   "operation_id": "listTicketRepeats",
+   "auth": {
+    "role": "member",
+    "scheme": "session（Better Auth・sessions 表を見る。app.tenant_id / app.user_id / app.role を SET LOCAL）"
+   },
+   "rate_limit": "60/min/user",
+   "access_control_policies": [
+    "audit_events_tenant_read",
+    "audit_events_ops_read_with_grant",
+    "tickets_read",
+    "tickets_client_read",
+    "tickets_guest_read",
+    "tickets_ops_read_with_grant"
+   ],
+   "outputs_4xx": [
+    {
+     "status": 401,
+     "code": "UNAUTHENTICATED",
+     "body": {
+      "error": "unauthenticated"
+     },
+     "trigger": "セッションが無い・失効している（退会・停止・権限変更・パスワード変更で即失効）",
+     "ears_form": "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）"
+    },
+    {
+     "status": 403,
+     "code": "FORBIDDEN",
+     "body": {
+      "error": "forbidden"
+     },
+     "trigger": "権限（誰に×何に×どの層で×できること）が無い、または運営が許可の無い会社を読もうとした",
+     "ears_form": "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）"
+    },
+    {
+     "status": 422,
+     "code": "VALIDATION_ERROR",
+     "body": {
+      "error": "validation_failed",
+      "details": []
+     },
+     "trigger": "必須・形式・値域・表記ゆらぎ（全角半角・空白・記号）。id・一覧の limit・cursor・sort・scope_id の形",
+     "ears_form": "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）"
+    },
+    {
+     "status": 503,
+     "code": "E-PAGE-003",
+     "body": {
+      "error": "dependency",
+      "code": "E-PAGE-003"
+     },
+     "errors": [
+      "E-PAGE-003"
+     ],
+     "trigger": "くり返しを読み書きする DB の関数が使えない・書けない（1 つの取引なので何も残らない）",
+     "ears_form": "UNWANTED: IF くり返しを読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない"
+    },
+    {
+     "status": 429,
+     "code": "RATE_LIMITED",
+     "body": {
+      "error": "rate_limited",
+      "retry_after_sec": 60
+     },
+     "trigger": "60/min/user",
+     "ears_form": "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す"
+    },
+    {
+     "status": 403,
+     "code": "E-AUTH-010",
+     "body": {
+      "error": "forbidden",
+      "code": "E-AUTH-010"
+     },
+     "trigger": "ログインしたときに今の版の利用規約かプライバシーポリシーに同意していない（同意し直しの印が立ったセッション）",
+     "ears_form": "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない"
+    },
+    {
+     "status": 403,
+     "code": "MFA_REQUIRED",
+     "body": {
+      "error": "forbidden",
+      "code": "MFA_REQUIRED"
+     },
+     "trigger": "パスキーも 2 段階認証も無い人のセッション（付けるまで進めないの印が立ったセッション・E-AUTH-019）",
+     "ears_form": "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない"
+    },
+    {
+     "status": 503,
+     "code": "E-PAGE-003",
+     "body": {
+      "error": "unavailable",
+      "code": "E-PAGE-003"
+     },
+     "trigger": "入口でセッションを解く所が落ちた（止める側に倒す・K-53）",
+     "ears_form": "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない"
+    }
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN GET /api/v1/ticket-repeats が「くり返し方（毎日・毎週の曜日・毎月の日にち・決まった間隔）・何時に・いつから・いつまで・休みの日の扱いを決める。一時的に止める・再開する・切る」として呼ばれたとき THEN Kaname は「決めた時刻を過ぎた回のチケットを 1 つ作り（元の本文・確認項目・使うスキルの写し）、動かす人の AI に任せる。動かせなかった回は訳を残す。決めた・止めた・動いた事を証跡に残す」を行い 2xx を返す（自動側：決めた時刻を過ぎたら、動かす人の自分のAI がその回のチケットを受けて進める）",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF くり返しを読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: GET /api/v1/ticket-repeats の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "terms_open": false,
+   "mfa_open": false,
+   "list_ignores_scope": false,
+   "outward_side_effects": [],
+   "side_effect_ordering": null,
+   "description": "取得（tickets）— 見えるチケットのくり返しの決まり（次に動く時刻の早い順・止めている物は後。件数の上限は DB の関数が持つ）",
+   "implementation_path": "apps/api/src/routes/tickets.ts::listTicketRepeats",
+   "permission": {
+    "who": "read",
+    "scope": "会社のメンバー（見えるチケットの決まりだけが出る）",
+    "step_up": false
+   },
+   "path_params": [],
+   "returns_list": true,
+   "inputs": {
+    "path": [],
+    "body": null,
+    "query": [
+     "cursor",
+     "limit"
+    ]
+   },
+   "outputs_2xx": {
+    "status": 200,
+    "body": "{ data: Tickets[], meta: { count, limit } }"
+   },
+   "id": "EP-318",
+   "feature_id": "F-004"
+  },
+  {
    "method": "PATCH",
    "path": "/api/v1/ticket_decisions/:id",
    "acts": [
@@ -59341,7 +59502,7 @@
     "status": 200,
     "body": "{ data: TicketDecisions, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-318",
+   "id": "EP-319",
    "feature_id": "F-023"
   },
   {
@@ -59595,7 +59756,7 @@
     "status": 201,
     "body": "{ data: Conversations, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-319",
+   "id": "EP-320",
    "feature_id": "F-004"
   },
   {
@@ -59874,7 +60035,7 @@
     "status": 201,
     "body": "{ data: Conversations, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-320",
+   "id": "EP-321",
    "feature_id": "F-004"
   },
   {
@@ -60180,7 +60341,7 @@
     "status": 201,
     "body": "{ data: Messages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-321",
+   "id": "EP-322",
    "feature_id": "F-004"
   },
   {
@@ -60381,7 +60542,7 @@
     "status": 200,
     "body": "{ data: TicketHandovers, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-322",
+   "id": "EP-323",
    "feature_id": "F-010"
   },
   {
@@ -60576,7 +60737,7 @@
     "status": 200,
     "body": "{ data: TicketHandovers, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-323",
+   "id": "EP-324",
    "feature_id": "F-010"
   },
   {
@@ -60784,7 +60945,7 @@
     "status": 201,
     "body": "{ data: TicketHandovers, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-324",
+   "id": "EP-325",
    "feature_id": "F-010"
   },
   {
@@ -60997,7 +61158,7 @@
     "status": 201,
     "body": "{ data: TicketHandovers, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-325",
+   "id": "EP-326",
    "feature_id": "F-010"
   },
   {
@@ -61160,7 +61321,7 @@
     "status": 201,
     "body": "{ data: TicketImports, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-326",
+   "id": "EP-327",
    "feature_id": "F-004"
   },
   {
@@ -61314,7 +61475,7 @@
     "status": 200,
     "body": "{ data: TicketImports, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-327",
+   "id": "EP-328",
    "feature_id": "F-004"
   },
   {
@@ -61489,7 +61650,7 @@
     "status": 201,
     "body": "{ data: TicketImports, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-328",
+   "id": "EP-329",
    "feature_id": "F-004"
   },
   {
@@ -61633,7 +61794,7 @@
     "status": 200,
     "body": "{ data: TicketKinds[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-329",
+   "id": "EP-330",
    "feature_id": "F-004"
   },
   {
@@ -61834,7 +61995,7 @@
     "status": 201,
     "body": "{ data: TicketKinds, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-330",
+   "id": "EP-331",
    "feature_id": "F-011"
   },
   {
@@ -62039,7 +62200,7 @@
     "status": 200,
     "body": "{ data: TicketKinds, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-331",
+   "id": "EP-332",
    "feature_id": "F-011"
   },
   {
@@ -62247,7 +62408,7 @@
     "status": 200,
     "body": "{ data: TicketKinds, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-332",
+   "id": "EP-333",
    "feature_id": "F-011"
   },
   {
@@ -62434,7 +62595,7 @@
     "status": 200,
     "body": "{ data: TicketKinds, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-333",
+   "id": "EP-334",
    "feature_id": "F-011"
   },
   {
@@ -62588,7 +62749,7 @@
     "status": 200,
     "body": "{ data: TenantDistributions[] }"
    },
-   "id": "EP-334",
+   "id": "EP-335",
    "feature_id": "F-011"
   },
   {
@@ -62775,7 +62936,7 @@
     "status": 200,
     "body": "{ data: TenantDistributions, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-335",
+   "id": "EP-336",
    "feature_id": "F-011"
   },
   {
@@ -62948,7 +63109,7 @@
     "status": 200,
     "body": "{ data: TicketLinks, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-336",
+   "id": "EP-337",
    "feature_id": "F-004"
   },
   {
@@ -63160,7 +63321,7 @@
     "status": 200,
     "body": "{ data: TicketMessages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-337",
+   "id": "EP-338",
    "feature_id": "F-010"
   },
   {
@@ -63345,7 +63506,7 @@
     "status": 200,
     "body": "{ data: TicketMessages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-338",
+   "id": "EP-339",
    "feature_id": "F-010"
   },
   {
@@ -63550,7 +63711,7 @@
     "status": 200,
     "body": "{ data: TicketMessages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-339",
+   "id": "EP-340",
    "feature_id": "F-010"
   },
   {
@@ -63706,7 +63867,7 @@
     "status": 200,
     "body": "{ data: TicketMilestones[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-340",
+   "id": "EP-341",
    "feature_id": "F-011"
   },
   {
@@ -63908,7 +64069,7 @@
     "status": 201,
     "body": "{ data: TicketMilestones, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-341",
+   "id": "EP-342",
    "feature_id": "F-011"
   },
   {
@@ -64114,7 +64275,7 @@
     "status": 200,
     "body": "{ data: TicketMilestones, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-342",
+   "id": "EP-343",
    "feature_id": "F-011"
   },
   {
@@ -64328,7 +64489,7 @@
     "status": 200,
     "body": "{ data: TicketMilestones, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-343",
+   "id": "EP-344",
    "feature_id": "F-011"
   },
   {
@@ -64516,7 +64677,7 @@
     "status": 200,
     "body": "{ data: TicketMilestones[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-344",
+   "id": "EP-345",
    "feature_id": "F-011"
   },
   {
@@ -64672,7 +64833,7 @@
     "status": 200,
     "body": "{ data: TicketPriorities[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-345",
+   "id": "EP-346",
    "feature_id": "F-011"
   },
   {
@@ -64874,7 +65035,7 @@
     "status": 201,
     "body": "{ data: TicketPriorities, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-346",
+   "id": "EP-347",
    "feature_id": "F-011"
   },
   {
@@ -65094,7 +65255,7 @@
     "status": 200,
     "body": "{ data: TicketPriorities, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-347",
+   "id": "EP-348",
    "feature_id": "F-011"
   },
   {
@@ -65322,7 +65483,7 @@
     "status": 200,
     "body": "{ data: TicketPriorities, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-348",
+   "id": "EP-349",
    "feature_id": "F-011"
   },
   {
@@ -65510,7 +65671,7 @@
     "status": 200,
     "body": "{ data: TicketPriorities[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-349",
+   "id": "EP-350",
    "feature_id": "F-011"
   },
   {
@@ -65654,7 +65815,7 @@
     "status": 200,
     "body": "{ data: TicketStages[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-350",
+   "id": "EP-351",
    "feature_id": "F-004"
   },
   {
@@ -65856,7 +66017,7 @@
     "status": 201,
     "body": "{ data: TicketStages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-351",
+   "id": "EP-352",
    "feature_id": "F-011"
   },
   {
@@ -66076,7 +66237,7 @@
     "status": 200,
     "body": "{ data: TicketStages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-352",
+   "id": "EP-353",
    "feature_id": "F-011"
   },
   {
@@ -66289,7 +66450,7 @@
     "status": 200,
     "body": "{ data: TicketStages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-353",
+   "id": "EP-354",
    "feature_id": "F-011"
   },
   {
@@ -66491,7 +66652,7 @@
     "status": 200,
     "body": "{ data: TicketStages[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-354",
+   "id": "EP-355",
    "feature_id": "F-011"
   },
   {
@@ -66654,7 +66815,7 @@
    "list_ignores_scope": false,
    "outward_side_effects": [],
    "side_effect_ordering": null,
-   "description": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認で絞る・並べる・見せる欄を足す・id を並べて引く〈ids＝uuid をコンマでつないで 100 個まで〉・追加項目で絞る・追加項目の値を足す・親の下に子を並べた木の順で返す〈tree＝true〉・ガントの行を棒の範囲と期間つきで返す〈gantt＝true〉・日ごとの先の2件と件数を引く〈days_from＝最初の日・件数はmeta.days〉・期限切れの印）",
+   "description": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認で絞る・くり返すチケットで絞る・並べる・見せる欄を足す・id を並べて引く〈ids＝uuid をコンマでつないで 100 個まで〉・追加項目で絞る・追加項目の値を足す・親の下に子を並べた木の順で返す〈tree＝true〉・ガントの行を棒の範囲と期間つきで返す〈gantt＝true〉・日ごとの先の2件と件数を引く〈days_from＝最初の日・件数はmeta.days〉・期限切れの印）",
    "implementation_path": "apps/api/src/routes/tickets.ts::listTickets",
    "permission": {
     "who": "read",
@@ -66695,6 +66856,7 @@
      "tree",
      "gantt",
      "days_from",
+     "repeat",
      "cursor",
      "limit",
      "sort"
@@ -66704,7 +66866,7 @@
     "status": 200,
     "body": "{ data: Tickets[], meta: { next_cursor, counts?, tree?, period?, days? } }"
    },
-   "id": "EP-355",
+   "id": "EP-356",
    "feature_id": "F-004"
   },
   {
@@ -67065,7 +67227,7 @@
     "status": 201,
     "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-356",
+   "id": "EP-357",
    "feature_id": "F-001"
   },
   {
@@ -67240,7 +67402,7 @@
     "status": 200,
     "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-357",
+   "id": "EP-358",
    "feature_id": "F-004"
   },
   {
@@ -67832,7 +67994,7 @@
     "status": 200,
     "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-358",
+   "id": "EP-359",
    "feature_id": "F-004"
   },
   {
@@ -68023,7 +68185,7 @@
     "status": 200,
     "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-359",
+   "id": "EP-360",
    "feature_id": "F-004"
   },
   {
@@ -68252,7 +68414,7 @@
     "status": 200,
     "body": "{ data: Conversations, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-360",
+   "id": "EP-361",
    "feature_id": "F-024"
   },
   {
@@ -68429,7 +68591,7 @@
     "status": 201,
     "body": "{ data: TicketSections, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-361",
+   "id": "EP-362",
    "feature_id": "F-004"
   },
   {
@@ -68708,7 +68870,7 @@
     "status": 201,
     "body": "{ data: Messages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-362",
+   "id": "EP-363",
    "feature_id": "F-006"
   },
   {
@@ -68864,7 +69026,7 @@
     "status": 200,
     "body": "{ data: Artifacts[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-363",
+   "id": "EP-364",
    "feature_id": "F-004"
   },
   {
@@ -69042,7 +69204,7 @@
     "status": 201,
     "body": "{ data: Attachments, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-364",
+   "id": "EP-365",
    "feature_id": "F-004"
   },
   {
@@ -69253,7 +69415,7 @@
     "status": 200,
     "body": "{ data: TicketSections, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-365",
+   "id": "EP-366",
    "feature_id": "F-004"
   },
   {
@@ -69453,7 +69615,7 @@
     "status": 200,
     "body": "{ data: ActionRuns, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-366",
+   "id": "EP-367",
    "feature_id": "F-005"
   },
   {
@@ -69705,7 +69867,7 @@
     "status": 201,
     "body": "{ data: ActionRuns, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-367",
+   "id": "EP-368",
    "feature_id": "F-005"
   },
   {
@@ -69941,7 +70103,7 @@
     "status": 201,
     "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-368",
+   "id": "EP-369",
    "feature_id": "F-013"
   },
   {
@@ -70098,7 +70260,7 @@
     "status": 200,
     "body": "{ data: TicketDecisions[], meta: { can_write } }"
    },
-   "id": "EP-369",
+   "id": "EP-370",
    "feature_id": "F-023"
   },
   {
@@ -70294,7 +70456,7 @@
     "status": 201,
     "body": "{ data: TicketDecisions, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-370",
+   "id": "EP-371",
    "feature_id": "F-023"
   },
   {
@@ -70512,7 +70674,7 @@
     "status": 201,
     "body": "{ data: ActionRuns, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-371",
+   "id": "EP-372",
    "feature_id": "F-005"
   },
   {
@@ -70691,7 +70853,7 @@
     "status": 200,
     "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-372",
+   "id": "EP-373",
    "feature_id": "F-004"
   },
   {
@@ -70944,7 +71106,7 @@
     "status": 201,
     "body": "{ data: ActionRuns, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-373",
+   "id": "EP-374",
    "feature_id": "F-006"
   },
   {
@@ -71104,7 +71266,7 @@
     "status": 200,
     "body": "{ data: TicketGuestShares[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-374",
+   "id": "EP-375",
    "feature_id": "F-021"
   },
   {
@@ -71295,7 +71457,7 @@
     "status": 200,
     "body": "{ data: TicketGuestShares, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-375",
+   "id": "EP-376",
    "feature_id": "F-021"
   },
   {
@@ -71496,7 +71658,7 @@
     "status": 200,
     "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-376",
+   "id": "EP-377",
    "feature_id": "F-010"
   },
   {
@@ -71679,7 +71841,7 @@
     "status": 200,
     "body": "{ data: TicketHandovers[] }"
    },
-   "id": "EP-377",
+   "id": "EP-378",
    "feature_id": "F-010"
   },
   {
@@ -71913,7 +72075,7 @@
     "status": 201,
     "body": "{ data: TicketHandovers, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-378",
+   "id": "EP-379",
    "feature_id": "F-010"
   },
   {
@@ -72100,7 +72262,7 @@
     "status": 200,
     "body": "{ data: TicketMessages[], meta: { limit, truncated } }"
    },
-   "id": "EP-379",
+   "id": "EP-380",
    "feature_id": "F-004"
   },
   {
@@ -72339,7 +72501,7 @@
     "status": 200,
     "body": "{ data: TicketMessages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-380",
+   "id": "EP-381",
    "feature_id": "F-004"
   },
   {
@@ -72500,7 +72662,7 @@
     "status": 200,
     "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-381",
+   "id": "EP-382",
    "feature_id": "F-004"
   },
   {
@@ -72686,7 +72848,7 @@
     "status": 200,
     "body": "{ data: TicketLinks[], meta: { limit, children } }"
    },
-   "id": "EP-382",
+   "id": "EP-383",
    "feature_id": "F-004"
   },
   {
@@ -72898,7 +73060,7 @@
     "status": 201,
     "body": "{ data: TicketLinks, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-383",
+   "id": "EP-384",
    "feature_id": "F-004"
   },
   {
@@ -73218,7 +73380,7 @@
     "status": 201,
     "body": "{ data: TicketMessages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-384",
+   "id": "EP-385",
    "feature_id": "F-010"
   },
   {
@@ -73371,7 +73533,618 @@
     "status": 200,
     "body": "{ data: ReferenceLogs[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-385",
+   "id": "EP-386",
+   "feature_id": "F-004"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/tickets/:id/repeat",
+   "acts": [
+    "A139"
+   ],
+   "screens": [
+    "ticket-repeat"
+   ],
+   "related_entities": [
+    "E-052",
+    "E-106"
+   ],
+   "choke_points": [],
+   "source": [
+    "D-125.167",
+    "D-126.16",
+    "D-200.10"
+   ],
+   "features": [
+    "F-004"
+   ],
+   "table": "tickets",
+   "operation_id": "getTicketRepeat",
+   "auth": {
+    "role": "member",
+    "scheme": "session（Better Auth・sessions 表を見る。app.tenant_id / app.user_id / app.role を SET LOCAL）"
+   },
+   "rate_limit": "60/min/user",
+   "access_control_policies": [
+    "audit_events_tenant_read",
+    "audit_events_ops_read_with_grant",
+    "tickets_read",
+    "tickets_client_read",
+    "tickets_guest_read",
+    "tickets_ops_read_with_grant"
+   ],
+   "outputs_4xx": [
+    {
+     "status": 401,
+     "code": "UNAUTHENTICATED",
+     "body": {
+      "error": "unauthenticated"
+     },
+     "trigger": "セッションが無い・失効している（退会・停止・権限変更・パスワード変更で即失効）",
+     "ears_form": "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）"
+    },
+    {
+     "status": 403,
+     "code": "FORBIDDEN",
+     "body": {
+      "error": "forbidden"
+     },
+     "trigger": "権限（誰に×何に×どの層で×できること）が無い、または運営が許可の無い会社を読もうとした",
+     "ears_form": "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）"
+    },
+    {
+     "status": 404,
+     "code": "NOT_FOUND",
+     "body": {
+      "error": "not_found",
+      "code": "NOT_FOUND"
+     },
+     "errors": [],
+     "trigger": "チケットが無い・見えない・ほかの会社の物・消された（欄も details も付けない＝在るかを漏らさない）",
+     "ears_form": "UNWANTED: IF チケットが無いか見えないなら、Kaname は 404 を返し、在るかを漏らさず何も変えない"
+    },
+    {
+     "status": 422,
+     "code": "VALIDATION_ERROR",
+     "body": {
+      "error": "validation_failed",
+      "details": []
+     },
+     "errors": [],
+     "trigger": "要る欄が無い・型や形が決まりの外・知らない欄（strict）・:id が uuid でない",
+     "ears_form": "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない"
+    },
+    {
+     "status": 503,
+     "code": "E-PAGE-003",
+     "body": {
+      "error": "dependency",
+      "code": "E-PAGE-003"
+     },
+     "errors": [
+      "E-PAGE-003"
+     ],
+     "trigger": "くり返しを読み書きする DB の関数が使えない・書けない（1 つの取引なので何も残らない）",
+     "ears_form": "UNWANTED: IF くり返しを読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない"
+    },
+    {
+     "status": 429,
+     "code": "RATE_LIMITED",
+     "body": {
+      "error": "rate_limited",
+      "retry_after_sec": 60
+     },
+     "trigger": "60/min/user",
+     "ears_form": "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す"
+    },
+    {
+     "status": 403,
+     "code": "E-AUTH-010",
+     "body": {
+      "error": "forbidden",
+      "code": "E-AUTH-010"
+     },
+     "trigger": "ログインしたときに今の版の利用規約かプライバシーポリシーに同意していない（同意し直しの印が立ったセッション）",
+     "ears_form": "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない"
+    },
+    {
+     "status": 403,
+     "code": "MFA_REQUIRED",
+     "body": {
+      "error": "forbidden",
+      "code": "MFA_REQUIRED"
+     },
+     "trigger": "パスキーも 2 段階認証も無い人のセッション（付けるまで進めないの印が立ったセッション・E-AUTH-019）",
+     "ears_form": "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない"
+    },
+    {
+     "status": 503,
+     "code": "E-PAGE-003",
+     "body": {
+      "error": "unavailable",
+      "code": "E-PAGE-003"
+     },
+     "trigger": "入口でセッションを解く所が落ちた（止める側に倒す・K-53）",
+     "ears_form": "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない"
+    }
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN GET /api/v1/tickets/:id/repeat が「くり返し方（毎日・毎週の曜日・毎月の日にち・決まった間隔）・何時に・いつから・いつまで・休みの日の扱いを決める。一時的に止める・再開する・切る」として呼ばれたとき THEN Kaname は「決めた時刻を過ぎた回のチケットを 1 つ作り（元の本文・確認項目・使うスキルの写し）、動かす人の AI に任せる。動かせなかった回は訳を残す。決めた・止めた・動いた事を証跡に残す」を行い 2xx を返す（自動側：決めた時刻を過ぎたら、動かす人の自分のAI がその回のチケットを受けて進める）",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF チケットが無いか見えないなら、Kaname は 404 を返し、在るかを漏らさず何も変えない",
+    "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない",
+    "UNWANTED: IF くり返しを読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: GET /api/v1/tickets/:id/repeat の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "terms_open": false,
+   "mfa_open": false,
+   "list_ignores_scope": false,
+   "outward_side_effects": [],
+   "side_effect_ordering": null,
+   "description": "取得（tickets）— チケットのくり返しを決める・一時的に止める・再開する",
+   "implementation_path": "apps/api/src/routes/tickets.ts::getTicketRepeat",
+   "permission": {
+    "who": "read",
+    "scope": "そのチケットが見える人（読む前に、動かす人本人の時刻を過ぎた回を作る）",
+    "step_up": false
+   },
+   "path_params": [
+    "id"
+   ],
+   "returns_list": false,
+   "inputs": {
+    "path": [
+     "id"
+    ],
+    "body": null,
+    "query": []
+   },
+   "outputs_2xx": {
+    "status": 200,
+    "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
+   },
+   "id": "EP-387",
+   "feature_id": "F-004"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/repeat",
+   "acts": [
+    "A139"
+   ],
+   "screens": [
+    "ticket-repeat"
+   ],
+   "related_entities": [
+    "E-052",
+    "E-106"
+   ],
+   "choke_points": [
+    "C2"
+   ],
+   "source": [
+    "D-125.167",
+    "D-126.16",
+    "D-200.10"
+   ],
+   "features": [
+    "F-004"
+   ],
+   "table": "tickets",
+   "operation_id": "setTicketRepeat",
+   "auth": {
+    "role": "member",
+    "scheme": "session（Better Auth・sessions 表を見る。app.tenant_id / app.user_id / app.role を SET LOCAL）"
+   },
+   "rate_limit": "30/min/user",
+   "access_control_policies": [],
+   "outputs_4xx": [
+    {
+     "status": 401,
+     "code": "UNAUTHENTICATED",
+     "body": {
+      "error": "unauthenticated"
+     },
+     "trigger": "セッションが無い・失効している（退会・停止・権限変更・パスワード変更で即失効）",
+     "ears_form": "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）"
+    },
+    {
+     "status": 403,
+     "code": "FORBIDDEN",
+     "body": {
+      "error": "forbidden",
+      "code": "FORBIDDEN"
+     },
+     "errors": [],
+     "trigger": "チケットは見えるが決まりを持てない人（読むだけの人・担当者だがグループの edit を持たない人）",
+     "ears_form": "UNWANTED: IF 決まりを持てない人なら、Kaname は 403 を返し、決まりも証跡も変えない"
+    },
+    {
+     "status": 404,
+     "code": "NOT_FOUND",
+     "body": {
+      "error": "not_found",
+      "code": "NOT_FOUND"
+     },
+     "errors": [],
+     "trigger": "チケットが無い・見えない・ほかの会社の物・消された（欄も details も付けない＝在るかを漏らさない）",
+     "ears_form": "UNWANTED: IF チケットが無いか見えないなら、Kaname は 404 を返し、在るかを漏らさず何も変えない"
+    },
+    {
+     "status": 422,
+     "code": "VALIDATION_ERROR",
+     "body": {
+      "error": "validation_failed",
+      "details": []
+     },
+     "errors": [],
+     "trigger": "要る欄が無い・型や形が決まりの外・知らない欄（strict）・:id が uuid でない",
+     "ears_form": "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない"
+    },
+    {
+     "status": 409,
+     "code": "E-RPT-001",
+     "body": {
+      "error": "conflict",
+      "code": "E-RPT-001"
+     },
+     "errors": [
+      "E-RPT-001"
+     ],
+     "trigger": "完了したチケットにくり返しを入れようとした",
+     "ears_form": "UNWANTED: IF チケットが完了しているなら、Kaname は 409 と E-RPT-001 を返し、何も変えない"
+    },
+    {
+     "status": 409,
+     "code": "E-RPT-002",
+     "body": {
+      "error": "conflict",
+      "code": "E-RPT-002"
+     },
+     "errors": [
+      "E-RPT-002"
+     ],
+     "trigger": "送った version が今と違う（先にほかの人が決まりを変えた）",
+     "ears_form": "UNWANTED: IF 送った version が今と違うなら、Kaname は 409 と E-RPT-002 を返し、決まりも証跡も変えない"
+    },
+    {
+     "status": 409,
+     "code": "E-RPT-003",
+     "body": {
+      "error": "conflict",
+      "code": "E-RPT-003"
+     },
+     "errors": [
+      "E-RPT-003"
+     ],
+     "trigger": "くり返しで出来た回のチケットにくり返しを入れようとした",
+     "ears_form": "UNWANTED: IF そのチケットが動いた回のチケットなら、Kaname は 409 と E-RPT-003 を返し、何も変えない"
+    },
+    {
+     "status": 503,
+     "code": "E-PAGE-003",
+     "body": {
+      "error": "dependency",
+      "code": "E-PAGE-003"
+     },
+     "errors": [
+      "E-PAGE-003"
+     ],
+     "trigger": "くり返しを読み書きする DB の関数が使えない・書けない（1 つの取引なので何も残らない）",
+     "ears_form": "UNWANTED: IF くり返しを読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない"
+    },
+    {
+     "status": 413,
+     "code": "PAYLOAD_TOO_LARGE",
+     "body": {
+      "error": "payload_too_large",
+      "code": "PAYLOAD_TOO_LARGE"
+     },
+     "trigger": "1 回に送る内容が 1MB を超えた（送る量の守り・D-130.1）",
+     "ears_form": "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない"
+    },
+    {
+     "status": 429,
+     "code": "RATE_LIMITED",
+     "body": {
+      "error": "rate_limited",
+      "retry_after_sec": 60
+     },
+     "trigger": "30/min/user",
+     "ears_form": "UNWANTED: IF 30/min/user を超えたら、Kaname は 429 と retry_after_sec を返す"
+    },
+    {
+     "status": 403,
+     "code": "E-AUTH-010",
+     "body": {
+      "error": "forbidden",
+      "code": "E-AUTH-010"
+     },
+     "trigger": "ログインしたときに今の版の利用規約かプライバシーポリシーに同意していない（同意し直しの印が立ったセッション）",
+     "ears_form": "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない"
+    },
+    {
+     "status": 403,
+     "code": "MFA_REQUIRED",
+     "body": {
+      "error": "forbidden",
+      "code": "MFA_REQUIRED"
+     },
+     "trigger": "パスキーも 2 段階認証も無い人のセッション（付けるまで進めないの印が立ったセッション・E-AUTH-019）",
+     "ears_form": "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない"
+    },
+    {
+     "status": 503,
+     "code": "E-PAGE-003",
+     "body": {
+      "error": "unavailable",
+      "code": "E-PAGE-003"
+     },
+     "trigger": "入口でセッションを解く所が落ちた（止める側に倒す・K-53）",
+     "ears_form": "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない"
+    }
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN PUT /api/v1/tickets/:id/repeat が「くり返し方（毎日・毎週の曜日・毎月の日にち・決まった間隔）・何時に・いつから・いつまで・休みの日の扱いを決める。一時的に止める・再開する・切る」として呼ばれたとき THEN Kaname は「決めた時刻を過ぎた回のチケットを 1 つ作り（元の本文・確認項目・使うスキルの写し）、動かす人の AI に任せる。動かせなかった回は訳を残す。決めた・止めた・動いた事を証跡に残す」を行い 2xx を返す（自動側：決めた時刻を過ぎたら、動かす人の自分のAI がその回のチケットを受けて進める）",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 決まりを持てない人なら、Kaname は 403 を返し、決まりも証跡も変えない",
+    "UNWANTED: IF チケットが無いか見えないなら、Kaname は 404 を返し、在るかを漏らさず何も変えない",
+    "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない",
+    "UNWANTED: IF チケットが完了しているなら、Kaname は 409 と E-RPT-001 を返し、何も変えない",
+    "UNWANTED: IF 送った version が今と違うなら、Kaname は 409 と E-RPT-002 を返し、決まりも証跡も変えない",
+    "UNWANTED: IF そのチケットが動いた回のチケットなら、Kaname は 409 と E-RPT-003 を返し、何も変えない",
+    "UNWANTED: IF くり返しを読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 30/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: PUT /api/v1/tickets/:id/repeat の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "terms_open": false,
+   "mfa_open": false,
+   "list_ignores_scope": false,
+   "outward_side_effects": [],
+   "side_effect_ordering": "認可判定 → ポリシー判定 → 承認確認 → 副作用 → 記録",
+   "description": "置き換え（tickets）— チケットのくり返しを決める・一時的に止める・再開する",
+   "implementation_path": "apps/api/src/routes/tickets.ts::setTicketRepeat",
+   "permission": {
+    "who": "write",
+    "scope": "チケットを書けて、そのグループの tickets の edit を持つ人（チケットを作る口と同じ境。担当者なだけの人は 403）",
+    "step_up": false
+   },
+   "path_params": [
+    "id"
+   ],
+   "returns_list": false,
+   "inputs": {
+    "path": [
+     "id"
+    ],
+    "body": "tickets の入力（types.ts の TicketsInput）",
+    "query": []
+   },
+   "outputs_2xx": {
+    "status": 200,
+    "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
+   },
+   "id": "EP-388",
+   "feature_id": "F-004"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/tickets/:id/repeat/pause",
+   "acts": [
+    "A139"
+   ],
+   "screens": [
+    "ticket-repeat"
+   ],
+   "related_entities": [
+    "E-052",
+    "E-106"
+   ],
+   "choke_points": [
+    "C2"
+   ],
+   "source": [
+    "D-125.167",
+    "D-126.16",
+    "D-200.10"
+   ],
+   "features": [
+    "F-004"
+   ],
+   "table": "tickets",
+   "operation_id": "pauseTicketRepeat",
+   "auth": {
+    "role": "member",
+    "scheme": "session（Better Auth・sessions 表を見る。app.tenant_id / app.user_id / app.role を SET LOCAL）"
+   },
+   "rate_limit": "30/min/user",
+   "access_control_policies": [],
+   "outputs_4xx": [
+    {
+     "status": 401,
+     "code": "UNAUTHENTICATED",
+     "body": {
+      "error": "unauthenticated"
+     },
+     "trigger": "セッションが無い・失効している（退会・停止・権限変更・パスワード変更で即失効）",
+     "ears_form": "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）"
+    },
+    {
+     "status": 403,
+     "code": "FORBIDDEN",
+     "body": {
+      "error": "forbidden",
+      "code": "FORBIDDEN"
+     },
+     "errors": [],
+     "trigger": "チケットは見えるが決まりを持てない人（読むだけの人・担当者だがグループの edit を持たない人）",
+     "ears_form": "UNWANTED: IF 決まりを持てない人なら、Kaname は 403 を返し、決まりも証跡も変えない"
+    },
+    {
+     "status": 404,
+     "code": "NOT_FOUND",
+     "body": {
+      "error": "not_found",
+      "code": "NOT_FOUND"
+     },
+     "errors": [],
+     "trigger": "チケットが無い・見えない・ほかの会社の物・消された（欄も details も付けない＝在るかを漏らさない）",
+     "ears_form": "UNWANTED: IF チケットが無いか見えないなら、Kaname は 404 を返し、在るかを漏らさず何も変えない"
+    },
+    {
+     "status": 409,
+     "code": "E-RPT-002",
+     "body": {
+      "error": "conflict",
+      "code": "E-RPT-002"
+     },
+     "errors": [
+      "E-RPT-002"
+     ],
+     "trigger": "送った version が今と違う（先にほかの人が決まりを変えた）",
+     "ears_form": "UNWANTED: IF 送った version が今と違うなら、Kaname は 409 と E-RPT-002 を返し、決まりも証跡も変えない"
+    },
+    {
+     "status": 422,
+     "code": "VALIDATION_ERROR",
+     "body": {
+      "error": "validation_failed",
+      "details": []
+     },
+     "errors": [],
+     "trigger": "要る欄が無い・型や形が決まりの外・知らない欄（strict）・:id が uuid でない",
+     "ears_form": "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない"
+    },
+    {
+     "status": 409,
+     "code": "E-RPT-004",
+     "body": {
+      "error": "conflict",
+      "code": "E-RPT-004"
+     },
+     "errors": [
+      "E-RPT-004"
+     ],
+     "trigger": "くり返していないチケット（決めた事が無い・切った）を止めよう・再開しようとした",
+     "ears_form": "UNWANTED: IF そのチケットがくり返していないなら、Kaname は 409 と E-RPT-004 を返し、何も変えない"
+    },
+    {
+     "status": 503,
+     "code": "E-PAGE-003",
+     "body": {
+      "error": "dependency",
+      "code": "E-PAGE-003"
+     },
+     "errors": [
+      "E-PAGE-003"
+     ],
+     "trigger": "くり返しを読み書きする DB の関数が使えない・書けない（1 つの取引なので何も残らない）",
+     "ears_form": "UNWANTED: IF くり返しを読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない"
+    },
+    {
+     "status": 413,
+     "code": "PAYLOAD_TOO_LARGE",
+     "body": {
+      "error": "payload_too_large",
+      "code": "PAYLOAD_TOO_LARGE"
+     },
+     "trigger": "1 回に送る内容が 1MB を超えた（送る量の守り・D-130.1）",
+     "ears_form": "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない"
+    },
+    {
+     "status": 429,
+     "code": "RATE_LIMITED",
+     "body": {
+      "error": "rate_limited",
+      "retry_after_sec": 60
+     },
+     "trigger": "30/min/user",
+     "ears_form": "UNWANTED: IF 30/min/user を超えたら、Kaname は 429 と retry_after_sec を返す"
+    },
+    {
+     "status": 403,
+     "code": "E-AUTH-010",
+     "body": {
+      "error": "forbidden",
+      "code": "E-AUTH-010"
+     },
+     "trigger": "ログインしたときに今の版の利用規約かプライバシーポリシーに同意していない（同意し直しの印が立ったセッション）",
+     "ears_form": "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない"
+    },
+    {
+     "status": 403,
+     "code": "MFA_REQUIRED",
+     "body": {
+      "error": "forbidden",
+      "code": "MFA_REQUIRED"
+     },
+     "trigger": "パスキーも 2 段階認証も無い人のセッション（付けるまで進めないの印が立ったセッション・E-AUTH-019）",
+     "ears_form": "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない"
+    },
+    {
+     "status": 503,
+     "code": "E-PAGE-003",
+     "body": {
+      "error": "unavailable",
+      "code": "E-PAGE-003"
+     },
+     "trigger": "入口でセッションを解く所が落ちた（止める側に倒す・K-53）",
+     "ears_form": "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない"
+    }
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN POST /api/v1/tickets/:id/repeat/pause が「くり返し方（毎日・毎週の曜日・毎月の日にち・決まった間隔）・何時に・いつから・いつまで・休みの日の扱いを決める。一時的に止める・再開する・切る」として呼ばれたとき THEN Kaname は「決めた時刻を過ぎた回のチケットを 1 つ作り（元の本文・確認項目・使うスキルの写し）、動かす人の AI に任せる。動かせなかった回は訳を残す。決めた・止めた・動いた事を証跡に残す」を行い 2xx を返す（自動側：決めた時刻を過ぎたら、動かす人の自分のAI がその回のチケットを受けて進める）",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 決まりを持てない人なら、Kaname は 403 を返し、決まりも証跡も変えない",
+    "UNWANTED: IF チケットが無いか見えないなら、Kaname は 404 を返し、在るかを漏らさず何も変えない",
+    "UNWANTED: IF 送った version が今と違うなら、Kaname は 409 と E-RPT-002 を返し、決まりも証跡も変えない",
+    "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない",
+    "UNWANTED: IF そのチケットがくり返していないなら、Kaname は 409 と E-RPT-004 を返し、何も変えない",
+    "UNWANTED: IF くり返しを読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 30/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: POST /api/v1/tickets/:id/repeat/pause の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "terms_open": false,
+   "mfa_open": false,
+   "list_ignores_scope": false,
+   "outward_side_effects": [],
+   "side_effect_ordering": "認可判定 → ポリシー判定 → 承認確認 → 副作用 → 記録",
+   "description": "作成・実行（tickets）— チケットのくり返しを決める・一時的に止める・再開する",
+   "implementation_path": "apps/api/src/routes/tickets.ts::pauseTicketRepeat",
+   "permission": {
+    "who": "write",
+    "scope": "同上",
+    "step_up": false
+   },
+   "path_params": [
+    "id"
+   ],
+   "returns_list": false,
+   "inputs": {
+    "path": [
+     "id"
+    ],
+    "body": "tickets の入力（types.ts の TicketsInput）",
+    "query": []
+   },
+   "outputs_2xx": {
+    "status": 200,
+    "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
+   },
+   "id": "EP-389",
    "feature_id": "F-004"
   },
   {
@@ -73570,7 +74343,7 @@
     "status": 201,
     "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-386",
+   "id": "EP-390",
    "feature_id": "F-004"
   },
   {
@@ -73741,8 +74514,223 @@
     "status": 200,
     "body": "{ data: ActionRuns[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-387",
+   "id": "EP-391",
    "feature_id": "F-005"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/skill",
+   "acts": [
+    "A140"
+   ],
+   "screens": [
+    "ticket-repeat"
+   ],
+   "related_entities": [
+    "E-052",
+    "E-065",
+    "E-067",
+    "E-106"
+   ],
+   "choke_points": [
+    "C2"
+   ],
+   "source": [
+    "D-125.167",
+    "D-200.10",
+    "D-200.9"
+   ],
+   "features": [
+    "F-004"
+   ],
+   "table": "tickets",
+   "operation_id": "setTicketSkill",
+   "auth": {
+    "role": "member",
+    "scheme": "session（Better Auth・sessions 表を見る。app.tenant_id / app.user_id / app.role を SET LOCAL）"
+   },
+   "rate_limit": "30/min/user",
+   "access_control_policies": [
+    "tenant_distributions_permission_write"
+   ],
+   "outputs_4xx": [
+    {
+     "status": 401,
+     "code": "UNAUTHENTICATED",
+     "body": {
+      "error": "unauthenticated"
+     },
+     "trigger": "セッションが無い・失効している（退会・停止・権限変更・パスワード変更で即失効）",
+     "ears_form": "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）"
+    },
+    {
+     "status": 403,
+     "code": "FORBIDDEN",
+     "body": {
+      "error": "forbidden",
+      "code": "FORBIDDEN"
+     },
+     "errors": [],
+     "trigger": "チケットは見えるが決まりを持てない人（読むだけの人・担当者だがグループの edit を持たない人）",
+     "ears_form": "UNWANTED: IF 決まりを持てない人なら、Kaname は 403 を返し、決まりも証跡も変えない"
+    },
+    {
+     "status": 404,
+     "code": "NOT_FOUND",
+     "body": {
+      "error": "not_found",
+      "code": "NOT_FOUND"
+     },
+     "errors": [],
+     "trigger": "チケットが無い・見えない・ほかの会社の物・消された（欄も details も付けない＝在るかを漏らさない）",
+     "ears_form": "UNWANTED: IF チケットが無いか見えないなら、Kaname は 404 を返し、在るかを漏らさず何も変えない"
+    },
+    {
+     "status": 422,
+     "code": "VALIDATION_ERROR",
+     "body": {
+      "error": "validation_failed",
+      "details": []
+     },
+     "errors": [],
+     "trigger": "要る欄が無い・型や形が決まりの外・知らない欄（strict）・:id が uuid でない",
+     "ears_form": "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない"
+    },
+    {
+     "status": 409,
+     "code": "E-RPT-005",
+     "body": {
+      "error": "conflict",
+      "code": "E-RPT-005"
+     },
+     "errors": [
+      "E-RPT-005"
+     ],
+     "trigger": "今の会社で使えないスキル（配られていない・管理者が全員に使わせない設定にした・消された・スキルでない配るもの）を選んだ",
+     "ears_form": "UNWANTED: IF 選んだスキルが今の会社で使えないなら、Kaname は 409 と E-RPT-005 を返し、何も変えない"
+    },
+    {
+     "status": 409,
+     "code": "E-RPT-006",
+     "body": {
+      "error": "conflict",
+      "code": "E-RPT-006"
+     },
+     "errors": [
+      "E-RPT-006"
+     ],
+     "trigger": "完了したチケットの使うスキルを変えようとした",
+     "ears_form": "UNWANTED: IF チケットが完了しているなら、Kaname は 409 と E-RPT-006 を返し、何も変えない"
+    },
+    {
+     "status": 503,
+     "code": "E-PAGE-003",
+     "body": {
+      "error": "dependency",
+      "code": "E-PAGE-003"
+     },
+     "errors": [
+      "E-PAGE-003"
+     ],
+     "trigger": "くり返しを読み書きする DB の関数が使えない・書けない（1 つの取引なので何も残らない）",
+     "ears_form": "UNWANTED: IF くり返しを読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない"
+    },
+    {
+     "status": 413,
+     "code": "PAYLOAD_TOO_LARGE",
+     "body": {
+      "error": "payload_too_large",
+      "code": "PAYLOAD_TOO_LARGE"
+     },
+     "trigger": "1 回に送る内容が 1MB を超えた（送る量の守り・D-130.1）",
+     "ears_form": "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない"
+    },
+    {
+     "status": 429,
+     "code": "RATE_LIMITED",
+     "body": {
+      "error": "rate_limited",
+      "retry_after_sec": 60
+     },
+     "trigger": "30/min/user",
+     "ears_form": "UNWANTED: IF 30/min/user を超えたら、Kaname は 429 と retry_after_sec を返す"
+    },
+    {
+     "status": 403,
+     "code": "E-AUTH-010",
+     "body": {
+      "error": "forbidden",
+      "code": "E-AUTH-010"
+     },
+     "trigger": "ログインしたときに今の版の利用規約かプライバシーポリシーに同意していない（同意し直しの印が立ったセッション）",
+     "ears_form": "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない"
+    },
+    {
+     "status": 403,
+     "code": "MFA_REQUIRED",
+     "body": {
+      "error": "forbidden",
+      "code": "MFA_REQUIRED"
+     },
+     "trigger": "パスキーも 2 段階認証も無い人のセッション（付けるまで進めないの印が立ったセッション・E-AUTH-019）",
+     "ears_form": "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない"
+    },
+    {
+     "status": 503,
+     "code": "E-PAGE-003",
+     "body": {
+      "error": "unavailable",
+      "code": "E-PAGE-003"
+     },
+     "trigger": "入口でセッションを解く所が落ちた（止める側に倒す・K-53）",
+     "ears_form": "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない"
+    }
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN PUT /api/v1/tickets/:id/skill が「今のワークスペースで使えるスキルから 1 つ選ぶ。外すと人がやる」として呼ばれたとき THEN Kaname は「選んだスキルをチケットに残し、AI への頼みの文に入れる。選んだ・外した事を証跡に残す」を行い 2xx を返す（自動側：任された時に、選ばれたスキルを使って進める）",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 決まりを持てない人なら、Kaname は 403 を返し、決まりも証跡も変えない",
+    "UNWANTED: IF チケットが無いか見えないなら、Kaname は 404 を返し、在るかを漏らさず何も変えない",
+    "UNWANTED: IF 入力の形が決まりに合わないなら、Kaname は 422 と欄ごとの理由を返し、何も変えない",
+    "UNWANTED: IF 選んだスキルが今の会社で使えないなら、Kaname は 409 と E-RPT-005 を返し、何も変えない",
+    "UNWANTED: IF チケットが完了しているなら、Kaname は 409 と E-RPT-006 を返し、何も変えない",
+    "UNWANTED: IF くり返しを読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 30/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: PUT /api/v1/tickets/:id/skill の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "terms_open": false,
+   "mfa_open": false,
+   "list_ignores_scope": false,
+   "outward_side_effects": [],
+   "side_effect_ordering": "認可判定 → ポリシー判定 → 承認確認 → 副作用 → 記録",
+   "description": "置き換え（tickets）— チケットで使うスキルを選ぶ・外す",
+   "implementation_path": "apps/api/src/routes/tickets.ts::setTicketSkill",
+   "permission": {
+    "who": "write",
+    "scope": "同上（決める口と同じ境）",
+    "step_up": false
+   },
+   "path_params": [
+    "id"
+   ],
+   "returns_list": false,
+   "inputs": {
+    "path": [
+     "id"
+    ],
+    "body": "tickets の入力（types.ts の TicketsInput）",
+    "query": []
+   },
+   "outputs_2xx": {
+    "status": 200,
+    "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
+   },
+   "id": "EP-392",
+   "feature_id": "F-004"
   },
   {
    "method": "GET",
@@ -73911,7 +74899,7 @@
     "status": 200,
     "body": "{ data: TestSpecs[], meta: { count, limit, can_edit } }"
    },
-   "id": "EP-388",
+   "id": "EP-393",
    "feature_id": "F-006"
   },
   {
@@ -74124,7 +75112,7 @@
     "status": 201,
     "body": "{ data: TestSpecs, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-389",
+   "id": "EP-394",
    "feature_id": "F-006"
   },
   {
@@ -74314,7 +75302,7 @@
     "status": 201,
     "body": "{ data: TestSpecs, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-390",
+   "id": "EP-395",
    "feature_id": "F-006"
   },
   {
@@ -74542,7 +75530,7 @@
     "status": 200,
     "body": "{ data: TestSpecs[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-391",
+   "id": "EP-396",
    "feature_id": "F-006"
   },
   {
@@ -74734,7 +75722,7 @@
     "status": 201,
     "body": "{ data: TestSpecs, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-392",
+   "id": "EP-397",
    "feature_id": "F-006"
   },
   {
@@ -74898,7 +75886,7 @@
     "status": 200,
     "body": "{ data: TicketMessages[], meta: { limit, older_count, new_count, mine_count, post_count, people? } }"
    },
-   "id": "EP-393",
+   "id": "EP-398",
    "feature_id": "F-010"
   },
   {
@@ -75088,7 +76076,7 @@
     "status": 201,
     "body": "{ data: TicketMessages, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-394",
+   "id": "EP-399",
    "feature_id": "F-010"
   },
   {
@@ -75275,7 +76263,7 @@
     "status": 200,
     "body": "{ data: TicketSectionVersions[], meta: { limit, truncated, can_restore } }"
    },
-   "id": "EP-395",
+   "id": "EP-400",
    "feature_id": "F-004"
   },
   {
@@ -75516,7 +76504,7 @@
     "status": 201,
     "body": "{ data: TicketSections, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-396",
+   "id": "EP-401",
    "feature_id": "F-004"
   },
   {
@@ -75680,7 +76668,7 @@
     "status": 201,
     "body": "{ data: Tickets, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-397",
+   "id": "EP-402",
    "feature_id": "F-004"
   },
   {
@@ -75839,7 +76827,7 @@
     "status": 200,
     "body": "{ data: Tenants, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-398",
+   "id": "EP-403",
    "feature_id": "F-011"
   },
   {
@@ -76000,7 +76988,7 @@
     "status": 200,
     "body": "{ data: Tenants, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-399",
+   "id": "EP-404",
    "feature_id": "F-011"
   },
   {
@@ -76156,7 +77144,7 @@
     "status": 200,
     "body": "{ data: Invoices, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-400",
+   "id": "EP-405",
    "feature_id": "F-015"
   },
   {
@@ -76315,7 +77303,7 @@
     "status": 200,
     "body": "{ data: Subscriptions, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-401",
+   "id": "EP-406",
    "feature_id": "F-015"
   },
   {
@@ -76479,7 +77467,7 @@
     "status": 200,
     "body": "{ data: AccountEvents, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-402",
+   "id": "EP-407",
    "feature_id": "F-011"
   },
   {
@@ -76676,7 +77664,7 @@
     "status": 200,
     "body": "{ data: AccountEvents, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-403",
+   "id": "EP-408",
    "feature_id": "F-011"
   },
   {
@@ -76850,7 +77838,7 @@
     "status": 200,
     "body": "{ data: AccountEvents, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-404",
+   "id": "EP-409",
    "feature_id": "F-011"
   },
   {
@@ -77049,7 +78037,7 @@
     "status": 200,
     "body": "{ data: AccountEvents, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-405",
+   "id": "EP-410",
    "feature_id": "F-011"
   },
   {
@@ -77224,7 +78212,7 @@
     "status": 200,
     "body": "{ data: AccountEvents, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-406",
+   "id": "EP-411",
    "feature_id": "F-011"
   },
   {
@@ -77448,7 +78436,7 @@
     "status": 201,
     "body": "{ data: Tenants, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-407",
+   "id": "EP-412",
    "feature_id": "F-011"
   },
   {
@@ -77617,7 +78605,7 @@
     "status": 200,
     "body": "{ data: Members, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-408",
+   "id": "EP-413",
    "feature_id": "F-010"
   },
   {
@@ -77800,7 +78788,7 @@
     "status": 200,
     "body": "{ data: Permissions, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-409",
+   "id": "EP-414",
    "feature_id": "F-011"
   },
   {
@@ -77994,7 +78982,7 @@
     "status": 200,
     "body": "{ data: Subscriptions, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-410",
+   "id": "EP-415",
    "feature_id": "F-015"
   },
   {
@@ -78148,7 +79136,7 @@
     "status": 200,
     "body": "{ data: Plans[], meta?: { cursor, limit, total } }"
    },
-   "id": "EP-411",
+   "id": "EP-416",
    "feature_id": "F-015"
   },
   {
@@ -78340,7 +79328,7 @@
     "status": 200,
     "body": "{ data: TenantDistributions, meta?: { cursor, limit, total } }"
    },
-   "id": "EP-412",
+   "id": "EP-417",
    "feature_id": "F-010"
   }
  ],

@@ -1,0 +1,60 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261228202200_ticket_repeat_rules.sql",
+    "apps/api/src/hooks/ticket-repeat.ts",
+    "apps/api/src/features/F4/ticket-repeat/reply.ts",
+    "apps/api/src/features/F4/ticket-repeat/shape.ts",
+    "apps/api/src/features/F4/ticket-repeat/read.ts",
+    "apps/api/src/features/F4/ticket-repeat/write.ts",
+    "apps/api/src/features/F4/ticket-repeat/skill.ts",
+    "apps/api/src/mcp/tools/ticket_repeat.ts",
+    "apps/api/src/mcp/gate.ts",
+    "apps/api/src/mcp/types.ts",
+    "apps/api/test/features/F4/ticket-repeat.harness.ts",
+    "05_flow/screen_api.d/K-2022.py",
+    "scripts/ci/contract_shape.d/K-2022.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/ticket-repeat.test.ts",
+    "apps/api/test/features/F4/ticket-repeat-skill.test.ts",
+    "apps/api/test/features/F4/ticket-repeat-fire.test.ts",
+    "apps/api/test/mcp/tools/ticket-repeat.test.ts",
+    "apps/api/test/features/F5/ticket-repeat-bridge.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F5/delegate/bridge.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/ticket-repeat-bridge.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F4/ticket-list/query.ts",
+    "05_flow/screen_api.d/K-472.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/ticket-repeat-skill.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/hooks/ticket-repeat.ts",
+    "05_flow/screen_api.d/K-2022.py"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ticket_repeats.test.ts",
+    "apps/api/test/generated/get_tickets_id_repeat.test.ts",
+    "apps/api/test/generated/post_tickets_id_repeat_pause.test.ts",
+    "apps/api/test/generated/put_tickets_id_repeat.test.ts",
+    "apps/api/test/generated/put_tickets_id_skill.test.ts"
+   ]
+  }
+ ],
+ "reads_ok": {}
+}

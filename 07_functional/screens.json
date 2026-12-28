@@ -43648,6 +43648,27 @@
       "D-125.83",
       "D-125.167"
      ]
+    },
+    {
+     "act": "A139",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ticket-repeats",
+     "table": "tickets",
+     "operation_id": "listTicketRepeats",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.10",
+      "D-126.16",
+      "D-125.167"
+     ]
     }
    ],
    "required_apis": [
@@ -46196,6 +46217,27 @@
       "D-125.79",
       "D-125.82",
       "D-125.83",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A139",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ticket-repeats",
+     "table": "tickets",
+     "operation_id": "listTicketRepeats",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.10",
+      "D-126.16",
       "D-125.167"
      ]
     }
@@ -50303,6 +50345,265 @@
     "D-155.37",
     "D-125.123",
     "D-125.46"
+   ]
+  },
+  {
+   "id": "ticket-repeat",
+   "name": "チケットのくり返し",
+   "purpose": "チケットごとに、使うスキルとくり返し（くり返し方・何時に・いつから・いつまで・休みの日の扱い）を決め、次に動く日時とこれまで動いた回を見る。チケットの詳細・作る小窓の属性の並びからも同じ行で決められる",
+   "acts": [
+    "A139",
+    "A140"
+   ],
+   "objects": [
+    "チケット",
+    "スキル",
+    "実行"
+   ],
+   "primary_action": "くり返しを決める",
+   "fields": [],
+   "layout": "single",
+   "actions": [
+    "くり返しを決める"
+   ],
+   "states": [
+    {
+     "id": "n",
+     "label": "通常"
+    }
+   ],
+   "transitions": [],
+   "responsive": "375/768/1024/1440（横溢れ 0・本文 720 以上）",
+   "responsive_breakpoints": [
+    "375",
+    "768",
+    "1024",
+    "1440"
+   ],
+   "access_roles": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "edit_roles": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "related_apis": [
+    {
+     "act": "A139",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/tickets/:id/repeat",
+     "table": "tickets",
+     "operation_id": "getTicketRepeat",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.10",
+      "D-126.16",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A139",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/tickets/:id/repeat",
+     "table": "tickets",
+     "operation_id": "setTicketRepeat",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.10",
+      "D-126.16",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A139",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/tickets/:id/repeat/pause",
+     "table": "tickets",
+     "operation_id": "pauseTicketRepeat",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.10",
+      "D-126.16",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A140",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/tickets/:id/skill",
+     "table": "tickets",
+     "operation_id": "setTicketSkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-052",
+      "E-065",
+      "E-067"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.10",
+      "D-200.9",
+      "D-125.167"
+     ]
+    }
+   ],
+   "required_apis": [
+    {
+     "act": "A139",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/tickets/:id/repeat",
+     "table": "tickets",
+     "operation_id": "getTicketRepeat",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.10",
+      "D-126.16",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A139",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/tickets/:id/repeat",
+     "table": "tickets",
+     "operation_id": "setTicketRepeat",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.10",
+      "D-126.16",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A139",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/tickets/:id/repeat/pause",
+     "table": "tickets",
+     "operation_id": "pauseTicketRepeat",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.10",
+      "D-126.16",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A140",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/tickets/:id/skill",
+     "table": "tickets",
+     "operation_id": "setTicketSkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-052",
+      "E-065",
+      "E-067"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.10",
+      "D-200.9",
+      "D-125.167"
+     ]
+    }
+   ],
+   "related_entities": [
+    "E-106",
+    "E-114",
+    "E-135",
+    "E-136",
+    "E-137",
+    "E-138",
+    "E-128",
+    "E-065",
+    "E-066",
+    "E-067",
+    "E-171",
+    "E-172",
+    "E-039",
+    "E-052"
+   ],
+   "mock_path": null,
+   "route": "/tickets/:id/repeat",
+   "meta_tags": {
+    "screen_id": "ticket-repeat",
+    "screen_name": "チケットのくり返し",
+    "category": "tickets",
+    "status": "decided",
+    "version": "v1"
+   },
+   "h1_text": "チケットのくり返し",
+   "kpi_labels": [],
+   "section_h2_texts": [],
+   "checklist": [],
+   "release": "v1",
+   "has_shell": true,
+   "legacy_drift_notes": null,
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.10",
+    "D-200.9",
+    "D-126.16"
    ]
   },
   {
