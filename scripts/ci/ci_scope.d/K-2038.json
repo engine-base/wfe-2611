@@ -1,0 +1,62 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/app/(ops)/ops/audit/screen.tsx",
+    "apps/web/app/(ops)/ops/billing/page.tsx",
+    "apps/web/app/(ops)/ops/llm/ops-llm-screen.tsx",
+    "apps/web/app/(ops)/ops/notices/page.tsx",
+    "apps/web/app/(ops)/ops/page.tsx",
+    "apps/web/app/(ops)/ops/skills/catalog-screen.tsx",
+    "apps/web/app/(ops)/ops/skills/page.tsx",
+    "apps/web/app/(ops)/ops/support/page.tsx",
+    "apps/web/app/(ops)/ops/tenants/[id]/page.tsx",
+    "apps/web/components/k/ops-shell.tsx",
+    "apps/web/features/F12/ops-plan-mcp/plan-mcp-screen.tsx",
+    "apps/web/features/F12/ops-plan-mcp/plan-mcp-views.tsx",
+    "apps/web/features/F12/ops/ops-frame.tsx",
+    "apps/web/features/F12/ops/ops-parts.tsx",
+    "apps/web/features/F12/ops/ops.css",
+    "apps/web/features/F12/ops/team-screen.tsx",
+    "apps/web/features/F12/ops/tenant-frame.tsx",
+    "apps/web/features/F12/ops/tenant-tabs.tsx",
+    "apps/web/features/F12/ops/use-shown.ts",
+    "apps/web/features/F12/ops/views-list.tsx",
+    "apps/web/features/F12/ops/views-team.tsx",
+    "apps/web/features/F12/ops/ws-list-screen.tsx",
+    "apps/web/features/F12/ops/ws-tenant-screen.tsx",
+    "apps/web/features/F12/ops2/bills-screen.tsx",
+    "apps/web/features/F12/ops2/inbox-screen.tsx",
+    "apps/web/features/F12/ops2/invoice-template-screen.tsx",
+    "apps/web/features/F12/ops2/notice-screen.tsx",
+    "apps/web/features/F12/ops2/notice-write-screen.tsx",
+    "apps/web/features/F12/ops2/notices-screen.tsx",
+    "apps/web/features/F12/ops2/operations-screen.tsx",
+    "apps/web/features/F12/ops2/ops2.css",
+    "apps/web/features/F12/ops2/plan-history-screen.tsx",
+    "apps/web/features/F12/ops2/plan-proposal-screen.tsx",
+    "apps/web/features/F12/ops2/plans-screen.tsx",
+    "apps/web/features/F12/ops2/template-edit-screen.tsx",
+    "apps/web/features/F12/ops2/templates-screen.tsx",
+    "apps/web/features/F12/ops2/use-ops-bills.ts",
+    "apps/web/features/F12/ops2/use-ops-inbox.ts",
+    "apps/web/features/F12/ops2/use-ops-notices.ts",
+    "apps/web/features/F12/ops2/use-ops-plans.ts",
+    "apps/web/features/F12/ops2/views-bills.tsx",
+    "apps/web/features/F12/ops2/views-inbox.tsx",
+    "apps/web/features/F12/ops2/views-notices.tsx",
+    "apps/web/features/F12/ops2/views-plans.tsx",
+    "apps/web/features/F12/ops2/views-skills.tsx",
+    "apps/web/features/V2/ops-audit/views.tsx",
+    "apps/web/features/V2/ops-catalog/views.tsx",
+    "apps/web/features/V2/ops-llm/views.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2038-ops-steady.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2038-ops-steady.spec.ts": "道具 ops-mock.ts ほかを読む（実ブラウザの試験は web の組が流す）・K-2038"
+ }
+}
