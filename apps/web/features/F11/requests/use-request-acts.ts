@@ -91,7 +91,8 @@ export function useRequestActs(id: string | undefined) {
   const reload = () =>
     Promise.all([
       qc.invalidateQueries({ queryKey: requestKeys.list }),
-      ...(id ? [qc.invalidateQueries({ queryKey: requestKeys.one(id) })] : []),
+      // 押した後に別の依頼へ移っていても、押した依頼の答えを古いままにしない（読むのは今開いている 1 件だけ・K-2046）
+      qc.invalidateQueries({ queryKey: requestKeys.ones }),
     ]);
   const settle = {
     onSettled: async () => {

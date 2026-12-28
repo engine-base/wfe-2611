@@ -71,6 +71,8 @@ export class RequestCallError extends Error {
 
 export const requestKeys = {
   list: ["k898", "requests"] as const,
+  /** 開いた依頼の全部（どの id も） */
+  ones: ["k898", "request"] as const,
   one: (id: string) => ["k898", "request", id] as const,
 };
 
