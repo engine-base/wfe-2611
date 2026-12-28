@@ -1,9 +1,9 @@
 // K-308 自分の安全の設定を読む（契約の口 getMySecurity・GET /api/v1/me/security）。
 //   上限（1 分に 120 回・人ごと）・認証（ログインしていなければ 401）・同意し直しの止めは契約の入口（op.ts）が先に確かめる。本人だけの口で役を見ない。
 //   入り方の数とこのセッションの印は DB の関数 1 回（app.login_methods・app.session_mfa_pending。認証の表は security definer の中だけで読む・D-128.119）。
-//   パスキーの一覧は認証の接続で読み、決めた 5 つの欄だけを返す。バックアップコードは部品（viewBackupCodes・サーバーだけ）で数え、中身は返さない（関門 C8）。
+//   パスキーの一覧は認証の接続で読み、決めた 5 つの欄だけを返す。リカバリーコードは部品（viewBackupCodes・サーバーだけ）で数え、中身は返さない（関門 C8）。
 //   last_used_at は部品の表に列が無いので null（段 2・PM が決めた作り方 2026-11-17）。
-//   返さないもの：公開鍵・credential_id・TOTP の鍵・バックアップコードの中身・端末の一覧・安全の記録（ログにも出さない）
+//   返さないもの：公開鍵・credential_id・TOTP の鍵・リカバリーコードの中身・端末の一覧・安全の記録（ログにも出さない）
 import type pg from "pg";
 import { listPasskeysOf, type Auth } from "@kaname/auth";
 import { kanameError } from "@kaname/errors";
@@ -28,7 +28,7 @@ export interface MySecurity {
   has_password: boolean;
   two_factor: boolean;
   two_factor_required: boolean;
-  /** 残りのバックアップコードの数。部品が読めないときは null（読めない・口全体は止めない） */
+  /** 残りのリカバリーコードの数。部品が読めないときは null（読めない・口全体は止めない） */
   backup_codes_left: number | null;
   mfa_pending: boolean;
 }
@@ -47,7 +47,7 @@ export const twoFactorRequired = (s: { has_password: boolean; passkeys: number; 
   s.has_password && s.passkeys === 0 && !s.two_factor;
 
 export function mySecurityFeature(d: MySecurityDeps) {
-  /** 残っているバックアップコードの数（部品がサーバーの中だけで開く。中身はここで捨てる）。
+  /** 残っているリカバリーコードの数（部品がサーバーの中だけで開く。中身はここで捨てる）。
    *  2 段階の印はあるのに部品の行が無い・開けない食い違いでは null（読めない）を返し、口全体を 503 にしない（mfa_pending を読めなくしない・K308-API-013） */
   const backupCodesLeft = async (userId: string): Promise<number | null> => {
     const api = d.auth.api as unknown as {
@@ -57,7 +57,7 @@ export function mySecurityFeature(d: MySecurityDeps) {
       const r = await api.viewBackupCodes({ body: { userId } });
       return Array.isArray(r.backupCodes) ? r.backupCodes.length : null;
     } catch (e) {
-      console.error(`[security] バックアップコードの数を読めなかった（${kindOf(e)}）`); // 種類だけ（中身・文は出さない）
+      console.error(`[security] リカバリーコードの数を読めなかった（${kindOf(e)}）`); // 種類だけ（中身・文は出さない）
       return null;
     }
   };

@@ -35,6 +35,12 @@ const OWNER: Readonly<Record<string, string>> = {
   "oq-inbox-empty": "K-976",
   "oq-inbox-taken": "K-976",
   "oq-inbox-wait": "K-2038",
+  // K-2045：2 段階認証で入れなくなった人の本人確認
+  "oq-2fa-before": "K-2045",
+  "oq-2fa-ready": "K-2045",
+  "oq-2fa-done": "K-2045",
+  "oq-2fa-refused": "K-2045",
+  "oq-2fa-settings": "K-2045",
   "oq-notices": "K-980",
   "oq-notice-new": "K-1015",
   "oq-notice": "K-980",
@@ -78,7 +84,7 @@ const COMPANY_SIDE = "oq-template-update";
 
 // ---- ファイルの突き合わせ（ブラウザ不要） ----
 
-test("K942-MK-001 状態の一覧が 41 件（段 13 の 23 件と v1.0.5 の K-1518 の 13 件と DEV-18 の K-1931 の 1 件・K-1932 の 1 件・K-1935 の 2 件・K-2038 の 1 件）で、持ち主は切り方 1 章の画面の葉（ticket と leaf は同じ K-番号・重なり 0）", () => {
+test("K942-MK-001 状態の一覧が 46 件（段 13 の 23 件と v1.0.5 の K-1518 の 13 件と DEV-18 の K-1931 の 1 件・K-1932 の 1 件・K-1935 の 2 件・K-2038 の 1 件・K-2045 の 5 件）で、持ち主は切り方 1 章の画面の葉（ticket と leaf は同じ K-番号・重なり 0）", () => {
   const rows = entries(DIR);
   const ids = rows.map((r) => r.id);
   expect(new Set(ids).size, "同じ id が 2 つある").toBe(ids.length);
@@ -196,7 +202,7 @@ test("K942-DS-002 デザインの検査 G72（D8 生の長さ）で、F12 の op
 
 // ---- 実ブラウザ ----
 
-test("K942-UI-001 索引 /dev/mock/f12-ops2 に 40 件が並び、どの状態も頁が開く（200・状態の入れ物が出る）", async ({
+test("K942-UI-001 索引 /dev/mock/f12-ops2 に 46 件が並び、どの状態も頁が開く（200・状態の入れ物が出る）", async ({
   page,
 }) => {
   await guard(page);
@@ -211,7 +217,7 @@ for (const [n, w] of [
   ["003", 768],
   ["004", 1440],
 ] as const) {
-  test(`K942-UI-${n} 40 状態が幅 ${w} で開き、横のはみ出しが 0`, async ({ page }) => {
+  test(`K942-UI-${n} 45 状態が幅 ${w} で開き、横のはみ出しが 0`, async ({ page }) => {
     await guard(page);
     for (const id of IDS) {
       await openState(page, DIR, id, w);
@@ -220,7 +226,7 @@ for (const [n, w] of [
   });
 }
 
-test("K942-UI-005 暗いテーマでも 40 状態が幅 375 で開き、横にはみ出さない", async ({ page, context }) => {
+test("K942-UI-005 暗いテーマでも 45 状態が幅 375 で開き、横にはみ出さない", async ({ page, context }) => {
   await guard(page);
   await context.addCookies([{ name: "k-theme", value: "dark", domain: "127.0.0.1", path: "/" }]);
   for (const id of IDS) {
@@ -229,7 +235,7 @@ test("K942-UI-005 暗いテーマでも 40 状態が幅 375 で開き、横に�
   }
 });
 
-test("K942-UI-006 40 状態のどれを開いても、口（/api/）を 1 回も呼ばず、本人の Bridge にも届かない", async ({
+test("K942-UI-006 45 状態のどれを開いても、口（/api/）を 1 回も呼ばず、本人の Bridge にも届かない", async ({
   page,
 }) => {
   const calls = await guard(page);
@@ -242,7 +248,7 @@ test("K942-UI-006 40 状態のどれを開いても、口（/api/）を 1 回も
   expect(bridge).toBe(0);
 });
 
-test("K942-UI-007 運営の 33 状態は運営の外枠で、左のメニューの今の印が場所に合う（受信箱→問い合わせ・お知らせ→お知らせ・請求→請求・ひな形と操作→配るもの・プラン→プラン。K-2030：プランは配るものの外の独立した行）。会社の側（oq-template-update）だけ顧客の外枠", async ({
+test("K942-UI-007 運営の状態は運営の外枠で、左のメニューの今の印が場所に合う（受信箱→問い合わせ・お知らせ→お知らせ・請求→請求・ひな形と操作→配るもの・プラン→プラン。K-2030：プランは配るものの外の独立した行）。会社の側（oq-template-update）だけ顧客の外枠", async ({
   page,
 }) => {
   await guard(page);
@@ -253,6 +259,7 @@ test("K942-UI-007 運営の 33 状態は運営の外枠で、左のメニュー�
   const nav = page.getByRole("navigation", { name: "運営のメニュー", exact: true });
   for (const [id, label] of [
     ["oq-inbox", "問い合わせ"],
+    ["oq-2fa-before", "問い合わせ"],
     ["oq-notices", "お知らせ"],
     ["oq-bills", "請求"],
     ["oq-templates", "配るもの"],
@@ -408,7 +415,7 @@ test("K942-UI-017 会社の側（oq-template-update）：見出し「ひな形�
   expect(await page.locator("main").innerText()).not.toMatch(/取り込/);
 });
 
-test("K942-UI-018 40 状態のどこにも「書き出す」のボタン・リンクが無い（押せない形でも出さない・D-156.13）", async ({
+test("K942-UI-018 45 状態のどこにも「書き出す」のボタン・リンクが無い（押せない形でも出さない・D-156.13）", async ({
   page,
 }) => {
   await guard(page);

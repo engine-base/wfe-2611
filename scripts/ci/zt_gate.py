@@ -26,7 +26,7 @@ OPS_CAPS = {"any", "inquiry", "peek", "money", "stop", "notice", "distribute", "
 # updateMemberPermissions・createExport は外した：人ごとの「できること」と書き出しを作らない（D-154.10・D-154.4・K-800）
 STEP_UP_REQUIRED = {"createCredential", "updateCredential", "updateMemberRole",
                     "openPeek", "stopWorkspace", "recordPayment", "decidePlanProposal",
-                    "startTwoFactor", "disableTwoFactor", "regenerateBackupCodes", "changePassword", "deletePasskey", "resetMemberTwoFactor",
+                    "startTwoFactor", "disableTwoFactor", "regenerateBackupCodes", "changePassword", "deletePasskey", "resetOpsTwoFactor",
                     "requestEmailChange", "revokeMyDevice", "releaseOpsTemplate",
                     "updateMemberGroups", "suspendMember", "resumeMember", "removeMember", "updateWorkspacePermissions",
                     "changePlan", "requestWorkspaceDeletion", "createInvitations", "createInvitationLink",

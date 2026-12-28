@@ -5,8 +5,8 @@
 //   同じ部品で足した（07_functional/段2-F1/機能分解.md の 2 章）
 import Link from "next/link";
 import { useRef, type ReactNode, type RefObject } from "react";
-import { Fingerprint, KeyRound, UserCog } from "lucide-react";
-import { Button, PasswordField, TextField } from "@/components/k";
+import { Fingerprint, KeyRound, LifeBuoy } from "lucide-react";
+import { Button, PasswordField, TextArea, TextField } from "@/components/k";
 import { AuthIcon, ChoiceCard, NoteBox, ResultBox, StatusStrip, type ServiceIncident } from "@/components/k/auth-parts";
 import { AuthFrame, HELP_HREF } from "../sign-up/frame";
 import { CodeBoxes } from "./code-boxes";
@@ -185,9 +185,9 @@ export interface LoginCodeProps {
   onCode?: (next: string[]) => void;
   onToggleBackup?: () => void;
   onRestart?: () => void;
-  /** 端末をなくした（管理者に頼む・answer=9177d9dbe0d9 ④） */
-  onLost?: () => void;
-  /** バックアップコードの欄が変わったとき（本番が値を持つ）。無ければ backupValue は最初の値だけ（モック） */
+  /** リカバリーコードも無い（運営に問い合わせる・K-2045）。渡さなければ出さない（待ちの印が切れた後は問い合わせられない） */
+  onNoCode?: (() => void) | undefined;
+  /** リカバリーコードの欄が変わったとき（本番が値を持つ）。無ければ backupValue は最初の値だけ（モック） */
   onBackupChange?: (v: string) => void;
   /** 「入る」を押したとき・Enter */
   onSubmit?: () => void;
@@ -195,7 +195,7 @@ export interface LoginCodeProps {
   inputs?: RefObject<(HTMLInputElement | null)[]>;
 }
 
-/** 確認のコード（6 けた・バックアップコード・止め・待ちの印が切れた） */
+/** 確認のコード（6 けた・リカバリーコード・止め・待ちの印が切れた） */
 export function LoginCode(p: LoginCodeProps) {
   const own = useRef<(HTMLInputElement | null)[]>([]);
   const inputs = p.inputs ?? own;
@@ -213,15 +213,15 @@ export function LoginCode(p: LoginCodeProps) {
       >
         {p.backup ? (
           <>
-            <h1>バックアップコードで入る</h1>
+            <h1>リカバリーコードで入る</h1>
             <p className="k-auth-lead" data-kind="body">
-              2 段階認証を付けたときに保管したバックアップコードの 1 つを入れてください。1 つ使うと消える
+              2 段階認証を付けたときに保管したリカバリーコードの 1 つを入れてください。1 つ使うと消える
             </p>
             <TextField
               size="lg"
-              label="バックアップコード"
+              label="リカバリーコード"
               name="backup_code"
-              aria-label="バックアップコード"
+              aria-label="リカバリーコード"
               autoComplete="off"
               placeholder="例：7KQM-2XPA"
               {...valueOf(p.backupValue, p.onBackupChange)}
@@ -254,11 +254,13 @@ export function LoginCode(p: LoginCodeProps) {
         )}
         <div className="k-auth-alt k-login-alt-col">
           <button type="button" className="k-login-textbtn" onClick={p.onToggleBackup}>
-            {p.backup ? "認証アプリの 6 けたで入る" : "認証アプリが使えない"}
+            {p.backup ? "認証アプリの 6 けたで入る" : "リカバリーコードで入る"}
           </button>
-          <button type="button" className="k-login-textbtn" onClick={p.onLost}>
-            端末をなくした
-          </button>
+          {p.backup && p.onNoCode ? (
+            <button type="button" className="k-login-textbtn" onClick={p.onNoCode}>
+              リカバリーコードも無い
+            </button>
+          ) : null}
           <span className="k-login-muted">この画面は 2 段階認証を付けている人だけに出る</span>
         </div>
       </form>
@@ -266,61 +268,119 @@ export function LoginCode(p: LoginCodeProps) {
   );
 }
 
-export interface LoginRecoverProps {
-  /** 管理者に頼んだ結果（sent＝頼んだ・already＝もう頼んである・failed＝送れなかった） */
-  asked?: "sent" | "already" | "failed" | "no_admin" | null;
-  /** パスワードを通った直後の待ちの印があるか（無ければ「管理者に頼む」は押せず、先にパスワードを求める） */
-  canAsk?: boolean;
-  onBack?: () => void;
-  onBackup?: () => void;
-  onAsk?: () => void;
-}
-
-const ASKED: Record<"sent" | "already" | "failed" | "no_admin", { tone: "ok" | "bad"; text: string }> = {
-  no_admin: {
-    tone: "ok",
-    text: "頼んだことを記録しました。ほかに管理者がいないので、運営が本人を確かめて戻します。困ったときから運営に連絡してください",
-  },
-  sent: { tone: "ok", text: "管理者に頼みました。戻してもらったら、もう一度ログインしてください" },
-  already: { tone: "ok", text: "もう頼んであります。管理者が戻すまで、お待ちください" },
-  failed: { tone: "bad", text: "送れませんでした。もう一度押してください" },
-};
-
-/** 端末をなくしたとき（キャンバス AuthRecover） */
-export function LoginRecover(p: LoginRecoverProps) {
-  const asked = p.asked ? ASKED[p.asked] : null;
+/** 端末をなくしたとき（ログインの画面から・パスワードの前。キャンバス AuthRecover）。
+ *  運営に問い合わせられるのはパスワードを通った後だけなので、ここでは道の順を見せて、ログインの画面へ戻す（K-2045） */
+export function LoginRecover({ onBack, onBackup }: { onBack?: () => void; onBackup?: () => void }) {
   return (
     <AuthFrame>
       <div className="k-auth-form" data-auth="recover">
-        <button type="button" className="k-login-textbtn k-login-back" onClick={p.onBack}>
+        <button type="button" className="k-login-textbtn k-login-back" onClick={onBack}>
           ← ログインに戻る
         </button>
         <h1 className="k-login-h-left">端末をなくしたとき</h1>
         <p className="k-auth-lead k-login-left" data-kind="body">
-          パスキーの端末や認証アプリが使えないときは、次のどちらかで入れます。SMS では入れません（乗っ取りに弱いため）。
+          認証アプリが使えないときは、メールとパスワードを入れた後の画面から入れます。SMS
+          では入れません（乗っ取りに弱いため）。
         </p>
         <ChoiceCard
           icon={<KeyRound size={16} />}
-          title="バックアップコードで入る"
+          title="リカバリーコードで入る"
           desc="2 段階認証を付けたときに保存した 10 個のコードのうち 1 つを入れる。1 つは 1 回だけ使える"
-          onPick={p.onBackup}
+          onPick={onBackup}
         />
         <ChoiceCard
-          icon={<UserCog size={16} />}
-          title="ワークスペースの管理者に再設定を頼む"
-          desc={
-            p.canAsk
-              ? "管理者が本人であることを確かめて、入り方を作り直す。頼んだこと・作り直したことは記録に残る"
-              : "先にメールとパスワードで入ってから頼めます（本人だと分かってから管理者に届ける）"
-          }
-          onPick={p.onAsk}
-          disabled={!p.canAsk || p.asked === "sent" || p.asked === "already" || p.asked === "no_admin"}
+          icon={<LifeBuoy size={16} />}
+          title="リカバリーコードも無いときは、運営に問い合わせる"
+          desc="先にメールとパスワードを入れてください。次の画面の「リカバリーコードで入る」→「リカバリーコードも無い」から問い合わせられます"
+          disabled
         />
-        {asked ? <ResultBox tone={asked.tone}>{asked.text}</ResultBox> : null}
         <NoteBox>
-          入れたら、すぐに新しいパスキーを付け、なくした端末を「ログインと安全」から取り消してください。なくした端末の分身の作業は止まります。
-          管理者があなた 1 人のときは、運営が本人を確かめて戻します（<Link href={HELP_HREF}>困ったとき</Link>）
+          入れたら、すぐに新しい認証アプリかパスキーを付け、なくした端末を「ログインと安全」から取り消してください。わからないときは{" "}
+          <Link href={HELP_HREF}>困ったとき</Link>
         </NoteBox>
+      </div>
+    </AuthFrame>
+  );
+}
+
+/** 問い合わせに書ける字の数（契約 requestRecoveryHelp の note と同じ） */
+export const HELP_NOTE_MAX = 1000;
+
+export interface LoginHelpProps {
+  note?: string;
+  onNote?: (v: string) => void;
+  msg?: string | null;
+  busy?: boolean;
+  /** 送りすぎの間は押せない */
+  locked?: boolean;
+  onSubmit?: () => void;
+  onBack?: () => void;
+}
+
+/** リカバリーコードも無い：運営への問い合わせ（K-2045）。パスワードを通った後の待ちの印で本人の口座に結ぶ */
+export function LoginHelp(p: LoginHelpProps) {
+  return (
+    <AuthFrame>
+      <form
+        className="k-auth-form"
+        data-auth="help"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          p.onSubmit?.();
+        }}
+      >
+        <button type="button" className="k-login-textbtn k-login-back" onClick={p.onBack}>
+          ← リカバリーコードで入る
+        </button>
+        <h1 className="k-login-h-left">運営に問い合わせる</h1>
+        <p className="k-auth-lead k-login-left" data-kind="body">
+          運営が、登録のメールと会社の管理者にあなた本人かを確かめてから、2 段階認証を外します。
+        </p>
+        <TextArea
+          label="困っていること（書かなくても送れます）"
+          name="note"
+          rows={4}
+          maxLength={HELP_NOTE_MAX}
+          placeholder="例：スマホを機種変更して、認証アプリが開けなくなった"
+          description="パスワードやコードは書かないでください"
+          {...(p.onNote
+            ? { value: p.note ?? "", onChange: (e: { target: { value: string } }) => p.onNote?.(e.target.value) }
+            : { defaultValue: p.note })}
+        />
+        <Alert msg={p.msg} />
+        <Button
+          key={p.locked ? "locked" : "open"}
+          type="submit"
+          size="lg"
+          loading={p.busy}
+          disabled={p.locked}
+          data-act="ask-ops"
+        >
+          運営に問い合わせる
+        </Button>
+      </form>
+    </AuthFrame>
+  );
+}
+
+/** 運営への問い合わせを受け付けた（もう受け付けてある時も同じ文） */
+export function LoginHelpSent({ onBack }: { onBack?: () => void }) {
+  return (
+    <AuthFrame>
+      <div className="k-auth-form" data-auth="help-sent">
+        <h1>問い合わせを受け付けました</h1>
+        <ResultBox tone="ok">このあとの連絡は、登録のメールに届きます</ResultBox>
+        <ol className="k-help-steps">
+          <li>運営から、確かめの番号がメールで届きます。メールに書いてある宛先に、番号を返してください</li>
+          <li>運営が、会社の管理者にもあなた本人かを確かめます</li>
+          <li>
+            2 段階認証を外したら、メールでお知らせします。メールとパスワードで入り、認証アプリを付け直してください
+          </li>
+        </ol>
+        <Button type="button" size="lg" variant="outlined" onClick={onBack}>
+          ログインの画面に戻る
+        </Button>
       </div>
     </AuthFrame>
   );

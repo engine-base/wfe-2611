@@ -324,10 +324,10 @@
   },
   {
    "paths": [
-    "apps/api/test/features/F1/admin-recovery.test.ts"
+    "apps/api/test/features/F1/recovery-help.test.ts"
    ],
    "tests": [
-    "apps/api/test/generated/post_auth_recovery_admin_request.test.ts"
+    "apps/api/test/generated/post_auth_recovery_help.test.ts"
    ]
   },
   {
@@ -335,7 +335,7 @@
     "08_api/endpoints.json"
    ],
    "tests": [
-    "apps/api/test/features/F1/admin-recovery.test.ts"
+    "apps/api/test/features/F1/recovery-help.test.ts"
    ]
   },
   {

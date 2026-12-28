@@ -44,9 +44,8 @@ export interface MemberDetailData {
   runsLine: string;
   stuckLine: string;
   loginHow: string;
-  /** 2 段階認証の言い方。app が true なら認証アプリを付けている（「戻す」が出る） */
+  /** 2 段階認証の言い方。付けているか・何で付けているか */
   twofa: string;
-  twofaApp: boolean;
   lastLogin: string;
   records: readonly { when: string; text: string }[];
 }

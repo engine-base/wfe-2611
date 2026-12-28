@@ -7,7 +7,7 @@ import { afterClose, type Person } from "../fixture.js";
 
 /** 運営の会社（0003 の app.ops_tenant_id()） */
 export const OPS_TENANT = "00000000-0000-4000-8000-000000000001";
-/** getOpsInquiry の 1 件の 13 欄・listOpsInquiries の 1 行の 10 欄（K-948 の「画面が使う答えの形」） */
+/** getOpsInquiry の 1 件の 14 欄（two_factor_help は K-2045 で足した）・listOpsInquiries の 1 行の 10 欄（K-948 の「画面が使う答えの形」） */
 export const ROW_KEYS = [
   "asker",
   "created_at",
@@ -20,7 +20,7 @@ export const ROW_KEYS = [
   "topic",
   "workspace",
 ];
-export const DETAIL_KEYS = [...ROW_KEYS, "context", "messages", "workspace_status"].sort();
+export const DETAIL_KEYS = [...ROW_KEYS, "context", "messages", "two_factor_help", "workspace_status"].sort();
 /** OpsInquiryMessage の 6 欄 */
 export const OPS_MESSAGE = ["attachments", "author_name", "body", "created_at", "id", "kind"];
 

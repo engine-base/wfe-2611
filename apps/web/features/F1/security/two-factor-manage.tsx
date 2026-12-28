@@ -1,5 +1,5 @@
 "use client";
-// 2 段階認証を外す・バックアップコードを作り直す（K-1940・口 disableTwoFactor・regenerateBackupCodes）。
+// 2 段階認証を外す・リカバリーコードを作り直す（K-1940・口 disableTwoFactor・regenerateBackupCodes）。
 //   どちらも「確かめの小窓 → 口 → 403・STEP_UP_REQUIRED なら本人確認の取り直し（StepUp）→ 同じ口を 1 回だけ送り直す」。
 //   作り直したコードは、付けた時と同じ小窓（BackupDialog）でいまだけ見せる（画面の状態にだけ持つ・保存はブラウザのダウンロードだけ）。
 //   「外す」はパスキーを持つ人だけに出す（パスワードだけで入る人は 2 段階が必ず要る・D-128.61。口も 409・E-AUTH-026 で断る）
@@ -15,17 +15,17 @@ type Kind = "disable" | "regenerate";
 export const MANAGE_TEXT = {
   disable: {
     title: "2 段階認証を外しますか？",
-    description: "外すと、入るときに認証アプリの 6 けたを聞かなくなります。バックアップコードも使えなくなります。",
+    description: "外すと、入るときに認証アプリの 6 けたを聞かなくなります。リカバリーコードも使えなくなります。",
     confirm: "外す",
     reason: "2 段階認証を外す前に、本人か確かめます",
     done: "2 段階認証を外しました",
   },
   regenerate: {
-    title: "バックアップコードを作り直しますか？",
+    title: "リカバリーコードを作り直しますか？",
     description: "新しい 10 個を作ります。前のコードは使えなくなります。",
     confirm: "作り直す",
-    reason: "バックアップコードを作り直す前に、本人か確かめます",
-    done: "バックアップコードを作り直しました",
+    reason: "リカバリーコードを作り直す前に、本人か確かめます",
+    done: "リカバリーコードを作り直しました",
   },
 } as const;
 

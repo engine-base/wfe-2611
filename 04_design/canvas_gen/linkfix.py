@@ -20,7 +20,7 @@ G = [  # 文字の頭 → 行き先（どの画面でも）
  ("京 京蟻システム", "CuRequests.dc.html"), ("ミ 合同会社ミナト", "CuRequests.dc.html"), ("セイコー様 保守契約の範囲", "KnPage.dc.html"),
  ("署 ", "EdRule.dc.html"), ("締 ", "EdRule.dc.html"), ("禁 ", "EdRule.dc.html"), ("秘 ", "EdRule.dc.html"), ("字 ", "EdRule.dc.html"), ("経 経費の申請", "RoomType.dc.html"), ("応 求人の応募文", "RoomType.dc.html"),
  ("PC をつけているのに実行待ち", "MeInquiry.dc.html"), ("ナレッジの取り込みの形式", "MeInquiry.dc.html"), ("＋ 種別を足す", "EdKind.dc.html"), ("＋ 区画を足す", "EdSection.dc.html"),
- ("{{t.title}}", "TicketDetail.dc.html"), ("鍵 バックアップコードで入る", "Auth2FA.dc.html"),
+ ("{{t.title}}", "TicketDetail.dc.html"), ("鍵 リカバリーコードで入る", "Auth2FA.dc.html"),
  ("セ 12 月分", "CuRequests.dc.html"), ("京 管理画面に CSV", "CuRequests.dc.html"), ("京 ログイン画面の文言", "CuRequests.dc.html"), ("ミ 10 月分の請求書", "CuRequests.dc.html"),
  ("選ぶのをやめる", "List.dc.html"), ("開く", "MobileDetail.dc.html"), ("見てから承認して送る", "MbApprovals.dc.html"), ("中身を見る", "MbApproveOne.dc.html"),
  ("やり取り 1", "MbTalk.dc.html"), ("高本のAI", "MbAI.dc.html"),

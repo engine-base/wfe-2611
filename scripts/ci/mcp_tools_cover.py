@@ -95,10 +95,13 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd", "listOpsAudit",
         "getOpsCatalog", "createOpsCatalogItem", "updateOpsCatalogItem", "releaseOpsCatalogItem", "switchOpsCatalogItem",
         "saveOpsCatalogTags",
+        # K-2045：2 段階認証で入れなくなった人の本人確認と、外す・断る・決め
+        "sendOpsRecoveryCode", "checkOpsRecoveryCode", "saveOpsRecoveryContact", "resetOpsTwoFactor", "refuseOpsRecovery",
+        "getOpsRecoverySettings", "updateOpsRecoverySettings",
     ),
     "ログイン・認証（範囲の外。MCP は OAuth で入る）": (
         "getInvitation", "acceptInvitation", "requestInvitationResend", "confirmInvitationJoin", "startOpsSetup",
-        "requestPasswordReset", "resetPassword", "requestAdminRecovery", "getServiceStatus", "signInWithPassword",
+        "requestPasswordReset", "resetPassword", "requestRecoveryHelp", "getServiceStatus", "signInWithPassword",
         "signOut", "createSignup", "resendSignupEmail", "getSignupStatus", "verifySignup", "stepUp",
         "consentToTerms", "getCurrentTerms", "verifySignInCode",
         "getOAuthConsent", "decideOAuthConsent",
@@ -170,7 +173,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     ),
     "メンバーの所属・役割・止める・外す（本人確認 always・パスキーの取り直しが要る。MCP の中では取り直せない→Kaname で開く）": (
         "updateMemberGroups", "removeMember", "resumeMember", "updateMemberRole", "suspendMember",
-        "resetMemberTwoFactor", "previewMemberRemoval",
+        "previewMemberRemoval",
     ),
     "会社の権限の束・会社を消す（本人確認 always・戻せない）": (
         "updateWorkspacePermissions", "requestWorkspaceDeletion", "cancelWorkspaceDeletion",

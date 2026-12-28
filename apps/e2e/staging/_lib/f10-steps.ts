@@ -29,7 +29,7 @@ export async function twoFactorKeepingKey(page: Page, p: Person): Promise<string
   await page.getByLabel("確認のコード 1 けた目", { exact: true }).click();
   await page.keyboard.type(totpOf(secret));
   await page
-    .getByRole("dialog", { name: "バックアップコード" })
+    .getByRole("dialog", { name: "リカバリーコード" })
     .getByRole("button", { name: "保存したので閉じる", exact: true })
     .click();
   await expect

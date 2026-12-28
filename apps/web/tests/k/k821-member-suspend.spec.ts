@@ -1,5 +1,5 @@
-// K-821「メンバーの 1 人を一時的に止める・戻す（確かめの小窓）と、2 段階認証を戻す（押せない形）」の画面の試験（実 Chrome・実装より先に積む）。
-//   正のモック：/dev/mock/f10 の md-suspend・md-resume・md-2fa-reset（本番と同じ部品 features/F10/member・代表 OK 2026-11-22。2 段階認証を戻すは後のフェーズ・D-154.3）。
+// K-821「メンバーの 1 人を一時的に止める・戻す（確かめの小窓）」の画面の試験（実 Chrome・実装より先に積む）。
+//   正のモック：/dev/mock/f10 の md-suspend・md-resume・md-2fa-reset（本番と同じ部品 features/F10/member・代表 OK 2026-11-22。2 段階認証を戻すボタンは K-2045 で無くした）。
 //   ログイン・外枠・役は本物。メンバーの 1 人（getMember・K-810）・止める（suspendMember）・戻す（resumeMember）（K-814）・メンバーの並び・本人確認の取り直しだけを網の手前で差し替える（f10-kit.ts）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page } from "@playwright/test";
@@ -97,7 +97,7 @@ const STATES: Record<string, { path: string; detail?: Record<string, unknown>; d
   };
 for (const [id, st] of Object.entries(STATES)) {
   for (const w of MATCH_WIDTHS) {
-    test(`K821-UI-001 ${id} 幅 ${w}：確かめの小窓・止まっている帯・ログインの区画（2 段階認証を戻すは押せない形）の字と位置と大きさがモックと同じ`, async ({
+    test(`K821-UI-001 ${id} 幅 ${w}：確かめの小窓・止まっている帯・ログインの区画（2 段階認証を外すボタンは無い）の字と位置と大きさがモックと同じ`, async ({
       browser,
     }) => {
       const { bad, rows } = await matchMock(
@@ -308,22 +308,15 @@ test("K821-UI-009 戻す側の失敗と取り直し：403 STEP_UP_REQUIRED → �
   await expect.poll(() => mk.count("resume")).toBe(5);
 });
 
-// ---------------------------------------------------------------- 2 段階認証を戻す・自分・兼務
-test("K821-UI-010 「2 段階認証を戻す」（認証アプリを付けた人）は aria-disabled（title「まだ使えません」）で、押しても口も小窓も出ない（D-154.3）。「あとで使えるようになります」の説明が在る。認証アプリの無い人にはボタンが出ない", async ({
+// ---------------------------------------------------------------- 2 段階認証・自分・兼務
+test("K821-UI-010 認証アプリを付けた人にも「2 段階認証を戻す」のボタンと「あとで使えるようになります」の文は無い（管理者が外す道は作らない・外すのは運営・K-2045）。口は読むだけ", async ({
   page,
 }) => {
   const mk = await openAs(page, `/members/${ID.tanaka}`, APP_USER);
-  const b = page.getByRole("button", { name: "2 段階認証を戻す", exact: true });
-  await expect(b).toHaveAttribute("aria-disabled", "true");
-  await expect(b).toHaveAttribute("title", "まだ使えません");
-  await b.click({ force: true });
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("alertdialog")).toHaveCount(0);
-  await expect(page.getByText("あとで使えるようになります", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("付けている（認証アプリ）", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /2 段階認証/ })).toHaveCount(0);
+  await expect(page.getByText("あとで使えるようになります", { exact: false })).toHaveCount(0);
   await expect.poll(() => mk.calls.map((c) => c.op)).toEqual(["getMember"]);
-  mk.set("getMember", () => ({ status: 200, body: detailBody() }));
-  await page.reload();
-  await expect(page.getByRole("button", { name: "2 段階認証を戻す", exact: true })).toHaveCount(0);
 });
 
 test("K821-UI-011 自分を開いたとき：「一時的に止める」は aria-disabled（title「自分は止められません。抜けるのは自分の設定から」）・?do=suspend でも開かない・口 0 回", async ({

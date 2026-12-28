@@ -1,4 +1,5 @@
 import { isUuid } from "@kaname/contracts";
+import { isHelp, type TwoFactorHelp } from "./recovery-shape";
 // 運営の受信箱（/ops/support・K-976）の、口の答え（K-948 の形）→ 部品の値と、URL の箱・種類・1 件の読み書き。
 //   純粋な関数だけ（@/ を読まない・口を呼ばない）。字は下絵（ops2-sample.ts の INBOX_ROWS・views-inbox.tsx）が正。時刻は日本時間
 export type InqTopic = "usage" | "trouble" | "billing" | "other";
@@ -46,6 +47,8 @@ export interface InqDetail extends InqRow {
   messages: InqMessage[];
   context: InqContext | null;
   workspace_status: InqWorkspaceStatus;
+  /** 2 段階認証で入れなくなった人の問い合わせ（K-2045）。ふつうの問い合わせは null */
+  two_factor_help?: TwoFactorHelp | null;
 }
 
 const TOPIC_LABEL: Record<InqTopic, "使い方" | "うまく動かない" | "お金・プラン" | "ほか"> = {
@@ -241,7 +244,9 @@ export function isDetail(v: unknown): v is InqDetail {
   const d = v as unknown as Record<string, unknown>;
   const s = d["workspace_status"];
   const c = d["context"];
+  const help = d["two_factor_help"];
   return (
+    (help === null || help === undefined || isHelp(help)) &&
     Array.isArray(d["messages"]) &&
     d["messages"].every(isMessage) &&
     (c === null || c === undefined || (isObj(c) && isStr(c["path"]) && isStr(c["browser"]))) &&

@@ -367,7 +367,7 @@ test("K801-UI-005 メンバー（mb-role-menu）：役割の選ぶ欄は 管理�
   await expect(self.locator(".k-f10m-role-why")).toContainText("自分では変えられません");
 });
 
-test("K801-UI-006 メンバーの 1 人（md-view）：区画は 所属しているグループ・担当しているチケット・分身・ログイン・最近の記録 の 5 つで、「できること」の欄も「取引先」の行も無い。2 段階認証を戻す（md-2fa-reset）は押せない形で、確かめの小窓は開かない", async ({
+test("K801-UI-006 メンバーの 1 人（md-view）：区画は 所属しているグループ・担当しているチケット・分身・ログイン・最近の記録 の 5 つで、「できること」の欄も「取引先」の行も無い。認証アプリを付けた人（md-2fa-reset）にも 2 段階認証を戻す・外すボタンは無い（外すのは運営・K-2045）", async ({
   page,
 }) => {
   await guard(page);
@@ -379,10 +379,9 @@ test("K801-UI-006 メンバーの 1 人（md-view）：区画は 所属してい
   await expect(page.getByRole("main").getByText("取引先")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /足す・外す/ })).toHaveCount(0);
   await openState(page, "md-2fa-reset", 1440);
-  await expect(page.getByRole("button", { name: "2 段階認証を戻す", exact: true })).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
+  await expect(page.getByRole("heading", { name: "ログイン", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /2 段階認証/ })).toHaveCount(0);
+  await expect(page.getByRole("main").getByText("あとで使えるようになります")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 

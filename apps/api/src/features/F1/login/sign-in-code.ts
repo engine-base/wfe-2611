@@ -1,9 +1,9 @@
 // K-302 確認のコードで入る（契約の口 verifySignInCode・POST /api/v1/auth/two-factor/verify）。
-//   パスワードの段（K-301）で受け取った待ちの印（pending・5 分）と、認証アプリの 6 けたかバックアップコードのどちらか 1 つで入る。
+//   パスワードの段（K-301）で受け取った待ちの印（pending・5 分）と、認証アプリの 6 けたかリカバリーコードのどちらか 1 つで入る。
 //   上限（1 分に 10 回・IP ごと）と入力の形（strict・trust_device を含むほかの欄は 422）は契約の入口（op.ts）が先に確かめる。
 //   確かめの順：待ちの印が生きているか（E-AUTH-013）→ 同じ 30 秒の使い回し（E-AUTH-004）→ 部品の確かめ（違う E-AUTH-004・5 回で 15 分止める E-AUTH-014）。
 //   「この端末を信頼する」は使わない（D-128.60）。ログインの部品・生の DB は直に使わない（部品は @kaname/auth の中だけ・境界 B2・関門 C2）。
-//   ログに 6 けた・バックアップコード・待ちの印・ログインの印を出さない（K302-API-019）
+//   ログに 6 けた・リカバリーコード・待ちの印・ログインの印を出さない（K302-API-019）
 import { countryOf } from "@kaname/auth/device";
 import { verifySignInCode, type SignInCodeOutcome } from "@kaname/auth/two_factor";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";

@@ -745,6 +745,14 @@
    "class": "internal",
    "why": "口は無いが、台帳の形の関数（app.ledger_def_board・app.ledger_def_check・K-2018）が項目の種類を読む"
   },
+  "two_factor_helps": {
+   "class": "internal",
+   "why": "2 段階認証で入れなくなった人の頼みと、運営の確かめ（K-2045・D-215.1）。app の関数だけが読み書きし、受信箱の 1 件の two_factor_help として出る"
+  },
+  "two_factor_help_settings": {
+   "class": "internal",
+   "why": "外す前に要る確かめの設定（全体で 1 行・K-2045・D-215.1）。口 getOpsRecoverySettings・updateOpsRecoverySettings が app の関数を通して読み書きする"
+  },
   "ledger_field_roles": {
    "class": "internal",
    "why": "口は無いが、台帳の形の関数（app.ledger_def_check・K-2018）が役の印を読む"

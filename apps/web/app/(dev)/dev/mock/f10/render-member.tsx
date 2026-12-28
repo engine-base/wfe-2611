@@ -45,7 +45,6 @@ export const BASE: MemberDetailData = {
   stuckLine: "止まった（7 日） 0",
   loginHow: "パスキー 2 つ",
   twofa: "付けていない（パスキーで入るので要らない）",
-  twofaApp: false,
   lastLogin: "11/02 09:12",
   records: [
     // 記録のことばは action ごとの決まった字（役割が変わった・K-819 の最近の記録）。前と後の役割は記録の画面（K-825）で見る
@@ -90,7 +89,6 @@ const APP_USER: MemberDetailData = {
   pcTone: "warn",
   loginHow: "パスワード",
   twofa: "付けている（認証アプリ）",
-  twofaApp: true,
 };
 const LAST_ADMIN: MemberDetailData = {
   ...BASE,

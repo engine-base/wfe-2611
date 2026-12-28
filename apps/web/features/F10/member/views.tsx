@@ -2,7 +2,7 @@
 // メンバーの 1 人の画面の本文（段 11・F10・K-1702 で作り直し＝T-67）。値は props で受け取って描くだけ（口は呼ばない）。
 //   並び：頭（だれか・止める・外す）→ 所属しているグループ（belong.tsx）→ 担当しているチケット（work.tsx）→ 分身とログイン → 最近の記録。
 //   人ごとの「できること」は作らない（権限は役割と所属で決まる・D-154.10）。
-//   「今月の実行・人ごとの枠」と「2 段階認証を戻す」は後のフェーズなので、出すが押せない形（D-145.9・D-154.3）
+//   「今月の実行・人ごとの枠」は後のフェーズなので、出すが押せない形（D-145.9）。2 段階認証を外すのは運営だけ（K-2045）
 //   画面（K-819）が任意の props で渡す物：disabledActions（小窓の登録が無い操作は押せない形）・onAction・recordsDisabled・onRecords・belong。
 //   渡さない呼び方（下絵）は見た目だけ。自分を開いたときは自分の title が disabledActions の「まだ使えません」より勝つ
 import { ArrowLeft } from "lucide-react";
@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Avatar, Band, Button, Face, LoadingBody, SkelBar } from "@/components/k";
 import { colorOf, type ColorKey } from "@/components/k/color-of";
-import { Pill, RowButton, SettingCard, SettingNote, SettingRow } from "@/components/k/setting-parts";
+import { Pill, RowButton, SettingCard, SettingRow } from "@/components/k/setting-parts";
 import "@/features/F10/invite/invite.css";
 import "@/features/F10/members/members.css";
 import { BelongCard, SELF_GROUP, type BelongActs } from "./belong";
@@ -170,23 +170,8 @@ function LoginCard({ d }: { d: MemberDetailData }) {
   return (
     <SettingCard title="ログイン" labelledBy="md-login">
       <SettingRow name="入り方" detail={d.loginHow} />
-      <SettingRow
-        name="2 段階認証"
-        detail={d.twofa}
-        actions={
-          d.twofaApp ? (
-            <RowButton variant="ghost" {...SOON}>
-              2 段階認証を戻す
-            </RowButton>
-          ) : undefined
-        }
-      />
+      <SettingRow name="2 段階認証" detail={d.twofa} />
       <SettingRow name="最後に入った" detail={d.lastLogin} />
-      {d.twofaApp ? (
-        <SettingNote>
-          パスワードで入る人が認証アプリをなくしたときに 2 段階認証を戻す操作は、あとで使えるようになります
-        </SettingNote>
-      ) : null}
     </SettingCard>
   );
 }

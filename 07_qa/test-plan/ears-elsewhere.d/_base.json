@@ -974,27 +974,6 @@
     "test_get_me_security_rejected_422": "入力を受けない GET（一覧の問い合わせは形だけ確かめて無視する）"
    }
   },
-  "requestAdminRecovery": {
-   "file": "apps/api/test/features/F1/admin-recovery.test.ts",
-   "reason": "管理者に頼むは、本物のログインの部品の待ちの印・本物の DB の頼みの関数・差し込んだメールの送出先で確かめる。生成の試験の偽のセッションでは確かめられない（K-305）",
-   "covers": {
-    "test_post_auth_recovery_admin_request_ok": "K305-API-001",
-    "test_post_auth_recovery_admin_request_rejected_422": "K305-API-013",
-    "test_post_auth_recovery_admin_request_rejected_422_2": "K305-API-011",
-    "test_post_auth_recovery_admin_request_rejected_401": "K305-API-012",
-    "test_post_auth_recovery_admin_request_rate_limited": "K305-API-014",
-    "test_post_auth_recovery_admin_request_server_error": "K305-API-017",
-    "test_post_auth_recovery_admin_request_shape": "K305-API-018",
-    "test_post_auth_recovery_admin_request_too_large": {
-     "file": "apps/api/test/features/contract/k144-contract.test.ts",
-     "mark": "K144-API-042"
-    },
-    "test_post_auth_recovery_admin_request_session_unresolved": {
-     "file": "apps/api/test/features/contract/k144-contract.test.ts",
-     "mark": "K144-API-032"
-    }
-   }
-  },
   "startTwoFactor": {
    "file": "apps/api/test/features/F1/two-factor-enable.test.ts",
    "reason": "2 段階を付ける口は、本物のログインの部品（Better Auth のセッション・2 段階の表・バックアップコード）と、認証アプリの 6 けた（鍵から作る）で確かめる。生成の試験の偽のセッションでは部品のセッションも鍵も無い（K-311）",

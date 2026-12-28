@@ -1,6 +1,6 @@
 // K-973 運営の受信箱を読む（listOpsInquiries・GET /api/v1/ops/inquiries／getOpsInquiry・GET /api/v1/ops/inquiries/:id）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
-//   答えの形は K-948（1 行 10 欄・1 件 13 欄・やり取りは customer／reply／note）。箱の決めは K-963 の受信箱の数と同じ
+//   答えの形は K-948（1 行 10 欄・1 件 14 欄・やり取りは customer／reply／note）。箱の決めは K-963 の受信箱の数と同じ
 //   （unassigned＝担当なし・済みでない／mine＝担当が自分・済みでない／waiting／later／done）。全社をまたぐ（D-125.129）。
 //   顧客の側の問い合わせは口（createInquiry・K-949）で作り、運営の返事・社内メモ・状態・担当は DB に直に置く（K-974・K-975 の口を通さない）
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -119,7 +119,7 @@ describe("K-973 受信箱の一覧", () => {
 });
 
 describe("K-973 1 件", () => {
-  it("K973-API-005 1 件：200・鍵はちょうど 13。やり取りは古い順に customer（顧客の内容）・reply（運営の返事）・note（社内メモ）で、どれも 6 欄・名前つき。画面の情報（context）はそのまま", async () => {
+  it("K973-API-005 1 件：200・鍵はちょうど 14（2 段階認証の頼みでない問い合わせの two_factor_help は null）。やり取りは古い順に customer（顧客の内容）・reply（運営の返事）・note（社内メモ）で、どれも 6 欄・名前つき。画面の情報（context）はそのまま", async () => {
     const r0 = await t.call(w.asker, "POST", "/inquiries", {
       topic: "trouble",
       title: "1 件を開く",
@@ -134,6 +134,7 @@ describe("K-973 1 件", () => {
     expect(r.status, JSON.stringify(b)).toBe(200);
     const d = b.data as Json;
     expect(Object.keys(d).sort()).toEqual(DETAIL_KEYS);
+    expect(d["two_factor_help"]).toBeNull();
     const msgs = d["messages"] as Json[];
     expect(msgs.map((m) => [m["kind"], m["body"], m["author_name"]])).toEqual([
       ["customer", "最初の内容です", "田中"],

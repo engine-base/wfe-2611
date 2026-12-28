@@ -79,7 +79,7 @@ test.describe.serial("J-01 契約・登録", () => {
   }) => {
     // K-318 で前の 2 段階の登録の頁が無くなり、ログインと安全の画面に替わった。登録の直後でパスキーも 2 段階も無い人は
     //   付けるまで進めない（入口の枠・K-319）ので、札「2 段階認証を付ける」から始める。
-    //   手順：札 → 本人確認のパスワード → 小窓の QR の鍵 → 6 けた → バックアップコード 10 個。部品の名前は k319-security-setup.spec.ts と同じ
+    //   手順：札 → 本人確認のパスワード → 小窓の QR の鍵 → 6 けた → リカバリーコード 10 個。部品の名前は k319-security-setup.spec.ts と同じ
     const r = await api<{ data: { token: string } }>("/api/v1/auth/sign-in", { email, password: PW });
     expect(r.status).toBe(201);
     await page.addInitScript((t) => window.localStorage.setItem("kaname.token", t), r.json.data.token);
@@ -93,7 +93,7 @@ test.describe.serial("J-01 契約・登録", () => {
     const secret = (await totpDialog.locator(".k-auth-secret").textContent())!.replace(/\s+/g, "");
     await totpDialog.getByLabel("確認のコード 1 けた目").click();
     await page.keyboard.type(totp(secret));
-    await expect(page.getByRole("dialog", { name: "バックアップコード" }).locator(".k-backup-code")).toHaveCount(10);
+    await expect(page.getByRole("dialog", { name: "リカバリーコード" }).locator(".k-backup-code")).toHaveCount(10);
     const tf = await admin<{ enabled: boolean }>(
       'select "twoFactorEnabled" as enabled from kaname_auth."user" where email = $1',
       [email],

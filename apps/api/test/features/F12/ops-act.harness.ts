@@ -40,8 +40,12 @@ export interface OpsAct extends OpsWs {
   breakFn: (signature: string) => Promise<() => Promise<void>>;
 }
 
-/** hookFiles：読む hooks のファイル名（拡張子なし。例 "ops-peek"） */
-export async function startOpsAct(prefix: string, hookFiles: readonly string[]): Promise<OpsAct> {
+/** hookFiles：読む hooks のファイル名（拡張子なし。例 "ops-peek"）。extra：hooks の材料の足し（K-2045 がメールの送出先と運営の連絡先を渡す） */
+export async function startOpsAct(
+  prefix: string,
+  hookFiles: readonly string[],
+  extra: { mailer?: HookDeps["mailer"]; opsEmail?: string } = {},
+): Promise<OpsAct> {
   const base = await startOpsWs(prefix, []);
   const tenants: string[] = [];
   const t: OpsWs = {
@@ -66,7 +70,8 @@ export async function startOpsAct(prefix: string, hookFiles: readonly string[]):
     appPool: t.f.pool,
     authPool: t.f.pool,
     repo,
-    config: { webBaseUrl: "http://127.0.0.1:3123", baseUrl: "http://api.k969.test" },
+    ...(extra.mailer ? { mailer: extra.mailer } : {}),
+    config: { webBaseUrl: "http://127.0.0.1:3123", baseUrl: "http://api.k969.test", opsEmail: extra.opsEmail },
   } as unknown as HookDeps;
   let loading: Promise<void> | null = null;
   const load = async (): Promise<void> => {

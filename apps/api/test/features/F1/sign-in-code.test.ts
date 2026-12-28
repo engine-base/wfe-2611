@@ -152,8 +152,8 @@ describe("K-302 確認のコードで入る：待ちの印の状態 × 入口", 
   });
 });
 
-describe("K-302 確認のコードで入る：バックアップコード・入力", () => {
-  it("K302-API-009 バックアップコード：201・backup_codes_left 9。同じコードを、入り直した新しい待ちの印でもう一度：401・E-AUTH-004", async () => {
+describe("K-302 確認のコードで入る：リカバリーコード・入力", () => {
+  it("K302-API-009 リカバリーコード：201・backup_codes_left 9。同じコードを、入り直した新しい待ちの印でもう一度：401・E-AUTH-004", async () => {
     const u = await h.makeUser("backup", { twoFactor: true });
     const code = u.backupCodes![0]!;
     const r = await h.verifyCode({ pending: await pendingOf(h, u), backup_code: code });
@@ -164,7 +164,7 @@ describe("K-302 確認のコードで入る：バックアップコード・入�
     expect((await h.json(again))["code"]).toBe("E-AUTH-004");
   });
 
-  it("K302-API-010 バックアップコードの書きゆれ（ハイフンを抜く・前後と間の空白・全角）：部品の形（xxxxx-xxxxx）にそろえてから比べて通る", async () => {
+  it("K302-API-010 リカバリーコードの書きゆれ（ハイフンを抜く・前後と間の空白・全角）：部品の形（xxxxx-xxxxx）にそろえてから比べて通る", async () => {
     const u = await h.makeUser("backupnorm", { twoFactor: true });
     const [c1, c2, c3] = u.backupCodes!;
     const wide = (s: string) => s.replace(/[A-Za-z0-9-]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0xfee0));
@@ -174,7 +174,7 @@ describe("K-302 確認のコードで入る：バックアップコード・入�
     }
   });
 
-  it("K302-API-022 バックアップコードは小文字と数字だけで作る（xxxxx-xxxxx）。大文字で打っても小文字にそろえて通る（代表の答え answer=6bdcb125e8f7）", async () => {
+  it("K302-API-022 リカバリーコードは小文字と数字だけで作る（xxxxx-xxxxx）。大文字で打っても小文字にそろえて通る（代表の答え answer=6bdcb125e8f7）", async () => {
     const u = await h.makeUser("backupcase", { twoFactor: true });
     expect(u.backupCodes).toHaveLength(10);
     for (const c of u.backupCodes!) expect(c, "小文字と数字だけ").toMatch(/^[a-z0-9]{5}-[a-z0-9]{5}$/);
@@ -335,7 +335,7 @@ describe("K-302 確認のコードで入る：会社の人・失敗・守り", (
     expect((await failures(u.userId)).n).toBe(0);
   });
 
-  it("K302-API-019 ログ：6 けた・バックアップコード・待ちの印・ログインの印が、成功・失敗・止めのどれでもログに出ない", async () => {
+  it("K302-API-019 ログ：6 けた・リカバリーコード・待ちの印・ログインの印が、成功・失敗・止めのどれでもログに出ない", async () => {
     const u = await h.makeUser("log", { twoFactor: true });
     const seen: string[] = [];
     const logs = await h.captureLogs(async () => {
@@ -367,7 +367,7 @@ describe("K-302 確認のコードで入る：会社の人・失敗・守り", (
     for (const s of ["000000", "111111", u.secret!]) expect(text).not.toContain(s);
   });
 
-  it("K302-API-021 答えの形：201 の data の欄は token・backup_codes_left の 2 つだけ。失敗の答えに TOTP の鍵・残りのバックアップコードを入れない", async () => {
+  it("K302-API-021 答えの形：201 の data の欄は token・backup_codes_left の 2 つだけ。失敗の答えに TOTP の鍵・残りのリカバリーコードを入れない", async () => {
     const u = await h.makeUser("shape", { twoFactor: true });
     const ok = await h.json(await codeOk(u, await pendingOf(h, u)));
     expect(Object.keys(ok.data!).sort()).toEqual(["backup_codes_left", "token"]);

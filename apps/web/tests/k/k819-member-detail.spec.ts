@@ -250,7 +250,7 @@ test("K819-UI-008 分身の字：ok＝「PC つながっている」（端末が
   }
 });
 
-test("K819-UI-009 ログインの字：パスワードだけ・パスキーだけ・両方・どれも無い。認証アプリ付きは「付けている（認証アプリ）」で「2 段階認証を戻す」は押せない形・最後に入っていない人は「まだ入っていません」", async ({
+test("K819-UI-009 ログインの字：パスワードだけ・パスキーだけ・両方・どれも無い。認証アプリ付きは「付けている（認証アプリ）」で「2 段階認証を戻す」のボタンは無い（外すのは運営・K-2045）・最後に入っていない人は「まだ入っていません」", async ({
   page,
 }) => {
   const mk = await mockApi(page);
@@ -272,10 +272,7 @@ test("K819-UI-009 ログインの字：パスワードだけ・パスキーだ�
   }));
   await page.reload();
   await expect(card(page, "ログイン")).toContainText("付けている（認証アプリ）");
-  await expect(page.getByRole("button", { name: "2 段階認証を戻す", exact: true })).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
+  await expect(page.getByRole("button", { name: /2 段階認証/ })).toHaveCount(0);
 });
 
 test("K819-UI-010 最近の記録：知らない action は内部の字を出さず「ほかの操作」。記録の行は新しい順のまま 5 件まで", async ({

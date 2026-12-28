@@ -141,7 +141,6 @@ SCREEN_API = {
     "login": [
         ("POST", "/auth/sign-in", "A13", "sessions", "signInWithPassword", ["security_events"]),
         ("POST", "/auth/two-factor/verify", "A13", "sessions", "verifySignInCode", ["security_events"]),
-        ("POST", "/auth/recovery/admin-request", "A13", "security_events", "requestAdminRecovery", ["notifications"]),
         ("POST", "/auth/terms/consent", "A96", "terms_consents", "consentToTerms", []),
         ("POST", "/auth/step-up", "A13", "sessions", "stepUp", ["security_events"]),
         ("POST", "/auth/sign-out", "A13", "sessions", "signOut", []),
@@ -166,7 +165,6 @@ SCREEN_API = {
         ("POST", "/me/backup-codes", "A04", "security_events", "regenerateBackupCodes", []),
         ("PATCH", "/me/password", "A97", "security_events", "changePassword", ["sessions"]),
         ("POST", "/me/password", "A97", "security_events", "setMyPassword", ["sessions"]),   # K-312：パスワードの無い人（パスキーだけ）が決める（代表の答え ②）
-        ("POST", "/members/:id/two-factor/reset", "A04", "security_events", "resetMemberTwoFactor", ["members", "audit_events", "notifications"]),
     ],
     # ---------------------------------------------------------------- 自分の設定（08_api/phase1/05_自分の設定とPC.md）
     "account": [
@@ -260,7 +258,6 @@ SCREEN_API = {
         ("POST", "/members/:id/resume", "A62", "members", "resumeMember", ["tenant_memberships", "audit_events"]),
         ("GET", "/members/:id/remove-preview", "A62", "members", "previewMemberRemoval", ["tickets", "ticket_handovers", "approvals", "credentials", "memories"]),
         ("POST", "/members/:id/remove", "A62", "members", "removeMember", ["tickets", "ticket_handovers", "approvals", "memories", "conversations", "credentials", "sessions", "invitations", "account_events", "audit_events"]),
-        ("POST", "/members/:id/two-factor/reset", "A04", "security_events", "resetMemberTwoFactor", ["members", "audit_events", "notifications"]),
     ],
     "layers": [
         ("GET", "/scopes", "A117", "scopes", "listScopes", ["layers", "scope_memberships"]),
@@ -409,12 +406,10 @@ INPUTS = {
     "requestPasswordReset": ("PasswordForgotInput", {"email": "string"}),
     # パスワードで入る（K-301）：メールとパスワードだけ（strict・ほかの欄は 422）。パスワードは入口の正規化の前の値を口が使う
     "signInWithPassword": ("SignInInput", {"email": "string", "password": "string", "invitation": "string?"}),   # invitation：招待のリンクの印（K-852・使える会社が無い人の門をその招待だけに開ける）
-    # 確認のコードで入る（K-302）：待ちの印と、6 けたかバックアップコードのどちらか 1 つ（strict・trust_device を含むほかの欄は 422）
+    # 確認のコードで入る（K-302）：待ちの印と、6 けたかリカバリーコードのどちらか 1 つ（strict・trust_device を含むほかの欄は 422）
     "verifySignInCode": ("SignInCodeInput", {"pending": "string", "code": "string?", "backup_code": "string?", "invitation": "string?"}),   # invitation：K-852
     # ログアウト（K-306）：空の体だけ（strict・all・session_id などほかの欄は 422）。閉じるのは要求の印のセッションだけ
     "signOut": ("SignOutInput", {}),
-    # 管理者に頼む（K-305）：待ちの印だけ（strict・ほかの欄は 422。欄の名前は K-302 の verifySignInCode と同じ）
-    "requestAdminRecovery": ("AdminRecoveryInput", {"pending": "string"}),
     # 2 段階を始める（K-311）：パスワードだけ（strict）。無い・空でも入口では断らない（パスワードの無い人の 409・E-AUTH-020 を先に返すため。空の 422 は口が持つ）
     "startTwoFactor": ("TwoFactorStartInput", {"password": "string?"}),
     # 2 段階を確かめる（K-311）：認証アプリの 6 けただけ（strict）。全角・間の空白は口が直す
@@ -521,7 +516,7 @@ ERRORS_4XX = {
     # 確認のコードで入る（K-302・D-128.141）。コードが違う・待ちの印が切れた（401）・会社の人が無い（403）・入力（422）・6 けたの止め（429）・写す所の失敗（500）
     "verifySignInCode": [
         {"status": 401, "code": "E-AUTH-004", "body": {"error": "auth", "code": "E-AUTH-004"}, "errors": ["E-AUTH-004"],
-         "trigger": "6 けたかバックアップコードが違う・使ったバックアップコード・同じ 30 秒に通ったコードをもう一度",
+         "trigger": "6 けたかリカバリーコードが違う・使ったリカバリーコード・同じ 30 秒に通ったコードをもう一度",
          "ears_form": "UNWANTED: IF コードが違うなら、Kaname は 401 と E-AUTH-004 を返し、セッションを作らず失敗の数に入れる"},
         {"status": 401, "code": "E-AUTH-013", "body": {"error": "auth", "code": "E-AUTH-013"}, "errors": ["E-AUTH-013"],
          "trigger": "待ちの印が切れた（5 分）・使い終わった・でたらめ",
@@ -536,14 +531,14 @@ ERRORS_4XX = {
          "trigger": "コードが空・64 文字を超える",
          "ears_form": "UNWANTED: IF コードが空か 64 文字を超えるなら、Kaname は 422 と E-VAL-009 を返し、部品を呼ばず失敗の数に入れない"},
         {"status": 429, "code": "E-AUTH-014", "body": {"error": "auth", "code": "E-AUTH-014", "retry_after_sec": 900}, "errors": ["E-AUTH-014"],
-         "trigger": "6 けたかバックアップコードを 5 回続けて違えた・止めの 15 分の間",
+         "trigger": "6 けたかリカバリーコードを 5 回続けて違えた・止めの 15 分の間",
          "ears_form": "UNWANTED: IF 6 けたを 5 回続けて違えたなら、Kaname は 429 と待つ秒数を返し、15 分は正しいコードでも入れない"},
         {"status": 500, "code": "E-PAGE-003", "body": {"error": "internal", "code": "E-PAGE-003"}, "errors": ["E-PAGE-003"],
          "trigger": "セッションを写す所で失敗した・部品の確かめの途中で DB が落ちた",
          "ears_form": "UNWANTED: IF セッションを写す所が落ちたなら、Kaname は 500 と E-PAGE-003 を返し、認証側のセッションも残さない"},
         # 止めの 1 か所（K-303）に断られた・止めの確かめが落ちた（振り分けは K-302・確かめは K-305。前は同じ鍵が 2 つあり、こちらが消えていた）
         {"status": 403, "code": "E-AUTH-011", "body": {"error": "auth", "code": "E-AUTH-011"}, "errors": ["E-AUTH-011", "E-AUTH-012"],
-         "trigger": "6 けた（かバックアップコード）は合っているが、人（members.suspended_at・所属の status = suspended）かワークスペース（subscriptions.suspended_at）が止められている（K-303・止めはセッションを作る前の 1 か所）",
+         "trigger": "6 けた（かリカバリーコード）は合っているが、人（members.suspended_at・所属の status = suspended）かワークスペース（subscriptions.suspended_at）が止められている（K-303・止めはセッションを作る前の 1 か所）",
          "ears_form": "UNWANTED: IF 人かワークスペースが止められているなら、Kaname は 403 と止めの理由の文を返し、セッションを作らない"},
         {"status": 503, "code": "E-PAGE-003", "body": {"error": "unavailable", "code": "E-PAGE-003"}, "errors": ["E-PAGE-003"],
          "trigger": "止めの確かめ（app.login_gate）が落ちた・読めない（K-303・止める側に倒す）",
@@ -554,18 +549,6 @@ ERRORS_4XX = {
         {"status": 409, "code": "E-AUTH-015", "body": {"error": "conflict", "code": "E-AUTH-015"}, "errors": ["E-AUTH-015", "E-AUTH-016"],
          "trigger": "外すとパスキーが 0 本で、パスワードも 2 段階も無くなる（E-AUTH-015）・パスワードはあるが 2 段階が無い（E-AUTH-016）",
          "ears_form": "UNWANTED: IF 外すと入り方が無くなるか、パスワードだけで 2 段階が無い状態になるなら、Kaname は 409 と E-AUTH-015・E-AUTH-016 を返し、パスキーを外さない"},
-    ],
-    # 端末をなくした：管理者に頼む（K-305・D-128.141）。待ちの印が切れた（401）・入力（422）・頼みを書く DB が落ちた（500）。冪等キーの 409 は使わない（1 時間の内の 2 回目は 201・already）
-    "requestAdminRecovery": [
-        {"status": 401, "code": "E-AUTH-013", "body": {"error": "auth", "code": "E-AUTH-013"}, "errors": ["E-AUTH-013"],
-         "trigger": "待ちの印が切れた（5 分）・でたらめ",
-         "ears_form": "UNWANTED: IF 待ちの印が切れているかでたらめなら、Kaname は 401 を返し、管理者に何も送らない"},
-        {"status": 422, "code": "VALIDATION_ERROR", "body": {"error": "validation_failed", "details": []}, "errors": [],
-         "trigger": "待ちの印の欄が無い・文字でない・本文に知らない欄（strict）",
-         "ears_form": "UNWANTED: IF 待ちの印が無いか本文に知らない欄があるなら、Kaname は 422 と項目ごとの理由を返し、何も書かない"},
-        {"status": 500, "code": "E-PAGE-003", "body": {"error": "internal", "code": "E-PAGE-003"}, "errors": ["E-PAGE-003"],
-         "trigger": "頼みを書く DB（app.request_admin_recovery）が落ちた・使えない",
-         "ears_form": "UNWANTED: IF 頼みを書く DB が落ちたなら、Kaname は 500 と E-PAGE-003 を返し、何も送らない"},
     ],
     # 承認する（K-162）。決まった・取り下げた承認（409・E-CONF-003）・入力の 422（体に知らない欄・id が uuid でない）・守りの判定で例外（503・E-PAGE-003）
     "approveApproval": [
@@ -841,7 +824,6 @@ REQUIRED_INPUTS = {
     "requestPasswordReset": ["email"],                                   # apps/api/src/features/F1/password-reset/index.ts（無い・空・形違いは 422 E-VAL-004・K-313）
     "signInWithPassword": ["email", "password"],                         # apps/api/src/features/F1/login/sign-in.ts（無い・空は 422 E-VAL-008）
     "verifySignInCode": ["pending"],                                     # apps/api/src/features/F1/login/sign-in-code.ts（待ちの印が無いと 422。code と backup_code はどちらか 1 つ・条件つき）
-    "requestAdminRecovery": ["pending"],                                 # apps/api/src/features/F1/admin-recovery/index.ts（待ちの印が無いと 422・K-302 と同じ）
     "confirmTwoFactor": ["code"],                                        # apps/api/src/features/F1/two-factor/index.ts（無い・空・6 けたでないは 422 欄 code・K-311）
     "resetPassword": ["token", "new_password"],                          # apps/api/src/features/F1/password-reset/index.ts（無い・文字でないは 422・K-314）
     "changePassword": ["current_password", "new_password"],              # apps/api/src/features/F1/change-password/index.ts（無い・文字でないは 422・欄ごと・K-312）
@@ -1000,12 +982,11 @@ RESPONSES = {
     "requestPasswordReset": ("PasswordForgotAccepted", {"accepted": "boolean"}),
     # パスワードで入った（K-301）。2 段階なし：token にログインの印・two_factor=false・pending=null。2 段階あり：token=null・two_factor=true・pending に待ちの印（中身の見えない文字列・5 分。6 けたで入るのは K-302）
     "signInWithPassword": ("SignInResult", {"token": "string?", "two_factor": "boolean", "pending": "string?"}),
-    # 確認のコードで入った（K-302）。token にログインの印・backup_codes_left に残りのバックアップコードの数。TOTP の鍵・コードは返さない
+    # 確認のコードで入った（K-302）。token にログインの印・backup_codes_left に残りのリカバリーコードの数。TOTP の鍵・コードは返さない
     "verifySignInCode": ("SignInCodeResult", {"token": "string", "backup_codes_left": "integer"}),
     # ログアウトした（K-306）。いつも signed_out=true。閉じたのはその画面のセッションだけ（別のブラウザ・PC は残る）
     "signOut": ("SignedOut", {"signed_out": "boolean"}),
     # 管理者に頼んだ（K-305）。sent（届けた）・already（1 時間の内に頼んである）・failed（1 通でも送れなかった・押し直せる）・no_admin（本人のほかに管理者がいない・運営が戻す）
-    "requestAdminRecovery": ("AdminRecoveryResult", {"result": "string"}),
     # 新しいパスワードを決めた（K-314）。いつも reset=true。ログインの印は入れない（再設定の後は自動で入らない・D-125.140）
     "resetPassword": ("PasswordResetDone", {"reset": "boolean"}),
     # 規約の今の版（K-53）：kind ごとに 1 つ。作った人・運営のテナントの ID は返さない
@@ -1018,7 +999,7 @@ RESPONSES = {
     "getMySecurity": ("MySecurity", {"passkeys": "array", "has_password": "boolean", "two_factor": "boolean", "two_factor_required": "boolean", "backup_codes_left": "integer?", "mfa_pending": "boolean"}),
     # K-311：secret は認証アプリに手で入れる鍵の文字（この答えの 1 回だけ）。期限は設けない（PM が決めた作り方 2026-11-17）
     "startTwoFactor": ("TwoFactorSetup", {"otpauth_uri": "string", "secret": "string"}),
-    # K-311：バックアップコード 10 個はこの答えの 1 回だけ。部品がセッションを作り直したら token に新しい印（無ければ null・画面は差し替える）
+    # K-311：リカバリーコード 10 個はこの答えの 1 回だけ。部品がセッションを作り直したら token に新しい印（無ければ null・画面は差し替える）
     "confirmTwoFactor": ("TwoFactorEnabled", {"backup_codes": "string[]", "token": "string?"}),
     "regenerateBackupCodes": ("BackupCodes", {"codes": "string[]"}),   # この 1 回だけ渡す 10 個（K-1940）
     "stepUp": ("StepUp", {"step_up_at": "string", "valid_until": "string"}),
@@ -1091,7 +1072,7 @@ RESPONSES = {
     # 受信箱の 1 件（K-948・D-156.5）：一覧の 1 行の 10 欄と、やり取り（返事と社内メモ）・付いてきた画面の情報・右のワークスペースの様子
     "getOpsInquiry": ("OpsInquiryDetail", {"id": "uuid", "title": "string?", "topic": "string", "state": "string", "workspace": "object", "asker": "object",
                                            "owner": "object?", "later_until": "string?", "created_at": "string", "last_message_at": "string?",
-                                           "messages": "array", "context": "object", "workspace_status": "object"}),
+                                           "messages": "array", "context": "object", "workspace_status": "object", "two_factor_help": "object?"}),   # two_factor_help は K-2045
     # お知らせの 1 件（K-1004・D-156.5）：一覧の 1 行の 11 欄と本文・メンテ・影響・続報・届く数（16 欄）。作る・直す・出す・続報・1 社に送るも同じ形（断片 K-1004）
     "getOpsNotice": ("OpsNoticeDetail", {"id": "uuid", "kind": "string", "title": "string?", "audience": "object", "state": "string",
                                          "placements": "string[]", "publish_at": "string?", "published_at": "string?", "author_name": "string?",
@@ -1257,7 +1238,6 @@ PERMS = {
     "verifySignup": ("public", "確認のメールのリンクを持つ人（1 回だけ・期限つき）", False),
     "signInWithPassword": ("public", "誰でも。失敗が続くと鍵をかける。会社が止められていれば入れない（D-125.126）", False),
     "verifySignInCode": ("public", "パスワードを通った直後の人だけ（その途中の印で・5 分）", False),
-    "requestAdminRecovery": ("public", "パスワードを通った直後の人だけ。管理者に知らせが届き、管理者が本人を確かめて戻す", False),
     "consentToTerms": ("self", "本人。規約が変わったら次のログインで同意し直す（D-125.162）", False),
     "stepUp": ("self", "本人。パスキーなら指 1 本、パスワードの人は 2 段階のコードも。15 分効く（D-125.139）", False),
     "signOut": ("self", "本人", False),
@@ -1270,7 +1250,7 @@ PERMS = {
     "renamePasskey": ("self", "自分のパスキーだけ", False),
     "deletePasskey": ("self", "自分のパスキーだけ。最後の入り方は消せない。取り直しか、ログインから 15 分の内（K-309・代表の答え ⑬）", "login_or_step_up"),
     "startTwoFactor": ("self", "本人。パスワードの無い人（パスキーだけ）は先にパスワードを決める（409・E-AUTH-020）", "login_or_step_up"),
-    "confirmTwoFactor": ("self", "本人（コードがそろったら付く。バックアップコードは 1 回だけ見せる）", False),
+    "confirmTwoFactor": ("self", "本人（コードがそろったら付く。リカバリーコードは 1 回だけ見せる）", False),
     "disableTwoFactor": ("self", "本人。パスキーを持たずパスワードだけで入る人は外せない（D-128.61）", True),
     "regenerateBackupCodes": ("self", "本人（前のコードは使えなくなる）", True),
     "changePassword": ("self", "本人。変えたら今の画面だけ残し、全部のワークスペースのほかの端末と Bridge を切る（D-128.141）。取り直しか、ログインから 15 分の内（代表の答え ⑬）", "login_or_step_up"),
@@ -1278,7 +1258,6 @@ PERMS = {
     "listMySessions": ("self", "自分の端末だけ", False),
     "revokeMySession": ("self", "自分の端末だけ", True),
     "revokeOtherSessions": ("self", "自分の端末だけ（この端末以外）", True),
-    "resetMemberTwoFactor": ("admin", "ワークスペースの管理者が、本人を確かめてから戻す。記録に残り、本人に知らせる（D-125.138）", True),
     # 自分の設定
     "getMe": ("self", "自分のものだけ", False),
     "updateMe": ("self", "自分のものだけ（名前 100 文字・呼ばれ方 20 文字・言語・見た目・週のはじめ・時間帯）", False),

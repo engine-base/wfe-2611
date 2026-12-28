@@ -98,7 +98,9 @@ export function createGetOpsInquiry(appPool: pg.Pool): (a: HookArgs) => Promise<
     try {
       const data = await opsTx(appPool, a.ctx, async (cl) => {
         const r = await cl.query<{ j: unknown }>("select app.ops_inquiry($1::uuid) as j", [id]);
-        return r.rows[0]!.j;
+        // 2 段階認証で入れなくなった人の問い合わせ（K-2045）だけ、本人確認の様子が付く（ふつうの問い合わせは null）
+        const h = await cl.query<{ j: unknown }>("select app.ops_two_factor_help($1::uuid) as j", [id]);
+        return { ...(r.rows[0]!.j as Record<string, unknown>), two_factor_help: h.rows[0]?.j ?? null };
       });
       return { status: 200, body: { data: toOpsInquiryDetail(data) } };
     } catch (e) {
