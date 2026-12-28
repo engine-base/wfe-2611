@@ -223,7 +223,10 @@ for (const width of [320, 375, 430]) {
   test(`K2056-UI-008 幅 ${width}：月の帯・週・週の帯のどれも横にはみ出さない。週の帯は日を縦に並べ、掛かる日のそれぞれに出す`, async ({
     page,
   }) => {
-    await setup(page);
+    await setup(
+      page,
+      ROWS.map((r) => (r.number === "EG-201" ? { ...r, title: `${r.title} ${"長い題名".repeat(12)}` } : r)),
+    );
     await open(page, `${BASE}&cal_by=span`, width);
     await expect(table(page, "2026年 11月")).toBeVisible();
     expect(await overflowX(page)).toBeLessThanOrEqual(0);
@@ -232,6 +235,10 @@ for (const width of [320, 375, 430]) {
     for (const label of ["11月1日（日）", "11月2日（月）", "11月3日（火）"])
       await expect(cell(page, label).getByText("EG-201 チケット 201"), label).toBeVisible();
     await expect(cell(page, "11月4日（水）").getByRole("link")).toHaveCount(0);
+    // 長い題名は枠の中で切る（右へ押し出さない）
+    const box = (await cell(page, "11月1日（日）").boundingBox())!;
+    const link = (await cell(page, "11月1日（日）").getByRole("link").boundingBox())!;
+    expect(link.x + link.width).toBeLessThanOrEqual(box.x + box.width);
     expect(await overflowX(page)).toBeLessThanOrEqual(0);
     await kPick(page, basis(page), "期限");
     await expect(cell(page, "11月3日（火）").getByText("EG-201 チケット 201")).toBeVisible();
