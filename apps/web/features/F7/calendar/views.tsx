@@ -7,7 +7,7 @@ export {
   type CalendarCellProps,
   type CalendarGridProps,
 } from "./calendar-grid";
-export { spanCells, type SpanItem } from "./calendar-span";
+export { coversDay, spanCells, type SpanItem } from "./calendar-span";
 export { DayDialog, DayRow, type DayDialogProps, type DayItem, type DayMove } from "./day-dialog";
 export { NoDateTray, type NoDateItem, type NoDateTrayProps } from "./no-date-tray";
 export {

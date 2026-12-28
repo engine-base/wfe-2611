@@ -7,6 +7,7 @@ import {
   NoDateTray,
   buildMonthCells,
   buildWeekCells,
+  coversDay,
   spanCells,
   type CalendarBasis,
   type CalItem,
@@ -14,6 +15,7 @@ import {
 } from "@/features/F7/calendar/views";
 import { GanttChart, groupRows, type GanttGroupBy, type GanttRow, type GroupKey } from "@/features/F7/gantt/views";
 import type { Theme } from "@/lib/theme";
+import { usePhone } from "@/lib/use-phone";
 import { GANTT_RANGE, GANTT_ROWS } from "../f7/states/gantt-data";
 import { STAGES } from "../f7/states/masters";
 import { CAL_NO_DATE, Frame, GroupHead, TODAY, cal, groupCrumbs } from "../f7/states/overview";
@@ -42,15 +44,19 @@ const DUE_CELLS = buildMonthCells({
 });
 const RANGE_CELLS = spanCells(buildMonthCells({ ...MONTH, byDay: {} }), ITEMS);
 
-/** 「週」の帯（K-2056）：本番の週と同じく、全部の段を出す */
-const WEEK_ITEMS: readonly SpanItem[] = ITEMS.map((i) => (i.number === "EG-126" ? { ...i, time: "18:00" } : i));
+/** 「週」の帯（K-2056）：本番の週と同じく、全部の段を出す。スマホは日が縦に並ぶので、掛かる日のそれぞれに出す */
+const WEEK_ITEMS: readonly SpanItem[] = ITEMS.map((i) => (i.number === "EG-126" ? { ...i, time: "〜18:00" } : i));
 const WEEK_CELLS = spanCells(
   buildWeekCells("2026-11-01", "2026-11-02", () => []),
   WEEK_ITEMS,
   WEEK_ITEMS.length,
 );
+const WEEK_STACKED = buildWeekCells("2026-11-01", "2026-11-02", (d) =>
+  WEEK_ITEMS.filter((i) => coversDay(i, d)).map(({ start: _start, due: _due, ...item }) => item),
+);
 
 function WeekScreen({ theme }: { theme: Theme }) {
+  const phone = usePhone();
   return (
     <Frame theme={theme} crumbs={groupCrumbs("カレンダー")}>
       <div className="k-root k-list-page">
@@ -59,7 +65,8 @@ function WeekScreen({ theme }: { theme: Theme }) {
           monthLabel="2026年 11/1 〜 11/7"
           span="週"
           basis="開始日〜期限"
-          cells={WEEK_CELLS}
+          drawn={phone ? "期限" : "開始日〜期限"}
+          cells={phone ? WEEK_STACKED : WEEK_CELLS}
           tray={<NoDateTray variant="calendar" items={CAL_NO_DATE} />}
           onSpan={NOOP}
           onBasis={NOOP}
