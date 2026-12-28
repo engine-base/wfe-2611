@@ -25,7 +25,11 @@ export const JOB_FILE = join(SRC, "features", "F10", "account-close", "erase-job
 export const OPS = ["getWorkspaceClosure", "requestWorkspaceClosure", "cancelWorkspaceClosure"] as const;
 export const MIN = 60_000;
 export const DAY = 86_400_000;
-export const GRACE_DAYS = 30;
+/** 設定の表 app.account_close_settings の最初の値（migration が入れる行。運営が後から変えられる値で、コードには埋めない） */
+export const SETTINGS = { grace_days: 30, retry_minutes: 15, batch_limit: 5 } as const;
+export type SettingKey = keyof typeof SETTINGS;
+/** 取り消せる日数の最初の値（設定の行 grace_days） */
+export const GRACE_DAYS = SETTINGS.grace_days;
 /** 申し込みで PC の仕事をやめた時に付ける字（チケットの実施事項の字と同じ） */
 export const JOB_STOP_TEXT = "ワークスペースが退会の手続きを始めたので、この仕事はやめました";
 
@@ -64,7 +68,9 @@ export interface CloseWorld {
   n: (sql: string, p?: unknown[]) => Promise<number>;
   /** その会社の今の退会の行（account_events・kind_id close）を新しい順に */
   events: (tenantId?: string) => Promise<Record<string, unknown>[]>;
-  /** 手続きの行の始めた時刻を ago だけ前にずらす（30 日の境を見る） */
+  /** 設定の行（app.account_close_settings）の値を替える。reset が最初の値に戻す */
+  setting: (key: SettingKey, value: number) => Promise<void>;
+  /** 手続きの行の始めた時刻を ago だけ前にずらす（取り消せる日数の境を見る。消す日＝始めた時刻＋行の grace_days 日） */
   backdate: (ago: string, tenantId?: string) => Promise<void>;
   /** 退会の行・セッション・つなぎ・PC の仕事・保管の行を消して最初に戻す（会社の名前と「誰ができるか」も） */
   reset: () => Promise<void>;
@@ -124,6 +130,10 @@ export function setupClose(name: string): CloseWorld {
       [tenantId],
     );
   };
+  w.setting = async (key, value) => {
+    const r = await w.f.admin.query("update app.account_close_settings set value = $2 where key = $1", [key, value]);
+    if (r.rowCount !== 1) throw new Error(`設定の行 ${key} が無い（migration が入れる行）`);
+  };
   w.webSession = async (p) =>
     (
       await w.f.admin.query<{ id: string }>(
@@ -179,6 +189,7 @@ export function setupClose(name: string): CloseWorld {
       "update tenants set deletion_requested_at = null, who_delete_workspace = 'admin', name = $2 where id = $1",
       [w.T.tenantId, name],
     );
+    for (const [key, value] of Object.entries(SETTINGS)) await w.setting(key as SettingKey, value);
     for (const op of OPS) w.limits[op] = 10_000;
   };
 

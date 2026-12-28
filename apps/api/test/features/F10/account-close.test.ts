@@ -3,8 +3,8 @@
 //   getWorkspaceClosure     GET    /workspace/closure → 200 { data: { workspace, closure, legacy_deletion, erased, kept, holds } }
 //   requestWorkspaceClosure POST   /workspace/closure ← { confirm_name } → 200 { data: { closure, cut: { sessions, pc_jobs, ai_connections } } }
 //   cancelWorkspaceClosure  DELETE /workspace/closure → 200 { data: { closure } }
-//   手続きの行は account_events（kind_id close・subject_type tenant・status_id pending → cancelled / erasing → erased）。消す日＝始めた時刻＋30 日。
-//   30 日後に消す仕事は account-close-erase.test.ts。課金は触らない（今の請求の形のまま）。
+//   手続きの行は account_events（kind_id close・subject_type tenant・status_id pending → cancelled / erasing → erased）。消す日＝始めた時刻＋行の grace_days 日（申し込んだ時の設定の値。最初の値は 30）。
+//   取り消せる日数を過ぎた後に消す仕事は account-close-erase.test.ts。課金は触らない（今の請求の形のまま）。
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
 import { describe, expect, it } from "vitest";
 import { DAY, GRACE_DAYS, JOB_STOP_TEXT, MIN, setupClose } from "./account-close.harness.js";
@@ -416,5 +416,31 @@ describe("K-2027 退会の口：取り消す", () => {
     expect((await w.json(s)).code).toBe("E-WS-040");
     expect((await closureOf(await read()))["status"]).toBe("overdue");
     expect((await w.events())[0]!["status_id"]).toBe("erasing");
+  });
+
+  it("K2027-API-021 取り消せる日数は設定の値：設定 grace_days を 10 にして申し込むと、消す日は始めた時刻のちょうど 10 日後・days_left 10・grace_days 10・行の grace_days 列が 10。その後に設定を 45 にしても、進んでいる手続きの消す日と grace_days は変わらない（10 のまま）。10 日と 1 秒で取り消すと 409 E-WS-041。手続きの無い別の会社が読むと grace_days 45", async () => {
+    await w.reset();
+    await w.setting("grace_days", 10);
+    const r = await start();
+    expect(r.status).toBe(200);
+    const c = await closureOf(r);
+    expect(new Date(String(c["erase_at"])).getTime() - new Date(String(c["requested_at"])).getTime()).toBe(10 * DAY);
+    expect(c["days_left"]).toBe(10);
+    expect(c["grace_days"]).toBe(10);
+    expect((await w.events())[0]!["grace_days"]).toBe(10);
+
+    await w.setting("grace_days", 45);
+    const again = await closureOf(await read(w.admin2));
+    expect(again["erase_at"]).toBe(c["erase_at"]);
+    expect(again["grace_days"]).toBe(10);
+    expect(again["days_left"]).toBe(10);
+    expect((await closureOf(await read(w.outsider)))["grace_days"]).toBe(45);
+
+    await w.backdate("10 days 1 second");
+    const late = await cancel(w.admin2);
+    expect(late.status).toBe(409);
+    expect((await w.json(late)).code).toBe("E-WS-041");
+    expect((await closureOf(await read(w.admin2)))["status"]).toBe("overdue");
+    await w.reset();
   });
 });

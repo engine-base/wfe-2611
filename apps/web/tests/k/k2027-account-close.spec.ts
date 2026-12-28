@@ -1,10 +1,12 @@
 // K-2027「退会する /settings/close」の画面の試験（実 Chrome・実装より先に積む）。行 ID（K2027-UI-…）は 11_tickets/K-2027.md の表と 1 対 1。
 //   正の絵：下絵 apps/web/features/V2/account-close/（/dev/mock/v2/v2-account-close）の 5 つの状態（確かめる・名前を入れる前・名前が合った・退会した・見る権限が無い）。
 //   ログイン・外枠・本人確認の取り直しは本物。退会の 3 つの口（GET・POST・DELETE /api/v1/workspace/closure）だけを網の手前で差し替える。
-//   手続き中・30 日を過ぎた・前からの消す手続き中 の 3 つの形は下絵に無い（チケットの「書き手の決め」の字。決める人への問い）。
+//   手続き中・取り消せる日数を過ぎた・前からの消す手続き中 の 3 つの形は下絵に無い（チケットの「書き手の決め」の字。決める人への問い）。
+//   取り消せる日数は設定の値（口の答え grace_days・erase_at）。画面の字に日数を埋めない。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { signupViaApi } from "../_lib/api";
+import { expectDisabled } from "../_lib/hydrated";
 import { openAt, overflowX, passStepUp, stepDlg } from "./f10-kit";
 
 const PATH = "/settings/close";
@@ -14,11 +16,11 @@ const WIDTHS = [320, 375, 768, 1024, 1440];
 const TEXT_CHECK = "退会すると、このワークスペースのデータは削除されます。削除したデータは元に戻せません。";
 const TEXT_DONE = `${WS} を退会しました。このワークスペースのデータは削除されます。`;
 const TEXT_PENDING = `${WS} は 01/26 に削除されます。それまでは取り消せます。`;
-const TEXT_OVERDUE = "取り消せる 30 日を過ぎました。まもなく削除されます。";
+const TEXT_OVERDUE = "取り消せる期間を過ぎました。まもなく削除されます。";
 const TEXT_LEGACY = "ワークスペースを消す手続き中です。取り消すには 設定 を開いてください。";
 const TEXT_CANCELLED = "退会の手続きを取り消しました";
 const MSG_NAME = "名前が合っていません。ワークスペースの名前をそのまま打ってください";
-const MSG_LATE = "取り消せる 30 日を過ぎました";
+const MSG_LATE = "取り消せる期間を過ぎました";
 
 type Closure = Record<string, unknown>;
 const NONE: Closure = { status: "none", requested_at: null, erase_at: null, days_left: null, grace_days: 30, requested_by: null };
@@ -133,9 +135,9 @@ test("K2027-UI-001 手続きの無い会社で開く：題「退会する」・�
   await expect(next(page)).toBeEnabled();
   await expect(page.getByRole("link", { name: "やめる", exact: true })).toHaveAttribute("href", "/members");
   await expect(dlg(page)).toHaveCount(0);
-  expect(s.gets).toBe(1);
-  expect(s.posts.length).toBe(0);
-  expect(s.deletes).toBe(0);
+  await expect.poll(() => s.gets).toBe(1);
+  await expect.poll(() => s.posts.length).toBe(0);
+  await expect.poll(() => s.deletes).toBe(0);
 });
 
 for (const width of WIDTHS) {
@@ -159,16 +161,16 @@ test("K2027-UI-003 名前を入れる小窓：題「退会する」・「ENGINE 
   await expect(dlg(page).getByText(`${WS} を退会する`, { exact: true })).toBeVisible();
   await expect(dlg(page).getByText("退会すると、このワークスペースのデータは削除されます。", { exact: true })).toBeVisible();
   await expect(dlg(page).getByText("名前が合うと押せる", { exact: true })).toBeVisible();
-  await expect(go(page)).toBeDisabled();
+  await expectDisabled(go(page));
   await expect(meter(page)).toHaveText(/2 \/ 3/);
   for (const bad of ["ENGINE", "ＥＮＧＩＮＥ　ＢＡＳＥ", `${WS} `, "engine base"]) {
     await field(page).fill(bad);
-    await expect(go(page), bad).toBeDisabled();
+    await expectDisabled(go(page));
   }
   await field(page).fill(WS);
   await expect(dlg(page).getByText("名前が合いました", { exact: true })).toBeVisible();
   await expect(go(page)).toBeEnabled();
-  expect(s.posts.length).toBe(0);
+  await expect.poll(() => s.posts.length).toBe(0);
 });
 
 test("K2027-UI-004 小窓をやめる：［やめる］でも Esc でも小窓が閉じて 1 段目（進み 1 / 3）に戻る。開き直すと欄は空で［退会する］は押せない。申し込む口は 0 回", async ({
@@ -181,13 +183,13 @@ test("K2027-UI-004 小窓をやめる：［やめる］でも Esc でも小窓�
   await expect(meter(page)).toHaveText(/1 \/ 3/);
   await next(page).click();
   await expect(field(page)).toHaveValue("");
-  await expect(go(page)).toBeDisabled();
+  await expectDisabled(go(page));
   await field(page).fill(WS);
   await page.keyboard.press("Escape");
   await expect(dlg(page)).toHaveCount(0);
   await next(page).click();
   await expect(field(page)).toHaveValue("");
-  expect(s.posts.length).toBe(0);
+  await expect.poll(() => s.posts.length).toBe(0);
 });
 
 test("K2027-UI-005 退会する：申し込む口を 1 回・体は { confirm_name: 打った名前 } だけ。200 の後に小窓が閉じ、区画「退会しました」・進み 3 / 3・「ENGINE BASE を退会しました。このワークスペースのデータは削除されます。」。［退会の手続きへ進む］も［やめる］も無い。読み直さない", async ({
@@ -202,8 +204,8 @@ test("K2027-UI-005 退会する：申し込む口を 1 回・体は { confirm_na
   await expect(page.getByText(TEXT_DONE, { exact: true })).toBeVisible();
   await expect(next(page)).toHaveCount(0);
   await expect(page.getByRole("link", { name: "やめる", exact: true })).toHaveCount(0);
-  expect(s.posts).toEqual([{ confirm_name: WS }]);
-  expect(s.gets).toBe(1);
+  await expect.poll(() => s.posts).toEqual([{ confirm_name: WS }]);
+  await expect.poll(() => s.gets).toBe(1);
 });
 
 test("K2027-UI-006 本人確認の取り直し：口が 403 STEP_UP_REQUIRED なら「本人か確かめます」の小窓。通ると同じ体で 1 回だけ送り直して「退会しました」（申し込む口は計 2 回）", async ({
@@ -214,7 +216,7 @@ test("K2027-UI-006 本人確認の取り直し：口が 403 STEP_UP_REQUIRED な
   await go(page).click();
   await passStepUp(page);
   await expect(section(page, "退会しました")).toBeVisible();
-  expect(s.posts).toEqual([{ confirm_name: WS }, { confirm_name: WS }]);
+  await expect.poll(() => s.posts).toEqual([{ confirm_name: WS }, { confirm_name: WS }]);
 });
 
 test("K2027-UI-007 取り直しをやめる：本人確認の小窓の［やめる］で名前の小窓に戻り、打った字は残る・退会していない（進み 2 / 3）。もう一度［退会する］を押すと口を呼ばずに本人確認の小窓から", async ({
@@ -230,7 +232,7 @@ test("K2027-UI-007 取り直しをやめる：本人確認の小窓の［やめ�
   await expect(meter(page)).toHaveText(/2 \/ 3/);
   await go(page).click();
   await expect(stepDlg(page)).toBeVisible();
-  expect(s.posts.length).toBe(1);
+  await expect.poll(() => s.posts.length).toBe(1);
 });
 
 test("K2027-UI-008 二度押し・答えを待つ間：答えが 1.5 秒遅い時、［退会する］は処理中（aria-busy）で押せず、欄は直せず、続けて押しても申し込む口は 1 回。答えの後に「退会しました」", async ({
@@ -240,10 +242,10 @@ test("K2027-UI-008 二度押し・答えを待つ間：答えが 1.5 秒遅い�
   await typeName(page);
   await go(page).dblclick();
   await expect(go(page)).toHaveAttribute("aria-busy", "true");
-  await expect(go(page)).toBeDisabled();
-  await expect(field(page)).not.toBeEditable();
+  await expectDisabled(go(page));
+  await expect(field(page)).toHaveAttribute("readonly", "");
   await expect(section(page, "退会しました")).toBeVisible();
-  expect(s.posts.length).toBe(1);
+  await expect.poll(() => s.posts.length).toBe(1);
 });
 
 test("K2027-UI-009 口が名前を断る（409 E-WS-030）：小窓は開いたまま・欄の下に口の文「名前が合っていません。…」・退会していない。字を直すと文が消える", async ({
@@ -266,7 +268,7 @@ test("K2027-UI-010 ほかの人が先に申し込んでいた（409 E-WS-040）�
   await go(page).click();
   await expect(section(page, "退会の手続き中")).toBeVisible();
   await expect(dlg(page)).toHaveCount(0);
-  expect(s.gets).toBe(2);
+  await expect.poll(() => s.gets).toBe(2);
 });
 
 test("K2027-UI-011 口が落ちた（503 E-PAGE-003）・網が切れた：小窓の中に赤い知らせ（role alert）・打った字は残る・退会していない。もう一度押すと送り直せて「退会しました」", async ({
@@ -285,7 +287,7 @@ test("K2027-UI-011 口が落ちた（503 E-PAGE-003）・網が切れた：小�
   }
   await go(page).click();
   await expect(section(page, "退会しました")).toBeVisible();
-  expect(s.posts.length).toBe(3);
+  await expect.poll(() => s.posts.length).toBe(3);
 });
 
 test("K2027-UI-012 押した時には権限が外れていた（申し込む口が 403 FORBIDDEN）：小窓が閉じ「この画面を見る権限がありません」の形になる・［退会の手続きへ進む］は無い", async ({
@@ -311,7 +313,7 @@ test("K2027-UI-013 読めない：読む口が 403 なら題と「この画面�
   await expect(page.locator('.k-state[data-state="error"]')).toBeVisible();
   await page.getByRole("button", { name: "もう一度読む", exact: true }).click();
   await expect(next(page)).toBeVisible();
-  expect(s.gets).toBe(2);
+  await expect.poll(() => s.gets).toBe(2);
 });
 
 test("K2027-UI-014 手続き中の会社で開く：区画「退会の手続き中」・進み 2 / 3・「ENGINE BASE は 01/26 に削除されます。それまでは取り消せます。」（消す日は日本時間）・「高本 聖斗 が 12/27 10:30 に始めました」・［本人確認して取り消す］。［退会の手続きへ進む］は無い", async ({
@@ -338,11 +340,11 @@ test("K2027-UI-015 取り消す：取り消す口を 1 回。403 STEP_UP_REQUIRE
   await expect(next(page)).toBeVisible();
   await expect(page.getByText(TEXT_CANCELLED, { exact: true })).toBeVisible();
   await expect(section(page, "退会の手続き")).toBeVisible();
-  expect(s.deletes).toBe(2);
-  expect(s.gets).toBe(2);
+  await expect.poll(() => s.deletes).toBe(2);
+  await expect.poll(() => s.gets).toBe(2);
 });
 
-test("K2027-UI-016 取り消せなかった：409 E-WS-041 なら口の文「取り消せる 30 日を過ぎました」を出して読み直す（30 日を過ぎた形になり取り消すボタンが無い）。503 なら赤い知らせを出し、手続き中の形のまま・もう一度押せる", async ({
+test("K2027-UI-016 取り消せなかった：409 E-WS-041 なら口の文「取り消せる期間を過ぎました」を出して読み直す（取り消せる期間を過ぎた形になり取り消すボタンが無い）。503 なら赤い知らせを出し、手続き中の形のまま・もう一度押せる", async ({
   page,
 }) => {
   await open(page, { get: [ok(answer(PENDING)), ok(answer(OVERDUE))], del: [refuse(409, "E-WS-041", MSG_LATE)] });
@@ -356,10 +358,10 @@ test("K2027-UI-016 取り消せなかった：409 E-WS-041 なら口の文「取
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(section(page, "退会の手続き中")).toBeVisible();
   await expect(undo(page)).toBeEnabled();
-  expect(s.deletes).toBe(1);
+  await expect.poll(() => s.deletes).toBe(1);
 });
 
-test("K2027-UI-017 30 日を過ぎた会社で開く：「取り消せる 30 日を過ぎました。まもなく削除されます。」・［本人確認して取り消す］も［退会の手続きへ進む］も無い", async ({
+test("K2027-UI-017 取り消せる日数を過ぎた会社で開く：「取り消せる期間を過ぎました。まもなく削除されます。」・［本人確認して取り消す］も［退会の手続きへ進む］も無い", async ({
   page,
 }) => {
   await open(page, { get: [ok(answer(OVERDUE))] });
@@ -388,7 +390,7 @@ test("K2027-UI-019 打ちかけで再読み込み：小窓は閉じて 1 段目�
   await expect(dlg(page)).toHaveCount(0);
   await next(page).click();
   await expect(field(page)).toHaveValue("");
-  expect(s.posts.length).toBe(0);
+  await expect.poll(() => s.posts.length).toBe(0);
 });
 
 test("K2027-UI-020 キーボードだけで：［退会の手続きへ進む］に焦点を当てて Enter で小窓が開き、焦点は名前の欄に入る。名前を打ち、［退会する］に焦点を当てて Enter で申し込む（口 1 回）", async ({
@@ -402,5 +404,5 @@ test("K2027-UI-020 キーボードだけで：［退会の手続きへ進む］�
   await go(page).focus();
   await page.keyboard.press("Enter");
   await expect(section(page, "退会しました")).toBeVisible();
-  expect(s.posts.length).toBe(1);
+  await expect.poll(() => s.posts.length).toBe(1);
 });

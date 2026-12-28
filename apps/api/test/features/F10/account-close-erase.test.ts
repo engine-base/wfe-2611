@@ -1,9 +1,9 @@
-// K-2027「退会する：30 日後に消す仕事」の試験（本物の DB・土台 account-close.harness.ts）。行 ID（K2027-JOB-…）は 11_tickets/K-2027.md の表と 1 対 1。
+// K-2027「退会する：取り消せる日数（設定の値・最初は 30 日）を過ぎた後に消す仕事」の試験（本物の DB・土台 account-close.harness.ts）。行 ID（K2027-JOB-…）は 11_tickets/K-2027.md の表と 1 対 1。
 //   仕事の入口：apps/api/src/features/F10/account-close/erase-job.ts の
 //     runDueClosures(d: { appPool, objects, secrets }, o?: { limit?: number }): Promise<{ event_id, tenant_id, result: "erased" | "failed", step?: "objects" | "secrets" | "db" }[]>
 //   手順（1 社ずつ）：取りかかる（account_events pending → erasing）→ 置き場の実体を消す（objects.delete）→ 預かり先を消す（secrets.revoke）
 //     → DB の 1 取引（app.account_close_erase：残す表のほかを消す・消した証明 erasure_certificates・行を erased・記録 workspace.closure_erased）。
-//   途中で落ちた会社は erasing のまま残り、15 分たったら次の回がやり直す。置き場と預かり先は偽（呼ばれた ref を数える）。
+//   途中で落ちた会社は erasing のまま残り、設定 retry_minutes（最初は 15 分）たったら次の回がやり直す。1 回に消す会社の数は設定 batch_limit（最初は 5）。置き場と預かり先は偽（呼ばれた ref を数える）。
 //   仕事を時間で起こす台（毎日 1 回など）はこのチケットに無い（決める人への問い）。ここは入口の関数を直に呼ぶ。
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
 import { describe, expect, it } from "vitest";
@@ -351,5 +351,35 @@ describe("K-2027 30 日後に消す仕事", () => {
     expect((await w.hit("GET", x.boss)).status).toBe(403);
     expect((await w.hit("POST", x.boss, { body: { confirm_name: "退会したワークスペース" } })).status).toBe(403);
     expect((await run(fakes())).some((o) => o.tenant_id === x.c.tenantId)).toBe(false);
+  });
+
+  it("K2027-JOB-012 やり直すまでの分と 1 回に消す数は設定の値：設定 retry_minutes を 2 にすると、取りかかって 3 分たった会社を次の回がやり直す（1 分ではやり直さない）。設定 batch_limit を 1 にして上限を渡さずに流すと、消す日を過ぎた 2 社のうち古い 1 社だけ erased・次の回でもう 1 社", async () => {
+    await run(fakes(), 50);
+    await w.setting("retry_minutes", 2);
+    const x = await dueCompany("株式会社設定012");
+    const fk = fakes();
+    fk.failObject = true;
+    expect((await run(fk)).filter((o) => o.tenant_id === x.c.tenantId)).toMatchObject([{ result: "failed", step: "objects" }]);
+    fk.failObject = false;
+    const taken = (ago: string) =>
+      w.f.admin.query(
+        `update account_events set updated_at = now() - interval '${ago}' where tenant_id = $1 and kind_id = 'close'`,
+        [x.c.tenantId],
+      );
+    await taken("1 minute");
+    expect((await run(fk)).filter((o) => o.tenant_id === x.c.tenantId)).toEqual([]);
+    await taken("3 minutes");
+    expect((await run(fk)).filter((o) => o.tenant_id === x.c.tenantId).map((o) => o.result)).toEqual(["erased"]);
+
+    await w.setting("batch_limit", 1);
+    const a = await dueCompany("株式会社設定012a", "33 days");
+    const b = await dueCompany("株式会社設定012b", "32 days");
+    const first = await run(fakes());
+    expect(first.map((o) => o.tenant_id)).toEqual([a.c.tenantId]);
+    expect(await statusOf(b.c.tenantId)).toBe("pending");
+    const second = await run(fakes());
+    expect(second.map((o) => o.tenant_id)).toEqual([b.c.tenantId]);
+    await w.setting("retry_minutes", 15);
+    await w.setting("batch_limit", 5);
   });
 });

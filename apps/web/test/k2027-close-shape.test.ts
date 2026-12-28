@@ -36,7 +36,7 @@ const answer = (closure: ClosureAnswer["closure"], legacy = false): ClosureAnswe
 });
 
 describe("K-2027 退会の画面の形", () => {
-  it("K2027-UT-001 段：手続き無しは check・手続き中は pending・30 日を過ぎたは overdue。前からの消す手続き中（legacy_deletion 真・status none）は legacy。両方が立っていたら退会の手続き（pending）を先に出す", () => {
+  it("K2027-UT-001 段：手続き無しは check・手続き中は pending・取り消せる日数を過ぎたは overdue。前からの消す手続き中（legacy_deletion 真・status none）は legacy。両方が立っていたら退会の手続き（pending）を先に出す", () => {
     expect(stageOf(answer(NONE))).toBe("check");
     expect(stageOf(answer(PENDING))).toBe("pending");
     expect(stageOf(answer({ ...PENDING, status: "overdue", days_left: 0 }))).toBe("overdue");
