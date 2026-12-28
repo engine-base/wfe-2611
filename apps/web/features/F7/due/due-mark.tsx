@@ -1,7 +1,8 @@
 // 期限・詰まりの印と、手で「詰まっています」と上げるボタン（F7・段 8 片付ける・D-151.1）。値を受け取って描くだけ（口は呼ばない）。
 //   late＝期限切れの炎：一覧（list-table.tsx）と同じ線・同じ読み上げ「期限切れ」。詳細の頭・カレンダー・ガントにも同じ印を足す（案）。
-//   soon＝期限間近・stuck＝詰まり：何日前から・何日続いたらかは会社が決める（F9・まだ無い）。段 8 は固定の既定（仮：期限間近 3 日前・保留 7 日・返事 3 日）で
-//   印だけ出し、グレーで押せない形（pending・title に「準備中」・D-145.9）。字と色は状態の色の「待ち」（期限間近）と「止まった・失敗」（詰まり）（案）
+//   soon＝期限間近：期限まで 2 日以内（今日を含む・日本時間）で、終わっていない物に出す普通の印（K-1956。押す物ではないので押せない形にしない）。
+//   stuck＝詰まり：何日続いたらかは会社が決める（F9・まだ無い）。印だけ出し、グレーで押せない形（pending・title に「準備中」・D-145.9）。
+//   字と色は状態の色の「待ち」（期限間近）と「止まった・失敗」（詰まり）
 import { Clock, Flame, OctagonAlert } from "lucide-react";
 import { Button } from "@/components/k";
 
@@ -17,10 +18,10 @@ export function LateMark({ label }: { label?: string | undefined }) {
   );
 }
 
-/** 期限間近（案）：「あと 2 日」。押せない形（機能がまだ） */
+/** 期限間近：「あと 2 日」「今日まで」 */
 function SoonMark({ label }: { label: string }) {
   return (
-    <span className="k-f7-due-mark" data-kind="soon" data-pending aria-disabled="true" title="期限間近（準備中）">
+    <span className="k-f7-due-mark" data-kind="soon" title="期限間近">
       <Clock aria-hidden="true" />
       {label}
     </span>

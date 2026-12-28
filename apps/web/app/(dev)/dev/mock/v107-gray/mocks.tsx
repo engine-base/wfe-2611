@@ -24,4 +24,5 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-ai-link-no-pc", screen: "bridge-setup", label: "AI との連携：PC をつないでいない（「Claude と連携する」は押せない形・下に理由。「ChatGPT と連携する」は PC が無くても押せる）", ticket: "K-1948" },
   { id: "v107-ai-link-unlink", screen: "bridge-setup", label: "AI との連携：本番の頁の形（連携済みの ChatGPT の行に「連携を外す」・Claude の行には出さない）", ticket: "K-1953" },
   { id: "v107-run-log-filter", screen: "tickets", label: "実行の記録の小窓：絞り込みの札「すべて 4・通った・落ちた」が押せる（押すと並びをその場で絞る・口は呼ばない）", ticket: "K-1955" },
+  { id: "v107-due-soon", screen: "tickets", label: "一覧の期限のセルの印：期限間近（今日まで・あと 1 日・あと 2 日）は普通の印で出る。3 日より先・終わった物・期限切れ（炎）には出ない", ticket: "K-1956" },
 ];
