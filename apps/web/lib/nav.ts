@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:f57ef8494b69b1d3
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:97ad1f8d141ba539
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -409,24 +409,6 @@ export const NAV: NavData = {
       {
         "label": "ひな形",
         "desc": "種別・状態・追加項目の版を出す"
-      }
-    ],
-    "ops-plans": [
-      {
-        "label": "いまのプラン",
-        "desc": "版と中身"
-      },
-      {
-        "label": "変える案",
-        "desc": "別の人が決める"
-      },
-      {
-        "label": "記録",
-        "desc": "値段と可否の変え"
-      },
-      {
-        "label": "Claude から使う",
-        "desc": "プランごとの可否"
       }
     ]
   },

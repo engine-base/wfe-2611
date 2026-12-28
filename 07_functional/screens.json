@@ -47824,12 +47824,7 @@
    },
    "h1_text": "運営：プラン",
    "kpi_labels": [],
-   "section_h2_texts": [
-    "いまのプラン",
-    "変える案",
-    "記録",
-    "Claude から使う"
-   ],
+   "section_h2_texts": [],
    "checklist": [],
    "release": "v1",
    "has_shell": true,
@@ -47838,6 +47833,8 @@
    "decided_at": "2026-12-11",
    "source": [
     "D-200.2",
+    "D-200.1",
+    "D-200.3",
     "D-128.72",
     "D-192.18"
    ]
