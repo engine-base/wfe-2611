@@ -34,7 +34,7 @@ import { PAGE_ERROR } from "@/components/k/error-of";
 import { call, type CallErr } from "@/lib/api/call";
 import { requestLeave } from "@/lib/leave-guard-state";
 import { DocEditor } from "@/features/F4/doc/editor";
-import { ItemsTable, personOptions } from "@/features/F4/items/items-table";
+import { ItemsTable, personOptions, priorityStateOf } from "@/features/F4/items/items-table";
 import { toLinksPayload } from "@/features/F4/links/create-links-model";
 import {
   checkFields,
@@ -44,7 +44,6 @@ import {
   type FieldValue,
   type PriorityChoice,
 } from "@/features/F4/items/field-values";
-import { priorityStateOf } from "@/features/F4/items/items-table";
 import { useTicketFields, useTicketKinds } from "@/features/F4/items/use-ticket-fields";
 import { useTicketPriorities } from "@/features/F9/settings/use-priorities";
 import { SpecsItem } from "@/features/F4/specs/specs-item";
@@ -90,6 +89,7 @@ import {
   type DraftList,
   type OpenResult,
 } from "./draft";
+import { BASE_DRAFT, draftKey } from "./draft-shape";
 import { DraftsButton } from "./drafts-button";
 import { NotifyPicker } from "./notify-picker";
 import { CreateTalkFrame, type ApplyProposal } from "@/features/F5/room/create-talk-aside";
@@ -129,10 +129,6 @@ export interface CreateSeed {
 /** 誤りの欄にキーボードの場所を移す順（画面の上から：題名 → 属性の並びの行の順・K-1460） */
 const FOCUS_ORDER = ["title", "assignee_member_id", "priority_reason", "kind_id", "due_on", "start_on", "scope_id"];
 const SPECS_HEAD_ID = "k-create-specs-head";
-const BASE: DraftBody = { priority: "mid", notify_member_ids: [], fields: {}, specs: [] };
-/** 書きかけかを比べる鍵：空の字・null は無いのと同じ（書いて空に戻したら書きかけでない・K1471-UI-004） */
-const draftKey = (v: DraftBody): string =>
-  JSON.stringify(v, (_k, x: unknown) => (x === "" || x === null ? undefined : x));
 
 interface CreateTicketProps {
   choices: Choices;
@@ -148,7 +144,7 @@ type Opened = { kind: "loading" } | { kind: "ready"; missing: boolean } | { kind
 export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: CreateTicketProps) {
   /** 下書きから開く id（道の ?draft=）。無ければ空から */
   const draftParam = useSearchParams().get("draft");
-  const [d, setD] = useState<DraftBody>(BASE);
+  const [d, setD] = useState<DraftBody>(BASE_DRAFT);
   const [opened, setOpened] = useState<Opened>(draftParam ? { kind: "loading" } : { kind: "ready", missing: false });
   /** 開いたとき（読み終えた後）の中身。今の中身と違えば書きかけ（閉じるで残す・K-1471 が離れるときの確かめに使う） */
   const [base, setBase] = useState<DraftBody | null>(null);
@@ -221,7 +217,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
     (got: DraftBody | null) => {
       const task = choices.kinds.find((k) => k.name === "タスク") ?? choices.kinds[0];
       const merged: DraftBody = {
-        ...BASE,
+        ...BASE_DRAFT,
         kind_id: task?.id ?? null,
         scope_id: seedScopeOf(choices.scopes, seed?.scope),
         ...(got ?? {}),

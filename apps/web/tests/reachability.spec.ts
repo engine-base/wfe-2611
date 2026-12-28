@@ -50,14 +50,14 @@ test("USH-00-013 入っている人（PC 未接続）が / を開くと 自分�
   // /setup/bridge の見出しは K-220 から「PC と使った量」。PC が無いときは K-230 のつなぐ小窓の題「PC をつなぐ」が読み上げの h1
   await expect(page.getByRole("heading", { level: 1, name: /^(PC と使った量|PC をつなぐ)$/ })).toBeVisible();
 });
-test("USH-00-014 入っている人（PC 接続済み）が / を開くと 今日 へ送られる", async ({ page }) => {
+test("USH-00-014 入っている人（PC 接続済み）が / を開くと チケット へ送られる", async ({ page }) => {
   const u = await signupViaApi();
   await loginAs(page, u.token);
   await bridgeRow(u);
-  await setupDone(u); // 今日 が行き先になるのは はじめの設定を通し終わった人（D-089）
+  await setupDone(u); // チケット が行き先になるのは はじめの設定を通し終わった人（D-089）
   await page.goto("/");
-  // 「今日」はタスクにまとめた（D-200.14・K-2017）：入口は /today へ送り、/today は /tasks?from=today へ送る。着いた先まで見る
-  await expectArrived(page, /\/tasks\?from=today$/, { timeout: 20_000 });
+  // 入口の行き先は flow.json のとおりチケット（D-125.145）。前の道 /today は通らない（通ると、開くたびに「まとめました」の知らせが出る・K-2017）
+  await expectArrived(page, /\/tickets$/, { timeout: 20_000 });
   const again = await page.reload(); // 行き先は本当に開く（404 の中身でない）。状態は 200 で見る（描画待ちに頼らない）
   expect(again?.status()).toBe(200);
 });

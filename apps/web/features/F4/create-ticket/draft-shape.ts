@@ -76,3 +76,9 @@ export function readDraftBody(raw: unknown): DraftBody {
   if (links && links.length > 0) out["links"] = links;
   return out as DraftBody;
 }
+
+/** 空から始める下書きの中身 */
+export const BASE_DRAFT: DraftBody = { priority: "mid", notify_member_ids: [], fields: {}, specs: [] };
+/** 書きかけかを比べる鍵：空の字・null は無いのと同じ（書いて空に戻したら書きかけでない・K1471-UI-004） */
+export const draftKey = (v: DraftBody): string =>
+  JSON.stringify(v, (_k, x: unknown) => (x === "" || x === null ? undefined : x));
