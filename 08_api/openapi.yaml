@@ -6515,19 +6515,26 @@ components:
           nullable: true
         card_state: &id596
           type: string
+          nullable: true
         card_tried_at: &id597
           type: string
           format: date-time
+          nullable: true
         card_started_at: &id598
           type: string
           format: date-time
+          nullable: true
         card_failed_at: &id599
           type: string
           format: date-time
+          nullable: true
         card_grace_until: &id600
           type: string
+          format: date
+          nullable: true
         stripe_invoice_ref: &id601
           type: string
+          nullable: true
         hosted_url: &id602
           type: string
         id:
@@ -6663,6 +6670,7 @@ components:
           nullable: true
         stripe_payment_ref: &id614
           type: string
+          nullable: true
         payer_name: &id615
           type: string
           nullable: true
@@ -7516,6 +7524,7 @@ components:
           nullable: true
         stripe_method_ref: &id694
           type: string
+          nullable: true
         brand: &id695
           type: string
           nullable: true

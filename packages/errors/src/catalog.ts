@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。613 件
+// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。620 件
 export interface CatalogEntry {
   id: string;
   cls: string;
@@ -319,7 +319,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
   "E-DEP-001": {
     "id": "E-DEP-001",
     "cls": "dependency",
-    "message": "行き先のないタスクが 3 件あります。目標を選ぶまで赤で残ります",
+    "message": "目標が決まっていないチケットが 3 件あります。目標を選ぶまで残ります",
     "action": "目標を選ぶ／自主目標にする／やめる",
     "undo": false,
     "severity": "medium",
@@ -331,7 +331,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "DB"
     ],
     "where": {
-      "screen": "tasks",
+      "screen": "tickets",
       "state": "o"
     }
   },
@@ -804,8 +804,8 @@ export const CATALOG: Record<string, CatalogEntry> = {
   "E-LIM-004": {
     "id": "E-LIM-004",
     "cls": "limit",
-    "message": "今月の AI の実行量が上限に達しました。来月まで待つか、プランを変えると続けられます",
-    "action": "プランを見る／来月まで待つ",
+    "message": "今月の会社の AI の枠を使い切ったので止まりました。使う AI を選び直すと、続けられます",
+    "action": "使う AI を選ぶ画面を開く",
     "undo": false,
     "severity": "high",
     "support_code": "E-LIM-004",
@@ -1611,8 +1611,8 @@ export const CATALOG: Record<string, CatalogEntry> = {
   "E-PAY-001": {
     "id": "E-PAY-001",
     "cls": "payment",
-    "message": "カードが拒否されました。別のカードを使うか、カード会社に確認してください。請求書払いに切り替えることもできます",
-    "action": "別のカードで登録する／請求書払いにする",
+    "message": "カードが使えませんでした。別のカードを使うか、カード会社に確認してください。請求書払いに切り替えることもできます",
+    "action": "別のカードを入れる／請求書払いにする",
     "undo": false,
     "severity": "medium",
     "support_code": "PAY-001",
@@ -1630,8 +1630,8 @@ export const CATALOG: Record<string, CatalogEntry> = {
   "E-PAY-002": {
     "id": "E-PAY-002",
     "cls": "payment",
-    "message": "カードの本人確認が終わっていません。Stripe の画面でもう一度、カード会社の確認を済ませてください",
-    "action": "Stripe の画面に戻る",
+    "message": "カードの本人確認が終わっていません。もう一度登録して、カード会社の確認を済ませてください",
+    "action": "もう一度登録する",
     "undo": false,
     "severity": "medium",
     "support_code": "PAY-002",
@@ -1649,8 +1649,8 @@ export const CATALOG: Record<string, CatalogEntry> = {
   "E-PAY-003": {
     "id": "E-PAY-003",
     "cls": "payment",
-    "message": "今月の引き落としができませんでした。9/23 までに支払い方法を直してください。過ぎると休止になり、AI社員が止まります",
-    "action": "支払い方法を直す（Stripe の画面）",
+    "message": "カードの引き落としができませんでした。別のカードにするか、請求書払いに変えてください",
+    "action": "支払い方法を変える",
     "undo": false,
     "severity": "high",
     "support_code": "PAY-003",
@@ -1689,7 +1689,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
     "id": "E-PAY-005",
     "cls": "payment",
     "message": "決済事業者からの通知の署名が合いませんでした。通知は処理していません。運営が鍵を確かめます",
-    "action": "運営に連絡（自動で記録済み）",
+    "action": "運営が受け口の鍵を確かめる",
     "undo": false,
     "severity": "high",
     "support_code": "PAY-005",
@@ -1706,9 +1706,9 @@ export const CATALOG: Record<string, CatalogEntry> = {
   },
   "E-PAY-006": {
     "id": "E-PAY-006",
-    "cls": "payment",
-    "message": "カードの変更画面（Stripe）が今開けません。しばらくしてからもう一度お試しください。請求は止まりません",
-    "action": "もう一度開く",
+    "cls": "external",
+    "message": "カードの手続きが今できません。しばらくしてからもう一度お試しください",
+    "action": "もう一度試す",
     "undo": false,
     "severity": "low",
     "support_code": "PAY-006",
@@ -1718,8 +1718,8 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "billing",
-      "state": "n",
+      "screen": "billing-setup",
+      "state": "x",
       "choke_point": "C7"
     }
   },
@@ -1765,8 +1765,8 @@ export const CATALOG: Record<string, CatalogEntry> = {
   "E-LLM-003": {
     "id": "E-LLM-003",
     "cls": "limit",
-    "message": "運営マネージドが今月の上限（100 万）に届きました。超えた分は従量で同じ請求書に乗ります。止めるなら経路を Bridge に戻してください",
-    "action": "従量で続ける／Bridge に戻す",
+    "message": "今月の会社の AI の枠を使い切って止まったので、使う AI をここで選び直してください",
+    "action": "Bridge に戻す",
     "undo": false,
     "severity": "medium",
     "support_code": "LLM-003",
@@ -1822,7 +1822,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
   "E-APP-002": {
     "id": "E-APP-002",
     "cls": "connectivity",
-    "message": "インターネットにつながっていません。最後に見た「今日」「タスク」「承認待ち」は読めます。書くのはつながってから",
+    "message": "インターネットにつながっていません。最後に見たチケットと承認待ちは読めます。書くのはつながってから",
     "action": "つながったら自動で続く",
     "undo": false,
     "severity": "low",
@@ -1983,8 +1983,8 @@ export const CATALOG: Record<string, CatalogEntry> = {
   "E-LIM-010": {
     "id": "E-LIM-010",
     "cls": "limit",
-    "message": "サブスクの 5 時間の枠に達しました。18:40 に戻ります。それまで自分のAI は動けません。ここで書いたことは送れます（戻ったら順に）",
-    "action": "使用量を見る／戻ってからそのまま書く",
+    "message": "Claude の 5 時間の枠を使い切ったので止まりました。18:40 に戻ります",
+    "action": "使用量を見る／戻ってからもう一度送る",
     "undo": false,
     "severity": "medium",
     "support_code": "E-LIM-010",
@@ -2294,7 +2294,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
     "id": "E-AUTH-014",
     "cls": "auth",
     "message": "コードを 5 回違えたので 15 分止めました。15 分たってから、もう一度入ってください",
-    "action": "15 分待つ。端末をなくしたなら『端末をなくした』から管理者に頼む",
+    "action": "15 分待つ。リカバリーコードも無いなら『リカバリーコードも無い』から運営に問い合わせる",
     "undo": false,
     "severity": "medium",
     "support_code": "E-AUTH-014",
@@ -9719,7 +9719,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-TASK-002": {
@@ -9736,7 +9736,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-TASK-003": {
@@ -9753,7 +9753,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-TASK-004": {
@@ -9770,7 +9770,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-TASK-011": {
@@ -9787,7 +9787,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-TASK-012": {
@@ -9804,7 +9804,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-TASK-013": {
@@ -9821,7 +9821,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-TASK-014": {
@@ -9838,7 +9838,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-TASK-020": {
@@ -9854,7 +9854,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-TASK-030": {
@@ -9871,7 +9871,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-TASK-040": {
@@ -9888,7 +9888,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
       "API"
     ],
     "where": {
-      "screen": "tasks"
+      "screen": "tickets"
     }
   },
   "E-LDG-001": {
@@ -10951,6 +10951,131 @@ export const CATALOG: Record<string, CatalogEntry> = {
     "where": {
       "screen": "knowledge",
       "state": "default"
+    }
+  },
+  "E-PAY-007": {
+    "id": "E-PAY-007",
+    "cls": "conflict",
+    "message": "カード払いは準備中です。請求書払いを選んでください",
+    "action": "請求書払いにする",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-PAY-007",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "billing-setup"
+    }
+  },
+  "E-PAY-008": {
+    "id": "E-PAY-008",
+    "cls": "conflict",
+    "message": "カードの引き落としが進んでいるので、いまは変えられません。終わってからもう一度お試しください",
+    "action": "少し待ってからもう一度試す",
+    "undo": false,
+    "severity": "medium",
+    "support_code": "E-PAY-008",
+    "must_not": true,
+    "layers": [
+      "UI",
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "billing-setup"
+    }
+  },
+  "E-BILL-008": {
+    "id": "E-BILL-008",
+    "cls": "conflict",
+    "message": "カードで引き落とす請求書なので、入金の記録は要りません",
+    "action": "支払い方法を確かめる",
+    "undo": false,
+    "severity": "medium",
+    "support_code": "E-BILL-008",
+    "must_not": true,
+    "layers": [
+      "UI",
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-billing"
+    }
+  },
+  "E-OPS-029": {
+    "id": "E-OPS-029",
+    "cls": "validation",
+    "message": "番号が違います。本人から返ってきたメールの番号を確かめてください",
+    "action": "番号を入れ直す",
+    "undo": false,
+    "severity": "medium",
+    "support_code": "E-OPS-029",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-support",
+      "state": "two-factor-help"
+    }
+  },
+  "E-OPS-030": {
+    "id": "E-OPS-030",
+    "cls": "conflict",
+    "message": "この番号はもう使えません。新しい番号を送ってください",
+    "action": "新しい番号を送る",
+    "undo": false,
+    "severity": "medium",
+    "support_code": "E-OPS-030",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-support",
+      "state": "two-factor-help"
+    }
+  },
+  "E-OPS-031": {
+    "id": "E-OPS-031",
+    "cls": "conflict",
+    "message": "本人の確かめがそろっていないので、まだ外せません",
+    "action": "残りの確かめを済ませる",
+    "undo": false,
+    "severity": "high",
+    "support_code": "E-OPS-031",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-support",
+      "state": "two-factor-help"
+    }
+  },
+  "E-OPS-032": {
+    "id": "E-OPS-032",
+    "cls": "conflict",
+    "message": "開いた後に様子が変わりました。今の様子を確かめてください",
+    "action": "読み直した今の様子を見る",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-OPS-032",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-support",
+      "state": "two-factor-help"
     }
   }
 };

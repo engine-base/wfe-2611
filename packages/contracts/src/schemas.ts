@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml components）。手で直さない。openapi:3bfa1042b0a03ebc
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml components）。手で直さない。openapi:2ef38890c1094cda
 import { z } from "zod";
 
 export const Tenants = z.strictObject({
@@ -2372,12 +2372,12 @@ export const Invoices = z.strictObject({
   prorated_amount: z.number().int().nullable().optional(),
   overdue_noticed_at: z.iso.datetime({ offset: true }).nullable().optional(),
   overdue_week_noticed_at: z.iso.datetime({ offset: true }).nullable().optional(),
-  card_state: z.string().optional(),
-  card_tried_at: z.iso.datetime({ offset: true }).optional(),
-  card_started_at: z.iso.datetime({ offset: true }).optional(),
-  card_failed_at: z.iso.datetime({ offset: true }).optional(),
-  card_grace_until: z.string().optional(),
-  stripe_invoice_ref: z.string().optional(),
+  card_state: z.string().nullable().optional(),
+  card_tried_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  card_started_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  card_failed_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  card_grace_until: z.iso.date().nullable().optional(),
+  stripe_invoice_ref: z.string().nullable().optional(),
   hosted_url: z.string().optional(),
   id: z.uuid(),
   tenant_id: z.uuid().optional(),
@@ -2402,12 +2402,12 @@ export const InvoicesInput = z.strictObject({
   prorated_amount: z.number().int().nullable().optional(),
   overdue_noticed_at: z.iso.datetime({ offset: true }).nullable().optional(),
   overdue_week_noticed_at: z.iso.datetime({ offset: true }).nullable().optional(),
-  card_state: z.string().optional(),
-  card_tried_at: z.iso.datetime({ offset: true }).optional(),
-  card_started_at: z.iso.datetime({ offset: true }).optional(),
-  card_failed_at: z.iso.datetime({ offset: true }).optional(),
-  card_grace_until: z.string().optional(),
-  stripe_invoice_ref: z.string().optional(),
+  card_state: z.string().nullable().optional(),
+  card_tried_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  card_started_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  card_failed_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  card_grace_until: z.iso.date().nullable().optional(),
+  stripe_invoice_ref: z.string().nullable().optional(),
   hosted_url: z.string().optional(),
 });
 export const OpsInvoiceTemplates = z.strictObject({
@@ -2438,7 +2438,7 @@ export const Payments = z.strictObject({
   amount: z.string().nullable().optional(),
   method_id: z.string().nullable().optional(),
   recorded_by_ops_member_id: z.uuid().nullable().optional(),
-  stripe_payment_ref: z.string().optional(),
+  stripe_payment_ref: z.string().nullable().optional(),
   payer_name: z.string().nullable().optional(),
   reverses_payment_id: z.uuid().nullable().optional(),
   id: z.uuid(),
@@ -2455,7 +2455,7 @@ export const PaymentsInput = z.strictObject({
   amount: z.string().nullable().optional(),
   method_id: z.string().nullable().optional(),
   recorded_by_ops_member_id: z.uuid().nullable().optional(),
-  stripe_payment_ref: z.string().optional(),
+  stripe_payment_ref: z.string().nullable().optional(),
   payer_name: z.string().nullable().optional(),
   reverses_payment_id: z.uuid().nullable().optional(),
 });
@@ -2746,7 +2746,7 @@ export const SkillAttachmentsInput = z.strictObject({
 export const PaymentMethods = z.strictObject({
   kind_id: z.string().nullable().optional(),
   stripe_customer_ref: z.string().nullable().optional(),
-  stripe_method_ref: z.string().optional(),
+  stripe_method_ref: z.string().nullable().optional(),
   brand: z.string().nullable().optional(),
   last4: z.string().nullable().optional(),
   expires_on: z.iso.date().nullable().optional(),
@@ -2762,7 +2762,7 @@ export const PaymentMethods = z.strictObject({
 export const PaymentMethodsInput = z.strictObject({
   kind_id: z.string().nullable().optional(),
   stripe_customer_ref: z.string().nullable().optional(),
-  stripe_method_ref: z.string().optional(),
+  stripe_method_ref: z.string().nullable().optional(),
   brand: z.string().nullable().optional(),
   last4: z.string().nullable().optional(),
   expires_on: z.iso.date().nullable().optional(),
