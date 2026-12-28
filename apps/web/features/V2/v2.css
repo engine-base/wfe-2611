@@ -283,6 +283,10 @@
     grid-column: 1 / -1;
     justify-content: flex-start;
   }
+  /* 左に印（つまみなど）のある行は、押す物を印の下でなく名前の下にそろえる（K-2039） */
+  .k-v2-item-lead ~ .k-v2-item-side {
+    grid-column: 2 / -1;
+  }
 }
 
 .k-v2-bar {
@@ -371,6 +375,15 @@
   gap: var(--k-s-xs) var(--k-s-sm);
   align-items: center;
   min-width: 0;
+}
+/* 中の 1 つが長いときも、並びは置いた所の幅を超えない（K-2039） */
+.k-v2-inline {
+  max-width: 100%;
+}
+.k-v2-inline > .k-badge {
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
 }
 .k-f12-rt-table .k-v2-inline {
   flex-wrap: nowrap;

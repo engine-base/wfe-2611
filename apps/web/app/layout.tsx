@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { legalValues } from "@kaname/config";
@@ -24,6 +24,10 @@ export const metadata: Metadata = {
   description: "Kaname ── 目標を配り、自分のAIと回す",
   twitter: { card: "summary_large_image" },
 };
+
+// 画面の端まで使う（K-2039）：これが無いと、iPhone のホームの棒と切り欠きの幅（env(safe-area-inset-*)）が 0 のままで、下のタブが棒と重なる。
+//   字の拡大（ピンチ）は止めない
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const jar = await cookies();

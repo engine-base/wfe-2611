@@ -86,6 +86,18 @@
 .k-code-cell + .k-code-cell {
   margin: var(--k-c-pc-code-next-margin);
 }
+/* 狭い幅：升は 1 行のまま、箱の幅に合わせて縮む（K-2039） */
+@media (max-width: 767px) {
+  .k-code {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .k-code-cell {
+    flex: 0 1 var(--k-c-pc-code-cell-width);
+    min-width: 0;
+  }
+}
 .k-code-foot {
   display: flex;
   align-items: center;
@@ -314,7 +326,7 @@
 /* ---- 使った量 ---- */
 .k-pc-card.k-pc-usage {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--k-c-pc-usage-col-width), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-c-pc-usage-col-width)), 1fr));
   gap: var(--k-c-pc-usage-gap);
   padding: var(--k-c-pc-card-wide-pad);
 }

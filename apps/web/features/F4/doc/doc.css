@@ -251,6 +251,12 @@
   overflow-x: auto;
   max-width: 100%;
 }
+/* 狭い幅：列が多い表は升を縮め切らず、箱の中で横に送る（字が縦書きにならない・K-2039） */
+@media (max-width: 767px) {
+  .k-f4d-tablewrap :is(th, td) {
+    min-width: var(--k-s-2xl);
+  }
+}
 .k-f4d-doc table {
   border-collapse: collapse;
   width: 100%;

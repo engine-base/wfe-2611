@@ -585,6 +585,12 @@ button.k-ws-switch {
   display: none;
 }
 @media (max-width: 767px) {
+  /* 下のタブの高さは、iPhone のホームの棒の分を足した高さ（K-2039）。下に貼り付く物は全部この名前を読むので、1 か所で足りる。
+     ホームの棒の無い端末では足す分が 0 */
+  :root {
+    --shell-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --k-c-shell-tabs-height: calc(60px + var(--shell-safe-bottom));
+  }
   /* 左のメニューは下のタブとメニューの引き出しへ。上の帯は残し（2026-11-18 代表）、会社の印・画面の題・探す・知らせ・自分のアイコンを置く */
   .k-nav {
     display: none;
@@ -652,7 +658,7 @@ button.k-ws-switch {
     display: none;
   }
   .k-body {
-    padding-bottom: 60px;
+    padding-bottom: var(--k-c-shell-tabs-height);
   }
   .k-tabs {
     position: fixed;
@@ -661,7 +667,9 @@ button.k-ws-switch {
     bottom: 0;
     z-index: 40;
     display: flex;
-    height: 60px;
+    box-sizing: border-box;
+    height: var(--k-c-shell-tabs-height);
+    padding-bottom: var(--shell-safe-bottom);
     background: var(--k-card);
     border-top: 1px solid var(--k-line);
   }
@@ -715,7 +723,7 @@ button.k-ws-switch {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 60px;
+    bottom: var(--k-c-shell-tabs-height);
     z-index: 45;
     display: flex;
     max-height: 70dvh;
@@ -723,6 +731,11 @@ button.k-ws-switch {
     border-top: 1px solid var(--k-line);
     border-radius: var(--k-r-lg) var(--k-r-lg) 0 0;
     box-shadow: 0 -8px 24px color-mix(in srgb, var(--k-on-surface) 14%, transparent);
+  }
+  /* 引き出しは中で流れる：行を高さに合わせて縮めない（「チケットを作る」や下の行がつぶれない・K-2039） */
+  .k-sheet > *,
+  .k-sheet .k-nav-list > * {
+    flex-shrink: 0;
   }
   .k-sheet .k-nav-item {
     min-height: 44px;

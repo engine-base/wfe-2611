@@ -111,6 +111,30 @@
 .k-link:hover {
   color: var(--k-primary-hover);
 }
+/* 1 つで立つ字のリンク・字の形のボタン：狭い幅は、見た目と並べ方を変えずに押せる所だけ上下へ広げる（24 以上・K-2039）。
+   広げた分は負の外の余白で打ち消すので、行の高さも隣の物の位置も動かない。詳しさは使う所の指定に勝つため 2 つ分 */
+@media (max-width: 767px) {
+  :root
+    :is(
+      .k-link,
+      .k-auth-foot a,
+      .k-f7-calendar-day-main,
+      .k-v2kb-link,
+      .k-f4-links-link,
+      .k-f4d-back,
+      .k-f11q-back,
+      .k-hnd-mcard-title,
+      .k-more-mcard-title,
+      .k-pc-text-btn,
+      .k-login-textbtn
+    ) {
+    margin-block: calc(var(--k-s-xs) * -1);
+    padding-block: var(--k-s-xs);
+  }
+  :root :is(.k-inv-more-sum, .k-pc-fix-steps > summary) {
+    padding-block: var(--k-s-xs);
+  }
+}
 /* キーボードで移ったときの輪は .k-root :focus-visible（k.css）が付ける */
 
 /* ---- 横並び ---- */

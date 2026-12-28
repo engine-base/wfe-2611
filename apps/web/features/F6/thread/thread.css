@@ -249,6 +249,11 @@
   margin-left: auto;
   min-width: var(--k-c-detail-avatar-width);
 }
+@media (max-width: 767px) {
+  .k-talk-more-btn {
+    min-width: var(--k-s-lg);
+  }
+}
 .k-talk-danger {
   color: var(--k-st-danger);
 }

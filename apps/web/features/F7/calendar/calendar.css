@@ -260,6 +260,16 @@
   text-decoration: none;
   overflow-wrap: anywhere;
 }
+/* 狭い幅：件名を 1 行目に幅いっぱい、種別・状態・日を動かすは次の行（件名が縦書きのように折れない・K-2039） */
+@media (max-width: 767px) {
+  .k-f7-calendar-day-row {
+    flex-wrap: wrap;
+  }
+  .k-f7-calendar-day-main {
+    flex: 1 0 100%;
+    order: -1;
+  }
+}
 .k-f7-calendar-day-main:hover {
   color: var(--k-primary);
   text-decoration: underline;

@@ -251,6 +251,10 @@
   .k-field[data-size="lg"] .k-input {
     font-size: var(--k-text-input);
   }
+  /* 選ぶ行（チェック・丸）の押せる高さは 24 を下らない（K-2039） */
+  .k-choice {
+    min-height: var(--k-s-lg);
+  }
 }
 .k-input::placeholder {
   color: var(--k-on-surface-variant);
