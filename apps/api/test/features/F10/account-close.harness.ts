@@ -16,7 +16,7 @@ import { createApp } from "../../../src/app.js";
 import type { Hook } from "../../../src/contract/deps.js";
 import type { HookDeps, HookModule } from "../../../src/hooks/registry.js";
 import { withDevice } from "../../../src/middleware/tenant.js";
-import { makeFixture, nextIp, type Fixture, type Person } from "../fixture.js";
+import { makeFixture, nextIp, quietWrite, type Fixture, type Person } from "../fixture.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SRC = join(HERE, "..", "..", "..", "src");
@@ -72,6 +72,10 @@ export interface CloseWorld {
   setting: (key: SettingKey, value: number) => Promise<void>;
   /** 手続きの行の始めた時刻を ago だけ前にずらす（取り消せる日数の境を見る。消す日＝始めた時刻＋行の grace_days 日） */
   backdate: (ago: string, tenantId?: string) => Promise<void>;
+  /** 取りかかった時刻（updated_at）を ago だけ前にずらす。表の引き金 set_updated_at が今の時刻に戻すので、引き金を通さずに書く */
+  takenAgo: (ago: string, tenantId: string) => Promise<void>;
+  /** 最後の reset の時刻（DB の時計の字）。記録 audit_events は消せないので、その試験の中で増えた分をこの時刻より後で数える */
+  since: string;
   /** 退会の行・セッション・つなぎ・PC の仕事・保管の行を消して最初に戻す（会社の名前と「誰ができるか」も） */
   reset: () => Promise<void>;
   /** 生きている物を作る：画面のセッション・PC（Bridge）のセッション・Claude のつなぎ・PC の仕事 */
@@ -130,6 +134,12 @@ export function setupClose(name: string): CloseWorld {
       [tenantId],
     );
   };
+  w.takenAgo = (ago, tenantId) =>
+    quietWrite(
+      w.f,
+      "update account_events set updated_at = now() - $2::interval where tenant_id = $1 and kind_id = 'close'",
+      [tenantId, ago],
+    );
   w.setting = async (key, value) => {
     const r = await w.f.admin.query("update app.account_close_settings set value = $2 where key = $1", [key, value]);
     if (r.rowCount !== 1) throw new Error(`設定の行 ${key} が無い（migration が入れる行）`);
@@ -191,6 +201,7 @@ export function setupClose(name: string): CloseWorld {
     );
     for (const [key, value] of Object.entries(SETTINGS)) await w.setting(key as SettingKey, value);
     for (const op of OPS) w.limits[op] = 10_000;
+    w.since = (await w.f.admin.query<{ t: string }>("select clock_timestamp()::text t")).rows[0]!.t;
   };
 
   const make = async (key: string, label: string, role: string, c: Company): Promise<Who> => {

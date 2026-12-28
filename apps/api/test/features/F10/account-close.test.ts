@@ -33,8 +33,13 @@ const start = (who = w.admin, confirm: unknown = WS, su?: number | null) =>
   w.hit("POST", who, { body: { confirm_name: confirm }, ...(su === undefined ? {} : { su }) });
 const cancel = (who = w.admin, su?: number | null) => w.hit("DELETE", who, su === undefined ? {} : { su });
 const closureOf = async (r: Response) => (await w.json(r)).data!["closure"] as Record<string, unknown>;
+/** その試験（最後の reset から後）で増えた記録の数。記録は足すだけの表で、前の試験の行が残る */
 const audits = (action: string) =>
-  w.n("select count(*) n from audit_events where tenant_id = $1 and action = $2", [w.T.tenantId, action]);
+  w.n("select count(*) n from audit_events where tenant_id = $1 and action = $2 and created_at > $3::timestamptz", [
+    w.T.tenantId,
+    action,
+    w.since,
+  ]);
 const liveSessions = (tenantId = w.T.tenantId) =>
   w.n("select count(*) n from sessions where tenant_id = $1 and revoked_at is null and auth_session_id like 'k2027-%'", [
     tenantId,

@@ -223,10 +223,7 @@ describe("K-2027 30 日後に消す仕事", () => {
     fk.failObject = false;
     expect((await run(fk)).filter((o) => o.tenant_id === x.c.tenantId)).toEqual([]);
     expect(await statusOf(x.c.tenantId)).toBe("erasing");
-    await w.f.admin.query(
-      "update account_events set updated_at = now() - interval '16 minutes' where tenant_id = $1 and kind_id = 'close'",
-      [x.c.tenantId],
-    );
+    await w.takenAgo("16 minutes", x.c.tenantId);
     const again = (await run(fk)).filter((o) => o.tenant_id === x.c.tenantId);
     expect(again.map((o) => o.result)).toEqual(["erased"]);
     expect(await certs(x.c.tenantId)).toBe(1);
@@ -254,10 +251,7 @@ describe("K-2027 30 日後に消す仕事", () => {
     expect(await certs(x.c.tenantId)).toBe(0);
     expect(await statusOf(x.c.tenantId)).toBe("erasing");
 
-    await w.f.admin.query(
-      "update account_events set updated_at = now() - interval '16 minutes' where tenant_id = $1 and kind_id = 'close'",
-      [x.c.tenantId],
-    );
+    await w.takenAgo("16 minutes", x.c.tenantId);
     const again = (await run(fk)).filter((o) => o.tenant_id === x.c.tenantId);
     expect(again.map((o) => o.result)).toEqual(["erased"]);
     expect(fk.deleted.length).toBe(2);
@@ -361,11 +355,7 @@ describe("K-2027 30 日後に消す仕事", () => {
     fk.failObject = true;
     expect((await run(fk)).filter((o) => o.tenant_id === x.c.tenantId)).toMatchObject([{ result: "failed", step: "objects" }]);
     fk.failObject = false;
-    const taken = (ago: string) =>
-      w.f.admin.query(
-        `update account_events set updated_at = now() - interval '${ago}' where tenant_id = $1 and kind_id = 'close'`,
-        [x.c.tenantId],
-      );
+    const taken = (ago: string) => w.takenAgo(ago, x.c.tenantId);
     await taken("1 minute");
     expect((await run(fk)).filter((o) => o.tenant_id === x.c.tenantId)).toEqual([]);
     await taken("3 minutes");

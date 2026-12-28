@@ -36,7 +36,7 @@ const kindOf = (e: unknown): string => {
 class StepError extends Error {
   constructor(
     readonly step: Step,
-    readonly cause: unknown,
+    override readonly cause: unknown,
   ) {
     super(step);
   }
