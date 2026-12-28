@@ -1,0 +1,64 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/app/(work)/ai/done/page.tsx",
+    "apps/web/app/(work)/ai/layout.tsx",
+    "apps/web/app/(work)/ai/page.tsx",
+    "apps/web/app/(work)/ai/skills/skills-screen.tsx",
+    "apps/web/app/(work)/ai/talk/page.tsx",
+    "apps/web/app/(work)/ai/thread/page.tsx",
+    "apps/web/app/(work)/ai/thread/thread-page.tsx",
+    "apps/web/app/(work)/approvals/page.tsx",
+    "apps/web/app/(work)/knowledge/[id]/page.tsx",
+    "apps/web/app/(work)/knowledge/layout.tsx",
+    "apps/web/app/(work)/knowledge/page.tsx",
+    "apps/web/app/(work)/requests/[id]/page.tsx",
+    "apps/web/app/(work)/requests/layout.tsx",
+    "apps/web/app/(work)/requests/page.tsx",
+    "apps/web/components/k/app-link.tsx",
+    "apps/web/components/k/stale.tsx",
+    "apps/web/features/F11/portal/new-request-page.tsx",
+    "apps/web/features/F11/portal/request-page.tsx",
+    "apps/web/features/F11/requests/requests-page.tsx",
+    "apps/web/features/F11/requests/use-request-acts.ts",
+    "apps/web/features/F11/requests/use-requests.ts",
+    "apps/web/features/F12/billing/views.tsx",
+    "apps/web/features/F12/help/help-screen.tsx",
+    "apps/web/features/F12/help/views.tsx",
+    "apps/web/features/F4/links/views.tsx",
+    "apps/web/features/F4/repeat/repeat-page.tsx",
+    "apps/web/features/F4/ticket-list/list-side.tsx",
+    "apps/web/features/F4/versions/use-versions.ts",
+    "apps/web/features/F4/versions/versions-view.tsx",
+    "apps/web/features/F5/approve-complete/approve.css",
+    "apps/web/features/F5/approve-complete/queue-card.tsx",
+    "apps/web/features/F5/approve-complete/queue-table.tsx",
+    "apps/web/features/F5/approve-complete/queue.tsx",
+    "apps/web/features/F5/approve-complete/ticket-cells.tsx",
+    "apps/web/features/F5/room/done.tsx",
+    "apps/web/features/F5/room/room-done.tsx",
+    "apps/web/features/F5/room/room-frame.tsx",
+    "apps/web/features/F5/room/room-pages.tsx",
+    "apps/web/features/F5/room/room-talk.tsx",
+    "apps/web/features/F7/calendar/calendar-grid.tsx",
+    "apps/web/features/F7/calendar/calendar-view.tsx",
+    "apps/web/features/F7/calendar/no-date-tray.tsx",
+    "apps/web/features/F7/calendar/use-calendar-data.ts",
+    "apps/web/features/F7/overview/amounts.tsx",
+    "apps/web/features/F7/overview/mine-parts.tsx",
+    "apps/web/features/F7/overview/panels.tsx",
+    "apps/web/features/F8/handover/views.tsx",
+    "apps/web/features/F9/knowledge/knowledge-page.tsx",
+    "apps/web/features/V2/company-model/views.tsx",
+    "apps/web/features/V2/skills/views.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2046-steady-tabs.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2046-steady-tabs.spec.ts": "道具 *-mock.ts・approve-complete.harness.ts を読む（実ブラウザの試験は web の組が流す）・K-2046"
+ }
+}

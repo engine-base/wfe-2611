@@ -1,5 +1,6 @@
 "use client";
 // 届いた依頼の画面の入れ物（K-898・道 /requests と /requests/:id）。口を読み・押し、値と関数を部品（list・views・dialogs）に渡すだけ。
+//   置くのは app/(work)/requests/layout.tsx の 1 か所（K-2046）：行を押しても一覧は残り、右の 1 件だけが替わる。小窓は依頼の id ごと（替えたら閉じる）。
 //   PC は一覧が左・開いた依頼が右（/requests は先頭のさばいていない依頼）。スマホ（767 以下）は一覧だけ／開いた依頼だけ（data-mobile）。
 //   見えない依頼（404）は「この依頼は見つかりません」だけを出す（題も先方の名前も一覧も出さない＝あるかどうかを伝えない）。
 //   「チケットを作る」は K-930：小窓を開いたときに担当とグループの選び肢を前からの口で読み、acceptClientRequest を呼ぶ。分身の案は PC がつながっているときだけ（K-899）。
@@ -186,12 +187,23 @@ export function RequestsPage({ id }: { id?: string }) {
   const acts = useRequestActs(pickedId);
   const [phase, setPhase] = useState<{ id: string; phase: Phase } | null>(null);
   const [reply, setReply] = useState<{ id: string; text: string } | null>(null);
-  const [dialog, setDialog] = useState<{ kind: Exclude<ActKind, "route">; failure: Failure | null } | null>(null);
+  const [dialog, setDialog] = useState<{
+    id: string;
+    kind: Exclude<ActKind, "route">;
+    failure: Failure | null;
+  } | null>(null);
   const [notice, setNotice] = useState<{ id: string; failure: Failure } | null>(null);
-  const [create, setCreate] = useState<{ failure: CreateFailure | null } | null>(null);
+  const [create, setCreate] = useState<{ id: string; failure: CreateFailure | null } | null>(null);
   const [created, setCreated] = useState<{ id: string; ticketId: string; number: string | null } | null>(null);
   const choices = useCreateChoices(create !== null);
   const [manual, setManual] = useState<{ id: string; title: string; due: string } | null>(null);
+  // 開いた依頼を替えたら小窓を閉じる（入れ物は残るので、前の依頼の小窓を次の依頼に出さない）
+  const [openId, setOpenId] = useState(id);
+  if (openId !== id) {
+    setOpenId(id);
+    setDialog(null);
+    setCreate(null);
+  }
   const refetchOne = one.refetch;
   const reloadDraft = useCallback(async () => Boolean((await refetchOne()).data?.ticket_draft), [refetchOne]);
   const draftActs = useRequestDraft(pickedId, Boolean(one.data?.ticket_draft), reloadDraft);
@@ -258,12 +270,12 @@ export function RequestsPage({ id }: { id?: string }) {
       const res = await acts.run(kind, value);
       if (res === null) return;
       if (res === true) {
-        setDialog(null);
+        setDialog((o) => (o?.id === cur ? null : o));
         if (kind !== "route") setPhase({ id: cur, phase: kind === "reply" ? "asked" : "declined" });
         return;
       }
       if (kind === "route") setNotice({ id: cur, failure: res });
-      else setDialog((o) => (o ? { ...o, failure: res } : o));
+      else setDialog((o) => (o?.id === cur ? { ...o, failure: res } : o));
     };
     const target = `${d.request.title} ・ ${d.request.group_name} ・ ${d.request.from_name}`;
     // 小窓の初期値：分身の案（題・期限・担当・グループ）か、PC なしで手で書いた題名と期限（K-899・D-155.8）。無ければ依頼の題
@@ -284,10 +296,10 @@ export function RequestsPage({ id }: { id?: string }) {
     const runCreate = async (v: CreateValues) => {
       const due = dueOn(v.due);
       if (!due) {
-        setCreate({ failure: { field: "due", body: "期限を入れてください" } });
+        setCreate({ id: cur, failure: { field: "due", body: "期限を入れてください" } });
         return;
       }
-      setCreate({ failure: null });
+      setCreate({ id: cur, failure: null });
       const input: CreateInput = {
         ...(v.title.trim() ? { title: v.title.trim() } : {}),
         ...(v.body !== d.request.body && v.body.trim() ? { body: v.body } : {}),
@@ -298,12 +310,12 @@ export function RequestsPage({ id }: { id?: string }) {
       const res = await acts.acceptRun(input);
       if (res === null) return;
       if ("ticket_id" in res) {
-        setCreate(null);
+        setCreate((o) => (o?.id === cur ? null : o));
         setCreated({ id: cur, ticketId: res.ticket_id, number: res.number });
         setPhase({ id: cur, phase: "accepted" });
         return;
       }
-      setCreate({ failure: res });
+      setCreate((o) => (o?.id === cur ? { id: cur, failure: res } : o));
     };
     const live = (kind: Exclude<ActKind, "route">) => ({
       open: true,
@@ -336,18 +348,18 @@ export function RequestsPage({ id }: { id?: string }) {
             onManualDue: (v) => setManual({ ...hand, due: v }),
           }}
           acts={{
-            onAsk: () => setDialog({ kind: "reply", failure: null }),
-            onDecline: () => setDialog({ kind: "decline", failure: null }),
-            onCreate: () => setCreate({ failure: null }),
+            onAsk: () => setDialog({ id: cur, kind: "reply", failure: null }),
+            onDecline: () => setDialog({ id: cur, kind: "decline", failure: null }),
+            onCreate: () => setCreate({ id: cur, failure: null }),
             onChangeRoute: (rid) => void run("route", rid),
             ...(ticketId ? { onOpenTicket: () => openTicket(ticketId) } : {}),
             reply: text,
             onReplyChange: (v) => setReply({ id: cur, text: v }),
           }}
         />
-        {dialog?.kind === "reply" ? <AskDialog live={live("reply")} /> : null}
-        {dialog?.kind === "decline" ? <DeclineDialog live={live("decline")} /> : null}
-        {create ? (
+        {dialog?.id === cur && dialog.kind === "reply" ? <AskDialog live={live("reply")} /> : null}
+        {dialog?.id === cur && dialog.kind === "decline" ? <DeclineDialog live={live("decline")} /> : null}
+        {create?.id === cur ? (
           <CreateTicketDialog
             live={{
               open: true,

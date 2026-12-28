@@ -5,6 +5,7 @@
 import { GripVertical } from "lucide-react";
 import type { DragEvent } from "react";
 import { Button } from "@/components/k";
+import { StaleNote, staleAttrs } from "@/components/k/stale";
 import { MoreRow, type MoreRowProps } from "./more-row";
 import "../../F4/ticket-list/ticket-list.css";
 import "../overview/tones.css";
@@ -25,19 +26,32 @@ export interface NoDateTrayProps {
   failed?: { text: string; onRetry: () => void } | undefined;
   /** 続きを読む（「もっと見る」・読めなかったら「もう一度」・calendar だけ・K-1679） */
   onMore?: MoreRowProps | undefined;
+  /** まだ 1 件も読めていない（件数を「0 件」と出さない・calendar だけ・K-2046） */
+  loading?: boolean;
+  /** 帯か言葉を替えて待っている間（前の行を薄く・つかめない・calendar だけ・K-2046） */
+  stale?: boolean;
   /** 行をつかんだ（番号・calendar だけ） */
   onDragItem?: (number: string, e: DragEvent) => void;
 }
 
-export function NoDateTray({ variant, items, more, failed, onMore, onDragItem }: NoDateTrayProps) {
+export function NoDateTray({
+  variant,
+  items,
+  more,
+  failed,
+  onMore,
+  loading = false,
+  stale = false,
+  onDragItem,
+}: NoDateTrayProps) {
   if (variant === "calendar") {
     return (
       <aside className="k-list-side" aria-label="期限が決まっていないもの">
         <section className="k-f7-overview-box">
           <h2 className="k-f7-overview-box-title">
             期限が決まっていない
-            {failed ? null : (
-              <span className="k-f7-overview-box-aside">
+            {failed || loading ? null : (
+              <span className="k-f7-overview-box-aside" {...staleAttrs(stale)}>
                 {items.length} 件{more ? "以上" : ""}
               </span>
             )}
@@ -51,7 +65,8 @@ export function NoDateTray({ variant, items, more, failed, onMore, onDragItem }:
               </Button>
             </p>
           ) : null}
-          <ul className="k-f7-calendar-tray-list">
+          <StaleNote on={loading || stale} label="期限が決まっていないものを読み込んでいます" />
+          <ul className="k-f7-calendar-tray-list" {...staleAttrs(stale)}>
             {items.map((n) => (
               <li
                 key={n.number}
@@ -71,7 +86,7 @@ export function NoDateTray({ variant, items, more, failed, onMore, onDragItem }:
               </li>
             ))}
           </ul>
-          {onMore ? <MoreRow {...onMore} /> : null}
+          {onMore && !stale ? <MoreRow {...onMore} /> : null}
         </section>
       </aside>
     );

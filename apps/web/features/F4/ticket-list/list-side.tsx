@@ -6,6 +6,8 @@
 //     「いまは閉じる」で箱を閉じる。閉じた・全部済んだ・読めないときは箱を出さない
 //   チケットが在る（キャンバス Main）：自分の承認を待っているもの（承認待ちの口の番号と題名）・〈名前〉のAI のいま・最近のお知らせ（見出しだけで中身は空）。「すべて」は承認待ち・「分身の部屋へ」は分身の部屋へのリンク（K-1968）。
 //     表示設定の「右に出すもの」で外した区画は描かない（自分だけ・このブラウザに覚える・features/F7/overview/use-mine-view.ts・K-478）
+import { AppLink } from "@/components/k/app-link";
+import { TicketLink } from "@/features/F5/approve-complete/ticket-link";
 import { errorText, PAGE_ERROR } from "@/components/k/error-of";
 import { useMineView, type SideKey } from "@/features/F7/overview/use-mine-view";
 import type { Approvals, SetupTask, SetupTasks } from "./use-ticket-list";
@@ -111,9 +113,9 @@ function Anytime({ admin }: { admin: boolean }) {
         {ANYTIME.filter((t) => admin || !t.admin).map((t, i) => (
           <span key={t.href}>
             {i ? " ・ " : null}
-            <a className="k-list-text-btn" href={t.href}>
+            <AppLink className="k-list-text-btn" href={t.href}>
               {t.label}
-            </a>
+            </AppLink>
           </span>
         ))}
       </p>
@@ -145,9 +147,9 @@ function BoxHead({ id, title, more }: { id: string; title: string; more?: { labe
     <h2 id={id} className="k-list-box-title">
       {title}
       {more ? (
-        <a className="k-list-box-more" href={more.href}>
+        <AppLink className="k-list-box-more" href={more.href}>
           {more.label}
-        </a>
+        </AppLink>
       ) : null}
     </h2>
   );
@@ -162,9 +164,13 @@ function ApprovalRows({ approvals }: { approvals: Approvals }) {
         <div key={a.id} className="k-list-box-row">
           <div className="k-list-dim">{a.ticket_number}</div>
           {a.ticket_id ? (
-            <a className="k-list-link k-list-box-link" href={`/tickets/${encodeURIComponent(a.ticket_id)}`}>
+            <TicketLink
+              className="k-list-link k-list-box-link"
+              href={`/tickets/${encodeURIComponent(a.ticket_id)}`}
+              approvalId={a.id}
+            >
               {a.title}
-            </a>
+            </TicketLink>
           ) : (
             <b className="k-list-box-link">{a.title}</b>
           )}

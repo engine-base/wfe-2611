@@ -6,6 +6,7 @@
 //     （下絵 f4v2-versions-items-restored と同じ場所）に置き、戻した後の読み直しが失敗しても残す
 import type { ReactNode } from "react";
 import { Button, Loading, NoticeBox, Select, errorText, useNotify, type SelectOption } from "@/components/k";
+import { StaleNote, staleAttrs } from "@/components/k/stale";
 import { compareTitle, copyText, KIND_LABEL } from "./diff-lines";
 import type { RestoreNote } from "./item-restore";
 import { SkippedList } from "./item-restore-notes";
@@ -61,6 +62,7 @@ export interface VersionsViewProps {
 
 export function VersionsView(p: VersionsViewProps): ReactNode {
   const view = p.loaded.state === "ok" ? p.loaded.view : null;
+  const stale = p.loaded.state === "ok" && p.loaded.stale === true;
   const field = FIELD_OF[p.sel.of];
   const pick = (of: Of) => {
     if (of !== p.sel.of) p.choose({ of, from: null, to: null });
@@ -85,7 +87,7 @@ export function VersionsView(p: VersionsViewProps): ReactNode {
         {p.loaded.state === "error" ? (
           <ReadFailed code={p.loaded.code} retry={p.loaded.retry} reload={p.reload} />
         ) : null}
-        {view && view.of === p.sel.of ? <Compare {...p} view={view} /> : null}
+        {view && view.of === p.sel.of ? <Compare {...p} view={view} stale={stale} /> : null}
         {p.sel.of === "items" && p.restoreNote ? <SkippedList items={p.restoreNote.skipped} /> : null}
       </div>
     </div>
@@ -124,20 +126,23 @@ function ReadFailed({ code, retry, reload }: { code: string; retry: boolean; rel
   );
 }
 
-function Compare(p: VersionsViewProps & { view: View }): ReactNode {
+/** stale：元・先を選び直して待っている間。選ぶ欄は選んだ版を出して押せるまま、前の差分は薄く、戻す・コピーは押せない（K-2046） */
+function Compare(p: VersionsViewProps & { view: View; stale: boolean }): ReactNode {
   const notify = useNotify();
-  const { view } = p;
+  const { view, stale } = p;
   const field = FIELD_OF[view.of];
   if (view.versions.length <= 1 || view.from === null || view.to === null) return <p role="status">{ONLY[view.of]}</p>;
   const from = view.from;
   const to = view.to;
+  const pickFrom = stale ? (p.sel.from ?? from) : from;
+  const pickTo = stale ? (p.sel.to ?? to) : to;
   const current = view.versions.find((v) => v.current)?.n ?? to;
   const fromOptions = view.versions
-    .filter((v) => v.n < to)
+    .filter((v) => v.n < pickTo)
     .sort((a, b) => b.n - a.n)
     .map(optionOf);
   const toOptions = view.versions
-    .filter((v) => v.n > from)
+    .filter((v) => v.n > pickFrom)
     .sort((a, b) => a.n - b.n)
     .map(optionOf);
   const body = view.of === "body";
@@ -149,8 +154,9 @@ function Compare(p: VersionsViewProps & { view: View }): ReactNode {
   //   完了したチケットは版の一覧の can_restore も false なので、項目の変更では完了を先に見て title を付けない
   //   書けない訳は口が「書けない」（false）と答えたときだけ。答え待ち・読めなかった（null）は押せない形で title なし
   const why = body && empty ? NOT_YET : view.canRestore === false && (body || !completed) ? CANT_RESTORE : null;
-  const inert = why !== null || view.canRestore !== true || empty || completed || sending;
+  const inert = why !== null || view.canRestore !== true || empty || completed || sending || stale;
   const copy = () => {
+    if (stale) return;
     const text = copyText(field, from, to, view.lines);
     const done = () => notify("差分をコピーしました");
     const failed = () => notify("差分をコピーできませんでした", { type: "error" });
@@ -166,23 +172,26 @@ function Compare(p: VersionsViewProps & { view: View }): ReactNode {
         <Select
           label="比べる元"
           name="from"
-          value={String(from)}
+          value={String(pickFrom)}
           options={fromOptions}
-          onValueChange={(v) => v !== null && p.choose({ of: view.of, from: Number(v), to })}
+          onValueChange={(v) => v !== null && p.choose({ of: view.of, from: Number(v), to: pickTo })}
         />
         <Select
           label="比べる先"
           name="to"
-          value={String(to)}
+          value={String(pickTo)}
           options={toOptions}
-          onValueChange={(v) => v !== null && p.choose({ of: view.of, from, to: Number(v) })}
+          onValueChange={(v) => v !== null && p.choose({ of: view.of, from: pickFrom, to: Number(v) })}
         />
       </div>
-      <p className="k-f4d-sub">{compareTitle(field, from, to)}</p>
+      <StaleNote on={stale} label="差分を読み込んでいます" />
+      <p className="k-f4d-sub" {...staleAttrs(stale)}>
+        {compareTitle(field, from, to)}
+      </p>
       {view.lines.length === 0 && !body ? (
-        <p>{NO_DIFF}</p>
+        <p {...staleAttrs(stale)}>{NO_DIFF}</p>
       ) : (
-        <ul className="k-f4d-diff" aria-label="差分">
+        <ul className="k-f4d-diff" aria-label="差分" {...staleAttrs(stale)}>
           {view.lines.map((l, i) => (
             <li key={`${i}-${l.kind}`} data-kind={l.kind}>
               <span className="k-f4d-sr">{KIND_LABEL[l.kind]}</span>
@@ -205,7 +214,7 @@ function Compare(p: VersionsViewProps & { view: View }): ReactNode {
         >
           {`${field}を版 ${from} に戻す`}
         </Button>
-        <Button variant="outlined" onClick={copy}>
+        <Button variant="outlined" aria-disabled={stale || undefined} onClick={copy}>
           この差分をコピー
         </Button>
       </div>

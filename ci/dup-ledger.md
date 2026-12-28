@@ -154,7 +154,6 @@
 - apps/web/features/F12/ops2/templates-shape.ts, apps/web/features/F12/ops2/views-skills.tsx — 猶予：案 C2（画面の区画の中の部品と型（F10・F11・F12））でまとめて消す
 - apps/web/features/F10/account/login.tsx, apps/web/features/F10/account/sessions-shape.ts — 猶予：案 C2（画面の区画の中の部品と型（F10・F11・F12））でまとめて消す
 - apps/web/features/F10/account/notify-screen.tsx, apps/web/features/F10/account/profile-screen.tsx — 猶予：案 C2（画面の区画の中の部品と型（F10・F11・F12））でまとめて消す
-- apps/web/features/F11/portal/new-request-page.tsx, apps/web/features/F11/portal/request-page.tsx — 猶予：案 C2（画面の区画の中の部品と型（F10・F11・F12））でまとめて消す
 - apps/web/features/F12/billing/plan-shape.ts, apps/web/features/F12/billing/views.tsx — 猶予：案 C2（画面の区画の中の部品と型（F10・F11・F12））でまとめて消す
 - apps/web/features/F12/ops/ops-sample.ts, apps/web/features/F12/ops/ws-dialogs-shape.ts — 猶予：案 C2（画面の区画の中の部品と型（F10・F11・F12））でまとめて消す
 

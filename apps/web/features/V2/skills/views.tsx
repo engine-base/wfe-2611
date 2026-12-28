@@ -8,8 +8,10 @@
 //   本番の「預けたログイン情報」に預けた物で自分のAI が操作する。ここに出すのは「操作できるか・まだ預けていないか」だけ。
 //   表はチケットの一覧と同じ表（features/V2/list-table の ListTable）。1023 以下は一覧 → 行を押すと中身 →「一覧へ」
 import { Ticket } from "lucide-react";
+import type { ReactNode } from "react";
+import { AppLink } from "@/components/k/app-link";
 import { Badge, Callout, Empty, NoAccess, PageBody } from "@/components/k";
-import { PageHeader, Section, TextLink } from "@/components/k";
+import { PageHeader, Section } from "@/components/k";
 import { type BadgeTone } from "@/components/k";
 import { Switch } from "@/components/k/switch";
 import { ListTable, RowTitle } from "@/features/V2/list-table";
@@ -98,6 +100,8 @@ export interface SkillsViewProps {
   busyId?: string;
   /** 選んだスキルの最近使ったチケットを読んでいる間（loading）・読めなかった時（error）。渡さなければ recent の並び */
   recentState?: "loading" | "error";
+  /** 一覧の代わりに中身の所へ出す物（読み込み中の棒・読めない箱） */
+  content?: ReactNode;
 }
 
 const TITLE_ID = "skills-title";
@@ -168,7 +172,7 @@ function SkillDetail({ s, aiName, admin, p }: { s: SkillView; aiName: string; ad
       title={s.name}
       ask={askOf(s, aiName)}
       {...(needsService(s) && s.service
-        ? { acts: <TextLink href={s.service.href}>{`${s.service.name} のログイン情報を預ける`}</TextLink> }
+        ? { acts: <AppLink href={s.service.href}>{`${s.service.name} のログイン情報を預ける`}</AppLink> }
         : {})}
     >
       <DetailSection title="使う・使わない">
@@ -303,6 +307,14 @@ export function SkillsView(p: SkillsViewProps) {
       <PageBody labelledBy={TITLE_ID}>
         <PageHeader id={TITLE_ID} title="スキル" />
         <NoAccess />
+      </PageBody>
+    );
+  // 読み込み中・読めない間も、題と部屋のタブは出したまま中身だけを替える（K-2046）
+  if (p.content !== undefined)
+    return (
+      <PageBody labelledBy={TITLE_ID}>
+        {head}
+        {p.content}
       </PageBody>
     );
   if (p.skills.length === 0)

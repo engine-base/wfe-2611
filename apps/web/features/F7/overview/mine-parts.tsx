@@ -3,6 +3,7 @@
 //   数の札と絞りの札は features/F7/due の NumberCards・MineChips が正（押す動きを受ける口がある・デスクトップもスマホも同じ部品）。
 //   表（ListTable）・右の列（MainSide）・表示設定（ColumnSettings）は前からの部品（features/F4/ticket-list）をそのまま使う。
 //   渡されて自分がまだ答えていない行には、渡した人の印を題名の前に出す（K-2044）。本当の値が無い数は出さない（D-144.3）
+import { TicketLink } from "@/features/F5/approve-complete/ticket-link";
 import { Flame } from "lucide-react";
 import { HandedMark } from "../due/due-mark";
 import { MineChips, type MineChip } from "../due/views";
@@ -35,7 +36,7 @@ export function MobileTicketRow({
   handedFrom,
 }: MobileTicketRowProps) {
   return (
-    <a className="k-f7-overview-mrow" href={href ?? "#"}>
+    <TicketLink className="k-f7-overview-mrow" href={href ?? "#"}>
       {handedFrom !== undefined ? <HandedMark from={handedFrom} /> : null}
       <b className="k-f7-overview-mrow-title">{title}</b>
       <span className="k-f7-overview-mrow-meta">
@@ -55,7 +56,7 @@ export function MobileTicketRow({
           ) : null}
         </span>
       </span>
-    </a>
+    </TicketLink>
   );
 }
 

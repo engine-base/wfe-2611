@@ -53,7 +53,12 @@ export interface View {
 }
 export type Loaded =
   | { readonly state: "loading" }
-  | { readonly state: "ok"; readonly view: View }
+  | {
+      readonly state: "ok";
+      readonly view: View;
+      /** 比べる元・先を選び直して、新しい差分を待っている間（view は前の組の差分・K-2046） */
+      readonly stale?: boolean;
+    }
   | { readonly state: "error"; readonly code: string; readonly retry: boolean };
 export interface TicketHead {
   readonly number: string;
@@ -256,7 +261,14 @@ export function useVersions(id: string, initial: Sel): Versions {
     // 読み直しの合図（戻した後・先に直された後）では、読み終わるまで前の差分を残す（赤い箱と選びが消えない）
     const again = nonce !== seenNonce.current;
     seenNonce.current = nonce;
-    setLoaded((prev) => (again && prev.state === "ok" && prev.view.of === sel.of ? prev : { state: "loading" }));
+    // 元・先を選び直した時も、同じ比べる物の前の差分は残す（薄く出す・選ぶ欄を消さない・K-2046）。比べる物を替えた時は残さない
+    setLoaded((prev) =>
+      prev.state === "ok" && prev.view.of === sel.of
+        ? again
+          ? prev
+          : { state: "ok", view: prev.view, stale: true }
+        : { state: "loading" },
+    );
     const read = sel.of === "items" ? readItems : readBody;
     fetchLatest(qc, {
       queryKey: ["k449", "versions", id, sel.of, sel.from, sel.to],
@@ -302,11 +314,12 @@ export function useVersions(id: string, initial: Sel): Versions {
     () =>
       loaded.state === "ok" && loaded.view.of === "items"
         ? // 版の一覧の答えが来る前と読めなかったときは null（押せない形で title なし）。押せるのは答えが true のときだけ
-          { state: "ok", view: { ...loaded.view, canRestore: canEdit } }
+          { ...loaded, view: { ...loaded.view, canRestore: canEdit } }
         : loaded,
     [loaded, canEdit],
   );
-  const itemView = shown.state === "ok" && shown.view.of === "items" && sel.of === "items" ? shown.view : null;
+  const itemView =
+    shown.state === "ok" && !shown.stale && shown.view.of === "items" && sel.of === "items" ? shown.view : null;
   const completed = ticket.state === "ok" && ticket.ticket.completed;
   const rereadHead = useCallback(() => void readHead(), [readHead]);
   const toLogin = useCallback(() => goLogin(id), [id]);
@@ -333,7 +346,7 @@ export function useVersions(id: string, initial: Sel): Versions {
   );
 
   const restore = useCallback(async () => {
-    if (busy.current || loaded.state !== "ok" || sel.of !== "body") return;
+    if (busy.current || loaded.state !== "ok" || loaded.stale || sel.of !== "body") return;
     const view = loaded.view;
     const current = view.versions.find((v) => v.current)?.n;
     if (view.from === null || current === undefined) return;

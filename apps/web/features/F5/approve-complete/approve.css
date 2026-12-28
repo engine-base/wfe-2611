@@ -115,6 +115,10 @@
 .k-ap-scroll {
   overflow-x: auto;
 }
+/* 札で絞って 0 件：札の下に空の箱（K-2046） */
+.k-ap-none {
+  padding: var(--k-s-md);
+}
 .k-ap-table {
   width: 100%;
   border-collapse: collapse;

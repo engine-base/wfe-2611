@@ -2,6 +2,8 @@
 // 概要（キャンバス Overview・D-128.10・D-151.10）の部品：最近の更新・状態の内訳・残りの量・マイルストーン・分類ごと。値を受け取って描くだけ（K-480）。
 //   「残りの量」と「分類ごと」は amounts.tsx（K-1958 で口の値を描く形にした）。箱の形は box.tsx。
 //   マイルストーンは開始日・終わりの日の列が無い間は 0 件（空の一言を出す）。同じチケットはまとめて 1 行（D-128.10）
+import { AppLink } from "@/components/k/app-link";
+import { TicketLink } from "@/features/F5/approve-complete/ticket-link";
 import { ColorTag, type ColorKey } from "@/components/k";
 import { personTone } from "@/components/k/tone";
 import { ColorRect } from "../gantt/gantt-bar";
@@ -93,9 +95,9 @@ export function UpdateFeed({ filters, days, none }: UpdateFeedProps) {
                     <span className="k-list-dim k-f7-overview-event-when">{e.when}</span>
                   </div>
                   <div>
-                    <a className="k-list-link k-list-number" href={e.href ?? "#"}>
+                    <TicketLink className="k-list-link k-list-number" href={e.href ?? "#"}>
                       {e.number}
-                    </a>{" "}
+                    </TicketLink>{" "}
                     <span>{e.title}</span>
                   </div>
                   <div className="k-list-dim">{e.change}</div>
@@ -183,11 +185,11 @@ export function MilestoneList({ items }: { items: readonly MilestoneRow[] }) {
           {items.map((m) => (
             <li key={m.name}>
               <div className="k-f7-overview-milestone-head">
-                <a className="k-list-link" href={m.href ?? "#"}>
+                <AppLink className="k-list-link" href={m.href ?? "#"}>
                   <ColorTag color={m.color} size="sm" mark="flag">
                     {m.name}
                   </ColorTag>
-                </a>
+                </AppLink>
                 <span className="k-list-dim">{m.percent}% 完了</span>
               </div>
               <div className="k-f7-overview-meter" role="img" aria-label={`${m.percent}% 完了`}>

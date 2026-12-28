@@ -1,6 +1,7 @@
 "use client";
 // 請求書・請求先・プランを変える・値段が変わる知らせ（段 13・領域 user・下絵）。値を受け取って描くだけ（口は呼ばない・欄は読むだけ）。
 //   キャンバス WsBills・EdPlan・WsPriceChange を写す。値段は仮（無料 ¥0・チーム ¥15,000・ビジネス ¥40,000）。カード払いは作るまで画面に出さない（K-1913）。
+import { AppLink } from "@/components/k/app-link";
 import type { Route } from "next";
 import {
   Badge,
@@ -101,7 +102,7 @@ const columnsOf = (onPdf?: (bill: BillView) => void): RespColumn<BillView>[] => 
 /** 請求書の頭（見出し・補足・「設定に戻る」）。読み終わった後（Bills）と読み込み中（BillsLoading）で同じ物を使う（K-1406） */
 export function BillsHead({ sub, backHref }: { sub: ReactNode; backHref: string }) {
   return (
-    <PageHeader id="bills-title" title="請求書" sub={sub} actions={<TextLink href={backHref}>設定に戻る</TextLink>} />
+    <PageHeader id="bills-title" title="請求書" sub={sub} actions={<AppLink href={backHref}>設定に戻る</AppLink>} />
   );
 }
 

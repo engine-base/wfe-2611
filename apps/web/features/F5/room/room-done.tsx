@@ -8,7 +8,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import { call } from "@/lib/api/call";
-import { DoneEmpty, DoneFailed, DoneLoading, RoomDone, type DoneFilter, type DoneSummary } from "./done";
+import { DoneBars, DoneBox, DoneFailed, DoneNone, DoneRows, type DoneFilter, type DoneSummary } from "./done";
 import {
   DEFAULT_PERIOD,
   PERIOD_KEYS,
@@ -28,6 +28,9 @@ interface Page {
   rows: ActivityRow[];
   cursor: string | null;
   summary: DoneSummary | null;
+  /** この答えの札と期間（待つ間に前の答えを出している時、前の札と期間の名で出す・K-2046） */
+  kind: DoneFilter;
+  period: DonePeriod;
 }
 class ActivityReadError extends Error {}
 
@@ -51,6 +54,8 @@ async function readPage(kind: DoneFilter, period: DonePeriod, cursor: string | n
           stopped: Number(s.stopped ?? 0),
         }
       : null,
+    kind,
+    period,
   };
 }
 
@@ -83,35 +88,45 @@ export function RoomDoneView() {
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => readPage(kind, period, pageParam),
     getNextPageParam: (last) => last.cursor ?? undefined,
+    // 札・期間を替えた間は、前の行を薄く残す（札・期間・行の並びを消さない・K-2046）
+    placeholderData: (prev) => prev,
   });
   const fetching = useRef(false);
-  const label = PERIODS[period].label;
-  const acts = {
+  const box = {
+    filter: kind,
+    period: PERIODS[period].label,
     onFilter: (k: DoneFilter) => write({ kind: k }),
     onPeriod: (p: string) => write({ period: periodOf(p) }),
     periods: PERIOD_OPTIONS,
   };
   if (q.isError && !q.data) return <DoneFailed onRetry={() => void q.refetch()} />;
-  if (!q.data) return <DoneLoading filter={kind} period={label} {...acts} />;
-  const pages = q.data.pages;
-  const rows = pages.flatMap((p) => p.rows);
-  if (rows.length === 0) return <DoneEmpty filter={kind} period={label} {...acts} />;
-  const summary = pages[0]?.summary ?? null;
   const onMore = () => {
-    if (fetching.current || q.isFetchingNextPage) return;
+    if (fetching.current || q.isFetchingNextPage || q.isPlaceholderData) return;
     fetching.current = true;
     void q.fetchNextPage().finally(() => {
       fetching.current = false;
     });
   };
+  const pages = q.data?.pages ?? [];
+  const first = pages[0];
+  const rows = pages.flatMap((p) => p.rows);
+  const stale = q.isPlaceholderData;
+  // 箱（DoneBox）は 1 つ：読み込み中・空・行のどれに替わっても、札と期間は同じ要素のまま
   return (
-    <RoomDone
-      days={toDays(rows)}
-      filter={kind}
-      period={label}
-      {...(summary ? { summary } : {})}
-      more={q.hasNextPage ? { busy: q.isFetchingNextPage, onMore } : null}
-      {...acts}
-    />
+    <DoneBox {...box} disabled={!q.data}>
+      {!first ? (
+        <DoneBars />
+      ) : rows.length === 0 ? (
+        <DoneNone filter={first.kind} stale={stale} />
+      ) : (
+        <DoneRows
+          days={toDays(rows)}
+          period={PERIODS[first.period].label}
+          {...(first.summary ? { summary: first.summary } : {})}
+          more={q.hasNextPage ? { busy: q.isFetchingNextPage, onMore } : null}
+          stale={stale}
+        />
+      )}
+    </DoneBox>
   );
 }

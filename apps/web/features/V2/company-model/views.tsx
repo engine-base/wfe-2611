@@ -7,12 +7,10 @@
 import { Bot, Brain, ClipboardList, MonitorSmartphone } from "lucide-react";
 import { ShieldCheck, Table2, Target, Users, Zap } from "lucide-react";
 import { type LucideIcon } from "lucide-react";
-import Link from "next/link";
-import type { ReactNode } from "react";
+import { AppLink } from "@/components/k/app-link";
 import { Badge, Band, Button, Empty, PageBody } from "@/components/k";
 import { PageHeader, Tabs } from "@/components/k";
 import { type BadgeTone } from "@/components/k";
-import { routeOf } from "@/components/k/route-of";
 import { Card, Grid, Item, KV, List, Meter, Note, Split, Stack, Text } from "@/features/V2/parts";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
@@ -182,13 +180,6 @@ function Viz({ part }: { part: ModelPart }) {
   );
 }
 
-/** 中身を作る画面へのリンク（頁を読み直さずに移る：左のメニューが消えて出直さない） */
-const Go = ({ href, children }: { href: string; children: ReactNode }) => (
-  <Link className="k-link" href={routeOf(href)}>
-    {children}
-  </Link>
-);
-
 function PartCard({ part }: { part: ModelPart }) {
   const Icon = ICONS[part.icon];
   return (
@@ -198,7 +189,7 @@ function PartCard({ part }: { part: ModelPart }) {
           <Icon size={16} aria-hidden="true" /> {part.title}
         </>
       }
-      acts={part.href ? <Go href={part.href}>{`${part.count} を見る`}</Go> : <Note>{part.count}</Note>}
+      acts={part.href ? <AppLink href={part.href}>{`${part.count} を見る`}</AppLink> : <Note>{part.count}</Note>}
     >
       <Viz part={part} />
       <Note>
@@ -212,7 +203,10 @@ function AllPanel(p: CompanyModelViewProps) {
   if (p.solo)
     return (
       <Stack>
-        <Card title={p.solo.top.title} {...(p.solo.editHref ? { acts: <Go href={p.solo.editHref}>改訂する</Go> } : {})}>
+        <Card
+          title={p.solo.top.title}
+          {...(p.solo.editHref ? { acts: <AppLink href={p.solo.editHref}>改訂する</AppLink> } : {})}
+        >
           <Text>{p.solo.top.note}</Text>
         </Card>
         <Grid cols={4}>
@@ -270,7 +264,7 @@ export function CompanyModelView(p: CompanyModelViewProps) {
         {head}
         <Empty
           title="まだ会社モデルがありません"
-          {...(p.goalsHref ? { action: <Go href={p.goalsHref}>目標を作る</Go> } : {})}
+          {...(p.goalsHref ? { action: <AppLink href={p.goalsHref}>目標を作る</AppLink> } : {})}
         >
           <p>目標や台帳を作ると、ここに 1 つの定義として並びます。</p>
         </Empty>

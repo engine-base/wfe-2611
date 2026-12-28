@@ -3,7 +3,7 @@
 //   一覧は開いた時に 1 回読む。行を選ぶと、そのスキルの最近使ったチケットを 1 回読む（同じスキルに戻った時は読まない）。
 //   スイッチは押すとその場で送り、答えの行で札と数を替える。絞り込み・検索・選んでいる行は道に出さない（下絵のまま）
 import { useEffect } from "react";
-import { ErrorState, PageBody, PageHeader, PageLoading } from "@/components/k";
+import { ErrorState, LoadingBody } from "@/components/k";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import type { RoomExtraTab } from "@/features/F5/room/head";
 import { KNOWLEDGE_HREF, ROOM_LINKS } from "@/features/F5/room/room-frame";
@@ -18,7 +18,6 @@ import { useSkills, type SkillsApi } from "./use-skills";
 
 const PATH = "/ai/skills";
 const LABEL = "スキル";
-const TITLE_ID = "skills-title";
 const TAB_EXTRA: readonly RoomExtraTab[] = [{ label: LABEL, href: PATH, current: true }];
 
 function Board({ api, aiName }: { api: SkillsApi; aiName: string }) {
@@ -50,14 +49,19 @@ function Board({ api, aiName }: { api: SkillsApi; aiName: string }) {
 
 function Body({ aiName }: { aiName: string }) {
   const api = useSkills(aiName);
-  if (api.state === "loading") return <PageLoading title={LABEL} shape="list" />;
   if (api.state === "denied") return <SkillsView aiName={aiName} skills={[]} denied />;
-  if (api.state === "error")
+  if (api.state === "loading" || api.state === "error")
     return (
-      <PageBody labelledBy={TITLE_ID}>
-        <PageHeader id={TITLE_ID} title={LABEL} />
-        <ErrorState code={api.code} acts={[api.reload]} />
-      </PageBody>
+      <SkillsView
+        aiName={aiName}
+        skills={[]}
+        tabLinks={ROOM_LINKS}
+        tabExtra={TAB_EXTRA}
+        knowledgeHref={KNOWLEDGE_HREF}
+        content={
+          api.state === "loading" ? <LoadingBody shape="list" /> : <ErrorState code={api.code} acts={[api.reload]} />
+        }
+      />
     );
   return <Board api={api} aiName={aiName} />;
 }

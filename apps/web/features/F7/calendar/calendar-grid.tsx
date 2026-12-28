@@ -6,6 +6,7 @@
 import type { DragEvent, MouseEvent, ReactNode } from "react";
 import { Flame } from "lucide-react";
 import { ColorTag, KSelect, type KOption } from "@/components/k";
+import { StaleNote, staleAttrs } from "@/components/k/stale";
 import "../../F4/ticket-list/ticket-list.css";
 import "./calendar.css";
 import { WEEKDAYS, type CalCell } from "./month";
@@ -130,6 +131,8 @@ export interface CalendarGridProps {
   onOpenItem?: (number: string) => void;
   /** 渡したら道具の帯は出したまま押す物を全部押せない形（ネイティブの disabled）にし、表と期限の無い物の箱の代わりにこれ（読み込み中・K-1406） */
   content?: ReactNode;
+  /** 月・帯・言葉を替えて待っている間：道具の帯は押せるまま、格子だけ薄く押せない形にする（K-2046） */
+  stale?: boolean;
 }
 
 export function CalendarGrid({
@@ -147,6 +150,7 @@ export function CalendarGrid({
   onDropOn,
   onOpenItem,
   content,
+  stale = false,
 }: CalendarGridProps) {
   // 読み込み中（content）は押す物を全部押せない形にし、動きを渡さない（案 B・answer=d467f54b07d4）
   const off = content !== undefined;
@@ -208,10 +212,11 @@ export function CalendarGrid({
               />
             </span>
           </div>
+          <StaleNote on={!off && stale} label="カレンダーを読み込んでいます" />
           {off ? (
             content
           ) : (
-            <div className="k-f7-calendar-scroll k-fixed-scroll">
+            <div className="k-f7-calendar-scroll k-fixed-scroll" {...staleAttrs(stale)}>
               <table
                 className="k-f7-calendar-table"
                 aria-label={monthLabel}

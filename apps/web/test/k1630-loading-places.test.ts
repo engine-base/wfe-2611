@@ -36,10 +36,10 @@ interface Place {
 const holderOf = (p: Place): Holder =>
   p.flow ? "flow" : p.detail ? "detail" : p.box ? "box" : p.panel ? "panel" : "page";
 
-/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。82 ファイル・107 か所 */
+/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。82 ファイル・108 か所 */
 const PLACES: Readonly<Record<string, Place>> = {
   "app/(ops)/ops/skills/catalog-screen.tsx": { n: 1, at: "頁の枠 PageBody の中（見出しの下・K-2032）" },
-  "app/(work)/ai/skills/skills-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
+  "app/(work)/ai/skills/skills-screen.tsx": { n: 1, at: "頁の枠の中（題と部屋のタブの下・K-2046）" },
   "app/(work)/company-model/screen.tsx": { n: 1, at: "管理の枠の頁の枠 PageBody の中（見出しの下・K-2048）" },
   "app/(work)/records/[id]/record-detail-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "app/(work)/(ledger)/records/page.tsx": { n: 1, at: "頁の入口の fallback（台帳の枠の中・タブの下・K-2035）" },
@@ -67,7 +67,10 @@ const PLACES: Readonly<Record<string, Place>> = {
   "features/F10/ws/settings.tsx": { n: 1, at: "頁の枠の中" },
   "features/F11/requests/requests-page.tsx": { n: 3, at: "頁の枠ごと 2・頁の枠の中の区画 1（形 lines）" },
   "features/F12/billing/views.tsx": { n: 1, at: "頁の枠 PageBody の中" },
-  "features/F12/help/help-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
+  "features/F12/help/help-screen.tsx": {
+    n: 1,
+    at: "頁の枠の中（余白のある .k-uh-top・題と「問い合わせる」の下・K-2046）",
+  },
   "features/F12/help/notice-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "features/F12/help/thread-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "features/F12/ops-plan-mcp/plan-mcp-views.tsx": { n: 1, at: "頁の枠の中（.k-op-body）" },
@@ -134,7 +137,10 @@ const PLACES: Readonly<Record<string, Place>> = {
     at: "右の窓・中央の窓の中 .k-peek-body（番号を引く間・左右の余白 0・読み終えた詳細の列と同じ左右）",
   },
   "features/F4/versions/versions-view.tsx": { n: 1, at: "版の頁の枠の中の右の列（形 lines）" },
-  "features/F5/approve-complete/queue.tsx": { n: 1, at: "頁の枠の中（余白のある .k-ap-body）" },
+  "features/F5/approve-complete/queue.tsx": {
+    n: 1,
+    at: "頁の枠の中（余白のある .k-ap-body・頁の入口の fallback も同じ部品）",
+  },
   "features/F5/more/focus/focus-view.tsx": {
     n: 2,
     at: "集中の面の本文（余白のある .k-more-focus-main）・余白のあるカードの中（形 lines）",
@@ -169,7 +175,7 @@ const PLACES: Readonly<Record<string, Place>> = {
   "features/F7/overview/overview-view.tsx": { n: 2, at: "一覧の本文（余白のある .k-list-body の中）" },
   "features/F9/knowledge/admin-main.tsx": { n: 1, at: "余白のあるカード Card の中（形 lines）" },
   "features/F9/knowledge/dialogs.tsx": { n: 1, at: "小窓 Dialog の本文（余白のある .k-dialog-body・形 lines）" },
-  "features/F9/knowledge/knowledge-page.tsx": { n: 3, at: "余白のあるカード Card の中（形 lines）" },
+  "features/F9/knowledge/knowledge-page.tsx": { n: 4, at: "余白のあるカード Card の中（形 lines）" },
   "features/F9/knowledge/review-admin.tsx": { n: 2, at: "余白のあるカード Card の中（形 lines）" },
   "features/F9/settings/fields-container.tsx": { n: 1, at: "頁の枠の中（形 lines）" },
   "features/F9/settings/settings-page.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
@@ -192,6 +198,8 @@ const PLACES: Readonly<Record<string, Place>> = {
 const OWN: Readonly<Record<string, { busy?: number; text?: number; why: string }>> = {
   "components/ai/work.tsx": { busy: 1, why: "読み込みではない（AI が作業している間の印）" },
   "components/views/timeline.tsx": { text: 1, why: "前の画面の部品（新しい画面の部品 components/k を使わない所）" },
+  "features/F11/portal/new-request-page.tsx": { text: 1, why: "work-page.tsx と同じ（前は空白だった・K-2046）" },
+  "features/F11/portal/request-page.tsx": { text: 2, why: "work-page.tsx と同じ（前は空白だった・K-2046）" },
   "features/F11/portal/work-page.tsx": {
     text: 1,
     why: "ゲストの場所（外枠の無い頁・K-1401 の決めで棒にしない所）。字だけの形を積み石に替えるかは決める人に聞く",
@@ -379,7 +387,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 82, sites: 107 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 82, sites: 108 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {
