@@ -417,7 +417,15 @@ test("K1524-UI-010 /workspace/ai（管理者）：listAiConnections を 1 回。
   expect(mk.count("mine")).toBe(0);
   await expect(page.locator(".k-inv-ws")).toBeVisible();
   const sub = page.locator('aside[aria-label="ワークスペースの管理の中"]');
-  await expect(sub.locator(".k-me-sub-t")).toHaveText(["メンバー", "チケットの設定", "記録", "つないだ AI", "設定"]);
+  await expect(sub.locator(".k-me-sub-t")).toHaveText([
+    "メンバー",
+    "チケットの設定",
+    "記録",
+    "つないだ AI",
+    "設定",
+    "AI の動かし方",
+    "退会する",
+  ]);
   await expect(sub.getByRole("link", { name: "つないだ AI", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(WS_SEC)).toContainText("会社の全員（5 件）");
   await expect(rows(page, WS_SEC).nth(2)).toContainText("佐藤 花子 ・ Claude（claude.ai）");
