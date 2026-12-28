@@ -101,12 +101,16 @@ function useViewReload(view: ListView, data: TicketList): PeekReload | undefined
 }
 
 /** 本人の名前と、書けるグループがあるか（外枠と同じ問い合わせを分け合う。口を 2 回呼ばない） */
-function useViewer(enabled: boolean): { name: string; canCreate: boolean } {
+/** ワークスペースの管理（メンバー・チケットの設定）を開ける役 */
+const ADMIN_ROLES: readonly string[] = ["owner", "admin"];
+
+function useViewer(enabled: boolean): { name: string; canCreate: boolean; admin: boolean } {
   const who = useQuery({ queryKey: ["me"], queryFn: me, enabled, ...ONCE, retryOnMount: false }); // /me は 1 画面 1 回：断られた後に付いた部品が読み直さない（K235-UI-006）
   const scopes = useQuery({ queryKey: SCOPES_KEY, queryFn: () => readScopes("tickets"), enabled, ...ONCE });
   return {
     name: who.data?.display_name ? String(who.data.display_name) : "",
     canCreate: (scopes.data?.writable.length ?? 0) > 0,
+    admin: ADMIN_ROLES.includes(String(who.data?.role_id ?? "")),
   };
 }
 
@@ -254,7 +258,7 @@ function ListBody({
     return (
       <div className="k-list-body k-fixed-scroll" data-first>
         <ListEmpty name={viewer.name} canCreate={viewer.canCreate} onCreate={onCreate} />
-        <FirstSide setup={setup} />
+        <FirstSide setup={setup} admin={viewer.admin} />
       </div>
     );
   if (mine && list.state !== "ok")

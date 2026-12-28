@@ -29,4 +29,5 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-overview-amounts", screen: "tickets", label: "概要の右の列：残りの量（実績の線・予定の点線・「予定より 4h 遅れ」）と分類ごと（選択肢ごとの帯と「9 / 12」）", ticket: "K-1958" },
   { id: "v107-overview-amounts-none", screen: "tickets", label: "概要の右の列：元の値が無いとき（残りの量・分類ごとに、何を入れると出るかの 1 行）", ticket: "K-1958" },
   { id: "v107-log-ops", screen: "audit", label: "記録：札「運営がしたこと」で絞った形（「佐藤（Kaname の運営） が ワークスペースの中を見た」・理由・人の丸は付けない）", ticket: "K-1964" },
+  { id: "v107-list-side", screen: "tickets", label: "一覧の右の列：「いつでもできること」の 3 つと「すべて」「分身の部屋へ」が、今ある画面へのリンク", ticket: "K-1968" },
 ];
