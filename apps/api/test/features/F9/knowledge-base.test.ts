@@ -257,6 +257,8 @@ const SAMPLE_OUTPUT: Record<string, Record<string, unknown>> = {
   KnowledgeMustSet: { id: U, must: true, used: 1, limit: 10 },
   KnowledgeSimilar: { pages: [] },
 };
+/** 答えに在る時だけ付く鍵（見本には入れない）。upload は AI が書いている間のページだけに付く（K-2034） */
+const OPTIONAL_OUTPUT: Record<string, string[]> = { KnowledgePageDetail: ["upload"] };
 /** 断りの状態コード（口ごとに要る物）。読む口に 409 は無い */
 const NEEDS: Record<string, number[]> = {
   getKnowledgePage: [404],
@@ -418,7 +420,9 @@ describe("K-675 ナレッジの口の置き場", () => {
       const s = SCHEMAS[name] as unknown as
         { shape: Record<string, unknown>; safeParse: (v: unknown) => { success: boolean } } | undefined;
       expect(s, name).toBeDefined();
-      expect(Object.keys(s!.shape).sort(), `${name} の鍵（契約）`).toEqual(Object.keys(sample).sort());
+      expect(Object.keys(s!.shape).sort(), `${name} の鍵（契約）`).toEqual(
+        [...Object.keys(sample), ...(OPTIONAL_OUTPUT[name] ?? [])].sort(),
+      );
       expect(s!.safeParse(sample).success, `${name} の見本`).toBe(true);
       expect(s!.safeParse({ ...sample, extra_key: 1 }).success, `${name} に知らない鍵`).toBe(false);
     }

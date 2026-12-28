@@ -295,15 +295,15 @@ describe("K-711 決まり・業務の型の口を契約から外す", () => {
     expect(flow.blueprint["A131"]?.screen, "裏側の表の A131 の画面").toBe("clone-chat");
   });
 
-  it("K711-API-017 第 1 フェーズの画面は 35：rules・work-types は v2 で DEFERRED に理由・spec-dependencies の screen_count_v1 も 35", () => {
+  it("K711-API-017 第 1 フェーズの画面は 47：rules・work-types は v2 で DEFERRED に理由・spec-dependencies の screen_count_v1 も 47", () => {
     const flow = JSON.parse(read("05_flow", "flow.json")) as FlowDoc;
-    // 後から入った段11 の K-870（ゲスト・D-155）が前の取引先の画面 clients を第 1 フェーズから外したので 34
-    expect(flow.screens.filter((x) => x.release === "v1").length, "第 1 フェーズの画面の数").toBe(34);
+    // 後から入った段11 の K-870（ゲスト・D-155）が前の取引先の画面 clients を第 1 フェーズから外したので 34。v1.0.7 で業務と運営の画面 13 枚（records・tasks・skills・ledger-def など・D-200・D-201）が入って 47
+    expect(flow.screens.filter((x) => x.release === "v1").length, "第 1 フェーズの画面の数").toBe(47);
     for (const sid of ["rules", "work-types"]) {
       expect(flow.screens.find((x) => x.id === sid)?.release, sid).toBe("v2");
       expect(flow.deferred[sid] ?? "", `${sid} の送った理由`).toContain("D-152.20");
     }
-    expect(read("spec-dependencies.yaml")).toMatch(/- id: screen_count_v1\n(?: {2}.*\n)*? {2}expected_value: 34\n/);
+    expect(read("spec-dependencies.yaml")).toMatch(/- id: screen_count_v1\n(?: {2}.*\n)*? {2}expected_value: 47\n/);
   });
 
   it("K711-API-018 キャンバスの対応表の later（canvas_gate.py の CV4）：第 1 フェーズの画面・flow に無い画面・空の並びは 2 で終わり、今の対応表は 0", () => {
@@ -314,6 +314,7 @@ describe("K-711 決まり・業務の型の口を契約から外す", () => {
         "04_design/canvas-screens.json",
         "05_flow/flow.json",
         "apps/web/app/(dev)/dev/mock/f1/mocks.tsx",
+        "apps/web/app/(dev)/dev/mock/v2/mocks.tsx",
       ])
         cpSync(join(ROOT, p), join(dir, p), { recursive: true });
       const map = JSON.parse(read("04_design", "canvas-screens.json")) as { later: Record<string, unknown> };
