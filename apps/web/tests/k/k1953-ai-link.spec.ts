@@ -7,6 +7,8 @@ import { signupViaApi } from "../_lib/api";
 import { WS_NAME, openAt } from "./f10-kit";
 import { C1, composer, mockTalk } from "./talk-mock";
 import { openRoom } from "./room-mock";
+import { expectArrived } from "../_lib/arrive";
+import { expectDisabled } from "../_lib/hydrated";
 
 type Op = "read" | "start" | "finish" | "remove";
 interface Reply {
@@ -85,11 +87,11 @@ test("K1953-UI-001 入口：自分の設定の左メニューに「AI との連�
   await openAt(page, owner.token, "/account/ai");
   const sub = page.locator('aside[aria-label="自分の設定の中"]');
   await sub.getByRole("link", { name: "AI との連携", exact: true }).click();
-  await expect(page).toHaveURL(/\/account\/ai-link$/);
+  await expectArrived(page, /\/account\/ai-link$/);
   await expect(page.getByRole("heading", { level: 1, name: "AI との連携", exact: true })).toBeVisible();
   await expect(sub.getByRole("link", { name: "AI との連携", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(linkBtn(page)).toBeVisible();
-  expect(mk.count("read")).toBe(1);
+  await expect.poll(() => mk.count("read")).toBe(1);
 });
 
 test("K1953-UI-002 この環境で ChatGPT が使えない（client ID が無い）：ChatGPT の行と「ChatGPT と連携する」は出ない。Claude の行と「AI を動かす場所」は出る（壊れない）", async ({
@@ -112,14 +114,16 @@ test("K1953-UI-003 連携する：「ChatGPT と連携する」→ 始める口�
   await expect(row(page, "chatgpt").getByText("まだ連携していません", { exact: true })).toBeVisible();
   await linkBtn(page).click();
   await expect(unlinkBtn(page)).toBeVisible();
-  await expect(page).toHaveURL(/\/account\/ai-link$/);
+  await expectArrived(page, /\/account\/ai-link$/);
   await expect(row(page, "chatgpt").getByText("連携済み", { exact: true })).toBeVisible();
-  expect(mk.count("start")).toBe(1);
-  expect(mk.calls.filter((c) => c.op === "finish").map((c) => c.body)).toEqual([{ code: "code-1", state: "state-1" }]);
+  await expect.poll(() => mk.count("start")).toBe(1);
+  await expect
+    .poll(() => mk.calls.filter((c) => c.op === "finish").map((c) => c.body))
+    .toEqual([{ code: "code-1", state: "state-1" }]);
   // 読み直しても、もう一度は送らない
   await page.reload();
   await expect(unlinkBtn(page)).toBeVisible();
-  expect(mk.count("finish")).toBe(1);
+  await expect.poll(() => mk.count("finish")).toBe(1);
 });
 
 test("K1953-UI-004 うまくいかない戻り：戻りの口が 409 → 「確かめられませんでした」、410 → 「時間が切れました」、502 → 「届きませんでした」。許さずに戻った（error つき）は戻りの口を呼ばない。どれも「ChatGPT と連携する」は残る", async ({
@@ -136,14 +140,14 @@ test("K1953-UI-004 うまくいかない戻り：戻りの口が 409 → 「確�
     mk.on.finish = () => reply;
     await page.goto("/account/ai-link?code=c&state=s");
     await expect(page.locator(SEC).getByText(text, { exact: true })).toBeVisible();
-    await expect(page).toHaveURL(/\/account\/ai-link$/);
+    await expectArrived(page, /\/account\/ai-link$/);
     await expect(linkBtn(page)).toBeEnabled();
   }
-  const before = mk.count("finish");
   await page.goto("/account/ai-link?error=access_denied&state=s");
   await expect(page.locator(SEC).getByText(cases[0]![1], { exact: true })).toBeVisible();
-  await expect(page).toHaveURL(/\/account\/ai-link$/);
-  expect(mk.count("finish")).toBe(before);
+  await expectArrived(page, /\/account\/ai-link$/);
+  // 上の 3 回のほかには、戻りの口へ送っていない
+  await expect.poll(() => mk.count("finish")).toBe(cases.length);
 });
 
 test("K1953-UI-005 始められない：始める口が 409（この環境ではまだ使えない）→ 文を出し、道は変わらない。502 → 「届きませんでした」。ボタンはまた押せる", async ({
@@ -161,7 +165,7 @@ test("K1953-UI-005 始められない：始める口が 409（この環境では
   await expect(
     page.locator(SEC).getByText("ChatGPT に届きませんでした。少し待ってから、もう一度押してください", { exact: true }),
   ).toBeVisible();
-  await expect(page).toHaveURL(/\/account\/ai-link$/);
+  await expectArrived(page, /\/account\/ai-link$/);
   await expect(linkBtn(page)).toBeEnabled();
   expect(mk.count("finish")).toBe(0);
 });
@@ -176,7 +180,7 @@ test("K1953-UI-006 外す：連携済みの行の「連携を外す」→ 外す
   await unlinkBtn(page).click();
   await expect(linkBtn(page)).toBeVisible();
   await expect(unlinkBtn(page)).toHaveCount(0);
-  expect(mk.count("remove")).toBe(1);
+  await expect.poll(() => mk.count("remove")).toBe(1);
 });
 
 // ---------------------------------------------------------------- 会話の入力欄で AI を選ぶ
@@ -215,7 +219,7 @@ test("K1953-UI-008 会話：連携済みの人には「AI：Claude ▾」が出�
   await composer(page).fill("要点をまとめて");
   await send(page).click();
   await expect.poll(() => t.says.map((s) => s.body)).toEqual([{ text: "要点をまとめて", provider: "chatgpt" }]);
-  expect(t.says[0]!.id).toBe(C1);
+  await expect.poll(() => t.says[0]?.id).toBe(C1);
   await page.reload();
   await expect(aiPick(page)).toHaveText("AI：ChatGPT ▾");
   await aiPick(page).click();
@@ -232,7 +236,7 @@ test("K1953-UI-009 会話：PC をつないでいない人でも、ChatGPT を�
   const t = await mockTalk(page, { pc: "none" });
   await mockLinks(page, { linked: true });
   await openRoom(page, "/ai/talk");
-  await expect(composer(page)).toBeDisabled();
+  await expectDisabled(composer(page));
   await aiPick(page).click();
   await page.getByRole("menuitem", { name: "ChatGPT", exact: true }).click();
   await expect(composer(page)).toBeEnabled();
@@ -241,5 +245,21 @@ test("K1953-UI-009 会話：PC をつないでいない人でも、ChatGPT を�
   await expect.poll(() => t.says.map((s) => s.body)).toEqual([{ text: "PC なしで話す", provider: "chatgpt" }]);
   await aiPick(page).click();
   await page.getByRole("menuitem", { name: "Claude", exact: true }).click();
-  await expect(composer(page)).toBeDisabled();
+  await expectDisabled(composer(page));
+});
+
+test("K1953-UI-010 下絵 v107-ai-link-unlink：連携済みの ChatGPT の行に「連携を外す」が 1 つ・Claude の行には出ない・「ChatGPT と連携する」は出ない。口は呼ばない", async ({
+  page,
+}) => {
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname.startsWith("/api/")) calls.push(r.url());
+  });
+  await page.goto("/dev/mock/v107-gray/v107-ai-link-unlink");
+  await expect(page.locator('[data-mock="v107-ai-link-unlink"]')).toBeVisible();
+  await expect(row(page, "chatgpt").getByRole("button", { name: "連携を外す", exact: true })).toHaveCount(1);
+  await expect(row(page, "chatgpt").getByText("連携済み", { exact: true })).toBeVisible();
+  await expect(row(page, "claude").getByRole("button")).toHaveCount(0);
+  await expect(linkBtn(page)).toHaveCount(0);
+  expect(calls).toEqual([]);
 });

@@ -48,6 +48,7 @@ const PLACES: Readonly<Record<string, Place>> = {
   "features/F10/account/profile.tsx": { n: 1, at: "頁の枠 .k-page.k-me-page の中" },
   "features/F10/account/sessions-area.tsx": { n: 1, at: "余白のある区画のカードの中（形 lines）" },
   "features/F10/ai/me-ai-screen.tsx": { n: 1, at: "頁の枠の中" },
+  "features/F10/ai-link/ai-link-screen.tsx": { n: 1, at: "頁の枠 .k-page.k-me-page の中（見出しの下・K-1953）" },
   "features/F10/ai/ws-ai-screen.tsx": { n: 1, at: "頁の枠の中" },
   "features/F10/invite/members-page.tsx": { n: 2, at: "頁の枠の中（タブの下・.k-inv-body）" },
   "features/F10/member/views.tsx": { n: 1, at: "頁の枠の中（.k-f10d-body）" },
