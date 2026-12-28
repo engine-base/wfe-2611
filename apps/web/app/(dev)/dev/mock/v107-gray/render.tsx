@@ -15,6 +15,7 @@ import {
   type DayItem,
 } from "@/features/F7/calendar/views";
 import { AI_LINK_VIEWS } from "./render-ai-link";
+import { RunLogFilter } from "./render-run-log";
 
 const NOW = "2026-12-06T03:00:00Z";
 const TODO = { id: "s1", key: "todo", name: "未着手", color_key: "gray" };
@@ -119,6 +120,7 @@ const VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-gray-day-create": DayCreate,
   "v107-gray-calendar-week": CalendarWeek,
   "v107-gray-member-usage": MemberUsage,
+  "v107-run-log-filter": RunLogFilter,
   ...AI_LINK_VIEWS,
 };
 
