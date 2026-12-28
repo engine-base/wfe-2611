@@ -4,7 +4,7 @@
 .k-v2kb {
   display: grid;
   grid-auto-flow: column;
-  /* 列（＝カード）の幅はどれも同じ 280。段階が多い時は、縮めずに箱の中で横に流す（決める人 2026-12-29・K-2035）。箱がそれより狭い時は箱の幅まで */
+  /* 列（＝カード）の幅はどれも同じ 280。段階が多い時は、縮めずに箱の中で横に流す（決める人 2026-12-29・K-2035。PC の幅の決め。スマホの幅は下の @media で前のまま 180） */
   grid-auto-columns: min(var(--k-c-create-aside-width), 100%);
   gap: var(--k-s-md);
   align-items: start;
@@ -15,6 +15,11 @@
   position: relative;
   overflow-x: auto;
   padding-bottom: var(--k-s-md);
+}
+@media (max-width: 767px) {
+  .k-v2kb {
+    grid-auto-columns: calc(var(--k-c-create-pick-width) + var(--k-s-md) + var(--k-s-xs));
+  }
 }
 .k-v2kb-col {
   display: grid;
