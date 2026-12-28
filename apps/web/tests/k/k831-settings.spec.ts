@@ -415,7 +415,8 @@ test("K831-UI-018 作らない物が無い：「取引先」の区画・取引�
   for (const t of ["取引先", "書き出", "ダウンロード", "エクスポート"]) {
     await expect(page.locator(SEC)).not.toContainText(t);
   }
-  await expect(page.locator(`${SEC} section.k-set-card`)).toHaveCount(4);
+  // 4 つ＋「期限と詰まりの印」（K-1957）
+  await expect(page.locator(`${SEC} section.k-set-card`)).toHaveCount(5);
 });
 
 test("K831-UI-019 「消す手続き」：小窓の登録（SETTINGS_DIALOGS の delete）が無い間は aria-disabled で押しても何も起きない。登録がある（K-832 が足す）と押せる形", async ({

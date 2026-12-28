@@ -16,6 +16,9 @@
   line-height: var(--k-c-list-box-title-lh);
 }
 .k-list-box-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--k-c-list-target-height);
   margin-left: auto;
   font-size: var(--k-text-body-sm);
   font-weight: var(--k-fw-body);

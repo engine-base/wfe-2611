@@ -258,6 +258,11 @@ a.k-btn.k-list-act {
   text-decoration: underline;
   cursor: pointer;
 }
+/* リンクは行の中の字なので、高さが効く形にする（押せる所は 24px 以上） */
+a.k-list-text-btn {
+  display: inline-flex;
+  align-items: center;
+}
 .k-list-text-btn:disabled {
   opacity: var(--k-c-button-disabled-opacity);
   cursor: not-allowed;
