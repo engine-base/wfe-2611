@@ -38,9 +38,11 @@ const FIELDS = "追加項目を足す・並べ替える";
 /** K-2018 の正本の文（E-LDG-002・11_tickets/K-2018.md） */
 const LDG_STALE = "別の人が先にこの台帳の形を変えました。読み直してから、もう一度お試しください";
 const minato = (m: RecordsMock) => m.rows[DEALS.id]!.find((r) => r.title === TITLE)!;
-const about = (page: Page) => page.getByRole("region", { name: "この件について" });
+/** 小窓を開いている間は後ろが読み上げの木から外れるので、役でなく要素で当てる */
+const about = (page: Page) => page.locator('section[aria-label="この件について"]');
 const chips = (page: Page) => page.getByRole("group", { name: "絞り込みで絞る" });
-const stuckOnly = (page: Page) => chips(page).getByText("止まっている", { exact: true }).click();
+/** 札の字は件数つき（下絵 v2-records：「止まっている 2」）。どの試験も 6 件のうち 2 件が止まっている */
+const stuckOnly = (page: Page) => chips(page).getByRole("button", { name: "止まっている 2", exact: true }).click();
 const deal = (page: Page) => page.getByRole("button", { name: "配る", exact: true });
 const self = (page: Page) => page.getByRole("button", { name: "私がやる", exact: true });
 
@@ -110,7 +112,7 @@ test("K2019-UI-032 案を頼む：案が無く（advice null・advice_state none
   await stuckOnly(page);
   await expect.poll(() => m.adviceAsks.length).toBe(1);
   await expect.poll(() => m.adviceAsks[0]).toEqual({ ledger_id: DEALS.id });
-  await chips(page).getByText("すべて", { exact: true }).click();
+  await chips(page).getByRole("button", { name: "すべて 6", exact: true }).click();
   await stuckOnly(page);
   await expect(page.getByText(ADVICE_TEXT)).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => m.adviceAsks).toHaveLength(1);
@@ -388,7 +390,7 @@ test("K2019-UI-038 幅：375／768／1440 で、案のカード・追加項目�
     await page.getByRole("button", { name: "次の段階へ（受注）" }).click();
     await expect(dialogOf(page, "次の段階へ").getByRole("checkbox")).toHaveCount(2);
     expect(await overflowX(page), `配るものつきの小窓 ${w}`).toBeLessThanOrEqual(0);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveCount(1);
     await page.keyboard.press("Escape");
   }
 });

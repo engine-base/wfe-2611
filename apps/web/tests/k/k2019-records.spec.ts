@@ -98,10 +98,10 @@ test("K2019-UI-002 リストと絞り込み：「リスト」で表に 6 行・�
   await expect(minato).toContainText("7日");
   await expect(bodyRows(page, "案件").filter({ hasText: "ひかり亭 テーブル注文" })).toContainText("—");
   const show = page.getByRole("group", { name: "絞り込みで絞る" });
-  await show.getByText("止まっている", { exact: true }).click();
+  await show.getByRole("button", { name: "止まっている 2", exact: true }).click();
   await expect(bodyRows(page, "案件")).toHaveCount(2);
   await expect(page.getByText("段階が 7 日以上動いていないものです。")).toBeVisible();
-  await show.getByText("自分の担当", { exact: true }).click();
+  await show.getByRole("button", { name: "自分の担当 4", exact: true }).click();
   await expect(bodyRows(page, "案件")).toHaveCount(4);
   await page.getByLabel("題・顧客・担当で探す").fill("みなと");
   await expect(bodyRows(page, "案件")).toHaveCount(1);
@@ -420,6 +420,7 @@ test("K2019-UI-011 幅：375／768／1440 で、カンバン・リスト・取�
     expect(await overflowX(page), `リスト ${w}`).toBeLessThanOrEqual(0);
     await toDraft(page);
     expect(await overflowX(page), `小窓 ${w}`).toBeLessThanOrEqual(0);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    // 小窓を開いている間、後ろの h1 は読み上げの木から外れるので、要素の数で見る
+    await expect(page.locator("h1")).toHaveCount(1);
   }
 });

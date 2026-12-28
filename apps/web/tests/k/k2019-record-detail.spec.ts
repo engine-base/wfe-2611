@@ -30,8 +30,9 @@ import {
 const TITLE = "みなと食品 画像編集サービス";
 const MOVE = "次の段階へ";
 const minato = (m: RecordsMock) => m.rows[DEALS.id]!.find((r) => r.title === TITLE)!;
-const about = (page: Page) => page.getByRole("region", { name: "この件について" });
-const linksOf = (page: Page) => page.getByRole("region", { name: "子チケット・つながり" });
+/** 小窓を開いている間は後ろが読み上げの木から外れるので、区画は役でなく要素で当てる */
+const about = (page: Page) => page.locator('section[aria-label="この件について"]');
+const linksOf = (page: Page) => page.locator('section[aria-label="子チケット・つながり"]');
 const moveBtn = (page: Page) => page.getByRole("button", { name: "次の段階へ（受注）" });
 /** 今日（日本時間）の YYYY-MM-DD */
 const todayJst = (): string => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
@@ -46,7 +47,7 @@ test("K2019-UI-020 開く：1 件・同じ台帳の一覧・台帳の形を 1 �
   const detail = page.getByRole("article", { name: TITLE });
   await expect(detail.getByText(r.number, { exact: true })).toBeVisible();
   await expect(detail.getByText("営業 › 案件", { exact: true })).toBeVisible();
-  await expect(detail.getByText("7 日動いていません")).toBeVisible();
+  await expect(detail.getByText("7 日動いていません", { exact: true })).toBeVisible();
   await expect(detail.getByText(ASK)).toBeVisible();
   const terms = about(page).locator("dt");
   await expect(terms).toHaveText(["段階", "顧客", "金額", "確度", "担当", "提案日"]);
@@ -146,6 +147,7 @@ test("K2019-UI-022 動かす断り：409 E-REC-020（先にほかの人が変え
   await d.getByRole("button", { name: "やめる", exact: true }).click();
   await expect(d).toHaveCount(0);
   await moveBtn(page).click();
+  await expect(d).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(d).toHaveCount(0);
   expect(m.moves).toHaveLength(0);
@@ -293,6 +295,7 @@ test('K2019-UI-027 チケットを付ける：「つながりを足す」で小�
   await expect.poll(() => m.links[2]?.body).toEqual({ ticket_id: FOUND_TICKET.id, kind: "child" });
   // やめる・Esc は口を呼ばない
   await linksOf(page).getByRole("button", { name: "子を足す", exact: true }).click();
+  await expect(d).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(d).toHaveCount(0);
   await expect.poll(() => m.links).toHaveLength(3);
@@ -315,7 +318,7 @@ test("K2019-UI-028 つながりを外す：つながりの行の「外す」で�
   m.force.unlink.push(refuse(503, "E-PAGE-003"));
   await c.getByRole("button", { name: "外す", exact: true }).click();
   await expect(c.getByText(MSG["E-PAGE-003"])).toBeVisible();
-  await expect(linksOf(page).getByRole("heading", { name: "つながり 1" })).toBeVisible();
+  await expect(linksOf(page).getByRole("heading", { name: "つながり 1", includeHidden: true })).toBeVisible();
   await c.getByRole("button", { name: "外す", exact: true }).click();
   await expect(c).toHaveCount(0);
   await expect
@@ -340,7 +343,7 @@ test("K2019-UI-026 幅：375／768／1440 で横のはみ出しが 0（中身・
     await moveBtn(page).click();
     await expect(dialogOf(page, MOVE)).toBeVisible();
     expect(await overflowX(page), `小窓 ${w}`).toBeLessThanOrEqual(0);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveCount(1);
     await page.keyboard.press("Escape");
   }
   await openDetail(page, r.id, 375);

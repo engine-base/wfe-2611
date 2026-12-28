@@ -2,18 +2,20 @@
 // 台帳の 1 件 /records/:id（K-2019）。見た目は下絵と同じ部品（features/V2/record-detail/views.tsx の RecordDetailView）に、口の答えを渡す。
 //   読む：1 件・同じ台帳の一覧・台帳の形を 1 回ずつ（./use-record）。「次の段階へ」は口の答えを待ってから段階を替える。
 //   追加項目の小窓（./use-fields-edit）・チケットを付ける／外す（./use-record-links）
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button, Callout, PageBody, PageHeader, PageLoading, Row, TextLink, notify } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
-import { useShell } from "@/components/shell/context";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
+import { ONCE, SHELL_KEY, readShell } from "@/features/F4/create-ticket/ticket-shell";
 import { LinkAddDialog, UnlinkConfirm } from "@/features/F4/links/views";
 import { recordDetailOf } from "@/features/V2/record-detail/to-props";
 import { RecordDetailView, type RecordMove, type RecordMoveValues } from "@/features/V2/record-detail/views";
 import { aiNameOf, todayJst, type DetailA, type LedgerA, type RecordList } from "@/features/V2/records/answer";
+import { navRoleOfRoleId } from "@/lib/auth/role";
 import { pageText, type LedgerBoard } from "../read";
 import { useFieldsEdit } from "./use-fields-edit";
-import { useRecord, type RecordApi } from "./use-record";
+import { SCREEN, useRecord, type RecordApi } from "./use-record";
 import { useRecordLinks } from "./use-record-links";
 
 const LABEL = "台帳";
@@ -22,9 +24,15 @@ const BAD_AMOUNT = "金額は 0 以上の整数で入れてください";
 /** 管理者の役（記録への入口を出す） */
 const ADMIN = "R1";
 
+/** 見ている人が管理者か。外枠がもう読んだ答え（SHELL_KEY）を見るだけで、ここからは読みに行かない。答えが来るまでは管理者でない側 */
+function useIsAdmin(): boolean {
+  const shell = useQuery({ queryKey: SHELL_KEY, queryFn: () => readShell(SCREEN), ...ONCE, enabled: false });
+  return navRoleOfRoleId(shell.data?.member.role_id) === ADMIN;
+}
+
 function Opened(p: { api: RecordApi; detail: DetailA; list: RecordList; board: LedgerBoard; ledger: LedgerA }) {
   const { api, detail, list, board, ledger } = p;
-  const admin = useShell().role === ADMIN;
+  const admin = useIsAdmin();
   const ai = aiNameOf(board.meta.ai);
   const [moveOpen, setMoveOpen] = useState(false);
   const [moveError, setMoveError] = useState<string | undefined>(undefined);
@@ -149,7 +157,7 @@ export function RecordDetailScreen({ id }: { id: string }) {
   const title = s.kind === "ok" ? s.detail.title : null;
   return (
     <ShellFrame
-      screen="record-detail"
+      screen={SCREEN}
       crumbs={title ? [{ label: LABEL, href: "/records" }, { label: title }] : [{ label: LABEL, href: "/records" }]}
     >
       {s.kind === "loading" ? (
