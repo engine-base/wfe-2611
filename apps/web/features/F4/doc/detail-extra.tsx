@@ -3,6 +3,7 @@
 //   詳細のパネルで追加項目の値をその場で直す・本文を直す入口と帯と確かめの小窓。見た目だけ（値は props・口は呼ばない）
 import type { ReactNode } from "react";
 import { Band, Button, Checkbox, ColorTag, Dialog, NoticeBox, Select, TextArea, TextField } from "@/components/k";
+import { SpecActButtons } from "./spec-act-buttons";
 import type { SpecLine } from "./views";
 import "./extra.css";
 
@@ -70,12 +71,7 @@ export function SpecsItemV3({
         })}
       </ul>
       <div className="k-f4d-spec-acts">
-        <Button variant="outlined" size="sm">
-          ＋ 確認項目を足す
-        </Button>
-        <Button variant="outlined" size="sm" aria-disabled="true" tabIndex={-1} title="まだ使えません">
-          AI の案を出す
-        </Button>
+        <SpecActButtons />
       </div>
     </div>
   );

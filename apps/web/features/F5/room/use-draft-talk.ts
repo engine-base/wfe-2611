@@ -293,6 +293,15 @@ export function setHowAi(on: boolean): void {
   window.dispatchEvent(new Event(HOW_EVENT));
 }
 
+/** 作る画面の会話を開き、書く欄に頼む文を入れて焦点を置く（K-1969）。書きかけは消さない・送るのは本人 */
+export function askInDraftTalk(talk: Pick<DraftTalk, "text" | "setText">, ask: string): void {
+  setHowAi(true);
+  talk.setText(talk.text.trim() === "" ? ask : `${talk.text}\n\n${ask}`);
+  requestAnimationFrame(() =>
+    document.querySelector<HTMLTextAreaElement>('section[aria-label="AI との会話"] textarea')?.focus(),
+  );
+}
+
 export function useHowAi(): boolean {
   return useSyncExternalStore(subHow, readHow, () => false);
 }

@@ -14,6 +14,7 @@ import {
   type CalItem,
   type DayItem,
 } from "@/features/F7/calendar/views";
+import { AiAsk } from "./render-ai-ask";
 import { AI_LINK_VIEWS } from "./render-ai-link";
 import { DueSoon } from "./render-due-soon";
 import { Follow } from "./render-follow";
@@ -140,6 +141,7 @@ const VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-log-ops": LogOps,
   "v107-overview-amounts": OverviewAmounts,
   "v107-overview-amounts-none": OverviewAmountsNone,
+  "v107-ai-ask": AiAsk,
   ...AI_LINK_VIEWS,
 };
 

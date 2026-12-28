@@ -7,7 +7,7 @@ import { ph } from "./phrase";
 import { ChevronLeft, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Button, Select, TextArea, TextField } from "@/components/k";
-import { InertButton } from "@/features/F4/create-ticket/detail-head";
+import { SpecActButtons } from "@/features/F4/doc/spec-act-buttons";
 import { ChoiceRow } from "./proposal";
 import { ChatComposer, Thread, type Entry } from "./talk";
 import "./room.css";
@@ -206,10 +206,7 @@ export function CreateFormView({
             </ul>
           )}
           <div className="k-room-cf-checks-acts">
-            <Button variant="outlined" size="sm">
-              ＋ 確認項目を足す
-            </Button>
-            <InertButton size="sm">AI の案を出す</InertButton>
+            <SpecActButtons />
           </div>
         </section>
       </section>

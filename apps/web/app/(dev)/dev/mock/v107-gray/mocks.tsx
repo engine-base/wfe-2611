@@ -34,4 +34,5 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-stuck", screen: "tickets", label: "「詰まっています」の印（手で上げた理由・保留が 7 日・渡しの返事が 3 日無い）と、上げるボタン → 理由の小窓", ticket: "K-1965" },
   { id: "v107-due-time", screen: "tickets", label: "期限を変える小窓：時刻も選べる（空なら時刻なし・理由は今までどおり必須）", ticket: "K-1966" },
   { id: "v107-follow", screen: "tickets", label: "ガントで期限を動かす確かめ：あとに続くチケットと動いた後の日付が並び、一緒に動かすかを選べる", ticket: "K-1967" },
+  { id: "v107-ai-ask", screen: "tickets", label: "決定にする小窓：「AI に一文にまとめてもらう」と「本文と食い違う所を AI に聞く」が押せる（押すと自分の AI との会話に頼む文が入る）", ticket: "K-1969" },
 ];

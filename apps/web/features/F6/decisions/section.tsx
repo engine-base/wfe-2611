@@ -2,6 +2,7 @@
 // 本文の「決定ログ」の区画（K-397）：決定の一覧と「＋ 決定を足す」の小窓を、口のつなぎ（use-decisions.ts）と見た目の部品（views.tsx）で組む。
 import { useCallback, useRef } from "react";
 import { toViews } from "./to-view";
+import { useAskAi } from "./use-ask-ai";
 import { useAddDecision, useDecisions, useReloadAll } from "./use-decisions";
 import { useReviseCancel } from "./use-revise";
 import { CancelDecisionConfirm, DecisionDialog, DecisionLog, ReviseDialog } from "./views";
@@ -30,6 +31,7 @@ export function DecisionsSection({
   // 小窓を閉じたら焦点を「＋ 決定を足す」に戻す（押したボタンへ）
   const back = useCallback(() => void requestAnimationFrame(() => addRef.current?.focus()), []);
   const add = useAddDecision(ticketId, myName, reload, back);
+  const askAi = useAskAi(ticketId, add.cancel);
   const rv = useReviseCancel(ticketId, read.rows, reload);
   return (
     <>
@@ -58,6 +60,7 @@ export function DecisionsSection({
         busy={add.busy}
         onCancel={add.cancel}
         onSubmit={(v) => void add.submit(v)}
+        onAskAi={askAi}
       />
       <ReviseDialog
         open={rv.revise.open}
