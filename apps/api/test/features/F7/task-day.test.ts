@@ -16,7 +16,7 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { setupMe, type P } from "../F10/me.harness.js";
-import { ids, jst, taskWorld, type Row } from "./task-day.world.js";
+import { ids, jst, TASK_OPS, taskWorld, type Row } from "./task-day.world.js";
 
 const h = setupMe("task-day.ts");
 const { world, ticket, complete, read, commit, close, dataOf, plans, picks } = taskWorld(h);
@@ -421,7 +421,7 @@ describe("K-2017 今日（getMyTaskDay・commitMyTaskDay・closeMyTaskDay）", (
     const w = await world();
     const a = await ticket(w, w.member, { due: jst(0) });
     const b = await ticket(w, w.member, { due: jst(0) });
-    await h.breakPool([...OPS], async () => {
+    await h.breakPool([...TASK_OPS], async () => {
       for (const r of [
         await read(w.member),
         await commit(w.member, { date: jst(0), ticket_ids: [a] }),

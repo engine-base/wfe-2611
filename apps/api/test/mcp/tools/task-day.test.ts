@@ -4,7 +4,7 @@
 //   人と会社は段 11 の土台（apps/api/test/features/F10/me.harness.ts の setupMe）、/mcp の口は K-1516 の土台（apps/api/test/mcp/mcp.harness.ts の mcpWorld）。
 //   道具は口を中で 1 回呼ぶだけで判定を別に持たない：2xx は isError false・structuredContent＝口の体／2xx でない は isError true・structuredContent { status, code }。
 //   入力の形の誤り（inputSchema の外）は口を呼ばずに断る。
-//   道具の定義は apps/api/src/mcp/tools/task-day.ts の export const tools。口の振る舞いは apps/api/src/hooks/task-day.ts の register。
+//   道具の定義は apps/api/src/mcp/tools/task_day.ts の export const tools。口の振る舞いは apps/api/src/hooks/task-day.ts の register。
 // src のモジュールは it の中で動的 import で読む（まだ無いファイルを準備で読んで準備ごと落とさない・answer=8f745003d023）。
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
 import { dirname, join } from "node:path";
@@ -41,7 +41,7 @@ async function setup(): Promise<{ w: MeWorld; mcp: World }> {
   await h.ready();
   for (const op of OPS) h.limits[op] = 10_000;
   const w = await h.world();
-  const mine = (await import(join(SRC, "mcp", "tools", "task-day.ts"))) as Any;
+  const mine = (await import(join(SRC, "mcp", "tools", "task_day.ts"))) as Any;
   const hooks = ((await import(join(SRC, "hooks", "task-day.ts"))) as { register: HookModule }).register.make({
     appPool: h.f.pool,
   } as unknown as HookDeps);
@@ -81,7 +81,7 @@ const direct = async (p: P, date: string): Promise<unknown> =>
 describe("K-2017 今日の MCP の道具（get_my_task_day・commit_my_task_day・close_my_task_day）", () => {
   it("K2017-API-020 道具の表：8 つとも一覧に出る・呼ぶ口・読むだけか・戻せないか・まとまりは self・カードは無し", async () => {
     const { mcp } = await setup();
-    const mine = (await import(join(SRC, "mcp", "tools", "task-day.ts"))) as Any;
+    const mine = (await import(join(SRC, "mcp", "tools", "task_day.ts"))) as Any;
     const table = Object.fromEntries(
       (mine.tools as Any[]).map((t) => [
         t.name,

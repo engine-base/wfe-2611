@@ -4,7 +4,7 @@
    "paths": [
     "apps/api/src/hooks/task-day.ts",
     "apps/api/src/features/F7/task-day/**",
-    "apps/api/src/mcp/tools/task-day.ts",
+    "apps/api/src/mcp/tools/task_day.ts",
     "packages/db/migrations/20261228100000_task_day.sql"
    ],
    "tests": [
