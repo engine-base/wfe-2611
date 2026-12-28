@@ -6,16 +6,29 @@
 # プランの鍵は 3 つの決め打ちでなく鍵の形（運営がプランを足せる・K-1935・D-192.18。在るかは DB の関数が見る）
 _PLAN_KEY = "^[a-z][a-z0-9_]{0,39}$"
 _POLICIES = ["after_days", "keep"]   # N 日たってから・ずっと今の値段（D-128.72）
-_EDITABLE = ["price_monthly", "member_limit", "trial_days", "existing_policy", "notice_days", "new_from", "reason"]
+_EDITABLE = ["price_monthly", "member_limit", "trial_days", "existing_policy", "notice_days", "new_from", "reason",
+             "name", "quotas", "notify_percent"]
+# 上限の行の並び（K-2029・数・値・種類を決め打ちにしない）：0〜20 行の { key（省くと口が付ける）, label, amount（null は数で決めない行）, unit, note }
+_QUOTAS = {"type": "array", "maxItems": 20,
+           "items": {"type": "object", "additionalProperties": False,
+                     "properties": {"key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
+                                    "label": {"type": "string", "minLength": 1, "maxLength": 40, "pattern": "\\S"},
+                                    "amount": {"type": ["integer", "null"], "minimum": 0, "maximum": 2000000000},
+                                    "unit": {"type": "string", "maxLength": 20},
+                                    "note": {"type": "string", "maxLength": 200}},
+                     "required": ["label"]}}
 
-# 体は strict（知らない欄は 422）。new_from の null は決めたらすぐ。trial_days は任意（K-1104）
+# 体は strict（知らない欄は 422）。new_from の null は決めたらすぐ。trial_days は任意（K-1104）。
+#   name・quotas・notify_percent は任意（K-2029）。member_limit の null は上限なし・notify_percent の null は決めていない
 INPUTS = {
-    "createPlanProposal": ("PlanProposalCreateInput", {"plan_key": "string", "price_monthly": "integer", "member_limit": "integer",
+    "createPlanProposal": ("PlanProposalCreateInput", {"plan_key": "string", "price_monthly": "integer", "member_limit": "integer?",
                                                        "trial_days": "integer", "existing_policy": "string", "notice_days": "integer",
-                                                       "new_from": "string?", "reason": "string"}),
-    "updatePlanProposal": ("PlanProposalUpdateInput", {"price_monthly": "integer", "member_limit": "integer", "trial_days": "integer",
+                                                       "new_from": "string?", "reason": "string",
+                                                       "name": "string", "quotas": "array", "notify_percent": "integer?"}),
+    "updatePlanProposal": ("PlanProposalUpdateInput", {"price_monthly": "integer", "member_limit": "integer?", "trial_days": "integer",
                                                        "existing_policy": "string",
-                                                       "notice_days": "integer", "new_from": "string?", "reason": "string"}),
+                                                       "notice_days": "integer", "new_from": "string?", "reason": "string",
+                                                       "name": "string", "quotas": "array", "notify_percent": "integer?"}),
 }
 
 REQUIRED_INPUTS = {
@@ -32,13 +45,16 @@ _RANGES = {
     "notice_days": {"minimum": 30, "maximum": 365},
     "new_from": {"format": "date"},
     "reason": {"minLength": 1, "pattern": "\\S"},
+    "name": {"minLength": 1, "maxLength": 40, "pattern": "\\S"},   # 前後の空白を落として 1〜40 字（K-2029）
+    "quotas": dict(_QUOTAS),
+    "notify_percent": {"minimum": 1, "maximum": 100},
 }
 VALUE_RANGES = {
     "createPlanProposal": {"plan_key": {"pattern": _PLAN_KEY}, **{k: dict(v) for k, v in _RANGES.items()}},
     "updatePlanProposal": {k: dict(v) for k, v in _RANGES.items()},
 }
 
-# 形全体の決まり（K-355 の形）：after_days なら notice_days が要る・keep なら notice_days を送らない。直すは 6 つのうち 1 つ以上（空の体は 422）
+# 形全体の決まり（K-355 の形）：after_days なら notice_days が要る・keep なら notice_days を送らない。直すは直せる欄のうち 1 つ以上（空の体は 422）
 _AFTER_NEEDS_DAYS = {"not": {"properties": {"existing_policy": {"enum": ["after_days"]}}, "required": ["existing_policy"],
                              "not": {"required": ["notice_days"]}}}
 _KEEP_NO_DAYS = {"not": {"properties": {"existing_policy": {"enum": ["keep"]}}, "required": ["existing_policy", "notice_days"]}}
@@ -67,8 +83,8 @@ _STATE = {"status": 409, "code": "E-OPS-021", "body": {"error": "conflict", "cod
           "trigger": "直すは下書きか差し戻された案でない・回すは下書きでない（2 回目に回したのも）。欄も details も付けない",
           "ears_form": "UNWANTED: IF いま直せない・回せない状態の案なら、Kaname は 409 と E-OPS-021 を返し、案も記録も変えない"}
 _NO_CHANGE = {"status": 409, "code": "E-OPS-020", "body": {"error": "conflict", "code": "E-OPS-020"}, "errors": ["E-OPS-020"],
-              "trigger": "値段と人数と無料期間（送らなければ今の版の値）が今のプランと同じ（作るも直した後も）。欄も details も付けない",
-              "ears_form": "UNWANTED: IF 値段と人数が今のプランと同じなら、Kaname は 409 と E-OPS-020 を返し、案も記録も変えない"}
+              "trigger": "値段と人数と無料期間（送らなければ今の版の値）が今のプランと同じで、名前・上限の行・知らせる % も今と同じか送っていない（作るも直した後も）。欄も details も付けない",
+              "ears_form": "UNWANTED: IF 値段と人数と名前と上限の行と知らせる % が今のプランと同じなら、Kaname は 409 と E-OPS-020 を返し、案も記録も変えない"}
 ERRORS_4XX = {
     "createPlanProposal": [
         {"status": 409, "code": "E-OPS-019", "body": {"error": "conflict", "code": "E-OPS-019"}, "errors": ["E-OPS-019"],

@@ -16,8 +16,9 @@ PERMS = {
 
 # 体は strict（知らない欄は 422）
 INPUTS = {
-    "proposeOpsPlanAdd": ("OpsPlanAddInput", {"name": "string", "price_monthly": "integer", "member_limit": "integer",
-                                             "trial_days": "integer", "base_plan_key": "string", "reason": "string"}),
+    "proposeOpsPlanAdd": ("OpsPlanAddInput", {"name": "string", "price_monthly": "integer", "member_limit": "integer?",
+                                             "trial_days": "integer", "base_plan_key": "string", "reason": "string",
+                                             "quotas": "array", "notify_percent": "integer?"}),
 }
 REQUIRED_INPUTS = {
     "proposeOpsPlanAdd": ["name", "price_monthly", "member_limit", "trial_days", "base_plan_key", "reason"],
@@ -31,6 +32,16 @@ VALUE_RANGES = {
         "trial_days": {"minimum": 0, "maximum": 365},
         "base_plan_key": {"pattern": "^[a-z][a-z0-9_]{0,39}$"},
         "reason": {"minLength": 1, "maxLength": 1000, "pattern": "\\S"},
+        # 上限の行・知らせる % は任意（省くと、決めた時に元にするプランの今の版の値を写す）。member_limit の null は上限なし（K-2029）
+        "quotas": {"type": "array", "maxItems": 20,
+                   "items": {"type": "object", "additionalProperties": False,
+                             "properties": {"key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
+                                            "label": {"type": "string", "minLength": 1, "maxLength": 40, "pattern": "\\S"},
+                                            "amount": {"type": ["integer", "null"], "minimum": 0, "maximum": 2000000000},
+                                            "unit": {"type": "string", "maxLength": 20},
+                                            "note": {"type": "string", "maxLength": 200}},
+                             "required": ["label"]}},
+        "notify_percent": {"minimum": 1, "maximum": 100},
     },
 }
 

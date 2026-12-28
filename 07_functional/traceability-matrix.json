@@ -3323,7 +3323,8 @@
     "GET /api/ops/mcp_plan_caps",
     "POST /api/ops/mcp_plan_caps/impact",
     "PUT /api/ops/mcp_plan_caps",
-    "POST /api/ops/plans"
+    "POST /api/ops/plans",
+    "POST /api/ops/plans/:plan_key/recommend"
    ],
    "access_roles": [
     "R6"
@@ -11782,6 +11783,12 @@
      "role": "action",
      "method": "POST",
      "path_draft": "/api/ops/plans"
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plans/:plan_key/recommend"
     }
    ]
   },

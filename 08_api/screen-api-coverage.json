@@ -4,7 +4,7 @@
  "frozen_at": "2026-12-11",
  "summary": {
   "total_screens": 35,
-  "total_apis": 379,
+  "total_apis": 380,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -3203,6 +3203,11 @@
     {
      "role": "action",
      "endpoint": "POST /api/v1/ops/plans",
+     "act": "A133"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/plans/:plan_key/recommend",
      "act": "A133"
     }
    ],

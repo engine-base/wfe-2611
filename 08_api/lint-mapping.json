@@ -2632,6 +2632,17 @@
    ]
   },
   {
+   "method": "POST",
+   "path": "/api/v1/ops/plans/:plan_key/recommend",
+   "implementation_path": "apps/api/src/routes/plans.ts::recommendOpsPlan",
+   "screen_ids_referencing": [
+    "ops-plans"
+   ],
+   "acts": [
+    "A133"
+   ]
+  },
+  {
    "method": "GET",
    "path": "/api/v1/ops/pwned",
    "implementation_path": "apps/api/src/routes/security_events.ts::listOpsPwned",

@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:ce348ee91ee4bf38
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:7ee540a87006f5d9
 export type EndpointKind = "list" | "get" | "create" | "update" | "delete";
 export interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -12413,6 +12413,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       409,
       422,
       409,
+      409,
       413,
       429,
       403,
@@ -12700,6 +12701,60 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "scope": "ops_all",
       "adminOnly": false,
       "cap": "plan_propose",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/plans/:plan_key/recommend",
+    "operationId": "recommendOpsPlan",
+    "table": "plans",
+    "kind": "create",
+    "input": "PlansInput",
+    "success": 200,
+    "output": "PlanOps",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C4",
+      "C6"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A133"
+    ],
+    "screens": [
+      "ops-plans"
+    ],
+    "perm": {
+      "word": "ops:plan_decide",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "plan_decide",
       "stepUp": null,
       "row": null
     },
@@ -20413,4 +20468,4 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   }
 ];
-export const OPENAPI_HASH = "ce348ee91ee4bf38";
+export const OPENAPI_HASH = "7ee540a87006f5d9";

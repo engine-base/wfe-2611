@@ -3,6 +3,7 @@
 //   ここで見る順：① 値の決まり（契約の VALUE_RANGES と同じ字・外れは 422・入口に頼らない 2 層目）→
 //   ② opsTx の 1 取引で DB の関数 app.ops_plan_add_propose を 1 回呼ぶ（プランの行＝まだ出ていない形・案＝決める人を待っている・記録を同じ取引で書く）→
 //   断り：name_taken → 409 E-OPS-019（欄なし）・元にするプランが無い（P0002）→ 404（欄なし）・値の外（22023）→ 422。作れたら 201 と案の 1 行。
+//   人数は null（上限なし）も受ける。上限の行・知らせる % は任意（省くと、決めた時に元にするプランの今の版の値を写す・K-2029）。
 //   決める・差し戻すは今ある口（decide.ts）。DB の断りは opsErrorReply（K-947）。ログは場所と SQLSTATE だけ（名前・値段・理由を出さない）
 import type pg from "pg";
 import { kanameError } from "@kaname/errors";
@@ -11,6 +12,7 @@ import { opsErrorReply, opsTx } from "../db.js";
 import {
   MEMBERS_MAX,
   MEMBERS_MIN,
+  NAME_MAX,
   PLAN_KEY,
   PRICE_MAX,
   REASON_MAX,
@@ -20,10 +22,10 @@ import {
   type Answer,
   type Detail,
 } from "./write.js";
+import { checkShape } from "./shape.js";
 
 const WHERE = "plans";
-/** 名前の長さ（顧客の画面と請求書に出る） */
-export const NAME_MAX = 40;
+export { NAME_MAX };
 /** 受ける欄（全部が必須） */
 export const ADD_FIELDS = ["name", "price_monthly", "member_limit", "trial_days", "base_plan_key", "reason"] as const;
 
@@ -38,7 +40,7 @@ const isText = (v: unknown, max: number): boolean => {
 function ok(k: string, v: unknown): boolean {
   if (k === "name") return isText(v, NAME_MAX);
   if (k === "price_monthly") return isInt(v, 0, PRICE_MAX);
-  if (k === "member_limit") return isInt(v, MEMBERS_MIN, MEMBERS_MAX);
+  if (k === "member_limit") return v === null || isInt(v, MEMBERS_MIN, MEMBERS_MAX);
   if (k === "trial_days") return isInt(v, TRIAL_MIN, TRIAL_MAX);
   if (k === "base_plan_key") return typeof v === "string" && PLAN_KEY.test(v);
   if (k === "reason") return isText(v, REASON_MAX);
@@ -52,12 +54,14 @@ export function checkAdd(input: Record<string, unknown>): { body: Record<string,
     message: "必須",
   }));
   for (const [k, v] of Object.entries(input)) {
-    if (v === undefined) continue;
+    if (v === undefined || k === "quotas" || k === "notify_percent") continue;
     if (!ok(k, v)) details.push({ field: k, message: "値の決まりの外" });
   }
-  if (details.length) return { reply: invalid(details) };
+  const shape = checkShape(input);
+  if (!shape.ok) details.push(...shape.details);
+  if (details.length || !shape.ok) return { reply: invalid(details) };
   return {
-    body: { ...input, name: String(input["name"]).trim(), reason: String(input["reason"]).trim() },
+    body: { ...input, ...shape.patch, name: String(input["name"]).trim(), reason: String(input["reason"]).trim() },
   };
 }
 

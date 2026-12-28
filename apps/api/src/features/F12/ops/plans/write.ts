@@ -3,11 +3,14 @@
 //   ここで見る順：① 値の決まりと組み合わせ（契約の VALUE_RANGES・INPUT_RULES と同じ字・外れは 422）→
 //   ② opsTx の 1 取引で DB の関数を 1 回呼ぶ → 断りの言葉（open_exists と一意の違反 23505 は 409 E-OPS-019・no_change は 409 E-OPS-020・
 //   state は 409 E-OPS-021・not_owner は 403 FORBIDDEN・invalid は 422）→ 作るは 201・直す・回すは 200。
+//   名前・上限の行・知らせる %・人数の上限なし（K-2029）：名前は 1〜40 字・上限の行と % は shape.ts の checkShape。
+//   同じ名前のプラン・待っている新しいプランの案（DB の関数が出す 23505・制約の名前なし）は 422（欄 name）。
 //   DB の断りは opsErrorReply（K-947）。ログは場所と SQLSTATE だけ（値段・理由を出さない）
 import type pg from "pg";
 import { kanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../../contract/deps.js";
 import { opsErrorReply, opsTx } from "../db.js";
+import { checkShape } from "./shape.js";
 
 const WHERE = "plans";
 
@@ -24,6 +27,10 @@ export const REASON_MAX = 1000;
 /** 無料期間の日数（0 なら無し・K-1104・D-156.62） */
 export const TRIAL_MIN = 0;
 export const TRIAL_MAX = 365;
+/** 名前の長さ（顧客の画面と請求書に出る） */
+export const NAME_MAX = 40;
+/** checkShape に回す欄（badValue に回さない） */
+const SHAPE_FIELDS: readonly string[] = ["quotas", "notify_percent"];
 /** 直すで受ける欄（plan_key は直せない） */
 const EDITABLE = [
   "price_monthly",
@@ -33,6 +40,9 @@ const EDITABLE = [
   "notice_days",
   "new_from",
   "reason",
+  "name",
+  "quotas",
+  "notify_percent",
 ] as const;
 
 export type Answer = { data?: unknown; error?: unknown };
@@ -61,7 +71,11 @@ const isDate = (v: string): boolean => {
 function badValue(k: string, v: unknown): string | null {
   if (k === "plan_key") return typeof v === "string" && PLAN_KEY.test(v) ? null : k;
   if (k === "price_monthly") return isInt(v, 0, PRICE_MAX) ? null : k;
-  if (k === "member_limit") return isInt(v, MEMBERS_MIN, MEMBERS_MAX) ? null : k;
+  if (k === "member_limit") return v === null || isInt(v, MEMBERS_MIN, MEMBERS_MAX) ? null : k;
+  if (k === "name") {
+    const s = typeof v === "string" ? v.trim() : "";
+    return s.length >= 1 && [...s].length <= NAME_MAX ? null : k;
+  }
   if (k === "trial_days") return isInt(v, TRIAL_MIN, TRIAL_MAX) ? null : k;
   if (k === "existing_policy") return typeof v === "string" && POLICIES.includes(v) ? null : k;
   if (k === "notice_days") return isInt(v, NOTICE_MIN, NOTICE_MAX) ? null : k;
@@ -83,33 +97,50 @@ function badPair(input: Record<string, unknown>): Detail[] {
   return [];
 }
 
+/** 名前は前後の空白を落として渡す（鍵が無ければ足さない） */
+const trimmedName = (input: Record<string, unknown>): Record<string, unknown> =>
+  typeof input["name"] === "string" ? { name: input["name"].trim() } : {};
+
 /** ① 作るの入力。通れば DB に渡す体（理由は前後の空白を落とす） */
 export function checkCreate(input: Record<string, unknown>): { body: Record<string, unknown> } | { reply: HookReply } {
   const required = ["plan_key", "price_monthly", "member_limit", "existing_policy", "reason"];
   const details: Detail[] = required.filter((k) => input[k] === undefined).map((k) => ({ field: k, message: "必須" }));
   for (const [k, v] of Object.entries(input)) {
-    if (v === undefined) continue;
+    if (v === undefined || SHAPE_FIELDS.includes(k)) continue;
     const bad = badValue(k, v);
     if (bad) details.push({ field: bad, message: "値の決まりの外" });
   }
   details.push(...badPair(input));
-  if (details.length) return { reply: invalid(details) };
-  return { body: { ...input, reason: String(input["reason"]).trim(), new_from: input["new_from"] ?? null } };
+  const shape = checkShape(input);
+  if (!shape.ok) details.push(...shape.details);
+  if (details.length || !shape.ok) return { reply: invalid(details) };
+  return {
+    body: {
+      ...input,
+      ...trimmedName(input),
+      ...shape.patch,
+      reason: String(input["reason"]).trim(),
+      new_from: input["new_from"] ?? null,
+    },
+  };
 }
 
-/** ① 直すの入力。6 つのうち 1 つ以上 */
+/** ① 直すの入力。直せる欄のうち 1 つ以上 */
 export function checkUpdate(input: Record<string, unknown>): { body: Record<string, unknown> } | { reply: HookReply } {
   const given = Object.entries(input).filter(([, v]) => v !== undefined);
   const details: Detail[] = [];
   if (!given.some(([k]) => (EDITABLE as readonly string[]).includes(k)))
     details.push({ field: "body", message: "直す欄が 1 つは要る" });
   for (const [k, v] of given) {
+    if (SHAPE_FIELDS.includes(k)) continue;
     const bad = (EDITABLE as readonly string[]).includes(k) ? badValue(k, v) : k;
     if (bad) details.push({ field: bad, message: "値の決まりの外" });
   }
   details.push(...badPair(input));
-  if (details.length) return { reply: invalid(details) };
-  const body = Object.fromEntries(given);
+  const shape = checkShape(input);
+  if (!shape.ok) details.push(...shape.details);
+  if (details.length || !shape.ok) return { reply: invalid(details) };
+  const body = { ...Object.fromEntries(given), ...trimmedName(input), ...shape.patch };
   return { body: typeof body["reason"] === "string" ? { ...body, reason: body["reason"].trim() } : body };
 }
 
@@ -131,7 +162,13 @@ async function call(appPool: pg.Pool, a: HookArgs, sql: string, params: unknown[
   try {
     r = await opsTx(appPool, a.ctx, async (cl) => (await cl.query<{ v: Answer }>(sql, params)).rows[0]?.v);
   } catch (e) {
-    if ((e as { code?: unknown } | null)?.code === "23505") return conflict("E-OPS-019");
+    const err = e as { code?: unknown; constraint?: unknown } | null;
+    // 同じ名前（DB の関数が出す 23505＝制約の名前が無い）は 422。索引の一意の違反（同時に作った後の方）は 409
+    if (err?.code === "23505")
+      return err.constraint
+        ? conflict("E-OPS-019")
+        : invalid([{ field: "name", message: "同じ名前のプランがもうある" }]);
+    if (err?.code === "22023") return invalid([{ field: "body", message: "値の決まりの外" }]);
     return opsErrorReply(e, WHERE);
   }
   if (!r) return replyOf("empty");

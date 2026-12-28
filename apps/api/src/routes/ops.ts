@@ -40,6 +40,7 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.post("/api/v1/ops/plan_proposals/:id/submit", op(deps, "submitPlanProposal"));
   app.get("/api/v1/ops/plans", op(deps, "listOpsPlans"));
   app.post("/api/v1/ops/plans", op(deps, "proposeOpsPlanAdd"));
+  app.post("/api/v1/ops/plans/:plan_key/recommend", op(deps, "recommendOpsPlan"));
   app.get("/api/v1/ops/pwned", op(deps, "listOpsPwned"));
   app.post("/api/v1/ops/pwned/pending/ack", op(deps, "ackOpsPwnedPending"));
   app.get("/api/v1/ops/shell", op(deps, "getOpsShell"));

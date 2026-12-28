@@ -9,17 +9,21 @@ _PLAN_KEY = "^[a-z][a-z0-9_]{0,39}$"
 
 RESPONSES = {
     # 値段の安い順。trial_days は今の版の無料期間の日数（K-1104・0 なら無し）。facts は { label, value } の並び（先頭は人数）。proposal は待っている案の短い形
-    #   { id, state, to_version, price_monthly, proposer_name } か null
+    #   { id, state, to_version, price_monthly, proposer_name } か null。
+    #   quotas は上限の行 { key, label, amount, unit, note } の並び（無ければ []）・notify_percent は知らせる %（1〜100 か null）・member_limit の null は上限なし。
+    #   recommended はおすすめの印（1 つだけ）・can_recommend は読んでいる人が値段を決めるを持ち、その行がおすすめでない時だけ真（K-2029）
     "listOpsPlans": ("PlanOps", {"plan_key": "string", "name": "string?", "version": "integer", "price_monthly": "integer?",
-                                 "member_limit": "integer", "trial_days": "integer", "facts": "array", "places": "integer", "proposal": "object?"}),
-    # before・changes は { price_monthly, member_limit }（無料期間を変える案だけ trial_days も持つ・K-1104）。existing_policy は after_days・keep。proposer は { member_id, name }・decider は同じ形か null
+                                 "member_limit": "integer?", "trial_days": "integer", "facts": "array", "places": "integer", "proposal": "object?",
+                                 "quotas": "array", "notify_percent": "integer?", "recommended": "boolean", "can_recommend": "boolean"}),
+    # before・changes は { price_monthly, member_limit }（無料期間を変える案だけ trial_days も持つ・K-1104。名前・上限の行・知らせる % を変える案だけ name・quotas・notify_percent も持つ・K-2029）。existing_policy は after_days・keep。proposer は { member_id, name }・decider は同じ形か null
     "listPlanProposals": ("PlanProposal", {"id": "uuid", "plan_key": "string", "plan_name": "string", "from_version": "integer?",
                                            "to_version": "integer?", "before": "object", "changes": "object",
                                            "existing_policy": "string", "notice_days": "integer?", "new_from": "string?",
                                            "reason": "string", "state": "string", "proposer": "object", "decider": "object?",
                                            "return_reason": "string?", "created_at": "string", "submitted_at": "string?",
                                            "decided_at": "string?", "can_edit": "boolean", "can_decide": "boolean"}),
-    # action は plan.propose・plan.update・plan.submit・plan.return・plan.decide。price・members は { from, to } か null
+    # action は plan.propose・plan.update・plan.submit・plan.return・plan.decide・plan.add・plan.recommend。price・members は { from, to } か null
+    #   （おすすめを替えた行 plan.recommend は to_version・reason・price・members が null・K-2029）
     "listPlanHistory": ("PlanHistoryRow", {"id": "uuid", "at": "string", "actor_name": "string?", "action": "string",
                                            "plan_name": "string?", "to_version": "integer?", "reason": "string?",
                                            "price": "object?", "members": "object?"}),

@@ -47620,6 +47620,29 @@
       "D-200.2",
       "D-125.167"
      ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plans/:plan_key/recommend",
+     "table": "plans",
+     "operation_id": "recommendOpsPlan",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-081",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
     }
    ],
    "required_apis": [
@@ -47917,6 +47940,29 @@
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-134",
+      "E-081",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C6"
+     ],
+     "source": [
+      "D-128.72",
+      "D-200.2",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A133",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/plans/:plan_key/recommend",
+     "table": "plans",
+     "operation_id": "recommendOpsPlan",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
       "E-081",
       "E-072"
      ],

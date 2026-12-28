@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:ce348ee91ee4bf38
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:7ee540a87006f5d9
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -241,6 +241,7 @@ export interface Ops {
   submitPlanProposal: { params: { id: string }; query: never; body: T.OpsPlanProposalsInput; data: T.PlanProposal };
   listOpsPlans: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.PlanOps[] };
   proposeOpsPlanAdd: { params: never; query: never; body: T.OpsPlanAddInput; data: T.PlanProposal };
+  recommendOpsPlan: { params: { plan_key: string }; query: never; body: T.PlansInput; data: T.PlanOps };
   listOpsPwned: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsPwnedRow[] };
   ackOpsPwnedPending: { params: never; query: never; body: T.OpsPwnedPendingAckInput; data: T.OpsPwnedPendingAck };
   getOpsShell: { params: never; query: never; body: never; data: T.OpsShell };

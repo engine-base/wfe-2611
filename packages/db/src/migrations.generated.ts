@@ -401,6 +401,7 @@ export const MIGRATIONS = [
   "20261226020000_test_spec_order.sql",
   "20261226030000_my_usage.sql",
   "20261227020000_ai_links.sql",
+  "20261228102900_ops_plan_shape.sql",
   "20261228120000_k2031_app_devices.sql",
   "20261228120100_k2031_notify_push.sql",
   "20261228120200_k2031_thread_list.sql",

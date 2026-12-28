@@ -11,7 +11,16 @@ VALUE_RANGES = {
                           "member_limit": {"minimum": 1, "maximum": 10000},
                           "trial_days": {"minimum": 0, "maximum": 365},
                           "base_plan_key": {"pattern": "^[a-z][a-z0-9_]{0,39}$"},
-                          "reason": {"minLength": 1, "maxLength": 1000, "pattern": "\\S"}},   # screen_api.d/K-1935.py の VALUE_RANGES と同じ
+                          "reason": {"minLength": 1, "maxLength": 1000, "pattern": "\\S"},
+                          "quotas": {"type": "array", "maxItems": 20,
+                                     "items": {"type": "object", "additionalProperties": False,
+                                               "properties": {"key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
+                                                              "label": {"type": "string", "minLength": 1, "maxLength": 40, "pattern": "\\S"},
+                                                              "amount": {"type": ["integer", "null"], "minimum": 0, "maximum": 2000000000},
+                                                              "unit": {"type": "string", "maxLength": 20},
+                                                              "note": {"type": "string", "maxLength": 200}},
+                                               "required": ["label"]}},
+                          "notify_percent": {"minimum": 1, "maximum": 100}},   # screen_api.d/K-1935.py の VALUE_RANGES と同じ
 }
 UNEXPRESSIBLE_422 = {}
 AGENT_ANSWERS = {}
