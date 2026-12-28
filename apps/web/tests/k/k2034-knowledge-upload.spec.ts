@@ -121,7 +121,7 @@ test("K2034-UI-001 小窓の入口 → 選ぶ・外す → 押すと閉じ、下
   await expect(card(page).getByRole("heading", { level: 1 })).toHaveText("「手順.txt」をアップロードして作った下書き");
   await expect(card(page)).toContainText("が読んでいます");
   await expectDisabled(finish(page));
-  await expect(card(page).locator('input[name="kn_title"]')).not.toBeEditable();
+  await expect(card(page).locator('input[name="kn_title"]')).toHaveAttribute("readonly", "");
   s.set("ready", {
     title: "請求書の送り方",
     desc: "送る前に",

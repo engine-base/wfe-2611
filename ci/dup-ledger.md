@@ -98,7 +98,6 @@
 - apps/api/src/features/F12/billing/contact.ts, apps/api/src/features/F12/ops/invoice-template.ts — 猶予：案 A2（口の共通の答えと読み書きの部品を apps/api/src/contract の部品 1 つに（F6〜F12））でまとめて消す
 - apps/api/src/features/F3/credentials/input.ts, apps/api/src/features/F7/saved-views/input.ts — 猶予：案 A2（口の共通の答えと読み書きの部品を apps/api/src/contract の部品 1 つに（F6〜F12））でまとめて消す
 - apps/api/src/features/F7/ticket-delete/delete.ts, apps/api/src/features/F7/ticket-delete/restore.ts — 猶予：案 A2（口の共通の答えと読み書きの部品を apps/api/src/contract の部品 1 つに（F6〜F12））でまとめて消す
-- apps/api/src/features/F9/knowledge/folder-create.ts, apps/api/src/features/F9/knowledge/page-create.ts — 猶予：案 A2（口の共通の答えと読み書きの部品を apps/api/src/contract の部品 1 つに（F6〜F12））でまとめて消す
 - apps/api/src/features/F9/knowledge/folder-delete.ts, apps/api/src/features/F9/knowledge/folder-update.ts — 猶予：案 A2（口の共通の答えと読み書きの部品を apps/api/src/contract の部品 1 つに（F6〜F12））でまとめて消す
 
 ### 案 B：口・PC・画面で共にする型と表（宛先の名前・書き方の決まり・時刻の形・欄の種類・運営のできること）を packages に
