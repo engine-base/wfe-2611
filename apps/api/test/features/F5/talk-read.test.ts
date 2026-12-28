@@ -39,7 +39,7 @@ const shot = async (w: World) => ({
 });
 
 describe("K-757 会話の一覧（自分の AI との会話だけ）", () => {
-  it("K757-API-001 一覧：自分の clone の会話が新しい順に並び、1 行の鍵はちょうど 4 つ（id・title・updated_at・last_text）。題の無い会話は「新しい会話」。Cache-Control は private と no-store", async () => {
+  it("K757-API-001 一覧：自分の clone の会話が新しい順に並び、1 行の鍵はちょうど 5 つ（id・title・updated_at・last_text・starred。starred は K-2057 が足した）。題の無い会話は「新しい会話」。Cache-Control は private と no-store", async () => {
     const w = await world("k757-001");
     const older = await h.conversation(w, w.me, { title: "請求書の相談", updatedMinAgo: 30 });
     const newer = await h.conversation(w, w.me, { title: null, updatedMinAgo: 1 });
@@ -50,7 +50,7 @@ describe("K-757 会話の一覧（自分の AI との会話だけ）", () => {
     expect(r.headers.get("cache-control") ?? "").toMatch(/no-store/);
     const rows = await data<Row[]>(r);
     expect(rows.map((x) => x["id"])).toEqual([newer, older]);
-    for (const x of rows) expect(Object.keys(x).sort()).toEqual(["id", "last_text", "title", "updated_at"]);
+    for (const x of rows) expect(Object.keys(x).sort()).toEqual(["id", "last_text", "starred", "title", "updated_at"]);
     expect(rows[0]).toMatchObject({ title: "新しい会話", last_text: null });
     expect(rows[1]).toMatchObject({ title: "請求書の相談", last_text: "合計は 1,716,000 円です" });
   });
@@ -91,7 +91,7 @@ describe("K-757 会話の一覧（自分の AI との会話だけ）", () => {
     expect(seen).toEqual(ids);
   });
 
-  it("K757-API-004 一覧の問い合わせの形：limit が 0・101・文字・小数、cursor が壊れた鍵、知らない項目（q・starred）は 422（欄名つき）。何も変わらない", async () => {
+  it("K757-API-004 一覧の問い合わせの形：limit が 0・101・文字・小数、cursor が壊れた鍵、知らない項目（before・sort）、長すぎる q・真偽でない starred は 422（欄名つき。q と starred は K-2057 が受けるようにした）。何も変わらない", async () => {
     const w = await world("k757-004");
     await h.conversation(w, w.me);
     for (const [qs, field] of [
@@ -100,8 +100,10 @@ describe("K-757 会話の一覧（自分の AI との会話だけ）", () => {
       ["?limit=abc", "limit"],
       ["?limit=1.5", "limit"],
       ["?cursor=%%%", "cursor"],
-      ["?q=請求書", "q"],
-      ["?starred=true", "starred"],
+      ["?before=2026-01-01", "before"],
+      ["?sort=title", "sort"],
+      [`?q=${"a".repeat(101)}`, "q"],
+      ["?starred=yes", "starred"],
     ] as const) {
       const r = await list(w.me, qs);
       expect(r.status, qs).toBe(422);

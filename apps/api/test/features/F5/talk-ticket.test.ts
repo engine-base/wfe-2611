@@ -135,7 +135,7 @@ describe("K-763 チケットの中で話す：読む", () => {
     expect(await shot(w)).toEqual(before);
   });
 
-  it("K763-API-002 会話が在る：200・conversation は 5 つの鍵（id・title・talk_kind が ticket・ticket_id・updated_at）・messages は古い順で鍵はちょうど 8 つ（人の言葉は who が me・AI の返事は ai）・passed は空・proposal と took は null", async () => {
+  it("K763-API-002 会話が在る：200・conversation は 6 つの鍵（id・title・talk_kind が ticket・ticket_id・updated_at・starred。starred は K-2057 が足した）・messages は古い順で鍵はちょうど 8 つ（人の言葉は who が me・AI の返事は ai）・passed は空・proposal と took は null", async () => {
     const { w, t } = await ready("k763-002");
     const cid = await h.conversation(w, w.me, { kind: "ticket", ticket: t.id, title: "請求書の相談" });
     await addMsg(w, cid, "me", w.me, "金額を確かめたい", 3);
@@ -143,7 +143,7 @@ describe("K-763 チケットの中で話す：読む", () => {
     const v = await view(w.me, t);
     expect(Object.keys(v).sort()).toEqual(VIEW_KEYS);
     const c = v["conversation"] as Row;
-    expect(Object.keys(c).sort()).toEqual(["id", "talk_kind", "ticket_id", "title", "updated_at"]);
+    expect(Object.keys(c).sort()).toEqual(["id", "starred", "talk_kind", "ticket_id", "title", "updated_at"]);
     expect(c).toMatchObject({ id: cid, talk_kind: "ticket", ticket_id: t.id, title: "請求書の相談" });
     const ms = v["messages"] as Row[];
     expect(ms.map((m) => [m["who"], m["text"]])).toEqual([

@@ -1,8 +1,8 @@
 // K-2031「本線に入れた画面と下絵の違いの直し」のうち、会話（スレッド）の口の試験（本物の DB。土台 talk.harness.ts）。
 //   行 ID（K2031-API-04x）は 11_tickets/K-2031.md の表と 1 対 1。正の絵は下絵 v2-clone-thread（会話の一覧に、ふつうの会話とスレッドが同じ並びで出る・行の印）。
 //   listConversations GET /conversations?kinds=clone,ticket
-//     kinds が無い → 今までどおり（clone だけ・1 行の鍵は id・title・updated_at・last_text の 4 つ）
-//     kinds が在る → 1 行の鍵は 6 つ（上の 4 つ＋talk_kind・thread）。thread は clone なら null、ticket なら { ticket_id, number, title, mark }
+//     kinds が無い → 今までどおり（clone だけ・1 行の鍵は id・title・updated_at・last_text・starred の 5 つ。starred は K-2057 が足した）
+//     kinds が在る → 1 行の鍵は 7 つ（上の 5 つ＋talk_kind・thread）。thread は clone なら null、ticket なら { ticket_id, number, title, mark }
 //     mark は done（チケットが終わり）＞ approval（承認待ち）＞ working（AI が作業中）＞ waiting_answer（最後の行が AI の吹き出し）＞ null
 //   承認待ちの行が出来た時、そのチケットのスレッドに知らせの行「承認待ちへ ・ HH:MM」が 1 つ入る（DB の引き金）。
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
@@ -19,13 +19,14 @@ const data = async <T>(r: Response): Promise<T> => {
   return (await h.json(r)).data as T;
 };
 const BOTH = "?kinds=clone,ticket";
-const KEYS4 = ["id", "last_text", "title", "updated_at"];
-const KEYS6 = ["id", "last_text", "talk_kind", "thread", "title", "updated_at"];
+const KEYS5 = ["id", "last_text", "starred", "title", "updated_at"];
+const KEYS7 = ["id", "last_text", "starred", "talk_kind", "thread", "title", "updated_at"];
 const THREAD_KEYS = ["mark", "number", "ticket_id", "title"];
-const markOf = (rows: Row[], id: string): unknown => (rows.find((x) => x["id"] === id)?.["thread"] as Row | null)?.["mark"];
+const markOf = (rows: Row[], id: string): unknown =>
+  (rows.find((x) => x["id"] === id)?.["thread"] as Row | null)?.["mark"];
 
 describe("K-2031 会話の一覧にスレッドを並べる（listConversations の kinds）", () => {
-  it("K2031-API-040 kinds=clone,ticket：ふつうの会話とスレッドが新しい順の 1 つの並び・1 行の鍵は 6 つ・スレッドの thread は ticket_id・number・title・mark の 4 つ・ふつうの会話の thread は null。kinds が無ければ今までどおり 4 つの鍵で clone だけ", async () => {
+  it("K2031-API-040 kinds=clone,ticket：ふつうの会話とスレッドが新しい順の 1 つの並び・1 行の鍵は 7 つ・スレッドの thread は ticket_id・number・title・mark の 4 つ・ふつうの会話の thread は null。kinds が無ければ今までどおり 5 つの鍵で clone だけ", async () => {
     const w = await h.world("k2031-040");
     const t = await h.ticket(w, { title: "あおば商店 請求書の作成" });
     const talk = await h.conversation(w, w.me, { title: "来週の段取りの相談", updatedMinAgo: 1 });
@@ -34,7 +35,7 @@ describe("K-2031 会話の一覧にスレッドを並べる（listConversations 
     await h.conversation(w, w.me, { kind: "draft" });
     const rows = await data<Row[]>(await list(w.me, BOTH));
     expect(rows.map((x) => x["id"])).toEqual([talk, thread, old]);
-    for (const x of rows) expect(Object.keys(x).sort()).toEqual(KEYS6);
+    for (const x of rows) expect(Object.keys(x).sort()).toEqual(KEYS7);
     expect(rows[0]).toMatchObject({ talk_kind: "clone", thread: null });
     expect(rows[1]?.["talk_kind"]).toBe("ticket");
     const th = rows[1]?.["thread"] as Row;
@@ -42,7 +43,7 @@ describe("K-2031 会話の一覧にスレッドを並べる（listConversations 
     expect(th).toMatchObject({ ticket_id: t.id, number: t.number, title: "あおば商店 請求書の作成" });
     const plain = await data<Row[]>(await list(w.me));
     expect(plain.map((x) => x["id"])).toEqual([talk, old]);
-    for (const x of plain) expect(Object.keys(x).sort()).toEqual(KEYS4);
+    for (const x of plain) expect(Object.keys(x).sort()).toEqual(KEYS5);
     const only = await data<Row[]>(await list(w.me, "?kinds=ticket"));
     expect(only.map((x) => x["id"])).toEqual([thread]);
   });
@@ -64,7 +65,11 @@ describe("K-2031 会話の一覧にスレッドを並べる（listConversations 
     await h.job(w, w.me, working.c, { state: "running" });
     const asking = await mk();
     await h.message(asking.c, { who: "me", text: "質問には答えて。", minAgo: 2 });
-    await h.message(asking.c, { who: "ai", text: "値引きに応じるかどうかは、私では決められません。どうしますか？", minAgo: 1 });
+    await h.message(asking.c, {
+      who: "ai",
+      text: "値引きに応じるかどうかは、私では決められません。どうしますか？",
+      minAgo: 1,
+    });
     const mine = await mk();
     await h.message(mine.c, { who: "ai", text: "下書きしました", minAgo: 2 });
     await h.message(mine.c, { who: "me", text: "税込に直して", minAgo: 1 });
@@ -84,7 +89,12 @@ describe("K-2031 会話の一覧にスレッドを並べる（listConversations 
     const mine = await h.conversation(w, w.me, { kind: "ticket", ticket: t.id });
     await h.conversation(w, w.other, { kind: "ticket", ticket: t.id });
     const goneT = await h.ticket(w, { deleted: true });
-    const lost = await h.conversation(w, w.me, { kind: "ticket", ticket: goneT.id, title: "消したチケットの会話", updatedMinAgo: 3 });
+    const lost = await h.conversation(w, w.me, {
+      kind: "ticket",
+      ticket: goneT.id,
+      title: "消したチケットの会話",
+      updatedMinAgo: 3,
+    });
     const delT = await h.ticket(w);
     await h.conversation(w, w.me, { kind: "ticket", ticket: delT.id, deleted: true });
     const foreign = await h.world("k2031-042-別の会社");
@@ -156,7 +166,9 @@ describe("K-2031 会話の一覧にスレッドを並べる（listConversations 
     const w = await h.world("k2031-045");
     const t = await h.ticket(w, { title: "秘密の題 K2031" });
     await h.conversation(w, w.me, { kind: "ticket", ticket: t.id });
-    await h.f.admin.query("alter function app.conversation_list_kinds(uuid, int, timestamptz, uuid, text[]) rename to conversation_list_kinds_off");
+    await h.f.admin.query(
+      "alter function app.conversation_list_kinds(uuid, int, timestamptz, uuid, text[]) rename to conversation_list_kinds_off",
+    );
     try {
       const logs = await h.captureLogs(async () => {
         const r = await list(w.me, BOTH);
@@ -165,7 +177,9 @@ describe("K-2031 会話の一覧にスレッドを並べる（listConversations 
       });
       expect(logs).not.toContain("秘密の題 K2031");
     } finally {
-      await h.f.admin.query("alter function app.conversation_list_kinds_off(uuid, int, timestamptz, uuid, text[]) rename to conversation_list_kinds");
+      await h.f.admin.query(
+        "alter function app.conversation_list_kinds_off(uuid, int, timestamptz, uuid, text[]) rename to conversation_list_kinds",
+      );
     }
     expect((await list(w.me)).status).toBe(200);
   });
