@@ -1,7 +1,8 @@
 // K-2023「アプリと通知 /settings/app」の画面の試験（実 Chrome・行 ID は 11_tickets/K-2023.md の表と 1 対 1・実装より先に積む）。
 //   正の絵：下絵 /dev/mock/v2/v2-app-setup（features/V2/app-setup/views.tsx）。本物の頁は同じ views に今ある口 listMyDevices の値を渡す。
-//   通知の端末の口（/me/app-devices）はこの葉では作らない（凍結の表 push_devices は決めが出るまで使わない・D-128.127）ので、
-//   箱「許可の状態」と帯は本物の頁に出ず、頁はその道を 1 回も呼ばない。
+//   K-2031（2026-12-28 の決め「下絵が正」）で替えた：通知の端末の口（/me/app-devices）を K-2031 が作るので、箱「許可の状態」は本物の頁に出る
+//   （この試験の作り物はアプリの端末 0 件を返す＝箱は空の 1 行・帯は出ない）。許可の行・帯・たずねるの行は apps/web/tests/k/k2031-app-setup.spec.ts が持つ
+//   （11_tickets/K-2031.md「前からの試験を替えた所」）。
 //   ログイン・外枠・役は本物。PC の口（listMyDevices）とこの PC の口（127.0.0.1:38617）だけを網の手前で差し替える。
 //   画面に見えた物から裏の終わりを推さない：口が呼ばれた回数を待ってから字を見る。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
@@ -18,7 +19,7 @@ interface Mock {
   pcReads: number;
   /** listMyDevices の答えの番号（200 のほかは E-PAGE-003 の失敗） */
   pcStatus: number;
-  /** 通知の端末の道（/me/app-devices…）が呼ばれた回数。この葉ではいつも 0 */
+  /** 通知の端末の道（/me/app-devices…）が呼ばれた回数 */
   appCalls: number;
   /** この PC の Bridge の /ping の答え（null なら動いていない） */
   local: Record<string, unknown> | null;
@@ -46,8 +47,11 @@ async function mock(page: Page, o: Partial<Pick<Mock, "pcs" | "local">> = {}): P
     if (m.pcStatus !== 200) return json(route, m.pcStatus, DOWN);
     return json(route, 200, { data: m.pcs, meta: { limit: m.pcs.length } });
   });
-  await page.route(/\/api\/v1\/me\/app-devices/, (route: Route) => {
+  await page.route(/\/api\/v1\/me\/app-devices/, (route: Route, req: Request) => {
     m.appCalls += 1;
+    // アプリの端末は 0 件（K-2031 の口の形）。届け（PUT）は送った体をそのまま返す
+    if (req.method() === "GET") return json(route, 200, { data: [], meta: { limit: 0 } });
+    if (req.method() === "PUT") return json(route, 200, { data: { ...(req.postDataJSON() ?? {}), id: D1 } });
     return json(route, 404, { error: "not_found", code: "NOT_FOUND" });
   });
   return m;
@@ -81,14 +85,14 @@ async function expectPhoneRow(page: Page) {
     await expect(b).toHaveAttribute("title", `${name}（準備中）`);
   }
 }
-/** 通知の端末の区画（箱「許可の状態」・帯）は本物の頁に出ない */
+/** アプリの端末が 0 件の時：箱「許可の状態」は空の 1 行・帯と「もう一度たずねる」は出ない（K-2031 で替えた） */
 async function expectNoPermissionArea(page: Page) {
-  await expect(box(page, "許可の状態")).toHaveCount(0);
+  await expect(box(page, "許可の状態").locator(".k-set-row")).toHaveCount(1);
   await expect(body(page).locator(".k-band")).toHaveCount(0);
   await expect(body(page).getByRole("button", { name: "もう一度たずねる", exact: true })).toHaveCount(0);
 }
 
-test("K2023-UI-001 いつもの形：PC の行とスマホの行。箱「許可の状態」と帯は出ない。お知らせ への入口は /notifications。listMyDevices は 1 回・通知の端末の道は 0 回", async ({
+test("K2023-UI-001 いつもの形：PC の行とスマホの行。箱「許可の状態」は空の 1 行・帯は出ない。お知らせ への入口は /notifications。listMyDevices は 1 回", async ({
   page,
 }) => {
   const m = await mock(page);
@@ -110,10 +114,9 @@ test("K2023-UI-001 いつもの形：PC の行とスマホの行。箱「許可�
     "/notifications",
   );
   await expect.poll(() => m.pcReads).toBe(1);
-  expect(m.appCalls).toBe(0);
 });
 
-test("K2023-UI-002 0 件：PC が無い → 「PC ・ まだ入れていない ・ PC をつなぐ」（/setup/bridge）と「スマホ ・ まだ入れていない」。箱「許可の状態」と帯は出ない", async ({
+test("K2023-UI-002 0 件：PC が無い → 「PC ・ まだ入れていない ・ PC をつなぐ」（/setup/bridge）と「スマホ ・ まだ入れていない」。箱「許可の状態」は空の 1 行・帯は出ない", async ({
   page,
 }) => {
   const m = await mock(page, { pcs: [] });
@@ -127,7 +130,6 @@ test("K2023-UI-002 0 件：PC が無い → 「PC ・ まだ入れていない �
   await expectPhoneRow(page);
   await expectNoPermissionArea(page);
   await expect.poll(() => m.pcReads).toBe(1);
-  expect(m.appCalls).toBe(0);
 });
 
 test("K2023-UI-003 網が切れる：「つながっていません」の注意が出て行は残る。戻ると注意が消える", async ({ page }) => {
@@ -166,10 +168,9 @@ test("K2023-UI-004 読めない：listMyDevices が 503 → 箱は出ず「も�
   await expect(rows(page, "この端末のアプリ").nth(0).locator(".k-set-pill")).toHaveText("入っている");
   await expect.poll(() => m.pcReads).toBe(before + 1);
   await expect(again).toHaveCount(0);
-  expect(m.appCalls).toBe(0);
 });
 
-test("K2023-UI-005 Bridge の窓で開く：この PC の行に「Bridge の窓で開く」は出ない。OS に通知の許可をたずねず、通知の端末の道も呼ばない", async ({
+test("K2023-UI-005 Bridge の窓で開く：この PC の行に「Bridge の窓で開く」は出ない。開いただけでは OS に通知の許可をたずねない", async ({
   page,
 }) => {
   const m = await mock(page, { local: ping({ connected: true, device_id: D1 }) });
@@ -193,10 +194,7 @@ test("K2023-UI-005 Bridge の窓で開く：この PC の行に「Bridge の窓�
   const pc = row(page, "この端末のアプリ", `${MAC} ・ Bridge 1.0.5`);
   await expect(pc.locator(".k-set-pill")).toHaveText("入っている");
   await expect(openInBridge(pc)).toHaveCount(0);
-  await expectNoPermissionArea(page);
   expect(await page.evaluate(() => (window as unknown as { __asks: number }).__asks)).toBe(0);
-  expect(await page.evaluate(() => window.localStorage.getItem("kaname.app.install"))).toBeNull();
-  expect(m.appCalls).toBe(0);
 });
 
 test("K2023-UI-006 ブラウザで開く：この PC で Bridge が動いていて、その PC の行の時だけ「Bridge の窓で開く」が押せ、押すと kaname-bridge://open を叩く。ほかの PC の行には出ない", async ({

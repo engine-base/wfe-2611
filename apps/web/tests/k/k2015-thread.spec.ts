@@ -370,14 +370,14 @@ test("K2015-UI-017 PC がまだ × AI が止まっている：PC をつなぐ案
   await expect(composerOf(page)).toHaveAttribute("placeholder", "PC をつなぐと話せます");
 });
 
-test("K2015-UI-018 メンバー：見出し「佐藤のAI」・書く欄「佐藤のAI に話す」・案内「このスレッドで佐藤のAI に伝える」・一覧の口の問い合わせは limit=30 だけ", async ({
+test("K2015-UI-018 メンバー：見出し「佐藤のAI」・書く欄「佐藤のAI に話す」・案内「このスレッドで佐藤のAI に伝える」・一覧の口の問い合わせは limit=30 と kinds=clone,ticket（K-2031 で替えた：一覧にスレッドを並べる）", async ({
   page,
 }) => {
   const m = await mockThread(page, { name: "佐藤", fullName: "佐藤 花子" });
   await openThread(page, threadPath(), 1440, "佐藤のAI");
   await expect(composerOf(page, "佐藤のAI")).toHaveAttribute("placeholder", "このスレッドで佐藤のAI に伝える");
   await expect(rowsOf(page).nth(0).locator("b")).toHaveText(ROW_TITLE);
-  await expect.poll(() => m.listQueries).toEqual([{ limit: "30" }]);
+  await expect.poll(() => m.listQueries).toEqual([{ limit: "30", kinds: "clone,ticket" }]);
 });
 
 test("K2015-UI-019 スマホ（375）：?c 無しは一覧だけ・行を押すと会話の画面（/ai/thread?c=<id>）・「‹」で一覧へ（?c が消える）。スレッドを直に開くと頭の題が「番号 題」", async ({
