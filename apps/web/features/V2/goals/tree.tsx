@@ -11,6 +11,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Bot, ChevronRight, Circle, CircleCheck, Ellipsis, Plus } from "lucide-react";
 import { Avatar, Badge, Checkbox, Menu, MenuItem, MenuPopup, MenuTrigger, Row, type BadgeTone } from "@/components/k";
+import { AppLink } from "@/components/k/app-link";
 import { Detail, DetailSection, Facts, type TagData } from "@/features/V2/detail";
 import { Meter, Note, ToneBadge } from "@/features/V2/parts";
 import "./tree.css";
@@ -262,9 +263,9 @@ function PaneActs({ acts }: { acts: readonly NodeAct[] }) {
     <Row>
       {acts.map((a) =>
         a.href ? (
-          <a key={a.label} className="k-btn" data-variant={a.variant ?? "outlined"} data-size="md" href={a.href}>
+          <AppLink key={a.label} button={{ variant: a.variant ?? "outlined" }} href={a.href}>
             {a.label}
-          </a>
+          </AppLink>
         ) : (
           <button
             key={a.label}
@@ -296,7 +297,7 @@ function TodoLine({ t }: { t: NodeTodo }) {
     <span className="k-v2tree-todo">
       <Mark role="img" aria-label={t.done ? "済み" : "まだ"} size={16} />
       <span>
-        <a href={t.href}>{t.title}</a>
+        <AppLink href={t.href}>{t.title}</AppLink>
         {t.note ? <Note>{t.note}</Note> : null}
       </span>
     </span>

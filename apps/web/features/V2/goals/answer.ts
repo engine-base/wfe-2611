@@ -174,6 +174,7 @@ export interface GoalAllocation {
   alloc_version: number;
   hand_mode: HandMode | null;
   can_edit: boolean;
+  pc: boolean;
   can_layers: boolean;
   receivers: readonly ReceiverA[];
   visibility: readonly VisibilityA[];

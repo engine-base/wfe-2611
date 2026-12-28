@@ -1,18 +1,31 @@
 "use client";
-// 目標の配分 /goals/:id/allocation（K-2003）。見た目だけ（入力は props・口を呼ばない）。
+// 目標の配分 /goals/:id/allocation（K-2003・K-2053）。見た目だけ（入力は props・口を呼ばない）。
 //   区画：配る・未配分・見せる範囲・単位の変換・配り方（タブ）。小窓：層を足す・単位を作る
-//   押した後の動きはこの場だけ（その場の値を持つ）：「変える」「足す」「作る」は小窓（edit.tsx）が開き、保存でその行が替わる。右上の主ボタンは確かめの小窓 → 配った後の帯。
+//   押した後：「変える」「足す」「作る」は小窓（edit.tsx）が開き、値を on に渡す。on の答えが true なら小窓を閉じる。右上の主ボタンは確かめの小窓 → 配った後の帯。
 //   表はチケットの一覧と同じ表（ListTable）。配る先は状態で絞り込み・名前で検索。見せる範囲・配り方は層の数だけの設定の表なので検索なし
 import { ArrowRightLeft, Layers, Plus, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Badge, Band, Button, Callout, Confirm, Empty } from "@/components/k";
+import { AppLink } from "@/components/k/app-link";
 import { PageBody, PageHeader, Row, Tabs } from "@/components/k";
-import { TextField, TextLink, type BadgeTone } from "@/components/k";
+import { TextField, type BadgeTone } from "@/components/k";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { ToneBadge } from "@/features/V2/parts";
 import { Card, Grid, Item, List, Meter, Note, Stack, Stat, Text } from "@/features/V2/parts";
 import { TabsScroll } from "@/features/V2/tabs-scroll";
-import { ConversionDialog, LayerDialog, ModeDialog, UnitDialog, VisibilityDialog } from "./edit";
+import type { DownTo, HandMode, ShowTo, SideTo } from "@/features/V2/goals/answer";
+import type { Choice, RollKey } from "@/features/V2/goals/goal-form";
+import { SHOW_TEXT } from "@/features/V2/goals/goal-shape";
+import {
+  ConversionDialog,
+  DOWN_TEXT,
+  LayerDialog,
+  MODE_TEXT,
+  ModeDialog,
+  SIDE_TEXT,
+  UnitDialog,
+  VisibilityDialog,
+} from "./edit";
 import "./goal-allocation.css";
 
 export type AllocTab = "alloc" | "unassigned" | "visibility" | "units" | "mode";
@@ -28,10 +41,10 @@ export interface AllocStatus {
   label: string;
   tone: BadgeTone;
 }
-/** 配る先の 1 つ（人か AI社員） */
+/** 配る先の 1 つ（人か 自分のAI） */
 export interface AllocRow {
   id: string;
-  /** 層の名前（個人・AI社員 など） */
+  /** 層の名前（個人・自分のAI など） */
   layer: string;
   who: string;
   /** 配る数（入力の欄の値） */
@@ -58,26 +71,53 @@ export interface UnassignedRow {
 export interface VisibilityRow {
   id: string;
   layer: string;
-  showTo: string;
-  down: string;
-  side: string;
+  showTo: ShowTo;
+  /** 個人・自分のAI の層は持たない */
+  down: DownTo | null;
+  side: SideTo | null;
+  editable: boolean;
 }
 export interface ConversionRow {
   id: string;
   from: string;
   to: string;
   how: string;
+  roll: RollKey;
+  /** 変換の割合（字） */
+  factor: string;
+  note: string;
+  editable: boolean;
+}
+/** 上と下のつなぎ方（goal＝下の目標の id） */
+export interface LinkDraft {
+  goal: string;
+  roll: RollKey;
+  factor: number | null;
+  note: string;
+}
+export interface UnitDraft {
+  label: string;
+  symbol: string;
+  decimals: number;
 }
 export interface ModeRow {
   id: string;
   path: string;
-  base: string;
+  base: HandMode;
+  /** この目標での配り方の字 */
   thisGoal: string;
-  agree: boolean;
+  editable: boolean;
 }
-export interface LayerDraft {
-  parent: string;
-  showTo: string;
+/** 押した時の動き。小窓から送る物は、通ったら true を返す（小窓を閉じる） */
+export interface AllocOn {
+  send: (amounts: Readonly<Record<string, string>>) => Promise<boolean>;
+  visibility: (row: VisibilityRow) => Promise<boolean>;
+  link: (draft: LinkDraft) => Promise<boolean>;
+  mode: (row: ModeRow, v: { base: HandMode; thisGoal: HandMode | null }) => Promise<boolean>;
+  layer: (name: string) => Promise<boolean>;
+  unit: (unit: UnitDraft) => Promise<boolean>;
+  /** 小窓を開け閉めした時（前の訳を消す） */
+  clear: () => void;
 }
 export interface AiNoteProps {
   name: string;
@@ -99,14 +139,24 @@ export interface GoalAllocationViewProps {
   visibility: readonly VisibilityRow[];
   conversions: readonly ConversionRow[];
   modes: readonly ModeRow[];
-  /** 層が無い会社（配る先は自分と AI社員だけ）。見せる範囲・配り方の区画は出さない */
+  /** この目標だけの配り方の決め */
+  thisGoalMode: HandMode | null;
+  /** 新しくつなげる下の目標 */
+  linkable: readonly Choice[];
+  /** この目標を配れるか（配れない人は見るだけ） */
+  editable: boolean;
+  /** 層を足せるか */
+  canLayers: boolean;
+  on: AllocOn;
+  busy?: boolean;
+  /** 口が断った訳 */
+  error?: string | undefined;
+  /** 層が無い会社（配る先は自分と 自分のAIだけ）。見せる範囲・配り方の区画は出さない */
   solo?: boolean;
   /** 最初に開く区画 */
   tab?: AllocTab;
   /** 開いている小窓 */
   dialog?: AllocDialog;
-  /** 小窓「層を足す」の欄の最初の値 */
-  layerDraft: LayerDraft;
   /** 自分のAI の一言（層が無い会社の配り方の案） */
   ai?: AiNoteProps;
   /** AI が止まっている（人の部分はそのまま） */
@@ -115,70 +165,90 @@ export interface GoalAllocationViewProps {
   empty?: boolean;
 }
 
-const ALLOC_COLUMNS: ListColumn<AllocRow>[] = [
+type Amounts = Readonly<Record<string, string>>;
+const allocColumns = (
+  amounts: Amounts,
+  editable: boolean,
+  put: (id: string, v: string) => void,
+): ListColumn<AllocRow>[] => [
   { key: "who", header: "誰に", cell: (r) => r.who },
   { key: "layer", header: "層", cell: (r) => r.layer, wrap: true },
   {
     key: "amount",
     header: "配る数",
-    cell: (r) => (
-      <TextField
-        label={r.unit}
-        name={`amount-${r.id}`}
-        defaultValue={r.amount}
-        inputMode="numeric"
-        aria-label={`${r.who} に配る数（${r.unit}）`}
-      />
-    ),
+    cell: (r) =>
+      editable ? (
+        <TextField
+          label={r.unit}
+          name={`amount-${r.id}`}
+          value={amounts[r.id] ?? r.amount}
+          inputMode="decimal"
+          aria-label={`${r.who} に配る数（${r.unit}）`}
+          onChange={(e) => put(r.id, e.target.value)}
+        />
+      ) : (
+        `${r.amount || "—"} ${r.unit}`
+      ),
   },
   { key: "done", header: "積み上がり", cell: (r) => <Meter label={r.doneText} value={r.done} max={r.target} /> },
   { key: "status", header: "状態", cell: (r) => <ToneBadge of={r.status} /> },
 ];
 const visColumns = (open: OpenFn): ListColumn<VisibilityRow>[] => [
   { key: "layer", header: "層", cell: (r) => <Badge>{r.layer}</Badge> },
-  { key: "showTo", header: "この層の目標を見せる相手", cell: (r) => r.showTo, wrap: true },
-  { key: "down", header: "下をどこまで見るか", cell: (r) => r.down },
-  { key: "side", header: "横（同じ層のほかの人）", cell: (r) => r.side },
+  { key: "showTo", header: "この層の目標を見せる相手", cell: (r) => SHOW_TEXT[r.showTo], wrap: true },
+  { key: "down", header: "下をどこまで見るか", cell: (r) => (r.down ? DOWN_TEXT[r.down] : "—") },
+  { key: "side", header: "横（同じ層のほかの人）", cell: (r) => (r.side ? SIDE_TEXT[r.side] : "—") },
   {
     key: "act",
     header: "操作",
-    cell: (r) => (
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label={`${r.layer} の見せる範囲を変える`}
-        onClick={() => open({ kind: "visibility", id: r.id })}
-      >
-        変える
-      </Button>
-    ),
+    cell: (r) =>
+      r.editable ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={`${r.layer} の見せる範囲を変える`}
+          onClick={() => open({ kind: "visibility", id: r.id })}
+        >
+          変える
+        </Button>
+      ) : (
+        "見るだけ"
+      ),
   },
 ];
-const modeColumns = (open: OpenFn): ListColumn<ModeRow>[] => [
+const modeColumns = (open: OpenFn, goalEditable: boolean): ListColumn<ModeRow>[] => [
   { key: "path", header: "層", cell: (r) => r.path },
   {
     key: "base",
     header: "いつもの配り方",
-    cell: (r) => <Badge tone={r.agree ? "success" : "neutral"}>{r.base}</Badge>,
+    cell: (r) => <Badge tone={r.base === "agree" ? "success" : "neutral"}>{MODE_TEXT[r.base]}</Badge>,
   },
   { key: "thisGoal", header: "この目標", cell: (r) => r.thisGoal, wrap: true },
   {
     key: "act",
     header: "操作",
-    cell: (r) => (
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label={`${r.path} の配り方を変える`}
-        onClick={() => open({ kind: "mode", id: r.id })}
-      >
-        変える
-      </Button>
-    ),
+    cell: (r) =>
+      r.editable || goalEditable ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={`${r.path} の配り方を変える`}
+          onClick={() => open({ kind: "mode", id: r.id })}
+        >
+          変える
+        </Button>
+      ) : (
+        "見るだけ"
+      ),
   },
 ];
 
-function AllocPanel({ open, ...p }: GoalAllocationViewProps & { open: OpenFn }) {
+function AllocPanel({
+  open,
+  amounts,
+  put,
+  ...p
+}: GoalAllocationViewProps & { open: OpenFn; amounts: Amounts; put: (id: string, v: string) => void }) {
   return (
     <Stack>
       <Grid cols={3}>
@@ -189,7 +259,7 @@ function AllocPanel({ open, ...p }: GoalAllocationViewProps & { open: OpenFn }) 
       <ListTable
         className="k-v2alloc"
         label="配る先"
-        columns={ALLOC_COLUMNS}
+        columns={allocColumns(amounts, p.editable, put)}
         rows={p.rows}
         rowKey={(r) => r.id}
         groups={[
@@ -201,19 +271,29 @@ function AllocPanel({ open, ...p }: GoalAllocationViewProps & { open: OpenFn }) 
         ]}
         search={{ label: "配る先を探す", text: (r) => `${r.who} ${r.layer}` }}
       />
+      {p.rows.length === 0 ? (
+        <Text>
+          配れる相手がいません。下のグループかメンバーが増えると、ここに並びます。人の目標からは、その本人だけが自分のAI
+          に配れます。
+        </Text>
+      ) : null}
       {p.ai ? (
         <Card tone="ai" title={p.ai.name}>
           <Text>{p.ai.text}</Text>
         </Card>
       ) : null}
       <Row>
-        <Button variant="outlined" icon={<Plus size={16} />} onClick={() => open({ kind: "layer" })}>
-          層を足す
-        </Button>
-        <Button variant="ghost" icon={<Plus size={16} />} onClick={() => open({ kind: "unit" })}>
-          単位を作る
-        </Button>
-        {p.solo ? <TextLink href={p.membersHref}>人を招いて層を足す</TextLink> : null}
+        {p.canLayers ? (
+          <Button variant="outlined" icon={<Plus size={16} />} onClick={() => open({ kind: "layer" })}>
+            層を足す
+          </Button>
+        ) : null}
+        {p.editable ? (
+          <Button variant="ghost" icon={<Plus size={16} />} onClick={() => open({ kind: "unit" })}>
+            単位を作る
+          </Button>
+        ) : null}
+        {p.solo ? <AppLink href={p.membersHref}>人を招いて層を足す</AppLink> : null}
       </Row>
     </Stack>
   );
@@ -250,12 +330,20 @@ function UnassignedPanel(p: GoalAllocationViewProps) {
 const firstOpen = (dialog: AllocDialog | undefined): Open | null => (dialog ? { kind: dialog } : null);
 
 export function GoalAllocationView(p: GoalAllocationViewProps) {
-  const [open, setOpen] = useState<Open | null>(firstOpen(p.dialog));
-  const [visibility, setVisibility] = useState(p.visibility);
-  const [conversions, setConversions] = useState(p.conversions);
-  const [modes, setModes] = useState(p.modes);
+  const [open, setOpenRaw] = useState<Open | null>(firstOpen(p.dialog));
+  const [amounts, setAmounts] = useState<Amounts>({});
   const [sent, setSent] = useState(false);
+  const { on, visibility, conversions, modes } = p;
+  const setOpen = (next: Open | null) => {
+    on.clear();
+    setOpenRaw(next);
+  };
   const close = () => setOpen(null);
+  /** 通ったら閉じる */
+  const closeWhen = (done: Promise<boolean>) => void done.then((ok) => (ok ? setOpenRaw(null) : undefined));
+  const base = { busy: p.busy ?? false, error: p.error, onClose: close };
+  /** 数を空にした先：配った目標を閉じるので、確かめの小窓で伝える */
+  const dropped = p.rows.filter((r) => r.amount !== "" && amounts[r.id]?.trim() === "").map((r) => r.who);
   const visRow = open?.kind === "visibility" ? visibility.find((r) => r.id === open.id) : undefined;
   const modeRow = open?.kind === "mode" ? modes.find((r) => r.id === open.id) : undefined;
   const convRow = open?.kind === "conversion" ? conversions.find((r) => r.id === open.id) : undefined;
@@ -271,10 +359,12 @@ export function GoalAllocationView(p: GoalAllocationViewProps) {
       actions={
         p.empty ? undefined : (
           <>
-            <TextLink href={p.goalsHref}>目標に戻る</TextLink>
-            <Button icon={<Layers size={16} />} onClick={() => setOpen({ kind: "send" })}>
-              {p.primary}
-            </Button>
+            <AppLink href={p.goalsHref}>目標に戻る</AppLink>
+            {p.editable ? (
+              <Button icon={<Layers size={16} />} onClick={() => setOpen({ kind: "send" })}>
+                {p.primary}
+              </Button>
+            ) : null}
           </>
         )
       }
@@ -284,15 +374,21 @@ export function GoalAllocationView(p: GoalAllocationViewProps) {
     return (
       <PageBody labelledBy="goal-allocation-title">
         {head}
-        <Empty title="まだ配分がありません" action={<TextLink href={p.goalsHref}>目標を作る</TextLink>}>
+        <Empty title="まだ配分がありません" action={<AppLink href={p.goalsHref}>目標を作る</AppLink>}>
           <p>目標を作ると、ここで層ごとに配れます。配り切れていない分は赤で残ります。</p>
         </Empty>
       </PageBody>
     );
   const items = [
-    { value: "alloc", label: "配る", panel: <AllocPanel {...p} open={setOpen} /> },
+    {
+      value: "alloc",
+      label: "配る",
+      panel: (
+        <AllocPanel {...p} open={setOpen} amounts={amounts} put={(id, v) => setAmounts({ ...amounts, [id]: v })} />
+      ),
+    },
     { value: "unassigned", label: `未配分 ${p.unassigned.length}`, panel: <UnassignedPanel {...p} /> },
-    ...(p.solo
+    ...(p.solo || visibility.length === 0
       ? []
       : [
           {
@@ -307,11 +403,13 @@ export function GoalAllocationView(p: GoalAllocationViewProps) {
                 <Callout>
                   「会社の売上の目標はグループに見せない。グループに降ろした受注の目標は、そのグループが見る」をここで決めます。
                 </Callout>
-                <Row>
-                  <Button variant="outlined" icon={<Plus size={16} />} onClick={() => setOpen({ kind: "layer" })}>
-                    層を足す
-                  </Button>
-                </Row>
+                {p.canLayers ? (
+                  <Row>
+                    <Button variant="outlined" icon={<Plus size={16} />} onClick={() => setOpen({ kind: "layer" })}>
+                      層を足す
+                    </Button>
+                  </Row>
+                ) : null}
               </Stack>
             ),
           },
@@ -324,6 +422,7 @@ export function GoalAllocationView(p: GoalAllocationViewProps) {
           <Note>
             上と下で単位が違うところを、どうつなぐかを決めます。「変換して足す」は式で直して実績を積み上げ、「足さない」は仮説でつなぐだけです。
           </Note>
+          {conversions.length === 0 ? <Text>下の目標はまだありません。配るか、つなぐと、ここに出ます。</Text> : null}
           <List label="単位の変換">
             {conversions.map((c) => (
               <Item
@@ -332,26 +431,32 @@ export function GoalAllocationView(p: GoalAllocationViewProps) {
                 title={`${c.from} → ${c.to}`}
                 note={c.how}
                 side={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-label={`${c.from} → ${c.to} の変換を変える`}
-                    onClick={() => setOpen({ kind: "conversion", id: c.id })}
-                  >
-                    変える
-                  </Button>
+                  c.editable ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`${c.from} → ${c.to} の変換を変える`}
+                      onClick={() => setOpen({ kind: "conversion", id: c.id })}
+                    >
+                      変える
+                    </Button>
+                  ) : undefined
                 }
               />
             ))}
           </List>
-          <Row>
-            <Button variant="outlined" icon={<Plus size={16} />} onClick={() => setOpen({ kind: "conversion" })}>
-              変換を足す
-            </Button>
-            <Button variant="ghost" icon={<Plus size={16} />} onClick={() => setOpen({ kind: "unit" })}>
-              単位を作る
-            </Button>
-          </Row>
+          {p.editable ? (
+            <Row>
+              {p.linkable.length > 0 ? (
+                <Button variant="outlined" icon={<Plus size={16} />} onClick={() => setOpen({ kind: "conversion" })}>
+                  変換を足す
+                </Button>
+              ) : null}
+              <Button variant="ghost" icon={<Plus size={16} />} onClick={() => setOpen({ kind: "unit" })}>
+                単位を作る
+              </Button>
+            </Row>
+          ) : null}
         </Stack>
       ),
     },
@@ -366,7 +471,12 @@ export function GoalAllocationView(p: GoalAllocationViewProps) {
                 <Note>
                   合意を取るか、そのまま指示するか。層ごとにいつもの配り方を持ち、目標 1 本ごとに変えられます。
                 </Note>
-                <ListTable label="配り方" columns={modeColumns(setOpen)} rows={modes} rowKey={(r) => r.id} />
+                <ListTable
+                  label="配り方"
+                  columns={modeColumns(setOpen, p.editable)}
+                  rows={modes}
+                  rowKey={(r) => r.id}
+                />
                 <Callout>
                   「合意を取る」は、相手が受けるまで「合意待ち」になり、その分は未配分と同じく赤で見えます。「そのまま指示」はすぐ成立します。
                 </Callout>
@@ -383,53 +493,38 @@ export function GoalAllocationView(p: GoalAllocationViewProps) {
           tone="wait"
           title="AI は止まっています"
           sub="人が見る・押すものはそのままです。AI が配る・案を出す部分だけ止まっています。"
-          acts={<TextLink href={p.repairHref}>止まっているものを直す</TextLink>}
+          acts={<AppLink href={p.repairHref}>止まっているものを直す</AppLink>}
         />
       ) : null}
       {sent ? (
         <Callout tone="info" title={p.solo ? "この配分で確定しました" : "配りました"}>
           {p.solo
-            ? "あなたと自分の AI社員の目標値に入りました。"
+            ? "あなたと自分のAIの目標値に入りました。"
             : "相手の「自分の目標」に目標値が出ました。合意を取る相手は、受けるまで「合意待ち」で残ります。"}
         </Callout>
       ) : null}
       <TabsScroll>
         <Tabs label="配分の区画" items={items} defaultValue={p.tab ?? "alloc"} />
       </TabsScroll>
-      {open?.kind === "layer" ? <LayerDialog draft={p.layerDraft} onClose={close} /> : null}
-      {open?.kind === "unit" ? <UnitDialog onClose={close} /> : null}
-      {visRow ? (
-        <VisibilityDialog
-          row={visRow}
-          onClose={close}
-          onSave={(row) => {
-            setVisibility(visibility.map((r) => (r.id === row.id ? row : r)));
-            close();
-          }}
-        />
-      ) : null}
+      {open?.kind === "layer" ? <LayerDialog {...base} onSave={(name) => closeWhen(on.layer(name))} /> : null}
+      {open?.kind === "unit" ? <UnitDialog {...base} onSave={(unit) => closeWhen(on.unit(unit))} /> : null}
+      {visRow ? <VisibilityDialog {...base} row={visRow} onSave={(row) => closeWhen(on.visibility(row))} /> : null}
       {modeRow ? (
         <ModeDialog
+          {...base}
           row={modeRow}
-          onClose={close}
-          onSave={(row) => {
-            setModes(modes.map((r) => (r.id === row.id ? row : r)));
-            close();
-          }}
+          thisGoal={p.thisGoalMode}
+          goalEditable={p.editable}
+          onSave={(v) => closeWhen(on.mode(modeRow, v))}
         />
       ) : null}
       {open?.kind === "conversion" ? (
         <ConversionDialog
+          {...base}
+          from={p.goal}
           row={convRow}
-          onClose={close}
-          onSave={(row) => {
-            setConversions(
-              convRow
-                ? conversions.map((r) => (r.id === convRow.id ? { ...row, id: r.id } : r))
-                : [...conversions, { ...row, id: `new-${conversions.length + 1}` }],
-            );
-            close();
-          }}
+          linkable={p.linkable}
+          onSave={(draft) => closeWhen(on.link(draft))}
         />
       ) : null}
       <Confirm
@@ -439,14 +534,22 @@ export function GoalAllocationView(p: GoalAllocationViewProps) {
         title={`${p.goal} を${p.solo ? "この配分で確定" : "配り"}ますか`}
         description={
           p.solo
-            ? "確定すると、あなたと自分の AI社員の目標値になります。あとから配り直せます。"
+            ? "確定すると、あなたと自分のAIの目標値になります。あとから配り直せます。"
             : "配ると、相手の「自分の目標」に目標値が出ます。合意を取る相手は、受けるまで合意待ちで残ります。あとから配り直せます。"
         }
         confirmLabel={p.primary}
-        onConfirm={() => {
-          setSent(true);
-          close();
-        }}
+        {...(dropped.length > 0
+          ? { caution: [`${dropped.join("・")} は数が空なので、配っていた目標を終えます（記録は残ります）`] }
+          : {})}
+        busy={p.busy ?? false}
+        onConfirm={() =>
+          void on.send(amounts).then((ok) => {
+            setOpenRaw(null);
+            if (!ok) return;
+            setSent(true);
+            setAmounts({});
+          })
+        }
       />
     </PageBody>
   );

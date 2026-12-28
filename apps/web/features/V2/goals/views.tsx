@@ -6,7 +6,8 @@
 import { useMemo, useState } from "react";
 import { Layers, Plus, Sparkles, Target } from "lucide-react";
 import { Badge, Button, Callout, Empty, SearchField, Tabs } from "@/components/k";
-import { PageBody, PageHeader, Row, Section, TextLink } from "@/components/k";
+import { AppLink } from "@/components/k/app-link";
+import { PageBody, PageHeader, Row, Section } from "@/components/k";
 import { type BadgeTone, type TabItem } from "@/components/k";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { Bar, Card, Grid, Meter, Note, Stack, Stat, Text } from "@/features/V2/parts";
@@ -319,9 +320,9 @@ function LoosePanel({ l }: { l: GoalsLoose }) {
         {...(l.allocHref
           ? {
               acts: (
-                <a className="k-btn" data-variant="outlined" data-size="sm" href={l.allocHref}>
+                <AppLink button={{ variant: "outlined", size: "sm" }} href={l.allocHref}>
                   {l.numbers.length > 0 ? "配る" : "配分を見る"}
-                </a>
+                </AppLink>
               ),
             }
           : {})}
@@ -341,9 +342,9 @@ function LoosePanel({ l }: { l: GoalsLoose }) {
       <Card
         title={`仕事：どの目標にもつながっていないタスク（${count} 件）`}
         acts={
-          <a className="k-btn" data-variant="outlined" data-size="sm" href="/tickets?view=today">
+          <AppLink button={{ variant: "outlined", size: "sm" }} href="/tickets?view=today">
             タスクで整理
-          </a>
+          </AppLink>
         }
       >
         <Note>やる事は在るのに、どの目標のためかが決まっていないタスクです。</Note>
@@ -411,15 +412,9 @@ function AiCard({ ai }: { ai: GoalsAi }) {
       <Row>
         {ai.acts.map((a, i) =>
           a.href ? (
-            <a
-              key={a.label}
-              className="k-btn"
-              data-variant={i === 0 ? "outlined" : "ghost"}
-              data-size="md"
-              href={a.href}
-            >
+            <AppLink key={a.label} button={{ variant: i === 0 ? "outlined" : "ghost" }} href={a.href}>
               {a.label}
-            </a>
+            </AppLink>
           ) : (
             <Button
               key={a.label}
@@ -443,15 +438,15 @@ function HeaderAct({ act, main }: { act: GoalLink; main?: boolean }) {
       {act.label}
     </>
   );
-  const look = { className: "k-btn", "data-variant": main ? "primary" : "ghost", "data-size": "md" };
+  const variant = main ? "primary" : "ghost";
   return act.href ? (
-    <a {...look} href={act.href}>
+    <AppLink button={{ variant }} href={act.href}>
       {body}
-    </a>
+    </AppLink>
   ) : (
-    <button {...look} type="button" onClick={act.onPress}>
+    <Button variant={variant} onClick={act.onPress}>
       {body}
-    </button>
+    </Button>
   );
 }
 
@@ -501,7 +496,7 @@ export function GoalsView(p: GoalsViewProps) {
       {p.stoppedRepairHref ? (
         <Callout tone="warn" title="自分のAIは止まっています">
           目標と数はそのまま見られます。自分のAIが着地を読む・配り方を提案する部分だけ止まっています。止まった理由と直し方は{" "}
-          <TextLink href={p.stoppedRepairHref}>止まっているものを直す</TextLink> にあります。
+          <AppLink href={p.stoppedRepairHref}>止まっているものを直す</AppLink> にあります。
         </Callout>
       ) : null}
       {p.notice ? <Callout tone="info">{p.notice}</Callout> : null}
@@ -552,9 +547,9 @@ export function GoalsEmptyView({ aiName, sub, onCreate, readOnly }: GoalsEmptyVi
                   目標を作る
                 </Button>
               ) : null}
-              <a className="k-btn" data-variant={onCreate ? "ghost" : "primary"} data-size="md" href="/ai/talk">
+              <AppLink button={{ variant: onCreate ? "ghost" : "primary" }} href="/ai/talk">
                 {`${aiName}と目標を作る`}
-              </a>
+              </AppLink>
             </Row>
           )
         }

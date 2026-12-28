@@ -8,6 +8,7 @@
 //   出し方を比べた訳は結果の報告に書く（表・箱と線の図・帯の太さの流れ図・この形・木）。
 import { ArrowLeft, ArrowRight, Bot, Link2 } from "lucide-react";
 import { Avatar, Badge } from "@/components/k";
+import { AppLink } from "@/components/k/app-link";
 import { Note } from "@/features/V2/parts";
 import type { NodeOwner, NodeTone } from "./tree";
 import "./flow.css";
@@ -70,9 +71,9 @@ function Cell({ c, allocHref }: { c: FlowCell; allocHref: string | undefined }) 
         <span className="k-v2flow-ghost-title">{`未配分 ${c.target}`}</span>
         <span className="k-v2flow-sub">{`${c.goal} · まだ誰にも配っていません`}</span>
         {to ? (
-          <a className="k-btn" data-variant="outlined" data-size="sm" href={to}>
+          <AppLink button={{ variant: "outlined", size: "sm" }} href={to}>
             配る
-          </a>
+          </AppLink>
         ) : null}
       </div>
     );
@@ -86,7 +87,7 @@ function Cell({ c, allocHref }: { c: FlowCell; allocHref: string | undefined }) 
       ) : null}
       <span className="k-v2flow-who">
         <Owner owner={c.owner} />
-        {c.href ? <a href={c.href}>{c.owner.name}</a> : <span>{c.owner.name}</span>}
+        {c.href ? <AppLink href={c.href}>{c.owner.name}</AppLink> : <span>{c.owner.name}</span>}
         {c.me ? <Badge tone="progress">あなた</Badge> : null}
       </span>
       <span className="k-v2flow-goal">{c.goal}</span>
