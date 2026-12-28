@@ -111,4 +111,15 @@ describe("K-2017 Bridge の約束の版 7", () => {
     expect((await take(old, 6))["outdated"]).toBe(false);
     expect(await stateOf(job)).toBe("queued");
   });
+
+  it("K2053-API-040 目標の案の仕事（goal_ai）：版 7 の PC には渡さず outdated を返し、版 8 の PC には渡す（D-209.8）", async () => {
+    const w = await world();
+    const pc = await pcOf(w, w.member);
+    const job = await put(w, w.member, "goal_ai");
+    const old = await take(pc, 7);
+    expect(jobId(old)).toBeNull();
+    expect(old["outdated"]).toBe(true);
+    expect(await stateOf(job)).toBe("queued");
+    expect(jobId(await take(pc, 8))).toBe(job);
+  });
 });
