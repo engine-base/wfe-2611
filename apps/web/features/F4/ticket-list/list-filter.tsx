@@ -5,9 +5,10 @@
 //     言葉の欄は部品 useLiveQuery（K-1398・K-1400）：100 字まで・打ち終わってから LIVE_QUERY_WAIT_MS（300ms）で 1 回だけ・変換中は呼ばない・空と Enter はすぐ・前後の空白を落とす（filter-bar.tsx）。
 //   一覧だけ、帯の頭の行（検索条件・かんたん／詳しく・検索条件を保存・畳む＝K-1880）と親子の札を帯の差し込み口（head・groups）に入れる（answer=64c4dc682019 の案 A）。
 //   詳しく：条件を組む（features/F7/saved/condition-builder.tsx）。当てると帯の欄（COND_KEYS）を全部替える。
+//     まとまり（どれか 1 つに当てはまる・K-2055）は URL の欄 groups。
 //     会社の追加項目（選ぶ型・K-1596）は帯に 1 つずつの選ぶ欄、「詳しく」の項目の選びにも出る（URL の欄 cf）。追加項目の無い会社では出ない。
 //   検索条件を保存：K-479 の SaveViewButton を帯の頭と、条件を組むの足（saveAction）の 2 か所に置く（グループの一覧 ?scope= でだけ押せる）。
-//   表の上の道具：件数は総数を返さない口なので空。まとめて操作・CSV で取り込むは押せない。表示設定は一覧の共通の部品（list-columns.tsx）に
+//   表の上の道具：件数は総数を返さない口なので空。CSV で取り込むは押せない（まとめて変えるは行を選ぶと下に出る帯・K-2055）。表示設定は一覧の共通の部品（list-columns.tsx）に
 //     1 行の高さ・並べ方（sort。既定の「更新が新しい順」と同じなら欄を付けない）を差し込む
 //   K-1594：表示設定の「まとめる」の「親子」「なし」を押せるようにする（状態・担当は押せないまま）。親子の木のときは、件数の所に
 //     「24 件（ほかに絞り込みの外の親 2 件）」（続きがある間は「2,000 件中 50 件を表示」・K-1675。補足はスマホの幅では出さない）と、「すべて閉じる／すべて開く」（親のある木だけ）
@@ -18,6 +19,7 @@ import { COND_KEYS, without, withParams } from "@/features/F7/saved/filter-param
 import { SaveViewButton } from "@/features/F7/saved/save-view-dialog";
 import { useListDensity } from "@/features/F7/saved/use-list-density";
 import { useListFields, useListNames, useStageNames } from "@/features/F7/saved/use-list-names";
+import { GROUPS_KEY, parseGroups } from "./cond-groups";
 import { FilterBand, type FilterBandProps } from "./filter-band";
 import { STAGE_ALL } from "./filter-bar";
 import { ColumnSettings, type Columns } from "./list-columns";
@@ -188,6 +190,7 @@ export function ListSearch({
           <ConditionBuilder
             aiSample={AI_SAMPLE}
             choices={{ people, kinds, stages: stages.stages, customFields }}
+            groups={parseGroups(extra[GROUPS_KEY])}
             onNeedStages={stages.load}
             onApply={(params) => set({ ...without(extra, COND_KEYS), ...params })}
             onBack={() => setAdvanced(false)}
@@ -210,7 +213,7 @@ export interface TreeTools {
   onAll: (open: boolean) => void;
 }
 
-/** 表の上の道具（件数・すべて閉じる／開く・まとめて操作・CSV で取り込む・表示設定）。
+/** 表の上の道具（件数・すべて閉じる／開く・CSV で取り込む・表示設定）。
  *  group・onGroup は表示設定の「まとめる」（渡さないとき＝下絵は 4 つとも押せない）。tree は親子の木のときの件数と開け閉め */
 export function ListTools({
   columns,
@@ -239,7 +242,6 @@ export function ListTools({
             {tree.anyOpen ? "すべて閉じる" : "すべて開く"}
           </button>
         ) : null}
-        <Off className="k-list-tool k-list-tree-hide-phone">まとめて操作</Off>
         <Off className="k-list-tool k-list-tree-hide-phone">CSV で取り込む</Off>
         <ColumnSettings
           columns={columns}

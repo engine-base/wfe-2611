@@ -1,7 +1,8 @@
-// 保存の小窓の「条件」の札の字（K-479）と、閉じた検索条件の帯の札（conditionsOf・K-1880）。順は 担当者・期限・状態・種別・優先度（K-1446）・マイルストーン（K-1495）・親子・AI に任せている・言葉・列。
+// 保存の小窓の「条件」の札の字（K-479）と、閉じた検索条件の帯の札（conditionsOf・K-1880）。順は 担当者・期限・状態・種別・優先度（K-1446）・マイルストーン（K-1495）・親子・追加項目・まとまり（K-2055）・AI に任せている・言葉・列。
 //   担当者・種別は帯の並びの欄と前の 1 個の欄（listOf）の名前を「・」でつなぐ。優先度はマスタの名前（K-1446）
 //   名前は K-478 の useListNames（人・種別）と useStageNames（段・小窓を開いたとき 1 回）の答えから引く。引けなければ「指定あり」
 import { listOf } from "@/features/F4/ticket-list/band-params";
+import { GROUPS_KEY, formatGroups, parseGroups, type GroupTerm } from "@/features/F4/ticket-list/cond-groups";
 import {
   CF_KEY,
   MISSING_OPTION,
@@ -95,6 +96,39 @@ const dropCustom =
     return withParams(extra, { [CF_KEY]: formatCf(Object.fromEntries(rest)) });
   };
 
+/** まとまりの行 1 つの字（まとまりの外の札と同じ言い方） */
+function termText(t: GroupTerm, input: ConditionInput, now: Date): string {
+  switch (t.name) {
+    case "assignee_id":
+      return `担当者：${nameOf(input.people, t.id)}`;
+    case "kind_id":
+      return `種別：${nameOf(input.kinds, t.id)}`;
+    case "stage_id":
+      return `状態：${nameOf(input.stages, t.id)}`;
+    case "done":
+      return t.done ? "状態：完了" : "状態：完了でない";
+    case "due_on":
+      return `期限：${dueText(t.from, t.to, now) ?? ""}`;
+    case "cf":
+      return customText(t.field, [t.option], input.customFields);
+  }
+}
+
+/** at 番目のまとまりだけを外した組 */
+const dropGroup =
+  (at: number): Condition["drop"] =>
+  (extra) =>
+    withParams(extra, { [GROUPS_KEY]: formatGroups(parseGroups(extra[GROUPS_KEY]).filter((_, i) => i !== at)) });
+
+/** 効いているまとまり（1 つに 1 件）。開いた帯もこれだけを札で出す（帯の欄に出ない条件なので・K-2055） */
+export function groupConditionsOf(input: ConditionInput, now: Date = new Date()): Condition[] {
+  return parseGroups(input.extra[GROUPS_KEY]).map((g, i) => ({
+    id: `group:${i}`,
+    text: g.terms.map((t) => termText(t, input, now)).join(g.join === "any" ? " または " : " かつ "),
+    drop: dropGroup(i),
+  }));
+}
+
 /** 効いている条件（URL の組）を、1 つずつ外せる形で。言葉・列は含まない */
 export function conditionsOf(input: ConditionInput, now: Date = new Date()): Condition[] {
   const { extra, people, kinds, stages, priorities = [], milestones } = input;
@@ -123,6 +157,7 @@ export function conditionsOf(input: ConditionInput, now: Date = new Date()): Con
       text: customText(fieldId, options, input.customFields),
       drop: dropCustom(fieldId),
     });
+  out.push(...groupConditionsOf(input, now));
   if (extra["delegated"] === "true") add("delegated", "AI に任せている", ["delegated"]);
   else if (extra["delegated"] === "false") add("delegated", "AI に任せていない", ["delegated"]);
   return out;

@@ -1,6 +1,13 @@
 // 一覧の絞りの欄の表（K-478）。URL の問い合わせ（= 一覧の口 listTickets にそのまま足す欄）の名前と、条件の行 → 欄の直し方。
 //   欄の名前は K-472・K-473・K-600 の表だけ（FILTER_KEYS）。札・かんたん・並び・条件はこの集まりの中だけで書く。
 //   保存した条件を開く葉（K-479）も同じ表を読む（欄の名前の写しを別に持たない）
+import {
+  GROUPS_KEY,
+  formatGroups,
+  type CondGroup,
+  type GroupJoin,
+  type GroupTerm,
+} from "@/features/F4/ticket-list/cond-groups";
 import { CF_KEY, formatCf } from "@/features/F4/ticket-list/custom-fields";
 import type { ListExtra } from "@/features/F4/ticket-list/use-ticket-list";
 
@@ -31,6 +38,8 @@ export const FILTER_KEYS = [
   "milestone_id",
   // 会社の追加項目の絞り込み（K-1596・features/F4/ticket-list/custom-fields.ts の CF_KEY と同じ字）
   "cf",
+  // 条件のまとまり（K-2055・features/F4/ticket-list/cond-groups.ts の GROUPS_KEY と同じ字）
+  "groups",
 ] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
@@ -130,7 +139,7 @@ export function rowError(r: CondRow): string | null {
   return null;
 }
 
-/** 条件の行が書く欄（担当者・状態・種別・期限・追加項目）。「この条件で見る」は、この欄を全部替える（帯の複数選び kind_ids・assignee_ids も外す・K-1446。追加項目の cf は K-1596） */
+/** 条件の行が書く欄（担当者・状態・種別・期限・追加項目）。「この条件で見る」は、この欄を全部替える（帯の複数選び kind_ids・assignee_ids も外す・K-1446。追加項目の cf は K-1596・まとまりの groups は K-2055） */
 export const COND_KEYS: readonly FilterKey[] = [
   "assignee_id",
   "stage_id",
@@ -141,6 +150,7 @@ export const COND_KEYS: readonly FilterKey[] = [
   "kind_ids",
   "assignee_ids",
   "cf",
+  "groups",
 ];
 
 function dueParams(r: CondRow, today: string): Record<string, string> {
@@ -156,8 +166,12 @@ function dueParams(r: CondRow, today: string): Record<string, string> {
   return { due_from: r.from, due_to: r.to };
 }
 
-/** 条件の行 → 欄（全部 AND。同じ欄を 2 行が書けば後の行）。追加項目の行は 1 つの欄 cf にまとめる（同じ追加項目を 2 行が書けば後の行） */
-export function paramsOf(rows: readonly CondRow[], today: string): Record<string, string> {
+/** 条件の行 → 欄（全部 AND。同じ欄を 2 行が書けば後の行）。追加項目の行は 1 つの欄 cf に、まとまりは 1 つの欄 groups にまとめる（同じ追加項目を 2 行が書けば後の行） */
+export function paramsOf(
+  rows: readonly CondRow[],
+  today: string,
+  groups: readonly CondGroupRows[] = [],
+): Record<string, string> {
   const out: Record<string, string> = {};
   const cf: Record<string, string[]> = {};
   for (const r of rows) {
@@ -171,5 +185,49 @@ export function paramsOf(rows: readonly CondRow[], today: string): Record<string
   }
   const cfText = formatCf(cf);
   if (cfText !== null) out[CF_KEY] = cfText;
+  const groupsText = formatGroups(groups.map((g) => ({ join: g.join, terms: g.rows.map((r) => termOfRow(r, today)) })));
+  if (groupsText !== null) out[GROUPS_KEY] = groupsText;
   return out;
 }
+
+// ---------------------------------------------------------------- 条件のまとまり（K-2055）
+/** 組んでいるまとまり 1 つ（行は、まとまりの外の行と同じ形） */
+export interface CondGroupRows {
+  join: GroupJoin;
+  rows: readonly CondRow[];
+}
+
+/** 誤りの無い行 → まとまりの行 */
+function termOfRow(r: CondRow, today: string): GroupTerm {
+  const cfField = cfFieldOf(r.field);
+  if (cfField !== null) return { name: "cf", field: cfField, option: r.value };
+  if (r.field === "assignee") return { name: "assignee_id", id: r.value };
+  if (r.field === "kind") return { name: "kind_id", id: r.value };
+  if (r.field === "stage" && r.value === NOT_DONE) return { name: "done", done: r.op !== "でない" };
+  if (r.field === "stage") return { name: "stage_id", id: r.value };
+  const due = dueParams(r, today);
+  return { name: "due_on", from: due["due_from"]!, to: due["due_to"]! };
+}
+
+/** まとまりの行 → 組む行（今のまとまりを「詳しく」で直せるようにする）。期限は範囲の形 */
+function rowOfTerm(t: GroupTerm, id: number): CondRow {
+  const row = (field: CondFieldKey, op: string, value: string): CondRow => ({ id, field, op, value, from: "", to: "" });
+  switch (t.name) {
+    case "assignee_id":
+      return row("assignee", "が", t.id);
+    case "kind_id":
+      return row("kind", "が", t.id);
+    case "stage_id":
+      return row("stage", "が", t.id);
+    case "done":
+      return row("stage", t.done ? "が" : "でない", NOT_DONE);
+    case "cf":
+      return row(`cf:${t.field}`, "が", t.option);
+    case "due_on":
+      return { ...row("due", "は", "range"), from: t.from, to: t.to };
+  }
+}
+
+/** まとまりの並び → 組む形。nextId は行の印を作る */
+export const rowsOfGroups = (groups: readonly CondGroup[], nextId: () => number): CondGroupRows[] =>
+  groups.map((g) => ({ join: g.join, rows: g.terms.map((t) => rowOfTerm(t, nextId())) }));
