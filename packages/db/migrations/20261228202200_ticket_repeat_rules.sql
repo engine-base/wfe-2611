@@ -612,6 +612,8 @@ begin
       end if;
     exception when others then
       -- その決まりの書き込みは全部戻った。後ろに回して次の呼び出しでもう一度試す
+      -- 訳は DB の記録に残す（エラーの種類の番号だけ。中身の字は出さない）
+      raise warning 'app.ticket_repeat_fire: 回を作れなかった（ticket %・%）', r.ticket_id, sqlstate;
       v_what := null;
       update app.ticket_repeat_rules set last_tried_at = now() where ticket_id = r.ticket_id;
     end;
@@ -622,6 +624,7 @@ begin
   end loop;
   return jsonb_build_object('ok', true, 'started', v_started, 'not_started', v_not, 'stopped', v_stopped);
 exception when others then
+  raise warning 'app.ticket_repeat_fire: 決まりを読む所で止まった（%）', sqlstate;
   return jsonb_build_object('ok', false, 'started', 0, 'not_started', 0, 'stopped', 0);
 end $$;
 revoke all on function app.ticket_repeat_fire() from public;
