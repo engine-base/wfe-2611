@@ -27,7 +27,7 @@ describe("POST /api/v1/ticket_draft_conversations/:id/messages", () => {
     expect(readFileSync("apps/api/test/features/F5/talk-draft.test.ts", "utf8")).toContain("K774-API-013");
   });
   it("test_post_ticket_draft_conversations_id_messages_conflict", () => {
-    // UNWANTED: IF つながっている自分の PC が無いなら、Kaname は 409 と E-TALK-060 を返し、行も仕事も作らない
+    // UNWANTED: IF 自分の PC が無く会社の AI が今月の枠を使い切っているなら、Kaname は AI を呼ばずに 409 と E-LIM-004 と使う AI を選ぶ画面の道（href）を返し、行も仕事も作らない
     // 本物の試験：apps/api/test/features/F5/talk-draft.test.ts の「K774-API-012」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F5/talk-draft.test.ts", "utf8")).toContain("K774-API-012");
   });
@@ -42,15 +42,17 @@ describe("POST /api/v1/ticket_draft_conversations/:id/messages", () => {
     expect(readFileSync("apps/api/test/features/F5/talk-draft-perm.test.ts", "utf8")).toContain("K782-API-002");
   });
   it("test_post_ticket_draft_conversations_id_messages_conflict_2", () => {
-    // UNWANTED: IF 作る画面の会話でない会話に言うなら、Kaname は 409 と E-TALK-061 を返し、何も積まない
+    // UNWANTED: IF つながっている自分の PC が無いなら、Kaname は 409 と E-TALK-060 を返し、行も仕事も作らない
     // 本物の試験：apps/api/test/features/F5/talk-draft.test.ts の「K774-API-014」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F5/talk-draft.test.ts", "utf8")).toContain("K774-API-014");
   });
   it("test_post_ticket_draft_conversations_id_messages_conflict_3", () => {
-    // UNWANTED: IF 1 つの会話で待っている仕事が 20 あるなら、Kaname は 409 と E-TALK-012 を返し、21 個目を積まない
+    // UNWANTED: IF 作る画面の会話でない会話に言うなら、Kaname は 409 と E-TALK-061 を返し、何も積まない
     // 本物の試験：apps/api/test/features/F5/talk-draft.test.ts の「K774-API-023」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F5/talk-draft.test.ts", "utf8")).toContain("K774-API-023");
   });
+  // 本物の試験はまだ無い（apps/api/test/features/F5/talk-draft.test.ts）：UNWANTED: IF 1 つの会話で待っている仕事が 20 あるなら、Kaname は 409 と E-TALK-012 を返し、21 個目を積まない
+  it.todo("test_post_ticket_draft_conversations_id_messages_conflict_4");
   it("test_post_ticket_draft_conversations_id_messages_session_unresolved", () => {
     // UNWANTED: IF 作る画面の会話を始める・言う DB の関数が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、取引ごと戻して何も変えない
     // 本物の試験：apps/api/test/features/F5/talk-draft.test.ts の「K774-API-017」（同じ CI の G3 で流れる）

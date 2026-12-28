@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 describe("GET /api/v1/me/task-day/notes", () => {
   it("test_get_me_task_day_notes_ok", () => {
-    // EVENT-DRIVEN: WHEN GET /api/v1/me/task-day/notes が「一覧の頭の申し送りを読む。無ければ頼む」として呼ばれたとき THEN Kaname は「案を頼んだ事・出来た事を証跡に残す。PC がつながっていなければ頼めない」を行い 2xx を返す（自動側：頼んだ人の PC の自分のAI が、その人の担当のチケットから申し送りを書く）
+    // EVENT-DRIVEN: WHEN GET /api/v1/me/task-day/notes が「「今日やること」の頭の申し送りを読む。無ければ頼む」として呼ばれたとき THEN Kaname は「案を頼んだ事・出来た事を証跡に残す。PC がつながっていなければ頼めない」を行い 2xx を返す（自動側：頼んだ人の PC の自分のAI が、その人の担当のチケットから申し送りを書く）
     // 本物の試験：apps/api/test/features/F7/task-notes.test.ts の「K2017-API-032」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F7/task-notes.test.ts", "utf8")).toContain("K2017-API-032");
   });

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 describe("PATCH /api/v1/me/password", () => {
   it("test_patch_me_password_ok", () => {
-    // EVENT-DRIVEN: WHEN PATCH /api/v1/me/password が「端末でパスキーを登録する／認証アプリを登録してバックアップコードを保管する」として呼ばれたとき THEN Kaname は「パスキーの公開鍵・TOTP の鍵を暗号化して保管」を行い 2xx を返す
+    // EVENT-DRIVEN: WHEN PATCH /api/v1/me/password が「端末でパスキーを登録する／認証アプリを登録してリカバリーコードを保管する」として呼ばれたとき THEN Kaname は「パスキーの公開鍵・TOTP の鍵を暗号化して保管」を行い 2xx を返す
     // 本物の試験：apps/api/test/features/F1/change-password.test.ts の「K312-API-001」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F1/change-password.test.ts", "utf8")).toContain("K312-API-001");
   });

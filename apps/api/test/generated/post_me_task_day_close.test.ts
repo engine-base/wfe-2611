@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 describe("POST /api/v1/me/task-day/close", () => {
   it("test_post_me_task_day_close_ok", () => {
-    // EVENT-DRIVEN: WHEN POST /api/v1/me/task-day/close が「残ったチケットの行き先を選んで締める。引き継いでもらう物は引き継ぎの小窓から出す」として呼ばれたとき THEN Kaname は「締めた時刻と振り分け（明日へ・消す）を計画に残す。明日へ送った物は次の日の候補の先頭に出る。締めた事を証跡に残す」を行い 2xx を返す（自動側：頼まれた時だけ、自分のAI が振り分けの案を出す（人が押すまで何も変えない））
+    // EVENT-DRIVEN: WHEN POST /api/v1/me/task-day/close が「残ったチケットの行き先を選んで締める。引き継いでもらう物は行の「引き継いでもらう」から渡す」として呼ばれたとき THEN Kaname は「締めた時刻と振り分け（明日へ・今日から外す。外してもチケットは消えない）を計画に残す。明日へ送った物は次の日の候補の先頭に出る。締めた事を証跡に残す」を行い 2xx を返す（自動側：頼まれた時だけ、自分のAI が振り分けの案を出す（人が押すまで何も変えない））
     // 本物の試験：apps/api/test/features/F7/task-day.test.ts の「K2017-API-009」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F7/task-day.test.ts", "utf8")).toContain("K2017-API-009");
   });

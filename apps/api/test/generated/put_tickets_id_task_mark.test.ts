@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 describe("PUT /api/v1/tickets/:id/task-mark", () => {
   it("test_put_tickets_id_task_mark_ok", () => {
-    // EVENT-DRIVEN: WHEN PUT /api/v1/tickets/:id/task-mark が「タスクを足す時と 1 件を開いた時に、次の一手と目標（目標に紐づける・自主目標・まだ決めない）を選ぶ。3 つの見え方で詰まりと引き継げる仕事を見る」として呼ばれたとき THEN Kaname は「印（次の一手・目標の選び）をチケットに結んで保存する。付けた事を証跡に残す」を行い 2xx を返す
+    // EVENT-DRIVEN: WHEN PUT /api/v1/tickets/:id/task-mark が「「今日やること」の下のリンク（在る時だけ）から、詰まり・引き継げる仕事・目標が決まっていないチケットを開き、目標（目標に紐づける・自主目標）を選ぶ」として呼ばれたとき THEN Kaname は「印（次の一手・目標の選び）をチケットに結んで保存する。付けた事を証跡に残す」を行い 2xx を返す
     // 本物の試験：apps/api/test/features/F7/task-notes.test.ts の「K2017-API-036」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F7/task-notes.test.ts", "utf8")).toContain("K2017-API-036");
   });
