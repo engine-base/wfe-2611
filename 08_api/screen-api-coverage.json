@@ -4,7 +4,7 @@
  "frozen_at": "2026-12-11",
  "summary": {
   "total_screens": 47,
-  "total_apis": 454,
+  "total_apis": 456,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -1874,6 +1874,11 @@
      "act": "A94"
     },
     {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/me/usage",
+     "act": "A94"
+    },
+    {
      "role": "data_fetch",
      "endpoint": "GET /api/v1/me/setup-tasks",
      "act": "A74"
@@ -2017,6 +2022,11 @@
     {
      "role": "action",
      "endpoint": "PATCH /api/v1/workspace/permissions",
+     "act": "A75"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/workspace/signals",
      "act": "A75"
     },
     {

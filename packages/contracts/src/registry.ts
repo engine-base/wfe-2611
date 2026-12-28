@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:fbd88333d83740e7
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:6b5776b890177f53
 export type EndpointKind = "list" | "get" | "create" | "update" | "delete";
 export interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -11428,6 +11428,58 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   },
   {
+    "method": "PATCH",
+    "path": "/api/v1/me/usage",
+    "operationId": "updateMyUsage",
+    "table": "sessions",
+    "kind": "update",
+    "input": "MyUsageSettingsInput",
+    "success": 200,
+    "output": "MyUsageSettings",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      404,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A94"
+    ],
+    "screens": [
+      "account"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
     "method": "POST",
     "path": "/api/v1/me/workspaces",
     "operationId": "createMyWorkspace",
@@ -21076,6 +21128,8 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       404,
       409,
       409,
+      409,
+      409,
       413,
       429,
       403,
@@ -24345,6 +24399,57 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "PATCH",
+    "path": "/api/v1/workspace/signals",
+    "operationId": "updateWorkspaceSignals",
+    "table": "tenants",
+    "kind": "update",
+    "input": "WorkspaceSignalsInput",
+    "success": 200,
+    "output": "WorkspaceSignals",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A75"
+    ],
+    "screens": [
+      "company-settings"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "tenants",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
     "path": "/api/v1/workspace/skills/:id",
     "operationId": "updateWorkspaceSkill",
     "table": "tenant_distributions",
@@ -24398,4 +24503,4 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   }
 ];
-export const OPENAPI_HASH = "fbd88333d83740e7";
+export const OPENAPI_HASH = "6b5776b890177f53";

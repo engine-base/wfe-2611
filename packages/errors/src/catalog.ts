@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。612 件
+// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。613 件
 export interface CatalogEntry {
   id: string;
   cls: string;
@@ -4749,7 +4749,7 @@ export const CATALOG: Record<string, CatalogEntry> = {
   "E-LNK-003": {
     "id": "E-LNK-003",
     "cls": "conflict",
-    "message": "派生元が輪になるので、つなげられません",
+    "message": "つながりが輪になるので、つなげられません",
     "action": "ほかのチケットを選ぶ",
     "undo": false,
     "severity": "low",
@@ -9685,6 +9685,24 @@ export const CATALOG: Record<string, CatalogEntry> = {
     "where": {
       "screen": "mfa-setup",
       "state": "sec-remove-last"
+    }
+  },
+  "E-DUE-009": {
+    "id": "E-DUE-009",
+    "cls": "conflict",
+    "message": "あとに続くチケットに、動かせない物があります。一緒に動かすのをやめるか、そのチケットを先に直してください",
+    "action": "一緒に動かすのをやめるか、続くチケットを先に直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "DUE-009",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "due"
     }
   },
   "E-TASK-001": {

@@ -5,14 +5,14 @@
   "D-128.129"
  ],
  "counts": {
-  "api": 454,
-  "api_built": 414,
-  "api_only_later_phase": 23,
+  "api": 456,
+  "api_built": 416,
+  "api_only_later_phase": 24,
   "legacy_routes": 16,
-  "db": 203,
+  "db": 204,
   "ui": 30,
   "packages": 13,
-  "errors": 612,
+  "errors": 613,
   "stack": 85,
   "env": 55
  },
@@ -3664,6 +3664,21 @@
    ]
   },
   {
+   "op": "updateMyUsage",
+   "method": "PATCH",
+   "path": "/api/v1/me/usage",
+   "what": "更新（me）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい",
+   "flows": [],
+   "only_later_phase": true,
+   "tables": [
+    "sessions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-1959"
+   ]
+  },
+  {
    "op": "createMyWorkspace",
    "method": "POST",
    "path": "/api/v1/me/workspaces",
@@ -7179,7 +7194,7 @@
    "op": "listTicketLinks",
    "method": "GET",
    "path": "/api/v1/tickets/:id/links",
-   "what": "取得（ticket_links）— チケットのつながり（関連・派生元）を見る。片方が見えないときは番号だけ。子チケットは meta.children",
+   "what": "取得（ticket_links）— チケットのつながり（関連・派生元・続く）を見る。片方が見えないときは番号だけ。子チケットは meta.children",
    "flows": [
     "F4"
    ],
@@ -7781,6 +7796,23 @@
    "owner_tickets": [
     "K-72",
     "K-961"
+   ]
+  },
+  {
+   "op": "updateWorkspaceSignals",
+   "method": "PATCH",
+   "path": "/api/v1/workspace/signals",
+   "what": "更新（workspace）— 会社の設定を決める",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tenants"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-1957"
    ]
   },
   {
@@ -8977,6 +9009,14 @@
    "writes": [
     "F12"
    ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "pc_settings",
+   "class": "internal",
+   "why": "人ごとの使った量の知らせる割合と、いつも使う PC。app スキーマ・アプリの役は直に触れず、app の関数だけが読み書きする（口 updateMyUsage・PC の一覧・K-1959）",
+   "writes": [],
    "reads": [],
    "boundary": false
   },

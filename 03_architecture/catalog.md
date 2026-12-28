@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 454（作った 414・後のフェーズの行為だけ 23）・前の道すじ 16・表 203・画面の部品 30・共通の処理 13・エラー 612・部品 85・設定 55
+API 456（作った 416・後のフェーズの行為だけ 24）・前の道すじ 16・表 204・画面の部品 30・共通の処理 13・エラー 613・部品 85・設定 55
 
 ## 共通の処理
 
@@ -158,6 +158,7 @@ API 454（作った 414・後のフェーズの行為だけ 23）・前の道す
 | `ops_setup_links` | internal |  |  |  |
 | `ops_skill_tags` | internal |  |  |  |
 | `payments` | skeleton | F12 |  |  |
+| `pc_settings` | internal |  |  |  |
 | `permissions` | skeleton | F10 |  |  |
 | `plan_versions` | internal |  |  |  |
 | `plans` | skeleton | F12 |  |  |
@@ -297,6 +298,7 @@ API 454（作った 414・後のフェーズの行為だけ 23）・前の道す
 | `uploadWorkspaceLogo` | POST /api/v1/workspace/logo | 作成・実行（workspace）— 会社の設定を決める | F10 | 作った | K-828 |
 | `getWorkspaceMembers` | GET /api/v1/workspace/members | 取得（workspace）— 人を招く（層・権限の束） | F10 | 作った | K-70,K-419 |
 | `updateWorkspacePermissions` | PATCH /api/v1/workspace/permissions | 更新（workspace）— 会社の設定を決める | F10 | 作った | K-829 |
+| `updateWorkspaceSignals` | PATCH /api/v1/workspace/signals | 更新（workspace）— 会社の設定を決める | F10 | 作った | K-1957 |
 | `reportClientRequestDraft` | POST /api/v1/bridge/jobs/:id/client-request-draft | 作成・実行（bridge）— 届いた依頼を受けてチケットにする／断る | F11 | 契約だけ（501） | K-897 |
 | `listClientRequests` | GET /api/v1/client_requests | 取得（client_requests）— 届いた依頼を受けてチケットにする／断る | F11 | 作った | K-892 |
 | `getClientRequest` | GET /api/v1/client_requests/:id | 取得（client_requests）— 届いた依頼を受けてチケットにする／断る | F11 | 作った | K-892 |
@@ -464,7 +466,7 @@ API 454（作った 414・後のフェーズの行為だけ 23）・前の道す
 | `listTicketItemChanges` | GET /api/v1/tickets/:id/item-changes | 取得（ticket_messages）— 項目の変更の点と、比べる 2 つの点の正味の変わりを見る | F4 | 作った | K-433 |
 | `restoreTicketItems` | POST /api/v1/tickets/:id/item-changes/restore | 作成・実行（tickets）— チケットの中身（区画）を書く・直す | F4 | 作った | K-59,K-576 |
 | `previewTicketKindChange` | GET /api/v1/tickets/:id/kind-change-preview | 取得（tickets）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 契約だけ（501） | K-59 |
-| `listTicketLinks` | GET /api/v1/tickets/:id/links | 取得（ticket_links）— チケットのつながり（関連・派生元）を見る。片方が見えないときは番号だけ。子チケットは meta.children | F4 | 作った | K-59,K-441 |
+| `listTicketLinks` | GET /api/v1/tickets/:id/links | 取得（ticket_links）— チケットのつながり（関連・派生元・続く）を見る。片方が見えないときは番号だけ。子チケットは meta.children | F4 | 作った | K-59,K-441 |
 | `createTicketLink` | POST /api/v1/tickets/:id/links | 作成・実行（tickets）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 作った | K-59,K-441 |
 | `listTicketReferences` | GET /api/v1/tickets/:id/references | 取得（tickets）— チケットの中身（区画）を書く・直す | F4 | 契約だけ（501） | K-59 |
 | `getTicketRepeat` | GET /api/v1/tickets/:id/repeat | 取得（tickets）— チケットのくり返しを決める・一時的に止める・再開する | F4 | 作った | K-2022 |
@@ -668,6 +670,7 @@ API 454（作った 414・後のフェーズの行為だけ 23）・前の道す
 | `confirmTwoFactor` | POST /api/v1/me/two-factor/confirm | 作成・実行（me）— 2段階認証を設定する | （後のフェーズ） | 作った | K-311 |
 | `startTwoFactor` | POST /api/v1/me/two-factor/enable | 作成・実行（me）— 2段階認証を設定する | （後のフェーズ） | 作った | K-311 |
 | `getMyUsage` | GET /api/v1/me/usage | 取得（me）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい | （後のフェーズ） | 作った | K-73 |
+| `updateMyUsage` | PATCH /api/v1/me/usage | 更新（me）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい | （後のフェーズ） | 作った | K-1959 |
 | `resetMemberTwoFactor` | POST /api/v1/members/:id/two-factor/reset | 作成・実行（members）— 2段階認証を設定する | （後のフェーズ） | 契約だけ（501） | K-73 |
 | `createArtifactFromMessage` | POST /api/v1/messages/:id/artifacts | 作成・実行（messages）— 自分のAIの返事を成果物に書き出し、会話の横で開いて直す | （後のフェーズ） | 契約だけ（501） | K-73 |
 
