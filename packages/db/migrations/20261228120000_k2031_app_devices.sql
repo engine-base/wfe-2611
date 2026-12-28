@@ -20,6 +20,15 @@ alter table push_devices add constraint push_devices_platform_chk check (platfor
 create unique index if not exists push_devices_install_uq on push_devices (member_id, install_id)
   where deleted_at is null and revoked_at is null;
 
+-- 行の守り push_devices_self_read が見る「今の人と同じログインの人のメンバー」。app.account_members は誰にも渡さない決め（D-128.171）なので、
+--   今の人の分だけを返すこの関数を守りから呼ぶ（渡さないまま呼ぶと、アプリの役がこの表を読むたびに権限の誤りになる）
+create or replace function app.my_account_members() returns setof uuid
+language sql stable security definer set search_path = public, app, pg_temp as $$
+  select app.account_members(app.user_id())
+$$;
+revoke all on function app.my_account_members() from public;
+grant execute on function app.my_account_members() to kaname_app;
+
 -- 1 行を口の形（AppDevice の 9 つの鍵）にする
 create or replace function app.app_device_row(p push_devices) returns jsonb
 language sql stable set search_path = public, app, pg_temp as $$

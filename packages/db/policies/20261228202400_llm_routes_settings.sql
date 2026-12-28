@@ -17,3 +17,11 @@ alter table llm_keys force row level security;
 do $$ declare r record; begin for r in select policyname from pg_policies where schemaname = 'public' and tablename = 'llm_keys' and policyname <> all (array['llm_keys_no_direct']::name[]) loop execute format('drop policy %I on llm_keys', r.policyname); end loop; end $$;
 drop policy if exists llm_keys_no_direct on llm_keys;
 create policy llm_keys_no_direct on llm_keys for all using (app.member_ok() AND (false)) with check (app.member_ok() AND (false));
+
+alter table llm_routes enable row level security;
+alter table llm_routes force row level security;
+do $$ declare r record; begin for r in select policyname from pg_policies where schemaname = 'public' and tablename = 'llm_routes' and policyname <> all (array['llm_routes_ops_read_with_grant', 'llm_routes_tenant_read']::name[]) loop execute format('drop policy %I on llm_routes', r.policyname); end loop; end $$;
+drop policy if exists llm_routes_tenant_read on llm_routes;
+create policy llm_routes_tenant_read on llm_routes for select using ((select app.member_ok()) AND (tenant_id = app.tenant_id()));
+drop policy if exists llm_routes_ops_read_with_grant on llm_routes;
+create policy llm_routes_ops_read_with_grant on llm_routes for select using (app.ops_grant_ok(llm_routes.tenant_id));

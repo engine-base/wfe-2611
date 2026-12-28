@@ -53,7 +53,9 @@ language sql stable set search_path = public, app, pg_temp as $$
   select coalesce(current_setting('app.closing_tenant', true), '') = p_tenant::text
 $$;
 
-create or replace function app.ticket_stage_fixed() returns trigger language plpgsql as $$
+-- 引き金は書いた人の権限で動くので、中で呼ぶ app.account_closing（誰にも渡さない）を呼べるよう、下の 2 つと同じ security definer にする（K426-DB-005）
+create or replace function app.ticket_stage_fixed() returns trigger
+language plpgsql security definer set search_path = public, app, pg_temp as $$
 begin
   if tg_op = 'DELETE' then
     if old.is_fixed and not app.account_closing(old.tenant_id) then raise exception '仕組みの段は消せない' using errcode = '22023'; end if;
@@ -65,6 +67,7 @@ begin
   if not old.is_fixed and new.is_fixed then raise exception '仕組みの段は増やせない' using errcode = '22023'; end if;
   return new;
 end $$;
+revoke all on function app.ticket_stage_fixed() from public;
 
 create or replace function app.ticket_milestone_no_delete() returns trigger
 language plpgsql security definer set search_path = public, app, pg_temp as $$

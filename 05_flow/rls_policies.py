@@ -469,6 +469,11 @@ POLICIES: dict[str, list[dict]] = {
     # 会社の API キーの行（K-2024・D-083.3）：会社の人の文脈からは読めず書けない。読む・書くのは security definer の関数だけ
     "llm_keys": [{"name": "llm_keys_no_direct", "operation": "all", "role": "member", "predicate": "false",
                   "rationale": "金庫の参照を持つ行なので、表を直に読ませない。状態は関数 app.llm_routes_read が組んで返す", "source": ["D-200.7", "D-083.3"]}],
+    # AI の動かし方（K-2024・D-200.7）：会社の人は読むだけ。書く権限はアプリの役から外してあり、書くのは security definer の関数だけ
+    #   （管理者が運営の許可の列を自分で入れられないように。運営が許可する・止めるのも関数 app.ops_llm_permit_set）
+    "llm_routes": [{"name": "llm_routes_tenant_read", "operation": "select", "role": "member", "predicate": f"tenant_id = {T}",
+                    "rationale": "ワークスペースのメンバーは読む。書くのは関数 app.llm_routes_save・llm_overage_ack・ops_llm_permit_set だけ", "source": ["D-200.7", "D-083.5"]},
+                   ops_read("llm_routes")],
     # 台帳の形（K-2018・D-200.8）：項目の種類と役の印は全社に同じ行で、会社の人の文脈からは読めず書けない（読むのは security definer の関数だけ）
     "ledger_field_types": [{"name": "ledger_field_types_no_direct", "operation": "all", "role": "member", "predicate": "false",
                             "rationale": "項目の種類の表は関数の中からだけ読む。画面と道具には口 listLedgerDefs の meta.field_types として出す。行を足すのは運営だけ", "source": ["D-200.8"]}],
@@ -522,7 +527,7 @@ POLICIES: dict[str, list[dict]] = {
     #      （同じ会社のほかの人・権限のある人・運営にも見せない。口は security definer の関数 app.app_devices・app.app_device_put・app.app_device_ask を通す）
     "push_devices": [
         {"name": "push_devices_self_read", "operation": "select", "role": "member",
-         "predicate": f"member_id IN (SELECT app.account_members({U}))",
+         "predicate": "member_id IN (SELECT app.my_account_members())",   # app.account_members は誰にも渡さない（D-128.171）。今の人の分だけを返す包みを呼ぶ
          "rationale": "自分（同じログインの人）の端末だけ（同じ会社のほかの人にも見せない）", "source": ["D-084.3", "D-128.156", "D-073.1"]},
         {"name": "push_devices_self_only_write", "operation": "insert,update,delete", "role": "member", "predicate": f"tenant_id = {T} AND member_id = {U}",
          "rationale": "本人のもの（個人の範囲）は権限なしで自由", "source": ["D-073.1"]},

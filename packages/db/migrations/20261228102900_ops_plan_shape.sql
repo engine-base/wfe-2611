@@ -92,7 +92,7 @@ grant execute on function app.plan_shape(uuid, uuid, date) to kaname_app;
 
 -- ④ 案の体の上限の行・知らせる %：確かめて、changes に重ねる分だけを返す（鍵が無ければ空）
 create or replace function app.plan_proposal_shape(p jsonb) returns jsonb
-language plpgsql immutable set search_path = public, app, pg_temp as $$
+language plpgsql immutable security definer set search_path = public, app, pg_temp as $$
 declare
   v jsonb := '{}'::jsonb;
 begin
@@ -149,7 +149,7 @@ revoke all on function app.plan_proposal_name(uuid, jsonb) from public;
 
 -- ④ 値段と人数が今のプランと同じか（人数の上限なし＝jsonb の null は、今の版も上限なしなら同じ）
 create or replace function app.plan_proposal_same(p_plan uuid, p_changes jsonb) returns boolean
-language sql stable set search_path = public, app, pg_temp as $$
+language sql stable security definer set search_path = public, app, pg_temp as $$
   select coalesce((p_changes ->> 'price_monthly')::numeric = round(coalesce(p.price_monthly, 0))
                   and case when p_changes ? 'member_limit' and jsonb_typeof(p_changes -> 'member_limit') = 'null'
                            then (app.plan_version_shape(p.id, coalesce(p.current_version, 1)) ->> 'member_limit') is null
@@ -174,7 +174,7 @@ revoke all on function app.plan_proposal_shape_same(uuid, jsonb) from public;
 
 -- ⑤ 記録の payload（名前・上限の行の数・知らせる % は、案に鍵が在る時だけ。行の名前・説明の字は入れない）
 create or replace function app.plan_proposal_audit_payload(p_plan uuid, p_changes jsonb, p_reason text) returns jsonb
-language sql stable set search_path = public, app, pg_temp as $$
+language sql stable security definer set search_path = public, app, pg_temp as $$
   select jsonb_build_object(
            'reason', p_reason,
            'price', jsonb_build_object('from', round(coalesce(p.price_monthly, 0))::integer, 'to', p_changes -> 'price_monthly'),

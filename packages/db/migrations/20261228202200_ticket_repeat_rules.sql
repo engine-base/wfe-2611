@@ -95,7 +95,7 @@ revoke all on function app.ticket_repeat_rest_days() from public;
 
 -- 次に動く時刻：p_after より後の最初の回（無ければ null）。計算は画面の rule.ts の nextRun と同じ（K2022-API-013 と K2022-UT-003 が同じ組を見る）
 create or replace function app.ticket_repeat_next(p_rule jsonb, p_after timestamptz, p_rest date[] default '{}') returns timestamptz
-language plpgsql immutable set search_path = public, app, pg_temp as $$
+language plpgsql immutable security definer set search_path = public, app, pg_temp as $$
 declare
   l jsonb := app.ticket_repeat_limits();
   v_shift int := (l->>'shift_days')::int;
@@ -183,7 +183,7 @@ revoke all on function app.ticket_repeat_result(uuid) from public;
 
 -- 結果の 1 行：空でない最初の行を result_chars 字まで
 create or replace function app.ticket_repeat_result_head(p_result text) returns text
-language sql immutable set search_path = public, app, pg_temp as $$
+language sql immutable security definer set search_path = public, app, pg_temp as $$
   select left(btrim(x.line, E' \t\r\n　'), (app.ticket_repeat_limits()->>'result_chars')::int)
     from regexp_split_to_table(p_result, E'\r?\n') with ordinality as x(line, n)
    where btrim(x.line, E' \t\r\n　') <> ''

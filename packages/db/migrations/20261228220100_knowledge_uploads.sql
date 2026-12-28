@@ -60,12 +60,13 @@ create trigger knowledge_uploads_updated_at before update on knowledge_uploads
   for each row execute function app.set_updated_at();
 insert into target_kinds (key, label) values ('knowledge_uploads', 'knowledge_uploads') on conflict do nothing;
 
--- 2 つの表は関数だけが読み書きする（行の守りの決まりは policies の生成物）
+-- 書くのは関数だけ。直に読めるのは、上げた物は自分の行・決まりは自分の会社の行（行の守りの決まりは policies の生成物）
 alter table knowledge_upload_settings enable row level security;
 alter table knowledge_upload_settings force row level security;
 alter table knowledge_uploads enable row level security;
 alter table knowledge_uploads force row level security;
 revoke all on knowledge_upload_settings, knowledge_uploads from public, kaname_app;
+grant select on knowledge_upload_settings, knowledge_uploads to kaname_app;
 
 -- ---------------------------------------------------------------- ③ PC の仕事の種類
 -- 消す訳：K-2034（仕事の種類の候補に knowledge_file を足すため、同じ名前の check を次の行で広げて作り直す）。

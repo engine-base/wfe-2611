@@ -400,7 +400,7 @@ revoke all on function app.ledger_rec_data(uuid, jsonb) from public;
 
 -- 名前の最後の砦（口が先に確かめる）：前後の空白を落として 1〜200 字・制御文字なし
 create or replace function app.ledger_rec_title(p text) returns text
-language plpgsql immutable set search_path = public, app, pg_temp as $$
+language plpgsql immutable security definer set search_path = public, app, pg_temp as $$
 declare v text := app.ledger_clean(p);
 begin
   if char_length(v) not between 1 and 200 or v ~ '[[:cntrl:]]' then
