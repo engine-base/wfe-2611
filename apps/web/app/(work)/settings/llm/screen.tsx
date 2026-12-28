@@ -11,6 +11,7 @@ import "@/components/k/me-sub.css";
 import { MeSubFailed, MeSubFrame } from "@/components/k/me-sub-frame";
 import { useServiceStatus } from "@/features/F12/help/use-help";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
+import { AdminFrame } from "@/features/F10/ws/admin-frame";
 import {
   KEY_ALERT_TITLE,
   alertsOf,
@@ -35,6 +36,13 @@ const RUNS = "runs";
 const fail = (r: LlmSent): void => {
   if (!r.ok) notify(r.text, { type: "error" });
 };
+
+/** 管理の枠（会社の帯・中のメニュー）。管理者と分かるまで（読み中・読めない時）は、中のメニューを出さない（K-2034） */
+const Admin = ({ known = true, children }: { known?: boolean; children: ReactNode }) => (
+  <AdminFrame active="llm" known={known}>
+    {children}
+  </AdminFrame>
+);
 
 /** 題だけの外枠（読み中・見られない時） */
 const Frame = ({ children }: { children: ReactNode }) => (
@@ -166,9 +174,11 @@ function Body() {
   const stopped = status.data?.components.find((c) => c.key === RUNS)?.state === "down";
   if (api.loading || !api.read)
     return (
-      <Frame>
-        <LoadingBody shape="list" />
-      </Frame>
+      <Admin known={false}>
+        <Frame>
+          <LoadingBody shape="list" />
+        </Frame>
+      </Admin>
     );
   if (api.read.kind === "denied")
     return (
@@ -177,8 +187,16 @@ function Body() {
       </Frame>
     );
   if (api.read.kind === "failed")
-    return <MeSubFailed titleId={TITLE_ID} label={LABEL} code={api.read.code} onReload={() => void api.reload()} />;
-  return <Flow a={api.read.data} api={api} stopped={stopped} />;
+    return (
+      <Admin known={false}>
+        <MeSubFailed titleId={TITLE_ID} label={LABEL} code={api.read.code} onReload={() => void api.reload()} />
+      </Admin>
+    );
+  return (
+    <Admin>
+      <Flow a={api.read.data} api={api} stopped={stopped} />
+    </Admin>
+  );
 }
 
 export function LlmRoutesScreen() {

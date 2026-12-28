@@ -9,6 +9,12 @@
   line-height: var(--k-lh-body-sm);
 }
 
+/* 管理の枠の本文：中のメニューの右の残りの幅を全部使う（頁の形が .k-me-page でない頁・K-2034） */
+.k-inv-fill {
+  flex: 1;
+  min-width: 0;
+}
+
 /* ---- ワークスペースの管理の頭 ---- */
 .k-inv-ws {
   display: flex;

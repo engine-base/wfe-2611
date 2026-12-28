@@ -5,9 +5,10 @@
 //     （打った字は残す。次に押したら送らずに取り直しから）。E-WS-030・422 → 欄の下に口の文。E-WS-040・E-WS-043 → 小窓を閉じて読み直す。
 //     403 → 権限が無い形。503・網の切れ → 小窓の中に赤い知らせ。
 //   取り消す：cancelWorkspaceClosure。200 → 読み直して知らせ。E-WS-042 → 読み直す（知らせ無し）。E-WS-041 → 口の文を出して読み直す
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Button, ErrorState, LoadingBody, PageBody, PageHeader, Row } from "@/components/k";
 import { StepUp } from "@/features/F1/security/step-up";
+import { AdminFrame } from "@/features/F10/ws/admin-frame";
 import { downText, type DeletionOutcome } from "@/features/F10/ws/use-deletion";
 import {
   CANCELLED_TEXT,
@@ -63,31 +64,44 @@ function useGuardedSend(run: () => Promise<DeletionOutcome>, settled: (r: Deleti
   };
 }
 
+/** 管理の枠（会社の帯・中のメニュー）。管理者と分かるまで（読み中・読めない時）は、中のメニューを出さない（K-2034） */
+const Admin = ({ known = true, children }: { known?: boolean; children: ReactNode }) => (
+  <AdminFrame active="close" known={known}>
+    <div className="k-inv-fill">{children}</div>
+  </AdminFrame>
+);
+
 export function CloseScreen() {
   const q = useClosure();
   const [denied, setDenied] = useState(false);
   if (denied || q.data?.kind === "denied") return <AccountCloseView step="check" workspace="" typed="" denied />;
   if (q.isPending)
     return (
-      <PageBody labelledBy={TITLE_ID}>
-        <PageHeader id={TITLE_ID} title={TITLE} />
-        <LoadingBody label="退会の手続きを読み込んでいます…" shape="lines" />
-      </PageBody>
+      <Admin known={false}>
+        <PageBody labelledBy={TITLE_ID}>
+          <PageHeader id={TITLE_ID} title={TITLE} />
+          <LoadingBody label="退会の手続きを読み込んでいます…" shape="lines" />
+        </PageBody>
+      </Admin>
     );
   if (q.data?.kind !== "ok")
     return (
-      <PageBody labelledBy={TITLE_ID}>
-        <PageHeader id={TITLE_ID} title={TITLE} />
-        <ErrorState code={q.data?.code ?? "E-PAGE-007"} />
-        <Row>
-          <Button variant="outlined" loading={q.isFetching} onClick={() => void q.refetch()}>
-            もう一度読む
-          </Button>
-        </Row>
-      </PageBody>
+      <Admin known={false}>
+        <PageBody labelledBy={TITLE_ID}>
+          <PageHeader id={TITLE_ID} title={TITLE} />
+          <ErrorState code={q.data?.code ?? "E-PAGE-007"} />
+          <Row>
+            <Button variant="outlined" loading={q.isFetching} onClick={() => void q.refetch()}>
+              もう一度読む
+            </Button>
+          </Row>
+        </PageBody>
+      </Admin>
     );
   return (
-    <CloseFlow answer={q.data.data} reread={async () => void (await q.refetch())} onDenied={() => setDenied(true)} />
+    <Admin>
+      <CloseFlow answer={q.data.data} reread={async () => void (await q.refetch())} onDenied={() => setDenied(true)} />
+    </Admin>
   );
 }
 

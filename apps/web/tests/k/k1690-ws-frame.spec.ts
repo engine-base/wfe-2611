@@ -14,6 +14,12 @@ const TABS = [
   { name: "つないだ AI", path: "/workspace/ai" },
   { name: "設定", path: "/settings/company" },
 ] as const;
+/** 下の 2 行（K-2034 で足した・頁の中の形は k2034-ws-nav.spec.ts が見る） */
+const MORE = [
+  { name: "AI の動かし方", path: "/settings/llm" },
+  { name: "退会する", path: "/settings/close" },
+] as const;
+const ROWS = [...TABS, ...MORE];
 
 const head = (page: Page) => page.locator(".k-inv-ws");
 const sub = (page: Page) => page.getByRole("complementary", { name: "ワークスペースの管理の中", exact: true });
@@ -42,16 +48,16 @@ async function expectHead(page: Page, at: string, name = WS_NAME, mark = "株"):
     .toBe(0);
 }
 
-/** 5 つの項目が全部押せるリンク（準備中が無い） */
+/** 項目が全部押せるリンク（準備中が無い） */
 async function expectTabs(page: Page, now: number): Promise<void> {
-  await expect(sub(page).locator("a.k-me-sub-i .k-me-sub-t")).toHaveText(TABS.map((t) => t.name));
+  await expect(sub(page).locator("a.k-me-sub-i .k-me-sub-t")).toHaveText(ROWS.map((t) => t.name));
   await expect(sub(page).locator('[aria-disabled="true"]')).toHaveCount(0);
-  for (const [i, t] of TABS.entries()) await expect(tab(page, i)).toHaveAttribute("href", t.path);
+  for (const [i, t] of ROWS.entries()) await expect(tab(page, i)).toHaveAttribute("href", t.path);
   await expect(tab(page, now)).toHaveAttribute("aria-current", "page");
 }
 
 for (const [i, t] of TABS.entries())
-  test(`K1690-UI-00${i + 1} ${t.path} を直に開く：会社の帯（印・会社名・あなたは管理者）が上の帯のすぐ下に出て、第 2 ナビの 5 つが全部押せる（準備中 0）`, async ({
+  test(`K1690-UI-00${i + 1} ${t.path} を直に開く：会社の帯（印・会社名・あなたは管理者）が上の帯のすぐ下に出て、第 2 ナビが全部押せる（準備中 0）`, async ({
     page,
   }) => {
     await openAt(page, owner.token, t.path);
@@ -133,7 +139,7 @@ test("K1690-UI-009 スマホ幅 375：「ワークスペースの管理 › い�
     .getByRole("button", { name: /^ワークスペースの管理 › チケットの設定/ })
     .click();
   const items = page.getByRole("menuitem");
-  await expect(items).toHaveText(TABS.map((t) => t.name));
+  await expect(items).toHaveText(ROWS.map((t) => t.name));
   await items.filter({ hasText: "記録" }).click();
   await expectArrived(page, (u) => u.pathname === TABS[2].path, { message: "記録へ移る" });
   await expect(head(page)).toBeVisible();

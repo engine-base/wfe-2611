@@ -9,7 +9,17 @@
 //     スマホは 1 人 1 行（丸いアイコン・名前とメール・役割の札）。小窓はメールを入れる欄・入れたメールの並び・グループと役割を段に分ける
 import Link from "next/link";
 import type { ReactNode, SyntheticEvent } from "react";
-import { Bot, ClipboardList, Settings, SlidersHorizontal, Users, X, type LucideIcon } from "lucide-react";
+import {
+  Bot,
+  ClipboardList,
+  LogOut,
+  Route,
+  Settings,
+  SlidersHorizontal,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import {
   Badge,
   Button,
@@ -72,7 +82,7 @@ export function WsHead({
 }
 
 /** 第 2 ナビの項目のキー */
-export type WsSubKey = "members" | "rules" | "log" | "ai" | "settings";
+export type WsSubKey = "members" | "rules" | "log" | "ai" | "settings" | "llm" | "close";
 interface SubItem {
   key: WsSubKey;
   label: string;
@@ -86,6 +96,9 @@ const WS_ITEMS: readonly SubItem[] = [
   { key: "log", label: "記録", icon: ClipboardList, href: "/audit" },
   { key: "ai", label: "つないだ AI", icon: Bot, href: "/workspace/ai" },
   { key: "settings", label: "設定", icon: Settings, href: "/settings/company" },
+  // 下見のとおり、管理に属する頁はこの並びに入れる（K-2034）。「支払い方法」は頁が出来てから足す
+  { key: "llm", label: "AI の動かし方", icon: Route, href: "/settings/llm" },
+  { key: "close", label: "退会する", icon: LogOut, href: "/settings/close" },
 ];
 
 /** 項目ごとの上書き（字・アイコン・道）。無い所は WS_ITEMS のまま */
