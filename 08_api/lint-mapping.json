@@ -979,6 +979,28 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/company-model",
+   "implementation_path": "apps/api/src/routes/tenants.ts::getCompanyModel",
+   "screen_ids_referencing": [
+    "company-model"
+   ],
+   "acts": [
+    "A45"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/company-model/templates",
+   "implementation_path": "apps/api/src/routes/tenants.ts::saveCompanyModelTemplate",
+   "screen_ids_referencing": [
+    "company-model"
+   ],
+   "acts": [
+    "A45"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/conversations",
    "implementation_path": "apps/api/src/routes/conversations.ts::listConversations",
    "screen_ids_referencing": [

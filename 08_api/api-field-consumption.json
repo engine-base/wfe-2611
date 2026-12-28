@@ -863,6 +863,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "company-model",
     "import",
     "tickets",
     "skills"
@@ -879,6 +880,7 @@
     "clone-thread",
     "tasks",
     "clone-chat",
+    "company-model",
     "import",
     "tickets",
     "skills"
@@ -1022,7 +1024,8 @@
    "consumed_by_screens": [
     "goals",
     "goal-allocation",
-    "goal-edit"
+    "goal-edit",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1033,7 +1036,8 @@
    "consumed_by_screens": [
     "goals",
     "goal-allocation",
-    "goal-edit"
+    "goal-edit",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1044,7 +1048,8 @@
    "consumed_by_screens": [
     "goals",
     "goal-allocation",
-    "goal-edit"
+    "goal-edit",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1055,7 +1060,8 @@
    "consumed_by_screens": [
     "goals",
     "goal-allocation",
-    "goal-edit"
+    "goal-edit",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1066,7 +1072,8 @@
    "consumed_by_screens": [
     "goals",
     "goal-allocation",
-    "goal-edit"
+    "goal-edit",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1286,7 +1293,8 @@
     "goals",
     "goal-allocation",
     "goal-edit",
-    "my-progress"
+    "my-progress",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1298,7 +1306,8 @@
     "goals",
     "goal-allocation",
     "goal-edit",
-    "my-progress"
+    "my-progress",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1310,7 +1319,8 @@
     "goals",
     "goal-allocation",
     "goal-edit",
-    "my-progress"
+    "my-progress",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1322,7 +1332,8 @@
     "goals",
     "goal-allocation",
     "goal-edit",
-    "my-progress"
+    "my-progress",
+    "company-model"
    ],
    "internal": false,
    "reason": null
@@ -1996,6 +2007,7 @@
    "field": "member_id",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "ticket-repeat",
@@ -2009,6 +2021,7 @@
    "field": "distribution_id",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "ticket-repeat",
@@ -2022,6 +2035,7 @@
    "field": "in_use",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "ticket-repeat",
@@ -2077,6 +2091,7 @@
    "field": "member_id",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "ticket-repeat",
@@ -2090,6 +2105,7 @@
    "field": "distribution_id",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "ticket-repeat",
@@ -2103,6 +2119,7 @@
    "field": "ticket_id",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "ticket-repeat",
@@ -2116,6 +2133,7 @@
    "field": "note",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "ticket-repeat",
@@ -2129,6 +2147,7 @@
    "field": "used_at",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "ticket-repeat",
@@ -2343,6 +2362,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2356,6 +2376,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2369,6 +2390,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2382,6 +2404,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2395,6 +2418,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2408,6 +2432,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2421,6 +2446,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2434,6 +2460,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2447,6 +2474,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2460,6 +2488,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2473,6 +2502,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -2486,6 +2516,7 @@
     "record-detail",
     "hypotheses",
     "ledger-def",
+    "company-model",
     "import"
    ],
    "internal": false,
@@ -7069,6 +7100,7 @@
    "field": "kind_id",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7083,6 +7115,7 @@
    "field": "key",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7097,6 +7130,7 @@
    "field": "name",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7111,6 +7145,7 @@
    "field": "current_version",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7125,6 +7160,7 @@
    "field": "plan_ids",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7139,6 +7175,7 @@
    "field": "is_locked",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7202,6 +7239,7 @@
    "field": "distribution_id",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7216,6 +7254,7 @@
    "field": "version_in_use",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7230,6 +7269,7 @@
    "field": "enabled",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7244,6 +7284,7 @@
    "field": "override",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7258,6 +7299,7 @@
    "field": "disabled_by",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7272,6 +7314,7 @@
    "field": "offered_version",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7286,6 +7329,7 @@
    "field": "offered_at",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7300,6 +7344,7 @@
    "field": "chosen",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7314,6 +7359,7 @@
    "field": "chosen_at",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -7328,6 +7374,7 @@
    "field": "chosen_by",
    "consumed_by_screens": [
     "goals",
+    "company-model",
     "ai-staff-detail",
     "ops-skills",
     "masters",
@@ -13877,6 +13924,7 @@
    "entity": "knowledge_pages",
    "field": "is_personal",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13887,6 +13935,7 @@
    "entity": "knowledge_pages",
    "field": "parent_page_id",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13897,6 +13946,7 @@
    "entity": "knowledge_pages",
    "field": "title",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13907,6 +13957,7 @@
    "entity": "knowledge_pages",
    "field": "summary",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13917,6 +13968,7 @@
    "entity": "knowledge_pages",
    "field": "is_must",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13927,6 +13979,7 @@
    "entity": "knowledge_pages",
    "field": "copied_from_page_id",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13937,6 +13990,7 @@
    "entity": "knowledge_pages",
    "field": "folder_id",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13947,6 +14001,7 @@
    "entity": "knowledge_pages",
    "field": "position",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13957,6 +14012,7 @@
    "entity": "knowledge_pages",
    "field": "owner_member_id",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13967,6 +14023,7 @@
    "entity": "knowledge_pages",
    "field": "state",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13977,6 +14034,7 @@
    "entity": "knowledge_pages",
    "field": "verify_interval_days",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13987,6 +14045,7 @@
    "entity": "knowledge_pages",
    "field": "verified_at",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -13997,6 +14056,7 @@
    "entity": "knowledge_pages",
    "field": "verify_due_on",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -14007,6 +14067,7 @@
    "entity": "knowledge_pages",
    "field": "topics",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -14017,6 +14078,7 @@
    "entity": "knowledge_pages",
    "field": "current_version",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -14027,6 +14089,7 @@
    "entity": "knowledge_pages",
    "field": "form",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -14037,6 +14100,7 @@
    "entity": "knowledge_pages",
    "field": "archived_at",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -14047,6 +14111,7 @@
    "entity": "knowledge_pages",
    "field": "archived_to_page_id",
    "consumed_by_screens": [
+    "company-model",
     "tickets",
     "knowledge"
    ],
@@ -14978,6 +15043,7 @@
     "verify-email",
     "invite-accept",
     "login",
+    "company-model",
     "members",
     "account",
     "ops-tenant",
@@ -14994,6 +15060,7 @@
     "verify-email",
     "invite-accept",
     "login",
+    "company-model",
     "members",
     "account",
     "ops-tenant",
@@ -15010,6 +15077,7 @@
     "verify-email",
     "invite-accept",
     "login",
+    "company-model",
     "members",
     "account",
     "ops-tenant",
@@ -15026,6 +15094,7 @@
     "verify-email",
     "invite-accept",
     "login",
+    "company-model",
     "members",
     "account",
     "ops-tenant",
@@ -15042,6 +15111,7 @@
     "verify-email",
     "invite-accept",
     "login",
+    "company-model",
     "members",
     "account",
     "ops-tenant",

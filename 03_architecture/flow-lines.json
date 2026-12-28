@@ -12,6 +12,7 @@
   "conversations",
   "custom_fields",
   "invitations",
+  "llm_routes",
   "members",
   "messages",
   "notices",
@@ -20,6 +21,7 @@
   "security_events",
   "sessions",
   "status_incidents",
+  "tenant_distributions",
   "tenant_memberships",
   "tenants",
   "ticket_kinds",
@@ -118,17 +120,24 @@
    "writes": [
     "F11",
     "F3",
-    "F5"
+    "F5",
+    "F7"
    ],
    "reads": [],
    "boundary": true,
    "lines": [
     "F11→F3",
     "F11→F5",
+    "F11→F7",
     "F3→F11",
     "F3→F5",
+    "F3→F7",
     "F5→F11",
-    "F5→F3"
+    "F5→F3",
+    "F5→F7",
+    "F7→F11",
+    "F7→F3",
+    "F7→F5"
    ]
   },
   "bridge_pairing_codes": {
@@ -186,6 +195,22 @@
    "lines": [
     "F9→F4"
    ]
+  },
+  "daily_plans": {
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "disclosure_versions": {
+   "writes": [
+    "F12"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
   },
   "distributions": {
    "writes": [
@@ -279,6 +304,74 @@
   "layers": {
    "writes": [
     "F10"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "ledger_ai_tasks": {
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "ledger_definitions": {
+   "writes": [
+    "F9"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "ledger_records": {
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "ledger_stages": {
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "llm_keys": {
+   "writes": [
+    "F9"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "llm_routes": {
+   "writes": [
+    "F12",
+    "F9"
+   ],
+   "reads": [],
+   "boundary": true,
+   "lines": [
+    "F12→F9",
+    "F9→F12"
+   ]
+  },
+  "member_skill_runs": {
+   "writes": [
+    "F5"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "member_skill_uses": {
+   "writes": [
+    "F5"
    ],
    "reads": [],
    "boundary": false,
@@ -382,6 +475,14 @@
    "boundary": false,
    "lines": []
   },
+  "ops_llm_limits": {
+   "writes": [
+    "F12"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
   "ops_mcp_plan_caps": {
    "writes": [
     "F12"
@@ -443,10 +544,10 @@
    "lines": []
   },
   "plans": {
-   "writes": [],
-   "reads": [
+   "writes": [
     "F12"
    ],
+   "reads": [],
    "boundary": false,
    "lines": []
   },
@@ -539,6 +640,14 @@
     "F12→F1"
    ]
   },
+  "subprocessors": {
+   "writes": [
+    "F12"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
   "subscriptions": {
    "writes": [
     "F12"
@@ -557,11 +666,15 @@
   },
   "tenant_distributions": {
    "writes": [
+    "F5",
     "F9"
    ],
    "reads": [],
-   "boundary": false,
-   "lines": []
+   "boundary": true,
+   "lines": [
+    "F5→F9",
+    "F9→F5"
+   ]
   },
   "tenant_memberships": {
    "writes": [

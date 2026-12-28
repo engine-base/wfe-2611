@@ -1,7 +1,7 @@
 {
  "version": "v3",
  "skill": "api-design",
- "endpoints_count": 448,
+ "endpoints_count": 450,
  "ac_seeds": [
   {
    "endpoint": "GET /api/v1/action_runs/:id",
@@ -3241,6 +3241,74 @@
     "D-125.152",
     "D-125.167",
     "D-126.18"
+   ]
+  },
+  {
+   "endpoint": "GET /api/v1/company-model",
+   "feature_id": "F-008",
+   "screen_ids": [
+    "company-model"
+   ],
+   "acts": [
+    "A45"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN GET /api/v1/company-model が「定義の今（目標・台帳の形・くり返すチケット・スキル・組織・決まり・記憶）と版の履歴・テンプレを見る。いまの定義をテンプレとして保存する」として呼ばれたとき THEN Kaname は「管理者だけに会社の全部を数えて返す。定義の表に書いた時に変更の記録を 1 行残す。保存した事を証跡に残す」を行い 2xx を返す（自動側：版の記録から、直近で変わったところを決まった形の文で示す（AI に文を作らせない））",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 管理者でない人なら、Kaname は 403 を返し、会社の名前も数も返さない",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF 会社モデルを読む処理で例外になったなら、Kaname は 503 と E-PAGE-003 を返し、作った数を返さない",
+    "UNWANTED: IF 60/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: GET /api/v1/company-model の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-003",
+    "D-003.1",
+    "D-010",
+    "D-010.1",
+    "D-024",
+    "D-024.1",
+    "D-039",
+    "D-125.167",
+    "D-200.13"
+   ]
+  },
+  {
+   "endpoint": "POST /api/v1/company-model/templates",
+   "feature_id": "F-008",
+   "screen_ids": [
+    "company-model"
+   ],
+   "acts": [
+    "A45"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN POST /api/v1/company-model/templates が「定義の今（目標・台帳の形・くり返すチケット・スキル・組織・決まり・記憶）と版の履歴・テンプレを見る。いまの定義をテンプレとして保存する」として呼ばれたとき THEN Kaname は「管理者だけに会社の全部を数えて返す。定義の表に書いた時に変更の記録を 1 行残す。保存した事を証跡に残す」を行い 2xx を返す（自動側：版の記録から、直近で変わったところを決まった形の文で示す（AI に文を作らせない））",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 管理者でない人なら、Kaname は 403 を返し、テンプレも証跡も足さない",
+    "UNWANTED: IF 同じ冪等キーで二度来たら、Kaname は最初の結果を返し副作用を繰り返さない",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF 書けないなら、Kaname は 503 と E-PAGE-003 を返し、テンプレも証跡も前のまま残す",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 30/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: POST /api/v1/company-model/templates の副作用は関門 C2 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-003",
+    "D-003.1",
+    "D-010",
+    "D-010.1",
+    "D-024",
+    "D-024.1",
+    "D-039",
+    "D-125.167",
+    "D-200.13"
    ]
   },
   {

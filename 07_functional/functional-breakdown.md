@@ -269,7 +269,7 @@
 | hypotheses | 仮説と施策 | A27 | 1 | 0 | 1 | 5 | R1 R2 |
 | duties | 担当業務 | A28 | 1 | 0 | 1 | 5 | R1 R2 |
 | ledger-def | 台帳の形 | A44 | 3 | 45 | 51 | 14 | R1 R2 |
-| company-model | 会社モデル | A45 | 1 | 0 | 1 | 26 | R1 R2 |
+| company-model | 会社モデル | A45 | 5 | 45 | 47 | 37 | R1 R2 |
 | automation-repair | 覚え直させる | A32 | 1 | 0 | 1 | 2 | R1 R2 |
 | audit | 記録 | A33 A34 A38 A40 A66 | 6 | 45 | 47 | 8 | R1 R2 |
 | policies | ルール | A35 | 1 | 0 | 1 | 7 | R1 R2 R3 R4 |

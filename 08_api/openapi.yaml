@@ -3479,6 +3479,8 @@ components:
           type: string
           format: uuid
           nullable: true
+        runner:
+          type: string
         scope_id:
           type: string
           format: uuid
@@ -27776,6 +27778,47 @@ components:
         state:
           type: string
       x-operation: submitLedgerAiResult
+    CompanyModel:
+      type: object
+      properties:
+        workspace:
+          type: object
+        version:
+          type: object
+        layers:
+          type: array
+          items:
+            type: object
+        parts:
+          type: object
+        changed:
+          type: object
+        versions:
+          type: array
+          items:
+            type: object
+        templates:
+          type: array
+          items:
+            type: object
+      x-operation: getCompanyModel
+    CompanyModelTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        source:
+          type: string
+        is_base:
+          type: boolean
+        version_no:
+          type: integer
+        saved_at:
+          type: string
+      x-operation: saveCompanyModelTemplate
     SkillItem:
       type: object
       properties:
@@ -37052,6 +37095,161 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/company-model:
+    get:
+      operationId: getCompanyModel
+      summary: 取得（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ
+      tags:
+      - tenants
+      x-acts:
+      - A45
+      x-screens:
+      - company-model
+      x-choke-points: []
+      x-source:
+      - D-003
+      - D-003.1
+      - D-010
+      - D-010.1
+      - D-024
+      - D-024.1
+      - D-039
+      - D-125.167
+      - D-200.13
+      x-permission: read
+      x-permission-scope: 管理者だけ（口の中で確かめる。ほかの役は 403）。会社の全部を数える
+      x-step-up: false
+      security:
+      - session: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CompanyModel'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/company-model/templates:
+    post:
+      operationId: saveCompanyModelTemplate
+      summary: 作成・実行（company-model）— 会社モデルが今どうなっているかを見る・いまの定義をテンプ
+      tags:
+      - tenants
+      x-acts:
+      - A45
+      x-screens:
+      - company-model
+      x-choke-points:
+      - C2
+      x-source:
+      - D-003
+      - D-003.1
+      - D-010
+      - D-010.1
+      - D-024
+      - D-024.1
+      - D-039
+      - D-125.167
+      - D-200.13
+      x-permission: write
+      x-permission-scope: 管理者だけ（口の中で確かめる）
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantsInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CompanyModelTemplate'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
           content:
             application/json:
               schema:

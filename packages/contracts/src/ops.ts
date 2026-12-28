@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:c10d0f8200521a7f
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:0cd60934d1d2abec
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -91,6 +91,8 @@ export interface Ops {
   listCloneActivity: { params: never; query: { "kind"?: string | number; "from"?: string | number; "to"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.CloneActivity[] };
   getCloneGrowth: { params: never; query: never; body: never; data: T.CloneGrowth };
   getCloneNow: { params: never; query: never; body: never; data: T.CloneNow };
+  getCompanyModel: { params: never; query: never; body: never; data: T.CompanyModel };
+  saveCompanyModelTemplate: { params: never; query: never; body: T.TenantsInput; data: T.CompanyModelTemplate };
   listConversations: { params: never; query: { "kinds"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.ConversationRow[] };
   createConversation: { params: never; query: never; body: T.ConversationsInput; data: T.ConversationCreated };
   getConversation: { params: { id: string }; query: never; body: never; data: T.ConversationView };

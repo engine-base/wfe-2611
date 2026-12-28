@@ -1732,6 +1732,32 @@
      ]
     },
     {
+     "id": "A45",
+     "act": "会社モデルが今どうなっているかを見る・いまの定義をテンプレとして保存する",
+     "roles": [
+      "R1",
+      "R2"
+     ],
+     "jobs": [
+      "J8",
+      "J5"
+     ],
+     "frequency": "月1",
+     "release": "v1",
+     "milestone": 2,
+     "source": [
+      "D-200.13",
+      "D-010",
+      "D-024",
+      "D-003",
+      "D-039",
+      "D-125.167",
+      "D-003.1",
+      "D-010.1",
+      "D-024.1"
+     ]
+    },
+    {
      "id": "A47",
      "act": "台帳の 1 件を一覧で見る・足す・リストを取り込む",
      "roles": [
@@ -3123,28 +3149,6 @@
       "D-061",
       "D-032",
       "D-061.8"
-     ]
-    },
-    {
-     "id": "A45",
-     "act": "会社モデルが今どうなっているかを見る",
-     "roles": [
-      "R1",
-      "R2"
-     ],
-     "jobs": [
-      "J8",
-      "J5"
-     ],
-     "frequency": "月1",
-     "release": "v2",
-     "source": [
-      "D-010",
-      "D-024",
-      "D-003",
-      "D-003.1",
-      "D-010.1",
-      "D-024.1"
      ]
     },
     {
@@ -6905,17 +6909,19 @@
   },
   "A45": {
    "id": "A45",
-   "human": "会社モデルの全体を見る",
+   "human": "定義の今（目標・台帳の形・くり返すチケット・スキル・組織・決まり・記憶）と版の履歴・テンプレを見る。いまの定義をテンプレとして保存する",
    "screen": "company-model",
-   "auto": "自分のAIが直近で変わったところを示す",
-   "backstage": "会社モデルの現在の版を読む",
+   "auto": "版の記録から、直近で変わったところを決まった形の文で示す（AI に文を作らせない）",
+   "backstage": "管理者だけに会社の全部を数えて返す。定義の表に書いた時に変更の記録を 1 行残す。保存した事を証跡に残す",
    "choke_points": [
     "C2"
    ],
    "source": [
+    "D-200.13",
     "D-010",
     "D-024",
     "D-003",
+    "D-039",
     "D-024.1"
    ]
   },
@@ -8258,7 +8264,6 @@
   "A28": "D-125.1／D-127.3 第1フェーズの行為の背骨（D-126.22）に入らない。後のフェーズ",
   "A29": "D-125.1／D-127.3 第1フェーズの行為の背骨（D-126.22）に入らない。後のフェーズ",
   "A52": "D-125.1／D-127.3 第1フェーズの行為の背骨（D-126.22）に入らない。後のフェーズ",
-  "A45": "D-125.1／D-127.3 第1フェーズの行為の背骨（D-126.22）に入らない。後のフェーズ",
   "A32": "D-125.1／D-127.3 第1フェーズの行為の背骨（D-126.22）に入らない。後のフェーズ",
   "A34": "D-125.1／D-127.3 第1フェーズの行為の背骨（D-126.22）に入らない。後のフェーズ",
   "A35": "D-125.1／D-127.3 第1フェーズの行為の背骨（D-126.22）に入らない。後のフェーズ",
@@ -8293,7 +8298,6 @@
   "review": "D-125.1 同上",
   "hypotheses": "D-125.1 同上",
   "duties": "D-126.1／D-127.3 担当業務は業務の型とチケットの本文に吸収",
-  "company-model": "D-125.1／D-127.3 会社モデルは後のフェーズ",
   "automation-repair": "D-126.19 記録した動かし方は壊れたら自動で記録し直す（覚え直させる画面は持たない）",
   "policies": "D-127.1／D-127.11 マスタと AI の中のルール（rules）に分ける",
   "ai-staff": "D-126.15／D-127.1 AI の役割をなくし、業務の型（work-types）に置き換える",
@@ -9647,15 +9651,14 @@
    "acts": [
     "A45"
    ],
-   "purpose": "目標・台帳・担当業務・組織・ルール・記憶が1つの定義として今どうなっているかを見る",
+   "purpose": "目標・台帳の形・くり返すチケット・スキル・組織・決まり・記憶が 1 つの定義として今どうなっているかと、版の履歴・テンプレを見る。いまの定義をテンプレとして保存する",
    "primary_action": "中身を見る",
    "objects": [
     "会社モデル",
     "目標",
     "台帳の定義",
-    "担当業務",
+    "スキル",
     "メンバー",
-    "ルール",
     "記憶",
     "テンプレ",
     "変更履歴",
@@ -9666,10 +9669,12 @@
     "R2"
    ],
    "route": "/company-model",
-   "release": "v2",
+   "release": "v1",
+   "milestone": 2,
    "needs_login": true,
    "has_shell": true,
    "source": [
+    "D-200.13",
     "D-010",
     "D-024",
     "D-003",
@@ -11361,8 +11366,7 @@
      "company-settings",
      "billing",
      "account-close",
-     "llm-routes",
-     "ledger-def"
+     "llm-routes"
     ],
     "source": [
      "D-127.10",
@@ -11393,7 +11397,8 @@
      "tasks"
     ],
     "source": [
-     "D-200.14"
+     "D-200.14",
+     "D-068"
     ]
    },
    {
@@ -11402,10 +11407,25 @@
     "icon": "clipboard-list",
     "screens": [
      "records",
+     "ledger-def",
      "record-detail"
     ],
     "source": [
-     "D-200.11"
+     "D-200.11",
+     "D-038",
+     "D-039"
+    ]
+   },
+   {
+    "key": "model",
+    "label": "会社モデル",
+    "icon": "building-2",
+    "screens": [
+     "company-model"
+    ],
+    "source": [
+     "D-200.13",
+     "D-003"
     ]
    },
    {
@@ -11469,10 +11489,11 @@
     "approvals",
     "ai",
     "knowledge",
-    "company",
     "requests",
     "tasks",
     "records",
+    "model",
+    "company",
     "me"
    ],
    "R2": [
@@ -11480,10 +11501,11 @@
     "approvals",
     "ai",
     "knowledge",
-    "company",
     "requests",
     "tasks",
     "records",
+    "model",
+    "company",
     "me"
    ],
    "R3": [
@@ -11491,9 +11513,9 @@
     "approvals",
     "ai",
     "knowledge",
-    "company",
     "tasks",
     "records",
+    "company",
     "me"
    ],
    "R4": [
@@ -11623,6 +11645,12 @@
     "clone-chat",
     "skills",
     "knowledge",
+    "requests",
+    "tasks",
+    "records",
+    "ledger-def",
+    "record-detail",
+    "company-model",
     "members",
     "member-detail",
     "layers",
@@ -11632,11 +11660,6 @@
     "billing",
     "account-close",
     "llm-routes",
-    "ledger-def",
-    "requests",
-    "tasks",
-    "records",
-    "record-detail",
     "account",
     "credentials",
     "bridge-setup",
@@ -11651,6 +11674,12 @@
     "clone-chat",
     "skills",
     "knowledge",
+    "requests",
+    "tasks",
+    "records",
+    "ledger-def",
+    "record-detail",
+    "company-model",
     "members",
     "member-detail",
     "layers",
@@ -11660,11 +11689,6 @@
     "billing",
     "account-close",
     "llm-routes",
-    "ledger-def",
-    "requests",
-    "tasks",
-    "records",
-    "record-detail",
     "account",
     "credentials",
     "bridge-setup",

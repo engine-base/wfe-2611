@@ -402,6 +402,7 @@ export const MIGRATIONS = [
   "20261226030000_my_usage.sql",
   "20261227020000_ai_links.sql",
   "20261227231000_account_close_functions.sql",
+  "20261228030000_ai_talk_server.sql",
   "20261228100000_ledger_def_shape.sql",
   "20261228100000_task_day.sql",
   "20261228102900_ops_plan_shape.sql",
@@ -416,4 +417,7 @@ export const MIGRATIONS = [
   "20261228202200_ticket_repeat_rules.sql",
   "20261228202400_llm_routes_settings.sql",
   "20261228202600_ops_disclosure_base.sql",
+  "20261228203200_ops_catalog.sql",
+  "20261228210300_company_model.sql",
+  "20261228210400_bridge_new_kinds.sql",
 ] as const;

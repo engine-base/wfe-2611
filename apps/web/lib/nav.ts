@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:bacd779a5dacb7c5
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:e42ebf0422f54fbe
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -63,8 +63,7 @@ export const NAV: NavData = {
         "company-settings",
         "billing",
         "account-close",
-        "llm-routes",
-        "ledger-def"
+        "llm-routes"
       ]
     },
     {
@@ -89,7 +88,16 @@ export const NAV: NavData = {
       "icon": "clipboard-list",
       "screens": [
         "records",
+        "ledger-def",
         "record-detail"
+      ]
+    },
+    {
+      "key": "model",
+      "label": "会社モデル",
+      "icon": "building-2",
+      "screens": [
+        "company-model"
       ]
     },
     {
@@ -136,10 +144,11 @@ export const NAV: NavData = {
       "approvals",
       "ai",
       "knowledge",
-      "company",
       "requests",
       "tasks",
       "records",
+      "model",
+      "company",
       "me"
     ],
     "R2": [
@@ -147,10 +156,11 @@ export const NAV: NavData = {
       "approvals",
       "ai",
       "knowledge",
-      "company",
       "requests",
       "tasks",
       "records",
+      "model",
+      "company",
       "me"
     ],
     "R3": [
@@ -158,9 +168,9 @@ export const NAV: NavData = {
       "approvals",
       "ai",
       "knowledge",
-      "company",
       "tasks",
       "records",
+      "company",
       "me"
     ],
     "R4": [
@@ -180,6 +190,12 @@ export const NAV: NavData = {
       "clone-chat",
       "skills",
       "knowledge",
+      "requests",
+      "tasks",
+      "records",
+      "ledger-def",
+      "record-detail",
+      "company-model",
       "members",
       "member-detail",
       "layers",
@@ -189,11 +205,6 @@ export const NAV: NavData = {
       "billing",
       "account-close",
       "llm-routes",
-      "ledger-def",
-      "requests",
-      "tasks",
-      "records",
-      "record-detail",
       "account",
       "credentials",
       "bridge-setup",
@@ -208,6 +219,12 @@ export const NAV: NavData = {
       "clone-chat",
       "skills",
       "knowledge",
+      "requests",
+      "tasks",
+      "records",
+      "ledger-def",
+      "record-detail",
+      "company-model",
       "members",
       "member-detail",
       "layers",
@@ -217,11 +234,6 @@ export const NAV: NavData = {
       "billing",
       "account-close",
       "llm-routes",
-      "ledger-def",
-      "requests",
-      "tasks",
-      "records",
-      "record-detail",
       "account",
       "credentials",
       "bridge-setup",
@@ -940,9 +952,9 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "目標・台帳・担当業務・組織・ルール・記憶が1つの定義として今どうなっているかを見る",
+      "purpose": "目標・台帳の形・くり返すチケット・スキル・組織・決まり・記憶が 1 つの定義として今どうなっているかと、版の履歴・テンプレを見る。いまの定義をテンプレとして保存する",
       "primaryAction": "中身を見る",
-      "release": "v2"
+      "release": "v1"
     },
     "automation-repair": {
       "id": "automation-repair",

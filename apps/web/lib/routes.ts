@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:6462cf8288625ca1
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:0340645ef18873e4
 export interface RouteDef {
   id: string;
   route: string;
@@ -94,7 +94,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "company-model",
     "route": "/company-model",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "duties",

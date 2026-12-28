@@ -12,6 +12,7 @@ import { register as auth } from "./auth.js";
 import { register as bridge } from "./bridge.js";
 import { register as client_requests } from "./client_requests.js";
 import { register as clones } from "./clones.js";
+import { register as company_model } from "./company_model.js";
 import { register as conversations } from "./conversations.js";
 import { register as credentials } from "./credentials.js";
 import { register as guest_groups } from "./guest_groups.js";
@@ -68,6 +69,7 @@ export function registerAll(app: Hono<Vars>, deps: ContractDeps): void {
   bridge(app, deps);
   client_requests(app, deps);
   clones(app, deps);
+  company_model(app, deps);
   conversations(app, deps);
   credentials(app, deps);
   guest_groups(app, deps);
