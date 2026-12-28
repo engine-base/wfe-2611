@@ -291,6 +291,10 @@ const LIST_INPUT = schema({
   overdue: oneOf(["true", "false"], "true＝期限を過ぎた物だけ"),
   repeat: oneOf(["true", "false"], "true＝くり返すチケットだけ・false＝くり返さない物だけ"),
   parent_ticket_id: id("親のチケット（その親の直の子だけを返す）"),
+  groups: str(
+    "条件のまとまり（2479 字まで）。`any,<欄>:<値>,<欄>:<値>`＝どれか 1 つに当てはまる・`all,…`＝全部に当てはまる。まとまりは ; で 4 つまで・中の条件は 8 つまで。" +
+      "欄は assignee_id・kind_id・stage_id（uuid）・done（true か false）・due_on（始め_終わり・YYYY-MM-DD）・cf（追加項目の id:選択肢の id）。ほかの欄とは「かつ」",
+  ),
   ...PAGE,
   // 口の並びには due_on_desc（期限の新しい順・K-1592）も在るが、MCP には出さない：ガントが上限に届かない分を完了で埋める読みのための並びで、
   //   AI の読みは前からの 4 つのまま（足すなら MCP の道具の版と説明を一緒に直す）

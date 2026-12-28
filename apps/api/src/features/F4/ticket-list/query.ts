@@ -3,6 +3,7 @@
 //   絞り込みの欄は欄ごとの表（FILTERS・K-472・K-473・K-1494・K-1429）：kind_id・stage_id・assignee_id・kind_ids・assignee_ids（uuid をコンマで 8 個まで・K-1449）・milestone_id（K-1494）・done・日付の範囲 4 欄・overdue・fire・parent・due・delegated・approving・handed（K-2044）・priority（K-1429）・
 //   ids（チケットの id をコンマで 100 個まで・K-1592：ガントが絞り込みの外の親を読む）。
 //   cf（会社の追加項目の絞り込み）・cf_fields（行に付ける追加項目の値）は custom-fields.ts（K-1596）。
+//   groups（条件のまとまり・K-2055）は groups.ts。行の条件はこの表の欄の物を使う。
 //   tree（true で木の並び・K-1675）と gantt（true でガントの行・K-1678）は値だけ確かめる欄。木と木の続きの鍵は tree.ts、ガントの行は gantt.ts。
 //     gantt=true のときは並びが決まっているので、sort と tree は値の形だけ確かめて使わない
 //   days_from（日ごとの読み・K-1679）は days.ts。続きの鍵とは一緒に使えない（409・E-LST-001）。
@@ -11,6 +12,7 @@
 //   確かめる順：①まだの欄（422・E-VAL-018）→ ②形の誤り（422・VALIDATION_ERROR）→ ③q の長さ（422・E-VAL-017）→ ④鍵の中身（409・E-LST-001）
 import { isUuid } from "@kaname/contracts";
 import { cfFieldsFilter, cfFilter } from "./custom-fields.js";
+import { groupsFilter } from "./groups.js";
 import { decodeTreeCursor, type TreeCursor } from "./tree.js";
 import { daysCond } from "./days.js";
 
@@ -243,6 +245,7 @@ export const FILTERS: readonly FilterDef[] = [
   { name: "days_from", parse: parseDate, sql: (value, add) => daysCond(add(value)) }, // K-1679：日ごとの読み（days.ts）
   cfFilter,
   cfFieldsFilter,
+  groupsFilter(() => FILTERS), // K-2055：条件のまとまり（どれか 1 つ／全部に当てはまる）
   { name: "tree", parse: parseBool, sql: () => null }, // K-1675：木の並びで返す（false と空は付けないのと同じ）
   { name: "gantt", parse: parseBool, sql: () => null }, // K-1678：ガントの行で返す（false と空は付けないのと同じ）
 ];
