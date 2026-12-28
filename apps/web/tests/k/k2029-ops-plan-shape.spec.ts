@@ -369,7 +369,9 @@ test.describe("K-2029 決める頁・いまのプラン・足す小窓", () => {
         }),
       });
     });
-    const add = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "プランを足す", exact: true }) });
+    const add = page
+      .getByRole("dialog")
+      .filter({ has: page.getByRole("heading", { name: "プランを足す", exact: true }) });
     const fill = async (members: string | null) => {
       await btn(page, "プランを足す").click();
       await add.locator('[name="name"]').fill("スタート");
@@ -386,23 +388,25 @@ test.describe("K-2029 決める頁・いまのプラン・足す小窓", () => {
     await expectDisabled(add.locator('[name="member_limit"]'));
     await btn(add, "案として出す").click();
     await expect.poll(() => bodies.length).toBe(1);
-    expect(bodies[0]).toEqual({
-      name: "スタート",
-      price_monthly: 8000,
-      member_limit: null,
-      trial_days: 14,
-      base_plan_key: "team",
-      reason: "小さな会社が入りやすくするため",
-      quotas: [],
-    });
+    await expect
+      .poll(() => bodies[0])
+      .toEqual({
+        name: "スタート",
+        price_monthly: 8000,
+        member_limit: null,
+        trial_days: 14,
+        base_plan_key: "team",
+        reason: "小さな会社が入りやすくするため",
+        quotas: [],
+      });
     await expect(add).toHaveCount(0);
     await fill("5");
     await btn(add, "案として出す").click();
     await expect.poll(() => bodies.length).toBe(2);
-    expect(Object.keys(bodies[1]!).sort()).toEqual(
-      ["base_plan_key", "member_limit", "name", "price_monthly", "reason", "trial_days"].sort(),
-    );
-    expect(bodies[1]!["member_limit"]).toBe(5);
+    await expect
+      .poll(() => Object.keys(bodies[1]!).sort())
+      .toEqual(["base_plan_key", "member_limit", "name", "price_monthly", "reason", "trial_days"].sort());
+    await expect.poll(() => bodies[1]!["member_limit"]).toBe(5);
   });
 });
 
@@ -589,7 +593,7 @@ test.describe("K-2029 おすすめ", () => {
     await expect(page.getByRole("status")).not.toContainText("おすすめにしました");
     await expect(page.getByRole("status")).not.toHaveText("");
     await expect(cards(page).nth(1).getByText("おすすめ", { exact: true })).toHaveCount(1);
-    expect(c.keys).toEqual(["business"]);
+    await expect.poll(() => c.keys).toEqual(["business"]);
   });
 
   test("K2029-UI-019 プランの記録：action が plan.recommend の行は「高本 が ビジネス をおすすめにした」と出る（版の字「v」・値段・人数の字は付かない）。ほかの行は今までの字のまま", async ({

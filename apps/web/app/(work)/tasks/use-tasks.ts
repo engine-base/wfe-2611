@@ -26,6 +26,7 @@ import type {
   WaitRow,
 } from "@/features/V2/tasks/task-data";
 import { call, type CallArgs, type CallErr, type CallResult } from "@/lib/api/call";
+import { MEMBER_NAMES_FRESH_MS, TASK_MEMBER_NAMES_KEY } from "@/lib/api/member-names";
 import { USABLE_MEMBERS_QUERY, usablePeople, type MemberRow } from "@/lib/api/usable-members";
 
 export const SCREEN = "tasks";
@@ -229,7 +230,7 @@ function useDay(date: string | null) {
     async (data: unknown): Promise<void> => {
       if (!isDay(data)) return reload();
       turn.current += 1;
-      qc.setQueryData<DayRead>(dayKey(date), { kind: "ok", data });
+      qc.setQueryData(dayKey(date), { kind: "ok", data } satisfies DayRead);
     },
     [qc, date, reload],
   );
@@ -319,5 +320,11 @@ export type TasksApi = ReturnType<typeof useTasks>;
 
 /** 相手に選べる人（小窓を開いている間だけ読む。undefined＝読んでいる） */
 export function usePeople(enabled: boolean): People | undefined {
-  return useQuery({ queryKey: ["k2017", "people"], queryFn: readPeople, enabled, ...ONCE }).data;
+  return useQuery({
+    queryKey: TASK_MEMBER_NAMES_KEY,
+    queryFn: readPeople,
+    enabled,
+    ...ONCE,
+    staleTime: MEMBER_NAMES_FRESH_MS,
+  }).data;
 }

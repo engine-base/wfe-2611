@@ -11,7 +11,7 @@
 //     PATCH /api/v1/me/talk-digest-items/:id            updateTalkDigestItem
 //   前から在る口（この画面が呼ぶ物）：getMyClone・listTicketStages・listTicketTimeline・listTicketRuns・completeTicket・updateTicket・
 //     createTicket・delegateTicket・createTicketHandover・approveApproval。書く口は届いた体を calls.wrote に残す。
-//   今日の日付は口の答えの today（2026-12-28）で決まる（画面は自分の時計で今日を決めない）ので、時計は差し替えない。
+//   今日の日付は口の答えの today（2026-12-28）で決まる（画面は自分の時計で今日を決めない）。作り物の期限が日が進んで「N 日過ぎ」に替わらないよう、spec の側で時計を NOW に止める。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { type Page } from "@playwright/test";
 import { DEFAULT_STAGES } from "./create-mock";
@@ -20,6 +20,8 @@ import { cloneMe } from "./room-mock";
 import { shellReply, type ShellOpts } from "./shell-answer";
 
 export const TODAY = "2026-12-28";
+/** 止める時計（日本時間 2026-12-28 09:00） */
+export const NOW = new Date("2026-12-28T00:00:00.000Z");
 export const TOMORROW = "2026-12-29";
 export const YESTERDAY = "2026-12-27";
 export const AI = "高本のAI";
@@ -77,7 +79,11 @@ export const day = (o: Row = {}, plan: Row = {}): Row => ({
 });
 export const COMMITTED = { state: "committed", committed_at: "2026-12-27T22:42:00.000Z", candidate_count: 4 };
 const NONE = { state: "none", requested_at: null, done_at: null, body: null };
-export const note = (state: string, body: unknown = null, done_at: string | null = "2026-12-27T22:30:00.000Z"): Row => ({
+export const note = (
+  state: string,
+  body: unknown = null,
+  done_at: string | null = "2026-12-27T22:30:00.000Z",
+): Row => ({
   state,
   requested_at: "2026-12-27T22:29:00.000Z",
   done_at: state === "pending" ? null : done_at,
@@ -201,7 +207,9 @@ export async function taskApi(page: Page, h: Handlers): Promise<Calls> {
     const id = /\/tickets\/([^/]+)\/task-mark$/.exec(new URL(req.url()).pathname)![1]!;
     const body = req.postDataJSON() as Row;
     calls.mark.push({ id, body });
-    return route.fulfill(json(h.mark?.(id, body) ?? ok({ ticket_id: id, next_move: null, goal_state: "own", goal: null })));
+    return route.fulfill(
+      json(h.mark?.(id, body) ?? ok({ ticket_id: id, next_move: null, goal_state: "own", goal: null })),
+    );
   });
   await page.route(/\/api\/v1\/me\/talk-digest-items\/[^/?]+$/, (route, req) => {
     const id = new URL(req.url()).pathname.split("/").pop()!;

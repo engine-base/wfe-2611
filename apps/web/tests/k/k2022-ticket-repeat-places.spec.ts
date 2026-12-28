@@ -86,7 +86,7 @@ test("K2022-UI-014 本体の詳細（くり返している）：属性の並び�
     "repeat-next",
     "repeat-acts",
   ]);
-  expect(m.reads).toBe(1);
+  await expect.poll(() => m.reads).toBe(1);
   await expect(panel(page).getByRole("region", { name: "これまで動いた回", exact: true })).toBeVisible();
   await expect(runsBox(page).getByRole("listitem")).toHaveCount(2);
   await expect(tabs(page)).toContainText("やり取り");
@@ -120,13 +120,13 @@ test("K2022-UI-016 本体の詳細（決めた事が無い）：動いた回が�
 
   await toggle(page).click();
   await expect(rowOf(page, "repeat-unit")).toBeVisible();
-  expect(m.puts.length).toBe(1);
-  expect(m.puts[0]).toMatchObject({ on: true, version: 0, unit: "daily", time: "09:00" });
+  await expect.poll(() => m.puts.length).toBe(1);
+  await expect.poll(() => m.puts[0]).toMatchObject({ on: true, version: 0, unit: "daily", time: "09:00" });
   await expect(nextLine(page)).toContainText("明日 12/28（月）9:00");
 
   await btn(page, "一時的に止める").click();
   await expect(btn(page, "再開する")).toBeVisible();
-  expect(m.pauses).toEqual([{ paused: true, version: 1 }]);
+  await expect.poll(() => m.pauses).toEqual([{ paused: true, version: 1 }]);
   await expect(page.locator(".k-detail-bands").getByText("くり返しを止めています", { exact: true })).toBeVisible();
   await expect(nextLine(page)).toContainText("止めています");
 });
@@ -175,12 +175,12 @@ test("K2022-UI-025 本体の詳細で使うスキルを選ぶ：選ぶ中身は�
 
   await kPick(page, skillPick(page), "発注ナビを読む");
   await expect.poll(() => m.skillPuts.length).toBe(1);
-  expect(m.skillPuts[0]).toEqual({ skill_id: SKILL_A });
+  await expect.poll(() => m.skillPuts[0]).toEqual({ skill_id: SKILL_A });
   await expect(skillPick(page)).toContainText("発注ナビを読む");
 
   await kPick(page, skillPick(page), NO_SKILL);
   await expect.poll(() => m.skillPuts.length).toBe(2);
-  expect(m.skillPuts[1]).toEqual({ skill_id: null });
+  await expect.poll(() => m.skillPuts[1]).toEqual({ skill_id: null });
   await expect(skillPick(page)).toContainText(NO_SKILL);
   expect(m.puts.length + m.pauses.length).toBe(0);
 });
@@ -219,7 +219,14 @@ test("K2022-UI-019 一覧の印：列の見出し「くり返し」が題名の�
   const r = await routeRepeat(page);
   r.rows = [
     markRow(idOf(1)),
-    markRow(idOf(2), { unit: "weekly", weekdays: [1], time: "09:00", paused: true, next_kind: "paused", next_run_at: null }),
+    markRow(idOf(2), {
+      unit: "weekly",
+      weekdays: [1],
+      time: "09:00",
+      paused: true,
+      next_kind: "paused",
+      next_run_at: null,
+    }),
   ];
   await open(page, "/tickets?view=all");
   await expect(rowsOf(page)).toHaveCount(3);
@@ -230,7 +237,7 @@ test("K2022-UI-019 一覧の印：列の見出し「くり返し」が題名の�
   await expect(mark(page, 0)).toContainText("毎日 6:00");
   await expect(mark(page, 1)).toHaveAttribute("aria-label", "くり返す（毎週 月 9:00（止めています））");
   await expect(mark(page, 2)).toHaveCount(0);
-  expect(r.rowReads).toBe(1);
+  await expect.poll(() => r.rowReads).toBe(1);
 });
 
 test("K2022-UI-020 一覧で印の口が 503・0 行：どちらも一覧の 3 行は出て、列の見出し「くり返し」と絞り込み「くり返し」は無い。知らせは出ない", async ({
@@ -276,7 +283,7 @@ test("K2022-UI-027 一覧の絞り込み「くり返し」：くり返す＝repe
   m.listCalls.length = 0;
   await page.goto("/tickets?view=all&repeat=yes");
   await expect(rowsOf(page)).toHaveCount(3);
-  expect(m.listCalls.length).toBeGreaterThanOrEqual(1);
+  await expect.poll(() => m.listCalls.length).toBeGreaterThanOrEqual(1);
   for (const q of m.listCalls) expect(q.has("repeat"), q.toString()).toBe(false);
   await expectArrived(page, (u) => !u.searchParams.has("repeat"));
 });
@@ -289,13 +296,15 @@ test("K2022-UI-029 幅：幅 375 で /tickets?repeat=true を開くと最初の�
   r.rows = [markRow(idOf(1))];
   await open(page, "/tickets?view=all&repeat=true", 375);
   await expect.poll(() => m.listCalls.length).toBeGreaterThanOrEqual(1);
-  expect(queryOf(m.listCalls[0]!)["repeat"]).toBe("true");
+  await expect.poll(() => queryOf(m.listCalls[0]!)["repeat"]).toBe("true");
   await expect(page.getByText("毎日 6:00").first()).toBeVisible();
   expect(await overflowX(page)).toBeLessThanOrEqual(0);
 });
 
 for (const width of [375, 768, 1440] as const) {
-  test(`K2022-UI-029 幅 ${width}：本体の詳細（くり返している）で行「次に動く日時」が見えて横のはみ出しが 0`, async ({ page }) => {
+  test(`K2022-UI-029 幅 ${width}：本体の詳細（くり返している）で行「次に動く日時」が見えて横のはみ出しが 0`, async ({
+    page,
+  }) => {
     await mockRepeat(page, weekly({ runs: twoRuns(), until_on: "2027-03-31", holiday: "next" }));
     await openNotion(page, width);
     await expect(nextLine(page)).toBeVisible();
@@ -330,9 +339,11 @@ test("K2022-UI-021 作る小窓でくり返しを入れて作る：作る口が 
   expect(r.puts.length).toBe(0); // 作る前は送らない
   await make(page).click();
   await expect.poll(() => r.puts.length).toBe(1);
-  expect(c.creates.length).toBe(1);
-  expect(r.calls).toEqual([`repeat ${NEW_ID}`]);
-  expect(r.puts[0]).toMatchObject({ on: true, version: 0, unit: "weekly", weekdays: [1, 3, 5], time: "09:00" });
+  await expect.poll(() => c.creates.length).toBe(1);
+  await expect.poll(() => r.calls).toEqual([`repeat ${NEW_ID}`]);
+  await expect
+    .poll(() => r.puts[0])
+    .toMatchObject({ on: true, version: 0, unit: "weekly", weekdays: [1, 3, 5], time: "09:00" });
   await expect(toast(page, "チケット EG-133 を作りました")).toBeVisible();
   await expect(
     page
@@ -351,7 +362,7 @@ test("K2022-UI-022 作る小窓で使うスキルもくり返しも入れずに�
   await expect(rowOf(page, "repeat-unit")).toHaveCount(0);
   await make(page).click();
   await settledDetail(page);
-  expect(c.creates.length).toBe(1);
+  await expect.poll(() => c.creates.length).toBe(1);
   expect(r.puts.length + r.skillPuts.length + r.pauses.length).toBe(0);
 });
 
@@ -364,8 +375,8 @@ test("K2022-UI-023 作る小窓でくり返しを入れて作り、決める口�
   await make(page).click();
   await expect(toast(page, "チケットは作りましたが、使うスキル・くり返しは入れられませんでした")).toBeVisible();
   await expect(toast(page, "チケットの詳細で入れ直してください")).toBeVisible();
-  expect(c.creates.length).toBe(1);
-  expect(r.puts.length).toBe(1);
+  await expect.poll(() => c.creates.length).toBe(1);
+  await expect.poll(() => r.puts.length).toBe(1);
 });
 
 test("K2022-UI-024 作る小窓でくり返しの時刻が「25:00」のまま「作る」：作る口は 0 回・欄の下に誤りの文・知らせ「くり返しの欄に、直す所があります」・小窓は開いたまま", async ({
@@ -379,7 +390,7 @@ test("K2022-UI-024 作る小窓でくり返しの時刻が「25:00」のまま�
   await expect(toast(page, "くり返しの欄に、直す所があります")).toBeVisible();
   await expect(rowOf(page, "repeat-time")).toContainText("時刻は 6:00 の形で入れてください（0:00〜23:59）");
   await expect(make(page)).toBeVisible();
-  await expect(page).toHaveURL(/[?&]new=1/);
+  await expectArrived(page, /[?&]new=1/);
   expect(c.creates.length).toBe(0);
   expect(r.puts.length + r.skillPuts.length).toBe(0);
 });
@@ -393,8 +404,8 @@ test("K2022-UI-028 作る小窓で使うスキルを選び、くり返しも入�
   expect(r.calls).toEqual([]); // 作る前は送らない
   await make(page).click();
   await expect.poll(() => r.calls.length).toBe(2);
-  expect(c.creates.length).toBe(1);
-  expect(r.calls).toEqual([`skill ${NEW_ID}`, `repeat ${NEW_ID}`]);
-  expect(r.skillPuts).toEqual([{ skill_id: SKILL_B }]);
-  expect(r.puts[0]).toMatchObject({ on: true, version: 0, unit: "daily" });
+  await expect.poll(() => c.creates.length).toBe(1);
+  await expect.poll(() => r.calls).toEqual([`skill ${NEW_ID}`, `repeat ${NEW_ID}`]);
+  await expect.poll(() => r.skillPuts).toEqual([{ skill_id: SKILL_B }]);
+  await expect.poll(() => r.puts[0]).toMatchObject({ on: true, version: 0, unit: "daily" });
 });

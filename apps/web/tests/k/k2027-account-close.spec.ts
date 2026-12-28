@@ -8,6 +8,7 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 import { signupViaApi } from "../_lib/api";
 import { expectDisabled } from "../_lib/hydrated";
 import { openAt, overflowX, passStepUp, stepDlg } from "./f10-kit";
+import { gate, type Gate } from "./kit";
 
 const PATH = "/settings/close";
 const WS = "ENGINE BASE";
@@ -23,7 +24,14 @@ const MSG_NAME = "名前が合っていません。ワークスペースの名�
 const MSG_LATE = "取り消せる期間を過ぎました";
 
 type Closure = Record<string, unknown>;
-const NONE: Closure = { status: "none", requested_at: null, erase_at: null, days_left: null, grace_days: 30, requested_by: null };
+const NONE: Closure = {
+  status: "none",
+  requested_at: null,
+  erase_at: null,
+  days_left: null,
+  grace_days: 30,
+  requested_by: null,
+};
 // 始めた時刻 2026-12-27 01:30Z（日本時間 12/27 10:30）・消す日 2027-01-26 01:30Z（日本時間 01/26）
 const PENDING: Closure = {
   status: "pending",
@@ -48,8 +56,8 @@ const answer = (closure: Closure, more: Record<string, unknown> = {}) => ({
 interface Reply {
   status: number;
   body: unknown;
-  /** 答えを遅らせる（ミリ秒） */
-  wait?: number;
+  /** 答えを止めておく門（open() で通す） */
+  hold?: Gate;
   /** 網を切る */
   abort?: boolean;
 }
@@ -91,7 +99,7 @@ async function stub(page: Page, init: Partial<Pick<Stub, "get" | "post" | "del">
       r = take(s.del);
     }
     if (r.abort) return route.abort("failed");
-    if (r.wait) await new Promise((res) => setTimeout(res, r.wait));
+    if (r.hold) await r.hold.wait;
     await route.fulfill({ status: r.status, contentType: "application/json", body: JSON.stringify(r.body) });
   });
   return s;
@@ -100,7 +108,8 @@ async function stub(page: Page, init: Partial<Pick<Stub, "get" | "post" | "del">
 const section = (page: Page, name: string) => page.getByRole("heading", { level: 2, name, exact: true });
 const next = (page: Page) => page.getByRole("button", { name: "退会の手続きへ進む", exact: true });
 const dlg = (page: Page) => page.getByRole("dialog", { name: "退会する", exact: true });
-const field = (page: Page) => dlg(page).getByLabel("確かめのため、ワークスペースの名前を入れてください", { exact: true });
+const field = (page: Page) =>
+  dlg(page).getByLabel("確かめのため、ワークスペースの名前を入れてください", { exact: true });
 const go = (page: Page) => dlg(page).getByRole("button", { name: "退会する", exact: true });
 const undo = (page: Page) => page.getByRole("button", { name: "本人確認して取り消す", exact: true });
 /** 進みの棒の箱（features/V2/parts.tsx の Meter：題「手続きの進み」と「N / 3」の字と progress） */
@@ -141,7 +150,9 @@ test("K2027-UI-001 手続きの無い会社で開く：題「退会する」・�
 });
 
 for (const width of WIDTHS) {
-  test(`K2027-UI-002 幅 ${width}：確かめる・名前を入れる小窓・退会した の 3 つの形で、横のはみ出しが 0`, async ({ page }) => {
+  test(`K2027-UI-002 幅 ${width}：確かめる・名前を入れる小窓・退会した の 3 つの形で、横のはみ出しが 0`, async ({
+    page,
+  }) => {
     await open(page, {}, width);
     expect(await overflowX(page)).toBeLessThanOrEqual(0);
     await typeName(page);
@@ -159,7 +170,9 @@ test("K2027-UI-003 名前を入れる小窓：題「退会する」・「ENGINE 
   await next(page).click();
   await expect(dlg(page)).toBeVisible();
   await expect(dlg(page).getByText(`${WS} を退会する`, { exact: true })).toBeVisible();
-  await expect(dlg(page).getByText("退会すると、このワークスペースのデータは削除されます。", { exact: true })).toBeVisible();
+  await expect(
+    dlg(page).getByText("退会すると、このワークスペースのデータは削除されます。", { exact: true }),
+  ).toBeVisible();
   await expect(dlg(page).getByText("名前が合うと押せる", { exact: true })).toBeVisible();
   await expectDisabled(go(page));
   await expect(meter(page)).toHaveText(/2 \/ 3/);
@@ -211,7 +224,12 @@ test("K2027-UI-005 退会する：申し込む口を 1 回・体は { confirm_na
 test("K2027-UI-006 本人確認の取り直し：口が 403 STEP_UP_REQUIRED なら「本人か確かめます」の小窓。通ると同じ体で 1 回だけ送り直して「退会しました」（申し込む口は計 2 回）", async ({
   page,
 }) => {
-  const s = await open(page, { post: [refuse(403, "STEP_UP_REQUIRED"), ok({ data: { closure: PENDING, cut: { sessions: 1, pc_jobs: 0, ai_connections: 0 } } })] });
+  const s = await open(page, {
+    post: [
+      refuse(403, "STEP_UP_REQUIRED"),
+      ok({ data: { closure: PENDING, cut: { sessions: 1, pc_jobs: 0, ai_connections: 0 } } }),
+    ],
+  });
   await typeName(page);
   await go(page).click();
   await passStepUp(page);
@@ -235,15 +253,19 @@ test("K2027-UI-007 取り直しをやめる：本人確認の小窓の［やめ�
   await expect.poll(() => s.posts.length).toBe(1);
 });
 
-test("K2027-UI-008 二度押し・答えを待つ間：答えが 1.5 秒遅い時、［退会する］は処理中（aria-busy）で押せず、欄は直せず、続けて押しても申し込む口は 1 回。答えの後に「退会しました」", async ({
+test("K2027-UI-008 二度押し・答えを待つ間：答えが遅い時、［退会する］は処理中（aria-busy）で押せず、欄は直せず、続けて押しても申し込む口は 1 回。答えの後に「退会しました」", async ({
   page,
 }) => {
-  const s = await open(page, { post: [{ ...ok({ data: { closure: PENDING, cut: { sessions: 1, pc_jobs: 0, ai_connections: 0 } } }), wait: 1500 }] });
+  const hold = gate();
+  const s = await open(page, {
+    post: [{ ...ok({ data: { closure: PENDING, cut: { sessions: 1, pc_jobs: 0, ai_connections: 0 } } }), hold }],
+  });
   await typeName(page);
   await go(page).dblclick();
   await expect(go(page)).toHaveAttribute("aria-busy", "true");
   await expectDisabled(go(page));
   await expect(field(page)).toHaveAttribute("readonly", "");
+  hold.open();
   await expect(section(page, "退会しました")).toBeVisible();
   await expect.poll(() => s.posts.length).toBe(1);
 });
@@ -263,7 +285,10 @@ test("K2027-UI-009 口が名前を断る（409 E-WS-030）：小窓は開いた�
 test("K2027-UI-010 ほかの人が先に申し込んでいた（409 E-WS-040）：小窓が閉じ、読み直して（読む口 2 回目）「退会の手続き中」の形になる", async ({
   page,
 }) => {
-  const s = await open(page, { get: [ok(answer(NONE)), ok(answer(PENDING))], post: [refuse(409, "E-WS-040", "すでに退会の手続き中です")] });
+  const s = await open(page, {
+    get: [ok(answer(NONE)), ok(answer(PENDING))],
+    post: [refuse(409, "E-WS-040", "すでに退会の手続き中です")],
+  });
   await typeName(page);
   await go(page).click();
   await expect(section(page, "退会の手続き中")).toBeVisible();
@@ -275,7 +300,11 @@ test("K2027-UI-011 口が落ちた（503 E-PAGE-003）・網が切れた：小�
   page,
 }) => {
   const s = await open(page, {
-    post: [refuse(503, "E-PAGE-003"), { status: 0, body: null, abort: true }, ok({ data: { closure: PENDING, cut: { sessions: 1, pc_jobs: 0, ai_connections: 0 } } })],
+    post: [
+      refuse(503, "E-PAGE-003"),
+      { status: 0, body: null, abort: true },
+      ok({ data: { closure: PENDING, cut: { sessions: 1, pc_jobs: 0, ai_connections: 0 } } }),
+    ],
   });
   await typeName(page);
   for (const _ of [1, 2]) {
@@ -376,7 +405,10 @@ test("K2027-UI-018 前からの「ワークスペースを消す手続き」が�
 }) => {
   await open(page, { get: [ok(answer(NONE, { legacy_deletion: true }))] });
   await expect(page.getByText(TEXT_LEGACY, { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "設定を開く", exact: true })).toHaveAttribute("href", "/settings/company");
+  await expect(page.getByRole("link", { name: "設定を開く", exact: true })).toHaveAttribute(
+    "href",
+    "/settings/company",
+  );
   await expect(next(page)).toHaveCount(0);
 });
 

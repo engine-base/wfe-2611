@@ -31,7 +31,13 @@ import { addBody, addErrors, emptyAddForm } from "../features/F12/ops2/plan-add-
 import { historyItem, planBox } from "../features/F12/ops2/plans-shape";
 import { PLANS_A } from "../tests/k/ops-plans-mock";
 
-const LLM: PlanQuota = { key: "llm_monthly", label: "AI の使用量（月）", amount: 100, unit: "万トークン相当", note: "" };
+const LLM: PlanQuota = {
+  key: "llm_monthly",
+  label: "AI の使用量（月）",
+  amount: 100,
+  unit: "万トークン相当",
+  note: "",
+};
 const EXTRA: PlanQuota = { key: "q1a2b3c4d", label: "追加の分", amount: null, unit: "", note: "使った分だけ請求" };
 const NOW2: PlanShapeNow = { member_limit: 10, quotas: [LLM, EXTRA], notify_percent: 60 };
 const NOW0: PlanShapeNow = { member_limit: 10, quotas: [], notify_percent: null };
@@ -251,8 +257,22 @@ describe("K-2029 字", () => {
     });
     expect(none.rows[0]).toEqual(["人数", "上限なし"]);
 
-    const filled = { ...emptyAddForm("team"), name: "スタート", price: "8000", members: "5", trial: "14", reason: "足す" };
-    const plain = { name: "スタート", price_monthly: 8000, member_limit: 5, trial_days: 14, base_plan_key: "team", reason: "足す" };
+    const filled = {
+      ...emptyAddForm("team"),
+      name: "スタート",
+      price: "8000",
+      members: "5",
+      trial: "14",
+      reason: "足す",
+    };
+    const plain = {
+      name: "スタート",
+      price_monthly: 8000,
+      member_limit: 5,
+      trial_days: 14,
+      base_plan_key: "team",
+      reason: "足す",
+    };
     expect(addBody(filled)).toEqual(plain);
     expect(addBody({ ...filled, membersNone: false, noQuotas: false })).toEqual(plain);
     const open = { ...filled, members: "", membersNone: true, noQuotas: true };
@@ -318,7 +338,7 @@ describe("K-2029 名前を変える・おすすめ", () => {
   });
 
   it("K2029-UT-012 recommendView：recommended が真の行は mark・can_recommend が真の行は act・どちらの鍵も無い行（今までの答え）と偽の行は null。recommendDone は知らせの字。historyItem：plan.recommend の行は「が <プランの名前> をおすすめにした」（版の字・値段・人数の字は無い）", () => {
-    const team = PLANS_A[1]!;
+    const team: { recommended?: boolean; can_recommend?: boolean } & (typeof PLANS_A)[number] = PLANS_A[1]!;
     expect(recommendView({ ...team, recommended: true, can_recommend: false })).toBe("mark");
     expect(recommendView({ ...team, recommended: false, can_recommend: true })).toBe("act");
     expect(recommendView({ ...team, recommended: false, can_recommend: false })).toBeNull();

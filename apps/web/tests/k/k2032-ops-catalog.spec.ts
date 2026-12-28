@@ -39,11 +39,13 @@ test.describe("K-2032 配るものの画面", () => {
     await what.fill("短いメールを書く");
     await what.blur();
     await expect(row(page, "メールを送る").getByText("v3 の下書き", { exact: true })).toHaveCount(1);
-    expect(writes(m)).toHaveLength(1);
-    expect(writes(m)[0]).toMatchObject({
-      call: `PATCH /api/v1/ops/catalog/${MAIL}`,
-      body: { rev: 4, content: { summary: "短いメールを書く", body: MAIL_CONTENT.body, login: "Gmail" } },
-    });
+    await expect.poll(() => writes(m)).toHaveLength(1);
+    await expect
+      .poll(() => writes(m)[0])
+      .toMatchObject({
+        call: `PATCH /api/v1/ops/catalog/${MAIL}`,
+        body: { rev: 4, content: { summary: "短いメールを書く", body: MAIL_CONTENT.body, login: "Gmail" } },
+      });
     await page.goto(`${local(baseURL)}${CAT_PATH}?item=${MAIL}`);
     await expect(page.locator('nav[aria-label="いまの場所"]')).toContainText("メールを送る");
     await expect(tab(page, "スキル 2")).toHaveCount(0);
@@ -76,7 +78,9 @@ test.describe("K-2032 配るものの画面", () => {
     await releaseBtn(page).first().click();
     await confirm(page).getByRole("button", { name: "新しい版を配る", exact: true }).click();
     await expect(row(page, "メールを送る")).toContainText("v3 ・ 12/28");
-    expect(writes(m).map((w) => w.call)).toEqual(Array(2).fill(`POST /api/v1/ops/catalog/${MAIL}/release`));
-    expect(writes(m)[1]!.body).toEqual({ rev: 4 });
+    await expect
+      .poll(() => writes(m).map((w) => w.call))
+      .toEqual(Array(2).fill(`POST /api/v1/ops/catalog/${MAIL}/release`));
+    await expect.poll(() => writes(m)[1]?.body).toEqual({ rev: 4 });
   });
 });

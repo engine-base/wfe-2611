@@ -7,7 +7,19 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectArrived } from "../_lib/arrive";
 import { expectDisabled } from "../_lib/hydrated";
 import { mockList, open } from "./list-mock";
-import { AI, COMMITTED, DAY, DONE, MORNING, MSG_002, MSG_DOWN, TODAY, TOMORROW, YESTERDAY } from "./k2017-tasks-mock";
+import {
+  AI,
+  COMMITTED,
+  DAY,
+  DONE,
+  MORNING,
+  MSG_002,
+  MSG_DOWN,
+  NOW,
+  TODAY,
+  TOMORROW,
+  YESTERDAY,
+} from "./k2017-tasks-mock";
 import { btn, day, fail, h1, item, link, note, notes, ok, openRow, overflowX, plain } from "./k2017-tasks-mock";
 import { rowOf, rows, tab, table, taskApi, tid, type Reply, type Row } from "./k2017-tasks-mock";
 
@@ -15,6 +27,11 @@ const CAND = `${AI}の候補`;
 const DOWN: Reply = { status: 503, body: { error: "unavailable", code: "E-PAGE-003" } };
 const badges = (page: Page, name: string, label: string) => table(page, name).locator(".k-badge", { hasText: label });
 const exact = (page: Page, text: string) => page.getByText(text, { exact: true });
+
+// 作り物の期限の字が日が進んで替わらないよう、頁の時計を今日（口の today と同じ日）で止める
+test.beforeEach(async ({ context }) => {
+  await context.clock.setFixedTime(NOW);
+});
 
 test("K2017-UI-001 朝：見出しは「タスク」1 つ・区画のタブは「高本のAIの候補 4」「承認待ち 0」。AI が選んだ 2 本に最初から札「今日の分」・選んでいない持ち越しに「持ち越し」。［今日を確定する］で口に選んだ順の id が 1 回届き、答えの後に「今日のタスク 2」と「朝の計画 7:42 に確定（候補 4 → 2）」が出て、押す物が［タスクを足す］に替わる", async ({
   page,
@@ -37,7 +54,7 @@ test("K2017-UI-001 朝：見出しは「タスク」1 つ・区画のタブは�
   await expect(badges(page, CAND, "今日の分")).toHaveCount(2);
   await expect(rowOf(page, CAND, "チケット 1").locator(".k-badge", { hasText: "持ち越し" })).toHaveCount(1);
   await expect(rowOf(page, CAND, "チケット 4").locator(".k-badge")).toHaveCount(0);
-  expect(calls.get).toEqual([""]);
+  await expect.poll(() => calls.get).toEqual([""]);
   await btn(page, "今日を確定する").click();
   await expect(tab(page, "今日のタスク 2")).toBeVisible();
   await expect(page.getByText("朝の計画 7:42 に確定（候補 4 → 2）")).toBeVisible();
@@ -55,7 +72,7 @@ test("K2017-UI-002 朝に選ぶ・使える時間：行を開いて［今日に�
   await open(page, "/tasks");
   await expect(exact(page, "40分")).toBeVisible();
   await openRow(page, CAND, "チケット 4");
-  await expect(page).toHaveURL(new RegExp(`open=${tid(4)}`));
+  await expectArrived(page, new RegExp(`open=${tid(4)}`));
   await btn(page, "今日に入れる").click();
   await expect(badges(page, CAND, "今日の分")).toHaveCount(3);
   await expect(exact(page, "1h00")).toBeVisible();
@@ -103,24 +120,29 @@ test("K2017-UI-003 日中：区画は「今日のタスク 2」「承認待ち 0
     },
   });
   await open(page, "/tasks");
-  for (const name of ["今日のタスク 2", "承認待ち 0", `${AI}が進めている 0`, "完了 1"]) await expect(tab(page, name)).toBeVisible();
+  for (const name of ["今日のタスク 2", "承認待ち 0", `${AI}が進めている 0`, "完了 1"])
+    await expect(tab(page, name)).toBeVisible();
   await expect(rows(page, "今日のタスク")).toHaveCount(2);
   await openRow(page, "今日のタスク", "チケット 2");
   await btn(page, "終わりにする").click();
   await expect(page.getByText("終わりにしました").first()).toBeVisible();
   await expect(tab(page, "完了 2")).toBeVisible();
-  await expect.poll(() => calls.wrote).toEqual([
-    { method: "POST", path: `/tickets/${tid(2)}/complete`, body: { conditions_confirmed: true } },
-  ]);
-  expect(calls.get.length).toBe(2);
+  await expect
+    .poll(() => calls.wrote)
+    .toEqual([{ method: "POST", path: `/tickets/${tid(2)}/complete`, body: { conditions_confirmed: true } }]);
+  await expect.poll(() => calls.get.length).toBe(2);
   await btn(page, "取り消す").first().click();
   await expect(tab(page, "今日のタスク 2")).toBeVisible();
-  await expect.poll(() => calls.wrote[1]).toEqual({ method: "PATCH", path: `/tickets/${tid(2)}`, body: { stage_key: "doing" } });
+  await expect
+    .poll(() => calls.wrote[1])
+    .toEqual({ method: "PATCH", path: `/tickets/${tid(2)}`, body: { stage_key: "doing" } });
   await expect(page.getByText("終わりを取り消しました")).toBeVisible();
 
   await openRow(page, "今日のタスク", "チケット 3");
   await btn(page, "明日へ").click();
-  await expect.poll(() => calls.wrote[2]).toEqual({ method: "PATCH", path: `/tickets/${tid(3)}`, body: { start_on: TOMORROW } });
+  await expect
+    .poll(() => calls.wrote[2])
+    .toEqual({ method: "PATCH", path: `/tickets/${tid(3)}`, body: { start_on: TOMORROW } });
   await expect.poll(() => calls.put).toEqual([{ date: TODAY, ticket_ids: [tid(2)] }]);
   await expect(page.getByText("明日に回しました")).toBeVisible();
 
@@ -181,16 +203,20 @@ test("K2017-UI-004 夕方：［今すぐ整理する］で夕方の案を頼む�
   expect(calls.close).toEqual([]);
   await btn(page, `${AI}の案どおりに整理する`).click();
   await expect(exact(page, "今日のまとめ")).toBeVisible();
-  await expect(page.getByText("今日終えたのは 1 件 · 実時間 12 分（見込み 20 分）。明日の候補は朝に出し直します。")).toBeVisible();
-  await expect.poll(() => calls.close).toEqual([
-    {
-      date: TODAY,
-      moves: [
-        { ticket_id: tid(2), to: "tomorrow" },
-        { ticket_id: tid(3), to: "tomorrow" },
-      ],
-    },
-  ]);
+  await expect(
+    page.getByText("今日終えたのは 1 件 · 実時間 12 分（見込み 20 分）。明日の候補は朝に出し直します。"),
+  ).toBeVisible();
+  await expect
+    .poll(() => calls.close)
+    .toEqual([
+      {
+        date: TODAY,
+        moves: [
+          { ticket_id: tid(2), to: "tomorrow" },
+          { ticket_id: tid(3), to: "tomorrow" },
+        ],
+      },
+    ]);
   await expect(btn(page, `${AI}の案どおりに整理する`)).toHaveCount(0);
   await expect(btn(page, "今すぐ整理する")).toHaveCount(0);
 });
@@ -206,7 +232,7 @@ test("K2017-UI-005 失敗：読めない（503・E-PAGE-003）は正本の文と
   await expect(page.getByRole("table")).toHaveCount(0);
   await btn(page, "もう一度").click();
   await expect(rows(page, CAND)).toHaveCount(4);
-  expect(calls.get.length).toBe(2);
+  await expect.poll(() => calls.get.length).toBe(2);
   await btn(page, "今日を確定する").click();
   await expect(page.getByText(MSG_002)).toBeVisible();
   await expect.poll(() => calls.get.length).toBe(3);
@@ -220,7 +246,7 @@ test("K2017-UI-005 失敗：読めない（503・E-PAGE-003）は正本の文と
   await expect(page.getByText(MSG_DOWN)).toBeVisible();
   await expect(badges(page, CAND, "今日の分")).toHaveCount(3);
   await expect(btn(page, "今日を確定する")).toBeEnabled();
-  expect(calls.get.length).toBe(3);
+  await expect.poll(() => calls.get.length).toBe(3);
 
   const other = await page.context().newPage();
   await mockList(other);
@@ -237,7 +263,8 @@ test("K2017-UI-006 日を替える：［明日］で読む口に date=2026-12-29
   await mockList(page);
   const calls = await taskApi(page, {
     day: (d) => {
-      if (d === TOMORROW) return ok(day({ date: TOMORROW, candidates: [item(5, { reason: "due", due_on: TOMORROW })] }));
+      if (d === TOMORROW)
+        return ok(day({ date: TOMORROW, candidates: [item(5, { reason: "due", due_on: TOMORROW })] }));
       if (d === YESTERDAY) return ok(day({ date: YESTERDAY }));
       return ok(MORNING);
     },
@@ -247,13 +274,13 @@ test("K2017-UI-006 日を替える：［明日］で読む口に date=2026-12-29
   const pick = page.getByRole("group", { name: "いつの分を出すか" });
   await expect(pick.getByRole("button", { name: "今日", exact: true })).toHaveAttribute("aria-pressed", "true");
   await pick.getByRole("button", { name: "明日", exact: true }).click();
-  await expect(page).toHaveURL(/[?&]date=2026-12-29/);
+  await expectArrived(page, /[?&]date=2026-12-29/);
   await expect(rowOf(page, CAND, "チケット 5")).toHaveCount(1);
   await expect.poll(() => calls.get).toEqual(["", `?date=${TOMORROW}`]);
   await expect(pick.getByRole("button", { name: "明日", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.reload();
   await expect(rowOf(page, CAND, "チケット 5")).toHaveCount(1);
-  expect(calls.get[2]).toBe(`?date=${TOMORROW}`);
+  await expect.poll(() => calls.get[2]).toBe(`?date=${TOMORROW}`);
 
   await open(page, `/tasks?date=${YESTERDAY}`);
   await expect(tab(page, "12月27日（日）のタスク 0")).toBeVisible();
@@ -264,7 +291,7 @@ test("K2017-UI-006 日を替える：［明日］で読む口に date=2026-12-29
   const before = calls.get.length;
   await open(page, "/tasks?date=20261229");
   await expect(rows(page, CAND)).toHaveCount(4);
-  expect(calls.get.slice(before)).toEqual([""]);
+  await expect.poll(() => calls.get.slice(before)).toEqual([""]);
 });
 
 test("K2017-UI-007 承認待ち：前から在る口（承認待ちの一覧）の行が区画「承認待ち 2」に出て、［承認待ちへ］は /approvals。その場で決められる行の［送る］は承認の口を 1 回呼び、答えの後に一覧を読み直して「承認待ち 1」になる。その場で決められない行に［送る］は無い。承認待ちの口が失敗してもタスクの表は出て、区画には「承認待ちを読み込めませんでした」", async ({
@@ -300,7 +327,9 @@ test("K2017-UI-007 承認待ち：前から在る口（承認待ちの一覧）�
   await rowOf(page, "承認待ち", "承認の件 1").getByRole("button", { name: "送る", exact: true }).click();
   await expect(tab(page, "承認待ち 1")).toBeVisible();
   await expect(page.getByText("送りました")).toBeVisible();
-  await expect.poll(() => calls.wrote.map((w) => `${w.method} ${w.path}`)).toEqual([`POST /approvals/${tid(701)}/approve`]);
+  await expect
+    .poll(() => calls.wrote.map((w) => `${w.method} ${w.path}`))
+    .toEqual([`POST /approvals/${tid(701)}/approve`]);
 
   const other = await page.context().newPage();
   await mockList(other, { approvalsStatus: 500 });
@@ -340,7 +369,7 @@ test("K2017-UI-008 幅・前の道・操作の揺れ：/today は /tasks?from=to
   await expect(page.getByText("「今日」はタスクにまとめました")).toHaveCount(0);
   await expect(btn(page, "今日に入れる")).toBeHidden();
   await openRow(page, CAND, "チケット 4");
-  await expect(page).toHaveURL(new RegExp(`open=${tid(4)}`));
+  await expectArrived(page, new RegExp(`open=${tid(4)}`));
   await expect(btn(page, "今日に入れる")).toBeVisible();
   await expect(table(page, CAND)).toBeHidden();
   await page.getByRole("link", { name: "一覧へ" }).click();
@@ -353,5 +382,5 @@ test("K2017-UI-008 幅・前の道・操作の揺れ：/today は /tasks?from=to
   await go.click({ force: true });
   release();
   await expect(tab(page, "今日のタスク 2")).toBeVisible();
-  expect(puts.length).toBe(1);
+  await expect.poll(() => puts.length).toBe(1);
 });

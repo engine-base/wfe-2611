@@ -2,6 +2,7 @@
 //   ops-mock.ts（運営のログインと外枠）の後ろに、口 listOpsAudit の差し替えを足す。答えの形は 11_tickets/K-2033.md の「口」。
 //   名前と字は下絵（features/V2/ops-audit/sample.ts）と同じ。今は 2026-12-27 12:00（日本時間）
 import type { Page, Route } from "@playwright/test";
+import type { OpsAudit } from "../../features/V2/ops-audit/audit-shape";
 import { uid } from "./ops-answers";
 
 export const AUDIT_NOW = new Date("2026-12-27T03:00:00Z");
@@ -11,7 +12,7 @@ export const MINATO = uid(20331);
 const place = { workspace_id: MINATO, workspace_name: "合同会社ミナト企画", workspace_open: true };
 const none = { target_label: null, reason: null, from_man: null, to_man: null };
 
-export const AUDIT_A = {
+export const AUDIT_A: OpsAudit = {
   logs: [
     {
       ...none,
@@ -51,7 +52,7 @@ export const AUDIT_A = {
     },
   ],
   logs_total: 3,
-  logs_next: null as string | null,
+  logs_next: null,
   security: [
     {
       ...place,
@@ -75,30 +76,19 @@ export const AUDIT_A = {
     },
   ],
   security_waiting: 1,
-  security_next: null as string | null,
+  security_next: null,
   people: [
     {
       member_id: uid(203321),
       name: "高本 聖斗",
-      caps: [
-        "inquiry",
-        "peek",
-        "money",
-        "stop",
-        "notice",
-        "distribute",
-        "plan_propose",
-        "plan_decide",
-        "ops_people",
-      ],
+      caps: ["inquiry", "peek", "money", "stop", "notice", "distribute", "plan_propose", "plan_decide", "ops_people"],
       is_self: true,
     },
     { member_id: uid(203322), name: "鈴木 一郎", caps: ["money", "plan_propose"], is_self: false },
   ],
 };
-export type AuditA = typeof AUDIT_A;
 
-export const AUDIT_EMPTY: AuditA = {
+export const AUDIT_EMPTY: OpsAudit = {
   ...AUDIT_A,
   logs: [],
   logs_total: 0,
@@ -107,9 +97,9 @@ export const AUDIT_EMPTY: AuditA = {
   people: AUDIT_A.people.slice(0, 1),
 };
 /** 続きが在る（全部で 4 行・いま 3 行） */
-export const AUDIT_MORE: AuditA = { ...AUDIT_A, logs_total: 4, logs_next: "bmV4dA" };
+export const AUDIT_MORE: OpsAudit = { ...AUDIT_A, logs_total: 4, logs_next: "bmV4dA" };
 /** 続きの 1 行（part=log） */
-export const AUDIT_NEXT: AuditA = {
+export const AUDIT_NEXT: OpsAudit = {
   ...AUDIT_EMPTY,
   people: [],
   logs: [{ ...AUDIT_A.logs[1]!, id: uid(203309), at: "2025-11-01T00:00:00.000Z", target_label: "第 1 版" }],

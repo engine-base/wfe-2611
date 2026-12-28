@@ -44,7 +44,7 @@ const stuckOnly = (page: Page) => chips(page).getByText("止まっている", { 
 const deal = (page: Page) => page.getByRole("button", { name: "配る", exact: true });
 const self = (page: Page) => page.getByRole("button", { name: "私がやる", exact: true });
 
-test("K2019-UI-030 案のカード：「止まっている」を選ぶと、一覧の meta.advice の案（題「高本のAI」・案の文・「配る」「私がやる」）が出る。案を頼む口は呼ばない。「配る」で片付ける口に { action: \"deal\" } が 1 回・待つ間は 2 つとも押せない形・カードが消え「高本のAIの案のとおりに配りました」", async ({
+test('K2019-UI-030 案のカード：「止まっている」を選ぶと、一覧の meta.advice の案（題「高本のAI」・案の文・「配る」「私がやる」）が出る。案を頼む口は呼ばない。「配る」で片付ける口に { action: "deal" } が 1 回・待つ間は 2 つとも押せない形・カードが消え「高本のAIの案のとおりに配りました」', async ({
   page,
 }) => {
   const m = await mockRecords(page, { advice: ADVICE_TEXT });
@@ -61,13 +61,13 @@ test("K2019-UI-030 案のカード：「止まっている」を選ぶと、一�
   await expectDisabled(self(page));
   open();
   await expect(page.getByText(ADVICE_TEXT)).toHaveCount(0);
-  expect(m.resolves).toEqual([{ id: ADVICE_ID, body: { action: "deal" } }]);
+  await expect.poll(() => m.resolves).toEqual([{ id: ADVICE_ID, body: { action: "deal" } }]);
   await expect(toastOf(page, `${AI}の案のとおりに配りました`)).toBeVisible();
   expect(m.adviceAsks).toEqual([]);
   expect(m.strays).toEqual([]);
 });
 
-test("K2019-UI-031 案の片付けの揺れ：「私がやる」は { action: \"self\" } が 1 回でカードが消え「あなたのタスクに入れました」。409 E-REC-034 は正本の文を知らせて一覧を 1 回読み直しカードは消える。503 は正本の文を知らせてカードは残る", async ({
+test('K2019-UI-031 案の片付けの揺れ：「私がやる」は { action: "self" } が 1 回でカードが消え「あなたのタスクに入れました」。409 E-REC-034 は正本の文を知らせて一覧を 1 回読み直しカードは消える。503 は正本の文を知らせてカードは残る', async ({
   page,
 }) => {
   const m = await mockRecords(page, { advice: ADVICE_TEXT });
@@ -78,11 +78,11 @@ test("K2019-UI-031 案の片付けの揺れ：「私がやる」は { action: \"
   await self(page).click();
   await expect(toastOf(page, MSG["E-PAGE-003"])).toBeVisible();
   await expect(page.getByText(ADVICE_TEXT)).toBeVisible();
-  expect(m.reads.list).toBe(1);
+  await expect.poll(() => m.reads.list).toBe(1);
   // 私がやる
   await self(page).click();
   await expect.poll(() => m.resolves.length).toBe(2);
-  expect(m.resolves[1]).toEqual({ id: ADVICE_ID, body: { action: "self" } });
+  await expect.poll(() => m.resolves[1]).toEqual({ id: ADVICE_ID, body: { action: "self" } });
   await expect(page.getByText(ADVICE_TEXT)).toHaveCount(0);
   await expect(toastOf(page, "あなたのタスクに入れました")).toBeVisible();
   // 409 E-REC-034：ほかの人が先に片付けた（読み直した一覧には案がもう無い）
@@ -109,11 +109,11 @@ test("K2019-UI-032 案を頼む：案が無く（advice null・advice_state none
   await openRecords(page);
   await stuckOnly(page);
   await expect.poll(() => m.adviceAsks.length).toBe(1);
-  expect(m.adviceAsks[0]).toEqual({ ledger_id: DEALS.id });
+  await expect.poll(() => m.adviceAsks[0]).toEqual({ ledger_id: DEALS.id });
   await chips(page).getByText("すべて", { exact: true }).click();
   await stuckOnly(page);
   await expect(page.getByText(ADVICE_TEXT)).toBeVisible({ timeout: 20_000 });
-  expect(m.adviceAsks).toHaveLength(1);
+  await expect.poll(() => m.adviceAsks).toHaveLength(1);
   // PC がつながっていない：何も出さない
   const m2page = await page.context().newPage();
   const m2 = await mockRecords(m2page);
@@ -124,11 +124,16 @@ test("K2019-UI-032 案を頼む：案が無く（advice null・advice_state none
   await expect(bodyRows(m2page, "案件").or(m2page.locator(".k-v2kb-card")).first()).toBeVisible();
   await expect(m2page.getByText(MSG["E-REC-030"])).toHaveCount(0);
   await expect(deal(m2page)).toHaveCount(0);
-  expect(m2.reads.list).toBe(1);
+  await expect.poll(() => m2.reads.list).toBe(1);
   await m2page.close();
   // メンバー：札が無い・頼まない
   const m3page = await page.context().newPage();
-  const m3 = await mockRecords(m3page, { ledgers: [{ ...DEALS, can_edit: false }], wide: false, canAdd: false, roleId: "member" });
+  const m3 = await mockRecords(m3page, {
+    ledgers: [{ ...DEALS, can_edit: false }],
+    wide: false,
+    canAdd: false,
+    roleId: "member",
+  });
   await openRecords(m3page);
   await expect(bodyRows(m3page, "案件")).toHaveCount(6);
   await expect(chips(m3page)).toHaveCount(0);
@@ -172,12 +177,33 @@ test("K2019-UI-033 AI が止まっている（台帳の形の口の meta.ai.stop
 test("K2019-UI-034 閲覧のみ（取引先の人・meta.shared true）：/records は札「閲覧のみ」・要約「営業 › 案件：共有された 2 件」・リストだけ・列は 案件／段階／次の予定／更新（金額と担当は出ない）・下に説明の文・足す・取り込む・台帳の形を変える・選ぶ箱は無い。1 件は札「閲覧のみ」・この件については 段階・いつから・次の予定 だけと説明の文で、押す物・本文・子チケット・動きは無い", async ({
   page,
 }) => {
-  const plan = { id: fieldId("proposed").replace(/5$/, "6"), key: "next_plan", name: "次の予定", type: "date" as const, required: false, options: null, role: null, position: 6 };
+  const plan = {
+    id: fieldId("proposed").replace(/5$/, "6"),
+    key: "next_plan",
+    name: "次の予定",
+    type: "date" as const,
+    required: false,
+    options: null,
+    role: null,
+    position: 6,
+  };
   const ledger: LedgerApi = { ...DEALS, can_edit: false, fields: [...DEALS.fields, plan] };
   const shared = (title: string, stage: string, day: string) =>
-    record(ledger, title, stage, { can_edit: false, data: { [plan.id]: day }, updated_at: "2026-09-12T03:00:00.000Z", stage_entered_at: "2026-09-03T03:00:00.000Z" });
+    record(ledger, title, stage, {
+      can_edit: false,
+      data: { [plan.id]: day },
+      updated_at: "2026-09-12T03:00:00.000Z",
+      stage_entered_at: "2026-09-03T03:00:00.000Z",
+    });
   const rows = [shared(TITLE, "offer", "2026-09-20"), shared("みなと食品 追加の撮影", "talk", "2026-10-01")];
-  const m = await mockRecords(page, { ledgers: [ledger], rows: { [ledger.id]: rows }, wide: false, canAdd: false, shared: true, roleId: "requester" });
+  const m = await mockRecords(page, {
+    ledgers: [ledger],
+    rows: { [ledger.id]: rows },
+    wide: false,
+    canAdd: false,
+    shared: true,
+    roleId: "requester",
+  });
   await openRecords(page);
   await expect(page.getByText("閲覧のみ", { exact: true })).toBeVisible();
   await expect(page.getByText("営業 › 案件：共有された 2 件")).toBeVisible();
@@ -200,7 +226,8 @@ test("K2019-UI-034 閲覧のみ（取引先の人・meta.shared true）：/recor
   await expect(page.getByRole("region", { name: "本文" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "子チケット・つながり" })).toHaveCount(0);
   await expect(page.getByRole("group", { name: "この件の動き" })).toHaveCount(0);
-  for (const name of [/次の段階へ/, "直接編集", "追加項目を足す"]) await expect(page.getByRole("button", { name })).toHaveCount(0);
+  for (const name of [/次の段階へ/, "直接編集", "追加項目を足す"])
+    await expect(page.getByRole("button", { name })).toHaveCount(0);
   expect(m.adviceAsks).toEqual([]);
   expect(m.strays).toEqual([]);
 });
@@ -219,7 +246,15 @@ test("K2019-UI-035 追加項目を足す・並べ替える：「追加項目を�
   await expect(list.getByRole("button", { name: /を消す$/ })).toHaveCount(2);
   await expect(list).toContainText("金額（円）");
   await d.getByLabel("種類").click();
-  await expect(page.getByRole("option")).toHaveText(["文字", "金額（円）", "割合（%）", "選択", "メンバー", "日付", "リンク"]);
+  await expect(page.getByRole("option")).toHaveText([
+    "文字",
+    "金額（円）",
+    "割合（%）",
+    "選択",
+    "メンバー",
+    "日付",
+    "リンク",
+  ]);
   await page.getByRole("option", { name: "日付", exact: true }).click();
   await d.getByLabel("項目の名前").fill("次の連絡日");
   await d.getByRole("button", { name: "足す", exact: true }).click();
@@ -230,18 +265,27 @@ test("K2019-UI-035 追加項目を足す・並べ替える：「追加項目を�
   await d.getByRole("button", { name: "決める", exact: true }).click();
   await expect.poll(() => m.defSaves.length).toBe(1);
   await expect(d).toHaveCount(0);
-  const sent = m.defSaves[0]!;
-  expect(sent.id).toBe(DEALS.id);
-  expect(Object.keys(sent.body).sort()).toEqual(["fields", "stages", "version"]);
-  expect(sent.body["version"]).toBe(1);
-  expect((sent.body["stages"] as { id: string; name: string }[]).map((x) => [x.id, x.name])).toEqual(DEALS.stages.map((x) => [x.id, x.name]));
-  expect((sent.body["fields"] as { id?: string; name: string; type: string }[]).map((x) => [x.id ?? null, x.name, x.type])).toEqual([
-    [fieldId("customer"), "顧客", "text"],
-    [fieldId("amount"), "金額", "money"],
-    [fieldId("owner"), "担当", "member"],
-    [fieldId("proposed"), "提案日", "date"],
-    [null, "次の連絡日", "date"],
-  ]);
+  await expect.poll(() => m.defSaves[0]?.id).toBe(DEALS.id);
+  await expect.poll(() => Object.keys(m.defSaves[0]?.body ?? {}).sort()).toEqual(["fields", "stages", "version"]);
+  await expect.poll(() => m.defSaves[0]?.body["version"]).toBe(1);
+  await expect
+    .poll(() => (m.defSaves[0]?.body["stages"] as { id: string; name: string }[]).map((x) => [x.id, x.name]))
+    .toEqual(DEALS.stages.map((x) => [x.id, x.name]));
+  await expect
+    .poll(() =>
+      (m.defSaves[0]?.body["fields"] as { id?: string; name: string; type: string }[]).map((x) => [
+        x.id ?? null,
+        x.name,
+        x.type,
+      ]),
+    )
+    .toEqual([
+      [fieldId("customer"), "顧客", "text"],
+      [fieldId("amount"), "金額", "money"],
+      [fieldId("owner"), "担当", "member"],
+      [fieldId("proposed"), "提案日", "date"],
+      [null, "次の連絡日", "date"],
+    ]);
   await expect(toastOf(page, "項目の並びを決めました")).toBeVisible();
   await expect(about(page).locator("dt")).toHaveText(["段階", "顧客", "金額", "担当", "提案日", "次の連絡日"]);
   await expect(about(page).locator("dd").last()).toHaveText("—");
@@ -283,7 +327,7 @@ test("K2019-UI-036 追加項目の小窓の揺れ：やめる・Esc は口を呼
   await expect(toastOf(page, LDG_STALE)).toBeVisible();
   await expect.poll(() => m.reads.ledgers).toBe(before.ledgers + 1);
   await expect.poll(() => m.reads.get).toBe(before.get + 1);
-  expect(m.defSaves).toHaveLength(2);
+  await expect.poll(() => m.defSaves).toHaveLength(2);
 });
 
 test("K2019-UI-037 配るものの無い段階・金額の役の印の無い台帳：配るものの無い段階へ動かす小窓には「…が配るもの」の箱が出ず、送る体の dispatch_ids は空で知らせの補足は出ない。金額の役の印（role amount）の無い台帳の 1 件の小窓には金額の欄が出ず、送る体に amount は無い", async ({
@@ -300,11 +344,16 @@ test("K2019-UI-037 配るものの無い段階・金額の役の印の無い台�
   await expect(d.getByRole("checkbox")).toHaveCount(0);
   await d.getByRole("button", { name: "受注にする", exact: true }).click();
   await expect.poll(() => m.moves.length).toBe(1);
-  expect(m.moves[0]!.body).toMatchObject({ stage_id: stageId(DEALS, "won"), dispatch_ids: [], amount: 3_300_000 });
+  await expect
+    .poll(() => m.moves[0]?.body)
+    .toMatchObject({ stage_id: stageId(DEALS, "won"), dispatch_ids: [], amount: 3_300_000 });
   await expect(toastOf(page, "段階を「受注」にしました")).toBeVisible();
   await expect(page.getByText(`${AI}が次の仕事を配ります`)).toHaveCount(0);
   // 金額の役の印の無い台帳
-  const plain: LedgerApi = { ...DEALS, fields: DEALS.fields.map((x) => (x.role === "amount" ? { ...x, role: null } : x)) };
+  const plain: LedgerApi = {
+    ...DEALS,
+    fields: DEALS.fields.map((x) => (x.role === "amount" ? { ...x, role: null } : x)),
+  };
   const p2 = await page.context().newPage();
   const m2 = await mockRecords(p2, { ledgers: [plain] });
   const hikari = m2.rows[DEALS.id]!.find((x) => x.title === "ひかり亭 テーブル注文")!;
@@ -315,7 +364,9 @@ test("K2019-UI-037 配るものの無い段階・金額の役の印の無い台�
   await expect(d2.getByLabel("金額（円）")).toHaveCount(0);
   await d2.getByRole("button", { name: "商談にする", exact: true }).click();
   await expect.poll(() => m2.moves.length).toBe(1);
-  expect(Object.keys(m2.moves[0]!.body).sort()).toEqual(["dispatch_ids", "occurred_on", "stage_id", "version"]);
+  await expect
+    .poll(() => Object.keys(m2.moves[0]?.body ?? {}).sort())
+    .toEqual(["dispatch_ids", "occurred_on", "stage_id", "version"]);
   await p2.close();
 });
 
@@ -342,8 +393,16 @@ test("K2019-UI-038 幅：375／768／1440 で、案のカード・追加項目�
   }
 });
 
-test("K2019-UI-038 幅（閲覧のみ）：375／768／1440 で、取引先の人の /records と /records/<id> の横のはみ出しが 0", async ({ page }) => {
-  const m = await mockRecords(page, { ledgers: [{ ...DEALS, can_edit: false }], wide: false, canAdd: false, shared: true, roleId: "requester" });
+test("K2019-UI-038 幅（閲覧のみ）：375／768／1440 で、取引先の人の /records と /records/<id> の横のはみ出しが 0", async ({
+  page,
+}) => {
+  const m = await mockRecords(page, {
+    ledgers: [{ ...DEALS, can_edit: false }],
+    wide: false,
+    canAdd: false,
+    shared: true,
+    roleId: "requester",
+  });
   const r = minato(m);
   for (const w of WIDTHS) {
     await openRecords(page, "", w);

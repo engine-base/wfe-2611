@@ -113,7 +113,7 @@ test("K2024-UI-002 運営マネージドと「会社の API キーで動かす�
   await radio(page, "llm-offline", "byok").check();
   await saveBtn(page).click();
   await expect.poll(() => api.puts.length).toBe(1);
-  expect(api.puts[0]).toEqual({ default_route: "managed", offline_route: "byok" });
+  await expect.poll(() => api.puts[0]).toEqual({ default_route: "managed", offline_route: "byok" });
   await expect(toast(page)).toContainText("AI の動かし方を保存しました");
   await expect(radio(page, "llm-default", "managed")).toBeChecked();
   await expect(radio(page, "llm-offline", "byok")).toBeChecked();
@@ -122,12 +122,12 @@ test("K2024-UI-002 運営マネージドと「会社の API キーで動かす�
   // 何も替えずにもう一度（下絵の形：いつも押せて、押すと保存の知らせが出る）
   await saveBtn(page).click();
   await expect.poll(() => api.puts.length).toBe(2);
-  expect(api.puts[1]).toEqual({ default_route: "managed", offline_route: "byok" });
+  await expect.poll(() => api.puts[1]).toEqual({ default_route: "managed", offline_route: "byok" });
   await expect(toast(page).last()).toContainText("AI の動かし方を保存しました");
   // 元の選びに戻すと、案内がまた出る（保存の前でも）
   await radio(page, "llm-default", "bridge").check();
   await expect(card(page, CARDS[0]!)).toContainText(MEMBER_NOTE);
-  expect(api.gets).toBe(1);
+  await expect.poll(() => api.gets).toBe(1);
 });
 
 test("K2024-UI-003 保存が断られた：409・E-LLM-005 は知らせ「その道は、いま選べません」と読み直しで丸が今の答えに替わる。503 は正本の文で、選びは残りもう一度押せる", async ({
@@ -156,7 +156,7 @@ test("K2024-UI-003 保存が断られた：409・E-LLM-005 は知らせ「その
   await expect(toast(page).last()).toContainText(PAGE_003);
   await expect(radio(page, "llm-default", "byok")).toBeChecked();
   await expect(saveBtn(page)).toBeEnabled();
-  expect(api.gets).toBe(2);
+  await expect.poll(() => api.gets).toBe(2);
 });
 
 test("K2024-UI-004 保存の答えを待つ間：「保存する」は押せない・口は 1 回だけ", async ({ page }) => {
@@ -167,12 +167,14 @@ test("K2024-UI-004 保存の答えを待つ間：「保存する」は押せな�
   await saveBtn(page).click();
   await expect.poll(() => api.puts.length).toBe(1);
   await expectDisabled(saveBtn(page));
-  await saveBtn(page).click({ force: true }).catch(() => undefined);
+  await saveBtn(page)
+    .click({ force: true })
+    .catch(() => undefined);
   release();
   await expect(toast(page)).toContainText("AI の動かし方を保存しました");
   await expect(saveBtn(page)).toBeEnabled();
-  expect(api.puts).toHaveLength(1);
-  expect(api.puts[0]).toEqual({ default_route: "bridge", offline_route: "managed" });
+  await expect.poll(() => api.puts).toHaveLength(1);
+  await expect.poll(() => api.puts[0]).toEqual({ default_route: "bridge", offline_route: "managed" });
 });
 
 test("K2024-UI-005 運営の許可が無い答え：運営マネージドの丸は 2 つの箱とも押せず札「運営の許可が要ります」。上限の無い答え：「0 万トークン」「上限は決まっていません」で棒は無い", async ({
@@ -212,7 +214,7 @@ test("K2024-UI-006 上限に届いた答えで「従量で続ける」：片づ�
   await expect(page.locator(SEC)).not.toContainText(OVER_TITLE);
   await expect(radio(page, "llm-default", "managed")).toBeChecked();
   expect(api.puts).toHaveLength(0);
-  expect(api.gets).toBe(1);
+  await expect.poll(() => api.gets).toBe(1);
 });
 
 test("K2024-UI-007「Bridge に戻す」（上限の帯）：保存（動かす道だけ bridge・PC が閉じているときは今のまま）→ 片づける、の順に 1 回ずつ・帯が消えて Bridge に丸。保存が 503 なら片づける口は呼ばず帯は残る", async ({
@@ -235,9 +237,9 @@ test("K2024-UI-007「Bridge に戻す」（上限の帯）：保存（動かす�
   api.put = put;
   await bandBtn(page, "Bridge に戻す").click();
   await expect.poll(() => api.acks).toBe(1);
-  expect(api.puts).toHaveLength(2);
-  expect(api.puts[1]).toEqual({ default_route: "bridge", offline_route: "managed" });
-  expect(api.order).toEqual(["get", "put", "put", "ack"]);
+  await expect.poll(() => api.puts).toHaveLength(2);
+  await expect.poll(() => api.puts[1]).toEqual({ default_route: "bridge", offline_route: "managed" });
+  await expect.poll(() => api.order).toEqual(["get", "put", "put", "ack"]);
   await expect(toast(page).last()).toContainText("動かす道を各自の Bridge に戻しました");
   await expect(bandBtn(page, "Bridge に戻す")).toHaveCount(0);
   await expect(radio(page, "llm-default", "bridge")).toBeChecked();
@@ -331,7 +333,7 @@ test("K2024-UI-010 道が 4 つ・提供者が 4 つの答え：丸が 4 つ・�
   await expect(card(page, CARDS[0]!)).not.toContainText(MEMBER_NOTE);
   await saveBtn(page).click();
   await expect.poll(() => api.puts.length).toBe(1);
-  expect(api.puts[0]).toEqual({ default_route: "local", offline_route: "wait" });
+  await expect.poll(() => api.puts[0]).toEqual({ default_route: "local", offline_route: "wait" });
 });
 
 for (const width of [375, 768, 1440]) {

@@ -80,7 +80,7 @@ test("K2019-UI-020 開く：1 件・同じ台帳の一覧・台帳の形を 1 �
   );
   await expect(list.locator('tbody tr[aria-current="true"], tbody tr[data-open]')).toHaveCount(1);
   expect(m.reads).toMatchObject({ ledgers: 1, list: 1, get: 1 });
-  expect(m.listed).toEqual([DEALS.id]);
+  await expect.poll(() => m.listed).toEqual([DEALS.id]);
   expect(m.strays).toEqual([]);
 });
 
@@ -110,16 +110,18 @@ test("K2019-UI-021 次の段階へ：「次の段階へ（受注）」で小窓�
   await expect(about(page).locator("dd").first()).toHaveText("提案");
   open();
   await expect(d).toHaveCount(0);
-  expect(m.moves[0]).toEqual({
-    id: r.id,
-    body: {
-      version: 1,
-      stage_id: stageId(DEALS, "won"),
-      occurred_on: todayJst(),
-      amount: 3_300_000,
-      dispatch_ids: [WON_DISPATCH[0]!.id],
-    },
-  });
+  await expect
+    .poll(() => m.moves[0])
+    .toEqual({
+      id: r.id,
+      body: {
+        version: 1,
+        stage_id: stageId(DEALS, "won"),
+        occurred_on: todayJst(),
+        amount: 3_300_000,
+        dispatch_ids: [WON_DISPATCH[0]!.id],
+      },
+    });
   await expect(about(page).locator("dd").first()).toHaveText("受注");
   await expect(page.getByText("7 日動いていません")).toHaveCount(0);
   await expect(page.getByText(ASK)).toHaveCount(0);
@@ -128,7 +130,7 @@ test("K2019-UI-021 次の段階へ：「次の段階へ（受注）」で小窓�
   await expect(linksOf(page).getByRole("heading", { name: "子チケット 3" })).toBeVisible();
   await expect(linksOf(page)).toContainText("着手金の請求書");
   await expect(page.getByRole("button", { name: /次の段階へ/ })).toHaveCount(0);
-  expect(m.moves).toHaveLength(1);
+  await expect.poll(() => m.moves).toHaveLength(1);
 });
 
 test("K2019-UI-022 動かす断り：409 E-REC-020（先にほかの人が変えた）は小窓を閉じて文を知らせ、1 件を 1 回読み直す。404 は小窓を閉じて見つからない時の文。503 は小窓を開いたまま赤い箱に文（段階は変わらない）。金額に数でない字を入れたら欄の下に文が出て口を呼ばない。やめる・Esc は口を呼ばない", async ({
@@ -171,7 +173,7 @@ test("K2019-UI-022 動かす断り：409 E-REC-020（先にほかの人が変え
   await go.click();
   await expect(d).toHaveCount(0);
   await expect(page.getByText(MSG["E-PAGE-001"])).toBeVisible();
-  expect(m.moves).toHaveLength(3);
+  await expect.poll(() => m.moves).toHaveLength(3);
 });
 
 test("K2019-UI-023 見えない・読めない：1 件の口が 404 なら見つからない時の文と「台帳へ戻る」（/records）だけが出て、題・項目は出ない。503 なら調子が悪い時の文と「もう一度読む」で 1 回読み直して中身が出る", async ({
@@ -195,14 +197,27 @@ test("K2019-UI-023 見えない・読めない：1 件の口が 404 なら見つ
 test("K2019-UI-024 直せる人・形を変えられる人・管理者：担当のメンバー（1 件は can_edit true・台帳は can_edit false）には「次の段階へ」は出るが「追加項目を足す」「並べ替える」「記録 3 件を見る」は出ない。1 件が can_edit false なら押す物（次の段階へ・直接編集・子を足す・つながりを足す・外す）は 1 つも出ない。管理者で台帳の形を変えられる人には「記録 3 件を見る」（/audit）と「追加項目を足す」「並べ替える」が出る", async ({
   page,
 }) => {
-  const m = await mockRecords(page, { ledgers: [{ ...DEALS, can_edit: false }], wide: false, canAdd: false, roleId: "member" });
+  const m = await mockRecords(page, {
+    ledgers: [{ ...DEALS, can_edit: false }],
+    wide: false,
+    canAdd: false,
+    roleId: "member",
+  });
   const r = minato(m);
   await openDetail(page, r.id);
   await expect(moveBtn(page)).toBeVisible();
   await expect(about(page).getByRole("button", { name: "追加項目を足す" })).toHaveCount(0);
   await expect(about(page).getByRole("button", { name: "並べ替える" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /記録 \d+ 件を見る/ })).toHaveCount(0);
-  m.force.get.push({ status: 200, body: { data: detailOf({ ...r, can_edit: false, mine: false }, { can_delete: false, shares: null, tickets: MINATO_TICKETS }) } });
+  m.force.get.push({
+    status: 200,
+    body: {
+      data: detailOf(
+        { ...r, can_edit: false, mine: false },
+        { can_delete: false, shares: null, tickets: MINATO_TICKETS },
+      ),
+    },
+  });
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE);
   await expect(linksOf(page)).toContainText("追いメールを送る");
@@ -214,7 +229,8 @@ test("K2019-UI-024 直せる人・形を変えられる人・管理者：担当�
   m.wide = true;
   await page.reload();
   await expect(page.getByRole("link", { name: "記録 3 件を見る" })).toHaveAttribute("href", "/audit");
-  for (const name of ["追加項目を足す", "並べ替える"]) await expect(about(page).getByRole("button", { name })).toBeVisible();
+  for (const name of ["追加項目を足す", "並べ替える"])
+    await expect(about(page).getByRole("button", { name })).toBeVisible();
 });
 
 test("K2019-UI-025 下絵が準備中の形で描いた「直接編集」は aria-disabled（title「直接編集（準備中）」）で、押しても口を呼ばない。「高本のAIに頼む」は /ai/talk へのリンク。消す押す物は画面に無い", async ({
@@ -233,7 +249,7 @@ test("K2019-UI-025 下絵が準備中の形で描いた「直接編集」は ari
   expect(m.moves).toEqual([]);
 });
 
-test("K2019-UI-027 チケットを付ける：「つながりを足す」で小窓（つながりの種類は「関連」が選ばれている）→ 探す欄に字 → 候補を選んで「足す」で口に { ticket_id, kind: \"related\" } が 1 回飛び、小窓が閉じ「チケットを付けました」・つながりが 2 行になる。「子を足す」では「子チケット」が選ばれていて { kind: \"child\" } が飛ぶ。409 E-REC-041 は小窓の中に正本の文で開いたまま", async ({
+test('K2019-UI-027 チケットを付ける：「つながりを足す」で小窓（つながりの種類は「関連」が選ばれている）→ 探す欄に字 → 候補を選んで「足す」で口に { ticket_id, kind: "related" } が 1 回飛び、小窓が閉じ「チケットを付けました」・つながりが 2 行になる。「子を足す」では「子チケット」が選ばれていて { kind: "child" } が飛ぶ。409 E-REC-041 は小窓の中に正本の文で開いたまま', async ({
   page,
 }) => {
   const m = await mockRecords(page);
@@ -246,8 +262,11 @@ test("K2019-UI-027 チケットを付ける：「つながりを足す」で小�
   const add = d.getByRole("button", { name: "足す", exact: true });
   await expectDisabled(add);
   await d.getByLabel("チケットを探す").fill("見積");
-  await d.getByRole("list", { name: "候補" }).getByRole("button", { name: /EG-107/ }).click();
-  expect(m.searches).toEqual(["見積"]);
+  await d
+    .getByRole("list", { name: "候補" })
+    .getByRole("button", { name: /EG-107/ })
+    .click();
+  await expect.poll(() => m.searches).toEqual(["見積"]);
   // 断り：開いたまま
   m.force.link.push(refuse(409, "E-REC-041"));
   await add.click();
@@ -258,22 +277,25 @@ test("K2019-UI-027 チケットを付ける：「つながりを足す」で小�
   await expectDisabled(add);
   open();
   await expect(d).toHaveCount(0);
-  expect(m.links[1]).toEqual({ id: r.id, body: { ticket_id: FOUND_TICKET.id, kind: "related" } });
+  await expect.poll(() => m.links[1]).toEqual({ id: r.id, body: { ticket_id: FOUND_TICKET.id, kind: "related" } });
   await expect(toastOf(page, "チケットを付けました")).toBeVisible();
   await expect(linksOf(page).getByRole("heading", { name: "つながり 2" })).toBeVisible();
   // 子を足す
   await linksOf(page).getByRole("button", { name: "子を足す", exact: true }).click();
   await expect(d.getByRole("radio", { name: /子チケット/ })).toBeChecked();
   await d.getByLabel("チケットを探す").fill("再提出");
-  await d.getByRole("list", { name: "候補" }).getByRole("button", { name: /EG-107/ }).click();
+  await d
+    .getByRole("list", { name: "候補" })
+    .getByRole("button", { name: /EG-107/ })
+    .click();
   await add.click();
   await expect.poll(() => m.links.length).toBe(3);
-  expect(m.links[2]!.body).toEqual({ ticket_id: FOUND_TICKET.id, kind: "child" });
+  await expect.poll(() => m.links[2]?.body).toEqual({ ticket_id: FOUND_TICKET.id, kind: "child" });
   // やめる・Esc は口を呼ばない
   await linksOf(page).getByRole("button", { name: "子を足す", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(d).toHaveCount(0);
-  expect(m.links).toHaveLength(3);
+  await expect.poll(() => m.links).toHaveLength(3);
 });
 
 test("K2019-UI-028 つながりを外す：つながりの行の「外す」で確かめ「つながりを外しますか」→「外す」で口が 1 回飛び、行が消え「つながりを外しました」。やめるは口を呼ばない。503 は確かめの中に正本の文で開いたまま行は残る。子チケットの行に「外す」は無い", async ({
@@ -296,10 +318,12 @@ test("K2019-UI-028 つながりを外す：つながりの行の「外す」で�
   await expect(linksOf(page).getByRole("heading", { name: "つながり 1" })).toBeVisible();
   await c.getByRole("button", { name: "外す", exact: true }).click();
   await expect(c).toHaveCount(0);
-  expect(m.unlinks).toEqual([
-    { id: r.id, ticket: MINATO_TICKETS[2]!.ticket_id },
-    { id: r.id, ticket: MINATO_TICKETS[2]!.ticket_id },
-  ]);
+  await expect
+    .poll(() => m.unlinks)
+    .toEqual([
+      { id: r.id, ticket: MINATO_TICKETS[2]!.ticket_id },
+      { id: r.id, ticket: MINATO_TICKETS[2]!.ticket_id },
+    ]);
   await expect(toastOf(page, "つながりを外しました")).toBeVisible();
   await expect(linksOf(page).getByRole("heading", { name: "つながり 0" })).toBeVisible();
 });

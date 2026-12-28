@@ -80,7 +80,7 @@ export interface EveningBody {
   text: string;
   moves: readonly { ticket_id: string; to: "tomorrow" | "handover" | "drop" }[];
 }
-export interface DigestItem {
+export interface DigestLine {
   id: string;
   group: string;
   title: string;
@@ -93,7 +93,7 @@ export interface DigestBody {
   to_on: string;
   conversations: number;
   decisions: number;
-  items: readonly DigestItem[];
+  items: readonly DigestLine[];
 }
 export interface TaskNotes {
   date: string;

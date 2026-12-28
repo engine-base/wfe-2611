@@ -77,7 +77,8 @@ export function useCreateRepeat(): CreateRepeat {
         call("setTicketSkill", { params: { id }, body: { skill_id: skill }, screenId: REPEAT_SCREEN }),
       ));
     const repeatOk =
-      body === null || (await sent(() => call("setTicketRepeat", { params: { id }, body, screenId: REPEAT_SCREEN })));
+      body === null ||
+      (await sent(() => call("setTicketRepeat", { params: { id }, body: body as never, screenId: REPEAT_SCREEN })));
     if (!skillOk || !repeatOk) {
       notify("チケットは作りましたが、使うスキル・くり返しは入れられませんでした", {
         description: "チケットの詳細で入れ直してください",

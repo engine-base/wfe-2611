@@ -69,7 +69,10 @@ test("K2018-UI-002 グループと台帳を選ぶ：「どのグループの台�
   const m = await openDefs(page);
   await page.getByLabel("どのグループの台帳か", { exact: true }).click();
   await page.getByRole("option", { name: /受託開発/ }).click();
-  await expect(page.getByRole("tab", { name: "制作の進み 3 件", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "制作の進み 3 件", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(page.getByRole("heading", { name: "受託開発の台帳「制作の進み」の段階", exact: true })).toBeVisible();
   expect(await stageNames(page)).toEqual(["要件", "実装", "納品"]);
   await expect(fieldTable(page).locator("tbody tr")).toHaveCount(2);
@@ -101,24 +104,31 @@ test("K2018-UI-004 消して保存する：段階「見積」の × と項目「
   await expect.poll(() => m.saves.length).toBe(0);
   await saveBtn(page).click();
   await expect.poll(() => m.saves.length).toBe(1);
-  const sent = m.saves[0]!;
-  expect(sent.id).toBe(id(10));
-  expect(sent.body["version"]).toBe(4);
-  expect((sent.body["stages"] as StageA[]).map((x) => [x.id, x.name, x.color_key, x.done])).toEqual([
-    [id(100), "問い合わせ", "gray", false],
-    [id(101), "提案", "blue", false],
-    [id(103), "受注", "green", true],
-    [id(104), "失注", "red", true],
-  ]);
-  expect((sent.body["fields"] as FieldA[]).map((x) => [x.id, x.type])).toEqual([
-    [id(200), "text"],
-    [id(201), "money"],
-    [id(203), "select"],
-    [id(204), "member"],
-  ]);
-  expect((sent.body["fields"] as FieldA[])[2]!.options).toEqual(["紹介", "問い合わせ", "既存のお客様"]);
-  expect((sent.body["fields"] as FieldA[]).map((x) => x.role ?? null)).toEqual(["title", "amount", null, "owner"]);
-  expect(Object.keys(sent.body).sort()).toEqual(["fields", "stages", "version"]);
+  await expect.poll(() => m.saves[0]?.id).toBe(id(10));
+  await expect.poll(() => m.saves[0]?.body["version"]).toBe(4);
+  await expect
+    .poll(() => (m.saves[0]?.body["stages"] as StageA[]).map((x) => [x.id, x.name, x.color_key, x.done]))
+    .toEqual([
+      [id(100), "問い合わせ", "gray", false],
+      [id(101), "提案", "blue", false],
+      [id(103), "受注", "green", true],
+      [id(104), "失注", "red", true],
+    ]);
+  await expect
+    .poll(() => (m.saves[0]?.body["fields"] as FieldA[]).map((x) => [x.id, x.type]))
+    .toEqual([
+      [id(200), "text"],
+      [id(201), "money"],
+      [id(203), "select"],
+      [id(204), "member"],
+    ]);
+  await expect
+    .poll(() => (m.saves[0]?.body["fields"] as FieldA[])[2]?.options)
+    .toEqual(["紹介", "問い合わせ", "既存のお客様"]);
+  await expect
+    .poll(() => (m.saves[0]?.body["fields"] as FieldA[]).map((x) => x.role ?? null))
+    .toEqual(["title", "amount", null, "owner"]);
+  await expect.poll(() => Object.keys(m.saves[0]?.body ?? {}).sort()).toEqual(["fields", "stages", "version"]);
   await expect(page.getByText("台帳の形を保存しました", { exact: true })).toBeVisible();
   expect(await stageNames(page)).toEqual(["問い合わせ", "提案", "受注", "失注"]);
   await expect.poll(() => m.saves.length).toBe(1);
@@ -135,7 +145,7 @@ test("K2018-UI-005 続けて保存する：1 回保存した後にもう 1 つ�
   await saveBtn(page).click();
   await expect.poll(() => m.saves.length).toBe(2);
   await expect.poll(() => m.saves[1]!.body["version"]).toBe(5);
-  expect((m.saves[1]!.body["stages"] as StageA[]).length).toBe(3);
+  await expect.poll(() => (m.saves[1]?.body["stages"] as StageA[]).length).toBe(3);
 });
 
 test("K2018-UI-006 やめる・替える：段階を 1 つ消して「やめる」を押すと 5 行に戻る。段階を 1 つ消したまま別のグループを選んで戻っても 5 行に戻る。どちらも保存の口を呼ばない。変えていない時の「保存する」「やめる」は押せない形", async ({
@@ -180,7 +190,9 @@ test("K2018-UI-007 並べ替える：段階「問い合わせ」のつまみに�
   await expect.poll(() => m.saves.length).toBe(0);
   await saveBtn(page).click();
   await expect.poll(() => m.saves.length).toBe(1);
-  expect((m.saves[0]!.body["stages"] as StageA[]).map((x) => x.id)).toEqual([id(101), id(102), id(100), id(103), id(104)]);
+  await expect
+    .poll(() => (m.saves[0]?.body["stages"] as StageA[]).map((x) => x.id))
+    .toEqual([id(101), id(102), id(100), id(103), id(104)]);
 });
 
 test("K2018-UI-008 答えを待つ間：「保存する」を押してから答えが来るまで、「保存する」「やめる」と段階・項目の × は押せない形で、もう一度押しても口は 1 回。答えが来ると押せる形に戻る", async ({

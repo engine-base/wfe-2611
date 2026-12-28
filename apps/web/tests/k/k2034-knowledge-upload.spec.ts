@@ -3,6 +3,7 @@
 //   固定の待ちは使わない。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page } from "@playwright/test";
 import { loginAs, signupViaApi } from "../_lib/api";
+import { expectArrived } from "../_lib/arrive";
 import { expectDisabled } from "../_lib/hydrated";
 import {
   EMPTY_DOC,
@@ -114,10 +115,10 @@ test("K2034-UI-001 小窓の入口 → 選ぶ・外す → 押すと閉じ、下
   await pick(page, "手順.txt", "余り.txt");
   await dlg(page).getByRole("button", { name: "「余り.txt」を外す", exact: true }).click();
   await submit(page).click();
-  await expect(page).toHaveURL(new RegExp(`/knowledge/${PAGE}$`));
+  await expectArrived(page, new RegExp(`/knowledge/${PAGE}$`));
   await expect(dlg(page)).toHaveCount(0);
-  expect(s.starts).toEqual([{ shelf: "me", name: "手順.txt", content_type: "text/plain", size: 5 }]);
-  expect(s.puts).toBe(1);
+  await expect.poll(() => s.starts).toEqual([{ shelf: "me", name: "手順.txt", content_type: "text/plain", size: 5 }]);
+  await expect.poll(() => s.puts).toBe(1);
   await expect(card(page).getByRole("heading", { level: 1 })).toHaveText("「手順.txt」をアップロードして作った下書き");
   await expect(card(page)).toContainText("が読んでいます");
   await expectDisabled(finish(page));
@@ -176,7 +177,7 @@ test("K2034-UI-004 選べない物は選んだ時に訳を出す。口が断っ�
   await expect(dlg(page)).toContainText("同時にアップロードできる数");
   await expect(dlg(page).getByRole("button", { name: "「手順.txt」を外す", exact: true })).toBeVisible();
   expect(s.puts).toBe(0);
-  await expect(page).toHaveURL(new RegExp(`/knowledge/${P_INVOICE}$`));
+  await expectArrived(page, new RegExp(`/knowledge/${P_INVOICE}$`));
 });
 
 test("K2034-UI-005 幅 375：小窓も下書きも横にはみ出さない", async ({ page }) => {

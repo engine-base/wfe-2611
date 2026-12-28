@@ -3,6 +3,7 @@
 //   行 ID は 11_tickets/K-2034.md の表と 1 対 1。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page } from "@playwright/test";
 import { signupViaApi } from "../_lib/api";
+import { expectArrived } from "../_lib/arrive";
 import { openAt } from "./f10-kit";
 import { BASE, SEC, mock } from "./k2024-kit";
 
@@ -62,7 +63,7 @@ test("K2034-UI-011 メニューから「退会する」へ行け、同じ枠の�
   await closure(page);
   await openAt(page, owner.token, "/settings/llm");
   await sub(page).getByRole("link", { name: "退会する", exact: true }).click();
-  await expect(page).toHaveURL(/\/settings\/close$/);
+  await expectArrived(page, /\/settings\/close$/);
   await expect(page.getByRole("heading", { level: 1, name: "退会する", exact: true })).toBeVisible();
   await expect(sub(page).locator(".k-me-sub-t")).toHaveText(ROWS);
   await expect(sub(page).getByRole("link", { name: "退会する", exact: true })).toHaveAttribute("aria-current", "page");

@@ -4,8 +4,9 @@
 //   書く操作は、口に届いた体（calls）と、答えで替わった画面の両方を見る。固定の待ちは使わない。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page } from "@playwright/test";
+import { expectArrived } from "../_lib/arrive";
 import { ME, SALES, TASK, mockList, open } from "./list-mock";
-import { AI, COMMITTED, DAY, MSG_012, TODAY } from "./k2017-tasks-mock";
+import { AI, COMMITTED, DAY, MSG_012, NOW, TODAY } from "./k2017-tasks-mock";
 import { btn, day, fail, h1, item, link, note, notes, ok, openRow, plain, queue, queueRow } from "./k2017-tasks-mock";
 import { rowOf, rows, tab, table, taskApi, tid, type Reply, type Row } from "./k2017-tasks-mock";
 
@@ -19,19 +20,48 @@ const DIGEST = {
   conversations: 7,
   decisions: 5,
   items: [
-    { id: tid(501), group: "learned", title: "請求書は税込を先に書く", note: "差し戻し 1 件から", state: "kept", raise_group_id: null },
-    { id: tid(502), group: "raise", title: "着手金は契約時に 3 割", note: "上げ先 営業", state: "kept", raise_group_id: SALES },
-    { id: tid(503), group: "dropped", title: "明日の 10 時に電話する", note: "予定", state: "removed", raise_group_id: null },
+    {
+      id: tid(501),
+      group: "learned",
+      title: "請求書は税込を先に書く",
+      note: "差し戻し 1 件から",
+      state: "kept",
+      raise_group_id: null,
+    },
+    {
+      id: tid(502),
+      group: "raise",
+      title: "着手金は契約時に 3 割",
+      note: "上げ先 営業",
+      state: "kept",
+      raise_group_id: SALES,
+    },
+    {
+      id: tid(503),
+      group: "dropped",
+      title: "明日の 10 時に電話する",
+      note: "予定",
+      state: "removed",
+      raise_group_id: null,
+    },
   ],
 };
 const digestNote = (items: Row[] = DIGEST.items) => note("ready", { ...DIGEST, items }, "2026-12-27T22:48:00.000Z");
+
+// 作り物の期限の字が日が進んで替わらないよう、頁の時計を今日（口の today と同じ日）で止める
+test.beforeEach(async ({ context }) => {
+  await context.clock.setFixedTime(NOW);
+});
 
 test("K2017-UI-009 申し送りと会話のまとめの入口：出来ている申し送りは「高本のAI · 申し送り」と最初の 1 行が畳んで出て、開くと全文とリンク［高本のAIの動きを見る］（/ai）。溜まった会話が在ると「昨日の会話をまとめる」の行が出て、［まとめる］は頼む口に kind digest を 1 回送り /tasks?view=digest へ移る。PC がつながっていない（409・E-TASK-012）は正本の文を知らせて移らない", async ({
   page,
 }) => {
   await mockList(page);
   let askReply: Reply = fail(409, "E-TASK-012");
-  const letter = note("ready", { lead: "まず見積もりを今日中に。", text: "おはようございます。昨日の続きは 2 件です。" });
+  const letter = note("ready", {
+    lead: "まず見積もりを今日中に。",
+    text: "おはようございます。昨日の続きは 2 件です。",
+  });
   const calls = await taskApi(page, {
     day: () => ok(DAY),
     notes: () => ok(notes({ backlog: { days: 2, conversations: 7 }, letter })),
@@ -53,7 +83,7 @@ test("K2017-UI-009 申し送りと会話のまとめの入口：出来ている�
   await expect(page).not.toHaveURL(/view=digest/);
   askReply = ok({ job_id: tid(800), kind: "digest", state: "pending" }, 201);
   await btn(page, "まとめる").click();
-  await expect(page).toHaveURL(/[?&]view=digest/);
+  await expectArrived(page, /[?&]view=digest/);
   await expect.poll(() => calls.ask.length).toBe(2);
   await expect(page.getByText("昨日の会話をまとめ始めました")).toBeVisible();
 });
@@ -67,14 +97,20 @@ test("K2017-UI-010 昨日の会話をまとめた（/tasks?view=digest）：範�
     day: () => ok(DAY),
     notes: () => ok(notes({ digest: digestNote(items) })),
     digest: (id, body) => {
-      items = items.map((i) => (i["id"] === id ? { ...i, ...body, ...(i["group"] === "dropped" && body["state"] === "kept" ? { group: "learned" } : {}) } : i));
+      items = items.map((i) =>
+        i["id"] === id
+          ? { ...i, ...body, ...(i["group"] === "dropped" && body["state"] === "kept" ? { group: "learned" } : {}) }
+          : i,
+      );
       return ok(items.find((i) => i["id"] === id));
     },
   });
   await open(page, "/tasks?view=digest");
   expect(plain(await h1(page).textContent())).toBe("タスク");
   await expect(page.getByRole("heading", { name: "昨日の会話から覚えたこと" })).toBeVisible();
-  await expect(page.getByText("12/27〜12/28 · 会話 7 · 承認・差し戻し 5 · 7:48 にまとめた（あなたの PC で読みました）")).toBeVisible();
+  await expect(
+    page.getByText("12/27〜12/28 · 会話 7 · 承認・差し戻し 5 · 7:48 にまとめた（あなたの PC で読みました）"),
+  ).toBeVisible();
   const learned = page.getByRole("list", { name: "覚えた（あなたの記憶）" });
   const raise = page.getByRole("list", { name: "上のグループに上げる候補（送るまで上がりません）" });
   const dropped = page.getByRole("list", { name: "捨てた（今回だけの話）" });
@@ -84,7 +120,9 @@ test("K2017-UI-010 昨日の会話をまとめた（/tasks?view=digest）：範�
   await dlg.getByLabel("覚えたこと").fill("請求書は税込を先に書く（全社）");
   await dlg.getByRole("button", { name: "直す", exact: true }).click();
   await expect(learned.getByText("請求書は税込を先に書く（全社）")).toBeVisible();
-  await expect.poll(() => calls.digest[0]).toEqual({ id: tid(501), body: { title: "請求書は税込を先に書く（全社）", note: "差し戻し 1 件から" } });
+  await expect
+    .poll(() => calls.digest[0])
+    .toEqual({ id: tid(501), body: { title: "請求書は税込を先に書く（全社）", note: "差し戻し 1 件から" } });
   await dropped.getByRole("button", { name: "拾い直す", exact: true }).click();
   await expect(learned.getByRole("listitem")).toHaveCount(2);
   await expect(dropped).toHaveCount(0);
@@ -92,7 +130,11 @@ test("K2017-UI-010 昨日の会話をまとめた（/tasks?view=digest）：範�
   await raise.getByRole("button", { name: "送る", exact: true }).click();
   await expect(raise).toHaveCount(0);
   await expect.poll(() => calls.digest[2]).toEqual({ id: tid(502), body: { state: "sent" } });
-  await learned.getByRole("listitem").filter({ hasText: "明日の 10 時に電話する" }).getByRole("button", { name: "消す", exact: true }).click();
+  await learned
+    .getByRole("listitem")
+    .filter({ hasText: "明日の 10 時に電話する" })
+    .getByRole("button", { name: "消す", exact: true })
+    .click();
   await expect(learned.getByRole("listitem")).toHaveCount(1);
   await expect.poll(() => calls.digest[3]).toEqual({ id: tid(503), body: { state: "removed" } });
   await expect(link(page, "タスクの一覧へ戻る")).toHaveAttribute("href", "/tasks");
@@ -121,7 +163,8 @@ test("K2017-UI-011 道しるべと 3 つの見え方：道しるべは「一覧�
     day: () => ok(DAY),
     queue: (view) => {
       const counts = { ...COUNTS, orphan: orphan.length };
-      if (view === "pool") return ok(queue("pool", [queueRow(12, { due_on: "2026-12-29", estimate_minutes: 120 })], counts));
+      if (view === "pool")
+        return ok(queue("pool", [queueRow(12, { due_on: "2026-12-29", estimate_minutes: 120 })], counts));
       if (view === "orphan") return ok(queue("orphan", orphan, counts));
       return ok(queue("blocked", blocked, counts));
     },
@@ -131,27 +174,48 @@ test("K2017-UI-011 道しるべと 3 つの見え方：道しるべは「一覧�
     },
   });
   await open(page, "/tasks");
-  await expect(nav(page).getByRole("link")).toHaveText(["一覧", "詰まっている 4", "引き継げる仕事 1", "行き先のないタスク 1"]);
+  await expect(nav(page).getByRole("link")).toHaveText([
+    "一覧",
+    "詰まっている 4",
+    "引き継げる仕事 1",
+    "行き先のないタスク 1",
+  ]);
   await expect(nav(page).getByRole("link", { name: "一覧" })).toHaveAttribute("aria-current", "page");
   await nav(page).getByRole("link", { name: "詰まっている 4" }).click();
-  await expect(page).toHaveURL(/[?&]view=blocked/);
-  await expect(table(page, "詰まっている").locator("thead th")).toContainText(["やること", "担当", "理由", "いつから", "一手"]);
+  await expectArrived(page, /[?&]view=blocked/);
+  await expect(table(page, "詰まっている").locator("thead th")).toContainText([
+    "やること",
+    "担当",
+    "理由",
+    "いつから",
+    "一手",
+  ]);
   await expect(rowOf(page, "詰まっている", "チケット 10").locator(".k-badge")).toHaveText(["保留"]);
   await expect(rowOf(page, "詰まっている", "チケット 10")).toContainText("先方の担当者が異動");
-  await expect(rowOf(page, "詰まっている", "チケット 11").getByRole("link", { name: "承認待ちを開く" })).toHaveAttribute("href", "/approvals");
-  expect(calls.queue).toContain("blocked");
+  await expect(
+    rowOf(page, "詰まっている", "チケット 11").getByRole("link", { name: "承認待ちを開く" }),
+  ).toHaveAttribute("href", "/approvals");
+  await expect.poll(() => calls.queue).toContain("blocked");
 
   await nav(page).getByRole("link", { name: "引き継げる仕事 1" }).click();
   await expect(rows(page, "引き継げる仕事")).toHaveCount(1);
   await rowOf(page, "引き継げる仕事", "チケット 12").getByRole("button", { name: "引き継ぐ", exact: true }).click();
   await expect(page.getByText("引き継ぎを申し出ました")).toBeVisible();
-  await expect.poll(() => calls.wrote).toEqual([
-    { method: "POST", path: `/tickets/${tid(12)}/handovers`, body: { kind: "offer", reason: "引き継げる仕事から申し出ました" } },
-  ]);
+  await expect
+    .poll(() => calls.wrote)
+    .toEqual([
+      {
+        method: "POST",
+        path: `/tickets/${tid(12)}/handovers`,
+        body: { kind: "offer", reason: "引き継げる仕事から申し出ました" },
+      },
+    ]);
 
   await nav(page).getByRole("link", { name: "行き先のないタスク 1" }).click();
   await expect(rowOf(page, "行き先のないタスク", "チケット 13").locator(".k-badge")).toHaveText(["行き先がない"]);
-  await rowOf(page, "行き先のないタスク", "チケット 13").getByRole("button", { name: "目標を選ぶ", exact: true }).click();
+  await rowOf(page, "行き先のないタスク", "チケット 13")
+    .getByRole("button", { name: "目標を選ぶ", exact: true })
+    .click();
   const dlg = dialog(page, "目標を選ぶ");
   await dlg.getByRole("radio", { name: "自主目標にする" }).check();
   await dlg.getByRole("button", { name: "決める", exact: true }).click();
@@ -184,14 +248,25 @@ test("K2017-UI-012 足す小窓：［タスクを足す］で小窓「タスク�
   await dlg.getByRole("button", { name: "足す", exact: true }).click();
   await expect(dlg).toHaveCount(0);
   await expect(page.getByText("タスクを足しました")).toBeVisible();
-  await expect.poll(() => calls.wrote).toEqual([
-    {
-      method: "POST",
-      path: "/tickets",
-      body: { title: "SOICO 概算見積を出す", scope_id: SALES, kind_id: TASK, assignee_member_id: ME, due_on: "2026-12-30", estimate_minutes: 90 },
-    },
-  ]);
-  await expect.poll(() => calls.mark).toEqual([{ id: tid(900), body: { next_move: "先方の工数表を読む", goal_state: "own" } }]);
+  await expect
+    .poll(() => calls.wrote)
+    .toEqual([
+      {
+        method: "POST",
+        path: "/tickets",
+        body: {
+          title: "SOICO 概算見積を出す",
+          scope_id: SALES,
+          kind_id: TASK,
+          assignee_member_id: ME,
+          due_on: "2026-12-30",
+          estimate_minutes: 90,
+        },
+      },
+    ]);
+  await expect
+    .poll(() => calls.mark)
+    .toEqual([{ id: tid(900), body: { next_move: "先方の工数表を読む", goal_state: "own" } }]);
   await expect.poll(() => calls.get.length).toBe(2);
 
   await btn(page, "タスクを足す").click();
@@ -199,7 +274,9 @@ test("K2017-UI-012 足す小窓：［タスクを足す］で小窓「タスク�
   await dlg.getByLabel("期限").fill("2026-12-29");
   await dlg.getByRole("button", { name: `${AI}にやらせる`, exact: true }).click();
   await expect(page.getByText(`${AI}に頼みました`)).toBeVisible();
-  await expect.poll(() => calls.wrote.slice(1).map((w) => `${w.method} ${w.path}`)).toEqual(["POST /tickets", `POST /tickets/${tid(900)}/delegate`]);
+  await expect
+    .poll(() => calls.wrote.slice(1).map((w) => `${w.method} ${w.path}`))
+    .toEqual(["POST /tickets", `POST /tickets/${tid(900)}/delegate`]);
   await expect.poll(() => calls.mark[1]).toEqual({ id: tid(900), body: { goal_state: "none" } });
 });
 
@@ -211,7 +288,13 @@ test("K2017-UI-013 引き継いでもらう小窓：開いた 1 件の［引き�
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ data: [{ id: ME, display_name: "高本", kind_id: "human" }, { id: SATO, display_name: "佐藤", kind_id: "human" }], meta: { limit: 200 } }),
+      body: JSON.stringify({
+        data: [
+          { id: ME, display_name: "高本", kind_id: "human" },
+          { id: SATO, display_name: "佐藤", kind_id: "human" },
+        ],
+        meta: { limit: 200 },
+      }),
     }),
   );
   let reply: Reply | null = null;
@@ -236,13 +319,17 @@ test("K2017-UI-013 引き継いでもらう小窓：開いた 1 件の［引き�
   await expect(dlg).toHaveCount(0);
   await expect(page.getByText("引き継ぎを頼みました")).toBeVisible();
   const sent = { to_member_id: SATO, reason: "押印欄を足して送るところまでお願いします。" };
-  await expect.poll(() => calls.wrote[1]).toEqual({ method: "POST", path: `/tickets/${tid(2)}/handovers`, body: { kind: "pass", ...sent } });
+  await expect
+    .poll(() => calls.wrote[1])
+    .toEqual({ method: "POST", path: `/tickets/${tid(2)}/handovers`, body: { kind: "pass", ...sent } });
   await btn(page, "引き継いでもらう").click();
   await dlg.getByRole("radio", { name: "佐藤" }).check();
   await dlg.getByLabel("ひとこと").fill("押印欄を足して送るところまでお願いします。");
   await dlg.getByRole("button", { name: "担当だけ変える（指示）", exact: true }).click();
   await expect(page.getByText("担当を変えました")).toBeVisible();
-  await expect.poll(() => calls.wrote[2]).toEqual({ method: "POST", path: `/tickets/${tid(2)}/handovers`, body: { kind: "distribute", ...sent } });
+  await expect
+    .poll(() => calls.wrote[2])
+    .toEqual({ method: "POST", path: `/tickets/${tid(2)}/handovers`, body: { kind: "distribute", ...sent } });
 });
 
 test("K2017-UI-014 カンバン・ガント・担当者の見え方・空・設定前：カンバンの列は会社の状態の並び（未着手 … 完了）で、カードは今日の分と候補。ガントは 1440 で出て、375 では「スマホではガントを出しません。リストかカンバンで見てください」。見え方 member は札「配られた分だけ」で道しるべも［タスクを足す］も出さない。チケットが 1 本も無い時は「まだタスクがありません」、はじめの設定が残っていれば「まだはじめの設定が終わっていません」と［はじめの設定へ］", async ({
@@ -300,11 +387,26 @@ test("K2017-UI-015 止まっている：AI に任せた 1 件の最新の実行�
     { items: [item(2, { reason: "picked", delegated_to_clone: true }), item(3, { reason: "picked" })] },
     { ...COMMITTED, estimate_minutes: 40 },
   );
-  let runs: Reply = ok([{ id: tid(950), status: "stopped", reason_kind: "skill_stopped", stopped_reason: "スキルが止まった", created_at: "2026-12-27T23:00:00.000Z" }]);
+  let runs: Reply = ok([
+    {
+      id: tid(950),
+      status: "stopped",
+      reason_kind: "skill_stopped",
+      stopped_reason: "スキルが止まった",
+      created_at: "2026-12-27T23:00:00.000Z",
+    },
+  ]);
   await taskApi(page, {
     day: () => ok(mine),
     runs: () => runs,
-    queue: () => ok(queue("blocked", [queueRow(2, { reason: { kind: "stopped", text: null } })], { blocked: 1, pool: 0, orphan: 0 })),
+    queue: () =>
+      ok(
+        queue("blocked", [queueRow(2, { reason: { kind: "stopped", text: null } })], {
+          blocked: 1,
+          pool: 0,
+          orphan: 0,
+        }),
+      ),
   });
   await open(page, "/tasks");
   await expect(page.getByText("AI は止まっています")).toBeVisible();

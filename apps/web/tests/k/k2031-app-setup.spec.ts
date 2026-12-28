@@ -215,7 +215,7 @@ test("K2031-UI-002 許可待ち：待ちの帯と行。行の「もう一度た�
   await expect(toast(page)).toContainText("iPhone に、通知の許可をもう一度たずねました");
   await expect(toast(page)).toContainText("端末で「許可」を押すと届きます");
   await expect(perm.locator(".k-set-pill")).toHaveText("許可待ち");
-  expect(m.asks.length).toBe(1);
+  await expect.poll(() => m.asks.length).toBe(1);
   expect(m.puts).toEqual([]);
 });
 
@@ -246,7 +246,7 @@ test("K2031-UI-003 許可なし：危ない色の帯と行。「設定の開き�
   await expect(askBtn(body(page))).toHaveCount(0);
   expect(m.asks).toEqual([]);
   expect(m.puts).toEqual([]);
-  expect([m.pcReads, m.appReads]).toEqual(reads);
+  await expect.poll(() => [m.pcReads, m.appReads]).toEqual(reads);
 });
 
 test("K2031-UI-004 網が切れる：「つながっていません」の注意が出て行は残る。「もう一度たずねる」は押せない形で POST 0 回。戻ると注意が消えて押せる", async ({
@@ -322,8 +322,8 @@ test("K2031-UI-006 読めない：listMyAppDevices が 503 → 箱は出ず「�
   await again.click();
   await expect(rows(page, "この端末のアプリ")).toHaveCount(3, WAIT);
   await expect(row(page, "許可の状態", "iPhone の通知").locator(".k-set-pill")).toHaveText("許可あり");
-  expect(m.pcReads).toBe((before[0] ?? 0) + 1);
-  expect(m.appReads).toBe((before[1] ?? 0) + 1);
+  await expect.poll(() => m.pcReads).toBe((before[0] ?? 0) + 1);
+  await expect.poll(() => m.appReads).toBe((before[1] ?? 0) + 1);
   await expect(again).toHaveCount(0);
 });
 
@@ -352,7 +352,7 @@ for (const [name, reply, text, rereads] of ASK_FAILS) {
     if (rereads) {
       await expect.poll(() => m.appReads).toBe(before + 1);
     } else {
-      expect(m.appReads).toBe(before);
+      await expect.poll(() => m.appReads).toBe(before);
       await expect(askBtn(perm)).not.toHaveAttribute("aria-disabled", "true");
       m.ask = null;
       await askBtn(perm).click();
@@ -374,11 +374,11 @@ test("K2031-UI-008 答えを待つ間に行と帯の「もう一度たずねる�
   await expect(askBtn(band(page))).toHaveAttribute("aria-disabled", "true");
   await askBtn(perm).click({ force: true });
   await askBtn(band(page)).click({ force: true });
-  expect(m.asks.length).toBe(1);
+  await expect.poll(() => m.asks.length).toBe(1);
   m.askHold.open();
   await expect(toast(page)).toContainText("iPhone に、通知の許可をもう一度たずねました");
   await expect(askBtn(perm)).not.toHaveAttribute("aria-disabled", "true");
-  expect(m.asks.length).toBe(1);
+  await expect.poll(() => m.asks.length).toBe(1);
   m.askHold = null;
   await askBtn(band(page)).click();
   await expect.poll(() => m.asks.length).toBe(2);
@@ -405,10 +405,12 @@ test("K2031-UI-009 Bridge の窓で開く：開いた時にこの PC の状態�
   });
   await open(page);
   await expect.poll(() => m.puts.length).toBe(1);
-  const first = m.puts[0];
-  expect(first?.install).toMatch(UUID);
-  expect(first?.body).toEqual({ platform: "mac", device_label: MAC, app_version: "1.0.5", permission: "pending" });
-  expect(await page.evaluate(() => window.localStorage.getItem("kaname.app.install"))).toBe(first?.install);
+  await expect.poll(() => m.puts[0]?.install).toMatch(UUID);
+  await expect
+    .poll(() => m.puts[0]?.body)
+    .toEqual({ platform: "mac", device_label: MAC, app_version: "1.0.5", permission: "pending" });
+  const kept = await page.evaluate(() => window.localStorage.getItem("kaname.app.install"));
+  await expect.poll(() => m.puts[0]?.install).toBe(kept);
   const perm = row(page, "許可の状態", "この PC の通知");
   await expect(perm.locator(".k-set-detail")).toHaveText(`${MAC} で「通知を許可」を押すまで届かない`);
   await expect(perm.locator(".k-set-pill")).toHaveText("許可待ち");
@@ -419,14 +421,16 @@ test("K2031-UI-009 Bridge の窓で開く：開いた時にこの PC の状態�
   await askBtn(perm).click();
   await expect.poll(() => m.puts.length).toBe(2);
   expect(await page.evaluate(() => (window as unknown as { __asks: number }).__asks)).toBe(1);
-  expect(m.puts[1]?.install).toBe(first?.install);
-  expect(m.puts[1]?.body).toEqual({
-    platform: "mac",
-    device_label: MAC,
-    app_version: "1.0.5",
-    permission: "granted",
-    asked: true,
-  });
+  await expect.poll(() => m.puts[1]?.install).toBe(kept);
+  await expect
+    .poll(() => m.puts[1]?.body)
+    .toEqual({
+      platform: "mac",
+      device_label: MAC,
+      app_version: "1.0.5",
+      permission: "granted",
+      asked: true,
+    });
   await expect(perm.locator(".k-set-pill")).toHaveText("許可あり");
   await expect(perm.locator(".k-set-detail")).toHaveText(`${MAC} ・ Bridge が PC の通知に出す`);
   await expect(band(page)).toHaveCount(0);
@@ -511,7 +515,7 @@ test("K2031-UI-013 Bridge の窓で、OS の窓で拒否：届ける体の permi
   const perm = row(page, "許可の状態", "この PC の通知");
   await askBtn(perm).click();
   await expect.poll(() => m.puts.length).toBe(2);
-  expect(m.puts[1]?.body["permission"]).toBe("denied");
+  await expect.poll(() => m.puts[1]?.body["permission"]).toBe("denied");
   await expect(perm.locator(".k-set-pill")).toHaveText("許可なし");
   await expect(band(page)).toHaveAttribute("data-tone", "danger");
   await expect(band(page)).toContainText("通知が許可されていません");
@@ -531,5 +535,5 @@ test("K2031-UI-014 Bridge の窓で、開いた時の最初の届けが 503：�
   await expect(rows(page, "この端末のアプリ")).toHaveCount(2);
   await expect(rows(page, "許可の状態")).toHaveCount(1);
   await expect(body(page).getByRole("button", { name: "もう一度読む", exact: true })).toHaveCount(0);
-  expect(m.puts.length).toBe(1);
+  await expect.poll(() => m.puts.length).toBe(1);
 });

@@ -10,7 +10,7 @@ import type { CandidatesBody, TaskChild, TaskDay, TaskDayItem, TaskNotes, TaskSt
 export { atText, boardOf, dayTitle, digestOf, dueText, ganttOf, hmText, laneOf } from "./task-data-more";
 export { mdText, minutesText, navOf, nextDay, queueOf, screenOf, startTomorrow } from "./task-data-more";
 export { BLOCKED_COLS, QUEUE_COLS } from "./task-data-more";
-export type { BoardWho, CandidatesBody, DigestBody, DigestItem, EveningBody, LetterBody } from "./task-data-more";
+export type { BoardWho, CandidatesBody, DigestBody, DigestLine, EveningBody, LetterBody } from "./task-data-more";
 export type { QueueCounts, QueueRow, QueueView, QueueViewKey, TaskChild, TaskDay, TaskDayItem } from "./task-data-more";
 export type { TaskNote, TaskNotes, TaskPlan, TaskQueue, TaskScreen, TaskStage } from "./task-data-more";
 

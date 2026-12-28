@@ -63,7 +63,7 @@ export function useRecord(id: string): RecordApi {
 
   const put = useCallback(
     (next: DetailA): void => {
-      qc.setQueryData<Read<DetailA>>(recordKey(id), { kind: "ok", data: next });
+      qc.setQueryData(recordKey(id), { kind: "ok", data: next } satisfies Read<DetailA>);
       qc.setQueryData<Read<RecordList>>(listKey(next.ledger_id), (old) =>
         old?.kind === "ok"
           ? {
@@ -89,7 +89,7 @@ export function useRecord(id: string): RecordApi {
             return { kind: "stale", text: refusalText(r) };
           }
           if (r.status === 404) {
-            qc.setQueryData<Read<DetailA>>(recordKey(id), { kind: "failed", code: errorCodeOf(r) });
+            qc.setQueryData(recordKey(id), { kind: "failed", code: errorCodeOf(r) } satisfies Read<DetailA>);
             return { kind: "gone" };
           }
           return { kind: "refused", text: refusalText(r) };

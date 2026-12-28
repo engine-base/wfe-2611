@@ -86,7 +86,7 @@ export function useLlmRoutes(): LlmRoutesApi {
         return refused(r);
       }
       if (!isLlmRoutesAnswer(r.data)) return DOWN;
-      qc.setQueryData<LlmRead>(KEY, { kind: "ok", data: r.data });
+      qc.setQueryData(KEY, { kind: "ok", data: r.data } satisfies LlmRead);
       return { ok: true, data: r.data };
     },
     [qc, refetch],

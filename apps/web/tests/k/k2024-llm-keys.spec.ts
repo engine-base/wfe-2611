@@ -45,7 +45,9 @@ test("K2024-UI-012 キーを預ける：行の「OpenAI：預ける」→ 小窓
   await keyAct(page, "OpenAI", "預ける").click();
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page)).toContainText("OpenAI");
-  await expect(dialog(page)).toContainText("貼り付けた瞬間に暗号化して保管され、画面には二度と出ません。提供者に 1 回だけ確かめます。");
+  await expect(dialog(page)).toContainText(
+    "貼り付けた瞬間に暗号化して保管され、画面には二度と出ません。提供者に 1 回だけ確かめます。",
+  );
   await expect(dialog(page)).toContainText("キーは AI にも運営にも渡りません。");
   await expect(keyInput(page)).toHaveValue("");
   await expect(keyInput(page)).toHaveAttribute("type", "password");
@@ -54,7 +56,7 @@ test("K2024-UI-012 キーを預ける：行の「OpenAI：預ける」→ 小窓
   await expect(dialogBtn(page, "確かめて預ける")).toBeEnabled();
   await dialogBtn(page, "確かめて預ける").click();
   await expect.poll(() => api.keyPuts.length).toBe(1);
-  expect(api.keyPuts[0]).toEqual({ provider: "openai", body: { api_key: TYPED_KEY } });
+  await expect.poll(() => api.keyPuts[0]).toEqual({ provider: "openai", body: { api_key: TYPED_KEY } });
   await expect(dialog(page)).toHaveCount(0);
   await expect(toast(page)).toContainText("OpenAI のキーを預けました");
   await expect(keyRow(page, "OpenAI")).toContainText("有効");
@@ -62,7 +64,7 @@ test("K2024-UI-012 キーを預ける：行の「OpenAI：預ける」→ 小窓
   await expect(keyAct(page, "OpenAI", "失効させる")).toBeEnabled();
   // 入れた字は頁のどこにも残らない（開き直した欄も空）
   expect(await page.content()).not.toContain(TYPED_KEY);
-  expect(api.gets).toBe(1);
+  await expect.poll(() => api.gets).toBe(1);
 
   // 箱の頭：有効でない最初の提供者（Anthropic・OpenAI が有効なので Google）
   await keysCard(page).getByRole("button", { name: "キーを預ける", exact: true }).click();
@@ -96,11 +98,13 @@ test("K2024-UI-013 小窓の「やめる」・Esc は口を呼ばずに閉じ、
   await expect.poll(() => api.keyPuts.length).toBe(1);
   await expectDisabled(dialogBtn(page, "確かめて預ける"));
   await expectDisabled(dialogBtn(page, "やめる"));
-  await dialogBtn(page, "確かめて預ける").click({ force: true }).catch(() => undefined);
+  await dialogBtn(page, "確かめて預ける")
+    .click({ force: true })
+    .catch(() => undefined);
   release();
   await expect(toast(page)).toContainText("Google のキーを預けました");
   await expect(dialog(page)).toHaveCount(0);
-  expect(api.keyPuts).toHaveLength(1);
+  await expect.poll(() => api.keyPuts).toHaveLength(1);
 });
 
 test("K2024-UI-014 預ける口が断った：422・E-LLM-007 は知らせ「このキーは、提供者に受け付けられませんでした」、502・E-LLM-008 は「提供者に確かめられませんでした。キーは預かっていません」。小窓は開いたまま・行は未登録のまま・もう一度押せる", async ({
@@ -123,12 +127,12 @@ test("K2024-UI-014 預ける口が断った：422・E-LLM-007 は知らせ「こ
   await expect.poll(() => api.keyPuts.length).toBe(2);
   await expect(toast(page).last()).toContainText("提供者に確かめられませんでした。キーは預かっていません");
   await expect(dialog(page)).toBeVisible();
-  expect(api.keyPuts[1]).toEqual({ provider: "openai", body: { api_key: TYPED_KEY } });
+  await expect.poll(() => api.keyPuts[1]).toEqual({ provider: "openai", body: { api_key: TYPED_KEY } });
 
   await dialogBtn(page, "やめる").click();
   await expect(keyRow(page, "OpenAI")).toContainText("未登録");
   await expect(keyAct(page, "OpenAI", "預ける")).toBeEnabled();
-  expect(api.gets).toBe(1);
+  await expect.poll(() => api.gets).toBe(1);
 });
 
 test("K2024-UI-015 失効させる：行の「Anthropic：失効させる」→ 失効の口 1 回 → 行が未登録・「まだ預けていません」・操作が「預ける」・知らせ。口が 503 なら行は有効のままで正本の文", async ({
@@ -147,14 +151,14 @@ test("K2024-UI-015 失効させる：行の「Anthropic：失効させる」→ 
   api.keyDelete = keyDelete;
   await keyAct(page, "Anthropic", "失効させる").click();
   await expect.poll(() => api.keyDeletes.length).toBe(2);
-  expect(api.keyDeletes).toEqual(["anthropic", "anthropic"]);
+  await expect.poll(() => api.keyDeletes).toEqual(["anthropic", "anthropic"]);
   await expect(toast(page).last()).toContainText("Anthropic のキーを失効させました");
   await expect(keyRow(page, "Anthropic")).toContainText("未登録");
   await expect(keyRow(page, "Anthropic")).toContainText("まだ預けていません");
   await expect(keyAct(page, "Anthropic", "預ける")).toBeEnabled();
   await expect(keyAct(page, "Anthropic", "失効させる")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  expect(api.gets).toBe(1);
+  await expect.poll(() => api.gets).toBe(1);
 });
 
 test("K2024-UI-016 キーが無効の答え：帯と行の札「無効」・最終確認の日時。帯の「新しいキーを預ける」→ Anthropic の小窓 → 預けると帯が消え行が有効。帯の「Bridge に戻す」→ 保存（bridge）→ キーの知らせを片づける、の順に 1 回ずつで帯が消える", async ({
@@ -177,7 +181,7 @@ test("K2024-UI-016 キーが無効の答え：帯と行の札「無効」・最�
   await keyInput(page).fill(TYPED_KEY);
   await dialogBtn(page, "確かめて預ける").click();
   await expect.poll(() => api.keyPuts.length).toBe(1);
-  expect(api.keyPuts[0]!.provider).toBe("anthropic");
+  await expect.poll(() => api.keyPuts[0]?.provider).toBe("anthropic");
   await expect(toast(page)).toContainText("Anthropic のキーを預けました");
   await expect(page.locator(SEC)).not.toContainText(KEY_TITLE);
   await expect(keyRow(page, "Anthropic")).toContainText("有効");
@@ -190,9 +194,9 @@ test("K2024-UI-016 キーが無効の答え：帯と行の札「無効」・最�
   await expect(page.locator(SEC)).toContainText(KEY_TITLE);
   await bandBtn(page, "Bridge に戻す").click();
   await expect.poll(() => api.keyAcks.length).toBe(1);
-  expect(api.puts).toEqual([{ default_route: "bridge", offline_route: "wait" }]);
-  expect(api.keyAcks).toEqual(["anthropic"]);
-  expect(api.order.slice(-2)).toEqual(["put", "key-ack"]);
+  await expect.poll(() => api.puts).toEqual([{ default_route: "bridge", offline_route: "wait" }]);
+  await expect.poll(() => api.keyAcks).toEqual(["anthropic"]);
+  await expect.poll(() => api.order.slice(-2)).toEqual(["put", "key-ack"]);
   await expect(toast(page).last()).toContainText("動かす道を各自の Bridge に戻しました");
   await expect(page.locator(SEC)).not.toContainText(KEY_TITLE);
   await expect(radio(page, "llm-default", "bridge")).toBeChecked();

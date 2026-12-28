@@ -61,8 +61,7 @@ const btn = (scope: Page | Locator, name: string) => scope.getByRole("button", {
 const head = (page: Page) => page.locator(".k-page-head");
 const table = (page: Page, name: string) => page.getByRole("table", { name, exact: true });
 /** 版の表の行（広い幅の表「開示資料の版」の中だけ） */
-const vrow = (page: Page, version: string) =>
-  table(page, VERSIONS).getByRole("row").filter({ hasText: version });
+const vrow = (page: Page, version: string) => table(page, VERSIONS).getByRole("row").filter({ hasText: version });
 const srow = (page: Page, name: string) => table(page, SUBS).getByRole("row").filter({ hasText: name });
 const flowTable = (page: Page) => table(page, "新しい版が全社に届くまで");
 const dialog = (page: Page, title: string) =>
@@ -108,7 +107,9 @@ test.describe("K-2026 読む", () => {
     await expect(srow(page, "Supabase")).toContainText("2026/7/1");
     await expect(srow(page, "Supabase")).toContainText("済");
     await expect(srow(page, "Stripe")).toContainText("12/16 通知");
-    await expect(page.getByText("足す・変えるときは、有効になる 30 日前に全社へお知らせします。", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("足す・変えるときは、有効になる 30 日前に全社へお知らせします。", { exact: true }),
+    ).toBeVisible();
     await expect.poll(() => countDisc(m, GET)).toBe(1);
   });
 
@@ -231,7 +232,7 @@ test.describe("K-2026 出す・戻す", () => {
     await expect(toast(page, "第 8 版を出しました")).toBeVisible();
     await expect(toast(page, "第 8 版を出しました")).toContainText("全社にお知らせを送りました");
     await expect(flowTable(page)).toContainText("第 8 版を出した");
-    expect(countDisc(m, GET)).toBe(1);
+    await expect.poll(() => countDisc(m, GET)).toBe(1);
   });
 
   test("K2026-UI-005 2 回押し：答えを待つ間はボタンが押せない形になり、2 回押しても出す口は 1 回。題の帯のボタンでも同じ確かめの小窓。「やめる」は口を呼ばない", async ({
@@ -268,7 +269,9 @@ test.describe("K-2026 出す・戻す", () => {
     await expect(d).toContainText("出せませんでした。何も変わっていません。もう一度押してください");
     reply = { status: 409, body: conflict("E-DISC-006", { names: ["Cloudflare"] }) };
     await btn(d, GO).click();
-    await expect(d).toContainText("有効になる日が近すぎます。全社に知らせる日から、決まった日数より後の日にしてください");
+    await expect(d).toContainText(
+      "有効になる日が近すぎます。全社に知らせる日から、決まった日数より後の日にしてください",
+    );
     await expect(d).toContainText("Cloudflare");
     await expect(d).toBeVisible();
     let reads = 1;
@@ -306,7 +309,7 @@ test.describe("K-2026 出す・戻す", () => {
     await expect(vrow(page, "第 9 版")).toContainText("下書き");
     await expect(btn(head(page), "新しい版を出す")).toBeEnabled();
     await expect(toast(page, "第 8 版を出しました")).toBeVisible();
-    expect(countDisc(m, GET)).toBe(1);
+    await expect.poll(() => countDisc(m, GET)).toBe(1);
   });
 
   test("K2026-UI-008 戻す断り：503 は小窓を閉じず文・E-DISC-005 と E-DISC-003 と 404 は小窓を閉じ知らせを出して読み直す", async ({
@@ -370,7 +373,7 @@ test.describe("K-2026 サブプロセッサ", () => {
     await expect(vrow(page, "第 8 版")).toContainText("サブプロセッサに Cloudflare を追加");
     await expect(btn(head(page), "新しい版を出す")).toBeEnabled();
     await expect(toast(page, "サブプロセッサを足しました")).toContainText("新しい版を出すと、全社に知らせます");
-    expect(countDisc(m, GET)).toBe(1);
+    await expect.poll(() => countDisc(m, GET)).toBe(1);
   });
 
   test("K2026-UI-010 日と断り：日の欄の min は今日＋運営が決めた日数・欄が 1 つでも空なら押せない・E-DISC-006 と E-DISC-007 と 503 は小窓を閉じず文・403 は閉じて読み直す", async ({
@@ -387,7 +390,9 @@ test.describe("K-2026 サブプロセッサ", () => {
     await expectDisabled(btn(d, ADD));
     await fill(d, VALUES);
     await btn(d, ADD).click();
-    await expect(d).toContainText("有効になる日が近すぎます。全社に知らせる日から、決まった日数より後の日にしてください");
+    await expect(d).toContainText(
+      "有効になる日が近すぎます。全社に知らせる日から、決まった日数より後の日にしてください",
+    );
     reply = { status: 409, body: conflict("E-DISC-007") };
     await btn(d, ADD).click();
     await expect(d).toContainText("同じ名前のサブプロセッサが、もう全社に知らせてあります");
@@ -395,7 +400,7 @@ test.describe("K-2026 サブプロセッサ", () => {
     await btn(d, ADD).click();
     await expect(d).toContainText("足せませんでした。何も変わっていません。もう一度押してください");
     await expect(d).toBeVisible();
-    expect(countDisc(m, GET)).toBe(1);
+    await expect.poll(() => countDisc(m, GET)).toBe(1);
     reply = { status: 403, body: FORBIDDEN_A };
     await btn(d, ADD).click();
     await expect(d).toHaveCount(0);
@@ -409,7 +414,9 @@ test.describe("K-2026 サブプロセッサ", () => {
   }) => {
     let data: unknown = DISC_DAYS_10;
     await open(page, baseURL, (x) => void (x.on.read = () => ok(data)));
-    await expect(page.getByText("足す・変えるときは、有効になる 10 日前に全社へお知らせします。", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("足す・変えるときは、有効になる 10 日前に全社へお知らせします。", { exact: true }),
+    ).toBeVisible();
     await btn(page, "サブプロセッサを足す").click();
     const d = dialog(page, "サブプロセッサを足す");
     await expect(d.getByLabel(/^有効になる日\*?$/)).toHaveAttribute("min", MIN_EFFECTIVE_10);
@@ -499,5 +506,6 @@ test.describe("K-2026 幅と下絵", () => {
   });
 
   // K2026-UI-016 は人が確かめる行（見た目）。機械では決めない（11_tickets/K-2026.md の judge-skip）
-  test.skip("K2026-UI-016 人が確かめる：下絵の足した 5 状態と本物の頁を、決める人が 375 と 1440 で見る", () => undefined);
+  test.skip("K2026-UI-016 人が確かめる：下絵の足した 5 状態と本物の頁を、決める人が 375 と 1440 で見る", () =>
+    undefined);
 });

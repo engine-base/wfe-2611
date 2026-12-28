@@ -25,7 +25,8 @@ const CSV = [
 ].join("\r\n");
 
 const MAX = 500;
-const read = (text: string | Uint8Array, name = "a.csv", max = MAX) => readList(typeof text === "string" ? utf8(text) : text, name, max);
+const read = (text: string | Uint8Array, name = "a.csv", max = MAX) =>
+  readList(typeof text === "string" ? utf8(text) : text, name, max);
 
 describe("K-2019 顧客リストを行と列に分ける（list-draft）", () => {
   it("K2019-UT-001 読む：列の名前 4 つ・8 行・rows は 8 行ぶんの値の並び（1 列目が空の行も行として残る）", () => {
@@ -58,7 +59,9 @@ describe("K-2019 顧客リストを行と列に分ける（list-draft）", () =>
   });
 
   it("K2019-UT-004 行の扱い：全部の値が空（空白だけも）の行は数えない。値の前後の空白（全角も）は落とす。列の数が足りない行は空の字で埋め、多い分は切る", () => {
-    const r = ok(read("会社名,担当,電話\n　あおば製作所　, 青木様 ,03\n,,\n　, ,\nひかり印刷\nやまと不動産,大和様,06,余り"));
+    const r = ok(
+      read("会社名,担当,電話\n　あおば製作所　, 青木様 ,03\n,,\n　, ,\nひかり印刷\nやまと不動産,大和様,06,余り"),
+    );
     expect(r.lines).toBe(3);
     expect(r.rows).toEqual([
       ["あおば製作所", "青木様", "03"],
@@ -85,9 +88,12 @@ describe("K-2019 顧客リストを行と列に分ける（list-draft）", () =>
     expect(read(rows(4), "顧客.csv", 3)).toEqual({ ok: false, reason: "tooMany" });
     expect(LIST_MAX_BYTES).toBe(2 * 1024 * 1024);
     const head = "会社名\nあおば\n";
-    const fit = utf8(head + "x".repeat(LIST_MAX_BYTES - head.length));
+    const fit = utf8(head + "x".repeat(LIST_MAX_BYTES - utf8(head).length)); // 大きさは字の数でなくバイトで数える
     expect(fit.length).toBe(LIST_MAX_BYTES);
     expect(read(fit, "顧客.csv").ok).toBe(true);
-    expect(read(head + "x".repeat(LIST_MAX_BYTES - head.length + 1), "顧客.csv")).toEqual({ ok: false, reason: "tooBig" });
+    expect(read(head + "x".repeat(LIST_MAX_BYTES - utf8(head).length + 1), "顧客.csv")).toEqual({
+      ok: false,
+      reason: "tooBig",
+    });
   });
 });

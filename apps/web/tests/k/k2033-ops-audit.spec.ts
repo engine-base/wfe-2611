@@ -45,7 +45,7 @@ test.describe("K-2033 運営の記録", () => {
     await page.getByRole("tab", { name: "運営の人 2", exact: true }).click();
     await expect(table(page, "運営の人とできること")).toContainText("お金・値段の案");
     await expect(more(page)).toHaveCount(0);
-    expect(m.queries).toHaveLength(1);
+    await expect.poll(() => m.queries).toHaveLength(1);
   });
 
   test("K2033-UI-002 続きが在る時だけ「もっと前を読む」が出て、押すと足される。失敗したら知らせて行は残る", async ({
@@ -65,7 +65,7 @@ test.describe("K-2033 運営の記録", () => {
     await expect(table(page, "運営の記録")).toContainText("第 1 版");
     await expect(table(page, "運営の記録")).toContainText("第 7 版");
     await expect(more(page)).toHaveCount(0);
-    expect(m.queries.at(-1)!.get("cursor")).toBe(AUDIT_MORE.logs_next);
+    await expect.poll(() => m.queries.at(-1)?.get("cursor")).toBe(AUDIT_MORE.logs_next);
   });
 
   test("K2033-UI-003 0 件の字・503 の「もう一度」・403・375 で横にはみ出ない", async ({ page, baseURL }) => {

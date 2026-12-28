@@ -38,6 +38,7 @@ const holderOf = (p: Place): Holder =>
 
 /** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。87 ファイル・105 か所 */
 const PLACES: Readonly<Record<string, Place>> = {
+  "app/(ops)/ops/audit/screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading・K-2033）" },
   "app/(ops)/ops/llm/ops-llm-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "app/(ops)/ops/skills/catalog-screen.tsx": { n: 1, at: "頁の枠 PageBody の中（見出しの下・K-2032）" },
   "app/(work)/ai/skills/skills-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
@@ -369,7 +370,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 87, sites: 105 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 88, sites: 106 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {

@@ -9,7 +9,7 @@ import { CATALOG } from "@kaname/errors/catalog";
 import { notify } from "@/components/k";
 import { settleDecided } from "@/features/F5/approve-complete/settle";
 import { closeMovesOf, findItem, leftOf, startTomorrow } from "@/features/V2/tasks/task-data";
-import type { DigestItem, TaskDay, TaskDayItem, TaskEdit } from "@/features/V2/tasks/task-data";
+import type { DigestLine, TaskDay, TaskDayItem, TaskEdit } from "@/features/V2/tasks/task-data";
 import type { TaskAddValues, TaskHandoverValues } from "@/features/V2/tasks/views";
 import type { CallErr } from "@/lib/api/call";
 import { SCREEN, refusalText, send, type TasksApi } from "./use-tasks";
@@ -504,7 +504,7 @@ const DIGEST_STATE: Readonly<Record<string, readonly [string, string]>> = {
 /** 会話のまとめの行の押す物：直す・消す・戻す・拾い直す・送る・上げ先を変える */
 export function useDigestActs(api: TasksApi) {
   const { busy, run } = useOneAtATime();
-  const [dialog, setDialog] = useState<{ kind: "fix" | "raise"; item: DigestItem } | null>(null);
+  const [dialog, setDialog] = useState<{ kind: "fix" | "raise"; item: DigestLine } | null>(null);
   const [error, setError] = useState<string | undefined>(undefined);
   const save = (id: string, body: Ops["updateTalkDigestItem"]["body"], said: string) =>
     run(async () => {

@@ -116,7 +116,7 @@ export function useTicketRepeat(id: string): TicketRepeatHook {
         if (r.ok) {
           const next: unknown = r.data;
           if (isRepeatApi(next)) {
-            qc.setQueryData<RepeatRead>(repeatKey(id), { kind: "ok", data: next });
+            qc.setQueryData(repeatKey(id), { kind: "ok", data: next } satisfies RepeatRead);
             said?.(next);
           }
         } else {
@@ -141,7 +141,7 @@ export function useTicketRepeat(id: string): TicketRepeatHook {
       const body = toBody(next, base.version);
       if (!body) return;
       if (JSON.stringify(body) === JSON.stringify(toBody(toRule(base), base.version))) return;
-      void send(() => call("setTicketRepeat", { params: { id }, body, screenId: REPEAT_SCREEN }));
+      void send(() => call("setTicketRepeat", { params: { id }, body: body as never, screenId: REPEAT_SCREEN }));
     },
     [id, send],
   );

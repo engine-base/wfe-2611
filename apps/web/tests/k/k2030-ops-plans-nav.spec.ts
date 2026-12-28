@@ -287,7 +287,10 @@ test.describe("K-2030 できること・幅・待つ間・失敗", () => {
     for (const [c, want] of [
       [["plan_propose"], ["ワークスペース", "プラン"]],
       [["plan_decide"], ["ワークスペース", "プラン"]],
-      [["distribute", "plan_decide"], ["ワークスペース", "配るもの", "プラン"]],
+      [
+        ["distribute", "plan_decide"],
+        ["ワークスペース", "配るもの", "プラン"],
+      ],
       [[], ["ワークスペース"]],
     ] as [string[], string[]][]) {
       w.ops.on.shell = caps(c);
@@ -442,7 +445,9 @@ test.describe("K-2030 できること・幅・待つ間・失敗", () => {
     await expect(h1(page)).toHaveCount(1);
     await expect(h1(page)).toHaveText("プラン");
     await expect(here(page)).toHaveText(["プラン"]);
-    expect(w.plans.calls.filter((c) => c.startsWith("GET /api/v1/ops/plans")).length - before).toBeLessThanOrEqual(2);
+    await expect
+      .poll(() => w.plans.calls.filter((c) => c.startsWith("GET /api/v1/ops/plans")).length - before)
+      .toBeLessThanOrEqual(2);
   });
 
   test("K2030-UI-019 書きかけで左のメニューの「配るもの」を押す（Claude から使う頁でスイッチを変えたまま）：共通の確かめ「この頁から移りますか」が出て、［戻って書き続ける］で道は /ops/plans/mcp・今の印は「プラン」のまま。もう一度押して［移る（書いた内容を捨てる）］でひな形に着き、今の印は「配るもの」", async ({

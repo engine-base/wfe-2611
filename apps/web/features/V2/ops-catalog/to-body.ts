@@ -46,7 +46,7 @@ export const hookOfForm = (d: HookDraft): HookContent => ({
 
 /** 外に出さない時間の字が読めるか（「22:00〜7:00」。口が同じ読み方で始まりと終わりにする） */
 export const hoursOk = (text: string): boolean =>
-  /([01]?\d|2[0-3]):[0-5]\d\s*[〜～~-]\s*(?:翌)?([01]?\d|2[0-3]):[0-5]\d/.test(text.normalize("NFKC"));
+  /(?<!\d)([01]?\d|2[0-3]):[0-5]\d\s*[〜～~-]\s*(?:翌)?([01]?\d|2[0-3]):[0-5]\d(?!\d)/.test(text.normalize("NFKC"));
 
 /** 体に入れる元のファイルの大きさの上限（口の体の上限 1 MB に、中身と一緒に収まる大きさ） */
 export const SOURCE_MAX = 600 * 1024;

@@ -16,7 +16,10 @@ const ROUTE = "/company-model";
 const WS = "QA モデル社";
 const WAIT = { timeout: 15_000 };
 type Reply = { status: number; body: unknown };
-const ok = (data: unknown, meta?: unknown): Reply => ({ status: 200, body: meta === undefined ? { data } : { data, meta } });
+const ok = (data: unknown, meta?: unknown): Reply => ({
+  status: 200,
+  body: meta === undefined ? { data } : { data, meta },
+});
 const fail = (status: number, error: string, code: string): Reply => ({ status, body: { error, code } });
 
 const TAKAMOTO = { id: "0193c5a0-0000-7000-8000-000000000a01", name: "高本 聖斗" };
@@ -29,7 +32,13 @@ const SAVED_V2 = {
   version_no: 2,
   saved_at: "2026-12-08T03:00:00.000Z",
 };
-const SAVED_V3 = { ...SAVED_V2, id: u(51), name: `${WS} の定義（第 3 版）`, version_no: 3, saved_at: "2026-12-10T04:00:00.000Z" };
+const SAVED_V3 = {
+  ...SAVED_V2,
+  id: u(51),
+  name: `${WS} の定義（第 3 版）`,
+  version_no: 3,
+  saved_at: "2026-12-10T04:00:00.000Z",
+};
 const MODEL = {
   workspace: { name: WS },
   version: { no: 3, changed_on: "2026-12-10" },
@@ -267,7 +276,7 @@ test("K2020-UI-001 管理者が /company-model を開く：見出し「会社モ
   for (const name of ["全体", "版の履歴 3", "テンプレ 2"]) await expect(tab(page, name)).toBeVisible();
   await expect(tab(page, "全体")).toHaveAttribute("aria-selected", "true");
   await expect.poll(() => [m.n.model, m.n.clone, m.n.skills, m.n.repeats, m.n.save], WAIT).toEqual([1, 1, 1, 1, 0]);
-  expect(m.n.status).toBeGreaterThanOrEqual(1);
+  await expect.poll(() => m.n.status).toBeGreaterThanOrEqual(1);
   expect(m.writes).toEqual([]);
 });
 
@@ -297,12 +306,14 @@ test("K2020-UI-002 タブを替える：版の履歴は表に 3 行・テンプ�
   await expect(page.getByText(/テンプレは勝手には共有されません/)).toBeVisible();
   await tab(page, "全体").click();
   await expect(core(page)).toBeVisible();
-  expect(m.n.model).toBe(1);
+  await expect.poll(() => m.n.model).toBe(1);
   expect(m.n.save).toBe(0);
   expect(m.writes).toEqual([]);
 });
 
-test("K2020-UI-003 目標も台帳の形も無い会社：「まだ会社モデルがありません」が出て、札とタブは出ない", async ({ page }) => {
+test("K2020-UI-003 目標も台帳の形も無い会社：「まだ会社モデルがありません」が出て、札とタブは出ない", async ({
+  page,
+}) => {
   await mock(page, { model: () => ok(NONE) });
   await open(page);
   await expect(page.getByText("まだ会社モデルがありません", { exact: true })).toBeVisible(WAIT);
@@ -312,7 +323,9 @@ test("K2020-UI-003 目標も台帳の形も無い会社：「まだ会社モデ�
   await expect(core(page)).toHaveCount(0);
 });
 
-test("K2020-UI-004 層が無い会社（1 人）：「会社（あなた）」と「あなた」と自分の AI の箱が出て、札 7 枚は出ない", async ({ page }) => {
+test("K2020-UI-004 層が無い会社（1 人）：「会社（あなた）」と「あなた」と自分の AI の箱が出て、札 7 枚は出ない", async ({
+  page,
+}) => {
   await mock(page, { model: () => ok(SOLO) });
   await open(page);
   await expect(page.getByText("会社（あなた）", { exact: true })).toBeVisible(WAIT);
@@ -326,7 +339,9 @@ test("K2020-UI-004 層が無い会社（1 人）：「会社（あなた）」�
   await expectCards(page, false);
 });
 
-test("K2020-UI-005 AI が止まっている：帯「AI は止まっています」が出て、自分の AI の箱は出ない。定義の箱と札は出る", async ({ page }) => {
+test("K2020-UI-005 AI が止まっている：帯「AI は止まっています」が出て、自分の AI の箱は出ない。定義の箱と札は出る", async ({
+  page,
+}) => {
   await mock(page, { status: () => ok(status("down")) });
   await open(page);
   await expect(core(page)).toBeVisible(WAIT);
@@ -348,7 +363,9 @@ test("K2020-UI-006 口が 403：正本 E-PAGE-002 の文「この画面を見る
   await expectCards(page, false);
 });
 
-test("K2020-UI-007 口が 503 E-PAGE-003：正本の文「Kaname の調子が悪くなっています」が出て、作った数を出さない", async ({ page }) => {
+test("K2020-UI-007 口が 503 E-PAGE-003：正本の文「Kaname の調子が悪くなっています」が出て、作った数を出さない", async ({
+  page,
+}) => {
   await mock(page, { model: () => fail(503, "unavailable", "E-PAGE-003") });
   await open(page);
   const box = page.locator('[data-state="error"][data-code="E-PAGE-003"]');
@@ -370,7 +387,7 @@ test("K2020-UI-008 口の答えを待つ間：定義の箱も札も出さず、�
   release();
   await expect(core(page)).toBeVisible(WAIT);
   await expectCards(page, true);
-  expect(m.n.model).toBe(1);
+  await expect.poll(() => m.n.model).toBe(1);
 });
 
 test("K2020-UI-009 脇の口が落ちても頁は出る：自分の AI の口が 500 なら箱の名前は「あなたのAI」・稼働状況の口が 500 なら帯は出ない", async ({
@@ -421,7 +438,9 @@ test("K2020-UI-011 行き先：目標の画面の道がまだ無い間は目標�
   await expectArrived(page, /\/members$/, WAIT);
 });
 
-test("K2020-UI-012 「保存する」を押す：保存する口が 1 回・知らせが出て、読み直した表に保存した行が増える", async ({ page }) => {
+test("K2020-UI-012 「保存する」を押す：保存する口が 1 回・知らせが出て、読み直した表に保存した行が増える", async ({
+  page,
+}) => {
   const m = await mock(page);
   await open(page);
   await openTemplates(page);
@@ -436,8 +455,8 @@ test("K2020-UI-012 「保存する」を押す：保存する口が 1 回・知�
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText(`${WS} の定義（第 3 版）`);
   await expect(rows.last()).toContainText("自社のいまの定義");
-  expect(m.n.skills).toBe(1);
-  expect(m.n.repeats).toBe(1);
+  await expect.poll(() => m.n.skills).toBe(1);
+  await expect.poll(() => m.n.repeats).toBe(1);
   expect(m.writes).toEqual([]);
 });
 
@@ -445,7 +464,9 @@ for (const c of [
   { name: "503 E-PAGE-003", reply: fail(503, "unavailable", "E-PAGE-003"), text: "Kaname の調子が悪くなっています" },
   { name: "403", reply: fail(403, "forbidden", "FORBIDDEN"), text: "この画面を見る権限がありません" },
 ]) {
-  test(`K2020-UI-013 「保存する」が ${c.name}：知らせに正本の文・表は 2 行のまま・読み直さない・また押せる`, async ({ page }) => {
+  test(`K2020-UI-013 「保存する」が ${c.name}：知らせに正本の文・表は 2 行のまま・読み直さない・また押せる`, async ({
+    page,
+  }) => {
     const m = await mock(page, { save: () => c.reply });
     await open(page);
     await openTemplates(page);
@@ -455,7 +476,7 @@ for (const c of [
     await expect(savedToast(page)).toHaveCount(0);
     await expect(templates(page).locator("tbody tr")).toHaveCount(2);
     await expect(tab(page, "テンプレ 2")).toBeVisible();
-    expect(m.n.model).toBe(1);
+    await expect.poll(() => m.n.model).toBe(1);
     await expect(saveButton(page)).toBeEnabled();
   });
 }
@@ -472,12 +493,22 @@ test("K2020-UI-014 2 回押し：答えを待つ間はボタンが押せず、�
   release();
   await expect(savedToast(page)).toHaveCount(1, WAIT);
   await expect(saveButton(page)).toBeEnabled(WAIT);
-  expect(m.n.save).toBe(1);
+  await expect.poll(() => m.n.save).toBe(1);
 });
 
 for (const c of [
-  { key: "skills" as const, name: "スキルの口が 403", reply: fail(403, "forbidden", "FORBIDDEN"), still: "発注ナビの案件を探す" },
-  { key: "repeats" as const, name: "くり返すチケットの口が 500", reply: fail(500, "server_error", "INTERNAL"), still: "メールを送る" },
+  {
+    key: "skills" as const,
+    name: "スキルの口が 403",
+    reply: fail(403, "forbidden", "FORBIDDEN"),
+    still: "発注ナビの案件を探す",
+  },
+  {
+    key: "repeats" as const,
+    name: "くり返すチケットの口が 500",
+    reply: fail(500, "server_error", "INTERNAL"),
+    still: "メールを送る",
+  },
 ]) {
   test(`K2020-UI-015 ${c.name}：その札だけ「読めませんでした」・ほかの札は値が出る`, async ({ page }) => {
     await mock(page, { [c.key]: () => c.reply });

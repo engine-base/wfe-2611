@@ -3,6 +3,7 @@
 //   道：?date=（日・形が違えば無い物）・?open=（開いている 1 件）・?view=（blocked・pool・orphan・digest）・?from=today（前の「今日」から来た）・?add=1（足す小窓）。
 //   日を替える・1 件を開くは道を書き換えるだけ（頁ごと読み直さない）。選び・行き先は日ごとに作り直す（key＝日）。
 //   どの形で出すかは screenOf（見られない・設定前・空・配られた分だけ・全部）。読む口は use-tasks.ts・書く口は use-task-acts.ts
+import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState, type ReactNode } from "react";
 import { LoadingBody, PageBody, PageHeader, notify } from "@/components/k";
@@ -442,8 +443,8 @@ function Body() {
   const view = params.get("view");
   const open = params.get("open");
   const api = useTasks({ date, view, open });
-  const go = useCallback((href: string) => router.replace(href, { scroll: false }), [router]);
-  const push = useCallback((href: string) => router.push(href), [router]);
+  const go = useCallback((href: string) => router.replace(href as Route, { scroll: false }), [router]);
+  const push = useCallback((href: string) => router.push(href as Route), [router]);
 
   const read = api.day;
   if (!read || read.kind === "wait") return LOADING;
