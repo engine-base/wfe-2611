@@ -1,0 +1,59 @@
+/* はじめの設定の 2 か所の下見の枠（K-2052）。本物の頁の段の帯と見出し・右の列の並びだけを写す */
+.mock-talk-wizard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-s-md);
+  height: var(--k-c-room-page-height);
+  padding: var(--k-s-md);
+}
+.mock-talk-wizard ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-xs) var(--k-s-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--k-text-body-sm);
+  color: var(--k-on-surface-variant);
+}
+.mock-talk-wizard ol [aria-current] {
+  color: var(--k-primary);
+  font-weight: var(--k-fw-label-md);
+}
+.mock-talk-cols {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--k-s-2xl) * 3);
+  gap: var(--k-s-lg);
+}
+.mock-talk-cols > div {
+  min-width: 0;
+  min-height: 0;
+}
+.mock-talk-box {
+  overflow: hidden;
+  border: var(--k-c-chat-composer-border);
+  border-radius: var(--k-r-card);
+  background: var(--k-surface);
+}
+.mock-talk-old {
+  overflow-y: auto;
+}
+@media (max-width: 1023px) {
+  .mock-talk-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mock-talk-cols > aside {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .mock-talk-wizard {
+    padding: var(--k-s-sm);
+  }
+  .mock-talk-wizard ol {
+    display: none;
+  }
+}
