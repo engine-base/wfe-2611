@@ -27,7 +27,12 @@ CATALOG_MD = ROOT / "03_architecture" / "catalog.md"
 ER = ROOT / "03_architecture" / "ER図.md"
 MIGRATION_0074 = ROOT / "packages" / "db" / "migrations" / "0074_clients.sql"
 FROZEN_NOW = ("clients", "client_contacts", "client_groups", "acceptances")
-FROZEN_TOTAL = 72  # 今まで 60 ＋ この葉の 4 つ ＋ 段10 が凍結した 10（checks・imports・kind_sections・knowledge_links・learning_candidates・memories・policies・skill_test_runs・skill_versions・skills・K-722 ほか）－ 本体の関数が使うので凍結から外した 2（plan_versions・distribution_versions・PM の決め 2026-11-28）
+# v1.0.7 の口が使い始めて凍結から外した表（D-200.5・D-200.7・D-200.8・D-200.11・D-200.13・D-200.14 ほか）。凍結に戻すときはここから消す
+THAWED_V107 = (
+    "daily_plans", "disclosure_versions", "goal_allocations", "goal_versions", "goals", "ledger_definitions", "ledger_fields", "ledger_records",
+    "ledger_stages", "ledger_views", "llm_routes", "memories", "memory_proposals", "push_devices", "subprocessors", "units", "usage_meters",
+)
+FROZEN_TOTAL = 72 - len(THAWED_V107)  # 今まで 60 ＋ この葉の 4 つ ＋ 段10 が凍結した 10（checks・imports・kind_sections・knowledge_links・learning_candidates・memories・policies・skill_test_runs・skill_versions・skills・K-722 ほか）－ 本体の関数が使うので凍結から外した 2（plan_versions・distribution_versions・PM の決め 2026-11-28）
 
 
 def tables() -> dict[str, dict]:
@@ -115,6 +120,7 @@ class ClientsFreeze(unittest.TestCase):
         """数が合う：目録の frozen の数＝64＝catalog.json の frozen の数。区分は 3 つの外に出ない"""
         t = tables()
         self.assertEqual(sum(1 for v in t.values() if v["class"] == "frozen"), FROZEN_TOTAL)
+        self.assertEqual([n for n in THAWED_V107 if t[n]["class"] == "frozen"], [])
         self.assertTrue(all(v["class"] in G.CLASSES and v.get("why") for v in t.values()))
 
 
