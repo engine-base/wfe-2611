@@ -1,0 +1,676 @@
+/* AI と会話する欄（K-2052）。値は正本のトークン（--k-*・会話の部品は --k-c-chat-*）だけを読む。
+   形：頭 → 会話（ここだけ流れる）→ 知らせ・書く欄。高さは置いた所の高さいっぱい。
+   狭い形は窓の幅でなく、置いた所の幅で決まる（ai-talk.tsx が data-narrow を付ける）。
+   --t-hit＝押す所の高さ 44px・--t-row＝読む行の幅の上限 */
+.k-aitalk {
+  --t-hit: calc(var(--k-s-xl) - var(--k-s-xs));
+  --t-row: calc(var(--k-s-2xl) * 8);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  color: var(--k-on-surface);
+  font-size: var(--k-text-body);
+  line-height: var(--k-lh-body);
+}
+.k-aitalk-head {
+  flex: none;
+  padding: var(--k-s-sm) var(--k-s-md);
+  border-bottom: var(--k-c-chat-composer-border);
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+  color: var(--k-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+/* ---- 会話の流れ ---- */
+.k-aitalk-flow {
+  /* 中の読み上げ用の字（位置は absolute）を箱の外へ逃がさない */
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.k-aitalk .k-aitalk-flow:focus-visible {
+  outline-offset: calc(var(--k-s-xs) / -2);
+}
+.k-aitalk-inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--t-row);
+  margin: 0 auto;
+  padding: var(--k-s-md);
+}
+.k-aitalk-flow[data-empty] {
+  display: grid;
+  align-items: center;
+}
+.k-aitalk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-s-md);
+}
+/* 長い会話：画面の外の行は描かない（場所だけ取っておく） */
+.k-aitalk-rows > li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--k-s-2xl);
+}
+.k-aitalk-rows > li:nth-last-child(-n + 4) {
+  content-visibility: visible;
+}
+.k-aitalk-rows > li[data-kind="me"] {
+  align-items: flex-end;
+  gap: var(--k-s-xs);
+}
+.k-aitalk-rows > li[data-kind="ai"] {
+  gap: var(--k-s-xs);
+}
+.k-aitalk-bubble {
+  max-width: calc(100% - var(--k-s-xl));
+  padding: var(--k-c-chat-bubble-me-pad);
+  border-radius: var(--k-c-chat-bubble-me-radius);
+  background: var(--k-c-chat-bubble-me-bg);
+  color: var(--k-c-chat-bubble-me-fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.k-aitalk-bubble[data-failed] {
+  outline: var(--k-c-band-danger-border);
+}
+.k-aitalk-reply {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* 書式（見出し・表・コード）は返事の書式の決まり（components/ai/chat.css の .msg.c .bub）をそのまま使い、箱だけを外す */
+.k-aitalk .k-aitalk-reply .msg {
+  display: block;
+}
+.k-aitalk .k-aitalk-reply .bub {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--k-text-body);
+  line-height: var(--k-lh-body);
+}
+.k-aitalk[data-look="line"] .k-aitalk-bubble {
+  border-radius: var(--k-r-xl);
+  background: var(--k-primary-container);
+  color: var(--k-on-primary-container);
+}
+.k-aitalk[data-look="round"] .k-aitalk-bubble {
+  border-radius: var(--k-r-xl);
+  border-start-end-radius: var(--k-r-sm);
+  background: var(--k-primary-soft);
+}
+.k-aitalk-day,
+.k-aitalk-note,
+.k-aitalk-did,
+.k-aitalk-cut,
+.k-aitalk-above,
+.k-aitalk-failed,
+.k-aitalk-work,
+.k-aitalk-sent {
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+  color: var(--k-on-surface-variant);
+}
+.k-aitalk-day,
+.k-aitalk-note {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.k-aitalk-did,
+.k-aitalk-work > p {
+  display: flex;
+  align-items: center;
+  gap: var(--k-s-sm);
+}
+.k-aitalk-cut {
+  padding-inline-start: var(--k-s-sm);
+  border-inline-start: var(--k-c-f4d-quote-border);
+  border-inline-start-color: var(--k-st-warning);
+}
+.k-aitalk-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--k-s-sm);
+  color: var(--k-st-danger);
+}
+.k-aitalk-sent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--k-s-xs);
+}
+.k-aitalk-sent li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+  max-width: 100%;
+  padding: var(--k-s-xs) var(--k-s-sm);
+  border: var(--k-c-chat-composer-border);
+  border-radius: var(--k-r-md);
+  overflow-wrap: anywhere;
+}
+.k-aitalk-sent img,
+.k-aitalk-file img {
+  flex: none;
+  width: var(--k-s-lg);
+  height: var(--k-s-lg);
+  border-radius: var(--k-r-sm);
+  object-fit: cover;
+}
+
+/* 行の操作：かざした時・焦点が来た時・いちばん新しい返事・指の端末では見せる */
+.k-aitalk-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-s-xs);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.k-aitalk-rows > li:is(:hover, :focus-within) .k-aitalk-acts,
+.k-aitalk-acts[data-last] {
+  opacity: 1;
+}
+.k-aitalk-acts time {
+  font-size: var(--k-text-label-md);
+  color: var(--k-on-surface-variant);
+}
+.k-aitalk-act {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+  min-height: calc(var(--k-s-lg) + var(--k-s-xs));
+  padding: 0 var(--k-s-sm);
+  border: 0;
+  border-radius: var(--k-r-sm);
+  background: transparent;
+  color: var(--k-on-surface-variant);
+  font: inherit;
+  font-size: var(--k-text-body-sm);
+  cursor: pointer;
+}
+.k-aitalk-act:hover {
+  background: var(--k-surface-variant);
+  color: var(--k-on-surface);
+}
+
+/* 書いている途中の印 */
+.k-aitalk-dots {
+  display: inline-flex;
+  gap: calc(var(--k-s-xs) * 0.75);
+}
+.k-aitalk-dots i {
+  width: calc(var(--k-s-xs) * 1.5);
+  height: calc(var(--k-s-xs) * 1.5);
+  border-radius: var(--k-r-full);
+  background: var(--k-secondary);
+  animation: k-aitalk-dot 1.2s ease-in-out infinite;
+}
+.k-aitalk-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.k-aitalk-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes k-aitalk-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(calc(var(--k-s-xs) * -0.5));
+  }
+}
+.k-aitalk-work time {
+  font-variant-numeric: tabular-nums;
+}
+.k-aitalk-work ol {
+  display: grid;
+  gap: var(--k-s-xs);
+  margin-top: var(--k-s-sm);
+  padding-inline-start: var(--k-s-lg);
+}
+.k-aitalk-work li {
+  display: flex;
+  align-items: center;
+  gap: var(--k-s-sm);
+}
+.k-aitalk-work li[data-state="now"] {
+  color: var(--k-on-surface);
+  font-weight: var(--k-fw-label-md);
+}
+.k-aitalk-work li[data-state="done"] svg {
+  color: var(--k-st-success);
+}
+.k-aitalk-work li[data-state="now"] svg {
+  animation: k-spin 1.2s linear infinite;
+}
+
+/* 許可の問い・書き直し */
+.k-aitalk-ask {
+  display: grid;
+  gap: var(--k-s-sm);
+  max-width: 100%;
+  padding: var(--k-s-md);
+  border: var(--k-c-band-wait-border);
+  border-radius: var(--k-r-card);
+  background: var(--k-st-warning-soft);
+}
+.k-aitalk-ask p {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-s-sm);
+}
+.k-aitalk-ask svg {
+  flex: none;
+  margin-top: var(--k-s-xs);
+}
+.k-aitalk-ask pre {
+  margin: 0;
+  max-height: calc(var(--k-s-2xl) * 2);
+  overflow: auto;
+  padding: var(--k-s-sm);
+  border-radius: var(--k-r-sm);
+  background: var(--k-card);
+  font-size: var(--k-text-body-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.k-aitalk-ask > div,
+.k-aitalk-edit > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-sm);
+}
+.k-aitalk-edit {
+  display: grid;
+  gap: var(--k-s-sm);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--k-s-sm);
+  border-radius: var(--k-r-card);
+  background: var(--k-surface-variant);
+}
+.k-aitalk-edit > div {
+  justify-content: flex-end;
+}
+
+/* 始める前・読めない・見られない */
+.k-aitalk-start-box {
+  display: grid;
+  justify-items: center;
+  gap: var(--k-s-sm);
+  padding: var(--k-s-lg) 0;
+  text-align: center;
+}
+.k-aitalk-start-box h2 {
+  font-size: var(--k-text-h3);
+  line-height: var(--k-lh-h3);
+  font-weight: var(--k-fw-h3);
+  text-wrap: balance;
+}
+.k-aitalk[data-look="round"]:not([data-narrow]) .k-aitalk-start-box h2 {
+  font-size: var(--k-text-h1);
+  line-height: var(--k-lh-h1);
+}
+.k-aitalk-start-box p {
+  color: var(--k-on-surface-variant);
+}
+.k-aitalk-start-box ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--k-s-sm);
+}
+
+/* ---- 下：知らせ・書く欄 ---- */
+.k-aitalk-foot {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-s-sm);
+  width: 100%;
+  max-width: var(--t-row);
+  margin: 0 auto;
+  padding: 0 var(--k-s-md) var(--k-s-md);
+}
+.k-aitalk[data-narrow] :is(.k-aitalk-foot, .k-aitalk-inner) {
+  padding-inline: var(--k-s-sm);
+}
+.k-aitalk-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--k-s-sm);
+}
+.k-aitalk-readonly {
+  padding: var(--k-s-sm) var(--k-s-md);
+  border-radius: var(--k-r-card);
+  background: var(--k-surface-variant);
+  color: var(--k-on-surface-variant);
+  text-align: center;
+}
+.k-aitalk-down {
+  position: absolute;
+  inset-block-end: calc(100% + var(--k-s-sm));
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+  min-height: var(--t-hit);
+  padding: 0 var(--k-s-md);
+  border: var(--k-c-chat-composer-border);
+  border-radius: var(--k-r-full);
+  background: var(--k-card);
+  color: var(--k-on-surface);
+  font: inherit;
+  font-size: var(--k-text-body-sm);
+  white-space: nowrap;
+  box-shadow: var(--k-c-list-columns-shadow);
+  cursor: pointer;
+}
+.k-aitalk-down[data-fresh] {
+  border-color: var(--k-primary);
+  background: var(--k-primary);
+  color: var(--k-on-primary);
+}
+.k-aitalk-box {
+  position: relative;
+  min-width: 0;
+  border: var(--k-c-chat-composer-border);
+  border-radius: var(--k-c-chat-composer-radius);
+  background: var(--k-c-chat-composer-bg);
+}
+.k-aitalk-box:focus-within {
+  border-color: var(--k-line-strong);
+}
+.k-aitalk-box[data-off] {
+  background: var(--k-surface-variant);
+}
+.k-aitalk-box[data-drag] {
+  border-color: var(--k-primary);
+  background: var(--k-primary-soft);
+}
+.k-aitalk :is(.k-aitalk-write, .k-aitalk-edit) textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--t-hit);
+  max-height: calc(var(--k-s-2xl) * 2);
+  padding: var(--k-s-sm);
+  border: 0;
+  resize: none;
+  field-sizing: content;
+  background: transparent;
+  color: var(--k-on-surface);
+  font: inherit;
+  /* 16px より小さいと、スマホで焦点を置いた時に画面が勝手に大きくなる */
+  font-size: var(--k-c-chat-composer-text);
+  line-height: var(--k-c-chat-composer-lh);
+  overflow-y: auto;
+}
+.k-aitalk-write {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-s-xs);
+  padding: var(--k-s-xs) var(--k-s-sm) var(--k-s-sm);
+}
+/* card：字が上の段・道具と送るが下の段 */
+.k-aitalk-write textarea {
+  flex: 1 0 100%;
+}
+.k-aitalk-start,
+.k-aitalk-end {
+  display: flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+  min-width: 0;
+}
+.k-aitalk-end {
+  margin-inline-start: auto;
+}
+/* line・round：＋・字・送る を 1 行に */
+.k-aitalk:is([data-look="line"], [data-look="round"]) .k-aitalk-write {
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  padding: var(--k-s-xs) var(--k-s-sm);
+}
+.k-aitalk:is([data-look="line"], [data-look="round"]) .k-aitalk-write textarea {
+  flex: 1 1 0;
+  order: 1;
+}
+.k-aitalk:is([data-look="line"], [data-look="round"]) .k-aitalk-end {
+  order: 2;
+}
+.k-aitalk:is([data-look="line"], [data-look="round"]) .k-aitalk-box {
+  border-radius: calc(var(--k-r-xl) + var(--k-s-sm));
+}
+.k-aitalk[data-look="round"] .k-aitalk-box {
+  border-color: transparent;
+  background: var(--k-surface-variant);
+}
+.k-aitalk[data-look="round"] .k-aitalk-box[data-drag] {
+  border-color: var(--k-primary);
+}
+.k-aitalk-tool,
+.k-aitalk-send,
+.k-aitalk-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--t-hit);
+  height: var(--t-hit);
+  padding: 0;
+  border: 0;
+  border-radius: var(--k-r-full);
+  background: transparent;
+  color: var(--k-on-surface-variant);
+  cursor: pointer;
+}
+.k-aitalk-icon {
+  width: calc(var(--k-s-lg) + var(--k-s-xs));
+  height: calc(var(--k-s-lg) + var(--k-s-xs));
+}
+.k-aitalk :is(.k-aitalk-tool, .k-aitalk-icon, .k-aitalk-pick):hover {
+  background: var(--k-surface-variant);
+  color: var(--k-on-surface);
+}
+.k-aitalk-tool[aria-pressed="true"] {
+  background: var(--k-st-danger-container);
+  color: var(--k-st-on-danger-container);
+}
+.k-aitalk-send {
+  background: var(--k-primary);
+  color: var(--k-on-primary);
+}
+.k-aitalk-send:hover:not([aria-disabled="true"], :disabled) {
+  background: var(--k-primary-hover);
+}
+.k-aitalk-send:is([aria-disabled="true"], :disabled) {
+  background: var(--k-surface-variant);
+  color: var(--k-on-surface-variant);
+}
+.k-aitalk[data-look="round"] .k-aitalk-send[aria-disabled="true"] {
+  background: transparent;
+}
+.k-aitalk-send svg[width="14"] {
+  fill: currentColor;
+}
+.k-aitalk-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+  min-height: var(--t-hit);
+  max-width: calc(var(--k-s-2xl) * 2);
+  padding: 0 var(--k-s-sm);
+  border: 0;
+  border-radius: var(--k-r-full);
+  background: transparent;
+  color: var(--k-on-surface-variant);
+  font: inherit;
+  font-size: var(--k-text-body-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.k-aitalk-left {
+  font-size: var(--k-text-label-md);
+  color: var(--k-on-surface-variant);
+  white-space: nowrap;
+}
+.k-aitalk-why {
+  padding: 0 var(--k-s-md) var(--k-s-sm);
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+  color: var(--k-st-danger);
+}
+.k-aitalk-hear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-s-sm);
+  padding: var(--k-s-sm) var(--k-s-md) 0;
+  font-size: var(--k-text-body-sm);
+}
+
+/* 付けた資料・見ている物 */
+.k-aitalk-with {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-s-xs);
+  padding: var(--k-s-sm) var(--k-s-sm) 0;
+}
+.k-aitalk-with ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-xs);
+}
+.k-aitalk-with .k-aitalk-why {
+  padding: 0 var(--k-s-xs);
+}
+.k-aitalk-seeing,
+.k-aitalk-file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-inline-start: var(--k-s-sm);
+  border-radius: var(--k-r-md);
+  background: var(--k-c-chat-chip-bg);
+  color: var(--k-c-chat-chip-fg);
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+}
+.k-aitalk-seeing {
+  justify-self: start;
+}
+.k-aitalk-seeing > span,
+.k-aitalk-file b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-aitalk-file {
+  border: var(--k-c-chat-composer-border);
+}
+.k-aitalk-file > span {
+  display: grid;
+  min-width: 0;
+  padding: var(--k-s-xs) 0;
+}
+.k-aitalk-file b {
+  font-weight: var(--k-fw-label-md);
+}
+.k-aitalk-file[data-state="error"] {
+  border-color: var(--k-st-danger-line);
+}
+.k-aitalk-file[data-state="error"] small {
+  color: var(--k-st-danger);
+}
+.k-aitalk[data-look="round"] :is(.k-aitalk-seeing, .k-aitalk-file) {
+  background: var(--k-card);
+}
+
+/* 選ぶ箱（書く欄のすぐ上） */
+.k-aitalk-pop.k-select-popup {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(100% + var(--k-s-xs));
+  z-index: 2;
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: calc(var(--k-s-2xl) * 3);
+}
+.k-aitalk-option.k-select-item {
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--t-hit);
+  padding: var(--k-s-xs) var(--k-s-sm);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.k-aitalk-option:is(:hover, :focus-visible, [data-highlighted]) {
+  background: var(--k-select);
+}
+.k-aitalk-option > span {
+  display: grid;
+}
+.k-aitalk-option b {
+  font-weight: var(--k-fw-label-md);
+}
+.k-aitalk-option small {
+  font-size: var(--k-text-body-sm);
+  color: var(--k-on-surface-variant);
+}
+
+/* 指の端末：かざせないので操作を出し、押す所を広げる */
+@media (hover: none), (pointer: coarse) {
+  .k-aitalk-acts {
+    opacity: 1;
+  }
+  .k-aitalk-act {
+    min-height: var(--t-hit);
+  }
+  .k-aitalk-icon {
+    width: var(--t-hit);
+    height: var(--t-hit);
+  }
+  .k-aitalk .k-btn {
+    min-height: var(--t-hit);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-aitalk-dots i,
+  .k-aitalk-work li svg {
+    animation: none !important;
+  }
+  .k-aitalk-acts {
+    transition: none;
+  }
+}

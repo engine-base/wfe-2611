@@ -1,0 +1,61 @@
+/* AI と会話する欄（components/k/talk・K-2052）を、話す・スレッド・チケットの右・作る画面の右に置く時の場所取り。
+   欄は会話だけが中で流れ、書く欄は下に残る。だから置く所は、欄に決まった高さを渡す（値はトークンだけ） */
+.k-room-chat > .k-aitalk,
+.k-room-cc > .k-aitalk,
+.k-detail-panel > .k-aitalk {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+.k-room-cc:has(> .k-aitalk) {
+  padding: 0;
+  overflow: hidden;
+}
+.k-room-cc:has(> .k-aitalk) > .k-room-chat-bar {
+  padding: var(--k-s-sm) var(--k-s-md);
+  border-bottom: var(--k-c-chat-composer-border);
+}
+@media (min-width: 768px) {
+  /* 左の欄が長くても、会話は画面の中に残る */
+  .k-room-cc:has(> .k-aitalk) {
+    position: sticky;
+    top: var(--k-s-md);
+    height: calc(var(--k-c-room-page-height) - var(--k-c-shell-bar-height) - var(--k-s-xl));
+    min-height: 0;
+    box-sizing: border-box;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* 詳細の右の欄が本文の下に積まれる幅：高さを渡す箱が無いので、欄が自分で持つ */
+  .k-detail-panel > .k-aitalk {
+    flex: none;
+    height: calc(var(--k-c-room-page-height) - var(--k-c-shell-bar-height) - var(--k-s-2xl));
+  }
+}
+@media (max-width: 767px) {
+  /* 頁は流さず、上の帯と下のタブの間を欄が使い切る */
+  .k-page:has(.k-room-chat > .k-aitalk),
+  .k-detail[data-mtab="ai"]:has(.k-aitalk),
+  .k-create-page:has(.k-room-ct[data-mview="chat"] > .k-room-cc > .k-aitalk) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: calc(var(--k-c-room-page-height) - var(--k-c-shell-bar-height) - var(--k-c-shell-tabs-height));
+    min-height: 0;
+    padding-block: 0;
+  }
+  .k-room-body:has(.k-aitalk),
+  .k-room-talk:has(.k-aitalk),
+  .k-room-chat:has(> .k-aitalk),
+  .k-room-ct:has(> .k-room-cc > .k-aitalk),
+  .k-room-cc:has(> .k-aitalk),
+  .k-detail-panel:has(> .k-aitalk) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .k-create-page:has(.k-aitalk) .k-create-head {
+    display: none;
+  }
+}

@@ -35,7 +35,7 @@ import { mentionCandidates } from "./mention-pick";
  *  id は Claude Code の --model にそのまま渡す。本人のサブスクで使えないものを選ぶと、そこで止まって理由が出る */
 /** 大きすぎて断られた資料は、置き直しても同じなので「もう一度送る」を出さない（E-LIM-002） */
 const TOO_BIG = /大きすぎ/;
-const MODELS: readonly { id: string; label: string }[] = [
+export const MODELS: readonly { id: string; label: string }[] = [
   { id: "claude-opus-5-5", label: "Opus 5.5" },
   { id: "claude-fable-5-1", label: "Fable 5.1" },
   { id: "claude-sonnet-5-5", label: "Sonnet 5.5" },
@@ -52,7 +52,7 @@ export function modelName(id: string | null | undefined): string {
   return m[2] ? `${fam} ${m[2]}${m[3] ? `.${m[3]}` : ""}` : fam;
 }
 /** 考える強さ（Claude Code の --effort の段）。ボタンには短い名前（中・高）を出す */
-const EFFORTS: readonly { id: Effort | null; label: string; short: string }[] = [
+export const EFFORTS: readonly { id: Effort | null; label: string; short: string }[] = [
   { id: null, label: "PC の設定のまま", short: "既定" },
   { id: "low", label: "低", short: "低" },
   { id: "medium", label: "中", short: "中" },

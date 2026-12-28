@@ -178,13 +178,13 @@ export function QCard({
 }
 
 /** 「いつも許可」の対象の言い方（Bash はそのコマンド、ファイル系はそのファイル） */
-const alwaysLabel = (tool: string | null) =>
+export const alwaysLabel = (tool: string | null) =>
   /^bash$/i.test(tool ?? "")
     ? "このコマンド"
     : /^(read|write|edit|multiedit|notebookedit)$/i.test(tool ?? "")
       ? "このファイル"
       : "この道具";
-function detailOf(input: unknown): string {
+export function detailOf(input: unknown): string {
   if (input === null || input === undefined) return "";
   const i = input as Record<string, unknown>;
   if (typeof i["command"] === "string") return i["command"];
