@@ -8,6 +8,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
 import { notify } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
+import { ONCE } from "@/features/F4/create-ticket/ticket-shell";
 import { roomName } from "@/features/F5/room/room-words";
 import { useCloneMe } from "@/features/F5/room/use-clone";
 import {
@@ -22,14 +23,6 @@ import { call } from "@/lib/api/call";
 import { isBuilt } from "@/lib/built-routes";
 
 export const SCREEN = "company-model";
-const ONCE = {
-  retry: false,
-  staleTime: Infinity,
-  gcTime: 0,
-  refetchOnWindowFocus: false,
-  refetchOnReconnect: false,
-} as const;
-
 type ModelRead = { kind: "ok"; data: CompanyModelData } | { kind: "wait" } | { kind: "error"; code: string };
 type Skills = { rows: readonly SkillRow[]; count: number } | null;
 
@@ -113,10 +106,10 @@ export type CompanyModelState =
   | { state: "failed"; code: string };
 
 export function useCompanyModel(): CompanyModelState {
-  const model = useQuery({ queryKey: ["k2020", "model"], queryFn: readModel, ...ONCE });
-  const stopped = useQuery({ queryKey: ["k2020", "status"], queryFn: readStopped, ...ONCE });
-  const skills = useQuery({ queryKey: ["k2020", "skills"], queryFn: readSkills, ...ONCE });
-  const repeats = useQuery({ queryKey: ["k2020", "repeats"], queryFn: readRepeats, ...ONCE });
+  const model = useQuery({ queryKey: ["k2020", "model"], queryFn: readModel, ...ONCE, gcTime: 0 });
+  const stopped = useQuery({ queryKey: ["k2020", "status"], queryFn: readStopped, ...ONCE, gcTime: 0 });
+  const skills = useQuery({ queryKey: ["k2020", "skills"], queryFn: readSkills, ...ONCE, gcTime: 0 });
+  const repeats = useQuery({ queryKey: ["k2020", "repeats"], queryFn: readRepeats, ...ONCE, gcTime: 0 });
   const me = useCloneMe();
   const [saving, setSaving] = useState(false);
   const locked = useRef(false);

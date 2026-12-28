@@ -10,18 +10,8 @@ export function forbidden(): HookReply {
 
 /** 読めない・書けない（503・E-PAGE-003） */
 export function unavailable(): HookReply {
-  const j = kanameError("E-PAGE-003").toJSON();
-  return {
-    status: 503,
-    body: {
-      error: "unavailable",
-      code: j.code,
-      message: j.message,
-      action: j.action,
-      undo: j.undo,
-      support_code: j.support_code,
-    },
-  };
+  const { code, message, action, undo, support_code } = kanameError("E-PAGE-003").toJSON();
+  return { status: 503, body: { error: "unavailable", code, message, action, undo, support_code } };
 }
 
 /** ログに出すのは SQLSTATE だけ（名前・題を出さない） */
