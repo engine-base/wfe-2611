@@ -147,13 +147,6 @@ function ListPage({ theme, openRow = false }: { theme: Theme; openRow?: boolean 
                   <span
                     className="k-list-tool k-list-tree-hide-phone"
                     aria-disabled="true"
-                    title="まとめて操作（準備中）"
-                  >
-                    まとめて操作
-                  </span>
-                  <span
-                    className="k-list-tool k-list-tree-hide-phone"
-                    aria-disabled="true"
                     title="CSV で取り込む（準備中）"
                   >
                     CSV で取り込む

@@ -23,13 +23,15 @@ import { MILESTONE_KEY, REPEAT_KEY, cleanBand, keepKnown, keepMilestone, listOf,
 import { CF_KEY, formatCf, keepKnownCf, parseCf, type CfValue, type CustomFieldDef } from "./custom-fields";
 import {
   FilterBar,
+  FilterChips,
   STAGE_ALL,
   STAGE_NOT_DONE,
+  type FilterChip,
   type FilterChoices,
   type FilterPriority,
   type FilterValue,
 } from "./filter-bar";
-import { conditionsOf } from "@/features/F7/saved/summary";
+import { conditionsOf, groupConditionsOf } from "@/features/F7/saved/summary";
 import { useBandFold } from "./use-band-fold";
 import { useRepeatMarks } from "../repeat/use-repeat-marks";
 import type { ListExtra } from "./use-ticket-list";
@@ -148,6 +150,7 @@ export interface MilestoneBand {
 }
 
 const NOOP = () => undefined;
+const NO_CHIPS: readonly FilterChip[] = [];
 
 const mmdd = (ymd: string): string => `${ymd.slice(5, 7)}/${ymd.slice(8, 10)}`;
 
@@ -312,17 +315,16 @@ function BandBody({
     const nextCustom = next.custom ?? {};
     if (!sameCustom(nextCustom, custom.value)) return set(withParams(extra, { [CF_KEY]: formatCf(nextCustom) }));
   };
-  const chips = folded
-    ? conditionsOf({
-        extra,
-        people,
-        kinds,
-        stages: choices.stages,
-        priorities: prio.master,
-        milestones: ms.choices.milestones,
-        customFields: custom.fields,
-      }).map((c) => ({ id: c.id, text: c.text, onRemove: () => set(c.drop(extra)) }))
-    : [];
+  // 閉じた帯は効いている条件の全部、開いた帯は「まとまり」だけ（ほかは欄に出ている・K-2055）
+  const chips = (folded ? conditionsOf : groupConditionsOf)({
+    extra,
+    people,
+    kinds,
+    stages: choices.stages,
+    priorities: prio.master,
+    milestones: ms.choices.milestones,
+    customFields: custom.fields,
+  }).map((c) => ({ id: c.id, text: c.text, onRemove: () => set(c.drop(extra)) }));
   return (
     <>
       <FilterBar
@@ -331,10 +333,19 @@ function BandBody({
         choices={choices}
         onChange={onChange}
         {...(head ? { head } : {})}
-        groups={groups}
+        groups={
+          <>
+            {groups}
+            {!folded && chips.length > 0 ? (
+              <div className="k-list-search-chips">
+                <FilterChips label="条件のまとまり" chips={chips} />
+              </div>
+            ) : null}
+          </>
+        }
         folded={folded}
         onFold={setFolded}
-        chips={chips}
+        chips={folded ? chips : NO_CHIPS}
       />
       {below ? <div hidden={folded}>{below}</div> : null}
     </>

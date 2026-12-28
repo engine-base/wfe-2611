@@ -119,6 +119,27 @@ export interface FilterChip {
   onRemove: () => void;
 }
 
+/** 効いている条件の札の並び（閉じた帯の全部・開いた帯の「まとまり」K-2055） */
+export function FilterChips({ label, chips }: { label: string; chips: readonly FilterChip[] }) {
+  return (
+    <span className="k-filter-chips" role="group" aria-label={label}>
+      {chips.map((c) => (
+        <button
+          key={c.id}
+          type="button"
+          className="k-filter-chip"
+          aria-label={`${c.text} を外す`}
+          title={c.text}
+          onClick={c.onRemove}
+        >
+          <span className="k-filter-chip-text">{c.text}</span>
+          <X aria-hidden="true" />
+        </button>
+      ))}
+    </span>
+  );
+}
+
 /** 初めの状態 7 つ（未着手・作業中・保留・確認中・承認待ち・実行中・完了）の字の数 */
 const WAIT_CHARS = [3, 3, 2, 3, 4, 3, 2] as const;
 /** 全角の空白（1 字の幅が札の字と同じ） */
@@ -270,20 +291,7 @@ export function FilterBar({
     return (
       <section className="k-list-search k-filter-bar" aria-label="検索条件" data-where={where} data-folded="">
         {word}
-        <span className="k-filter-chips" role="group" aria-label="効いている条件">
-          {chips.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className="k-filter-chip"
-              aria-label={`${c.text} を外す`}
-              onClick={c.onRemove}
-            >
-              <span className="k-filter-chip-text">{c.text}</span>
-              <X aria-hidden="true" />
-            </button>
-          ))}
-        </span>
+        <FilterChips label="効いている条件" chips={chips} />
         {fold}
       </section>
     );

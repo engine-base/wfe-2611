@@ -169,7 +169,7 @@ test("K478-UI-020 条件の誤り：期限を「範囲」にして始めが終�
   await expect.poll(() => m.listCalls.length).toBe(calls);
 });
 
-test("K478-UI-021 条件を組むの押せない物：「まとまり」を足す・「ことばで探す」の「条件にする」は押せない形（口が AND だけ）。項目に押せない「分類」は出ない（K-1958）。押しても口を呼ばず、条件の行は増えない", async ({
+test("K478-UI-021 条件を組むの押せない物：「ことばで探す」の「条件にする」だけが押せない形（「＋ まとまり」は押せる・K-2055）。項目に押せない「分類」は出ない（K-1958）。押しても口を呼ばず、条件の行は増えない", async ({
   page,
 }) => {
   await mockMine(page);
@@ -177,12 +177,7 @@ test("K478-UI-021 条件を組むの押せない物：「まとまり」を足�
   await open(page, "/tickets?view=all");
   await expect(rowsOf(page)).toHaveCount(3);
   await box(page).getByRole("button", { name: "詳しく", exact: true }).click();
-  await expectInert(
-    page,
-    builder(page).getByRole("button", { name: "＋ まとまり", exact: true }),
-    "＋ まとまり",
-    writes,
-  );
+  await expect(builder(page).getByRole("button", { name: "＋ まとまり", exact: true })).toBeEnabled();
   await expectInert(page, builder(page).getByRole("button", { name: "条件にする", exact: true }), "条件にする", writes);
   await builder(page).getByRole("button", { name: "＋ 条件", exact: true }).click();
   const row = builder(page).getByRole("list", { name: "条件", exact: true }).getByRole("listitem").first();
