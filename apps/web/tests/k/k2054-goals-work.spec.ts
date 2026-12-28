@@ -56,8 +56,8 @@ test("K2054-UI-002 候補を採る：読んだ版で 1 回だけ送り、状態�
   release();
   await expect(toast(page)).toContainText("仮説を採りました。チケットを 1 件作りました", WAIT);
   await expect(button(page, "効いたかを残す")).toBeVisible();
-  expect(m.sent.status).toEqual([{ version: 1, action: "adopt" }]);
-  expect(m.sent.board).toHaveLength(1);
+  await expect.poll(() => m.sent.status).toEqual([{ version: 1, action: "adopt" }]);
+  await expect.poll(() => m.sent.board).toHaveLength(1);
 });
 
 test("K2054-UI-003 効いたかを残す：結果を選ばないと送らない。選ぶと測った数といっしょに送り、小窓が閉じる", async ({
@@ -74,7 +74,9 @@ test("K2054-UI-003 効いたかを残す：結果を選ばないと送らない�
   await dlg.getByLabel(/^測った数/).fill("１８");
   await dlg.getByRole("button", { name: "残す", exact: true }).click();
   await expect(dlg).toHaveCount(0, WAIT);
-  expect(m.sent.result).toEqual([expect.objectContaining({ version: 2, verdict: "worked", value: 18 })]);
+  await expect
+    .poll(() => m.sent.result)
+    .toEqual([expect.objectContaining({ version: 2, verdict: "worked", value: 18 })]);
 });
 
 test("K2054-UI-004 ほかの人が先に変えていた（409）：訳を知らせて読み直す。前の状態のまま残さない", async ({ page }) => {
@@ -85,7 +87,7 @@ test("K2054-UI-004 ほかの人が先に変えていた（409）：訳を知ら�
   await button(page, "採る").click();
   await expect(toast(page)).toContainText("ほかの人が先に変えました", WAIT);
   await expect(button(page, "効いたかを残す")).toBeVisible(WAIT);
-  expect(m.sent.board).toHaveLength(2);
+  await expect.poll(() => m.sent.board).toHaveLength(2);
 });
 
 test("K2054-UI-005 見るだけの仮説：押す物を出さず、訳を 1 行出す", async ({ page }) => {
@@ -158,15 +160,17 @@ test("K2054-UI-009 ふりかえり：未達の差と数が出て、見せる相�
   await dlg.getByRole("checkbox", { name: /^月次を担当者に見せる/ }).check({ force: true });
   await dlg.getByRole("button", { name: "保存する", exact: true }).click();
   await expect(dlg).toHaveCount(0, WAIT);
-  expect(m.sent.shares).toEqual([
-    {
-      version: 3,
-      items: [
-        { key: "monthly", manager: true, member: true, viewer: false },
-        { key: "carry", manager: true, member: false, viewer: false },
-      ],
-    },
-  ]);
+  await expect
+    .poll(() => m.sent.shares)
+    .toEqual([
+      {
+        version: 3,
+        items: [
+          { key: "monthly", manager: true, member: true, viewer: false },
+          { key: "carry", manager: true, member: false, viewer: false },
+        ],
+      },
+    ]);
 });
 
 for (const width of [320, 375, 430, 1440]) {

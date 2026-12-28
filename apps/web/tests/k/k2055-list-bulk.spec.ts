@@ -93,7 +93,7 @@ test("K2055-UI-001 期限：2 件を選んで日と理由を入れると口は 1
   await expect(page.getByText("2 件の期限を 12/01 に変えました", { exact: true })).toBeVisible();
   await expect(d).toBeHidden();
   await expect(bar(page)).toHaveCount(0);
-  expect(sent).toEqual([{ ticket_ids: [idOf(1), idOf(3)], due_on: DUE, reason: "先方の都合" }]);
+  await expect.poll(() => sent).toEqual([{ ticket_ids: [idOf(1), idOf(3)], due_on: DUE, reason: "先方の都合" }]);
   await expect.poll(() => m.listCalls.length).toBeGreaterThan(before);
 });
 
@@ -114,7 +114,7 @@ test("K2055-UI-002 一部だけ通らない：通った物と通らなかった�
     /EG-102 チケット 2\s*完了したチケットは変えられません/,
   ]);
   await expect(r.getByRole("list", { name: "変えた", exact: true }).getByRole("listitem")).toHaveCount(2);
-  expect(sent[0]).toMatchObject({ due_on: null, reason: "未定になった" });
+  await expect.poll(() => sent[0]).toMatchObject({ due_on: null, reason: "未定になった" });
   await r.locator(".k-dialog-actions").getByRole("button", { name: "閉じる", exact: true }).click();
   await expect(bar(page).getByText("1 件を選んでいます", { exact: true })).toBeVisible();
   await expect(pick(page, 2)).toBeChecked();
@@ -137,7 +137,7 @@ test("K2055-UI-003 担当者：人と理由が要る。引き継ぎの頼みに�
   await d.getByLabel(/^理由/).fill("担当替え");
   await btn(page, "1 件を変える").click();
   await expect(dlg(page, "引き継ぎを頼みました")).toContainText("相手が受けるまで担当者は替わりません");
-  expect(sent).toEqual([{ ticket_ids: [idOf(1)], assignee_member_id: SATO, reason: "担当替え" }]);
+  await expect.poll(() => sent).toEqual([{ ticket_ids: [idOf(1)], assignee_member_id: SATO, reason: "担当替え" }]);
 });
 
 test("K2055-UI-004 親：探して選ぶと parent_ticket_id だけを送る（理由は無い）。「親を外す」は null を送る", async ({
@@ -159,10 +159,12 @@ test("K2055-UI-004 親：探して選ぶと parent_ticket_id だけを送る（�
   await act(page, "親チケットを変える").click();
   await btn(page, "親を外す").click();
   await expect(page.getByText("1 件の親チケットを外しました", { exact: true })).toBeVisible();
-  expect(sent).toEqual([
-    { ticket_ids: [idOf(1)], parent_ticket_id: idOf(9) },
-    { ticket_ids: [idOf(2)], parent_ticket_id: null },
-  ]);
+  await expect
+    .poll(() => sent)
+    .toEqual([
+      { ticket_ids: [idOf(1)], parent_ticket_id: idOf(9) },
+      { ticket_ids: [idOf(2)], parent_ticket_id: null },
+    ]);
 });
 
 for (const path of [ALL, SCOPED])
@@ -196,7 +198,7 @@ test("K2055-UI-006 口が全部を断ったとき：小窓は開いたまま訳�
   await expect(d.getByLabel(/^理由/)).toHaveValue("先方の都合");
   await btn(page, "1 件を変える").click();
   await expect(d).toBeHidden();
-  expect(sent).toHaveLength(2);
+  await expect.poll(() => sent).toHaveLength(2);
 });
 
 test("K2055-UI-007 「すべて選ぶ」は今出ている行だけ。検索条件を替えると選びは空から。「選ぶのをやめる」で帯が消える", async ({
@@ -221,7 +223,7 @@ test("K2055-UI-007 「すべて選ぶ」は今出ている行だけ。検索条�
   await act(page, "親チケットを変える").click();
   await btn(page, "親を外す").click();
   await expect(page.getByText("25 件の親チケットを外しました", { exact: true })).toBeVisible();
-  expect(sent.map((b) => b.ticket_ids.length)).toEqual([20, 5]);
+  await expect.poll(() => sent.map((b) => b.ticket_ids.length)).toEqual([20, 5]);
 });
 
 test("K2055-UI-008 まとまり：「＋ まとまり」で足し、2 つの条件を「どれか 1 つに当てはまる」で当てると、URL と口の groups に入り、札が出る。誤りのある行があれば当てない。札を押すと外れる", async ({
@@ -240,7 +242,7 @@ test("K2055-UI-008 まとまり：「＋ まとまり」で足し、2 つの条�
   const calls = m.listCalls.length;
   await b.getByRole("button", { name: "この条件で見る", exact: true }).click();
   await expect(rows.nth(0).getByText("値を選んでください", { exact: true })).toBeVisible();
-  expect(m.listCalls.length).toBe(calls);
+  await expect.poll(() => m.listCalls.length).toBe(calls);
   await kPick(page, rows.nth(0).getByRole("combobox", { name: "値", exact: true }), "佐藤");
   await b.getByRole("button", { name: "＋ このまとまりに条件", exact: true }).click();
   await kPick(page, rows.nth(1).getByRole("combobox", { name: "項目", exact: true }), "期限");
@@ -274,7 +276,7 @@ test("K2055-UI-009 まとまりつきの URL：一覧・カレンダー・ガン
     await open(page, `/tickets?view=${view}&groups=${encodeURIComponent(groups)}`);
     await expect(page.getByRole("button", { name: "担当者：高本 または 状態：完了でない を外す" }), view).toBeVisible();
     await expect.poll(() => m.listCalls.length, view).toBeGreaterThan(0);
-    expect(new Set(m.listCalls.map((q) => q.get("groups"))), view).toEqual(new Set([groups]));
+    await expect.poll(() => new Set(m.listCalls.map((q) => q.get("groups"))), view).toEqual(new Set([groups]));
   }
   await open(page, `${ALL}&groups=${encodeURIComponent(groups)}`);
   await box(page).getByRole("button", { name: "詳しく", exact: true }).click();
@@ -284,7 +286,7 @@ test("K2055-UI-009 まとまりつきの URL：一覧・カレンダー・ガン
   m.listCalls.length = 0;
   await open(page, `${ALL}&groups=any,bad`);
   await expect(rowsOf(page)).toHaveCount(3);
-  expect(m.listCalls.every((q) => !q.has("groups"))).toBe(true);
+  await expect.poll(() => m.listCalls.every((q) => !q.has("groups"))).toBe(true);
   await expect.poll(() => new URL(page.url()).searchParams.has("groups")).toBe(false);
 });
 

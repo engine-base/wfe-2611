@@ -70,7 +70,7 @@ test("K2057-UI-002 星だけ：「星をつけた会話」を押すと starred=t
   await tool(page, "星をつけた会話").click();
   await expect(tool(page, "星をつけた会話")).toHaveAttribute("aria-pressed", "true");
   await expect(items(page).locator("b")).toHaveText([T1, "応募文の書き出しを柔らかく"]);
-  expect(t.listQueries.at(-1)).toMatchObject({ starred: "true" });
+  await expect.poll(() => t.listQueries.at(-1)).toMatchObject({ starred: "true" });
   await starOf(page, T1).click();
   await expect(items(page)).toHaveCount(1);
   await starOf(page, "応募文の書き出しを柔らかく").click();
@@ -118,7 +118,7 @@ test("K2057-UI-004 探す：欄に続けて打つと、打ち終わった言葉�
   await expect(items(page).nth(0).locator("b mark")).toHaveText("更新案");
   await expect(items(page).nth(0).locator(".k-room-conv-hit")).toHaveCount(0);
   await expect(items(page).nth(1).locator(".k-room-conv-hit mark")).toHaveText("更新案");
-  expect(finds(t)).toEqual(["更新案"]);
+  await expect.poll(() => finds(t)).toEqual(["更新案"]);
   await items(page).nth(0).click();
   await expect.poll(() => t.reads.at(-1)).toBe(C2);
   await tool(page, "会話を探す").click();
@@ -170,7 +170,7 @@ test("K2057-UI-006 続き：答えに cursor が在る時だけ「続きを見�
   await tool(page, "続きを見る").click();
   await expect(items(page)).toHaveCount(3);
   await expect(tool(page, "続きを見る")).toHaveCount(0);
-  expect(t.listQueries.at(-1)).toMatchObject({ starred: "true", cursor: "next-1" });
+  await expect.poll(() => t.listQueries.at(-1)).toMatchObject({ starred: "true", cursor: "next-1" });
 });
 
 test("K2057-UI-007 スレッドの画面（/ai/thread）でも星と探すが押せて、口には kinds=clone,ticket を付けたまま聞く", async ({

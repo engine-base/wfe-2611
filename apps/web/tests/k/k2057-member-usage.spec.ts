@@ -5,13 +5,13 @@ import { signupViaApi } from "../_lib/api";
 import { ID, WS_NAME, mockApi, openAt, overflowX } from "./f10-kit";
 
 const PATH = `/members/${ID.suzuki}`;
-const inMin = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
+const inMin = (min: number, now: number) => new Date(now + min * 60_000).toISOString();
 const clone = (usage?: Record<string, unknown>) => ({
   clone: { pc: "ok", pc_days_away: null, device: "MacBook Air", ...(usage ? { usage } : {}) },
 });
-const usage = () => ({
-  five_hour: { percent: 64, resets_at: inMin(90), observed_at: inMin(-3) },
-  week: { percent: 41, resets_at: inMin(60 * 24 * 3), observed_at: inMin(-3) },
+const usage = (now = Date.now()) => ({
+  five_hour: { percent: 64, resets_at: inMin(90, now), observed_at: inMin(-3, now) },
+  week: { percent: 41, resets_at: inMin(60 * 24 * 3, now), observed_at: inMin(-3, now) },
 });
 const card = (p: Page) => p.getByRole("region", { name: "分身", exact: true });
 const more = (p: Page) => card(p).getByRole("button", { name: "詳しく", exact: true });

@@ -53,9 +53,9 @@ test("K2053-UI-020 配る：変えた相手の数だけが確かめの後に 1 �
   expect(m.sent).toEqual([]);
   await button(confirm(page), "配る").click();
   await expect(page.getByText("配りました", { exact: true })).toBeVisible();
-  expect(m.sent).toEqual([
-    { op: `PUT /goals/${ROOT}/allocation`, body: { alloc_version: 3, rows: [{ key: K_DEV, value: 40 }] } },
-  ]);
+  await expect
+    .poll(() => m.sent)
+    .toEqual([{ op: `PUT /goals/${ROOT}/allocation`, body: { alloc_version: 3, rows: [{ key: K_DEV, value: 40 }] } }]);
   await expect(page.getByRole("table", { name: "配る先" })).toContainText("合意待ち");
   await tab(page, "未配分 1").click();
   await expect(page.getByText("開発 › 受注 40 件")).toBeVisible();
@@ -89,7 +89,9 @@ test("K2053-UI-021 配れない時：数でない字・変えた数なしは送�
   await expect(confirm(page)).toContainText("営業 は数が空なので、配っていた目標を終えます");
   await button(confirm(page), "配る").click();
   await expect(toast(page, "ほかの人が先に変えました")).toBeVisible();
-  expect(m.sent.map((s) => s.body)).toEqual([{ alloc_version: 3, rows: [{ key: K_SALES, value: null }] }]);
+  await expect
+    .poll(() => m.sent.map((s) => s.body))
+    .toEqual([{ alloc_version: 3, rows: [{ key: K_SALES, value: null }] }]);
   await expect.poll(() => m.read.filter((r) => r === PATHS.allocation).length).toBe(2);
   await expect(page.getByText("配りました", { exact: true })).toHaveCount(0);
 });
@@ -121,22 +123,24 @@ test("K2053-UI-022 決まりの小窓：見せる範囲・配り方・つなぎ�
   await choose(page, conv, "つなぎ方", "足さない（つなぐだけ）");
   await button(conv, "足す").click();
   await expect(conv).toHaveCount(0);
-  expect(m.sent).toEqual([
-    {
-      op: "PUT /goal-rules",
-      body: { key: K_SALES, version: 1, show_to: "managers", down: "members", side: "hide" },
-    },
-    { op: "PUT /goal-rules", body: { key: "group", version: 0, hand_mode: "agree" } },
-    { op: `PATCH /goals/${ROOT}`, body: { version: 2, hand_mode: "direct" } },
-    { op: `PATCH /goals/${OWN}`, body: { version: 1, parent_id: ROOT, rollup_kind: "none", note: "" } },
-  ]);
+  await expect
+    .poll(() => m.sent)
+    .toEqual([
+      {
+        op: "PUT /goal-rules",
+        body: { key: K_SALES, version: 1, show_to: "managers", down: "members", side: "hide" },
+      },
+      { op: "PUT /goal-rules", body: { key: "group", version: 0, hand_mode: "agree" } },
+      { op: `PATCH /goals/${ROOT}`, body: { version: 2, hand_mode: "direct" } },
+      { op: `PATCH /goals/${OWN}`, body: { version: 1, parent_id: ROOT, rollup_kind: "none", note: "" } },
+    ]);
   m.answer = () => refuse(409, "E-GOAL-008");
   await button(page, "単位を作る").click();
   const unit = dialog(page, "単位を作る");
   await unit.locator('input[name="unit-name"]').fill("件");
   await button(unit, "作る").click();
   await expect(unit.getByRole("alert")).toHaveText("同じ単位がもうあります。今ある単位を選んでください");
-  expect(m.sent.at(-1)).toEqual({ op: "POST /goal-units", body: { label: "件", decimals: 0 } });
+  await expect.poll(() => m.sent.at(-1)).toEqual({ op: "POST /goal-units", body: { label: "件", decimals: 0 } });
 });
 
 test("K2053-UI-023 直せない人：配分も改訂も見るだけで、欄と押す物が無い", async ({ page }) => {
@@ -180,7 +184,7 @@ test("K2053-UI-024 改訂する：数を書き替えるとその数の逆算の�
   const plan = page.getByRole("table", { name: "逆算の案" });
   await expect(plan).toContainText("営業 › 受注 60 件 → 120 件");
   await expectDisabled(button(page, "この案で配る"));
-  expect(m.read).toContain(`/goals/${ROOT}/revision?target=120`);
+  await expect.poll(() => m.read).toContain(`/goals/${ROOT}/revision?target=120`);
   expect(m.sent).toEqual([]);
   await box(page, "なぜ変えるか（版に残る）").fill("受注が増えた");
   m.answer = () => {
@@ -196,9 +200,11 @@ test("K2053-UI-024 改訂する：数を書き替えるとその数の逆算の�
   };
   await button(page, "改訂する").click();
   await expect(toast(page, "第 3 版として残しました")).toBeVisible();
-  expect(m.sent).toEqual([
-    { op: `POST /goals/${ROOT}/revisions`, body: { version: 2, target_value: 120, reason: "受注が増えた" } },
-  ]);
+  await expect
+    .poll(() => m.sent)
+    .toEqual([
+      { op: `POST /goals/${ROOT}/revisions`, body: { version: 2, target_value: 120, reason: "受注が増えた" } },
+    ]);
   await expect(button(page, "この案で配る")).toBeEnabled();
   await tab(page, "版の履歴 3").click();
   const rows = page.getByRole("table", { name: "版の履歴" }).locator("tbody tr");
@@ -221,10 +227,12 @@ test("K2053-UI-025 逆算の案で配る・自分のAI に案を頼む：1 回�
   };
   await button(page, "案を変えてもらう").click();
   await expectDisabled(button(page, "案を作っています"));
-  expect(m.sent).toEqual([
-    { op: `POST /goals/${ROOT}/cascade`, body: { version: 2 } },
-    { op: "POST /goal-notes", body: { kind: "goal_cascade", goal_id: ROOT } },
-  ]);
+  await expect
+    .poll(() => m.sent)
+    .toEqual([
+      { op: `POST /goals/${ROOT}/cascade`, body: { version: 2 } },
+      { op: "POST /goal-notes", body: { kind: "goal_cascade", goal_id: ROOT } },
+    ]);
   m.revision = { ...REVISION, cascade_note: { state: "ready", body: { text: "営業に寄せます" } } };
   await expect(page.getByText("高本のAIの案：営業に寄せます")).toBeVisible(WAIT);
   m.revision = { ...REVISION, pc: false };
@@ -252,15 +260,17 @@ test("K2053-UI-026 タスクの行き先：自主にするはすぐ・付け替�
   await expect(d).toHaveCount(0);
   await button(page, `${t} をやめる`).click();
   await expect(confirm(page)).toContainText("30 日のあいだは");
-  expect(m.sent).toHaveLength(2);
+  await expect.poll(() => m.sent).toHaveLength(2);
   await button(confirm(page), "やめる（消す）").click();
   await expect(confirm(page)).toHaveCount(0);
   const op = `POST /goals/${ROOT}/links`;
-  expect(m.sent).toEqual([
-    { op, body: { items: [{ ticket_id: OPEN_TICKET, to: "self" }] } },
-    { op, body: { items: [{ ticket_id: OPEN_TICKET, to: "retarget", goal_id: OWN }] } },
-    { op, body: { items: [{ ticket_id: OPEN_TICKET, to: "stop" }] } },
-  ]);
+  await expect
+    .poll(() => m.sent)
+    .toEqual([
+      { op, body: { items: [{ ticket_id: OPEN_TICKET, to: "self" }] } },
+      { op, body: { items: [{ ticket_id: OPEN_TICKET, to: "retarget", goal_id: OWN }] } },
+      { op, body: { items: [{ ticket_id: OPEN_TICKET, to: "stop" }] } },
+    ]);
 });
 
 test("K2053-UI-027 目標を終える：行き先の決まっていない件数と、下の目標も閉じる事を確かめてから版つきで届く。終えた目標は改訂の欄が無い。振り分けの案はまとめて決められる", async ({
@@ -285,10 +295,12 @@ test("K2053-UI-027 目標を終える：行き先の決まっていない件数�
   };
   await button(confirm(page), "終了する").click();
   await expect(toast(page, "目標を終えました")).toBeVisible();
-  expect(m.sent).toEqual([
-    { op: `POST /goals/${ROOT}/links`, body: { items: [{ ticket_id: OPEN_TICKET, to: "self" }] } },
-    { op: `POST /goals/${ROOT}/end`, body: { version: 2 } },
-  ]);
+  await expect
+    .poll(() => m.sent)
+    .toEqual([
+      { op: `POST /goals/${ROOT}/links`, body: { items: [{ ticket_id: OPEN_TICKET, to: "self" }] } },
+      { op: `POST /goals/${ROOT}/end`, body: { version: 2 } },
+    ]);
   await expect(button(page, "終了する")).toHaveCount(0);
   await tab(page, /^改訂/).click();
   await expect(page.getByText("この目標は終えています。数は直せません。")).toBeVisible();

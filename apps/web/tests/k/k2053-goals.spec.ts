@@ -88,7 +88,7 @@ test("K2053-UI-002 見方のタブを全部押しても、左のメニュー・�
     if (key !== "tree") expect(new URL(page.url()).searchParams.get("tab")).toBe(key);
     await expectKept(...kept);
   }
-  expect(m.read.filter((r) => r === "/goals")).toHaveLength(1);
+  await expect.poll(() => m.read.filter((r) => r === "/goals")).toHaveLength(1);
   await page.reload();
   await expect(tab(page, "投資と成果")).toHaveAttribute("aria-selected", "true", WAIT);
 });
@@ -114,20 +114,22 @@ test("K2053-UI-003 目標が 0 本：空の画面から会社の目標を作る�
   await button(d, "足す").click();
   await expect(d).toHaveCount(0);
   await expect(toast(page, "目標を足しました")).toBeVisible();
-  expect(m.sent).toEqual([
-    {
-      op: "POST /goals",
-      body: {
-        owner_kind: "scope",
-        owner_scope_id: ROOT_SCOPE,
-        title: "売上",
-        target_value: 1200,
-        unit: "万円",
-        actual_from: "manual",
-        entry_mode: "add",
+  await expect
+    .poll(() => m.sent)
+    .toEqual([
+      {
+        op: "POST /goals",
+        body: {
+          owner_kind: "scope",
+          owner_scope_id: ROOT_SCOPE,
+          title: "売上",
+          target_value: 1200,
+          unit: "万円",
+          actual_from: "manual",
+          entry_mode: "add",
+        },
       },
-    },
-  ]);
+    ]);
   await expect(treeRow(page, "売上（10〜12月）")).toHaveAttribute("aria-pressed", "true");
   expect(new URL(page.url()).searchParams.get("goal")).toBe(NEW_GOAL);
 });
@@ -146,7 +148,7 @@ test("K2053-UI-004 行の「＋」は親の単位と上の目標を引いて足�
   await expect(add.getByRole("alert")).toHaveText(
     "単位が違うので、そのままは足せません。「変換して足す」か「足さない」を選んでください",
   );
-  expect(m.sent[0]?.body).toMatchObject({ parent_id: TEAM, rollup_kind: "sum", unit: "件" });
+  await expect.poll(() => m.sent[0]?.body).toMatchObject({ parent_id: TEAM, rollup_kind: "sum", unit: "件" });
   await button(add, "やめる").click();
   await expect(add).toHaveCount(0);
 
@@ -159,7 +161,9 @@ test("K2053-UI-004 行の「＋」は親の単位と上の目標を引いて足�
   await fix.locator('input[name="title"]').fill("受注の件数");
   await button(fix, "直す").click();
   await expect(fix).toHaveCount(0);
-  expect(m.sent[1]).toMatchObject({ op: `PATCH /goals/${ROOT}`, body: { version: 2, title: "受注の件数" } });
+  await expect
+    .poll(() => m.sent[1])
+    .toMatchObject({ op: `PATCH /goals/${ROOT}`, body: { version: 2, title: "受注の件数" } });
   expect(m.sent[1]?.body).not.toHaveProperty("target_value");
 });
 
@@ -176,7 +180,7 @@ test("K2053-UI-005 見せる相手：層の決まりより広い相手は選べ�
   await d.getByRole("radio", { name: "経営層だけ", exact: true }).check();
   await button(d, "変える").click();
   await expect(d).toHaveCount(0);
-  expect(m.sent).toEqual([{ op: `PATCH /goals/${ROOT}`, body: { version: 2, show_to: "top" } }]);
+  await expect.poll(() => m.sent).toEqual([{ op: `PATCH /goals/${ROOT}`, body: { version: 2, show_to: "top" } }]);
   await menu.click();
   await page.getByRole("menuitem", { name: "配る", exact: true }).click();
   await expectArrived(page, (u) => u.pathname === PATHS.allocation);
@@ -201,10 +205,12 @@ test("K2053-UI-006 実績を入れる：前に入れた分が出て、取り消�
   await box(d, "覚え書き").fill("訪問から");
   await button(d, "入れる").click();
   await expect(d).toHaveCount(0);
-  expect(m.sent[1]).toEqual({
-    op: `POST /goals/${ROOT}/entries`,
-    body: { occurred_on: TODAY, value: 3, note: "訪問から" },
-  });
+  await expect
+    .poll(() => m.sent[1])
+    .toEqual({
+      op: `POST /goals/${ROOT}/entries`,
+      body: { occurred_on: TODAY, value: 3, note: "訪問から" },
+    });
 });
 
 test("K2053-UI-007 配られた目標：自分の目標に「合意待ち」と 受ける・断る が出て、受けると 1 回届き、口の答えで札が替わる。結んだタスクはタスクの頁へのリンク", async ({
@@ -224,7 +230,7 @@ test("K2053-UI-007 配られた目標：自分の目標に「合意待ち」と 
   await expect(toast(page, "目標を受けました")).toBeVisible();
   await expect(button(p, "受ける")).toHaveCount(0);
   await expect(p.getByText("合意待ち")).toHaveCount(0);
-  expect(m.sent).toEqual([{ op: `POST /goals/${MINE}/answer`, body: { answer: "agree" } }]);
+  await expect.poll(() => m.sent).toEqual([{ op: `POST /goals/${MINE}/answer`, body: { answer: "agree" } }]);
 });
 
 test("K2053-UI-008 つながっていないもの：未配分の数とタスクが分かれて出る。直せないタスクは見るだけ・選ばずに決めると訳が出て送らず、選ぶと目標の id が届く", async ({
@@ -245,7 +251,9 @@ test("K2053-UI-008 つながっていないもの：未配分の数とタスク�
   await d.getByRole("radio", { name: TITLES.team, exact: true }).check();
   await button(d, "決める").click();
   await expect(d).toHaveCount(0);
-  expect(m.sent).toEqual([{ op: `PUT /tickets/${LOOSE}/task-mark`, body: { goal_state: "goal", goal_id: TEAM } }]);
+  await expect
+    .poll(() => m.sent)
+    .toEqual([{ op: `PUT /tickets/${LOOSE}/task-mark`, body: { goal_state: "goal", goal_id: TEAM } }]);
 });
 
 test("K2053-UI-009 自分のAI の着地：頼むと 1 回届き「読んでいます」になり、書き終わると字が出る。PC がつながっていなければ押す物を出さず、つなぐ画面への道を出す", async ({
@@ -259,7 +267,7 @@ test("K2053-UI-009 自分のAI の着地：頼むと 1 回届き「読んでい�
   await openAt(page, PATHS.goals);
   await button(page, "着地を読んでもらう").click();
   await expect(page.getByText("このままの着地を読んでいます")).toBeVisible();
-  expect(m.sent).toEqual([{ op: "POST /goal-notes", body: { kind: "goal_landing" } }]);
+  await expect.poll(() => m.sent).toEqual([{ op: "POST /goal-notes", body: { kind: "goal_landing" } }]);
   m.board = { ...BOARD, landing: { state: "ready", body: { text: "このままだと 61 件です" } } };
   await expect(page.getByText("このままだと 61 件です")).toBeVisible(WAIT);
   m.board = { ...BOARD, pc: false };
