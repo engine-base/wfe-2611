@@ -61,9 +61,12 @@ test("K2057-UI-022 幅 320・375・430：小窓を開いても横にはみ出さ
   for (const w of [320, 375, 430]) {
     await openAt(page, owner.token, PATH, w);
     await more(page).click();
-    const b = (await dialog(page).getByRole("region", { name: "使った量", exact: true }).boundingBox())!;
-    expect(b.x, `幅 ${w}`).toBeGreaterThanOrEqual(0);
-    expect(b.x + b.width, `幅 ${w}`).toBeLessThanOrEqual(w);
-    expect(await overflowX(page), `幅 ${w}`).toBeLessThanOrEqual(0);
+    // 小窓は開く動きがあるので、落ち着いた形になるまで測り直す
+    await expect(async () => {
+      const b = (await dialog(page).getByRole("region", { name: "使った量", exact: true }).boundingBox())!;
+      expect(b.x, `幅 ${w}`).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width, `幅 ${w}`).toBeLessThanOrEqual(w);
+      expect(await overflowX(page), `幅 ${w}`).toBeLessThanOrEqual(0);
+    }).toPass({ timeout: 10_000 });
   }
 });

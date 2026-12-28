@@ -1,7 +1,7 @@
 // K-2055「一覧で選んだチケットをまとめて変える・検索条件のまとまり」の画面の試験（実 Chrome）。
 //   口は網の手前で差し替える（list-mock.ts と、この中の mockBulk）。固定の待ちは使わない。
 //   行 ID（K2055-UI-…）は 11_tickets/K-2055.md の表に 1 対 1 で結ぶ
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { kPick } from "../_lib/kselect";
 import { box, builder } from "./k478-filter-kit";
 import { ME, SALES, WS, idOf, item, items, mockList, ok, open, overflowX, rowsOf, table } from "./list-mock";
@@ -288,6 +288,14 @@ test("K2055-UI-009 まとまりつきの URL：一覧・カレンダー・ガン
   await expect.poll(() => new URL(page.url()).searchParams.has("groups")).toBe(false);
 });
 
+/** 画面の幅の中に収まる（開く動きが終わるまで測り直す） */
+const inScreen = (l: Locator, w: number, name: string): Promise<void> =>
+  expect(async () => {
+    const r = (await l.boundingBox())!;
+    expect(r.x, name).toBeGreaterThanOrEqual(0);
+    expect(r.x + r.width, name).toBeLessThanOrEqual(w);
+  }).toPass({ timeout: 10_000 });
+
 for (const w of [320, 375, 430])
   test(`K2055-UI-010 幅 ${w}：選んだ帯・期限の小窓・まとまりを組む箱のどれも横にはみ出さず、帯のボタンは画面の中で押せる`, async ({
     page,
@@ -296,20 +304,15 @@ for (const w of [320, 375, 430])
     await mockBulk(page);
     await open(page, ALL, w);
     await pick(page, 1).check();
-    expect(await overflowX(page)).toBe(0);
+    await expect.poll(() => overflowX(page)).toBe(0);
     for (const name of ["担当者を変える", "期限を変える", "親チケットを変える", "選ぶのをやめる"]) {
-      const r = await act(page, name).boundingBox();
-      expect(r!.x, name).toBeGreaterThanOrEqual(0);
-      expect(r!.x + r!.width, name).toBeLessThanOrEqual(w);
+      await inScreen(act(page, name), w, name);
     }
     await act(page, "期限を変える").click();
-    const d = await dlg(page, "期限をまとめて変える").boundingBox();
-    expect(d!.x).toBeGreaterThanOrEqual(0);
-    expect(d!.x + d!.width).toBeLessThanOrEqual(w);
+    await inScreen(dlg(page, "期限をまとめて変える"), w, "期限の小窓");
     await btn(page, "やめる").click();
     await box(page).getByRole("button", { name: "詳しく", exact: true }).click();
     await builder(page).getByRole("button", { name: "＋ まとまり", exact: true }).click();
-    expect(await overflowX(page)).toBe(0);
-    const g = await builder(page).locator(".k-f7-saved-cond-group").boundingBox();
-    expect(g!.x + g!.width).toBeLessThanOrEqual(w);
+    await expect.poll(() => overflowX(page)).toBe(0);
+    await inScreen(builder(page).locator(".k-f7-saved-cond-group"), w, "まとまりの箱");
   });

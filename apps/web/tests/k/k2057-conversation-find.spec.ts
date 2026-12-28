@@ -206,10 +206,12 @@ test("K2057-UI-008 幅 320・375・430・1440：星の行・探す欄・長い�
     await tool(page, "会話を探す").click();
     await box(page).fill("更新案");
     await expect(items(page).first().locator(".k-room-conv-hit mark")).toHaveText("更新案");
-    expect(await overflowX(page), `幅 ${w}`).toBeLessThanOrEqual(0);
-    const row = (await items(page).first().boundingBox())!;
-    const st = (await starOf(page, long).boundingBox())!;
-    expect(st.x, `幅 ${w}`).toBeGreaterThanOrEqual(row.x + row.width);
-    expect(st.x + st.width, `幅 ${w}`).toBeLessThanOrEqual(w);
+    await expect(async () => {
+      expect(await overflowX(page), `幅 ${w}`).toBeLessThanOrEqual(0);
+      const row = (await items(page).first().boundingBox())!;
+      const st = (await starOf(page, long).boundingBox())!;
+      expect(st.x, `幅 ${w}`).toBeGreaterThanOrEqual(row.x + row.width);
+      expect(st.x + st.width, `幅 ${w}`).toBeLessThanOrEqual(w);
+    }).toPass({ timeout: 10_000 });
   }
 });

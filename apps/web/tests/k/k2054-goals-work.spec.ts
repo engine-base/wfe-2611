@@ -180,12 +180,12 @@ for (const width of [320, 375, 430, 1440]) {
       await openAt(page, owner.token, path, width);
       await expect(h1(page)).toHaveText(title, WAIT);
       if (path !== "/my-progress") await expect(page.getByRole("tab").first()).toBeVisible(WAIT);
-      expect(await overflowX(page), path).toBe(0);
+      await expect.poll(() => overflowX(page), path).toBe(0);
       for (const t of await page.getByRole("tab").all()) {
         await t.click();
         await expect(t).toHaveAttribute("aria-selected", "true");
         await expect(h1(page)).toHaveText(title);
-        expect(await overflowX(page), `${path} ${await t.textContent()}`).toBe(0);
+        await expect.poll(() => overflowX(page), `${path} ${await t.textContent()}`).toBe(0);
       }
     }
   });

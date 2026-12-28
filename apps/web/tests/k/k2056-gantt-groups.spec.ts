@@ -143,6 +143,7 @@ test("K2056-UI-013 見出しは動かせず、押しても開かない（書く�
   await open(page, `${PATH}&gantt_by=assignee`);
   const head = bar(page, "鈴木（2）");
   await expect(head).toBeVisible();
+  await head.click({ trial: true }); // 横の位置が決まって動かなくなるまで待つ（押さない）
   const box = (await head.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -188,6 +189,6 @@ test("K2056-UI-015 続き：まとまりの途中で切れても、見出しの�
   for (const width of [320, 375, 430]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator(".k-f7-gantt-phone-note")).toBeVisible();
-    expect(await overflowX(page)).toBeLessThanOrEqual(0);
+    await expect.poll(() => overflowX(page)).toBeLessThanOrEqual(0);
   }
 });

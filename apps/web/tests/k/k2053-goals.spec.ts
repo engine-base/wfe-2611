@@ -339,7 +339,7 @@ test("K2053-UI-012 幅 320・375・430・768・1440 で、目標の 5 つの見�
       for (let i = 0; i < count; i += 1) {
         await tabs.nth(i).click();
         await expect(h1(page)).toBeVisible();
-        expect(await wide(page), `${path} 幅 ${width} のタブ ${i + 1}`).toBe(0);
+        await expect.poll(() => wide(page), `${path} 幅 ${width} のタブ ${i + 1}`).toBe(0);
       }
     }
   }
@@ -361,5 +361,5 @@ test("K2053-UI-013 幅 375：下のタブの「メニュー」の引き出しに
   await choose(page, d, "上への積み上げ方", "変換して足す");
   await button(d, "足す").click();
   await expect(d.getByText(/0 より大きい数で入れてください/)).toBeVisible();
-  expect(await wide(page)).toBe(0);
+  await expect.poll(() => wide(page)).toBe(0);
 });

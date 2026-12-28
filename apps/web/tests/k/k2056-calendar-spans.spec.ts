@@ -84,6 +84,7 @@ const unit = (p: Page, name: "月" | "週") =>
 const basis = (p: Page) => p.getByRole("combobox", { name: "並べる日付", exact: true });
 const field = (p: Page, name: string) => new URL(p.url()).searchParams.get(name);
 const wide = async (l: Locator) => (await l.boundingBox())!.width;
+const rightOf = (l: Locator) => l.evaluate((e) => e.getBoundingClientRect().right);
 
 test("K2056-UI-001 並べる日付「開始日〜期限」：1 枚が開始日から期限までの 1 本の帯になる。前の月から続く物は格子の最初の日から・週をまたぐ物は次の週の頭から続く。段に入らない物は「ほか N 件」", async ({
   page,
@@ -102,7 +103,8 @@ test("K2056-UI-001 並べる日付「開始日〜期限」：1 枚が開始日�
   await expect(day.locator('li[data-days="3"]')).toHaveAttribute("data-to-after", "true");
   await expect(cell(page, "11月8日（日）").locator('li[data-days="3"]')).toContainText("EG-202");
   // 帯は 3 日ぶんのセルに伸びる
-  expect(await wide(day.locator('li[data-days="3"]'))).toBeGreaterThan(2.5 * (await wide(day)));
+  const bar = day.locator('li[data-days="3"]');
+  await expect.poll(async () => (await wide(bar)) / (await wide(day))).toBeGreaterThan(2.5);
   // 11/5 は 4 件（段に 2 本・ほか 2 件）
   await expect(day.getByRole("button", { name: /ほか 2 件/ })).toBeVisible();
   await expect(cell(page, "11月28日（土）").getByRole("link", { name: /EG-206/ })).toHaveCount(1);
@@ -229,20 +231,21 @@ for (const width of [320, 375, 430]) {
     );
     await open(page, `${BASE}&cal_by=span`, width);
     await expect(table(page, "2026年 11月")).toBeVisible();
-    expect(await overflowX(page)).toBeLessThanOrEqual(0);
+    await expect.poll(() => overflowX(page)).toBeLessThanOrEqual(0);
     await unit(page, "週").click();
     await expect(table(page, "2026年 11/1 〜 11/7")).toBeVisible();
     for (const label of ["11月1日（日）", "11月2日（月）", "11月3日（火）"])
       await expect(cell(page, label).getByText("EG-201 チケット 201"), label).toBeVisible();
     await expect(cell(page, "11月4日（水）").getByRole("link")).toHaveCount(0);
     // 長い題名は枠の中で切る（右へ押し出さない）
-    const box = (await cell(page, "11月1日（日）").boundingBox())!;
-    const link = (await cell(page, "11月1日（日）").getByRole("link").boundingBox())!;
-    expect(link.x + link.width).toBeLessThanOrEqual(box.x + box.width);
-    expect(await overflowX(page)).toBeLessThanOrEqual(0);
+    const sunday = cell(page, "11月1日（日）");
+    await expect
+      .poll(async () => (await rightOf(sunday.getByRole("link"))) - (await rightOf(sunday)))
+      .toBeLessThanOrEqual(0);
+    await expect.poll(() => overflowX(page)).toBeLessThanOrEqual(0);
     await kPick(page, basis(page), "期限");
     await expect(cell(page, "11月3日（火）").getByText("EG-201 チケット 201")).toBeVisible();
     await expect(cell(page, "11月2日（月）").getByRole("link")).toHaveCount(0);
-    expect(await overflowX(page)).toBeLessThanOrEqual(0);
+    await expect.poll(() => overflowX(page)).toBeLessThanOrEqual(0);
   });
 }
