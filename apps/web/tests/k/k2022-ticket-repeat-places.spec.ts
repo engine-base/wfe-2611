@@ -7,7 +7,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectArrived } from "../_lib/arrive";
 import { expectDisabled } from "../_lib/hydrated";
-import { kOptions, kPick } from "../_lib/kselect";
+import { kList, kPick } from "../_lib/kselect";
 import { band, field } from "./band-kit";
 import { NEW_ID, fillRequired, loaded, mockCreate, openCreate, settledDetail } from "./create-mock";
 import { idOf, mockMine, queryOf } from "./f7-list-mock";
@@ -57,19 +57,19 @@ const weekday = (page: Page, name: string) =>
   page.getByRole("group", { name: "くり返す曜日" }).getByLabel(name, { exact: true });
 
 // ---------------------------------------------------------------- 本体の詳細
-test("K2022-UI-014 本体の詳細（くり返している）：属性の並びの最後に 使うスキル・くり返し〜次に動く日時・止める・やめる がこの順で出て、前からの行の並びは口が 404 の時と同じ。読む口は 1 回・右のパネルの頭に「これまで動いた回」・タブ「やり取り」は在るまま。下絵の補足は変わらない", async ({
+test("K2022-UI-014 本体の詳細（くり返している）：属性の並びの最後に 使うスキル・くり返し〜次に動く日時・止める・やめる がこの順で出て、前からの行の並びは repeat が null の時と同じ。詳細の答えに載るので読む口は 0 回・右のパネルの頭に「これまで動いた回」・タブ「やり取り」は在るまま。下絵の補足は変わらない", async ({
   page,
 }) => {
   const m = await mockRepeat(page, weekly({ runs: twoRuns() }));
   m.readReply = () => ({ status: 404, body: { error: "not_found", code: "E-PAGE-001" } });
   await openNotion(page);
-  await expect.poll(() => m.reads).toBe(1);
+  await expect.poll(() => m.carried).toBe(1);
   await expect(props(page).locator(".k-prop-row").first()).toBeVisible();
   const before = await propKeys(page);
   expect(before.filter((k) => k === "skill" || k.startsWith("repeat"))).toEqual([]);
 
   m.readReply = null;
-  m.reads = 0;
+  m.carried = 0;
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
   await expect(rowOf(page, "repeat-acts")).toBeVisible();
@@ -86,7 +86,8 @@ test("K2022-UI-014 本体の詳細（くり返している）：属性の並び�
     "repeat-next",
     "repeat-acts",
   ]);
-  await expect.poll(() => m.reads).toBe(1);
+  await expect.poll(() => m.carried).toBe(1);
+  expect(m.reads).toBe(0);
   await expect(panel(page).getByRole("region", { name: "これまで動いた回", exact: true })).toBeVisible();
   await expect(runsBox(page).getByRole("listitem")).toHaveCount(2);
   await expect(tabs(page)).toContainText("やり取り");
@@ -131,13 +132,13 @@ test("K2022-UI-016 本体の詳細（決めた事が無い）：動いた回が�
   await expect(nextLine(page)).toContainText("止めています");
 });
 
-test("K2022-UI-017 本体の詳細で読む口が 503：題名・前からの属性の行・右のパネルのタブは出る。行 使うスキル・くり返し は無く、知らせは出ない", async ({
+test("K2022-UI-017 本体の詳細で、くり返しだけが読めなかった（答えの repeat が null）：題名・前からの属性の行・右のパネルのタブは出る。行 使うスキル・くり返し は無く、知らせは出ない", async ({
   page,
 }) => {
   const m = await mockRepeat(page, weekly());
   m.readReply = () => down();
   await openNotion(page);
-  await expect.poll(() => m.reads).toBeGreaterThanOrEqual(1);
+  await expect.poll(() => m.carried).toBeGreaterThanOrEqual(1);
   await expect(props(page).locator(".k-prop-row").first()).toBeVisible();
   await expect(tabs(page)).toContainText("やり取り");
   await expect(rowOf(page, "skill")).toHaveCount(0);
@@ -165,13 +166,18 @@ test("K2022-UI-018 動いた回のチケットの本体の詳細：行「くり�
   await expect(runsBox(page)).toHaveCount(0);
 });
 
-test("K2022-UI-025 本体の詳細で使うスキルを選ぶ：選ぶ中身は「使わない（人がやる）」と、全員に使わせない設定でない 2 つ。選ぶとスキルの口が 1 回（skill_id はその id）で欄の字はスキルの名前。「使わない（人がやる）」に戻すと skill_id null", async ({
+test("K2022-UI-025 本体の詳細で使うスキルを選ぶ：スキルの一覧の口は欄を開くまで 0 回・開くと 1 回。選ぶ中身は「使わない（人がやる）」と、全員に使わせない設定でない 2 つ。選ぶとスキルの口が 1 回（skill_id はその id）で欄の字はスキルの名前。「使わない（人がやる）」に戻すと skill_id null", async ({
   page,
 }) => {
   const m = await mockRepeat(page, weekly());
   await openNotion(page);
   await expect(skillPick(page)).toContainText(NO_SKILL);
-  expect(await kOptions(page, skillPick(page))).toEqual([NO_SKILL, "発注ナビを読む", "議事録をまとめる"]);
+  expect(m.skillReads).toBe(0);
+  await skillPick(page).click();
+  await expect(kList(page).getByRole("option")).toHaveText([NO_SKILL, "発注ナビを読む", "議事録をまとめる"]);
+  await page.keyboard.press("Escape");
+  await expect(kList(page)).toBeHidden();
+  await expect.poll(() => m.skillReads).toBe(1);
 
   await kPick(page, skillPick(page), "発注ナビを読む");
   await expect.poll(() => m.skillPuts.length).toBe(1);
@@ -185,14 +191,17 @@ test("K2022-UI-025 本体の詳細で使うスキルを選ぶ：選ぶ中身は�
   expect(m.puts.length + m.pauses.length).toBe(0);
 });
 
-test("K2022-UI-026 使うスキルの断り：スキルの一覧の口が 403 なら、欄は今のスキルの名前を出して押せない形。スキルの口が 409 E-RPT-005 なら正本の文の知らせを出し、欄は読み直した値", async ({
+test("K2022-UI-026 使うスキルの断り：スキルの一覧の口が 403 なら、欄を開いた時に一覧は閉じ、欄は今のスキルの名前を出して押せない形。スキルの口が 409 E-RPT-005 なら正本の文の知らせを出し、欄は読み直した値", async ({
   page,
 }) => {
   const m = await mockRepeat(page, weekly({ skill: { id: SKILL_A, name: "発注ナビを読む" } }));
   m.skillsReply = () => denied();
   await openNotion(page);
   await expect(skillPick(page)).toContainText("発注ナビを読む");
+  await skillPick(page).click();
   await expectDisabled(skillPick(page));
+  await expect(kList(page)).toHaveCount(0);
+  await expect(skillPick(page)).toContainText("発注ナビを読む");
   expect(m.skillPuts.length).toBe(0);
 
   m.skillsReply = null;

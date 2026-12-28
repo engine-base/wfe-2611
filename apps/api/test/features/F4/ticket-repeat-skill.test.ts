@@ -1,15 +1,18 @@
 // K-2022「チケットのくり返し」のうち、使うスキル・休みの日・一覧の絞り込み・回の結果 の試験（口と DB・本物の Postgres）。道具は ticket-repeat.harness.ts。
-// テストの名前の頭の行 ID（K2022-API-015〜020）は 11_tickets/K-2022.md の行の表に 1 対 1 で結ぶ。
+// テストの名前の頭の行 ID（K2022-API-015〜021）は 11_tickets/K-2022.md の行の表に 1 対 1 で結ぶ。
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { withTenant } from "@kaname/db/context";
+import type { HookArgs } from "../../../src/contract/deps.js";
 import { FILTERS } from "../../../src/features/F4/ticket-list/query.js";
+import { peopleHooks } from "../../../src/features/F5/delegate/people.js";
 import { setupSpecs, type World } from "./test-spec.harness.js";
 import {
   ORIGIN_KEYS,
   REPEAT_HOOKS,
   REPEAT_OPS,
+  REPEAT_KEYS,
   RUN_KEYS,
   dailyBody,
   fieldsOf,
@@ -73,7 +76,12 @@ describe("K-2022 チケットのくり返し（使うスキル・休みの日・
     expect((await k.pause(holder, t.id, { paused: true, version: first.version })).status).toBe(403);
     expect((await k.skill(holder, t.id, { skill_id: sid })).status).toBe(403);
 
-    expect(await k.rule(t.id)).toMatchObject({ enabled: true, paused: false, run_time: "06:00", version: first.version });
+    expect(await k.rule(t.id)).toMatchObject({
+      enabled: true,
+      paused: false,
+      run_time: "06:00",
+      version: first.version,
+    });
     expect(await k.skillRows(t.id)).toEqual([]);
     expect([await k.audits(w, "set", t.id), await k.audits(w, "pause", t.id), await k.skillAudits(w, t.id)]).toEqual(
       before,
@@ -172,7 +180,9 @@ describe("K-2022 チケットのくり返し（使うスキル・休みの日・
       expect(new Date(d.next_run_at!).toISOString()).toBe(new Date(`${want}T00:00:00+09:00`).toISOString());
       expect((await k.read(wb.writer, (await h.ticket(wb, { title: "別の会社" })).id)).rest_days).toEqual([d2, d3]);
     } finally {
-      await h.f.admin.query("delete from app.rest_days where name in ('会社の休み', '全部の会社の休み', '別の会社の休み')");
+      await h.f.admin.query(
+        "delete from app.rest_days where name in ('会社の休み', '全部の会社の休み', '別の会社の休み')",
+      );
     }
   });
 
@@ -195,7 +205,9 @@ describe("K-2022 チケットのくり返し（使うスキル・休みの日・
       async (cl) => {
         const out: boolean[] = [];
         for (const id of [on.id, held.id, off.id, none.id, far.id])
-          out.push((await cl.query<{ v: boolean | null }>("select app.ticket_repeat_on($1) as v", [id])).rows[0]!.v === true);
+          out.push(
+            (await cl.query<{ v: boolean | null }>("select app.ticket_repeat_on($1) as v", [id])).rows[0]!.v === true,
+          );
         return out;
       },
     );
@@ -235,5 +247,35 @@ describe("K-2022 チケットのくり返し（使うスキル・休みの日・
     expect(Object.keys(o).sort()).toEqual(ORIGIN_KEYS);
     expect(o).toMatchObject({ ticket_id: t.id, title: "発注ナビの新着を台帳に入れる", result: RESULT_HEAD });
     expect(o.report!.trim()).toBe(RESULT_FULL);
+  });
+
+  it("K2022-API-021 詳細の答え（getTicket）に載るくり返し：見える人には getTicketRepeat と同じ形（鍵はちょうど 25・同じ値）。見えないチケットの分は null。回は作らない（時刻を過ぎていても表に行は増えない）", async () => {
+    const co = await h.world("K2022 詳細に載せる会社");
+    const t = await h.ticket(co, { title: "発注ナビの新着を台帳に入れる" });
+    await k.set(co.writer, t.id, dailyBody(0));
+    // 詳細の土台（前からの答え）は差し替え、足す所（can.delegate と repeat）だけを見る
+    const hook = peopleHooks(h.f.pool, {
+      getTicket: { before: async () => ({ status: 200, body: { data: { can: { complete: false } } } }) },
+    })["getTicket"]!;
+    const detail = async (userId: string, id: string): Promise<Record<string, unknown>> => {
+      const ctx = { tenantId: co.tenantId, userId, role: "member" };
+      const r = await hook.before!({ ctx, id, input: {} } as unknown as HookArgs);
+      if (!r) throw new Error("getTicket の答えが無い");
+      expect(r.status).toBe(200);
+      return (r.body as { data: Record<string, unknown> }).data;
+    };
+
+    const same = await k.read(co.writer, t.id);
+    const seen = await detail(co.writer.id, t.id);
+    const carried = seen["repeat"] as Record<string, unknown>;
+    expect(Object.keys(carried).sort()).toEqual(REPEAT_KEYS);
+    expect({ ...carried, now_time: null }).toEqual({ ...same, now_time: null });
+    expect(seen["can"]).toEqual({ complete: false, delegate: expect.any(Boolean) });
+
+    expect((await detail(co.stranger.id, t.id))["repeat"]).toBeNull();
+
+    await k.due(t.id);
+    await detail(co.writer.id, t.id);
+    expect((await k.runs(t.id)).length).toBe(0);
   });
 });

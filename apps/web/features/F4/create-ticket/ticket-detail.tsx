@@ -47,6 +47,7 @@ import { DetailPanel } from "./detail-panel";
 import { DetailPin } from "./detail-pin";
 import { DetailProps } from "./detail-props";
 import { useRepeatSlots, type RepeatSlots } from "@/features/F4/repeat/repeat-slots";
+import { takeRepeat } from "@/features/F4/repeat/use-ticket-repeat";
 import { DetailSkeleton } from "./detail-skeleton";
 import { bandYieldTo, useBandOrder, type SlotDetail, type SlotTicket } from "./detail-slots";
 import { SCOPES_KEY, readScopes, type ScopeRow } from "./ticket-shell";
@@ -121,7 +122,7 @@ function DetailBody({
   const scopes = useQuery({ queryKey: SCOPES_KEY, queryFn: () => readScopes("tickets"), enabled: signedIn, ...ONCE });
   // 優先度のマスタ（属性の並びの優先度の顔・K-1427）も詳細と同時に読み始める（答えの後に口を作らない・K235-UI-003）
   const priorities = useTicketPriorities("tickets");
-  // 使うスキルとくり返し（K-2022）も、詳細の答えを待たずに並べて読む（読めなければ行を出さないだけ）
+  // 使うスキルとくり返し（K-2022）は詳細の答えに載って来る（口を増やさない・K235-UI-003。読めなければ行を出さないだけ）
   const repeat = useRepeatSlots(id);
   // 実行の一覧は道の id で引けるので、詳細の答えを待たずに詳細と同時に読む（段を 1 にする・K-235）
   const runs = useRuns(id, signedIn && isUuid(id));
@@ -136,16 +137,18 @@ function DetailBody({
   const differs = useCallback(
     (detail: Detail): boolean => {
       const was = shown.current;
-      const text = JSON.stringify(detail);
+      // repeat は除く（「今」の時刻が読むたびに進むので、下の見え方を余分に読み直してしまう）
+      const text = JSON.stringify({ ...detail, repeat: undefined });
       shown.current = { id, text };
       return was !== null && was.id === id && was.text !== text;
     },
     [id],
   );
   const load = useCallback(
-    (): Promise<boolean> =>
+    (since = Date.now()): Promise<boolean> =>
       fetchLatest(qc, { queryKey: ticketKey(id), queryFn: () => readTicket<Detail>(id), retry: false }).then(
         (detail) => {
+          takeRepeat(qc, id, detail.repeat, since);
           setD(detail);
           onNumber?.(detail.ticket.number);
           return differs(detail);

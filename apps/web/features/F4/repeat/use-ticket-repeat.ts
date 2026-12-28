@@ -1,9 +1,11 @@
 "use client";
 // チケットのくり返しの口（K-2022）を呼ぶ：読む（getTicketRepeat）・決める（setTicketRepeat）・止める（pauseTicketRepeat）・使うスキル（setTicketSkill）。
-//   読む口は開いた時に 1 回（再試行なし・窓に戻っても読み直さない）。書く口が通ったら答えで置き替え、読み直さない。
+//   頁 /tickets/:id/repeat は、読む口を開いた時に 1 回（再試行なし・窓に戻っても読み直さない）。
+//   本体の詳細は読む口を呼ばず、詳細の答え getTicket の repeat を使う（takeRepeat）。スキルの一覧も、欄を開いた時に初めて読む（詳細を開く口の数を増やさない・K235-UI-003）。
+//   書く口が通ったら答えで置き替え、読み直さない。
 //   断られたら手元の決まりを送る前（保存してある値）に戻して知らせを出す。先にほかの人が変えた（409 E-RPT-002・E-RPT-004・E-RPT-005）と 404 は 1 回読み直す。
 //   送っている間は busy（次を送らない）。字の欄（何時に・間隔の数）は欄から出た時に送る
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
 import { notify } from "@/components/k";
@@ -44,19 +46,45 @@ async function readRepeat(id: string): Promise<RepeatRead> {
   }
 }
 
-/** 使えるスキルの一覧（読めなければ空＝選ぶ欄は今の値だけを出して押せない形） */
-async function readSkills(): Promise<readonly SkillChoice[]> {
+/** 比べる字（「今」は読むたびに進むので除く） */
+const textOf = (r: RepeatRead): string =>
+  JSON.stringify(r.kind === "ok" ? { ...r.data, now_ymd: null, now_time: null } : r);
+/** 詳細の答え（getTicket）に載った repeat を、くり返しの答えとして置く。since は詳細を読み始めた時刻。
+ *  読み始めた後に書いた答えが在る時・中身が同じ時・今回だけ読めなかった時は、置いてある値のまま（打っている途中の字も残る） */
+export function takeRepeat(qc: QueryClient, id: string, raw: unknown, since: number): void {
+  const had = qc.getQueryState<RepeatRead>(repeatKey(id));
+  const next: RepeatRead = isRepeatApi(raw) ? { kind: "ok", data: raw } : { kind: "missing" };
+  if (had?.data) {
+    if (had.dataUpdatedAt > since || textOf(had.data) === textOf(next)) return;
+    if (had.data.kind === "ok" && next.kind !== "ok") return;
+  }
+  qc.setQueryData<RepeatRead>(repeatKey(id), next);
+}
+
+/** 使えるスキルの一覧（読めなければ null） */
+async function readSkills(): Promise<readonly SkillChoice[] | null> {
   try {
     const r = await call("listMySkills", { screenId: REPEAT_SCREEN });
     const rows: unknown = r.ok ? r.data : null;
-    return Array.isArray(rows) ? rows.filter(isSkillChoice) : NO_SKILLS;
+    return Array.isArray(rows) ? rows.filter(isSkillChoice) : null;
   } catch {
-    return NO_SKILLS;
+    return null; // 網が切れた
   }
 }
-export function useSkillChoices(): readonly SkillChoice[] {
-  const q = useQuery({ queryKey: SKILLS_KEY, queryFn: readSkills, ...ONCE });
-  return q.data ?? NO_SKILLS;
+export interface SkillChoices {
+  /** 読む前と読めない時は空 */
+  rows: readonly SkillChoice[];
+  wait: boolean;
+  failed: boolean;
+  /** 欄を開いた（初めての時だけ読む） */
+  open: () => void;
+}
+/** atOnce：画面を開いた時に読む（偽なら、欄を開いた時に初めて読む） */
+export function useSkillChoices(atOnce: boolean): SkillChoices {
+  const [asked, setAsked] = useState(atOnce);
+  const q = useQuery({ queryKey: SKILLS_KEY, queryFn: readSkills, enabled: asked, ...ONCE });
+  const open = useCallback(() => setAsked(true), []);
+  return { rows: q.data ?? NO_SKILLS, wait: asked && q.data === undefined, failed: q.data === null, open };
 }
 
 /** 断りの文：番号の文 → 403 は権限の文 → 口の文 → 落ちた時の文 */
@@ -76,7 +104,7 @@ export interface TicketRepeatHook {
   data: TicketRepeatApi | null;
   /** 手元の決まり（打っている途中の字を持つ） */
   rule: RepeatRule | null;
-  skills: readonly SkillChoice[];
+  skills: SkillChoices;
   busy: boolean;
   change: (patch: Partial<RepeatRule>) => void;
   /** 字の欄から出た（直した後の値で送る） */
@@ -92,10 +120,11 @@ interface Draft {
   rule: RepeatRule;
 }
 
-export function useTicketRepeat(id: string): TicketRepeatHook {
+/** from："page"＝読む口を自分で読む（頁 /repeat）／"detail"＝詳細の答えを待つ（takeRepeat が置く） */
+export function useTicketRepeat(id: string, from: "page" | "detail"): TicketRepeatHook {
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: repeatKey(id), queryFn: () => readRepeat(id), ...ONCE });
-  const skills = useSkillChoices();
+  const q = useQuery({ queryKey: repeatKey(id), queryFn: () => readRepeat(id), enabled: from === "page", ...ONCE });
+  const skills = useSkillChoices(from === "page");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);

@@ -63,7 +63,7 @@ export function useCreateRepeat(): CreateRepeat {
   const now = useMemo<RepeatNow>(() => slotParts(new Date().toISOString()), []);
   const [rule, setRule] = useState<RepeatRule>(() => blankRule(now));
   const [skill, setSkill] = useState<string>(SKILL_NONE);
-  const skills = useSkillChoices();
+  const skills = useSkillChoices(false);
   const change = (patch: Partial<RepeatRule>): void => setRule((cur) => ({ ...cur, ...patch }));
 
   const check = (): boolean => {
@@ -110,7 +110,9 @@ export function useCreateRepeat(): CreateRepeat {
         aiName={AI_NAME}
         name="repeat-create-skill"
         value={skill}
-        options={skillOptions(skills, null)}
+        options={skillOptions(skills.rows, null)}
+        wait={skills.wait}
+        onOpen={skills.open}
         onChange={setSkill}
       />
       <RepeatFields rule={rule} now={now} restDays={NO_REST} prefix="repeat-create" onChange={change} onTidy={change} />

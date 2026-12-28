@@ -67,6 +67,10 @@ export function SkillRow(p: {
   options?: readonly KOption[] | undefined;
   /** 変えられない形で出す */
   disabled?: boolean | undefined;
+  /** 一覧が開いた（選ぶ中身をその時に読む） */
+  onOpen?: (() => void) | undefined;
+  /** 選ぶ中身を読んでいる間（一覧の下に出す字） */
+  wait?: boolean | undefined;
 }) {
   return (
     <PropRow icon={Bot} name="使うスキル" propKey="skill">
@@ -78,6 +82,8 @@ export function SkillRow(p: {
         options={p.options ?? SKILL_OPTIONS}
         value={p.value}
         disabled={p.disabled ?? false}
+        onOpen={p.onOpen}
+        {...(p.wait ? { foot: "スキルを読んでいます" } : {})}
         onChange={(v: string | null) => (v ? p.onChange?.(v) : undefined)}
       />
     </PropRow>

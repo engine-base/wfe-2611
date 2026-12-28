@@ -16,7 +16,7 @@ import { useTicketRepeat } from "./use-ticket-repeat";
 const stay = (): void => undefined;
 
 export function TicketRepeatPage({ id }: { id: string }) {
-  const t = useTicketRepeat(id);
+  const t = useTicketRepeat(id, "page");
   const r = t.data;
   const rule = t.rule;
   const crumbs = [{ label: "チケット", href: "/tickets" }, ...(r ? [{ label: r.number }] : []), { label: "くり返し" }];
@@ -38,7 +38,10 @@ export function TicketRepeatPage({ id }: { id: string }) {
               <RepeatRows
                 r={r}
                 rule={rule}
-                skills={t.skills}
+                skills={t.skills.rows}
+                skillsOff={t.skills.rows.length === 0}
+                skillsWait={false}
+                onSkillOpen={t.skills.open}
                 prefix="repeat-page"
                 busy={t.busy}
                 acts={{ onRule: t.change, onTidy: t.tidy, onSkill: t.skill, onPause: t.pause, onStop: t.stop }}

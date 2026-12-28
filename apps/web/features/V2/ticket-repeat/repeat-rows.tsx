@@ -30,8 +30,14 @@ export interface RepeatRowsProps {
   r: TicketRepeatApi;
   /** 手元の決まり（打っている途中の字を持つ） */
   rule: RepeatRule;
-  /** 使えるスキルの一覧（読めなければ空） */
+  /** 使えるスキルの一覧（読む前と読めない時は空） */
   skills: readonly SkillChoice[];
+  /** スキルを選べない（一覧が読めない）。欄は今の値だけを出して押せない形 */
+  skillsOff: boolean;
+  /** スキルの一覧を読んでいる */
+  skillsWait: boolean;
+  /** スキルの欄を開いた（一覧をその時に読む） */
+  onSkillOpen: () => void;
   acts: RepeatRowsActs;
   /** 欄の name の頭 */
   prefix: string;
@@ -47,18 +53,33 @@ export function slotText(iso: string): string {
   return whenText(at.ymd, at.time, "");
 }
 
-export function RepeatRows({ r, rule, skills, acts, prefix, busy, hideRepeat = false }: RepeatRowsProps) {
+export function RepeatRows({
+  r,
+  rule,
+  skills,
+  skillsOff,
+  skillsWait,
+  onSkillOpen,
+  acts,
+  prefix,
+  busy,
+  hideRepeat = false,
+}: RepeatRowsProps) {
   const [stopAsk, setStopAsk] = useState(false);
   const locked = !r.can_edit || busy;
   const origin = r.origin;
   return (
     <>
+      {/* 開いた後に読めないと分かった時は、開いている一覧ごと描き直して閉じる */}
       <SkillRow
+        key={skillsOff ? "off" : "on"}
         aiName="自分のAI"
         name={`${prefix}-skill`}
         value={r.skill?.id ?? SKILL_NONE}
         options={skillOptions(skills, r.skill)}
-        disabled={locked || skills.length === 0}
+        disabled={locked || skillsOff}
+        wait={skillsWait}
+        onOpen={onSkillOpen}
         onChange={(v) => acts.onSkill(v === SKILL_NONE ? null : v)}
       />
       {origin ? (

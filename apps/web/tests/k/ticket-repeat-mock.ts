@@ -1,5 +1,6 @@
 // チケットのくり返しの頁 /tickets/<id>/repeat（K-2022）の画面の試験の道具。口は網の手前で差し替える：
-//   GET  /api/v1/tickets/:id/repeat        → { data: TicketRepeat }（鍵 25）
+//   GET  /api/v1/tickets/:id/repeat        → { data: TicketRepeat }（鍵 25。頁 /repeat と、断られた後の読み直しだけが呼ぶ）
+//   GET  /api/v1/tickets/:id               → 本体の詳細の答えに repeat（TicketRepeat か null）が載る（mockRepeat が mockNotion の答えに足す）
 //   PUT  /api/v1/tickets/:id/repeat        ← TicketRepeatInput → 200 { data: TicketRepeat }
 //   POST /api/v1/tickets/:id/repeat/pause  ← { paused, version } → 200 { data: TicketRepeat }
 //   PUT  /api/v1/tickets/:id/skill         ← { skill_id } → 200 { data: TicketRepeat }
@@ -127,7 +128,12 @@ export const twoRuns = (): RunApi[] => [
     slot_at: "2026-12-25T21:00:00.000Z",
     state: "not_started",
     reason: "NO_PC",
-    run_ticket: { id: "0193c5a0-0000-7000-8000-00000000c146", number: "EG-146", stage_key: "todo", stage_name: "未着手" },
+    run_ticket: {
+      id: "0193c5a0-0000-7000-8000-00000000c146",
+      number: "EG-146",
+      stage_key: "todo",
+      stage_name: "未着手",
+    },
     result: null,
     created_at: "2026-12-25T21:00:03.000Z",
   },
@@ -136,8 +142,10 @@ export const twoRuns = (): RunApi[] => [
 export interface RepeatMock {
   /** 今の答え（書く口が通るたびに替わる） */
   rep: Json;
-  /** GET が来た数 */
+  /** GET /tickets/:id/repeat が来た数 */
   reads: number;
+  /** 本体の詳細の答えに repeat を載せた数（詳細の読む口が来た数） */
+  carried: number;
   /** 届いた PUT・POST pause の体（届いた順） */
   puts: Json[];
   pauses: Json[];
@@ -153,7 +161,7 @@ export interface RepeatMock {
   rows: Json[];
   rowsReply: (() => Reply) | null;
   rowReads: number;
-  /** GET の答えの差し替え（無ければ 200 と rep） */
+  /** GET の答えの差し替え（無ければ 200 と rep）。200 でない間は、本体の詳細の repeat は null（口の決まりと同じ） */
   readReply: (() => Reply) | null;
   /** 書く口の答えの差し替え（無ければ通す） */
   writeReply: ((body: Json) => Reply) | null;
@@ -176,8 +184,17 @@ export const missing = (): Reply => fail(404, "E-PAGE-001");
 
 /** 頁の試験の差し替え：本体の詳細の口（mockNotion）と、くり返しの口。start は最初の答え */
 export async function mockRepeat(page: Page, start: Json = blank()): Promise<RepeatMock> {
-  await mockNotion(page);
-  return routeRepeat(page, start);
+  const n = await mockNotion(page);
+  const m = await routeRepeat(page, start);
+  // 詳細の答えは読まれるたびに n.t の欄を広げて作る。repeat はその時の答え（m.rep）を載せる
+  Object.defineProperty(n.t, "repeat", {
+    enumerable: true,
+    get: (): Json | null => {
+      m.carried += 1;
+      return m.readReply && m.readReply().status !== 200 ? null : m.rep;
+    },
+  });
+  return m;
 }
 
 /** くり返しの口だけを差し替える（外枠とチケットの口は、先に置いた差し替えに任せる）。チケットの id は何でも受ける */
@@ -186,6 +203,7 @@ export async function routeRepeat(page: Page, start: Json = blank()): Promise<Re
   const m: RepeatMock = {
     rep: start,
     reads: 0,
+    carried: 0,
     puts: [],
     pauses: [],
     skillPuts: [],
