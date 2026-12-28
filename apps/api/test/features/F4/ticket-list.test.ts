@@ -192,7 +192,7 @@ describe("K-92 一覧の口：状態 × 見る人", () => {
     expect(ledger.entries.map((e) => e.ticket)).not.toContain("K-92");
   });
 
-  it("K92-API-005 自分が答える渡し（待っている）と、自分が作っただけのもの：mine に出ず、all に出る", async () => {
+  it("K92-API-005 自分が答える渡し（待っている）は mine に出る（D-203.1・K-2044 で改めた）。自分が作っただけのものは mine に出ず、all に出る", async () => {
     const w = await world();
     const handed = await make(w, { by: w.mate, assignee: w.mate });
     await f.admin.query(
@@ -201,7 +201,7 @@ describe("K-92 一覧の口：状態 × 見る人", () => {
     );
     const made = await make(w, { assignee: w.mate });
     const mine = ids(await listOk(w.me));
-    expect(mine).not.toContain(handed.id);
+    expect(mine.filter((x) => x === handed.id)).toEqual([handed.id]);
     expect(mine).not.toContain(made.id);
     const all = ids(await listOk(w.me, "view=all"));
     expect(all).toContain(handed.id);
@@ -269,7 +269,7 @@ describe("K-92 一覧の口：状態 × 見る人", () => {
     expect(p.data.find((x) => x.id === done.id)?.overdue).toBe(false);
   });
 
-  it("K92-API-009 答えの形：1 件の鍵はちょうど決めた 16 個（12 個＋ K-560 が足した scope＋ K-1965 の due_soon・stuck＋ K-1966 の due_time。区画の本文・作った人・消した印を返さない）・meta は next_cursor（と counts だけ・総数を返さない）", async () => {
+  it("K92-API-009 答えの形：1 件の鍵はちょうど決めた 17 個（12 個＋ K-560 が足した scope＋ K-1965 の due_soon・stuck＋ K-1966 の due_time＋ K-2044 の handed。区画の本文・作った人・消した印を返さない）・meta は next_cursor（と counts だけ・総数を返さない）", async () => {
     const w = await world();
     const parent = await make(w);
     await make(w, { parent: parent.id });
@@ -283,6 +283,7 @@ describe("K-92 一覧の口：状態 × 見る人", () => {
           "due_on",
           "due_soon",
           "due_time",
+          "handed",
           "id",
           "kind",
           "number",

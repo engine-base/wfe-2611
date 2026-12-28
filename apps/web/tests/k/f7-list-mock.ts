@@ -1,10 +1,10 @@
 // 段 8（F7）の「絞る・保存・見え方」の画面の試験の道具（K-478 が運ぶ。K-479 も同じ道具を読む）。
 //   前からの土台 list-mock.ts（mockList・item・ok・open など）の上に、足りない物だけを置く：
-//     ・自分に関わるものの口の答え（1 回目＝cursor なしだけ meta.counts を付ける・K-474 の形：overdue・today・assigned・ai・approve の 5 つの整数）
+//     ・自分に関わるものの口の答え（1 回目＝cursor なしだけ meta.counts を付ける・K-474 の形：overdue・today・assigned・ai・approve・K-2044 の handed の 6 つの整数）
 //     ・絞りの口（members・ticket_stages・ticket_kinds）の差し替えと、読んだ数
 //     ・口に飛んだ問い合わせを「名前 → 値」の形で読む（queryOf）・日本時間の今日（todayJst）
 //   一覧の口の絞りの欄の名前は K-472・K-473 の md のとおり（assignee_id・stage_id・kind_id・client_id・done・due_from・due_to・start_from・start_to・
-//   overdue・fire・parent・sort・fields）。「AI に任せている」「自分が承認」の札・チップを押したときの欄（delegated・approving・どちらも done=false を重ねる）と期限なし（due=none）は、
+//   overdue・fire・parent・sort・fields）。「AI に任せている」「自分が承認」「渡されたもの」の札・チップを押したときの欄（delegated・approving・handed・どちらも done=false を重ねる）と期限なし（due=none）は、
 //   K-473 が足す 13 欄の外の欄（K-474 の数 ai・approve と同じ集まり）。
 //   本人の Bridge（127.0.0.1:38617）には届かせない（list-mock.ts の mockList が網の手前で 404）。固定の待ちは使わない。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
@@ -20,8 +20,10 @@ export interface Counts {
   assigned: number;
   ai: number;
   approve: number;
+  /** 渡されて自分がまだ答えていないもの（K-2044）。前の形の答えには無い */
+  handed?: number;
 }
-export const COUNTS: Counts = { overdue: 2, today: 3, assigned: 11, ai: 5, approve: 2 };
+export const COUNTS: Counts = { overdue: 2, today: 3, assigned: 11, ai: 5, approve: 2, handed: 1 };
 export const SUZUKI = "33333333-0000-4000-8000-000000000001";
 export const STAGE_DONE = "55555555-0000-4000-8000-000000000001";
 export const STAGE_DOING = "55555555-0000-4000-8000-000000000002";

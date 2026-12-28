@@ -130,7 +130,7 @@ export const CHIPS: MineChip[] = [
   { key: "mine", label: "自分が担当", count: 11 },
   { key: "ai", label: "AI に任せている", count: 5 },
   { key: "approve", label: "自分が承認", count: 2 },
-  { key: "handed", label: "渡されたもの", pending: true },
+  { key: "handed", label: "渡されたもの", count: 1 },
 ];
 
 export const check = (key: string, label: string, checked: boolean, fixed = false): CheckItem => ({

@@ -276,7 +276,10 @@ const readDelete: ReadStep = async (input, api) => {
 
 // ── 入力の形 ──
 const LIST_INPUT = schema({
-  view: oneOf(["mine", "all"], "mine＝自分に関わる物（既定）・all＝見える物全部"),
+  view: oneOf(
+    ["mine", "all"],
+    "mine＝自分に関わる物（担当・自分が承認・渡されてまだ答えていない物・既定）・all＝見える物全部",
+  ),
   q: str("題名か番号（EG-12 など）で探す字（100 字まで）"),
   scope_id: id("グループ"),
   kind_id: id("種別"),

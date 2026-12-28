@@ -1,6 +1,6 @@
 // チケットの一覧の口（K-92）の問い合わせの確かめと、次の分の鍵（keyset のカーソル）。DB に触らない純粋な関数だけ。
 //   問い合わせ：view（mine／all・既定 mine）・q（100 文字まで）・scope_id（uuid）・limit（1〜100・既定 50）・cursor（この口が出した鍵）。
-//   絞り込みの欄は欄ごとの表（FILTERS・K-472・K-473・K-1494・K-1429）：kind_id・stage_id・assignee_id・kind_ids・assignee_ids（uuid をコンマで 8 個まで・K-1449）・milestone_id（K-1494）・done・日付の範囲 4 欄・overdue・fire・parent・due・delegated・approving・priority（K-1429）・
+//   絞り込みの欄は欄ごとの表（FILTERS・K-472・K-473・K-1494・K-1429）：kind_id・stage_id・assignee_id・kind_ids・assignee_ids（uuid をコンマで 8 個まで・K-1449）・milestone_id（K-1494）・done・日付の範囲 4 欄・overdue・fire・parent・due・delegated・approving・handed（K-2044）・priority（K-1429）・
 //   ids（チケットの id をコンマで 100 個まで・K-1592：ガントが絞り込みの外の親を読む）。
 //   cf（会社の追加項目の絞り込み）・cf_fields（行に付ける追加項目の値）は custom-fields.ts（K-1596）。
 //   tree（true で木の並び・K-1675）と gantt（true でガントの行・K-1678）は値だけ確かめる欄。木と木の続きの鍵は tree.ts、ガントの行は gantt.ts。
@@ -148,10 +148,11 @@ const dateFilter = (name: string, column: string, op: ">=" | "<="): FilterDef =>
   parse: parseDate,
   sql: (value, add) => `t.${column} ${op} ${add(value)}::date`,
 });
-/** 段と種別を文の頭で 1 回だけ読む CTE（K-1673）。段・種別の表の行の守りは 1 行ごとに関数を呼ぶので、チケットごとに表を引き直さない。
- *  段の条件（DONE_STAGE・IS_FIRE）はこの stage_rows を読むので、使う文は必ず頭にこの CTE を置く（with recursive の中・後ろにコンマ） */
+/** 段と種別と、自分が受ける番の渡し（K-2044）を文の頭で 1 回だけ読む CTE（K-1673）。段・種別の表の行の守りは 1 行ごとに関数を呼ぶので、チケットごとに表を引き直さない。
+ *  段の条件（DONE_STAGE・IS_FIRE）は stage_rows、渡されたもの（HANDED_SQL）は handed_rows を読むので、使う文は必ず頭にこの CTE を置く（with recursive の中・後ろにコンマ） */
 export const LOOKUP_CTES = `stage_rows as materialized (select id, name, key, color_key from ticket_stages),
-kind_rows as materialized (select id, name, color_key from ticket_kinds),`;
+kind_rows as materialized (select id, name, color_key from ticket_kinds),
+handed_rows as materialized (select ticket_id, handover_id, from_member_id, from_name from app.my_handed_tickets()),`;
 const DONE_STAGE = "exists (select 1 from stage_rows s where s.id = t.stage_id and s.key is not distinct from 'done')";
 /** 炎（期限切れ）：期限が日本時間の今日（$2）より前で、段が完了でない。overdue と fire はここを読む（期限間近を足すのは F9 の後・ここだけ広げる） */
 export const IS_FIRE =
@@ -163,6 +164,12 @@ export const DELEGATED_SQL = "(t.assignee_member_id = app.user_id() and t.delega
  *  混ざると、当たらない行の答えが false でなく null になる。文は t.tenant_id = app.tenant_id() の行だけを見る前提 */
 export const APPROVING_SQL =
   "t.id = any(array(select a.ticket_id from approvals a where a.tenant_id = app.tenant_id() and a.ticket_id is not null and a.approver_member_id = app.user_id() and a.decision is null and a.withdrawn_at is null and a.deleted_at is null))";
+/** ほかの人から渡されて、自分がまだ答えていないもの（K-2044・D-203.1）。数 handed と同じ集まり。
+ *  何が入るかは DB の関数 app.my_handed_tickets の 1 か所（待っている・期限が過ぎていない・答える人が自分）。文の頭の handed_rows（LOOKUP_CTES）を読む */
+export const HANDED_SQL = "t.id = any(array(select h.ticket_id from handed_rows h))";
+/** 自分に関わるもの（D-128.11・D-203.1）：担当者が自分か、自分が承認する決めていないものか、渡されて自分がまだ答えていないもの。
+ *  一覧（mine）・木・ガント・日ごとの読み・数の札・MCP の一覧が同じ物を使う（どれかだけ別に書かない）。重なっても 1 枚は 1 行 */
+export const MINE_SQL = `(t.assignee_member_id = app.user_id() or ${APPROVING_SQL} or ${HANDED_SQL})`;
 /** 優先度の絞り込み（K-1429）：key（小文字・数字・-・40 字まで）をコンマで 8 つまで（契約の QUERY_RANGES の pattern と同じ） */
 const PRIORITY_FORM = /^[a-z0-9-]{1,40}(?:,[a-z0-9-]{1,40}){0,7}$/;
 /** 絞り込みの欄の表（where に使う欄と、sort・fields のように値だけ確かめる欄）。付けた欄は全部 AND */
@@ -224,6 +231,7 @@ export const FILTERS: readonly FilterDef[] = [
   // K-2022：くり返すチケット（決まりが在って切っていない・止めている物も入る）
   boolFilter("repeat", "app.ticket_repeat_on(t.id)"),
   boolFilter("approving", APPROVING_SQL),
+  boolFilter("handed", HANDED_SQL), // K-2044：渡されて自分がまだ答えていないもの
   {
     // K-1429：会社の優先度の key をコンマで 8 つまで・どれか（OR）。在るかは確かめない（無い key は何にも当たらず 0 件・段の在る無しを漏らさない）
     name: "priority",
