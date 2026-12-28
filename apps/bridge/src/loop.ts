@@ -14,6 +14,7 @@ import { runJob, stopRunning } from "./provider";
 import { runLoginCheck } from "./login-check";
 import { runLedgerAi } from "./ledger-ai";
 import { runRequestDraft } from "./request-draft";
+import { isTaskNote, runTaskNote } from "./task-note";
 import { label, phaseText, type Entry } from "./stream";
 import { BRIDGE_UA } from "./pairing";
 import { FINISH_TRIES, PROBE_WAIT_MS, probeSlot, retryMs, sendProbeResult, type Verify } from "./probe";
@@ -350,6 +351,17 @@ export function startLoop(d: LoopDeps): LoopControl {
         // 結果は 1 回だけ送る（断られても送り直さない：作り直すのは押し直した人）
         { run: runJob, report: (body) => sendResult(job.job_id, "ledger-result", `ledger-${job.job_id}`, body, 1) },
         job,
+      );
+      state.working = null;
+      d.onChange({ ...state });
+      return 0;
+    }
+    // タスクの案（申し送り・候補・夕方の案・会話のまとめ・K-2017）：道具を全部止めて AI を 1 回起こし、結果を案の口へ返す。会話の道には入らない
+    if (isTaskNote(job.kind)) {
+      await runTaskNote(
+        { run: runJob, report: (body) => sendResult(job.job_id, "task-note", `note-${job.job_id}`, body) },
+        job,
+        job.kind,
       );
       state.working = null;
       d.onChange({ ...state });
