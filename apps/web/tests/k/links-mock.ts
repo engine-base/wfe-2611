@@ -1,7 +1,7 @@
 // 詳細の「子チケット・つながり」（/tickets/[id]・K-452 が持つ）の画面の試験の共通の道具。
 //   前からの土台 tests/features/F5/approve-complete.harness.ts の mockApi（詳細・外枠の口）の上に、つながりの口を網の手前で重ねる：
 //     GET    /api/v1/tickets/:id/links        → { data: [つながり], meta: { limit, children: [子] } }（K-441。子は meta.children に載せてもらう・K-452 の md の「子の一覧の読み口」）
-//     POST   /api/v1/tickets/:id/links        ← { other_ticket_id, kind: "related"|"derived_from" }（頭 Idempotency-Key）→ 201 { data: つながり }（K-441）
+//     POST   /api/v1/tickets/:id/links        ← { other_ticket_id, kind: "related"|"derived_from"|"follows"（K-1967） }（頭 Idempotency-Key）→ 201 { data: つながり }（K-441）
 //     DELETE /api/v1/ticket_links/:id         → 200 { data: { id } }（K-441）
 //     GET    /api/v1/tickets?view=all&q=…     → 一覧の口 listTickets（K-92・前からある）。足す小窓の候補を探す
 //     GET    /api/v1/scopes                   → グループ（番号の頭 EG・JD・KR から候補のグループの名前を引く）
@@ -80,8 +80,8 @@ export const CATALOG: TicketApi[] = [C1, C2, SRC, REL, EG97, KR31, OTHER, EG130,
 
 export interface LinkApi {
   id: string;
-  kind: "related" | "derived_from";
-  side: "derived" | "source" | null;
+  kind: "related" | "derived_from" | "follows";
+  side: "derived" | "source" | "after" | "before" | null;
   other: {
     id: string | null;
     number: string;
@@ -104,7 +104,7 @@ export function link(kind: LinkApi["kind"], other: TicketApi, o: Partial<LinkApi
   return {
     id: `7d000000-0000-4000-8000-${String(seq).padStart(12, "0")}`,
     kind,
-    side: kind === "derived_from" ? "derived" : null,
+    side: kind === "derived_from" ? "derived" : kind === "follows" ? "after" : null,
     other: {
       id: other.id,
       number: other.number,

@@ -689,7 +689,7 @@ export const OVERVIEW_MOCKS: readonly MockEntry[] = [
   {
     id: "f7-gantt-move",
     screen: "tickets",
-    label: "期限を動かす確かめ（親の期限・あとに続くものは押せない・土日を飛ばす・理由が要る）",
+    label: "期限を動かす確かめ（親の期限・あとに続くものは無い・土日を飛ばす・理由が要る）",
     ticket: "K-482",
     leaf: "K-482",
     widths: [1440],
@@ -705,9 +705,9 @@ export const OVERVIEW_MOCKS: readonly MockEntry[] = [
             to="11/08（日）"
             shift="3 日後ろへ"
             parent={{ number: "EG-124", due: "11/15", fits: true }}
-            followers={[{ text: "つながりの「続く」はまだ使えません" }]}
-            followLabel="あとに続く EG-129 も 3 日ずらす"
-            followNote="11/06〜11/12 → 11/09〜11/15"
+            followers={[]}
+            followLabel=""
+            followNote=""
             weekend={{ checked: true, note: "11/08（日）→ 11/09（月）になる" }}
             owner="鈴木"
             reason="先方の確認待ちで後ろへ"

@@ -15,6 +15,7 @@
 #   移す先は見えて書けるグループ・種別は同じ会社の消していない物。番号・追加項目の値・本文はそのまま。待っている渡しがある間はグループを移せない（409 E-HND-004・D-128.205）
 # K-1492：マイルストーンの組（features/F4/ticket-milestone/・DB の関数 app.ticket_milestone_set・20261202130200）。milestone_id はマイルストーンの id（外すときは null）。
 #   選べないマイルストーン（無い・消した・別の会社）は 404 E-PAGE-001（欄・明細なし）。更新の行は引き金（K-1490）
+# K-1967：期限の組に move_followers（真偽・20261228090000）。due_on と一緒のときだけ・真なら「続く」のつながりを鎖でたどり同じ日数だけ動かし、答えに followers_moved を載せる
 # K-1966：期限の組に due_time（HH:MM か null・20261228080000）。due_on と一緒のときだけ・送らなければ今の時刻のまま・期限をなくすと時刻も消える
 # K-1965：詰まりの組（features/F7/stuck/・DB の関数 app.ticket_stuck_set・20261228070000）。stuck_reason は 1〜200 字（空白だけは不可）で手で上げる・null で外す。完了したチケットは 409 E-CONF-018
 # K-1456：題名の組（features/F4/ticket-title/・DB の関数 app.ticket_title_set・20261202120000）。作るときと同じ決まり（前後の空白だけ落とす・NFKC で整えない・送った字で 1〜200 字・D-150.34）。
@@ -30,7 +31,7 @@ INPUTS = {
                                            "kind_id": "uuid", "scope_id": "uuid",
                                            "milestone_id": "uuid?",
                                            "title": "string",
-                                           "with_children": "boolean", "stuck_reason": "string?", "due_time": "string?"}),
+                                           "with_children": "boolean", "stuck_reason": "string?", "due_time": "string?", "move_followers": "boolean"}),
 }
 
 RESPONSES = {
@@ -157,13 +158,16 @@ ERRORS_4XX = {
         {"status": 409, "code": "E-CONF-018", "body": {"error": "conflict", "code": "E-CONF-018"}, "errors": ["E-CONF-018"],
          "trigger": "完了したチケットの詰まり（stuck_reason）を上げる・外す（K-1965）",
          "ears_form": "UNWANTED: IF 完了したチケットの詰まりを変えようとしたら、Kaname は 409 と E-CONF-018 を返し、何も書かない"},
+        {"status": 409, "code": "E-DUE-009", "body": {"error": "conflict", "code": "E-DUE-009"}, "errors": ["E-DUE-009"],
+         "trigger": "あとに続くチケットも一緒に動かす（move_followers）とき、続く物に動かせない物がある（見えない・直せない・親の期限を過ぎる・子の期限より前・今日より前・K-1967）",
+         "ears_form": "UNWANTED: IF あとに続くチケットに動かせない物があるなら、Kaname は 409 と E-DUE-009 を返し、元のチケットの期限も含めて何も書かない"},
     ],
 }
 
 # 形全体の決まり（欄をまたぐ決まり・K-355 の INPUT_RULES の書き方・代表の答え answer=f0f290e785a9：検査の例外は足さない）。口の振る舞いと同じ 422
 #   1 段は stage_id か stage_key の片方だけ／空の体は断る（どれか 1 欄は要る）／stage_key hold は理由と条件が要る／stage_key todo・doing は理由と条件を付けない
 #   「ほかの欄（担当者など・題名は K-1456 で足した）」は入力の形に無い欄＝知らない欄なので、形が断る（E-VAL-018 の前処理と同じ 422）
-_FIELDS = ["stage_id", "stage_key", "actual_minutes", "hold_reason", "resume_condition", "priority", "priority_reason", "parent_ticket_id", "fields", "estimate_minutes", "due_on", "start_on", "kind_id", "scope_id", "milestone_id", "title", "with_children", "stuck_reason"]   # due_time は due_on と一緒だけなので「どれか 1 欄」には数えない（K-1966）
+_FIELDS = ["stage_id", "stage_key", "actual_minutes", "hold_reason", "resume_condition", "priority", "priority_reason", "parent_ticket_id", "fields", "estimate_minutes", "due_on", "start_on", "kind_id", "scope_id", "milestone_id", "title", "with_children", "stuck_reason"]   # due_time・move_followers は due_on と一緒だけなので「どれか 1 欄」には数えない（K-1966・K-1967）
 INPUT_RULES = {
     "updateTicket": {"allOf": [
         {"not": {"required": ["stage_id", "stage_key"]}},
@@ -176,6 +180,7 @@ INPUT_RULES = {
         {"anyOf": [{"not": {"required": ["due_on"]}}, {"required": ["due_reason"], "properties": {"due_reason": {"type": "string"}}}]},
         {"anyOf": [{"not": {"required": ["due_reason"]}}, {"required": ["due_on"]}]},
         {"anyOf": [{"not": {"required": ["due_time"]}}, {"required": ["due_on"]}]},   # K-1966
+        {"anyOf": [{"not": {"required": ["move_followers"]}}, {"required": ["due_on"]}]},   # K-1967
         {"anyOf": [{"not": {"required": ["expected_due_on"]}}, {"required": ["due_on"]}]},
         {"anyOf": [{"not": {"required": ["expected_start_on"]}}, {"required": ["start_on"]}]},
     ]},

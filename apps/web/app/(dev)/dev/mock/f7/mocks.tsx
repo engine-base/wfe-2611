@@ -235,7 +235,7 @@ export const MOCKS: readonly MockEntry[] = [
   {
     id: "f7-gantt-move",
     screen: "tickets",
-    label: "期限を動かす確かめ（親の期限・あとに続くものは押せない・土日を飛ばす・理由が要る）",
+    label: "期限を動かす確かめ（親の期限・あとに続くものは無い・土日を飛ばす・理由が要る）",
     ticket: "K-482",
     leaf: "K-482",
     widths: [1440],

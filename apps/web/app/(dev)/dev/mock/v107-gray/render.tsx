@@ -16,6 +16,7 @@ import {
 } from "@/features/F7/calendar/views";
 import { AI_LINK_VIEWS } from "./render-ai-link";
 import { DueSoon } from "./render-due-soon";
+import { Follow } from "./render-follow";
 import { ListSideLinks } from "./render-list-side";
 import { LogOps } from "./render-log-ops";
 import { OverviewAmounts, OverviewAmountsNone } from "./render-overview-amounts";
@@ -135,6 +136,7 @@ const VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-signals": SignalDays,
   "v107-stuck": StuckMarks,
   "v107-due-time": DueTime,
+  "v107-follow": Follow,
   "v107-log-ops": LogOps,
   "v107-overview-amounts": OverviewAmounts,
   "v107-overview-amounts-none": OverviewAmountsNone,

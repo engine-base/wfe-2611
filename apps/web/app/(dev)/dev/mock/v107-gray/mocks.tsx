@@ -33,4 +33,5 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-signals", screen: "company-settings", label: "設定：区画「期限と詰まりの印」（期限間近 2 日・保留が続いて詰まり 7 日・返事が無くて詰まり 3 日を選び直せる）", ticket: "K-1957" },
   { id: "v107-stuck", screen: "tickets", label: "「詰まっています」の印（手で上げた理由・保留が 7 日・渡しの返事が 3 日無い）と、上げるボタン → 理由の小窓", ticket: "K-1965" },
   { id: "v107-due-time", screen: "tickets", label: "期限を変える小窓：時刻も選べる（空なら時刻なし・理由は今までどおり必須）", ticket: "K-1966" },
+  { id: "v107-follow", screen: "tickets", label: "ガントで期限を動かす確かめ：あとに続くチケットと動いた後の日付が並び、一緒に動かすかを選べる", ticket: "K-1967" },
 ];

@@ -40,6 +40,9 @@ const CLONED_FROM = /^(.+?)\s*を複製して作った$/;
 const LINK_ADDED: Readonly<Record<string, (to: string) => string>> = {
   derived_from: (to) => `派生元を ${to} にしました`,
   derived_to: (to) => `${to} の派生元になりました`,
+  // K-1967「続く」
+  follows: (to) => `${to} のあとに続くようにしました`,
+  followed_by: (to) => `${to} が、あとに続くようになりました`,
 };
 const changed = (name: string, c: ChangeEntry): string => `${name}を ${show(c.from)} → ${show(c.to)} に変えました`;
 

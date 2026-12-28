@@ -1,5 +1,5 @@
 // つながりの口（K-441・K-59 の葉）：listTicketLinks（読む）・createTicketLink（足す）・deleteTicketLink（外す）。
-//   つながりは関連（向きなし・行は 1 つ）と派生元（from＝派生した側・to＝元）の 2 つだけ（D-125.50・D-128.80・D-150.16）。
+//   つながりは関連（向きなし・行は 1 つ）・派生元（from＝派生した側・to＝元）・続く（from＝あとに続く方・to＝先にやる方・K-1967）の 3 つ。
 //   どの口も withTenant の 1 取引・文 1 つ（DB の関数 1 回）。判定（会社・見える・書ける・消した・自分自身・重複・派生元の輪）は
 //   DB の関数が持つ（security definer・migration 20261122094100）。口は答えの言葉を HTTP に直すだけ。
 //   読む：片方が見えない人には番号だけ（D-128.115）。子の一覧も同じ答え（meta.children）で返す。
@@ -18,8 +18,8 @@ export const LIST_MAX = 200;
 
 /** 足す口が受ける欄は 2 つだけ（知らない欄は欄の名前で 422） */
 const INPUT_FIELDS: readonly string[] = ["other_ticket_id", "kind"];
-/** つながりの種類は 2 つだけ（関連・派生元） */
-const KINDS: readonly string[] = ["related", "derived_from"];
+/** つながりの種類（関連・派生元・続く） */
+const KINDS: readonly string[] = ["related", "derived_from", "follows"];
 
 interface ListAnswer {
   items: unknown[];
@@ -59,7 +59,7 @@ export function createTicketLinkHooks(appPool: pg.Pool): Record<string, Hook> {
         }),
     },
     createTicketLink: {
-      // 入口の契約の形（zod）は欄が無い・kind が 2 つ以外を通すので、ここで欄の名前つきの 422 にする（契約の値域は REQUIRED_INPUTS・VALUE_RANGES と同じ）。
+      // 入口の契約の形（zod）は欄が無い・kind が決めた種類以外を通すので、ここで欄の名前つきの 422 にする（契約の値域は REQUIRED_INPUTS・VALUE_RANGES と同じ）。
       //   知らない欄もその欄の名前で断る（入口の strict な形は欄の名前を出さない）。形の確かめは入口が続けてする
       input: (raw: unknown) => {
         if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return { input: raw as Row };
@@ -73,7 +73,7 @@ export function createTicketLinkHooks(appPool: pg.Pool): Record<string, Hook> {
             : [{ field: "other_ticket_id", message: "uuid" }]),
           ...(typeof body["kind"] === "string" && KINDS.includes(body["kind"])
             ? []
-            : [{ field: "kind", message: "related か derived_from" }]),
+            : [{ field: "kind", message: "related・derived_from・follows のどれか" }]),
         ];
         if (details.length === 0) return { input: raw as Row };
         return { reply: invalid(details) };

@@ -15,8 +15,9 @@ export interface LinkStage {
 /** つながり 1 件（listTicketLinks の data の 1 件・createTicketLink の答え） */
 export interface ApiLink {
   id: string;
-  kind: "related" | "derived_from";
-  side: "derived" | "source" | null;
+  kind: "related" | "derived_from" | "follows";
+  /** after＝このチケットが相手のあとに続く・before＝相手がこのチケットのあとに続く（K-1967） */
+  side: "derived" | "source" | "after" | "before" | null;
   other: {
     id: string | null;
     number: string;
@@ -38,12 +39,14 @@ export interface ApiChild {
 }
 
 /** 小窓の種類 → 口の kind */
-export const apiKindOf = (k: AddLinkKind): ApiLink["kind"] => (k === "related" ? "related" : "derived_from");
+const API_KIND = { related: "related", derived: "derived_from", after: "follows" } as const;
+export const apiKindOf = (k: AddLinkKind): ApiLink["kind"] => API_KIND[k];
 
 const hrefOf = (id: string): string => `/tickets/${encodeURIComponent(id)}`;
 
 function kindOf(l: ApiLink): LinkKind {
   if (l.kind === "related") return "related";
+  if (l.kind === "follows") return l.side === "before" ? "before" : "after";
   return l.side === "source" ? "source" : "derived";
 }
 

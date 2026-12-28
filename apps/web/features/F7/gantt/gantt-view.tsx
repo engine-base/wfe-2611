@@ -41,9 +41,8 @@ import { SetDueDialog } from "./set-due-dialog";
 import { leftStartOf, periodOf, type Range, type Row } from "./gantt-period";
 import type { GanttItem, NewDates } from "./gantt-read";
 import { useGanttData, useParentRow } from "./use-gantt-data";
-import { NO_FOLLOW, daysBetween, useMoveBars, type MoveRow } from "./use-move-bars";
+import { daysBetween, useMoveBars, type MoveRow } from "./use-move-bars";
 
-const FOLLOW_LABEL = "あとに続くものも動かす";
 const HOLD_FAILED = "読み込めませんでした";
 const WHERE = "ガント";
 
@@ -180,7 +179,6 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
   const everHad = useRef(false);
   const data = useGanttData({ scopeId, band: extra, q, enabled: phone === false });
   const { again, dropNone, loadMore, period } = data;
-  const moves = useMoveBars({ onMoved: useCallback((id: string, to?: NewDates) => again(id, to), [again]) });
   const milestones = useTicketMilestones("tickets");
   // 凡例は会社の状態のマスタの順（スマホはガントを出さないので読まない）
   const stageMaster = useStageLegend(phone === false);
@@ -194,6 +192,13 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
   const todayDate = useMemo(() => localDate(today), [today]);
   const scrollTo = useMemo(() => ({ date: localDate(anchor.day), seq: anchor.seq }), [anchor]);
   const byId = useMemo(() => new Map<string, Row>(items.map((r) => [r.id, r])), [items]);
+  const moves = useMoveBars({
+    onMoved: useCallback((id: string, to?: NewDates) => again(id, to), [again]),
+    datesOf: (id) => {
+      const r = byId.get(id);
+      return r ? { start: str(r["start_on"]) || null, due: str(r["due_on"]) } : null;
+    },
+  });
   const flagSrc = milestones.data;
   const bars = useMemo(() => rowsOf(items, range), [items, range]);
   const rows = useMemo(
@@ -405,16 +410,19 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
           to={dlg.to}
           shift={dlg.shift}
           {...(dlg.parent ? { parent: dlg.parent } : {})}
-          followers={[{ text: NO_FOLLOW }]}
-          followLabel={FOLLOW_LABEL}
-          followNote=""
-          followChecked={false}
+          followers={dlg.followers}
+          {...(dlg.followEmpty ? { followEmpty: dlg.followEmpty } : {})}
+          followLabel={dlg.followLabel}
+          followNote={dlg.followNote}
+          followChecked={dlg.followChecked}
+          onFollow={moves.onFollow}
           weekend={dlg.weekend}
           owner={dlg.owner}
           reason={dlg.reason}
           reasonError={dlg.reasonError}
           notice={dlg.notice}
           busy={dlg.busy}
+          waiting={dlg.waiting}
           confirmDate={dlg.confirmDate}
           onReason={moves.onReason}
           onWeekend={moves.onWeekend}

@@ -56,6 +56,8 @@ export function replyOf(r: { error?: unknown; field?: unknown }, where: string):
       return bare("E-DUE-006", 409);
     case "order_state":
       return bare("E-VAL-028", 409);
+    case "follower_blocked":
+      return bare("E-DUE-009", 409);
     case "past":
       return bare("E-VAL-012", 409);
     // 守りの二重の層（口の前処理と同じ決まり。口を通れば起きない）
@@ -65,7 +67,11 @@ export function replyOf(r: { error?: unknown; field?: unknown }, where: string):
       return invalid([{ field, message: TIME_MESSAGE }]);
     case "bad_input":
       return invalid([
-        { field, message: field === "due_reason" || field === "due_time" ? ONLY_WITH_DUE : PAIR_MESSAGE },
+        {
+          field,
+          message:
+            field === "due_reason" || field === "due_time" || field === "move_followers" ? ONLY_WITH_DUE : PAIR_MESSAGE,
+        },
       ]);
     case "reason_required":
       return withField("E-DUE-001", "due_reason");
