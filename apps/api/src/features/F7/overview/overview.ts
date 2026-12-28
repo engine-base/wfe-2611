@@ -5,12 +5,14 @@
 //   答え：by_stage（会社の状態を位置の順に全部・0 件も）・
 //         milestones（②のチケットが使う生きたマイルストーンごとに { milestone: { id, name, due_on }, total, done }・期日の早い順 → 並び → id。
 //                     チケットの無いマイルストーンは出ない・done は段の key が done の物・D-151.21 で D-151.10 を改めた・K-1497）・
-//         recent（直近 14 日のやり取りを、チケットごとに最新の 1 行にまとめ、新しい順に 10 件まで）・total（内訳の合計）
-//   1 つの取引（withTenant）の中で文は 4 つ（見えるか・内訳・マイルストーン・最近の更新）。見えないときは後の文を流さない。本文の 80 文字の切りは SQL の中で行う。ログに題名・本文・番号を出さない
+//         recent（直近 14 日のやり取りを、チケットごとに最新の 1 行にまとめ、新しい順に 10 件まで）・total（内訳の合計）・
+//         remaining（残りの量）・classes（分類ごと。どちらも amounts.ts・K-1958。元の値が無ければ null）
+//   1 つの取引（withTenant）の中で文は 7 つ（見えるか・内訳・マイルストーン・最近の更新・決定・残りの量・分類ごと）。見えないときは後の文を流さない。本文の 80 文字の切りは SQL の中で行う。ログに題名・本文・番号を出さない
 import type pg from "pg";
 import { withTenant } from "@kaname/db/context";
 import { kanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
+import { CLASSES_SQL, REMAINING_SQL, classesOf, remainingOf, type ClassRow, type RemainingRow } from "./amounts.js";
 
 /** 最近の更新に入れるやり取りの窓（日）・件数・本文の長さ。仮の数字（K-477・PM の決め。変えるときは試験の行 008・009・011 の数字も一緒に変える） */
 const RECENT_DAYS = 14;
@@ -54,7 +56,8 @@ with recursive down(id) as (
   select c.id from scopes c join down d on c.parent_id = d.id where c.deleted_at is null
 ),
 t as (
-  select tk.id, tk.number, tk.title, tk.stage_id, tk.milestone_id
+  select tk.id, tk.number, tk.title, tk.stage_id, tk.milestone_id,
+         tk.parent_ticket_id, tk.estimate_minutes, tk.start_on, tk.created_at, tk.completed_at
     from tickets tk
    where tk.tenant_id = app.tenant_id()
      and tk.deleted_at is null
@@ -138,7 +141,9 @@ export function createGetScopeOverview(appPool: pg.Pool): (a: HookArgs) => Promi
       const milestones = (await cl.query<MilestoneRow>(MILESTONE_SQL, [scopeId])).rows;
       const recent = (await cl.query<RecentRow>(RECENT_SQL, [scopeId])).rows;
       const decisions = (await cl.query<DecisionRow>(DECISIONS_SQL, [scopeId])).rows;
-      return { stages, milestones, recent, decisions };
+      const remaining = (await cl.query<RemainingRow>(REMAINING_SQL(DOWN), [scopeId])).rows[0];
+      const classes = (await cl.query<ClassRow>(CLASSES_SQL(DOWN), [scopeId])).rows;
+      return { stages, milestones, recent, decisions, remaining, classes };
     });
     if (!data) return notFound();
     return {
@@ -168,6 +173,8 @@ export function createGetScopeOverview(appPool: pg.Pool): (a: HookArgs) => Promi
             by: r.by_id ? { id: r.by_id, display_name: r.by_name ?? "" } : null,
             text: r.text,
           })),
+          remaining: remainingOf(data.remaining),
+          classes: classesOf(data.classes),
           total: data.stages.reduce((sum, s) => sum + s.n, 0),
         },
       },

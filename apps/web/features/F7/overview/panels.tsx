@@ -1,11 +1,12 @@
 "use client";
 // 概要（キャンバス Overview・D-128.10・D-151.10）の部品：最近の更新・状態の内訳・残りの量・マイルストーン・分類ごと。値を受け取って描くだけ（K-480）。
-//   契約どおりに出すのは 状態の内訳・マイルストーンの進み・最近の更新。「残りの量」と「分類ごと」は契約にも決定にも無いので、空の枠をグレーで押せない形に置く（D-145.9）。
+//   「残りの量」と「分類ごと」は amounts.tsx（K-1958 で口の値を描く形にした）。箱の形は box.tsx。
 //   マイルストーンは開始日・終わりの日の列が無い間は 0 件（空の一言を出す）。同じチケットはまとめて 1 行（D-128.10）
-import type { ReactNode } from "react";
 import { ColorTag, type ColorKey } from "@/components/k";
 import { personTone } from "@/components/k/tone";
 import { ColorRect } from "../gantt/gantt-bar";
+import { ClassCounts, RemainingLine, type ClassCountsProps, type RemainingLineProps } from "./amounts";
+import { Box } from "./box";
 import "./tones.css";
 
 export interface UpdateItem {
@@ -42,39 +43,6 @@ export interface UpdateFeedProps {
   days: readonly UpdateDay[];
   /** 0 件のときの 1 行（無ければ「最近の更新はありません」） */
   none?: string;
-}
-
-function Box({
-  id,
-  title,
-  aside,
-  empty,
-  tip,
-  children,
-}: {
-  id: string;
-  title: string;
-  aside?: ReactNode;
-  /** 空の枠（グレー・押せない形） */
-  empty?: boolean;
-  tip?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      className="k-f7-overview-box"
-      aria-labelledby={id}
-      data-empty={empty || undefined}
-      aria-disabled={empty ? "true" : undefined}
-      title={tip}
-    >
-      <h2 id={id} className="k-f7-overview-box-title">
-        {title}
-        {aside ? <span className="k-f7-overview-box-aside">{aside}</span> : null}
-      </h2>
-      {children}
-    </section>
-  );
 }
 
 /** 最近の更新：日ごとの見出しと、1 件 3 行（誰が・どのチケット・変更の 1 行） */
@@ -194,19 +162,6 @@ export function StatusBar({ summary, counts }: StatusBarProps) {
   );
 }
 
-/** 残りの量（折れ線）：契約にも決定にも無いので、空の枠をグレーで置く */
-export function RemainingLine() {
-  return (
-    <Box id="k-f7-overview-remaining" title="残りの量" empty tip="残りの量（準備中）">
-      <div className="k-f7-overview-frame" aria-hidden="true" />
-      <div className="k-f7-overview-legend" aria-hidden="true">
-        <span>━ 実績</span>
-        <span>┅ 予定</span>
-      </div>
-    </Box>
-  );
-}
-
 export interface MilestoneRow {
   name: string;
   percent: number;
@@ -249,23 +204,18 @@ export function MilestoneList({ items }: { items: readonly MilestoneRow[] }) {
   );
 }
 
-/** 分類ごと：契約にも決定にも無いので、空の枠をグレーで置く */
-export function ClassCounts() {
-  return (
-    <Box id="k-f7-overview-classes" title="分類ごと" empty tip="分類ごと（準備中）">
-      <div className="k-f7-overview-frame" data-short aria-hidden="true" />
-    </Box>
-  );
-}
-
 export interface OverviewPanelsProps {
   feed: UpdateFeedProps;
   status: StatusBarProps;
   milestones: readonly MilestoneRow[];
+  /** 残りの量（元の値が無ければ null・K-1958） */
+  remaining: RemainingLineProps | null;
+  /** 分類ごと（元の値が無ければ null・K-1958） */
+  classes: ClassCountsProps | null;
 }
 
 /** 概要の本文：左に最近の更新、右に 状態・残りの量・マイルストーン・分類ごと */
-export function OverviewPanels({ feed, status, milestones }: OverviewPanelsProps) {
+export function OverviewPanels({ feed, status, milestones, remaining, classes }: OverviewPanelsProps) {
   return (
     <div className="k-list-body k-fixed-scroll" data-panes="wide">
       <section className="k-list-main" aria-labelledby="tickets-title">
@@ -273,9 +223,9 @@ export function OverviewPanels({ feed, status, milestones }: OverviewPanelsProps
       </section>
       <aside className="k-list-side" aria-label="概要の右の列">
         <StatusBar {...status} />
-        <RemainingLine />
+        <RemainingLine value={remaining} />
         <MilestoneList items={milestones} />
-        <ClassCounts />
+        <ClassCounts value={classes} />
       </aside>
     </div>
   );

@@ -1,4 +1,4 @@
-// K-480「概要：グループの状態の内訳・最近の更新・節目（0 件）・空の枠（残りの量・分類ごと）を口につなぐ」の画面の試験（実 Chrome・実装より先に積む）。
+// K-480「概要：グループの状態の内訳・最近の更新・節目（0 件）・残りの量・分類ごと（K-1958）を口につなぐ」の画面の試験（実 Chrome・実装より先に積む）。
 //   正のモック：/dev/mock/f7 の f7-overview（本番と同じ部品 features/F7/overview・代表 OK 待ち）。
 //   口：getScopeOverview（GET /api/v1/scopes/:id/overview・K-477）。答えは 4 つの鍵 { by_stage, milestones, recent, total }：
 //     by_stage の 1 件は { stage: { id, key, name }, count }・recent の 1 件は { ticket: { id, number, title }, at, by: { id, display_name } | null, kind（post・change・system）, text, count }・
@@ -6,7 +6,7 @@
 //   外枠・一覧・口は前からの土台 list-mock.ts と K-478 の f7-list-mock.ts（mockMine）。固定の待ちは使わない。時計は page.clock で固定する。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { countWrites, expectInert, overflowX, WIDTHS } from "./kit";
+import { countWrites, overflowX, WIDTHS } from "./kit";
 import { gate, idOf, open } from "./list-mock";
 import { SALES, SUZUKI, mockMine, type Reply } from "./f7-list-mock";
 import { MATCH_WIDTHS, matchMock } from "./stage2-match";
@@ -262,23 +262,94 @@ test("K1944-UI-001 「決定」で 0 件：口の decisions が空なら「こ�
   await expect.poll(() => ov.reads).toBe(1);
 });
 
-test("K480-UI-007 節目と空の枠：節目は 0 件なので「節目はまだありません」。「残りの量」「分類ごと」は空の枠のグレー（aria-disabled・title に準備中・押しても口を呼ばない）。メンバーの顔・メンバー数・AI の数は出さない（口に値が無い・D-144.3）", async ({
+test("K480-UI-007 節目・残りの量・分類ごとの元の値が無いとき：節目は「マイルストーンはまだありません」。残りの量・分類ごとは、何を入れると出るかの 1 行（押せないグレーの枠は出さない・K-1958）。メンバーの顔・メンバー数・AI の数は出さない（口に値が無い・D-144.3）", async ({
   page,
 }) => {
   await mockOverview(page);
-  const writes = countWrites(page);
   await openOverview(page);
   await expect(side(page).getByRole("region", { name: "マイルストーン", exact: true })).toContainText(
     "マイルストーンはまだありません",
   );
-  for (const name of ["残りの量", "分類ごと"]) {
-    const box = side(page).locator('section[aria-disabled="true"]', {
-      has: page.getByRole("heading", { name, exact: true }),
-    });
-    await expectInert(page, box, name, writes);
-    await expect(box).toHaveAttribute("title", `${name}（準備中）`);
-  }
+  await expect(side(page).getByRole("region", { name: "残りの量", exact: true })).toContainText(
+    "マイルストーンのチケットに予定の時間を入れると出ます",
+  );
+  await expect(side(page).getByRole("region", { name: "分類ごと", exact: true })).toContainText(
+    "追加項目に「1 つ選ぶ」の項目を足すと出ます",
+  );
+  await expect(side(page).locator('[aria-disabled="true"]')).toHaveCount(0);
   await expect(page.locator(".k-f7-overview-faces")).toHaveCount(0);
+});
+
+/** 残りの量・分類ごとの口の値（K-1958） */
+const REMAINING = {
+  milestone: { id: idOf(901), name: "11月 末締め", due_on: "2026-11-11" },
+  start_on: "2026-10-22",
+  today: "2026-11-02",
+  total_minutes: 2400,
+  points: [
+    { day: "2026-10-22", minutes: 2400 },
+    { day: "2026-10-28", minutes: 1800 },
+    { day: "2026-11-02", minutes: 1800 },
+  ],
+  behind_minutes: 720,
+};
+const CLASSES = {
+  field: { id: idOf(910), name: "分類" },
+  options: [
+    { id: idOf(911), name: "請求", color_key: "teal", total: 12, done: 9 },
+    { id: idOf(912), name: "提案", color_key: "blue", total: 0, done: 0 },
+  ],
+};
+
+test("K1958-UI-001 残りの量：マイルストーンの名前・折れ線（role=img に「いまの残り 30h・予定より 12h 遅れ」）・実績の線は残りが変わった日に段で下りる・目盛り 40h と 10/22・11/11・「予定より 12h 遅れ」が見える。口は 1 回", async ({
+  page,
+}) => {
+  const { ov } = await mockOverview(page, overview({ remaining: REMAINING, classes: CLASSES }));
+  await openOverview(page);
+  const box = side(page).getByRole("region", { name: /^残りの量/ });
+  await expect(box.getByRole("heading")).toContainText("11月 末締め");
+  await expect(box.getByRole("img", { name: "残りの量の推移。いまの残り 30h・予定より 12h 遅れ" })).toBeVisible();
+  await expect(box.locator("polyline")).toHaveAttribute("points", "34,20 128.8,20 128.8,46.3 207.8,46.3 207.8,46.3");
+  for (const t of ["40h", "10/22", "11/11", "予定より 12h 遅れ"])
+    await expect(box.getByText(t, { exact: true }), t).toBeVisible();
+  await expect.poll(() => ov.reads).toBe(1);
+});
+
+test("K1958-UI-002 分類ごと：選択肢ごとに 名前の札・帯・「9 / 12」。0 件の選択肢は「0 / 0」で帯の幅 0。名前は一覧をその選択肢で絞った道（cf=<項目>:<選択肢>・scope）", async ({
+  page,
+}) => {
+  await mockOverview(page, overview({ remaining: REMAINING, classes: CLASSES }));
+  await openOverview(page);
+  const box = side(page).getByRole("region", { name: /^分類ごと/ });
+  const rows = box.getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText("9 / 12");
+  await expect(rows.nth(0).locator("rect")).toHaveAttribute("width", "75");
+  await expect(rows.nth(1)).toContainText("0 / 0");
+  await expect(rows.nth(1).locator("rect")).toHaveAttribute("width", "0");
+  const href = await rows.nth(0).getByRole("link", { name: "請求" }).getAttribute("href");
+  const q = new URL(href ?? "", "http://x").searchParams;
+  expect([q.get("view"), q.get("scope"), q.get("cf")]).toEqual(["all", SALES, `${idOf(910)}:${idOf(911)}`]);
+});
+
+test("K1958-UI-003 残りの量・分類ごとが在るときも、幅 320・375・1440 で横にはみ出さない", async ({ page }) => {
+  await mockOverview(page, overview({ remaining: REMAINING, classes: CLASSES }));
+  for (const w of [320, 375, 1440]) {
+    await openOverview(page, w);
+    await expect(side(page).locator("polyline")).toBeVisible();
+    expect(await overflowX(page), `幅 ${w}`).toBe(0);
+  }
+});
+
+test("K1958-MK-001 下絵 v107-overview-amounts：折れ線と「予定より 4h 遅れ」・分類 4 行。値が無い形（-none）は 1 行ずつ", async ({
+  page,
+}) => {
+  await page.goto("/dev/mock/v107-gray/v107-overview-amounts");
+  await expect(page.locator("polyline")).toHaveCount(1);
+  await expect(page.getByText("予定より 4h 遅れ", { exact: true })).toBeVisible();
+  await expect(page.locator(".k-f7-overview-classes > li")).toHaveCount(4);
+  await page.goto("/dev/mock/v107-gray/v107-overview-amounts-none");
+  await expect(page.locator(".k-f7-overview-none")).toHaveCount(2);
 });
 
 test("K480-UI-008 グループを選んでいない概要（/tickets?view=overview）：概要の口を呼ばず、「グループを選んでください」とグループの札を出す（v1.0.4 の K-1414 で「グループを選ぶと、概要が見られます」の 1 文から替えた）。左のメニューのグループへ移れる", async ({
@@ -433,11 +504,10 @@ const OV_PAIRS = [
   pair("side", ".k-list-side", ["width"]),
   pair("status", '[aria-labelledby="k-f7-overview-status"]', BOXP),
   pair("bar", ".k-f7-overview-bar", ["width", "height", "border-top-left-radius"]),
-  pair("empty-box", '.k-f7-overview-box[data-empty="true"]', [...BOXP, "opacity"]),
 ];
 
 for (const w of MATCH_WIDTHS.filter((x) => x !== 768)) {
-  test(`K480-UI-015 モック f7-overview 幅 ${w}：最近の更新の箱・1 件の位置・札・丸い印・右の列・状態の棒・空の枠の値（位置・大きさ・色・角丸。字と数は見本の値なので比べない）が本番と同じ。見出しの横のメンバーの顔は本番に出さないので比べない`, async ({
+  test(`K480-UI-015 モック f7-overview 幅 ${w}：最近の更新の箱・1 件の位置・札・丸い印・右の列・状態の棒の値（位置・大きさ・色・角丸。字と数は見本の値なので比べない）が本番と同じ。見出しの横のメンバーの顔は本番に出さないので比べない`, async ({
     browser,
   }) => {
     const r = await matchMock(

@@ -34,6 +34,9 @@ export interface Overview {
   recent: readonly OverviewEvent[];
   /** 直近の決定（改められていない物・新しい順・K-1944）。kind は decision・count は 1 */
   decisions: readonly OverviewEvent[];
+  /** 残りの量・分類ごと（口の値のまま。形は amounts-data.ts が読む・K-1958） */
+  remaining: unknown;
+  classes: unknown;
   total: number;
 }
 
@@ -101,7 +104,15 @@ export function overviewOf(data: unknown): Overview {
       count: 1,
     };
   });
-  return { stages, milestones, recent, decisions, total: num(d["total"]) };
+  return {
+    stages,
+    milestones,
+    recent,
+    decisions,
+    remaining: d["remaining"],
+    classes: d["classes"],
+    total: num(d["total"]),
+  };
 }
 
 /** マイルストーンの進み → 部品の行（口の並びのまま・割合は切り捨て・全部完了なら「MM/DD 終了」・名前は一覧をそのマイルストーンで絞った道） */

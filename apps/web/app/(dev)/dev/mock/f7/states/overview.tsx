@@ -21,6 +21,7 @@ import {
   type DayItem,
 } from "@/features/F7/calendar/views";
 import { GanttChart, HoldHint, MoveImpactDialog } from "@/features/F7/gantt/views";
+import { classCountsOf, remainingLineOf } from "@/features/F7/overview/amounts-data";
 import {
   MobileMineBody,
   OverviewPanels,
@@ -462,6 +463,33 @@ export const OVERVIEW: OverviewPanelsProps = {
     ],
   },
   milestones: [],
+  // 残りの量・分類ごと（K-1958）：キャンバス Overview の見本の値
+  remaining: remainingLineOf({
+    milestone: { id: "m1", name: "11月 末締め", due_on: "2026-11-30" },
+    start_on: "2026-11-01",
+    today: "2026-11-19",
+    total_minutes: 2400,
+    points: [
+      { day: "2026-11-01", minutes: 2400 },
+      { day: "2026-11-05", minutes: 2160 },
+      { day: "2026-11-09", minutes: 1980 },
+      { day: "2026-11-13", minutes: 1500 },
+      { day: "2026-11-19", minutes: 1150 },
+    ],
+    behind_minutes: 240,
+  }),
+  classes: classCountsOf(
+    {
+      field: { id: "f1", name: "分類" },
+      options: [
+        { id: "o1", name: "請求", color_key: "teal", total: 12, done: 9 },
+        { id: "o2", name: "提案", color_key: "blue", total: 14, done: 6 },
+        { id: "o3", name: "問い合わせ", color_key: "violet", total: 24, done: 20 },
+        { id: "o4", name: "応募", color_key: "brown", total: 22, done: 10 },
+      ],
+    },
+    "s1",
+  ),
 };
 
 // ---------------------------------------------------------------- カレンダー（#15・#16）

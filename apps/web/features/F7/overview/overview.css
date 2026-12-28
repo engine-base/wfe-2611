@@ -196,10 +196,6 @@
   border-radius: var(--k-c-list-box-radius);
   background: var(--k-c-list-box-bg);
 }
-.k-f7-overview-box[data-empty] {
-  opacity: var(--k-c-button-disabled-opacity);
-  cursor: not-allowed;
-}
 .k-f7-overview-box-title {
   display: flex;
   flex-wrap: wrap;
@@ -338,16 +334,51 @@
   font-weight: var(--k-fw-label-md);
 }
 
-/* ---- 残りの量・分類ごと（空の枠） ---- */
-.k-f7-overview-frame {
-  height: calc(var(--k-s-xl) * 2);
-  margin: var(--k-s-md) var(--k-s-md) var(--k-s-sm);
-  border: var(--k-c-state-empty-border);
-  border-radius: var(--k-r-md);
+/* ---- 残りの量（折れ線）・分類ごと（K-1958） ---- */
+.k-f7-overview-line {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--k-s-sm) var(--k-s-md);
 }
-.k-f7-overview-frame[data-short] {
-  height: calc(var(--k-s-xl) + var(--k-s-md));
-  margin-bottom: var(--k-s-md);
+.k-f7-overview-line-grid {
+  stroke: var(--k-line);
+}
+.k-f7-overview-line-plan {
+  stroke: var(--k-on-surface-variant);
+}
+.k-f7-overview-line-actual {
+  fill: none;
+  stroke: var(--k-primary);
+  stroke-width: 2;
+}
+.k-f7-overview-line-now {
+  fill: var(--k-primary);
+}
+.k-f7-overview-line-text {
+  fill: var(--k-on-surface-variant);
+}
+.k-f7-overview-behind {
+  margin-left: auto;
+}
+.k-f7-overview-behind[data-late] {
+  color: var(--k-error);
+}
+.k-f7-overview-classes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-f7-overview-classes > li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  align-items: center;
+  gap: var(--k-s-sm);
+  padding: var(--k-c-list-box-row-pad);
+}
+.k-f7-overview-classes > li > a {
+  display: inline-flex;
+  min-width: 0;
 }
 .k-f7-overview-legend {
   display: flex;

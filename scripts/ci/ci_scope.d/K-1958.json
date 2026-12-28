@@ -1,0 +1,14 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/api/src/features/F7/overview/amounts.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/scope-overview.test.ts",
+    "apps/api/test/features/F7/overview-milestones.test.ts"
+   ]
+  }
+ ],
+ "reads_ok": {}
+}

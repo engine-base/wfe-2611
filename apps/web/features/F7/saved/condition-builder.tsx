@@ -1,7 +1,7 @@
 "use client";
 // 条件を組む（キャンバス LsFilter・一覧の検索条件「詳しく」・K-478）。
 //   上から：題（件数は出さない：口が総数を返さない）／ことばで探す（AI・まだ使えないので押せない形・D-145.9）／条件の行（かつ）／＋ 条件・＋ まとまり（押せない形）／足の行。
-//   行は 項目・言い方・値の選ぶ欄（共通の KSelect・帯の形・項目名は読み上げだけ・K-1444）と × で外す。口が AND と 1 つの値だけなので、項目は 担当者・状態・種別・期限（分類は押せない）。
+//   行は 項目・言い方・値の選ぶ欄（共通の KSelect・帯の形・項目名は読み上げだけ・K-1444）と × で外す。口が AND と 1 つの値だけなので、項目は 担当者・状態・種別・期限・選ぶ型の追加項目。
 //   会社の追加項目（選ぶ型・K-1596）は choices.customFields に在る分だけ項目の選びに足す（無い会社では何も足さない）。言い方は「が」・値は選択肢。
 //   「この条件で見る」で行を欄に直して（filter-params.ts の paramsOf）呼ぶ側へ渡す。誤りのある行は行の下に文を出し、渡さない。
 //   items（見本の行）だけを渡すと、見本の値をそのまま描く（モック）
@@ -130,8 +130,6 @@ const kOpt = (o: Opt, disabled = false): KOption => ({
   look: { kind: "plain", name: o.label },
   ...(disabled ? { disabled } : {}),
 });
-/** 項目の「分類」は口が受けないので押せない形で最後に置く（D-145.9） */
-const CLASS_OPT = kOpt({ value: "class", label: "分類" }, true);
 
 function Pick({
   label,
@@ -140,15 +138,14 @@ function Pick({
   options,
   onChange,
   placeholder,
-  extra = [],
-}: { label: string; name: string; placeholder?: string; extra?: readonly KOption[] } & RowViewProps["field"]) {
+}: { label: string; name: string; placeholder?: string } & RowViewProps["field"]) {
   return (
     <KSelect
       size="bar"
       labelHidden
       label={label}
       name={name}
-      options={[...options.map((o) => kOpt(o, o.disabled ?? false)), ...extra]}
+      options={options.map((o) => kOpt(o, o.disabled ?? false))}
       value={value === "" ? null : value}
       {...(onChange ? { onChange: (v: string | null) => onChange(v ?? "") } : {})}
       {...(placeholder !== undefined ? { placeholder } : {})}
@@ -161,7 +158,7 @@ function RowView({ nameKey, lead, field, op, val, range, removeLabel, onRemove, 
   return (
     <li className="k-f7-saved-cond-row">
       <span className="k-f7-saved-cond-lead">{lead}</span>
-      <Pick label="項目" name={`cond-${nameKey}-field`} placeholder="項目を選ぶ" extra={[CLASS_OPT]} {...field} />
+      <Pick label="項目" name={`cond-${nameKey}-field`} placeholder="項目を選ぶ" {...field} />
       <Pick label="言い方" name={`cond-${nameKey}-op`} {...op} />
       <span className="k-f7-saved-cond-values">
         <Pick label="値" name={`cond-${nameKey}-value`} placeholder="値を選ぶ" {...val} />

@@ -9,10 +9,8 @@ export {
   type MobileTicketRowProps,
 } from "./mine-parts";
 export {
-  ClassCounts,
   MilestoneList,
   OverviewPanels,
-  RemainingLine,
   StatusBar,
   UpdateFeed,
   type MilestoneRow,
@@ -24,4 +22,5 @@ export {
   type UpdateFilter,
   type UpdateItem,
 } from "./panels";
+export { ClassCounts, RemainingLine, type ClassCountsProps, type RemainingLineProps } from "./amounts";
 export { ViewEmpty, type EmptyView } from "./view-empty";
