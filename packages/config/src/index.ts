@@ -88,7 +88,18 @@ export interface Config {
     issuerContact: string;
     note: string;
   };
+  /** カード払いの決済の会社の設定（K-2043・D-202.5）。PAYMENT_SECRET_KEY・PAYMENT_PUBLISHABLE_KEY・PAYMENT_WEBHOOK_SECRET の 3 つが
+   *  全部在るときだけカードを使える。1 つも無ければ null（画面は「準備中」・請求書払いだけ）。一部だけ・組み違いは起動時に止める */
+  payment?: PaymentConfig | null;
   port: number;
+}
+export interface PaymentConfig {
+  /** サーバーだけが使う鍵 */
+  secretKey: string;
+  /** 画面に渡してよい公開の鍵 */
+  publishableKey: string;
+  /** 受け口（POST /api/webhooks/payment）の署名を確かめる鍵 */
+  webhookSecret: string;
 }
 
 /** 支払い条件の既定（BILLING_TERMS が無いとき） */
@@ -150,6 +161,9 @@ export const ENV_KEYS = [
   "OPENAI_SIWC_SCOPES",
   "OPENAI_SIWC_API_BASE",
   "OPENAI_SIWC_MODEL",
+  "PAYMENT_SECRET_KEY",
+  "PAYMENT_PUBLISHABLE_KEY",
+  "PAYMENT_WEBHOOK_SECRET",
 ] as const;
 export type EnvKey = (typeof ENV_KEYS)[number];
 /** migration が役割に入れるパスワード（T-F-18）。process.env を読むのはここだけ（X-002） */
@@ -290,6 +304,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     siwc: siwcFrom(env),
     edgeEcho: env["KANAME_EDGE_ECHO"] === "1",
     billing: billingFrom(env),
+    payment: paymentFrom(env),
     port: Number(env["PORT"] ?? 3001),
   };
 }
@@ -332,5 +347,34 @@ export function siwcFrom(env: Readonly<Record<string, string | undefined>>): Siw
     scopes,
     ...(apiBase ? { apiBase } : {}),
     ...(model ? { model } : {}),
+  };
+}
+
+const PAYMENT_KEYS = ["PAYMENT_SECRET_KEY", "PAYMENT_PUBLISHABLE_KEY", "PAYMENT_WEBHOOK_SECRET"] as const;
+const PAYMENT_SHAPE = {
+  PAYMENT_SECRET_KEY: /^(?:sk|rk)_(test|live)_\w+$/,
+  PAYMENT_PUBLISHABLE_KEY: /^pk_(test|live)_\w+$/,
+  PAYMENT_WEBHOOK_SECRET: /^whsec_\S+$/,
+} as const;
+/** カード払いの設定を読む（K-2043）。3 つとも無ければ null。一部だけ・置き違い・試しと本番の混ざりは投げる（誤りの文に値を出さない） */
+export function paymentFrom(env: Readonly<Record<string, string | undefined>>): PaymentConfig | null {
+  const v = Object.fromEntries(PAYMENT_KEYS.map((k) => [k, (env[k] ?? "").trim()])) as Record<
+    (typeof PAYMENT_KEYS)[number],
+    string
+  >;
+  const none = PAYMENT_KEYS.filter((k) => v[k] === "");
+  if (none.length === PAYMENT_KEYS.length) return null;
+  if (none.length) throw new Error(`カード払いの設定が一部だけです。3 つとも入れる：${none.join("・")}`);
+  const wrong = PAYMENT_KEYS.filter((k) => !PAYMENT_SHAPE[k].test(v[k]));
+  if (wrong.length) throw new Error(`カード払いの設定の形が違います（鍵の置き違いを確かめる）：${wrong.join("・")}`);
+  const mode = (k: "PAYMENT_SECRET_KEY" | "PAYMENT_PUBLISHABLE_KEY") => PAYMENT_SHAPE[k].exec(v[k])?.[1];
+  if (mode("PAYMENT_SECRET_KEY") !== mode("PAYMENT_PUBLISHABLE_KEY"))
+    throw new Error(
+      "カード払いの鍵に、試しの物と本番の物が混ざっています：PAYMENT_SECRET_KEY・PAYMENT_PUBLISHABLE_KEY",
+    );
+  return {
+    secretKey: v.PAYMENT_SECRET_KEY,
+    publishableKey: v.PAYMENT_PUBLISHABLE_KEY,
+    webhookSecret: v.PAYMENT_WEBHOOK_SECRET,
   };
 }

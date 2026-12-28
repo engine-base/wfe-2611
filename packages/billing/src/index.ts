@@ -1,4 +1,4 @@
-// 関門 C7 決済・課金：billing.<op>(input, ctx) だけ。stripe SDK はこのパッケージの外では使えない（CI G22）。段階 1 は請求書払い（D-002・D-075.4）。
+// 関門 C7 決済・課金：billing.<op>(input, ctx) だけ。stripe SDK はこのパッケージの外では使えない（CI G22）。請求書払いとカード払いの両方（D-202）。カードの呼び出しは card-provider.ts。
 // 関門の中で 1 回だけ：認可（誰が課金操作できるか）→ 冪等性キー（二重課金の防止）→ プラン上限との整合 → 実行 → 証跡。Webhook は署名検証（段階 2 のカード決済で使う）。
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { TenantContext } from "@kaname/db/context";
@@ -113,3 +113,4 @@ export class BillingGateway {
 }
 
 export * from "./mcp-plan.js";
+export * from "./card-provider.js";

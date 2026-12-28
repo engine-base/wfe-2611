@@ -40,6 +40,17 @@
       "ci_check": "pnpm ci:choke -- --id C1 && pnpm ci:net-boundary",
       "exceptions": [
         {
+          "id": "X-020",
+          "path": "packages/billing/src/card-provider.ts",
+          "reason": "カード払いの決済の会社への通信は関門 C7 の中の作業。業務の外部送信（C1）ではない（K-2043・D-202）",
+          "compensating_control": "宛先はコードに固定した決済の会社の API の 1 つだけ（利用者由来の URL を受け取らない・転送は追わない・上限 20 秒）。書く呼び出しは冪等の鍵が必須。金額は DB から読んだ請求書の額だけ。カード番号は扱わない。失敗の理由に鍵・生の文を入れない",
+          "expires_at": null,
+          "source": [
+            "D-202.1",
+            "D-202.2"
+          ]
+        },
+        {
           "id": "X-005",
           "path": "packages/secrets/src/infisical.ts",
           "reason": "資格情報の預かり先（Infisical）への通信は関門 C8 の中の作業。業務の外部送信（C1）ではない（D-101）",
