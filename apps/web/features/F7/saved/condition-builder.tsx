@@ -40,6 +40,18 @@ export interface ConditionRow {
 export type ConditionItem =
   { kind: "row"; row: ConditionRow } | { kind: "group"; join: string; rows: readonly ConditionRow[] };
 
+/** まとまりを組む口（K-2040 の下見。渡さなければ「＋ まとまり」は押せない形のまま）。at は items の中の順番 */
+export interface ConditionGroupActs {
+  onAdd: () => void;
+  /** まとまりの中の「どれか」「全部」を替える */
+  onJoin: (at: number, join: string) => void;
+  onAddRow: (at: number) => void;
+  onRemoveRow: (at: number, row: number) => void;
+  onRemove: (at: number) => void;
+}
+/** まとまりの中のつなぎ方 */
+export const GROUP_JOINS = ["どれか 1 つに当てはまる", "全部に当てはまる"] as const;
+
 export interface ConditionChoices {
   people: readonly { id: string; name: string }[];
   kinds: readonly { id: string; name: string }[];
@@ -54,6 +66,8 @@ export interface ConditionBuilderProps {
   aiSample: string;
   /** 見本の行（モック）。choices を渡したときは使わない */
   items?: readonly ConditionItem[];
+  /** まとまりを組む口（K-2040 の下見） */
+  groupActs?: ConditionGroupActs;
   /** 選びに出す名前。渡したら行を組める */
   choices?: ConditionChoices;
   /** 状態の値を選ぶのに段の名前が要るとき（1 回だけ読む） */
@@ -190,26 +204,93 @@ function RowView({ nameKey, lead, field, op, val, range, removeLabel, onRemove, 
 }
 
 /** 見本の行（モック）を同じ形で描く */
-function SampleRow({ nameKey, lead, row }: { nameKey: string; lead: string; row: ConditionRow }) {
+function SampleRow({
+  nameKey,
+  lead,
+  row,
+  onRemove,
+}: {
+  nameKey: string;
+  lead: string;
+  row: ConditionRow;
+  onRemove?: () => void;
+}) {
   const value = row.values?.join("・") ?? row.text ?? "";
   return (
     <RowView
       nameKey={nameKey}
       lead={lead}
-      field={{ value: "sample", options: [{ value: "sample", label: row.field }] }}
+      field={{ value: row.field ? "sample" : "", options: [{ value: "sample", label: row.field }] }}
       op={{ value: row.op, options: [{ value: row.op, label: row.op }] }}
-      val={{ value: "sample", options: [{ value: "sample", label: value }] }}
-      removeLabel={row.field}
+      val={{ value: value ? "sample" : "", options: [{ value: "sample", label: value }] }}
+      removeLabel={row.field || "条件"}
+      {...(onRemove ? { onRemove } : {})}
     />
   );
 }
 
-function SampleItems({ items }: { items: readonly ConditionItem[] }) {
+/** まとまり 1 つ（組む口が在る時）：頭に「次の ［どれか／全部］」と、まとまりごと外す ×・中に行と「＋ 条件」 */
+function EditGroup({
+  at,
+  lead,
+  item,
+  acts,
+}: {
+  at: number;
+  lead: string;
+  item: Extract<ConditionItem, { kind: "group" }>;
+  acts: ConditionGroupActs;
+}) {
+  const between = item.join === GROUP_JOINS[0] ? "または" : "かつ";
+  return (
+    <li className="k-f7-saved-cond-group">
+      <div className="k-f7-saved-cond-row">
+        <span className="k-f7-saved-cond-lead">{lead}</span>
+        <span className="k-f7-saved-cond-text">次の条件の</span>
+        <Pick
+          label="まとまりのつなぎ方"
+          name={`cond-g${at}-join`}
+          value={item.join}
+          options={GROUP_JOINS.map((j) => ({ value: j, label: j }))}
+          onChange={(v) => acts.onJoin(at, v)}
+        />
+        <button
+          type="button"
+          className="k-f7-saved-cond-x"
+          aria-label="まとまりごと外す"
+          onClick={() => acts.onRemove(at)}
+        >
+          ×
+        </button>
+      </div>
+      <ul className="k-f7-saved-cond-list" aria-label="まとまりの条件">
+        {item.rows.map((r, j) => (
+          <SampleRow
+            key={`${r.field}-${j}`}
+            nameKey={`g${at}-${j}`}
+            lead={j === 0 ? "" : between}
+            row={r}
+            onRemove={() => acts.onRemoveRow(at, j)}
+          />
+        ))}
+      </ul>
+      <div className="k-f7-saved-cond-add">
+        <Button size="sm" variant="outlined" onClick={() => acts.onAddRow(at)}>
+          ＋ このまとまりに条件
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+function SampleItems({ items, acts }: { items: readonly ConditionItem[]; acts: ConditionGroupActs | undefined }) {
   return (
     <>
       {items.map((it, i) =>
         it.kind === "row" ? (
           <SampleRow key={`${it.row.field}-${i}`} nameKey={`s${i}`} lead={i === 0 ? "条件" : "かつ"} row={it.row} />
+        ) : acts ? (
+          <EditGroup key={`group-${i}`} at={i} lead={i === 0 ? "条件" : "かつ"} item={it} acts={acts} />
         ) : (
           <li key={`group-${i}`} className="k-f7-saved-cond-group">
             <p className="k-f7-saved-cond-lead">まとまり：{it.join}</p>
@@ -283,6 +364,7 @@ function EditRows({ s, choices }: { s: ReturnType<typeof useRows>; choices: Cond
 export function ConditionBuilder({
   aiSample,
   items = [],
+  groupActs,
   choices,
   onNeedStages,
   onApply,
@@ -310,7 +392,7 @@ export function ConditionBuilder({
         </Button>
       </div>
       <ul className="k-f7-saved-cond-list" aria-label="条件">
-        {choices ? <EditRows s={s} choices={choices} /> : <SampleItems items={items} />}
+        {choices ? <EditRows s={s} choices={choices} /> : <SampleItems items={items} acts={groupActs} />}
       </ul>
       {choices && cfFull(s.rows) ? (
         <p className="k-f7-saved-note" role="status">
@@ -321,9 +403,15 @@ export function ConditionBuilder({
         <Button size="sm" variant="outlined" onClick={choices ? s.add : undefined}>
           ＋ 条件
         </Button>
-        <Button size="sm" variant="outlined" {...PENDING_PROPS} title="まとまり（準備中）">
-          ＋ まとまり
-        </Button>
+        {groupActs ? (
+          <Button size="sm" variant="outlined" onClick={groupActs.onAdd}>
+            ＋ まとまり
+          </Button>
+        ) : (
+          <Button size="sm" variant="outlined" {...PENDING_PROPS} title="まとまり（準備中）">
+            ＋ まとまり
+          </Button>
+        )}
       </div>
       <div className="k-f7-saved-cond-foot">
         <Button variant="ghost" size="sm" onClick={onBack}>

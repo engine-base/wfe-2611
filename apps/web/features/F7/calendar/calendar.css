@@ -158,6 +158,53 @@
   height: var(--k-c-list-late-icon-height);
   fill: currentColor;
 }
+/* 「開始日〜期限」（K-2040 の下見）：1 枚を、始まりの日のセルから右のセルへ重ねて伸ばす 1 本の帯にする。
+   帯の長さは日の数（data-days）× セルの幅。セルは伸ばした帯を切らない */
+.k-f7-calendar-table[data-basis="range"] .k-f7-calendar-cell {
+  overflow: visible;
+}
+.k-f7-calendar-items > li[data-days] {
+  --k-cal-days: 1;
+  position: relative;
+  z-index: 1;
+  width: calc(var(--k-cal-days) * 100% + (var(--k-cal-days) - 1) * 2 * var(--k-s-xs));
+}
+.k-f7-calendar-items > li[data-days="2"] {
+  --k-cal-days: 2;
+}
+.k-f7-calendar-items > li[data-days="3"] {
+  --k-cal-days: 3;
+}
+.k-f7-calendar-items > li[data-days="4"] {
+  --k-cal-days: 4;
+}
+.k-f7-calendar-items > li[data-days="5"] {
+  --k-cal-days: 5;
+}
+.k-f7-calendar-items > li[data-days="6"] {
+  --k-cal-days: 6;
+}
+.k-f7-calendar-items > li[data-days="7"] {
+  --k-cal-days: 7;
+}
+/* 週をまたぐ帯は、続いている側の端を丸めない */
+.k-f7-calendar-items > li[data-from-before] .k-color-tag {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.k-f7-calendar-items > li[data-to-after] .k-color-tag {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+/* 前の日からの帯が通る段：項目 1 つぶんの高さだけ取る */
+.k-f7-calendar-lane {
+  height: var(--k-c-color-tag-sm-height);
+  margin-top: var(--k-s-xs);
+}
+/* 曜日の字は、日を縦に並べるスマホの「週」だけに出す */
+.k-f7-calendar-weekday {
+  display: none;
+}
 .k-f7-calendar-more {
   margin-top: var(--k-s-xs);
   padding: 0 var(--k-s-xs);
@@ -333,5 +380,72 @@
   }
   .k-f7-calendar-pickers {
     margin-left: 0;
+  }
+  /* 「開始日〜期限」：帯の中に題名を出す（1 日だけの物は今と同じ点だけ） */
+  .k-f7-calendar-table[data-basis="range"] .k-f7-calendar-items {
+    display: block;
+  }
+  .k-f7-calendar-items > li[data-days] {
+    width: calc(var(--k-cal-days) * 100%);
+  }
+  .k-f7-calendar-items > li[data-days] .k-f7-calendar-item {
+    height: var(--k-c-color-tag-sm-height);
+    margin-top: var(--k-s-xs);
+    justify-content: center;
+  }
+  .k-f7-calendar-items > li[data-days]:not([data-days="1"]) .k-color-tag {
+    flex: 1;
+    height: var(--k-c-color-tag-sm-height);
+    padding: 0 var(--k-s-xs);
+    background: var(--k-tag-soft);
+  }
+  .k-f7-calendar-items > li[data-days]:not([data-days="1"]) .k-color-tag-text {
+    display: block;
+  }
+  /* 「週」：日を縦に並べ、題名を字で出す（横 7 列では点しか入らないため）。曜日は日付の横に出す */
+  .k-f7-calendar-table[data-span="week"],
+  .k-f7-calendar-table[data-span="week"] > tbody,
+  .k-f7-calendar-table[data-span="week"] > tbody > tr {
+    display: block;
+  }
+  .k-f7-calendar-table[data-span="week"] > thead {
+    display: none;
+  }
+  .k-f7-calendar-table[data-span="week"] .k-f7-calendar-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--k-s-sm);
+    width: 100%;
+    height: auto;
+    min-height: var(--k-c-calendar-day-compact-height);
+    padding: var(--k-s-sm);
+    border-right: 0;
+    text-align: left;
+  }
+  .k-f7-calendar-table[data-span="week"] .k-f7-calendar-date {
+    flex: none;
+    min-width: calc(var(--k-c-calendar-day-compact-height) + var(--k-s-sm));
+    text-align: left;
+  }
+  .k-f7-calendar-weekday {
+    display: inline;
+  }
+  .k-f7-calendar-table[data-span="week"] .k-f7-calendar-items {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    justify-content: stretch;
+  }
+  .k-f7-calendar-table[data-span="week"] .k-f7-calendar-item > .k-color-tag {
+    flex: 1;
+    height: var(--k-c-color-tag-sm-height);
+    padding: 0 var(--k-s-sm);
+    background: var(--k-tag-soft);
+  }
+  .k-f7-calendar-table[data-span="week"] .k-color-tag-text {
+    display: block;
+  }
+  .k-f7-calendar-table[data-span="week"] .k-f7-calendar-late {
+    margin-block: 0;
   }
 }

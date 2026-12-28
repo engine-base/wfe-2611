@@ -127,20 +127,40 @@ function Head({ d, c }: { d: MemberDetailData | null; c: ActCtx | null }) {
   );
 }
 
-function AvatarCard({ d }: { d: MemberDetailData }) {
+/** 使った量の行（K-2040 の下見。渡さなければ押せない形のまま） */
+export interface MemberUsage {
+  /** 行の下の 1 行（「5 時間の枠は いま 64%」） */
+  line: string;
+  /** 「詳しく」を押した */
+  onOpen: () => void;
+}
+
+function AvatarCard({ d, usage }: { d: MemberDetailData; usage: MemberUsage | undefined }) {
   return (
     <SettingCard title="分身" labelledBy="md-avatar">
       <SettingRow name={d.pcLine} />
-      <SettingRow
-        name={d.runsLine}
-        detail="使った量は、あとで見られるようになります"
-        disabled
-        actions={
-          <RowButton variant="ghost" {...SOON}>
-            詳しく
-          </RowButton>
-        }
-      />
+      {usage ? (
+        <SettingRow
+          name="使った量"
+          detail={usage.line}
+          actions={
+            <RowButton variant="ghost" aria-haspopup="dialog" onClick={usage.onOpen}>
+              詳しく
+            </RowButton>
+          }
+        />
+      ) : (
+        <SettingRow
+          name={d.runsLine}
+          detail="使った量は、あとで見られるようになります"
+          disabled
+          actions={
+            <RowButton variant="ghost" {...SOON}>
+              詳しく
+            </RowButton>
+          }
+        />
+      )}
       <SettingRow name={d.stuckLine} />
     </SettingCard>
   );
@@ -208,6 +228,8 @@ export interface MemberPageProps {
   recordsDisabled?: boolean;
   /** 「記録をすべて見る」を押したとき */
   onRecords?: () => void;
+  /** 使った量の「詳しく」を押せる形にする（K-2040 の下見） */
+  usage?: MemberUsage;
 }
 
 /** メンバーの 1 人の本文（頭・止まっている帯・5 つの区画） */
@@ -221,6 +243,7 @@ export function MemberPage({
   onAction,
   recordsDisabled = false,
   onRecords,
+  usage,
 }: MemberPageProps) {
   const c: ActCtx = { self: d.self, off: disabledActions, on: onAction };
   return (
@@ -243,7 +266,7 @@ export function MemberPage({
         <BelongCard d={d} company={company} toneOf={toneOf} acts={belong} also={actOf("also", c)} />
         <WorkCard d={d} />
         <div className="k-f10n-pair">
-          <AvatarCard d={d} />
+          <AvatarCard d={d} usage={usage} />
           <LoginCard d={d} />
         </div>
         <RecordCard d={d} off={recordsDisabled} onRecords={onRecords} />

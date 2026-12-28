@@ -9,6 +9,14 @@ export interface CalItem {
   /** 期限切れ（炎の印と読み上げの字） */
   late?: boolean;
   href?: string;
+  /** 「開始日〜期限」で並べた時（calendar-span.ts・K-2040）：この日から右へ何日ぶんの帯か（1〜7・週の終わりで切る） */
+  days?: number;
+  /** 前の週からの続き（帯の左の端を丸めない） */
+  fromBefore?: boolean;
+  /** 次の週へ続く（帯の右の端を丸めない） */
+  toAfter?: boolean;
+  /** 前の日からの帯が通る段の場所取り（何も描かない） */
+  blank?: boolean;
 }
 
 export interface CalCell {
