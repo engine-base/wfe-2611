@@ -59,8 +59,9 @@ test("K2022-UI-001 決めた事が無いチケットの頁を直に開く：題�
     `/tickets/${TID}`,
   );
   await expect(page.getByText(NUMBER, { exact: true }).first()).toBeVisible();
-  // 器（NotionDetailPage）の見本の字とボタンは、本物の頁に出さない
-  await expect(page.getByText("高本のAI")).toHaveCount(0);
+  // 器（NotionDetailPage）の見本の字とボタンは、本物の頁に出さない（左のメニューの「高本のAI」は外枠の物なので、本文だけを見る）
+  await expect(page.locator("#k-main")).toHaveCount(1);
+  await expect(page.locator("#k-main").getByText("高本のAI")).toHaveCount(0);
   for (const name of ["複製", "AI に任せる", "完了にする"]) await expect(btn(page, name)).toHaveCount(0);
   await expect.poll(() => m.reads).toBe(1);
   expect(m.puts.length + m.pauses.length + m.skillPuts.length).toBe(0);

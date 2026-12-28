@@ -2,7 +2,8 @@
 // チケットを作る小窓に足す、使うスキルとくり返しの行（K-2022）。作る前は口に何も送らず、手元の値だけを持つ。
 //   「作る」の頭：くり返しの欄に誤りが在れば知らせて止める（check）。
 //   作る口の 201 の後：スキルを選んでいれば使うスキルの口 → くり返すなら決める口、の順に 1 回ずつ（after）。
-//   どちらかが通らなくても、チケットは作り直さない（詳細で入れ直せる、と知らせる）
+//   どちらかが通らなくても、チケットは作り直さない（詳細で入れ直せる、と知らせる）。
+//   after の知らせは、移った先の詳細が出す（作った後は頁ごと移るので、ここで出しても見えない。./after-create-notice）
 import { useMemo, useState, type ReactNode } from "react";
 import { notify } from "@/components/k";
 import { SKILL_NONE, skillOptions, slotParts, toBody } from "@/features/V2/ticket-repeat/api-shape";
@@ -11,6 +12,7 @@ import { RepeatFields } from "@/features/V2/ticket-repeat/repeat-fields";
 import { addDays, hasErrors, nextRun, nextText, ruleErrors, ruleText } from "@/features/V2/ticket-repeat/rule";
 import type { RepeatNow, RepeatRule } from "@/features/V2/ticket-repeat/rule";
 import { call } from "@/lib/api/call";
+import { putAfterCreateNotice, type AfterCreateNotice } from "./after-create-notice";
 import { REPEAT_SCREEN, useSkillChoices } from "./use-ticket-repeat";
 
 const AI_NAME = "自分のAI";
@@ -50,6 +52,12 @@ async function sent(run: () => Promise<{ ok: boolean }>): Promise<boolean> {
   }
 }
 
+/** 移った先の詳細へ知らせを渡す。渡せないブラウザではその場で出す */
+function tell(ticketId: string, notice: AfterCreateNotice): void {
+  if (putAfterCreateNotice(ticketId, notice)) return;
+  notify(notice.title, { description: notice.description, ...(notice.failed ? { type: "error" as const } : {}) });
+}
+
 export function useCreateRepeat(): CreateRepeat {
   // 「今」は小窓を開いた時の日本時間（次に動く日時の計算に使う）
   const now = useMemo<RepeatNow>(() => slotParts(new Date().toISOString()), []);
@@ -80,16 +88,19 @@ export function useCreateRepeat(): CreateRepeat {
       body === null ||
       (await sent(() => call("setTicketRepeat", { params: { id }, body: body as never, screenId: REPEAT_SCREEN })));
     if (!skillOk || !repeatOk) {
-      notify("チケットは作りましたが、使うスキル・くり返しは入れられませんでした", {
+      tell(id, {
+        title: "チケットは作りましたが、使うスキル・くり返しは入れられませんでした",
         description: "チケットの詳細で入れ直してください",
-        type: "error",
+        failed: true,
       });
       return;
     }
     if (body === null) return;
     const next = nextText(nextRun(rule, now, NO_REST), now.ymd);
-    notify(`チケット ${created.number} を作りました`, {
+    tell(id, {
+      title: `チケット ${created.number} を作りました`,
       description: `${ruleText(rule)} に、${AI_NAME} がこのチケットの詳細をそのまま実行します。次に動く日時：${next}`,
+      failed: false,
     });
   };
 
