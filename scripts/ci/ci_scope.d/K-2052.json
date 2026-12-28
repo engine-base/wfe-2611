@@ -1,0 +1,26 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/components/k/talk/index.ts",
+    "apps/web/components/k/talk/model.ts",
+    "apps/web/components/k/talk/rules.ts",
+    "apps/web/components/k/talk/hooks.ts",
+    "apps/web/components/k/talk/ai-talk.tsx",
+    "apps/web/components/k/talk/thread.tsx",
+    "apps/web/components/k/talk/composer.tsx",
+    "apps/web/components/k/talk/pick.tsx",
+    "apps/web/components/k/talk/talk.css",
+    "apps/web/components/ai/talk-port.tsx",
+    "apps/web/components/ai/asks.tsx",
+    "apps/web/components/ai/composer.tsx",
+    "apps/web/features/F5/room/talk-port.tsx",
+    "apps/web/features/F5/room/talk-place.css",
+    "apps/web/components/ai/reply-text.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2052-talk.test.ts"
+   ]
+  }
+ ]
+}
