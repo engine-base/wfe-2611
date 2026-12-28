@@ -34,11 +34,12 @@ test.beforeAll(async () => {
 const openDefs = (page: Page, o: Parameters<typeof openWith>[2] = {}, path = PATH): Promise<Mock> =>
   openWith(page, owner, o, path);
 
-test("K2018-UI-001 通常：題「台帳の形」・「どのグループの台帳か」は最初のグループ（営業）・タブ「案件 6 件」・見出し「営業の台帳「案件」の段階」・段階 5 行が口の並びで出て「n 番目」（終わりの段階は「n 番目・終わりの段階」）・項目 5 行に種類の字（文字・金額（円）・割合（%）・選択（紹介／問い合わせ／既存のお客様）・メンバー）と必須の印・「既存への影響」に 6 件・右の箱に 3 つの台帳の段階。口は読む 1 回だけ", async ({
+test("K2018-UI-001 通常：題「台帳」・いまのタブ「台帳の形」・「どのグループの台帳か」は最初のグループ（営業）・タブ「案件 6 件」・見出し「営業の台帳「案件」の段階」・段階 5 行が口の並びで出て「n 番目」（終わりの段階は「n 番目・終わりの段階」）・項目 5 行に種類の字（文字・金額（円）・割合（%）・選択（紹介／問い合わせ／既存のお客様）・メンバー）と必須の印・「既存への影響」に 6 件・右の箱に 3 つの台帳の段階。口は読む 1 回だけ", async ({
   page,
 }) => {
   const m = await openDefs(page);
-  await expect(page.getByRole("heading", { level: 1, name: "台帳の形", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "台帳", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "台帳の形", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("tab", { name: "案件 6 件", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("heading", { name: "営業の台帳「案件」の段階", exact: true })).toBeVisible();
   await expect(stageRows(page)).toHaveCount(5);
@@ -266,7 +267,7 @@ test("K2018-UI-012 0 個：口の data が空で can_manage が true なら「�
   page,
 }) => {
   await openDefs(page, { defs: [] });
-  await expect(page.getByText("まだ台帳がありません", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "まだ台帳がありません", exact: true })).toBeVisible();
   await expectDisabled(btn(page, "台帳を足す"));
   await expect(page.getByLabel("どのグループの台帳か", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("tab")).toHaveCount(0);

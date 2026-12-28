@@ -1,34 +1,15 @@
-/* 左のメニューの、中を持つまとまり（K-2017・nav-link.tsx）。形は通した下絵（/dev/mock/v2 の左のメニュー）と同じ。値は --k-* だけ */
-.k-nav-parent {
-  display: flex;
-  align-items: center;
-  min-width: 0;
+/* 左のメニューの、中を持つ行（K-2017・K-2035・nav-link.tsx）。行の全体が開け閉めのボタンで、見た目は外枠の行（shell.css の .k-nav-item）と同じ。値は --k-* だけ */
+.k-nav-group {
+  width: 100%;
+  text-align: left;
 }
-.k-nav-parent > .k-nav-item {
-  flex: 1;
-  min-width: 0;
-  padding-right: 0;
-}
-/* 中を開いているまとまりの行（いまの画面の印は中の行に付く） */
-.k-nav-parent[data-open] > .k-nav-item {
-  font-weight: var(--k-fw-h3);
-}
-.k-nav-more {
+/* 右端の山形（開く・閉じるの向き）。押す物ではない（行の全体を押す） */
+.k-nav-mark {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--k-s-lg);
-  height: var(--k-c-button-primary-height);
-  padding: 0;
-  border: 0;
-  border-radius: var(--k-r-md);
-  background: transparent;
-  color: var(--k-on-surface-variant);
-  cursor: pointer;
+  margin-left: auto;
 }
-.k-nav-more:hover {
-  background: var(--k-surface-variant);
-  color: var(--k-on-surface);
+.k-nav-inside {
+  min-width: 0;
 }
 .k-nav-subs {
   display: grid;
@@ -43,12 +24,19 @@
 .k-nav-sub {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   min-height: var(--k-c-saved-nav-group-height);
   padding: var(--k-c-saved-nav-group-pad);
+  border: 0;
   border-radius: var(--k-r-md);
+  background: transparent;
   color: var(--k-on-surface);
+  font: inherit;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
 .k-nav-sub:hover {
   background: var(--k-surface-variant);
@@ -63,27 +51,14 @@
   opacity: var(--k-c-button-disabled-opacity);
   cursor: not-allowed;
 }
-.k-nav-sub[aria-disabled="true"]:hover {
-  background: transparent;
-}
 
-/* 畳んだ形（自分で・レール）：絵だけ。中の行と山形は出さず、まとまりの絵にいまの場所の印を付ける */
-.k-shell[data-railed] .k-nav .k-nav-subs,
-.k-shell[data-railed] .k-nav .k-nav-more {
+/* 畳んだ形（自分で・レール）：絵だけ。中の行と山形は出さない（畳んだ幅の行は、開け閉めでなくまとまりの頭の画面へ行くリンク・shell.tsx） */
+.k-shell[data-railed] .k-nav :is(.k-nav-inside, .k-nav-mark) {
   display: none;
 }
-.k-shell[data-railed] .k-nav .k-nav-parent[data-here] > .k-nav-item {
-  background: var(--k-primary);
-  color: var(--k-on-primary);
-}
 @media (max-width: 1023px) {
-  .k-nav .k-nav-subs,
-  .k-nav .k-nav-more {
+  .k-nav :is(.k-nav-inside, .k-nav-mark) {
     display: none;
-  }
-  .k-nav .k-nav-parent[data-here] > .k-nav-item {
-    background: var(--k-primary);
-    color: var(--k-on-primary);
   }
 }
 @media (max-width: 767px) {

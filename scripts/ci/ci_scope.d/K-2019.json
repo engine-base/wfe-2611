@@ -84,7 +84,7 @@
     "apps/web/app/(work)/records/use-advice.ts",
     "apps/web/app/(work)/records/use-list-import.ts",
     "apps/web/app/(work)/records/records-screen.tsx",
-    "apps/web/app/(work)/records/page.tsx",
+    "apps/web/app/(work)/(ledger)/records/page.tsx",
     "apps/web/app/(work)/records/[id]/use-record.ts",
     "apps/web/app/(work)/records/[id]/use-fields-edit.ts",
     "apps/web/app/(work)/records/[id]/use-record-links.ts",

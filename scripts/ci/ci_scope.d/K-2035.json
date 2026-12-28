@@ -1,0 +1,50 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/components/k/nav-model.ts",
+    "apps/web/components/k/nav-link.tsx",
+    "apps/web/components/k/nav-link.css",
+    "apps/web/components/k/shell.tsx",
+    "apps/web/components/k/shell.css",
+    "apps/web/components/k/me-sub-frame.tsx",
+    "apps/web/features/F4/create-ticket/ticket-shell.tsx",
+    "apps/web/features/F4/create-ticket/shell-role.ts",
+    "apps/web/lib/api/once.ts",
+    "apps/web/features/V2/records/defs.ts",
+    "apps/web/features/V2/records/ledger-frame.tsx",
+    "apps/web/features/V2/records/ledger-frame.css",
+    "apps/web/features/V2/records/ledger-nav.tsx",
+    "apps/web/features/V2/records/mock-ledgers.ts",
+    "apps/web/features/V2/records/views.tsx",
+    "apps/web/features/V2/records/to-props.ts",
+    "apps/web/features/V2/records/flow.tsx",
+    "apps/web/features/V2/ledger-def/views.tsx",
+    "apps/web/features/V2/ledger-def/flow.tsx",
+    "apps/web/features/V2/ledger-def/mock.tsx",
+    "apps/web/app/(work)/(ledger)/layout.tsx",
+    "apps/web/app/(work)/(ledger)/ledger-pages.tsx",
+    "apps/web/app/(work)/(ledger)/records/page.tsx",
+    "apps/web/app/(work)/(ledger)/settings/layout.tsx",
+    "apps/web/app/(work)/(ledger)/settings/ledgers/page.tsx",
+    "apps/web/app/(work)/records/read.ts",
+    "apps/web/app/(work)/records/use-records.ts",
+    "apps/web/app/(work)/records/records-screen.tsx",
+    "apps/web/app/(work)/records/[id]/use-record.ts",
+    "apps/web/app/(work)/settings/ledgers/use-ledger-defs.ts",
+    "apps/web/app/(work)/settings/ledgers/screen.tsx",
+    "apps/web/app/(dev)/dev/mock/v2/frame.tsx",
+    "apps/web/app/(dev)/dev/mock/v2/nav.ts",
+    "apps/web/app/(dev)/dev/mock/v2/ledger-side.tsx",
+    "apps/web/app/(dev)/dev/k/showcase/showcase.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2035-ledger-nav.test.ts",
+    "apps/web/tests/k/k2035-ledger-nav.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2035-ledger-nav.spec.ts": "答えの見本 k2019-records-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2035"
+ }
+}

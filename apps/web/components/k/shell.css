@@ -168,6 +168,8 @@ button.k-ws-switch {
   height: 28px;
 }
 .k-nav-create {
+  /* 引き出しの行が多い時も縮めない（台帳の中を開くと行が増える・K-2035） */
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;

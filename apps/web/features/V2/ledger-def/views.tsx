@@ -2,18 +2,18 @@
 // 台帳の形 /settings/ledgers（K-2004・下絵）。見た目だけ（口を呼ばない）。この会社の台帳の項目と段階を決める。
 //   台帳ごとに画面は作らない（D-039）・台帳は「計算しないが、結果は持つ」（D-038）。
 //   一番上で「どのグループの台帳か」を選ぶ（本番の選ぶ欄 KSelect・グループは色のタグ）。グループにひも付けない「会社の全部で使う台帳」も選べる。
-//   その下に、選んだグループが持つ台帳のタブ（ほかの画面の見え方の切り替えと同じ部品 Tabs）。「台帳を足す」は見出しの右。
+//   その下に、選んだグループが持つ台帳のタブ（ほかの画面の見え方の切り替えと同じ部品 Tabs）。題とタブは外の枠（records/ledger-frame.tsx）。「台帳を足す」「やめる」「保存する」は中身の頭の行の右。
 //   段階は 1 行ずつ：つまみ（並べ替える）・色のタグ・名前を変える・消す。下に「段階を足す」。段階の名前はグループの台帳ごとに違う（右の箱に全部の台帳の段階を並べて見せる）。
 //   「追加項目を足す」は項目の表の上の帯の右（表の下の端にくっつく位置には置かない）。
 //   段階の札は色のタグ（台帳のカンバンの列の頭・表の段階と同じ物）。項目の表はチケットの一覧と同じ表（features/V2/list-table.tsx・探す欄と必須の札つき）。
 import { Bot, Check, GripVertical, Pencil, Plus, X } from "lucide-react";
-import { Button, Callout, ColorTag, Empty, KSelect, NoAccess, PageBody } from "@/components/k";
-import { PageHeader, Row, Section, Tabs, type KOption } from "@/components/k";
+import { Button, Callout, ColorTag, Empty, KSelect, NoAccess } from "@/components/k";
+import { Row, Section, Tabs, type KOption } from "@/components/k";
 import { Card, Item, List, Note, Split, Stack, Text } from "@/features/V2/parts";
-import { HeadActs } from "@/features/V2/head-acts";
 import { soon } from "@/features/V2/soon";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
 import { dropProps, gripProps, type GripLive } from "@/features/F9/settings/use-grip-order";
+import { LedgerBar } from "@/features/V2/records/ledger-frame";
 import { GroupTag, setKey, setName } from "@/features/V2/records/ledgers";
 import { type LedgerSet, type RecordsStage } from "@/features/V2/records/ledgers";
 import "./ledger-def.css";
@@ -56,7 +56,7 @@ export interface LedgerDefActs {
   /** 段階の行・項目の行の × */
   onStageRemove: (name: string) => void;
   onFieldRemove: (id: string) => void;
-  /** 題の帯の「保存する」「やめる」 */
+  /** 中身の頭の「保存する」「やめる」 */
   onSave: () => void;
   onCancel: () => void;
   /** ここから下は本体の入れ物（K-2018）が渡す。渡さなければ今までどおり（下絵） */
@@ -80,8 +80,8 @@ function removeProps(a: LedgerDefActs | undefined, onClick: (() => void) | undef
   return { ...(a?.busy ? { disabled: true } : {}), ...(onClick ? { onClick } : {}) };
 }
 
-const SUB =
-  "グループ（部署）ごとの台帳の、段階（カンバンの列）と項目（表の列）を決める所です。台帳ごとに画面は作りません";
+const NOTE =
+  "グループ（部署）ごとの台帳の、段階（カンバンの列）と項目（表の列）を決めます。台帳ごとに画面は作りません。";
 
 /** 段階の並び：1 行ずつ（つまみで並べ替える・色のタグ・名前を変える・消す）。下に「段階を足す」 */
 function Stages({ stages, acts }: { stages: readonly RecordsStage[]; acts?: LedgerDefActs | undefined }) {
@@ -246,30 +246,24 @@ export function LedgerDefView(p: LedgerDefViewProps) {
 
   if (p.forbidden) {
     return (
-      <PageBody labelledBy="ledger-def-title">
-        <PageHeader id="ledger-def-title" title="台帳の形" sub={SUB} />
-        <NoAccess
-          acts={[p.onAskManager ?? (() => undefined), p.recordsHref ?? "/records"]}
-          {...(p.acts?.asking ? { busy: true } : {})}
-        />
-      </PageBody>
+      <NoAccess
+        acts={[p.onAskManager ?? (() => undefined), p.recordsHref ?? "/records"]}
+        {...(p.acts?.asking ? { busy: true } : {})}
+      />
     );
   }
   if (!set || !cur) {
     return (
-      <PageBody labelledBy="ledger-def-title">
-        <PageHeader id="ledger-def-title" title="台帳の形" sub={SUB} />
-        <Empty
-          title="まだ台帳がありません"
-          action={
-            <Button icon={<Plus size={16} />} {...soon("台帳を足す")}>
-              台帳を足す
-            </Button>
-          }
-        >
-          営業の案件・受託開発の制作の進み・経理の請求のように、グループ（部署）ごとに追いかけたいものを台帳にします。最初の台帳を足すと、ここで項目と段階を決められます。
-        </Empty>
-      </PageBody>
+      <Empty
+        title="まだ台帳がありません"
+        action={
+          <Button icon={<Plus size={16} />} {...soon("台帳を足す")}>
+            台帳を足す
+          </Button>
+        }
+      >
+        営業の案件・受託開発の制作の進み・経理の請求のように、グループ（部署）ごとに追いかけたいものを台帳にします。最初の台帳を足すと、ここで項目と段階を決められます。
+      </Empty>
     );
   }
   /** 「保存する」「やめる」を押せない間：答えを待つ間・変えていない時 */
@@ -320,58 +314,49 @@ export function LedgerDefView(p: LedgerDefViewProps) {
     />
   );
   return (
-    <PageBody labelledBy="ledger-def-title">
-      <PageHeader
-        id="ledger-def-title"
-        title="台帳の形"
-        sub={SUB}
-        actions={
-          <HeadActs>
-            <Button variant="outlined" icon={<Plus size={16} />} {...soon("台帳を足す")}>
-              台帳を足す
-            </Button>
-            <Button variant="ghost" onClick={p.acts?.onCancel} disabled={still}>
-              やめる
-            </Button>
-            {p.acts?.readOnly ? (
-              <Button icon={<Check size={16} />} aria-disabled tabIndex={-1} title={READ_ONLY}>
-                保存する
-              </Button>
-            ) : (
-              <Button icon={<Check size={16} />} onClick={p.acts?.onSave} disabled={still}>
-                保存する
-              </Button>
-            )}
-          </HeadActs>
-        }
-      />
-      <Stack>
-        {p.aiStopped ? (
-          <Callout tone="warn" title="AI は止まっています">
-            項目と段階を決めて保存するのはそのままできます。足した項目を過去の分まで埋める所だけ止まっています。運営が直しています。
-          </Callout>
-        ) : null}
-        <div className="k-v2ld-group">
-          <KSelect
-            label="どのグループの台帳か"
-            name="ledger-group"
-            options={groupOptions(p.sets, p.acts?.groupOff ?? [])}
-            value={setKey(set)}
-            {...(p.acts ? { onChange: (v: string | null) => (v ? p.acts?.onGroup(v) : undefined) } : {})}
-            description="台帳はグループ（部署）ごとに持てます。グループにひも付けない「会社の全部で使う台帳」も選べます。"
-          />
-        </div>
-        <Tabs
-          label={`${setName(set.group)}の台帳`}
-          value={cur.id}
-          {...(p.acts ? { onValueChange: p.acts.onLedger } : {})}
-          items={set.ledgers.map((l) => ({
-            value: l.id,
-            label: `${l.name} ${l.count} 件`,
-            panel: l.id === cur.id ? body : null,
-          }))}
+    <Stack>
+      <LedgerBar lead={<Note>{NOTE}</Note>}>
+        <Button variant="outlined" icon={<Plus size={16} />} {...soon("台帳を足す")}>
+          台帳を足す
+        </Button>
+        <Button variant="ghost" onClick={p.acts?.onCancel} disabled={still}>
+          やめる
+        </Button>
+        {p.acts?.readOnly ? (
+          <Button icon={<Check size={16} />} aria-disabled tabIndex={-1} title={READ_ONLY}>
+            保存する
+          </Button>
+        ) : (
+          <Button icon={<Check size={16} />} onClick={p.acts?.onSave} disabled={still}>
+            保存する
+          </Button>
+        )}
+      </LedgerBar>
+      {p.aiStopped ? (
+        <Callout tone="warn" title="AI は止まっています">
+          項目と段階を決めて保存するのはそのままできます。足した項目を過去の分まで埋める所だけ止まっています。運営が直しています。
+        </Callout>
+      ) : null}
+      <div className="k-v2ld-group">
+        <KSelect
+          label="どのグループの台帳か"
+          name="ledger-group"
+          options={groupOptions(p.sets, p.acts?.groupOff ?? [])}
+          value={setKey(set)}
+          {...(p.acts ? { onChange: (v: string | null) => (v ? p.acts?.onGroup(v) : undefined) } : {})}
+          description="台帳はグループ（部署）ごとに持てます。グループにひも付けない「会社の全部で使う台帳」も選べます。"
         />
-      </Stack>
-    </PageBody>
+      </div>
+      <Tabs
+        label={`${setName(set.group)}の台帳`}
+        value={cur.id}
+        {...(p.acts ? { onValueChange: p.acts.onLedger } : {})}
+        items={set.ledgers.map((l) => ({
+          value: l.id,
+          label: `${l.name} ${l.count} 件`,
+          panel: l.id === cur.id ? body : null,
+        }))}
+      />
+    </Stack>
   );
 }
