@@ -37,7 +37,7 @@ export function ChoiceCard({
   /** 行き先（在れば押すと移る。onPick より先） */
   href?: string;
   disabled?: boolean;
-  /** カードの下に開く中身（バックアップコードの欄など） */
+  /** カードの下に開く中身（リカバリーコードの欄など） */
   children?: ReactNode;
 }) {
   const inner = (
@@ -122,11 +122,11 @@ export function SecretText({ children }: { children: string }) {
   return <code className="k-auth-secret">{children}</code>;
 }
 
-/** バックアップコード 10 個（2 列）と、写す・保存・印刷のボタン（ボタンは呼ぶ側が渡す） */
+/** リカバリーコード 10 個（2 列）と、写す・保存・印刷のボタン（ボタンは呼ぶ側が渡す） */
 export function BackupCodes({ codes, actions }: { codes: readonly string[]; actions?: ReactNode }) {
   return (
     <div className="k-backup">
-      <ul className="k-backup-codes" aria-label="バックアップコード">
+      <ul className="k-backup-codes" aria-label="リカバリーコード">
         {codes.map((c) => (
           <li key={c}>
             <code className="k-backup-code">{c}</code>

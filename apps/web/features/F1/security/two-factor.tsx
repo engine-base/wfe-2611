@@ -1,6 +1,6 @@
 "use client";
 // 2 段階認証を付ける（K-319・D-128.59・D-128.61）：本人確認のパスワード → startTwoFactor（体 { password }）→ QR と鍵の字 → 6 けた →
-//   confirmTwoFactor → バックアップコード 10 個をいまだけ見せる。答えの token が在れば画面の印を差し替えてから読み直す（決め 9）。
+//   confirmTwoFactor → リカバリーコード 10 個をいまだけ見せる。答えの token が在れば画面の印を差し替えてから読み直す（決め 9）。
 //   始めるが 403・STEP_UP_REQUIRED なら同じ小窓で取り直し（stepUp）、通ったら始めるを 1 回だけ送り直す。
 //   409・E-AUTH-020（パスワードがまだ無い）は呼ぶ側の「パスワードを決める」を開き、決め終わったら本人確認から続ける。
 //   鍵・QR・6 けた・コードは画面の状態にだけ持つ（localStorage・sessionStorage・ログに出さない。保存はブラウザのダウンロードだけ）
@@ -14,9 +14,9 @@ import { BackupDialog, StepUpDialog, TotpDialog } from "./views";
 
 export const TWO_FACTOR_REASON = "2 段階認証を付ける前に、本人か確かめます";
 const NO_PASSWORD = "E-AUTH-020";
-const NO_CODES = "付きました。バックアップコードを作り直してください";
+const NO_CODES = "付きました。リカバリーコードを作り直してください";
 const BACKUP_FILE = "kaname-backup-codes.txt";
-const BACKUP_HEAD = "Kaname のバックアップコード（1 つは 1 回だけ使えます）";
+const BACKUP_HEAD = "Kaname のリカバリーコード（1 つは 1 回だけ使えます）";
 
 /** 鍵の字を 4 字ずつ空ける（手で入れやすく） */
 export const groupSecret = (s: string): string => (s.replace(/\s+/g, "").match(/.{1,4}/g) ?? []).join(" ");
@@ -42,7 +42,7 @@ export interface TwoFactorDeps {
   onFinished: (o: { noCodes: boolean }) => void;
 }
 
-/** バックアップコードをブラウザの保存で渡す（1 行 1 つ） */
+/** リカバリーコードをブラウザの保存で渡す（1 行 1 つ） */
 export function downloadCodes(codes: readonly string[]): void {
   const blob = new Blob([`${BACKUP_HEAD}\n${codes.join("\n")}\n`], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -69,7 +69,7 @@ export function useTwoFactor(d: TwoFactorDeps): TwoFactorFlow {
   const [codeErr, setCodeErr] = useState<string | null>(null);
   const [codeBusy, setCodeBusy] = useState(false);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
-  // バックアップコード（確かめの答えで 1 回だけ来る）
+  // リカバリーコード（確かめの答えで 1 回だけ来る）
   const [codes, setCodes] = useState<string[] | null>(null);
   const sending = useRef(false);
 

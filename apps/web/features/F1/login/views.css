@@ -58,3 +58,11 @@
   line-height: var(--k-c-auth-note-box-lh);
   color: var(--k-on-surface-variant);
 }
+/* 問い合わせを受け付けた後の順番（K-2045）。字の大きさと行の高さは灰の案内の箱と同じ */
+.k-help-steps {
+  margin: 0;
+  padding: var(--k-c-section-list-pad);
+  font-size: var(--k-c-auth-note-box-text);
+  line-height: var(--k-c-auth-note-box-lh);
+  color: var(--k-on-surface-variant);
+}

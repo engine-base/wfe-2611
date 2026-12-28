@@ -245,7 +245,7 @@ export const MOCKS: readonly MockEntry[] = [
     id: "md-2fa-reset",
     no: "3-14",
     screen: "member-detail",
-    label: "メンバーの 1 人：「2 段階認証を戻す」は押せない形（あとで使えるようになる）",
+    label: "メンバーの 1 人：認証アプリを付けた人（2 段階認証を外すボタンは無い・外すのは運営）",
     ticket: "K-821",
     leaf: "K-821",
   },

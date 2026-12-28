@@ -204,7 +204,13 @@ export interface InboxThread {
   onLater?: (choice: "tomorrow" | "week" | "none") => void;
   onSend?: () => void;
   onNote?: () => void;
+  /** 2 段階認証で入れなくなった人の問い合わせ（K-2045）：本人確認と外すの箱。在る間は、画面で返しても本人は読めないので返すを押せなくする */
+  recovery?: ReactNode;
+  /** 本人がまだログインできない（返すを押せない訳） */
+  unreadable?: boolean;
 }
+
+const UNREADABLE = "この人はログインできないので、ここで返しても読めません。連絡は登録のメールで行います";
 
 const REPLY =
   "湊さま　お問い合わせありがとうございます。実行の記録を確かめたところ、預けている Gmail のログイン情報（GMAIL_WORK）の期限が切れて止まっていました。右上の顔 › 自分の設定 › 預けたログイン情報 から「預け直す」をお願いします。預け直すと、実行待ちのものがすぐ動きます。";
@@ -307,6 +313,7 @@ function ThreadPane({ v, live }: { v: InboxThread; live: boolean }) {
           {m.body}
         </Msg>
       ))}
+      {v.recovery ?? null}
       {v.error ? (
         <Callout tone="danger" title={v.error}>
           {""}
@@ -325,9 +332,18 @@ function ThreadPane({ v, live }: { v: InboxThread; live: boolean }) {
           <Button variant="outlined" {...press(busy, v.onNote)}>
             社内メモにする
           </Button>
-          <Button {...press(taken || busy, v.onSend)}>返す</Button>
+          <Button
+            {...press(taken || busy || v.unreadable === true, v.onSend)}
+            {...(v.unreadable ? { title: UNREADABLE } : {})}
+          >
+            返す
+          </Button>
         </div>
-        <Note>返すと「返事待ち」になります。返事は顧客の「困ったとき・お知らせ」と画面のお知らせに届く</Note>
+        <Note>
+          {v.unreadable
+            ? UNREADABLE
+            : "返すと「返事待ち」になります。返事は顧客の「困ったとき・お知らせ」と画面のお知らせに届く"}
+        </Note>
       </div>
     </section>
   );
@@ -351,6 +367,8 @@ export interface InboxPageProps {
   onRow?: (id: string) => void;
   /** 開いた 1 件の値 */
   thread?: InboxThread;
+  /** 下絵：1 件を見本でなく渡した値で開く（箱・行は見本のまま） */
+  sample?: InboxThread;
   /** 1 件の代わりに出す物（見つからない・読めない） */
   threadState?: ReactNode;
   side?: InboxSide | null;
@@ -369,6 +387,7 @@ export function InboxPage({
   current,
   onRow,
   thread,
+  sample,
   threadState,
   side,
 }: InboxPageProps) {
@@ -398,7 +417,7 @@ export function InboxPage({
             />
             {thread ? <ThreadPane v={thread} live={live} /> : null}
             {!thread && threadState ? threadState : null}
-            {!live && open ? <ThreadPane v={sampleThread(taken)} live={false} /> : null}
+            {!live && open ? <ThreadPane v={sample ?? sampleThread(taken)} live={false} /> : null}
             {sideValue ? <WsSide side={sideValue} /> : null}
           </div>
         )}

@@ -66,7 +66,7 @@ export interface SecurityBodyProps extends SecurityState {
   onTwoFactor?: () => void;
   /** 2 段階を外す（K-1940）。パスキーを持つ人にだけ「外す」を出す（パスワードだけで入る人は 2 段階が必ず要る・D-128.61） */
   onDisableTwoFactor?: () => void;
-  /** バックアップコードを作り直す（K-1940） */
+  /** リカバリーコードを作り直す（K-1940） */
   onRegenerateCodes?: () => void;
   /** まだ押せない（K-319 が入るまでの 2 段階の「付ける」とパスワードの「変える／決める」・D-145.9）。グレーで出し title「（準備中）」 */
   pendingTwoFactor?: boolean;
@@ -131,7 +131,7 @@ export function SecurityBody(p: SecurityBodyProps) {
           name="認証アプリ"
           detail={
             p.twoFactor
-              ? `入るたびに認証アプリの 6 けたも打つ ・ バックアップコード 残り ${p.backupLeft ?? 0} 個`
+              ? `入るたびに認証アプリの 6 けたも打つ ・ リカバリーコード 残り ${p.backupLeft ?? 0} 個`
               : "入るときに、パスキーやパスワードに加えて、スマホの認証アプリの 6 けたも打つ。付けるかどうかは自由（パスワードだけで入る人は必須）"
           }
           pill={
@@ -598,7 +598,7 @@ export function TotpDialog({
                     {error}
                   </p>
                 ) : (
-                  <p className="k-auth-note">合っていれば、バックアップコードが出て、付け終わる</p>
+                  <p className="k-auth-note">合っていれば、リカバリーコードが出て、付け終わる</p>
                 )}
               </>
             ),
@@ -609,7 +609,7 @@ export function TotpDialog({
   );
 }
 
-/** バックアップコード（キャンバス MeBackup：いまだけ表示）。押した時の受け口は呼ぶ側（本番） */
+/** リカバリーコード（キャンバス MeBackup：いまだけ表示）。押した時の受け口は呼ぶ側（本番） */
 export function BackupDialog({
   open,
   codes,
@@ -632,7 +632,7 @@ export function BackupDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="バックアップコード"
+      title="リカバリーコード"
       subtitle="端末をなくしたときに入るためのコード。いまだけ表示する"
       actions={<Button onClick={onDone}>保存したので閉じる</Button>}
     >

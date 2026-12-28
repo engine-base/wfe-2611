@@ -87,7 +87,7 @@ function pcOf(c: MemberAnswer["clone"]): Pick<MemberDetailData, "pcLine" | "pcTo
   }
 }
 
-function loginOf(l: MemberAnswer["login"]): Pick<MemberDetailData, "loginHow" | "twofa" | "twofaApp" | "lastLogin"> {
+function loginOf(l: MemberAnswer["login"]): Pick<MemberDetailData, "loginHow" | "twofa" | "lastLogin"> {
   const keys = l.passkeys > 0;
   let loginHow = "入り方なし";
   if (keys && l.has_password) loginHow = `パスワードとパスキー ${l.passkeys} つ`;
@@ -97,7 +97,7 @@ function loginOf(l: MemberAnswer["login"]): Pick<MemberDetailData, "loginHow" | 
   if (l.two_factor) twofa = "付けている（認証アプリ）";
   else if (keys) twofa = "付けていない（パスキーで入るので要らない）";
   const lastLogin = l.last_login_at ? clockText(l.last_login_at) || "まだ入っていません" : "まだ入っていません";
-  return { loginHow, twofa, twofaApp: l.two_factor, lastLogin };
+  return { loginHow, twofa, lastLogin };
 }
 
 const toGroup = (g: MemberAnswer["groups"][number]): BelongGroup => ({

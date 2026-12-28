@@ -21,6 +21,7 @@ import {
 } from "@/features/F12/ops2/views-skills";
 import { PlanEditExtra } from "@/features/V2/ops-plans/views";
 import type { Theme } from "@/lib/theme";
+import { recoveryMock } from "./render-recovery";
 import { planMcpV105 } from "./render-v105";
 
 const noop = () => undefined;
@@ -308,6 +309,22 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
             <TemplateUpdatePage />
           </Shell>
         </Toaster>
+      );
+    case "oq-2fa-before":
+    case "oq-2fa-ready":
+    case "oq-2fa-done":
+    case "oq-2fa-refused":
+    case "oq-2fa-settings":
+      return (
+        <Ops
+          screen="ops-support"
+          crumbs={[
+            { label: "問い合わせ", href: "/dev/mock/f12-ops2/oq-inbox" },
+            { label: "2 段階認証で入れなくなった" },
+          ]}
+        >
+          {recoveryMock(id)}
+        </Ops>
       );
     default: {
       // v1.0.5 T9：札「Claude から使う」の状態は同じ外枠と道しるべ（プラン）で描く

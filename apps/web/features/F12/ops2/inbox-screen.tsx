@@ -26,6 +26,7 @@ import {
   type InqDetail,
   type LaterChoice,
 } from "./inbox-shape";
+import { RecoveryBox } from "./recovery-box";
 import {
   InboxReadError,
   InboxWriteError,
@@ -187,6 +188,12 @@ export function InboxScreen() {
         run(() => update.mutate({ ...takeToo, later_until: laterOf(c, new Date()) }, { onError: onFail }))(),
       onSend: post(reply),
       onNote: post(note),
+      ...(d.two_factor_help
+        ? {
+            recovery: <RecoveryBox key={d.id} id={d.id} help={d.two_factor_help} taken={holder === "other"} />,
+            unreadable: d.two_factor_help.state === "open",
+          }
+        : {}),
     };
   };
 

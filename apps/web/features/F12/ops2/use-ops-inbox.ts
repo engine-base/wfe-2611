@@ -144,12 +144,18 @@ export function useInboxPost(id: string, kind: "reply" | "note", me: { member_id
     onSuccess: (m) => {
       const old = qc.getQueryData<InqDetail>(inboxOneKey(id));
       if (old) {
-        const { messages, context, workspace_status, ...base } = old;
+        const { messages, context, workspace_status, two_factor_help = null, ...base } = old;
         const row: InqRow =
           kind === "reply"
             ? { ...base, state: "waiting", last_message_at: m.created_at, owner: base.owner ?? me }
             : { ...base, last_message_at: m.created_at };
-        qc.setQueryData<InqDetail>(inboxOneKey(id), { ...row, context, workspace_status, messages: [...messages, m] });
+        qc.setQueryData<InqDetail>(inboxOneKey(id), {
+          ...row,
+          context,
+          workspace_status,
+          two_factor_help,
+          messages: [...messages, m],
+        });
         patchOne(qc, row);
       }
       staleAfterWrite(qc, id);

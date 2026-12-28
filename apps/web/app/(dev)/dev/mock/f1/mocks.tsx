@@ -6,7 +6,16 @@ import { useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
 import { Shell, MeSub, Toaster } from "@/components/k";
 import type { ServiceIncident } from "@/components/k/auth-parts";
-import { LoginAdded, LoginBlocked, LoginCode, LoginMain, LoginOps, LoginRecover } from "@/features/F1/login/views";
+import {
+  LoginAdded,
+  LoginBlocked,
+  LoginCode,
+  LoginHelp,
+  LoginHelpSent,
+  LoginMain,
+  LoginOps,
+  LoginRecover,
+} from "@/features/F1/login/views";
 import { PasswordReset } from "@/features/F1/password-reset/views";
 import { HelpView } from "@/features/F1/help/help-view";
 import { waitText } from "@/features/F1/sign-up/wait-text";
@@ -100,7 +109,7 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "login-wait", screen: "login", label: "ログイン：送りすぎ（あと何秒）", ticket: "K-316" },
   { id: "login-m", screen: "login", label: "確認のコード", ticket: "K-316" },
   { id: "login-m-error", screen: "login", label: "確認のコード：違う", ticket: "K-316" },
-  { id: "login-backup", screen: "login", label: "バックアップコードで入る", ticket: "K-316" },
+  { id: "login-backup", screen: "login", label: "リカバリーコードで入る", ticket: "K-316" },
   { id: "login-code-lock", screen: "login", label: "確認のコード：5 回違えて止め", ticket: "K-316" },
   { id: "login-tf-expired", screen: "login", label: "確認のコード：時間が過ぎた", ticket: "K-316" },
   { id: "login-suspended-member", screen: "login", label: "止められた人", ticket: "K-316" },
@@ -109,15 +118,9 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "login-pk-unsupported", screen: "login", label: "パスキーに対応していないブラウザ", ticket: "K-317" },
   { id: "login-added", screen: "login", label: "スマホで入った後：この PC にも付ける？", ticket: "K-317" },
   { id: "login-recover", screen: "login", label: "端末をなくしたとき（パスワードの前）", ticket: "K-317" },
-  {
-    id: "login-recover-ready",
-    screen: "login",
-    label: "端末をなくしたとき（パスワードを通った直後）",
-    ticket: "K-317",
-  },
-  { id: "login-recover-sent", screen: "login", label: "端末をなくしたとき：管理者に頼んだ", ticket: "K-317" },
-  { id: "login-recover-no-admin", screen: "login", label: "端末をなくしたとき：ほかに管理者がいない", ticket: "K-317" },
-  { id: "login-recover-failed", screen: "login", label: "端末をなくしたとき：送れなかった", ticket: "K-317" },
+  { id: "login-help", screen: "login", label: "リカバリーコードも無い：運営に問い合わせる", ticket: "K-2045" },
+  { id: "login-help-error", screen: "login", label: "運営に問い合わせる：送りすぎ", ticket: "K-2045" },
+  { id: "login-help-sent", screen: "login", label: "運営への問い合わせを受け付けた", ticket: "K-2045" },
   { id: "login-other-account", screen: "login", label: "別のアカウントでログイン中", ticket: "K-317" },
   { id: "login-status-incident", screen: "login", label: "いまの様子：障害", ticket: "K-317" },
   { id: "login-status-both", screen: "login", label: "いまの様子：障害とメンテナンス", ticket: "K-317" },
@@ -150,7 +153,7 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "sec-stepup", screen: "mfa-setup", label: "本人確認の取り直し（2 段階あり）", ticket: "K-318" },
   { id: "sec-totp", screen: "mfa-setup", label: "2 段階認証を付ける", ticket: "K-319" },
   { id: "sec-totp-error", screen: "mfa-setup", label: "2 段階認証を付ける：コードが違う", ticket: "K-319" },
-  { id: "sec-backup", screen: "mfa-setup", label: "バックアップコード（いまだけ）", ticket: "K-319" },
+  { id: "sec-backup", screen: "mfa-setup", label: "リカバリーコード（いまだけ）", ticket: "K-319" },
   { id: "sec-password-change", screen: "mfa-setup", label: "パスワードを変える", ticket: "K-319" },
   { id: "sec-password-set", screen: "mfa-setup", label: "パスワードを決める（パスキーだけの人）", ticket: "K-319" },
   { id: "help-n", screen: "help", label: "困ったとき：ふつう", ticket: "K-315" },
@@ -286,7 +289,7 @@ export function MockView({ id, theme, qrSvg }: { id: string; theme: Theme; qrSvg
     case "login-m-error":
       return <LoginCode msg={msg("E-AUTH-004", "")} />;
     case "login-backup":
-      return <LoginCode backup backupValue="7KQM-2XPA" />;
+      return <LoginCode backup backupValue="7KQM-2XPA" onNoCode={noop} />;
     case "login-code-lock":
       return (
         <LoginCode stopped msg="コードを 5 回違えたので 15 分止めました。15 分たってから、もう一度入ってください" />
@@ -309,14 +312,14 @@ export function MockView({ id, theme, qrSvg }: { id: string; theme: Theme; qrSvg
       return <LoginAdded />;
     case "login-recover":
       return <LoginRecover />;
-    case "login-recover-ready":
-      return <LoginRecover canAsk />;
-    case "login-recover-sent":
-      return <LoginRecover canAsk asked="sent" />;
-    case "login-recover-no-admin":
-      return <LoginRecover canAsk asked="no_admin" />;
-    case "login-recover-failed":
-      return <LoginRecover canAsk asked="failed" />;
+    case "login-help":
+      return (
+        <LoginHelp note="スマホを機種変更して、認証アプリが開けなくなりました。コードを書いた紙も見つかりません" />
+      );
+    case "login-help-error":
+      return <LoginHelp locked msg={waitText(42)} />;
+    case "login-help-sent":
+      return <LoginHelpSent />;
     case "login-other-account":
       return <LoginMain signedInAs="kimura@engine-base.example" />;
     case "login-status-incident":

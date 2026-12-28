@@ -1,11 +1,13 @@
 "use client";
 // ログインする（T-U-05・A13・K-221 → K-316）。見た目は段 2 の部品（views の LoginMain・LoginCode・LoginBlocked・入口の枠は views が持つ）。
-//   口は契約の口だけ：signInWithPassword（メールとパスワード）・verifySignInCode（6 けた・バックアップコード）。Cookie は使わず Bearer だけ（D-051.2）。
+//   口は契約の口だけ：signInWithPassword（メールとパスワード）・verifySignInCode（6 けた・リカバリーコード）。Cookie は使わず Bearer だけ（D-051.2）。
 //   答えの code で出し分ける：401 E-AUTH-001 違う／429 E-AUTH-002 ロック／429 そのほか 送りすぎ／403 E-AUTH-011・012・007 止め／
 //   確かめの 401 E-AUTH-004 違う・401 E-AUTH-013 待ちの印が切れた・429 E-AUTH-014 確認のコードの止め。
 //   待ちの印（pending）は画面のメモリだけに持つ（再読み込みで最初に戻る）。「この端末を信頼する」は送らない（D-128.60）。
 //   K-317：パスキー（部品の口・lib/auth/client の signInWithPasskey）・スマホの QR（同じ手順・QR はブラウザが出す）・この PC の外で入った後の「入れました」・
-//   端末をなくした（requestAdminRecovery）・いまの様子の帯（getServiceStatus・読めなければ帯なし）・別のアカウントでログイン中（入れたら前のログインを signOut で閉じる）
+//   端末をなくした（道順の案内）・いまの様子の帯（getServiceStatus・読めなければ帯なし）・別のアカウントでログイン中（入れたら前のログインを signOut で閉じる）
+//   K-2045：確認のコードの画面 → リカバリーコード → それも無ければ運営に問い合わせる（requestRecoveryHelp・待ちの印で本人の口座に結ぶ）。
+//     答えはいつも同じ「受け付けました」（口座の様子や重なりを出し分けない）。会社の管理者に頼む道は無い
 //   K-1575：運営の人のパスキーで入れた印は顧客の画面へ送らない（その場で signOut で閉じ、運営のログインへ案内する LoginOps）。運営の印を持って開いたときも入口へ送らない
 //   K-855：next が招待の画面（/invite/<印>）のときだけ、パスワードと 6 けたの口の体に invitation を、パスキーの確かめの要求の頭に同じ印を足す（D-154.87〜89）
 import { useRouter } from "next/navigation";
@@ -21,21 +23,28 @@ import type { ServiceIncident } from "@/components/k/auth-parts";
 import { toIncidents } from "@/features/F1/service-status/to-incidents";
 import { waitText } from "@/features/F1/sign-up/wait-text"; // 送りすぎ（429 のロック以外）の文は正本 E-LIM-005（K-340）
 import { CODE_LENGTH, EMPTY_CODE } from "./code-boxes";
-import { LoginAdded, LoginBlocked, LoginCode, LoginMain, LoginOps, LoginRecover } from "./views";
+import {
+  LoginAdded,
+  LoginBlocked,
+  LoginCode,
+  LoginHelp,
+  LoginHelpSent,
+  LoginMain,
+  LoginOps,
+  LoginRecover,
+} from "./views";
 
-type Step = "main" | "code" | "blocked" | "recover" | "added" | "ops";
-type Asked = "sent" | "already" | "failed" | "no_admin";
-const ASKED_RESULTS: ReadonlySet<string> = new Set(["sent", "already", "no_admin", "failed"]);
+type Step = "main" | "code" | "blocked" | "help" | "help-sent" | "recover" | "added" | "ops";
 const FALLBACK = "うまくいきませんでした。もう一度試してください";
 const NEED_CODE = "6 けたを入れてください";
-/** 空のバックアップコード：新しい文は作らず、正本の「コードが空」の文（E-VAL-009） */
+/** 空のリカバリーコード：新しい文は作らず、正本の「コードが空」の文（E-VAL-009） */
 const EMPTY_BACKUP = CATALOG["E-VAL-009"]?.message ?? "E-VAL-009";
 /** パスワードが合った後に分かる止め（人・会社が止められた・会社の人が無い）：止めの画面（LoginBlocked）に出す */
 const BLOCKED = new Set(["E-AUTH-011", "E-AUTH-012", "E-AUTH-007"]);
 /** 「パスワードを忘れた」で再設定の画面へメールを渡す置き場（URL に載せない・読んで消すのは再設定の画面） */
 const RESET_EMAIL_KEY = "kaname.reset-email";
 const MS_PER_SEC = 1000;
-/** バックアップコードは全角を半角にし、前後の空白を落とすだけ（大小は口がそろえる） */
+/** リカバリーコードは全角を半角にし、前後の空白を落とすだけ（大小は口がそろえる） */
 const tidyBackup = (v: string): string => v.normalize("NFKC").trim();
 /** 招待の画面の道（/invite/<印>）。印の後ろに道・?・# が付く物は招待の画面と見ない */
 const INVITE_PATH = /^\/invite\/([A-Za-z0-9_-]{1,512})$/;
@@ -77,15 +86,17 @@ export function LoginForm({ next }: { next: string | null }) {
   const [signedInAs, setSignedInAs] = useState<string | null>(null);
   const otherToken = useRef<string | null>(null);
   const sessionChecked = useRef(false); // 開いたときに 1 回だけ見る（入れた後の印では見直さない）
-  /** 端末をなくしたとき：どこから来たか（確認のコードの画面からなら待ちの印があり管理者に頼める）と、頼んだ結果 */
-  const [recoverFrom, setRecoverFrom] = useState<"main" | "code">("main");
-  const [asked, setAsked] = useState<Asked | null>(null);
-  const asking = useRef(false);
+  /** 運営への問い合わせに書く文（書かなくても送れる） */
+  const [note, setNote] = useState("");
+  /** 問い合わせの送りすぎ（確認のコードの止めとは別に持つ：待つ間もリカバリーコードでは入れる） */
+  const [helpHeld, setHelpHeld] = useState(false);
+  const helpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const focusMail = useRef(false);
 
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
+      if (helpTimer.current) clearTimeout(helpTimer.current);
     },
     [],
   );
@@ -127,7 +138,7 @@ export function LoginForm({ next }: { next: string | null }) {
       .catch(() => undefined); // 読めない：ログイン中と見なさず、ふつうのログインの画面のまま
   }, [next, router]);
 
-  // 端末をなくしたときから「バックアップコードで入る」で戻った：メールの欄にフォーカス
+  // 端末をなくしたときから「リカバリーコードで入る」で戻った：メールの欄にフォーカス
   useEffect(() => {
     if (step !== "main" || !focusMail.current) return;
     focusMail.current = false;
@@ -210,6 +221,7 @@ export function LoginForm({ next }: { next: string | null }) {
     setCode(EMPTY_CODE);
     setBackup("");
     setUseBackup(false);
+    setNote("");
     setStopped(false);
     setExpired(false);
   };
@@ -371,47 +383,59 @@ export function LoginForm({ next }: { next: string | null }) {
     }
   };
 
-  const openRecover = (from: "main" | "code") => {
-    setRecoverFrom(from);
-    setAsked(null);
-    setStep("recover");
+  // 運営に問い合わせる（K-2045）：待ちの印があるときだけ。確認のコードの止め（15 分）の間も送れる（コードを試す事とは別）
+  const openHelp = () => {
+    setMsg(null);
+    setStep("help");
   };
-  /** 管理者に頼めるのは、パスワードを通った直後（待ちの印がある）だけ */
-  const canAsk = recoverFrom === "code" && pending !== null && !expired;
-  const ask = async () => {
-    if (!canAsk || !pending || asking.current || (asked !== null && asked !== "failed")) return;
-    asking.current = true;
-    try {
-      const r = await call("requestAdminRecovery", { body: { pending }, keepOn401: true, screenId: "login" });
-      if (!r.ok && r.code === "E-AUTH-013") {
-        // 待ちの印が切れた：確認のコードの画面と同じく止める。管理者のカードは「先にメールとパスワードで」の形に戻る（押し直しても通らない）
+  const holdHelp = (sec: number) => {
+    if (helpTimer.current) clearTimeout(helpTimer.current);
+    setHelpHeld(true);
+    helpTimer.current = setTimeout(() => {
+      helpTimer.current = null;
+      setHelpHeld(false);
+      setMsg(null);
+    }, sec * MS_PER_SEC);
+  };
+  const askOps = () => {
+    if (!pending || helpHeld) return;
+    void run(async () => {
+      const text = note.trim();
+      const r = await call("requestRecoveryHelp", {
+        body: { pending, ...(text ? { note: text } : {}) },
+        keepOn401: true,
+        screenId: "login",
+      });
+      if (r.ok) {
+        // 待ちの印はもう使わない。受け付けた画面から戻るとログインの最初から
+        setPending(null);
+        setNote("");
+        setStep("help-sent");
+        return "stay";
+      }
+      if (r.code === "E-AUTH-013") {
+        // 待ちの印が切れた：確認のコードの画面と同じ「最初からログインし直す」へ
         setMsg(textOf(r));
         setCode(EMPTY_CODE);
         setStopped(true);
         setExpired(true);
-        setAsked(null);
-        return;
+        setStep("code");
+        return "stay";
       }
-      const result = r.ok ? r.data.result : undefined;
-      // 口が 5xx・答えの形が違うときも「送れなかった」（押し直せる）
-      setAsked(result && ASKED_RESULTS.has(result) ? (result as Asked) : "failed");
-    } catch {
-      setAsked("failed"); // 網が切れた
-    } finally {
-      asking.current = false;
-    }
+      if (r.status === 403 && BLOCKED.has(r.code)) {
+        block(textOf(r));
+        return "stay";
+      }
+      if (r.status === 429 && r.retryAfterSec !== null) {
+        setMsg(waitText(r.retryAfterSec));
+        holdHelp(r.retryAfterSec);
+        return "stay";
+      }
+      setMsg(textOf(r));
+      return "stay";
+    });
   };
   const recoverBackup = () => {
-    if (canAsk) {
-      setUseBackup(true);
-      setCode(EMPTY_CODE);
-      setBackup("");
-      setMsg(null);
-      setStep("code");
-      return;
-    }
-    // 確認のコードの画面から来た（印が切れた・止められた）ときは、メールを残して最初の状態に戻す（前の文・止めの印を持ち越さない）
-    if (recoverFrom === "code") restart();
     focusMail.current = true;
     setStep("main");
   };
@@ -424,16 +448,25 @@ export function LoginForm({ next }: { next: string | null }) {
       />
     );
 
-  if (step === "recover")
+  if (step === "recover") return <LoginRecover onBack={() => setStep("main")} onBackup={recoverBackup} />;
+
+  if (step === "help")
     return (
-      <LoginRecover
-        canAsk={canAsk}
-        asked={asked}
-        onBack={() => setStep(recoverFrom)}
-        onBackup={recoverBackup}
-        onAsk={() => void ask()}
+      <LoginHelp
+        note={note}
+        msg={msg}
+        busy={busy}
+        locked={helpHeld}
+        onNote={setNote}
+        onSubmit={askOps}
+        onBack={() => {
+          setMsg(null);
+          setStep("code");
+        }}
       />
     );
+
+  if (step === "help-sent") return <LoginHelpSent onBack={restart} />;
 
   if (step === "ops") return <LoginOps onBack={restart} />;
 
@@ -454,7 +487,7 @@ export function LoginForm({ next }: { next: string | null }) {
         onSubmit={submitCode}
         onToggleBackup={switchBackup}
         {...(expired ? { onRestart: restart } : {})}
-        onLost={() => openRecover("code")}
+        {...(pending !== null && !expired ? { onNoCode: openHelp } : {})}
       />
     );
 
@@ -475,7 +508,7 @@ export function LoginForm({ next }: { next: string | null }) {
       status={status}
       signedInAs={signedInAs}
       onPasskey={() => void passkey()}
-      onRecover={() => openRecover("main")}
+      onRecover={() => setStep("recover")}
     />
   );
 }
