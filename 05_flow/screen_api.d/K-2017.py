@@ -1,13 +1,13 @@
-# K-2017 タスク（画面 /tasks・行為 A55・A56・A14・A92・A50）。口 9 本（D-068・D-071・2026-12-28 の決め）：
+# K-2017 今日の分（K-2037 からチケットの画面 /tickets の「今日やること」・行為 A55・A56・A14・A92・A50）。口 9 本（D-068・D-071・2026-12-28 の決め）：
 #   getMyTaskDay・commitMyTaskDay・closeMyTaskDay（今日の分を読む・確定・締め）／getMyTaskNotes・requestMyTaskNote（申し送り・AI の候補・夕方の案・会話のまとめ）／
-#   reportTaskNote（PC が案を返す・auth device）／updateTalkDigestItem（まとめの 1 行）／setTicketTaskMark（次の一手・目標の選び）／listMyTaskQueue（詰まっている・引き継げる仕事・行き先のないタスク）。
-#   タスクは別のデータを持たない：行はチケット。足すのは「今日の分の印」だけ。どれも本人の分だけで、見える・使えるは DB の関数の中で確かめる。
+#   reportTaskNote（PC が案を返す・auth device）／updateTalkDigestItem（まとめの 1 行）／setTicketTaskMark（次の一手・目標の選び）／listMyTaskQueue（詰まっている・引き継げる仕事・目標が決まっていないチケット）。
+#   別のデータは持たない：行はチケット。足すのは「今日の分の印」だけ。どれも本人の分だけで、見える・使えるは DB の関数の中で確かめる。
 #   振る舞いの本体は apps/api/src/features/F7/task-day/ と packages/db/migrations/20261228100000_task_day.sql
 #   表の欄は ER の実体の表だけを書く（app スキーマの表 task_day_items・ticket_task_marks・task_day_notes・talk_digest_items は実体にならない。前例 K-2022）
 _W = ["audit_events"]
 
 SCREEN_API = {
-    "tasks": [
+    "tickets": [
         ("GET", "/me/task-day", "A55", "daily_plans", "getMyTaskDay", ["tickets", "ticket_stages"]),
         ("PUT", "/me/task-day", "A55", "daily_plans", "commitMyTaskDay", ["tickets"] + _W),
         ("POST", "/me/task-day/close", "A56", "daily_plans", "closeMyTaskDay", ["tickets"] + _W),
