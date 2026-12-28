@@ -51,7 +51,7 @@ VALUE_RANGES = {
 # 影響を見るは作らず読むだけなので、POST でも 200（チケットの行と試験も 200）
 SUCCESS_STATUS = {"previewOpsMcpPlanCaps": 200, "updateOpsMcpPlanCaps": 200}
 
-# 読む・保存の答えは同じ 7 欄。groups は 12 のまとまり { key, label, description }（並びは D-191.7）。
+# 読む・保存の答えは同じ 7 欄。groups は 12 のまとまり { key, label, description, tools: [{ name, title }] }（並びは D-191.7。tools は MCP の道具の登録から作る中の操作の全部・K-2047）。
 #   plans は値段の安い順 { plan_key, name, places（使っている会社の数）, active_places（この 30 日に Claude から使った会社の数）, closed（閉じたまとまりの鍵・12 の並びの順） }。
 #   history は保存の記録の新しい 20 件 { id, at, actor_name, reason, changes: [{ plan_key, plan_name, group, from, to }] }（from・to は open・closed）
 _CAPS = {"groups": "array", "plans": "array", "version": "integer", "can_edit": "boolean",

@@ -28,7 +28,7 @@ export const SCREEN: V2Screen = {
     state("return", "差し戻す理由の小窓", "return"),
     state("recommend", "「おすすめにする」の確かめの小窓（おすすめは 1 つだけ）", "recommend"),
     state("log", "プランの記録（プランと種類で絞れる）", "log"),
-    state("mcp", "Claude から使える物（見るだけ）", "mcp"),
+    state("mcp", "Claude から使える物（見るだけ・まとまりごとに中の操作が開く）", "mcp"),
     state("shape", "小窓「上限と知らせ」：上限の行 2 つ（数の行・数を持たない行）と知らせる %", "shape"),
     state("shape-none", "同じ小窓：上限の行 0・人数の上限を決めない・知らせる % は空", "shape-none"),
     state(

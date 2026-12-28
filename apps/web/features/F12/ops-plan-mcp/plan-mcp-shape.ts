@@ -2,11 +2,18 @@
 //   画面の外の純粋な関数（@/ を読まない・元の値を変えない）。字は下絵 oq-plan-mcp-*（f12-ops2）が正
 import { familyName, historyItem, jstStamp, type HistoryItemView, type PlanHistoryRow } from "../ops2/plans-shape";
 
-/** 12 のまとまりの 1 つ（口が MCP_GROUPS・MCP_GROUP_INFO から作る） */
+/** まとまりの中の操作 1 つ（name は道具の内部の名前・title は人が読む題） */
+export interface McpGroupTool {
+  name: string;
+  title: string;
+}
+/** 12 のまとまりの 1 つ（口が MCP_GROUPS・MCP_GROUP_INFO と道具の登録から作る） */
 export interface McpGroup {
   key: string;
   label: string;
   description: string;
+  /** 中の操作の全部（K-2047）。前の版の口の答えには無い */
+  tools?: readonly McpGroupTool[];
 }
 /** プランの 1 列（closed は閉じたまとまりの鍵） */
 export interface McpPlanRow {

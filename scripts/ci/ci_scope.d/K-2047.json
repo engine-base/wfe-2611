@@ -1,0 +1,40 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/api/src/mcp/groups.ts",
+    "apps/api/src/mcp/gate.ts",
+    "apps/api/src/mcp/tools/**",
+    "packages/billing/src/mcp-plan.ts"
+   ],
+   "tests": [
+    "apps/api/test/mcp/mcp-core-context.test.ts",
+    "apps/api/test/features/F12/ops-mcp-plan-caps.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/billing/src/mcp-plan.ts",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-groups.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2047-plan-mcp-groups.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/ops-plan-mcp/**",
+    "apps/web/features/V2/ops-plans/log-flow.tsx",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-groups.ts",
+    "apps/web/tests/k/ops-plan-mcp-mock.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2047-plan-mcp-tools.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/test/k2047-plan-mcp-groups.test.ts": "まとまりの名前と説明の正本 packages/billing/src/mcp-plan.ts の字を readFileSync で読み、下見と試験の見本 plan-mcp-groups.ts と照らす（data_links に書いた）・K-2047",
+  "apps/web/tests/k/k2047-plan-mcp-tools.spec.ts": "答えの見本 ops-plan-mcp-mock.ts・ops-plans-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2047"
+ }
+}
