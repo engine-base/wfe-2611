@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:b9eeb14976a1ea7e
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:e0b7f68ee3880394
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -87,6 +87,19 @@ export const NAV: NavData = {
       ]
     },
     {
+      "key": "goals",
+      "label": "目標",
+      "icon": "target",
+      "screens": [
+        "goals",
+        "goal-allocation",
+        "goal-edit",
+        "hypotheses",
+        "review",
+        "my-progress"
+      ]
+    },
+    {
       "key": "me",
       "label": "自分のメニュー",
       "icon": "circle-user",
@@ -133,6 +146,7 @@ export const NAV: NavData = {
       "knowledge",
       "requests",
       "records",
+      "goals",
       "company",
       "me"
     ],
@@ -143,6 +157,7 @@ export const NAV: NavData = {
       "knowledge",
       "requests",
       "records",
+      "goals",
       "company",
       "me"
     ],
@@ -152,6 +167,7 @@ export const NAV: NavData = {
       "ai",
       "knowledge",
       "records",
+      "goals",
       "company",
       "me"
     ],
@@ -176,6 +192,12 @@ export const NAV: NavData = {
       "records",
       "ledger-def",
       "record-detail",
+      "goals",
+      "goal-allocation",
+      "goal-edit",
+      "hypotheses",
+      "review",
+      "my-progress",
       "members",
       "member-detail",
       "layers",
@@ -205,6 +227,12 @@ export const NAV: NavData = {
       "records",
       "ledger-def",
       "record-detail",
+      "goals",
+      "goal-allocation",
+      "goal-edit",
+      "hypotheses",
+      "review",
+      "my-progress",
       "members",
       "member-detail",
       "layers",
@@ -232,6 +260,9 @@ export const NAV: NavData = {
       "knowledge",
       "records",
       "record-detail",
+      "goals",
+      "review",
+      "my-progress",
       "account",
       "credentials",
       "bridge-setup",
@@ -813,9 +844,9 @@ export const NAV: NavData = {
         "R2",
         "R3"
       ],
-      "purpose": "会社から自分まで何層でも、降ろした数と積み上がった数を同じ画面で見て、届くかを判断する",
-      "primaryAction": "配分を見直す",
-      "release": "v2"
+      "purpose": "会社から自分まで何層でも、降ろした数と積み上がった数を同じ画面で見て、届くかを判断する。木・流れ・タイムライン・目標に紐づかない仕事・投資と成果を切り替える",
+      "primaryAction": "目標を作る",
+      "release": "v1"
     },
     "goal-allocation": {
       "id": "goal-allocation",
@@ -827,9 +858,9 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "層ごとに誰に・どれだけ降ろすかと、その層にどこまで見せるかを決める。未配分は赤で残る",
+      "purpose": "目標を誰にどれだけ降ろすかと、層ごとに見せる相手・渡し方を決める。まだ配っていない分は残る",
       "primaryAction": "配る",
-      "release": "v2"
+      "release": "v1"
     },
     "goal-edit": {
       "id": "goal-edit",
@@ -841,9 +872,9 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "期の途中で目標を直す・無くす。紐づく配分とタスクへの影響を先に見て、行き先のないものを残さない",
+      "purpose": "期の途中で目標を直す・終える。下の目標とチケットへの影響を先に見て、行き先の無い物を残さない。前の版は残る",
       "primaryAction": "改訂する",
-      "release": "v2"
+      "release": "v1"
     },
     "my-progress": {
       "id": "my-progress",
@@ -857,9 +888,9 @@ export const NAV: NavData = {
         "R3",
         "R4"
       ],
-      "purpose": "配られた分の進み・自主目標・自分のAI社員への配分を、本人がここで管理する",
+      "purpose": "会社の目標から自分のチケットまでを 1 本の木で見る。配られた分の進み・自主目標・自分のAI への配分を、本人がここで管理する。閲覧のみの人には、渡された案件の進みだけを出す",
       "primaryAction": "自主目標を足す",
-      "release": "v2"
+      "release": "v1"
     },
     "review": {
       "id": "review",
@@ -869,11 +900,13 @@ export const NAV: NavData = {
       "hasShell": true,
       "roles": [
         "R1",
-        "R2"
+        "R2",
+        "R3",
+        "R4"
       ],
-      "purpose": "なぜ届いた／届かなかったかを、自分のAIが書いた差分と要因で読む",
+      "purpose": "終わった期間の目標と実績の差・検証した仮説・未達の繰り越しを木で読む。なぜ届いた／届かなかったかは、頼むと自分のAI が書く。見せる相手は管理者が期間ごとに決める",
       "primaryAction": "仮説を見る",
-      "release": "v2"
+      "release": "v1"
     },
     "hypotheses": {
       "id": "hypotheses",
@@ -885,9 +918,9 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "出た仮説から採るものを決め、施策に予算を置いてタスクまで落とす。効いたかと、いくらで効いたかを見る。施策の期間はタイムラインで見る",
+      "purpose": "目標 → 課題 → 仮説 → 施策 → チケット → 検証 を 1 本につなぐ。候補から採るものを決め、施策に予算と期間を置いてチケットにし、効いたかといくらで効いたかを残す。効かなかったものも消さない",
       "primaryAction": "採る",
-      "release": "v2"
+      "release": "v1"
     },
     "duties": {
       "id": "duties",

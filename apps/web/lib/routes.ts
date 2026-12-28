@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:41283256c2ee16f0
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:a57c1e84436ba44e
 export interface RouteDef {
   id: string;
   route: string;
@@ -112,19 +112,19 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "goals",
     "route": "/goals",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "goal-allocation",
     "route": "/goals/:id/allocation",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "goal-edit",
     "route": "/goals/:id/edit",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "help",
@@ -136,7 +136,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "hypotheses",
     "route": "/hypotheses",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "import",
@@ -196,7 +196,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "my-progress",
     "route": "/my-progress",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "notices",
@@ -352,7 +352,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "review",
     "route": "/review",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "security-brief",
