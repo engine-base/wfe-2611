@@ -258,6 +258,8 @@ describe("K-2045 運営が外した後のログイン", () => {
     expect(left.rowCount, "鍵とリカバリーコードの行").toBe(0);
     expect((await h.verifyCode({ pending, backup_code: u.backupCodes![1]! })).status, "前の待ちの印").toBe(401);
 
+    // 土台の verifiedUser が置く試験の鍵（パスキー）を外す：ここで見るのは、パスワードだけになった人
+    await h.admin.query('delete from kaname_auth.passkey where "userId" = $1', [u.userId]);
     const again = await h.signIn(u.email);
     expect(again.status, await again.clone().text()).toBe(201);
     const d = (await h.json(again)).data!;

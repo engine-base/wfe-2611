@@ -54,11 +54,10 @@ const measure = (page: Page) =>
         !e.matches('a[href], button:not(:disabled), [role="tab"], [role="switch"], summary, input:not([type="hidden"])')
       )
         continue;
-      const box = (
-        e.matches('input[type="checkbox"], input[type="radio"]') ? (e.closest("label") ?? e) : e
-      ).getBoundingClientRect();
+      const hit = e.matches('input[type="checkbox"], input[type="radio"]') ? (e.closest("label") ?? e) : e;
+      const box = hit.getBoundingClientRect();
       const more = ["::before", "::after"]
-        .map((p) => getComputedStyle(e, p))
+        .map((p) => getComputedStyle(hit, p))
         .filter((p) => p.content !== "none" && p.position === "absolute");
       const h = Math.max(box.height, ...more.map((p) => parseFloat(p.height) || 0));
       const w = Math.max(box.width, ...more.map((p) => parseFloat(p.width) || 0));
@@ -68,12 +67,12 @@ const measure = (page: Page) =>
       if (Math.min(h, w) < 23.5 && !inText && !clipped(e)) small.push(`${name(e)} ${Math.round(w)}x${Math.round(h)}`);
     }
     // 末まで流しても下のタブの後ろに残る押す所
-    const tabs = document.querySelector(".k-tabs");
+    const tabs = [...document.querySelectorAll(".k-tabs")];
     window.scrollTo(0, document.documentElement.scrollHeight);
     const under = (e: Element) => {
       const r = e.getBoundingClientRect();
       const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return at !== null && tabs !== null && tabs.contains(at);
+      return at !== null && tabs.some((t) => t.contains(at));
     };
     for (const e of document.querySelectorAll(".k-main :is(a[href], button, input, select, textarea)")) {
       if (!seen(e) || !under(e)) continue;
@@ -223,7 +222,6 @@ test("K2039-UI-004 幅 320 で字が縦書きに折れない：カードの見�
     "/dev/mock/v2/v2-layers?state=closed",
   ]) {
     await mock(page, path, 320);
-    // 測る物が無くてよい：下のタブの無い見本もある。無ければ「タブに隠れた所」は 0 として測る
     expect((await measure(page)).tall, path).toEqual([]);
   }
 });
@@ -254,7 +252,6 @@ test("K2039-UI-006 メンバーの並び：幅 768 で名前とメールが 1 �
   expect(who!.width).toBeGreaterThanOrEqual(200);
   expect(role!.y).toBeGreaterThanOrEqual(who!.y + who!.height);
   expect(last!.y).toBeGreaterThanOrEqual(who!.y + who!.height);
-  // 測る物が無くてよい：下のタブの無い見本もある。無ければ「タブに隠れた所」は 0 として測る
   expect((await measure(page)).tall).toEqual([]);
   expect(await overflowX(page)).toBe(0);
 });

@@ -251,9 +251,20 @@
   .k-field[data-size="lg"] .k-input {
     font-size: var(--k-text-input);
   }
-  /* 選ぶ行（チェック・丸）の押せる高さは 24 を下らない（K-2039） */
+  /* 選ぶ行（チェック・丸）の押せる高さは 24 を下らない（K-2039）。行の高さは変えず（キャンバスの値と同じ）、字と印の後ろに透明な面を敷く */
   .k-choice {
-    min-height: var(--k-s-lg);
+    position: relative;
+    isolation: isolate;
+  }
+  .k-choice::before {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: max(100%, var(--k-s-lg));
+    transform: translateY(-50%);
+    content: "";
   }
 }
 .k-input::placeholder {
