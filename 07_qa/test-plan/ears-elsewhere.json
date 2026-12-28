@@ -11552,13 +11552,16 @@
     "test_get_ops_audit_shape": "K2033-API-001",
     "test_get_ops_audit_rejected_401": "K2033-API-007",
     "test_get_ops_audit_rejected_403": "K2033-API-007",
-    "test_get_ops_audit_rejected_422": "K2033-API-006"
+    "test_get_ops_audit_rejected_422": "K2033-API-006",
+    "test_get_ops_audit_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
    },
    "na": {
     "test_get_ops_audit_rate_limited": "読む口の上限（60/min/user）は入口の共通の作り（K-144）で、運営の一覧の口と同じ数え方。この口だけの行は持たない",
     "test_get_ops_audit_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
-    "test_get_ops_audit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）",
-    "test_get_ops_audit_session_unresolved": "運営の文脈が解けない時の 401 は入口の共通の作り（K-144）。口ごとに見ない"
+    "test_get_ops_audit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
    }
   },
   "getKnowledgeUploadRules": {
@@ -11574,11 +11577,11 @@
     "test_get_knowledge_uploads_rules_session_unresolved_2": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
-    }
+    },
+    "test_get_knowledge_uploads_rules_session_unresolved": "K2034-API-011"
    },
    "na": {
     "test_get_knowledge_uploads_rules_rejected_401": "ログインの無い人の 401 は入口の共通の作り（K-144）。上げ先を求める口は K2034-API-007 が見る",
-    "test_get_knowledge_uploads_rules_session_unresolved": "DB が落ちた時の 503 は求める口（K2034-API-011）と同じ作り。読むだけの口なので残る物が無い",
     "test_get_knowledge_uploads_rules_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
     "test_get_knowledge_uploads_rules_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
     "test_get_knowledge_uploads_rules_rejected_403": "会社の人なら誰でも読める口。会社の人でない人の 403 は入口の共通の作り",
@@ -11634,12 +11637,12 @@
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
     },
-    "test_post_bridge_jobs_id_knowledge_result_rejected_422_2": "K2034-API-009"
+    "test_post_bridge_jobs_id_knowledge_result_rejected_422_2": "K2034-API-009",
+    "test_post_bridge_jobs_id_knowledge_result_session_unresolved": "K2034-API-011"
    },
    "na": {
     "test_post_bridge_jobs_id_knowledge_result_rejected_403": "画面のログインの人の 403 は入口の共通の作り（PC の印でない人を役で断る・K-144）",
-    "test_post_bridge_jobs_id_knowledge_result_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
-    "test_post_bridge_jobs_id_knowledge_result_session_unresolved": "DB が落ちた時の 503 は求める口（K2034-API-011）と同じ作り。関数 1 回の取引なので途中の物が残らない"
+    "test_post_bridge_jobs_id_knowledge_result_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない"
    }
   }
  }

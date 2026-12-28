@@ -12,7 +12,7 @@
   "db": 203,
   "ui": 30,
   "packages": 13,
-  "errors": 608,
+  "errors": 612,
   "stack": 85,
   "env": 55
  },
@@ -7994,7 +7994,8 @@
     "F11",
     "F3",
     "F5",
-    "F7"
+    "F7",
+    "F9"
    ],
    "reads": [],
    "boundary": true
@@ -8493,14 +8494,18 @@
    "class": "internal",
    "why": "アップロードの大きさ・同時の数・断る拡張子（全体の既定と会社の行）。関数 app.knowledge_upload_rules が読み、口 getKnowledgeUploadRules の答えになる（K-2034）",
    "writes": [],
-   "reads": [],
+   "reads": [
+    "F9"
+   ],
    "boundary": false
   },
   {
    "table": "knowledge_uploads",
    "class": "internal",
    "why": "アップロードしたファイル 1 つ（1 回だけの印のハッシュ・出来た下書き・PC の仕事・読んだ状態）。書くのは app の関数だけ。口 uploadKnowledgeFile と上げ終わりの受け口が書き、getKnowledgePage の upload として出る（K-2034）",
-   "writes": [],
+   "writes": [
+    "F9"
+   ],
    "reads": [],
    "boundary": false
   },

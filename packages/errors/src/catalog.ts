@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。608 件
+// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。612 件
 export interface CatalogEntry {
   id: string;
   cls: string;
@@ -10862,6 +10862,76 @@ export const CATALOG: Record<string, CatalogEntry> = {
     ],
     "where": {
       "screen": "skills",
+      "state": "default"
+    }
+  },
+  "E-KNW-130": {
+    "id": "E-KNW-130",
+    "cls": "validation",
+    "message": "ファイルが大きすぎます。分けるか、小さくしてから選んでください",
+    "action": "小さいファイルを選ぶ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "KNW-130",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "knowledge",
+      "state": "default"
+    }
+  },
+  "E-KNW-131": {
+    "id": "E-KNW-131",
+    "cls": "validation",
+    "message": "実行できる形式のファイルはアップロードできません",
+    "action": "ほかの形式のファイルを選ぶ",
+    "undo": false,
+    "severity": "medium",
+    "support_code": "KNW-131",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "knowledge",
+      "state": "default"
+    }
+  },
+  "E-KNW-132": {
+    "id": "E-KNW-132",
+    "cls": "validation",
+    "message": "ファイルを受け取れませんでした。もう一度選んでください",
+    "action": "ファイルを選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "KNW-132",
+    "must_not": false,
+    "layers": [
+      "API"
+    ],
+    "where": {
+      "screen": "knowledge",
+      "state": "default"
+    }
+  },
+  "E-KNW-133": {
+    "id": "E-KNW-133",
+    "cls": "conflict",
+    "message": "同時にアップロードできる数を超えました。終わってから、もう一度押してください",
+    "action": "上げ終わるのを待って、もう一度押す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "KNW-133",
+    "must_not": false,
+    "layers": [
+      "API"
+    ],
+    "where": {
+      "screen": "knowledge",
       "state": "default"
     }
   }

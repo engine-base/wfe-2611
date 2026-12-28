@@ -11239,7 +11239,7 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★新設（K-2024・D-200.7）。**AI を動かす道の台帳（会社の境を持たない・最初の行は bridge・byok・managed・wait）。画面と MCP は名前・説明・並びをこの行から読む。行を足せば道が増える。アプリの役は読むだけ",
+   "note": "**★新設（K-2024・D-200.7）。マスタ。**AI を動かす道の台帳（会社の境を持たない・最初の行は bridge・byok・managed・wait）。画面と MCP は名前・説明・並びをこの行から読む。行を足せば道が増える。アプリの役は読むだけ",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
@@ -11320,7 +11320,7 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★新設（K-2024・D-200.7）。**会社の API キーの提供者の台帳（最初の行は anthropic・openai・google）。アプリの役が読めるのは key・label・sort・enabled だけ。確かめ先の列は関数の中からだけ読む",
+   "note": "**★新設（K-2024・D-200.7）。マスタ。**会社の API キーの提供者の台帳（最初の行は anthropic・openai・google）。アプリの役が読めるのは key・label・sort・enabled だけ。確かめ先の列は関数の中からだけ読む",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [

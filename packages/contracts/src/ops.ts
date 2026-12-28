@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:8fb297b94cdc4ef8
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:fbd88333d83740e7
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -202,7 +202,7 @@ export interface Ops {
   dismissSetupTasks: { params: never; query: never; body: T.DismissSetupTasksInput; data: T.SetupTasksDismissed };
   listMySkills: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.SkillItem[] };
   updateMySkill: { params: { id: string }; query: never; body: T.MySkillUseInput; data: T.SkillItem };
-  listMySkillRuns: { params: { id: string }; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.SkillRun[] };
+  listMySkillRuns: { params: { id: string }; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.SkillRun[] };
   recordMySkillRun: { params: { id: string }; query: never; body: T.MySkillRunInput; data: T.SkillRun };
   updateTalkDigestItem: { params: { id: string }; query: never; body: T.TalkDigestItemInput; data: T.TalkDigestItem };
   getMyTaskDay: { params: never; query: { "date"?: string | number }; body: never; data: T.TaskDay };

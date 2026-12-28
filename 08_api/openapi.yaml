@@ -1011,9 +1011,7 @@ components:
           nullable: true
         json_schema: &id083
           nullable: true
-        summary: &id084
-          type: object
-          additionalProperties: true
+        summary: &id084 {}
         id:
           type: string
           format: uuid
@@ -1079,10 +1077,10 @@ components:
           format: uuid
           nullable: true
         options: &id091
-          type: object
-          additionalProperties: true
+          nullable: true
         role_id: &id092
           type: string
+          nullable: true
         order_no: &id093
           type: integer
           nullable: true
@@ -1144,9 +1142,9 @@ components:
         label: &id097
           type: string
         has_options: &id098
-          type: string
+          type: boolean
         position: &id099
-          type: string
+          type: integer
         id:
           type: string
           format: uuid
@@ -1182,7 +1180,7 @@ components:
         type_key: &id102
           type: string
         position: &id103
-          type: string
+          type: integer
         id:
           type: string
           format: uuid
@@ -1217,10 +1215,11 @@ components:
         tenant_id:
           type: string
           format: uuid
+          nullable: true
         key: &id104
           type: string
         value: &id105
-          type: number
+          type: integer
         created_at:
           type: string
           format: date-time
@@ -1259,9 +1258,9 @@ components:
         status_id: &id109
           type: string
         total: &id110
-          type: string
+          type: integer
         filled: &id111
-          type: string
+          type: integer
         created_at:
           type: string
           format: date-time
@@ -1271,9 +1270,11 @@ components:
         finished_at: &id112
           type: string
           format: date-time
+          nullable: true
         deleted_at:
           type: string
           format: date-time
+          nullable: true
       required:
       - id
       x-table: ledger_field_fills
@@ -1306,7 +1307,7 @@ components:
           type: string
           format: uuid
         in_use: &id115
-          type: string
+          type: boolean
         created_at:
           type: string
           format: date-time
@@ -1315,8 +1316,12 @@ components:
           format: date-time
         created_by:
           type: string
+          format: uuid
+          nullable: true
         updated_by:
           type: string
+          format: uuid
+          nullable: true
       required:
       - id
       x-table: member_skill_uses
@@ -1357,6 +1362,8 @@ components:
           format: date-time
         created_by:
           type: string
+          format: uuid
+          nullable: true
         updated_at:
           type: string
           format: date-time
@@ -1452,6 +1459,7 @@ components:
           nullable: true
         order_no: &id133
           type: integer
+          nullable: true
         id:
           type: string
           format: uuid
@@ -1530,7 +1538,8 @@ components:
         title: &id142
           type: string
         seq_no: &id143
-          type: string
+          type: integer
+          nullable: true
         body: &id144
           type: string
         stage_entered_at: &id145
@@ -1611,11 +1620,16 @@ components:
           format: date-time
         created_by:
           type: string
+          format: uuid
+          nullable: true
         updated_by:
           type: string
+          format: uuid
+          nullable: true
         deleted_at:
           type: string
           format: date-time
+          nullable: true
       required:
       - id
       x-table: ledger_record_tickets
@@ -1650,6 +1664,8 @@ components:
             format: uuid
         shared_by: &id152
           type: string
+          format: uuid
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -1658,11 +1674,16 @@ components:
           format: date-time
         created_by:
           type: string
+          format: uuid
+          nullable: true
         updated_by:
           type: string
+          format: uuid
+          nullable: true
         deleted_at:
           type: string
           format: date-time
+          nullable: true
       required:
       - id
       x-table: ledger_record_guest_shares
@@ -1691,6 +1712,7 @@ components:
         record_id: &id154
           type: string
           format: uuid
+          nullable: true
         kind: &id155
           type: string
         state: &id156
@@ -1701,13 +1723,14 @@ components:
         job_id: &id158
           type: string
           format: uuid
-        input: &id159
-          type: string
+          nullable: true
+        input: &id159 {}
         result: &id160
-          type: string
+          nullable: true
         ticket_id: &id161
           type: string
           format: uuid
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -1716,11 +1739,16 @@ components:
           format: date-time
         created_by:
           type: string
+          format: uuid
+          nullable: true
         updated_by:
           type: string
+          format: uuid
+          nullable: true
         deleted_at:
           type: string
           format: date-time
+          nullable: true
       required:
       - id
       x-table: ledger_ai_tasks
@@ -2604,6 +2632,9 @@ components:
         updated_at:
           type: string
           format: date-time
+        candidate_count:
+          type: integer
+          nullable: true
         created_by:
           type: string
           format: uuid
@@ -3475,6 +3506,10 @@ components:
           nullable: true
         kind:
           type: string
+        ledger_ai_task_id:
+          type: string
+          format: uuid
+          nullable: true
         resume_session_id:
           type: string
           format: uuid
@@ -3494,6 +3529,10 @@ components:
           format: uuid
           nullable: true
         target_session_id:
+          type: string
+          format: uuid
+          nullable: true
+        task_note_id:
           type: string
           format: uuid
           nullable: true
@@ -4348,6 +4387,9 @@ components:
         deleted_at:
           type: string
           format: date-time
+          nullable: true
+        grace_days:
+          type: integer
           nullable: true
         updated_by:
           type: string
@@ -6001,10 +6043,10 @@ components:
         trial_days: &id549
           type: integer
         quotas: &id550
-          type: object
-          additionalProperties: true
+          nullable: true
         notify_percent: &id551
-          type: string
+          type: integer
+          nullable: true
         id:
           type: string
           format: uuid
@@ -6336,9 +6378,11 @@ components:
           type: string
           format: uuid
         limit_man: &id576
-          type: string
+          type: integer
         updated_by:
           type: string
+          format: uuid
+          nullable: true
         updated_at:
           type: string
           format: date-time
@@ -7613,22 +7657,24 @@ components:
           type: string
         offline_label: &id702
           type: string
+          nullable: true
         offline_note: &id703
           type: string
+          nullable: true
         use_default: &id704
-          type: string
+          type: boolean
         use_offline: &id705
-          type: string
+          type: boolean
         is_default_pick: &id706
           type: boolean
         is_offline_pick: &id707
           type: boolean
         member_side: &id708
-          type: string
+          type: boolean
         needs_ops_allow: &id709
-          type: string
+          type: boolean
         sort: &id710
-          type: string
+          type: integer
         enabled: &id711
           type: boolean
         created_at:
@@ -7680,11 +7726,9 @@ components:
           type: string
         verify_prefix: &id716
           type: string
-        verify_extra: &id717
-          type: object
-          additionalProperties: true
+        verify_extra: &id717 {}
         sort: &id718
-          type: string
+          type: integer
         enabled: &id719
           type: boolean
         created_at:
@@ -7729,6 +7773,8 @@ components:
           type: string
         deposited_by: &id722
           type: string
+          format: uuid
+          nullable: true
         deposited_at: &id723
           type: string
           format: date-time
@@ -7738,9 +7784,11 @@ components:
         invalid_ack_at: &id725
           type: string
           format: date-time
+          nullable: true
         revoked_at: &id726
           type: string
           format: date-time
+          nullable: true
         id:
           type: string
           format: uuid
@@ -7753,6 +7801,10 @@ components:
         updated_at:
           type: string
           format: date-time
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
       required:
       - id
       x-table: llm_keys
@@ -7828,21 +7880,26 @@ components:
         install_id: &id733
           type: string
           format: uuid
+          nullable: true
         platform_id: &id734
           type: string
           nullable: true
         device_label: &id735
           type: string
+          nullable: true
         app_version_name: &id736
           type: string
+          nullable: true
         permission: &id737
           type: string
         permission_at: &id738
           type: string
           format: date-time
+          nullable: true
         asked_at: &id739
           type: string
           format: date-time
+          nullable: true
         token_ref: &id740
           type: string
           nullable: true
@@ -7913,9 +7970,9 @@ components:
           nullable: true
         summary: &id744
           type: string
+          nullable: true
         content: &id745
-          type: object
-          additionalProperties: true
+          nullable: true
         generated_at: &id746
           type: string
           format: date-time
@@ -7926,8 +7983,10 @@ components:
         released_at: &id747
           type: string
           format: date-time
+          nullable: true
         reverted_from: &id748
-          type: string
+          type: integer
+          nullable: true
         pdf_ref: &id749
           type: string
           nullable: true
@@ -7996,6 +8055,7 @@ components:
           nullable: true
         name_key: &id754
           type: string
+          nullable: true
         purpose: &id755
           type: string
           nullable: true
@@ -8067,7 +8127,7 @@ components:
       type: object
       properties:
         notice_days: &id761
-          type: string
+          type: integer
         id:
           type: string
           format: uuid
@@ -8080,6 +8140,18 @@ components:
         updated_at:
           type: string
           format: date-time
+        created_by:
+          type: string
+          format: uuid
+          nullable: true
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_by:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - id
       x-table: disclosure_settings
@@ -10053,14 +10125,17 @@ components:
         folder_id: &id978
           type: string
           format: uuid
+          nullable: true
         name: &id979
           type: string
         mime: &id980
           type: string
         size: &id981
-          type: integer
+          type: string
+          pattern: ^-?[0-9]+$
         token_hash:
           type: string
+          nullable: true
         expires_at: &id982
           type: string
           format: date-time
@@ -10069,14 +10144,18 @@ components:
         attachment_id: &id983
           type: string
           format: uuid
+          nullable: true
         page_id: &id984
           type: string
           format: uuid
+          nullable: true
         page_title: &id985
           type: string
+          nullable: true
         job_id: &id986
           type: string
           format: uuid
+          nullable: true
         state: &id987
           type: string
         id:
@@ -10091,6 +10170,18 @@ components:
         updated_at:
           type: string
           format: date-time
+        created_by:
+          type: string
+          format: uuid
+          nullable: true
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_by:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - id
       x-table: knowledge_uploads
@@ -10120,10 +10211,11 @@ components:
         tenant_id:
           type: string
           format: uuid
+          nullable: true
         max_bytes: &id988
-          type: string
+          type: integer
         max_files: &id989
-          type: string
+          type: integer
         blocked_extensions: &id990
           type: array
           items:
@@ -43644,6 +43736,7 @@ paths:
           - kind_id
           - name
           - scope_id
+          - summary
           - tenant_id
           - updated_at
           - updated_by
@@ -44036,6 +44129,7 @@ paths:
           - kind_id
           - name
           - scope_id
+          - summary
           - tenant_id
           - updated_at
           - updated_by
@@ -47676,12 +47770,6 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: scope_id
-        in: query
-        allowEmptyValue: true
-        schema:
-          type: string
-          format: uuid
       - name: cursor
         in: query
         allowEmptyValue: true
@@ -47700,7 +47788,16 @@ paths:
         allowEmptyValue: true
         schema:
           type: string
-          pattern: ^[a-z_][a-z0-9_]{0,62}$
+          enum:
+          - created_at
+          - created_by
+          - distribution_id
+          - id
+          - member_id
+          - note
+          - tenant_id
+          - ticket_id
+          - used_at
       responses:
         '200':
           description: 成功

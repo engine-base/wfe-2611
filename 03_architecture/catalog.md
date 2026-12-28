@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 454（作った 414・後のフェーズの行為だけ 23）・前の道すじ 16・表 203・画面の部品 30・共通の処理 13・エラー 608・部品 85・設定 55
+API 454（作った 414・後のフェーズの行為だけ 23）・前の道すじ 16・表 203・画面の部品 30・共通の処理 13・エラー 612・部品 85・設定 55
 
 ## 共通の処理
 
@@ -73,7 +73,7 @@ API 454（作った 414・後のフェーズの行為だけ 23）・前の道す
 | `attachments` | skeleton | F11,F12,F4 | F5 | ○ |
 | `audit_events` | skeleton |  | F10 |  |
 | `bridge_job_events` | skeleton | F5 |  |  |
-| `bridge_jobs` | skeleton | F11,F3,F5,F7 |  | ○ |
+| `bridge_jobs` | skeleton | F11,F3,F5,F7,F9 |  | ○ |
 | `bridge_pairing_codes` | skeleton | F3 |  |  |
 | `client_request_messages` | skeleton |  |  |  |
 | `client_requests` | skeleton | F11 |  |  |
@@ -112,8 +112,8 @@ API 454（作った 414・後のフェーズの行為だけ 23）・前の道す
 | `knowledge_pages` | skeleton | F9 |  |  |
 | `knowledge_requests` | skeleton | F9 |  |  |
 | `knowledge_shares` | skeleton | F9 |  |  |
-| `knowledge_upload_settings` | internal |  |  |  |
-| `knowledge_uploads` | internal |  |  |  |
+| `knowledge_upload_settings` | internal |  | F9 |  |
+| `knowledge_uploads` | internal | F9 |  |  |
 | `layers` | skeleton | F10 |  |  |
 | `ledger_ai_tasks` | internal | F7 |  |  |
 | `ledger_definitions` | skeleton | F9 |  |  |
