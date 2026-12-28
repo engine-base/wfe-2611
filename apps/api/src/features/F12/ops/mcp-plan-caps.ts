@@ -1,5 +1,5 @@
 // プランごとの MCP の道具の可否の運営の口 3 本（v1.0.5 K-1517・D-191.7・answer=f2c71ff2f154・b92bf6ebcbad・ce184b1a0f0d・関門 C2）。
-//   getOpsMcpPlanCaps     … GET /ops/mcp_plan_caps：opsTx で app.ops_mcp_plan_caps() → 7 欄（groups は TS の定数から足す・DB に名前を持たない）
+//   getOpsMcpPlanCaps     … GET /ops/mcp_plan_caps：opsTx で app.ops_mcp_plan_caps() → 7 欄（groups は TS の定数と MCP の道具の登録から足す・DB に名前を持たない・K-2047）
 //   previewOpsMcpPlanCaps … POST /ops/mcp_plan_caps/impact：app.ops_mcp_plan_caps_impact(closed)（何も書かない）
 //   updateOpsMcpPlanCaps  … PUT /ops/mcp_plan_caps：app.ops_mcp_plan_caps_set(closed, version, reason)（版で取り合いを止める・鈴・記録・1 取引）
 //   入口が ops の印・本人確認の取り直し（保存だけ）・入力の形（422）・上限を先に見る。関数は頭で ops_require（2 層目）。
@@ -9,6 +9,8 @@
 import type pg from "pg";
 import { MCP_GROUPS, MCP_GROUP_INFO } from "@kaname/billing";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
+import { toolsOfGroup, type GroupTool } from "../../../mcp/groups.js";
+import { MCP_TOOL_MODULES } from "../../../mcp/tools/all.generated.js";
 import { rawBody } from "../../F5/delegate/bridge.js";
 import { opsChangedReply, opsDbReply, opsDown, opsErrorWord, opsTx } from "./db.js";
 
@@ -18,11 +20,12 @@ export interface OpsMcpPlanCapsDeps {
   appPool: pg.Pool;
 }
 
-/** 12 のまとまり { key, label, description }（D-191.7 の並び） */
+/** 12 のまとまり { key, label, description, tools }（D-191.7 の並び。tools は中の操作の全部＝道具の登録から・K-2047） */
 export interface McpGroupRow {
   key: string;
   label: string;
   description: string;
+  tools: readonly GroupTool[];
 }
 
 type Json = Record<string, unknown>;
@@ -34,9 +37,14 @@ interface SetAnswer {
   at?: string | null;
 }
 
-/** 読む・保存の答えに足す 12 のまとまり（並びは MCP_GROUPS のまま） */
-export const mcpGroupRows = (): McpGroupRow[] =>
-  MCP_GROUPS.map((key) => ({ key, label: MCP_GROUP_INFO[key].label, description: MCP_GROUP_INFO[key].description }));
+/** 読む・保存の答えに足す 12 のまとまり（並びは MCP_GROUPS のまま・中の操作は登録の並びのまま） */
+export const mcpGroupRows = (): McpGroupRow[] => {
+  const all = MCP_TOOL_MODULES.flat();
+  return MCP_GROUPS.map((key) => {
+    const { label, description } = MCP_GROUP_INFO[key];
+    return { key, label, description, tools: toolsOfGroup(all, key) };
+  });
+};
 
 /** DB の ⑤ の答え（6 欄）に groups を足して 7 欄にする */
 const withGroups = (caps: Json): Json => ({ ...caps, groups: mcpGroupRows() });

@@ -10,6 +10,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PoolClient } from "pg";
 import { withTenant, type TenantContext } from "@kaname/db/context";
 import { MCP_GROUPS, MCP_GROUP_INFO, MCP_PLAN_DENIED_MESSAGE, mcpPlanGate, type McpGroup } from "@kaname/billing";
+import { MCP_TOOL_MODULES } from "../../../src/mcp/tools/all.generated.js";
 import type { Person } from "../fixture.js";
 import { OPS_TENANT, STEP, startOpsPlans, type OpsPlans } from "./ops-plans.harness.js";
 
@@ -151,7 +152,7 @@ describe("K-1517 読む", () => {
     expect(groups.map((g) => g["key"])).toEqual(GROUPS);
     expect(groups.map((g) => g["label"])).toEqual(LABELS);
     for (const g of groups) {
-      expect(Object.keys(g).sort()).toEqual(["description", "key", "label"]);
+      expect(Object.keys(g).sort()).toEqual(["description", "key", "label", "tools"]);
       expect(String(g["description"]).trim().length).toBeGreaterThan(0);
     }
     const plans = c["plans"] as Row[];
@@ -161,6 +162,20 @@ describe("K-1517 読む", () => {
       expect(p["closed"]).toEqual([]);
     }
     expect([c["version"], c["updated_at"], c["updated_by_name"]]).toEqual([0, null, null]);
+  });
+
+  it("K2047-API-001 中の操作：まとまりごとの tools が MCP の道具の登録と同じ（名前と題・並び）・足すと登録の全部・空のまとまりは無い・保存の答えも同じ", async () => {
+    await reset();
+    const all = MCP_TOOL_MODULES.flat();
+    const read = (await caps())["groups"] as Row[];
+    for (const g of read) {
+      const want = all.filter((x) => x.group === g["key"]).map(({ name, title }) => ({ name, title }));
+      expect(want.length, String(g["key"])).toBeGreaterThan(0);
+      expect(g["tools"], String(g["key"])).toEqual(want);
+    }
+    expect(read.flatMap((g) => g["tools"] as Row[])).toHaveLength(all.length);
+    const { j } = await save({ team: ["run"] });
+    expect((j.data as Row)["groups"]).toEqual(read);
   });
 
   it("K1517-API-002 数：会社を足すと places が増え、この 30 日に Claude から使った会社だけ active_places が増える（30 日より前の利用は数えない）", async () => {

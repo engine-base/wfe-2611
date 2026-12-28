@@ -1,6 +1,7 @@
 "use client";
 // プラン › Claude から使う（K-1518）：可否の表（行＝まとまり・列＝プラン・マス＝入り切り）。下絵 plan-mcp-v105-matrix.tsx の McpMatrix を本番へ移した。
-//   値を受け取って描くだけ（口を呼ばない・状態を持たない）。狭い幅は RespTable が 1 まとまり 1 枚にする。入り切りは共通の部品 Switch
+//   値を受け取って描くだけ（口を呼ばない・状態を持たない）。狭い幅は RespTable が 1 まとまり 1 枚にする。入り切りは共通の部品 Switch。
+//   まとまりごとに中の操作を開いて見られる（K-2047）。入り切りはまとまりごとのまま（D-191.7）
 import { Badge } from "@/components/k";
 import { Switch } from "@/components/k/switch";
 import { RespTable, type RespColumn } from "@/features/F12/shared/resp-table";
@@ -8,14 +9,31 @@ import { groupKind, isChanged, planHead, type McpGrid, type McpGroup, type McpPl
 
 const CAN_TEXT = { on: "できる", off: "できない" } as const;
 
+/** まとまりの中の操作（K-2047）：数は閉じたままでも見え、押すと題が並ぶ。並びと数は口の答え（道具の登録）のまま */
+function GroupTools({ g }: { g: McpGroup }) {
+  const tools = g.tools ?? [];
+  if (tools.length === 0) return null;
+  return (
+    <details className="k-pm-ops">
+      <summary aria-label={`${g.label}の中の操作 ${tools.length}`}>中の操作 {tools.length}</summary>
+      <ul aria-label={`${g.label}の中の操作`}>
+        {tools.map((t) => (
+          <li key={t.name}>{t.title}</li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function ToolCell({ g }: { g: McpGroup }) {
   const kind = groupKind(g.key);
   return (
-    <span className="k-pm-tool">
+    <div className="k-pm-tool">
       <b>{g.label}</b>
       <Badge tone={kind === "読む" ? "neutral" : "progress"}>{kind}</Badge>
       <span className="k-pm-desc">{g.description}</span>
-    </span>
+      <GroupTools g={g} />
+    </div>
   );
 }
 

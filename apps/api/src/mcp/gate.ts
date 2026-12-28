@@ -23,10 +23,13 @@ export const endpointOf = (op: string): EndpointDef | undefined => BY_OP.get(op)
 /** 書かない POST（読むだけの道具が呼んでよい・mcp-tools.md の「書かない」・P12） */
 export const READ_ONLY_POSTS: ReadonlySet<string> = new Set(["findSimilarKnowledge", "lintTestSpecs"]);
 
+/** 題は人が読む字（かなか漢字を含む）。運営の「Claude から使う」の画面にそのまま並ぶ（K-2047） */
+const PLAIN_TITLE_RE = /[ぁ-んァ-ヶ一-龠]/;
 const GROUP_KEYS: ReadonlySet<string> = new Set(TOGGLE_GROUPS.map((g) => g.key));
 
 function toolProblem(t: McpTool): string | null {
   if (!TOOL_NAME_RE.test(t.name)) return "名前の形が決まり（^[a-z][a-z0-9_]{2,63}$）に合わない";
+  if (!PLAIN_TITLE_RE.test(t.title)) return "題が無いか、普通の言葉でない（画面に並ぶ字）";
   if (!t.operationIds.length) return "口が無い（operationIds が空）";
   for (const op of t.operationIds) {
     const e = BY_OP.get(op);

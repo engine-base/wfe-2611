@@ -99,6 +99,40 @@ describe("K-1516 道具の型と集め", () => {
     ]);
   });
 
+  it("K2047-MCP-001 buildRegistry が止める：題の無い道具・題が内部の名前のままの道具（運営の画面に並ぶ字なので）", async () => {
+    const m = await mods();
+    const base = defaultTools(m)[0];
+    for (const title of [undefined, "", "   ", "list_my_notifications"])
+      expect(() => m.gate.buildRegistry([[{ ...base, title }]]), String(title)).toThrow(/題が無いか/);
+  });
+
+  it("K2047-MCP-002 登録の全部の道具が 12 のまとまりのどれかに入り、まとまりの説明と合う（食い違いは 0）", async () => {
+    const { MCP_TOOL_MODULES } = await import(join(SRC, "tools", "all.generated.ts"));
+    const { groupProblems } = await import(join(SRC, "groups.ts"));
+    expect(groupProblems(MCP_TOOL_MODULES.flat())).toEqual([]);
+  });
+
+  it("K2047-MCP-003 食い違いの検査が見つける：まとまりの無い道具・説明が触れていない道具・説明に無い言葉・当たる操作の無い言葉・操作の無いまとまり", async () => {
+    const { MCP_TOOL_MODULES } = await import(join(SRC, "tools", "all.generated.ts"));
+    const { groupProblems } = await import(join(SRC, "groups.ts"));
+    const { MCP_GROUP_INFO } = (await import("@kaname/billing")) as Any;
+    const all = MCP_TOOL_MODULES.flat();
+    const add = (group: unknown, title: string) => [...all, { name: "new_tool", title, group }];
+    const words = (more: string[]) => ({
+      ...MCP_GROUP_INFO,
+      talk: { ...MCP_GROUP_INFO.talk, words: [...MCP_GROUP_INFO.talk.words, ...more] },
+    });
+    expect(groupProblems(add(undefined, "チケットを読む"))).toEqual([expect.stringContaining("12 の中に無い")]);
+    expect(groupProblems(add("talk", "天気を読む"))).toEqual([expect.stringContaining("説明が触れていない")]);
+    expect(groupProblems(all, words(["天気"]))).toEqual([
+      expect.stringContaining("説明に無い"),
+      expect.stringContaining("当たる操作が無い"),
+    ]);
+    expect(groupProblems(all.filter((t: Any) => t.group !== "talk"))).toEqual([
+      expect.stringContaining("「話す」に操作が無い"),
+    ]);
+  });
+
   it("K1516-API-031 カードの名前と ui:// の住所（5 枚）", async () => {
     const m = await mods();
     expect(m.uris.CARD_NAMES).toEqual(["list", "ticket", "confirm", "run", "log"]);
