@@ -299,7 +299,10 @@ export const card = (page: Page, name: string) => page.getByRole("region", { nam
 export const radio = (page: Page, group: "llm-default" | "llm-offline", value: string) =>
   page.locator(`${SEC} input[type="radio"][name="${group}"][value="${value}"]`);
 export const rowOf = (page: Page, group: "llm-default" | "llm-offline", value: string) =>
-  page.locator(`${SEC} .k-set-row`, { has: radio(page, group, value) });
+  // has は行の中から探すので、外の節（SEC）を頭に付けない
+  page.locator(`${SEC} .k-set-row`, {
+    has: page.locator(`input[type="radio"][name="${group}"][value="${value}"]`),
+  });
 export const saveBtn = (page: Page) => page.locator(SEC).getByRole("button", { name: "保存する", exact: true });
 export const usageCard = (page: Page) => card(page, "今月の使用量と上限");
 export const keysCard = (page: Page) => card(page, "会社の API キー");
@@ -307,6 +310,10 @@ export const keyRow = (page: Page, label: string) => keysCard(page).locator(".k-
 /** 行の操作（aria-label は「<提供者>：<操作>」） */
 export const keyAct = (page: Page, label: string, act: string) =>
   keysCard(page).getByRole("button", { name: `${label}：${act}`, exact: true });
+/** 注意の帯（題で選ぶ） */
+export const bandOf = (page: Page, title: string) => page.locator(`${SEC} .k-band`, { hasText: title });
+/** いちばん新しい知らせ（知らせの置き場は新しい物を先頭に足す。断りの知らせは自分で閉じるまで後ろに残る） */
+export const newest = (page: Page) => page.locator(".k-toast").first();
 export const bandBtn = (page: Page, name: string) => page.locator(SEC).getByRole("button", { name, exact: true });
 /** 「キーを預ける」の小窓と、その中の欄・ボタン */
 export const dialog = (page: Page) => page.getByRole("dialog", { name: "会社の API キーを預ける" });

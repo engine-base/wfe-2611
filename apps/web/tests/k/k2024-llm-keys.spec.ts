@@ -20,6 +20,7 @@ import {
   keysCard,
   KEY_TITLE,
   mock,
+  newest,
   PAGE_003,
   PATH,
   radio,
@@ -125,7 +126,7 @@ test("K2024-UI-014 預ける口が断った：422・E-LLM-007 は知らせ「こ
   api.keyPut = () => fail(502, "E-LLM-008", { error: "bad_gateway" });
   await dialogBtn(page, "確かめて預ける").click();
   await expect.poll(() => api.keyPuts.length).toBe(2);
-  await expect(toast(page).last()).toContainText("提供者に確かめられませんでした。キーは預かっていません");
+  await expect(newest(page)).toContainText("提供者に確かめられませんでした。キーは預かっていません");
   await expect(dialog(page)).toBeVisible();
   await expect.poll(() => api.keyPuts[1]).toEqual({ provider: "openai", body: { api_key: TYPED_KEY } });
 
@@ -152,7 +153,7 @@ test("K2024-UI-015 失効させる：行の「Anthropic：失効させる」→ 
   await keyAct(page, "Anthropic", "失効させる").click();
   await expect.poll(() => api.keyDeletes.length).toBe(2);
   await expect.poll(() => api.keyDeletes).toEqual(["anthropic", "anthropic"]);
-  await expect(toast(page).last()).toContainText("Anthropic のキーを失効させました");
+  await expect(newest(page)).toContainText("Anthropic のキーを失効させました");
   await expect(keyRow(page, "Anthropic")).toContainText("未登録");
   await expect(keyRow(page, "Anthropic")).toContainText("まだ預けていません");
   await expect(keyAct(page, "Anthropic", "預ける")).toBeEnabled();
@@ -197,7 +198,7 @@ test("K2024-UI-016 キーが無効の答え：帯と行の札「無効」・最�
   await expect.poll(() => api.puts).toEqual([{ default_route: "bridge", offline_route: "wait" }]);
   await expect.poll(() => api.keyAcks).toEqual(["anthropic"]);
   await expect.poll(() => api.order.slice(-2)).toEqual(["put", "key-ack"]);
-  await expect(toast(page).last()).toContainText("動かす道を各自の Bridge に戻しました");
+  await expect(newest(page)).toContainText("動かす道を各自の Bridge に戻しました");
   await expect(page.locator(SEC)).not.toContainText(KEY_TITLE);
   await expect(radio(page, "llm-default", "bridge")).toBeChecked();
   // 行は無効のまま（片づけたのは知らせだけ）

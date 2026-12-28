@@ -10,7 +10,7 @@
 import { ClipboardList, FileText, Route as RouteIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { PageLoading } from "@/components/k";
+import { PageLoading, Toaster } from "@/components/k";
 import { routeOf } from "@/components/k/route-of";
 import type { Crumb } from "@/components/k/shell";
 import { getToken } from "@/lib/api/client";
@@ -182,5 +182,10 @@ function Frame({ path, children }: { path: string; children: ReactNode }) {
 export function OpsFrame({ children }: { children: ReactNode }) {
   const path = usePathname() ?? "/ops";
   if (isOpen(path)) return <>{children}</>;
-  return <Frame path={path}>{children}</Frame>;
+  // 小さな知らせ（notify）の置き場。頁は notify を呼ぶだけなので、顧客の外枠（ticket-shell）と同じく外枠が 1 つ置く
+  return (
+    <Toaster>
+      <Frame path={path}>{children}</Frame>
+    </Toaster>
+  );
 }

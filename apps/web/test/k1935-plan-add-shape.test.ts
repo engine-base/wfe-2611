@@ -137,6 +137,24 @@ describe("K-1935 プランを足す小窓と、新しいプランの案の形", 
     expect(addFacts(p).map(([k]) => k)).toEqual(["名前", "値段（月・税別）", "人数", "無料期間", "使えるもの"]);
     expect(addFacts(p)[1]).toEqual(["値段（月・税別）", "¥8,000"]);
     expect(addFacts(p)[4]).toEqual(["使えるもの", "チームと同じ"]);
+    // K-2029：上限の行・知らせの鍵を持つ案は、値だけを後ろに足す（前の値が無いので「前 → 後」にしない・名前と人数は 2 つ出さない）
+    const more = proposal({
+      changes: { ...p.changes, member_limit: null, quotas: [], notify_percent: 60 } as PlanProposal["changes"],
+    });
+    expect(addFacts(more).map(([k]) => k)).toEqual([
+      "名前",
+      "値段（月・税別）",
+      "人数",
+      "無料期間",
+      "使えるもの",
+      "上限の行",
+      "知らせ",
+    ]);
+    expect(addFacts(more)[2]).toEqual(["人数", "上限なし"]);
+    expect(addFacts(more).slice(5)).toEqual([
+      ["上限の行", "なし"],
+      ["知らせ", "60% で知らせる"],
+    ]);
     expect(addSteps(p)).toEqual([
       "プラン「スタート」v1 ができる（¥8,000 ／月・税別・5 人まで）",
       "いまの顧客は居ないので、お知らせは出ない",

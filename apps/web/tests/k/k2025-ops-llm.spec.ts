@@ -78,7 +78,8 @@ const tableOf = (page: Page, heading: string | RegExp) =>
 const permits = (page: Page) => tableOf(page, /^運営のキーの許可/);
 const usage = (page: Page) => tableOf(page, "使用量（提供者 3 社・今月）");
 const costs = (page: Page) => tableOf(page, "費用");
-const rowOf = (table: Locator, company: string) => table.getByRole("row").filter({ hasText: company });
+/** 表の行。小窓が開いている間は後ろの表が読み上げから外れる（役では拾えない）ので、役でなく表の行で拾う */
+const rowOf = (table: Locator, company: string) => table.locator("tr").filter({ hasText: company });
 const dialog = (page: Page) =>
   page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "上限を変える", exact: true }) });
 const stepUp = (page: Page, text: string) => page.getByRole("dialog").filter({ hasText: text });

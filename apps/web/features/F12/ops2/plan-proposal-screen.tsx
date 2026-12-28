@@ -492,7 +492,9 @@ function ProposalReview({
         alert={alert ?? w.offline}
         hrefs={plansHrefs(open.first)}
         proposals={open.count}
-        moreRows={shapeChanges(p).map((c) => [c.label, <FromTo key={c.label} from={c.from} to={c.to} />] as const)}
+        moreRows={
+          added ? [] : shapeChanges(p).map((c) => [c.label, <FromTo key={c.label} from={c.from} to={c.to} />] as const)
+        }
       />
       <ReturnDialog
         open={returning}

@@ -17,8 +17,8 @@ export const useDisclosure = () =>
 export const publishVersion = (contentHash: string) =>
   call("publishOpsDisclosure", { ...opts, body: { content_hash: contentHash } as never });
 
-/** 前の版の中身を、新しい版として出す */
-export const revertVersion = (id: string) => call("revertOpsDisclosure", { ...opts, params: { id } });
+/** 前の版の中身を、新しい版として出す（体は欄を持たない {}） */
+export const revertVersion = (id: string) => call("revertOpsDisclosure", { ...opts, params: { id }, body: {} });
 
 /** サブプロセッサを足す（まだ知らせていない同じ名前の行は入れ直す） */
 export const addSubprocessor = (body: SubprocessorBody) => call("addOpsSubprocessor", { ...opts, body: body as never });

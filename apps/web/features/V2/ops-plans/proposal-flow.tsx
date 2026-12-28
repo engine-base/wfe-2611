@@ -228,7 +228,7 @@ export function ReviewFlow({ ctx, m, d, self, locked, returning: startReturning 
         self={self}
         locked={locked}
         {...(added ? { added: addFacts(p) } : {})}
-        moreRows={moreRows(m)}
+        moreRows={added ? [] : moreRows(m)}
         proposal={{
           title,
           head: reviewHead(p, self ? PROPOSER.member_id : DECIDER.member_id),

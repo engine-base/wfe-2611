@@ -21,6 +21,8 @@ const KEY = "kaname.shell-view-ops";
 const TOKEN = "tok-k965";
 const PLANS = "/ops/plans";
 const OLD = "/ops/skills/plans";
+/** 左のメニューの「配るもの」の着く先（K-2032：3 つのタブの頁。ひな形へは送らない） */
+const SKILLS = "/ops/skills";
 const TPL = "/ops/skills/templates";
 const OPERATIONS = "/ops/skills/operations";
 const MOCK = "/dev/mock/v2/v2-ops-plans";
@@ -185,7 +187,7 @@ test.describe("K-2030 左のメニューの独立した行「プラン」", () =
     }
   });
 
-  test("K2030-UI-005 左のメニューで行き来する：/ops で「プラン」を押すと /ops/plans に着き今の印は プラン。「配るもの」を押すとひな形に着き今の印は 配るもの。記録の頁で「プラン」を押すと /ops/plans に戻る", async ({
+  test("K2030-UI-005 左のメニューで行き来する：/ops で「プラン」を押すと /ops/plans に着き今の印は プラン。「配るもの」を押すと /ops/skills に着き今の印は 配るもの。記録の頁で「プラン」を押すと /ops/plans に戻る", async ({
     page,
     baseURL,
   }) => {
@@ -195,7 +197,7 @@ test.describe("K-2030 左のメニューの独立した行「プラン」", () =
     await expect(h1(page)).toHaveText("プラン");
     await expect(here(page)).toHaveText(["プラン"]);
     await item(page, "配るもの").click();
-    await expectArrived(page, (u) => u.pathname === TPL);
+    await expectArrived(page, (u) => u.pathname === SKILLS);
     await expect(here(page)).toHaveText(["配るもの"]);
     await page.goto(`${local(baseURL)}${PLANS}/history`);
     await expect(h1(page)).toHaveText("プランの記録");
@@ -452,7 +454,7 @@ test.describe("K-2030 できること・幅・待つ間・失敗", () => {
       .toBeLessThanOrEqual(2);
   });
 
-  test("K2030-UI-019 書きかけで左のメニューの「配るもの」を押す（Claude から使う頁でスイッチを変えたまま）：共通の確かめ「この頁から移りますか」が出て、［戻って書き続ける］で道は /ops/plans/mcp・今の印は「プラン」のまま。もう一度押して［移る（書いた内容を捨てる）］でひな形に着き、今の印は「配るもの」", async ({
+  test("K2030-UI-019 書きかけで左のメニューの「配るもの」を押す（Claude から使う頁でスイッチを変えたまま）：共通の確かめ「この頁から移りますか」が出て、［戻って書き続ける］で道は /ops/plans/mcp・今の印は「プラン」のまま。もう一度押して［移る（書いた内容を捨てる）］で /ops/skills に着き、今の印は「配るもの」", async ({
     page,
     baseURL,
   }) => {
@@ -467,7 +469,7 @@ test.describe("K-2030 できること・幅・待つ間・失敗", () => {
     await item(page, "配るもの").click();
     await expect(leave).toBeVisible();
     await leave.getByRole("button", { name: "移る（書いた内容を捨てる）", exact: true }).click();
-    await expectArrived(page, (u) => u.pathname === TPL);
+    await expectArrived(page, (u) => u.pathname === SKILLS);
     await expect(here(page)).toHaveText(["配るもの"]);
   });
 });
