@@ -288,7 +288,9 @@ test("K2021-UI-003 使っていないスキルのスイッチを押す：PATCH �
   await expect(useSwitch(page, ESTIMATE.name)).toHaveAttribute("aria-checked", "true");
   await expect(rowOf(page, ESTIMATE.name)).toContainText("使っている");
   await expect(page.getByText(/のAIが今使っているのは 2 つです/)).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: /「見積の下書きを作る」を.+のAIで使うにしました/ })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: /「見積の下書きを作る」を.+のAIで使うにしました/ }),
+  ).toBeVisible();
   await expect.poll(() => m.uses).toEqual([{ id: ESTIMATE.id, body: { use: true } }]);
   await expect.poll(() => m.reads).toBe(1);
 });
@@ -322,9 +324,7 @@ test("K2021-UI-005 切り替えが断られる：409 E-SKILL-001 と E-SKILL-002
       (r) => r.request().method() === "PATCH" && new URL(r.url()).pathname === `/api/v1/me/skills/${ESTIMATE.id}`,
     );
   const reread = () =>
-    page.waitForResponse(
-      (r) => r.request().method() === "GET" && new URL(r.url()).pathname === "/api/v1/me/skills",
-    );
+    page.waitForResponse((r) => r.request().method() === "GET" && new URL(r.url()).pathname === "/api/v1/me/skills");
 
   m.once = err(409, "E-SKILL-001");
   let again = reread();
@@ -464,7 +464,9 @@ test("K2021-UI-011 読む口が 503：読めない箱（E-PAGE-003）・表は�
   const asked = page.waitForRequest((r) => r.method() === "GET" && new URL(r.url()).pathname === "/api/v1/me/skills");
   await page.goto(PATH);
   await asked;
-  await expect(page.locator("[data-k-page-loading]")).toBeVisible();
+  // 題と部屋のタブは出したまま、中身の所だけが棒（K-2046）
+  await expect(page.locator(".k-page-loading-body")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("スキル");
   await expect(table(page)).toHaveCount(0);
   await expect(page.getByRole("switch")).toHaveCount(0);
 });
@@ -474,7 +476,10 @@ test("K2021-UI-012 絞り込み「使っている」は使っている行だけ�
 }) => {
   const m = await mockApi(page, THREE);
   await open(page);
-  await page.getByRole("group", { name: "使うで絞る" }).getByRole("button", { name: /^使っている/ }).click();
+  await page
+    .getByRole("group", { name: "使うで絞る" })
+    .getByRole("button", { name: /^使っている/ })
+    .click();
   await expect(rowOf(page, MAIL.name)).toHaveCount(1);
   await expect(rowOf(page, ESTIMATE.name)).toHaveCount(0);
   await expect(rowOf(page, XPOST.name)).toHaveCount(0);

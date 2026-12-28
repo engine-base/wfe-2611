@@ -2,10 +2,11 @@
 // チケットのくり返しの頁 /tickets/:id/repeat（K-2022）。本体の詳細の器（NotionDetailPage）に、使うスキルとくり返しの行だけを置く。
 //   器の見本の操作・属性・タブは出さない（操作は「チケットの詳細を開く」だけ・右は「これまで動いた回」だけ）。
 //   読み中は Loading、無い・見えないチケットは E-PAGE-001、ほかの失敗は E-PAGE-003 の文
-import { Callout, ErrorState, PageLoading, TextLink } from "@/components/k";
+import { Callout, ErrorState, PageLoading } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import "@/features/F4/doc/doc.css";
+import { TicketLink } from "@/features/F5/approve-complete/ticket-link";
 import { NotionDetailPage } from "@/features/F4/doc/notion/notion-parts";
 import { Note } from "@/features/V2/parts";
 import { PAUSED_TEXT, PAUSED_TITLE, RepeatRows } from "@/features/V2/ticket-repeat/repeat-rows";
@@ -32,7 +33,11 @@ export function TicketRepeatPage({ id }: { id: string }) {
           talk={<RepeatRuns r={r} />}
           slots={{
             top: r.number,
-            acts: <TextLink href={`/tickets/${encodeURIComponent(id)}`}>チケットの詳細を開く</TextLink>,
+            acts: (
+              <TicketLink className="k-link" href={`/tickets/${encodeURIComponent(id)}`}>
+                チケットの詳細を開く
+              </TicketLink>
+            ),
             panel: { label: "くり返しのパネル", tabs: [{ label: "これまで動いた回", current: true, onPick: stay }] },
             props: (
               <RepeatRows

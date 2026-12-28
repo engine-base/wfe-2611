@@ -18,9 +18,9 @@ import {
   Select,
   TextArea,
   TextField,
-  TextLink,
   type BadgeTone,
 } from "@/components/k";
+import { AppLink } from "@/components/k/app-link";
 import "./help.css";
 
 export type NoticeKind = "障害" | "メンテ" | "リリース";
@@ -81,7 +81,7 @@ function NoticeRow({ n, href }: { n: NoticeView; href: HrefOf }) {
       <div className="k-uh-item-main">
         <h3 className="k-uh-item-title">
           {n.unread ? <span className="k-uh-new" role="img" aria-label="まだ読んでいません" /> : null}
-          <TextLink href={href(n.id)}>{n.title}</TextLink>
+          <AppLink href={href(n.id)}>{n.title}</AppLink>
         </h3>
         <p className="k-uh-item-body">
           {n.state ? <strong>{n.state} ・ </strong> : null}
@@ -105,7 +105,7 @@ function InquiryRow({ q, href }: { q: InquiryView; href: HrefOf }) {
       )}
       <div className="k-uh-item-main">
         <h3 className="k-uh-item-title">
-          <TextLink href={href(q.id)}>{q.title}</TextLink>
+          <AppLink href={href(q.id)}>{q.title}</AppLink>
         </h3>
         <p className="k-uh-item-body">
           {q.kind} ・ {q.when}
@@ -124,6 +124,8 @@ export interface HelpHomeProps {
   sent?: string;
   /** 読めなかった */
   failed?: boolean;
+  /** 読み込み中：題と「問い合わせる」は出したまま、ここへ渡した棒だけを中に出す（K-2046） */
+  loading?: ReactNode;
   onAsk?: () => void;
   onRetry?: () => void;
   /** お知らせ 1 件の道（既定 /help/notices/<id>） */
@@ -140,14 +142,15 @@ export function HelpHome({
   inquiries,
   sent,
   failed,
+  loading,
   onAsk,
   onRetry,
   noticeHref = NOTICE_HREF,
   inquiryHref = INQUIRY_HREF,
   askHref,
 }: HelpHomeProps) {
-  // 部品は道の仕組み（router）を持たない：行き先があれば、その道へ移るだけ
-  const go = askHref ? () => window.location.assign(askHref) : onAsk;
+  // 部品は道の仕組み（router）を持たない：移る動き（onAsk）を受け取る。行き先（askHref）だけの時は、その道へ移る
+  const go = onAsk ?? (askHref ? () => window.location.assign(askHref) : undefined);
   const button = (
     <Button variant="primary" {...(go ? { onClick: go } : {})}>
       問い合わせる
@@ -164,6 +167,18 @@ export function HelpHome({
       </PageBody>
     );
   }
+  if (loading !== undefined)
+    return (
+      <PageBody labelledBy="help-title">
+        <PageHeader
+          id="help-title"
+          title="困ったとき・お知らせ"
+          sub="運営からのお知らせと、運営への問い合わせ"
+          actions={ask}
+        />
+        <div className="k-uh-top">{loading}</div>
+      </PageBody>
+    );
   const none = notices.length === 0 && inquiries.length === 0;
   return (
     <PageBody labelledBy="help-title">
@@ -274,7 +289,7 @@ export function NoticeDetail({ n, backHref = "/help", read = true }: NoticeDetai
           </p>
         ) : null}
         <div>
-          <TextLink href={backHref}>困ったとき・お知らせへ戻る</TextLink>
+          <AppLink href={backHref}>困ったとき・お知らせへ戻る</AppLink>
         </div>
       </div>
     </PageBody>
@@ -645,7 +660,7 @@ export function Thread({
         <aside className="k-uh-top" aria-label="この問い合わせ">
           <div className="k-uh-tip">
             <b>すぐできること</b>
-            <TextLink href="/settings/credentials">預けたログイン情報を開く</TextLink>
+            <AppLink href="/settings/credentials">預けたログイン情報を開く</AppLink>
           </div>
           <div className="k-uh-tip">
             <b>この問い合わせ</b>

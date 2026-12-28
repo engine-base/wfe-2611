@@ -7,6 +7,7 @@
 //   画面に出る文は全部「仮」（代表に聞くこと 20 の勧めのとおり）。エラーの番号（E-HND-…）は契約を書くときに一覧にする
 //   値と動きは任意の props で受ける（onOpen・onPick・onSubmit・onClose・busy・notice など）。渡されなければ今のモックと同じ描き方
 //   （ボタンは押しても何もしない・欄は読むだけ）。本物の画面の葉はこのファイルを触らず、props を渡して口とつなぐ
+import { TicketLink } from "@/features/F5/approve-complete/ticket-link";
 import { Check, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, Callout, Checkbox, Confirm, Dialog, NoticeBox, SearchField, TextField } from "@/components/k";
@@ -771,12 +772,14 @@ export function HandoverRow({ row, onAct, busy = false, href = "#ticket", acts, 
       </td>
       <td />
       <td>
-        <a className="k-link k-ap-num" href={href}>
+        <TicketLink className="k-link k-ap-num" href={href} approvalId={row.id}>
           {row.number}
-        </a>
+        </TicketLink>
       </td>
       <td className="k-ap-title">
-        <a href={href}>{row.title}</a>
+        <TicketLink href={href} approvalId={row.id}>
+          {row.title}
+        </TicketLink>
         <span className="k-ap-sub">{row.sub}</span>
         {error ? (
           <span className="k-err" role="alert">
@@ -864,9 +867,9 @@ export function QueueCardMobile({
         {num ?? <span className="k-hnd-mcard-num">{card.number}</span>}
         <span className="k-hnd-mcard-from">{card.meta}</span>
       </div>
-      <a className="k-hnd-mcard-title" href={href}>
+      <TicketLink className="k-hnd-mcard-title" href={href} approvalId={card.id}>
         {card.title}
-      </a>
+      </TicketLink>
       {card.sub ? <p className="k-hnd-mcard-sub">{card.sub}</p> : null}
       {extra}
       {card.note ? <p className="k-hnd-mcard-note">{card.note}</p> : null}

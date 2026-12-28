@@ -5,8 +5,9 @@
 import { Bot, Brain, ClipboardList, MonitorSmartphone } from "lucide-react";
 import { ShieldCheck, Table2, Target, Users, Zap } from "lucide-react";
 import { type LucideIcon } from "lucide-react";
+import { AppLink } from "@/components/k/app-link";
 import { Badge, Band, Button, Empty, PageBody } from "@/components/k";
-import { PageHeader, TextLink, Tabs } from "@/components/k";
+import { PageHeader, Tabs } from "@/components/k";
 import { type BadgeTone } from "@/components/k";
 import { Card, Grid, Item, KV, List, Meter, Note, Split, Stack, Text } from "@/features/V2/parts";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
@@ -185,7 +186,7 @@ function PartCard({ part }: { part: ModelPart }) {
           <Icon size={16} aria-hidden="true" /> {part.title}
         </>
       }
-      acts={part.href ? <TextLink href={part.href}>{`${part.count} を見る`}</TextLink> : <Note>{part.count}</Note>}
+      acts={part.href ? <AppLink href={part.href}>{`${part.count} を見る`}</AppLink> : <Note>{part.count}</Note>}
     >
       <Viz part={part} />
       <Note>
@@ -201,7 +202,7 @@ function AllPanel(p: CompanyModelViewProps) {
       <Stack>
         <Card
           title={p.solo.top.title}
-          {...(p.solo.editHref ? { acts: <TextLink href={p.solo.editHref}>改訂する</TextLink> } : {})}
+          {...(p.solo.editHref ? { acts: <AppLink href={p.solo.editHref}>改訂する</AppLink> } : {})}
         >
           <Text>{p.solo.top.note}</Text>
         </Card>
@@ -265,7 +266,7 @@ export function CompanyModelView(p: CompanyModelViewProps) {
         {head}
         <Empty
           title="まだ会社モデルがありません"
-          {...(p.goalsHref ? { action: <TextLink href={p.goalsHref}>目標を作る</TextLink> } : {})}
+          {...(p.goalsHref ? { action: <AppLink href={p.goalsHref}>目標を作る</AppLink> } : {})}
         >
           <p>目標や台帳を作ると、ここに 1 つの定義として並びます。</p>
         </Empty>
