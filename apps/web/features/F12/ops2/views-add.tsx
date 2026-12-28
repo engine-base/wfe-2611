@@ -121,7 +121,7 @@ export function PlanAddDialog({
           {...err("base")}
         />
         <Checkbox name="no_quotas" {...check("noQuotas")}>
-          元にするプランの上限の行を写さない（上限の行を持たないプランにする）
+          元にするプランの上限の行を写さない（上限の行を持たないプランにする。運営が用意する API も上限なしになる）
         </Checkbox>
         <TextArea label="理由" name="reason" rows={2} {...text("reason")} {...err("reason")} />
         <Callout tone="info">

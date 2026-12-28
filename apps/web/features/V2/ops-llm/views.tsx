@@ -41,6 +41,8 @@ export interface PermitRow {
   since?: string;
   /** 今月の使用量（上限に対する進み）。運営のキーを使っていなければ null */
   usage: UsageMeter | null;
+  /** 上限が無い会社の今月の使用量の字（例「3 万（上限なし）」）。棒は出さない */
+  unlimited?: string;
 }
 /** 上限に対する使用量（万トークン相当）。text は棒の右に出す字（例「62 / 100 万」） */
 export interface UsageMeter {
@@ -199,7 +201,11 @@ function permitColumns(
     { key: "route", header: "いつもの動かし方", cell: (r) => r.route },
     { key: "routeClosed", header: "PC が閉じているとき", cell: (r) => r.routeClosed },
     { key: "status", header: "許可", nowrap: true, cell: (r) => <PermitBadge row={r} /> },
-    { key: "usage", header: "今月の使用量", cell: (r) => (r.usage ? <UsageBar usage={r.usage} /> : "—") },
+    {
+      key: "usage",
+      header: "今月の使用量",
+      cell: (r) => (r.usage ? <UsageBar usage={r.usage} /> : (r.unlimited ?? "—")),
+    },
     {
       key: "act",
       header: "操作",
@@ -453,7 +459,11 @@ export function OpsLlmView(p: OpsLlmViewProps) {
       </Section>
       <Section title="費用">
         {p.costs.length === 0 ? (
-          <Note>運営のキーを許可した会社がまだありません。</Note>
+          <Note>
+            {p.permits.some((r) => r.unlimited)
+              ? "上限を決めた会社がまだありません。上限なしの会社は、どれだけ使っても止まりません。"
+              : "運営のキーを許可した会社がまだありません。"}
+          </Note>
         ) : (
           <OpsList
             caption="会社ごとの使用量と上限"
@@ -476,7 +486,7 @@ export function OpsLlmView(p: OpsLlmViewProps) {
         <Note>
           プランの上限は <OpsLink href={p.plansHref ?? mockHref("ops-plans")}>プラン</OpsLink> で決めます
           {p.planLimits.length > 0 ? `（${p.planLimits.map((x) => `${x.name} ${x.limit} 万`).join("・")}）` : ""}
-          。この画面で会社ごとに変えた上限には、札「個別」が付きます。
+          。上限を決めていないプランの会社は、上限なしです。この画面で会社ごとに変えた上限には、札「個別」が付きます。
         </Note>
       </Section>
       {p.limitConfirm ? (

@@ -5,12 +5,18 @@ import type { ChangeEvent, ReactNode } from "react";
 import { Button, Checkbox, Dialog, TextField } from "@/components/k";
 import {
   addQuotaRow,
+  isManagedRow,
+  MANAGED_LABEL,
+  MANAGED_UNIT,
+  managedLimitOf,
+  managedText,
   notifyText,
   QUOTA_LABEL_MAX,
   QUOTA_MAX,
   QUOTA_NOTE_MAX,
   QUOTA_UNIT_MAX,
   removeQuotaRow,
+  setManaged,
   setQuotaRow,
   type PlanShapeForm,
   type PlanShapeNow,
@@ -63,6 +69,8 @@ const FULL = `上限の行は ${QUOTA_MAX} 行までです`;
 /** 小窓「上限と知らせ」。［この形にする］で頁が値を持つ（誤りが在れば頁が閉じない） */
 export function PlanShapeDialog({ form, now, errors, onChange, onClose, onDone }: PlanShapeDialogProps): ReactNode {
   const full = form.quotas.length >= QUOTA_MAX;
+  const managed = form.quotas.findIndex(isManagedRow);
+  const rows = form.quotas.map((q, i) => ({ q, i })).filter(({ q }) => !isManagedRow(q));
   const cell = (i: number, k: RowKey) => ({
     value: form.quotas[i]?.[k] ?? "",
     onChange: (e: ChangeEvent<HTMLInputElement>) => onChange(setQuotaRow(form, i, { [k]: e.target.value })),
@@ -92,11 +100,41 @@ export function PlanShapeDialog({ form, now, errors, onChange, onClose, onDone }
           人数の上限を決めない（上限なし）
         </Checkbox>
         <div className="k-op-form-group">
+          <span className="k-label">{MANAGED_LABEL}</span>
+          <Checkbox
+            name="managed_none"
+            checked={managed < 0}
+            disabled={managed < 0 && full}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(setManaged(form, !e.target.checked))}
+          >
+            運営が用意する API の上限を決めない（上限なし）
+          </Checkbox>
+          {managed < 0 ? (
+            <p className="k-op-note-text">
+              {full
+                ? `${FULL}。付けるには、下の行を 1 つ外してください`
+                : "上限なしです。会社がどれだけ使っても、運営が用意する API は止まりません"}
+            </p>
+          ) : (
+            <TextField
+              label={`1 社の月の上限（${MANAGED_UNIT}）`}
+              name="managed_amount"
+              type="number"
+              inputMode="numeric"
+              required
+              {...cell(managed, "amount")}
+              description={`会社の今月の使用量がこの数に届くと、運営が用意する API は止まります ・ いま ${managedText(managedLimitOf(now.quotas))}`}
+            />
+          )}
+        </div>
+        <div className="k-op-form-group">
           <span className="k-label">上限の行</span>
-          {form.quotas.length === 0 ? (
-            <p className="k-op-note-text">上限の行はありません（上限を持たないプランです）</p>
-          ) : null}
-          {form.quotas.map((q, i) => (
+          <p className="k-op-note-text">
+            {rows.length === 0
+              ? "上限の行はありません"
+              : "プランの説明として出す行です。この数で使用を止めることはありません"}
+          </p>
+          {rows.map(({ q, i }) => (
             // 行は並びの場所で見分ける（足したばかりの行は key を持たない）
             <div className="k-oq-quota" key={i}>
               <div className="k-oq-grid2">
@@ -109,7 +147,7 @@ export function PlanShapeDialog({ form, now, errors, onChange, onClose, onDone }
                 <Button
                   size="sm"
                   variant="outlined"
-                  aria-label={`${q.label.trim() || `${i + 1} 行目`}を外す`}
+                  aria-label={`${q.label.trim() || `${rows.findIndex((x) => x.i === i) + 1} 行目`}を外す`}
                   onClick={() => onChange(removeQuotaRow(form, i))}
                 >
                   外す
