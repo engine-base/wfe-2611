@@ -104,7 +104,7 @@ function skillOf(c: Json): Shaped {
 
 // ---- フック ----
 
-const HOURS = /(\d{1,2}):(\d{2})\s*[〜～~-]\s*(?:翌)?(\d{1,2}):(\d{2})/;
+const HOURS = /(?<!\d)(\d{1,2}):(\d{2})\s*[〜～~-]\s*(?:翌)?(\d{1,2}):(\d{2})(?!\d)/;
 const clock = (h: string | undefined, m: string | undefined): string | null =>
   Number(h) < 24 && Number(m) < 60 ? `${String(h).padStart(2, "0")}:${m}` : null;
 
