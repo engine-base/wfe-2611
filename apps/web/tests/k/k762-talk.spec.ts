@@ -288,18 +288,23 @@ test("K762-UI-014 流れが使えない：503（E-TALK-020）・down なら見�
   t.on.stream = () => null;
   t.on.view = () => ({ status: 200, body: { data: view({ running_job_id: JOB, work: working() }) } });
   await openRoom(page, "/ai/talk");
+  // どの段も、流れを開いたのを見てから次へ進む（開く前に読み直すと、流れの数が 1 つ足りなくなる）
+  await expect.poll(() => t.streams.length).toBeGreaterThanOrEqual(1);
   let n = t.reads.length;
   await page.clock.runFor(5_100);
   await expect.poll(() => t.reads.length).toBeGreaterThan(n);
   t.on.stream = () => sse("ready", "down");
+  let opened = t.streams.length;
   await page.reload();
+  await expect.poll(() => t.streams.length).toBeGreaterThan(opened);
   n = t.reads.length;
   await page.clock.runFor(5_100);
   await expect.poll(() => t.reads.length).toBeGreaterThan(n);
   let first = true;
+  opened = t.streams.length;
   t.on.stream = () => (first ? ((first = false), sse("ready", "end:reconnect")) : sse("ready"));
   await page.reload();
-  await expect.poll(() => t.streams.length).toBeGreaterThanOrEqual(4);
+  await expect.poll(() => t.streams.length).toBeGreaterThanOrEqual(opened + 2);
   t.on.stream = () => sse("end:unauthenticated");
   await page.reload();
   await expectArrived(page, /\/login\?next=%2Fai%2Ftalk/);
