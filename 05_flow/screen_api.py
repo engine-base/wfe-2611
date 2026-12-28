@@ -165,7 +165,6 @@ SCREEN_API = {
         ("POST", "/me/backup-codes", "A04", "security_events", "regenerateBackupCodes", []),
         ("PATCH", "/me/password", "A97", "security_events", "changePassword", ["sessions"]),
         ("POST", "/me/password", "A97", "security_events", "setMyPassword", ["sessions"]),   # K-312：パスワードの無い人（パスキーだけ）が決める（代表の答え ②）
-        ("POST", "/members/:id/two-factor/reset", "A04", "security_events", "resetMemberTwoFactor", ["members", "audit_events", "notifications"]),
     ],
     # ---------------------------------------------------------------- 自分の設定（08_api/phase1/05_自分の設定とPC.md）
     "account": [
@@ -259,7 +258,6 @@ SCREEN_API = {
         ("POST", "/members/:id/resume", "A62", "members", "resumeMember", ["tenant_memberships", "audit_events"]),
         ("GET", "/members/:id/remove-preview", "A62", "members", "previewMemberRemoval", ["tickets", "ticket_handovers", "approvals", "credentials", "memories"]),
         ("POST", "/members/:id/remove", "A62", "members", "removeMember", ["tickets", "ticket_handovers", "approvals", "memories", "conversations", "credentials", "sessions", "invitations", "account_events", "audit_events"]),
-        ("POST", "/members/:id/two-factor/reset", "A04", "security_events", "resetMemberTwoFactor", ["members", "audit_events", "notifications"]),
     ],
     "layers": [
         ("GET", "/scopes", "A117", "scopes", "listScopes", ["layers", "scope_memberships"]),
@@ -412,7 +410,6 @@ INPUTS = {
     "verifySignInCode": ("SignInCodeInput", {"pending": "string", "code": "string?", "backup_code": "string?", "invitation": "string?"}),   # invitation：K-852
     # ログアウト（K-306）：空の体だけ（strict・all・session_id などほかの欄は 422）。閉じるのは要求の印のセッションだけ
     "signOut": ("SignOutInput", {}),
-    # 管理者に頼む（K-305）：待ちの印だけ（strict・ほかの欄は 422。欄の名前は K-302 の verifySignInCode と同じ）
     # 2 段階を始める（K-311）：パスワードだけ（strict）。無い・空でも入口では断らない（パスワードの無い人の 409・E-AUTH-020 を先に返すため。空の 422 は口が持つ）
     "startTwoFactor": ("TwoFactorStartInput", {"password": "string?"}),
     # 2 段階を確かめる（K-311）：認証アプリの 6 けただけ（strict）。全角・間の空白は口が直す
@@ -1258,7 +1255,6 @@ PERMS = {
     "listMySessions": ("self", "自分の端末だけ", False),
     "revokeMySession": ("self", "自分の端末だけ", True),
     "revokeOtherSessions": ("self", "自分の端末だけ（この端末以外）", True),
-    "resetMemberTwoFactor": ("admin", "ワークスペースの管理者が、本人を確かめてから戻す。記録に残り、本人に知らせる（D-125.138）", True),
     # 自分の設定
     "getMe": ("self", "自分のものだけ", False),
     "updateMe": ("self", "自分のものだけ（名前 100 文字・呼ばれ方 20 文字・言語・見た目・週のはじめ・時間帯）", False),

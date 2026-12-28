@@ -890,6 +890,12 @@
    "path": "/api/v1/auth/recovery/admin-request",
    "decision": "D-202.1",
    "reason": "2 段階認証で入れなくなった人が会社の管理者に頼む口は無くした。外せるのは運営だけなので、運営に問い合わせる口 POST /auth/recovery/help（K-2045）に替えた（決める人の決め）"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/members/:id/two-factor/reset",
+   "decision": "D-202.1",
+   "reason": "会社の管理者がメンバーの 2 段階認証を外す口（契約だけで、作っていなかった）は無くした。外せるのは運営だけで、POST /ops/inquiries/:id/recovery/reset（K-2045）が受け持つ（決める人の決め）"
   }
  ]
 }

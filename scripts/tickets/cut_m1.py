@@ -118,7 +118,6 @@ EXPLICIT = {
     "KN-27": ["requestAcceptance", "updateTicketClientShare"],
     "KN-26": ["listClients"],
     "KN-30": ["listOpsPlans", "listPlanHistory", "listPlanProposals", "createPlanProposal", "updatePlanProposal", "getPlanProposalImpact", "submitPlanProposal", "decidePlanProposal", "returnPlanProposal"],
-    "KN-19": ["resetMemberTwoFactor"],
     "K-19": ["stepUp"],
     "KN-21": ["listRules", "createRule", "checkRule"],   # 最初に作るのはルールの画面（節目②）。取引先（節目③）・決まり（節目②）は同じ口を使う
 }

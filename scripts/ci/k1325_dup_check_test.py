@@ -46,7 +46,7 @@ GRACE_SETS: list[frozenset[str]] = [
     frozenset(["apps/api/src/features/F4/versions/item-changes.ts", "apps/api/src/features/F4/versions/item-restore.ts", "apps/api/src/features/F4/versions/list.ts", "apps/api/src/features/F4/versions/restore.ts"]),
     frozenset(["apps/api/src/features/F4/versions/item-restore.ts", "apps/api/src/features/F4/versions/restore.ts"]),
     frozenset(["apps/api/src/features/F5/clone-room/activity.ts", "apps/api/src/features/F5/talk/read.ts"]),
-    frozenset(["apps/api/src/features/F1/admin-recovery/index.ts", "apps/api/src/features/F4/setup-tasks/hooks.ts", "apps/api/src/features/ticket-update/update.ts"]),
+    frozenset(["apps/api/src/features/F4/setup-tasks/hooks.ts", "apps/api/src/features/ticket-update/update.ts"]),
     frozenset(["apps/api/src/features/F1/login/sign-out.ts", "apps/api/src/features/F1/my-security/index.ts"]),
     frozenset(["apps/api/src/features/F2/invitations/accept.ts", "apps/api/src/features/F2/invitations/confirm.ts"]),
     frozenset(["apps/api/src/features/F3/ai-browser/bridge-browser.ts", "apps/api/src/features/F3/ai-browser/pick.ts"]),

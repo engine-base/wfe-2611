@@ -218,7 +218,7 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
     ),
     "メンバーの所属・役割・止める・外す（本人確認 always・パスキーの取り直しが要る。MCP の中では取り直せない→Kaname で開く）": (
         "updateMemberGroups", "removeMember", "resumeMember", "updateMemberRole", "suspendMember",
-        "resetMemberTwoFactor", "previewMemberRemoval",
+        "previewMemberRemoval",
     ),
     "会社の権限の束・会社を消す（本人確認 always・戻せない）": (
         "updateWorkspacePermissions", "requestWorkspaceDeletion", "cancelWorkspaceDeletion",
@@ -423,7 +423,7 @@ class Constants(unittest.TestCase):
         self.assertEqual(set(m.IN_SCOPE), set(EXPECTED_IN_SCOPE))
         self.assertEqual(len(m.IN_SCOPE), 161)
         want_ex = {op: reason for reason, ops in EXPECTED_EXCLUDED.items() for op in ops}
-        self.assertEqual(len(want_ex), 215)
+        self.assertEqual(len(want_ex), 221)
         self.assertEqual(dict(m.EXCLUDED), want_ex)
         self.assertEqual(set(m.IN_SCOPE) & set(m.EXCLUDED), set())
         self.assertEqual(tuple(m.AUTO_EXCLUDED_PATHS), ("/api/v1/me/ai-connections", "/api/v1/ai-connections"))
