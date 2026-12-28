@@ -14,6 +14,8 @@ import { MemberPage } from "@/features/F10/member/views";
 import type { Theme } from "@/lib/theme";
 import { WsFrame } from "./frame";
 
+/** 使った量の行（本番と同じ押せる形・K-2057）。まだ 1 つも届いていない人の字。小窓は v107-rest-member が見せる */
+const USAGE = { line: "まだ届いていません", onOpen: () => {} };
 export const COMPANY = { name: "株式会社ENGINE BASE", initial: "株" };
 /** 設定で選んだグループの色（左のメニュー frame.tsx の GROUPS と同じ） */
 export const SCOPES = [
@@ -136,6 +138,7 @@ function Page({
         toneOf={(id) => colorOf(SCOPES.find((s) => s.id === id))}
         notice={notice}
         {...(belong ? { belong } : {})}
+        usage={USAGE}
       />
     </WsFrame>
   );
