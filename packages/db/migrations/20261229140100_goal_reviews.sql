@@ -304,6 +304,7 @@ begin
     -- 行に出てくる目標だけ（題・段・持ち主・単位を画面が付ける。終えた目標も入る）
     'goals', coalesce((select jsonb_agg(to_jsonb(g)) from app.goal_rows(true) g where g.id::text in (
       select r->>'goal_id' from jsonb_array_elements(v_periods) p, jsonb_array_elements((p->'rows') || (p->'carry')) r)), '[]'::jsonb),
+    'lead', coalesce(app.goal_lead(), false),   -- 仮説と施策を見られる人か
     'shares', case when v_seat = 'admin' then app.review_shares_json() end));
 end $$;
 revoke all on function app.review_read() from public;

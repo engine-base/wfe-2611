@@ -129,7 +129,7 @@ RESPONSES = {
     "createMeasureTicket": _HYPOTHESIS,
     "requestHypothesisIdeas": ("HypothesisIdeasAsked", dict(_ASKED)),
     "getMyProgress": ("MyProgress", {"today": "string", "view": "string", "goals": "array", "tickets": "array", "shared": "array"}),
-    "getReview": ("Review", {"today": "string", "periods": "array", "goals": "array", "shares": "object?"}),
+    "getReview": ("Review", {"today": "string", "periods": "array", "goals": "array", "lead": "boolean", "shares": "object?"}),
     "requestReviewReading": ("ReviewReadingAsked", dict(_ASKED)),
     "setReviewShares": ("ReviewShares", {"version": "integer", "items": "array"}),
 }
