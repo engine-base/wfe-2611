@@ -3,9 +3,9 @@
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
 import { isUuid } from "../../F3/embedding/shape.js";
 import { gone, inTenant } from "../../F7/task-day/reply.js";
-import { invalidField } from "../../F9/settings/fn-reply.js";
+import { forbidden, invalidField, unavailable } from "../../F9/settings/fn-reply.js";
 import { cascadeOf, subtreeOf, type CascadeRow, type CascadeStep } from "./cascade.js";
-import { goalRefusal, goalRows, type Ask, type Before, type GoalDeps, type Row } from "./reply.js";
+import { goalReadRefusal, goalRows, type Ask, type Before, type GoalDeps, type Row } from "./reply.js";
 
 /** グラフの点の数（期を等しく分ける） */
 const TREND_POINTS = 25;
@@ -23,7 +23,7 @@ export function createListGoals(d: GoalDeps): Before {
   return (a: HookArgs): Promise<HookReply> =>
     inTenant(d, a, "目標を読むことが", async (ask) => {
       const board = await ask("select app.goal_board_read() as v", []);
-      if (board["ok"] !== true) return goalRefusal(board, "id");
+      if (board["ok"] !== true) return board["error"] === "forbidden" ? forbidden() : unavailable();
       const rows = await goalRows(ask);
       // 施策ごとの投資と成果は、いちばん上の目標から（下の施策を含む）。同じ施策は 1 回だけ
       const spend = new Map<string, Row>();
@@ -43,7 +43,7 @@ export function createGetGoalTrend(d: GoalDeps): Before {
     if (!isUuid(a.id)) return invalidField("id");
     return inTenant(d, a, "実績のグラフを読むことが", async (ask) => {
       const v = await ask("select app.goal_trend($1, $2) as v", [a.id, TREND_POINTS]);
-      return v["ok"] === true ? { status: 200, body: { data: v["data"] } } : goalRefusal(v, "id");
+      return v["ok"] === true ? { status: 200, body: { data: v["data"] } } : goalReadRefusal(v);
     });
   };
 }
@@ -53,7 +53,7 @@ export function createGetGoalAllocation(d: GoalDeps): Before {
     if (!isUuid(a.id)) return invalidField("id");
     return inTenant(d, a, "目標の配分を読むことが", async (ask) => {
       const v = await ask("select app.goal_alloc_read($1) as v", [a.id]);
-      if (v["ok"] !== true) return goalRefusal(v, "id");
+      if (v["ok"] !== true) return goalReadRefusal(v);
       const rows = await goalRows(ask);
       const goal = rows.find((r) => r["id"] === a.id);
       if (!goal) return gone(); // 終えた目標は配れない
@@ -114,7 +114,7 @@ export function createGetGoalRevision(d: GoalDeps): Before {
     return inTenant(d, a, "目標の版を読むことが", async (ask) => {
       const id = String(a.id);
       const v = await ask("select app.goal_revision_read($1) as v", [id]);
-      if (v["ok"] !== true) return goalRefusal(v, "id");
+      if (v["ok"] !== true) return goalReadRefusal(v);
       const all = (await goalRows(ask, true)) as (Row & { id: string; parent_id: string | null })[];
       const rows = subtreeOf(all, id);
       const goal = rows.find((r) => r.id === id);

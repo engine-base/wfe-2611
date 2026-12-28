@@ -9,14 +9,16 @@
     "test_post_tickets_bulk_shape": "K2055-API-001",
     "test_post_tickets_bulk_rejected_401": "K2055-API-008",
     "test_post_tickets_bulk_rejected_403": "K2055-API-006",
-    "test_post_tickets_bulk_rejected_422": "K2055-API-007",
+    "test_post_tickets_bulk_rejected_422": "K2055-API-009",
     "test_post_tickets_bulk_rejected_422_2": "K2055-API-007",
+    "test_post_tickets_bulk_rejected_422_3": "K2055-API-007",
     "test_post_tickets_bulk_rate_limited": "K2055-API-008",
     "test_post_tickets_bulk_terms_pending": {
      "file": "apps/api/test/features/F1/terms.test.ts",
      "mark": "K53-API-005"
     },
-    "test_post_tickets_bulk_session_unresolved": {
+    "test_post_tickets_bulk_session_unresolved": "K2055-API-011",
+    "test_post_tickets_bulk_session_unresolved_2": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
     },

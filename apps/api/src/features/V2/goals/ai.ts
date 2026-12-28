@@ -9,7 +9,7 @@ import { gone, inTenant } from "../../F7/task-day/reply.js";
 import { invalidField, kindOf, unavailable } from "../../F9/settings/fn-reply.js";
 import { GOAL_AI_KINDS, ROWS_MAX, TEXT_MAX } from "./ai-kinds.js";
 import { subtreeOf } from "./cascade.js";
-import { goalRefusal, goalRows, type Ask, type Before, type GoalDeps, type Row } from "./reply.js";
+import { goalReadRefusal, goalRefusal, goalRows, type Ask, type Before, type GoalDeps, type Row } from "./reply.js";
 
 const JOB_MARK = "<<仕事の番号>>";
 /** 指示文に入れる材料の字数の上限（PC の AI の枠を使い切らない） */
@@ -86,7 +86,7 @@ export function createRequestGoalNote(d: GoalDeps): Before {
     if ((kind === "goal_landing") !== (goalId === null)) return invalidField("goal_id");
     return inTenant(d, a, "目標の案を頼むことが", async (ask) => {
       const m = await material(ask, kind, goalId === null ? null : String(goalId));
-      if (!Array.isArray(m)) return goalRefusal(m, "goal_id");
+      if (!Array.isArray(m)) return goalReadRefusal(m);
       const v = await ask("select app.goal_ai_enqueue($1, $2, $3) as v", [
         kind,
         goalId ?? "all",

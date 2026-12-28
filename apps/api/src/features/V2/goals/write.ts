@@ -5,11 +5,12 @@ import { withTenant } from "@kaname/db/context";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
 import { isUuid } from "../../F3/embedding/shape.js";
 import { dateOf } from "../../F7/task-day/input.js";
+import { gone } from "../../F7/task-day/reply.js";
 import { invalidField, kindOf, unavailable } from "../../F9/settings/fn-reply.js";
 import { subtreeOf } from "./cascade.js";
 import { allocRowsOf, checkGoal, linkItemsOf } from "./input.js";
 import { noteOf, planOf } from "./read.js";
-import { goalFn, goalRefusal, goalRows, type Ask, type Before, type GoalDeps, type Row } from "./reply.js";
+import { goalFn, goalFnOn, goalRefusal, goalRows, type Ask, type Before, type GoalDeps, type Row } from "./reply.js";
 
 const keyOf = (a: HookArgs): string | null => a.c.req.header("idempotency-key") ?? null;
 const without = (p: Row, k: string): Row => Object.fromEntries(Object.entries(p).filter(([x]) => x !== k));
@@ -31,7 +32,7 @@ export const createCreateGoal = (d: GoalDeps): Before =>
   );
 
 export const createUpdateGoal = (d: GoalDeps): Before =>
-  goalFn(
+  goalFnOn(
     d,
     "目標を直すことが",
     "select app.goal_update($1, $2, $3::jsonb) as v",
@@ -51,7 +52,7 @@ export const createCreateGoalUnit = (d: GoalDeps): Before =>
   );
 
 export const createRecordGoalActual = (d: GoalDeps): Before =>
-  goalFn(
+  goalFnOn(
     d,
     "実績を入れることが",
     "select app.goal_entry_add($1, $2::date, $3, $4, $5) as v",
@@ -65,7 +66,7 @@ export const createRecordGoalActual = (d: GoalDeps): Before =>
   );
 
 export const createRemoveGoalActual = (d: GoalDeps): Before =>
-  goalFn(
+  goalFnOn(
     d,
     "実績を取り消すことが",
     "select app.goal_entry_remove($1) as v",
@@ -75,7 +76,7 @@ export const createRemoveGoalActual = (d: GoalDeps): Before =>
   );
 
 export const createAllocateGoal = (d: GoalDeps): Before =>
-  goalFn(
+  goalFnOn(
     d,
     "目標を配ることが",
     "select app.goal_allocate($1, $2, $3::jsonb) as v",
@@ -88,7 +89,7 @@ export const createAllocateGoal = (d: GoalDeps): Before =>
   );
 
 export const createAnswerGoalAllocation = (d: GoalDeps): Before =>
-  goalFn(
+  goalFnOn(
     d,
     "配られた目標に答えることが",
     "select app.goal_answer($1, $2) as v",
@@ -98,7 +99,7 @@ export const createAnswerGoalAllocation = (d: GoalDeps): Before =>
   );
 
 export const createSetGoalLayerRule = (d: GoalDeps): Before =>
-  goalFn(
+  goalFnOn(
     d,
     "層の決まりを変えることが",
     "select app.goal_layer_rule_set($1, $2, $3::jsonb) as v",
@@ -108,7 +109,7 @@ export const createSetGoalLayerRule = (d: GoalDeps): Before =>
   );
 
 export const createReviseGoal = (d: GoalDeps): Before =>
-  goalFn(
+  goalFnOn(
     d,
     "目標を改訂することが",
     "select app.goal_revise($1, $2, $3::jsonb) as v",
@@ -118,7 +119,7 @@ export const createReviseGoal = (d: GoalDeps): Before =>
   );
 
 export const createEndGoal = (d: GoalDeps): Before =>
-  goalFn(
+  goalFnOn(
     d,
     "目標を終えることが",
     "select app.goal_end($1, $2) as v",
@@ -128,7 +129,7 @@ export const createEndGoal = (d: GoalDeps): Before =>
   );
 
 export const createMoveGoalLinks = (d: GoalDeps): Before =>
-  goalFn(
+  goalFnOn(
     d,
     "チケットの行き先を決めることが",
     "select app.goal_links_move($1, $2::jsonb) as v",
@@ -150,7 +151,7 @@ class Refused extends Error {
 /** 逆算の案で配る：上から順に、直せる目標だけ。合意を待つ先の下は、その人が受けてから配る */
 async function applyCascade(ask: Ask, id: string, version: unknown): Promise<{ changed: number; waiting: number }> {
   const stop = (error: string): never => {
-    throw new Refused(goalRefusal({ error }, "version"));
+    throw new Refused(error === "not_found" ? gone() : goalRefusal({ error }, "version"));
   };
   const all = (await goalRows(ask)) as (Row & { id: string; parent_id: string | null })[];
   const rows = subtreeOf(all, id);
@@ -187,7 +188,7 @@ async function applyCascade(ask: Ask, id: string, version: unknown): Promise<{ c
       data["alloc_version"],
       JSON.stringify(put),
     ]);
-    if (v["ok"] !== true) throw new Refused(goalRefusal(v, "version"));
+    if (v["ok"] !== true) return stop(String(v["error"]));
     changed += Number(v["changed"]);
     waiting += Number(v["waiting"]);
     if (Number(v["waiting"]) > 0) {

@@ -25,15 +25,18 @@ const CONFLICTS: Readonly<Record<string, string>> = {
   goal: "E-GOAL-013",
 };
 
-/** 断りの言葉 → 口の答え。field＝DB が入力の誤りと言った時に返す欄 */
+/** 断りの言葉 → 口の答え。field＝DB が入力の誤りと言った時に返す欄。
+ *  1 件を指す口の「見えない・無い」（not_found）は goalFnOn が 404 にする（指す物の無い口＝作る口は 404 を返さない） */
 export function goalRefusal(v: Row, field: string): HookReply {
   const why = String(v["error"] ?? "");
   if (why === "forbidden") return forbidden();
-  if (why === "not_found") return gone();
   if (why === "input") return invalidField(field);
   const code = CONFLICTS[why];
   return code ? refuse(409, code) : unavailable();
 }
+
+/** 目標 1 本を読む口の断り：見えない・無い物は 404（在るかを漏らさない）。DB の読む関数はほかの断りを返さない */
+export const goalReadRefusal = (v: Row): HookReply => (v["error"] === "not_found" ? gone() : unavailable());
 
 /** 見ている人に見える目標の全部（親の後に子） */
 export async function goalRows(ask: Ask, ended = false): Promise<Row[]> {
@@ -41,21 +44,27 @@ export async function goalRows(ask: Ask, ended = false): Promise<Row[]> {
   return v as unknown as Row[];
 }
 
-/** 会社の文脈の 1 つの取引で、DB の関数を 1 つ呼んで答えにする口 */
-export function goalFn(
-  d: GoalDeps,
-  where: string,
-  sql: string,
-  params: (a: HookArgs) => unknown[] | HookReply,
-  field: string,
-  ok: (v: Row) => HookReply,
-): Before {
+type Params = (a: HookArgs) => unknown[] | HookReply;
+type Reply = (v: Row) => HookReply;
+
+/** 会社の文脈の 1 つの取引で、DB の関数を 1 つ呼んで答えにする */
+function callFn(d: GoalDeps, where: string, sql: string, params: Params, ok: Reply, refused: Reply): Before {
   return async (a) => {
     const p = params(a);
     if (!Array.isArray(p)) return p;
     return inTenant(d, a, where, async (ask) => {
       const v = await ask(sql, p);
-      return v["ok"] === true ? ok(v) : goalRefusal(v, field);
+      return v["ok"] === true ? ok(v) : refused(v);
     });
   };
+}
+
+/** 作る口（指す物が無い） */
+export function goalFn(d: GoalDeps, where: string, sql: string, params: Params, field: string, ok: Reply): Before {
+  return callFn(d, where, sql, params, ok, (v) => goalRefusal(v, field));
+}
+
+/** 1 件を指す口：見えない・無い物は 404（在るかを漏らさない） */
+export function goalFnOn(d: GoalDeps, where: string, sql: string, params: Params, field: string, ok: Reply): Before {
+  return callFn(d, where, sql, params, ok, (v) => (v["error"] === "not_found" ? gone() : goalRefusal(v, field)));
 }

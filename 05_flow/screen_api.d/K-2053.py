@@ -177,6 +177,13 @@ RESPONSES = {
     "endGoal": ("GoalEnded", {"id": "uuid", "ended": "integer"}),
     "moveGoalLinks": ("GoalLinksMoved", {"moved": "integer"}),
 }
+# 表では null を許すが、口は null を返さない欄（根拠は migrations/20261229130100 の関数）
+NOT_NULL_ANSWERS = {
+    "createGoalUnit.symbol": "足す関数 app.goal_unit_create が、記号の無い単位には名前を入れて必ず文字で返す（K-2053）",
+    "createGoalUnit.decimals": "足す関数 app.goal_unit_create が、0〜6 の数でない桁を断ってから書く（K-2053）",
+    "getGoalAllocation.goal_id": "道の :id の目標そのもの。見えない・無い目標は 404 で、答えに null の目標は無い（K-2053）",
+    "getGoalRevision.goal_id": "道の :id の目標そのもの。見えない・無い目標は 404 で、答えに null の目標は無い（K-2053）",
+}
 QUERIES = {"getGoalRevision": ["target"]}
 QUERY_RANGES = {"getGoalRevision": {"target": {"pattern": "^[0-9]{1,15}([.][0-9]{1,6})?$"}}}   # 改訂の前に、この数で逆算の案を見る
 
