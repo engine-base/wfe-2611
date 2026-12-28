@@ -5,7 +5,7 @@
 
 export interface MockEntry {
   id: string;
-  screen: "tickets" | "bridge-setup" | "members" | "audit" | "company-settings";
+  screen: "tickets" | "bridge-setup" | "members" | "member-detail" | "audit" | "company-settings" | "clone-chat";
   label: string;
   /** この状態を本物にする葉 */
   ticket: string;
@@ -35,4 +35,19 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-due-time", screen: "tickets", label: "期限を変える小窓：時刻も選べる（空なら時刻なし・理由は今までどおり必須）", ticket: "K-1966" },
   { id: "v107-follow", screen: "tickets", label: "ガントで期限を動かす確かめ：あとに続くチケットと動いた後の日付が並び、一緒に動かすかを選べる", ticket: "K-1967" },
   { id: "v107-ai-ask", screen: "tickets", label: "決定にする小窓：「AI に一文にまとめてもらう」と「本文と食い違う所を AI に聞く」が押せる（押すと自分の AI との会話に頼む文が入る）", ticket: "K-1969" },
+  { id: "v107-rest-list-now", screen: "tickets", label: "今の一覧：行の左の四角が押せない", ticket: "K-2040" },
+  { id: "v107-rest-pick", screen: "tickets", label: "一覧の行の左の四角で選ぶと、表の下に「2 件を選んでいます・担当者を変える・期限を変える・親チケットを変える・選ぶのをやめる」", ticket: "K-2040" },
+  { id: "v107-rest-cond-now", screen: "tickets", label: "今の条件を組む箱：「＋ まとまり」が押せない", ticket: "K-2040" },
+  { id: "v107-rest-cond", screen: "tickets", label: "条件を組む箱：「担当者が鈴木 かつ（状態が作業中 または 期限が今週）」のまとまり・つなぎ方を替える・まとまりごと外す", ticket: "K-2040" },
+  { id: "v107-rest-calendar-now", screen: "tickets", label: "今のカレンダー：期限の日だけに置く・「週」は押せない", ticket: "K-2040" },
+  { id: "v107-rest-calendar-span", screen: "tickets", label: "カレンダーの「開始日〜期限」：開始日から期限までを 1 本の帯でつなぐ・週をまたぐ帯は次の週の頭から続く", ticket: "K-2040" },
+  { id: "v107-rest-gantt-now", screen: "tickets", label: "今のガント：まとめ方は「親子」だけ", ticket: "K-2040" },
+  { id: "v107-rest-gantt-owner", screen: "tickets", label: "ガントのまとめ方「担当者」：見出しの行に名前と件数・下にその人のチケット", ticket: "K-2040" },
+  { id: "v107-rest-gantt-milestone", screen: "tickets", label: "ガントのまとめ方「マイルストーン」：無い物は最後の「マイルストーンなし」", ticket: "K-2040" },
+  { id: "v107-rest-member-now", screen: "member-detail", label: "今のメンバーの 1 人の画面：分身の区画の「詳しく」が押せない", ticket: "K-2040" },
+  { id: "v107-rest-member", screen: "member-detail", label: "メンバーの 1 人の画面：「使った量」の「詳しく」が押せる（押すと小窓・K-1963 と同じ箱）", ticket: "K-2040" },
+  { id: "v107-rest-conv-now", screen: "clone-chat", label: "今の会話の一覧：「星をつけた会話」「会話を探す」が押せない", ticket: "K-2040" },
+  { id: "v107-rest-conv-star", screen: "clone-chat", label: "会話の行の右の星を押すと付く・「星をつけた会話」で星の付いた物だけになる", ticket: "K-2040" },
+  { id: "v107-rest-conv-star-only", screen: "clone-chat", label: "「星をつけた会話」を押した形：星の付いた会話だけ", ticket: "K-2040" },
+  { id: "v107-rest-conv-find", screen: "clone-chat", label: "「会話を探す」を押した形：「見積」に当たる会話だけ・当たった所を目立たせる", ticket: "K-2040" },
 ];

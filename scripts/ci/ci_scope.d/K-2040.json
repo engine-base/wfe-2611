@@ -1,0 +1,21 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/F4/ticket-list/list-table.tsx",
+    "apps/web/features/F4/ticket-list/list-pick-bar.tsx",
+    "apps/web/features/F7/calendar/calendar-grid.tsx",
+    "apps/web/features/F7/calendar/calendar-span.ts",
+    "apps/web/features/F7/gantt/gantt-chart.tsx",
+    "apps/web/features/F7/gantt/gantt-group.ts",
+    "apps/web/features/F7/saved/condition-builder.tsx",
+    "apps/web/features/F10/member/views.tsx",
+    "apps/web/features/F5/room/talk.tsx",
+    "apps/web/features/F5/room/conv-tools.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2040-rest-mocks.spec.ts"
+   ]
+  }
+ ]
+}

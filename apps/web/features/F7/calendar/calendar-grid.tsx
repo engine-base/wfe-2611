@@ -35,9 +35,11 @@ export interface CalendarCellProps {
   onDropOn?: (cell: CalCell, number: string) => void;
   /** 項目を押した（番号・窓で開く・K-1412） */
   onOpenItem?: (number: string) => void;
+  /** 「週」の時だけ：曜日の字（スマホの週は日を縦に並べ、表の頭の曜日を出さないため） */
+  weekday?: string;
 }
 
-export function CalendarCell({ cell, onOpenDay, onDragItem, onDropOn, onOpenItem }: CalendarCellProps) {
+export function CalendarCell({ cell, onOpenDay, onDragItem, onDropOn, onOpenItem, weekday }: CalendarCellProps) {
   const open = () => onOpenDay?.(cell);
   const drop = onDropOn
     ? {
@@ -60,36 +62,47 @@ export function CalendarCell({ cell, onOpenDay, onDragItem, onDropOn, onOpenItem
     >
       <button type="button" className="k-f7-calendar-date" aria-label={`${cell.ariaDate}を開く`} onClick={open}>
         {cell.label}
+        {weekday ? <span className="k-f7-calendar-weekday">（{weekday}）</span> : null}
       </button>
       {cell.items.length ? (
         <ul className="k-f7-calendar-items">
-          {cell.items.map((i) => (
-            <li key={i.number}>
-              <a
-                className="k-f7-calendar-item"
-                href={i.href ?? "#"}
-                data-late={i.late || undefined}
-                title={`${i.number} ${i.title}`}
-                {...openItemClick(i.number, onOpenItem)}
-                {...(onDragItem
-                  ? {
-                      draggable: true,
-                      onDragStart: (e: DragEvent) => {
-                        e.dataTransfer.setData(DRAG_TYPE, i.number);
-                        onDragItem(i.number, e);
-                      },
-                    }
-                  : {})}
+          {cell.items.map((i) =>
+            i.blank ? (
+              // 前の日からの帯が上を通る段（場所だけ取る・読み上げない）
+              <li key={i.number} className="k-f7-calendar-lane" aria-hidden="true" />
+            ) : (
+              <li
+                key={i.number}
+                data-days={i.days}
+                data-from-before={i.fromBefore || undefined}
+                data-to-after={i.toAfter || undefined}
               >
-                <ColorTag color={i.kindColor} size="sm">{`${i.number} ${i.title}`}</ColorTag>
-                {i.late ? (
-                  <span className="k-f7-calendar-late" role="img" aria-label="期限切れ">
-                    <Flame aria-hidden="true" />
-                  </span>
-                ) : null}
-              </a>
-            </li>
-          ))}
+                <a
+                  className="k-f7-calendar-item"
+                  href={i.href ?? "#"}
+                  data-late={i.late || undefined}
+                  title={`${i.number} ${i.title}`}
+                  {...openItemClick(i.number, onOpenItem)}
+                  {...(onDragItem
+                    ? {
+                        draggable: true,
+                        onDragStart: (e: DragEvent) => {
+                          e.dataTransfer.setData(DRAG_TYPE, i.number);
+                          onDragItem(i.number, e);
+                        },
+                      }
+                    : {})}
+                >
+                  <ColorTag color={i.kindColor} size="sm">{`${i.number} ${i.title}`}</ColorTag>
+                  {i.late ? (
+                    <span className="k-f7-calendar-late" role="img" aria-label="期限切れ">
+                      <Flame aria-hidden="true" />
+                    </span>
+                  ) : null}
+                </a>
+              </li>
+            ),
+          )}
         </ul>
       ) : null}
       {cell.more ? (
@@ -102,10 +115,16 @@ export function CalendarCell({ cell, onOpenDay, onDragItem, onDropOn, onOpenItem
   );
 }
 
-/** 並べる日付の項目。開始日の棒はまだ出さない（選べない形） */
-const BASIS_OPTIONS: readonly KOption[] = [
+export type CalendarBasis = "期限" | "開始日〜期限";
+/** 並べる日付の項目。開始日〜期限は onBasis を渡した時だけ選べる（K-2040 の下見） */
+const basisOptions = (live: boolean): readonly KOption[] => [
   { value: "期限", label: "期限", look: { kind: "plain", name: "期限" } },
-  { value: "開始日〜期限", label: "開始日〜期限", look: { kind: "plain", name: "開始日〜期限" }, disabled: true },
+  {
+    value: "開始日〜期限",
+    label: "開始日〜期限",
+    look: { kind: "plain", name: "開始日〜期限" },
+    ...(live ? {} : { disabled: true }),
+  },
 ];
 
 export interface CalendarGridProps {
@@ -116,7 +135,9 @@ export interface CalendarGridProps {
   /** 月と週を切り替える（K-1962 の下絵。渡さなければ「週」は押せない形のまま・D-145.9） */
   onSpan?: (span: "月" | "週") => void;
   /** 並べる日付 */
-  basis: "期限" | "開始日〜期限";
+  basis: CalendarBasis;
+  /** 並べる日付を替える（K-2040 の下見。渡さなければ「開始日〜期限」は選べない形のまま） */
+  onBasis?: (basis: CalendarBasis) => void;
   cells: readonly CalCell[];
   onOpenDay?: (cell: CalCell) => void;
   /** 右の列（NoDateTray） */
@@ -137,6 +158,7 @@ export function CalendarGrid({
   span,
   onSpan,
   basis,
+  onBasis,
   cells,
   onOpenDay,
   tray,
@@ -197,14 +219,17 @@ export function CalendarGrid({
               ))}
             </span>
             <span className="k-f7-calendar-pickers">
-              {/* 担当者は上の検索条件の帯で選ぶ（K-1447）。並べる日付は選んでも今のまま期限で並べる */}
+              {/* 担当者は上の検索条件の帯で選ぶ（K-1447）。並べる日付は onBasis を渡した時だけ替えられる */}
               <KSelect
                 size="bar"
                 label="並べる日付"
                 name="calendar_basis"
-                options={BASIS_OPTIONS}
+                options={basisOptions(onBasis !== undefined)}
                 value={basis}
                 disabled={off}
+                {...(onBasis
+                  ? { onChange: (v: string | null) => onBasis(v === "開始日〜期限" ? "開始日〜期限" : "期限") }
+                  : {})}
               />
             </span>
           </div>
@@ -216,6 +241,7 @@ export function CalendarGrid({
                 className="k-f7-calendar-table"
                 aria-label={monthLabel}
                 {...(span === "週" ? { "data-span": "week" } : {})}
+                {...(basis === "開始日〜期限" ? { "data-basis": "range" } : {})}
               >
                 <thead>
                   <tr>
@@ -230,7 +256,12 @@ export function CalendarGrid({
                   {weeks.map((w) => (
                     <tr key={w[0]?.key}>
                       {w.map((c) => (
-                        <CalendarCell key={c.key} cell={c} {...cellActs} />
+                        <CalendarCell
+                          key={c.key}
+                          cell={c}
+                          {...cellActs}
+                          {...(span === "週" ? { weekday: WEEKDAYS[c.dow] ?? "" } : {})}
+                        />
                       ))}
                     </tr>
                   ))}

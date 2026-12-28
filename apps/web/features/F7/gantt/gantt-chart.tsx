@@ -99,12 +99,16 @@ export function legendOf(stages: readonly LegendStage[] | null | undefined, rows
   return [...seen.values()];
 }
 const SCALE_LABEL: Readonly<Record<GanttScale, string>> = { day: "日", week: "週", month: "月" };
-/** まとめ方の項目（担当者・マイルストーンは準備中で押せない） */
-const GROUPS: readonly KOption[] = [
-  { value: "親子", label: "親子", look: { kind: "plain", name: "親子" } },
-  { value: "担当者", label: "担当者", look: { kind: "plain", name: "担当者" }, disabled: true },
-  { value: "マイルストーン", label: "マイルストーン", look: { kind: "plain", name: "マイルストーン" }, disabled: true },
-];
+export type GanttGroupBy = "親子" | "担当者" | "マイルストーン";
+const GROUP_KEYS: readonly GanttGroupBy[] = ["親子", "担当者", "マイルストーン"];
+/** まとめ方の項目（担当者・マイルストーンは onGroupBy を渡した時だけ選べる・K-2040 の下見） */
+const groupOptions = (live: boolean): readonly KOption[] =>
+  GROUP_KEYS.map((name) => ({
+    value: name,
+    label: name,
+    look: { kind: "plain", name },
+    ...(live || name === "親子" ? {} : { disabled: true }),
+  }));
 
 export interface TaskOptions {
   /** 行の id → svar の数の id（無ければ並びの番号） */
@@ -181,7 +185,9 @@ export interface GanttChartProps {
   fixed?: boolean;
   today: Date;
   /** まとめ方（親子・担当者・マイルストーン） */
-  groupBy: "親子" | "担当者" | "マイルストーン";
+  groupBy: GanttGroupBy;
+  /** まとめ方を替える（K-2040 の下見。渡さなければ「親子」のほかは選べない形のまま）。行の組み替えは gantt-group.ts */
+  onGroupBy?: (by: GanttGroupBy) => void;
   /** 期限なしの件数（開始・期限が無いもの） */
   noDateCount: number;
   /** 読んだ行のほかにもまだある（「N 件以上」） */
@@ -238,7 +244,7 @@ const DRAG_SLOP = 4;
 
 export function GanttChart(p: GanttChartProps) {
   const [numOf] = useState(idBook);
-  const { closed, onFold } = p;
+  const { closed, onFold, onGroupBy } = p;
   const tasks = useMemo(() => toTasks(p.rows, { numOf, ...(closed ? { closed } : {}) }), [p.rows, numOf, closed]);
   const back = useMemo(() => new Map(p.rows.map((r) => [numOf(r.id), r.id] as const)), [p.rows, numOf]);
   const end = useMemo(() => new Date(p.range.end.getTime() + DAY), [p.range.end]);
@@ -354,7 +360,17 @@ export function GanttChart(p: GanttChartProps) {
                 </button>
               ))}
             </span>
-            <KSelect size="bar" label="まとめ方" name="gantt_group" options={GROUPS} value={p.groupBy} disabled={off} />
+            <KSelect
+              size="bar"
+              label="まとめ方"
+              name="gantt_group"
+              options={groupOptions(onGroupBy !== undefined)}
+              value={p.groupBy}
+              disabled={off}
+              {...(onGroupBy
+                ? { onChange: (v: string | null) => onGroupBy(GROUP_KEYS.find((g) => g === v) ?? "親子") }
+                : {})}
+            />
             {/* 期限なしが 0 件ならボタンも小窓も出さない（読み込み中は数なしの押せない形・K-1582）。中身の無い「表示設定」は置かない */}
             {off || noDate ? (
               <span className="k-f7-gantt-anchor">

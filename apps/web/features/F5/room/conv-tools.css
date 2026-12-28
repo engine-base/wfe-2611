@@ -1,0 +1,45 @@
+/* 会話の一覧の星と探す（K-2040 の下見）。値は正本のトークン（--k-*）だけを読む */
+.k-room-convs-tool[aria-pressed="true"],
+.k-room-convs-tool[aria-expanded="true"] {
+  border-color: var(--k-primary);
+  background: var(--k-primary-soft);
+  color: var(--k-primary);
+}
+/* 行：左に会話（押すと開く）・右に星（押すと付く・外れる） */
+.k-room-conv-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: var(--k-s-xs);
+}
+.k-room-conv-star {
+  display: grid;
+  place-items: center;
+  min-width: var(--k-c-shell-bar-tool-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--k-r-field);
+  background: none;
+  color: var(--k-on-surface-variant);
+  cursor: pointer;
+}
+.k-room-conv-star:hover {
+  background: var(--k-select);
+}
+.k-room-conv-star[aria-pressed="true"] {
+  color: var(--k-st-warning);
+}
+.k-room-conv-star[aria-pressed="true"] > svg {
+  fill: currentColor;
+}
+.k-room-conv > .k-room-conv-hit {
+  color: var(--k-on-surface);
+  overflow-wrap: anywhere;
+}
+.k-room-conv-none {
+  margin: 0;
+  padding: var(--k-s-md);
+  color: var(--k-on-surface-variant);
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+}

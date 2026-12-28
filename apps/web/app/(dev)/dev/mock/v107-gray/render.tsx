@@ -1,7 +1,7 @@
 "use client";
 // グレー表示の直しの下絵の描き手（K-1960・K-1961 と、案 K-1962・K-1963）：本番の部品に見本の値を渡すだけ（口は呼ばない）。
 //   使った量の字は本番と同じ関数 meterOf（features/F3/connect-pc/usage-text.ts）で作る。時刻は 2026-12-06 12:00（日本時間）に固定
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { Dialog, colorOf } from "@/components/k";
 import "@/features/F3/connect-pc/connect-pc.css";
 import { UsageMeters } from "@/features/F3/connect-pc/pc-cards";
@@ -14,6 +14,7 @@ import {
   type CalItem,
   type DayItem,
 } from "@/features/F7/calendar/views";
+import type { Theme } from "@/lib/theme";
 import { AiAsk } from "./render-ai-ask";
 import { AI_LINK_VIEWS } from "./render-ai-link";
 import { DueSoon } from "./render-due-soon";
@@ -26,6 +27,10 @@ import { DueTime } from "./render-due-time";
 import { SignalDays } from "./render-signals";
 import { StuckMarks } from "./render-stuck";
 import { RunLogFilter } from "./render-run-log";
+import { REST_LIST_VIEWS } from "./render-rest-list";
+import { REST_ROOM_VIEWS } from "./render-rest-room";
+import { REST_TIME_VIEWS } from "./render-rest-time";
+import { memberViews } from "./render-rest-member";
 
 const NOW = "2026-12-06T03:00:00Z";
 const TODO = { id: "s1", key: "todo", name: "未着手", color_key: "gray" };
@@ -114,17 +119,29 @@ function CalendarWeek() {
   );
 }
 
+/** 1 人の使った量の小窓（K-1963）。メンバーの 1 人の画面の「詳しく」からも同じ物を開く（K-2040） */
+function UsageDialog({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
+  return (
+    <Dialog
+      open
+      title="鈴木さんの使った量"
+      subtitle="最後に届いた値 ・ 12/06 12:00"
+      {...(onOpenChange ? { onOpenChange } : {})}
+    >
+      <UsageMeters usage={{ five_hour: meter(64, "2026-12-06T05:10:00Z"), week: null }} />
+    </Dialog>
+  );
+}
+
 function MemberUsage() {
   return (
     <Frame title="案：メンバーの「詳しく」（使った量）">
-      <Dialog open title="鈴木さんの使った量" subtitle="最後に届いた値 ・ 12/06 12:00">
-        <UsageMeters usage={{ five_hour: meter(64, "2026-12-06T05:10:00Z"), week: null }} />
-      </Dialog>
+      <UsageDialog />
     </Frame>
   );
 }
 
-const VIEWS: Readonly<Record<string, () => ReactNode>> = {
+const VIEWS: Readonly<Record<string, ComponentType<{ theme: Theme }>>> = {
   "v107-gray-usage": UsageValues,
   "v107-gray-usage-over": UsageOver,
   "v107-gray-day-create": DayCreate,
@@ -143,9 +160,13 @@ const VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-overview-amounts-none": OverviewAmountsNone,
   "v107-ai-ask": AiAsk,
   ...AI_LINK_VIEWS,
+  ...REST_LIST_VIEWS,
+  ...REST_TIME_VIEWS,
+  ...REST_ROOM_VIEWS,
+  ...memberViews(UsageDialog),
 };
 
-export function MockView({ id }: { id: string }) {
+export function MockView({ id, theme }: { id: string; theme: Theme }) {
   const View = VIEWS[id];
-  return View ? <View /> : <p>この状態はまだありません：{id}</p>;
+  return View ? <View theme={theme} /> : <p>この状態はまだありません：{id}</p>;
 }

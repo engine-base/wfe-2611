@@ -1,0 +1,25 @@
+/* 一覧で選んだ行と、まとめてする事の帯（K-2040 の下見）。値は正本のトークン（--k-*）だけを読む */
+/* 選んだ行（K-2040 の下見） */
+.k-list-table tbody tr[data-picked] > td {
+  background: var(--k-select);
+}
+/* 選んだ物にまとめてする事の帯：表の箱の下に付く。狭い幅は折り返す */
+.k-list-pick-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-s-sm);
+  padding: var(--k-c-list-filter-pad);
+  border-top: var(--k-c-list-filter-border-bottom);
+  border-radius: 0 0 var(--k-c-list-panel-radius) var(--k-c-list-panel-radius);
+  background: var(--k-c-list-panel-bg);
+}
+.k-list-pick-bar > b {
+  margin-inline-end: var(--k-s-sm);
+}
+.k-list-pick-bar > .k-btn[data-variant="ghost"] {
+  margin-inline-start: auto;
+}

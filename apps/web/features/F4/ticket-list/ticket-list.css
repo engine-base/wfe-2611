@@ -729,11 +729,11 @@ button.k-list-tool:hover {
   border-color: var(--k-primary);
   color: var(--k-on-primary);
 }
-/* 表の行の頭の選ぶ印（まだ使えない） */
+/* 表の行の頭の選ぶ印（pick を渡した時だけ押せる） */
 .k-list-table .k-list-pick {
   width: var(--k-c-list-pick-width);
 }
-.k-list-pick input {
+.k-list-pick input:disabled {
   cursor: not-allowed;
 }
 .k-list-table thead .k-list-pick {

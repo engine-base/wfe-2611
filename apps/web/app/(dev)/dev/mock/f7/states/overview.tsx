@@ -494,7 +494,7 @@ export const OVERVIEW: OverviewPanelsProps = {
 
 // ---------------------------------------------------------------- カレンダー（#15・#16）
 export const TODAY = new Date(2026, 10, 2);
-const cal = (number: string, title: string, kind: string, late = false): CalItem => ({
+export const cal = (number: string, title: string, kind: string, late = false): CalItem => ({
   number,
   title,
   kindColor: colorOf(kindOf(kind)),
