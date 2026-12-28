@@ -228,6 +228,23 @@ describe("会話の作り込み（D-104）", () => {
     });
     expect(parseLine(JSON.stringify({ type: "rate_limit_event", rate_limit_info: {} }))?.type).toBe("other");
   });
+  it("K2042-BRG-006 枠を使い切った印は、断られた時と、状態の無い形で割合が 1 に届いた時だけ付く", () => {
+    const limit = (info: Record<string, unknown>) =>
+      parseLine(JSON.stringify({ type: "rate_limit_event", rate_limit_info: info }));
+    const full = { unifiedWindows: { five_hour: { utilization: 1, resetsAt: 1790000000 } } };
+    expect(limit(full)).toMatchObject({ hit: { window: "five_hour", resets_at: 1790000000 } });
+    expect(limit({ ...full, status: "allowed_warning" })).not.toHaveProperty("hit");
+    expect(limit({ status: "rejected", rateLimitType: "seven_day", resetsAt: 1790500000 })).toEqual({
+      type: "limit",
+      windows: [],
+      hit: { window: "week", resets_at: 1790500000 },
+    });
+    expect(limit({ status: "rejected" })).toEqual({
+      type: "limit",
+      windows: [],
+      hit: { window: null, resets_at: null },
+    });
+  });
   it("問い合わせ（AskUserQuestion）は問いそのものが見出しになる（D-104.5）", () => {
     const e = parseLine(
       JSON.stringify({

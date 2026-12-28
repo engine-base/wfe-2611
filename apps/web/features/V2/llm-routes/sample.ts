@@ -1,4 +1,5 @@
 // AI の動かし方 /settings/llm の仮の値（K-2009）。顧客は ENGINE BASE・管理者は 高本 聖斗。会社が決める設定なので、言い方は会社（このワークスペース）。
+import { QUOTA_ALERT_TITLE } from "./shape";
 import type { LlmRoutesViewProps } from "./views";
 
 /** この会社（ENGINE BASE）のプランの鍵。運営マネージドの月の上限は、運営の プラン の画面で決めた値（features/V2/plans-sample.ts の llmLimit）から読む */
@@ -51,7 +52,7 @@ export const LLM_ROUTES: LlmRoutesViewProps = {
     {
       value: "managed",
       label: "運営マネージド",
-      note: "運営のキーで動きます。プランの上限まで含み、超えた分は同じ請求書に従量で乗ります。",
+      note: "運営のキーで動きます。プランの上限まで使えます。上限に届くと止まります。",
       pill: "運営の許可あり",
     },
   ],
@@ -84,7 +85,8 @@ export const LLM_ROUTES: LlmRoutesViewProps = {
     { label: "運営マネージド", text: "62 万 / 100 万トークン", meter: { value: 62, max: 100 } },
     { label: "会社の API キー（Anthropic）", note: "参考・上限なし。費用は会社へ請求", text: "18 万トークン" },
   ],
-  forecast: "運営マネージドが 62% です。このペースなら 1/7 に上限に届きます。超えた分は同じ請求書に従量で乗ります",
+  forecast:
+    "運営マネージドが 62% です。このペースなら 1/7 に上限に届きます。上限に届くと、運営マネージドの AI は止まります",
 };
 
 export const LLM_ROUTES_KEY: LlmRoutesViewProps = { ...LLM_ROUTES, keyDialogFor: "Anthropic" };
@@ -104,7 +106,7 @@ export const LLM_ROUTES_ALERT: LlmRoutesViewProps = {
     },
     { label: "会社の API キー（Anthropic）", note: "参考・上限なし。費用は会社へ請求", text: "18 万トークン" },
   ],
-  forecast: "運営マネージドが今月の上限に届きました。続けるか、動かす道を Bridge に戻すかを選んでください",
+  forecast: "運営マネージドが今月の上限に届いたので、止まっています。使う AI を選び直してください",
   alerts: [
     {
       title: "会社の API キーが無効です",
@@ -113,10 +115,19 @@ export const LLM_ROUTES_ALERT: LlmRoutesViewProps = {
     },
     {
       title: "運営マネージドが今月の上限に届きました",
-      body: "今月の上限（100 万トークン）に届きました。超えた分は従量で同じ請求書に乗ります。止めるなら、動かす道を Bridge に戻してください。",
-      acts: ["従量で続ける", "Bridge に戻す"],
+      body: "今月の上限（100 万トークン）に届いたので、運営マネージドの AI は止まっています。動かす道を、各自の PC の Bridge か会社の API キーに変えてください。",
+      acts: ["Bridge に戻す"],
     },
   ],
+};
+
+/** 会話やチケットから、枠切れで移されて来た形（K-2042）。上の帯の題が来た訳の 1 文に替わる */
+export const LLM_ROUTES_QUOTA: LlmRoutesViewProps = {
+  ...LLM_ROUTES_ALERT,
+  defaults: LLM_ROUTES.defaults,
+  defaultValue: "managed",
+  keys: LLM_ROUTES.keys,
+  alerts: (LLM_ROUTES_ALERT.alerts ?? []).slice(1).map((a) => ({ ...a, title: QUOTA_ALERT_TITLE })),
 };
 
 export const LLM_ROUTES_STOPPED: LlmRoutesViewProps = {

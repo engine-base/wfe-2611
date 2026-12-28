@@ -4,6 +4,7 @@
 //   読めなくても作る面は止めない（欄ごとに押せない形と「もう一度読む」）。自動で読み直さない：retry: false・失敗のキャッシュを描いたときに読み直さない。
 //   読み直すのは「もう一度読む」と、作る口の 409 E-CONF-040 の後（状態のマスタ）だけ
 import { useQuery, type QueryClient } from "@tanstack/react-query";
+import { colorOf, type KOption } from "@/components/k";
 import { STAGES_KEY, readStages, type StageItem } from "@/features/F7/saved/use-list-names";
 import { call } from "@/lib/api/call";
 import { CREATE_MILESTONES_KEY } from "@/lib/api/master-keys";
@@ -78,6 +79,37 @@ export const notCreatable = (s: StageChoice): boolean => s.lock === "system" || 
 
 /** 期日 YYYY-MM-DD → MM/DD（マイルストーンの顔の期日） */
 export const monthDay = (ymd: string): string => ymd.slice(5, 10).replace("-", "/");
+
+/** グループの欄の選択肢（略号は補足） */
+export const scopeOptionsOf = (
+  scopes: readonly { id: string; name: string; ticket_prefix: string | null }[],
+): KOption[] =>
+  scopes.map((s) => ({
+    value: s.id,
+    label: s.ticket_prefix ? `${s.name}（${s.ticket_prefix}）` : s.name,
+    look: { kind: "plain", name: s.name, ...(s.ticket_prefix ? { sub: s.ticket_prefix } : {}) },
+  }));
+
+/** 種別の欄の選択肢 */
+export const kindOptionsOf = (kinds: readonly { id: string; name: string; color_key?: string | null }[]): KOption[] =>
+  kinds.map((k) => ({ value: k.id, label: k.name, look: { kind: "kind", name: k.name, color: colorOf(k) } }));
+
+/** 状態の欄の選択肢（作るときに選べない段は押せない） */
+export const stageOptionsOf = (stages: readonly StageChoice[]): KOption[] =>
+  stages.map((s) => ({
+    value: s.id,
+    label: s.name,
+    look: { kind: "stage", name: s.name, color: colorOf(s) },
+    ...(notCreatable(s) ? { disabled: true } : {}),
+  }));
+
+/** マイルストーンの欄の選択肢 */
+export const milestoneOptionsOf = (milestones: readonly MilestoneChoice[]): KOption[] =>
+  milestones.map((m) => ({
+    value: m.id,
+    label: m.name,
+    look: { kind: "milestone", name: m.name, color: colorOf(m), due: monthDay(m.due_on) },
+  }));
 
 /** マイルストーンを作れる役（チケットの設定を開ける管理者・K-1493 の設定の頁と同じ見分け・D-128.213） */
 const ADMIN_ROLES = ["R1", "R2"];

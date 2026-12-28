@@ -130,7 +130,7 @@ describe("K-485 止まった理由の種類（getActionRun・listTicketRuns の 
     expect(await view(p, a.runId)).toMatchObject({ reason_kind: "unknown", stopped_reason: TEXT.other });
     const b = await stopped(p, pc, null);
     expect(await view(p, b.runId)).toMatchObject({ reason_kind: "unknown", stopped_reason: TEXT.noReason });
-    const c = await stopped(p, pc, "サブスクの 5 時間の枠に達しました");
+    const c = await stopped(p, pc, "Claude の 5 時間の枠を使い切ったので止まりました");
     expect((await view(p, c.runId)).reason_kind).toBe("unknown");
   });
 

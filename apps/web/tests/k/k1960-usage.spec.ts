@@ -35,7 +35,6 @@ const answer = (five: ReturnType<typeof win>, week = win(null, null)): Reply => 
       month: win(null, null),
       by_workspace: [],
       notify_at_percent: 80,
-      on_exhausted: "wait",
     },
   },
 });

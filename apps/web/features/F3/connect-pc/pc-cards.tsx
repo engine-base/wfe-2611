@@ -240,7 +240,7 @@ export function UsageMeters({ usage, failed }: { usage?: UsageView | null; faile
 }
 
 /** 超えそうなとき（キャンバス MePC）。知らせる割合は本人が決める（K-1959）。
- *  「枠を使い切ったら」は選べる中身の決めが無いので、空で押せない形のまま（D-145.9） */
+ *  自分のサブスクの枠は Kaname が制限しないので、使い切った時の動きは選ばせない（K-2042・D-205） */
 function Limits({ notify }: { notify: NotifySetting | null }) {
   return (
     <section className="k-pc-card" aria-labelledby="pc-limits-title">
@@ -248,18 +248,6 @@ function Limits({ notify }: { notify: NotifySetting | null }) {
         <h2 id="pc-limits-title">超えそうなとき</h2>
       </div>
       <NotifyRow notify={notify} />
-      <div className="k-pc-set-row">
-        <span className="k-pc-set-label">枠を使い切ったら</span>
-        <button
-          type="button"
-          aria-disabled="true"
-          tabIndex={-1}
-          aria-label="枠を使い切ったら（まだ選べません）"
-          className="k-pc-pick"
-        >
-          <span aria-hidden="true">▾</span>
-        </button>
-      </div>
     </section>
   );
 }

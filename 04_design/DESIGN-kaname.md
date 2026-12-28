@@ -1145,14 +1145,6 @@ components:
     height: "12px"
     rounded: "{rounded.full}"
     backgroundColor: "{colors.card}"
-  pc-pick:              # 選ぶ欄（高さ 30・左右 10・線・角丸 md）
-    height: "30px"
-    padding: "0 10px"
-    border: "1px solid {colors.line}"
-    rounded: "{rounded.md}"
-    backgroundColor: "{colors.card}"
-  pc-pick-min:          # 選ぶ欄の幅の下限（min-width 120）
-    width: "120px"
   # チケットの一覧（K-251・D-143.2：値はキャンバス OnHome・Main の実測）。帯（page-head）そのものの余白は 0 で、中の行が余白を持つ
   list-head-row:        # 帯の 1 行目（見出し・すべてのグループ）
     padding: "12px {spacing.lg} 0"

@@ -4,10 +4,11 @@
 //   下のカード：AI を動かす場所。見た目は通した下絵（/dev/mock/v107-gray の v107-ai-link）と同じ部品。
 //   「ChatGPT と連携する」→ 口が返した URL へ移る → 許した後にこの道へ code と state つきで戻る → 口に送って、道から消す。
 //   client ID の無い環境（available.chatgpt が偽）では、ChatGPT の行を「準備中」で出し、押す所は出さない（K-2041・D-199.10）
+//   道に from=quota が付いていれば（会社の AI の枠切れで移されて来た・K-2042）、題の下に来た訳を 1 文で出す
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Route } from "next";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ErrorState, LoadingBody, PAGE_ERROR } from "@/components/k";
+import { Callout, ErrorState, LoadingBody, PAGE_ERROR } from "@/components/k";
 import { MeShell } from "@/features/F10/account/me-shell";
 import {
   AI_SCREEN_NAME,
@@ -17,6 +18,7 @@ import {
   type AiId,
   type AiLinkItem,
 } from "@/features/F3/connect-pc/ai-link";
+import { QUOTA_MEMBER_NOTE, isFromQuota } from "@/features/F5/room/quota-stop";
 import { jstShort } from "@/features/F10/members/use-invite-rows";
 import { useAiLinks, type AiLinkActResult, type AiLinksView } from "./use-ai-links";
 
@@ -52,7 +54,8 @@ export function itemsOf(v: AiLinksView, error: string | null): AiLinkItem[] {
   return [claude, chatgpt];
 }
 
-function Frame({ children }: { children: ReactNode }) {
+/** note＝会話やチケットから枠切れで移されて来た訳（K-2042）。題のすぐ下に出す */
+function Frame({ note, children }: { note?: string | undefined; children: ReactNode }) {
   return (
     <MeShell current="ailink">
       <section className="k-page k-me-page" aria-labelledby="ai-link-page-title">
@@ -60,6 +63,7 @@ function Frame({ children }: { children: ReactNode }) {
           <h1 id="ai-link-page-title">{AI_SCREEN_NAME}</h1>
           <p className="k-desc">{LEAD}</p>
         </header>
+        {note ? <Callout tone="warn">{note}</Callout> : null}
         {children}
       </section>
     </MeShell>
@@ -85,6 +89,7 @@ export function AiLinkScreen() {
   const [busy, setBusy] = useState<AiId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const took = useRef(false);
+  const note = isFromQuota(params) ? QUOTA_MEMBER_NOTE : undefined;
 
   // 許した後の戻り：code と state を 1 回だけ送り、道から消す（読み直しで 2 回送らない）
   const code = params.get("code");
@@ -134,12 +139,12 @@ export function AiLinkScreen() {
   if (load.state === "loading") return WAITING;
   if (load.state === "error")
     return (
-      <Frame>
+      <Frame note={note}>
         <ErrorState code={PAGE_ERROR.loadFailed} acts={[() => void reload()]} />
       </Frame>
     );
   return (
-    <Frame>
+    <Frame note={note}>
       <AiLink
         items={itemsOf(load.view, error)}
         pcReady={load.view.pcReady}

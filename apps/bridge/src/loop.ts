@@ -487,7 +487,7 @@ export function startLoop(d: LoopDeps): LoopControl {
         // 途中経過と会話の id を Kaname に流す（D-093.4・D-093.7・D-104.8）。届かなくても仕事は続ける
         onEvent: (e) => {
           if (e.type === "init") progress("init", { agent_session_id: e.session, model: e.model });
-          else if (e.type === "limit") progress("limit", { windows: e.windows });
+          else if (e.type === "limit" && e.windows.length) progress("limit", { windows: e.windows });
           else if (e.type === "progress") {
             if (e.todos) progress("plan", { todos: e.todos });
             const last = e.tools[e.tools.length - 1];

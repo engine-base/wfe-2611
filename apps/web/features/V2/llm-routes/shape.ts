@@ -57,10 +57,13 @@ const PILL_NEEDED = "運営の許可が要ります";
 const MANAGED = "運営マネージド";
 const BYOK_NOTE = "参考・上限なし。費用は会社へ請求";
 const NO_LIMIT = "上限は決まっていません";
-const OVER_TAIL = "超えた分は同じ請求書に従量で乗ります";
-const REACHED = "運営マネージドが今月の上限に届きました。";
+const OVER_TAIL = "上限に届くと、運営マネージドの AI は止まります";
+const REACHED = "運営マネージドが今月の上限に届いたので、止まっています。使う AI を選び直してください";
 export const KEY_ALERT_TITLE = "会社の API キーが無効です";
 export const OVER_ALERT_TITLE = "運営マネージドが今月の上限に届きました";
+/** 会話やチケットから、枠切れで移されて来た時の帯の題（K-2042・来た訳の 1 文）。OVER_ALERT_TITLE の代わりに出す（帯は 1 本のまま） */
+export const QUOTA_ALERT_TITLE = "今月の会社の AI の枠を使い切って止まったので、使う AI をここで選び直してください";
+export const BACK_ACT = "Bridge に戻す";
 const KEY_STATE: Record<LlmKeyRow["state"], KeyState> = { valid: "有効", none: "未登録", invalid: "無効" };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
@@ -163,10 +166,7 @@ export function usageRowsOf(a: LlmRoutesAnswer): UsageView[] {
 export function forecastOf(a: LlmRoutesAnswer, nowIso: string): string | undefined {
   const { tokens, limit } = a.usage.managed;
   if (limit === null || tokens <= 0) return undefined;
-  if (tokens >= limit)
-    return a.overage_acknowledged
-      ? `${REACHED}${OVER_TAIL}`
-      : `${REACHED}続けるか、動かす道を Bridge に戻すかを選んでください`;
+  if (tokens >= limit) return REACHED;
   const now = jstOf(nowIso);
   const lastDay = new Date(Date.UTC(now.y, now.m, 0)).getUTCDate();
   const reachDay = Math.ceil(limit / (tokens / now.d));
@@ -178,8 +178,8 @@ export function forecastOf(a: LlmRoutesAnswer, nowIso: string): string | undefin
 export const openKeyAlerts = (a: LlmRoutesAnswer): LlmKeyRow[] =>
   a.keys.filter((k) => k.state === "invalid" && !k.alert_acknowledged);
 
-/** 注意の帯（キー → 上限の順） */
-export function alertsOf(a: LlmRoutesAnswer): RouteAlert[] {
+/** 注意の帯（キー → 上限の順）。fromQuota＝枠切れで移されて来た：上限の帯を先頭に、来た訳の題で出す（前に片づけた帯でも出す・K-2042） */
+export function alertsOf(a: LlmRoutesAnswer, fromQuota = false): RouteAlert[] {
   const bad = openKeyAlerts(a);
   const keyAlert: RouteAlert[] =
     bad.length > 0
@@ -187,21 +187,21 @@ export function alertsOf(a: LlmRoutesAnswer): RouteAlert[] {
           {
             title: KEY_ALERT_TITLE,
             body: `${bad.map((k) => k.label).join("・")} のキーが無効です（提供者が受け付けませんでした）。新しいキーを預けるか、動かす道を Bridge か運営マネージドに戻してください。動いていた仕事は止めてあります。`,
-            acts: ["新しいキーを預ける", "Bridge に戻す"],
+            acts: ["新しいキーを預ける", BACK_ACT],
           },
         ]
       : [];
   const overAlert: RouteAlert[] =
-    reached(a) && !a.overage_acknowledged
+    reached(a) && (fromQuota || !a.overage_acknowledged)
       ? [
           {
-            title: OVER_ALERT_TITLE,
-            body: `今月の上限（${manText(a.usage.managed.limit ?? 0)} 万トークン）に届きました。超えた分は従量で同じ請求書に乗ります。止めるなら、動かす道を Bridge に戻してください。`,
-            acts: ["従量で続ける", "Bridge に戻す"],
+            title: fromQuota ? QUOTA_ALERT_TITLE : OVER_ALERT_TITLE,
+            body: `今月の上限（${manText(a.usage.managed.limit ?? 0)} 万トークン）に届いたので、運営マネージドの AI は止まっています。動かす道を、各自の PC の Bridge か会社の API キーに変えてください。`,
+            acts: [BACK_ACT],
           },
         ]
       : [];
-  return [...keyAlert, ...overAlert];
+  return fromQuota ? [...overAlert, ...keyAlert] : [...keyAlert, ...overAlert];
 }
 
 /** 「Bridge に戻す」で送る体：動かす道は各自の側の最初の道・PC が閉じているときは今のまま。各自の側の道が無ければ null */

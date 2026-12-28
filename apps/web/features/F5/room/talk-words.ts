@@ -154,7 +154,10 @@ export interface StopNotice {
   off: boolean;
 }
 
-/** 止まった理由の帯。PC が閉じていれば赤（書けない）・そうでなければ知らせ */
+/** 自分のサブスクの枠を使い切って止まった理由の文（Bridge の limitReason・サーバー側の ChatGPT が書く・K-2042） */
+const QUOTA_STOP = /の枠を使い切ったので止まりました/;
+
+/** 止まった理由の帯。自分の枠切れは「〇〇 の枠を使い切ったので止まりました」と戻る時刻だけを出す（K-2042）。PC が閉じていれば赤（書けない）・そうでなければ知らせ */
 export function stopNotice(
   stopped: StoppedView | null,
   pc: { state: string; label: string | null } | undefined,
@@ -167,6 +170,10 @@ export function stopNotice(
       text: `止まった理由：${stopped.reason}。${pc.label ?? "PC"} を開くと、続きから話せます。送った言葉は残っています`,
       off: true,
     };
+  if (QUOTA_STOP.test(stopped.reason)) {
+    const [title = "", ...rest] = stopped.reason.split("。");
+    return { tone: "info", title, text: rest.join("。"), off: false };
+  }
   return {
     tone: "info",
     title: "止まりました",

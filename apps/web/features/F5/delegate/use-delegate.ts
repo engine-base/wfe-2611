@@ -6,6 +6,7 @@
 //   3. 口の答え：201 は閉じて実行へ（やり取りも読み直す・任せた口が「守る物」の行を書くため）。409 E-CONF-020（画面は 1 件と思っていたが口は 0 件）は小窓を開き詳細を読み直す。
 //      409 E-CONF-013（もう走っている）・E-CONF-014（任せられない段）は小窓を閉じて帯に知らせ。それ以外は、小窓から送ったなら小窓の中に、
 //      そうでなければ帯に知らせ（429 は待つ秒数の間押せない）。401 は入り直し（共通の扱い）
+//      409 E-LIM-004（運営の AI の枠切れ・K-2042）は使う AI を選ぶ画面へ移る（書いた理由は残し、次に小窓を開いた時に戻す）
 //   流れの状態は頁の中の store（チケット id ごと）に置き、題の行のボタン（delegate-act.tsx）と帯（delegate-band.tsx の小窓と知らせ）が同じ物を読む。
 //   帯の props に無い値（確認項目を使わない理由・対象の行）は、題の行のボタンが詳細の答えから載せる（info）。更新は新しい値を作って入れ替える
 //   store は頁を離れても生きるので、画面に出ている間だけの物は出している部品が片付ける：帯が画面に無い間は知らせ・小窓・書きかけの理由を持たない
@@ -17,6 +18,7 @@ import { readTicket, ticketKey } from "@/features/F5/approve-complete/band";
 import { call } from "@/lib/api/call";
 import { fetchLatest } from "@/lib/api/fetch-latest";
 import { timelineKey } from "@/features/F6/thread/use-timeline";
+import { keepWords, quotaHref, takeWords } from "@/features/F5/room/quota-stop";
 import { fetchRuns } from "./use-run";
 
 /** 理由の字数の上限（口の契約と同じ・K-565） */
@@ -98,11 +100,16 @@ export interface DelegateDeps {
   onRun: (runId: string) => Promise<void>;
   /** 段が変わっていた・確認項目の数が違っていた：チケットと実行を読み直す */
   onChanged: () => Promise<void>;
+  /** 運営の AI の枠切れ（K-2042）：使う AI を選ぶ画面へ移る。渡さなければ断りの文を出すだけ */
+  onMove?: (href: string) => void;
 }
+/** 枠切れで移る前に、小窓に書いた理由を残す所の名前 */
+const keptAt = (id: string): string => `reason.${id}`;
 
 /** 小窓を開く（理由の欄は前に残した理由か空） */
 function openDialog(id: string, dialogNotice: DelegateNotice | null = null): void {
-  write(id, { dialog: true, reason: clipReason(read(id).info.noSpecReason ?? ""), notice: null, dialogNotice });
+  const reason = clipReason(takeWords(keptAt(id)) || (read(id).info.noSpecReason ?? ""));
+  write(id, { dialog: true, reason, notice: null, dialogNotice });
 }
 
 /** 429：待つ秒数の間は押せない。過ぎたら知らせを消す */
@@ -146,6 +153,11 @@ async function send(d: DelegateDeps, reason?: string): Promise<void> {
     }
     if (r.status === 401) return; // 入り直しへ（共通の扱い・戻る先にこのチケット）
     if (r.status === 429) return waitFor(id, r.retryAfterSec ?? DEFAULT_WAIT_SEC, fromDialog);
+    const moveTo = d.onMove ? quotaHref(r) : null;
+    if (moveTo) {
+      if (fromDialog) keepWords(keptAt(id), reason);
+      return d.onMove?.(moveTo);
+    }
     const code = errorCodeOf(r);
     if (code === NO_SPEC) {
       openDialog(id);

@@ -26,6 +26,21 @@ export const WHY = {
   down: "ChatGPT に届きませんでした。少し待ってから、もう一度送ってください",
 } as const;
 
+const JST_MS = 9 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** 本人の ChatGPT の枠を使い切って止まった訳（K-2042）。戻る時刻（日本時間）は値が在る時だけ。今日でなければ日付も付ける */
+export function quotaWhy(resetsAt: number | null, nowMs: number): string {
+  const head = "ChatGPT の枠を使い切ったので止まりました";
+  if (resetsAt === null) return head;
+  const at = new Date(resetsAt * 1000 + JST_MS);
+  const now = new Date(nowMs + JST_MS);
+  const day =
+    Math.floor(at.getTime() / DAY_MS) === Math.floor(now.getTime() / DAY_MS)
+      ? ""
+      : `${at.getUTCMonth() + 1}/${at.getUTCDate()} `;
+  return `${head}。${day}${at.getUTCHours()}:${String(at.getUTCMinutes()).padStart(2, "0")} に戻ります`;
+}
+
 /** 期限のこれだけ前から、先に取り直す */
 const REFRESH_BEFORE_MS = 60_000;
 
@@ -150,6 +165,7 @@ export async function runServerTalk(
     }
     if (out.kind === "ok") return finish(out.text, null);
     if (out.kind === "unauthorized") return finish(null, WHY.unlinked);
+    if (out.kind === "quota") return finish(null, quotaWhy(out.resetsAt, nowMs));
     if (out.kind === "rejected") return finish(null, WHY.refused);
     return finish(null, WHY.down);
   } catch (e) {

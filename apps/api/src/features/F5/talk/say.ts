@@ -11,6 +11,7 @@ import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
 import { rawBody } from "../delegate/bridge.js";
 import { afterReply } from "../../F1/password-reset/after-reply.js";
 import { runServerTalk, type AiTalkDeps } from "./ai-server-run.js";
+import { managedStop } from "./quota-stop.js";
 
 type Row = Record<string, unknown>;
 type Issue = { field: string; message: string };
@@ -94,6 +95,9 @@ export function talkSayHooks(pool: pg.Pool, ai?: AiTalkDeps): Record<string, Hoo
         if (refused === "not_found") return notFound();
         // ChatGPT と連携していない人が ChatGPT を選んだ（画面は連携した人にだけ選ばせる）
         if (refused === "no_link") return { status: 409, body: { error: "conflict", code: "CONFLICT" } };
+        // PC が無い：会社の AI（運営が用意する API）の枠切れなら、使う AI を選ぶ画面の道を返す（K-2042）
+        const stop = refused === "no_pc" ? await managedStop(pool, a) : null;
+        if (stop) return stop;
         if (refused) return REFUSED[refused] ? conflict(REFUSED[refused]) : unavailable();
         if (v["runner"] === "server" && typeof v["job_id"] === "string") {
           // 答えを返した後に動かす。係が無い組み立て（設定なし）でも、止まった訳を書いて仕事を終える

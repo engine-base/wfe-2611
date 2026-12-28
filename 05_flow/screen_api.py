@@ -613,6 +613,9 @@ ERRORS_4XX = {
     ],
     # AI に任せる（K-62・D-128.138）。PC をつないでいない（積まない）・走っている実行がある（今の run_id）・承認待ち／完了。冪等キーは汎用のまま
     "delegateTicket": [
+        {"status": 409, "code": "CONFLICT", "body": {"error": "conflict", "code": "E-LIM-004", "href": ""}, "errors": ["E-LIM-004"],
+         "trigger": "つながっている自分の PC が無く、会社の AI（運営が用意する API）が今月の枠を使い切っている（K-2042）。href は使う AI を選ぶ画面（管理者は /settings/llm、ほかの人は /account/ai-link）",
+         "ears_form": "UNWANTED: IF 自分の PC が無く会社の AI が今月の枠を使い切っているなら、Kaname は AI を呼ばずに 409 と E-LIM-004 と使う AI を選ぶ画面の道（href）を返し、仕事も実行の記録も積まない"},
         {"status": 409, "code": "CONFLICT", "body": {"error": "conflict", "code": "E-CONF-013", "run_id": ""}, "errors": ["E-CONN-001", "E-CONF-013", "E-CONF-014"],
          "trigger": "PC を一度もつないでいない・外した（E-CONN-001）／同じチケットに走っている実行がある（E-CONF-013・今の run_id）／承認待ち・完了（E-CONF-014）",
          "ears_form": "UNWANTED: IF PC がつながっていないか、走っている実行があるか、承認待ち・完了なら、Kaname は 409 と理由（E-CONN-001・E-CONF-013 と今の run_id・E-CONF-014）を返し、仕事も実行の記録も積まない"},
@@ -1023,7 +1026,7 @@ RESPONSES = {
     "changePassword": ("PasswordChanged", {"revoked": "integer"}),
     "setMyPassword": ("PasswordSet", {"ok": "boolean"}),
     "getMe": ("Me", {"member": "object", "workspaces": "array", "workspace_name": "string?"}),   # workspace_name：今いる会社の名前（前後の空白を取り、空なら null）。今は GET /api/auth-ext/me が返す（K-253）
-    "getMyUsage": ("MyUsage", {"five_hour": "object", "week": "object", "month": "object", "by_workspace": "array", "notify_at_percent": "integer?", "on_exhausted": "string"}),
+    "getMyUsage": ("MyUsage", {"five_hour": "object", "week": "object", "month": "object", "by_workspace": "array", "notify_at_percent": "integer?"}),
     # K-250：はじめにやること（passkey・pc・credentials の 3 つ）。passkey は機能ができるまで available false・行き先 null（D-145.11）。credentials は任意（optional）で「あとで」で飛ばせる（skipped・D-145.13）
     "listSetupTasks": ("SetupTask", {"key": "string", "label": "string", "desc": "string", "done": "boolean", "href": "string?", "available": "boolean", "optional": "boolean", "skipped": "boolean"}),
     # K-250：閉じる・飛ばすの後の今の状態（箱を閉じたか・飛ばした項目）

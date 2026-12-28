@@ -313,7 +313,6 @@
     "pc-set-row": ".k-pc-set-row",
     "pc-switch": ".k-switch-track",
     "pc-switch-knob": ".k-switch-track > span",
-    "pc-pick": ".k-pc-pick",
     "pc-card-title": ".k-pc-card h2",
     "auth-choice": ".k-auth-choice",
     "auth-choice-title": ".k-auth-choice-main b",
@@ -580,10 +579,6 @@
     {
       "part": "pc-set-label",
       "reason": "PC と使った量の部品（K-230・features/F3/connect-pc/connect-pc.css）。値は flex の基準の幅（flex-basis） で使い、D5 が比べる性質に無い（D5 は width・height・gap など素の性質を比べる）。CSS はこのトークンだけを読む"
-    },
-    {
-      "part": "pc-pick-min",
-      "reason": "PC と使った量の部品（K-230・features/F3/connect-pc/connect-pc.css）。値は 幅の下限（min-width） で使い、D5 が比べる性質に無い（D5 は width・height・gap など素の性質を比べる）。CSS はこのトークンだけを読む"
     },
     {
       "part": "pc-menu-min",

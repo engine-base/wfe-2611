@@ -97,6 +97,23 @@ const finish = (text) => {
 const onUser = (text) => {
   n += 1;
   if (text.includes("SILENT")) process.exit(0);
+  // QUOTA：本人のサブスクの枠を使い切って断られた（K-2042）。QUOTA_CLOSE は result を出さずに終わる形
+  if (text.includes("QUOTA")) {
+    out({
+      type: "rate_limit_event",
+      rate_limit_info: { status: "rejected", rateLimitType: "five_hour", resetsAt: 1790000000 },
+    });
+    if (text.includes("QUOTA_CLOSE")) return void setTimeout(() => process.exit(1), 50);
+    out({
+      type: "result",
+      subtype: "success",
+      is_error: true,
+      terminal_reason: "api_error",
+      result: "limit reached",
+      session_id: "sess-fake",
+    });
+    return;
+  }
   // SLOW_TOOL：道具（送信）を始めたまま居座る（止めたとき「途中だった道具の結末は分からない」の確かめ・D-124.2）
   if (text.includes("SLOW_TOOL")) {
     out({

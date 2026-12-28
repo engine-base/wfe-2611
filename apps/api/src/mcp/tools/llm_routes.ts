@@ -60,7 +60,7 @@ export const tools: readonly McpTool[] = [
   {
     name: "acknowledge_llm_overage",
     title: "上限に届いた知らせを片づける",
-    description: `運営マネージドが今月の上限に届いた知らせを片づけ、従量で続けます。${ADMIN_NOTE}`,
+    description: `運営マネージドが今月の上限に届いた知らせを片づけます。上限に届いた運営マネージドの AI は止まったままです。${ADMIN_NOTE}`,
     operationIds: ["ackLlmOverage"],
     readOnly: false,
     destructive: false,

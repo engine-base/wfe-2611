@@ -29,6 +29,9 @@ _DOWN = {"status": 503, "code": "E-PAGE-003", "body": {"error": "unavailable", "
 ERRORS_4XX = {
     "sendConversationMessage": [
         dict(_NOT_FOUND),
+        {"status": 409, "code": "E-LIM-004", "body": {"error": "conflict", "code": "E-LIM-004", "href": ""}, "errors": ["E-LIM-004"],
+         "trigger": "つながっている自分の PC が無く、会社の AI（運営が用意する API）が今月の枠を使い切っている（K-2042）。href は使う AI を選ぶ画面（管理者は /settings/llm、ほかの人は /account/ai-link）",
+         "ears_form": "UNWANTED: IF 自分の PC が無く会社の AI が今月の枠を使い切っているなら、Kaname は AI を呼ばずに 409 と E-LIM-004 と使う AI を選ぶ画面の道（href）を返し、行も仕事も作らない"},
         {"status": 409, "code": "E-TALK-010", "body": {"error": "conflict", "code": "E-TALK-010"}, "errors": ["E-TALK-010"],
          "trigger": "つながっている自分の PC が無い（外した・まだつないでいない。別の人の PC は数えない）",
          "ears_form": "UNWANTED: IF つながっている自分の PC が無いなら、Kaname は 409 と E-TALK-010 を返し、行も仕事も作らない"},

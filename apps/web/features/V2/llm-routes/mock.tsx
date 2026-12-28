@@ -1,7 +1,7 @@
-// AI の動かし方 /settings/llm の下絵（K-2009・画面の id は llm-routes のまま）。状態は元の下絵 06_mockup/v2/v2-llm-routes.html と同じ 4 つ。
+// AI の動かし方 /settings/llm の下絵（K-2009・画面の id は llm-routes のまま）。状態は元の下絵 06_mockup/v2/v2-llm-routes.html と同じ 4 つ＋枠切れで移されて来た形（K-2042）。
 import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { V2Screen } from "@/features/V2/types";
-import { LLM_ROUTES, LLM_ROUTES_ALERT, LLM_ROUTES_KEY, LLM_ROUTES_STOPPED } from "./sample";
+import { LLM_ROUTES, LLM_ROUTES_ALERT, LLM_ROUTES_KEY, LLM_ROUTES_QUOTA, LLM_ROUTES_STOPPED } from "./sample";
 import { LlmRoutesFlow } from "./flow";
 
 export const SCREEN: V2Screen = {
@@ -23,6 +23,11 @@ export const SCREEN: V2Screen = {
       key: "alert",
       label: "会社のキーが無効・運営マネージドが上限に届いた",
       render: () => <LlmRoutesFlow key="LLM_ROUTES_ALERT" init={LLM_ROUTES_ALERT} me="高本 聖斗" today="12/27" />,
+    },
+    {
+      key: "quota",
+      label: "会社の AI の枠を使い切って、会話から移されて来た（上に来た訳）",
+      render: () => <LlmRoutesFlow key="LLM_ROUTES_QUOTA" init={LLM_ROUTES_QUOTA} me="高本 聖斗" today="12/27" />,
     },
     {
       key: "stopped",

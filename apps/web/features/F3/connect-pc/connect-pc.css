@@ -361,7 +361,7 @@
   background: var(--k-c-pc-bar-fill-bg);
 }
 
-/* ---- 超えそうなとき（1 行目は共通の Switch と KSelect・K-1959。2 行目「枠を使い切ったら」は押せない形） ---- */
+/* ---- 超えそうなとき（共通の Switch と KSelect・K-1959） ---- */
 .k-pc-set-row {
   display: flex;
   flex-wrap: wrap;
@@ -373,21 +373,6 @@
 .k-pc-set-label {
   flex: 1 1 var(--k-c-pc-set-label-width);
   min-width: 0;
-}
-.k-pc-pick {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-height: var(--k-c-pc-pick-height);
-  min-width: var(--k-c-pc-pick-min-width);
-  padding: var(--k-c-pc-pick-pad);
-  border: var(--k-c-pc-pick-border);
-  border-radius: var(--k-c-pc-pick-radius);
-  background: var(--k-c-pc-pick-bg);
-  color: var(--k-on-surface);
-  font: inherit;
-  opacity: var(--k-c-button-disabled-opacity);
-  cursor: not-allowed;
 }
 
 /* ---- 本文の知らせ ---- */

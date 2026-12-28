@@ -8,7 +8,12 @@ export const PATH = "/settings/llm";
 export const MOCK = "/dev/mock/v2/v2-llm-routes";
 export const MAN = 10_000;
 export const SEC = 'section[aria-labelledby="llm-routes-title"]';
-export const CARDS = ["このワークスペースの AI を動かす道", "PC が閉じているとき", "会社の API キー", "今月の使用量と上限"];
+export const CARDS = [
+  "このワークスペースの AI を動かす道",
+  "PC が閉じているとき",
+  "会社の API キー",
+  "今月の使用量と上限",
+];
 export const OVER_TITLE = "運営マネージドが今月の上限に届きました";
 export const KEY_TITLE = "会社の API キーが無効です";
 /** 正本（packages/errors の catalog）の E-PAGE-003 の文の頭 */
@@ -110,7 +115,7 @@ export const routesOf = (allowed: boolean): Pick<Answer, "routes" | "offline_rou
     {
       key: "managed",
       label: "運営マネージド",
-      note: "運営のキーで動きます。プランの上限まで含み、超えた分は同じ請求書に従量で乗ります。",
+      note: "運営のキーで動きます。プランの上限まで使えます。上限に届くと止まります。",
       selectable: allowed,
       reason: allowed ? null : "not_allowed",
       needs_allow: true,

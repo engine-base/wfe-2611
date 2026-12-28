@@ -10,6 +10,7 @@ import type pg from "pg";
 import { withTenant } from "@kaname/db/context";
 import { kanameError } from "@kaname/errors";
 import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
+import { managedStop } from "./quota-stop.js";
 import { checkSay } from "./say.js";
 import { rawBody } from "../delegate/bridge.js";
 
@@ -93,6 +94,9 @@ export function ticketTalkHooks(pool: pg.Pool): Record<string, Hook> {
           one(cl, "select app.ticket_talk_say($1, $2) as v", [a.id, p.text]),
         );
         if (v === "down" || !v) return unavailable();
+        // PC が無い：会社の AI の枠切れなら、使う AI を選ぶ画面の道を返す（K-2042）
+        const stop = v["error"] === "no_pc" ? await managedStop(pool, a) : null;
+        if (stop) return stop;
         if (typeof v["error"] === "string") return refusal(v["error"]);
         return {
           status: 201,
