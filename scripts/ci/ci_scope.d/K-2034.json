@@ -65,12 +65,13 @@
    "paths": [
     "apps/web/features/F9/knowledge/upload-shape.ts",
     "apps/web/features/F9/knowledge/use-upload.ts",
-    "apps/web/features/F9/knowledge/upload-slot.tsx",
+    "apps/web/features/F9/knowledge/upload-panel.tsx",
     "apps/web/features/F9/knowledge/tree-ops-slot.tsx",
     "apps/web/features/F9/knowledge/use-tree-ops.ts",
     "apps/web/features/F9/knowledge/writing-page.tsx",
     "apps/web/features/F9/knowledge/writing-slot.tsx",
     "apps/web/features/V2/knowledge-upload/**",
+    "apps/web/features/V2/drop-zone.tsx",
     "apps/web/lib/upload-net.ts"
    ],
    "tests": [
@@ -81,6 +82,7 @@
   {
    "paths": [
     "apps/web/features/F10/invite/views.tsx",
+    "apps/web/features/F10/ws/admin-frame.tsx",
     "apps/web/app/(work)/settings/llm/screen.tsx",
     "apps/web/app/(work)/settings/close/close-screen.tsx"
    ],
