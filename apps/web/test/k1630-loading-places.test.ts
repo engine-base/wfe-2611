@@ -36,15 +36,13 @@ interface Place {
 const holderOf = (p: Place): Holder =>
   p.flow ? "flow" : p.detail ? "detail" : p.box ? "box" : p.panel ? "panel" : "page";
 
-/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。85 ファイル・103 か所 */
+/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。87 ファイル・108 か所 */
 const PLACES: Readonly<Record<string, Place>> = {
   "app/(ops)/ops/audit/screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading・K-2033）" },
   "app/(ops)/ops/llm/ops-llm-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "app/(ops)/ops/skills/catalog-screen.tsx": { n: 1, at: "頁の枠 PageBody の中（見出しの下・K-2032）" },
   "app/(work)/ai/skills/skills-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "app/(work)/company-model/screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading・K-2020）" },
-  "app/(work)/tasks/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
-  "app/(work)/tasks/tasks-page.tsx": { n: 1, at: "頁の枠 PageBody の中（見出しの下・形 list・K-2017）" },
   "app/(work)/records/[id]/record-detail-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "app/(work)/records/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
   "app/(work)/records/records-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
@@ -120,6 +118,10 @@ const PLACES: Readonly<Record<string, Place>> = {
   },
   "features/F4/repeat/repeat-page.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "features/F4/ticket-list/list-page.tsx": { n: 4, at: "一覧の本文（余白のある .k-list-body の中）" },
+  "features/F4/ticket-list/today-body.tsx": {
+    n: 4,
+    at: "「今日やること」の本文（一覧と同じ、余白のある .k-list-body の中・形 table・K-2037）",
+  },
   "features/F4/ticket-peek/peek-host.tsx": {
     n: 1,
     detail: 1,
@@ -368,7 +370,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 88, sites: 106 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 87, sites: 108 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {

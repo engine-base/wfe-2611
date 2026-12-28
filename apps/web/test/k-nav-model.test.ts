@@ -7,9 +7,9 @@ const ALL = Object.values(NAV.screens).map((s) => s.route);
 const keys = (xs: { key: string }[]) => xs.map((x) => x.key);
 
 describe("外枠の並べ方（K-25）", () => {
-  it("代表（R1）：主ナビはチケット・承認待ち・AI・ナレッジ・届いた依頼・タスク・台帳・会社モデル（取引先は持たない・answer=4961f0280e9a／v2 の 3 つは K-2017）。ワークスペースの管理は下、自分のメニューは右上", () => {
+  it("代表（R1）：主ナビはチケット・承認待ち・AI・ナレッジ・届いた依頼・台帳・会社モデル（取引先は持たない・answer=4961f0280e9a／「タスク」の行は無い・K-2037）。ワークスペースの管理は下、自分のメニューは右上", () => {
     const n = navFor("R1", { memberName: "高本", built: ALL, screen: "tickets" });
-    expect(keys(n.main)).toEqual(["tickets", "approvals", "ai", "knowledge", "requests", "tasks", "records", "model"]);
+    expect(keys(n.main)).toEqual(["tickets", "approvals", "ai", "knowledge", "requests", "records", "model"]);
     expect(keys(n.bottom)).toEqual(["company"]);
     expect(n.main.find((x) => x.key === "ai")!.label).toBe("高本のAI");
     expect(n.main.filter((x) => x.current).map((x) => x.key)).toEqual(["tickets"]);
@@ -49,9 +49,13 @@ describe("外枠の並べ方（K-25）", () => {
     expect(records("R3", "records").subs).toBeUndefined();
   });
   it("行き先の差し替え（下見だけ）：差し替えた画面はその道へ行き、押せる。ほかは道のまま", () => {
-    const n = navFor("R1", { memberName: "a", built: ["/tickets"], hrefs: { tasks: "/dev/mock/v2/v2-tasks" } });
-    const tasks = n.main.find((x) => x.key === "tasks")!;
-    expect([tasks.href, tasks.pending]).toEqual(["/dev/mock/v2/v2-tasks", false]);
+    const n = navFor("R1", {
+      memberName: "a",
+      built: ["/tickets"],
+      hrefs: { "company-model": "/dev/mock/v2/v2-company-model" },
+    });
+    const model = n.main.find((x) => x.key === "model")!;
+    expect([model.href, model.pending]).toEqual(["/dev/mock/v2/v2-company-model", false]);
     expect(n.main.find((x) => x.key === "tickets")!.href).toBe("/tickets");
   });
   it("まだ作っていない画面は「準備中」（押させない）。数は渡したものだけ出る", () => {

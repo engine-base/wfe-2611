@@ -169,8 +169,8 @@ test("SCR-ONBOARD-GOLIVE-001 SCR-ONBOARD-GOLIVE-002 SCR-ONBOARD-GOLIVE-005 SCR-O
     await expect(page).not.toHaveURL(/\/onboard\/golive/, { timeout: 15_000 });
   } else {
     await page.getByRole("link", { name: "今日の画面へ" }).click();
-    // 「今日」はタスクにまとめた（D-200.14・K-2017）：/today は /tasks?from=today へ送る。着いた先まで見る
-    await expectArrived(page, /\/tasks\?from=today$/, { timeout: 15_000 });
+    // 「今日」はチケットの「今日やること」にまとめた（D-202.1・K-2037）：/today は /tickets?view=today へ送る。着いた先まで見る
+    await expectArrived(page, /\/tickets\?view=today$/, { timeout: 15_000 });
   }
 });
 
