@@ -3,8 +3,13 @@
 //   StaleNote：読み上げに待ちを伝える 1 行（見える所には出さない）。薄くした箱の外に置く（箱は押せない間、読み上げからも外れる）
 
 /** 待つ間だけ付く属性。偽なら属性ごと出さない（"false" の字で残すと [data-stale] が当たる） */
-export const staleAttrs = (stale: boolean) =>
-  stale ? ({ "data-stale": "", "aria-busy": true, inert: true } as const) : ({} as Record<string, never>);
+export interface StaleAttrs {
+  "data-stale"?: "";
+  "aria-busy"?: true;
+  inert?: true;
+}
+export const staleAttrs = (stale: boolean): StaleAttrs =>
+  stale ? { "data-stale": "", "aria-busy": true, inert: true } : {};
 
 export function StaleNote({ on, label }: { on: boolean; label: string }) {
   return (

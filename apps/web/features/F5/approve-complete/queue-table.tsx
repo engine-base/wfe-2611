@@ -15,6 +15,7 @@ import * as F8 from "@/features/F8/handover/detail-slots";
 import { DUE_GROUPS, dueGroupOf, jstDay, type DueGroup } from "./due";
 import type { QueueRow } from "./queue";
 import { QueueCards } from "./queue-card";
+import { TicketCells } from "./ticket-cells";
 import { TicketLink } from "./ticket-link";
 
 const KIND_LABEL: Record<string, string> = { artifact: "AI の成果物" };
@@ -130,17 +131,9 @@ function Row({ row, acts }: { row: QueueRow; acts: RowActs }) {
       </td>
       <td>{kind ? <span className="k-ap-kind">{kind}</span> : null}</td>
       <td />
-      <td>
-        <TicketLink className="k-link k-ap-num" href={href} approvalId={row.id}>
-          {row.ticket_number}
-        </TicketLink>
-      </td>
-      <td className="k-ap-title">
-        <TicketLink href={href} approvalId={row.id}>
-          {row.title}
-        </TicketLink>
+      <TicketCells href={href} approvalId={row.id} number={row.ticket_number} title={row.title}>
         {row.note ? <span className="k-ap-sub">{row.note}</span> : null}
-      </td>
+      </TicketCells>
       <td>
         <span className="k-ap-from">
           <span className="k-ap-avatar" aria-hidden="true">

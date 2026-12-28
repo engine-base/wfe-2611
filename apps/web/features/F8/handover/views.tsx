@@ -7,6 +7,7 @@
 //   画面に出る文は全部「仮」（代表に聞くこと 20 の勧めのとおり）。エラーの番号（E-HND-…）は契約を書くときに一覧にする
 //   値と動きは任意の props で受ける（onOpen・onPick・onSubmit・onClose・busy・notice など）。渡されなければ今のモックと同じ描き方
 //   （ボタンは押しても何もしない・欄は読むだけ）。本物の画面の葉はこのファイルを触らず、props を渡して口とつなぐ
+import { TicketCells } from "@/features/F5/approve-complete/ticket-cells";
 import { TicketLink } from "@/features/F5/approve-complete/ticket-link";
 import { Check, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
@@ -771,22 +772,14 @@ export function HandoverRow({ row, onAct, busy = false, href = "#ticket", acts, 
         <span className="k-ap-kind">渡された</span>
       </td>
       <td />
-      <td>
-        <TicketLink className="k-link k-ap-num" href={href} approvalId={row.id}>
-          {row.number}
-        </TicketLink>
-      </td>
-      <td className="k-ap-title">
-        <TicketLink href={href} approvalId={row.id}>
-          {row.title}
-        </TicketLink>
+      <TicketCells href={href} approvalId={row.id} number={row.number} title={row.title}>
         <span className="k-ap-sub">{row.sub}</span>
         {error ? (
           <span className="k-err" role="alert">
             {error}
           </span>
         ) : null}
-      </td>
+      </TicketCells>
       <td>
         <span className="k-ap-from">
           <span className="k-ap-avatar" aria-hidden="true">
