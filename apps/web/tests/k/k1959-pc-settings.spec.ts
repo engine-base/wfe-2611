@@ -33,7 +33,7 @@ async function usageApi(page: Page, at: number | null, onPatch?: (b: Patch) => v
   });
   return m;
 }
-const withAlways = (d: Dev, always_use: boolean): Dev => ({ ...d, always_use }) as Dev;
+const withAlways = (d: Dev, always_use: boolean): Dev => ({ ...d, always_use });
 const limits = (page: Page) => page.locator(`${BODY} .k-pc-card`, { hasText: "超えそうなとき" });
 const sw = (page: Page) => limits(page).getByRole("switch");
 const rate = (page: Page) => limits(page).getByRole("combobox", { name: "知らせる割合" });
@@ -53,7 +53,7 @@ test("K1959-UI-001 知らせる割合：80% で入った形。切ると null を
   await expect(rate(page)).toHaveCount(0);
   await sw(page).click();
   await expect(sw(page)).toHaveAttribute("aria-checked", "true");
-  expect(m.patches).toEqual([{ notify_at_percent: null }, { notify_at_percent: 80 }]);
+  await expect.poll(() => m.patches).toEqual([{ notify_at_percent: null }, { notify_at_percent: 80 }]);
 });
 
 test("K1959-UI-002 割合を 90% に変える：1 回だけ送り、行の字が「90% を超えたら知らせる」。並びに無い 85% の人でも今の値が出る", async ({
@@ -66,7 +66,7 @@ test("K1959-UI-002 割合を 90% に変える：1 回だけ送り、行の字が
   await rate(page).click();
   await page.getByRole("option", { name: "90%" }).click();
   await expect(limits(page)).toContainText("90% を超えたら知らせる");
-  expect(m.patches).toEqual([{ notify_at_percent: 90 }]);
+  await expect.poll(() => m.patches).toEqual([{ notify_at_percent: 90 }]);
 });
 
 test("K1959-UI-003 書けなかった（503・E-PAGE-003）：今の値のまま、正本の文を行の下に出す。もう一度押せる", async ({
@@ -105,7 +105,7 @@ test("K1959-UI-004 いつも使う PC を選ぶ：2 台で札は 1 つ。「…�
   await more(page, MINI).click();
   await page.getByRole("menuitem", { name: "いつも使う PC から外す" }).click();
   await expect(pillOf(page, MINI)).toHaveCount(0);
-  expect(m.patches).toEqual([{ primary_device_id: D2 }, { primary_device_id: null }]);
+  await expect.poll(() => m.patches).toEqual([{ primary_device_id: D2 }, { primary_device_id: null }]);
   expect(D1).not.toBe(D2);
 });
 

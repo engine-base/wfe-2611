@@ -23,9 +23,9 @@ test("K1966-UI-001 「時刻を決める」→ 今の期限の日のまま小窓
   await reasonBox(page).fill("夕方までに");
   await go(page).click();
   await expect(timeBtn(page, "18:00")).toBeVisible();
-  expect(d.patches.map((p) => p.body)).toEqual([
-    { due_on: AHEAD, due_reason: "夕方までに", expected_due_on: AHEAD, due_time: "18:00" },
-  ]);
+  await expect
+    .poll(() => d.patches.map((p) => p.body))
+    .toEqual([{ due_on: AHEAD, due_reason: "夕方までに", expected_due_on: AHEAD, due_time: "18:00" }]);
 });
 
 test("K1966-UI-002 時刻のある期限：時刻を空にして送ると due_time は null。期限をなくすときは due_time を送らない", async ({
@@ -40,12 +40,12 @@ test("K1966-UI-002 時刻のある期限：時刻を空にして送ると due_ti
   await reasonBox(page).fill("終日でよい");
   await go(page).click();
   await expect.poll(() => d.patches.length).toBe(1);
-  expect(d.patches[0]!.body["due_time"]).toBeNull();
+  await expect.poll(() => d.patches[0]?.body["due_time"]).toBeNull();
   await timeBtn(page, "時刻を決める").click();
   await reasonBox(page).fill("いらない");
   await popup(page).getByRole("button", { name: "期限をなくす", exact: true }).click();
   await expect.poll(() => d.patches.length).toBe(2);
-  expect(d.patches[1]!.body).toEqual({ due_on: null, due_reason: "いらない", expected_due_on: AHEAD });
+  await expect.poll(() => d.patches[1]?.body).toEqual({ due_on: null, due_reason: "いらない", expected_due_on: AHEAD });
 });
 
 test("K1966-UI-003 見るだけの人は字「18:00」だけで押せない・期限が無ければ時刻の入口は無い", async ({ page }) => {

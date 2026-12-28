@@ -2,13 +2,14 @@
 //   押すと会話が開き、書く欄に頼む文が入る。送るのは本人なので、押しただけでは言う口を呼ばない。
 //   口は網の手前で差し替える（ticket-talk-mock・create-talk-mock・test-spec-mock・decisions-mock）。固定の待ちは使わない。
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { expectArrived } from "../_lib/arrive";
 import { openTicket } from "../features/F5/approve-complete.harness";
 import { openCreate } from "./create-mock";
 import { chatBox, chatSide, mockCreateTalk } from "./create-talk-mock";
-import { MSG_ID, SUZUKI, TICKET, addBtn, addDialog, decisionsApi, openDetail, textBox, who } from "./decisions-mock";
+import { MSG_ID, TICKET, addBtn, addDialog, decisionsApi, openDetail, textBox } from "./decisions-mock";
 import { cloneMe } from "./room-mock";
 import { aiBtn, mockTestSpecs, openBtn } from "./test-spec-mock";
-import { meta, post as postItem } from "./thread-mock";
+import { SUZU_W, meta, post as postItem } from "./thread-mock";
 import { EMPTY_SESSION, aiRegion, aiTab, mockTicketTalk, panel, panelBox } from "./ticket-talk-mock";
 
 const SPECS_ASK =
@@ -62,7 +63,7 @@ test("K1969-UI-003 作る画面の「AI の案を出す」：AI と話して作�
   const t = await mockCreateTalk(page);
   await openCreate(page);
   await aiBtn(page).click();
-  await expect(page).toHaveURL(/[?&]how=ai/);
+  await expectArrived(page, /[?&]how=ai/);
   await expect(chatSide(page)).toBeVisible();
   await expect(chatBox(page)).toHaveValue(SPECS_ASK);
   await expect(chatBox(page)).toBeFocused();
@@ -96,7 +97,7 @@ test("K1969-UI-005 書き込みを決定にする小窓で「本文と食い違�
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
-        data: [postItem(who(SUZUKI), "2026-11-01 10:20", SUZU_BODY, { id: MSG_ID })],
+        data: [postItem(SUZU_W, "2026-11-01 10:20", SUZU_BODY, { id: MSG_ID })],
         meta: meta({ post_count: 1 }),
       }),
     }),

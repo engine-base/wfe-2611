@@ -164,7 +164,7 @@ describe("K-1959 PC と使った量の設定", () => {
 
   it("K1959-API-005 入口：ログインなしは 401。閲覧のみの人も自分の設定は変えられ、ほかの人の設定は変わらない", async () => {
     expect((await set({}, { notify_at_percent: 50 })).status).toBe(401);
-    const v = await newPerson({ role: "viewer" });
+    const v = await newPerson({ ticketAbility: "view" });
     const p = await newPerson();
     await setOk(v, { notify_at_percent: 50 });
     expect(await notifyAt(v)).toBe(50);

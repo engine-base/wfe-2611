@@ -84,6 +84,8 @@ interface Dev {
   health_at: string | null;
   browser?: Browser3;
   revoke_reason: null;
+  /** いつも使う PC（K-1959） */
+  always_use?: boolean;
 }
 /** モックの行と同じ補足の字になる値（11/02 につないだ ・ Kaname の常駐アプリ v0.9.4） */
 const dev = (id: string, label: string, o: Partial<Dev> = {}): Dev => ({
@@ -727,7 +729,11 @@ for (const [id, c] of Object.entries(DRIVE)) {
         w,
         async (page) => {
           if (id === "pc-browser-timeout") await page.clock.install();
-          const m = await mockApi(page, c.devices);
+          // 下絵の 1 行目は「いつも使う」の札つき（口は always_use で返す・K-1959）
+          const m = await mockApi(
+            page,
+            c.devices.map((d, i) => ({ ...d, always_use: i === 0 })),
+          );
           m.answer = c.answer ?? null;
           await open(page, w);
           if (c.act) await c.act(page);

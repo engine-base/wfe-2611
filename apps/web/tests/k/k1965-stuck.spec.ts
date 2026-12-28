@@ -2,6 +2,7 @@
 //   行 ID（K1965-…）は 11_tickets/K-1965.md の表に 1 対 1。詳細は k395-progress-kit、一覧は f7-list-mock の差し替え。
 //   テストはチケットを切る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page } from "@playwright/test";
+import { expectDisabled } from "../_lib/hydrated";
 import { mockMine } from "./f7-list-mock";
 import { item, open, rowsOf, table } from "./list-mock";
 import { openDetail, progressApi } from "./k395-progress-kit";
@@ -20,17 +21,17 @@ test("K1965-UI-001 詳細：上げるボタン → 理由を書くまで「上�
   const p = await progressApi(page, { stage: "doing", stuck: null });
   await openDetail(page);
   await up(page).click();
-  await expect(go(page)).toBeDisabled();
+  await expectDisabled(go(page));
   await why(page).fill(" 先方の返事が来ない ");
   await go(page).click();
   await expect(dialog(page)).toHaveCount(0);
   await expect(mark(page)).toHaveText("詰まっています");
   await expect(page.locator(".k-detail-bands")).toContainText("先方の返事が来ない");
-  expect(p.patches).toEqual([{ stuck_reason: "先方の返事が来ない" }]);
+  await expect.poll(() => p.patches).toEqual([{ stuck_reason: "先方の返事が来ない" }]);
   await page.locator(".k-detail-bands").getByRole("button", { name: "外す", exact: true }).click();
   await expect(up(page)).toBeVisible();
   await expect(mark(page)).toHaveCount(0);
-  expect(p.patches[1]).toEqual({ stuck_reason: null });
+  await expect.poll(() => p.patches[1]).toEqual({ stuck_reason: null });
 });
 
 test("K1965-UI-002 失敗：口が 503 なら小窓は開いたままで書いた字が残り、もう一度押すと通る", async ({ page }) => {

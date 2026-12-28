@@ -1,4 +1,4 @@
-/* 入り切り（共通の部品 Switch・K-1518）。値は全部 --k-*（本番の k-pc-switch・k-f7-saved-switch-btn と同じトークン --k-c-pc-switch-*）。玉が右＝入 */
+/* 入り切り（共通の部品 Switch・K-1518）。値は全部 --k-*（k-f7-saved-switch-btn と同じトークン --k-c-pc-switch-*）。玉が右＝入 */
 .k-switch {
   display: inline-flex;
   align-items: center;

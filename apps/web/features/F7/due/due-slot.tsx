@@ -126,7 +126,7 @@ function DueChanger(p: ChangerProps) {
         onChange={pick}
       />
       {due !== null && p.time !== undefined ? (
-        <Button variant="text" size="sm" aria-haspopup="dialog" onClick={() => c.openAt(due)}>
+        <Button variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => c.openAt(due)}>
           {p.time ?? "時刻を決める"}
         </Button>
       ) : null}

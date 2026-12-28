@@ -46,7 +46,7 @@ SCREEN_WORDS: list[tuple[str, str, str, str]] = [
     ("期限を変える小窓", 'name: "期限を変える", exact: true', 'aria-label="期限を変える"', "apps/web/features/F7/due/due-popover.tsx"),
     ("期限を変える理由", 'name: "理由"', 'label="理由"', "apps/web/features/F7/due/due-popover.tsx"),
     ("期限を変えるボタン", "/^\\d{2}\\/\\d{2} にする$/", "{`${mmdd(picked)} にする`}", "apps/web/features/F7/due/due-popover.tsx"),
-    ("期限を変えた知らせ", "`期限を ${due.shown} に変えました`", "`期限を ${label(due_on)} に変えました`", "apps/web/features/F7/due/use-due-change.ts"),
+    ("期限を変えた知らせ", "`期限を ${due.shown} に変えました`", "`期限を ${[label(due_on), time].filter(Boolean).join(\" \")} に変えました`", "apps/web/features/F7/due/use-due-change.ts"),
     ("期限の画面の字 MM/DD", "`${ymd.slice(5, 7)}/${ymd.slice(8, 10)}`", "`${day.slice(5, 7)}/${day.slice(8, 10)}`", "apps/web/features/F7/due/due-dates.ts"),
     ("詳細の「…」", 'name: "ほかの操作"', '<MenuTrigger label="ほかの操作"', "apps/web/features/F4/detail-more/views.tsx"),
     ("「…」の「消す」", 'name: "消す", exact: true', '{ key: "delete", label: "消す"', "apps/web/features/F4/detail-more/views.tsx"),

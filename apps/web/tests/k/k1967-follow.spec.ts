@@ -87,8 +87,8 @@ test("K1967-UI-001 続く物が在る：番号・題名・前と後の日付が�
   await expect(
     page.getByText("期限を 11/09 に変えました。あとに続く 1 件も動かしました", { exact: true }),
   ).toBeVisible();
-  expect(sent.patches).toHaveLength(1);
-  expect(sent.patches[0]).toMatchObject({ due_on: "2026-11-09", move_followers: true });
+  await expect.poll(() => sent.patches.length).toBe(1);
+  await expect.poll(() => sent.patches[0]).toMatchObject({ due_on: "2026-11-09", move_followers: true });
 });
 
 test("K1967-UI-002 チェックを外す → move_followers を送らない。土日を飛ばすのを外すと、続く物の日付も 3 日に変わる", async ({
@@ -141,7 +141,7 @@ test("K1967-UI-005 詳細のつながり：「先にやる」を選んで足す�
   await candidate(d, EG97.number).click();
   await d.getByRole("button", { name: "つなぐ", exact: true }).click();
   await expect.poll(() => l.adds.length).toBe(1);
-  expect(l.adds[0]!.body).toEqual({ other_ticket_id: EG97.id, kind: "follows" });
+  await expect.poll(() => l.adds[0]?.body).toEqual({ other_ticket_id: EG97.id, kind: "follows" });
   await expect(card(page)).toContainText("先にやる");
 });
 

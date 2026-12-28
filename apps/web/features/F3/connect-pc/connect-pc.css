@@ -246,10 +246,6 @@
   background: var(--k-side-bg);
   color: var(--k-on-surface-variant);
 }
-/* 値の無い札（いつも使う）：正本の使えない状態の薄さ */
-.k-pc-pill-off {
-  opacity: var(--k-c-button-disabled-opacity);
-}
 .k-pc-detail {
   font-size: var(--k-c-pc-detail-text);
   font-weight: var(--k-c-pc-detail-fw);

@@ -3,6 +3,7 @@
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page } from "@playwright/test";
 import { signupViaApi } from "../_lib/api";
+import { expectDisabled } from "../_lib/hydrated";
 import { WS_NAME, openAt } from "./f10-kit";
 import { err, mockOps, settings } from "./f10-ops-kit";
 
@@ -28,8 +29,8 @@ test("K1957-UI-001 正常：3 つの行に今の日数（2 日・7 日・3 日�
   await expect(box(page, "返事が無くて詰まり")).toContainText("3 日");
   await choose(page, "期限間近", "5 日");
   await expect(box(page, "期限間近")).toContainText("5 日");
-  expect(m.of("signals").map((c) => c.body)).toEqual([{ due_soon_days: 5 }]);
-  expect(m.count("settings")).toBe(1);
+  await expect.poll(() => m.of("signals").map((c) => c.body)).toEqual([{ due_soon_days: 5 }]);
+  await expect.poll(() => m.count("settings")).toBe(1);
 });
 
 test("K1957-UI-002 失敗：503 なら区画の赤い箱に正本の文・日数は前のまま・もう一度選べる", async ({ page }) => {
@@ -41,7 +42,7 @@ test("K1957-UI-002 失敗：503 なら区画の赤い箱に正本の文・日数
   await expect(box(page, "保留が続いて詰まり")).toContainText("7 日");
   await choose(page, "保留が続いて詰まり", "14 日");
   await expect(box(page, "保留が続いて詰まり")).toContainText("14 日");
-  expect(m.count("signals")).toBe(2);
+  await expect.poll(() => m.count("signals")).toBe(2);
 });
 
 test("K1957-UI-003 利用者の状態と境目：管理者でない人（access.admin が偽）は選べない。並びに無い 21 日の会社でも今の値が出る。幅 375 で横にはみ出さない", async ({
@@ -55,7 +56,7 @@ test("K1957-UI-003 利用者の状態と境目：管理者でない人（access.
   });
   await openAt(page, owner.token, PATH, 375);
   await expect(box(page, "期限間近")).toContainText("21 日");
-  await expect(box(page, "期限間近")).toBeDisabled();
+  await expectDisabled(box(page, "期限間近"));
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(0);
 });

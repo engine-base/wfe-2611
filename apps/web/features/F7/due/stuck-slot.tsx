@@ -80,7 +80,7 @@ export function StuckSlot({ ticket }: { ticket: SlotTicket }): ReactNode {
       <div className="k-f7-due-stuckup">
         <StuckMark reason={stuckText(stuck)} />
         {stuck.by === "hand" && v.canActual ? (
-          <Button variant="text" size="sm" disabled={busy} onClick={() => void send({ stuck_reason: null })}>
+          <Button variant="ghost" size="sm" disabled={busy} onClick={() => void send({ stuck_reason: null })}>
             外す
           </Button>
         ) : null}

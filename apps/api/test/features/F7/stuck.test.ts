@@ -63,9 +63,9 @@ const heldFor = async (n: number) => {
 const handed = async (n: number, state = "waiting") => {
   const t = await ticket();
   await f.admin.query(
-    `insert into ticket_handovers (tenant_id, ticket_id, kind, from_member_id, to_member_id, reason, state, created_by, created_at)
-     values ($1, $2, 'pass', $3, $4, 'お願いします', $5, $3, now() - make_interval(days => $6))`,
-    [T.tenantId, t.id, boss.id, writer.id, state, n],
+    `insert into ticket_handovers (tenant_id, ticket_id, kind, from_member_id, to_member_id, reason, state, created_by, created_at, decided_at)
+     values ($1, $2, 'pass', $3, $4, 'お願いします', $5, $3, now() - make_interval(days => $6), $7)`,
+    [T.tenantId, t.id, boss.id, writer.id, state, n, state === "waiting" ? null : new Date()],
   );
   return t;
 };
