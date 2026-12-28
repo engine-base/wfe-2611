@@ -200,7 +200,7 @@ describe("K-1535 道具の一覧と形", () => {
     const tools = await listed(w.me);
     const schema = (n: string) => tools.find((t) => t.name === n)!.inputSchema;
     const want: Record<string, { props: string[]; required: string[] }> = {
-      list_conversations: { props: ["cursor", "limit"], required: [] },
+      list_conversations: { props: ["cursor", "kinds", "limit"], required: [] }, // kinds は K-2031 が足した,
       get_conversation: { props: ["id"], required: ["id"] },
       list_conversation_messages: { props: ["cursor", "id", "limit"], required: ["id"] },
       update_conversation: { props: ["id", "incognito", "starred", "title"], required: ["id"] },

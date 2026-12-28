@@ -4,8 +4,10 @@
 //   （scripts/ci/row_rules.mjs の ROW_EXEMPT）。持ち主の確かめは DB の関数（app.app_devices・app.app_device_put・app.app_device_ask）が持つ。
 //   list：最後に見えた時の新しい順。put：同じ install_id の行が在れば直し、無ければ足す（上限を超える分は古い端末から消す・1 つの取引）。
 //   ask：許可待ちの端末だけ（ほかは 409）。無い・消した・失効した・ほかの人の端末は同じ 404（在るかを漏らさない）。
+//   止められた人・抜けた人は 403（app.me_usable。同じ取引の中で先に見る）。
 //   保存だけ（プッシュを送る側・スマホのアプリの殻はまだ無い）。DB の失敗は 503・E-PAGE-003（ログは口の名前と例外の名前だけ）
 import type pg from "pg";
+import { withTenant } from "@kaname/db/context";
 import { isUuid } from "@kaname/contracts";
 import { kanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
@@ -26,6 +28,7 @@ export interface AppSetupDeps {
 }
 
 const notFound: HookReply = { status: 404, body: { error: "not_found", code: "NOT_FOUND" } };
+const forbidden: HookReply = { status: 403, body: { error: "forbidden", code: "FORBIDDEN" } };
 const notPending: HookReply = {
   status: 409,
   body: { error: "conflict", code: "CONFLICT", message: "この端末は、通知の許可を待っていません" },
@@ -76,15 +79,26 @@ export function readPut(input: Record<string, unknown>): { ok: true; v: PutInput
   return { ok: true, v: { platform, label, version, permission, asked: asked === true } };
 }
 
+/** 止められた人・抜けた人（app.me_usable が偽） */
+const BLOCKED = Symbol("blocked");
+
 export function appSetupFeature(d: AppSetupDeps) {
+  /** 今の人が使える状態かを見てから、同じ取引の中で端末の関数を 1 つ呼ぶ（sql は値の列を v で返す） */
+  const callFn = (a: HookArgs, sql: string, args: unknown[]): Promise<unknown> =>
+    withTenant(d.appPool, a.ctx, async (cl) => {
+      const ok = (await cl.query<{ ok: boolean }>("select app.me_usable() as ok")).rows[0]?.ok === true;
+      if (!ok) return BLOCKED;
+      return (await cl.query<{ v: unknown }>(sql, args)).rows[0]?.v ?? null;
+    });
+
   const list = async (a: HookArgs): Promise<HookReply> => {
     let rows: unknown;
     try {
-      const r = await d.appPool.query<{ v: unknown }>("select app.app_devices($1) as v", [a.ctx.userId]);
-      rows = r.rows[0]?.v ?? [];
+      rows = await callFn(a, "select app.app_devices($1) as v", [a.ctx.userId]);
     } catch (e) {
       return down("listMyAppDevices", e);
     }
+    if (rows === BLOCKED) return forbidden;
     const data: AppDevice[] = (Array.isArray(rows) ? rows : [])
       .map(toAppDevice)
       .filter((x): x is AppDevice => x !== null);
@@ -98,24 +112,21 @@ export function appSetupFeature(d: AppSetupDeps) {
     if (!p.ok) return p.reply;
     let row: unknown;
     try {
-      const r = await d.appPool.query<{ v: unknown }>(
-        "select app.app_device_put($1, $2, $3, $4, $5, $6, $7, $8, $9) as v",
-        [
-          a.ctx.userId,
-          a.ctx.tenantId,
-          install,
-          p.v.platform,
-          p.v.label,
-          p.v.version,
-          p.v.permission,
-          p.v.asked,
-          DEVICE_MAX,
-        ],
-      );
-      row = r.rows[0]?.v ?? null;
+      row = await callFn(a, "select app.app_device_put($1, $2, $3, $4, $5, $6, $7, $8, $9) as v", [
+        a.ctx.userId,
+        a.ctx.tenantId,
+        install,
+        p.v.platform,
+        p.v.label,
+        p.v.version,
+        p.v.permission,
+        p.v.asked,
+        DEVICE_MAX,
+      ]);
     } catch (e) {
       return down("putMyAppDevice", e);
     }
+    if (row === BLOCKED) return forbidden;
     const data = toAppDevice(row);
     if (!data) return down("putMyAppDevice", new Error("unknown"));
     return { status: 200, body: { data } };
@@ -124,16 +135,14 @@ export function appSetupFeature(d: AppSetupDeps) {
   const ask = async (a: HookArgs): Promise<HookReply> => {
     const id = (a.id ?? "").toLowerCase();
     if (!isUuid(id)) return invalid("id", "uuid");
-    let v: Record<string, unknown> | null;
+    let got: unknown;
     try {
-      const r = await d.appPool.query<{ v: Record<string, unknown> | null }>(
-        "select app.app_device_ask($1, $2, $3) as v",
-        [a.ctx.userId, id, ASK_GAP_SEC],
-      );
-      v = r.rows[0]?.v ?? null;
+      got = await callFn(a, "select app.app_device_ask($1, $2, $3) as v", [a.ctx.userId, id, ASK_GAP_SEC]);
     } catch (e) {
       return down("askMyAppDevicePermission", e);
     }
+    if (got === BLOCKED) return forbidden;
+    const v = got as Record<string, unknown> | null;
     if (v?.["result"] === "not_found") return notFound;
     if (v?.["result"] === "not_pending") return notPending;
     const askedAt = askedAtOf(v?.["asked_at"]);

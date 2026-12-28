@@ -3,6 +3,8 @@
 //   口そのものの決まり（役・行の守り・値）は apps/api/test/features/F3/app-devices.test.ts・F5/k2031-thread-list.test.ts・F10/k2031-notify-push.test.ts が見る。
 //   道具のファイルは試験の中で読む（まだ無いファイルを準備で読んで準備ごと落とさない）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。行 ID は 11_tickets/K-2031.md の表と 1 対 1
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 interface ApiArgs {
@@ -48,8 +50,9 @@ function record(reply: ApiReply) {
   };
   return { api, calls };
 }
+const TOOLS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "src", "mcp", "tools");
 async function toolsOf(file: string): Promise<readonly Tool[]> {
-  const mod = (await import(`../../src/mcp/tools/${file}.js`)) as { tools: readonly Tool[] };
+  const mod = (await import(join(TOOLS_DIR, `${file}.ts`))) as { tools: readonly Tool[] };
   return mod.tools;
 }
 async function tool(file: string, name: string): Promise<Tool> {
