@@ -38,7 +38,7 @@ export function splitBy(total: number, weights: readonly number[], step: number)
   const base = exact.map(Math.floor);
   const rest = units - base.reduce((a, b) => a + b, 0);
   const order = exact.map((x, i) => ({ i, f: x - Math.floor(x) })).sort((a, b) => b.f - a.f || a.i - b.i);
-  const up = new Set(order.slice(0, rest).map((o) => o.i));
+  const up = new Set(order.filter((_, n) => n < rest).map((o) => o.i));
   return base.map((b, i) => tidy((b + (up.has(i) ? 1 : 0)) * step, step));
 }
 /** 2 進の端数（0.30000000000000004）を落とす */

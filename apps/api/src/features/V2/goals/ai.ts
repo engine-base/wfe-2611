@@ -3,6 +3,7 @@
 //   材料は仕事ごとの囲みの中のデータとして渡す（置き字 <<仕事の番号>> は DB が仕事の id に替える）。数は AI に作らせず、サーバーが合計を合わせる
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
 import { isUuid } from "../../F3/embedding/shape.js";
+import { todayJst } from "../../F4/create-ticket/input.js";
 import { isObj } from "../../F7/task-day/input.js";
 import { gone, inTenant } from "../../F7/task-day/reply.js";
 import { invalidField, kindOf, unavailable } from "../../F9/settings/fn-reply.js";
@@ -57,8 +58,6 @@ export function goalPrompt(kind: string, today: string, lines: readonly string[]
   ].join("\n");
 }
 
-const jst = (now: number): string => new Date(now + 9 * 3_600_000).toISOString().slice(0, 10);
-
 /** 頼む物の材料。目標を指す種類は、その目標とその下（付け替え先に、見えるほかの目標も） */
 async function material(ask: Ask, kind: string, goalId: string | null): Promise<string[] | Row> {
   const rows = await goalRows(ask);
@@ -91,7 +90,7 @@ export function createRequestGoalNote(d: GoalDeps): Before {
       const v = await ask("select app.goal_ai_enqueue($1, $2, $3) as v", [
         kind,
         goalId ?? "all",
-        goalPrompt(kind, jst((d.now ?? Date.now)()), m),
+        goalPrompt(kind, todayJst(new Date((d.now ?? Date.now)())), m),
       ]);
       return v["ok"] === true
         ? { status: 201, body: { data: { job_id: v["job_id"], kind, state: "pending" } } }

@@ -9,8 +9,15 @@ import type { Row } from "./reply.js";
 /** 契約 05_flow/screen_api.d/K-2053.py の VALUE_RANGES と同じ大きさ */
 export const ROWS_MAX = 500;
 export const VALUE_MAX = 1e15;
-const KEY = /^(scope|member|ai):[0-9a-f-]{36}$/;
+const HOLDERS: readonly unknown[] = ["scope", "member", "ai"];
 const TO: readonly unknown[] = ["retarget", "self", "stop"];
+
+/** 配る相手の印「種類:id」（id は正式な uuid） */
+function isKey(v: unknown): v is string {
+  if (typeof v !== "string") return false;
+  const [kind, id, ...more] = v.split(":");
+  return HOLDERS.includes(kind) && isUuid(id) && more.length === 0;
+}
 
 /** 渡した時だけ見る日。在る日か null（消す）でなければ断る */
 const badDate = (v: unknown): boolean => v !== undefined && v !== null && dateOf(v) === null;
@@ -33,7 +40,7 @@ export function allocRowsOf(v: unknown): Row[] | null {
   const rows = v.map((r) => {
     if (!isObj(r) || Object.keys(r).some((k) => k !== "key" && k !== "value")) return null;
     const { key, value } = r;
-    if (typeof key !== "string" || !KEY.test(key)) return null;
+    if (!isKey(key)) return null;
     if (value !== null && !(typeof value === "number" && value >= 0 && value <= VALUE_MAX)) return null;
     return { key, value };
   });
