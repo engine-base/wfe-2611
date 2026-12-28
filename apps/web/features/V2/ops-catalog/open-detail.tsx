@@ -9,6 +9,7 @@ import { ItemDetail, type ItemView } from "./item-detail";
 import type { OpsCatalogViewProps } from "./views";
 
 interface Opened {
+  id: string;
   view: ItemView;
   close: (() => void) | undefined;
 }
@@ -22,6 +23,7 @@ function openedOf(p: OpsCatalogViewProps): Opened | null {
   const ability = p.openAbility ? p.abilities.find((a) => a.id === p.openAbility) : undefined;
   if (ability) {
     return {
+      id: ability.id,
       view: abilityView(ability, {
         plans: p.plans,
         tags: p.tags,
@@ -46,6 +48,7 @@ function openedOf(p: OpsCatalogViewProps): Opened | null {
   const hook = p.openHook ? p.hooks.find((h) => h.id === p.openHook) : undefined;
   if (hook) {
     return {
+      id: hook.id,
       view: hookView(hook, {
         skills: p.abilities.map((a) => a.name),
         places: p.hookPlaces.map((x) => x.name),
@@ -60,6 +63,7 @@ function openedOf(p: OpsCatalogViewProps): Opened | null {
   const template = p.openTemplate ? p.templates.find((t) => t.id === p.openTemplate) : undefined;
   if (template) {
     return {
+      id: template.id,
       view: templateView(template, {
         plans: p.plans,
         used: usedBy(template.id, p.abilities),
@@ -84,5 +88,13 @@ export const detailOnPage = (p: OpsCatalogViewProps): boolean => p.place === "pa
 export function CatalogDetail({ p }: { p: OpsCatalogViewProps }) {
   const opened = openedOf(p);
   if (!opened) return null;
-  return <ItemDetail view={opened.view} place={p.place ?? "side"} onPlace={p.onPlace} onClose={opened.close} />;
+  return (
+    <ItemDetail
+      view={opened.view}
+      place={p.place ?? "side"}
+      pageHref={p.itemHref(opened.id)}
+      onPlace={p.onPlace}
+      onClose={opened.close}
+    />
+  );
 }

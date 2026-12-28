@@ -27,6 +27,7 @@ import { useTemplateRows } from "./use-template-rows";
 
 const TITLE = "配るもの";
 const HOME = "/ops/skills";
+const itemHref = (id: string): string => `${HOME}?item=${id}`;
 const STEP_UP_REASON = "配るものは全部のワークスペースに効くため、本人確認をします";
 
 export function OpsCatalogScreen() {
@@ -67,7 +68,7 @@ function useOpened(ids: readonly string[]) {
   const [place, setPlace] = useState<DetailPlace>("side");
   const [shown, setShown] = useState<string | null>(null);
   const page = inPath !== null && ids.includes(inPath);
-  const go = (id: string | null): void => router.push((id ? `${HOME}?item=${id}` : HOME) as Route, { scroll: false });
+  const go = (id: string | null): void => router.push((id ? itemHref(id) : HOME) as Route, { scroll: false });
   const open = page ? inPath : picked;
   return {
     id: open,
@@ -171,6 +172,7 @@ function Editor({ cat }: { cat: OpsCatalog }) {
         plans={view.plans}
         hookPlaces={view.hookPlaces}
         plansHref="/ops/plans"
+        itemHref={itemHref}
         {...tags.props}
         {...skills.props}
         {...hooks.props}

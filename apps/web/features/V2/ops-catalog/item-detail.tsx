@@ -13,7 +13,6 @@ import { NotionDetailPage, NotionTicket } from "@/features/F4/doc/notion/notion-
 import type { CommitResult, NotionSlots } from "@/features/F4/doc/notion/notion-parts";
 import { TicketPeek } from "@/features/F4/ticket-peek/ticket-peek";
 import type { TagData } from "@/features/V2/detail";
-import { mockHref } from "@/features/V2/soon";
 
 /** 開き方：side＝右の窓／center＝中央の窓／page＝頁（本体のチケットの詳細の 3 段と同じ） */
 export type DetailPlace = "side" | "center" | "page";
@@ -52,6 +51,8 @@ export interface ItemDetailProps {
   place: DetailPlace;
   onPlace?: ((place: DetailPlace) => void) | undefined;
   onClose?: (() => void) | undefined;
+  /** 「頁に移動する」の行き先（その 1 件を頁で開く道） */
+  pageHref: string;
 }
 
 /** 題名を確かめて渡す（空の名前は受けない・欄は開いたまま下に文） */
@@ -123,7 +124,7 @@ function ItemPage({ view, onClose }: { view: ItemView; onClose: (() => void) | u
 }
 
 /** 1 件の中身：開き方ごとに、本体のチケットの詳細と同じ器に載せる */
-export function ItemDetail({ view, place, onPlace, onClose }: ItemDetailProps) {
+export function ItemDetail({ view, place, pageHref, onPlace, onClose }: ItemDetailProps) {
   if (place === "page") return <ItemPage view={view} onClose={onClose} />;
   return (
     <TicketPeek
@@ -134,7 +135,7 @@ export function ItemDetail({ view, place, onPlace, onClose }: ItemDetailProps) {
       }}
       label={`${view.kind} ${view.title}`}
       onExpand={() => onPlace?.("center")}
-      pageHref={mockHref("ops-catalog")}
+      pageHref={pageHref}
       pageLabel={`この${view.kind}の頁に移動する`}
       onPage={() => onPlace?.("page")}
     >

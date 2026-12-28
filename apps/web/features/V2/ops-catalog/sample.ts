@@ -367,6 +367,7 @@ export const OPS_CATALOG: OpsCatalogViewProps = {
   tags: TAGS,
   plans: PLANS,
   plansHref: mockHref("ops-plans"),
+  itemHref: () => mockHref("ops-catalog"),
   uploadSample: "estimate-followup.zip",
 };
 

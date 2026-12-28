@@ -177,6 +177,8 @@ export interface OpsCatalogViewProps extends CatalogDialogProps, TagManageProps 
   plans: readonly PlanDef[];
   /** 「プラン」の画面の道（下絵 v2-ops-plans） */
   plansHref: string;
+  /** 1 件を頁で開く道 */
+  itemHref: (id: string) => string;
   /** 版を出す確かめの小窓（開いているときだけ中身を持つ） */
   release?: ReleaseDraft | null;
   /** 中身を開いているスキルの id（開いていなければ持たない） */
