@@ -1,7 +1,7 @@
 "use client";
 // 数の札と絞りの札（キャンバス Main・F7 段 8 片付ける）。前の MineCards・MineFilter は押せない形・数は空だったので、押せる形で値を受け取って描く。
 //   札を押すと、その札で表が絞られる（押している札は濃く）。もう一度押すと戻る。値（数）は一覧の 1 回目の答えの meta から葉が渡す。
-//   「渡されたもの」の札は押せない形（D-148.13・D-151.19）
+//   絞りの札は「渡されたもの」も押せる（K-2044・D-203.1）
 import type { ReactNode } from "react";
 
 export interface NumberCard {
@@ -59,7 +59,7 @@ export interface MineChip {
   label: string;
   /** 件数（「すべて」は無し） */
   count?: number;
-  /** 機能がまだ（渡されたもの）。グレーで押せない */
+  /** 機能がまだ。グレーで押せない */
   pending?: boolean;
 }
 

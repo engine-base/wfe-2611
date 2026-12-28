@@ -19,6 +19,7 @@ import { SAMPLE_STAGES, sampleKind, sampleStage } from "@/features/F4/ticket-lis
 import "@/features/F4/ticket-list/ticket-list.css";
 import {
   DueMark,
+  HandedMark,
   DuePopover,
   LateMark,
   MineChips,
@@ -317,6 +318,12 @@ function MarksBoard() {
       mark: <DueMark kind="soon" label="あと 2 日" />,
     },
     {
+      n: "EG-119",
+      t: "問い合わせ（山田様）に一次返信する",
+      due: "11/05",
+      mark: <HandedMark from="佐藤" />,
+    },
+    {
       n: "EG-118",
       t: "発注ナビ 10月の応募結果をまとめる",
       due: "11/09",
@@ -551,8 +558,8 @@ export const SAVED_MOCKS: readonly MockEntry[] = [
             ]}
             split="due"
             include={[
-              check("mine", "担当しているもの", true),
-              check("approve", "承認するもの・渡されたもの", true),
+              { ...check("mine", "担当しているもの", true), fixed: true },
+              { ...check("approve", "承認するもの・渡されたもの", true), fixed: true },
               check("both", "自分が担当・承認するもの", false),
             ]}
           />

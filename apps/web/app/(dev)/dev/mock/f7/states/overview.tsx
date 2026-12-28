@@ -121,6 +121,8 @@ function ticket(o: {
   due: string;
   late?: boolean;
   minutes: number;
+  /** 渡した人（渡されて自分がまだ答えていない行・K-2044） */
+  handedFrom?: string;
 }): ListItem {
   return {
     id: o.number,
@@ -132,6 +134,9 @@ function ticket(o: {
     delegated_to_clone: o.ai ?? false,
     due_on: o.due,
     overdue: o.late ?? false,
+    ...(o.handedFrom
+      ? { handed: { id: `h-${o.number}`, from: { id: o.handedFrom, display_name: o.handedFrom } } }
+      : {}),
     updated_at: ago(o.minutes),
   };
 }
@@ -196,6 +201,7 @@ const sectionWeek = (): ListItem[] => [
     who: "佐藤",
     due: thisWeek(1),
     minutes: 1440,
+    handedFrom: "佐藤",
   }),
   ticket({
     number: "JD-200",
@@ -341,6 +347,7 @@ const phoneRows = (rows: readonly ListItem[]) =>
     who: r.delegated_to_clone ? `${r.assignee?.display_name ?? ""}のAI` : (r.assignee?.display_name ?? ""),
     due: mmdd(r.due_on),
     late: r.overdue,
+    ...(r.handed ? { handedFrom: r.handed.from.display_name } : {}),
   }));
 const phoneSections = (): MobileSection[] => [
   { label: "期限切れ・今日", rows: phoneRows(sectionOverdueToday()) },

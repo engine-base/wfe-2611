@@ -39,6 +39,7 @@ SPECS = [f for s in SPLIT.values() for k, f in s.items() if k != "kit"]
 # （k395:881 `await expectDisabled(stageBtn(page));`・k478:439 `await expectDisabled(it, t);`・前の葉の枝 t/K-1505 c651550d3a と同じ字）
 # K395-UI-001 だけは、K-1440 の足し（ac5f344ff7・K-1440.md:236）を K-1484 の取り込み 59cbd3a2e4 が段の枝へ運んだ `blur: d.blur` を受けた字（段の枝 i/v1.0.4 2bbd4f401d の版）
 # K478-UI-017・K478-UI-021 は、K-1958 で押せない「分類」の欄と項目を画面から消した決めに合わせて替えた字
+# K478-UI-005・K478-UI-015 は、K-2044 で「渡されたもの」を押せるようにした決め（D-203.1）に合わせて替えた字
 BLOCKS: dict[str, dict[str, str]] = {
     SPLIT["k395"]["main"]: {
         "K395-UI-001": "f9f1d2f9013c92ab", "K395-UI-002": "013615de428d15ca", "K395-UI-003": "4841cabf5bbc19b0",
@@ -56,10 +57,10 @@ BLOCKS: dict[str, dict[str, str]] = {
     },
     SPLIT["k478"]["main"]: {
         "K478-UI-001": "a557f09b80376558", "K478-UI-002": "37d4ea5b08eaa3e3", "K478-UI-003": "87094fc265499329",
-        "K478-UI-004": "eb97d846d42dfe76", "K478-UI-005": "19b7aa11ed6804b3", "K478-UI-006": "b7d757c332d5cbe7",
+        "K478-UI-004": "eb97d846d42dfe76", "K478-UI-005": "aaec384496862c72", "K478-UI-006": "b7d757c332d5cbe7",
         "K478-UI-007": "2786282095b1d8c3", "K478-UI-008": "b068fe20915480c6", "K478-UI-009": "78eeb2ef2a67ca24",
         "K478-UI-010": "a24299da77ce10dc", "K478-UI-011": "2309506486722666", "K478-UI-012": "448a00d2c6ae9810",
-        "K478-UI-013": "a92c9f48d3f2d7ce", "K478-UI-014": "3ac49cf1ce15e722", "K478-UI-015": "974b54c7dd4d7390",
+        "K478-UI-013": "a92c9f48d3f2d7ce", "K478-UI-014": "3ac49cf1ce15e722", "K478-UI-015": "94695416823b6646",
     },
     SPLIT["k478"]["more"]: {
         "K478-UI-016": "7a7584a4e62eb2d7", "K478-UI-017": "d20ec22fefe72700", "K478-UI-018": "45c5f05d8d86370e",

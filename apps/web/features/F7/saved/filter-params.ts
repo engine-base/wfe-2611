@@ -4,7 +4,7 @@
 import { CF_KEY, formatCf } from "@/features/F4/ticket-list/custom-fields";
 import type { ListExtra } from "@/features/F4/ticket-list/use-ticket-list";
 
-/** 一覧の口の絞りの欄（K-472 の 13 欄・K-473 が足す due・delegated・approving・並び sort・fields・K-1446 の帯の複数選び kind_ids・assignee_ids と優先度 priority） */
+/** 一覧の口の絞りの欄（K-472 の 13 欄・K-473 が足す due・delegated・approving・K-2044 の handed・並び sort・fields・K-1446 の帯の複数選び kind_ids・assignee_ids と優先度 priority） */
 export const FILTER_KEYS = [
   "assignee_id",
   "stage_id",
@@ -23,6 +23,7 @@ export const FILTER_KEYS = [
   "due",
   "delegated",
   "approving",
+  "handed",
   "kind_ids",
   "assignee_ids",
   "priority",

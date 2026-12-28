@@ -26,7 +26,8 @@
   font-weight: var(--k-fw-label-md);
 }
 .k-f7-due-mark[data-kind="soon"],
-.k-f7-due-mark[data-kind="stuck"] {
+.k-f7-due-mark[data-kind="stuck"],
+.k-f7-due-mark[data-kind="handed"] {
   padding: 0 var(--k-s-sm);
   border-radius: var(--k-r-full);
   font-size: var(--k-text-label-md);
@@ -40,6 +41,24 @@
 .k-f7-due-mark[data-kind="stuck"] {
   background: var(--k-st-danger-container);
   color: var(--k-st-on-danger-container);
+}
+/* 渡されたものの印（K-2044）：題名の前に置く。題名が隠れないよう幅は半分まで・長い名前は印の中で切る（スマホの行は印だけの段なので幅いっぱい） */
+.k-f7-due-mark[data-kind="handed"] {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 50%;
+  margin-inline-end: var(--k-s-sm);
+  align-self: flex-start;
+  background: var(--k-st-progress-container);
+  color: var(--k-st-on-progress-container);
+}
+.k-f7-overview-mrow > .k-f7-due-mark[data-kind="handed"] {
+  max-width: 100%;
+}
+.k-f7-due-mark[data-kind="handed"] > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .k-f7-due-stuck {
   display: inline-flex;

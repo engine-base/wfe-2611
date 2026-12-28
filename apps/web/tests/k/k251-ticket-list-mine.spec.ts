@@ -544,7 +544,7 @@ test("K251-UI-025 ログイン情報を預けるの横の「あとで」（キ�
   await expect(box.locator('[data-task="pc"]').getByRole("button", { name: "あとで" })).toHaveCount(0); // 任意でない項目は飛ばせない
 });
 
-test("K251-UI-026 自分に関わるもの（キャンバス Main）の部品：数の札 4 つと「自分に関わるもの」の件数は在る・口が数を返さないあいだ（meta.counts が無い）は数は空・絞りの札は「すべて」「自分が担当」「AI に任せている」「自分が承認」が押せて「渡されたもの」だけグレーで押せない・並びは押せる（K-478 で押せるようにした。条件を保存は K-479 の試験が見る。表示設定は 032 で押せる）", async ({
+test("K251-UI-026 自分に関わるもの（キャンバス Main）の部品：数の札 4 つと「自分に関わるもの」の件数は在る・口が数を返さないあいだ（meta.counts が無い）は数は空・絞りの札は「すべて」「自分が担当」「AI に任せている」「自分が承認」「渡されたもの」が押せる（渡されたものは K-2044）・並びは押せる（K-478 で押せるようにした。条件を保存は K-479 の試験が見る。表示設定は 032 で押せる）", async ({
   page,
 }) => {
   const m = await mockList(page);
@@ -560,13 +560,9 @@ test("K251-UI-026 自分に関わるもの（キャンバス Main）の部品：
   const bar = page.locator('.k-list-filter[aria-label="自分に関わるものの絞り込み"]');
   await expect(bar).toContainText("自分に関わるもの");
   const chips = page.getByRole("group", { name: "絞りの札", exact: true });
-  for (const t of ["すべて", "自分が担当", "AI に任せている", "自分が承認"])
+  for (const t of ["すべて", "自分が担当", "AI に任せている", "自分が承認", "渡されたもの"])
     await expect(chips.getByRole("button", { name: t, exact: true }), t).not.toHaveAttribute("aria-disabled", "true");
-  await expectDisabled(
-    page,
-    chips.locator('[aria-disabled="true"]', { hasText: "渡されたもの" }).first(),
-    "渡されたもの",
-  );
+  await expect(chips.locator('[aria-disabled="true"]')).toHaveCount(0);
   await expect(bar.getByRole("button", { name: /^並び：期限の近い順/ })).not.toHaveAttribute("aria-disabled", "true");
   expect(m.otherCalls.filter((c) => !c.startsWith("GET "))).toEqual([]);
 });
@@ -946,7 +942,7 @@ test("K251-UI-036 一覧（?view=all）は右の列を描かず、承認待ち�
   expect(mine).toBe(1);
 });
 
-test("K251-UI-037 自分に関わるものの表示設定の箱：キャンバス MnView の項目（上の数字・右に出すもの・表の分け方・入れるもの）を見出しと並べる。使える項目（期限切れ・今日まで・自分が承認・AI が動いている・自分の承認を待っているもの・のAI のいま・最近のお知らせ・表の分け方の期限）は押せ、まだ使えない項目（今週まで・自分が担当・承認するものの動き・表の分け方の グループ・状態・入れるもの 3 つ）はグレーで押せない・口を呼ばない・箱に影がある（K-478 で使える項目を押せるようにした・D-145.9）", async ({
+test("K251-UI-037 自分に関わるものの表示設定の箱：キャンバス MnView の項目（上の数字・右に出すもの・表の分け方・入れるもの）を見出しと並べる。使える項目（期限切れ・今日まで・自分が承認・AI が動いている・自分の承認を待っているもの・のAI のいま・最近のお知らせ・表の分け方の期限）は押せ、まだ使えない項目（今週まで・自分が担当・承認するものの動き・表の分け方の グループ・状態・入れるものの「自分が担当・承認するもの」）はグレーで押せない・口を呼ばない・箱に影がある（K-478 で使える項目を押せるようにした・D-145.9）", async ({
   page,
 }) => {
   const m = await mockList(page);
@@ -972,8 +968,6 @@ test("K251-UI-037 自分に関わるものの表示設定の箱：キャンバ�
     "自分が担当・承認するものの動き",
     "グループ",
     "状態",
-    "担当しているもの",
-    "承認するもの・渡されたもの",
     "自分が担当・承認するもの",
   ]);
   for (const [title, names] of groups) {
@@ -986,6 +980,14 @@ test("K251-UI-037 自分に関わるものの表示設定の箱：キャンバ�
       await expectDisabled(page, it, name); // 押しても Enter でも URL が変わらない・グレー・リンクでない
     }
   }
+  // いつも入る 2 つは、チェックが付いたまま外せず「固定」の札が付く（K-2044・D-203.1）
+  const include = box.getByRole("group", { name: "入れるもの", exact: true });
+  for (const name of ["担当しているもの", "承認するもの・渡されたもの"]) {
+    const c = include.getByRole("checkbox", { name, exact: true });
+    await expect(c, name).toBeChecked();
+    await expectHydratedDisabled(c, name);
+  }
+  await expect(include.getByText("固定", { exact: true })).toHaveCount(2);
   // 押せない項目を押しても表の列・右の列は変わらない
   await expect(table(page).getByRole("columnheader")).toHaveText(COLUMNS);
   expect(await side.getByRole("heading").allInnerTexts()).toEqual(sideHeads);
