@@ -22,7 +22,7 @@ export function checkGoal(p: Row): HookReply | null {
   const from = p["period_start"];
   const to = p["period_end"];
   if (typeof from === "string" && typeof to === "string" && to < from) return invalidField("period_end");
-  if (p["rollup_kind"] === "convert" && !(typeof p["factor"] === "number" && p["factor"] > 0))
+  if (p["factor"] === 0 || (p["rollup_kind"] === "convert" && typeof p["factor"] !== "number"))
     return invalidField("factor");
   return null;
 }

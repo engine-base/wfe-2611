@@ -5,7 +5,6 @@ import { isUuid } from "../../F3/embedding/shape.js";
 import { gone, inTenant } from "../../F7/task-day/reply.js";
 import { invalidField } from "../../F9/settings/fn-reply.js";
 import { cascadeOf, subtreeOf, type CascadeRow, type CascadeStep } from "./cascade.js";
-import { VALUE_MAX } from "./input.js";
 import { goalRefusal, goalRows, type Ask, type Before, type GoalDeps, type Row } from "./reply.js";
 
 /** グラフの点の数（期を等しく分ける） */
@@ -91,11 +90,12 @@ export function planOf(rows: readonly Row[], id: string, target: number | null, 
   return cascadeOf(rows as unknown as CascadeRow[], id, target, w);
 }
 
-/** 問い合わせの target（改訂の前に、直した数で案を見る）。無ければ undefined・数でなければ null */
+const TARGET = /^[0-9]{1,15}([.][0-9]{1,6})?$/;
+/** 問い合わせの target（改訂の前に、直した数で案を見る）。無い・空なら undefined・数でなければ null */
 function targetOf(q: Record<string, string>): number | null | undefined {
-  if (q["target"] === undefined) return undefined;
-  const n = Number(q["target"]);
-  return q["target"].trim() !== "" && Number.isFinite(n) && n >= 0 && n <= VALUE_MAX ? n : null;
+  const raw = q["target"];
+  if (raw === undefined || raw === "") return undefined;
+  return TARGET.test(raw) ? Number(raw) : null;
 }
 
 export function createGetGoalRevision(d: GoalDeps): Before {
