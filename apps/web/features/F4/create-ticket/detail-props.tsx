@@ -179,6 +179,8 @@ export interface DetailPropsProps {
   onReload: () => void;
   /** 差し込み口に渡す値（K-380） */
   slot: SlotTicket;
+  /** 追加項目の行の後に置く行（使うスキル・くり返し・K-2022） */
+  after?: ReactNode;
 }
 
 const groupOf = (scopes: ScopeRow[] | null, id: string | null | undefined): string => {
@@ -198,6 +200,7 @@ export function DetailProps(p: DetailPropsProps) {
       fields={p.fields as unknown as PanelFields}
       onReload={p.onReload}
       className="k-f7-due-anchor"
+      after={p.after}
       slots={{
         stage: p.stageSlot,
         assignee: (

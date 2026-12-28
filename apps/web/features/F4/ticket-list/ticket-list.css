@@ -539,6 +539,15 @@ button.k-list-tool:hover {
   font-size: var(--k-text-body-sm);
   text-decoration: underline;
 }
+/* くり返すチケットの印（K-2022）：くり返しの絵と決まりの字を 1 行に */
+.k-list-repeat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+  color: var(--k-on-surface-variant);
+  font-size: var(--k-text-body-sm);
+  white-space: nowrap;
+}
 .k-list-table td[data-late] {
   color: var(--k-st-danger);
   font-weight: var(--k-c-list-th-fw);

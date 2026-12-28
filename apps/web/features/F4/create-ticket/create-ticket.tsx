@@ -95,6 +95,7 @@ import { NotifyPicker } from "./notify-picker";
 import { CreateTalkFrame, type ApplyProposal } from "@/features/F5/room/create-talk-aside";
 import { draftOf, type DraftKey, type DraftNow } from "@/features/F5/room/draft-words";
 import { useDraftTalk } from "@/features/F5/room/use-draft-talk";
+import { useCreateRepeat } from "@/features/F4/repeat/create-repeat";
 
 export interface KindChoice {
   id: string;
@@ -171,6 +172,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
   const [box, setBox] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState<number | null>(null);
+  const repeat = useCreateRepeat();
   /** 作る口が 413（送る内容が 1MB を超えた・D-130.1）を返したときの答えの文。書いたものは残す */
   const [tooLarge, setTooLarge] = useState<string | null>(null);
   /** 開き終えたか。下書きから開くときは読み終えるまで欄を出さない（読み終えた中身で、先に書いた欄を上書きしない・K-60） */
@@ -365,6 +367,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
     };
     setErrors(f);
     if (Object.keys(f).length) return focusFirst(f);
+    if (!repeat.check()) return;
     sending.current = true;
     setBusy(true);
     try {
@@ -401,6 +404,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
       });
       if (!r.ok) return fromServer(r);
       const id = String((r.data as { id: string }).id);
+      await repeat.after({ id, number: String((r.data as { number?: string }).number ?? "") });
       // 作る時の会話があれば、このチケットへ移して右のパネルの AI のタブで開く（無ければ今までどおり・K-767・D-153.36）
       const adopted = await talk.adopt(id);
       // 作れたので確かめを外してから移る（開いていた確かめの小窓も閉じる・K1471-UI-022）
@@ -633,6 +637,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
               priorities={prioRows}
               prioritiesState={prioState}
               onRetryPriorities={() => void prios.refetch()}
+              after={repeat.rows}
               slots={{
                 assignee: (
                   <div className="k-f4d-inline">

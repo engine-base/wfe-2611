@@ -54,6 +54,39 @@
     "apps/api/test/generated/put_tickets_id_repeat.test.ts",
     "apps/api/test/generated/put_tickets_id_skill.test.ts"
    ]
+  },
+  {
+   "paths": [
+    "apps/web/app/(work)/tickets/[id]/repeat/page.tsx",
+    "apps/web/features/F4/create-ticket/create-ticket.tsx",
+    "apps/web/features/F4/create-ticket/detail-panel.tsx",
+    "apps/web/features/F4/create-ticket/detail-props.tsx",
+    "apps/web/features/F4/create-ticket/ticket-detail.tsx",
+    "apps/web/features/F4/items/items-panel.tsx",
+    "apps/web/features/F4/items/items-table.tsx",
+    "apps/web/features/F4/repeat/create-repeat.tsx",
+    "apps/web/features/F4/repeat/repeat-page.tsx",
+    "apps/web/features/F4/repeat/repeat-slots.tsx",
+    "apps/web/features/F4/repeat/use-repeat-marks.ts",
+    "apps/web/features/F4/repeat/use-ticket-repeat.ts",
+    "apps/web/features/F4/ticket-list/band-params.ts",
+    "apps/web/features/F4/ticket-list/filter-band.tsx",
+    "apps/web/features/F4/ticket-list/filter-bar.tsx",
+    "apps/web/features/F4/ticket-list/list-columns.tsx",
+    "apps/web/features/F4/ticket-list/list-page.tsx",
+    "apps/web/features/F4/ticket-list/list-table.tsx",
+    "apps/web/features/F4/ticket-list/ticket-list.css",
+    "apps/web/features/V2/ticket-repeat/api-shape.ts",
+    "apps/web/features/V2/ticket-repeat/detail.tsx",
+    "apps/web/features/V2/ticket-repeat/repeat-fields.tsx",
+    "apps/web/features/V2/ticket-repeat/repeat-rows.tsx",
+    "apps/web/features/V2/ticket-repeat/repeat-runs.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2022-ticket-repeat.spec.ts",
+    "apps/web/tests/k/k2022-ticket-repeat-places.spec.ts",
+    "apps/web/test/k2022-repeat-rule.test.ts"
+   ]
   }
  ],
  "reads_ok": {}

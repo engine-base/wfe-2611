@@ -1,0 +1,46 @@
+"use client";
+// 本体のチケットの詳細に差し込む、くり返しの 3 つ（K-2022）：属性の並びの終わりの行・右のパネルの頭の区画・止めている時の帯。
+//   くり返しの口が読めた時だけ出す。読み中・読めない時は 3 つとも null（詳細は今までどおり・知らせも出さない）
+import type { ReactNode } from "react";
+import { Callout } from "@/components/k";
+import { PAUSED_TEXT, PAUSED_TITLE, RepeatRows } from "@/features/V2/ticket-repeat/repeat-rows";
+import { RepeatRuns } from "@/features/V2/ticket-repeat/repeat-runs";
+import { useTicketRepeat } from "./use-ticket-repeat";
+
+export interface RepeatSlots {
+  /** 属性の並びの終わりに置く行（使うスキル・くり返し） */
+  props: ReactNode;
+  /** 右のパネルの頭（これまで動いた回・この回の結果） */
+  panel: ReactNode;
+  /** 止めている時の帯 */
+  band: ReactNode;
+}
+const NONE: RepeatSlots = { props: null, panel: null, band: null };
+
+export function useRepeatSlots(ticketId: string): RepeatSlots {
+  const t = useTicketRepeat(ticketId);
+  const r = t.data;
+  const rule = t.rule;
+  if (!r || !rule) return NONE;
+  const hasPanel = r.origin !== null || r.on || r.runs.length > 0;
+  return {
+    props: (
+      <RepeatRows
+        r={r}
+        rule={rule}
+        skills={t.skills}
+        prefix="repeat-detail"
+        busy={t.busy}
+        hideRepeat={!r.can_edit && !r.origin}
+        acts={{ onRule: t.change, onTidy: t.tidy, onSkill: t.skill, onPause: t.pause, onStop: t.stop }}
+      />
+    ),
+    panel: hasPanel ? <RepeatRuns r={r} /> : null,
+    band:
+      r.on && r.paused && !r.origin ? (
+        <Callout tone="warn" title={PAUSED_TITLE}>
+          {PAUSED_TEXT}
+        </Callout>
+      ) : null,
+  };
+}

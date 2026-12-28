@@ -71,6 +71,8 @@ export interface ItemsTableProps {
   errors?: Readonly<Record<string, string>>;
   onChange: (key: string, value: FieldValue) => void;
   slots?: Partial<Record<SlotKey, ReactNode>>;
+  /** 属性の並び（look="props"）の終わりに足す行（作る小窓の使うスキル・くり返し・K-2022） */
+  after?: ReactNode;
   /** 担当者に選べる人（抜けていない・止められていない人） */
   people?: readonly Person[];
   /** 自分の member_id（担当者の既定・「私が担当」） */
@@ -390,6 +392,7 @@ export function ItemsTable(p: ItemsTableProps) {
             <CustomError onRetry={onRetry} />
           </PropRow>
         ) : null}
+        {p.after}
       </section>
     );
   }

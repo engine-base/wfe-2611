@@ -45,7 +45,9 @@ import { ListEmpty } from "./list-empty";
 import type { PeekReload } from "../ticket-peek/peek-actions";
 import { TicketPeekHost } from "../ticket-peek/peek-host";
 import { usePeek, type Peek } from "../ticket-peek/use-peek";
-import { titleFirst, useColumns } from "./list-columns";
+import { shownColumns, titleFirst, useColumns } from "./list-columns";
+import { REPEAT_KEY } from "./band-params";
+import { useRepeatMarks } from "../repeat/use-repeat-marks";
 import { useCfReady } from "./use-cf-ready";
 import { ListSearch, ListTools } from "./list-filter";
 import { countTextOf } from "./list-tree";
@@ -197,6 +199,8 @@ interface BodyProps {
 }
 
 const NO_ROWS: readonly ListItem[] = [];
+/** 一覧の頁が URL から読む絞りの欄：保存する絞り（FILTER_KEYS）に、くり返し（保存の表には入れない・K-2022）を足した物 */
+const LIST_KEYS: readonly string[] = [...FILTER_KEYS, REPEAT_KEY];
 
 /** 窓に開いている番号の行の id（手元の行から引く。まだ手元に無ければ null＝印も付かず、何もしない） */
 function openIdOf(number: string | null, rows: readonly ListItem[]): string | null {
@@ -238,7 +242,9 @@ function ListBody({
   const setup = useSetupTasks(!scoped);
   // 右の列（承認待ちの行）は自分に関わるものだけ（一覧はキャンバス List に右の列が無い）
   const approvals = useApprovals(mine);
-  const columns = useColumns();
+  // くり返すチケットの印（K-2022）。読めない・0 件なら空（列も絞り込みも出ない）
+  const marks = useRepeatMarks(!mine);
+  const columns = useColumns(marks);
   // 親子の木（一覧・グループの一覧で「まとめる＝親子」の読みが届いたとき）。木でないときは空の木を持つだけ（描かない）
   const treeData = list.state === "ok" ? list.tree : undefined;
   // 窓に開いている行（木では絞り込みの外の親も手元の行に在る＝薄い親を開いても印が付き、祖先が開く）
@@ -246,10 +252,10 @@ function ListBody({
   const treeView = useListTree(treeData && list.state === "ok" ? list.rows : NO_ROWS, treeKey, openId);
   const phone = usePhoneWidth();
   // 表に渡す列は同じ組を使い回す（行の memo が効く：1 つ開け閉めしたとき、替わる行だけ描き直す）
-  const tableColumns = useMemo(
-    () => (treeData && phone ? titleFirst(columns.visible) : columns.visible),
-    [treeData, phone, columns.visible],
-  );
+  const tableColumns = useMemo(() => {
+    const shown = shownColumns({ visible: columns.visible, marks, repeatOff: columns.repeatOff === true });
+    return treeData && phone ? titleFirst(shown) : shown;
+  }, [treeData, phone, columns.visible, marks, columns.repeatOff]);
   if (first)
     return (
       <div className="k-list-body k-fixed-scroll" data-first>
@@ -307,6 +313,7 @@ function ListBody({
         <ListTable
           rows={list.rows}
           columns={tableColumns}
+          marks={marks}
           {...(treeData ? { tree: treeView } : {})}
           sections={mine}
           selectable={!mine}
@@ -394,7 +401,7 @@ export function TicketListPage({ view, scope = null, onCreate }: TicketListPageP
         ),
       }
     : {};
-  const [extra, setExtra] = useUrlExtra(FILTER_KEYS);
+  const [extra, setExtra] = useUrlExtra(LIST_KEYS);
   // 概要・カレンダー・ガントのときは一覧の口を読まない（その区画が自分の口を読む）
   //   見えないグループ・外枠の口の失敗と分かったら読まない（走っている読みは止める）
   const enabled = ready && !isViewTab(listView) && (group.state === "none" || group.state === "ok" || waiting);

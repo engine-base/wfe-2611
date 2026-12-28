@@ -213,3 +213,5 @@
 - apps/web/features/F12/ops/team-screen.tsx, apps/web/features/F12/ops2/bills-screen.tsx — 猶予：案 E（取り直しの後に同じ体で 1 回だけやり直す動き（needStepUp・pending・StepUp の開け閉めと onDone のやり直し）を部品（フック）に）でまとめて消す
 - apps/web/features/F12/ops/team-screen.tsx, apps/web/features/F12/ops2/plan-proposal-screen.tsx, apps/web/features/F12/ops2/template-edit-screen.tsx — 猶予：案 E（取り直しの後に同じ体で 1 回だけやり直す動き（needStepUp・pending・StepUp の開け閉めと onDone のやり直し）を部品（フック）に）でまとめて消す
 - apps/web/features/F12/ops/team-screen.tsx, apps/web/features/F12/ops2/template-edit-screen.tsx — 猶予：案 E（取り直しの後に同じ体で 1 回だけやり直す動き（needStepUp・pending・StepUp の開け閉めと onDone のやり直し）を部品（フック）に）でまとめて消す
+- apps/api/src/mcp/tools/client_requests.ts, apps/api/src/mcp/tools/specs.ts, apps/api/src/mcp/tools/thread.ts, apps/api/src/mcp/tools/ticket_repeat.ts — わざと分ける：同じなのはチケットを書く道具の定義の型どおりの並び（readOnly・destructive・group・card・inputSchema の頭）だけ（K-2022）
+- apps/api/src/mcp/tools/client_requests.ts, apps/api/src/mcp/tools/find.ts, apps/api/src/mcp/tools/handover.ts, apps/api/src/mcp/tools/specs.ts, apps/api/src/mcp/tools/thread.ts, apps/api/src/mcp/tools/ticket_repeat.ts — わざと分ける：同じなのは読む道具の定義の型どおりの並び（readOnly・destructive・group・inputSchema の頭）だけ（K-2022）

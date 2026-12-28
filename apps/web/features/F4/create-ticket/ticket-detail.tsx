@@ -45,6 +45,7 @@ import { DetailTop, InertButton, StagePill, TopActs } from "./detail-head";
 import { DetailPanel } from "./detail-panel";
 import { DetailPin } from "./detail-pin";
 import { DetailProps } from "./detail-props";
+import { useRepeatSlots, type RepeatSlots } from "@/features/F4/repeat/repeat-slots";
 import { DetailSkeleton } from "./detail-skeleton";
 import { bandYieldTo, useBandOrder, type SlotDetail, type SlotTicket } from "./detail-slots";
 import { SCOPES_KEY, readScopes, type ScopeRow } from "./ticket-shell";
@@ -119,6 +120,8 @@ function DetailBody({
   const scopes = useQuery({ queryKey: SCOPES_KEY, queryFn: () => readScopes("tickets"), enabled: signedIn, ...ONCE });
   // 優先度のマスタ（属性の並びの優先度の顔・K-1427）も詳細と同時に読み始める（答えの後に口を作らない・K235-UI-003）
   const priorities = useTicketPriorities("tickets");
+  // 使うスキルとくり返し（K-2022）も、詳細の答えを待たずに並べて読む（読めなければ行を出さないだけ）
+  const repeat = useRepeatSlots(id);
   // 実行の一覧は道の id で引けるので、詳細の答えを待たずに詳細と同時に読む（段を 1 にする・K-235）
   const runs = useRuns(id, signedIn && isUuid(id));
   // 段 7 の口を詳細と同時に先読みする差し込み口（この葉では何もしない・K-392）。一覧の右の詳細はパネルを描かないので読まない
@@ -229,6 +232,7 @@ function DetailBody({
       refresh={refresh}
       onTicket={onTicket}
       moreAt={moreAt}
+      repeat={repeat}
     />
   );
 }
@@ -246,6 +250,7 @@ function DetailView({
   refresh,
   onTicket,
   moreAt,
+  repeat,
 }: {
   id: string;
   d: Detail;
@@ -265,6 +270,8 @@ function DetailView({
   onTicket: (d: Detail) => void;
   /** 窓の頭の「…」の置き場（窓の中の横の形だけ） */
   moreAt: HTMLElement | null;
+  /** 使うスキルとくり返しの差し込み（K-2022・読めない時は 3 つとも null） */
+  repeat: RepeatSlots;
 }) {
   const [panelOpen, setPanelOpen] = useState(true);
   const openPanel = useCallback(() => setPanelOpen(true), []);
@@ -383,9 +390,11 @@ function DetailView({
                   fields={d.fields ?? []}
                   onReload={() => void reload()}
                   slot={st}
+                  after={repeat.props}
                 />
                 <div className="k-detail-bands" ref={bands.ref} data-shown={[...bands.shown].join(" ") || undefined}>
                   <DetailBandSet {...bandProps} live />
+                  {repeat.band}
                 </div>
                 <BodyBlock detail={d} st={st} />
                 <section className="k-detail-specs" aria-labelledby={`${titleId}-specs`}>
@@ -430,6 +439,7 @@ function DetailView({
                 closeRef={closeRef}
                 onClose={() => togglePanel(false)}
                 slot={st}
+                top={repeat.panel}
               />
             )}
             {side ? <PeekMore at={moreAt} ticket={st} /> : null}

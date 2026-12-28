@@ -63,6 +63,10 @@ export function SkillRow(p: {
   name: string;
   value: string;
   onChange?: ((skill: string) => void) | undefined;
+  /** 選ぶ中身（渡さなければ下絵の見本） */
+  options?: readonly KOption[] | undefined;
+  /** 変えられない形で出す */
+  disabled?: boolean | undefined;
 }) {
   return (
     <PropRow icon={Bot} name="使うスキル" propKey="skill">
@@ -71,8 +75,9 @@ export function SkillRow(p: {
         labelHidden
         name={p.name}
         size="row"
-        options={SKILL_OPTIONS}
+        options={p.options ?? SKILL_OPTIONS}
         value={p.value}
+        disabled={p.disabled ?? false}
         onChange={(v: string | null) => (v ? p.onChange?.(v) : undefined)}
       />
     </PropRow>
@@ -124,7 +129,7 @@ function Doc({ sections }: { sections: readonly RepeatSection[] }) {
 }
 
 /** 右のパネルの 1 区画（本番の詳細の右の箱と同じ器・同じ見出しの余白） */
-function PanelSec({ title, children }: { title: string; children: ReactNode }) {
+export function PanelSec({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="k-detail-panel-body">
       <section aria-label={title} className="k-detail-panel-sec">

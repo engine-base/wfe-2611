@@ -21,7 +21,10 @@ export const COLUMN_KEYS = [
   "estimate",
   "updated",
 ] as const;
-export type ColumnKey = (typeof COLUMN_KEYS)[number];
+/** 列「くり返し」（K-2022）。くり返すチケットの印が 1 つ以上在る時だけ、題名の次に出す。
+ *  前からの 9 つ（COLUMN_KEYS・保存した見え方の columns）には入れず、出す・出さないの覚えも別の鍵に持つ */
+export const REPEAT_COLUMN = "repeat";
+export type ColumnKey = (typeof COLUMN_KEYS)[number] | typeof REPEAT_COLUMN;
 
 export const COLUMN_LABEL: Record<ColumnKey, string> = {
   kind: "種別",
@@ -33,6 +36,7 @@ export const COLUMN_LABEL: Record<ColumnKey, string> = {
   due: "期限",
   estimate: "予定・実績",
   updated: "更新",
+  repeat: "くり返し",
 };
 /** 外せない列 */
 const FIXED = new Set<ColumnKey>(["number", "title"]);
@@ -43,6 +47,18 @@ export const titleFirst = (cols: readonly ColumnKey[]): ColumnKey[] => [
   ...cols.filter((k) => !PHONE_HEAD.includes(k)),
 ];
 export const COLUMNS_STORAGE = "kaname.ticket-list.columns";
+/** 列「くり返し」を外した覚え（値 "off"。無ければ出す） */
+const REPEAT_STORAGE = "kaname.ticket-list.repeat-column";
+
+/** 列の並びに、題名の次の「くり返し」を足す（on が偽ならそのまま） */
+export function withRepeat(cols: readonly ColumnKey[], on: boolean): ColumnKey[] {
+  if (!on) return [...cols];
+  const at = cols.indexOf("title");
+  return [...cols.slice(0, at + 1), REPEAT_COLUMN, ...cols.slice(at + 1)];
+}
+/** 表に出す列：選んだ列に、印が在って外していなければ「くり返し」を足す */
+export const shownColumns = (c: Pick<Columns, "visible" | "marks" | "repeatOff">): ColumnKey[] =>
+  withRepeat(c.visible, (c.marks?.size ?? 0) > 0 && c.repeatOff !== true);
 
 /** 覚えた値を列の並びに直す（壊れていれば全部・知っている鍵だけ・番号と題名は必ず・決まった並び） */
 export function parseColumns(raw: string | null): ColumnKey[] {
@@ -73,19 +89,41 @@ function writeStored(keys: ColumnKey[]): void {
   }
 }
 
+function readRepeatOff(): boolean {
+  try {
+    return window.localStorage.getItem(REPEAT_STORAGE) === "off";
+  } catch {
+    return false;
+  }
+}
+function writeRepeatOff(off: boolean): void {
+  try {
+    if (off) window.localStorage.setItem(REPEAT_STORAGE, "off");
+    else window.localStorage.removeItem(REPEAT_STORAGE);
+  } catch {
+    // 覚えられないときは、この画面の間だけ効く
+  }
+}
+
 export interface Columns {
   visible: ColumnKey[];
   toggle: (key: ColumnKey, on: boolean) => void;
   reset: () => void;
   /** 会社の追加項目の列（K-1596）。渡さない所（下絵・前からの呼び方）では追加項目の組を出さない */
   custom?: CustomColumns;
+  /** くり返すチケットの印（チケットの id → 印の字・K-2022）。0 件・渡さない所では列「くり返し」を出さない */
+  marks?: ReadonlyMap<string, string>;
+  /** 列「くり返し」を表示設定で外している */
+  repeatOff?: boolean;
 }
 
 /** 出す列（このブラウザに覚えた値。サーバーで描くときと最初の描画は全部、描いた後に覚えた値に替える） */
-export function useColumns(): Columns {
+export function useColumns(marks?: ReadonlyMap<string, string>): Columns {
   const [visible, setVisible] = useState<ColumnKey[]>([...COLUMN_KEYS]);
+  const [repeatOff, setRepeatOff] = useState(false);
   useEffect(() => {
     setVisible(parseColumns(readStored()));
+    setRepeatOff(readRepeatOff());
   }, []);
   const save = useCallback((next: ColumnKey[]) => {
     setVisible(next);
@@ -93,6 +131,11 @@ export function useColumns(): Columns {
   }, []);
   const toggle = useCallback(
     (key: ColumnKey, on: boolean) => {
+      if (key === REPEAT_COLUMN) {
+        setRepeatOff(!on);
+        writeRepeatOff(!on);
+        return;
+      }
       if (FIXED.has(key)) return;
       const set = new Set(visible);
       if (on) set.add(key);
@@ -101,8 +144,12 @@ export function useColumns(): Columns {
     },
     [save, visible],
   );
-  const reset = useCallback(() => save([...COLUMN_KEYS]), [save]);
-  return { visible, toggle, reset };
+  const reset = useCallback(() => {
+    save([...COLUMN_KEYS]);
+    setRepeatOff(false);
+    writeRepeatOff(false);
+  }, [save]);
+  return { visible, toggle, reset, repeatOff, ...(marks ? { marks } : {}) };
 }
 
 export interface ColumnSettingsProps {
@@ -189,11 +236,11 @@ export function ColumnSettings({ columns, title, extra, after, onReset }: Column
           <div className="k-list-columns-group" role="group" aria-label="表に出す列">
             <p className="k-list-columns-title">表に出す列</p>
             <ul className="k-list-columns-list">
-              {COLUMN_KEYS.map((k) => (
+              {withRepeat(COLUMN_KEYS, (columns.marks?.size ?? 0) > 0).map((k) => (
                 <li key={k}>
                   <Checkbox
                     className="k-list-columns-item"
-                    checked={columns.visible.includes(k)}
+                    checked={k === REPEAT_COLUMN ? columns.repeatOff !== true : columns.visible.includes(k)}
                     disabled={FIXED.has(k)}
                     onChange={(e) => columns.toggle(k, e.target.checked)}
                     data-choice="f4-list-columns"

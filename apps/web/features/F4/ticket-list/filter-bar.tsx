@@ -31,6 +31,8 @@ export interface FilterValue {
   milestone: string | null;
   assignees: string[];
   delegated: string | null;
+  /** くり返し（"true"・"false"・K-2022）。無ければ選んでいない */
+  repeat?: string | null;
   q: string;
   /** 会社の追加項目の絞り込み（項目の id → 選んだ選択肢の id・K-1596）。無ければ何も選んでいない */
   custom?: CfValue;
@@ -65,6 +67,8 @@ export interface FilterChoices {
   milestonesFailed?: boolean;
   /** 会社の追加項目のマスタ（K-1596）。無い・空なら追加項目の欄を出さない */
   customFields?: readonly CustomFieldDef[];
+  /** 絞り込み「くり返し」を出す（くり返すチケットが 1 件以上在るか、URL に指定が在る一覧だけ・K-2022） */
+  repeatShown?: boolean;
 }
 /** 開いた形で描く欄（下絵） */
 export type FilterOpen = "kind" | "priority" | "milestone" | "assignee" | "delegated" | `cf:${string}` | null;
@@ -382,6 +386,20 @@ export function FilterBar({
           ]}
           onChange={(delegated) => set({ delegated })}
         />
+        {choices.repeatShown ? (
+          <KSelect
+            size="bar"
+            label="くり返し"
+            name="repeat"
+            placeholder="どちらも"
+            value={value.repeat ?? null}
+            options={[
+              { value: "true", label: "くり返す", look: { kind: "plain", name: "くり返す" } },
+              { value: "false", label: "くり返さない", look: { kind: "plain", name: "くり返さない" } },
+            ]}
+            onChange={(repeat) => set({ repeat })}
+          />
+        ) : null}
       </div>
     </section>
   );
