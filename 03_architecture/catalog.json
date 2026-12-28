@@ -9,10 +9,10 @@
   "api_built": 339,
   "api_only_later_phase": 21,
   "legacy_routes": 16,
-  "db": 174,
+  "db": 175,
   "ui": 30,
   "packages": 13,
-  "errors": 542,
+  "errors": 543,
   "stack": 85,
   "env": 55
  },
@@ -7492,6 +7492,14 @@
    "writes": [
     "F12"
    ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "pc_settings",
+   "class": "internal",
+   "why": "人ごとの使った量の知らせる割合と、いつも使う PC。app スキーマ・アプリの役は直に触れず、app の関数だけが読み書きする（口 updateMyUsage・PC の一覧・K-1959）",
+   "writes": [],
    "reads": [],
    "boundary": false
   },

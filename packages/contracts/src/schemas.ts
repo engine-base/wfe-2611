@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml components）。手で直さない。openapi:4fc59ba1aafe858c
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml components）。手で直さない。openapi:014c2d9697131e7c
 import { z } from "zod";
 
 export const Tenants = z.strictObject({
@@ -20,12 +20,15 @@ export const Tenants = z.strictObject({
   created_by: z.uuid().nullable().optional(),
   deleted_at: z.iso.datetime({ offset: true }).nullable().optional(),
   deletion_requested_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  due_soon_days: z.number().int().optional(),
   half_made_at: z.iso.datetime({ offset: true }).nullable().optional(),
   logo_ref: z.string().nullable().optional(),
   request_routing: z.string().nullable().optional(),
   session_idle_hours: z.number().int().optional(),
   session_max_days: z.number().int().optional(),
   stop_notice: z.string().nullable().optional(),
+  stuck_hold_days: z.number().int().optional(),
+  stuck_reply_days: z.number().int().optional(),
   updated_by: z.uuid().nullable().optional(),
   who_billing: z.string().optional(),
   who_delete_workspace: z.string().optional(),
@@ -2710,7 +2713,11 @@ export const Tickets = z.strictObject({
   updated_at: z.iso.datetime({ offset: true }).optional(),
   client_share: z.unknown().optional(),
   deleted_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  due_time: z.string().nullable().optional(),
   scope_id: z.uuid().optional(),
+  stuck_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  stuck_by: z.uuid().nullable().optional(),
+  stuck_reason: z.string().nullable().optional(),
   updated_by: z.uuid().nullable().optional(),
 });
 export const TicketsInput = z.strictObject({

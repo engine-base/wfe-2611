@@ -76,6 +76,8 @@ components:
           type: string
           format: date-time
           nullable: true
+        due_soon_days:
+          type: integer
         half_made_at:
           type: string
           format: date-time
@@ -93,6 +95,10 @@ components:
         stop_notice:
           type: string
           nullable: true
+        stuck_hold_days:
+          type: integer
+        stuck_reply_days:
+          type: integer
         updated_by:
           type: string
           format: uuid
@@ -7520,9 +7526,23 @@ components:
           type: string
           format: date-time
           nullable: true
+        due_time:
+          type: string
+          nullable: true
         scope_id:
           type: string
           format: uuid
+        stuck_at:
+          type: string
+          format: date-time
+          nullable: true
+        stuck_by:
+          type: string
+          format: uuid
+          nullable: true
+        stuck_reason:
+          type: string
+          nullable: true
         updated_by:
           type: string
           format: uuid
