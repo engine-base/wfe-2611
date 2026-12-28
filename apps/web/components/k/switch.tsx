@@ -27,7 +27,9 @@ export function Switch({ checked, label, text, lockedNote, onToggle }: SwitchPro
           ? { "aria-disabled": true, tabIndex: -1, title: lockedNote, "aria-label": `${label}（${lockedNote}）` }
           : { "aria-label": label, onClick: onToggle })}
       >
-        <span aria-hidden="true" />
+        <span className="k-switch-track" aria-hidden="true">
+          <span />
+        </span>
       </button>
       {text ? (
         <span className="k-switch-text" aria-hidden="true">

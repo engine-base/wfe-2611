@@ -6,8 +6,20 @@
   line-height: var(--k-lh-body-sm);
   font-size: var(--k-text-body-sm);
 }
+/* 押せる的は 24px 以上（WCAG 2.2 2.5.8）：見た目のトグル（16）の上下に的を足し、足した分は外の余白で戻して行の高さを変えない */
 .k-switch-btn {
   flex: none;
+  display: flex;
+  align-items: center;
+  height: calc(var(--k-c-pc-switch-height) + var(--k-s-sm));
+  min-height: calc(var(--k-c-pc-switch-height) + var(--k-s-sm));
+  margin-block: calc(var(--k-s-sm) / -2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.k-switch-track {
   display: flex;
   box-sizing: border-box;
   width: var(--k-c-pc-switch-width);
@@ -15,18 +27,16 @@
   height: var(--k-c-pc-switch-height);
   min-height: var(--k-c-pc-switch-height);
   padding: var(--k-c-pc-switch-pad);
-  border: 0;
   border-radius: var(--k-c-pc-switch-radius);
   background: var(--k-c-pc-switch-bg);
-  cursor: pointer;
 }
-.k-switch-btn > span {
+.k-switch-track > span {
   width: var(--k-c-pc-switch-knob-width);
   height: var(--k-c-pc-switch-knob-height);
   border-radius: var(--k-c-pc-switch-knob-radius);
   background: var(--k-c-pc-switch-knob-bg);
 }
-.k-switch-btn[aria-checked="true"] {
+.k-switch-btn[aria-checked="true"] > .k-switch-track {
   justify-content: flex-end;
   background: var(--k-primary);
 }

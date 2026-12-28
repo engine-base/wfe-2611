@@ -68,6 +68,8 @@ const reopen = async (page: Page): Promise<void> => {
   await expect(openBtn(page)).toHaveCount(0);
 };
 const note = (page: Page, text: string) => expect(toastOf(page, text).first()).toBeVisible();
+/** 前の操作の答えが画面に戻るまで待つ。答えを待つ間の行（aria-busy）は、次の付け外しを受けない（K450-UI-021 の二度押し） */
+const saved = (page: Page, title: string) => expect(lineOf(page, title)).not.toHaveAttribute("aria-busy", "true");
 const typeInto = async (page: Page, text: string): Promise<void> => {
   const d = await openAdd(page);
   await d.getByRole("textbox", { name: "確かめること", exact: true }).fill(text);
@@ -200,9 +202,11 @@ test("K450-UI-008 チェックを付ける：箱を押すと updateTestSpec が 
   await expect.poll(() => m.updates.length).toBe(1);
   await expect.poll(() => m.updates[0]?.body).toEqual({ version: 1, checked: true });
   await expect(boxOf(page, T[2]!)).toBeChecked();
+  await saved(page, T[2]!);
   await boxOf(page, T[2]!).uncheck();
   await expect.poll(() => m.updates.length).toBe(2);
   await expect.poll(() => m.updates[1]?.body).toEqual({ version: 2, checked: false });
+  await saved(page, T[2]!);
   await boxOf(page, T[2]!).check();
   await expect.poll(() => m.updates.length).toBe(3);
   await reopen(page);
@@ -333,6 +337,7 @@ test("K450-UI-014 行の文の直しが口の決まりで断られる（409 E-SP
   await boxOf(page, k.title).check();
   await expect.poll(() => m2.updates.length).toBe(1);
   await expect.poll(() => m2.updates[0]?.body).toEqual({ version: 1, checked: true });
+  await saved(page, k.title);
   await boxOf(page, k.title).uncheck();
   await expect.poll(() => m2.updates.length).toBe(2);
   await expect.poll(() => m2.updates[1]?.body).toEqual({ version: 2, checked: false });
@@ -432,6 +437,7 @@ test("K450-UI-019 行の操作が 503（E-PAGE-003）：小さな知らせに正
   await note(page, msg("E-PAGE-003"));
   await expect(boxOf(page, T[2]!)).not.toBeChecked();
   await expect.poll(() => m.specs.find((s) => s.title === T[2])?.checked).toBe(false);
+  await saved(page, T[2]!);
   await boxOf(page, T[2]!).check();
   await expect.poll(() => m.updates.length).toBe(2);
   await expect(boxOf(page, T[2]!)).toBeChecked();

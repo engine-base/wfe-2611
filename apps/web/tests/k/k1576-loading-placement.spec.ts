@@ -80,6 +80,7 @@ const EXEMPT: Readonly<Record<string, string>> = {
 };
 const OPS: readonly string[] = [
   "/ops",
+  "/ops/audit",
   "/ops/billing",
   "/ops/billing/template",
   "/ops/notices",

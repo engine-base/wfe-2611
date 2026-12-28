@@ -199,6 +199,7 @@ export function SpecRow({
     <li
       className="k-nblock k-f4d-spec-line"
       data-done={line.checked}
+      aria-busy={busy || undefined}
       {...(id !== undefined && grip ? dropProps(id, grip) : {})}
     >
       <LineHandle

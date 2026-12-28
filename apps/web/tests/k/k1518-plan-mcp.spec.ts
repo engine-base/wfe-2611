@@ -44,7 +44,8 @@ const PAIRS: FidelityPair[] = [
   pair("chips", ".k-op-chips", [...BOX, "texts"]),
   pair("table", ".k-f12-rt", BOX),
   pair("cell", ".k-pm-cell", BOX),
-  pair("switch", ".k-switch-btn", BOX),
+  pair("switch", ".k-switch-track", BOX),
+  pair("switch-hit", ".k-switch-btn", BOX), // 押せる的（24px・K-224）
   pair("unsaved", ".k-pm-unsaved", [...BOX, "texts"]),
   pair("band", ".k-band", [...BOX, "texts"]),
   pair("callout", ".k-callout", [...BOX, "texts"]),

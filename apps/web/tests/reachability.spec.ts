@@ -56,11 +56,8 @@ test("USH-00-014 入っている人（PC 接続済み）が / を開くと 今�
   await bridgeRow(u);
   await setupDone(u); // 今日 が行き先になるのは はじめの設定を通し終わった人（D-089）
   await page.goto("/");
-  // 今日（T-U-13）がまだ無い間は、ある画面へ送る。入口が 404 に送ると行き止まりの輪になる（D-086.6）
-  const { isBuilt } = await import("../lib/built-routes");
-  const want = isBuilt("/today") ? /\/today$/ : /\/ai\/talk(\?.*)?$/; // K-762：今日が無い間の行き先は /ai/talk
-  await page.waitForURL(want, { timeout: 20_000 });
-  expect(page.url()).toMatch(want);
+  // 「今日」はタスクにまとめた（D-200.14・K-2017）：入口は /today へ送り、/today は /tasks?from=today へ送る。着いた先まで見る
+  await expectArrived(page, /\/tasks\?from=today$/, { timeout: 20_000 });
   const again = await page.reload(); // 行き先は本当に開く（404 の中身でない）。状態は 200 で見る（描画待ちに頼らない）
   expect(again?.status()).toBe(200);
 });
@@ -113,12 +110,12 @@ test("USH-00-029 まだ作っていない画面の URL を直接開くと、名�
   const u = await signupViaApi();
   await setupDone(u);
   await loginAs(page, u.token);
-  const res = await page.goto("/today"); // 設計にある（今日）・まだ作っていない
+  const res = await page.goto("/goals"); // 設計にある（目標）・まだ作っていない（前の例の /today は D-200.14 で /tasks へ送る道になった）
   expect(res?.status()).toBe(404);
-  await expect(page.locator('[data-state="not-built"] h1')).toContainText("「今日」はまだありません");
+  await expect(page.locator('[data-state="not-built"] h1')).toContainText("「目標」はまだありません");
   await page.locator("a:has(button)").click(); // 戻る導線
   // 入口は「まだ無い画面」へ送り返さない（送り返すと 404 → 入口 → 404 の輪になる）
-  await page.waitForURL((u) => !u.pathname.endsWith("/today"), { timeout: 30_000 });
+  await page.waitForURL((u) => !u.pathname.endsWith("/goals"), { timeout: 30_000 });
   const after = await page.reload();
   expect(after?.status(), "戻った先は本当に開く").toBe(200);
 });

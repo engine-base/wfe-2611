@@ -92,6 +92,8 @@ const ADDED: readonly string[] = [
   "llm-routes",
   "ops-disclosure",
   "ops-llm",
+  // 運営の記録 /ops/audit は K-2033 で本物の道ができた（D-200.16）
+  "ops-audit",
 ];
 /** 本体にもう道が在る画面の下絵（本体の画面を土台に、今日足す物だけを足して見せる）。「本物の道はまだ無い」の突き合わせからは除く */
 const ON_BUILT: readonly string[] = [
