@@ -66,7 +66,7 @@
 - apps/api/src/features/F4/versions/item-changes.ts, apps/api/src/features/F4/versions/item-restore.ts, apps/api/src/features/F4/versions/list.ts, apps/api/src/features/F4/versions/restore.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
 - apps/api/src/features/F4/versions/item-restore.ts, apps/api/src/features/F4/versions/restore.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
 - apps/api/src/features/F5/clone-room/activity.ts, apps/api/src/features/F5/talk/read.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
-- apps/api/src/features/F1/admin-recovery/index.ts, apps/api/src/features/F4/setup-tasks/hooks.ts, apps/api/src/features/ticket-update/update.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
+- apps/api/src/features/F4/setup-tasks/hooks.ts, apps/api/src/features/ticket-update/update.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
 - apps/api/src/features/F1/login/sign-out.ts, apps/api/src/features/F1/my-security/index.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
 - apps/api/src/features/F2/invitations/accept.ts, apps/api/src/features/F2/invitations/confirm.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
 - apps/api/src/features/F3/ai-browser/bridge-browser.ts, apps/api/src/features/F3/ai-browser/pick.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
