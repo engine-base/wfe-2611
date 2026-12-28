@@ -1,0 +1,52 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261228220000_ops_audit_read.sql",
+    "apps/api/src/features/F12/ops/audit-read.ts",
+    "apps/api/src/features/F10/audit/patterns.ts",
+    "apps/api/src/hooks/ops-audit.ts",
+    "05_flow/screen_api.d/K-2033.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-audit.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-audit.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/ops-audit.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ops_audit.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-audit/audit-shape.ts",
+    "apps/web/features/V2/ops-audit/views.tsx",
+    "apps/web/features/V2/ops-audit/flow.tsx",
+    "apps/web/features/V2/ops-audit/mock.tsx",
+    "apps/web/features/V2/ops-audit/sample.ts",
+    "apps/web/app/(ops)/ops/audit/use-ops-audit.ts",
+    "apps/web/app/(ops)/ops/audit/screen.tsx",
+    "apps/web/app/(ops)/ops/audit/page.tsx",
+    "apps/web/features/F12/ops/ops-frame.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2033-audit-shape.test.ts",
+    "apps/web/tests/k/k2033-ops-audit.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2033-ops-audit.spec.ts": "答えの見本 ops-audit-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2033"
+ }
+}

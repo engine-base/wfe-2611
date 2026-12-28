@@ -92,7 +92,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "listOpsTemplates", "getOpsTemplate", "releaseOpsTemplate", "listOpsWorkspaces", "getOpsWorkspace",
         "listOpsWorkspaceAudit", "getOpsWorkspaceBilling", "listOpsWorkspaceInquiries", "listOpsWorkspaceMembers",
         "resendOpsVerification", "sendWorkspaceNotice", "openPeek", "changeOpsWorkspacePlan", "ackOpsPwned",
-        "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd",
+        "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd", "listOpsAudit",
         "getOpsCatalog", "createOpsCatalogItem", "updateOpsCatalogItem", "releaseOpsCatalogItem", "switchOpsCatalogItem",
         "saveOpsCatalogTags",
     ),

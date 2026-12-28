@@ -90,6 +90,7 @@ export const KEY_CURSOR_OPS: ReadonlySet<string> = new Set([
   "listApprovalHistory",
   "listApprovalQueue",
   "listAuditEvents",
+  "listOpsAudit",
   "listCloneActivity",
   "listNotifications",
   "listTickets",

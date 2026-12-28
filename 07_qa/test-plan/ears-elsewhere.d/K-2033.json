@@ -1,0 +1,21 @@
+{
+ "ops": {
+  "listOpsAudit": {
+   "file": "apps/api/test/features/F12/ops-audit.test.ts",
+   "reason": "運営の記録・出来事の行と、呼んだ人のできることで答えが変わる。種では作れない（K-2033）",
+   "covers": {
+    "test_get_ops_audit_ok": "K2033-API-001",
+    "test_get_ops_audit_shape": "K2033-API-001",
+    "test_get_ops_audit_rejected_401": "K2033-API-007",
+    "test_get_ops_audit_rejected_403": "K2033-API-007",
+    "test_get_ops_audit_rejected_422": "K2033-API-006"
+   },
+   "na": {
+    "test_get_ops_audit_rate_limited": "読む口の上限（60/min/user）は入口の共通の作り（K-144）で、運営の一覧の口と同じ数え方。この口だけの行は持たない",
+    "test_get_ops_audit_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_audit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）",
+    "test_get_ops_audit_session_unresolved": "運営の文脈が解けない時の 401 は入口の共通の作り（K-144）。口ごとに見ない"
+   }
+  }
+ }
+}

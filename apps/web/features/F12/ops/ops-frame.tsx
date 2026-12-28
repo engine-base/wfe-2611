@@ -7,7 +7,7 @@
 //   答えを待つ間と答えが読めないとき（503・網の切れ・E-AUTH-010・caps の形が違う）は、この PC に残した運営の印（lib/shell-view の
 //   kaname.shell-view-ops）の前回のできることで決めた項目だけを数の印なしで出す（後から増えも減りもしない・D-192.3）。
 //   印が無い（印 kaname.token が無いときも）・caps を持たない古い印ならメニューの所に棒。待つ間の本文は棒で、頁は答えの後に描く（頁の口を答えの前に呼ばない）
-import { FileText, Route as RouteIcon } from "lucide-react";
+import { ClipboardList, FileText, Route as RouteIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { PageLoading } from "@/components/k";
@@ -59,8 +59,9 @@ const navOf = (screen: OpsScreen) =>
   [...OPS_NAV, OPS_TEAM_NAV].find((it) => it.screens.includes(screen)) ?? OPS_NAV[0]!;
 
 /** 左のバーの、OPS_NAV の下に足す行（v2 で本体に入った画面。下見 /dev/mock/v2 の左のバーと同じ名前・同じ印・同じ置き場。
- *  運営の人なら誰でも読める頁なので、できることでは出し分けない・D-200.4・D-200.5）。画面が本体に入るたびに 1 行足す */
+ *  運営の人なら誰でも読める頁なので、できることでは出し分けない・D-200.4・D-200.5・D-200.16）。画面が本体に入るたびに 1 行足す */
 export const OPS_EXTRA: readonly Omit<OpsExtraNav, "current">[] = [
+  { label: "運営の記録", href: "/ops/audit", icon: ClipboardList },
   { label: "AI の動かし方と使用量", href: "/ops/llm", icon: RouteIcon },
   { label: "開示資料", href: "/ops/disclosure", icon: FileText },
 ];
