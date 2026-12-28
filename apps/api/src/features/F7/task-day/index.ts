@@ -1,4 +1,4 @@
-// タスク /tasks の「今日の分」を読む・確定する・締める（K-2017・D-068・関門 C2）：getMyTaskDay・commitMyTaskDay・closeMyTaskDay。
+// チケットの「今日やること」の今日の分を読む・確定する・締める（K-2017・D-068・関門 C2）：getMyTaskDay・commitMyTaskDay・closeMyTaskDay。
 //   行はチケット（tickets）。選んだ物と計画だけを daily_plans と app.task_day_items に持つ。
 //   使えるチケットか・締めたか・証跡は DB の関数（20261228100000_task_day.sql）が 1 つの取引で持つ。ここは入力と断りの写しだけ
 import type { HookArgs, HookReply } from "../../../contract/deps.js";

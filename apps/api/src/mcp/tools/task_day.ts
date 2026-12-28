@@ -1,4 +1,4 @@
-// K-2017：タスク（今日の分）の道具 8（読む・確定・締め・案を読む・案を頼む・印・道しるべの見え方・まとめの 1 行）。
+// K-2017：今日の分（チケットの「今日やること」・K-2037）の道具 8（読む・確定・締め・案を読む・案を頼む・印・道しるべの見え方・まとめの 1 行）。
 //   どの道具も今の口を K-1516 の中の呼び出し（api）で 1 回呼び、答えを toResult で写すだけ（判定を別に持たない・D-191.5）。
 //   日付の形・数の上限・重なりは口の 422 がそのまま返る。人は鍵から決まる（ほかの人の id は受けない）。
 //   PC が呼ぶ口（reportTaskNote・auth device）の道具は作らない
@@ -9,7 +9,7 @@ type In = Record<string, unknown>;
 
 const DATE: JsonProp = { type: "string", description: "日付（YYYY-MM-DD・日本の暦）" };
 const DATE_OR_TODAY: JsonProp = { type: "string", description: "日付（YYYY-MM-DD・日本の暦）。書かなければ今日" };
-const LINK = "/tasks";
+const LINK = "/tickets?view=today";
 /** 読む道具・書く道具の印（どれも本人の物だけ・カードは出さない・消す物は無い） */
 const READ = { readOnly: true, destructive: false, group: "self", card: null } as const;
 const WRITE = { ...READ, readOnly: false } as const;
@@ -137,9 +137,9 @@ export const tools: readonly McpTool[] = [
   },
   {
     name: "list_my_task_queue",
-    title: "詰まっている・引き継げる・行き先のないタスクを読む",
+    title: "詰まっている・引き継げる・目標が決まっていないチケットを読む",
     description:
-      "詰まっている（blocked：保留・承認待ち・止まった実行・PC が閉じている）、引き継げる仕事（pool：自分のグループのほかの人の物）、行き先のないタスク（orphan：目標をまだ決めていない物）のどれか 1 つの行と、3 つの数を読む。",
+      "詰まっている（blocked：保留・承認待ち・止まった実行・PC が閉じている）、引き継げる仕事（pool：自分のグループのほかの人の物）、目標が決まっていないチケット（orphan：目標をまだ決めていない物）のどれか 1 つの行と、3 つの数を読む。",
     operationIds: ["listMyTaskQueue"],
     ...READ,
     inputSchema: {

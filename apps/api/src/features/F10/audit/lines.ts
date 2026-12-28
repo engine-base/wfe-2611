@@ -109,12 +109,12 @@ const LINES: Record<string, (r: LineRow) => string> = {
     onTicket(r, r.payload["paused"] === false ? "くり返しを再開した" : "くり返しを一時的に止めた"),
   "ticket_repeat.stop": (r) => onTicket(r, "くり返しが終わった"),
   "ticket_repeat.fire": (r) => onTicket(r, "くり返しで次のチケットを作った"),
-  // タスク（K-2017。書いた中身は payload に無い）
+  // 今日やること（K-2017・K-2037。書いた中身は payload に無い）
   "task_day.commit": () => "今日の分を確定した",
   "task_day.close": () => "その日を締めた",
-  "task_note.requested": () => "タスクの案を自分のAI に頼んだ",
-  "task_note.ready": () => "タスクの案を受け取った",
-  "task_note.failed": () => "タスクの案を作れなかった",
+  "task_note.requested": () => "今日やることの案を自分のAI に頼んだ",
+  "task_note.ready": () => "今日やることの案を受け取った",
+  "task_note.failed": () => "今日やることの案を作れなかった",
   "talk_digest.item_changed": () => "会話のまとめの行を変えた",
   "ticket.task_mark": (r) => onTicket(r, "次の一手か目標の選びを変えた"),
 };
