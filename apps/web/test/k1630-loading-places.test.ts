@@ -99,7 +99,7 @@ const PLACES: Readonly<Record<string, Place>> = {
   },
   "features/F11/share/views.tsx": { n: 1, at: "小窓 Dialog の本文（余白のある .k-dialog-body・形 lines）" },
   "features/F3/connect-pc/connect-pc.tsx": { n: 2, at: "頁の枠 PcFrame の中" },
-  "features/F3/credentials/credentials-screen.tsx": { n: 1, at: "頁の枠の中（タブの下）" },
+  "features/F3/credentials/credentials-screen.tsx": { n: 2, at: "頁の枠の中（タブの下・役が分かるまでの見出しの下）" },
   "features/F4/create-ticket/create-ticket.tsx": {
     n: 1,
     panel: 1,

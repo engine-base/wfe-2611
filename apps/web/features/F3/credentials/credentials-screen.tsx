@@ -87,6 +87,25 @@ function useCredentialList(): { list: ListState; load: (quiet?: boolean) => Prom
 /** 外枠と同じ鍵の自分の情報（会社名は workspace_name・K-253） */
 type Me = Awaited<ReturnType<typeof me>> & { workspace_name?: string | null };
 
+const CRUMBS = [ME_CRUMB, { label: "預けたログイン情報" }];
+
+/** 役が分かるまでの形（K-2036）：外枠・自分の設定の中のメニュー・見出しは出したまま、本文だけ共通の読み込み中。預けた物と操作は出さない */
+export function CredentialsWaiting() {
+  return (
+    <ShellFrame screen={SCREEN} crumbs={CRUMBS}>
+      <div className="k-me-wrap">
+        <MeSub current="credentials" />
+        <section className="k-page k-me-page" aria-label="預けたログイン情報">
+          <header className="k-page-head">
+            <h1>預けたログイン情報</h1>
+          </header>
+          <LoadingBody shape="table" label="確かめています…" />
+        </section>
+      </div>
+    </ShellFrame>
+  );
+}
+
 export function CredentialsScreen() {
   const { list, load } = useCredentialList();
   const [tab, setTab] = useState<Layer>("workspace");
@@ -135,7 +154,7 @@ export function CredentialsScreen() {
   const items = rows.filter((it) => it.layer === tab);
   const rowOf = (id: string) => rows.find((it) => it.id === id);
   return (
-    <ShellFrame screen={SCREEN} crumbs={[ME_CRUMB, { label: "預けたログイン情報" }]}>
+    <ShellFrame screen={SCREEN} crumbs={CRUMBS}>
       <div className="k-me-wrap">
         <MeSub current="credentials" />
         <section className="k-page k-me-page" aria-labelledby="credentials-title">

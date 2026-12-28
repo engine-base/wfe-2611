@@ -1,6 +1,7 @@
 // 運営が、2 段階認証で入れなくなった人を確かめて外す（K-2045）の契約の口 7 本。振る舞いの本体は apps/api/src/features/F12/ops-recovery/
 import type { Hook } from "../contract/deps.js";
 import { opsRecoveryFeature, type OpsRecoveryDeps } from "../features/F12/ops-recovery/index.js";
+import { opsMailDeps } from "../ops-mail.js";
 import { defineHooks } from "./registry.js";
 
 export function opsRecoveryHooks(d: OpsRecoveryDeps): Record<string, Hook> {
@@ -18,16 +19,6 @@ export function opsRecoveryHooks(d: OpsRecoveryDeps): Record<string, Hook> {
 
 export const register = defineHooks({
   name: "opsRecoveryHooks",
-  make: (d) =>
-    opsRecoveryHooks({
-      appPool: d.appPool,
-      ...(d.mailer ? { mailer: d.mailer } : {}),
-      // 要求の時に読む（make で読まない・葉の土台 leafHooks は appPool しか渡さない）
-      config: {
-        get opsEmail() {
-          return d.config.opsEmail;
-        },
-      },
-    }),
+  make: (d) => opsRecoveryHooks({ appPool: d.appPool, ...opsMailDeps(d) }),
   fuzz: "same",
 });
