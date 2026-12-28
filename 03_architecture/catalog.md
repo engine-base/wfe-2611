@@ -97,15 +97,15 @@ API 497（作った 458・後のフェーズの行為だけ 23）・前の道す
 | `error_events` | internal |  |  |  |
 | `export_jobs` | skeleton |  |  |  |
 | `goal_ai_notes` | internal |  |  |  |
-| `goal_allocations` | skeleton |  |  |  |
+| `goal_allocations` | skeleton | F7 |  |  |
 | `goal_entries` | internal |  |  |  |
 | `goal_layer_rules` | internal |  |  |  |
-| `goal_versions` | skeleton |  |  |  |
-| `goals` | skeleton |  |  |  |
+| `goal_versions` | skeleton | F7 |  |  |
+| `goals` | skeleton | F7 |  |  |
 | `guest_group_members` | skeleton |  |  |  |
 | `guest_groups` | skeleton |  |  |  |
 | `handover_rules` | skeleton |  | F8 |  |
-| `hypotheses` | internal |  |  |  |
+| `hypotheses` | internal | F7 |  |  |
 | `hypothesis_idea_goals` | internal |  |  |  |
 | `inquiries` | skeleton | F1,F12 |  | ○ |
 | `invitations` | skeleton | F1,F10,F2 |  | ○ |
@@ -141,7 +141,7 @@ API 497（作った 458・後のフェーズの行為だけ 23）・前の道す
 | `mail_outbox` | internal |  |  |  |
 | `mcp_group_uses` | internal |  |  |  |
 | `measure_tickets` | internal |  |  |  |
-| `measures` | internal |  |  |  |
+| `measures` | internal | F7 |  |  |
 | `member_email_changes` | internal |  |  |  |
 | `member_kinds` | internal |  |  |  |
 | `member_skill_runs` | skeleton | F5 |  |  |
@@ -222,7 +222,7 @@ API 497（作った 458・後のフェーズの行為だけ 23）・前の道す
 | `tickets` | skeleton | F3,F4,F5,F6,F7 | F11,F8 | ○ |
 | `two_factor_help_settings` | internal |  |  |  |
 | `two_factor_helps` | internal |  |  |  |
-| `units` | skeleton |  |  |  |
+| `units` | skeleton | F7 |  |  |
 | `usage_meters` | skeleton |  |  |  |
 | `validations` | internal |  |  |  |
 

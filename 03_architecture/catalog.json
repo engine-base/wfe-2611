@@ -9020,7 +9020,9 @@
    "table": "goal_allocations",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
-   "writes": [],
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -9060,7 +9062,9 @@
    "table": "goal_versions",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
-   "writes": [],
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -9068,7 +9072,9 @@
    "table": "goals",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
-   "writes": [],
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -9102,7 +9108,9 @@
    "table": "hypotheses",
    "class": "internal",
    "why": "目標に付けた仮説（課題・見る数字・状態・学び）。書くのは app の関数（K-2054）だけ。口 listHypotheses ほかの答えとして出る（D-210）",
-   "writes": [],
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -9484,7 +9492,9 @@
    "table": "measures",
    "class": "internal",
    "why": "仮説の施策（予算・使ったお金・期間・手順）。書くのは app の関数（K-2054）だけ。口 listHypotheses の measures として出る（D-210）",
-   "writes": [],
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -10456,7 +10466,9 @@
    "table": "units",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
-   "writes": [],
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
