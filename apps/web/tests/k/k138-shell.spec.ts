@@ -242,7 +242,8 @@ test("K138-SH-001 役 owner（R1）・/tickets：左のメニューの項目が 
   await expect.poll(() => navLabels(page)).toEqual(want);
   const canvas = await canvasSigs(browser, "Main", ".kn-nav > a.kn-item:not(:has(> span:not(.kn-lbl)))", 1440);
   expect(canvas).toHaveLength(6);
-  const inCanvas = ".k-nav > .k-nav-item:not(:has(.k-group-mark)):not([title='タスク']):not([title='会社モデル'])";
+  const inCanvas =
+    ".k-nav > .k-nav-item:not(:has(.k-group-mark)):not([title='タスク']):not([title='台帳']):not([title='会社モデル'])";
   expect(await svgSigs(page, inCanvas)).toEqual(canvas);
 });
 

@@ -17,6 +17,15 @@ const CORS = {
   "access-control-expose-headers": "set-auth-token",
 };
 export const MENU = 'nav[aria-label="運営のメニュー"]';
+/** 運営の人なら誰にでも出る 3 行（D-200.16・D-200.4・D-200.5）。できることで出し分ける項目のすぐ下・「運営の人」の上に並ぶ */
+export const EXTRA_LABELS = ["運営の記録", "AI の動かし方と使用量", "開示資料"] as const;
+export const EXTRA_HREFS = ["/ops/audit", "/ops/llm", "/ops/disclosure"] as const;
+/** できることで出る項目の並びに、上の 3 行を本番と同じ所へ入れる */
+export const withExtra = (labels: readonly string[]): string[] => [
+  ...labels.filter((l) => l !== "運営の人"),
+  ...EXTRA_LABELS,
+  ...labels.filter((l) => l === "運営の人"),
+];
 
 type Reply = { status: number; body: unknown; headers?: Record<string, string> };
 export interface OpsMock {

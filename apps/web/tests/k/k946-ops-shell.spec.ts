@@ -7,10 +7,12 @@
 //   v1.0.6.1（K-1563・D-192.1・D-192.3）：左のメニューはできることに無い項目を出さない。答えが読めないときは、この PC に残した前回のできることで出す。
 //   UI-010・014 は全部を持つ人に、UI-012・013・017 は出る数を替えた（11_tickets/K-1563.md「前からの試験を替えた所」）
 //   K-2030（2026-12-28 の決め）：左のメニューに独立した行「プラン」（配るもの のすぐ下・/ops/plans）が増えた。UI-010・014 の並びと数を 7 つに替えた（11_tickets/K-2030.md「前からの試験を替えた所」）
+//   D-200.4・D-200.5・D-200.16：運営の人なら誰にでも出る 3 行（運営の記録・AI の動かし方と使用量・開示資料）が増えた。題の「n つ」はできることで出る項目の数
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
 import { AUTH_PAIRS, MATCH_WIDTHS, matchMock } from "./stage2-match";
 import { FORBIDDEN, overflowX } from "./f12-mock-kit";
+import { EXTRA_LABELS, withExtra } from "./ops-mock";
 import { expectArrived } from "../_lib/arrive";
 
 const BOX = '[data-part="auth-box"]';
@@ -305,7 +307,7 @@ test.describe("K-946 /ops の入れ物（入っていない・役が違う）", 
     const nav = page.locator(MENU);
     // K-1563（D-192.1・D-192.3）：既定のできること（inquiry・money）では 3 つ。答えが読めない（E-AUTH-010）ときも、入ったときの答えで残した前回のできること（inquiry・money）で 3 つ
     const stays = async (n: number) => {
-      await expect(nav.locator(".k-nav-item .k-nav-label")).toHaveCount(n);
+      await expect(nav.locator(".k-nav-item .k-nav-label")).toHaveCount(n + EXTRA_LABELS.length);
       expect(new URL(page.url()).pathname).toBe("/ops");
       expect(new URL(page.url()).searchParams.get("step")).toBeNull();
       await expect(page.getByRole("heading", { level: 1, name: /規約/ })).toHaveCount(0);
@@ -334,7 +336,7 @@ test.describe("K-946 運営の外枠", () => {
     await signedIn(page, local(baseURL));
     const nav = page.locator(MENU);
     const labels = await nav.locator(".k-nav-item .k-nav-label").allInnerTexts();
-    expect(labels).toEqual([...NAV, "運営の人"]);
+    expect(labels).toEqual(withExtra([...NAV, "運営の人"]));
     for (const [label, href] of Object.entries(NAV_HREF))
       expect(await nav.locator(".k-nav-item", { hasText: label }).first().getAttribute("href"), label).toBe(href);
     await expect(nav.locator('.k-nav-item[aria-current="page"]')).toHaveText(/ワークスペース/);
@@ -364,7 +366,9 @@ test.describe("K-946 運営の外枠", () => {
     const m = await mockApi(page);
     m.on.shell = () => ({ status: 200, body: shellBody({ caps: ["inquiry"] }) });
     await signedIn(page, local(baseURL));
-    await expect(page.locator(MENU).locator(".k-nav-item .k-nav-label")).toHaveText(["ワークスペース", "問い合わせ"]);
+    await expect(page.locator(MENU).locator(".k-nav-item .k-nav-label")).toHaveText(
+      withExtra(["ワークスペース", "問い合わせ"]),
+    );
   });
 
   test("K946-UI-013 外枠の口が落ちた（503・網が切れた）：左のメニューは、入ったときの答えでこの PC に残した前回のできること（inquiry・money）で ワークスペース・問い合わせ・請求 の 3 つ（K-1563 D-192.3）・右上の人（ログインの人）は出し、数の印は出さない。外枠は文を足さない（勧めで仮置き・聞くこと 追加 1）", async ({
@@ -376,14 +380,18 @@ test.describe("K-946 運営の外枠", () => {
     m.on.shell = () => ({ status: 503, body: { code: "E-PAGE-003" } });
     await reloadAnswered(page, "response");
     const nav = page.locator(MENU);
-    await expect(nav.locator(".k-nav-item .k-nav-label")).toHaveText(["ワークスペース", "問い合わせ", "請求"]);
+    await expect(nav.locator(".k-nav-item .k-nav-label")).toHaveText(
+      withExtra(["ワークスペース", "問い合わせ", "請求"]),
+    );
     await expect(nav.locator(".k-nav-badge")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "高本 聖斗のメニュー", exact: true }).locator(".k-avatar"),
     ).toHaveText("高");
     m.on.shell = () => "abort";
     await reloadAnswered(page, "requestfailed");
-    await expect(nav.locator(".k-nav-item .k-nav-label")).toHaveText(["ワークスペース", "問い合わせ", "請求"]);
+    await expect(nav.locator(".k-nav-item .k-nav-label")).toHaveText(
+      withExtra(["ワークスペース", "問い合わせ", "請求"]),
+    );
     await expect(nav.locator(".k-nav-badge")).toHaveCount(0);
   });
 
@@ -397,7 +405,7 @@ test.describe("K-946 運営の外枠", () => {
     await page.getByRole("button", { name: "メニューを開く", exact: true }).click();
     await expect(page.locator(MENU)).toBeHidden();
     const drawer = page.locator("#k-op-drawer");
-    await expect(drawer.locator(".k-nav-item .k-nav-label")).toHaveCount(7);
+    await expect(drawer.locator(".k-nav-item .k-nav-label")).toHaveText(withExtra([...NAV, "運営の人"]));
     await drawer.locator(".k-nav-item", { hasText: "お知らせ" }).click();
     await page.waitForURL(/\/ops\/notices$/);
   });

@@ -7,13 +7,15 @@
 //   この試験の行が見たいのは「全部の項目（K-2030 の後は 7 つ）」なので、外枠の答えと残した値をできることの全部（ALL）の人にした（期待は替えない）。
 //   UI-002・006・012 の置き場の期待は { v: 1, member_id, caps } に替えた（11_tickets/K-1563.md「前からの試験を替えた所」）
 //   K-2030（2026-12-28 の決め）：左のメニューに独立した行「プラン」が増えたので、全部を持つ人の項目と棒の数を 6 → 7 に替えた（11_tickets/K-2030.md「前からの試験を替えた所」）
+//   D-200.4・D-200.5・D-200.16：運営の人なら誰にでも出る 3 行（運営の記録・AI の動かし方と使用量・開示資料）が、できることで出る項目の下に増えた。
+//   題の「n つ」はできることで出る項目の数。並びの期待は 3 行を入れた全部（ops-mock.ts の withExtra）で、ほかの行が混ざれば赤になる
 import { expect, test, type Page } from "@playwright/test";
-import { MENU, mockOps, shellOf, uid, type OpsMock } from "./ops-mock";
+import { MENU, mockOps, shellOf, uid, withExtra, type OpsMock } from "./ops-mock";
 
 const KEY = "kaname.shell-view-ops";
 const TOKEN = "tok-k965";
 const MEMBER = uid(0x9a1);
-const NAV = ["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "プラン", "運営の人"] as const;
+const NAV = withExtra(["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "プラン", "運営の人"]);
 /** できることの全部（ops-team-mock.ts の CAPS と同じ 9 つ・D-192.1 で 7 つ全部が出る人） */
 const ALL = ["inquiry", "peek", "money", "stop", "notice", "distribute", "plan_propose", "plan_decide", "ops_people"];
 /** 残した運営の印（K-1563 の後の形：前回のできることも持つ） */
@@ -115,7 +117,7 @@ test.describe("K-1409 運営の外枠の読み中", () => {
     await mockOpsAll(page);
     await seed(page, false);
     await openOps(page);
-    await expect(items(page)).toHaveCount(7);
+    await expect(items(page)).toHaveCount(NAV.length);
     await expect.poll(async () => JSON.parse((await stored(page)) ?? "null")).toEqual(KEPT);
   });
 
@@ -166,7 +168,7 @@ test.describe("K-1409 運営の外枠の読み中", () => {
     await seed(page, true);
     await openOps(page);
     await expect.poll(() => listCalls(m)).toBeGreaterThan(0);
-    await expect(items(page)).toHaveCount(7);
+    await expect(items(page)).toHaveCount(NAV.length);
     await expect(badges(page)).toHaveCount(0);
     await expect(page.locator("#k-main h1").first()).toBeVisible();
     expect(JSON.parse((await stored(page)) ?? "null")).toEqual(KEPT);
@@ -180,7 +182,7 @@ test.describe("K-1409 運営の外枠の読み中", () => {
     await seed(page, true);
     await openOps(page);
     await expect(page.locator("#k-main h1").first()).toBeVisible();
-    await expect(items(page)).toHaveCount(7);
+    await expect(items(page)).toHaveCount(NAV.length);
     await expect(badges(page)).toHaveCount(0);
     expect(JSON.parse((await stored(page)) ?? "null")).toEqual(KEPT);
   });
@@ -277,6 +279,8 @@ test.describe("K-1409 下絵の置き場", () => {
     });
     await page.reload();
     await expect(items(page).first()).toBeVisible();
-    expect(await opsShape(page), "残した値がある").toEqual(drawn["v104-pages-ops-kept"]);
+    // 下絵はできることで出る項目だけを描く。本番はその下に誰にでも出る 3 行が入る
+    const kept = drawn["v104-pages-ops-kept"]!;
+    expect(await opsShape(page), "残した値がある").toEqual({ ...kept, items: withExtra(kept.items) });
   });
 });

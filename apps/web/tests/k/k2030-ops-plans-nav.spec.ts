@@ -5,11 +5,13 @@
 //     ③ 頁の頭の「配るものの中」にプランの行き先が無い（プランの頁には行き先の行そのものが無い） ④ 古い道 /ops/skills/plans とその下は、問い合わせの字を付けたまま /ops/plans の同じ下の道へ着く。
 //   「プラン」を出すのは plan_propose か plan_decide を持つ運営の人（プランを読む口 listOpsPlans の中の確かめと同じ）。
 //   口は網の手前で差し替える（ops-mock.ts → ops-plans-mock.ts → ops-plan-mcp-mock.ts → ops-templates-mock.ts）。今は ops-plans-mock.ts の NOW に止める。固定の待ちは使わない。
+//   D-200.4・D-200.5・D-200.16：運営の人なら誰にでも出る 3 行（運営の記録・AI の動かし方と使用量・開示資料）が、できることで出る項目の下に増えた。
+//   題の「n つ」はできることで出る項目の数。並びの期待は 3 行を入れた全部（ops-mock.ts の withExtra）で、ほかの行が混ざれば赤になる
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。行 ID は 11_tickets/K-2030.md の表と 1 対 1
 import { expect, test, type Page } from "@playwright/test";
 import { expectArrived } from "../_lib/arrive";
 import { overflowX } from "./f12-mock-kit";
-import { MENU, local, mockOps, shellOf, signInOps, uid, type OpsMock } from "./ops-mock";
+import { MENU, local, mockOps, shellOf, signInOps, uid, withExtra, type OpsMock } from "./ops-mock";
 import { ME, mockPlans, NOW, PROPOSAL_ID, type PlansMock } from "./ops-plans-mock";
 import { mockPlanMcp, type McpMock } from "./ops-plan-mcp-mock";
 import { mockTemplates } from "./ops-templates-mock";
@@ -24,7 +26,7 @@ const OPERATIONS = "/ops/skills/operations";
 const MOCK = "/dev/mock/v2/v2-ops-plans";
 /** できることの全部（ops-team-mock.ts の CAPS と同じ 9 つ） */
 const ALL = ["inquiry", "peek", "money", "stop", "notice", "distribute", "plan_propose", "plan_decide", "ops_people"];
-const NAV_ALL = ["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "プラン", "運営の人"];
+const NAV_ALL = withExtra(["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "プラン", "運営の人"]);
 /** プランの 5 頁：道・題・いまの場所の字 */
 const PLAN_PAGES: readonly (readonly [string, string, readonly string[]])[] = [
   [PLANS, "プラン", ["プラン"]],
@@ -279,7 +281,7 @@ test.describe("K-2030 できること・幅・待つ間・失敗", () => {
     baseURL,
   }) => {
     const w = await open(page, baseURL, "/ops", ["distribute"]);
-    await expect(labels(page)).toHaveText(["ワークスペース", "配るもの"]);
+    await expect(labels(page)).toHaveText(withExtra(["ワークスペース", "配るもの"]));
     const caps = (c: string[]) => () => ({
       status: 200,
       body: { data: shellOf({ operator: { member_id: ME.member_id, caps: c } }) },
@@ -297,7 +299,7 @@ test.describe("K-2030 できること・幅・待つ間・失敗", () => {
       const done = page.waitForResponse((r) => /\/api\/v1\/ops\/shell$/.test(r.url()));
       await page.reload();
       await done;
-      await expect(labels(page), c.join(",")).toHaveText(want);
+      await expect(labels(page), c.join(",")).toHaveText(withExtra(want));
     }
   });
 
@@ -306,12 +308,12 @@ test.describe("K-2030 できること・幅・待つ間・失敗", () => {
     baseURL,
   }) => {
     await open(page, baseURL, PLANS, ["distribute"]);
-    await expect(labels(page)).toHaveText(["ワークスペース", "配るもの"]);
+    await expect(labels(page)).toHaveText(withExtra(["ワークスペース", "配るもの"]));
     await expect(items(page).and(page.locator('[aria-current="page"]'))).toHaveCount(0);
     await expect(crumbs(page)).toHaveText(["プラン"]);
     const p2 = await page.context().newPage();
     await open(p2, baseURL, TPL, ["plan_decide"]);
-    await expect(labels(p2)).toHaveText(["ワークスペース", "プラン"]);
+    await expect(labels(p2)).toHaveText(withExtra(["ワークスペース", "プラン"]));
     await expect(items(p2).and(p2.locator('[aria-current="page"]'))).toHaveCount(0);
     await p2.goto(`${local(baseURL)}${PLANS}`);
     await expect(h1(p2)).toHaveText("プラン");
@@ -422,7 +424,7 @@ test.describe("K-2030 できること・幅・待つ間・失敗", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     expect((await page.goto(PLANS))?.status()).toBe(200);
     await expect(page.getByRole("button", { name: "もう一度", exact: true })).toBeVisible();
-    await expect(labels(page)).toHaveText(["ワークスペース", "プラン"]);
+    await expect(labels(page)).toHaveText(withExtra(["ワークスペース", "プラン"]));
     await expect(here(page)).toHaveText(["プラン"]);
     await expect(page.locator(`${MENU} .k-nav-badge`)).toHaveCount(0);
     await expect(crumbs(page)).toHaveText(["プラン"]);

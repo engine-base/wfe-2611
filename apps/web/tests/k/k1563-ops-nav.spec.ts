@@ -8,10 +8,12 @@
 //   「一瞬も出ない」は、頁を読む前に置いた MutationObserver が、描かれた左のメニューの項目の字を全部覚えて見る（描く前に走る）。
 //   K-2030（2026-12-28 の決め）：左のメニューに独立した行「プラン」（配るもの のすぐ下・/ops/plans・できることは plan_propose か plan_decide）が増えた。
 //   できること 6 つの人（plan_propose を持つ）は 5 つ・全部を持つ人は 7 つ・棒は 7 に替えた（11_tickets/K-2030.md「前からの試験を替えた所」）。
+//   D-200.4・D-200.5・D-200.16：運営の人なら誰にでも出る 3 行（運営の記録・AI の動かし方と使用量・開示資料）が、できることで出る項目の下に増えた。
+//   題の「n つ」はできることで出る項目の数。並びの期待は 3 行を入れた全部（ops-mock.ts の withExtra）で、ほかの行が混ざれば赤になる
 //   行 ID は 11_tickets/K-1563.md の表と 1 対 1。テストはチケットを切る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）
 import { expect, test, type Page } from "@playwright/test";
 import { expectDisabled } from "../_lib/hydrated";
-import { MENU, local, mockOps, shellOf, signInOps, uid, type OpsMock } from "./ops-mock";
+import { EXTRA_HREFS, MENU, local, mockOps, shellOf, signInOps, uid, withExtra, type OpsMock } from "./ops-mock";
 import { mockTeam } from "./ops-team-mock";
 
 const DRAWER = 'nav[aria-label="運営のメニュー（引き出し）"]';
@@ -24,9 +26,9 @@ const NOTE = "顧客の画面とは別の場所。操作はすべて運営の記
 const SIX = ["inquiry", "peek", "stop", "notice", "distribute", "plan_propose"];
 /** できることの全部（ops-team-mock.ts の CAPS と同じ 9 つ） */
 const ALL = ["inquiry", "peek", "money", "stop", "notice", "distribute", "plan_propose", "plan_decide", "ops_people"];
-const NAV_ALL = ["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "プラン", "運営の人"];
-const NAV_SIX = ["ワークスペース", "問い合わせ", "お知らせ", "配るもの", "プラン"];
-const HREF_SIX = ["/ops", "/ops/support", "/ops/notices", "/ops/skills", "/ops/plans"];
+const NAV_ALL = withExtra(["ワークスペース", "問い合わせ", "お知らせ", "請求", "配るもの", "プラン", "運営の人"]);
+const NAV_SIX = withExtra(["ワークスペース", "問い合わせ", "お知らせ", "配るもの", "プラン"]);
+const HREF_SIX = ["/ops", "/ops/support", "/ops/notices", "/ops/skills", "/ops/plans", ...EXTRA_HREFS];
 /** SIX の人に一度も描かれてはいけない字 */
 const HIDDEN_SIX = ["請求", "運営の人"];
 
@@ -127,14 +129,14 @@ test.describe("K-1563 できることで出す左のメニュー", () => {
     baseURL,
   }) => {
     await signedIn(page, baseURL, ["inquiry"]);
-    await expect(labels(page)).toHaveText(["ワークスペース", "問い合わせ"]);
+    await expect(labels(page)).toHaveText(withExtra(["ワークスペース", "問い合わせ"]));
     await expect(items(page).filter({ hasText: "問い合わせ" }).locator(".k-nav-badge")).toHaveText("3");
     await expect(badges(page)).toHaveCount(1);
   });
 
   test("K1563-UI-003 できることが 0：ワークスペース だけ。数の印 0・下の注記は出る", async ({ page, baseURL }) => {
     await signedIn(page, baseURL, []);
-    await expect(labels(page)).toHaveText(["ワークスペース"]);
+    await expect(labels(page)).toHaveText(withExtra(["ワークスペース"]));
     await expect(badges(page)).toHaveCount(0);
     await expect(page.locator(MENU).getByText(NOTE, { exact: true })).toBeVisible();
   });
@@ -152,6 +154,7 @@ test.describe("K-1563 できることで出す左のメニュー", () => {
       "/ops/billing",
       "/ops/skills",
       "/ops/plans",
+      ...EXTRA_HREFS,
       "/ops/team",
     ]);
     await expect(items(page).filter({ hasText: "問い合わせ" }).locator(".k-nav-badge")).toHaveText("3");
@@ -163,7 +166,7 @@ test.describe("K-1563 できることで出す左のメニュー", () => {
     baseURL,
   }) => {
     const m = await signedIn(page, baseURL, ["money"]);
-    await expect(labels(page)).toHaveText(["ワークスペース", "請求"]);
+    await expect(labels(page)).toHaveText(withExtra(["ワークスペース", "請求"]));
     await expect(items(page).filter({ hasText: "請求" }).locator(".k-nav-badge")).toHaveText("2");
     for (const [cap, want] of [
       ["notice", ["ワークスペース", "お知らせ"]],
@@ -175,7 +178,7 @@ test.describe("K-1563 できることで出す左のメニュー", () => {
     ] as const) {
       m.on.shell = () => capsShell([cap]);
       await reloadAnswered(page);
-      await expect(labels(page), cap).toHaveText([...want]);
+      await expect(labels(page), cap).toHaveText(withExtra(want));
     }
   });
 });
@@ -228,7 +231,7 @@ test.describe("K-1563 道を直に開く・幅", () => {
     baseURL,
   }) => {
     await signedIn(page, baseURL, SIX, "/ops", 768);
-    await expect(items(page)).toHaveCount(5);
+    await expect(items(page)).toHaveCount(5 + EXTRA_HREFS.length);
     expect(await hrefs(page)).toEqual(HREF_SIX);
   });
 
@@ -501,7 +504,9 @@ test.describe("K-1563 守り・下絵", () => {
         await page.setViewportSize({ width: w, height: w < 768 ? 812 : 900 });
         expect((await page.goto(`/dev/mock/f12-ops/${id}`))?.status()).toBe(200);
         await expect(labels(page, nav).first()).toBeAttached();
-        const drawn = await shape();
+        // 下絵はできることで出る項目だけを描く。本番はその下に誰にでも出る 3 行が入る
+        const bare = await shape();
+        const drawn = { ...bare, labels: withExtra(bare.labels) };
         expect(await overflow(page)).toBeLessThanOrEqual(0);
         await signedIn(page, baseURL, [...caps], "/ops", w);
         if (w < 768) await page.getByRole("button", { name: "メニューを開く", exact: true }).click();
