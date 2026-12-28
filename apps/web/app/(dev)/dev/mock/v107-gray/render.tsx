@@ -20,6 +20,7 @@ import { ListSideLinks } from "./render-list-side";
 import { LogOps } from "./render-log-ops";
 import { OverviewAmounts, OverviewAmountsNone } from "./render-overview-amounts";
 import { PcSettings } from "./render-pc-settings";
+import { DueTime } from "./render-due-time";
 import { SignalDays } from "./render-signals";
 import { StuckMarks } from "./render-stuck";
 import { RunLogFilter } from "./render-run-log";
@@ -133,6 +134,7 @@ const VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-list-side": ListSideLinks,
   "v107-signals": SignalDays,
   "v107-stuck": StuckMarks,
+  "v107-due-time": DueTime,
   "v107-log-ops": LogOps,
   "v107-overview-amounts": OverviewAmounts,
   "v107-overview-amounts-none": OverviewAmountsNone,

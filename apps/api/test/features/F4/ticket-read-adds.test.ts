@@ -219,6 +219,7 @@ describe("K-560 一覧の行の scope（チケットを置いたグループ）"
         "depth",
         "due_on",
         "due_soon",
+        "due_time",
         "id",
         "kind",
         "number",

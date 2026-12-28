@@ -53,6 +53,8 @@ export interface Detail {
     number: string;
     title: string;
     due_on: string | null;
+    /** 期限の時刻 HH:MM（K-1966） */
+    due_time?: string | null;
     start_on: string | null;
     /** 優先度の段の key（会社の優先度のマスタ ticket_priorities.key・K-1427） */
     priority: string;

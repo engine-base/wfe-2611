@@ -108,19 +108,7 @@
   min-height: var(--k-c-dialog-button-height);
 }
 
-/* 時刻の行（まだ使えない・押せない形）と、変えるときの注記 */
-.k-f4-due-time {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--k-s-sm);
-  padding: var(--k-c-input-pad);
-  border: var(--k-c-input-border);
-  border-radius: var(--k-c-input-radius);
-  background: var(--k-c-input-bg);
-  opacity: var(--k-c-button-disabled-opacity);
-  cursor: not-allowed;
-}
+/* 変えるときの注記 */
 .k-f4-due-note {
   margin: 0;
   color: var(--k-on-surface-variant);

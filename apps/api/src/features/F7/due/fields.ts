@@ -7,12 +7,21 @@ import type pg from "pg";
 import type { Row } from "@kaname/db/repository";
 import type { HookReply } from "../../../contract/deps.js";
 import type { GroupResult, TicketFieldGroup } from "../../ticket-update/fields.js";
-import { DATE_MESSAGE, ONLY_WITH_DUE, PAIR_MESSAGE, invalid, replyOf, withField } from "./errors.js";
+import { DATE_MESSAGE, ONLY_WITH_DUE, PAIR_MESSAGE, TIME_MESSAGE, invalid, replyOf, withField } from "./errors.js";
 
 /** この組が受ける欄 */
-export const DUE_FIELDS = ["due_on", "start_on", "due_reason", "expected_due_on", "expected_start_on"] as const;
+export const DUE_FIELDS = [
+  "due_on",
+  "start_on",
+  "due_reason",
+  "expected_due_on",
+  "expected_start_on",
+  "due_time",
+] as const;
 const DATE_FIELDS = ["due_on", "start_on", "expected_due_on", "expected_start_on"] as const;
 export const REASON_MAX = 200;
+/** 期限の時刻（K-1966）：HH:MM（00:00〜23:59・日本時間） */
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const has = (raw: Row, k: string) => Object.prototype.hasOwnProperty.call(raw, k);
 
@@ -34,6 +43,10 @@ const cleanReason = (s: string) => s.replace(/[\u0000-\u001f\u007f-\u009f]/g, ""
 export function dueIssues(raw: Row): HookReply | null {
   const bad = DATE_FIELDS.filter((k) => has(raw, k) && raw[k] !== null && !isCalendarDate(raw[k]));
   if (bad.length) return invalid(bad.map((field) => ({ field, message: DATE_MESSAGE })));
+  const time = raw["due_time"];
+  if (time !== undefined && time !== null && !(typeof time === "string" && TIME_RE.test(time)))
+    return invalid([{ field: "due_time", message: TIME_MESSAGE }]);
+  if (has(raw, "due_time") && !has(raw, "due_on")) return invalid([{ field: "due_time", message: ONLY_WITH_DUE }]);
   if (has(raw, "due_reason") && !has(raw, "due_on")) return invalid([{ field: "due_reason", message: ONLY_WITH_DUE }]);
   if (has(raw, "expected_due_on") && !has(raw, "due_on"))
     return invalid([{ field: "expected_due_on", message: PAIR_MESSAGE }]);

@@ -19,6 +19,7 @@ const isSpec = (c: ChangeEntry): boolean => c.field === "test_spec";
 const FIXED_FIELDS: Readonly<Record<string, string>> = {
   assignee: "担当者",
   due_on: "期限",
+  due_time: "期限の時刻",
   start_on: "開始日",
   priority: "優先度",
   estimate_minutes: "予定時間",

@@ -5,7 +5,7 @@ import type pg from "pg";
 import type { Row } from "@kaname/db/repository";
 import type { HookReply } from "../../../contract/deps.js";
 import type { GroupResult, TicketFieldGroup } from "../../ticket-update/fields.js";
-import { bare, down, invalid } from "../due/errors.js";
+import { bare, invalid, replyOf as dueReplyOf } from "../due/errors.js";
 
 export const STUCK_FIELDS = ["stuck_reason"] as const;
 export const STUCK_MAX = 200;
@@ -23,20 +23,11 @@ export function stuckIssues(raw: Row): HookReply | null {
 
 type Stuck = Row & { error?: unknown };
 
+/** 断りの言葉 → 答え。完了と理由の形だけがこの組の物で、残り（無い・見えない・書けない・知らない言葉）は期限の組と同じ */
 function replyOf(word: string): HookReply {
-  switch (word) {
-    case "not_found":
-      return bare("E-PAGE-001", 404);
-    case "not_member":
-    case "not_writable":
-      return { status: 403, body: { error: "forbidden", code: "FORBIDDEN" } };
-    case "done":
-      return bare("E-CONF-018", 409);
-    case "bad_reason":
-      return bad();
-    default:
-      return down("詰まりを変える", word);
-  }
+  if (word === "done") return bare("E-CONF-018", 409);
+  if (word === "bad_reason") return bad();
+  return dueReplyOf({ error: word }, "詰まりを変える");
 }
 
 async function apply(cl: pg.PoolClient, ticketId: string, input: Row): Promise<GroupResult> {

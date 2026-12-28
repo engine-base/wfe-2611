@@ -115,7 +115,7 @@ test("K484-UI-001 期限の日付の欄で今日を選ぶと小窓が開く：�
   await expect(popup(page).getByText("2026年 11月", { exact: true })).toBeVisible();
   await expect(reasonBox(page)).toHaveValue("");
   await expect(reasonBox(page)).toHaveAttribute("aria-required", "true");
-  await expect(timeBox(page)).toHaveValue("18:00");
+  await expect(timeBox(page)).toHaveValue(""); // 時刻は決めていない（K-1966）
   await expect(noteOf(page)).toHaveText("期限を延ばすと、承認する人（高本）にお知らせが出る");
   await expect(clearBtn(page)).toBeVisible();
   await expect(send(page, TODAY)).toBeVisible();
@@ -165,18 +165,17 @@ test("K484-UI-003 月のカレンダー：「2026年 11月」の 30 日・選ん
   await expect(send(page, "2026-11-20")).toBeVisible();
 });
 
-test("K484-UI-004 時刻は読むだけ（18:00）・先方の締めの欄は無い：口に送る中身は日付と理由だけで、時刻の字は入らない", async ({
+test("K484-UI-004 先方の締めの欄は無い：時刻に触らなければ、口に送る中身は日付と理由だけで due_time は入らない（時刻を変える試験は K1966-UI）", async ({
   page,
 }) => {
   const d = await setup(page);
   await openPop(page);
-  await expect(timeBox(page)).toHaveJSProperty("readOnly", true);
   await expect(popup(page).getByText(/先方の締め/)).toHaveCount(0);
   await dayBtn(page, "11月5日").click();
   await fillReason(page, REASON);
   await send(page, "2026-11-05").click();
   await expect.poll(() => d.patches.length).toBe(1);
-  expect(JSON.stringify(d.patches[0]!.body)).not.toContain("18:00");
+  expect(d.patches[0]!.body).not.toHaveProperty("due_time");
   await expect
     .poll(() => Object.keys(d.patches[0]?.body ?? {}))
     .toEqual(expect.arrayContaining(["due_on", "due_reason"]));

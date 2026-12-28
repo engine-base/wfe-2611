@@ -143,7 +143,7 @@ export function cellOf(
         late: row.overdue,
         body: (
           <>
-            {mmdd(row.due_on)}
+            {row.due_on && row.due_time ? `${mmdd(row.due_on)} ${row.due_time}` : mmdd(row.due_on)}
             <F7.DueMarkSlot row={row}>
               {row.overdue ? (
                 <span className="k-list-late" role="img" aria-label="期限切れ">

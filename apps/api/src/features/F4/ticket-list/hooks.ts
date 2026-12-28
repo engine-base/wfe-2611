@@ -59,6 +59,8 @@ interface ListRow {
   assignee_name: string | null;
   delegated_to_clone: boolean;
   due_on: string | null;
+  /** 期限の時刻 HH:MM（K-1966）。決めていなければ null */
+  due_time: string | null;
   /** 並びの主の値の文字（date の並びは日付か infinity・stamp の並びは時刻）。次の分の鍵に入れる */
   sort_key: string;
   overdue: boolean;
@@ -177,7 +179,7 @@ const sqlFor = (
 with recursive ${LOOKUP_CTES}
 ${SCOPE_DOWN_CTE}${counts ? COUNTS_CTE : ""}
 page as (
-  select t.id, t.number, t.title, t.kind_id, t.stage_id, t.assignee_member_id, t.delegated_to_clone, t.due_on,
+  select t.id, t.number, t.title, t.kind_id, t.stage_id, t.assignee_member_id, t.delegated_to_clone, t.due_on, t.due_time,
          ${d.expr} as sort_key, t.updated_at, t.parent_ticket_id, ${SCOPE_EXPR} as scope${extraFields(fields)
            .map((k) => `,\n         ${FIELDS[k]} as f_${k}`)
            .join("")}${byDay ? ", t.day_count" : ""}
@@ -187,7 +189,7 @@ page as (
 )
 select p.id, p.number, p.title, k.id as kind_id, k.name as kind_name, k.color_key as kind_color_key, s.id as stage_id, s.name as stage_name, s.key as stage_key, s.color_key as stage_color_key,
        m.id as assignee_id, m.display_name as assignee_name, p.delegated_to_clone,
-       p.due_on::text as due_on, ${d.kind === "date" ? "p.sort_key::text" : "to_json(p.sort_key) #>> '{}'"} as sort_key,
+       p.due_on::text as due_on, p.due_time, ${d.kind === "date" ? "p.sort_key::text" : "to_json(p.sort_key) #>> '{}'"} as sort_key,
        (p.due_on is not null and p.due_on < $2::date and s.key is distinct from 'done') as overdue,
        case when s.key is distinct from 'done'
              and p.due_on - $2::date between 0 and (select (app.workspace_signals() ->> 'due_soon_days')::int)
@@ -346,6 +348,7 @@ const toItem = (r: ListRow, fields: readonly FieldKey[], withCustom: boolean) =>
   assignee: r.assignee_id ? { id: r.assignee_id, display_name: r.assignee_name ?? "" } : null,
   delegated_to_clone: r.delegated_to_clone,
   due_on: r.due_on,
+  due_time: r.due_time,
   overdue: r.overdue,
   due_soon: r.due_soon,
   stuck: r.stuck,

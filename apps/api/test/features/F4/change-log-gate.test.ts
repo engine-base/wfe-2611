@@ -25,6 +25,7 @@ export const EXPLICIT: Readonly<Record<string, string>> = {
   priority_reason: "priority",
   start_on: "start_on",
   due_on: "due_on",
+  due_time: "due_time", // K-1966
   estimate_minutes: "estimate_minutes",
   actual_minutes: "actual_minutes",
   hold_reason: "hold_reason",
