@@ -24040,6 +24040,9 @@ components:
         stuck:
           type: object
           nullable: true
+        repeat:
+          type: object
+          nullable: true
       x-operation: getTicket
     TicketKindChoice:
       type: object
