@@ -4,7 +4,8 @@
 export interface SessionItem {
   id: string;
   kind: "web" | "bridge" | "api";
-  name: string;
+  /** 端末の名乗りが無いログイン（確認のメールから入った等）は null（sessions.device_label） */
+  name: string | null;
   place: string | null;
   issued_at: string;
   last_seen_at: string;
@@ -97,8 +98,9 @@ export function whenText(iso: string, now: number): string {
   return monthDay(iso);
 }
 
-const nameOf = (s: SessionItem): string => s.name.trim() || NO_NAME;
-const iconOf = (s: SessionItem): DeviceRow["icon"] => (PHONE.test(s.name) ? "phone" : s.current ? "laptop" : "monitor");
+const nameOf = (s: SessionItem): string => (s.name ?? "").trim() || NO_NAME;
+const iconOf = (s: SessionItem): DeviceRow["icon"] =>
+  PHONE.test(s.name ?? "") ? "phone" : s.current ? "laptop" : "monitor";
 
 export function toDevices(answer: SessionsAnswer, now: number): DeviceRow[] {
   return answer.sessions.map((s) => ({

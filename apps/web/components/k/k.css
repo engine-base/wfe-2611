@@ -252,10 +252,6 @@
     font-size: var(--k-text-input);
   }
   /* 選ぶ行（チェック・丸）の押せる高さは 24 を下らない（K-2039）。行の高さは変えず（キャンバスの値と同じ）、字と印の後ろに透明な面を敷く */
-  .k-choice {
-    position: relative;
-    isolation: isolate;
-  }
   .k-choice::before {
     position: absolute;
     inset: calc((100% - max(100%, var(--k-s-lg))) / 2) 0;
@@ -756,6 +752,8 @@ textarea.k-input {
    label は 2 列の格子（印の列・字の列）。印の箱の高さ＝字の大きさ × 行の高さで、印を箱の縦の真ん中に置く
    （字が 2 行以上でも印は 1 行目にそろう）。所ごとの CSS で字の大きさ・行の高さを変えない（大きさは size で選ぶ） */
 .k-choice {
+  position: relative; /* 指で押す幅では ::before が押せる所を広げる */
+  isolation: isolate;
   --choice-text: var(--k-c-choice-text);
   --choice-lh: var(--k-c-choice-lh);
   display: grid;

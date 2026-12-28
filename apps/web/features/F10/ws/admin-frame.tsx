@@ -7,14 +7,11 @@
 import type { ReactNode } from "react";
 import { useKeptMemberCount } from "@/features/F10/invite/use-members";
 import { WsSub, type WsSubItemOverrides, type WsSubKey } from "@/features/F10/invite/views";
-import { useMyRoles } from "@/lib/auth/role";
 import { AdminHead } from "./admin-head";
+import { useIsAdmin } from "./use-is-admin";
 
 /** 「メンバー」はどのタブからも一覧の道へ（部品の既定 #members は下絵の中の道） */
 const ITEMS: WsSubItemOverrides = { members: { href: "/members" } };
-
-/** 管理者の役（設定・記録・つないだ AI の頁と同じ） */
-const ADMIN_ROLE = "R1";
 
 export interface AdminFrameProps {
   /** いま開いているタブ */
@@ -28,11 +25,11 @@ export interface AdminFrameProps {
 }
 
 export function AdminFrame({ active, known = true, company, members, children }: AdminFrameProps) {
-  const { roles } = useMyRoles();
+  const admin = useIsAdmin();
   // もう読んだ答えを見るだけで、ここからは読みに行かない（K-2036：前は数がタブによって出たり消えたりした）
   const kept = useKeptMemberCount();
   const count = members ?? kept;
-  const show = known || (roles?.includes(ADMIN_ROLE) ?? false);
+  const show = known || admin;
   return (
     <>
       <AdminHead known={show} {...(company === undefined ? {} : { company })} />
