@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectArrived } from "../_lib/arrive";
 import { expectDisabled } from "../_lib/hydrated";
 import { mockList, open } from "./list-mock";
-import { AI, COMMITTED, DAY, DONE, MORNING, MSG_002, MSG_DOWN, TODAY, TODO, TOMORROW, YESTERDAY } from "./k2017-tasks-mock";
+import { AI, COMMITTED, DAY, DONE, MORNING, MSG_002, MSG_DOWN, TODAY, TOMORROW, YESTERDAY } from "./k2017-tasks-mock";
 import { btn, day, fail, h1, item, link, note, notes, ok, openRow, overflowX, plain } from "./k2017-tasks-mock";
 import { rowOf, rows, tab, table, taskApi, tid, type Reply, type Row } from "./k2017-tasks-mock";
 
@@ -77,7 +77,7 @@ test("K2017-UI-002 朝に選ぶ・使える時間：行を開いて［今日に�
   await expect(tab(page, "今日のタスク 2")).toBeVisible();
 });
 
-test("K2017-UI-003 日中：区画は「今日のタスク 2」「承認待ち 0」「高本のAIが進めている 0」「完了 1」。開いた 1 件の［終わりにする］は完了の口に conditions_confirmed true を 1 回送り、読み直した後に「終わりにしました」と［取り消す］が出る。［取り消す］は直す口に前の状態の id を送る。［明日へ］は開始日を明日にして、残りの終えていない id で確定の口を呼ぶ。朝の計画の［直す］で候補つきの表に替わる", async ({
+test("K2017-UI-003 日中：区画は「今日のタスク 2」「承認待ち 0」「高本のAIが進めている 0」「完了 1」。開いた 1 件の［終わりにする］は完了の口に conditions_confirmed true を 1 回送り、読み直した後に「終わりにしました」と［取り消す］が出る。［取り消す］は直す口に作業中（stage_key doing）を送る。［明日へ］は開始日を明日にして、残りの終えていない id で確定の口を呼ぶ。朝の計画の［直す］で候補つきの表に替わる", async ({
   page,
 }) => {
   await mockList(page);
@@ -98,7 +98,7 @@ test("K2017-UI-003 日中：区画は「今日のタスク 2」「承認待ち 0
     put: () => ok(now),
     write: (w) => {
       if (w.path.endsWith("/complete")) now = done2;
-      if (w.method === "PATCH" && w.body?.["stage_id"]) now = DAY;
+      if (w.method === "PATCH" && w.body?.["stage_key"]) now = DAY;
       return null;
     },
   });
@@ -115,7 +115,7 @@ test("K2017-UI-003 日中：区画は「今日のタスク 2」「承認待ち 0
   expect(calls.get.length).toBe(2);
   await btn(page, "取り消す").first().click();
   await expect(tab(page, "今日のタスク 2")).toBeVisible();
-  await expect.poll(() => calls.wrote[1]).toEqual({ method: "PATCH", path: `/tickets/${tid(2)}`, body: { stage_id: TODO.id } });
+  await expect.poll(() => calls.wrote[1]).toEqual({ method: "PATCH", path: `/tickets/${tid(2)}`, body: { stage_key: "doing" } });
   await expect(page.getByText("終わりを取り消しました")).toBeVisible();
 
   await openRow(page, "今日のタスク", "チケット 3");

@@ -8,7 +8,7 @@ import { atText, dayTitle, dueText, hmText, laneOf, minutesText } from "./task-d
 import type { CandidatesBody, TaskChild, TaskDay, TaskDayItem, TaskNotes, TaskStage } from "./task-data-more";
 
 export { atText, boardOf, dayTitle, digestOf, dueText, ganttOf, hmText, laneOf } from "./task-data-more";
-export { mdText, minutesText, navOf, nextDay, queueOf, screenOf } from "./task-data-more";
+export { mdText, minutesText, navOf, nextDay, queueOf, screenOf, startTomorrow } from "./task-data-more";
 export { BLOCKED_COLS, QUEUE_COLS } from "./task-data-more";
 export type { BoardWho, CandidatesBody, DigestBody, DigestItem, EveningBody, LetterBody } from "./task-data-more";
 export type { QueueCounts, QueueRow, QueueView, QueueViewKey, TaskChild, TaskDay, TaskDayItem } from "./task-data-more";

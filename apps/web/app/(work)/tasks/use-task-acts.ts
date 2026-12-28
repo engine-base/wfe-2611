@@ -8,7 +8,7 @@ import type { Ops } from "@kaname/contracts";
 import { CATALOG } from "@kaname/errors/catalog";
 import { notify } from "@/components/k";
 import { settleDecided } from "@/features/F5/approve-complete/settle";
-import { closeMovesOf, findItem, leftOf, nextDay } from "@/features/V2/tasks/task-data";
+import { closeMovesOf, findItem, leftOf, startTomorrow } from "@/features/V2/tasks/task-data";
 import type { DigestItem, TaskDay, TaskDayItem, TaskEdit } from "@/features/V2/tasks/task-data";
 import type { TaskAddValues, TaskHandoverValues } from "@/features/V2/tasks/views";
 import type { CallErr } from "@/lib/api/call";
@@ -21,6 +21,8 @@ export const GOAL_OWN = "own";
 export const GOAL_NONE = "none";
 export const GOAL_PREFIX = "goal:";
 const CAPACITY_MAX = 1440;
+/** 完了を取り消した時に戻る状態の鍵 */
+const REOPEN_STAGE = "doing";
 const CAPACITY_ERROR = "0 から 1440 までの数字で入れてください";
 /** 足したばかりのチケットには確認項目が無いので、任せる口に渡す理由 */
 const NO_SPEC_REASON = "タスクの画面から頼んだ仕事のため、確認項目はまだありません";
@@ -174,7 +176,6 @@ export function useDayActs({ api, d, aiName, open, onOpen, onDigest, rowOf, addF
   const [finished, setFinished] = useState<TaskDayItem | null>(null);
   const [dialog, setDialog] = useState<DayDialog | null>(addFirst ? { kind: "add", parent: null } : null);
   const [errors, setErrors] = useState<Errors>(NO_ERRORS);
-  const stageBefore = useRef(new Map<string, string>());
 
   const inDay = new Set([...d.items, ...d.candidates].filter((t) => !t.done).map((t) => t.id));
   const first = d.plan.state === "open" ? d.candidates.filter((t) => t.ai_pick) : leftOf(d);
@@ -223,7 +224,6 @@ export function useDayActs({ api, d, aiName, open, onOpen, onDigest, rowOf, addF
       });
       settleDecided(qc, "tickets", r); // 左のメニューの数を合わせる
       if (!r.ok) return deny(r);
-      stageBefore.current.set(id, t.stage.id);
       await api.reloadDay();
       setFinished(t);
       if (open !== null && open !== id) onOpen(null); // 上の［取り消す］がどの 1 件かを 1 つに決める
@@ -231,26 +231,28 @@ export function useDayActs({ api, d, aiName, open, onOpen, onDigest, rowOf, addF
       return true;
     });
 
+  /** 終わりを取り消す：完了からは「作業中」へだけ開き直せる（K-388）。終える前の状態の id を送ると 409 になる */
   const undo = (id: string) =>
     run(async () => {
-      const stage = stageBefore.current.get(id) ?? api.stages[0]?.id;
-      if (!stage) return false;
-      const r = await send("updateTicket", { params: { id }, body: { stage_id: stage }, screenId: SCREEN });
+      const r = await send("updateTicket", { params: { id }, body: { stage_key: REOPEN_STAGE }, screenId: SCREEN });
       settleDecided(qc, "tickets", r);
       if (!r.ok) return deny(r);
       setFinished(null);
       await api.reloadDay();
-      notify("終わりを取り消しました");
+      notify("終わりを取り消しました", { description: "状態は作業中に戻りました。" });
       return true;
     });
 
-  /** 明日へ：開始日を次の日にする。確定した日の分に入っていれば、残りで確定し直して外す */
+  /** 明日へ：開始日を次の日にする（期限が今日までの物は開始日を変えない）。確定した日の分に入っていれば、残りで確定し直して外す */
   const toTomorrow = (id: string) =>
     run(async () => {
       const from = d.date > d.today ? d.date : d.today;
-      const r = await send("updateTicket", { params: { id }, body: { start_on: nextDay(from) }, screenId: SCREEN });
-      if (!r.ok) return deny(r);
-      setPicks(picks ? picks.filter((x) => x !== id) : null);
+      const start = startTomorrow(findItem(d, id), from);
+      if (start !== null) {
+        const r = await send("updateTicket", { params: { id }, body: { start_on: start }, screenId: SCREEN });
+        if (!r.ok) return deny(r);
+      }
+      setPicks(picks || d.plan.state === "open" ? picked.filter((x) => x !== id) : null);
       const rest = leftOf(d).map((t) => t.id);
       if (d.plan.state === "committed" && d.date >= d.today && rest.includes(id)) {
         const c = await send("commitMyTaskDay", {

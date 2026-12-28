@@ -144,6 +144,12 @@ const ymdDate = (ymd: string): Date => new Date(`${ymd}T00:00:00Z`);
 export const minutesText = (n: number): string => (n < 60 ? `${n}分` : `${Math.floor(n / 60)}h${pad2(n % 60)}`);
 /** 次の日（YYYY-MM-DD） */
 export const nextDay = (ymd: string): string => new Date(ymdDate(ymd).getTime() + DAY_MS).toISOString().slice(0, 10);
+/** ［明日へ］で書く開始日（from の次の日）。期限がその日より前のチケットには書けない（開始日は期限より後に出来ない）ので null。
+ *   その時は今日の分から外すだけにする（次の日に「今日が期限」「期限切れ」の候補として出る） */
+export function startTomorrow(t: { due_on: string | null } | undefined, from: string): string | null {
+  const next = nextDay(from);
+  return t?.due_on && t.due_on < next ? null : next;
+}
 /** 「12/31」（頭の 0 は付けない） */
 export const mdText = (ymd: string): string => `${Number(ymd.slice(5, 7))}/${Number(ymd.slice(8, 10))}`;
 /** 期限の字：今日・明日・ほかは「12/31」。無ければ出さない */

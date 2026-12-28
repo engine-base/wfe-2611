@@ -4,7 +4,7 @@
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
 import { describe, expect, it } from "vitest";
 import { capacityOf, detailOf, digestOf, dueText, groupsOf, minutesText, modeOf } from "@/features/V2/tasks/task-data";
-import { navOf, partsOf, queueOf, rowsOf, screenOf } from "@/features/V2/tasks/task-data";
+import { navOf, partsOf, queueOf, rowsOf, screenOf, startTomorrow } from "@/features/V2/tasks/task-data";
 import type { TaskDay, TaskDayItem, TaskNotes, TaskUi } from "@/features/V2/tasks/task-data";
 
 const TODAY = "2026-12-28";
@@ -349,5 +349,12 @@ describe("K-2017 タスクの画面の決まり（task-data.ts）", () => {
     expect(screenOf({ forbidden: false, view: "full", setupLeft: 2, any: true })).toBe("full");
     expect(screenOf({ forbidden: false, view: "member", setupLeft: 0, any: true })).toBe("member");
     expect(screenOf({ forbidden: false, view: "full", setupLeft: 0, any: true })).toBe("full");
+  });
+
+  it("K2017-UT-013 ［明日へ］で書く開始日：期限なし・期限が明日・先の物は次の日／期限が今日・過ぎた物は null（開始日は期限より後に出来ない）／行が無ければ次の日", () => {
+    for (const due of [null, "2026-12-29", "2027-01-10"])
+      expect(startTomorrow({ due_on: due }, TODAY), String(due)).toBe("2026-12-29");
+    for (const due of [TODAY, "2026-12-20"]) expect(startTomorrow({ due_on: due }, TODAY), due).toBeNull();
+    expect(startTomorrow(undefined, "2026-12-31")).toBe("2027-01-01");
   });
 });

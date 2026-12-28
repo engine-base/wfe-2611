@@ -108,7 +108,7 @@ export const DAY = day(
     items: [
       item(1, { reason: "picked", done: true, stage: DONE, actual_minutes: 12 }),
       item(2, { reason: "picked" }),
-      item(3, { reason: "picked" }),
+      item(3, { reason: "picked", due_on: "2027-01-10" }),
     ],
     candidates: [item(4, { reason: "start" })],
   },
