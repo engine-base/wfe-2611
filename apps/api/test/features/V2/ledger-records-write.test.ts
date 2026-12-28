@@ -163,7 +163,7 @@ describe("K-2019 台帳の 1 件を足す（createLedgerRecord・本物の DB）
     expect(await countIn(l)).toBe(2);
   });
 
-  it("K2019-API-010 足す・追加項目の値（data）：鍵は項目の id。台帳の形に無い鍵は E-REC-003・種類に合わない値は E-REC-004・列に結ぶ項目（最初の金額・最初のメンバー）と、id でなく表の鍵の名前は data では受けない・16 KB を超えたら 422", async () => {
+  it("K2019-API-010 足す・追加項目の値（data）：鍵は項目の id。台帳の形に無い鍵は E-REC-003・種類に合わない値は E-REC-004・列に結ぶ項目（台帳の形で金額の列・担当の列の印が付いた項目）と、id でなく表の鍵の名前は data では受けない・16 KB を超えたら 422", async () => {
     const l = await freshLedger("追加項目");
     const body = (data: unknown) => ({ ledger_id: l.id, title: "件", data });
     await expectRefusal(await createRecord(W.admin, body({ nickname: "x" })), 422, REC_DATA_KEY, "data.nickname");

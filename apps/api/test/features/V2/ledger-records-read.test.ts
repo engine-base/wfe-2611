@@ -1,6 +1,6 @@
 // K-2019「台帳の 1 件を読む」の単体の試験（口・本物の DB）。名前の頭の行 ID（K2019-API-…）は 11_tickets/K-2019.md の行の表と 1 対 1。
 // 口：GET /api/v1/records?ledger_id=<uuid>（listLedgerRecords）／GET /api/v1/records/:id（getLedgerRecord）。
-//   一覧の答え：{ data: 1 件[]（新しい順・鍵 16）, meta: { count, limit, truncated, amount_total, can_add, wide } }。
+//   一覧の答え：{ data: 1 件[]（新しい順・鍵 16）, meta（鍵 13：count・limit・truncated・amount_total・can_add・wide・shared・stuck_after_days・import_max・summary・advice・advice_state・ledger_counts） }。
 //   1 件の答え：{ data: 一覧の 16 鍵 ＋ body・can_delete・log }。
 //   見える範囲：台帳のグループを扱える人（管理者・そのグループのマネージャー・ledger_records の edit の権限）は全部、
 //     メンバーは自分が担当の件だけ、閲覧のみ・依頼する人は 0 件（1 件は 404）、台帳のグループが見えない人・別の会社は 404。
@@ -11,7 +11,10 @@ import { describe, expect, it } from "vitest";
 import {
   BARE,
   DETAIL_KEYS,
+  IMPORT_MAX,
   LIST_MAX,
+  META_KEYS,
+  STUCK_DAYS,
   LOG_KEYS,
   ROW_KEYS,
   W,
@@ -41,7 +44,7 @@ setupLedgerRecords();
 const titles = async (r: Response) => rowsOf(await json(r)).map((x) => String(x["title"]));
 
 describe("K-2019 台帳の一覧を読む（listLedgerRecords・本物の DB）", () => {
-  it("K2019-API-001 一覧の形と並び：鍵 16 ちょうど・表の列は出ない・新しい順・番号は「台帳の名前-3 桁」・meta は件数と金額の合計", async () => {
+  it("K2019-API-001 一覧の形と並び：鍵 16 ちょうど・表の列は出ない・新しい順・番号は「台帳の名前-3 桁」・meta は鍵 13 ちょうど（件数・金額の合計・設定の値）", async () => {
     const l = await freshLedger("形");
     const name = (await f.admin.query<{ n: string }>("select name as n from ledger_definitions where id = $1", [l.id]))
       .rows[0]!.n;
@@ -71,14 +74,22 @@ describe("K-2019 台帳の一覧を読む（listLedgerRecords・本物の DB）"
     expect(old["mine"]).toBe(false);
     expect(old["can_edit"]).toBe(true);
     expect(rows[1]!["data"]).toEqual({ [l.field.customer]: "あおば商店" });
-    expect(metaOf(j)).toEqual({
+    expect(Object.keys(metaOf(j)).sort()).toEqual(META_KEYS);
+    expect(metaOf(j)).toMatchObject({
       count: 3,
       limit: LIST_MAX,
       truncated: false,
       amount_total: 5_126_000,
       can_add: true,
       wide: true,
+      shared: false,
+      stuck_after_days: STUCK_DAYS,
+      import_max: IMPORT_MAX,
+      summary: [],
+      advice: null,
+      advice_state: "none",
     });
+    expect((metaOf(j)["ledger_counts"] as Record<string, number>)[l.id]).toBe(3);
   });
 
   it("K2019-API-002 見える範囲：管理者・マネージャー・権限のある人は全部／メンバーは自分の担当だけ／閲覧のみ・依頼する人は 0 件／グループが見えない人・別の会社は 404", async () => {
@@ -161,7 +172,7 @@ describe("K-2019 台帳の一覧を読む（listLedgerRecords・本物の DB）"
 });
 
 describe("K-2019 台帳の 1 件を読む（getLedgerRecord・本物の DB）", () => {
-  it("K2019-API-006 1 件の形：鍵 19 ちょうど・本文・消せるか・この件の動き（足した → 直した → 段階を動かした の古い順・人の名前と段階の id）", async () => {
+  it("K2019-API-006 1 件の形：鍵 24 ちょうど・本文・消せるか・この件の動き（足した → 直した → 段階を動かした の古い順・人の名前と段階の id）", async () => {
     const l = await freshLedger("中身");
     const made = await createRecord(W.manager, { ledger_id: l.id, title: "みなと食品 画像編集サービス", body: "経緯の文" });
     expect(made.status).toBe(201);

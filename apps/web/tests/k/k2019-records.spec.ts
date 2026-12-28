@@ -1,16 +1,20 @@
 // K-2019「台帳 /records を本物の口につなぐ（一覧・台帳を切り替える・リストを取り込む）」の試験（実 Chrome・実装より先に積む）。
 //   的：本物の道 /records（?ledger=<台帳の id>）。見た目は下絵と同じ部品（apps/web/features/V2/records/views.tsx の RecordsView）に口の答えを渡したもの。
 //   正の絵：下絵 /dev/mock/v2/v2-records の状態 default・list・stuck・other・switch・member・guest・import・import-target・import-draft・empty。
-//   口は k2019-records-mock.ts（台帳の形を読む口は K-2018 の持ち物・仮の名前）。行 ID（K2019-UI-…）は 11_tickets/K-2019.md の行の表と 1 対 1。
-//   この葉に無い物（自分のAI の案と「配る」・AI が止まっている帯・1 件を足す小窓）は出ない・押せない形であることを見る。
+//   口は k2019-records-mock.ts（台帳の形を読む口は K-2018 の listLedgerDefs）。行 ID（K2019-UI-…）は 11_tickets/K-2019.md の行の表と 1 対 1。
+//   自分のAI の案・AI が止まっている帯・閲覧のみの形は k2019-records-ai.spec.ts。下絵が準備中の形で描いた「<台帳の名前>を足す」は押せない形であることを見る。
 //   待つのは要素と口の数（固定の待ちは使わない）。画面に見えた物から裏の終わりを推さない（口に届いた体と、口の答えの後の形を見る）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test } from "@playwright/test";
 import { expectDisabled } from "../_lib/hydrated";
 import {
+  AI,
   CUSTOMERS_CSV,
   CUSTOMER_TITLES,
   DEALS,
+  DRAFT_ID,
+  DRAFT_NOTE,
+  draftOf,
   INQUIRIES,
   INVOICES,
   MSG,
@@ -31,6 +35,7 @@ import {
 } from "./k2019-records-mock";
 
 const IMPORT = "リストを取り込む";
+const READ = `${AI}に読ませる`;
 const importBtn = (page: import("@playwright/test").Page) => page.getByRole("button", { name: IMPORT, exact: true });
 /** 小窓を 3 段目（下書き）まで進める */
 async function toDraft(page: import("@playwright/test").Page, csv = CUSTOMERS_CSV): Promise<void> {
@@ -38,11 +43,11 @@ async function toDraft(page: import("@playwright/test").Page, csv = CUSTOMERS_CS
   const d = dialogOf(page, IMPORT);
   await pickFile(page, "顧客リスト_2026.csv", csv);
   await d.getByRole("button", { name: "次へ", exact: true }).click();
-  await d.getByRole("button", { name: "読み取る", exact: true }).click();
-  await expect(d.getByRole("list", { name: "台帳の下書き" })).toBeVisible();
+  await d.getByRole("button", { name: READ, exact: true }).click();
+  await expect(d.getByRole("list", { name: "台帳の下書き" })).toBeVisible({ timeout: 15_000 });
 }
 
-test("K2019-UI-001 開く：台帳の形を 1 回・最初の台帳（営業の案件）の一覧を 1 回読み、カンバンに段階の 5 列（リード 1・商談 0・提案 2・受注 3・失注 0）とカード 6 枚、要約「営業 › 案件：6 件・金額の合計 9,476,000 円」が出る。止まっている 2 件に日数の札", async ({
+test("K2019-UI-001 開く：台帳の形を 1 回・最初の台帳（営業の案件）の一覧を 1 回読み、カンバンに段階の 5 列（リード 1・商談 0・提案 2・受注 3・失注 0）とカード 6 枚。カードの上の小さい字は顧客・題の下は金額。要約「営業 › 案件：6 件・見込みの合計 9,476,000 円」。止まっている 2 件に日数の札", async ({
   page,
 }) => {
   const m = await mockRecords(page);
@@ -50,29 +55,32 @@ test("K2019-UI-001 開く：台帳の形を 1 回・最初の台帳（営業の�
   for (const [label, n] of [["リード", 1], ["商談", 0], ["提案", 2], ["受注", 3], ["失注", 0]] as const)
     await expect(laneOf(page, "案件", label, n)).toBeVisible();
   await expect(page.locator(".k-v2kb-card")).toHaveCount(6);
-  await expect(page.getByText("営業 › 案件：6 件・金額の合計 9,476,000 円")).toBeVisible();
-  await expect(laneOf(page, "案件", "提案", 2).getByText("7日 止まっている")).toBeVisible();
-  await expect(laneOf(page, "案件", "提案", 2).getByText("12日 止まっている")).toBeVisible();
-  await expect(laneOf(page, "案件", "提案", 2).getByText("3,300,000 円")).toBeVisible();
+  await expect(page.getByText("営業 › 案件：6 件・見込みの合計 9,476,000 円")).toBeVisible();
+  const offer = laneOf(page, "案件", "提案", 2);
+  await expect(offer.getByText("7日 止まっている")).toBeVisible();
+  await expect(offer.getByText("12日 止まっている")).toBeVisible();
+  await expect(offer.getByText("3,300,000 円")).toBeVisible();
+  await expect(offer.getByText("みなと食品 山田様")).toBeVisible();
   // カードの題は 1 件の道へ
   const first = sixDeals()[0]!;
   await expect(page.getByRole("link", { name: first.title, exact: true })).toHaveAttribute(
     "href",
     new RegExp(`/records/${m.rows[DEALS.id]![0]!.id}$`),
   );
-  expect(m.reads).toEqual({ ledgers: 1, list: 1, get: 0 });
+  expect(m.reads).toMatchObject({ ledgers: 1, list: 1, get: 0 });
   expect(m.listed).toEqual([DEALS.id]);
+  expect(m.adviceAsks).toEqual([]);
   expect(m.strays).toEqual([]);
 });
 
-test("K2019-UI-002 リストと絞り込み：「リスト」で表に 6 行・列は 案件／段階／台帳の項目（顧客・金額・確度・担当・提案日＝並びの順）／止まって。金額は桁区切り・無い値は「—」。「止まっている」の札で 2 行、「自分の担当」で 4 行、そのまま探す欄に「みなと」で 1 行（札の件数は「1 件（全部で 6 件）」）。口は増えない", async ({
+test("K2019-UI-002 リストと絞り込み：「リスト」で表に 6 行・列は台帳の形の list_columns のとおり 案件／段階／金額／担当／止まって（題の下に顧客）。金額は桁区切り・無い値は「—」。「止まっている」の札で 2 行、「自分の担当」で 4 行、そのまま探す欄に「みなと」で 1 行（札の件数は「1 件（全部で 6 件）」）。口は増えない", async ({
   page,
 }) => {
   const m = await mockRecords(page);
   await openRecords(page);
   await toList(page);
   await expect(bodyRows(page, "案件")).toHaveCount(6);
-  await expect(tableOf(page, "案件").locator("thead th")).toHaveText(["案件", "段階", "顧客", "金額", "確度", "担当", "提案日", "止まって"]);
+  await expect(tableOf(page, "案件").locator("thead th")).toHaveText(["案件", "段階", "金額", "担当", "止まって"]);
   await expect(bodyRows(page, "案件").filter({ hasText: "みなと食品 画像編集サービス" })).toContainText("みなと食品 山田様");
   const minato = bodyRows(page, "案件").filter({ hasText: "みなと食品 画像編集サービス" });
   await expect(minato).toContainText("3,300,000");
@@ -92,7 +100,7 @@ test("K2019-UI-002 リストと絞り込み：「リスト」で表に 6 行・�
   expect(m.reads.list).toBe(1);
 });
 
-test("K2019-UI-003 台帳を切り替える：箱はグループごと（営業・経理・会社の全部）に並び、いまの台帳に印。「請求」を選ぶと一覧の口に請求の id が 1 回飛び、道が ?ledger=<請求の id> になり、リストの列が 請求／段階／案件／金額／期日／止まって に替わる。読み直しても請求のまま", async ({
+test("K2019-UI-003 台帳を切り替える：箱はグループごと（営業・経理・会社の全部）に件数つきで並び、いまの台帳に印。「請求」を選ぶと一覧の口に請求の id が 1 回飛び、道が ?ledger=<請求の id> になり、リストだけ（見え方の切り替え・絞り込みの札なし）で列が 請求／段階／案件／金額／期日（「止まって」は無い）。読み直しても請求のまま。知らない id は見つからない時の文", async ({
   page,
 }) => {
   const m = await mockRecords(page);
@@ -100,16 +108,19 @@ test("K2019-UI-003 台帳を切り替える：箱はグループごと（営業�
   await page.getByRole("button", { name: "台帳を切り替える（いま：営業の案件）" }).click();
   for (const g of ["営業の台帳", "経理の台帳", "会社の全部の台帳"]) await expect(page.getByRole("group", { name: g })).toBeVisible();
   await expect(page.getByRole("group", { name: "営業の台帳" }).getByLabel("いま見ている台帳")).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /案件/ })).toContainText("6");
+  await expect(page.getByRole("menuitem", { name: /請求/ })).toContainText("1");
   await page.getByRole("menuitem", { name: /請求/ }).click();
   await expect(page).toHaveURL(new RegExp(`[?&]ledger=${INVOICES.id}`));
-  await toList(page);
-  await expect(tableOf(page, "請求").locator("thead th")).toHaveText(["請求", "段階", "案件", "金額", "期日", "止まって"]);
+  await expect(tableOf(page, "請求").locator("thead th")).toHaveText(["請求", "段階", "案件", "金額", "期日"]);
   await expect(bodyRows(page, "請求")).toHaveCount(1);
   await expect(bodyRows(page, "請求").first()).toContainText("2026-10-31");
-  await expect(page.getByText("経理 › 請求：1 件・金額の合計 1,826,000 円")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "カンバン" })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "絞り込みで絞る" })).toHaveCount(0);
+  await expect(page.getByText("経理 › 請求：1 件・入金待ち 1,826,000 円")).toBeVisible();
+  await expect(page.getByText(UI_TEXT.listOnly)).toBeVisible();
   expect(m.listed).toEqual([DEALS.id, INVOICES.id]);
   await page.reload();
-  await toList(page);
   await expect(bodyRows(page, "請求")).toHaveCount(1);
   expect(m.listed.at(-1)).toBe(INVOICES.id);
   // 道の ?ledger= が知らない台帳なら、見つからない時の文（最初の台帳に黙って替えない）
@@ -197,7 +208,7 @@ test("K2019-UI-006 読めない時：一覧の口が 503 なら Kaname の調子
   expect(m.reads.list).toBe(2);
 });
 
-test("K2019-UI-007 リストを取り込む：CSV（8 行・同じ会社が 2 組）を選ぶ → 入れる台帳は今の台帳が選ばれている → 「読み取る」で下書き 6 件とまとめる 2 組 → 「台帳に入れる」で口に { ledger_id: 案件, rows: 6 件の名前 } が 1 回飛び、小窓が閉じ「台帳「案件」に 6 件入れました」が出て、一覧を読み直して 12 件になる", async ({
+test("K2019-UI-007 リストを取り込む：CSV（8 行）を選ぶ → 入れる台帳は今の台帳 → 「高本のAIに読ませる」で下書きを頼む口に { ledger_id, file_name, columns, rows } が 1 回・読む口を ready まで読み（待つ間は押せない形）→ 3 段目に読んで分かったこと・案・AI のひとこと・まとめる行・下書き 6 行 → 「台帳に入れる」で口に { ledger_id, rows: 6 件の名前, draft_id } が 1 回飛び、小窓が閉じ「台帳「案件」に 6 件入れました」が出て、一覧を読み直して 12 件になる", async ({
   page,
 }) => {
   const m = await mockRecords(page);
@@ -211,30 +222,40 @@ test("K2019-UI-007 リストを取り込む：CSV（8 行・同じ会社が 2 �
   await expect(d.getByText("顧客リスト_2026.csv（8 行）")).toBeVisible();
   await next.click();
   await expect(d.getByLabel("入れる台帳")).toContainText("営業 › 案件");
-  await d.getByRole("button", { name: "読み取る", exact: true }).click();
+  // 読んでいる間：頼む口の答えを止め、読む口は 1 回目 pending・2 回目 ready
+  m.draftStates = ["pending"];
+  const open = m.hold();
+  const read = d.getByRole("button", { name: READ, exact: true });
+  await read.click();
+  await expect.poll(() => m.draftAsks.length).toBe(1);
+  await expect(d.getByText(UI_TEXT.aiReading)).toBeVisible();
+  await expectDisabled(read);
+  open();
+  const lines = CUSTOMERS_CSV.split("\r\n").map((x) => x.split(","));
+  expect(m.draftAsks[0]).toEqual({ ledger_id: DEALS.id, file_name: "顧客リスト_2026.csv", columns: lines[0], rows: lines.slice(1) });
+  await expect(d.getByRole("list", { name: "台帳の下書き" })).toBeVisible({ timeout: 15_000 });
+  expect(m.reads.draft).toBe(2);
   await expect(d.getByText("会社名・担当・電話・最後に連絡した日")).toBeVisible();
   await expect(d.getByText("台帳「案件」に 6 件の下書き（同じ会社の 2 組はまとめる）")).toBeVisible();
-  await expect(d.getByText("8 行のうち 2 組（4 行）は、同じ会社でした。まとめて 6 件の下書きにする案です。")).toBeVisible();
+  await expect(d.getByText(DRAFT_NOTE)).toBeVisible();
   await expect(d.getByRole("list", { name: "まとめる行" }).getByRole("listitem")).toHaveCount(2);
   await expect(d.getByRole("list", { name: "まとめる行" })).toContainText(
-    "2 行目「北浜ロジスティクス」と 5 行目「（株）北浜ロジスティクス」",
+    "3 行目「北浜ロジスティクス」と 6 行目「（株）北浜ロジスティクス」",
   );
   await expect(d.getByRole("list", { name: "台帳の下書き" }).getByRole("listitem")).toHaveCount(6);
-  // 自分のAI が読む形はこの葉に無い：AI の名前も「読ませる」も出ない
-  await expect(d.getByText(/のAI/)).toHaveCount(0);
   expect(m.imports).toEqual([]);
   await d.getByRole("button", { name: "台帳に入れる", exact: true }).click();
   await expect.poll(() => m.imports.length).toBe(1);
-  expect(m.imports[0]).toEqual({ ledger_id: DEALS.id, rows: CUSTOMER_TITLES.map((title) => ({ title })) });
+  expect(m.imports[0]).toEqual({ ledger_id: DEALS.id, rows: CUSTOMER_TITLES.map((title) => ({ title })), draft_id: DRAFT_ID });
   await expect(d).toHaveCount(0);
   await expect(toastOf(page, "台帳「案件」に 6 件入れました")).toBeVisible();
   await expect(toastOf(page, "段階は「リード」です。担当と金額は、1 件ずつ開いて入れます")).toBeVisible();
   await expect.poll(() => m.reads.list).toBe(2);
   await expect(laneOf(page, "案件", "リード", 7)).toBeVisible();
-  await expect(page.getByText("営業 › 案件：12 件・金額の合計 9,476,000 円")).toBeVisible();
+  await expect(page.getByText("営業 › 案件：12 件・見込みの合計 9,476,000 円")).toBeVisible();
 });
 
-test("K2019-UI-008 取り込みの断りと揺れ：Excel・CSV でないファイル・行の無い CSV・501 行・2 MB 超えは小窓の中の文で断り「次へ」は押せないまま（口 0 回）。送っている間「台帳に入れる」は押せず口は 1 回。403・503 は小窓を開いたまま文を出し行は増えない。やめる・Esc は口を呼ばずに閉じる", async ({
+test("K2019-UI-008 取り込みの断りと揺れ：Excel・CSV でないファイル・行の無い CSV・上限＋1 行・2 MB 超えは小窓の中の文で断り「次へ」は押せないまま（口 0 回）。読ませる口が 409 E-REC-030・E-REC-031・403・503 なら 2 段目のまま正本の文。下書きが failed なら「高本のAIが読めませんでした。…」。送っている間「台帳に入れる」は押せず口は 1 回。取り込む口の 403・503 は小窓を開いたまま文を出し行は増えない。やめる・Esc は口を呼ばずに閉じる", async ({
   page,
 }) => {
   const m = await mockRecords(page);
@@ -254,6 +275,24 @@ test("K2019-UI-008 取り込みの断りと揺れ：Excel・CSV でないファ�
     await expect(d.getByText(text), name).toBeVisible();
     await expectDisabled(next);
   }
+  expect(m.draftAsks).toEqual([]);
+  // 読ませる口の断り：2 段目のまま正本の文
+  await pickFile(page, "顧客リスト_2026.csv", CUSTOMERS_CSV);
+  await next.click();
+  const read = d.getByRole("button", { name: READ, exact: true });
+  const refusals: [number, keyof typeof MSG][] = [[409, "E-REC-030"], [409, "E-REC-031"], [403, "FORBIDDEN"], [503, "E-PAGE-003"]];
+  for (const [status, code] of refusals) {
+    m.force.draftAsk.push(refuse(status, code));
+    await read.click();
+    await expect(d.getByRole("alert"), code).toContainText(MSG[code]);
+    await expect(d.getByLabel("入れる台帳")).toBeVisible();
+  }
+  expect(m.reads.draft).toBe(0);
+  // 下書きが failed
+  m.draftStates = ["failed"];
+  await read.click();
+  await expect(d.getByText(UI_TEXT.aiFailed)).toBeVisible({ timeout: 15_000 });
+  await expect(d.getByLabel("入れる台帳")).toBeVisible();
   await d.getByRole("button", { name: "やめる", exact: true }).click();
   await expect(d).toHaveCount(0);
   // 二度押し：答えを止めている間は押せない・口は 1 回
@@ -271,12 +310,9 @@ test("K2019-UI-008 取り込みの断りと揺れ：Excel・CSV でないファ�
   await go.click();
   await expect.poll(() => m.imports.length).toBe(2);
   await expect(d.getByRole("alert")).toContainText(MSG.FORBIDDEN);
-  m.force.import.push(refuse(409, "E-REC-022"));
-  await go.click();
-  await expect(d.getByRole("alert")).toContainText(MSG["E-REC-022"]);
   await page.keyboard.press("Escape");
   await expect(d).toHaveCount(0);
-  expect(m.imports).toHaveLength(3);
+  expect(m.imports).toHaveLength(2);
   expect(m.reads.list).toBe(1);
   await expect(page.locator(".k-v2kb-card")).toHaveCount(6);
 });
@@ -292,18 +328,24 @@ test("K2019-UI-009 別の台帳に入れる：入れる台帳を「経理 › �
   await pickFile(page, "顧客.csv", "会社名\nあおば製作所\nひかり印刷");
   await d.getByRole("button", { name: "次へ", exact: true }).click();
   await d.getByLabel("入れる台帳").click();
-  await expect(page.getByRole("option", { name: "会社の全部 › 問い合わせ" })).toBeDisabled();
+  await expectDisabled(page.getByRole("option", { name: "会社の全部 › 問い合わせ" }));
   await page.getByRole("option", { name: "経理 › 請求" }).click();
-  await d.getByRole("button", { name: "読み取る", exact: true }).click();
-  await expect(d.getByText("台帳「請求」に 2 件の下書き（同じ会社の 0 組はまとめる）")).toHaveCount(0);
-  await expect(d.getByText("台帳「請求」に 2 件の下書き")).toBeVisible();
+  // 自分のAI の下書き（まとめる行の無い 2 件）を返す
+  const two = { ...draftOf(INVOICES.id, "ready", "顧客.csv"), line_count: 2, merged: [], rows: [
+    { title: "あおば製作所", note: "", lines: [1] },
+    { title: "ひかり印刷", note: "", lines: [2] },
+  ] };
+  m.force.draftGet.push({ status: 200, body: { data: two } });
+  await d.getByRole("button", { name: READ, exact: true }).click();
+  await expect(d.getByText("台帳「請求」に 2 件の下書き")).toBeVisible({ timeout: 15_000 });
+  await expect(d.getByText(/同じ会社の/)).toHaveCount(0);
   await expect(d.getByRole("list", { name: "まとめる行" })).toHaveCount(0);
+  expect(m.draftAsks[0]).toMatchObject({ ledger_id: INVOICES.id });
   await d.getByRole("button", { name: "台帳に入れる", exact: true }).click();
   await expect.poll(() => m.imports.length).toBe(1);
-  expect(m.imports[0]).toEqual({ ledger_id: INVOICES.id, rows: [{ title: "あおば製作所" }, { title: "ひかり印刷" }] });
+  expect(m.imports[0]).toEqual({ ledger_id: INVOICES.id, rows: [{ title: "あおば製作所" }, { title: "ひかり印刷" }], draft_id: DRAFT_ID });
   await expect(page).toHaveURL(new RegExp(`[?&]ledger=${INVOICES.id}`));
   await expect(toastOf(page, "台帳「請求」に 2 件入れました")).toBeVisible();
-  await toList(page);
   await expect(bodyRows(page, "請求")).toHaveCount(3);
   await expect(bodyRows(page, "請求").first()).toContainText("請求前");
   await page.goto(`/records?ledger=${noStage.id}`);
@@ -311,20 +353,23 @@ test("K2019-UI-009 別の台帳に入れる：入れる台帳を「経理 › �
   await expect(page.getByRole("tab", { name: "カンバン" })).toHaveCount(0);
 });
 
-test("K2019-UI-010 この葉に無い物：「止まっている」で絞っても自分のAI の案のカードと「配る」「私がやる」は出ない。「AI は止まっています」の帯も出ない。「案件を足す」は押せない形（準備中）", async ({
+test("K2019-UI-010 下絵が準備中の形で描いた「案件を足す」：件が在る時も 0 件の時も aria-disabled（title「案件を足す（準備中）」）で、押しても口を呼ばず小窓も開かない", async ({
   page,
 }) => {
-  await mockRecords(page);
+  const m = await mockRecords(page);
   await openRecords(page);
-  await toList(page);
-  await page.getByRole("group", { name: "絞り込みで絞る" }).getByText("止まっている", { exact: true }).click();
-  await expect(bodyRows(page, "案件")).toHaveCount(2);
-  await expect(page.getByRole("button", { name: "配る", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "私がやる", exact: true })).toHaveCount(0);
-  await expect(page.getByText("AI は止まっています")).toHaveCount(0);
   const add = page.getByRole("button", { name: "案件を足す" });
   await expect(add).toHaveAttribute("aria-disabled", "true");
   await expect(add).toHaveAttribute("title", "案件を足す（準備中）");
+  await add.dispatchEvent("click");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  m.rows[DEALS.id] = [];
+  await page.reload();
+  const empty = page.getByRole("region", { name: "まだ案件がありません" }).getByRole("button", { name: "案件を足す" });
+  await expect(empty).toHaveAttribute("aria-disabled", "true");
+  await empty.dispatchEvent("click");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(m.strays).toEqual([]);
 });
 
 test("K2019-UI-011 幅：375／768／1440 で、カンバン・リスト・取り込みの小窓（下書きの段）のどれも横のはみ出しが 0。h1 は 1 つ", async ({

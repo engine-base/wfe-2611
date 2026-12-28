@@ -23,6 +23,15 @@ export const REC_STAGE = "E-REC-006";
 export const REC_VERSION = "E-REC-020";
 export const REC_SAME_STAGE = "E-REC-021";
 export const REC_NO_STAGES = "E-REC-022";
+export const REC_NO_PC = "E-REC-030";
+export const REC_BUSY = "E-REC-031";
+export const REC_DRAFT_GONE = "E-REC-032";
+export const REC_NO_STUCK = "E-REC-033";
+export const REC_ADVICE_GONE = "E-REC-034";
+export const REC_NO_TICKET = "E-REC-040";
+export const REC_LINKED = "E-REC-041";
+export const REC_NO_GROUP = "E-REC-050";
+export const REC_NO_DISPATCH = "E-REC-051";
 export const TEXT: Readonly<Record<string, string>> = {
   [REC_NO_TITLE]: "名前を入れてください",
   [REC_CONTROL]: "名前に改行などの制御文字は使えません",
@@ -33,12 +42,21 @@ export const TEXT: Readonly<Record<string, string>> = {
   [REC_VERSION]: "ほかの人が先に変えました。読み直してから、もう一度やり直してください",
   [REC_SAME_STAGE]: "もうその段階です",
   [REC_NO_STAGES]: "この台帳にはまだ段階がありません。先に台帳の形で段階を決めてください",
+  [REC_NO_PC]: "PC がつながると自分のAI が読めます。PC をつないでから、もう一度お試しください",
+  [REC_BUSY]: "自分のAI がいま作っています。少し待ってから読み直してください",
+  [REC_DRAFT_GONE]: "この下書きはもう使えません。リストを入れ直してください",
+  [REC_NO_STUCK]: "止まっているものはありません",
+  [REC_ADVICE_GONE]: "この案はもうありません。読み直してください",
+  [REC_NO_TICKET]: "チケットが見つかりませんでした。番号を確かめてください",
+  [REC_LINKED]: "そのチケットはもう付いています",
+  [REC_NO_GROUP]: "渡す先のグループが見つかりませんでした。選び直してください",
+  [REC_NO_DISPATCH]: "この段階に無い配るものがあります。読み直してください",
 };
-/** 一覧で返す上限（これを超える分は切って meta.truncated が true） */
+/** 一覧で返す上限の初めの値（K-2018 の表 ledger_limits の record_list_max。これを超える分は切って meta.truncated が true） */
 export const LIST_MAX = 500;
-/** 1 回に取り込める行の数 */
+/** 1 回に取り込める行の数の初めの値（K-2018 の表 ledger_limits の record_import_max） */
 export const IMPORT_MAX = 500;
-/** 止まっていると数える日数（段階に入ってからの日本時間の日の差） */
+/** 止まっていると数える日数の初めの値（K-2018 の表 ledger_limits の record_stuck_days。段階に入ってからの日本時間の日の差） */
 export const STUCK_DAYS = 7;
 /** 一覧の 1 件の鍵（この 16 個ちょうど。tenant_id・scope_id・created_by・deleted_at などの表の列は出さない） */
 export const ROW_KEYS = [
@@ -59,10 +77,28 @@ export const ROW_KEYS = [
   "updated_at",
   "version",
 ] as const;
-/** 1 件の中身の鍵（一覧の 16 個に body・can_delete・log を足した 19 個ちょうど） */
-export const DETAIL_KEYS = [...ROW_KEYS, "body", "can_delete", "log"].sort();
+/** 1 件の中身の鍵（一覧の 16 個に 8 個を足した 24 個ちょうど） */
+export const DETAIL_KEYS = [...ROW_KEYS, "advice", "body", "can_delete", "log", "next", "read_only", "shares", "tickets"].sort();
+/** 一覧の meta の鍵（13 個ちょうど） */
+export const META_KEYS = [
+  "advice",
+  "advice_state",
+  "amount_total",
+  "can_add",
+  "count",
+  "import_max",
+  "ledger_counts",
+  "limit",
+  "shared",
+  "stuck_after_days",
+  "summary",
+  "truncated",
+  "wide",
+];
+/** 取り込みの下書きの鍵（9 個ちょうど） */
+export const DRAFT_KEYS = ["ai_note", "file_name", "found", "id", "ledger_id", "line_count", "merged", "rows", "state"];
 /** この件の動きの 1 行の鍵 */
-export const LOG_KEYS = ["actor_name", "at", "from_stage_id", "kind", "to_stage_id"];
+export const LOG_KEYS = ["actor_name", "at", "from_stage_id", "kind", "note", "to_stage_id"];
 export const OPS = [
   "listLedgerRecords",
   "getLedgerRecord",
@@ -71,6 +107,15 @@ export const OPS = [
   "moveLedgerRecordStage",
   "deleteLedgerRecord",
   "importLedgerRecords",
+  "requestLedgerImportDraft",
+  "getLedgerImportDraft",
+  "requestLedgerAdvice",
+  "resolveLedgerAdvice",
+  "linkLedgerRecordTicket",
+  "unlinkLedgerRecordTicket",
+  "setLedgerRecordShares",
+  "setLedgerStageDispatch",
+  "submitLedgerAiResult",
 ] as const;
 /** 404 と 409 の体は error と code だけ（在るかを漏らさない） */
 export const BARE = ["code", "error"];
@@ -154,7 +199,8 @@ const STAGE_SEED = [
   ["won", "受注", true],
   ["lost", "失注", true],
 ] as const;
-/** 項目（鍵・名前・種類）。並びで最初の金額の項目（amount）は 1 件の金額の列に、最初のメンバーの項目（owner）は担当の列に結ぶ（data では受けない） */
+/** 項目（鍵・名前・種類）。K-2018 の役の印（ledger_fields.role_id）が amount の項目は 1 件の金額の列に、owner の項目は担当の列に結ぶ（data では受けない） */
+const ROLE_OF: Readonly<Record<string, string>> = { amount: "amount", owner: "owner" };
 const FIELD_SEED = [
   ["customer", "顧客", "text"],
   ["amount", "金額", "money"],
@@ -186,9 +232,9 @@ export async function seedLedger(tenantId: string, scope: string, name: string, 
   for (const [i, [key, label, type]] of FIELD_SEED.entries())
     field[key] = (
       await one<{ id: string }>(
-        `insert into ledger_fields (tenant_id, definition_id, key, label, data_type_id, required, order_no)
-         values ($1, $2, $3, $4, $5, $6, $7) returning id`,
-        [tenantId, id, key, label, type, key === "customer", i + 1],
+        `insert into ledger_fields (tenant_id, definition_id, key, label, data_type_id, required, order_no, role_id)
+         values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+        [tenantId, id, key, label, type, key === "customer", i + 1, ROLE_OF[key] ?? null],
       )
     ).id;
   return { id, scope, stage, field };

@@ -1,7 +1,7 @@
 // K-2019「台帳の 1 件の段階を動かす・リストを取り込む」の単体の試験（口・本物の DB）。名前の頭の行 ID（K2019-API-…）は 11_tickets/K-2019.md の行の表と 1 対 1。
 // 口：POST /api/v1/records/:id/stage（moveLedgerRecordStage）／POST /api/v1/records/import（importLedgerRecords）。
 //   動かす体 { version, stage_id, occurred_on?, amount? }（strict）→ 200 { data: 1 件の中身 }。同じ台帳の段階ならどこへでも動かせる。
-//     段階に入った時刻が今になり（止まっている日数は null に戻る）、版が 1 上がる。自分のAI が次の仕事を配る所はこの葉に無い（何も配らない）。
+//     段階に入った時刻が今になり（止まっている日数は null に戻る）、版が 1 上がる。配るもの（dispatch_ids）を渡した時の行は ledger-records-links.test.ts（K2019-API-060・061）。
 //   取り込む体 { ledger_id, rows: [{ title, data? }]（1〜500 行） }（strict）→ 201 { data: { ledger_id, stage_id, count, ids } }。
 //     全部の行を最初の段階・担当なしで足す。1 行でも誤りがあれば 1 行も入らない（1 つの取引）。証跡は 1 つ（中身は行の数だけ）。
 // 土台 ledger-records.harness.ts。口の振る舞いは apps/api/src/hooks/ledger-records.ts。
@@ -72,7 +72,7 @@ describe("K-2019 段階を動かす（moveLedgerRecordStage・本物の DB）", 
     expect(Date.now() - Date.parse(String(d["stage_entered_at"]))).toBeLessThan(60_000);
     const a = await audits("ledger_records.stage", id);
     expect(a).toHaveLength(1);
-    expect(a[0]).toEqual({ payload: { from: l.stage.offer, to: l.stage.won }, actor: W.manager.id });
+    expect(a[0]).toEqual({ payload: { from: l.stage.offer, to: l.stage.won, dispatched: [] }, actor: W.manager.id });
     const log = rowOf(await json(await getRecord(W.admin, id)))["log"] as J[];
     expect(log.at(-1)).toMatchObject({ kind: "stage", from_stage_id: l.stage.offer, to_stage_id: l.stage.won });
     // 終わりの段からも、前の段へも動かせる（日付と金額を渡さなければ前の値のまま）
@@ -174,15 +174,25 @@ describe("K-2019 段階を動かす（moveLedgerRecordStage・本物の DB）", 
     expect((await deleteRecord(W.manager, gone)).status).toBe(200);
   });
 
-  it("K2019-API-028 別の葉に回した物の間：段階を受注に動かしても、チケット・承認待ちは 1 つも増えず、答えに配る物の鍵（dispatch）は無い", async () => {
+  it("K2019-API-028 配るものを選ばずに動かす：配るものの在る段階（受注）へ、dispatch_ids を渡さずに・空の並びで動かすと、段階は動くがチケットは 1 つも増えず、1 件の tickets も meta.dispatched も空", async () => {
     const l = await freshLedger("配らない");
-    const id = await seedRecord(l, { title: "件", stage: "offer", amount: 3_300_000 });
-    const before = await tickets();
-    const r = await moveRecord(W.admin, id, { version: 1, stage_id: l.stage.won });
-    expect(r.status).toBe(200);
-    expect(Object.keys(rowOf(await json(r)))).not.toContain("dispatch");
-    expect(await tickets()).toBe(before);
-    expect(await num("select count(*) as n from audit_events where tenant_id = $1 and target_id = $2", [W.tenantId, id])).toBe(1);
+    await f.admin.query(
+      `update ledger_stages set rules = jsonb_build_object('dispatch', jsonb_build_array(
+         jsonb_build_object('id', gen_random_uuid(), 'title', 'キックオフの日程を決める', 'note', '', 'assignee_id', $2::uuid)))
+        where id = $1`,
+      [l.stage.won, W.mate.id],
+    );
+    for (const extra of [{}, { dispatch_ids: [] }]) {
+      const id = await seedRecord(l, { title: "件", stage: "offer", amount: 3_300_000 });
+      const before = await tickets();
+      const r = await moveRecord(W.admin, id, { version: 1, stage_id: l.stage.won, ...extra });
+      expect(r.status).toBe(200);
+      const j = await json(r);
+      expect(rowOf(j)).toMatchObject({ stage_id: l.stage.won, tickets: [] });
+      expect((j["meta"] as J)["dispatched"]).toEqual([]);
+      expect(await tickets()).toBe(before);
+      expect(await num("select count(*) as n from audit_events where tenant_id = $1 and target_id = $2", [W.tenantId, id])).toBe(1);
+    }
   });
 });
 
