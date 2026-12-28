@@ -74,6 +74,12 @@ erDiagram
 | `hypotheses` | `<scoped>` / `goal_id` / `statement` / `evidence` | **目標とタスクの間の層** |
 | `measures` | `<scoped>` / `hypothesis_id` / `statement` / `expected_effect` | 施策 |
 | `validations` | `<common>` / `measure_id` / `measured_value` / `verdict_id` / `measured_at` | 検証 |
+| **`app.goal_entries`** | `id` / `tenant_id` / `goal_id` / `occurred_on` / `value` / `note` / `entry_key`（二重に入れない鍵）/ `created_by` / `created_at` / `deleted_at` | **★新設（K-2053・D-209）。**目標に入れた実績の記録。書くのは app の関数だけ |
+| **`app.goal_layer_rules`** | `tenant_id` / `rule_key` / `show_to` / `down` / `side` / `hand_mode` / `version` / `updated_by` / `updated_at` | **★新設（K-2053・D-209）。**層ごとの見せる相手と渡し方の決まり。書くのは app の関数だけ |
+| **`app.goal_ai_notes`** | `id` / `tenant_id` / `member_id` / `kind` / `ref` / `state`（pending ／ ready ／ failed）/ `bridge_job_id` / `body jsonb` / `failed_reason` / `requested_at` / `done_at` | **★新設（K-2053・D-209）。**自分のAI に頼んだ目標の案。書くのは app の関数だけ |
+| **`app.measure_tickets`** | `measure_id` / `ticket_id` / `tenant_id` / `created_at` / `created_by` | **★新設（K-2054・D-210）。**施策から作ったチケットのつながり。書くのは app の関数だけ |
+| **`app.review_settings`** | `id` / `tenant_id`（空＝全体の既定）/ `key` / `label` / `form` / `months` / `position` / `show_manager` / `show_member` / `show_viewer` / `version` / `updated_at` / `updated_by` | **★新設（K-2054・D-210）。**ふりかえりの期間と見せる相手。会社の行が全体の既定より先 |
+| **`app.hypothesis_idea_goals`** | `note_id` / `tenant_id` / `goal_ids uuid[]` / `updated_at` | **★新設（K-2054・D-210）。**仮説の案を頼んだ時に渡した目標（見えない目標を指す案を置かない） |
 
 ---
 
