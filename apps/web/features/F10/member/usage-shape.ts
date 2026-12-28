@@ -2,6 +2,7 @@
 //   箱の値の読み方は自分の設定の「PC と使った量」と同じ関数（usage-text.ts の usageViewOf）。
 //   値は PC が最後に届けた物なので、小窓には最後に届いた時を必ず添える。まだ 1 つも届いていない人は 0 件の形
 import { usageViewOf, type UsageView } from "../../F3/connect-pc/usage-text";
+import { jstText } from "../ws/use-deletion";
 
 export interface MemberUsageView {
   view: UsageView;
@@ -12,22 +13,12 @@ export interface MemberUsageView {
 }
 
 const NONE = "まだ届いていません";
-const JST = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Tokyo",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
 
 /** 窓の observed_at → MM/DD HH:mm（日本時間）。無い・読めないなら null */
 function seenOf(raw: unknown, key: "five_hour" | "week"): string | null {
   const w = raw !== null && typeof raw === "object" ? (raw as Record<string, unknown>)[key] : null;
   const at = w !== null && typeof w === "object" ? (w as Record<string, unknown>)["observed_at"] : null;
-  if (typeof at !== "string" || Number.isNaN(Date.parse(at))) return null;
-  const p = Object.fromEntries(JST.formatToParts(new Date(at)).map((x) => [x.type, x.value]));
-  return `${p["month"]}/${p["day"]} ${p["hour"]}:${p["minute"]}`;
+  return typeof at !== "string" || Number.isNaN(Date.parse(at)) ? null : jstText(at);
 }
 
 export function memberUsageOf(raw: unknown, now: string | Date = new Date()): MemberUsageView {
