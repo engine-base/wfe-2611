@@ -32,7 +32,7 @@ authpage("Auth2FA.dc.html", "2 段階認証",
   + boxes("4829")
   + '<div style="font-size: 11px; color: %s; text-align: center">数字は 30 秒ごとに変わる ・ 6 つそろうと自動で進む</div>' % MUTED
   + big("入る", "p", "Main.dc.html")
-  + '<div style="border-top: 1px solid #EDF0F4; padding-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; text-align: center"><a href="AuthRecover.dc.html">認証アプリが使えない</a><a href="AuthRecover.dc.html">端末をなくした</a><span style="color: %s">この画面は 2 段階認証を付けている人だけに出る</span></div>' % MUTED)
+  + '<div style="border-top: 1px solid #EDF0F4; padding-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; text-align: center"><a href="AuthRecover.dc.html">リカバリーコードで入る</a><span style="color: %s">この画面は 2 段階認証を付けている人だけに出る</span></div>' % MUTED)
 # 3 端末をなくした
 opt = lambda ic, t, d, href: '<a href="%s" style="display: flex; gap: 12px; align-items: flex-start; border: 1px solid #DDE2E9; border-radius: 10px; padding: 12px 14px; text-decoration: none; color: #131B27">%s<span style="flex: 1"><b style="font-weight: 600; display: block">%s</b><span style="font-size: 12px; color: %s; line-height: 1.6">%s</span></span><span style="color: #8A94A3">›</span></a>' % (href, icon(ic, NAVY, 30), t, MUTED, d)
 authpage("AuthRecover.dc.html", "端末をなくしたとき",
@@ -40,7 +40,7 @@ authpage("AuthRecover.dc.html", "端末をなくしたとき",
   + '<div style="font-size: 13px; color: %s; line-height: 1.7">パスキーの端末や認証アプリが使えないときは、次のどちらかで入れます。SMS では入れません（乗っ取りに弱いため）。</div>' % MUTED
   + opt("鍵", "リカバリーコードで入る", "2 段階認証を付けたときに保存した 10 個のコードのうち 1 つを入れる。1 つは 1 回だけ使える", "#")
   + '<div style="display: flex; gap: 8px; margin-top: -4px">' + inp("例：7KQM-2XPA") + '</div>'
-  + opt("管", "ワークスペースの管理者に再設定を頼む", "管理者が本人であることを確かめて、入り方を作り直す。頼んだこと・作り直したことは記録に残る", "#")
+  + opt("運", "リカバリーコードも無いときは、運営に問い合わせる", "運営が、登録のメールと会社の管理者にあなた本人かを確かめてから、2 段階認証を外す。頼んだこと・外したことは記録に残る", "#")
   + '<div style="background: #F7F8FA; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.7">入れたら、すぐに新しいパスキーを付け、なくした端末を「ログインと安全」から取り消してください。なくした端末の分身の作業は止まります</div>', 460)
 
 # 4 2段階認証を付ける（MeLogin の上の小窓）
