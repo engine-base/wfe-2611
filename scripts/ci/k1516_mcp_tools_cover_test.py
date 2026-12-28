@@ -118,6 +118,7 @@ EXPECTED_IN_SCOPE = frozenset({
     "createTicketMilestone", "updateTicketMilestone", "deleteTicketMilestone", "reorderTicketMilestones",
     "listTicketFields", "listTicketFieldMaster", "createTicketField", "updateTicketField", "deleteTicketField",
     "reorderTicketFields", "getWorkspaceSettings", "updateWorkspace",
+    "getKnowledgeUploadRules", "uploadKnowledgeFile",
 })
 
 # 外す口：訳 → 口（mcp-tools.md の「外した口と訳」の表・22 の訳・189 口）
@@ -133,7 +134,7 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
         "listOpsTemplates", "getOpsTemplate", "releaseOpsTemplate", "listOpsWorkspaces", "getOpsWorkspace",
         "listOpsWorkspaceAudit", "getOpsWorkspaceBilling", "listOpsWorkspaceInquiries", "listOpsWorkspaceMembers",
         "resendOpsVerification", "sendWorkspaceNotice", "openPeek", "changeOpsWorkspacePlan", "ackOpsPwned",
-        "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd",
+        "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd", "listOpsAudit",
         # K-2032：配るもの（スキル・フック・テンプレ）の口 6 本
         "getOpsCatalog", "createOpsCatalogItem", "updateOpsCatalogItem", "releaseOpsCatalogItem", "switchOpsCatalogItem",
         "saveOpsCatalogTags",
@@ -147,7 +148,7 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
         "getOAuthConsent", "decideOAuthConsent",
     ),
     "Bridge・PC のつなぎ（範囲の外）": (
-        "setBridgeBrowser", "claimPairingCode", "reportCredentialCheck", "resolveCredential", "listMyDevices",
+        "submitKnowledgeUploadResult", "setBridgeBrowser", "claimPairingCode", "reportCredentialCheck", "resolveCredential", "listMyDevices",
         "updateMyDevice", "revokeMyDevice", "checkMyDeviceBrowser", "getFileForBridge", "sendHeartbeat",
         "putArtifactFromBridge", "reportBrowserState", "reportClientRequestDraft", "getJobControl",
         "mirrorConversationEntries", "finishBridgeJob", "reportJobProgress", "askFromBridge",
@@ -413,9 +414,9 @@ class Constants(unittest.TestCase):
     def test_K1516_CI_010_scope_and_excluded_lists(self) -> None:
         m = load()
         self.assertEqual(set(m.IN_SCOPE), set(EXPECTED_IN_SCOPE))
-        self.assertEqual(len(m.IN_SCOPE), 159)
+        self.assertEqual(len(m.IN_SCOPE), 161)
         want_ex = {op: reason for reason, ops in EXPECTED_EXCLUDED.items() for op in ops}
-        self.assertEqual(len(want_ex), 211)
+        self.assertEqual(len(want_ex), 213)
         self.assertEqual(dict(m.EXCLUDED), want_ex)
         self.assertEqual(set(m.IN_SCOPE) & set(m.EXCLUDED), set())
         self.assertEqual(tuple(m.AUTO_EXCLUDED_PATHS), ("/api/v1/me/ai-connections", "/api/v1/ai-connections"))

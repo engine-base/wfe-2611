@@ -483,8 +483,8 @@ erDiagram
 | **`knowledge_limits`** | `shelf`（主キー：会社・グループ・自分）/ `must_max`（0 以上） | **★新設（K-685・D-152.16）。マスタ（製品共通の設定・会社の列を持たない）。**必ず守るの上限（会社 30・グループ 20〔グループごと〕・自分 10〔本人ごと〕）。アプリの役は読むだけで、運営が行を直して変える |
 | **`knowledge_requests`** | `<common>` / `kind`（上げる・共有）/ `page_id`（上げるは要る）/ `folder_id`（共有でフォルダのとき・page_id とどちらか 1 つ）/ `from_scope_id` / `from_is_personal`（元の棚）/ `to_scope_id`（先：グループか会社のいちばん上）/ `to_folder_id`（入れるフォルダ）/ `requested_by` / `message`（1,000 字まで）/ `state`（承認待ち・承認済み・断り・取り下げ）/ `decided_by` / `decided_at` / `decline_reason` / `dismissed_at`（断りの帯を消した） | **★新設（K-687・D-152.2・D-152.13）。**上の棚に上げる・共有するの頼み（K-688 の承認・断る、K-689 の共有も同じ表）。同じ物・種類・先の承認待ちは 1 つだけ。アプリの役は読むだけで、書くのは DB の関数（`app.kn_raise_request`・`app.kn_request_end`）だけ |
 | **`knowledge_shares`** | `<common>` / `page_id` / `folder_id`（どちらか 1 つ）/ `group_id`（見せる先のグループ）/ `request_id`（共有の頼み）/ `shared_by` / `ended_at` / `ended_by`（共有をやめた） | **★新設（K-689・D-152.6・D-152.27）。**グループの棚のページ・フォルダをほかのグループに見せる（元は 1 つ・共有先は読むだけ・フォルダの共有は中の物全部）。同じ物・同じグループの生きている共有は 1 つだけ。アプリの役は読むだけで、書くのは DB の関数（`app.kn_share_set`・`app.kn_apply_share`）だけ |
-| **`knowledge_uploads`** | `<common>` / `member_id`（アップロードした人）/ `scope_id` / `is_personal`（入れる棚）/ `folder_id` / `name` / `mime` / `size` / `token_hash`（上げ終わりの 1 回だけの印のハッシュ）/ `expires_at` / `upload_ref`（置き場の道・読み終わったら消す）/ `attachment_id` / `page_id`（出来た下書き）/ `page_title`（案を入れてよいかを見る、作った時の題名）/ `job_id`（→ `bridge_jobs`）/ `state`（open ／ pending ／ ready ／ failed ／ mismatch ／ discarded） | **★新設（K-2034・D-200.18）。**ナレッジにアップロードしたファイル 1 つ。上げ終わると下書きのページができ、本人の PC の自分のAI が読んで案を入れる。書くのは app の関数だけ |
-| **`knowledge_upload_settings`** | `tenant_id`（空＝全体の既定）/ `max_bytes` / `max_files`（同時の数）/ `blocked_extensions text[]`（断る拡張子） | **★新設（K-2034・D-200.18）。マスタ。**アップロードの決まり。会社の行が全体の既定より先。アプリの役は app の関数を通して読むだけで、運営が行を直して変える |
+| **`knowledge_uploads`** | `<common>` / `member_id`（アップロードした人）/ `scope_id` / `is_personal`（入れる棚）/ `folder_id` / `name` / `mime` / `size` / `token_hash`（上げ終わりの 1 回だけの印のハッシュ）/ `expires_at` / `upload_ref`（置き場の道・読み終わったら消す）/ `attachment_id` / `page_id`（出来た下書き）/ `page_title`（案を入れてよいかを見る、作った時の題名）/ `job_id`（→ `bridge_jobs`）/ `state`（open ／ pending ／ ready ／ failed ／ mismatch ／ discarded） | **★新設（K-2034・D-200.17）。**ナレッジにアップロードしたファイル 1 つ。上げ終わると下書きのページができ、本人の PC の自分のAI が読んで案を入れる。書くのは app の関数だけ |
+| **`knowledge_upload_settings`** | `tenant_id`（空＝全体の既定）/ `max_bytes` / `max_files`（同時の数）/ `blocked_extensions text[]`（断る拡張子） | **★新設（K-2034・D-200.17）。マスタ。**アップロードの決まり。会社の行が全体の既定より先。アプリの役は app の関数を通して読むだけで、運営が行を直して変える |
 | **`clients`** | `<common>` / `name` / `owner_member_id`（取引先の担当）/ `visibility`（全員・担当グループだけ）/ `default_share jsonb`（種別ごとの既定の見せ方）/ `routing`（分身が振り分ける）/ `email_domain`（招待はドメインが合う人だけ） | **★新設（D-125.121・D-128.53・D-128.54）** **凍結（K-883・取引先を持たない・D-155.35）** |
 | **`client_groups`** | `<common>` / `client_id` / `scope_id` | 担当グループ（いくつでも ← D-128.54） **凍結（K-883・取引先を持たない・D-155.35）** |
 | **`client_contacts`** | `<common>` / `client_id` / `name` / `email` / `role`（依頼できる・見るだけ）/ `member_id`（クライアントの場所に入るとき）/ `cc_role`（請求の宛先・CC・使わない） | 先方の人 **凍結（K-883・取引先を持たない・D-155.35）** |
@@ -652,7 +652,7 @@ erDiagram
 | 優先度の段 | `ticket_priorities` | 会社ごとに変える優先度のマスタ（K-1422・D-150.62） |
 | 切り替えの決まり | `handover_rules` | |
 | ナレッジのページ | `knowledge_pages` `knowledge_page_versions` `knowledge_links` `knowledge_breaches` | |
-| ナレッジのアップロード | `knowledge_uploads` `knowledge_upload_settings` | ファイルから下書きを作る（K-2034・D-200.18） |
+| ナレッジのアップロード | `knowledge_uploads` `knowledge_upload_settings` | ファイルから下書きを作る（K-2034・D-200.17） |
 | ナレッジのフォルダ | `knowledge_folders` `knowledge_shares` | 棚の中の入れ子とグループへの共有（K-674・K-689） |
 | 追加項目 | `custom_fields` `ticket_field_values` `custom_field_kinds` | 項目の定義・チケットごとの値・型のマスタ（D-152.32） |
 | ゲストのグループ | `guest_groups` `guest_group_members` `ticket_guest_shares` | |

@@ -108,6 +108,7 @@ const ON_BUILT: readonly string[] = [
   "skills",
   "ticket-repeat",
   "llm-routes",
+  "ops-audit",
   "ops-catalog",
   "ops-disclosure",
   "ops-llm",
