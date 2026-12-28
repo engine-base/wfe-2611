@@ -10353,6 +10353,10 @@
     {
      "name": "managed_allowed_at",
      "note": null
+    },
+    {
+     "name": "overage_ack_period",
+     "note": "上限に届いた知らせを片づけた月・K-2024"
     }
    ],
    "relations": [
@@ -10436,6 +10440,265 @@
     "D-083.1",
     "D-083.4",
     "D-083.6",
+    "D-085"
+   ]
+  },
+  {
+   "id": "E-164",
+   "name": "llm_route_kinds",
+   "table_name": "llm_route_kinds",
+   "section": "15. 段階 2 で足す表",
+   "fields": [
+    {
+     "name": "key",
+     "note": "主キー"
+    },
+    {
+     "name": "label",
+     "note": null
+    },
+    {
+     "name": "note",
+     "note": null
+    },
+    {
+     "name": "offline_label",
+     "note": null
+    },
+    {
+     "name": "offline_note",
+     "note": null
+    },
+    {
+     "name": "use_default",
+     "note": null
+    },
+    {
+     "name": "use_offline",
+     "note": null
+    },
+    {
+     "name": "is_default_pick",
+     "note": null
+    },
+    {
+     "name": "is_offline_pick",
+     "note": null
+    },
+    {
+     "name": "member_side",
+     "note": null
+    },
+    {
+     "name": "needs_ops_allow",
+     "note": null
+    },
+    {
+     "name": "sort",
+     "note": null
+    },
+    {
+     "name": "enabled",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": null,
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "none",
+    "column": null,
+    "fk_table": null
+   },
+   "access_control_policies": [
+    {
+     "name": "llm_route_kinds_all_read",
+     "operation": "select",
+     "role": "authenticated",
+     "predicate": "true",
+     "rationale": "動かす道の台帳は全社に同じ行。会社の境を持たず、誰が読んでも同じ。書く権限はアプリの役に渡さない",
+     "source": [
+      "D-200.7",
+      "D-083.4"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2024・D-200.7）。**AI を動かす道の台帳（会社の境を持たない・最初の行は bridge・byok・managed・wait）。画面と MCP は名前・説明・並びをこの行から読む。行を足せば道が増える。アプリの役は読むだけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-082",
+    "D-085",
+    "D-200.7"
+   ]
+  },
+  {
+   "id": "E-165",
+   "name": "llm_providers",
+   "table_name": "llm_providers",
+   "section": "15. 段階 2 で足す表",
+   "fields": [
+    {
+     "name": "key",
+     "note": "主キー"
+    },
+    {
+     "name": "label",
+     "note": null
+    },
+    {
+     "name": "verify_url",
+     "note": "https だけ"
+    },
+    {
+     "name": "verify_header",
+     "note": null
+    },
+    {
+     "name": "verify_prefix",
+     "note": null
+    },
+    {
+     "name": "verify_extra",
+     "note": "jsonb"
+    },
+    {
+     "name": "sort",
+     "note": null
+    },
+    {
+     "name": "enabled",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": null,
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "none",
+    "column": null,
+    "fk_table": null
+   },
+   "access_control_policies": [
+    {
+     "name": "llm_providers_all_read",
+     "operation": "select",
+     "role": "authenticated",
+     "predicate": "true",
+     "rationale": "提供者の台帳は全社に同じ行。アプリの役が読めるのは名前と並びの列だけで、確かめ先の列は関数の中からだけ読む",
+     "source": [
+      "D-200.7",
+      "D-083.2"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2024・D-200.7）。**会社の API キーの提供者の台帳（最初の行は anthropic・openai・google）。アプリの役が読めるのは key・label・sort・enabled だけ。確かめ先の列は関数の中からだけ読む",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-082",
+    "D-085",
+    "D-200.7"
+   ]
+  },
+  {
+   "id": "E-166",
+   "name": "llm_keys",
+   "table_name": "llm_keys",
+   "section": "15. 段階 2 で足す表",
+   "fields": [
+    {
+     "name": "<common>",
+     "note": null
+    },
+    {
+     "name": "provider_key",
+     "note": null
+    },
+    {
+     "name": "vault_ref",
+     "note": "金庫の参照"
+    },
+    {
+     "name": "state",
+     "note": "valid ／ invalid"
+    },
+    {
+     "name": "deposited_by",
+     "note": null
+    },
+    {
+     "name": "deposited_at",
+     "note": null
+    },
+    {
+     "name": "checked_at",
+     "note": null
+    },
+    {
+     "name": "invalid_ack_at",
+     "note": null
+    },
+    {
+     "name": "revoked_at",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": true,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "llm_keys_no_direct",
+     "operation": "all",
+     "role": "member",
+     "predicate": "false",
+     "rationale": "金庫の参照を持つ行なので、表を直に読ませない。状態は関数 app.llm_routes_read が組んで返す",
+     "source": [
+      "D-200.7",
+      "D-083.3"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2024・D-083.3）。**会社の API キーの行。会社と提供者に生きた行は 1 つ（一意の索引 `llm_keys_live_uidx`）。預け直しは前の行を失効させて新しい行。アプリの役は表を読めず書けず、app の関数だけが触る",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-082",
+    "D-083.3",
     "D-085"
    ]
   },

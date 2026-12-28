@@ -4,7 +4,7 @@
  "summary": {
   "screens_count": 74,
   "features_count": 32,
-  "entities_count": 162,
+  "entities_count": 165,
   "uncovered_screens": [],
   "static_screens": [
    {
@@ -2058,19 +2058,37 @@
   },
   {
    "screen_id": "llm-routes",
-   "screen_name": "AI の経路",
+   "screen_name": "AI の動かし方",
    "features": [
     "F-017",
+    "F-025",
     "F-026",
-    "F-027",
     "F-032"
    ],
    "entities": [
     "E-101 llm_routes",
-    "E-102 llm_capabilities"
+    "E-164 llm_route_kinds",
+    "E-165 llm_providers",
+    "E-166 llm_keys",
+    "E-081 plans",
+    "E-082 plan_versions",
+    "E-083 subscriptions",
+    "E-085 usage_meters",
+    "E-084 plan_change_requests",
+    "E-134 ops_plan_proposals",
+    "E-160 ops_mcp_plan_caps",
+    "E-161 mcp_group_uses",
+    "E-162 ops_llm_limits",
+    "E-004 members",
+    "E-052 audit_events"
    ],
    "related_apis": [
-    "POST /api/llm_routes"
+    "GET /api/llm-routes",
+    "PUT /api/llm-routes",
+    "POST /api/llm-routes/overage-ack",
+    "PUT /api/llm-routes/keys/:provider",
+    "DELETE /api/llm-routes/keys/:provider",
+    "POST /api/llm-routes/keys/:provider/alert-ack"
    ],
    "access_roles": [
     "R1",
@@ -2630,6 +2648,9 @@
    ],
    "entities": [
     "E-101 llm_routes",
+    "E-164 llm_route_kinds",
+    "E-165 llm_providers",
+    "E-166 llm_keys",
     "E-081 plans",
     "E-082 plan_versions",
     "E-083 subscriptions",
@@ -8390,13 +8411,43 @@
   },
   {
    "screen_id": "llm-routes",
-   "screen_name": "AI の経路",
+   "screen_name": "AI の動かし方",
    "required_apis": [
+    {
+     "act": "A82",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/llm-routes"
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/llm-routes"
+    },
     {
      "act": "A82",
      "role": "action",
      "method": "POST",
-     "path_draft": "/api/llm_routes"
+     "path_draft": "/api/llm-routes/overage-ack"
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/llm-routes/keys/:provider"
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/llm-routes/keys/:provider"
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/llm-routes/keys/:provider/alert-ack"
     }
    ]
   },
@@ -12401,6 +12452,7 @@
     "ops-home",
     "ops-catalog",
     "account",
+    "llm-routes",
     "import",
     "ops-billing",
     "ops-tenant",
@@ -13237,6 +13289,7 @@
     "account-close",
     "ops-home",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -13833,6 +13886,7 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -13846,6 +13900,7 @@
     "F-011",
     "F-015",
     "F-016",
+    "F-017",
     "F-018",
     "F-020"
    ]
@@ -13861,6 +13916,7 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -13876,6 +13932,7 @@
     "F-011",
     "F-015",
     "F-016",
+    "F-017",
     "F-018",
     "F-020"
    ]
@@ -13889,6 +13946,7 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -13902,6 +13960,7 @@
     "F-011",
     "F-015",
     "F-016",
+    "F-017",
     "F-018",
     "F-020"
    ]
@@ -13915,6 +13974,7 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -13928,6 +13988,7 @@
     "F-011",
     "F-015",
     "F-016",
+    "F-017",
     "F-018",
     "F-020"
    ]
@@ -13941,6 +14002,7 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -13954,6 +14016,7 @@
     "F-011",
     "F-015",
     "F-016",
+    "F-017",
     "F-018",
     "F-020"
    ]
@@ -13967,6 +14030,7 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -13980,6 +14044,7 @@
     "F-011",
     "F-015",
     "F-016",
+    "F-017",
     "F-018",
     "F-020"
    ]
@@ -13993,6 +14058,7 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -14006,6 +14072,7 @@
     "F-011",
     "F-015",
     "F-016",
+    "F-017",
     "F-018",
     "F-020"
    ]
@@ -14019,6 +14086,7 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -14032,6 +14100,7 @@
     "F-011",
     "F-015",
     "F-016",
+    "F-017",
     "F-018",
     "F-020"
    ]
@@ -14326,14 +14395,46 @@
    ]
   },
   {
-   "entity_id": "E-102",
-   "entity_name": "llm_capabilities",
+   "entity_id": "E-164",
+   "entity_name": "llm_route_kinds",
    "used_by_screens": [
-    "llm-routes"
+    "llm-routes",
+    "ops-llm"
    ],
    "used_by_features": [
+    "F-016",
     "F-017"
    ]
+  },
+  {
+   "entity_id": "E-165",
+   "entity_name": "llm_providers",
+   "used_by_screens": [
+    "llm-routes",
+    "ops-llm"
+   ],
+   "used_by_features": [
+    "F-016",
+    "F-017"
+   ]
+  },
+  {
+   "entity_id": "E-166",
+   "entity_name": "llm_keys",
+   "used_by_screens": [
+    "llm-routes",
+    "ops-llm"
+   ],
+   "used_by_features": [
+    "F-016",
+    "F-017"
+   ]
+  },
+  {
+   "entity_id": "E-102",
+   "entity_name": "llm_capabilities",
+   "used_by_screens": [],
+   "used_by_features": []
   },
   {
    "entity_id": "E-103",
@@ -15256,6 +15357,7 @@
     "ops-home",
     "ops-catalog",
     "company-settings",
+    "llm-routes",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -15269,6 +15371,7 @@
     "F-011",
     "F-015",
     "F-016",
+    "F-017",
     "F-018",
     "F-020"
    ]
@@ -16359,7 +16462,10 @@
     "E-160",
     "E-161",
     "E-162",
-    "E-163"
+    "E-163",
+    "E-164",
+    "E-165",
+    "E-166"
    ],
    "api_endpoints_draft": [
     "GET /api/audit_events",
@@ -16411,20 +16517,31 @@
     "E-076",
     "E-079",
     "E-080",
+    "E-081",
+    "E-082",
+    "E-083",
+    "E-084",
+    "E-085",
     "E-089",
     "E-090",
     "E-094",
     "E-095",
     "E-101",
-    "E-102",
     "E-103",
     "E-106",
     "E-129",
     "E-132",
+    "E-134",
     "E-139",
     "E-140",
     "E-141",
-    "E-142"
+    "E-142",
+    "E-160",
+    "E-161",
+    "E-162",
+    "E-164",
+    "E-165",
+    "E-166"
    ],
    "api_endpoints_draft": [
     "PATCH /api/credentials/:id",
@@ -16775,6 +16892,7 @@
    "screens": [
     "audit",
     "bridge-setup",
+    "llm-routes",
     "onboard-testrun",
     "services",
     "tickets"
@@ -16872,7 +16990,6 @@
     "hypotheses",
     "import",
     "ledger-def",
-    "llm-routes",
     "my-progress",
     "onboard-draft",
     "onboard-interview",

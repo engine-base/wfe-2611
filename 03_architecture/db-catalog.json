@@ -666,8 +666,8 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "usage_meters": {
-   "class": "internal",
-   "why": "口は無いがコードが使う（運営の関数 app.ops_llm が今月の使用量を数える・K-2025）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "validations": {
    "class": "frozen",
@@ -690,6 +690,18 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "ops_llm_limits": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "llm_route_kinds": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "llm_providers": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "llm_keys": {
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },

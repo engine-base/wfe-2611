@@ -378,7 +378,10 @@ erDiagram
 |---|---|---|
 | **`payment_methods`** | `<common>` / `kind_id`（invoice ／ card）/ `stripe_customer_ref` / `brand` / `last4` / `expires_on` / `registered_at` | **★段階 2（D-082.1・D-082.2）。**会社が選んだ支払い方法。カードの実体は Stripe。番号は持たない |
 | **`billing_events`** | `<common>` / `stripe_event_ref` / `kind` / `payload jsonb` / `received_at` / `processed_at` / `signature_ok` | **★段階 2（D-082.3・D-082.4）。**Stripe の webhook の写し。同じ出来事は二度処理しない（stripe_event_ref に unique）。失敗 → 猶予 → 休止の判定の元 |
-| **`llm_routes`** | `<common>` / `default_kind_id`（bridge ／ byok ／ managed）/ `offline_kind_id` / `provider_id`（anthropic ／ openai ／ google）/ `credential_id`（vault 参照・任意）/ `managed_allowed_by_ops_member_id` / `managed_allowed_at` | **★段階 2（D-083.1・D-083.4・D-083.6）。**会社ごとの AI の経路。運営マネージドの許可は運営が書く |
+| **`llm_routes`** | `<common>` / `default_kind_id`（bridge ／ byok ／ managed）/ `offline_kind_id` / `provider_id`（anthropic ／ openai ／ google）/ `credential_id`（vault 参照・任意）/ `managed_allowed_by_ops_member_id` / `managed_allowed_at` / `overage_ack_period`（上限に届いた知らせを片づけた月・K-2024）| **★段階 2（D-083.1・D-083.4・D-083.6）。**会社ごとの AI の経路。運営マネージドの許可は運営が書く |
+| **`llm_route_kinds`** | `key`（主キー）/ `label` / `note` / `offline_label` / `offline_note` / `use_default` / `use_offline` / `is_default_pick` / `is_offline_pick` / `member_side` / `needs_ops_allow` / `sort` / `enabled` / `created_at` / `updated_at` | **★新設（K-2024・D-200.7）。**AI を動かす道の台帳（会社の境を持たない・最初の行は bridge・byok・managed・wait）。画面と MCP は名前・説明・並びをこの行から読む。行を足せば道が増える。アプリの役は読むだけ |
+| **`llm_providers`** | `key`（主キー）/ `label` / `verify_url`（https だけ）/ `verify_header` / `verify_prefix` / `verify_extra jsonb` / `sort` / `enabled` / `created_at` / `updated_at` | **★新設（K-2024・D-200.7）。**会社の API キーの提供者の台帳（最初の行は anthropic・openai・google）。アプリの役が読めるのは key・label・sort・enabled だけ。確かめ先の列は関数の中からだけ読む |
+| **`llm_keys`** | `<common>` / `provider_key` / `vault_ref`（金庫の参照）/ `state`（valid ／ invalid）/ `deposited_by` / `deposited_at` / `checked_at` / `invalid_ack_at` / `revoked_at` | **★新設（K-2024・D-083.3）。**会社の API キーの行。会社と提供者に生きた行は 1 つ（一意の索引 `llm_keys_live_uidx`）。預け直しは前の行を失効させて新しい行。アプリの役は表を読めず書けず、app の関数だけが触る |
 | **`llm_capabilities`** | `key`（provider:capability）/ `label` / `provider_id` / `capability_id` / `supported` | **★段階 2（D-083.2・D-004）。マスタ。**3 社で揃えた能力表。揃わない能力はどの経路でも出さない |
 | **`push_devices`** | `<common>` / `member_id` / `install_id`（端末の中で作る印）/ `platform_id`（ios ／ android ／ mac ／ win）/ `device_label` / `app_version_name` / `permission`（granted ／ pending ／ denied）/ `permission_at` / `asked_at` / `token_ref` / `app_version` / `last_seen_at` / `revoked_at` | **★段階 2（D-084.3・K-2031）。**アプリを入れた端末と通知の許可の状態。端末はアカウントの物（同じログインの人のどのワークスペースからも同じ行）。読むのも書くのも本人だけ。上限は 1 つのログインに 20 台。失効は即時（G-14）。token_ref・app_version はプッシュを送る側が出来るまで null |
 | **`disclosure_versions`** | `<common>`（tenant_id＝運営）/ `version` / `summary`（何が変わったか）/ `content jsonb`（節の並び）/ `generated_at` / `content_hash`（content の sha256）/ `released_at` / `reverted_from`（戻した元の版）/ `pdf_ref`（C4）/ `dpa_ref` / `released_by` / `notice_id` | **（K-2026・D-085.1・D-085.2・D-200.5）。**設計から機械で作った開示資料の、出した版だけを持つ（下書きは持たない）。(tenant_id, version) は消していない行で一意。出す・戻すと全社向けのお知らせが同じ取引で 1 つ出る |
@@ -611,7 +614,7 @@ erDiagram
 | 端末 | `sessions` `bridge_pairing_codes` | web / bridge / push の宛先。PC は接続コードでつなぐ（D-128.93） |
 | 支払い方法 | `payment_methods` | 段階 2（D-082）。カードは Stripe の参照だけ |
 | 決済の出来事 | `billing_events` | 段階 2（D-082.3）。webhook の写し |
-| LLM の経路 | `llm_routes` | 段階 2（D-083）。運営の許可を含む |
+| LLM の経路 | `llm_routes` `llm_route_kinds` `llm_providers` `llm_keys` | 段階 2（D-083）。運営の許可を含む |
 | 能力表 | `llm_capabilities` | 段階 2（D-083.2）。3 社で揃える |
 | 通知の端末 | `push_devices` | 段階 2（D-084.3） |
 | 開示資料 | `disclosure_versions` `disclosure_settings` | 運営の版（K-2026・D-200.5）。何日前に知らせるかは `disclosure_settings` |

@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:f8a2d8e0f4f78989
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:4a55ac908b8319c8
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -60,7 +60,8 @@ export const NAV: NavData = {
         "audit",
         "company-settings",
         "billing",
-        "account-close"
+        "account-close",
+        "llm-routes"
       ]
     },
     {
@@ -159,6 +160,7 @@ export const NAV: NavData = {
       "company-settings",
       "billing",
       "account-close",
+      "llm-routes",
       "requests",
       "account",
       "credentials",
@@ -180,6 +182,7 @@ export const NAV: NavData = {
       "company-settings",
       "billing",
       "account-close",
+      "llm-routes",
       "requests",
       "account",
       "credentials",
@@ -1123,7 +1126,7 @@ export const NAV: NavData = {
     },
     "llm-routes": {
       "id": "llm-routes",
-      "name": "AI の経路",
+      "name": "AI の動かし方",
       "route": "/settings/llm",
       "needsLogin": true,
       "hasShell": true,
@@ -1131,9 +1134,9 @@ export const NAV: NavData = {
         "R1",
         "R2"
       ],
-      "purpose": "Bridge／自分の API キー／運営マネージド を、会社の既定と PC が閉じているときの経路として選ぶ。キーは預けるだけで見えない。使用量と上限もここ",
+      "purpose": "このワークスペースの AI をどの道で動かすか（各自の PC の Bridge／会社の API キー／運営マネージド）と、PC が閉じているときの道を、会社で決める。会社の API キーは預けるだけで見えない。今月の使用量と上限もここで見る",
       "primaryAction": "保存する",
-      "release": "v2"
+      "release": "v1"
     },
     "app-setup": {
       "id": "app-setup",

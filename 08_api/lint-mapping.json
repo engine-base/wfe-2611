@@ -1629,6 +1629,72 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/llm-routes",
+   "implementation_path": "apps/api/src/routes/llm_routes.ts::getLlmRoutes",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/llm-routes",
+   "implementation_path": "apps/api/src/routes/llm_routes.ts::updateLlmRoutes",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/llm-routes/keys/:provider",
+   "implementation_path": "apps/api/src/routes/llm_keys.ts::putLlmKey",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/llm-routes/keys/:provider",
+   "implementation_path": "apps/api/src/routes/llm_keys.ts::revokeLlmKey",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/llm-routes/keys/:provider/alert-ack",
+   "implementation_path": "apps/api/src/routes/llm_keys.ts::ackLlmKeyAlert",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/llm-routes/overage-ack",
+   "implementation_path": "apps/api/src/routes/llm_routes.ts::ackLlmOverage",
+   "screen_ids_referencing": [
+    "llm-routes"
+   ],
+   "acts": [
+    "A82"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/me",
    "implementation_path": "apps/api/src/routes/members.ts::getMe",
    "screen_ids_referencing": [

@@ -7,14 +7,12 @@
 //   日数は DB の答えの値だけを使う（設定の表 app.account_close_settings の行。ここに日数の字を書かない）。今の時刻も DB の答えの値。
 //   ログには場所と例外の種類だけを書く（会社の名前・人の id を出さない）
 import { withTenant } from "@kaname/db/context";
-import { kanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
 import type { HookDeps } from "../../../hooks/registry.js";
+import { FORBIDDEN, confirmNameOf, downWith, refusalWith } from "../workspace/confirm-guard.js";
 import { ERASED, KEPT } from "./dispositions.js";
 
 const DAY_MS = 86_400_000;
-/** 打つ名前の上限（契約の VALUE_RANGES） */
-const CONFIRM_MAX = 100;
 
 export interface ClosurePerson {
   id: string;
@@ -39,25 +37,10 @@ export interface ClosureRow {
 
 type Answer = Record<string, unknown> & { ok?: boolean; status?: number; code?: string };
 
-const FORBIDDEN: HookReply = { status: 403, body: { error: "forbidden", code: "FORBIDDEN" } };
 const CONFLICTS = new Set(["E-WS-030", "E-WS-040", "E-WS-041", "E-WS-042", "E-WS-043"]);
 
-/** 例外の種類だけ（DB の番号か名前）。文や値はログに出さない */
-const kindOf = (e: unknown): string => {
-  const x = e as { code?: unknown; name?: unknown } | null;
-  return typeof x?.code === "string" ? x.code : typeof x?.name === "string" ? x.name : "Error";
-};
-const down = (where: string, e: unknown): HookReply => {
-  console.error(`[workspace-closure] ${where}の取引が落ちた（${kindOf(e)}）`);
-  const x = kanameError("E-PAGE-003").toJSON();
-  return { status: 503, body: { error: "unavailable", code: "E-PAGE-003", message: x.message, action: x.action } };
-};
-/** 関数の断り → 答え。409 には field・details を付けない */
-const refusal = (v: Answer | undefined): HookReply => {
-  if (v?.status === 409 && v.code && CONFLICTS.has(v.code)) return { status: 409, body: kanameError(v.code).toJSON() };
-  if (v?.status === 403) return FORBIDDEN;
-  return down("答えの形が違う", new Error("unknown answer"));
-};
+const down = downWith("workspace-closure");
+const refusal = refusalWith(CONFLICTS, down);
 
 const isPerson = (v: unknown): v is ClosurePerson =>
   typeof v === "object" &&
@@ -144,17 +127,8 @@ export function createRequestWorkspaceClosure(d: Pick<HookDeps, "appPool">) {
   return async (a: HookArgs): Promise<HookReply> => {
     // 名前は打ったとおりに比べる：入口の正規化（NFKC・前後の空白を落とす）の前の値を読む（全角・空白の打ち間違いを 409 にする）。
     //   NUL・知らない欄・型の誤りは入口が正規化の後の値で先に断っている
-    const raw = (await a.c.req.json().catch(() => ({}))) as Record<string, unknown>;
-    const confirm = typeof raw["confirm_name"] === "string" ? raw["confirm_name"] : a.input["confirm_name"];
-    if (typeof confirm !== "string" || confirm.length < 1 || [...confirm].length > CONFIRM_MAX)
-      return {
-        status: 422,
-        body: {
-          error: "validation_failed",
-          code: "VALIDATION_ERROR",
-          details: [{ field: "confirm_name", message: `1〜${CONFIRM_MAX} 字` }],
-        },
-      };
+    const confirm = await confirmNameOf(a);
+    if (typeof confirm !== "string") return confirm;
     let v: Answer;
     try {
       v = await run(d, a, "select app.account_close_request($1) as v", [confirm]);

@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:957f4bc318f94733
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:971f19b411651992
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -150,6 +150,12 @@ export interface Ops {
   listLayers: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.Layer[] };
   createLayer: { params: never; query: never; body: T.LayerCreateInput; data: T.LayerCreated };
   updateLayer: { params: { id: string }; query: never; body: T.LayerUpdateInput; data: T.LayerUpdated };
+  getLlmRoutes: { params: never; query: never; body: never; data: T.LlmRoutes };
+  updateLlmRoutes: { params: never; query: never; body: T.UpdateLlmRoutesInput; data: T.LlmRoutes };
+  putLlmKey: { params: { provider: string }; query: never; body: T.LlmKeyInput; data: T.LlmRoutes };
+  revokeLlmKey: { params: { provider: string }; query: never; body: never; data: T.LlmRoutes };
+  ackLlmKeyAlert: { params: { provider: string }; query: never; body: T.LlmKeysInput; data: T.LlmRoutes };
+  ackLlmOverage: { params: never; query: never; body: T.LlmRoutesInput; data: T.LlmRoutes };
   getMe: { params: never; query: never; body: never; data: T.Me };
   updateMe: { params: never; query: never; body: T.MeUpdateInput; data: T.MeUpdated };
   listMyAiConnections: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.MyAiConnections };

@@ -3,9 +3,9 @@
  "created_at": "2026-12-10",
  "_doc": "entities.json の access_control_policies × 場合（見える範囲／見えない層／他の会社／SET LOCAL 無し／権限なし）。1 行 1 test。pnpm ci:access-matrix が全行を実 Postgres で流す",
  "counts": {
-  "entities": 162,
-  "policies": 450,
-  "cases": 1690
+  "entities": 165,
+  "policies": 453,
+  "cases": 1698
  },
  "cases": [
   {
@@ -17034,6 +17034,126 @@
    "source": [
     "D-075",
     "D-077.1"
+   ]
+  },
+  {
+   "entity": "E-164",
+   "table": "llm_route_kinds",
+   "policy": "llm_route_kinds_all_read",
+   "role": "authenticated",
+   "role_ja": "ログイン済み（本人のもの）",
+   "operation": "select",
+   "case": "ログイン済み（会社の人）",
+   "expected": "OK",
+   "predicate": "true",
+   "source": [
+    "D-200.7",
+    "D-083.4"
+   ]
+  },
+  {
+   "entity": "E-164",
+   "table": "llm_route_kinds",
+   "policy": "llm_route_kinds_all_read",
+   "role": "authenticated",
+   "role_ja": "ログイン済み（本人のもの）",
+   "operation": "select",
+   "case": "SET LOCAL を飛ばす",
+   "expected": "NG（0 行）",
+   "predicate": "true",
+   "source": [
+    "D-200.7",
+    "D-083.4"
+   ]
+  },
+  {
+   "entity": "E-165",
+   "table": "llm_providers",
+   "policy": "llm_providers_all_read",
+   "role": "authenticated",
+   "role_ja": "ログイン済み（本人のもの）",
+   "operation": "select",
+   "case": "ログイン済み（会社の人）",
+   "expected": "OK",
+   "predicate": "true",
+   "source": [
+    "D-200.7",
+    "D-083.2"
+   ]
+  },
+  {
+   "entity": "E-165",
+   "table": "llm_providers",
+   "policy": "llm_providers_all_read",
+   "role": "authenticated",
+   "role_ja": "ログイン済み（本人のもの）",
+   "operation": "select",
+   "case": "SET LOCAL を飛ばす",
+   "expected": "NG（0 行）",
+   "predicate": "true",
+   "source": [
+    "D-200.7",
+    "D-083.2"
+   ]
+  },
+  {
+   "entity": "E-166",
+   "table": "llm_keys",
+   "policy": "llm_keys_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "権限あり・自分の範囲",
+   "expected": "OK",
+   "predicate": "false",
+   "source": [
+    "D-200.7",
+    "D-083.3"
+   ]
+  },
+  {
+   "entity": "E-166",
+   "table": "llm_keys",
+   "policy": "llm_keys_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "権限なし（担当者・閲覧のみ）",
+   "expected": "NG（403・副作用なし）",
+   "predicate": "false",
+   "source": [
+    "D-200.7",
+    "D-083.3"
+   ]
+  },
+  {
+   "entity": "E-166",
+   "table": "llm_keys",
+   "policy": "llm_keys_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "他の会社",
+   "expected": "NG（0 行・副作用なし）",
+   "predicate": "false",
+   "source": [
+    "D-200.7",
+    "D-083.3"
+   ]
+  },
+  {
+   "entity": "E-166",
+   "table": "llm_keys",
+   "policy": "llm_keys_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "SET LOCAL を飛ばす",
+   "expected": "NG（エラー）",
+   "predicate": "false",
+   "source": [
+    "D-200.7",
+    "D-083.3"
    ]
   },
   {

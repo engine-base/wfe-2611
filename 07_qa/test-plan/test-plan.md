@@ -8,11 +8,11 @@
 |---|---|
 | tickets | 218 |
 | l1_rows | 5094 |
-| ears_endpoints | 391 |
-| ears_tests | 4636 |
-| entities | 162 |
-| policies | 450 |
-| access_cases | 1690 |
+| ears_endpoints | 397 |
+| ears_tests | 4712 |
+| entities | 165 |
+| policies | 453 |
+| access_cases | 1698 |
 | errors | 542 |
 | journey_rows | 88 |
 | critical_tasks | 88 |
@@ -175,21 +175,21 @@ python3 scripts/ci/ci_scope.py run-merge && python3 scripts/ci/ci_scope.py check
 - そのタスクの qa_rows.l1 が全行 PASS か理由つき BLOCKED（G32）
 - 連続 3 回失敗で高本さんへ（foundation_gates.retry_protocol）
 
-## EARS → test（4636 本・ears-test-mapping.json）
+## EARS → test（4712 本・ears-test-mapping.json）
 
 | 形 | 本数 |
 |---|---|
-| EVENT-DRIVEN | 420 |
-| UNWANTED | 3845 |
-| UBIQUITOUS | 371 |
+| EVENT-DRIVEN | 426 |
+| UNWANTED | 3909 |
+| UBIQUITOUS | 377 |
 
-## RLS の場合表（1690 行・access-matrix.json）
+## RLS の場合表（1698 行・access-matrix.json）
 
 | 役 | policy 数 | 場合 数 |
 |---|---|---|
-| 会社の人（R1〜R4・権限で分かれる） | 258 | 1024 |
+| 会社の人（R1〜R4・権限で分かれる） | 259 | 1028 |
 | 運営（R6） | 154 | 575 |
-| ログイン済み（本人のもの） | 23 | 46 |
+| ログイン済み（本人のもの） | 25 | 50 |
 | 取引先の人（クライアントの場所） | 12 | 36 |
 
 ## 途中変更

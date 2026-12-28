@@ -6,7 +6,7 @@
 //   道具は口（API）を中で呼ぶだけで判定を別に持たないので、断り・行の変わりは口の答えと同じ。
 //   tools/call の答え：2xx は isError false・structuredContent ＝口の体／2xx でない は isError true・structuredContent { status, code }。
 //   入力の形の誤り（inputSchema の確かめ）は、口を呼ばずに断る（JSON-RPC の error か isError true）。
-//   道具の定義は apps/api/src/mcp/tools/llm-routes.ts の export const tools（型 McpTool の並び）。
+//   道具の定義は apps/api/src/mcp/tools/llm_routes.ts の export const tools（型 McpTool の並び）。
 //   キーを預ける口 putLlmKey の道具は作らない（キーの値を AI に通さない）
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -17,7 +17,7 @@ import { mcpWorld, tokenOf, type Any, type World as McpWorld } from "../mcp.harn
 
 const h = setupMe("llm-routes.ts");
 const k = kit(h);
-const TOOLS_FILE = join(SRC, "mcp", "tools", "llm-routes.ts");
+const TOOLS_FILE = join(SRC, "mcp", "tools", "llm_routes.ts");
 const HOOKS_FILE = join(SRC, "hooks", "llm-routes.ts");
 const NAMES = [
   "acknowledge_llm_key_alert",

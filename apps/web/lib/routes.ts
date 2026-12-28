@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:572efaac1d165d3e
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:80f926247e424ef3
 export interface RouteDef {
   id: string;
   route: string;
@@ -400,7 +400,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "llm-routes",
     "route": "/settings/llm",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "bridge-setup",

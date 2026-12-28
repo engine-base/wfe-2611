@@ -7141,27 +7141,177 @@ components:
     LlmRoutes:
       type: object
       properties:
-        default_kind_id: &id648
+        default_route:
           type: string
-          nullable: true
-        offline_kind_id: &id649
+        offline_route:
           type: string
-          nullable: true
-        provider_id: &id650
+        routes:
+          type: array
+          items:
+            type: object
+        offline_routes:
+          type: array
+          items:
+            type: object
+        managed_allowed:
+          type: boolean
+        keys:
+          type: array
+          items:
+            type: object
+        usage:
+          type: object
+        overage_acknowledged:
+          type: boolean
+      x-operation: ackLlmKeyAlert
+    LlmRoutesInput:
+      type: object
+      properties:
+        default_route:
           type: string
-          nullable: true
-        credential_id: &id651
+        offline_route:
           type: string
-          format: uuid
-          nullable: true
-        managed_allowed_by_ops_member_id: &id652
+      additionalProperties: false
+      x-operation: updateLlmRoutes
+    LlmRouteKinds:
+      type: object
+      properties:
+        key: &id648
           type: string
-          format: uuid
-          nullable: true
-        managed_allowed_at: &id653
+        label: &id649
+          type: string
+        note: &id650
+          type: string
+        offline_label: &id651
+          type: string
+        offline_note: &id652
+          type: string
+        use_default: &id653
+          type: string
+        use_offline: &id654
+          type: string
+        is_default_pick: &id655
+          type: boolean
+        is_offline_pick: &id656
+          type: boolean
+        member_side: &id657
+          type: string
+        needs_ops_allow: &id658
+          type: string
+        sort: &id659
+          type: string
+        enabled: &id660
+          type: boolean
+        created_at:
           type: string
           format: date-time
-          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+      required:
+      - id
+      x-table: llm_route_kinds
+      x-source:
+      - D-082
+      - D-085
+      - D-200.7
+    LlmRouteKindsInput:
+      type: object
+      properties:
+        key: *id648
+        label: *id649
+        note: *id650
+        offline_label: *id651
+        offline_note: *id652
+        use_default: *id653
+        use_offline: *id654
+        is_default_pick: *id655
+        is_offline_pick: *id656
+        member_side: *id657
+        needs_ops_allow: *id658
+        sort: *id659
+        enabled: *id660
+      additionalProperties: false
+    LlmProviders:
+      type: object
+      properties:
+        key: &id661
+          type: string
+        label: &id662
+          type: string
+        verify_url: &id663
+          type: string
+        verify_header: &id664
+          type: string
+        verify_prefix: &id665
+          type: string
+        verify_extra: &id666
+          type: object
+          additionalProperties: true
+        sort: &id667
+          type: string
+        enabled: &id668
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+      required:
+      - id
+      x-table: llm_providers
+      x-source:
+      - D-082
+      - D-085
+      - D-200.7
+    LlmProvidersInput:
+      type: object
+      properties:
+        key: *id661
+        label: *id662
+        verify_url: *id663
+        verify_header: *id664
+        verify_prefix: *id665
+        verify_extra: *id666
+        sort: *id667
+        enabled: *id668
+      additionalProperties: false
+    LlmKeys:
+      type: object
+      properties:
+        provider_key: &id669
+          type: string
+        vault_ref:
+          type: string
+        state: &id670
+          type: string
+        deposited_by: &id671
+          type: string
+        deposited_at: &id672
+          type: string
+          format: date-time
+        checked_at: &id673
+          type: string
+          format: date-time
+        invalid_ack_at: &id674
+          type: string
+          format: date-time
+        revoked_at: &id675
+          type: string
+          format: date-time
         id:
           type: string
           format: uuid
@@ -7174,53 +7324,39 @@ components:
         updated_at:
           type: string
           format: date-time
-        created_by:
-          type: string
-          format: uuid
-          nullable: true
-        deleted_at:
-          type: string
-          format: date-time
-          nullable: true
-        updated_by:
-          type: string
-          format: uuid
-          nullable: true
       required:
       - id
-      x-table: llm_routes
+      x-table: llm_keys
       x-source:
       - D-082
-      - D-083
-      - D-083.1
-      - D-083.4
-      - D-083.6
+      - D-083.3
       - D-085
-    LlmRoutesInput:
+    LlmKeysInput:
       type: object
       properties:
-        default_kind_id: *id648
-        offline_kind_id: *id649
-        provider_id: *id650
-        credential_id: *id651
-        managed_allowed_by_ops_member_id: *id652
-        managed_allowed_at: *id653
+        provider_key: *id669
+        state: *id670
+        deposited_by: *id671
+        deposited_at: *id672
+        checked_at: *id673
+        invalid_ack_at: *id674
+        revoked_at: *id675
       additionalProperties: false
     LlmCapabilities:
       type: object
       properties:
-        key: &id654
+        key: &id676
           type: string
-        label: &id655
+        label: &id677
           type: string
-        provider_id: &id656
+        provider_id: &id678
           type: string
           format: uuid
           nullable: true
-        capability_id: &id657
+        capability_id: &id679
           type: string
           nullable: true
-        supported: &id658
+        supported: &id680
           type: string
           nullable: true
         id:
@@ -7247,48 +7383,48 @@ components:
     LlmCapabilitiesInput:
       type: object
       properties:
-        key: *id654
-        label: *id655
-        provider_id: *id656
-        capability_id: *id657
-        supported: *id658
+        key: *id676
+        label: *id677
+        provider_id: *id678
+        capability_id: *id679
+        supported: *id680
       additionalProperties: false
     PushDevices:
       type: object
       properties:
-        member_id: &id659
+        member_id: &id681
           type: string
           format: uuid
           nullable: true
-        install_id: &id660
+        install_id: &id682
           type: string
           format: uuid
-        platform_id: &id661
+        platform_id: &id683
           type: string
           nullable: true
-        device_label: &id662
+        device_label: &id684
           type: string
-        app_version_name: &id663
+        app_version_name: &id685
           type: string
-        permission: &id664
+        permission: &id686
           type: string
-        permission_at: &id665
-          type: string
-          format: date-time
-        asked_at: &id666
+        permission_at: &id687
           type: string
           format: date-time
-        token_ref: &id667
+        asked_at: &id688
+          type: string
+          format: date-time
+        token_ref: &id689
           type: string
           nullable: true
-        app_version: &id668
+        app_version: &id690
           type: integer
           nullable: true
-        last_seen_at: &id669
+        last_seen_at: &id691
           type: string
           format: date-time
           nullable: true
-        revoked_at: &id670
+        revoked_at: &id692
           type: string
           format: date-time
           nullable: true
@@ -7327,18 +7463,18 @@ components:
     PushDevicesInput:
       type: object
       properties:
-        member_id: *id659
-        install_id: *id660
-        platform_id: *id661
-        device_label: *id662
-        app_version_name: *id663
-        permission: *id664
-        permission_at: *id665
-        asked_at: *id666
-        token_ref: *id667
-        app_version: *id668
-        last_seen_at: *id669
-        revoked_at: *id670
+        member_id: *id681
+        install_id: *id682
+        platform_id: *id683
+        device_label: *id684
+        app_version_name: *id685
+        permission: *id686
+        permission_at: *id687
+        asked_at: *id688
+        token_ref: *id689
+        app_version: *id690
+        last_seen_at: *id691
+        revoked_at: *id692
       additionalProperties: false
     DisclosureVersions:
       type: object
@@ -7346,34 +7482,34 @@ components:
         version:
           type: integer
           nullable: true
-        summary: &id671
+        summary: &id693
           type: string
-        content: &id672
+        content: &id694
           type: object
           additionalProperties: true
-        generated_at: &id673
+        generated_at: &id695
           type: string
           format: date-time
           nullable: true
         content_hash:
           type: string
           nullable: true
-        released_at: &id674
+        released_at: &id696
           type: string
           format: date-time
-        reverted_from: &id675
+        reverted_from: &id697
           type: string
-        pdf_ref: &id676
-          type: string
-          nullable: true
-        dpa_ref: &id677
+        pdf_ref: &id698
           type: string
           nullable: true
-        released_by: &id678
+        dpa_ref: &id699
+          type: string
+          nullable: true
+        released_by: &id700
           type: string
           format: uuid
           nullable: true
-        notice_id: &id679
+        notice_id: &id701
           type: string
           format: uuid
           nullable: true
@@ -7413,43 +7549,43 @@ components:
     DisclosureVersionsInput:
       type: object
       properties:
-        summary: *id671
-        content: *id672
-        generated_at: *id673
-        released_at: *id674
-        reverted_from: *id675
-        pdf_ref: *id676
-        dpa_ref: *id677
-        released_by: *id678
-        notice_id: *id679
+        summary: *id693
+        content: *id694
+        generated_at: *id695
+        released_at: *id696
+        reverted_from: *id697
+        pdf_ref: *id698
+        dpa_ref: *id699
+        released_by: *id700
+        notice_id: *id701
       additionalProperties: false
     Subprocessors:
       type: object
       properties:
-        name: &id680
+        name: &id702
           type: string
           nullable: true
-        name_key: &id681
+        name_key: &id703
           type: string
-        purpose: &id682
-          type: string
-          nullable: true
-        region: &id683
+        purpose: &id704
           type: string
           nullable: true
-        data_kinds: &id684
+        region: &id705
+          type: string
+          nullable: true
+        data_kinds: &id706
           type: array
           items:
             type: string
           nullable: true
-        effective_from: &id685
+        effective_from: &id707
           type: string
           nullable: true
-        announced_at: &id686
+        announced_at: &id708
           type: string
           format: date-time
           nullable: true
-        retired_at: &id687
+        retired_at: &id709
           type: string
           format: date-time
           nullable: true
@@ -7489,19 +7625,19 @@ components:
     SubprocessorsInput:
       type: object
       properties:
-        name: *id680
-        name_key: *id681
-        purpose: *id682
-        region: *id683
-        data_kinds: *id684
-        effective_from: *id685
-        announced_at: *id686
-        retired_at: *id687
+        name: *id702
+        name_key: *id703
+        purpose: *id704
+        region: *id705
+        data_kinds: *id706
+        effective_from: *id707
+        announced_at: *id708
+        retired_at: *id709
       additionalProperties: false
     DisclosureSettings:
       type: object
       properties:
-        notice_days: &id688
+        notice_days: &id710
           type: string
         id:
           type: string
@@ -7526,84 +7662,84 @@ components:
     DisclosureSettingsInput:
       type: object
       properties:
-        notice_days: *id688
+        notice_days: *id710
       additionalProperties: false
     Tickets:
       type: object
       properties:
-        number: &id689
+        number: &id711
           type: string
-        kind_id: &id690
-          type: string
-          format: uuid
-        stage_id: &id691
+        kind_id: &id712
           type: string
           format: uuid
-        title: &id692
+        stage_id: &id713
           type: string
-        assignee_member_id: &id693
+          format: uuid
+        title: &id714
+          type: string
+        assignee_member_id: &id715
           type: string
           format: uuid
           nullable: true
-        completed_at: &id694
+        completed_at: &id716
           type: string
           format: date-time
           nullable: true
-        completed_by: &id695
+        completed_by: &id717
           type: string
           format: uuid
           nullable: true
-        delegated_to_clone: &id696
+        delegated_to_clone: &id718
           type: boolean
-        client_id: &id697
+        client_id: &id719
           type: string
           format: uuid
           nullable: true
-        parent_ticket_id: &id698
+        parent_ticket_id: &id720
           type: string
           format: uuid
           nullable: true
-        derived_from_ticket_id: &id699
+        derived_from_ticket_id: &id721
           type: string
           format: uuid
           nullable: true
-        start_on: &id700
+        start_on: &id722
           type: string
           format: date
           nullable: true
-        due_on: &id701
+        due_on: &id723
           type: string
           format: date
           nullable: true
-        priority: &id702
+        priority: &id724
           type: string
-        milestone_id: &id703
-          type: string
-          format: uuid
-          nullable: true
-        estimate_minutes: &id704
-          type: integer
-          nullable: true
-        actual_minutes: &id705
-          type: integer
-          nullable: true
-        work_type_id: &id706
+        milestone_id: &id725
           type: string
           format: uuid
           nullable: true
-        work_type_version: &id707
+        estimate_minutes: &id726
           type: integer
           nullable: true
-        hold_reason: &id708
+        actual_minutes: &id727
+          type: integer
+          nullable: true
+        work_type_id: &id728
+          type: string
+          format: uuid
+          nullable: true
+        work_type_version: &id729
+          type: integer
+          nullable: true
+        hold_reason: &id730
           type: string
           nullable: true
-        resume_condition: &id709
+        resume_condition: &id731
           type: string
           nullable: true
-        priority_reason: &id710
+        priority_reason: &id732
           type: string
           nullable: true
-        deleted_by: &id711
+        deleted_by: &id733
           type: string
           format: uuid
           nullable: true
@@ -7611,11 +7747,11 @@ components:
           type: string
           format: uuid
           nullable: true
-        draft_import_id: &id712
+        draft_import_id: &id734
           type: string
           format: uuid
           nullable: true
-        no_spec_reason: &id713
+        no_spec_reason: &id735
           type: string
           nullable: true
         id:
@@ -7653,43 +7789,43 @@ components:
     TicketsInput:
       type: object
       properties:
-        number: *id689
-        kind_id: *id690
-        stage_id: *id691
-        title: *id692
-        assignee_member_id: *id693
-        completed_at: *id694
-        completed_by: *id695
-        delegated_to_clone: *id696
-        client_id: *id697
-        parent_ticket_id: *id698
-        derived_from_ticket_id: *id699
-        start_on: *id700
-        due_on: *id701
-        priority: *id702
-        milestone_id: *id703
-        estimate_minutes: *id704
-        actual_minutes: *id705
-        work_type_id: *id706
-        work_type_version: *id707
-        hold_reason: *id708
-        resume_condition: *id709
-        priority_reason: *id710
-        deleted_by: *id711
-        draft_import_id: *id712
-        no_spec_reason: *id713
+        number: *id711
+        kind_id: *id712
+        stage_id: *id713
+        title: *id714
+        assignee_member_id: *id715
+        completed_at: *id716
+        completed_by: *id717
+        delegated_to_clone: *id718
+        client_id: *id719
+        parent_ticket_id: *id720
+        derived_from_ticket_id: *id721
+        start_on: *id722
+        due_on: *id723
+        priority: *id724
+        milestone_id: *id725
+        estimate_minutes: *id726
+        actual_minutes: *id727
+        work_type_id: *id728
+        work_type_version: *id729
+        hold_reason: *id730
+        resume_condition: *id731
+        priority_reason: *id732
+        deleted_by: *id733
+        draft_import_id: *id734
+        no_spec_reason: *id735
       additionalProperties: false
     TicketSections:
       type: object
       properties:
-        ticket_id: &id714
+        ticket_id: &id736
           type: string
           format: uuid
-        section_key: &id715
+        section_key: &id737
           type: string
-        position: &id716
+        position: &id738
           type: integer
-        body: &id717 {}
+        body: &id739 {}
         version:
           type: integer
         id:
@@ -7727,31 +7863,31 @@ components:
     TicketSectionsInput:
       type: object
       properties:
-        ticket_id: *id714
-        section_key: *id715
-        position: *id716
-        body: *id717
+        ticket_id: *id736
+        section_key: *id737
+        position: *id738
+        body: *id739
       additionalProperties: false
     TicketSectionVersions:
       type: object
       properties:
-        ticket_id: &id718
+        ticket_id: &id740
           type: string
           format: uuid
-        section_id: &id719
+        section_id: &id741
           type: string
           format: uuid
         version:
           type: integer
-        body: &id720 {}
-        edited_by: &id721
+        body: &id742 {}
+        edited_by: &id743
           type: string
           format: uuid
           nullable: true
-        edited_at: &id722
+        edited_at: &id744
           type: string
           format: date-time
-        edited_by_clone: &id723
+        edited_by_clone: &id745
           type: boolean
         id:
           type: string
@@ -7790,29 +7926,29 @@ components:
     TicketSectionVersionsInput:
       type: object
       properties:
-        ticket_id: *id718
-        section_id: *id719
-        body: *id720
-        edited_by: *id721
-        edited_at: *id722
-        edited_by_clone: *id723
+        ticket_id: *id740
+        section_id: *id741
+        body: *id742
+        edited_by: *id743
+        edited_at: *id744
+        edited_by_clone: *id745
       additionalProperties: false
     TicketKinds:
       type: object
       properties:
-        name: &id724
+        name: &id746
           type: string
-        color: &id725
-          type: string
-          nullable: true
-        color_key: &id726
+        color: &id747
           type: string
           nullable: true
-        position: &id727
+        color_key: &id748
+          type: string
+          nullable: true
+        position: &id749
           type: integer
-        is_builtin: &id728
+        is_builtin: &id750
           type: boolean
-        body_template: &id729
+        body_template: &id751
           nullable: true
         id:
           type: string
@@ -7857,28 +7993,28 @@ components:
     TicketKindsInput:
       type: object
       properties:
-        name: *id724
-        color: *id725
-        color_key: *id726
-        position: *id727
-        is_builtin: *id728
-        body_template: *id729
+        name: *id746
+        color: *id747
+        color_key: *id748
+        position: *id749
+        is_builtin: *id750
+        body_template: *id751
       additionalProperties: false
     KindSections:
       type: object
       properties:
-        kind_id: &id730
+        kind_id: &id752
           type: string
           format: uuid
-        section_key: &id731
+        section_key: &id753
           type: string
-        label: &id732
+        label: &id754
           type: string
-        mode: &id733
+        mode: &id755
           type: string
-        position: &id734
+        position: &id756
           type: integer
-        default_test_specs: &id735
+        default_test_specs: &id757
           nullable: true
         id:
           type: string
@@ -7924,26 +8060,26 @@ components:
     KindSectionsInput:
       type: object
       properties:
-        kind_id: *id730
-        section_key: *id731
-        label: *id732
-        mode: *id733
-        position: *id734
-        default_test_specs: *id735
+        kind_id: *id752
+        section_key: *id753
+        label: *id754
+        mode: *id755
+        position: *id756
+        default_test_specs: *id757
       additionalProperties: false
     TicketStages:
       type: object
       properties:
-        key: &id736
+        key: &id758
           type: string
           nullable: true
-        name: &id737
+        name: &id759
           type: string
-        color_key: &id738
+        color_key: &id760
           type: string
-        position: &id739
+        position: &id761
           type: integer
-        is_fixed: &id740
+        is_fixed: &id762
           type: boolean
         id:
           type: string
@@ -7985,26 +8121,26 @@ components:
     TicketStagesInput:
       type: object
       properties:
-        key: *id736
-        name: *id737
-        color_key: *id738
-        position: *id739
-        is_fixed: *id740
+        key: *id758
+        name: *id759
+        color_key: *id760
+        position: *id761
+        is_fixed: *id762
       additionalProperties: false
     TicketPriorities:
       type: object
       properties:
-        key: &id741
+        key: &id763
           type: string
-        name: &id742
+        name: &id764
           type: string
-        color_key: &id743
+        color_key: &id765
           type: string
-        dir: &id744
+        dir: &id766
           type: string
-        reason_required: &id745
+        reason_required: &id767
           type: boolean
-        position: &id746
+        position: &id768
           type: integer
         id:
           type: string
@@ -8040,27 +8176,27 @@ components:
     TicketPrioritiesInput:
       type: object
       properties:
-        key: *id741
-        name: *id742
-        color_key: *id743
-        dir: *id744
-        reason_required: *id745
-        position: *id746
+        key: *id763
+        name: *id764
+        color_key: *id765
+        dir: *id766
+        reason_required: *id767
+        position: *id768
       additionalProperties: false
     TicketMilestones:
       type: object
       properties:
-        name: &id747
+        name: &id769
           type: string
-        due_on: &id748
+        due_on: &id770
           type: string
           format: date
-        description: &id749
+        description: &id771
           type: string
           nullable: true
-        position: &id750
+        position: &id772
           type: integer
-        color_key: &id751
+        color_key: &id773
           type: string
         id:
           type: string
@@ -8097,22 +8233,22 @@ components:
     TicketMilestonesInput:
       type: object
       properties:
-        name: *id747
-        due_on: *id748
-        description: *id749
-        position: *id750
-        color_key: *id751
+        name: *id769
+        due_on: *id770
+        description: *id771
+        position: *id772
+        color_key: *id773
       additionalProperties: false
     ClassAxes:
       type: object
       properties:
-        key: &id752
+        key: &id774
           type: string
-        name: &id753
+        name: &id775
           type: string
-        is_builtin: &id754
+        is_builtin: &id776
           type: boolean
-        position: &id755
+        position: &id777
           type: integer
         id:
           type: string
@@ -8148,23 +8284,23 @@ components:
     ClassAxesInput:
       type: object
       properties:
-        key: *id752
-        name: *id753
-        is_builtin: *id754
-        position: *id755
+        key: *id774
+        name: *id775
+        is_builtin: *id776
+        position: *id777
       additionalProperties: false
     ClassValues:
       type: object
       properties:
-        axis_id: &id756
+        axis_id: &id778
           type: string
           format: uuid
-        label: &id757
+        label: &id779
           type: string
-        color: &id758
+        color: &id780
           type: string
           nullable: true
-        position: &id759
+        position: &id781
           type: integer
         id:
           type: string
@@ -8199,18 +8335,18 @@ components:
     ClassValuesInput:
       type: object
       properties:
-        axis_id: *id756
-        label: *id757
-        color: *id758
-        position: *id759
+        axis_id: *id778
+        label: *id779
+        color: *id780
+        position: *id781
       additionalProperties: false
     TicketClassValues:
       type: object
       properties:
-        ticket_id: &id760
+        ticket_id: &id782
           type: string
           format: uuid
-        value_id: &id761
+        value_id: &id783
           type: string
           format: uuid
         id:
@@ -8247,28 +8383,28 @@ components:
     TicketClassValuesInput:
       type: object
       properties:
-        ticket_id: *id760
-        value_id: *id761
+        ticket_id: *id782
+        value_id: *id783
       additionalProperties: false
     CustomFields:
       type: object
       properties:
-        name: &id762
+        name: &id784
           type: string
-        field_type: &id763
+        field_type: &id785
           type: string
-        required: &id764
+        required: &id786
           type: boolean
-        description: &id765
+        description: &id787
           type: string
           nullable: true
-        options: &id766 {}
-        position: &id767
+        options: &id788 {}
+        position: &id789
           type: integer
-        template_key: &id768
+        template_key: &id790
           type: string
           nullable: true
-        template_hash: &id769
+        template_hash: &id791
           type: string
           nullable: true
         id:
@@ -8306,22 +8442,22 @@ components:
     CustomFieldsInput:
       type: object
       properties:
-        name: *id762
-        field_type: *id763
-        required: *id764
-        description: *id765
-        options: *id766
-        position: *id767
-        template_key: *id768
-        template_hash: *id769
+        name: *id784
+        field_type: *id785
+        required: *id786
+        description: *id787
+        options: *id788
+        position: *id789
+        template_key: *id790
+        template_hash: *id791
       additionalProperties: false
     CustomFieldKinds:
       type: object
       properties:
-        field_id: &id770
+        field_id: &id792
           type: string
           format: uuid
-        kind_id: &id771
+        kind_id: &id793
           type: string
           format: uuid
         id:
@@ -8357,19 +8493,19 @@ components:
     CustomFieldKindsInput:
       type: object
       properties:
-        field_id: *id770
-        kind_id: *id771
+        field_id: *id792
+        kind_id: *id793
       additionalProperties: false
     TicketFieldValues:
       type: object
       properties:
-        ticket_id: &id772
+        ticket_id: &id794
           type: string
           format: uuid
-        field_id: &id773
+        field_id: &id795
           type: string
           format: uuid
-        value: &id774 {}
+        value: &id796 {}
         id:
           type: string
           format: uuid
@@ -8403,20 +8539,20 @@ components:
     TicketFieldValuesInput:
       type: object
       properties:
-        ticket_id: *id772
-        field_id: *id773
-        value: *id774
+        ticket_id: *id794
+        field_id: *id795
+        value: *id796
       additionalProperties: false
     HandoverRules:
       type: object
       properties:
-        target: &id775
+        target: &id797
           type: string
-        axis_id: &id776
+        axis_id: &id798
           type: string
           format: uuid
           nullable: true
-        mode: &id777
+        mode: &id799
           type: string
         id:
           type: string
@@ -8453,50 +8589,50 @@ components:
     HandoverRulesInput:
       type: object
       properties:
-        target: *id775
-        axis_id: *id776
-        mode: *id777
+        target: *id797
+        axis_id: *id798
+        mode: *id799
       additionalProperties: false
     TestSpecs:
       type: object
       properties:
-        ticket_id: &id778
+        ticket_id: &id800
           type: string
           format: uuid
-        check_kind: &id779
+        check_kind: &id801
           type: string
           nullable: true
-        title: &id780
+        title: &id802
           type: string
-        judge_type: &id781
+        judge_type: &id803
           type: string
           nullable: true
-        params: &id782 {}
+        params: &id804 {}
         version:
           type: integer
-        off_reason: &id783
+        off_reason: &id805
           type: string
           nullable: true
-        checked_at: &id784
+        checked_at: &id806
           type: string
           format: date-time
           nullable: true
-        checked_by_member_id: &id785
+        checked_by_member_id: &id807
           type: string
           format: uuid
           nullable: true
-        checked_by_ai: &id786
+        checked_by_ai: &id808
           type: boolean
-        checked_basis: &id787
+        checked_basis: &id809
           type: string
           nullable: true
-        source: &id788
+        source: &id810
           type: string
-        source_ref_id: &id789
+        source_ref_id: &id811
           type: string
           format: uuid
           nullable: true
-        sort_no: &id790
+        sort_no: &id812
           type: integer
           nullable: true
         id:
@@ -8535,43 +8671,43 @@ components:
     TestSpecsInput:
       type: object
       properties:
-        ticket_id: *id778
-        check_kind: *id779
-        title: *id780
-        judge_type: *id781
-        params: *id782
-        off_reason: *id783
-        checked_at: *id784
-        checked_by_member_id: *id785
-        checked_by_ai: *id786
-        checked_basis: *id787
-        source: *id788
-        source_ref_id: *id789
-        sort_no: *id790
+        ticket_id: *id800
+        check_kind: *id801
+        title: *id802
+        judge_type: *id803
+        params: *id804
+        off_reason: *id805
+        checked_at: *id806
+        checked_by_member_id: *id807
+        checked_by_ai: *id808
+        checked_basis: *id809
+        source: *id810
+        source_ref_id: *id811
+        sort_no: *id812
       additionalProperties: false
     Checks:
       type: object
       properties:
-        ticket_id: &id791
+        ticket_id: &id813
           type: string
           format: uuid
-        test_spec_id: &id792
+        test_spec_id: &id814
           type: string
           format: uuid
-        spec_version: &id793
+        spec_version: &id815
           type: integer
-        artifact_version_id: &id794
+        artifact_version_id: &id816
           type: string
           format: uuid
           nullable: true
-        attempt: &id795
+        attempt: &id817
           type: integer
-        result: &id796
+        result: &id818
           type: string
-        evidence: &id797 {}
-        runner: &id798
+        evidence: &id819 {}
+        runner: &id820
           type: string
-        checked_by_member_id: &id799
+        checked_by_member_id: &id821
           type: string
           format: uuid
           nullable: true
@@ -8610,56 +8746,56 @@ components:
     ChecksInput:
       type: object
       properties:
-        ticket_id: *id791
-        test_spec_id: *id792
-        spec_version: *id793
-        artifact_version_id: *id794
-        attempt: *id795
-        result: *id796
-        evidence: *id797
-        runner: *id798
-        checked_by_member_id: *id799
+        ticket_id: *id813
+        test_spec_id: *id814
+        spec_version: *id815
+        artifact_version_id: *id816
+        attempt: *id817
+        result: *id818
+        evidence: *id819
+        runner: *id820
+        checked_by_member_id: *id821
       additionalProperties: false
     TicketDecisions:
       type: object
       properties:
-        ticket_id: &id800
+        ticket_id: &id822
           type: string
           format: uuid
-        text: &id801
+        text: &id823
           type: string
-        reason: &id802
+        reason: &id824
           type: string
           nullable: true
-        decided_by: &id803
+        decided_by: &id825
           type: string
           format: uuid
           nullable: true
-        decided_at: &id804
+        decided_at: &id826
           type: string
           format: date-time
-        source_message_id: &id805
+        source_message_id: &id827
           type: string
           format: uuid
           nullable: true
-        superseded_by_id: &id806
+        superseded_by_id: &id828
           type: string
           format: uuid
           nullable: true
-        promoted_to: &id807
+        promoted_to: &id829
           type: string
-        decided_note: &id808
+        decided_note: &id830
           type: string
           nullable: true
-        cancelled_at: &id809
+        cancelled_at: &id831
           type: string
           format: date-time
           nullable: true
-        cancelled_by: &id810
+        cancelled_by: &id832
           type: string
           format: uuid
           nullable: true
-        cancel_reason: &id811
+        cancel_reason: &id833
           type: string
           nullable: true
         id:
@@ -8702,67 +8838,67 @@ components:
     TicketDecisionsInput:
       type: object
       properties:
-        ticket_id: *id800
-        text: *id801
-        reason: *id802
-        decided_by: *id803
-        decided_at: *id804
-        source_message_id: *id805
-        superseded_by_id: *id806
-        promoted_to: *id807
-        decided_note: *id808
-        cancelled_at: *id809
-        cancelled_by: *id810
-        cancel_reason: *id811
+        ticket_id: *id822
+        text: *id823
+        reason: *id824
+        decided_by: *id825
+        decided_at: *id826
+        source_message_id: *id827
+        superseded_by_id: *id828
+        promoted_to: *id829
+        decided_note: *id830
+        cancelled_at: *id831
+        cancelled_by: *id832
+        cancel_reason: *id833
       additionalProperties: false
     TicketMessages:
       type: object
       properties:
-        ticket_id: &id812
+        ticket_id: &id834
           type: string
           format: uuid
-        author_member_id: &id813
+        author_member_id: &id835
           type: string
           format: uuid
           nullable: true
-        kind: &id814
+        kind: &id836
           type: string
-        body: &id815
+        body: &id837
           type: string
           nullable: true
-        mentions: &id816
+        mentions: &id838
           type: array
           items:
             type: string
             format: uuid
-        changes: &id817
+        changes: &id839
           nullable: true
-        quote_of_id: &id818
+        quote_of_id: &id840
           type: string
           format: uuid
           nullable: true
-        reactions: &id819 {}
-        notify_member_ids: &id820
+        reactions: &id841 {}
+        notify_member_ids: &id842
           type: array
           items:
             type: string
             format: uuid
-        quote_text: &id821
+        quote_text: &id843
           type: string
           nullable: true
-        edited_at: &id822
+        edited_at: &id844
           type: string
           format: date-time
           nullable: true
-        deleted_by: &id823
+        deleted_by: &id845
           type: string
           format: uuid
           nullable: true
-        guest_visible: &id824
+        guest_visible: &id846
           type: boolean
-        from_request: &id825
+        from_request: &id847
           type: boolean
-        actor_kind: &id826
+        actor_kind: &id848
           type: string
         id:
           type: string
@@ -8802,54 +8938,54 @@ components:
     TicketMessagesInput:
       type: object
       properties:
-        ticket_id: *id812
-        author_member_id: *id813
-        kind: *id814
-        body: *id815
-        mentions: *id816
-        changes: *id817
-        quote_of_id: *id818
-        reactions: *id819
-        notify_member_ids: *id820
-        quote_text: *id821
-        edited_at: *id822
-        deleted_by: *id823
-        guest_visible: *id824
-        from_request: *id825
-        actor_kind: *id826
+        ticket_id: *id834
+        author_member_id: *id835
+        kind: *id836
+        body: *id837
+        mentions: *id838
+        changes: *id839
+        quote_of_id: *id840
+        reactions: *id841
+        notify_member_ids: *id842
+        quote_text: *id843
+        edited_at: *id844
+        deleted_by: *id845
+        guest_visible: *id846
+        from_request: *id847
+        actor_kind: *id848
       additionalProperties: false
     ReferenceLogs:
       type: object
       properties:
-        ticket_id: &id827
+        ticket_id: &id849
           type: string
           format: uuid
           nullable: true
-        action_run_id: &id828
+        action_run_id: &id850
           type: string
           format: uuid
           nullable: true
-        member_id: &id829
+        member_id: &id851
           type: string
           format: uuid
           nullable: true
-        bridge_job_id: &id830
+        bridge_job_id: &id852
           type: string
           format: uuid
           nullable: true
-        ref_type: &id831
+        ref_type: &id853
           type: string
-        ref_id: &id832
+        ref_id: &id854
           type: string
           format: uuid
           nullable: true
-        url: &id833
+        url: &id855
           type: string
           nullable: true
-        title: &id834
+        title: &id856
           type: string
           nullable: true
-        seen_at: &id835
+        seen_at: &id857
           type: string
           format: date-time
         id:
@@ -8887,70 +9023,70 @@ components:
     ReferenceLogsInput:
       type: object
       properties:
-        ticket_id: *id827
-        action_run_id: *id828
-        member_id: *id829
-        bridge_job_id: *id830
-        ref_type: *id831
-        ref_id: *id832
-        url: *id833
-        title: *id834
-        seen_at: *id835
+        ticket_id: *id849
+        action_run_id: *id850
+        member_id: *id851
+        bridge_job_id: *id852
+        ref_type: *id853
+        ref_id: *id854
+        url: *id855
+        title: *id856
+        seen_at: *id857
       additionalProperties: false
     KnowledgePages:
       type: object
       properties:
-        is_personal: &id836
+        is_personal: &id858
           type: boolean
-        parent_page_id: &id837
+        parent_page_id: &id859
           type: string
           format: uuid
           nullable: true
-        title: &id838
+        title: &id860
           type: string
-        summary: &id839
+        summary: &id861
           type: string
-        is_must: &id840
+        is_must: &id862
           type: boolean
-        copied_from_page_id: &id841
+        copied_from_page_id: &id863
           type: string
           format: uuid
           nullable: true
-        folder_id: &id842
+        folder_id: &id864
           type: string
           format: uuid
           nullable: true
-        position: &id843
+        position: &id865
           type: integer
-        owner_member_id: &id844
+        owner_member_id: &id866
           type: string
           format: uuid
-        state: &id845
+        state: &id867
           type: string
-        verify_interval_days: &id846
+        verify_interval_days: &id868
           type: integer
           nullable: true
-        verified_at: &id847
+        verified_at: &id869
           type: string
           format: date-time
           nullable: true
-        verify_due_on: &id848
+        verify_due_on: &id870
           type: string
           format: date
           nullable: true
-        topics: &id849
+        topics: &id871
           type: array
           items:
             type: string
-        current_version: &id850
+        current_version: &id872
           type: integer
-        form: &id851
+        form: &id873
           type: string
-        archived_at: &id852
+        archived_at: &id874
           type: string
           format: date-time
           nullable: true
-        archived_to_page_id: &id853
+        archived_to_page_id: &id875
           type: string
           format: uuid
           nullable: true
@@ -8994,68 +9130,68 @@ components:
     KnowledgePagesInput:
       type: object
       properties:
-        is_personal: *id836
-        parent_page_id: *id837
-        title: *id838
-        summary: *id839
-        is_must: *id840
-        copied_from_page_id: *id841
-        folder_id: *id842
-        position: *id843
-        owner_member_id: *id844
-        state: *id845
-        verify_interval_days: *id846
-        verified_at: *id847
-        verify_due_on: *id848
-        topics: *id849
-        current_version: *id850
-        form: *id851
-        archived_at: *id852
-        archived_to_page_id: *id853
+        is_personal: *id858
+        parent_page_id: *id859
+        title: *id860
+        summary: *id861
+        is_must: *id862
+        copied_from_page_id: *id863
+        folder_id: *id864
+        position: *id865
+        owner_member_id: *id866
+        state: *id867
+        verify_interval_days: *id868
+        verified_at: *id869
+        verify_due_on: *id870
+        topics: *id871
+        current_version: *id872
+        form: *id873
+        archived_at: *id874
+        archived_to_page_id: *id875
       additionalProperties: false
     KnowledgePageVersions:
       type: object
       properties:
-        page_id: &id854
+        page_id: &id876
           type: string
           format: uuid
         version:
           type: integer
-        kind: &id855
+        kind: &id877
           type: string
-        body: &id856 {}
-        note: &id857
+        body: &id878 {}
+        note: &id879
           type: string
           nullable: true
-        author_member_id: &id858
+        author_member_id: &id880
           type: string
           format: uuid
           nullable: true
-        proposed_from_ticket_id: &id859
+        proposed_from_ticket_id: &id881
           type: string
           format: uuid
           nullable: true
-        proposed_by_clone: &id860
+        proposed_by_clone: &id882
           type: boolean
-        decision: &id861
+        decision: &id883
           type: string
           nullable: true
-        decline_reason: &id862
+        decline_reason: &id884
           type: string
           nullable: true
-        decided_by: &id863
+        decided_by: &id885
           type: string
           format: uuid
           nullable: true
-        decided_at: &id864
+        decided_at: &id886
           type: string
           format: date-time
           nullable: true
-        published_by: &id865
+        published_by: &id887
           type: string
           format: uuid
           nullable: true
-        published_at: &id866
+        published_at: &id888
           type: string
           format: date-time
           nullable: true
@@ -9092,32 +9228,32 @@ components:
     KnowledgePageVersionsInput:
       type: object
       properties:
-        page_id: *id854
-        kind: *id855
-        body: *id856
-        note: *id857
-        author_member_id: *id858
-        proposed_from_ticket_id: *id859
-        proposed_by_clone: *id860
-        decision: *id861
-        decline_reason: *id862
-        decided_by: *id863
-        decided_at: *id864
-        published_by: *id865
-        published_at: *id866
+        page_id: *id876
+        kind: *id877
+        body: *id878
+        note: *id879
+        author_member_id: *id880
+        proposed_from_ticket_id: *id881
+        proposed_by_clone: *id882
+        decision: *id883
+        decline_reason: *id884
+        decided_by: *id885
+        decided_at: *id886
+        published_by: *id887
+        published_at: *id888
       additionalProperties: false
     KnowledgeLinks:
       type: object
       properties:
-        from_page_id: &id867
+        from_page_id: &id889
           type: string
           format: uuid
-        to_type: &id868
+        to_type: &id890
           type: string
-        to_id: &id869
+        to_id: &id891
           type: string
           format: uuid
-        anchor: &id870
+        anchor: &id892
           type: string
           nullable: true
         id:
@@ -9154,25 +9290,25 @@ components:
     KnowledgeLinksInput:
       type: object
       properties:
-        from_page_id: *id867
-        to_type: *id868
-        to_id: *id869
-        anchor: *id870
+        from_page_id: *id889
+        to_type: *id890
+        to_id: *id891
+        anchor: *id892
       additionalProperties: false
     KnowledgeBreaches:
       type: object
       properties:
-        ticket_id: &id871
+        ticket_id: &id893
           type: string
           format: uuid
-        page_id: &id872
+        page_id: &id894
           type: string
           format: uuid
-        test_spec_id: &id873
+        test_spec_id: &id895
           type: string
           format: uuid
           nullable: true
-        kind: &id874
+        kind: &id896
           type: string
         id:
           type: string
@@ -9208,26 +9344,26 @@ components:
     KnowledgeBreachesInput:
       type: object
       properties:
-        ticket_id: *id871
-        page_id: *id872
-        test_spec_id: *id873
-        kind: *id874
+        ticket_id: *id893
+        page_id: *id894
+        test_spec_id: *id895
+        kind: *id896
       additionalProperties: false
     KnowledgeFolders:
       type: object
       properties:
-        is_personal: &id875
+        is_personal: &id897
           type: boolean
-        owner_member_id: &id876
+        owner_member_id: &id898
           type: string
           format: uuid
-        parent_folder_id: &id877
+        parent_folder_id: &id899
           type: string
           format: uuid
           nullable: true
-        name: &id878
+        name: &id900
           type: string
-        position: &id879
+        position: &id901
           type: integer
         id:
           type: string
@@ -9266,18 +9402,18 @@ components:
     KnowledgeFoldersInput:
       type: object
       properties:
-        is_personal: *id875
-        owner_member_id: *id876
-        parent_folder_id: *id877
-        name: *id878
-        position: *id879
+        is_personal: *id897
+        owner_member_id: *id898
+        parent_folder_id: *id899
+        name: *id900
+        position: *id901
       additionalProperties: false
     KnowledgeLimits:
       type: object
       properties:
-        shelf: &id880
+        shelf: &id902
           type: string
-        must_max: &id881
+        must_max: &id903
           type: integer
         id:
           type: string
@@ -9301,54 +9437,54 @@ components:
     KnowledgeLimitsInput:
       type: object
       properties:
-        shelf: *id880
-        must_max: *id881
+        shelf: *id902
+        must_max: *id903
       additionalProperties: false
     KnowledgeRequests:
       type: object
       properties:
-        kind: &id882
+        kind: &id904
           type: string
-        page_id: &id883
-          type: string
-          format: uuid
-          nullable: true
-        folder_id: &id884
+        page_id: &id905
           type: string
           format: uuid
           nullable: true
-        from_scope_id: &id885
+        folder_id: &id906
           type: string
           format: uuid
-        from_is_personal: &id886
+          nullable: true
+        from_scope_id: &id907
+          type: string
+          format: uuid
+        from_is_personal: &id908
           type: boolean
-        to_scope_id: &id887
+        to_scope_id: &id909
           type: string
           format: uuid
-        to_folder_id: &id888
-          type: string
-          format: uuid
-          nullable: true
-        requested_by: &id889
-          type: string
-          format: uuid
-        message: &id890
-          type: string
-          nullable: true
-        state: &id891
-          type: string
-        decided_by: &id892
+        to_folder_id: &id910
           type: string
           format: uuid
           nullable: true
-        decided_at: &id893
+        requested_by: &id911
+          type: string
+          format: uuid
+        message: &id912
+          type: string
+          nullable: true
+        state: &id913
+          type: string
+        decided_by: &id914
+          type: string
+          format: uuid
+          nullable: true
+        decided_at: &id915
           type: string
           format: date-time
           nullable: true
-        decline_reason: &id894
+        decline_reason: &id916
           type: string
           nullable: true
-        dismissed_at: &id895
+        dismissed_at: &id917
           type: string
           format: date-time
           nullable: true
@@ -9387,47 +9523,47 @@ components:
     KnowledgeRequestsInput:
       type: object
       properties:
-        kind: *id882
-        page_id: *id883
-        folder_id: *id884
-        from_scope_id: *id885
-        from_is_personal: *id886
-        to_scope_id: *id887
-        to_folder_id: *id888
-        requested_by: *id889
-        message: *id890
-        state: *id891
-        decided_by: *id892
-        decided_at: *id893
-        decline_reason: *id894
-        dismissed_at: *id895
+        kind: *id904
+        page_id: *id905
+        folder_id: *id906
+        from_scope_id: *id907
+        from_is_personal: *id908
+        to_scope_id: *id909
+        to_folder_id: *id910
+        requested_by: *id911
+        message: *id912
+        state: *id913
+        decided_by: *id914
+        decided_at: *id915
+        decline_reason: *id916
+        dismissed_at: *id917
       additionalProperties: false
     KnowledgeShares:
       type: object
       properties:
-        page_id: &id896
+        page_id: &id918
           type: string
           format: uuid
           nullable: true
-        folder_id: &id897
+        folder_id: &id919
           type: string
           format: uuid
           nullable: true
-        group_id: &id898
+        group_id: &id920
           type: string
           format: uuid
-        request_id: &id899
+        request_id: &id921
           type: string
           format: uuid
           nullable: true
-        shared_by: &id900
+        shared_by: &id922
           type: string
           format: uuid
-        ended_at: &id901
+        ended_at: &id923
           type: string
           format: date-time
           nullable: true
-        ended_by: &id902
+        ended_by: &id924
           type: string
           format: uuid
           nullable: true
@@ -9466,30 +9602,30 @@ components:
     KnowledgeSharesInput:
       type: object
       properties:
-        page_id: *id896
-        folder_id: *id897
-        group_id: *id898
-        request_id: *id899
-        shared_by: *id900
-        ended_at: *id901
-        ended_by: *id902
+        page_id: *id918
+        folder_id: *id919
+        group_id: *id920
+        request_id: *id921
+        shared_by: *id922
+        ended_at: *id923
+        ended_by: *id924
       additionalProperties: false
     Clients:
       type: object
       properties:
-        name: &id903
+        name: &id925
           type: string
-        owner_member_id: &id904
+        owner_member_id: &id926
           type: string
           format: uuid
           nullable: true
-        visibility: &id905
+        visibility: &id927
           type: string
-        default_share: &id906 {}
-        routing: &id907
+        default_share: &id928 {}
+        routing: &id929
           type: string
           nullable: true
-        email_domain: &id908
+        email_domain: &id930
           type: string
           nullable: true
         id:
@@ -9529,17 +9665,17 @@ components:
     ClientsInput:
       type: object
       properties:
-        name: *id903
-        owner_member_id: *id904
-        visibility: *id905
-        default_share: *id906
-        routing: *id907
-        email_domain: *id908
+        name: *id925
+        owner_member_id: *id926
+        visibility: *id927
+        default_share: *id928
+        routing: *id929
+        email_domain: *id930
       additionalProperties: false
     ClientGroups:
       type: object
       properties:
-        client_id: &id909
+        client_id: &id931
           type: string
           format: uuid
         scope_id:
@@ -9580,26 +9716,26 @@ components:
     ClientGroupsInput:
       type: object
       properties:
-        client_id: *id909
+        client_id: *id931
       additionalProperties: false
     ClientContacts:
       type: object
       properties:
-        client_id: &id910
+        client_id: &id932
           type: string
           format: uuid
-        name: &id911
+        name: &id933
           type: string
-        email: &id912
+        email: &id934
           type: string
           nullable: true
-        role: &id913
+        role: &id935
           type: string
-        member_id: &id914
+        member_id: &id936
           type: string
           format: uuid
           nullable: true
-        cc_role: &id915
+        cc_role: &id937
           type: string
         id:
           type: string
@@ -9635,49 +9771,49 @@ components:
     ClientContactsInput:
       type: object
       properties:
-        client_id: *id910
-        name: *id911
-        email: *id912
-        role: *id913
-        member_id: *id914
-        cc_role: *id915
+        client_id: *id932
+        name: *id933
+        email: *id934
+        role: *id935
+        member_id: *id936
+        cc_role: *id937
       additionalProperties: false
     ClientRequests:
       type: object
       properties:
-        client_id: &id916
+        client_id: &id938
           type: string
           format: uuid
           nullable: true
-        guest_group_id: &id917
+        guest_group_id: &id939
           type: string
           format: uuid
           nullable: true
-        contact_id: &id918
+        contact_id: &id940
           type: string
           format: uuid
           nullable: true
-        title: &id919
+        title: &id941
           type: string
-        body: &id920
+        body: &id942
           type: string
           nullable: true
-        due_on: &id921
+        due_on: &id943
           type: string
           format: date
           nullable: true
-        state: &id922
+        state: &id944
           type: string
-        ticket_id: &id923
-          type: string
-          format: uuid
-          nullable: true
-        routed_scope_id: &id924
+        ticket_id: &id945
           type: string
           format: uuid
           nullable: true
-        questions: &id925 {}
-        decline_reason: &id926
+        routed_scope_id: &id946
+          type: string
+          format: uuid
+          nullable: true
+        questions: &id947 {}
+        decline_reason: &id948
           type: string
           nullable: true
         id:
@@ -9728,32 +9864,32 @@ components:
     ClientRequestsInput:
       type: object
       properties:
-        client_id: *id916
-        guest_group_id: *id917
-        contact_id: *id918
-        title: *id919
-        body: *id920
-        due_on: *id921
-        state: *id922
-        ticket_id: *id923
-        routed_scope_id: *id924
-        questions: *id925
-        decline_reason: *id926
+        client_id: *id938
+        guest_group_id: *id939
+        contact_id: *id940
+        title: *id941
+        body: *id942
+        due_on: *id943
+        state: *id944
+        ticket_id: *id945
+        routed_scope_id: *id946
+        questions: *id947
+        decline_reason: *id948
       additionalProperties: false
     ClientRequestMessages:
       type: object
       properties:
-        client_request_id: &id927
+        client_request_id: &id949
           type: string
           format: uuid
-        side: &id928
+        side: &id950
           type: string
-        kind: &id929
+        kind: &id951
           type: string
-        body: &id930
+        body: &id952
           type: string
           nullable: true
-        author_member_id: &id931
+        author_member_id: &id953
           type: string
           format: uuid
         id:
@@ -9790,43 +9926,43 @@ components:
     ClientRequestMessagesInput:
       type: object
       properties:
-        client_request_id: *id927
-        side: *id928
-        kind: *id929
-        body: *id930
-        author_member_id: *id931
+        client_request_id: *id949
+        side: *id950
+        kind: *id951
+        body: *id952
+        author_member_id: *id953
       additionalProperties: false
     Acceptances:
       type: object
       properties:
-        ticket_id: &id932
+        ticket_id: &id954
           type: string
           format: uuid
-        artifact_version_id: &id933
+        artifact_version_id: &id955
           type: string
           format: uuid
           nullable: true
-        contact_id: &id934
+        contact_id: &id956
           type: string
           format: uuid
-        due_on: &id935
+        due_on: &id957
           type: string
           format: date
           nullable: true
-        message: &id936
+        message: &id958
           type: string
           nullable: true
-        result: &id937
+        result: &id959
           type: string
           nullable: true
-        comment: &id938
+        comment: &id960
           type: string
           nullable: true
-        decided_at: &id939
+        decided_at: &id961
           type: string
           format: date-time
           nullable: true
-        reminded_at: &id940
+        reminded_at: &id962
           type: string
           format: date-time
           nullable: true
@@ -9865,30 +10001,30 @@ components:
     AcceptancesInput:
       type: object
       properties:
-        ticket_id: *id932
-        artifact_version_id: *id933
-        contact_id: *id934
-        due_on: *id935
-        message: *id936
-        result: *id937
-        comment: *id938
-        decided_at: *id939
-        reminded_at: *id940
+        ticket_id: *id954
+        artifact_version_id: *id955
+        contact_id: *id956
+        due_on: *id957
+        message: *id958
+        result: *id959
+        comment: *id960
+        decided_at: *id961
+        reminded_at: *id962
       additionalProperties: false
     TenantMemberships:
       type: object
       properties:
-        auth_user_id: &id941
+        auth_user_id: &id963
           type: string
           nullable: true
-        member_id: &id942
+        member_id: &id964
           type: string
           format: uuid
-        role: &id943
+        role: &id965
           type: string
-        status: &id944
+        status: &id966
           type: string
-        joined_at: &id945
+        joined_at: &id967
           type: string
           format: date-time
           nullable: true
@@ -9927,22 +10063,22 @@ components:
     TenantMembershipsInput:
       type: object
       properties:
-        auth_user_id: *id941
-        member_id: *id942
-        role: *id943
-        status: *id944
-        joined_at: *id945
+        auth_user_id: *id963
+        member_id: *id964
+        role: *id965
+        status: *id966
+        joined_at: *id967
       additionalProperties: false
     TermsVersions:
       type: object
       properties:
-        kind: &id946
+        kind: &id968
           type: string
         version:
           type: string
-        url: &id947
+        url: &id969
           type: string
-        published_at: &id948
+        published_at: &id970
           type: string
           format: date-time
         id:
@@ -9979,26 +10115,26 @@ components:
     TermsVersionsInput:
       type: object
       properties:
-        kind: *id946
-        url: *id947
-        published_at: *id948
+        kind: *id968
+        url: *id969
+        published_at: *id970
       additionalProperties: false
     TermsConsents:
       type: object
       properties:
-        member_id: &id949
+        member_id: &id971
           type: string
           format: uuid
-        auth_user_id: &id950
+        auth_user_id: &id972
           type: string
           nullable: true
-        terms_version_id: &id951
+        terms_version_id: &id973
           type: string
           format: uuid
-        agreed_at: &id952
+        agreed_at: &id974
           type: string
           format: date-time
-        ip: &id953
+        ip: &id975
           type: string
           nullable: true
         id:
@@ -10035,31 +10171,31 @@ components:
     TermsConsentsInput:
       type: object
       properties:
-        member_id: *id949
-        auth_user_id: *id950
-        terms_version_id: *id951
-        agreed_at: *id952
-        ip: *id953
+        member_id: *id971
+        auth_user_id: *id972
+        terms_version_id: *id973
+        agreed_at: *id974
+        ip: *id975
       additionalProperties: false
     Passkeys:
       type: object
       properties:
-        auth_user_id: &id954
+        auth_user_id: &id976
           type: string
           format: uuid
-        credential_id: &id955
+        credential_id: &id977
           type: string
           format: uuid
-        public_key: &id956
+        public_key: &id978
           type: string
-        name: &id957
+        name: &id979
           type: string
-        transports: &id958
+        transports: &id980
           type: string
-        last_used_at: &id959
+        last_used_at: &id981
           type: string
           format: date-time
-        revoked_at: &id960
+        revoked_at: &id982
           type: string
           format: date-time
         id:
@@ -10086,24 +10222,24 @@ components:
     PasskeysInput:
       type: object
       properties:
-        auth_user_id: *id954
-        credential_id: *id955
-        public_key: *id956
-        name: *id957
-        transports: *id958
-        last_used_at: *id959
-        revoked_at: *id960
+        auth_user_id: *id976
+        credential_id: *id977
+        public_key: *id978
+        name: *id979
+        transports: *id980
+        last_used_at: *id981
+        revoked_at: *id982
       additionalProperties: false
     Operations:
       type: object
       properties:
-        key: &id961
+        key: &id983
           type: string
-        name: &id962
+        name: &id984
           type: string
-        kind: &id963
+        kind: &id985
           type: string
-        current_version: &id964
+        current_version: &id986
           type: integer
         id:
           type: string
@@ -10148,21 +10284,21 @@ components:
     OperationsInput:
       type: object
       properties:
-        key: *id961
-        name: *id962
-        kind: *id963
-        current_version: *id964
+        key: *id983
+        name: *id984
+        kind: *id985
+        current_version: *id986
       additionalProperties: false
     TicketLinks:
       type: object
       properties:
-        from_ticket_id: &id965
+        from_ticket_id: &id987
           type: string
           format: uuid
-        to_ticket_id: &id966
+        to_ticket_id: &id988
           type: string
           format: uuid
-        kind: &id967
+        kind: &id989
           type: string
         id:
           type: string
@@ -10199,9 +10335,9 @@ components:
     TicketLinksInput:
       type: object
       properties:
-        from_ticket_id: *id965
-        to_ticket_id: *id966
-        kind: *id967
+        from_ticket_id: *id987
+        to_ticket_id: *id988
+        kind: *id989
       additionalProperties: false
     GuestGroups:
       type: object
@@ -10226,10 +10362,10 @@ components:
     GuestGroupMembers:
       type: object
       properties:
-        guest_group_id: &id968
+        guest_group_id: &id990
           type: string
           format: uuid
-        member_id: &id969
+        member_id: &id991
           type: string
           format: uuid
         id:
@@ -10266,8 +10402,8 @@ components:
     GuestGroupMembersInput:
       type: object
       properties:
-        guest_group_id: *id968
-        member_id: *id969
+        guest_group_id: *id990
+        member_id: *id991
       additionalProperties: false
     TicketGuestShares:
       type: object
@@ -10312,55 +10448,55 @@ components:
     TicketHandovers:
       type: object
       properties:
-        ticket_id: &id970
+        ticket_id: &id992
           type: string
           format: uuid
-        kind: &id971
+        kind: &id993
           type: string
-        from_member_id: &id972
-          type: string
-          format: uuid
-        to_member_id: &id973
+        from_member_id: &id994
           type: string
           format: uuid
-          nullable: true
-        to_scope_id: &id974
+        to_member_id: &id995
           type: string
           format: uuid
           nullable: true
-        reason: &id975
+        to_scope_id: &id996
+          type: string
+          format: uuid
+          nullable: true
+        reason: &id997
           type: string
           nullable: true
-        ask: &id976
+        ask: &id998
           type: string
           nullable: true
-        reply_due: &id977
+        reply_due: &id999
           type: string
           format: date-time
           nullable: true
-        switch: &id978 {}
-        state: &id979
+        switch: &id1000 {}
+        state: &id1001
           type: string
-        decline_reason: &id980
+        decline_reason: &id1002
           type: string
           nullable: true
-        decided_at: &id981
+        decided_at: &id1003
           type: string
           format: date-time
           nullable: true
-        notify_managers: &id982
+        notify_managers: &id1004
           type: boolean
-        reminded_at: &id983
+        reminded_at: &id1005
           type: string
           format: date-time
           nullable: true
-        overdue_notified_at: &id984
+        overdue_notified_at: &id1006
           type: string
           format: date-time
           nullable: true
-        switch_applied: &id985
+        switch_applied: &id1007
           nullable: true
-        answered_by: &id986
+        answered_by: &id1008
           type: string
           format: uuid
           nullable: true
@@ -10399,41 +10535,41 @@ components:
     TicketHandoversInput:
       type: object
       properties:
-        ticket_id: *id970
-        kind: *id971
-        from_member_id: *id972
-        to_member_id: *id973
-        to_scope_id: *id974
-        reason: *id975
-        ask: *id976
-        reply_due: *id977
-        switch: *id978
-        state: *id979
-        decline_reason: *id980
-        decided_at: *id981
-        notify_managers: *id982
-        reminded_at: *id983
-        overdue_notified_at: *id984
-        switch_applied: *id985
-        answered_by: *id986
+        ticket_id: *id992
+        kind: *id993
+        from_member_id: *id994
+        to_member_id: *id995
+        to_scope_id: *id996
+        reason: *id997
+        ask: *id998
+        reply_due: *id999
+        switch: *id1000
+        state: *id1001
+        decline_reason: *id1002
+        decided_at: *id1003
+        notify_managers: *id1004
+        reminded_at: *id1005
+        overdue_notified_at: *id1006
+        switch_applied: *id1007
+        answered_by: *id1008
       additionalProperties: false
     SavedViews:
       type: object
       properties:
-        member_id: &id987
+        member_id: &id1009
           type: string
           format: uuid
-        name: &id988
+        name: &id1010
           type: string
-        share: &id989
+        share: &id1011
           type: string
         scope_id:
           type: string
           format: uuid
           nullable: true
-        filters: &id990 {}
-        columns: &id991 {}
-        density: &id992
+        filters: &id1012 {}
+        columns: &id1013 {}
+        density: &id1014
           type: string
         id:
           type: string
@@ -10469,31 +10605,31 @@ components:
     SavedViewsInput:
       type: object
       properties:
-        member_id: *id987
-        name: *id988
-        share: *id989
-        filters: *id990
-        columns: *id991
-        density: *id992
+        member_id: *id1009
+        name: *id1010
+        share: *id1011
+        filters: *id1012
+        columns: *id1013
+        density: *id1014
       additionalProperties: false
     TicketImports:
       type: object
       properties:
-        uploaded_by: &id993
+        uploaded_by: &id1015
           type: string
           format: uuid
         scope_id:
           type: string
           format: uuid
-        source: &id994
+        source: &id1016
           type: string
-        mapping: &id995 {}
-        rows: &id996
+        mapping: &id1017 {}
+        rows: &id1018
           type: integer
-        errors: &id997 {}
-        state: &id998
+        errors: &id1019 {}
+        state: &id1020
           type: string
-        committed_at: &id999
+        committed_at: &id1021
           type: string
           format: date-time
           nullable: true
@@ -10533,42 +10669,42 @@ components:
     TicketImportsInput:
       type: object
       properties:
-        uploaded_by: *id993
-        source: *id994
-        mapping: *id995
-        rows: *id996
-        errors: *id997
-        state: *id998
-        committed_at: *id999
+        uploaded_by: *id1015
+        source: *id1016
+        mapping: *id1017
+        rows: *id1018
+        errors: *id1019
+        state: *id1020
+        committed_at: *id1021
       additionalProperties: false
     LearningCandidates:
       type: object
       properties:
-        owner_member_id: &id1000
+        owner_member_id: &id1022
           type: string
           format: uuid
-        trigger: &id1001
+        trigger: &id1023
           type: string
-        proposed_as: &id1002
+        proposed_as: &id1024
           type: string
-        text: &id1003
+        text: &id1025
           type: string
-        evidence: &id1004 {}
-        check_result: &id1005 {}
-        decided_by: &id1006
+        evidence: &id1026 {}
+        check_result: &id1027 {}
+        decided_by: &id1028
           type: string
           format: uuid
           nullable: true
-        state: &id1007
+        state: &id1029
           type: string
-        decided_at: &id1008
+        decided_at: &id1030
           type: string
           format: date-time
           nullable: true
-        result_type: &id1009
+        result_type: &id1031
           type: string
           nullable: true
-        result_id: &id1010
+        result_id: &id1032
           type: string
           format: uuid
           nullable: true
@@ -10609,34 +10745,34 @@ components:
     LearningCandidatesInput:
       type: object
       properties:
-        owner_member_id: *id1000
-        trigger: *id1001
-        proposed_as: *id1002
-        text: *id1003
-        evidence: *id1004
-        check_result: *id1005
-        decided_by: *id1006
-        state: *id1007
-        decided_at: *id1008
-        result_type: *id1009
-        result_id: *id1010
+        owner_member_id: *id1022
+        trigger: *id1023
+        proposed_as: *id1024
+        text: *id1025
+        evidence: *id1026
+        check_result: *id1027
+        decided_by: *id1028
+        state: *id1029
+        decided_at: *id1030
+        result_type: *id1031
+        result_id: *id1032
       additionalProperties: false
     BridgePairingCodes:
       type: object
       properties:
-        member_id: &id1011
+        member_id: &id1033
           type: string
           format: uuid
-        code_hash: &id1012
+        code_hash: &id1034
           type: string
-        expires_at: &id1013
+        expires_at: &id1035
           type: string
           format: date-time
-        used_at: &id1014
+        used_at: &id1036
           type: string
           format: date-time
           nullable: true
-        used_session_id: &id1015
+        used_session_id: &id1037
           type: string
           format: uuid
           nullable: true
@@ -10674,11 +10810,11 @@ components:
     BridgePairingCodesInput:
       type: object
       properties:
-        member_id: *id1011
-        code_hash: *id1012
-        expires_at: *id1013
-        used_at: *id1014
-        used_session_id: *id1015
+        member_id: *id1033
+        code_hash: *id1034
+        expires_at: *id1035
+        used_at: *id1036
+        used_session_id: *id1037
       additionalProperties: false
     NotificationSettings:
       type: object
@@ -10720,41 +10856,41 @@ components:
     OpsPlanProposals:
       type: object
       properties:
-        plan_id: &id1016
+        plan_id: &id1038
           type: string
           format: uuid
-        from_version: &id1017
+        from_version: &id1039
           type: integer
           nullable: true
-        to_version: &id1018
+        to_version: &id1040
           type: integer
           nullable: true
-        changes: &id1019 {}
-        existing_policy: &id1020
+        changes: &id1041 {}
+        existing_policy: &id1042
           type: string
-        notice_days: &id1021
+        notice_days: &id1043
           type: integer
           nullable: true
-        new_from: &id1022
+        new_from: &id1044
           type: string
           format: date
           nullable: true
-        reason: &id1023
+        reason: &id1045
           type: string
-        proposed_by: &id1024
+        proposed_by: &id1046
           type: string
           format: uuid
-        decided_by: &id1025
+        decided_by: &id1047
           type: string
           format: uuid
           nullable: true
-        state: &id1026
+        state: &id1048
           type: string
-        decided_at: &id1027
+        decided_at: &id1049
           type: string
           format: date-time
           nullable: true
-        return_reason: &id1028
+        return_reason: &id1050
           type: string
           nullable: true
         id:
@@ -10795,37 +10931,37 @@ components:
     OpsPlanProposalsInput:
       type: object
       properties:
-        plan_id: *id1016
-        from_version: *id1017
-        to_version: *id1018
-        changes: *id1019
-        existing_policy: *id1020
-        notice_days: *id1021
-        new_from: *id1022
-        reason: *id1023
-        proposed_by: *id1024
-        decided_by: *id1025
-        state: *id1026
-        decided_at: *id1027
-        return_reason: *id1028
+        plan_id: *id1038
+        from_version: *id1039
+        to_version: *id1040
+        changes: *id1041
+        existing_policy: *id1042
+        notice_days: *id1043
+        new_from: *id1044
+        reason: *id1045
+        proposed_by: *id1046
+        decided_by: *id1047
+        state: *id1048
+        decided_at: *id1049
+        return_reason: *id1050
       additionalProperties: false
     ScopeMemberships:
       type: object
       properties:
-        member_id: &id1029
+        member_id: &id1051
           type: string
           format: uuid
         scope_id:
           type: string
           format: uuid
-        is_primary: &id1030
+        is_primary: &id1052
           type: boolean
-        role: &id1031
+        role: &id1053
           type: string
-        since: &id1032
+        since: &id1054
           type: string
           format: date
-        changed_by: &id1033
+        changed_by: &id1055
           type: string
           format: uuid
           nullable: true
@@ -10864,22 +11000,22 @@ components:
     ScopeMembershipsInput:
       type: object
       properties:
-        member_id: *id1029
-        is_primary: *id1030
-        role: *id1031
-        since: *id1032
-        changed_by: *id1033
+        member_id: *id1051
+        is_primary: *id1052
+        role: *id1053
+        since: *id1054
+        changed_by: *id1055
       additionalProperties: false
     RoleBundleDefaults:
       type: object
       properties:
-        role: &id1034
+        role: &id1056
           type: string
-        target_kind_id: &id1035
+        target_kind_id: &id1057
           type: string
-        ability_id: &id1036
+        ability_id: &id1058
           type: string
-        scope_kind: &id1037
+        scope_kind: &id1059
           type: string
         id:
           type: string
@@ -10904,10 +11040,10 @@ components:
     RoleBundleDefaultsInput:
       type: object
       properties:
-        role: *id1034
-        target_kind_id: *id1035
-        ability_id: *id1036
-        scope_kind: *id1037
+        role: *id1056
+        target_kind_id: *id1057
+        ability_id: *id1058
+        scope_kind: *id1059
       additionalProperties: false
     StepUpInput:
       type: object
@@ -21557,6 +21693,18 @@ components:
       - code
       - state
       x-required-by: hooks
+    LlmKeyInput:
+      type: object
+      properties:
+        api_key:
+          type: string
+          minLength: 8
+          maxLength: 512
+      additionalProperties: false
+      x-operation: putLlmKey
+      required:
+      - api_key
+      x-required-by: hooks
     OpsLlmLimitInput:
       type: object
       properties:
@@ -26462,6 +26610,23 @@ components:
           nullable: true
       additionalProperties: false
       x-operation: updateConversation
+    UpdateLlmRoutesInput:
+      type: object
+      properties:
+        default_route:
+          type: string
+          minLength: 1
+          maxLength: 64
+        offline_route:
+          type: string
+          minLength: 1
+          maxLength: 64
+      additionalProperties: false
+      x-operation: updateLlmRoutes
+      required:
+      - default_route
+      - offline_route
+      x-required-by: hooks
 paths:
   /api/v1/action_runs/{id}:
     get:
@@ -28734,7 +28899,7 @@ paths:
       responses:
         '201':
           description: 成功
-          content: &id1038
+          content: &id1060
             application/json:
               schema:
                 type: object
@@ -28797,7 +28962,7 @@ paths:
                 $ref: '#/components/schemas/Error'
         '202':
           description: 受け付けた（まだ決まっていない）
-          content: *id1038
+          content: *id1060
   /api/v1/auth/invitations/{token}/resend-request:
     post:
       operationId: requestInvitationResend
@@ -40723,6 +40888,542 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/llm-routes:
+    get:
+      operationId: getLlmRoutes
+      summary: 取得（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の
+      tags:
+      - llm_routes
+      x-acts:
+      - A82
+      x-screens:
+      - llm-routes
+      x-choke-points:
+      - C8
+      x-source:
+      - D-083.1
+      - D-083.3
+      - D-083.4
+      - D-083.5
+      - D-125.167
+      - D-200.7
+      x-permission: write
+      x-permission-scope: 管理者だけ（口の中で DB の関数が確かめる。管理者でなければ 403）
+      x-step-up: false
+      security:
+      - session: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LlmRoutes'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: EXTERNAL_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: updateLlmRoutes
+      summary: 置き換え（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の
+      tags:
+      - llm_routes
+      x-acts:
+      - A82
+      x-screens:
+      - llm-routes
+      x-choke-points:
+      - C1
+      - C2
+      - C8
+      x-source:
+      - D-083.1
+      - D-083.3
+      - D-083.4
+      - D-083.5
+      - D-125.167
+      - D-200.7
+      x-permission: admin
+      x-permission-scope: 管理者だけ
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLlmRoutesInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LlmRoutes'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: E-LLM-005
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: EXTERNAL_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/llm-routes/keys/{provider}:
+    put:
+      operationId: putLlmKey
+      summary: 置き換え（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の
+      tags:
+      - llm_keys
+      x-acts:
+      - A82
+      x-screens:
+      - llm-routes
+      x-choke-points:
+      - C1
+      - C2
+      - C8
+      x-source:
+      - D-083.1
+      - D-083.3
+      - D-083.4
+      - D-083.5
+      - D-125.167
+      - D-200.7
+      x-permission: admin
+      x-permission-scope: 管理者だけ
+      x-step-up: false
+      security:
+      - session: []
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LlmKeyInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LlmRoutes'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: E-LLM-008／EXTERNAL_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: revokeLlmKey
+      summary: 削除（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の
+      tags:
+      - llm_keys
+      x-acts:
+      - A82
+      x-screens:
+      - llm-routes
+      x-choke-points:
+      - C1
+      - C2
+      - C8
+      x-source:
+      - D-083.1
+      - D-083.3
+      - D-083.4
+      - D-083.5
+      - D-125.167
+      - D-200.7
+      x-permission: admin
+      x-permission-scope: 管理者だけ
+      x-step-up: false
+      security:
+      - session: []
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LlmRoutes'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: EXTERNAL_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/llm-routes/keys/{provider}/alert-ack:
+    post:
+      operationId: ackLlmKeyAlert
+      summary: 作成・実行（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の
+      tags:
+      - llm_keys
+      x-acts:
+      - A82
+      x-screens:
+      - llm-routes
+      x-choke-points:
+      - C1
+      - C2
+      - C8
+      x-source:
+      - D-083.1
+      - D-083.3
+      - D-083.4
+      - D-083.5
+      - D-125.167
+      - D-200.7
+      x-permission: admin
+      x-permission-scope: 管理者だけ
+      x-step-up: false
+      security:
+      - session: []
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LlmKeysInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LlmRoutes'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: E-LLM-009
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: EXTERNAL_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/llm-routes/overage-ack:
+    post:
+      operationId: ackLlmOverage
+      summary: 作成・実行（llm-routes）— AI の動かし方（各自の PC の Bridge／会社の
+      tags:
+      - llm_routes
+      x-acts:
+      - A82
+      x-screens:
+      - llm-routes
+      x-choke-points:
+      - C1
+      - C2
+      - C8
+      x-source:
+      - D-083.1
+      - D-083.3
+      - D-083.4
+      - D-083.5
+      - D-125.167
+      - D-200.7
+      x-permission: admin
+      x-permission-scope: 管理者だけ
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LlmRoutesInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LlmRoutes'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: E-LLM-006
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: EXTERNAL_FAILED
           content:
             application/json:
               schema:

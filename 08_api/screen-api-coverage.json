@@ -3,8 +3,8 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 38,
-  "total_apis": 391,
+  "total_screens": 39,
+  "total_apis": 397,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -1630,6 +1630,46 @@
     "tasks",
     "today"
    ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "llm-routes",
+   "screen_name": "AI の動かし方",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/llm-routes",
+     "act": "A82"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/llm-routes",
+     "act": "A82"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/llm-routes/overage-ack",
+     "act": "A82"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/llm-routes/keys/:provider",
+     "act": "A82"
+    },
+    {
+     "role": "action",
+     "endpoint": "DELETE /api/v1/llm-routes/keys/:provider",
+     "act": "A82"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/llm-routes/keys/:provider/alert-ack",
+     "act": "A82"
+    }
+   ],
+   "transitions": [],
    "coverage_status": "OK",
    "missing": []
   },

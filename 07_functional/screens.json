@@ -27405,16 +27405,14 @@
   },
   {
    "id": "llm-routes",
-   "name": "AI の経路",
-   "purpose": "Bridge／自分の API キー／運営マネージド を、会社の既定と PC が閉じているときの経路として選ぶ。キーは預けるだけで見えない。使用量と上限もここ",
+   "name": "AI の動かし方",
+   "purpose": "このワークスペースの AI をどの道で動かすか（各自の PC の Bridge／会社の API キー／運営マネージド）と、PC が閉じているときの道を、会社で決める。会社の API キーは預けるだけで見えない。今月の使用量と上限もここで見る",
    "acts": [
     "A82"
    ],
    "objects": [
     "LLM の経路",
-    "資格情報",
-    "能力表",
-    "利用量"
+    "プラン"
    ],
    "primary_action": "保存する",
    "fields": [],
@@ -27425,19 +27423,7 @@
    "states": [
     {
      "id": "n",
-     "label": "AI の経路"
-    },
-    {
-     "id": "k",
-     "label": "キーを預ける"
-    },
-    {
-     "id": "x",
-     "label": "キーが無効・上限に届いた"
-    },
-    {
-     "id": "gs",
-     "label": "AI が止まっている"
+     "label": "通常"
     }
    ],
    "transitions": [],
@@ -27459,79 +27445,467 @@
    "related_apis": [
     {
      "act": "A82",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/llm_routes",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/llm-routes",
+     "table": "llm_routes",
+     "operation_id": "getLlmRoutes",
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-101",
-      "E-102"
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004"
      ],
      "choke_points": [
-      "C8",
+      "C1",
       "C2",
-      "C3"
+      "C8"
      ],
      "source": [
+      "D-200.7",
       "D-083.1",
       "D-083.3",
       "D-083.4",
-      "D-083.5"
+      "D-083.5",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/llm-routes",
+     "table": "llm_routes",
+     "operation_id": "updateLlmRoutes",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-101",
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C1",
+      "C2",
+      "C8"
+     ],
+     "source": [
+      "D-200.7",
+      "D-083.1",
+      "D-083.3",
+      "D-083.4",
+      "D-083.5",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/llm-routes/overage-ack",
+     "table": "llm_routes",
+     "operation_id": "ackLlmOverage",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-101",
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C1",
+      "C2",
+      "C8"
+     ],
+     "source": [
+      "D-200.7",
+      "D-083.1",
+      "D-083.3",
+      "D-083.4",
+      "D-083.5",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/llm-routes/keys/:provider",
+     "table": "llm_keys",
+     "operation_id": "putLlmKey",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-166",
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C1",
+      "C2",
+      "C8"
+     ],
+     "source": [
+      "D-200.7",
+      "D-083.1",
+      "D-083.3",
+      "D-083.4",
+      "D-083.5",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/llm-routes/keys/:provider",
+     "table": "llm_keys",
+     "operation_id": "revokeLlmKey",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-166",
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C1",
+      "C2",
+      "C8"
+     ],
+     "source": [
+      "D-200.7",
+      "D-083.1",
+      "D-083.3",
+      "D-083.4",
+      "D-083.5",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/llm-routes/keys/:provider/alert-ack",
+     "table": "llm_keys",
+     "operation_id": "ackLlmKeyAlert",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-166",
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C1",
+      "C2",
+      "C8"
+     ],
+     "source": [
+      "D-200.7",
+      "D-083.1",
+      "D-083.3",
+      "D-083.4",
+      "D-083.5",
+      "D-125.167"
      ]
     }
    ],
    "required_apis": [
     {
      "act": "A82",
-     "role": "action",
-     "method": "POST",
-     "path_draft": "/api/llm_routes",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/llm-routes",
+     "table": "llm_routes",
+     "operation_id": "getLlmRoutes",
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-101",
-      "E-102"
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004"
      ],
      "choke_points": [
-      "C8",
+      "C1",
       "C2",
-      "C3"
+      "C8"
      ],
      "source": [
+      "D-200.7",
       "D-083.1",
       "D-083.3",
       "D-083.4",
-      "D-083.5"
+      "D-083.5",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/llm-routes",
+     "table": "llm_routes",
+     "operation_id": "updateLlmRoutes",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-101",
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C1",
+      "C2",
+      "C8"
+     ],
+     "source": [
+      "D-200.7",
+      "D-083.1",
+      "D-083.3",
+      "D-083.4",
+      "D-083.5",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/llm-routes/overage-ack",
+     "table": "llm_routes",
+     "operation_id": "ackLlmOverage",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-101",
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C1",
+      "C2",
+      "C8"
+     ],
+     "source": [
+      "D-200.7",
+      "D-083.1",
+      "D-083.3",
+      "D-083.4",
+      "D-083.5",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/llm-routes/keys/:provider",
+     "table": "llm_keys",
+     "operation_id": "putLlmKey",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-166",
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C1",
+      "C2",
+      "C8"
+     ],
+     "source": [
+      "D-200.7",
+      "D-083.1",
+      "D-083.3",
+      "D-083.4",
+      "D-083.5",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/llm-routes/keys/:provider",
+     "table": "llm_keys",
+     "operation_id": "revokeLlmKey",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-166",
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C1",
+      "C2",
+      "C8"
+     ],
+     "source": [
+      "D-200.7",
+      "D-083.1",
+      "D-083.3",
+      "D-083.4",
+      "D-083.5",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A82",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/llm-routes/keys/:provider/alert-ack",
+     "table": "llm_keys",
+     "operation_id": "ackLlmKeyAlert",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-166",
+      "E-101",
+      "E-166",
+      "E-164",
+      "E-165",
+      "E-085",
+      "E-081",
+      "E-083",
+      "E-162",
+      "E-004",
+      "E-052"
+     ],
+     "choke_points": [
+      "C1",
+      "C2",
+      "C8"
+     ],
+     "source": [
+      "D-200.7",
+      "D-083.1",
+      "D-083.3",
+      "D-083.4",
+      "D-083.5",
+      "D-125.167"
      ]
     }
    ],
    "related_entities": [
     "E-101",
-    "E-102"
+    "E-164",
+    "E-165",
+    "E-166",
+    "E-081",
+    "E-082",
+    "E-083",
+    "E-085",
+    "E-084",
+    "E-134",
+    "E-160",
+    "E-161",
+    "E-162",
+    "E-004",
+    "E-052"
    ],
-   "mock_path": "06_mockup/v2/v2-llm-routes.html",
+   "mock_path": null,
    "route": "/settings/llm",
    "meta_tags": {
     "screen_id": "llm-routes",
-    "screen_name": "AI の経路",
-    "category": "outside",
+    "screen_name": "AI の動かし方",
+    "category": "company",
     "status": "decided",
-    "version": "v2"
+    "version": "v1"
    },
-   "h1_text": "AI の経路",
+   "h1_text": "AI の動かし方",
    "kpi_labels": [],
    "section_h2_texts": [],
    "checklist": [],
-   "release": "v2",
+   "release": "v1",
    "has_shell": true,
    "legacy_drift_notes": null,
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
-    "D-081.3",
+    "D-200.7",
     "D-083.1",
     "D-083.3",
     "D-083.4",
     "D-083.5",
+    "D-081.3",
     "D-004"
    ]
   },
@@ -35384,6 +35758,9 @@
    ],
    "related_entities": [
     "E-101",
+    "E-164",
+    "E-165",
+    "E-166",
     "E-081",
     "E-082",
     "E-083",

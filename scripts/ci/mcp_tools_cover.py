@@ -173,6 +173,9 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "updateWorkspacePermissions", "requestWorkspaceDeletion", "cancelWorkspaceDeletion",
         "requestWorkspaceClosure", "cancelWorkspaceClosure",   # K-2027 退会する（今を読む道具 get_workspace_closure は作る）
     ),
+    "会社の API キーを預ける（キーの値が Claude との会話に残る。預けるのは Kaname の画面だけ・K-2024）": (
+        "putLlmKey",
+    ),
     "ナレッジを上げる頼みの承認（承認は範囲の外とおすすめ・聞くこと Q1）": (
         "listKnowledgeApprovals", "approveKnowledgeRequest", "declineKnowledgeRequest",
     ),

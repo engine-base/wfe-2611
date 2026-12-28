@@ -461,6 +461,14 @@ POLICIES: dict[str, list[dict]] = {
     "ops_mcp_plan_caps": [{"name": "ops_mcp_plan_caps_ops_all", "operation": "all", "role": "ops",
                            "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
                            "rationale": "プランごとの可否は運営が直す（1 つ）。会社の人は表を読めず、判定の関数の答えだけを受け取る", "source": ["D-191.7"]}],
+    # AI の動かし方の台帳（K-2024・D-200.7）：道と提供者の行は、どの会社にも同じ台帳（会社の境を持たない）。書くのは migration だけ
+    "llm_route_kinds": [{"name": "llm_route_kinds_all_read", "operation": "select", "role": "authenticated", "predicate": "true",
+                         "rationale": "動かす道の台帳は全社に同じ行。会社の境を持たず、誰が読んでも同じ。書く権限はアプリの役に渡さない", "source": ["D-200.7", "D-083.4"]}],
+    "llm_providers": [{"name": "llm_providers_all_read", "operation": "select", "role": "authenticated", "predicate": "true",
+                       "rationale": "提供者の台帳は全社に同じ行。アプリの役が読めるのは名前と並びの列だけで、確かめ先の列は関数の中からだけ読む", "source": ["D-200.7", "D-083.2"]}],
+    # 会社の API キーの行（K-2024・D-083.3）：会社の人の文脈からは読めず書けない。読む・書くのは security definer の関数だけ
+    "llm_keys": [{"name": "llm_keys_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                  "rationale": "金庫の参照を持つ行なので、表を直に読ませない。状態は関数 app.llm_routes_read が組んで返す", "source": ["D-200.7", "D-083.3"]}],
     # 会社ごとの AI の使用量の上限（K-2025・D-083.5）：運営の会社の行（1 社 1 行）。会社の人は直に読めない（効く値は関数 app.llm_limit_for だけが返す）
     "ops_llm_limits": [{"name": "ops_llm_limits_ops_all", "operation": "all", "role": "ops",
                         "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",

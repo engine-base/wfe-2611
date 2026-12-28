@@ -1,0 +1,156 @@
+{
+ "errors": [
+  {
+   "id": "E-LLM-005",
+   "class": "conflict",
+   "where": {
+    "screen": "llm-routes",
+    "state": "default"
+   },
+   "when": "管理者が AI の動かし方を保存するとき、運営の許可が要る道（運営マネージド）を、運営の許可が無い会社で選んだ（動かす道を先に見る。保存済みの値と同じでも断る）",
+   "false_when": "運営が許可した会社で運営マネージドを選ぶ・許可の要らない道を選ぶ",
+   "message": "その道は、いま選べません",
+   "action": "選べる道から選び直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "運営の許可が無い会社の管理者で /settings/llm を開いておき、その間に運営が許可を止める",
+    "steps": [
+     "運営マネージドに丸を付ける",
+     "「保存する」を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-083.4",
+    "D-083.6"
+   ],
+   "support_code": "LLM-005"
+  },
+  {
+   "id": "E-LLM-006",
+   "class": "conflict",
+   "where": {
+    "screen": "llm-routes",
+    "state": "alert"
+   },
+   "when": "上限に届いた知らせを片づけるとき、今月の運営マネージドの量が上限より小さいか、上限が決まっていない",
+   "false_when": "今月の運営マネージドの量が上限以上",
+   "message": "今月の上限には、まだ届いていません",
+   "action": "画面を読み直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "上限に届いた帯が出ている /settings/llm を開いたまま、運営がその会社の上限を上げる",
+    "steps": [
+     "帯の「従量で続ける」を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-083.5"
+   ],
+   "support_code": "LLM-006"
+  },
+  {
+   "id": "E-LLM-007",
+   "class": "validation",
+   "where": {
+    "screen": "llm-routes",
+    "state": "key"
+   },
+   "when": "会社の API キーを預けるとき、提供者がそのキーを断った（401・403）",
+   "false_when": "提供者がキーを受け付けた",
+   "message": "このキーは、提供者に受け付けられませんでした",
+   "action": "キーを確かめて、もう一度預ける",
+   "undo": false,
+   "layers": [
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で /settings/llm を開き、「キーを預ける」の小窓を開く",
+    "steps": [
+     "失効したキーを貼る",
+     "「確かめて預ける」を押す"
+    ],
+    "needs": "提供者の失効したキー"
+   },
+   "severity": "low",
+   "source": [
+    "D-083.3"
+   ],
+   "support_code": "LLM-007"
+  },
+  {
+   "id": "E-LLM-008",
+   "class": "external",
+   "where": {
+    "screen": "llm-routes",
+    "state": "key"
+   },
+   "when": "会社の API キーを預けるとき、提供者に届かない・答えが成功でも断りでもない・外へ出る関門が宛先を止めた",
+   "false_when": "提供者が成功か断りを返した",
+   "message": "提供者に確かめられませんでした。キーは預かっていません",
+   "action": "しばらくしてから、もう一度預ける",
+   "undo": false,
+   "layers": [
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で /settings/llm を開き、「キーを預ける」の小窓を開く（提供者が落ちている間）",
+    "steps": [
+     "キーを貼る",
+     "「確かめて預ける」を押す"
+    ],
+    "needs": "提供者の障害"
+   },
+   "severity": "low",
+   "source": [
+    "D-083.3"
+   ],
+   "support_code": "LLM-008"
+  },
+  {
+   "id": "E-LLM-009",
+   "class": "conflict",
+   "where": {
+    "screen": "llm-routes",
+    "state": "alert"
+   },
+   "when": "キーが無効の知らせを片づけるとき、その提供者のキーが無効になっていないか、キーが無い",
+   "false_when": "その提供者の生きたキーが無効になっている",
+   "message": "このキーは、無効になっていません",
+   "action": "画面を読み直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "キーが無効の帯が出ている /settings/llm を開いたまま、別のタブで新しいキーを預ける",
+    "steps": [
+     "古いタブで帯の「Bridge に戻す」を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-083.7"
+   ],
+   "support_code": "LLM-009"
+  }
+ ]
+}

@@ -1,6 +1,8 @@
 // K-2024「AI の動かし方」の口の試験 2 本（llm-routes.test.ts・llm-keys.test.ts）と MCP の試験が読む道具。
 //   量の行・プランの上限・個別の上限・運営の許可・台帳の行・偽の確かめ・偽の金庫・口の本体を直に呼ぶ形を 1 か所に置く。
-//   上限の置き場は運営の葉 K-2025 の形：プランの値 plans.limits の llm_monthly_man（万）と、個別の表 ops_llm_limits（target_tenant_id・limit_man）。
+//   上限の置き場は運営の葉 K-2025 の形：プランの版の行の「上限の行」（plan_versions.quotas の鍵 llm_managed・万・K-2029）と、個別の表 ops_llm_limits（target_tenant_id・limit_man）。
+//   （2026-12-28 PM：書いた時の前提 plans.limits の llm_monthly_man は、12/27 23:28 の決め「上限はプランごとの行で持つ」で K-2025・K-2029 が作った形と違ったので、
+//    プランを置く道具 planLimit だけをその形に合わせた。試験の行と期待は変えていない）
 //   試験は自分で作ったプランの行（key が k2024- で始まる）だけを使い、共有の free の行を書き換えない。作った行は cleanup で消す。
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { randomUUID } from "node:crypto";
@@ -17,7 +19,14 @@ export const SRC = join(HERE, "..", "..", "..", "src");
 export const FEATURE = join(SRC, "features", "F10", "llm-routes", "index.ts");
 export const VERIFY = join(SRC, "features", "F10", "llm-routes", "verify.ts");
 
-export const OPS = ["getLlmRoutes", "updateLlmRoutes", "ackLlmOverage", "putLlmKey", "revokeLlmKey", "ackLlmKeyAlert"] as const;
+export const OPS = [
+  "getLlmRoutes",
+  "updateLlmRoutes",
+  "ackLlmOverage",
+  "putLlmKey",
+  "revokeLlmKey",
+  "ackLlmKeyAlert",
+] as const;
 export const TOP_KEYS = [
   "default_route",
   "keys",
@@ -131,6 +140,15 @@ export function kit(h: MeHarness) {
       )
     ).rows[0]!.id;
     made.plans.push(id);
+    // K-2025 の関数 app.llm_limit_for が読む形：そのプランの版の行の quotas（鍵 llm_managed・万）
+    const quotas =
+      man === null
+        ? []
+        : [{ key: "llm_managed", label: "運営のキーの月の上限", amount: man, unit: "万トークン相当", note: "" }];
+    await h.f.admin.query("insert into plan_versions (plan_id, version, quotas) values ($1, 1, $2::jsonb)", [
+      id,
+      JSON.stringify(quotas),
+    ]);
     await h.f.admin.query("update subscriptions set ended_at = now() where tenant_id = $1 and ended_at is null", [
       tenantId,
     ]);
@@ -234,8 +252,12 @@ export function kit(h: MeHarness) {
   async function cleanup() {
     const a = h.f.admin;
     if (made.kinds.length) {
-      await a.query("update llm_routes set default_kind_id = null where default_kind_id = any($1::text[])", [made.kinds]);
-      await a.query("update llm_routes set offline_kind_id = null where offline_kind_id = any($1::text[])", [made.kinds]);
+      await a.query("update llm_routes set default_kind_id = null where default_kind_id = any($1::text[])", [
+        made.kinds,
+      ]);
+      await a.query("update llm_routes set offline_kind_id = null where offline_kind_id = any($1::text[])", [
+        made.kinds,
+      ]);
       await a.query("delete from llm_route_kinds where key = any($1::text[])", [made.kinds]);
     }
     if (made.providers.length) {
@@ -244,6 +266,8 @@ export function kit(h: MeHarness) {
     }
     if (made.plans.length) {
       await a.query("delete from subscriptions where plan_id = any($1::uuid[])", [made.plans]);
+      await a.query("delete from ops_llm_limits where plan_id = any($1::uuid[])", [made.plans]);
+      await a.query("delete from plan_versions where plan_id = any($1::uuid[])", [made.plans]);
       await a.query("delete from plans where id = any($1::uuid[])", [made.plans]);
     }
     await a.query("update llm_route_kinds set enabled = true where key in ('bridge', 'byok', 'managed', 'wait')");
@@ -319,8 +343,7 @@ export function fakeSecrets() {
     },
     store: async (ctx: TenantContext, kind: string, plaintext: string) => {
       count.store += 1;
-      if (flags.limited > 0)
-        return { status: "failed", reason: "上限", handoff: "待つ", retryAfterSec: flags.limited };
+      if (flags.limited > 0) return { status: "failed", reason: "上限", handoff: "待つ", retryAfterSec: flags.limited };
       if (flags.failStore) return { status: "failed", reason: "置けない", handoff: "もう一度" };
       const ref = `sec_${randomUUID()}`;
       stored.set(ref, { tenantId: ctx.tenantId, kind, plaintext, revoked: false });

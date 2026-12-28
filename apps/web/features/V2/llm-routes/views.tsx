@@ -6,6 +6,7 @@
 //   帯にしない題の行 → 白い箱（SettingCard）に項目の行（SettingRow）。中身の幅は 900 まで（components/k/me-sub.css）。
 //   主な操作（道を選ぶ・保存する）を上、キーを中、参考の使用量と上限をいちばん下の箱に置く
 import { KeyRound } from "lucide-react";
+import type { ChangeEvent } from "react";
 import { Band, Button, Callout, Dialog, PasswordField, Radio } from "@/components/k";
 import { Pill, RowButton, SettingCard, SettingNote, SettingRow, type PillTone } from "@/components/k/setting-parts";
 import "@/components/k/me-sub.css";
@@ -17,6 +18,10 @@ export interface RouteOption {
   note: string;
   /** 行の右の札（例「運営の許可あり」） */
   pill?: string;
+  /** 札の色（渡さなければ success） */
+  pillTone?: PillTone;
+  /** 選べない道（丸を押せない） */
+  disabled?: boolean;
 }
 
 export type KeyState = "有効" | "未登録" | "無効";
@@ -68,6 +73,14 @@ export interface LlmRoutesViewProps {
   stopped?: boolean;
   /** 「キーを預ける」の小窓を開いた形（提供者の名前） */
   keyDialogFor?: string;
+  /** 各自の側の道の並び（渡せば memberRoute の代わりに、この並びで案内の行を決める） */
+  memberRoutes?: readonly string[];
+  /** 口の答えを待つ間（「保存する」・帯のボタン・行の操作を押せなくする） */
+  busy?: boolean;
+  /** 小窓の欄の値（渡すと欄がこの値で動き、空の間は「確かめて預ける」を押せない） */
+  keyValue?: string;
+  /** 預ける口の答えを待つ間（小窓の 2 つのボタンと欄を押せなくする） */
+  keyBusy?: boolean;
   /** 押した時の口（下絵の入れ物 flow.tsx が渡す。渡さなければ描くだけ） */
   acts?: LlmRoutesActs;
 }
@@ -85,6 +98,8 @@ export interface LlmRoutesActs {
   onKeySave: () => void;
   /** 注意の帯の押す物（注意の題・0＝主の操作／1＝戻す操作） */
   onAlert: (title: string, act: 0 | 1) => void;
+  /** 小窓の欄に字を入れた */
+  onKeyInput?: (value: string) => void;
 }
 
 const TITLE_ID = "llm-routes-title";
@@ -110,6 +125,7 @@ function ChoiceRows({
               name={name}
               value={o.value}
               description={o.note}
+              {...(o.disabled ? { disabled: true } : {})}
               {...(onPick
                 ? { checked: o.value === value, onChange: () => onPick(o.value) }
                 : { defaultChecked: o.value === value })}
@@ -119,7 +135,7 @@ function ChoiceRows({
           </span>
           {o.pill ? (
             <span className="k-set-acts">
-              <Pill tone="success">{o.pill}</Pill>
+              <Pill tone={o.pillTone ?? "success"}>{o.pill}</Pill>
             </span>
           ) : null}
         </li>
@@ -133,7 +149,18 @@ const keyDetail = (k: KeyView): string =>
     ? "まだ預けていません"
     : [`預けた人 ${k.by ?? "—"}`, `預けた日 ${k.since ?? "—"}`, `最終確認 ${k.checked ?? "—"}`].join(" ・ ");
 
-function KeyDialog({ provider, acts }: { provider: string; acts: LlmRoutesActs | undefined }) {
+function KeyDialog({
+  provider,
+  acts,
+  value,
+  busy,
+}: {
+  provider: string;
+  acts: LlmRoutesActs | undefined;
+  value: string | undefined;
+  busy: boolean;
+}) {
+  const controlled = value !== undefined;
   return (
     <Dialog
       title="会社の API キーを預ける"
@@ -144,10 +171,12 @@ function KeyDialog({ provider, acts }: { provider: string; acts: LlmRoutesActs |
       }}
       actions={
         <>
-          <Button variant="ghost" onClick={acts?.onKeyClose}>
+          <Button variant="ghost" onClick={acts?.onKeyClose} disabled={busy}>
             やめる
           </Button>
-          <Button onClick={acts?.onKeySave}>確かめて預ける</Button>
+          <Button onClick={acts?.onKeySave} disabled={busy || (controlled && value.trim() === "")}>
+            確かめて預ける
+          </Button>
         </>
       }
     >
@@ -156,6 +185,10 @@ function KeyDialog({ provider, acts }: { provider: string; acts: LlmRoutesActs |
           label="API キー"
           name="llm-api-key"
           autoComplete="off"
+          disabled={busy}
+          {...(controlled
+            ? { value, onChange: (e: ChangeEvent<HTMLInputElement>) => acts?.onKeyInput?.(e.target.value) }
+            : {})}
           description="貼り付けた瞬間に暗号化して保管され、画面には二度と出ません。提供者に 1 回だけ確かめます。"
         />
         <Callout tone="info">
@@ -167,13 +200,15 @@ function KeyDialog({ provider, acts }: { provider: string; acts: LlmRoutesActs |
 }
 
 export function LlmRoutesView(p: LlmRoutesViewProps) {
+  const busy = p.busy ?? false;
+  const memberNote = p.memberRoutes ? p.memberRoutes.includes(p.defaultValue) : p.defaultValue === p.memberRoute;
   return (
     <section className="k-root k-page k-me-page" aria-labelledby={TITLE_ID}>
       <header className="k-page-head">
         <h1 id={TITLE_ID}>AI の動かし方</h1>
         <p className="k-page-sub">このワークスペースの AI をどの道で動かすかを、会社で決める</p>
         <div className="k-page-acts">
-          <Button size="sm" onClick={p.acts?.onSave}>
+          <Button size="sm" onClick={p.acts?.onSave} disabled={busy}>
             保存する
           </Button>
         </div>
@@ -191,10 +226,10 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
           sub={a.body}
           acts={
             <>
-              <Button variant="outlined" size="sm" onClick={() => p.acts?.onAlert(a.title, 1)}>
+              <Button variant="outlined" size="sm" onClick={() => p.acts?.onAlert(a.title, 1)} disabled={busy}>
                 {a.acts[1]}
               </Button>
-              <Button size="sm" onClick={() => p.acts?.onAlert(a.title, 0)}>
+              <Button size="sm" onClick={() => p.acts?.onAlert(a.title, 0)} disabled={busy}>
                 {a.acts[0]}
               </Button>
             </>
@@ -203,9 +238,7 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
       ))}
       <SettingCard title="このワークスペースの AI を動かす道" aside="1 つ選ぶ" labelledBy="llm-route">
         <ChoiceRows name="llm-default" options={p.defaults} value={p.defaultValue} onPick={p.acts?.onDefault} />
-        {p.defaultValue === p.memberRoute ? (
-          <SettingNote>各自は 自分の設定 › つないだ AI でつなぎます</SettingNote>
-        ) : null}
+        {memberNote ? <SettingNote>各自は 自分の設定 › つないだ AI でつなぎます</SettingNote> : null}
         <SettingNote>使える機能はどの道でも同じです。1 社でも使えない機能は、どの道でも出しません</SettingNote>
       </SettingCard>
       <SettingCard title="PC が閉じているとき" aside="各自の Bridge が止まっている間" labelledBy="llm-offline">
@@ -228,7 +261,11 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
             detail={keyDetail(k)}
             pill={<Pill tone={KEY_TONE[k.state]}>{k.state}</Pill>}
             actions={
-              <RowButton aria-label={`${k.provider}：${KEY_ACT[k.state]}`} onClick={() => p.acts?.onKeyAct(k.provider)}>
+              <RowButton
+                aria-label={`${k.provider}：${KEY_ACT[k.state]}`}
+                onClick={() => p.acts?.onKeyAct(k.provider)}
+                disabled={busy}
+              >
                 {KEY_ACT[k.state]}
               </RowButton>
             }
@@ -259,7 +296,9 @@ export function LlmRoutesView(p: LlmRoutesViewProps) {
         )}
         {p.forecast ? <SettingNote>{p.forecast}</SettingNote> : null}
       </SettingCard>
-      {p.keyDialogFor ? <KeyDialog provider={p.keyDialogFor} acts={p.acts} /> : null}
+      {p.keyDialogFor ? (
+        <KeyDialog provider={p.keyDialogFor} acts={p.acts} value={p.keyValue} busy={p.keyBusy ?? false} />
+      ) : null}
     </section>
   );
 }

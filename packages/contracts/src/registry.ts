@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:957f4bc318f94733
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:971f19b411651992
 export type EndpointKind = "list" | "get" | "create" | "update" | "delete";
 export interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -7939,6 +7939,332 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "perm": {
       "word": "admin",
       "target": "layers",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/llm-routes",
+    "operationId": "getLlmRoutes",
+    "table": "llm_routes",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/llm-routes",
+    "operationId": "updateLlmRoutes",
+    "table": "llm_routes",
+    "kind": "update",
+    "input": "UpdateLlmRoutesInput",
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C1",
+      "C2",
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      409,
+      503,
+      413,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "llm_routes",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/llm-routes/keys/:provider",
+    "operationId": "putLlmKey",
+    "table": "llm_keys",
+    "kind": "update",
+    "input": "LlmKeyInput",
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 10,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C1",
+      "C2",
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      404,
+      502,
+      503,
+      413,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "llm_keys",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/llm-routes/keys/:provider",
+    "operationId": "revokeLlmKey",
+    "table": "llm_keys",
+    "kind": "delete",
+    "input": null,
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C1",
+      "C2",
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      503,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "llm_keys",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/llm-routes/keys/:provider/alert-ack",
+    "operationId": "ackLlmKeyAlert",
+    "table": "llm_keys",
+    "kind": "create",
+    "input": "LlmKeysInput",
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C1",
+      "C2",
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      503,
+      413,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "llm_keys",
+      "ability": "edit",
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/llm-routes/overage-ack",
+    "operationId": "ackLlmOverage",
+    "table": "llm_routes",
+    "kind": "create",
+    "input": "LlmRoutesInput",
+    "success": 200,
+    "output": "LlmRoutes",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 30,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C1",
+      "C2",
+      "C8"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      503,
+      413,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A82"
+    ],
+    "screens": [
+      "llm-routes"
+    ],
+    "perm": {
+      "word": "admin",
+      "target": "llm_routes",
       "ability": "edit",
       "scope": "workspace",
       "adminOnly": false,
@@ -21033,4 +21359,4 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   }
 ];
-export const OPENAPI_HASH = "957f4bc318f94733";
+export const OPENAPI_HASH = "971f19b411651992";
