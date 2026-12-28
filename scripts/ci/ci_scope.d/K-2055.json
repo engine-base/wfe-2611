@@ -1,0 +1,53 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/api/src/hooks/ticket-bulk.ts",
+    "apps/api/src/features/F4/ticket-bulk/bulk.ts",
+    "apps/api/src/features/F4/ticket-bulk/input.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/ticket-bulk.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F4/ticket-list/groups.ts",
+    "apps/api/src/features/F7/saved-views/input.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/list-groups.test.ts",
+    "apps/api/test/mcp/k2055-tools-groups.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F4/ticket-bulk.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts",
+    "apps/api/test/features/F1/terms.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/post_tickets_bulk.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F4/ticket-list/use-list-bulk.tsx",
+    "apps/web/features/F4/ticket-list/bulk-dialog.tsx",
+    "apps/web/features/F4/ticket-list/bulk-send.ts",
+    "apps/web/features/F4/ticket-list/cond-groups.ts",
+    "apps/web/features/F7/saved/condition-builder.tsx",
+    "apps/web/features/F7/saved/use-cond-rows.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2055-list-bulk.test.ts",
+    "apps/web/tests/k/k2055-list-bulk.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/api/test/features/contract/k144.d/K-2055.ts": "k144 の置き場の葉のファイル。準備の中で F3/leaf-hooks.ts を動的 import し、hooks のファイルを最初の要求のときに読む。ファイルは読まない（K-378）",
+  "apps/web/tests/k/k2055-list-bulk.spec.ts": "道具 list-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2055"
+ }
+}

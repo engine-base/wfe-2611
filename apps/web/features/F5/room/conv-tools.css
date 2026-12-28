@@ -1,4 +1,4 @@
-/* 会話の一覧の星と探す（K-2040 の下見）。値は正本のトークン（--k-*）だけを読む */
+/* 会話の一覧の星と探す（K-2040 の下見・K-2057 で本番）。値は正本のトークン（--k-*）だけを読む */
 .k-room-convs-tool[aria-pressed="true"],
 .k-room-convs-tool[aria-expanded="true"] {
   border-color: var(--k-primary);
@@ -42,4 +42,7 @@
   color: var(--k-on-surface-variant);
   font-size: var(--k-text-body-sm);
   line-height: var(--k-lh-body-sm);
+}
+.k-room-conv-none > p {
+  margin: 0 0 var(--k-s-sm);
 }

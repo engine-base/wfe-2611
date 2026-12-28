@@ -3,11 +3,14 @@
 //   決まりは契約（05_flow/screen_api.d/K-475.py の VALUE_RANGES・INPUT_RULES）と同じ数字。口は形と大きさだけを見て、条件の中の意味は見ない。
 //   追加項目の絞り込み cf（K-1596）だけは、値の上限を一覧の口の cf の上限（CF_TEXT_MAX＝2663 字）に合わせ、形も一覧の口と同じ検査（parseCf）を通す。
 //     ほかの欄の値は 500 字のまま。cf は条件の中の params（1 段の入れ物）の欄で、外側に書いても同じ決まり。
+//   条件のまとまり groups（K-2055）も同じ：上限は一覧の口の GROUPS_TEXT_MAX（2479 字）・形は一覧の口と同じ検査。
 //   エラーの文は正本（errors.json → @kaname/errors）から引く。ログには名前も条件も出さない
 import { kanameError } from "@kaname/errors";
 import type { Row } from "@kaname/db/repository";
 import type { Hook, HookReply } from "../../../contract/deps.js";
 import { CF_TEXT_MAX, parseCf } from "../../F4/ticket-list/custom-fields.js";
+import { GROUPS_TEXT_MAX } from "../../F4/ticket-list/groups.js";
+import { FILTERS } from "../../F4/ticket-list/query.js";
 
 export const NAME_MAX = 60;
 export const FILTERS_MAX_KEYS = 8;
@@ -15,6 +18,7 @@ export const FILTERS_INNER_MAX_KEYS = 32;
 export const VALUE_MAX = 500;
 /** 値の上限が別の欄（追加項目の絞り込み・一覧の口と同じ上限と形） */
 export const CF_KEY = "cf";
+export const GROUPS_KEY = "groups";
 export const KEY_RE = /^[A-Za-z0-9_]{1,40}$/;
 export const COLUMNS_MAX = 50;
 export const COLUMN_MAX = 40;
@@ -64,19 +68,24 @@ const isLeaf = (v: unknown): boolean =>
   (typeof v === "string" && chars(v) <= VALUE_MAX) || typeof v === "number" || typeof v === "boolean";
 /** 追加項目の絞り込み cf の値：文字・一覧の口の上限まで・一覧の口と同じ形（空の字は指定なしで通す） */
 const isCf = (v: unknown): boolean => typeof v === "string" && chars(v) <= CF_TEXT_MAX && (v === "" || parseCf(v).ok);
-/** 欄の名前と値の形（入れ物は 1 段まで）。欄 cf だけは isCf、ほかは isLeaf */
+const parseGroups = FILTERS.find((f) => f.name === GROUPS_KEY)!.parse;
+/** 条件のまとまり groups の値：文字・一覧の口の上限まで・一覧の口と同じ形（空の字は指定なしで通す） */
+const isGroups = (v: unknown): boolean =>
+  typeof v === "string" && chars(v) <= GROUPS_TEXT_MAX && (v === "" || parseGroups(v).ok);
+/** 欄の名前と値の形（入れ物は 1 段まで）。欄 cf は isCf・欄 groups は isGroups、ほかは isLeaf */
 const entriesOk = (o: Record<string, unknown>, max: number, inner: boolean): boolean => {
   const entries = Object.entries(o);
   if (entries.length > max) return false;
   return entries.every(([k, v]) => {
     if (!KEY_RE.test(k)) return false;
     if (k === CF_KEY) return isCf(v);
+    if (k === GROUPS_KEY) return isGroups(v);
     return isLeaf(v) || (!inner && isObject(v) && entriesOk(v, FILTERS_INNER_MAX_KEYS, true));
   });
 };
 
 /** 条件：入れ物・欄 8 個まで・名前は英数字と _ の 40 字まで・値は 500 字までの文字か数か真偽か 1 段の入れ物（32 欄まで）。
- *  欄 cf だけは 2663 字までで一覧の口の cf と同じ形。外れたら E-VWS-007（欄 filters） */
+ *  欄 cf は 2663 字まで・欄 groups は 2479 字までで、どちらも一覧の口と同じ形。外れたら E-VWS-007（欄 filters） */
 export function checkFilters(v: unknown): HookReply | null {
   return isObject(v) && entriesOk(v, FILTERS_MAX_KEYS, false) ? null : fail("E-VWS-007", "filters");
 }

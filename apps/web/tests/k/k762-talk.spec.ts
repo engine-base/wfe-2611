@@ -104,9 +104,7 @@ test("K762-UI-004 会話を選ぶ：一覧の別の会話を押すとその会�
   const t = await mockTalk(page);
   await openRoom(page, "/ai/talk");
   await expect.poll(() => t.streams).toEqual([C1]);
-  await convList(page)
-    .getByRole("button", { name: /保守更新 3 社の更新案/ })
-    .click();
+  await convList(page).locator(".k-room-conv", { hasText: "保守更新 3 社の更新案" }).click();
   await expect.poll(() => t.reads.at(-1)).toBe(C2);
   await expectArrived(page, new RegExp(`[?&]c=${C2}`));
   await expect.poll(() => t.streams.at(-1)).toBe(C2);
@@ -392,12 +390,12 @@ test("K762-UI-018 会話が読めない：getConversation が 404（消した・
   await expect(bubbles(page)).toHaveCount(2);
 });
 
-test("K762-UI-019 押せない形のまま：［＋ 添付］［許可：毎回聞く ▾］［星をつけた会話］［会話を探す］は在るが押せない（title「まだ使えません」・D-153.16）", async ({
+test("K762-UI-019 押せない形のまま：［＋ 添付］［許可：毎回聞く ▾］は在るが押せない（title「まだ使えません」・D-153.16。星と探すは K-2057 で押せる形になった）", async ({
   page,
 }) => {
   const t = await mockTalk(page);
   await openRoom(page, "/ai/talk");
-  for (const name of ["＋ 添付", "許可：毎回聞く ▾", "星をつけた会話", "会話を探す"]) {
+  for (const name of ["＋ 添付", "許可：毎回聞く ▾"]) {
     const b = page.getByRole("button", { name, exact: true });
     await expect(b).toHaveAttribute("aria-disabled", "true");
     await expect(b).toHaveAttribute("title", "まだ使えません");
@@ -416,9 +414,7 @@ test("K762-UI-020 スマホ（375）：?c が無ければ会話の一覧だけ�
     "来月の営業の段取りを考えたい",
   );
   await expect(page).not.toHaveURL(/[?&]c=/);
-  await convList(page)
-    .getByRole("button", { name: /来月の営業の段取り/ })
-    .click();
+  await convList(page).locator(".k-room-conv", { hasText: "来月の営業の段取り" }).click();
   await expect(page.locator(".k-room-talk")).toHaveAttribute("data-mview", "chat");
   await expect(page.locator(".k-room-head")).toHaveAttribute("data-mchat", "");
   await page.getByRole("button", { name: "会話の一覧へ戻る", exact: true }).click();

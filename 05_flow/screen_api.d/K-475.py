@@ -33,7 +33,8 @@ def _key(): return {"pattern": "^[A-Za-z0-9_]{1,40}$"}
 def _leaf(): return [{"type": "string", "maxLength": 500}, {"type": "number"}, {"type": "boolean"}]
 # filters：欄 8 個まで・欄の名前は英数字と _ の 1〜40 字・値は 500 字までの文字か数か真偽か、同じ決まりの値だけを持つ入れ物 1 段（32 欄まで）
 # 追加項目の絞り込み cf（K-1596）だけは、値の上限が一覧の口の cf と同じ 2663 字（ほかの欄は 500 字のまま。形は口 input.ts が一覧と同じ検査で見る）
-def _cf(): return {"cf": {"type": "string", "maxLength": 2663}}
+# 条件のまとまり groups（K-2055）も、値の上限が一覧の口の groups と同じ 2479 字
+def _cf(): return {"cf": {"type": "string", "maxLength": 2663}, "groups": {"type": "string", "maxLength": 2479}}
 def _filters(): return {"maxProperties": 8, "propertyNames": _key(), "properties": _cf(),
                         "additionalProperties": {"anyOf": _leaf() + [{"type": "object", "maxProperties": 32, "propertyNames": _key(), "properties": _cf(), "additionalProperties": {"anyOf": _leaf()}}]}}
 VALUE_RANGES = {"createSavedView": {

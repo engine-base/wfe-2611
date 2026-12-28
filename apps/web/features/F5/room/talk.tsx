@@ -1,7 +1,7 @@
 "use client";
 // 分身の部屋「話す」の部品（K-762・キャンバス AiChat・MbTalk）と、チケットの右のパネルの会話（K-764）が同じに使う会話の部品。
 //   会話の形（D-104・D-111〜D-115）：言った言葉は右・AI の返事は左の吹き出し・作業中の 1 行と［止める］・止まった理由・下に書く欄。
-//   添付・許可に答える・会話の星と探す は後のフェーズ（聞くこと 14）なので、キャンバスどおり出して押せない形にする（D-145.9）。
+//   添付・許可に答える は後のフェーズ（聞くこと 14）なので、キャンバスどおり出して押せない形にする（D-145.9）。会話の星と探すは star・find を渡すと押せる（K-2057）。
 //   スマホ（767 以下）：会話の一覧と会話は別の画面（mview）。一覧は「＋ 新しく話す」と全幅の会話カード、会話は頭に「‹」（一覧へ戻る）と題・書く欄は下のタブの上に貼り付く。
 //   PC の幅では mview は効かず、左に一覧・右に会話が並ぶ
 //   前の会話の「記憶に使わない」「覚えたいこと」「業務の型」は段 10 で物が無くなったので出さない。値を受け取って描くだけ
@@ -14,8 +14,8 @@ import { Button, Callout, Menu, MenuItem, MenuPopup, MenuTrigger } from "@/compo
 import { AI_CHOICE_LABEL, type AiChoice } from "./use-ai-choice";
 import { ProposalCard, type Proposal } from "./proposal";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
-import { HitMark } from "@/features/F7/search/hit-mark";
 import {
+  ConvTitle,
   FindBox,
   FindButton,
   HitLine,
@@ -272,7 +272,7 @@ export interface ConvItem {
   group?: string;
 }
 
-/** 左の会話の一覧。「＋ 新しく話す」は押せる・星と探すは、口（star・find）を渡した時だけ押せる（K-2040 の下見）。current が null なら新しい会話を始めた状態 */
+/** 左の会話の一覧。「＋ 新しく話す」は押せる・星と探すは、口（star・find）を渡した時だけ押せる（本番は渡す・K-2057）。current が null なら新しい会話を始めた状態 */
 export function ConvList({
   items: all,
   current,
@@ -280,6 +280,7 @@ export function ConvList({
   onNew,
   star,
   find,
+  note,
 }: {
   items: readonly ConvItem[];
   current: string | null;
@@ -287,6 +288,8 @@ export function ConvList({
   onNew?: () => void;
   star?: ConvStar;
   find?: ConvFind;
+  /** 一覧の様子（探している・読めなかった・続きがある）。0 件の 1 行の代わりに、並びの下に出す */
+  note?: ReactNode;
 }) {
   const items = shownConvs(all, star, find);
   return (
@@ -299,7 +302,7 @@ export function ConvList({
         {find ? <FindButton find={find} /> : <InertButton size="sm">会話を探す</InertButton>}
       </div>
       {find?.open ? <FindBox find={find} /> : null}
-      {items.length === 0 ? <NoConv star={star} find={find} /> : null}
+      {items.length === 0 && !note ? <NoConv star={star} find={find} /> : null}
       {current === null ? (
         <button type="button" className="k-room-conv" aria-current="true">
           <b>新しい会話</b>
@@ -316,13 +319,16 @@ export function ConvList({
               {...(c.id === current ? { "aria-current": "true" } : {})}
               {...(onPick ? { onClick: () => onPick(c.id) } : {})}
             >
-              <b>{find ? <HitMark text={c.title} terms={[find.q.trim()]} /> : c.title}</b>
+              <b>
+                <ConvTitle title={c.title} find={find} />
+              </b>
               <span>{c.sub}</span>
               {find ? <HitLine conv={c} find={find} /> : null}
             </button>
           </StarLine>
         </Fragment>
       ))}
+      {note}
     </nav>
   );
 }
@@ -386,6 +392,8 @@ export function TalkBody({
   onTop,
   star,
   find,
+  shown,
+  convNote,
 }: {
   name: string;
   convs: readonly ConvItem[];
@@ -407,20 +415,26 @@ export function TalkBody({
   onTop?: () => void;
   /** 空の会話の見出しを PC がまだの形にするか（渡さなければ書く欄の形から決める。K-2015） */
   startNoPc?: boolean;
-  /** 会話の星・会話を探す（K-2040 の下見。渡さなければ押せない形のまま） */
+  /** 会話の星・会話を探す（K-2057。渡さなければ押せない形＝下見の「今」） */
   star?: ConvStar;
   find?: ConvFind;
+  /** 星か言葉で絞った時に、口が返した会話（convs の代わりに一覧に並べる） */
+  shown?: readonly ConvItem[];
+  /** 一覧の様子（ConvList の note） */
+  convNote?: ReactNode;
 }) {
-  const title = current === null ? "新しい会話" : (convs.find((c) => c.id === current)?.title ?? "会話");
+  const title =
+    current === null ? "新しい会話" : ([...convs, ...(shown ?? [])].find((c) => c.id === current)?.title ?? "会話");
   return (
     <div className="k-room-talk k-fixed" data-mview={mview}>
       <ConvList
-        items={convs}
+        items={shown ?? convs}
         current={current}
         {...(onPick ? { onPick } : {})}
         {...(onNew ? { onNew } : {})}
         {...(star ? { star } : {})}
         {...(find ? { find } : {})}
+        {...(convNote ? { note: convNote } : {})}
       />
       <section className="k-room-chat" aria-label="会話">
         <ChatBar title={title} name={name} {...(onBack ? { onBack } : {})} />

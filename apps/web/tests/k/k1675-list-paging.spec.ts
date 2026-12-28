@@ -323,7 +323,7 @@ for (const w of [375, 1280] as const) {
   });
 }
 
-test("K1675-UI-012 選ぶ印：続きがある一覧でも、まだ出していない行まで選んだように見せない（「すべて選ぶ」も行の印も押せず、付いていない）", async ({
+test("K1675-UI-012 選ぶ印：続きがある一覧でも、まだ出していない行まで選んだように見せない（「すべて選ぶ」は出ている 50 行だけ・続きを読むと頭の印は外れ、足された行は付いていない・K-2055）", async ({
   page,
 }) => {
   const tree = treeFor(singles(80, 1));
@@ -332,6 +332,14 @@ test("K1675-UI-012 選ぶ印：続きがある一覧でも、まだ出してい�
   await expect(rowsOf(page)).toHaveCount(50);
   const boxes = table(page).getByRole("checkbox");
   await expect(boxes).toHaveCount(51);
-  await expect(table(page).locator("input[type=checkbox]:not(:disabled)")).toHaveCount(0);
-  await expect(table(page).locator("input[type=checkbox]:checked")).toHaveCount(0);
+  const checked = table(page).locator("input[type=checkbox]:checked");
+  await expect(checked).toHaveCount(0);
+  const all = table(page).getByRole("checkbox", { name: "すべて選ぶ", exact: true });
+  await all.check();
+  await expect(page.getByText("50 件を選んでいます", { exact: true })).toBeVisible();
+  await moreRows(page).click();
+  await expect(rowsOf(page)).toHaveCount(80);
+  await expect(all).not.toBeChecked();
+  await expect(checked).toHaveCount(50);
+  await expect(page.getByText("50 件を選んでいます", { exact: true })).toBeVisible();
 });

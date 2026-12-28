@@ -3,13 +3,25 @@
 //   本文は共通の部品（features/V2/goals/tree の TreeSplit）：左に 1 本の木（ほかの人の分は薄く・自分の分に「あなた」の札）、右の細い面に選んだ行の中身。
 //   この画面が足す物：木の上の自分の数の要約・木の上の道具（全員／自分の分だけ・期・検索）・右の面の「自分の AI社員への配分」。
 import { Target } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Badge, Button, Callout, Empty, PageBody, PageHeader, SearchField, Section } from "@/components/k";
 import { TextLink } from "@/components/k";
 import { TreeSplit, type NodeDetail, type TreeNode } from "@/features/V2/goals/tree";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
 import { Bar, Card, Grid, Note, Stack, Stat } from "@/features/V2/parts";
+import { narrowed, type Scope } from "./narrowed";
 
 const TITLE_ID = "my-progress-title";
+
+/** 本体の動き（下見は渡さない）。渡すと、押す物が本当に動く */
+export interface MyProgressLive {
+  /** 自主目標を足す小窓を開く */
+  onAdd: () => void;
+  /** いま足した目標の id。変わると木がその行を選んだ形で開き直す */
+  created?: string;
+  /** 選んだ行の操作（右の面の頭に出す） */
+  ops: (node: TreeNode) => ReactNode;
+}
 
 /** 木の上に出す、自分の数の要約の 1 つ */
 export interface SummaryStatData {
@@ -30,18 +42,20 @@ export interface AiStaffShareData {
 /** 右の面に足す「自分の AI社員への配分」（行の id ごと）。rows が空なら empty の説明を出す */
 export interface AiShareData {
   rows: readonly AiStaffShareData[];
-  /** 配り直す先（本物の道） */
-  href: string;
+  /** 配り直す先（本物の道）。行けない時は渡さない */
+  href?: string;
   /** 自分の AI社員がいない時の説明 */
   empty: string;
 }
 export interface MyProgressViewProps {
   /** 見ている人の立場の説明 */
   lead: string;
+  /** 自分の分だけを出している時の説明（無ければ lead のまま） */
+  leadMine?: string;
   /** 期の字（「今期 2026 年 7〜9月 · 9/10 時点」） */
   period: string;
-  /** 木に載せている範囲：全員の分／自分の分だけ */
-  scope: "all" | "mine";
+  /** 最初に木に載せる範囲：全員の分／自分の分だけ */
+  scope: Scope;
   summary: readonly SummaryStatData[];
   nodes: readonly TreeNode[];
   details: Readonly<Record<string, NodeDetail>>;
@@ -49,11 +63,12 @@ export interface MyProgressViewProps {
   selectedId: string;
   /** 最初に閉じている親 */
   closedIds: readonly string[];
-  /** 行の「…」の中身 */
-  rowMenu: readonly string[];
+  /** 行の「…」の中身（下見だけ） */
+  rowMenu?: readonly string[];
   aiShares: Readonly<Record<string, AiShareData>>;
   /** AI が止まっている時の知らせ */
   stopped?: { text: string; link: { label: string; href: string } };
+  live?: MyProgressLive;
 }
 
 const AI_COLS: ListColumn<AiStaffShareData>[] = [
@@ -72,42 +87,68 @@ function AiShare({ share }: { share: AiShareData }) {
       </Card>
     );
   return (
-    <Card title="自分の AI社員への配分" acts={<TextLink href={share.href}>配り直す</TextLink>}>
+    <Card
+      title="自分の AI社員への配分"
+      {...(share.href ? { acts: <TextLink href={share.href}>配り直す</TextLink> } : {})}
+    >
       <ListTable label="自分の AI社員に配った分" columns={AI_COLS} rows={[...share.rows]} rowKey={(r) => r.id} />
     </Card>
   );
 }
 
+const SCOPES: readonly { key: Scope; label: string }[] = [
+  { key: "all", label: "全員" },
+  { key: "mine", label: "自分の分だけ" },
+];
+
 /** 木の上の道具：全員／自分の分だけ・期・検索 */
-function Tools({ scope, period }: { scope: MyProgressViewProps["scope"]; period: string }) {
+function Tools(p: {
+  scope: Scope;
+  period: string;
+  query: string;
+  none: boolean;
+  onScope: (s: Scope) => void;
+  onQuery: (q: string) => void;
+}) {
   return (
-    <Bar
-      left={
-        <>
-          <Button size="sm" variant={scope === "all" ? "secondary" : "ghost"} aria-pressed={scope === "all"}>
-            全員
-          </Button>
-          <Button size="sm" variant={scope === "mine" ? "secondary" : "ghost"} aria-pressed={scope === "mine"}>
-            自分の分だけ
-          </Button>
-          <Note>{period}</Note>
-        </>
-      }
-      right={<SearchField label="目標・タスクを探す" />}
-    />
+    <>
+      <Bar
+        left={
+          <>
+            {SCOPES.map((s) => (
+              <Button
+                key={s.key}
+                size="sm"
+                variant={p.scope === s.key ? "secondary" : "ghost"}
+                aria-pressed={p.scope === s.key}
+                onClick={() => p.onScope(s.key)}
+              >
+                {s.label}
+              </Button>
+            ))}
+            <Note>{p.period}</Note>
+          </>
+        }
+        right={<SearchField label="目標・チケットを探す" value={p.query} onChange={(e) => p.onQuery(e.target.value)} />}
+      />
+      <div role="status">{p.none ? <Note>条件に合う目標・チケットがありません</Note> : null}</div>
+    </>
   );
 }
 
 /** 自分の目標：1 本の木の中の自分の分（配られた分・月のゴール・自主目標・AI社員への配分・タスク）と、選んだ行の中身 */
 export function MyProgressView(p: MyProgressViewProps) {
   const cols = p.summary.length >= 4 ? 4 : p.summary.length === 3 ? 3 : 2;
+  const [scope, setScope] = useState<Scope>(p.scope);
+  const [query, setQuery] = useState("");
+  const nodes = useMemo(() => narrowed(p.nodes, scope, query), [p.nodes, scope, query]);
   return (
     <PageBody labelledBy={TITLE_ID}>
       <PageHeader
         id={TITLE_ID}
         title="自分の目標"
         sub="配られた分の進み・自主目標・自分の AI社員への配分を、本人がここで管理します"
-        actions={<Button>自主目標を足す</Button>}
+        actions={<Button onClick={() => p.live?.onAdd()}>自主目標を足す</Button>}
       />
       <Stack gap="lg">
         {p.stopped ? (
@@ -116,34 +157,50 @@ export function MyProgressView(p: MyProgressViewProps) {
           </Callout>
         ) : null}
         <Stack gap="sm">
-          <Card label="自分の数の要約">
-            <Grid cols={cols}>
-              {p.summary.map((s) => (
-                <Stat
-                  key={s.id}
-                  label={s.label}
-                  value={s.value}
-                  {...(s.note ? { note: s.note } : {})}
-                  {...(s.tone ? { tone: s.tone } : {})}
-                />
-              ))}
-            </Grid>
-          </Card>
-          <Note>{p.lead}</Note>
+          {p.summary.length > 0 ? (
+            <Card label="自分の数の要約">
+              <Grid cols={cols}>
+                {p.summary.map((s) => (
+                  <Stat
+                    key={s.id}
+                    label={s.label}
+                    value={s.value}
+                    {...(s.note ? { note: s.note } : {})}
+                    {...(s.tone ? { tone: s.tone } : {})}
+                  />
+                ))}
+              </Grid>
+            </Card>
+          ) : null}
+          <Note>{scope === "mine" ? (p.leadMine ?? p.lead) : p.lead}</Note>
         </Stack>
         <TreeSplit
+          key={p.live?.created ?? ""}
           label="自分の目標の木"
-          nodes={p.nodes}
+          nodes={nodes}
           details={p.details}
           selectedId={p.selectedId}
           closedIds={p.closedIds}
           dimOthers
-          tools={<Tools scope={p.scope} period={p.period} />}
-          rowMenu={p.rowMenu}
-          addLabel="下に足す"
+          tools={
+            <Tools
+              scope={scope}
+              period={p.period}
+              query={query}
+              none={nodes.length === 0}
+              onScope={setScope}
+              onQuery={setQuery}
+            />
+          }
+          {...(p.live ? {} : { rowMenu: p.rowMenu ?? [], addLabel: "下に足す" })}
           extra={(node) => {
             const share = p.aiShares[node.id];
-            return share ? <AiShare share={share} /> : null;
+            return (
+              <>
+                {p.live?.ops(node)}
+                {share ? <AiShare share={share} /> : null}
+              </>
+            );
           }}
         />
       </Stack>
@@ -159,11 +216,20 @@ export interface SharedDealData {
 }
 
 /** 閲覧のみの人：共有された案件の進みだけ（目標・タスク・金額は出ない） */
-export function MyProgressViewerView({ deals, note }: { deals: readonly SharedDealData[]; note: string }) {
+export function MyProgressViewerView({
+  deals,
+  note,
+  nextLabel = "次の予定",
+}: {
+  deals: readonly SharedDealData[];
+  note: string;
+  /** 3 列目の見出し（本体は台帳の日付を出す） */
+  nextLabel?: string;
+}) {
   const cols: ListColumn<SharedDealData>[] = [
     { key: "deal", header: "案件", wrap: true, cell: (r) => r.deal },
     { key: "stage", header: "段階", cell: (r) => r.stage },
-    { key: "next", header: "次の予定", cell: (r) => r.next },
+    { key: "next", header: nextLabel, cell: (r) => r.next },
   ];
   return (
     <PageBody labelledBy={TITLE_ID}>
@@ -177,14 +243,14 @@ export function MyProgressViewerView({ deals, note }: { deals: readonly SharedDe
 }
 
 /** まだ配分が無い（本番のデータが入る前） */
-export function MyProgressEmptyView({ body }: { body: string }) {
+export function MyProgressEmptyView({ body, onAdd }: { body: string; onAdd?: () => void }) {
   return (
     <PageBody labelledBy={TITLE_ID}>
       <PageHeader id={TITLE_ID} title="自分の目標" />
       <Empty
         title="まだ配分がありません"
         icon={<Target aria-hidden="true" size={24} />}
-        action={<Button>自主目標を足す</Button>}
+        action={<Button onClick={() => onAdd?.()}>自主目標を足す</Button>}
       >
         {body}
       </Empty>

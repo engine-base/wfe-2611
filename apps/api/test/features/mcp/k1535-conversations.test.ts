@@ -200,7 +200,7 @@ describe("K-1535 道具の一覧と形", () => {
     const tools = await listed(w.me);
     const schema = (n: string) => tools.find((t) => t.name === n)!.inputSchema;
     const want: Record<string, { props: string[]; required: string[] }> = {
-      list_conversations: { props: ["cursor", "kinds", "limit"], required: [] }, // kinds は K-2031 が足した,
+      list_conversations: { props: ["cursor", "kinds", "limit", "q", "starred"], required: [] }, // kinds は K-2031、q と starred は K-2057 が足した
       get_conversation: { props: ["id"], required: ["id"] },
       list_conversation_messages: { props: ["cursor", "id", "limit"], required: ["id"] },
       update_conversation: { props: ["id", "incognito", "starred", "title"], required: ["id"] },
@@ -249,7 +249,7 @@ describe("K-1535 道具の一覧と形", () => {
 });
 
 describe("K-1535 読む 3 つ", () => {
-  it("K1535-MCP-004 list_conversations：答えの本体は同じ人の GET /conversations と同じ（並び・鍵 4 つ・題の無い会話は「新しい会話」）", async () => {
+  it("K1535-MCP-004 list_conversations：答えの本体は同じ人の GET /conversations と同じ（並び・鍵・題の無い会話は「新しい会話」）", async () => {
     const w = await h.world("k1535-004");
     const older = await h.conversation(w, w.me, { title: "請求書の相談", updatedMinAgo: 30 });
     const newer = await h.conversation(w, w.me, { title: null, updatedMinAgo: 1 });

@@ -10,6 +10,8 @@
 //   棒を動かした・日を入れた後（again）：並び・親の範囲・期間・件数が替わりうるので、1 頁目から手元の行数の分を読み直し、揃ったら 1 回で差し替える。
 //     待つ間は前の行に、書いた日付だけを写して見せる。続けて動かしたら前の読みを止める。続きの読みと読み直しは同時に 1 つだけ（run）＝古い答えが新しい答えを上書きしない。
 //     落ちたとき（429 を含む）は前の行のまま知らせを出す（書くのは成功しているので画面全体を失敗にしない）。ほかの帯の手元の答えには古い印を付ける（戻ったときに読み直す）。
+//   まとめ方（group・K-2056）：gantt_group を足して読む。鍵にも入れるので、まとめ方ごとに答えと続きの鍵を別に持つ。
+//     替えて待つ間は前のまとめ方の行を残し（regrouping が真）、画面は答えのまとめ方（grouped）で描く。期限なしの読みには付けない
 //   期限なし：view=all・scope_id・帯の欄・q・due=none・done=false・limit=50 を 1 回（帯・言葉を替えたとき・「もう一度」だけ）。
 //     日を入れて外した印（dropped）は帯を替えても残す（読み直しが追いつく前の答えに、日を入れた行を戻さない）。
 //   日を入れる行の親（useParentRow）：親が手元に無ければ、その 1 行だけを ids で読む（まだ届いていない行のせいで、親の期限を出し忘れない）。
@@ -30,8 +32,10 @@ import {
   readMore,
   withDue,
   withPlaced,
+  type GanttGroup,
   type GanttItem,
   type GanttRead,
+  type Grouped,
   type ListFn,
   type NewDates,
 } from "./gantt-read";
@@ -58,6 +62,8 @@ export interface GanttDataArgs {
   band: Readonly<Record<string, string>>;
   /** 言葉（空は付けない） */
   q: string;
+  /** まとめ方（無ければ親子） */
+  group?: GanttGroup | null;
   enabled: boolean;
 }
 
@@ -75,6 +81,10 @@ export interface GanttData {
   totals: TreeTotals;
   /** 全部の分の期間（棒が 0 件なら null） */
   period: Range | null;
+  /** 手元の答えのまとめ方とまとまり（親子なら null） */
+  grouped: Grouped | null;
+  /** まとめ方を替えて新しい答えを待っている（rows は前のまとめ方の答え・K-2046） */
+  regrouping: boolean;
   more: {
     /** まだ続きがある */
     has: boolean;
@@ -138,7 +148,7 @@ async function ask(
 }
 const listGantt: ListFn = async (query, signal) => {
   const { data, meta } = await ask(query, signal);
-  return pageOf(data, meta);
+  return pageOf(data, meta, query["gantt_group"] as GanttGroup | undefined);
 };
 const rowsIn = (data: unknown): Row[] => (Array.isArray(data) ? (data as Row[]) : []);
 
@@ -173,7 +183,7 @@ const IDLE: Work = { key: null, busy: null, error: null };
 const NO_ROWS: readonly GanttItem[] = [];
 const NO_TOTALS: TreeTotals = { total: 0, contextTotal: 0 };
 
-export function useGanttData({ scopeId, band, q, enabled }: GanttDataArgs): GanttData {
+export function useGanttData({ scopeId, band, q, group = null, enabled }: GanttDataArgs): GanttData {
   const sig = bandSig(band);
   // view・scope_id・帯の欄・言葉（中身が同じ間は同じ物を渡す）
   const base = useMemo(
@@ -181,11 +191,16 @@ export function useGanttData({ scopeId, band, q, enabled }: GanttDataArgs): Gant
     // band は毎回作り直されるので、中身の字（sig）で比べる
     [scopeId, sig, q],
   );
+  /** 棒の読みだけに、まとめ方を足す */
+  const barsBase = useMemo(() => (group ? { ...base, gantt_group: group } : base), [base, group]);
   const qc = useQueryClient();
   const notify = useNotify();
   // 鍵ごとに答えを持つので、遅れて届いた前の帯の答えは今の帯に描かれない。読んでいる間は前の答えの行を残す
   //   （鍵に期間を入れない＝横に送っても目盛りを替えても読み直さない・K-1592）
-  const barsKey = useMemo(() => [...GANTT_KEY, "bars", scopeId, sig, q] as const, [scopeId, sig, q]);
+  const barsKey = useMemo(
+    () => [...GANTT_KEY, "bars", scopeId, sig, q, ...(group ? [group] : [])] as const,
+    [scopeId, sig, q, group],
+  );
   /** 走っている続きの読み・読み直し（同時に 1 つだけ） */
   const run = useRef<AbortController | null>(null);
   const [work, setWork] = useState<Work>(IDLE);
@@ -220,7 +235,7 @@ export function useGanttData({ scopeId, band, q, enabled }: GanttDataArgs): Gant
     queryFn: ({ signal }) => {
       // 全部の読み直しと続きの読みを重ねない（続きは読み直した後の鍵で読む）
       stop();
-      return readFor(listGantt, base, qc.getQueryData<GanttRead>(barsKey)?.rows.length ?? 0, signal);
+      return readFor(listGantt, barsBase, qc.getQueryData<GanttRead>(barsKey)?.rows.length ?? 0, signal);
     },
     enabled,
     placeholderData: keepPreviousData,
@@ -248,13 +263,13 @@ export function useGanttData({ scopeId, band, q, enabled }: GanttDataArgs): Gant
       const put = (next: GanttRead) => qc.setQueryData<GanttRead>(barsKey, next);
       const read = async (): Promise<ReadError | null> => {
         try {
-          await readMore({ list: listGantt, base, now, signal: ac.signal, visible, onPage: put });
+          await readMore({ list: listGantt, base: barsBase, now, signal: ac.signal, visible, onPage: put });
           return null;
         } catch (e) {
           if (ac.signal.aborted || !(e instanceof BarsError) || e.code !== LIST_RESTART) throw e;
           // 続きの鍵が読めない：鍵なしで手元の行数の分を読み直し、正本の文を出す（続きは新しい鍵で読める）
           const have = qc.getQueryData<GanttRead>(barsKey)?.rows.length ?? 0;
-          put(await readFor(listGantt, base, have, ac.signal));
+          put(await readFor(listGantt, barsBase, have, ac.signal));
           return { code: LIST_RESTART, waitSec: null };
         }
       };
@@ -264,7 +279,7 @@ export function useGanttData({ scopeId, band, q, enabled }: GanttDataArgs): Gant
         (e: unknown) => finish(ac, ac.signal.aborted ? null : readErrorOf(e)),
       );
     },
-    [qc, barsKey, base, start, finish],
+    [qc, barsKey, barsBase, start, finish],
   );
 
   const again = useCallback(
@@ -289,7 +304,7 @@ export function useGanttData({ scopeId, band, q, enabled }: GanttDataArgs): Gant
             barsKey,
             written.row ? withPlaced(had, written.row, written) : withDue(had, id, written),
           );
-        const next = await readAgain(listGantt, base, had.rows.length, ac.signal);
+        const next = await readAgain(listGantt, barsBase, had.rows.length, ac.signal);
         qc.setQueryData<GanttRead>(barsKey, next);
       };
       read().then(
@@ -307,7 +322,7 @@ export function useGanttData({ scopeId, band, q, enabled }: GanttDataArgs): Gant
         },
       );
     },
-    [qc, barsKey, base, start, finish, refetchBars, notify],
+    [qc, barsKey, barsBase, start, finish, refetchBars, notify],
   );
 
   const retry = useCallback(() => {
@@ -325,6 +340,8 @@ export function useGanttData({ scopeId, band, q, enabled }: GanttDataArgs): Gant
     rows: bars.data?.rows ?? NO_ROWS,
     totals: bars.data?.totals ?? NO_TOTALS,
     period: bars.data?.period ?? null,
+    grouped: bars.data?.grouped ?? null,
+    regrouping: bars.isPlaceholderData && (bars.data?.grouped?.by ?? null) !== group,
     more: {
       has: (bars.data?.next ?? null) !== null,
       loading: now.busy === "more",

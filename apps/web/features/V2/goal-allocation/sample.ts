@@ -1,5 +1,17 @@
 // 目標の配分の仮の値（K-2003）。顧客 ENGINE BASE・営業のグループの「受注 10 件」を配る
-import type { GoalAllocationViewProps } from "./views";
+import type { AllocOn, GoalAllocationViewProps } from "./views";
+
+const done = () => Promise.resolve(true);
+/** 下絵の押した時：小窓が閉じるだけ */
+const NOTHING: AllocOn = {
+  send: done,
+  visibility: done,
+  link: done,
+  mode: done,
+  layer: done,
+  unit: done,
+  clear: () => undefined,
+};
 
 export const ALLOCATION: GoalAllocationViewProps = {
   goal: "営業 › 受注 10 件",
@@ -8,7 +20,11 @@ export const ALLOCATION: GoalAllocationViewProps = {
   goalsHref: "/goals",
   membersHref: "/members",
   repairHref: "/ai-staff",
-  layerDraft: { parent: "グループ 営業", showTo: "層の全員" },
+  thisGoalMode: null,
+  linkable: [{ value: "leads", label: "営業社員：リード" }],
+  editable: true,
+  canLayers: true,
+  on: NOTHING,
   totals: [
     { label: "配った", value: "10 / 10 件", note: "営業の受注 10 件のうち" },
     { label: "合意待ち", value: "3 件", note: "田中 美咲が受けるまで赤で残る", tone: "danger" },
@@ -39,7 +55,7 @@ export const ALLOCATION: GoalAllocationViewProps = {
     },
     {
       id: "ai-sales",
-      layer: "AI社員（高本の下）",
+      layer: "自分のAI（高本の下）",
       who: "営業社員",
       amount: "60",
       unit: "件／月 リード",
@@ -51,11 +67,11 @@ export const ALLOCATION: GoalAllocationViewProps = {
   ],
   unassigned: [],
   visibility: [
-    { id: "company", layer: "会社", showTo: "経営層だけ", down: "全部", side: "—" },
-    { id: "jd", layer: "グループ 受託開発", showTo: "グループのマネージャーまで", down: "下のグループまで", side: "—" },
-    { id: "eg", layer: "グループ 営業", showTo: "グループの全員", down: "個人まで", side: "見せる（引き継ぎのため）" },
-    { id: "kr", layer: "グループ 経理", showTo: "グループの全員", down: "個人まで", side: "見せない" },
-    { id: "person", layer: "個人", showTo: "本人とグループのマネージャー", down: "自分の AI社員", side: "—" },
+    { id: "company", layer: "会社", showTo: "top", down: "all", side: "hide", editable: true },
+    { id: "jd", layer: "グループ 受託開発", showTo: "managers", down: "groups", side: "hide", editable: true },
+    { id: "eg", layer: "グループ 営業", showTo: "group", down: "members", side: "show", editable: true },
+    { id: "kr", layer: "グループ 経理", showTo: "group", down: "members", side: "hide", editable: true },
+    { id: "person", layer: "個人", showTo: "owner", down: null, side: null, editable: true },
   ],
   conversions: [
     {
@@ -63,30 +79,36 @@ export const ALLOCATION: GoalAllocationViewProps = {
       from: "会社 売上 12,000,000 円",
       to: "営業 受注 10 件",
       how: "変換して足す：平均単価 1,200,000 円 × 件数",
+      roll: "convert",
+      factor: "1200000",
+      note: "平均単価 1,200,000 円 × 件数",
+      editable: true,
     },
     {
       id: "c2",
       from: "営業 受注 10 件",
       to: "営業社員 リード 60 件／月",
       how: "足さない：成約率 2.6% の仮説でつなぐ。効かなければ仮説を見直す",
+      roll: "none",
+      factor: "",
+      note: "成約率 2.6% の仮説でつなぐ。効かなければ仮説を見直す",
+      editable: true,
     },
     {
       id: "c3",
       from: "会社 売上",
       to: "受託開発 納期遵守 95%",
       how: "足さない：納期遵守 → リピート率 の仮説でつなぐ",
+      roll: "none",
+      factor: "",
+      note: "納期遵守 → リピート率 の仮説でつなぐ",
+      editable: true,
     },
   ],
   modes: [
-    { id: "m1", path: "会社 → グループ", base: "そのまま指示", thisGoal: "そのまま指示", agree: false },
-    {
-      id: "m2",
-      path: "グループ → 個人",
-      base: "合意を取る",
-      thisGoal: "合意を取る（田中 美咲は合意待ち）",
-      agree: true,
-    },
-    { id: "m3", path: "個人 → 自分の AI社員", base: "そのまま指示", thisGoal: "そのまま指示", agree: false },
+    { id: "m1", path: "会社 → グループ", base: "direct", thisGoal: "そのまま指示", editable: true },
+    { id: "m2", path: "グループ → 個人", base: "agree", thisGoal: "合意を取る（田中 美咲は合意待ち）", editable: true },
+    { id: "m3", path: "個人 → 自分のAI", base: "direct", thisGoal: "そのまま指示", editable: true },
   ],
 };
 
@@ -110,11 +132,11 @@ export const ALLOCATION_REMAIN: GoalAllocationViewProps = {
   ],
 };
 
-/** 層が無い会社（配る先は自分と AI社員だけ） */
+/** 層が無い会社（配る先は自分と 自分のAIだけ） */
 export const ALLOCATION_SOLO: GoalAllocationViewProps = {
   ...ALLOCATION,
   goal: "会社 › 受注 10 件",
-  sub: "層が無い会社。配る先は あなた と 自分の AI社員 だけ",
+  sub: "層が無い会社。配る先は あなた と 自分のAI だけ",
   primary: "この配分で確定する",
   solo: true,
   totals: [
@@ -136,7 +158,7 @@ export const ALLOCATION_SOLO: GoalAllocationViewProps = {
     },
     {
       id: "ai-sales",
-      layer: "AI社員 · 4 件を 新規リード 40 件 に変換",
+      layer: "自分のAI · 4 件を 新規リード 40 件 に変換",
       who: "営業社員",
       amount: "4",
       unit: "件",
@@ -152,6 +174,10 @@ export const ALLOCATION_SOLO: GoalAllocationViewProps = {
       from: "会社 受注 4 件",
       to: "営業社員 新規リード 40 件",
       how: "変換して足す：過去の受注率 10% から逆算",
+      roll: "convert",
+      factor: "1200000",
+      note: "過去の受注率 10% から逆算",
+      editable: true,
     },
   ],
   ai: {

@@ -92,6 +92,12 @@ export function PickList({
 
 export interface ParentDialogProps {
   open: boolean;
+  /** 題・説明・対象の行（選んだ物をまとめて変えるとき・K-2055。無ければ 1 件の子の親を決める字） */
+  title?: string;
+  description?: string;
+  target?: string;
+  /** 「親を外す」（K-2055。渡さなければ出さない） */
+  onRemove?: () => void;
   /** 探す欄に入っている字 */
   query: string;
   items: readonly PickItem[];
@@ -140,8 +146,9 @@ export function ParentDialog(p: ParentDialogProps) {
   const chosen = p.items.some((i) => i.selected);
   return (
     <Dialog
-      title="親チケットを決める"
-      description="この子の親になるチケットを選びます"
+      title={p.title ?? "親チケットを決める"}
+      description={p.description ?? "この子の親になるチケットを選びます"}
+      {...(p.target ? { target: p.target } : {})}
       open={p.open}
       onOpenChange={(o) => (o ? undefined : p.onClose?.())}
       actions={
@@ -149,6 +156,11 @@ export function ParentDialog(p: ParentDialogProps) {
           <Button variant="outlined" onClick={p.onClose}>
             やめる
           </Button>
+          {p.onRemove ? (
+            <Button variant="outlined" disabled={Boolean(p.busy)} onClick={p.onRemove}>
+              親を外す
+            </Button>
+          ) : null}
           <Button disabled={!chosen || Boolean(p.busy) || Boolean(p.confirmDisabled)} onClick={p.onConfirm}>
             親にする
           </Button>

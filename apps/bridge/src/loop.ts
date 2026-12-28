@@ -34,7 +34,7 @@ const CONTROL_POLL_MS = 1_500;
 const PARTIAL_MS = 400;
 /** Kaname と話す約束の版。問い合わせの答え・止めずに直す・禁止の関門など、やりとりの形を変えたら上げる。
  *  API はこれより古い Bridge に仕事を渡さない（古い版が答えを落としていた・2026-09-28） */
-export const BRIDGE_PROTOCOL = 7; // 6：1 往復の確かめ（probe）に答えられる（K-1511）。7：台帳とタスクの案の仕事（ledger_ai・task_*）の結果を返せる（D-201.1）
+export const BRIDGE_PROTOCOL = 8; // 6：1 往復の確かめ（probe）に答えられる（K-1511）。7：台帳とタスクの案の仕事（ledger_ai・task_*）の結果を返せる（D-201.1）。8：目標の案の仕事（goal_ai）の結果を返せる（D-209.8）
 /** 結果の上限（Kaname の finish が受ける長さ・K-62）。超えたら送らずに止まったとする */
 export const RESULT_MAX = 200_000;
 export const RESULT_TOO_LONG = "結果が長すぎて受け取れません";
@@ -351,6 +351,16 @@ export function startLoop(d: LoopDeps): LoopControl {
       await runLedgerAi(
         // 結果は 1 回だけ送る（断られても送り直さない：作り直すのは押し直した人）
         { run: runJob, report: (body) => sendResult(job.job_id, "ledger-result", `ledger-${job.job_id}`, body, 1) },
+        job,
+      );
+      state.working = null;
+      d.onChange({ ...state });
+      return 0;
+    }
+    // 目標の仕事（着地の読み・逆算の案・チケットの振り分け・K-2053）：形も断られ方も台帳の仕事と同じ。返す口だけが違う
+    if (job.kind === "goal_ai") {
+      await runLedgerAi(
+        { run: runJob, report: (body) => sendResult(job.job_id, "goal-result", `goal-${job.job_id}`, body, 1) },
         job,
       );
       state.working = null;

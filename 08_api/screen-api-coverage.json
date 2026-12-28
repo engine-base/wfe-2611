@@ -3,15 +3,16 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 47,
-  "total_apis": 466,
+  "total_screens": 53,
+  "total_apis": 497,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
    "legal"
   ],
   "acts_without_endpoint": [
-   "A137"
+   "A137",
+   "A49"
   ]
  },
  "screens": [
@@ -1130,6 +1131,532 @@
     "goal-edit",
     "goals",
     "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "goals",
+   "screen_name": "目標",
+   "mock_path": "06_mockup/v1/v1-goals.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/goals",
+     "act": "A22"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/goals",
+     "act": "A54"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goals",
+     "act": "A22"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/goals/:id",
+     "act": "A22"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/goals/:id/trend",
+     "act": "A22"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goals/:id/entries",
+     "act": "A22"
+    },
+    {
+     "role": "action",
+     "endpoint": "DELETE /api/v1/goal-entries/:id",
+     "act": "A22"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goal-units",
+     "act": "A22"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goal-units",
+     "act": "A23"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goals/:id/answer",
+     "act": "A22"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goal-notes",
+     "act": "A22"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goal-notes",
+     "act": "A29"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goal-notes",
+     "act": "A52"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/goal-result",
+     "act": "A22"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/goal-result",
+     "act": "A29"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/goal-result",
+     "act": "A52"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "goal-allocation",
+   "screen_name": "目標の配分",
+   "mock_path": "06_mockup/v1/v1-goal-allocation.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/goals/:id/allocation",
+     "act": "A23"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/goals/:id/allocation",
+     "act": "A23"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/goal-rules",
+     "act": "A23"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "goal-edit",
+   "screen_name": "目標を改訂する",
+   "mock_path": "06_mockup/v1/v1-goal-edit.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/goals/:id/revision",
+     "act": "A29"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/goals/:id/revision",
+     "act": "A52"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goals/:id/revisions",
+     "act": "A29"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goals/:id/cascade",
+     "act": "A29"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goals/:id/end",
+     "act": "A52"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/goals/:id/links",
+     "act": "A52"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "my-progress",
+   "screen_name": "自分の目標",
+   "mock_path": "06_mockup/v1/v1-my-progress.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/my-progress",
+     "act": "A25"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "review",
+   "screen_name": "ふりかえり",
+   "mock_path": "06_mockup/v1/v1-review.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/review",
+     "act": "A26"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/review/readings",
+     "act": "A26"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/review/shares",
+     "act": "A26"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "hypotheses",
+   "screen_name": "仮説と施策",
+   "mock_path": "06_mockup/v1/v1-hypotheses.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/hypotheses",
+     "act": "A27"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/hypotheses",
+     "act": "A27"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/hypotheses/:id",
+     "act": "A27"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/hypotheses/:id/status",
+     "act": "A27"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/hypotheses/:id/results",
+     "act": "A27"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/hypotheses/:id/measures",
+     "act": "A27"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/measures/:id",
+     "act": "A27"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/measures/:id/tickets",
+     "act": "A27"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/hypothesis-ideas",
+     "act": "A27"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
     "import",
     "inquiry",
     "ledger-def",

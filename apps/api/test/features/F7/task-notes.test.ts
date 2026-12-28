@@ -54,10 +54,13 @@ const jobs = (p: P) =>
   );
 const marks = (id: string) =>
   h.rows<Row>("select next_move, goal_state, goal_id from app.ticket_task_marks where ticket_id = $1", [id]);
-/** 目標を 1 つ、DB に直に入れる（題は版の写しの title） */
-async function goal(tenantId: string, scope: string, title: string): Promise<string> {
+/** 目標を 1 つ、DB に直に入れる（題は版の写しの title）。owner を渡すとその人の目標・渡さなければグループの目標 */
+async function goal(tenantId: string, scope: string, title: string, owner?: P): Promise<string> {
   const id = (
-    await h.one<{ id: string }>("insert into goals (tenant_id, scope_id) values ($1, $2) returning id", [tenantId, scope])
+    await h.one<{ id: string }>(
+      "insert into goals (tenant_id, scope_id, owner_kind, owner_member_id) values ($1, $2, $3, $4) returning id",
+      [tenantId, scope, owner ? "member" : "scope", owner?.id ?? null],
+    )
   ).id;
   await h.f.admin.query(
     "insert into goal_versions (tenant_id, goal_id, version, snapshot) values ($1, $2, 1, $3::jsonb)",
@@ -73,7 +76,10 @@ describe("K-2017 タスクの画面のために足した口（getMyTaskNotes・r
     const single = await ticket(w, w.member, { title: "1 件", due: jst(0) });
     const kid1 = await ticket(w, w.member, { title: "子 1", due: jst(0), est: 10 });
     const kid2 = await ticket(w, w.member, { title: "子 2", due: jst(0), est: 5 });
-    await h.f.admin.query("update tickets set parent_ticket_id = $1 where id = any($2::uuid[])", [parent, [kid1, kid2]]);
+    await h.f.admin.query("update tickets set parent_ticket_id = $1 where id = any($2::uuid[])", [
+      parent,
+      [kid1, kid2],
+    ]);
     await complete(kid2);
     await data(await mark(w.member, parent, { next_move: "山田様に電話する" }));
     const d = await dataOf(await commit(w.member, { date: jst(0), ticket_ids: [parent, single] }));
@@ -83,7 +89,17 @@ describe("K-2017 タスクの画面のために足した口（getMyTaskNotes・r
     expect(kids.map((k) => k["id"]).sort()).toEqual([kid1, kid2].sort());
     expect(kids.find((k) => k["id"] === kid2)!["done"]).toBe(true);
     expect(Object.keys(kids[0]!).sort()).toEqual(
-      ["actual_minutes", "delegated_to_clone", "done", "due_on", "estimate_minutes", "id", "number", "stage", "title"].sort(),
+      [
+        "actual_minutes",
+        "delegated_to_clone",
+        "done",
+        "due_on",
+        "estimate_minutes",
+        "id",
+        "number",
+        "stage",
+        "title",
+      ].sort(),
     );
     expect(p1!["next_move"]).toBeNull();
     expect(p1!["children"]).toEqual([]);
@@ -167,7 +183,9 @@ describe("K-2017 タスクの画面のために足した口（getMyTaskNotes・r
       state: "pending",
       bridge_job_id: second["job_id"],
     });
-    await h.f.admin.query("update bridge_jobs set state_id = 'stopped', finished_at = now() where id = $1", [second["job_id"]]);
+    await h.f.admin.query("update bridge_jobs set state_id = 'stopped', finished_at = now() where id = $1", [
+      second["job_id"],
+    ]);
     expect(((await data(await notes(w.member)))["letter"] as Row)["state"]).toBe("failed");
     // 失敗の後は押し直せる
     await data(await ask(w.member, { date: jst(0), kind: "letter" }), 201);
@@ -204,7 +222,11 @@ describe("K-2017 タスクの画面のために足した口（getMyTaskNotes・r
     });
     const e = await dataOf(await read(w.member));
     expect(e.items.map((x) => x["proposal"])).toEqual(["tomorrow", "handover", null]);
-    const letter = { lead: "まず見積もりを今日中に。", text: "おはようございます。", asides: { pool: "引き継げる仕事が 1 件あります。" } };
+    const letter = {
+      lead: "まず見積もりを今日中に。",
+      text: "おはようございます。",
+      asides: { pool: "引き継げる仕事が 1 件あります。" },
+    };
     await note(w, w.member, "letter", letter);
     expect(((await data(await notes(w.member)))["letter"] as Row)["body"]).toEqual(letter);
     // ほかの人には出ない
@@ -214,9 +236,14 @@ describe("K-2017 タスクの画面のために足した口（getMyTaskNotes・r
   it("K2017-API-036 チケットに印を付ける：次の一手・目標（goal と id／own／none）を書けて、読み直しても同じ。次の一手は null で消せる。証跡 ticket.task_mark が書いた回数ぶん。形の誤りは 422・見えないチケットは 404・書けない人は 403・使えない目標は 409 E-TASK-040 で、どれも印は変わらない", async () => {
     const w = await world();
     const a = await ticket(w, w.member, { title: "A" });
-    const g = await goal(w.tenantId, w.eg, "あなたの受注 7件");
+    const g = await goal(w.tenantId, w.eg, "あなたの受注 7件", w.member);
     const d1 = await data(await mark(w.member, a, { next_move: "先方の工数表を読む", goal_state: "goal", goal_id: g }));
-    expect(d1).toEqual({ ticket_id: a, next_move: "先方の工数表を読む", goal_state: "goal", goal: { id: g, title: "あなたの受注 7件" } });
+    expect(d1).toEqual({
+      ticket_id: a,
+      next_move: "先方の工数表を読む",
+      goal_state: "goal",
+      goal: { id: g, title: "あなたの受注 7件" },
+    });
     expect(await marks(a)).toEqual([{ next_move: "先方の工数表を読む", goal_state: "goal", goal_id: g }]);
     const d2 = await data(await mark(w.member, a, { goal_state: "own" }));
     expect(d2).toEqual({ ticket_id: a, next_move: "先方の工数表を読む", goal_state: "own", goal: null });
@@ -238,6 +265,9 @@ describe("K-2017 タスクの画面のために足した口（getMyTaskNotes・r
     }
     const foreign = await goal(w.other.tenantId, w.other.eg, "別の会社の目標");
     await refusal(await mark(w.member, a, { goal_state: "goal", goal_id: foreign }), 409, "E-TASK-040");
+    // 会社の根の目標は、初めは担当者に見えない（K-2053）。見えない目標は選べず、在るかも答えない（別の会社の目標と同じ答え）
+    const hidden = await goal(w.tenantId, w.eg, "会社の根の目標");
+    await refusal(await mark(w.member, a, { goal_state: "goal", goal_id: hidden }), 409, "E-TASK-040");
     await h.f.admin.query("update goals set ended_at = now() where id = $1", [g]);
     await refusal(await mark(w.member, a, { goal_state: "goal", goal_id: g }), 409, "E-TASK-040");
     const viewer = await h.make({ tenantId: w.tenantId, eg: w.eg }, "viewer2", "閲覧のみの人", { role: "viewer" });
@@ -265,7 +295,20 @@ describe("K-2017 タスクの画面のために足した口（getMyTaskNotes・r
     const br = b["rows"] as Row[];
     expect(br.map((r) => r["id"])).toEqual([held]);
     expect(Object.keys(br[0]!).sort()).toEqual(
-      ["due_on", "estimate_minutes", "goal", "id", "next_move", "number", "overdue", "owner", "reason", "since", "stage", "title"].sort(),
+      [
+        "due_on",
+        "estimate_minutes",
+        "goal",
+        "id",
+        "next_move",
+        "number",
+        "overdue",
+        "owner",
+        "reason",
+        "since",
+        "stage",
+        "title",
+      ].sort(),
     );
     expect(br[0]!["reason"]).toEqual({ kind: "hold", text: "先方の担当者が異動" });
     expect(br[0]!["owner"]).toMatchObject({ member_id: w.member.id, ai: false });
@@ -300,7 +343,14 @@ describe("K-2017 タスクの画面のために足した口（getMyTaskNotes・r
     const body = (await data(await notes(w.member)))["digest"] as Row;
     expect(((body["body"] as Row)["items"] as Row[]).length).toBe(5);
     const e = await data(await digestItem(w.member, learned, { title: "京蟻の窓口は経理の鈴木様", note: "直した" }));
-    expect(e).toEqual({ id: learned, group: "learned", title: "京蟻の窓口は経理の鈴木様", note: "直した", state: "kept", raise_group_id: null });
+    expect(e).toEqual({
+      id: learned,
+      group: "learned",
+      title: "京蟻の窓口は経理の鈴木様",
+      note: "直した",
+      state: "kept",
+      raise_group_id: null,
+    });
     expect((await data(await digestItem(w.member, learned, { state: "removed" })))["state"]).toBe("removed");
     expect((await data(await digestItem(w.member, merged, { state: "removed" })))["state"]).toBe("removed");
     const sent = await data(await digestItem(w.member, raise, { raise_group_id: w.eg, state: "sent" }));
@@ -312,7 +362,15 @@ describe("K-2017 タスクの画面のために足した口（getMyTaskNotes・r
     await refusal(await digestItem(w.member, merged, { state: "sent" }), 409, "E-TASK-030");
     await refusal(await digestItem(w.admin, learned, { state: "kept" }), 404, "NOT_FOUND");
     await refusal(await digestItem(w.member, randomUUID(), { state: "kept" }), 404, "NOT_FOUND");
-    for (const bad of [{}, { state: "done" }, { title: "" }, { title: "x".repeat(121) }, { note: "x".repeat(301) }, { raise_group_id: "x" }, { state: "kept", extra: 1 }]) {
+    for (const bad of [
+      {},
+      { state: "done" },
+      { title: "" },
+      { title: "x".repeat(121) },
+      { note: "x".repeat(301) },
+      { raise_group_id: "x" },
+      { state: "kept", extra: 1 },
+    ]) {
       const r = await digestItem(w.member, merged, bad);
       expect(r.status, JSON.stringify(bad)).toBe(422);
     }
@@ -325,10 +383,18 @@ describe("K-2017 タスクの画面のために足した口（getMyTaskNotes・r
     const viewer = await h.make({ tenantId: w.tenantId, eg: w.eg }, "viewer3", "閲覧のみの人", { role: "viewer" });
     const calls = (p: P, headers?: Record<string, string>) => [
       () => h.call(p, "GET", "/me/task-day/notes", headers ? { headers } : {}),
-      () => h.call(p, "POST", "/me/task-day/notes", { body: { date: jst(0), kind: "letter" }, ...(headers ? { headers } : {}) }),
+      () =>
+        h.call(p, "POST", "/me/task-day/notes", {
+          body: { date: jst(0), kind: "letter" },
+          ...(headers ? { headers } : {}),
+        }),
       () => h.call(p, "PUT", `/tickets/${a}/task-mark`, { body: { next_move: "x" }, ...(headers ? { headers } : {}) }),
       () => h.call(p, "GET", "/me/task-queue?view=pool", headers ? { headers } : {}),
-      () => h.call(p, "PATCH", `/me/talk-digest-items/${randomUUID()}`, { body: { state: "kept" }, ...(headers ? { headers } : {}) }),
+      () =>
+        h.call(p, "PATCH", `/me/talk-digest-items/${randomUUID()}`, {
+          body: { state: "kept" },
+          ...(headers ? { headers } : {}),
+        }),
     ];
     for (const c of calls(viewer)) expect((await c()).status).toBe(403);
     for (const c of calls(w.member, { authorization: "" })) expect((await c()).status).toBe(401);

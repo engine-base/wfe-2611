@@ -9,8 +9,20 @@
 //     選ぶ・開け閉めの動きは部品の中に持つ（最初の形は selectedId・closedIds で受ける。口を呼ばない）。
 //   行の形（id・parentId の木）はチケットの一覧の木と同じ考え（親の下に子・つまみで開け閉め）。共通の一覧の部品が出来たら、行の中身だけを渡す形に替えられる。
 import { useMemo, useState, type ReactNode } from "react";
-import { Bot, ChevronRight, Ellipsis, Plus } from "lucide-react";
-import { Avatar, Badge, Checkbox, Menu, MenuItem, MenuPopup, MenuTrigger, Row, type BadgeTone } from "@/components/k";
+import { Bot, ChevronRight, Circle, CircleCheck, Ellipsis, Plus } from "lucide-react";
+import {
+  Avatar,
+  Badge,
+  Checkbox,
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuTrigger,
+  Row,
+  type BadgeTone,
+  type ColorKey,
+} from "@/components/k";
+import { AppLink } from "@/components/k/app-link";
 import { Detail, DetailSection, Facts, type TagData } from "@/features/V2/detail";
 import { Meter, Note, ToneBadge } from "@/features/V2/parts";
 import "./tree.css";
@@ -37,8 +49,8 @@ export interface TreeNode {
   owner: NodeOwner;
   /** 見ている本人の分 */
   mine?: boolean;
-  /** 状態の札（順調・遅れ・達成・未達・候補・試している・効いた など） */
-  status?: { label: string; tone: BadgeTone };
+  /** 状態の札（順調・遅れ・達成・未達・候補・試している・効いた など）。color_key はタイムラインの棒の色の鍵（colorOf に渡す。無ければ灰） */
+  status?: { label: string; tone: BadgeTone; color_key?: ColorKey };
   /** 期限・時期の札（「9/30」「今月」「今日」） */
   due?: string;
   /** 目標値と実績（数を持つ行だけ） */
@@ -51,6 +63,8 @@ export interface TreeNode {
   count?: string;
   /** まだ配っていない目標値（親 − 子の合計）。あれば赤い札 */
   unallocated?: string;
+  /** 見ている人が直せない行（「＋」と「…」を出さない） */
+  fixed?: boolean;
 }
 
 export interface NodeTodo {
@@ -58,6 +72,8 @@ export interface NodeTodo {
   title: string;
   done: boolean;
   note?: string;
+  /** そのタスクの頁。渡した時は、済んだかの印と頁へのリンクにする（済ませるのはタスクの頁） */
+  href?: string;
 }
 
 export interface NodeAct {
@@ -65,6 +81,9 @@ export interface NodeAct {
   /** 行き先（本物の道）。無ければその場の操作のボタン */
   href?: string;
   variant?: "primary" | "outlined" | "ghost";
+  /** 押した時の動き（href が無い時） */
+  onPress?: () => void;
+  busy?: boolean;
 }
 
 /** 右の面に出す 1 行の中身 */
@@ -86,7 +105,7 @@ export interface TreeSplitProps {
   label: string;
   nodes: readonly TreeNode[];
   details: Readonly<Record<string, NodeDetail>>;
-  /** 最初に選ばれている行 */
+  /** 最初に選ばれている行（値が替わったら、その行を選び直す） */
   selectedId: string;
   /** 最初に閉じている親 */
   closedIds?: readonly string[];
@@ -98,10 +117,17 @@ export interface TreeSplitProps {
   numbersLabel?: string;
   /** 右の面に画面ごとの中身を足す（値の並びの下） */
   extra?: (node: TreeNode) => ReactNode;
-  /** 行の「…」の中身（無ければ「…」を出さない） */
-  rowMenu?: readonly string[];
+  /** 行の「…」の中身（無ければ「…」を出さない）。行ごとに変える時は関数で渡す */
+  rowMenu?: readonly string[] | ((node: TreeNode) => readonly string[]);
+  /** 「…」の中を押した時 */
+  onMenu?: (node: TreeNode, item: string) => void;
   /** 行の「＋」の名前（「下に足す」）。無ければ出さない */
   addLabel?: string;
+  onAdd?: (node: TreeNode) => void;
+  /** 選んだ行が替わった時（道や口に使う） */
+  onSelect?: (id: string) => void;
+  /** 絞り込みで行が 1 つも残らない時の 1 行 */
+  none?: string;
 }
 
 function OwnerMark({ owner }: { owner: NodeOwner }) {
@@ -136,8 +162,10 @@ interface RowCtx {
   closed: ReadonlySet<string>;
   selected: string;
   dimOthers: boolean;
-  rowMenu: readonly string[];
+  rowMenu: (node: TreeNode) => readonly string[];
   addLabel: string | undefined;
+  onMenu: TreeSplitProps["onMenu"];
+  onAdd: TreeSplitProps["onAdd"];
   onFold: (id: string) => void;
   onPick: (id: string) => void;
 }
@@ -150,6 +178,7 @@ function Branch({ parent, ctx }: { parent: string | null; ctx: RowCtx }) {
       {rows.map((n) => {
         const hasKids = (ctx.kids.get(n.id) ?? []).length > 0;
         const open = hasKids && !ctx.closed.has(n.id);
+        const items = n.fixed ? [] : ctx.rowMenu(n);
         return (
           <li key={n.id} className="k-v2tree-li">
             <div
@@ -191,24 +220,27 @@ function Branch({ parent, ctx }: { parent: string | null; ctx: RowCtx }) {
                 <Numbers n={n} />
               </button>
               <span className="k-v2tree-ops">
-                {ctx.addLabel ? (
+                {ctx.addLabel && !n.fixed ? (
                   <button
                     type="button"
                     className="k-v2tree-op"
                     aria-label={`${n.title} の${ctx.addLabel}`}
                     title={ctx.addLabel}
+                    onClick={() => ctx.onAdd?.(n)}
                   >
                     <Plus aria-hidden="true" size={16} />
                   </button>
                 ) : null}
-                {ctx.rowMenu.length > 0 ? (
+                {items.length > 0 ? (
                   <Menu>
                     <MenuTrigger className="k-v2tree-op" label={`${n.title} のほかの操作`}>
                       <Ellipsis aria-hidden="true" size={16} />
                     </MenuTrigger>
                     <MenuPopup>
-                      {ctx.rowMenu.map((m) => (
-                        <MenuItem key={m}>{m}</MenuItem>
+                      {items.map((m) => (
+                        <MenuItem key={m} onSelect={() => ctx.onMenu?.(n, m)}>
+                          {m}
+                        </MenuItem>
                       ))}
                     </MenuPopup>
                   </Menu>
@@ -242,16 +274,44 @@ function PaneActs({ acts }: { acts: readonly NodeAct[] }) {
     <Row>
       {acts.map((a) =>
         a.href ? (
-          <a key={a.label} className="k-btn" data-variant={a.variant ?? "outlined"} data-size="md" href={a.href}>
+          <AppLink key={a.label} button={{ variant: a.variant ?? "outlined" }} href={a.href}>
             {a.label}
-          </a>
+          </AppLink>
         ) : (
-          <button key={a.label} type="button" className="k-btn" data-variant={a.variant ?? "outlined"} data-size="md">
+          <button
+            key={a.label}
+            type="button"
+            className="k-btn"
+            data-variant={a.variant ?? "outlined"}
+            data-size="md"
+            disabled={a.busy}
+            onClick={a.onPress}
+          >
             {a.label}
           </button>
         ),
       )}
     </Row>
+  );
+}
+
+/** やることの 1 行：頁を持つ物は印とリンク・持たない物はその場のチェック */
+function TodoLine({ t }: { t: NodeTodo }) {
+  if (!t.href)
+    return (
+      <Checkbox defaultChecked={t.done} {...(t.note ? { description: t.note } : {})}>
+        {t.title}
+      </Checkbox>
+    );
+  const Mark = t.done ? CircleCheck : Circle;
+  return (
+    <span className="k-v2tree-todo">
+      <Mark role="img" aria-label={t.done ? "済み" : "まだ"} size={16} />
+      <span>
+        <AppLink href={t.href}>{t.title}</AppLink>
+        {t.note ? <Note>{t.note}</Note> : null}
+      </span>
+    </span>
   );
 }
 
@@ -316,9 +376,7 @@ export function TreePane({
             <ul className="k-v2tree-todos">
               {d.todos.map((t) => (
                 <li key={t.id} data-done={t.done ? "true" : undefined}>
-                  <Checkbox defaultChecked={t.done} {...(t.note ? { description: t.note } : {})}>
-                    {t.title}
-                  </Checkbox>
+                  <TodoLine t={t} />
                 </li>
               ))}
             </ul>
@@ -339,12 +397,23 @@ export function TreePane({
 export function TreeSplit(p: TreeSplitProps) {
   const [selected, setSelected] = useState(p.selectedId);
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(p.closedIds ?? []));
+  // 外から選ぶ行が替わったら（足した目標を選ぶ など）それに合わせる
+  const [want, setWant] = useState(p.selectedId);
+  if (want !== p.selectedId) {
+    setWant(p.selectedId);
+    setSelected(p.selectedId);
+  }
   const kids = useMemo(() => {
     const m = new Map<string | null, TreeNode[]>();
     for (const n of p.nodes) m.set(n.parentId, [...(m.get(n.parentId) ?? []), n]);
     return m;
   }, [p.nodes]);
   const node = p.nodes.find((n) => n.id === selected) ?? p.nodes[0];
+  const pick = (id: string) => {
+    setSelected(id);
+    p.onSelect?.(id);
+  };
+  const { rowMenu } = p;
   const onFold = (id: string) =>
     setClosed((prev) => {
       const next = new Set(prev);
@@ -354,7 +423,7 @@ export function TreeSplit(p: TreeSplitProps) {
     });
   /** パンくずから親を選ぶ：閉じていた親は開ける */
   const onPick = (id: string) => {
-    setSelected(id);
+    pick(id);
     const open = trailOf(p.nodes, id).map((t) => t.id);
     if (open.some((o) => closed.has(o))) setClosed((prev) => new Set([...prev].filter((c) => !open.includes(c))));
   };
@@ -363,10 +432,12 @@ export function TreeSplit(p: TreeSplitProps) {
     closed,
     selected: node?.id ?? "",
     dimOthers: p.dimOthers ?? false,
-    rowMenu: p.rowMenu ?? [],
+    rowMenu: typeof rowMenu === "function" ? rowMenu : () => rowMenu ?? [],
     addLabel: p.addLabel,
+    onMenu: p.onMenu,
+    onAdd: p.onAdd,
     onFold,
-    onPick: setSelected,
+    onPick: pick,
   };
   return (
     <div className="k-v2tree-split">
@@ -378,6 +449,7 @@ export function TreeSplit(p: TreeSplitProps) {
         </div>
         <div className="k-v2tree" role="group" aria-label={p.label}>
           <Branch parent={null} ctx={ctx} />
+          {p.nodes.length === 0 && p.none ? <Note>{p.none}</Note> : null}
         </div>
       </div>
       {node ? (

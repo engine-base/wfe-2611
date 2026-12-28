@@ -293,6 +293,7 @@ const MORE: GoalsMore = {
   },
   spent: {
     title: "投資（コスト）と成果（リターン）：営業 › 受注 10 件 · 今期",
+    linkable: true,
     stats: [
       {
         label: "投資（実コスト）",

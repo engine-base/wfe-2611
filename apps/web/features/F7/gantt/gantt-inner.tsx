@@ -217,8 +217,11 @@ export default function GanttInner({
   const [lens, setLens] = useState<GanttLens | null>(null);
   useLayoutEffect(() => setLens(readLens(scale)), [scale]);
   const columns = useMemo(() => columnsOf(lens?.ownerWidth, lens?.stageWidth), [lens]);
-  // 絞り込みの外の親（動かせない行の svar の id）。intercept は最初の 1 回だけ置くので、今の行は ref で読む
-  const fixedIds = useMemo(() => new Set(tasks.filter((t) => t["ctx"]).map((t) => Number(t.id))), [tasks]);
+  // 絞り込みの外の親と、まとめ方の見出し（動かせない行の svar の id）。intercept は最初の 1 回だけ置くので、今の行は ref で読む
+  const fixedIds = useMemo(
+    () => new Set(tasks.filter((t) => t["ctx"] || t["locked"]).map((t) => Number(t.id))),
+    [tasks],
+  );
   const fixed = useRef<ReadonlySet<number>>(fixedIds);
   const apiRef = useRef<IApi | null>(null);
   // 最初の置き場は最初の描きの値（svar の init は子の effect なので、この部品の effect より先に走る）。後は effect で今の値に

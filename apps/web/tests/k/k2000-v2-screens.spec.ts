@@ -104,6 +104,14 @@ const ADDED: readonly string[] = [
   "ops-audit",
   // チケットの見え方の「カンバン」（K-2050・本体は /tickets?view=board）
   "ticket-board",
+  // 目標・目標の配分・目標を改訂する は K-2053 で本物の道ができた
+  "goals",
+  "goal-allocation",
+  "goal-edit",
+  // 自分の目標・ふりかえり・仮説と施策 は K-2054 で本物の道ができた
+  "my-progress",
+  "review",
+  "hypotheses",
   // 支払い方法を登録する /billing-setup は K-2043 で本物の道ができた（D-206）
   "billing-setup",
 ];
@@ -129,6 +137,14 @@ const ON_BUILT: readonly string[] = [
   "today",
   "company-model",
   "ticket-board",
+  // 目標・目標の配分・目標を改訂する は K-2053 で本物の道ができた
+  "goals",
+  "goal-allocation",
+  "goal-edit",
+  // 自分の目標・ふりかえり・仮説と施策 は K-2054 で本物の道ができた
+  "my-progress",
+  "review",
+  "hypotheses",
   "billing-setup",
 ];
 

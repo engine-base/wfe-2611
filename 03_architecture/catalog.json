@@ -5,14 +5,14 @@
   "D-128.129"
  ],
  "counts": {
-  "api": 466,
-  "api_built": 427,
+  "api": 497,
+  "api_built": 458,
   "api_only_later_phase": 23,
   "legacy_routes": 16,
-  "db": 207,
+  "db": 213,
   "ui": 30,
   "packages": 13,
-  "errors": 620,
+  "errors": 640,
   "stack": 85,
   "env": 58
  },
@@ -1096,6 +1096,23 @@
    ]
   },
   {
+   "op": "submitGoalAiResult",
+   "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/goal-result",
+   "what": "作成・実行（bridge）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳／目標を改訂する（値・期間・単位）── 下の目標と結んだチ",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "bridge_jobs"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
    "op": "submitKnowledgeUploadResult",
    "method": "POST",
    "path": "/api/v1/bridge/jobs/:id/knowledge-result",
@@ -1570,7 +1587,7 @@
    "op": "listConversations",
    "method": "GET",
    "path": "/api/v1/conversations",
-   "what": "取得（conversations）— 自分の AI との会話の一覧（新しい順・続きの鍵つき・探す・星は作らない）",
+   "what": "取得（conversations）— 自分の AI との会話の一覧（新しい順・続きの鍵つき・言葉と星で絞れる）",
    "flows": [],
    "only_later_phase": true,
    "tables": [
@@ -1852,6 +1869,295 @@
    ]
   },
   {
+   "op": "removeGoalActual",
+   "method": "DELETE",
+   "path": "/api/v1/goal-entries/:id",
+   "what": "削除（goal-entries）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "requestGoalNote",
+   "method": "POST",
+   "path": "/api/v1/goal-notes",
+   "what": "作成・実行（goal-notes）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳／目標を改訂する（値・期間・単位）── 下の目標と結んだチ",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "setGoalLayerRule",
+   "method": "PUT",
+   "path": "/api/v1/goal-rules",
+   "what": "置き換え（goal-rules）— 目標を誰にどれだけ降ろすかを決める・層ごとに見せる相手と",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "createGoalUnit",
+   "method": "POST",
+   "path": "/api/v1/goal-units",
+   "what": "作成・実行（goal-units）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳／目標を誰にどれだけ降ろすかを決める・層ごとに見せる相手と",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "units"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "listGoals",
+   "method": "GET",
+   "path": "/api/v1/goals",
+   "what": "取得（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳／目標にかけたものと出たものを並べて見る",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "createGoal",
+   "method": "POST",
+   "path": "/api/v1/goals",
+   "what": "作成・実行（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "updateGoal",
+   "method": "PATCH",
+   "path": "/api/v1/goals/:id",
+   "what": "更新（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "getGoalAllocation",
+   "method": "GET",
+   "path": "/api/v1/goals/:id/allocation",
+   "what": "取得（goals）— 目標を誰にどれだけ降ろすかを決める・層ごとに見せる相手と",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goal_allocations"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "allocateGoal",
+   "method": "PUT",
+   "path": "/api/v1/goals/:id/allocation",
+   "what": "置き換え（goals）— 目標を誰にどれだけ降ろすかを決める・層ごとに見せる相手と",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goal_allocations"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "answerGoalAllocation",
+   "method": "POST",
+   "path": "/api/v1/goals/:id/answer",
+   "what": "作成・実行（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goal_allocations"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "applyGoalCascade",
+   "method": "POST",
+   "path": "/api/v1/goals/:id/cascade",
+   "what": "作成・実行（goals）— 目標を改訂する（値・期間・単位）── 下の目標と結んだチ",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goal_allocations"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "endGoal",
+   "method": "POST",
+   "path": "/api/v1/goals/:id/end",
+   "what": "作成・実行（goals）— 目標を終える ── 結んだチケットの行き先（付け替える・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "recordGoalActual",
+   "method": "POST",
+   "path": "/api/v1/goals/:id/entries",
+   "what": "作成・実行（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "moveGoalLinks",
+   "method": "POST",
+   "path": "/api/v1/goals/:id/links",
+   "what": "作成・実行（goals）— 目標を終える ── 結んだチケットの行き先（付け替える・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tickets"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "getGoalRevision",
+   "method": "GET",
+   "path": "/api/v1/goals/:id/revision",
+   "what": "取得（goals）— 目標を改訂する（値・期間・単位）── 下の目標と結んだチ／目標を終える ── 結んだチケットの行き先（付け替える・",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goal_versions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "reviseGoal",
+   "method": "POST",
+   "path": "/api/v1/goals/:id/revisions",
+   "what": "作成・実行（goals）— 目標を改訂する（値・期間・単位）── 下の目標と結んだチ",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goal_versions"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
+   "op": "getGoalTrend",
+   "method": "GET",
+   "path": "/api/v1/goals/:id/trend",
+   "what": "取得（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2053"
+   ]
+  },
+  {
    "op": "listGuestGroups",
    "method": "GET",
    "path": "/api/v1/guest-groups",
@@ -1934,6 +2240,125 @@
    "status": "作った",
    "owner_tickets": [
     "K-401"
+   ]
+  },
+  {
+   "op": "listHypotheses",
+   "method": "GET",
+   "path": "/api/v1/hypotheses",
+   "what": "取得（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "hypotheses"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
+   ]
+  },
+  {
+   "op": "createHypothesis",
+   "method": "POST",
+   "path": "/api/v1/hypotheses",
+   "what": "作成・実行（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "hypotheses"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
+   ]
+  },
+  {
+   "op": "updateHypothesis",
+   "method": "PATCH",
+   "path": "/api/v1/hypotheses/:id",
+   "what": "更新（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "hypotheses"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
+   ]
+  },
+  {
+   "op": "createHypothesisMeasure",
+   "method": "POST",
+   "path": "/api/v1/hypotheses/:id/measures",
+   "what": "作成・実行（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "measures"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
+   ]
+  },
+  {
+   "op": "recordHypothesisResult",
+   "method": "POST",
+   "path": "/api/v1/hypotheses/:id/results",
+   "what": "作成・実行（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "hypotheses"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
+   ]
+  },
+  {
+   "op": "setHypothesisStatus",
+   "method": "POST",
+   "path": "/api/v1/hypotheses/:id/status",
+   "what": "作成・実行（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "hypotheses"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
+   ]
+  },
+  {
+   "op": "requestHypothesisIdeas",
+   "method": "POST",
+   "path": "/api/v1/hypothesis-ideas",
+   "what": "作成・実行（hypothesis-ideas）— 仮説を採る・落とす・施策にして、効いたかを残す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "hypotheses"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
    ]
   },
   {
@@ -3732,6 +4157,40 @@
    ]
   },
   {
+   "op": "updateHypothesisMeasure",
+   "method": "PATCH",
+   "path": "/api/v1/measures/:id",
+   "what": "更新（measures）— 仮説を採る・落とす・施策にして、効いたかを残す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "measures"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
+   ]
+  },
+  {
+   "op": "createMeasureTicket",
+   "method": "POST",
+   "path": "/api/v1/measures/:id/tickets",
+   "what": "作成・実行（measures）— 仮説を採る・落とす・施策にして、効いたかを残す",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "measures"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
+   ]
+  },
+  {
    "op": "listMembers",
    "method": "GET",
    "path": "/api/v1/members",
@@ -3882,6 +4341,23 @@
    "status": "契約だけ（501）",
    "owner_tickets": [
     "K-73"
+   ]
+  },
+  {
+   "op": "getMyProgress",
+   "method": "GET",
+   "path": "/api/v1/my-progress",
+   "what": "取得（my-progress）— 自分の目標の進みを見る",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
    ]
   },
   {
@@ -5823,6 +6299,57 @@
    "status": "作った",
    "owner_tickets": [
     "K-2019"
+   ]
+  },
+  {
+   "op": "getReview",
+   "method": "GET",
+   "path": "/api/v1/review",
+   "what": "取得（review）— ふりかえりを読む・見せる相手を決める",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
+   ]
+  },
+  {
+   "op": "requestReviewReading",
+   "method": "POST",
+   "path": "/api/v1/review/readings",
+   "what": "作成・実行（review）— ふりかえりを読む・見せる相手を決める",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
+   ]
+  },
+  {
+   "op": "setReviewShares",
+   "method": "PUT",
+   "path": "/api/v1/review/shares",
+   "what": "置き換え（review）— ふりかえりを読む・見せる相手を決める",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "goals"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2054"
    ]
   },
   {
@@ -8482,10 +9009,20 @@
    "boundary": false
   },
   {
+   "table": "goal_ai_notes",
+   "class": "internal",
+   "why": "自分のAI が書く目標の案（app スキーマ・アプリの役は直に触れない）。関数 app.goal_ai_enqueue・app.goal_ai_report が書き、app.goal_ai_notes_of を口が読む（K-2053・K-2054・D-209）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "goal_allocations",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
-   "writes": [],
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -8493,6 +9030,14 @@
    "table": "goal_contributions",
    "class": "frozen",
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "goal_entries",
+   "class": "internal",
+   "why": "目標の実績の記録（app スキーマ・アプリの役は直に触れない）。関数 app.goal_entry_add が書き、app.goal_actual が読む（K-2053・D-209）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -8506,10 +9051,20 @@
    "boundary": false
   },
   {
+   "table": "goal_layer_rules",
+   "class": "internal",
+   "why": "層ごとの、目標を見せる範囲と配り方（app スキーマ・アプリの役は直に触れない）。関数 app.goal_layer_rule_set が書き、app.goal_visible が読む（K-2053・D-209）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "goal_versions",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
-   "writes": [],
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -8517,7 +9072,9 @@
    "table": "goals",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
-   "writes": [],
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -8549,8 +9106,18 @@
   },
   {
    "table": "hypotheses",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "internal",
+   "why": "目標に付けた仮説（課題・見る数字・状態・学び）。書くのは app の関数（K-2054）だけ。口 listHypotheses ほかの答えとして出る（D-210）",
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "hypothesis_idea_goals",
+   "class": "internal",
+   "why": "仮説の案を頼んだ時に渡した目標（app スキーマ・アプリの役は直に触れない）。関数 app.hypothesis_ideas_request が書き、届いた案を置く引き金が読む（K-2054・D-210）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -8568,10 +9135,11 @@
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
    "writes": [
+    "F1",
     "F12"
    ],
    "reads": [],
-   "boundary": false
+   "boundary": true
   },
   {
    "table": "integrations",
@@ -8913,10 +9481,20 @@
    "boundary": false
   },
   {
-   "table": "measures",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "table": "measure_tickets",
+   "class": "internal",
+   "why": "施策とチケットの結び（app スキーマ・アプリの役は直に触れない）。関数 app.hyp_ticket_make が書き、口 listHypotheses の measures の tickets として出る（K-2054・D-210）",
    "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "measures",
+   "class": "internal",
+   "why": "仮説の施策（予算・使ったお金・期間・手順）。書くのは app の関数（K-2054）だけ。口 listHypotheses の measures として出る（D-210）",
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -9170,7 +9748,9 @@
    "table": "payment_methods",
    "class": "internal",
    "why": "会社の支払い方法（カードの参照・ブランド・下 4 桁・期限だけ）。DB の関数 app.payment_customer・payment_card_save・payment_card_remove が書き、app.payment_view が読む（K-2043）",
-   "writes": [],
+   "writes": [
+    "F12"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -9303,6 +9883,14 @@
    "boundary": false
   },
   {
+   "table": "review_settings",
+   "class": "internal",
+   "why": "ふりかえりの期間と見せる相手（全体の既定と会社の行・app スキーマ・アプリの役は直に触れない）。関数 app.review_shares_set が書き、口 getReview が読む（K-2054・D-210）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "revoke_reasons",
    "class": "frozen",
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
@@ -9320,8 +9908,8 @@
   },
   {
    "table": "rollup_kinds",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "internal",
+   "why": "目標のつなぎ方（足す・平均・変換・足さない）の一覧。関数 app.goal_rows ほかが読む（K-2053・D-209）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -9878,7 +10466,9 @@
    "table": "units",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
-   "writes": [],
+   "writes": [
+    "F7"
+   ],
    "reads": [],
    "boundary": false
   },
@@ -9892,8 +10482,8 @@
   },
   {
    "table": "validations",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "internal",
+   "why": "仮説の判定の記録（測った数・効き目・確度・母数）。書くのは関数 app.hypothesis_result だけ。口 listHypotheses の results と getReview の factors として出る（K-2054・D-210）",
    "writes": [],
    "reads": [],
    "boundary": false

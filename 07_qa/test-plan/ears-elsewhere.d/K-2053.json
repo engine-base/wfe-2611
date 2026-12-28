@@ -1,0 +1,655 @@
+{
+ "ops": {
+  "listGoals": {
+   "file": "apps/api/test/features/V2/goals-write.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_get_goals_ok": "K2053-API-005",
+    "test_get_goals_ok_2": "K2053-API-012",
+    "test_get_goals_rejected_401": "K2053-API-014",
+    "test_get_goals_rejected_403": "K2053-API-003",
+    "test_get_goals_session_unresolved": "K2053-API-013",
+    "test_get_goals_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_goals_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_goals_shape": "K2053-API-005"
+   },
+   "na": {
+    "test_get_goals_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_get_goals_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_get_goals_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "createGoal": {
+   "file": "apps/api/test/features/V2/goals-write.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_post_goals_ok": "K2053-API-002",
+    "test_post_goals_rejected_401": "K2053-API-014",
+    "test_post_goals_rejected_403": "K2053-API-003",
+    "test_post_goals_conflict": "K2053-API-004",
+    "test_post_goals_rejected_422": "K2053-API-004",
+    "test_post_goals_conflict_2": "K2053-API-004",
+    "test_post_goals_conflict_3": "K2053-API-004",
+    "test_post_goals_session_unresolved": "K2053-API-013",
+    "test_post_goals_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_goals_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_goals_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_goals_shape": "K2053-API-002"
+   },
+   "na": {
+    "test_post_goals_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_post_goals_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "updateGoal": {
+   "file": "apps/api/test/features/V2/goals-write.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_patch_goals_id_ok": "K2053-API-006",
+    "test_patch_goals_id_rejected_401": "K2053-API-014",
+    "test_patch_goals_id_rejected_403": "K2053-API-006",
+    "test_patch_goals_id_not_found": "K2053-API-005",
+    "test_patch_goals_id_rejected_422": "K2053-API-006",
+    "test_patch_goals_id_conflict": "K2053-API-015",
+    "test_patch_goals_id_conflict_2": "K2053-API-006",
+    "test_patch_goals_id_conflict_3": "K2053-API-006",
+    "test_patch_goals_id_conflict_4": "K2053-API-006",
+    "test_patch_goals_id_conflict_5": "K2053-API-006",
+    "test_patch_goals_id_conflict_6": "K2053-API-006",
+    "test_patch_goals_id_session_unresolved": "K2053-API-013",
+    "test_patch_goals_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_patch_goals_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_patch_goals_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_patch_goals_id_shape": "K2053-API-006"
+   },
+   "na": {
+    "test_patch_goals_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_patch_goals_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "getGoalTrend": {
+   "file": "apps/api/test/features/V2/goals-write.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_get_goals_id_trend_ok": "K2053-API-009",
+    "test_get_goals_id_trend_rejected_401": "K2053-API-014",
+    "test_get_goals_id_trend_not_found": "K2053-API-005",
+    "test_get_goals_id_trend_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2053.ts",
+     "mark": "K144-API-20531"
+    },
+    "test_get_goals_id_trend_session_unresolved": "K2053-API-013",
+    "test_get_goals_id_trend_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_goals_id_trend_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_goals_id_trend_shape": "K2053-API-009"
+   },
+   "na": {
+    "test_get_goals_id_trend_rejected_403": "見えない人には 404 で返す口（在るかを漏らさない・K2053-API-005）。メンバーでない人の 403 は入口の共通の作り",
+    "test_get_goals_id_trend_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_get_goals_id_trend_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "recordGoalActual": {
+   "file": "apps/api/test/features/V2/goals-write.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_post_goals_id_entries_ok": "K2053-API-007",
+    "test_post_goals_id_entries_rejected_401": "K2053-API-014",
+    "test_post_goals_id_entries_rejected_403": "K2053-API-008",
+    "test_post_goals_id_entries_not_found": "K2053-API-005",
+    "test_post_goals_id_entries_conflict": "K2053-API-015",
+    "test_post_goals_id_entries_rejected_422": "K2053-API-008",
+    "test_post_goals_id_entries_session_unresolved": "K2053-API-013",
+    "test_post_goals_id_entries_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_goals_id_entries_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_goals_id_entries_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_goals_id_entries_shape": "K2053-API-007"
+   },
+   "na": {
+    "test_post_goals_id_entries_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_post_goals_id_entries_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "removeGoalActual": {
+   "file": "apps/api/test/features/V2/goals-write.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_delete_goal_entries_id_ok": "K2053-API-007",
+    "test_delete_goal_entries_id_rejected_401": "K2053-API-014",
+    "test_delete_goal_entries_id_rejected_403": "K2053-API-008",
+    "test_delete_goal_entries_id_not_found": "K2053-API-007",
+    "test_delete_goal_entries_id_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2053.ts",
+     "mark": "K144-API-20533"
+    },
+    "test_delete_goal_entries_id_conflict": "K2053-API-015",
+    "test_delete_goal_entries_id_session_unresolved": "K2053-API-013",
+    "test_delete_goal_entries_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_delete_goal_entries_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_delete_goal_entries_id_shape": "K2053-API-007"
+   },
+   "na": {
+    "test_delete_goal_entries_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_delete_goal_entries_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "createGoalUnit": {
+   "file": "apps/api/test/features/V2/goals-write.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_post_goal_units_ok": "K2053-API-010",
+    "test_post_goal_units_ok_2": "K2053-API-010",
+    "test_post_goal_units_rejected_401": "K2053-API-014",
+    "test_post_goal_units_rejected_403": "K2053-API-010",
+    "test_post_goal_units_conflict": "K2053-API-010",
+    "test_post_goal_units_rejected_422": "K2053-API-010",
+    "test_post_goal_units_session_unresolved": "K2053-API-013",
+    "test_post_goal_units_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_goal_units_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_goal_units_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_goal_units_shape": "K2053-API-010"
+   },
+   "na": {
+    "test_post_goal_units_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_post_goal_units_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "answerGoalAllocation": {
+   "file": "apps/api/test/features/V2/goals-alloc.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_post_goals_id_answer_ok": "K2053-API-022",
+    "test_post_goals_id_answer_rejected_401": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-014"
+    },
+    "test_post_goals_id_answer_rejected_403": "K2053-API-022",
+    "test_post_goals_id_answer_not_found": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-005"
+    },
+    "test_post_goals_id_answer_conflict": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-015"
+    },
+    "test_post_goals_id_answer_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2053.ts",
+     "mark": "K144-API-20536"
+    },
+    "test_post_goals_id_answer_conflict_2": "K2053-API-022",
+    "test_post_goals_id_answer_session_unresolved": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-013"
+    },
+    "test_post_goals_id_answer_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_goals_id_answer_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_goals_id_answer_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_goals_id_answer_shape": "K2053-API-022"
+   },
+   "na": {
+    "test_post_goals_id_answer_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_post_goals_id_answer_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "requestGoalNote": {
+   "file": "apps/api/test/features/V2/goals-ai.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_post_goal_notes_ok": "K2053-API-041",
+    "test_post_goal_notes_ok_2": "K2053-API-044",
+    "test_post_goal_notes_ok_3": "K2053-API-044",
+    "test_post_goal_notes_rejected_401": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-014"
+    },
+    "test_post_goal_notes_rejected_403": "K2053-API-043",
+    "test_post_goal_notes_conflict": "K2053-API-041",
+    "test_post_goal_notes_rejected_422": "K2053-API-043",
+    "test_post_goal_notes_not_found": "K2053-API-043",
+    "test_post_goal_notes_conflict_2": "K2053-API-041",
+    "test_post_goal_notes_session_unresolved": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-013"
+    },
+    "test_post_goal_notes_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_goal_notes_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_goal_notes_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_goal_notes_shape": "K2053-API-041"
+   },
+   "na": {
+    "test_post_goal_notes_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_post_goal_notes_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "submitGoalAiResult": {
+   "file": "apps/api/test/features/V2/goals-ai.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_post_bridge_jobs_id_goal_result_ok": "K2053-API-044",
+    "test_post_bridge_jobs_id_goal_result_ok_2": "K2053-API-044",
+    "test_post_bridge_jobs_id_goal_result_ok_3": "K2053-API-044",
+    "test_post_bridge_jobs_id_goal_result_rejected_401": "K2053-API-046",
+    "test_post_bridge_jobs_id_goal_result_rejected_403": "K2053-API-046",
+    "test_post_bridge_jobs_id_goal_result_not_found": "K2053-API-046",
+    "test_post_bridge_jobs_id_goal_result_rejected_422": "K2053-API-044",
+    "test_post_bridge_jobs_id_goal_result_rejected_422_2": "K2053-API-045",
+    "test_post_bridge_jobs_id_goal_result_session_unresolved": "K2053-API-047",
+    "test_post_bridge_jobs_id_goal_result_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_bridge_jobs_id_goal_result_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_bridge_jobs_id_goal_result_shape": "K2053-API-044"
+   },
+   "na": {
+    "test_post_bridge_jobs_id_goal_result_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）"
+   }
+  },
+  "getGoalAllocation": {
+   "file": "apps/api/test/features/V2/goals-alloc.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_get_goals_id_allocation_ok": "K2053-API-020",
+    "test_get_goals_id_allocation_rejected_401": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-014"
+    },
+    "test_get_goals_id_allocation_not_found": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-005"
+    },
+    "test_get_goals_id_allocation_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2053.ts",
+     "mark": "K144-API-20534"
+    },
+    "test_get_goals_id_allocation_session_unresolved": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-013"
+    },
+    "test_get_goals_id_allocation_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_goals_id_allocation_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_goals_id_allocation_shape": "K2053-API-020"
+   },
+   "na": {
+    "test_get_goals_id_allocation_rejected_403": "見えない人には 404 で返す口（在るかを漏らさない・K2053-API-005）。メンバーでない人の 403 は入口の共通の作り",
+    "test_get_goals_id_allocation_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_get_goals_id_allocation_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "allocateGoal": {
+   "file": "apps/api/test/features/V2/goals-alloc.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_put_goals_id_allocation_ok": "K2053-API-021",
+    "test_put_goals_id_allocation_rejected_401": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-014"
+    },
+    "test_put_goals_id_allocation_rejected_403": "K2053-API-024",
+    "test_put_goals_id_allocation_not_found": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-005"
+    },
+    "test_put_goals_id_allocation_rejected_422": "K2053-API-024",
+    "test_put_goals_id_allocation_conflict": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-015"
+    },
+    "test_put_goals_id_allocation_conflict_2": "K2053-API-024",
+    "test_put_goals_id_allocation_conflict_3": "K2053-API-024",
+    "test_put_goals_id_allocation_session_unresolved": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-013"
+    },
+    "test_put_goals_id_allocation_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_goals_id_allocation_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_goals_id_allocation_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_goals_id_allocation_shape": "K2053-API-021"
+   },
+   "na": {
+    "test_put_goals_id_allocation_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_put_goals_id_allocation_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "setGoalLayerRule": {
+   "file": "apps/api/test/features/V2/goals-alloc.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_put_goal_rules_ok": "K2053-API-026",
+    "test_put_goal_rules_rejected_401": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-014"
+    },
+    "test_put_goal_rules_rejected_403": "K2053-API-026",
+    "test_put_goal_rules_rejected_422": "K2053-API-026",
+    "test_put_goal_rules_not_found": "K2053-API-026",
+    "test_put_goal_rules_conflict": "K2053-API-026",
+    "test_put_goal_rules_session_unresolved": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-013"
+    },
+    "test_put_goal_rules_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_goal_rules_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_goal_rules_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_goal_rules_shape": "K2053-API-026"
+   },
+   "na": {
+    "test_put_goal_rules_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_put_goal_rules_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "getGoalRevision": {
+   "file": "apps/api/test/features/V2/goals-revise.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_get_goals_id_revision_ok": "K2053-API-030",
+    "test_get_goals_id_revision_ok_2": "K2053-API-034",
+    "test_get_goals_id_revision_rejected_401": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-014"
+    },
+    "test_get_goals_id_revision_not_found": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-005"
+    },
+    "test_get_goals_id_revision_rejected_422": "K2053-API-032",
+    "test_get_goals_id_revision_session_unresolved": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-013"
+    },
+    "test_get_goals_id_revision_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_goals_id_revision_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_goals_id_revision_shape": "K2053-API-030"
+   },
+   "na": {
+    "test_get_goals_id_revision_rejected_403": "見えない人には 404 で返す口（在るかを漏らさない・K2053-API-005）。メンバーでない人の 403 は入口の共通の作り",
+    "test_get_goals_id_revision_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_get_goals_id_revision_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "reviseGoal": {
+   "file": "apps/api/test/features/V2/goals-revise.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_post_goals_id_revisions_ok": "K2053-API-030",
+    "test_post_goals_id_revisions_rejected_401": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-014"
+    },
+    "test_post_goals_id_revisions_rejected_403": "K2053-API-031",
+    "test_post_goals_id_revisions_not_found": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-005"
+    },
+    "test_post_goals_id_revisions_conflict": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-015"
+    },
+    "test_post_goals_id_revisions_rejected_422": "K2053-API-031",
+    "test_post_goals_id_revisions_conflict_2": "K2053-API-031",
+    "test_post_goals_id_revisions_conflict_3": "K2053-API-031",
+    "test_post_goals_id_revisions_conflict_4": "K2053-API-031",
+    "test_post_goals_id_revisions_conflict_5": "K2053-API-031",
+    "test_post_goals_id_revisions_session_unresolved": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-013"
+    },
+    "test_post_goals_id_revisions_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_goals_id_revisions_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_goals_id_revisions_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_goals_id_revisions_shape": "K2053-API-030"
+   },
+   "na": {
+    "test_post_goals_id_revisions_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_post_goals_id_revisions_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "applyGoalCascade": {
+   "file": "apps/api/test/features/V2/goals-revise.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_post_goals_id_cascade_ok": "K2053-API-033",
+    "test_post_goals_id_cascade_rejected_401": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-014"
+    },
+    "test_post_goals_id_cascade_rejected_403": "K2053-API-033",
+    "test_post_goals_id_cascade_not_found": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-005"
+    },
+    "test_post_goals_id_cascade_conflict": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-015"
+    },
+    "test_post_goals_id_cascade_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2053.ts",
+     "mark": "K144-API-20539"
+    },
+    "test_post_goals_id_cascade_conflict_2": "K2053-API-033",
+    "test_post_goals_id_cascade_session_unresolved": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-013"
+    },
+    "test_post_goals_id_cascade_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_goals_id_cascade_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_goals_id_cascade_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_goals_id_cascade_shape": "K2053-API-033"
+   },
+   "na": {
+    "test_post_goals_id_cascade_conflict_3": "配る先の一覧を同じ取引で読み直してから配るので、読んだ直後に別の人がその相手を外した時だけ起きる。並びでは作れない。断った時に 1 つも残さない作りは K2053-API-024 と同じ関数",
+    "test_post_goals_id_cascade_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_post_goals_id_cascade_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "endGoal": {
+   "file": "apps/api/test/features/V2/goals-revise.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_post_goals_id_end_ok": "K2053-API-034",
+    "test_post_goals_id_end_rejected_401": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-014"
+    },
+    "test_post_goals_id_end_rejected_403": "K2053-API-034",
+    "test_post_goals_id_end_not_found": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-005"
+    },
+    "test_post_goals_id_end_conflict": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-015"
+    },
+    "test_post_goals_id_end_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2053.ts",
+     "mark": "K144-API-20500"
+    },
+    "test_post_goals_id_end_conflict_2": "K2053-API-034",
+    "test_post_goals_id_end_conflict_3": "K2053-API-034",
+    "test_post_goals_id_end_session_unresolved": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-013"
+    },
+    "test_post_goals_id_end_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_goals_id_end_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_goals_id_end_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_goals_id_end_shape": "K2053-API-034"
+   },
+   "na": {
+    "test_post_goals_id_end_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_post_goals_id_end_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "moveGoalLinks": {
+   "file": "apps/api/test/features/V2/goals-revise.test.ts",
+   "reason": "答えは、見える目標・役・版・配り方・合意・PC のつながりで変わる。生成の試験の種では作れない（K-2053）",
+   "covers": {
+    "test_post_goals_id_links_ok": "K2053-API-035",
+    "test_post_goals_id_links_rejected_401": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-014"
+    },
+    "test_post_goals_id_links_rejected_403": "K2053-API-036",
+    "test_post_goals_id_links_not_found": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-005"
+    },
+    "test_post_goals_id_links_conflict": "K2053-API-036",
+    "test_post_goals_id_links_rejected_422": "K2053-API-036",
+    "test_post_goals_id_links_session_unresolved": {
+     "file": "apps/api/test/features/V2/goals-write.test.ts",
+     "mark": "K2053-API-013"
+    },
+    "test_post_goals_id_links_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_goals_id_links_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_goals_id_links_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_goals_id_links_shape": "K2053-API-035"
+   },
+   "na": {
+    "test_post_goals_id_links_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2019 と同じ扱い）",
+    "test_post_goals_id_links_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  }
+ }
+}

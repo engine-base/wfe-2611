@@ -22,7 +22,7 @@ export interface MemberAnswer {
   };
   groups: { id: string; name: string; code: string | null; primary: boolean; role: string | null }[];
   assigned: { tickets: number; overdue: number; stuck: number; handing: number; hidden: number };
-  clone: { pc: PcState; pc_days_away: number | null; device: string | null };
+  clone: { pc: PcState; pc_days_away: number | null; device: string | null; usage?: unknown };
   login: { passkeys: number; has_password: boolean; two_factor: boolean; last_login_at: string | null };
   recent_events: { id: string; action: string; at: string; by: string | null }[];
 }
@@ -199,6 +199,7 @@ export function readAnswer(raw: unknown): MemberAnswer | null {
       pc,
       pc_days_away: typeof cl["pc_days_away"] === "number" ? cl["pc_days_away"] : null,
       device: str(cl["device"]),
+      ...(isObj(cl["usage"]) ? { usage: cl["usage"] } : {}),
     },
     login: {
       passkeys: num(lg["passkeys"]),

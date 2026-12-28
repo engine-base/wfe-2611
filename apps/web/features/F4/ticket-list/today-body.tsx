@@ -8,14 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, ErrorState, Loading, NoAccess } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
-import {
-  CapacityDialog,
-  GoalDialog,
-  HandoverDialog,
-  LearnedDialog,
-  RaiseDialog,
-  type GoalChoice,
-} from "@/features/V2/today/dialogs";
+import { CapacityDialog, GoalDialog, HandoverDialog, LearnedDialog, RaiseDialog } from "@/features/V2/today/dialogs";
 import { aiNameOf, modeOf, findItem, partsOf, screenOf, sectionsOf } from "@/features/V2/today/today-data";
 import { DigestView, QueueView, TodayEmpty, TodaySetup } from "@/features/V2/today/today-more";
 import { digestOf, isQueueKey, queueLinks, queueOf } from "@/features/V2/today/today-queue";
@@ -24,7 +17,8 @@ import { isYmd } from "@/features/V2/today/today-text";
 import type { QueueKey, TodayDay } from "@/features/V2/today/today-types";
 import { TodayView } from "@/features/V2/today/views";
 import { useHandoverPeople, useToday, type TodayApi } from "./use-today";
-import { GOAL_OWN, GOAL_PREFIX, useDayActs, useDigestActs, useHandoverActs, useQueueActs } from "./use-today-acts";
+import { useGoalChoices } from "./use-goal-choices";
+import { useDayActs, useDigestActs, useHandoverActs, useQueueActs } from "./use-today-acts";
 
 const DIGEST_EMPTY = {
   none: "まだまとめていません。「今日やること」の［まとめる］から頼めます。",
@@ -152,16 +146,16 @@ function DayPart({ api, d, date, onOpen, openNumber, onCreate }: PartProps) {
   );
 }
 
-const OWN: GoalChoice = { value: GOAL_OWN, label: "自主目標にする", hint: "上と関係なく自分で決める" };
-/** 選べる目標：道しるべの行に在る目標と、自主目標 */
-function goalsOf(api: TodayApi): GoalChoice[] {
-  const found = new Map((api.queue?.q.rows ?? []).flatMap((r) => (r.goal ? [[r.goal.id, r.goal.title] as const] : [])));
-  return [...[...found].map(([id, label]) => ({ value: `${GOAL_PREFIX}${id}`, label })), OWN];
-}
+/** 道しるべの行に在る目標（目標の口の答えが来るまで選べる物） */
+const seenGoals = (api: TodayApi) => {
+  const found = new Map((api.queue?.q.rows ?? []).flatMap((r) => (r.goal ? [[r.goal.id, r.goal] as const] : [])));
+  return [...found.values()];
+};
 
 /** 詰まっている・引き継げる仕事・目標が決まっていないチケット */
 function QueuePart({ api, d, date, part, onOpen, openNumber }: PartProps & { part: QueueKey }) {
   const acts = useQueueActs(api);
+  const goals = useGoalChoices(acts.goalOf !== null, seenGoals(api));
   if (api.queue === undefined) return <Loading shape="table" />;
   if (api.queue === null) return <Failed code={PAGE_ERROR.loadFailed} onReload={api.reloadQueue} />;
   const { q, at } = api.queue;
@@ -180,7 +174,7 @@ function QueuePart({ api, d, date, part, onOpen, openNumber }: PartProps & { par
       {target ? (
         <GoalDialog
           target={`${target.number} ${target.title}`}
-          choices={goalsOf(api)}
+          choices={goals}
           busy={acts.busy}
           onGo={acts.onGoal}
           onClose={acts.closeGoal}

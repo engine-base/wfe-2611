@@ -93,7 +93,7 @@ export interface OpsExtraNav {
 }
 
 export interface OpsShellProps {
-  /** いま見ている画面（左のバーの印がこれで決まる）。null なら、どの項目にも印を付けない（afterMain に入れた行がいまの場所の時・K-2000） */
+  /** いま見ている画面（左のバーの印がこれで決まる）。null なら、どの項目にも印を付けない（extraNav に入れた行がいまの場所の時・K-2000） */
   screen: OpsScreen | null;
   /** いまの場所（「ワークスペース › 合同会社ミナト企画」）。最後の 1 つは押せない */
   crumbs: Crumb[];

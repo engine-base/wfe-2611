@@ -32,10 +32,6 @@
   color: var(--k-on-primary);
   font-weight: var(--k-fw-label-md);
 }
-/* 中を開いているまとまりの行（いまの画面の印は中の入口に付く） */
-.k-v2nav-item[data-open] {
-  font-weight: var(--k-fw-h3);
-}
 .k-v2nav-item[aria-disabled="true"] {
   opacity: var(--k-c-button-disabled-opacity);
   cursor: not-allowed;
@@ -52,52 +48,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* 中を持つまとまりの行：左に行き先（字を押すとまとまりの頭の画面へ）・右端に開く／閉じるの山形の印のボタン */
-.k-v2nav-group {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.k-v2nav-group > .k-v2nav-item {
-  flex: 1;
-  padding-right: 0;
-}
-.k-v2nav-toggle {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--k-s-lg);
-  height: var(--k-c-button-primary-height);
-  padding: 0;
-  border: 0;
-  border-radius: var(--k-r-md);
-  background: transparent;
-  color: var(--k-on-surface-variant);
-  cursor: pointer;
-}
-.k-v2nav-toggle:hover {
-  background: var(--k-surface-variant);
-  color: var(--k-on-surface);
-}
-.k-v2nav-sub {
-  display: grid;
-  min-width: 0;
-  margin: 0;
-  padding: 0 0 0 var(--k-s-lg);
-  list-style: none;
-}
-.k-v2nav-sub > li {
-  min-width: 0;
-}
-.k-v2nav-sub .k-v2nav-item {
-  min-height: var(--k-c-saved-nav-group-height);
-}
-
-/* 畳んだ幅：絵だけ（中の入口・開く／閉じるの印・見出し・名前は出さない。まとまりの絵を押すと、そのまとまりの先頭へ行く） */
+/* 畳んだ幅：絵だけ（名前は出さない） */
 @container (max-width: 120px) {
-  .k-v2nav-label,
-  .k-v2nav-sub,
-  .k-v2nav-toggle,
+  .k-v2nav-label {
+    display: none;
+  }
   .k-v2nav-item {
     justify-content: center;
     padding: 0;

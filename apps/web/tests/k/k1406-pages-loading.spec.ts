@@ -22,8 +22,8 @@ const ganttTools = (page: Page) => page.getByRole("group", { name: "ガントの
 const doneChips = (page: Page) => page.getByRole("group", { name: "やったことの絞り込み", exact: true });
 const card = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const doneRows = (page: Page) => main(page).locator("li.k-room-act:not(.k-room-more)");
-/** 読み込み中に押せない形（ネイティブの disabled）にし、答えで押せる形に替えるカレンダーのボタン（「週」は前から押せない形なので入れない） */
-const CAL_TOOLS = ["前の月", "次の月", "今日", "月"] as const;
+/** 読み込み中に押せない形（ネイティブの disabled）にし、答えで押せる形に替えるカレンダーのボタン（「週」は K-2056 で押せるようになったので入れた） */
+const CAL_TOOLS = ["前の月", "次の月", "今日", "月", "週"] as const;
 /** 同じく、カレンダーの選ぶ欄（KSelect の引き金 combobox の名前）。担当者は K-1447 で頭の道具から検索条件の帯に移ったので入れない（K-1447 が運んで替えた） */
 const CAL_PICKS = ["並べる日付"] as const;
 /** ガントのボタン（「表示設定」は K-1582 で外した。目盛りは別に全部見る） */
@@ -279,7 +279,7 @@ test.describe("K-1406 承認待ちと AI の部屋", () => {
 });
 
 test.describe("K-1406 カレンダー・ガント・概要", () => {
-  test("K1406-UI-008 カレンダーでチケットの口を待つ間（案 B・answer=d467f54b07d4）：道具の帯（月の字・前の月・次の月・今日・月か週か・並べる日付）は見えて、前の月・次の月・今日・月・並べる日付（KSelect の引き金）は押せない形（ネイティブの disabled）・道具に担当者の選びは無い（K-1447 で帯へ）。表 0・棒の箱 1。読み込み中に［次の月］を押しても、答えの後の表は今月のまま。答えで押せる形になり、［次の月］で月の字が替わる", async ({
+  test("K1406-UI-008 カレンダーでチケットの口を待つ間（案 B・answer=d467f54b07d4）：道具の帯（月の字・前の月・次の月・今日・月か週か・並べる日付）は見えて、前の月・次の月・今日・月・週・並べる日付（KSelect の引き金）は押せない形（ネイティブの disabled）・道具に担当者の選びは無い（K-1447 で帯へ）。表 0・棒の箱 1。読み込み中に［次の月］を押しても、答えの後の表は今月のまま。答えで押せる形になり、［次の月］で月の字が替わる", async ({
     page,
   }) => {
     await mockMine(page);

@@ -2,7 +2,7 @@
 // メンバーの 1 人の画面の本文（段 11・F10・K-1702 で作り直し＝T-67）。値は props で受け取って描くだけ（口は呼ばない）。
 //   並び：頭（だれか・止める・外す）→ 所属しているグループ（belong.tsx）→ 担当しているチケット（work.tsx）→ 分身とログイン → 最近の記録。
 //   人ごとの「できること」は作らない（権限は役割と所属で決まる・D-154.10）。
-//   「今月の実行・人ごとの枠」は後のフェーズなので、出すが押せない形（D-145.9）。2 段階認証を外すのは運営だけ（K-2045）
+//   使った量の「詳しく」は usage を渡すと押せる（本番は渡す・K-2057・D-213）。渡さない呼び方は下見の「今」の形。2 段階認証を外すのは運営だけ（K-2045）
 //   画面（K-819）が任意の props で渡す物：disabledActions（小窓の登録が無い操作は押せない形）・onAction・recordsDisabled・onRecords・belong。
 //   渡さない呼び方（下絵）は見た目だけ。自分を開いたときは自分の title が disabledActions の「まだ使えません」より勝つ
 import { ArrowLeft } from "lucide-react";
@@ -127,7 +127,7 @@ function Head({ d, c }: { d: MemberDetailData | null; c: ActCtx | null }) {
   );
 }
 
-/** 使った量の行（K-2040 の下見。渡さなければ押せない形のまま） */
+/** 使った量の行（K-2057。渡さなければ押せない形） */
 export interface MemberUsage {
   /** 行の下の 1 行（「5 時間の枠は いま 64%」） */
   line: string;
@@ -213,7 +213,7 @@ export interface MemberPageProps {
   recordsDisabled?: boolean;
   /** 「記録をすべて見る」を押したとき */
   onRecords?: () => void;
-  /** 使った量の「詳しく」を押せる形にする（K-2040 の下見） */
+  /** 使った量の「詳しく」を押せる形にする（K-2057） */
   usage?: MemberUsage;
 }
 

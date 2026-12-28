@@ -167,7 +167,7 @@ export interface Job {
   /** AI が使うブラウザ（D-119）：chrome＝本人の Chrome（Claude in Chrome）／off＝使わない。無ければ使わない（古い Kaname） */
   browser?: "chrome" | "dedicated" | "off" | null;
   /** 仕事の種類（D-117.1）：login_check＝預けたログイン情報で 1 回だけ入ってみる（AI は起こさない）。
-   *  client_request_draft＝届いた依頼の分身の案を道具なしで 1 回作る（K-929）。ledger_ai＝台帳の下書き・案を道具なしで 1 回作る（K-2019）。
+   *  client_request_draft＝届いた依頼の分身の案を道具なしで 1 回作る（K-929）。ledger_ai＝台帳の下書き・案を道具なしで 1 回作る（K-2019）。goal_ai＝目標の案を道具なしで 1 回作る（K-2053）。
    *  task_letter・task_candidates・task_evening・task_digest＝タスクの申し送り・候補・夕方の案・会話のまとめを道具なしで 1 回作る（K-2017）。無ければ会話 */
   kind?:
     | "chat"
@@ -175,6 +175,7 @@ export interface Job {
     | "ticket"
     | "client_request_draft"
     | "ledger_ai"
+    | "goal_ai"
     | "knowledge_file"
     | "task_letter"
     | "task_candidates"
@@ -365,12 +366,13 @@ export function buildArgs(
   if (chrome) args.push("--chrome");
   // Kaname の道具（D-110）と Bridge 専用のブラウザ（D-119）を 1 本の設定で渡す。
   // --mcp-config は可変長なので、すぐ後ろに別の引数（--append-system-prompt 等）が来る位置に置く
-  // 届いた依頼の案（client_request_draft・K-929）・台帳の仕事（ledger_ai・K-2019）・タスクの案（task_…・K-2017）は道具なしで作る仕事なので、Kaname の道具のサーバーも渡さない
+  // 届いた依頼の案（client_request_draft・K-929）・台帳の仕事（ledger_ai・K-2019）・目標の仕事（goal_ai・K-2053）・タスクの案（task_…・K-2017）は道具なしで作る仕事なので、Kaname の道具のサーバーも渡さない
   const kaname =
     none ||
     job.kind === "knowledge_file" ||
     job.kind === "client_request_draft" ||
     job.kind === "ledger_ai" ||
+    job.kind === "goal_ai" ||
     isTaskNote(job.kind)
       ? null
       : kanameServer(tools, job.tool_token, job.kind ?? "chat", job.talk_kind, job.phase);

@@ -46,12 +46,21 @@ vi.mock("@/features/F4/ticket-list/filter-band", async () => {
   return { FilterBand: () => h("b", null, "帯"), useUrlExtra: () => [{}, () => undefined] };
 });
 vi.mock("@/features/F7/overview/view-empty", () => ({ ViewEmpty: () => null }));
+// 見え方の選び（URL の欄・K-2056）は既定のまま。週の続きの行は使わない
+vi.mock("@/features/F7/overview/use-url-pick", () => ({
+  useUrlPick: (_keys: readonly string[], parse: (raw: Record<string, string>) => unknown) => [
+    parse({}),
+    () => undefined,
+  ],
+}));
+vi.mock("@/features/F7/calendar/more-row", () => ({ MoreRow: () => null }));
 vi.mock("@/features/F7/calendar/use-calendar-data", () => ({
   useCalendarData: (a: { scopeId: string | null }) => {
     st.views.push(a);
     const none = () => undefined;
     return {
-      month: { state: "ok", rows: [] },
+      month: { state: "ok", rows: [], counts: {}, basis: "due" },
+      weekMore: null,
       none: { state: "ok", rows: [{ id: "n1", number: "EG-1", title: "期限なし", due_on: null }], more: false },
       reloadMonth: none,
       reloadNone: none,
@@ -88,6 +97,8 @@ vi.mock("@/features/F7/gantt/use-gantt-data", () => ({
       ],
       totals: { total: 1, contextTotal: 0 },
       period: { from: "2026-11-02", to: "2026-11-05" },
+      grouped: null,
+      regrouping: false,
       more: { has: false, loading: false, waiting: false, error: null },
       loadMore: () => undefined,
       none: { state: "ok", rows: [], more: false },

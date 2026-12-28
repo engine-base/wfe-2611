@@ -110,12 +110,12 @@ test("USH-00-029 まだ作っていない画面の URL を直接開くと、名�
   const u = await signupViaApi();
   await setupDone(u);
   await loginAs(page, u.token);
-  const res = await page.goto("/goals"); // 設計にある（目標）・まだ作っていない（前の例の /today は D-202.1 で /tickets?view=today へ送る道になった）
+  const res = await page.goto("/import"); // 設計にある（取り込み）・作らないと決めた（前の例の /goals は K-2053 で作った）
   expect(res?.status()).toBe(404);
-  await expect(page.locator('[data-state="not-built"] h1')).toContainText("「目標」はまだありません");
+  await expect(page.locator('[data-state="not-built"] h1')).toContainText("「取り込み」はまだありません");
   await page.locator("a:has(button)").click(); // 戻る導線
   // 入口は「まだ無い画面」へ送り返さない（送り返すと 404 → 入口 → 404 の輪になる）
-  await page.waitForURL((u) => !u.pathname.endsWith("/goals"), { timeout: 30_000 });
+  await page.waitForURL((u) => !u.pathname.endsWith("/import"), { timeout: 30_000 });
   const after = await page.reload();
   expect(after?.status(), "戻った先は本当に開く").toBe(200);
 });

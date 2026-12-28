@@ -549,7 +549,7 @@ test("K1594-UI-016 窓で開いている行：開いている行（EG-113）が 
 });
 
 for (const w of [320, 375, 1280] as const) {
-  test(`K1594-UI-017 幅 ${w}：頁は横にあふれず、表の箱（.k-list-scroll）は画面の中。${w < 768 ? "列は 題名 → 番号 → 種別 の順（題名は選ぶ印のすぐ後）・字下げは 1 段 12（2 段で止まる）・札「絞り込みの外」は印だけ（読み上げの字は残る）・件数の補足・「まとめて操作」「CSV で取り込む」・ガントのタブは出さない・つまみの押せる範囲は 44×44（見た目は 24）" : "列の並びは前のまま（種別 → 番号 → 題名）・字下げは 1 段 20・札に字が見える・「まとめて操作」「CSV で取り込む」・ガントのタブが見える"}。題名の列の中の物（つまみ・題名・子の数・札）は重ならず、つまみと題名のリンクは 24px 以上`, async ({
+  test(`K1594-UI-017 幅 ${w}：頁は横にあふれず、表の箱（.k-list-scroll）は画面の中。${w < 768 ? "列は 題名 → 番号 → 種別 の順（題名は選ぶ印のすぐ後）・字下げは 1 段 12（2 段で止まる）・札「絞り込みの外」は印だけ（読み上げの字は残る）・件数の補足・「CSV で取り込む」・ガントのタブは出さない・つまみの押せる範囲は 44×44（見た目は 24）" : "列の並びは前のまま（種別 → 番号 → 題名）・字下げは 1 段 20・札に字が見える・「CSV で取り込む」・ガントのタブが見える"}。題名の列の中の物（つまみ・題名・子の数・札）は重ならず、つまみと題名のリンクは 24px 以上`, async ({
     page,
   }) => {
     const phone = w < 768;
@@ -567,7 +567,7 @@ for (const w of [320, 375, 1280] as const) {
     const heads = (await table(page).locator("thead th").allInnerTexts()).map((s) => s.trim()).filter(Boolean);
     expect(heads.slice(0, 3)).toEqual(phone ? ["題名", "番号", "種別"] : ["種別", "番号", "題名"]);
     // スマホでは出さない道具とタブ（下絵の hide-ph）
-    for (const name of ["まとめて操作", "CSV で取り込む"]) {
+    for (const name of ["CSV で取り込む"]) {
       const tool = tools(page).getByText(name, { exact: true });
       if (phone) await expect(tool, name).toBeHidden();
       else await expect(tool, name).toBeVisible();

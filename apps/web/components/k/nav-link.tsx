@@ -11,6 +11,7 @@ import {
   Inbox,
   LifeBuoy,
   ListChecks,
+  Target,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -50,6 +51,7 @@ const OTHER_ICON: Record<string, LucideIcon> = {
   "list-checks": ListChecks,
   "clipboard-list": ClipboardList,
   "building-2": Building2,
+  target: Target,
 };
 export const NavIcon = ({ name, size = 16 }: { name: string; size?: number }) => {
   const lines = CANVAS_ICON[name];

@@ -3,16 +3,17 @@
 //   見本の値：顧客 ENGINE BASE・人は 高本 聖斗（R2）。葉（K-2001〜K-2012）は書き換えない（足したい物は K-2000 に足す）
 //   左のメニュー：土台は本番の物そのまま（Shell に役 R2 を渡して lib/nav.ts ← flow.json の並びを出す：
 //   「チケットを作る」・チケット・承認待ち・（名前）のAI・ナレッジ・届いた依頼・グループ・ワークスペースの管理）。
-//   台帳は本番の項目（K-2017）で、行き先だけ下絵の道へ差し替える（NAV_HREFS）。まだ本番に無い 目標 は本番の項目のすぐ下
-//   （Shell の口 afterMain）。下見用の見出しは置かない。「台帳」は押すと開く行で、中に見本の台帳の名前が並ぶ（ledger-side.tsx・K-2035）。
-//   見るための入口「下絵の一覧」だけ一番下（belowGroups）。Shell には口 afterMain を 1 つ足した（渡さなければ何も変わらない）
+//   台帳（K-2017）と目標（K-2053）は本番の項目で、行き先だけ下絵の道へ差し替える（NAV_HREFS）。どちらも押すと開く行で、
+//   中は見本の台帳の名前（ledger-side.tsx・K-2035）と、目標の下絵の画面（goals-side.tsx）。下見用の見出しは置かない。
+//   見るための入口「下絵の一覧」だけ一番下（belowGroups）
 import { useEffect, type ReactNode } from "react";
 import { MeSub, Shell, Toaster, type Crumb, type Group, type MeSubKey } from "@/components/k";
 import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
 import { mockHref } from "@/features/V2/soon";
 import type { V2Screen, V2Viewer } from "@/features/V2/types";
 import type { Theme } from "@/lib/theme";
-import { opsExtraNav, V2IndexLink, V2SideNav } from "./side-nav";
+import { mockGoalsInside } from "./goals-side";
+import { opsExtraNav, V2IndexLink } from "./side-nav";
 import { isLedgerScreen, MockLedgerFrame, mockLedgerInside } from "./ledger-side";
 import { isWsScreen, V2WsFrame } from "./ws-sub";
 
@@ -43,6 +44,7 @@ const SHELL_HERE: Record<string, string> = {
 /** 本番の左のメニューの行のうち、下絵が在る物の行き先（本体の道はログインが要るので、下見の中に留まる） */
 const NAV_HREFS: Record<string, string> = {
   records: mockHref("records"),
+  goals: mockHref("goals"),
 };
 
 /** 「チケットを作る」：下見では押しても何も開かない（見た目と場所を本番と同じにするために置く） */
@@ -130,9 +132,8 @@ export function Frame({
         member={member}
         groups={[...GROUPS]}
         onCreate={noCreate}
-        afterMain={<V2SideNav screen={screen.id} memberName={member.name} />}
         navHrefs={NAV_HREFS}
-        navInside={mockLedgerInside(screen.id)}
+        navInside={{ ...mockLedgerInside(screen.id), ...mockGoalsInside(screen.id) }}
         belowGroups={<V2IndexLink />}
         bridgeConnected
         theme={theme}

@@ -230,11 +230,43 @@
    "boundary": false,
    "lines": []
   },
+  "goal_allocations": {
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "goal_versions": {
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "goals": {
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
   "handover_rules": {
    "writes": [],
    "reads": [
     "F8"
    ],
+   "boundary": false,
+   "lines": []
+  },
+  "hypotheses": {
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
    "boundary": false,
    "lines": []
   },
@@ -390,6 +422,14 @@
     "F12→F9",
     "F9→F12"
    ]
+  },
+  "measures": {
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
   },
   "member_skill_runs": {
    "writes": [
@@ -935,6 +975,14 @@
     "F7→F6",
     "F7→F8"
    ]
+  },
+  "units": {
+   "writes": [
+    "F7"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
   }
  }
 }

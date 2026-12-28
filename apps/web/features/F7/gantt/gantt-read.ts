@@ -6,7 +6,10 @@
 //   棒を動かした・日を入れた後（readAgain）：1 頁目から 100 行ずつ want に届くまで読み、揃ってから返す（途中の失敗は読んだ分を捨てる）。
 //     読み終わるまでは、手元の行のその 1 行だけに書いた日付を写しておく（withDue・withPlaced。棒が元の位置に跳ね戻って見えない）。
 //   重なり：同じ id が 2 回来たら 1 行にし、後から来た値を後から来た所に置く（一覧の mergeRows）。親が手元に無い行も落とさない。
+//   まとめ方（K-2056）：base に gantt_group を足した読み。行に group_id、答えの meta.groups に全部のまとまり（件数・範囲はまだ届いていない行も入れた値）が付く。
+//     日を入れた行がどのまとまりのどこに入るかは口だけが知っているので、まとめている間は手元で棒を足さず、読み直しを待つ（withPlaced）
 //   どの読みも signal を口に渡し、止めた後の答えは使わない（throwIfAborted で投げる）
+import type { GanttGroupHead } from "@kaname/contracts";
 import { TREE_PAGE_SIZE, mergeRows, totalsOf, type TreeTotals } from "@/features/F4/ticket-list/list-tree";
 import { MORE_CALLS, TREE_FIRST_SIZE } from "@/features/F4/ticket-list/list-tree-read";
 import type { Range, Row, Span } from "./gantt-period";
@@ -18,7 +21,16 @@ export interface RowTree {
   child_count: number;
   context: boolean;
 }
-export type GanttItem = Row & { id: string; tree: RowTree; span: Span };
+/** group_id はまとめ方を付けた読みだけ（担当者なし・マイルストーンなしは null・K-2056） */
+export type GanttItem = Row & { id: string; tree: RowTree; span: Span; group_id?: string | null };
+
+/** まとめ方（口の gantt_group の値） */
+export type GanttGroup = "assignee" | "milestone";
+export interface Grouped {
+  by: GanttGroup;
+  /** 出す順 */
+  heads: readonly GanttGroupHead[];
+}
 
 /** 手元の行と、続きの鍵・件数・期間（件数と期間は、まだ届いていない行も入れた全部の分の値） */
 export interface GanttRead {
@@ -27,6 +39,8 @@ export interface GanttRead {
   totals: TreeTotals;
   /** 絞り込みに合う行の一番早い日〜一番遅い日。棒が 0 件なら null */
   period: Range | null;
+  /** まとめ方を付けた答えだけ */
+  grouped?: Grouped;
 }
 
 type Query = Readonly<Record<string, string | number>>;
@@ -58,14 +72,35 @@ function periodIn(v: unknown): Range | null {
   return typeof from === "string" && typeof to === "string" ? { from, to } : null;
 }
 
-/** 口の答えを確かめて読む。棒を描けない形（木か範囲の欄の無い行・行があるのに期間が無い）は投げる＝読めなかった扱い（黙って行を落とさない） */
-export function pageOf(data: unknown, meta: Readonly<Record<string, unknown>>): GanttRead {
+function isHead(v: unknown): v is GanttGroupHead {
+  const g = recordOf(v);
+  const text = (x: unknown): boolean => x === null || typeof x === "string";
+  return (
+    g !== null &&
+    text(g["id"]) &&
+    text(g["name"]) &&
+    typeof g["count"] === "number" &&
+    typeof g["start"] === "string" &&
+    typeof g["end"] === "string"
+  );
+}
+
+/** 口の答えを確かめて読む。棒を描けない形（木か範囲の欄の無い行・行があるのに期間が無い・まとめ方を付けたのにまとまりが無い）は投げる＝読めなかった扱い（黙って行を落とさない） */
+export function pageOf(data: unknown, meta: Readonly<Record<string, unknown>>, by?: GanttGroup): GanttRead {
   const rows: unknown[] = Array.isArray(data) ? data : [];
   if (!Array.isArray(data) || !rows.every(isItem)) throw new Error("ガントの口の答えの行に tree か span が無い");
   const period = periodIn(meta["period"]);
   if (rows.length > 0 && !period) throw new Error("ガントの口の答えに period が無い");
+  const heads: unknown = meta["groups"];
+  if (by && !(Array.isArray(heads) && heads.every(isHead))) throw new Error("ガントの口の答えに groups が無い");
   const next = meta["next_cursor"];
-  return { rows, next: typeof next === "string" && next ? next : null, totals: totalsOf(meta), period };
+  return {
+    rows,
+    next: typeof next === "string" && next ? next : null,
+    totals: totalsOf(meta),
+    period,
+    ...(by ? { grouped: { by, heads: heads as GanttGroupHead[] } } : {}),
+  };
 }
 
 const ask = (list: ListFn, base: Base, limit: number, cursor: string | null, signal: AbortSignal): Promise<GanttRead> =>
@@ -159,6 +194,7 @@ export function withDue(now: GanttRead, id: string, to: NewDates): GanttRead {
 export function withPlaced(now: GanttRead, row: Row, to: NewDates): GanttRead {
   const id = text(row["id"]);
   if (now.rows.some((r) => r.id === id)) return withDue(now, id, to);
+  if (now.grouped) return now;
   const parent = now.rows.find((r) => r.id === row["parent_ticket_id"]);
   const dated: Row = { ...row, due_on: to.due, start_on: null };
   const span = spanOf(dated);

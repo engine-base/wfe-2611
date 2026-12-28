@@ -349,6 +349,12 @@ describe("K-1516 道具の一覧と呼び出し", () => {
         { status: 409, body: { error: "conflict", code: "E-TKT-001", message: "自分を親にはできません" } },
         "自分を親にはできません",
       ],
+      // 番号だけを返す口：正本（errors.json）の文を出す。差し込みの在る文（{名前} など）は値が無いので出さない
+      [
+        { status: 409, body: { error: "conflict", code: "E-HYP-001" } },
+        "ほかの人が先に変えました。読み直してから、もう一度やり直してください",
+      ],
+      [{ status: 409, body: { error: "conflict", code: "E-HND-004" } }, "入力を受け付けられませんでした"],
       [
         {
           status: 422,

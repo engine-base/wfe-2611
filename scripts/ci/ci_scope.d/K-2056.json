@@ -1,0 +1,48 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/api/src/features/F4/ticket-list/hooks.ts",
+    "apps/api/src/features/F4/ticket-list/query.ts",
+    "apps/api/src/features/F4/ticket-list/tree.ts",
+    "apps/api/src/features/F4/ticket-list/spans.ts",
+    "apps/api/src/features/F4/ticket-list/gantt-groups.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/k2056-spans-groups.test.ts",
+    "apps/api/test/features/F7/k2056-spans-groups-api.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F7/calendar/calendar-view.tsx",
+    "apps/web/features/F7/calendar/calendar-grid.tsx",
+    "apps/web/features/F7/calendar/calendar-pick.ts",
+    "apps/web/features/F7/calendar/calendar-read.ts",
+    "apps/web/features/F7/calendar/calendar-span.ts",
+    "apps/web/features/F7/calendar/month.ts",
+    "apps/web/features/F7/calendar/use-calendar-data.ts",
+    "apps/web/features/F7/overview/use-url-pick.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2056-calendar-pick.test.ts",
+    "apps/web/tests/k/k2056-calendar-spans.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F7/gantt/gantt-view.tsx",
+    "apps/web/features/F7/gantt/gantt-chart.tsx",
+    "apps/web/features/F7/gantt/gantt-inner.tsx",
+    "apps/web/features/F7/gantt/gantt-group.ts",
+    "apps/web/features/F7/gantt/gantt-read.ts",
+    "apps/web/features/F7/gantt/use-gantt-data.ts",
+    "apps/web/features/F7/overview/use-url-pick.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2056-calendar-pick.test.ts",
+    "apps/web/tests/k/k2056-gantt-groups.spec.ts"
+   ]
+  }
+ ]
+}

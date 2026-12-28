@@ -1,0 +1,66 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-groups.ts",
+    "apps/web/app/(dev)/dev/mock/v2/frame.tsx",
+    "apps/web/app/(dev)/dev/mock/v2/goals-side.tsx",
+    "apps/web/app/(dev)/dev/mock/v2/nav.css",
+    "apps/web/app/(dev)/dev/mock/v2/nav.ts",
+    "apps/web/app/(dev)/dev/mock/v2/side-nav.tsx",
+    "apps/web/app/(work)/goals/[id]/allocation/allocation-screen.tsx",
+    "apps/web/app/(work)/goals/[id]/allocation/page.tsx",
+    "apps/web/app/(work)/goals/[id]/edit/edit-screen.tsx",
+    "apps/web/app/(work)/goals/[id]/edit/page.tsx",
+    "apps/web/app/(work)/goals/goal-frame.tsx",
+    "apps/web/app/(work)/goals/goal-page.tsx",
+    "apps/web/app/(work)/goals/goals-screen.tsx",
+    "apps/web/app/(work)/goals/page.tsx",
+    "apps/web/app/(work)/goals/use-goal-write.ts",
+    "apps/web/app/(work)/goals/use-goals.ts",
+    "apps/web/components/k/app-link.tsx",
+    "apps/web/components/k/nav-link.tsx",
+    "apps/web/components/k/ops-shell.tsx",
+    "apps/web/components/k/shell.tsx",
+    "apps/web/features/F4/create-ticket/shell-frames.ts",
+    "apps/web/features/F4/create-ticket/ticket-shell.tsx",
+    "apps/web/features/F4/ticket-list/today-body.tsx",
+    "apps/web/features/F4/ticket-list/use-goal-choices.ts",
+    "apps/web/features/V2/goal-allocation/alloc-view.ts",
+    "apps/web/features/V2/goal-allocation/edit.tsx",
+    "apps/web/features/V2/goal-allocation/mock.tsx",
+    "apps/web/features/V2/goal-allocation/sample.ts",
+    "apps/web/features/V2/goal-allocation/views.tsx",
+    "apps/web/features/V2/goal-edit/edit-view.ts",
+    "apps/web/features/V2/goal-edit/sample.ts",
+    "apps/web/features/V2/goal-edit/views.tsx",
+    "apps/web/features/V2/goals/answer.ts",
+    "apps/web/features/V2/goals/board-parts.ts",
+    "apps/web/features/V2/goals/board-view.ts",
+    "apps/web/features/V2/goals/chart.tsx",
+    "apps/web/features/V2/goals/dialogs.tsx",
+    "apps/web/features/V2/goals/flow.css",
+    "apps/web/features/V2/goals/flow.tsx",
+    "apps/web/features/V2/goals/goal-form.ts",
+    "apps/web/features/V2/goals/goal-shape.ts",
+    "apps/web/features/V2/goals/goals-nav.tsx",
+    "apps/web/features/V2/goals/sample.ts",
+    "apps/web/features/V2/goals/tree.css",
+    "apps/web/features/V2/goals/tree.tsx",
+    "apps/web/features/V2/goals/views.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2053-goals.test.ts",
+    "apps/web/tests/k/k2053-goals.spec.ts",
+    "apps/web/tests/k/k2053-alloc-edit.spec.ts",
+    "apps/web/tests/k/k2053-goal-pick.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2053-goals.spec.ts": "見本と道具（k2053-goals-sample.ts・k2053-kit.ts ほか tests/k の道具）を読む（実ブラウザの試験は web の組が流す）・K-2053",
+  "apps/web/tests/k/k2053-alloc-edit.spec.ts": "見本と道具（k2053-goals-sample.ts・k2053-kit.ts ほか tests/k の道具）を読む（実ブラウザの試験は web の組が流す）・K-2053",
+  "apps/web/tests/k/k2053-goal-pick.spec.ts": "見本と道具（k2053-goals-sample.ts・k2053-kit.ts ほか tests/k の道具）を読む（実ブラウザの試験は web の組が流す）・K-2053",
+  "apps/web/test/k2053-goals.test.ts": "口の答えの見本 tests/k/k2053-goals-sample.ts を読む（画面の試験と同じ見本で、値から字への変換を確かめる）・K-2053"
+ }
+}

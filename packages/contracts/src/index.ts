@@ -8,6 +8,7 @@ const UUID = z.uuid();
 export const isUuid = (v: string): boolean => UUID.safeParse(v).success;
 export * from "./doc.js";
 export type { PlanQuota } from "./plan-shape.js";
+export type { GanttGroupHead } from "./gantt-shape.js";
 // 選べる色の鍵 16（正本 04_design/DESIGN-kaname.md の palette: から作る・K-1620）
 export * from "./colors.js";
 export { isAllowedHref, normalizeHref } from "./link-policy.js";

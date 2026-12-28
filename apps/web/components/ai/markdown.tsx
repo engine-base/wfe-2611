@@ -160,7 +160,7 @@ export function closeOpen(md: string): string {
 
 /** Kaname の中の実物へのリンク（kaname://goal/<id> 等）を画面の道に（D-104.3）。知らない種類は null */
 const KIND: Record<string, { route: (id: string) => string; label: string; icon: ReactNode }> = {
-  goal: { route: (id) => `/goals?id=${encodeURIComponent(id)}`, label: "目標", icon: <Target /> },
+  goal: { route: (id) => `/goals?goal=${encodeURIComponent(id)}`, label: "目標", icon: <Target /> },
   // 印の字 task は前の書き方のまま受ける（行はチケット・K-2037）
   task: { route: (id) => `/tickets/${encodeURIComponent(id)}`, label: "チケット", icon: <ListChecks /> },
   member: { route: (id) => `/members/${encodeURIComponent(id)}`, label: "人", icon: <User /> },

@@ -11,7 +11,8 @@ export const REASON_MAX = 200;
 const pad = (n: number) => String(n).padStart(2, "0");
 const toDate = (ymd: string) => new Date(`${ymd}T00:00:00Z`);
 const toYmd = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-const weekday = (ymd: string) => toDate(ymd).getUTCDay();
+/** 曜日（0＝日曜） */
+export const weekday = (ymd: string): number => toDate(ymd).getUTCDay();
 
 /** 日を足す（YYYY-MM-DD） */
 export const addDays = (ymd: string, n: number): string => toYmd(new Date(toDate(ymd).getTime() + n * DAY_MS));

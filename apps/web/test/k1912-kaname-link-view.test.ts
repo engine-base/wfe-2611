@@ -8,8 +8,9 @@ describe("K-1912 AI の答えの中の Kaname へのリンクの出し方", () =
   it("K1912-UT-001 行き先の画面がもうある（/tickets/:id）：押せるリンク", () => {
     expect(kanameLinkView("/tickets/abc")).toBe("link");
   });
-  it("K1912-UT-002 行き先の画面がまだ無い（/goals?id=…・/ai/memory?id=…）：普通の文字", () => {
-    expect(kanameLinkView("/goals?id=g1")).toBe("text");
+  it("K1912-UT-002 行き先の画面がまだ無い（/ai-staff/:id・/ai/memory?id=…）：普通の文字", () => {
+    // 目標 /goals は K-2053 で作ったので、今も無い画面（AI社員）に替えた
+    expect(kanameLinkView("/ai-staff/s1")).toBe("text");
     expect(kanameLinkView("/ai/memory?id=m1")).toBe("text");
   });
   it("K1912-UT-003 画面が作られたら、同じ道がリンクに変わる（作った道の一覧だけで決まる）", () => {
