@@ -199,7 +199,9 @@ export function boardView(board: GoalBoard, ask: BoardAsk, on: BoardOn): GoalsVi
     ? (ask.selected ?? "")
     : ((rows.find((r) => r.mine) ?? rows[0])?.id ?? "");
   const at = byId.get(selectedId);
-  const hand = at && canHand(at) ? at : (leftOf(rows).find(canHand) ?? rows.find(canHand));
+  // 配る先：選んだ目標。まだ選んでいなければ、配り切れていない目標（最初に出す行は自分の目標なので使わない）
+  const chosen = byId.get(ask.selected ?? "");
+  const hand = chosen && canHand(chosen) ? chosen : (leftOf(rows).find(canHand) ?? rows.find(canHand));
   const left = leftOf(rows).filter((r) => r.can_edit);
   const primary: GoalLink | undefined = viewer
     ? undefined

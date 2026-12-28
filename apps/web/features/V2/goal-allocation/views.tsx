@@ -179,11 +179,15 @@ const allocColumns = (
     cell: (r) =>
       editable ? (
         <TextField
-          label={r.unit}
+          label={
+            <>
+              <span className="sr-only">{`${r.who} に配る数 `}</span>
+              {r.unit}
+            </>
+          }
           name={`amount-${r.id}`}
           value={amounts[r.id] ?? r.amount}
           inputMode="decimal"
-          aria-label={`${r.who} に配る数（${r.unit}）`}
           onChange={(e) => put(r.id, e.target.value)}
         />
       ) : (

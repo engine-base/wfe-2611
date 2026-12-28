@@ -155,7 +155,12 @@ async function applyCascade(ask: Ask, id: string, version: unknown): Promise<{ c
   const all = (await goalRows(ask)) as (Row & { id: string; parent_id: string | null })[];
   const rows = subtreeOf(all, id);
   const goal = rows.find((r) => r.id === id);
-  if (!goal) return stop("not_found");
+  if (!goal) {
+    // 終えた目標はいまの並びに出ない。見える人には「もう終えている」と返す
+    const past = (await goalRows(ask, true)).find((r) => r["id"] === id);
+    if (!past) return stop("not_found");
+    return stop(past["can_edit"] === true ? "ended" : "forbidden");
+  }
   if (goal["can_edit"] !== true) return stop("forbidden");
   if (goal["version"] !== version) return stop("stale");
   const note = await noteOf(ask, "goal_cascade", id);
