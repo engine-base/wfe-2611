@@ -1,0 +1,26 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/api/src/hooks/company-model.ts",
+    "apps/api/src/features/F10/company-model/**",
+    "apps/api/src/mcp/tools/company_model.ts",
+    "packages/db/migrations/20261228210300_company_model.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/company-model.test.ts",
+    "apps/api/test/mcp/company-model.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F10/company-model.test.ts",
+    "apps/api/test/mcp/company-model.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_company_model.test.ts",
+    "apps/api/test/generated/post_company_model_templates.test.ts"
+   ]
+  }
+ ]
+}
