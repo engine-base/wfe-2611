@@ -23,8 +23,12 @@ const OPS_MARK = /app\.ops_tenant_id\(\)|00000000-0000-4000-8000-000000000001/;
 const FN_DEF =
   /create\s+(?:or\s+replace\s+)?(?:function|procedure)\s+([a-z_.0-9]+)\s*\([^]*?\bas\s+(\$[a-z_]*\$)([^]*?)\2/gi;
 
-/** migration が運営の会社に行を置く表（表 → 置いている所）。
- *  ① 関数の定義の外の insert で、文の中に運営の会社を指す書き方がある物
+/** 全社に効く既定の行（会社の列 tenant_id が null）を置く insert の形。会社の行ではないが、会社の表を指す外部キーで一緒に消える */
+const NULL_TENANT =
+  /insert\s+into\s+"?[a-z_0-9.]+"?\s*\(\s*tenant_id\b[^)]*\)\s*(?:select\s+|values\s*\(\s*)null\s*(?:::\s*uuid\s*)?,/i;
+
+/** migration が運営の会社の行か、全社に効く既定の行を置く表（表 → 置いている所）。
+ *  ① 関数の定義の外の insert で、文の中に運営の会社を指す書き方がある物と、tenant_id に null を置く物
  *  ② 関数の定義の外から引数なしで呼ぶ app の関数のうち、中身が運営の会社を指す物の insert の先 */
 function opsTablesPlacedByMigrations(): Map<string, string[]> {
   const dir = join(PKG, "migrations");
@@ -44,7 +48,7 @@ function opsTablesPlacedByMigrations(): Map<string, string[]> {
   const add = (t: string, why: string): void => void found.set(t, [...(found.get(t) ?? []), why]);
   for (const [f, top] of tops) {
     for (const m of top.matchAll(/insert\s+into\s+"?([a-z_0-9.]+)"?[^;]*;/gi))
-      if (OPS_MARK.test(m[0])) add(m[1]!.toLowerCase(), `${f} の直の insert`);
+      if (OPS_MARK.test(m[0]) || NULL_TENANT.test(m[0])) add(m[1]!.toLowerCase(), `${f} の直の insert`);
     for (const m of top.matchAll(/^\s*select\s+(app\.[a-z_0-9]+)\s*\(\s*\)\s*;/gim))
       for (const body of bodies.get(m[1]!.toLowerCase()) ?? [])
         if (OPS_MARK.test(body))
@@ -128,9 +132,13 @@ const PLAN_MARK = new RegExp(`${PROPOSALS_T}|${["plan", "deciders", "besides"].j
  *  own：DB の試験。種（seedAccessMatrix）で運営の人を入れ替え、自分のプランの開いた案を消した印にし、足した決める人は外した印にして終わる
  *  nodb：試験のファイルを読むだけ（口の名前を試験の名前に持つ生成物。DB に触らない） */
 const PLAN_TESTS: Readonly<Record<string, "stage" | "own" | "nodb">> = {
+  "apps/api/test/features/F5/member-skills-ops.test.ts": "stage",
   "apps/api/test/features/F12/flow-billing-plan.test.ts": "stage",
+  "apps/api/test/features/F12/ops-catalog.test.ts": "stage",
+  "apps/api/test/features/F12/ops-llm.test.ts": "stage",
   "apps/api/test/features/F12/ops-mcp-plan-caps.test.ts": "stage",
   "apps/api/test/features/F12/ops-plan-keys.test.ts": "stage",
+  "apps/api/test/features/F12/ops-plan-shape.test.ts": "stage",
   "apps/api/test/features/F12/ops-plans-add.test.ts": "stage",
   "apps/api/test/features/F12/ops-plans-decide.test.ts": "stage",
   "apps/api/test/features/F12/ops-plans-impact.test.ts": "stage",
@@ -165,7 +173,7 @@ const NINE_CAPS = [
 describe("K-1632 会社を消す道は 1 つで、migration が置いた運営の行を全部入れ直す（木を読む）", () => {
   it("K1632-ORD-001 migration が運営の会社に行を置く表は、写して入れ直す表（KEEP_OPS）か、別の道で入れ直す表（RESEEDED_OPS）に全部入っている", () => {
     const placed = opsTablesPlacedByMigrations();
-    // 見つけ方が空振りしていない（今の migration が置いている 7 つは必ず見つかる）
+    // 見つけ方が空振りしていない（今の migration が置いている 10 個は必ず見つかる）
     for (const t of [
       "tenants",
       "plans",
@@ -174,8 +182,16 @@ describe("K-1632 会社を消す道は 1 つで、migration が置いた運営�
       "distribution_versions",
       "operations",
       "terms_versions",
+      "disclosure_settings",
+      "ledger_limits",
+      "knowledge_upload_settings",
     ])
-      expect([...placed.keys()], `${t} を migration が運営の会社に置いている`).toContain(t);
+      expect([...placed.keys()], `${t} を migration が運営の会社か全社の既定に置いている`).toContain(t);
+    // 既定の行の見つけ方の形が効いている（会社の id を入れる文・先頭の列が会社でない文は当たらない）
+    expect(NULL_TENANT.test("insert into t (tenant_id, key) select null, v.key from v")).toBe(true);
+    expect(NULL_TENANT.test("insert into t (tenant_id, key) values (null, 'a')")).toBe(true);
+    expect(NULL_TENANT.test("insert into t (tenant_id, key) select m.tenant_id, null from m")).toBe(false);
+    expect(NULL_TENANT.test("insert into t (key, tenant_id) values (null, 'a')")).toBe(false);
     const kept = new Set([...KEEP_OPS.map(([t]) => t), ...Object.keys(RESEEDED_OPS)]);
     const missing = [...placed]
       .filter(([t]) => !kept.has(t) && !(t in NOT_OPS_ROWS))
@@ -326,7 +342,9 @@ describe("K-1632 会社を消す道は 1 つで、migration が置いた運営�
     for (const [f, kind] of Object.entries(PLAN_TESTS)) {
       const s = text(f);
       if (kind === "stage") {
-        expect(s, `${f}：土台 startOpsPlans を読む`).toMatch(/\bstartOpsPlans\b[^;]*from "\.\/ops-plans\.harness\.js"/);
+        expect(s, `${f}：土台 startOpsPlans を読む`).toMatch(
+          /\bstartOpsPlans\b[^;]*from "(?:\.|\.\.\/F12)\/ops-plans\.harness\.js"/,
+        );
         const prep = /\nbeforeAll\(async \(\) => \{\n([^]*?)\n\}\);/.exec(s)?.[1] ?? "";
         const at = prep.search(/= await startOpsPlans\(/);
         expect(at, `${f}：beforeAll で startOpsPlans を呼ぶ`).toBeGreaterThan(0);
@@ -412,7 +430,7 @@ const keysOf = async (c: pg.PoolClient, table: "plans" | "distributions" | "oper
     )
   ).rows.map((r) => r.key);
 
-/** migration が置いた運営の行が在る（プラン 3 つ・配るもの 3 つ・操作 1 つ・それぞれの版・運営の会社・規約の版） */
+/** migration が置いた運営の行が在る（プラン 3 つ・配るもの 3 つ・操作 1 つ・それぞれの版・運営の会社・規約の版・全社に効く既定の値） */
 async function expectOpsDefaults(c: pg.PoolClient, when: string): Promise<void> {
   expect(await keysOf(c, "plans"), `${when}：運営のプラン`).toEqual(
     expect.arrayContaining(["business", "free", "team"]),
@@ -439,6 +457,18 @@ async function expectOpsDefaults(c: pg.PoolClient, when: string): Promise<void> 
     await n("select count(distinct kind) as n from terms_versions where tenant_id = app.ops_tenant_id()"),
     `${when}：規約とプライバシーの版`,
   ).toBe(2);
+  expect(
+    await n("select count(*) as n from ledger_limits where tenant_id is null and key in ('ledgers', 'record_list_max')"),
+    `${when}：台帳の数の上限の全体の既定`,
+  ).toBe(2);
+  expect(
+    await n("select count(*) as n from knowledge_upload_settings where tenant_id is null"),
+    `${when}：ファイルを上げる設定の全体の既定`,
+  ).toBe(1);
+  expect(
+    await n("select notice_days as n from disclosure_settings where tenant_id = app.ops_tenant_id()"),
+    `${when}：開示資料を何日前に知らせるか`,
+  ).toBe(30);
 }
 
 describe("K-1632 会社を消した後も、migration が置いた運営の行が在る（本物の DB）", () => {

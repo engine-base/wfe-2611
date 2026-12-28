@@ -13,8 +13,11 @@ import { seedGenericRows } from "./seed_generic.js";
 /** 場合表の種が入れた行（key が seed・k9-…）は写さない（入れ直すと次の種と重なる） */
 const OPS_KEY = "tenant_id = app.ops_tenant_id() and key <> 'seed' and key not like 'k9-%'";
 
+/** 全社に効く既定の行（会社の列が null）。会社の行ではないが、会社の表を指す外部キーが在るので truncate の cascade で一緒に消える */
+const DEFAULT_ROW = "tenant_id is null";
+
 /** 写しを取って入れ直す表：[表, 写す行の条件, 入れ直す行の条件（k が写しの行）]。親の表が先。
- *  migration が運営の会社に置く行の表は、ここか RESEEDED_OPS に必ず入れる（無いと K1632-ORD-001 が赤） */
+ *  migration が運営の会社に置く行の表と、全社に効く既定の行（tenant_id が null）を置く表は、ここか RESEEDED_OPS に必ず入れる（無いと K1632-ORD-001 が赤） */
 export const KEEP_OPS: readonly (readonly [table: string, copy: string, restorable: string])[] = [
   ["plans", OPS_KEY, "true"],
   [
@@ -29,7 +32,14 @@ export const KEEP_OPS: readonly (readonly [table: string, copy: string, restorab
     "exists (select 1 from distributions d where d.id = k.distribution_id)",
   ],
   ["operations", OPS_KEY, "true"], // 0076 が置く汎用のブラウザ操作（key browser）
+  ["disclosure_settings", "tenant_id = app.ops_tenant_id()", "true"], // 何日前に知らせるか（K-2026）。1 行だけの表
+  ["ledger_limits", DEFAULT_ROW, "true"], // 台帳の数の上限の全体の既定（K-2018・K-2019）
+  ["knowledge_upload_settings", DEFAULT_ROW, "true"], // 受ける大きさ・数・断る拡張子の全体の既定（K-2034）
 ];
+
+/** 種の前に入れ直す表。1 つの会社に 1 行だけの表は、種が先に見本の行を入れると写しが入らず、値が見本（1 日前）に替わってしまう。
+ *  先に入れておけば、汎用の種は在る行をそのまま使う（seed_generic.ts の orExisting） */
+const RESTORE_BEFORE_SEED: ReadonlySet<string> = new Set(["disclosure_settings"]);
 
 /** 写しでなく、消した直後に別の道で入れ直す表（表 → 入れ直す道） */
 export const RESEEDED_OPS: Readonly<Record<string, string>> = {
@@ -41,7 +51,7 @@ const TABLE_NAME = /^[a-z_][a-z0-9_]*$/;
 
 /**
  * also の表と tenants を truncate（cascade）し、運営の会社と migration が置いた行を入れ直す。
- * 順番：写す → 消す → 運営の会社・規約の第 1 版 → seed（呼び手の種）→ 写しを入れ直す。
+ * 順番：写す → 消す → 運営の会社・規約の第 1 版 → 1 行だけの表の写し → seed（呼び手の種）→ 残りの写しを入れ直す。
  * 写しを種の後に入れ直すのは、種まきが運営の会社の配るものを「在る行」として使うと版 1 が重なるため。
  */
 export async function resetTenantsKeepingOps<T>(
@@ -66,10 +76,15 @@ export async function resetTenantsKeepingOps<T>(
   );
   // 版が 1 つも無い状態は作らない（D-128.137）
   await c.query("select app.seed_first_terms()");
+  const restore = async (first: boolean): Promise<void> => {
+    for (const [t, , restorable] of KEEP_OPS)
+      if (RESTORE_BEFORE_SEED.has(t) === first)
+        await c.query(`insert into "${t}" select k.* from "keep_${t}" k where ${restorable} on conflict do nothing`);
+  };
+  await restore(true);
   const out = await seed();
   await c.query("update keep_distribution_versions set released_by = null"); // 人は truncate で消えた
-  for (const [t, , restorable] of KEEP_OPS)
-    await c.query(`insert into "${t}" select k.* from "keep_${t}" k where ${restorable} on conflict do nothing`);
+  await restore(false);
   return out;
 }
 

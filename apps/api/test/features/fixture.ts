@@ -116,9 +116,13 @@ async function dropMatrixOpsSeeds(admin: pg.Pool): Promise<void> {
     }
     // 見本のプランの案は、free が在っても無くても消す（案を指す外のキーは無い。案の行は業務の接続からは消せないので管理者の接続で消す）
     await c.query(`delete from ops_plan_proposals where plan_id in (${seedPlans})`, [OPS]);
+    await c.query(`delete from ops_llm_limits where plan_id in (${seedPlans})`, [OPS]); // 1 社の個別の上限の見本（K-2025）
     await c.query(`delete from plan_versions where plan_id in (${seedPlans})`, [OPS]);
     await c.query("delete from plans where tenant_id = $1 and (key = 'seed' or key like 'k9-%')", [OPS]);
     const seedDist = "select id from distributions where tenant_id = $1 and (key = 'seed' or key like 'k9-%')";
+    // 見本のスキルを使った記録・使うの印（K-2021）。先に消さないと、配るものの見本を消す所で外のキーに当たる
+    for (const t of ["member_skill_runs", "member_skill_uses"])
+      await c.query(`delete from ${t} where distribution_id in (${seedDist})`, [OPS]);
     await c.query(`delete from tenant_distributions where distribution_id in (${seedDist})`, [OPS]);
     await c.query(`delete from distribution_versions where distribution_id in (${seedDist})`, [OPS]);
     await c.query("delete from distributions where tenant_id = $1 and (key = 'seed' or key like 'k9-%')", [OPS]);

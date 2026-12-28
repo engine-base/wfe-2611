@@ -93,6 +93,9 @@ order by r.relname, a.attname`,
         `select ${q(r.refcol)}::text as v from ${q(r.schema)}.${q(r.ref)} order by 1 limit 1`,
       )
     ).rows[0]?.v;
+    // 先がマスタでなく、使うと行が出来る表（例：bridge_jobs.task_note_id → app.task_day_notes・K-2017）は種のときに 0 行。
+    //   空でよい列なら種は空のままにする（下の build は空でよい列を埋めない）。空にできない列だけ、種を作れないので止める
+    if (first == null && cols.some((x) => x.table === r.t && x.col === r.col && x.nullable)) continue;
     if (first == null)
       throw new Error(`種：${r.t}.${r.col} が指す ${r.schema}.${r.ref} に行が無い（外のマスタの鍵を種にできない）`);
     allowed.set(`${r.t}.${r.col}`, first);
@@ -237,6 +240,9 @@ order by r.relname, a.attname`,
       // ゲストのグループに入れるのは役割 requester の人だけ（引き金 app.guest_same_tenant・K-876）。代表ではなく先に作ったゲストを使う
       else if (t === "guest_group_members" && x.col === "member_id")
         row[x.col] = guestPool.get(tenant)?.shift() ?? bossOf(which);
+      // 台帳の 1 件の番号は台帳ごとに重ならず、空は断られる（check ledger_records_seq_no_ck・K-2019。列の型は空を許す）
+      else if (t === "ledger_records" && x.col === "seq_no")
+        row[x.col] = fresh ? Math.floor(Math.random() * 1e6) + 2 : 1;
       else if (fk && fk.refTable === "members") row[x.col] = bossOf(which);
       else if (fk && fk.refTable === "tenants") row[x.col] = tenant;
       else if (fk && fk.refTable === "scopes") row[x.col] = scopeOf(which);
