@@ -357,7 +357,11 @@ export function buildArgs(
   // --mcp-config は可変長なので、すぐ後ろに別の引数（--append-system-prompt 等）が来る位置に置く
   // 届いた依頼の案（client_request_draft・K-929）・台帳の仕事（ledger_ai・K-2019）・タスクの案（task_…・K-2017）は道具なしで作る仕事なので、Kaname の道具のサーバーも渡さない
   const kaname =
-    none || reads || job.kind === "client_request_draft" || job.kind === "ledger_ai" || isTaskNote(job.kind)
+    none ||
+    job.kind === "knowledge_file" ||
+    job.kind === "client_request_draft" ||
+    job.kind === "ledger_ai" ||
+    isTaskNote(job.kind)
       ? null
       : kanameServer(tools, job.tool_token, job.kind ?? "chat", job.talk_kind, job.phase);
   const own = !none && !reads && job.browser === "dedicated" && dedicated ? dedicatedServer(dedicated) : null;

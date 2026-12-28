@@ -8,7 +8,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { withTenant, type TenantContext } from "@kaname/db/context";
-import { NOTIFY_AT_PERCENT } from "../../../src/features/F3/usage/index.js";
 import type { Person } from "../fixture.js";
 import {
   HISTORY,
@@ -422,11 +421,13 @@ describe("K-2029 決める", () => {
     expect([next["version"], next["quotas"], next["notify_percent"]]).toEqual([team.version + 1, one, 70]);
   });
 
-  it("K2029-API-013 知らせを出す側が読むまでの間：知らせる % 60 を決めると app.plan_shape は 60 を返すが、知らせを出す側の定数 NOTIFY_AT_PERCENT は 80 のまま", async () => {
+  it("K2029-API-013 知らせを出す側が読むまでの間：知らせる % 60 を決めると app.plan_shape は 60 を返すが、知らせを出す側（本人の設定・app.pc_notify_at・K-1959）は 80 のまま", async () => {
     const p = await fresh();
     await decided(p, { notify_percent: 60 });
     expect((await shape(p.id, null, 1))["notify_percent"]).toBe(60);
-    expect(NOTIFY_AT_PERCENT).toBe(80);
+    // 設定の行が無い人の既定。プランの % は知らせを出す側にまだ効かない
+    const at = await t.row<{ at: number }>("select app.pc_notify_at($1) as at", [randomUUID()]);
+    expect(at!.at).toBe(80);
   });
 });
 

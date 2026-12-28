@@ -239,6 +239,7 @@ export function normalizeIds(
       else out[key] = id;
     } else if (
       prop.type === "array" &&
+      prop.items?.type !== "object" && // 物の並びは識別子の並びではない（中の識別子は口が確かめる）
       Array.isArray(v) &&
       (UUID_MARK.test(prop.description ?? "") || UUID_MARK.test(prop.items?.description ?? ""))
     ) {
