@@ -442,6 +442,7 @@ const CARRY: PeriodReview = {
   details: CARRY_DETAILS,
   rows: CARRY_ROW_REVIEWS,
   selectedId: "ai-leads",
+  carryHeads: { prev: "8月", next: "9月（上乗せ後）", rest: "10月（残り）" },
   numbersLabel: "実績 ／ 目標値 · 達成率",
   carryTable: {
     note: "月の未達は翌月に上乗せして四半期を守ります。守れないなら見直しを提案します。",
@@ -453,7 +454,8 @@ const CARRY: PeriodReview = {
 const ALL = { on: true, scope: "全部", locked: true } as const;
 const OWN_GROUP = { on: true, scope: "自分のグループ", locked: false } as const;
 const OWN_ONLY = { on: true, scope: "自分の分だけ", locked: false } as const;
-const HIDDEN = { on: false, scope: "見せない", locked: false } as const;
+const MEMBER_OFF = { ...OWN_ONLY, on: false } as const;
+const VIEWER_OFF = { on: false, scope: "見える目標だけ", locked: false } as const;
 
 export const SHARE: ShareSettings = {
   draftTitle: "仮の案：まだ決まっていません",
@@ -461,9 +463,9 @@ export const SHARE: ShareSettings = {
     "ふりかえりを誰に見せるか・期間ごとに分けるか・この設定をどこに置くかは、まだ決まっていません。下の形は確かめるための仮の案です。",
   roles: ["管理者", "グループの長", "担当者", "閲覧のみ"],
   rows: [
-    { key: "monthly", label: "月次", cells: [ALL, OWN_GROUP, OWN_ONLY, HIDDEN] },
-    { key: "quarterly", label: "四半期", cells: [ALL, OWN_GROUP, HIDDEN, HIDDEN] },
-    { key: "carry", label: "繰り越し", cells: [ALL, OWN_GROUP, HIDDEN, HIDDEN] },
+    { key: "monthly", label: "月次", cells: [ALL, OWN_GROUP, OWN_ONLY, VIEWER_OFF] },
+    { key: "quarterly", label: "四半期", cells: [ALL, OWN_GROUP, MEMBER_OFF, VIEWER_OFF] },
+    { key: "carry", label: "繰り越し", cells: [ALL, OWN_GROUP, MEMBER_OFF, VIEWER_OFF] },
   ],
   notes: [
     "担当者には、会社とグループの数字は出しません。",

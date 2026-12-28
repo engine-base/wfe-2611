@@ -3,7 +3,7 @@
 //   見方は 3 つ（Tabs）：つながりで見る（共通の木と右の面 goals/tree の TreeSplit）／検証の表（table.tsx）／タイムライン（goal-gantt.tsx＝今のチケットのガント）。
 //   どの見方でも、選んだ行の右の面は同じ物（TreePane ＋ detail.tsx の NodeExtra）。その場の絞り込み・検索・選ぶ動きは部品が持つ。
 import { FlaskConical, Plus, Sparkles } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Button, Callout, Empty, NoAccess, SearchField, Tabs } from "@/components/k";
 import { PageBody, PageHeader, Row, Section, TextLink } from "@/components/k";
 import type { GanttRow } from "@/features/F7/gantt/views";
@@ -65,6 +65,20 @@ export interface HypothesesViewProps {
   stoppedRepairHref?: string;
   /** 採ったあとの形。あれば見方の代わりに出す */
   adopted?: HypAdopted;
+  /** 本体の動き。渡すと、押す物が本当に動く（下見は渡さない） */
+  live?: HypLive;
+}
+
+export interface HypLive {
+  onAdd: () => void;
+  /** いま足した仮説の id。変わると木がその行を選んだ形で開き直す */
+  created?: string;
+  /** 自分のAI に案を頼む。頼めない時は渡さない */
+  onAsk?: () => void;
+  /** 案を待っている・頼んでいる */
+  asking: boolean;
+  /** 選んだ行の操作（右の面の頭に出す） */
+  ops: (node: TreeNode) => ReactNode;
 }
 
 const SUB = "1 行 1 検証。効き目は判定日に決まります。効かなかったものも消しません（同じことをまた試さないため）。";
@@ -95,13 +109,13 @@ function TreeTab(p: HypothesesViewProps) {
   const nodes = useMemo(() => (all ? p.nodes : branchesOf(p.nodes, hits)), [all, p.nodes, hits]);
   return (
     <TreeSplit
+      key={p.live?.created ?? ""}
       label="仮説と施策の木"
       nodes={nodes}
       details={p.details}
       selectedId={p.selectedId}
       numbersLabel="実績 ／ 目標値 · 達成率（仮説は 今 → 目標）"
-      addLabel="下に足す"
-      rowMenu={ROW_MENU}
+      {...(p.live ? {} : { addLabel: "下に足す", rowMenu: ROW_MENU })}
       tools={
         <div className="k-v2hyp-tools">
           <SearchField
@@ -116,7 +130,12 @@ function TreeTab(p: HypothesesViewProps) {
           </span>
         </div>
       }
-      extra={(node) => <NodeExtra node={node} nodes={p.nodes} hyps={p.rows} />}
+      extra={(node) => (
+        <>
+          {p.live?.ops(node)}
+          <NodeExtra node={node} nodes={p.nodes} hyps={p.rows} />
+        </>
+      )}
     />
   );
 }
@@ -124,21 +143,42 @@ function TreeTab(p: HypothesesViewProps) {
 function StoppedBand({ href }: { href: string }) {
   return (
     <Callout tone="warn" title="自分のAIは止まっています">
-      人が見る・押すものはそのままです。自分のAIが候補を出す・施策をタスクに落とす部分だけ止まっています。止まった理由と直し方は{" "}
+      人が見る・押すものはそのままです。自分のAIが候補を出す部分だけ止まっています。止まった理由と直し方は{" "}
       <TextLink href={href}>止まっているものを直す</TextLink> にあります。
     </Callout>
   );
 }
 
-function HeaderActs({ aiName }: { aiName: string }) {
-  return (
-    <>
-      <Button variant="outlined" icon={<Plus size={16} />}>
-        仮説を足す
-      </Button>
-      <a className="k-btn" data-variant="ghost" data-size="md" href="/ai/talk">
+function AskButton({
+  aiName,
+  live,
+  variant,
+}: {
+  aiName: string;
+  live?: HypLive | undefined;
+  variant: "ghost" | "outlined";
+}) {
+  if (!live)
+    return (
+      <a className="k-btn" data-variant={variant} data-size="md" href="/ai/talk">
         {`${aiName}に候補を出してもらう`}
       </a>
+    );
+  if (!live.onAsk) return null;
+  return (
+    <Button variant={variant} disabled={live.asking} onClick={live.onAsk}>
+      {live.asking ? `${aiName}が候補を書いています` : `${aiName}に候補を出してもらう`}
+    </Button>
+  );
+}
+
+function HeaderActs({ aiName, live }: { aiName: string; live?: HypLive | undefined }) {
+  return (
+    <>
+      <Button variant="outlined" icon={<Plus size={16} />} onClick={() => live?.onAdd()}>
+        仮説を足す
+      </Button>
+      <AskButton aiName={aiName} live={live} variant="ghost" />
     </>
   );
 }
@@ -184,7 +224,12 @@ function AdoptedBody({ a, p }: { a: HypAdopted; p: HypothesesViewProps }) {
 export function HypothesesView(p: HypothesesViewProps) {
   return (
     <PageBody labelledBy="hypotheses-title">
-      <PageHeader id="hypotheses-title" title="仮説と施策" sub={SUB} actions={<HeaderActs aiName={p.aiName} />} />
+      <PageHeader
+        id="hypotheses-title"
+        title="仮説と施策"
+        sub={SUB}
+        actions={<HeaderActs aiName={p.aiName} live={p.live} />}
+      />
       {p.stoppedRepairHref ? <StoppedBand href={p.stoppedRepairHref} /> : null}
       {p.adopted ? (
         <AdoptedBody a={p.adopted} p={p} />
@@ -207,6 +252,7 @@ export function HypothesesView(p: HypothesesViewProps) {
                     selectedId={p.selectedId}
                     suggest={p.suggest}
                     {...(p.filter ? { filter: p.filter } : {})}
+                    {...(p.live ? { ops: p.live.ops } : {})}
                   />
                 ),
               },
@@ -223,7 +269,12 @@ export function HypothesesView(p: HypothesesViewProps) {
                     details={p.details}
                     selectedId={p.gantt.selectedId}
                     note={p.gantt.note}
-                    extra={(node) => <NodeExtra node={node} nodes={p.nodes} hyps={p.rows} fullSteps />}
+                    extra={(node) => (
+                      <>
+                        {p.live?.ops(node)}
+                        <NodeExtra node={node} nodes={p.nodes} hyps={p.rows} fullSteps />
+                      </>
+                    )}
                   />
                 ),
               },
@@ -237,10 +288,11 @@ export function HypothesesView(p: HypothesesViewProps) {
 
 export interface HypothesesEmptyViewProps {
   aiName: string;
+  live?: HypLive;
 }
 
 /** 仮説が 1 つも無い */
-export function HypothesesEmptyView({ aiName }: HypothesesEmptyViewProps) {
+export function HypothesesEmptyView({ aiName, live }: HypothesesEmptyViewProps) {
   return (
     <PageBody labelledBy="hypotheses-title">
       <PageHeader id="hypotheses-title" title="仮説と施策" sub={SUB} />
@@ -249,16 +301,14 @@ export function HypothesesEmptyView({ aiName }: HypothesesEmptyViewProps) {
         icon={<FlaskConical size={24} />}
         action={
           <Row>
-            <Button variant="primary" icon={<Plus size={16} />}>
+            <Button variant="primary" icon={<Plus size={16} />} onClick={() => live?.onAdd()}>
               仮説を足す
             </Button>
-            <a className="k-btn" data-variant="outlined" data-size="md" href="/ai/talk">
-              {`${aiName}に候補を出してもらう`}
-            </a>
+            <AskButton aiName={aiName} live={live} variant="outlined" />
           </Row>
         }
       >
-        出た仮説から採るものを決め、施策に予算を置いてタスクまで落とします。最初の 1 件が入るとここに並びます。
+        出た仮説から採るものを決め、施策に予算と期間を置いてチケットにします。最初の 1 件が入るとここに並びます。
       </Empty>
     </PageBody>
   );

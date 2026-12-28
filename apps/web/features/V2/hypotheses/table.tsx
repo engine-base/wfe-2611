@@ -3,7 +3,7 @@
 //   帯と表は下絵の共通の部品（features/V2/list-table の ListBand・useListFilter・ListTable）。右は木と同じ面（TreePane）。
 //   部品の決まり（状態の札の並び StatusChips）：いつ＝木の上と表の上の絞り込み／形＝「全部 6」「候補 2」…の札・選んだ札は色／押した後＝その状態の仮説だけが残る（もう 1 度「全部」で戻る）。
 import { Sparkles } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Button, Row } from "@/components/k";
 import { TreePane, type NodeDetail, type TreeNode } from "@/features/V2/goals/tree";
 import {
@@ -32,6 +32,10 @@ export interface AiSuggest {
   name: string;
   text: string;
   acts: readonly string[];
+  /** 押した時の動き（acts の字を渡す） */
+  onAct?: (act: string) => void;
+  /** 答えを待っている間（押せない） */
+  busy?: boolean;
 }
 
 const ANY = "all";
@@ -88,7 +92,12 @@ export function AiCard({ ai }: { ai: AiSuggest }) {
       {ai.acts.length > 0 ? (
         <Row>
           {ai.acts.map((a, i) => (
-            <Button key={a} variant={i === 0 ? "outlined" : "ghost"}>
+            <Button
+              key={a}
+              variant={i === 0 ? "outlined" : "ghost"}
+              disabled={ai.busy ?? false}
+              onClick={() => ai.onAct?.(a)}
+            >
               {a}
             </Button>
           ))}
@@ -107,6 +116,8 @@ export interface HypTableProps {
   suggest: AiSuggest;
   /** 最初から掛かっている絞り込み */
   filter?: HypFilter;
+  /** 右の面に足す、選んだ行の操作 */
+  ops?: (node: TreeNode) => ReactNode;
 }
 
 export function TablePanel(p: HypTableProps) {
@@ -196,8 +207,8 @@ export function TablePanel(p: HypTableProps) {
       header: "判定",
       cell: (h) => (
         <span className="k-v2hyp-cell">
-          <span>{h.due}</span>
-          <span className="k-v2hyp-sub">{h.judged ? "判定済" : "判定"}</span>
+          <span>{h.due || "決めていない"}</span>
+          {h.due ? <span className="k-v2hyp-sub">{h.judged ? "判定済" : "判定"}</span> : null}
         </span>
       ),
     },
@@ -226,7 +237,12 @@ export function TablePanel(p: HypTableProps) {
             node={node}
             trail={parentsOf(p.nodes, node.id)}
             detail={p.details[node.id]}
-            extra={<NodeExtra node={node} nodes={p.nodes} hyps={p.rows} fullSteps />}
+            extra={
+              <>
+                {p.ops?.(node)}
+                <NodeExtra node={node} nodes={p.nodes} hyps={p.rows} fullSteps />
+              </>
+            }
             onPick={setPicked}
           />
         ) : null}
