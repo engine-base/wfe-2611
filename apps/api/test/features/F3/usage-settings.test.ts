@@ -46,17 +46,22 @@ const always = async (p: Person) => {
   const r = await f.req("GET", "/bridge/devices", { headers: p.auth });
   return Object.fromEntries(((await json(r)).data as unknown as Row[]).map((x) => [String(x["id"]), x["always_use"]]));
 };
-const queue = async (p: Person) =>
+const queue = async (p: Person, kind = "chat") =>
   (
     await f.admin.query<{ id: string }>(
-      `insert into bridge_jobs (tenant_id, member_id, state_id, prompt, created_by)
-       values ($1, $2, 'queued', '宛先の無い仕事', $2) returning id`,
-      [p.tenantId, p.id],
+      `insert into bridge_jobs (tenant_id, member_id, state_id, prompt, kind, created_by)
+       values ($1, $2, 'queued', '宛先の無い仕事', $3, $2) returning id`,
+      [p.tenantId, p.id, kind],
     )
   ).rows[0]!.id;
-const take = async (sessionId: string) =>
-  (await f.admin.query<{ id: string }>("select job_id as id from app.bridge_take_job_inner($1)", [sessionId])).rows[0]
-    ?.id ?? null;
+/** その PC が仕事を取る。protocol は Bridge の約束の版（K-2017 から、取る関数は版を受け取る） */
+const take = async (sessionId: string, protocol = 7) =>
+  (
+    await f.admin.query<{ id: string }>("select job_id as id from app.bridge_take_job_inner($1, false, $2)", [
+      sessionId,
+      protocol,
+    ])
+  ).rows[0]?.id ?? null;
 /** Bridge が届ける枠の知らせ（limit）を 1 つ */
 const limit = async (p: Person, sessionId: string, window: string, utilization: number, resetsAt: number) => {
   const job = await queue(p);
@@ -253,5 +258,25 @@ describe("K-1959 PC と使った量の設定", () => {
     expect(await take(b.device_id)).toBeNull();
     await wake(a.device_id);
     expect(await take(a.device_id)).toBe(j2);
+  });
+
+  it("K1959-API-011 いつも使う PC が生きているが版が古い（6）：新しい種類の仕事は版 7 のほかの PC が受け取る。前からの種類の仕事はほかの PC に渡らず、いつも使う PC が受け取る。版 7 になったら、新しい種類もその PC だけが受け取る", async () => {
+    const p = await newPerson();
+    const a = await connect(p, "PC A");
+    const b = await connect(p, "PC B");
+    await setOk(p, { primary_device_id: a.device_id });
+    const protocolOf = (id: string, v: number) =>
+      f.admin.query("update sessions set bridge_protocol = $2 where id = $1", [id, v]);
+    await protocolOf(a.device_id, 6);
+    await protocolOf(b.device_id, 7);
+    const fresh = await queue(p, "ledger_ai");
+    const old = await queue(p);
+    expect(await take(b.device_id, 7)).toBe(fresh);
+    expect(await take(b.device_id, 7)).toBeNull();
+    expect(await take(a.device_id, 6)).toBe(old);
+    await protocolOf(a.device_id, 7);
+    const next = await queue(p, "ledger_ai");
+    expect(await take(b.device_id, 7)).toBeNull();
+    expect(await take(a.device_id, 7)).toBe(next);
   });
 });
