@@ -1,11 +1,13 @@
 "use client";
 // K-682 ナレッジの画面の入れ物（/knowledge・/knowledge/<ページの id>）。外枠は TicketShell（screen="knowledge"）。
 //   木とページを口から読み（use-knowledge.ts）、答えを部品の値に直して（shape.ts）、K-670 の部品に渡す。
-//   操作の動きは後ろの葉が page-slots.ts の PAGE_SLOTS に 1 行ずつ足す。動きの無い操作は押せない形で出す
+//   操作の動きは後ろの葉が page-slots.ts の PAGE_SLOTS に 1 行ずつ足す。動きの無い操作は押せない形で出す。
+//   置くのは app/(work)/knowledge/layout.tsx（K-2046）：ページを替えても木（KnowledgeBody）は残し、本文と小窓（PageParts）だけをページごとに作り直す
+//   （小窓の状態が次のページに残ると、別のページを消す・動かす事故になる）
 import { BookOpen } from "lucide-react";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Doc } from "@kaname/contracts";
 import { Button, Empty, Loading, useNotify } from "@/components/k";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
@@ -18,7 +20,7 @@ import { KnowledgeLayout } from "./knowledge-layout";
 import { LoadFailed, PageNoAccess } from "./states";
 import { CopyBand, DeclinedBand, PageView, SharedBand, WaitingBand, type BandHandlers } from "./page-views";
 import { MUST_BLOCKED_TOO_LONG } from "./must-shape";
-import { PAGE_SLOTS, mergeSlots, type MergedSlots, type PageCtx } from "./page-slots";
+import { PAGE_SLOTS, mergeSlots, type AddTarget, type MergedSlots, type PageCtx } from "./page-slots";
 import { bandAt, bandWho } from "./raise-shape";
 import { copyFromText, sharedWriter } from "./share-shape";
 import {
@@ -143,6 +145,19 @@ function partHandlers(merged: MergedSlots) {
 }
 
 // ---------------------------------------------------------------- 入れ物
+/** 初めて開いた時、道の問い合わせを読めるまでの形（木は読み込み中・本文も読み込み中） */
+export function KnowledgePageLoading() {
+  return (
+    <ShellFrame screen="knowledge" crumbs={[{ label: "ナレッジ", href: "/knowledge" }]}>
+      <KnowledgeLayout tree={{ data: EMPTY_TREE, state: "loading", acts: { hrefOf, inertAdd: true } }} place="ナレッジ">
+        <Card>
+          <Loading />
+        </Card>
+      </KnowledgeLayout>
+    </ShellFrame>
+  );
+}
+
 export function KnowledgePage({ pageId }: { pageId?: string }) {
   const { roles } = useMyRoles();
   const allowed = roles === undefined ? undefined : roles.some((r) => NAV.screens.knowledge.roles.includes(r));
@@ -163,7 +178,6 @@ export function KnowledgePage({ pageId }: { pageId?: string }) {
 
 function KnowledgeBody({ pageId, ready }: { pageId: string | undefined; ready: boolean }) {
   const router = useRouter();
-  const notify = useNotify();
   const tree = useKnowledgeTree(ready);
   const page = useKnowledgePage(pageId, ready);
   const reload = useReloadKnowledge(pageId);
@@ -173,11 +187,14 @@ function KnowledgeBody({ pageId, ready }: { pageId: string | undefined; ready: b
   const [openFolders, setOpenFolders] = useState<ReadonlySet<string>>(new Set());
   const seededFor = useRef<string | null>(null);
   const [prevPage, setPrevPage] = useState(pageId);
+  // 木の「＋」の動きは本文の側（PageParts）が持つ。押した時に読む
+  const addRef = useRef<((target: AddTarget) => void) | undefined>(undefined);
 
-  // ページの id が替わったら書いている印を戻す（/knowledge/a と /knowledge/b は同じ入れ物で作り直されないため）
+  // ページの id が替わったら書いている印を戻し、引き出しの木を閉じる（/knowledge/a と /knowledge/b は同じ入れ物で作り直されないため）
   if (prevPage !== pageId) {
     setPrevPage(pageId);
     setEditingRaw(editingAfterNavigation(prevPage, pageId, editing));
+    setDrawerOpen(false);
   }
 
   // 初めから開くフォルダ：開いているページの親（木が届いた時・ページを替えた時に足す。閉じた物は戻さない）。
@@ -192,6 +209,8 @@ function KnowledgeBody({ pageId, ready }: { pageId: string | undefined; ready: b
   //   そのあと道から edit を外す（再読み込みは読む形）。書けない人・読めない人は読む形のまま
   const editHandled = useRef<string | null>(null);
   useEffect(() => {
+    // ページを離れたら忘れる（一覧に戻ってから同じページの「書き方を直す」をもう一度押せる）
+    if (!pageId) editHandled.current = null;
     if (!pageId || editHandled.current === pageId) return;
     if (!page.data && !page.isError) return;
     editHandled.current = pageId;
@@ -212,22 +231,7 @@ function KnowledgeBody({ pageId, ready }: { pageId: string | undefined; ready: b
   }, [drawerOpen]);
 
   const go = (href: string) => router.push(href as Route);
-  const ctx: PageCtx = {
-    page: page.data,
-    tree: tree.data,
-    go,
-    reload,
-    setEditing: setEditingRaw,
-    notify: (text) => notify(text),
-    revealFolders: (ids) => {
-      if (ids.length) setOpenFolders((cur) => new Set([...cur, ...ids]));
-    },
-  };
-  const adminCtx: AdminCtx = { tree: tree.data, go, reload, notify: (text, o) => notify(text, o ?? {}) };
   const registered = registeredLists();
-  // 後ろの葉の差し込み（hook として毎回同じ順で呼ぶ・ページが無い間も呼ぶ）
-  const slots = PAGE_SLOTS.map((use) => use(ctx));
-  const merged = mergeSlots(slots);
 
   const treeProps: KnowledgeTreeProps = {
     data: tree.data ? shapeTree(tree.data, openFolders) : EMPTY_TREE,
@@ -260,14 +264,10 @@ function KnowledgeBody({ pageId, ready }: { pageId: string | undefined; ready: b
           return next;
         }),
       // 木の「＋」で小窓を開いたら、引き出しの木は閉じる（下絵 kn-add は狭い幅で木を出さない・PM の決め 2026-11-28）
-      ...(merged.add
-        ? {
-            onAdd: (target: Parameters<NonNullable<typeof merged.add>>[0]) => {
-              setDrawerOpen(false);
-              merged.add?.(target);
-            },
-          }
-        : { inertAdd: true }),
+      onAdd: (target) => {
+        setDrawerOpen(false);
+        addRef.current?.(target);
+      },
     },
   };
 
@@ -290,23 +290,88 @@ function KnowledgeBody({ pageId, ready }: { pageId: string | undefined; ready: b
   }
 
   return (
+    <KnowledgeLayout tree={treeProps} place={place} onOpenDrawer={() => setDrawerOpen(true)}>
+      <PageParts
+        key={pageId ?? ""}
+        pageId={pageId}
+        admin={admin}
+        tree={tree.data}
+        page={page}
+        editing={editing}
+        onEditing={setEditingRaw}
+        onReveal={(ids) => setOpenFolders((cur) => new Set([...cur, ...ids]))}
+        reload={reload}
+        go={go}
+        addRef={addRef}
+      />
+    </KnowledgeLayout>
+  );
+}
+
+interface PagePartsProps {
+  pageId: string | undefined;
+  admin: AdminState;
+  tree: ReturnType<typeof useKnowledgeTree>["data"];
+  page: MainProps["page"];
+  editing: boolean;
+  onEditing: (on: boolean) => void;
+  onReveal: (ids: readonly string[]) => void;
+  reload: PageCtx["reload"];
+  go: (href: string) => void;
+  /** 木の「＋」を押した時の動きを、木の側に渡す所 */
+  addRef: RefObject<((target: AddTarget) => void) | undefined>;
+}
+
+/** 本文と小窓。ページごとに作り直す（呼ぶ側が key にページの id を渡す）：前のページの小窓・書きかけの操作を次のページに持ち越さない */
+function PageParts(p: PagePartsProps) {
+  const { pageId, admin, tree, page, editing, reload, go, addRef } = p;
+  const notify = useNotify();
+  // 離れたページの遅い答えが、いま開いているページの「書いている印」を変えないように、置いてある間だけ伝える
+  const here = useRef(false);
+  const setEditing = (on: boolean) => {
+    if (here.current) p.onEditing(on);
+  };
+  const ctx: PageCtx = {
+    page: page.data,
+    tree,
+    go,
+    reload,
+    setEditing,
+    notify: (text) => notify(text),
+    revealFolders: (ids) => {
+      if (ids.length) p.onReveal(ids);
+    },
+  };
+  const adminCtx: AdminCtx = { tree, go, reload, notify: (text, o) => notify(text, o ?? {}) };
+  // 後ろの葉の差し込み（hook として毎回同じ順で呼ぶ・ページが無い間も呼ぶ）
+  const slots = PAGE_SLOTS.map((use) => use(ctx));
+  const merged = mergeSlots(slots);
+  const add = merged.add;
+  useLayoutEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    addRef.current = add;
+  });
+  return (
     <>
-      <KnowledgeLayout tree={treeProps} place={place} onOpenDrawer={() => setDrawerOpen(true)}>
-        {admin.view === "admin" ? (
-          <AdminBody tree={tree.data} list={admin.list} ctx={adminCtx} onBack={() => go("/knowledge")} />
-        ) : (
-          <Main
-            pageId={pageId}
-            tree={tree.data}
-            page={page}
-            merged={merged}
-            editing={editing}
-            setEditing={setEditingRaw}
-            onBack={() => go("/knowledge")}
-            onRetryPage={() => reload({ page: true })}
-          />
-        )}
-      </KnowledgeLayout>
+      {admin.view === "admin" ? (
+        <AdminBody tree={tree} list={admin.list} ctx={adminCtx} onBack={() => go("/knowledge")} />
+      ) : (
+        <Main
+          pageId={pageId}
+          tree={tree}
+          page={page}
+          merged={merged}
+          editing={editing}
+          setEditing={setEditing}
+          onBack={() => go("/knowledge")}
+          onRetryPage={() => reload({ page: true })}
+        />
+      )}
       {merged.overlays.map((o, i) => (
         <Fragment key={i}>{o}</Fragment>
       ))}

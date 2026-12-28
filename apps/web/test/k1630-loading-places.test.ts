@@ -164,7 +164,7 @@ const PLACES: Readonly<Record<string, Place>> = {
   "features/F7/overview/overview-view.tsx": { n: 2, at: "一覧の本文（余白のある .k-list-body の中）" },
   "features/F9/knowledge/admin-main.tsx": { n: 1, at: "余白のあるカード Card の中（形 lines）" },
   "features/F9/knowledge/dialogs.tsx": { n: 1, at: "小窓 Dialog の本文（余白のある .k-dialog-body・形 lines）" },
-  "features/F9/knowledge/knowledge-page.tsx": { n: 3, at: "余白のあるカード Card の中（形 lines）" },
+  "features/F9/knowledge/knowledge-page.tsx": { n: 4, at: "余白のあるカード Card の中（形 lines）" },
   "features/F9/knowledge/review-admin.tsx": { n: 2, at: "余白のあるカード Card の中（形 lines）" },
   "features/F9/settings/fields-container.tsx": { n: 1, at: "頁の枠の中（形 lines）" },
   "features/F9/settings/settings-page.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
