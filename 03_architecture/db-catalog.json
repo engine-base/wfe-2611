@@ -804,7 +804,7 @@
   "ops_skill_tags": {
    "class": "internal",
    "why": "配るスキルのタグの一覧（app スキーマ・アプリの役は直に触れない）。運営の「配るもの」の関数が読み書きする（K-2032）"
-   },
+  },
   "company_model_changes": {
    "class": "internal",
    "why": "会社の定義に書いた時の変更の記録（app スキーマ・アプリの役は直に触れない）。定義の表の trigger が関数 app.company_model_mark で書き、app.company_model_read を口 getCompanyModel が読む（K-2020）"
