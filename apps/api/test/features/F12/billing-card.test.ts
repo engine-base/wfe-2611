@@ -40,6 +40,7 @@ beforeAll(async () => {
     payment: { secretKey: "x", publishableKey: PUBLIC_KEY, webhookSecret: "x" },
   });
   off = await startBillingOps("k2043off", HOOKS);
+  t.limits["chargeOpsCardInvoices"] = 1000; // このファイルだけで 1 分の上限（回数）を超える
   for (const b of [t, off])
     afterClose(async () => {
       const own = [`${b.run}%`];

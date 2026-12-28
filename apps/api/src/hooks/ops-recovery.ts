@@ -22,7 +22,12 @@ export const register = defineHooks({
     opsRecoveryHooks({
       appPool: d.appPool,
       ...(d.mailer ? { mailer: d.mailer } : {}),
-      config: { opsEmail: d.config.opsEmail },
+      // 要求の時に読む（make で読まない・葉の土台 leafHooks は appPool しか渡さない）
+      config: {
+        get opsEmail() {
+          return d.config.opsEmail;
+        },
+      },
     }),
   fuzz: "same",
 });

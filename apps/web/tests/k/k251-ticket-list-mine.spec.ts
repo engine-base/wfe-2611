@@ -427,8 +427,7 @@ test("K251-UI-022 0 件の画面の「分身と話して作る」（K-2049・D-2
   const m = await mockList(page, { list: () => ok([], { next_cursor: null }) });
   await open(page);
   await page.locator('[data-state="empty"]').getByRole("button", { name: "分身と話して作る", exact: true }).click();
-  await expect(page).toHaveURL(/[?&]new=1/);
-  await expect(page).toHaveURL(/[?&]how=ai/);
+  await expectArrived(page, (u) => u.searchParams.get("new") === "1" && u.searchParams.get("how") === "ai");
   await expect(page.getByRole("region", { name: "AI との会話" })).toBeVisible();
   expect(m.otherCalls.filter((c) => !c.startsWith("GET "))).toEqual([]);
 });

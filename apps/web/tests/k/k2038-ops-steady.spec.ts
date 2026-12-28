@@ -124,6 +124,7 @@ type Watched = Window & { __k2038?: Seen };
 
 /** 今の形を正として、描きの回ごとに見張る。keep は在り続ける部品・still はその中で字も変わらない部品 */
 async function watch(page: Page, keep: readonly string[] = [], still: readonly string[] = keep): Promise<void> {
+  await expect(page.locator("#k-main h1").first()).toBeVisible();
   await page.evaluate(
     ({ menuSel, keep, still }) => {
       const w = window as Watched;
@@ -348,7 +349,7 @@ test.describe("K-2038 押しても消えない", () => {
     );
     release();
     await settled(page);
-    expect(bills.listQueries.length).toBe(asked + 1);
+    await expect.poll(() => bills.listQueries.length).toBe(asked + 1);
     await expect(page.locator("#k-main .k-op-stat-label").first()).not.toHaveText(before);
   });
 });

@@ -3,10 +3,10 @@
 //   丸ごと読み直していた時と同じに、移った先の画面は新しく読む：手元の答えに古い印を付けておき、移った先が使う物だけがその画面で読まれる。
 //   チケットの 1 件へは features/F5/approve-complete/ticket-link.tsx（そのチケットの前の答えも捨てる）を使う。
 //   別の窓で開く（⌘・中のボタン）は Link がブラウザに任せるので、何もしない
-import { useQueryClient } from "@tanstack/react-query";
+import { QueryClientContext } from "@tanstack/react-query";
 import type { Route } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 
 interface Props {
   href: string;
@@ -16,13 +16,14 @@ interface Props {
 }
 
 export function AppLink({ href, className = "k-link", children }: Props) {
-  const qc = useQueryClient();
+  // 口の答えを持たない所（字だけの見本・サーバーで描く字）でもリンクは出す
+  const qc = useContext(QueryClientContext);
   return (
     <Link
       className={className}
       href={href as Route}
       prefetch={false}
-      onNavigate={() => void qc.invalidateQueries({ refetchType: "none" })}
+      onNavigate={() => void qc?.invalidateQueries({ refetchType: "none" })}
     >
       {children}
     </Link>

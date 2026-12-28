@@ -373,6 +373,13 @@
     flex: none;
     height: auto;
     padding: 0;
+  }
+  /* 地を消すのは点だけの所。2 日以上の帯と「週」は、色のタグの地をそのまま出す */
+  .k-f7-calendar-table:not([data-span="week"])
+    .k-f7-calendar-items
+    > li:is(:not([data-days]), [data-days="1"])
+    > .k-f7-calendar-item
+    > .k-color-tag {
     background: none;
   }
   .k-f7-calendar-item .k-color-tag-text {
@@ -407,7 +414,6 @@
     flex: 1;
     height: var(--k-c-color-tag-sm-height);
     padding: 0 var(--k-s-xs);
-    background: var(--k-tag-soft);
   }
   .k-f7-calendar-items > li[data-days]:not([data-days="1"]) .k-color-tag-text {
     display: block;
@@ -450,7 +456,6 @@
     flex: 1;
     height: var(--k-c-color-tag-sm-height);
     padding: 0 var(--k-s-sm);
-    background: var(--k-tag-soft);
   }
   .k-f7-calendar-table[data-span="week"] .k-color-tag-text {
     display: block;

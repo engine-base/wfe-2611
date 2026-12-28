@@ -200,7 +200,7 @@ test("K2035-UI-009 読めない：中は「読めません。もう一度読む�
   await group(menu(page)).click();
   const retry = inside(menu(page)).getByRole("button", { name: RETRY, exact: true });
   await expect(retry).toBeVisible();
-  expect(m.reads.ledgers).toBe(1);
+  await expect.poll(() => m.reads.ledgers).toBe(1);
   await retry.click();
   await expect(inside(menu(page)).getByRole("link")).toHaveCount(3);
   await expect.poll(() => m.reads.ledgers).toBe(2);
