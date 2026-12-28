@@ -185,7 +185,7 @@ SCREEN_PATCH = {
  "tasks": ("タスク", "自分が担当のチケットを今日の分で見る。朝に今日やる分を決め、日中に片づけ、夕方に残りを整理する。申し送り・AI の候補・会話のまとめ・詰まっている・引き継げる仕事・行き先のないタスクもここで見る。タスクは別のデータを持たず、行はチケット", "今日を確定する", ["一日の計画", "チケット", "申し送り", "記憶のまとめ", "自分のAI"], ["D-200.14", "D-068", "D-071"]),
  "records": ("台帳", "グループごとの台帳の 1 件を、工程のカンバンかリストで見て、止まっているものを見つける。台帳ごとに画面は作らない。顧客リストは自分のAI の下書きを確かめてから入れる", "1件をひらく", ["台帳", "レコード", "段階"], ["D-200.11", "D-038", "D-039", "D-014", "D-076"]),
  "record-detail": ("台帳の1件", "1 件の中身・次の一手・子チケット・つながり・動きを見て、次の段階へ動かす。動かすと、その段階に決めてある仕事が配られる", "次の段階へ", ["レコード", "段階", "チケット", "証跡"], ["D-200.11", "D-038", "D-039", "D-010"]),
- "company-model": ("会社モデル", "目標・台帳の形・くり返すチケット・スキル・組織・決まり・記憶が 1 つの定義として今どうなっているかと、版の履歴・テンプレを見る。いまの定義をテンプレとして保存する", "中身を見る", ["会社モデル", "目標", "台帳の定義", "スキル", "メンバー", "記憶", "テンプレ", "変更履歴", "層"], ["D-200.13", "D-010", "D-024", "D-003", "D-039"]),
+ "company-model": ("会社モデル", "目標・台帳の形・くり返すチケット・スキル・組織・決まり・記憶が 1 つの定義として今どうなっているかと、版の履歴・テンプレを見る。いまの定義をテンプレとして保存する", "中身を見る", ["会社モデル", "目標", "台帳の定義", "スキル", "メンバー", "記憶", "テンプレ", "変更履歴", "層"], ["D-200.13", "D-200.19", "D-010", "D-024", "D-003", "D-039"]),
  "inquiry": ("問い合わせ", "右上の顔 › 困ったとき・お知らせ から運営に聞く（いま見ている画面の情報を付けられる）。返事と状態をここで見る", "問い合わせる", ["問い合わせ"], ["D-128.71", "D-125.24", "D-075.1"]),
  "notices": ("お知らせ", "困ったとき・お知らせ で運営からのお知らせ（リリース・障害・メンテ）といまの稼働状況を見る。障害の間は上の帯にも出る", "読む", ["お知らせ"], ["D-128.71", "D-125.127"]),
  "billing": ("請求書", "ワークスペースの管理 › 設定 で請求書・振込先・請求先・払われたか と、プランの値段が変わる知らせを見る（請求書払い）", "請求書を開く", ["プラン", "請求"], ["D-128.69", "D-128.72", "D-125.125"]),
@@ -298,12 +298,11 @@ NAV_SECTIONS = [
  ("approvals", "承認待ち", "check", ["approvals"], ["D-127.10", "D-125.107"]),
  ("ai", "（名前）のAI", "bot", ["ai-activity", "clone-chat", "skills"], ["D-200.9", "D-127.10", "D-127.11", "D-128.16", "D-128.38", "D-128.40", "D-152.22"]),
  ("knowledge", "ナレッジ", "book", ["knowledge"], ["D-127.10", "D-125.109"]),
- ("company", "ワークスペースの管理", "building", ["members", "member-detail", "layers", "masters", "audit", "company-settings", "billing", "account-close", "llm-routes"], ["D-127.10", "D-128.47", "D-128.48", "D-200.6", "D-200.7", "D-200.8"]),
+ ("company", "ワークスペースの管理", "building", ["members", "member-detail", "layers", "masters", "audit", "company-settings", "company-model", "billing", "account-close", "llm-routes"], ["D-127.10", "D-128.47", "D-128.48", "D-200.6", "D-200.7", "D-200.8", "D-200.13", "D-200.19", "D-003"]),
  ("requests", "届いた依頼", "briefcase", ["requests"], ["D-127.10", "D-155.35"]),
- # v2 で増えた主ナビ（K-2017・通した下絵 /dev/mock/v2 の並び：届いた依頼のすぐ下に タスク・台帳・会社モデル）。目標は目標の葉が 台帳 と 会社モデル の間に足す
+ # v2 で増えた主ナビ（K-2017・通した下絵 /dev/mock/v2 の並び：届いた依頼のすぐ下に タスク・台帳。会社モデルは D-200.19 でワークスペースの管理の中へ移した）。目標は目標の葉が 台帳 の下に足す
  ("tasks", "タスク", "list-checks", ["tasks"], ["D-200.14", "D-068"]),
  ("records", "台帳", "clipboard-list", ["records", "ledger-def", "record-detail"], ["D-200.11", "D-038", "D-039"]),
- ("model", "会社モデル", "building-2", ["company-model"], ["D-200.13", "D-003"]),
  ("me", "自分のメニュー", "circle-user", ["account", "credentials", "bridge-setup", "inquiry", "notices"], ["D-127.10", "D-128.55", "D-128.71"]),
  ("portal", "クライアントの場所", "inbox", ["portal"], ["D-127.10", "D-125.46"]),
  ("admin", "運営", "life-buoy", ["ops-home", "ops-tenant", "ops-support", "ops-notices", "ops-billing", "ops-skills", "ops-plans", "ops-audit", "ops-llm", "ops-disclosure", "ops-team"], ["D-127.10", "D-125.129", "D-128.67", "D-200.2", "D-200.4", "D-200.5", "D-200.16"]),
@@ -311,8 +310,8 @@ NAV_SECTIONS = [
 # 下のタブ（スマホ）に出す短い名前（K-138・キャンバス MobileList）。並べ方の正は 1 か所（screen-derivation §6）なので、名前もここに持つ
 NAV_TABS = {"tickets": "チケット", "approvals": "承認", "ai": "AI"}
 NAV_SECTIONS_BY_ROLE = {
- "R1": ["tickets", "approvals", "ai", "knowledge", "requests", "tasks", "records", "model", "company", "me"],
- "R2": ["tickets", "approvals", "ai", "knowledge", "requests", "tasks", "records", "model", "company", "me"],
+ "R1": ["tickets", "approvals", "ai", "knowledge", "requests", "tasks", "records", "company", "me"],
+ "R2": ["tickets", "approvals", "ai", "knowledge", "requests", "tasks", "records", "company", "me"],
  "R3": ["tickets", "approvals", "ai", "knowledge", "tasks", "records", "company", "me"],
  "R4": ["portal", "me"],
  "R6": ["admin"],

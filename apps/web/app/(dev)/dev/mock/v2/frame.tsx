@@ -3,7 +3,7 @@
 //   見本の値：顧客 ENGINE BASE・人は 高本 聖斗（R2）。葉（K-2001〜K-2012）は書き換えない（足したい物は K-2000 に足す）
 //   左のメニュー：土台は本番の物そのまま（Shell に役 R2 を渡して lib/nav.ts ← flow.json の並びを出す：
 //   「チケットを作る」・チケット・承認待ち・（名前）のAI・ナレッジ・届いた依頼・グループ・ワークスペースの管理）。
-//   タスク・台帳・会社モデルは本番の項目（K-2017）で、行き先だけ下絵の道へ差し替える（NAV_HREFS）。まだ本番に無い 目標 は本番の項目のすぐ下
+//   タスク・台帳は本番の項目（K-2017）で、行き先だけ下絵の道へ差し替える（NAV_HREFS）。まだ本番に無い 目標 は本番の項目のすぐ下
 //   （Shell の口 afterMain）。下見用の見出しは置かない。「台帳」は押すと開く行で、中に見本の台帳の名前が並ぶ（ledger-side.tsx・K-2035）。
 //   見るための入口「下絵の一覧」だけ一番下（belowGroups）。Shell には口 afterMain を 1 つ足した（渡さなければ何も変わらない）
 import { useEffect, type ReactNode } from "react";
@@ -43,7 +43,6 @@ const SHELL_HERE: Record<string, string> = {
 const NAV_HREFS: Record<string, string> = {
   tasks: mockHref("tasks"),
   records: mockHref("records"),
-  "company-model": mockHref("company-model"),
 };
 
 /** 「チケットを作る」：下見では押しても何も開かない（見た目と場所を本番と同じにするために置く） */
