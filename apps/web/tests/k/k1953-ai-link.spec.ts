@@ -94,15 +94,19 @@ test("K1953-UI-001 入口：自分の設定の左メニューに「AI との連�
   await expect.poll(() => mk.count("read")).toBe(1);
 });
 
-test("K1953-UI-002 この環境で ChatGPT が使えない（client ID が無い）：ChatGPT の行と「ChatGPT と連携する」は出ない。Claude の行と「AI を動かす場所」は出る（壊れない）", async ({
+test("K1953-UI-002 この環境で ChatGPT が使えない（client ID が無い）：ChatGPT の行は「準備中」の札と訳で出て、押す所は出ない。Claude の行と「AI を動かす場所」は出る（K-2041）", async ({
   page,
 }) => {
   await mockLinks(page, { available: false });
   await openAt(page, owner.token, "/account/ai-link");
   await expect(page.getByRole("heading", { level: 2, name: "AI を動かす場所", exact: true })).toBeVisible();
   await expect(row(page, "claude")).toHaveCount(1);
-  await expect(row(page, "chatgpt")).toHaveCount(0);
-  await expect(linkBtn(page)).toHaveCount(0);
+  await expect(row(page, "chatgpt")).toHaveAttribute("data-state", "soon");
+  await expect(row(page, "chatgpt").getByText("準備中", { exact: true })).toBeVisible();
+  await expect(
+    row(page, "chatgpt").getByText("まだ使えません。OpenAI の許可が下りると、ここで連携できます", { exact: true }),
+  ).toBeVisible();
+  await expect(row(page, "chatgpt").getByRole("button")).toHaveCount(0);
 });
 
 test("K1953-UI-003 連携する：「ChatGPT と連携する」→ 始める口が返した URL へ移る → 戻りの code と state を戻りの口へ 1 回だけ送る → 道から code と state が消え、札が「連携済み」・「連携を外す」が出る", async ({
@@ -261,5 +265,24 @@ test("K1953-UI-010 下絵 v107-ai-link-unlink：連携済みの ChatGPT の行�
   await expect(row(page, "chatgpt").getByText("連携済み", { exact: true })).toBeVisible();
   await expect(row(page, "claude").getByRole("button")).toHaveCount(0);
   await expect(linkBtn(page)).toHaveCount(0);
+  expect(calls).toEqual([]);
+});
+
+test("K2041-MK-001 下絵 v107-ai-link-soon：ChatGPT の行は「準備中」と訳で、押す所は無い。口は呼ばず、幅 320・375 で横にはみ出さない", async ({
+  page,
+}) => {
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname.startsWith("/api/")) calls.push(r.url());
+  });
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/dev/mock/v107-gray/v107-ai-link-soon");
+    await expect(row(page, "chatgpt")).toHaveAttribute("data-state", "soon");
+    await expect(row(page, "chatgpt").getByText("準備中", { exact: true })).toBeVisible();
+    await expect(row(page, "chatgpt").getByRole("button")).toHaveCount(0);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over, `幅 ${width}`).toBeLessThanOrEqual(0);
+  }
   expect(calls).toEqual([]);
 });

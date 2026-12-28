@@ -3,13 +3,20 @@
 //   上のカード：AI ごとに 1 行（Claude＝PC でつなぐ／ChatGPT＝ChatGPT にログインして許可する。PC もインストールも要らない）。
 //   下のカード：AI を動かす場所。見た目は通した下絵（/dev/mock/v107-gray の v107-ai-link）と同じ部品。
 //   「ChatGPT と連携する」→ 口が返した URL へ移る → 許した後にこの道へ code と state つきで戻る → 口に送って、道から消す。
-//   client ID の無い環境（available.chatgpt が偽）では、ChatGPT の行は出さない（壊さない）
+//   client ID の無い環境（available.chatgpt が偽）では、ChatGPT の行を「準備中」で出し、押す所は出さない（K-2041・D-199.10）
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Route } from "next";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ErrorState, LoadingBody, PAGE_ERROR } from "@/components/k";
 import { MeShell } from "@/features/F10/account/me-shell";
-import { AI_SCREEN_NAME, AiLink, AiRoute, type AiId, type AiLinkItem } from "@/features/F3/connect-pc/ai-link";
+import {
+  AI_SCREEN_NAME,
+  AiLink,
+  AiRoute,
+  CHATGPT_SOON,
+  type AiId,
+  type AiLinkItem,
+} from "@/features/F3/connect-pc/ai-link";
 import { jstShort } from "@/features/F10/members/use-invite-rows";
 import { useAiLinks, type AiLinkActResult, type AiLinksView } from "./use-ai-links";
 
@@ -31,7 +38,7 @@ export function itemsOf(v: AiLinksView, error: string | null): AiLinkItem[] {
   const claude: AiLinkItem = v.pcReady
     ? { id: "claude", state: "linked", detail: `${v.pcLabel ?? "PC"} でつないでいます` }
     : { id: "claude", state: "unlinked", detail: CLAUDE_DETAIL };
-  if (!v.chatgptAvailable) return [claude];
+  if (!v.chatgptAvailable) return [claude, { ...CHATGPT_SOON, error }];
   const chatgpt: AiLinkItem =
     v.chatgpt.state === "linked"
       ? {

@@ -1,7 +1,7 @@
 "use client";
 // 「AI との連携」の下絵の描き手（K-1948・Kaname の中のチケット DEV-10）：本番の部品 AiLink に見本の値を渡すだけ（口は呼ばない）
 import type { ReactNode } from "react";
-import { AI_SCREEN_NAME, AiLink, AiRoute, type AiLinkItem } from "@/features/F3/connect-pc/ai-link";
+import { AI_SCREEN_NAME, AiLink, AiRoute, CHATGPT_SOON, type AiLinkItem } from "@/features/F3/connect-pc/ai-link";
 
 const CLAUDE_LINKED: AiLinkItem = {
   id: "claude",
@@ -59,4 +59,6 @@ export const AI_LINK_VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-ai-link-no-pc": view([CLAUDE_UNLINKED, CHATGPT_UNLINKED], false),
   // 本番の頁の形（K-1953）：連携済みの ChatGPT の行に「連携を外す」
   "v107-ai-link-unlink": view([CLAUDE_LINKED, CHATGPT_LINKED], true, true),
+  // OpenAI の設定が無い環境（K-2041）
+  "v107-ai-link-soon": view([CLAUDE_LINKED, CHATGPT_SOON]),
 };
