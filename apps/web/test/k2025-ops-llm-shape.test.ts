@@ -8,6 +8,7 @@ import {
   changesOf,
   isLimitDetail,
   isOpsLlm,
+  providerName,
   resetBody,
   routeText,
   saveBody,
@@ -25,8 +26,10 @@ import {
   LLM_EMPTY,
   LLM_METERED,
   LLM_NO_PRICE,
+  LLM_STOPPED,
   REASON,
   SUMIRE_ID,
+  SUMIRE_TOLD_BY,
   YAMADA_ID,
 } from "../tests/k/ops-llm-mock";
 
@@ -43,6 +46,9 @@ describe("K-2025 口の答えの形を確かめる", () => {
       { ...LLM_A, can_edit: "true" },
       { ...LLM_A, companies: [{ ...LLM_A.companies[0], status: "open" }] },
       { ...LLM_A, companies: [{ ...LLM_A.companies[0], used_man: "62" }] },
+      { ...LLM_A, companies: [{ ...LLM_A.companies[0], reached: "no" }] },
+      { ...LLM_A, companies: [{ ...LLM_A.companies[0], warn_percent: "80" }] },
+      { ...LLM_A, companies: [{ ...LLM_A.companies[0], told_by: 1 }] },
       { ...LLM_A, providers: [{ provider: "anthropic" }] },
       { ...LLM_A, plan_limits: [{ plan_key: "team", name: "チーム", limit_man: null }] },
     ])
@@ -98,10 +104,10 @@ describe("K-2025 口の答え → 表の行", () => {
     expect(v.usage).toEqual(usageRows(LLM_A.providers));
   });
 
-  it("K2025-UT-005 従量：上限を超えた会社だけ 超過と請求の字・知らせ 1 つ（自分のAI の名前は持たない）。上限ちょうどは上限内。値段が無ければ金額を書かない", () => {
+  it("K2025-UT-005 従量：上限を超えた会社だけ 超過と請求の字・知らせ 1 つ。上限ちょうどで届いていない（reached false）会社は上限内・知らせなし。値段が無ければ金額を書かない", () => {
     const v = viewOf(LLM_METERED);
     expect(v.costs[1]).toMatchObject({ over: "31 万", metered: "従量 9,300 円・1/1 の請求書へ" });
-    expect(v.metered).toEqual([{ companyId: SUMIRE_ID, company: "スミレ食品" }]);
+    expect(v.metered.map((m) => [m.companyId, m.company])).toEqual([[SUMIRE_ID, "スミレ食品"]]);
     const edge = viewOf({ ...LLM_A, companies: [{ ...LLM_A.companies[1]!, used_man: 100 }] });
     expect([edge.costs[0]?.over, edge.costs[0]?.metered, edge.metered]).toEqual(["0", null, []]);
     expect(viewOf(LLM_NO_PRICE).costs[1]).toMatchObject({ over: "31 万", metered: "従量・1/1 の請求書へ" });
@@ -122,13 +128,22 @@ describe("K-2025 口の答え → 表の行", () => {
     expect([none.permits[0]?.usage, none.costs]).toEqual([null, []]);
   });
 
-  it("K2025-UT-007 提供者の表：名前（Anthropic・OpenAI・Google）・会社数・万・費用は「33,600 円」、費用が無ければ「—」。空は空", () => {
+  it("K2025-UT-007 提供者の表：名前（Anthropic・OpenAI・Google）・会社数・万・費用は「33,600 円」、費用が無ければ「—」・知らない鍵は鍵のまま。空は空", () => {
     expect(usageRows(LLM_A.providers)).toEqual([
       { provider: "Anthropic", companies: 2, tokens: "112", cost: "33,600 円" },
       { provider: "OpenAI", companies: 1, tokens: "28", cost: "7,000 円" },
       { provider: "Google", companies: 1, tokens: "10", cost: "2,000 円" },
     ]);
     expect(usageRows(LLM_NO_PRICE.providers).map((r) => r.cost)).toEqual(["—", "—", "—"]);
+    expect([providerName("anthropic"), providerName("openai"), providerName("google"), providerName("mistral")]).toEqual([
+      "Anthropic",
+      "OpenAI",
+      "Google",
+      "mistral",
+    ]);
+    expect(usageRows([{ provider: "mistral", companies: 1, used_man: 3, cost_yen: null }])).toEqual([
+      { provider: "mistral", companies: 1, tokens: "3", cost: "—" },
+    ]);
     expect(usageRows([])).toEqual([]);
   });
 });
@@ -168,11 +183,42 @@ describe("K-2025 1 社の上限の答え → 小窓", () => {
     expect(saveBody("100", 100, 100, REASON)).toEqual({ kind: "same" });
   });
 
-  it("K2025-UT-010 送る体（プランの値に戻す）：limit_man null と今の値。今がもうプランの値なら same（送らない）", () => {
-    expect(resetBody(150, 100, REASON)).toEqual({
+  it("K2025-UT-010 送る体（プランの値に戻す）：個別の会社は limit_man null と今の値（今の値がプランの値と同じでも送る）。個別でない会社は same（送らない）", () => {
+    expect(resetBody(150, true, REASON)).toEqual({
       kind: "send",
       body: { limit_man: null, expected_limit_man: 150, reason: REASON },
     });
-    expect(resetBody(100, 100, REASON)).toEqual({ kind: "same" });
+    expect(resetBody(100, true, REASON)).toEqual({
+      kind: "send",
+      body: { limit_man: null, expected_limit_man: 100, reason: REASON },
+    });
+    expect(resetBody(100, false, REASON)).toEqual({ kind: "same" });
+  });
+});
+
+describe("K-2025 届いた境・先に伝えた人・知らせる %・止めた後", () => {
+  it("K2025-UT-011 届いた境：reached true で使用＝上限の会社は知らせ 1 つ・費用は上限内・超過 0。先に伝えた人は「名前のAI」・居なければ null。知らせる % は棒にそのまま渡る（null は null）", () => {
+    const edge = viewOf({ ...LLM_A, companies: [{ ...LLM_A.companies[1]!, used_man: 100, reached: true }] });
+    expect(edge.metered).toEqual([{ companyId: SUMIRE_ID, company: "スミレ食品", toldBy: null }]);
+    expect([edge.costs[0]?.over, edge.costs[0]?.metered]).toEqual(["0", null]);
+    expect(viewOf(LLM_METERED).metered).toEqual([
+      { companyId: SUMIRE_ID, company: "スミレ食品", toldBy: `${SUMIRE_TOLD_BY}のAI` },
+    ]);
+    expect(viewOf(LLM_NO_PRICE).metered[0]?.toldBy).toBeNull();
+    const v = viewOf(LLM_A);
+    expect([v.permits[0]?.usage?.warnPercent, v.costs[0]?.usage.warnPercent]).toEqual([80, 80]);
+    const none = viewOf({ ...LLM_A, companies: [{ ...LLM_A.companies[0]!, warn_percent: null }] });
+    expect([none.permits[0]?.usage?.warnPercent, none.costs[0]?.usage.warnPercent]).toEqual([null, null]);
+  });
+
+  it("K2025-UT-012 止めた後：申請ありに戻った会社でも、今月の使用が在れば許可の表に棒・費用の表に 1 行が残る", () => {
+    const v = viewOf(LLM_STOPPED);
+    expect([v.permits[0]?.id, v.permits[0]?.status, v.permits[0]?.routeClosed, v.permits[0]?.usage?.text]).toEqual([
+      ENGINE_BASE_ID,
+      "requested",
+      "待つ",
+      "62 / 150 万",
+    ]);
+    expect(v.costs.map((r) => r.id)).toEqual([ENGINE_BASE_ID, SUMIRE_ID]);
   });
 });
