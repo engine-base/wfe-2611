@@ -1,7 +1,7 @@
 "use client";
 // 空の一覧のおすすめ 3 つ（K-453・段 5 の下絵・部品先行）。今の ticket-list/list-empty.tsx と同じ並び（あいさつ・点線の空の箱・主ボタン・
 //   おすすめ）で、おすすめの 3 つを押せる字にする。押すと題名に入れて作る面を開く（代表に聞くことのおすすめ）。
-//   「分身と話して作る」はまだ使えない（押せない形のまま）。値と関数を受け取って描くだけで、口は呼ばない
+//   「分身と話して作る」は会話つきで作る面を開く（K-2049）。値と関数を受け取って描くだけで、口は呼ばない
 import { Button } from "@/components/k";
 import "../ticket-list/ticket-list.css";
 import "./home.css";
@@ -15,6 +15,8 @@ export interface HomeEmptyProps {
   suggestions: readonly string[];
   /** 主ボタン「＋ チケットを作る」 */
   onCreate?: () => void;
+  /** 「分身と話して作る」（会話つきで作る面を開く） */
+  onTalk?: () => void;
   /** おすすめを押したとき（その題名を入れて作る面を開く） */
   onSuggest?: (title: string) => void;
 }
@@ -51,7 +53,7 @@ export function SuggestLine({ suggestions, onSuggest }: SuggestLineProps) {
   );
 }
 
-export function HomeEmpty({ name, canCreate, suggestions, onCreate, onSuggest }: HomeEmptyProps) {
+export function HomeEmpty({ name, canCreate, suggestions, onCreate, onTalk, onSuggest }: HomeEmptyProps) {
   return (
     <div className="k-list-first">
       {name ? <p className="k-list-greet">ようこそ、{name}さん</p> : null}
@@ -71,14 +73,11 @@ export function HomeEmpty({ name, canCreate, suggestions, onCreate, onSuggest }:
               ＋ チケットを作る
             </Button>
           ) : null}
-          <span
-            className="k-btn k-list-act"
-            data-variant="outlined"
-            aria-disabled="true"
-            title="分身と話して作る（まだ使えません）"
-          >
-            分身と話して作る
-          </span>
+          {canCreate ? (
+            <Button className="k-list-act" variant="outlined" onClick={onTalk}>
+              分身と話して作る
+            </Button>
+          ) : null}
         </div>
         <SuggestLine suggestions={suggestions} onSuggest={canCreate ? (onSuggest ?? noop) : undefined} />
       </section>

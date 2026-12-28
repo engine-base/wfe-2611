@@ -65,7 +65,7 @@ const draftOf = (body: Record<string, unknown>) => [
     saved_at: "2026-11-16T01:42:00Z",
   },
 ];
-test("K453-UI-001 書ける人の 0 件：おすすめの 3 つは押せるボタン（「今月の請求書を送る」「問い合わせに返す」「見積を作る」）・「分身と話して作る」は押せない形のまま（aria-disabled）・主「＋ チケットを作る」も在る", async ({
+test("K453-UI-001 書ける人の 0 件：おすすめの 3 つは押せるボタン（「今月の請求書を送る」「問い合わせに返す」「見積を作る」）・「分身と話して作る」も押せる（K-2049）・主「＋ チケットを作る」も在る", async ({
   page,
 }) => {
   await openHome(page);
@@ -73,7 +73,7 @@ test("K453-UI-001 書ける人の 0 件：おすすめの 3 つは押せるボ�
     await expect(suggest(page, t), t).toBeVisible();
     await expect(suggest(page, t), t).not.toHaveAttribute("aria-disabled", "true");
   }
-  await expect(empty(page).locator('[aria-disabled="true"]', { hasText: "分身と話して作る" })).toHaveCount(1);
+  await expect(empty(page).getByRole("button", { name: "分身と話して作る", exact: true })).toBeEnabled();
   await expect(empty(page).getByRole("button", { name: "＋ チケットを作る", exact: true })).toHaveCount(1);
 });
 

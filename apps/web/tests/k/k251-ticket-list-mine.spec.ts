@@ -421,23 +421,30 @@ for (const id of ["tickets-first", "tickets-main"] as const) {
   }
 }
 
-test("K251-UI-022 0 件の画面の「分身と話して作る」は押せない：押しても・Enter でも移らず口も呼ばない・aria-disabled・グレー（D-145.2）。3 つの提案は書ける人には押せる物になった（K-453・D-150.18：K453-UI の行が見る）", async ({
+test("K251-UI-022 0 件の画面の「分身と話して作る」（K-2049・D-204.1）：書ける人が押すと作る面が「AI と話して作る」の会話つきで開く（道は new=1 と how=ai）。押しただけでは書く口を呼ばない", async ({
   page,
 }) => {
   const m = await mockList(page, { list: () => ok([], { next_cursor: null }) });
   await open(page);
-  const empty = page.locator('[data-state="empty"]');
-  const before = page.url();
-  for (const t of ["分身と話して作る"]) {
-    const it = empty.locator('[aria-disabled="true"]', { hasText: t });
-    await expect(it, t).toHaveCount(1);
-    await expect(empty.getByRole("link", { name: t }), t).toHaveCount(0);
-    expect(Number(await it.evaluate((e) => getComputedStyle(e).opacity)), t).toBeCloseTo(DISABLED_OPACITY, 3);
-    await it.click({ force: true });
-    await it.press("Enter");
-    expect(page.url(), t).toBe(before);
-  }
+  await page.locator('[data-state="empty"]').getByRole("button", { name: "分身と話して作る", exact: true }).click();
+  await expect(page).toHaveURL(/[?&]new=1/);
+  await expect(page).toHaveURL(/[?&]how=ai/);
+  await expect(page.getByRole("region", { name: "AI との会話" })).toBeVisible();
   expect(m.otherCalls.filter((c) => !c.startsWith("GET "))).toEqual([]);
+});
+
+test("K2049-UI-001 0 件・閲覧のみの人：「分身と話して作る」は押せない形で、押しても Enter でも移らない", async ({
+  page,
+}) => {
+  await mockList(page, { writable: [], list: () => ok([], { next_cursor: null }) });
+  await open(page);
+  const it = page.locator('[data-state="empty"] [aria-disabled="true"]', { hasText: "分身と話して作る" });
+  await expect(it).toHaveCount(1);
+  expect(Number(await it.evaluate((e) => getComputedStyle(e).opacity))).toBeCloseTo(DISABLED_OPACITY, 3);
+  const before = page.url();
+  await it.click({ force: true });
+  await it.press("Enter");
+  expect(page.url()).toBe(before);
 });
 
 test("K251-UI-023 はじめにやることを「いまは閉じる」：閉じる口を 1 回・箱が消え開き直しても出ない。PC が済んで預けるを飛ばした人・一覧にチケットが在る画面には出ない（D-145.10）", async ({
