@@ -18,7 +18,7 @@ import {
   type DraftPageRow,
 } from "./draft-shape.js";
 
-const WRITABLE_SQL = "select app.kn_shelf_writable($1, $2, app.user_id()) as ok";
+export const WRITABLE_SQL = "select app.kn_shelf_writable($1, $2, app.user_id()) as ok";
 const FOLDER_SQL = `select f.scope_id, f.is_personal, f.owner_member_id from knowledge_folders f
  where f.id = $1 and f.tenant_id = app.tenant_id() and f.deleted_at is null and app.kfolder_visible(f.id)`;
 const INSERT_SQL = `with p as (
@@ -40,7 +40,7 @@ interface CreateInput {
 }
 
 /** フォルダが見えて同じ棚か（自分の棚は持ち主も自分） */
-async function folderFits(cl: pg.PoolClient, shelf: ShelfRef, folderId: string, me: string): Promise<boolean> {
+export async function folderFits(cl: pg.PoolClient, shelf: ShelfRef, folderId: string, me: string): Promise<boolean> {
   const f = (
     await cl.query<{ scope_id: string; is_personal: boolean; owner_member_id: string }>(FOLDER_SQL, [folderId])
   ).rows[0];
@@ -48,6 +48,21 @@ async function folderFits(cl: pg.PoolClient, shelf: ShelfRef, folderId: string, 
   return (
     f.scope_id === shelf.scopeId && f.is_personal === shelf.isPersonal && (!f.is_personal || f.owner_member_id === me)
   );
+}
+
+/** 下書きのページを 1 つ作る（並び → ページ → 空の下書きの版 → 証跡）。棚とフォルダは呼ぶ側が確かめた物（作る口と K-2034 のアップロードが使う） */
+export async function createDraftPage(
+  cl: pg.PoolClient,
+  shelf: Pick<ShelfRef, "scopeId" | "isPersonal">,
+  o: { folderId: string | null; title: string; desc: string },
+): Promise<DraftPageRow> {
+  const position = await nextPagePosition(cl, shelf, o.folderId);
+  const row = (
+    await cl.query<DraftPageRow>(INSERT_SQL, [shelf.scopeId, shelf.isPersonal, o.title, o.desc, o.folderId, position])
+  ).rows[0]!;
+  await cl.query(VERSION_SQL, [row.id, EMPTY_BODY]);
+  await auditPage(cl, "knowledge.page.create", row.id);
+  return row;
 }
 
 export function createCreateKnowledgePage(appPool: pg.Pool): (a: HookArgs) => Promise<HookReply> {
@@ -63,19 +78,7 @@ export function createCreateKnowledgePage(appPool: pg.Pool): (a: HookArgs) => Pr
         if (ok !== true) return forbidden();
         const folderId = input.folder_id ?? null;
         if (folderId && !(await folderFits(cl, shelf, folderId, a.ctx.userId ?? ""))) return notFound();
-        const position = await nextPagePosition(cl, shelf, folderId);
-        const row = (
-          await cl.query<DraftPageRow>(INSERT_SQL, [
-            shelf.scopeId,
-            shelf.isPersonal,
-            input.title,
-            input.desc ?? "",
-            folderId,
-            position,
-          ])
-        ).rows[0]!;
-        await cl.query(VERSION_SQL, [row.id, EMPTY_BODY]);
-        await auditPage(cl, "knowledge.page.create", row.id);
+        const row = await createDraftPage(cl, shelf, { folderId, title: input.title, desc: input.desc ?? "" });
         return { status: 201, body: { data: toPageStub(row, await readPlaceOf(cl, row)) } };
       });
     } catch (e) {

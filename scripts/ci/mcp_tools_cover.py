@@ -63,7 +63,7 @@ IN_SCOPE = frozenset({
     "saveKnowledgeDraft", "discardKnowledgeDraft", "publishKnowledgePage", "updateKnowledgePage",
     "copyKnowledgePage", "deleteKnowledgePage", "setKnowledgeMust", "createKnowledgeFolder", "updateKnowledgeFolder",
     "deleteKnowledgeFolder", "getKnowledgeShares", "setKnowledgeShares", "requestKnowledgeRaise",
-    "withdrawKnowledgeRequest", "listConversations", "getConversation", "listConversationMessages",
+    "withdrawKnowledgeRequest", "getKnowledgeUploadRules", "uploadKnowledgeFile", "listConversations", "getConversation", "listConversationMessages",
     "updateConversation", "deleteConversation", "listNotifications", "readNotification", "readAllNotifications",
     "listNotices", "markNoticeRead", "getServiceStatusForMember", "listSavedViews", "createSavedView",
     "updateSavedView", "deleteSavedView", "getMe", "updateMe", "getNotificationSettings",
@@ -109,7 +109,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "putArtifactFromBridge", "reportBrowserState", "reportClientRequestDraft", "getJobControl",
         "mirrorConversationEntries", "finishBridgeJob", "reportJobProgress", "askFromBridge",
         "getBridgeQuestionAnswer", "callKanameTool", "takeBridgeJob", "listMirrorTargets", "createPairingCode",
-        "downloadBridgeRelease", "getLatestBridgeRelease", "reportUsage",
+        "downloadBridgeRelease", "getLatestBridgeRelease", "reportUsage", "submitKnowledgeUploadResult",
         "askDeviceProbe",
         "putMyAppDevice",   # 端末そのものが自分の通知の許可の状態を届ける口（K-2031・読む・たずねるは道具 list_my_app_devices・ask_my_app_device_permission）
     ),

@@ -25,7 +25,7 @@ import { createMailer, outboxWriter } from "./mailer.js";
 import { ActionGateway, RateLimiter } from "@kaname/actions";
 import { assertApiStartup } from "./startup.js";
 import { nearLimitNotifier } from "./ops-alert.js";
-import { inquiryUploadRoute } from "./features/F12/inquiries/upload-route.js";
+import { uploadRoute } from "./uploads/route.js";
 import {
   CIMD_ACTION,
   cimdFetcher,
@@ -228,7 +228,7 @@ export async function bootApi(config: Config, o: BootOptions = {}): Promise<Boot
     contract: { hooks },
   });
   // 問い合わせの添付の上げ終わり（契約の口の外・K-950）。外の置き場が無いときだけローカルの上げ先も持つ
-  app.route("/api/uploads", inquiryUploadRoute(hookDeps));
+  app.route("/api/uploads", uploadRoute(hookDeps));
   // MCP の口 POST /mcp（K-1516・D-191.5）。鍵は K-1514 の確かめ・プランは K-1517 の判定・外への送りは関門 C1
   const checkToken = createOAuthTokenCheck({ authPool, baseURL: config.baseUrl });
   actions.register(MCP_SEND, mcpSendHandler);

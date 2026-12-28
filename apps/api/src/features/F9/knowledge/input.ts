@@ -59,7 +59,20 @@ const oneOf =
   (v) =>
     keys.some((k) => has(v, k)) ? null : "body";
 
+/** 1 以上の整数（ファイルの大きさ。上限は表の値で、口が番号つきで断る） */
+const positive =
+  (k: string): Rule =>
+  (v) =>
+    Number.isSafeInteger(v[k]) && (v[k] as number) > 0 ? null : k;
+/** 決めた欄だけ（知らない欄は断る） */
+const only =
+  (...keys: string[]): Rule =>
+  (v) =>
+    Object.keys(v).find((k) => !keys.includes(k)) ?? null;
+
 const NAME = 100;
+/** ファイルの名前・種類の長さ（05_flow/screen_api.d/K-2034.py と同じ） */
+const FILE_NAME = 255;
 const TITLE = 200;
 const DESC = 200;
 const TEXT = 10_000;
@@ -100,11 +113,20 @@ const RULES: Readonly<Record<string, readonly Rule[]>> = {
     uuid("exclude_page_id"),
   ],
   copyKnowledgePage: [uuid("folder_id", { nullable: true })],
+  uploadKnowledgeFile: [
+    only("shelf", "group_id", "folder_id", "name", "content_type", "size"),
+    shelf,
+    groupNeedsId,
+    uuid("folder_id", { nullable: true }),
+    text("name", FILE_NAME, { need: true, blank: true }),
+    text("content_type", FILE_NAME, { need: true, blank: true }),
+    positive("size"),
+  ],
 };
 
 const MESSAGE = "入力内容を確認してください";
 
-/** 体を受ける 9 口の入力を確かめる。外れは 422（最初に外れた欄の名前）・通れば null。表に無い口は確かめない */
+/** 体を受ける口の入力を確かめる。外れは 422（最初に外れた欄の名前）・通れば null。表に無い口は確かめない */
 export function checkKnowledgeInput(op: string, input: Input): HookReply | null {
   for (const rule of RULES[op] ?? []) {
     const field = rule(input);

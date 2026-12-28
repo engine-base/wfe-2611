@@ -12,6 +12,7 @@ import { aiEntries, joinResponse, sessionFile, sizeOf } from "./transcript";
 import type { Answer, Finish, Guard, Job } from "./runner";
 import { runJob, stopRunning } from "./provider";
 import { runLoginCheck } from "./login-check";
+import { runKnowledgeFile } from "./knowledge-file";
 import { runLedgerAi } from "./ledger-ai";
 import { runRequestDraft } from "./request-draft";
 import { isTaskNote, runTaskNote } from "./task-note";
@@ -362,6 +363,20 @@ export function startLoop(d: LoopDeps): LoopControl {
         { run: runJob, report: (body) => sendResult(job.job_id, "task-note", `note-${job.job_id}`, body) },
         job,
         job.kind,
+      );
+      state.working = null;
+      d.onChange({ ...state });
+      return 0;
+    }
+    // ナレッジのファイル（K-2034）：読む道具だけで AI を 1 回起こし、結果をナレッジの結果の口へ 1 回だけ返す（断られても送り直さない）
+    if (job.kind === "knowledge_file") {
+      await runKnowledgeFile(
+        {
+          run: runJob,
+          fetch: fetchAttachments,
+          report: async (body) => void (await post(jobPath(job.job_id, "knowledge-result"), body)),
+        },
+        job,
       );
       state.working = null;
       d.onChange({ ...state });
