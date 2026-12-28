@@ -106,15 +106,27 @@ export type SayResult = { ok: true; id: string; created: boolean } | { ok: false
 /** 言う。current が null なら会話を作ってから言う。待つ間の二度押しは無視する（言う口は 1 回） */
 export function useSay() {
   const m = useMutation({
-    mutationFn: async ({ current, text }: { current: string | null; text: string }): Promise<SayResult> => {
+    mutationFn: async ({
+      current,
+      text,
+      provider,
+    }: {
+      current: string | null;
+      text: string;
+      provider?: "claude" | "chatgpt";
+    }): Promise<SayResult> => {
       let id = current;
       if (id === null) {
         const c = await call("createConversation", { screenId: SCREEN, body: {} });
         if (!c.ok) return { ok: false, err: c };
         id = (c.data as unknown as { id: string }).id;
       }
-      // 体は { text } だけ（K-758 の口の入力。契約の生成型が置き場の列の形のままなので、ここで形を合わせる）
-      const body = { text } as unknown as Ops["sendConversationMessage"]["body"];
+      // 体は { text }（K-758 の口の入力。契約の生成型が置き場の列の形のままなので、ここで形を合わせる）。
+      //   ChatGPT を選んだ時だけ provider を足す（K-1952。無ければ今までどおり Claude＝PC で動く）
+      const body = {
+        text,
+        ...(provider === "chatgpt" ? { provider } : {}),
+      } as unknown as Ops["sendConversationMessage"]["body"];
       const r = await call("sendConversationMessage", { screenId: SCREEN, params: { id }, body });
       return r.ok ? { ok: true, id, created: current === null } : { ok: false, err: r };
     },

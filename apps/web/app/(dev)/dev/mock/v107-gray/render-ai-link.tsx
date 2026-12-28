@@ -41,11 +41,12 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-const view = (items: readonly AiLinkItem[], pcReady = true) =>
+const noop = () => undefined;
+const view = (items: readonly AiLinkItem[], pcReady = true, unlink = false) =>
   function AiLinkMock() {
     return (
       <Frame>
-        <AiLink items={items} pcReady={pcReady} />
+        <AiLink items={items} pcReady={pcReady} {...(unlink ? { onUnlink: noop } : {})} />
         <AiRoute />
       </Frame>
     );
@@ -56,4 +57,6 @@ export const AI_LINK_VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-ai-link-waiting": view([CLAUDE_LINKED, CHATGPT_WAITING]),
   "v107-ai-link-done": view([CLAUDE_LINKED, CHATGPT_LINKED]),
   "v107-ai-link-no-pc": view([CLAUDE_UNLINKED, CHATGPT_UNLINKED], false),
+  // 本番の頁の形（K-1953）：連携済みの ChatGPT の行に「連携を外す」
+  "v107-ai-link-unlink": view([CLAUDE_LINKED, CHATGPT_LINKED], true, true),
 };

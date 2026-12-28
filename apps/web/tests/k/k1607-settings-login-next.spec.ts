@@ -29,6 +29,7 @@ const ROUTES: readonly string[] = [
   "/settings/app",
   "/account",
   "/account/ai",
+  "/account/ai-link",
   "/mfa-setup",
   `/oauth/consent?request=${REQUEST}`,
 ];

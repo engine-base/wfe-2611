@@ -22,4 +22,5 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-ai-link-waiting", screen: "bridge-setup", label: "AI との連携：ChatGPT が「連携の途中」（ブラウザでの許可を待つ・入口のリンク・「やめる」）", ticket: "K-1948" },
   { id: "v107-ai-link-done", screen: "bridge-setup", label: "AI との連携：Claude も ChatGPT も「連携済み」", ticket: "K-1948" },
   { id: "v107-ai-link-no-pc", screen: "bridge-setup", label: "AI との連携：PC をつないでいない（「Claude と連携する」は押せない形・下に理由。「ChatGPT と連携する」は PC が無くても押せる）", ticket: "K-1948" },
+  { id: "v107-ai-link-unlink", screen: "bridge-setup", label: "AI との連携：本番の頁の形（連携済みの ChatGPT の行に「連携を外す」・Claude の行には出さない）", ticket: "K-1953" },
 ];

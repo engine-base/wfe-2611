@@ -10,7 +10,8 @@
 import { ph } from "./phrase";
 import { ChevronLeft } from "lucide-react";
 import { Fragment, useEffect, useRef, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
-import { Button, Callout } from "@/components/k";
+import { Button, Callout, Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/k";
+import { AI_CHOICE_LABEL, type AiChoice } from "./use-ai-choice";
 import { ProposalCard, type Proposal } from "./proposal";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
 import { flowBoxOf } from "./flow-box";
@@ -143,6 +144,7 @@ export function Thread({ entries, onTop }: { entries: readonly Entry[]; onTop?: 
 }
 
 /** 書く欄の状態：idle＝書ける／working＝AI が作業中（送れない・止める）／sending＝送っている／no-pc＝PC がまだで書けない */
+const AI_CHOICES: AiChoice[] = ["claude", "chatgpt"];
 export type ComposerMode = "idle" | "working" | "sending" | "no-pc";
 
 export function ChatComposer({
@@ -156,6 +158,7 @@ export function ChatComposer({
   onSend,
   onStop,
   stopping = false,
+  ai,
 }: {
   text?: string;
   mode?: ComposerMode;
@@ -172,6 +175,8 @@ export function ChatComposer({
   onStop?: () => void;
   /** 止めている間（［止める］は押せない） */
   stopping?: boolean;
+  /** 送り先の AI を選ぶ（ChatGPT と連携した人にだけ渡す・K-1953） */
+  ai?: { value: AiChoice; onPick: (v: AiChoice) => void };
 }) {
   const off = mode === "no-pc";
   const empty = text.trim() === "";
@@ -199,6 +204,20 @@ export function ChatComposer({
       <div className="k-room-composer-row">
         <InertButton size="sm">＋ 添付</InertButton>
         <InertButton size="sm">許可：毎回聞く ▾</InertButton>
+        {ai ? (
+          <Menu>
+            <MenuTrigger className="k-btn" variant="outlined" size="sm">
+              AI：{AI_CHOICE_LABEL[ai.value]} ▾
+            </MenuTrigger>
+            <MenuPopup align="start">
+              {AI_CHOICES.map((v) => (
+                <MenuItem key={v} onSelect={() => ai.onPick(v)}>
+                  {AI_CHOICE_LABEL[v]}
+                </MenuItem>
+              ))}
+            </MenuPopup>
+          </Menu>
+        ) : null}
         {quota ? (
           <span className="k-room-quota" aria-disabled="true" title="まだ使えません">
             {quota}

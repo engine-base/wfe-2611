@@ -11,7 +11,8 @@ IC2.update({"user": '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 
 def sub(cur):
     return build("自分の設定の中", [("アカウント", [("MeProfile.dc.html", SV % IC2["user"], "プロフィール", "", False), ("MeLogin.dc.html", SV % IC2["lock"], "ログインと安全", "", False),
         ("#", SV % IC2["bot"], "つないだ AI", "", False)]),  # v1.0.5 K-1524（D-191.8）：つないだ AI はログインと安全の下
-        ("分身", [("MePC.dc.html", SV % IC2["pc"], "PC と使った量", "", False), ("MeSecrets.dc.html", SV % IC2["key"], "預けたログイン情報", "5", False)]),
+        ("分身", [("#", SV % IC2["bot"], "AI との連携", "", False),  # v1.0.7 K-1953（D-199.2）：AI との連携は「分身」の先頭
+        ("MePC.dc.html", SV % IC2["pc"], "PC と使った量", "", False), ("MeSecrets.dc.html", SV % IC2["key"], "預けたログイン情報", "5", False)]),
         ("ワークスペースごと", [("MeNotify.dc.html", SV % IC2["bell"], "お知らせ", "", False)])], cur, "アカウントは 1 人 1 つ。預けたログイン情報とお知らせはワークスペースごと")
 def page(name, title, crumb, body, cur=None):
     s = MAIN

@@ -48,6 +48,7 @@ const PLACES: Readonly<Record<string, Place>> = {
   "features/F10/account/profile.tsx": { n: 1, at: "頁の枠 .k-page.k-me-page の中" },
   "features/F10/account/sessions-area.tsx": { n: 1, at: "余白のある区画のカードの中（形 lines）" },
   "features/F10/ai/me-ai-screen.tsx": { n: 1, at: "頁の枠の中" },
+  "features/F10/ai-link/ai-link-screen.tsx": { n: 1, at: "頁の枠 .k-page.k-me-page の中（見出しの下・K-1953）" },
   "features/F10/ai/ws-ai-screen.tsx": { n: 1, at: "頁の枠の中" },
   "features/F10/invite/members-page.tsx": { n: 2, at: "頁の枠の中（タブの下・.k-inv-body）" },
   "features/F10/member/views.tsx": { n: 1, at: "頁の枠の中（.k-f10d-body）" },
@@ -353,7 +354,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 71, sites: 89 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 72, sites: 90 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {

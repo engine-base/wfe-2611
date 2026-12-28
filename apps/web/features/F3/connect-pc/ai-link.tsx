@@ -27,6 +27,7 @@ export const AI_NEEDS_PC: Readonly<Record<AiId, boolean>> = { claude: true, chat
 export const AI_LINKED_TEXT = "連携済み";
 export const AI_UNLINKED_TEXT = "まだ連携していません";
 export const AI_WAITING_TEXT = "連携の途中";
+export const AI_UNLINK_TEXT = "連携を外す";
 /** 画面の名前。左メニュー・パンくず・題はこの 1 つの名前にそろえる（「AI の経路」はこの画面にまとめた・2026-12-27 決める人「まとめます。」） */
 export const AI_SCREEN_NAME = "AI との連携";
 export const AI_ROUTE_TITLE = "AI を動かす場所";
@@ -48,9 +49,13 @@ export interface AiLinkProps {
   pcReady: boolean;
   onLink?: (id: AiId) => void;
   onCancel?: (id: AiId) => void;
+  /** 連携済みの行の「連携を外す」（K-1953）。渡した AI の行にだけ出す（PC でつなぐ Claude には渡さない） */
+  onUnlink?: ((id: AiId) => void) | undefined;
+  /** 答えを待っている AI（その行のボタンは押せない） */
+  busy?: AiId | null | undefined;
 }
 
-function Row({ item, pcReady, onLink, onCancel }: { item: AiLinkItem } & Omit<AiLinkProps, "items">) {
+function Row({ item, pcReady, onLink, onCancel, onUnlink, busy }: { item: AiLinkItem } & Omit<AiLinkProps, "items">) {
   const name = AI_NAME[item.id];
   const pill = PILL[item.state];
   const blocked = AI_NEEDS_PC[item.id] && !pcReady;
@@ -86,7 +91,7 @@ function Row({ item, pcReady, onLink, onCancel }: { item: AiLinkItem } & Omit<Ai
         <Button
           className="k-pc-btn"
           data-act="ai-link"
-          disabled={blocked}
+          disabled={blocked || busy === item.id}
           aria-describedby={blocked ? NEED_PC_ID : undefined}
           onClick={blocked ? undefined : () => onLink?.(item.id)}
         >
@@ -98,12 +103,23 @@ function Row({ item, pcReady, onLink, onCancel }: { item: AiLinkItem } & Omit<Ai
           やめる
         </Button>
       ) : null}
+      {item.state === "linked" && onUnlink && !AI_NEEDS_PC[item.id] ? (
+        <Button
+          variant="outlined"
+          className="k-pc-btn"
+          data-act="ai-unlink"
+          disabled={busy === item.id}
+          onClick={() => onUnlink(item.id)}
+        >
+          {AI_UNLINK_TEXT}
+        </Button>
+      ) : null}
     </li>
   );
 }
 
 /** 「AI との連携」のカード：AI ごとに 1 行（名前・札・1 行の説明・一手） */
-export function AiLink({ items, pcReady, onLink, onCancel }: AiLinkProps) {
+export function AiLink({ items, pcReady, onLink, onCancel, onUnlink, busy }: AiLinkProps) {
   return (
     <section className="k-pc-card" aria-labelledby="ai-link-title">
       <div className="k-pc-card-head">
@@ -111,7 +127,15 @@ export function AiLink({ items, pcReady, onLink, onCancel }: AiLinkProps) {
       </div>
       <ul className="k-pc-list">
         {items.map((item) => (
-          <Row key={item.id} item={item} pcReady={pcReady} onLink={onLink} onCancel={onCancel} />
+          <Row
+            key={item.id}
+            item={item}
+            pcReady={pcReady}
+            onLink={onLink}
+            onCancel={onCancel}
+            onUnlink={onUnlink}
+            busy={busy}
+          />
         ))}
       </ul>
       {pcReady || !items.some((i) => AI_NEEDS_PC[i.id] && i.state === "unlinked") ? null : (

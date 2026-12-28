@@ -55,6 +55,7 @@ const WORK: readonly string[] = [
   "/workspace/ticket-settings",
   "/account",
   "/account/ai",
+  "/account/ai-link",
   "/mfa-setup",
   "/setup/bridge",
 ];

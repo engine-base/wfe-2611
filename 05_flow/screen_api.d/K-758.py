@@ -3,12 +3,13 @@
 #   「使う表」と PERMS の説明は本体 05_flow/screen_api.py の前からある行を直した。
 #   言う口の体は text だけ（引用・添付・許可のモード・分岐・場所の文脈は受けない・D-153.16）。字は書いたとおりに残す（長さの上限は書かない・D-130.3）
 INPUTS = {
-    "sendConversationMessage": ("ConversationSay", {"text": "string"}),
+    # provider は答える AI（K-1952）：無ければ claude（本人の PC の AI）。chatgpt は連携した人だけ（サーバーの側で動かす）
+    "sendConversationMessage": ("ConversationSay", {"text": "string", "provider": "string"}),
     # 止める口は中身を受けない：空の体 {} だけ（体なしは入口が 422 body・欄を付けると strict で 422）
     "stopConversation": ("ConversationStopInput", {}),
 }
 VALUE_RANGES = {
-    "sendConversationMessage": {"text": {"pattern": "\\S"}},   # 前後の空白（全角の空白を含む）だけの字は 422
+    "sendConversationMessage": {"text": {"pattern": "\\S"}, "provider": {"enum": ["claude", "chatgpt"]}},   # 前後の空白（全角の空白を含む）だけの字は 422
 }
 REQUIRED_INPUTS = {
     "sendConversationMessage": ["text"],
@@ -31,6 +32,9 @@ ERRORS_4XX = {
         {"status": 409, "code": "E-TALK-010", "body": {"error": "conflict", "code": "E-TALK-010"}, "errors": ["E-TALK-010"],
          "trigger": "つながっている自分の PC が無い（外した・まだつないでいない。別の人の PC は数えない）",
          "ears_form": "UNWANTED: IF つながっている自分の PC が無いなら、Kaname は 409 と E-TALK-010 を返し、行も仕事も作らない"},
+        {"status": 409, "code": "CONFLICT", "body": {"error": "conflict", "code": "CONFLICT"}, "errors": [],
+         "trigger": "provider に chatgpt を選んだが、ChatGPT と連携していない（K-1952）",
+         "ears_form": "UNWANTED: IF ChatGPT と連携していない人が provider に chatgpt を選んで言うなら、Kaname は 409 を返し、行も仕事も作らない"},
         {"status": 409, "code": "E-TALK-011", "body": {"error": "conflict", "code": "E-TALK-011"}, "errors": ["E-TALK-011"],
          "trigger": "自分の AI との会話でない会話（チケットの会話・作る画面の会話）にこの口から言った",
          "ears_form": "UNWANTED: IF 自分の AI との会話でない会話にこの口から言うなら、Kaname は 409 と E-TALK-011 を返し、何も変えない"},
@@ -38,7 +42,7 @@ ERRORS_4XX = {
          "trigger": "1 つの会話で待っている仕事が 20 ある（終わった・止まった・取りやめた仕事は数えない）",
          "ears_form": "UNWANTED: IF 1 つの会話で待っている仕事が 20 あるなら、Kaname は 409 と E-TALK-012 を返し、21 個目を積まない"},
         {"status": 422, "code": "VALIDATION_ERROR", "body": {"error": "validation_failed", "code": "VALIDATION_ERROR"},
-         "trigger": "text が無い・空・空白だけ（全角も）・文字でない／契約に無い項目（quote・attachment_ids・permission_mode・context・branch_from ほか）",
+         "trigger": "text が無い・空・空白だけ（全角も）・文字でない／provider が claude・chatgpt でない／契約に無い項目（quote・attachment_ids・permission_mode・context・branch_from ほか）",
          "ears_form": "UNWANTED: IF 言う体の形が契約に合わないなら、Kaname は 422 と欄の名前を返し、何も変えない"},
         dict(_DOWN),
     ],

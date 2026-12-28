@@ -9,6 +9,10 @@ export interface SiwcConfig {
   redirectUri: string;
   /** 求める許しの範囲（空白区切り。openid を含む） */
   scopes: string;
+  /** 答えを作る口（Responses API）の元の URL（https・末尾の / なし）。無ければ会話では動かせない（連携だけできる） */
+  apiBase?: string;
+  /** 会話で使うモデルの名前。無ければ会話では動かせない */
+  model?: string;
 }
 export interface Config {
   env: "development" | "staging" | "production" | "test";
@@ -144,6 +148,8 @@ export const ENV_KEYS = [
   "OPENAI_SIWC_CLIENT_ID",
   "OPENAI_SIWC_REDIRECT_URI",
   "OPENAI_SIWC_SCOPES",
+  "OPENAI_SIWC_API_BASE",
+  "OPENAI_SIWC_MODEL",
 ] as const;
 export type EnvKey = (typeof ENV_KEYS)[number];
 /** migration が役割に入れるパスワード（T-F-18）。process.env を読むのはここだけ（X-002） */
@@ -316,5 +322,15 @@ export function siwcFrom(env: Readonly<Record<string, string | undefined>>): Siw
   if (!httpsUrl(redirectUri) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(redirectUri))
     throw new Error("OPENAI_SIWC_REDIRECT_URI は https の URL（手元は http://localhost）で入れる");
   if (!scopes.split(" ").includes("openid")) throw new Error("OPENAI_SIWC_SCOPES に openid が要る");
-  return { issuer, clientId: env["OPENAI_SIWC_CLIENT_ID"]!.trim(), redirectUri, scopes };
+  const apiBase = (env["OPENAI_SIWC_API_BASE"] ?? "").trim().replace(/\/$/, "");
+  if (apiBase && !httpsUrl(apiBase)) throw new Error("OPENAI_SIWC_API_BASE は https の URL で入れる");
+  const model = (env["OPENAI_SIWC_MODEL"] ?? "").trim();
+  return {
+    issuer,
+    clientId: env["OPENAI_SIWC_CLIENT_ID"]!.trim(),
+    redirectUri,
+    scopes,
+    ...(apiBase ? { apiBase } : {}),
+    ...(model ? { model } : {}),
+  };
 }
