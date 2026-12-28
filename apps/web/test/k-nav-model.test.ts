@@ -37,16 +37,13 @@ describe("外枠の並べ方（K-25）", () => {
         it.key,
       ).toBe(true);
   });
-  it("台帳は中に 台帳・台帳の形 を持つ。1 件の画面では「台帳」の行がいまの場所。台帳の形に入れない担当者（R3）には中の行が無い", () => {
+  it("台帳はまとまりが 1 行（中の行は会社の台帳の名前で、口の答えから出すのでここには無い・K-2035）。台帳・1 件・台帳の形のどれを見ていても、その行がいまの場所", () => {
     const records = (role: "R1" | "R3", screen: string) =>
       navFor(role, { memberName: "a", built: ALL, screen }).main.find((x) => x.key === "records")!;
-    const now = (screen: string) => (records("R1", screen).subs ?? []).filter((x) => x.current).map((x) => x.key);
-    expect(keys(records("R1", "tickets").subs ?? [])).toEqual(["records", "ledger-def"]);
-    expect(now("tickets")).toEqual([]);
-    expect(now("records")).toEqual(["records"]);
-    expect(now("record-detail")).toEqual(["records"]);
-    expect(now("ledger-def")).toEqual(["ledger-def"]);
-    expect(records("R3", "records").subs).toBeUndefined();
+    for (const screen of ["records", "record-detail", "ledger-def"])
+      expect(records("R1", screen).current, screen).toBe(true);
+    expect(records("R1", "tickets").current).toBe(false);
+    for (const role of ["R1", "R3"] as const) expect(records(role, "records").href).toBe("/records");
   });
   it("行き先の差し替え（下見だけ）：差し替えた画面はその道へ行き、押せる。ほかは道のまま", () => {
     const n = navFor("R1", { memberName: "a", built: ["/tickets"], hrefs: { tasks: "/dev/mock/v2/v2-tasks" } });

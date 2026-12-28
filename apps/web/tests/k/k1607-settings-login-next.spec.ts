@@ -39,6 +39,7 @@ const ROUTES: readonly string[] = [
 /** 入っていない時の案内と戻りを受け持つ置き場（どれも layout.tsx を持つ） */
 const GATED_DIRS: readonly string[] = [
   "(work)/settings",
+  "(work)/(ledger)/settings",
   "(work)/workspace",
   "(work)/account",
   "(app)/settings",
