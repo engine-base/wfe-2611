@@ -1,5 +1,5 @@
 // 運営の操作の「理由」の欄（必須・記録に残る）。空の間は欄の下に「理由を書いてください」を出す（押せない訳の字）。
-//   本体の保存の確かめ（配るもの › プラン › Claude から使う・features/F12/ops-plan-mcp/plan-mcp-views.tsx・K-1518）と、
+//   本体の保存の確かめ（プラン › Claude から使う・features/F12/ops-plan-mcp/plan-mcp-views.tsx・K-1518）と、
 //   v2 の下絵の「上限を変える」の小窓（features/V2/ops-llm/views.tsx・K-2012）が同じ物を使う（同じ部品・同じ字）。
 //   値と書いたときの関数を props で受けて描くだけ（状態を持たない）。押せなくするのは呼び手（isReasonEmpty で同じ見方をする）
 import type { ReactNode } from "react";

@@ -1,5 +1,5 @@
 "use client";
-// 配るもの › プランの口を読む・書く（K-991）。読む口 4 本は 1 つずつの鍵で 1 回（StrictMode でも 1 回・retry しない）。
+// プランの口を読む・書く（K-991）。読む口 4 本は 1 つずつの鍵で 1 回（StrictMode でも 1 回・retry しない）。
 //   1 件の案の頁は listPlanProposals から id で拾う（1 件の口は持たない）。印は顧客の画面と同じ Bearer（call・K-946 と同じ取り方）。
 //   401 は顧客のログインへ送らない（keepOn401・運営のログインへ移すのは画面）。答えの形は K-987・K-989・K-1104（契約の型が追いつくまで読む欄だけを持つ）
 import { useQuery } from "@tanstack/react-query";

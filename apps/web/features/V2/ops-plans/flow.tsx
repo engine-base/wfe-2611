@@ -1,6 +1,6 @@
 "use client";
 // 運営：プラン の下絵の入れ物（K-2011・決める人 2026-12-27「今の本体の運営画面には、もともとプランを作る所が作ってある」）。
-//   本体のプランの画面（/ops/skills/plans・features/F12/ops2 の PlansPage・PlanAddDialog・PlanEditPage・PlanReviewPage・PlanLogPage）を
+//   本体のプランの画面（/ops/plans・features/F12/ops2 の PlansPage・PlanAddDialog・PlanEditPage・PlanReviewPage・PlanLogPage）を
 //   そのまま描き、押した結果を持つだけ（口は呼ばない）。本体と同じく頁が分かれている：
 //   いまのプラン →［プランを足す］→ 小窓 →「案として出す」→ 箱「新しいプランの案」→「案を見る」→ 決める → 一覧に増える
 //   いまのプラン →［変える案を作る］→ 名前・値段・人数・無料期間・AI の使用量の上限を変える →「決める人に回す」→ 決める → 箱の値が替わる

@@ -1,4 +1,4 @@
-// 配るもの › プラン の［プランを足す］（K-1935・D-192.18）の形：小窓の値 → 口の体（proposeOpsPlanAdd）、
+// プラン の［プランを足す］（K-1935・D-192.18）の形：小窓の値 → 口の体（proposeOpsPlanAdd）、
 //   新しいプランの案（listPlanProposals の 1 行のうち from_version が null の物）→ プランの頁の箱・決める頁の字。
 //   画面の外の純粋な関数（@/ を読まない・単体の試験 k1935-plan-add-shape.test.ts）。値の範囲は契約（05_flow/screen_api.d/K-1935.py）と同じ字
 import { familyName, jstStamp, trialText, yen, type PlanProposal } from "./plans-shape";

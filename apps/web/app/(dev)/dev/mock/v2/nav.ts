@@ -68,11 +68,11 @@ export const V2_NAV_MAIN: readonly V2NavGroup[] = [
   { key: "model", label: "会社モデル", icon: "model", items: [mock("company-model", "会社モデル")] },
 ];
 
-/** 運営の場所で v2 で増える行（運営の左のバーの 配るもの のすぐ下・OpsShell の口 afterMain）。配るもの（ops-catalog）は本番の項目そのものなので入れない */
+/** 運営の場所で v2 で増える行（運営の左のバーの プラン のすぐ下・OpsShell の口 extraNav）。配るもの（ops-catalog）とプラン（ops-plans）は本番の項目そのものなので入れない */
 export const V2_NAV_OPS: readonly V2NavLeaf[] = [
   // 名前は本番の運営の画面の言い方（「運営の記録」）と、この画面の題・パンくずに合わせる
-  // プランは「配るもの」の外の独立した項目（決める人 2026-12-27「これプランなんだから配るもんじゃないだろうが。」）
-  mock("ops-plans", "プラン"),
+  // プランは「配るもの」の外の独立した項目（決める人 2026-12-27「これプランなんだから配るもんじゃないだろうが。」）。
+  //   本体の運営の外枠の行（OPS_NAV の plans・K-2030）になったので、ここには入れない（二重に出さない）
   mock("ops-audit", "運営の記録"),
   mock("ops-llm", "AI の動かし方と使用量"),
   mock("ops-disclosure", "開示資料"),

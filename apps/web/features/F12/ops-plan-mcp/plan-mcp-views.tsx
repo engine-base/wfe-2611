@@ -1,5 +1,5 @@
 "use client";
-// 配るもの › プラン › Claude から使う（/ops/skills/plans/mcp・K-1518）の部品。下絵 plan-mcp-v105.tsx の PlanMcpPage・UnsavedBar・McpSaveConfirm・Notice を本番へ移した。
+// プラン › Claude から使う（/ops/plans/mcp・K-1518）の部品。下絵 plan-mcp-v105.tsx の PlanMcpPage・UnsavedBar・McpSaveConfirm・Notice を本番へ移した。
 //   値と押したときの関数を props で受けて描くだけ（口を呼ばない・状態を持たない）。本番もモック（/dev/mock/f12-ops2/oq-plan-mcp*）もこれで描く
 import { Fingerprint } from "lucide-react";
 import type { ReactNode } from "react";
@@ -129,7 +129,7 @@ export interface PlanMcpPageProps {
   onRetry?: () => void;
 }
 
-/** 配るもの › プラン › Claude から使う。トグルは押すと即その場で切り替わり、変えた数が下の帯と右上の保存に出る */
+/** プラン › Claude から使う。トグルは押すと即その場で切り替わり、変えた数が下の帯と右上の保存に出る */
 export function PlanMcpPage(props: PlanMcpPageProps) {
   const {
     load,

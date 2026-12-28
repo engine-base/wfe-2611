@@ -1,4 +1,4 @@
-// 案を差し戻す理由の小窓（配るもの › プラン › 案を決める・K-991）。本番の頁（plan-proposal-screen）と v2 の下絵（features/V2/ops-plans）が同じ物を使う
+// 案を差し戻す理由の小窓（プラン › 案を決める・K-991）。本番の頁（plan-proposal-screen）と v2 の下絵（features/V2/ops-plans）が同じ物を使う
 import type { ReactNode } from "react";
 import { Button, Dialog, TextArea } from "@/components/k";
 

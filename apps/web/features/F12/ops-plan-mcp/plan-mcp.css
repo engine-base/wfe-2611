@@ -1,4 +1,4 @@
-/* 配るもの › プラン › Claude から使う（K-1518）の見た目（k-pm-）。値は全部 --k-*（足す値なし）。入り切りは共通の部品 components/k/switch.css */
+/* プラン › Claude から使う（K-1518）の見た目（k-pm-）。値は全部 --k-*（足す値なし）。入り切りは共通の部品 components/k/switch.css */
 .k-pm-tool {
   display: flex;
   flex-wrap: wrap;

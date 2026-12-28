@@ -45,8 +45,12 @@ const V2_HERE: Record<string, string> = { today: "tasks", "record-detail": "reco
 /** 「チケットを作る」：下見では押しても何も開かない（見た目と場所を本番と同じにするために置く） */
 const noCreate = (): void => undefined;
 
-/** 運営の左のバーの「いまの場所」：配るもの（ops-catalog）は本番の「配るもの」の項目。プラン（ops-plans）は配るものの外の独立した行（決める人 2026-12-27）。ほかは v2 で増える行（V2OpsSide）がいまの場所になるので、本番の項目には印を付けない */
-const opsScreenOf = (id: string): OpsScreen | null => (id === "ops-catalog" ? "ops-skills" : null);
+/** 運営の左のバーの本番の行のうち、v2 の下絵が在る物の行き先（配るもの・プラン）。ほかは本番の外枠の下絵の道のまま */
+const OPS_MOCK_HREFS = { skills: mockHref("ops-catalog"), plans: mockHref("ops-plans") } as const;
+
+/** 運営の左のバーの「いまの場所」：配るもの（ops-catalog）は本番の「配るもの」の項目。プラン（ops-plans）は配るものの外の独立した行で、本番の「プラン」の項目（決める人 2026-12-27・K-2030）。ほかは v2 で増える行（V2OpsSide）がいまの場所になるので、本番の項目には印を付けない */
+const opsScreenOf = (id: string): OpsScreen | null =>
+  id === "ops-catalog" ? "ops-skills" : id === "ops-plans" ? "ops-plans" : null;
 
 /** パンくず：tail（中身の側から渡された、いま開いている物の名前）が在る時だけ、終わりに足す。
  *  前の終わり（画面の名前）は、その画面へ戻るリンクにする（本体のチケットの詳細の頁「チケット › 名前」と同じ形）。無ければ今までどおり */
@@ -103,6 +107,7 @@ export function Frame({
           crumbs={crumbs}
           operator={{ name: "高本 聖斗", initial: "高" }}
           extraNav={opsExtraNav(screen.id)}
+          hrefs={OPS_MOCK_HREFS}
         >
           {children}
         </OpsShell>

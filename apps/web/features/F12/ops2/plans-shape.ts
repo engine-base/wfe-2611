@@ -1,4 +1,4 @@
-// 配るもの › プランの画面（K-991）の、口の答え → 部品の値。画面の外の純粋な関数（@/ を読まない・単体の試験 k991-plans-shape.test.ts）。
+// プランの画面（K-991）の、口の答え → 部品の値。画面の外の純粋な関数（@/ を読まない・単体の試験 k991-plans-shape.test.ts）。
 //   答えの形は 11_tickets/K-987.md（PlanOps・PlanProposal・PlanHistoryRow）・K-989.md（影響）・K-1104.md（trial_days）。字は下絵（views-plans.tsx）が正。
 //   時刻は日本時間で出す
 

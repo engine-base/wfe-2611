@@ -1,5 +1,5 @@
 "use client";
-// 配るもの › プラン › 記録（/ops/skills/plans/history・K-991・K-1518）。listPlanHistory と getOpsMcpPlanCaps（可否の記録）を同時に 1 回ずつ読み →
+// プラン › 記録（/ops/plans/history・K-991・K-1518）。listPlanHistory と getOpsMcpPlanCaps（可否の記録）を同時に 1 回ずつ読み →
 //   planLogItems で 1 つの並び（時刻の新しい順）にして部品 PlanLogPage に渡す。
 //   プランの札で ?plan=<key>、種類の札で ?kind=price|mcp を道に載せ（戻るで戻れる）、値段の口には plan_key で絞って聞く。消せない・直せない（読むだけ）
 import type { Route } from "next";

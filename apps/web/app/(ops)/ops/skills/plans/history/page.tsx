@@ -1,16 +1,7 @@
-import { PlanHistoryScreen } from "@/features/F12/ops2/plan-history-screen";
+import { redirect } from "next/navigation";
+import { planNewPath, type OldQuery } from "@/features/F12/ops2/plan-old-path";
 
-// 配るもの › プラン › 記録（K-991・?plan=<key> で絞る・K-1518：?kind=price|mcp で種類を絞る）
-export default async function OpsPlanHistoryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ plan?: string | string[]; kind?: string | string[] }>;
-}) {
-  const { plan, kind } = await searchParams;
-  return (
-    <PlanHistoryScreen
-      plan={typeof plan === "string" ? plan : null}
-      kind={kind === "price" || kind === "mcp" ? kind : null}
-    />
-  );
+// 古い道（配るものの下のプラン）。プランは配るものの外に出たので、新しい道 /ops/plans/history へ送る（K-2030）
+export default async function OldOpsPlanHistoryPage({ searchParams }: { searchParams: Promise<OldQuery> }) {
+  redirect(planNewPath("/history", await searchParams));
 }

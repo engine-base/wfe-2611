@@ -9,7 +9,7 @@ import { h1, pressFor, readAs } from "./steps";
 
 export const OPS_LOGIN = "/ops/login";
 export const OPS_SUPPORT = "/ops/support";
-export const OPS_PLANS = "/ops/skills/plans";
+export const OPS_PLANS = "/ops/plans";
 export const OPS_TENANT = (id: string): string => `/ops/tenants/${id}`;
 export const REPLY_RE = /^\/api\/v1\/ops\/inquiries\/[^/]+\/replies$/;
 export const TAKE_RE = /^\/api\/v1\/ops\/inquiries\/[^/]+$/;
@@ -144,7 +144,7 @@ export async function resume(page: Page, wsId: string): Promise<number> {
 
 /** プランの画面（K-991）の試験の案（理由が「統合テスト」で始まる下書き）の id を返す。無ければ team の［変える案を作る］で作る。
  *  1 つのプランに開いた案は 1 つ（K-988）なので、前の回の下書きが残っていればそれを使う（決めない・差し戻さない＝値段は変わらない）。
- *  ［変える案を作る］は小窓でなく頁（/ops/skills/plans/new?plan=<key>）に移る。何も変えない案は口が断る（no_change）ので、人数を 1 人増やす。
+ *  ［変える案を作る］は小窓でなく頁（/ops/plans/new?plan=<key>）に移る。何も変えない案は口が断る（no_change）ので、人数を 1 人増やす。
  *  並びは free・team・business（STG-02 が口で先に確かめる）なので、2 つ目の［変える案を作る］が team */
 export async function ensureProposal(page: Page, reason: string): Promise<string | null> {
   const mine = async () =>

@@ -2,13 +2,14 @@
 // 運営の外枠（段 13・領域 ops・枝 c/段13・K-941）。外枠の名前（k-shell・k-nav・k-bar）を使うので components/k に置く（class_gate の shell）。
 //   運営だけの見た目は features/F12/ops/ops-shell.css（k-op-）で、入口の features/F12/ops/ops-shell.tsx が読み込む。
 //  利用者の Shell は使わない：運営は顧客の画面とは別の場所（キャンバス OpList の左のバー・上の帯）。
-//   広い幅：左のバー（Kaname 運営・5 つの入口・下に 運営の人 と「別の場所」の注記）／768〜1023 は 56 のレール／767 以下は左のバーを出さず、
+//   広い幅：左のバー（Kaname 運営・6 つの入口・下に 運営の人 と「別の場所」の注記）／768〜1023 は 56 のレール／767 以下は左のバーを出さず、
 //   帯の左のボタンから引き出しを開く。見た目の寸法は外枠の k-shell・k-nav・k-bar（components/k/shell.css）をそのまま使い、運営だけの所は ops-shell.css（k-op-）
 //   動きは持たない：行き先は OPS_NAV（本番では呼ぶ側が hrefs で差し替える・K-946）。
 //   探す・鈴・自分のメニューは、呼ぶ側が onSearch・noticesHref・onSignOut を渡したときだけ動く（K-1915）。渡さなければ押せない形（D-145.9）
 import {
   Bell,
   Building2,
+  CreditCard,
   Inbox,
   Megaphone,
   Menu as MenuIcon,
@@ -34,10 +35,10 @@ import type { Crumb } from "./shell";
 import { ThemeSwitch } from "./theme";
 
 export type OpsScreen =
-  "ops-home" | "ops-tenant" | "ops-team" | "ops-support" | "ops-notices" | "ops-billing" | "ops-skills";
+  "ops-home" | "ops-tenant" | "ops-team" | "ops-support" | "ops-notices" | "ops-billing" | "ops-skills" | "ops-plans";
 
 export interface OpsNavItem {
-  key: "home" | "support" | "notices" | "billing" | "skills" | "team";
+  key: "home" | "support" | "notices" | "billing" | "skills" | "plans" | "team";
   label: string;
   href: string;
   icon: LucideIcon;
@@ -45,7 +46,8 @@ export interface OpsNavItem {
   screens: readonly OpsScreen[];
 }
 
-/** 左のバーの入口（上から ワークスペース・問い合わせ・お知らせ・請求・配るもの。運営の人は下） */
+/** 左のバーの入口（上から ワークスペース・問い合わせ・お知らせ・請求・配るもの・プラン。運営の人は下）。
+ *  プランは配るものの外の独立した行（決める人 2026-12-27「これプランなんだから配るもんじゃないだろうが。」・K-2030） */
 export const OPS_NAV: readonly OpsNavItem[] = [
   {
     key: "home",
@@ -63,7 +65,14 @@ export const OPS_NAV: readonly OpsNavItem[] = [
     screens: ["ops-notices"],
   },
   { key: "billing", label: "請求", href: "/dev/mock/f12-ops2/oq-bills", icon: ReceiptText, screens: ["ops-billing"] },
-  { key: "skills", label: "配るもの", href: "/dev/mock/f12-ops2/oq-plans", icon: Package, screens: ["ops-skills"] },
+  {
+    key: "skills",
+    label: "配るもの",
+    href: "/dev/mock/f12-ops2/oq-templates",
+    icon: Package,
+    screens: ["ops-skills"],
+  },
+  { key: "plans", label: "プラン", href: "/dev/mock/f12-ops2/oq-plans", icon: CreditCard, screens: ["ops-plans"] },
 ];
 export const OPS_TEAM_NAV: OpsNavItem = {
   key: "team",
@@ -114,7 +123,7 @@ export interface OpsShellProps {
   /** 外枠の答えを一度も持っていない読み中（K-1409）：メニューの項目の所を棒にし、リンク・数の印・下の注記は出さない */
   pending?: boolean;
   /**
-   * 出す項目の key（D-192.1・K-1563）。無ければ 6 つ全部（前からの呼び出しのまま）。並びは OPS_NAV の順で、ここは「出すか」だけを決める。
+   * 出す項目の key（D-192.1・K-1563）。無ければ 7 つ全部（前からの呼び出しのまま）。並びは OPS_NAV の順で、ここは「出すか」だけを決める。
    *   左のバー・引き出し・読み中の棒の全部で同じ物を使う。team が無ければ下の「運営の人」の行（と読み中の下の棒）を出さず、
    *   埋め（k-nav-fill）と注記はそのまま下に残す（注記は運営の場所ぜんたいの話で、運営の人の行の物ではない）。
    *   「できること → 出す key」は呼ぶ側が決める（この部品は持たない）

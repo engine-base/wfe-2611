@@ -8829,8 +8829,8 @@
   {
    "paths": [
     "apps/web/features/F12/ops-plan-mcp/**",
-    "apps/web/app/(ops)/ops/skills/plans/mcp/**",
-    "apps/web/app/(ops)/ops/skills/plans/history/**",
+    "apps/web/app/(ops)/ops/plans/mcp/**",
+    "apps/web/app/(ops)/ops/plans/history/**",
     "apps/web/features/F12/ops2/views-plans.tsx",
     "apps/web/features/F12/ops2/plans-screen.tsx",
     "apps/web/features/F12/ops2/plan-history-screen.tsx",

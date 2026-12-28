@@ -1,12 +1,13 @@
 // 運営の左のメニューに出す項目を、その人のできること（外枠の口 getOpsShell の operator.caps）から決める（K-1563・D-192.1）。
 //   ワークスペース（home）は運営の人なら誰でも。ほかは OPS_NAV_CAP の字と完全に同じ字を caps に持つ項目だけ。
-//   並びは OPS_NAV の順（home・support・notices・billing・skills・team）。部品（lucide・next/link を読む .tsx）は型だけを読む（Playwright の組から読むため）
+//   プラン（plans）だけは「値段の案」か「値段を決める」のどちらかを持つ人に出す（プランを読む口 listOpsPlans と同じ条件・K-2030）。
+//   並びは OPS_NAV の順（home・support・notices・billing・skills・plans・team）。部品（lucide・next/link を読む .tsx）は型だけを読む（Playwright の組から読むため）
 import type { OpsNavItem } from "@/components/k/ops-shell";
 
 export type OpsNavKey = OpsNavItem["key"];
 
 /** 項目 → その画面を開けるできること（各画面が最初に読む口の言葉と同じ・05_flow/screen_api.py） */
-export const OPS_NAV_CAP: Readonly<Record<Exclude<OpsNavKey, "home">, string>> = Object.freeze({
+export const OPS_NAV_CAP: Readonly<Record<Exclude<OpsNavKey, "home" | "plans">, string>> = Object.freeze({
   support: "inquiry",
   notices: "notice",
   billing: "money",
@@ -14,13 +15,18 @@ export const OPS_NAV_CAP: Readonly<Record<Exclude<OpsNavKey, "home">, string>> =
   team: "ops_people",
 });
 
+/** プランを開けるできること（どちらか 1 つ。DB の関数 app.ops_plan_caps_ok と同じ字） */
+export const OPS_PLANS_CAPS: readonly string[] = Object.freeze(["plan_propose", "plan_decide"]);
+
 /** OPS_NAV の順（home は先頭でいつも出す） */
-const ORDER: readonly Exclude<OpsNavKey, "home">[] = ["support", "notices", "billing", "skills", "team"];
+const ORDER: readonly Exclude<OpsNavKey, "home">[] = ["support", "notices", "billing", "skills", "plans", "team"];
 
 /** できること → 出す key の並び。caps が分からない（null・undefined）なら home だけ。渡した並びは書き換えず、呼ぶたびに新しい並びを返す */
 export function opsNavShow(caps: readonly string[] | null | undefined): OpsNavKey[] {
   const have = new Set(caps ?? []);
-  return ["home", ...ORDER.filter((k) => have.has(OPS_NAV_CAP[k]))];
+  const ok = (k: Exclude<OpsNavKey, "home">): boolean =>
+    k === "plans" ? OPS_PLANS_CAPS.some((c) => have.has(c)) : have.has(OPS_NAV_CAP[k]);
+  return ["home", ...ORDER.filter(ok)];
 }
 
 /** 上の帯の探す欄の行き先（K-1915）：ワークスペースの一覧を字で絞る。空なら絞りを外す */

@@ -1,5 +1,5 @@
 "use client";
-// 配るもの › プラン › Claude から使う（K-1518）：可否の口 3 本（K-1517）を読む・書く。
+// プラン › Claude から使う（K-1518）：可否の口 3 本（K-1517）を読む・書く。
 //   読む口は 1 つの鍵で 1 回（StrictMode でも 1 回・retry しない）。401 は顧客のログインへ送らない（keepOn401・運営のログインへ移すのは画面）
 import { useQuery } from "@tanstack/react-query";
 import { call } from "@/lib/api/call";

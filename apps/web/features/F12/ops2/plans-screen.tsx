@@ -1,5 +1,5 @@
 "use client";
-// 配るもの › プラン › いまのプラン（/ops/skills/plans・K-991）。listOpsPlans を 1 回読み → 部品 PlansPage に箱の値と押したときの関数を渡す。
+// プラン › いまのプラン（/ops/plans・K-991）。listOpsPlans を 1 回読み → 部品 PlansPage に箱の値と押したときの関数を渡す。
 //   決めた・差し戻した後は一覧に戻り、知らせ（role=status）を 1 回出す。403 は「この権限では見えない」・読めないは「もう一度」
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
@@ -27,11 +27,10 @@ import { PlanAddDialog } from "./views-add";
 import { PlansPage, type PlansHrefs } from "./views-plans";
 
 export { PLANS_PATH } from "./plan-crumbs-shape";
-/** ひな形・操作の頁の「配るものの中」の行き先（プランの頁は配るものの外なので出さない・K-2016） */
+/** ひな形・操作の頁の「配るものの中」の行き先（プランは配るものの外なので入れない・K-2016・K-2030） */
 export const SKILLS_NAV = {
   ops: "/ops/skills/operations",
   templates: "/ops/skills/templates",
-  plans: PLANS_PATH,
 } as const;
 export const proposalPath = (id: string) => `${PLANS_PATH}/proposals/${encodeURIComponent(id)}`;
 /** 配るものの中の行き先・プランの見方の札（本番の道） */

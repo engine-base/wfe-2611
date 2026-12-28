@@ -7,7 +7,7 @@ import type { V2FrameIo } from "@/features/V2/types";
 import type { OpsPlansState } from "./shape";
 
 /** 頁の種類（本体の道と同じ分け方）：
- *  now＝いまのプラン（/ops/skills/plans）・add＝その上に［プランを足す］の小窓・recommend＝その上に「おすすめにする」の確かめ・
+ *  now＝いまのプラン（/ops/plans）・add＝その上に［プランを足す］の小窓・recommend＝その上に「おすすめにする」の確かめ・
  *  edit＝変える案を作る（…/new）・review＝案を決める（…/proposals/<id>）・review-self＝自分の案（決められない）・return＝差し戻す理由の小窓・
  *  add-review＝新しいプランの案を決める・log＝記録（…/history）・mcp＝Claude から使う（…/mcp） */
 export type OpsPlansView =

@@ -1,5 +1,5 @@
 "use client";
-// 配るもの › プラン › 案（/ops/skills/plans/new?plan=<key>・/ops/skills/plans/proposals/<id>・K-991）。
+// プラン › 案（/ops/plans/new?plan=<key>・/ops/plans/proposals/<id>・K-991）。
 //   新しい案・下書き・差し戻された案（作った本人）は「作る形」（PlanEditPage）、待っている・決めた案は「決める人の形」（PlanReviewPage）。
 //   1 件の案は listPlanProposals から id で拾う（無ければ「見つかりませんでした」）。影響は案ができてから getPlanProposalImpact。
 //   決めるは本人確認の取り直しが要る：口が 403 STEP_UP_REQUIRED → 取り直しの小窓（形は StepUp が決める・運営はパスキー） → 通ったら同じ体で 1 回だけやり直す。

@@ -30,6 +30,7 @@ export const OPS_HREFS: Record<OpsNavItem["key"], string> = {
   notices: "/ops/notices",
   billing: "/ops/billing",
   skills: "/ops/skills",
+  plans: "/ops/plans",
   team: "/ops/team",
 };
 

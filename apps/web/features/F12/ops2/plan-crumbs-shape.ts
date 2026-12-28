@@ -3,7 +3,8 @@
 import { addTitle, isAddProposal } from "./plan-add-shape";
 import type { PlanProposal } from "./plans-shape";
 
-export const PLANS_PATH = "/ops/skills/plans";
+/** プランの頁の道（配るものの外・K-2030。古い道 /ops/skills/plans とその下はここへ送る） */
+export const PLANS_PATH = "/ops/plans";
 
 export interface PlanCrumb {
   label: string;

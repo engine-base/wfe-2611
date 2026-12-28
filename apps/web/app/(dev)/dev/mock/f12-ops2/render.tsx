@@ -36,10 +36,9 @@ function Ops({ screen, crumbs, children }: { screen: OpsScreen; crumbs: Crumb[];
 
 const NOTICES: Crumb[] = [{ label: "お知らせ", href: "/dev/mock/f12-ops2/oq-notices" }];
 const BILLS: Crumb[] = [{ label: "請求" }];
-const PLANS: Crumb[] = [
-  { label: "配るもの", href: "/dev/mock/f12-ops2/oq-plans" },
-  { label: "プラン", href: "/dev/mock/f12-ops2/oq-plans" },
-];
+// プランは配るものの外の独立した行（決める人 2026-12-27・K-2030）。いまの場所の頭は「プラン」
+const PLANS: Crumb[] = [{ label: "プラン", href: "/dev/mock/f12-ops2/oq-plans" }];
+const PLANS_HERE: Crumb[] = [{ label: "プラン" }];
 
 /** 新しいプランの案（K-1935）の見本：プランの頁の箱と、決める頁の中身 */
 const ADD_CARD = {
@@ -171,31 +170,31 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
       );
     case "oq-plans":
       return (
-        <Ops screen="ops-skills" crumbs={PLANS.slice(0, 1).concat({ label: "プラン" })}>
+        <Ops screen="ops-plans" crumbs={PLANS_HERE}>
           <PlansPage hrefs={{ nav: null }} />
         </Ops>
       );
     case "oq-plan-edit":
       return (
-        <Ops screen="ops-skills" crumbs={[...PLANS, { label: "チームの値段を変える案" }]}>
+        <Ops screen="ops-plans" crumbs={[...PLANS, { label: "チームの値段を変える案" }]}>
           <PlanEditPage hrefs={{ nav: null }} />
         </Ops>
       );
     case "oq-plan-review":
       return (
-        <Ops screen="ops-skills" crumbs={[...PLANS, { label: "変える案" }]}>
+        <Ops screen="ops-plans" crumbs={[...PLANS, { label: "変える案" }]}>
           <PlanReviewPage hrefs={{ nav: null }} />
         </Ops>
       );
     case "oq-plan-self":
       return (
-        <Ops screen="ops-skills" crumbs={[...PLANS, { label: "変える案" }]}>
+        <Ops screen="ops-plans" crumbs={[...PLANS, { label: "変える案" }]}>
           <PlanReviewPage self hrefs={{ nav: null }} />
         </Ops>
       );
     case "oq-plan-log":
       return (
-        <Ops screen="ops-skills" crumbs={[...PLANS, { label: "記録" }]}>
+        <Ops screen="ops-plans" crumbs={[...PLANS, { label: "記録" }]}>
           <PlanLogPage hrefs={{ nav: null }} />
         </Ops>
       );
@@ -203,7 +202,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
       return (
         <Ops
           screen="ops-skills"
-          crumbs={[{ label: "配るもの", href: "/dev/mock/f12-ops2/oq-plans" }, { label: "ひな形" }]}
+          crumbs={[{ label: "配るもの", href: "/dev/mock/f12-ops2/oq-templates" }, { label: "ひな形" }]}
         >
           <TemplatesPage newHref={() => "/dev/mock/f12-ops2/op-template-edit"} />
         </Ops>
@@ -213,7 +212,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
         <Ops
           screen="ops-skills"
           crumbs={[
-            { label: "配るもの", href: "/dev/mock/f12-ops2/oq-plans" },
+            { label: "配るもの", href: "/dev/mock/f12-ops2/oq-templates" },
             { label: "ひな形", href: "/dev/mock/f12-ops2/oq-templates" },
             { label: "種別の新しい版" },
           ]}
@@ -227,7 +226,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
         <Ops
           screen="ops-skills"
           crumbs={[
-            { label: "配るもの", href: "/dev/mock/f12-ops2/oq-plans" },
+            { label: "配るもの", href: "/dev/mock/f12-ops2/oq-templates" },
             { label: "ひな形", href: "/dev/mock/f12-ops2/oq-templates" },
             { label: "種別の新しい版" },
           ]}
@@ -239,7 +238,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
       return (
         <Ops
           screen="ops-skills"
-          crumbs={[{ label: "配るもの", href: "/dev/mock/f12-ops2/oq-plans" }, { label: "操作" }]}
+          crumbs={[{ label: "配るもの", href: "/dev/mock/f12-ops2/oq-templates" }, { label: "操作" }]}
         >
           <OperationsPage onVersion={() => undefined} />
           <OperationVersionDialog />
@@ -247,14 +246,14 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
       );
     case "oq-plan-add":
       return (
-        <Ops screen="ops-skills" crumbs={[{ label: "配るもの" }]}>
+        <Ops screen="ops-plans" crumbs={PLANS_HERE}>
           <PlansPage hrefs={{ nav: null }} />
           <PlanAddDialog />
         </Ops>
       );
     case "oq-plans-add-waiting":
       return (
-        <Ops screen="ops-skills" crumbs={PLANS.slice(0, 1).concat({ label: "プラン" })}>
+        <Ops screen="ops-plans" crumbs={PLANS_HERE}>
           <PlansPage
             hrefs={{ nav: null }}
             adds={[ADD_CARD]}
@@ -264,7 +263,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
       );
     case "oq-plan-add-review":
       return (
-        <Ops screen="ops-skills" crumbs={[...PLANS, { label: "新しいプランの案" }]}>
+        <Ops screen="ops-plans" crumbs={[...PLANS, { label: "新しいプランの案" }]}>
           <PlanReviewPage proposal={ADD_REVIEW} added={ADD_ROWS} hrefs={{ nav: null }} />
         </Ops>
       );
@@ -272,7 +271,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
       return (
         <Ops
           screen="ops-skills"
-          crumbs={[{ label: "配るもの", href: "/dev/mock/f12-ops2/oq-plans" }, { label: "操作" }]}
+          crumbs={[{ label: "配るもの", href: "/dev/mock/f12-ops2/oq-templates" }, { label: "操作" }]}
         >
           <OperationsPage />
         </Ops>
@@ -298,10 +297,10 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
         </Toaster>
       );
     default: {
-      // v1.0.5 T9：札「Claude から使う」の状態は同じ外枠と道しるべ（配るもの › プラン）で描く
+      // v1.0.5 T9：札「Claude から使う」の状態は同じ外枠と道しるべ（プラン）で描く
       const v105 = planMcpV105(id);
       return v105 ? (
-        <Ops screen="ops-skills" crumbs={[...PLANS, { label: v105.crumb }]}>
+        <Ops screen="ops-plans" crumbs={[...PLANS, { label: v105.crumb }]}>
           {v105.body}
         </Ops>
       ) : (
