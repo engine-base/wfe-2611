@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { ErrorState, PageBody, PageHeader, PageLoading } from "@/components/k";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import type { RoomExtraTab } from "@/features/F5/room/head";
-import { ROOM_LINKS } from "@/features/F5/room/room-frame";
+import { KNOWLEDGE_HREF, ROOM_LINKS } from "@/features/F5/room/room-frame";
 import { roomName } from "@/features/F5/room/room-words";
 import { useCloneMe } from "@/features/F5/room/use-clone";
 import { toSkillView } from "@/features/V2/skills/to-view";
@@ -43,6 +43,7 @@ function Board({ api, aiName }: { api: SkillsApi; aiName: string }) {
       {...(runs.state === "ok" ? {} : { recentState: runs.state })}
       tabLinks={ROOM_LINKS}
       tabExtra={TAB_EXTRA}
+      knowledgeHref={KNOWLEDGE_HREF}
     />
   );
 }

@@ -7,12 +7,18 @@ import { useEffect, type ReactNode } from "react";
 import { PageBody } from "@/components/k";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import { getToken } from "@/lib/api/client";
+import { BUILT_ROUTES } from "@/lib/built-routes";
 import { RoomHead, type RoomExtraTab, type RoomTab } from "./head";
 import { jstDate, roomName, roomSub, roomSubShort } from "./room-words";
 import { useCloneMe } from "./use-clone";
 
 /** 部屋のタブの道（1 か所） */
 export const ROOM_LINKS: Record<RoomTab, string> = { now: "/ai", talk: "/ai/talk", done: "/ai/done" };
+const SKILLS = "/ai/skills";
+/** 3 つのタブと「知っていること」の間に足す「スキル」（K-2021・下絵 v2-skills の並び）。作っていない道は押させない */
+export const SKILL_TAB: readonly RoomExtraTab[] = BUILT_ROUTES.includes(SKILLS)
+  ? [{ label: "スキル", href: SKILLS }]
+  : [];
 export const KNOWLEDGE_HREF = "/knowledge";
 const TAB_LABEL: Record<RoomTab, string> = { now: "ようす", talk: "話す", done: "やったこと" };
 
@@ -22,14 +28,12 @@ export interface RoomFrameProps {
   mobileChat?: boolean;
   /** タブの道（渡さなければ ROOM_LINKS。K-2015） */
   links?: Record<RoomTab, string>;
-  /** タブの末に足す行（渡さなければ無し） */
-  extraTabs?: readonly RoomExtraTab[];
   /** いまの場所にタブの名前を足すか（既定 true。false なら名前だけ） */
   crumbTab?: boolean;
   children: ReactNode;
 }
 
-export function RoomFrame({ tab, mobileChat = false, links, extraTabs, crumbTab = true, children }: RoomFrameProps) {
+export function RoomFrame({ tab, mobileChat = false, links, crumbTab = true, children }: RoomFrameProps) {
   const me = useCloneMe();
   const here = (links ?? ROOM_LINKS)[tab];
   useEffect(() => {
@@ -54,7 +58,7 @@ export function RoomFrame({ tab, mobileChat = false, links, extraTabs, crumbTab 
           active={tab}
           mobileChat={mobileChat}
           links={links ?? ROOM_LINKS}
-          {...(extraTabs ? { extraTabs } : {})}
+          extraTabs={SKILL_TAB}
           knowledgeHref={KNOWLEDGE_HREF}
         />
         <div className={fixed ? "k-room-body k-fixed" : "k-room-body"}>{children}</div>

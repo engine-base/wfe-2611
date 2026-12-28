@@ -61,7 +61,7 @@ export interface TalkShape {
 export interface TalkPort {
   /** 頁の道（既定 /ai/talk） */
   base?: string;
-  frame?: Pick<RoomFrameProps, "links" | "extraTabs" | "crumbTab">;
+  frame?: Pick<RoomFrameProps, "links" | "crumbTab">;
   /** 一覧に並べる会話の種類（口 listConversations の kinds。渡さなければ今までどおり＝ふつうの会話だけ・K-2031） */
   kinds?: string;
   useShape?: (view: ConversationView | undefined, hasMore: boolean, rows: readonly ConversationRow[]) => TalkShape;

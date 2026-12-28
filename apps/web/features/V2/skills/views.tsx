@@ -92,6 +92,8 @@ export interface SkillsViewProps {
   /** 頭のタブの道と、足す行（渡さなければ下絵の道）。本物の頁が本体の道を渡す（K-2021） */
   tabLinks?: Partial<Record<RoomTab, string>>;
   tabExtra?: readonly RoomExtraTab[];
+  /** 「知っていること」の行き先（渡さなければ押しても動かないボタン） */
+  knowledgeHref?: string;
   /** 切り替えの答えを待っているスキルの id。その間、そのスキルの切り替えは押せない */
   busyId?: string;
   /** 選んだスキルの最近使ったチケットを読んでいる間（loading）・読めなかった時（error）。渡さなければ recent の並び */
@@ -282,7 +284,12 @@ function SkillsHead({ sub, p }: { sub: string; p: SkillsViewProps }) {
           <p className="k-room-sub">{sub}</p>
         </div>
       </div>
-      <RoomTabs active={null} links={p.tabLinks ?? ROOM_TAB_LINKS} extra={p.tabExtra ?? TAB_EXTRA} />
+      <RoomTabs
+        active={null}
+        links={p.tabLinks ?? ROOM_TAB_LINKS}
+        extra={p.tabExtra ?? TAB_EXTRA}
+        knowledgeHref={p.knowledgeHref}
+      />
     </header>
   );
 }

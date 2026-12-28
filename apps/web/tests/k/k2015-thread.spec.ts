@@ -459,14 +459,14 @@ test("K2015-UI-022 ログインしていない人は /login?next=%2Fai%2Fthread 
   expect(m.tickets).toBe(0);
 });
 
-test("K2015-UI-023 本体 /ai/talk は今までどおり：タブは 4 つ（スキル無し・話すは /ai/talk）・チケットの会話を開いてもスレッドにならず、言うのは会話の口・行を押すと /ai/talk?c=<id>", async ({
+test("K2015-UI-023 本体 /ai/talk は今までどおり：タブは 5 つ（スキルは K-2021 で足した・話すは /ai/talk）・チケットの会話を開いてもスレッドにならず、言うのは会話の口・行を押すと /ai/talk?c=<id>", async ({
   page,
 }) => {
   const m = await mockThread(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/ai/talk?c=${TCONV}`);
   await expect(page.getByRole("heading", { level: 1, name: "高本のAI", exact: true })).toBeVisible();
-  await expect(tabs(page).locator("a, button")).toHaveText(["ようす", "話す", "やったこと", "知っていること"]);
+  await expect(tabs(page).locator("a, button")).toHaveText(["ようす", "話す", "やったこと", "スキル", "知っていること"]);
   await expect(tabs(page).getByRole("link", { name: "話す", exact: true })).toHaveAttribute("href", "/ai/talk");
   await expect(bubbles(page)).toHaveCount(5);
   await expect(rowsOf(page)).toHaveCount(3);
