@@ -469,6 +469,17 @@ POLICIES: dict[str, list[dict]] = {
     # 会社の API キーの行（K-2024・D-083.3）：会社の人の文脈からは読めず書けない。読む・書くのは security definer の関数だけ
     "llm_keys": [{"name": "llm_keys_no_direct", "operation": "all", "role": "member", "predicate": "false",
                   "rationale": "金庫の参照を持つ行なので、表を直に読ませない。状態は関数 app.llm_routes_read が組んで返す", "source": ["D-200.7", "D-083.3"]}],
+    # 台帳の形（K-2018・D-200.8）：項目の種類と役の印は全社に同じ行で、会社の人の文脈からは読めず書けない（読むのは security definer の関数だけ）
+    "ledger_field_types": [{"name": "ledger_field_types_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                            "rationale": "項目の種類の表は関数の中からだけ読む。画面と道具には口 listLedgerDefs の meta.field_types として出す。行を足すのは運営だけ", "source": ["D-200.8"]}],
+    "ledger_field_roles": [{"name": "ledger_field_roles_no_direct", "operation": "all", "role": "member", "predicate": "false",
+                            "rationale": "役の印の表は関数の中からだけ読む。行を足すのは運営だけ", "source": ["D-200.8"]}],
+    # 台帳の数の上限：会社の行は同じ会社の人が読める（全体の既定の行は関数だけが読む）。書く決まりは持たない（書くのは運営だけ）
+    "ledger_limits": [{"name": "ledger_limits_tenant_read", "operation": "select", "role": "member", "predicate": "tenant_id = app.tenant_id()",
+                       "rationale": "上限は運営が決める値。会社の人は自分の会社の行を読むだけで、書けない", "source": ["D-200.8"]}],
+    # 足した項目を過去の分まで埋める頼み：同じ会社の人が読める。書くのは security definer の関数（app.ledger_def_save・app.ledger_fill_report）だけ
+    "ledger_field_fills": [{"name": "ledger_field_fills_tenant_read", "operation": "select", "role": "member", "predicate": "tenant_id = app.tenant_id()",
+                            "rationale": "頼みは台帳の形の答えの中に出る物で、会社をまたがない。値を届けるのは頼んだ本人だけ（関数が確かめる）", "source": ["D-200.8"]}],
     # 会社ごとの AI の使用量の上限（K-2025・D-083.5）：運営の会社の行（1 社 1 行）。会社の人は直に読めない（効く値は関数 app.llm_limit_for だけが返す）
     "ops_llm_limits": [{"name": "ops_llm_limits_ops_all", "operation": "all", "role": "ops",
                         "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",

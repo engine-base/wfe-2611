@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:971f19b411651992
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:73c1cf2591e46f31
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -150,6 +150,12 @@ export interface Ops {
   listLayers: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.Layer[] };
   createLayer: { params: never; query: never; body: T.LayerCreateInput; data: T.LayerCreated };
   updateLayer: { params: { id: string }; query: never; body: T.LayerUpdateInput; data: T.LayerUpdated };
+  listLedgerDefs: { params: never; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.LedgerDef[] };
+  createLedgerDef: { params: never; query: never; body: T.LedgerDefCreateInput; data: T.LedgerDef };
+  updateLedgerDef: { params: { id: string }; query: never; body: T.LedgerDefUpdateInput; data: T.LedgerDef };
+  askLedgerDefManager: { params: never; query: never; body: T.LedgerDefAskInput; data: T.LedgerDefAsked };
+  listLedgerFills: { params: never; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.LedgerFillTask[] };
+  reportLedgerFill: { params: { id: string }; query: never; body: T.LedgerFillReportInput; data: T.LedgerFill };
   getLlmRoutes: { params: never; query: never; body: never; data: T.LlmRoutes };
   updateLlmRoutes: { params: never; query: never; body: T.UpdateLlmRoutesInput; data: T.LlmRoutes };
   putLlmKey: { params: { provider: string }; query: never; body: T.LlmKeyInput; data: T.LlmRoutes };

@@ -90,10 +90,14 @@ erDiagram
 
 | テーブル | 主な列 | 備考 |
 |---|---|---|
-| `ledger_definitions` | `<versioned>` / `kind_id` / `name` / `json_schema jsonb` | `kind` = funnel / transaction ← **E4** |
-| `ledger_fields` | `<common>` / `definition_id` / `key` / `label` / `data_type_id` / `required` / `options_master_id` / `order_no` / **`is_filterable`** / `is_sortable` | `is_filterable=true` の項目に**式インデックスを自動生成** |
-| `ledger_stages` | `<common>` / `definition_id` / `key` / `label` / `order_no` / `rules jsonb` | `rules` ← **E18**（値域・状態遷移・しきい値・期限） |
-| `ledger_views` | `<scoped>` / `definition_id` / `kind_id` / `filters jsonb` / `sorts jsonb` / `columns jsonb` | `kind` = list / kanban / calendar / chart ← **E17** |
+| `ledger_definitions` | `<versioned>` / `kind_id` / `name` / `json_schema jsonb` / `summary jsonb`（台帳の上に出す要約の形・K-2018）| `kind` = funnel / transaction ← **E4**。同じ会社・同じ scope に同じ名前の消していない台帳は 1 つ（一意の索引 `ledger_definitions_scope_name_uq`・K-2018）。scope が会社の根＝会社の全部で使う台帳。`json_schema` は自分のAI が読む写し（表の行が正） |
+| `ledger_fields` | `<common>` / `definition_id` / `key` / `label` / `data_type_id`（→ `ledger_field_types`）/ `required` / `options_master_id` / `options jsonb`（選び肢の字の並び・K-2018）/ `role_id`（→ `ledger_field_roles`・K-2018）/ `order_no` / **`is_filterable`** / `is_sortable` | `is_filterable=true` の項目に**式インデックスを自動生成**。`key` は 1 件の `data` の鍵（足した後は変わらない） |
+| **`ledger_field_types`** | `key`（主キー）/ `label` / `has_options` / `position` | **★新設（K-2018・D-200.8）。**項目の種類の表（会社の境を持たない・最初の行は text・money・percent・select・member・date・link）。行を足せば種類が増える。読むのは app の関数だけ |
+| **`ledger_field_roles`** | `key`（主キー）/ `label` / `type_key`（→ `ledger_field_types`）/ `position` | **★新設（K-2018・D-200.8）。**項目の役の印の表（最初の行は title・sub・amount・owner）。種類が合う項目にだけ付く。読むのは app の関数だけ |
+| **`ledger_limits`** | `id` / `tenant_id`（null＝全体の既定）/ `key` / `value` | **★新設（K-2018・D-200.8）。**台帳の数の上限（ledgers・stages・fields・options・name_chars・option_chars・summary_parts）。会社の行が在ればその値・無ければ全体の既定。書くのは運営（migration と DB）だけ |
+| **`ledger_field_fills`** | `id` / `tenant_id` / `definition_id` / `field_id` / `member_id`（頼んだ人）/ `status_id`（waiting ／ done）/ `total` / `filled` / `created_at` / `updated_at` / `finished_at` / `deleted_at` | **★新設（K-2018・D-200.8）。**足した項目を過去の 1 件まで埋める頼み。保存した人の自分のAI が値を届ける。書くのは app の関数だけ |
+| `ledger_stages` | `<common>` / `definition_id` / `key` / `label` / `color_key`（→ `app.color_keys`・K-2018）/ `is_done`（終わりの段階・K-2018）/ `order_no` / `rules jsonb` | `rules` ← **E18**（値域・状態遷移・しきい値・期限） |
+| `ledger_views` | `<scoped>` / `definition_id` / `kind_id` / `filters jsonb` / `sorts jsonb` / `columns jsonb` / `order_no`（見え方の並び・K-2018）| `kind` = list / kanban / calendar / chart ← **E17** |
 | **`ledger_records`** | `<scoped>` / `definition_id` / **`stage_id`** / **`amount numeric(18,4)`** / **`occurred_on date`** / **`assignee_id`** / **`goal_id`（任意）** / **`measure_id`（任意）** / `data jsonb` | **太字＝固定列**（目標の集計に使う）。それ以外は `data` |
 
 ### インデックス
@@ -559,7 +563,7 @@ erDiagram
 | 施策 | `measures` | |
 | 検証 | `validations` | |
 | 台帳 | `ledger_definitions` `ledger_views` | |
-| 台帳の定義 | `ledger_definitions` `ledger_fields` `ledger_stages` | |
+| 台帳の定義 | `ledger_definitions` `ledger_fields` `ledger_stages` `ledger_field_types` `ledger_field_roles` `ledger_limits` `ledger_field_fills` | 種類・役の印・上限は表の行（K-2018） |
 | レコード | `ledger_records` | |
 | 段階 | `ledger_stages` | |
 | チケット | `tickets` `ticket_class_values` `ticket_links` `ticket_handovers` `saved_views` `ticket_imports` `acceptances` | 本文は `ticket_sections`（D-125.27・D-127.1）。つながり・渡す・保存した検索条件・CSV の取り込み（D-128.80・D-128.83）。`acceptances` は凍結（K-883・検収を作らない・D-155.44） |

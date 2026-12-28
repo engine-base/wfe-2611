@@ -43,8 +43,8 @@ export const tools: readonly McpTool[] = [
     operationIds: ["updateLlmRoutes"],
     readOnly: false,
     destructive: false,
-    group: "settings_write",
     card: null,
+    group: "settings_write",
     inputSchema: {
       type: "object",
       properties: {

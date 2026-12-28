@@ -3,9 +3,9 @@
  "created_at": "2026-12-10",
  "_doc": "entities.json の access_control_policies × 場合（見える範囲／見えない層／他の会社／SET LOCAL 無し／権限なし）。1 行 1 test。pnpm ci:access-matrix が全行を実 Postgres で流す",
  "counts": {
-  "entities": 165,
-  "policies": 453,
-  "cases": 1698
+  "entities": 169,
+  "policies": 457,
+  "cases": 1714
  },
  "cases": [
   {
@@ -3410,6 +3410,230 @@
     "D-128.68",
     "D-128.108",
     "D-077.7"
+   ]
+  },
+  {
+   "entity": "E-167",
+   "table": "ledger_field_types",
+   "policy": "ledger_field_types_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "権限あり・自分の範囲",
+   "expected": "OK",
+   "predicate": "false",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-167",
+   "table": "ledger_field_types",
+   "policy": "ledger_field_types_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "権限なし（担当者・閲覧のみ）",
+   "expected": "NG（403・副作用なし）",
+   "predicate": "false",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-167",
+   "table": "ledger_field_types",
+   "policy": "ledger_field_types_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "他の会社",
+   "expected": "NG（0 行・副作用なし）",
+   "predicate": "false",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-167",
+   "table": "ledger_field_types",
+   "policy": "ledger_field_types_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "SET LOCAL を飛ばす",
+   "expected": "NG（エラー）",
+   "predicate": "false",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-168",
+   "table": "ledger_field_roles",
+   "policy": "ledger_field_roles_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "権限あり・自分の範囲",
+   "expected": "OK",
+   "predicate": "false",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-168",
+   "table": "ledger_field_roles",
+   "policy": "ledger_field_roles_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "権限なし（担当者・閲覧のみ）",
+   "expected": "NG（403・副作用なし）",
+   "predicate": "false",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-168",
+   "table": "ledger_field_roles",
+   "policy": "ledger_field_roles_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "他の会社",
+   "expected": "NG（0 行・副作用なし）",
+   "predicate": "false",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-168",
+   "table": "ledger_field_roles",
+   "policy": "ledger_field_roles_no_direct",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "all",
+   "case": "SET LOCAL を飛ばす",
+   "expected": "NG（エラー）",
+   "predicate": "false",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-169",
+   "table": "ledger_limits",
+   "policy": "ledger_limits_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "同じ会社・見える範囲",
+   "expected": "OK",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-169",
+   "table": "ledger_limits",
+   "policy": "ledger_limits_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "同じ会社・見えない層",
+   "expected": "NG（0 行）",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-169",
+   "table": "ledger_limits",
+   "policy": "ledger_limits_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "他の会社（SET LOCAL を別テナントに）",
+   "expected": "NG（0 行）",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-169",
+   "table": "ledger_limits",
+   "policy": "ledger_limits_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "SET LOCAL を飛ばす",
+   "expected": "NG（0 行・エラー）",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-170",
+   "table": "ledger_field_fills",
+   "policy": "ledger_field_fills_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "同じ会社・見える範囲",
+   "expected": "OK",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-170",
+   "table": "ledger_field_fills",
+   "policy": "ledger_field_fills_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "同じ会社・見えない層",
+   "expected": "NG（0 行）",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-170",
+   "table": "ledger_field_fills",
+   "policy": "ledger_field_fills_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "他の会社（SET LOCAL を別テナントに）",
+   "expected": "NG（0 行）",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.8"
+   ]
+  },
+  {
+   "entity": "E-170",
+   "table": "ledger_field_fills",
+   "policy": "ledger_field_fills_tenant_read",
+   "role": "member",
+   "role_ja": "会社の人（R1〜R4・権限で分かれる）",
+   "operation": "select",
+   "case": "SET LOCAL を飛ばす",
+   "expected": "NG（0 行・エラー）",
+   "predicate": "tenant_id = app.tenant_id()",
+   "source": [
+    "D-200.8"
    ]
   },
   {

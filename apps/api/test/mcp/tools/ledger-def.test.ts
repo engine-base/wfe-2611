@@ -9,7 +9,7 @@
 //   ask_ledger_def_manager → askLedgerDefManager（まとまり settings_write）
 //   list_ledger_fills  → listLedgerFills（読むだけ・まとまり settings_read）
 //   report_ledger_fill → reportLedgerFill（まとまり settings_write）
-// 道具の定義は apps/api/src/mcp/tools/ledger-def.ts の export const tools。会社と人は設定の試験の土台（features/F9/settings.harness.ts）、
+// 道具の定義は apps/api/src/mcp/tools/ledger_def.ts の export const tools。会社と人は設定の試験の土台（features/F9/settings.harness.ts）、
 // /mcp の口は apps/api/test/mcp/mcp.harness.ts の mcpWorld（鍵は tokenOf(人)）。
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,7 +72,7 @@ let wiring: Promise<void> | null = null;
 /** 道具と口の振る舞いを結んだ /mcp を 1 回だけ作る（準備では読まない。最初の呼び出しで読む） */
 const ready = (): Promise<void> =>
   (wiring ??= (async () => {
-    const mine = (await import(join(SRC, "mcp", "tools", "ledger-def.ts"))) as Any;
+    const mine = (await import(join(SRC, "mcp", "tools", "ledger_def.ts"))) as Any;
     const m = (await import(join(SRC, "hooks", "ledger-def.ts"))) as { register: HookModule };
     const hooks: Record<string, Hook> = m.register.make({ appPool: s.f.pool } as unknown as HookDeps);
     mcp = await mcpWorld(s.f, w.tenantId, [w.admin, w.member, other.admin], {
@@ -117,7 +117,7 @@ afterAll(async () => {
 
 describe("K-2018 台帳の形の道具", () => {
   it("K2018-MCP-001 道具の表：ledger-def.ts の tools は 6 つ・名前ごとに口（operationIds は 1 つ）・読むだけ・戻せない・まとまりが表のとおり・カードは無し。tools/list に 6 つとも出て、必須の欄が表のとおり", async () => {
-    const mod = (await import(join(SRC, "mcp", "tools", "ledger-def.ts"))) as { tools: Bag[] };
+    const mod = (await import(join(SRC, "mcp", "tools", "ledger_def.ts"))) as { tools: Bag[] };
     expect(mod.tools.map((t) => t["name"]).sort()).toEqual(NAMES);
     for (const t of mod.tools) {
       const want = TABLE[t["name"] as string]!;

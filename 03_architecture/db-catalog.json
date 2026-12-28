@@ -294,24 +294,24 @@
    "why": "覚えたいことの候補は物として無くした（D-152.20）。口もコードも読まない・書かない。表と行は残す"
   },
   "ledger_definitions": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "ledger_fields": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "ledger_records": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "ledger_stages": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "ledger_views": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "llm_capabilities": {
    "class": "frozen",
@@ -724,6 +724,22 @@
   "disclosure_settings": {
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "ledger_field_fills": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "ledger_field_types": {
+   "class": "internal",
+   "why": "口は無いが、台帳の形の関数（app.ledger_def_board・app.ledger_def_check・K-2018）が項目の種類を読む"
+  },
+  "ledger_field_roles": {
+   "class": "internal",
+   "why": "口は無いが、台帳の形の関数（app.ledger_def_check・K-2018）が役の印を読む"
+  },
+  "ledger_limits": {
+   "class": "internal",
+   "why": "口は無いが、台帳の形の関数（app.ledger_limit・K-2018）が上限を読む"
   }
  }
 }

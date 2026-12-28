@@ -1629,6 +1629,72 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/ledger-defs",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::listLedgerDefs",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ledger-defs",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::createLedgerDef",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/ledger-defs/:id",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::updateLedgerDef",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ledger-defs/ask",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::askLedgerDefManager",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ledger-defs/fills",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::listLedgerFills",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ledger-defs/fills/:id",
+   "implementation_path": "apps/api/src/routes/ledger_definitions.ts::reportLedgerFill",
+   "screen_ids_referencing": [
+    "ledger-def"
+   ],
+   "acts": [
+    "A44"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/llm-routes",
    "implementation_path": "apps/api/src/routes/llm_routes.ts::getLlmRoutes",
    "screen_ids_referencing": [

@@ -1647,6 +1647,21 @@
    "reason": null
   },
   {
+   "entity": "ledger_definitions",
+   "field": "summary",
+   "consumed_by_screens": [
+    "onboard-draft",
+    "onboard-golive",
+    "records",
+    "ledger-def",
+    "company-model",
+    "export",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
    "entity": "ledger_fields",
    "field": "<common>",
    "consumed_by_screens": [],
@@ -1721,6 +1736,28 @@
   },
   {
    "entity": "ledger_fields",
+   "field": "options",
+   "consumed_by_screens": [
+    "onboard-draft",
+    "ledger-def",
+    "company-model"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_fields",
+   "field": "role_id",
+   "consumed_by_screens": [
+    "onboard-draft",
+    "ledger-def",
+    "company-model"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_fields",
    "field": "order_no",
    "consumed_by_screens": [
     "onboard-draft",
@@ -1751,6 +1788,174 @@
    ],
    "internal": false,
    "reason": null
+  },
+  {
+   "entity": "ledger_field_types",
+   "field": "key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_types",
+   "field": "label",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_types",
+   "field": "has_options",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_types",
+   "field": "position",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_roles",
+   "field": "key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_roles",
+   "field": "label",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_roles",
+   "field": "type_key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_field_roles",
+   "field": "position",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "マスタ。label は各画面の札・選択肢として出る"
+  },
+  {
+   "entity": "ledger_limits",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の数の上限の表（全体の既定と会社の行）。書くのは運営だけ。口 listLedgerDefs の meta.limits として出る"
+  },
+  {
+   "entity": "ledger_limits",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の数の上限の表（全体の既定と会社の行）。書くのは運営だけ。口 listLedgerDefs の meta.limits として出る"
+  },
+  {
+   "entity": "ledger_limits",
+   "field": "key",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の数の上限の表（全体の既定と会社の行）。書くのは運営だけ。口 listLedgerDefs の meta.limits として出る"
+  },
+  {
+   "entity": "ledger_limits",
+   "field": "value",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "台帳の数の上限の表（全体の既定と会社の行）。書くのは運営だけ。口 listLedgerDefs の meta.limits として出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "definition_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "field_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "member_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "status_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "total",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "filled",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "finished_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "ledger_field_fills",
+   "field": "deleted_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
   },
   {
    "entity": "ledger_stages",
@@ -1788,6 +1993,32 @@
   {
    "entity": "ledger_stages",
    "field": "label",
+   "consumed_by_screens": [
+    "onboard-draft",
+    "records",
+    "record-detail",
+    "ledger-def",
+    "company-model"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_stages",
+   "field": "color_key",
+   "consumed_by_screens": [
+    "onboard-draft",
+    "records",
+    "record-detail",
+    "ledger-def",
+    "company-model"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ledger_stages",
+   "field": "is_done",
    "consumed_by_screens": [
     "onboard-draft",
     "records",
@@ -1892,6 +2123,18 @@
    "reason": null
   },
   {
+   "entity": "ledger_views",
+   "field": "order_no",
+   "consumed_by_screens": [
+    "records",
+    "ledger-def",
+    "export",
+    "import"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
    "entity": "ledger_records",
    "field": "<scoped>",
    "consumed_by_screens": [],
@@ -1905,6 +2148,7 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
     "import"
    ],
    "internal": false,
@@ -1917,6 +2161,7 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
     "import"
    ],
    "internal": false,
@@ -1929,6 +2174,7 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
     "import"
    ],
    "internal": false,
@@ -1941,6 +2187,7 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
     "import"
    ],
    "internal": false,
@@ -1953,6 +2200,7 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
     "import"
    ],
    "internal": false,
@@ -1965,6 +2213,7 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
     "import"
    ],
    "internal": false,
@@ -1977,6 +2226,7 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
     "import"
    ],
    "internal": false,
@@ -1989,6 +2239,7 @@
     "records",
     "record-detail",
     "hypotheses",
+    "ledger-def",
     "import"
    ],
    "internal": false,
@@ -4964,6 +5215,7 @@
     "clone-chat",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5003,6 +5255,7 @@
     "clone-chat",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5042,6 +5295,7 @@
     "clone-chat",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5081,6 +5335,7 @@
     "clone-chat",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5120,6 +5375,7 @@
     "clone-chat",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5159,6 +5415,7 @@
     "clone-chat",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5198,6 +5455,7 @@
     "clone-chat",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -5237,6 +5495,7 @@
     "clone-chat",
     "record-detail",
     "goals",
+    "ledger-def",
     "company-model",
     "audit",
     "members",
@@ -7638,6 +7897,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7665,6 +7925,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7692,6 +7953,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7719,6 +7981,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7753,6 +8016,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7780,6 +8044,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7807,6 +8072,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",
@@ -7834,6 +8100,7 @@
     "login",
     "bridge-setup",
     "approvals",
+    "ledger-def",
     "members",
     "ops-support",
     "company-settings",

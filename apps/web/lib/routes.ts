@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:80f926247e424ef3
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:1a06bb99c30c3ac0
 export interface RouteDef {
   id: string;
   route: string;
@@ -394,7 +394,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "ledger-def",
     "route": "/settings/ledgers",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "llm-routes",

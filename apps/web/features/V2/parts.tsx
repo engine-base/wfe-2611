@@ -1,7 +1,7 @@
 // まだ無い画面 25 個の下絵で使う、並べ方の部品（K-2000）。見た目だけ（口を呼ばない・状態を持たない）。値は v2.css（--k-* だけ）。
 //   ボタン・札・表・タブ・小窓・知らせ・入力は components/k の部品を使う。ここに在るのは、それらを並べる箱だけ。
 //   同じ並べ方を画面ごとに書かない（写しの検査 ci/dup-check.json）。足りない箱はここに足す（K-2000 の持ち物）
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { Badge, type BadgeTone } from "@/components/k";
 import "./v2.css";
 
@@ -151,7 +151,10 @@ export function Item({
   side,
   tone,
   current = false,
+  drop,
 }: {
+  /** 行に落とされた時（つまみで並べ替える行・use-grip-order.ts の dropProps）。渡さなければ何も付けない */
+  drop?: Pick<HTMLAttributes<HTMLLIElement>, "onDragOver" | "onDrop">;
   lead?: ReactNode;
   title: ReactNode;
   note?: ReactNode;
@@ -161,7 +164,7 @@ export function Item({
   current?: boolean;
 }) {
   return (
-    <li className="k-v2-item" data-tone={tone} aria-current={current ? "true" : undefined}>
+    <li className="k-v2-item" data-tone={tone} aria-current={current ? "true" : undefined} {...drop}>
       <span className="k-v2-item-lead">{lead}</span>
       <div className="k-v2-item-main">
         <span className="k-v2-item-title">{title}</span>

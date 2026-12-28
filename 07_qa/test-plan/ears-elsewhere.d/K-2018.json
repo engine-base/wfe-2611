@@ -1,0 +1,177 @@
+{
+ "ops": {
+  "listLedgerDefs": {
+   "file": "apps/api/test/features/F9/ledger-def.test.ts",
+   "reason": "読む口の答えは、台帳・段階・項目・権限・上限の表・AI の行で変わる。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_get_ledger_defs_ok": "K2018-API-001",
+    "test_get_ledger_defs_shape": "K2018-API-001",
+    "test_get_ledger_defs_rejected_401": "K2018-API-003",
+    "test_get_ledger_defs_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_ledger_defs_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ledger_defs_rejected_403": "メンバーなら誰でも読める口（書けない人は meta.can_manage false で 200・K2018-API-002）。メンバーでない人の 403 は入口の共通の作り",
+    "test_get_ledger_defs_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_get_ledger_defs_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_get_ledger_defs_session_unresolved": "読む口・頼む口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2018-API-014 が見る",
+    "test_get_ledger_defs_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "createLedgerDef": {
+   "file": "apps/api/test/features/F9/ledger-def.test.ts",
+   "reason": "足す口は、同じ名前・グループ・上限の表・権限で答えが変わり、DB の関数が行と証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_post_ledger_defs_ok": "K2018-API-004",
+    "test_post_ledger_defs_shape": "K2018-API-004",
+    "test_post_ledger_defs_rejected_401": "K2018-API-013",
+    "test_post_ledger_defs_rejected_403": "K2018-API-013",
+    "test_post_ledger_defs_rejected_422": "K2018-API-006",
+    "test_post_ledger_defs_conflict": "K2018-API-007",
+    "test_post_ledger_defs_conflict_2": "K2018-API-008",
+    "test_post_ledger_defs_not_found": "K2018-API-005",
+    "test_post_ledger_defs_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ledger_defs_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_ledger_defs_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ledger_defs_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_post_ledger_defs_session_unresolved": "足す口の DB が落ちた時の 503 は入口の共通の作り（K-144）。同じ関数の組で書く保存の戻り方は K2018-API-014 が見る",
+    "test_post_ledger_defs_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "updateLedgerDef": {
+   "file": "apps/api/test/features/F9/ledger-def.test.ts",
+   "reason": "保存は、版・同じ名前・上限の表・権限・1 件の値で答えが変わり、DB の関数が段階・項目・値・頼み・証跡を 1 つの取引で書く。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_patch_ledger_defs_id_ok": "K2018-API-009",
+    "test_patch_ledger_defs_id_shape": "K2018-API-009",
+    "test_patch_ledger_defs_id_rejected_401": "K2018-API-013",
+    "test_patch_ledger_defs_id_rejected_403": "K2018-API-013",
+    "test_patch_ledger_defs_id_rejected_422": "K2018-API-012",
+    "test_patch_ledger_defs_id_conflict": "K2018-API-011",
+    "test_patch_ledger_defs_id_conflict_2": "K2018-API-007",
+    "test_patch_ledger_defs_id_conflict_3": {
+     "file": "apps/api/test/features/F9/ledger-def-more.test.ts",
+     "mark": "K2018-API-018"
+    },
+    "test_patch_ledger_defs_id_not_found": "K2018-API-013",
+    "test_patch_ledger_defs_id_session_unresolved": "K2018-API-014",
+    "test_patch_ledger_defs_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_patch_ledger_defs_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_patch_ledger_defs_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_patch_ledger_defs_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_patch_ledger_defs_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "askLedgerDefManager": {
+   "file": "apps/api/test/features/F9/ledger-def-more.test.ts",
+   "reason": "頼む口は、書ける人の数・その日にもう頼んだかで答えが変わり、鈴の行を書く。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_post_ledger_defs_ask_ok": "K2018-API-021",
+    "test_post_ledger_defs_ask_shape": "K2018-API-021",
+    "test_post_ledger_defs_ask_rejected_401": "K2018-API-022",
+    "test_post_ledger_defs_ask_conflict": "K2018-API-022",
+    "test_post_ledger_defs_ask_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ledger_defs_ask_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_ledger_defs_ask_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ledger_defs_ask_rejected_403": "権限の無い人が押す口（メンバーなら誰でも頼める・K2018-API-021）。メンバーでない人の 403 は入口の共通の作り",
+    "test_post_ledger_defs_ask_rejected_422": "体の欄を持たない口（{} だけを受ける）。知らない欄の 422 は入口の共通の作り（K-144）",
+    "test_post_ledger_defs_ask_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_post_ledger_defs_ask_session_unresolved": "読む口・頼む口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2018-API-014 が見る",
+    "test_post_ledger_defs_ask_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "listLedgerFills": {
+   "file": "apps/api/test/features/F9/ledger-def-more.test.ts",
+   "reason": "頼みの一覧は、保存で出来た頼みの行と頼んだ人で変わる。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_get_ledger_defs_fills_ok": "K2018-API-024",
+    "test_get_ledger_defs_fills_shape": "K2018-API-024",
+    "test_get_ledger_defs_fills_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_ledger_defs_fills_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ledger_defs_fills_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は読む口・足す口・保存・頼む口で見る（K2018-API-003・K2018-API-013・K2018-API-022）",
+    "test_get_ledger_defs_fills_rejected_403": "自分の AI への頼みだけを返す口（ほかの人には空の並び）。メンバーでない人の 403 は入口の共通の作り",
+    "test_get_ledger_defs_fills_rejected_422": "体も問い合わせの字も受けない口。形で断る 422 が起きない",
+    "test_get_ledger_defs_fills_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_get_ledger_defs_fills_session_unresolved": "読む口・頼む口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2018-API-014 が見る",
+    "test_get_ledger_defs_fills_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "reportLedgerFill": {
+   "file": "apps/api/test/features/F9/ledger-def-more.test.ts",
+   "reason": "届ける口は、頼みの行・頼んだ人・項目の種類・1 件の持ち主で答えが変わり、値と進みを 1 つの取引で書く。生成の試験の種では作れない（K-2018）",
+   "covers": {
+    "test_post_ledger_defs_fills_id_ok": "K2018-API-024",
+    "test_post_ledger_defs_fills_id_shape": "K2018-API-024",
+    "test_post_ledger_defs_fills_id_rejected_422": "K2018-API-025",
+    "test_post_ledger_defs_fills_id_conflict": "K2018-API-025",
+    "test_post_ledger_defs_fills_id_not_found": "K2018-API-025",
+    "test_post_ledger_defs_fills_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ledger_defs_fills_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_ledger_defs_fills_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ledger_defs_fills_id_rejected_401": "ログインなしの 401 は入口の共通の作り（K-144）。この葉は読む口・足す口・保存・頼む口で見る（K2018-API-003・K2018-API-013・K2018-API-022）",
+    "test_post_ledger_defs_fills_id_rejected_403": "ほかの人の頼みは 404 で断る（在る事を明かさない・K2018-API-025）。403 は返さない",
+    "test_post_ledger_defs_fills_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）",
+    "test_post_ledger_defs_fills_id_session_unresolved": "届ける口の DB が落ちた時の 503 は入口の共通の作り（K-144）。取引で書く口の戻り方は K2018-API-014 が見る",
+    "test_post_ledger_defs_fills_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  }
+ }
+}

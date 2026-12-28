@@ -3,8 +3,8 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 39,
-  "total_apis": 397,
+  "total_screens": 40,
+  "total_apis": 403,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -919,6 +919,92 @@
     "import",
     "inquiry",
     "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
+    "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "ledger-def",
+   "screen_name": "台帳の形",
+   "mock_path": "06_mockup/v1/v1-ledger-def.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ledger-defs",
+     "act": "A44"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ledger-defs",
+     "act": "A44"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/ledger-defs/:id",
+     "act": "A44"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ledger-defs/ask",
+     "act": "A44"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ledger-defs/fills",
+     "act": "A44"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ledger-defs/fills/:id",
+     "act": "A44"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
     "member-detail",
     "members",
     "my-progress",
