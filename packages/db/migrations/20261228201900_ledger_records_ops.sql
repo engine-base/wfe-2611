@@ -107,7 +107,7 @@ create index if not exists bridge_jobs_ledger_ai_task_idx on bridge_jobs (ledger
 -- squawk-ignore ban-drop-constraint
 alter table bridge_jobs drop constraint if exists bridge_jobs_kind_check;
 alter table bridge_jobs add constraint bridge_jobs_kind_check
-  check (kind in ('chat', 'login_check', 'ticket', 'client_request_draft', 'ledger_ai'));
+  check (kind in ('chat', 'login_check', 'ticket', 'client_request_draft', 'task_letter', 'task_candidates', 'task_evening', 'task_digest', 'ledger_ai'));   -- task_ の 4 つは 20261228100000（K-2017）が先に足した物。ここで落とさない
 
 -- 設定の値（全体の既定。会社の行を置けば会社ごとに変わる・コードに数を書かない）
 insert into ledger_limits (tenant_id, key, value)

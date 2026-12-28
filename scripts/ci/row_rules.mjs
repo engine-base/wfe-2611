@@ -33,6 +33,8 @@ export const ROW_EXEMPT = {
     "止まっている件の案（K-2019）。道の :id は表 ledger_ai_tasks の行で、アプリの役は直に読めない。台帳を扱えるか・案がまだ在るかの確かめは DB の関数 app.ledger_advice_resolve（行を for update で取る）が持つ",
   "/api/v1/record-stages":
     "段階ごとの配るもの（K-2019）。道の :id は台帳の段階（ledger_stages）で、会社の根の台帳の段階は行の守りの中でグループの人が読めない（K-2018 の台帳の形と同じ訳）。台帳の形を変えられるかの確かめは DB の関数 app.ledger_stage_dispatch_set（段階の行を for update で取る）が持つ",
+  "/api/v1/me/talk-digest-items":
+    "会話のまとめの 1 行（K-2017・D-200.14）。道の :id は表 app.talk_digest_items の行で、アプリの役は直に読めない（app スキーマ）。本人の行か（ほかの人・別の会社・無い行は同じ 404）・その変え方ができるかの確かめは DB の関数 app.talk_digest_item_update（行を for update で取る）が持つ",
   "/api/v1/me/skills":
     "スキル（K-2021・D-200.9）。道の :id は配るもの（distributions）の行で、運営の会社の物なので会社の人は行の守りの中で読めず、入口で読むとどのスキルも 404 になる。今の会社に配られたか・使えるかの確かめは DB の関数 app.member_skill_set・app.member_skill_runs・app.member_skill_run_add（配りの行を for share で取る）が持つ",
   "/api/v1/workspace/skills":

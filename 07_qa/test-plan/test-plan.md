@@ -8,8 +8,8 @@
 |---|---|
 | tickets | 218 |
 | l1_rows | 5094 |
-| ears_endpoints | 433 |
-| ears_tests | 5159 |
+| ears_endpoints | 442 |
+| ears_tests | 5271 |
 | entities | 174 |
 | policies | 462 |
 | access_cases | 1734 |
@@ -175,13 +175,13 @@ python3 scripts/ci/ci_scope.py run-merge && python3 scripts/ci/ci_scope.py check
 - そのタスクの qa_rows.l1 が全行 PASS か理由つき BLOCKED（G32）
 - 連続 3 回失敗で高本さんへ（foundation_gates.retry_protocol）
 
-## EARS → test（5159 本・ears-test-mapping.json）
+## EARS → test（5271 本・ears-test-mapping.json）
 
 | 形 | 本数 |
 |---|---|
-| EVENT-DRIVEN | 462 |
-| UNWANTED | 4284 |
-| UBIQUITOUS | 413 |
+| EVENT-DRIVEN | 473 |
+| UNWANTED | 4376 |
+| UBIQUITOUS | 422 |
 
 ## RLS の場合表（1734 行・access-matrix.json）
 

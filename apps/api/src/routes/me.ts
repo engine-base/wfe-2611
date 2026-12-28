@@ -39,6 +39,13 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.patch("/api/v1/me/skills/:id", op(deps, "updateMySkill"));
   app.get("/api/v1/me/skills/:id/runs", op(deps, "listMySkillRuns"));
   app.post("/api/v1/me/skills/:id/runs", op(deps, "recordMySkillRun"));
+  app.patch("/api/v1/me/talk-digest-items/:id", op(deps, "updateTalkDigestItem"));
+  app.get("/api/v1/me/task-day", op(deps, "getMyTaskDay"));
+  app.put("/api/v1/me/task-day", op(deps, "commitMyTaskDay"));
+  app.post("/api/v1/me/task-day/close", op(deps, "closeMyTaskDay"));
+  app.get("/api/v1/me/task-day/notes", op(deps, "getMyTaskNotes"));
+  app.post("/api/v1/me/task-day/notes", op(deps, "requestMyTaskNote"));
+  app.get("/api/v1/me/task-queue", op(deps, "listMyTaskQueue"));
   app.get("/api/v1/me/ticket-drafts", op(deps, "listMyTicketDrafts"));
   app.post("/api/v1/me/ticket-drafts", op(deps, "saveMyTicketDraft"));
   app.delete("/api/v1/me/two-factor", op(deps, "disableTwoFactor"));

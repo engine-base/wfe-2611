@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:ab5b4e4479b31606
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:0d6abf9964c8e833
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -70,6 +70,7 @@ export interface Ops {
   reportJobProgress: { params: { id: string }; query: never; body: T.BridgeProgressInput; data: T.BridgeJobEvents };
   askFromBridge: { params: { id: string }; query: never; body: T.MessagesInput; data: T.Messages };
   getBridgeQuestionAnswer: { params: { id: string; qid: string }; query: never; body: never; data: T.Messages };
+  reportTaskNote: { params: { id: string }; query: never; body: T.TaskNoteResultInput; data: T.TaskNoteResult };
   callKanameTool: { params: { id: string; name: string }; query: never; body: T.BridgeToolInput; data: T.BridgeToolResult };
   takeBridgeJob: { params: never; query: never; body: T.BridgeTakeInput; data: T.BridgeJob };
   listMirrorTargets: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.MirrorTarget[] };
@@ -198,6 +199,13 @@ export interface Ops {
   updateMySkill: { params: { id: string }; query: never; body: T.MySkillUseInput; data: T.SkillItem };
   listMySkillRuns: { params: { id: string }; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.SkillRun[] };
   recordMySkillRun: { params: { id: string }; query: never; body: T.MySkillRunInput; data: T.SkillRun };
+  updateTalkDigestItem: { params: { id: string }; query: never; body: T.TalkDigestItemInput; data: T.TalkDigestItem };
+  getMyTaskDay: { params: never; query: { "date"?: string | number }; body: never; data: T.TaskDay };
+  commitMyTaskDay: { params: never; query: never; body: T.TaskDayCommitInput; data: T.TaskDay };
+  closeMyTaskDay: { params: never; query: never; body: T.TaskDayCloseInput; data: T.TaskDay };
+  getMyTaskNotes: { params: never; query: { "date"?: string | number }; body: never; data: T.TaskNotes };
+  requestMyTaskNote: { params: never; query: never; body: T.TaskNoteRequestInput; data: T.TaskNoteRequested };
+  listMyTaskQueue: { params: never; query: { "view"?: string | number }; body: never; data: T.TaskQueue };
   listMyTicketDrafts: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.TicketDraft[] };
   saveMyTicketDraft: { params: never; query: never; body: T.TicketDraftInput; data: T.TicketDraft };
   disableTwoFactor: { params: never; query: never; body: never; data: T.TwoFactorDisabled };
@@ -411,6 +419,7 @@ export interface Ops {
   restoreTicket: { params: { id: string }; query: never; body: T.TicketRestoreInput; data: T.TicketRestored };
   listTicketRuns: { params: { id: string }; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.ActionRunView[] };
   setTicketSkill: { params: { id: string }; query: never; body: T.TicketSkillInput; data: T.TicketRepeat };
+  setTicketTaskMark: { params: { id: string }; query: never; body: T.TicketTaskMarkInput; data: T.TicketTaskMark };
   listTestSpecs: { params: { id: string }; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.TestSpecItem[] };
   createTestSpec: { params: { id: string }; query: never; body: T.TestSpecCreateInput; data: T.TestSpecItem };
   lintTestSpecs: { params: { id: string }; query: never; body: T.TestSpecsInput; data: T.TestSpecLint };

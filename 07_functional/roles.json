@@ -28,7 +28,6 @@
     "credentials",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "approvals",
     "clone-thread",
     "tasks",
@@ -155,7 +154,6 @@
     "credentials",
     "onboard-testrun",
     "onboard-golive",
-    "today",
     "approvals",
     "clone-thread",
     "tasks",
@@ -277,7 +275,6 @@
     "password-reset",
     "bridge-setup",
     "credentials",
-    "today",
     "approvals",
     "clone-thread",
     "tasks",
@@ -361,7 +358,6 @@
     "mfa-setup",
     "login",
     "password-reset",
-    "today",
     "clone-chat",
     "records",
     "record-detail",
@@ -556,13 +552,6 @@
    "R2": "edit",
    "R3": "-",
    "R4": "-",
-   "R6": "-"
-  },
-  "today": {
-   "R1": "edit",
-   "R2": "edit",
-   "R3": "edit",
-   "R4": "view",
    "R6": "-"
   },
   "approvals": {

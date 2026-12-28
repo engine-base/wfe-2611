@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:da57a950298ff0e9
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:8f6f7b8d648bb3f7
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -9,7 +9,7 @@ export interface NavData {
   productStates: readonly ProductState[]; screens: Record<ScreenId, ScreenMeta>; roles: readonly { id: RoleId; name: string }[];
 }
 export type RoleId = "R1" | "R2" | "R3" | "R4" | "R6";
-export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "today" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "ticket-repeat" | "skills" | "ops-plans" | "ops-team" | "legal" | "help" | "portal";
+export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "ticket-repeat" | "skills" | "ops-plans" | "ops-team" | "legal" | "help" | "portal";
 export const NAV: NavData = {
   "sections": [
     {
@@ -671,22 +671,6 @@ export const NAV: NavData = {
       "primaryAction": "切り替える",
       "release": "v2"
     },
-    "today": {
-      "id": "today",
-      "name": "今日",
-      "route": "/today",
-      "needsLogin": true,
-      "hasShell": true,
-      "roles": [
-        "R1",
-        "R2",
-        "R3",
-        "R4"
-      ],
-      "purpose": "朝に自分のAIの候補から今日やる分を確定し、申し送りと承認待ちを把握し、夕方に持ち越しを整理する",
-      "primaryAction": "今日を確定する",
-      "release": "v2"
-    },
     "approvals": {
       "id": "approvals",
       "name": "承認待ち",
@@ -728,9 +712,9 @@ export const NAV: NavData = {
         "R2",
         "R3"
       ],
-      "purpose": "人とAI社員の分を同じ一覧で片づける。足す・引き継いでもらう・引き継ぐ・詰まりを解くがここででき、必ず目標に紐づく。リスト／カンバン／カレンダー／ガントに切り替えられる。親タスクは子に分けて開ける",
-      "primaryAction": "終わりにする",
-      "release": "v2"
+      "purpose": "自分が担当のチケットを今日の分で見る。朝に今日やる分を決め、日中に片づけ、夕方に残りを整理する。申し送り・AI の候補・会話のまとめ・詰まっている・引き継げる仕事・行き先のないタスクもここで見る。タスクは別のデータを持たず、行はチケット",
+      "primaryAction": "今日を確定する",
+      "release": "v1"
     },
     "clone-chat": {
       "id": "clone-chat",

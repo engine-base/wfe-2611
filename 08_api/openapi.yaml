@@ -22120,6 +22120,135 @@ components:
       - code
       - state
       x-required-by: hooks
+    TaskDayCommitInput:
+      type: object
+      properties:
+        date:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        ticket_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+        capacity_minutes:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 1440
+      additionalProperties: false
+      x-operation: commitMyTaskDay
+      required:
+      - date
+      - ticket_ids
+      x-required-by: hooks
+    TaskDayCloseInput:
+      type: object
+      properties:
+        date:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        moves:
+          type: array
+          maxItems: 50
+      additionalProperties: false
+      x-operation: closeMyTaskDay
+      required:
+      - date
+      x-required-by: hooks
+    TaskNoteRequestInput:
+      type: object
+      properties:
+        date:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        kind:
+          type: string
+          enum:
+          - letter
+          - candidates
+          - evening
+          - digest
+      additionalProperties: false
+      x-operation: requestMyTaskNote
+      required:
+      - date
+      - kind
+      x-required-by: hooks
+    TaskNoteResultInput:
+      type: object
+      properties:
+        note:
+          type: object
+          nullable: true
+        failed:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 400
+      additionalProperties: false
+      x-operation: reportTaskNote
+      oneOf:
+      - required:
+        - note
+      - required:
+        - failed
+    TalkDigestItemInput:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+          - kept
+          - removed
+          - sent
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        note:
+          type: string
+          maxLength: 300
+        raise_group_id:
+          type: string
+          format: uuid
+      additionalProperties: false
+      x-operation: updateTalkDigestItem
+      anyOf:
+      - required:
+        - state
+      - required:
+        - title
+      - required:
+        - note
+      - required:
+        - raise_group_id
+    TicketTaskMarkInput:
+      type: object
+      properties:
+        next_move:
+          type: string
+          nullable: true
+          maxLength: 200
+        goal_state:
+          type: string
+          enum:
+          - goal
+          - own
+          - none
+        goal_id:
+          type: string
+          format: uuid
+      additionalProperties: false
+      x-operation: setTicketTaskMark
+      anyOf:
+      - required:
+        - next_move
+      - required:
+        - goal_state
+      - required:
+        - goal_id
     LedgerDefCreateInput:
       type: object
       properties:
@@ -27145,6 +27274,112 @@ components:
         upstream:
           type: string
       x-operation: removeChatgptLink
+    TaskDay:
+      type: object
+      properties:
+        date:
+          type: string
+        today:
+          type: string
+        view:
+          type: string
+        plan:
+          type: object
+        items:
+          type: array
+          items:
+            type: object
+        candidates:
+          type: array
+          items:
+            type: object
+        more:
+          type: boolean
+      x-operation: closeMyTaskDay
+    TaskNotes:
+      type: object
+      properties:
+        date:
+          type: string
+        pc:
+          type: string
+        backlog:
+          type: object
+        letter:
+          type: object
+        candidates:
+          type: object
+        evening:
+          type: object
+        digest:
+          type: object
+      x-operation: getMyTaskNotes
+    TaskNoteRequested:
+      type: object
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        state:
+          type: string
+      x-operation: requestMyTaskNote
+    TaskNoteResult:
+      type: object
+      properties:
+        state:
+          type: string
+      x-operation: reportTaskNote
+    TalkDigestItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        group:
+          type: string
+        title:
+          type: string
+        note:
+          type: string
+        state:
+          type: string
+        raise_group_id:
+          type: string
+          format: uuid
+          nullable: true
+      x-operation: updateTalkDigestItem
+    TicketTaskMark:
+      type: object
+      properties:
+        ticket_id:
+          type: string
+          format: uuid
+        next_move:
+          type: string
+          nullable: true
+        goal_state:
+          type: string
+          nullable: true
+        goal:
+          type: object
+          nullable: true
+      x-operation: setTicketTaskMark
+    TaskQueue:
+      type: object
+      properties:
+        view:
+          type: string
+        counts:
+          type: object
+        rows:
+          type: array
+          items:
+            type: object
+        more:
+          type: boolean
+      x-operation: listMyTaskQueue
     LedgerDef:
       type: object
       properties:
@@ -34613,6 +34848,114 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/bridge/jobs/{id}/task-note:
+    post:
+      operationId: reportTaskNote
+      summary: 作成・実行（bridge）— タスクをひらいて、自分のAI の申し送りを読む／「昨日の会話をまとめる」を押して、まとめの行を直す・消す
+      tags:
+      - bridge_jobs
+      x-acts:
+      - A14
+      - A92
+      x-screens:
+      - tasks
+      x-choke-points:
+      - C2
+      x-source:
+      - D-008
+      - D-010
+      - D-024
+      - D-024.1
+      - D-068
+      - D-071
+      - D-105.2
+      - D-105.3
+      - D-105.4
+      - D-105.5
+      - D-105.7
+      - D-125.167
+      - D-200.14
+      x-permission: device
+      x-permission-scope: PC の印だけ。自分の PC が取った案の仕事の結果だけ返せる
+      x-step-up: false
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskNoteResultInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TaskNoteResult'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: E-TASK-020
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR（契約に書けない値の決まり：note の形がその案の種類の決まりに合わない（申し送り：lead・text・asides／候補：ticket_ids・text・suggest_ticket_id・suggest_label／夕方：lead・text・moves／まとめ：conversations・decisions・items）（欄
+            note））
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          x-unexpressible-422:
+          - note の形がその案の種類の決まりに合わない（申し送り：lead・text・asides／候補：ticket_ids・text・suggest_ticket_id・suggest_label／夕方：lead・text・moves／まとめ：conversations・decisions・items）（欄 note）
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
           content:
             application/json:
               schema:
@@ -46655,6 +46998,602 @@ paths:
                 $ref: '#/components/schemas/Error'
         '413':
           description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/me/talk-digest-items/{id}:
+    patch:
+      operationId: updateTalkDigestItem
+      summary: 更新（me）— 「昨日の会話をまとめる」を押して、まとめの行を直す・消す
+      tags:
+      - daily_plans
+      x-acts:
+      - A92
+      x-screens:
+      - tasks
+      x-choke-points:
+      - C2
+      x-source:
+      - D-068
+      - D-071
+      - D-105.2
+      - D-105.3
+      - D-105.4
+      - D-105.5
+      - D-105.7
+      - D-125.167
+      - D-200.14
+      x-permission: self
+      x-permission-scope: 本人の分だけ。閲覧のみの人はできない
+      x-step-up: false
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TalkDigestItemInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TalkDigestItem'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR（契約に書けない値の決まり：title が前後の空白を落とすと空（欄 title））
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          x-unexpressible-422:
+          - title が前後の空白を落とすと空（欄 title）
+        '409':
+          description: E-TASK-030
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/me/task-day:
+    get:
+      operationId: getMyTaskDay
+      summary: 取得（me）— 朝、今日やる分を選んで確定する（見込みの合計と使える時間
+      tags:
+      - daily_plans
+      x-acts:
+      - A55
+      x-screens:
+      - tasks
+      x-choke-points: []
+      x-source:
+      - D-008
+      - D-008.4
+      - D-063
+      - D-068
+      - D-068.2
+      - D-071
+      - D-125.167
+      - D-200.14
+      x-permission: self
+      x-permission-scope: 本人の分だけ。閲覧のみの人はできない
+      x-step-up: false
+      security:
+      - session: []
+      parameters:
+      - name: date
+        in: query
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TaskDay'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: commitMyTaskDay
+      summary: 置き換え（me）— 朝、今日やる分を選んで確定する（見込みの合計と使える時間
+      tags:
+      - daily_plans
+      x-acts:
+      - A55
+      x-screens:
+      - tasks
+      x-choke-points:
+      - C2
+      x-source:
+      - D-008
+      - D-008.4
+      - D-063
+      - D-068
+      - D-068.2
+      - D-071
+      - D-125.167
+      - D-200.14
+      x-permission: self
+      x-permission-scope: 本人の分だけ。閲覧のみの人はできない
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskDayCommitInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TaskDay'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR（契約に書けない値の決まり：date が暦に無い日・今日の 31 日前より前・30 日より先（欄 date）・ticket_ids に同じ id が 2 回在る（欄 ticket_ids））
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          x-unexpressible-422:
+          - date が暦に無い日・今日の 31 日前より前・30 日より先（欄 date）
+          - ticket_ids に同じ id が 2 回在る（欄 ticket_ids）
+        '409':
+          description: E-TASK-001／E-TASK-002／E-TASK-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/me/task-day/close:
+    post:
+      operationId: closeMyTaskDay
+      summary: 作成・実行（me）— 夕方、残ったものを 明日へ／消す に振り分けてその日を締
+      tags:
+      - daily_plans
+      x-acts:
+      - A56
+      x-screens:
+      - tasks
+      x-choke-points:
+      - C2
+      x-source:
+      - D-061
+      - D-068
+      - D-068.1
+      - D-068.4
+      - D-071
+      - D-125.167
+      - D-200.14
+      x-permission: self
+      x-permission-scope: 本人の分だけ。閲覧のみの人はできない
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskDayCloseInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TaskDay'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: E-TASK-002／E-TASK-003／E-TASK-004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR（契約に書けない値の決まり：date が暦に無い日・今日の 31 日前より前・30 日より先（欄 date）・moves の 1 行が { ticket_id, to } の形でない・to が tomorrow・drop でない・同じ ticket_id が 2 回（欄 moves.<n>））
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          x-unexpressible-422:
+          - date が暦に無い日・今日の 31 日前より前・30 日より先（欄 date）
+          - moves の 1 行が { ticket_id, to } の形でない・to が tomorrow・drop でない・同じ ticket_id が 2 回（欄 moves.<n>）
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/me/task-day/notes:
+    get:
+      operationId: getMyTaskNotes
+      summary: 取得（me）— タスクをひらいて、自分のAI の申し送りを読む
+      tags:
+      - daily_plans
+      x-acts:
+      - A14
+      x-screens:
+      - tasks
+      x-choke-points: []
+      x-source:
+      - D-008
+      - D-010
+      - D-024
+      - D-024.1
+      - D-068
+      - D-071
+      - D-125.167
+      - D-200.14
+      x-permission: self
+      x-permission-scope: 本人の分だけ。閲覧のみの人はできない
+      x-step-up: false
+      security:
+      - session: []
+      parameters:
+      - name: date
+        in: query
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TaskNotes'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: requestMyTaskNote
+      summary: 作成・実行（me）— タスクをひらいて、自分のAI の申し送りを読む／「昨日の会話をまとめる」を押して、まとめの行を直す・消す
+      tags:
+      - daily_plans
+      x-acts:
+      - A14
+      - A92
+      x-screens:
+      - tasks
+      x-choke-points:
+      - C2
+      x-source:
+      - D-008
+      - D-010
+      - D-024
+      - D-024.1
+      - D-068
+      - D-071
+      - D-105.2
+      - D-105.3
+      - D-105.4
+      - D-105.5
+      - D-105.7
+      - D-125.167
+      - D-200.14
+      x-permission: self
+      x-permission-scope: 本人の分だけ。閲覧のみの人はできない
+      x-step-up: false
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskNoteRequestInput'
+      responses:
+        '201':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TaskNoteRequested'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: E-TASK-011／E-TASK-012／E-TASK-013／E-TASK-014
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR（契約に書けない値の決まり：date が暦に無い日・今日の 31 日前より前・30 日より先（欄 date））
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          x-unexpressible-422:
+          - date が暦に無い日・今日の 31 日前より前・30 日より先（欄 date）
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/me/task-queue:
+    get:
+      operationId: listMyTaskQueue
+      summary: 取得（me）— チケットに次の一手と目標の選びを付ける・詰まっている／引
+      tags:
+      - tickets
+      x-acts:
+      - A50
+      x-screens:
+      - tasks
+      x-choke-points: []
+      x-source:
+      - D-003.1
+      - D-008
+      - D-008.6
+      - D-032
+      - D-032.2
+      - D-061
+      - D-061.2
+      - D-068
+      - D-071
+      - D-125.167
+      - D-200.14
+      x-permission: self
+      x-permission-scope: 本人の分だけ。閲覧のみの人はできない
+      x-step-up: false
+      security:
+      - session: []
+      parameters:
+      - name: view
+        in: query
+        schema:
+          type: string
+          enum:
+          - blocked
+          - pool
+          - orphan
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TaskQueue'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
           content:
             application/json:
               schema:
@@ -67060,6 +67999,110 @@ paths:
                 $ref: '#/components/schemas/Error'
         '409':
           description: E-RPT-005／E-RPT-006
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: E-PAGE-003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/tickets/{id}/task-mark:
+    put:
+      operationId: setTicketTaskMark
+      summary: 置き換え（tickets）— チケットに次の一手と目標の選びを付ける・詰まっている／引
+      tags:
+      - tickets
+      x-acts:
+      - A50
+      x-screens:
+      - tasks
+      x-choke-points:
+      - C2
+      x-source:
+      - D-003.1
+      - D-008
+      - D-008.6
+      - D-032
+      - D-032.2
+      - D-061
+      - D-061.2
+      - D-068
+      - D-071
+      - D-125.167
+      - D-200.14
+      x-permission: write
+      x-permission-scope: そのチケットを書ける人（担当者・書ける権限の人）。閲覧のみの人はできない
+      x-step-up: false
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketTaskMarkInput'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TicketTaskMark'
+                  meta:
+                    type: object
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: FORBIDDEN／E-AUTH-010／MFA_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR（契約に書けない値の決まり：goal_state が goal なのに goal_id が無い・goal_state が goal でないのに goal_id を付けた（欄 goal_id））
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          x-unexpressible-422:
+          - goal_state が goal なのに goal_id が無い・goal_state が goal でないのに goal_id を付けた（欄 goal_id）
+        '409':
+          description: E-TASK-040
           content:
             application/json:
               schema:

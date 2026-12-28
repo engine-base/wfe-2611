@@ -747,6 +747,18 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/task-note",
+   "implementation_path": "apps/api/src/routes/bridge_jobs.ts::reportTaskNote",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A14",
+    "A92"
+   ]
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/bridge/jobs/:id/tools/:name",
    "implementation_path": "apps/api/src/routes/action_runs.ts::callKanameTool",
    "screen_ids_referencing": [
@@ -2155,6 +2167,84 @@
    ],
    "acts": [
     "A81"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/me/talk-digest-items/:id",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::updateTalkDigestItem",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A92"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/me/task-day",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::getMyTaskDay",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A55"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/me/task-day",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::commitMyTaskDay",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A55"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/me/task-day/close",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::closeMyTaskDay",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A56"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/me/task-day/notes",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::getMyTaskNotes",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A14"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/me/task-day/notes",
+   "implementation_path": "apps/api/src/routes/daily_plans.ts::requestMyTaskNote",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A14",
+    "A92"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/me/task-queue",
+   "implementation_path": "apps/api/src/routes/tickets.ts::listMyTaskQueue",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A50"
    ]
   },
   {
@@ -4521,6 +4611,17 @@
    ],
    "acts": [
     "A140"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/tickets/:id/task-mark",
+   "implementation_path": "apps/api/src/routes/tickets.ts::setTicketTaskMark",
+   "screen_ids_referencing": [
+    "tasks"
+   ],
+   "acts": [
+    "A50"
    ]
   },
   {

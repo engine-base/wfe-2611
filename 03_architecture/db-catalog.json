@@ -150,8 +150,8 @@
    "why": "第1フェーズの口が使う（K-563）"
   },
   "daily_plans": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json・タスクの今日の分 K-2017・2026-12-28 の決めで使い始めた）"
   },
   "disclosure_versions": {
    "class": "skeleton",
@@ -776,6 +776,22 @@
   "ticket_skills": {
    "class": "internal",
    "why": "チケットで使うスキル（app スキーマ・アプリの役は直に触れない）。関数 app.ticket_skill_set が書き、app.ticket_repeat_get と頼みの文の関数が読む（K-2022）"
+  },
+  "task_day_items": {
+   "class": "internal",
+   "why": "その日の分に選んだチケットの並び（app スキーマ・アプリの役は直に触れない）。口 getMyTaskDay・commitMyTaskDay・closeMyTaskDay が app の関数を通して読み書きする（K-2017）"
+  },
+  "ticket_task_marks": {
+   "class": "internal",
+   "why": "チケットに付けるタスクの印（次の一手・目標の選び・app スキーマ・アプリの役は直に触れない）。関数 app.ticket_task_mark_set が書き、口 getMyTaskDay・listMyTaskQueue が読む（K-2017）"
+  },
+  "task_day_notes": {
+   "class": "internal",
+   "why": "自分のAI が書く案（申し送り・今日の候補・夕方の振り分け・会話のまとめ・app スキーマ・アプリの役は直に触れない）。関数 app.task_note_enqueue・app.task_note_report が書き、口 getMyTaskNotes が読む（K-2017）"
+  },
+  "talk_digest_items": {
+   "class": "internal",
+   "why": "会話のまとめの 1 行（app スキーマ・アプリの役は直に触れない）。関数 app.task_note_report・app.talk_digest_item_update が書く（K-2017）"
   }
  }
 }

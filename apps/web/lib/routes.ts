@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:a07f12b7658183a7
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json）。手で直さない。flow:6462cf8288625ca1
 export interface RouteDef {
   id: string;
   route: string;
@@ -424,7 +424,7 @@ export const ROUTES: readonly RouteDef[] = [
     "id": "tasks",
     "route": "/tasks",
     "needsLogin": true,
-    "release": "v2"
+    "release": "v1"
   },
   {
     "id": "tickets",
@@ -437,12 +437,6 @@ export const ROUTES: readonly RouteDef[] = [
     "route": "/tickets/:id/repeat",
     "needsLogin": true,
     "release": "v1"
-  },
-  {
-    "id": "today",
-    "route": "/today",
-    "needsLogin": true,
-    "release": "v2"
   },
   {
     "id": "verify-email",

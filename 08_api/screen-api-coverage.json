@@ -3,8 +3,8 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 44,
-  "total_apis": 433,
+  "total_screens": 45,
+  "total_apis": 442,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -688,6 +688,117 @@
     "security-brief",
     "services",
     "tasks",
+    "today"
+   ],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "tasks",
+   "screen_name": "タスク",
+   "mock_path": "06_mockup/v1/v1-tasks.html",
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/task-day",
+     "act": "A55"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/me/task-day",
+     "act": "A55"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/task-day/close",
+     "act": "A56"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/task-day/notes",
+     "act": "A14"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/task-day/notes",
+     "act": "A14"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/task-day/notes",
+     "act": "A92"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/task-note",
+     "act": "A14"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/bridge/jobs/:id/task-note",
+     "act": "A92"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/me/talk-digest-items/:id",
+     "act": "A92"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/tickets/:id/task-mark",
+     "act": "A50"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/task-queue",
+     "act": "A50"
+    }
+   ],
+   "transitions": [
+    "account",
+    "account-close",
+    "ai-activity",
+    "ai-staff",
+    "approvals",
+    "audit",
+    "automation-repair",
+    "billing",
+    "bridge-setup",
+    "clone-chat",
+    "clone-memory",
+    "clone-thread",
+    "company-model",
+    "company-settings",
+    "credentials",
+    "duties",
+    "export",
+    "goal-allocation",
+    "goal-edit",
+    "goals",
+    "hypotheses",
+    "import",
+    "inquiry",
+    "ledger-def",
+    "member-detail",
+    "members",
+    "my-progress",
+    "notices",
+    "onboard-interview",
+    "ops-audit",
+    "ops-billing",
+    "ops-catalog",
+    "ops-home",
+    "ops-notices",
+    "ops-review",
+    "ops-services",
+    "ops-skills",
+    "ops-support",
+    "ops-tenant",
+    "policies",
+    "records",
+    "review",
+    "security-brief",
+    "services",
     "today"
    ],
    "coverage_status": "OK",
