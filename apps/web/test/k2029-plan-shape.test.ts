@@ -31,18 +31,20 @@ import { addBody, addErrors, emptyAddForm } from "../features/F12/ops2/plan-add-
 import { historyItem, planBox } from "../features/F12/ops2/plans-shape";
 import { PLANS_A } from "../tests/k/ops-plans-mock";
 
-const LLM: PlanQuota = {
-  key: "llm_monthly",
-  label: "AI の使用量（月）",
+const FILES: PlanQuota = {
+  key: "q0f1e2d3c",
+  label: "ファイルの量（月）",
   amount: 100,
-  unit: "万トークン相当",
+  unit: "GB",
   note: "",
 };
 const EXTRA: PlanQuota = { key: "q1a2b3c4d", label: "追加の分", amount: null, unit: "", note: "使った分だけ請求" };
-const NOW2: PlanShapeNow = { member_limit: 10, quotas: [LLM, EXTRA], notify_percent: 60 };
+const NOW2: PlanShapeNow = { member_limit: 10, quotas: [FILES, EXTRA], notify_percent: 60 };
 const NOW0: PlanShapeNow = { member_limit: 10, quotas: [], notify_percent: null };
 const row = (o: Partial<QuotaRow> = {}): QuotaRow => ({ key: "", label: "行", amount: "1", unit: "", note: "", ...o });
 const form = (o: Partial<PlanShapeForm> = {}): PlanShapeForm => ({ membersNone: false, quotas: [], notify: "", ...o });
+/** 運営が用意する API の上限が無いプランの箱の行（K-2059） */
+const MANAGED_NONE = ["運営が用意する API の上限（月）", "上限なし"];
 const E_LABEL = "名前を入れてください";
 const E_LABEL_MAX = "名前は 40 字までです";
 const E_SAME = "同じ名前の行がもうあります";
@@ -54,7 +56,7 @@ const E_NOTIFY = "1 〜 100 の整数で入れてください（決めないな�
 
 describe("K-2029 口の値 → 小窓の値", () => {
   it("K2029-UT-001 shapeNowOf：鍵が全部在る行は値のまま。quotas・notify_percent の鍵が無い行（今までの答え）は quotas []・notify_percent null・人数はそのまま。人数の鍵も無ければ null", () => {
-    expect(shapeNowOf({ member_limit: 10, quotas: [LLM, EXTRA], notify_percent: 60 })).toEqual(NOW2);
+    expect(shapeNowOf({ member_limit: 10, quotas: [FILES, EXTRA], notify_percent: 60 })).toEqual(NOW2);
     expect(shapeNowOf({ member_limit: null, quotas: [], notify_percent: null })).toEqual({
       member_limit: null,
       quotas: [],
@@ -68,7 +70,7 @@ describe("K-2029 口の値 → 小窓の値", () => {
     expect(shapeFormOf(NOW2)).toEqual({
       membersNone: false,
       quotas: [
-        { key: "llm_monthly", label: "AI の使用量（月）", amount: "100", unit: "万トークン相当", note: "" },
+        { key: "q0f1e2d3c", label: "ファイルの量（月）", amount: "100", unit: "GB", note: "" },
         { key: "q1a2b3c4d", label: "追加の分", amount: "", unit: "", note: "使った分だけ請求" },
       ],
       notify: "60",
@@ -173,11 +175,11 @@ describe("K-2029 小窓の値 → 口の体", () => {
     expect(shapeBody(shapeFormOf(NOW0), NOW0)).toEqual({});
     const added = setQuotaRow(addQuotaRow(now), 2, { label: "  ファイルの量  ", amount: "50", unit: " GB ", note: "" });
     expect(shapeBody(added, NOW2)).toEqual({
-      quotas: [LLM, EXTRA, { label: "ファイルの量", amount: 50, unit: "GB", note: "" }],
+      quotas: [FILES, EXTRA, { label: "ファイルの量", amount: 50, unit: "GB", note: "" }],
     });
     expect(shapeBody({ ...now, quotas: [] }, NOW2)).toEqual({ quotas: [] });
     expect(shapeBody(setQuotaRow(now, 0, { amount: "", note: "数で決めない" }), NOW2)).toEqual({
-      quotas: [{ ...LLM, amount: null, note: "数で決めない" }, EXTRA],
+      quotas: [{ ...FILES, amount: null, note: "数で決めない" }, EXTRA],
     });
     expect(shapeBody({ ...now, membersNone: true }, NOW2)).toEqual({ member_limit: null });
     const none: PlanShapeNow = { ...NOW2, member_limit: null };
@@ -196,36 +198,40 @@ describe("K-2029 小窓の値 → 口の体", () => {
 
 describe("K-2029 字", () => {
   it("K2029-UT-007 quotaText は 数（桁区切り）＋単位＋（説明）、数なしは説明。notifyText は「N% で知らせる」か「決めていない」。shapeSummary は升の 1 行", () => {
-    expect(quotaText(LLM)).toBe("100 万トークン相当");
-    expect(quotaText({ ...LLM, amount: 1_000_000, unit: "回", note: "月ごと" })).toBe("1,000,000 回（月ごと）");
+    expect(quotaText(FILES)).toBe("100 GB");
+    expect(quotaText({ ...FILES, amount: 1_000_000, unit: "回", note: "月ごと" })).toBe("1,000,000 回（月ごと）");
     expect(quotaText(EXTRA)).toBe("使った分だけ請求");
-    expect(quotaText({ ...LLM, amount: 5, unit: "" })).toBe("5");
-    expect(quotaText({ ...LLM, amount: 0, unit: "件" })).toBe("0 件");
+    expect(quotaText({ ...FILES, amount: 5, unit: "" })).toBe("5");
+    expect(quotaText({ ...FILES, amount: 0, unit: "件" })).toBe("0 件");
     expect([notifyText(60), notifyText(null), notifyText(undefined)]).toEqual([
       "60% で知らせる",
       "決めていない",
       "決めていない",
     ]);
-    expect(shapeSummary(shapeFormOf(NOW2))).toBe("上限の行 2 行 ・ 人数 上の欄の値 ・ 知らせ 60%");
-    expect(shapeSummary(form({ membersNone: true }))).toBe("上限の行 0 行 ・ 人数 上限なし ・ 知らせ 決めていない");
+    expect(shapeSummary(shapeFormOf(NOW2))).toBe(
+      "上限の行 2 行 ・ 人数 上の欄の値 ・ 知らせ 60% ・ 運営が用意する API 上限なし",
+    );
+    expect(shapeSummary(form({ membersNone: true }))).toBe(
+      "上限の行 0 行 ・ 人数 上限なし ・ 知らせ 決めていない ・ 運営が用意する API 上限なし",
+    );
   });
 
   it("K2029-UT-008 shapeRows：案の changes に鍵が在る物だけ、人数・上限の行・知らせ の順に「前 → 後」。鍵が無ければ 0 行。0 行は「なし」", () => {
     const all = shapeRows({
       before: { price_monthly: 15000, member_limit: 10, quotas: [], notify_percent: null },
-      changes: { price_monthly: 15000, member_limit: null, quotas: [LLM, EXTRA], notify_percent: 60 },
+      changes: { price_monthly: 15000, member_limit: null, quotas: [FILES, EXTRA], notify_percent: 60 },
     });
     expect(all).toEqual([
       ["人数", "10 人まで → 上限なし"],
-      ["上限の行", "なし → AI の使用量（月） 100 万トークン相当、追加の分 使った分だけ請求"],
+      ["上限の行", "なし → ファイルの量（月） 100 GB、追加の分 使った分だけ請求"],
       ["知らせ", "決めていない → 60% で知らせる"],
     ]);
     expect(
       shapeRows({
-        before: { price_monthly: 15000, member_limit: 10, quotas: [LLM] },
+        before: { price_monthly: 15000, member_limit: 10, quotas: [FILES] },
         changes: { price_monthly: 18000, member_limit: 12, quotas: [] },
       }),
-    ).toEqual([["上限の行", "AI の使用量（月） 100 万トークン相当 → なし"]]);
+    ).toEqual([["上限の行", "ファイルの量（月） 100 GB → なし"]]);
     expect(
       shapeRows({
         before: { price_monthly: 15000, member_limit: 10, notify_percent: 60 },
@@ -243,13 +249,15 @@ describe("K-2029 字", () => {
   it("K2029-UT-009 planBox：上限の行と知らせる % の在る行は、今までの行の後ろに上限の行ごとの行と「知らせ」が足される。鍵の無い行は今までと同じ。人数が null の行でも落ちない。addBody：チェックを付けると member_limit null・quotas []、付けなければ今までの 6 鍵だけ", () => {
     const team = PLANS_A[1]!;
     const base = planBox(team).rows;
-    expect(planBox({ ...team, quotas: [LLM, EXTRA], notify_percent: 60 }).rows).toEqual([
+    expect(planBox({ ...team, quotas: [FILES, EXTRA], notify_percent: 60 }).rows).toEqual([
       ...base,
-      ["AI の使用量（月）", "100 万トークン相当"],
+      MANAGED_NONE,
+      ["ファイルの量（月）", "100 GB"],
       ["追加の分", "使った分だけ請求"],
       ["知らせ", "60% で知らせる"],
     ]);
-    expect(planBox({ ...team, quotas: [], notify_percent: null }).rows).toEqual(base);
+    expect(planBox({ ...team, quotas: [], notify_percent: null }).rows).toEqual([...base, MANAGED_NONE]);
+    expect(planBox(team).rows).toEqual(base);
     const none = planBox({
       ...team,
       member_limit: null,
@@ -311,14 +319,14 @@ describe("K-2029 名前を変える・おすすめ", () => {
         price_monthly: 15000,
         member_limit: null,
         name: "チームプラス",
-        quotas: [LLM],
+        quotas: [FILES],
         notify_percent: 60,
       },
     };
     expect(shapeChanges(p)).toEqual([
       { label: "名前", from: "チーム", to: "チームプラス" },
       { label: "人数", from: "10 人まで", to: "上限なし" },
-      { label: "上限の行", from: "なし", to: "AI の使用量（月） 100 万トークン相当" },
+      { label: "上限の行", from: "なし", to: "ファイルの量（月） 100 GB" },
       { label: "知らせ", from: "決めていない", to: "60% で知らせる" },
     ]);
     expect(shapeRows(p)[0]).toEqual(["名前", "チーム → チームプラス"]);

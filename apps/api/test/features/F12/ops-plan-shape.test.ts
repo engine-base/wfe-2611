@@ -156,7 +156,7 @@ const restoreRecommended = async (keys: readonly string[]) => {
 const auditCount = (action: string) =>
   t.n("select count(*)::int as n from ops_audit_events where tenant_id = $1 and action = $2", [OPS_TENANT, action]);
 const Q2 = [
-  { label: "  AI の使用量（月）  ", amount: 100, unit: "万トークン相当", note: "" },
+  { label: "  ファイルの量（月）  ", amount: 100, unit: "GB", note: "" },
   { label: "追加の分", amount: null, unit: "", note: "使った分だけ請求" },
 ];
 const qOf = (n: number) =>
@@ -210,7 +210,7 @@ describe("K-2029 案を作る", () => {
     for (const q of quotas) expect(String(q["key"])).toMatch(/^q[0-9a-f]{8}$/);
     expect(quotas[0]!["key"]).not.toBe(quotas[1]!["key"]);
     expect(quotas.map(({ key: _k, ...rest }) => rest)).toEqual([
-      { label: "AI の使用量（月）", amount: 100, unit: "万トークン相当", note: "" },
+      { label: "ファイルの量（月）", amount: 100, unit: "GB", note: "" },
       { label: "追加の分", amount: null, unit: "", note: "使った分だけ請求" },
     ]);
     expect(changes["notify_percent"]).toBe(60);
@@ -219,7 +219,7 @@ describe("K-2029 案を作る", () => {
     const a = await audit("plan.propose", String(row["id"]));
     expect(a?.payload["quotas"]).toEqual({ from: 0, to: 2 });
     expect(a?.payload["notify_percent"]).toEqual({ from: null, to: 60 });
-    expect(JSON.stringify(a?.payload)).not.toContain("AI の使用量");
+    expect(JSON.stringify(a?.payload)).not.toContain("ファイルの量");
     expect(JSON.stringify(a?.payload)).not.toContain("使った分だけ請求");
   });
 
@@ -327,7 +327,7 @@ describe("K-2029 案を直す", () => {
     const p = await fresh();
     const row = await ok(await create(proposer, change(p, { quotas: Q2, notify_percent: 60 })), 201);
     const id = String(row["id"]);
-    const one = [{ key: "llm_monthly", label: "AI の使用量（月）", amount: 300, unit: "万トークン相当", note: "" }];
+    const one = [{ key: "q0f1e2d3c", label: "ファイルの量（月）", amount: 300, unit: "GB", note: "" }];
     const first = (await ok(await patch(proposer, id, { quotas: one }), 200))["changes"] as Row;
     expect([first["quotas"], first["notify_percent"]]).toEqual([one, 60]);
     const second = (await ok(await patch(proposer, id, { notify_percent: null }), 200))["changes"] as Row;
@@ -369,7 +369,7 @@ describe("K-2029 決める", () => {
     ]);
     const facts = shown?.["facts"] as { label: string; value: string }[];
     expect(facts[0]).toEqual({ label: "人数", value: "10 人まで" });
-    expect(facts.map((f) => f.label)).not.toContain("AI の使用量（月）");
+    expect(facts.map((f) => f.label)).not.toContain("ファイルの量（月）");
     const a = await audit("plan.decide", String(row["id"]));
     expect([a?.payload["quotas"], a?.payload["notify_percent"]]).toEqual([
       { from: 0, to: 2 },
@@ -412,7 +412,7 @@ describe("K-2029 決める", () => {
       "update ops_plan_proposals set deleted_at = now() where plan_id = $1 and state in ('draft','waiting') and deleted_at is null",
       [team.id],
     );
-    const one = [{ key: "llm_monthly", label: "AI の使用量（月）", amount: 100, unit: "万トークン相当", note: "" }];
+    const one = [{ key: "q0f1e2d3c", label: "ファイルの量（月）", amount: 100, unit: "GB", note: "" }];
     const row = await ok(
       await create(proposer, {
         plan_key: "team",
