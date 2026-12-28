@@ -12,8 +12,8 @@ const DEFS: readonly LedgerDefViewProps[] = [LEDGER_DEF, LEDGER_DEF_DEV, LEDGER_
 export const SCREEN: V2Screen = {
   id: "ledger-def",
   frame: "work",
-  // パンくずの「会社モデル」は、下絵の中では会社モデルの下絵へ（本体の道 /company-model はまだ無い）
-  crumbs: [{ label: "会社モデル", href: mockHref("company-model") }, { label: "台帳の形" }],
+  // 台帳の頁の 2 つ目のタブ（K-2035）。パンくずの親は台帳の下絵へ
+  crumbs: [{ label: "台帳", href: mockHref("records") }, { label: "台帳の形" }],
   states: [
     {
       key: "default",

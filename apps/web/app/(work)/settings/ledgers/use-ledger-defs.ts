@@ -1,32 +1,20 @@
 "use client";
 // 台帳の形 /settings/ledgers（K-2018）の口 3 本（読む・保存・マネージャーに頼む）を呼ぶ。
-//   読む口は開いた時に 1 回（retry しない・窓に戻っても読み直さない・グループやタブを替えても読み直さない）。
+//   読む口は台帳・左のメニューと同じ 1 つ（features/V2/records/defs.ts）：置き場に在れば読まない・グループやタブを替えても読み直さない。
 //   保存の答え（data）でその台帳だけ差し替え、読み直さない（409 E-LDG-002 の時だけ読み直す）。答えを待つ間は次を送らない
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
-import {
-  isLedgerDef,
-  isLedgerMeta,
-  withFills,
-  type LedgerDefA,
-  type LedgerFieldA,
-  type LedgerMetaA,
-  type LedgerStageA,
-} from "@/features/V2/ledger-def/to-view";
+import { PAGE_ERROR } from "@/components/k/error-of";
+import { isLedgerDef, withFills, type LedgerFieldA, type LedgerStageA } from "@/features/V2/ledger-def/to-view";
+import { ledgerOf } from "@/features/V2/records/answer";
+import { DEFS_KEY, listKey, useLedgerDefsQuery, type LedgerBoard, type Read } from "@/features/V2/records/defs";
 import { call, type CallErr } from "@/lib/api/call";
 
 export const SCREEN = "ledger-def";
-const KEY = ["k2018", "ledger-defs"] as const;
 /** 版が違う（別の人が先に保存した） */
 export const STALE = "E-LDG-002";
 
-export interface LedgerBoard {
-  defs: readonly LedgerDefA[];
-  meta: LedgerMetaA;
-}
-export type LedgerRead = { kind: "ok"; data: LedgerBoard } | { kind: "failed"; code: string };
 /** 書く口の結果：通った・断られた（知らせに出す字と誤りの番号） */
 export type LedgerSent = { ok: true } | { ok: false; code: string; status: number; text: string };
 
@@ -39,19 +27,6 @@ const refused = (r: CallErr): LedgerSent => ({
 });
 const DOWN: LedgerSent = { ok: false, code: PAGE_ERROR.down, status: 0, text: downText() };
 
-async function readBoard(): Promise<LedgerRead> {
-  try {
-    const r = await call("listLedgerDefs", { screenId: SCREEN });
-    if (!r.ok) return { kind: "failed", code: errorCodeOf(r) };
-    const rows: unknown = r.data;
-    if (!Array.isArray(rows) || !rows.every(isLedgerDef) || !isLedgerMeta(r.meta))
-      return { kind: "failed", code: PAGE_ERROR.loadFailed };
-    return { kind: "ok", data: { defs: rows.map(withFills), meta: r.meta } };
-  } catch {
-    return { kind: "failed", code: PAGE_ERROR.loadFailed }; // 網が切れた
-  }
-}
-
 /** 保存で送る体：今の id・今の順（選び肢と役の印つき）。見え方（layouts・list_columns・summary）は送らない */
 export interface LedgerSaveBody {
   version: number;
@@ -60,7 +35,7 @@ export interface LedgerSaveBody {
 }
 
 export interface LedgerDefsApi {
-  read: LedgerRead | undefined;
+  read: Read<LedgerBoard> | undefined;
   loading: boolean;
   /** 保存の答えを待つ間 */
   busy: boolean;
@@ -75,14 +50,7 @@ export interface LedgerDefsApi {
 
 export function useLedgerDefs(): LedgerDefsApi {
   const qc = useQueryClient();
-  const q = useQuery({
-    queryKey: KEY,
-    queryFn: readBoard,
-    retry: false,
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
+  const q = useLedgerDefsQuery(SCREEN);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const locked = useRef(false);
@@ -121,17 +89,19 @@ export function useLedgerDefs(): LedgerDefsApi {
         }
         const next: unknown = r.data;
         if (!isLedgerDef(next)) return DOWN;
-        qc.setQueryData<LedgerRead>(KEY, (old) =>
+        qc.setQueryData<Read<LedgerBoard>>(DEFS_KEY, (old) =>
           old?.kind === "ok"
             ? {
                 kind: "ok",
                 data: {
                   ...old.data,
-                  defs: old.data.defs.map((d) => (d.id === id ? withFills({ ...d, ...next }) : d)),
+                  defs: old.data.defs.map((d) => (d.id === id ? ledgerOf(withFills({ ...d, ...next })) : d)),
                 },
               }
             : old,
         );
+        // 段階・項目を消すと 1 件の中身も変わる：前に読んだこの台帳の一覧は捨て、「台帳」のタブで読み直す
+        qc.removeQueries({ queryKey: listKey(id) });
         return { ok: true };
       }),
     [once, qc, refetch],

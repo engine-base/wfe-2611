@@ -4,7 +4,7 @@
 //   左のメニュー：土台は本番の物そのまま（Shell に役 R2 を渡して lib/nav.ts ← flow.json の並びを出す：
 //   「チケットを作る」・チケット・承認待ち・（名前）のAI・ナレッジ・届いた依頼・グループ・ワークスペースの管理）。
 //   タスク・台帳・会社モデルは本番の項目（K-2017）で、行き先だけ下絵の道へ差し替える（NAV_HREFS）。まだ本番に無い 目標 は本番の項目のすぐ下
-//   （Shell の口 afterMain）。下見用の見出しは置かない。
+//   （Shell の口 afterMain）。下見用の見出しは置かない。「台帳」は押すと開く行で、中に見本の台帳の名前が並ぶ（ledger-side.tsx・K-2035）。
 //   見るための入口「下絵の一覧」だけ一番下（belowGroups）。Shell には口 afterMain を 1 つ足した（渡さなければ何も変わらない）
 import { useEffect, type ReactNode } from "react";
 import { MeSub, Shell, Toaster, type Crumb, type Group, type MeSubExtra, type MeSubKey } from "@/components/k";
@@ -13,6 +13,7 @@ import { mockHref } from "@/features/V2/soon";
 import type { V2Screen, V2Viewer } from "@/features/V2/types";
 import type { Theme } from "@/lib/theme";
 import { opsExtraNav, V2IndexLink, V2SideNav } from "./side-nav";
+import { isLedgerScreen, MockLedgerFrame, mockLedgerInside } from "./ledger-side";
 import { isWsScreen, V2WsFrame } from "./ws-sub";
 
 const GROUPS: readonly Group[] = [
@@ -45,7 +46,6 @@ const SHELL_HERE: Record<string, string> = {
 const NAV_HREFS: Record<string, string> = {
   tasks: mockHref("tasks"),
   records: mockHref("records"),
-  "ledger-def": mockHref("ledger-def"),
   "company-model": mockHref("company-model"),
 };
 
@@ -136,6 +136,7 @@ export function Frame({
         onCreate={noCreate}
         afterMain={<V2SideNav screen={screen.id} memberName={member.name} />}
         navHrefs={NAV_HREFS}
+        navInside={mockLedgerInside(screen.id)}
         belowGroups={<V2IndexLink />}
         bridgeConnected
         theme={theme}
@@ -147,6 +148,8 @@ export function Frame({
             <MeSub {...(here ? { current: here } : {})} extra={meExtra(screen.id)} hrefs={ME_HREFS} />
             {children}
           </div>
+        ) : isLedgerScreen(screen.id) ? (
+          <MockLedgerFrame screen={screen.id}>{children}</MockLedgerFrame>
         ) : (
           children
         )}

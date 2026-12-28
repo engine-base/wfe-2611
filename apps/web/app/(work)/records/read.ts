@@ -2,23 +2,18 @@
 //   読む口は開いた時に 1 回（retry しない・窓に戻っても読み直さない）
 import { CATALOG } from "@kaname/errors/catalog";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
-import { isLedgerDef, isLedgerMeta, withFills, type LedgerMetaA } from "@/features/V2/ledger-def/to-view";
-import { isDetail, isListMeta, isRecord, ledgerOf } from "@/features/V2/records/answer";
-import type { DetailA, LedgerA, RecordList } from "@/features/V2/records/answer";
+import { isDetail, isListMeta, isRecord } from "@/features/V2/records/answer";
+import type { DetailA, RecordList } from "@/features/V2/records/answer";
+import { DEFS_KEY, failed, listKey, useLedgerDefsQuery } from "@/features/V2/records/defs";
+import type { LedgerBoard, Read } from "@/features/V2/records/defs";
 import { call, type CallErr } from "@/lib/api/call";
 
-export const DEFS_KEY = ["k2019", "ledger-defs"] as const;
-export const listKey = (ledgerId: string) => ["k2019", "records", ledgerId] as const;
 export const recordKey = (id: string) => ["k2019", "record", id] as const;
 /** 読む口は 1 回だけ（押して読み直す時だけ読み直す）。外枠の口と同じ決まりを使う */
-export { ONCE } from "@/features/F4/create-ticket/ticket-shell";
+export { ONCE } from "@/lib/api/once";
+/** 会社の台帳を読む口と置き場は、左のメニューと台帳の形と同じ 1 つ（features/V2/records/defs.ts） */
+export { DEFS_KEY, listKey, useLedgerDefsQuery, type LedgerBoard, type Read };
 
-export type Read<T> = { kind: "ok"; data: T } | { kind: "failed"; code: string };
-export interface LedgerBoard {
-  defs: readonly LedgerA[];
-  meta: LedgerMetaA;
-}
-const failed = (code: string): { kind: "failed"; code: string } => ({ kind: "failed", code });
 /** 権限が無い時の正本の文の番号 */
 const NO_RIGHT = "E-SEC-006";
 
@@ -33,18 +28,6 @@ export function refusalText(r: CallErr): string {
 export const downText = (): string => CATALOG[PAGE_ERROR.down]?.message ?? "";
 /** 画面の全部を替える文（見つからない・読めない） */
 export const pageText = (code: string): string => CATALOG[code]?.message ?? downText();
-
-export async function readDefs(screenId: string): Promise<Read<LedgerBoard>> {
-  try {
-    const r = await call("listLedgerDefs", { screenId });
-    if (!r.ok) return failed(errorCodeOf(r));
-    const rows: unknown = r.data;
-    if (!Array.isArray(rows) || !rows.every(isLedgerDef) || !isLedgerMeta(r.meta)) return failed(PAGE_ERROR.loadFailed);
-    return { kind: "ok", data: { defs: rows.map((d) => ledgerOf(withFills(d))), meta: r.meta } };
-  } catch {
-    return failed(PAGE_ERROR.loadFailed); // 網が切れた
-  }
-}
 
 export async function readList(ledgerId: string, screenId: string): Promise<Read<RecordList>> {
   try {

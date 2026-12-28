@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { notify } from "@/components/k";
 import { setKey } from "@/features/V2/records/ledgers";
+import { followLedger } from "@/features/V2/records/mock-ledgers";
 import { mockHref } from "@/features/V2/soon";
 import { LedgerDefView, type LedgerDefViewProps } from "./views";
 
@@ -30,6 +31,7 @@ export function LedgerDefFlow({
     const shown = { ...next, forbidden: init.forbidden, aiStopped: init.aiStopped };
     setCur(shown);
     setSaved(shown);
+    if (next.current) followLedger("ledger-def", next.current);
   };
   return (
     <LedgerDefView

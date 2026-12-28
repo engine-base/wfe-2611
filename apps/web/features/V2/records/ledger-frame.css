@@ -1,0 +1,45 @@
+/* 台帳の頁の枠（K-2035・ledger-frame.tsx）：題の下のタブ「台帳」「台帳の形」と、中身の頭の道具の行。値は --k-* だけ。
+   タブの見た目は、道が替わるタブの前からの形（メンバーの頁の「メンバー／ゲスト」・features/F10/invite/invite.css）と同じ値 */
+.k-v2lg-tabs {
+  display: flex;
+  gap: var(--k-s-md);
+  margin-bottom: var(--k-s-md);
+  border-bottom: var(--k-c-doc-toolbar-border-bottom);
+}
+.k-v2lg-tab {
+  padding: var(--k-s-sm) var(--k-s-xs);
+  border-bottom: var(--k-c-detail-tab-border-bottom);
+  color: var(--k-on-surface-variant);
+  font-size: var(--k-text-body);
+  text-decoration: none;
+}
+.k-v2lg-tab:hover {
+  color: var(--k-on-surface);
+}
+.k-v2lg-tab[aria-current="page"] {
+  border-bottom: var(--k-c-list-view-border-bottom);
+  color: var(--k-on-surface);
+  font-weight: var(--k-fw-label-md);
+}
+.k-v2lg-main {
+  min-width: 0;
+}
+/* 中身の頭の道具の行：左にいま見ている台帳（か説明の字）・右に押す物。題とタブの高さは、押す物の数で変わらない */
+.k-v2lg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-sm);
+  align-items: center;
+  min-width: 0;
+}
+.k-v2lg-bar > .k-v2-note {
+  flex: 1 1 var(--k-c-create-aside-width);
+  min-width: 0;
+}
+.k-v2lg-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-sm);
+  align-items: center;
+  margin-left: auto;
+}
