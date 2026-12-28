@@ -678,6 +678,13 @@
   border-radius: var(--k-r-md);
 }
 
+/* 狭い幅：小窓・箱・本文の 3 重の余白のうち、本文の分を取らない（表の字が縦書きにならない・K-2039） */
+@media (max-width: 767px) {
+  .k-f9-versionbody .k-f4d-doc {
+    padding-inline: 0;
+  }
+}
+
 /* K-683 自動保存の印：保存できなかった */
 .k-f9-saved[data-kind="failed"] {
   color: var(--k-st-danger);

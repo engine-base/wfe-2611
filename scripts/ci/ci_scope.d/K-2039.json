@@ -1,0 +1,34 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/app/(work)/company-model/screen.tsx",
+    "apps/web/app/globals.css",
+    "apps/web/app/layout.tsx",
+    "apps/web/components/k/k.css",
+    "apps/web/components/k/page.css",
+    "apps/web/components/k/setting-parts.css",
+    "apps/web/components/k/shell.css",
+    "apps/web/features/F10/members/groups.css",
+    "apps/web/features/F10/members/members.css",
+    "apps/web/features/F3/connect-pc/connect-pc.css",
+    "apps/web/features/F4/doc/doc.css",
+    "apps/web/features/F4/doc/editor/editor.css",
+    "apps/web/features/F4/doc/notion/notion.css",
+    "apps/web/features/F4/ticket-list/filter-bar.css",
+    "apps/web/features/F6/thread/thread.css",
+    "apps/web/features/F7/calendar/calendar.css",
+    "apps/web/features/F7/saved/saved.css",
+    "apps/web/features/F9/knowledge/knowledge.css",
+    "apps/web/features/V2/list-table.css",
+    "apps/web/features/V2/v2.css"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2039-narrow.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2039-narrow.spec.ts": "道具 f10-kit.ts・_lib/f4-flow.ts を読む（実ブラウザの試験は web の組が流す）・K-2039"
+ }
+}

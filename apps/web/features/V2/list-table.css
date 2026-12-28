@@ -96,6 +96,10 @@
    親子の木の表（data-tree）も同じ箱：頭の行に 行の頭の印（終わりの印 など）・つまみ・題名（折り返して全部出す）を横に並べ、
    子の行は箱ごと左に下げて左の端に線を引く。値の無い升は項目ごと出さない（この下の「親子の木の表」の所） */
 @media (max-width: 767px) {
+  /* 絞り込みの組は縦に並ぶので、2 組目の左の空きは取らない（左の端をそろえる・K-2039） */
+  .k-v2lt-band .k-list-search-group + .k-list-search-group {
+    margin-left: 0;
+  }
   .k-v2lt .k-list-panel .k-v2lt-table,
   .k-v2lt .k-list-panel .k-v2lt-table > tbody {
     display: block;
@@ -163,6 +167,13 @@
     order: -2;
     justify-content: flex-start;
     width: auto;
+  }
+  /* 札（種別・状態）：升の幅に伸ばさず、字の長さのまま（K-2039） */
+  .k-v2lt .k-list-panel .k-v2lt-table > tbody > tr[data-ticket] > td > :is(.k-color-tag, .k-chip, .k-badge) {
+    flex: none;
+    align-self: flex-start;
+    min-width: 0;
+    max-width: 100%;
   }
   /* 升の中の進みの棒・入力の欄：項目名の下に幅いっぱい */
   .k-v2lt .k-list-panel .k-v2lt-table > tbody > tr[data-ticket] > td > .k-v2-meter,
