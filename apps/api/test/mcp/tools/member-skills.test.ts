@@ -1,4 +1,4 @@
-// K-2021「スキルを読む・自分のAI で使うかを切り替える・全員に使わせないを切り替える」の MCP の道具 3 つの試験
+// K-2021「スキルを読む・自分のAI で使うかを切り替える・全員に使わせないを切り替える」・使った記録を残す・最近使ったチケットを読む」の MCP の道具 5 つの試験
 //   （本物の Postgres・本物の口の入口・本物の /mcp の口）。
 // テストの名前の頭の行 ID（K2021-MCP-…）は 11_tickets/K-2021.md の表の行に 1 対 1 で結ぶ。
 // テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
@@ -6,6 +6,7 @@
 // 道具は口（API）を中で呼ぶだけで判定を別に持たない。断り・行の変わりは口の答えと同じ（口の試験は apps/api/test/features/F5/member-skills.test.ts）。
 //   /mcp の口は土台 apps/api/test/mcp/mcp.harness.ts の mcpWorld。口の振る舞いは葉の hooks のファイル apps/api/src/hooks/member-skills.ts の register。
 //   道具の定義は apps/api/src/mcp/tools/member_skills.ts の export const tools（型 McpTool の並び）。
+//   口を直に読む土台 f にも同じ hooks を足す（leafHooks：最初の要求の時に読む。足さないと口は 501 を返す）。
 //   準備で道具と hooks のファイルを読まない（実装の前の smoke で、まだ無いファイルを準備で読んで準備ごと落とさない・answer=8f745003d023）
 //   tools/call の答え：2xx は isError false・structuredContent ＝口の体／2xx でない は isError true・structuredContent { status, code }
 //   入力の形の誤り（inputSchema の確かめ）は JSON-RPC の error か isError true で、口は 1 回も呼ばない
@@ -15,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Hook } from "../../../src/contract/deps.js";
 import type { HookDeps, HookModule } from "../../../src/hooks/registry.js";
+import { leafHooks } from "../../features/F3/leaf-hooks.js";
 import { makeFixture, type Fixture, type Person } from "../../features/fixture.js";
 import { mcpWorld, type Any, type Json, type World as McpWorld } from "../mcp.harness.js";
 
@@ -26,9 +28,11 @@ const LIMITS: Record<string, number> = {
   listMySkills: 100_000,
   updateMySkill: 100_000,
   updateWorkspaceSkill: 100_000,
+  listMySkillRuns: 100_000,
+  recordMySkillRun: 100_000,
 };
-const NAMES = ["list_my_skills", "set_my_skill_use", "set_workspace_skill_off"];
-/** 道具の表：口・読むだけ・戻せない・まとまり・必須の欄。カードは 3 つとも無し */
+const NAMES = ["list_my_skill_runs", "list_my_skills", "set_my_skill_use", "set_workspace_skill_off", "use_my_skill"];
+/** 道具の表：口・読むだけ・戻せない・まとまり・必須の欄。カードは 5 つとも無し */
 const TABLE: Record<
   string,
   { op: string; readOnly: boolean; destructive: boolean; group: string; required: string[] }
@@ -40,6 +44,20 @@ const TABLE: Record<
     destructive: false,
     group: "self",
     required: ["skill_id", "use"],
+  },
+  list_my_skill_runs: {
+    op: "listMySkillRuns",
+    readOnly: true,
+    destructive: false,
+    group: "self",
+    required: ["skill_id"],
+  },
+  use_my_skill: {
+    op: "recordMySkillRun",
+    readOnly: false,
+    destructive: false,
+    group: "run",
+    required: ["note", "skill_id", "ticket_id"],
   },
   set_workspace_skill_off: {
     op: "updateWorkspaceSkill",
@@ -58,6 +76,7 @@ interface Out {
 
 let f: Fixture;
 let tenantA: string;
+let scopeA: string;
 let member: Person;
 let admin: Person;
 let outsider: Person; // 別の会社の人
@@ -124,14 +143,32 @@ const useCount = async (id: string): Promise<number> =>
   Number(
     (await one<{ n: string }>("select count(*) as n from member_skill_uses where distribution_id = $1", [id])).n,
   );
+const runCount = async (id: string): Promise<number> =>
+  Number(
+    (await one<{ n: string }>("select count(*) as n from member_skill_runs where distribution_id = $1", [id])).n,
+  );
+/** 会社 A にチケットを 1 つ置く（担当は who）。返すのは id */
+async function ticketOf(who: Person, title: string): Promise<string> {
+  const { id } = await one<{ id: string }>(
+    `insert into tickets (tenant_id, scope_id, number, kind_id, stage_id, title, assignee_member_id, created_by)
+     select $1, $2, '', k.id, s.id, $3, $4, $4
+       from ticket_kinds k, ticket_stages s
+      where k.tenant_id = $1 and k.name = 'タスク' and k.deleted_at is null and s.tenant_id = $1 and s.key = 'todo'
+     returning id`,
+    [tenantA, scopeA, title, who.id],
+  );
+  return id;
+}
 /** 口を直に読む（偽のログイン） */
 const readApi = async (who: Person): Promise<Json> => (await (await f.req("GET", "/me/skills", { headers: who.auth })).json()) as Json;
 
 beforeAll(async () => {
   f = await makeFixture([]);
+  leafHooks(f, ["member-skills"]);
   const a = await f.company(`K2021 MCP 会社 A ${randomUUID().slice(0, 6)}`, "SM");
   const b = await f.company(`K2021 MCP 会社 B ${randomUUID().slice(0, 6)}`, "SN");
   tenantA = a.tenantId;
+  scopeA = a.rootScope;
   member = await f.person(a.tenantId, a.rootScope, { name: "高本", ticketAbility: "edit" });
   admin = await f.person(a.tenantId, a.rootScope, { name: "管理者", ticketAbility: "edit" });
   outsider = await f.person(b.tenantId, b.rootScope, { name: "別の会社の人", ticketAbility: "edit" });
@@ -147,7 +184,7 @@ afterAll(async () => {
 });
 
 describe("K-2021 スキルの MCP の道具", () => {
-  it("K2021-MCP-001 道具の表：member_skills.ts の tools は 3 つ・名前ごとに口・読むだけ・戻せない・まとまりが表のとおり・カードは 3 つとも無し・必須の欄が表のとおり", async () => {
+  it("K2021-MCP-001 道具の表：member_skills.ts の tools は 5 つ・名前ごとに口・読むだけ・戻せない・まとまりが表のとおり・カードは 5 つとも無し・必須の欄が表のとおり", async () => {
     const mod = (await import(TOOLS_FILE)) as { tools: Json[] };
     expect(mod.tools.map((t) => t["name"]).sort()).toEqual(NAMES);
     for (const t of mod.tools) {
@@ -165,7 +202,7 @@ describe("K-2021 スキルの MCP の道具", () => {
     }
   });
 
-  it("K2021-MCP-002 tools/list に 3 つとも出る・list_my_skills の structuredContent は読む口の体と同じ（data と meta）", async () => {
+  it("K2021-MCP-002 tools/list に 5 つとも出る・list_my_skills の structuredContent は読む口の体と同じ（data と meta）", async () => {
     const id = await dealt(tenantA);
     await ready();
     const listed = await mcp!.rpc("tools/list", {}, member);
@@ -226,5 +263,47 @@ describe("K-2021 スキルの MCP の道具", () => {
     expect([403, 404]).toContain(all.sc["status"]);
     expect(await enabledOf(id)).toBe(true);
     expect(await useCount(id)).toBe(0);
+  });
+
+  it("K2021-MCP-007 use_my_skill：使うにしたスキルをチケットに使ったと残すと isError false・data の ticket_title がチケットの題名・行が 1 つ／使うにしていないスキルは isError true・{ status: 409, code: E-SKILL-003 }／note が無い・ticket_id が無い時は呼べず、口を 1 回も呼ばない", async () => {
+    const id = await dealt(tenantA);
+    const t = await ticketOf(member, "みなと工業 商談の後のお礼");
+    const early = await tool(member, "use_my_skill", { skill_id: id, ticket_id: t, note: "承認されて送った" });
+    expect(early.isError).toBe(true);
+    expect([early.sc["status"], early.sc["code"]]).toEqual([409, "E-SKILL-003"]);
+    expect(await runCount(id)).toBe(0);
+    expect(failed(await tool(member, "set_my_skill_use", { skill_id: id, use: true }))).toBe(false);
+    const o = await tool(member, "use_my_skill", { skill_id: id, ticket_id: t, note: "承認されて送った" });
+    expect(failed(o), JSON.stringify(o)).toBe(false);
+    const d = o.sc["data"] as { ticket_id: string; ticket_title: string; note: string };
+    expect([d.ticket_id, d.ticket_title, d.note]).toEqual([t, "みなと工業 商談の後のお礼", "承認されて送った"]);
+    expect(await runCount(id)).toBe(1);
+    const before = callsOf("use_my_skill");
+    expect(failed(await tool(member, "use_my_skill", { skill_id: id, ticket_id: t }))).toBe(true);
+    expect(failed(await tool(member, "use_my_skill", { skill_id: id, note: "使った" }))).toBe(true);
+    expect(callsOf("use_my_skill")).toBe(before);
+    expect(await runCount(id)).toBe(1);
+  });
+
+  it("K2021-MCP-008 list_my_skill_runs：structuredContent は読む口の体と同じ（data）・limit を渡すとその数まで／別の会社の人の鍵では isError true・status 404", async () => {
+    const id = await dealt(tenantA);
+    expect(failed(await tool(member, "set_my_skill_use", { skill_id: id, use: true }))).toBe(false);
+    for (const title of ["1 つ目のチケット", "2 つ目のチケット"]) {
+      const t = await ticketOf(member, title);
+      expect(failed(await tool(member, "use_my_skill", { skill_id: id, ticket_id: t, note: `${title}で使った` }))).toBe(false);
+    }
+    const o = await tool(member, "list_my_skill_runs", { skill_id: id });
+    expect(failed(o), JSON.stringify(o)).toBe(false);
+    const api = (await (await f.req("GET", `/me/skills/${id}/runs`, { headers: member.auth })).json()) as Json;
+    expect(o.sc["data"]).toEqual(api["data"]);
+    expect((o.sc["data"] as { ticket_title: string }[]).map((r) => r.ticket_title)).toEqual([
+      "2 つ目のチケット",
+      "1 つ目のチケット",
+    ]);
+    const top = await tool(member, "list_my_skill_runs", { skill_id: id, limit: 1 });
+    expect((top.sc["data"] as unknown[]).length).toBe(1);
+    const other = await tool(outsider, "list_my_skill_runs", { skill_id: id });
+    expect(other.isError).toBe(true);
+    expect(other.sc["status"]).toBe(404);
   });
 });

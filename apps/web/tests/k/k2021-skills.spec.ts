@@ -4,6 +4,7 @@
 //     GET   /api/v1/me/skills             → { data: SkillItem[], meta: { count, using, can_manage } }
 //     PATCH /api/v1/me/skills/:id         ← { use } → 200 { data: SkillItem }
 //     PATCH /api/v1/workspace/skills/:id  ← { off } → 200 { data: SkillItem }
+//     GET   /api/v1/me/skills/:id/runs    → { data: SkillRun[] }（そのスキルを自分のAI が最近使ったチケット・新しい順）
 //   ここの差し替えは「画面が口の答えをどう出し、何を送るか」を見るための最小の作り：持っている行を替えて答える。
 //   ログインと AI の名前の読みは本物（登録した人）。AI の名前は人ごとに変わるので、字は「…のAI」を含む形で見る。
 //   待つのは要素と口の数（固定の待ちは使わない）。画面に見えた物から裏の終わりを推さない（口の答えを待ってから見る）。
@@ -31,6 +32,14 @@ interface Item {
   released_at: string | null;
   in_use: boolean;
   workspace_off: boolean;
+}
+/** そのスキルを自分のAI が使った 1 回（口 listMySkillRuns の 1 行・鍵は 5 つ） */
+interface Use {
+  id: string;
+  ticket_id: string;
+  ticket_title: string;
+  note: string;
+  used_at: string;
 }
 type Reply = { status: number; body: unknown };
 const err = (status: number, code: string): Reply => ({ status, body: { error: code.toLowerCase(), code } });
@@ -76,6 +85,25 @@ const XPOST: Item = {
   workspace_off: false,
 };
 const THREE = [MAIL, ESTIMATE, XPOST];
+/** 「メールを送る」を最近使ったチケット 2 件（新しい順。時刻は UTC・画面は日本の時刻で出す） */
+const MAIL_USES: Use[] = [
+  {
+    id: "5b000000-0000-4000-8000-000000000001",
+    ticket_id: "5c000000-0000-4000-8000-000000000001",
+    ticket_title: "みなと工業 商談の後のお礼",
+    note: "承認されて送った",
+    used_at: "2026-12-26T00:12:00Z",
+  },
+  {
+    id: "5b000000-0000-4000-8000-000000000002",
+    ticket_id: "5c000000-0000-4000-8000-000000000002",
+    ticket_title: "あおば商店 納期の確かめ",
+    note: "承認待ち",
+    used_at: "2026-12-25T06:20:00Z",
+  },
+];
+const NO_RECENT = "まだ、このスキルを使ったチケットはありません。";
+const RECENT_FAILED = "このスキルを使ったチケットを読めませんでした。";
 
 interface Mock {
   items: Item[];
@@ -83,6 +111,12 @@ interface Mock {
   reads: number;
   uses: { id: string; body: Record<string, unknown> }[];
   offs: { id: string; body: Record<string, unknown> }[];
+  /** スキルの id → 最近使ったチケット（無い id は 0 件） */
+  recent: Record<string, Use[]>;
+  /** 最近使ったチケットを読んだスキルの id（読んだ順） */
+  useReads: string[];
+  /** 最近使ったチケットの口の答えを差し替える（ずっと） */
+  recentReply: Reply | null;
   /** 読む口の答えを差し替える（ずっと） */
   readReply: Reply | "hold" | null;
   /** 切り替えの答えを止める（二度押しを見る） */
@@ -98,6 +132,9 @@ async function mockApi(page: Page, items: Item[], o: Partial<Mock> = {}): Promis
     reads: 0,
     uses: [],
     offs: [],
+    recent: {},
+    useReads: [],
+    recentReply: null,
     readReply: null,
     hold: false,
     once: null,
@@ -118,7 +155,11 @@ async function mockApi(page: Page, items: Item[], o: Partial<Mock> = {}): Promis
     const id = p.split("/").pop() ?? "";
     const body = () => (req.postDataJSON() as Record<string, unknown> | null) ?? {};
     let r: Reply = err(404, "NOT_FOUND");
-    if (method === "GET" && p === "/api/v1/me/skills") {
+    if (method === "GET" && p.endsWith("/runs")) {
+      const skillId = p.split("/").at(-2) ?? "";
+      m.useReads.push(skillId);
+      r = m.recentReply ?? { status: 200, body: { data: m.recent[skillId] ?? [] } };
+    } else if (method === "GET" && p === "/api/v1/me/skills") {
       m.reads += 1;
       if (m.readReply === "hold") return never();
       r = m.readReply ?? { status: 200, body: listBody() };
@@ -179,6 +220,15 @@ const useSwitch = (page: Page, name: string): Locator =>
   page.getByRole("switch", { name: new RegExp(`^${name} を.+のAIで使う`) });
 const wsSwitch = (page: Page, name: string): Locator =>
   page.getByRole("switch", { name: new RegExp(`^${name} をワークスペースの全員に使わせない`) });
+/** 右の区画「このスキルを最近使ったチケット」の並び */
+const recentList = (page: Page): Locator => page.getByRole("list", { name: "このスキルを最近使ったチケット" });
+/** そのスキルの最近使ったチケットの口の答えを待つ */
+const usesAnswered = (page: Page, id: string) =>
+  page.waitForResponse(
+    (r) => r.request().method() === "GET" && new URL(r.url()).pathname === `/api/v1/me/skills/${id}/runs`,
+  );
+/** スイッチが押せる形に戻るまで待つ（切り替えの答えを受けた後） */
+const pressable = (sw: Locator) => expect(sw).not.toHaveAttribute("aria-disabled", "true");
 const overflow = (page: Page): Promise<number> =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -202,22 +252,26 @@ test("K2021-UI-001 /ai/skills を開く：読む口を 1 回・h1「スキル」
   await expect(page.getByRole("heading", { name: MAIL.name, exact: true })).toBeVisible();
   await expect(page.getByText(MAIL.does)).toBeVisible();
   await expect(page.locator('a[aria-current="page"]', { hasText: "スキル" })).toHaveAttribute("href", PATH);
-  expect(m.reads).toBe(1);
+  await expect.poll(() => m.reads).toBe(1);
 });
 
-test("K2021-UI-002 行の題名を押す：口を呼ばずに右の中身が替わる・版「第 2 版」・配った日「2026/12/10」・「まだ、このスキルを使ったチケットはありません。」", async ({
+test("K2021-UI-002 行の題名を押す：一覧の口は呼ばずに右の中身が替わる・版「第 2 版」・配った日「2026/12/10」・最近使ったチケットの口をそのスキルで 1 回・0 件なら「まだ、このスキルを使ったチケットはありません。」", async ({
   page,
 }) => {
   const m = await mockApi(page, THREE);
   await open(page);
+  const answered = usesAnswered(page, ESTIMATE.id);
   await pick(page, ESTIMATE.name);
+  expect((await answered).status()).toBe(200);
   await expect(page.getByText(ESTIMATE.does)).toBeVisible();
   await expect(page.getByText("第 2 版", { exact: true })).toBeVisible();
   await expect(page.getByText("2026/12/10", { exact: true })).toBeVisible();
-  await expect(page.getByText("まだ、このスキルを使ったチケットはありません。")).toBeVisible();
+  await expect(page.getByText(NO_RECENT)).toBeVisible();
+  await expect(recentList(page)).toHaveCount(0);
   await expect(page.getByText("使わない（Kaname の中だけで動く）")).toBeVisible();
-  expect(m.reads).toBe(1);
-  expect(m.uses.length + m.offs.length).toBe(0);
+  await expect.poll(() => m.reads).toBe(1);
+  await expect.poll(() => m.useReads.filter((id) => id === ESTIMATE.id).length).toBe(1);
+  await expect.poll(() => m.uses.length + m.offs.length).toBe(0);
 });
 
 test("K2021-UI-003 使っていないスキルのスイッチを押す：PATCH に { use: true } を 1 回・答えの後に札「使っている」・「今使っているのは 2 つです」・知らせ・読む口は増えない", async ({
@@ -235,8 +289,8 @@ test("K2021-UI-003 使っていないスキルのスイッチを押す：PATCH �
   await expect(rowOf(page, ESTIMATE.name)).toContainText("使っている");
   await expect(page.getByText(/のAIが今使っているのは 2 つです/)).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: /「見積の下書きを作る」を.+のAIで使うにしました/ })).toBeVisible();
-  expect(m.uses).toEqual([{ id: ESTIMATE.id, body: { use: true } }]);
-  expect(m.reads).toBe(1);
+  await expect.poll(() => m.uses).toEqual([{ id: ESTIMATE.id, body: { use: true } }]);
+  await expect.poll(() => m.reads).toBe(1);
 });
 
 test("K2021-UI-004 答えを待つ間にもう一度押す：スイッチは押せない形・送るのは 1 回だけ・答えの前は札が「使っていない」のまま", async ({
@@ -254,7 +308,7 @@ test("K2021-UI-004 答えを待つ間にもう一度押す：スイッチは押�
   await useSwitch(page, ESTIMATE.name).dispatchEvent("click");
   await expect(useSwitch(page, ESTIMATE.name)).toHaveAttribute("aria-checked", "false");
   await expect(rowOf(page, ESTIMATE.name)).toContainText("使っていない");
-  expect(m.uses.length).toBe(1);
+  await expect.poll(() => m.uses.length).toBe(1);
 });
 
 test("K2021-UI-005 切り替えが断られる：409 E-SKILL-001 と E-SKILL-002 は知らせに断りの文・一覧を 1 回読み直す／503 は知らせ・値は前のまま・読み直さない", async ({
@@ -280,7 +334,8 @@ test("K2021-UI-005 切り替えが断られる：409 E-SKILL-001 と E-SKILL-002
   await again;
   await expect(page.getByRole("alert").filter({ hasText: MSG_WS_OFF })).toBeVisible();
   await expect(useSwitch(page, ESTIMATE.name)).toHaveAttribute("aria-checked", "false");
-  expect(m.reads).toBe(2);
+  await expect.poll(() => m.reads).toBe(2);
+  await pressable(useSwitch(page, ESTIMATE.name));
 
   m.once = err(409, "E-SKILL-002");
   again = reread();
@@ -290,7 +345,8 @@ test("K2021-UI-005 切り替えが断られる：409 E-SKILL-001 と E-SKILL-002
   await again;
   await expect(page.getByRole("alert").filter({ hasText: MSG_NO_LOGIN })).toBeVisible();
   await expect(useSwitch(page, ESTIMATE.name)).toHaveAttribute("aria-checked", "false");
-  expect(m.reads).toBe(3);
+  await expect.poll(() => m.reads).toBe(3);
+  await pressable(useSwitch(page, ESTIMATE.name));
 
   m.once = err(503, "E-PAGE-003");
   answer = patched();
@@ -301,8 +357,8 @@ test("K2021-UI-005 切り替えが断られる：409 E-SKILL-001 と E-SKILL-002
   ).toBeVisible();
   await expect(useSwitch(page, ESTIMATE.name)).toHaveAttribute("aria-checked", "false");
   await expect(rowOf(page, ESTIMATE.name)).toContainText("使っていない");
-  expect(m.reads).toBe(3);
-  expect(m.uses.length).toBe(3);
+  await expect.poll(() => m.reads).toBe(3);
+  await expect.poll(() => m.uses.length).toBe(3);
 });
 
 test("K2021-UI-006 ログイン情報が要るスキル：札「ログイン情報が要る」・預ける先のリンクが /settings/credentials・スイッチは押せない形と訳・押しても口を呼ばない", async ({
@@ -324,7 +380,7 @@ test("K2021-UI-006 ログイン情報が要るスキル：札「ログイン情�
   ).toBeVisible();
   await sw.dispatchEvent("click");
   await expect(page.getByText("ログイン情報をまだ預けていない", { exact: true })).toBeVisible();
-  expect(m.uses.length).toBe(0);
+  await expect.poll(() => m.uses.length).toBe(0);
 });
 
 test("K2021-UI-007 管理者が使わせないにしたスキルをメンバーが選ぶ：札「使わせない」・スイッチは押せない形・訳の文・全員のスイッチは出ない", async ({
@@ -344,7 +400,7 @@ test("K2021-UI-007 管理者が使わせないにしたスキルをメンバー�
   await expect(wsSwitch(page, ESTIMATE.name)).toHaveCount(0);
   await expect(page.getByText("管理者として見ています")).toHaveCount(0);
   await sw.dispatchEvent("click");
-  expect(m.uses.length).toBe(0);
+  await expect.poll(() => m.uses.length).toBe(0);
 });
 
 test("K2021-UI-008 配られたスキルが 0 件：「運営がまだスキルを配っていません」・表は出ない", async ({ page }) => {
@@ -354,7 +410,7 @@ test("K2021-UI-008 配られたスキルが 0 件：「運営がまだスキル�
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("スキル");
   await expect(table(page)).toHaveCount(0);
   await expect(page.getByRole("switch")).toHaveCount(0);
-  expect(m.reads).toBe(1);
+  await expect.poll(() => m.reads).toBe(1);
 });
 
 test("K2021-UI-009 管理者：「管理者として見ています」・全員のスイッチを押すと PATCH に { off: true } を 1 回・札「使わせない」・知らせ／403 の時は知らせ・値は前のまま", async ({
@@ -371,11 +427,12 @@ test("K2021-UI-009 管理者：「管理者として見ています」・全員�
   await wsSwitch(page, MAIL.name).click();
   expect((await answer).status()).toBe(200);
   await expect(wsSwitch(page, MAIL.name)).toHaveAttribute("aria-checked", "true");
+  await pressable(wsSwitch(page, MAIL.name));
   await expect(rowOf(page, MAIL.name)).toContainText("使わせない");
   await expect(
     page.getByRole("status").filter({ hasText: "「メールを送る」を、ワークスペースの全員に使わせないにしました" }),
   ).toBeVisible();
-  expect(m.offs).toEqual([{ id: MAIL.id, body: { off: true } }]);
+  await expect.poll(() => m.offs).toEqual([{ id: MAIL.id, body: { off: true } }]);
 
   m.once = err(403, "FORBIDDEN");
   answer = patched();
@@ -383,7 +440,7 @@ test("K2021-UI-009 管理者：「管理者として見ています」・全員�
   expect((await answer).status()).toBe(403);
   await expect(page.getByRole("alert").first()).toBeVisible();
   await expect(wsSwitch(page, MAIL.name)).toHaveAttribute("aria-checked", "true");
-  expect(m.offs.map((x) => x.body)).toEqual([{ off: true }, { off: false }]);
+  await expect.poll(() => m.offs.map((x) => x.body)).toEqual([{ off: true }, { off: false }]);
 });
 
 test("K2021-UI-010 読む口が 403（閲覧のみの人）：開けない画面・h1 は 1 つ・表もスイッチも出ない", async ({ page }) => {
@@ -434,7 +491,7 @@ test("K2021-UI-012 絞り込み「使っている」は使っている行だけ�
   await expect(rowOf(page, MAIL.name)).toHaveCount(0);
   await search.fill("");
   await expect(rowOf(page, MAIL.name)).toHaveCount(1);
-  expect(m.reads).toBe(1);
+  await expect.poll(() => m.reads).toBe(1);
 });
 
 test("K2021-UI-013 幅 375・768・1024・1440 で横のはみ出し 0／幅 375 は一覧だけ → 行を押すと中身だけ →「一覧へ」で一覧だけ", async ({
@@ -456,4 +513,73 @@ test("K2021-UI-013 幅 375・768・1024・1440 で横のはみ出し 0／幅 375
   await page.getByText("一覧へ", { exact: true }).click();
   await expect(table(page)).toBeVisible();
   await expect(page.getByText(ESTIMATE.does)).toBeHidden();
+});
+
+test("K2021-UI-015 最近使ったチケット：開いた時に 1 つ目のスキルで口を 1 回・新しい順に題名と「月/日 時:分 · 何をしたか」（日本の時刻）・別のスキルを選ぶとそのスキルで読み直す・戻ると前の答えを使い口は増えない", async ({
+  page,
+}) => {
+  const m = await mockApi(page, THREE, { recent: { [MAIL.id]: MAIL_USES } });
+  const first = usesAnswered(page, MAIL.id);
+  await open(page);
+  expect((await first).status()).toBe(200);
+  const items = recentList(page).getByRole("listitem");
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText("みなと工業 商談の後のお礼");
+  await expect(items.nth(0)).toContainText("12/26 09:12 · 承認されて送った");
+  await expect(items.nth(1)).toContainText("あおば商店 納期の確かめ");
+  await expect(items.nth(1)).toContainText("12/25 15:20 · 承認待ち");
+  await expect(page.getByText(NO_RECENT)).toHaveCount(0);
+  const second = usesAnswered(page, ESTIMATE.id);
+  await pick(page, ESTIMATE.name);
+  await second;
+  await expect(page.getByText(NO_RECENT)).toBeVisible();
+  await pick(page, MAIL.name);
+  await expect(recentList(page).getByRole("listitem")).toHaveCount(2);
+  await expect.poll(() => m.useReads).toEqual([MAIL.id, ESTIMATE.id]);
+  await expect.poll(() => m.reads).toBe(1);
+});
+
+test("K2021-UI-016 最近使ったチケットの口が 503：区画に「このスキルを使ったチケットを読めませんでした。」・「まだ…ありません」は出さない・表と中身とスイッチはそのまま使える", async ({
+  page,
+}) => {
+  const m = await mockApi(page, THREE, { recentReply: err(503, "E-PAGE-003") });
+  const first = usesAnswered(page, MAIL.id);
+  await open(page);
+  expect((await first).status()).toBe(503);
+  await expect(page.getByText(RECENT_FAILED)).toBeVisible();
+  await expect(page.getByText(NO_RECENT)).toHaveCount(0);
+  await expect(page.locator('[data-state="error"]')).toHaveCount(0);
+  await expect(table(page)).toBeVisible();
+  await expect(page.getByText(MAIL.does)).toBeVisible();
+  const failedAgain = usesAnswered(page, ESTIMATE.id);
+  await pick(page, ESTIMATE.name);
+  await failedAgain;
+  const answered = page.waitForResponse(
+    (r) => r.request().method() === "PATCH" && new URL(r.url()).pathname === `/api/v1/me/skills/${ESTIMATE.id}`,
+  );
+  await useSwitch(page, ESTIMATE.name).click();
+  expect((await answered).status()).toBe(200);
+  await expect(useSwitch(page, ESTIMATE.name)).toHaveAttribute("aria-checked", "true");
+  await expect.poll(() => m.uses).toEqual([{ id: ESTIMATE.id, body: { use: true } }]);
+});
+
+test("K2021-UI-017 切り替えた後：使うにしても最近使ったチケットの口は読み直さない（切り替えは記録を足さない）・一覧の口も増えない", async ({
+  page,
+}) => {
+  const m = await mockApi(page, THREE, { recent: { [MAIL.id]: MAIL_USES } });
+  const first = usesAnswered(page, MAIL.id);
+  await open(page);
+  await first;
+  const second = usesAnswered(page, ESTIMATE.id);
+  await pick(page, ESTIMATE.name);
+  await second;
+  const answered = page.waitForResponse(
+    (r) => r.request().method() === "PATCH" && new URL(r.url()).pathname === `/api/v1/me/skills/${ESTIMATE.id}`,
+  );
+  await useSwitch(page, ESTIMATE.name).click();
+  expect((await answered).status()).toBe(200);
+  await expect(rowOf(page, ESTIMATE.name)).toContainText("使っている");
+  await expect(page.getByText(NO_RECENT)).toBeVisible();
+  await expect.poll(() => m.useReads).toEqual([MAIL.id, ESTIMATE.id]);
+  await expect.poll(() => m.reads).toBe(1);
 });
