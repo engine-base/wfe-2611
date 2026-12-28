@@ -22,6 +22,7 @@
    "tests": [
     "apps/web/tests/k/k2044-handed-mine.spec.ts",
     "apps/web/tests/k/k478-filter.spec.ts",
+    "apps/web/tests/k/k478-filter-more.spec.ts",
     "apps/web/tests/k/k251-ticket-list-mine.spec.ts"
    ]
   }

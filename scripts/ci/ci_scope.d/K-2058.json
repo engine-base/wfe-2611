@@ -12,6 +12,7 @@
    "tests": [
     "apps/web/tests/k/k479-save-view.spec.ts",
     "apps/web/tests/k/k478-filter.spec.ts",
+    "apps/web/tests/k/k478-filter-more.spec.ts",
     "apps/web/tests/k/k1960-usage.spec.ts",
     "apps/web/tests/k/k230-bridge-content.spec.ts",
     "apps/web/tests/k/k767-create-talk.spec.ts"
