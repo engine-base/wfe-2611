@@ -1,0 +1,394 @@
+{
+ "errors": [
+  {
+   "id": "E-GOAL-001",
+   "class": "conflict",
+   "where": {
+    "screen": "goals"
+   },
+   "when": "目標・配分・層の決まりを保存する時、読んだ後にほかの人が先に変えている",
+   "false_when": "読んだ版が今の版と同じ",
+   "message": "ほかの人が先に変えました。読み直してから、もう一度お試しください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で入り、目標を 1 本作って「目標」を開く",
+    "steps": [
+     "2 つの画面で同じ目標を開き、片方で直した後にもう片方で直す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.2",
+    "D-034"
+   ],
+   "support_code": "GOAL-001"
+  },
+  {
+   "id": "E-GOAL-002",
+   "class": "conflict",
+   "where": {
+    "screen": "goals"
+   },
+   "when": "上の目標に選んだ物が、無い・直せない・終えた・自分の下の目標",
+   "false_when": "直せる、終えていない、下でない目標を選ぶ",
+   "message": "その目標にはつなげません。上の目標を選び直してください",
+   "action": "上の目標を選び直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で入り、目標を 1 本作って「目標」を開く",
+    "steps": [
+     "目標のつなぎ先に、自分の下の目標を選ぶ"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.2",
+    "D-034"
+   ],
+   "support_code": "GOAL-002"
+  },
+  {
+   "id": "E-GOAL-003",
+   "class": "conflict",
+   "where": {
+    "screen": "goal-allocation"
+   },
+   "when": "目標の持ち主か配る先が、この会社のグループ・メンバーでない（抜けた人・消したグループ）",
+   "false_when": "今いる人・今あるグループを選ぶ",
+   "message": "選んだ相手には目標を渡せません。読み直してから選び直してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で入り、「目標の配分」を開く",
+    "steps": [
+     "別の画面でその人を外した後に、その人へ配る"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.3",
+    "D-036"
+   ],
+   "support_code": "GOAL-003"
+  },
+  {
+   "id": "E-GOAL-004",
+   "class": "conflict",
+   "where": {
+    "screen": "goals"
+   },
+   "when": "そのまま足す・平均するでつなぐ目標どうしの単位が違う",
+   "false_when": "同じ単位でつなぐか、変換して足すを選ぶ",
+   "message": "単位が違うので、そのままは足せません。「変換して足す」か「足さない」を選んでください",
+   "action": "つなぎ方を選び直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で入り、目標を 1 本作って「目標」を開く",
+    "steps": [
+     "円の目標の下に、件の目標を「足す」でつなぐ"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.3",
+    "D-032"
+   ],
+   "support_code": "GOAL-004"
+  },
+  {
+   "id": "E-GOAL-005",
+   "class": "conflict",
+   "where": {
+    "screen": "goal-edit"
+   },
+   "when": "上から配られた目標の数・期間・つなぎ先を、受けた側の人が変えようとする",
+   "false_when": "配った側（グループのマネージャー・管理者）が変える",
+   "message": "上から配られた目標なので、ここでは変えられません。配った人に相談してください",
+   "action": "配った人に相談する",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "メンバーで入り、配られた目標の「改訂する」を開く",
+    "steps": [
+     "目標値を変えて［改訂する］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.4",
+    "D-036"
+   ],
+   "support_code": "GOAL-005"
+  },
+  {
+   "id": "E-GOAL-006",
+   "class": "conflict",
+   "where": {
+    "screen": "goals"
+   },
+   "when": "もう答えた・配られていない目標に「受ける」「断る」を押す",
+   "false_when": "合意を待っている目標に答える",
+   "message": "この目標には、もう答えています。読み直してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "配られて合意を待っている目標を持つメンバーで入る",
+    "steps": [
+     "2 つの画面で「受ける」を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.4",
+    "D-036"
+   ],
+   "support_code": "GOAL-006"
+  },
+  {
+   "id": "E-GOAL-007",
+   "class": "conflict",
+   "where": {
+    "screen": "goals"
+   },
+   "when": "もう終えた目標を直す・配る・実績を入れる",
+   "false_when": "終えていない目標を扱う",
+   "message": "この目標はもう終えています。読み直してください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で入り、目標を 1 本作って「目標」を開く",
+    "steps": [
+     "別の画面でその目標を終えた後に、実績を入れる"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.6",
+    "D-061"
+   ],
+   "support_code": "GOAL-007"
+  },
+  {
+   "id": "E-GOAL-008",
+   "class": "conflict",
+   "where": {
+    "screen": "goal-allocation"
+   },
+   "when": "同じ名前か記号の単位がもう在る",
+   "false_when": "まだ無い名前の単位を足す",
+   "message": "同じ単位がもうあります。今ある単位を選んでください",
+   "action": "今ある単位を選ぶ",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で入り、「目標の配分」を開く",
+    "steps": [
+     "「件」が在る会社で、単位「件」を足す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.3",
+    "D-032"
+   ],
+   "support_code": "GOAL-008"
+  },
+  {
+   "id": "E-GOAL-009",
+   "class": "conflict",
+   "where": {
+    "screen": "goals"
+   },
+   "when": "自分のAI に案を頼む時、頼んだ人の PC がつながっていない",
+   "false_when": "PC がつながっている",
+   "message": "自分の PC がつながっていないので、AI に頼めません。PC をつないでからお試しください",
+   "action": "PC をつなぐ",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "PC をつないでいない管理者で入る",
+    "steps": [
+     "「AI に見てもらう」を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.8",
+    "D-200.9"
+   ],
+   "support_code": "GOAL-009"
+  },
+  {
+   "id": "E-GOAL-010",
+   "class": "conflict",
+   "where": {
+    "screen": "goals"
+   },
+   "when": "同じ目標の同じ案を、自分のAI がまだ書いている",
+   "false_when": "前に頼んだ案が出来ている",
+   "message": "いま AI が書いています。終わるまでお待ちください",
+   "action": "待つ",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "PC をつないだ管理者で入り、案を頼む",
+    "steps": [
+     "書き終わる前に、もう一度頼む"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.8",
+    "D-200.9"
+   ],
+   "support_code": "GOAL-010"
+  },
+  {
+   "id": "E-GOAL-011",
+   "class": "conflict",
+   "where": {
+    "screen": "goal-allocation"
+   },
+   "when": "目標 1 本の見せる相手を、層で決めた範囲より広くする",
+   "false_when": "層で決めた範囲の中で選ぶ",
+   "message": "層で決めた範囲より広くは見せられません。先に層の決まりを変えてください",
+   "action": "層の決まりを変える",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で入り、「目標の配分」を開く",
+    "steps": [
+     "経営層だけの層の目標を、全員に見せるにする"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.4",
+    "D-058"
+   ],
+   "support_code": "GOAL-011"
+  },
+  {
+   "id": "E-GOAL-012",
+   "class": "conflict",
+   "where": {
+    "screen": "goal-edit"
+   },
+   "when": "改訂で、数も期間も単位も前の版と同じ",
+   "false_when": "どれかを変える",
+   "message": "前の版と同じです。変えるところを直してから押してください",
+   "action": "数か期間を直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で入り、「目標を改訂する」を開く",
+    "steps": [
+     "何も変えずに［改訂する］を押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.5",
+    "D-034"
+   ],
+   "support_code": "GOAL-012"
+  },
+  {
+   "id": "E-GOAL-013",
+   "class": "conflict",
+   "where": {
+    "screen": "goal-edit"
+   },
+   "when": "チケットの行き先を決める時、もうこの目標に結んでいないチケット・選べない目標が在る",
+   "false_when": "結んだチケットを、選べる目標へ動かす",
+   "message": "動かせないチケットか目標が入っています。読み直してから、もう一度お試しください",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "管理者で入り、チケットを結んだ目標の「目標を改訂する」を開く",
+    "steps": [
+     "別の画面で結びを外した後に、付け替えを押す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-209.6",
+    "D-061"
+   ],
+   "support_code": "GOAL-013"
+  }
+ ]
+}

@@ -1,10 +1,26 @@
 // 目標を改訂する の仮の値（K-2003）。顧客 ENGINE BASE・会社の「受注 10 件」を 12 件に直す
-import type { GoalEditViewProps } from "./views";
+import type { EditOn, GoalEditViewProps } from "./views";
+
+const none = () => undefined;
+/** 下絵の押した時（何もしない） */
+const NOTHING: EditOn = {
+  preview: none,
+  revise: none,
+  apply: none,
+  askCascade: none,
+  move: none,
+  end: none,
+  settle: none,
+};
 
 export const EDIT: GoalEditViewProps = {
   goal: "会社 › 受注",
   sub: "第 3 版になる · 前の版は残る",
   aiName: "高本のAI",
+  today: "2026-12-10",
+  on: NOTHING,
+  editable: true,
+  canApply: true,
   goalsHref: "/goals",
   allocationHref: "/goals/g-orders/allocation",
   repairHref: "/automations/hacchu-navi/repair",

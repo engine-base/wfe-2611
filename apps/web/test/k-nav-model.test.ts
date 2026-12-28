@@ -1,15 +1,16 @@
 // 外枠の並べ方（K-25）：flow.json の生成物（lib/nav.ts）から、役割ごとに左のバー・自分のメニュー・下のタブを決める
 import { describe, expect, it } from "vitest";
 import { navFor } from "../components/k/nav-model";
+import { goalRowsOf } from "../features/V2/goals/goals-nav";
 import { NAV } from "../lib/nav";
 
 const ALL = Object.values(NAV.screens).map((s) => s.route);
 const keys = (xs: { key: string }[]) => xs.map((x) => x.key);
 
 describe("外枠の並べ方（K-25）", () => {
-  it("代表（R1）：主ナビはチケット・承認待ち・AI・ナレッジ・届いた依頼・台帳（取引先は持たない・answer=4961f0280e9a／「タスク」の行は無い・K-2037／会社モデルはワークスペースの管理の中・K-2048）。ワークスペースの管理は下、自分のメニューは右上", () => {
+  it("代表（R1）：主ナビはチケット・承認待ち・AI・ナレッジ・届いた依頼・台帳・目標（目標は K-2053／取引先は持たない・answer=4961f0280e9a／「タスク」の行は無い・K-2037／会社モデルはワークスペースの管理の中・K-2048）。ワークスペースの管理は下、自分のメニューは右上", () => {
     const n = navFor("R1", { memberName: "高本", built: ALL, screen: "tickets" });
-    expect(keys(n.main)).toEqual(["tickets", "approvals", "ai", "knowledge", "requests", "records"]);
+    expect(keys(n.main)).toEqual(["tickets", "approvals", "ai", "knowledge", "requests", "records", "goals"]);
     expect(keys(n.bottom)).toEqual(["company"]);
     expect(n.main.find((x) => x.key === "ai")!.label).toBe("高本のAI");
     expect(n.main.filter((x) => x.current).map((x) => x.key)).toEqual(["tickets"]);
@@ -44,6 +45,26 @@ describe("外枠の並べ方（K-25）", () => {
       expect(records("R1", screen).current, screen).toBe(true);
     expect(records("R1", "tickets").current).toBe(false);
     for (const role of ["R1", "R3"] as const) expect(records(role, "records").href).toBe("/records");
+  });
+  it("K2053-UT-001 目標はまとまりが 1 行：どの役でも行き先は /goals。目標・配分・改訂・仮説・ふりかえり・自分の目標のどれを見ていても、その行がいまの場所。ゲストには出ない", () => {
+    const goals = (role: "R1" | "R2" | "R3" | "R4", screen: string) =>
+      navFor(role, { memberName: "a", built: ALL, screen }).main.find((x) => x.key === "goals");
+    for (const role of ["R1", "R2", "R3"] as const) {
+      expect([goals(role, "goals")?.href, goals(role, "goals")?.pending], role).toEqual(["/goals", false]);
+      for (const screen of ["goals", "goal-allocation", "goal-edit", "hypotheses", "review", "my-progress"])
+        expect(goals(role, screen)?.current, `${role} ${screen}`).toBe(true);
+      expect(goals(role, "records")?.current, role).toBe(false);
+    }
+    expect(goals("R4", "goals")).toBeUndefined();
+  });
+  it("K2053-UT-002 「目標」の中の行：役が入れて、作ってある画面だけを、下見と同じ並びで出す。道に id が要る配分・改訂は出さない。いま見ている道の行に印", () => {
+    const all = goalRowsOf("R1", "/goals", () => true);
+    const order = ["hypotheses", "goals", "review", "my-progress"];
+    expect(all.map((r) => r.key)).toEqual(order.filter((k) => (NAV.byRole["R1"] ?? []).includes(k)));
+    expect(all.filter((r) => r.current).map((r) => r.href)).toEqual(["/goals"]);
+    expect(goalRowsOf("R1", "/goals", (r) => r === "/goals").map((r) => r.key)).toEqual(["goals"]);
+    expect(goalRowsOf("R1", "/goals/x/edit", () => true).some((r) => r.current)).toBe(false);
+    expect(goalRowsOf("R4", "/goals", () => true).map((r) => r.key)).not.toContain("goals");
   });
   it("K2048-UT-001 会社モデルは左のメニューに行を持たず、見ている間は「ワークスペースの管理」がいまの場所。行き先はメンバーのまま", () => {
     for (const role of ["R1", "R2", "R3"] as const) {

@@ -1,0 +1,315 @@
+// K-2053 目標の 3 画面の試験が使う、口の答えの見本。単体の試験（test/k2053-goals.test.ts）と画面の試験（k2053-kit.ts）が同じ物を読む。
+//   形は契約 05_flow/screen_api.d/K-2053.py と features/V2/goals/answer.ts。型だけを読む（Playwright も React も読まない）
+import type {
+  GoalAllocation,
+  GoalBoard,
+  GoalRevision,
+  GoalRow,
+  GoalTicket,
+  GoalTrend,
+  ReceiverA,
+} from "@/features/V2/goals/answer";
+import { ME, SALES } from "./shell-answer";
+
+export const TODAY = "2026-12-29";
+export const COMPANY = "QA 商事";
+export const AI = "高本のAI";
+export const gid = (n: number): string => `0193c5a0-0000-7000-8000-0000000530${String(n).padStart(2, "0")}`;
+export const ROOT_SCOPE = gid(90);
+export const DEV_SCOPE = gid(91);
+export const [ROOT, TEAM, MINE, OWN] = [gid(1), gid(2), gid(3), gid(4)] as const;
+export const [OPEN_TICKET, DONE_TICKET, LOOSE, LOOSE_FIXED] = [gid(21), gid(22), gid(23), gid(24)] as const;
+
+export const goalRow = (o: Partial<GoalRow> = {}): GoalRow => ({
+  id: ROOT,
+  parent_id: null,
+  depth: 0,
+  owner_kind: "scope",
+  owner_scope_id: ROOT_SCOPE,
+  owner_member_id: null,
+  owner_name: COMPANY,
+  layer: "会社",
+  title: "受注",
+  why: "来期の売上の土台になるため",
+  unit: "件",
+  decimals: 0,
+  target_value: 100,
+  actual_value: 60,
+  pct: 60,
+  period_start: "2026-10-01",
+  period_end: "2026-12-31",
+  ended_at: null,
+  version: 2,
+  revised_at: null,
+  rollup_kind: null,
+  rollup_spec: null,
+  actual_from: "manual",
+  allocated: 60,
+  unallocated: 40,
+  agreement: null,
+  mine: false,
+  can_edit: true,
+  entry_mode: "add",
+  ...o,
+});
+export const rootRow = goalRow();
+export const teamRow = goalRow({
+  id: TEAM,
+  parent_id: ROOT,
+  depth: 1,
+  owner_scope_id: SALES,
+  owner_name: "営業",
+  layer: "グループ",
+  why: null,
+  target_value: 60,
+  pct: 100,
+  version: 1,
+  rollup_kind: "sum",
+  allocated: 60,
+  unallocated: 0,
+  agreement: "agreed",
+});
+export const mineRow = goalRow({
+  id: MINE,
+  parent_id: TEAM,
+  depth: 2,
+  owner_kind: "member",
+  owner_scope_id: null,
+  owner_member_id: ME,
+  owner_name: "高本 聖斗",
+  layer: "個人",
+  title: "新規のお客様",
+  why: null,
+  target_value: 60,
+  actual_value: 30,
+  pct: 50,
+  version: 1,
+  rollup_kind: "sum",
+  allocated: null,
+  unallocated: null,
+  agreement: "waiting",
+  mine: true,
+});
+/** 上につながない自分の目標：目標値も期も無い */
+export const ownRow = goalRow({
+  id: OWN,
+  owner_kind: "member",
+  owner_scope_id: null,
+  owner_member_id: ME,
+  owner_name: "高本 聖斗",
+  layer: "個人",
+  title: "提案の書き方を学ぶ",
+  why: null,
+  unit: null,
+  target_value: null,
+  actual_value: null,
+  pct: null,
+  period_start: null,
+  period_end: null,
+  version: 1,
+  allocated: null,
+  unallocated: null,
+  mine: true,
+});
+const ticket = (o: Partial<GoalTicket>): GoalTicket => ({
+  id: OPEN_TICKET,
+  number: "EG-201",
+  title: "見積書を送る",
+  goal_id: MINE,
+  owner_id: ME,
+  owner: "高本 聖斗",
+  ai: false,
+  done: false,
+  due_on: "2026-12-20",
+  minutes: null,
+  start_on: "2026-12-10",
+  ...o,
+});
+export const BOARD: GoalBoard = {
+  today: TODAY,
+  pc: true,
+  member_id: ME,
+  ai_name: AI,
+  role: "admin",
+  layers: ["会社", "グループ", "個人", "自分のAI"],
+  groups: [
+    { id: ROOT_SCOPE, parent_id: null, name: COMPANY, can_edit: true },
+    { id: SALES, parent_id: ROOT_SCOPE, name: "営業", can_edit: true },
+  ],
+  units: ["件", "円"],
+  shows: [
+    { goal_id: ROOT, show_to: null, rule: "managers" },
+    { goal_id: TEAM, show_to: null, rule: "group" },
+    { goal_id: MINE, show_to: null, rule: "owner" },
+    { goal_id: OWN, show_to: null, rule: "owner" },
+  ],
+  tickets: [
+    ticket({}),
+    ticket({ id: DONE_TICKET, number: "EG-200", title: "訪問の日を決める", done: true, minutes: 30 }),
+  ],
+  loose_count: 2,
+  loose: [
+    { id: LOOSE, number: "EG-210", title: "名刺を整理する", owner: "高本 聖斗", why: "unset", can_move: true },
+    { id: LOOSE_FIXED, number: "EG-211", title: "棚を直す", owner: null, why: "ended", can_move: false },
+  ],
+  rows: [rootRow, teamRow, mineRow, ownRow],
+  plan: [],
+  spend: [],
+  landing: null,
+};
+/** 目標が 0 件の会社 */
+export const NO_BOARD: GoalBoard = { ...BOARD, shows: [], tickets: [], loose_count: 0, loose: [], rows: [] };
+/** 担当者（グループを直せない人）に見える分 */
+export const MEMBER_BOARD: GoalBoard = {
+  ...BOARD,
+  role: "member",
+  groups: BOARD.groups.map((g) => ({ ...g, can_edit: false })),
+  loose_count: 0,
+  loose: [],
+  rows: [{ ...teamRow, parent_id: null, can_edit: false }, mineRow, ownRow],
+};
+export const TREND: GoalTrend = {
+  goal_id: ROOT,
+  today: TODAY,
+  landing: 61,
+  points: [
+    { on: "2026-10-01", total: 0 },
+    { on: "2026-11-15", total: 30 },
+    { on: "2026-12-29", total: 60 },
+    { on: "2026-12-31", total: null },
+  ],
+  months: [
+    { month: "2026-10", before: 0, total: 20, target: 20 },
+    { month: "2026-11", before: 20, total: 45, target: 33 },
+    { month: "2026-12", before: 45, total: 60, target: 47 },
+  ],
+  entries: [
+    { id: gid(41), occurred_on: "2026-12-20", value: 5, note: "展示会", by: "高本 聖斗", can_remove: true },
+    { id: gid(42), occurred_on: "2026-12-01", value: 2, note: null, by: "佐藤 花子", can_remove: false },
+  ],
+};
+
+export const [K_SALES, K_DEV, K_ADMIN, K_ACCT] = [
+  `scope:${SALES}`,
+  `scope:${DEV_SCOPE}`,
+  `scope:${gid(92)}`,
+  `scope:${gid(93)}`,
+] as const;
+export const receiver = (o: Partial<ReceiverA> = {}): ReceiverA => ({
+  key: K_DEV,
+  owner_kind: "scope",
+  name: "開発",
+  layer: "グループ",
+  me: false,
+  mode: "direct",
+  child_goal_id: null,
+  value: null,
+  agreed_value: null,
+  agreement: null,
+  actual: null,
+  unit: "件",
+  rollup_kind: null,
+  ...o,
+});
+export const ALLOCATION: GoalAllocation = {
+  goal_id: ROOT,
+  version: 2,
+  alloc_version: 3,
+  hand_mode: null,
+  can_edit: true,
+  pc: true,
+  can_layers: true,
+  receivers: [
+    receiver({
+      key: K_SALES,
+      name: "営業",
+      child_goal_id: TEAM,
+      value: 60,
+      agreed_value: 60,
+      agreement: "agreed",
+      actual: 60,
+      rollup_kind: "sum",
+    }),
+    receiver(),
+  ],
+  visibility: [
+    { key: "root", label: "会社", show_to: "top", down: "all", side: "show", version: 0, can_edit: true },
+    { key: K_SALES, label: "営業", show_to: "group", down: "members", side: "hide", version: 1, can_edit: true },
+  ],
+  modes: [
+    { key: "group", path: "会社 → グループ", base: "direct", version: 0, can_edit: true },
+    { key: "member", path: "グループ → 個人", base: "agree", version: 0, can_edit: true },
+  ],
+  units: [{ label: "件", symbol: "件", decimals: 0 }],
+  goal: rootRow,
+  children: [teamRow],
+  linkable: [ownRow],
+};
+export const REVISION: GoalRevision = {
+  goal_id: ROOT,
+  version: 2,
+  can_edit: true,
+  ended_at: null,
+  pc: true,
+  ai_name: AI,
+  versions: [
+    {
+      version: 2,
+      title: "受注",
+      target_value: 100,
+      unit: "件",
+      period_start: "2026-10-01",
+      period_end: "2026-12-31",
+      reason: "問い合わせが増えた",
+      changed_at: "2026-12-10T03:00:00.000Z",
+      by: "高本 聖斗",
+      marked: 1,
+      looked: 2,
+    },
+    {
+      version: 1,
+      title: "受注",
+      target_value: 80,
+      unit: "件",
+      period_start: "2026-10-01",
+      period_end: "2026-12-31",
+      reason: null,
+      changed_at: "2026-10-01T03:00:00.000Z",
+      by: "高本 聖斗",
+      marked: 0,
+      looked: 0,
+    },
+  ],
+  tickets: [
+    {
+      id: OPEN_TICKET,
+      number: "EG-201",
+      title: "見積書を送る",
+      owner: "高本 聖斗",
+      done: false,
+      goal_id: ROOT,
+      from_goal_id: null,
+      changed: true,
+      can_move: true,
+    },
+    {
+      id: DONE_TICKET,
+      number: "EG-200",
+      title: "訪問の日を決める",
+      owner: "高本 聖斗",
+      done: true,
+      goal_id: ROOT,
+      from_goal_id: null,
+      changed: false,
+      can_move: true,
+    },
+  ],
+  goal: rootRow,
+  rows: [rootRow, teamRow],
+  target: 100,
+  cascade: [{ goal_id: TEAM, parent_id: ROOT, from: 60, to: 100 }],
+  cascade_note: null,
+  settle_note: null,
+  plan: [],
+  targets: [{ id: OWN, label: "高本 聖斗：提案の書き方を学ぶ" }],
+};

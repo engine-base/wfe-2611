@@ -478,8 +478,8 @@
    "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
   },
   "rollup_kinds": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "internal",
+   "why": "目標のつなぎ方（足す・平均・変換・足さない）の一覧。関数 app.goal_rows ほかが読む（K-2053・D-209）"
   },
   "saved_views": {
    "class": "skeleton",
@@ -836,6 +836,18 @@
   "knowledge_upload_settings": {
    "class": "internal",
    "why": "アップロードの大きさ・同時の数・断る拡張子（全体の既定と会社の行）。関数 app.knowledge_upload_rules が読み、口 getKnowledgeUploadRules の答えになる（K-2034）"
+  },
+  "goal_entries": {
+   "class": "internal",
+   "why": "目標の実績の記録（app スキーマ・アプリの役は直に触れない）。関数 app.goal_entry_add が書き、app.goal_actual が読む（K-2053・D-209）"
+  },
+  "goal_layer_rules": {
+   "class": "internal",
+   "why": "層ごとの、目標を見せる範囲と配り方（app スキーマ・アプリの役は直に触れない）。関数 app.goal_layer_rule_set が書き、app.goal_visible が読む（K-2053・D-209）"
+  },
+  "goal_ai_notes": {
+   "class": "internal",
+   "why": "自分のAI が書く目標の案（app スキーマ・アプリの役は直に触れない）。関数 app.goal_ai_enqueue・app.goal_ai_report が書き、app.goal_ai_notes_of を口が読む（K-2053・K-2054・D-209）"
   }
  }
 }

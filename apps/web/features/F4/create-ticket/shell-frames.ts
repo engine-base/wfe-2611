@@ -52,6 +52,10 @@ export const SHELL_FRAMES: readonly (readonly [string, ShellScreen])[] = [
   ["/tasks", "tickets"],
   ["/today", "tickets"],
   ["/company-model", "company-model"],
+  // 目標（K-2053）
+  ["/goals", "goals"],
+  ["/goals/:id/allocation", "goal-allocation"],
+  ["/goals/:id/edit", "goal-edit"],
   ["/account/ai", "account"],
   // 送るだけの道でも、無いと左のメニューごと消えて出直す（K-2036）
   ["/workspace/members/groups", "members"],

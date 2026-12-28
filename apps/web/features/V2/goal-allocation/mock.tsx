@@ -10,7 +10,7 @@ export const SCREEN: V2Screen = {
   states: [
     {
       key: "default",
-      label: "配る：営業の受注 10 件を人と AI社員に配る",
+      label: "配る：営業の受注 10 件を人と 自分のAIに配る",
       render: () => <GoalAllocationView {...ALLOCATION} />,
     },
     {
@@ -50,7 +50,7 @@ export const SCREEN: V2Screen = {
     },
     {
       key: "solo",
-      label: "層が無い会社（一人社長）：自分と AI社員に配る",
+      label: "層が無い会社（一人社長）：自分と 自分のAIに配る",
       render: () => <GoalAllocationView {...ALLOCATION_SOLO} />,
     },
     { key: "empty", label: "配る目標がまだ無い", render: () => <GoalAllocationView {...ALLOCATION} empty /> },

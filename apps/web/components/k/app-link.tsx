@@ -7,20 +7,24 @@ import { QueryClientContext } from "@tanstack/react-query";
 import type { Route } from "next";
 import Link from "next/link";
 import { useContext, type ReactNode } from "react";
+import type { ButtonVariant } from "./button";
 
 interface Props {
   href: string;
   /** 既定は本文の中のリンクの形（TextLink と同じ） */
   className?: string;
+  /** ボタンの形で出す（部品 Button と同じ字と大きさ・K-2053）。渡すと className は見ない */
+  button?: { variant: ButtonVariant; size?: "md" | "sm" | "lg" };
   children: ReactNode;
 }
 
-export function AppLink({ href, className = "k-link", children }: Props) {
+export function AppLink({ href, className = "k-link", button, children }: Props) {
   // 口の答えを持たない所（字だけの見本・サーバーで描く字）でもリンクは出す
   const qc = useContext(QueryClientContext);
   return (
     <Link
-      className={className}
+      className={button ? "k-btn" : className}
+      {...(button ? { "data-variant": button.variant, "data-size": button.size ?? "md" } : {})}
       href={href as Route}
       prefetch={false}
       onNavigate={() => void qc?.invalidateQueries({ refetchType: "none" })}

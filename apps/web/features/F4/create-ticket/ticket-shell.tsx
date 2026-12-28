@@ -25,6 +25,7 @@ import { initialOf } from "@/components/k/tone";
 import { ServiceBands, ServiceGate } from "@/features/F12/help/service-bands";
 import * as F7 from "@/features/F7/shell-slots";
 import { MeMenuBox, OrgMenuBox } from "@/features/F10/account/me-menu";
+import { goalsInside } from "@/features/V2/goals/goals-nav";
 import { ledgerInside } from "@/features/V2/records/ledger-nav";
 import { InvitationsDialog, NewWorkspaceDialog } from "@/features/F10/account/workspace-dialogs";
 import { call } from "@/lib/api/call";
@@ -217,7 +218,7 @@ function toGroup(g: ShellGroup, onFavorite?: (id: string, next: boolean) => void
   };
 }
 
-/** 左のメニューの、中を持つ行（K-2035）。中の口は開いた時だけ読む */
+/** 左のメニューの、中を持つ行（台帳・K-2035／目標・K-2053）。中の口は開いた時だけ読む */
 const NAV_INSIDE = { records: ledgerInside };
 
 export function TicketShell({ screen, crumbs, counts, onCreate, bridgeConnected, railed, children }: TicketShellProps) {
@@ -279,7 +280,7 @@ export function TicketShell({ screen, crumbs, counts, onCreate, bridgeConnected,
           belowGroups={<F7.SavedViewSlot enabled={signedIn} />}
           {...(pending ? { pending } : {})}
           {...(role ? { role } : {})}
-          navInside={NAV_INSIDE}
+          navInside={role ? { ...NAV_INSIDE, goals: goalsInside(role) } : NAV_INSIDE}
           screen={screen}
           crumbs={crumbs}
           workspace={{ name: company, initial: logoComing ? "" : initialOf(company), ...(logoUrl ? { logoUrl } : {}) }}
