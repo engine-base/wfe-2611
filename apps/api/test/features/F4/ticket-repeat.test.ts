@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { BARE, bareKeys, setupSpecs, type Person, type World } from "./test-spec.harness.js";
 import {
+  ORIGIN_KEYS,
   REPEAT_HOOKS,
   REPEAT_KEYS,
   REPEAT_OPS,
@@ -22,10 +23,10 @@ let w: World; // 会社 A
 let wb: World; // 会社 B（別の会社）
 
 /** DB の関数 app.ticket_repeat_next を直に呼ぶ（決まりと「今」→ 次の回。日本時間の字か null） */
-async function nextOf(rule: Record<string, unknown>, after: string): Promise<string | null> {
+async function nextOf(rule: Record<string, unknown>, after: string, rest: string[] = []): Promise<string | null> {
   const r = await h.f.admin.query<{ t: string | null }>(
-    `select to_char(app.ticket_repeat_next($1::jsonb, $2::timestamptz) at time zone 'Asia/Tokyo', 'YYYY-MM-DD HH24:MI') as t`,
-    [JSON.stringify(rule), after],
+    `select to_char(app.ticket_repeat_next($1::jsonb, $2::timestamptz, $3::date[]) at time zone 'Asia/Tokyo', 'YYYY-MM-DD HH24:MI') as t`,
+    [JSON.stringify(rule), after, rest],
   );
   return r.rows[0]!.t;
 }
@@ -38,7 +39,7 @@ beforeAll(async () => {
 }, 60_000);
 
 describe("K-2022 チケットのくり返し（読む・決める・止める・一覧）", () => {
-  it("K2022-API-001 決めた事が無いチケットを読む：200・鍵はちょうど 24・既定の値（くり返さない・毎日 09:00・明日から・終わりなし）・version 0・表に行は増えない", async () => {
+  it("K2022-API-001 決めた事が無いチケットを読む：200・鍵はちょうど 25・既定の値（くり返さない・毎日 09:00・明日から・終わりなし）・version 0・表に行は増えない", async () => {
     const t = await h.ticket(w, { title: "発注ナビの新着を台帳に入れる" });
     const before = await k.ruleCount(w);
     const r = await k.get(w.writer, t.id);
@@ -67,6 +68,7 @@ describe("K-2022 チケットのくり返し（読む・決める・止める・
       origin: null,
       runs: [],
       rest_days: [],
+      skill: null,
     });
     expect([jstYmd(1), jstYmd(2)]).toContain(d.from_on); // 日付の変わり目をまたいでも落ちない
     expect(d.now_ymd).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -288,7 +290,7 @@ describe("K-2022 チケットのくり返し（読む・決める・止める・
     expect((await h.json(off))["code"]).toBe("E-RPT-004");
   });
 
-  it("K2022-API-009 動いた回のチケット：GET は origin に元の ticket_id・number・title・slot_at。on true は 409 E-RPT-003 で行は増えない", async () => {
+  it("K2022-API-009 動いた回のチケット：GET は origin（鍵はちょうど 6）に元の ticket_id・number・title・slot_at、結果がまだ無いので result と report は null。on true は 409 E-RPT-003 で行は増えない", async () => {
     const t = await h.ticket(w, { title: "入金を照合して台帳に書く" });
     await k.midnight(w.writer, t.id);
     await k.due(t.id);
@@ -300,7 +302,10 @@ describe("K-2022 チケットのくり返し（読む・決める・止める・
       number: t.number,
       title: "入金を照合して台帳に書く",
       slot_at: expect.any(String),
+      result: null,
+      report: null,
     });
+    expect(Object.keys(d.origin!).sort()).toEqual(ORIGIN_KEYS);
     expect(new Date(d.origin!.slot_at).toISOString()).toBe(await k.midnightToday());
     expect(d).toMatchObject({ on: false, version: 0 });
     const r = await k.put(w.writer, run.id, dailyBody(0));
@@ -354,7 +359,7 @@ describe("K-2022 チケットのくり返し（読む・決める・止める・
     expect(await k.rule(t.id)).toMatchObject({ run_time: "07:00", version: 2 });
   });
 
-  it("K2022-API-012 一覧：見える on の決まりだけ・鍵はちょうど 12・次に動く順で止めている行は最後・meta.count と limit。切った物・見えないグループ・別の会社・消されたチケットは入らない。読むだけの人も同じ・別のグループの席の人には自分のグループの 1 件だけ", async () => {
+  it("K2022-API-012 一覧：見える on の決まりだけ・鍵はちょうど 12・次に動く順で止めている行は最後・meta.count と limit。切った物・別の会社・消されたチケットは入らない。根の席の人（書ける人・読むだけの人）には下のグループの決まりも出る（4 件）・下のグループの席の人には自分のグループの 1 件だけ", async () => {
     const wl = await h.world("K2022 一覧の会社");
     const late = await h.ticket(wl, { title: "遅い回" });
     const soon = await h.ticket(wl, { title: "早い回" });
@@ -369,7 +374,7 @@ describe("K-2022 チケットのくり返し（読む・決める・止める・
     await k.set(wl.writer, cut.id, { on: false, version: 1 });
     await k.set(wl.writer, gone.id, dailyBody(0));
     await h.removeTicket(gone.id);
-    // 見えないグループ（見えない人の席のグループ）のチケットの決まりと、別の会社の決まり
+    // 下のグループ（見えない人の席のグループ・根の席の人には見える）のチケットの決まりと、別の会社の決まり。next_run_at は今＋1 時間で一番早い
     const far = await h.ticket(wl);
     await h.f.admin.query(
       "update tickets set scope_id = (select id from scopes where tenant_id = $2 and name = '別のグループ') where id = $1",
@@ -387,25 +392,27 @@ describe("K-2022 チケットのくり返し（読む・決める・止める・
     expect(r.status, await r.clone().text()).toBe(200);
     const j = await h.json(r);
     const rows = j.data as Record<string, unknown>[];
-    expect(rows.map((x) => x["ticket_id"])).toEqual([soon.id, late.id, held.id]);
+    expect(rows.map((x) => x["ticket_id"])).toEqual([far.id, soon.id, late.id, held.id]);
     for (const x of rows) expect(Object.keys(x).sort()).toEqual(ROW_KEYS);
-    expect(rows.map((x) => x["next_kind"])).toEqual(["at", "at", "paused"]);
-    expect(rows[2]).toMatchObject({ title: "止めている", paused: true, next_run_at: null, unit: "daily", time: "06:00" });
-    expect(j.meta).toMatchObject({ count: 3, limit: 500 });
+    expect(rows.map((x) => x["next_kind"])).toEqual(["at", "at", "at", "paused"]);
+    expect(rows[3]).toMatchObject({ title: "止めている", paused: true, next_run_at: null, unit: "daily", time: "06:00" });
+    expect(j.meta).toMatchObject({ count: 4, limit: 500 });
 
     const viewer = (await h.json(await k.list(wl.viewer))).data as Record<string, unknown>[];
-    expect(viewer.map((x) => x["ticket_id"])).toEqual([soon.id, late.id, held.id]);
+    expect(viewer.map((x) => x["ticket_id"])).toEqual([far.id, soon.id, late.id, held.id]);
     const stranger = await h.json(await k.list(wl.stranger));
     expect((stranger.data as Record<string, unknown>[]).map((x) => x["ticket_id"])).toEqual([far.id]);
     expect(stranger.meta).toMatchObject({ count: 1 });
   });
 
-  it("K2022-API-013 次に動く日時（app.ticket_repeat_next）：チケットの「次に動く日時の表」の 18 組が日本時間でそのとおり・過ぎた決まりは null・年またぎは UTC で 2026-12-31T21:00:00Z", async () => {
+  it("K2022-API-013 次に動く日時（app.ticket_repeat_next）：チケットの「次に動く日時の表」の 22 組（うるう年の 2 月・祝日つき）が日本時間でそのとおり・過ぎた決まりは null・年またぎは UTC で 2026-12-31T21:00:00Z", async () => {
     const base = { unit: "daily", time: "06:00", from_on: "2026-12-01", until_on: null, holiday: "run" };
     const A = jst("2026-12-27", "10:00"); // 日曜
     const B = jst("2026-12-25", "10:00"); // 金曜
     const month31 = { ...base, unit: "monthly", month_day: "31", time: "09:00", from_on: "2027-01-15" };
-    const table: [string, Record<string, unknown>, string, string | null][] = [
+    const REST = ["2027-01-01", "2027-01-11"]; // 元日（金）・成人の日（月）
+    const leap = jst("2028-02-01", "10:00");
+    const table: [string, Record<string, unknown>, string, string | null, string[]?][] = [
       ["c01 毎日", base, A, "2026-12-28 06:00"],
       ["c02 今日の後の時刻", { ...base, time: "18:00" }, A, "2026-12-27 18:00"],
       [
@@ -439,9 +446,24 @@ describe("K-2022 チケットのくり返し（読む・決める・止める・
         A,
         "2027-02-01 09:00",
       ],
+      ["c19 うるう年の 2 月・30 日は 29 日", { ...month31, month_day: "30" }, leap, "2028-02-29 09:00"],
+      [
+        "c20 うるう年の月末・前の営業日",
+        { ...base, unit: "monthly", month_day: "last", time: "17:00", holiday: "prev" },
+        leap,
+        "2028-02-29 17:00",
+      ],
+      ["c21 元日が休みの日・次の営業日", { ...base, holiday: "next" }, jst("2026-12-31", "23:30"), "2027-01-04 06:00", REST],
+      [
+        "c22 月曜が休みの日・前の営業日",
+        { ...base, unit: "weekly", weekdays: [1], time: "09:00", holiday: "prev" },
+        jst("2027-01-05", "10:00"),
+        "2027-01-08 09:00",
+        REST,
+      ],
     ];
-    expect(table.length).toBe(18);
-    for (const [label, rule, after, want] of table) expect(await nextOf(rule, after), label).toBe(want);
+    expect(table.length).toBe(22);
+    for (const [label, rule, after, want, rest] of table) expect(await nextOf(rule, after, rest ?? []), label).toBe(want);
     const utc = await h.f.admin.query<{ t: Date }>("select app.ticket_repeat_next($1::jsonb, $2::timestamptz) as t", [
       JSON.stringify(base),
       jst("2026-12-31", "23:30"),

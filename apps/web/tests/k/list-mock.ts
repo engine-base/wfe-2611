@@ -151,6 +151,7 @@ const QUIET = new Set([
   "/api/v1/me/ticket-drafts",
   "/api/v1/tickets",
   "/api/v1/me/setup-tasks",
+  "/api/v1/ticket-repeats", // K-2022：一覧の印の口（既定の答えは 404＝印なし・列も絞り込みも出ない）
 ]);
 
 /** 差し替えを置く先：頁（page）か、別のタブにも効かせる context（修飾キー・中ボタンで開いた頁は page.route の外） */

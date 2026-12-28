@@ -1,7 +1,8 @@
 // K-2022「チケットのくり返しの頁 /tickets/<id>/repeat（決める・止める・やめる・これまで動いた回）」の画面の試験（実 Chrome・実装より先に積む）。
 //   テストの名前の頭の行 ID（K2022-UI-…）は 11_tickets/K-2022.md の行の表に 1 対 1 で結ぶ。口は ticket-repeat-mock.ts が網の手前で差し替える。
 //   正の絵：下絵 /dev/mock/v2/v2-ticket-repeat の detail・detail-off・detail-paused・detail-stop・detail-invalid（属性の並びの終わりの行・帯・右の「これまで動いた回」）。
-//   頁は本体の器（NotionDetailPage）に、くり返しの行だけを置く。本体のチケットの詳細 /tickets/<id> は変えない（K2022-UI-014）。
+//   頁は本体の器（NotionDetailPage）に、使うスキルとくり返しの行だけを置く（器の見本の字とボタンは出さない）。
+//   本体の詳細・一覧・作る小窓に置く所の試験は k2022-ticket-repeat-places.spec.ts（K2022-UI-014〜029）。
 //   待つのは要素と口の数（固定の待ちは使わない）。「今」は口の答えの now_ymd・now_time（2026-12-27 日曜 10:00）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test } from "@playwright/test";
@@ -10,6 +11,9 @@ import { msg } from "./test-spec-mock";
 import {
   HERE,
   NUMBER,
+  ORIGIN,
+  REPORT,
+  RESULT,
   RUN_TICKET,
   TID,
   TITLE,
@@ -22,10 +26,13 @@ import {
   mockRepeat,
   nextLine,
   openRepeat,
+  originOf,
   overflowX,
   pick,
+  resultBox,
   rowOf,
   runsBox,
+  skillPick,
   stopDialog,
   timeBox,
   toast,
@@ -35,10 +42,9 @@ import {
 } from "./ticket-repeat-mock";
 
 const FORBIDDEN_TEXT = "この操作をする権限がありません。権限が変わったかもしれません。画面を読み直してください";
-const ORIGIN = "0193c5a0-0000-7000-8000-00000000c128";
 const last = <T>(xs: readonly T[]): T => xs[xs.length - 1]!;
 
-test("K2022-UI-001 決めた事が無いチケットの頁を直に開く：題名・切れたスイッチ・下の行は無い・「まだ動いた回はありません。」・詳細へのリンク・読む口 1 回・書く口 0 回", async ({
+test("K2022-UI-001 決めた事が無いチケットの頁を直に開く：題名・切れたスイッチ・下の行は無い・「まだ動いた回はありません。」・詳細へのリンク・器の見本の字とボタンは無い・読む口 1 回・書く口 0 回", async ({
   page,
 }) => {
   const m = await mockRepeat(page);
@@ -53,8 +59,11 @@ test("K2022-UI-001 決めた事が無いチケットの頁を直に開く：題�
     `/tickets/${TID}`,
   );
   await expect(page.getByText(NUMBER, { exact: true }).first()).toBeVisible();
+  // 器（NotionDetailPage）の見本の字とボタンは、本物の頁に出さない
+  await expect(page.getByText("高本のAI")).toHaveCount(0);
+  for (const name of ["複製", "AI に任せる", "完了にする"]) await expect(btn(page, name)).toHaveCount(0);
   expect(m.reads).toBe(1);
-  expect(m.puts.length + m.pauses.length).toBe(0);
+  expect(m.puts.length + m.pauses.length + m.skillPuts.length).toBe(0);
 });
 
 test("K2022-UI-002 スイッチを入れる：決める口が 1 回（on true・version 0・毎日 09:00・明日から・終わりなし・そのまま動く）。答えの後に下の行が出て、次に動く日時は「明日 12/28（月）9:00」・補足は「休みの日は、土日です」", async ({
@@ -185,7 +194,7 @@ test("K2022-UI-006 やめる：確かめの小窓を「やめる」で閉じた�
   await expect(toast(page, "くり返しをやめました")).toBeVisible();
 });
 
-test("K2022-UI-007 これまで動いた回：任せられた回は日時・回のチケットの段の名前・番号のリンク、任せられなかった回は訳つきの文", async ({
+test("K2022-UI-007 これまで動いた回：任せられた回は日時・回のチケットの段の名前と結果の 1 行・番号のリンク、任せられなかった回は訳つきの文", async ({
   page,
 }) => {
   await mockRepeat(page, weekly({ runs: twoRuns() }));
@@ -193,7 +202,7 @@ test("K2022-UI-007 これまで動いた回：任せられた回は日時・回�
   const items = runsBox(page).getByRole("listitem");
   await expect(items).toHaveCount(2);
   await expect(items.nth(0)).toContainText("12/27（日）6:00");
-  await expect(items.nth(0)).toContainText("完了");
+  await expect(items.nth(0)).toContainText(`完了 ・ ${RESULT}`);
   await expect(items.nth(0).getByRole("link", { name: "EG-149", exact: true })).toHaveAttribute(
     "href",
     `/tickets/${RUN_TICKET}`,
@@ -236,45 +245,40 @@ test("K2022-UI-008 断り：409 E-RPT-002 は正本の文の知らせを出し�
   expect(m.puts.length).toBe(3);
 });
 
-test("K2022-UI-009 読むだけの人：スイッチ・くり返し方・何時に・「一時的に止める」「くり返しをやめる」は押せない形で、書く口は 0 回", async ({
+test("K2022-UI-009 読むだけの人：スイッチ・使うスキル・くり返し方・何時に・「一時的に止める」「くり返しをやめる」は押せない形で、書く口は 0 回", async ({
   page,
 }) => {
   const m = await mockRepeat(page, weekly({ can_edit: false }));
   await openRepeat(page);
   await expect(toggle(page)).toHaveAttribute("aria-disabled", "true");
   await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
+  await expectDisabled(skillPick(page));
   await expectDisabled(pick(page, "くり返し方"));
   await expectDisabled(timeBox(page));
   await expectDisabled(btn(page, "一時的に止める"));
   await expectDisabled(btn(page, "くり返しをやめる"));
   await toggle(page).click({ force: true });
   await expect(nextLine(page)).toContainText("明日 12/28（月）9:00");
-  expect(m.puts.length + m.pauses.length).toBe(0);
+  expect(m.puts.length + m.pauses.length + m.skillPuts.length).toBe(0);
 });
 
-test("K2022-UI-010 動いた回のチケットと動かす人が使えない決まり：回のチケットは行「くり返しの元」に元へのリンクだけでスイッチは無い。動かす人が使えない時の次に動く日時は訳の文", async ({
+test("K2022-UI-010 動いた回のチケットと動かす人が使えない決まり：回のチケットは行「くり返しの元」に元へのリンク（/tickets/<元>）でスイッチは無く、右は「この回の結果」に日時・結果の 1 行・結果の文。動かす人が使えない時の次に動く日時は訳の文", async ({
   page,
 }) => {
-  const m = await mockRepeat(
-    page,
-    blank({
-      origin: {
-        ticket_id: ORIGIN,
-        number: "EG-128",
-        title: "発注ナビの新着を台帳に入れる",
-        slot_at: "2026-12-26T21:00:00.000Z",
-      },
-    }),
-  );
+  const m = await mockRepeat(page, blank({ origin: originOf() }));
   await openRepeat(page);
   const origin = rowOf(page, "repeat-origin");
   await expect(origin.getByRole("link", { name: "EG-128 発注ナビの新着を台帳に入れる", exact: true })).toHaveAttribute(
     "href",
-    `/tickets/${ORIGIN}/repeat`,
+    `/tickets/${ORIGIN}`,
   );
   await expect(origin).toContainText(`${NUMBER} は、このチケットが 12/27（日）6:00 に動いた回です`);
   await expect(toggle(page)).toHaveCount(0);
   await expect(rowOf(page, "repeat")).toHaveCount(0);
+  await expect(runsBox(page)).toHaveCount(0);
+  await expect(resultBox(page).getByRole("listitem")).toContainText("12/27（日）6:00");
+  await expect(resultBox(page).getByRole("listitem")).toContainText(RESULT);
+  await expect(resultBox(page)).toContainText(REPORT.split("\n")[1]!);
 
   m.rep = weekly({ next_kind: "no_runner", next_run_at: null });
   await page.reload();
@@ -325,17 +329,22 @@ test("K2022-UI-013 答えを待つ間：「一時的に止める」とスイッ�
   expect(m.pauses.length).toBe(1);
 });
 
-test("K2022-UI-014 変えていない所：本体の詳細 /tickets/<id> に行「くり返し」は無く読む口も呼ばない。下絵の補足は「休みの日は、土日と祝日です」のまま", async ({
+test("K2022-UI-030 休みの日の表に行が在る：補足は「休みの日は、土日と祝日です」・次に動く日時は元日と土日を飛ばした「2027/1/4（月）6:00」", async ({
   page,
 }) => {
-  const m = await mockRepeat(page, weekly());
-  await page.goto(`/tickets/${TID}`);
-  await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
-  await expect(rowOf(page, "repeat")).toHaveCount(0);
-  await expect(toggle(page)).toHaveCount(0);
-  expect(m.reads).toBe(0);
-
-  await page.goto("/dev/mock/v2/v2-ticket-repeat?state=detail");
+  await mockRepeat(
+    page,
+    weekly({
+      unit: "daily",
+      time: "06:00",
+      holiday: "next",
+      rest_days: ["2027-01-01", "2027-01-11"],
+      now_ymd: "2026-12-31",
+      now_time: "23:30",
+      next_run_at: "2027-01-03T21:00:00.000Z",
+    }),
+  );
+  await openRepeat(page);
   await expect(rowOf(page, "repeat-holiday")).toContainText("休みの日は、土日と祝日です");
-  await expect(rowOf(page, "repeat-next")).toContainText("明日 12/28（月）6:00");
+  await expect(nextLine(page)).toContainText("2027/1/4（月）6:00");
 });

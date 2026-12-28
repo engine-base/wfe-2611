@@ -1,7 +1,8 @@
-// K-2022「チケットのくり返しの MCP の道具（4 つ）」の試験（本物の Postgres・本物の口の入口・本物の /mcp の口）。
+// K-2022「チケットのくり返しの MCP の道具（5 つ）」の試験（本物の Postgres・本物の口の入口・本物の /mcp の口）。
 // テストの名前の頭の行 ID（K2022-MCP-…）は 11_tickets/K-2022.md の行の表に 1 対 1 で結ぶ。
 //   道具の定義は apps/api/src/mcp/tools/ticket-repeat.ts の export const tools（型 McpTool の並び）。道具は口を中で呼ぶだけで、判定を別に持たない：
-//     get_ticket_repeat → getTicketRepeat／list_ticket_repeats → listTicketRepeats／set_ticket_repeat → setTicketRepeat／pause_ticket_repeat → pauseTicketRepeat
+//     get_ticket_repeat → getTicketRepeat／list_ticket_repeats → listTicketRepeats／set_ticket_repeat → setTicketRepeat／pause_ticket_repeat → pauseTicketRepeat／
+//     set_ticket_skill → setTicketSkill
 //   /mcp の口は K-1516 の試験の土台 mcp.harness.ts の mcpWorld。会社・人・チケットは確認項目の口の試験の土台 setupSpecs、口の道具は ticket-repeat.harness.ts。
 //   tools/call の答え（toResult）：2xx は isError false・structuredContent＝口の体／2xx でない は isError true・structuredContent { status, code }。
 //   入力の形の誤り（inputSchema の確かめ）は口を呼ばずに「入力を直してください：…」。
@@ -31,6 +32,7 @@ const TABLE: Record<string, { op: string; readOnly: boolean; group: string; requ
     group: "update",
     required: ["paused", "ticket_id", "version"],
   },
+  set_ticket_skill: { op: "setTicketSkill", readOnly: false, group: "update", required: ["skill_id", "ticket_id"] },
 };
 const NAMES = Object.keys(TABLE).sort();
 
@@ -88,7 +90,7 @@ beforeAll(async () => {
 }, 60_000);
 
 describe("K-2022 チケットのくり返しの MCP の道具", () => {
-  it("K2022-MCP-001 道具の表：tools は 4 つ・名前ごとに口・読むだけ・戻せない（どれも false）・まとまり・カード無し・必須の欄が表のとおり。tools/list に 4 つとも出る", async () => {
+  it("K2022-MCP-001 道具の表：tools は 5 つ・名前ごとに口・読むだけ・戻せない（どれも false）・まとまり・カード無し・必須の欄が表のとおり。tools/list に 5 つとも出る", async () => {
     const mod = (await import(TOOL_FILE)) as { tools: Record<string, unknown>[] };
     expect(mod.tools.map((t) => t["name"] as string).sort()).toEqual(NAMES);
     for (const t of mod.tools) {
@@ -157,5 +159,25 @@ describe("K-2022 チケットのくり返しの MCP の道具", () => {
 
     expect(await k.rule(t.id)).toMatchObject({ run_time: "06:00", version: 1 });
     expect(await k.audits(w, "set", t.id)).toBe(1);
+  });
+
+  it("K2022-MCP-005 使うスキルの道具：set_ticket_skill で配られたスキルを選ぶと skill は { id, name }・表は 1 行、skill_id null で外すと null・0 行。配られていないスキルは isError で status 409・code E-RPT-005", async () => {
+    const t = await h.ticket(w, { title: "道具でスキルを選ぶチケット" });
+    const sid = await k.skillSeed(w, { name: "発注ナビを読む" });
+    const picked = await callTool(w.writer, "set_ticket_skill", { ticket_id: t.id, skill_id: sid });
+    expect(picked.failed, picked.text).toBe(false);
+    expect((picked.sc["data"] as { skill: unknown }).skill).toEqual({ id: sid, name: "発注ナビを読む" });
+    expect(await k.skillRows(t.id)).toEqual([{ distribution_id: sid }]);
+
+    const cleared = await callTool(w.writer, "set_ticket_skill", { ticket_id: t.id, skill_id: null });
+    expect(cleared.failed, cleared.text).toBe(false);
+    expect((cleared.sc["data"] as { skill: unknown }).skill).toBeNull();
+    expect(await k.skillRows(t.id)).toEqual([]);
+
+    const notDealt = await k.skillSeed(w, { name: "配られていない", deal: false });
+    const refused = await callTool(w.writer, "set_ticket_skill", { ticket_id: t.id, skill_id: notDealt });
+    expect(refused.failed).toBe(true);
+    expect(refused.sc).toMatchObject({ status: 409, code: "E-RPT-005" });
+    expect(await k.skillRows(t.id)).toEqual([]);
   });
 });

@@ -1,11 +1,13 @@
 // K-2022「チケットのくり返し」の口と DB の試験が分け合う道具（本物の Postgres）。土台は確認項目の口の試験の setupSpecs（K-434）。
 //   口の形（契約は 05_flow/screen_api.d/K-2022.py で作る）:
-//     getTicketRepeat    GET  /api/v1/tickets/:id/repeat         → 200 { data: TicketRepeat }（鍵はちょうど 24）
+//     getTicketRepeat    GET  /api/v1/tickets/:id/repeat         → 200 { data: TicketRepeat }（鍵はちょうど 25）
 //     setTicketRepeat    PUT  /api/v1/tickets/:id/repeat         ← TicketRepeatInput（strict）→ 200 { data: TicketRepeat }
 //     pauseTicketRepeat  POST /api/v1/tickets/:id/repeat/pause   ← { paused, version } → 200 { data: TicketRepeat }
 //     listTicketRepeats  GET  /api/v1/ticket-repeats             → 200 { data: TicketRepeatRow[]（鍵はちょうど 12）, meta: { count, limit } }
-//   DB：表 app.ticket_repeat_rules（チケット 1 つに 1 行）・app.ticket_repeat_runs（回ごとに 1 行・(ticket_id, slot_at) は 1 つだけ）。
-//     関数 app.ticket_repeat_next(jsonb, timestamptz)・app.ticket_repeat_fire()。時刻は日本時間で決め、timestamptz で持つ。
+//     setTicketSkill     PUT  /api/v1/tickets/:id/skill          ← { skill_id: uuid | null } → 200 { data: TicketRepeat }
+//   DB：表 app.ticket_repeat_rules（チケット 1 つに 1 行）・app.ticket_repeat_runs（回ごとに 1 行・(ticket_id, slot_at) は 1 つだけ）・
+//     app.ticket_skills（チケット 1 つに 1 行）・app.rest_days（土日のほかの休みの日）。
+//     関数 app.ticket_repeat_next(jsonb, timestamptz, date[])・app.ticket_repeat_fire()。時刻は日本時間で決め、timestamptz で持つ。
 //   回を作る試験は、決まりを「毎日 00:00」にして next_run_at を日本時間の今日の 0 時（か N 日前の 0 時）へ直に書き換える（時計を待たない）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { withTenant, type TenantContext } from "@kaname/db/context";
@@ -13,9 +15,15 @@ import type { Json, Person, SpecHarness, World } from "./test-spec.harness.js";
 
 /** この葉の口の振る舞いのファイル（apps/api/src/hooks/ticket-repeat.ts） */
 export const REPEAT_HOOKS = ["ticket-repeat"] as const;
-export const REPEAT_OPS = ["getTicketRepeat", "setTicketRepeat", "pauseTicketRepeat", "listTicketRepeats"] as const;
+export const REPEAT_OPS = [
+  "getTicketRepeat",
+  "setTicketRepeat",
+  "pauseTicketRepeat",
+  "listTicketRepeats",
+  "setTicketSkill",
+] as const;
 
-/** 口の答え TicketRepeat の鍵（ちょうど 24・名前の順） */
+/** 口の答え TicketRepeat の鍵（ちょうど 25・名前の順） */
 export const REPEAT_KEYS = [
   "can_edit",
   "from_on",
@@ -34,6 +42,7 @@ export const REPEAT_KEYS = [
   "rest_days",
   "runner_name",
   "runs",
+  "skill",
   "ticket_id",
   "time",
   "title",
@@ -57,8 +66,10 @@ export const ROW_KEYS = [
   "unit",
   "weekdays",
 ];
-/** 動いた回 TicketRepeatRun の鍵（ちょうど 6・名前の順） */
-export const RUN_KEYS = ["created_at", "id", "reason", "run_ticket", "slot_at", "state"];
+/** 動いた回 TicketRepeatRun の鍵（ちょうど 7・名前の順） */
+export const RUN_KEYS = ["created_at", "id", "reason", "result", "run_ticket", "slot_at", "state"];
+/** 動いた回のチケットの origin の鍵（ちょうど 6・名前の順） */
+export const ORIGIN_KEYS = ["number", "report", "result", "slot_at", "ticket_id", "title"];
 
 export interface RunApi {
   id: string;
@@ -66,6 +77,7 @@ export interface RunApi {
   state: "started" | "not_started";
   reason: string | null;
   run_ticket: { id: string; number: string; stage_key: string; stage_name: string } | null;
+  result: string | null;
   created_at: string;
 }
 export interface RepeatApi {
@@ -88,11 +100,19 @@ export interface RepeatApi {
   runner_name: string | null;
   version: number;
   can_edit: boolean;
-  origin: { ticket_id: string; number: string; title: string; slot_at: string } | null;
+  origin: {
+    ticket_id: string;
+    number: string;
+    title: string;
+    slot_at: string;
+    result: string | null;
+    report: string | null;
+  } | null;
   runs: RunApi[];
   rest_days: string[];
   now_ymd: string;
   now_time: string;
+  skill: { id: string; name: string } | null;
 }
 /** 表 app.ticket_repeat_rules の 1 行（試験が見る列） */
 export interface RuleRow {
@@ -105,6 +125,7 @@ export interface RuleRow {
   until_on: string | null;
   runner_member_id: string;
   next_run_at: Date | null;
+  last_tried_at: Date | null;
   version: number;
 }
 /** 表 app.ticket_repeat_runs の 1 行 */
@@ -141,6 +162,8 @@ export const dailyBody = (version: number, o: Record<string, unknown> = {}): Rec
 
 const ctxOf = (p: Person): TenantContext => ({ tenantId: p.tenantId, userId: p.id, role: "member" });
 
+let seq = 0;
+
 export function repeatKit(h: SpecHarness) {
   const admin = <R extends object>(sql: string, args: unknown[] = []) => h.f.admin.query<R>(sql, args);
   const dataOf = async (r: Response): Promise<RepeatApi> => (await h.json(r)).data as RepeatApi;
@@ -150,6 +173,7 @@ export function repeatKit(h: SpecHarness) {
     pause: (who: Person | null, id: string, body: unknown) =>
       h.call(who, "POST", `/tickets/${id}/repeat/pause`, { body }),
     list: (who: Person | null) => h.call(who, "GET", "/ticket-repeats"),
+    skill: (who: Person | null, id: string, body: unknown) => h.call(who, "PUT", `/tickets/${id}/skill`, { body }),
     dataOf,
     /** 通るはずの決める口：200 を確かめて答えを返す */
     set: async (who: Person, id: string, body: unknown): Promise<RepeatApi> => {
@@ -162,7 +186,7 @@ export function repeatKit(h: SpecHarness) {
       (
         await admin<RuleRow>(
           `select ticket_id, enabled, paused, unit, weekdays, to_char(run_time, 'HH24:MI') as run_time,
-                  to_char(until_on, 'YYYY-MM-DD') as until_on, runner_member_id, next_run_at, version
+                  to_char(until_on, 'YYYY-MM-DD') as until_on, runner_member_id, next_run_at, last_tried_at, version
              from app.ticket_repeat_rules where ticket_id = $1`,
           [ticketId],
         )
@@ -233,6 +257,37 @@ export function repeatKit(h: SpecHarness) {
     runner: async (ticketId: string, p: Person): Promise<void> => {
       await admin("update app.ticket_repeat_rules set runner_member_id = $2 where ticket_id = $1", [ticketId, p.id]);
     },
+    /** 運営が配るスキルを 1 つ作る（配るもの distributions の kind_id skill と、その版）。deal が偽なら会社には配らない。返すのは id */
+    skillSeed: async (
+      w: World,
+      o: { name?: string; does?: string; deal?: boolean; enabled?: boolean; kind?: string } = {},
+    ): Promise<string> => {
+      seq += 1;
+      const made = await admin<{ id: string }>(
+        `insert into distributions (tenant_id, kind_id, key, name, current_version, is_locked)
+         values (app.ops_tenant_id(), $1, $2, $3, 1, false) returning id`,
+        [o.kind ?? "skill", `k2022-${seq}-${Date.now()}`, o.name ?? `スキル ${seq}`],
+      );
+      const id = made.rows[0]!.id;
+      await admin(
+        "insert into distribution_versions (distribution_id, version, snapshot, released_at, change_reason) values ($1, 1, $2, now(), 'K-2022 の試験')",
+        [id, JSON.stringify({ summary: "説明", does: o.does ?? "", out: "none" })],
+      );
+      if (o.deal !== false)
+        await admin(
+          "insert into tenant_distributions (tenant_id, distribution_id, version_in_use, enabled) values ($1, $2, 1, $3)",
+          [w.tenantId, id, o.enabled ?? true],
+        );
+      return id;
+    },
+    /** チケットの使うスキルの行（app.ticket_skills） */
+    skillRows: async (ticketId: string): Promise<{ distribution_id: string }[]> =>
+      (await admin<{ distribution_id: string }>("select distribution_id from app.ticket_skills where ticket_id = $1", [ticketId]))
+        .rows,
+    /** AI への頼みの文の「項目」（app.ticket_brief_items） */
+    brief: async (ticketId: string): Promise<string> =>
+      (await admin<{ v: string }>("select app.ticket_brief_items($1) as v", [ticketId])).rows[0]!.v,
+    skillAudits: (w: World, ticketId?: string) => h.audits(w.tenantId, "ticket_skill.set", ticketId),
     audits: (w: World, action: string, ticketId?: string) => h.audits(w.tenantId, `ticket_repeat.${action}`, ticketId),
     ruleCount: (w: World) =>
       h.count("select count(*) as n from app.ticket_repeat_rules where tenant_id = $1", [w.tenantId]),

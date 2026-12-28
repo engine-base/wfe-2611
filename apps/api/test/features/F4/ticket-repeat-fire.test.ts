@@ -7,7 +7,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { setupSpecs, type Person, type World } from "./test-spec.harness.js";
 import { docOf } from "./ticket-body.harness.js";
-import { REPEAT_HOOKS, REPEAT_OPS, jstYmd, repeatKit } from "./ticket-repeat.harness.js";
+import { REPEAT_HOOKS, REPEAT_OPS, RUN_KEYS, jstYmd, repeatKit } from "./ticket-repeat.harness.js";
 
 const h = setupSpecs(REPEAT_HOOKS);
 const k = repeatKit(h);
@@ -239,7 +239,7 @@ describe("K-2022 決めた時刻に回を作る（app.ticket_repeat_fire）", ()
     expect(future((await k.rule(t.id))!.next_run_at)).toBe(true);
   });
 
-  it("K2022-JOB-009 読む口が回を作る：動かす人が getTicketRepeat を呼ぶと 200 で runs に 1 件（鍵は 6・回のチケットの番号つき）、listTicketRepeats でも別の決まりの回が出来る。動かす人でない人が読んでも回は出来ない", async () => {
+  it("K2022-JOB-009 読む口が回を作る：動かす人が getTicketRepeat を呼ぶと 200 で runs に 1 件（鍵は 7・回のチケットの番号つき）、listTicketRepeats でも別の決まりの回が出来る。動かす人でない人が読んでも回は出来ない", async () => {
     const w = await company("JOB-009");
     const t = await dueTicket(w);
     const other = await k.get(w.viewer, t.id);
@@ -253,7 +253,8 @@ describe("K-2022 決めた時刻に回を作る（app.ticket_repeat_fire）", ()
     const made = await k.runTickets(t.id);
     expect(made.length).toBe(1);
     expect(d.runs.length).toBe(1);
-    expect(Object.keys(d.runs[0]!).sort()).toEqual(["created_at", "id", "reason", "run_ticket", "slot_at", "state"]);
+    expect(Object.keys(d.runs[0]!).sort()).toEqual(RUN_KEYS);
+    expect(d.runs[0]!.result).toBeNull();
     expect(d.runs[0]).toMatchObject({
       state: "started",
       reason: null,
@@ -325,5 +326,78 @@ describe("K-2022 決めた時刻に回を作る（app.ticket_repeat_fire）", ()
     const made = await k.runTickets(t.id);
     expect(made[0]).toMatchObject({ stage: "running", no_spec_reason: NO_SPEC });
     expect((await k.runs(t.id))[0]).toMatchObject({ state: "started", reason: null });
+  });
+
+  it("K2022-JOB-018 担当者だがグループの edit を持たない人が動かす人：回のチケットは出来ず、run の行は not_started／FORBIDDEN・next_run_at は今より後", async () => {
+    const w = await company("JOB-018");
+    const holder = await h.f.person(w.tenantId, w.rootScope, { name: "担当だけの人 2022", ticketAbility: "view" });
+    await k.pc(holder);
+    const t = await dueTicket(w);
+    await h.f.admin.query("update tickets set assignee_member_id = $2 where id = $1", [t.id, holder.id]);
+    await k.runner(t.id, holder);
+    expect(await k.fire(holder)).toMatchObject({ ok: true, started: 0, not_started: 1 });
+    expect(await k.runs(t.id)).toMatchObject([
+      { state: "not_started", reason: "FORBIDDEN", run_ticket_id: null, runner_member_id: holder.id },
+    ]);
+    expect(
+      await h.count("select count(*) as n from tickets where tenant_id = $1 and title like '%の回）'", [w.tenantId]),
+    ).toBe(0);
+    expect(future((await k.rule(t.id))!.next_run_at)).toBe(true);
+  });
+
+  it("K2022-JOB-019 落ち続ける決まりが後ろを止めない：落ちる決まり 20 件と落ちない決まり 1 件。1 回目は started 0 で落ちた 20 件に last_tried_at が入り、2 回目の呼び出しで落ちない方の回が 1 つ出来る", async () => {
+    const w = await company("JOB-019");
+    // 回のチケットを入れる所だけを壊す（題名が「壊れる仕事…の回）」の行を入れると落ちる）。証跡の引き金は触らない
+    await h.f.admin.query(
+      `create or replace function public.k2022_break_run() returns trigger language plpgsql as $$
+       begin raise exception 'K2022-JOB-019 の壊れ'; end $$`,
+    );
+    await h.f.admin.query(
+      `create trigger k2022_break_run before insert on tickets for each row
+         when (new.title like '壊れる仕事%の回）') execute function public.k2022_break_run()`,
+    );
+    try {
+      const bad: string[] = [];
+      for (let i = 0; i < 20; i += 1) {
+        const t = await dueTicket(w, { title: `壊れる仕事 ${i + 1}`, specs: false, daysAgo: 1 });
+        bad.push(t.id);
+      }
+      const good = await dueTicket(w, { title: "落ちない仕事", specs: false });
+      const first = await k.fire(w.writer);
+      expect(first).toMatchObject({ ok: true, started: 0, not_started: 0 });
+      for (const id of bad) {
+        const rule = (await k.rule(id))!;
+        expect(rule.last_tried_at, id).not.toBeNull();
+        expect(future(rule.next_run_at), id).toBe(false);
+      }
+      expect((await k.rule(good.id))!.last_tried_at).toBeNull();
+      expect((await k.runs(good.id)).length).toBe(0);
+      const second = await k.fire(w.writer);
+      expect(second.started).toBe(1);
+      expect(await k.runs(good.id)).toMatchObject([{ state: "started" }]);
+      expect((await k.runTickets(good.id)).length).toBe(1);
+      for (const id of bad) expect((await k.runs(id)).length, id).toBe(0);
+    } finally {
+      await h.f.admin.query("drop trigger if exists k2022_break_run on tickets");
+      await h.f.admin.query("drop function if exists public.k2022_break_run()");
+    }
+  }, 120_000);
+
+  it("K2022-JOB-020 使うスキルを写す：スキルを持つ元の回のチケットには同じスキルの行が 1 つ出来て、読むと skill は元と同じ。スキルを持たない元の回には行が出来ない", async () => {
+    const w = await company("JOB-020");
+    const skill = await k.skillSeed(w, { name: "台帳に入れる", does: "新着を台帳に 1 行ずつ入れる" });
+    const withSkill = await dueTicket(w, { title: "スキルを使う仕事" });
+    const plain = await dueTicket(w, { title: "スキルを使わない仕事" });
+    const set = await k.skill(w.writer, withSkill.id, { skill_id: skill });
+    expect(set.status, await set.clone().text()).toBe(200);
+    const fired = await k.fire(w.writer);
+    expect(fired.started + fired.not_started).toBe(2);
+    const run = (await k.runTickets(withSkill.id))[0]!;
+    expect(await k.skillRows(run.id)).toEqual([{ distribution_id: skill }]);
+    expect((await k.read(w.writer, run.id)).skill).toEqual({ id: skill, name: "台帳に入れる" });
+    expect(await k.brief(run.id)).toContain("- 使うスキル: 台帳に入れる（新着を台帳に 1 行ずつ入れる）");
+    const plainRun = (await k.runTickets(plain.id))[0]!;
+    expect(await k.skillRows(plainRun.id)).toEqual([]);
+    expect((await k.read(w.writer, plainRun.id)).skill).toBeNull();
   });
 });
