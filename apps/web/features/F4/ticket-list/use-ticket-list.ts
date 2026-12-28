@@ -63,6 +63,10 @@ export interface ListItem {
   delegated_to_clone: boolean;
   due_on: string | null;
   overdue: boolean;
+  /** 期限間近：あと何日か（会社の日数の中だけ・K-1965）。印を出さない行は null・前の形の答えと下絵の見本には無い */
+  due_soon?: number | null;
+  /** 今の詰まり { by, reason, days }（K-1965）。詰まっていなければ null */
+  stuck?: { by: string; reason: string | null; days: number } | null;
   updated_at: string;
   /** 親のチケット（無ければ null。下絵の見本は持たないことがある） */
   parent_ticket_id?: string | null;

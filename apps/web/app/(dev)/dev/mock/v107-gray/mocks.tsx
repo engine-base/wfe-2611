@@ -31,4 +31,5 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-log-ops", screen: "audit", label: "記録：札「運営がしたこと」で絞った形（「佐藤（Kaname の運営） が ワークスペースの中を見た」・理由・人の丸は付けない）", ticket: "K-1964" },
   { id: "v107-list-side", screen: "tickets", label: "一覧の右の列：「いつでもできること」の 3 つと「すべて」「分身の部屋へ」が、今ある画面へのリンク", ticket: "K-1968" },
   { id: "v107-signals", screen: "company-settings", label: "設定：区画「期限と詰まりの印」（期限間近 2 日・保留が続いて詰まり 7 日・返事が無くて詰まり 3 日を選び直せる）", ticket: "K-1957" },
+  { id: "v107-stuck", screen: "tickets", label: "「詰まっています」の印（手で上げた理由・保留が 7 日・渡しの返事が 3 日無い）と、上げるボタン → 理由の小窓", ticket: "K-1965" },
 ];

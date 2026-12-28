@@ -33,6 +33,7 @@ import "@/features/F5/delegate/delegate.css";
 import * as F6 from "@/features/F6/detail-slots";
 import * as F8 from "@/features/F8/handover/detail-slots";
 import * as F7 from "@/features/F7/detail-slots";
+import { StuckSlot } from "@/features/F7/due/stuck-slot";
 import { SpecsItem } from "@/features/F4/specs/specs-item";
 import { useOpenAddSignal } from "@/features/F4/specs/use-open-add-signal";
 import { RunLatest } from "@/features/F5/delegate/run-log";
@@ -503,6 +504,7 @@ function DetailBandSet({
         yieldTo={bandYieldTo("hold", bands.shown)}
         onWant={live ? bands.want("hold") : noWant}
       />
+      <StuckSlot ticket={st} />
     </>
   );
 }

@@ -142,6 +142,13 @@ export const STAGE5_RULES: readonly ChangeRule[] = [
     match: (c) => c.field === "delegated_to_clone" && boolOf(c.to) !== null,
     text: (c) => (boolOf(c.to) ? "AI に任せる印を付けました" : "AI に任せる印を外しました"),
   },
+  // K-1965：手で上げた詰まり
+  {
+    id: "stuck",
+    match: (c) => c.field === "stuck_reason",
+    text: (c) =>
+      isEmpty(c.to) ? "「詰まっています」を外しました" : `「詰まっています」と上げました（理由：${show(c.to)}）`,
+  },
   {
     id: "no-spec-reason",
     match: (c) => c.field === "no_spec_reason",

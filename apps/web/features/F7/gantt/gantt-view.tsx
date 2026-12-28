@@ -28,6 +28,7 @@ import type { PeekTarget } from "@/features/F4/ticket-peek/use-peek";
 import { usePhone } from "@/lib/use-phone";
 import { call } from "@/lib/api/call";
 import { jstToday } from "../due/due-dates";
+import { stuckOf, stuckText } from "../due/stuck";
 import { ViewEmpty } from "../overview/view-empty";
 import { useStageLegend } from "../saved/use-list-names";
 import { useDebounced } from "../search/use-search";
@@ -134,6 +135,8 @@ interface HoldInfo {
   reason: string;
   resume: string;
   at: string | null;
+  /** 詰まりの訳の 1 行（詰まっていなければ無い・K-1965） */
+  stuck?: string;
 }
 
 export interface GanttViewProps {
@@ -241,9 +244,15 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
       call("getTicket", { params: { id }, screenId: "tickets" })
         .then((res) => {
           const h = res.ok && res.data.hold && typeof res.data.hold === "object" ? (res.data.hold as Row) : null;
+          const stuck = res.ok ? stuckOf((res.data as Row)["stuck"]) : null;
           keep(
             h
-              ? { reason: str(h["reason"]), resume: str(h["resume"]), at: str(h["at"]) || null }
+              ? {
+                  reason: str(h["reason"]),
+                  resume: str(h["resume"]),
+                  at: str(h["at"]) || null,
+                  ...(stuck ? { stuck: stuckText(stuck) } : {}),
+                }
               : { reason: HOLD_FAILED, resume: "", at: null },
           );
         })
@@ -371,6 +380,7 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
                   stage={{ name: nameOf(holdRow["stage"]), color: colorIn(holdRow["stage"]) }}
                   reason={hold.reason}
                   resume={hold.resume}
+                  stuck={hold.stuck}
                   since={hold.at ? `保留から ${daysBetween(jstToday(new Date(hold.at)), today)} 日` : ""}
                 />
               ),

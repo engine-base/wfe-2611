@@ -29,6 +29,7 @@ export const EXPLICIT: Readonly<Record<string, string>> = {
   actual_minutes: "actual_minutes",
   hold_reason: "hold_reason",
   resume_condition: "resume_condition",
+  stuck_reason: "stuck_reason", // K-1965
 };
 /** 履歴にしない列と訳。after: true は「作った後に変える道が無い」（③ で確かめる） */
 export const NOT_HISTORY: Readonly<Record<string, { why: string; after?: true }>> = {
@@ -46,6 +47,8 @@ export const NOT_HISTORY: Readonly<Record<string, { why: string; after?: true }>
   derived_from_ticket_id: { why: "使わない列（派生元はリンク・D-150.27）", after: true },
   client_id: { why: "取引先（作るときだけ）", after: true },
   client_share: { why: "先方に見せる物（作るときだけ・見せるのはゲストへの共有の行）", after: true },
+  stuck_at: { why: "手で詰まりを上げた時刻（stuck_reason の行の写し・K-1965）" },
+  stuck_by: { why: "手で詰まりを上げた人（stuck_reason の行の誰が・K-1965）" },
   work_type_id: { why: "仕事の型（作るときだけ）", after: true },
   work_type_version: { why: "仕事の型の版（型の引退で数を合わせる裏の写し）" },
 };

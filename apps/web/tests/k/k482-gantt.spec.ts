@@ -136,6 +136,7 @@ async function setup(page: Page, o: { rows?: Row[]; none?: Row[] } = {}) {
             stage: { name: "保留", key: "hold" },
             assignee: { display_name: "高本" },
             hold: HOLD,
+            stuck: { by: "hold", reason: null, days: 12 }, // K-1965
           },
         }),
       });
@@ -517,7 +518,7 @@ test("K482-UI-014 日を入れる：「EG-131 に日を入れる」を押すと�
   await expect(bar(page, "EG-131")).toBeVisible();
 });
 
-test("K482-UI-015 保留の出し方：保留（EG-118）の棒に指を置く（焦点でも）と、棒の下に「保留」の札・番号と題名・「保留から 12 日」・理由「先方の確認待ち」・再開の条件「山田様から回答が届いたら」。詳細の口（getTicket）はその 1 回だけで、同じ棒をもう一度指しても読み直さない。詰まりの印は押せない形", async ({
+test("K482-UI-015 保留の出し方：保留（EG-118）の棒に指を置く（焦点でも）と、棒の下に「保留」の札・番号と題名・「保留から 12 日」・理由「先方の確認待ち」・再開の条件「山田様から回答が届いたら」。詳細の口（getTicket）はその 1 回だけで、同じ棒をもう一度指しても読み直さない。「詰まり」の印（title が訳「保留が 12 日続いています」・K-1965）", async ({
   page,
 }) => {
   const { c } = await setup(page);
@@ -529,7 +530,10 @@ test("K482-UI-015 保留の出し方：保留（EG-118）の棒に指を置く�
   await expect(note).toContainText("保留から 12 日");
   await expect(note).toContainText("先方の確認待ち");
   await expect(note).toContainText("山田様から回答が届いたら");
-  await expectInert(page, note.locator('[aria-disabled="true"]', { hasText: "詰まり" }), "詰まり", writes);
+  const stuck = note.getByText("詰まり", { exact: true });
+  await expect(stuck).toHaveAttribute("title", "保留が 12 日続いています");
+  await expect(stuck).not.toHaveAttribute("aria-disabled", "true");
+  expect(writes.n).toBe(0);
   await bar(page, "EG-126").hover();
   await bar(page, "EG-118").hover();
   await expect.poll(() => c.tickets).toEqual([idOf(118)]);

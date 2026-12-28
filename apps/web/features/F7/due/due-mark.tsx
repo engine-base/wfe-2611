@@ -1,7 +1,7 @@
 // 期限・詰まりの印と、手で「詰まっています」と上げるボタン（F7・段 8 片付ける・D-151.1）。値を受け取って描くだけ（口は呼ばない）。
 //   late＝期限切れの炎：一覧（list-table.tsx）と同じ線・同じ読み上げ「期限切れ」。詳細の頭・カレンダー・ガントにも同じ印を足す（案）。
 //   soon＝期限間近：期限まで 2 日以内（今日を含む・日本時間）で、終わっていない物に出す普通の印（K-1956。押す物ではないので押せない形にしない）。
-//   stuck＝詰まり：何日続いたらかは会社が決める（F9・まだ無い）。印だけ出し、グレーで押せない形（pending・title に「準備中」・D-145.9）。
+//   stuck＝詰まり（K-1965）：手で上げた・保留が続いた・渡しの返事が無い。日数は会社の設定（K-1957）で、決めるのは口（答えの stuck）。印は押す物ではない。
 //   字と色は状態の色の「待ち」（期限間近）と「止まった・失敗」（詰まり）
 import { Clock, Flame, OctagonAlert } from "lucide-react";
 import { Button } from "@/components/k";
@@ -34,17 +34,11 @@ export function DueMark(p: DueMarkProps) {
   return p.kind === "late" ? <LateMark label={p.label} /> : <SoonMark label={p.label} />;
 }
 
-/** 詰まりの印（案）：「詰まっています」と、その理由の 1 行（保留が 7 日続いています など）。押せない形 */
+/** 詰まりの印：「詰まっています」と、その理由の 1 行（保留が 7 日続いています など） */
 export function StuckMark({ reason }: { reason?: string | undefined }) {
   return (
     <span className="k-f7-due-stuck">
-      <span
-        className="k-f7-due-mark"
-        data-kind="stuck"
-        data-pending
-        aria-disabled="true"
-        title="詰まっています（準備中）"
-      >
+      <span className="k-f7-due-mark" data-kind="stuck">
         <OctagonAlert aria-hidden="true" />
         詰まっています
       </span>
@@ -53,16 +47,10 @@ export function StuckMark({ reason }: { reason?: string | undefined }) {
   );
 }
 
-/** 手で「詰まっています」と上げるボタン（案）。上へ上げる仕組みは後なので押せない形（D-151.1・D-125.97） */
-export function StuckUpButton() {
+/** 手で「詰まっています」と上げるボタン（D-151.1・D-125.97） */
+export function StuckUpButton({ onClick }: { onClick?: () => void }) {
   return (
-    <Button
-      variant="outlined"
-      size="sm"
-      aria-disabled="true"
-      tabIndex={-1}
-      title="「詰まっています」と上げる（準備中）"
-    >
+    <Button variant="outlined" size="sm" onClick={() => onClick?.()}>
       「詰まっています」と上げる
     </Button>
   );

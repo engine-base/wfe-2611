@@ -735,7 +735,7 @@ export const OVERVIEW_MOCKS: readonly MockEntry[] = [
   {
     id: "f7-hold-view",
     screen: "tickets",
-    label: "保留中の出し方（ガントの保留色・指すと理由と再開の条件・詰まりの印は押せない形）",
+    label: "保留中の出し方（ガントの保留色・指すと理由と再開の条件・詰まりの印）",
     ticket: "K-482",
     leaf: "K-482",
     widths: [1440],
@@ -750,6 +750,7 @@ export const OVERVIEW_MOCKS: readonly MockEntry[] = [
               reason="先方の確認待ち"
               resume="山田様から回答が届いたら"
               since="保留から 12 日"
+              stuck="保留が 12 日続いています"
             />
           }
         />
