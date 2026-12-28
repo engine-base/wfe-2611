@@ -1008,6 +1008,10 @@
     "type": "timestamp with time zone",
     "nullable": true
    },
+   "goal_ai_note_id": {
+    "type": "uuid",
+    "nullable": true
+   },
    "id": {
     "type": "uuid",
     "nullable": false
@@ -2538,6 +2542,10 @@
    }
   },
   "goal_allocations": {
+   "agreed_value": {
+    "type": "numeric",
+    "nullable": true
+   },
    "agreement_status_id": {
     "type": "text",
     "nullable": true
@@ -2546,7 +2554,15 @@
     "type": "numeric",
     "nullable": true
    },
+   "answered_at": {
+    "type": "timestamp with time zone",
+    "nullable": true
+   },
    "assignee_member_id": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "child_goal_id": {
     "type": "uuid",
     "nullable": true
    },
@@ -2706,6 +2722,18 @@
    }
   },
   "goals": {
+   "actual_from": {
+    "type": "text",
+    "nullable": false
+   },
+   "alloc_version": {
+    "type": "integer",
+    "nullable": false
+   },
+   "create_key": {
+    "type": "text",
+    "nullable": true
+   },
    "created_at": {
     "type": "timestamp with time zone",
     "nullable": false
@@ -2722,6 +2750,14 @@
     "type": "timestamp with time zone",
     "nullable": true
    },
+   "entry_mode": {
+    "type": "text",
+    "nullable": false
+   },
+   "hand_mode": {
+    "type": "text",
+    "nullable": true
+   },
    "id": {
     "type": "uuid",
     "nullable": false
@@ -2731,6 +2767,14 @@
     "nullable": true
    },
    "origin_id": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "owner_kind": {
+    "type": "text",
+    "nullable": false
+   },
+   "owner_member_id": {
     "type": "uuid",
     "nullable": true
    },
@@ -2746,6 +2790,10 @@
     "type": "date",
     "nullable": true
    },
+   "revised_at": {
+    "type": "timestamp with time zone",
+    "nullable": true
+   },
    "rollup_kind_id": {
     "type": "text",
     "nullable": true
@@ -2758,6 +2806,10 @@
     "type": "uuid",
     "nullable": false
    },
+   "show_to": {
+    "type": "text",
+    "nullable": true
+   },
    "target_value": {
     "type": "numeric",
     "nullable": true
@@ -2765,6 +2817,10 @@
    "tenant_id": {
     "type": "uuid",
     "nullable": false
+   },
+   "title": {
+    "type": "text",
+    "nullable": true
    },
    "unit_id": {
     "type": "uuid",
@@ -2781,6 +2837,10 @@
    "version": {
     "type": "integer",
     "nullable": false
+   },
+   "why": {
+    "type": "text",
+    "nullable": true
    }
   },
   "guest_group_members": {
@@ -2906,6 +2966,18 @@
    }
   },
   "hypotheses": {
+   "adopted_at": {
+    "type": "timestamp with time zone",
+    "nullable": true
+   },
+   "adopted_by": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "baseline_value": {
+    "type": "numeric",
+    "nullable": true
+   },
    "created_at": {
     "type": "timestamp with time zone",
     "nullable": false
@@ -2930,12 +3002,56 @@
     "type": "uuid",
     "nullable": false
    },
+   "judge_on": {
+    "type": "date",
+    "nullable": true
+   },
+   "judged_at": {
+    "type": "timestamp with time zone",
+    "nullable": true
+   },
+   "learned": {
+    "type": "text",
+    "nullable": true
+   },
+   "member_id": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "metric": {
+    "type": "text",
+    "nullable": true
+   },
+   "metric_unit": {
+    "type": "text",
+    "nullable": true
+   },
+   "need": {
+    "type": "text",
+    "nullable": true
+   },
    "scope_id": {
     "type": "uuid",
     "nullable": false
    },
+   "source": {
+    "type": "text",
+    "nullable": false
+   },
+   "source_note_id": {
+    "type": "uuid",
+    "nullable": true
+   },
    "statement": {
     "type": "text",
+    "nullable": true
+   },
+   "status": {
+    "type": "text",
+    "nullable": false
+   },
+   "target_value": {
+    "type": "numeric",
     "nullable": true
    },
    "tenant_id": {
@@ -2949,6 +3065,10 @@
    "updated_by": {
     "type": "uuid",
     "nullable": true
+   },
+   "version": {
+    "type": "integer",
+    "nullable": false
    }
   },
   "imports": {
@@ -5074,6 +5194,14 @@
    }
   },
   "measures": {
+   "budget_yen": {
+    "type": "numeric",
+    "nullable": true
+   },
+   "cost_yen": {
+    "type": "numeric",
+    "nullable": true
+   },
    "created_at": {
     "type": "timestamp with time zone",
     "nullable": false
@@ -5084,6 +5212,14 @@
    },
    "deleted_at": {
     "type": "timestamp with time zone",
+    "nullable": true
+   },
+   "draft_steps": {
+    "type": "jsonb",
+    "nullable": false
+   },
+   "ends_on": {
+    "type": "date",
     "nullable": true
    },
    "expected_effect": {
@@ -5098,9 +5234,17 @@
     "type": "uuid",
     "nullable": false
    },
+   "member_id": {
+    "type": "uuid",
+    "nullable": true
+   },
    "scope_id": {
     "type": "uuid",
     "nullable": false
+   },
+   "starts_on": {
+    "type": "date",
+    "nullable": true
    },
    "statement": {
     "type": "text",
@@ -5117,6 +5261,10 @@
    "updated_by": {
     "type": "uuid",
     "nullable": true
+   },
+   "version": {
+    "type": "integer",
+    "nullable": false
    }
   },
   "member_kinds": {
@@ -10102,6 +10250,10 @@
    }
   },
   "validations": {
+   "confidence": {
+    "type": "text",
+    "nullable": true
+   },
    "created_at": {
     "type": "timestamp with time zone",
     "nullable": false
@@ -10112,6 +10264,14 @@
    },
    "deleted_at": {
     "type": "timestamp with time zone",
+    "nullable": true
+   },
+   "effect": {
+    "type": "integer",
+    "nullable": true
+   },
+   "hypothesis_id": {
+    "type": "uuid",
     "nullable": true
    },
    "id": {
@@ -10128,6 +10288,14 @@
    },
    "measured_value": {
     "type": "numeric",
+    "nullable": true
+   },
+   "note": {
+    "type": "text",
+    "nullable": true
+   },
+   "sample_size": {
+    "type": "integer",
     "nullable": true
    },
    "tenant_id": {

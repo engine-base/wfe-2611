@@ -703,6 +703,19 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/bridge/jobs/:id/goal-result",
+   "implementation_path": "apps/api/src/routes/bridge_jobs.ts::submitGoalAiResult",
+   "screen_ids_referencing": [
+    "goals"
+   ],
+   "acts": [
+    "A22",
+    "A29",
+    "A52"
+   ]
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/bridge/jobs/:id/knowledge-result",
    "implementation_path": "apps/api/src/routes/bridge_jobs.ts::submitKnowledgeUploadResult",
    "screen_ids_referencing": [
@@ -1200,6 +1213,198 @@
    ]
   },
   {
+   "method": "DELETE",
+   "path": "/api/v1/goal-entries/:id",
+   "implementation_path": "apps/api/src/routes/goals.ts::removeGoalActual",
+   "screen_ids_referencing": [
+    "goals"
+   ],
+   "acts": [
+    "A22"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/goal-notes",
+   "implementation_path": "apps/api/src/routes/goals.ts::requestGoalNote",
+   "screen_ids_referencing": [
+    "goals"
+   ],
+   "acts": [
+    "A22",
+    "A29",
+    "A52"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/goal-rules",
+   "implementation_path": "apps/api/src/routes/goals.ts::setGoalLayerRule",
+   "screen_ids_referencing": [
+    "goal-allocation"
+   ],
+   "acts": [
+    "A23"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/goal-units",
+   "implementation_path": "apps/api/src/routes/units.ts::createGoalUnit",
+   "screen_ids_referencing": [
+    "goals"
+   ],
+   "acts": [
+    "A22",
+    "A23"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/goals",
+   "implementation_path": "apps/api/src/routes/goals.ts::listGoals",
+   "screen_ids_referencing": [
+    "goals"
+   ],
+   "acts": [
+    "A22",
+    "A54"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/goals",
+   "implementation_path": "apps/api/src/routes/goals.ts::createGoal",
+   "screen_ids_referencing": [
+    "goals"
+   ],
+   "acts": [
+    "A22"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/goals/:id",
+   "implementation_path": "apps/api/src/routes/goals.ts::updateGoal",
+   "screen_ids_referencing": [
+    "goals"
+   ],
+   "acts": [
+    "A22"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/goals/:id/allocation",
+   "implementation_path": "apps/api/src/routes/goal_allocations.ts::getGoalAllocation",
+   "screen_ids_referencing": [
+    "goal-allocation"
+   ],
+   "acts": [
+    "A23"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/goals/:id/allocation",
+   "implementation_path": "apps/api/src/routes/goal_allocations.ts::allocateGoal",
+   "screen_ids_referencing": [
+    "goal-allocation"
+   ],
+   "acts": [
+    "A23"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/goals/:id/answer",
+   "implementation_path": "apps/api/src/routes/goal_allocations.ts::answerGoalAllocation",
+   "screen_ids_referencing": [
+    "goals"
+   ],
+   "acts": [
+    "A22"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/goals/:id/cascade",
+   "implementation_path": "apps/api/src/routes/goal_allocations.ts::applyGoalCascade",
+   "screen_ids_referencing": [
+    "goal-edit"
+   ],
+   "acts": [
+    "A29"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/goals/:id/end",
+   "implementation_path": "apps/api/src/routes/goals.ts::endGoal",
+   "screen_ids_referencing": [
+    "goal-edit"
+   ],
+   "acts": [
+    "A52"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/goals/:id/entries",
+   "implementation_path": "apps/api/src/routes/goals.ts::recordGoalActual",
+   "screen_ids_referencing": [
+    "goals"
+   ],
+   "acts": [
+    "A22"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/goals/:id/links",
+   "implementation_path": "apps/api/src/routes/tickets.ts::moveGoalLinks",
+   "screen_ids_referencing": [
+    "goal-edit"
+   ],
+   "acts": [
+    "A52"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/goals/:id/revision",
+   "implementation_path": "apps/api/src/routes/goal_versions.ts::getGoalRevision",
+   "screen_ids_referencing": [
+    "goal-edit"
+   ],
+   "acts": [
+    "A29",
+    "A52"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/goals/:id/revisions",
+   "implementation_path": "apps/api/src/routes/goal_versions.ts::reviseGoal",
+   "screen_ids_referencing": [
+    "goal-edit"
+   ],
+   "acts": [
+    "A29"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/goals/:id/trend",
+   "implementation_path": "apps/api/src/routes/goals.ts::getGoalTrend",
+   "screen_ids_referencing": [
+    "goals"
+   ],
+   "acts": [
+    "A22"
+   ]
+  },
+  {
    "method": "GET",
    "path": "/api/v1/guest-groups",
    "implementation_path": "apps/api/src/routes/members.ts::listGuestGroups",
@@ -1252,6 +1457,83 @@
    ],
    "acts": [
     "A110"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/hypotheses",
+   "implementation_path": "apps/api/src/routes/hypotheses.ts::listHypotheses",
+   "screen_ids_referencing": [
+    "hypotheses"
+   ],
+   "acts": [
+    "A27"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/hypotheses",
+   "implementation_path": "apps/api/src/routes/hypotheses.ts::createHypothesis",
+   "screen_ids_referencing": [
+    "hypotheses"
+   ],
+   "acts": [
+    "A27"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/hypotheses/:id",
+   "implementation_path": "apps/api/src/routes/hypotheses.ts::updateHypothesis",
+   "screen_ids_referencing": [
+    "hypotheses"
+   ],
+   "acts": [
+    "A27"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/hypotheses/:id/measures",
+   "implementation_path": "apps/api/src/routes/measures.ts::createHypothesisMeasure",
+   "screen_ids_referencing": [
+    "hypotheses"
+   ],
+   "acts": [
+    "A27"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/hypotheses/:id/results",
+   "implementation_path": "apps/api/src/routes/hypotheses.ts::recordHypothesisResult",
+   "screen_ids_referencing": [
+    "hypotheses"
+   ],
+   "acts": [
+    "A27"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/hypotheses/:id/status",
+   "implementation_path": "apps/api/src/routes/hypotheses.ts::setHypothesisStatus",
+   "screen_ids_referencing": [
+    "hypotheses"
+   ],
+   "acts": [
+    "A27"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/hypothesis-ideas",
+   "implementation_path": "apps/api/src/routes/hypotheses.ts::requestHypothesisIdeas",
+   "screen_ids_referencing": [
+    "hypotheses"
+   ],
+   "acts": [
+    "A27"
    ]
   },
   {
@@ -2413,6 +2695,28 @@
    ]
   },
   {
+   "method": "PATCH",
+   "path": "/api/v1/measures/:id",
+   "implementation_path": "apps/api/src/routes/measures.ts::updateHypothesisMeasure",
+   "screen_ids_referencing": [
+    "hypotheses"
+   ],
+   "acts": [
+    "A27"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/measures/:id/tickets",
+   "implementation_path": "apps/api/src/routes/measures.ts::createMeasureTicket",
+   "screen_ids_referencing": [
+    "hypotheses"
+   ],
+   "acts": [
+    "A27"
+   ]
+  },
+  {
    "method": "GET",
    "path": "/api/v1/members",
    "implementation_path": "apps/api/src/routes/members.ts::listMembers",
@@ -2509,6 +2813,17 @@
    ],
    "acts": [
     "A95"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/my-progress",
+   "implementation_path": "apps/api/src/routes/goals.ts::getMyProgress",
+   "screen_ids_referencing": [
+    "my-progress"
+   ],
+   "acts": [
+    "A25"
    ]
   },
   {
@@ -3752,6 +4067,39 @@
    ],
    "acts": [
     "A47"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/review",
+   "implementation_path": "apps/api/src/routes/goals.ts::getReview",
+   "screen_ids_referencing": [
+    "review"
+   ],
+   "acts": [
+    "A26"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/review/readings",
+   "implementation_path": "apps/api/src/routes/goals.ts::requestReviewReading",
+   "screen_ids_referencing": [
+    "review"
+   ],
+   "acts": [
+    "A26"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/review/shares",
+   "implementation_path": "apps/api/src/routes/goals.ts::setReviewShares",
+   "screen_ids_referencing": [
+    "review"
+   ],
+   "acts": [
+    "A26"
    ]
   },
   {

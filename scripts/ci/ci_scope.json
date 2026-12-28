@@ -11279,6 +11279,234 @@
   },
   {
    "paths": [
+    "apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-groups.ts",
+    "apps/web/app/(dev)/dev/mock/v2/frame.tsx",
+    "apps/web/app/(dev)/dev/mock/v2/goals-side.tsx",
+    "apps/web/app/(dev)/dev/mock/v2/nav.css",
+    "apps/web/app/(dev)/dev/mock/v2/nav.ts",
+    "apps/web/app/(dev)/dev/mock/v2/side-nav.tsx",
+    "apps/web/app/(work)/goals/[id]/allocation/allocation-screen.tsx",
+    "apps/web/app/(work)/goals/[id]/allocation/page.tsx",
+    "apps/web/app/(work)/goals/[id]/edit/edit-screen.tsx",
+    "apps/web/app/(work)/goals/[id]/edit/page.tsx",
+    "apps/web/app/(work)/goals/goal-frame.tsx",
+    "apps/web/app/(work)/goals/goals-screen.tsx",
+    "apps/web/app/(work)/goals/page.tsx",
+    "apps/web/app/(work)/goals/use-goal-write.ts",
+    "apps/web/app/(work)/goals/use-goals.ts",
+    "apps/web/components/k/app-link.tsx",
+    "apps/web/components/k/nav-link.tsx",
+    "apps/web/components/k/ops-shell.tsx",
+    "apps/web/components/k/shell.tsx",
+    "apps/web/features/F4/create-ticket/shell-frames.ts",
+    "apps/web/features/F4/create-ticket/ticket-shell.tsx",
+    "apps/web/features/F4/ticket-list/today-body.tsx",
+    "apps/web/features/F4/ticket-list/use-goal-choices.ts",
+    "apps/web/features/V2/goal-allocation/alloc-view.ts",
+    "apps/web/features/V2/goal-allocation/edit.tsx",
+    "apps/web/features/V2/goal-allocation/mock.tsx",
+    "apps/web/features/V2/goal-allocation/sample.ts",
+    "apps/web/features/V2/goal-allocation/views.tsx",
+    "apps/web/features/V2/goal-edit/edit-view.ts",
+    "apps/web/features/V2/goal-edit/sample.ts",
+    "apps/web/features/V2/goal-edit/views.tsx",
+    "apps/web/features/V2/goals/answer.ts",
+    "apps/web/features/V2/goals/board-parts.ts",
+    "apps/web/features/V2/goals/board-view.ts",
+    "apps/web/features/V2/goals/chart.tsx",
+    "apps/web/features/V2/goals/dialogs.tsx",
+    "apps/web/features/V2/goals/flow.css",
+    "apps/web/features/V2/goals/flow.tsx",
+    "apps/web/features/V2/goals/goal-form.ts",
+    "apps/web/features/V2/goals/goal-shape.ts",
+    "apps/web/features/V2/goals/goals-nav.tsx",
+    "apps/web/features/V2/goals/sample.ts",
+    "apps/web/features/V2/goals/tree.css",
+    "apps/web/features/V2/goals/tree.tsx",
+    "apps/web/features/V2/goals/views.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2053-goals.test.ts",
+    "apps/web/tests/k/k2053-goals.spec.ts",
+    "apps/web/tests/k/k2053-alloc-edit.spec.ts",
+    "apps/web/tests/k/k2053-goal-pick.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/hooks/hypotheses.ts",
+    "apps/api/src/hooks/goal-reviews.ts",
+    "apps/api/src/features/V2/hypotheses/**",
+    "apps/api/src/features/V2/review/**",
+    "apps/api/src/mcp/tools/hypotheses.ts",
+    "packages/db/migrations/20261229140000_hypotheses.sql",
+    "packages/db/migrations/20261229140100_goal_reviews.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/V2/hypotheses.test.ts",
+    "apps/api/test/features/V2/hypotheses-ai.test.ts",
+    "apps/api/test/features/V2/goal-reviews.test.ts",
+    "apps/api/test/features/V2/hypotheses-ai-kinds.test.ts",
+    "apps/api/test/mcp/hypotheses.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/V2/hypotheses.test.ts",
+    "apps/api/test/features/V2/hypotheses-ai.test.ts",
+    "apps/api/test/features/V2/goal-reviews.test.ts",
+    "apps/api/test/features/V2/hypotheses-ai-kinds.test.ts",
+    "apps/api/test/mcp/hypotheses.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_hypotheses.test.ts",
+    "apps/api/test/generated/get_my_progress.test.ts",
+    "apps/api/test/generated/get_review.test.ts",
+    "apps/api/test/generated/patch_hypotheses_id.test.ts",
+    "apps/api/test/generated/patch_measures_id.test.ts",
+    "apps/api/test/generated/post_hypotheses.test.ts",
+    "apps/api/test/generated/post_hypotheses_id_measures.test.ts",
+    "apps/api/test/generated/post_hypotheses_id_results.test.ts",
+    "apps/api/test/generated/post_hypotheses_id_status.test.ts",
+    "apps/api/test/generated/post_hypothesis_ideas.test.ts",
+    "apps/api/test/generated/post_measures_id_tickets.test.ts",
+    "apps/api/test/generated/post_review_readings.test.ts",
+    "apps/api/test/generated/put_review_shares.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/hooks/ticket-bulk.ts",
+    "apps/api/src/features/F4/ticket-bulk/bulk.ts",
+    "apps/api/src/features/F4/ticket-bulk/input.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/ticket-bulk.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F4/ticket-list/groups.ts",
+    "apps/api/src/features/F7/saved-views/input.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/list-groups.test.ts",
+    "apps/api/test/mcp/k2055-tools-groups.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F4/ticket-bulk.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts",
+    "apps/api/test/features/F1/terms.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/post_tickets_bulk.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F4/ticket-list/use-list-bulk.tsx",
+    "apps/web/features/F4/ticket-list/bulk-dialog.tsx",
+    "apps/web/features/F4/ticket-list/bulk-send.ts",
+    "apps/web/features/F4/ticket-list/cond-groups.ts",
+    "apps/web/features/F7/saved/condition-builder.tsx",
+    "apps/web/features/F7/saved/use-cond-rows.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2055-list-bulk.test.ts",
+    "apps/web/tests/k/k2055-list-bulk.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F4/ticket-list/hooks.ts",
+    "apps/api/src/features/F4/ticket-list/query.ts",
+    "apps/api/src/features/F4/ticket-list/tree.ts",
+    "apps/api/src/features/F4/ticket-list/spans.ts",
+    "apps/api/src/features/F4/ticket-list/gantt-groups.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F7/k2056-spans-groups.test.ts",
+    "apps/api/test/features/F7/k2056-spans-groups-api.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F7/calendar/calendar-view.tsx",
+    "apps/web/features/F7/calendar/calendar-grid.tsx",
+    "apps/web/features/F7/calendar/calendar-pick.ts",
+    "apps/web/features/F7/calendar/calendar-read.ts",
+    "apps/web/features/F7/calendar/calendar-span.ts",
+    "apps/web/features/F7/calendar/month.ts",
+    "apps/web/features/F7/calendar/use-calendar-data.ts",
+    "apps/web/features/F7/overview/use-url-pick.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2056-calendar-pick.test.ts",
+    "apps/web/tests/k/k2056-calendar-spans.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F7/gantt/gantt-view.tsx",
+    "apps/web/features/F7/gantt/gantt-chart.tsx",
+    "apps/web/features/F7/gantt/gantt-inner.tsx",
+    "apps/web/features/F7/gantt/gantt-group.ts",
+    "apps/web/features/F7/gantt/gantt-read.ts",
+    "apps/web/features/F7/gantt/use-gantt-data.ts",
+    "apps/web/features/F7/overview/use-url-pick.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2056-calendar-pick.test.ts",
+    "apps/web/tests/k/k2056-gantt-groups.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261229170000_conversation_find.sql",
+    "packages/db/migrations/**",
+    "apps/api/src/features/F5/talk/**",
+    "05_flow/screen_api.d/K-757.py",
+    "05_flow/screen_api.d/K-2031.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/k2057-conversation-find.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261229170100_member_usage.sql",
+    "packages/db/migrations/**",
+    "apps/api/src/features/F10/admin/members/get.ts",
+    "apps/api/src/features/F3/usage/index.ts",
+    "05_flow/screen_api.d/K-810.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F10/k2057-member-usage.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F5/room/**"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2057-conversation-find.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F10/member/**",
+    "apps/web/features/F3/connect-pc/pc-cards.tsx",
+    "apps/web/features/F3/connect-pc/usage-text.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2057-member-usage.spec.ts"
+   ]
+  },
+  {
+   "paths": [
     "apps/web/features/F7/saved/save-view-dialog.tsx",
     "apps/web/features/F7/due/mine-chips-slot.tsx",
     "apps/web/features/F4/ticket-list/list-filter.tsx",
@@ -11984,6 +12212,14 @@
   "apps/web/tests/k/k2048-company-model-ws.spec.ts": "道具 k2020-kit.ts・f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2048",
   "apps/web/tests/k/k2020-company-model.spec.ts": "道具 k2020-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2048",
   "apps/web/tests/k/k2050-board.spec.ts": "道具 list-mock.ts・notion-detail-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2050",
+  "apps/web/tests/k/k2053-goals.spec.ts": "見本と道具（k2053-goals-sample.ts・k2053-kit.ts ほか tests/k の道具）を読む（実ブラウザの試験は web の組が流す）・K-2053",
+  "apps/web/tests/k/k2053-alloc-edit.spec.ts": "見本と道具（k2053-goals-sample.ts・k2053-kit.ts ほか tests/k の道具）を読む（実ブラウザの試験は web の組が流す）・K-2053",
+  "apps/web/tests/k/k2053-goal-pick.spec.ts": "見本と道具（k2053-goals-sample.ts・k2053-kit.ts ほか tests/k の道具）を読む（実ブラウザの試験は web の組が流す）・K-2053",
+  "apps/web/test/k2053-goals.test.ts": "口の答えの見本 tests/k/k2053-goals-sample.ts を読む（画面の試験と同じ見本で、値から字への変換を確かめる）・K-2053",
+  "apps/api/test/features/contract/k144.d/K-2055.ts": "k144 の置き場の葉のファイル。準備の中で F3/leaf-hooks.ts を動的 import し、hooks のファイルを最初の要求のときに読む。ファイルは読まない（K-378）",
+  "apps/web/tests/k/k2055-list-bulk.spec.ts": "道具 list-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2055",
+  "apps/web/tests/k/k2057-conversation-find.spec.ts": "道具 talk-mock.ts・clone-thread-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2057",
+  "apps/web/tests/k/k2057-member-usage.spec.ts": "道具 f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2057",
   "apps/web/tests/k/k2059-managed-limit.spec.ts": "答えの見本 ops-plans-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2059"
  },
  "web_select": {

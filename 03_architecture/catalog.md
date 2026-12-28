@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 466（作った 427・後のフェーズの行為だけ 23）・前の道すじ 16・表 207・画面の部品 30・共通の処理 13・エラー 620・部品 85・設定 58
+API 497（作った 458・後のフェーズの行為だけ 23）・前の道すじ 16・表 213・画面の部品 30・共通の処理 13・エラー 620・部品 85・設定 58
 
 ## 共通の処理
 
@@ -96,13 +96,18 @@ API 466（作った 427・後のフェーズの行為だけ 23）・前の道す
 | `embedding_workers` | internal |  |  |  |
 | `error_events` | internal |  |  |  |
 | `export_jobs` | skeleton |  |  |  |
+| `goal_ai_notes` | internal |  |  |  |
 | `goal_allocations` | skeleton |  |  |  |
+| `goal_entries` | internal |  |  |  |
+| `goal_layer_rules` | internal |  |  |  |
 | `goal_versions` | skeleton |  |  |  |
 | `goals` | skeleton |  |  |  |
 | `guest_group_members` | skeleton |  |  |  |
 | `guest_groups` | skeleton |  |  |  |
 | `handover_rules` | skeleton |  | F8 |  |
-| `inquiries` | skeleton | F12 |  |  |
+| `hypotheses` | internal |  |  |  |
+| `hypothesis_idea_goals` | internal |  |  |  |
+| `inquiries` | skeleton | F1,F12 |  | ○ |
 | `invitations` | skeleton | F1,F10,F2 |  | ○ |
 | `invoices` | skeleton | F12 |  |  |
 | `kaname_auth` | internal |  |  |  |
@@ -135,6 +140,8 @@ API 466（作った 427・後のフェーズの行為だけ 23）・前の道す
 | `login_attempts` | internal |  |  |  |
 | `mail_outbox` | internal |  |  |  |
 | `mcp_group_uses` | internal |  |  |  |
+| `measure_tickets` | internal |  |  |  |
+| `measures` | internal |  |  |  |
 | `member_email_changes` | internal |  |  |  |
 | `member_kinds` | internal |  |  |  |
 | `member_skill_runs` | skeleton | F5 |  |  |
@@ -158,7 +165,7 @@ API 466（作った 427・後のフェーズの行為だけ 23）・前の道す
 | `ops_plan_proposals` | skeleton | F12 |  |  |
 | `ops_setup_links` | internal |  |  |  |
 | `ops_skill_tags` | internal |  |  |  |
-| `payment_methods` | internal |  |  |  |
+| `payment_methods` | internal | F12 |  |  |
 | `payment_settings` | internal |  |  |  |
 | `payments` | skeleton | F12 |  |  |
 | `pc_settings` | internal |  |  |  |
@@ -168,6 +175,8 @@ API 466（作った 427・後のフェーズの行為だけ 23）・前の道す
 | `push_devices` | skeleton |  |  |  |
 | `reference_logs` | skeleton |  | F4 |  |
 | `rest_days` | internal |  |  |  |
+| `review_settings` | internal |  |  |  |
+| `rollup_kinds` | internal |  |  |  |
 | `saved_views` | skeleton | F7 |  |  |
 | `schema_migrations` | internal |  |  |  |
 | `scope_favorites` | internal |  |  |  |
@@ -215,8 +224,9 @@ API 466（作った 427・後のフェーズの行為だけ 23）・前の道す
 | `two_factor_helps` | internal |  |  |  |
 | `units` | skeleton |  |  |  |
 | `usage_meters` | skeleton |  |  |  |
+| `validations` | internal |  |  |  |
 
-凍結の表（53）：`acceptances`・`account_event_items`・`agent_usage_snapshots`・`ai_employees`・`bridge_job_states`・`bridge_pairings`・`checks`・`class_axes`・`class_values`・`client_contacts`・`client_groups`・`clients`・`credential_kinds`・`duties`・`duty_versions`・`erasure_certificates`・`goal_contributions`・`goal_kinds`・`hypotheses`・`imports`・`integrations`・`kind_sections`・`knowledge_links`・`learned_procedures`・`learning_candidates`・`llm_capabilities`・`measures`・`memory_digests`・`memory_kinds`・`notification_preferences`・`permission_rules`・`plan_change_requests`・`policies`・`procedure_steps`・`retention_holds`・`review_requests`・`revoke_reasons`・`role_bundle_defaults`・`rollup_kinds`・`service_registry`・`service_registry_versions`・`service_requests`・`session_kinds`・`setup_steps`・`skill_attachments`・`skill_test_runs`・`skill_versions`・`skills`・`task_handovers`・`tasks`・`ticket_class_values`・`triggers`・`validations`
+凍結の表（49）：`acceptances`・`account_event_items`・`agent_usage_snapshots`・`ai_employees`・`bridge_job_states`・`bridge_pairings`・`checks`・`class_axes`・`class_values`・`client_contacts`・`client_groups`・`clients`・`credential_kinds`・`duties`・`duty_versions`・`erasure_certificates`・`goal_contributions`・`goal_kinds`・`imports`・`integrations`・`kind_sections`・`knowledge_links`・`learned_procedures`・`learning_candidates`・`llm_capabilities`・`memory_digests`・`memory_kinds`・`notification_preferences`・`permission_rules`・`plan_change_requests`・`policies`・`procedure_steps`・`retention_holds`・`review_requests`・`revoke_reasons`・`role_bundle_defaults`・`service_registry`・`service_registry_versions`・`service_requests`・`session_kinds`・`setup_steps`・`skill_attachments`・`skill_test_runs`・`skill_versions`・`skills`・`task_handovers`・`tasks`・`ticket_class_values`・`triggers`
 
 ## API の口
 
@@ -550,8 +560,33 @@ API 466（作った 427・後のフェーズの行為だけ 23）・前の道す
 | `listTicketTimeline` | GET /api/v1/tickets/:id/timeline | 取得（ticket_messages）— やり取りを新しい方から読む（前を見る・すべて／話だけ／自分あて・新しい数・候補の人） | F6 | 作った | K-383 |
 | `markTicketTimelineSeen` | POST /api/v1/tickets/:id/timeline/seen | 作成・実行（tickets）— チケットのスレッドで話す（@ で知らせる） | F6 | 作った | K-384 |
 | `takeoverActionRun` | POST /api/v1/action_runs/:id/takeover | 作成・実行（action_runs）— 止まった理由を見て一手を打つ（PC が閉じている・壊れた | F7 | 作った | K-67,K-485 |
+| `submitGoalAiResult` | POST /api/v1/bridge/jobs/:id/goal-result | 作成・実行（bridge）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳／目標を改訂する（値・期間・単位）── 下の目標と結んだチ | F7 | 作った | K-2053 |
 | `submitLedgerAiResult` | POST /api/v1/bridge/jobs/:id/ledger-result | 作成・実行（bridge）— 台帳の 1 件を一覧で見る・足す・リストを取り込む | F7 | 作った | K-2019 |
 | `reportTaskNote` | POST /api/v1/bridge/jobs/:id/task-note | 作成・実行（bridge）— チケットの「今日やること」をひらいて、自分のAI の申し／「昨日の会話をまとめる」を押して、まとめの行を直す・消す | F7 | 作った | K-2017 |
+| `removeGoalActual` | DELETE /api/v1/goal-entries/:id | 削除（goal-entries）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳 | F7 | 作った | K-2053 |
+| `requestGoalNote` | POST /api/v1/goal-notes | 作成・実行（goal-notes）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳／目標を改訂する（値・期間・単位）── 下の目標と結んだチ | F7 | 作った | K-2053 |
+| `setGoalLayerRule` | PUT /api/v1/goal-rules | 置き換え（goal-rules）— 目標を誰にどれだけ降ろすかを決める・層ごとに見せる相手と | F7 | 作った | K-2053 |
+| `createGoalUnit` | POST /api/v1/goal-units | 作成・実行（goal-units）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳／目標を誰にどれだけ降ろすかを決める・層ごとに見せる相手と | F7 | 作った | K-2053 |
+| `listGoals` | GET /api/v1/goals | 取得（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳／目標にかけたものと出たものを並べて見る | F7 | 作った | K-2053 |
+| `createGoal` | POST /api/v1/goals | 作成・実行（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳 | F7 | 作った | K-2053 |
+| `updateGoal` | PATCH /api/v1/goals/:id | 更新（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳 | F7 | 作った | K-2053 |
+| `getGoalAllocation` | GET /api/v1/goals/:id/allocation | 取得（goals）— 目標を誰にどれだけ降ろすかを決める・層ごとに見せる相手と | F7 | 作った | K-2053 |
+| `allocateGoal` | PUT /api/v1/goals/:id/allocation | 置き換え（goals）— 目標を誰にどれだけ降ろすかを決める・層ごとに見せる相手と | F7 | 作った | K-2053 |
+| `answerGoalAllocation` | POST /api/v1/goals/:id/answer | 作成・実行（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳 | F7 | 作った | K-2053 |
+| `applyGoalCascade` | POST /api/v1/goals/:id/cascade | 作成・実行（goals）— 目標を改訂する（値・期間・単位）── 下の目標と結んだチ | F7 | 作った | K-2053 |
+| `endGoal` | POST /api/v1/goals/:id/end | 作成・実行（goals）— 目標を終える ── 結んだチケットの行き先（付け替える・ | F7 | 作った | K-2053 |
+| `recordGoalActual` | POST /api/v1/goals/:id/entries | 作成・実行（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳 | F7 | 作った | K-2053 |
+| `moveGoalLinks` | POST /api/v1/goals/:id/links | 作成・実行（goals）— 目標を終える ── 結んだチケットの行き先（付け替える・ | F7 | 作った | K-2053 |
+| `getGoalRevision` | GET /api/v1/goals/:id/revision | 取得（goals）— 目標を改訂する（値・期間・単位）── 下の目標と結んだチ／目標を終える ── 結んだチケットの行き先（付け替える・ | F7 | 作った | K-2053 |
+| `reviseGoal` | POST /api/v1/goals/:id/revisions | 作成・実行（goals）— 目標を改訂する（値・期間・単位）── 下の目標と結んだチ | F7 | 作った | K-2053 |
+| `getGoalTrend` | GET /api/v1/goals/:id/trend | 取得（goals）— 目標の進みを見る・目標を作る・実績を入れる・目標に題と訳 | F7 | 作った | K-2053 |
+| `listHypotheses` | GET /api/v1/hypotheses | 取得（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す | F7 | 作った | K-2054 |
+| `createHypothesis` | POST /api/v1/hypotheses | 作成・実行（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す | F7 | 作った | K-2054 |
+| `updateHypothesis` | PATCH /api/v1/hypotheses/:id | 更新（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す | F7 | 作った | K-2054 |
+| `createHypothesisMeasure` | POST /api/v1/hypotheses/:id/measures | 作成・実行（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す | F7 | 作った | K-2054 |
+| `recordHypothesisResult` | POST /api/v1/hypotheses/:id/results | 作成・実行（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す | F7 | 作った | K-2054 |
+| `setHypothesisStatus` | POST /api/v1/hypotheses/:id/status | 作成・実行（hypotheses）— 仮説を採る・落とす・施策にして、効いたかを残す | F7 | 作った | K-2054 |
+| `requestHypothesisIdeas` | POST /api/v1/hypothesis-ideas | 作成・実行（hypothesis-ideas）— 仮説を採る・落とす・施策にして、効いたかを残す | F7 | 作った | K-2054 |
 | `updateTalkDigestItem` | PATCH /api/v1/me/talk-digest-items/:id | 更新（me）— 「昨日の会話をまとめる」を押して、まとめの行を直す・消す | F7 | 作った | K-2017 |
 | `getMyTaskDay` | GET /api/v1/me/task-day | 取得（me）— 朝、今日やる分を選んで確定する（見込みの合計と使える時間 | F7 | 作った | K-2017 |
 | `commitMyTaskDay` | PUT /api/v1/me/task-day | 置き換え（me）— 朝、今日やる分を選んで確定する（見込みの合計と使える時間 | F7 | 作った | K-2017 |
@@ -559,6 +594,9 @@ API 466（作った 427・後のフェーズの行為だけ 23）・前の道す
 | `getMyTaskNotes` | GET /api/v1/me/task-day/notes | 取得（me）— チケットの「今日やること」をひらいて、自分のAI の申し | F7 | 作った | K-2017 |
 | `requestMyTaskNote` | POST /api/v1/me/task-day/notes | 作成・実行（me）— チケットの「今日やること」をひらいて、自分のAI の申し／「昨日の会話をまとめる」を押して、まとめの行を直す・消す | F7 | 作った | K-2017 |
 | `listMyTaskQueue` | GET /api/v1/me/task-queue | 取得（me）— チケットに次の一手と目標の選びを付ける・詰まっている／引 | F7 | 作った | K-2017 |
+| `updateHypothesisMeasure` | PATCH /api/v1/measures/:id | 更新（measures）— 仮説を採る・落とす・施策にして、効いたかを残す | F7 | 作った | K-2054 |
+| `createMeasureTicket` | POST /api/v1/measures/:id/tickets | 作成・実行（measures）— 仮説を採る・落とす・施策にして、効いたかを残す | F7 | 作った | K-2054 |
+| `getMyProgress` | GET /api/v1/my-progress | 取得（my-progress）— 自分の目標の進みを見る | F7 | 作った | K-2054 |
 | `listNotifications` | GET /api/v1/notifications | 取得（notifications）— 自分宛ての知らせを新しい順に見る（未読だけ・人で絞る・20 件ずつ・読んだものは 30 日分） | F7 | 作った | K-461 |
 | `readNotification` | PATCH /api/v1/notifications/:id | 更新（notifications）— 知らせを見てチケットへ行く | F7 | 作った | K-462 |
 | `readAllNotifications` | POST /api/v1/notifications/read-all | 作成・実行（notifications）— 知らせを見てチケットへ行く | F7 | 作った | K-462 |
@@ -577,6 +615,9 @@ API 466（作った 427・後のフェーズの行為だけ 23）・前の道す
 | `linkLedgerRecordTicket` | POST /api/v1/records/:id/tickets | 作成・実行（records）— 台帳の 1 件を開いて中を見る・直す・チケットを付ける・ | F7 | 作った | K-2019 |
 | `unlinkLedgerRecordTicket` | DELETE /api/v1/records/:id/tickets/:ticket_id | 削除（records）— 台帳の 1 件を開いて中を見る・直す・チケットを付ける・ | F7 | 作った | K-2019 |
 | `importLedgerRecords` | POST /api/v1/records/import | 作成・実行（records）— 台帳の 1 件を一覧で見る・足す・リストを取り込む | F7 | 作った | K-2019 |
+| `getReview` | GET /api/v1/review | 取得（review）— ふりかえりを読む・見せる相手を決める | F7 | 作った | K-2054 |
+| `requestReviewReading` | POST /api/v1/review/readings | 作成・実行（review）— ふりかえりを読む・見せる相手を決める | F7 | 作った | K-2054 |
+| `setReviewShares` | PUT /api/v1/review/shares | 置き換え（review）— ふりかえりを読む・見せる相手を決める | F7 | 作った | K-2054 |
 | `listSavedViews` | GET /api/v1/saved_views | 取得（saved_views）— 保存した検索条件を名前の順に開く（自分の物と、見えるグループの全員向けの物） | F7 | 作った | K-67,K-475 |
 | `createSavedView` | POST /api/v1/saved_views | 作成・実行（saved_views）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-67,K-475 |
 | `updateSavedView` | PATCH /api/v1/saved_views/:id | 更新（saved_views）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-476 |
@@ -672,7 +713,7 @@ API 466（作った 427・後のフェーズの行為だけ 23）・前の道す
 | `getBridgeQuestionAnswer` | GET /api/v1/bridge/jobs/:id/questions/:qid | 取得（bridge）— 自分のAIの許可に答える・許可のモードを選ぶ | （後のフェーズ） | 契約だけ（501） | K-73 |
 | `reportUsage` | POST /api/v1/bridge/usage | 作成・実行（bridge）— 自分のAIの使用量（サブスクの 5 時間の枠・週の枠とい | （後のフェーズ） | 契約だけ（501） | K-73 |
 | `updateMyClone` | PATCH /api/v1/clones/me | 更新（clones）— 自分のAIの許可に答える・許可のモードを選ぶ | （後のフェーズ） | 契約だけ（501） | K-73 |
-| `listConversations` | GET /api/v1/conversations | 取得（conversations）— 自分の AI との会話の一覧（新しい順・続きの鍵つき・探す・星は作らない） | （後のフェーズ） | 作った | K-61,K-757 |
+| `listConversations` | GET /api/v1/conversations | 取得（conversations）— 自分の AI との会話の一覧（新しい順・続きの鍵つき・言葉と星で絞れる） | （後のフェーズ） | 作った | K-61,K-757 |
 | `getConversation` | GET /api/v1/conversations/:id | 取得（conversations）— 自分のAIとの会話を分けて始める・一覧から選んで続きを話 | （後のフェーズ） | 作った | K-61,K-757 |
 | `updateConversation` | PATCH /api/v1/conversations/:id | 更新（conversations）— 自分のAIとの会話を分けて始める・一覧から選んで続きを話 | （後のフェーズ） | 作った | K-73 |
 | `deleteConversation` | DELETE /api/v1/conversations/:id | 削除（conversations）— 自分のAIとの会話を分けて始める・一覧から選んで続きを話 | （後のフェーズ） | 作った | K-73 |
