@@ -42,6 +42,7 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-rest-cond", screen: "tickets", label: "条件を組む箱：「担当者が鈴木 かつ（状態が作業中 または 期限が今週）」のまとまり・つなぎ方を替える・まとまりごと外す", ticket: "K-2055" },
   { id: "v107-rest-calendar-now", screen: "tickets", label: "今のカレンダー：期限の日だけに置く・「週」は押せない", ticket: "K-2040" },
   { id: "v107-rest-calendar-span", screen: "tickets", label: "カレンダーの「開始日〜期限」：開始日から期限までを 1 本の帯でつなぐ・週をまたぐ帯は次の週の頭から続く", ticket: "K-2040" },
+  { id: "v107-week-span", screen: "tickets", label: "カレンダーの「週」と「開始日〜期限」：1 週間だけを省かずに帯で出す・期限の時刻は頭に付く", ticket: "K-2056" },
   { id: "v107-rest-gantt-now", screen: "tickets", label: "今のガント：まとめ方は「親子」だけ", ticket: "K-2040" },
   { id: "v107-rest-gantt-owner", screen: "tickets", label: "ガントのまとめ方「担当者」：見出しの行に名前と件数・下にその人のチケット", ticket: "K-2040" },
   { id: "v107-rest-gantt-milestone", screen: "tickets", label: "ガントのまとめ方「マイルストーン」：無い物は最後の「マイルストーンなし」", ticket: "K-2040" },

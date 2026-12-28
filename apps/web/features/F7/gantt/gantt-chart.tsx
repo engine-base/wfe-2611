@@ -27,6 +27,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { KSelect, LoadingBody, colorOf, type ColorKey, type KOption } from "@/components/k";
+import { StaleNote, staleAttrs } from "@/components/k/stale";
 import type { PeekTarget } from "@/features/F4/ticket-peek/use-peek";
 import "../../F4/ticket-list/ticket-list.css";
 import "./gantt.css";
@@ -71,6 +72,8 @@ export interface GanttRow {
   ctx?: boolean;
   /** 期間の外へはみ出て端で切った側（絞り込みの外の親だけ） */
   clip?: "start" | "end" | "both";
+  /** まとめ方の見出し（動かせない・K-2056） */
+  locked?: boolean;
 }
 
 const DAY = 86_400_000;
@@ -101,7 +104,7 @@ export function legendOf(stages: readonly LegendStage[] | null | undefined, rows
 const SCALE_LABEL: Readonly<Record<GanttScale, string>> = { day: "日", week: "週", month: "月" };
 export type GanttGroupBy = "親子" | "担当者" | "マイルストーン";
 const GROUP_KEYS: readonly GanttGroupBy[] = ["親子", "担当者", "マイルストーン"];
-/** まとめ方の項目（担当者・マイルストーンは onGroupBy を渡した時だけ選べる・K-2040 の下見） */
+/** まとめ方の項目（担当者・マイルストーンは onGroupBy を渡した時だけ選べる。本番は渡す・K-2056） */
 const groupOptions = (live: boolean): readonly KOption[] =>
   GROUP_KEYS.map((name) => ({
     value: name,
@@ -135,6 +138,7 @@ export function toTasks(rows: readonly GanttRow[], { numOf, closed }: TaskOption
       late: Boolean(r.late),
       ctx: Boolean(r.ctx),
       clip: r.clip ?? "",
+      locked: Boolean(r.locked),
       parent: r.parentId ? (num.get(r.parentId) ?? 0) : 0,
       progress: 0,
     };
@@ -186,8 +190,10 @@ export interface GanttChartProps {
   today: Date;
   /** まとめ方（親子・担当者・マイルストーン） */
   groupBy: GanttGroupBy;
-  /** まとめ方を替える（K-2040 の下見。渡さなければ「親子」のほかは選べない形のまま）。行の組み替えは gantt-group.ts */
+  /** まとめ方を替える（本番は渡す・K-2056。渡さなければ「親子」のほかは選べない形＝前の形の下見）。行の組み替えは gantt-group.ts */
   onGroupBy?: (by: GanttGroupBy) => void;
+  /** まとめ方を替えて待つ間：道具は押せるまま、本体だけ薄く押せない形にする（K-2046） */
+  stale?: boolean;
   /** 期限なしの件数（開始・期限が無いもの） */
   noDateCount: number;
   /** 読んだ行のほかにもまだある（「N 件以上」） */
@@ -388,6 +394,7 @@ export function GanttChart(p: GanttChartProps) {
               </span>
             ) : null}
           </div>
+          <StaleNote on={!off && (p.stale ?? false)} label="ガントを読み込んでいます" />
           {off ? (
             p.content
           ) : (
@@ -426,6 +433,7 @@ export function GanttChart(p: GanttChartProps) {
                 onMouseOver={hover}
                 onFocus={hover}
                 onKeyDown={onBodyKey}
+                {...staleAttrs(p.stale ?? false)}
                 {...opens}
               >
                 <GanttInner
@@ -442,7 +450,7 @@ export function GanttChart(p: GanttChartProps) {
                   {...(moved ? { onMove: moved } : {})}
                 />
               </div>
-              {atEnd || p.morePinned ? p.more : null}
+              {!p.stale && (atEnd || p.morePinned) ? p.more : null}
             </>
           )}
           <p className="k-f7-gantt-phone-note">スマホではガントを出しません。カレンダーか一覧で見てください</p>

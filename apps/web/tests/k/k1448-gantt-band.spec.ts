@@ -83,7 +83,7 @@ for (const w of MATCH_WIDTHS) {
   });
 }
 
-test("K1448-UI-002 頭の道具：担当者の選びは無い（担当者は帯で選ぶ）。まとめ方は共通の選ぶ欄で、親子（選んだ形）・担当者・節目（押せない項目）", async ({
+test("K1448-UI-002 頭の道具：担当者の選びは無い（担当者は帯で選ぶ）。まとめ方は共通の選ぶ欄で、親子（選んだ形）・担当者・マイルストーン（選べる・K-2056）", async ({
   page,
 }) => {
   await setup(page);
@@ -96,7 +96,10 @@ test("K1448-UI-002 頭の道具：担当者の選びは無い（担当者は帯�
   await group.click();
   await expect(kList(page).getByRole("option")).toHaveText(["親子", "担当者", "マイルストーン"]);
   for (const name of ["担当者", "マイルストーン"])
-    await expect(kList(page).getByRole("option", { name, exact: true }), name).toHaveAttribute("aria-disabled", "true");
+    await expect(kList(page).getByRole("option", { name, exact: true }), name).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   await page.keyboard.press("Escape");
   await expect(kList(page)).toBeHidden();
 });

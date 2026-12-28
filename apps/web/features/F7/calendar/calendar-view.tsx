@@ -5,6 +5,10 @@
 //   落とした時点では口に何も送らない（理由を入れて「動かす」を押すと送る）
 //   月は日ごとの先の 2 件と件数だけを読み（K-1679）、日の小窓の一覧は開いた時に day-panel.tsx が読む
 //   上に一覧と同じ検索条件の帯（FilterBand・K-1446）を置き、帯の欄（URL）と言葉（この見え方の状態・URL に載せない）を月と期限なしの両方の読みに付ける（K-1447・D-128.195）
+//   並べる日付（期限／開始日〜期限）・月か週か・見ている日は URL に残す（calendar-pick.ts・K-2056・D-212）。読み直しても同じ所が出る。
+//     開始日〜期限：1 枚を開始日から期限までの 1 本の帯にする（calendar-span.ts）。開始日の無い物は期限の日だけ。
+//     週：その週の 7 日に、ある物を省かずに全部出す（「ほか N 件」は無い）。とても多い週は続きを「もっと見る」で足す。
+//     スマホの週は日が縦に並ぶので、帯は伸ばさず、掛かる日のそれぞれに出す
 //   見えるグループかを確かめている間（waiting・K-1672）：月と期限なしの口は始めるが、答えも失敗も出さず渡された形だけを描く（帯のマスタは今までどおり帯を出してから読む）
 import { useMemo, useState, type ReactNode } from "react";
 import { ErrorState, LoadingBody, colorOf, errorText, PAGE_ERROR } from "@/components/k";
@@ -12,12 +16,27 @@ import { BAND_KEYS } from "@/features/F4/ticket-list/band-params";
 import { FilterBand, useUrlExtra } from "@/features/F4/ticket-list/filter-band";
 import type { ListItem } from "@/features/F4/ticket-list/use-ticket-list";
 import type { PeekTarget } from "@/features/F4/ticket-peek/use-peek";
-import { jstToday, monthOf, shiftMonth, type MonthView } from "../due/due-dates";
+import { usePhone } from "@/lib/use-phone";
+import { jstToday, type MonthView } from "../due/due-dates";
+import { useUrlPick } from "../overview/use-url-pick";
 import { ViewEmpty } from "../overview/view-empty";
-import { CalendarGrid } from "./calendar-grid";
+import { CalendarGrid, type CalendarBasis } from "./calendar-grid";
+import {
+  CAL_KEYS,
+  formatPick,
+  monthIn,
+  parsePick,
+  pickLabel,
+  rangeOf,
+  stepPick,
+  unitPick,
+  type CalBasis,
+} from "./calendar-pick";
+import { coversDay, spanCells, type SpanItem } from "./calendar-span";
 import type { DayItem } from "./day-dialog";
 import { DayPanel } from "./day-panel";
-import { buildMonthCells, ymdOfKey, type CalCell, type CalItem } from "./month";
+import { buildMonthCells, buildWeekCells, CAL_SHOWN, ymdOfKey, type CalCell, type CalItem } from "./month";
+import { MoreRow } from "./more-row";
 import { NoDateTray } from "./no-date-tray";
 import { useCalendarData } from "./use-calendar-data";
 import { useMoveDue } from "./use-move-due";
@@ -37,8 +56,18 @@ export const calItem = (r: ListItem): CalItem => ({
   title: r.title,
   kindColor: colorOf(r.kind),
   late: r.overdue,
+  ...(r.due_time ? { time: r.due_time } : {}),
   href: hrefOf(r),
 });
+/** 行 → 帯の項目。何日にも掛かる帯の時刻は終わりの時刻と分かる形（「〜18:00」）にする */
+export const spanItem = (r: ListItem & { start_on?: string | null }): SpanItem[] => {
+  if (!r.due_on) return [];
+  const item = calItem(r);
+  const long = !!r.start_on && r.start_on < r.due_on;
+  return [
+    { ...item, ...(long && item.time ? { time: `〜${item.time}` } : {}), start: r.start_on ?? null, due: r.due_on },
+  ];
+};
 /** 行 → 日の小窓の 1 行（種別と状態のタグ） */
 export const dayItem = (r: ListItem): DayItem => ({
   number: r.number,
@@ -50,6 +79,7 @@ export const dayItem = (r: ListItem): DayItem => ({
   owner: r.assignee?.display_name ?? "",
   href: hrefOf(r),
 });
+const BASIS: Record<CalBasis, CalendarBasis> = { due: "期限", span: "開始日〜期限" };
 const dateOf = (ymd: string): Date =>
   new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, Number(ymd.slice(8, 10)));
 
@@ -74,7 +104,11 @@ function byDayOf(
 
 export function CalendarView({ scopeId, onOpen, waiting }: CalendarViewProps) {
   const today = jstToday(new Date());
-  const [month, setMonth] = useState<MonthView>(() => monthOf(today));
+  /** 並べる日付・月か週か・見ている日（URL に残す） */
+  const [pick, setPick] = useUrlPick(CAL_KEYS, parsePick, formatPick);
+  const month = monthIn(pick, today);
+  const week = pick.unit === "week" ? rangeOf(pick, today).from : null;
+  const phone = usePhone() === true;
   // 一度格子を出したら、空になっても格子を出したまま（空の画面は最初に開いたときだけ。
   //   月・帯を替えた後も、日を動かしてその月が 0 件になった後も、格子と月の移動を残す）
   const [gridShown, setGridShown] = useState(false);
@@ -86,8 +120,8 @@ export function CalendarView({ scopeId, onOpen, waiting }: CalendarViewProps) {
   const [day, setDay] = useState<string | null>(null);
   /** つかんで落とした行（日の小窓の一覧を読み終える前から editor を出す） */
   const [dropped, setDropped] = useState<ListItem | null>(null);
-  const query = { scopeId, year: month.year, month: month.month, band, q };
-  const data = useCalendarData(query);
+  const query = { scopeId, year: month.year, month: month.month, band, q, basis: pick.by };
+  const data = useCalendarData(query, week);
   /** 帯か言葉で絞っている（絞って 0 件なら空の画面にせず格子を出す＝帯をほどけば戻れる） */
   const narrowed = Object.keys(band).length > 0 || q.trim() !== "";
 
@@ -108,7 +142,6 @@ export function CalendarView({ scopeId, onOpen, waiting }: CalendarViewProps) {
     },
   });
 
-  const go = (m: MonthView) => setMonth(m);
   const openDay = (ymd: string) => {
     setDropped(null);
     move.cancel();
@@ -149,12 +182,14 @@ export function CalendarView({ scopeId, onOpen, waiting }: CalendarViewProps) {
 
   // 道具の帯の props（読み込み中も読み終わった後も同じ物を渡す・K-1406）
   const tools = {
-    monthLabel: `${month.year}年 ${month.month}月`,
-    span: "月",
-    basis: "期限",
-    onPrev: () => go(shiftMonth(month, -1)),
-    onNext: () => go(shiftMonth(month, 1)),
-    onToday: () => go(monthOf(today)),
+    monthLabel: pickLabel(pick, today),
+    span: week === null ? "月" : "週",
+    basis: BASIS[pick.by],
+    onPrev: () => setPick(stepPick(pick, -1, today)),
+    onNext: () => setPick(stepPick(pick, 1, today)),
+    onToday: () => setPick({ ...pick, at: null }),
+    onSpan: (s: "月" | "週") => setPick(unitPick(pick, s === "週" ? "week" : "month", today)),
+    onBasis: (b: CalendarBasis) => setPick({ ...pick, by: b === BASIS.span ? "span" : "due" }),
     ...(openItem ? { onOpenItem: openItem } : {}),
   } as const;
 
@@ -182,23 +217,50 @@ export function CalendarView({ scopeId, onOpen, waiting }: CalendarViewProps) {
   if (!gridShown && (loading || (monthRows.length === 0 && data.none.state === "loading"))) {
     return framed(<CalendarGrid {...tools} cells={[]} content={<LoadingBody shape="table" place="box" />} />);
   }
-  if (!gridShown && !narrowed && monthRows.length === 0 && data.none.state === "ok" && noneRows.length === 0) {
+  // 週・帯・ほかの月を選んで開いたときは、0 件でも格子を出す（選びを替えられるように残す）
+  const plain = pick.by === "due" && pick.unit === "month" && pick.at === null;
+  if (!gridShown && plain && !narrowed && monthRows.length === 0 && data.none.state === "ok" && noneRows.length === 0) {
     return framed(<ViewEmpty view="calendar" />);
   }
   // 格子を出した印（前の描画の情報を持つ形・次の描画から空の画面に戻さない）
   if (!gridShown) setGridShown(true);
 
-  const cells = buildMonthCells({
-    year: month.year,
-    month: month.month,
-    today: dateOf(today),
-    ...byDayOf(monthRows, data.month.state === "ok" ? data.month.counts : {}, month),
-  }).map((c) => (day && ymdOfKey(c.key) === day ? { ...c, selected: true } : c));
+  // 格子は、手元の答えを読んだ並べる日付で描く（替えて待つ間は前の形のまま薄く残す・K-2046）
+  const counts = data.month.state === "ok" ? data.month.counts : {};
+  const drawn = data.month.state === "ok" ? data.month.basis : pick.by;
+  const spans = drawn === "span" ? monthRows.flatMap(spanItem) : [];
+  /** スマホの週：日が縦に並ぶので帯にしない */
+  const stacked = week !== null && phone;
+  const gridCells = (): CalCell[] => {
+    if (week !== null) {
+      if (drawn === "due")
+        return buildWeekCells(week, today, (d) => monthRows.filter((r) => r.due_on === d).map(calItem));
+      if (stacked)
+        return buildWeekCells(week, today, (d) =>
+          spans.filter((i) => coversDay(i, d)).map(({ start: _s, due: _d, ...i }) => i),
+        );
+      return spanCells(
+        buildWeekCells(week, today, () => []),
+        spans,
+        spans.length,
+      );
+    }
+    const base = {
+      year: month.year,
+      month: month.month,
+      today: dateOf(today),
+    };
+    if (drawn === "span") return spanCells(buildMonthCells({ ...base, byDay: {} }), spans, CAL_SHOWN, counts);
+    return buildMonthCells({ ...base, ...byDayOf(monthRows, counts, month) });
+  };
+  const cells = gridCells().map((c) => (day && ymdOfKey(c.key) === day ? { ...c, selected: true } : c));
 
   return framed(
     <CalendarGrid
       {...tools}
       cells={cells}
+      drawn={stacked ? "期限" : BASIS[drawn]}
+      foot={data.weekMore ? <MoreRow {...data.weekMore} /> : undefined}
       stale={loading || data.monthStale}
       onOpenDay={(c) => openDay(ymdOfKey(c.key))}
       onDragItem={onDragItem}

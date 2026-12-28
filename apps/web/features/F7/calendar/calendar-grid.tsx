@@ -9,7 +9,7 @@ import { ColorTag, KSelect, type KOption } from "@/components/k";
 import { StaleNote, staleAttrs } from "@/components/k/stale";
 import "../../F4/ticket-list/ticket-list.css";
 import "./calendar.css";
-import { WEEKDAYS, type CalCell } from "./month";
+import { WEEKDAYS, type CalCell, type CalItem } from "./month";
 
 /** つかんだ物を運ぶ型（HTML5 のドラッグ＆ドロップ・番号だけを運ぶ） */
 export const DRAG_TYPE = "text/plain";
@@ -26,6 +26,9 @@ export function openItemClick(number: string, onOpenItem?: (number: string) => v
     },
   };
 }
+
+/** 項目の字：「EG-126 更新の見積を作る」。期限の時刻が在れば頭に「18:00 」（K-1966・K-2056） */
+const textOf = (i: CalItem): string => `${i.time ? `${i.time} ` : ""}${i.number} ${i.title}`;
 
 export interface CalendarCellProps {
   cell: CalCell;
@@ -82,7 +85,7 @@ export function CalendarCell({ cell, onOpenDay, onDragItem, onDropOn, onOpenItem
                   className="k-f7-calendar-item"
                   href={i.href ?? "#"}
                   data-late={i.late || undefined}
-                  title={`${i.number} ${i.title}`}
+                  title={textOf(i)}
                   {...openItemClick(i.number, onOpenItem)}
                   {...(onDragItem
                     ? {
@@ -94,7 +97,9 @@ export function CalendarCell({ cell, onOpenDay, onDragItem, onDropOn, onOpenItem
                       }
                     : {})}
                 >
-                  <ColorTag color={i.kindColor} size="sm">{`${i.number} ${i.title}`}</ColorTag>
+                  <ColorTag color={i.kindColor} size="sm">
+                    {textOf(i)}
+                  </ColorTag>
                   {i.late ? (
                     <span className="k-f7-calendar-late" role="img" aria-label="期限切れ">
                       <Flame aria-hidden="true" />
@@ -117,7 +122,7 @@ export function CalendarCell({ cell, onOpenDay, onDragItem, onDropOn, onOpenItem
 }
 
 export type CalendarBasis = "期限" | "開始日〜期限";
-/** 並べる日付の項目。開始日〜期限は onBasis を渡した時だけ選べる（K-2040 の下見） */
+/** 並べる日付の項目。開始日〜期限は onBasis を渡した時だけ選べる（本番は渡す・K-2056。下見の「今」だけ渡さない） */
 const basisOptions = (live: boolean): readonly KOption[] => [
   { value: "期限", label: "期限", look: { kind: "plain", name: "期限" } },
   {
@@ -133,14 +138,18 @@ export interface CalendarGridProps {
   monthLabel: string;
   /** 月か週か */
   span: "月" | "週";
-  /** 月と週を切り替える（K-1962 の下絵。渡さなければ「週」は押せない形のまま・D-145.9） */
+  /** 月と週を切り替える（本番は渡す・K-2056。渡さなければ「週」は押せない形＝前の形の下見） */
   onSpan?: (span: "月" | "週") => void;
   /** 並べる日付 */
   basis: CalendarBasis;
-  /** 並べる日付を替える（K-2040 の下見。渡さなければ「開始日〜期限」は選べない形のまま） */
+  /** 並べる日付を替える（本番は渡す・K-2056。渡さなければ「開始日〜期限」は選べない形＝前の形の下見） */
   onBasis?: (basis: CalendarBasis) => void;
+  /** 今の格子を描いた並べる日付。替えて待つ間は前の答えの形のまま薄く残す（渡さなければ basis と同じ・K-2046） */
+  drawn?: CalendarBasis;
   cells: readonly CalCell[];
   onOpenDay?: (cell: CalCell) => void;
+  /** 格子のすぐ下（週の続き） */
+  foot?: ReactNode;
   /** 右の列（NoDateTray） */
   tray?: ReactNode;
   onPrev?: () => void;
@@ -162,8 +171,10 @@ export function CalendarGrid({
   onSpan,
   basis,
   onBasis,
+  drawn = basis,
   cells,
   onOpenDay,
+  foot,
   tray,
   onPrev,
   onNext,
@@ -204,7 +215,6 @@ export function CalendarGrid({
               今日
             </button>
             <span className="k-f7-calendar-seg" role="group" aria-label="月か週か">
-              {/* 週はまだ作らない（押せない形・D-145.9）。onSpan を渡した下絵（K-1962）だけ押せる */}
               {(["月", "週"] as const).map((s) => (
                 <button
                   key={s}
@@ -246,7 +256,7 @@ export function CalendarGrid({
                 className="k-f7-calendar-table"
                 aria-label={monthLabel}
                 {...(span === "週" ? { "data-span": "week" } : {})}
-                {...(basis === "開始日〜期限" ? { "data-basis": "range" } : {})}
+                {...(drawn === "開始日〜期限" ? { "data-basis": "range" } : {})}
               >
                 <thead>
                   <tr>
@@ -274,6 +284,7 @@ export function CalendarGrid({
               </table>
             </div>
           )}
+          {off || stale ? null : foot}
         </div>
       </section>
       {off ? null : tray}

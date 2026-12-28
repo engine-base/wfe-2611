@@ -442,6 +442,8 @@
   }
   .k-f7-calendar-table[data-span="week"] .k-f7-calendar-items {
     display: grid;
+    /* 長い題名で列が広がらないようにする（題名は「…」で切り、期限切れの炎を枠の中に残す） */
+    grid-template-columns: minmax(0, 1fr);
     flex: 1;
     min-width: 0;
     justify-content: stretch;

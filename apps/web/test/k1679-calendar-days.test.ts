@@ -117,13 +117,14 @@ describe("月の答えの組み立て", () => {
     const old = {
       rows: [row("1", "2026-11-02"), row("2", "2026-11-05"), row("3", "2026-11-09")],
       counts: { "2026-11-02": 1, "2026-11-05": 4, "2026-11-09": 1 },
+      basis: "due" as const,
     };
     const got = mergeDays(
       old,
       ["2026-11-02", "2026-11-09"],
       [
-        { rows: [], counts: {} },
-        { rows: [row("1", "2026-11-09"), row("3", "2026-11-09")], counts: { "2026-11-09": 2 } },
+        { rows: [], counts: {}, basis: "due" },
+        { rows: [row("1", "2026-11-09"), row("3", "2026-11-09")], counts: { "2026-11-09": 2 }, basis: "due" },
       ],
     );
     expect(got.rows.map((r) => r.id)).toEqual(["2", "1", "3"]);

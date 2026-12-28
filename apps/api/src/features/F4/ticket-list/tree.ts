@@ -21,8 +21,8 @@ export interface Bone {
   k1: number;
 }
 export type Dir = "asc" | "desc";
-/** 木の並びの名前（続きの鍵に入る）：一覧の sort か、ガントの決まった並び（K-1678・sort は見ない） */
-export type TreeOrder = SortKey | "gantt";
+/** 木の並びの名前（続きの鍵に入る）：一覧の sort か、ガントの決まった並び（K-1678・sort は見ない）。gantt_* はまとめ方ごと（K-2056・gantt-groups.ts） */
+export type TreeOrder = SortKey | "gantt" | "gantt_assignee" | "gantt_milestone";
 /** 並びの位置：主の値（無い物は Infinity＝どちらの向きでも最後）・更新の時刻・id */
 interface Key {
   k0: number;
@@ -162,6 +162,8 @@ const SORT_CODE: Readonly<Record<TreeOrder, number>> = {
   updated_at: 3,
   created_at: 4,
   gantt: 5,
+  gantt_assignee: 6,
+  gantt_milestone: 7,
 };
 const kindCode = (view: View, sort: TreeOrder): number => (view === "mine" ? 0x10 : 0x20) + SORT_CODE[sort];
 /** 覚える段：一番上・2 段目・最後の行（チケットの親子は 3 段までなので、ふつうは道の全部） */

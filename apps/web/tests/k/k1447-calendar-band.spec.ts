@@ -81,7 +81,7 @@ for (const w of MATCH_WIDTHS) {
   });
 }
 
-test("K1447-UI-002 頭の道具：担当者の選びは無い（担当者は帯で選ぶ）。並べる日付は共通の選ぶ欄で、期限（選んだ形）と 開始日〜期限（押せない項目）", async ({
+test("K1447-UI-002 頭の道具：担当者の選びは無い（担当者は帯で選ぶ）。並べる日付は共通の選ぶ欄で、期限（選んだ形）と 開始日〜期限（選べる・K-2056）", async ({
   page,
 }) => {
   await setup(page);
@@ -93,7 +93,7 @@ test("K1447-UI-002 頭の道具：担当者の選びは無い（担当者は帯�
   await expect(basis).toContainText("期限");
   expect(await kOptions(page, basis)).toEqual(["期限", "開始日〜期限"]);
   await basis.click();
-  await expect(kList(page).getByRole("option", { name: "開始日〜期限" })).toHaveAttribute("aria-disabled", "true");
+  await expect(kList(page).getByRole("option", { name: "開始日〜期限" })).not.toHaveAttribute("aria-disabled", "true");
   await expect(kList(page).getByRole("option", { name: "期限", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 

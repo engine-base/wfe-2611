@@ -8,6 +8,8 @@ export interface CalItem {
   kindColor: ColorKey;
   /** 期限切れ（炎の印と読み上げの字） */
   late?: boolean;
+  /** 期限の時刻「18:00」（K-1966）。決めていなければ無い */
+  time?: string;
   href?: string;
   /** 「開始日〜期限」で並べた時（calendar-span.ts・K-2040）：この日から右へ何日ぶんの帯か（1〜7・週の終わりで切る） */
   days?: number;
@@ -77,6 +79,25 @@ export function buildMonthCells({ year, month, today, byDay, countByDay }: Month
     });
   }
   return cells;
+}
+
+/** 週の 7 日の格子（K-2056）。from はその週の日曜（YYYY-MM-DD）。その日の全部を出すので「ほか N 件」は無い・どの日も淡くしない */
+export function buildWeekCells(from: string, today: string, itemsOf: (ymd: string) => readonly CalItem[]): CalCell[] {
+  const [y, m, d] = from.split("-").map(Number);
+  return Array.from({ length: 7 }, (_, i) => {
+    const at = new Date(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + i);
+    const ymd = ymdOf(at);
+    return {
+      key: `${at.getFullYear()}-${at.getMonth() + 1}-${at.getDate()}`,
+      label: String(at.getDate()),
+      ariaDate: `${at.getMonth() + 1}月${at.getDate()}日（${WEEKDAYS[at.getDay()]}）`,
+      dow: at.getDay(),
+      inMonth: true,
+      today: ymd === today,
+      items: itemsOf(ymd),
+      more: 0,
+    };
+  });
 }
 
 const pad2 = (n: number) => String(n).padStart(2, "0");

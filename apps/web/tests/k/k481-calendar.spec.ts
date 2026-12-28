@@ -458,21 +458,20 @@ test("K481-UI-012 期限が決まっていないものを日へ落とす：「EG
   await expect(cellOf(page, "11月20日（金）")).toContainText("EG-131");
 });
 
-test("K481-UI-013 押せない物：過ぎた日の小窓の「この日が期限のチケットを作る」（入力と「作る」・今日以降は K-1961 で押せる）、道具の「週」と「並べる日付：開始日〜期限」は aria-disabled・押しても口を呼ばず切り替わらない。担当者は上の検索条件の帯で選び（v1.0.4 K-1447）、人を選ぶと口に assignee_ids が付く", async ({
+test("K481-UI-013 押せない物：過ぎた日の小窓の「この日が期限のチケットを作る」（入力と「作る」・今日以降は K-1961 で押せる）は押しても口を呼ばない。道具の「週」と「並べる日付：開始日〜期限」は押せる（D-212・切り替わりは K-2056 の試験）。担当者は上の検索条件の帯で選び（v1.0.4 K-1447）、人を選ぶと口に assignee_ids が付く", async ({
   page,
 }) => {
   const { c } = await setup(page);
   const writes = countWrites(page);
   await openCal(page);
-  await expectInert(
-    page,
-    page.getByRole("group", { name: "月か週か", exact: true }).getByRole("button", { name: "週", exact: true }),
-    "週",
-    writes,
-  );
-  // 並べる日付は共通の選ぶ欄（KSelect・v1.0.4 K-1447）：開始日〜期限 は押せない項目（aria-disabled）
+  const week = page
+    .getByRole("group", { name: "月か週か", exact: true })
+    .getByRole("button", { name: "週", exact: true });
+  await expect(week).toBeEnabled();
+  await expect(week).not.toHaveAttribute("aria-disabled", "true");
+  // 並べる日付は共通の選ぶ欄（KSelect・v1.0.4 K-1447）
   await page.getByRole("combobox", { name: "並べる日付", exact: true }).click();
-  await expect(kList(page).getByRole("option", { name: "開始日〜期限" })).toHaveAttribute("aria-disabled", "true");
+  await expect(kList(page).getByRole("option", { name: "開始日〜期限" })).not.toHaveAttribute("aria-disabled", "true");
   await page.keyboard.press("Escape");
   await expect(kList(page)).toBeHidden();
   // K-1961 で今日以降の日は押せるようにした。押せない形のままなのは過ぎた日（11/1）の小窓

@@ -20,7 +20,9 @@
 //   ガントの行（gantt=true・K-1678・gantt.ts）：木の並びと同じ 2 本で読む。1 本目は、絞り込みに合う期限のある行と、そこから上の親（期限の無い親・絞り込みの外の親）だけ。
 //     並びは完了でない行が期限の早い順に先・完了が期限の新しい順に後ろ（sort は見ない）。行に span（棒の範囲）、meta に period（期間）が足される。
 //   日ごとの読み（days_from・K-1679・days.ts）は、同じ where の行を日ごとに先の 2 件だけにし、日ごとの件数を meta.days に付ける（続きの鍵は無い）。
-//   select は 1 本（tree=true と gantt=true は 2 本・関門 C2・withTenant の接続 1 本）。ログに題名と q を出さない
+//   ガントのまとめ方（gantt_group・K-2056・gantt-groups.ts）：1 本目（flatSql）で合う期限のある行とまとまりの id・名前を読む。行に group_id、meta に groups（全部のまとまりの件数と範囲）が付く。
+//   「開始日〜期限」の帯の読み（span_days_from・K-2056・spans.ts）：1 本目（flatSql）で 42 日に掛かる行の日付だけを読んで段に置き、2 本目で段に入った行の中身を読む。件数は meta.days。
+//   select は 1 本（tree=true・gantt=true・span_days_from は 2 本・関門 C2・withTenant の接続 1 本）。ログに題名と q を出さない
 import type pg from "pg";
 import { withTenant } from "@kaname/db/context";
 import { KanameError } from "@kaname/errors";
@@ -39,12 +41,15 @@ import {
   MINE_SQL,
   parseListQuery,
   SORTS,
+  treeOrderOf,
   type Cursor,
   type FieldKey,
   type ListQuery,
   type SortDef,
 } from "./query.js";
 import { buildGantt, type GanttBone } from "./gantt.js";
+import { buildGanttGroups, type GanttGroup, type GroupBone } from "./gantt-groups.js";
+import { spanDays } from "./spans.js";
 import { buildTree, CONTEXT_UP_MAX, encodeTreeCursor, pageOf, type Tree, type TreeRow } from "./tree.js";
 
 interface ListRow {
@@ -284,6 +289,30 @@ select b.id, b.parent_id, b.context, b.k0, b.k1${dates("b")}${counts ? COUNT_COL
   from ${counts ? "cnt c left join bones b on true" : "bones b"}`;
 };
 
+/** まとまりの id の列と、名前を引く結び（K-2056）。名前は消した人・消したマイルストーンでも出す（チケットに残っている間・詳細と同じ） */
+const GROUP_BY: Readonly<Record<GanttGroup, { id: string; name: string; join: string }>> = {
+  assignee: { id: "t.assignee_member_id", name: "g.display_name", join: "left join members g on g.id = o.group_id" },
+  milestone: { id: "t.milestone_id", name: "g.name", join: "left join ticket_milestones g on g.id = o.group_id" },
+};
+/** 段に組まない 1 本目（$1〜$5 は一覧の文と同じ・欄の値は $6 から・K-2056）：絞り込みに合う期限のある行の id・番号・日付と、まとめ方が在ればまとまり。
+ *  counts のときは 0 件でも数の行が 1 行返る */
+const flatSql = (conds: readonly string[], counts: boolean, by: GanttGroup | null): string => {
+  const g = by ? GROUP_BY[by] : null;
+  return `
+with recursive ${LOOKUP_CTES}
+${SCOPE_DOWN_CTE}${counts ? COUNTS_CTE : ""}
+own as materialized (
+  select t.id, t.number, t.start_on::text as start_on, t.due_on::text as due_on, ${g ? g.id : "null::uuid"} as group_id
+    from tickets t
+   where $2::date is not null
+     and t.due_on is not null
+     and ${MATCH_SQL}${conds.map((c) => `\n     and (${c})`).join("")}
+)
+select o.id, o.number, o.start_on, o.due_on, o.group_id, ${g ? g.name : "null::text"} as group_name${counts ? COUNT_COLS : ""}
+  from ${counts ? "cnt c left join own o on true" : "own o"}
+  ${g ? g.join : ""}`;
+};
+
 /** 付いている欄の値（無ければ undefined） */
 const filterValue = (q: ListQuery, name: string): unknown => q.filters.find((f) => f.def.name === name)?.value;
 /** 行に付ける追加項目の id（cf_fields・無ければ空） */
@@ -328,10 +357,20 @@ type BoneRow = Pick<ListRow, CountCols> & {
   start_on?: string | null;
   due_on?: string | null;
 };
+/** 段に組まない 1 本目の 1 行（counts の文は 0 件でも id が null の行を 1 行返す） */
+type FlatRow = Pick<ListRow, CountCols> & {
+  id: string | null;
+  number: string;
+  start_on: string | null;
+  due_on: string;
+  group_id: string | null;
+  group_name: string | null;
+};
 const buildBones = (q: ListQuery, today: string, counts: boolean): { text: string; values: unknown[] } => {
   const values: unknown[] = [q.view === "mine", today, q.titleLike, q.number, q.scopeId];
   const add = (v: unknown): string => `$${values.push(v)}`;
   const conds = q.filters.map((f) => f.def.sql(f.value, add)).filter((x): x is string => x !== null);
+  if (q.ganttGroup || q.spanFrom) return { text: flatSql(conds, counts, q.ganttGroup), values };
   return { text: bonesSql(q.gantt ? GANTT_KEYS : boneKeys(SORTS[q.sort]), conds, counts, q.gantt), values };
 };
 const IDS = FILTERS.find((f) => f.name === "ids")!;
@@ -385,10 +424,86 @@ function countsOf(r: Partial<Pick<ListRow, CountCols>> | undefined): Counts {
 const treeFields = (r: TreeRow) => ({
   tree: { depth: r.depth, parent_id: r.parentId, child_count: r.childCount, context: r.context },
 });
+/** 数の札は自分に関わるものの 1 回目だけ（平らな一覧と同じ） */
+const countedFirst = (q: ListQuery): boolean => q.view === "mine" && q.treeCursor === null;
+/** 段に組まない 1 本目を読む。got[0] は数の札の行でもある */
+async function readFlat(cl: pg.PoolClient, q: ListQuery, today: string) {
+  const first = buildBones(q, today, countedFirst(q));
+  const got = (await cl.query<FlatRow>(first.text, first.values)).rows;
+  return { got, bones: got.flatMap((r) => (r.id === null ? [] : [{ ...r, id: r.id }])) };
+}
+/** 行の中身を ids で読む（一覧と同じ文） */
+async function readByIds(cl: pg.PoolClient, q: ListQuery, ids: readonly string[], today: string): Promise<ListRow[]> {
+  if (ids.length === 0) return [];
+  const { text, values } = build(rowsQuery(q, ids), today);
+  return (await cl.query<ListRow>(text, values)).rows;
+}
+
+/** ガントのまとめ方の 1 頁（gantt=true＋gantt_group・K-2056） */
+async function readGroupPage(cl: pg.PoolClient, q: ListQuery): Promise<HookReply> {
+  const today = todayJst();
+  const { got, bones } = await readFlat(cl, q, today);
+  const { tree, spans, groupOf, groups, period } = buildGanttGroups(
+    bones.map((r): GroupBone => ({
+      id: r.id,
+      start: r.start_on,
+      due: r.due_on,
+      groupId: r.group_id,
+      groupName: r.group_name,
+    })),
+  );
+  const { rows, more } = pageOf(tree, q.treeCursor, q.limit);
+  const found = await readByIds(
+    cl,
+    q,
+    rows.map((r) => r.id),
+    today,
+  );
+  const byId = new Map(found.map((r) => [r.id, r]));
+  const withCustom = customFieldsOf(q).length > 0;
+  return {
+    status: 200,
+    body: {
+      data: rows.flatMap((r) => {
+        const row = byId.get(r.id);
+        // 段は出さないので、木の欄は一番上の段の形にそろえる（まとまりは group_id）
+        const flat = { tree: { depth: 0, parent_id: null, child_count: 0, context: false } };
+        const mine = { span: spans.get(r.id)!, group_id: groupOf.get(r.id) ?? null };
+        return row ? [{ ...toItem(row, q.fields, withCustom), ...flat, ...mine }] : [];
+      }),
+      meta: {
+        next_cursor: more ? encodeTreeCursor(tree, rows[rows.length - 1]!, q.view, treeOrderOf(q)) : null,
+        tree: { total: tree.total, context_total: 0 },
+        period,
+        groups,
+        ...(countedFirst(q) ? { counts: countsOf(got[0]) } : {}),
+      },
+    },
+  };
+}
+
+/** 「開始日〜期限」の帯の読み（span_days_from・K-2056） */
+async function readSpanDays(cl: pg.PoolClient, q: ListQuery, from: string): Promise<HookReply> {
+  const today = todayJst();
+  const { got, bones } = await readFlat(cl, q, today);
+  const { ids, days } = spanDays(
+    bones.map((r) => ({ id: r.id, number: r.number, start: r.start_on, due: r.due_on })),
+    from,
+  );
+  const withCustom = customFieldsOf(q).length > 0;
+  return {
+    status: 200,
+    body: {
+      data: (await readByIds(cl, q, ids, today)).map((r) => toItem(r, q.fields, withCustom)),
+      meta: { next_cursor: null, days, ...(countedFirst(q) ? { counts: countsOf(got[0]) } : {}) },
+    },
+  };
+}
+
 /** 木の並びの 1 頁（tree=true・gantt=true） */
 async function readTreePage(cl: pg.PoolClient, q: ListQuery): Promise<HookReply> {
   const today = todayJst();
-  const counted = q.view === "mine" && q.treeCursor === null; // 数の札は自分に関わるものの 1 回目だけ（平らな一覧と同じ）
+  const counted = countedFirst(q);
   const first = buildBones(q, today, counted);
   const got = (await cl.query<BoneRow>(first.text, first.values)).rows;
   const bones = got.flatMap((r): GanttBone[] => {
@@ -400,8 +515,7 @@ async function readTreePage(cl: pg.PoolClient, q: ListQuery): Promise<HookReply>
   const tree: Tree = gantt ? gantt.tree : buildTree(bones, SORTS[q.sort].dir);
   const { rows, more } = pageOf(tree, q.treeCursor, q.limit);
   const ids = rows.map((r) => r.id);
-  const second = ids.length > 0 ? build(rowsQuery(q, ids), today) : null;
-  const found = second ? (await cl.query<ListRow>(second.text, second.values)).rows : [];
+  const found = await readByIds(cl, q, ids, today);
   const byId = new Map(found.map((r) => [r.id, r]));
   const withCustom = customFieldsOf(q).length > 0;
   return {
@@ -413,7 +527,7 @@ async function readTreePage(cl: pg.PoolClient, q: ListQuery): Promise<HookReply>
         return row ? [{ ...toItem(row, q.fields, withCustom), ...treeFields(r), ...span }] : [];
       }),
       meta: {
-        next_cursor: more ? encodeTreeCursor(tree, rows[rows.length - 1]!, q.view, q.gantt ? "gantt" : q.sort) : null,
+        next_cursor: more ? encodeTreeCursor(tree, rows[rows.length - 1]!, q.view, treeOrderOf(q)) : null,
         tree: { total: tree.total, context_total: tree.contextTotal },
         ...(gantt ? { period: gantt.period } : {}),
         ...(counted ? { counts: countsOf(got[0]) } : {}),
@@ -456,6 +570,9 @@ export function createTicketListHooks(appPool: pg.Pool): Record<string, Hook> {
         const parsed = parseListQuery(a.c.req.query());
         if (!parsed.ok) return parsed.code === "E-LST-001" ? unreadableCursor() : invalid(parsed.code, parsed.details);
         const q = parsed.value;
+        const { spanFrom } = q;
+        if (spanFrom !== null) return withTenant(appPool, a.ctx, (cl) => readSpanDays(cl, q, spanFrom));
+        if (q.ganttGroup) return withTenant(appPool, a.ctx, (cl) => readGroupPage(cl, q));
         if (q.tree) return withTenant(appPool, a.ctx, (cl) => readTreePage(cl, q));
         const { text, values } = build(q, todayJst());
         const all = await withTenant(appPool, a.ctx, async (cl) => (await cl.query<ListRow>(text, values)).rows);
