@@ -88,8 +88,8 @@ class OpsInbox(unittest.TestCase):
         self.assertNotIn("counts", k.meta_fields("listOpsInquiries"))
 
     def test_K948_DC_009_get_ops_inquiry(self) -> None:
-        """K948-DC-009 getOpsInquiry：1 行の 10 欄と messages・context（いま見ていた画面の情報）・workspace_status（右のワークスペースの様子）"""
-        self.assertEqual(k.output_fields("getOpsInquiry"), OPS_ROW | {"messages", "context", "workspace_status"})
+        """K948-DC-009 getOpsInquiry：1 行の 10 欄と messages・context（いま見ていた画面の情報）・workspace_status（右のワークスペースの様子）・two_factor_help（2 段階認証を戻せない人の手伝い・K-2045）"""
+        self.assertEqual(k.output_fields("getOpsInquiry"), OPS_ROW | {"messages", "context", "workspace_status", "two_factor_help"})
 
     def test_K948_DC_010_update_ops_inquiry(self) -> None:
         """K948-DC-010 updateOpsInquiry：入力は take・release・state・later_until だけ（担当の人の id を受けない＝取るのは自分だけ）。state は open と done。答えは 1 行の 10 欄"""

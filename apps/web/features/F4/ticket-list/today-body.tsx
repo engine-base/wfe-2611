@@ -84,7 +84,7 @@ function Handover({ api, d, acts }: { api: TodayApi; d: TodayDay; acts: ReturnTy
   return (
     <HandoverDialog
       target={t ? `${t.number} ${t.title}` : ""}
-      people={people?.filter((p) => p.id !== me).map((p) => ({ value: p.id, label: p.display_name })) ?? people}
+      people={people ? people.filter((p) => p.id !== me).map((p) => ({ value: p.id, label: p.display_name })) : people}
       busy={acts.busy}
       onGo={acts.onGo}
       onClose={acts.close}

@@ -34,8 +34,8 @@ const MONTH = { year: 2026, month: 11, today: TODAY } as const;
 const dayOf = (i: SpanItem): number => Number(i.due.slice(8, 10));
 const DUE_CELLS = buildMonthCells({
   ...MONTH,
-  byDay: ITEMS.reduce<Record<number, CalItem[]>>((acc, { start: _start, due: _due, ...item }, at) => {
-    const day = dayOf(ITEMS[at] as SpanItem);
+  byDay: ITEMS.reduce<Record<number, CalItem[]>>((acc, item) => {
+    const day = dayOf(item);
     return { ...acc, [day]: [...(acc[day] ?? []), item] };
   }, {}),
 });

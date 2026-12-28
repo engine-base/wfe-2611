@@ -33,7 +33,7 @@ SCREEN = [
     (AUTH, '"本人か確かめます"', "features/F1/security/views.tsx", 'title="本人か確かめます"'),
     (AUTH, '".k-auth-secret"', "components/k/auth-parts.tsx", 'className="k-auth-secret"'),
     (AUTH, '"確認のコード 1 けた目"', "features/F1/login/code-boxes.tsx", "aria-label={`確認のコード ${i + 1} けた目`}"),
-    (AUTH, '"バックアップコード"', "features/F1/security/views.tsx", 'title="バックアップコード"'),
+    (AUTH, '"リカバリーコード"', "features/F1/security/views.tsx", 'title="リカバリーコード"'),
     (AUTH, '"保存したので閉じる"', "features/F1/security/views.tsx", ">保存したので閉じる</Button>"),
     (AUTH, '"登録できました"', "features/F1/verify-email/verify-link.tsx", "登録できました"),
     (AUTH, '{ name: "続ける", exact: true }', "features/F1/verify-email/verify-link.tsx", "<Button onClick={next}>続ける</Button>"),

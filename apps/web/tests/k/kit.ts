@@ -272,6 +272,26 @@ export function gate(): Gate {
   return { wait, open: () => release() };
 }
 
+/** 作り物の口の答えを、画面が paints 回描かれるまで止める。待っている間の形を必ず描かせるための遅れで、時間でなく描きの回数で決まる。
+ *  待つ間に頁を移って前の頁が無くなった時は、描く画面が無いのでそのまま放す */
+export async function afterPaints(page: Page, paints: number): Promise<void> {
+  await page
+    .evaluate(
+      (n) =>
+        new Promise<void>((done) => {
+          const next = (left: number): void => {
+            if (left <= 0) done();
+            else requestAnimationFrame(() => next(left - 1));
+          };
+          next(n);
+        }),
+      paints,
+    )
+    .catch((e: unknown) => {
+      if (!/navigation|context was destroyed|Target .*closed|has been closed/i.test(String(e))) throw e;
+    });
+}
+
 /** 来ないこと（呼ばない・増えない）を見る時だけの実時間の待ち（1〜1000 ミリ秒）。次の文は expect（字の検査 TW3）。
  *  来ない物の終わりの印は無いので、ここだけ時間で待つ（長くなっても緑に倒れない向きの待ち） */
 export async function quietFor(page: Page, ms: number): Promise<void> {
