@@ -195,6 +195,8 @@ test("CHT-40-002 「会話を広げる」を押すと段の帯・説明・分か
   page,
 }) => {
   const u = await talkLong();
+  // 段の帯だけを見る（自分のAIの作業のカードにも「手順」の一覧があり、出る早さで取り違えていた）
+  const steps = page.locator('ol[aria-label="手順"]:not(.wsteps)');
   await loginAs(page, u.token);
   await page.setViewportSize({ width: 1512, height: 640 });
   await page.goto("/onboard/interview");
@@ -203,7 +205,7 @@ test("CHT-40-002 「会話を広げる」を押すと段の帯・説明・分か
   const before = await chatH(page);
   const w0 = await page.locator('[data-part="conversation"] .chat').evaluate((el) => el.clientWidth);
   await page.locator("[data-chat-wide-toggle]").click();
-  await expect(page.getByRole("list", { name: "手順" })).toHaveCount(0);
+  await expect(steps).toHaveCount(0);
   await expect(page.locator("[data-chat-side]")).toBeHidden();
   await expect(page.locator("[data-chat-wide-toggle]")).toHaveText(/元に戻す/);
   await page.waitForTimeout(400);
@@ -221,9 +223,9 @@ test("CHT-40-002 「会話を広げる」を押すと段の帯・説明・分か
     "ページは動かない",
   ).toBeLessThanOrEqual(1);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("list", { name: "手順" })).toBeVisible();
+  await expect(steps).toBeVisible();
   await expect(page.locator("[data-chat-side]")).toBeVisible();
   await page.locator("[data-chat-wide-toggle]").click();
   await page.locator("[data-chat-wide-toggle]").click();
-  await expect(page.getByRole("list", { name: "手順" })).toBeVisible();
+  await expect(steps).toBeVisible();
 });

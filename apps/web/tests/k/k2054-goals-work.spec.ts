@@ -128,7 +128,9 @@ test("K2054-UI-007 自分の目標：目標とチケットと数の要約が出�
 }) => {
   const m = await mock(page);
   await openAt(page, owner.token, "/my-progress");
-  await expect(page.getByText("4 件 ／ 10 件", { exact: true })).toBeVisible(WAIT);
+  await expect(
+    page.getByRole("region", { name: "自分の数の要約" }).getByText("4 件 ／ 10 件", { exact: true }),
+  ).toBeVisible(WAIT);
   await expect(page.getByText("提案を送る", { exact: true }).first()).toBeVisible();
   await button(page, "実績を入れる").click();
   await expect(page.getByRole("dialog")).toBeVisible();

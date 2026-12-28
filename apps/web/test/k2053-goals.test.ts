@@ -108,8 +108,8 @@ describe("K-2053 目標の行と字", () => {
     expect(goalState(mineRow, TODAY)?.label).toBe("合意待ち");
     expect(of({ agreement: "declined" })?.label).toBe("断られた");
     expect(goalState(teamRow, TODAY)?.label).toBe("達成");
-    expect(of({ pct: 60 })).toEqual({ label: "遅れ", tone: "danger", num: "danger" });
-    expect(of({ pct: 90 })).toEqual({ label: "遅れ", tone: "danger", num: "warning" });
+    expect(of({ pct: 60 })).toEqual({ label: "遅れ", tone: "danger", num: "danger", color_key: "red" });
+    expect(of({ pct: 90 })).toEqual({ label: "遅れ", tone: "danger", num: "warning", color_key: "red" });
     expect(of({ pct: 98 })?.label).toBe("順調");
     expect(of({ pct: 60, period_end: "2026-12-28" })?.label).toBe("未達");
     expect(of({ pct: 60, period_start: "2026-12-01", period_end: "2027-02-28" })?.label).toBe("順調");

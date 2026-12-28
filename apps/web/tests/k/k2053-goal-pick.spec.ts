@@ -2,7 +2,7 @@
 //   行 ID（K2053-UI-…）は 11_tickets/K-2053.md の表と 1 対 1
 import { expect, test } from "@playwright/test";
 import { mockList, open } from "./list-mock";
-import { DAY, NOW, PATH, body, btn, fail, ok, queue, queueRow, tid, todayApi } from "./k2037-today-mock";
+import { DAY, NOW, PATH, btn, fail, ok, queue, queueRow, tid, todayApi } from "./k2037-today-mock";
 import { BOARD, TEAM } from "./k2053-goals-sample";
 
 const ORPHANS = queue("orphan", [queueRow(13)], { blocked: 0, pool: 0, orphan: 1 });
@@ -43,5 +43,6 @@ test("K2053-UI-031 目標の口が読めない時は訳を知らせ、小窓は�
   const d = page.getByRole("dialog", { name: "目標を選ぶ" });
   await expect(page.getByText(/Kaname の調子が悪くなっています/).first()).toBeVisible();
   await expect(d.getByRole("radio", { name: "自主目標にする" })).toBeVisible();
-  await expect(body(page)).toBeAttached();
+  // 小窓が開いている間、下の頁は読み上げから隠れる。隠れた物も含めて、頁が消えていないのを見る
+  await expect(page.getByRole("region", { name: "今日やること", exact: true, includeHidden: true })).toBeAttached();
 });
