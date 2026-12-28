@@ -232,6 +232,11 @@
   color: var(--k-on-surface-variant);
   text-decoration: none;
 }
+@media (max-width: 767px) {
+  .k-oq-subnav a {
+    min-height: var(--k-c-button-outlined-height);
+  }
+}
 .k-oq-subnav a[aria-current="page"] {
   background: var(--k-surface-variant);
   color: var(--k-on-surface);
