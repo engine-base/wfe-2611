@@ -19,9 +19,9 @@ export interface MockEntry {
 export const MOCKS: readonly MockEntry[] = [
   { id: "v2-today", screen: "today", label: "今日やること", ticket: "K-2001", route: "/tickets?view=today", source: "06_mockup/v1/v1-today.html" },
   { id: "v2-ticket-board", screen: "ticket-board", label: "チケット（カンバン）", ticket: "K-2050", route: "/tickets?view=board", source: "" },
-  { id: "v2-my-progress", screen: "my-progress", label: "自分の目標", ticket: "K-2054", route: "/my-progress", source: "06_mockup/v1/v1-my-progress.html" },
-  { id: "v2-review", screen: "review", label: "ふりかえり", ticket: "K-2054", route: "/review", source: "06_mockup/v1/v1-review.html" },
-  { id: "v2-hypotheses", screen: "hypotheses", label: "仮説と施策", ticket: "K-2054", route: "/hypotheses", source: "06_mockup/v1/v1-hypotheses.html" },
+  { id: "v2-my-progress", screen: "my-progress", label: "自分の目標", ticket: "K-2001", route: "/my-progress", source: "06_mockup/v1/v1-my-progress.html" },
+  { id: "v2-review", screen: "review", label: "ふりかえり", ticket: "K-2002", route: "/review", source: "06_mockup/v1/v1-review.html" },
+  { id: "v2-hypotheses", screen: "hypotheses", label: "仮説と施策", ticket: "K-2002", route: "/hypotheses", source: "06_mockup/v1/v1-hypotheses.html" },
   { id: "v2-goals", screen: "goals", label: "目標", ticket: "K-2002", route: "/goals", source: "06_mockup/v1/v1-goals.html" },
   { id: "v2-goal-allocation", screen: "goal-allocation", label: "目標の配分", ticket: "K-2003", route: "/goals/:id/allocation", source: "06_mockup/v1/v1-goal-allocation.html" },
   { id: "v2-goal-edit", screen: "goal-edit", label: "目標を改訂する", ticket: "K-2003", route: "/goals/:id/edit", source: "06_mockup/v1/v1-goal-edit.html" },
