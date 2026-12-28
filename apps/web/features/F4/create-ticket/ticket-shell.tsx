@@ -25,7 +25,7 @@ import { initialOf } from "@/components/k/tone";
 import { ServiceBands, ServiceGate } from "@/features/F12/help/service-bands";
 import * as F7 from "@/features/F7/shell-slots";
 import { MeMenuBox, OrgMenuBox } from "@/features/F10/account/me-menu";
-import { ledgerInside } from "@/features/V2/records/ledger-nav";
+import { ledgerInside } from "./ledger-nav";
 import { InvitationsDialog, NewWorkspaceDialog } from "@/features/F10/account/workspace-dialogs";
 import { call } from "@/lib/api/call";
 import { getToken } from "@/lib/api/client";

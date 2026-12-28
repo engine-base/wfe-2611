@@ -7,7 +7,7 @@ import { isLedgerDef, isLedgerMeta, withFills, type LedgerMetaA } from "@/featur
 import { call } from "@/lib/api/call";
 import { ONCE } from "@/lib/api/once";
 import type { ScreenId } from "@/lib/nav";
-import { ledgerOf, type LedgerA } from "./answer";
+import { ledgerOf, type LedgerA } from "@/features/V2/records/answer";
 
 export type Read<T> = { kind: "ok"; data: T } | { kind: "failed"; code: string };
 export interface LedgerBoard {

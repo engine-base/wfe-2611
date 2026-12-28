@@ -119,15 +119,24 @@ function Page({
   dialog,
   notice,
   belong,
+  members,
 }: {
   theme: Theme;
   d?: MemberDetailData;
   belong?: BelongActs;
+  /** 第 2 ナビの人数（引き継ぎ先の並びを読んだ後の「外す」だけ・K-2036） */
+  members?: number;
   dialog?: ReactNode;
   notice?: ReactNode;
 }) {
   return (
-    <WsFrame theme={theme} active="members" tail={d.name} dialog={dialog}>
+    <WsFrame
+      theme={theme}
+      active="members"
+      tail={d.name}
+      dialog={dialog}
+      {...(members === undefined ? {} : { members })}
+    >
       <MemberPage
         d={d}
         company={COMPANY}
@@ -141,7 +150,7 @@ function Page({
 
 function remove(theme: Theme, mode: RemoveMode): ReactNode {
   const rows = mode === "none" ? [] : TICKETS;
-  return <Page theme={theme} dialog={<RemoveDialog name="鈴木 一郎" mode={mode} tickets={rows} />} />;
+  return <Page theme={theme} members={6} dialog={<RemoveDialog name="鈴木 一郎" mode={mode} tickets={rows} />} />;
 }
 
 export function renderMember(id: string, theme: Theme): ReactNode | null {
@@ -231,6 +240,7 @@ export function renderMember(id: string, theme: Theme): ReactNode | null {
         <Page
           theme={theme}
           d={LAST_ADMIN}
+          members={6}
           notice={
             <Callout tone="danger" title="外せません">
               佐藤 花子は、いまの管理者の最後の 1 人です。先にほかの人を管理者にしてから、外してください

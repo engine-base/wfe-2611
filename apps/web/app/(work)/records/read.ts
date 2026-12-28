@@ -4,14 +4,14 @@ import { CATALOG } from "@kaname/errors/catalog";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import { isDetail, isListMeta, isRecord } from "@/features/V2/records/answer";
 import type { DetailA, RecordList } from "@/features/V2/records/answer";
-import { DEFS_KEY, failed, listKey, useLedgerDefsQuery } from "@/features/V2/records/defs";
-import type { LedgerBoard, Read } from "@/features/V2/records/defs";
+import { DEFS_KEY, failed, listKey, useLedgerDefsQuery } from "@/features/F4/create-ticket/ledger-defs";
+import type { LedgerBoard, Read } from "@/features/F4/create-ticket/ledger-defs";
 import { call, type CallErr } from "@/lib/api/call";
 
 export const recordKey = (id: string) => ["k2019", "record", id] as const;
 /** 読む口は 1 回だけ（押して読み直す時だけ読み直す）。外枠の口と同じ決まりを使う */
 export { ONCE } from "@/lib/api/once";
-/** 会社の台帳を読む口と置き場は、左のメニューと台帳の形と同じ 1 つ（features/V2/records/defs.ts） */
+/** 会社の台帳を読む口と置き場は、左のメニューと台帳の形と同じ 1 つ（features/F4/create-ticket/ledger-defs.ts） */
 export { DEFS_KEY, listKey, useLedgerDefsQuery, type LedgerBoard, type Read };
 
 /** 権限が無い時の正本の文の番号 */

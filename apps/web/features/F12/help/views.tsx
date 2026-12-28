@@ -176,7 +176,7 @@ export function HelpHome({
           sub="運営からのお知らせと、運営への問い合わせ"
           actions={ask}
         />
-        <div className="k-uh-top">{loading}</div>
+        {loading}
       </PageBody>
     );
   const none = notices.length === 0 && inquiries.length === 0;

@@ -1,6 +1,6 @@
 "use client";
 // 台帳の形 /settings/ledgers（K-2018）の口 3 本（読む・保存・マネージャーに頼む）を呼ぶ。
-//   読む口は台帳・左のメニューと同じ 1 つ（features/V2/records/defs.ts）：置き場に在れば読まない・グループやタブを替えても読み直さない。
+//   読む口は台帳・左のメニューと同じ 1 つ（features/F4/create-ticket/ledger-defs.ts）：置き場に在れば読まない・グループやタブを替えても読み直さない。
 //   保存の答え（data）でその台帳だけ差し替え、読み直さない（409 E-LDG-002 の時だけ読み直す）。答えを待つ間は次を送らない
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
@@ -8,7 +8,13 @@ import { CATALOG } from "@kaname/errors/catalog";
 import { PAGE_ERROR } from "@/components/k/error-of";
 import { isLedgerDef, withFills, type LedgerFieldA, type LedgerStageA } from "@/features/V2/ledger-def/to-view";
 import { ledgerOf } from "@/features/V2/records/answer";
-import { DEFS_KEY, listKey, useLedgerDefsQuery, type LedgerBoard, type Read } from "@/features/V2/records/defs";
+import {
+  DEFS_KEY,
+  listKey,
+  useLedgerDefsQuery,
+  type LedgerBoard,
+  type Read,
+} from "@/features/F4/create-ticket/ledger-defs";
 import { call, type CallErr } from "@/lib/api/call";
 
 export const SCREEN = "ledger-def";

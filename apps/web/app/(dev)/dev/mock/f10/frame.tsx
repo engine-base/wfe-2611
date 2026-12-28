@@ -72,7 +72,7 @@ export function WsFrame({
 }: Omit<FrameProps, "screen" | "crumbs" | "children"> & {
   active: keyof typeof WS_LABEL;
   tail?: string;
-  /** 第 2 ナビの人数の札（メンバーの一覧だけが渡す） */
+  /** 第 2 ナビの人数の札（並びを読んだ後の形だけが渡す） */
   members?: number;
   children: ReactNode;
 }) {
@@ -82,7 +82,7 @@ export function WsFrame({
     <Frame {...frame} screen={tail ? "member-detail" : WS_SCREEN[active]} crumbs={crumbs}>
       <WsHead name="ENGINE BASE" initial="E" />
       <div className="k-me-wrap">
-        {/* 人数の札はメンバーの一覧だけ（K-419 の重ならない数）。1 人の画面・記録・設定は並びを読まないので札を出さない（K-819・K-825・K-831 の本番と同じ） */}
+        {/* 人数の札は、メンバーの並びを読んだ後だけ（K-419 の重ならない数・K-2036）：メンバーの一覧と、引き継ぎ先の並びを読む「外す」。ほかの下絵は並びを読む前の形なので札を出さない */}
         <WsSub
           {...(members !== undefined ? { members } : {})}
           active={active}
