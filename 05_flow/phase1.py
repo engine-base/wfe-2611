@@ -296,11 +296,12 @@ NAV_SECTIONS = [
  ("approvals", "承認待ち", "check", ["approvals"], ["D-127.10", "D-125.107"]),
  ("ai", "（名前）のAI", "bot", ["ai-activity", "clone-chat", "skills"], ["D-200.9", "D-127.10", "D-127.11", "D-128.16", "D-128.38", "D-128.40", "D-152.22"]),
  ("knowledge", "ナレッジ", "book", ["knowledge"], ["D-127.10", "D-125.109"]),
- ("company", "ワークスペースの管理", "building", ["members", "member-detail", "layers", "masters", "audit", "company-settings", "billing", "account-close", "llm-routes", "ledger-def", "company-model"], ["D-127.10", "D-128.47", "D-128.48", "D-200.6", "D-200.7", "D-200.8"]),
+ ("company", "ワークスペースの管理", "building", ["members", "member-detail", "layers", "masters", "audit", "company-settings", "billing", "account-close", "llm-routes"], ["D-127.10", "D-128.47", "D-128.48", "D-200.6", "D-200.7", "D-200.8"]),
  ("requests", "届いた依頼", "briefcase", ["requests"], ["D-127.10", "D-155.35"]),
- # v2 で増える主ナビ（下見 /dev/mock/v2 の左のメニュー）：本番の項目のすぐ下に タスク・台帳
- ("tasks", "タスク", "list-checks", ["tasks"], ["D-200.14"]),
- ("records", "台帳", "clipboard-list", ["records", "record-detail"], ["D-200.11"]),
+ # v2 で増えた主ナビ（K-2017・通した下絵 /dev/mock/v2 の並び：届いた依頼のすぐ下に タスク・台帳・会社モデル）。目標は目標の葉が 台帳 と 会社モデル の間に足す
+ ("tasks", "タスク", "list-checks", ["tasks"], ["D-200.14", "D-068"]),
+ ("records", "台帳", "clipboard-list", ["records", "ledger-def", "record-detail"], ["D-200.11", "D-038", "D-039"]),
+ ("model", "会社モデル", "building-2", ["company-model"], ["D-200.13", "D-003"]),
  ("me", "自分のメニュー", "circle-user", ["account", "credentials", "bridge-setup", "inquiry", "notices"], ["D-127.10", "D-128.55", "D-128.71"]),
  ("portal", "クライアントの場所", "inbox", ["portal"], ["D-127.10", "D-125.46"]),
  ("admin", "運営", "life-buoy", ["ops-home", "ops-tenant", "ops-support", "ops-notices", "ops-billing", "ops-skills", "ops-plans", "ops-llm", "ops-disclosure", "ops-team"], ["D-127.10", "D-125.129", "D-128.67", "D-200.2", "D-200.4", "D-200.5"]),
@@ -308,9 +309,9 @@ NAV_SECTIONS = [
 # 下のタブ（スマホ）に出す短い名前（K-138・キャンバス MobileList）。並べ方の正は 1 か所（screen-derivation §6）なので、名前もここに持つ
 NAV_TABS = {"tickets": "チケット", "approvals": "承認", "ai": "AI"}
 NAV_SECTIONS_BY_ROLE = {
- "R1": ["tickets", "approvals", "ai", "knowledge", "company", "requests", "tasks", "records", "me"],
- "R2": ["tickets", "approvals", "ai", "knowledge", "company", "requests", "tasks", "records", "me"],
- "R3": ["tickets", "approvals", "ai", "knowledge", "company", "tasks", "records", "me"],
+ "R1": ["tickets", "approvals", "ai", "knowledge", "requests", "tasks", "records", "model", "company", "me"],
+ "R2": ["tickets", "approvals", "ai", "knowledge", "requests", "tasks", "records", "model", "company", "me"],
+ "R3": ["tickets", "approvals", "ai", "knowledge", "tasks", "records", "company", "me"],
  "R4": ["portal", "me"],
  "R6": ["admin"],
 }
