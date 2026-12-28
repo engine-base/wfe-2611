@@ -1,5 +1,5 @@
 // 自分に関わるもの（キャンバス Main）の部品（K-251・D-145.9）。数の札 4 つと、表の箱の頭の絞り込みの行。
-//   数を出す口・絞り・並び・条件を保存は機能がまだ（K-67）なので、出すが押せない（aria-disabled・グレー）。表示設定は列を選べる（list-columns.tsx）。
+//   数を出す口・絞り・並びは機能がまだ（K-67）なので、出すが押せない（aria-disabled・グレー）。表示設定は列を選べる（list-columns.tsx）。
 //   本当の値が無い数（札の数・件数・絞りの札の数）は空にする（D-144.2・D-144.3）。[data-value] の中は空のまま
 import { ColumnSettings, type Columns } from "./list-columns";
 import { aiNowTitle } from "./list-side";
@@ -55,9 +55,6 @@ export function MineFilter({ columns, name }: { columns: Columns; name: string }
       <span className="k-list-tools">
         <span className="k-list-off k-list-dim" aria-disabled="true" title="並び（準備中）">
           並び：期限の近い順 ▾
-        </span>
-        <span className="k-list-tool" aria-disabled="true" title="条件を保存（準備中）">
-          条件を保存
         </span>
         <ColumnSettings columns={columns} title="自分に関わるものの見え方" extra={<MineViewItems name={name} />} />
       </span>

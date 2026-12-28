@@ -314,9 +314,6 @@ function MineDesktop({ theme }: { theme: Theme }) {
                   <button type="button" className="k-list-tool" aria-haspopup="menu">
                     並び：期限の近い順 ▾
                   </button>
-                  <button type="button" className="k-list-tool">
-                    条件を保存
-                  </button>
                   <ColumnSettings columns={COLUMNS} title="自分に関わるものの見え方" />
                 </span>
               </div>

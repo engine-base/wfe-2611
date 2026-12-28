@@ -124,7 +124,7 @@ test("K1960-UI-005 使った量の箱を出さない状態（PC がまだ使え�
   expect(calls.n).toBe(0);
 });
 
-test("K1946-UI-001 週の枠だけ値が在る：2 つ目の箱「週の枠」に「いま 77% ・ MM/DD HH:MM にまた満ちる」と長さ 77% の帯。5 時間の枠は空のまま。内訳の題は「ワークスペースごとの内訳（週の枠）」で行は無い", async ({
+test("K1946-UI-001 週の枠だけ値が在る：2 つ目の箱「週の枠」に「いま 77% ・ MM/DD HH:MM にまた満ちる」と長さ 77% の帯。5 時間の枠は空のまま。「ワークスペースごとの内訳」は出さない（K-2058）", async ({
   page,
 }) => {
   await mockApi(page, [mac()]);
@@ -138,7 +138,6 @@ test("K1946-UI-001 週の枠だけ値が在る：2 つ目の箱「週の枠」�
   const five = box(page, "5 時間の枠");
   await expect(five.locator("progress")).toHaveCount(0);
   expect(await five.innerText()).not.toMatch(/\d+\s*%/);
-  const per = page.locator(`${BODY} .k-pc-card`, { hasText: "ワークスペースごとの内訳（週の枠）" });
-  await expect(per).toBeVisible();
-  await expect(per.locator(".k-pc-row")).toHaveCount(0);
+  // 値の無い「ワークスペースごとの内訳」は出さない（K-2058）
+  await expect(page.locator(BODY)).not.toContainText("ワークスペースごとの内訳");
 });

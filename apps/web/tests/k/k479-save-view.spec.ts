@@ -181,7 +181,7 @@ test("K479-UI-001 小窓を開く：一覧（営業）で絞って「検索条�
   expect(saved.writes).toEqual([]);
 });
 
-test("K479-UI-002 見える人：グループの一覧では「自分だけ」（押した形）と「営業グループの全員」が選べる。グループを選んでいない自分に関わるものの「条件を保存」は押せない形（aria-disabled・薄さ 0.55・押しても小窓は開かず口を呼ばない）", async ({
+test("K479-UI-002 見える人：グループの一覧では「自分だけ」（押した形）と「営業グループの全員」が選べる。グループを選んでいない自分に関わるものには「条件を保存」を出さない（K-2058）", async ({
   page,
 }) => {
   const { saved } = await setup(page);
@@ -200,8 +200,7 @@ test("K479-UI-002 見える人：グループの一覧では「自分だけ」�
   const mineSave = page
     .getByRole("group", { name: "自分に関わるものの絞り込み", exact: true })
     .getByRole("button", { name: "条件を保存", exact: true });
-  await expect(mineSave).toHaveAttribute("aria-disabled", "true");
-  await mineSave.click({ force: true });
+  await expect(mineSave).toHaveCount(0);
   await expect(dlg(page)).toHaveCount(0);
   expect(saved.writes).toEqual([]);
 });
@@ -621,16 +620,13 @@ test("K479-UI-020 幅 320・375・768・1024・1440：小窓（保存・名前�
   }
 });
 
-test("K479-UI-024 グループを選んでいないすべての一覧（?view=all・scope なし）の「検索条件を保存」も押せない形：aria-disabled・押しても小窓は開かず口を呼ばない（保存先のグループが決まらない）", async ({
+test("K479-UI-024 グループを選んでいないすべての一覧（?view=all・scope なし）には「検索条件を保存」を出さない（保存先のグループが決まらない・K-2058）。口も呼ばない", async ({
   page,
 }) => {
   const { saved } = await setup(page);
   await open(page, "/tickets?view=all");
   await expect(rowsOf(page)).toHaveCount(3);
-  const b = saveBtn(page);
-  await expect(b).toHaveAttribute("aria-disabled", "true");
-  expect(await b.getAttribute("title")).toContain("グループの一覧で保存できます");
-  await b.click({ force: true });
+  await expect(saveBtn(page)).toHaveCount(0);
   await expect(dlg(page)).toHaveCount(0);
   expect(saved.writes).toEqual([]);
 });

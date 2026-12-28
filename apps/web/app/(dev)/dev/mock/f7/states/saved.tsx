@@ -214,9 +214,6 @@ function MinePage({
                   <span className="k-list-off k-list-dim" aria-disabled="true" title="並び（準備中）">
                     並び：期限の近い順 ▾
                   </span>
-                  <button type="button" className="k-list-tool">
-                    条件を保存
-                  </button>
                   <SettingsButton label="表示設定" {...(settings ? { settings } : {})} />
                 </span>
               </div>

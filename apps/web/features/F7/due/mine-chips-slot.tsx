@@ -1,7 +1,7 @@
 "use client";
 // 一覧の差し込み口：自分に関わるものの絞りの行（K-600 が入れ、K-478 が本物にした）。list-page.tsx の MineFilter を包む（children は出さない）。
 //   絞りの行：見出し・絞りの札（MineChips：すべて・自分が担当・AI に任せている・自分が承認・渡されたもの）・並び（メニュー）・
-//     条件を保存（押せない形・K-479 が動かす）・表示設定（列と、自分に関わるものの見え方＝上の数字・右に出すもの・表の分け方・入れるもの）。
+//     表示設定（列と、自分に関わるものの見え方＝上の数字・右に出すもの・表の分け方・入れるもの）。
 //   札は数の札と同じ絞り（mine-focus.ts・同時に 1 つ・もう一度押すと戻る）。並びは既定（期限の近い順）と同じなら sort を付けない（K-473）。
 //   幅 767 以下は絞りの行と表の代わりに、スマホの本文（MobileMineBody：絞りの札と 1 件 1 行）を描く（overview.css が出し分ける）
 import { useQuery } from "@tanstack/react-query";
@@ -173,9 +173,6 @@ export function MineChipsSlot({ columns, name, extra, onExtra, counts, rows }: M
         <MineChips chips={chips} current={current} onPick={pick} />
         <span className="k-list-tools">
           <SortMenu extra={extra} onExtra={onExtra} />
-          <button type="button" className="k-list-tool" aria-disabled="true" tabIndex={-1} title="条件を保存（準備中）">
-            条件を保存
-          </button>
           <ColumnSettings
             columns={columns}
             title="自分に関わるものの見え方"

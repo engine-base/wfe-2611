@@ -1,0 +1,14 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/F4/ticket-list/list-empty.tsx",
+    "apps/web/features/F4/home/views.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k251-ticket-list-mine.spec.ts",
+    "apps/web/tests/k/k453-home-suggest.spec.ts"
+   ]
+  }
+ ]
+}

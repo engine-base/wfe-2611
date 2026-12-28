@@ -192,7 +192,7 @@ export function PcList({
   );
 }
 
-/** 使った量（5 時間の枠・週の枠）と、ワークスペースごとの内訳（K-1960）。
+/** 使った量（5 時間の枠・週の枠・K-1960）。ワークスペースごとの内訳は、値が無いので出さない（K-2058）。
  *  値は口 getMyUsage の答え（use-usage.ts）。値のある窓は「いま N% ・ HH:MM にまた満ちる」と帯の長さを出す。
  *  値の無い窓・読む前は、今までどおり数も帯の長さも出さない（D-145.9）。
  *  読めなかった時は 5 時間の枠の箱に正本の文を 1 行で出す */
@@ -204,11 +204,6 @@ export function Usage({
   return (
     <>
       <UsageMeters {...(usage ? { usage } : {})} {...(failed ? { failed } : {})} />
-      <section className="k-pc-card" aria-labelledby="pc-per-ws-title">
-        <div className="k-pc-card-head">
-          <h2 id="pc-per-ws-title">ワークスペースごとの内訳（週の枠）</h2>
-        </div>
-      </section>
       <Limits notify={notify ?? null} />
     </>
   );

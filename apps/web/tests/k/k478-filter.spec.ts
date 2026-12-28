@@ -118,7 +118,6 @@ test("K478-UI-005 絞りの札：すべて・自分が担当 11・AI に任せ�
   page,
 }) => {
   const m = await mockMine(page);
-  const writes = countWrites(page);
   await open(page, "/tickets");
   await expect(rowsOf(page)).toHaveCount(3);
   await expect(chip(page, "すべて")).toHaveAttribute("aria-pressed", "true");
@@ -130,11 +129,8 @@ test("K478-UI-005 絞りの札：すべて・自分が担当 11・AI に任せ�
   ] as const)
     await expect(chip(page, label), label).toHaveText(new RegExp(`^${label}\\s*${n}$`));
   await expect(chips(page).locator('[aria-disabled="true"]')).toHaveCount(0);
-  // 「条件を保存」は K-479 が動かすまで押せない形のボタン（button の役・aria-disabled・Tab で止まらない・title に準備中）
-  const save = bar(page).getByRole("button", { name: "条件を保存", exact: true });
-  await expectInert(page, save, "条件を保存", writes);
-  await expect(save).toHaveAttribute("tabindex", "-1");
-  expect(await save.getAttribute("title")).toContain("準備中");
+  // 「条件を保存」は出さない（K-2058）
+  await expect(bar(page).getByRole("button", { name: "条件を保存", exact: true })).toHaveCount(0);
   await chip(page, "自分が担当").click();
   await expect(chip(page, "自分が担当")).toHaveAttribute("aria-pressed", "true");
   await expect(chip(page, "すべて")).toHaveAttribute("aria-pressed", "false");

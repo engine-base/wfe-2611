@@ -1,0 +1,21 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/F7/saved/save-view-dialog.tsx",
+    "apps/web/features/F7/due/mine-chips-slot.tsx",
+    "apps/web/features/F4/ticket-list/list-filter.tsx",
+    "apps/web/features/F4/ticket-list/list-mine-parts.tsx",
+    "apps/web/features/F3/connect-pc/pc-cards.tsx",
+    "apps/web/features/F5/room/create-talk-aside.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k479-save-view.spec.ts",
+    "apps/web/tests/k/k478-filter.spec.ts",
+    "apps/web/tests/k/k1960-usage.spec.ts",
+    "apps/web/tests/k/k230-bridge-content.spec.ts",
+    "apps/web/tests/k/k767-create-talk.spec.ts"
+   ]
+  }
+ ]
+}
