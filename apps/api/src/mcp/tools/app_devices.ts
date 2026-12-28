@@ -7,11 +7,6 @@
 import type { McpTool } from "../types.js";
 import { toResult } from "../gate.js";
 
-type Input = Record<string, unknown>;
-
-/** 識別子を小文字にそろえる（大文字の uuid も同じ物を指す） */
-const idOf = (input: Input): string => String(input["id"]).toLowerCase();
-
 export const tools: readonly McpTool[] = [
   {
     name: "list_my_app_devices",
@@ -48,7 +43,11 @@ export const tools: readonly McpTool[] = [
       required: ["id"],
       additionalProperties: false,
     },
+    // 大文字の uuid も同じ端末を指すので、小文字にそろえて渡す
     run: async (input, api, ctx) =>
-      toResult(await api("askMyAppDevicePermission", { params: { id: idOf(input) } }), ctx.openLink("/settings/app")),
+      toResult(
+        await api("askMyAppDevicePermission", { params: { id: String(input["id"]).toLowerCase() } }),
+        ctx.openLink("/settings/app"),
+      ),
   },
 ];

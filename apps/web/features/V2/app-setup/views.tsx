@@ -45,6 +45,8 @@ export interface PermissionRow {
 }
 
 export interface PermissionNotice {
+  /** どの端末の知らせか（「もう一度たずねる」に渡す。下絵は渡さない） */
+  id?: string;
   kind: "pending" | "denied";
   title: string;
   body: string;
@@ -62,8 +64,12 @@ export interface AppSetupViewProps {
   offline?: boolean;
   /** 通知の種類ごとの受け方（ベル・メール・プッシュ）を決める頁（自分の設定 › お知らせ） */
   noticesHref: string;
-  /** 許可待ちの「もう一度たずねる」を押した時 */
-  onAsk?: () => void;
+  /** 許可待ちの「もう一度たずねる」を押した時（本物の頁は端末の id を受ける。下絵は受けない） */
+  onAsk?: (id?: string) => void;
+  /** 答えを待っている間（「もう一度たずねる」は押せない形） */
+  busy?: boolean;
+  /** 許可の行が 1 つも無い時に出す 1 行（札なし）。渡さなければ何も出さない */
+  emptyPermission?: { name: string; detail: string };
   /** 真なら箱「許可の状態」と帯を出さない（通知の端末の口がまだ無い本物の頁・K-2023） */
   noPermissions?: boolean;
 }
@@ -117,9 +123,21 @@ export function AppSetupFrame({ children }: { children: ReactNode }) {
   );
 }
 
+/** 「もう一度たずねる」を押せない形にする訳（つながっていない時は訳を読める） */
+const ASK_OFFLINE = "つながってから押せます";
+
 export function AppSetupView(p: AppSetupViewProps) {
   const offline = p.offline === true;
   const permissions = p.noPermissions !== true;
+  // 押せない間（つながっていない・答えを待っている）は、押しても何も起きない形にする
+  const askOff = offline || p.busy === true;
+  const askProps = askOff
+    ? ({ "aria-disabled": true, ...(offline ? { title: ASK_OFFLINE } : {}) } as const)
+    : ({} as const);
+  const ask = (id?: string) => {
+    if (!askOff) p.onAsk?.(id);
+  };
+  const noticeId = p.permission?.id;
   return (
     <AppSetupFrame>
       {offline ? (
@@ -134,7 +152,7 @@ export function AppSetupView(p: AppSetupViewProps) {
           sub={p.permission.body}
           acts={
             p.permission.kind === "pending" ? (
-              <Button variant="primary" size="sm" onClick={p.onAsk}>
+              <Button variant="primary" size="sm" onClick={() => ask(noticeId)} {...askProps}>
                 {p.permission.act}
               </Button>
             ) : (
@@ -165,7 +183,9 @@ export function AppSetupView(p: AppSetupViewProps) {
               actions={
                 r.act ? (
                   r.state === "許可待ち" ? (
-                    <RowButton onClick={p.onAsk}>{r.act}</RowButton>
+                    <RowButton onClick={() => ask(r.id)} {...askProps}>
+                      {r.act}
+                    </RowButton>
                   ) : (
                     <RowButton {...soon(r.act)}>{r.act}</RowButton>
                   )
@@ -173,6 +193,9 @@ export function AppSetupView(p: AppSetupViewProps) {
               }
             />
           ))}
+          {p.permissions.length === 0 && p.emptyPermission ? (
+            <SettingRow name={p.emptyPermission.name} detail={p.emptyPermission.detail} />
+          ) : null}
           <SettingNote>許可が無い端末にはプッシュが出ない。受け箱とメールには届く</SettingNote>
         </SettingCard>
       ) : null}
