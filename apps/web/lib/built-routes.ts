@@ -155,6 +155,8 @@ export const BUILT_ROUTES: readonly string[] = [
   "/portal/requests/:id",
   "/portal/requests/new",
   "/portal/tickets/:id",
+  "/records",
+  "/records/:id",
   "/requests",
   "/requests/:id",
   "/settings/app",
