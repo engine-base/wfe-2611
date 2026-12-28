@@ -1,5 +1,5 @@
 // 画面の L1 を実データで流す土台：API（apps/api・3011）と DB（管理者）を直接使って前提を作る。QA が作ったデータだけを触る（G-10）
-import { createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 import { readFileSync } from "node:fs";
 import pg from "pg";
 import { devices, expect, test, type Page } from "@playwright/test";
@@ -28,8 +28,7 @@ export const mailTag = (email: string): string =>
 
 /** 試験の 1 人ごとの届く元（x-forwarded-for）。登録・確認の口は IP ごと 1 分 10 回（契約の rateLimit）。
  *  別々の人を 1 つの IP から続けて作ると、画面の試験を全部流す回（G48）で上限に当たる（K-1114）。上限そのものは口の単体の試験が持つ */
-export const testIp = () =>
-  `10.${(randomBytes(1)[0]! % 250) + 1}.${(randomBytes(1)[0]! % 250) + 1}.${(randomBytes(1)[0]! % 250) + 1}`;
+export const testIp = () => `10.${randomInt(1, 251)}.${randomInt(1, 251)}.${randomInt(1, 251)}`;
 /** 試験のブラウザの名乗り（User-Agent）。playwright.config.ts の projects が使う devices["Desktop Chrome"] と同じ値
  *  （packages/auth の deviceOf では chrome/windows）。試験の機械（Node）から人のログインの印で口を呼ぶ所は、これを付ける：
  *  セッションの見張り（app.session_check・K-20・D-128.120）はセッションを最初に使った端末に結び、違う端末から来たら閉じる。
@@ -214,7 +213,6 @@ export const bridgeRow = (u: { tenantId: string; memberId: string }) =>
 
 /** 閲覧のみ（R4）で参加した人。招待を作って受ける（権限で見えない画面の検査に使う） */
 export async function viewerViaApi() {
-  const { randomBytes } = await import("node:crypto");
   const boss = await signupViaApi("招く会社");
   const token = randomBytes(24).toString("base64url");
   const email = uniqEmail();

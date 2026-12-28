@@ -9,7 +9,7 @@
 //     ログインの口で新しいセッションを作って使う（freshToken・登録は増やさない）。期待結果は変えていない
 //   足した行（書く段・2026-11-19）：010 押す前にログインが切れた・011 と 012 口のほかの断り・013 別のアカウントへ入り直してから押した・014 二度押し
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { API, PW, admin, loginAs, sha256, signupViaApi } from "../_lib/api";
 import { ownIp } from "../_lib/newcomer";
@@ -56,7 +56,7 @@ async function withEntry(u: Owner): Promise<Owner> {
   if (col.length) await admin("update sessions set mfa_pending = false where member_id = $1", [u.memberId]);
   return u;
 }
-const randomIp = () => `10.${IP_NET}.${(randomBytes(1)[0]! % 250) + 1}.${(randomBytes(1)[0]! % 250) + 1}`;
+const randomIp = () => `10.${IP_NET}.${randomInt(1, 251)}.${randomInt(1, 251)}`;
 /** その人の新しいセッションを 1 つ作る（ログインの口を試験の機械から呼ぶ）。セッションを消す試験が、使い回す本人の印（me.token）の代わりに使う。
  *  ログインで作ったセッションは作った端末（user-agent）に結ばれ、別の端末から使うと口が閉じる（D-128.120）ので、この試験のブラウザと同じ名乗りで作る */
 async function freshToken(page: Page, u: Owner): Promise<string> {

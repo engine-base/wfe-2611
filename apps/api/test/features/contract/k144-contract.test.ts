@@ -5,7 +5,7 @@
 //   契約そのもの（openapi の additionalProperties・format: uuid・応答の並び）は scripts/ci/contract_shape_test.py が見る。
 //   決まり（D-129.42）：uuid の欄は入口で正式な uuid の形を確かめ、違えば 422（欄の名前・理由 "uuid"）。中で 500 にしない。知らない項目も 422
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -1169,9 +1169,8 @@ describe("K-144 ㉓ 送る量の守り（D-130.1・PM の判断 2026-11-09）：
 
 /** 縮まない（DB の圧縮で小さくならない）n 字の文：漢字（U+4E00〜U+9FFF・NFKC で変わらない）と 4 バイトの字を混ぜる */
 const noisy = (n: number): string => {
-  const b = randomBytes(n * 2);
   let s = "";
-  for (let i = 0; i < n; i++) s += i % 97 === 0 ? "😀" : String.fromCharCode(0x4e00 + (b.readUInt16LE(i * 2) % 0x5200));
+  for (let i = 0; i < n; i++) s += i % 97 === 0 ? "😀" : String.fromCharCode(0x4e00 + randomInt(0x5200));
   return s;
 };
 
