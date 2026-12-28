@@ -91,6 +91,23 @@ export function TextField({
   );
 }
 
+/** 入力そのものを外の部品が入れる欄（K-2043・カードの番号など）。項目名・補足・理由・枠は Kaname の欄と同じ。
+ *  children は入力の代わりに置く箱（中身は外の部品が描く。値は Kaname の画面に渡らない） */
+export type SlotFieldProps = Common & { disabled?: boolean; children: ReactNode };
+export function SlotField({ disabled = false, children, ...frame }: SlotFieldProps) {
+  return (
+    <Frame {...frame}>
+      <div
+        className="k-input k-input-slot"
+        data-invalid={frame.error ? "true" : undefined}
+        data-disabled={disabled ? "true" : undefined}
+      >
+        {children}
+      </div>
+    </Frame>
+  );
+}
+
 export type TextAreaProps = Common & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "name" | "required">;
 export function TextArea({
   label,

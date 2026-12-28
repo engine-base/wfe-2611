@@ -90,3 +90,26 @@ export const issueInvoices = (body: { month: string; dry_run?: true }) =>
 /** 入金を記録する・取り消す（答えは 1 行） */
 export const recordPayment = (id: string, body: object) =>
   write<BillAnswer>(() => call("recordPayment", { ...opts, params: { id }, body: body as never }), isBillAnswer);
+
+/** 引き落としを始めた数・始められず待ちに戻した数・まだ待っている数（K-2043） */
+export interface ChargeCount {
+  started: number;
+  failed: number;
+  left: number;
+}
+const isCharge = (d: unknown): d is ChargeCount => {
+  const c = d as Partial<Record<keyof ChargeCount, unknown>> | null;
+  return [c?.started, c?.failed, c?.left].every((n) => typeof n === "number");
+};
+/** カードの引き落としを始める。口は 1 回に始める数に上限があるので、進んでいる間は残りが無くなるまで続ける。
+ *  途中で断られたら、それまでの数と残りを返す（始めた物を無かった事にしない） */
+export async function startCharges(): Promise<BillWrite<ChargeCount>> {
+  let sum: ChargeCount = { started: 0, failed: 0, left: 0 };
+  for (;;) {
+    const w = await write<ChargeCount>(() => call("chargeOpsCardInvoices", { ...opts }), isCharge);
+    if (!w.ok) return sum.started > 0 ? { ok: true, data: sum, meta: {} } : w;
+    sum = { started: sum.started + w.data.started, failed: sum.failed + w.data.failed, left: w.data.left };
+    // 落ちた物は待ちに戻っているので、落ちた回で止める（同じ物を何度も頼まない）
+    if (w.data.left === 0 || w.data.failed > 0 || w.data.started === 0) return { ...w, data: sum };
+  }
+}

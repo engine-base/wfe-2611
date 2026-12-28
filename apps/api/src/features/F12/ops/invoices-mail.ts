@@ -20,6 +20,8 @@ export interface MailDeps {
 }
 interface Target {
   tenant_id: string;
+  /** カードで引き落とす会社（K-2043）。振込を頼む文を出さない */
+  card?: boolean;
   admins: { member_id: string; email: string }[];
 }
 
@@ -28,7 +30,7 @@ const yen = (n: number): string => `¥${Math.trunc(n).toLocaleString("ja-JP")}`;
 const ym = (month: string): [string, number] => [month.slice(0, 4), Number(month.slice(5, 7))];
 
 /** 件名・本文・ファイルの名前（代表の答え D-156.77） */
-export function invoiceMail(p: IssuedPdf): { subject: string; text: string; filename: string } {
+export function invoiceMail(p: IssuedPdf, card = false): { subject: string; text: string; filename: string } {
   const [y, m] = ym(p.month);
   return {
     subject: `【Kaname】${y} 年 ${m} 月分の請求書`,
@@ -37,7 +39,9 @@ export function invoiceMail(p: IssuedPdf): { subject: string; text: string; file
       "",
       `${y} 年 ${m} 月分の請求書をお送りします。`,
       `ご請求額：${yen(p.total)}（税込）`,
-      `お支払い期限：${p.dueOn.replaceAll("-", "/")}`,
+      card
+        ? "お支払い：ご登録のカードから引き落とします（お振り込みは要りません）"
+        : `お支払い期限：${p.dueOn.replaceAll("-", "/")}`,
       "",
       "請求書は添付の PDF と、Kaname の 設定 › 請求書 でも見られます。",
     ].join("\n"),
@@ -75,10 +79,11 @@ export async function mailInvoices(
     console.error("[ops] 請求書のメールの宛先を引けなかった");
     return { sent: 0, failed: issued };
   }
-  const byTenant = new Map(targets.map((t) => [t.tenant_id, t.admins]));
+  const byTenant = new Map(targets.map((t) => [t.tenant_id, t]));
   for (const p of pdfs) {
-    const mail = invoiceMail(p);
-    for (const a of byTenant.get(p.tenantId) ?? []) {
+    const target = byTenant.get(p.tenantId);
+    const mail = invoiceMail(p, target?.card === true);
+    for (const a of target?.admins ?? []) {
       try {
         if (!d.mailer) throw new Error("送出の 1 か所が無い");
         await d.mailer({

@@ -1,5 +1,5 @@
 "use client";
-// 請求書の画面（K-960・画面 billing・道 /billing）。外枠（TicketShell）の中に、支払い条件・振込先・請求先・請求書の表。
+// 請求書の画面（K-960・画面 billing・道 /billing）。外枠（TicketShell）の中に、支払い条件・支払い方法（K-2043・「変える」は /billing-setup）・振込先・請求先・請求書の表。
 //   見た目はモック /dev/mock/f12-user の ub-bills・ub-bills-overdue・ub-bills-empty・ub-contact・ub-bills-noaccess と同じ部品（views.tsx）。
 //   読む口 getBilling は 1 回。403 は「見られない」（E-PAGE-002）、ほかの失敗は「読めなかった」（E-PAGE-007・「もう一度」で読み直す）。
 //   「PDF」は押すたびに downloadInvoicePdf（署名 URL は短い期限）→ 新しい窓。開けなければ表の上に知らせ
@@ -10,12 +10,15 @@ import { fetchFile } from "@/lib/api/call";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import { billView, overdueText, termsText } from "./billing-shape";
 import { EditContactDialog } from "./contact-dialog";
+import { methodLine, paymentNotice, showsBank, whenText } from "./payment-shape";
 import { BillingReadError, useBilling } from "./use-billing";
 import { Bills, BillsLoading, type BillView } from "./views";
 
 /** 「設定に戻る」と上の帯の「設定」の行き先（段 11 の設定の画面・切る段の決め 2026-11-23） */
 const SETTINGS_HREF = "/settings/company";
 export const BILLING_CRUMBS = [WS_CRUMB, { label: "設定", href: SETTINGS_HREF }, { label: "請求書" }];
+/** 支払い方法を登録する画面（K-2043）。カードの欄を読み込める見出しはその道の応答だけに付くので、ふつうの <a> で開く */
+const SETUP_HREF = "/billing-setup";
 const PDF_FAILED = "請求書を開けませんでした。もう一度お試しください。";
 
 /** 開いてよい署名 URL（http か https だけ） */
@@ -61,7 +64,7 @@ export function BillingScreen() {
     }
     if (!q.data) return <BillsLoading backHref={SETTINGS_HREF} />;
     const b = q.data;
-    const overdue = overdueText(b);
+    const notice = paymentNotice(b, overdueText(b));
     return (
       <>
         <Bills
@@ -69,7 +72,14 @@ export function BillingScreen() {
           bank={b.payee.lines}
           contact={b.contact}
           bills={b.invoices.map((inv) => ({ ...billView(inv), id: inv.id }))}
-          {...(overdue ? { overdue } : {})}
+          {...(notice ? { overdue: notice.body, overdueTitle: notice.title } : {})}
+          payment={{
+            line: methodLine(b.payment),
+            ...(b.free ? {} : { note: whenText(b.payment.charge_day)[b.payment.method] }),
+            href: SETUP_HREF,
+            canEdit: b.can_edit_contact,
+          }}
+          showBank={showsBank(b.payment)}
           {...(b.free ? { free: true } : {})}
           backHref={SETTINGS_HREF}
           onPdf={(bill) => void onPdf(bill)}

@@ -23,6 +23,17 @@ describe("画面の守りの見出し（ZT11）", () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("upgrade-insecure-requests");
   });
+  it("K2043-UN-006 カードの欄の先を許すのはカードを入れる画面だけ。ほかの画面の見出しには出ない", () => {
+    expect(contentSecurityPolicy(prod)).not.toContain("stripe");
+    const csp = contentSecurityPolicy({ ...prod, cardFields: true });
+    expect(csp).toContain(
+      "frame-src kaname-bridge: https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com",
+    );
+    expect(csp).toMatch(/connect-src [^;]*https:\/\/api\.stripe\.com/);
+    expect(csp).toMatch(/script-src [^;]*'strict-dynamic' https:\/\/js\.stripe\.com/);
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+  });
   it("開発（next dev）だけ eval と ws を許し、HSTS を付けない", () => {
     const h = securityHeaders({ ...prod, dev: true });
     expect(h["Content-Security-Policy"]).toContain("'unsafe-eval'");

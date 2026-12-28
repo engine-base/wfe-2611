@@ -2899,8 +2899,8 @@
    },
    "when": "カード会社が承認しなかった（残高・利用停止・不正の疑い）",
    "false_when": "カード会社が承認した",
-   "message": "カードが拒否されました。別のカードを使うか、カード会社に確認してください。請求書払いに切り替えることもできます",
-   "action": "別のカードで登録する／請求書払いにする",
+   "message": "カードが使えませんでした。別のカードを使うか、カード会社に確認してください。請求書払いに切り替えることもできます",
+   "action": "別のカードを入れる／請求書払いにする",
    "undo": false,
    "layers": [
     "UI",
@@ -2908,17 +2908,17 @@
    ],
    "must_not": false,
    "reproduce": {
-    "setup": "Stripe のテストカード（拒否）",
+    "setup": "決済の会社の試しの環境で、断られる試しのカードを使う",
     "steps": [
-     "Stripe の画面で拒否されるカードを入れる",
-     "Kaname に戻る"
+     "支払い方法でカード払いを選ぶ",
+     "断られる試しのカードを入れて登録する"
     ],
-    "needs": "Stripe のテストモード"
+    "needs": "決済の会社の試しの環境の鍵"
    },
    "severity": "medium",
    "source": [
-    "D-082.2",
-    "D-082.7"
+    "D-082.7",
+    "D-206.2"
    ],
    "support_code": "PAY-001",
    "covers": [
@@ -2933,10 +2933,10 @@
     "state": "x",
     "choke_point": "C7"
    },
-   "when": "カードの本人確認（3D セキュア）が終わらずに戻ってきた",
-   "false_when": "本人確認まで終えて戻った",
-   "message": "カードの本人確認が終わっていません。Stripe の画面でもう一度、カード会社の確認を済ませてください",
-   "action": "Stripe の画面に戻る",
+   "when": "カードの登録を確定しようとしたが、カード会社の本人確認が終わっていない",
+   "false_when": "本人確認まで終えて登録した",
+   "message": "カードの本人確認が終わっていません。もう一度登録して、カード会社の確認を済ませてください",
+   "action": "もう一度登録する",
    "undo": false,
    "layers": [
     "UI",
@@ -2944,16 +2944,17 @@
    ],
    "must_not": false,
    "reproduce": {
-    "setup": "3D セキュアが要るテストカード",
+    "setup": "決済の会社の試しの環境で、本人確認が要る試しのカードを使う",
     "steps": [
+     "カードを入れて登録する",
      "本人確認の途中で閉じる"
     ],
-    "needs": "Stripe のテストモード"
+    "needs": "決済の会社の試しの環境の鍵"
    },
    "severity": "medium",
    "source": [
-    "D-082.2",
-    "D-082.7"
+    "D-082.7",
+    "D-206.2"
    ],
    "support_code": "PAY-002",
    "covers": [
@@ -2968,10 +2969,10 @@
     "state": "n",
     "choke_point": "C7"
    },
-   "when": "引き落としに失敗し、猶予（7 日）の中にいる",
+   "when": "カードの引き落としに失敗し、支払い方法を直してもらう間",
    "false_when": "引き落としに成功した",
-   "message": "今月の引き落としができませんでした。9/23 までに支払い方法を直してください。過ぎると休止になり、AI社員が止まります",
-   "action": "支払い方法を直す（Stripe の画面）",
+   "message": "カードの引き落としができませんでした。別のカードにするか、請求書払いに変えてください",
+   "action": "支払い方法を変える",
    "undo": false,
    "layers": [
     "UI",
@@ -2980,16 +2981,16 @@
    ],
    "must_not": true,
    "reproduce": {
-    "setup": "Stripe のテストで引き落とし失敗",
+    "setup": "カード払いの会社の請求書で、引き落としの失敗の知らせを受ける",
     "steps": [
-     "webhook invoice.payment_failed を受ける"
+     "プランと支払いを開く"
     ],
-    "needs": "Stripe のテストモード"
+    "needs": "なし"
    },
    "severity": "high",
    "source": [
-    "D-082.4",
-    "D-082.7"
+    "D-082.7",
+    "D-206.4"
    ],
    "support_code": "PAY-003",
    "covers": [
@@ -3040,10 +3041,10 @@
     "state": "n",
     "choke_point": "C7"
    },
-   "when": "Stripe からの webhook の署名が合わない（偽物・古い鍵）",
+   "when": "決済の会社からの知らせの署名が合わない（偽物・古い鍵・時刻のずれ）",
    "false_when": "署名が合う",
    "message": "決済事業者からの通知の署名が合いませんでした。通知は処理していません。運営が鍵を確かめます",
-   "action": "運営に連絡（自動で記録済み）",
+   "action": "運営が受け口の鍵を確かめる",
    "undo": false,
    "layers": [
     "API",
@@ -3051,16 +3052,17 @@
    ],
    "must_not": true,
    "reproduce": {
-    "setup": "署名の無い webhook を送る",
+    "setup": "署名の無い知らせを送る",
     "steps": [
-     "POST /webhooks/stripe に偽の本文"
+     "POST /api/webhooks/payment に偽の本文"
     ],
     "needs": "curl"
    },
    "severity": "high",
    "source": [
     "D-082.3",
-    "D-082.7"
+    "D-082.7",
+    "D-206.1"
    ],
    "support_code": "PAY-005",
    "covers": [
@@ -3069,16 +3071,16 @@
   },
   {
    "id": "E-PAY-006",
-   "class": "payment",
+   "class": "external",
    "where": {
-    "screen": "billing",
-    "state": "n",
+    "screen": "billing-setup",
+    "state": "x",
     "choke_point": "C7"
    },
-   "when": "Stripe のポータル（カード変更・領収書）が開けない",
-   "false_when": "ポータルが開く",
-   "message": "カードの変更画面（Stripe）が今開けません。しばらくしてからもう一度お試しください。請求は止まりません",
-   "action": "もう一度開く",
+   "when": "決済の会社につながらない・頼みを断られた",
+   "false_when": "決済の会社につながる",
+   "message": "カードの手続きが今できません。しばらくしてからもう一度お試しください",
+   "action": "もう一度試す",
    "undo": false,
    "layers": [
     "UI",
@@ -3086,16 +3088,16 @@
    ],
    "must_not": false,
    "reproduce": {
-    "setup": "Stripe の API を切る",
+    "setup": "決済の会社の答えが無い状態にする",
     "steps": [
-     "支払い方法 › 変更 を押す"
+     "カードを登録する"
     ],
-    "needs": "Stripe のテストモード"
+    "needs": "なし"
    },
    "severity": "low",
    "source": [
-    "D-082.2",
-    "D-082.6"
+    "D-082.7",
+    "D-206.2"
    ],
    "support_code": "PAY-006",
    "covers": [

@@ -7,9 +7,11 @@
   padding-top: var(--k-s-md);
   min-width: 0;
 }
+/* 名前・値・押す物の 3 列は、行をまたいでそろえる（支払い方法・振込先・請求先・K-2043） */
 .k-ub-terms {
   display: grid;
-  gap: var(--k-s-sm);
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  gap: var(--k-s-sm) var(--k-s-md);
   margin: 0;
   padding: var(--k-s-md);
   border: var(--k-c-dialog-group-border);
@@ -18,7 +20,8 @@
 }
 .k-ub-terms > div {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   gap: var(--k-s-sm) var(--k-s-md);
   align-items: start;
   font-size: var(--k-text-body);
@@ -102,6 +105,7 @@
     grid-column: 1;
     grid-row: auto;
   }
+  .k-ub-terms,
   .k-ub-terms > div {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -40,6 +40,8 @@ export const OPS_LINES: Readonly<Record<string, (r: LineRow) => string>> = {
   "invoice.issue": (r) => withLabel("請求書を出した", r),
   "invoice.overdue_notice": (r) => withLabel("支払いの期限を過ぎた知らせを出した", r),
   "payment.record": (r) => withLabel("入金を記録した", r),
+  "payment.card_charge": (r) => withLabel("カードの引き落としを始めた", r),
+  "payment.card_charge_stop": (r) => withLabel("カードの引き落としを始められなかった", r),
   "notice.send": () => "お知らせを送った",
   "pwned.acknowledge": () => "登録のときのパスワードの確かめを見直した",
   "inquiry.reply": (r) => inquiry(r, "に返した"),

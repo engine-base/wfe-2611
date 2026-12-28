@@ -55,6 +55,7 @@ const cols = (onPay?: (id: string) => void): RespColumn<BillsRow>[] => [
   { key: "ws", header: "ワークスペース", cell: (r) => r.ws },
   { key: "plan", header: "プラン", cell: (r) => r.plan },
   { key: "amount", header: "金額（税込）", num: true, cell: (r) => r.amount },
+  { key: "method", header: "支払い方法", cell: (r) => r.method },
   {
     key: "state",
     header: "状態",
@@ -125,6 +126,8 @@ export interface BillsPageProps {
   /** ［<先月> 月分をまとめて出す］の字 */
   issueLabel?: string;
   onIssue?: () => void;
+  /** まだ引き落としを始めていないカードの請求書の数と、始めるとき（K-2043。0 件なら出さない） */
+  charge?: { count: number; busy: boolean; onStart: () => void } | null;
   onPay?: (id: string) => void;
   status?: BillsStatus | null;
   /** 渡したときだけ［請求書の型］を押せるリンクにする（渡さなければ href の無い押せない形） */
@@ -169,6 +172,7 @@ export function BillsPage({
   sub = "10 月分 ・ 5 件",
   issueLabel = "10 月分をまとめて出す",
   onIssue,
+  charge,
   onPay,
   status,
   templateHref,
@@ -245,10 +249,16 @@ export function BillsPage({
         )}
         <Note>
           ［まとめて出す］を押すと、締めた月の請求書を確かめてからまとめて出す。出すと各ワークスペースの請求書の画面に出る。期限を過ぎたものは前の月の分も上に出し、期限から
-          7 日を過ぎたら「止める案」が出る（止めるかは人が決める）。入金は 1
-          件ずつ記録する（銀行とつないだ自動の消し込みは後のフェーズ）。値段は仮
+          7
+          日を過ぎたら「止める案」が出る（止めるかは人が決める）。カードの会社は、請求書を出すと自動で引き落とす。振込の入金は
+          1 件ずつ記録する（銀行とつないだ自動の消し込みは後のフェーズ）。値段は仮
         </Note>
         <div className="k-oq-end">
+          {charge ? (
+            <Button variant="outlined" loading={charge.busy} onClick={charge.onStart}>
+              {`カードの引き落としを始める（${charge.count} 件）`}
+            </Button>
+          ) : null}
           <Button variant="secondary" {...(onIssue ? { onClick: onIssue } : {})}>
             {issueLabel}
           </Button>

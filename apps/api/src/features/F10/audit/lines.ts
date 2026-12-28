@@ -37,6 +37,12 @@ const named = (head: string, name: string | null, tail: string): string =>
 const onTicket = (r: LineRow, tail: string): string =>
   r.target_label ? `チケット ${r.target_label} の${tail}` : `チケットの${tail}`;
 
+/** 支払いの行：payload の字を（）で足す */
+const withPay = (text: string, r: LineRow): string => {
+  const label = str(r.payload["target_label"]);
+  return label ? `${text}（${label}）` : text;
+};
+
 const LINES: Record<string, (r: LineRow) => string> = {
   "tickets.delete": (r) => (r.target_label ? `チケット ${r.target_label} を消した` : "チケットを消した"),
   "invitation.created": () => "メンバーを招いた",
@@ -117,6 +123,11 @@ const LINES: Record<string, (r: LineRow) => string> = {
   "task_note.failed": () => "今日やることの案を作れなかった",
   "talk_digest.item_changed": () => "会話のまとめの行を変えた",
   "ticket.task_mark": (r) => onTicket(r, "次の一手か目標の選びを変えた"),
+  // 支払い方法（K-2043。payload の target_label はブランドと下 4 桁か、請求書の月）
+  "payment.card_save": (r) => withPay("支払い方法をカードにした", r),
+  "payment.card_remove": () => "支払い方法を請求書払いにした",
+  "payment.card_paid": (r) => withPay("カードで支払われた", r),
+  "payment.card_failed": (r) => withPay("カードの引き落としができなかった", r),
 };
 
 /** 1 行の文 */

@@ -43,9 +43,10 @@ VALUE_RANGES = {
 }
 
 _PLAN_CHANGE = {"plan_key": "string", "effective_from": "string", "prorated_amount": "integer", "next_invoice_on": "string"}
-# 運営の請求の 1 行（11 欄・D-156.44）。payments はその請求書の入金の並び { id（uuid）, paid_on, amount, payer_name?, reversed }（取り消しの行そのものは並べない）
+# 運営の請求の 1 行（13 欄・D-156.44・payment_method〔invoice・card〕と card_state〔queued・charging・paid・failed〕は K-2043）。payments はその請求書の入金の並び { id（uuid）, paid_on, amount, payer_name?, reversed }（取り消しの行そのものは並べない）
 _OPS_INVOICE = {"id": "uuid", "workspace": "object", "plan_name": "string?", "month": "string", "amount_total": "integer", "state": "string",
-                "paid_total": "integer", "difference": "integer", "due_on": "string?", "can_record_payment": "boolean", "payments": "array"}
+                "paid_total": "integer", "difference": "integer", "due_on": "string?", "can_record_payment": "boolean",
+                "payment_method": "string", "card_state": "string?", "payments": "array"}
 RESPONSES = {
     "updateBillingContact": ("BillingContact", {"company": "string", "attn": "string", "email": "string"}),
     "changePlan": ("PlanChange", dict(_PLAN_CHANGE)),

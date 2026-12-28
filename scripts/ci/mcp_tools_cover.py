@@ -98,6 +98,8 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         # K-2045：2 段階認証で入れなくなった人の本人確認と、外す・断る・決め
         "sendOpsRecoveryCode", "checkOpsRecoveryCode", "saveOpsRecoveryContact", "resetOpsTwoFactor", "refuseOpsRecovery",
         "getOpsRecoverySettings", "updateOpsRecoverySettings",
+        # K-2043：カードの引き落としを始める口
+        "chargeOpsCardInvoices",
     ),
     "ログイン・認証（範囲の外。MCP は OAuth で入る）": (
         "getInvitation", "acceptInvitation", "requestInvitationResend", "confirmInvitationJoin", "startOpsSetup",
@@ -131,6 +133,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     ),
     "請求・支払い（範囲の外）": (
         "downloadInvoicePdf", "getBilling", "updateBillingContact", "changePlan", "listWorkspacePlans",
+        "startCardSetup", "saveCard", "removeCard",   # カードは画面の中の欄で人が入れる（K-2043）
     ),
     "AI との連携（自分の ChatGPT のアカウントを画面でつなぐ・外す）。ブラウザで本人が許す流れで、Claude から動かす用が無い（K-1951）": (
         "getMyAiLinks", "startChatgptLink", "finishChatgptLink", "removeChatgptLink",

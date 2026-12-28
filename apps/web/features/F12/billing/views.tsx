@@ -1,6 +1,6 @@
 "use client";
 // 請求書・請求先・プランを変える・値段が変わる知らせ（段 13・領域 user・下絵）。値を受け取って描くだけ（口は呼ばない・欄は読むだけ）。
-//   キャンバス WsBills・EdPlan・WsPriceChange を写す。値段は仮（無料 ¥0・チーム ¥15,000・ビジネス ¥40,000）。カード払いは作るまで画面に出さない（K-1913）。
+//   キャンバス WsBills・EdPlan・WsPriceChange を写す。値段は仮（無料 ¥0・チーム ¥15,000・ビジネス ¥40,000）。支払い方法の行はカードと請求書払いの両方（K-2043）。
 import { AppLink } from "@/components/k/app-link";
 import type { Route } from "next";
 import {
@@ -49,6 +49,17 @@ export interface ContactView {
   attn: string;
   email: string;
 }
+/** 支払い方法の行（K-2043）。null は読めなかった（行は出し「—」） */
+export interface PaymentRowView {
+  /** 「カード Visa ···· 4242（有効期限 12/28）」「請求書払い（振込）」 */
+  line: string;
+  /** 行の下の小さい字（いつ引き落とすか・いつ届くか） */
+  note?: string;
+  /** 「変える」の行き先（/billing-setup） */
+  href: string;
+  /** false なら「変える」を押せない形（管理者だけ・D-145.9） */
+  canEdit: boolean;
+}
 export interface BillsProps {
   terms: string;
   bank: readonly string[];
@@ -62,6 +73,12 @@ export interface BillsProps {
   backHref?: string;
   /** 「PDF」を押したとき（渡さなければ今のリンクのまま・K-960） */
   onPdf?: (bill: BillView) => void;
+  /** 支払い方法の行（K-2043。渡さなければ行を出さない＝前の下絵） */
+  payment?: PaymentRowView;
+  /** 振込先の行を出すか（カードで払い、振込で払う請求が残っていなければ出さない・既定 true） */
+  showBank?: boolean;
+  /** 上の注意の題（既定「期限を過ぎた請求があります」） */
+  overdueTitle?: string;
   /** 「変える」を押したとき（K-960） */
   onEditContact?: () => void;
   /** false なら「変える」を押せない形（D-145.9・既定 true） */
@@ -116,6 +133,28 @@ export function BillsLoading({ backHref }: { backHref: string }) {
   );
 }
 
+/** 支払い方法の行：いまの払い方と、支払い方法を登録する画面への入口（K-2043） */
+function PaymentRow({ line, note, href, canEdit }: PaymentRowView) {
+  return (
+    <div>
+      <dt>支払い方法</dt>
+      <dd>
+        {line}
+        {note ? <div className="k-ub-note">{note}</div> : null}
+      </dd>
+      {canEdit ? (
+        <a className="k-btn" data-variant="outlined" data-size="sm" href={href} aria-label="支払い方法を変える">
+          変える
+        </a>
+      ) : (
+        <Button variant="outlined" size="sm" aria-disabled={true} aria-label="支払い方法を変える">
+          変える
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function Bills({
   terms,
   bank,
@@ -128,6 +167,9 @@ export function Bills({
   onEditContact,
   canEditContact = true,
   alert,
+  payment,
+  showBank = true,
+  overdueTitle = "期限を過ぎた請求があります",
 }: BillsProps) {
   return (
     <PageBody labelledBy="bills-title">
@@ -135,19 +177,22 @@ export function Bills({
       <div className="k-ub-top">
         {alert ? <Callout tone="danger">{alert}</Callout> : null}
         {overdue ? (
-          <Callout tone="warn" title="期限を過ぎた請求があります">
+          <Callout tone="warn" title={overdueTitle}>
             {overdue}
           </Callout>
         ) : null}
         <dl className="k-ub-terms">
-          <div>
-            <dt>振込先</dt>
-            <dd>
-              {bank.map((l) => (
-                <div key={l}>{l}</div>
-              ))}
-            </dd>
-          </div>
+          {payment ? <PaymentRow {...payment} /> : null}
+          {showBank ? (
+            <div>
+              <dt>振込先</dt>
+              <dd>
+                {bank.map((l) => (
+                  <div key={l}>{l}</div>
+                ))}
+              </dd>
+            </div>
+          ) : null}
           <div>
             <dt>請求先</dt>
             <dd>
@@ -179,7 +224,9 @@ export function Bills({
           )}
         </Section>
         <p className="k-ub-note">
-          請求書は請求先のメールにも届く。入金は運営が確かめてから「払われた」になる（数日かかることがある）。期限を過ぎると管理者にお知らせが出る。値段は仮
+          {showBank
+            ? "請求書は請求先のメールにも届く。入金は運営が確かめてから「払われた」になる（数日かかることがある）。期限を過ぎると管理者にお知らせが出る。値段は仮"
+            : "請求書は請求先のメールにも届く。カードから引き落とせると「払われた」になる。引き落とせないと管理者にお知らせが出る。値段は仮"}
         </p>
       </div>
     </PageBody>

@@ -267,6 +267,14 @@
   opacity: var(--k-c-input-disabled-opacity);
   cursor: not-allowed;
 }
+/* 入力そのものを外の部品が入れる欄（SlotField・K-2043）：中は 1 行の高さのまま縦の真ん中。焦点の扱い・縁の色は上の書く欄と同じ */
+.k-input-slot {
+  display: grid;
+  align-items: center;
+}
+.k-input-slot[data-disabled] {
+  opacity: var(--k-c-input-disabled-opacity);
+}
 /* パスワードの見る・隠す（D-087）。ボタンは欄の右の中に置き、的は 32px（24px 以上） */
 .k-pw {
   position: relative;

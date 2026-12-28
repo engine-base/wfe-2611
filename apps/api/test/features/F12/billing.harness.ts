@@ -313,8 +313,8 @@ export async function startBilling(prefix: string, hookFiles: readonly string[])
 
 /** 404・409 の体に、欄（field）と details を付けない（在るかを漏らさない・控え帳） */
 export const isFlat = (b: Json): boolean => !("field" in b) && !("details" in b);
-/** getBilling の 7 欄（K-1005 の「画面が使う答えの形」） */
-export const BILLING_KEYS = ["can_edit_contact", "contact", "free", "invoices", "overdue", "payee", "terms"];
+/** getBilling の 8 欄（K-1005 の「画面が使う答えの形」・payment は K-2043） */
+export const BILLING_KEYS = ["can_edit_contact", "contact", "free", "invoices", "overdue", "payee", "payment", "terms"];
 /** 請求書の 1 行（払われていない 6 欄・払われたら paid_on を足して 7 欄） */
 export const INVOICE_KEYS = ["amount_total", "due_on", "id", "issued_on", "month", "state"];
 /** 選べるプランの 1 行の 12 欄（K-1005・summary・recommended・upgrade・upcoming は D-156.43） */
