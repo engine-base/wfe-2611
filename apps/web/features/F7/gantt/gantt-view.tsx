@@ -13,6 +13,9 @@
 //     絞り込みの外の親とマイルストーンは広げない。横に送って見る。続きを読んでも横の期間と位置は動かない。
 //     開いたとき・「今日」・帯を替えたときは今日を左から 1 目盛りの所へ（leftStartOf）。目盛りを替えたら左の端に見えていた日を保つ。「前へ」「次へ」は無い。
 //   絞り込みの外の親（K-1592）：子の上に薄く出す（親→子→孫の段を保つ・押すと窓で開く・期間は動かせない）。
+//   まとめ方（K-2056・D-212）：担当者・マイルストーンごとの見出し（名前と件数・中の一番早い開始〜一番遅い期限）の下にチケットを並べる。無い物は最後の「…なし」。
+//     選びは URL（gantt_by）に残す。まとめている間は親子の段・絞り込みの外の親・マイルストーンの旗を出さない。見出しは動かせず、押しても開かない。
+//     替えて待つ間は前の行を残して薄くし、答えのまとめ方で描く（K-2046）
 //   読みの数（K-1592 のレビューの直し）：言葉は打つのをやめて LIVE_QUERY_WAIT_MS たった字で読む（打つたびには読まない）。
 //     棒を動かした・日を入れた後は、書いた日付をすぐ写し、手元の行数の分を読み直して 1 回で差し替える（data.again）
 //   見えるグループかを確かめている間（waiting・K-1672）：棒・期限なしの口は始めるが、答えも失敗も出さず渡された形だけを描く。
@@ -29,17 +32,34 @@ import { usePhone } from "@/lib/use-phone";
 import { call } from "@/lib/api/call";
 import { jstToday } from "../due/due-dates";
 import { stuckOf, stuckText } from "../due/stuck";
+import { useUrlPick } from "../overview/use-url-pick";
 import { ViewEmpty } from "../overview/view-empty";
 import { useStageLegend } from "../saved/use-list-names";
 import { useDebounced } from "../search/use-search";
 import { useTicketMilestones } from "../../F9/settings/use-milestones";
-import { GanttChart, type GanttMove, type GanttRow, type GanttScale } from "./gantt-chart";
+import {
+  GanttChart,
+  type GanttChartProps,
+  type GanttGroupBy,
+  type GanttMove,
+  type GanttRow,
+  type GanttScale,
+} from "./gantt-chart";
 import { HoldHint } from "./hold-hint";
 import { MoveImpactDialog } from "./move-impact-dialog";
 import { NoDatePanel, type NoDateRow } from "./nodate-panel";
 import { SetDueDialog } from "./set-due-dialog";
 import { leftStartOf, periodOf, type Range, type Row } from "./gantt-period";
 import type { GanttItem, NewDates } from "./gantt-read";
+import {
+  GROUP_KEYS_URL,
+  GROUP_LABEL,
+  formatGroup,
+  groupLinks,
+  groupOfLabel,
+  groupedRows,
+  parseGroup,
+} from "./gantt-group";
 import { useGanttData, useParentRow } from "./use-gantt-data";
 import { daysBetween, useMoveBars, type MoveRow } from "./use-move-bars";
 
@@ -161,6 +181,8 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
   /** 欄に打った言葉（typed）と、口に付ける言葉（q＝打つのをやめて少したった字） */
   const [typed, setTyped] = useState("");
   const q = useDebounced(typed, LIVE_QUERY_WAIT_MS);
+  /** まとめ方（URL に残す・null は親子） */
+  const [group, setGroup] = useUrlPick(GROUP_KEYS_URL, parseGroup, formatGroup);
   const [trayOpen, setTrayOpen] = useState(false);
   const [setDue, setSetDue] = useState<NoDateRow | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
@@ -177,8 +199,8 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
   const filtered = q !== "" || typed !== "" || Object.values(extra).some((v) => v !== "");
   const asked = useRef(new Set<string>());
   const everHad = useRef(false);
-  const data = useGanttData({ scopeId, band: extra, q, enabled: phone === false });
-  const { again, dropNone, loadMore, period } = data;
+  const data = useGanttData({ scopeId, band: extra, q, group, enabled: phone === false });
+  const { again, dropNone, loadMore, period, grouped } = data;
   const milestones = useTicketMilestones("tickets");
   // 凡例は会社の状態のマスタの順（スマホはガントを出さないので読まない）
   const stageMaster = useStageLegend(phone === false);
@@ -202,8 +224,11 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
   const flagSrc = milestones.data;
   const bars = useMemo(() => rowsOf(items, range), [items, range]);
   const rows = useMemo(
-    () => [...flagRowsOf((flagSrc ?? []) as readonly FlagSource[], range), ...bars],
-    [flagSrc, range, bars],
+    () =>
+      grouped
+        ? groupedRows(items, bars, grouped)
+        : [...flagRowsOf((flagSrc ?? []) as readonly FlagSource[], range), ...bars],
+    [flagSrc, range, bars, items, grouped],
   );
   if (data.rows.length > 0 || data.none.rows.length > 0) everHad.current = true;
 
@@ -293,7 +318,10 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
   useEffect(() => {
     closedNow.current = closed;
   }, [closed]);
-  const onMore = useCallback(() => loadMore((got) => visibleOf(got.map(linkOf), closedNow.current).length), [loadMore]);
+  const onMore = useCallback(
+    () => loadMore((got) => visibleOf(group ? groupLinks(got, group) : got.map(linkOf), closedNow.current).length),
+    [loadMore, group],
+  );
 
   // 待つ間は答えも失敗も出さない（幅が分かる前も空白にしない。hook を全部呼んだ後に返す＝答えの後も同じ部品のまま）
   if (waiting) return waiting;
@@ -315,14 +343,15 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
       </section>
     </div>
   );
-  const chartProps = {
+  const chartProps: Omit<GanttChartProps, "rows"> = {
     scale,
     range: chartRange,
     fixed: true,
     scrollTo,
     leftRef,
     today: todayDate,
-    groupBy: "親子" as const,
+    groupBy: group ? GROUP_LABEL[group] : "親子",
+    onGroupBy: (by: GanttGroupBy) => setGroup(groupOfLabel(by)),
     noDateCount: data.none.rows.length,
     noDateMore: data.none.more,
     // 棒・左の表の行を押したら窓で開く。題名は読んだ行の題名（件名の字の「番号 題名」でなく）
@@ -359,6 +388,7 @@ export function GanttView({ scopeId, onOpen, waiting }: GanttViewProps) {
       <GanttChart
         {...chartProps}
         rows={rows}
+        stale={data.regrouping}
         stages={stageMaster}
         readonly={false}
         summary={summaryOf(bars, data.totals, data.more.has, period)}

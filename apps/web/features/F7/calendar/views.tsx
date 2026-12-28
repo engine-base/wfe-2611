@@ -10,4 +10,12 @@ export {
 export { spanCells, type SpanItem } from "./calendar-span";
 export { DayDialog, DayRow, type DayDialogProps, type DayItem, type DayMove } from "./day-dialog";
 export { NoDateTray, type NoDateItem, type NoDateTrayProps } from "./no-date-tray";
-export { buildMonthCells, CAL_SHOWN, WEEKDAYS, type CalCell, type CalItem, type MonthInput } from "./month";
+export {
+  buildMonthCells,
+  buildWeekCells,
+  CAL_SHOWN,
+  WEEKDAYS,
+  type CalCell,
+  type CalItem,
+  type MonthInput,
+} from "./month";
