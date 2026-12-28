@@ -31,7 +31,7 @@ export const tools: readonly McpTool[] = [
     name: "list_conversations",
     title: "自分の AI との会話の一覧を読む",
     description:
-      "自分の AI との会話の一覧を新しい順に返します。続きは答えの meta.cursor を次の cursor に入れて読みます（null なら終わり）。チケットや作る画面の会話・消した会話は出ません。",
+      "自分の AI との会話の一覧を新しい順に返します。続きは答えの meta.cursor を次の cursor に入れて読みます（null なら終わり）。kinds を渡さなければ、チケットや作る画面の会話・消した会話は出ません。kinds に「clone,ticket」を渡すと、チケットのスレッドも同じ並びに出て、1 行に talk_kind と thread（チケットの番号・題・印）が付きます。",
     operationIds: ["listConversations"],
     readOnly: true,
     destructive: false,
@@ -42,11 +42,18 @@ export const tools: readonly McpTool[] = [
       properties: {
         limit: { type: "integer", description: "返す件数（1〜100・既定 30）" },
         cursor: { type: "string", description: "続きの印（前の答えの meta.cursor）" },
+        kinds: {
+          type: "string",
+          description: "一覧に出す会話の種類（clone＝ふつうの会話・ticket＝チケットのスレッド。「clone,ticket」のようにカンマでつなぐ）",
+        },
       },
       additionalProperties: false,
     },
     run: async (input, api, ctx) =>
-      toResult(await api("listConversations", { query: queryOf(input, ["limit", "cursor"]) }), ctx.openLink("/")),
+      toResult(
+        await api("listConversations", { query: queryOf(input, ["limit", "cursor", "kinds"]) }),
+        ctx.openLink("/"),
+      ),
   },
   {
     name: "get_conversation",

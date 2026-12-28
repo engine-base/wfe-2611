@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:d0fd30c1c0a4e30f
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:ce348ee91ee4bf38
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -89,7 +89,7 @@ export interface Ops {
   listCloneActivity: { params: never; query: { "kind"?: string | number; "from"?: string | number; "to"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.CloneActivity[] };
   getCloneGrowth: { params: never; query: never; body: never; data: T.CloneGrowth };
   getCloneNow: { params: never; query: never; body: never; data: T.CloneNow };
-  listConversations: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.ConversationRow[] };
+  listConversations: { params: never; query: { "kinds"?: string | number; "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.ConversationRow[] };
   createConversation: { params: never; query: never; body: T.ConversationsInput; data: T.ConversationCreated };
   getConversation: { params: { id: string }; query: never; body: never; data: T.ConversationView };
   updateConversation: { params: { id: string }; query: never; body: T.UpdateConversationInput; data: T.ConversationUpdated };
@@ -158,6 +158,9 @@ export interface Ops {
   removeChatgptLink: { params: never; query: never; body: never; data: T.ChatgptLinkRemoved };
   finishChatgptLink: { params: never; query: never; body: T.ChatgptLinkFinishInput; data: T.ChatgptLinkState };
   startChatgptLink: { params: never; query: never; body: T.ChatgptLinkStartInput; data: T.ChatgptLinkStarted };
+  listMyAppDevices: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.AppDevice[] };
+  askMyAppDevicePermission: { params: { id: string }; query: never; body: T.AppDeviceAskInput; data: T.AppDeviceAsked };
+  putMyAppDevice: { params: { install_id: string }; query: never; body: T.AppDeviceInput; data: T.AppDevice };
   uploadAvatar: { params: never; query: never; body: T.AvatarUploadInput; data: T.Avatar };
   regenerateBackupCodes: { params: never; query: never; body: T.BackupCodesRegenerateInput; data: T.BackupCodes };
   requestEmailChange: { params: never; query: never; body: T.EmailChangeInput; data: T.EmailChangeRequested };

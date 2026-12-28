@@ -152,6 +152,7 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
         "downloadBridgeRelease", "getLatestBridgeRelease", "reportUsage",
         # v1.0.5 で契約に増える：PC の 1 往復の確かめ（K-1510）
         "askDeviceProbe",
+        "putMyAppDevice",
     ),
     "取引先の口（/portal・取引先の人だけ。MCP は社内の人のアカウント）": (
         "getPortalHome", "uploadPortalAttachment", "listPortalNotices", "createPortalRequest", "getPortalRequest",
@@ -406,7 +407,7 @@ class Constants(unittest.TestCase):
         self.assertEqual(set(m.IN_SCOPE), set(EXPECTED_IN_SCOPE))
         self.assertEqual(len(m.IN_SCOPE), 159)
         want_ex = {op: reason for reason, ops in EXPECTED_EXCLUDED.items() for op in ops}
-        self.assertEqual(len(want_ex), 201)
+        self.assertEqual(len(want_ex), 202)
         self.assertEqual(dict(m.EXCLUDED), want_ex)
         self.assertEqual(set(m.IN_SCOPE) & set(m.EXCLUDED), set())
         self.assertEqual(tuple(m.AUTO_EXCLUDED_PATHS), ("/api/v1/me/ai-connections", "/api/v1/ai-connections"))

@@ -1,7 +1,7 @@
 {
  "version": "v3",
  "skill": "api-design",
- "endpoints_count": 376,
+ "endpoints_count": 379,
  "ac_seeds": [
   {
    "endpoint": "GET /api/v1/action_runs/:id",
@@ -5698,6 +5698,94 @@
     "D-125.150",
     "D-125.158",
     "D-125.167"
+   ]
+  },
+  {
+   "endpoint": "GET /api/v1/me/app-devices",
+   "feature_id": "F-017",
+   "screen_ids": [
+    "account"
+   ],
+   "acts": [
+    "A83"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN GET /api/v1/me/app-devices が「アプリを入れて通知を許可する」として呼ばれたとき THEN Kaname は「push_devices に端末を登録し、通知の届け先の経路に「アプリ」を足す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）",
+    "UNWANTED: IF 端末の一覧を読む処理で例外になったなら、Kaname は 503 と E-PAGE-003 を返し、作った行を返さない",
+    "UNWANTED: IF 120/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: GET /api/v1/me/app-devices の副作用は関門 C2・C6 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-084.1",
+    "D-084.2",
+    "D-084.3",
+    "D-084.4"
+   ]
+  },
+  {
+   "endpoint": "POST /api/v1/me/app-devices/:id/ask",
+   "feature_id": "F-017",
+   "screen_ids": [
+    "account"
+   ],
+   "acts": [
+    "A83"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN POST /api/v1/me/app-devices/:id/ask が「アプリを入れて通知を許可する」として呼ばれたとき THEN Kaname は「push_devices に端末を登録し、通知の届け先の経路に「アプリ」を足す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF 自分の端末でないか無い端末にたずねたなら、Kaname は 404 を返し、在るかを漏らさず何も変えない",
+    "UNWANTED: IF 許可待ちでない端末にたずねたなら、Kaname は 409 を返し、たずねた時刻を書かない",
+    "UNWANTED: IF 道の :id が uuid でないなら、Kaname は 422 を返し、何も変えない",
+    "UNWANTED: IF たずねた時刻を書く処理で例外になったなら、Kaname は 503 と E-PAGE-003 を返し、たずねた時刻を変えない",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 6/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: POST /api/v1/me/app-devices/:id/ask の副作用は関門 C2・C6 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-084.1",
+    "D-084.2",
+    "D-084.3",
+    "D-084.4"
+   ]
+  },
+  {
+   "endpoint": "PUT /api/v1/me/app-devices/:install_id",
+   "feature_id": "F-017",
+   "screen_ids": [
+    "account"
+   ],
+   "acts": [
+    "A83"
+   ],
+   "ears_ac_seed": [
+    "EVENT-DRIVEN: WHEN PUT /api/v1/me/app-devices/:install_id が「アプリを入れて通知を許可する」として呼ばれたとき THEN Kaname は「push_devices に端末を登録し、通知の届け先の経路に「アプリ」を足す」を行い 2xx を返す",
+    "UNWANTED: IF セッションが無いか失効しているなら、Kaname は 401 を返し入り直しを促す（発行済みトークンの期限に頼らない）",
+    "UNWANTED: IF 権限が無いなら、Kaname は 403 を返し副作用を一切起こさない（認可 → ポリシー → 承認 → 副作用 → 記録の順）",
+    "UNWANTED: IF 届けた体か道の値が決まりに合わないなら、Kaname は 422 と欄の名前を返し、端末の行を足さず直さない",
+    "UNWANTED: IF 端末の行を書く処理で例外になったなら、Kaname は 503 と E-PAGE-003 を返し、端末の行を変えない",
+    "UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない",
+    "UNWANTED: IF 30/min/user を超えたら、Kaname は 429 と retry_after_sec を返す",
+    "UNWANTED: IF 同意し直しが要るセッションなら、Kaname は 403 と E-AUTH-010 を返し、副作用を起こさない",
+    "UNWANTED: IF 付けるまで進めないの印が立ったセッションなら、Kaname は 403 と MFA_REQUIRED を返し、副作用を起こさない",
+    "UNWANTED: IF 入口でセッションを解く所が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、止める側に倒して副作用を起こさない",
+    "UBIQUITOUS: PUT /api/v1/me/app-devices/:install_id の副作用は関門 C2・C6 を経由し、認可 → ポリシー → 承認 → 副作用 → 記録 の順で行う"
+   ],
+   "source": [
+    "D-084.1",
+    "D-084.2",
+    "D-084.3",
+    "D-084.4"
    ]
   },
   {

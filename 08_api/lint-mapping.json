@@ -1717,6 +1717,39 @@
    ]
   },
   {
+   "method": "GET",
+   "path": "/api/v1/me/app-devices",
+   "implementation_path": "apps/api/src/routes/push_devices.ts::listMyAppDevices",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A83"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/me/app-devices/:id/ask",
+   "implementation_path": "apps/api/src/routes/push_devices.ts::askMyAppDevicePermission",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A83"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/me/app-devices/:install_id",
+   "implementation_path": "apps/api/src/routes/push_devices.ts::putMyAppDevice",
+   "screen_ids_referencing": [
+    "account"
+   ],
+   "acts": [
+    "A83"
+   ]
+  },
+  {
    "method": "POST",
    "path": "/api/v1/me/avatar",
    "implementation_path": "apps/api/src/routes/members.ts::uploadAvatar",

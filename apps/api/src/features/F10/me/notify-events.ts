@@ -1,25 +1,31 @@
 // 知らせの出来事の名前の一覧（K-837・D-154.24・D-154.60・静かにする時間は K-1593・D-192.11）。知らせの設定の口（features/F10/me/notify.ts）と、
 //   保存した受け方を読んで受け箱・メールを出す側（F7・K-67）が同じ一覧を読む（1 か所に置く）。画面の字は画面の葉が key から出す。
-//   既定のベル・メールは下絵 me-notify のとおり。new_device（新しい端末で入った）は安全のため止められない（fixed）
+//   既定のベル・メール・プッシュは下絵 v2-notices（apps/web/features/V2/notices/sample.ts）のとおり。届け方にプッシュ・出来事に notice と inquiry を
+//   足した（K-2031・決める人 2026-12-28。プッシュは保存だけ：端末へ送る側はまだ無い）。new_device（新しい端末で入った）は安全のため止められない（fixed）
 
-export type NotifyChannel = "bell" | "mail";
+export type NotifyChannel = "bell" | "mail" | "push";
+/** 届け方（画面の列の順） */
+export const NOTIFY_CHANNELS: readonly NotifyChannel[] = ["bell", "mail", "push"];
 
 export interface NotifyEvent {
   key: string;
   bell: boolean;
   mail: boolean;
+  push: boolean;
   fixed: boolean;
 }
 
-/** 出来事 7 つ（画面に並べる順） */
+/** 出来事 9 つ（口の答えの順。前からの 7 つの後に notice・inquiry） */
 export const NOTIFY_EVENTS: readonly NotifyEvent[] = [
-  { key: "approval_waiting", bell: true, mail: true, fixed: false }, // 承認を待っている
-  { key: "mentioned", bell: true, mail: true, fixed: false }, // @ で呼ばれた・担当か承認するチケットに書き込みがあった
-  { key: "handed_over", bell: true, mail: true, fixed: false }, // 渡された・配られた
-  { key: "clone_stopped", bell: true, mail: true, fixed: false }, // 分身が止まった・落ちて直せない
-  { key: "clone_finished", bell: true, mail: false, fixed: false }, // 分身が実行を終えた
-  { key: "ticket_changed", bell: true, mail: false, fixed: false }, // 自分が担当・承認するチケットが動いた
-  { key: "new_device", bell: true, mail: true, fixed: true }, // 新しい端末で入った（止められない）
+  { key: "approval_waiting", bell: true, mail: true, push: true, fixed: false }, // 承認を待っている
+  { key: "mentioned", bell: true, mail: true, push: true, fixed: false }, // @ で呼ばれた・担当か承認するチケットに書き込みがあった
+  { key: "handed_over", bell: true, mail: true, push: true, fixed: false }, // 渡された・配られた
+  { key: "clone_stopped", bell: true, mail: true, push: true, fixed: false }, // 分身が止まった・落ちて直せない
+  { key: "clone_finished", bell: true, mail: false, push: false, fixed: false }, // 分身が実行を終えた
+  { key: "ticket_changed", bell: true, mail: false, push: false, fixed: false }, // 自分が担当・承認するチケットが動いた
+  { key: "new_device", bell: true, mail: true, push: true, fixed: true }, // 新しい端末で入った（止められない）
+  { key: "notice", bell: true, mail: true, push: true, fixed: false }, // 運営からのお知らせ
+  { key: "inquiry", bell: true, mail: true, push: false, fixed: false }, // 問い合わせの返事
 ];
 
 export const NOTIFY_EVENT_KEYS: readonly string[] = NOTIFY_EVENTS.map((e) => e.key);

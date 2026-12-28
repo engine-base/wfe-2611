@@ -64,8 +64,8 @@ const SETTINGS_BODY: Props = {
   },
   events: {
     type: "array",
-    description: "出来事ごとの知らせ方の並び（{ key, bell, mail }・7 個まで）",
-    items: { type: "object", description: "key（出来事）と bell（鈴）・mail（メール）の真偽" },
+    description: "出来事ごとの知らせ方の並び（{ key, bell, mail, push }・9 個まで）",
+    items: { type: "object", description: "key（出来事）と bell（鈴）・mail（メール）・push（プッシュ）の真偽" },
   },
 };
 const SETTINGS_KEYS = Object.keys(SETTINGS_BODY);
@@ -293,7 +293,8 @@ export const tools: readonly McpTool[] = [
   {
     name: "get_notification_settings",
     title: "自分の知らせの設定を読む",
-    description: "自分の知らせの設定（メールのまとめ・静かにする時間・出来事ごとの知らせ方）を読みます。",
+    description:
+      "自分の知らせの設定（メールのまとめ・静かにする時間・出来事ごとの知らせ方＝鈴・メール・プッシュ）を読みます。",
     operationIds: ["getNotificationSettings"],
     readOnly: true,
     destructive: false,
@@ -312,7 +313,7 @@ export const tools: readonly McpTool[] = [
     name: "update_notification_settings",
     title: "自分の知らせの設定を直す（別の会社へ写すも）",
     description:
-      "自分の知らせの設定を直します。copy を渡すと、ある会社の設定を自分が入っている別の会社へ写します（copy と直す欄は一緒に渡せません）。",
+      "自分の知らせの設定（鈴・メール・プッシュ）を直します。copy を渡すと、ある会社の設定を自分が入っている別の会社へ写します（copy と直す欄は一緒に渡せません）。",
     operationIds: ["updateNotificationSettings", "copyNotificationSettings"],
     readOnly: false,
     destructive: false,

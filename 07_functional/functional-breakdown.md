@@ -120,7 +120,7 @@
 | E-100 | `billing_events` | 15. 段階 2 で足す表 | account_scoped | 3 | D-082 D-082.3 D-082.4 D-085 |
 | E-101 | `llm_routes` | 15. 段階 2 で足す表 | account_scoped | 4 | D-082 D-083 D-083.1 D-083.4 |
 | E-102 | `llm_capabilities` | 15. 段階 2 で足す表 | none | 2 | D-004 D-082 D-083 D-083.2 |
-| E-103 | `push_devices` | 15. 段階 2 で足す表 | account_scoped | 4 | D-082 D-084 D-084.3 D-085 |
+| E-103 | `push_devices` | 15. 段階 2 で足す表 | account_scoped | 2 | D-082 D-084 D-084.3 D-085 |
 | E-104 | `disclosure_versions` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-085.1 D-085.2 |
 | E-105 | `subprocessors` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-042 D-082 D-085 D-085.2 |
 | E-106 | `tickets` | 16. 第1フェーズの表 | scope_layered | 6 | D-125 D-125.27 D-127.1 D-128 |
@@ -270,7 +270,7 @@
 | ops-support | 運営：問い合わせ | A43 A70 | 2 | 45 | 50 | 10 | R6 |
 | ops-home | 運営：ワークスペースの一覧 | A138 A60 | 4 | 45 | 50 | 20 | R6 |
 | ops-catalog | 運営：配るもの | A59 A79 | 1 | 0 | 2 | 13 | R6 |
-| account | 自分の設定 | A74 A94 | 2 | 45 | 66 | 19 | R1 R2 R3 R4 |
+| account | 自分の設定 | A74 A94 | 2 | 45 | 69 | 20 | R1 R2 R3 R4 |
 | company-settings | ワークスペースの設定 | A75 | 2 | 45 | 53 | 19 | R1 R2 |
 | llm-routes | AI の経路 | A82 | 4 | 0 | 1 | 2 | R1 R2 |
 | app-setup | アプリと通知 | A83 | 3 | 0 | 1 | 7 | R1 R2 R3 R4 |

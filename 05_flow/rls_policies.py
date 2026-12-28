@@ -471,6 +471,15 @@ POLICIES: dict[str, list[dict]] = {
                            "predicate": f"tenant_id = {T} AND target_type_id = 'tickets' AND app.ticket_visible(target_id)",
                            "rationale": "元の行（チケット）を読める人だけ。見えないチケットのベクトルは候補にも出ない", "source": ["D-098.3", "D-193.3"]},
                           ops_read("search_embeddings")],
+    # ---- アプリの端末（K-2031・D-084.3・D-128.156）：端末はアカウント（ログインの人）の物。読むのも書くのも本人だけ
+    #      （同じ会社のほかの人・権限のある人・運営にも見せない。口は security definer の関数 app.app_devices・app.app_device_put・app.app_device_ask を通す）
+    "push_devices": [
+        {"name": "push_devices_self_read", "operation": "select", "role": "member",
+         "predicate": f"member_id IN (SELECT app.account_members({U}))",
+         "rationale": "自分（同じログインの人）の端末だけ（同じ会社のほかの人にも見せない）", "source": ["D-084.3", "D-128.156", "D-073.1"]},
+        {"name": "push_devices_self_only_write", "operation": "insert,update,delete", "role": "member", "predicate": f"tenant_id = {T} AND member_id = {U}",
+         "rationale": "本人のもの（個人の範囲）は権限なしで自由", "source": ["D-073.1"]},
+    ],
 }
 
 # ゲストのグループ（K-876 が表と社内の人の方針を足す）に、ゲストが自分のグループの行だけを読む方針を足す（K-878）。

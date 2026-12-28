@@ -12,6 +12,9 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.delete("/api/v1/me/ai-links/chatgpt", op(deps, "removeChatgptLink"));
   app.post("/api/v1/me/ai-links/chatgpt/finish", op(deps, "finishChatgptLink"));
   app.post("/api/v1/me/ai-links/chatgpt/start", op(deps, "startChatgptLink"));
+  app.get("/api/v1/me/app-devices", op(deps, "listMyAppDevices"));
+  app.post("/api/v1/me/app-devices/:id/ask", op(deps, "askMyAppDevicePermission"));
+  app.put("/api/v1/me/app-devices/:install_id", op(deps, "putMyAppDevice"));
   app.post("/api/v1/me/avatar", op(deps, "uploadAvatar"));
   app.post("/api/v1/me/backup-codes", op(deps, "regenerateBackupCodes"));
   app.post("/api/v1/me/email-change", op(deps, "requestEmailChange"));

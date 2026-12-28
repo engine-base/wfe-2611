@@ -3,7 +3,8 @@
 #   どのワークスペースかは workspace_id（GET は問い合わせ・PATCH は体・無ければ今の会社）。同じログインが入っていない会社は同じ 404。
 #   止められない出来事（new_device）を切る体は 409・E-ME-040（同じ体のほかの変更も入れない）。写し先に写し元を含めれば 409・E-ME-041。
 #   入口の zod は INPUT_RULES・VALUE_RANGES を見ないので、同じ決まりを口の前処理（apps/api/src/features/F10/me/notify.ts）が確かめて 422 を返す
-_EVENTS = ["approval_waiting", "mentioned", "handed_over", "clone_stopped", "clone_finished", "ticket_changed", "new_device"]
+# 出来事は 9 つ・届け方は ベル・メール・プッシュ（K-2031・下絵 v2-notices。プッシュは保存だけ）
+_EVENTS = ["approval_waiting", "mentioned", "handed_over", "clone_stopped", "clone_finished", "ticket_changed", "new_device", "notice", "inquiry"]
 # 静かにする時間（K-1593・D-192.11）：夜の枠（30 分きざみ・null で使わない）・一日中止める曜日（重ならない）・祝日も
 _TIME = {"type": "string", "pattern": "^(?:[01][0-9]|2[0-3]):(?:00|30)$"}
 _DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -36,9 +37,9 @@ INPUT_RULES = {
 
 VALUE_RANGES = {
     "updateNotificationSettings": {
-        "events": {"maxItems": 7, "items": {"type": "object", "additionalProperties": False, "required": ["key"],
-                                            "properties": {"key": {"enum": _EVENTS}, "bell": {"type": "boolean"}, "mail": {"type": "boolean"}},
-                                            "anyOf": [{"required": ["bell"]}, {"required": ["mail"]}]}},
+        "events": {"maxItems": 9, "items": {"type": "object", "additionalProperties": False, "required": ["key"],
+                                            "properties": {"key": {"enum": _EVENTS}, "bell": {"type": "boolean"}, "mail": {"type": "boolean"}, "push": {"type": "boolean"}},
+                                            "anyOf": [{"required": ["bell"]}, {"required": ["mail"]}, {"required": ["push"]}]}},
         "urgent_override": {"items": {"enum": _URGENT}},
         "quiet_hours": _QUIET,
         "pause": {"enum": ["1h", "today", "tomorrow_morning", None]},

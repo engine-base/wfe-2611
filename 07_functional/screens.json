@@ -23539,6 +23539,72 @@
      ]
     },
     {
+     "act": "A83",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/app-devices",
+     "table": "push_devices",
+     "operation_id": "listMyAppDevices",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-103"
+     ],
+     "choke_points": [
+      "C2",
+      "C6"
+     ],
+     "source": [
+      "D-084.1",
+      "D-084.2",
+      "D-084.3",
+      "D-084.4"
+     ]
+    },
+    {
+     "act": "A83",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/me/app-devices/:install_id",
+     "table": "push_devices",
+     "operation_id": "putMyAppDevice",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-103"
+     ],
+     "choke_points": [
+      "C2",
+      "C6"
+     ],
+     "source": [
+      "D-084.1",
+      "D-084.2",
+      "D-084.3",
+      "D-084.4"
+     ]
+    },
+    {
+     "act": "A83",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/app-devices/:id/ask",
+     "table": "push_devices",
+     "operation_id": "askMyAppDevicePermission",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-103"
+     ],
+     "choke_points": [
+      "C2",
+      "C6"
+     ],
+     "source": [
+      "D-084.1",
+      "D-084.2",
+      "D-084.3",
+      "D-084.4"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/settings/close",
@@ -24466,6 +24532,72 @@
      ]
     },
     {
+     "act": "A83",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/app-devices",
+     "table": "push_devices",
+     "operation_id": "listMyAppDevices",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-103"
+     ],
+     "choke_points": [
+      "C2",
+      "C6"
+     ],
+     "source": [
+      "D-084.1",
+      "D-084.2",
+      "D-084.3",
+      "D-084.4"
+     ]
+    },
+    {
+     "act": "A83",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/me/app-devices/:install_id",
+     "table": "push_devices",
+     "operation_id": "putMyAppDevice",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-103"
+     ],
+     "choke_points": [
+      "C2",
+      "C6"
+     ],
+     "source": [
+      "D-084.1",
+      "D-084.2",
+      "D-084.3",
+      "D-084.4"
+     ]
+    },
+    {
+     "act": "A83",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/app-devices/:id/ask",
+     "table": "push_devices",
+     "operation_id": "askMyAppDevicePermission",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-103"
+     ],
+     "choke_points": [
+      "C2",
+      "C6"
+     ],
+     "source": [
+      "D-084.1",
+      "D-084.2",
+      "D-084.3",
+      "D-084.4"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/settings/close",
@@ -24890,7 +25022,8 @@
     "E-039",
     "E-042",
     "E-141",
-    "E-079"
+    "E-079",
+    "E-103"
    ],
    "mock_path": "06_mockup/v1/v1-account.html",
    "route": "/account",

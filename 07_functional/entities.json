@@ -10454,8 +10454,32 @@
      "note": null
     },
     {
+     "name": "install_id",
+     "note": "端末の中で作る印"
+    },
+    {
      "name": "platform_id",
-     "note": "ios ／ android ／ desktop"
+     "note": "ios ／ android ／ mac ／ win"
+    },
+    {
+     "name": "device_label",
+     "note": null
+    },
+    {
+     "name": "app_version_name",
+     "note": null
+    },
+    {
+     "name": "permission",
+     "note": "granted ／ pending ／ denied"
+    },
+    {
+     "name": "permission_at",
+     "note": null
+    },
+    {
+     "name": "asked_at",
+     "note": null
     },
     {
      "name": "token_ref",
@@ -10492,14 +10516,14 @@
    },
    "access_control_policies": [
     {
-     "name": "push_devices_tenant_read",
+     "name": "push_devices_self_read",
      "operation": "select",
      "role": "member",
-     "predicate": "tenant_id = current_setting('app.tenant_id', true)::uuid",
-     "rationale": "会社の中・見える層だけ（担当者・閲覧のみも自分の範囲は見える）",
+     "predicate": "member_id IN (SELECT app.account_members(current_setting('app.user_id', true)::uuid))",
+     "rationale": "自分（同じログインの人）の端末だけ（同じ会社のほかの人にも見せない）",
      "source": [
-      "D-026.1",
-      "D-058.5",
+      "D-084.3",
+      "D-128.156",
       "D-073.1"
      ]
     },
@@ -10512,36 +10536,10 @@
      "source": [
       "D-073.1"
      ]
-    },
-    {
-     "name": "push_devices_permission_write",
-     "operation": "insert,update,delete",
-     "role": "member",
-     "predicate": "tenant_id = current_setting('app.tenant_id', true)::uuid AND has_permission(current_setting('app.user_id', true)::uuid, 'push_devices', NULL, 'edit')",
-     "rationale": "権限＝誰に×何に×どの層で×できること",
-     "source": [
-      "D-073.1",
-      "D-073.2",
-      "D-073.3"
-     ]
-    },
-    {
-     "name": "push_devices_ops_read_with_grant",
-     "operation": "select",
-     "role": "ops",
-     "predicate": "current_setting('app.role', true) = 'ops' AND EXISTS (SELECT 1 FROM support_access_grants g WHERE g.tenant_id = push_devices.tenant_id AND g.expires_at > now() AND g.revoked_at IS NULL)",
-     "rationale": "運営は既定で読めない。規約で先に許可をもらい、中を見るを持つ運営の人が理由を書いて開いた 1 時間だけ（見るだけ）。したことは両側の証跡へ",
-     "source": [
-      "D-074.5",
-      "D-125.128",
-      "D-128.68",
-      "D-128.108",
-      "D-077.7"
-     ]
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★段階 2（D-084.3）。**アプリのプッシュ通知の届け先。失効は即時（G-14）",
+   "note": "**★段階 2（D-084.3・K-2031）。**アプリを入れた端末と通知の許可の状態。端末はアカウントの物（同じログインの人のどのワークスペースからも同じ行）。読むのも書くのも本人だけ。上限は 1 つのログインに 20 台。失効は即時（G-14）。token_ref・app_version はプッシュを送る側が出来るまで null",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [

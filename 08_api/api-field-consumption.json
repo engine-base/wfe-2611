@@ -10185,6 +10185,17 @@
    "entity": "push_devices",
    "field": "member_id",
    "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "install_id",
+   "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10194,6 +10205,57 @@
    "entity": "push_devices",
    "field": "platform_id",
    "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "device_label",
+   "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "app_version_name",
+   "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "permission",
+   "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "permission_at",
+   "consumed_by_screens": [
+    "account",
+    "app-setup"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "push_devices",
+   "field": "asked_at",
+   "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10203,6 +10265,7 @@
    "entity": "push_devices",
    "field": "token_ref",
    "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10212,6 +10275,7 @@
    "entity": "push_devices",
    "field": "app_version",
    "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10221,6 +10285,7 @@
    "entity": "push_devices",
    "field": "last_seen_at",
    "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,
@@ -10230,6 +10295,7 @@
    "entity": "push_devices",
    "field": "revoked_at",
    "consumed_by_screens": [
+    "account",
     "app-setup"
    ],
    "internal": false,

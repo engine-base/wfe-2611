@@ -1839,7 +1839,8 @@
     "E-039 action_runs",
     "E-042 credentials",
     "E-141 notification_settings",
-    "E-079 notification_preferences"
+    "E-079 notification_preferences",
+    "E-103 push_devices"
    ],
    "related_apis": [
     "GET /api/me",
@@ -1863,6 +1864,9 @@
     "POST /api/me/ai-links/chatgpt/start",
     "POST /api/me/ai-links/chatgpt/finish",
     "DELETE /api/me/ai-links/chatgpt",
+    "GET /api/me/app-devices",
+    "PUT /api/me/app-devices/:install_id",
+    "POST /api/me/app-devices/:id/ask",
     "navigate /settings/close",
     "navigate /ai",
     "navigate /ai-staff",
@@ -7416,6 +7420,24 @@
      "role": "action",
      "method": "DELETE",
      "path_draft": "/api/me/ai-links/chatgpt"
+    },
+    {
+     "act": "A83",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/app-devices"
+    },
+    {
+     "act": "A83",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/me/app-devices/:install_id"
+    },
+    {
+     "act": "A83",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/app-devices/:id/ask"
     },
     {
      "role": "transition",
@@ -13891,9 +13913,11 @@
    "entity_id": "E-103",
    "entity_name": "push_devices",
    "used_by_screens": [
+    "account",
     "app-setup"
    ],
    "used_by_features": [
+    "F-004",
     "F-017"
    ]
   },
@@ -15055,6 +15079,7 @@
     "E-096",
     "E-097",
     "E-098",
+    "E-103",
     "E-106",
     "E-107",
     "E-108",

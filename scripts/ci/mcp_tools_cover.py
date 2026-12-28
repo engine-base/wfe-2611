@@ -109,6 +109,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
         "getBridgeQuestionAnswer", "callKanameTool", "takeBridgeJob", "listMirrorTargets", "createPairingCode",
         "downloadBridgeRelease", "getLatestBridgeRelease", "reportUsage",
         "askDeviceProbe",
+        "putMyAppDevice",   # 端末そのものが自分の通知の許可の状態を届ける口（K-2031・読む・たずねるは道具 list_my_app_devices・ask_my_app_device_permission）
     ),
     "取引先の口（/portal・取引先の人だけ。MCP は社内の人のアカウント）": (
         "getPortalHome", "uploadPortalAttachment", "listPortalNotices", "createPortalRequest", "getPortalRequest",
