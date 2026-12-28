@@ -81,6 +81,17 @@ const ADDED: readonly string[] = [
   "layers",
   "clone-thread",
   "app-setup",
+  // K-2017〜K-2027 で本物の道ができた画面（tasks と today＝K-2017・company-model＝K-2020 ほか）
+  "today",
+  "tasks",
+  "company-model",
+  "records",
+  "record-detail",
+  "ledger-def",
+  "account-close",
+  "llm-routes",
+  "ops-disclosure",
+  "ops-llm",
 ];
 /** 本体にもう道が在る画面の下絵（本体の画面を土台に、今日足す物だけを足して見せる）。「本物の道はまだ無い」の突き合わせからは除く */
 const ON_BUILT: readonly string[] = [
@@ -100,6 +111,9 @@ const ON_BUILT: readonly string[] = [
   "ops-catalog",
   "ops-disclosure",
   "ops-llm",
+  "today",
+  "tasks",
+  "company-model",
 ];
 
 interface Entry {
