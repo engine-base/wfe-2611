@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:2a942ce265aa71a7
+// 生成物（scripts/ci/gen_routes.mjs ← 05_flow/flow.json navigation／screens／product_states）。手で直さない。flow:1bfd4a63dd841c47
 export interface NavSection { key: string; label: string; icon: string; screens: string[]; tab?: string }
 export interface SubItem { label: string; desc: string; group?: string; state?: string }
 export interface ScreenMeta { id: string; name: string; route: string; needsLogin: boolean; hasShell: boolean; roles: string[]; purpose: string; primaryAction: string; release: string }
@@ -9,7 +9,7 @@ export interface NavData {
   productStates: readonly ProductState[]; screens: Record<ScreenId, ScreenMeta>; roles: readonly { id: RoleId; name: string }[];
 }
 export type RoleId = "R1" | "R2" | "R3" | "R4" | "R6";
-export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "today" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "ops-plans" | "ops-team" | "legal" | "help" | "portal";
+export type ScreenId = "signup" | "verify-email" | "invite-accept" | "mfa-setup" | "billing-setup" | "login" | "password-reset" | "onboard-interview" | "onboard-draft" | "bridge-setup" | "credentials" | "onboard-testrun" | "onboard-golive" | "today" | "approvals" | "clone-thread" | "tasks" | "clone-chat" | "ai-activity" | "records" | "record-detail" | "goals" | "goal-allocation" | "goal-edit" | "my-progress" | "review" | "hypotheses" | "duties" | "ledger-def" | "company-model" | "automation-repair" | "audit" | "policies" | "members" | "ai-staff" | "ai-staff-detail" | "security-brief" | "disclosure" | "export" | "account-close" | "ops-support" | "ops-home" | "ops-catalog" | "account" | "company-settings" | "llm-routes" | "app-setup" | "import" | "services" | "ops-services" | "ops-skills" | "inquiry" | "notices" | "billing" | "ops-notices" | "ops-billing" | "ops-llm" | "ops-disclosure" | "ops-tenant" | "ops-review" | "ops-audit" | "member-detail" | "tickets" | "masters" | "layers" | "rules" | "work-types" | "knowledge" | "requests" | "skills" | "ops-plans" | "ops-team" | "legal" | "help" | "portal";
 export const NAV: NavData = {
   "sections": [
     {
@@ -36,7 +36,8 @@ export const NAV: NavData = {
       "icon": "bot",
       "screens": [
         "ai-activity",
-        "clone-chat"
+        "clone-chat",
+        "skills"
       ],
       "tab": "AI"
     },
@@ -152,6 +153,7 @@ export const NAV: NavData = {
       "approvals",
       "ai-activity",
       "clone-chat",
+      "skills",
       "knowledge",
       "members",
       "member-detail",
@@ -175,6 +177,7 @@ export const NAV: NavData = {
       "approvals",
       "ai-activity",
       "clone-chat",
+      "skills",
       "knowledge",
       "members",
       "member-detail",
@@ -198,6 +201,7 @@ export const NAV: NavData = {
       "approvals",
       "ai-activity",
       "clone-chat",
+      "skills",
       "knowledge",
       "account",
       "credentials",
@@ -1462,6 +1466,21 @@ export const NAV: NavData = {
       ],
       "purpose": "ゲストからの依頼とやり取りを見て、受けてチケットにする／断る",
       "primaryAction": "受けてチケットにする",
+      "release": "v1"
+    },
+    "skills": {
+      "id": "skills",
+      "name": "（名前）のAI：スキル",
+      "route": "/ai/skills",
+      "needsLogin": true,
+      "hasShell": true,
+      "roles": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "purpose": "運営が配ったスキルの一覧から 1 つ選んで中身（何をするか・外に出る時に承認が要るか・操作する外部サービス・版・最近使ったチケット）を見て、自分のAI で使うかを切り替える。管理者はスキルごとに全員に使わせないを選ぶ",
+      "primaryAction": "使うを切り替える",
       "release": "v1"
     },
     "ops-plans": {

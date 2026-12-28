@@ -28,11 +28,17 @@ export interface LedgerFillA {
   total: number;
   filled: number;
 }
+/** 台帳を置くグループ（null＝会社の全部で使う台帳） */
+export interface LedgerGroupA {
+  id: string;
+  name: string;
+  color: string;
+}
 export interface LedgerDefA {
   id: string;
   name: string;
   version: number;
-  group: { id: string; name: string; color: string } | null;
+  group: LedgerGroupA | null;
   count: number;
   can_edit: boolean;
   stages: readonly LedgerStageA[];

@@ -1,0 +1,69 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261228202100_member_skills_use.sql",
+    "packages/db/policies/20261228202100_member_skills_use.sql",
+    "apps/api/src/features/F5/member-skills/reply.ts",
+    "apps/api/src/features/F5/member-skills/shape.ts",
+    "apps/api/src/features/F5/member-skills/list.ts",
+    "apps/api/src/features/F5/member-skills/use.ts",
+    "apps/api/src/features/F5/member-skills/workspace-off.ts",
+    "apps/api/src/features/F5/member-skills/runs.ts",
+    "apps/api/src/features/F5/member-skills/ops-read.ts",
+    "apps/api/src/features/F5/member-skills/ops-write.ts",
+    "apps/api/src/hooks/member-skills.ts",
+    "apps/api/src/mcp/tools/member_skills.ts",
+    "apps/api/test/features/F5/member-skills.harness.ts",
+    "05_flow/screen_api.d/K-2021.py",
+    "scripts/ci/contract_shape.d/K-2021.py",
+    "scripts/ci/row_rules.mjs"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/member-skills.test.ts",
+    "apps/api/test/features/F5/member-skill-runs.test.ts",
+    "apps/api/test/features/F5/member-skills-ops.test.ts",
+    "apps/api/test/mcp/tools/member-skills.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F5/member-skills.test.ts",
+    "apps/api/test/features/F5/member-skill-runs.test.ts",
+    "apps/api/test/features/F5/member-skills-ops.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_me_skills.test.ts",
+    "apps/api/test/generated/patch_me_skills_id.test.ts",
+    "apps/api/test/generated/patch_workspace_skills_id.test.ts",
+    "apps/api/test/generated/get_me_skills_id_runs.test.ts",
+    "apps/api/test/generated/post_me_skills_id_runs.test.ts",
+    "apps/api/test/generated/get_ops_skills.test.ts",
+    "apps/api/test/generated/post_ops_skills.test.ts",
+    "apps/api/test/generated/post_ops_skills_id_versions.test.ts",
+    "apps/api/test/generated/put_ops_skills_id_plans.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/skills/to-view.ts",
+    "apps/web/features/V2/skills/use-pick.ts",
+    "apps/web/features/V2/skills/views.tsx",
+    "apps/web/features/V2/skills/flow.tsx",
+    "apps/web/features/V2/skills/sample.ts",
+    "apps/web/app/(work)/ai/skills/use-skills.ts",
+    "apps/web/app/(work)/ai/skills/use-skill-runs.ts",
+    "apps/web/app/(work)/ai/skills/skills-screen.tsx",
+    "apps/web/app/(work)/ai/skills/page.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2021-skills.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2021-skills.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2021"
+ }
+}

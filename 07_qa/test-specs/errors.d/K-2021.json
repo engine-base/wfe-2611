@@ -1,0 +1,159 @@
+{
+ "errors": [
+  {
+   "id": "E-SKILL-001",
+   "class": "conflict",
+   "where": {
+    "screen": "skills",
+    "state": "default"
+   },
+   "when": "管理者がワークスペースの全員に使わせない設定にしたスキルを、使うにする・使ったと残すとき",
+   "false_when": "使わないに戻すとき・管理者が使わせるに戻した後",
+   "message": "管理者が、このスキルをワークスペースの全員に使わせない設定にしています",
+   "action": "読み直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "スキルが 1 つ配られた会社で、管理者がそのスキルを全員に使わせないにする",
+    "steps": [
+     "メンバーで入り、そのスキルを使うにする"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-078.4",
+    "D-125.148"
+   ],
+   "support_code": "SKILL-001"
+  },
+  {
+   "id": "E-SKILL-002",
+   "class": "conflict",
+   "where": {
+    "screen": "skills",
+    "state": "default"
+   },
+   "when": "外部サービスを操作するスキルを、そのログイン情報を預けないまま使うにする・使ったと残すとき（失効した・消した・ほかの人の個人の物も同じ）",
+   "false_when": "本人の個人のログイン情報か、ワークスペースのログイン情報を預けた後",
+   "message": "このスキルを使うには、ログイン情報を預けてください",
+   "action": "ログイン情報を預ける",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "外部サービスを操作するスキルが配られた会社に、そのログイン情報を預けていない人で入る",
+    "steps": [
+     "そのスキルを使うにする"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-078.4",
+    "D-125.148"
+   ],
+   "support_code": "SKILL-002"
+  },
+  {
+   "id": "E-SKILL-003",
+   "class": "conflict",
+   "where": {
+    "screen": "skills",
+    "state": "default"
+   },
+   "when": "本人が使うにしていないスキルを、自分のAI が使ったと残すとき",
+   "false_when": "使うにした後",
+   "message": "このスキルは、使うにしていません",
+   "action": "スキルの画面で「使う」を入れる",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "スキルが 1 つ配られた会社に、そのスキルを使うにしていない人で入る",
+    "steps": [
+     "自分のAI から、そのスキルをチケットに使ったと残す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-078.4",
+    "D-125.148"
+   ],
+   "support_code": "SKILL-003"
+  },
+  {
+   "id": "E-SKILL-004",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-skills",
+    "state": "default"
+   },
+   "when": "運営がスキルを作るとき、同じ鍵の配るもの（消した物も数える）がもう在る",
+   "false_when": "別の鍵で作るとき",
+   "message": "同じ鍵のスキルがもう在ります",
+   "action": "別の鍵にする",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "配るものを持つ運営の人で入り、鍵 send_mail のスキルを作っておく",
+    "steps": [
+     "同じ鍵 send_mail でもう一度スキルを作る"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-078.4",
+    "D-125.148"
+   ],
+   "support_code": "SKILL-004"
+  },
+  {
+   "id": "E-SKILL-005",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-skills",
+    "state": "default"
+   },
+   "when": "運営が新しい版を出すとき、名前と中身（説明・何をするか・承認が要るか・外部サービス）が今の版と同じ",
+   "false_when": "名前か中身のどれかが違うとき",
+   "message": "今の版と同じ中身です",
+   "action": "中身を直してから出す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "配るものを持つ運営の人で入り、スキルを 1 つ作っておく",
+    "steps": [
+     "今の版と同じ名前・同じ中身で新しい版を出す"
+    ],
+    "needs": "なし"
+   },
+   "severity": "low",
+   "source": [
+    "D-078.4",
+    "D-125.148"
+   ],
+   "support_code": "SKILL-005"
+  }
+ ]
+}

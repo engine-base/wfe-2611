@@ -25,6 +25,10 @@ export const ROW_EXEMPT = {
     "台帳の形（K-2018・D-200.8）。会社の全部で使う台帳は scope が会社の根で、行の守り（ledger_definitions_tenant_read）の中で読むとグループの人が 404 になる（決めは「読める・書けなければ 403」）。見える・書けるの確かめは DB の関数 app.ledger_def_save（行を for update で取り、見える → 書ける → 版の順）が持つ",
   "/api/v1/ledger-defs/fills":
     "足した項目を埋める頼み（K-2018）。頼んだ本人だけが届けられ、ほかの人・別の会社・消えた頼みは同じ 404 にする。表 ledger_field_fills は書く決まりを持たず、持ち主の確かめは DB の関数 app.ledger_fill_report（行を for update で取る）が持つ",
+  "/api/v1/me/skills":
+    "スキル（K-2021・D-200.9）。道の :id は配るもの（distributions）の行で、運営の会社の物なので会社の人は行の守りの中で読めず、入口で読むとどのスキルも 404 になる。今の会社に配られたか・使えるかの確かめは DB の関数 app.member_skill_set・app.member_skill_runs・app.member_skill_run_add（配りの行を for share で取る）が持つ",
+  "/api/v1/workspace/skills":
+    "スキルを全員に使わせない（K-2021）。道の :id は配るもの（distributions）の行で、会社の人は行の守りの中で読めない。管理者か・今の会社に配られたかの確かめは DB の関数 app.workspace_skill_set（配りの行を for update で取る）が持つ",
   "/api/v1/me/passkeys": "パスキーは認証の側の表（auth スキーマ・D-128.119）。本人の分だけを認証の仕組みが引く。入口は役（member）と本人確認の取り直しまで",
   "/api/v1/bridge/devices":
     "PC はアカウントのもの（D-128.137・D-128.156）。行の守り（sessions は今のワークスペースだけ見える）の中で読むと、別のワークスペースでつないだ自分の PC が 404 になる。持ち主の確かめは口の中（app.bridge_devices）と DB の関数（app.device_set_browser など・account_members）の 2 重（D-128.166・K-364）",

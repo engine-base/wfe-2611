@@ -4,8 +4,9 @@
 //   答えが替わったら（保存した・読み直した）、手元の並びは答えの形に戻る。台帳を足す・段階を足す・追加項目を足す・名前を変える は下絵のまま準備中の形
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Button, ErrorState, LoadingBody, Row, notify } from "@/components/k";
+import { LoadingBody, notify } from "@/components/k";
 import "@/components/k/me-sub.css";
+import { MeSubFailed, MeSubFrame } from "@/components/k/me-sub-frame";
 import { gripLive, useGripOrder } from "@/features/F9/settings/use-grip-order";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import {
@@ -26,17 +27,12 @@ const SAVED = "台帳の形を保存しました";
 const ASKED = "マネージャーに頼みました";
 const ALL = "all";
 
-/** 題だけの外枠（読み中・読めなかった時） */
-function Frame({ children }: { children: ReactNode }) {
-  return (
-    <section className="k-root k-page k-me-page" aria-labelledby={TITLE_ID}>
-      <header className="k-page-head">
-        <h1 id={TITLE_ID}>{LABEL}</h1>
-      </header>
-      {children}
-    </section>
-  );
-}
+/** 題だけの外枠（読み中・見られない時） */
+const Frame = ({ children }: { children: ReactNode }) => (
+  <MeSubFrame titleId={TITLE_ID} label={LABEL}>
+    {children}
+  </MeSubFrame>
+);
 
 /** 手元の並び（どの答えの台帳から作ったかを持つ。答えが替わったら捨てる） */
 interface Draft {
@@ -165,16 +161,7 @@ function Body() {
       </Frame>
     );
   if (api.read.kind === "failed")
-    return (
-      <Frame>
-        <ErrorState code={api.read.code} />
-        <Row>
-          <Button variant="outlined" onClick={() => void api.reload()}>
-            もう一度読み込む
-          </Button>
-        </Row>
-      </Frame>
-    );
+    return <MeSubFailed titleId={TITLE_ID} label={LABEL} code={api.read.code} onReload={() => void api.reload()} />;
   return <Flow board={api.read.data} api={api} first={first} />;
 }
 

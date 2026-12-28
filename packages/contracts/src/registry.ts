@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:73c1cf2591e46f31
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:a7ac560b0dce93a1
 export type EndpointKind = "list" | "get" | "create" | "update" | "delete";
 export interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -10188,6 +10188,219 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "GET",
+    "path": "/api/v1/me/skills",
+    "operationId": "listMySkills",
+    "table": "tenant_distributions",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "SkillItem",
+    "outputList": true,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A81"
+    ],
+    "screens": [
+      "skills"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/me/skills/:id",
+    "operationId": "updateMySkill",
+    "table": "member_skill_uses",
+    "kind": "update",
+    "input": "MySkillUseInput",
+    "success": 200,
+    "output": "SkillItem",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A81"
+    ],
+    "screens": [
+      "skills"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/me/skills/:id/runs",
+    "operationId": "listMySkillRuns",
+    "table": "member_skill_runs",
+    "kind": "get",
+    "input": null,
+    "success": 200,
+    "output": "SkillRun",
+    "outputList": true,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id",
+      "scope_id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A81"
+    ],
+    "screens": [
+      "skills"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/me/skills/:id/runs",
+    "operationId": "recordMySkillRun",
+    "table": "member_skill_runs",
+    "kind": "create",
+    "input": "MySkillRunInput",
+    "success": 201,
+    "output": "SkillRun",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A81"
+    ],
+    "screens": [
+      "skills"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/me/ticket-drafts",
     "operationId": "listMyTicketDrafts",
     "table": "tenant_memberships",
@@ -13804,6 +14017,215 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       "adminOnly": false,
       "cap": "any",
       "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ops/skills",
+    "operationId": "listOpsSkills",
+    "table": "distributions",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "OpsSkillRow",
+    "outputList": true,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/skills",
+    "operationId": "createOpsSkill",
+    "table": "distributions",
+    "kind": "create",
+    "input": "OpsSkillCreateInput",
+    "success": 201,
+    "output": "OpsSkillRow",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/ops/skills/:id/plans",
+    "operationId": "dealOpsSkill",
+    "table": "distributions",
+    "kind": "update",
+    "input": "OpsSkillDealInput",
+    "success": 200,
+    "output": "OpsSkillRow",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": "always",
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/skills/:id/versions",
+    "operationId": "releaseOpsSkill",
+    "table": "distributions",
+    "kind": "create",
+    "input": "OpsSkillReleaseInput",
+    "success": 201,
+    "output": "OpsSkillRow",
+    "outputList": false,
+    "generic": false,
+    "auth": "ops",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A59"
+    ],
+    "screens": [
+      "ops-skills"
+    ],
+    "perm": {
+      "word": "ops:distribute",
+      "target": null,
+      "ability": null,
+      "scope": "ops_all",
+      "adminOnly": false,
+      "cap": "distribute",
+      "stepUp": "always",
       "row": null
     },
     "termsOpen": false,
@@ -21675,6 +22097,60 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "termsOpen": false,
     "mfaOpen": false,
     "ignoresScope": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/workspace/skills/:id",
+    "operationId": "updateWorkspaceSkill",
+    "table": "tenant_distributions",
+    "kind": "update",
+    "input": "WorkspaceSkillOffInput",
+    "success": 200,
+    "output": "SkillItem",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A81"
+    ],
+    "screens": [
+      "skills"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
   }
 ];
-export const OPENAPI_HASH = "73c1cf2591e46f31";
+export const OPENAPI_HASH = "a7ac560b0dce93a1";

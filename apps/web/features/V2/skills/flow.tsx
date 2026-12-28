@@ -6,12 +6,12 @@
 //   状態の入口（?state=…）は、最初の値 init を変えた物
 import { useState } from "react";
 import { notify } from "@/components/k";
+import { usePick } from "./use-pick";
 import { SkillsView, type SkillView, type SkillsViewProps } from "./views";
 
 export function SkillsFlow({ init }: { init: SkillsViewProps }) {
   const [skills, setSkills] = useState<readonly SkillView[]>(init.skills);
-  const [selectedId, setSelectedId] = useState(init.selectedId);
-  const [mview, setMview] = useState(init.mview);
+  const pick = usePick(init);
   const change = (id: string, next: (s: SkillView) => SkillView, said: (s: SkillView) => string): void => {
     const before = skills.find((s) => s.id === id);
     if (!before) return;
@@ -23,13 +23,10 @@ export function SkillsFlow({ init }: { init: SkillsViewProps }) {
     <SkillsView
       {...init}
       skills={skills}
-      selectedId={selectedId}
-      mview={mview}
-      onSelect={(id) => {
-        setSelectedId(id);
-        setMview("detail");
-      }}
-      onBack={() => setMview("list")}
+      selectedId={pick.selectedId}
+      mview={pick.mview}
+      onSelect={pick.onSelect}
+      onBack={pick.onBack}
       onUse={(id) =>
         change(
           id,

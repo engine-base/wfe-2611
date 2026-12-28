@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:73c1cf2591e46f31
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:a7ac560b0dce93a1
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -193,6 +193,10 @@ export interface Ops {
   revokeOtherSessions: { params: never; query: never; body: T.MySessionsRevokeInput; data: T.MySessionsRevoked };
   listSetupTasks: { params: never; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.SetupTask[] };
   dismissSetupTasks: { params: never; query: never; body: T.DismissSetupTasksInput; data: T.SetupTasksDismissed };
+  listMySkills: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.SkillItem[] };
+  updateMySkill: { params: { id: string }; query: never; body: T.MySkillUseInput; data: T.SkillItem };
+  listMySkillRuns: { params: { id: string }; query: { "scope_id"?: string | number; "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.SkillRun[] };
+  recordMySkillRun: { params: { id: string }; query: never; body: T.MySkillRunInput; data: T.SkillRun };
   listMyTicketDrafts: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.TicketDraft[] };
   saveMyTicketDraft: { params: never; query: never; body: T.TicketDraftInput; data: T.TicketDraft };
   disableTwoFactor: { params: never; query: never; body: never; data: T.TwoFactorDisabled };
@@ -262,6 +266,10 @@ export interface Ops {
   listOpsPwned: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsPwnedRow[] };
   ackOpsPwnedPending: { params: never; query: never; body: T.OpsPwnedPendingAckInput; data: T.OpsPwnedPendingAck };
   getOpsShell: { params: never; query: never; body: never; data: T.OpsShell };
+  listOpsSkills: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.OpsSkillRow[] };
+  createOpsSkill: { params: never; query: never; body: T.OpsSkillCreateInput; data: T.OpsSkillRow };
+  dealOpsSkill: { params: { id: string }; query: never; body: T.OpsSkillDealInput; data: T.OpsSkillRow };
+  releaseOpsSkill: { params: { id: string }; query: never; body: T.OpsSkillReleaseInput; data: T.OpsSkillRow };
   listOpsTemplates: { params: never; query: { "cursor"?: string | number; "limit"?: string | number }; body: never; data: T.OpsTemplateRow[] };
   getOpsTemplate: { params: { id: string }; query: never; body: never; data: T.OpsTemplate };
   releaseOpsTemplate: { params: { id: string }; query: never; body: T.OpsTemplateReleaseInput; data: T.OpsTemplateRow };
@@ -406,5 +414,6 @@ export interface Ops {
   updateWorkspacePermissions: { params: never; query: never; body: T.WorkspacePermissionsInput; data: T.WorkspacePermissions };
   changePlan: { params: never; query: never; body: T.PlanChangeInput; data: T.PlanChange };
   listWorkspacePlans: { params: never; query: { "cursor"?: string | number; "limit"?: string | number; "sort"?: string | number }; body: never; data: T.PlanChoice[] };
+  updateWorkspaceSkill: { params: { id: string }; query: never; body: T.WorkspaceSkillOffInput; data: T.SkillItem };
 }
 export type OpName = keyof Ops;

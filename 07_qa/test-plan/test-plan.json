@@ -1228,11 +1228,11 @@
  "inputs": {
   "tickets": 218,
   "l1_rows": 5094,
-  "ears_endpoints": 403,
-  "ears_tests": 4786,
-  "entities": 169,
-  "policies": 457,
-  "access_cases": 1714,
+  "ears_endpoints": 412,
+  "ears_tests": 4895,
+  "entities": 171,
+  "policies": 459,
+  "access_cases": 1722,
   "errors": 542,
   "journey_rows": 88,
   "critical_tasks": 88

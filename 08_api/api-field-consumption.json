@@ -467,7 +467,8 @@
     "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -511,7 +512,8 @@
     "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -555,7 +557,8 @@
     "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -599,7 +602,8 @@
     "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -643,7 +647,8 @@
     "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -687,7 +692,8 @@
     "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -731,7 +737,8 @@
     "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -775,7 +782,8 @@
     "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -819,7 +827,8 @@
     "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -855,7 +864,8 @@
     "clone-thread",
     "clone-chat",
     "import",
-    "tickets"
+    "tickets",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -870,7 +880,8 @@
     "clone-thread",
     "clone-chat",
     "import",
-    "tickets"
+    "tickets",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -1956,6 +1967,172 @@
    "consumed_by_screens": [],
    "internal": true,
    "reason": "足した項目を過去の 1 件まで埋める頼み。書くのは app の関数（K-2018）だけ。台帳の答えの fills と口 listLedgerFills の答えとして出る"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "member_id",
+   "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "distribution_id",
+   "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "in_use",
+   "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "updated_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "created_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_uses",
+   "field": "updated_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "member_id",
+   "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "distribution_id",
+   "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "ticket_id",
+   "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "note",
+   "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "used_at",
+   "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "created_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
+  },
+  {
+   "entity": "member_skill_runs",
+   "field": "created_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "共通列・参照 ID・秘密の実体は画面に出さない"
   },
   {
    "entity": "ledger_stages",
@@ -3934,7 +4111,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3947,7 +4125,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3960,7 +4139,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3973,7 +4153,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3986,7 +4167,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -3999,7 +4181,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -4012,7 +4195,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -4025,7 +4209,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -4045,7 +4230,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -4058,7 +4244,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -5237,6 +5424,7 @@
     "masters",
     "layers",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5277,6 +5465,7 @@
     "masters",
     "layers",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5317,6 +5506,7 @@
     "masters",
     "layers",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5357,6 +5547,7 @@
     "masters",
     "layers",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5397,6 +5588,7 @@
     "masters",
     "layers",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5437,6 +5629,7 @@
     "masters",
     "layers",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5477,6 +5670,7 @@
     "masters",
     "layers",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -5517,6 +5711,7 @@
     "masters",
     "layers",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -6493,8 +6688,11 @@
    "entity": "distributions",
    "field": "kind_id",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6503,8 +6701,11 @@
    "entity": "distributions",
    "field": "key",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6513,8 +6714,11 @@
    "entity": "distributions",
    "field": "name",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6523,8 +6727,11 @@
    "entity": "distributions",
    "field": "current_version",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6533,8 +6740,11 @@
    "entity": "distributions",
    "field": "plan_ids",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6543,8 +6753,11 @@
    "entity": "distributions",
    "field": "is_locked",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6602,8 +6815,11 @@
    "entity": "tenant_distributions",
    "field": "distribution_id",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6612,8 +6828,11 @@
    "entity": "tenant_distributions",
    "field": "version_in_use",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6622,8 +6841,11 @@
    "entity": "tenant_distributions",
    "field": "enabled",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6632,8 +6854,11 @@
    "entity": "tenant_distributions",
    "field": "override",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6642,8 +6867,11 @@
    "entity": "tenant_distributions",
    "field": "disabled_by",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6652,8 +6880,11 @@
    "entity": "tenant_distributions",
    "field": "offered_version",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6662,8 +6893,11 @@
    "entity": "tenant_distributions",
    "field": "offered_at",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6672,8 +6906,11 @@
    "entity": "tenant_distributions",
    "field": "chosen",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6682,8 +6919,11 @@
    "entity": "tenant_distributions",
    "field": "chosen_at",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -6692,8 +6932,11 @@
    "entity": "tenant_distributions",
    "field": "chosen_by",
    "consumed_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -8136,6 +8379,7 @@
     "ops-catalog",
     "company-settings",
     "llm-routes",
+    "ops-skills",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -8155,6 +8399,7 @@
     "ops-catalog",
     "company-settings",
     "llm-routes",
+    "ops-skills",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -8174,6 +8419,7 @@
     "ops-catalog",
     "company-settings",
     "llm-routes",
+    "ops-skills",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -8193,6 +8439,7 @@
     "ops-catalog",
     "company-settings",
     "llm-routes",
+    "ops-skills",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -8212,6 +8459,7 @@
     "ops-catalog",
     "company-settings",
     "llm-routes",
+    "ops-skills",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -11190,6 +11438,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11210,6 +11459,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11230,6 +11480,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11250,6 +11501,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11270,6 +11522,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11290,6 +11543,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11310,6 +11564,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11330,6 +11585,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11350,6 +11606,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11370,6 +11627,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11390,6 +11648,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11410,6 +11669,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11430,6 +11690,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11450,6 +11711,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11470,6 +11732,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11490,6 +11753,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11510,6 +11774,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11530,6 +11795,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11550,6 +11816,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11570,6 +11837,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11590,6 +11858,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11610,6 +11879,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11630,6 +11900,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11657,6 +11928,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -11677,6 +11949,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -12209,6 +12482,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -12224,6 +12498,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14505,6 +14780,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14520,6 +14796,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14535,6 +14812,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14660,6 +14938,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14675,6 +14954,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14690,6 +14970,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14705,6 +14986,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14720,6 +15002,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14735,6 +15018,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14750,6 +15034,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14765,6 +15050,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14780,6 +15066,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14795,6 +15082,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14810,6 +15098,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14825,6 +15114,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14840,6 +15130,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14855,6 +15146,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14870,6 +15162,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14885,6 +15178,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14900,6 +15194,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14922,6 +15217,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14937,6 +15233,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14952,6 +15249,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14974,6 +15272,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -14989,6 +15288,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -15004,6 +15304,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -15026,6 +15327,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -15048,6 +15350,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -15063,6 +15366,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -15078,6 +15382,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -15093,6 +15398,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -15108,6 +15414,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -15123,6 +15430,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "internal": false,
@@ -15144,7 +15452,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -15158,7 +15467,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -15172,7 +15482,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -15186,7 +15497,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -15200,7 +15512,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -15214,7 +15527,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -15228,7 +15542,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -15242,7 +15557,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -15256,7 +15572,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -15270,7 +15587,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null
@@ -15284,7 +15602,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "internal": false,
    "reason": null

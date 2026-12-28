@@ -2183,6 +2183,154 @@
    ]
   },
   {
+   "id": "E-171",
+   "name": "member_skill_uses",
+   "table_name": "member_skill_uses",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "member_id",
+     "note": null
+    },
+    {
+     "name": "distribution_id",
+     "note": null
+    },
+    {
+     "name": "in_use",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "updated_at",
+     "note": null
+    },
+    {
+     "name": "created_by",
+     "note": null
+    },
+    {
+     "name": "updated_by",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "member_skill_uses_own",
+     "operation": "select",
+     "role": "member",
+     "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+     "rationale": "使うかは 1 人ずつの値。ほかの人の値は読めない。書くのは関数 app.member_skill_set だけ",
+     "source": [
+      "D-200.9"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2021・D-200.9）。**1 人ずつの「自分のAI でスキルを使う」。会社・人・スキルで 1 行。読めるのは自分の行だけ・書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.9"
+   ]
+  },
+  {
+   "id": "E-172",
+   "name": "member_skill_runs",
+   "table_name": "member_skill_runs",
+   "section": "3. 会社モデル ── 台帳",
+   "fields": [
+    {
+     "name": "id",
+     "note": null
+    },
+    {
+     "name": "tenant_id",
+     "note": null
+    },
+    {
+     "name": "member_id",
+     "note": null
+    },
+    {
+     "name": "distribution_id",
+     "note": null
+    },
+    {
+     "name": "ticket_id",
+     "note": null
+    },
+    {
+     "name": "note",
+     "note": null
+    },
+    {
+     "name": "used_at",
+     "note": null
+    },
+    {
+     "name": "created_at",
+     "note": null
+    },
+    {
+     "name": "created_by",
+     "note": null
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "member_skill_runs_own",
+     "operation": "select",
+     "role": "member",
+     "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",
+     "rationale": "使った記録は本人の自分のAI の物。ほかの人の記録は読めない。足すのは関数 app.member_skill_run_add だけ",
+     "source": [
+      "D-200.9"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2021・D-200.9）。**自分のAI がスキルをチケットに使った記録（足すだけ）。読めるのは自分の行だけ・書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.9"
+   ]
+  },
+  {
    "id": "E-020",
    "name": "ledger_stages",
    "table_name": "ledger_stages",

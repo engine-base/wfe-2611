@@ -3,8 +3,8 @@
  "skill": "api-design",
  "frozen_at": "2026-12-11",
  "summary": {
-  "total_screens": 40,
-  "total_apis": 403,
+  "total_screens": 41,
+  "total_apis": 412,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -1783,6 +1783,26 @@
      "role": "action",
      "endpoint": "POST /api/v1/ops/templates/:id/versions",
      "act": "A128"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/skills",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/skills",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/skills/:id/versions",
+     "act": "A59"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/ops/skills/:id/plans",
+     "act": "A59"
     }
    ],
    "transitions": [
@@ -3386,6 +3406,41 @@
      "role": "action",
      "endpoint": "POST /api/v1/client_requests/:id/draft",
      "act": "A122"
+    }
+   ],
+   "transitions": [],
+   "coverage_status": "OK",
+   "missing": []
+  },
+  {
+   "screen_id": "skills",
+   "screen_name": "（名前）のAI：スキル",
+   "mock_path": null,
+   "required_apis": [
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/skills",
+     "act": "A81"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/me/skills/:id",
+     "act": "A81"
+    },
+    {
+     "role": "action",
+     "endpoint": "PATCH /api/v1/workspace/skills/:id",
+     "act": "A81"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/me/skills/:id/runs",
+     "act": "A81"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/me/skills/:id/runs",
+     "act": "A81"
     }
    ],
    "transitions": [],

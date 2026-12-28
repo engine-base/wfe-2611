@@ -2104,6 +2104,50 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/me/skills",
+   "implementation_path": "apps/api/src/routes/tenant_distributions.ts::listMySkills",
+   "screen_ids_referencing": [
+    "skills"
+   ],
+   "acts": [
+    "A81"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/me/skills/:id",
+   "implementation_path": "apps/api/src/routes/member_skill_uses.ts::updateMySkill",
+   "screen_ids_referencing": [
+    "skills"
+   ],
+   "acts": [
+    "A81"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/me/skills/:id/runs",
+   "implementation_path": "apps/api/src/routes/member_skill_runs.ts::listMySkillRuns",
+   "screen_ids_referencing": [
+    "skills"
+   ],
+   "acts": [
+    "A81"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/me/skills/:id/runs",
+   "implementation_path": "apps/api/src/routes/member_skill_runs.ts::recordMySkillRun",
+   "screen_ids_referencing": [
+    "skills"
+   ],
+   "acts": [
+    "A81"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/me/ticket-drafts",
    "implementation_path": "apps/api/src/routes/tenant_memberships.ts::listMyTicketDrafts",
    "screen_ids_referencing": [
@@ -2860,6 +2904,50 @@
    ],
    "acts": [
     "A60"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ops/skills",
+   "implementation_path": "apps/api/src/routes/distributions.ts::listOpsSkills",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/skills",
+   "implementation_path": "apps/api/src/routes/distributions.ts::createOpsSkill",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/skills/:id/plans",
+   "implementation_path": "apps/api/src/routes/distributions.ts::dealOpsSkill",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/skills/:id/versions",
+   "implementation_path": "apps/api/src/routes/distributions.ts::releaseOpsSkill",
+   "screen_ids_referencing": [
+    "ops-skills"
+   ],
+   "acts": [
+    "A59"
    ]
   },
   {
@@ -4467,6 +4555,17 @@
    ],
    "acts": [
     "A69"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/workspace/skills/:id",
+   "implementation_path": "apps/api/src/routes/tenant_distributions.ts::updateWorkspaceSkill",
+   "screen_ids_referencing": [
+    "skills"
+   ],
+   "acts": [
+    "A81"
    ]
   }
  ]

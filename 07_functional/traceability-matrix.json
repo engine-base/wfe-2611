@@ -2,9 +2,9 @@
  "version": "v3.1",
  "created_at": "2026-12-11",
  "summary": {
-  "screens_count": 74,
+  "screens_count": 75,
   "features_count": 32,
-  "entities_count": 169,
+  "entities_count": 171,
   "uncovered_screens": [],
   "static_screens": [
    {
@@ -1021,9 +1021,13 @@
     "E-012 goal_allocations",
     "E-013 goal_contributions",
     "E-009 units",
+    "E-065 distributions",
+    "E-066 distribution_versions",
+    "E-067 tenant_distributions",
+    "E-171 member_skill_uses",
+    "E-172 member_skill_runs",
     "E-024 duty_versions",
     "E-082 plan_versions",
-    "E-066 distribution_versions",
     "E-068 service_registry_versions",
     "E-052 audit_events"
    ],
@@ -1571,11 +1575,15 @@
     "E-059 account_events",
     "E-060 account_event_items",
     "E-063 retention_holds",
-    "E-064 erasure_certificates"
+    "E-064 erasure_certificates",
+    "E-065 distributions",
+    "E-066 distribution_versions",
+    "E-067 tenant_distributions",
+    "E-171 member_skill_uses",
+    "E-172 member_skill_runs"
    ],
    "related_apis": [
-    "GET /api/ai_employees",
-    "PATCH /api/ai_employees/:id"
+    "GET /api/ai_employees"
    ],
    "access_roles": [
     "R1",
@@ -1896,7 +1904,6 @@
    "screen_name": "運営：配るもの",
    "features": [
     "F-018",
-    "F-020",
     "F-026"
    ],
    "entities": [
@@ -1916,7 +1923,6 @@
     "E-162 ops_llm_limits"
    ],
    "related_apis": [
-    "GET /api/ai_employees",
     "GET /api/ai_employees"
    ],
    "access_roles": [
@@ -2269,15 +2275,23 @@
    "entities": [
     "E-133 operations",
     "E-065 distributions",
+    "E-066 distribution_versions",
     "E-067 tenant_distributions",
+    "E-171 member_skill_uses",
+    "E-172 member_skill_runs",
     "E-080 notifications",
-    "E-072 ops_audit_events"
+    "E-072 ops_audit_events",
+    "E-081 plans"
    ],
    "related_apis": [
     "GET /api/ops/operations",
     "GET /api/ops/templates",
     "GET /api/ops/templates/:id",
     "POST /api/ops/templates/:id/versions",
+    "GET /api/ops/skills",
+    "POST /api/ops/skills",
+    "POST /api/ops/skills/:id/versions",
+    "PUT /api/ops/skills/:id/plans",
     "navigate /account",
     "navigate /settings/close",
     "navigate /ai",
@@ -3439,6 +3453,45 @@
    "access_roles": [
     "R1",
     "R2"
+   ]
+  },
+  {
+   "screen_id": "skills",
+   "screen_name": "（名前）のAI：スキル",
+   "features": [
+    "F-010",
+    "F-026"
+   ],
+   "entities": [
+    "E-065 distributions",
+    "E-066 distribution_versions",
+    "E-067 tenant_distributions",
+    "E-171 member_skill_uses",
+    "E-172 member_skill_runs",
+    "E-006 clones",
+    "E-004 members",
+    "E-139 learning_candidates",
+    "E-106 tickets",
+    "E-114 ticket_class_values",
+    "E-135 ticket_links",
+    "E-136 ticket_handovers",
+    "E-137 saved_views",
+    "E-138 ticket_imports",
+    "E-128 acceptances",
+    "E-042 credentials",
+    "E-052 audit_events"
+   ],
+   "related_apis": [
+    "GET /api/me/skills",
+    "PATCH /api/me/skills/:id",
+    "PATCH /api/workspace/skills/:id",
+    "GET /api/me/skills/:id/runs",
+    "POST /api/me/skills/:id/runs"
+   ],
+   "access_roles": [
+    "R1",
+    "R2",
+    "R3"
    ]
   },
   {
@@ -7060,12 +7113,6 @@
      "role": "data_fetch",
      "method": "GET",
      "path_draft": "/api/ai_employees"
-    },
-    {
-     "act": "A81",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ai_employees/:id"
     }
    ]
   },
@@ -8016,12 +8063,6 @@
    "screen_name": "運営：配るもの",
    "required_apis": [
     {
-     "act": "A59",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ai_employees"
-    },
-    {
      "act": "A79",
      "role": "data_fetch",
      "method": "GET",
@@ -8890,6 +8931,30 @@
      "role": "action",
      "method": "POST",
      "path_draft": "/api/ops/templates/:id/versions"
+    },
+    {
+     "act": "A59",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/skills"
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/skills"
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/skills/:id/versions"
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/skills/:id/plans"
     },
     {
      "role": "transition",
@@ -12506,6 +12571,42 @@
    ]
   },
   {
+   "screen_id": "skills",
+   "screen_name": "（名前）のAI：スキル",
+   "required_apis": [
+    {
+     "act": "A81",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/skills"
+    },
+    {
+     "act": "A81",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/me/skills/:id"
+    },
+    {
+     "act": "A81",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/workspace/skills/:id"
+    },
+    {
+     "act": "A81",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/skills/:id/runs"
+    },
+    {
+     "act": "A81",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/skills/:id/runs"
+    }
+   ]
+  },
+  {
    "screen_id": "ops-plans",
    "screen_name": "運営：プラン",
    "required_apis": [
@@ -12823,7 +12924,8 @@
     "ops-audit",
     "member-detail",
     "tickets",
-    "layers"
+    "layers",
+    "skills"
    ],
    "used_by_features": [
     "F-001",
@@ -12842,7 +12944,6 @@
     "F-017",
     "F-018",
     "F-019",
-    "F-020",
     "F-021",
     "F-023",
     "F-024"
@@ -12864,7 +12965,8 @@
     "clone-thread",
     "clone-chat",
     "import",
-    "tickets"
+    "tickets",
+    "skills"
    ],
    "used_by_features": [
     "F-001",
@@ -12906,8 +13008,7 @@
     "F-010",
     "F-011",
     "F-013",
-    "F-018",
-    "F-020"
+    "F-018"
    ]
   },
   {
@@ -13156,6 +13257,40 @@
    ]
   },
   {
+   "entity_id": "E-171",
+   "entity_name": "member_skill_uses",
+   "used_by_screens": [
+    "goals",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
+   ],
+   "used_by_features": [
+    "F-006",
+    "F-008",
+    "F-009",
+    "F-010",
+    "F-020"
+   ]
+  },
+  {
+   "entity_id": "E-172",
+   "entity_name": "member_skill_runs",
+   "used_by_screens": [
+    "goals",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
+   ],
+   "used_by_features": [
+    "F-006",
+    "F-008",
+    "F-009",
+    "F-010",
+    "F-020"
+   ]
+  },
+  {
    "entity_id": "E-020",
    "entity_name": "ledger_stages",
    "used_by_screens": [
@@ -13230,8 +13365,7 @@
     "F-012",
     "F-013",
     "F-018",
-    "F-019",
-    "F-020"
+    "F-019"
    ]
   },
   {
@@ -13257,8 +13391,7 @@
     "F-011",
     "F-013",
     "F-018",
-    "F-019",
-    "F-020"
+    "F-019"
    ]
   },
   {
@@ -13412,7 +13545,6 @@
     "F-012",
     "F-013",
     "F-018",
-    "F-020",
     "F-021",
     "F-023",
     "F-024"
@@ -13506,7 +13638,8 @@
     "credentials",
     "account",
     "ops-tenant",
-    "member-detail"
+    "member-detail",
+    "skills"
    ],
    "used_by_features": [
     "F-004",
@@ -13732,6 +13865,7 @@
     "masters",
     "layers",
     "requests",
+    "skills",
     "portal"
    ],
    "used_by_features": [
@@ -13982,10 +14116,17 @@
    "entity_id": "E-065",
    "entity_name": "distributions",
    "used_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "used_by_features": [
+    "F-006",
+    "F-008",
+    "F-009",
+    "F-010",
     "F-011",
     "F-020"
    ]
@@ -13995,22 +14136,35 @@
    "entity_name": "distribution_versions",
    "used_by_screens": [
     "goals",
-    "company-model"
+    "company-model",
+    "ai-staff-detail",
+    "ops-skills",
+    "skills"
    ],
    "used_by_features": [
+    "F-006",
     "F-008",
     "F-009",
-    "F-011"
+    "F-010",
+    "F-011",
+    "F-020"
    ]
   },
   {
    "entity_id": "E-067",
    "entity_name": "tenant_distributions",
    "used_by_screens": [
+    "goals",
+    "ai-staff-detail",
     "ops-skills",
-    "masters"
+    "masters",
+    "skills"
    ],
    "used_by_features": [
+    "F-006",
+    "F-008",
+    "F-009",
+    "F-010",
     "F-011",
     "F-020"
    ]
@@ -14320,6 +14474,7 @@
     "ops-catalog",
     "company-settings",
     "llm-routes",
+    "ops-skills",
     "billing",
     "ops-billing",
     "ops-llm",
@@ -14366,8 +14521,7 @@
     "F-015",
     "F-016",
     "F-017",
-    "F-018",
-    "F-020"
+    "F-018"
    ]
   },
   {
@@ -14394,8 +14548,7 @@
     "F-015",
     "F-016",
     "F-017",
-    "F-018",
-    "F-020"
+    "F-018"
    ]
   },
   {
@@ -14422,8 +14575,7 @@
     "F-015",
     "F-016",
     "F-017",
-    "F-018",
-    "F-020"
+    "F-018"
    ]
   },
   {
@@ -14450,8 +14602,7 @@
     "F-015",
     "F-016",
     "F-017",
-    "F-018",
-    "F-020"
+    "F-018"
    ]
   },
   {
@@ -14478,8 +14629,7 @@
     "F-015",
     "F-016",
     "F-017",
-    "F-018",
-    "F-020"
+    "F-018"
    ]
   },
   {
@@ -14506,8 +14656,7 @@
     "F-015",
     "F-016",
     "F-017",
-    "F-018",
-    "F-020"
+    "F-018"
    ]
   },
   {
@@ -14534,8 +14683,7 @@
     "F-015",
     "F-016",
     "F-017",
-    "F-018",
-    "F-020"
+    "F-018"
    ]
   },
   {
@@ -14932,6 +15080,7 @@
     "tickets",
     "masters",
     "requests",
+    "skills",
     "portal"
    ],
    "used_by_features": [
@@ -15095,6 +15244,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "used_by_features": [
@@ -15465,6 +15615,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "used_by_features": [
@@ -15580,6 +15731,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "used_by_features": [
@@ -15664,6 +15816,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "used_by_features": [
@@ -15690,6 +15843,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "used_by_features": [
@@ -15716,6 +15870,7 @@
     "member-detail",
     "tickets",
     "requests",
+    "skills",
     "portal"
    ],
    "used_by_features": [
@@ -15741,7 +15896,8 @@
     "today",
     "clone-thread",
     "clone-chat",
-    "import"
+    "import",
+    "skills"
    ],
    "used_by_features": [
     "F-001",
@@ -15805,8 +15961,7 @@
     "F-015",
     "F-016",
     "F-017",
-    "F-018",
-    "F-020"
+    "F-018"
    ]
   },
   {
@@ -16247,6 +16402,9 @@
     "E-061",
     "E-063",
     "E-064",
+    "E-065",
+    "E-066",
+    "E-067",
     "E-068",
     "E-069",
     "E-072",
@@ -16286,7 +16444,9 @@
     "E-145",
     "E-146",
     "E-147",
-    "E-149"
+    "E-149",
+    "E-171",
+    "E-172"
    ],
    "api_endpoints_draft": [
     "DELETE /api/members/:id",
@@ -16364,14 +16524,18 @@
     "E-052",
     "E-055",
     "E-058",
+    "E-065",
     "E-066",
+    "E-067",
     "E-068",
     "E-082",
     "E-142",
     "E-167",
     "E-168",
     "E-169",
-    "E-170"
+    "E-170",
+    "E-171",
+    "E-172"
    ],
    "api_endpoints_draft": [
     "GET /api/goals",
@@ -16401,9 +16565,13 @@
     "E-024",
     "E-033",
     "E-052",
+    "E-065",
     "E-066",
+    "E-067",
     "E-068",
-    "E-082"
+    "E-082",
+    "E-171",
+    "E-172"
    ],
    "api_endpoints_draft": [
     "GET /api/goals",
@@ -16421,6 +16589,7 @@
     "clone-thread",
     "member-detail",
     "members",
+    "skills",
     "tasks",
     "tickets"
    ],
@@ -16455,6 +16624,9 @@
     "E-061",
     "E-063",
     "E-064",
+    "E-065",
+    "E-066",
+    "E-067",
     "E-072",
     "E-073",
     "E-075",
@@ -16503,15 +16675,17 @@
     "E-149",
     "E-160",
     "E-161",
-    "E-162"
+    "E-162",
+    "E-171",
+    "E-172"
    ],
    "api_endpoints_draft": [
     "DELETE /api/members/:id",
     "GET /api/ai_employees",
     "GET /api/approvals",
     "GET /api/audit_events",
+    "GET /api/distributions",
     "GET /api/tickets",
-    "PATCH /api/ai_employees/:id",
     "PATCH /api/members/:id",
     "POST /api/goals",
     "POST /api/members",
@@ -17068,32 +17242,20 @@
    "feature_id": "F-020",
    "feature_name": "ひな形とプランを版で出して配りたい（操作は版を見るだけ）",
    "screens": [
-    "ops-catalog",
     "ops-skills"
    ],
    "entities": [
-    "E-004",
-    "E-007",
-    "E-023",
-    "E-024",
-    "E-037",
     "E-065",
+    "E-066",
     "E-067",
     "E-072",
     "E-080",
     "E-081",
-    "E-082",
-    "E-083",
-    "E-084",
-    "E-085",
     "E-133",
-    "E-134",
-    "E-160",
-    "E-161",
-    "E-162"
+    "E-171",
+    "E-172"
    ],
    "api_endpoints_draft": [
-    "GET /api/ai_employees",
     "GET /api/operations",
     "POST /api/operations"
    ]
@@ -17422,6 +17584,7 @@
     "security-brief",
     "services",
     "signup",
+    "skills",
     "tasks",
     "tickets",
     "today",

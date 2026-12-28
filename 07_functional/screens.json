@@ -15034,9 +15034,13 @@
     "E-012",
     "E-013",
     "E-009",
+    "E-065",
+    "E-066",
+    "E-067",
+    "E-171",
+    "E-172",
     "E-024",
     "E-082",
-    "E-066",
     "E-068",
     "E-052"
    ],
@@ -20742,8 +20746,7 @@
    "name": "AI社員の1体",
    "purpose": "このAI社員が何をやるか・誰に託されているか・何を守るか・どのスキルを使えるかを見る。会社の権限者はスキルを外せる",
    "acts": [
-    "A46",
-    "A81"
+    "A46"
    ],
    "objects": [
     "AI社員",
@@ -20807,29 +20810,6 @@
       "D-125.152",
       "D-126.18"
      ]
-    },
-    {
-     "act": "A81",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ai_employees/:id",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-007",
-      "E-004",
-      "E-023",
-      "E-024"
-     ],
-     "choke_points": [
-      "C2"
-     ],
-     "source": [
-      "D-078.3",
-      "D-078.4",
-      "D-037",
-      "D-126.18",
-      "D-125.152"
-     ]
     }
    ],
    "required_apis": [
@@ -20858,29 +20838,6 @@
       "D-125.152",
       "D-126.18"
      ]
-    },
-    {
-     "act": "A81",
-     "role": "action",
-     "method": "PATCH",
-     "path_draft": "/api/ai_employees/:id",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-007",
-      "E-004",
-      "E-023",
-      "E-024"
-     ],
-     "choke_points": [
-      "C2"
-     ],
-     "source": [
-      "D-078.3",
-      "D-078.4",
-      "D-037",
-      "D-126.18",
-      "D-125.152"
-     ]
     }
    ],
    "related_entities": [
@@ -20895,7 +20852,12 @@
     "E-059",
     "E-060",
     "E-063",
-    "E-064"
+    "E-064",
+    "E-065",
+    "E-066",
+    "E-067",
+    "E-171",
+    "E-172"
    ],
    "mock_path": null,
    "route": "/ai-staff/:id",
@@ -24840,7 +24802,6 @@
    "name": "運営：配るもの",
    "purpose": "運営配布のAI社員・担当業務・ルール・テンプレ・目標スキルをマスタとして版で管理し、プラン別に出し分ける。プランの定義（価格・上限）もここ",
    "acts": [
-    "A59",
     "A79"
    ],
    "objects": [
@@ -24878,38 +24839,6 @@
    ],
    "related_apis": [
     {
-     "act": "A59",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ai_employees",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-007",
-      "E-004",
-      "E-023",
-      "E-024"
-     ],
-     "choke_points": [
-      "C2"
-     ],
-     "source": [
-      "D-027",
-      "D-037",
-      "D-026",
-      "D-073.7",
-      "D-076.10",
-      "D-077.4",
-      "D-077.6",
-      "D-026.2",
-      "D-027.2",
-      "D-037.1",
-      "D-037.2",
-      "D-039.3",
-      "D-125.152",
-      "D-126.18"
-     ]
-    },
-    {
      "act": "A79",
      "role": "data_fetch",
      "method": "GET",
@@ -24940,38 +24869,6 @@
     }
    ],
    "required_apis": [
-    {
-     "act": "A59",
-     "role": "data_fetch",
-     "method": "GET",
-     "path_draft": "/api/ai_employees",
-     "auth": "session（会社・層・権限）",
-     "related_entities": [
-      "E-007",
-      "E-004",
-      "E-023",
-      "E-024"
-     ],
-     "choke_points": [
-      "C2"
-     ],
-     "source": [
-      "D-027",
-      "D-037",
-      "D-026",
-      "D-073.7",
-      "D-076.10",
-      "D-077.4",
-      "D-077.6",
-      "D-026.2",
-      "D-027.2",
-      "D-037.1",
-      "D-037.2",
-      "D-039.3",
-      "D-125.152",
-      "D-126.18"
-     ]
-    },
     {
      "act": "A79",
      "role": "data_fetch",
@@ -29621,11 +29518,13 @@
    "purpose": "全部のワークスペースに効く物を版で持つ：操作（読むだけ・版はコードで出す）・ひな形（新しく入る会社が最初に使う既定の形。種別・状態・追加項目の版を出し、会社が手を付けていない所だけ「そのままにする／変える」を選ぶ）",
    "acts": [
     "A128",
+    "A59",
     "A80"
    ],
    "objects": [
     "操作",
-    "ひな形"
+    "ひな形",
+    "スキル"
    ],
    "primary_action": "版を出す",
    "fields": [],
@@ -29809,12 +29708,161 @@
      ]
     },
     {
+     "act": "A59",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/skills",
+     "table": "distributions",
+     "operation_id": "listOpsSkills",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-065",
+      "E-066",
+      "E-067"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-156.12",
+      "D-156.17",
+      "D-125.167",
+      "D-027",
+      "D-037",
+      "D-026",
+      "D-073.7",
+      "D-076.10",
+      "D-077.4",
+      "D-077.6",
+      "D-026.2",
+      "D-027.2",
+      "D-037.1",
+      "D-037.2",
+      "D-039.3",
+      "D-125.152",
+      "D-126.18"
+     ]
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/skills",
+     "table": "distributions",
+     "operation_id": "createOpsSkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-065",
+      "E-066",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-156.12",
+      "D-156.17",
+      "D-125.167",
+      "D-027",
+      "D-037",
+      "D-026",
+      "D-073.7",
+      "D-076.10",
+      "D-077.4",
+      "D-077.6",
+      "D-026.2",
+      "D-027.2",
+      "D-037.1",
+      "D-037.2",
+      "D-039.3",
+      "D-125.152",
+      "D-126.18"
+     ]
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/skills/:id/versions",
+     "table": "distributions",
+     "operation_id": "releaseOpsSkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-065",
+      "E-066",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-156.12",
+      "D-156.17",
+      "D-125.167",
+      "D-027",
+      "D-037",
+      "D-026",
+      "D-073.7",
+      "D-076.10",
+      "D-077.4",
+      "D-077.6",
+      "D-026.2",
+      "D-027.2",
+      "D-037.1",
+      "D-037.2",
+      "D-039.3",
+      "D-125.152",
+      "D-126.18"
+     ]
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/skills/:id/plans",
+     "table": "distributions",
+     "operation_id": "dealOpsSkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-065",
+      "E-067",
+      "E-081",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-156.12",
+      "D-156.17",
+      "D-125.167",
+      "D-027",
+      "D-037",
+      "D-026",
+      "D-073.7",
+      "D-076.10",
+      "D-077.4",
+      "D-077.6",
+      "D-026.2",
+      "D-027.2",
+      "D-037.1",
+      "D-037.2",
+      "D-039.3",
+      "D-125.152",
+      "D-126.18"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
      "to_screen": "account",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29823,7 +29871,7 @@
      "path_draft": "/settings/close",
      "to_screen": "account-close",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29832,7 +29880,7 @@
      "path_draft": "/ai",
      "to_screen": "ai-activity",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29841,7 +29889,7 @@
      "path_draft": "/ai-staff",
      "to_screen": "ai-staff",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29850,7 +29898,7 @@
      "path_draft": "/approvals",
      "to_screen": "approvals",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29859,7 +29907,7 @@
      "path_draft": "/audit",
      "to_screen": "audit",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29868,7 +29916,7 @@
      "path_draft": "/automations/:id/repair",
      "to_screen": "automation-repair",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29877,7 +29925,7 @@
      "path_draft": "/billing",
      "to_screen": "billing",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29886,7 +29934,7 @@
      "path_draft": "/setup/bridge",
      "to_screen": "bridge-setup",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29895,7 +29943,7 @@
      "path_draft": "/ai/talk",
      "to_screen": "clone-chat",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29904,7 +29952,7 @@
      "path_draft": "/clone-memory",
      "to_screen": "clone-memory",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29913,7 +29961,7 @@
      "path_draft": "/ai/thread",
      "to_screen": "clone-thread",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29922,7 +29970,7 @@
      "path_draft": "/company-model",
      "to_screen": "company-model",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29931,7 +29979,7 @@
      "path_draft": "/settings/company",
      "to_screen": "company-settings",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29940,7 +29988,7 @@
      "path_draft": "/settings/credentials",
      "to_screen": "credentials",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29949,7 +29997,7 @@
      "path_draft": "/duties",
      "to_screen": "duties",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29958,7 +30006,7 @@
      "path_draft": "/export",
      "to_screen": "export",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29967,7 +30015,7 @@
      "path_draft": "/goals/:id/allocation",
      "to_screen": "goal-allocation",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29976,7 +30024,7 @@
      "path_draft": "/goals/:id/edit",
      "to_screen": "goal-edit",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29985,7 +30033,7 @@
      "path_draft": "/goals",
      "to_screen": "goals",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -29994,7 +30042,7 @@
      "path_draft": "/hypotheses",
      "to_screen": "hypotheses",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30003,7 +30051,7 @@
      "path_draft": "/import",
      "to_screen": "import",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30012,7 +30060,7 @@
      "path_draft": "/inquiry",
      "to_screen": "inquiry",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30021,7 +30069,7 @@
      "path_draft": "/settings/ledgers",
      "to_screen": "ledger-def",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30030,7 +30078,7 @@
      "path_draft": "/members/:id",
      "to_screen": "member-detail",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30039,7 +30087,7 @@
      "path_draft": "/members",
      "to_screen": "members",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30048,7 +30096,7 @@
      "path_draft": "/my-progress",
      "to_screen": "my-progress",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30057,7 +30105,7 @@
      "path_draft": "/notices",
      "to_screen": "notices",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30066,7 +30114,7 @@
      "path_draft": "/onboard/interview",
      "to_screen": "onboard-interview",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30075,7 +30123,7 @@
      "path_draft": "/ops/audit",
      "to_screen": "ops-audit",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30084,7 +30132,7 @@
      "path_draft": "/ops/billing",
      "to_screen": "ops-billing",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30093,7 +30141,7 @@
      "path_draft": "/ops/catalog",
      "to_screen": "ops-catalog",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30102,7 +30150,7 @@
      "path_draft": "/ops",
      "to_screen": "ops-home",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30111,7 +30159,7 @@
      "path_draft": "/ops/notices",
      "to_screen": "ops-notices",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30120,7 +30168,7 @@
      "path_draft": "/ops/review",
      "to_screen": "ops-review",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30129,7 +30177,7 @@
      "path_draft": "/ops/services",
      "to_screen": "ops-services",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30138,7 +30186,7 @@
      "path_draft": "/ops/support",
      "to_screen": "ops-support",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30147,7 +30195,7 @@
      "path_draft": "/ops/tenants/:id",
      "to_screen": "ops-tenant",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30156,7 +30204,7 @@
      "path_draft": "/policies",
      "to_screen": "policies",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30165,7 +30213,7 @@
      "path_draft": "/records",
      "to_screen": "records",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30174,7 +30222,7 @@
      "path_draft": "/review",
      "to_screen": "review",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30183,7 +30231,7 @@
      "path_draft": "/security",
      "to_screen": "security-brief",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30192,7 +30240,7 @@
      "path_draft": "/services",
      "to_screen": "services",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30201,7 +30249,7 @@
      "path_draft": "/tasks",
      "to_screen": "tasks",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30210,7 +30258,7 @@
      "path_draft": "/today",
      "to_screen": "today",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     }
    ],
@@ -30312,12 +30360,161 @@
      ]
     },
     {
+     "act": "A59",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/skills",
+     "table": "distributions",
+     "operation_id": "listOpsSkills",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-065",
+      "E-066",
+      "E-067"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-156.12",
+      "D-156.17",
+      "D-125.167",
+      "D-027",
+      "D-037",
+      "D-026",
+      "D-073.7",
+      "D-076.10",
+      "D-077.4",
+      "D-077.6",
+      "D-026.2",
+      "D-027.2",
+      "D-037.1",
+      "D-037.2",
+      "D-039.3",
+      "D-125.152",
+      "D-126.18"
+     ]
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/skills",
+     "table": "distributions",
+     "operation_id": "createOpsSkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-065",
+      "E-066",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-156.12",
+      "D-156.17",
+      "D-125.167",
+      "D-027",
+      "D-037",
+      "D-026",
+      "D-073.7",
+      "D-076.10",
+      "D-077.4",
+      "D-077.6",
+      "D-026.2",
+      "D-027.2",
+      "D-037.1",
+      "D-037.2",
+      "D-039.3",
+      "D-125.152",
+      "D-126.18"
+     ]
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/skills/:id/versions",
+     "table": "distributions",
+     "operation_id": "releaseOpsSkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-065",
+      "E-066",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-156.12",
+      "D-156.17",
+      "D-125.167",
+      "D-027",
+      "D-037",
+      "D-026",
+      "D-073.7",
+      "D-076.10",
+      "D-077.4",
+      "D-077.6",
+      "D-026.2",
+      "D-027.2",
+      "D-037.1",
+      "D-037.2",
+      "D-039.3",
+      "D-125.152",
+      "D-126.18"
+     ]
+    },
+    {
+     "act": "A59",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/ops/skills/:id/plans",
+     "table": "distributions",
+     "operation_id": "dealOpsSkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-065",
+      "E-067",
+      "E-081",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-156.12",
+      "D-156.17",
+      "D-125.167",
+      "D-027",
+      "D-037",
+      "D-026",
+      "D-073.7",
+      "D-076.10",
+      "D-077.4",
+      "D-077.6",
+      "D-026.2",
+      "D-027.2",
+      "D-037.1",
+      "D-037.2",
+      "D-039.3",
+      "D-125.152",
+      "D-126.18"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
      "to_screen": "account",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30326,7 +30523,7 @@
      "path_draft": "/settings/close",
      "to_screen": "account-close",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30335,7 +30532,7 @@
      "path_draft": "/ai",
      "to_screen": "ai-activity",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30344,7 +30541,7 @@
      "path_draft": "/ai-staff",
      "to_screen": "ai-staff",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30353,7 +30550,7 @@
      "path_draft": "/approvals",
      "to_screen": "approvals",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30362,7 +30559,7 @@
      "path_draft": "/audit",
      "to_screen": "audit",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30371,7 +30568,7 @@
      "path_draft": "/automations/:id/repair",
      "to_screen": "automation-repair",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30380,7 +30577,7 @@
      "path_draft": "/billing",
      "to_screen": "billing",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30389,7 +30586,7 @@
      "path_draft": "/setup/bridge",
      "to_screen": "bridge-setup",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30398,7 +30595,7 @@
      "path_draft": "/ai/talk",
      "to_screen": "clone-chat",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30407,7 +30604,7 @@
      "path_draft": "/clone-memory",
      "to_screen": "clone-memory",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30416,7 +30613,7 @@
      "path_draft": "/ai/thread",
      "to_screen": "clone-thread",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30425,7 +30622,7 @@
      "path_draft": "/company-model",
      "to_screen": "company-model",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30434,7 +30631,7 @@
      "path_draft": "/settings/company",
      "to_screen": "company-settings",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30443,7 +30640,7 @@
      "path_draft": "/settings/credentials",
      "to_screen": "credentials",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30452,7 +30649,7 @@
      "path_draft": "/duties",
      "to_screen": "duties",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30461,7 +30658,7 @@
      "path_draft": "/export",
      "to_screen": "export",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30470,7 +30667,7 @@
      "path_draft": "/goals/:id/allocation",
      "to_screen": "goal-allocation",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30479,7 +30676,7 @@
      "path_draft": "/goals/:id/edit",
      "to_screen": "goal-edit",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30488,7 +30685,7 @@
      "path_draft": "/goals",
      "to_screen": "goals",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30497,7 +30694,7 @@
      "path_draft": "/hypotheses",
      "to_screen": "hypotheses",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30506,7 +30703,7 @@
      "path_draft": "/import",
      "to_screen": "import",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30515,7 +30712,7 @@
      "path_draft": "/inquiry",
      "to_screen": "inquiry",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30524,7 +30721,7 @@
      "path_draft": "/settings/ledgers",
      "to_screen": "ledger-def",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30533,7 +30730,7 @@
      "path_draft": "/members/:id",
      "to_screen": "member-detail",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30542,7 +30739,7 @@
      "path_draft": "/members",
      "to_screen": "members",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30551,7 +30748,7 @@
      "path_draft": "/my-progress",
      "to_screen": "my-progress",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30560,7 +30757,7 @@
      "path_draft": "/notices",
      "to_screen": "notices",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30569,7 +30766,7 @@
      "path_draft": "/onboard/interview",
      "to_screen": "onboard-interview",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30578,7 +30775,7 @@
      "path_draft": "/ops/audit",
      "to_screen": "ops-audit",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30587,7 +30784,7 @@
      "path_draft": "/ops/billing",
      "to_screen": "ops-billing",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30596,7 +30793,7 @@
      "path_draft": "/ops/catalog",
      "to_screen": "ops-catalog",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30605,7 +30802,7 @@
      "path_draft": "/ops",
      "to_screen": "ops-home",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30614,7 +30811,7 @@
      "path_draft": "/ops/notices",
      "to_screen": "ops-notices",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30623,7 +30820,7 @@
      "path_draft": "/ops/review",
      "to_screen": "ops-review",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30632,7 +30829,7 @@
      "path_draft": "/ops/services",
      "to_screen": "ops-services",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30641,7 +30838,7 @@
      "path_draft": "/ops/support",
      "to_screen": "ops-support",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30650,7 +30847,7 @@
      "path_draft": "/ops/tenants/:id",
      "to_screen": "ops-tenant",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30659,7 +30856,7 @@
      "path_draft": "/policies",
      "to_screen": "policies",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30668,7 +30865,7 @@
      "path_draft": "/records",
      "to_screen": "records",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30677,7 +30874,7 @@
      "path_draft": "/review",
      "to_screen": "review",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30686,7 +30883,7 @@
      "path_draft": "/security",
      "to_screen": "security-brief",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30695,7 +30892,7 @@
      "path_draft": "/services",
      "to_screen": "services",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30704,7 +30901,7 @@
      "path_draft": "/tasks",
      "to_screen": "tasks",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     },
     {
@@ -30713,16 +30910,20 @@
      "path_draft": "/today",
      "to_screen": "today",
      "source": [
-      "D-128.67"
+      "D-200.9"
      ]
     }
    ],
    "related_entities": [
     "E-133",
     "E-065",
+    "E-066",
     "E-067",
+    "E-171",
+    "E-172",
     "E-080",
-    "E-072"
+    "E-072",
+    "E-081"
    ],
    "mock_path": "06_mockup/v1/v1-ops-skills.html",
    "route": "/ops/skills",
@@ -30746,6 +30947,7 @@
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
+    "D-200.9",
     "D-128.67",
     "D-200.2",
     "D-125.72",
@@ -50101,6 +50303,372 @@
     "D-155.37",
     "D-125.123",
     "D-125.46"
+   ]
+  },
+  {
+   "id": "skills",
+   "name": "（名前）のAI：スキル",
+   "purpose": "運営が配ったスキルの一覧から 1 つ選んで中身（何をするか・外に出る時に承認が要るか・操作する外部サービス・版・最近使ったチケット）を見て、自分のAI で使うかを切り替える。管理者はスキルごとに全員に使わせないを選ぶ",
+   "acts": [
+    "A81"
+   ],
+   "objects": [
+    "スキル",
+    "自分のAI",
+    "チケット"
+   ],
+   "primary_action": "使うを切り替える",
+   "fields": [],
+   "layout": "single",
+   "actions": [
+    "使うを切り替える"
+   ],
+   "states": [
+    {
+     "id": "n",
+     "label": "通常"
+    }
+   ],
+   "transitions": [],
+   "responsive": "375/768/1024/1440（横溢れ 0・本文 720 以上）",
+   "responsive_breakpoints": [
+    "375",
+    "768",
+    "1024",
+    "1440"
+   ],
+   "access_roles": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "edit_roles": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "related_apis": [
+    {
+     "act": "A81",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/skills",
+     "table": "tenant_distributions",
+     "operation_id": "listMySkills",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-067",
+      "E-065",
+      "E-066",
+      "E-171",
+      "E-042"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-078.3",
+      "D-078.4",
+      "D-125.167",
+      "D-037",
+      "D-126.18",
+      "D-125.152"
+     ]
+    },
+    {
+     "act": "A81",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/me/skills/:id",
+     "table": "member_skill_uses",
+     "operation_id": "updateMySkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-171",
+      "E-065",
+      "E-066",
+      "E-067",
+      "E-042",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-078.3",
+      "D-078.4",
+      "D-125.167",
+      "D-037",
+      "D-126.18",
+      "D-125.152"
+     ]
+    },
+    {
+     "act": "A81",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/workspace/skills/:id",
+     "table": "tenant_distributions",
+     "operation_id": "updateWorkspaceSkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-067",
+      "E-065",
+      "E-066",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-078.3",
+      "D-078.4",
+      "D-125.167",
+      "D-037",
+      "D-126.18",
+      "D-125.152"
+     ]
+    },
+    {
+     "act": "A81",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/skills/:id/runs",
+     "table": "member_skill_runs",
+     "operation_id": "listMySkillRuns",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-172",
+      "E-067",
+      "E-106"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-078.3",
+      "D-078.4",
+      "D-125.167",
+      "D-037",
+      "D-126.18",
+      "D-125.152"
+     ]
+    },
+    {
+     "act": "A81",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/skills/:id/runs",
+     "table": "member_skill_runs",
+     "operation_id": "recordMySkillRun",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-172",
+      "E-067",
+      "E-171",
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-078.3",
+      "D-078.4",
+      "D-125.167",
+      "D-037",
+      "D-126.18",
+      "D-125.152"
+     ]
+    }
+   ],
+   "required_apis": [
+    {
+     "act": "A81",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/skills",
+     "table": "tenant_distributions",
+     "operation_id": "listMySkills",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-067",
+      "E-065",
+      "E-066",
+      "E-171",
+      "E-042"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-078.3",
+      "D-078.4",
+      "D-125.167",
+      "D-037",
+      "D-126.18",
+      "D-125.152"
+     ]
+    },
+    {
+     "act": "A81",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/me/skills/:id",
+     "table": "member_skill_uses",
+     "operation_id": "updateMySkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-171",
+      "E-065",
+      "E-066",
+      "E-067",
+      "E-042",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-078.3",
+      "D-078.4",
+      "D-125.167",
+      "D-037",
+      "D-126.18",
+      "D-125.152"
+     ]
+    },
+    {
+     "act": "A81",
+     "role": "action",
+     "method": "PATCH",
+     "path_draft": "/api/workspace/skills/:id",
+     "table": "tenant_distributions",
+     "operation_id": "updateWorkspaceSkill",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-067",
+      "E-065",
+      "E-066",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-078.3",
+      "D-078.4",
+      "D-125.167",
+      "D-037",
+      "D-126.18",
+      "D-125.152"
+     ]
+    },
+    {
+     "act": "A81",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/me/skills/:id/runs",
+     "table": "member_skill_runs",
+     "operation_id": "listMySkillRuns",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-172",
+      "E-067",
+      "E-106"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-078.3",
+      "D-078.4",
+      "D-125.167",
+      "D-037",
+      "D-126.18",
+      "D-125.152"
+     ]
+    },
+    {
+     "act": "A81",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/me/skills/:id/runs",
+     "table": "member_skill_runs",
+     "operation_id": "recordMySkillRun",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-172",
+      "E-067",
+      "E-171",
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.9",
+      "D-078.3",
+      "D-078.4",
+      "D-125.167",
+      "D-037",
+      "D-126.18",
+      "D-125.152"
+     ]
+    }
+   ],
+   "related_entities": [
+    "E-065",
+    "E-066",
+    "E-067",
+    "E-171",
+    "E-172",
+    "E-006",
+    "E-004",
+    "E-139",
+    "E-106",
+    "E-114",
+    "E-135",
+    "E-136",
+    "E-137",
+    "E-138",
+    "E-128",
+    "E-042",
+    "E-052"
+   ],
+   "mock_path": null,
+   "route": "/ai/skills",
+   "meta_tags": {
+    "screen_id": "skills",
+    "screen_name": "（名前）のAI：スキル",
+    "category": "ai",
+    "status": "decided",
+    "version": "v1"
+   },
+   "h1_text": "（名前）のAI：スキル",
+   "kpi_labels": [],
+   "section_h2_texts": [],
+   "checklist": [],
+   "release": "v1",
+   "has_shell": true,
+   "legacy_drift_notes": null,
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-200.9",
+    "D-078.3",
+    "D-078.4",
+    "D-126.18"
    ]
   },
   {

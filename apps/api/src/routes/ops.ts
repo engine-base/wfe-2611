@@ -49,6 +49,10 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.get("/api/v1/ops/pwned", op(deps, "listOpsPwned"));
   app.post("/api/v1/ops/pwned/pending/ack", op(deps, "ackOpsPwnedPending"));
   app.get("/api/v1/ops/shell", op(deps, "getOpsShell"));
+  app.get("/api/v1/ops/skills", op(deps, "listOpsSkills"));
+  app.post("/api/v1/ops/skills", op(deps, "createOpsSkill"));
+  app.put("/api/v1/ops/skills/:id/plans", op(deps, "dealOpsSkill"));
+  app.post("/api/v1/ops/skills/:id/versions", op(deps, "releaseOpsSkill"));
   app.get("/api/v1/ops/templates", op(deps, "listOpsTemplates"));
   app.get("/api/v1/ops/templates/:id", op(deps, "getOpsTemplate"));
   app.post("/api/v1/ops/templates/:id/versions", op(deps, "releaseOpsTemplate"));
