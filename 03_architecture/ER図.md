@@ -798,4 +798,4 @@ erDiagram
 | D-015 | Bridge の配布：インストーラは Kaname のサーバーから配り、自動更新も同じ置き場を見る 表は持たず、置き場の目録ファイル `kaname-bridge.json`（D-109.8）。画面は `/api/auth-ext/bridge/download?os=` を通す |
 
 <!-- 段10:K-722 -->
-凍結した表（K-722・D-152.20）：memories（自分のAI の記憶・決まり・好み）・skills（業務の型・スキル）・skill_versions（業務の型の版）・skill_test_runs（業務の型を出す前の試し）・policies（AI の動きの決まり）・learning_candidates（覚えたいことの候補）・knowledge_links（ナレッジのつながり）・imports（資料の取り込み）の 8 つは、記憶と業務の型を物として無くした（D-152）ので、今は口もコードも誰も読まない・書かない。表と行は消さずに残す（db-catalog.json の frozen）
+凍結した表（K-722・D-152.20）：memories（自分のAI の記憶・決まり・好み）・skills（業務の型・スキル）・skill_versions（業務の型の版）・skill_test_runs（業務の型を出す前の試し）・policies（AI の動きの決まり）・learning_candidates（覚えたいことの候補）・knowledge_links（ナレッジのつながり）・imports（資料の取り込み）の 8 つは、記憶と業務の型を物として無くした（D-152）ので、今は口もコードも誰も読まない・書かない。表と行は消さずに残す（db-catalog.json の frozen）。このうち memories だけは 2026-12-28 の D-200.13 で改め、会社モデルの口 getCompanyModel が数と題を読む（書く口は足さない・目録は skeleton）
