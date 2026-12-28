@@ -51,9 +51,7 @@ const WEEK_CELLS = spanCells(
   WEEK_ITEMS,
   WEEK_ITEMS.length,
 );
-const WEEK_STACKED = buildWeekCells("2026-11-01", "2026-11-02", (d) =>
-  WEEK_ITEMS.filter((i) => coversDay(i, d)).map(({ start: _start, due: _due, ...item }) => item),
-);
+const WEEK_STACKED = buildWeekCells("2026-11-01", "2026-11-02", (d) => WEEK_ITEMS.filter((i) => coversDay(i, d)));
 
 function WeekScreen({ theme }: { theme: Theme }) {
   const phone = usePhone();

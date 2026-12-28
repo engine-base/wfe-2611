@@ -4,6 +4,7 @@
 //   並び：まとまりは中の一番早い開始の順（「なし」はいつも最後）。中の行は開始（無ければ期限）の早い順 → 期限の早い順 → id。
 //   まとまりを親・チケットを子にした木（tree.ts）で並べるので、続きの鍵（覚えた位置の後ろから続ける）も同じ物を使う。
 //     まとまりは行（data・limit）に入れず、全部のまとまりの名前・件数・範囲を meta.groups に付ける（どの頁でも全部の分の値）
+import type { GanttGroupHead } from "@kaname/contracts";
 import type { Period, Span } from "./gantt.js";
 import { buildTree, type Bone, type Tree } from "./tree.js";
 
@@ -18,20 +19,12 @@ export interface GroupBone {
   groupId: string | null;
   groupName: string | null;
 }
-/** 答えの meta.groups の 1 つ（「なし」は id も name も null） */
-export interface GroupHead {
-  id: string | null;
-  name: string | null;
-  count: number;
-  start: string;
-  end: string;
-}
 export interface GanttGroups {
   /** rows はチケットだけ（まとまりは byId にだけ在る） */
   tree: Tree;
   spans: ReadonlyMap<string, Span>;
   groupOf: ReadonlyMap<string, string | null>;
-  groups: readonly GroupHead[];
+  groups: readonly GanttGroupHead[];
   period: Period | null;
 }
 
@@ -46,7 +39,7 @@ const max = (a: string, b: string): string => (a > b ? a : b);
 const spanOf = (b: GroupBone): Span => ({ start: b.start ?? b.due, end: b.due });
 
 export function buildGanttGroups(bones: readonly GroupBone[]): GanttGroups {
-  const heads = new Map<string, GroupHead>();
+  const heads = new Map<string, GanttGroupHead>();
   const rows: Bone[] = [];
   let period: Period | null = null;
   for (const b of bones) {

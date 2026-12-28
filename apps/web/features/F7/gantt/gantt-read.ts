@@ -9,6 +9,7 @@
 //   まとめ方（K-2056）：base に gantt_group を足した読み。行に group_id、答えの meta.groups に全部のまとまり（件数・範囲はまだ届いていない行も入れた値）が付く。
 //     日を入れた行がどのまとまりのどこに入るかは口だけが知っているので、まとめている間は手元で棒を足さず、読み直しを待つ（withPlaced）
 //   どの読みも signal を口に渡し、止めた後の答えは使わない（throwIfAborted で投げる）
+import type { GanttGroupHead } from "@kaname/contracts";
 import { TREE_PAGE_SIZE, mergeRows, totalsOf, type TreeTotals } from "@/features/F4/ticket-list/list-tree";
 import { MORE_CALLS, TREE_FIRST_SIZE } from "@/features/F4/ticket-list/list-tree-read";
 import type { Range, Row, Span } from "./gantt-period";
@@ -25,18 +26,10 @@ export type GanttItem = Row & { id: string; tree: RowTree; span: Span; group_id?
 
 /** まとめ方（口の gantt_group の値） */
 export type GanttGroup = "assignee" | "milestone";
-/** まとまり 1 つ（「なし」は id も name も null） */
-export interface GroupHead {
-  id: string | null;
-  name: string | null;
-  count: number;
-  start: string;
-  end: string;
-}
 export interface Grouped {
   by: GanttGroup;
   /** 出す順 */
-  heads: readonly GroupHead[];
+  heads: readonly GanttGroupHead[];
 }
 
 /** 手元の行と、続きの鍵・件数・期間（件数と期間は、まだ届いていない行も入れた全部の分の値） */
@@ -79,7 +72,7 @@ function periodIn(v: unknown): Range | null {
   return typeof from === "string" && typeof to === "string" ? { from, to } : null;
 }
 
-function isHead(v: unknown): v is GroupHead {
+function isHead(v: unknown): v is GanttGroupHead {
   const g = recordOf(v);
   const text = (x: unknown): boolean => x === null || typeof x === "string";
   return (
@@ -106,7 +99,7 @@ export function pageOf(data: unknown, meta: Readonly<Record<string, unknown>>, b
     next: typeof next === "string" && next ? next : null,
     totals: totalsOf(meta),
     period,
-    ...(by ? { grouped: { by, heads: heads as GroupHead[] } } : {}),
+    ...(by ? { grouped: { by, heads: heads as GanttGroupHead[] } } : {}),
   };
 }
 
