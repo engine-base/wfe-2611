@@ -66,8 +66,8 @@
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
   "billing_events": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "internal",
+   "why": "決済の会社からの知らせの写し（同じ出来事は 1 回だけ）。受け口 /api/webhooks/payment が app.payment_event_apply で書く（K-2043）"
   },
   "bridge_job_events": {
    "class": "skeleton",
@@ -410,8 +410,12 @@
    "why": "口は無いが、関数 app.ops_setup_consume などだけが触る裏の表（運営の人のパスキーを付けるリンク・K-945）"
   },
   "payment_methods": {
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）"
+   "class": "internal",
+   "why": "会社の支払い方法（カードの参照・ブランド・下 4 桁・期限だけ）。DB の関数 app.payment_customer・payment_card_save・payment_card_remove が書き、app.payment_view が読む（K-2043）"
+  },
+  "payment_settings": {
+   "class": "internal",
+   "why": "引き落としの日・猶予の日数・1 回に始める件数などの設定（app スキーマ・アプリの役は直に触れない）。支払いの関数が app.payment_setting で読む（K-2043）"
   },
   "payments": {
    "class": "skeleton",
