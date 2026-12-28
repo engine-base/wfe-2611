@@ -1,6 +1,6 @@
-// K-2017 タスク /tasks の画面の試験（k2017-tasks.spec.ts・k2017-tasks-more.spec.ts）が使う、網の手前の差し替えと道具。
+// K-2037 チケットの画面の「今日やること」（/tickets?view=today）の試験（k2037-today*.spec.ts）が使う、網の手前の差し替えと道具。
 //   土台は一覧の試験の tests/k/list-mock.ts の mockList（外枠 getShell・承認待ちの一覧・グループ・種類・メンバー・チケットの一覧）。後から足した道が先に当たる。
-//   この葉が足す口：
+//   今日の分の口（K-2017 が作った口をそのまま使う）：
 //     GET   /api/v1/me/task-day[?date=]                 getMyTaskDay      → 200 { data: TaskDay }
 //     PUT   /api/v1/me/task-day                         commitMyTaskDay   ← { date, ticket_ids, capacity_minutes? }
 //     POST  /api/v1/me/task-day/close                   closeMyTaskDay    ← { date, moves }
@@ -9,8 +9,7 @@
 //     GET   /api/v1/me/task-queue?view=                 listMyTaskQueue   → 200 { data: { view, counts, rows, more } }
 //     PUT   /api/v1/tickets/:id/task-mark               setTicketTaskMark ← { next_move?, goal_state?, goal_id? }
 //     PATCH /api/v1/me/talk-digest-items/:id            updateTalkDigestItem
-//   前から在る口（この画面が呼ぶ物）：getMyClone・listTicketStages・listTicketTimeline・listTicketRuns・completeTicket・updateTicket・
-//     createTicket・delegateTicket・createTicketHandover・approveApproval。書く口は届いた体を calls.wrote に残す。
+//   前から在る口（この画面が呼ぶ物）：getMyClone・completeTicket・updateTicket・createTicketHandover・listMembers。書く口は届いた体を calls.wrote に残す。
 //   今日の日付は口の答えの today（2026-12-28）で決まる（画面は自分の時計で今日を決めない）。作り物の期限が日が進んで「N 日過ぎ」に替わらないよう、spec の側で時計を NOW に止める。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { type Page } from "@playwright/test";
@@ -157,7 +156,7 @@ export interface Calls {
   queue: string[];
   mark: { id: string; body: Row }[];
   digest: { id: string; body: Row }[];
-  /** 前から在る書く口に届いた物（完了・直す・作る・任せる・引き継ぎ・承認） */
+  /** 前から在る書く口に届いた物（完了・直す・引き継ぎ） */
   wrote: Wrote[];
 }
 export interface Handlers {
@@ -169,39 +168,28 @@ export interface Handlers {
   queue?: (view: string | null, n: number) => Reply;
   mark?: (id: string, body: Row) => Reply;
   digest?: (id: string, body: Row) => Reply;
-  runs?: (id: string) => Reply;
-  /** 前から在る書く口の答え（渡さなければ 200・作る口は 201 で id は tid(900)） */
+  /** 前から在る書く口の答え（渡さなければ 200） */
   write?: (w: Wrote) => Reply | null;
   shell?: ShellOpts;
 }
 const json = (r: Reply) => ({ status: r.status, contentType: "application/json", body: JSON.stringify(r.body) });
 const WRITES: readonly [string, RegExp][] = [
-  ["POST", /^\/api\/v1\/tickets$/],
   ["PATCH", /^\/api\/v1\/tickets\/[^/]+$/],
-  ["POST", /^\/api\/v1\/tickets\/[^/]+\/(complete|delegate|handovers)$/],
-  ["POST", /^\/api\/v1\/approvals\/[^/]+\/approve$/],
+  ["POST", /^\/api\/v1\/tickets\/[^/]+\/(complete|handovers)$/],
 ];
 
-/** タスクの口と、この画面が呼ぶ前からの口を差し替える（mockList の後に呼ぶ）。届いた要求を残す */
-export async function taskApi(page: Page, h: Handlers): Promise<Calls> {
+/** 今日の分の口と、この画面が呼ぶ前からの口を差し替える（mockList の後に呼ぶ）。届いた要求を残す */
+export async function todayApi(page: Page, h: Handlers): Promise<Calls> {
   const calls: Calls = { get: [], put: [], close: [], notes: 0, ask: [], queue: [], mark: [], digest: [], wrote: [] };
   if (h.shell) await page.route(/\/api\/v1\/shell(\?.*)?$/, (route) => route.fulfill(json(shellReply(h.shell))));
-  await page.route(/\/api\/v1\/(clones\/me|ticket_stages)(\?.*)?$/, (route, req) => {
-    const p = new URL(req.url()).pathname;
-    return route.fulfill(json(p.endsWith("/clones/me") ? ok(cloneMe("live")) : ok(DEFAULT_STAGES)));
-  });
-  await page.route(/\/api\/v1\/tickets\/[^/]+\/(timeline|runs)(\?.*)?$/, (route, req) => {
-    const m = /\/tickets\/([^/]+)\/(timeline|runs)$/.exec(new URL(req.url()).pathname)!;
-    return route.fulfill(json(m[2] === "runs" && h.runs ? h.runs(m[1]!) : ok([])));
-  });
-  await page.route(/\/api\/v1\/(tickets|approvals)(\/[^?]*)?(\?.*)?$/, async (route, req) => {
+  await page.route(/\/api\/v1\/clones\/me(\?.*)?$/, (route) => route.fulfill(json(ok(cloneMe("live")))));
+  await page.route(/\/api\/v1\/tickets(\/[^?]*)?(\?.*)?$/, async (route, req) => {
     const p = new URL(req.url()).pathname;
     const hit = WRITES.some(([m, re]) => m === req.method() && re.test(p));
     if (!hit) return route.fallback();
     const w: Wrote = { method: req.method(), path: p.replace("/api/v1", ""), body: req.postDataJSON() as Row | null };
     calls.wrote.push(w);
-    const r = h.write?.(w) ?? (w.method === "POST" && w.path === "/tickets" ? ok({ id: tid(900) }, 201) : ok({}));
-    return route.fulfill(json(r));
+    return route.fulfill(json(h.write?.(w) ?? ok({})));
   });
   await page.route(/\/api\/v1\/tickets\/[^/]+\/task-mark$/, (route, req) => {
     const id = /\/tickets\/([^/]+)\/task-mark$/.exec(new URL(req.url()).pathname)![1]!;
@@ -248,18 +236,22 @@ export async function taskApi(page: Page, h: Handlers): Promise<Calls> {
   return calls;
 }
 
-export const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
-/** 区画のタブ（名前と件数。例「今日のタスク 2」） */
-export const tab = (page: Page, name: string | RegExp) => page.getByRole("tab", { name });
-export const table = (page: Page, name: string) => page.getByRole("table", { name });
+/** 「今日やること」の道 */
+export const PATH = "/tickets?view=today";
+/** 本文の箱（見出しとタブの下） */
+export const body = (page: Page) => page.getByRole("region", { name: "今日やること", exact: true });
+export const views = (page: Page) => page.getByRole("navigation", { name: "チケットの見え方" });
+export const nowTab = (page: Page) => views(page).locator('[aria-current="page"]');
+/** 区画の見出し（名前と件数。例「今日やること 2」） */
+export const sect = (page: Page, name: string) => body(page).getByRole("heading", { name, exact: true });
+export const table = (page: Page, name: string) => page.getByRole("table", { name, exact: true });
 export const rows = (page: Page, name: string) => table(page, name).locator("tbody tr");
 export const rowOf = (page: Page, name: string, title: string) => rows(page, name).filter({ hasText: title });
-export const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-export const link = (page: Page, name: string) => page.getByRole("link", { name, exact: true });
-/** 行の題名を押して、右（狭い幅は中身）に 1 件を開く */
-export const openRow = (page: Page, name: string, title: string) =>
-  rowOf(page, name, title).getByRole("link", { name: title, exact: true }).click();
+export const btn = (page: Page, name: string) => body(page).getByRole("button", { name, exact: true });
+/** 朝の印（今日やる）と、日中の印（終わりにする） */
+export const pick = (page: Page, title: string) =>
+  page.getByRole("checkbox", { name: `${title} を今日やる`, exact: true });
+export const doneMark = (page: Page, title: string) =>
+  page.getByRole("checkbox", { name: `${title} を終わりにする`, exact: true });
 export const overflowX = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-/** 画面の字から、行の頭に入る見えない字（U+2060）を外す */
-export const plain = (s: string | null) => (s ?? "").replaceAll("⁠", "").trim();

@@ -56,7 +56,7 @@ test("USH-00-014 入っている人（PC 接続済み）が / を開くと チ�
   await bridgeRow(u);
   await setupDone(u); // チケット が行き先になるのは はじめの設定を通し終わった人（D-089）
   await page.goto("/");
-  // 入口の行き先は flow.json のとおりチケット（D-125.145）。前の道 /today は通らない（通ると、開くたびに「まとめました」の知らせが出る・K-2017）
+  // 入口の行き先は flow.json のとおりチケット（D-125.145）。前の道 /today は通らない（通ると、チケットの「今日やること」が開く・K-2037）
   await expectArrived(page, /\/tickets$/, { timeout: 20_000 });
   const again = await page.reload(); // 行き先は本当に開く（404 の中身でない）。状態は 200 で見る（描画待ちに頼らない）
   expect(again?.status()).toBe(200);
@@ -110,7 +110,7 @@ test("USH-00-029 まだ作っていない画面の URL を直接開くと、名�
   const u = await signupViaApi();
   await setupDone(u);
   await loginAs(page, u.token);
-  const res = await page.goto("/goals"); // 設計にある（目標）・まだ作っていない（前の例の /today は D-200.14 で /tasks へ送る道になった）
+  const res = await page.goto("/goals"); // 設計にある（目標）・まだ作っていない（前の例の /today は D-202.1 で /tickets?view=today へ送る道になった）
   expect(res?.status()).toBe(404);
   await expect(page.locator('[data-state="not-built"] h1')).toContainText("「目標」はまだありません");
   await page.locator("a:has(button)").click(); // 戻る導線

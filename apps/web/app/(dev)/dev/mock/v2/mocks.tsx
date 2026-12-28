@@ -17,8 +17,7 @@ export interface MockEntry {
 
 // prettier-ignore
 export const MOCKS: readonly MockEntry[] = [
-  { id: "v2-today", screen: "today", label: "今日", ticket: "K-2001", route: "/today", source: "06_mockup/v1/v1-today.html" },
-  { id: "v2-tasks", screen: "tasks", label: "タスク", ticket: "K-2001", route: "/tasks", source: "06_mockup/v1/v1-tasks.html" },
+  { id: "v2-today", screen: "today", label: "今日やること", ticket: "K-2001", route: "/tickets?view=today", source: "06_mockup/v1/v1-today.html" },
   { id: "v2-my-progress", screen: "my-progress", label: "自分の目標", ticket: "K-2001", route: "/my-progress", source: "06_mockup/v1/v1-my-progress.html" },
   { id: "v2-review", screen: "review", label: "ふりかえり", ticket: "K-2002", route: "/review", source: "06_mockup/v1/v1-review.html" },
   { id: "v2-hypotheses", screen: "hypotheses", label: "仮説と施策", ticket: "K-2002", route: "/hypotheses", source: "06_mockup/v1/v1-hypotheses.html" },

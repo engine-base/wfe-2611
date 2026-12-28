@@ -1,0 +1,164 @@
+/* チケットの画面の中の「今日やること」（K-2037・/tickets?view=today）。値は --k-* だけ。
+   見出しとタブ・本文の箱はチケットの一覧の CSS（features/F4/ticket-list の k-list-*）、表は共通の表（features/V2/list-table.css）をそのまま読む。
+   ここは、日の切り替え・申し送り・題名の下の行・表の下の小さい行だけ */
+.k-today {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-s-md);
+  min-width: 0;
+}
+/* 区画の間は上の gap で取る（見出しの上の余白を重ねない） */
+.k-today .k-section {
+  min-width: 0;
+}
+.k-today .k-section > h2 {
+  margin-top: 0;
+}
+
+/* ---- 表の升 ---- */
+.k-today-table .k-list-table[data-tree] .k-list-title-cell {
+  min-width: var(--k-c-create-pick-width);
+  max-width: none;
+  padding-block: var(--k-s-xs);
+  overflow: visible;
+  white-space: normal;
+}
+.k-today-line {
+  align-items: flex-start;
+}
+.k-today-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 1 0;
+  justify-items: start;
+  min-width: 0;
+}
+.k-today-title > .k-list-link {
+  min-width: 0;
+}
+.k-today-table .k-list-tree-title {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.k-today-table tr[data-done] .k-list-tree-title {
+  color: var(--k-on-surface-variant);
+  text-decoration: line-through;
+}
+.k-today-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-xs) var(--k-s-sm);
+  align-items: center;
+  min-width: 0;
+  white-space: normal;
+}
+.k-today-meta {
+  color: var(--k-on-surface-variant);
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.k-today-moves {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-xs);
+}
+/* スマホ幅の行ごとの箱：題名の下の行は太くしない */
+@media (max-width: 767px) {
+  .k-today-table .k-today-sub {
+    font-weight: var(--k-fw-body);
+  }
+}
+
+/* ---- 日の切り替え（今日・明日・日を選ぶ）---- */
+.k-today-day {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-sm);
+  align-items: center;
+  min-width: 0;
+}
+/* 日を選ぶ欄の名前は出さない（今日・明日の横に在り、何の欄かは並びで分かる。読み上げの名前は aria-labelledby で残る） */
+.k-today-day .k-datefield > .k-label {
+  display: none;
+}
+
+/* ---- 表の下：選んだ件数と使える時間・小さい行・例外へのリンク ---- */
+.k-today-load,
+.k-today-after {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-s-xs);
+  min-width: 0;
+}
+.k-today-after {
+  padding: var(--k-s-xs) var(--k-s-sm);
+  border-radius: var(--k-r-card);
+  background: var(--k-surface-variant);
+}
+.k-today-after strong {
+  color: var(--k-on-surface);
+  font-weight: var(--k-fw-label-md);
+}
+.k-today-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-sm) var(--k-s-lg);
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+}
+
+/* ---- 申し送り ---- */
+/* 申し送り（畳んだ形）：名前と「まず何をするか」を 1 行に（入らない分は … で切る）。開くと全文 */
+.k-today-letter {
+  min-width: 0;
+  padding: var(--k-s-xs) var(--k-s-md);
+  border-radius: var(--k-r-card);
+  background: var(--k-ai-container);
+  color: var(--k-on-surface);
+}
+.k-today-letter summary {
+  display: flex;
+  gap: var(--k-s-sm);
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+  color: var(--k-on-surface-variant);
+}
+.k-today-letter summary > svg,
+.k-today-letter summary > span {
+  flex: none;
+}
+.k-today-letter summary strong {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--k-on-surface);
+  font-weight: var(--k-fw-label-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-today-letter[open] summary {
+  margin-bottom: var(--k-s-xs);
+}
+.k-today-letter[open] summary strong {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* スマホ幅：1 行に切ると読めないので、名前の下に折り返して全部出す */
+@media (max-width: 767px) {
+  .k-today-letter summary {
+    flex-wrap: wrap;
+  }
+  .k-today-letter summary strong {
+    flex-basis: 100%;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

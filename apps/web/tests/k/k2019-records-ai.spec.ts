@@ -69,7 +69,7 @@ test('K2019-UI-030 案のカード：「止まっている」を選ぶと、一�
   expect(m.strays).toEqual([]);
 });
 
-test('K2019-UI-031 案の片付けの揺れ：「私がやる」は { action: "self" } が 1 回でカードが消え「あなたのタスクに入れました」。409 E-REC-034 は正本の文を知らせて一覧を 1 回読み直しカードは消える。503 は正本の文を知らせてカードは残る', async ({
+test('K2019-UI-031 案の片付けの揺れ：「私がやる」は { action: "self" } が 1 回でカードが消え「あなたのチケットにしました」。409 E-REC-034 は正本の文を知らせて一覧を 1 回読み直しカードは消える。503 は正本の文を知らせてカードは残る', async ({
   page,
 }) => {
   const m = await mockRecords(page, { advice: ADVICE_TEXT });
@@ -86,7 +86,7 @@ test('K2019-UI-031 案の片付けの揺れ：「私がやる」は { action: "s
   await expect.poll(() => m.resolves.length).toBe(2);
   await expect.poll(() => m.resolves[1]).toEqual({ id: ADVICE_ID, body: { action: "self" } });
   await expect(page.getByText(ADVICE_TEXT)).toHaveCount(0);
-  await expect(toastOf(page, "あなたのタスクに入れました")).toBeVisible();
+  await expect(toastOf(page, "あなたのチケットにしました")).toBeVisible();
   // 409 E-REC-034：ほかの人が先に片付けた（読み直した一覧には案がもう無い）
   m.advice = ADVICE_TEXT;
   m.adviceState = "ready";

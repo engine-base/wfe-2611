@@ -108,6 +108,6 @@ export function useAdvice(o: {
     busy,
     onFilter: setFilter,
     onDeal: () => resolve("deal", `${ai}の案のとおりに配りました`),
-    onSelf: () => resolve("self", "あなたのタスクに入れました"),
+    onSelf: () => resolve("self", "あなたのチケットにしました"),
   };
 }

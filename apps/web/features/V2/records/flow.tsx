@@ -94,7 +94,7 @@ export function RecordsFlow({
           followLedger("records", id);
         }}
         onDeal={() => done(`${stuckAdvice?.ai ?? "自分のAI"}の案のとおりに配りました`)}
-        onSelf={() => done("あなたのタスクに入れました")}
+        onSelf={() => done("あなたのチケットにしました")}
       />
       {imp ? (
         <ListImportDialog

@@ -101,7 +101,6 @@ const inert = (id: string, name: string) =>
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 inert("KSC-01-013", "会社を切り替える（準備中）");
-navLink("KSC-01-014", /^タスク$/, "/tasks");
 row(R["KSC-01-015"], async (page) => {
   await open(page);
   await hydrated(page);

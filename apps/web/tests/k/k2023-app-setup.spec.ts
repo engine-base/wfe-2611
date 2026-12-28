@@ -140,7 +140,7 @@ test("K2023-UI-003 網が切れる：「つながっていません」の注意�
   await page.context().setOffline(true);
   await expect(callout.locator(".k-callout-title")).toHaveText("つながっていません");
   await expect(callout).toContainText(
-    "インターネットにつながっていません。最後に見た「今日」「タスク」「承認待ち」は読めます。書くのはつながってからです。",
+    "インターネットにつながっていません。最後に見たチケットと承認待ちは読めます。書くのはつながってからです。",
   );
   await expect(rows(page, "この端末のアプリ")).toHaveCount(2);
   await expect(rows(page, "この端末のアプリ").nth(0).locator(".k-set-name")).toHaveText(`${MAC} ・ Bridge 1.0.5`);

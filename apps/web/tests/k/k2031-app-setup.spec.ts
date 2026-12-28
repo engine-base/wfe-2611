@@ -260,7 +260,7 @@ test("K2031-UI-004 網が切れる：「つながっていません」の注意�
   const callout = body(page).locator(".k-callout");
   await expect(callout.locator(".k-callout-title")).toHaveText("つながっていません");
   await expect(callout).toContainText(
-    "インターネットにつながっていません。最後に見た「今日」「タスク」「承認待ち」は読めます。書くのはつながってからです。",
+    "インターネットにつながっていません。最後に見たチケットと承認待ちは読めます。書くのはつながってからです。",
   );
   await expect(rows(page, "この端末のアプリ")).toHaveCount(3);
   await expect(perm.locator(".k-set-pill")).toHaveText("許可待ち");
