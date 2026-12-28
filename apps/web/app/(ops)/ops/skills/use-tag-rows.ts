@@ -2,7 +2,7 @@
 // 運営：配るもの（K-2032）の「タグを管理する」の小窓：足す・直す・並べ替える・消す。どれもマスターの並びごと保存する（決まりは下見と同じ tags.ts）
 import { useState } from "react";
 import { notify } from "@/components/k";
-import { gripLive, useGripOrder } from "@/features/F9/settings/use-grip-order";
+import { useGripOrder } from "@/features/F9/settings/use-grip-order";
 import type { OpsCatalog } from "@/features/V2/ops-catalog/catalog-data";
 import type { TagManageProps } from "@/features/V2/ops-catalog/tag-manage";
 import {
@@ -16,6 +16,7 @@ import {
   type TagManage,
 } from "@/features/V2/ops-catalog/tags";
 import { tagsBody } from "@/features/V2/ops-catalog/to-body";
+import { tagWindow } from "@/features/V2/ops-catalog/use-tags";
 import { jobs, type CatalogSend } from "./use-ops-catalog";
 
 export interface TagRows {
@@ -37,10 +38,7 @@ export function useTagRows(tags: readonly CatalogTag[], cat: OpsCatalog, send: C
   return {
     props: {
       tags,
-      tagManage: manage,
-      tagOrder: grip.order,
-      tagGrip: gripLive(grip, false),
-      onTagManage: (open) => setManage(open ? TAG_MANAGE_OPEN : null),
+      ...tagWindow(manage, grip, setManage),
       onTagEdit: (id) => {
         const row = tags.find((t) => t.id === id);
         const draft = row ? { name: row.name, color: row.color } : TAG_MANAGE_OPEN.draft;

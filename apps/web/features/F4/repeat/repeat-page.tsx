@@ -2,7 +2,7 @@
 // チケットのくり返しの頁 /tickets/:id/repeat（K-2022）。本体の詳細の器（NotionDetailPage）に、使うスキルとくり返しの行だけを置く。
 //   器の見本の操作・属性・タブは出さない（操作は「チケットの詳細を開く」だけ・右は「これまで動いた回」だけ）。
 //   読み中は Loading、無い・見えないチケットは E-PAGE-001、ほかの失敗は E-PAGE-003 の文
-import { Callout, ErrorState, Loading, TextLink } from "@/components/k";
+import { Callout, ErrorState, PageLoading, TextLink } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import "@/features/F4/doc/doc.css";
@@ -23,7 +23,7 @@ export function TicketRepeatPage({ id }: { id: string }) {
   return (
     <ShellFrame screen="tickets" crumbs={crumbs}>
       {t.state === "loading" ? (
-        <Loading />
+        <PageLoading title="くり返し" />
       ) : !r || !rule ? (
         <ErrorState code={t.state === "missing" ? PAGE_ERROR.notFound : PAGE_ERROR.down} />
       ) : (

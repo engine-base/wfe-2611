@@ -83,7 +83,24 @@ const ADDED: readonly string[] = [
   "app-setup",
 ];
 /** 本体にもう道が在る画面の下絵（本体の画面を土台に、今日足す物だけを足して見せる）。「本物の道はまだ無い」の突き合わせからは除く */
-const ON_BUILT: readonly string[] = ["ops-plans", "knowledge-upload", "notices", "layers", "clone-thread", "app-setup"];
+const ON_BUILT: readonly string[] = [
+  "ops-plans",
+  "knowledge-upload",
+  "notices",
+  "layers",
+  "clone-thread",
+  "app-setup",
+  "records",
+  "record-detail",
+  "ledger-def",
+  "account-close",
+  "skills",
+  "ticket-repeat",
+  "llm-routes",
+  "ops-catalog",
+  "ops-disclosure",
+  "ops-llm",
+];
 
 interface Entry {
   id: string;
@@ -147,7 +164,7 @@ test("K2000-MK-001 状態の並びは 27 行で、まだ無い画面 27 個の i
   expect(missing, `features/V2 に中身が無い画面：${missing.join("・")}`).toEqual([]);
 });
 
-test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作った道で、21 個の本物の道はまだ無い（本体の画面を土台にした ops-plans と knowledge-upload と notices、本物の道ができた layers と clone-thread と app-setup は除く）", () => {
+test("K2000-MK-003 道の一覧：/dev/mock/v2 と /dev/mock/v2/v2-today が作った道で、残りの本物の道はまだ無い（本体の画面を土台にした物と、本物の道ができた物＝ON_BUILT は除く）", () => {
   expect(isBuilt("/dev/mock/v2")).toBe(true);
   expect(isBuilt("/dev/mock/v2/v2-today")).toBe(true);
   const built = mockEntries()

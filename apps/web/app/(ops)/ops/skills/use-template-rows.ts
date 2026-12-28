@@ -23,25 +23,11 @@ import {
 } from "@/features/V2/ops-catalog/template-file";
 import { templateContent } from "@/features/V2/ops-catalog/to-body";
 import type { CatalogView } from "@/features/V2/ops-catalog/to-view";
-import type { OpsCatalogViewProps } from "@/features/V2/ops-catalog/views";
+import { stopWindow } from "@/features/V2/ops-catalog/use-templates";
+import type { OpsCatalogViewProps, TemplateFormKeys } from "@/features/V2/ops-catalog/views";
 import { jobs, type CatalogSend } from "./use-ops-catalog";
 
-type Props = Pick<
-  OpsCatalogViewProps,
-  | "templateForm"
-  | "templateErrors"
-  | "onTemplateEdit"
-  | "onTemplatePatch"
-  | "onTemplateFormChange"
-  | "onTemplateFile"
-  | "onTemplateWrite"
-  | "onTemplateFormSave"
-  | "onTemplateFormClose"
-  | "templateStopAsk"
-  | "onTemplateStop"
-  | "onTemplateStopConfirm"
-  | "onTemplateStopClose"
->;
+type Props = Pick<OpsCatalogViewProps, TemplateFormKeys>;
 
 /** 選んだファイルをデザインに起こす。kind＝直しているテンプレの種類（作る時は null＝ファイルから決まる） */
 async function raise(picked: File, only: TemplateForm["kind"] | null): Promise<Partial<TemplateForm>> {
@@ -138,9 +124,7 @@ export function useTemplateRows(
         form &&
         start({ ...form, kind: "mail", base: "", source: null, design: { kind: "mail", subject: "", paragraphs: [] } }),
       onTemplateFormSave: onSave,
-      onTemplateFormClose: () => setForm(null),
-      templateStopAsk: stopAsk,
-      onTemplateStop: setStopAsk,
+      ...stopWindow(stopAsk, setStopAsk, () => setForm(null)),
       onTemplateStopConfirm: () => {
         const row = rows.find((t) => t.id === stopAsk);
         setStopAsk(null);
@@ -148,7 +132,6 @@ export function useTemplateRows(
         if (!row || usedBy(row.id, view.abilities).length > 0) return;
         send(jobs.turn(row.id, false), () => notify(`${row.name} を配るのを止めました`));
       },
-      onTemplateStopClose: () => setStopAsk(null),
     },
     create: () => start(blankTemplateForm(view.plans)),
   };

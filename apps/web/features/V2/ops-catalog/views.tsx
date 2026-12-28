@@ -478,3 +478,31 @@ export function OpsCatalogView(p: OpsCatalogViewProps) {
     </PageBody>
   );
 }
+
+/** テンプレの欄の面と、止める確かめの口（下見と本体の入れ物が同じ物を渡す） */
+export type TemplateFormKeys =
+  | "templateForm"
+  | "templateErrors"
+  | "onTemplateEdit"
+  | "onTemplatePatch"
+  | "onTemplateFormChange"
+  | "onTemplateFile"
+  | "onTemplateWrite"
+  | "onTemplateFormSave"
+  | "onTemplateFormClose"
+  | "templateStopAsk"
+  | "onTemplateStop"
+  | "onTemplateStopConfirm"
+  | "onTemplateStopClose";
+/** 「zip を上げる」の小窓の口 */
+export type UploadProps = Pick<
+  OpsCatalogViewProps,
+  | "upload"
+  | "onUpload"
+  | "onUploadPick"
+  | "onUploadTags"
+  | "onUploadHow"
+  | "onUploadRename"
+  | "onUploadSameSave"
+  | "onUploadClose"
+>;

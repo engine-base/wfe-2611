@@ -36,8 +36,18 @@ interface Place {
 const holderOf = (p: Place): Holder =>
   p.flow ? "flow" : p.detail ? "detail" : p.box ? "box" : p.panel ? "panel" : "page";
 
-/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。71 ファイル・89 か所 */
+/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。83 ファイル・101 か所 */
 const PLACES: Readonly<Record<string, Place>> = {
+  "app/(ops)/ops/llm/ops-llm-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
+  "app/(ops)/ops/skills/catalog-screen.tsx": { n: 1, at: "頁の枠 PageBody の中（見出しの下・K-2032）" },
+  "app/(work)/ai/skills/skills-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
+  "app/(work)/records/[id]/record-detail-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
+  "app/(work)/records/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
+  "app/(work)/records/records-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
+  "app/(work)/settings/close/close-screen.tsx": { n: 1, at: "頁の枠 PageBody の中（見出しの下・形 lines）" },
+  "app/(work)/settings/ledgers/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
+  "app/(work)/settings/ledgers/screen.tsx": { n: 1, at: "頁の枠の中（見出しの下・K-2018）" },
+  "app/(work)/settings/llm/screen.tsx": { n: 1, at: "頁の枠の中（見出しの下・K-2024）" },
   "app/(work)/audit/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
   "app/(work)/settings/app/screen.tsx": { n: 1, at: "頁の枠 .k-page.k-me-page の中（見出しの下・K-2023）" },
   "app/(work)/workspace/ai/page.tsx": { n: 1, at: "頁の入口の fallback（頁の枠ごと出す部品）" },
@@ -105,6 +115,7 @@ const PLACES: Readonly<Record<string, Place>> = {
     n: 1,
     at: "子チケット・つながりのカードの本文（余白のある .k-f4-links-body・形 lines）",
   },
+  "features/F4/repeat/repeat-page.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "features/F4/ticket-list/list-page.tsx": { n: 4, at: "一覧の本文（余白のある .k-list-body の中）" },
   "features/F4/ticket-peek/peek-host.tsx": {
     n: 1,
@@ -153,6 +164,7 @@ const PLACES: Readonly<Record<string, Place>> = {
   "features/F9/settings/settings-page.tsx": { n: 1, at: "頁の枠ごと（PageLoading）" },
   "features/F9/settings/views.tsx": { n: 1, at: "頁の枠の中（形 lines）" },
   "features/V2/notices/screen.tsx": { n: 1, at: "タブの面の中（本体の WsPanel と同じ置き方・K-2014）" },
+  "features/V2/ops-disclosure/views.tsx": { n: 1, at: "頁の枠の中（見出しの下・K-2026）" },
   "features/V2/ops-catalog/upload-dialog.tsx": {
     n: 1,
     box: 1,
@@ -353,7 +365,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 71, sites: 89 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 83, sites: 101 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {

@@ -13,7 +13,7 @@ import { templateFormErrors, templateOfForm, templateRelease } from "./template"
 import type { CatalogTemplate, TemplateFilter, TemplateForm, TemplateFormErrors } from "./template";
 import { TemplateFileError, designOfFile, fileErrorText, kindOfFile } from "./template-file";
 import { nameOfFile, pickedFile, wrongKindText } from "./template-file";
-import type { OpsCatalogViewProps, ReleaseDraft } from "./views";
+import type { OpsCatalogViewProps, ReleaseDraft, TemplateFormKeys } from "./views";
 
 type TemplateProps = Pick<
   OpsCatalogViewProps,
@@ -25,19 +25,7 @@ type TemplateProps = Pick<
   | "onTemplateOpen"
   | "onTemplateClose"
   | "onTemplateVersion"
-  | "templateForm"
-  | "templateErrors"
-  | "onTemplateEdit"
-  | "onTemplatePatch"
-  | "onTemplateFormChange"
-  | "onTemplateFile"
-  | "onTemplateWrite"
-  | "onTemplateFormSave"
-  | "onTemplateFormClose"
-  | "templateStopAsk"
-  | "onTemplateStop"
-  | "onTemplateStopConfirm"
-  | "onTemplateStopClose"
+  | TemplateFormKeys
 >;
 
 export interface CatalogTemplates {
@@ -52,6 +40,20 @@ export interface CatalogTemplates {
   /** 頭の「テンプレを作る」を押した時 */
   create: () => void;
 }
+
+/** 欄の面を閉じる口と、止める確かめの開閉（下見と本体の入れ物が同じ物を渡す） */
+export const stopWindow = (
+  stopAsk: string | null,
+  setStopAsk: (id: string | null) => void,
+  closeForm: () => void,
+): Required<
+  Pick<OpsCatalogViewProps, "onTemplateFormClose" | "templateStopAsk" | "onTemplateStop" | "onTemplateStopClose">
+> => ({
+  onTemplateFormClose: closeForm,
+  templateStopAsk: stopAsk,
+  onTemplateStop: setStopAsk,
+  onTemplateStopClose: () => setStopAsk(null),
+});
 
 /** init＝最初の値（状態の入口ごと）・defs＝いまのプランの並び・today＝配った日・作った日に書く字（「12/27」） */
 export function useCatalogTemplates(
@@ -185,9 +187,7 @@ export function useCatalogTemplates(
         });
       },
       onTemplateFormSave: onSave,
-      onTemplateFormClose: () => setForm(null),
-      templateStopAsk: stopAsk,
-      onTemplateStop: setStopAsk,
+      ...stopWindow(stopAsk, setStopAsk, () => setForm(null)),
       onTemplateStopConfirm: () => {
         const row = rows.find((t) => t.id === stopAsk);
         setStopAsk(null);
@@ -196,7 +196,6 @@ export function useCatalogTemplates(
         setRows(rows.map((t) => (t.id === row.id ? stoppedTemplate(t) : t)));
         notify(`${row.name} を配るのを止めました`);
       },
-      onTemplateStopClose: () => setStopAsk(null),
     },
     release: releaseRow ? templateRelease(releaseRow, defs) : null,
     askRelease: (id) => {

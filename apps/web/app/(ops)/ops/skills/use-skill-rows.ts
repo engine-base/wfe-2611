@@ -19,25 +19,12 @@ import {
   type UploadRead,
   type UploadState,
 } from "@/features/V2/ops-catalog/upload";
-import type { CatalogAbility, OpsCatalogViewProps } from "@/features/V2/ops-catalog/views";
+import type { CatalogAbility, OpsCatalogViewProps, UploadProps } from "@/features/V2/ops-catalog/views";
 import { jobs, type CatalogSend } from "./use-ops-catalog";
 
 const NEW_SKILL = "新しいスキル";
-type Props = Pick<
-  OpsCatalogViewProps,
-  | "onAbilityEdit"
-  | "onAbilityTags"
-  | "onAbilityTalk"
-  | "onAbilityTry"
-  | "upload"
-  | "onUpload"
-  | "onUploadPick"
-  | "onUploadTags"
-  | "onUploadHow"
-  | "onUploadRename"
-  | "onUploadSameSave"
-  | "onUploadClose"
->;
+type Props = Pick<OpsCatalogViewProps, "onAbilityEdit" | "onAbilityTags" | "onAbilityTalk" | "onAbilityTry"> &
+  UploadProps;
 export interface SkillRows {
   props: Props;
   /** 「自分のAI と話して作る」：空の下書きを作って開く */
