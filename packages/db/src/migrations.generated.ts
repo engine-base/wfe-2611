@@ -420,4 +420,6 @@ export const MIGRATIONS = [
   "20261228203200_ops_catalog.sql",
   "20261228210300_company_model.sql",
   "20261228210400_bridge_new_kinds.sql",
+  "20261228220000_ops_audit_read.sql",
+  "20261228220100_knowledge_uploads.sql",
 ] as const;
