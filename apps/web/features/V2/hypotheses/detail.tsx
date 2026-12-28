@@ -6,7 +6,7 @@
 //     課題と目標の行では、その下にある仮説の並び（状態の札つき）を出す。施策・タスク・検証の行には足さない（共通の面の値と手順で足りる）。
 //   - 押した後：ここには押す物を置かない（採る・採らない・施策を直す などの操作は共通の面の下の操作の段に 1 回だけ出す）。
 import { ArrowRight } from "lucide-react";
-import { Badge, type BadgeTone } from "@/components/k";
+import { Badge, type BadgeTone, type ColorKey } from "@/components/k";
 import type { TreeNode } from "@/features/V2/goals/tree";
 import { Item, KV, List, Meter, ToneBadge } from "@/features/V2/parts";
 
@@ -67,13 +67,14 @@ export interface HypCount {
   count: number;
 }
 
-export const STATUS: Record<HypStatus, { label: string; tone: BadgeTone }> = {
-  candidate: { label: "候補", tone: "neutral" },
-  running: { label: "試している", tone: "progress" },
-  worked: { label: "効いた", tone: "success" },
-  failed: { label: "効かなかった", tone: "danger" },
-  unknown: { label: "分からない", tone: "warning" },
-  dropped: { label: "やめた", tone: "neutral" },
+/** 仮説の状態のただ 1 つの定め（会社が選ばない決まった 6 つ）。color_key はガントの棒の色で、状態のマスタの行と同じに colorOf へ渡す */
+export const STATUS: Record<HypStatus, { label: string; tone: BadgeTone; color_key: ColorKey }> = {
+  candidate: { label: "候補", tone: "neutral", color_key: "gray" },
+  running: { label: "試している", tone: "progress", color_key: "indigo" },
+  worked: { label: "効いた", tone: "success", color_key: "green" },
+  failed: { label: "効かなかった", tone: "danger", color_key: "coral" },
+  unknown: { label: "分からない", tone: "warning", color_key: "orange" },
+  dropped: { label: "やめた", tone: "neutral", color_key: "gray" },
 };
 
 /** 効き目の棒：真ん中が 0・右が効いた・左が効かなかった。scale があれば棒の下に向きの字を出す（右の面） */

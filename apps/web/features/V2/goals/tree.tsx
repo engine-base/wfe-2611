@@ -10,7 +10,18 @@
 //   行の形（id・parentId の木）はチケットの一覧の木と同じ考え（親の下に子・つまみで開け閉め）。共通の一覧の部品が出来たら、行の中身だけを渡す形に替えられる。
 import { useMemo, useState, type ReactNode } from "react";
 import { Bot, ChevronRight, Circle, CircleCheck, Ellipsis, Plus } from "lucide-react";
-import { Avatar, Badge, Checkbox, Menu, MenuItem, MenuPopup, MenuTrigger, Row, type BadgeTone } from "@/components/k";
+import {
+  Avatar,
+  Badge,
+  Checkbox,
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuTrigger,
+  Row,
+  type BadgeTone,
+  type ColorKey,
+} from "@/components/k";
 import { AppLink } from "@/components/k/app-link";
 import { Detail, DetailSection, Facts, type TagData } from "@/features/V2/detail";
 import { Meter, Note, ToneBadge } from "@/features/V2/parts";
@@ -38,8 +49,8 @@ export interface TreeNode {
   owner: NodeOwner;
   /** 見ている本人の分 */
   mine?: boolean;
-  /** 状態の札（順調・遅れ・達成・未達・候補・試している・効いた など） */
-  status?: { label: string; tone: BadgeTone };
+  /** 状態の札（順調・遅れ・達成・未達・候補・試している・効いた など）。color_key はタイムラインの棒の色の鍵（colorOf に渡す。無ければ灰） */
+  status?: { label: string; tone: BadgeTone; color_key?: ColorKey };
   /** 期限・時期の札（「9/30」「今月」「今日」） */
   due?: string;
   /** 目標値と実績（数を持つ行だけ） */

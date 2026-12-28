@@ -13,6 +13,7 @@
     "apps/web/app/(work)/goals/[id]/edit/edit-screen.tsx",
     "apps/web/app/(work)/goals/[id]/edit/page.tsx",
     "apps/web/app/(work)/goals/goal-frame.tsx",
+    "apps/web/app/(work)/goals/goal-page.tsx",
     "apps/web/app/(work)/goals/goals-screen.tsx",
     "apps/web/app/(work)/goals/page.tsx",
     "apps/web/app/(work)/goals/use-goal-write.ts",

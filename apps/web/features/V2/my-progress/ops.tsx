@@ -6,18 +6,8 @@
 import { Button, Radio, RadioGroup, Row } from "@/components/k";
 import type { GoalRow } from "@/features/V2/goals/goal-shape";
 import type { TreeNode } from "@/features/V2/goals/tree";
-import {
-  Day,
-  FormDialog,
-  Line,
-  Lines,
-  Note,
-  numIn,
-  textIn,
-  useFields,
-  type Body,
-  type FormBase,
-} from "@/features/V2/hypotheses/form-kit";
+import type { Body, FormBase } from "@/features/V2/hypotheses/form-kit";
+import { Day, FormDialog, Line, Lines, Note, numIn, textIn, useFields } from "@/features/V2/hypotheses/form-kit";
 
 export type ProgressForm = { kind: "goal" } | { kind: "entry"; goal: GoalRow } | { kind: "decline"; goal: GoalRow };
 

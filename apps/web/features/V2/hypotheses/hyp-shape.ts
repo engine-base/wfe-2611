@@ -2,7 +2,7 @@
 //   木は K-2053 の目標の行（goalNodes）の下に 課題 → 仮説 → 施策 → チケット を足す。数・効き目は口が数えた物だけを字にする
 import { colorOf, type ColorKey } from "@/components/k/color-of";
 import type { GanttRow } from "@/features/F7/gantt/views";
-import { goalDetail, goalNodes, type GoalRow } from "@/features/V2/goals/goal-shape";
+import { goalDetail, goalNodes, ownerName, type GoalRow } from "@/features/V2/goals/goal-shape";
 import type { NodeDetail, NodeOwner, TreeNode } from "@/features/V2/goals/tree";
 import type { HypBoard, HypItem, HypResult, MeasureItem, MeasureTicket, Person } from "./answer";
 import { STATUS, type HypCount, type HypStatus, type Hypothesis } from "./detail";
@@ -13,15 +13,6 @@ const NOBODY: NodeOwner = { id: "none", name: "担当なし" };
 const CONFIDENCE = { low: "低", middle: "中", high: "高" } as const;
 const NOT_SET = "決めていない";
 const ORDER: readonly HypStatus[] = ["candidate", "running", "worked", "failed", "unknown", "dropped"];
-/** ガントの棒の色（通した下見と同じ鍵） */
-const BAR_COLOR: Readonly<Record<HypStatus, string>> = {
-  candidate: "gray",
-  running: "indigo",
-  worked: "green",
-  failed: "coral",
-  unknown: "orange",
-  dropped: "gray",
-};
 
 export const ownerOf = (p: Person | null): NodeOwner =>
   p ? { id: p.id, name: p.name, ...(p.ai ? { ai: true } : {}) } : NOBODY;
@@ -231,7 +222,7 @@ export function ganttOf(board: HypBoard, selectedId: string): HypGantt {
         {
           id: g.id,
           title: g.title,
-          owner: g.owner_name,
+          owner: ownerName(g),
           kind: "parent",
           ...look("目標", "teal-light"),
           ...(g.parent_id ? { parentId: g.parent_id } : {}),
@@ -240,7 +231,7 @@ export function ganttOf(board: HypBoard, selectedId: string): HypGantt {
       );
   for (const h of board.items) {
     const who = ownerOf(h.owner);
-    const st = look(STATUS[h.status].label, BAR_COLOR[h.status]);
+    const st = look(STATUS[h.status].label, STATUS[h.status].color_key);
     const own = { owner: who.name, ownerId: who.id };
     const inner = h.measures.flatMap((m) => [m.starts_on, m.ends_on, ...m.tickets.map((t) => t.due_on)]);
     if (!add({ id: h.id, title: h.title, ...own, ...st, kind: "parent", parentId: h.goal_id }, [...inner, h.judge_on]))

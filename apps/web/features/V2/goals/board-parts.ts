@@ -1,6 +1,7 @@
 // 目標の画面の見方ごとの値（K-2053）：配分と実績の図・グラフ・タイムライン・投資と成果。口の答え → 部品の props。決まりの関数だけ
 import { colorOf, type BadgeTone } from "@/components/k";
 import type { GanttRow } from "@/features/F7/gantt/views";
+import { STATUS } from "@/features/V2/hypotheses/detail";
 import type { GoalBoard, GoalRow, GoalTrend, PlanRow, SpendRow } from "./answer";
 import type { MonthBar, TrendData } from "./chart";
 import type { FlowCell } from "./flow";
@@ -155,13 +156,6 @@ export function trendOf(r: GoalRow, t: GoalTrend): Pick<GoalsFlow, "trend" | "ba
 // ---- タイムライン ----
 
 const dateOf = (d: string): Date => new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
-const COLOR: Readonly<Record<string, string>> = {
-  success: "green",
-  warning: "orange",
-  danger: "coral",
-  progress: "indigo",
-  neutral: "gray",
-};
 /** 期を持つ行の棒（目標・仮説・施策・結んだタスク）。1 本も無ければ null */
 export function ganttOf(
   board: Pick<GoalBoard, "rows" | "plan" | "tickets" | "today">,
@@ -193,7 +187,7 @@ export function ganttOf(
       owner: n.owner.name,
       ownerId: n.owner.id,
       stage: n.status?.label ?? "状態なし",
-      color: colorOf({ color_key: COLOR[n.status?.tone ?? "neutral"] ?? "gray" }),
+      color: colorOf(n.status),
       kind: parents.has(n.id) ? "parent" : "task",
       ...(parent ? { parentId: parent } : {}),
       start: dateOf(s.from),
@@ -215,6 +209,8 @@ export function ganttOf(
 
 const KIND_TEXT = { need: "課題", hypothesis: "仮説", measure: "施策" } as const;
 const planTone = (t: PlanRow["status_tone"]): BadgeTone => t ?? "neutral";
+/** 仮説の状態の定め（口は札の字だけを返すので、同じ字の定めを引く） */
+const hypStatus = (label: string) => Object.values(STATUS).find((s) => s.label === label);
 export function planNodes(board: Pick<GoalBoard, "plan" | "tickets" | "member_id">): TreeNode[] {
   const plan = board.plan.map((p): TreeNode => ({
     id: p.id,
@@ -224,7 +220,15 @@ export function planNodes(board: Pick<GoalBoard, "plan" | "tickets" | "member_id
     title: p.title,
     owner: { id: p.owner_member_id ?? p.id, name: p.owner_name ?? "担当なし", ...(p.owner_ai ? { ai: true } : {}) },
     ...(p.owner_member_id === board.member_id ? { mine: true } : {}),
-    ...(p.status_label ? { status: { label: p.status_label, tone: planTone(p.status_tone) } } : {}),
+    ...(p.status_label
+      ? {
+          status: {
+            label: p.status_label,
+            tone: planTone(p.status_tone),
+            color_key: hypStatus(p.status_label)?.color_key,
+          },
+        }
+      : {}),
     ...(p.end_on ? { due: `${Number(p.end_on.slice(5, 7))}/${Number(p.end_on.slice(8))}` } : {}),
     ...(p.note ? { count: p.note } : {}),
     fixed: true,
@@ -237,7 +241,7 @@ export function planNodes(board: Pick<GoalBoard, "plan" | "tickets" | "member_id
     title: t.title,
     owner: { id: t.owner_id ?? t.id, name: t.owner ?? "担当なし", ...(t.ai ? { ai: true } : {}) },
     ...(t.owner_id === board.member_id ? { mine: true } : {}),
-    status: t.done ? { label: "済み", tone: "success" } : { label: "まだ", tone: "neutral" },
+    status: t.done ? { label: "済み", tone: "success", color_key: "green" } : { label: "まだ", tone: "neutral" },
     ...(t.due_on ? { due: `${Number(t.due_on.slice(5, 7))}/${Number(t.due_on.slice(8))}` } : {}),
     fixed: true,
   }));

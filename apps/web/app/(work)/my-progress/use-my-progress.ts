@@ -5,13 +5,13 @@ import { useState } from "react";
 import { notify } from "@/components/k";
 import type { GoalRow } from "@/features/V2/goals/goal-shape";
 import { isObj } from "@/features/V2/hypotheses/answer";
-import type { Body, FormError } from "@/features/V2/hypotheses/form-kit";
+import type { Body } from "@/features/V2/hypotheses/form-kit";
 import type { ProgressForm } from "@/features/V2/my-progress/ops";
 import { isMyProgress, type MyProgress } from "@/features/V2/my-progress/progress-shape";
 import type { Read } from "@/features/F4/create-ticket/ledger-defs";
 import { call } from "@/lib/api/call";
 import { ONCE } from "@/lib/api/once";
-import { readOne, refusedText, useAiStopped, useWrite } from "../hypotheses/goal-api";
+import { readOne, refusedText, useAiStopped, useFormWindow, useWrite, type FormWindow } from "../hypotheses/goal-api";
 
 export const SCREEN = "my-progress";
 const DONE: Readonly<Record<ProgressForm["kind"], string>> = {
@@ -29,14 +29,11 @@ function send(form: ProgressForm, body: Body) {
     : call("answerGoalAllocation", { params, body: b, screenId: SCREEN });
 }
 
-export interface MyProgressApi {
+export interface MyProgressApi extends FormWindow<ProgressForm> {
   read: Read<MyProgress> | undefined;
   repairHref: string | undefined;
   created: string | undefined;
   busy: boolean;
-  form: { of: ProgressForm; error: FormError | null } | null;
-  open: (f: ProgressForm) => void;
-  close: () => void;
   submit: (body: Body) => void;
   agree: (g: GoalRow) => void;
 }
@@ -50,7 +47,8 @@ export function useMyProgress(): MyProgressApi {
   });
   const ai = useAiStopped(SCREEN);
   const { busy, write } = useWrite();
-  const [form, setForm] = useState<MyProgressApi["form"]>(null);
+  const [forms, setForm] = useFormWindow<ProgressForm>();
+  const { form } = forms;
   const [created, setCreated] = useState<string>();
   const { refetch } = q;
 
@@ -81,9 +79,7 @@ export function useMyProgress(): MyProgressApi {
     repairHref: ai.repairHref,
     created,
     busy,
-    form,
-    open: (of) => setForm({ of, error: null }),
-    close: () => setForm(null),
+    ...forms,
     submit,
     agree,
   };

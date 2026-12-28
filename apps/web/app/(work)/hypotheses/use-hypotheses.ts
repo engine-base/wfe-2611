@@ -7,14 +7,25 @@ import { notify } from "@/components/k";
 import { roomName } from "@/features/F5/room/room-words";
 import { useCloneMe } from "@/features/F5/room/use-clone";
 import { isHypBoard, isHypItem, type HypBoard, type HypItem, type IdeaNote } from "@/features/V2/hypotheses/answer";
-import type { Body, FormError } from "@/features/V2/hypotheses/form-kit";
+import type { Body } from "@/features/V2/hypotheses/form-kit";
 import { withItem } from "@/features/V2/hypotheses/hyp-shape";
 import type { FormOf, StatusAction } from "@/features/V2/hypotheses/ops";
 import type { AiSuggest } from "@/features/V2/hypotheses/views";
 import type { Read } from "@/features/F4/create-ticket/ledger-defs";
 import { call } from "@/lib/api/call";
 import { ONCE } from "@/lib/api/once";
-import { BUSY, STALE, readOne, refusedText, useAiStopped, usePoll, useWrite, type Written } from "./goal-api";
+import {
+  BUSY,
+  STALE,
+  readOne,
+  refusedText,
+  useAiStopped,
+  useFormWindow,
+  usePoll,
+  useWrite,
+  type FormWindow,
+  type Written,
+} from "./goal-api";
 
 export const SCREEN = "hypotheses";
 const KEY = ["k2054", "hypotheses"] as const;
@@ -78,7 +89,7 @@ export function suggestOf(
   };
 }
 
-export interface HypothesesApi {
+export interface HypothesesApi extends FormWindow<FormOf> {
   read: Read<HypBoard> | undefined;
   aiName: string;
   repairHref: string | undefined;
@@ -87,9 +98,6 @@ export interface HypothesesApi {
   onAsk: (() => void) | undefined;
   created: string | undefined;
   busy: boolean;
-  form: { of: FormOf; error: FormError | null } | null;
-  open: (f: FormOf) => void;
-  close: () => void;
   submit: (body: Body) => void;
   setStatus: (h: HypItem, action: StatusAction) => void;
 }
@@ -105,7 +113,8 @@ export function useHypotheses(): HypothesesApi {
   const ai = useAiStopped(SCREEN);
   const me = useCloneMe();
   const { busy, write } = useWrite();
-  const [form, setForm] = useState<HypothesesApi["form"]>(null);
+  const [forms, setForm] = useFormWindow<FormOf>();
+  const { form } = forms;
   const [created, setCreated] = useState<string>();
   const { refetch } = board;
 
@@ -177,9 +186,7 @@ export function useHypotheses(): HypothesesApi {
     onAsk: ai.stopped ? undefined : ask,
     created,
     busy,
-    form,
-    open: (of) => setForm({ of, error: null }),
-    close: () => setForm(null),
+    ...forms,
     submit,
     setStatus,
   };

@@ -2,10 +2,8 @@
 // 目標 /goals（K-2053）：下絵 v2-goals の部品 GoalsView に、口の答えと押した時の動きを渡す入れ物。
 //   読み込み中・読めない時も題は出したまま（左のメニューは外枠が持つ）。見方と選んだ目標は道の ?tab= ?goal= に残す（読み直しても同じ所に戻る）
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ErrorState, LoadingBody, NoAccess, PageBody, PageHeader } from "@/components/k";
-import { PAGE_ERROR } from "@/components/k/error-of";
-import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
+import { useCallback, useMemo, useState } from "react";
+import { routeOf } from "@/components/k/route-of";
 import { goalChoicesOf, namedGoals } from "@/features/F4/ticket-list/use-goal-choices";
 import type { GoalBoard, GoalRow } from "@/features/V2/goals/answer";
 import { allocHref } from "@/features/V2/goals/board-parts";
@@ -15,8 +13,8 @@ import { formOf, newForm, ownerChoices, parentChoices } from "@/features/V2/goal
 import { byIdOf, goalTitle } from "@/features/V2/goals/goal-shape";
 import { GoalsEmptyView, GoalsView, type GoalsTab } from "@/features/V2/goals/views";
 import { GoalDialog } from "@/features/V2/today/dialogs";
-import { getToken } from "@/lib/api/client";
 import { isBuilt } from "@/lib/built-routes";
+import { GoalShell, ReadPage } from "./goal-page";
 import { SCREEN, useBoard, useGoalActs, useTrend, type GoalActs } from "./use-goals";
 
 const PATH = "/goals";
@@ -133,7 +131,7 @@ function Opened({ board, tab: tab0, goal }: { board: GoalBoard; tab: GoalsTab; g
   const on: BoardOn = {
     add: (parent) => show({ kind: "add", parent }),
     menu: (id, item) => {
-      if (item === MENU.hand) router.push(allocHref(id));
+      if (item === MENU.hand) router.push(routeOf(allocHref(id)));
       else show({ kind: item === MENU.fix ? "fix" : "show", goal: id });
     },
     select,
@@ -166,25 +164,18 @@ function Opened({ board, tab: tab0, goal }: { board: GoalBoard; tab: GoalsTab; g
 }
 
 function Body({ tab, goal }: { tab: GoalsTab; goal: string | null }) {
-  const read = useBoard();
-  if (read?.kind === "ok") return <Opened board={read.data} tab={tab} goal={goal} />;
-  if (read?.kind === "failed" && read.code === PAGE_ERROR.forbidden) return <NoAccess />;
   return (
-    <PageBody labelledBy="goals-title">
-      <PageHeader id="goals-title" title={LABEL} sub={SUB} />
-      {read?.kind === "failed" ? <ErrorState code={read.code} /> : <LoadingBody />}
-    </PageBody>
+    <ReadPage read={useBoard()} titleId="goals-title" title={LABEL} sub={SUB}>
+      {(board) => <Opened board={board} tab={tab} goal={goal} />}
+    </ReadPage>
   );
 }
 
 export function GoalsScreen({ tab, goal }: { tab: string | null; goal: string | null }) {
-  useEffect(() => {
-    if (!getToken()) window.location.replace(`/login?next=${encodeURIComponent(PATH)}`);
-  }, []);
   const first = useMemo(() => TABS.find((t) => t === tab) ?? "tree", [tab]);
   return (
-    <ShellFrame screen={SCREEN} crumbs={[{ label: LABEL }]}>
+    <GoalShell screen={SCREEN} path={PATH} crumbs={[{ label: LABEL }]}>
       <Body tab={first} goal={goal} />
-    </ShellFrame>
+    </GoalShell>
   );
 }

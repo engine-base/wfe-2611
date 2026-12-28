@@ -33,7 +33,9 @@ function Opened({ v, preview }: { v: GoalRevision; preview: (target: string | nu
     setAsking(null);
   };
   const move = async (items: ReturnType<typeof settleItems>, say: string) => {
-    const done = await run("moveGoalLinks", { params, body: { items }, screenId: SCREEN }, { say });
+    // 契約の型は並びの中身の形を持たない（items の 1 つの形は口が確かめる）
+    const body = { items } as never;
+    const done = await run("moveGoalLinks", { params, body, screenId: SCREEN }, { say });
     if (done) setAsking(null);
   };
   const askAi = (kind: "goal_cascade" | "goal_settle") =>

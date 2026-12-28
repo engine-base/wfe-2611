@@ -1,6 +1,6 @@
 // 目標の行（app.goal_rows）→ 共通の木（tree.tsx）の行と右の面の値（K-2053）。目標・自分の目標・仮説と施策・ふりかえりが同じ関数を使う。
 //   React を描かない決まりの関数だけ。数はサーバーが数えた物をそのまま字にする（ここで足し引きして作るのは「残り」だけ）
-import type { BadgeTone } from "@/components/k";
+import type { BadgeTone, ColorKey } from "@/components/k";
 import type { GoalRow, GoalTicket, ShowTo } from "./answer";
 import type { NodeAct, NodeDetail, NodeOwner, NodeTone, NodeTodo, TreeNode } from "./tree";
 
@@ -51,18 +51,29 @@ export interface GoalState {
   label: string;
   tone: BadgeTone;
   num: NodeTone;
+  /** タイムラインの棒の色の鍵 */
+  color_key: ColorKey;
 }
+/** 目標の状態のただ 1 つの定め（会社が選ばない決まった 6 つ） */
+const STATE = {
+  waiting: { label: "合意待ち", tone: "warning", num: "warning", color_key: "orange" },
+  declined: { label: "断られた", tone: "danger", num: "danger", color_key: "coral" },
+  met: { label: "達成", tone: "success", num: "success", color_key: "green" },
+  unmet: { label: "未達", tone: "danger", num: "danger", color_key: "coral" },
+  onTrack: { label: "順調", tone: "success", num: "success", color_key: "green" },
+  late: { label: "遅れ", tone: "danger", num: "danger", color_key: "red" },
+} as const satisfies Record<string, GoalState>;
 /** 状態の札。目標値・実績が無い時は出さない（作らない） */
 export function goalState(r: GoalRow, today: string, kids: readonly GoalRow[] = []): GoalState | null {
-  if (r.agreement === "waiting") return { label: "合意待ち", tone: "warning", num: "warning" };
-  if (r.agreement === "declined") return { label: "断られた", tone: "danger", num: "danger" };
+  if (r.agreement === "waiting") return STATE.waiting;
+  if (r.agreement === "declined") return STATE.declined;
   if (r.target_value === null || r.pct === null) return null;
   const over = (r.period_end !== null && r.period_end < today) || r.ended_at !== null;
-  if (r.pct >= 100) return { label: "達成", tone: "success", num: "success" };
-  if (over) return { label: "未達", tone: "danger", num: "danger" };
+  if (r.pct >= 100) return STATE.met;
+  if (over) return STATE.unmet;
   const need = (isLevel(r, kids) ? 1 : (elapsed(r, today) ?? 0)) * 100;
-  if (r.pct >= need) return { label: "順調", tone: "success", num: "success" };
-  return { label: "遅れ", tone: "danger", num: r.pct >= need * NEAR ? "warning" : "danger" };
+  if (r.pct >= need) return STATE.onTrack;
+  return r.pct >= need * NEAR ? { ...STATE.late, num: "warning" } : STATE.late;
 }
 
 const NOBODY = "持ち主なし";
@@ -115,7 +126,9 @@ export function goalNodes(rows: readonly GoalRow[], today: string): TreeNode[] {
       title: goalTitle(r, up, today),
       owner: goalOwner(r),
       ...(r.mine ? { mine: true } : {}),
-      ...(state ? { status: { label: state.label, tone: state.tone }, tone: state.num } : {}),
+      ...(state
+        ? { status: { label: state.label, tone: state.tone, color_key: state.color_key }, tone: state.num }
+        : {}),
       ...(r.period_end ? { due: dayText(r.period_end) } : {}),
       ...(r.target_value !== null ? { target: numText(r.target_value, r.unit, r.decimals), pct: r.pct ?? 0 } : {}),
       ...(r.actual_value !== null ? { actual: numText(r.actual_value, r.unit, r.decimals) } : {}),

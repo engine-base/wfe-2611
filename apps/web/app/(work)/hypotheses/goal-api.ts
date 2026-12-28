@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import { aiStoppedOf } from "@/features/V2/company-model/model-shape";
+import type { FormError } from "@/features/V2/hypotheses/form-kit";
 import { failed, type Read } from "@/features/F4/create-ticket/ledger-defs";
 import { call, type CallErr } from "@/lib/api/call";
 import { ONCE } from "@/lib/api/once";
@@ -59,6 +60,18 @@ export function useWrite(): { busy: boolean; write: (send: () => Promise<Sent>) 
     }
   }, []);
   return { busy, write };
+}
+
+/** 開いている小窓 1 つと、断られた時の訳 */
+export interface FormWindow<F> {
+  form: { of: F; error: FormError | null } | null;
+  open: (f: F) => void;
+  close: () => void;
+}
+/** 小窓の開け閉め。2 つ目は、送った後に訳を付ける・閉じるための口 */
+export function useFormWindow<F>(): [FormWindow<F>, (next: FormWindow<F>["form"]) => void] {
+  const [form, setForm] = useState<FormWindow<F>["form"]>(null);
+  return [{ form, open: (of) => setForm({ of, error: null }), close: () => setForm(null) }, setForm];
 }
 
 /** 小窓を持たない操作の断り（知らせに 1 行で出す） */

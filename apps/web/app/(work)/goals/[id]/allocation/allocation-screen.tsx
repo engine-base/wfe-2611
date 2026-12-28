@@ -28,7 +28,8 @@ function Opened({ a }: { a: GoalAllocation }) {
       }
       const sent = await run("allocateGoal", {
         params,
-        body: { alloc_version: a.alloc_version, rows: body.rows },
+        // 契約の型は並びの中身の形を持たない（rows の 1 行の形は口が確かめる）
+        body: { alloc_version: a.alloc_version, rows: body.rows } as never,
         screenId: SCREEN,
       });
       return sent !== null;
