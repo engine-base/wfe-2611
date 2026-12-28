@@ -214,6 +214,11 @@ function Meter({ label, value, pct }: { label: string; value: string; pct: numbe
   );
 }
 
+/** 請求書払いの字（いまの支払い方法の答えが無いとき・下絵） */
+const PAY_INVOICE = {
+  label: "請求書払い",
+  text: "月末締め・翌月 1 日に請求書を出す・月末払い。請求書はワークスペースの管理 › 設定 › 請求書 に出て、請求先のメールにも届く",
+};
 const NO_PLAN = "「お金」ができる運営の人だけ";
 export interface BillingTabProps {
   billing?: BillingView;
@@ -247,6 +252,7 @@ export function BillingTab({ billing = SAMPLE_BILLING, onPlan, payHref }: Billin
         ),
     },
   ];
+  const pay = billing.pay ?? PAY_INVOICE;
   return (
     <>
       <Card
@@ -276,11 +282,8 @@ export function BillingTab({ billing = SAMPLE_BILLING, onPlan, payHref }: Billin
           プランを変えるのはワークスペースの管理者（上げるとすぐ・下げると次の請求日から）。運営は頼まれたときだけ代わりに変え、記録に残す
         </Note>
       </Card>
-      <Card title="払い方" aside={<StatusBadge tone="neutral">請求書払い</StatusBadge>}>
-        <p className="k-op-note-text">
-          月末締め・翌月 1 日に請求書を出す・月末払い。請求書はワークスペースの管理 › 設定 › 請求書
-          に出て、請求先のメールにも届く
-        </p>
+      <Card title="支払い方法" aside={<StatusBadge tone="neutral">{pay.label}</StatusBadge>}>
+        <p className="k-op-note-text">{pay.text}</p>
       </Card>
       <Card title="請求書">
         {billing.bills.length > 0 ? (

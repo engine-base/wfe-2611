@@ -45,6 +45,14 @@ export interface WsBilling {
   plan: { name: string; price_monthly: number; since: string | null } | null;
   members: { count: number; limit: number | null };
   invoices: readonly WsInvoice[];
+  /** いまの支払い方法（K-2043）。カード番号は持たない（ブランドと下 4 桁だけ） */
+  payment?: WsPayment | null;
+}
+export interface WsPayment {
+  method: "card" | "invoice";
+  card: { brand: string; last4: string; expires_on: string | null } | null;
+  /** 引き落とせていない請求（無ければ null） */
+  problem: { count: number; deadline: string | null } | null;
 }
 export interface WsInquiry {
   id: string;
@@ -253,6 +261,20 @@ export interface BillingView {
   people: string;
   peoplePct: number | null;
   bills: BillView[];
+  /** 支払い方法の札と説明（K-2043）。無ければ請求書払いの字 */
+  pay?: { label: string; text: string };
+}
+/** 支払い方法の札と説明 */
+export function payView(p: WsPayment | null | undefined): { label: string; text: string } | null {
+  if (p?.method !== "card" || !p.card) return null;
+  const limit = p.problem ? md(p.problem.deadline) : null;
+  const failed = p.problem
+    ? `。引き落とせていない請求が ${p.problem.count} 件${limit ? `（${limit} まで）` : ""}。止めるかは人が決める`
+    : "";
+  return {
+    label: `カード ${p.card.brand} ···· ${p.card.last4}`,
+    text: `請求書を出すと、登録したカードから自動で引き落とす。引き落とせると「払われた」になる${failed}`,
+  };
 }
 const BILL_STATE: Record<string, [string, BillTone]> = {
   unpaid: ["お支払い待ち", "warning"],
@@ -278,6 +300,7 @@ function billView(i: WsInvoice): BillView {
 }
 export function billingView(b: WsBilling): BillingView {
   const { count, limit } = b.members;
+  const pay = payView(b.payment);
   const since = b.plan?.since ? /^\d{4}-(\d{2})-(\d{2})/.exec(b.plan.since) : null;
   return {
     plan: b.plan?.name ?? NONE,
@@ -286,6 +309,7 @@ export function billingView(b: WsBilling): BillingView {
     people: limit === null ? String(count) : `${count} / ${limit}`,
     peoplePct: limit ? Math.round((count / limit) * 100) : null,
     bills: b.invoices.map(billView),
+    ...(pay ? { pay } : {}),
   };
 }
 

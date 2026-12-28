@@ -6,14 +6,14 @@
 //   利用者に見せる字に決済の会社の名前を書かない（決める人 2026-12-27）。
 //   外枠なしの画面（ログインの外と同じ細い箱）。地の色は画面いっぱいに同じ色。進みは棒（Meter）と手順の字
 import { ArrowRight, Check, CreditCard, FileText } from "lucide-react";
-import { Badge, Button, Radio, RadioGroup } from "@/components/k";
+import { Badge, Button, Callout, Radio, RadioGroup } from "@/components/k";
 import { Center, KV, Meter, Note, Stack, Steps } from "@/features/V2/parts";
-import { type CardErrors, type CardValues } from "./card-fields";
+import { type CardErrors, type CardSummary, type CardValues, type SecretSlots } from "./card-fields";
 import { Back, CardStep, InvoiceStep, StepBody } from "./pay-views";
-import { type BillingContact, type CardLook, type ContactErrors } from "./pay-views";
+import { type BillingContact, type CardLook, type CardProblem, type ContactErrors } from "./pay-views";
 import "./billing-setup.css";
 
-export type { BillingContact, CardLook, ContactErrors } from "./pay-views";
+export type { BillingContact, CardLook, CardProblem, ContactErrors } from "./pay-views";
 export type BillingMethod = "card" | "invoice";
 /** いまの段：choose＝1 プランを選ぶ・pay＝2 カードを登録／請求書の宛先・confirm＝3 確認・done＝登録できた */
 export type BillingStep = "choose" | "pay" | "confirm" | "done";
@@ -53,8 +53,26 @@ export interface BillingSetupFixed {
   next: BillingLink;
   /** 登録できた後に本体の「プランと支払い」へ戻る入口 */
   settings: BillingLink;
+  /** カードで払える用意がある環境か（K-2043）。false なら「準備中」の札で、選べない（既定 true） */
+  cardReady?: boolean;
+  /** いつ引き落とすか・いつ請求書が届くかの字（運営が決めた値から作る。無ければ日を書かない言い方） */
+  when?: { card: string; invoice: string };
 }
-export interface BillingSetupViewProps extends BillingSetupValues, BillingSetupFixed {
+/** 本体の入れ物だけが渡す物（K-2043・下絵は渡さない） */
+export interface BillingSetupLive {
+  /** 番号・期限・コードの欄に入れる、決済の会社の埋め込みの部品の箱 */
+  cardSlots?: SecretSlots;
+  /** 登録できたカードの見せ方（決済の会社の答え） */
+  cardSummary?: CardSummary;
+  cardProblem?: CardProblem;
+  /** カードの欄の用意ができるまで */
+  cardWaiting?: boolean;
+  /** 今の段で起きた失敗の字（段の頭に出す） */
+  alert?: string;
+  /** 確定を送っている間 */
+  busy?: boolean;
+}
+export interface BillingSetupViewProps extends BillingSetupValues, BillingSetupFixed, BillingSetupLive {
   /** 確認と登録できた後に出す名前と値（プラン・金額・支払い方法・次の請求日） */
   facts: readonly { k: string; v: string }[];
   onPlan: (id: string) => void;
@@ -81,10 +99,20 @@ const CARD_STEPS = ["プランを選ぶ", "カードを登録", "確認"] as con
 const INVOICE_STEPS = ["プランを選ぶ", "請求書の宛先", "確認"] as const;
 const STEP_AT: Record<BillingStep, number> = { choose: 0, pay: 1, confirm: 2, done: 3 };
 
+const WHEN = {
+  card: "毎月の請求書を出した日に、登録したカードから引き落とします。",
+  invoice: "毎月、請求書が届きます。振込で払うと、運営が入金を記録します。",
+} as const;
+
+/** その段で起きた失敗（段の頭） */
+const Alert = ({ text }: { text: string | undefined }) => (text ? <Callout tone="danger">{text}</Callout> : null);
+
 function Choose({ p }: { p: BillingSetupViewProps }) {
   const card = p.method === "card";
+  const ready = p.cardReady ?? true;
   return (
     <StepBody titleId={TITLE_ID} title="支払い方法を登録する" sub={p.lead}>
+      <Alert text={p.alert} />
       <RadioGroup legend="プラン" name="plan" value={p.plan} onValueChange={p.onPlan} className="k-v2-choices">
         {p.plans.map((pl) => (
           <Radio key={pl.id} value={pl.id} description={pl.note}>
@@ -105,8 +133,22 @@ function Choose({ p }: { p: BillingSetupViewProps }) {
         className="k-v2-choices"
         onValueChange={(v) => p.onMethod(v === "invoice" ? "invoice" : "card")}
       >
-        <Radio value="card" description="次の段で、この画面の中でカードを入れます。カード番号は Kaname を通りません">
+        <Radio
+          value="card"
+          disabled={!ready}
+          description={
+            ready
+              ? "次の段で、この画面の中でカードを入れます。カード番号は Kaname を通りません"
+              : "カードでの支払いは準備中です。使えるようになるまで、請求書払いを選んでください"
+          }
+        >
           カード
+          {ready ? null : (
+            <>
+              {" "}
+              <Badge tone="neutral">準備中</Badge>
+            </>
+          )}
         </Radio>
         <Radio value="invoice" description="毎月の請求書を受け取り、振込で払います。運営が入金を記録します">
           請求書払い
@@ -129,12 +171,13 @@ function Choose({ p }: { p: BillingSetupViewProps }) {
 function ConfirmStep({ p }: { p: BillingSetupViewProps }) {
   return (
     <StepBody titleId={TITLE_ID} title="内容を確かめる" sub="「確定する」を押すと、この内容で登録します。">
+      <Alert text={p.alert} />
       <KV items={p.facts} />
       <div className="k-v2bs-acts">
-        <Button size="lg" icon={<Check size={16} />} onClick={p.onDone}>
+        <Button size="lg" icon={<Check size={16} />} loading={p.busy ?? false} onClick={p.onDone}>
           確定する
         </Button>
-        <Back onBack={p.onBack} />
+        <Back onBack={p.onBack} disabled={p.busy ?? false} />
       </div>
       <Note>プランと支払い方法は、登録した後も「プランと支払い」で変えられます。</Note>
     </StepBody>
@@ -161,12 +204,8 @@ function Done({ p }: { p: BillingSetupViewProps }) {
   return (
     <StepBody
       titleId={TITLE_ID}
-      title={card ? "決済が完了しました" : "請求書払いにしました"}
-      sub={
-        card
-          ? "毎月 1 日に、登録したカードから引き落とします。"
-          : "毎月 1 日に請求書が届きます。振込で払うと、運営が入金を記録します。"
-      }
+      title={card ? "カードでの支払いにしました" : "請求書払いにしました"}
+      sub={(p.when ?? WHEN)[card ? "card" : "invoice"]}
     >
       <KV items={p.facts} />
       <div className="k-v2bs-acts">
@@ -195,6 +234,10 @@ function Pay({ p }: { p: BillingSetupViewProps }) {
       look={p.cardLook}
       values={p.card}
       errors={p.cardErrors}
+      slots={p.cardSlots}
+      summary={p.cardSummary}
+      problem={p.cardProblem}
+      waiting={p.cardWaiting ?? false}
       onChange={p.onCard}
       onSubmit={p.onCardSubmit}
       onReset={p.onCardReset}

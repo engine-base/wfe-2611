@@ -16,6 +16,8 @@ export interface BillPayment {
   payer_name?: string | null;
   reversed: boolean;
 }
+/** カードの引き落としの進み：まだ始めていない・引き落とし中・引き落とせた・引き落とせなかった */
+export type CardState = "queued" | "charging" | "paid" | "failed";
 /** 一覧の口の 1 行（使う欄だけ） */
 export interface BillAnswer {
   id: string;
@@ -28,6 +30,10 @@ export interface BillAnswer {
   difference: number;
   due_on: string;
   can_record_payment: boolean;
+  /** その請求書の払い方（K-2043）：card＝登録したカードから引き落とす・invoice＝振込 */
+  payment_method?: "card" | "invoice";
+  /** カードの引き落としの進み（振込の請求書は null） */
+  card_state?: CardState | null;
   payments?: readonly BillPayment[];
 }
 /** まとめて出す口の下書き（dry_run）の答え（使う欄だけ） */
@@ -45,6 +51,8 @@ export interface BillRowView {
   state: string;
   tone: BillTone;
   paid: string;
+  /** 「カード（引き落とし中）」「請求書払い」 */
+  method: string;
   canPay: boolean;
   /** 期限から 7 日以上の行だけ（1 社の画面へ・止めるのは人） */
   stopHref: string | null;
@@ -176,6 +184,19 @@ export function lastMonth(now: Date): string {
   return monthKey(p.y, p.m);
 }
 
+const CARD_STATE_TEXT: Record<CardState, string> = {
+  queued: "カード（引き落とし前）",
+  charging: "カード（引き落とし中）",
+  paid: "カード",
+  failed: "カード（引き落とせなかった）",
+};
+/** 支払い方法の別の字 */
+export const methodText = (row: Pick<BillAnswer, "payment_method" | "card_state">): string =>
+  row.payment_method === "card" ? CARD_STATE_TEXT[row.card_state ?? "queued"] : "請求書払い";
+/** まだ引き落としを始めていない行の数（［カードの引き落としを始める］を出すか） */
+export const queuedCount = (rows: readonly BillAnswer[]): number =>
+  rows.filter((r) => r.payment_method === "card" && r.card_state === "queued").length;
+
 /** 一覧の 1 行 → 部品の 1 行 */
 export function billRowView(row: BillAnswer, now: Date): BillRowView {
   const m = monthLabel(row.month);
@@ -201,6 +222,7 @@ export function billRowView(row: BillAnswer, now: Date): BillRowView {
     state,
     tone,
     paid,
+    method: methodText(row),
     canPay: row.can_record_payment,
     stopHref:
       row.state === "overdue" && past >= STOP_AFTER_DAYS

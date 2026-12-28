@@ -8,7 +8,8 @@
 //   （番号は Kaname のサーバーも画面の値も通らない）。項目名・説明・誤りの字・並び・欄の枠は Kaname の物のまま残すので、差し替えても見た目は変わらない。
 //   その時は cardErrors・cardSummary・cardAnswer も、埋め込みの部品の答え（そろった・誤り・ブランド・下 4 桁・通った／断られた）に替える。
 //   名義はカードの番号ではないので、差し替えずこのまま Kaname の欄。
-import { TextField, type TextFieldProps } from "@/components/k";
+import type { ReactNode } from "react";
+import { SlotField, TextField, type TextFieldProps } from "@/components/k";
 import "./billing-setup.css";
 
 export interface CardValues {
@@ -94,9 +95,11 @@ export function cardSummary(v: CardValues): CardSummary {
   return { brand: brandOf(number), last4: number.slice(-4), expiry: v.expiry, name: v.name.trim() };
 }
 
+/** 「Visa ···· 4242」（支払い方法の行・登録したカードの行） */
+export const cardName = (s: Pick<CardSummary, "brand" | "last4">): string => `${s.brand} ···· ${s.last4}`;
 /** 「Visa ···· 4242（有効期限 12/28）」 */
 export function cardLine(s: CardSummary): string {
-  return `${s.brand} ···· ${s.last4}（有効期限 ${s.expiry}）`;
+  return `${cardName(s)}（有効期限 ${s.expiry}）`;
 }
 
 /** 下絵だけの決まり：下 4 桁が 0002 の番号は、カード会社に断られたことにする（断られた見え方を押して確かめるため） */
@@ -106,9 +109,27 @@ export function cardAnswer(v: CardValues): "ok" | "declined" {
   return digits(v.number).endsWith(DECLINED_TAIL) ? "declined" : "ok";
 }
 
-/** 番号・有効期限・セキュリティコードの欄。本番で決済の会社の埋め込みの部品に替えるのは、この中の入力だけ（枠・項目名・誤りの字は残す） */
-function SecretInput(props: TextFieldProps) {
-  return <TextField {...props} size="lg" inputMode="numeric" />;
+/** 埋め込みの部品が入れる 3 つの欄（番号・有効期限・セキュリティコード） */
+export type SecretField = Exclude<CardField, "name">;
+export type SecretSlots = Record<SecretField, ReactNode>;
+
+/** 番号・有効期限・セキュリティコードの欄。本体（slot を渡す）では中の入力だけを決済の会社の埋め込みの部品に替える（枠・項目名・誤りの字は同じ） */
+function SecretInput({ slot, ...props }: TextFieldProps & { slot?: ReactNode }) {
+  if (slot === undefined) return <TextField {...props} size="lg" inputMode="numeric" />;
+  const { label, hint, error, required, name, disabled } = props;
+  return (
+    <SlotField
+      size="lg"
+      label={label}
+      hint={hint}
+      error={error}
+      name={name}
+      {...(required ? { required } : {})}
+      {...(disabled ? { disabled } : {})}
+    >
+      {slot}
+    </SlotField>
+  );
 }
 
 export interface CardFieldsProps {
@@ -116,10 +137,12 @@ export interface CardFieldsProps {
   errors: CardErrors;
   /** 登録している間（欄を書けない） */
   disabled?: boolean;
+  /** 本体だけ：番号・期限・コードの入力の代わりに置く、決済の会社の埋め込みの部品の箱（values の 3 つは空のまま） */
+  slots?: SecretSlots | undefined;
   onChange: (values: CardValues) => void;
 }
 
-export function CardFields({ values, errors, disabled = false, onChange }: CardFieldsProps) {
+export function CardFields({ values, errors, disabled = false, slots, onChange }: CardFieldsProps) {
   const bind = (field: CardField) => ({
     name: `card-${field}`,
     value: values[field],
@@ -128,16 +151,31 @@ export function CardFields({ values, errors, disabled = false, onChange }: CardF
     disabled,
     onChange: (e: { target: { value: string } }) => onChange({ ...values, [field]: shape(field, e.target.value) }),
   });
+  const slot = (field: SecretField) => (slots ? { slot: slots[field] } : {});
   return (
     <div className="k-v2bs-form">
-      <SecretInput label="カード番号" autoComplete="cc-number" placeholder="1234 5678 9012 3456" {...bind("number")} />
+      <SecretInput
+        label="カード番号"
+        autoComplete="cc-number"
+        placeholder="1234 5678 9012 3456"
+        {...slot("number")}
+        {...bind("number")}
+      />
       <div className="k-v2bs-pair">
-        <SecretInput label="有効期限" hint="月/年" autoComplete="cc-exp" placeholder="12/28" {...bind("expiry")} />
+        <SecretInput
+          label="有効期限"
+          hint="月/年"
+          autoComplete="cc-exp"
+          placeholder="12/28"
+          {...slot("expiry")}
+          {...bind("expiry")}
+        />
         <SecretInput
           label="セキュリティコード"
           hint="裏面の 3 桁か 4 桁"
           autoComplete="cc-csc"
           placeholder="123"
+          {...slot("cvc")}
           {...bind("cvc")}
         />
       </div>

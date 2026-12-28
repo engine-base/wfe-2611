@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, CreditCard, FileText } from "lucide-react";
 import { Button, Callout, PageBody, PageHeader, TextField } from "@/components/k";
 import { KV, Note, Stack } from "@/features/V2/parts";
-import { CardFields, cardSummary, type CardErrors, type CardValues } from "./card-fields";
+import { CardFields, cardName, cardSummary } from "./card-fields";
+import { type CardErrors, type CardSummary, type CardValues, type SecretSlots } from "./card-fields";
 
 export type CardLook = "edit" | "busy" | "declined" | "ok";
 /** 請求書の宛先（本体の請求先 ContactIn と同じ 3 欄） */
@@ -46,11 +47,29 @@ export function Back({ onBack, disabled = false }: { onBack: () => void; disable
   );
 }
 
+/** カードを登録できなかった理由（題と本文） */
+export interface CardProblem {
+  title: string;
+  body: string;
+}
+const DECLINED: CardProblem = {
+  title: "カード会社に断られました",
+  body: "カード会社が承認しませんでした。Kaname にはカード番号は残っていません。番号を確かめるか、別のカードを入れて、もう一度登録してください。請求書払いに切り替えることもできます。",
+};
+
 export interface CardStepProps {
   titleId: string;
   look: CardLook;
   values: CardValues;
   errors: CardErrors;
+  /** 本体だけ：番号・期限・コードの欄に入れる埋め込みの部品の箱 */
+  slots?: SecretSlots | undefined;
+  /** 本体だけ：登録できたカードの見せ方（決済の会社の答え）。無ければ欄の値から作る（下絵） */
+  summary?: CardSummary | undefined;
+  /** 本体だけ：断られた・つながらなかった理由の字（無ければ、カード会社に断られた時の字） */
+  problem?: CardProblem | undefined;
+  /** 欄の用意ができるまで押せない */
+  waiting?: boolean;
   onChange: (values: CardValues) => void;
   onSubmit: () => void;
   onReset: () => void;
@@ -61,13 +80,13 @@ export interface CardStepProps {
 
 /** 登録できたカード：番号は出さず、ブランドと下 4 桁だけ */
 function CardOk({ p }: { p: CardStepProps }) {
-  const s = cardSummary(p.values);
+  const s = p.summary ?? cardSummary(p.values);
   return (
     <StepBody titleId={p.titleId} title="カードを登録する" sub="カードを登録できました。次の段で内容を確かめます。">
       <Callout title="カードを登録できました">まだ請求は始まりません。次の段で「確定する」を押すと登録します。</Callout>
       <KV
         items={[
-          { k: "カード", v: `${s.brand} ···· ${s.last4}` },
+          { k: "カード", v: cardName(s) },
           { k: "有効期限", v: s.expiry },
           { k: "名義", v: s.name },
         ]}
@@ -96,14 +115,19 @@ export function CardStep(p: CardStepProps) {
       sub="カードはこの画面の中で入れます。カード番号は Kaname を通りません。"
     >
       {declined ? (
-        <Callout tone="warn" title="カード会社に断られました">
-          カード会社が承認しませんでした。Kaname
-          にはカード番号は残っていません。番号を確かめるか、別のカードを入れて、もう一度登録してください。請求書払いに切り替えることもできます。
+        <Callout tone="warn" title={(p.problem ?? DECLINED).title}>
+          {(p.problem ?? DECLINED).body}
         </Callout>
       ) : null}
-      <CardFields values={p.values} errors={p.errors} disabled={busy} onChange={p.onChange} />
+      <CardFields values={p.values} errors={p.errors} disabled={busy} slots={p.slots} onChange={p.onChange} />
       <div className="k-v2bs-acts">
-        <Button size="lg" icon={<CreditCard size={16} />} loading={busy} onClick={p.onSubmit}>
+        <Button
+          size="lg"
+          icon={<CreditCard size={16} />}
+          loading={busy}
+          disabled={p.waiting ?? false}
+          onClick={p.onSubmit}
+        >
           {busy ? "登録しています" : declined ? "もう一度登録する" : "カードを登録する"}
         </Button>
         {declined ? (
@@ -144,7 +168,7 @@ export function InvoiceStep(p: InvoiceStepProps) {
     <StepBody
       titleId={p.titleId}
       title="請求書の宛先を確かめる"
-      sub="カードの登録は要りません。毎月 1 日に、この宛先へ請求書をメールで送ります。"
+      sub="カードの登録は要りません。毎月、この宛先へ請求書をメールで送ります。"
     >
       <div className="k-v2bs-form">
         <TextField label="会社名" autoComplete="organization" {...bind("company")} />

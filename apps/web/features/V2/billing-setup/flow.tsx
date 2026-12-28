@@ -115,6 +115,7 @@ export function BillingSetupFlow({ init }: { init: BillingSetupInit }) {
       plans={plans}
       next={init.next}
       settings={init.settings}
+      cardReady={init.cardReady ?? true}
       step={step}
       plan={plan}
       method={method}
