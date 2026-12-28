@@ -74,11 +74,20 @@ export function useMyRoles(): { roles: string[] | undefined; isGuest: boolean } 
 }
 
 /** その画面を見られる役割のときだけ中身を出す。見られないなら理由と導線 */
-export function RequireRole({ screen, children }: { screen: ScreenId; children: ReactNode }) {
+export function RequireRole({
+  screen,
+  children,
+  waiting,
+}: {
+  screen: ScreenId;
+  children: ReactNode;
+  /** 役が分かるまでの形（頁の枠・中のメニューを出したままにする頁が渡す・K-2036）。中身（役の要る物）は入れない */
+  waiting?: ReactNode;
+}) {
   const { roles, isGuest } = useMyRoles();
   const allowed = NAV.screens[screen]?.roles ?? [];
   // 役が分かるまで：頁の枠はまだ描けないので、どの頁とも同じ読み込み中の形（K-1576）
-  if (roles === undefined) return <PageLoading label="確かめています…" />;
+  if (roles === undefined) return waiting ?? <PageLoading label="確かめています…" />;
   if (allowed.length && !roles.some((r) => allowed.includes(r)))
     // 外枠を描かない分かれ道（今の形のまま）：根の外枠の置き場に「この道では外枠なし」を伝える（K-1341）
     return (

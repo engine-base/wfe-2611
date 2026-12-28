@@ -36,7 +36,7 @@ interface Place {
 const holderOf = (p: Place): Holder =>
   p.flow ? "flow" : p.detail ? "detail" : p.box ? "box" : p.panel ? "panel" : "page";
 
-/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。85 ファイル・111 か所 */
+/** 読み込み中の表示を出す所の全部（apps/web からの道・下絵と見本の app/(dev) と部品そのものは除く）。85 ファイル・112 か所 */
 const PLACES: Readonly<Record<string, Place>> = {
   "app/(ops)/ops/skills/catalog-screen.tsx": { n: 1, at: "頁の枠 PageBody の中（見出しの下・K-2032）" },
   "app/(work)/ai/skills/skills-screen.tsx": { n: 1, at: "頁の枠の中（題と部屋のタブの下・K-2046）" },
@@ -103,7 +103,7 @@ const PLACES: Readonly<Record<string, Place>> = {
   },
   "features/F11/share/views.tsx": { n: 1, at: "小窓 Dialog の本文（余白のある .k-dialog-body・形 lines）" },
   "features/F3/connect-pc/connect-pc.tsx": { n: 2, at: "頁の枠 PcFrame の中" },
-  "features/F3/credentials/credentials-screen.tsx": { n: 1, at: "頁の枠の中（タブの下）" },
+  "features/F3/credentials/credentials-screen.tsx": { n: 2, at: "頁の枠の中（タブの下・役が分かるまでの見出しの下）" },
   "features/F4/create-ticket/create-ticket.tsx": {
     n: 1,
     panel: 1,
@@ -396,7 +396,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 85, sites: 111 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 85, sites: 112 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {
