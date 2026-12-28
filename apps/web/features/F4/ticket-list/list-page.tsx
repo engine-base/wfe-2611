@@ -57,6 +57,7 @@ import { MineCards, MineFilter } from "./list-mine-parts";
 import { FirstSide, MainSide } from "./list-side";
 import { ListTable, type OpenRow } from "./list-table";
 import { ListViews } from "./list-views";
+import { useListBulk } from "./use-list-bulk";
 import { useListGroup, usePhoneWidth, type ListGroup } from "./use-list-group";
 import { ListError, ReloadNote } from "./list-wait";
 import { useListTree } from "./use-list-tree";
@@ -191,6 +192,8 @@ interface BodyProps {
   view: ListView;
   /** グループで絞った（一覧の形・はじめて にしない） */
   scoped: boolean;
+  /** グループの一覧のグループの id（絞っていなければ null・まとめて変えるの四角を出すか・K-2055） */
+  scopeId: string | null;
   data: TicketList;
   side: SideState;
   onCreate: () => void;
@@ -226,6 +229,7 @@ function ListFail({ list, onRetry }: { list: Extract<ListState, { state: "error"
 function ListBody({
   view,
   scoped,
+  scopeId,
   data,
   side,
   onCreate,
@@ -258,6 +262,20 @@ function ListBody({
   // 窓に開いている行（木では絞り込みの外の親も手元の行に在る＝薄い親を開いても印が付き、祖先が開く）
   const openId = openIdOf(side.openNumber, list.state === "ok" ? list.rows : NO_ROWS);
   const treeView = useListTree(treeData && list.state === "ok" ? list.rows : NO_ROWS, treeKey, openId);
+  // 行を選んでまとめて変える（K-2055）。絞り込みの外の親は選べない
+  const treeRows = treeData ? treeView.rows : null;
+  const bulk = useListBulk({
+    enabled: !mine,
+    scopeId,
+    place: treeKey,
+    rows: list.state === "ok" ? list.rows.filter((r) => r.tree?.context !== true) : NO_ROWS,
+    shownIds: treeRows
+      ? treeRows.filter((n) => !n.ctx).map((n) => n.id)
+      : list.state === "ok"
+        ? list.rows.map((r) => r.id)
+        : [],
+    refresh: data.refresh,
+  });
   const phone = usePhoneWidth();
   // 表に渡す列は同じ組を使い回す（行の memo が効く：1 つ開け閉めしたとき、替わる行だけ描き直す）
   const tableColumns = useMemo(() => {
@@ -324,7 +342,7 @@ function ListBody({
           marks={marks}
           {...(treeData ? { tree: treeView } : {})}
           sections={mine}
-          selectable={!mine}
+          {...bulk.table}
           onOpen={side.onOpen}
           openId={openId}
           stale={data.reloading}
@@ -338,6 +356,7 @@ function ListBody({
             {mine && !filtered ? "自分に関わるチケットはありません" : "条件に合うチケットはありません"}
           </p>
         ) : null}
+        {bulk.bar}
       </div>
     );
   return (
@@ -472,6 +491,7 @@ export function TicketListPage({ view, scope = null, onCreate }: TicketListPageP
           <ListBody
             view={listView}
             scoped={scope !== null}
+            scopeId={scopeId}
             data={data}
             side={side}
             onCreate={onCreate}

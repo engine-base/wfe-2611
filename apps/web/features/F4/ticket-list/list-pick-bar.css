@@ -1,5 +1,5 @@
-/* 一覧で選んだ行と、まとめてする事の帯（K-2040 の下見）。値は正本のトークン（--k-*）だけを読む */
-/* 選んだ行（K-2040 の下見） */
+/* 一覧で選んだ行と、まとめてする事の帯（K-2040・K-2055）。値は正本のトークン（--k-*）だけを読む */
+/* 選んだ行 */
 .k-list-table tbody tr[data-picked] > td {
   background: var(--k-select);
 }
@@ -22,4 +22,28 @@
 }
 .k-list-pick-bar > .k-btn[data-variant="ghost"] {
   margin-inline-start: auto;
+}
+/* まとめて変えた結果を分けて伝える小窓（K-2055） */
+.k-list-bulk-why {
+  margin: 0;
+  color: var(--k-on-surface-variant);
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+}
+.k-list-bulk-part > h3 {
+  margin: 0 0 var(--k-s-xs);
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+}
+.k-list-bulk-part > ul {
+  display: grid;
+  gap: var(--k-s-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-list-bulk-part li {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
