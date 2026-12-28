@@ -1,0 +1,32 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261229090000_my_handed_tickets.sql",
+    "apps/api/src/features/F4/ticket-list/**",
+    "05_flow/screen_api.d/K-472.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F8/handed-mine.test.ts",
+    "apps/api/test/features/F7/list-counts.test.ts",
+    "apps/api/test/features/F4/ticket-list.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F4/ticket-list/**",
+    "apps/web/features/F7/due/**",
+    "apps/web/features/F7/overview/**",
+    "apps/web/features/F7/saved/filter-params.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2044-handed-mine.spec.ts",
+    "apps/web/tests/k/k478-filter.spec.ts",
+    "apps/web/tests/k/k251-ticket-list-mine.spec.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2044-handed-mine.spec.ts": "答えの見本 f7-list-mock.ts・list-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2044"
+ }
+}
