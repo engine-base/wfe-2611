@@ -11,20 +11,7 @@
 import { NavSkel, SkelBar } from "./skeleton";
 import { Menu as M } from "@base-ui/react/menu";
 import Link from "next/link";
-import {
-  Bell,
-  CircleUser,
-  ClipboardList,
-  Inbox,
-  LifeBuoy,
-  ListChecks,
-  PanelLeft,
-  PanelRight,
-  Search,
-  Star,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { Bell, PanelLeft, PanelRight, Search, Star, X } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -43,61 +30,13 @@ import type { ColorKey } from "./color-of";
 import { GroupMark } from "./color-tag";
 import { useMainScroll } from "./main-scroll";
 import { GroupMenu } from "./group-menu";
+import { NavGroup, NavIcon, NavLink } from "./nav-link";
 import { EMPTY_NAV, navFor, type NavItem } from "./nav-model";
 import { routeOf } from "./route-of";
 import { ThemeSwitch } from "./theme";
 import { CompanyMark } from "./company-mark";
 import { personTone } from "./tone";
 import "@/features/F7/overview/tones.css";
-
-/** キャンバス（Main・MobileList）の絵の線をそのまま描く（flow の icon の名前と同じ鍵・K-138） */
-const CANVAS_ICON: Record<string, ReactNode> = {
-  list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
-  check: <path d="M20 6 9 17l-5-5" />,
-  bot: (
-    <>
-      <path d="M12 8V4H8" />
-      <rect width="16" height="12" x="4" y="8" rx="2" />
-      <path d="M2 14h2M20 14h2M15 13v2M9 13v2" />
-    </>
-  ),
-  book: <path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5a2.5 2.5 0 0 0 0 5H20" />,
-  briefcase: (
-    <>
-      <rect x="3" y="7" width="18" height="13" rx="2" />
-      <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
-    </>
-  ),
-  building: <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />,
-  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
-};
-/** キャンバスに絵が無い項目（運営・クライアントの場所・自分のメニュー・タスク・台帳）は部品の絵 */
-const OTHER_ICON: Record<string, LucideIcon> = {
-  "circle-user": CircleUser,
-  inbox: Inbox,
-  "life-buoy": LifeBuoy,
-  "list-checks": ListChecks,
-  "clipboard-list": ClipboardList,
-};
-const Icon = ({ name, size = 16 }: { name: string; size?: number }) => {
-  const lines = CANVAS_ICON[name];
-  if (lines)
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        aria-hidden="true"
-      >
-        {lines}
-      </svg>
-    );
-  const C = OTHER_ICON[name] ?? CircleUser;
-  return <C size={size} aria-hidden="true" strokeWidth={2} />;
-};
 
 /** 幅が問い合わせに合うか */
 function useMedia(query: string): boolean {
@@ -218,6 +157,8 @@ export interface ShellProps {
   orgMenu?: ReactNode;
   /** 試験・見本で「作った画面」の一覧を替える */
   built?: readonly string[];
+  /** 左のメニューの行き先を画面ごとに差し替える（下見の中に留まるため。本番は渡さない） */
+  navHrefs?: Partial<Record<string, string>>;
   /** 画面が左のバーを 56 に畳ませる（チケットの一覧で横に詳細を開いた 1024〜1279・D-128.14）。本人の好み（k-shell-nav）は書き換えない */
   railed?: boolean;
   children: ReactNode;
@@ -240,44 +181,6 @@ const writePref = (k: string, v: boolean) => {
     /* 残せない環境（非公開の窓など）でも動く */
   }
 };
-
-function NavLink({ it, compact }: { it: NavItem; compact?: boolean }) {
-  const body = (
-    <>
-      <Icon name={it.icon} size={compact ? 20 : 16} />
-      <span className="k-nav-label">{compact ? (it.tab ?? it.label) : it.label}</span>
-      {it.badge ? (
-        <b className="k-nav-badge" aria-label={`${it.badge} 件`}>
-          {it.badge}
-        </b>
-      ) : null}
-    </>
-  );
-  if (it.pending)
-    return (
-      <span
-        className="k-nav-item"
-        data-compact={compact || undefined}
-        role="link"
-        aria-disabled="true"
-        tabIndex={0}
-        title={`${it.label}（準備中）`}
-      >
-        {body}
-      </span>
-    );
-  return (
-    <Link
-      className="k-nav-item"
-      data-compact={compact || undefined}
-      href={routeOf(it.href)}
-      title={it.label}
-      aria-current={it.current ? "page" : undefined}
-    >
-      {body}
-    </Link>
-  );
-}
 
 /** 差し込まれた箱の中身を出す入れ物（K-844）。menu の役は中身の箱が 1 つだけ持つので、外枠の箱は役を持たない。
  *  押せる項目（role="menuitem" で aria-disabled でない物）を押したら閉じる（closeOnItem） */
@@ -416,6 +319,7 @@ export function Shell(p: ShellProps) {
         memberName: p.member.name,
         ...(p.badges ? { badges: p.badges } : {}),
         built: p.built ?? BUILT_ROUTES,
+        ...(p.navHrefs ? { hrefs: p.navHrefs } : {}),
       })
     : EMPTY_NAV;
   const searchBox = useRef<HTMLInputElement>(null);
@@ -540,9 +444,9 @@ export function Shell(p: ShellProps) {
           <span className="k-nav-label">チケットを作る</span>
         </button>
       ) : null}
-      {nav.main.map((it) => (
-        <NavLink key={it.key} it={it} />
-      ))}
+      {nav.main.map((it) =>
+        it.subs ? <NavGroup key={it.key} it={it} subs={it.subs} here={p.screen} /> : <NavLink key={it.key} it={it} />,
+      )}
       {p.afterMain ?? null}
       {p.pending && !p.role ? (
         <>
@@ -776,7 +680,7 @@ export function Shell(p: ShellProps) {
           aria-controls="k-sheet"
           onClick={() => setSheet((v) => !v)}
         >
-          <Icon name="menu" size={20} />
+          <NavIcon name="menu" size={20} />
           <span className="k-nav-label">メニュー</span>
         </button>
       </nav>

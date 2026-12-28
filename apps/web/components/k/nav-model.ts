@@ -17,6 +17,8 @@ export interface NavItem {
   /** まだ作っていない画面（押すと行き止まりになるので押させない） */
   pending: boolean;
   badge?: number;
+  /** 中を持つまとまりの、中の行（下絵の 台帳 → 台帳・台帳の形）。入れる画面が 1 つだけの人には無い */
+  subs?: NavItem[];
 }
 export interface ShellNav {
   main: NavItem[];
@@ -32,10 +34,14 @@ export interface NavOptions {
   /** まとまりごとの数（承認待ち 2 件 など） */
   badges?: Partial<Record<string, number>>;
   built: readonly string[];
+  /** 画面ごとの行き先の差し替え（下見の中に留まるため。本番は渡さない） */
+  hrefs?: Partial<Record<string, string>>;
 }
 
 const BOTTOM = new Set(["company"]);
 const ME = "me";
+/** 中の行を開いて見せるまとまり（下絵の左のメニュー）。ほかのまとまりの中の画面は、その画面の中の入口から行く */
+const WITH_SUBS = new Set(["records"]);
 
 /** 作った画面か（built-routes は app の page から機械生成。:id の形のまま並ぶので、そのまま比べる） */
 export function isBuilt(route: string, built: readonly string[]): boolean {
@@ -44,6 +50,28 @@ export function isBuilt(route: string, built: readonly string[]): boolean {
 
 /** 役が分からないあいだ（読み中・ログインが切れた）は役の項目を 1 つも出さない */
 export const EMPTY_NAV: ShellNav = { main: [], bottom: [], me: [], tabs: [] };
+
+/** 行き先と、押せるか。差し替えた行き先はいつも押せる */
+function goTo(screen: string, route: string, o: NavOptions): Pick<NavItem, "href" | "pending"> {
+  const swapped = o.hrefs?.[screen];
+  return swapped ? { href: swapped, pending: false } : { href: route, pending: !isBuilt(route, o.built) };
+}
+
+/** まとまりの中の行：入れる画面のうち、道が 1 つに決まる物（:id の画面は一覧から開くので出さず、いるときは先頭の行をいまの場所にする） */
+function subsOf(screens: readonly string[], first: string, allowed: ReadonlySet<string>, o: NavOptions): NavItem[] {
+  const metas = screens
+    .filter((id) => allowed.size === 0 || allowed.has(id))
+    .map((id) => NAV.screens[id as ScreenId])
+    .filter((s) => s !== undefined && !s.route.includes(":"));
+  const here = metas.some((s) => s.id === o.screen) ? o.screen : screens.includes(o.screen ?? "") ? first : undefined;
+  return metas.map((s) => ({
+    key: s.id,
+    label: s.name,
+    icon: "",
+    ...goTo(s.id, s.route, o),
+    current: s.id === here,
+  }));
+}
 
 export function navFor(role: RoleId, o: NavOptions): ShellNav {
   const allowed = new Set<string>(NAV.byRole[role] ?? []);
@@ -55,6 +83,7 @@ export function navFor(role: RoleId, o: NavOptions): ShellNav {
     const first = sec.screens.find((id) => allowed.size === 0 || allowed.has(id)) ?? sec.screens[0];
     if (!first) return null;
     const route = NAV.screens[first as ScreenId]?.route ?? "/";
+    const subs = WITH_SUBS.has(key) ? subsOf(sec.screens, first, allowed, o) : [];
     // 名前を登録していない人は「あなたのAI」（D-145.17・下のタブの短い名前 tab はそのまま）
     const label = sec.label.replace("（名前）", o.memberName || "あなた");
     return {
@@ -62,10 +91,10 @@ export function navFor(role: RoleId, o: NavOptions): ShellNav {
       label,
       ...(sec.tab ? { tab: sec.tab } : {}),
       icon: sec.icon,
-      href: route,
+      ...goTo(first, route, o),
       current: o.screen ? sec.screens.includes(o.screen) : false,
-      pending: !isBuilt(route, o.built),
       ...(o.badges?.[key] ? { badge: o.badges[key] } : {}),
+      ...(subs.length > 1 ? { subs } : {}),
     };
   };
   const all = keys.map(item).filter((x): x is NavItem => x !== null);

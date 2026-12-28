@@ -48,6 +48,10 @@ export const SHELL_FRAMES: readonly (readonly [string, ShellScreen])[] = [
   ["/settings/llm", "llm-routes"],
   ["/settings/ledgers", "ledger-def"],
   ["/settings/close", "account-close"],
+  ["/tasks", "tasks"],
+  ["/company-model", "company-model"],
+  ["/account/ai", "account"],
+  // /today は /tasks へ送るだけなので入れない（K-2017）
 ];
 
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
