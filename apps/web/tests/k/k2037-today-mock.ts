@@ -168,10 +168,27 @@ export interface Handlers {
   queue?: (view: string | null, n: number) => Reply;
   mark?: (id: string, body: Row) => Reply;
   digest?: (id: string, body: Row) => Reply;
+  goals?: () => Reply;
   /** 前から在る書く口の答え（渡さなければ 200） */
   write?: (w: Wrote) => Reply | null;
   shell?: ShellOpts;
 }
+/** listGoals の答え：目標が 0 件の会社 */
+export const NO_GOALS: Row = {
+  today: TODAY,
+  role: "member",
+  layers: [],
+  groups: [],
+  units: [],
+  shows: [],
+  tickets: [],
+  loose_count: 0,
+  loose: [],
+  rows: [],
+  plan: [],
+  spend: [],
+  landing: null,
+};
 const json = (r: Reply) => ({ status: r.status, contentType: "application/json", body: JSON.stringify(r.body) });
 const WRITES: readonly [string, RegExp][] = [
   ["PATCH", /^\/api\/v1\/tickets\/[^/]+$/],
@@ -191,6 +208,8 @@ export async function todayApi(page: Page, h: Handlers): Promise<Calls> {
     calls.wrote.push(w);
     return route.fulfill(json(h.write?.(w) ?? ok({})));
   });
+  // ［目標を選ぶ］の小窓が読む目標の口（K-2053）。渡さなければ目標が 0 件の答え
+  await page.route(/\/api\/v1\/goals$/, (route) => route.fulfill(json(h.goals?.() ?? ok(NO_GOALS))));
   await page.route(/\/api\/v1\/tickets\/[^/]+\/task-mark$/, (route, req) => {
     const id = /\/tickets\/([^/]+)\/task-mark$/.exec(new URL(req.url()).pathname)![1]!;
     const body = req.postDataJSON() as Row;
