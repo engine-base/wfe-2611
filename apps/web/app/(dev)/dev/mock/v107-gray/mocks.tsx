@@ -5,7 +5,7 @@
 
 export interface MockEntry {
   id: string;
-  screen: "tickets" | "bridge-setup" | "members";
+  screen: "tickets" | "bridge-setup" | "members" | "audit";
   label: string;
   /** この状態を本物にする葉 */
   ticket: string;
@@ -28,4 +28,5 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-pc-settings", screen: "bridge-setup", label: "PC と使った量：2 台のうち 1 台に札「いつも使う」（「…」から選ぶ・外す）・「80% を超えたら知らせる」の切り替えと割合が選べる", ticket: "K-1959" },
   { id: "v107-overview-amounts", screen: "tickets", label: "概要の右の列：残りの量（実績の線・予定の点線・「予定より 4h 遅れ」）と分類ごと（選択肢ごとの帯と「9 / 12」）", ticket: "K-1958" },
   { id: "v107-overview-amounts-none", screen: "tickets", label: "概要の右の列：元の値が無いとき（残りの量・分類ごとに、何を入れると出るかの 1 行）", ticket: "K-1958" },
+  { id: "v107-log-ops", screen: "audit", label: "記録：札「運営がしたこと」で絞った形（「佐藤（Kaname の運営） が ワークスペースの中を見た」・理由・人の丸は付けない）", ticket: "K-1964" },
 ];

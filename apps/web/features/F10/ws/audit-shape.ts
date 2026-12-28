@@ -42,6 +42,8 @@ const KINDS: readonly LogTab[] = ["perm", "out", "device", "ai", "deleted", "ops
 export const NO_ACTOR = "Kaname";
 /** Claude からした操作の行の名前の後ろ（K-1524） */
 export const VIA_CLAUDE = "（Claude から）";
+/** 運営がした行の名前の後ろ（会社の人と見分ける・K-1964・D-128.108） */
+export const OPS_ACTOR = "Kaname の運営";
 /** 知らない操作の字（内部の名前を出さない） */
 export const OTHER_ACTION = "ほかの操作を行った";
 const INTERNAL_TEXT = /^[A-Za-z0-9_.:-]+ を行った$/;
@@ -68,12 +70,22 @@ export function textOf(e: Pick<AuditEntryAnswer, "text" | "action">): string {
 const TICKET_DELETE = "tickets.delete";
 
 export function toLogEntry(e: AuditEntryAnswer): LogEntry {
-  const who = e.actor?.name.trim() ?? "";
+  const name = e.actor?.name.trim() ?? "";
+  // 運営がした行：会社の人ではないので、人の丸を付けず「〇〇（Kaname の運営）」と出す
+  const ops = e.kind === "ops";
+  const who = ops && name === "" ? OPS_ACTOR : name;
   return {
     id: e.id,
     when: whenText(e.occurred_at),
-    who: who === "" ? NO_ACTOR : e.via === "claude" ? `${who}${VIA_CLAUDE}` : who,
-    ...(e.actor && who !== "" ? { person: { id: e.actor.id, name: who } } : {}),
+    who:
+      who === ""
+        ? NO_ACTOR
+        : ops && name !== ""
+          ? `${name}（${OPS_ACTOR}）`
+          : e.via === "claude"
+            ? `${who}${VIA_CLAUDE}`
+            : who,
+    ...(e.actor && !ops && who !== "" ? { person: { id: e.actor.id, name: who } } : {}),
     text: textOf(e),
     ...(e.reason ? { reason: e.reason } : {}),
     ...(e.device ? { device: e.device } : {}),

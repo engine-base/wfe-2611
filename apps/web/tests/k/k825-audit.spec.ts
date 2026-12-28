@@ -1,4 +1,4 @@
-// K-825「記録の画面（/audit）を口 listAuditEvents につなぐ：開いた直後・ことばで探す・札で絞る・消した（戻すは K-1943 で押せる）・見つからない・読めない・マネージャーの分だけ」の画面の試験（実 Chrome・実装より先に積む）。
+// K-825「記録の画面（/audit）を口 listAuditEvents につなぐ：開いた直後・ことばで探す・札で絞る・運営がしたこと（K-1964）・消した（戻すは K-1943 で押せる）・見つからない・読めない・マネージャーの分だけ」の画面の試験（実 Chrome・実装より先に積む）。
 //   正のモック：/dev/mock/f10 の lg-list・lg-search・lg-filter・lg-deleted・lg-empty・lg-failed・lg-manager（本番と同じ部品 features/F10/ws/log.tsx・代表 OK 2026-11-22）。
 //   ログイン・外枠・役は本物。listAuditEvents（K-823・K-850）だけを網の手前で差し替える（f10-ops-kit.ts）。書き出しは作らない（D-154.4）・自分の記録の入口は作らない（D-154.2）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
@@ -108,18 +108,50 @@ test("K825-UI-005 札で絞る：「権限が変わった」を押すと kind=pe
   await expect(page).not.toHaveURL(/kind=/);
 });
 
-test("K825-UI-006 札は 6 つ（権限が変わった・外に出した・新しい端末で入った・分身に許可した・消した（30 日は戻せる）・運営がしたこと）。「運営がしたこと」は押せない形で口を呼ばない", async ({
+test("K825-UI-006 札は 6 つ（権限が変わった・外に出した・新しい端末で入った・分身に許可した・消した（30 日は戻せる）・運営がしたこと）。「運営がしたこと」も押せて kind=ops で読み直す（K-1964）。書き出しは無い", async ({
   page,
 }) => {
   const mk = await mockOps(page);
   await openAt(page, owner.token, "/audit");
   await expect(page.getByRole("group", { name: "札で絞る", exact: true }).getByRole("button")).toHaveCount(6);
   const ops = chip(page, "運営がしたこと");
-  await expect(ops).toHaveAttribute("aria-disabled", "true");
-  await ops.click({ force: true });
-  await expect.poll(() => mk.count("audit")).toBe(1);
+  await expect(ops).not.toHaveAttribute("aria-disabled", "true");
+  await ops.click();
+  await expect.poll(() => mk.last("audit")!.query["kind"]).toBe("ops");
+  await expect(ops).toHaveAttribute("aria-pressed", "true");
+  await expectArrived(page, /kind=ops/);
   await expect(page.getByText("書き出す", { exact: false })).toHaveCount(0);
   await expect(page.getByText("ダウンロード", { exact: false })).toHaveCount(0);
+});
+
+test("K1964-UI-001 運営がした行：名前は「佐藤（Kaname の運営）」・文と理由が出る・人の丸は付かない。名前を引けない行は「Kaname の運営」", async ({
+  page,
+}) => {
+  const who = { id: ID.sato, name: "佐藤" };
+  await mockOps(page, {
+    entries: [
+      entry({
+        id: "o1",
+        kind: "ops",
+        action: "peek.open",
+        actor: who,
+        text: "ワークスペースの中を見た",
+        reason: "問い合わせの調べ",
+      }),
+      entry({ id: "o2", kind: "ops", action: "workspace.stop", actor: null, text: "ワークスペースを止めた" }),
+    ],
+  });
+  await openAt(page, owner.token, "/audit?kind=ops");
+  await expect(rows(page).first()).toContainText("佐藤（Kaname の運営） が ワークスペースの中を見た");
+  await expect(rows(page).first()).toContainText("理由：問い合わせの調べ");
+  await expect(rows(page).first().locator("[data-f7-tone]")).toHaveCount(0);
+  await expect(rows(page).nth(1)).toContainText("Kaname の運営 が ワークスペースを止めた");
+});
+
+test("K1964-MK-001 下絵 v107-log-ops：札「運営がしたこと」が押された形で 4 行", async ({ page }) => {
+  await page.goto("/dev/mock/v107-gray/v107-log-ops");
+  await expect(page.locator(".k-f10w-entry")).toHaveCount(4);
+  await expect(chip(page, "運営がしたこと")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("K825-UI-007 「消した」の行：札 deleted で読む・各行に「戻す」があり押せる（K-1943）。押すと restoreTicket をその行のチケットの id で 1 回・行に「戻しました」（role=status）・記録を読み直す。断られた（409 E-DEL-042）ら行に口の文（role=alert）", async ({

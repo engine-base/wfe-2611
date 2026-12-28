@@ -1,7 +1,9 @@
 // 記録の 1 行の文（K-823）。画面は「<人> が <文>」と出す。ここは「が」の後ろの 1 文を action ごとに作る。
 //   action の名前は書く葉の今の名前（K-800 の表・K-802〜K-848・K-827〜K-830・K-838）に合わせた。書く葉が名前を変えるときは同じ回にここも直す。
-//   対象の名前（label）が引けない（対象が消えた）ときは、その所を省いた文にする。知らない action は「<action> を行った」
+//   対象の名前（label）が引けない（対象が消えた）ときは、その所を省いた文にする。知らない action は「<action> を行った」。運営がしたこと（K-1964）は ops-lines.ts
 //   payload に名前・メールは無い（K-800 の決め）。名前は DB の関数 app.audit_list が対象の表から引いた label
+
+import { OPS_LINES } from "./ops-lines.js";
 
 export interface LineRow {
   action: string;
@@ -67,6 +69,6 @@ const LINES: Record<string, (r: LineRow) => string> = {
 
 /** 1 行の文 */
 export function lineOf(r: LineRow): string {
-  const make = LINES[r.action];
+  const make = LINES[r.action] ?? OPS_LINES[r.action];
   return make ? make(r) : `${r.action} を行った`;
 }

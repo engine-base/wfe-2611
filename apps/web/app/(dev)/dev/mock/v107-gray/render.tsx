@@ -16,6 +16,7 @@ import {
 } from "@/features/F7/calendar/views";
 import { AI_LINK_VIEWS } from "./render-ai-link";
 import { DueSoon } from "./render-due-soon";
+import { LogOps } from "./render-log-ops";
 import { OverviewAmounts, OverviewAmountsNone } from "./render-overview-amounts";
 import { PcSettings } from "./render-pc-settings";
 import { RunLogFilter } from "./render-run-log";
@@ -126,6 +127,7 @@ const VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-run-log-filter": RunLogFilter,
   "v107-due-soon": DueSoon,
   "v107-pc-settings": PcSettings,
+  "v107-log-ops": LogOps,
   "v107-overview-amounts": OverviewAmounts,
   "v107-overview-amounts-none": OverviewAmountsNone,
   ...AI_LINK_VIEWS,
