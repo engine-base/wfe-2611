@@ -56,7 +56,7 @@ const stepUpOf = (s: LimitConfirmSlotProps): ReactNode => (
 );
 
 /** 答えを待つ間に views へ渡す空の値 */
-const WAIT_VIEW = { permits: [], usage: [], costs: [], metered: [], planLimits: [] } as const;
+const WAIT_VIEW = { permits: [], usage: [], costs: [], stopped: [], planLimits: [] } as const;
 
 export function OpsLlmScreen() {
   const q = useOpsLlm();

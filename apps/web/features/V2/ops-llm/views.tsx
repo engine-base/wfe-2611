@@ -101,11 +101,10 @@ export interface CostRow {
   company: string;
   /** 上限に対する使用（棒）。text は「62 万 / 100 万」 */
   usage: UsageMeter;
-  over: string;
-  /** 超過の従量の請求（例「従量 9,300 円・1/1 の請求書へ」）。上限内なら null */
-  metered: string | null;
+  /** 今月の上限に届いて止まっているか（偽なら上限内） */
+  stopped: boolean;
 }
-export interface MeteredNotice {
+export interface StoppedNotice {
   companyId: string;
   company: string;
   /** 会社側で先に伝えた自分のAIの名前（例「高本AI」）。居なければ null（その 1 文を出さない） */
@@ -117,8 +116,8 @@ export interface OpsLlmViewProps {
   permits: readonly PermitRow[];
   usage: readonly ProviderUsageRow[];
   costs: readonly CostRow[];
-  /** 今月、上限に届いて従量に切り替わった会社（無ければ空） */
-  metered: readonly MeteredNotice[];
+  /** 今月、上限に届いて止まっている会社（無ければ空） */
+  stopped: readonly StoppedNotice[];
   /** プランごとの上限（運営の プラン の画面 から来る） */
   planLimits: readonly PlanLimit[];
   /** 開いている「上限を変える」の小窓（無ければ null） */
@@ -165,10 +164,10 @@ function PermitBadge({ row }: { row: PermitRow }) {
   return <Badge>不要</Badge>;
 }
 
-/** 上限に対する使用量の棒。上限を超えたら赤・プランの知らせる % から黄（% が無ければ黄にしない）。個別に変えた上限には札「個別」 */
+/** 上限に対する使用量の棒。上限に届いたら赤・プランの知らせる % から黄（% が無ければ黄にしない）。個別に変えた上限には札「個別」 */
 function UsageBar({ usage }: { usage: UsageMeter }) {
   const warn = typeof usage.warnPercent === "number" && usage.used >= (usage.limit * usage.warnPercent) / 100;
-  const tone = usage.used > usage.limit ? "danger" : warn ? "warning" : undefined;
+  const tone = usage.used >= usage.limit ? "danger" : warn ? "warning" : undefined;
   const text = usage.custom ? (
     <Inline>
       {usage.text}
@@ -256,11 +255,11 @@ function costColumns(canEdit: boolean, onLimitOpen: ((companyId: string) => void
       cell: (r) => <OpsLink href={`/ops/tenants/${r.id}`}>{r.company}</OpsLink>,
     },
     { key: "usage", header: "使用 / 上限", cell: (r) => <UsageBar usage={r.usage} /> },
-    { key: "over", header: "超過", num: true, cell: (r) => r.over },
     {
-      key: "bill",
-      header: "請求",
-      cell: (r) => (r.metered ? <Badge tone="warning">{r.metered}</Badge> : <Badge tone="success">上限内</Badge>),
+      key: "state",
+      header: "状態",
+      nowrap: true,
+      cell: (r) => (r.stopped ? <Badge tone="danger">上限に届いて停止中</Badge> : <Badge tone="success">上限内</Badge>),
     },
     {
       key: "act",
@@ -352,7 +351,7 @@ function LimitDialog({
         />
         <ReasonField value={edit.reason} onValue={busy ? undefined : onReason} readOnly={busy} />
         <Note>
-          決めると、本人か確かめた後に、この画面の上限・超過・請求の字が替わり、誰が・いつ・いくつからいくつに変えたかと理由が{" "}
+          決めると、本人か確かめた後に、この画面の上限と状態が替わり、誰が・いつ・いくつからいくつに変えたかと理由が{" "}
           <OpsLink href={auditHref}>運営の記録</OpsLink> に残ります。
         </Note>
         <Section title="この会社の上限の変更の履歴">
@@ -374,8 +373,8 @@ const PERMIT_FILTERS: readonly OpsFilter<PermitRow>[] = [
 ];
 
 const COST_FILTERS: readonly OpsFilter<CostRow>[] = [
-  { key: "metered", label: "従量", test: (r) => r.metered !== null },
-  { key: "within", label: "上限内", test: (r) => r.metered === null },
+  { key: "stopped", label: "上限に届いた", test: (r) => r.stopped },
+  { key: "within", label: "上限内", test: (r) => !r.stopped },
 ];
 
 export function OpsLlmView(p: OpsLlmViewProps) {
@@ -404,9 +403,9 @@ export function OpsLlmView(p: OpsLlmViewProps) {
           上限は変わりましたが、この端末の下見の置き場に書けませんでした。変更の履歴は、この頁の「上限を変える」の小窓で見られます。
         </Callout>
       ) : null}
-      {p.metered.map((m) => (
-        <Callout key={m.companyId} tone="warn" title="従量に切り替わった会社があります">
-          {m.company}が今月の上限に届きました。従量で続ける設定です。
+      {p.stopped.map((m) => (
+        <Callout key={m.companyId} tone="warn" title="上限に届いて止まっている会社があります">
+          {m.company}が今月の上限に届きました。運営のキーの AI は止まっています。
           {m.toldBy === null ? "" : `会社側では${m.toldBy}が先に伝えています。`}{" "}
           <OpsLink href={`/ops/tenants/${m.companyId}`}>会社の詳細を開く</OpsLink>
         </Callout>
@@ -457,16 +456,21 @@ export function OpsLlmView(p: OpsLlmViewProps) {
           <Note>運営のキーを許可した会社がまだありません。</Note>
         ) : (
           <OpsList
-            caption="会社ごとの上限と超過"
+            caption="会社ごとの使用量と上限"
             name="costs"
             columns={costColumns(canEdit, p.onLimitOpen)}
             rows={p.costs}
             rowKey={(r) => r.id}
             filters={COST_FILTERS}
-            filtersLabel="請求"
+            filtersLabel="状態"
             find="会社で探す"
             text={(r) => r.company}
-            foot={<Note>プランの上限に含む分と、超過の従量です。超過は次の請求書に同じ 1 枚で載ります。</Note>}
+            foot={
+              <Note>
+                上限に届いた会社は、運営のキーの AI
+                が止まります。追加の請求はありません。「上限を変える」で上げるか、月が替わると、また動きます。
+              </Note>
+            }
           />
         )}
         <Note>

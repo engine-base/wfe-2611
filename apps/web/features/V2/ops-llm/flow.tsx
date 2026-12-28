@@ -1,6 +1,6 @@
 "use client";
 // 運営：AI の動かし方と使用量 の下絵の入れ物（K-2012）。会社ごとに個別に変えた上限と、開いている小窓の中身を持ち、OpsLlmView に値と口を渡すだけ。
-//   行の「上限を変える」→ 小窓 → 数字と理由を入れて「決める」で、表の上限・超過・請求がその場で替わり、その会社に札「個別」が付く。
+//   行の「上限を変える」→ 小窓 → 数字と理由を入れて「決める」で、表の上限と状態がその場で替わり、その会社に札「個別」が付く。
 //   「プランの値に戻す」で個別の値が外れる。やめる・×・Esc は何も変えずに閉じる。保存はしない（口は呼ばない）。
 //   理由（決める人 2026-12-27）：理由の欄は必須。空の間は「決める」「プランの値に戻す」を押せず（views）、ここでも進めない。書いた理由は記録の 1 行に入る。
 //   「決める」「プランの値に戻す」の後、反映の前に本人確認の小窓を出す（confirm）。確かめられたら反映・やめたら元の小窓に戻る（何も変わらない）・
@@ -19,10 +19,10 @@ import {
   historyItems,
   costRows,
   limitOf,
-  meteredNotices,
   parseLimit,
   permitRows,
   planLimitOf,
+  stoppedNotices,
   withLimit,
   type LimitOverrides,
   type LlmCompany,
@@ -37,8 +37,6 @@ export interface OpsLlmHostProps {
   usage: readonly ProviderUsageRow[];
   /** プランごとの上限（運営の プラン の画面 から来る） */
   planLimits: readonly PlanLimit[];
-  /** 超過 1 万あたりの従量の値段（円） */
-  yenPerMan: number;
   /** 最初から個別に変えてある上限（会社の id → 万） */
   overrides?: LimitOverrides;
   /** 最初から「上限を変える」の小窓を開いておく会社の id */
@@ -168,8 +166,8 @@ export function OpsLlmHost(p: OpsLlmHostProps) {
     <OpsLlmView
       permits={permitRows(p.companies, p.planLimits, overrides)}
       usage={p.usage}
-      costs={costRows(p.companies, p.planLimits, overrides, p.yenPerMan)}
-      metered={meteredNotices(p.companies, p.planLimits, overrides)}
+      costs={costRows(p.companies, p.planLimits, overrides)}
+      stopped={stoppedNotices(p.companies, p.planLimits, overrides)}
       planLimits={p.planLimits}
       limitEdit={limitEdit}
       logUnsaved={logUnsaved}

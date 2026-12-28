@@ -1,4 +1,4 @@
-// 運営：AI の動かし方と使用量の仮の値（K-2012）。つじつま：許可 2 社の使用量の和＝提供者 3 社のトークン相当の和（いつも 62+88=150 万・従量 62+131=193 万）。従量は 1 万あたり 300 円
+// 運営：AI の動かし方と使用量の仮の値（K-2012）。つじつま：許可 2 社の使用量の和＝提供者 3 社のトークン相当の和（いつも 62+88=150 万・上限に届いた時 62+100=162 万）
 //   会社の行は上限を持たない（プランの鍵と今月使った量だけ）。上限はプランの見本の並び（features/V2/plans-sample.ts の PLAN_DEFS の欄 llmLimit）から引き、
 //   この画面で個別に変えた会社だけ、入れ物（flow.tsx）が持つ個別の値が勝つ
 import { PLAN_DEFS } from "@/features/V2/plans-sample";
@@ -11,9 +11,6 @@ import type { PlanLimit, ProviderUsageRow } from "./views";
 export const PLAN_LIMITS: readonly PlanLimit[] = PLAN_DEFS.flatMap((d) =>
   d.llmLimit === undefined ? [] : [{ key: d.key, name: d.name, limit: d.llmLimit }],
 );
-
-/** 超過 1 万あたりの従量の値段（円） */
-export const METERED_YEN_PER_MAN = 300;
 
 /** 下絵の 1 つの状態の元の値（会社の行と、提供者ごとの使用量） */
 export interface OpsLlmBase {
@@ -75,13 +72,13 @@ export const OPS_LLM: OpsLlmBase = {
   ],
 };
 
-/** スミレ食品が上限に届き、従量で続けている */
-export const OPS_LLM_METERED: OpsLlmBase = {
-  companies: [ENGINE_BASE, { ...SUMIRE, used: 131 }, MINATO, YAMADA],
+/** スミレ食品が上限に届き、止まっている */
+export const OPS_LLM_STOPPED: OpsLlmBase = {
+  companies: [ENGINE_BASE, { ...SUMIRE, used: 100 }, MINATO, YAMADA],
   usage: [
-    { provider: "Anthropic", companies: 2, tokens: "148", cost: "44,400 円" },
-    { provider: "OpenAI", companies: 1, tokens: "33", cost: "8,300 円" },
-    { provider: "Google", companies: 1, tokens: "12", cost: "2,400 円" },
+    { provider: "Anthropic", companies: 2, tokens: "124", cost: "37,200 円" },
+    { provider: "OpenAI", companies: 1, tokens: "28", cost: "7,000 円" },
+    { provider: "Google", companies: 1, tokens: "10", cost: "2,000 円" },
   ],
 };
 
