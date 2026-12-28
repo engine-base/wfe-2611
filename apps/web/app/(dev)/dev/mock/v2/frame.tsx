@@ -3,7 +3,7 @@
 //   見本の値：顧客 ENGINE BASE・人は 高本 聖斗（R2）。葉（K-2001〜K-2012）は書き換えない（足したい物は K-2000 に足す）
 //   左のメニュー：土台は本番の物そのまま（Shell に役 R2 を渡して lib/nav.ts ← flow.json の並びを出す：
 //   「チケットを作る」・チケット・承認待ち・（名前）のAI・ナレッジ・届いた依頼・グループ・ワークスペースの管理）。
-//   タスク・台帳・会社モデルは本番の項目（K-2017）で、行き先だけ下絵の道へ差し替える（NAV_HREFS）。まだ本番に無い 目標 は本番の項目のすぐ下
+//   台帳・会社モデルは本番の項目（K-2017）で、行き先だけ下絵の道へ差し替える（NAV_HREFS）。まだ本番に無い 目標 は本番の項目のすぐ下
 //   （Shell の口 afterMain）。下見用の見出しは置かない。
 //   見るための入口「下絵の一覧」だけ一番下（belowGroups）。Shell には口 afterMain を 1 つ足した（渡さなければ何も変わらない）
 import { useEffect, type ReactNode } from "react";
@@ -32,7 +32,7 @@ const ME_HREFS: Partial<Record<MeSubKey, string>> = {
 /** 左のメニューに自分の行が無い画面：本番で置く場所の行を「いまの場所」にする（題・パンくず・左のメニューを食い違わせない・決める人 2026-12-27）。
  *  本番の項目（Shell）：チケットのくり返し＝チケット／スキル・会話のスレッド＝（名前）のAI／ナレッジの作成でアップロード＝ナレッジ */
 const SHELL_HERE: Record<string, string> = {
-  today: "tasks",
+  today: "tickets",
   "ticket-repeat": "tickets",
   skills: "clone-chat",
   "clone-thread": "clone-chat",
@@ -40,7 +40,6 @@ const SHELL_HERE: Record<string, string> = {
 };
 /** 本番の左のメニューの行のうち、下絵が在る物の行き先（本体の道はログインが要るので、下見の中に留まる） */
 const NAV_HREFS: Record<string, string> = {
-  tasks: mockHref("tasks"),
   records: mockHref("records"),
   "ledger-def": mockHref("ledger-def"),
   "company-model": mockHref("company-model"),

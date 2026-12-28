@@ -142,7 +142,7 @@ export function AppSetupView(p: AppSetupViewProps) {
     <AppSetupFrame>
       {offline ? (
         <Callout tone="warn" title="つながっていません">
-          インターネットにつながっていません。最後に見た「今日」「タスク」「承認待ち」は読めます。書くのはつながってからです。
+          インターネットにつながっていません。最後に見たチケットと承認待ちは読めます。書くのはつながってからです。
         </Callout>
       ) : null}
       {permissions && p.permission ? (

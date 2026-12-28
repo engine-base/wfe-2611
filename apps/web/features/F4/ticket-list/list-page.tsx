@@ -26,6 +26,7 @@
 // K-1672：グループの一覧・概要・カレンダー・ガントは、?scope= が正しい uuid なら外枠の答え（見えるグループか）を待たずに口を始める。
 //   見えないグループ・無いグループ・外枠の口の失敗の見え方は外枠の答えだけで決める（待つ間は、口の答えも失敗も出さずに読み込み中のまま）。
 //   概要・カレンダー・ガントは待つ間も同じ位置に同じ部品を置き、待つ間の形を waiting で渡す。はじめにやることの口はグループの一覧では読まない（箱を出さない）
+// K-2037：「今日やること」（?view=today）は自分の今日の分。本文は today-body.tsx（自分の口を読む・一覧の口は読まない）・見た目は features/V2/today。グループでは絞らない
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isUuid } from "@kaname/contracts";
@@ -35,8 +36,9 @@ import { GroupMark } from "@/components/k/color-tag";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import * as F7 from "@/features/F7/list-slots";
 import { FILTER_KEYS } from "@/features/F7/saved/filter-params";
+import { TodayBody } from "./today-body";
 import { getToken } from "@/lib/api/client";
-import { CALENDAR_KEY, GANTT_KEY } from "@/lib/api/master-keys";
+import { CALENDAR_KEY, GANTT_KEY, TODAY_KEY } from "@/lib/api/master-keys";
 import { me } from "@/lib/auth/ext";
 import { SCOPES_KEY, readScopes, type ScopeRow } from "../create-ticket/ticket-shell";
 import { ShellFrame } from "../create-ticket/shell-host";
@@ -83,6 +85,7 @@ const VIEW_LABEL: Record<ListView, string> = {
   overview: "概要",
   calendar: "カレンダー",
   gantt: "ガント",
+  today: "今日やること",
 };
 
 /** 窓から消した後・元に戻した後に読み直す、今の見え方の読み（概要は持たない）。
@@ -97,6 +100,7 @@ function useViewReload(view: ListView, data: TicketList): PeekReload | undefined
   return useMemo(() => {
     if (view === "calendar") return () => void qc.invalidateQueries({ queryKey: CALENDAR_KEY });
     if (view === "gantt") return () => void qc.invalidateQueries({ queryKey: GANTT_KEY });
+    if (view === "today") return () => void qc.invalidateQueries({ queryKey: TODAY_KEY });
     if (view === "overview") return undefined;
     return () => now.current.refresh();
   }, [qc, view]);
@@ -406,9 +410,13 @@ export function TicketListPage({ view, scope = null, onCreate }: TicketListPageP
       }
     : {};
   const [extra, setExtra] = useUrlExtra(LIST_KEYS);
-  // 概要・カレンダー・ガントのときは一覧の口を読まない（その区画が自分の口を読む）
+  // 概要・カレンダー・ガント・今日やることのときは一覧の口を読まない（その区画が自分の口を読む）
   //   見えないグループ・外枠の口の失敗と分かったら読まない（走っている読みは止める）
-  const enabled = ready && !isViewTab(listView) && (group.state === "none" || group.state === "ok" || waiting);
+  const enabled =
+    ready &&
+    !isViewTab(listView) &&
+    listView !== "today" &&
+    (group.state === "none" || group.state === "ok" || waiting);
   // 追加項目の絞り込み（cf）はマスタと照らしてから送る（一覧だけ。自分に関わるものは帯が無く、届いた cf のまま送る）
   const cf = useCfReady(extra, enabled && listView === "all");
   // 表示設定の「まとめる」（親子が既定・このブラウザに覚える）。木にするのは一覧・グループの一覧だけ（use-ticket-list が view=all で見る）
@@ -443,6 +451,8 @@ export function TicketListPage({ view, scope = null, onCreate }: TicketListPageP
           <div className="k-list-body k-fixed-scroll">
             <ErrorState code={group.code} acts={[group.retry]} />
           </div>
+        ) : listView === "today" ? (
+          <TodayBody onOpen={peek.open} openNumber={peek.number} onCreate={onCreate} />
         ) : listView === "overview" ? (
           // 概要は待つ間も同じ部品を置く（口を始める・答えの後に部品を作り直さない）。待つ間の見え方は既定の棒だけ
           <F7.OverviewSlot scopeId={readScopeId} waiting={waiting} />

@@ -1,6 +1,6 @@
-// 前の「今日」の道 /today（K-2017）。「今日」はタスクにまとめたので、/tasks へ送る（着いた先で知らせを 1 つ出す）
+// 前の「今日」の道 /today（K-2037）。チケットの画面の「今日やること」へ送る（古いしおり・知らせのリンクのため）
 import { redirect } from "next/navigation";
 
-export default function TodayPage() {
-  redirect("/tasks?from=today");
+export default function TodayPage(): never {
+  redirect("/tickets?view=today");
 }

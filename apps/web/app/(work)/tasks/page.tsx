@@ -1,13 +1,9 @@
-// タスク /tasks（K-2017・行為 A14・A50・A55・A56・A92）。中身は ./tasks-page.tsx。
-//   日・開いている 1 件・見え方は道（?date・?open・?view）から読む（useSearchParams）ので、読み終えるまでを Suspense で受ける
-import { Loading } from "@/components/k";
-import { GatedSuspense } from "@/components/k/hydration-gate";
-import { TasksPage } from "./tasks-page";
+// 前の「タスク」の道 /tasks（K-2037）。チケットの画面の「今日やること」へ送る（古いしおり・知らせのリンクのため）。
+//   行き先の決まりは features/V2/today/old-link.ts（日・見え方・足す・1 件を開くを、今の道の字に直す）
+import type { Route } from "next";
+import { redirect } from "next/navigation";
+import { oldLink, type OldQuery } from "@/features/V2/today/old-link";
 
-export default function Tasks() {
-  return (
-    <GatedSuspense fallback={<Loading />}>
-      <TasksPage />
-    </GatedSuspense>
-  );
+export default async function TasksPage({ searchParams }: { searchParams: Promise<OldQuery> }): Promise<never> {
+  redirect(oldLink(await searchParams) as Route);
 }

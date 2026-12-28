@@ -15,15 +15,15 @@ export const REQUEST_MEMBER_NAMES_KEY = ["k930", "members"] as const;
 export const DECISION_MEMBER_NAMES_KEY = ["f6", "decision-members"] as const;
 /** AI との会話の入力欄の @ の候補 */
 export const MENTION_MEMBER_NAMES_KEY = ["mention", "members"] as const;
-/** タスクの小窓（引き継ぎ・足す）の相手（K-2017） */
-export const TASK_MEMBER_NAMES_KEY = ["k2017", "people"] as const;
+/** 「引き継いでもらう」小窓の相手（K-2017・「今日やること」が使う・K-2037） */
+export const HANDOVER_MEMBER_NAMES_KEY = ["handover", "people"] as const;
 
 export const MEMBER_NAME_KEYS: readonly QueryKey[] = [
   LIST_MEMBER_NAMES_KEY,
   REQUEST_MEMBER_NAMES_KEY,
   DECISION_MEMBER_NAMES_KEY,
   MENTION_MEMBER_NAMES_KEY,
-  TASK_MEMBER_NAMES_KEY,
+  HANDOVER_MEMBER_NAMES_KEY,
 ];
 
 /** 名前の並びを新しいと見なす長さ（1 分）。useQuery の staleTime に渡す */

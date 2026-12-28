@@ -91,7 +91,7 @@ export function RecordsFlow({
           if (next) setCur(next === init ? { ...init, switchOpen: false } : next);
         }}
         onDeal={() => done(`${stuckAdvice?.ai ?? "自分のAI"}の案のとおりに配りました`)}
-        onSelf={() => done("あなたのタスクに入れました")}
+        onSelf={() => done("あなたのチケットにしました")}
       />
       {imp ? (
         <ListImportDialog

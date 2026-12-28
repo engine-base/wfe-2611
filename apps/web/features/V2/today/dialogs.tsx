@@ -1,7 +1,6 @@
 "use client";
-// タスク /tasks（K-2017）の小さい小窓 4 つ：使える時間を変える・目標を選ぶ・覚えたことを直す・上げ先を変える。
-//   見た目だけ（口を呼ばない）。入れた値は押した時に受け口へ渡し、値の確かめと口の呼び出しは頁の入れ物（app/(work)/tasks）が持つ。
-//   足す・引き継いでもらうの小窓は views.tsx（下絵に在る形）
+// 「今日やること」（K-2037）の小さい小窓 4 つ：使える時間を変える・目標を選ぶ・覚えたことを直す・上げ先を変える。
+//   見た目だけ（口を呼ばない）。入れた値は押した時に受け口へ渡し、値の確かめと口の呼び出しは入れ物（today-body.tsx・use-today-acts.ts）が持つ
 import { useState, type ReactNode } from "react";
 import { Button, Dialog, Radio, RadioGroup, TextField } from "@/components/k";
 import { Note, Stack } from "@/features/V2/parts";
@@ -14,7 +13,7 @@ interface Base {
   /** 欄の下に出す訳 */
   error?: string;
 }
-export interface TaskChoice {
+export interface GoalChoice {
   value: string;
   label: string;
   hint?: string;
@@ -47,7 +46,7 @@ function ChoiceDialog(
     subtitle?: string;
     legend: string;
     go: string;
-    choices: readonly TaskChoice[];
+    choices: readonly GoalChoice[];
     value: string;
     onGo: (value: string) => void;
   },
@@ -74,7 +73,7 @@ export function CapacityDialog(p: Base & { value: string; onGo: (value: string) 
     <Small
       {...p}
       title="使える時間を変える"
-      subtitle="今日、タスクに使える時間です"
+      subtitle="今日、チケットに使える時間です"
       go="変える"
       onGo={() => p.onGo(value)}
     >
@@ -90,16 +89,51 @@ export function CapacityDialog(p: Base & { value: string; onGo: (value: string) 
   );
 }
 
-/** 行き先のないタスクの「目標を選ぶ」 */
+/** 行の「引き継いでもらう」：相手とひとこと。相手が受けるまで、担当は替わらない */
+export function HandoverDialog(
+  p: Base & {
+    target: string;
+    /** undefined＝相手を読んでいる・null＝読めなかった */
+    people: readonly GoalChoice[] | null | undefined;
+    onGo: (v: { to: string; word: string }) => void;
+  },
+) {
+  const [to, setTo] = useState("");
+  const [word, setWord] = useState("");
+  return (
+    <Small {...p} title="引き継いでもらう" subtitle={p.target} go="引き継いでもらう" onGo={() => p.onGo({ to, word })}>
+      {p.people && p.people.length > 0 ? (
+        <RadioGroup legend="だれに" name="to" value={to} onValueChange={setTo}>
+          {p.people.map((c) => (
+            <Radio key={c.value} value={c.value}>
+              {c.label}
+            </Radio>
+          ))}
+        </RadioGroup>
+      ) : (
+        <Note>{peopleNote(p.people)}</Note>
+      )}
+      <TextField label="ひとこと" name="word" required value={word} onChange={(e) => setWord(e.target.value)} />
+      {p.error ? <Note>{p.error}</Note> : null}
+      <Note>相手に頼みが届きます。相手が受けるまで、このチケットの担当はあなたのままです。</Note>
+    </Small>
+  );
+}
+function peopleNote(people: readonly GoalChoice[] | null | undefined): string {
+  if (people === undefined) return "相手を読んでいます。";
+  return people === null ? "相手を読み込めませんでした。小窓を開き直してください。" : "引き継げる相手がいません。";
+}
+
+/** 目標が決まっていないチケットの「目標を選ぶ」 */
 export function GoalDialog(
-  p: Base & { target: string; choices: readonly TaskChoice[]; onGo: (value: string) => void },
+  p: Base & { target: string; choices: readonly GoalChoice[]; onGo: (value: string) => void },
 ) {
   return <ChoiceDialog {...p} title="目標を選ぶ" subtitle={p.target} legend="どの目標に" go="決める" value="" />;
 }
 
 /** 会話のまとめの、上げる候補の「上げ先を変える」 */
 export function RaiseDialog(
-  p: Base & { target: string; choices: readonly TaskChoice[]; value: string; onGo: (value: string) => void },
+  p: Base & { target: string; choices: readonly GoalChoice[]; value: string; onGo: (value: string) => void },
 ) {
   return <ChoiceDialog {...p} title="上げ先を変える" subtitle={p.target} legend="どのグループに" go="変える" />;
 }

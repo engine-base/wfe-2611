@@ -139,9 +139,9 @@ const withNew = (open: boolean) => {
   window.history.replaceState(null, "", `${u.pathname}${u.search}`);
 };
 
-/** ?view= の読み：all、または区画が本物の見え方（F7 の viewReady が true）ならその名前、それ以外は mine（K-600） */
+/** ?view= の読み：all・today（今日やること・K-2037）、または区画が本物の見え方（F7 の viewReady が true）ならその名前、それ以外は mine（K-600） */
 const viewOf = (raw: string | null): ListView => {
-  if (raw === "all") return "all";
+  if (raw === "all" || raw === "today") return raw;
   if ((raw === "overview" || raw === "calendar" || raw === "gantt") && viewReady(raw)) return raw;
   return "mine";
 };
@@ -151,7 +151,8 @@ export function TicketsPage({ openNew }: { openNew: boolean }) {
   const [open, setOpen] = useState(openNew);
   const params = useSearchParams();
   const view = viewOf(params.get("view"));
-  const scope = params.get("scope");
+  // 今日やることは自分の分だけ（グループでは絞らない）
+  const scope = view === "today" ? null : params.get("scope");
   const openNumber = params.get("open") || null;
   // 道の印（K-453 の空の一覧のおすすめ・詳細の「子を足す」）：題名と、uuid の形の親だけを受ける
   const seedTitle = params.get("title") ?? undefined;

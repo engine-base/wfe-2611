@@ -2,7 +2,7 @@
 // 台帳の 1 件 /records/:id（K-2004・下絵）。見た目だけ（口を呼ばない）。項目の並びは台帳の形から渡される（D-039）。
 //   三画面の箱（features/V2/detail.tsx の Panes・D-072）：左に同じ台帳の一覧（探す欄つき・チケットの一覧と同じ表）・右に選んだ 1 件。
 //     1023 以下は右の中身だけを出し、「一覧へ」で台帳へ戻る。
-//   右の中身は、チケットの 1 件の詳細（features/V2/tasks/detail.tsx の TaskDetail）と同じ部品・同じ並び・同じ区画の名前：
+//   右の中身は、チケットの 1 件の詳細と同じ部品・同じ並び・同じ区画の名前：
 //     頭（番号・どのグループのどの台帳か・止まっている札）→ 題 → 次の一手 → この件について（Facts：段階は色のタグ・人は丸つき・台帳の形で決めた項目がそのまま並ぶ。
 //     右に「追加項目を足す」「並べ替える」）→ 本文（紙の箱）→ 子チケット・つながり（本番のチケットの詳細の部品 features/F4/links/views.tsx の LinksSection）→ この件の動き（Lanes）。
 //     押す物（次の段階へ・直接編集・自分のAI に頼む）は下の端に残る。この画面だけの区画（段階の手順と進みの棒・つながっているものの行）は持たない。
@@ -104,7 +104,7 @@ export interface RecordDetailViewProps {
   fields: readonly RecordField[];
   /** 本文（経緯・先方の要望など。チケットの本文と同じ場所）。無ければ区画を出さない */
   body?: string;
-  /** この件から作った子チケット（タスク・承認待ち） */
+  /** この件から作った子チケット（人の分・承認待ち） */
   childTickets?: readonly TicketRef[];
   /** つながっているチケット */
   links?: readonly LinkRow[];
@@ -339,7 +339,7 @@ function FieldsDialog({ p, edit }: { p: RecordDetailViewProps; edit: RecordField
   );
 }
 
-/** 選んだ 1 件の中身：チケットの 1 件の詳細（tasks/detail.tsx）と同じ部品・同じ並び。押す物は下の端に残る */
+/** 選んだ 1 件の中身：チケットの 1 件の詳細と同じ部品・同じ並び。押す物は下の端に残る */
 export function RecordDetail({ p }: { p: RecordDetailViewProps }) {
   const stage = p.stages.find((s) => s.name === p.stage);
   const tags: readonly TagData[] = [
