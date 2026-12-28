@@ -115,7 +115,6 @@ row(R["KSC-01-015"], async (page) => {
   await group.click();
   await expect(inside).toHaveCount(0);
 });
-navLink("KSC-01-017", /^会社モデル$/, "/company-model");
 
 // ---- 外枠（上の帯） ----
 row(R["KSC-02-001"], async (page) => {

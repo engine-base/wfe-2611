@@ -943,7 +943,7 @@
      "name": "左のメニューの項目",
      "role": "nav-items",
      "canvas": ".kn-nav > a.kn-item:not(:has(> span:not(.kn-lbl)))",
-     "app": ".k-nav > .k-nav-item:not(:has(.k-group-mark)):not([title=\"タスク\"]):not([title=\"台帳\"]):not([title=\"会社モデル\"])",
+     "app": ".k-nav > .k-nav-item:not(:has(.k-group-mark)):not([title=\"タスク\"]):not([title=\"台帳\"])",
      "props": [
       "texts",
       "height",

@@ -18,6 +18,7 @@ const WS_ROWS = [
   ["記録", "/audit"],
   ["つないだ AI", "/workspace/ai"],
   ["設定", "/settings/company"],
+  ["会社モデル", "/company-model"],
   ["AI の動かし方", "/settings/llm"],
   ["退会する", "/settings/close"],
   ["メンバー", "/members"],
@@ -95,7 +96,7 @@ async function walk(page: Page, sub: string, rows: readonly (readonly [string, s
   }
 }
 
-test("K2036-UI-001 ワークスペースの管理：メンバーから 7 つの行を順に押して移る間、左のメニューは同じ要素のまま・中のメニューは一度も消えず・行の並びも変わらない", async ({
+test("K2036-UI-001 ワークスペースの管理：メンバーから 8 つの行を順に押して移る間、左のメニューは同じ要素のまま・中のメニューは一度も消えず・行の並びも変わらない", async ({
   page,
 }) => {
   await slow(page);
@@ -139,7 +140,7 @@ test("K2036-UI-004 メンバーの数の札は、メンバーを開いた後は�
   await openAt(page, owner.token, "/members");
   const count = page.locator(`${WS} .k-inv-sub-count`);
   await expect(count).toHaveText("1");
-  for (const [name, path] of [WS_ROWS[1], WS_ROWS[3], WS_ROWS[4]]) {
+  for (const [name, path] of [WS_ROWS[1], WS_ROWS[3], WS_ROWS[4], WS_ROWS[5]]) {
     await page.locator(`${WS} a[href="${path}"]`).click();
     await expectArrived(page, (u) => u.pathname === path);
     await expect(count, `［${name}］`).toHaveText("1");

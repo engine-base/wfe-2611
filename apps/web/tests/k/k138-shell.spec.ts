@@ -221,7 +221,7 @@ async function canvasSigs(browser: Browser, file: string, sel: string, width: nu
   return sigs;
 }
 
-test("K138-SH-001 役 owner（R1）・/tickets：左のメニューの項目が lib/nav.ts の R1 の主ナビと同じ並びで、キャンバス Main に在る項目の絵の線がキャンバスと同じ（v2 の タスク・台帳・会社モデル はキャンバスに無い・K-2017）", async ({
+test("K138-SH-001 役 owner（R1）・/tickets：左のメニューの項目が lib/nav.ts の R1 の主ナビと同じ並びで、キャンバス Main に在る項目の絵の線がキャンバスと同じ（v2 の タスク・台帳 はキャンバスに無い・K-2017）", async ({
   page,
   browser,
 }) => {
@@ -236,14 +236,12 @@ test("K138-SH-001 役 owner（R1）・/tickets：左のメニューの項目が 
     "届いた依頼",
     "タスク",
     "台帳",
-    "会社モデル",
     "ワークスペースの管理",
   ]);
   await expect.poll(() => navLabels(page)).toEqual(want);
   const canvas = await canvasSigs(browser, "Main", ".kn-nav > a.kn-item:not(:has(> span:not(.kn-lbl)))", 1440);
   expect(canvas).toHaveLength(6);
-  const inCanvas =
-    ".k-nav > .k-nav-item:not(:has(.k-group-mark)):not([title='タスク']):not([title='台帳']):not([title='会社モデル'])";
+  const inCanvas = ".k-nav > .k-nav-item:not(:has(.k-group-mark)):not([title='タスク']):not([title='台帳'])";
   expect(await svgSigs(page, inCanvas)).toEqual(canvas);
 });
 

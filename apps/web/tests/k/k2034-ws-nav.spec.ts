@@ -8,7 +8,7 @@ import { openAt } from "./f10-kit";
 import { BASE, SEC, mock } from "./k2024-kit";
 
 const NAV = 'aside[aria-label="ワークスペースの管理の中"]';
-const ROWS = ["メンバー", "チケットの設定", "記録", "つないだ AI", "設定", "AI の動かし方", "退会する"];
+const ROWS = ["メンバー", "チケットの設定", "記録", "つないだ AI", "設定", "会社モデル", "AI の動かし方", "退会する"];
 const sub = (page: Page) => page.locator(NAV);
 const NONE = {
   status: "none",
@@ -43,7 +43,7 @@ test.beforeAll(async () => {
   owner = await signupViaApi("株式会社ENGINE BASE");
 });
 
-test("K2034-UI-010 /settings/llm：会社の帯・7 行のメニュー・「AI の動かし方」がいまの場所。頁の題は 1 つ", async ({
+test("K2034-UI-010 /settings/llm：会社の帯・8 行のメニュー（会社モデルは K-2048 が足した）・「AI の動かし方」がいまの場所。頁の題は 1 つ", async ({
   page,
 }) => {
   await mock(page, BASE);
