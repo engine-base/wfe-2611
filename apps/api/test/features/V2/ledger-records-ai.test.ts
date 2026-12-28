@@ -170,8 +170,9 @@ describe("K-2019 PC が自分のAI の答えを返す（submitLedgerAiResult）�
     expect(Object.keys(d).sort()).toEqual(DRAFT_KEYS);
     expect(d).toMatchObject({ id: draft, state: "ready", line_count: 8, found: [...AI_DRAFT.found], ai_note: AI_DRAFT.ai_note });
     expect(d["rows"]).toEqual(AI_DRAFT.rows.map((x) => ({ title: x.title, note: x.note, lines: [...x.lines] })));
+    // 頼んだ時の字は、入口の表記ゆらぎの決まり（NFKC）で全角の括弧が半角になって置かれる
     expect(d["merged"]).toEqual([
-      { into: "北浜ロジスティクス", lines: [3, 6], titles: ["北浜ロジスティクス", "（株）北浜ロジスティクス"] },
+      { into: "北浜ロジスティクス", lines: [3, 6], titles: ["北浜ロジスティクス", "(株)北浜ロジスティクス"] },
       { into: "大地フーズ", lines: [4, 8], titles: ["大地フーズ", "大地フーズ株式会社"] },
     ]);
     expect((await jobRow(job)).state_id).toBe("done");
@@ -210,7 +211,7 @@ describe("K-2019 PC が自分のAI の答えを返す（submitLedgerAiResult）�
     await unplug(W.manager);
   });
 
-  it("K2019-API-037 結果の口の守り：仕事を取っていない別の PC・別の種類の仕事・終わった仕事にもう一度・無い id は 404（体は error と code だけ）で何も変わらない／人のセッションは 401", async () => {
+  it("K2019-API-037 結果の口の守り：仕事を取っていない別の PC・別の種類の仕事・終わった仕事にもう一度・無い id は 404（体は error と code だけ）で何も変わらない／人のセッションは 403・印なしは 401", async () => {
     const l = await freshLedger("下書きの守り");
     const { job, by } = await draftRunning(W.manager, l);
     const other = await pc(W.admin);
@@ -229,7 +230,7 @@ describe("K-2019 PC が自分のAI の答えを返す（submitLedgerAiResult）�
       expect(r.status).toBe(404);
       expect(Object.keys(await json(r)).sort()).toEqual(BARE);
     }
-    expect((await submitResult(job, { result: AI_DRAFT }, W.manager.auth)).status).toBe(401);
+    expect((await submitResult(job, { result: AI_DRAFT }, W.manager.auth)).status).toBe(403); // PC の口に人のセッション（K2017-API-042 と同じ）
     expect((await submitResult(job, { result: AI_DRAFT }, null)).status).toBe(401);
     expect((await taskOf(l, "import_draft")).state).toBe("pending");
     expect((await submitResult(job, { result: AI_DRAFT }, by.headers)).status).toBe(200);

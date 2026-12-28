@@ -58,6 +58,7 @@ import {
   unlinkTicket,
   unplug,
 } from "./ledger-records-ai.harness.js";
+import { jstDay } from "../../jst-clock.js";
 
 setupLedgerRecords();
 
@@ -415,7 +416,7 @@ describe("K-2019 回数の上限と設定の値", () => {
   it("K2019-API-064 要約：台帳の形の summary に 3 つ（金額の合計・「提案」の件の数・提案日が今月の件の数）を置くと、meta.summary に同じ順で値が入る（金額の無い件は 0・消した件は数えない）。summary が空の台帳は []", async () => {
     const l = await freshLedger("要約");
     expect(metaOf(await json(await listOf(W.admin, l)))["summary"]).toEqual([]);
-    const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+    const today = jstDay();
     await seedRecord(l, { title: "提案の件", stage: "offer", amount: 100, data: { proposed: today } });
     await seedRecord(l, { title: "受注の件", stage: "won", amount: 200, data: { proposed: "2020-01-05" } });
     await seedRecord(l, { title: "金額の無い件", stage: "lead" });

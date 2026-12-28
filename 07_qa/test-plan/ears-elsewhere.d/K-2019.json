@@ -158,7 +158,7 @@
     "test_delete_records_id_ok": "K2019-API-019",
     "test_delete_records_id_rejected_403": "K2019-API-020",
     "test_delete_records_id_rejected_422": {
-     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "file": "apps/api/test/features/contract/k144.d/K-2019.ts",
      "mark": "K144-API-20195"
     },
     "test_delete_records_id_session_unresolved_2": {
@@ -475,6 +475,7 @@
     "test_post_bridge_jobs_id_ledger_result_not_found": "K2019-API-037",
     "test_post_bridge_jobs_id_ledger_result_ok": "K2019-API-035",
     "test_post_bridge_jobs_id_ledger_result_rejected_401": "K2019-API-037",
+    "test_post_bridge_jobs_id_ledger_result_rejected_403": "K2019-API-037",
     "test_post_bridge_jobs_id_ledger_result_rejected_422": "K2019-API-036",
     "test_post_bridge_jobs_id_ledger_result_rejected_422_2": "K2019-API-036",
     "test_post_bridge_jobs_id_ledger_result_session_unresolved": "K2019-API-047",
@@ -489,8 +490,7 @@
     }
    },
    "na": {
-    "test_post_bridge_jobs_id_ledger_result_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）",
-    "test_post_bridge_jobs_id_ledger_result_rejected_403": "PC の印でない人（人のセッション）は 401 で断る（K2019-API-037）。403 は返さない"
+    "test_post_bridge_jobs_id_ledger_result_rate_limited": "1 分の上限は入口の共通の作り（K-144）。口ごとに見ない（K-2024・K-2027 と同じ扱い）。この葉は足す口と下書きを頼む口で見る（K2019-API-025・K2019-API-062）"
    }
   }
  }
