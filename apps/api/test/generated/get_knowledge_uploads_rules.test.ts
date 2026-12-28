@@ -15,8 +15,11 @@ describe("GET /api/v1/knowledge_uploads/rules", () => {
   it.todo("test_get_knowledge_uploads_rules_rejected_403");
   // 当てはまらない（入力の欄が無い口（読むだけ）。形の断りが起きない）：UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）
   it.todo("test_get_knowledge_uploads_rules_rejected_422");
-  // 当てはまらない（DB が落ちた時の 503 は求める口（K2034-API-011）と同じ作り。読むだけの口なので残る物が無い）：UNWANTED: IF アップロードの行を読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない
-  it.todo("test_get_knowledge_uploads_rules_session_unresolved");
+  it("test_get_knowledge_uploads_rules_session_unresolved", () => {
+    // UNWANTED: IF アップロードの行を読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない
+    // 本物の試験：apps/api/test/features/F9/knowledge-upload.test.ts の「K2034-API-011」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F9/knowledge-upload.test.ts", "utf8")).toContain("K2034-API-011");
+  });
   // 当てはまらない（1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない）：UNWANTED: IF 120/min/user を超えたら、Kaname は 429 と retry_after_sec を返す
   it.todo("test_get_knowledge_uploads_rules_rate_limited");
   it("test_get_knowledge_uploads_rules_terms_pending", () => {

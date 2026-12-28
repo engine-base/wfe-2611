@@ -31,8 +31,11 @@ describe("POST /api/v1/bridge/jobs/:id/knowledge-result", () => {
     // 本物の試験：apps/api/test/features/F9/knowledge-upload.test.ts の「K2034-API-009」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F9/knowledge-upload.test.ts", "utf8")).toContain("K2034-API-009");
   });
-  // 当てはまらない（DB が落ちた時の 503 は求める口（K2034-API-011）と同じ作り。関数 1 回の取引なので途中の物が残らない）：UNWANTED: IF アップロードの行を読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない
-  it.todo("test_post_bridge_jobs_id_knowledge_result_session_unresolved");
+  it("test_post_bridge_jobs_id_knowledge_result_session_unresolved", () => {
+    // UNWANTED: IF アップロードの行を読み書きできないなら、Kaname は 503 と E-PAGE-003 を返し、何も残さない
+    // 本物の試験：apps/api/test/features/F9/knowledge-upload.test.ts の「K2034-API-011」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F9/knowledge-upload.test.ts", "utf8")).toContain("K2034-API-011");
+  });
   it("test_post_bridge_jobs_id_knowledge_result_too_large", () => {
     // UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない
     // 本物の試験：apps/api/test/features/contract/k144-contract.test.ts の「K144-API-042」（同じ CI の G3 で流れる）

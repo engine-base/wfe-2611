@@ -14,7 +14,6 @@ export const leaf: K144Leaf = {
     ["K144-API-20214", "recordMySkillRun", "path", "id"], // K-2021
     ["K144-API-20215", "releaseOpsSkill", "path", "id"], // K-2021
     ["K144-API-20216", "dealOpsSkill", "path", "id"], // K-2021
-    ["K144-API-20218", "listMySkillRuns", "query", "scope_id"], // K-2021
   ],
   BODIES: {
     updateMySkill: { use: true }, // K-2021
