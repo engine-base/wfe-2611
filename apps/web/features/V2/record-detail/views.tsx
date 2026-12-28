@@ -9,6 +9,7 @@
 //   「追加項目を足す・並べ替える」は小窓（editFields を渡すと開いた形）：つまみで並べ替える・足す。足した項目は同じ台帳の全部の件に付く（台帳の形と同じ物）。
 //   「次の段階へ」は小窓（move を渡すと開いた形）：段階が動くと自分のAI が次の仕事を配る・人は外せる。
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { ArrowRight, Bot, GripVertical, Pencil, Plus, X } from "lucide-react";
 import { Badge, Button, Callout, Checkbox, ColorTag, DateField } from "@/components/k";
 import { Dialog, KSelect, PageBody, PageHeader, PersonName, Prose, Row } from "@/components/k";
@@ -17,6 +18,7 @@ import { LinksSection, type LinkRow, type TicketRef } from "@/features/F4/links/
 import { Detail, DetailSection, Facts, Lanes, Panes, Paper } from "@/features/V2/detail";
 import { type StepData, type TagData } from "@/features/V2/detail";
 import { HeadActs } from "@/features/V2/head-acts";
+import { gripProps, type GripLive } from "@/features/F9/settings/use-grip-order";
 import { Card, Item, List, Note, Stack, Steps } from "@/features/V2/parts";
 import { soon } from "@/features/V2/soon";
 import { ListBand, ListTable, listNone, useListFilter, type ListColumn } from "@/features/V2/list-table";
@@ -45,8 +47,26 @@ export interface RecordMove {
   amount: string;
   /** 自分のAI の名前（高本のAI） */
   ai: string;
-  /** 段階が動いたら配るもの（外せる） */
+  /** 段階が動いたら配るもの（外せる）。空なら箱を出さない */
   dispatch: readonly { id: string; title: string; note: string }[];
+  /** ここから下は本物の入れ物が渡す（渡さなければ下絵の形のまま） */
+  /** 日付をそのまま打てる欄にする（値は YYYY-MM-DD） */
+  plainDate?: boolean;
+  /** 金額の欄を出さない（金額の役の印の無い台帳） */
+  noAmount?: boolean;
+  /** 口の答えを待つ間（押す物は押せない形） */
+  busy?: boolean;
+  /** 小窓の中の赤い箱（口の断り） */
+  error?: string;
+  /** 金額の欄の下の文 */
+  amountError?: string;
+}
+/** 「…にする」を押した時に小窓が渡す値 */
+export interface RecordMoveValues {
+  date: string | null;
+  amount: string;
+  /** 外さなかった配るものの id */
+  dispatchIds: string[];
 }
 /** 「追加項目を足す・並べ替える」の小窓の中身（台帳の形の項目の並び） */
 export interface RecordFieldsEdit {
@@ -55,6 +75,12 @@ export interface RecordFieldsEdit {
   types: readonly string[];
   /** 台帳の形の画面（段階も変える時の行き先） */
   ledgerDefHref: string;
+  /** ここから下は本物の入れ物が渡す（渡さなければ下絵の形のまま） */
+  busy?: boolean;
+  /** 小窓の中の赤い箱（口の断り） */
+  error?: string;
+  /** つまみの動き（つかむ・動かす・落とす） */
+  grip?: GripLive;
 }
 
 export interface RecordDetailViewProps {
@@ -94,6 +120,12 @@ export interface RecordDetailViewProps {
   nextStage?: string;
   /** 段階を動かす・直接編集・追加項目を足す・自分のAI に頼む を出す */
   canEdit: boolean;
+  /** 「追加項目を足す」「並べ替える」を出す（台帳の形を変えられる人）。渡さなければ canEdit と同じ */
+  canEditFields?: boolean;
+  /** 子チケット・つながりの区画の押す物（渡さなければ描くだけ） */
+  linkActs?: { onAddChild: () => void; onAddLink: () => void; onUnlink: (id: string) => void };
+  /** 頁の下に足す小窓（つながりを足す・外す確かめ。入れ物が持つ） */
+  extra?: ReactNode;
   /** 自分のAI の名前（頼む先のリンクに出す） */
   ai?: string;
   /** 閲覧のみの人に出す説明 */
@@ -116,7 +148,7 @@ export interface RecordDetailActs {
   /** 「次の段階へ」を押した・小窓のやめる（×・Esc）・「…にする」 */
   onMoveOpen: () => void;
   onMoveClose: () => void;
-  onMoveDone: () => void;
+  onMoveDone: (values: RecordMoveValues) => void;
   /** 「追加項目を足す」「並べ替える」を押した・小窓のやめる（×・Esc）・「決める」 */
   onFieldsOpen: () => void;
   onFieldsClose: () => void;
@@ -141,6 +173,11 @@ const siblingCols = (hrefOf: (id: string) => string): readonly ListColumn<Record
 
 function MoveDialog({ p, move }: { p: RecordDetailViewProps; move: RecordMove }) {
   const [date, setDate] = useState<string | null>(move.date);
+  const [amount, setAmount] = useState(move.amount);
+  const [off, setOff] = useState<readonly string[]>([]);
+  const busy = move.busy === true;
+  const done = (): void =>
+    p.acts?.onMoveDone({ date, amount, dispatchIds: move.dispatch.map((d) => d.id).filter((id) => !off.includes(id)) });
   return (
     <Dialog
       open
@@ -153,32 +190,62 @@ function MoveDialog({ p, move }: { p: RecordDetailViewProps; move: RecordMove })
       target={p.title}
       actions={
         <>
-          <Button variant="outlined" onClick={p.acts?.onMoveClose}>
+          <Button variant="outlined" disabled={busy} onClick={p.acts?.onMoveClose}>
             やめる
           </Button>
-          <Button onClick={p.acts?.onMoveDone}>{`${move.to}にする`}</Button>
+          <Button disabled={busy} onClick={done}>{`${move.to}にする`}</Button>
         </>
       }
     >
       <Stack>
         <Steps items={p.stages.map((s) => s.name)} now={p.stages.findIndex((s) => s.name === move.to)} />
-        <DateField label={move.dateLabel} name="moved_on" value={date} today={p.today} onChange={setDate} />
-        <TextField label={move.amountLabel} name="amount" defaultValue={move.amount} inputMode="numeric" />
-        <Card
-          tone="ai"
-          title={
-            <>
-              <Bot size={16} aria-hidden="true" /> {`${move.to}にすると、${move.ai}が配るもの`}
-            </>
-          }
-        >
-          <Note>止めたいものは外せます。</Note>
-          {move.dispatch.map((d) => (
-            <Checkbox key={d.id} name={`dispatch-${d.id}`} defaultChecked description={d.note}>
-              {d.title}
-            </Checkbox>
-          ))}
-        </Card>
+        {move.error ? <Callout tone="danger">{move.error}</Callout> : null}
+        {move.plainDate ? (
+          <TextField
+            label={move.dateLabel}
+            name="moved_on"
+            type="date"
+            value={date ?? ""}
+            onChange={(e) => setDate(e.target.value || null)}
+          />
+        ) : (
+          <DateField label={move.dateLabel} name="moved_on" value={date} today={p.today} onChange={setDate} />
+        )}
+        {move.noAmount ? null : (
+          <TextField
+            label={move.amountLabel}
+            name="amount"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            inputMode="numeric"
+            {...(move.amountError ? { error: move.amountError } : {})}
+          />
+        )}
+        {move.dispatch.length > 0 ? (
+          <div role="group" aria-label={`${move.to}にすると、${move.ai}が配るもの`}>
+            <Card
+              tone="ai"
+              title={
+                <>
+                  <Bot size={16} aria-hidden="true" /> {`${move.to}にすると、${move.ai}が配るもの`}
+                </>
+              }
+            >
+              <Note>止めたいものは外せます。</Note>
+              {move.dispatch.map((d) => (
+                <Checkbox
+                  key={d.id}
+                  name={`dispatch-${d.id}`}
+                  checked={!off.includes(d.id)}
+                  onChange={(e) => setOff(e.target.checked ? off.filter((x) => x !== d.id) : [...off, d.id])}
+                  description={d.note}
+                >
+                  {d.title}
+                </Checkbox>
+              ))}
+            </Card>
+          </div>
+        ) : null}
       </Stack>
     </Dialog>
   );
@@ -206,14 +273,17 @@ function FieldsDialog({ p, edit }: { p: RecordDetailViewProps; edit: RecordField
       target={p.title}
       actions={
         <>
-          <Button variant="outlined" onClick={p.acts?.onFieldsClose}>
+          <Button variant="outlined" disabled={edit.busy === true} onClick={p.acts?.onFieldsClose}>
             やめる
           </Button>
-          <Button onClick={p.acts?.onFieldsDone}>決める</Button>
+          <Button disabled={edit.busy === true} onClick={p.acts?.onFieldsDone}>
+            決める
+          </Button>
         </>
       }
     >
       <Stack>
+        {edit.error ? <Callout tone="danger">{edit.error}</Callout> : null}
         <List label="項目の並び">
           {edit.defs.map((f) => (
             <Item
@@ -224,6 +294,7 @@ function FieldsDialog({ p, edit }: { p: RecordDetailViewProps; edit: RecordField
                   size="sm"
                   aria-label={`追加項目「${f.name}」をつかんで並べ替える`}
                   icon={<GripVertical size={16} />}
+                  {...gripProps({ id: f.id }, edit.grip)}
                 />
               }
               title={f.name}
@@ -303,7 +374,7 @@ export function RecordDetail({ p }: { p: RecordDetailViewProps }) {
       <DetailSection
         title="この件について"
         acts={
-          p.canEdit ? (
+          (p.canEditFields ?? p.canEdit) ? (
             <Row>
               <Button variant="outlined" size="sm" icon={<Plus size={16} />} onClick={p.acts?.onFieldsOpen}>
                 追加項目を足す
@@ -331,7 +402,16 @@ export function RecordDetail({ p }: { p: RecordDetailViewProps }) {
           </Paper>
         </DetailSection>
       ) : null}
-      {p.childTickets || p.links ? <LinksSection childTickets={p.childTickets ?? []} links={p.links ?? []} /> : null}
+      {p.childTickets || p.links ? (
+        <LinksSection
+          childTickets={p.childTickets ?? []}
+          links={p.links ?? []}
+          {...(p.canEdit ? {} : { readOnly: true })}
+          onAddChild={p.linkActs?.onAddChild}
+          onAddLink={p.linkActs?.onAddLink}
+          onUnlink={p.linkActs?.onUnlink}
+        />
+      ) : null}
       {p.log && p.log.length > 0 ? (
         <DetailSection
           title="この件の動き"
@@ -399,6 +479,7 @@ export function RecordDetailView(p: RecordDetailViewProps) {
       />
       {p.move ? <MoveDialog p={p} move={p.move} /> : null}
       {p.editFields ? <FieldsDialog p={p} edit={p.editFields} /> : null}
+      {p.extra}
     </PageBody>
   );
 }

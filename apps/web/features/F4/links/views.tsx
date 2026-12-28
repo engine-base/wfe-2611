@@ -21,6 +21,8 @@ export interface TicketRef {
   href?: string;
   /** false＝見えない相手（番号と「見えないチケット」だけを出し、題名と段の札は出さない・番号はリンクにしない） */
   visible?: false;
+  /** 題名も行き先にする（台帳の 1 件の区画・K-2019）。無ければ番号だけがリンク */
+  titleInLink?: boolean;
 }
 /** つながりの種類：derived＝自分から見て「派生元」（自分はそこから生まれた）／source＝「派生先」（相手が自分から生まれた）／related＝「関連」 */
 export type LinkKind = "derived" | "source" | "related";
@@ -75,7 +77,13 @@ function RefBody({ t }: { t: TicketRef }) {
   return (
     <>
       <TicketNo t={t} />
-      <span className="k-f4-links-title">{t.title}</span>
+      {t.titleInLink && t.href ? (
+        <a className="k-f4-links-title k-f4-links-link" href={t.href}>
+          {t.title}
+        </a>
+      ) : (
+        <span className="k-f4-links-title">{t.title}</span>
+      )}
       <StageBadge t={t} />
     </>
   );
@@ -95,6 +103,8 @@ export interface LinksSectionProps {
   onAddChild?: (() => void) | undefined;
   onAddLink?: (() => void) | undefined;
   onUnlink?: ((id: string) => void) | undefined;
+  /** 読むだけの形（足す・外すを出さない・K-2019 の直せない人）。渡さなければ今までどおり */
+  readOnly?: boolean;
 }
 
 const KIND_ORDER: readonly LinkKind[] = ["derived", "source", "related"];
@@ -110,6 +120,7 @@ export function LinksSection({
   onAddChild,
   onAddLink,
   onUnlink,
+  readOnly = false,
 }: LinksSectionProps) {
   if (collapsed) {
     return (
@@ -128,7 +139,7 @@ export function LinksSection({
     <section className="k-detail-links" aria-label="子チケット・つながり">
       <div className="k-detail-links-head">
         <h2>子チケット・つながり</h2>
-        {notice ? null : (
+        {notice || readOnly ? null : (
           <>
             <Button variant="outlined" size="sm" onClick={onAddChild}>
               子を足す
@@ -170,7 +181,7 @@ export function LinksSection({
                       <li key={l.id} className="k-f4-links-row">
                         <Badge tone="neutral">{LINK_KIND_LABEL[l.kind]}</Badge>
                         <RefBody t={l} />
-                        {l.canRemove === false ? null : (
+                        {l.canRemove === false || readOnly ? null : (
                           <Button
                             variant="ghost"
                             size="sm"
@@ -228,6 +239,11 @@ export interface LinkAddDialogProps {
   targetLabel?: string;
   /** 主ボタンの字（既定は「つなぐ」） */
   confirmLabel?: string;
+  /** つながりの種類の選び肢を替える（台帳の 1 件は「子チケット」「関連」・K-2019）。渡さなければ今までどおり（関連・派生元） */
+  kinds?: readonly { value: string; label: string; help: string }[];
+  /** kinds を渡した時の、選んでいる値と替えた時 */
+  kindValue?: string;
+  onKindValue?: (value: string) => void;
 }
 
 function Candidates({ p }: { p: LinkAddDialogProps }) {
@@ -274,19 +290,33 @@ function LinkPanel({ p }: { p: LinkAddDialogProps }) {
       <fieldset className="k-dialog-group">
         <legend>つながりの種類</legend>
         <div className="k-f4-links-types">
-          {(["related", "derived"] as const).map((k) => (
-            <Radio
-              key={k}
-              size="sm"
-              data-choice="f4-links-pick"
-              name="link-kind"
-              checked={p.kind === k}
-              onChange={() => p.onKind?.(k)}
-            >
-              {LINK_KIND_LABEL[k]}
-              <small>{LINK_KIND_HELP[k]}</small>
-            </Radio>
-          ))}
+          {p.kinds
+            ? p.kinds.map((k) => (
+                <Radio
+                  key={k.value}
+                  size="sm"
+                  data-choice="f4-links-pick"
+                  name="link-kind"
+                  checked={p.kindValue === k.value}
+                  onChange={() => p.onKindValue?.(k.value)}
+                >
+                  {k.label}
+                  <small>{k.help}</small>
+                </Radio>
+              ))
+            : (["related", "derived"] as const).map((k) => (
+                <Radio
+                  key={k}
+                  size="sm"
+                  data-choice="f4-links-pick"
+                  name="link-kind"
+                  checked={p.kind === k}
+                  onChange={() => p.onKind?.(k)}
+                >
+                  {LINK_KIND_LABEL[k]}
+                  <small>{LINK_KIND_HELP[k]}</small>
+                </Radio>
+              ))}
         </div>
       </fieldset>
       <TextField

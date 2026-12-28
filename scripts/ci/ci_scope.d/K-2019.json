@@ -68,10 +68,43 @@
    "tests": [
     "apps/bridge/test/ledger-ai.test.ts"
    ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/records/answer.ts",
+    "apps/web/features/V2/records/list-draft.ts",
+    "apps/web/features/V2/records/to-props.ts",
+    "apps/web/features/V2/records/views.tsx",
+    "apps/web/features/V2/records/list-import.tsx",
+    "apps/web/features/V2/record-detail/to-props.ts",
+    "apps/web/features/V2/record-detail/views.tsx",
+    "apps/web/features/F4/links/views.tsx",
+    "apps/web/app/(work)/records/read.ts",
+    "apps/web/app/(work)/records/use-records.ts",
+    "apps/web/app/(work)/records/use-advice.ts",
+    "apps/web/app/(work)/records/use-list-import.ts",
+    "apps/web/app/(work)/records/records-screen.tsx",
+    "apps/web/app/(work)/records/page.tsx",
+    "apps/web/app/(work)/records/[id]/use-record.ts",
+    "apps/web/app/(work)/records/[id]/use-fields-edit.ts",
+    "apps/web/app/(work)/records/[id]/use-record-links.ts",
+    "apps/web/app/(work)/records/[id]/record-detail-screen.tsx",
+    "apps/web/app/(work)/records/[id]/page.tsx",
+    "apps/web/tests/k/k2019-records-mock.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2019-list-draft.test.ts",
+    "apps/web/tests/k/k2019-records.spec.ts",
+    "apps/web/tests/k/k2019-record-detail.spec.ts",
+    "apps/web/tests/k/k2019-records-ai.spec.ts"
+   ]
   }
  ],
  "reads_ok": {
   "apps/api/test/features/contract/k144.d/K-2019.ts": "hooks の束を動的 import で読む（準備で読んで準備ごと落とさない）・K-2019",
-  "apps/api/test/mcp/ledger-records.test.ts": "道具と hooks を it の中で動的 import で読む（準備で読んで準備ごと落とさない）・K-2019"
+  "apps/api/test/mcp/ledger-records.test.ts": "道具と hooks を it の中で動的 import で読む（準備で読んで準備ごと落とさない）・K-2019",
+  "apps/web/tests/k/k2019-records.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2019",
+  "apps/web/tests/k/k2019-record-detail.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2019",
+  "apps/web/tests/k/k2019-records-ai.spec.ts": "口の答えは試験の中の見本で返す（実ブラウザの試験は web の組が流す）・K-2019"
  }
 }

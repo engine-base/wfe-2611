@@ -6,7 +6,7 @@
 //   カンバン：タスクと同じ部品（features/V2/kanban.tsx の Kanban）。列は台帳の形の段階の並びから描く。
 //   リスト：チケットの一覧と同じ表（features/V2/list-table.tsx）。段階は色のタグ。表の上に検索条件の帯（探す欄・絞り込みの札・段階の札）。
 //   その場の切り替え（探す言葉・札・カンバン／リスト）だけ持つ。
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bot, Check, ChevronDown, Plus, Upload } from "lucide-react";
 import { Badge, Button, Callout, ColorTag, Empty, PageBody } from "@/components/k";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/k";
@@ -106,6 +106,10 @@ export interface RecordsViewProps {
   /** 自分のAI の案の「配る」「私がやる」を押した時 */
   onDeal?: () => void;
   onSelf?: () => void;
+  /** 絞り込みの札が替わった時（入れ物が「止まっている」を選んだかを知る） */
+  onFilter?: (f: RecordsFilter) => void;
+  /** 案の「配る」「私がやる」の答えを待つ間（2 つとも押せない形） */
+  adviceBusy?: boolean;
 }
 
 const SUB = "グループ（部署）ごとの台帳を工程で追い、止まっているものを見つけて次の一手を配る所です";
@@ -207,7 +211,12 @@ function RecordsBody({ p }: { p: RecordsViewProps }) {
     groups: groupsOf(p),
     init: p.filter && p.filter !== "all" ? { picks: { [SHOW]: p.filter } } : undefined,
   });
-  const stuckOnly = (picks[SHOW] ?? LIST_ALL) === "stuck";
+  const show = picks[SHOW] ?? LIST_ALL;
+  const stuckOnly = show === "stuck";
+  const { onFilter } = p;
+  useEffect(() => {
+    onFilter?.(show === "stuck" || show === "mine" ? show : "all");
+  }, [onFilter, show]);
 
   const board = (
     <div className="k-v2rec-body">
@@ -261,10 +270,10 @@ function RecordsBody({ p }: { p: RecordsViewProps }) {
         >
           <Text>{p.stuckAdvice.text}</Text>
           <Row>
-            <Button size="sm" onClick={p.onDeal}>
+            <Button size="sm" onClick={p.onDeal} disabled={p.adviceBusy === true}>
               配る
             </Button>
-            <Button size="sm" variant="ghost" onClick={p.onSelf}>
+            <Button size="sm" variant="ghost" onClick={p.onSelf} disabled={p.adviceBusy === true}>
               私がやる
             </Button>
           </Row>
