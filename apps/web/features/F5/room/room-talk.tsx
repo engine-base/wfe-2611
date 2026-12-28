@@ -26,6 +26,7 @@ import {
   type ConversationView,
   type MessageView,
 } from "./talk-words";
+import { useAiChoice } from "./use-ai-choice";
 import { useCloneMe } from "./use-clone";
 import {
   CONVS_KEY,
@@ -239,6 +240,9 @@ function RoomTalk({
     setStopCode(null);
   }, [openId, isNew]);
   const say = useSay();
+  const ai = useAiChoice();
+  // ChatGPT は Kaname のサーバーの側で動く（PC は要らない）。渡された形（チケットの会話など）では選ばせない
+  const viaServer = !shape.say && ai.value === "chatgpt";
   const stop = useStop();
   const sayPending = say.isPending || Boolean(shape.say?.pending);
 
@@ -246,7 +250,13 @@ function RoomTalk({
   const send = async () => {
     if (sending.current || sayPending || text.trim() === "") return;
     sending.current = true;
-    const run = shape.say ? shape.say.run(text) : say.mutateAsync({ current: isNew ? null : (openId ?? null), text });
+    const run = shape.say
+      ? shape.say.run(text)
+      : say.mutateAsync({
+          current: isNew ? null : (openId ?? null),
+          text,
+          ...(viaServer ? { provider: "chatgpt" as const } : {}),
+        });
     const r = await run.finally(() => {
       sending.current = false;
     });
@@ -276,8 +286,8 @@ function RoomTalk({
   };
 
   const stopped = view ? stopNotice(view.stopped, pc) : null;
-  const noPc = pc?.state === "none";
-  const pcOff = noPc || Boolean(stopped?.off);
+  const noPc = !viaServer && pc?.state === "none";
+  const pcOff = noPc || (!viaServer && Boolean(stopped?.off));
   // 渡された形が書く欄を閉じる（PC の案内・作業中の［止める］が先）
   const shapeOff = !pcOff && !work && shape.off !== undefined ? shape.off : null;
   const mode: ComposerMode = pcOff
@@ -353,6 +363,7 @@ function RoomTalk({
         onSend: () => void send(),
         onStop: () => void doStop(),
         stopping,
+        ...(ai.canPick && !shape.say ? { ai: { value: ai.value, onPick: ai.pick } } : {}),
       }}
     />
   );

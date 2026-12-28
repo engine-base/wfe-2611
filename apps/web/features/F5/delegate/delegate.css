@@ -40,8 +40,9 @@
   font-size: var(--k-c-run-chip-text);
   line-height: var(--k-c-run-chip-lh);
   font-weight: var(--k-c-run-chip-fw);
+  cursor: pointer;
 }
-/* 選ばれた札（すべて）はキャンバス TdRunLog どおり紺の塗り。まだ押せない（薄さは押せない形） */
+/* 選ばれた札はキャンバス TdRunLog どおり紺の塗り（K-1955 で押せる形にした） */
 .k62-run-chip[aria-pressed="true"] {
   border-color: var(--k-primary);
   background: var(--k-primary);

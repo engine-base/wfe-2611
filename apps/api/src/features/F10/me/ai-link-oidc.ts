@@ -9,6 +9,8 @@ import type { SiwcConfig } from "@kaname/config";
 
 export const SIWC_GET = "siwc.get";
 export const SIWC_FORM = "siwc.form";
+/** 答えを作る口（Responses API）へ JSON を送る行為（K-1952）。宛先は設定の apiBase の名前だけ */
+export const SIWC_JSON = "siwc.json";
 /** 外の答えの本文の上限（これより大きい答えは形が違う扱い） */
 const BODY_MAX = 256 * 1024;
 
@@ -36,7 +38,10 @@ export function siwcHostAllowed(cfg: SiwcConfig | null | undefined, host: string
 export const siwcDestinationAllowed = (
   cfg: SiwcConfig | null | undefined,
   r: { actionRef: string; destination?: string },
-): boolean => (r.actionRef === SIWC_GET || r.actionRef === SIWC_FORM) && siwcHostAllowed(cfg, r.destination);
+): boolean =>
+  r.actionRef === SIWC_JSON
+    ? !!cfg?.apiBase && !!r.destination && hostOf(cfg.apiBase) === r.destination.toLowerCase()
+    : (r.actionRef === SIWC_GET || r.actionRef === SIWC_FORM) && siwcHostAllowed(cfg, r.destination);
 
 interface HttpReply {
   status: number;
@@ -80,6 +85,21 @@ export function registerSiwc(gateway: ActionGateway): void {
       signal: tools.signal,
     });
     if (res.status >= 500) throw new Error(`発行元が ${res.status} を返した`);
+    return { status: res.status, json: await readJson(res) };
+  });
+  gateway.register<HttpReply>(SIWC_JSON, async (input, tools) => {
+    const url = String(input["url"] ?? "");
+    if (!hostOf(url)) throw new Error("https の URL でない");
+    const bearer = input["bearer"];
+    if (typeof bearer !== "string" || !bearer) throw new Error("token が無い");
+    const res = await tools.fetch(url, {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json", authorization: `Bearer ${bearer}` },
+      body: JSON.stringify(input["json"] ?? {}),
+      redirect: "error",
+      signal: tools.signal,
+    });
+    if (res.status >= 500) throw new Error(`答えを作る口が ${res.status} を返した`);
     return { status: res.status, json: await readJson(res) };
   });
 }
@@ -316,4 +336,74 @@ export async function revokeUpstream(
   const r = await call(gw, ctx, SIWC_FORM, ep.revocation, { form: { token, client_id: cfg.clientId } });
   if ("kind" in r) return "failed";
   return r.status === 200 ? "revoked" : "failed";
+}
+
+/** 期限の切れた token を取り直す（K-1952）。発行元が断った（4xx・連携が切れている）は rejected、届かない・5xx・形が違う は down */
+export async function refresh(
+  gw: ActionGateway,
+  ctx: TenantContext,
+  cfg: SiwcConfig,
+  ep: Endpoints,
+  refreshToken: string,
+): Promise<
+  | { kind: "ok"; accessToken: string; refreshToken: string | null; tokenType: string; expiresIn: number | null }
+  | { kind: "rejected" }
+  | Down
+> {
+  const r = await call(gw, ctx, SIWC_FORM, ep.token, {
+    form: { grant_type: "refresh_token", refresh_token: refreshToken, client_id: cfg.clientId },
+  });
+  if ("kind" in r) return r;
+  if (r.status >= 400) return { kind: "rejected" };
+  const accessToken = str(r.json, "access_token");
+  if (r.status !== 200 || !accessToken) return down("発行元の答えに token が無い");
+  const exp = (r.json as Record<string, unknown>)["expires_in"];
+  return {
+    kind: "ok",
+    accessToken,
+    refreshToken: str(r.json, "refresh_token"),
+    tokenType: str(r.json, "token_type") ?? "Bearer",
+    expiresIn: typeof exp === "number" && Number.isFinite(exp) && exp > 0 ? exp : null,
+  };
+}
+
+export interface TalkTurn {
+  role: "user" | "assistant";
+  text: string;
+}
+/** 答えの本文から字を取り出す（output_text か、output の中の message の output_text を順につなぐ） */
+export function answerTextOf(json: unknown): string | null {
+  const direct = str(json, "output_text");
+  if (direct) return direct;
+  const out = json && typeof json === "object" ? (json as Record<string, unknown>)["output"] : null;
+  if (!Array.isArray(out)) return null;
+  const parts: string[] = [];
+  for (const item of out) {
+    const content = item && typeof item === "object" ? (item as Record<string, unknown>)["content"] : null;
+    if (!Array.isArray(content)) continue;
+    for (const c of content) {
+      const t = str(c, "text");
+      if (t && str(c, "type") === "output_text") parts.push(t);
+    }
+  }
+  return parts.length ? parts.join("") : null;
+}
+/** 答えを作る口を 1 回呼ぶ（K-1952）。401 は unauthorized（token を取り直す合図）、ほかの 4xx は rejected、届かない・5xx・字が無い は down */
+export async function respond(
+  gw: ActionGateway,
+  ctx: TenantContext,
+  cfg: SiwcConfig,
+  accessToken: string,
+  turns: readonly TalkTurn[],
+): Promise<{ kind: "ok"; text: string } | { kind: "unauthorized" } | { kind: "rejected"; status: number } | Down> {
+  if (!cfg.apiBase || !cfg.model) return down("答えを作る口の設定が無い");
+  const r = await call(gw, ctx, SIWC_JSON, `${cfg.apiBase}/responses`, {
+    bearer: accessToken,
+    json: { model: cfg.model, input: turns.map((t) => ({ role: t.role, content: t.text })) },
+  });
+  if ("kind" in r) return r;
+  if (r.status === 401) return { kind: "unauthorized" };
+  if (r.status >= 400) return { kind: "rejected", status: r.status };
+  const text = answerTextOf(r.json);
+  return text ? { kind: "ok", text } : down("答えに字が無い");
 }

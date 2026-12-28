@@ -5,7 +5,7 @@
 //   画面に出す文はキャンバス（StFailed・TdMore・TdDelete）の字のまま。絵に無い所の文は部品のコメントに「案」と書いてある
 import { Bot, PanelRight } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
-import { DocTools, Prose, Shell, Toaster, useNotify, type Crumb, type Group } from "@/components/k";
+import { Band, DocTools, Prose, Shell, Toaster, useNotify, type Crumb, type Group } from "@/components/k";
 import { DetailMeta, InertButton } from "@/features/F4/create-ticket/detail-head";
 import { ListTable } from "@/features/F4/ticket-list/list-table";
 import { ListViews } from "@/features/F4/ticket-list/list-views";
@@ -319,6 +319,21 @@ const STOP_ENTRIES: readonly MockEntry[] = [
     [375, 1440],
     (theme) => <Detail theme={theme} t={INVOICE} viewer="suzuki" band={<StopFailed canAct={false} />} />,
   ),
+  // K-1954（v1.0.7）：人が止めた後の白い箱（K-734）の［自分で直す］を、担当者が押せる形にする
+  entry("f7-stop-by-hand", "人が止めた後の白い箱：［自分で直す］は担当者が押せる形", "K-1954", [1440], (theme) => (
+    <Detail
+      theme={theme}
+      t={INVOICE}
+      band={
+        <Band
+          tone="plain"
+          title={`${WHO} を止めました`}
+          sub="高本が 11/01 10:40 に止めました。止める前にできていた物は残っています"
+          acts={hand("unknown")}
+        />
+      }
+    />
+  )),
 ];
 
 // ---------------------------------------------------------------- 消す・元に戻す（K-590）

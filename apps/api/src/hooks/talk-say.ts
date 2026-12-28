@@ -5,7 +5,12 @@ import { talkSayHooks as make } from "../features/F5/talk/say.js";
 import { defineHooks, type HookDeps } from "./registry.js";
 
 export function talkSayHooks(d: HookDeps): Record<string, Hook> {
-  const h = make(d.appPool);
+  // ChatGPT をサーバーの側で動かす係（K-1952）は、預かり先と外への関門が在る組み立てだけに渡す
+  const ai =
+    d.secrets && d.actions
+      ? { appPool: d.appPool, secrets: d.secrets, actions: d.actions, siwc: d.config?.siwc ?? null }
+      : undefined;
+  const h = make(d.appPool, ai);
   return {
     sendConversationMessage: { ...h["sendConversationMessage"] },
     stopConversation: { ...h["stopConversation"] },

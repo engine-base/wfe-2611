@@ -51,7 +51,7 @@ const ICON: Record<string, ReactNode> = {
   ),
 };
 
-export type MeSubKey = "profile" | "login" | "ai" | "bridge" | "credentials" | "notices";
+export type MeSubKey = "profile" | "login" | "ai" | "ailink" | "bridge" | "credentials" | "notices";
 /** v2 で増える行（K-2000）：渡した見出しのまとまりの末に並ぶ。渡さなければ何も変わらない */
 export interface MeSubExtra {
   /** 入れるまとまりの見出し（アカウント／分身／ワークスペースごと） */
@@ -89,6 +89,7 @@ const SECTIONS: Section[] = [
   {
     head: "分身",
     items: [
+      { key: "ailink", label: "AI との連携", icon: "bot", href: "/account/ai-link" },
       { key: "bridge", label: "PC と使った量", icon: "pc", href: "/setup/bridge" },
       { key: "credentials", label: "預けたログイン情報", icon: "key", href: "/settings/credentials" },
     ],

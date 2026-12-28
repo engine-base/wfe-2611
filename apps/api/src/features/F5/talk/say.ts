@@ -9,11 +9,15 @@ import type pg from "pg";
 import { kanameError } from "@kaname/errors";
 import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
 import { rawBody } from "../delegate/bridge.js";
+import { afterReply } from "../../F1/password-reset/after-reply.js";
+import { runServerTalk, type AiTalkDeps } from "./ai-server-run.js";
 
 type Row = Record<string, unknown>;
 type Issue = { field: string; message: string };
 
-const KNOWN = new Set(["text"]);
+const KNOWN = new Set(["text", "provider"]);
+/** 答える AI（K-1952）。無ければ claude（本人の PC の AI・今までどおり） */
+const PROVIDERS = new Set(["claude", "chatgpt"]);
 /** 前後の空白（全角の空白 U+3000 を含む \s）を除いて何か在るか */
 const HAS_CHAR = /\S/;
 /** 関数の断り → 口の答え（not_found は入口と同じ体の 404・ほかは 409 と番号） */
@@ -32,18 +36,23 @@ const kindOf = (e: unknown): string => {
 };
 
 /** 言う体の形を確かめる（入口の zod は欄を .optional() のまま・口が自分で見る）。通れば書いたとおりの字 */
-export function checkSay(body: Record<string, unknown>): { ok: true; text: string } | { ok: false; details: Issue[] } {
+export function checkSay(
+  body: Record<string, unknown>,
+): { ok: true; text: string; provider: "claude" | "chatgpt" } | { ok: false; details: Issue[] } {
   const details: Issue[] = Object.keys(body)
     .filter((k) => !KNOWN.has(k))
     .map((field) => ({ field, message: "受け付けない項目" }));
   const text = body["text"];
   if (typeof text !== "string" || !HAS_CHAR.test(text))
     details.push({ field: "text", message: "言うことを書いてください" });
+  const provider = body["provider"];
+  if (provider !== undefined && (typeof provider !== "string" || !PROVIDERS.has(provider)))
+    details.push({ field: "provider", message: "選べない AI です" });
   if (details.length || typeof text !== "string") return { ok: false, details };
-  return { ok: true, text };
+  return { ok: true, text, provider: provider === "chatgpt" ? "chatgpt" : "claude" };
 }
 
-export function talkSayHooks(pool: pg.Pool): Record<string, Hook> {
+export function talkSayHooks(pool: pg.Pool, ai?: AiTalkDeps): Record<string, Hook> {
   /** 関数を 1 回呼ぶ。落ちたら投げずに "down"（ログは口の名前と例外の種類だけ・字は出さない） */
   const call = async (op: string, sql: string, args: unknown[]): Promise<Row | null | "down"> => {
     try {
@@ -66,15 +75,37 @@ export function talkSayHooks(pool: pg.Pool): Record<string, Hook> {
       before: async (a) => {
         const p = checkSay(await rawBody(a));
         if (!p.ok) return invalid(p.details);
-        const v = await call("sendConversationMessage", "select app.clone_talk_say($1, $2, $3) as v", [
-          userOf(a),
-          a.id,
-          p.text,
-        ]);
+        // ChatGPT を選んだ時だけ、サーバーの側で動かす仕事を作る（K-1952）。ほかは今までどおり本人の PC の AI
+        const v =
+          p.provider === "chatgpt"
+            ? await call("sendConversationMessage", "select app.clone_talk_say_with($1, $2, $3, $4) as v", [
+                userOf(a),
+                a.id,
+                p.text,
+                p.provider,
+              ])
+            : await call("sendConversationMessage", "select app.clone_talk_say($1, $2, $3) as v", [
+                userOf(a),
+                a.id,
+                p.text,
+              ]);
         if (v === "down" || !v) return unavailable();
         const refused = typeof v["error"] === "string" ? v["error"] : null;
         if (refused === "not_found") return notFound();
+        // ChatGPT と連携していない人が ChatGPT を選んだ（画面は連携した人にだけ選ばせる）
+        if (refused === "no_link") return { status: 409, body: { error: "conflict", code: "CONFLICT" } };
         if (refused) return REFUSED[refused] ? conflict(REFUSED[refused]) : unavailable();
+        if (v["runner"] === "server" && typeof v["job_id"] === "string") {
+          // 答えを返した後に動かす。係が無い組み立て（設定なし）でも、止まった訳を書いて仕事を終える
+          const jobId = v["job_id"];
+          afterReply(
+            ai
+              ? runServerTalk(ai, a.ctx, jobId)
+              : pool
+                  .query("select app.ai_talk_finish($1, $2, $3, $4)", [userOf(a), jobId, null, null])
+                  .catch((e: unknown) => console.error(`[talk] サーバーの仕事を終えられなかった（${kindOf(e)}）`)),
+          );
+        }
         return {
           status: 201,
           body: { data: { id: v["message_id"], conversation_id: v["conversation_id"], job_id: v["job_id"] } },

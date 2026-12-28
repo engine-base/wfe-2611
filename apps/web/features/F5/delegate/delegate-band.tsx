@@ -28,6 +28,7 @@ import { me } from "@/lib/auth/ext";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
 import * as F7 from "@/features/F7/detail-slots";
+import { TakeoverAct } from "./takeover-act";
 import { stoppedBy } from "@/features/F5/stop/stopped-box";
 import { useApprovalDetail } from "@/features/F5/approve-complete/decide";
 import {
@@ -149,7 +150,19 @@ function useMinuteClock(startedAt: string | null): number {
 }
 
 /** 作る段の実行の箱（作っています・任せました・止まった）。「AI に任せる」は題の行（K-573） */
-function RunBox({ run, ticketId, onChanged }: { run: RunView; ticketId: string; onChanged: () => Promise<void> }) {
+function RunBox({
+  run,
+  ticketId,
+  onChanged,
+  slot,
+}: {
+  run: RunView;
+  ticketId: string;
+  onChanged: () => Promise<void>;
+  /** 人が止めた後の白い箱（K-734）にだけ渡す：［自分で直す］を担当者が押せる形にする（K-1954） */
+  slot?: SlotTicket;
+}) {
+  const fix = <InertButton>自分で直す</InertButton>;
   if (run.status === "queued")
     return (
       <Band
@@ -170,7 +183,7 @@ function RunBox({ run, ticketId, onChanged }: { run: RunView; ticketId: string; 
           tone="danger"
           role="alert"
           title={`${nameOf(run)} が止まりました`}
-          acts={<InertButton>自分で直す</InertButton>}
+          acts={slot ? <TakeoverAct ticket={slot} run={run} onChanged={onChanged} fallback={fix} /> : fix}
         >
           {run.stopped_reason ? <BandLine>{run.stopped_reason}</BandLine> : null}
         </Band>
@@ -243,7 +256,7 @@ export function DelegateBand({ ticket, run, onRun, onChanged, slot }: Props) {
         //   確認の結果の表は段 6 の ChecksSlot を渡す。帯のボタンは［自分で直す］だけ（answer=d25f2e58bffb・answer=4d049789b537）
         stoppedBy(run.stopped_reason) ? (
           <div className="k-check-stack">
-            <RunBox run={run} ticketId={ticket.id} onChanged={onChanged} />
+            <RunBox run={run} ticketId={ticket.id} onChanged={reload} slot={slot} />
             <ChecksSlot where="stopped" ticketId={ticket.id} run={run} />
           </div>
         ) : (
