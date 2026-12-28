@@ -7,6 +7,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectArrived } from "../_lib/arrive";
 import { overflowX } from "./f12-mock-kit";
+import { afterPaints } from "./kit";
 import { mockAudit } from "./ops-audit-mock";
 import { BILLS_A, mockBills, type BillsMock } from "./ops-bills-mock";
 import { mockCatalog } from "./ops-catalog-mock";
@@ -23,7 +24,7 @@ import { WS_ID } from "./ops-ws-answers";
 import { mockWs } from "./ops-ws-mock";
 
 /** 口の答えを遅らせる間（読み込み中の形が何回か描かれる長さ） */
-const SLOW_MS = 250;
+const SLOW_PAINTS = 15;
 const ALL = ["inquiry", "peek", "money", "stop", "notice", "distribute", "plan_propose", "plan_decide", "ops_people"];
 const LONG = "very-long-operator-name-without-any-break@example-company-with-a-long-domain.test";
 
@@ -100,7 +101,7 @@ async function world(page: Page, slow: boolean): Promise<World> {
   await mockTeam(page);
   if (slow)
     await page.route(/\/api\/v1\//, async (r) => {
-      if (r.request().method() === "GET") await new Promise((done) => setTimeout(done, SLOW_MS));
+      if (r.request().method() === "GET") await afterPaints(page, SLOW_PAINTS);
       await r.fallback();
     });
   return { inbox, bills };
@@ -123,6 +124,7 @@ type Watched = Window & { __k2038?: Seen };
 
 /** 今の形を正として、描きの回ごとに見張る。keep は在り続ける部品・still はその中で字も変わらない部品 */
 async function watch(page: Page, keep: readonly string[] = [], still: readonly string[] = keep): Promise<void> {
+  await expect(page.locator("#k-main h1").first()).toBeVisible();
   await page.evaluate(
     ({ menuSel, keep, still }) => {
       const w = window as Watched;
@@ -347,7 +349,7 @@ test.describe("K-2038 押しても消えない", () => {
     );
     release();
     await settled(page);
-    expect(bills.listQueries.length).toBe(asked + 1);
+    await expect.poll(() => bills.listQueries.length).toBe(asked + 1);
     await expect(page.locator("#k-main .k-op-stat-label").first()).not.toHaveText(before);
   });
 });

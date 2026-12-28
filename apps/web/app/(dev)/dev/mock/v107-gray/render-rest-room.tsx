@@ -9,7 +9,7 @@ import { TALK_LIST } from "../f5/states/room-data";
 import { ME, RoomPage } from "../f5/states/room-pages";
 
 /** 会話と、その中身の 1 行 */
-const TALKS: readonly (ConvItem & { said: string })[] = [
+const TALKS: readonly (Required<ConvItem> & { said: string })[] = [
   {
     id: "c1",
     title: "来月の営業の段取りを考えたい",
@@ -28,7 +28,7 @@ const TALKS: readonly (ConvItem & { said: string })[] = [
   { id: "c3", title: "応募文の書き出しを柔らかく", sub: "10/30", group: "それ以前", said: "書き出しを 3 つ出しました" },
   { id: "c5", title: "山田様への返信", sub: "10/28", group: "それ以前", said: "見積の金額の根拠を足しました" },
 ];
-const CONVS: readonly ConvItem[] = TALKS.map(({ said: _said, ...c }) => c);
+const CONVS: readonly ConvItem[] = TALKS.map(({ id, title, sub, group }) => ({ id, title, sub, group }));
 
 function hitsOf(q: string): ReadonlyMap<string, string> | null {
   const word = q.trim();

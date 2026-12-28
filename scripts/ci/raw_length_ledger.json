@@ -7027,25 +7027,9 @@
   },
   {
    "file": "apps/web/components/k/shell.css",
-   "selector": "@media (max-width: 767px) >> .k-body",
-   "prop": "padding-bottom",
-   "value": "60px",
-   "count": 1,
-   "reason": "K-261 の前からある生の値。その画面・部品のチケットがトークンにして台帳から消す"
-  },
-  {
-   "file": "apps/web/components/k/shell.css",
    "selector": "@media (max-width: 767px) >> .k-sheet",
    "prop": "border-top",
    "value": "1px solid var(--k-line)",
-   "count": 1,
-   "reason": "K-261 の前からある生の値。その画面・部品のチケットがトークンにして台帳から消す"
-  },
-  {
-   "file": "apps/web/components/k/shell.css",
-   "selector": "@media (max-width: 767px) >> .k-sheet",
-   "prop": "bottom",
-   "value": "60px",
    "count": 1,
    "reason": "K-261 の前からある生の値。その画面・部品のチケットがトークンにして台帳から消す"
   },
@@ -7094,14 +7078,6 @@
    "selector": "@media (max-width: 767px) >> .k-tabs",
    "prop": "border-top",
    "value": "1px solid var(--k-line)",
-   "count": 1,
-   "reason": "K-261 の前からある生の値。その画面・部品のチケットがトークンにして台帳から消す"
-  },
-  {
-   "file": "apps/web/components/k/shell.css",
-   "selector": "@media (max-width: 767px) >> .k-tabs",
-   "prop": "height",
-   "value": "60px",
    "count": 1,
    "reason": "K-261 の前からある生の値。その画面・部品のチケットがトークンにして台帳から消す"
   },

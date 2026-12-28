@@ -223,6 +223,7 @@ test("K2039-UI-004 幅 320 で字が縦書きに折れない：カードの見�
     "/dev/mock/v2/v2-layers?state=closed",
   ]) {
     await mock(page, path, 320);
+    // 測る物が無くてよい：下のタブの無い見本もある。無ければ「タブに隠れた所」は 0 として測る
     expect((await measure(page)).tall, path).toEqual([]);
   }
 });
@@ -253,6 +254,7 @@ test("K2039-UI-006 メンバーの並び：幅 768 で名前とメールが 1 �
   expect(who!.width).toBeGreaterThanOrEqual(200);
   expect(role!.y).toBeGreaterThanOrEqual(who!.y + who!.height);
   expect(last!.y).toBeGreaterThanOrEqual(who!.y + who!.height);
+  // 測る物が無くてよい：下のタブの無い見本もある。無ければ「タブに隠れた所」は 0 として測る
   expect((await measure(page)).tall).toEqual([]);
   expect(await overflowX(page)).toBe(0);
 });
@@ -281,6 +283,8 @@ test("K2039-UI-008 iPhone のホームの棒（下 34px）がある端末：下�
   await mock(page, "/dev/mock/v2/v2-records?state=list", 375);
   await expect(page.locator(".k-tabs")).toBeVisible();
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /viewport-fit=cover/);
+  await expect(page.locator(".k-tabs .k-nav-item").first()).toBeVisible();
+  await expect(page.locator(".k-body")).toBeVisible();
   const read = () =>
     page.evaluate(() => ({
       tabs: document.querySelector(".k-tabs")!.getBoundingClientRect().height,

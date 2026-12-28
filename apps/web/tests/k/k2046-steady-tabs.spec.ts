@@ -11,6 +11,7 @@ import { err, ok, person } from "./credentials-mock";
 import { DONE_ROWS, SUMMARY, mockDone } from "./done-mock";
 import { SALES, item, mockMine, ok as listOk } from "./f7-list-mock";
 import { N_MAINT, mockHelp } from "./help-mock";
+import { afterPaints } from "./kit";
 import { P_EXPENSE, P_INVOICE, mockKnowledge } from "./knowledge-mock";
 import { mockTalk } from "./talk-mock";
 import { shellReply } from "./shell-answer";
@@ -18,7 +19,7 @@ import { fromBox, mockVersions, openVersions, restoreBtn, toBox } from "./versio
 
 test.use({ timezoneId: "Asia/Tokyo" });
 
-const SLOW_MS = 250;
+const SLOW_PAINTS = 15;
 const LEFT = 'nav[aria-label="メニュー"]';
 const H1 = "#k-main h1";
 const ROOM_TABS = '#k-main nav[aria-label="部屋のタブ"]';
@@ -68,7 +69,7 @@ async function settled(page: Page): Promise<void> {
 /** 口の GET の答えを全部遅らせる（差し替えの後に呼ぶ＝先に当たる） */
 async function slow(page: Page): Promise<void> {
   await page.route(/\/api\/v1\//, async (r) => {
-    if (r.request().method() === "GET") await new Promise((done) => setTimeout(done, SLOW_MS));
+    if (r.request().method() === "GET") await afterPaints(page, SLOW_PAINTS);
     await r.fallback();
   });
 }

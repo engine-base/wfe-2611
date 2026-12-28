@@ -76,7 +76,7 @@ test.describe("K-2047 中の操作", () => {
     await expect(items(page, "実行")).toHaveText(titlesOf("run"));
     for (const s of PARTS) await expect(page.locator(`${s}[data-k2047="kept"]`), s).toBeVisible();
     await expect(page.getByRole("switch")).toHaveCount(36);
-    expect(countMcp(mcp, "GET ")).toBe(reads);
+    await expect.poll(() => countMcp(mcp, "GET ")).toBe(reads);
   });
 
   test("K2047-UI-004 口の答えの道具が 1 つ増えると、数と並びも増える（画面は数も一覧も持たない）", async ({

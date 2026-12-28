@@ -92,7 +92,7 @@ test("K2042-UI-003 作る画面の会話：左の欄の書きかけを下書き�
   await chatSend(page).click();
   await expectArrived(page, AT_ADMIN);
   await expect.poll(() => t.create.draftSaves.length).toBeGreaterThan(0);
-  expect(JSON.stringify(t.create.draftSaves.at(-1))).toContain("来週の定例の議事録をまとめる");
+  await expect.poll(() => JSON.stringify(t.create.draftSaves.at(-1))).toContain("来週の定例の議事録をまとめる");
   await expect.poll(() => t.says.length).toBe(1);
 });
 

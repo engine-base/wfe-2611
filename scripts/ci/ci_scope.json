@@ -682,10 +682,10 @@
   },
   {
    "paths": [
-    "apps/api/test/features/F1/admin-recovery.test.ts"
+    "apps/api/test/features/F1/recovery-help.test.ts"
    ],
    "tests": [
-    "apps/api/test/generated/post_auth_recovery_admin_request.test.ts"
+    "apps/api/test/generated/post_auth_recovery_help.test.ts"
    ]
   },
   {
@@ -693,7 +693,7 @@
     "08_api/endpoints.json"
    ],
    "tests": [
-    "apps/api/test/features/F1/admin-recovery.test.ts"
+    "apps/api/test/features/F1/recovery-help.test.ts"
    ]
   },
   {
@@ -2836,7 +2836,7 @@
    "paths": [
     "apps/api/src/features/F1/password-reset/**",
     "apps/api/src/hooks/password-reset.ts",
-    "apps/api/src/features/F1/admin-recovery/**"
+    "apps/api/src/features/F1/recovery-help/**"
    ],
    "tests": [
     "apps/api/test/features/F1/pm-fuzz-auth.test.ts"
@@ -10024,7 +10024,7 @@
     "apps/web/features/V2/ledger-def/sample.ts",
     "apps/web/app/(work)/settings/ledgers/use-ledger-defs.ts",
     "apps/web/app/(work)/settings/ledgers/screen.tsx",
-    "apps/web/app/(work)/settings/ledgers/page.tsx",
+    "apps/web/app/(work)/(ledger)/settings/ledgers/page.tsx",
     "apps/web/tests/k/k2018-ledger-def-mock.ts"
    ],
    "tests": [
@@ -10117,7 +10117,7 @@
     "apps/web/app/(work)/records/use-advice.ts",
     "apps/web/app/(work)/records/use-list-import.ts",
     "apps/web/app/(work)/records/records-screen.tsx",
-    "apps/web/app/(work)/records/page.tsx",
+    "apps/web/app/(work)/(ledger)/records/page.tsx",
     "apps/web/app/(work)/records/[id]/use-record.ts",
     "apps/web/app/(work)/records/[id]/use-fields-edit.ts",
     "apps/web/app/(work)/records/[id]/use-record-links.ts",
@@ -10772,6 +10772,554 @@
    "tests": [
     "apps/web/tests/k/k2034-ws-nav.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "apps/web/components/k/nav-model.ts",
+    "apps/web/components/k/nav-link.tsx",
+    "apps/web/components/k/nav-link.css",
+    "apps/web/components/k/shell.tsx",
+    "apps/web/components/k/shell.css",
+    "apps/web/components/k/me-sub-frame.tsx",
+    "apps/web/features/F4/create-ticket/ticket-shell.tsx",
+    "apps/web/features/F4/create-ticket/shell-role.ts",
+    "apps/web/lib/api/once.ts",
+    "apps/web/features/V2/records/defs.ts",
+    "apps/web/features/V2/records/ledger-frame.tsx",
+    "apps/web/features/V2/records/ledger-frame.css",
+    "apps/web/features/V2/records/ledger-nav.tsx",
+    "apps/web/features/V2/records/mock-ledgers.ts",
+    "apps/web/features/V2/records/views.tsx",
+    "apps/web/features/V2/records/to-props.ts",
+    "apps/web/features/V2/records/flow.tsx",
+    "apps/web/features/V2/ledger-def/views.tsx",
+    "apps/web/features/V2/ledger-def/flow.tsx",
+    "apps/web/features/V2/ledger-def/mock.tsx",
+    "apps/web/app/(work)/(ledger)/layout.tsx",
+    "apps/web/app/(work)/(ledger)/ledger-pages.tsx",
+    "apps/web/app/(work)/(ledger)/records/page.tsx",
+    "apps/web/app/(work)/(ledger)/settings/layout.tsx",
+    "apps/web/app/(work)/(ledger)/settings/ledgers/page.tsx",
+    "apps/web/app/(work)/records/read.ts",
+    "apps/web/app/(work)/records/use-records.ts",
+    "apps/web/app/(work)/records/records-screen.tsx",
+    "apps/web/app/(work)/records/[id]/use-record.ts",
+    "apps/web/app/(work)/settings/ledgers/use-ledger-defs.ts",
+    "apps/web/app/(work)/settings/ledgers/screen.tsx",
+    "apps/web/app/(dev)/dev/mock/v2/frame.tsx",
+    "apps/web/app/(dev)/dev/mock/v2/nav.ts",
+    "apps/web/app/(dev)/dev/mock/v2/ledger-side.tsx",
+    "apps/web/app/(dev)/dev/k/showcase/showcase.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2035-ledger-nav.test.ts",
+    "apps/web/tests/k/k2035-ledger-nav.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F10/ws/admin-frame.tsx",
+    "apps/web/features/F10/ws/audit-screen.tsx",
+    "apps/web/features/F10/ai/ws-ai-screen.tsx",
+    "apps/web/features/F10/ai-link/ai-link-screen.tsx",
+    "apps/web/features/F10/invite/use-members.ts",
+    "apps/web/features/F10/account/me-shell.tsx",
+    "apps/web/features/F4/create-ticket/shell-frames.ts",
+    "apps/web/components/k/me-sub.tsx",
+    "apps/web/components/wizard/require-setup.tsx",
+    "apps/web/app/(work)/audit/page.tsx",
+    "apps/web/app/(work)/workspace/ai/page.tsx",
+    "apps/web/app/(work)/account/ai-link/page.tsx",
+    "apps/web/app/(work)/settings/app/screen.tsx",
+    "apps/web/app/(work)/settings/llm/screen.tsx",
+    "apps/web/app/(work)/settings/close/close-screen.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2036-steady-nav.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/today/**",
+    "apps/web/features/F4/ticket-list/**",
+    "apps/web/features/F4/create-ticket/tickets-page.tsx",
+    "apps/web/features/F4/create-ticket/shell-frames.ts",
+    "apps/web/app/(work)/tasks/page.tsx",
+    "apps/web/app/(work)/today/page.tsx",
+    "apps/web/lib/api/member-names.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2037-today.spec.ts",
+    "apps/web/tests/k/k2037-today-more.spec.ts",
+    "apps/web/test/k2037-today-rows.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/app/(dev)/dev/mock/f12-ops2/mocks.tsx",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/render.tsx",
+    "apps/web/app/(ops)/ops/audit/screen.tsx",
+    "apps/web/app/(ops)/ops/billing/page.tsx",
+    "apps/web/app/(ops)/ops/llm/ops-llm-screen.tsx",
+    "apps/web/app/(ops)/ops/notices/page.tsx",
+    "apps/web/app/(ops)/ops/page.tsx",
+    "apps/web/app/(ops)/ops/skills/catalog-screen.tsx",
+    "apps/web/app/(ops)/ops/skills/page.tsx",
+    "apps/web/app/(ops)/ops/support/page.tsx",
+    "apps/web/app/(ops)/ops/tenants/[id]/page.tsx",
+    "apps/web/components/k/ops-shell.tsx",
+    "apps/web/features/F12/ops-plan-mcp/plan-mcp-screen.tsx",
+    "apps/web/features/F12/ops-plan-mcp/plan-mcp-views.tsx",
+    "apps/web/features/F12/ops/ops-frame.tsx",
+    "apps/web/features/F12/ops/ops-parts.tsx",
+    "apps/web/features/F12/ops/ops.css",
+    "apps/web/features/F12/ops/team-screen.tsx",
+    "apps/web/features/F12/ops/tenant-frame.tsx",
+    "apps/web/features/F12/ops/tenant-tabs.tsx",
+    "apps/web/features/F12/ops/use-shown.ts",
+    "apps/web/features/F12/ops/views-list.tsx",
+    "apps/web/features/F12/ops/views-team.tsx",
+    "apps/web/features/F12/ops/ws-list-screen.tsx",
+    "apps/web/features/F12/ops/ws-tenant-screen.tsx",
+    "apps/web/features/F12/ops2/bills-screen.tsx",
+    "apps/web/features/F12/ops2/inbox-screen.tsx",
+    "apps/web/features/F12/ops2/invoice-template-screen.tsx",
+    "apps/web/features/F12/ops2/notice-screen.tsx",
+    "apps/web/features/F12/ops2/notice-write-screen.tsx",
+    "apps/web/features/F12/ops2/notices-screen.tsx",
+    "apps/web/features/F12/ops2/operations-screen.tsx",
+    "apps/web/features/F12/ops2/ops2.css",
+    "apps/web/features/F12/ops2/plan-history-screen.tsx",
+    "apps/web/features/F12/ops2/plan-proposal-screen.tsx",
+    "apps/web/features/F12/ops2/plans-screen.tsx",
+    "apps/web/features/F12/ops2/template-edit-screen.tsx",
+    "apps/web/features/F12/ops2/templates-screen.tsx",
+    "apps/web/features/F12/ops2/use-ops-bills.ts",
+    "apps/web/features/F12/ops2/use-ops-inbox.ts",
+    "apps/web/features/F12/ops2/use-ops-notices.ts",
+    "apps/web/features/F12/ops2/use-ops-plans.ts",
+    "apps/web/features/F12/ops2/views-bills.tsx",
+    "apps/web/features/F12/ops2/views-inbox.tsx",
+    "apps/web/features/F12/ops2/views-notices.tsx",
+    "apps/web/features/F12/ops2/views-plans.tsx",
+    "apps/web/features/F12/ops2/views-skills.tsx",
+    "apps/web/features/V2/ops-audit/views.tsx",
+    "apps/web/features/V2/ops-catalog/views.tsx",
+    "apps/web/features/V2/ops-llm/views.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2038-ops-steady.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/app/(work)/company-model/screen.tsx",
+    "apps/web/app/globals.css",
+    "apps/web/app/layout.tsx",
+    "apps/web/components/k/k.css",
+    "apps/web/components/k/page.css",
+    "apps/web/components/k/setting-parts.css",
+    "apps/web/components/k/shell.css",
+    "apps/web/features/F10/members/groups.css",
+    "apps/web/features/F10/members/members.css",
+    "apps/web/features/F3/connect-pc/connect-pc.css",
+    "apps/web/features/F4/doc/doc.css",
+    "apps/web/features/F4/doc/editor/editor.css",
+    "apps/web/features/F4/doc/notion/notion.css",
+    "apps/web/features/F4/ticket-list/filter-bar.css",
+    "apps/web/features/F6/thread/thread.css",
+    "apps/web/features/F7/calendar/calendar.css",
+    "apps/web/features/F7/saved/saved.css",
+    "apps/web/features/F9/knowledge/knowledge.css",
+    "apps/web/features/V2/list-table.css",
+    "apps/web/features/V2/v2.css"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2039-narrow.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F4/ticket-list/list-table.tsx",
+    "apps/web/features/F4/ticket-list/list-pick-bar.tsx",
+    "apps/web/features/F7/calendar/calendar-grid.tsx",
+    "apps/web/features/F7/calendar/calendar-span.ts",
+    "apps/web/features/F7/gantt/gantt-chart.tsx",
+    "apps/web/features/F7/gantt/gantt-group.ts",
+    "apps/web/features/F7/saved/condition-builder.tsx",
+    "apps/web/features/F10/member/views.tsx",
+    "apps/web/features/F5/room/talk.tsx",
+    "apps/web/features/F5/room/conv-tools.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2040-rest-mocks.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261229003000_quota_stop.sql",
+    "apps/api/src/features/F5/talk/**",
+    "apps/api/src/features/F5/delegate/people.ts",
+    "apps/api/src/features/F5/clone-room/**",
+    "05_flow/screen_api.d/K-758.py",
+    "05_flow/screen_api.d/K-763.py",
+    "05_flow/screen_api.d/K-774.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/k2042-quota-stop.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/k2042-quota-stop.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F5/room/**",
+    "apps/web/features/F5/delegate/**",
+    "apps/web/features/F4/create-ticket/**",
+    "apps/web/features/F10/ai-link/ai-link-screen.tsx",
+    "apps/web/features/V2/llm-routes/**",
+    "apps/web/app/(work)/settings/llm/**"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2042-quota-stop.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261229110000_payment_methods_both.sql",
+    "packages/billing/src/card-provider.ts",
+    "apps/api/src/features/F12/billing/card.ts",
+    "apps/api/src/features/F12/ops/card-charges.ts",
+    "apps/api/src/webhooks/payment.ts",
+    "apps/api/src/hooks/billing-card.ts",
+    "apps/api/src/hooks/ops-card-charges.ts",
+    "05_flow/screen_api.d/K-2043.py",
+    "apps/api/test/features/F12/card.kit.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/billing-card.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/**"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/billing-card.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/billing-card.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/post_workspace_payment_method_card_setup.test.ts",
+    "apps/api/test/generated/put_workspace_payment_method_card.test.ts",
+    "apps/api/test/generated/delete_workspace_payment_method_card.test.ts",
+    "apps/api/test/generated/post_ops_invoices_card_charges.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/billing/**",
+    "apps/web/features/F12/billing-setup/**",
+    "apps/web/features/V2/billing-setup/**",
+    "apps/web/features/F12/ops2/bills-screen.tsx",
+    "apps/web/features/F12/ops2/bills-shape.ts",
+    "apps/web/features/F12/ops2/use-ops-bills.ts",
+    "apps/web/features/F12/ops/ws-tenant-shape.ts",
+    "apps/web/lib/security-headers.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2043-payment-shape.test.ts",
+    "apps/web/tests/k/k2043-billing-setup.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261229090000_my_handed_tickets.sql",
+    "apps/api/src/features/F4/ticket-list/**",
+    "05_flow/screen_api.d/K-472.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F8/handed-mine.test.ts",
+    "apps/api/test/features/F7/list-counts.test.ts",
+    "apps/api/test/features/F4/ticket-list.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F4/ticket-list/**",
+    "apps/web/features/F7/due/**",
+    "apps/web/features/F7/overview/**",
+    "apps/web/features/F7/saved/filter-params.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2044-handed-mine.spec.ts",
+    "apps/web/tests/k/k478-filter.spec.ts",
+    "apps/web/tests/k/k478-filter-more.spec.ts",
+    "apps/web/tests/k/k251-ticket-list-mine.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F1/login/sign-in-code.ts",
+    "apps/api/src/features/F1/my-security/index.ts",
+    "apps/api/src/features/F1/recovery-help/index.ts",
+    "apps/api/src/features/F1/recovery-help/mail.ts",
+    "apps/api/src/features/F1/two-factor/index.ts",
+    "apps/api/src/features/F10/audit/ops-lines.ts",
+    "apps/api/src/features/F12/ops-recovery/index.ts",
+    "apps/api/src/features/F12/ops-recovery/mail.ts",
+    "apps/api/src/features/F12/ops/inbox-read.ts",
+    "apps/api/src/features/F12/ops/inbox-shape.ts",
+    "apps/api/src/features/F7/notifications/kinds.ts",
+    "apps/api/src/hooks/ops-recovery.ts",
+    "apps/api/src/hooks/recovery-help.ts",
+    "apps/api/src/hooks/two-factor.ts",
+    "packages/auth/src/index.ts",
+    "packages/auth/src/two_factor.ts",
+    "packages/db/migrations/20261229010000_two_factor_help.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F1/recovery-help.test.ts",
+    "apps/api/test/features/F12/ops-recovery.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/app/(dev)/dev/mock/f1/mocks.tsx",
+    "apps/web/app/(dev)/dev/mock/f10/mocks.tsx",
+    "apps/web/app/(dev)/dev/mock/f10/render-member.tsx",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/mocks.tsx",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/render-recovery.tsx",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/render.tsx",
+    "apps/web/components/k/auth-parts.css",
+    "apps/web/components/k/auth-parts.tsx",
+    "apps/web/features/F1/help/help-view.tsx",
+    "apps/web/features/F1/login/index.ts",
+    "apps/web/features/F1/login/login-form.tsx",
+    "apps/web/features/F1/login/views.css",
+    "apps/web/features/F1/login/views.tsx",
+    "apps/web/features/F1/security/two-factor-manage.tsx",
+    "apps/web/features/F1/security/two-factor.tsx",
+    "apps/web/features/F1/security/views.tsx",
+    "apps/web/features/F10/account/sessions-shape.ts",
+    "apps/web/features/F10/member/member-shape.ts",
+    "apps/web/features/F10/member/types.ts",
+    "apps/web/features/F10/member/views.tsx",
+    "apps/web/features/F12/ops2/inbox-screen.tsx",
+    "apps/web/features/F12/ops2/inbox-shape.ts",
+    "apps/web/features/F12/ops2/recovery-box.tsx",
+    "apps/web/features/F12/ops2/recovery-shape.ts",
+    "apps/web/features/F12/ops2/recovery.css",
+    "apps/web/features/F12/ops2/use-ops-inbox.ts",
+    "apps/web/features/F12/ops2/use-recovery.ts",
+    "apps/web/features/F12/ops2/views-inbox.tsx",
+    "apps/web/features/F12/ops2/views-recovery.tsx",
+    "apps/web/features/F7/notice/notice-text.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2045-recovery-shape.test.ts",
+    "apps/web/tests/k/k2045-two-factor-help.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/app/(work)/ai/done/page.tsx",
+    "apps/web/app/(work)/ai/layout.tsx",
+    "apps/web/app/(work)/ai/page.tsx",
+    "apps/web/app/(work)/ai/skills/skills-screen.tsx",
+    "apps/web/app/(work)/ai/talk/page.tsx",
+    "apps/web/app/(work)/ai/thread/page.tsx",
+    "apps/web/app/(work)/ai/thread/thread-page.tsx",
+    "apps/web/app/(work)/approvals/page.tsx",
+    "apps/web/app/(work)/knowledge/[id]/page.tsx",
+    "apps/web/app/(work)/knowledge/layout.tsx",
+    "apps/web/app/(work)/knowledge/page.tsx",
+    "apps/web/app/(work)/requests/[id]/page.tsx",
+    "apps/web/app/(work)/requests/layout.tsx",
+    "apps/web/app/(work)/requests/page.tsx",
+    "apps/web/components/k/app-link.tsx",
+    "apps/web/components/k/stale.tsx",
+    "apps/web/features/F11/portal/new-request-page.tsx",
+    "apps/web/features/F11/portal/request-page.tsx",
+    "apps/web/features/F11/requests/requests-page.tsx",
+    "apps/web/features/F11/requests/use-request-acts.ts",
+    "apps/web/features/F11/requests/use-requests.ts",
+    "apps/web/features/F12/billing/views.tsx",
+    "apps/web/features/F12/help/help-screen.tsx",
+    "apps/web/features/F12/help/views.tsx",
+    "apps/web/features/F4/links/views.tsx",
+    "apps/web/features/F4/repeat/repeat-page.tsx",
+    "apps/web/features/F4/ticket-list/list-side.tsx",
+    "apps/web/features/F4/versions/use-versions.ts",
+    "apps/web/features/F4/versions/versions-view.tsx",
+    "apps/web/features/F5/approve-complete/approve.css",
+    "apps/web/features/F5/approve-complete/queue-card.tsx",
+    "apps/web/features/F5/approve-complete/queue-table.tsx",
+    "apps/web/features/F5/approve-complete/queue.tsx",
+    "apps/web/features/F5/approve-complete/ticket-cells.tsx",
+    "apps/web/features/F5/room/done.tsx",
+    "apps/web/features/F5/room/room-done.tsx",
+    "apps/web/features/F5/room/room-frame.tsx",
+    "apps/web/features/F5/room/room-pages.tsx",
+    "apps/web/features/F5/room/room-talk.tsx",
+    "apps/web/features/F7/calendar/calendar-grid.tsx",
+    "apps/web/features/F7/calendar/calendar-view.tsx",
+    "apps/web/features/F7/calendar/no-date-tray.tsx",
+    "apps/web/features/F7/calendar/use-calendar-data.ts",
+    "apps/web/features/F7/overview/amounts.tsx",
+    "apps/web/features/F7/overview/mine-parts.tsx",
+    "apps/web/features/F7/overview/panels.tsx",
+    "apps/web/features/F8/handover/views.tsx",
+    "apps/web/features/F9/knowledge/knowledge-page.tsx",
+    "apps/web/features/V2/company-model/views.tsx",
+    "apps/web/features/V2/skills/views.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2046-steady-tabs.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/mcp/groups.ts",
+    "apps/api/src/mcp/gate.ts",
+    "apps/api/src/mcp/tools/**",
+    "packages/billing/src/mcp-plan.ts"
+   ],
+   "tests": [
+    "apps/api/test/mcp/mcp-core-context.test.ts",
+    "apps/api/test/features/F12/ops-mcp-plan-caps.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/billing/src/mcp-plan.ts",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-groups.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2047-plan-mcp-groups.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/ops-plan-mcp/**",
+    "apps/web/features/V2/ops-plans/log-flow.tsx",
+    "apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-groups.ts",
+    "apps/web/tests/k/ops-plan-mcp-mock.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2047-plan-mcp-tools.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/app/(work)/company-model/screen.tsx",
+    "apps/web/features/F10/invite/views.tsx",
+    "apps/web/features/F10/ws/admin-frame.tsx",
+    "apps/web/features/V2/company-model/views.tsx",
+    "apps/web/features/V2/company-model/company-model.css"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2048-company-model-ws.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F4/ticket-list/list-empty.tsx",
+    "apps/web/features/F4/home/views.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k251-ticket-list-mine.spec.ts",
+    "apps/web/tests/k/k453-home-suggest.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ticket-board/**",
+    "apps/web/features/V2/kanban.tsx",
+    "apps/web/features/V2/kanban.css",
+    "apps/web/features/F4/ticket-list/board-body.tsx",
+    "apps/web/features/F4/ticket-list/use-board.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2050-board.spec.ts",
+    "apps/web/test/k2050-board-data.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261229120000_ops_llm_no_metered.sql",
+    "apps/api/src/features/F12/ops/plans/shape.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-llm.test.ts",
+    "apps/api/test/features/F12/ops-plan-shape.test.ts",
+    "apps/api/test/features/F10/llm-routes.test.ts",
+    "apps/api/test/mcp/tools/llm-routes.test.ts",
+    "apps/api/test/features/F5/k2042-quota-stop.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-llm/**",
+    "apps/web/app/(ops)/ops/llm/**"
+   ],
+   "tests": [
+    "apps/web/test/k2025-ops-llm-shape.test.ts",
+    "apps/web/tests/k/k2025-ops-llm.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F7/saved/save-view-dialog.tsx",
+    "apps/web/features/F7/due/mine-chips-slot.tsx",
+    "apps/web/features/F4/ticket-list/list-filter.tsx",
+    "apps/web/features/F4/ticket-list/list-mine-parts.tsx",
+    "apps/web/features/F3/connect-pc/pc-cards.tsx",
+    "apps/web/features/F5/room/create-talk-aside.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k479-save-view.spec.ts",
+    "apps/web/tests/k/k478-filter.spec.ts",
+    "apps/web/tests/k/k478-filter-more.spec.ts",
+    "apps/web/tests/k/k1960-usage.spec.ts",
+    "apps/web/tests/k/k230-bridge-content.spec.ts",
+    "apps/web/tests/k/k767-create-talk.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261229121000_plan_managed_limit.sql",
+    "apps/api/src/features/F12/ops/plans/shape.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/ops-managed-limit.test.ts",
+    "apps/api/test/features/F12/ops-plan-shape.test.ts",
+    "apps/api/test/features/F12/ops-llm.test.ts",
+    "apps/api/test/features/F5/k2042-quota-stop.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/ops2/plan-shape.ts",
+    "apps/web/features/F12/ops2/views-plan-shape.tsx",
+    "apps/web/features/F12/ops2/plans-shape.ts",
+    "apps/web/features/F12/ops2/plan-add-shape.ts",
+    "apps/web/features/V2/ops-plans/**",
+    "apps/web/features/V2/ops-llm/**"
+   ],
+   "tests": [
+    "apps/web/test/k2059-managed-limit.test.ts",
+    "apps/web/tests/k/k2059-managed-limit.spec.ts"
+   ]
   }
  ],
  "reads_ok": {
@@ -11416,7 +11964,27 @@
   "apps/web/tests/k/k2032-ops-catalog.spec.ts": "答えの見本 ops-catalog-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2032",
   "apps/web/tests/k/k2033-ops-audit.spec.ts": "答えの見本 ops-audit-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2033",
   "apps/web/tests/k/k2034-knowledge-upload.spec.ts": "答えの見本 knowledge-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2034",
-  "apps/web/tests/k/k2034-ws-nav.spec.ts": "答えの見本 k2024-kit.ts・f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2034"
+  "apps/web/tests/k/k2034-ws-nav.spec.ts": "答えの見本 k2024-kit.ts・f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2034",
+  "apps/web/tests/k/k2035-ledger-nav.spec.ts": "答えの見本 k2019-records-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2035",
+  "apps/web/tests/k/k2036-steady-nav.spec.ts": "道具 f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2036",
+  "apps/web/tests/k/k2037-today.spec.ts": "道具 k2037-today-mock.ts・list-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2037",
+  "apps/web/tests/k/k2037-today-more.spec.ts": "道具 k2037-today-mock.ts・list-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2037",
+  "apps/web/tests/k/k2038-ops-steady.spec.ts": "道具 ops-mock.ts ほかを読む（実ブラウザの試験は web の組が流す）・K-2038",
+  "apps/web/tests/k/k2039-narrow.spec.ts": "道具 f10-kit.ts・_lib/f4-flow.ts を読む（実ブラウザの試験は web の組が流す）・K-2039",
+  "apps/web/tests/k/k2042-quota-stop.spec.ts": "道具 room-mock.ts・approve-complete.harness.ts を読む（実ブラウザの試験は web の組が流す）・K-2042",
+  "apps/web/tests/k/k2043-billing-setup.spec.ts": "答えの見本 billing-mock.ts・ops-bills-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2043",
+  "apps/web/test/k2043-payment-shape.test.ts": "答えの見本 billing-mock.ts を読む・K-2043",
+  "apps/web/tests/k/k2044-handed-mine.spec.ts": "答えの見本 f7-list-mock.ts・list-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2044",
+  "apps/api/test/features/F12/ops-recovery.test.ts": "道具 ops-act.harness.ts を読む（本物の DB の試験は api の組が流す）・K-2045",
+  "apps/web/test/k2045-recovery-shape.test.ts": "部品の値の関数だけを読む単体・K-2045",
+  "apps/web/tests/k/k2045-two-factor-help.spec.ts": "道具 ops-mock.ts・ops-inbox-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2045",
+  "apps/web/tests/k/k2046-steady-tabs.spec.ts": "道具 *-mock.ts・approve-complete.harness.ts を読む（実ブラウザの試験は web の組が流す）・K-2046",
+  "apps/web/test/k2047-plan-mcp-groups.test.ts": "まとまりの名前と説明の正本 packages/billing/src/mcp-plan.ts の字を readFileSync で読み、下見と試験の見本 plan-mcp-groups.ts と照らす（data_links に書いた）・K-2047",
+  "apps/web/tests/k/k2047-plan-mcp-tools.spec.ts": "答えの見本 ops-plan-mcp-mock.ts・ops-plans-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2047",
+  "apps/web/tests/k/k2048-company-model-ws.spec.ts": "道具 k2020-kit.ts・f10-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2048",
+  "apps/web/tests/k/k2020-company-model.spec.ts": "道具 k2020-kit.ts を読む（実ブラウザの試験は web の組が流す）・K-2048",
+  "apps/web/tests/k/k2050-board.spec.ts": "道具 list-mock.ts・notion-detail-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2050",
+  "apps/web/tests/k/k2059-managed-limit.spec.ts": "答えの見本 ops-plans-mock.ts・ops-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2059"
  },
  "web_select": {
   "_doc": "web の組でチケットの範囲の回に流す画面の試験の選び方（K-177・scripts/ci/web_select.py）。registry：みんなが書き足す一覧のファイル（作った人で選ばない）。all_on：変えたら全部の物。web_own：画面ごとのコード（作ったチケットの試験・当たらなければ全部）。web_tests：試験の置き場。gates：専用の段の画面の試験（G48・G59 の一覧に無く、その段が流す。tests が試験・on が変えたらその段を起こすファイル・K-238）。always_when_enrolled：突き合わせに入れた組が在るとき、画面の組が起きる回には必ず選ぶ段（K-379）",

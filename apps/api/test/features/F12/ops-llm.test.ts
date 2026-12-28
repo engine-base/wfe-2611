@@ -341,7 +341,8 @@ describe("K-2025 読む（全社）", () => {
     const { r, j } = await list();
     expect(r.status).toBe(200);
     expect(JSON.stringify(j)).not.toContain("metered");
-    const plans = (await t.json(await t.act(ops, "GET", PLANS_PATH))).data as Row[];
+    const planner = await t.ops("プラン", ["plan_propose"]);
+    const plans = (await t.json(await t.act(planner, "GET", PLANS_PATH))).data as Row[];
     const team = plans.find((p) => p["plan_key"] === "team");
     expect((team?.["quotas"] as Row[]).map((q) => q["key"])).toEqual(["llm_managed"]);
     const p = await t.plan("team");

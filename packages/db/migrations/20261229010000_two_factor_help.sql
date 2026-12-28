@@ -12,6 +12,9 @@
 --   番号・鍵・リカバリーコードの中身は、答え・記録・誤りの文のどこにも入れない。
 --   認証の表 kaname_auth は migrateAuth が後で作るので、触るのは plpgsql の中だけ（0113 と同じ）
 
+-- 運営が外した時に、その人のログインを切った訳
+insert into revoke_reasons (key, label) values ('two_factor_reset', '運営が 2 段階認証を外した') on conflict (key) do nothing;
+
 create table if not exists app.two_factor_helps (
   id uuid primary key default gen_random_uuid(),
   auth_user_id text not null,

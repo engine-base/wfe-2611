@@ -19,10 +19,16 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.get("/api/v1/ops/inquiries/:id", op(deps, "getOpsInquiry"));
   app.patch("/api/v1/ops/inquiries/:id", op(deps, "updateOpsInquiry"));
   app.post("/api/v1/ops/inquiries/:id/notes", op(deps, "addOpsInquiryNote"));
+  app.post("/api/v1/ops/inquiries/:id/recovery/code", op(deps, "sendOpsRecoveryCode"));
+  app.post("/api/v1/ops/inquiries/:id/recovery/code/check", op(deps, "checkOpsRecoveryCode"));
+  app.put("/api/v1/ops/inquiries/:id/recovery/contact", op(deps, "saveOpsRecoveryContact"));
+  app.post("/api/v1/ops/inquiries/:id/recovery/refuse", op(deps, "refuseOpsRecovery"));
+  app.post("/api/v1/ops/inquiries/:id/recovery/reset", op(deps, "resetOpsTwoFactor"));
   app.post("/api/v1/ops/inquiries/:id/replies", op(deps, "replyOpsInquiry"));
   app.get("/api/v1/ops/invoice-template", op(deps, "getOpsInvoiceTemplate"));
   app.put("/api/v1/ops/invoice-template", op(deps, "updateOpsInvoiceTemplate"));
   app.get("/api/v1/ops/invoices", op(deps, "listOpsInvoices"));
+  app.post("/api/v1/ops/invoices/card-charges", op(deps, "chargeOpsCardInvoices"));
   app.post("/api/v1/ops/invoices/issue", op(deps, "issueOpsInvoices"));
   app.post("/api/v1/ops/invoices/:id/payments", op(deps, "recordPayment"));
   app.get("/api/v1/ops/llm", op(deps, "getOpsLlm"));
@@ -55,6 +61,8 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.post("/api/v1/ops/plans/:plan_key/recommend", op(deps, "recommendOpsPlan"));
   app.get("/api/v1/ops/pwned", op(deps, "listOpsPwned"));
   app.post("/api/v1/ops/pwned/pending/ack", op(deps, "ackOpsPwnedPending"));
+  app.get("/api/v1/ops/recovery_settings", op(deps, "getOpsRecoverySettings"));
+  app.put("/api/v1/ops/recovery_settings", op(deps, "updateOpsRecoverySettings"));
   app.get("/api/v1/ops/shell", op(deps, "getOpsShell"));
   app.get("/api/v1/ops/skills", op(deps, "listOpsSkills"));
   app.post("/api/v1/ops/skills", op(deps, "createOpsSkill"));

@@ -12,5 +12,4 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.post("/api/v1/members/:id/resume", op(deps, "resumeMember"));
   app.patch("/api/v1/members/:id/role", op(deps, "updateMemberRole"));
   app.post("/api/v1/members/:id/suspend", op(deps, "suspendMember"));
-  app.post("/api/v1/members/:id/two-factor/reset", op(deps, "resetMemberTwoFactor"));
 }

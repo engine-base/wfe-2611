@@ -6,12 +6,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { setupDone, signupViaApi } from "../_lib/api";
 import { expectArrived } from "../_lib/arrive";
 import { openAt } from "./f10-kit";
+import { afterPaints } from "./kit";
 
 const WS = 'aside[aria-label="ワークスペースの管理の中"]';
 const ME = 'aside[aria-label="自分の設定の中"]';
 const LEFT = 'nav[aria-label="メニュー"]';
 /** 口の答えを遅らせる間（読み込み中の形が何回か描かれる長さ） */
-const SLOW_MS = 250;
+const SLOW_PAINTS = 15;
 
 const WS_ROWS = [
   ["チケットの設定", "/workspace/ticket-settings"],
@@ -52,7 +53,7 @@ test.beforeEach(async () => {
 async function slow(page: Page): Promise<void> {
   await page.route(/127\.0\.0\.1:38617/, (r) => r.fulfill({ status: 404, body: "" }));
   await page.route(/\/api\/v1\//, async (r) => {
-    if (r.request().method() === "GET") await new Promise((done) => setTimeout(done, SLOW_MS));
+    if (r.request().method() === "GET") await afterPaints(page, SLOW_PAINTS);
     await r.fallback();
   });
 }

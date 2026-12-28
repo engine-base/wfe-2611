@@ -66,6 +66,7 @@ const PLACES: Readonly<Record<string, Place>> = {
   "features/F10/ws/audit-screen.tsx": { n: 1, at: "頁の枠の中（記録の並びの所）" },
   "features/F10/ws/settings.tsx": { n: 1, at: "頁の枠の中" },
   "features/F11/requests/requests-page.tsx": { n: 3, at: "頁の枠ごと 2・頁の枠の中の区画 1（形 lines）" },
+  "features/F12/billing-setup/billing-setup-screen.tsx": { n: 1, at: "頁の枠ごと（PageLoading・K-2043）" },
   "features/F12/billing/views.tsx": { n: 1, at: "頁の枠 PageBody の中" },
   "features/F12/help/help-screen.tsx": {
     n: 1,
@@ -391,7 +392,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 83, sites: 109 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 84, sites: 110 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {

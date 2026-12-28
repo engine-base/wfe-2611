@@ -136,6 +136,7 @@ const PLAN_TESTS: Readonly<Record<string, "stage" | "own" | "nodb">> = {
   "apps/api/test/features/F12/flow-billing-plan.test.ts": "stage",
   "apps/api/test/features/F12/ops-catalog.test.ts": "stage",
   "apps/api/test/features/F12/ops-llm.test.ts": "stage",
+  "apps/api/test/features/F12/ops-managed-limit.test.ts": "stage",
   "apps/api/test/features/F12/ops-mcp-plan-caps.test.ts": "stage",
   "apps/api/test/features/F12/ops-plan-keys.test.ts": "stage",
   "apps/api/test/features/F12/ops-plan-shape.test.ts": "stage",
@@ -458,7 +459,9 @@ async function expectOpsDefaults(c: pg.PoolClient, when: string): Promise<void> 
     `${when}：規約とプライバシーの版`,
   ).toBe(2);
   expect(
-    await n("select count(*) as n from ledger_limits where tenant_id is null and key in ('ledgers', 'record_list_max')"),
+    await n(
+      "select count(*) as n from ledger_limits where tenant_id is null and key in ('ledgers', 'record_list_max')",
+    ),
     `${when}：台帳の数の上限の全体の既定`,
   ).toBe(2);
   expect(

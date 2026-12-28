@@ -337,8 +337,8 @@
   },
   {
    "method": "POST",
-   "path": "/api/v1/auth/recovery/admin-request",
-   "implementation_path": "apps/api/src/routes/security_events.ts::requestAdminRecovery",
+   "path": "/api/v1/auth/recovery/help",
+   "implementation_path": "apps/api/src/routes/inquiries.ts::requestRecoveryHelp",
    "screen_ids_referencing": [
     "login"
    ],
@@ -761,7 +761,7 @@
    "path": "/api/v1/bridge/jobs/:id/task-note",
    "implementation_path": "apps/api/src/routes/bridge_jobs.ts::reportTaskNote",
    "screen_ids_referencing": [
-    "tasks"
+    "tickets"
    ],
    "acts": [
     "A14",
@@ -2229,7 +2229,7 @@
    "path": "/api/v1/me/talk-digest-items/:id",
    "implementation_path": "apps/api/src/routes/daily_plans.ts::updateTalkDigestItem",
    "screen_ids_referencing": [
-    "tasks"
+    "tickets"
    ],
    "acts": [
     "A92"
@@ -2240,7 +2240,7 @@
    "path": "/api/v1/me/task-day",
    "implementation_path": "apps/api/src/routes/daily_plans.ts::getMyTaskDay",
    "screen_ids_referencing": [
-    "tasks"
+    "tickets"
    ],
    "acts": [
     "A55"
@@ -2251,7 +2251,7 @@
    "path": "/api/v1/me/task-day",
    "implementation_path": "apps/api/src/routes/daily_plans.ts::commitMyTaskDay",
    "screen_ids_referencing": [
-    "tasks"
+    "tickets"
    ],
    "acts": [
     "A55"
@@ -2262,7 +2262,7 @@
    "path": "/api/v1/me/task-day/close",
    "implementation_path": "apps/api/src/routes/daily_plans.ts::closeMyTaskDay",
    "screen_ids_referencing": [
-    "tasks"
+    "tickets"
    ],
    "acts": [
     "A56"
@@ -2273,7 +2273,7 @@
    "path": "/api/v1/me/task-day/notes",
    "implementation_path": "apps/api/src/routes/daily_plans.ts::getMyTaskNotes",
    "screen_ids_referencing": [
-    "tasks"
+    "tickets"
    ],
    "acts": [
     "A14"
@@ -2284,7 +2284,7 @@
    "path": "/api/v1/me/task-day/notes",
    "implementation_path": "apps/api/src/routes/daily_plans.ts::requestMyTaskNote",
    "screen_ids_referencing": [
-    "tasks"
+    "tickets"
    ],
    "acts": [
     "A14",
@@ -2296,7 +2296,7 @@
    "path": "/api/v1/me/task-queue",
    "implementation_path": "apps/api/src/routes/tickets.ts::listMyTaskQueue",
    "screen_ids_referencing": [
-    "tasks"
+    "tickets"
    ],
    "acts": [
     "A50"
@@ -2498,18 +2498,6 @@
    ],
    "acts": [
     "A62"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/members/:id/two-factor/reset",
-   "implementation_path": "apps/api/src/routes/security_events.ts::resetMemberTwoFactor",
-   "screen_ids_referencing": [
-    "member-detail",
-    "mfa-setup"
-   ],
-   "acts": [
-    "A04"
    ]
   },
   {
@@ -2745,6 +2733,61 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/ops/inquiries/:id/recovery/code",
+   "implementation_path": "apps/api/src/routes/inquiries.ts::sendOpsRecoveryCode",
+   "screen_ids_referencing": [
+    "ops-support"
+   ],
+   "acts": [
+    "A70"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/inquiries/:id/recovery/code/check",
+   "implementation_path": "apps/api/src/routes/inquiries.ts::checkOpsRecoveryCode",
+   "screen_ids_referencing": [
+    "ops-support"
+   ],
+   "acts": [
+    "A70"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/inquiries/:id/recovery/contact",
+   "implementation_path": "apps/api/src/routes/inquiries.ts::saveOpsRecoveryContact",
+   "screen_ids_referencing": [
+    "ops-support"
+   ],
+   "acts": [
+    "A70"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/inquiries/:id/recovery/refuse",
+   "implementation_path": "apps/api/src/routes/inquiries.ts::refuseOpsRecovery",
+   "screen_ids_referencing": [
+    "ops-support"
+   ],
+   "acts": [
+    "A70"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/inquiries/:id/recovery/reset",
+   "implementation_path": "apps/api/src/routes/inquiries.ts::resetOpsTwoFactor",
+   "screen_ids_referencing": [
+    "ops-support"
+   ],
+   "acts": [
+    "A70"
+   ]
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/ops/inquiries/:id/replies",
    "implementation_path": "apps/api/src/routes/messages.ts::replyOpsInquiry",
    "screen_ids_referencing": [
@@ -2791,6 +2834,17 @@
    "method": "POST",
    "path": "/api/v1/ops/invoices/:id/payments",
    "implementation_path": "apps/api/src/routes/payments.ts::recordPayment",
+   "screen_ids_referencing": [
+    "ops-billing"
+   ],
+   "acts": [
+    "A72"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/invoices/card-charges",
+   "implementation_path": "apps/api/src/routes/invoices.ts::chargeOpsCardInvoices",
    "screen_ids_referencing": [
     "ops-billing"
    ],
@@ -3137,6 +3191,28 @@
    ],
    "acts": [
     "A138"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ops/recovery_settings",
+   "implementation_path": "apps/api/src/routes/inquiries.ts::getOpsRecoverySettings",
+   "screen_ids_referencing": [
+    "ops-support"
+   ],
+   "acts": [
+    "A70"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ops/recovery_settings",
+   "implementation_path": "apps/api/src/routes/inquiries.ts::updateOpsRecoverySettings",
+   "screen_ids_referencing": [
+    "ops-support"
+   ],
+   "acts": [
+    "A70"
    ]
   },
   {
@@ -4761,7 +4837,7 @@
    "path": "/api/v1/tickets/:id/task-mark",
    "implementation_path": "apps/api/src/routes/tickets.ts::setTicketTaskMark",
    "screen_ids_referencing": [
-    "tasks"
+    "tickets"
    ],
    "acts": [
     "A50"
@@ -4997,6 +5073,39 @@
    ],
    "acts": [
     "A36"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/workspace/payment-method/card",
+   "implementation_path": "apps/api/src/routes/payment_methods.ts::saveCard",
+   "screen_ids_referencing": [
+    "billing-setup"
+   ],
+   "acts": [
+    "A05"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/workspace/payment-method/card",
+   "implementation_path": "apps/api/src/routes/payment_methods.ts::removeCard",
+   "screen_ids_referencing": [
+    "billing-setup"
+   ],
+   "acts": [
+    "A05"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workspace/payment-method/card-setup",
+   "implementation_path": "apps/api/src/routes/payment_methods.ts::startCardSetup",
+   "screen_ids_referencing": [
+    "billing-setup"
+   ],
+   "acts": [
+    "A05"
    ]
   },
   {

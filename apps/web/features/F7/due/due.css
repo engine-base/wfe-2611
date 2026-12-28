@@ -46,7 +46,7 @@
 .k-f7-due-mark[data-kind="handed"] {
   box-sizing: border-box;
   min-width: 0;
-  max-width: 50%;
+  max-width: var(--k-c-handed-mark-max-width);
   margin-inline-end: var(--k-s-sm);
   align-self: flex-start;
   background: var(--k-st-progress-container);

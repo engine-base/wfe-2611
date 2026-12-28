@@ -177,14 +177,15 @@ test("K2050-UI-004 絞り：グループ・帯の欄・言葉が一覧の口に�
   await open(page, `${PATH}&scope=${SALES}&done=false&assignee_ids=${ME}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("営業");
   await expect(lanes(page)).toHaveCount(4);
-  const first = boardCalls(m).at(-1)!;
-  expect(Object.fromEntries(first)).toEqual({
-    view: "all",
-    scope_id: SALES,
-    done: "false",
-    assignee_ids: ME,
-    limit: "50",
-  });
+  await expect
+    .poll(() => Object.fromEntries(boardCalls(m).at(-1) ?? []))
+    .toEqual({
+      view: "all",
+      scope_id: SALES,
+      done: "false",
+      assignee_ids: ME,
+      limit: "50",
+    });
   const list = await views(page).getByRole("link", { name: "一覧", exact: true }).getAttribute("href");
   const to = new URL(list ?? "", "http://x").searchParams;
   expect([to.get("view"), to.get("scope"), to.get("done"), to.get("assignee_ids")]).toEqual([
@@ -220,7 +221,7 @@ test("K2050-UI-005 続き：次が在る時だけ、読んだ分だけだと分�
   await expect(lane(page, "完了", 1)).toBeVisible();
   // 読む間に動いて 2 回出た行は 1 枚だけ
   await expect(board(page).getByRole("listitem")).toHaveCount(4);
-  expect(boardCalls(m).map((q) => q.get("cursor"))).toEqual([null, "next-1", "next-1"]);
+  await expect.poll(() => boardCalls(m).map((q) => q.get("cursor"))).toEqual([null, "next-1", "next-1"]);
   await expect(more(page)).toHaveCount(0);
   await expect(main(page).getByText(/^読み込んだ/)).toHaveCount(0);
 });
@@ -285,7 +286,7 @@ test("K2050-UI-008 初めの読みを増やさない：/tickets を開いても�
   await open(other, PATH);
   await expect(lanes(other)).toHaveCount(4);
   await expectArrived(other, (u) => u.search === "?view=board");
-  expect([b.m.listCalls.length, b.stages.reads]).toEqual([1, 1]);
+  await expect.poll(() => [b.m.listCalls.length, b.stages.reads]).toEqual([1, 1]);
 });
 
 test("K2050-UI-009 窓で状態を替えると、カンバンを読み直してカードが新しい列に移る", async ({ page }) => {

@@ -591,7 +591,7 @@ button.k-ws-switch {
      ホームの棒の無い端末では足す分が 0 */
   :root {
     --shell-safe-bottom: env(safe-area-inset-bottom, 0px);
-    --k-c-shell-tabs-height: calc(60px + var(--shell-safe-bottom));
+    --k-c-shell-tabs-height: calc(var(--k-c-shell-tabs-row-height) + var(--shell-safe-bottom));
   }
   /* 左のメニューは下のタブとメニューの引き出しへ。上の帯は残し（2026-11-18 代表）、会社の印・画面の題・探す・知らせ・自分のアイコンを置く */
   .k-nav {

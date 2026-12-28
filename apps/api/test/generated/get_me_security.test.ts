@@ -10,7 +10,7 @@ describe("GET /api/v1/me/security", () => {
     expect(readFileSync("apps/api/test/features/F1/my-security.test.ts", "utf8")).toContain("K308-API-001");
   });
   it("test_get_me_security_ok_2", () => {
-    // EVENT-DRIVEN: WHEN GET /api/v1/me/security が「端末でパスキーを登録する／認証アプリを登録してバックアップコードを保管する」として呼ばれたとき THEN Kaname は「パスキーの公開鍵・TOTP の鍵を暗号化して保管」を行い 2xx を返す
+    // EVENT-DRIVEN: WHEN GET /api/v1/me/security が「端末でパスキーを登録する／認証アプリを登録してリカバリーコードを保管する」として呼ばれたとき THEN Kaname は「パスキーの公開鍵・TOTP の鍵を暗号化して保管」を行い 2xx を返す
     // 本物の試験：apps/api/test/features/F1/my-security.test.ts の「K308-API-002」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F1/my-security.test.ts", "utf8")).toContain("K308-API-002");
   });

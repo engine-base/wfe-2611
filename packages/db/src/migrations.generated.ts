@@ -428,4 +428,10 @@ export const MIGRATIONS = [
   "20261228210400_bridge_new_kinds.sql",
   "20261228220000_ops_audit_read.sql",
   "20261228220100_knowledge_uploads.sql",
+  "20261229003000_quota_stop.sql",
+  "20261229010000_two_factor_help.sql",
+  "20261229090000_my_handed_tickets.sql",
+  "20261229110000_payment_methods_both.sql",
+  "20261229120000_ops_llm_no_metered.sql",
+  "20261229121000_plan_managed_limit.sql",
 ] as const;

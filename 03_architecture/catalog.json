@@ -5,16 +5,16 @@
   "D-128.129"
  ],
  "counts": {
-  "api": 456,
-  "api_built": 416,
-  "api_only_later_phase": 24,
+  "api": 466,
+  "api_built": 427,
+  "api_only_later_phase": 23,
   "legacy_routes": 16,
-  "db": 204,
+  "db": 207,
   "ui": 30,
   "packages": 13,
-  "errors": 613,
+  "errors": 620,
   "stack": 85,
-  "env": 55
+  "env": 58
  },
  "api": [
   {
@@ -534,20 +534,20 @@
    ]
   },
   {
-   "op": "requestAdminRecovery",
+   "op": "requestRecoveryHelp",
    "method": "POST",
-   "path": "/api/v1/auth/recovery/admin-request",
+   "path": "/api/v1/auth/recovery/help",
    "what": "作成・実行（auth）— ログインする（パスキー／パスワード＋2 段階）",
    "flows": [
     "F1"
    ],
    "only_later_phase": false,
    "tables": [
-    "security_events"
+    "inquiries"
    ],
    "status": "契約だけ（501）",
    "owner_tickets": [
-    "K-305"
+    "K-2045"
    ]
   },
   {
@@ -1180,7 +1180,7 @@
    "op": "reportTaskNote",
    "method": "POST",
    "path": "/api/v1/bridge/jobs/:id/task-note",
-   "what": "作成・実行（bridge）— タスクをひらいて、自分のAI の申し送りを読む／「昨日の会話をまとめる」を押して、まとめの行を直す・消す",
+   "what": "作成・実行（bridge）— チケットの「今日やること」をひらいて、自分のAI の申し／「昨日の会話をまとめる」を押して、まとめの行を直す・消す",
    "flows": [
     "F7"
    ],
@@ -3505,7 +3505,7 @@
    "op": "closeMyTaskDay",
    "method": "POST",
    "path": "/api/v1/me/task-day/close",
-   "what": "作成・実行（me）— 夕方、残ったものを 明日へ／消す に振り分けてその日を締",
+   "what": "作成・実行（me）— 夕方、残ったチケットを 明日へ／今日から外す に振り分け",
    "flows": [
     "F7"
    ],
@@ -3522,7 +3522,7 @@
    "op": "getMyTaskNotes",
    "method": "GET",
    "path": "/api/v1/me/task-day/notes",
-   "what": "取得（me）— タスクをひらいて、自分のAI の申し送りを読む",
+   "what": "取得（me）— チケットの「今日やること」をひらいて、自分のAI の申し",
    "flows": [
     "F7"
    ],
@@ -3539,7 +3539,7 @@
    "op": "requestMyTaskNote",
    "method": "POST",
    "path": "/api/v1/me/task-day/notes",
-   "what": "作成・実行（me）— タスクをひらいて、自分のAI の申し送りを読む／「昨日の会話をまとめる」を押して、まとめの行を直す・消す",
+   "what": "作成・実行（me）— チケットの「今日やること」をひらいて、自分のAI の申し／「昨日の会話をまとめる」を押して、まとめの行を直す・消す",
    "flows": [
     "F7"
    ],
@@ -3867,21 +3867,6 @@
    "status": "作った",
    "owner_tickets": [
     "K-814"
-   ]
-  },
-  {
-   "op": "resetMemberTwoFactor",
-   "method": "POST",
-   "path": "/api/v1/members/:id/two-factor/reset",
-   "what": "作成・実行（members）— 2段階認証を設定する",
-   "flows": [],
-   "only_later_phase": true,
-   "tables": [
-    "security_events"
-   ],
-   "status": "契約だけ（501）",
-   "owner_tickets": [
-    "K-73"
    ]
   },
   {
@@ -4242,6 +4227,91 @@
    ]
   },
   {
+   "op": "sendOpsRecoveryCode",
+   "method": "POST",
+   "path": "/api/v1/ops/inquiries/:id/recovery/code",
+   "what": "作成・実行（ops）— 問い合わせに答える",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "inquiries"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2045"
+   ]
+  },
+  {
+   "op": "checkOpsRecoveryCode",
+   "method": "POST",
+   "path": "/api/v1/ops/inquiries/:id/recovery/code/check",
+   "what": "作成・実行（ops）— 問い合わせに答える",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "inquiries"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2045"
+   ]
+  },
+  {
+   "op": "saveOpsRecoveryContact",
+   "method": "PUT",
+   "path": "/api/v1/ops/inquiries/:id/recovery/contact",
+   "what": "置き換え（ops）— 問い合わせに答える",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "inquiries"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2045"
+   ]
+  },
+  {
+   "op": "refuseOpsRecovery",
+   "method": "POST",
+   "path": "/api/v1/ops/inquiries/:id/recovery/refuse",
+   "what": "作成・実行（ops）— 問い合わせに答える",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "inquiries"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2045"
+   ]
+  },
+  {
+   "op": "resetOpsTwoFactor",
+   "method": "POST",
+   "path": "/api/v1/ops/inquiries/:id/recovery/reset",
+   "what": "作成・実行（ops）— 問い合わせに答える",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "inquiries"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2045"
+   ]
+  },
+  {
    "op": "replyOpsInquiry",
    "method": "POST",
    "path": "/api/v1/ops/inquiries/:id/replies",
@@ -4326,6 +4396,23 @@
    "status": "作った",
    "owner_tickets": [
     "K-982"
+   ]
+  },
+  {
+   "op": "chargeOpsCardInvoices",
+   "method": "POST",
+   "path": "/api/v1/ops/invoices/card-charges",
+   "what": "作成・実行（ops）— 請求書を出し、入金を記録する",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "invoices"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2043"
    ]
   },
   {
@@ -4865,6 +4952,40 @@
    "owner_tickets": [
     "K-72",
     "K-1110"
+   ]
+  },
+  {
+   "op": "getOpsRecoverySettings",
+   "method": "GET",
+   "path": "/api/v1/ops/recovery_settings",
+   "what": "取得（ops）— 問い合わせに答える",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "inquiries"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2045"
+   ]
+  },
+  {
+   "op": "updateOpsRecoverySettings",
+   "method": "PUT",
+   "path": "/api/v1/ops/recovery_settings",
+   "what": "置き換え（ops）— 問い合わせに答える",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "inquiries"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2045"
    ]
   },
   {
@@ -5726,7 +5847,7 @@
    "op": "createSavedView",
    "method": "POST",
    "path": "/api/v1/saved_views",
-   "what": "作成・実行（saved_views）— 見え方を切り替える（一覧と詳細・カレンダー・ガント）",
+   "what": "作成・実行（saved_views）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ",
    "flows": [
     "F7"
    ],
@@ -5744,7 +5865,7 @@
    "op": "updateSavedView",
    "method": "PATCH",
    "path": "/api/v1/saved_views/:id",
-   "what": "更新（saved_views）— 見え方を切り替える（一覧と詳細・カレンダー・ガント）",
+   "what": "更新（saved_views）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ",
    "flows": [
     "F7"
    ],
@@ -5761,7 +5882,7 @@
    "op": "deleteSavedView",
    "method": "DELETE",
    "path": "/api/v1/saved_views/:id",
-   "what": "削除（saved_views）— 見え方を切り替える（一覧と詳細・カレンダー・ガント）",
+   "what": "削除（saved_views）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ",
    "flows": [
     "F7"
    ],
@@ -5831,7 +5952,7 @@
    "op": "setScopeFavorite",
    "method": "PUT",
    "path": "/api/v1/scopes/:id/favorite",
-   "what": "置き換え（scopes）— 見え方を切り替える（一覧と詳細・カレンダー・ガント）",
+   "what": "置き換え（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ",
    "flows": [
     "F7"
    ],
@@ -5848,7 +5969,7 @@
    "op": "unsetScopeFavorite",
    "method": "DELETE",
    "path": "/api/v1/scopes/:id/favorite",
-   "what": "削除（scopes）— 見え方を切り替える（一覧と詳細・カレンダー・ガント）",
+   "what": "削除（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ",
    "flows": [
     "F7"
    ],
@@ -5865,7 +5986,7 @@
    "op": "getScopeOverview",
    "method": "GET",
    "path": "/api/v1/scopes/:id/overview",
-   "what": "取得（scopes）— 見え方を切り替える（一覧と詳細・カレンダー・ガント）",
+   "what": "取得（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ",
    "flows": [
     "F7"
    ],
@@ -5918,7 +6039,7 @@
    "op": "getShell",
    "method": "GET",
    "path": "/api/v1/shell",
-   "what": "取得（shell）— 見え方を切り替える（一覧と詳細・カレンダー・ガント）",
+   "what": "取得（shell）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ",
    "flows": [
     "F7"
    ],
@@ -6724,7 +6845,7 @@
    "op": "listTickets",
    "method": "GET",
    "path": "/api/v1/tickets",
-   "what": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認で絞る・くり返すチケットで絞る・並べ",
+   "what": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認・渡されたもので絞る・くり返すチケッ",
    "flows": [
     "F4",
     "F7"
@@ -7746,6 +7867,57 @@
    ]
   },
   {
+   "op": "saveCard",
+   "method": "PUT",
+   "path": "/api/v1/workspace/payment-method/card",
+   "what": "置き換え（workspace）— 支払い方法を登録する（カードか請求書払い）・変える",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "payment_methods"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2043"
+   ]
+  },
+  {
+   "op": "removeCard",
+   "method": "DELETE",
+   "path": "/api/v1/workspace/payment-method/card",
+   "what": "削除（workspace）— 支払い方法を登録する（カードか請求書払い）・変える",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "payment_methods"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2043"
+   ]
+  },
+  {
+   "op": "startCardSetup",
+   "method": "POST",
+   "path": "/api/v1/workspace/payment-method/card-setup",
+   "what": "作成・実行（workspace）— 支払い方法を登録する（カードか請求書払い）・変える",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "payment_methods"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2043"
+   ]
+  },
+  {
    "op": "updateWorkspacePermissions",
    "method": "PATCH",
    "path": "/api/v1/workspace/permissions",
@@ -7994,8 +8166,8 @@
   },
   {
    "table": "billing_events",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "internal",
+   "why": "決済の会社からの知らせの写し（同じ出来事は 1 回だけ）。受け口 /api/webhooks/payment が app.payment_event_apply で書く（K-2043）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -8996,8 +9168,16 @@
   },
   {
    "table": "payment_methods",
-   "class": "frozen",
-   "why": "どの口もコードも使わない。後のフェーズ用に先に作ってあった表（D-128.127）",
+   "class": "internal",
+   "why": "会社の支払い方法（カードの参照・ブランド・下 4 桁・期限だけ）。DB の関数 app.payment_customer・payment_card_save・payment_card_remove が書き、app.payment_view が読む（K-2043）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "payment_settings",
+   "class": "internal",
+   "why": "引き落としの日・猶予の日数・1 回に始める件数などの設定（app スキーマ・アプリの役は直に触れない）。支払いの関数が app.payment_setting で読む（K-2043）",
    "writes": [],
    "reads": [],
    "boundary": false
@@ -9679,6 +9859,22 @@
    "boundary": false
   },
   {
+   "table": "two_factor_help_settings",
+   "class": "internal",
+   "why": "外す前に要る確かめの設定（全体で 1 行・K-2045・D-215.1）。口 getOpsRecoverySettings・updateOpsRecoverySettings が app の関数を通して読み書きする",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "two_factor_helps",
+   "class": "internal",
+   "why": "2 段階認証で入れなくなった人の頼みと、運営の確かめ（K-2045・D-215.1）。app の関数だけが読み書きし、受信箱の 1 件の two_factor_help として出る",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
    "table": "units",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
@@ -9716,7 +9912,8 @@
    "exports": [
     "TextField",
     "TextArea",
-    "PasswordField"
+    "PasswordField",
+    "SlotField"
    ],
    "what": "入力（K-24・正本 components.input）。見出し・説明・理由（422 の項目ごとの理由）を 1 つの組にする（Base UI Field）"
   },
@@ -9968,7 +10165,7 @@
    },
    {
     "package": "@kaname/billing",
-    "what": "関門 C7 決済・課金：billing.<op>(input, ctx) だけ。stripe SDK はこのパッケージの外では使えない（CI G22）。段階 1 は請求書払い（D-002・D-075.4）。"
+    "what": "関門 C7 決済・課金：billing.<op>(input, ctx) だけ。stripe SDK はこのパッケージの外では使えない（CI G22）。請求書払いとカード払いの両方（D-206）。カードの呼び出しは card-provider.ts。"
    },
    {
     "package": "@kaname/config",
@@ -10586,6 +10783,18 @@
    {
     "name": "BILLING_NOTE",
     "what": "請求書の PDF の出す側の住所・連絡先・備考（K-1013）。空なら PDF に行なし"
+   },
+   {
+    "name": "PAYMENT_SECRET_KEY",
+    "what": "サーバーだけが使う鍵（sk_ か rk_ で始まる）"
+   },
+   {
+    "name": "PAYMENT_PUBLISHABLE_KEY",
+    "what": "画面に渡す公開の鍵（pk_ で始まる）"
+   },
+   {
+    "name": "PAYMENT_WEBHOOK_SECRET",
+    "what": "受け口 POST /api/webhooks/payment の署名を確かめる鍵（whsec_ で始まる）"
    }
   ]
  }

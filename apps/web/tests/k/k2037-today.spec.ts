@@ -127,7 +127,7 @@ test("K2037-UI-003 日中：印を付けると完了の口に 1 回届き「完�
   await expect(pick(page, "チケット 4")).not.toBeChecked();
   await btn(page, "やめる").click();
   await expect(sect(page, "今日やること 2")).toBeVisible();
-  expect(calls.put).toHaveLength(1);
+  await expect.poll(() => calls.put.length).toBe(1);
 });
 
 test("K2037-UI-004 残りを整理する：［残りを整理する］で「残ったチケット 2」だけの表になり、案を頼む口に kind evening が 1 回届く。案が出来たら札「高本のAIの案：…」が付き、行き先を押して替えられる。［今日を締める］で残り全部の行き先が 1 回届き「今日のまとめ」が出る", async ({

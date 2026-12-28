@@ -170,7 +170,7 @@ export const MCP_GROUPS_SAMPLE: readonly McpGroup[] = [
   group(
     "self",
     "自分",
-    "自分の名前と知らせの設定・今日の分・申し送りと案・次の一手・詰まっているタスク・会話のまとめ・使うスキル・保存した見方・アプリを入れた端末・知らせとお知らせ・障害と保守の今・運営への問い合わせ",
+    "自分の名前と知らせの設定・今日の分・申し送りと案・次の一手・詰まっているチケット・会話のまとめ・使うスキル・保存した見方・アプリを入れた端末・知らせとお知らせ・障害と保守の今・運営への問い合わせ",
     [
       ["list_my_app_devices", "アプリを入れた端末と通知の許可の状態を読む"],
       ["ask_my_app_device_permission", "許可待ちの端末に、通知の許可をもう一度たずねる"],
@@ -201,7 +201,7 @@ export const MCP_GROUPS_SAMPLE: readonly McpGroup[] = [
       ["get_my_task_notes", "自分のAI の申し送りと案を読む"],
       ["request_my_task_note", "自分のAI に申し送りか案を頼む"],
       ["set_ticket_task_mark", "チケットに次の一手と目標の印を付ける"],
-      ["list_my_task_queue", "詰まっている・引き継げる・行き先のないタスクを読む"],
+      ["list_my_task_queue", "詰まっている・引き継げる・目標が決まっていないチケットを読む"],
       ["update_talk_digest_item", "会話のまとめの 1 行を直す"],
     ],
   ),

@@ -893,7 +893,7 @@
   },
   {
    "method": "POST",
-   "path": "/api/v1/members/:id/two-factor/reset",
+   "path": "/api/v1/members/{id}/two-factor/reset",
    "decision": "D-215.1",
    "reason": "会社の管理者がメンバーの 2 段階認証を外す口（契約だけで、作っていなかった）は無くした。外せるのは運営だけで、POST /ops/inquiries/:id/recovery/reset（K-2045）が受け持つ（決める人の決め）"
   }

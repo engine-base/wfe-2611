@@ -72,7 +72,11 @@ describe("K-2059 運営が用意する API の上限", () => {
       { label: MANAGED_LABEL, from: "1,200 万トークン相当", to: "上限なし" },
       { label: "上限の行", from: "ファイルの量 50 GB", to: "なし" },
     ]);
-    const add = addFacts({ plan_name: "スタート", changes: { quotas: has.quotas } } as unknown as PlanProposal);
+    const add = addFacts({
+      plan_name: "スタート",
+      before: {},
+      changes: { quotas: has.quotas },
+    } as unknown as PlanProposal);
     expect(add).toContainEqual([MANAGED_LABEL, "1,200 万トークン相当"]);
     expect(JSON.stringify([box, set, off, add])).not.toContain(KEY);
     const odd = (amount: number | null) => managedLimitOf([{ ...managedQuota(1), amount }]);

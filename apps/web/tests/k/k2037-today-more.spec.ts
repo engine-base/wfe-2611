@@ -121,7 +121,7 @@ test("K2037-UI-011 行の題名を押すと、いつものチケットの窓が�
   await expect(peek.getByText("チケット 2").first()).toBeVisible();
   await expect(rows(page, MINE)).toHaveCount(2);
   await expect(table(page, MINE).locator("tbody tr[data-open]")).toHaveCount(1);
-  expect(calls.get).toHaveLength(1);
+  await expect.poll(() => calls.get).toHaveLength(1);
   await page.keyboard.press("Escape");
   await expect(peek).toHaveCount(0);
   await expectArrived(page, (u) => u.search === "?view=today");
@@ -286,7 +286,7 @@ test("K2037-UI-015 引き継いでもらう：行の［引き継いでもらう�
   await rowOf(page, MINE, "チケット 2").getByRole("button", { name: "引き継いでもらう", exact: true }).click();
   const dlg = dialog(page, "引き継いでもらう");
   await expect(dlg.getByRole("radio")).toHaveCount(1);
-  expect(read).toBe(before + 1);
+  await expect.poll(() => read).toBe(before + 1);
   const go = dlg.getByRole("button", { name: "引き継いでもらう", exact: true });
   await go.click();
   await expect(dlg.getByText("相手を選んでください")).toBeVisible();

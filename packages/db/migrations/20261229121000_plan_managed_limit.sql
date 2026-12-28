@@ -35,5 +35,7 @@ language sql immutable set search_path = public, app, pg_temp as $$
   end
 $$;
 revoke all on function app.plan_quotas_ok(jsonb) from public;
+-- 形の確かめは呼び手（kaname_app）の権限で動くので、中で呼ぶ 2 つも実行できるようにする（どちらも表を読まない計算だけ）
+grant execute on function app.plan_quota_retired(text), app.plan_llm_limit_of(jsonb) to kaname_app;
 
 insert into app.schema_migrations (name) values ('20261229121000_plan_managed_limit.sql') on conflict do nothing;

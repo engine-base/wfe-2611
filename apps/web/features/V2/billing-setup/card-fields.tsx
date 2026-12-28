@@ -113,9 +113,9 @@ export function cardAnswer(v: CardValues): "ok" | "declined" {
 export type SecretField = Exclude<CardField, "name">;
 export type SecretSlots = Record<SecretField, ReactNode>;
 
-/** 番号・有効期限・セキュリティコードの欄。本体（slot を渡す）では中の入力だけを決済の会社の埋め込みの部品に替える（枠・項目名・誤りの字は同じ） */
-function SecretInput({ slot, ...props }: TextFieldProps & { slot?: ReactNode }) {
-  if (slot === undefined) return <TextField {...props} size="lg" inputMode="numeric" />;
+/** 番号・有効期限・セキュリティコードの欄。本体（embed を渡す）では中の入力だけを決済の会社の埋め込みの部品に替える（枠・項目名・誤りの字は同じ） */
+function SecretInput({ embed, ...props }: TextFieldProps & { embed?: ReactNode }) {
+  if (embed === undefined) return <TextField {...props} size="lg" inputMode="numeric" />;
   const { label, hint, error, required, name, disabled } = props;
   return (
     <SlotField
@@ -127,7 +127,7 @@ function SecretInput({ slot, ...props }: TextFieldProps & { slot?: ReactNode }) 
       {...(required ? { required } : {})}
       {...(disabled ? { disabled } : {})}
     >
-      {slot}
+      {embed}
     </SlotField>
   );
 }
@@ -151,14 +151,14 @@ export function CardFields({ values, errors, disabled = false, slots, onChange }
     disabled,
     onChange: (e: { target: { value: string } }) => onChange({ ...values, [field]: shape(field, e.target.value) }),
   });
-  const slot = (field: SecretField) => (slots ? { slot: slots[field] } : {});
+  const embed = (field: SecretField) => (slots ? { embed: slots[field] } : {});
   return (
     <div className="k-v2bs-form">
       <SecretInput
         label="カード番号"
         autoComplete="cc-number"
         placeholder="1234 5678 9012 3456"
-        {...slot("number")}
+        {...embed("number")}
         {...bind("number")}
       />
       <div className="k-v2bs-pair">
@@ -166,14 +166,14 @@ export function CardFields({ values, errors, disabled = false, slots, onChange }
           label="有効期限"
           autoComplete="cc-exp"
           placeholder="12/28"
-          {...slot("expiry")}
+          {...embed("expiry")}
           {...bind("expiry")}
         />
         <SecretInput
           label="セキュリティコード"
           autoComplete="cc-csc"
           placeholder="123"
-          {...slot("cvc")}
+          {...embed("cvc")}
           {...bind("cvc")}
         />
       </div>

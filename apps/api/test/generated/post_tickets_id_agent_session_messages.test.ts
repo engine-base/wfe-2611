@@ -27,7 +27,7 @@ describe("POST /api/v1/tickets/:id/agent-session/messages", () => {
     expect(readFileSync("apps/api/test/features/F5/talk-ticket.test.ts", "utf8")).toContain("K763-API-014");
   });
   it("test_post_tickets_id_agent_session_messages_conflict", () => {
-    // UNWANTED: IF つながっている自分の PC が無いなら、Kaname は 409 と E-TALK-050 を返し、作りかけの会話ごと戻して何も残さない
+    // UNWANTED: IF 自分の PC が無く会社の AI が今月の枠を使い切っているなら、Kaname は AI を呼ばずに 409 と E-LIM-004 と使う AI を選ぶ画面の道（href）を返し、作りかけの会話ごと戻して何も残さない
     // 本物の試験：apps/api/test/features/F5/talk-ticket.test.ts の「K763-API-013」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F5/talk-ticket.test.ts", "utf8")).toContain("K763-API-013");
   });
@@ -37,10 +37,12 @@ describe("POST /api/v1/tickets/:id/agent-session/messages", () => {
     expect(readFileSync("apps/api/test/features/F5/talk-ticket.test.ts", "utf8")).toContain("K763-API-012");
   });
   it("test_post_tickets_id_agent_session_messages_conflict_2", () => {
-    // UNWANTED: IF 1 つの会話で待っている仕事が 20 あるなら、Kaname は 409 と E-TALK-012 を返し、21 個目を積まない
+    // UNWANTED: IF つながっている自分の PC が無いなら、Kaname は 409 と E-TALK-050 を返し、作りかけの会話ごと戻して何も残さない
     // 本物の試験：apps/api/test/features/F5/talk-ticket.test.ts の「K763-API-027」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/F5/talk-ticket.test.ts", "utf8")).toContain("K763-API-027");
   });
+  // 本物の試験はまだ無い（apps/api/test/features/F5/talk-ticket.test.ts）：UNWANTED: IF 1 つの会話で待っている仕事が 20 あるなら、Kaname は 409 と E-TALK-012 を返し、21 個目を積まない
+  it.todo("test_post_tickets_id_agent_session_messages_conflict_3");
   it("test_post_tickets_id_agent_session_messages_session_unresolved", () => {
     // UNWANTED: IF チケットの会話を読む・言う DB の関数が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、取引ごと戻して何も変えない
     // 本物の試験：apps/api/test/features/F5/talk-ticket.test.ts の「K763-API-019」（同じ CI の G3 で流れる）

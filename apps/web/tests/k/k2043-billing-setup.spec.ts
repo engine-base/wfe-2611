@@ -83,8 +83,10 @@ test("K2043-UI-001 カードの道：プランを選ぶ → この画面の中�
   await btn(page, "確認へ進む").click();
   await btn(page, "確定する").click();
   await expect(heading(page, "カードでの支払いにしました")).toBeVisible();
-  expect(mk.calls.filter((c) => c.op === "cardSave").map((c) => c.body)).toEqual([{ setup_ref: "setup_1" }]);
-  expect([mk.count("cardSetup"), mk.count("plan"), mk.count("contact")]).toEqual([1, 0, 0]);
+  await expect
+    .poll(() => mk.calls.filter((c) => c.op === "cardSave").map((c) => c.body))
+    .toEqual([{ setup_ref: "setup_1" }]);
+  await expect.poll(() => [mk.count("cardSetup"), mk.count("plan"), mk.count("contact")]).toEqual([1, 0, 0]);
   expect(JSON.stringify(mk.calls)).not.toContain("4242424242424242");
   await expect(page.getByRole("link", { name: "チケットの画面へ進む" })).toHaveAttribute("href", "/tickets");
   await expect(page.locator("body")).not.toContainText(/stripe/i);
@@ -130,7 +132,7 @@ test("K2043-UI-003 請求書払いの道：宛先を確かめて保存する。�
   await btn(page, "確認へ進む").click();
   await btn(page, "確定する").click();
   await expect(heading(page, "請求書払いにしました")).toBeVisible();
-  expect(mk.last("contact")!.body["email"]).toBe("new@example.test");
+  await expect.poll(() => mk.last("contact")?.body["email"]).toBe("new@example.test");
   expect([mk.count("cardSetup"), mk.count("cardSave"), mk.count("cardRemove")]).toEqual([0, 0, 0]);
   expect(out).toEqual([]);
 });
@@ -155,7 +157,7 @@ test("K2043-UI-005 カードから請求書払いへ：引き落とし中（409�
   await expect(page.locator(".k-callout")).toContainText("カードの引き落としが進んでいる");
   await btn(page, "確定する").click();
   await expect(heading(page, "請求書払いにしました")).toBeVisible();
-  expect([mk.count("contact"), mk.count("cardRemove")]).toEqual([1, 2]);
+  await expect.poll(() => [mk.count("contact"), mk.count("cardRemove")]).toEqual([1, 2]);
 });
 
 test("K2043-UI-006 本人確認の取り直しを求められたら小窓で確かめ、続きから確定する。プランも替える時は、支払い方法が済んだ後に 1 回だけ。プランだけ落ちたら支払い方法は済みと伝える", async ({
@@ -177,8 +179,8 @@ test("K2043-UI-006 本人確認の取り直しを求められたら小窓で確�
   await expect(page.locator(".k-callout")).toContainText("支払い方法は登録できました。プランは変えられませんでした。");
   await btn(page, "確定する").click();
   await expect(heading(page, "カードでの支払いにしました")).toBeVisible();
-  expect([mk.count("cardSave"), mk.count("plan")]).toEqual([2, 2]);
-  expect(mk.last("plan")!.body).toEqual({ plan_key: "business" });
+  await expect.poll(() => [mk.count("cardSave"), mk.count("plan")]).toEqual([2, 2]);
+  await expect.poll(() => mk.last("plan")?.body).toEqual({ plan_key: "business" });
 });
 
 test("K2043-UI-007 カードの欄を読み込めない：黙って待たせず知らせ、請求書払いに切り替えられる。登録の口は呼ばない", async ({
@@ -261,7 +263,7 @@ test.describe("K-2043 運営", () => {
     await expect(page.getByRole("status")).toContainText("46 件の請求書を出しました");
     await expect(page.getByRole("status")).toContainText("カードの引き落としを 50 件始めました");
     await expect(page.getByRole("status")).toContainText("1 件は始められませんでした");
-    expect(count(m, CHARGE)).toBe(2);
+    await expect.poll(() => count(m, CHARGE)).toBe(2);
   });
 
   test("K2043-UI-012 待っている請求書が在る時だけ［カードの引き落としを始める］が出て、押すと始まる。断られた理由は字で出す", async ({

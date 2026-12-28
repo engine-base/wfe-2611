@@ -29,6 +29,8 @@ beforeAll(async () => {
     },
     opsEmail: OPS_EMAIL,
   });
+  // 1 分の回数の上限は K2045-API-041 だけが見る。ほかの行は同じ 2 人で続けて呼ぶので、当たらない数にしておく
+  for (const op of ["sendOpsRecoveryCode", "checkOpsRecoveryCode"]) t.f.limits[op] = 1000;
   lead = await t.ops("佐野", ["inquiry", "ops_people"]);
   staff = await t.ops("受付", ["inquiry"]);
 });
@@ -104,6 +106,16 @@ const verified = async (c: Case) => {
   expect((await check(c, codeIn(c.email))).status).toBe(200);
   expect((await contact(c, c.w.admin.id)).status).toBe(200);
 };
+/** 7 口を 1 回ずつ呼ぶ */
+const all = (c: { id: string }, who: Person | null) => [
+  () => send(c, who),
+  () => check(c, "12345678", who),
+  () => contact(c, randomUUID(), who),
+  () => reset(c, who),
+  () => refuse(c, who),
+  () => go(who, "GET", "/ops/recovery_settings"),
+  () => go(who, "PUT", "/ops/recovery_settings", { code_required: true, contact_required: true }),
+];
 const twoFactorOn = async (c: Case) =>
   (await t.row<{ on: boolean }>('select "twoFactorEnabled" as on from kaname_auth."user" where id = $1', [c.authId]))!
     .on;
@@ -408,17 +420,6 @@ describe("K-2045 外す・断る", () => {
 });
 
 describe("K-2045 だれができるか", () => {
-  /** 7 口を 1 回ずつ呼ぶ */
-  const all = (c: { id: string }, who: Person | null) => [
-    () => send(c, who),
-    () => check(c, "12345678", who),
-    () => contact(c, randomUUID(), who),
-    () => reset(c, who),
-    () => refuse(c, who),
-    () => go(who, "GET", "/ops/recovery_settings"),
-    () => go(who, "PUT", "/ops/recovery_settings", { code_required: true, contact_required: true }),
-  ];
-
   it("K2045-API-035 ログインなしは 401。会社の人（管理者でも）と、問い合わせを持たない運営の人は 7 口とも 403。何も変わらない", async () => {
     const c = await helped("役");
     const noInquiry = await t.ops("運営の人だけ", ["ops_people"]);

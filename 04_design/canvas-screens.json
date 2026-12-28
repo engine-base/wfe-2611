@@ -224,6 +224,7 @@
   "ops-audit": "キャンバスに無い v2 の画面。正は本番と同じ部品のモック /dev/mock/v2 の screen ops-audit（K-2033）",
   "ops-disclosure": "キャンバスに無い v2 の画面。正は本番と同じ部品のモック /dev/mock/v2 の screen ops-disclosure（K-2026）",
   "ops-llm": "キャンバスに無い v2 の画面。正は本番と同じ部品のモック /dev/mock/v2 の screen ops-llm（K-2025）",
+  "billing-setup": "キャンバスに無い v2 の画面。正は本番と同じ部品のモック /dev/mock/v2 の screen billing-setup（K-2043）",
   "ops-plans": "キャンバスに無い v2 の画面。正は本番と同じ部品のモック /dev/mock/v2 の screen ops-plans（K-2030）",
   "record-detail": "キャンバスに無い v2 の画面。正は本番と同じ部品のモック /dev/mock/v2 の screen record-detail（K-2019）",
   "records": "キャンバスに無い v2 の画面。正は本番と同じ部品のモック /dev/mock/v2 の screen records（K-2019）",
