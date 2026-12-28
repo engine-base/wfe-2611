@@ -166,6 +166,9 @@ const KIND_TEXT: Record<string, TextOf> = {
     const what = client ? `あなたの ${client} のつなぎ` : "あなたのつなぎ";
     return from ? `${from} さんが、${what}を取り消しました` : `${what}が取り消されました`;
   },
+  // 台帳の形を変えてほしい（K-2018）：頼んだ人の名前だけ。行き先は口の href（/settings/ledgers）
+  "ledger_def.ask": (who) =>
+    who ? `${who}さんが、台帳の形を変えてほしいと頼んでいます` : "台帳の形を変えてほしいと頼まれました",
 };
 /** 固有の文が無い種類は札ごとの汎用の文 */
 const TAG_TEXT: Record<NoticeKind, TextOf> = {

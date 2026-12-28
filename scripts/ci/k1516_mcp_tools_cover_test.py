@@ -134,6 +134,9 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
         "listOpsWorkspaceAudit", "getOpsWorkspaceBilling", "listOpsWorkspaceInquiries", "listOpsWorkspaceMembers",
         "resendOpsVerification", "sendWorkspaceNotice", "openPeek", "changeOpsWorkspacePlan", "ackOpsPwned",
         "resumeWorkspace", "stopWorkspace", "listOpsPeekItems", "getOpsPeekItem", "proposeOpsPlanAdd",
+        # K-2032：配るもの（スキル・フック・テンプレ）の口 6 本
+        "getOpsCatalog", "createOpsCatalogItem", "updateOpsCatalogItem", "releaseOpsCatalogItem", "switchOpsCatalogItem",
+        "saveOpsCatalogTags",
     ),
     "ログイン・認証（範囲の外。MCP は OAuth で入る）": (
         "getInvitation", "acceptInvitation", "requestInvitationResend", "confirmInvitationJoin", "startOpsSetup",
@@ -214,6 +217,11 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
     ),
     "会社の権限の束・会社を消す（本人確認 always・戻せない）": (
         "updateWorkspacePermissions", "requestWorkspaceDeletion", "cancelWorkspaceDeletion",
+        # K-2027：退会の申し込みと取り消し
+        "requestWorkspaceClosure", "cancelWorkspaceClosure",
+    ),
+    "会社の API キーを預ける（キーの値が Claude との会話に残る。預けるのは Kaname の画面だけ・K-2024）": (
+        "putLlmKey",
     ),
     "ナレッジを上げる頼みの承認（承認は範囲の外とおすすめ・聞くこと Q1）": (
         "listKnowledgeApprovals", "approveKnowledgeRequest", "declineKnowledgeRequest",
@@ -407,7 +415,7 @@ class Constants(unittest.TestCase):
         self.assertEqual(set(m.IN_SCOPE), set(EXPECTED_IN_SCOPE))
         self.assertEqual(len(m.IN_SCOPE), 159)
         want_ex = {op: reason for reason, ops in EXPECTED_EXCLUDED.items() for op in ops}
-        self.assertEqual(len(want_ex), 202)
+        self.assertEqual(len(want_ex), 211)
         self.assertEqual(dict(m.EXCLUDED), want_ex)
         self.assertEqual(set(m.IN_SCOPE) & set(m.EXCLUDED), set())
         self.assertEqual(tuple(m.AUTO_EXCLUDED_PATHS), ("/api/v1/me/ai-connections", "/api/v1/ai-connections"))

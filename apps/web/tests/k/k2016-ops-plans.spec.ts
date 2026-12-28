@@ -1,7 +1,7 @@
 // K-2016「運営のプランの頁（/ops/plans と中の 4 頁）を 配るもの の外に出す」の画面の試験（実 Chrome・実装より先に積む）。
 //   正の絵：下絵 /dev/mock/v2/v2-ops-plans（features/V2/ops-plans）。本体の頁と下絵の違いのうち、今ある口のままで直せる 2 つを見る：
 //     ① 頁の頭の「配るものの中：操作・ひな形・プラン」を、プランの 5 頁では出さない ② いまの場所は「プラン」・中の頁は「プラン › その頁の題」。
-//   口が要る 3 つ（おすすめにする・名前を変える欄・AI の使用量の上限）は、口ができるまで本体に出さない（K2016-UI-015 が今の形を固める）。
+//   おすすめ・名前を変える欄は K-2029 が本体に入れた（k2029 の試験が見る）。K2016-UI-015 は印の鍵が無い答えの形を固める。
 //   口は網の手前で差し替える（ops-mock.ts → ops-plans-mock.ts → ops-plan-mcp-mock.ts → ops-templates-mock.ts）。今は ops-plans-mock.ts の NOW に止める。
 //   K-2030（2026-12-28 の決め）：道を /ops/skills/plans から /ops/plans に替え、UI-012 を「配るものの中は 操作・ひな形 の 2 つ（プランの行き先は無い）」に替えた（11_tickets/K-2030.md「前からの試験を替えた所」）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。行 ID は 11_tickets/K-2016.md の表と 1 対 1
@@ -394,7 +394,7 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
     }
   });
 
-  test("K2016-UI-015 口ができるまで本体に出さない物：いまのプランに札「おすすめ」と［…をおすすめにする］が無い・案を作る頁に欄「名前」（plan_name）と「AI の使用量の上限」（llm_limit）が無い・決める頁の「変わること」に行「名前」「AI の使用量の上限（月）」が無い。下書きにすると、口に送る体の鍵は今の 8 つの内だけ", async ({
+  test("K2016-UI-015 答えに印の鍵が無い時：いまのプランに札「おすすめ」と［…をおすすめにする］が無い・名前を変えない案の「変わること」に行「名前」が無い。案を作る頁に欄「名前」（plan_name）は 1 つ（K-2029）・「AI の使用量の上限」（llm_limit）の欄は無い。値段だけ変えて下書きにすると、口に送る体の鍵は今の 8 つの内だけ", async ({
     page,
     baseURL,
   }) => {
@@ -410,7 +410,7 @@ test.describe("K-2016 運営のプランの頁を 配るもの の外に出す",
 
     await page.goto(`${local(baseURL)}${NEW_TEAM}`);
     await expect(h1(page)).toHaveText(T_EDIT);
-    await expect(page.locator('[name="plan_name"]')).toHaveCount(0);
+    await expect(page.locator('[name="plan_name"]')).toHaveCount(1);
     await expect(page.locator('[name="llm_limit"]')).toHaveCount(0);
     await expect(page.locator('[name="price"]')).toHaveCount(1);
     await page.locator('[name="price"]').fill("18000");

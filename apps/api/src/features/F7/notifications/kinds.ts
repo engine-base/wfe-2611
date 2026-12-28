@@ -102,6 +102,8 @@ export const KINDS: Readonly<Record<string, KindRule>> = {
   //   行き先はこの版では null のまま（決める人の答え answer=9333afd1fda1：凍った試験 K461-API-015 の行き先の一覧に /account/ai が無いため付け替えない）。
   //   文の決まった字は K-1518 が notice-text.ts に足す
   "ai.revoked": settingKind(null),
+  // 台帳の形を変えてほしい（K-2018）：形を変えられる人に。行き先は台帳の形
+  "ledger_def.ask": settingKind("/settings/ledgers"),
 };
 
 /** 鈴に出してよい種類（表の鍵） */
