@@ -73,7 +73,7 @@ create table if not exists app.talk_digest_items (
 create index if not exists talk_digest_items_note_idx on app.talk_digest_items (note_id, position);
 revoke all on app.talk_digest_items from kaname_app;
 
-alter table bridge_jobs add column if not exists task_note_id uuid references app.task_day_notes(id);
+alter table bridge_jobs add column if not exists task_note_id uuid references app.task_day_notes(id) on delete set null;
 create index if not exists bridge_jobs_task_note_idx on bridge_jobs (task_note_id) where task_note_id is not null;
 -- 消す訳：K-2017（仕事の種類の候補に task_letter・task_candidates・task_evening・task_digest を足すため、同じ名前の check を次の行で広げて作り直す）
 -- squawk-ignore ban-drop-constraint
@@ -376,6 +376,14 @@ begin
 end $$;
 revoke all on function app.task_note_json(uuid, uuid, date, text) from public;
 
+-- まとめが読み始める日：前のまとめの日。無ければ 30 日前
+create or replace function app.task_digest_since(p_member uuid, p_tenant uuid, p_today date) returns date
+language sql stable security definer set search_path = public, app, pg_temp as $$
+  select coalesce(max(n.plan_date), p_today - 30) from app.task_day_notes n
+   where n.tenant_id = p_tenant and n.member_id = p_member and n.kind = 'digest' and n.state = 'ready'
+$$;
+revoke all on function app.task_digest_since(uuid, uuid, date) from public;
+
 -- 前のまとめの後の自分の会話（記憶に残さない会話は数えない・読まない）
 create or replace function app.task_digest_talks(p_member uuid, p_tenant uuid, p_today date)
 returns table (id uuid, title text, day date)
@@ -384,10 +392,7 @@ language sql stable security definer set search_path = public, app, pg_temp as $
     from conversations c
    where c.tenant_id = p_tenant and c.owner_member_id = p_member and c.deleted_at is null and not c.incognito
      and (c.updated_at at time zone 'Asia/Tokyo')::date < p_today
-     and (c.updated_at at time zone 'Asia/Tokyo')::date >= coalesce(
-           (select max(n.plan_date) from app.task_day_notes n
-             where n.tenant_id = p_tenant and n.member_id = p_member and n.kind = 'digest' and n.state = 'ready'),
-           p_today - 30)
+     and (c.updated_at at time zone 'Asia/Tokyo')::date >= app.task_digest_since(p_member, p_tenant, p_today)
 $$;
 revoke all on function app.task_digest_talks(uuid, uuid, date) from public;
 
@@ -443,6 +448,18 @@ begin
                                 where mm.conversation_id = k.id and mm.tenant_id = v_tenant and mm.deleted_at is null
                                 order by mm.created_at, mm.id limit 40) m))), '[]'::jsonb) into v_out
       from (select t.id, t.title from app.task_digest_talks(v_me, v_tenant, p_today) t order by t.day, t.id limit 30) k;
+    -- 自分が決めた承認・差し戻し（題は自分が担当のチケットの物だけ）
+    v_out := v_out || (
+      select coalesce(jsonb_agg(jsonb_build_object(
+               'decision', a.decision, 'number', a.number, 'title', a.title, 'note', left(coalesce(a.return_reason, a.note, ''), 400))
+             order by a.decided_at, a.id), '[]'::jsonb)
+        from (select ap.id, ap.decision, ap.decided_at, ap.return_reason, ap.note, tk.number, tk.title
+                from approvals ap
+                left join tickets tk on tk.id = ap.ticket_id and app.task_ticket_usable(tk.id, v_me, v_tenant)
+               where ap.tenant_id = v_tenant and ap.approver_member_id = v_me and ap.deleted_at is null and ap.decided_at is not null
+                 and (ap.decided_at at time zone 'Asia/Tokyo')::date < p_today
+                 and (ap.decided_at at time zone 'Asia/Tokyo')::date >= app.task_digest_since(v_me, v_tenant, p_today)
+               order by ap.decided_at, ap.id limit 50) a);
   end if;
   return v_out;
 end $$;
@@ -513,6 +530,7 @@ declare
   j bridge_jobs%rowtype;
   n app.task_day_notes%rowtype;
   v jsonb; v_body jsonb; v_from date; e record; v_suggest uuid;
+  v_prev_tenant text := current_setting('app.tenant_id', true);
 begin
   if app.bridge_job_of(p_session, p_job) is null then return null; end if;
   select * into j from bridge_jobs
@@ -540,6 +558,8 @@ begin
   if n.kind = 'letter' then
     v_body := v;
   elsif n.kind = 'candidates' then
+    -- PC の印の口には会社の文脈が無い。使えるチケットかの確かめ（app.ticket_visible_for）が会社を読むので、仕事の会社を入れてから見て、後で戻す
+    perform set_config('app.tenant_id', j.tenant_id::text, true);
     v_suggest := (app.task_uuid_list(jsonb_build_array(v->'suggest_ticket_id')))[1];
     if v_suggest is not null and not app.task_ticket_usable(v_suggest, j.member_id, j.tenant_id) then v_suggest := null; end if;
     v_body := jsonb_build_object(
@@ -550,6 +570,7 @@ begin
       'suggest_ticket_id', v_suggest,
       'suggest_label', case when v_suggest is not null then v->>'suggest_label' end);
   elsif n.kind = 'evening' then
+    perform set_config('app.tenant_id', j.tenant_id::text, true);
     v_body := jsonb_build_object(
       'lead', v->>'lead', 'text', v->>'text',
       'moves', (select coalesce(jsonb_agg(jsonb_build_object('ticket_id', m.value->>'ticket_id', 'to', m.value->>'to') order by m.n), '[]'::jsonb)
@@ -571,6 +592,7 @@ begin
       'from_on', coalesce(v_from, n.plan_date - 1), 'to_on', n.plan_date,
       'conversations', coalesce((v->>'conversations')::int, 0), 'decisions', coalesce((v->>'decisions')::int, 0));
   end if;
+  perform set_config('app.tenant_id', coalesce(v_prev_tenant, ''), true);
 
   update app.task_day_notes set state = 'ready', body = v_body, failed_reason = null, done_at = now() where id = n.id;
   update bridge_jobs set state_id = 'done', finished_at = now() where id = j.id;
@@ -663,7 +685,6 @@ declare
 begin
   if not app.task_day_ok() then return jsonb_build_object('error', 'forbidden'); end if;
   v_pc := app.account_pc_live(v_me);
-  create temp table if not exists pg_temp.task_queue_tmp (view text, id uuid, kind text, txt text, since timestamptz) on commit drop;
   return (
     with open_t as (
       select t.* from tickets t
