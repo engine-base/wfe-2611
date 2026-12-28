@@ -22,7 +22,7 @@ import { CredentialsBody, CredentialsHead } from "@/features/F3/credentials/view
 import { ApprovalsHead } from "@/features/F5/approve-complete/queue";
 import { DoneLoading } from "@/features/F5/room/done";
 import { RoomHead } from "@/features/F5/room/head";
-import { ROOM_LINKS } from "@/features/F5/room/room-frame";
+import { ROOM_LINKS, SKILL_TAB } from "@/features/F5/room/room-frame";
 import { ListViews } from "@/features/F4/ticket-list/list-views";
 import "@/features/F4/ticket-list/ticket-list.css";
 import { CalendarGrid } from "@/features/F7/calendar/calendar-grid";
@@ -247,7 +247,7 @@ function morePage(id: string, theme: Theme): ReactNode {
       return (
         <Frame theme={theme} screen="ai-activity" crumbs={[{ label: "高本のAI" }, { label: "やったこと" }]}>
           <PageBody labelledBy="room-title">
-            <RoomHead name="高本のAI" initial="高" sub="" active="done" links={ROOM_LINKS} />
+            <RoomHead name="高本のAI" initial="高" sub="" active="done" links={ROOM_LINKS} extraTabs={SKILL_TAB} />
             <div className="k-room-body">
               <DoneLoading />
             </div>
