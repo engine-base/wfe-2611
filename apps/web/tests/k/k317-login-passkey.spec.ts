@@ -373,7 +373,7 @@ test("K317-UI-009 「パスキーで入る」を続けて 2 回押す：問い�
 
 // ---- 端末をなくした（K-305） ----
 
-test("K317-UI-010 パスワードの前に「端末をなくした」：h1「端末をなくしたとき」と 2 つのカード。管理者に頼むは出すがグレーで押せず「先にメールとパスワードで入ってから頼めます」。バックアップコードのカードはメールとパスワードの画面に戻してメールの欄にフォーカス。「← ログインに戻る」も戻る", async ({
+test("K317-UI-010 パスワードの前に「端末をなくした」：h1「端末をなくしたとき」と 2 つのカード。管理者に頼むは出すがグレーで押せず「先にメールとパスワードで入ってから頼めます」。リカバリーコードのカードはメールとパスワードの画面に戻してメールの欄にフォーカス。「← ログインに戻る」も戻る", async ({
   page,
   baseURL,
 }) => {
@@ -386,7 +386,7 @@ test("K317-UI-010 パスワードの前に「端末をなくした」：h1「端
   await expectDisabled(ask);
   await ask.click({ force: true });
   expect(m.recovers).toEqual([]);
-  await recoverCard(page, "バックアップコードで入る").click();
+  await recoverCard(page, "リカバリーコードで入る").click();
   await expect(page.locator(`${BOX} h1`)).toHaveText("ログイン");
   await expect(mail(page)).toBeFocused();
   await page.locator(BOX).getByRole("button", { name: "端末をなくした" }).click();
@@ -394,7 +394,7 @@ test("K317-UI-010 パスワードの前に「端末をなくした」：h1「端
   await expect(page.locator(`${BOX} h1`)).toHaveText("ログイン");
 });
 
-test("K317-UI-011 パスワードを通った直後（確認のコードの画面）に「端末をなくした」：頼める形の「端末をなくしたとき」（確認のコードの画面の「認証アプリが使えない」の下の「端末をなくした」から・代表の答え ④ answer=9177d9dbe0d9）。管理者のカードが押せ、説明は「管理者が本人であることを確かめて…」。バックアップコードのカードはバックアップコードの欄へ", async ({
+test("K317-UI-011 パスワードを通った直後（確認のコードの画面）に「端末をなくした」：頼める形の「端末をなくしたとき」（確認のコードの画面の「認証アプリが使えない」の下の「端末をなくした」から・代表の答え ④ answer=9177d9dbe0d9）。管理者のカードが押せ、説明は「管理者が本人であることを確かめて…」。リカバリーコードのカードはリカバリーコードの欄へ", async ({
   page,
   baseURL,
 }) => {
@@ -409,8 +409,8 @@ test("K317-UI-011 パスワードを通った直後（確認のコードの画�
   const ask = recoverCard(page, "ワークスペースの管理者に再設定を頼む");
   await expect(ask).toContainText("管理者が本人であることを確かめて");
   await expect(ask).toBeEnabled();
-  await recoverCard(page, "バックアップコードで入る").click();
-  await expect(page.locator(`${BOX} h1`)).toHaveText("バックアップコードで入る");
+  await recoverCard(page, "リカバリーコードで入る").click();
+  await expect(page.locator(`${BOX} h1`)).toHaveText("リカバリーコードで入る");
 });
 
 test("K317-UI-012 管理者に頼む：POST /api/v1/auth/recovery/admin-request に { pending } が 1 回（答え result: sent）。淡い紺の箱（role=status）に「管理者に頼みました。…」が出て、カードは押せなくなる（もう一度押しても口は増えない）", async ({
@@ -710,7 +710,7 @@ test("K317-UI-030 別のアカウントでログイン中にパスキーで入�
   expect(await draft(page)).toBeNull();
 });
 
-test("K317-UI-031 確認のコードの画面で待ちの印が切れた（401・E-AUTH-013）後に「端末をなくした」→「バックアップコードで入る」：ログインの画面はまっさら（赤の文なし・メールは残りパスワードは空・メールにフォーカス）。パスワードを入れ直すと確認のコードの画面がふつうに使え、6 けたで入れる（Q の指摘）", async ({
+test("K317-UI-031 確認のコードの画面で待ちの印が切れた（401・E-AUTH-013）後に「端末をなくした」→「リカバリーコードで入る」：ログインの画面はまっさら（赤の文なし・メールは残りパスワードは空・メールにフォーカス）。パスワードを入れ直すと確認のコードの画面がふつうに使え、6 けたで入れる（Q の指摘）", async ({
   page,
   baseURL,
 }) => {
@@ -740,7 +740,7 @@ test("K317-UI-031 確認のコードの画面で待ちの印が切れた（401�
   await page.locator(`${BOX} .k-login-alt-col`).getByRole("button", { name: "端末をなくした" }).click();
   await expect(page.locator(`${BOX} h1`)).toHaveText("端末をなくしたとき");
   await expectDisabled(recoverCard(page, "ワークスペースの管理者に再設定を頼む"));
-  await recoverCard(page, "バックアップコードで入る").click();
+  await recoverCard(page, "リカバリーコードで入る").click();
   await expect(page.locator(`${BOX} h1`)).toHaveText("ログイン");
   await expect(page.locator(BOX).getByRole("alert")).toHaveCount(0);
   await expect(mail(page)).toHaveValue(EMAIL);

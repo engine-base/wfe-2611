@@ -11,7 +11,7 @@
 //     passkeys: [{ id, name, created_at, last_used_at, synced }]（作った順）, has_password, two_factor, two_factor_required,
 //     backup_codes_left, mfa_pending } }
 //   two_factor_required ＝ パスワードがあり、パスキーが 0 本で、2 段階が無い（D-128.61）
-//   返さないもの：公開鍵・credential_id・TOTP の鍵・バックアップコードの中身・端末の一覧（sessions）・安全の記録（recent_events。F10 の口）
+//   返さないもの：公開鍵・credential_id・TOTP の鍵・リカバリーコードの中身・端末の一覧（sessions）・安全の記録（recent_events。F10 の口）
 // 試験が前提にする DB の形（このチケットの migration・番号は取り込む時点の次の空き）:
 //   app.login_methods(text) → (passkeys int, has_password boolean, two_factor boolean)
 //   sessions.mfa_pending boolean not null default false・app.mark_session_mfa(text)（ログインでセッションができた hook が呼ぶ）
@@ -404,7 +404,7 @@ describe("K-308 口：getMySecurity（自分の安全の設定を読む）", () 
     expect(d["two_factor_required"]).toBe(false);
   });
 
-  it("K308-API-013 2 段階の印はあるのにバックアップコードを読めない（部品の行が無い食い違い）：読む口は 200 で返し、two_factor true・mfa_pending・passkeys はそのまま、backup_codes_left だけ null（読めない）。中身もエラーの文も答えに出さない", async () => {
+  it("K308-API-013 2 段階の印はあるのにリカバリーコードを読めない（部品の行が無い食い違い）：読む口は 200 で返し、two_factor true・mfa_pending・passkeys はそのまま、backup_codes_left だけ null（読めない）。中身もエラーの文も答えに出さない", async () => {
     const p = await person("read-2fa-broken");
     await insertPasskey(p.userId, "この Mac");
     const { token } = await enable2fa(await login(p));
@@ -424,7 +424,7 @@ describe("K-308 口：getMySecurity（自分の安全の設定を読む）", () 
     expect(text).not.toMatch(/backup codes/i);
   });
 
-  it("K308-API-004 答えの欄は決めた 6 つだけ。公開鍵・credential_id・TOTP の鍵・バックアップコード・端末の一覧・安全の記録は返さない", async () => {
+  it("K308-API-004 答えの欄は決めた 6 つだけ。公開鍵・credential_id・TOTP の鍵・リカバリーコード・端末の一覧・安全の記録は返さない", async () => {
     const p = await person("read-keys");
     await insertPasskey(p.userId, "鍵を持つ");
     const { token, secret } = await enable2fa(await login(p));

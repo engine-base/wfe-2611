@@ -12,14 +12,14 @@
 //     もう付いている → 409・E-AUTH-017「2 段階認証はもう付いています」。鍵は変わらない
 //     付けていない途中でもう一度 → 前の鍵を捨てて新しい鍵（前の鍵の 6 けたは通らない）
 //   confirmTwoFactor（POST /api/v1/me/two-factor/confirm・本人）体 { code } → 201 { data: { backup_codes: string[10], token: string | null } }
-//     付く（two_factor_enabled = true）。バックアップコード 10 個はこの答えの 1 回だけ。部品がセッションを作り直したら token に新しい印（画面は差し替える）
+//     付く（two_factor_enabled = true）。リカバリーコード 10 個はこの答えの 1 回だけ。部品がセッションを作り直したら token に新しい印（画面は差し替える）
 //     コードの形：空・5 けた・7 けた・数字でない → 422・欄 code。全角の数字と間の空白は直して比べる
 //     違う → 422・E-AUTH-004（1 つ前の 30 秒のコードまでは通す）。始めていない → 409・CONFLICT。もう付いた後 → 409（コードは返さない）
 //     付いたら security_events に two_factor_enabled・その人の生きているセッションの印 mfa_pending を全部下ろす
-//     バックアップコードは小文字の英字と数字だけで作る（代表の答え ⑭ answer=6bdcb125e8f7。入れる側で小文字にそろえるのは K-302）
+//     リカバリーコードは小文字の英字と数字だけで作る（代表の答え ⑭ answer=6bdcb125e8f7。入れる側で小文字にそろえるのは K-302）
 //   パスワードの無い人（パスキーだけ・代表の答え ② answer=9177d9dbe0d9）が始める → 409・E-AUTH-020「2 段階認証を付けるには、先にパスワードを決めてください」
 //     （決める口は K-312 の setMyPassword。決めた後なら始められる）
-//   バックアップコードを引けなければ付けない（先に引いてから確かめる）→ 503・E-PAGE-003
+//   リカバリーコードを引けなければ付けない（先に引いてから確かめる）→ 503・E-PAGE-003
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createHmac } from "node:crypto";
 import pg from "pg";
@@ -234,7 +234,7 @@ describe("K-311 2 段階認証を始める・確かめる", () => {
     expect(await enabled(p.userId)).toBe(false);
   });
 
-  it("K311-API-002 始めた後に正しい 6 けたで確かめる：201・バックアップコード 10 個（重ならない）。付き、安全の設定は two_factor true・backup_codes_left 10", async () => {
+  it("K311-API-002 始めた後に正しい 6 けたで確かめる：201・リカバリーコード 10 個（重ならない）。付き、安全の設定は two_factor true・backup_codes_left 10", async () => {
     const p = await person("confirm");
     const t = await login(p);
     await stepUp(t);
@@ -287,7 +287,7 @@ describe("K-311 2 段階認証を始める・確かめる", () => {
     expect(await factorRow(p.userId)).toEqual(before);
   });
 
-  it("K311-API-005 付いた後に確かめの口をもう一度（古いタブ）：409。バックアップコードは返さない", async () => {
+  it("K311-API-005 付いた後に確かめの口をもう一度（古いタブ）：409。リカバリーコードは返さない", async () => {
     const p = await person("confirm-again");
     const t = await login(p);
     await stepUp(t);
@@ -298,7 +298,7 @@ describe("K-311 2 段階認証を始める・確かめる", () => {
     expect(await r.text()).not.toContain("backup_codes");
   });
 
-  it("K311-API-006 6 けたを 2 回同時に送る（自動で進むのと Enter）：201 は 1 回だけ。後の 1 本は 401（前のセッションが閉じた後に入口に着いた）か 409・422 で、バックアップコードを返さない", async () => {
+  it("K311-API-006 6 けたを 2 回同時に送る（自動で進むのと Enter）：201 は 1 回だけ。後の 1 本は 401（前のセッションが閉じた後に入口に着いた）か 409・422 で、リカバリーコードを返さない", async () => {
     const p = await person("double");
     const t = await login(p);
     await stepUp(t);
@@ -430,7 +430,7 @@ describe("K-311 2 段階認証を始める・確かめる", () => {
 });
 
 describe("K-311 守り", () => {
-  it("K311-API-016 DB の中：TOTP の鍵とバックアップコードは平文で持たない（部品が鍵で包む・D-128.141 の C8 の例外）", async () => {
+  it("K311-API-016 DB の中：TOTP の鍵とリカバリーコードは平文で持たない（部品が鍵で包む・D-128.141 の C8 の例外）", async () => {
     const p = await person("at-rest");
     const t = await login(p);
     await stepUp(t);
@@ -441,7 +441,7 @@ describe("K-311 守り", () => {
     for (const c of d.backup_codes) expect(row.backup_codes).not.toContain(c);
   });
 
-  it("K311-API-017 ログ：始める・確かめるの間に、鍵の文字・otpauth の URI・6 けた・バックアップコード・パスワードが出ない", async () => {
+  it("K311-API-017 ログ：始める・確かめるの間に、鍵の文字・otpauth の URI・6 けた・リカバリーコード・パスワードが出ない", async () => {
     const out: string[] = [];
     const spies = (["log", "info", "warn", "error", "debug"] as const).map((k) =>
       vi.spyOn(console, k).mockImplementation((...a: unknown[]) => void out.push(a.map(String).join(" "))),
@@ -461,7 +461,7 @@ describe("K-311 守り", () => {
     for (const x of secrets) expect(text).not.toContain(x);
   });
 
-  it("K311-API-018 バックアップコードを引く所で失敗（部品の表の中身が壊れている）：503・E-PAGE-003。付かない（付いたのにコードを返せない状態を作らない）", async () => {
+  it("K311-API-018 リカバリーコードを引く所で失敗（部品の表の中身が壊れている）：503・E-PAGE-003。付かない（付いたのにコードを返せない状態を作らない）", async () => {
     const p = await person("codes-fail");
     const t = await login(p);
     await stepUp(t);
@@ -536,8 +536,8 @@ describe("K-311 作り直したセッション", () => {
   });
 });
 
-describe("K-311 代表の答え（⑭ バックアップコードの字・② パスワードの無い人）", () => {
-  it("K311-API-021 バックアップコード 10 個は、どれも小文字の英字と数字だけ（大文字・記号を含まない）", async () => {
+describe("K-311 代表の答え（⑭ リカバリーコードの字・② パスワードの無い人）", () => {
+  it("K311-API-021 リカバリーコード 10 個は、どれも小文字の英字と数字だけ（大文字・記号を含まない）", async () => {
     const p = await person("lower");
     const t = await login(p);
     await stepUp(t);
@@ -570,7 +570,7 @@ describe("K-311 代表の答え（⑭ バックアップコードの字・② �
   });
 });
 
-// ---- K-1940「2 段階認証を外す・バックアップコードを作り直す」（グレー表示の直し 8 番）。行 ID（K1940-API-…）は 11_tickets/K-1940.md の表と 1 対 1。
+// ---- K-1940「2 段階認証を外す・リカバリーコードを作り直す」（グレー表示の直し 8 番）。行 ID（K1940-API-…）は 11_tickets/K-1940.md の表と 1 対 1。
 //   disableTwoFactor（DELETE /api/v1/me/two-factor・本人・取り直しがいつも要る）→ 200 { data: { two_factor: false } }
 //     パスキーを 1 つも持たない人は外せない → 409・E-AUTH-026。付いていない → 409・CONFLICT
 //   regenerateBackupCodes（POST /api/v1/me/backup-codes・本人・取り直しがいつも要る・体なし）→ 201 { data: { codes: string[10] } }
@@ -611,7 +611,7 @@ const eventsOf = async (p: Person, kind: string) =>
 const security = async (token: string) =>
   (await json(await req("GET", SECURITY, undefined, { headers: bearer(token) }))).data as Record<string, unknown>;
 
-describe("K-1940 2 段階認証を外す・バックアップコードを作り直す", () => {
+describe("K-1940 2 段階認証を外す・リカバリーコードを作り直す", () => {
   it("K1940-API-001 パスキーを持つ人 × 取り直しの内 × 外す：200・{ two_factor: false }。部品の表の行が消え、利用者の印が下り、安全の設定は two_factor false・security_events に two_factor_disabled が 1 行（中身は空）", async () => {
     const { p, token } = await withTwoFactor("off", { passkey: true });
     const r = await req("DELETE", DISABLE, undefined, { headers: bearer(token) });

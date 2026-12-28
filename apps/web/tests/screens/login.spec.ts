@@ -76,7 +76,7 @@ test("SCR-LOGIN-003 SCR-LOGIN-034 E-AUTH-001-A E-AUTH-001-C E-AUTH-002-A E-AUTH-
   await page.locator('[data-part="auth-box"]').getByRole("link", { name: "パスワードを忘れた" }).click();
   await expectArrived(page, /\/password-reset$/);
 });
-test("SCR-LOGIN-002 SCR-LOGIN-030 SCR-LOGIN-031 SCR-LOGIN-032 SCR-LOGIN-033 SCR-LOGIN-011 確認のコード：2 段階を設定した人はパスワードの後に 6 つの枠（30 日きかないのチェックは出さない）。バックアップコードで入れる → /today。「認証アプリが使えない」でバックアップコードの欄に切り替わる", async ({
+test("SCR-LOGIN-002 SCR-LOGIN-030 SCR-LOGIN-031 SCR-LOGIN-032 SCR-LOGIN-033 SCR-LOGIN-011 確認のコード：2 段階を設定した人はパスワードの後に 6 つの枠（30 日きかないのチェックは出さない）。リカバリーコードで入れる → /today。「認証アプリが使えない」でリカバリーコードの欄に切り替わる", async ({
   page,
 }) => {
   const u = await signupViaApi();
@@ -93,19 +93,19 @@ test("SCR-LOGIN-002 SCR-LOGIN-030 SCR-LOGIN-031 SCR-LOGIN-032 SCR-LOGIN-033 SCR-
   // 「この端末では 30 日間きかない」はキャンバスに無いので出さない（K-221・PM の決め・口には既定の true を送る）
   await expect(page.locator('[data-part="auth-box"]').getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("button", { name: "認証アプリが使えない" }).click();
-  await expect(page.locator("form[data-state='m'] h1")).toHaveText("バックアップコードで入る");
-  await page.getByLabel("バックアップコード").fill(backup);
+  await expect(page.locator("form[data-state='m'] h1")).toHaveText("リカバリーコードで入る");
+  await page.getByLabel("リカバリーコード").fill(backup);
   await page.getByRole("button", { name: "入る", exact: true }).click();
   await page.waitForURL(HOME_RE, { timeout: 30_000 }).catch(() => undefined);
   expect(page.url()).toMatch(HOME_RE);
-  // 使ったバックアップコードは消える（サーバ）
+  // 使ったリカバリーコードは消える（サーバ）
   await page.evaluate(() => window.localStorage.removeItem("kaname.token"));
   await page.goto("/login");
   await page.getByLabel("メールアドレス").fill(u.email);
   await page.getByLabel("パスワード", { exact: true }).fill(PW);
   await page.getByRole("button", { name: "次へ", exact: true }).click();
   await page.getByRole("button", { name: "認証アプリが使えない" }).click();
-  await page.getByLabel("バックアップコード").fill(backup);
+  await page.getByLabel("リカバリーコード").fill(backup);
   await page.getByRole("button", { name: "入る", exact: true }).click();
   await expect(page.locator('[data-part="auth-box"]').getByRole("alert")).toBeVisible();
   await page.getByRole("button", { name: "認証アプリの 6 けたで入る" }).click();
