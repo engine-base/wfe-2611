@@ -118,7 +118,7 @@ revoke all on function app.goal_spend(uuid) from public;
 grant execute on function app.goal_spend(uuid) to kaname_app;
 
 -- ---------------------------------------------------------------- ③ 自分の目標
---   目標の木は K-2053 の listGoals が返す。ここは 自分のチケット（目標の印が付いた物）と、閲覧のみ・依頼する人に渡された案件だけ
+--   目標の木（K-2053 の app.goal_rows）と、自分のチケット（目標の印が付いた物）。閲覧のみ・依頼する人には、渡された案件だけ
 create or replace function app.my_progress_read() returns jsonb
 language plpgsql stable security definer set search_path = public, app, pg_temp as $$
 declare
@@ -135,6 +135,7 @@ begin
   return jsonb_build_object('ok', true, 'data', jsonb_build_object(
     'today', to_char(v_today, 'YYYY-MM-DD'),
     'view', v_view,
+    'goals', case when v_view = 'own' then coalesce((select jsonb_agg(to_jsonb(g)) from app.goal_rows(false) g), '[]'::jsonb) else '[]'::jsonb end,
     'tickets', case when v_view = 'own' then coalesce((
       select jsonb_agg(x.j order by x.due_on nulls last, x.id) from (
         select t.id, t.due_on, jsonb_build_object(
@@ -300,6 +301,9 @@ begin
   if v_periods = '[]'::jsonb then return jsonb_build_object('error', 'forbidden'); end if;
   return jsonb_build_object('ok', true, 'data', jsonb_build_object(
     'today', to_char((now() at time zone 'Asia/Tokyo')::date, 'YYYY-MM-DD'), 'periods', v_periods,
+    -- 行に出てくる目標だけ（題・段・持ち主・単位を画面が付ける。終えた目標も入る）
+    'goals', coalesce((select jsonb_agg(to_jsonb(g)) from app.goal_rows(true) g where g.id::text in (
+      select r->>'goal_id' from jsonb_array_elements(v_periods) p, jsonb_array_elements((p->'rows') || (p->'carry')) r)), '[]'::jsonb),
     'shares', case when v_seat = 'admin' then app.review_shares_json() end));
 end $$;
 revoke all on function app.review_read() from public;

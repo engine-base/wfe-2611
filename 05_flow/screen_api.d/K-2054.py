@@ -119,7 +119,7 @@ _HYPOTHESIS = ("Hypothesis", {
     "adopted_at": "string?", "learned": "string?", "results": "array", "measures": "array"})
 _ASKED = {"state": "string"}
 RESPONSES = {
-    "listHypotheses": ("HypothesisBoard", {"today": "string", "items": "array", "people": "array", "ideas": "array"}),
+    "listHypotheses": ("HypothesisBoard", {"today": "string", "goals": "array", "items": "array", "people": "array", "ideas": "array"}),
     "createHypothesis": _HYPOTHESIS,
     "updateHypothesis": _HYPOTHESIS,
     "setHypothesisStatus": _HYPOTHESIS,
@@ -128,8 +128,8 @@ RESPONSES = {
     "updateHypothesisMeasure": _HYPOTHESIS,
     "createMeasureTicket": _HYPOTHESIS,
     "requestHypothesisIdeas": ("HypothesisIdeasAsked", dict(_ASKED)),
-    "getMyProgress": ("MyProgress", {"today": "string", "view": "string", "tickets": "array", "shared": "array"}),
-    "getReview": ("Review", {"today": "string", "periods": "array", "shares": "object?"}),
+    "getMyProgress": ("MyProgress", {"today": "string", "view": "string", "goals": "array", "tickets": "array", "shared": "array"}),
+    "getReview": ("Review", {"today": "string", "periods": "array", "goals": "array", "shares": "object?"}),
     "requestReviewReading": ("ReviewReadingAsked", dict(_ASKED)),
     "setReviewShares": ("ReviewShares", {"version": "integer", "items": "array"}),
 }

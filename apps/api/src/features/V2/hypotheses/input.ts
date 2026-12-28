@@ -36,7 +36,7 @@ export function datesCheck(input: Row, prefix = ""): HookReply | undefined {
   return bad === undefined ? undefined : invalidField(`${prefix}${bad}`);
 }
 
-const isYen = (v: unknown): boolean =>
+export const isYen = (v: unknown): boolean =>
   v === undefined || v === null || (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= YEN_MAX);
 
 /** 施策の手順（採るとチケットになる題）を整えた並び。形が違えば null */

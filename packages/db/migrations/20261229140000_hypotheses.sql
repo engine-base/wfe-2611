@@ -178,6 +178,22 @@ begin
 end $$;
 revoke all on function app.hyp_ticket_make(uuid, uuid, uuid, text, text, uuid, date) from public;
 
+-- 施策の手順（チケットの題）を全部チケットにして、手順を空にする。作ったチケットの id を返す
+create or replace function app.hyp_steps_make(h hypotheses, m measures) returns jsonb
+language plpgsql security definer set search_path = public, app, pg_temp as $$
+declare
+  s record;
+  v_made jsonb := '[]'::jsonb;
+begin
+  for s in select e.v as title from jsonb_array_elements_text(m.draft_steps) with ordinality as e(v, n) order by e.n loop
+    v_made := v_made || to_jsonb(app.hyp_ticket_make(h.goal_id, m.id, m.scope_id, s.title, coalesce(m.statement, ''),
+                                                     coalesce(m.member_id, h.member_id, app.user_id()), m.ends_on));
+  end loop;
+  update measures set draft_steps = '[]'::jsonb, updated_by = app.user_id() where id = m.id and draft_steps <> '[]'::jsonb;
+  return v_made;
+end $$;
+revoke all on function app.hyp_steps_make(hypotheses, measures) from public;
+
 -- 施策の中身（足す・直す）の確かめ：担当は会社の人・AI社員、期間は始まりが先
 create or replace function app.hyp_measure_bad(p jsonb) returns text
 language sql stable security definer set search_path = public, app, pg_temp as $$
@@ -203,6 +219,7 @@ begin
   if not app.goal_lead() then return jsonb_build_object('error', 'forbidden'); end if;
   return jsonb_build_object('ok', true, 'data', jsonb_build_object(
     'today', to_char((now() at time zone 'Asia/Tokyo')::date, 'YYYY-MM-DD'),
+    'goals', coalesce((select jsonb_agg(to_jsonb(g)) from app.goal_rows(true) g), '[]'::jsonb),
     'items', coalesce((
       select jsonb_agg(app.hyp_json(h) order by h.created_at, h.id)
         from hypotheses h
@@ -315,7 +332,6 @@ declare
   l record;
   v_to text;
   m measures%rowtype;
-  s record;
   v_made jsonb := '[]'::jsonb;
   v_first boolean;
 begin
@@ -337,11 +353,7 @@ begin
    where id = h.id returning * into h;
   if v_first then
     for m in select * from measures x where x.hypothesis_id = h.id and x.deleted_at is null order by x.created_at, x.id for update loop
-      for s in select e.v as title from jsonb_array_elements_text(m.draft_steps) with ordinality as e(v, n) order by e.n loop
-        v_made := v_made || to_jsonb(app.hyp_ticket_make(h.goal_id, m.id, m.scope_id, s.title, coalesce(m.statement, ''),
-                                                         coalesce(m.member_id, h.member_id, app.user_id()), m.ends_on));
-      end loop;
-      update measures set draft_steps = '[]'::jsonb, updated_by = app.user_id() where id = m.id and draft_steps <> '[]'::jsonb;
+      v_made := v_made || app.hyp_steps_make(h, m);
     end loop;
   end if;
   perform app.record_audit('hypotheses.' || p_action, 'hypotheses', h.id::text, 'C2',
@@ -383,6 +395,8 @@ declare
   l record;
   v_err text;
   v_id uuid;
+  m measures%rowtype;
+  v_made jsonb := '[]'::jsonb;
 begin
   select * into l from app.hyp_lock(p_id, null);
   if l.p_error is not null then return jsonb_build_object('error', l.p_error); end if;
@@ -391,7 +405,12 @@ begin
   v_err := app.hyp_measure_bad(p);
   if v_err is not null then return jsonb_build_object('error', 'bad_measure', 'field', v_err); end if;
   v_id := app.hyp_measure_add(h, p);
-  perform app.record_audit('measures.create', 'measures', v_id::text, 'C2', jsonb_build_object('hypothesis_id', h.id));
+  -- 採った後に足した施策の手順は、その場でチケットにする（採る前の物は、採った時に作る）
+  if h.adopted_at is not null then
+    select * into m from measures where id = v_id;
+    v_made := app.hyp_steps_make(h, m);
+  end if;
+  perform app.record_audit('measures.create', 'measures', v_id::text, 'C2', jsonb_build_object('hypothesis_id', h.id, 'tickets', v_made));
   return jsonb_build_object('ok', true, 'data', app.hyp_json(h));
 end $$;
 revoke all on function app.hypothesis_measure_create(uuid, jsonb) from public;
