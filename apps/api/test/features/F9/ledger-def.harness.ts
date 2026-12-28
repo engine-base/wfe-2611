@@ -180,8 +180,10 @@ export async function startKit(): Promise<Kit> {
     );
   const record: Kit["record"] = (_w, d, stageId, data) =>
     s.one(
-      `insert into ledger_records (tenant_id, scope_id, definition_id, stage_id, data)
-       select tenant_id, scope_id, id, $2, $3::jsonb from ledger_definitions where id = $1 returning id`,
+      `insert into ledger_records (tenant_id, scope_id, definition_id, stage_id, data, seq_no)
+       select tenant_id, scope_id, id, $2, $3::jsonb,
+              (select coalesce(max(seq_no), 0) + 1 from ledger_records where definition_id = $1)
+         from ledger_definitions where id = $1 returning id`,
       [d.id, stageId, JSON.stringify(data)],
     );
   const dataOf: Kit["dataOf"] = async (recordId) =>

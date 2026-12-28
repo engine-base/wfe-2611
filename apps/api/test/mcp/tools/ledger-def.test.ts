@@ -227,8 +227,8 @@ describe("K-2018 台帳の形の道具", () => {
     const d = made.sc["data"] as Bag;
     const id = d["id"] as string;
     const rec = await s.one(
-      `insert into ledger_records (tenant_id, scope_id, definition_id, data)
-       select tenant_id, scope_id, id, '{}'::jsonb from ledger_definitions where id = $1 returning id`,
+      `insert into ledger_records (tenant_id, scope_id, definition_id, data, seq_no)
+       select tenant_id, scope_id, id, '{}'::jsonb, 1 from ledger_definitions where id = $1 returning id`,
       [id],
     );
     const saved = await use(w.admin, "update_ledger_def", {

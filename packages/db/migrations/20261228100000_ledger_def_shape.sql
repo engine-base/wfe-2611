@@ -727,7 +727,8 @@ declare
   v_day text := to_char(now() at time zone 'Asia/Tokyo', 'YYYY-MM-DD');
   v_asked int;
 begin
-  if v_me is null or v_tenant is null or not app.member_ok() then return jsonb_build_object('error', 'not_found'); end if;
+  -- 相手の id を持たない口なので、会社のメンバーでない人には 403（404 は契約の並びに無い）
+  if v_me is null or v_tenant is null or not app.member_ok() then return jsonb_build_object('error', 'forbidden'); end if;
   select m.display_name into v_name from members m where m.id = v_me and m.tenant_id = v_tenant;
   select coalesce(array_agg(distinct m.id), '{}'::uuid[]) into v_to
     from members m join permissions p on p.grantee_member_id = m.id
@@ -756,7 +757,8 @@ create or replace function app.ledger_fill_mine() returns jsonb
 language plpgsql stable security definer set search_path = public, app as $$
 declare v_me uuid := app.user_id(); v_tenant uuid := app.tenant_id(); v_rows jsonb;
 begin
-  if v_me is null or v_tenant is null or not app.member_ok() then return jsonb_build_object('error', 'not_found'); end if;
+  -- 相手の id を持たない口なので、会社のメンバーでない人には 403（404 は契約の並びに無い）
+  if v_me is null or v_tenant is null or not app.member_ok() then return jsonb_build_object('error', 'forbidden'); end if;
   select coalesce(jsonb_agg(
            app.ledger_fill_json(ff.id) || jsonb_build_object(
              'ledger_name', d.name,
