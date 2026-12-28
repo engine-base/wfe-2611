@@ -1,5 +1,5 @@
 # K-837 知らせの設定の口（updateNotificationSettings・copyNotificationSettings）の契約の形の表に足す分（K-325 の断片）。getNotificationSettings は体を受けない GET
-_EVENTS = ["approval_waiting", "mentioned", "handed_over", "clone_stopped", "clone_finished", "ticket_changed", "new_device"]
+_EVENTS = ["approval_waiting", "mentioned", "handed_over", "clone_stopped", "clone_finished", "ticket_changed", "new_device", "notice", "inquiry"]   # K-2031：notice・inquiry を足した
 # 静かにする時間（K-1593・D-192.11）：夜の枠（30 分きざみ・null で使わない）・一日中止める曜日（重ならない）・祝日も
 _TIME = {"type": "string", "pattern": "^(?:[01][0-9]|2[0-3]):(?:00|30)$"}
 _DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -21,9 +21,9 @@ NO_REQUIRED_INPUTS = {
 # apps/api/src/features/F10/me/notify.ts の inputUpdate・inputCopy（05_flow/screen_api.d/K-837.py と同じ）
 VALUE_RANGES = {
     "updateNotificationSettings": {
-        "events": {"maxItems": 7, "items": {"type": "object", "additionalProperties": False, "required": ["key"],
-                                            "properties": {"key": {"enum": _EVENTS}, "bell": {"type": "boolean"}, "mail": {"type": "boolean"}},
-                                            "anyOf": [{"required": ["bell"]}, {"required": ["mail"]}]}},
+        "events": {"maxItems": 9, "items": {"type": "object", "additionalProperties": False, "required": ["key"],
+                                            "properties": {"key": {"enum": _EVENTS}, "bell": {"type": "boolean"}, "mail": {"type": "boolean"}, "push": {"type": "boolean"}},
+                                            "anyOf": [{"required": ["bell"]}, {"required": ["mail"]}, {"required": ["push"]}]}},
         "urgent_override": {"items": {"enum": _URGENT}},
         "quiet_hours": _QUIET,
         "pause": {"enum": ["1h", "today", "tomorrow_morning", None]},

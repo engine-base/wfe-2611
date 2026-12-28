@@ -1,9 +1,9 @@
 // アプリと通知（K-2031）：この端末の状態を読む（口は呼ばない）。Bridge の窓で開いた PC が、自分の通知の許可の状態を届ける時に使う。
 //   install の印は端末の中（localStorage）に 1 つ作って覚える。通知の許可は OS の答え（Notification.permission）をそのまま読む
+import { isUuid } from "@kaname/contracts";
 import type { AppPermission, AppPlatform } from "./shape";
 
 const INSTALL_KEY = "kaname.app.install";
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const newId = (): string | null =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().toLowerCase() : null;
@@ -12,7 +12,7 @@ const newId = (): string | null =>
 export function knownInstallId(): string | null {
   try {
     const v = window.localStorage.getItem(INSTALL_KEY);
-    return v !== null && UUID.test(v) ? v : null;
+    return v !== null && isUuid(v) ? v : null;
   } catch {
     return null;
   }

@@ -1,0 +1,80 @@
+{
+ "ops": {
+  "listMyAppDevices": {
+   "file": "apps/api/test/features/F3/app-devices.test.ts",
+   "reason": "端末の一覧は、同じログインの別のワークスペースの行・消した行・失効した行・最後に見えた時刻の並びで答えが変わる。生成の試験の種では作れない（K-2031）",
+   "covers": {
+    "test_get_me_app_devices_ok": "K2031-API-003",
+    "test_get_me_app_devices_shape": "K2031-API-001",
+    "test_get_me_app_devices_rejected_401": "K2031-API-008",
+    "test_get_me_app_devices_rejected_403": "K2031-API-008",
+    "test_get_me_app_devices_session_unresolved": "K2031-API-009",
+    "test_get_me_app_devices_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_me_app_devices_rejected_422": "入力を受けない GET（並べ替え・絞り込み・続きを持たない）",
+    "test_get_me_app_devices_rate_limited": "読む口の上限は入口の共通の確かめ（K-144）が全部の口で見る。書く口の上限は K2031-API-010",
+    "test_get_me_app_devices_terms_pending": "同意し直しの止めは入口の共通の確かめ（K-53）が見る",
+    "test_get_me_app_devices_mfa_pending": "付けるまで進めないの止めは入口の共通の確かめ（K-321）が見る"
+   }
+  },
+  "putMyAppDevice": {
+   "file": "apps/api/test/features/F3/app-devices.test.ts",
+   "reason": "届ける口は、同じ install_id の行の有無・許可の状態が替わったか・端末の数の上限・失効した行で答えが変わる。生成の試験の種では作れない（K-2031）",
+   "covers": {
+    "test_put_me_app_devices_install_id_ok": "K2031-API-001",
+    "test_put_me_app_devices_install_id_shape": "K2031-API-001",
+    "test_put_me_app_devices_install_id_rejected_401": "K2031-API-008",
+    "test_put_me_app_devices_install_id_rejected_403": "K2031-API-008",
+    "test_put_me_app_devices_install_id_rejected_422": "K2031-API-004",
+    "test_put_me_app_devices_install_id_session_unresolved": "K2031-API-009",
+    "test_put_me_app_devices_install_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_put_me_app_devices_install_id_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_me_app_devices_install_id_rate_limited": "K2031-API-010"
+   },
+   "na": {
+    "test_put_me_app_devices_install_id_terms_pending": "同意し直しの止めは入口の共通の確かめ（K-53）が見る",
+    "test_put_me_app_devices_install_id_mfa_pending": "付けるまで進めないの止めは入口の共通の確かめ（K-321）が見る"
+   }
+  },
+  "askMyAppDevicePermission": {
+   "file": "apps/api/test/features/F3/app-devices.test.ts",
+   "reason": "たずねる口は、端末の許可の状態・持ち主・消した／失効した行・前にたずねた時刻で答えが変わる。生成の試験の種では作れない（K-2031）",
+   "covers": {
+    "test_post_me_app_devices_id_ask_ok": "K2031-API-005",
+    "test_post_me_app_devices_id_ask_shape": "K2031-API-005",
+    "test_post_me_app_devices_id_ask_rejected_401": "K2031-API-008",
+    "test_post_me_app_devices_id_ask_rejected_403": "K2031-API-008",
+    "test_post_me_app_devices_id_ask_not_found": "K2031-API-006",
+    "test_post_me_app_devices_id_ask_conflict": "K2031-API-006",
+    "test_post_me_app_devices_id_ask_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2031.ts",
+     "mark": "K144-API-20312"
+    },
+    "test_post_me_app_devices_id_ask_session_unresolved": "K2031-API-009",
+    "test_post_me_app_devices_id_ask_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_me_app_devices_id_ask_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_me_app_devices_id_ask_rate_limited": "K2031-API-010"
+   },
+   "na": {
+    "test_post_me_app_devices_id_ask_terms_pending": "同意し直しの止めは入口の共通の確かめ（K-53）が見る",
+    "test_post_me_app_devices_id_ask_mfa_pending": "付けるまで進めないの止めは入口の共通の確かめ（K-321）が見る"
+   }
+  }
+ }
+}

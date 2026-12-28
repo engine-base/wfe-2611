@@ -38,6 +38,11 @@ RESPONSES = {
     "putMyAppDevice": ("AppDevice", dict(_DEVICE)),
     "askMyAppDevicePermission": ("AppDeviceAsked", {"id": "uuid", "asked_at": "string"}),
 }
+# 表の列 last_seen_at は null 可だが、DB の関数 app.app_device_row が coalesce(last_seen_at, created_at) で返す
+NOT_NULL_ANSWERS = {
+    "listMyAppDevices.last_seen_at": "DB の関数 app.app_device_row が coalesce(last_seen_at, created_at) で返し、null にはしない（push_devices.last_seen_at は null 可）",
+    "putMyAppDevice.last_seen_at": "届けた時に last_seen_at を now() にして、同じ関数 app.app_device_row の形で返す。null にはしない（push_devices.last_seen_at は null 可）",
+}
 # 届ける・たずねるは新しい物を作った答えにしない（同じ端末の行を直すだけの時も同じ 200）
 SUCCESS_STATUS = {
     "putMyAppDevice": 200,
