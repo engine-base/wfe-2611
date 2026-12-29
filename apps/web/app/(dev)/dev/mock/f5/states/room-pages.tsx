@@ -97,6 +97,30 @@ export function RoomPage({
   );
 }
 
+/** チケットの本文の列（右のパネルを外枠が持つ下絵〈K-2061〉も同じ物を使う） */
+export function TicketColumn({ title, body = TICKET_BODY, band }: { title: string; body?: string; band?: ReactNode }) {
+  return (
+    <section className="k-root k-nsplit-main" aria-label="チケットの本文">
+      <NotionTicket
+        title={title}
+        activity={false}
+        slots={{
+          values: {
+            stage: <StagePill stage={{ key: "doing", name: "作業中", ...sampleStage("作業中") }} />,
+            kind: <KindPill kind={{ name: "タスク", ...sampleKind("タスク") }} />,
+          },
+          band: band ?? null,
+          doc: (
+            <NotionBody>
+              <BodyText text={body} />
+            </NotionBody>
+          ),
+        }}
+      />
+    </section>
+  );
+}
+
 export function TicketFrame({
   theme,
   ps,
@@ -131,24 +155,7 @@ export function TicketFrame({
         <div className="k-detail" data-mtab="ai">
           <TicketMobileBar ticket={no} title={title} />
           {/* K-1454 の本番の詳細（Notion の頁の作法）と同じ左の列：帯は属性の並びの下（列の中）・本文はその下（K-1454 の範囲の回 4 回目） */}
-          <section className="k-root k-nsplit-main" aria-label="チケットの本文">
-            <NotionTicket
-              title={title}
-              activity={false}
-              slots={{
-                values: {
-                  stage: <StagePill stage={{ key: "doing", name: "作業中", ...sampleStage("作業中") }} />,
-                  kind: <KindPill kind={{ name: "タスク", ...sampleKind("タスク") }} />,
-                },
-                band: band ?? null,
-                doc: (
-                  <NotionBody>
-                    <BodyText text={body} />
-                  </NotionBody>
-                ),
-              }}
-            />
-          </section>
+          <TicketColumn title={title} body={body} band={band} />
           <aside aria-label="チケットのパネル" className="k-detail-panel" id="ticket-talk">
             <button type="button" className="k-detail-panel-close" aria-label="パネルを閉じる" title="パネルを閉じる">
               <PanelRight size={16} aria-hidden="true" />

@@ -1,0 +1,13 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/components/k/ai-dock.tsx",
+    "apps/web/components/k/ai-dock.css"
+   ],
+   "tests": [
+    "apps/web/test/k2061-ai-dock.test.ts"
+   ]
+  }
+ ]
+}

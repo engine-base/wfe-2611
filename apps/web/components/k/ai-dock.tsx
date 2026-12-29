@@ -1,0 +1,222 @@
+"use client";
+// どこでも開ける AI の右のパネル（K-2061・本人の言葉 2026-12-29）。引き金は外枠の上の帯の右端に 1 つだけで、どの画面でも同じ所に在る。
+//   1024 以上：本文の右に並ぶ（本文は縮む）。開け閉めを覚え、画面を移っても開いたまま
+//   768〜1023：本文の上に右から重なる。767 以下：上の帯と下のタブの間を全部使う。どちらも最初は閉じ、画面を移ると閉じる
+//   会話そのものは受け取った中身（body）が持つ。閉じている間も描いたままにし、書きかけと読んでいた所を残す
+import { Bot, Maximize2, SquarePen, X } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import "./ai-dock.css";
+
+/** 画面が右のパネルに足すタブ（チケットの詳細の「やり取り」） */
+export interface DockTab {
+  label: string;
+  count?: number;
+  body: ReactNode;
+}
+export interface ShellAi {
+  /** 「高本のAI」 */
+  name: string;
+  /** 会話の欄（components/k/talk の AiTalk） */
+  body: ReactNode;
+  tab?: DockTab;
+  /** 新しい会話を始める */
+  onNew?: () => void;
+  /** 同じ会話を広い画面で開く道 */
+  href?: string;
+  /** この画面の本文が会話そのもの。パネルは出さず、引き金は書く欄へ移るだけ */
+  here?: boolean;
+  /** 最初から開く・閉じる（下絵用） */
+  defaultOpen?: boolean;
+}
+
+const DOCK_ID = "k-ai-dock";
+const OPEN_KEY = "k-shell-ai";
+/** 横に並べる幅 */
+const BESIDE = "(min-width: 1024px)";
+/** 何も覚えていない時に開いておく幅：左のバー 216・パネル 380 を引いて本文が 720 を保てる */
+const ROOMY = "(min-width: 1320px)";
+const PHONE = "(max-width: 767px)";
+
+const read = (): boolean | null => {
+  try {
+    const v = window.localStorage.getItem(OPEN_KEY);
+    return v === null ? null : v === "1";
+  } catch {
+    return null; // 保存が使えないブラウザでは覚えないだけ
+  }
+};
+const write = (v: boolean): void => {
+  try {
+    window.localStorage.setItem(OPEN_KEY, v ? "1" : "0");
+  } catch {
+    // 保存が使えないブラウザでも開け閉めはできる
+  }
+};
+
+export interface AiDockState {
+  open: boolean;
+  /** スマホで全面に出ている（下の本文は触れない） */
+  covers: boolean;
+  tab: "ai" | "more";
+  onTab: (tab: "ai" | "more") => void;
+  toggle: () => void;
+  close: () => void;
+  /** 重なっている幅だけ閉じる（下のタブを押した時） */
+  leave: () => void;
+  trigger: RefObject<HTMLButtonElement | null>;
+  panel: RefObject<HTMLElement | null>;
+}
+
+export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
+  const [open, setOpen] = useState(ai?.defaultOpen ?? false);
+  const [beside, setBeside] = useState(true);
+  const [phone, setPhone] = useState(false);
+  const [tab, setTab] = useState<"ai" | "more">("ai");
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const first = useRef(ai?.defaultOpen);
+  useEffect(() => {
+    const [side, small] = [window.matchMedia(BESIDE), window.matchMedia(PHONE)];
+    const fit = () => {
+      setBeside(side.matches);
+      setPhone(small.matches);
+      setOpen(first.current ?? (side.matches && (read() ?? window.matchMedia(ROOMY).matches)));
+      first.current = undefined;
+    };
+    const resize = () => setPhone(small.matches);
+    fit();
+    side.addEventListener("change", fit);
+    small.addEventListener("change", resize);
+    return () => {
+      side.removeEventListener("change", fit);
+      small.removeEventListener("change", resize);
+    };
+  }, []);
+  // 重なっている幅で画面を移ったら閉じる（移った先が隠れたままにならない）。横に並ぶ幅では開いたまま
+  const [openedAt, setOpenedAt] = useState(path);
+  if (openedAt !== path) {
+    setOpenedAt(path);
+    setTab("ai");
+    if (!beside) setOpen(false);
+  }
+  const here = ai?.here === true;
+  const close = useCallback(() => {
+    setOpen(false);
+    if (beside) write(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }, [beside]);
+  const toggle = () => {
+    if (here) {
+      document.querySelector<HTMLElement>("#k-main .k-aitalk textarea")?.focus();
+      return;
+    }
+    if (open) {
+      close();
+      return;
+    }
+    setOpen(true);
+    setTab("ai");
+    if (beside) write(true);
+    // スマホは鍵盤がいきなり出て会話を隠すので、書く欄でなくパネルへ移す
+    requestAnimationFrame(() => {
+      const box = phone ? null : panel.current?.querySelector<HTMLElement>(".k-aitalk textarea:not(:disabled)");
+      (box ?? panel.current)?.focus();
+    });
+  };
+  // Esc で閉じるのは重なっている幅だけ。中の小窓・候補が先に使った Esc と、変換をやめる Esc では閉じない
+  const floats = open && !beside && !here;
+  useEffect(() => {
+    if (!floats) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+      if (panel.current?.contains(document.activeElement)) close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [floats, close]);
+  return {
+    open: open && !here && ai !== undefined,
+    covers: floats && phone && ai !== undefined,
+    tab,
+    onTab: setTab,
+    toggle,
+    close,
+    leave: () => {
+      if (!beside) setOpen(false);
+    },
+    trigger,
+    panel,
+  };
+}
+
+/** 上の帯の右端の引き金。広い幅は名前つき・狭い幅は絵だけ */
+export function AiDockButton({ ai, dock }: { ai: ShellAi; dock: AiDockState }) {
+  const here = ai.here === true;
+  const label = here ? `${ai.name}に書く` : dock.open ? `${ai.name}を閉じる` : `${ai.name}を開く`;
+  return (
+    <button
+      ref={dock.trigger}
+      type="button"
+      className="k-dock-open"
+      aria-label={label}
+      title={label}
+      data-on={here || dock.open || undefined}
+      {...(here ? {} : { "aria-expanded": dock.open, "aria-controls": DOCK_ID })}
+      onClick={dock.toggle}
+    >
+      <Bot size={18} aria-hidden="true" />
+      <span aria-hidden="true">{ai.name}</span>
+    </button>
+  );
+}
+
+export function AiDock({ ai, dock }: { ai: ShellAi; dock: AiDockState }) {
+  if (ai.here) return null;
+  const { tab } = ai;
+  const more = tab !== undefined && dock.tab === "more";
+  return (
+    <aside ref={dock.panel} id={DOCK_ID} aria-label={ai.name} className="k-dock" tabIndex={-1} hidden={!dock.open}>
+      <header className="k-dock-head">
+        {tab ? (
+          <nav className="k-dock-tabs" aria-label="右のパネルの切り替え">
+            <button type="button" aria-current={more ? undefined : "true"} onClick={() => dock.onTab("ai")}>
+              {ai.name}
+            </button>
+            <button type="button" aria-current={more ? "true" : undefined} onClick={() => dock.onTab("more")}>
+              {tab.label}
+              {tab.count ? (
+                <span className="k-dock-count" aria-label={`まだ読んでいない書き込み ${tab.count} 件`}>
+                  {tab.count}
+                </span>
+              ) : null}
+            </button>
+          </nav>
+        ) : (
+          <h2>{ai.name}</h2>
+        )}
+        {ai.onNew && !more ? (
+          <button type="button" className="k-icon-btn" aria-label="新しい会話" title="新しい会話" onClick={ai.onNew}>
+            <SquarePen size={16} aria-hidden="true" />
+          </button>
+        ) : null}
+        {ai.href && !more ? (
+          <Link className="k-icon-btn" aria-label="広い画面で開く" title="広い画面で開く" href={ai.href}>
+            <Maximize2 size={16} aria-hidden="true" />
+          </Link>
+        ) : null}
+        <button type="button" className="k-icon-btn" aria-label="閉じる" title="閉じる" onClick={dock.close}>
+          <X size={18} aria-hidden="true" />
+        </button>
+      </header>
+      <div className="k-dock-body" hidden={more}>
+        {ai.body}
+      </div>
+      {tab ? (
+        <div className="k-dock-body" hidden={!more}>
+          {tab.body}
+        </div>
+      ) : null}
+    </aside>
+  );
+}
