@@ -273,7 +273,7 @@ test("K2060-UI-006 チケットの詳細の右：例は押すとその字で言�
   await expect.poll(() => t.says).toEqual([{ text: "足りない確認項目は？" }]);
   await button(side, "もう一度").click();
   await expect.poll(() => t.says.length).toBe(2);
-  expect(t.says[1]).toEqual({ text: PANEL_MSGS()[0]!.text });
+  await expect.poll(() => t.says[1]).toEqual({ text: PANEL_MSGS()[0]!.text });
   await expect(panelBox(page)).toHaveValue("書きかけ");
 });
 
@@ -289,7 +289,7 @@ test("K2060-UI-006 チケットを作る画面の右：返事の［もう一度�
   await chatBox(page).fill("書きかけ");
   await button(side, "もう一度").click();
   await expect.poll(() => t.says.length).toBe(2);
-  expect(t.says[1]?.body["text"]).toBe(CT_SAY);
+  await expect.poll(() => t.says[1]?.body["text"]).toBe(CT_SAY);
   await expect(chatBox(page)).toHaveValue("書きかけ");
 });
 
@@ -315,5 +315,5 @@ test("K2060-UI-006 チケットを作る画面の右：送っている間に書�
   await chatBox(page).fill("先の言葉 書き足した字");
   openCreateGate();
   await expect(chatBox(page)).toHaveValue("書き足した字");
-  expect(create.says[0]?.body["text"]).toBe("先の言葉");
+  await expect.poll(() => create.says[0]?.body["text"]).toBe("先の言葉");
 });

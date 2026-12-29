@@ -6,6 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { C1, TCONV, composerOf, mockThread, openThread, threadView, type ThreadMock } from "./clone-thread-mock";
 import { err, overflowX } from "./room-mock";
 import { JOB, at, msgOf, view, working } from "./talk-mock";
+import { expectDisabled } from "../_lib/hydrated";
 
 interface Place {
   name: string;
@@ -238,7 +239,7 @@ test("K2060-UI-006 幅 375・PC がまだで ChatGPT と連携済み：案内の
     }),
   );
   await openThread(page, "/ai/talk?new=1", 375);
-  await expect(composerOf(page)).toBeDisabled();
+  await expectDisabled(composerOf(page));
   await expect(page.locator(".k-aitalk-foot")).toContainText("ChatGPT に替えると、PC が無くても話せます");
   await inFoot(page, "ChatGPT で話す").click();
   await expect(composerOf(page)).toBeEnabled();
@@ -246,5 +247,5 @@ test("K2060-UI-006 幅 375・PC がまだで ChatGPT と連携済み：案内の
   await composerOf(page).fill("PC なしで話す");
   await button(page, "送る").click();
   await expect.poll(() => m.talk.says.map((s) => s.body)).toEqual([{ text: "PC なしで話す", provider: "chatgpt" }]);
-  expect(await overflowX(page)).toBeLessThanOrEqual(0);
+  await expect.poll(() => overflowX(page)).toBeLessThanOrEqual(0);
 });
