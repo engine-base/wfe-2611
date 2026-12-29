@@ -44,9 +44,11 @@ export async function startDock(page: Page, tab: DockTab): Promise<void> {
 /** 頁を開いた後に：パネルを開き（開いていればそのまま）、そのタブにする。タブの無い画面では "ai" だけ */
 export async function showDock(page: Page, tab: DockTab): Promise<void> {
   // 引き金は外枠の答え（役）の後に出る。開いた形で始まったときは、引き金でなくパネルが見えている
-  await expect(dockTrigger(page).or(dock(page)).filter({ visible: true }).first()).toBeVisible();
-  if (!(await dock(page).isVisible())) await dockTrigger(page).click();
-  await expect(dock(page)).toBeVisible();
+  //   開いた人の覚えは描いた後に効く（一瞬だけ引き金が見える）ので、開いて見えるまでを 1 まとまりでやり直す
+  await expect(async () => {
+    if (!(await dock(page).isVisible())) await dockTrigger(page).click({ timeout: 1_000 });
+    await expect(dock(page)).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   if (tab === "ai" && (await dockTabs(page).count()) === 0) return;
   const btn = tab === "talk" ? dockTalkTab(page) : dockTabs(page).getByRole("button").first();
   await btn.click();

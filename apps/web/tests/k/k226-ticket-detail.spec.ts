@@ -2,8 +2,9 @@
 //   （UI-009〜012・017）と、キャンバスとの突き合わせ（UI-027・028）を外し、題の行・パネルのタブと区・担当と日付と関連の行を新しい形に替えた。本文・結果の場所・項目の並びは k571-detail-body.spec.ts が下絵 v2 と持つ。
 //   正のモック：04_design/canvas/TicketDetail.dc.html。口は網の手前で差し替える（前からの土台 tests/features/F5/approve-complete.harness.ts）。
 //   画面の形（実装の役が作る）：
-//     .k-detail の中に 左の列 section.k-nsplit-main と 右のパネル aside[aria-label="チケットのパネル"]（幅 380・タブはやり取りと AI だけ）
-//     左の列の中：article.k-nticket（上の行 .k-ntop・題名 h1#ticket-title・属性の並び section.k-props・帯・本文・確認項目・結果の場所・
+//     サブヘッダー .k-subbar に上の行 .k-ntop、.k-detail の中に本文の列 section.k-nsplit-main。
+//     右のパネルは外枠の aside#k-ai-dock（幅 380・タブは〈名〉のAI とやり取り・K-2062。開き方は tests/_lib/dock.ts）
+//     本文の列の中：article.k-nticket（題名 h1#ticket-title・属性の並び section.k-props・帯・本文・確認項目・結果の場所・
 //       ゲストに見せる・実行の記録）と section[aria-label="子チケット・つながり"]（K-1454・v1.0.4 の R15）
 //   キャンバスに在ってまだ使えない物は出し、グレーで押せない（D-145.9）。本当の値が無い字は空（嘘の値を書かない）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
@@ -40,6 +41,16 @@ import {
 import { controlsOf } from "../_lib/row";
 import { shellData } from "./shell-answer";
 import { expectArrived } from "../_lib/arrive";
+import {
+  dock as panel,
+  dockAiTab,
+  dockClose,
+  dockTabs,
+  dockTalkTab,
+  dockTrigger,
+  showDock,
+  startDock,
+} from "../_lib/dock";
 
 const SCOPE = "22222222-0000-4000-8000-000000000001";
 const jst = (days = 0) => new Date(Date.now() + 9 * 3600_000 + days * 86400_000).toISOString().slice(0, 10);
@@ -57,13 +68,12 @@ const STAGE_NAME: Record<string, string> = {
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
 const mdw = (ymd: string) => `${md(ymd)}（${WEEK[new Date(`${ymd}T00:00:00Z`).getUTCDay()]}）`;
 
-// K-1454（v1.0.4・R15）：詳細は Notion の頁の作法（左の列 section.k-nsplit-main ＞ article.k-nticket：上の行 .k-ntop → 題名 h1.k-ntitle → 属性の並び section.k-props → 帯 → 本文）。
-//   頭の行（.k-detail-meta）と白いカード（.k-detail-card）は無くなり、種別・開始日・期限・段は属性の行（.k-prop-row[data-prop]）へ、右のパネルは「やり取り」「<名>のAI」の 2 つのタブだけ。
+// K-1454（v1.0.4・R15）：詳細は Notion の頁の作法（上の行 .k-ntop〔K-2062 からサブヘッダー〕・本文の列 section.k-nsplit-main ＞ article.k-nticket：題名 h1.k-ntitle → 属性の並び section.k-props → 帯 → 本文）。
+//   頭の行（.k-detail-meta）と白いカード（.k-detail-card）は無くなり、種別・開始日・期限・段は属性の行（.k-prop-row[data-prop]）へ、右のパネルは「<名>のAI」「やり取り」の 2 つのタブだけ。
 //   値を選ぶ欄（段・種別は KSelect・期限・開始日は DateField）は K-1455・K-1458 が入れるので、ここは行の字と並びだけを見る（K-1454 が替えた）
 const main = (page: Page) => page.locator(".k-detail > section.k-nsplit-main");
 const card = (page: Page) => page.locator("article.k-nticket");
-const top = (page: Page) => page.locator(".k-nsplit-main .k-ntop");
-const panel = (page: Page) => page.getByRole("complementary", { name: "チケットのパネル" });
+const top = (page: Page) => page.locator(".k-subbar .k-ntop");
 const prop = (page: Page, key: string) => page.locator(`section.k-props .k-prop-row[data-prop="${key}"] .k-prop-value`);
 const h1Of = (page: Page) => page.locator("h1#ticket-title");
 
@@ -157,6 +167,7 @@ test("K226-UI-001 幅 1440：左の列（.k-nsplit-main）と右のパネル（�
   page,
 }) => {
   await open(page);
+  await showDock(page, "talk");
   const body = await box(main(page));
   const side = await box(panel(page));
   expect(Math.round(side.width)).toBe(380);
@@ -283,7 +294,8 @@ test("K226-UI-008 まだ使えない操作（複製・ほかの操作・版と�
 }) => {
   const writes = countWrites(page);
   await open(page);
-  const main = page.locator(".k-detail");
+  // K-2062：複製・版と差分・ほかの操作はサブヘッダー、子を足す・つながりを足すは本文。両方を持つ頁の枠で探す
+  const main = page.locator(".k-subpage");
   // K-764：パネルのタブ「高本のAI」は押せる形になった（段 6 の右のパネルの AI のタブ）。題の行の「〈名前〉のAI と話す」は K-571 で外した（K226-UI-003）
   // 後ろの葉が本物にする 5 つ（DETAIL_LATER：K-446 複製・K-458 ほかの操作・K-449 版と差分・K-452 子を足す・つながりを足す）は
   //   「在る」だけ見て、押せないかは見ない（押せるようになっても赤にならない・K-431 が 1 回だけ替えた）
@@ -294,25 +306,23 @@ test("K226-UI-008 まだ使えない操作（複製・ほかの操作・版と�
     .click();
   for (const n of DETAIL_LATER) await expect(main.getByRole("button", { name: n, exact: true }), n).toHaveCount(1);
   for (const n of DETAIL_INERT) await expectInert(page, main.getByRole("button", { name: n, exact: true }), n, writes);
-  const ai = panel(page)
-    .getByRole("navigation", { name: "パネルのタブ" })
-    .getByRole("button", { name: "高本のAI", exact: true });
+  await showDock(page, "talk");
+  const ai = dockAiTab(page);
   await expect(ai).not.toHaveAttribute("aria-disabled", "true");
   // K-392：パネルのタブ「やり取り」は押せる形（aria-disabled が無い・tabIndex で飛ばさない）
-  const talk = panel(page)
-    .getByRole("navigation", { name: "パネルのタブ" })
-    .getByRole("button", { name: "やり取り", exact: true });
+  const talk = dockTalkTab(page);
   await expect(talk).not.toHaveAttribute("aria-disabled", "true");
   await expect(talk).not.toHaveAttribute("tabindex", "-1");
 });
 
-test("K226-UI-013 パネルのタブ：やり取り（今いる）・高本のAI の 2 つ（「項目」は無い）。属性は題名の下の並び（region「属性」）で、パネルの中に見出し「担当」「日付と時間」「関連」は無い（K-1454）", async ({
+test("K226-UI-013 パネルのタブ：高本のAI・やり取り（選んだほうが今いるタブ・aria-current）の 2 つ（「項目」は無い）。属性は題名の下の並び（region「属性」）で、パネルの中に見出し「担当」「日付と時間」「関連」は無い（K-1454）", async ({
   page,
 }) => {
   await open(page);
-  const tabs = panel(page).getByRole("navigation", { name: "パネルのタブ" });
-  await expect(tabs.getByRole("button")).toHaveText(["やり取り", "高本のAI"]);
-  await expect(tabs.getByRole("button", { name: "やり取り", exact: true })).toHaveAttribute("aria-current", "page");
+  await showDock(page, "talk");
+  await expect(dockTabs(page).getByRole("button")).toHaveText(["高本のAI", "やり取り"]);
+  await expect(dockTalkTab(page)).toHaveAttribute("aria-current", "true");
+  await expect(dockAiTab(page)).not.toHaveAttribute("aria-current");
   await expect(main(page).getByRole("region", { name: "属性", exact: true })).toBeVisible();
   for (const n of ["担当", "日付と時間", "関連"])
     await expect(panel(page).getByRole("heading", { name: n, exact: true })).toHaveCount(0);
@@ -453,12 +463,20 @@ test("K226-UI-021 戻る道：本文に「チケットへ戻る」が無い。�
 });
 
 for (const w of [768, 375]) {
-  test(`K226-UI-022 幅 ${w}：右のパネルは本文の下に出る（画面に被さらない・固定でない）`, async ({ page }) => {
+  test(`K226-UI-022 幅 ${w}：右のパネルは閉じて始まり、開くと本文の上に${w < 768 ? "全面で" : "右から"}重なる（本文の幅は変わらない）。閉じると本文に戻る`, async ({
+    page,
+  }) => {
     await open(page, { stage: "doing" }, {}, w);
-    expect(await cssOf(panel(page), "position")).not.toBe("fixed");
+    await expect(dockTrigger(page)).toBeVisible();
+    await expect(panel(page)).toBeHidden();
     const body = await box(main(page));
+    await showDock(page, "talk");
     const side = await box(panel(page));
-    expect(side.y).toBeGreaterThanOrEqual(body.y + body.height - 1);
+    expect(Math.round(side.x + side.width)).toBe(w);
+    expect(Math.round(side.width)).toBe(w < 768 ? w : 380);
+    expect((await box(main(page))).width).toBe(body.width);
+    await dockClose(page).click();
+    await expect(panel(page)).toBeHidden();
   });
 }
 
@@ -481,7 +499,8 @@ test("K226-UI-023 幅 320・375・768・1024・1440：横溢れ 0。題名 h1 �
 test("K226-UI-024 幅 375・1440：本文とパネルの押せるものは 24px 以上", async ({ page }) => {
   for (const w of [375, 1440]) {
     await open(page, { stage: "doing" }, {}, w);
-    const small = await page.$$eval(".k-detail a[href], .k-detail button", (els) =>
+    await showDock(page, "talk");
+    const small = await page.$$eval(":is(.k-subpage, #k-ai-dock) :is(a[href], button)", (els) =>
       els
         .filter((e) => {
           const r = e.getBoundingClientRect();
@@ -519,7 +538,8 @@ test("K226-UI-025 操作要素の漏れ：詳細の本文と右のパネルの�
       .flat()
       .map((c) => `${c.role}|${c.name}`),
   );
-  const leak = (await controlsOf(page, ".k-detail"))
+  await showDock(page, "talk");
+  const leak = [...(await controlsOf(page, ".k-subpage")), ...(await controlsOf(page, "#k-ai-dock"))]
     .map((c) => `${c.role}|${c.name}`)
     .filter((k) => !inBands.has(k) && !have.has(k))
     // 後ろの葉が足す操作要素（本文を書く・並べ替える・消す・親・テスト仕様など）は漏れと数えない（DETAIL_MAY_APPEAR・K-431）
@@ -539,32 +559,35 @@ test("K226-UI-026 台帳と流用：class_ledger に詳細の画面のファイ�
   await expect(page.locator(".k-detail .k-panel")).toHaveCount(0);
 });
 
-test("K226-UI-029 右のパネルの「パネルを閉じる」：押すとパネルが消えて本文の箱が広がり、「パネルを開く」で戻る（書く口は呼ばない）", async ({
+test("K226-UI-029 右のパネルの「閉じる」：押すとパネルが消えて本文の箱が広がり、サブヘッダーの「高本のAIを開く」で戻る（書く口は呼ばない）", async ({
   page,
 }) => {
   const writes = countWrites(page);
+  await startDock(page, "ai");
   await open(page);
+  await expect(panel(page)).toBeVisible();
   const before = await box(main(page));
-  await panel(page).getByRole("button", { name: "パネルを閉じる" }).click();
+  await dockClose(page).click();
   await expect(panel(page)).toBeHidden();
   const wide = await box(main(page));
   expect(wide.width).toBeGreaterThan(before.width + 300);
-  await page.locator(".k-detail").getByRole("button", { name: "パネルを開く" }).click();
+  await dockTrigger(page).click();
   await expect(panel(page)).toBeVisible();
   expect(Math.round((await box(panel(page))).width)).toBe(380);
   expect(writes.n).toBe(0);
 });
 
-test("K226-UI-031 パネルを閉じるとキーボードの場所が「パネルを開く」に移り、開く（Enter）と「パネルを閉じる」に戻る", async ({
+test("K226-UI-031 パネルを閉じるとキーボードの場所が「高本のAIを開く」に移り、開く（Enter）とパネルの中（書く欄）に移る", async ({
   page,
 }) => {
+  await startDock(page, "ai");
   await open(page);
-  await panel(page).getByRole("button", { name: "パネルを閉じる" }).click();
-  const reopen = page.locator(".k-detail").getByRole("button", { name: "パネルを開く" });
+  await dockClose(page).click();
+  const reopen = page.locator(".k-subbar").getByRole("button", { name: "高本のAIを開く", exact: true });
   await expect(reopen).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(panel(page)).toBeVisible();
-  await expect(panel(page).getByRole("button", { name: "パネルを閉じる" })).toBeFocused();
+  await expect(page.locator("#k-ai-dock:focus, #k-ai-dock :focus")).toHaveCount(1);
 });
 
 test("K226-UI-032 「実行の記録」の小窓は右から出る板（キャンバス TdRunLog）：右の端に寄せて幅 540・上から下まで画面いっぱい。幅 375 は画面の幅", async ({

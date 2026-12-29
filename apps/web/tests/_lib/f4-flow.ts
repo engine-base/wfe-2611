@@ -11,6 +11,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Locator, type Page, type Response } from "@playwright/test";
 import { admin, uniq } from "./api";
+import { dock, showDock } from "./dock";
 import type { Newcomer } from "./newcomer";
 import { asPerson } from "./prep";
 import { pickDate } from "../k/create-mock";
@@ -433,18 +434,13 @@ export async function restoreBody(page: Page, n: number): Promise<number> {
 }
 
 // ---------------------------------------------------------------- やり取りのタブ（段 7 の部品・K-574）
-export const panel = (page: Page): Locator => page.getByRole("complementary", { name: "チケットのパネル" });
-export const talkTab = (page: Page): Locator =>
-  panel(page)
-    .getByRole("navigation", { name: "パネルのタブ" })
-    .getByRole("button", { name: /^やり取り/ });
-// 右のパネルのタブ「項目」は K-1454 で無くなった（属性は題名の下にいつも出る・K-1460 で itemsTab を消した）
-/** 「やり取り」のタブを開く（更新の行は `.k-talk-line`） */
+// 外枠の右のパネル（aside#k-ai-dock・K-2062）。属性は題名の下にいつも出る（K-1454）
+export { dock as panel, dockTalkTab as talkTab } from "./dock";
+/** 右のパネルを「やり取り」のタブで開く（更新の行は `.k-talk-line`） */
 export async function openTalk(page: Page): Promise<Locator> {
-  await talkTab(page).click();
-  await expect(talkTab(page)).toHaveAttribute("aria-current", "page");
+  await showDock(page, "talk");
   // 作成とリンクの行（K-1465・K-1466・字は K-1468）は前からの試験の並びに入れない
-  const lines = panel(page)
+  const lines = dock(page)
     .locator(".k-talk-line")
     .filter({
       hasNotText:

@@ -26,6 +26,7 @@ import {
   panel,
 } from "./detail-body-mock";
 import { matchMock } from "./stage2-match";
+import { dockAiTab, dockClose, dockTabs, dockTalkTab, dockTrigger, showDock, startDock } from "../_lib/dock";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../../../..");
@@ -39,7 +40,7 @@ const field = (page: Page, k: string) =>
 const valueOf = (page: Page, k: string) => field(page, k).locator(".k-prop-value");
 const specsSec = (page: Page) => page.locator("section.k-detail-specs");
 
-test("K571-UI-001 並び：題名の上の小さな行 → 題名 → 属性の並び（K-1454）→ 題の下の帯の入れ物 → 本文 → 結果の場所（出ているときだけ）→ 子チケット・つながり。右にパネル。区画の見出し（目的など）の h2 の並び・本文の道具の帯・本文の目次が無い", async ({
+test("K571-UI-001 並び：サブヘッダーの上の行 → 題名 → 属性の並び（K-1454）→ 題の下の帯の入れ物 → 本文 → 結果の場所（出ているときだけ）→ 子チケット・つながり。右のパネルは開くと本文の右に並ぶ（K-2062）。区画の見出し（目的など）の h2 の並び・本文の道具の帯・本文の目次が無い", async ({
   page,
 }) => {
   await mockDetail(page, { results: RESULTS });
@@ -54,7 +55,9 @@ test("K571-UI-001 並び：題名の上の小さな行 → 題名 → 属性の�
     await y(page.getByRole("region", { name: "子チケット・つながり" })),
   ];
   expect(ys, "上から下の順").toEqual([...ys].sort((a, b) => a - b));
-  await expect(panel(page)).toBeVisible();
+  await showDock(page, "talk");
+  const sheet = (await page.locator("section.k-nsplit-main").boundingBox())!;
+  expect((await panel(page).boundingBox())!.x).toBeGreaterThanOrEqual(sheet.x + sheet.width - 1);
   await expect(page.getByRole("toolbar", { name: "本文の道具" })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "本文の目次" })).toHaveCount(0);
   await expect(page.locator("article.k-nticket .k-detail-doc > section.k-section")).toHaveCount(0);
@@ -166,7 +169,7 @@ test("K571-UI-006 結果の場所が無い：results が空なら場所ごと出
   await expect(p2.getByRole("region", { name: "決定ログ" })).toHaveCount(0);
 });
 
-test("K571-UI-007 差し込み口が残り、入口が足される（複製・版と差分・本文・パネルの親の行・子チケットとつながりのカード・題の行の完了にする／AI に任せる）：ticket-detail.tsx に F6.SectionSlot（結果の場所と前の形の区画の 1 つずつ）・F6.DetailScope・F8.DetailScope・帯の順の入れ物、detail-panel.tsx に F6.PanelTabsSlot・detail-props.tsx（K-1454）に F6.EstimateSlot・F6.ActualTimeSlot・F8.AssigneeSlot、題名の上の行に複製と版と差分の入口、本文に BodySlot", () => {
+test("K571-UI-007 差し込み口が残り、入口が足される（複製・版と差分・本文・パネルの親の行・子チケットとつながりのカード・題の行の完了にする／AI に任せる）：ticket-detail.tsx に F6.SectionSlot（結果の場所と前の形の区画の 1 つずつ）・F6.DetailScope・F8.DetailScope・帯の順の入れ物・F6.TalkTabSlot（右のパネルの「やり取り」・K-2062）、detail-props.tsx（K-1454）に F6.EstimateSlot・F6.ActualTimeSlot・F8.AssigneeSlot、題名の上の行に複製と版と差分の入口、本文に BodySlot", () => {
   // 本文の場所と区画（F6.SectionSlot・BodySlot）は K-571 が detail-body.tsx に切り出した。詳細は 2 つを合わせて見る
   const d = src("ticket-detail.tsx") + src("detail-body.tsx");
   const bad: string[] = [];
@@ -178,11 +181,11 @@ test("K571-UI-007 差し込み口が残り、入口が足される（複製・�
     "F6.TitleSlot",
     "F8.HandoverBandSlot",
     "F6.HoldBandSlot",
+    "F6.TalkTabSlot", // K-2062：外枠の右のパネルの「やり取り」
   ])
     if (!d.includes(`<${n}`)) bad.push(`ticket-detail.tsx に <${n} が無い`);
   if (!/className="k-detail-bands"/.test(d)) bad.push("帯の入れ物 k-detail-bands が無い");
-  // K-1454：右のパネルはタブの差し込み口だけ。予定・実績・担当者・親は属性の並び（detail-props.tsx）
-  if (!src("detail-panel.tsx").includes("<F6.PanelTabsSlot")) bad.push("detail-panel.tsx に <F6.PanelTabsSlot が無い");
+  // K-1454：予定・実績・担当者・親は属性の並び（detail-props.tsx）
   const p = src("detail-props.tsx");
   for (const n of ["F6.EstimateSlot", "F6.ActualTimeSlot", "F8.AssigneeSlot"])
     if (!p.includes(`<${n}`)) bad.push(`detail-props.tsx に <${n} が無い`);
@@ -234,16 +237,16 @@ test("K571-UI-008 題の行：h1 の右に 複製・版と差分・ほかの操�
   await expect(page.getByText("業務の型")).toHaveCount(0);
 });
 
-test("K571-UI-009 右のパネルのタブ：やり取り（今いる・aria-current）・〈名前〉のAI の 2 つ。「項目」「属性」は無い（K-1454）。AI のタブは押せる形", async ({
+test("K571-UI-009 右のパネルのタブ：〈名前〉のAI・やり取り（選んだほうが aria-current）の 2 つ。「項目」「属性」は無い（K-1454）。AI のタブは押せる形", async ({
   page,
 }) => {
   await mockDetail(page);
   await openDetail(page);
-  const tabs = panel(page).getByRole("navigation", { name: "パネルのタブ" });
-  await expect(tabs.getByRole("button")).toHaveText(["やり取り", "高本のAI"]);
-  await expect(tabs.getByRole("button", { name: "やり取り", exact: true })).toHaveAttribute("aria-current", "page");
+  await showDock(page, "talk");
+  await expect(dockTabs(page).getByRole("button")).toHaveText(["高本のAI", "やり取り"]);
+  await expect(dockTalkTab(page)).toHaveAttribute("aria-current", "true");
   // AI のタブは K-764（段 6・右のパネルの「〈名〉のAI」）が押せる形にした。押せない形の印は付かない
-  await expect(tabs.getByRole("button", { name: "高本のAI" })).not.toHaveAttribute("aria-disabled", "true");
+  await expect(dockAiTab(page)).not.toHaveAttribute("aria-disabled", "true");
 });
 
 test("K571-UI-010 項目の並び：題名の下の属性の並び（region「属性」）に 状態・担当者・承認する人・優先度・種別・期限・開始日・予定時間・節目・グループ・親 の後ろに会社の項目を答えの並びの順で（型で分けない・D-150.36・K-1454）。右のパネルには区の見出しが無い", async ({
@@ -273,7 +276,9 @@ test("K571-UI-010 項目の並び：題名の下の属性の並び（region「�
       "請求額",
       "分類",
     ]);
-  await expect(panel(page).locator("h2")).toHaveCount(0);
+  await showDock(page, "talk");
+  await expect(panel(page).locator("#ticket-talk")).toBeVisible();
+  await expect(panel(page).locator("h2").filter({ visible: true })).toHaveCount(0);
   await expect(valueOf(page, "担当者")).toContainText("高本");
   await expect(valueOf(page, "グループ")).toContainText("営業（EG）");
 });
@@ -463,7 +468,7 @@ test("K571-UI-019 本文のチェックの箱は読む形では押せない：ar
   expect(m.seen.filter((s) => !s.startsWith("GET"))).toEqual([]);
 });
 
-test("K571-UI-020 幅 375・768・1440 のはみ出し 0：長い本文（空白の無い 300 字・表）・結果の場所・パネル。右のパネルは 1023 以下で本文の下に出る", async ({
+test("K571-UI-020 幅 375・768・1440 のはみ出し 0：長い本文（空白の無い 300 字・表）・結果の場所・右のパネル（1023 以下は本文に重なる）", async ({
   page,
 }) => {
   await mockDetail(page, {
@@ -479,28 +484,35 @@ test("K571-UI-020 幅 375・768・1440 のはみ出し 0：長い本文（空白
     await openDetail(page, w);
     const o = await overflowX(page);
     if (o !== 0) bad.push(`幅 ${w}：${o}px`);
-    if (w < 1024) {
-      const b = (await panel(page).boundingBox())!;
-      const m = (await bodyRegion(page).boundingBox())!;
-      if (b.y < m.y) bad.push(`幅 ${w}：パネルが本文の上`);
-    }
+    await showDock(page, "talk");
+    const open = await overflowX(page);
+    if (open !== 0) bad.push(`幅 ${w}・パネルを開いた形：${open}px`);
+    const b = (await panel(page).boundingBox())!;
+    if (b.x < 0 || Math.round(b.x + b.width) !== w) bad.push(`幅 ${w}：パネルが画面の右の端にそろわない`);
   }
   expect(bad).toEqual([]);
 });
 
-test("K571-UI-021 パネルを閉じる・開く：押すとパネルが消えて本文が広がり、「パネルを開く」で戻る。キーボードの場所が移る（口は呼ばない）", async ({
+test("K571-UI-021 パネルを閉じる・開く：押すとパネルが消えて本文が広がり、「高本のAIを開く」で戻る。キーボードの場所が移る（チケットの口は呼ばない）", async ({
   page,
 }) => {
+  await startDock(page, "ai");
   const m = await mockDetail(page);
   await openDetail(page);
-  const n = m.seen.length;
-  await panel(page).getByRole("button", { name: "パネルを閉じる" }).click();
+  await expect(panel(page)).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  const calls = () => m.seen.filter((x) => x.includes("/tickets/")).length;
+  const n = calls();
+  const width = async () => (await page.locator("section.k-nsplit-main").boundingBox())!.width;
+  const before = await width();
+  await dockClose(page).click();
   await expect(panel(page)).toBeHidden();
-  await expect(page.getByRole("button", { name: "パネルを開く" })).toBeFocused();
+  await expect(dockTrigger(page)).toBeFocused();
+  expect(await width()).toBeGreaterThan(before);
   await page.keyboard.press("Enter");
   await expect(panel(page)).toBeVisible();
-  await expect(panel(page).getByRole("button", { name: "パネルを閉じる" })).toBeFocused();
-  await expect.poll(() => m.seen.length).toBe(n);
+  await expect(page.locator("#k-ai-dock:focus, #k-ai-dock :focus")).toHaveCount(1);
+  await expect.poll(calls).toBe(n);
 });
 
 test("K571-UI-022 読み上げとキーボード：本文は region「本文」・結果の場所は region（成果物・決定ログ・申し送り）・属性の並びは region「属性」（K-1454）・パネルのタブは nav。Tab は 題の行の入口 → 帯 → 本文のあと パネルへ", async ({
@@ -573,7 +585,6 @@ for (const [row, id, results] of [
           // 本文は下絵の本文と同じ見出しと段落の並び（MOCK_BODY）にして比べる
           await mockDetail(page, { results, body: { doc: MOCK_BODY, text: "目的", version: 3 } });
           await openDetail(page, w);
-          await expect(panel(page)).toBeVisible();
         },
         { base: "/dev/mock/f4v2", pairs: PAIRS, blur: true },
       );
@@ -623,7 +634,6 @@ for (const [row, id, pairs, body] of [
           // 会社の項目の選ぶ値は下絵と同じ（PJコード「SK-2026-11」・分類「請求」）。既定の作り物は空のまま（K571-UI-011 が空の行を見る）
           await mockDetail(page, body ? { body } : { fields: COMPANY.map(picked) });
           await openDetail(page, w);
-          await expect(panel(page)).toBeVisible();
           if (body) await expect(bodyRegion(page)).toBeVisible();
         },
         { base: "/dev/mock/f4v2", pairs: [...pairs], blur: true },
@@ -634,8 +644,8 @@ for (const [row, id, pairs, body] of [
   });
 }
 
-// X7：「確認項目を足す」の合図（K-573 が出す）は、詳細の一番上で聞く。K-1454 からはパネルのタブを替えずに足す小窓だけを開く（確認項目は本文の下）
-test("K571-UI-028 「確認項目を足す」の合図を詳細の一番上で聞く：パネルを閉じている・「やり取り」のタブ・幅 768（パネルが本文の下）・一覧から開いた窓（パネル無し）でも、合図で足す小窓が開く。パネルのタブは「やり取り」のまま（K-1454）。別のチケットの id では開かない", async ({
+// X7：「確認項目を足す」の合図（K-573 が出す）は、詳細の一番上で聞く。パネルのタブを替えずに足す小窓だけを開く（確認項目は本文の下）
+test("K571-UI-028 「確認項目を足す」の合図を詳細の一番上で聞く：パネルを閉じている・「やり取り」のタブ・幅 768・一覧から開いた窓（パネル無し）でも、合図で足す小窓が開く。パネルのタブは「やり取り」のまま（K-1454）。別のチケットの id では開かない", async ({
   page,
 }) => {
   await mockDetail(page);
@@ -660,25 +670,17 @@ test("K571-UI-028 「確認項目を足す」の合図を詳細の一番上で�
   await fire(page, "00000000-0000-4000-8000-0000000000ff");
   await expect(dlg(page), "別のチケットの合図では開かない").toHaveCount(0);
   // パネルを閉じている
-  await panel(page).getByRole("button", { name: "パネルを閉じる" }).click();
   await expect(panel(page)).toBeHidden();
   await fire(page, TID);
   await expect(dlg(page)).toBeVisible();
   await close(page);
-  // パネルを開いて「やり取り」のタブ（小窓が開いている間は読み上げから外れるので includeHidden で探す）
-  await page.getByRole("button", { name: "パネルを開く" }).click();
-  const shown = { includeHidden: true } as const;
-  const tabs = page
-    .getByRole("complementary", { name: "チケットのパネル", ...shown })
-    .getByRole("navigation", { name: "パネルのタブ", ...shown });
+  // パネルを開いて「やり取り」のタブ（小窓が開いている間は読み上げから外れるので、役でなく的で探す）
+  await showDock(page, "talk");
   await fire(page, TID);
   await expect(dlg(page)).toBeVisible();
-  await expect(tabs.getByRole("button", { name: "やり取り", exact: true, ...shown })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(page.locator('#k-ai-dock .k-dock-tabs button[aria-current="true"]')).toHaveText("やり取り");
   await close(page);
-  // 幅 768（パネルは本文の下）
+  // 幅 768
   const p2 = await page.context().newPage();
   await mockDetail(p2);
   await p2.route(new RegExp(`/api/v1/tickets/${TID}/test-specs$`), (route) =>
@@ -728,7 +730,7 @@ test("K571-UI-028 「確認項目を足す」の合図を詳細の一番上で�
   await p3.setViewportSize({ width: 1440, height: 900 });
   await p3.goto("/tickets?open=EG-571");
   await expect(p3.getByRole("heading", { level: 2, name: "セイコー商事の 11 月分の請求書を送る" })).toBeVisible();
-  await expect(panel(p3)).toHaveCount(0);
+  await expect(p3.locator(".k-peek #k-ai-dock, .k-peek .k-dock-open")).toHaveCount(0);
   await fire(p3, TID);
   await expect(dlg(p3)).toBeVisible();
 });
