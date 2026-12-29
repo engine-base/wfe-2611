@@ -1,12 +1,14 @@
 "use client";
 // v1.0.4 の下絵：Notion の作法の詳細（K-1454 の並び）の題名・属性の並びの下に、帯の 7 状態を置いた形（K-1485・案 A・D-128.200）。
-//   帯は本番の部品そのまま（F5 の ApproveBand・DelegateBand。写さない）。頁の並びは features/F4/doc/notion の部品（PageTop・InlineTitle・
-//   PropList・NotionDoc・NotionPanel）。帯が読む口は band-stub.tsx が置き場の中だけで差し替える（網に出ない）。
+//   帯は本番の部品そのまま（F5 の ApproveBand・DelegateBand。写さない）。頁の並びは features/F4/doc/notion の部品（InlineTitle・
+//   PropList・NotionDoc）を、本番と同じ器（MockDetailFrame）に置く。帯が読む口は band-stub.tsx が置き場の中だけで差し替える（網に出ない）。
 //   持ち主：承認待ち K-227・完了の案内 K-1377・ほかの 5 つ K-228（前のキャンバスの組の持ち主のまま）。
 //   1 つの id ＝ 1 つの状態。状態の並びは { id, screen, label, ticket, leaf } の順と引用符を崩さない（機械が読む）
 import type { ReactNode } from "react";
-import { Shell, Toaster } from "@/components/k";
-import { InlineTitle, NotionDoc, NotionPanel, PageTop, PropList, TITLE } from "@/features/F4/doc/notion/notion-parts";
+import { Toaster } from "@/components/k";
+import { MockDetailFrame } from "@/app/(dev)/dev/mock/_shell/mock-detail";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
+import { InlineTitle, NotionDoc, PropList, TITLE } from "@/features/F4/doc/notion/notion-parts";
 import type { SlotDetail, SlotTicket } from "@/features/F4/create-ticket/detail-slots";
 import { ApproveBand, canCompleteNow, type BandTicket } from "@/features/F5/approve-complete/band";
 import { DelegateBand } from "@/features/F5/delegate/delegate-band";
@@ -49,7 +51,7 @@ const noChange = async (): Promise<void> => undefined;
 function Frame({ theme, children }: { theme: Theme; children: ReactNode }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="tickets"
         crumbs={[{ label: "チケット", href: "/tickets" }, { label: "EG-128" }]}
@@ -63,7 +65,7 @@ function Frame({ theme, children }: { theme: Theme; children: ReactNode }) {
         onCreate={NOOP}
       >
         {children}
-      </Shell>
+      </MockShell>
     </Toaster>
   );
 }
@@ -102,23 +104,21 @@ function Bands({ stateKey }: { stateKey: BandStateKey }) {
   );
 }
 
-/** 詳細の頁（K-1454 の並び：番号と操作 → 題名 → 属性の並び → 帯 → 本文。右にやり取りと AI のパネル） */
+/** 詳細の頁（K-1454 の並び：サブヘッダーに番号と操作 → 題名 → 属性の並び → 帯 → 本文の 1 列・K-2062） */
 function BandPage({ theme, stateKey }: { theme: Theme; stateKey: BandStateKey }) {
   return (
     <Frame theme={theme}>
       <BandStub stateKey={stateKey}>
-        <div className="k-detail k-nsplit">
+        <MockDetailFrame>
           <section className="k-root k-nsplit-main" aria-label="チケットの本文">
             <article className="k-nticket">
-              <PageTop />
               <InlineTitle value={TITLE} />
               <PropList />
               <Bands stateKey={stateKey} />
               <NotionDoc />
             </article>
           </section>
-          <NotionPanel />
-        </div>
+        </MockDetailFrame>
       </BandStub>
     </Frame>
   );

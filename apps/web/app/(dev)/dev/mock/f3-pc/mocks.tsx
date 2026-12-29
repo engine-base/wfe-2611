@@ -17,7 +17,8 @@
 //     答えで形が変わったら、部品・モック・写しと行の期待を切る段で直す（この葉の作る段ではしない）
 import { ME_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { Button, Shell, MePage, Toaster, Callout } from "@/components/k";
+import { Button, MePage, Toaster, Callout } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { errorText } from "@/components/k/error-of";
 import "@/features/F3/connect-pc/connect-pc.css";
 import { ConnectDialog, type Os } from "@/features/F3/connect-pc/connect-dialog";
@@ -362,7 +363,7 @@ export function Page({ theme, rows, above, dialog, add, body, below, connected =
   const addPc = add === null ? null : (add ?? (rows.some((r) => r.pc.state === "live") ? { canPair: true } : null));
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="bridge-setup"
         crumbs={[ME_CRUMB, { label: "PC と使った量" }]}
@@ -401,7 +402,7 @@ export function Page({ theme, rows, above, dialog, add, body, below, connected =
             )}
           </section>
         </MePage>
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );

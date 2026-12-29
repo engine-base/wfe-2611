@@ -7,7 +7,8 @@
 //   中は見本の台帳の名前（ledger-side.tsx・K-2035）と、目標の下絵の画面（goals-side.tsx）。下見用の見出しは置かない。
 //   見るための入口「下絵の一覧」だけ一番下（belowGroups）
 import { useEffect, type ReactNode } from "react";
-import { MePage, Shell, Toaster, type Crumb, type Group, type MeSubKey } from "@/components/k";
+import { MePage, Toaster, type Crumb, type Group, type MeSubKey } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
 import { mockHref } from "@/features/V2/soon";
 import type { V2Screen, V2Viewer } from "@/features/V2/types";
@@ -124,7 +125,8 @@ export function Frame({
   const me = here !== undefined;
   return (
     <Toaster>
-      <Shell
+      <MockShell
+        here={screen.id === "clone-thread"}
         role="R2"
         screen={ws ? "company-settings" : me ? "account" : (SHELL_HERE[screen.id] ?? screen.id)}
         crumbs={crumbs}
@@ -149,7 +151,7 @@ export function Frame({
         ) : (
           children
         )}
-      </Shell>
+      </MockShell>
     </Toaster>
   );
 }

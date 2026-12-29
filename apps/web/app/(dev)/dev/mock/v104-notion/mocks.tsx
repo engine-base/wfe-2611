@@ -5,14 +5,10 @@
 //   1 つの id ＝ 1 つの状態。状態の並びは { id, screen, label, ticket, leaf } の順と引用符を崩さない（機械が読む）
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { Button, Confirm, Radio, RadioGroup, Shell, Toaster, type Crumb } from "@/components/k";
-import {
-  NotionDetailPage,
-  NotionTicket,
-  TITLE,
-  type DocMode,
-  type OpenProp,
-} from "@/features/F4/doc/notion/notion-parts";
+import { Button, Confirm, Radio, RadioGroup, Toaster, type Crumb } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
+import { MockDetailPage } from "@/app/(dev)/dev/mock/_shell/mock-detail";
+import { NotionTicket, TITLE, type DocMode, type OpenProp } from "@/features/F4/doc/notion/notion-parts";
 import { NotionDetailSkeleton } from "@/features/F4/doc/notion/notion-skeleton";
 import { TicketPeek, type PeekPlace } from "@/features/F4/ticket-peek/ticket-peek";
 import { GROUPS, NOOP } from "@/features/F7/saved/sample";
@@ -52,7 +48,7 @@ const at = (id: string): string => `${BASE}/${id}`;
 function Frame({ theme, crumbs, children }: { theme: Theme; crumbs: Crumb[]; children: ReactNode }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="tickets"
         crumbs={crumbs}
@@ -66,7 +62,7 @@ function Frame({ theme, crumbs, children }: { theme: Theme; crumbs: Crumb[]; chi
         onCreate={NOOP}
       >
         {children}
-      </Shell>
+      </MockShell>
     </Toaster>
   );
 }
@@ -85,7 +81,7 @@ function NotionPage({
 }) {
   return (
     <Frame theme={theme} crumbs={[{ label: "チケット", href: "/tickets" }, { label: "EG-128" }]}>
-      <NotionDetailPage mode={mode} open={open} titleEditing={titleEditing} />
+      <MockDetailPage mode={mode} open={open} titleEditing={titleEditing} />
     </Frame>
   );
 }

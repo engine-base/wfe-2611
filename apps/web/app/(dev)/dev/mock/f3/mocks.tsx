@@ -5,7 +5,8 @@
 //   見本の値は画面の試験の口の答え（apps/web/tests/k/credentials-mock.ts の C1〜C4・P1・今日は 11/18 12:00）から値の直し方で出る字にそろえる
 import { ME_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { Shell, MePage, Toaster } from "@/components/k";
+import { MePage, Toaster } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import {
   AddCredentialDialog,
   EMPTY_CREDENTIAL,
@@ -145,7 +146,7 @@ function Page({
 }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="credentials"
         crumbs={[ME_CRUMB, { label: "預けたログイン情報" }]}
@@ -168,7 +169,7 @@ function Page({
             />
           </section>
         </MePage>
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );

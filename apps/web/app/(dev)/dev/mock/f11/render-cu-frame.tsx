@@ -1,7 +1,8 @@
 "use client";
 // 会社の側の下絵の外枠（メンバー・届いた依頼）：Shell ＋ 第 2 ナビ ＋ 本文。小窓は dialog に渡し、Shell の外に置く。描き手 B が書く
 import type { ReactNode } from "react";
-import { Shell, Toaster, type Crumb, type Group } from "@/components/k";
+import { Toaster, type Crumb, type Group } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { BUILT_ROUTES } from "@/lib/built-routes";
 import type { Theme } from "@/lib/theme";
 import type { ProductState } from "./types";
@@ -26,7 +27,7 @@ export interface CuFrameProps {
 export function CuFrame({ theme, ps, screen, crumbs, children, dialog }: CuFrameProps) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen={screen}
         crumbs={crumbs}
@@ -39,7 +40,7 @@ export function CuFrame({ theme, ps, screen, crumbs, children, dialog }: CuFrame
         built={BUILT}
       >
         {children}
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );

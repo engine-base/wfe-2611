@@ -24,6 +24,8 @@ export interface NotionColumnProps {
   children: ReactNode;
   /** チケット 1 枚の下（子チケット・つながりのカード） */
   below?: ReactNode;
+  /** 番号と操作の行を列の頭に置く（既定は置かない：本番と同じくサブヘッダーが持つ・K-2062）。右のパネルの中身を見せる前の形だけが渡す */
+  top?: boolean;
 }
 
 /** 詳細の左の列（題名の id は ticket-title・区画の aria-labelledby が指す） */
@@ -31,7 +33,7 @@ export function NotionColumn(p: NotionColumnProps) {
   return (
     <section className="k-root k-nsplit-main" aria-labelledby="ticket-title">
       <article className="k-nticket">
-        <PageTop />
+        {p.top ? <PageTop /> : null}
         <InlineTitle id="ticket-title" value={p.title} editable={false} />
         {p.afterTitle}
         <section className="k-props" aria-label="属性">
