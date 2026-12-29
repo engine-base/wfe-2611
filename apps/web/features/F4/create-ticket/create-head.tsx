@@ -1,5 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
+import { AiDockSlot } from "@/components/k/ai-dock";
 import { DuplicateHow } from "@/features/F4/duplicate/duplicate-how";
 import { AiHowButton, SelfHowButton } from "@/features/F5/room/create-talk-aside";
 // チケットを作る画面の帯（K-224・キャンバス Create の header）。見出し・作り方の切り替え。
@@ -41,6 +42,7 @@ export function CreateHead({ drafts, action, beforeDuplicate, loading = false }:
       />
       {drafts}
       {action ? <div className="k-f4d-head-acts">{action}</div> : null}
+      <AiDockSlot />
     </header>
   );
 }

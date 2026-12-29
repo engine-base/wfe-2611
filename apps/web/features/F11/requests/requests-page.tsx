@@ -19,6 +19,7 @@ import {
   NoAccess,
   PAGE_ERROR,
   PageLoading,
+  SubPage,
   requestLeave,
 } from "@/components/k";
 import { getToken } from "@/lib/api/client";
@@ -216,7 +217,12 @@ export function RequestsPage({ id }: { id?: string }) {
       if (listErr?.kind === "forbidden") return <NoAccess />;
       return <ErrorState code={PAGE_ERROR.loadFailed} acts={[() => void list.refetch()]} />;
     }
-    if (oneErr?.kind === "not_found") return <NotFound />;
+    if (oneErr?.kind === "not_found")
+      return (
+        <SubPage title={TITLE}>
+          <NotFound />
+        </SubPage>
+      );
     if (!list.data) return <PageLoading title={TITLE} shape="list" label={LOADING} />;
     if (items.length === 0 && !id)
       return (
@@ -225,10 +231,12 @@ export function RequestsPage({ id }: { id?: string }) {
         </ListState>
       );
     return (
-      <div className="k-root k-f11q-wrap" data-mobile={id ? "detail" : "list"}>
-        <RequestList rows={items.map(rowOf)} count={list.data.live} {...(pickedId ? { current: pickedId } : {})} />
-        {detailOf()}
-      </div>
+      <SubPage title={TITLE}>
+        <div className="k-root k-f11q-wrap" data-mobile={id ? "detail" : "list"}>
+          <RequestList rows={items.map(rowOf)} count={list.data.live} {...(pickedId ? { current: pickedId } : {})} />
+          {detailOf()}
+        </div>
+      </SubPage>
     );
   })();
 
@@ -386,6 +394,7 @@ export function RequestsPage({ id }: { id?: string }) {
     );
   }
 
+  // 帯：一覧と 1 件・見えない依頼は足した帯（SubPage）。読み込み中と空・読めない形は、同じ題の見出しの帯を自分で持つ（帯を 2 段に重ねない・K-2062）
   // 一覧を読めない・見られない（401 は入口へ移る間の読み込み中）ときも、状態の箱は頁の枠の中に置く（K-1640）
   const listFailed = list.isError && listErr?.status !== 401;
   return (

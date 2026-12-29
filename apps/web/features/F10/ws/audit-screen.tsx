@@ -13,7 +13,7 @@ import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import { LoadingBody, NoAccess, type Crumb } from "@/components/k";
+import { LoadingBody, NoAccess, SubPage, type Crumb } from "@/components/k";
 import { useMyRoles } from "@/lib/auth/role";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import { AdminFrame } from "./admin-frame";
@@ -163,9 +163,14 @@ export function AuditScreen() {
   return <Assembled manager={narrow} page={page} />;
 }
 
-/** 頁の組み立て（読み込み中も読み終わった後も同じ）：マネージャーとほかの人（self）＝本文だけ／管理者＝会社の帯・第 2 ナビ「記録」・本文 */
+/** 頁の組み立て（読み込み中も読み終わった後も同じ）：マネージャーとほかの人（self）＝サブヘッダー「記録」（K-2062）と本文だけ／管理者＝会社の帯・第 2 ナビ「記録」・本文 */
 function Assembled({ manager, page }: { manager: boolean; page: ReactNode }) {
-  if (manager) return <Frame crumbs={CRUMBS_ONE}>{page}</Frame>;
+  if (manager)
+    return (
+      <Frame crumbs={CRUMBS_ONE}>
+        <SubPage title={SECTION_LABEL}>{page}</SubPage>
+      </Frame>
+    );
   return (
     <Frame crumbs={CRUMBS_ALL}>
       <AdminFrame active="log">{page}</AdminFrame>

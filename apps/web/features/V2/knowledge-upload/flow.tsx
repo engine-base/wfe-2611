@@ -7,7 +7,7 @@
 //   小窓の「書き始める」「足す」（ファイル無し）も本体と同じに動く。状態の入口（?state=…）は、最初の値 init を変えた物
 import { useEffect, useState, type ReactNode } from "react";
 import type { Doc } from "@kaname/contracts";
-import { Empty, notify } from "@/components/k";
+import { Empty, SubPage, notify } from "@/components/k";
 import { KnowledgeLayout } from "@/features/F9/knowledge/knowledge-layout";
 import { PageEdit, PageView } from "@/features/F9/knowledge/page-views";
 import { treeFor } from "@/features/F9/knowledge/samples";
@@ -259,40 +259,42 @@ export function KnowledgeUploadFlow({
 
   return (
     <>
-      <KnowledgeLayout
-        tree={{
-          data: {
-            ...BASE,
-            companyNodes: trees.company,
-            groups: BASE.groups.map((g) => ({ ...g, nodes: toggledTree(g.nodes, toggled) })),
-            myNodes: trees.me,
-          },
-          current: page || base ? open : undefined,
-          drawerOpen: drawer,
-          onCloseDrawer: () => setDrawer(false),
-          acts: {
-            // 開けるのは、この下絵が中身を持つページ（足した物・本体の見本の 3 枚）だけ
-            onOpenPage: (id) => {
-              if (pages.some((p) => p.id === id) || KU_BASE[id]) openPage(id);
+      <SubPage title="ナレッジ">
+        <KnowledgeLayout
+          tree={{
+            data: {
+              ...BASE,
+              companyNodes: trees.company,
+              groups: BASE.groups.map((g) => ({ ...g, nodes: toggledTree(g.nodes, toggled) })),
+              myNodes: trees.me,
             },
-            onToggleFolder: (id) => {
-              const next = new Set(toggled);
-              if (next.has(id)) next.delete(id);
-              else next.add(id);
-              setToggled(next);
+            current: page || base ? open : undefined,
+            drawerOpen: drawer,
+            onCloseDrawer: () => setDrawer(false),
+            acts: {
+              // 開けるのは、この下絵が中身を持つページ（足した物・本体の見本の 3 枚）だけ
+              onOpenPage: (id) => {
+                if (pages.some((p) => p.id === id) || KU_BASE[id]) openPage(id);
+              },
+              onToggleFolder: (id) => {
+                const next = new Set(toggled);
+                if (next.has(id)) next.delete(id);
+                else next.add(id);
+                setToggled(next);
+              },
+              // 木の「＋」＝本体の作成の入口。小窓を開いたら、引き出しの木は閉じる（本体と同じ）
+              onAdd: (target) => {
+                setDrawer(false);
+                setAdd(addAt(shelfOf(target.shelf)));
+              },
             },
-            // 木の「＋」＝本体の作成の入口。小窓を開いたら、引き出しの木は閉じる（本体と同じ）
-            onAdd: (target) => {
-              setDrawer(false);
-              setAdd(addAt(shelfOf(target.shelf)));
-            },
-          },
-        }}
-        place={page ? [SHELF_NAME[page.shelf], page.title].join(" › ") : base ? base.title : "ナレッジ"}
-        onOpenDrawer={() => setDrawer(true)}
-      >
-        {body()}
-      </KnowledgeLayout>
+          }}
+          place={page ? [SHELF_NAME[page.shelf], page.title].join(" › ") : base ? base.title : "ナレッジ"}
+          onOpenDrawer={() => setDrawer(true)}
+        >
+          {body()}
+        </KnowledgeLayout>
+      </SubPage>
       {add ? (
         <AddDialog
           shelf={SHELF_NAME[add.shelf]}

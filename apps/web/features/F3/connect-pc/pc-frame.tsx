@@ -3,7 +3,7 @@
 //   5 つの戻りがどれもこの部品を根にする（ConnectPc の中で宣言すると描き直すたびに外枠ごと作り直され、外枠の口を何回も呼ぶ）
 import { ME_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { MeSub } from "@/components/k";
+import { MePage } from "@/components/k";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 
 export function PcFrame({
@@ -17,8 +17,7 @@ export function PcFrame({
 }) {
   return (
     <ShellFrame screen="bridge-setup" crumbs={[ME_CRUMB, { label: "PC と使った量" }]} bridgeConnected={bridgeConnected}>
-      <div className="k-me-wrap">
-        <MeSub current="bridge" />
+      <MePage current="bridge">
         <section className="k-page k-me-page" aria-labelledby="connect-pc-title">
           <header className="k-page-head">
             {back ? (
@@ -31,7 +30,7 @@ export function PcFrame({
           </header>
           {children}
         </section>
-      </div>
+      </MePage>
     </ShellFrame>
   );
 }
