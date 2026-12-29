@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { useContext, useEffect, useLayoutEffect, useState } from "react";
 import { Callout } from "@/components/k";
-import { AiDockContext } from "@/components/k/ai-dock";
+import { AiDockContext } from "@/components/k/ai-dock-slot";
 import { AiTalk, type TalkStart } from "@/components/k/talk";
 import { readTicket, ticketKey } from "@/features/F5/approve-complete/band";
 import { OPEN_AI_TAB_EVENT, addAsk, takeAsk, takeComposerFocus } from "@/features/F5/more/fills/talk";

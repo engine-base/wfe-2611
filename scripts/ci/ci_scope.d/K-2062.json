@@ -3,6 +3,7 @@
   {
    "paths": [
     "apps/web/components/k/ai-dock.tsx",
+    "apps/web/components/k/ai-dock-slot.tsx",
     "apps/web/components/k/page.tsx",
     "apps/web/components/k/me-sub.tsx",
     "apps/web/features/**/*.tsx"
@@ -14,6 +15,7 @@
   {
    "paths": [
     "apps/web/components/k/ai-dock.tsx",
+    "apps/web/components/k/ai-dock-slot.tsx",
     "apps/web/components/k/ai-dock-fill.tsx",
     "apps/web/components/k/ai-dock.css",
     "apps/web/components/k/shell.tsx",

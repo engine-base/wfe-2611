@@ -9,7 +9,7 @@ import { ph } from "./phrase";
 import { ChevronLeft } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { Button, Callout } from "@/components/k";
-import { AiDockSlot } from "@/components/k/ai-dock";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import { AiTalk, type TalkPort, type TalkStart, type TalkTools, type TalkView } from "@/components/k/talk";
 import type { Proposal } from "./proposal";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";

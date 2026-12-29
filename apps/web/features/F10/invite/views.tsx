@@ -36,7 +36,7 @@ import {
   SkelBar,
   type KOption,
 } from "@/components/k";
-import { AiDockSlot } from "@/components/k/ai-dock";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import type { ColorKey } from "@/components/k/color-of";
 import { GroupMark } from "@/components/k/color-tag";
 import "@/components/k/me-sub.css";

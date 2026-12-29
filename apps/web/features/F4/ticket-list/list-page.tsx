@@ -32,7 +32,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isUuid } from "@kaname/contracts";
 import { ErrorState, Loading, SkelBar } from "@/components/k";
-import { AiDockSlot } from "@/components/k/ai-dock";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import { colorOf } from "@/components/k/color-of";
 import { GroupMark } from "@/components/k/color-tag";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";

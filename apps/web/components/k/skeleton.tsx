@@ -17,7 +17,7 @@
 //       apps/web/tests/k/k1630-loading-boxes.spec.ts・k1630-loading-more.spec.ts（実際の画面）
 //   読み上げには「読み込んでいます」を 1 回だけ伝える（棒は読ませない）
 import type { ReactNode } from "react";
-import { AiDockSlot } from "./ai-dock";
+import { AiDockSlot } from "./ai-dock-slot";
 import "./skeleton.css";
 import "./skeleton-place.css";
 

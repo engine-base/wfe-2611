@@ -12,7 +12,7 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Callout, Empty, Loading, SkelBar } from "@/components/k";
-import { AiDockSlot } from "@/components/k/ai-dock";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import { StaleNote } from "@/components/k/stale";
 import { call, type CallErr } from "@/lib/api/call";
 import { messageOf } from "./message";

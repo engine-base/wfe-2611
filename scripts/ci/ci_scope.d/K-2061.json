@@ -3,6 +3,7 @@
   {
    "paths": [
     "apps/web/components/k/ai-dock.tsx",
+    "apps/web/components/k/ai-dock-slot.tsx",
     "apps/web/components/k/ai-dock.css"
    ],
    "tests": [

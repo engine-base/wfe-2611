@@ -1,7 +1,7 @@
 // ページの型（K-217・D-143.3）。見た目は page.css（キャンバスの実測）。どれもクラスの名前を出すだけの薄い部品。
 //   形：<PageBody labelledBy="x"><PageHeader id="x" title="…" sub="…" actions={…} /><Section title="…">…</Section></PageBody>
 //   帯は箱の幅いっぱい・ほかの子は左右 24px 内側（page.css の入れ子の決まり）
-import { AiDockBelow, AiDockSlot } from "./ai-dock";
+import { AiDockBelow, AiDockSlot } from "./ai-dock-slot";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 
 /** 本文の箱（.k-root.k-page）。中に PageHeader と本文を並べる */

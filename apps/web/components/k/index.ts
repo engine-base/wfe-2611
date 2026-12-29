@@ -38,7 +38,7 @@ export {
 } from "./notice";
 export { Dialog, Confirm, type DialogProps, type ConfirmProps } from "./dialog";
 export { ThemeSwitch, applyTheme } from "./theme";
-export type { DockTab, ShellAi } from "./ai-dock";
+export type { DockTab, ShellAi } from "./ai-dock-slot";
 export { Shell, type ShellProps, type Crumb, type Group } from "./shell";
 export { navFor, type NavItem, type ShellNav } from "./nav-model";
 export {

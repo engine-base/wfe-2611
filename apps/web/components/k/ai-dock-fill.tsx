@@ -4,7 +4,7 @@
 //   AiDockTab：もう 1 つのタブ（チケットの詳細の「やり取り」）。AiDockOwn：会話の欄の代わり（作る画面の「作る会話」）
 import { useContext, useLayoutEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AiDockContext, type AiDockState, type DockFill } from "./ai-dock";
+import { AiDockContext, type AiDockState, type DockFill } from "./ai-dock-slot";
 
 /** 今の右のパネル。パネルの無い外枠（AI の部屋を開けない役・外枠なし）では null */
 export function useAiDockState(): AiDockState | null {
