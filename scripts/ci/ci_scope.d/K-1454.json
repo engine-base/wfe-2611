@@ -2,7 +2,6 @@
  "data_links": [
   {
    "paths": [
-    "apps/web/features/F4/create-ticket/detail-panel.tsx",
     "apps/web/features/F4/items/items-panel.tsx",
     "apps/web/features/F4/create-ticket/detail-props.tsx",
     "apps/web/features/F6/thread/panel.tsx"

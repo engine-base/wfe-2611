@@ -1,5 +1,5 @@
 // 分身の部屋・チケットの右・作る画面の会話（Entry の並びと書く欄の状態）を、AI と会話する 1 つの欄（components/k/talk・K-2052）の受け口に直す。
-//   読む・送る・止める口は今までの画面（room-talk・ticket-talk-panel・作る画面）が持つまま。ここは値の形を替えるだけ
+//   読む・送る・止める口は今までの画面（use-room-talk・作る画面）が持つまま。ここは値の形を替えるだけ
 import { errorText } from "@/components/k";
 import type { TalkChoice, TalkItem, TalkNotice, TalkPhase, TalkPort, TalkView } from "@/components/k/talk";
 import { askedBefore } from "@/components/k/talk/rules";

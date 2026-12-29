@@ -3,7 +3,6 @@
     {
       "paths": [
         "apps/web/features/F4/create-ticket/ticket-detail.tsx",
-        "apps/web/features/F4/create-ticket/detail-panel.tsx",
         "apps/web/features/F4/create-ticket/detail-head.tsx",
         "apps/web/features/F4/create-ticket/detail-body.tsx",
         "apps/web/features/F4/create-ticket/detail-entry-slots.tsx",
