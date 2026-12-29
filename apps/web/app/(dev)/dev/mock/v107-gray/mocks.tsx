@@ -68,7 +68,7 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-talk-interview", screen: "onboard-interview", label: "AI と会話する欄：はじめの設定「自分のAIと話す」：1 つの欄を入れた形（資料・声・許可・モデル・@ が使える）", ticket: "K-2052" },
   { id: "v107-talk-draft", screen: "onboard-draft", label: "AI と会話する欄：はじめの設定「たたき台を確かめる」：1 つの欄を入れた形", ticket: "K-2052" },
   { id: "v107-talk-empty", screen: "clone-chat", label: "AI と会話する欄：まだ 0 件：始めの案内と、押すと送られる例", ticket: "K-2052" },
-  { id: "v107-talk-tools", screen: "clone-chat", label: "AI と会話する欄：道具を使っている途中：3 つの点・手順・かかった時間・止めるボタン", ticket: "K-2052" },
+  { id: "v107-talk-tools", screen: "clone-chat", label: "AI と会話する欄：道具を使っている途中：積み石の印・手順・かかった時間・止めるボタン", ticket: "K-2052" },
   { id: "v107-talk-writing", screen: "clone-chat", label: "AI と会話する欄：返事を書いている途中：字が少しずつ出る・止められる", ticket: "K-2052" },
   { id: "v107-talk-ask", screen: "onboard-interview", label: "AI と会話する欄：許可を聞く：今回だけ許可・いつも許可・許可しない", ticket: "K-2052" },
   { id: "v107-talk-files", screen: "onboard-interview", label: "AI と会話する欄：資料を 7 個置いた：5 個だけ付き、付けていない数が出る", ticket: "K-2052" },

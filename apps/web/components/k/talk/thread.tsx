@@ -3,6 +3,7 @@
 import { Check, CircleDashed, Copy, FileText, LoaderCircle, Pencil, RefreshCw, Shield } from "lucide-react";
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { ReplyText } from "@/components/ai/reply-text";
+import { KanameLoading } from "../brand-loading";
 import { Button } from "../button";
 import { notify } from "../notice";
 import { useSmoothText } from "./hooks";
@@ -188,11 +189,7 @@ function Working({ m }: { m: Of<"work"> }) {
   return (
     <div className="k-aitalk-work">
       <p>
-        <span className="k-aitalk-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
+        <KanameLoading />
         {m.text}
         {time ? <time>{time}</time> : null}
       </p>

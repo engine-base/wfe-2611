@@ -204,36 +204,6 @@
   color: var(--k-on-surface);
 }
 
-/* 書いている途中の印 */
-.k-aitalk-dots {
-  display: inline-flex;
-  gap: calc(var(--k-s-xs) * 0.75);
-}
-.k-aitalk-dots i {
-  width: calc(var(--k-s-xs) * 1.5);
-  height: calc(var(--k-s-xs) * 1.5);
-  border-radius: var(--k-r-full);
-  background: var(--k-secondary);
-  animation: k-aitalk-dot 1.2s ease-in-out infinite;
-}
-.k-aitalk-dots i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.k-aitalk-dots i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-@keyframes k-aitalk-dot {
-  0%,
-  60%,
-  100% {
-    opacity: 0.35;
-    transform: none;
-  }
-  30% {
-    opacity: 1;
-    transform: translateY(calc(var(--k-s-xs) * -0.5));
-  }
-}
 .k-aitalk-work time {
   font-variant-numeric: tabular-nums;
 }
@@ -666,7 +636,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .k-aitalk-dots i,
   .k-aitalk-work li svg {
     animation: none !important;
   }

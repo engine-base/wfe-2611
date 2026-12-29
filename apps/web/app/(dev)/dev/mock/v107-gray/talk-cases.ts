@@ -29,8 +29,8 @@ export const PLACES: readonly Place[] = [
     id: "room",
     name: "AI と話す",
     path: "AI の部屋 › 話す",
-    label: "鈴木のAI に話す",
-    placeholder: "鈴木のAI に話す",
+    label: "高本のAI に話す",
+    placeholder: "高本のAI に話す",
     start: {
       title: "何から始めますか",
       text: "考えの整理・段取り・文章の下書きなど、何でも話せます",
@@ -43,7 +43,7 @@ export const PLACES: readonly Place[] = [
     id: "thread",
     name: "スレッド",
     path: "AI の部屋 › スレッド",
-    label: "鈴木のAI に答える",
+    label: "高本のAI に答える",
     placeholder: "このスレッドに答える",
     start: { title: "まだやり取りがありません", text: "AI からの問いや報告が、ここに届きます", picks: [] },
     direct: false,
@@ -58,7 +58,7 @@ export const PLACES: readonly Place[] = [
     id: "ticket",
     name: "チケットの右",
     path: "チケットの詳細 › 右の「AI」",
-    label: "鈴木のAI に話す",
+    label: "高本のAI に話す",
     placeholder: "このチケットのことを話す",
     seeing: "EG-128 の本文",
     start: {
@@ -77,7 +77,7 @@ export const PLACES: readonly Place[] = [
     id: "create",
     name: "チケットを作る",
     path: "チケットを作る › 右の会話",
-    label: "鈴木のAI に話す",
+    label: "高本のAI に話す",
     placeholder: "何を作りたいか話す",
     start: {
       title: "何を作りたいか、話しかけてください",
@@ -270,7 +270,7 @@ export const CASES: readonly TalkCase[] = [
     id: "thinking",
     group: "返事",
     label: "考え中",
-    how: "3 つの点と、かかった時間が動きます。四角で止められます。",
+    how: "Kaname の読み込み中の印（積み石）と、かかった時間が動きます。四角で止められます。",
     run: "work",
   },
   {

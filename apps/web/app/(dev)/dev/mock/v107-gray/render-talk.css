@@ -7,7 +7,7 @@
   height: var(--k-c-room-page-height);
   padding: var(--k-s-md);
 }
-.mock-talk-wizard ol {
+.mock-talk-wizard > ol {
   display: flex;
   flex-wrap: wrap;
   gap: var(--k-s-xs) var(--k-s-md);
@@ -17,7 +17,7 @@
   font-size: var(--k-text-body-sm);
   color: var(--k-on-surface-variant);
 }
-.mock-talk-wizard ol [aria-current] {
+.mock-talk-wizard > ol [aria-current] {
   color: var(--k-primary);
   font-weight: var(--k-fw-label-md);
 }
@@ -53,7 +53,7 @@
   .mock-talk-wizard {
     padding: var(--k-s-sm);
   }
-  .mock-talk-wizard ol {
+  .mock-talk-wizard > ol {
     display: none;
   }
 }

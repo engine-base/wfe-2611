@@ -229,7 +229,7 @@ export function TalkComposer({ port, tools, look, narrow, label, placeholder, se
   const voice = useVoice(tools.voice === true, setText);
   const whyId = useId();
   const off = port.off !== undefined;
-  const can = sendable({ text, phase: port.phase, off, queues: port.queues === true, files: up.files });
+  const can = sendable({ text, phase: port.phase, off, queues: port.queues === true, files: up.files, attach: tools.attach === true });
   const fold = narrow || look === "line";
   const picks = (["mode", "model", "effort"] as const).filter((k) => tools[k] !== undefined);
   const shown = fold ? [] : look === "round" ? picks.filter((k) => k === "model") : picks;

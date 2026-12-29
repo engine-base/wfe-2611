@@ -36,7 +36,7 @@ const THREADS: readonly ConvItem[] = [
   { id: "c1", title: "EG-126 更新の見積を作る", sub: "スレッド ・ あなたの答え待ち ・ 今日 10:24", group: "今日" },
   { id: "c2", title: "EG-119 議事録をまとめる", sub: "スレッド ・ 終わり ・ 12/25", group: "それ以前" },
 ];
-const AI_NAME = "鈴木のAI";
+const AI_NAME = "高本のAI";
 const convsOf = (p: Place) => (p.id === "thread" ? THREADS : CONVS);
 
 // ---- そろえた後 ----

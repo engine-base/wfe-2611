@@ -1,6 +1,6 @@
 // 読み込み中の積み石（K-1337・正本の部品 brand-loading）。下から順に石がふっと持ち上がって戻る（1.4 秒で 1 巡・繰り返し）
 //   形は作り手（04_design/logo/gen_kit.py）が書く brand-shapes.generated の STONES と VIEWBOX.symbol。色と動きは brand-loading.css
-//   大きさは 24 の 1 段だけ（画面の読み込み中と入口の箱の中）。ボタンの中と会話の作業している行には使わない（回る輪 .k-spin のまま）
+//   大きさは 24 の 1 段だけ（画面の読み込み中・入口の箱の中・AI と会話する欄の考えている行＝K-2052）。ボタンの中には使わない（回る輪 .k-spin のまま）
 //   読むのは react・形の表・CSS だけ（Loading を使う規約の頁などが口に届かない・K-245）
 import type { ReactElement } from "react";
 import { STONES, VIEWBOX } from "./brand-shapes.generated";
