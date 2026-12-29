@@ -1,3 +1,5 @@
+// 土台の CSS はいちばん先に読む（K-2062）：後に回すと、外枠（ShellHost）が連れてくる画面ごとの CSS が、強さの同じ土台の決まりに負ける
+import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
@@ -11,7 +13,6 @@ import { apiPreconnect } from "@/lib/preconnect";
 import { THEME_COOKIE, parseTheme, themeAttr } from "@/lib/theme";
 // 新しい画面の書体（Noto Sans JP・D-128.3）。画面と同じ所から配る（CSP の font-src は self のまま）。使う画面だけが字の分を読む
 import "@fontsource-variable/noto-sans-jp";
-import "./globals.css";
 
 // html／body の土台と Provider（API・認証）。枠（サイドバー・第2ナビ・下タブ）は導出（D-065）：社内の外枠は道の表に在る道ならここ 1 か所の ShellHost が描き、
 //   頁が替わっても外枠を残して中身だけ替える（K-1341）。表に無い道は各画面が自分で組む

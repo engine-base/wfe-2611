@@ -107,7 +107,7 @@ test("K380-SL-001 題名の下の帯の順は 1 か所（detail-slots.ts の BAN
   expect(bandYieldTo("approve", set("handover", "hold"))).toBeNull();
 });
 
-test("K380-SL-002 差し込み口の先の 2 つのファイル：F6 は DetailScope・StageSlot・TitleSlot・HoldBandSlot・SectionSlot・TalkTabSlot・ActualTimeSlot・EstimateSlot・usePrefetchDetail・TalkSection・usePrefetchTalk の 11（後の 2 つは K-1454 の窓のやり取りの区画と先読み）、F8 は DetailScope・AssigneeSlot・HandoverBandSlot・QueueRowSlot をちょうど書き出す（export { … } from でもよい）。ファイルの中に定義が在れば、口を呼ばず要素も描かない（中身をそのまま返すか null）", () => {
+test("K380-SL-002 差し込み口の先の 2 つのファイル：F6 は DetailScope・StageSlot・TitleSlot・HoldBandSlot・SectionSlot・TalkTabSlot・ActualTimeSlot・EstimateSlot・usePrefetchDetail・TalkSection・usePrefetchTalk・TalkBelowSlot の 12（後の 2 つは K-1454 の窓のやり取りの区画と先読み）、F8 は DetailScope・AssigneeSlot・HandoverBandSlot・QueueRowSlot をちょうど書き出す（export { … } from でもよい）。ファイルの中に定義が在れば、口を呼ばず要素も描かない（中身をそのまま返すか null）", () => {
   const f6 = src(F6_SLOTS);
   const f8 = src(F8_SLOTS);
   expect(exportsOf(f6)).toEqual(
@@ -118,6 +118,7 @@ test("K380-SL-002 差し込み口の先の 2 つのファイル：F6 は DetailS
       "HoldBandSlot",
       "SectionSlot",
       "StageSlot",
+      "TalkBelowSlot", // K-2062：右のパネルが無い役（見るだけの人）の、本文の下のやり取り
       "TalkSection", // K-1454：窓の本文の下のやり取りの区画（K-1454.md 実施事項「F6」の detail-slots.tsx）
       "TalkTabSlot", // K-2062：外枠の右のパネルの「やり取り」のタブ
       "TitleSlot",

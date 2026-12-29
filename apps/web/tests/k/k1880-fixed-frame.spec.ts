@@ -98,7 +98,7 @@ test("K1880-UI-003 ナレッジ：サブヘッダー・左の木・ページの�
   await expect(title).toBeVisible();
   // 題名の段は、送り始めにカードの上の余白の分だけ動いてから止まる。止まった所から先で動かないことを見る
   // K-2062：サブヘッダー「ナレッジ」の下の箱が流れる
-  const box = page.locator("main.k-main > .k-subpage > .k-subpage-body");
+  const box = page.locator("main.k-main .k-subpage > .k-subpage-body");
   await box.evaluate((e) => e.scrollTo(0, 200));
   await expectKept(page, box, {
     サブヘッダー: page.locator("header.k-subbar"),

@@ -8,7 +8,7 @@
 import { Maximize2, SquarePen, X } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { DOCK_ID, type AiDockState, type DockFill, type ShellAi, type Tab } from "./ai-dock-slot";
 import "./ai-dock.css";
 
@@ -40,6 +40,44 @@ const keep = (key: string, v: string): void => {
   }
 };
 const write = (v: boolean): void => keep(OPEN_KEY, v ? "1" : "0");
+
+const boxIn = (el: HTMLElement): HTMLElement | null =>
+  el.querySelector<HTMLElement>(".k-dock-body:not([hidden]) .k-aitalk textarea:not(:disabled)");
+
+/** 引き金で開いた直後だけ、焦点をパネルの中に保つ。会話を読み終わるまで書く欄は使えなくなる事があり、そのままだと焦点が消える。
+ *  欄が使えない間はパネルへ、使えるようになったら欄へ置く。人が触るか、焦点がパネルの外へ移ったらやめる */
+function useHeldFocus(panel: RefObject<HTMLElement | null>, shown: boolean, phone: boolean): () => void {
+  const held = useRef(false);
+  useEffect(() => {
+    const el = panel.current;
+    if (!shown || !el) return;
+    const release = () => {
+      held.current = false;
+    };
+    const put = () => {
+      const at = document.activeElement;
+      if (!held.current || (at !== el && at !== document.body && !at?.matches(":disabled"))) return;
+      (phone ? el : (boxIn(el) ?? el)).focus();
+    };
+    const leave = (e: FocusEvent) => {
+      if (e.relatedTarget instanceof Node && !el.contains(e.relatedTarget)) release();
+    };
+    const watch = new MutationObserver(put);
+    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled"] });
+    window.addEventListener("pointerdown", release);
+    window.addEventListener("keydown", release);
+    el.addEventListener("focusout", leave);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener("pointerdown", release);
+      window.removeEventListener("keydown", release);
+      el.removeEventListener("focusout", leave);
+    };
+  }, [panel, shown, phone]);
+  return useCallback(() => {
+    held.current = true;
+  }, []);
+}
 
 export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
   const [open, setOpen] = useState(ai?.defaultOpen ?? false);
@@ -96,6 +134,7 @@ export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
   }, []);
   const hide = useCallback(() => setOpen(false), []);
   const shown = open && !here && ai !== undefined;
+  const hold = useHeldFocus(panel, shown, phone);
   const [seen, setSeen] = useState(shown);
   if (shown && !seen) setSeen(true);
   const close = useCallback(() => {
@@ -117,8 +156,10 @@ export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
     if (beside) write(true);
     // スマホは鍵盤がいきなり出て会話を隠すので、書く欄でなくパネルへ移す
     requestAnimationFrame(() => {
-      const box = phone ? null : panel.current?.querySelector<HTMLElement>(".k-aitalk textarea:not(:disabled)");
-      (box ?? panel.current)?.focus();
+      const el = panel.current;
+      if (!el) return;
+      hold();
+      (phone ? el : (boxIn(el) ?? el)).focus();
     });
   };
   // Esc で閉じるのは重なっている幅だけ。中の小窓・候補が先に使った Esc と、変換をやめる Esc では閉じない

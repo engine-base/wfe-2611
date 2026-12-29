@@ -57,9 +57,17 @@
   padding-right: calc(var(--k-s-2xl) + var(--k-s-lg) + var(--k-s-md));
 }
 
-/* 引き金を持つ帯は、流しても上に残る（どこまで読んでも開ける） */
+/* 引き金を持つ帯は、流しても上に残る（どこまで読んでも開ける）。
+   中だけが流れる頁（.k-fixed）の頭は元から残るので除く（除かないとスマホで上の帯の分だけ下へずれる）。
+   会社の帯はスマホでは残さない（長い会社名を全部出すので、残すと下の物が押せなくなる） */
 @media (min-height: 480px) {
-  .k-page-head:not([data-mchat]):has(.k-dock-open),
+  .k-page-head:not([data-mchat]):has(.k-dock-open):not(.k-fixed > *) {
+    position: sticky;
+    top: var(--shell-stick);
+    z-index: 10;
+  }
+}
+@media (min-width: 768px) and (min-height: 480px) {
   .k-inv-ws:has(> .k-dock-open) {
     position: sticky;
     top: var(--shell-stick);
@@ -141,6 +149,14 @@
     max-width: none;
     padding-right: calc(var(--k-s-2xl) + var(--k-s-lg) + var(--k-s-sm));
   }
+  /* 承認待ちは見出しと件数が短いので、引き金と 3 つで 1 行に並ぶ（帯の高さを増やさない） */
+  .k-page-head.k-ap-head:has(> .k-dock-open:not([hidden])) {
+    padding-right: calc(var(--k-s-2xl) + var(--k-s-lg) + var(--k-s-md) + var(--k-s-sm));
+  }
+  .k-page-head.k-ap-head:has(> .k-dock-open:not([hidden])) > h1 {
+    flex: none;
+    padding-right: 0;
+  }
   .k-subbar .k-ntop-id {
     min-height: var(--k-c-page-head-button-height);
   }
@@ -159,18 +175,6 @@
   /* 帯の下で貼り付く物は、上の帯とサブヘッダーの 2 本分の下に止まる */
   .k-subpage-body {
     --shell-stick: calc(var(--k-c-shell-bar-height) * 2 + var(--k-s-xs));
-  }
-  /* 会社の帯は上に残るので低くする（補足は 1 行で切る） */
-  .k-inv-ws:has(> .k-dock-open) {
-    padding-block: var(--k-s-sm);
-  }
-  .k-inv-ws:has(> .k-dock-open) .k-inv-sub {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .k-inv-ws:has(> .k-dock-open) ~ * {
-    --shell-stick: calc(var(--k-c-shell-bar-height) + var(--k-s-xl) + var(--k-s-md));
   }
   .k-subbar .k-ntop-acts {
     flex: 1 1 100%;

@@ -82,7 +82,7 @@ const SLOTS: Record<string, string[]> = {
   "fills/queue-history.tsx": ["QueueHistorySlot"],
   "fills/queue-focus.tsx": ["QueueFocusSlot"],
   "fills/queue-bulk.tsx": ["QueueBulkSlot"],
-  "fills/talk.tsx": ["TalkActSlot", "TicketAiTabButtonSlot", "TicketAiTabSlot"],
+  "fills/talk.tsx": ["TalkActSlot", "TicketAiTabButtonSlot"],
 };
 /** 帯・承認待ち・右のパネルのファイルが import する器 */
 const USES: Record<string, string[]> = {
@@ -114,7 +114,6 @@ const USES: Record<string, string[]> = {
   ],
   "features/F5/approve-complete/queue-card.tsx": ["QueueToolsSlot", "QueueBulkSlot", "QueueCheckCellSlot"],
   "features/F6/thread/views.tsx": ["TicketAiTabButtonSlot"],
-  "features/F6/thread/panel.tsx": ["TicketAiTabSlot"],
 };
 
 async function guard(page: Page, seen: string[] = []) {
@@ -196,10 +195,10 @@ test("K730-UI-004 守り：94 の状態を開く間、口（/api/）にも本人
 
 // ---------------------------------------------------------------- 器と先（ファイル）
 
-test("K730-UI-005 入口：器 features/F5/more/slots.tsx が 19 個の差し込み口と TicketTrail・TicketNotice を export し、先 fills/ の 10 ファイルがそれぞれの …Fill（と useQueueQuery）を export する。先は口を呼ばない", () => {
+test("K730-UI-005 入口：器 features/F5/more/slots.tsx が 18 個の差し込み口と TicketTrail・TicketNotice を export し、先 fills/ の 10 ファイルがそれぞれの …Fill（と useQueueQuery）を export する。先は口を呼ばない", () => {
   const slots = read(join(MORE, "slots.tsx"));
   const all = Object.values(SLOTS).flat();
-  expect(all).toHaveLength(19);
+  expect(all).toHaveLength(18); // K-2062：右のパネルは外枠の物になり TicketAiTabSlot が無くなった
   for (const n of [...all, "TicketTrail", "TicketNotice"])
     expect(slots, `slots.tsx に ${n} が無い`).toMatch(new RegExp(`export function ${n}\\b`));
   for (const [file, names] of Object.entries(SLOTS)) {

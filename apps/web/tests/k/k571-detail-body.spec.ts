@@ -424,7 +424,7 @@ test("K571-UI-016 一覧の右に開く詳細（layout=side）：題は h2・本
   await expect(page.getByRole("heading", { level: 2, name: "セイコー商事の 11 月分の請求書を送る" })).toBeVisible();
   await expect(bodyRegion(page)).toContainText("セイコー商事に 11 月分の請求を間違いなく届ける");
   await expect(page.getByRole("region", { name: "成果物" })).toBeVisible();
-  await expect(panel(page)).toHaveCount(0);
+  await expect(panel(page)).toBeHidden(); // K-2062：パネルは外枠の物。一覧の右に開いても出てこない
   await expect.poll(() => m.seen.filter((s) => s === `GET /api/v1/tickets/${TID}`)).toHaveLength(1);
 });
 
