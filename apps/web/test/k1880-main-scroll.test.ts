@@ -74,11 +74,14 @@ describe("閉じた検索の段に出す、効いている条件", () => {
 });
 
 describe("試験の保存状態", () => {
-  it("K1880-UN-006 検索の段を開いた覚えを、開く住所と同じ port の 127.0.0.1・localhost に置く", () => {
+  it("K1880-UN-006 検索の段を開いた覚えと右のパネルを閉じた覚え（K-2062）を、開く住所と同じ port の 127.0.0.1・localhost に置く", () => {
     const of = (...urls: (string | undefined)[]) => welcomeSeenState(...urls).origins.map((o) => o.origin);
     expect(of(undefined)).toEqual(["http://127.0.0.1:3123", "http://localhost:3123"]);
     expect(of("http://localhost:4000/")).toEqual(["http://localhost:4000", "http://127.0.0.1:4000"]);
     expect(of("https://example.com")).toEqual(["https://example.com"]);
-    expect(welcomeSeenState().origins[0]?.localStorage).toEqual([{ name: "kaname.ticket-list.band", value: "open" }]);
+    expect(welcomeSeenState().origins[0]?.localStorage).toEqual([
+      { name: "kaname.ticket-list.band", value: "open" },
+      { name: "k-shell-ai", value: "0" },
+    ]);
   });
 });

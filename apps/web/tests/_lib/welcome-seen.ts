@@ -29,6 +29,10 @@ type SeenState = { cookies: SeenCookie[]; origins: SeenOrigin[] };
 /** 検索の段（K-1880）を開いた人の覚え（features/F4/ticket-list/use-band-fold.ts と同じ名前と値）。製品は閉じた形から始まるが、
  *  帯の中身を見る試験は「前に開いた人」として開く。閉じた形から始まることは tests/k/k1880-fixed-frame.spec.ts が見る */
 export const BAND_OPEN = { name: "kaname.ticket-list.band", value: "open" } as const;
+/** 外枠の右のパネル（K-2062）を閉じた人の覚え（components/k/ai-dock.tsx の OPEN_KEY と同じ名前と値）。製品は何も覚えていない広い画面（幅 1320 以上）では
+ *  開いて始まるが、パネルを見ない試験の本文の幅と口の数を変えないため、試験は「閉じた人」として開く。
+ *  パネルを使う試験は _lib/dock.ts の startDock・showDock で開く。何も覚えていない時に開くことは tests/k/k2062-dock-live.spec.ts が見る */
+export const DOCK_CLOSED = { name: "k-shell-ai", value: "0" } as const;
 const LOCAL_BASE = "http://127.0.0.1:3123";
 
 const MARKS: readonly [string, string][] = [
@@ -46,7 +50,11 @@ function originsOf(urls: readonly (string | undefined)[]): string[] {
   return [...new Set(all)];
 }
 
-/** 渡した住所の host ごとに「見た」の cookie を 2 つ置く保存状態。検索の段を開いた覚えも置く。127.0.0.1 と localhost は両方置く（試験は両方の住所で開く） */
+/** パネルを閉じた覚えだけを置く保存状態の origins（検索の段・ようこその印を置かずに開く試験が使う） */
+export const dockClosedOrigins = (...urls: (string | undefined)[]): SeenOrigin[] =>
+  originsOf(urls).map((origin) => ({ origin, localStorage: [{ ...DOCK_CLOSED }] }));
+
+/** 渡した住所の host ごとに「見た」の cookie を 2 つ置く保存状態。検索の段を開いた覚えと右のパネルを閉じた覚えも置く。127.0.0.1 と localhost は両方置く（試験は両方の住所で開く） */
 export function welcomeSeenState(...urls: (string | undefined)[]): SeenState {
   const hosts = new Set<string>(["127.0.0.1", "localhost"]);
   for (const u of urls) if (u) hosts.add(new URL(u).hostname);
@@ -63,7 +71,7 @@ export function welcomeSeenState(...urls: (string | undefined)[]): SeenState {
         sameSite: "Lax" as const,
       })),
     ),
-    origins: originsOf(urls).map((origin) => ({ origin, localStorage: [{ ...BAND_OPEN }] })),
+    origins: originsOf(urls).map((origin) => ({ origin, localStorage: [{ ...BAND_OPEN }, { ...DOCK_CLOSED }] })),
   };
 }
 
