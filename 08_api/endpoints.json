@@ -18435,7 +18435,7 @@
       "error": "validation_failed",
       "code": "VALIDATION_ERROR"
      },
-     "trigger": "text が無い・空・空白だけ（全角も）・文字でない／provider が claude・chatgpt でない／契約に無い項目（quote・attachment_ids・permission_mode・context・branch_from ほか）",
+     "trigger": "text が無い・空・空白だけ（全角も）・文字でない／provider が claude・chatgpt でない／seeing の形が違う（label が無い・空白だけ・200 字を超える・id が uuid でない・ticket_id と page_id の両方）／契約に無い項目（quote・attachment_ids・permission_mode・context・branch_from ほか）",
      "ears_form": "UNWANTED: IF 言う体の形が契約に合わないなら、Kaname は 422 と欄の名前を返し、何も変えない"
     },
     {

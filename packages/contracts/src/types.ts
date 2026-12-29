@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← 08_api/types.ts ← openapi.yaml）。手で直さない。openapi:85df41372203df28
+// 生成物（scripts/ci/contract.mjs gen ← 08_api/types.ts ← openapi.yaml）。手で直さない。openapi:8e9508024ca6c32c
 export type ApiResponse<T> = { data: T; meta?: { cursor?: string; limit?: number; total?: number } };
 export type ApiError = { error: string; code?: string; message?: string; details?: Array<{ field: string; message: string }>; retry_after_sec?: number };
 
@@ -449,7 +449,7 @@ export type ApprovalStopInput = Record<string, never>;
 export type ApprovalWithdrawInput = Record<string, never>;
 export type ApprovalEditInput = { text: string; version: number };
 export type DryRunInput = Record<string, never>;
-export type ConversationSay = { text: string; provider?: string };
+export type ConversationSay = { text: string; provider?: string; seeing?: Record<string, unknown> };
 export type ConversationStopInput = Record<string, never>;
 export type ConversationEntriesInput = { entries: string[] };
 export type BridgeBrowserStateInput = { browser: string; state: string };

@@ -2652,7 +2652,7 @@
   {
    "paths": [
     "apps/web/features/F4/create-ticket/ticket-detail.tsx",
-    "apps/web/features/F4/create-ticket/detail-panel.tsx",
+    "apps/web/features/F4/create-ticket/ticket-dock.tsx",
     "apps/web/features/F4/create-ticket/detail-head.tsx",
     "apps/web/features/F4/create-ticket/detail-body.tsx",
     "apps/web/features/F4/create-ticket/detail-entry-slots.tsx",
@@ -4346,8 +4346,8 @@
   {
    "paths": [
     "apps/web/features/F5/more/fills/talk.tsx",
-    "apps/web/features/F5/room/ticket-talk-panel.tsx",
-    "apps/web/features/F5/room/use-ticket-talk.ts",
+    "apps/web/features/F5/room/dock-talk.tsx",
+    "apps/web/features/F5/room/use-room-talk.tsx",
     "apps/web/features/F5/room/ticket-talk.tsx"
    ],
    "tests": [
@@ -7760,7 +7760,7 @@
     "apps/web/features/F4/create-ticket/create-ticket.tsx",
     "apps/web/features/F4/create-ticket/draft-shape.ts",
     "apps/web/features/F4/create-ticket/create-errors.ts",
-    "apps/web/features/F4/create-ticket/detail-panel.tsx",
+    "apps/web/features/F4/create-ticket/ticket-dock.tsx",
     "apps/web/features/F4/create-ticket/detail-types.ts"
    ],
    "tests": [
@@ -8095,7 +8095,8 @@
   },
   {
    "paths": [
-    "apps/web/features/F4/create-ticket/detail-panel.tsx",
+    "apps/web/features/F4/create-ticket/ticket-dock.tsx",
+    "apps/web/features/F4/create-ticket/ticket-detail.tsx",
     "apps/web/features/F4/items/items-panel.tsx",
     "apps/web/features/F4/create-ticket/detail-props.tsx",
     "apps/web/features/F6/thread/panel.tsx"
@@ -10275,7 +10276,7 @@
    "paths": [
     "apps/web/app/(work)/tickets/[id]/repeat/page.tsx",
     "apps/web/features/F4/create-ticket/create-ticket.tsx",
-    "apps/web/features/F4/create-ticket/detail-panel.tsx",
+    "apps/web/features/F4/create-ticket/ticket-dock.tsx",
     "apps/web/features/F4/create-ticket/detail-props.tsx",
     "apps/web/features/F4/create-ticket/ticket-detail.tsx",
     "apps/web/features/F4/items/items-panel.tsx",
@@ -11665,12 +11666,12 @@
   {
    "paths": [
     "apps/web/features/F5/room/ticket-talk.tsx",
-    "apps/web/features/F5/room/ticket-talk-panel.tsx",
+    "apps/web/features/F5/room/dock-talk.tsx",
     "apps/web/features/F5/room/create-talk.tsx",
     "apps/web/features/F5/room/create-talk-aside.tsx",
     "apps/web/features/F5/room/draft-words.ts",
     "apps/web/features/F5/room/use-draft-talk.ts",
-    "apps/web/features/F5/room/use-ticket-talk.ts"
+    "apps/web/features/F5/room/use-room-talk.tsx"
    ],
    "tests": [
     "apps/web/tests/k/k2060-one-talk-ticket.spec.ts",
@@ -11678,6 +11679,88 @@
     "apps/web/tests/k/k767-create-talk.spec.ts",
     "apps/web/tests/k/k2060-one-talk.spec.ts",
     "apps/web/test/k2060-one-talk-room.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/components/k/ai-dock.tsx",
+    "apps/web/components/k/ai-dock.css"
+   ],
+   "tests": [
+    "apps/web/test/k2061-ai-dock.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/components/k/ai-dock.tsx",
+    "apps/web/components/k/page.tsx",
+    "apps/web/components/k/me-sub.tsx",
+    "apps/web/features/**/*.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2062-dock-heads.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/components/k/ai-dock.tsx",
+    "apps/web/components/k/ai-dock-fill.tsx",
+    "apps/web/components/k/ai-dock.css",
+    "apps/web/components/k/shell.tsx",
+    "apps/web/features/F4/create-ticket/shell-ai.tsx",
+    "apps/web/features/F4/create-ticket/ticket-dock.tsx",
+    "apps/web/features/F4/create-ticket/ticket-detail.tsx",
+    "apps/web/features/F4/create-ticket/ticket-shell.tsx",
+    "apps/web/features/F4/doc/notion/notion-skeleton.tsx",
+    "apps/web/features/F5/more/fills/talk.tsx",
+    "apps/web/features/F5/room/dock-seeing.ts",
+    "apps/web/features/F5/room/dock-talk.tsx",
+    "apps/web/features/F5/room/talk-keep.ts",
+    "apps/web/features/F5/room/use-room-talk.tsx",
+    "apps/web/features/F5/room/create-talk-aside.tsx",
+    "apps/web/features/F5/room/create-talk.tsx",
+    "apps/web/features/F6/detail-slots.tsx",
+    "apps/web/features/F6/thread/panel.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k1880-main-scroll.test.ts",
+    "apps/web/test/k2062-ai-dock-live.test.ts",
+    "apps/web/tests/k/k1338-welcome.spec.ts",
+    "apps/web/tests/k/k1403-detail-loading.spec.ts",
+    "apps/web/tests/k/k1454-notion-detail.spec.ts",
+    "apps/web/tests/k/k1460-create-notion.spec.ts",
+    "apps/web/tests/k/k1482-detail-loading-notion.spec.ts",
+    "apps/web/tests/k/k1579-ticket-detail-look.spec.ts",
+    "apps/web/tests/k/k1630-loading-more.spec.ts",
+    "apps/web/tests/k/k1880-fixed-frame.spec.ts",
+    "apps/web/tests/k/k1969-ai-ask.spec.ts",
+    "apps/web/tests/k/k2015-thread.spec.ts",
+    "apps/web/tests/k/k2022-ticket-repeat-places.spec.ts",
+    "apps/web/tests/k/k2042-quota-stop.spec.ts",
+    "apps/web/tests/k/k2060-one-talk-ticket.spec.ts",
+    "apps/web/tests/k/k2060-one-talk.spec.ts",
+    "apps/web/tests/k/k2062-dock-live.spec.ts",
+    "apps/web/tests/k/k226-ticket-detail.spec.ts",
+    "apps/web/tests/k/k227-band-approval.spec.ts",
+    "apps/web/tests/k/k228-bands.spec.ts",
+    "apps/web/tests/k/k252-ticket-list-all.spec.ts",
+    "apps/web/tests/k/k380-detail-slots.spec.ts",
+    "apps/web/tests/k/k382-stage7-mock.spec.ts",
+    "apps/web/tests/k/k392-thread-read.spec.ts",
+    "apps/web/tests/k/k393-thread-post.spec.ts",
+    "apps/web/tests/k/k394-thread-edit.spec.ts",
+    "apps/web/tests/k/k396-thread-post-stage.spec.ts",
+    "apps/web/tests/k/k398-decision-revise.spec.ts",
+    "apps/web/tests/k/k571-detail-body.spec.ts",
+    "apps/web/tests/k/k702-knowledge-thread-rows.spec.ts",
+    "apps/web/tests/k/k730-stage6-mock.spec.ts",
+    "apps/web/tests/k/k764-ticket-talk.spec.ts",
+    "apps/web/tests/k/k767-create-talk.spec.ts",
+    "apps/web/tests/k/k777-proposal.spec.ts",
+    "apps/web/tests/k/k930-request-to-ticket.spec.ts",
+    "apps/web/tests/skeleton/k399-own-ticket-talk-decide.spec.ts",
+    "apps/web/tests/skeleton/k455-check-complete-links.spec.ts",
+    "apps/web/tests/skeleton/k770-talk-create-check-approve.spec.ts"
    ]
   }
  ],
@@ -11799,7 +11882,7 @@
   "apps/web/tests/k/k375-bridge-reinstall.spec.ts": "文言の正本 07_qa/test-specs/errors.json と、会話の帯の行き先を見るために apps/web/components/ai/agent-chat.tsx を読む。stage2-match.ts を通してモックの頁を開き scripts/ci/fidelity_compare.mjs を読む。どれも jobs.web.paths に在る（実ブラウザの試験は web の組が流す）・K-375",
   "apps/api/test/features/contract/k144-leaves.ts": "置き場 apps/api/test/features/contract/k144.d の葉のファイル（K-<番号>.ts）を番号の順に動的 import し、行 ID の重なりを見るために本体と葉のファイルの字を読む（data_links で結ぶ・K-378）",
   "apps/web/tests/bridge/k379-bridge-chrome.spec.ts": "組み立てた Bridge（apps/bridge/dist・リポジトリに入れない生成物）が在るかを見て読み込み、自分で作った一時の置き場を見る。リポジトリの文書は読まない。Bridge の src と台本は jobs.web.paths に在り、変えると web の組と専用の段 73 が流れる・K-379",
-  "apps/web/tests/k/k380-detail-slots.spec.ts": "差し込み口の器 apps/web/features/F4/create-ticket/detail-slots.ts を import し、F4 の ticket-detail.tsx・detail-panel.tsx・detail-head.tsx・ticket-detail.css、F5 の queue-table.tsx、F6 の detail-slots.tsx・F8 の handover/detail-slots.tsx を文字で読む。キャンバスの絵 7 枚と作り手 04_design/canvas_gen/k257.py も文字で読む（data_links で結ぶ・K-380）",
+  "apps/web/tests/k/k380-detail-slots.spec.ts": "差し込み口の器 apps/web/features/F4/create-ticket/detail-slots.ts を import し、F4 の ticket-detail.tsx・detail-props.tsx・detail-head.tsx・ticket-detail.css、F5 の queue-table.tsx、F6 の detail-slots.tsx・F8 の handover/detail-slots.tsx を文字で読む。キャンバスの絵 7 枚と作り手 04_design/canvas_gen/k257.py も文字で読む（data_links で結ぶ・K-380）",
   "apps/web/tests/k/k381-popup-layer.spec.ts": "部品 apps/web/components/k の menu・select・shell・me-sub の .tsx と k.css・画面の apps/web の components・features・app の .tsx と .css・apps/web/styles/k-tokens.css・正本 04_design/DESIGN-kaname.md を読み、04_design/gen_tokens.py と scripts/ci/design_gate.py を子プロセスで流す（K-381）",
   "apps/web/tests/k/k382-stage7-mock.spec.ts": "モックの置き場 apps/web/app/(dev)/dev/mock/f6/mocks.tsx・F6 の部品と CSS と区画のファイル（apps/web/features/F6）・道の一覧 apps/web/lib/built-routes.ts（作り手 gen_built_routes.py を data_links で結ぶ）・写しの台本 07_functional/段7-F6/mock-shots.mjs・決定ログ 01_hearing/決定ログ_進行中.md・決定ログに足す行.md・答えの記録 01_hearing/decider-answers.jsonl を読み、scripts/ci/design_gate.py を子プロセスで流す（K-382）",
   "apps/api/test/features/F6/thread.harness.ts": "葉の hooks のファイル apps/api/src/hooks/<名前>.ts を名前を組み立てて動的 import で読む（最初の要求の前に 1 回・まだ無いファイルを準備で読まない）。読む物と使う試験は data_links で結ぶ・K-383",
@@ -11881,7 +11964,7 @@
   "apps/web/features/F4/doc/editor/doc-editor.tsx": "編集の部品の本体 ./doc-editor-live を next/dynamic で遅く読む（同じ置き場の部品・ファイルは読まない）。置き場 apps/web/features/F4/doc/editor/ は data_links で結ぶ",
   "apps/web/test/k568-markdown.test.ts": "写した部品の関数の頭（apps/web/features/F4/doc/editor/bar/use-color-highlight.ts）を字で読み、出どころと MIT の表示を確かめる（K568-UN-008）。読む置き場は data_links で結ぶ",
   "apps/web/tests/k/items-mock.ts": "文言の正本 07_qa/test-specs/errors.json を readFileSync で読む（口の差し替えの答えの文・K-569）",
-  "apps/web/tests/k/k571-detail-body.spec.ts": "詳細の画面のファイル（ticket-detail.tsx・detail-panel.tsx・detail-head.tsx・detail-entry-slots.tsx）を readFileSync で読む（K571-UI-007・014）",
+  "apps/web/tests/k/k571-detail-body.spec.ts": "詳細の画面のファイル（ticket-detail.tsx・detail-props.tsx・detail-head.tsx・detail-entry-slots.tsx）を readFileSync で読む（K571-UI-007・014）",
   "apps/web/tests/k/complete-mock.ts": "文言の正本 07_qa/test-specs/errors.json を readFileSync で読む（口の差し替えの答えの文・K-572）",
   "apps/web/tests/k/nospecs-mock.ts": "文言の正本 07_qa/test-specs/errors.json を readFileSync で読む（口の差し替えの答えの文・K-573）",
   "apps/web/tests/k/k574-change-lines.spec.ts": "やり取りの画面を段 7 の試験の道具 apps/web/tests/k/thread-mock.ts（K-392 の物）で開き、口の答えを差し替える。道具の import だけでファイルは読まない・K-574",
@@ -11896,7 +11979,7 @@
   "apps/web/test/k587-bar-origin.test.ts": "写した部品の関数の頭（apps/web/features/F4/doc/editor/bar/ の use-heading.ts・use-list.ts・use-text-align.ts・use-block-button.ts）を字で読み、出どころと MIT の表示を確かめる（K587-UN-001）。読む置き場は data_links で結ぶ",
   "apps/web/tests/k/k590-delete-restore.spec.ts": "正本 07_qa/test-specs/errors.json を文字で読み、モックの置き場 apps/web/app/(dev)/dev/mock/f7/ と部品 apps/web/features/F7/delete/ を突き合わせの道具 stage2-match.ts で比べ、道具 delete-mock.ts・list-mock.ts・kit.ts・F5 の approve-complete.harness.ts を読む（K-590）",
   "apps/web/tests/k/delete-mock.ts": "前からの土台 tests/features/F5/approve-complete.harness.ts と list-mock.ts、scripts/ci/fidelity_compare.mjs の型を読む（K-590）",
-  "apps/web/tests/k/k599-f7-slots.spec.ts": "段 8 の差し込み口の入口 apps/web/features/F7/shell-slots.tsx・detail-slots.tsx と区画のファイル 7 個（notice/notice-slot・search/search-slot・saved/saved-view-slot・due/due-slot・delete/more-menu-slot・stopped/stopped-hand-slot・overview/group-link-slot）、前からのファイル F4 の ticket-shell.tsx・detail-panel.tsx・detail-head.tsx・ticket-detail.tsx、F5 の delegate-band.tsx・use-run.ts、components/k/shell.tsx を文字で読む（data_links で結ぶ・K-599）",
+  "apps/web/tests/k/k599-f7-slots.spec.ts": "段 8 の差し込み口の入口 apps/web/features/F7/shell-slots.tsx・detail-slots.tsx と区画のファイル 7 個（notice/notice-slot・search/search-slot・saved/saved-view-slot・due/due-slot・delete/more-menu-slot・stopped/stopped-hand-slot・overview/group-link-slot）、前からのファイル F4 の ticket-shell.tsx・detail-props.tsx・detail-head.tsx・ticket-detail.tsx、F5 の delegate-band.tsx・use-run.ts、components/k/shell.tsx を文字で読む（data_links で結ぶ・K-599）",
   "apps/web/features/F7/notice/notice-slot.tsx": "画面の部品 ./notice-live を next/dynamic で後から読む（同じフォルダの部品の import。ファイルを読む所ではない）・K-599",
   "apps/web/tests/k/k600-f7-list-slots.spec.ts": "差し込み口の入口 apps/web/features/F7/list-slots.tsx・区画のファイル apps/web/features/F7/（overview/overview-slot.tsx・calendar/calendar-slot.tsx・gantt/gantt-slot.tsx・due/due-mark-slot.tsx・due/number-cards-slot.tsx・due/mine-chips-slot.tsx）・前からのファイル apps/web/features/F4/ticket-list/（list-table.tsx・list-page.tsx・list-views.tsx・use-ticket-list.ts）と apps/web/features/F4/create-ticket/tickets-page.tsx を読む（K-600）",
   "apps/web/tests/k/k630-request-ref.spec.ts": "K-630 の試験。画面の型を確かめるため子プロセスで apps/web の tsc を流す（読む物は apps/web の画面のコードと型。web の組が流す）",
@@ -12198,7 +12281,7 @@
   "apps/web/tests/k/k1450-notion-parts.spec.ts": "開発用の置き場 apps/web/app/(dev)/dev/mock/v104-notion/mocks.tsx の状態の並びと、部品 features/F4/doc/notion の .tsx・.css と本文の見本 features/F4/doc/doc.css・views.tsx を読む（K-1450）",
   "apps/web/tests/k/k1451-bubble.spec.ts": "編集の部品のファイル（apps/web/features/F4/doc/editor の doc-editor-live.tsx・doc-bar-live.tsx・doc-editor.tsx）を字で読み、固定の帯が無く BubbleMenu を使うことを確かめる（K1451-SRC-001）。読む置き場は data_links で結ぶ",
   "apps/web/tests/k/k1452-slash.spec.ts": "足した部品の版を apps/web/package.json・02_tech_stack/selected-stack.json・pnpm-lock.yaml から、決めの改めを apps/web/features/F4/doc/editor/extensions.ts の頭の注から字で読む（K1452-PKG-001・SRC-001）。読む置き場は data_links で結ぶ",
-  "apps/web/tests/k/k1454-notion-detail.spec.ts": "K1454-MK-001 が detail-panel.tsx・items-panel.tsx・detail-props.tsx・F6/thread/panel.tsx の字を読む（右のパネルが項目を持たない・属性の行は PropRow を使う・K-1454）",
+  "apps/web/tests/k/k1454-notion-detail.spec.ts": "K1454-MK-001 が ticket-detail.tsx・items-panel.tsx・detail-props.tsx・F6/thread/panel.tsx の字を読む（右のパネルが項目を持たない・属性の行は PropRow を使う・K-1454）",
   "apps/api/test/features/F4/ticket-title.test.ts": "口 updateTicket の hooks のファイル apps/api/src/hooks/ticket-update.ts（K-387）と組の断りの言葉 apps/api/src/features/F4/ticket-title/errors.ts を試験の本体で動的 import で読む。08_api/openapi.yaml・packages/contracts/src/schemas.ts・07_qa/test-specs/errors.d/_base.json・05_flow/screen_api.d/K-387.py を readFileSync で読む（K1456-API-019）・K-1456",
   "apps/api/test/features/F4/ticket-kind-scope.test.ts": "口 updateTicket の hooks のファイル apps/api/src/hooks/ticket-update.ts（K-387）と組の断りの言葉 apps/api/src/features/F4/ticket-kind-scope/errors.ts を試験の本体で動的 import で読む。packages/contracts/src/schemas.ts・05_flow/screen_api.d/K-387.py を readFileSync で読む（K1457-API-021）・K-1457",
   "apps/web/tests/k/k1459-spec-rows.spec.ts": "確認項目の行の部品 features/F4/specs/spec-row.tsx と specs.css を読み、口と前からの部品を増やしていないかを見る（K-1459）",
