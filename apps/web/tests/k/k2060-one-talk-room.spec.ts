@@ -7,6 +7,7 @@ import { C1, TCONV, composerOf, mockThread, openThread, threadView, type ThreadM
 import { POSTS, cut, err, overflowX } from "./room-mock";
 import { JOB, at, msgOf, view, working } from "./talk-mock";
 import { expectDisabled } from "../_lib/hydrated";
+import { expectArrived } from "../_lib/arrive";
 
 interface Place {
   name: string;
@@ -64,7 +65,7 @@ for (const place of PLACES) {
     const partial = "先に出すのがよさそうです。理由は";
     serve(m, place, { running_job_id: JOB, work: working({ partial }) });
     await page.reload();
-    await expect(page.locator(".k-aitalk-reply[data-live]")).toHaveText(partial);
+    await expect(page.locator(".k-aitalk-reply[data-live]")).toHaveText(`${partial}…`);
     await expect(work).toHaveCount(0);
   });
 
@@ -208,7 +209,7 @@ for (const place of PLACES) {
     await page.reload();
     await expect(page.getByRole("heading", { name: "この会話はありません", exact: true })).toBeVisible();
     await button(page, "新しく話す").click();
-    await expect(page).toHaveURL(/[?&]new=1/);
+    await expectArrived(page, /[?&]new=1/);
     await expect(composerOf(page)).toBeEnabled();
   });
 

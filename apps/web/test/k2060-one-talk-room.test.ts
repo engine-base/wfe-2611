@@ -63,7 +63,7 @@ describe("送る・もう一度（K-2060）", () => {
   });
   it("K2060-UN-023 返事の「もう一度」は、その返事の前の自分の言葉を言う。言う言葉が無い・話せない・言う口が無い時は出さない", () => {
     const onStarter = vi.fn();
-    roomPort(input({ onStarter, text: "書きかけ" })).onAgain?.("a1");
+    roomPort(input({ onStarter, text: "書きかけ" })).onAgain?.("a1", { seeing: true });
     expect(onStarter.mock.calls).toEqual([["金額を確かめて"]]);
     expect(roomPort(input({ onStarter, entries: [said("a1", "ai", "始めの問い")] })).onAgain).toBeUndefined();
     expect(roomPort(input({ onStarter, mode: "no-pc" })).onAgain).toBeUndefined();
@@ -109,7 +109,8 @@ describe("チケットの右（K-2060）", () => {
       expect(html).toContain(t);
     expect(html).not.toContain("見ている物を添えない");
     const off = draw(true);
-    expect(off).not.toContain("このチケットのことを話せます");
+    // 案内の「PC をつなぐと、このチケットのことを話せます」は出てよい。始めの題（h2）には出さない
+    expect(off).not.toMatch(/<h2[^>]*>このチケットのことを話せます<\/h2>/);
     expect(off).not.toContain("足りない確認項目は？");
   });
 });

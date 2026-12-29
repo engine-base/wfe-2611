@@ -356,7 +356,8 @@ export function useStick(items: readonly TalkItem[], older?: TalkOlder) {
   }, [items, down]);
   useEffect(() => {
     const el = inner.current;
-    if (!el) return;
+    const flow = box.current;
+    if (!el || !flow) return;
     // 行の高さは描いてから決まる（画面の外の行は後から）。付いて流れる間は下に、読んでいる間は見ていた行に合わせ直す
     const o = new ResizeObserver(() => {
       if (!box.current) return;
@@ -367,6 +368,8 @@ export function useStick(items: readonly TalkItem[], older?: TalkOlder) {
       }
     });
     o.observe(el);
+    // 書く欄が伸びた・画面の字盤が出た時は流れの箱が縮む。付いて流れる間は、最後の行を見せたままにする
+    o.observe(flow);
     return () => o.disconnect();
   }, []);
   return { box, inner, onScroll, down, away, fresh };

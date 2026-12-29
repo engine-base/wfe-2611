@@ -442,6 +442,8 @@ async function match(
         pairs: CC_PAIRS,
         base: "/dev/mock/f5",
         skip: SKIP,
+        // ［送る］の後は書く欄に焦点が残る（枠が濃い）。下絵は焦点の無い形なので外して比べる
+        blur: true,
         // 下絵の左の欄も本番と同じ本文の部品（あとから読む編集の部品・K-1460 の作る面）。本番の側と同じく描き終わってから比べる
         mockReady: async (pg) => {
           await expect(pg.locator("form .k-f4d-doc").first().locator(":scope > *").first()).toBeAttached();

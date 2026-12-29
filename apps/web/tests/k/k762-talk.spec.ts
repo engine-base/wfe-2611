@@ -298,7 +298,7 @@ test("K762-UI-012 書きながら：work.partial が在れば、書いている�
   await openRoom(page, "/ai/talk");
   const s = thread(page).locator(".k-aitalk-reply[data-live]");
   await expect(s).toHaveCount(1);
-  await expect(s).toHaveText(partial);
+  await expect(s).toHaveText(`${partial}…`);
   await expect(chat(page).getByRole("status").getByText("返事を書いています", { exact: true })).toHaveCount(1);
 });
 
@@ -593,7 +593,12 @@ async function match(
 ) {
   const bad: string[] = [];
   for (const w of widths) {
-    const r = await matchMock(browser, id, w, (pg) => drive(pg, w), { pairs: TALK_PAIRS, base: "/dev/mock/f5", skip });
+    const r = await matchMock(browser, id, w, (pg) => drive(pg, w), {
+      pairs: TALK_PAIRS,
+      base: "/dev/mock/f5",
+      skip,
+      blur: true,
+    });
     bad.push(...r.bad);
   }
   expect(bad, bad.join("\n")).toEqual([]);

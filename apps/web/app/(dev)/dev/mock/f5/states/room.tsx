@@ -113,9 +113,9 @@ function view(id: string, theme: Theme): ReactNode {
     case "create-talk-empty":
       return ct(theme, EMPTY_VALUES, [], {}, { starters: STARTERS });
     case "create-talk-thinking":
-      return ct(theme, EMPTY_VALUES, CT_THINKING, { mode: "working" });
+      return ct(theme, EMPTY_VALUES, CT_THINKING, { mode: "working", onStop: noop });
     case "create-talk-writing":
-      return ct(theme, EMPTY_VALUES, CT_WRITING, { mode: "working" });
+      return ct(theme, EMPTY_VALUES, CT_WRITING, { mode: "working", onStop: noop });
     case "create-talk-proposal":
       return ct(theme, EMPTY_VALUES, CT_PROPOSAL, { text: "" });
     case "create-talk-select":
@@ -169,7 +169,7 @@ function view(id: string, theme: Theme): ReactNode {
     case "talk-writing":
       return (
         <RoomPage theme={theme} ps="PS2" tab="talk" mchat>
-          {talk(TALK_WRITING, { mode: "working" })}
+          {talk(TALK_WRITING, { mode: "working", onStop: noop })}
         </RoomPage>
       );
     case "room-overview":
@@ -286,7 +286,7 @@ function view(id: string, theme: Theme): ReactNode {
     case "talk-working":
       return (
         <RoomPage theme={theme} ps="PS2" tab="talk" mchat>
-          {talk(TALK_WORKING, { mode: "working" })}
+          {talk(TALK_WORKING, { mode: "working", onStop: noop })}
         </RoomPage>
       );
     case "talk-stopped":
@@ -358,7 +358,7 @@ function view(id: string, theme: Theme): ReactNode {
         <TicketFrame
           theme={theme}
           ps="PS2"
-          panel={<AiPanel ticket="EG-128" entries={PANEL_WORKING} composer={{ mode: "working" }} />}
+          panel={<AiPanel ticket="EG-128" entries={PANEL_WORKING} composer={{ mode: "working", onStop: noop }} />}
         />
       );
     case "tk-talk-band-running":

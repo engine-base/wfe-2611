@@ -75,8 +75,8 @@ test("CHT-30-001 CHT-30-002 作業中は 1 行が切り替わり、道具の行�
       .textContent()
       .catch(() => null);
     if (t) seen.add(t);
-    // K-2060：作業の行は共通の会話の部品の 1 行。その中に並ぶ行（li）は 1 つも無い（この仕事に手順は無い）
-    expect(await w.locator("li").count(), "道具の行は並ばない").toBe(0);
+    // K-2060：作業の行は共通の会話の部品の 1 行。下に並ぶのは手順だけで、道具の行（li）は 1 つも無い
+    expect(await w.locator("li:not(ol[aria-label='手順'] > li)").count(), "道具の行は並ばない").toBe(0);
     expect(await w.count(), "作業の区画は 1 つ").toBeLessThanOrEqual(1);
     await expect.poll(() => w.locator(".k-aitalk-work-text").count(), "作業の行は 1 行").toBeLessThanOrEqual(1);
     await page.waitForTimeout(100);

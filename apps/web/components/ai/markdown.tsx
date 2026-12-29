@@ -325,8 +325,16 @@ function Mermaid({ code, streaming }: { code: string; streaming: boolean }) {
             tertiaryColor: v("--surface"),
           },
         });
-        const r = await mermaid.render(`mm-${id}`, code);
-        if (alive) setSvg(r.svg);
+        // 描く間の仮の箱は頁の外に置く（既定では body の末尾に付き、描き終わるまで頁が 150px 伸びて動く・K-2060）
+        const desk = document.createElement("div");
+        desk.style.cssText = "position:fixed;inset:0;overflow:hidden;visibility:hidden;pointer-events:none";
+        document.body.append(desk);
+        try {
+          const r = await mermaid.render(`mm-${id}`, code, desk);
+          if (alive) setSvg(r.svg);
+        } finally {
+          desk.remove();
+        }
       })
       .catch(() => alive && setFailed(true));
     return () => {

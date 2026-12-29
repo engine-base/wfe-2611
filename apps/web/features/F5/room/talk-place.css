@@ -75,6 +75,18 @@
     flex: 1 1 0;
     min-height: 0;
   }
+  /* 会話の上に来る帯（承認など）と「これまで動いた回」は、高くても画面の決まった分まで。残りは中で流し、会話と書く欄を必ず残す */
+  .k-detail-panel:has(> .k-aitalk) > :is(.k-room-mband, .k-detail-panel-body) {
+    flex: 0 1 auto;
+    min-height: 0;
+    box-sizing: border-box;
+    max-height: min(calc(var(--k-s-2xl) * 1.5), 20dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .k-detail-panel > :is(.k-room-mband:has(.k-band, section), .k-detail-panel-body) ~ .k-aitalk {
+    min-height: calc(var(--k-s-2xl) * 2.5);
+  }
   .k-create-page:has(.k-aitalk) .k-create-head {
     display: none;
   }
