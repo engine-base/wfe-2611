@@ -82,7 +82,8 @@
   top: var(--shell-stick);
   z-index: 10;
   box-sizing: border-box;
-  min-height: calc(var(--k-c-shell-bar-height) + var(--k-s-xs));
+  /* 中身（題の字・操作のボタン）がどれでも同じ高さ。下の箱の高さ（--shell-pane）はこの数で引く */
+  min-height: calc(var(--k-c-shell-bar-height) + var(--k-s-sm));
 }
 .k-subbar > b {
   font-size: var(--k-text-page-title);
@@ -101,7 +102,7 @@
     height: var(--shell-pane);
   }
   .k-subpage-body {
-    --shell-pane: calc(var(--k-c-kn-pane-height) - var(--k-c-shell-bar-height) * 2 - var(--k-s-xs));
+    --shell-pane: calc(var(--k-c-kn-pane-height) - var(--k-c-shell-bar-height) * 2 - var(--k-s-sm));
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
@@ -118,8 +119,8 @@
 @media (min-width: 768px) and (max-height: 479px) {
   /* 背の低い窓は頁全体が流れる。帯の下で貼り付く物は、上の帯とサブヘッダーの 2 本分の下に止まる */
   .k-subpage-body {
-    --shell-stick: calc(var(--k-c-shell-bar-height) * 2 + var(--k-s-xs));
-    --shell-pane: calc(var(--k-c-kn-pane-height) - var(--k-c-shell-bar-height) * 2 - var(--k-s-xs));
+    --shell-stick: calc(var(--k-c-shell-bar-height) * 2 + var(--k-s-sm));
+    --shell-pane: calc(var(--k-c-kn-pane-height) - var(--k-c-shell-bar-height) * 2 - var(--k-s-sm));
   }
 }
 @media (min-width: 1024px) {
@@ -149,14 +150,6 @@
     max-width: none;
     padding-right: calc(var(--k-s-2xl) + var(--k-s-lg) + var(--k-s-sm));
   }
-  /* 承認待ちは見出しと件数が短いので、引き金と 3 つで 1 行に並ぶ（帯の高さを増やさない） */
-  .k-page-head.k-ap-head:has(> .k-dock-open:not([hidden])) {
-    padding-right: calc(var(--k-s-2xl) + var(--k-s-lg) + var(--k-s-md) + var(--k-s-sm));
-  }
-  .k-page-head.k-ap-head:has(> .k-dock-open:not([hidden])) > h1 {
-    flex: none;
-    padding-right: 0;
-  }
   .k-subbar .k-ntop-id {
     min-height: var(--k-c-page-head-button-height);
   }
@@ -174,7 +167,7 @@
   }
   /* 帯の下で貼り付く物は、上の帯とサブヘッダーの 2 本分の下に止まる */
   .k-subpage-body {
-    --shell-stick: calc(var(--k-c-shell-bar-height) * 2 + var(--k-s-xs));
+    --shell-stick: calc(var(--k-c-shell-bar-height) * 2 + var(--k-s-sm));
   }
   .k-subbar .k-ntop-acts {
     flex: 1 1 100%;

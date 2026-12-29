@@ -59,7 +59,7 @@ function MeShell({ theme, children, dialog }: { theme: Theme; children: ReactNod
 function WsShell({ theme, children, dialog }: { theme: Theme; children: ReactNode; dialog?: ReactNode }) {
   return (
     <Frame theme={theme} screen="members" crumbs={[WS_CRUMB, { label: "つないだ AI" }]} dialog={dialog}>
-      <WsHead name="ENGINE BASE" initial="E" />
+      <WsHead name="株式会社ENGINE BASE" initial="株" />
       <div className="k-me-wrap">
         <WsSub active="ai" enabled={["members", "rules", "log", "ai", "settings"]} />
         {children}

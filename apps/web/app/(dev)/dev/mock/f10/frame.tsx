@@ -81,7 +81,7 @@ export function WsFrame({
   if (tail) crumbs.push({ label: tail });
   return (
     <Frame {...frame} screen={tail ? "member-detail" : WS_SCREEN[active]} crumbs={crumbs}>
-      <WsHead name="ENGINE BASE" initial="E" />
+      <WsHead name="株式会社ENGINE BASE" initial="株" />
       <div className="k-me-wrap">
         {/* 人数の札は、メンバーの並びを読んだ後だけ（K-419 の重ならない数・K-2036）：メンバーの一覧と、引き継ぎ先の並びを読む「外す」。ほかの下絵は並びを読む前の形なので札を出さない */}
         <WsSub
