@@ -54,10 +54,10 @@ export async function reached<K extends OpName>(answer: Promise<CallResult<K>>):
 const signedIn = (): boolean => typeof window !== "undefined" && Boolean(getToken());
 
 /** 会話の一覧。kinds（例 "clone,ticket"）を渡した頁だけ、スレッドも印つきで読む（K-2031）。渡さなければ今までどおり */
-export function useConvs(kinds?: string) {
+export function useConvs(kinds?: string, active = true) {
   return useQuery({
     queryKey: kinds ? [...CONVS_KEY, kinds] : CONVS_KEY,
-    enabled: signedIn(),
+    enabled: signedIn() && active,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     retry: false,
@@ -71,10 +71,10 @@ export function useConvs(kinds?: string) {
   });
 }
 
-export function useConv(id: string | null, poll: boolean) {
+export function useConv(id: string | null, poll: boolean, active = true) {
   return useQuery({
     queryKey: convKey(id ?? ""),
-    enabled: signedIn() && id !== null,
+    enabled: signedIn() && active && id !== null,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     retry: false,
@@ -132,6 +132,13 @@ export function useOlder(id: string | null) {
   return { rows: cur.rows, more: cur.more, busy: cur.busy, failed: cur.failed, load };
 }
 
+/** 話した時に見ている物（K-2062）。中身はサーバーが、話した人の権限の中で組む */
+export interface Seeing {
+  label: string;
+  ticket_id?: string;
+  page_id?: string;
+}
+
 export type SayResult = { ok: true; id: string; created: boolean } | { ok: false; err: CallErr };
 
 /** 言う。current が null なら会話を作ってから言う。待つ間の二度押しは無視する（言う口は 1 回） */
@@ -141,10 +148,12 @@ export function useSay() {
       current,
       text,
       provider,
+      seeing,
     }: {
       current: string | null;
       text: string;
       provider?: "claude" | "chatgpt";
+      seeing?: Seeing;
     }): Promise<SayResult> => {
       let id = current;
       if (id === null) {
@@ -157,6 +166,7 @@ export function useSay() {
       const body = {
         text,
         ...(provider === "chatgpt" ? { provider } : {}),
+        ...(seeing ? { seeing } : {}),
       } as unknown as Ops["sendConversationMessage"]["body"];
       const r = await reached(call("sendConversationMessage", { screenId: SCREEN, params: { id }, body }));
       return r.ok ? { ok: true, id, created: current === null } : { ok: false, err: r };

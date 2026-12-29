@@ -3,7 +3,8 @@
 //   どの画面でも同じ所に在る（本人の直し 2026-12-29 15:42）。帯の部品が AiDockSlot を置き、帯の無かった画面は SubBar を足す。開いている間は、同じ所にパネルの頭と × が来る
 //   1024 以上：本文の右に並ぶ（本文は縮む）。開け閉めを覚え、画面を移っても開いたまま
 //   768〜1023：本文の上に右から重なる。767 以下：上の帯と下のタブの間を全部使う。どちらも最初は閉じ、画面を移ると閉じる
-//   会話そのものは受け取った中身（body）が持つ。閉じている間も描いたままにし、書きかけと読んでいた所を残す
+//   会話そのものは受け取った中身（body）が持つ。初めて開くまでは描かず（口を読まない）、開いた後は閉じている間も描いたままにし、書きかけと読んでいた所を残す
+//   画面が足す物（チケットの「やり取り」・作る画面の会話）は ai-dock-fill.tsx が置き場（host）へ描く
 import { Bot, Maximize2, SquarePen, X } from "lucide-react";
 import Link from "next/link";
 import {
@@ -13,8 +14,10 @@ import {
   useEffect,
   useRef,
   useState,
+  type Dispatch,
   type ReactNode,
   type RefObject,
+  type SetStateAction,
 } from "react";
 import "./ai-dock.css";
 
@@ -40,36 +43,61 @@ export interface ShellAi {
   defaultOpen?: boolean;
 }
 
+/** 画面が開いている間だけパネルに足す物（ai-dock-fill.tsx）。中身は置き場（host）へ画面の側から描く */
+export type DockFill =
+  /** もう 1 つのタブ（チケットの詳細の「やり取り」） */
+  | { kind: "tab"; label: string; count?: number }
+  /** 会話の欄の代わり（作る画面の「作る会話」） */
+  | { kind: "own" };
+
 const DOCK_ID = "k-ai-dock";
 const OPEN_KEY = "k-shell-ai";
+/** タブのある画面で最後に選んだタブ */
+const TAB_KEY = "k-shell-ai-tab";
 /** 横に並べる幅 */
 const BESIDE = "(min-width: 1024px)";
 /** 何も覚えていない時に開いておく幅：左のバー 216・パネル 380 を引いて本文が 720 を保てる */
 const ROOMY = "(min-width: 1320px)";
 const PHONE = "(max-width: 767px)";
 
-const read = (): boolean | null => {
+const kept = (key: string): string | null => {
   try {
-    const v = window.localStorage.getItem(OPEN_KEY);
-    return v === null ? null : v === "1";
+    return window.localStorage.getItem(key);
   } catch {
     return null; // 保存が使えないブラウザでは覚えないだけ
   }
 };
-const write = (v: boolean): void => {
+const read = (): boolean | null => {
+  const v = kept(OPEN_KEY);
+  return v === null ? null : v === "1";
+};
+const keep = (key: string, v: string): void => {
   try {
-    window.localStorage.setItem(OPEN_KEY, v ? "1" : "0");
+    window.localStorage.setItem(key, v);
   } catch {
     // 保存が使えないブラウザでも開け閉めはできる
   }
 };
+const write = (v: boolean): void => keep(OPEN_KEY, v ? "1" : "0");
+
+type Tab = "ai" | "more";
 
 export interface AiDockState {
   open: boolean;
   /** スマホで全面に出ている（下の本文は触れない） */
   covers: boolean;
-  tab: "ai" | "more";
-  onTab: (tab: "ai" | "more") => void;
+  tab: Tab;
+  onTab: (tab: Tab) => void;
+  /** 画面の中のボタンから開く（開け閉めの覚えは変えない） */
+  show: (tab: Tab) => void;
+  /** 画面の都合で閉じる（覚えも焦点も変えない） */
+  hide: () => void;
+  /** 1 度でも開いたか（開くまでは中身を描かない＝口を読まない） */
+  seen: boolean;
+  fill: DockFill | null;
+  setFill: Dispatch<SetStateAction<DockFill | null>>;
+  host: HTMLElement | null;
+  setHost: (el: HTMLElement | null) => void;
   toggle: () => void;
   close: () => void;
   /** 重なっている幅だけ閉じる（下のタブを押した時） */
@@ -82,7 +110,11 @@ export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
   const [open, setOpen] = useState(ai?.defaultOpen ?? false);
   const [beside, setBeside] = useState(true);
   const [phone, setPhone] = useState(false);
-  const [tab, setTab] = useState<"ai" | "more">("ai");
+  const [tab, setTab] = useState<Tab>("ai");
+  const [fill, setFill] = useState<DockFill | null>(null);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  /** 画面の側が、この画面で開いてと言ったタブ（覚えより先） */
+  const asked = useRef<Tab | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const first = useRef(ai?.defaultOpen);
@@ -91,7 +123,9 @@ export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
     const fit = () => {
       setBeside(side.matches);
       setPhone(small.matches);
-      setOpen(first.current ?? (side.matches && (read() ?? window.matchMedia(ROOMY).matches)));
+      setOpen(
+        first.current ?? (asked.current !== null || (side.matches && (read() ?? window.matchMedia(ROOMY).matches))),
+      );
       first.current = undefined;
     };
     const resize = () => setPhone(small.matches);
@@ -110,7 +144,25 @@ export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
     setTab("ai");
     if (!beside) setOpen(false);
   }
+  useEffect(() => {
+    return () => {
+      asked.current = null;
+    };
+  }, [path]);
+  const tabbed = fill?.kind === "tab";
+  useEffect(() => {
+    if (tabbed && asked.current === null && kept(TAB_KEY) === "more") setTab("more");
+  }, [tabbed, path]);
   const here = ai?.here === true;
+  const show = useCallback((next: Tab) => {
+    asked.current = next;
+    setTab(next);
+    setOpen(true);
+  }, []);
+  const hide = useCallback(() => setOpen(false), []);
+  const shown = open && !here && ai !== undefined;
+  const [seen, setSeen] = useState(shown);
+  if (shown && !seen) setSeen(true);
   const close = useCallback(() => {
     setOpen(false);
     if (beside) write(false);
@@ -146,10 +198,20 @@ export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
     return () => window.removeEventListener("keydown", onKey);
   }, [floats, close]);
   return {
-    open: open && !here && ai !== undefined,
+    open: shown,
     covers: floats && phone && ai !== undefined,
     tab,
-    onTab: setTab,
+    onTab: (next) => {
+      setTab(next);
+      keep(TAB_KEY, next);
+    },
+    show,
+    hide,
+    seen,
+    fill,
+    setFill,
+    host,
+    setHost,
     toggle,
     close,
     leave: () => {
@@ -190,8 +252,11 @@ export function AiDockSlot() {
 
 export function AiDock({ ai, dock }: { ai: ShellAi; dock: AiDockState }) {
   if (ai.here) return null;
-  const { tab } = ai;
+  const { fill } = dock;
+  const own = fill?.kind === "own";
+  const tab = ai.tab ?? (fill?.kind === "tab" ? fill : undefined);
   const more = tab !== undefined && dock.tab === "more";
+  const talk = !more && !own;
   return (
     <aside ref={dock.panel} id={DOCK_ID} aria-label={ai.name} className="k-dock" tabIndex={-1} hidden={!dock.open}>
       <header className="k-dock-head">
@@ -212,12 +277,12 @@ export function AiDock({ ai, dock }: { ai: ShellAi; dock: AiDockState }) {
         ) : (
           <h2>{ai.name}</h2>
         )}
-        {ai.onNew && !more ? (
+        {ai.onNew && talk ? (
           <button type="button" className="k-icon-btn" aria-label="新しい会話" title="新しい会話" onClick={ai.onNew}>
             <SquarePen size={16} aria-hidden="true" />
           </button>
         ) : null}
-        {ai.href && !more ? (
+        {ai.href && talk ? (
           <Link className="k-icon-btn" aria-label="広い画面で開く" title="広い画面で開く" href={ai.href}>
             <Maximize2 size={16} aria-hidden="true" />
           </Link>
@@ -226,13 +291,17 @@ export function AiDock({ ai, dock }: { ai: ShellAi; dock: AiDockState }) {
           <X size={18} aria-hidden="true" />
         </button>
       </header>
-      <div className="k-dock-body" hidden={more}>
-        {ai.body}
-      </div>
-      {tab ? (
-        <div className="k-dock-body" hidden={!more}>
-          {tab.body}
+      {dock.seen ? (
+        <div key="ai" className="k-dock-body" hidden={!talk}>
+          {ai.body}
         </div>
+      ) : null}
+      {ai.tab ? (
+        <div key="tab" className="k-dock-body" hidden={!more}>
+          {ai.tab.body}
+        </div>
+      ) : fill ? (
+        <div key={fill.kind} ref={dock.setHost} className="k-dock-body" hidden={!own && !more} />
       ) : null}
     </aside>
   );

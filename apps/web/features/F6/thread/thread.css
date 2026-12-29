@@ -485,16 +485,12 @@
 
 /* ---- 狭い幅の飛び先（パネルが本文の下に回る幅だけ） ---- */
 .k-talk-jump {
-  display: none;
+  display: inline-flex;
+  align-self: flex-start;
   color: var(--k-primary);
   font-size: var(--k-text-body-sm);
 }
 @media (max-width: 1023px) {
-  .k-talk-jump {
-    display: inline-flex;
-    gap: var(--k-s-xs);
-    padding: 0 var(--k-s-md) var(--k-s-sm);
-  }
   .k-talk-thread {
     overflow: visible;
   }

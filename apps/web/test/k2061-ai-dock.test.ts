@@ -39,10 +39,10 @@ describe("どこでも開ける AI の右のパネル", () => {
     expect(dockTag(html)).toBe("");
     expect(html).not.toContain("会話の欄");
   });
-  it("K2061-UN-002 閉じている時も会話の欄は残り、引き金が閉じた印を持つ", () => {
+  it("K2061-UN-002 初めて開くまで会話の欄を描かず（口を読まない）、引き金が閉じた印を持つ", () => {
     const html = draw({ name: "見本のAI", body, defaultOpen: false });
     expect(dockTag(html)).toContain("hidden");
-    expect(html).toContain("会話の欄");
+    expect(html).not.toContain("会話の欄");
     expect(html).toMatch(/aria-label="見本のAIを開く"[^>]*aria-expanded="false"/);
   });
   it("K2061-UN-003 開いた時は引き金は隠れてパネルの × に替わり、画面が足したタブが出る", () => {

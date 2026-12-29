@@ -659,15 +659,17 @@ export function Shell(p: ShellProps) {
           </div>
         </header>
         <div className="k-work">
-          <main ref={mainRef} id="k-main" className="k-main" tabIndex={-1} inert={dock.covers}>
-            <AiDockContext.Provider value={p.ai ? { ai: p.ai, dock } : null}>{p.children}</AiDockContext.Provider>
-          </main>
-          {p.panel ? (
-            <aside id="k-panel" aria-label="自分の AI" className="k-panel" hidden={!panelOpen}>
-              {p.panel}
-            </aside>
-          ) : null}
-          {p.ai ? <AiDock ai={p.ai} dock={dock} /> : null}
+          <AiDockContext.Provider value={p.ai ? { ai: p.ai, dock } : null}>
+            <main ref={mainRef} id="k-main" className="k-main" tabIndex={-1} inert={dock.covers}>
+              {p.children}
+            </main>
+            {p.panel ? (
+              <aside id="k-panel" aria-label="自分の AI" className="k-panel" hidden={!panelOpen}>
+                {p.panel}
+              </aside>
+            ) : null}
+            {p.ai ? <AiDock ai={p.ai} dock={dock} /> : null}
+          </AiDockContext.Provider>
         </div>
       </div>
       {/* スマホで AI を全面に開いたまま下のタブを押したら、同じ画面の行き先でも閉じて画面を見せる */}

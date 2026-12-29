@@ -259,6 +259,8 @@ export interface ChatActs {
   notices?: TalkPort["notices"];
   /** 「‹」（欄へ戻る・スマホ） */
   onBack?: () => void;
+  /** 外枠の右のパネルの中（頭と戻るボタンはパネルが持つ） */
+  docked?: boolean;
   /** 作る権限が無い（D-153.35）：書く欄は書けない・例は出さない */
   locked?: boolean;
 }
@@ -293,6 +295,7 @@ export function CreateChat({
   onStarter,
   notices,
   onBack,
+  docked = false,
   locked = false,
 }: ChatSideProps & ChatActs & { name: string }) {
   const mode: ComposerMode = noPc || locked ? "no-pc" : (composer.mode ?? "idle");
@@ -310,21 +313,24 @@ export function CreateChat({
   });
   return (
     <section className="k-room-cc" aria-label="AI との会話">
-      <div className="k-room-chat-bar k-room-cc-bar">
-        <button type="button" className="k-room-back" aria-label="欄へ戻る" onClick={onBack}>
-          <ChevronLeft size={20} aria-hidden="true" />
-        </button>
-        <div className="k-room-chat-title">
-          <h2>{`${name}と話して作る`}</h2>
-          <span>案は左の欄に入ります。欄は自分で直せます</span>
+      {docked ? null : (
+        <div className="k-room-chat-bar k-room-cc-bar">
+          <button type="button" className="k-room-back" aria-label="欄へ戻る" onClick={onBack}>
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+          <div className="k-room-chat-title">
+            <h2>{`${name}と話して作る`}</h2>
+            <span>案は左の欄に入ります。欄は自分で直せます</span>
+          </div>
         </div>
-      </div>
+      )}
       <AiTalk
         port={port}
         label={composer.label ?? "高本のAI に話す"}
         placeholder="何を作りたいか話す"
         head="話した内容と、あなたが書いた欄の中身を、AI が毎回読んでから答えます"
         start={startOf(noPc, starters)}
+        {...(docked ? { seeing: "作りかけのチケット", seeingFixed: true } : {})}
         notice={notice}
       />
     </section>

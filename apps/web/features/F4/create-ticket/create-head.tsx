@@ -1,9 +1,10 @@
 "use client";
 import type { ReactNode } from "react";
+import { AiDockSlot } from "@/components/k/ai-dock";
 import { DuplicateHow } from "@/features/F4/duplicate/duplicate-how";
 import { AiHowButton, SelfHowButton } from "@/features/F5/room/create-talk-aside";
 // チケットを作る画面の帯（K-224・キャンバス Create の header）。見出し・作り方の切り替え。
-//   作り方は「自分で書く」と「AI と話して作る」（道 how=ai・欄の右に会話・K-767・D-153.17）と「過去のチケットから複製」（元を選ぶ小窓 → 複製の小窓・K-446 の DuplicateHow）
+//   作り方は「自分で書く」と「AI と話して作る」（道 how=ai・右のパネルに会話・K-767・D-153.17）と「過去のチケットから複製」（元を選ぶ小窓 → 複製の小窓・K-446 の DuplicateHow）
 //   下書きは「下書きのまま閉じる」を押したときだけ残す（K-1470・D-128.180）。保存の状態は出さない
 //   書きかけで「過去のチケットから複製」を押したら、元を選ぶ小窓の前に作る面が確かめる（beforeDuplicate・K-1471）
 //   知らせの鈴は外枠の上の帯にある（どの幅でも・D-147）。この帯には置かない
@@ -41,6 +42,7 @@ export function CreateHead({ drafts, action, beforeDuplicate, loading = false }:
       />
       {drafts}
       {action ? <div className="k-f4d-head-acts">{action}</div> : null}
+      <AiDockSlot />
     </header>
   );
 }

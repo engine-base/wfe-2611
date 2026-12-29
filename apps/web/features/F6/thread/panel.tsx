@@ -1,14 +1,14 @@
 "use client";
 // 右のパネルのタブと題名の下の差し込み口の先（K-392）・窓のやり取りの区画（K-1454）。
 //   口を呼ぶのは use-timeline.ts（器）だけ。ここは器の値を部品 views.tsx に渡して描く入れ物。
-//   頁（layout が page）はパネルのタブ「やり取り」（開いたときの今いるタブ）「〈名〉のAI」。窓（layout が side）はパネルが無く、
+//   頁（layout が page）は外枠の右のパネルの 2 つ目のタブ「やり取り」（K-2062）。窓（layout が side）はパネルが無く、
 //   本文の下の区画 TalkSection にやり取りを出す（先読みは詳細と同時・F6.usePrefetchTalk）。
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Loading } from "@/components/k";
+import { AiDockTab } from "@/components/k/ai-dock-fill";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
 import { makeChangeCtx } from "@/features/F4/thread-lines/change-ctx";
 import { RunLogDialog } from "@/features/F5/delegate/run-log";
-import { TicketAiTabSlot } from "@/features/F5/more/slots";
 import { GuestThreadMarks } from "@/features/F11/share/thread-marks";
 import { usePanelTab } from "../scope";
 import { TalkComposer } from "./composer";
@@ -18,36 +18,17 @@ import { readOrder, writeOrder } from "./order";
 import { quoteOf, toItems, type QuoteRef } from "./to-items";
 import { useMeId } from "./use-post";
 import { useRunList, useTimeline } from "./use-timeline";
-import { Post, TalkJump, TalkTabs, ThreadEmpty, ThreadFailed, ThreadFilters, ThreadList, type Order } from "./views";
+import { Post, TalkJump, ThreadEmpty, ThreadFailed, ThreadFilters, ThreadList, type Order } from "./views";
 
-/** 右のパネルのタブと中身（やり取り・AI の 2 つ。属性は題名の下へ移した・K-1454。children＝頁でない形の中身） */
-export function PanelTabsSlot({ ticket, children }: { ticket: SlotTicket; children: ReactNode }): ReactNode {
-  if (ticket.layout !== "page") return <>{children}</>;
-  return <PagePanel ticket={ticket} />;
-}
-
-function PagePanel({ ticket }: { ticket: SlotTicket }): ReactNode {
-  const scope = usePanelTab();
-  const tab = scope?.tab ?? "talk";
+/** 頁：右のパネルの「やり取り」のタブ（K-2062）。新着の数はパネルを閉じていても数え、中身は初めて見せた時に描く。DOM は足さない */
+export function TalkTabSlot({ ticket }: { ticket: SlotTicket }): ReactNode {
   const tl = useTimeline(ticket.id, true);
-  const count = tl.meta?.new_count;
-  // 引用はタブの外に持つ（「〈名〉のAI」へ替えて戻っても付けた引用が残る・前と同じ）
+  // 引用はタブの外に持つ（AI のタブへ替えて戻っても付けた引用が残る）
   const [quote, setQuote] = useState<QuoteRef | null>(null);
   return (
-    <>
-      <TalkTabs
-        active={tab}
-        me={ticket.me}
-        withAttr={false}
-        {...(count ? { count } : {})}
-        onTab={(t) => scope?.setTab(t)}
-      />
-      {tab === "ai" ? (
-        <TicketAiTabSlot ticketId={ticket.id} me={ticket.me} />
-      ) : (
-        <TalkThread ticket={ticket} tl={tl} quote={quote} onQuote={setQuote} active />
-      )}
-    </>
+    <AiDockTab label="やり取り" count={tl.meta?.new_count ?? 0}>
+      {(shown) => <TalkThread ticket={ticket} tl={tl} quote={quote} onQuote={setQuote} active={shown} />}
+    </AiDockTab>
   );
 }
 
@@ -170,21 +151,12 @@ function TalkThread({
   );
 }
 
-/** 題名の行のすぐ下（スマホの「やり取り N ↓」の飛び先） */
+/** 題名の行のすぐ下の「やり取り N」：押すと右のパネルの「やり取り」が開く */
 export function TitleSlot({ ticket }: { ticket: SlotTicket }): ReactNode {
   const scope = usePanelTab();
   const page = ticket.layout === "page";
   const tl = useTimeline(ticket.id, page);
   const posts = tl.meta?.post_count ?? 0;
-  if (!page || posts < 1) return null;
-  return (
-    <TalkJump
-      count={posts}
-      onJump={() => {
-        scope?.setTab("talk");
-        // タブが替わって一覧が描かれてから、パネルのやり取りまで動く
-        requestAnimationFrame(() => document.getElementById("ticket-talk")?.scrollIntoView({ block: "start" }));
-      }}
-    />
-  );
+  if (!page || !scope || posts < 1) return null;
+  return <TalkJump count={posts} onJump={() => scope.setTab("talk")} />;
 }

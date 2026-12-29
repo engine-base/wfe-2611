@@ -25,7 +25,7 @@ import {
   type ConvFind,
   type ConvStar,
 } from "./conv-tools";
-import { roomPort } from "./talk-port";
+import { roomPort, type SeeingMark } from "./talk-port";
 import "./room.css";
 import "./room-fixed.css";
 import "./talk-place.css";
@@ -66,14 +66,14 @@ export interface RoomComposer {
   label?: string;
   placeholder?: string;
   /** 書けないとき（no-pc）の案内（PC がまだ／PC が閉じている） */
-  offPlaceholder?: string;
+  offPlaceholder?: string | undefined;
   onText?: (text: string) => void;
-  onSend?: () => void;
+  onSend?: (extra?: SeeingMark) => void;
   /** 話しかける例か、返事の「もう一度」を押した（その字で言う） */
-  onStarter?: (text: string) => void;
-  onStop?: () => void;
+  onStarter?: ((text: string, extra?: SeeingMark) => void) | undefined;
+  onStop?: (() => void) | undefined;
   /** 止めている間（［止める］は押せない） */
-  stopping?: boolean;
+  stopping?: boolean | undefined;
 }
 
 export interface ConvItem {

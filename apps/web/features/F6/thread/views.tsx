@@ -697,7 +697,7 @@ export function TalkJump({ count, onJump }: { count: number; onJump?: () => void
           : undefined
       }
     >
-      やり取り {count} ↓
+      やり取り {count}
     </a>
   );
 }

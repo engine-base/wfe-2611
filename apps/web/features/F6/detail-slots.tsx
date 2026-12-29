@@ -5,6 +5,6 @@
 export { DetailScope } from "./scope";
 export { StageSlot, HoldBandSlot, ActualTimeSlot, EstimateSlot } from "./progress/slot";
 export { SectionSlot } from "./decisions/slot";
-export { PanelTabsSlot, TalkSection, TitleSlot } from "./thread/panel";
+export { TalkSection, TalkTabSlot, TitleSlot } from "./thread/panel";
 export { usePrefetchThread as usePrefetchTalk } from "./thread/prefetch";
 export { usePrefetchDetail } from "./prefetch";

@@ -46,14 +46,17 @@ const PHASE: Record<ComposerMode, TalkPhase> = {
   "no-pc": "idle",
 };
 
+/** 「見ている物」を添えて送るか（× で外していないか） */
+export type SeeingMark = Pick<Parameters<TalkPort["onSend"]>[1], "seeing">;
+
 export interface RoomTalkInput {
   entries: readonly Entry[];
   mode: ComposerMode;
   text: string;
   onText: (text: string) => void;
-  onSend: () => void;
+  onSend: (extra?: SeeingMark) => void;
   /** 例か、返事の「もう一度」を押した（欄の字でなく、渡した字で言う）。渡さなければ例は欄に入れ、「もう一度」は出さない */
-  onStarter?: ((text: string) => void) | undefined;
+  onStarter?: ((text: string, extra?: SeeingMark) => void) | undefined;
   onStop?: (() => void) | undefined;
   stopping?: boolean | undefined;
   /** 書けない時の案内（mode が no-pc の時だけ使う） */
@@ -70,9 +73,9 @@ function againOf(r: RoomTalkInput, items: readonly TalkItem[]): TalkPort["onAgai
   const say = r.onStarter;
   const last = items.findLast((i) => i.kind === "ai");
   if (!say || r.mode === "no-pc" || !last || askedBefore(items, last.id) === null) return undefined;
-  return (id) => {
+  return (id, extra) => {
     const words = askedBefore(items, id);
-    if (words !== null) say(words);
+    if (words !== null) say(words, extra);
   };
 }
 
@@ -88,9 +91,9 @@ export function roomPort(r: RoomTalkInput): TalkPort {
     readOnly: r.readOnly,
     // 字は画面が持つ（断られても消えない・枠切れで移る前に残せる）
     draft: { text: r.text, onText: r.onText },
-    onSend: (text) => {
-      if (text === r.text.trim()) return r.onSend();
-      return (r.onStarter ?? r.onText)(text);
+    onSend: (text, extra) => {
+      if (text === r.text.trim()) return r.onSend(extra);
+      return r.onStarter ? r.onStarter(text, extra) : r.onText(text);
     },
     onStop: r.onStop,
     onAgain: againOf(r, items),
