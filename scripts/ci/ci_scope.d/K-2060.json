@@ -93,12 +93,12 @@
   {
    "paths": [
     "apps/web/features/F5/room/ticket-talk.tsx",
-    "apps/web/features/F5/room/ticket-talk-panel.tsx",
+    "apps/web/features/F5/room/dock-talk.tsx",
     "apps/web/features/F5/room/create-talk.tsx",
     "apps/web/features/F5/room/create-talk-aside.tsx",
     "apps/web/features/F5/room/draft-words.ts",
     "apps/web/features/F5/room/use-draft-talk.ts",
-    "apps/web/features/F5/room/use-ticket-talk.ts"
+    "apps/web/features/F5/room/use-room-talk.tsx"
    ],
    "tests": [
     "apps/web/tests/k/k2060-one-talk-ticket.spec.ts",

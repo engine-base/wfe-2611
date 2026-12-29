@@ -3,7 +3,7 @@
     {
       "paths": [
         "apps/web/features/F4/create-ticket/ticket-detail.tsx",
-        "apps/web/features/F4/create-ticket/detail-panel.tsx",
+        "apps/web/features/F4/create-ticket/ticket-dock.tsx",
         "apps/web/features/F4/create-ticket/detail-head.tsx",
         "apps/web/features/F4/create-ticket/detail-body.tsx",
         "apps/web/features/F4/create-ticket/detail-entry-slots.tsx",
@@ -21,6 +21,6 @@
     }
   ],
   "reads_ok": {
-    "apps/web/tests/k/k571-detail-body.spec.ts": "詳細の画面のファイル（ticket-detail.tsx・detail-panel.tsx・detail-head.tsx・detail-entry-slots.tsx）を readFileSync で読む（K571-UI-007・014）"
+    "apps/web/tests/k/k571-detail-body.spec.ts": "詳細の画面のファイル（ticket-detail.tsx・detail-props.tsx・detail-head.tsx・detail-entry-slots.tsx）を readFileSync で読む（K571-UI-007・014）"
   }
 }
