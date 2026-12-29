@@ -11280,6 +11280,27 @@
   },
   {
    "paths": [
+    "apps/web/components/k/talk/index.ts",
+    "apps/web/components/k/talk/model.ts",
+    "apps/web/components/k/talk/rules.ts",
+    "apps/web/components/k/talk/hooks.ts",
+    "apps/web/components/k/talk/ai-talk.tsx",
+    "apps/web/components/k/talk/thread.tsx",
+    "apps/web/components/k/talk/composer.tsx",
+    "apps/web/components/k/talk/pick.tsx",
+    "apps/web/components/k/talk/talk.css",
+    "apps/web/components/ai/talk-port.tsx",
+    "apps/web/components/ai/asks.tsx",
+    "apps/web/features/F5/room/talk-port.tsx",
+    "apps/web/features/F5/room/talk-place.css",
+    "apps/web/components/ai/reply-text.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2052-talk.test.ts"
+   ]
+  },
+  {
+   "paths": [
     "apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-groups.ts",
     "apps/web/app/(dev)/dev/mock/v2/frame.tsx",
     "apps/web/app/(dev)/dev/mock/v2/goals-side.tsx",
@@ -11549,6 +11570,102 @@
    "tests": [
     "apps/web/test/k2059-managed-limit.test.ts",
     "apps/web/tests/k/k2059-managed-limit.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/components/k/talk/ai-talk.tsx",
+    "apps/web/components/k/talk/composer.tsx",
+    "apps/web/components/k/talk/hooks.ts",
+    "apps/web/components/k/talk/index.ts",
+    "apps/web/components/k/talk/model.ts",
+    "apps/web/components/k/talk/pick.tsx",
+    "apps/web/components/k/talk/rules.ts",
+    "apps/web/components/k/talk/talk.css",
+    "apps/web/components/k/talk/thread.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2060-one-talk.test.ts",
+    "apps/web/test/k2052-talk.test.ts",
+    "apps/web/tests/k/k2060-one-talk-room.spec.ts",
+    "apps/web/tests/k/k762-talk.spec.ts",
+    "apps/web/tests/k/k2015-thread.spec.ts",
+    "apps/web/tests/k/k2031-thread.spec.ts",
+    "apps/web/tests/k/k2042-quota-stop.spec.ts",
+    "apps/web/tests/k/k2060-one-talk-ticket.spec.ts",
+    "apps/web/tests/k/k764-ticket-talk.spec.ts",
+    "apps/web/tests/k/k767-create-talk.spec.ts",
+    "apps/web/tests/k/k2060-one-talk.spec.ts",
+    "apps/web/tests/screens/onboard-interview.spec.ts",
+    "apps/web/tests/screens/onboard-draft.spec.ts",
+    "apps/web/tests/screens/agent-chat.spec.ts",
+    "apps/web/tests/screens/chat-frame.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/components/ai/agent-chat.tsx",
+    "apps/web/components/ai/agent-talk.css",
+    "apps/web/components/ai/asks.tsx",
+    "apps/web/components/ai/artifact.tsx",
+    "apps/web/components/ai/frame.tsx",
+    "apps/web/components/ai/markdown.tsx",
+    "apps/web/components/ai/memory-toggle.tsx",
+    "apps/web/components/ai/models.ts",
+    "apps/web/components/ai/panel.tsx",
+    "apps/web/components/ai/reply-text.tsx",
+    "apps/web/components/ai/save-file.ts",
+    "apps/web/components/ai/talk-artifacts.tsx",
+    "apps/web/components/ai/talk-port.tsx",
+    "apps/web/components/ai/talk-quote.tsx",
+    "apps/web/components/ai/use-agent-draft.ts",
+    "apps/web/components/ai/work.tsx",
+    "apps/web/tests/_lib/agent-talk.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2060-one-talk.test.ts",
+    "apps/web/test/k2052-talk.test.ts",
+    "apps/web/tests/k/k2060-one-talk.spec.ts",
+    "apps/web/tests/screens/onboard-interview.spec.ts",
+    "apps/web/tests/screens/onboard-draft.spec.ts",
+    "apps/web/tests/screens/agent-chat.spec.ts",
+    "apps/web/tests/screens/chat-frame.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F5/room/talk.tsx",
+    "apps/web/features/F5/room/talk-port.tsx",
+    "apps/web/features/F5/room/talk-place.css",
+    "apps/web/features/F5/room/room-talk.tsx",
+    "apps/web/features/F5/room/talk-words.ts",
+    "apps/web/features/F5/room/use-talk.ts",
+    "apps/web/features/F5/room/room.css",
+    "apps/web/features/F5/room/room-fixed.css"
+   ],
+   "tests": [
+    "apps/web/test/k2060-one-talk.test.ts",
+    "apps/web/test/k2052-talk.test.ts",
+    "apps/web/tests/k/k2060-one-talk-room.spec.ts",
+    "apps/web/tests/k/k762-talk.spec.ts",
+    "apps/web/tests/k/k2015-thread.spec.ts",
+    "apps/web/tests/k/k2031-thread.spec.ts",
+    "apps/web/tests/k/k2042-quota-stop.spec.ts",
+    "apps/web/tests/k/k2060-one-talk.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F5/room/ticket-talk.tsx",
+    "apps/web/features/F5/room/ticket-talk-panel.tsx",
+    "apps/web/features/F5/room/create-talk.tsx",
+    "apps/web/features/F5/room/create-talk-aside.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2060-one-talk-ticket.spec.ts",
+    "apps/web/tests/k/k764-ticket-talk.spec.ts",
+    "apps/web/tests/k/k767-create-talk.spec.ts",
+    "apps/web/tests/k/k2060-one-talk.spec.ts"
    ]
   }
  ],
