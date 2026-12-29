@@ -330,11 +330,18 @@ export async function chooseKind(page: Page, name: string): Promise<void> {
   await kPick(page, kind, name, "text");
   await expect(kind, "選んだ種別が欄に出る").toContainText(name);
 }
-/** 右のパネルの「やり取り」を開く（もう開いていれば何もしない） */
+/** 外枠の右のパネル（aside#k-ai-dock・K-2062）を開き、「やり取り」のタブにする（閉じて始まる幅と人では引き金を押す） */
 export async function showThread(page: Page): Promise<void> {
-  const tab = page.getByRole("tab", { name: "やり取り", exact: true });
-  if ((await tab.count()) > 0 && (await tab.first().getAttribute("aria-selected")) !== "true")
-    await tab.first().click();
+  const dock = page.locator("#k-ai-dock");
+  await expect(async () => {
+    if (!(await dock.isVisible())) await page.locator(".k-dock-open").click({ timeout: 2_000 });
+    await expect(dock).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: ANSWER_MS });
+  const tab = dock
+    .getByRole("navigation", { name: "右のパネルの切り替え", exact: true })
+    .getByRole("button", { name: /^やり取り/ });
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-current", "true");
 }
 /** 完了の止め：小窓「まだ完了にできません」（K-703） */
 export const blockedDialog = (page: Page): Locator =>

@@ -17,6 +17,7 @@ import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp, type Newcomer } from "../_lib/newcomer";
 import { pairedPc, pressDelegate, teammate, ticketOf } from "../_lib/prep";
 import type { TestPc } from "../_lib/test-pc";
+import { dock as panel, dockTabs, showDock } from "../_lib/dock";
 
 const box = new Mailbox();
 test.beforeAll(() => box.open());
@@ -47,9 +48,8 @@ const meta = (page: Page) => page.locator('section.k-props .k-prop-row[data-prop
 const stageBtn = (page: Page) => meta(page).getByRole("combobox", { name: "状態", exact: true });
 /** 段の字：選ぶ欄の引き金か、鍵の札・字の札 */
 const stagePart = (page: Page) => meta(page).locator('.k-kselect-trigger, [data-part="stage"]');
-const panel = (page: Page) => page.getByRole("complementary", { name: "チケットのパネル" });
-const tab = (page: Page, name: RegExp) =>
-  panel(page).getByRole("navigation", { name: "パネルのタブ" }).getByRole("button", { name });
+// K-2062：右のパネルは外枠の物（aside#k-ai-dock）。閉じて始まるので、見る前に showDock で開く
+const tab = (page: Page, name: RegExp) => dockTabs(page).getByRole("button", { name });
 /** 書く欄の「状態 ▾」のメニューの項目（書く欄の部品は前のまま） */
 const stageItem = (page: Page, key: string) =>
   page.getByRole("menuitem").filter({ has: page.locator(`[data-stage="${key}"]`) });
@@ -63,8 +63,7 @@ const openTicket = async (page: Page, id: string, title: string) => {
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 };
 const openTalk = async (page: Page) => {
-  await tab(page, /^やり取り/).click();
-  await expect(tab(page, /^やり取り/)).toHaveAttribute("aria-current", "page");
+  await showDock(page, "talk");
 };
 /** DB の今の時刻（受け箱の数の起点。台の時計と DB の時計のずれに左右されない） */
 const dbNow = async (): Promise<Date> => (await admin<{ n: Date }>("select now() as n"))[0]!.n;
@@ -198,14 +197,14 @@ test.describe.serial("通し：自分でやるチケットを進めて、話し�
     );
     expect(decs).toEqual([{ text: "宛名は経理部 山田様", source_message_id: post!.id, decided_by: me.memberId }]);
     await expect(panel(page)).toContainText(MSG.decisionLine);
-    // 元の書き込みへ戻る（区画のリンク → やり取りのタブのその書き込み）。K-1454：パネルのタブは「やり取り」「<名>のAI」だけ（項目は題名の下）
+    // 元の書き込みへ戻る（区画のリンク → やり取りのタブのその書き込み）。K-1454：パネルのタブは「<名>のAI」「やり取り」だけ（項目は題名の下）
     await tab(page, /のAI$/).click();
     await logSec(page)
       .locator(".k-dec-item")
       .first()
       .getByRole("link", { name: /元：やり取り/ })
       .click();
-    await expect(tab(page, /^やり取り/)).toHaveAttribute("aria-current", "page");
+    await expect(tab(page, /^やり取り/)).toHaveAttribute("aria-current", "true");
     await expect(panel(page).locator(`[id="msg-${post!.id}"]`)).toBeInViewport();
   });
 
@@ -234,7 +233,7 @@ test.describe.serial("通し：自分でやるチケットを進めて、話し�
       const page2 = await ctx2.newPage();
       await loginAs(page2, mate.token);
       await openTicket(page2, t, title);
-      await tab(page2, /^やり取り/).click();
+      await openTalk(page2);
       await composer(page2).fill("先方の検収を待ちます");
       await panel(page2)
         .getByRole("button", { name: /^状態 / })
