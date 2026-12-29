@@ -137,7 +137,7 @@ test("K764-UI-005 作業中と止める：work が在れば作業中の 1 行と
   });
   await openTicket(page);
   await openAi(page);
-  await expect(aiRegion(page).locator(".k-aitalk-work > p")).toHaveText(
+  await expect(aiRegion(page).locator(".k-aitalk-work-text")).toHaveText(
     "考えています…（EG-097 の単価を確かめています）",
   );
   await stopBtn(page).click();
@@ -408,7 +408,7 @@ const PANEL_PAIRS: FidelityPair[] = [
   p("bubble-me", ".k-detail-panel .k-aitalk-bubble", BOX),
   p("bubble-ai", ".k-detail-panel .k-aitalk-reply", ["x", "y", "width", "background-color"]),
   p("took", ".k-detail-panel .k-room-took", ["texts"]),
-  p("work", ".k-detail-panel .k-aitalk-work > p", ["x", "y", ...TEXT]),
+  p("work", ".k-detail-panel .k-aitalk-work-text", ["x", "y", ...TEXT]),
   p("callout", ".k-detail-panel .k-aitalk-foot .k-callout", [...BOX, "texts"]),
   p("composer", ".k-detail-panel .k-aitalk-box", BOX),
   p("send", ".k-detail-panel .k-aitalk-send", CTRL),

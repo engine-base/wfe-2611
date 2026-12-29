@@ -157,12 +157,14 @@ export const roomStart = (name: string, noPc: boolean): TalkStart =>
         picks: ["今週の段取りを一緒に考えて", "お礼のメールを下書きして"],
       };
 
-/** 会話の上の 1 行：題（スマホでは ChatBar が出すので隠す）と、ここに出ない会話の案内 */
-export function RoomTalkHead({ title }: { title: string }) {
+/** 会話の上の 1 行：題（スマホでは ChatBar が出すので隠す）と、ここに出ない会話の案内。スレッドの頁ではチケットの相談も並ぶので、案内は出さない */
+export function RoomTalkHead({ title, threads = false }: { title: string; threads?: boolean }) {
   return (
     <>
-      <b className="k-room-talk-title">{title}</b>
-      {ROOM_ONLY}
+      <b className="k-room-talk-title" data-alone={threads || undefined}>
+        {title}
+      </b>
+      {threads ? null : ROOM_ONLY}
     </>
   );
 }
@@ -209,6 +211,7 @@ export function TalkBody({
   find,
   shown,
   convNote,
+  threads = false,
 }: {
   name: string;
   convs: readonly ConvItem[];
@@ -237,6 +240,8 @@ export function TalkBody({
   shown?: readonly ConvItem[];
   /** 一覧の様子（ConvList の note） */
   convNote?: ReactNode;
+  /** チケットから始まったスレッドも並べる頁か */
+  threads?: boolean;
 }) {
   const title =
     current === null ? "新しい会話" : ([...convs, ...(shown ?? [])].find((c) => c.id === current)?.title ?? "会話");
@@ -264,7 +269,7 @@ export function TalkBody({
         <AiTalk
           port={roomPort({ ...composer, entries, text, mode, onText, onSend, view, older })}
           label={label}
-          head={<RoomTalkHead title={title} />}
+          head={<RoomTalkHead title={title} threads={threads} />}
           start={roomStart(name, startNoPc ?? mode === "no-pc")}
           notice={notice}
           {...(placeholder ? { placeholder } : {})}

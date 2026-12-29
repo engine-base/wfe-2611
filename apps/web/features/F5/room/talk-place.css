@@ -49,6 +49,10 @@
   .k-room-chat-bar + .k-aitalk .k-room-talk-title {
     display: none;
   }
+  /* スレッドの頁は題だけの 1 行なので、題を隠す幅では行ごと出さない */
+  .k-room-chat-bar + .k-aitalk .k-aitalk-head:has(> .k-room-talk-title[data-alone]) {
+    display: none;
+  }
   /* 頁は流さず、上の帯と下のタブの間を欄が使い切る。会話の一覧だけの画面（data-mview=list）は今までどおり頁が流れる */
   .k-page:has(.k-room-talk[data-mview="chat"] > .k-room-chat > .k-aitalk),
   .k-detail[data-mtab="ai"]:has(.k-aitalk),

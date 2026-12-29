@@ -119,6 +119,7 @@ export function CloneThreadView(p: CloneThreadViewProps) {
           current={p.current}
           entries={p.lines.map(toEntry)}
           mview={p.mview}
+          threads
           onPick={p.acts?.onPick ?? ((id) => go(p.convs.find((c) => c.id === id)?.href))}
           onBack={p.acts?.onBack ?? (() => go(p.backHref))}
           {...(p.acts ? { onNew: p.acts.onNew } : {})}

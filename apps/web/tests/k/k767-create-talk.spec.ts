@@ -156,7 +156,7 @@ test("K767-UI-005 作業中・書きながら・止める：work が在れば作
   await openTalk(page);
   await chatBox(page).fill(CT_SAY);
   await chatSend(page).click();
-  await expect(chatSide(page).locator(".k-aitalk-work > p")).toHaveText("考えています…（EG-098 11 月分を見ています）");
+  await expect(chatSide(page).locator(".k-aitalk-work-text")).toHaveText("考えています…（EG-098 11 月分を見ています）");
   t.on.view = () => ({
     status: 200,
     body: {
@@ -402,7 +402,7 @@ const CC_PAIRS: FidelityPair[] = [
   p("bubble-ai", ".k-room-cc .k-aitalk-reply", ["x", "width", "background-color"]),
   p("passed", ".k-room-cc .k-aitalk-above", ["font-size", "color", "texts"]),
   p("took", ".k-room-cc .k-room-took", ["texts"]),
-  p("work", ".k-room-cc .k-aitalk-work > p", ["x", ...TEXT]),
+  p("work", ".k-room-cc .k-aitalk-work-text", ["x", ...TEXT]),
   p("callout", ".k-room-cc .k-callout", [...BOX, "texts"]),
   p("pc", ".k-room-cc .k-room-pc", [...BOX]),
   p("composer", ".k-room-cc .k-aitalk-box", BOX),

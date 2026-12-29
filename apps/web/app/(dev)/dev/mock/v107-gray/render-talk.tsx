@@ -61,7 +61,7 @@ function RoomFrame({ place, c, sim }: FrameProps) {
         <ConvList items={convsOf(place)} current="c1" />
         <section className="k-room-chat" aria-label="会話">
           <ChatBar title={title} name={AI_NAME} />
-          <NewTalk place={place} c={c} sim={sim} head={<RoomTalkHead title={title} />} />
+          <NewTalk place={place} c={c} sim={sim} head={<RoomTalkHead title={title} threads={place === "thread"} />} />
         </section>
       </div>
     </RoomPage>

@@ -70,7 +70,7 @@ async function sameComposer(side: Locator, box: Locator, says: () => number): Pr
 
 /** 考えている間の印は Kaname の積み石だけ（D-208.3） */
 async function onlyStones(side: Locator): Promise<void> {
-  await expect(side.locator(".k-aitalk-work > p")).toHaveText(THINKING);
+  await expect(side.locator(".k-aitalk-work-text")).toHaveText(THINKING);
   await expect(side.locator(".k-aitalk-work .k-brand-loading")).toHaveCount(1);
   await expect(side.locator(".k-aitalk-flow .k-spin")).toHaveCount(0);
 }

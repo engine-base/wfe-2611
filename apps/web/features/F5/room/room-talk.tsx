@@ -337,6 +337,7 @@ function RoomTalk({
       {...tools}
       entries={view ? (shape.entries?.(toEntries(messages, work, today)) ?? toEntries(messages, work, today)) : []}
       mview={mview}
+      threads={port.kinds !== undefined}
       view={place}
       older={olderPort}
       {...(aiPick ? { tools: { model: aiPick } } : {})}
