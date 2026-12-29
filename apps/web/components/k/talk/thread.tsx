@@ -11,7 +11,9 @@ import type { TalkItem, TalkPhase, TalkPort, TalkStep } from "./model";
 import { enterDoes, spent } from "./rules";
 
 type Of<K extends TalkItem["kind"]> = Extract<TalkItem, { kind: K }>;
-export type RowActs = Pick<TalkPort, "onRetry" | "onAgain" | "onEdit" | "onAnswer">;
+export type RowActs = Pick<TalkPort, "onRetry" | "onAgain" | "onAnswer"> & {
+  onEdit: ((id: string, text: string) => void) | undefined;
+};
 
 function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);

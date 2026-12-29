@@ -3,7 +3,7 @@
 //   場所ごとに違うのは props だけ：頭の字（head）・見ている物（seeing）・待ちの文（placeholder）・始める前の案内（start）・使える働き（tools）。
 //   値と動きは受け口（port・model.ts）から来る。読む・書く口はここから呼ばない
 import { ArrowDown } from "lucide-react";
-import { useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "../button";
 import { Callout } from "../notice";
 import { Loading } from "../states";
@@ -27,6 +27,8 @@ export interface AiTalkProps {
   /** 会話の上の 1 行 */
   head?: ReactNode;
   seeing?: string;
+  /** 見ている物をいつも添える所。札に × を出さない */
+  seeingFixed?: boolean;
   start: TalkStart;
   tools?: TalkTools;
   /** 画面がもう持っている知らせの箱（書く欄の上）。新しく作る知らせは port.notices に渡す */
@@ -59,7 +61,7 @@ function Stopped({ view }: { view: Extract<TalkView, { kind: "stop" }> }) {
   );
 }
 
-function StartBox({ start, port }: { start: TalkStart; port: TalkPort }) {
+function StartBox({ start, port, see }: { start: TalkStart; port: TalkPort; see: boolean }) {
   const can = port.off === undefined && port.readOnly === undefined && port.phase === "idle";
   return (
     <div className="k-aitalk-start-box">
@@ -69,7 +71,7 @@ function StartBox({ start, port }: { start: TalkStart; port: TalkPort }) {
         <ul aria-label="話しかける例">
           {start.picks.map((t) => (
             <li key={t}>
-              <Button size="sm" variant="outlined" onClick={() => void port.onSend(t, { files: [], seeing: true })}>
+              <Button size="sm" variant="outlined" onClick={() => void port.onSend(t, { files: [], seeing: see })}>
                 {t}
               </Button>
             </li>
@@ -92,15 +94,17 @@ function Notices({ notices }: { notices: readonly TalkNotice[] }) {
 }
 
 /** 行に渡す動き。画面が関数を毎回作り直しても行を描き直さないよう、在る無しだけを見て、呼ぶ時に今の物を使う */
-function useActs(port: TalkPort): RowActs {
+function useActs(port: TalkPort, see: boolean): RowActs {
   const now = useRef(port);
   now.current = port;
+  const seeing = useRef(see);
+  seeing.current = see;
   const [retry, again, edit, answer] = [port.onRetry, port.onAgain, port.onEdit, port.onAnswer].map(Boolean);
   return useMemo(
     (): RowActs => ({
       onRetry: retry ? (id) => now.current.onRetry?.(id) : undefined,
       onAgain: again ? (id) => now.current.onAgain?.(id) : undefined,
-      onEdit: edit ? (id, text) => now.current.onEdit?.(id, text) : undefined,
+      onEdit: edit ? (id, text) => now.current.onEdit?.(id, text, { seeing: seeing.current }) : undefined,
       onAnswer: answer ? (id, a) => now.current.onAnswer?.(id, a) : undefined,
     }),
     [retry, again, edit, answer],
@@ -113,6 +117,7 @@ export function AiTalk({
   placeholder = label,
   head,
   seeing,
+  seeingFixed = false,
   start,
   tools = NO_TOOLS,
   notice,
@@ -121,7 +126,11 @@ export function AiTalk({
   const narrow = useNarrow(root);
   const view = port.view ?? { kind: "ready" };
   const stick = useStick(port.items, view.kind === "ready" ? port.older : undefined);
-  const acts = useActs(port);
+  // × で外した印は 1 つ：書く欄・始める前の例・書き直しのどれで送っても同じ物を見る
+  const [kept, setKept] = useState(true);
+  useEffect(() => setKept(true), [seeing]);
+  const see = seeingFixed || kept;
+  const acts = useActs(port, see);
   const empty = port.items.length === 0;
   const { older } = port;
   return (
@@ -145,7 +154,7 @@ export function AiTalk({
               {older.failed ? "読めませんでした。もう一度読む" : "前のやりとりを読む"}
             </Button>
           ) : null}
-          {view.kind === "ready" && empty ? <StartBox start={start} port={port} /> : null}
+          {view.kind === "ready" && empty ? <StartBox start={start} port={port} see={see} /> : null}
           {view.kind === "ready" && !empty ? <TalkThread items={port.items} phase={port.phase} acts={acts} /> : null}
         </div>
       </div>
@@ -167,7 +176,9 @@ export function AiTalk({
             narrow={narrow}
             label={label}
             placeholder={placeholder}
-            seeing={seeing}
+            seeing={see ? seeing : undefined}
+            see={see}
+            onUnsee={seeingFixed ? undefined : () => setKept(false)}
           />
         )}
       </div>

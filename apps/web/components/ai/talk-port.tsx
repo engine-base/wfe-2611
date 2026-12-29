@@ -331,10 +331,12 @@ export function agentPort(chat: AgentChatModel, o: AgentPortOptions = {}): TalkP
     // 直して送り直す：その言葉の時点から新しい会話になる（元の会話は残る・D-104.17）
     onEdit: o.askOnly
       ? undefined
-      : (id, text) =>
-          void agent.say(text, { branch_from: id, ...(o.context ? { context: o.context } : {}) }).then((ok) => {
+      : (id, text, { seeing }) => {
+          const context = contextFor(seeing);
+          void agent.say(text, { branch_from: id, ...(context ? { context } : {}) }).then((ok) => {
             if (ok) o.onSaid?.();
-          }),
+          });
+        },
     onAnswer: (_id, a) => {
       void agent
         .answer({

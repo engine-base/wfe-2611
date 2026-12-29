@@ -527,6 +527,11 @@
 .k-aitalk-seeing {
   justify-self: start;
 }
+/* × が無い札は、× の分だけ在った右と上下の間を自分で持つ */
+.k-aitalk-seeing[data-fixed] {
+  padding-block: var(--k-s-xs);
+  padding-inline-end: var(--k-s-sm);
+}
 .k-aitalk-seeing > span,
 .k-aitalk-file b {
   overflow: hidden;

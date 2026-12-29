@@ -118,8 +118,8 @@ export interface TalkPort {
   onRetry?: ((id: string) => void) | undefined;
   /** 返事をもう一度作る */
   onAgain?: ((id: string) => void) | undefined;
-  /** 自分の言葉を書き直して送る */
-  onEdit?: ((id: string, text: string) => void) | undefined;
+  /** 自分の言葉を書き直して送る。seeing は「見ている物」を添えるか（書く欄と同じ印） */
+  onEdit?: ((id: string, text: string, extra: Pick<TalkSendExtra, "seeing">) => void) | undefined;
   onAnswer?: ((id: string, answer: TalkAnswer) => void) | undefined;
   /** 前のやりとり。more が偽なら出さない。ボタンを押すか、人が上の端まで送ると読む */
   older?: TalkOlder | undefined;

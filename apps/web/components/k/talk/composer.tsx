@@ -18,8 +18,12 @@ export interface ComposerProps {
   narrow: boolean;
   label: string;
   placeholder: string;
-  /** 見ている物の 1 行（× で外せる） */
+  /** 見ている物の 1 行（外した後は渡らない） */
   seeing?: string | undefined;
+  /** 見ている物を添えるか */
+  see: boolean;
+  /** × で外す。渡さなければ × を出さない */
+  onUnsee?: (() => void) | undefined;
 }
 
 type PickKey = "mode" | "model" | "effort";
@@ -50,17 +54,24 @@ function FileChip({ f, onDrop, onAgain }: { f: TalkFile; onDrop: () => void; onA
   );
 }
 
-function Attached({ up, seeing, onUnsee }: { up: TalkFiles; seeing: string | null; onUnsee: () => void }) {
+interface AttachedProps {
+  up: TalkFiles;
+  seeing: string | undefined;
+  onUnsee: (() => void) | undefined;
+}
+function Attached({ up, seeing, onUnsee }: AttachedProps) {
   if (!seeing && up.files.length === 0 && up.refused.length === 0) return null;
   return (
     <div className="k-aitalk-with">
       {seeing ? (
-        <span className="k-aitalk-seeing">
+        <span className="k-aitalk-seeing" data-fixed={onUnsee ? undefined : true}>
           <Eye size={14} aria-hidden="true" />
           <span>見ている：{seeing}</span>
-          <button type="button" className="k-aitalk-icon" aria-label="見ている物を添えない" onClick={onUnsee}>
-            <X size={14} aria-hidden="true" />
-          </button>
+          {onUnsee ? (
+            <button type="button" className="k-aitalk-icon" aria-label="見ている物を添えない" onClick={onUnsee}>
+              <X size={14} aria-hidden="true" />
+            </button>
+          ) : null}
         </span>
       ) : null}
       {up.files.length > 0 ? (
@@ -217,13 +228,12 @@ function offTools({ mode, model, effort }: TalkTools): TalkTools {
   return { mode: keep(mode), model: keep(model), effort: keep(effort) };
 }
 
-export function TalkComposer({ port, tools: given, narrow, label, placeholder, seeing }: ComposerProps) {
+export function TalkComposer({ port, tools: given, narrow, label, placeholder, seeing, see, onUnsee }: ComposerProps) {
   const off = port.off !== undefined;
   const tools = off ? offTools(given) : given;
   const [text, setText] = useDraft(port);
   const [open, setOpen] = useState<PickKey | null>(null);
   const [at, setAt] = useState<{ q: string; i: number } | null>(null);
-  const [see, setSee] = useState(true);
   const [why, setWhy] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -247,7 +257,6 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
   const shown = narrow ? [] : picks;
   const folded = picks.filter((k) => !shown.includes(k));
 
-  useEffect(() => setSee(true), [seeing]);
   // 送れる形に戻ったら、送れない訳を消す
   useEffect(() => setWhy(null), [text, port.phase, up.files]);
 
@@ -264,7 +273,7 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
     const sent = text;
     const files = up.files.flatMap((f) => (f.id ? [{ id: f.id, name: f.name, preview: f.preview }] : []));
     try {
-      const said = port.onSend(text.trim(), { files, seeing: see && seeing !== undefined });
+      const said = port.onSend(text.trim(), { files, seeing: see });
       if (!said) return up.clear();
       const r = await said;
       if (!r.ok) return setWhy(r.reason ?? "送れませんでした。もう一度送ってください");
@@ -376,7 +385,7 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
           ))}
         </PickBox>
       ) : null}
-      <Attached up={up} seeing={see && seeing ? seeing : null} onUnsee={() => setSee(false)} />
+      <Attached up={up} seeing={seeing} onUnsee={onUnsee} />
       {voice.on ? (
         <p className="k-aitalk-hear" role="status">
           <Mic size={16} aria-hidden="true" />
