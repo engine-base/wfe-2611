@@ -128,6 +128,8 @@ describe("分身の部屋の橋渡し", () => {
   it("K2052-UN-012 書く欄の状態を直す（作業中・止めている・PC がまだ）。PC が使える時は閉じない", () => {
     expect(roomPort({ ...base, mode: "working" }).phase).toBe("running");
     expect(roomPort({ ...base, mode: "working", stopping: true }).phase).toBe("stopping");
+    // 止め終わったら、呼ぶ側の印が残っていても次を送れる
+    expect(roomPort({ ...base, stopping: true }).phase).toBe("idle");
     expect(roomPort({ ...base, mode: "no-pc", offPlaceholder: "PC を開くと話せます" }).off).toBe("PC を開くと話せます");
     expect(roomPort({ ...base, offPlaceholder: "PC を開くと話せます" }).off).toBeUndefined();
   });

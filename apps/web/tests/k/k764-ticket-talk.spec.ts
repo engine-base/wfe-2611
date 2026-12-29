@@ -91,7 +91,11 @@ test("K764-UI-003 会話：在る会話は人の言葉（右の吹き出し）�
       messages: [
         ...PANEL_MSGS(),
         msgOf({ who: "me", at: at(0, "10:42"), text: "<b>太字</b>は字のまま" }),
-        msgOf({ who: "ai", at: at(0, "10:42"), text: '**10/19** を外します<script>alert("x")</script>' }),
+        msgOf({
+          who: "ai",
+          at: at(0, "10:42"),
+          text: '**10/19** を外します<script>alert("x")</script><img src="https://example.com/a.png">',
+        }),
       ],
     }),
   });
@@ -104,8 +108,8 @@ test("K764-UI-003 会話：在る会話は人の言葉（右の吹き出し）�
   await expect(aiRegion(page).locator(".k-room-took")).toHaveCount(0);
   await expect(bubbles(page).nth(2).locator(".k-aitalk-bubble")).toHaveText("<b>太字</b>は字のまま");
   await expect(bubbles(page).nth(3).locator("strong")).toHaveText("10/19");
-  await expect(bubbles(page).nth(3).locator(".k-aitalk-reply")).toHaveText("10/19 を外します");
-  await expect(aiRegion(page).locator("script")).toHaveCount(0);
+  await expect(bubbles(page).nth(3).locator(".k-aitalk-reply")).toHaveText("10/19 を外します画像を開く");
+  await expect(aiRegion(page).locator("script, img")).toHaveCount(0);
 });
 
 test("K764-UI-004 言う：書いて［送る］で sendTicketAgentMessage に 1 回（体は { text } だけ）・欄が空になり会話を読み直す。二度押しでも 1 回", async ({

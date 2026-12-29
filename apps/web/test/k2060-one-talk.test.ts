@@ -2,6 +2,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ownImage } from "@/components/ai/markdown";
+import { ReplyText } from "@/components/ai/reply-text";
 import { AiTalk, type TalkChoice, type TalkPort, type TalkTools } from "@/components/k/talk";
 import { aiTool, roomItems } from "@/features/F5/room/talk-port";
 import { toEntries } from "@/features/F5/room/talk-words";
@@ -48,5 +50,19 @@ describe("AiTalk の受け口（K-2060）", () => {
     const items = roomItems(toEntries([], work, "2026-12-29"));
     expect(items).toEqual([{ kind: "work", id: "live", text: "見ています", ms: 68_000 }]);
     expect(draw({ items, phase: "running" })).toContain("1分08秒");
+  });
+});
+
+describe("返事の中の画像（K-2060）", () => {
+  it("K2060-UN-004 よその住所の画像は開いただけで取りに行かず、押すリンクで出す。Kaname の中の道だけ絵で出す", () => {
+    const html = (text: string) => renderToStaticMarkup(createElement(ReplyText, { text }));
+    for (const src of ["https://example.com/a.png?q=secret", "//example.com/a.png", "/\\example.com/a.png"])
+      expect(ownImage(src), src).toBe(false);
+    expect(ownImage("/files/a.png")).toBe(true);
+    const out = html("![図](https://example.com/a.png?q=secret)");
+    expect(out).not.toContain("<img");
+    expect(out).toMatch(/<a href="https:\/\/example\.com\/a\.png\?q=secret"[^>]*>図<\/a>/);
+    expect(html("<img src=https://example.com/a.png>")).not.toContain("<img");
+    expect(html("![図](/files/a.png)")).toContain('<img src="/files/a.png"');
   });
 });

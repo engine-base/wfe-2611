@@ -65,7 +65,8 @@ export interface RoomTalkInput {
 export function roomPort(r: RoomTalkInput): TalkPort {
   return {
     items: roomItems(r.entries),
-    phase: r.stopping ? "stopping" : PHASE[r.mode],
+    // 止め終わって作業が無くなったら、すぐ次を送れる形に戻す（呼ぶ側の「止めた」の印は次に送るまで残る）
+    phase: r.stopping && r.mode === "working" ? "stopping" : PHASE[r.mode],
     view: r.view,
     off: r.mode === "no-pc" ? (r.offPlaceholder ?? "PC をつなぐと話せます") : undefined,
     readOnly: r.readOnly,

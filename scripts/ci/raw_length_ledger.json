@@ -778,38 +778,6 @@
    "reason": "app/ の頁と前の世代の外枠（D-128.78 で新しい画面に入れ替える側）。入れ替えるときに台帳から消える"
   },
   {
-   "file": "apps/web/components/ai/agent-chat.tsx",
-   "selector": "className",
-   "prop": "任意値",
-   "value": "text-[13px]",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/agent-chat.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ marginLeft: 0 }}",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/agent-chat.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ marginLeft: 0, marginBottom: 12 }}",
-   "count": 2,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/agent-chat.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ marginTop: 12 }}",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
    "file": "apps/web/components/ai/artifact.tsx",
    "selector": "style 属性",
    "prop": "style",
@@ -5864,78 +5832,6 @@
    "value": "30px",
    "count": 1,
    "reason": "前の世代の会話の部品（D-128.78 で外す側）。生成物で、作り手 06_mockup/export_web_css.py が書いた値。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/composer.tsx",
-   "selector": "DOM の style",
-   "prop": "style",
-   "value": ".style.height = \"auto\"",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/composer.tsx",
-   "selector": "DOM の style",
-   "prop": "style",
-   "value": ".style.height = `${el.scrollHeight}px`",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/composer.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ display: \"flex\", gap: 8 }}",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/composer.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ flexDirection: \"column\", alignItems: \"flex-start\" }}",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/conversation.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ paddingTop: 6 }}",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/conversation.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ position: \"fixed\", left: sel.x, top: sel.y - 36, transform: \"translateX(-50%)\", zIndex: 30 }}",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/conversation.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ scrollMarginBottom: compact ? 24 : 176 }}",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/conversation.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ textAlign: \"center\", fontSize: 12 }}",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
-   "file": "apps/web/components/ai/conversation.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ whiteSpace: \"pre-wrap\" }}",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
   },
   {
    "file": "apps/web/components/ai/frame.tsx",

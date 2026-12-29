@@ -187,7 +187,6 @@
 - apps/web/features/F6/decisions/use-decisions.ts, apps/web/features/F7/stopped/use-stopped-hand.ts — 猶予：案 D（画面をまたぐ共通の部品（送る間の守り・時刻の形・表・小窓の頭・知らせ・道の印）を components/k・lib に）でまとめて消す
 - apps/web/components/k/states.tsx, apps/web/features/F9/knowledge/states.tsx — 猶予：案 D（画面をまたぐ共通の部品（送る間の守り・時刻の形・表・小窓の頭・知らせ・道の印）を components/k・lib に）でまとめて消す
 - apps/web/features/F4/doc/create-views.tsx, apps/web/features/F5/room/create-talk.tsx — 猶予：案 D（画面をまたぐ共通の部品（送る間の守り・時刻の形・表・小窓の頭・知らせ・道の印）を components/k・lib に）でまとめて消す
-- apps/web/components/ai/artifact.tsx, apps/web/components/ai/conversation.tsx — 猶予：案 D（画面をまたぐ共通の部品（送る間の守り・時刻の形・表・小窓の頭・知らせ・道の印）を components/k・lib に）でまとめて消す
 - apps/web/components/ai/browser-fix.tsx, apps/web/features/F3/connect-pc/pc-row-parts.tsx — 猶予：案 D（画面をまたぐ共通の部品（送る間の守り・時刻の形・表・小窓の頭・知らせ・道の印）を components/k・lib に）でまとめて消す
 - apps/web/features/F10/invite/views.tsx, apps/web/features/F10/members/views.tsx, apps/web/features/F9/members/views.tsx — 猶予：案 D（画面をまたぐ共通の部品（送る間の守り・時刻の形・表・小窓の頭・知らせ・道の印）を components/k・lib に）でまとめて消す
 - apps/web/features/F4/doc/views.tsx, apps/web/features/F5/room/create-talk.tsx — 猶予：案 D（画面をまたぐ共通の部品（送る間の守り・時刻の形・表・小窓の頭・知らせ・道の印）を components/k・lib に）でまとめて消す

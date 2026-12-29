@@ -580,7 +580,12 @@ function makeComponents(streaming: boolean): Components {
       </details>
     ),
     img: ({ src, alt }) =>
-      typeof src === "string" ? (
+      typeof src !== "string" ? null : !ownImage(src) ? (
+        // よその画像は開いただけで取りに行かせない（住所に中身を載せて外へ出す仕掛けを止める・K-2060）。押した時だけ開くリンクにする
+        <a href={src} target="_blank" rel="noopener noreferrer">
+          {alt || "画像を開く"}
+        </a>
+      ) : (
         <figure className="imgbox">
           <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`${alt ?? "画像"}を大きく開く`}>
             {/* 返事の中の画像は大きさが分からないので、そのまま出す（押すと大きく） */}
@@ -588,9 +593,12 @@ function makeComponents(streaming: boolean): Components {
           </a>
           {alt ? <figcaption>{alt} · 押すと大きく</figcaption> : null}
         </figure>
-      ) : null,
+      ),
   };
 }
+
+/** Kaname と同じ住所の画像か（/ で始まる道だけ。// や \\ で始まる物はよその住所になる） */
+export const ownImage = (src: string): boolean => /^\/(?![/\\])/.test(src);
 
 /** 返事 1 つ分の書式。streaming の間は崩れを閉じ、色付け・図は書き終わってから */
 /** Kaname の画面は絵文字を出さない（アイコンは Lucide だけ）。自分のAI が書いても消して描く */

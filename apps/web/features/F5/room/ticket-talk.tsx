@@ -90,15 +90,14 @@ export function AiPanel({
 }: PanelProps) {
   const mode: ComposerMode = noPc ? "no-pc" : (composer.mode ?? "idle");
   const port = roomPort({
+    view,
     entries,
     mode,
     text: composer.text ?? "",
     onText,
     onSend,
     onStop,
-    // 止め終わって作業が無くなったら、すぐ次を送れる形に戻す
-    stopping: stopping && mode === "working",
-    view,
+    stopping,
   });
   return (
     <AiTalk

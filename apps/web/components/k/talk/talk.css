@@ -120,6 +120,10 @@
   align-items: center;
   gap: var(--k-s-sm);
 }
+.k-aitalk-work-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .k-aitalk-cut {
   padding-inline-start: var(--k-s-sm);
   border-inline-start: var(--k-c-f4d-quote-border);

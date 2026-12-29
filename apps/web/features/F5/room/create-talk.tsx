@@ -300,8 +300,7 @@ export function CreateChat({
     onSend,
     onStarter,
     onStop,
-    // 止め終わって作業が無くなったら、すぐ次を送れる形に戻す（呼ぶ側の「止めた」の印は次に送るまで残る）
-    stopping: composer.stopping === true && mode === "working",
+    stopping: composer.stopping,
     offPlaceholder: locked ? "" : "PC をつなぐと話せます",
   });
   return (

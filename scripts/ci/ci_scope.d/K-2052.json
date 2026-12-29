@@ -13,7 +13,6 @@
     "apps/web/components/k/talk/talk.css",
     "apps/web/components/ai/talk-port.tsx",
     "apps/web/components/ai/asks.tsx",
-    "apps/web/components/ai/composer.tsx",
     "apps/web/features/F5/room/talk-port.tsx",
     "apps/web/features/F5/room/talk-place.css",
     "apps/web/components/ai/reply-text.tsx"
