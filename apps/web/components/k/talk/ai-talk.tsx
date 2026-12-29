@@ -9,7 +9,7 @@ import { Callout } from "../notice";
 import { Loading } from "../states";
 import { TalkComposer } from "./composer";
 import { useNarrow, useStick } from "./hooks";
-import type { TalkAct, TalkLook, TalkNotice, TalkPort, TalkTools, TalkView } from "./model";
+import type { TalkAct, TalkNotice, TalkPort, TalkTools, TalkView } from "./model";
 import { TalkThread, type RowActs } from "./thread";
 import "./talk.css";
 
@@ -29,7 +29,6 @@ export interface AiTalkProps {
   seeing?: string;
   start: TalkStart;
   tools?: TalkTools;
-  look?: TalkLook;
   /** 画面がもう持っている知らせの箱（書く欄の上）。新しく作る知らせは port.notices に渡す */
   notice?: ReactNode;
 }
@@ -104,7 +103,6 @@ export function AiTalk({
   seeing,
   start,
   tools = NO_TOOLS,
-  look = "card",
   notice,
 }: AiTalkProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -115,14 +113,7 @@ export function AiTalk({
   const empty = port.items.length === 0;
   const { older } = port;
   return (
-    <div
-      ref={root}
-      className="k-aitalk"
-      role="region"
-      aria-label="AI と話す"
-      data-look={look}
-      data-narrow={narrow || undefined}
-    >
+    <div ref={root} className="k-aitalk" role="region" aria-label="AI と話す" data-narrow={narrow || undefined}>
       {head ? <div className="k-aitalk-head">{head}</div> : null}
       <div
         ref={stick.box}
@@ -161,7 +152,6 @@ export function AiTalk({
           <TalkComposer
             port={port}
             tools={tools}
-            look={look}
             narrow={narrow}
             label={label}
             placeholder={placeholder}

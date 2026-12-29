@@ -8,14 +8,13 @@ import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardE
 import { mentionCandidates } from "@/components/ai/mention-pick";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../menu";
 import { useTalkFiles, useTouch, useVoice, type TalkFile, type TalkFiles, type TalkVoice } from "./hooks";
-import type { TalkChoice, TalkLook, TalkPort, TalkTools } from "./model";
+import type { TalkChoice, TalkPort, TalkTools } from "./model";
 import { ChoicePick, PickBox, labelOf } from "./pick";
 import { PASTE_AS_FILE, enterDoes, leftOf, mentionAt, putMention, sendable } from "./rules";
 
 export interface ComposerProps {
   port: TalkPort;
   tools: TalkTools;
-  look: TalkLook;
   narrow: boolean;
   label: string;
   placeholder: string;
@@ -212,7 +211,7 @@ function useDraft(port: TalkPort): [string, (t: string) => void] {
   return port.draft ? [port.draft.text, port.draft.onText] : [own, setOwn];
 }
 
-export function TalkComposer({ port, tools, look, narrow, label, placeholder, seeing }: ComposerProps) {
+export function TalkComposer({ port, tools, narrow, label, placeholder, seeing }: ComposerProps) {
   const [text, setText] = useDraft(port);
   const [open, setOpen] = useState<PickKey | null>(null);
   const [at, setAt] = useState<{ q: string; i: number } | null>(null);
@@ -229,10 +228,16 @@ export function TalkComposer({ port, tools, look, narrow, label, placeholder, se
   const voice = useVoice(tools.voice === true, setText);
   const whyId = useId();
   const off = port.off !== undefined;
-  const can = sendable({ text, phase: port.phase, off, queues: port.queues === true, files: up.files, attach: tools.attach === true });
-  const fold = narrow || look === "line";
+  const can = sendable({
+    text,
+    phase: port.phase,
+    off,
+    queues: port.queues === true,
+    files: up.files,
+    attach: tools.attach !== undefined,
+  });
   const picks = (["mode", "model", "effort"] as const).filter((k) => tools[k] !== undefined);
-  const shown = fold ? [] : look === "round" ? picks.filter((k) => k === "model") : picks;
+  const shown = narrow ? [] : picks;
   const folded = picks.filter((k) => !shown.includes(k));
 
   useEffect(() => setSee(true), [seeing]);
@@ -399,7 +404,7 @@ export function TalkComposer({ port, tools, look, narrow, label, placeholder, se
           <div className="k-aitalk-start">
             <PlusMenu
               tools={tools}
-              fold={fold}
+              fold={narrow}
               folded={folded}
               voice={voice}
               onFile={() => input.current?.click()}
@@ -436,7 +441,7 @@ export function TalkComposer({ port, tools, look, narrow, label, placeholder, se
                     onOpen={() => setOpen(open === k ? null : k)}
                   />
                 ))}
-          {!off && !fold && voice.can ? (
+          {!off && !narrow && voice.can ? (
             <button
               type="button"
               className="k-aitalk-tool"

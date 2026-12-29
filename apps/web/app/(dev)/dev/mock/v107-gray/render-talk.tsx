@@ -4,7 +4,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { AgentChat } from "@/components/ai";
 import { Callout } from "@/components/k";
-import { AiTalk, type TalkItem, type TalkLook, type TalkPort } from "@/components/k/talk";
+import { AiTalk, type TalkItem, type TalkPort } from "@/components/k/talk";
 import { CreateChat, CreateHeadV2 } from "@/features/F5/room/create-talk";
 import { ConvList, TalkBody, type ComposerMode, type ConvItem, type Entry } from "@/features/F5/room/talk";
 import { AiPanel } from "@/features/F5/room/ticket-talk";
@@ -23,7 +23,6 @@ export interface TalkMockProps {
   place: string;
   /** 場合（talk-cases.ts の CASES） */
   state?: string;
-  look?: TalkLook;
   /** now＝今の画面・after＝そろえた後 */
   when?: "now" | "after";
 }
@@ -40,19 +39,7 @@ const AI_NAME = "高本のAI";
 const convsOf = (p: Place) => (p.id === "thread" ? THREADS : CONVS);
 
 // ---- そろえた後 ----
-function NewTalk({
-  place,
-  c,
-  sim,
-  look,
-  head,
-}: {
-  place: Place;
-  c: TalkCase;
-  sim: Sim;
-  look: TalkLook;
-  head?: ReactNode;
-}) {
+function NewTalk({ place, c, sim, head }: { place: Place; c: TalkCase; sim: Sim; head?: ReactNode }) {
   return (
     <AiTalk
       port={sim.port}
@@ -60,7 +47,7 @@ function NewTalk({
       label={place.label}
       placeholder={place.placeholder}
       start={place.start}
-      look={look}
+
       {...(place.seeing && !c.seed?.view ? { seeing: place.seeing } : {})}
       {...(head ? { head } : {})}
     />
@@ -210,10 +197,9 @@ interface FrameProps {
   place: Place;
   c: TalkCase;
   sim: Sim;
-  look: TalkLook;
   now: boolean;
 }
-function RoomFrame({ place, c, sim, look, now }: FrameProps) {
+function RoomFrame({ place, c, sim, now }: FrameProps) {
   const old = oldParts(sim.port);
   return (
     <RoomPage theme="light" ps="PS2" tab="talk" mchat>
@@ -230,14 +216,14 @@ function RoomFrame({ place, c, sim, look, now }: FrameProps) {
         <div className="k-room-talk k-fixed" data-mview="chat">
           <ConvList items={convsOf(place)} current="c1" />
           <section className="k-room-chat" aria-label="会話">
-            <NewTalk place={place} c={c} sim={sim} look={look} head={<b>{convsOf(place)[0]?.title}</b>} />
+            <NewTalk place={place} c={c} sim={sim} head={<b>{convsOf(place)[0]?.title}</b>} />
           </section>
         </div>
       )}
     </RoomPage>
   );
 }
-function TicketPlace({ place, c, sim, look, now }: FrameProps) {
+function TicketPlace({ place, c, sim, now }: FrameProps) {
   const { entries, notice, text, mode, onText, onSend, onStop, stopping } = oldParts(sim.port);
   return (
     <TicketFrame
@@ -257,7 +243,7 @@ function TicketPlace({ place, c, sim, look, now }: FrameProps) {
             place={place}
             c={c}
             sim={sim}
-            look={look}
+
             head="EG-128 のことを話します ・ やり取りの書き込みも読んでいます"
           />
         )
@@ -265,7 +251,7 @@ function TicketPlace({ place, c, sim, look, now }: FrameProps) {
     />
   );
 }
-function CreatePlace({ place, c, sim, look, now }: FrameProps) {
+function CreatePlace({ place, c, sim, now }: FrameProps) {
   const { entries, notice, text, mode, onText, onSend, onStop, stopping } = oldParts(sim.port);
   return (
     <CreatePage theme="light" ps="PS2">
@@ -291,7 +277,7 @@ function CreatePlace({ place, c, sim, look, now }: FrameProps) {
               place={place}
               c={c}
               sim={sim}
-              look={look}
+
               head={`${AI_NAME}と話して作る ・ 案は左の欄に入ります。欄は自分で直せます`}
             />
           </section>
@@ -301,7 +287,7 @@ function CreatePlace({ place, c, sim, look, now }: FrameProps) {
   );
 }
 const STEPS = ["PC をつなぐ", "自分のAIと話す", "たたき台を確かめる", "はじめる"] as const;
-function WizardPlace({ place, c, sim, look, now }: FrameProps) {
+function WizardPlace({ place, c, sim, now }: FrameProps) {
   const at = place.id === "interview" ? 1 : 2;
   return (
     <main className="k-root mock-talk-wizard" aria-label={STEPS[at]}>
@@ -323,7 +309,7 @@ function WizardPlace({ place, c, sim, look, now }: FrameProps) {
               placeholder={place.placeholder}
             />
           ) : (
-            <NewTalk place={place} c={c} sim={sim} look={look} />
+            <NewTalk place={place} c={c} sim={sim} />
           )}
         </div>
         <aside aria-label="会話の横">
@@ -344,7 +330,7 @@ const FRAMES: Readonly<Record<Place["id"], (p: FrameProps) => ReactNode>> = {
   draft: WizardPlace,
 };
 
-function Scene({ place, c, look, now }: Omit<FrameProps, "sim">) {
+function Scene({ place, c, now }: Omit<FrameProps, "sim">) {
   const sim = useTalkSim(place, c);
   const root = useRef<HTMLDivElement>(null);
   const done = useRef(false);
@@ -359,19 +345,19 @@ function Scene({ place, c, look, now }: Omit<FrameProps, "sim">) {
   const Frame = FRAMES[place.id];
   return (
     <div ref={root} data-talk-place={place.id} data-talk-case={c.id}>
-      <Frame place={place} c={c} sim={sim} look={look} now={now} />
+      <Frame place={place} c={c} sim={sim} now={now} />
     </div>
   );
 }
 
 /** 1 つの場所・1 つの場合。どれかを替えると、始めの形からやり直す */
-export function TalkMock({ place, state = "ready", look = "card", when = "after" }: TalkMockProps) {
+export function TalkMock({ place, state = "ready", when = "after" }: TalkMockProps) {
   return (
     <Scene
       key={`${place}-${state}-${when}`}
       place={placeOf(place)}
       c={caseOf(state)}
-      look={look}
+
       now={when === "now"}
     />
   );

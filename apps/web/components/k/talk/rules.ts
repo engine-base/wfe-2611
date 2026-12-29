@@ -44,7 +44,9 @@ export function sendable({ text, phase, off, queues, files, max = TALK_MAX, atta
   if (phase === "stopping") return no("止めています。止まると送れます");
   if (len === 0) return no(files.length > 0 ? "資料に添える言葉を書くと送れます" : null);
   if (len > max)
-    return no(`${(len - max).toLocaleString("ja-JP")} 字多いので送れません。${attach ? "分けるか、資料として付けてください" : "分けて送ってください"}`);
+    return no(
+      `${(len - max).toLocaleString("ja-JP")} 字多いので送れません。${attach ? "分けるか、資料として付けてください" : "分けて送ってください"}`,
+    );
   if (files.some((f) => f.state === "up")) return no("資料を上げています。終わると送れます");
   if (files.some((f) => f.state === "error")) return no("上げられなかった資料を外すか、もう一度上げると送れます");
   if (phase === "running" && !queues) return no("返事が終わると送れます。急ぐときは止めてください");

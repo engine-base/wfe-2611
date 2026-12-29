@@ -97,16 +97,6 @@
   font-size: var(--k-text-body);
   line-height: var(--k-lh-body);
 }
-.k-aitalk[data-look="line"] .k-aitalk-bubble {
-  border-radius: var(--k-r-xl);
-  background: var(--k-primary-container);
-  color: var(--k-on-primary-container);
-}
-.k-aitalk[data-look="round"] .k-aitalk-bubble {
-  border-radius: var(--k-r-xl);
-  border-start-end-radius: var(--k-r-sm);
-  background: var(--k-primary-soft);
-}
 .k-aitalk-day,
 .k-aitalk-note,
 .k-aitalk-did,
@@ -292,10 +282,6 @@
   font-weight: var(--k-fw-h3);
   text-wrap: balance;
 }
-.k-aitalk[data-look="round"]:not([data-narrow]) .k-aitalk-start-box h2 {
-  font-size: var(--k-text-h1);
-  line-height: var(--k-lh-h1);
-}
 .k-aitalk-start-box p {
   color: var(--k-on-surface-variant);
 }
@@ -406,7 +392,7 @@
   gap: var(--k-s-xs);
   padding: var(--k-s-xs) var(--k-s-sm) var(--k-s-sm);
 }
-/* card：字が上の段・道具と送るが下の段 */
+/* 字が上の段・道具と送るが下の段 */
 .k-aitalk-write textarea {
   flex: 1 0 100%;
 }
@@ -419,29 +405,6 @@
 }
 .k-aitalk-end {
   margin-inline-start: auto;
-}
-/* line・round：＋・字・送る を 1 行に */
-.k-aitalk:is([data-look="line"], [data-look="round"]) .k-aitalk-write {
-  flex-wrap: nowrap;
-  align-items: flex-end;
-  padding: var(--k-s-xs) var(--k-s-sm);
-}
-.k-aitalk:is([data-look="line"], [data-look="round"]) .k-aitalk-write textarea {
-  flex: 1 1 0;
-  order: 1;
-}
-.k-aitalk:is([data-look="line"], [data-look="round"]) .k-aitalk-end {
-  order: 2;
-}
-.k-aitalk:is([data-look="line"], [data-look="round"]) .k-aitalk-box {
-  border-radius: calc(var(--k-r-xl) + var(--k-s-sm));
-}
-.k-aitalk[data-look="round"] .k-aitalk-box {
-  border-color: transparent;
-  background: var(--k-surface-variant);
-}
-.k-aitalk[data-look="round"] .k-aitalk-box[data-drag] {
-  border-color: var(--k-primary);
 }
 .k-aitalk-tool,
 .k-aitalk-send,
@@ -480,9 +443,6 @@
 .k-aitalk-send:is([aria-disabled="true"], :disabled) {
   background: var(--k-surface-variant);
   color: var(--k-on-surface-variant);
-}
-.k-aitalk[data-look="round"] .k-aitalk-send[aria-disabled="true"] {
-  background: transparent;
 }
 .k-aitalk-send svg[width="14"] {
   fill: currentColor;
@@ -578,9 +538,6 @@
 }
 .k-aitalk-file[data-state="error"] small {
   color: var(--k-st-danger);
-}
-.k-aitalk[data-look="round"] :is(.k-aitalk-seeing, .k-aitalk-file) {
-  background: var(--k-card);
 }
 
 /* 選ぶ箱（書く欄のすぐ上） */

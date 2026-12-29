@@ -150,6 +150,3 @@ export interface TalkTools {
   /** @ で指す相手。onOpen は初めて開いた時に読むため */
   people?: { items: readonly { name: string; label: string }[]; onOpen?: () => void } | undefined;
 }
-
-/** 欄の形。card＝字が上で道具が下の 1 段・line＝1 行にまとめる・round＝丸く大きい箱 */
-export type TalkLook = "card" | "line" | "round";
