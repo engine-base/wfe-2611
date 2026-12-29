@@ -10,6 +10,68 @@
    "tests": [
     "apps/web/test/k2062-dock-heads.test.ts"
    ]
+  },
+  {
+   "paths": [
+    "apps/web/components/k/ai-dock.tsx",
+    "apps/web/components/k/ai-dock-fill.tsx",
+    "apps/web/components/k/ai-dock.css",
+    "apps/web/components/k/shell.tsx",
+    "apps/web/features/F4/create-ticket/shell-ai.tsx",
+    "apps/web/features/F4/create-ticket/ticket-dock.tsx",
+    "apps/web/features/F4/create-ticket/ticket-detail.tsx",
+    "apps/web/features/F4/create-ticket/ticket-shell.tsx",
+    "apps/web/features/F4/doc/notion/notion-skeleton.tsx",
+    "apps/web/features/F5/more/fills/talk.tsx",
+    "apps/web/features/F5/room/dock-seeing.ts",
+    "apps/web/features/F5/room/dock-talk.tsx",
+    "apps/web/features/F5/room/talk-keep.ts",
+    "apps/web/features/F5/room/use-room-talk.tsx",
+    "apps/web/features/F5/room/create-talk-aside.tsx",
+    "apps/web/features/F5/room/create-talk.tsx",
+    "apps/web/features/F6/detail-slots.tsx",
+    "apps/web/features/F6/thread/panel.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k1880-main-scroll.test.ts",
+    "apps/web/test/k2062-ai-dock-live.test.ts",
+    "apps/web/tests/k/k1338-welcome.spec.ts",
+    "apps/web/tests/k/k1403-detail-loading.spec.ts",
+    "apps/web/tests/k/k1454-notion-detail.spec.ts",
+    "apps/web/tests/k/k1460-create-notion.spec.ts",
+    "apps/web/tests/k/k1482-detail-loading-notion.spec.ts",
+    "apps/web/tests/k/k1579-ticket-detail-look.spec.ts",
+    "apps/web/tests/k/k1630-loading-more.spec.ts",
+    "apps/web/tests/k/k1880-fixed-frame.spec.ts",
+    "apps/web/tests/k/k1969-ai-ask.spec.ts",
+    "apps/web/tests/k/k2015-thread.spec.ts",
+    "apps/web/tests/k/k2022-ticket-repeat-places.spec.ts",
+    "apps/web/tests/k/k2042-quota-stop.spec.ts",
+    "apps/web/tests/k/k2060-one-talk-ticket.spec.ts",
+    "apps/web/tests/k/k2060-one-talk.spec.ts",
+    "apps/web/tests/k/k2062-dock-live.spec.ts",
+    "apps/web/tests/k/k226-ticket-detail.spec.ts",
+    "apps/web/tests/k/k227-band-approval.spec.ts",
+    "apps/web/tests/k/k228-bands.spec.ts",
+    "apps/web/tests/k/k252-ticket-list-all.spec.ts",
+    "apps/web/tests/k/k380-detail-slots.spec.ts",
+    "apps/web/tests/k/k382-stage7-mock.spec.ts",
+    "apps/web/tests/k/k392-thread-read.spec.ts",
+    "apps/web/tests/k/k393-thread-post.spec.ts",
+    "apps/web/tests/k/k394-thread-edit.spec.ts",
+    "apps/web/tests/k/k396-thread-post-stage.spec.ts",
+    "apps/web/tests/k/k398-decision-revise.spec.ts",
+    "apps/web/tests/k/k571-detail-body.spec.ts",
+    "apps/web/tests/k/k702-knowledge-thread-rows.spec.ts",
+    "apps/web/tests/k/k730-stage6-mock.spec.ts",
+    "apps/web/tests/k/k764-ticket-talk.spec.ts",
+    "apps/web/tests/k/k767-create-talk.spec.ts",
+    "apps/web/tests/k/k777-proposal.spec.ts",
+    "apps/web/tests/k/k930-request-to-ticket.spec.ts",
+    "apps/web/tests/skeleton/k399-own-ticket-talk-decide.spec.ts",
+    "apps/web/tests/skeleton/k455-check-complete-links.spec.ts",
+    "apps/web/tests/skeleton/k770-talk-create-check-approve.spec.ts"
+   ]
   }
  ]
 }

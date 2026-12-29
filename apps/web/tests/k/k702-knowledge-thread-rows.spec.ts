@@ -396,7 +396,13 @@ for (const [row, id, items] of [
           await mockThread(p, { items: items() });
           await openThread(p, w);
         },
-        { pairs: TK_PAIRS },
+        // 1023 以下は、下絵のパネルが本文の下に回った前の形・本番は本文に重なる幅の決まった箱（K-2062）なので、大きさと左右の位置は 1024 以上だけで比べる
+        {
+          pairs:
+            w >= 1024
+              ? TK_PAIRS
+              : TK_PAIRS.map((p) => ({ ...p, props: p.props.filter((k) => !["width", "height", "x"].includes(k)) })),
+        },
       );
       expect(bad, `幅 ${w}`).toEqual([]);
     }

@@ -1,7 +1,7 @@
-// K-1482「詳細の読み込み中の棒（K-1403 の DetailSkeleton）を Notion の作法の並び（上の行・題名・属性の並び・本文、広い画面は右のパネル）にそろえ、
+// K-1482「詳細の読み込み中の棒（K-1403 の DetailSkeleton）を Notion の作法の並び（サブヘッダーの上の行・題名・属性の並び・本文。右のパネルは外枠の物で棒は無い・K-2062）にそろえ、
 //   読み終えたときに並びが跳ねないようにする」の試験（実 Chrome と、ファイルを読む試験・実装より先に積む）。
 //   的：本物の詳細の頁 /tickets/<id>（口は detail-body-mock.ts・詳細の口だけここで答えを止める）と、下絵の置き場の状態 v104-notion-loading。
-//   跳ねないは数で見る：棒の箱（題名・属性の並び・チケット 1 枚・右のパネル）の位置と、読み終えた後の同じ物の位置の差が 2px 以内。
+//   跳ねないは数で見る：棒の箱（サブヘッダー・題名・属性の並び・チケット 1 枚）の位置と、読み終えた後の同じ物の位置の差が 2px 以内。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,6 +16,8 @@ const TITLE = "セイコー商事の 11 月分の請求書を送る";
 const NEAR = 2;
 
 const busy = (page: Page): Locator => page.locator('.k-detail[aria-busy="true"]').filter({ visible: true });
+/** 頁のサブヘッダー（棒の間は上の行の棒が入る・K-2062） */
+const subbar = (page: Page): Locator => page.locator(".k-subbar").filter({ visible: true });
 const box = (l: Locator) =>
   l.evaluate((e) => {
     const r = e.getBoundingClientRect();
@@ -61,19 +63,18 @@ test("K1482-MK-001 DetailSkeleton は Notion の作法の部品 NotionDetailSkel
 
 // ---- 読み込み中の並び ----
 
-test("K1482-UI-001 幅 1440 で詳細の口を待つ間：左の列にチケット 1 枚（上の行・題名の棒・属性の行 9・本文の棒 2）、右に右のパネルの棒（左の列の右）。読み上げ「読み込んでいます…」1 回", async ({
+test("K1482-UI-001 幅 1440 で詳細の口を待つ間：サブヘッダーに上の行の棒、本文の列にチケット 1 枚（題名の棒・属性の行 9・本文の棒 2）。右のパネルの棒は無い（外枠のパネル・K-2062）。読み上げ「読み込んでいます…」1 回", async ({
   page,
 }) => {
   await openDetail(page, 1440);
   const t = busy(page).locator(".k-nsplit-main > article.k-nticket.k-skel-ticket");
   await expect(t).toHaveCount(1);
-  await expect(t.locator(":scope > .k-ntop")).toHaveCount(1);
+  await expect(subbar(page).locator(".k-ntop.k-skel-top")).toHaveCount(1);
   await expect(t.locator(":scope > .k-ntitle.k-skel-title")).toHaveCount(1);
   await expect(t.locator(":scope > .k-props > .k-prop-row")).toHaveCount(9);
   await expect(t.locator(":scope > .k-skel-block")).toHaveCount(2);
-  const main = await box(busy(page).locator(".k-nsplit-main"));
-  const panel = await box(busy(page).locator("aside.k-detail-panel.k-skel-panel"));
-  expect(panel.x).toBeGreaterThanOrEqual(main.right - NEAR);
+  expect((await box(subbar(page))).bottom).toBeLessThanOrEqual((await box(t)).y + NEAR);
+  await expect(page.locator(".k-subpage aside, .k-skel-panel")).toHaveCount(0);
   await expect(busy(page).getByRole("status")).toHaveText("読み込んでいます…");
 });
 
@@ -81,7 +82,7 @@ test("K1482-UI-001 幅 1440 で詳細の口を待つ間：左の列にチケッ�
 //   2 行に折り返し、長い題名も 2 行になる。棒は題名の長さを前もって知れないので 2px 以内にはできない。作りは変えない。
 //   ほかの幅（1440 はここ・1023／375 は UI-003・375／768／1440 は UI-004）は今のまま厳しく比べる
 for (const width of [1440] as const)
-  test(`K1482-UI-002 幅 ${width}：読み終えたとき跳ねない。チケット 1 枚の左端と幅・題名の上端・属性の並びの上端・右のパネルの左端が、棒の時と読み終えた後で 2px 以内`, async ({
+  test(`K1482-UI-002 幅 ${width}：読み終えたとき跳ねない。チケット 1 枚の左端と幅・題名の上端・属性の並びの上端・サブヘッダーの上端と下端が、棒の時と読み終えた後で 2px 以内`, async ({
     page,
   }) => {
     const release = await openDetail(page, width);
@@ -89,7 +90,7 @@ for (const width of [1440] as const)
       ticket: await box(busy(page).locator("article.k-nticket")),
       title: await box(busy(page).locator(".k-skel-title")),
       props: await box(busy(page).locator(".k-props")),
-      panel: await box(busy(page).locator("aside.k-detail-panel")),
+      bar: await box(subbar(page)),
     };
     release();
     const h1 = page.getByRole("heading", { level: 1, name: TITLE });
@@ -99,28 +100,30 @@ for (const width of [1440] as const)
       ticket: await box(page.locator(".k-detail article.k-nticket")),
       title: await box(h1),
       props: await box(page.getByRole("region", { name: "属性" })),
-      panel: await box(page.getByRole("complementary", { name: "チケットのパネル" })),
+      bar: await box(subbar(page)),
     };
     const jumps = [
       ["チケットの左端", s.ticket.x, r.ticket.x],
       ["チケットの幅", s.ticket.w, r.ticket.w],
       ["題名の上端", s.title.y, r.title.y],
       ["属性の上端", s.props.y, r.props.y],
-      ["パネルの左端", s.panel.x, r.panel.x],
+      ["サブヘッダーの上端", s.bar.y, r.bar.y],
+      ["サブヘッダーの下端", s.bar.bottom, r.bar.bottom],
     ]
       .filter(([, a, b]) => Math.abs((a as number) - (b as number)) > NEAR)
       .map(([n, a, b]) => `${n}：棒 ${a} → 読み終え ${b}`);
     expect(jumps, jumps.join("\n")).toEqual([]);
   });
 
-test("K1482-UI-003 幅 1023 と 375：1 列でパネルの棒は本文の下・横溢れ 0。読み終えてもチケット 1 枚の左端と幅は 2px 以内", async ({
+test("K1482-UI-003 幅 1023 と 375：1 列（本文の列が中身の幅いっぱい）・右のパネルの棒は無い・横溢れ 0。読み終えてもチケット 1 枚の左端と幅は 2px 以内", async ({
   page,
 }) => {
   for (const width of [1023, 375] as const) {
     const release = await openDetail(page, width);
     const main = await box(busy(page).locator(".k-nsplit-main"));
-    const panel = await box(busy(page).locator("aside.k-detail-panel"));
-    expect(panel.y, `幅 ${width}`).toBeGreaterThanOrEqual(main.bottom - NEAR);
+    const all = await box(busy(page));
+    expect(Math.abs(all.right - main.right), `幅 ${width}`).toBeLessThanOrEqual(NEAR);
+    await expect(page.locator(".k-subpage aside, .k-skel-panel")).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
       `幅 ${width} の横溢れ`,
@@ -135,7 +138,7 @@ test("K1482-UI-003 幅 1023 と 375：1 列でパネルの棒は本文の下・�
   }
 });
 
-test("K1482-UI-004 下絵の置き場 v104-notion-loading：幅 375・768・1440 で 200・横溢れ 0・口は 0 回で、本番と同じ棒（チケット 1 枚・属性の行 9・右のパネルの棒）が出る", async ({
+test("K1482-UI-004 下絵の置き場 v104-notion-loading：幅 375・768・1440 で 200・横溢れ 0・口は 0 回で、本番と同じ棒（チケット 1 枚・属性の行 9・サブヘッダーの上の行の棒）が出る", async ({
   page,
 }) => {
   const calls: string[] = [];
@@ -149,7 +152,7 @@ test("K1482-UI-004 下絵の置き場 v104-notion-loading：幅 375・768・1440
     expect((await page.goto("/dev/mock/v104-notion/v104-notion-loading"))?.status()).toBe(200);
     await expect(busy(page).locator("article.k-nticket.k-skel-ticket")).toBeVisible();
     await expect(busy(page).locator(".k-props > .k-prop-row")).toHaveCount(9);
-    await expect(busy(page).locator("aside.k-detail-panel.k-skel-panel")).toHaveCount(1);
+    await expect(subbar(page).locator(".k-ntop.k-skel-top")).toHaveCount(1);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
       `幅 ${width}`,

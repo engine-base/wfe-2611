@@ -231,14 +231,15 @@ test("K1460-UI-005 グループ：書けるグループが 1 つなら「グル�
     .toBe("22222222-0000-4000-8000-000000000009");
 });
 
-test("K1460-UI-006 やり取りを出さない：作る画面に「やり取り・更新の記録」の区画・パネルのタブ・右のパネルが無い", async ({
+test("K1460-UI-006 やり取りを出さない：作る画面に「やり取り・更新の記録」の区画・見出し・右のパネルのタブが無い", async ({
   page,
 }) => {
   await open(page);
   await expect(page.getByRole("region", { name: /やり取り/ })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /やり取り/ })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "パネルのタブ" })).toHaveCount(0);
-  await expect(page.getByRole("complementary", { name: "チケットのパネル" })).toHaveCount(0);
+  // 右のパネルは外枠の物（K-2062）。作る画面では「やり取り」のタブを足さない（閉じていても DOM に無い）
+  await expect(page.locator('nav[aria-label="右のパネルの切り替え"]')).toHaveCount(0);
+  await expect(page.locator("#ticket-talk")).toHaveCount(0);
 });
 
 test("K1460-UI-007 作る前の確かめ：空のまま「作る」で題名・担当者・期限の欄の下に赤い字が出て、キーボードの場所は一番上の誤りの題名に移る。作る口は呼ばない", async ({

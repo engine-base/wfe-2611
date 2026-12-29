@@ -16,6 +16,7 @@ import {
   err,
   mockThread,
   openThread,
+  pairsAt,
   overflowX,
   panel,
   post,
@@ -67,7 +68,7 @@ for (const w of MATCH_WIDTHS) {
         await reason(page).fill("検収の完了を待つ");
         await resume(page).fill("検収の完了の連絡が来たら");
       },
-      { pairs: COMPOSE_PAIRS, base: MOCK_BASE, blur: true },
+      { pairs: pairsAt(COMPOSE_PAIRS, w), base: MOCK_BASE, blur: true },
     );
     expect(new Set(rows.map((r) => r.part)), "保留の欄で比べた").toContain("talk-hold");
     expect(bad, bad.join("\n")).toEqual([]);

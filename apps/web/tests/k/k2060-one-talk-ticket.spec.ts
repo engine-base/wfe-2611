@@ -4,6 +4,7 @@
 //   口は網の手前で差し替える（ticket-talk-mock.ts・create-talk-mock.ts）。それぞれの場所の細かい働きは k764・k767・k777 が見る。固定の待ちは使わない
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { openTicket } from "../features/F5/approve-complete.harness";
+import { dock, showDock } from "../_lib/dock";
 import { bodyBox, openCreate } from "./create-mock";
 import {
   AI_LINE,
@@ -18,7 +19,7 @@ import {
 } from "./create-talk-mock";
 import { POSTS, cut, err, overflowX } from "./room-mock";
 import { JOB, at, msgOf, working } from "./talk-mock";
-import { PANEL_MSGS, TCONV, aiRegion, aiTab, mockTicketTalk, panelBox, session } from "./ticket-talk-mock";
+import { PANEL_MSGS, SEEING, TCONV, aiRegion, mockTicketTalk, panelBox, session } from "./ticket-talk-mock";
 
 const SIZES = [
   { width: 1440, height: 900 },
@@ -38,16 +39,15 @@ const LONG = Array.from({ length: 30 }, (_, i) =>
 
 const openPanel = async (page: Page, width = 1440): Promise<Locator> => {
   await openTicket(page, width);
-  await aiTab(page).click();
-  // チケットの右は、部品そのものが「AI と話す」の区画
-  const side = page.locator(".k-detail-panel");
+  // 外枠の右のパネル（K-2062）。会話は「話す」と同じ 1 本
+  await showDock(page, "ai");
+  const side = dock(page);
   await expect(aiRegion(page)).toBeVisible();
   return side;
 };
 const openChat = async (page: Page, width = 1440): Promise<Locator> => {
   await openCreate(page, width);
-  if (width >= 768) await howAi(page).click();
-  else await page.locator(".k-room-cf-ask").click();
+  await howAi(page).click();
   await expect(chatSide(page)).toBeVisible();
   return chatSide(page);
 };
@@ -109,7 +109,7 @@ test("K2060-UI-002 チケットの詳細の右：同じ書く欄（Enter で送�
   const t = await mockTicketTalk(page, { session: session() });
   const side = await openPanel(page);
   await sameComposer(side, panelBox(page), () => t.says.length);
-  await expect.poll(() => t.says[0]).toEqual({ text: "1 行目\n2 行目" });
+  await expect.poll(() => t.says[0]).toEqual({ text: "1 行目\n2 行目", seeing: SEEING });
 });
 
 test("K2060-UI-002 チケットを作る画面の右：同じ書く欄（Enter で送る・Shift+Enter で改行）が 1 つだけ出て、使えない「添付」「許可」は並ばない", async ({
@@ -136,7 +136,7 @@ test("K2060-UI-002 チケットの詳細の右：考えている間は積み石�
   await expect.poll(() => t.stops).toEqual([TCONV]);
   await panelBox(page).fill("続きから");
   await button(side, "送る").click();
-  await expect.poll(() => t.says).toEqual([{ text: "続きから" }]);
+  await expect.poll(() => t.says).toEqual([{ text: "続きから", seeing: SEEING }]);
 });
 
 test("K2060-UI-002 チケットを作る画面の右：考えている間は積み石。［止める］は 1 回だけ呼び、止まった後はまた送れる", async ({
@@ -239,7 +239,7 @@ test("K2060-UI-006 チケットの詳細の右：読み直しが落ちても会�
   await expect(foot(side)).not.toContainText(REREAD);
   t.on.session = () => err(403, "FORBIDDEN");
   await page.reload();
-  await aiTab(page).click();
+  await showDock(page, "ai");
   await expect(side.getByRole("heading", { name: "この会話は見られません", exact: true })).toBeVisible();
   await expect(button(side, "もう一度読む")).toHaveCount(0);
 });
@@ -269,11 +269,11 @@ test("K2060-UI-006 チケットの詳細の右：例は押すとその字で言�
   const side = await openPanel(page);
   await panelBox(page).fill("書きかけ");
   t.on.session = () => ({ status: 200, body: { data: session() } });
-  await button(side, "足りない確認項目は？").click();
-  await expect.poll(() => t.says).toEqual([{ text: "足りない確認項目は？" }]);
+  await button(side, "今日やることは？").click();
+  await expect.poll(() => t.says).toEqual([{ text: "今日やることは？", seeing: SEEING }]);
   await button(side, "もう一度").click();
   await expect.poll(() => t.says.length).toBe(2);
-  await expect.poll(() => t.says[1]).toEqual({ text: PANEL_MSGS()[0]!.text });
+  await expect.poll(() => t.says[1]).toEqual({ text: PANEL_MSGS()[0]!.text, seeing: SEEING });
   await expect(panelBox(page)).toHaveValue("書きかけ");
 });
 

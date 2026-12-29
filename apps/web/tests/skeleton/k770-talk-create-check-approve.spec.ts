@@ -53,6 +53,7 @@ import type { TestPc } from "../_lib/test-pc";
 import { approveDialog, confirmApprove } from "../k/approve-modal";
 import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
+import { dockTabs } from "../_lib/dock";
 
 const box = new Mailbox();
 test.beforeAll(() => box.open());
@@ -197,7 +198,7 @@ async function readConv(page: Page, me: Newcomer, convId: string) {
   expect(r.status, "会話を読む口が受ける").toBe(200);
   return r.data as unknown as { conversation: { talk_kind: string; ticket_id: string | null }; messages: Msg[] };
 }
-/** チケットの右のパネルの会話を口で読み直す（K-763） */
+/** チケットへ移した会話を口で読み直す（K-763。K-2062 から画面は呼ばない） */
 async function ticketSession(page: Page, me: Newcomer, t: string) {
   const r = await asPerson(page, me.token, "GET", `/tickets/${t}/agent-session`);
   expect(r.status, "チケットの会話を読む口が受ける").toBe(200);
@@ -353,13 +354,11 @@ test("K770-M1-01 話して作る：作る画面で言う → PC の AI が案の
     s.messages.some((m) => m.who === "note" && m.text.includes(MSG.noteAdopted(number))),
     "「作る時の会話はここに続きます」の 1 行",
   ).toBe(true);
-  // 画面：右のパネルの「〇〇のAI」タブに同じ会話が続く（K-764）
-  await panel(page)
-    .getByRole("navigation", { name: "パネルのタブ", exact: true })
-    .getByRole("button", { name: /のAI$/ })
-    .click();
-  await expect(panel(page)).toContainText(ASK);
-  await expect(panel(page)).toContainText(MSG.noteAdopted(number));
+  // 画面：作ったチケットの詳細は、右のパネルを「〇〇のAI」のタブで開いて始まる（?ai=1）。
+  //   K-2062 からここに出るのは「話す」と同じ自分の AI との会話で、このチケットを見ている事を札で渡す（移した会話は口の読み直しで上に確かめた）
+  await expect(panel(page)).toBeVisible();
+  await expect(dockTabs(page).getByRole("button", { name: /のAI$/ })).toHaveAttribute("aria-current", "true");
+  await expect(panel(page).locator(".k-aitalk-seeing")).toContainText(`${number} ${p1.title!}`);
 });
 
 /** 人が題名を直した状態まで進める：言う → 案 → ［全部使う］→ 題名を直す。人が直した題名と、AI の最初の案を返す */

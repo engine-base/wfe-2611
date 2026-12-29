@@ -75,9 +75,18 @@ const held: { page: Page | null; me: Person | null; ticket: string | null; key: 
 //   実績は同じ並びの「実績時間」の行（data-prop="actual"・F6.ActualTimeSlot の「直す」→「時間」「分」→「保存」・K-1571）
 const prop = (page: Page, key: string) => page.locator(`section.k-props .k-prop-row[data-prop="${key}"]`);
 const stageBox = (page: Page) => prop(page, "stage").getByRole("combobox", { name: "状態", exact: true });
-const panel = (page: Page) => page.getByRole("complementary", { name: "チケットのパネル", exact: true });
+// K-2062：右のパネルは外枠の物（aside#k-ai-dock・タブは〈名〉のAI とやり取り）。広い幅では開いて始まり、狭い幅と閉じた人は引き金で開く
+const panel = (page: Page) => page.locator("#k-ai-dock");
 const tab = (page: Page, name: RegExp) =>
-  panel(page).getByRole("navigation", { name: "パネルのタブ", exact: true }).getByRole("button", { name });
+  panel(page).getByRole("navigation", { name: "右のパネルの切り替え", exact: true }).getByRole("button", { name });
+async function openTab(page: Page, name: RegExp): Promise<void> {
+  await expect(async () => {
+    if (!(await panel(page).isVisible())) await page.locator(".k-dock-open").click({ timeout: 2_000 });
+    await expect(panel(page)).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: LIMIT.firstView });
+  await tab(page, name).click();
+  await expect(tab(page, name)).toHaveAttribute("aria-current", "true");
+}
 const post = (page: Page, text: string) => panel(page).locator("article.k-talk-post").filter({ hasText: text });
 const logSec = (page: Page) => page.locator("section:has(#sec-decisions)").first();
 const pcRow = (page: Page, label: string) => page.locator(`${PC_SEC} .k-pc-row`, { hasText: label });
@@ -85,7 +94,7 @@ const pcRow = (page: Page, label: string) => page.locator(`${PC_SEC} .k-pc-row`,
 const pcPill = (page: Page, label: string) => pcRow(page, label).locator(".k-pc-pill:not([data-always-use])");
 /** やり取りのタブで書いて、書き込みの口の答えの番号を返す */
 async function write(page: Page, text: string): Promise<number> {
-  await tab(page, /^やり取り/).click();
+  await openTab(page, /^やり取り/);
   await panel(page).getByRole("textbox", { name: "書き込み", exact: true }).fill(text);
   return pressAndAnswer(page, panel(page).getByRole("button", { name: "書き込む", exact: true }), "POST", POST_RE);
 }

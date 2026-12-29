@@ -400,6 +400,7 @@ function DetailView({
             <GuestShareSection ticket={st} />
             <RunLatest runs={runs.runs} />
             {repeat.panel}
+            <F6.TalkBelowSlot ticket={st} />
           </>
         )}
         <LinksEntry ticket={st} />

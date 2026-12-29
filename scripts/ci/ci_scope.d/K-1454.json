@@ -2,6 +2,8 @@
  "data_links": [
   {
    "paths": [
+    "apps/web/features/F4/create-ticket/ticket-dock.tsx",
+    "apps/web/features/F4/create-ticket/ticket-detail.tsx",
     "apps/web/features/F4/items/items-panel.tsx",
     "apps/web/features/F4/create-ticket/detail-props.tsx",
     "apps/web/features/F6/thread/panel.tsx"
@@ -31,6 +33,6 @@
   }
  ],
  "reads_ok": {
-  "apps/web/tests/k/k1454-notion-detail.spec.ts": "K1454-MK-001 が detail-panel.tsx・items-panel.tsx・detail-props.tsx・F6/thread/panel.tsx の字を読む（右のパネルが項目を持たない・属性の行は PropRow を使う・K-1454）"
+  "apps/web/tests/k/k1454-notion-detail.spec.ts": "K1454-MK-001 が ticket-detail.tsx・items-panel.tsx・detail-props.tsx・F6/thread/panel.tsx の字を読む（右のパネルが項目を持たない・属性の行は PropRow を使う・K-1454）"
  }
 }

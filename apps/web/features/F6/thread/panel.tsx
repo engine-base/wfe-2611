@@ -5,8 +5,9 @@
 //   本文の下の区画 TalkSection にやり取りを出す（先読みは詳細と同時・F6.usePrefetchTalk）。
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Loading } from "@/components/k";
-import { AiDockTab } from "@/components/k/ai-dock-fill";
+import { AiDockTab, useAiDockState } from "@/components/k/ai-dock-fill";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
+import { useShellRole } from "@/features/F4/create-ticket/shell-role";
 import { makeChangeCtx } from "@/features/F4/thread-lines/change-ctx";
 import { RunLogDialog } from "@/features/F5/delegate/run-log";
 import { GuestThreadMarks } from "@/features/F11/share/thread-marks";
@@ -30,6 +31,13 @@ export function TalkTabSlot({ ticket }: { ticket: SlotTicket }): ReactNode {
       {(shown) => <TalkThread ticket={ticket} tl={tl} quote={quote} onQuote={setQuote} active={shown} />}
     </AiDockTab>
   );
+}
+
+/** 頁：右のパネルを持たない役（見るだけの人）には、窓と同じ区画を本文の下に出す（K-2062）。役が分かるまでは何も出さない */
+export function TalkBelowSlot({ ticket }: { ticket: SlotTicket }): ReactNode {
+  const role = useShellRole();
+  const dock = useAiDockState();
+  return role !== null && dock === null ? <TalkSection ticket={ticket} /> : null;
 }
 
 /** 窓（右・中央・layout="side"）の本文の下のやり取りの区画（K-1454）。中身は頁のパネルのやり取りと同じ部品（TalkThread）。

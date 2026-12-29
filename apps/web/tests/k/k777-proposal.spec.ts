@@ -243,19 +243,10 @@ test("K777-UI-015 案が 2 つ：古い案のカードも新しい案のカー�
   await expect(cards.nth(1).locator(".k-room-prop-name small")).toHaveText(["使っていません"]);
 });
 
-const BOX = ["width", "height", "x", "y", "background-color", "border-top-color", "border-top-left-radius"];
-const CTRL = [
-  "width",
-  "height",
-  "x",
-  "y",
-  "font-size",
-  "color",
-  "background-color",
-  "border-top-color",
-  "opacity",
-  "texts",
-];
+// K-2062：会話は欄の横の格子から外枠の右のパネル（幅 380）へ移り、下絵（create-talk-）は前の置き場所のまま。カードの位置と幅は置き場所で決まるので比べず、
+//   カードの中身（字・色・角・枠・ボタンと四角の高さ）を比べる。パネルの置き場所は K767-UI-021 が下絵 v107-dock-create と比べる
+const BOX = ["background-color", "border-top-color", "border-top-left-radius"];
+const CTRL = ["height", "font-size", "color", "background-color", "border-top-color", "opacity", "texts"];
 const p = (role: string, sel: string, props: string[]): FidelityPair => ({
   name: role,
   role,
@@ -265,17 +256,15 @@ const p = (role: string, sel: string, props: string[]): FidelityPair => ({
 });
 const PROP_PAIRS: FidelityPair[] = [
   p("prop", ".k-room-prop", BOX),
-  p("prop-head", ".k-room-prop-head", ["x", "y", "width", "texts"]),
-  p("prop-list", ".k-room-prop-list", ["x", "y", "width", "texts"]),
+  p("prop-head", ".k-room-prop-head", ["texts"]),
+  p("prop-list", ".k-room-prop-list", ["texts"]),
   p("prop-name", ".k-room-prop-name", ["font-size", "font-weight", "color"]),
   p("prop-val", ".k-room-prop-val", ["font-size", "color"]),
-  p("choice", ".k-room-prop .k-room-choice", ["x", "y", "height"]),
+  p("choice", ".k-room-prop .k-room-choice", ["font-size", "color"]),
   p("acts", ".k-room-prop-acts button", CTRL),
 ];
 // 注：左の欄は K-442 の作る面で下絵の見本の欄と違うので、カードの役だけを比べる。
-//   カードの上の会話（人の言葉・AI の返事）は下絵と同じ字にしたが、カードの y は会話の欄の巻き（欄の高さ）で変わるので、y はカードの上端から読む代わりに比べない
 //   下絵の選んで使うの印は人が外した後の形＝本文だけ外す
-const Y_SKIP = ["prop:y", "prop-head:y", "prop-list:y", "choice:y", "acts:y"];
 async function match(browser: Browser, id: string, after: (pg: Page) => Promise<void>) {
   const bad: string[] = [];
   for (const w of MATCH_WIDTHS.filter((x) => x >= 768)) {
@@ -287,7 +276,7 @@ async function match(browser: Browser, id: string, after: (pg: Page) => Promise<
         await withProposal(pg, undefined, w);
         await after(pg);
       },
-      { pairs: PROP_PAIRS, base: "/dev/mock/f5", skip: Y_SKIP },
+      { pairs: PROP_PAIRS, base: "/dev/mock/f5" },
     );
     bad.push(...r.bad);
   }

@@ -29,7 +29,7 @@ async function goto(page: Page, width = 1440): Promise<void> {
   expect((await page.goto(`/tickets/${TID}`))?.status()).toBe(200);
 }
 
-test("K1403-UI-001 詳細の口を待つ間：外枠（左のメニュー）は出たまま、中身は時計を進めずに詳細と同じ並びの棒（頭の行・題名・本文 2 つ・右のパネル）・読み上げ「読み込んでいます…」1 回・積み石なし。答えが来たら題名が出て棒は消える", async ({
+test("K1403-UI-001 詳細の口を待つ間：外枠（左のメニュー）は出たまま、中身は時計を進めずに詳細と同じ並びの棒（サブヘッダーの上の行・題名・本文 2 つ。右のパネルの棒は無い・K-2062）・読み上げ「読み込んでいます…」1 回・積み石なし。答えが来たら題名が出て棒は消える", async ({
   page,
 }) => {
   await mockDetail(page);
@@ -39,7 +39,8 @@ test("K1403-UI-001 詳細の口を待つ間：外枠（左のメニュー）は�
   await expect(skel(page)).toBeVisible();
   await expect(skel(page).locator(".k-skel-ticket .k-skel-title")).toHaveCount(1);
   await expect(skel(page).locator(".k-skel-ticket .k-skel-block")).toHaveCount(2);
-  await expect(skel(page).locator(".k-skel-panel")).toBeVisible();
+  await expect(page.locator(".k-subbar .k-skel-top").filter({ visible: true })).toHaveCount(1);
+  await expect(page.locator(".k-skel-panel")).toHaveCount(0);
   await expect(skel(page).getByRole("status")).toHaveText("読み込んでいます…");
   await expect(page.locator(".k-brand-loading")).toHaveCount(0);
   release();
@@ -48,9 +49,7 @@ test("K1403-UI-001 詳細の口を待つ間：外枠（左のメニュー）は�
 });
 
 for (const w of [375, 768, 1440] as const) {
-  test(`K1403-UI-002 幅 ${w}：棒は画面の中に収まり横溢れ 0（scrollWidth - clientWidth・375 は右のパネルの棒が詳細と同じく本文の下）`, async ({
-    page,
-  }) => {
+  test(`K1403-UI-002 幅 ${w}：棒は画面の中に収まり横溢れ 0（scrollWidth - clientWidth）`, async ({ page }) => {
     await mockDetail(page);
     await holdDetail(page);
     await goto(page, w);

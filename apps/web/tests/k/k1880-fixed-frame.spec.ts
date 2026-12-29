@@ -3,15 +3,17 @@
 //   固定の待ちは使わない。検索の段は「はじめて開いた人」（覚えが無い）で開く
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { loginAs, signupViaApi } from "../_lib/api";
-import { welcomeSeenState } from "../_lib/welcome-seen";
+import { dock, showDock } from "../_lib/dock";
+import { dockClosedOrigins, welcomeSeenState } from "../_lib/welcome-seen";
 import { P as TP, TID, doc as ticketDoc, mockDetail } from "./detail-body-mock";
 import { P_INVOICE, P as KP, doc as pageDoc, mockKnowledge, pageInvoice } from "./knowledge-mock";
 import { items, mockList, ok, open, rowsOf } from "./list-mock";
 import { openRoom } from "./room-mock";
 import { C1, at, composer, convList, mockTalk, msgOf, thread, view } from "./talk-mock";
 
-// 「はじめて開いた人」：ようこその印だけを置き、検索の段の覚えは置かない
-test.use({ storageState: { cookies: welcomeSeenState(process.env["BASE_URL"]).cookies, origins: [] } });
+// 「はじめて開いた人」：ようこその印と右のパネルを閉じた覚え（本文の幅を変えない・K-2062）だけを置き、検索の段の覚えは置かない
+const BASE = process.env["BASE_URL"];
+test.use({ storageState: { cookies: welcomeSeenState(BASE).cookies, origins: dockClosedOrigins(BASE) } });
 
 const LONG = 60;
 const PAGE_TITLE = "請求書の送り方";
@@ -69,13 +71,16 @@ test("K1880-UI-002 チケットの詳細：番号と題名と右のパネルは�
   await expect(title).toBeVisible();
   const facts = page.locator(".k-ndetail-facts");
   await expect(facts).toHaveCount(0);
-  const box = page.locator(".k-nsplit-main");
+  await showDock(page, "talk");
+  // K-2062：流れるのはサブヘッダーの下の箱。番号と操作の行はサブヘッダーに在る
+  const box = page.locator(".k-subpage-body");
   await toEnd(box);
   await expect(facts).toBeVisible();
   for (const t of ["状態", "担当者", "期限"]) await expect(facts).toContainText(t);
   await expectKept(page, box, {
+    番号: page.locator(".k-subbar .k-ntop"),
     題名: title,
-    右のパネル: page.getByRole("complementary", { name: "チケットのパネル" }),
+    右のパネル: dock(page),
     "1 行": facts,
   });
   await box.evaluate((e) => e.scrollTo(0, 0));
