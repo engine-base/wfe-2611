@@ -11599,7 +11599,10 @@
     "apps/web/tests/screens/onboard-interview.spec.ts",
     "apps/web/tests/screens/onboard-draft.spec.ts",
     "apps/web/tests/screens/agent-chat.spec.ts",
-    "apps/web/tests/screens/chat-frame.spec.ts"
+    "apps/web/tests/screens/chat-frame.spec.ts",
+    "apps/web/test/k2060-one-talk-agent.test.ts",
+    "apps/web/test/k2060-one-talk-room.test.ts",
+    "apps/web/tests/k/k2060-one-talk-agent.spec.ts"
    ]
   },
   {
@@ -11620,7 +11623,8 @@
     "apps/web/components/ai/talk-quote.tsx",
     "apps/web/components/ai/use-agent-draft.ts",
     "apps/web/components/ai/work.tsx",
-    "apps/web/tests/_lib/agent-talk.ts"
+    "apps/web/tests/_lib/agent-talk.ts",
+    "apps/web/lib/agent.ts"
    ],
    "tests": [
     "apps/web/test/k2060-one-talk.test.ts",
@@ -11629,7 +11633,9 @@
     "apps/web/tests/screens/onboard-interview.spec.ts",
     "apps/web/tests/screens/onboard-draft.spec.ts",
     "apps/web/tests/screens/agent-chat.spec.ts",
-    "apps/web/tests/screens/chat-frame.spec.ts"
+    "apps/web/tests/screens/chat-frame.spec.ts",
+    "apps/web/test/k2060-one-talk-agent.test.ts",
+    "apps/web/tests/k/k2060-one-talk-agent.spec.ts"
    ]
   },
   {
@@ -11641,7 +11647,8 @@
     "apps/web/features/F5/room/talk-words.ts",
     "apps/web/features/F5/room/use-talk.ts",
     "apps/web/features/F5/room/room.css",
-    "apps/web/features/F5/room/room-fixed.css"
+    "apps/web/features/F5/room/room-fixed.css",
+    "apps/web/app/(work)/ai/thread/use-thread-shape.tsx"
    ],
    "tests": [
     "apps/web/test/k2060-one-talk.test.ts",
@@ -11651,7 +11658,8 @@
     "apps/web/tests/k/k2015-thread.spec.ts",
     "apps/web/tests/k/k2031-thread.spec.ts",
     "apps/web/tests/k/k2042-quota-stop.spec.ts",
-    "apps/web/tests/k/k2060-one-talk.spec.ts"
+    "apps/web/tests/k/k2060-one-talk.spec.ts",
+    "apps/web/test/k2060-one-talk-room.test.ts"
    ]
   },
   {
@@ -11659,13 +11667,17 @@
     "apps/web/features/F5/room/ticket-talk.tsx",
     "apps/web/features/F5/room/ticket-talk-panel.tsx",
     "apps/web/features/F5/room/create-talk.tsx",
-    "apps/web/features/F5/room/create-talk-aside.tsx"
+    "apps/web/features/F5/room/create-talk-aside.tsx",
+    "apps/web/features/F5/room/draft-words.ts",
+    "apps/web/features/F5/room/use-draft-talk.ts",
+    "apps/web/features/F5/room/use-ticket-talk.ts"
    ],
    "tests": [
     "apps/web/tests/k/k2060-one-talk-ticket.spec.ts",
     "apps/web/tests/k/k764-ticket-talk.spec.ts",
     "apps/web/tests/k/k767-create-talk.spec.ts",
-    "apps/web/tests/k/k2060-one-talk.spec.ts"
+    "apps/web/tests/k/k2060-one-talk.spec.ts",
+    "apps/web/test/k2060-one-talk-room.test.ts"
    ]
   }
  ],
