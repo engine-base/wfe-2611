@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { isBuilt } from "@/lib/built-routes";
 import "./me-sub.css";
+import { SubPage } from "./page";
 import { routeOf } from "./route-of";
 
 /** キャンバス MePC の絵の線をそのまま描く */
@@ -217,16 +218,26 @@ function MobileSub({ current, sections }: { current: MeSubKey | undefined; secti
   );
 }
 
-/** 自分の設定の第 2 ナビ。current は今いる項目。extra は v2 で増える行・hrefs は本体の行の行き先の差し替え（K-2000・どちらも渡さなければ何も変わらない） */
-export function MeSub({
-  current,
-  extra = [],
-  hrefs,
-}: {
+export interface MeSubProps {
   current?: MeSubKey;
   extra?: readonly MeSubExtra[];
   hrefs?: Partial<Record<MeSubKey, string>>;
-}) {
+}
+
+/** 自分の設定の画面の枠（K-2062）：サブヘッダー「自分の設定」・第 2 ナビ・本文。どの画面もこの 1 つを使う（帯とナビを画面ごとに組み立てない） */
+export function MePage({ children, ...nav }: MeSubProps & { children: ReactNode }) {
+  return (
+    <SubPage title="自分の設定">
+      <div className="k-me-wrap">
+        <MeSub {...nav} />
+        {children}
+      </div>
+    </SubPage>
+  );
+}
+
+/** 自分の設定の第 2 ナビ。current は今いる項目。extra は v2 で増える行・hrefs は本体の行の行き先の差し替え（K-2000・どちらも渡さなければ何も変わらない） */
+export function MeSub({ current, extra = [], hrefs }: MeSubProps) {
   const base = extra.length > 0 ? withExtra(extra) : SECTIONS;
   const sections = hrefs ? withHrefs(base, hrefs, current) : base;
   return (

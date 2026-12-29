@@ -1,7 +1,7 @@
 /* どこでも開ける AI の右のパネル（K-2061）。流れるのは中の会話だけで、頭と書く欄は動かない。値はトークンだけ */
 /* 引き金：どの帯でも、上から 8・右から 24 の同じ所・同じ大きさ（長い名前は … で切る）。
    帯が自分で貼り付く（sticky）時はそれが土台になるので、土台にする決まりは強さ 0 で書く */
-:where(.k-page-head, .k-list-head-row, .k-inv-ws, .k-room-chat-bar):has(> .k-dock-open) {
+:where(.k-page-head, .k-subbar, .k-list-head-row, .k-inv-ws, .k-room-chat-bar):has(> .k-dock-open) {
   position: relative;
 }
 .k-dock-open {
@@ -47,7 +47,7 @@
   color: var(--k-on-primary);
 }
 /* 引き金の分の右の空き。開いている間（引き金が隠れる間）は空けない */
-:is(.k-page-head, .k-list-head-row, .k-inv-ws, .k-room-chat-bar):has(> .k-dock-open:not([hidden])) {
+:is(.k-page-head, .k-subbar, .k-list-head-row, .k-inv-ws, .k-room-chat-bar):has(> .k-dock-open:not([hidden])) {
   padding-right: calc(var(--k-s-2xl) + var(--k-s-lg) * 2 + var(--k-s-md));
 }
 .k-page-head.k-room-head:has(> .k-dock-open:not([hidden])) {
@@ -97,6 +97,21 @@
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
+    /* 上に残る中の見出しに、焦点の当たった物が隠れない */
+    scroll-padding-top: var(--k-s-2xl);
+  }
+  /* 第 2 ナビのある画面（MePage）：流れるのは今までどおり中の .k-me-wrap だけ */
+  .k-subpage-body:has(> .k-me-wrap) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+@media (min-width: 768px) and (max-height: 479px) {
+  /* 背の低い窓は頁全体が流れる。帯の下で貼り付く物は、上の帯とサブヘッダーの 2 本分の下に止まる */
+  .k-subpage-body {
+    --shell-stick: calc(var(--k-c-shell-bar-height) * 2 + var(--k-s-xs));
+    --shell-pane: calc(var(--k-c-kn-pane-height) - var(--k-c-shell-bar-height) * 2 - var(--k-s-xs));
   }
 }
 @media (min-width: 1024px) {
@@ -116,10 +131,10 @@
     inset: calc(var(--k-s-xs) * -1) 0;
   }
   /* 引き金と並ぶのは見出しの 1 行だけ。操作は次の行で幅いっぱいを使う */
-  .k-page-head:not(.k-room-head):has(> .k-dock-open:not([hidden])) {
+  :is(.k-page-head:not(.k-room-head), .k-subbar):has(> .k-dock-open:not([hidden])) {
     padding-right: var(--k-s-lg);
   }
-  .k-page-head:has(> .k-dock-open:not([hidden])) > :is(h1, b),
+  :is(.k-page-head, .k-subbar):has(> .k-dock-open:not([hidden])) > :is(h1, b),
   .k-page-head.k-create-head:has(> .k-dock-open:not([hidden])) > h1 {
     flex: 1 1 100%;
     box-sizing: border-box;
@@ -279,5 +294,11 @@
 @media print {
   .k-dock {
     display: none;
+  }
+  .k-subpage,
+  .k-subpage-body,
+  .k-subpage-body:has(> .k-me-wrap) {
+    height: auto;
+    overflow: visible;
   }
 }

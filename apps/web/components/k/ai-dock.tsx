@@ -163,10 +163,19 @@ export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
 /** 外枠が配る今のパネル。AI を渡されていない外枠では null（引き金は出ない） */
 export const AiDockContext = createContext<{ ai: ShellAi; dock: AiDockState } | null>(null);
 
+/** すぐ上の帯がもう引き金を持っている */
+const DockPlacedContext = createContext(false);
+
+/** 引き金を持つ帯（SubPage・会社の帯）の下。中の見出しの帯（PageHeader・PageLoading ほか）は引き金を出さず、1 つの画面に 1 つだけになる（K-2062） */
+export function AiDockBelow({ children }: { children: ReactNode }) {
+  return <DockPlacedContext.Provider value={true}>{children}</DockPlacedContext.Provider>;
+}
+
 /** サブヘッダーの右端の引き金。帯の部品（PageHeader・ScopeHead・RoomHead・SubBar ほか）が 1 つずつ置く */
 export function AiDockSlot() {
   const now = useContext(AiDockContext);
-  if (!now) return null;
+  const placed = useContext(DockPlacedContext);
+  if (!now || placed) return null;
   const { ai, dock } = now;
   const here = ai.here === true;
   const label = here ? `${ai.name}に書く` : `${ai.name}を開く`;
