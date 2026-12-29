@@ -1,4 +1,4 @@
-// K-1408「AI と話す欄（components/ai/composer.tsx）の @ の候補も、字のそろえの部品で絞る」の形の試験（ブラウザなし）。
+// K-1408「AI と話す欄（components/k/talk/composer.tsx・K-2060 で前の components/ai/composer.tsx から替えた）の @ の候補も、字のそろえの部品で絞る」の形の試験（ブラウザなし）。
 //   絞り方は components/ai/mention-pick.ts の mentionCandidates（K-1408 が作る・中で K-1407 の matchesSearch を使う）。composer.tsx はこれを呼ぶ。
 //   行 ID（K1408-MP-…）は 11_tickets/K-1408.md の表と 1 対 1。テストはチケットを切る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）
 import { describe, expect, it } from "vitest";

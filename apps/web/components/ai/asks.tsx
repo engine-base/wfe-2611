@@ -2,7 +2,7 @@
 // 自分のAI からの問い合わせ（D-104.7）と、許可の 3 択（D-104.14）。どちらも答えは証跡に残る（D-093.8）。
 //   問い合わせ：1〜4 問・選択肢（説明・推奨の印）・複数選べる問い・「その他（自分で書く）」・一言。全部答えてから送る
 //   許可：今回だけ／いつも／しない ＋ 一言（許さないときは理由として自分のAI に渡る）。AI社員からは名前とアイコン
-import { Bot, Check, MessageSquare, Shield } from "lucide-react";
+import { Check, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Asking } from "@/lib/auth/ext";
@@ -196,70 +196,17 @@ export function detailOf(input: unknown): string {
   }
 }
 
-export function PermCard({
-  asking,
-  onAnswer,
-  busy,
-}: {
-  asking: Asking;
-  onAnswer: (a: { allow: boolean; scope: "once" | "always"; note: string }) => void;
-  busy?: boolean;
-}) {
-  const [note, setNote] = useState("");
-  const detail = detailOf(asking.input);
+/** 許可の問いに添える一言（許さないときは理由として自分のAI に渡る）。3 択のボタンは会話の行（components/k/talk）が持つ */
+export function AskNote({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="perm" role="group" aria-label="許可の問い" data-part="ask">
-      <div className="ph">
-        <Shield />
-        <b>あなたの PC でこれを実行していいですか</b>
-        {asking.by ? (
-          <span className="pby">
-            <Bot />
-            {asking.by}から
-          </span>
-        ) : null}
-      </div>
-      <div className="psum" data-ask-summary>
-        {asking.summary ?? asking.tool ?? "道具の実行"}
-      </div>
-      {detail ? <pre className="pcode">{detail}</pre> : null}
-      <div className="pbtn">
-        <Button
-          size="sm"
-          disabled={busy}
-          onClick={() => onAnswer({ allow: true, scope: "once", note })}
-          data-answer="allow"
-        >
-          今回だけ許可
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={busy}
-          onClick={() => onAnswer({ allow: true, scope: "always", note })}
-          data-answer="always"
-        >
-          いつも許可（{alwaysLabel(asking.tool)}）
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={busy}
-          onClick={() => onAnswer({ allow: false, scope: "once", note })}
-          data-answer="deny"
-        >
-          許可しない
-        </Button>
-        <input
-          placeholder="一言添える（例：送る前に下書きを見せて）"
-          aria-label="一言添える"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
-      </div>
-      <div className="muted pnote">
-        答えるまで待っています。答えは証跡に残ります。「いつも」にしたものは ルール › 個人 で取り消せます
-      </div>
+    <div className="k-agent-note">
+      <input
+        placeholder="一言添える（例：送る前に下書きを見せて）"
+        aria-label="一言添える"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <p>答えるまで待っています。答えは証跡に残ります。「いつも」にしたものは ルール › 個人 で取り消せます</p>
     </div>
   );
 }

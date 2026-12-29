@@ -32,12 +32,15 @@ describe("K-1660 画面が呼ぶ口は契約に在る", () => {
   });
 
   it("K1660-UT-002 拾い方が生きている（在る呼び出し members の一覧を拾う）", () => {
-    expect(calls()).toContainEqual({ at: "apps/web/components/ai/composer.tsx", kind: "list", table: "members" });
+    expect(calls()).toContainEqual({ at: "apps/web/components/ai/agent-chat.tsx", kind: "list", table: "members" });
   });
 
   it("K1660-UT-003 返事の操作に「タスクにする」が無く、コピー・書き出す・手元に落とすは残る", () => {
-    const src = readFileSync(join(ROOT, "apps/web/components/ai/conversation.tsx"), "utf8");
-    expect(src).not.toMatch(/data-to-task|タスクにする/);
-    for (const keep of ["data-export", "data-download", "copyText(m.text)"]) expect(src).toContain(keep);
+    // K-2060：写すは共通の会話の部品 AiTalk が、書き出す・手元に落とすは talk-artifacts.tsx が返事の下に出す
+    const src = readFileSync(join(ROOT, "apps/web/components/ai/talk-artifacts.tsx"), "utf8");
+    const row = readFileSync(join(ROOT, "apps/web/components/k/talk/thread.tsx"), "utf8");
+    expect(src + row).not.toMatch(/data-to-task|タスクにする/);
+    for (const keep of ["data-export", "data-download"]) expect(src).toContain(keep);
+    expect(row).toContain("<CopyButton text={m.text} />");
   });
 });

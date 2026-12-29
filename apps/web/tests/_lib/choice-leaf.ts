@@ -165,7 +165,7 @@ export const CHOICE_FILES: Record<string, ChoiceFile> = {
     norender:
       "検索の欄（type=search）。spread を type の前に置き直して検査が type を読める形にするだけで、丸・四角を描かない",
   },
-  [`${W}components/ai/composer.tsx`]: { mark: "ai-composer", leaf: "K-1309", pages: [CHOICE_AI] },
+  [`${W}components/ai/memory-toggle.tsx`]: { mark: "ai-composer", leaf: "K-1309", pages: [CHOICE_AI] },
   [`${W}components/ai/settings.tsx`]: { mark: "ai-settings", leaf: "K-1309", pages: [CHOICE_AI] },
   [`${W}features/F1/consent-terms/consent-terms.tsx`]: {
     mark: "f1-consent",

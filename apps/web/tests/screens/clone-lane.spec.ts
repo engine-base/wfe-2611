@@ -3,18 +3,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { admin, api, loginAs, setupStep, signupViaApi } from "../_lib/api";
 import { startAgentBridge, type AgentBridge } from "../_lib/agent-bridge";
+import { mineOf, repliesOf, rewriteLast, sayTo } from "../_lib/agent-talk";
 
 let bridge: AgentBridge | null = null;
 test.afterEach(() => {
   bridge?.stop();
   bridge = null;
 });
-const box = (page: Page) => page.getByRole("textbox", { name: "自分のAIに書く" });
-const say = async (page: Page, t: string) => {
-  await box(page).fill(t);
-  await box(page).press("Enter");
-};
-
 /** はじめの設定で 1 往復してから、最後の自分の文を直して「聞いて」に送り直す（新しい会話で問い合わせが待つ） */
 async function branched(page: Page) {
   const u = await signupViaApi();
@@ -23,11 +18,10 @@ async function branched(page: Page) {
   await loginAs(page, u.token);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/onboard/interview");
-  await say(page, "こんにちは");
-  await expect(page.locator('.msg[data-who="ai"]:not([data-streaming])').last()).toBeVisible({ timeout: 20_000 });
-  await page.locator('.msg[data-who="me"]').last().hover();
-  await page.getByRole("button", { name: "直して送り直す" }).last().click();
-  await say(page, "請求書のこと聞いて");
+  await sayTo(page, "こんにちは");
+  await expect(repliesOf(page).last()).toBeVisible({ timeout: 20_000 });
+  // K-2060：書き直しは、言葉の行の中の欄で直して送る
+  await rewriteLast(page, "請求書のこと聞いて");
   await expect(page.locator('[data-part="question"]')).toBeVisible({ timeout: 15_000 });
   const convs = await admin<{ id: string; branched: string | null }>(
     "select id, branched_from_message_id::text as branched from conversations where owner_member_id = $1 order by created_at",
@@ -47,5 +41,5 @@ test("CHT-26-001 前の会話を読んだ印が付いても、開き直すと答
   await expect(page.locator('[data-part="question"]'), "答えを待っている問い合わせが出る").toBeVisible({
     timeout: 15_000,
   });
-  await expect(page.locator('.msg[data-who="me"]').last()).toContainText("請求書のこと聞いて");
+  await expect(mineOf(page).last()).toContainText("請求書のこと聞いて");
 });

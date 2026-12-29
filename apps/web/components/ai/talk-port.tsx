@@ -1,8 +1,8 @@
 "use client";
 // 自分の PC の AI との会話（lib/agent.ts の Agent）を、AI と会話する 1 つの欄（components/k/talk・K-2052）の受け口に直す。
 //   読む・送る・止める・許可に答える・資料を上げる口は Agent が持つまま。ここは値の形を替えるだけ。
-//   使う所：はじめの設定の聞き取り（/onboard/interview）・たたき台を確かめる（/onboard/draft）
-import { useEffect, useRef } from "react";
+//   使う所：agent-chat.tsx（はじめの設定の聞き取り・たたき台を確かめる・右パネル）
+import { useEffect, useRef, type ReactNode } from "react";
 import type {
   TalkChoice,
   TalkItem,
@@ -18,6 +18,8 @@ import { ago, duration, type Agent, type AgentChatModel, type AgentContext } fro
 import { ALL_ALLOWED, MODES } from "@/lib/agent-modes";
 import type { AgentMsg, Effort, Todo } from "@/lib/auth/ext";
 import { QCard, alwaysLabel, detailOf, questionsOf } from "./asks";
+import { BrowserFix, isBrowserOffNotice } from "./browser-fix";
+import { laneNotice, offlineText, usageNotice, workText } from "./work";
 
 const JST_MS = 9 * 3600_000;
 const timeOf = (at: string): string => new Date(new Date(at).getTime() + JST_MS).toISOString().slice(11, 16);
@@ -40,46 +42,116 @@ function itemOf(m: AgentMsg): TalkItem {
       id: m.id,
       text: m.text,
       time: timeOf(m.at),
-      did: m.work ? [`${m.work.ops} つの操作`, duration(m.work.ms)].filter(Boolean).join(" ・ ") : undefined,
+      did: m.work
+        ? [m.work.ops > 0 ? `${m.work.ops} つの操作` : "", duration(m.work.ms)].filter(Boolean).join(" ・ ")
+        : undefined,
     };
   if (m.who === "memo") return { kind: "note", id: m.id, text: `覚えました：${m.text}` };
+  // AI がブラウザを使えなかった（D-119.4）。理由と、その場でやる一手（D-120）
+  if (m.who === "note" && isBrowserOffNotice(m.text))
+    return {
+      kind: "card",
+      id: m.id,
+      node: (
+        <div className="kc">
+          <div className="stopline" role="status" data-notice="browser-off">
+            <div>
+              {m.text}
+              <BrowserFix />
+            </div>
+          </div>
+        </div>
+      ),
+    };
   return { kind: "note", id: m.id, text: m.who === "stopped" ? `ここで止まりました：${m.text}` : m.text };
 }
 
+/** 画面が並びに足す物 */
+export interface AgentItemExtra {
+  /** 返事の下に置く物（成果物の札など）。last はいちばん新しい返事 */
+  under?: ((m: AgentMsg, last: boolean) => ReactNode) | undefined;
+  /** PC が応答していない間、最後の知らせから何秒か */
+  offlineSec?: number | undefined;
+  /** PC が応答していない */
+  offline?: boolean | undefined;
+  /** 許可の問いに答えた回数。答えが届かずに問いが残ったら、もう一度押せる形に戻す */
+  tries?: number | undefined;
+}
+const FAILED_ACT = "failed-act:";
+
 /** 会話の並び：言葉 → 順番待ち → 送れなかった言葉 → 作業中・途中の字 → 許可の問い */
-export function agentItems(agent: Agent, aiName: string): TalkItem[] {
+export function agentItems(agent: Agent, aiName: string, extra: AgentItemExtra = {}): TalkItem[] {
   const s = agent.state;
   if (!s) return [];
   const waiting = s.queued ?? [];
   const jobs = new Set(waiting.filter((q) => q.kind === "job").map((q) => q.job_id));
-  const said = s.messages.filter((m) => !(m.who === "me" && m.job_id && jobs.has(m.job_id))).map(itemOf);
+  const shown = s.messages.filter((m) => !(m.who === "me" && m.job_id && jobs.has(m.job_id)));
+  const lastReply = shown.filter((m) => m.who === "ai").at(-1)?.id;
+  const said = shown.flatMap((m): TalkItem[] =>
+    m.who === "ai" && extra.under
+      ? [itemOf(m), { kind: "card", id: `under:${m.id}`, node: extra.under(m, m.id === lastReply) }]
+      : [itemOf(m)],
+  );
   const queued = waiting.map((q): TalkItem => ({
     kind: "card",
     id: `queued:${q.id}`,
     node: (
-      <p className="k-aitalk-note">
-        順番待ち：{q.text ?? "（資料）"}{" "}
-        <button type="button" className="k-aitalk-act" onClick={() => void agent.cancelQueued(q)}>
+      <p className="k-agent-queued" data-queued={q.kind}>
+        <span>
+          順番待ち：{q.text ?? "（文なし）"} ・{" "}
+          {q.kind === "steer"
+            ? "次の区切りで伝えます"
+            : s.waiting_on
+              ? "別の会話の作業が終わったら"
+              : "今の作業が終わったら"}
+        </span>
+        <button
+          type="button"
+          className="k-aitalk-act"
+          aria-label={`「${q.text ?? ""}」を取り消す`}
+          onClick={() => void agent.cancelQueued(q)}
+        >
           取り消す
         </button>
       </p>
     ),
   }));
-  const failed = agent.failed.map((f): TalkItem => ({
-    kind: "me",
-    id: `${FAILED}${f.key}`,
-    text: f.text,
-    failed: f.reason,
-  }));
+  const failed = agent.failed.flatMap((f): TalkItem[] => [
+    { kind: "me", id: `${FAILED}${f.key}`, text: f.text, failed: f.reason },
+    ...(extra.under
+      ? [
+          {
+            kind: "card" as const,
+            id: `${FAILED_ACT}${f.key}`,
+            node: (
+              <div className="k-agent-under" data-side="me">
+                <button
+                  type="button"
+                  className="k-aitalk-act"
+                  aria-label={`送れなかった「${f.text}」を消す`}
+                  onClick={() => agent.dismissFailed(f.key)}
+                >
+                  消す
+                </button>
+              </div>
+            ),
+          },
+        ]
+      : []),
+  ]);
   const work = s.work;
+  const waits = s.asking ? (questionsOf(s.asking) ? "answer" : "permission") : null;
   const live: TalkItem[] = work
     ? [
-        ...(!work.partial || work.plan?.length
+        ...(extra.offline
+          ? [{ kind: "note" as const, id: `offline:${work.job_id}`, text: offlineText(extra.offlineSec) }]
+          : []),
+        ...(!extra.offline && (!work.partial || work.plan?.length)
           ? [
               {
                 kind: "work" as const,
                 id: `work:${work.job_id}`,
-                text: s.asking ? "あなたの答えを待っています" : (work.status ?? "考えています…"),
+                text: workText(work, waits),
                 steps: work.plan?.map((p) => ({ text: p.content, state: STEP[p.status] })),
                 ms: work.elapsed_ms,
               },
@@ -88,10 +160,10 @@ export function agentItems(agent: Agent, aiName: string): TalkItem[] {
         ...(work.partial ? [{ kind: "ai" as const, id: `live:${work.job_id}`, text: work.partial, live: true }] : []),
       ]
     : [];
-  return [...said, ...failed, ...live, ...askItem(agent, aiName), ...queued];
+  return [...said, ...failed, ...live, ...askItem(agent, aiName, extra.tries ?? 0), ...queued];
 }
 
-function askItem(agent: Agent, aiName: string): TalkItem[] {
+function askItem(agent: Agent, aiName: string, tries: number): TalkItem[] {
   const a = agent.state?.asking;
   if (!a) return [];
   const id = `ask:${a.request_id}`;
@@ -117,7 +189,7 @@ function askItem(agent: Agent, aiName: string): TalkItem[] {
   return [
     {
       kind: "ask",
-      id,
+      id: tries ? `${id}:${tries}` : id,
       title: `${a.by ? `${a.by}から：` : ""}あなたの PC でこれを実行していいですか（${what}）`,
       detail: detailOf(a.input) || undefined,
       state: "open",
@@ -162,8 +234,20 @@ function noticesOf(chat: AgentChatModel): TalkNotice[] {
       text: "入れ直してください。送った言葉は溜めておき、入れ直した後に順に片づけます",
       act: PC_PAGE,
     });
-  if (agent.state?.stopped && !agent.working)
-    out.push({ id: "stopped", tone: "info", title: "止まりました", text: agent.state.stopped.reason });
+  // 訳は会話の行に残っているので、ここは続け方だけ（D-104.15）。行がまだ無い時だけ訳も出す
+  if (agent.state?.stopped && !agent.working) {
+    const told = agent.state.messages.some((m) => m.who === "stopped" && m.text === agent.state?.stopped?.reason);
+    out.push({
+      id: "stopped",
+      tone: "info",
+      title: told ? "ここで止まりました" : `ここで止まりました：${agent.state.stopped.reason}`,
+      text: "続けるなら「続けて」、ほかのことならそのまま書いてください。勝手には動き出しません",
+    });
+  }
+  const usage = usageNotice(agent.state?.usage);
+  if (usage) out.push(usage);
+  const lane = laneNotice(agent.state?.waiting_on, (id) => agent.select(id));
+  if (lane) out.push(lane);
   if (agent.error) out.push({ id: "error", tone: "danger", text: agent.error });
   return out;
 }
@@ -186,23 +270,46 @@ export interface AgentPortOptions {
   context?: AgentContext | undefined;
   /** 送った後 */
   onSaid?: (() => void) | undefined;
+  /** 見ている物を × で外した時：selected＝選んだ物だけ添えない（既定）・all＝どこで話しかけたかも添えない */
+  unsee?: "selected" | "all" | undefined;
+  /** 引用して続ける（次の 1 回だけ添える） */
+  quote?: { text: string; message_id: string | null } | null | undefined;
+  /** 許可の答えに添える一言 */
+  note?: string | undefined;
+  /** 答えた後（一言の欄を空にする） */
+  onAnswered?: (() => void) | undefined;
+  /** 聞くことだけの人（§26）：書き直しと許可の選びを出さない */
+  askOnly?: boolean | undefined;
+  under?: AgentItemExtra["under"];
+  tries?: AgentItemExtra["tries"];
 }
+const offOf = (chat: AgentChatModel): string | undefined => {
+  if (chat.state === "nb") return "PC をつなぐと話せます";
+  // つながりが分かる前に書いた字は、行き先が決まっていないので受けない
+  return chat.state === "loading" ? "つながりを確かめています" : undefined;
+};
 
 /** Agent → 受け口（描かずに試せる形） */
 export function agentPort(chat: AgentChatModel, o: AgentPortOptions = {}): TalkPort {
   const { agent } = chat;
   const contextFor = (seeing: boolean): AgentContext | undefined => {
     if (!o.context || seeing) return o.context;
+    if (o.unsee === "all") return undefined;
     const { selected: _drop, ...rest } = o.context;
     void _drop;
     return rest;
   };
   return {
-    items: agentItems(agent, o.aiName ?? "自分のAI"),
+    items: agentItems(agent, o.aiName ?? "自分のAI", {
+      under: o.under,
+      offline: chat.state === "x",
+      offlineSec: chat.bridge?.last_seen_sec,
+      tries: o.tries,
+    }),
     phase: phaseOf(agent),
     view: viewOf(chat),
     notices: noticesOf(chat),
-    off: chat.state === "nb" ? "PC をつなぐと話せます" : undefined,
+    off: offOf(chat),
     // 動いている間に送った言葉は、次の区切りで効くか後ろに並ぶ（D-104.9）
     queues: true,
     onSend: async (text, { files, seeing }) => {
@@ -210,6 +317,7 @@ export function agentPort(chat: AgentChatModel, o: AgentPortOptions = {}): TalkP
       const ok = await agent.say(text, {
         ...(context ? { context } : {}),
         ...(files.length ? { attachments: files.map((f) => f.id) } : {}),
+        ...(o.quote ? { quote: o.quote } : {}),
       });
       if (ok) o.onSaid?.();
       // 送れなかった言葉は、会話の中に「もう一度送る」と一緒に残る（Agent.failed）。欄にも残すと 2 つになるので空にする。
@@ -220,10 +328,22 @@ export function agentPort(chat: AgentChatModel, o: AgentPortOptions = {}): TalkP
     },
     onStop: () => void agent.stop(),
     onRetry: (id) => void agent.retry(id.slice(FAILED.length)),
-    onEdit: (id, text) => {
-      void agent.say(text, { branch_from: id, ...(o.context ? { context: o.context } : {}) });
+    // 直して送り直す：その言葉の時点から新しい会話になる（元の会話は残る・D-104.17）
+    onEdit: o.askOnly
+      ? undefined
+      : (id, text) =>
+          void agent.say(text, { branch_from: id, ...(o.context ? { context: o.context } : {}) }).then((ok) => {
+            if (ok) o.onSaid?.();
+          }),
+    onAnswer: (_id, a) => {
+      void agent
+        .answer({
+          allow: a !== "deny",
+          scope: a === "always" ? "always" : "once",
+          ...(o.note?.trim() ? { note: o.note.trim() } : {}),
+        })
+        .then(() => o.onAnswered?.());
     },
-    onAnswer: (_id, a) => void agent.answer({ allow: a !== "deny", scope: a === "always" ? "always" : "once" }),
   };
 }
 
@@ -260,11 +380,18 @@ export function modeTool(agent: Pick<Agent, "prefs" | "setPrefs">): TalkChoice {
 export interface AgentLists {
   models: readonly { id: string; label: string }[];
   efforts: readonly { id: Effort | null; label: string }[];
+  /** この PC の Claude Code がふだん使うモデルの名前 */
+  using?: string;
 }
-export function modelTool(agent: Pick<Agent, "prefs" | "setPrefs">, models: AgentLists["models"]): TalkChoice {
+/** using はこの PC の Claude Code がふだん使うモデルの名前 */
+export function modelTool(
+  agent: Pick<Agent, "prefs" | "setPrefs">,
+  models: AgentLists["models"],
+  using = "",
+): TalkChoice {
   return {
     value: agent.prefs.model ?? PC_SETTING,
-    options: [{ id: PC_SETTING, label: "PC の設定のまま" }, ...models],
+    options: [{ id: PC_SETTING, label: using ? `PC の設定（${using}）` : "PC の設定のまま" }, ...models],
     onPick: (id) => agent.setPrefs({ model: id === PC_SETTING ? null : id }),
   };
 }
@@ -301,13 +428,18 @@ export function useAgentTalk(
   return {
     port: {
       ...agentPort(chat, o),
-      older: { more: agent.hasOlder, busy: agent.loadingOlder, onLoad: loadOlder },
+      older: {
+        more: agent.hasOlder,
+        busy: agent.loadingOlder,
+        failed: agent.olderFailed,
+        onLoad: loadOlder,
+      },
     },
     tools: {
       attach: { upload: (f) => agentUpload(agent, f) },
       voice: true,
-      mode: modeTool(agent),
-      model: modelTool(agent, o.lists.models),
+      mode: o.askOnly ? undefined : modeTool(agent),
+      model: modelTool(agent, o.lists.models, o.lists.using),
       effort: effortTool(agent, o.lists.efforts),
       people: o.people,
     },

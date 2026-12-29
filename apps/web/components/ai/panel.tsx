@@ -46,7 +46,8 @@ export function AssistantPanelView({
           <X />
         </button>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3.5">
+      {/* 流れるのは会話の中だけ（巻く箱は AiTalk が持つ） */}
+      <div className="flex min-h-0 flex-1 flex-col">
         <AgentChat
           chat={chat}
           compact

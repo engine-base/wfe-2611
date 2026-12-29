@@ -167,13 +167,13 @@ test("K1408-SRC-001 そろえは 1 つ：5 つのファイル（AI と話す欄�
       bad.push(`${f}：matchesSearch( の呼び出しが無い（import だけ）`);
   }
   // AI と話す欄は自分で比べず mention-pick の mentionCandidates を呼ぶ
-  const composer = readFileSync(join(WEB, "components/ai/composer.tsx"), "utf8");
-  if (!/import \{[^}]*\bmentionCandidates\b[^}]*\} from "\.\/mention-pick"/.test(composer))
-    bad.push("components/ai/composer.tsx：mentionCandidates を import していない");
+  const composer = readFileSync(join(WEB, "components/k/talk/composer.tsx"), "utf8");
+  if (!/import \{[^}]*\bmentionCandidates\b[^}]*\} from "@\/components\/ai\/mention-pick"/.test(composer))
+    bad.push("components/k/talk/composer.tsx：mentionCandidates を import していない");
   if (!composer.split("\n").some((l) => !/^\s*import\b/.test(l) && l.includes("mentionCandidates(")))
-    bad.push("components/ai/composer.tsx：mentionCandidates( の呼び出しが無い");
+    bad.push("components/k/talk/composer.tsx：mentionCandidates( の呼び出しが無い");
   if (composer.includes(".toLowerCase(") || composer.includes(".normalize("))
-    bad.push("components/ai/composer.tsx：.toLowerCase( か .normalize( がある");
+    bad.push("components/k/talk/composer.tsx：.toLowerCase( か .normalize( がある");
   expect(bad, bad.join("\n")).toEqual([]);
 });
 

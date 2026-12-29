@@ -65,14 +65,15 @@ describe("K-725 web の前の記憶の画面と呼び出しを外す", () => {
     const idx = read("apps/web/components/ai/index.ts");
     expect(idx).not.toMatch(/MemoryDigest|MemoryReviews|\.\/memory/);
     expect(idx).toContain('export { AlwaysAllowList, UsagePanel, NotifyToggles } from "./settings";');
-    expect(idx).toContain('export { Conversation } from "./conversation";');
+    // K-2060：会話の部品は AgentChat だけを出す（前の Conversation は AiTalk に替えて消した）
+    expect(idx).toMatch(/export \{[^}]*\bAgentChat\b[^}]*\} from "\.\/agent-chat";/);
   });
 
   it("K725-API-005 守り：会話の画面の「覚えました」は残り、記憶の画面へのリンクは無い", () => {
-    const c = read("apps/web/components/ai/conversation.tsx");
+    // K-2060：会話の行の形は talk-port.tsx（AiTalk への橋渡し）が作る。「覚えました」は会話の途中の知らせ（note）になった
+    const c = read("apps/web/components/ai/talk-port.tsx");
     expect(c).not.toContain("/ai/memory");
-    expect(c).toContain('data-who="memo"');
-    expect(c).toContain("覚えました：{m.text}");
+    expect(c).toContain('if (m.who === "memo") return { kind: "note", id: m.id, text: `覚えました：${m.text}` };');
     expect(c, "直すへのリンクの字").not.toMatch(/<span className="muted">直す<\/span>/);
   });
 
@@ -97,7 +98,8 @@ describe("K-725 web の前の記憶の画面と呼び出しを外す", () => {
     );
     const one = read("scripts/ci/chat_one.mjs");
     expect(one).not.toContain("components/ai/memory.tsx");
-    expect(one).toContain("components/ai/composer.tsx");
+    // K-2060：会話の書く欄は components/k/talk の 1 つだけになった
+    expect(one).toContain("components/k/talk/");
   });
 
   it("K725-API-010 守り：試験の仕様書の記憶の 12 行は「もう無い行」へ移り、「覚えて」の行は今の行に残る", () => {

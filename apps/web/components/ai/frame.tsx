@@ -1,7 +1,8 @@
 "use client";
 // 会話の固定枠（D-072「会話の固定枠」・user「チャットは動いていい。周りは固定」）。
 //   768 以上では、枠の高さを画面の残り（枠の上端から、枠の下に続くものと余白を引いた分）に合わせ、
-//   中の吹き出しだけがスクロールする。入力欄・見出し・段の帯・右の欄は動かない。767 以下は今までどおり流れる。
+//   中の会話だけがスクロールする。書く欄・見出し・段の帯・右の欄は動かない。
+//   767 以下では頁は今までどおり流れ、会話の列だけを画面の残りの高さにする（書く欄がいつも見える・K-2060）。
 //   会話を本文に出す画面はどれもこれで包む（L-008：1 部品）。右の自分のAIのパネルはもともと固定の枠なので包まない
 import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from "react";
 
@@ -21,24 +22,41 @@ function scroller(el: Element): HTMLElement | null {
   return null;
 }
 
-/** 枠の高さを「入れ物がちょうど溢れない高さ」にする。狭い画面では外す */
+/** 残りの高さにする（低すぎるときは下限） */
+function fill(el: HTMLElement, clientH: number, top: number, after: number): void {
+  el.style.height = `${Math.max(FRAME_MIN_HEIGHT, Math.floor(clientH - top - after))}px`;
+}
+
+/** 狭い画面：会話の列を、下の帯に隠れない残りの高さにする（会話の中が流れ、書く欄は列の下に残る） */
+function fitColumn(el: HTMLElement): void {
+  const col = el.querySelector<HTMLElement>("[data-chat-col]");
+  if (!col) return;
+  const sc = scroller(el);
+  const origin = sc ? sc.getBoundingClientRect().top - sc.scrollTop : -window.scrollY;
+  const bar = document.querySelector<HTMLElement>("[data-wiz-next]")?.offsetHeight ?? 0;
+  fill(col, sc ? sc.clientHeight : window.innerHeight, col.getBoundingClientRect().top - origin, bar);
+}
+
+/** 枠の高さを「入れ物がちょうど溢れない高さ」にする。狭い画面では外し、会話の列だけに高さを渡す */
 export function fitFrame(el: HTMLElement): void {
   if (window.innerWidth < FRAME_MIN_WIDTH) {
     el.style.removeProperty("height");
+    fitColumn(el);
     return;
   }
+  el.querySelector<HTMLElement>("[data-chat-col]")?.style.removeProperty("height");
   const sc = scroller(el);
   const clientH = sc ? sc.clientHeight : window.innerHeight;
   const origin = sc ? sc.getBoundingClientRect().top - sc.scrollTop : -window.scrollY;
   const top = el.getBoundingClientRect().top - origin;
   // 測り直しても読んでいる位置を動かさない：会話の下からの距離を覚えて戻す
   // （測るときに一時的に高くするので、覚えないと会話が先頭へ飛ぶ・2026-09-29 広げたときに実測）
-  const chat = el.querySelector<HTMLElement>(".chat");
+  const chat = el.querySelector<HTMLElement>(".k-aitalk-flow");
   const fromBottom = chat ? chat.scrollHeight - chat.scrollTop - chat.clientHeight : 0;
   el.style.height = `${PROBE}px`;
   const total = sc ? sc.scrollHeight : document.documentElement.scrollHeight;
   const after = Math.max(0, total - top - PROBE);
-  el.style.height = `${Math.max(FRAME_MIN_HEIGHT, Math.floor(clientH - top - after))}px`;
+  fill(el, clientH, top, after);
   if (chat) chat.scrollTop = Math.max(0, chat.scrollHeight - chat.clientHeight - fromBottom);
 }
 

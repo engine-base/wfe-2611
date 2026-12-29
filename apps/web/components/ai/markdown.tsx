@@ -45,6 +45,7 @@ import remarkMath from "remark-math";
 import remarkCjkFriendly from "remark-cjk-friendly";
 import { kanameLinkView } from "./kaname-link-view";
 import { copyText } from "./copy";
+import { saveFile } from "./save-file";
 
 /** 返事の中の表・csv を成果物に書き出す口（D-106.1）。会話の返事の中でだけ渡される（見本や他の画面では出さない） */
 export type ExportFn = (text: string, format: "md" | "csv") => void;
@@ -445,12 +446,7 @@ function MdTable({ node, children }: { node?: HElement; children?: ReactNode }) 
 function downloadCsv(rows: string[][]) {
   const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const csv = "\ufeff" + rows.map((r) => r.map(esc).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "表.csv";
-  a.click();
-  URL.revokeObjectURL(url);
+  saveFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), "表.csv");
 }
 
 // ---- 目次（長い返事・見出しが 3 つ以上）

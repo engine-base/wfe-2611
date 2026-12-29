@@ -209,7 +209,6 @@ const PLACES: Readonly<Record<string, Place>> = {
 /** 部品を通さない自前の待ちで、訳があって残している所の全部（busy：書いてある aria-busy の数・text：字だけの「読み込んでいます」「読み込み中」の数）。
  *  ここに無い所に自前の待ちを書いたら赤（共通の部品 Loading・LoadingBody を置く所だけ言って使う） */
 const OWN: Readonly<Record<string, { busy?: number; text?: number; why: string }>> = {
-  "components/ai/work.tsx": { busy: 1, why: "読み込みではない（AI が作業している間の印）" },
   "components/views/timeline.tsx": { text: 1, why: "前の画面の部品（新しい画面の部品 components/k を使わない所）" },
   "features/F11/portal/new-request-page.tsx": { text: 1, why: "work-page.tsx と同じ（前は空白だった・K-2046）" },
   "features/F11/portal/request-page.tsx": { text: 2, why: "work-page.tsx と同じ（前は空白だった・K-2046）" },

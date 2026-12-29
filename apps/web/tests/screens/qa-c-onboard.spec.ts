@@ -21,6 +21,18 @@ import {
   mailTag,
 } from "../_lib/api";
 import { startAgentBridge, type AgentBridge } from "../_lib/agent-bridge";
+import {
+  attachTo,
+  boxOf,
+  hearOf,
+  mineOf,
+  pickOf,
+  repliesOf,
+  rewriteLast,
+  sayTo,
+  stopOf,
+  workOf,
+} from "../_lib/agent-talk";
 import { ownIp } from "../_lib/newcomer";
 import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
@@ -36,13 +48,11 @@ test.afterEach(() => {
 });
 
 // ---- 共通の小道具 ----
-const box = (page: Page) => page.getByRole("textbox", { name: "自分のAIに書く" });
-const say = async (page: Page, text: string) => {
-  await box(page).fill(text);
-  await box(page).press("Enter");
-};
-/** 書き終わった返事（書きかけの吹き出しは含めない） */
-const lastAi = (page: Page) => page.locator('.msg[data-who="ai"]:not([data-streaming])').last();
+// K-2060：会話の中身は共通の部品 AiTalk になった。探し方は _lib/agent-talk.ts に置き、見る事（受け付け・残る・引数になる）は変えていない
+const box = (page: Page) => boxOf(page);
+const say = (page: Page, text: string) => sayTo(page, text);
+/** 書き終わった返事（書きかけの行は含めない） */
+const lastAi = (page: Page) => repliesOf(page).last();
 const lastJob = async (memberId: string) =>
   (
     await admin<{ prompt: string; model: string | null; effort: string | null; permission_mode: string }>(
@@ -84,10 +94,10 @@ async function midway(page: Page, text = "うちは受託の会社です") {
   await say(page, text);
   await expect(page.locator("[data-state='n']")).toBeVisible({ timeout: 15_000 });
   await expect(lastAi(page)).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator("[data-working]"), "作業の行が畳まれる（返事が終わった）").toHaveCount(0, {
+  await expect(workOf(page), "作業の行が畳まれる（返事が終わった）").toHaveCount(0, {
     timeout: 30_000,
   });
-  await expect(page.locator("[data-stop]"), "動いていない").toHaveCount(0);
+  await expect(stopOf(page), "動いていない").toHaveCount(0);
 }
 /** たたき台がある人（自分のAI が道具で置く）で、たたき台の画面を開く */
 async function draft(page: Page) {
@@ -132,7 +142,7 @@ async function fixing(page: Page) {
 /** 1 往復させる（会話で直す の中で） */
 async function fixingMidway(page: Page, text = "目標の数字を見直したい") {
   await say(page, text);
-  await expect(page.locator('[data-state="f"] .msg[data-who="me"]').last()).toContainText(text, { timeout: 15_000 });
+  await expect(mineOf(page.locator('[data-state="f"]')).last()).toContainText(text, { timeout: 15_000 });
   await expect(lastAi(page)).toBeVisible({ timeout: 30_000 });
 }
 
@@ -327,7 +337,7 @@ test("SCR-INVITE-ACCEPT-026 ボタン「参加する」：担当者として・�
 // はじめの設定：自分のAIと話す（T-U-07）
 // =====================================================================================
 
-test("SCR-ONBOARD-INTERVIEW-075 入力欄「自分のAIに書く」（途中）：書いた文が受け付けられて Bridge への仕事に載り、読み直しても（別 GET）会話に残る", async ({
+test("SCR-ONBOARD-INTERVIEW-075 入力欄「自分のAI に話す」（途中）：書いた文が受け付けられて Bridge への仕事に載り、読み直しても（別 GET）会話に残る", async ({
   page,
 }) => {
   const u = await interview(page);
@@ -338,7 +348,7 @@ test("SCR-ONBOARD-INTERVIEW-075 入力欄「自分のAIに書く」（途中）�
     .toContain("取引先は 12 社あります");
   await expect(lastAi(page)).toBeVisible({ timeout: 30_000 });
   await page.reload();
-  await expect(page.locator("[data-state='n'] [data-who='me']").last()).toContainText("取引先は 12 社あります", {
+  await expect(mineOf(page.locator("[data-state='n']")).last()).toContainText("取引先は 12 社あります", {
     timeout: 20_000,
   });
 });
@@ -348,7 +358,7 @@ test("SCR-ONBOARD-INTERVIEW-072 ボタン「書き出す」（途中）：自分
 }) => {
   const u = await interview(page);
   await midway(page);
-  await lastAi(page).locator("[data-export]").click();
+  await page.locator("[data-export]").last().click();
   const panel = page.locator("[data-artifact]");
   await expect(panel).toBeVisible({ timeout: 15_000 });
   await expect(panel.locator(".ah .v")).toHaveText("版 1");
@@ -366,20 +376,13 @@ test("SCR-ONBOARD-INTERVIEW-072 ボタン「書き出す」（途中）：自分
     .toBe(1);
 });
 
-test("SCR-ONBOARD-INTERVIEW-073 ボタン「直して送り直す」（途中）：自分の文から押すと入力欄に「直して送り直す」が付き、直して送るとその時点から新しい会話になる", async ({
+test("SCR-ONBOARD-INTERVIEW-073 ボタン「書き直す」（途中）：自分の文から押すとその場で書き直す欄になり、直して送るとその時点から新しい会話になる", async ({
   page,
 }) => {
   const u = await interview(page);
   await midway(page);
   const before = await count("select count(*)::int as n from conversations where owner_member_id = $1", [u.memberId]);
-  await page
-    .locator('[data-state="n"] .msg[data-who="me"]')
-    .last()
-    .getByRole("button", { name: "直して送り直す" })
-    .click();
-  await expect(page.locator(".cchip[title='直して送り直す']")).toContainText("直して送り直す");
-  await box(page).fill("うちは制作の会社です");
-  await box(page).press("Enter");
+  await rewriteLast(page, "うちは制作の会社です");
   await expect
     .poll(async () => count("select count(*)::int as n from conversations where owner_member_id = $1", [u.memberId]), {
       timeout: 15_000,
@@ -390,17 +393,12 @@ test("SCR-ONBOARD-INTERVIEW-073 ボタン「直して送り直す」（途中）
     .toContain("うちは制作の会社です");
 });
 
-test("SCR-ONBOARD-INTERVIEW-076 ボタン「資料・画像を付ける」（途中）：押すとファイルを選べ、選んだ資料が入力欄の上に並び、送ると自分のAI が受け取る", async ({
+test("SCR-ONBOARD-INTERVIEW-076 「＋」の中の「資料・画像を付ける」（途中）：押すとファイルを選べ、選んだ資料が入力欄の上に並び、送ると自分のAI が受け取る", async ({
   page,
 }) => {
   await interview(page);
   await midway(page);
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "資料・画像を付ける" }).click();
-  await (
-    await chooser
-  ).setFiles([{ name: "会社案内.txt", mimeType: "text/plain", buffer: Buffer.from("受託開発の会社です\n") }]);
-  await expect(page.locator("[data-att-state='ok']")).toContainText("会社案内.txt", { timeout: 15_000 });
+  await attachTo(page, { name: "会社案内.txt", mimeType: "text/plain", buffer: Buffer.from("受託開発の会社です\n") });
   await say(page, "この資料を読んで");
   await expect(lastAi(page)).toContainText("会社案内.txt", { timeout: 30_000 });
 });
@@ -431,13 +429,13 @@ test("SCR-ONBOARD-INTERVIEW-077 ボタン「声で入力」（途中）：押す
   await interview(page);
   await midway(page);
   await page.getByRole("button", { name: "声で入力" }).click();
-  await expect(page.locator(".rec")).toContainText("聞いています");
+  await expect(hearOf(page)).toContainText("聞いています");
   await expect(box(page)).toHaveValue("社員は三人です", { timeout: 5_000 });
-  await page.locator(".rec").getByRole("button", { name: "止める" }).click();
-  await expect(page.locator(".rec")).toHaveCount(0);
+  await hearOf(page).getByRole("button", { name: "終える" }).click();
+  await expect(hearOf(page)).toHaveCount(0);
   await box(page).fill("社員は三人です（私を入れて）");
   await box(page).press("Enter");
-  await expect(page.locator('[data-state="n"] .msg[data-who="me"]').last()).toContainText("私を入れて");
+  await expect(mineOf(page.locator('[data-state="n"]')).last()).toContainText("私を入れて");
 });
 
 test("SCR-ONBOARD-INTERVIEW-080 ボタン「毎回聞く」（途中）：押すと許可のモードを選べ、選んだモードが次の仕事に載る", async ({
@@ -446,7 +444,7 @@ test("SCR-ONBOARD-INTERVIEW-080 ボタン「毎回聞く」（途中）：押す
   const u = await interview(page);
   await midway(page);
   await page.getByRole("button", { name: /毎回聞く/ }).click();
-  const list = page.getByRole("listbox", { name: "許可のモード" });
+  const list = page.getByRole("listbox", { name: "許可", exact: true });
   await expect(list).toBeVisible();
   await list.getByRole("option", { name: /計画だけ/ }).click();
   await expect(page.getByRole("button", { name: /計画だけ/ })).toBeVisible();
@@ -462,15 +460,15 @@ test("SCR-ONBOARD-INTERVIEW-083 SCR-ONBOARD-INTERVIEW-084 ボタン「Opus 5.5�
 }) => {
   const u = await interview(page);
   await midway(page);
-  await page.locator("[data-model]").click();
+  await pickOf(page, "model").click();
   await page
     .getByRole("listbox", { name: "モデル" })
     .getByRole("option", { name: /^Opus 5\.5/ })
     .click();
-  await expect(page.locator("[data-model]")).toHaveText("Opus 5.5");
-  await page.locator("[data-effort]").click();
+  await expect(pickOf(page, "model")).toHaveText("Opus 5.5");
+  await pickOf(page, "effort").click();
   await page.getByRole("listbox", { name: "考える強さ" }).getByRole("option", { name: "中", exact: true }).click();
-  await expect(page.locator("[data-effort]")).toHaveText("中");
+  await expect(pickOf(page, "effort")).toHaveText("中");
   await say(page, "引数を見せて");
   await expect(lastAi(page)).toContainText("モデル=claude-opus-5-5 強さ=medium", { timeout: 30_000 });
   const j = (await lastJob(u.memberId))!;
@@ -516,7 +514,7 @@ test("SCR-ONBOARD-DRAFT-062 「これでいく（次：4. ログイン情報）�
   await expectArrived(page, /\/settings\/credentials$/);
 });
 
-test("SCR-ONBOARD-DRAFT-056 入力欄「自分のAIに書く」（会話で直す）：書いた文が仕事に載り、自分のAI にはたたき台が添えられ、読み直しても（別 GET）会話に残る", async ({
+test("SCR-ONBOARD-DRAFT-056 入力欄「自分のAI に話す」（会話で直す）：書いた文が仕事に載り、自分のAI にはたたき台が添えられ、読み直しても（別 GET）会話に残る", async ({
   page,
 }) => {
   const u = await fixing(page);
@@ -526,7 +524,7 @@ test("SCR-ONBOARD-DRAFT-056 入力欄「自分のAIに書く」（会話で直�
   expect(j.prompt, "確かめているたたき台が添えられる").toContain("たたき台");
   await page.reload();
   await page.locator("[data-card='goals']").getByRole("button", { name: "会話で直す" }).click();
-  await expect(page.locator('[data-state="f"] .msg[data-who="me"]').last()).toContainText("目標を 10 件にしたい", {
+  await expect(mineOf(page.locator('[data-state="f"]')).last()).toContainText("目標を 10 件にしたい", {
     timeout: 20_000,
   });
 });
@@ -536,7 +534,7 @@ test("SCR-ONBOARD-DRAFT-053 ボタン「書き出す」（会話で直す）：�
 }) => {
   const u = await fixing(page);
   await fixingMidway(page);
-  await lastAi(page).locator("[data-export]").click();
+  await page.locator("[data-export]").last().click();
   const panel = page.locator("[data-artifact]");
   await expect(panel).toBeVisible({ timeout: 15_000 });
   await expect(panel.locator(".ah .v")).toHaveText("版 1");
@@ -554,20 +552,13 @@ test("SCR-ONBOARD-DRAFT-053 ボタン「書き出す」（会話で直す）：�
     .toBe(1);
 });
 
-test("SCR-ONBOARD-DRAFT-054 ボタン「直して送り直す」（会話で直す）：自分の文から押して直して送ると、その時点から新しい会話になる", async ({
+test("SCR-ONBOARD-DRAFT-054 ボタン「書き直す」（会話で直す）：自分の文から押して直して送ると、その時点から新しい会話になる", async ({
   page,
 }) => {
   const u = await fixing(page);
   await fixingMidway(page, "目標の数字を見直したい");
   const before = await count("select count(*)::int as n from conversations where owner_member_id = $1", [u.memberId]);
-  await page
-    .locator('[data-state="f"] .msg[data-who="me"]')
-    .last()
-    .getByRole("button", { name: "直して送り直す" })
-    .click();
-  await expect(page.locator(".cchip[title='直して送り直す']")).toContainText("直して送り直す");
-  await box(page).fill("台帳の段を見直したい");
-  await box(page).press("Enter");
+  await rewriteLast(page, "台帳の段を見直したい");
   await expect
     .poll(async () => count("select count(*)::int as n from conversations where owner_member_id = $1", [u.memberId]), {
       timeout: 15_000,
@@ -594,16 +585,11 @@ test("SCR-ONBOARD-DRAFT-055 「その他（自分で書く）」（会話で直�
   await expect(lastAi(page)).toContainText("請求書だけ");
 });
 
-test("SCR-ONBOARD-DRAFT-057 ボタン「資料・画像を付ける」（会話で直す）：押すとファイルを選べ、選んだ資料が並び、送ると自分のAI が受け取る", async ({
+test("SCR-ONBOARD-DRAFT-057 「＋」の中の「資料・画像を付ける」（会話で直す）：押すとファイルを選べ、選んだ資料が並び、送ると自分のAI が受け取る", async ({
   page,
 }) => {
   await fixing(page);
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "資料・画像を付ける" }).click();
-  await (
-    await chooser
-  ).setFiles([{ name: "去年の売上.csv", mimeType: "text/csv", buffer: Buffer.from("月,売上\n9,100\n") }]);
-  await expect(page.locator("[data-att-state='ok']")).toContainText("去年の売上.csv", { timeout: 15_000 });
+  await attachTo(page, { name: "去年の売上.csv", mimeType: "text/csv", buffer: Buffer.from("月,売上\n9,100\n") });
   await say(page, "この数字で目標を見て");
   await expect(lastAi(page)).toContainText("去年の売上.csv", { timeout: 30_000 });
 });
@@ -633,12 +619,12 @@ test("SCR-ONBOARD-DRAFT-058 ボタン「声で入力」（会話で直す）：�
   });
   await fixing(page);
   await page.getByRole("button", { name: "声で入力" }).click();
-  await expect(page.locator(".rec")).toContainText("聞いています");
+  await expect(hearOf(page)).toContainText("聞いています");
   await expect(box(page)).toHaveValue("成約を十件にして", { timeout: 5_000 });
-  await page.locator(".rec").getByRole("button", { name: "止める" }).click();
-  await expect(page.locator(".rec")).toHaveCount(0);
+  await hearOf(page).getByRole("button", { name: "終える" }).click();
+  await expect(hearOf(page)).toHaveCount(0);
   await box(page).press("Enter");
-  await expect(page.locator('[data-state="f"] .msg[data-who="me"]').last()).toContainText("成約を十件にして", {
+  await expect(mineOf(page.locator('[data-state="f"]')).last()).toContainText("成約を十件にして", {
     timeout: 15_000,
   });
 });
@@ -649,7 +635,7 @@ test("SCR-ONBOARD-DRAFT-061 ボタン「毎回聞く」（会話で直す）：�
   const u = await fixing(page);
   await page.getByRole("button", { name: /毎回聞く/ }).click();
   await page
-    .getByRole("listbox", { name: "許可のモード" })
+    .getByRole("listbox", { name: "許可", exact: true })
     .getByRole("option", { name: /計画だけ/ })
     .click();
   await expect(page.getByRole("button", { name: /計画だけ/ })).toBeVisible();
@@ -664,15 +650,15 @@ test("SCR-ONBOARD-DRAFT-063 SCR-ONBOARD-DRAFT-064 ボタン「Opus 5.5」「中�
   page,
 }) => {
   const u = await fixing(page);
-  await page.locator("[data-model]").click();
+  await pickOf(page, "model").click();
   await page
     .getByRole("listbox", { name: "モデル" })
     .getByRole("option", { name: /^Opus 5\.5/ })
     .click();
-  await expect(page.locator("[data-model]")).toHaveText("Opus 5.5");
-  await page.locator("[data-effort]").click();
+  await expect(pickOf(page, "model")).toHaveText("Opus 5.5");
+  await pickOf(page, "effort").click();
   await page.getByRole("listbox", { name: "考える強さ" }).getByRole("option", { name: "中", exact: true }).click();
-  await expect(page.locator("[data-effort]")).toHaveText("中");
+  await expect(pickOf(page, "effort")).toHaveText("中");
   await say(page, "引数を見せて");
   await expect(lastAi(page)).toContainText("モデル=claude-opus-5-5 強さ=medium", { timeout: 30_000 });
   const j = (await lastJob(u.memberId))!;

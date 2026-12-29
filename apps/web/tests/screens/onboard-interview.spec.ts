@@ -4,19 +4,20 @@ import { agentNewConversation, bridgeRow, loginAs, noOverflow, setupStep, signup
 import { bridgeFinish, bridgeTake, claimBridge } from "../_lib/api";
 import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
+import { boxOf, mineOf } from "../_lib/agent-talk";
 
-test("SCR-ONBOARD-INTERVIEW-001 SCR-ONBOARD-INTERVIEW-013 SCR-ONBOARD-INTERVIEW-014 SCR-ONBOARD-INTERVIEW-033 SCR-ONBOARD-INTERVIEW-008 Bridge 未接続：4 幅で横溢れ 0・時点の部品（AI）が無い・「PCをつなぐ」→ /setup/bridge", async ({
+test("SCR-ONBOARD-INTERVIEW-001 SCR-ONBOARD-INTERVIEW-013 SCR-ONBOARD-INTERVIEW-014 SCR-ONBOARD-INTERVIEW-033 SCR-ONBOARD-INTERVIEW-008 Bridge 未接続：4 幅で横溢れ 0・時点の部品（AI）が無い・「PC をつなぐ」→ /setup/bridge", async ({
   page,
 }) => {
   const u = await signupViaApi();
   await loginAs(page, u.token);
   await noOverflow(page, "/onboard/interview");
-  await expect(page.locator("[data-state='nb']")).toContainText("先に自分のPCをつないでください", { timeout: 15_000 });
+  await expect(page.locator("[data-state='nb']")).toContainText("PC がまだつながっていません", { timeout: 15_000 });
   await expect(page.locator("[data-requires~='ai']")).toHaveCount(0);
-  await page.locator("[data-state='nb']").getByRole("link", { name: "PCをつなぐ" }).click();
+  await page.locator("[data-state='nb']").getByRole("link", { name: "PC をつなぐ" }).click();
   await expectArrived(page, /\/setup\/bridge/);
 });
-test("SCR-ONBOARD-INTERVIEW-003 SCR-ONBOARD-INTERVIEW-049 SCR-ONBOARD-INTERVIEW-050 SCR-ONBOARD-INTERVIEW-051 SCR-ONBOARD-INTERVIEW-052 SCR-ONBOARD-INTERVIEW-074 最初：つながると自分のAI の最初の吹き出しに質問と選択肢 4 つ＋その他（自分で書く）。選ぶと答えとして会話に積まれる（分かったことには自分のAI が覚えた事実だけ・D-114）。自分で書くは入力欄へ", async ({
+test("SCR-ONBOARD-INTERVIEW-003 SCR-ONBOARD-INTERVIEW-049 SCR-ONBOARD-INTERVIEW-050 SCR-ONBOARD-INTERVIEW-051 SCR-ONBOARD-INTERVIEW-052 SCR-ONBOARD-INTERVIEW-074 最初：つながると自分のAI の最初の返事に質問と、そのすぐ下に選択肢 4 つ＋その他（自分で書く）。選ぶと答えとして会話に積まれる（分かったことには自分のAI が覚えた事実だけ・D-114）。自分で書くは入力欄へ", async ({
   page,
 }) => {
   const u = await signupViaApi();
@@ -24,22 +25,20 @@ test("SCR-ONBOARD-INTERVIEW-003 SCR-ONBOARD-INTERVIEW-049 SCR-ONBOARD-INTERVIEW-
   await bridgeRow(u);
   await page.goto("/onboard/interview");
   await expect(page.locator("[data-state='0']")).toBeVisible({ timeout: 15_000 });
-  // モックどおり：最初の問いは自分のAI の吹き出し（名前・アイコン）で、選択肢はその中
-  const first = page.locator("[data-opening]");
-  await expect(first.locator(".who")).toHaveText("自分のAI");
-  await expect(first.locator(".bub b")).toHaveText("あなたが欄を埋めることはありません。");
-  const opts = first.getByRole("group", { name: "答えの候補" });
+  // K-2060：会話は共通の部品 AiTalk。返事に名前とアイコンは付かない（D-208）。最初の問いは自分のAI の返事の行で、選択肢はそのすぐ下の行
+  const first = page.locator('.k-aitalk-rows > li[data-row="opening"]');
+  await expect(first).toHaveAttribute("data-kind", "ai");
+  await expect(first.locator(".k-aitalk-reply b")).toHaveText("あなたが欄を埋めることはありません。");
+  const opts = page.locator('.k-aitalk-rows > li[data-row="opening"] + li').getByRole("group", { name: "答えの候補" });
   for (const n of ["受託・制作", "店舗・サービス業", "EC・物販", "その他", "その他（自分で書く）"]) {
     await expect(opts.getByRole("button", { name: n, exact: true })).toBeVisible();
   }
-  const av = await first.locator(".av").boundingBox();
-  expect(Math.round(av!.width), "アイコンが潰れない").toBe(Math.round(av!.height));
   // 自分で書く：何も送らず入力欄へ
   await opts.getByRole("button", { name: "その他（自分で書く）" }).click();
-  await expect(page.getByRole("textbox", { name: "自分のAIに書く" })).toBeFocused();
+  await expect(boxOf(page)).toBeFocused();
   // はじめの設定の聞き取りは会社のことを覚える場なので「記憶に使わない」は出さない（2026-09-30）
-  await expect(page.locator('[data-part="composer"] [data-incognito]')).toHaveCount(0);
-  await expect(page.locator("[data-who='me']")).toHaveCount(0);
+  await expect(page.locator("[data-incognito]")).toHaveCount(0);
+  await expect(mineOf(page)).toHaveCount(0);
   await opts.getByRole("button", { name: "受託・制作", exact: true }).click();
   await expect(page.locator("[data-state='n']")).toContainText("受託・制作");
   // 分かったことには、送った答えを並べない（自分のAI が覚えた事実だけ・D-114）
@@ -49,7 +48,7 @@ test("SCR-ONBOARD-INTERVIEW-003 SCR-ONBOARD-INTERVIEW-049 SCR-ONBOARD-INTERVIEW-
   for (const n of ["店舗・サービス業", "EC・物販", "その他"]) {
     await agentNewConversation(u.token);
     await page.goto("/onboard/interview");
-    await page.locator("[data-opening]").getByRole("button", { name: n, exact: true }).click();
+    await page.getByRole("group", { name: "答えの候補" }).getByRole("button", { name: n, exact: true }).click();
     await expect(page.locator("[data-state='n']")).toContainText(n);
   }
 });
@@ -88,15 +87,15 @@ test("SCR-ONBOARD-INTERVIEW-064 SCR-ONBOARD-INTERVIEW-065 SCR-ONBOARD-INTERVIEW-
   await loginAs(page, u.token);
   await bridgeRow(u);
   await page.goto("/onboard/interview");
-  const box = page.getByRole("textbox", { name: "自分のAIに書く" });
+  const box = boxOf(page);
   await expect(box).toBeVisible({ timeout: 15_000 });
   await expectDisabled(page.getByRole("button", { name: "送る" }), "空は送れない（押せない）");
   await expect(page.locator("[data-state='0']")).toBeVisible(); // 空は積まれない
   const text = "ＥＣ‐物販　と ガ゙ー DE Support".normalize("NFD");
   await box.fill(text);
   await page.getByRole("button", { name: "送る" }).click();
-  await expect(page.locator("[data-state='n'] [data-who='me']").last()).toContainText("ＥＣ‐物販");
-  await expect(page.locator("[data-state='n'] [data-who='me']").last()).toContainText("DE Support");
+  await expect(mineOf(page.locator("[data-state='n']")).last()).toContainText("ＥＣ‐物販");
+  await expect(mineOf(page.locator("[data-state='n']")).last()).toContainText("DE Support");
   // 分かったことには、書いた文をそのまま並べない（自分のAI が覚えた事実だけ・D-114）
   await expect(page.locator("[data-chat-side]")).not.toContainText("DE Support");
 });
@@ -128,7 +127,7 @@ test("SCR-ONBOARD-INTERVIEW-054 止まりました：理由だけが出て、ボ
   await setupStep(u.memberId, 1);
   await loginAs(page, u.token);
   await page.goto("/onboard/interview");
-  const box = page.getByRole("textbox", { name: "自分のAIに書く" });
+  const box = boxOf(page);
   const takeNext = async () => {
     let job: { job_id: string; agent_session_id: string | null } | null = null;
     await expect
@@ -147,7 +146,9 @@ test("SCR-ONBOARD-INTERVIEW-054 止まりました：理由だけが出て、ボ
     agent_session_id: "5f1e2d3c-0000-4000-8000-00000000d001",
   });
   await expect(page.locator("[data-state='stp']")).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator("[data-stopped-reason]")).toContainText("本人のサブスクの上限に当たりました");
+  await expect(page.locator(".k-aitalk-note").last()).toHaveText(
+    "ここで止まりました：本人のサブスクの上限に当たりました",
+  );
   await expect(page.locator("[data-choose]"), "選ぶボタンは置かない").toHaveCount(0);
   await expect(box, "入力欄は開いたまま").toBeEnabled();
   await box.fill("続けて");

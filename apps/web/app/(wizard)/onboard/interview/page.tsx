@@ -36,15 +36,10 @@ function Interview() {
   const markStep = useMarkStep();
   // 会話を出す場所はどこも AgentChat 1 つ（D-103）。話せるのは「つながっていて・いま生きている」ときだけ（G-12）
   const chat = useAgentChat();
-  const { agent } = chat;
-  const msgs = agent.state?.messages ?? [];
+  const msgs = chat.agent.state?.messages ?? [];
   // 分かったこと＝自分のAI が聞き取って記憶に落とした事実（D-114）。「項目：内容」を分けて出す。本人が送った文は並べない
   const learned = useMemo(() => msgs.filter((m) => m.who === "memo").map((m) => splitFact(m.text)), [msgs]);
   const ctx = { screen: "onboard-interview", screen_name: "はじめの設定：会社のことを話す" };
-  /** 選択肢を押しても、書いて送ったときと同じ（言えたら段 2 を通したと記録する・D-089） */
-  const pick = async (v: string): Promise<void> => {
-    if (await agent.say(v, ctx)) await markStep(2);
-  };
   // この画面の状態の名前（テストと時点の治具が見る）。止まった以外の細かい状態は、この画面では「途中」にまとめる
   const state =
     chat.state === "loading" || chat.state === "nb" || chat.state === "stp" || chat.state === "0" ? chat.state : "n";
@@ -64,7 +59,7 @@ function Interview() {
           <AgentChat chat={chat} context={ctx} />
         </div>
       ) : (
-        // 会話の固定枠（D-072）：1024 以上では段の帯・見出し・分かったことは動かず、吹き出しだけがスクロールする
+        // 会話の固定枠（D-072）：1024 以上では段の帯・見出し・分かったことは動かず、会話の中だけがスクロールする
         <ChatFrame
           className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]"
           data-state={state}
@@ -77,7 +72,7 @@ function Interview() {
               opening={FIRST}
               openingAsMessage
               openingOptions={["受託・制作", "店舗・サービス業", "EC・物販", "その他"]}
-              onOpeningPick={(v) => void pick(v)}
+              // 選択肢を押しても、書いて送ったときと同じ（言えたら段 2 を通したと記録する・D-089）
               onSaid={() => void markStep(2)}
             />
           </div>
