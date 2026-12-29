@@ -1,7 +1,7 @@
 /* チケットの詳細（K-226・キャンバス TicketDetail の実測）。値は正本 DESIGN-kaname.md の components（detail-*・doc-toolbar・shell-bar）と
    色・文字・角丸・余白の段から作ったトークン（--k-*）だけを読む。生の色・大きさは書かない（@media の区切りのほか）。
    形：.k-detail（横並び）＝ 本文の箱 section.k-page（白いカード article.k-detail-card と 子チケット・つながりのカード）
-       ＋（閉じたときだけ）パネルを開くボタン ＋ 右の属性パネル aside.k-detail-panel（幅 380・左に線・1024 以上は上に貼り付く）。
+       ＋（閉じたときだけ）パネルを開くボタン ＋ 右の属性パネル（下絵だけ。本物の頁は外枠の右のパネル・K-2062） aside.k-detail-panel（幅 380・左に線・1024 以上は上に貼り付く）。
    1023 以下はパネルを本文の下に回す。767 以下はカードの中の左右の余白を spacing.md にし、頭の行の右（開始日・期限・段）は横に並べて頭の行を 2 行までにする（代表の直し answer=fabd031f9b37）。
    外枠の上の帯（shell-bar の高さ・上に貼り付く）がある幅では、上に貼り付く物（本文の道具の帯・パネル）をその下に置く */
 
@@ -439,7 +439,7 @@
   }
 }
 
-/* ---- 上に残る段（detail-pin.tsx・K-1880・T-55）：番号の行と題名。地は頁の地で、列の左右の余白まで塗る（下を流れる本文が横に見えない） ---- */
+/* ---- 上に残る段（detail-pin.tsx・K-1880・T-55）：題名（窓では番号の行も）。地は頁の地で、列の左右の余白まで塗る（下を流れる本文が横に見えない） ---- */
 .k-detail .k-nticket {
   position: relative;
 }
@@ -496,30 +496,5 @@
     top: var(--shell-stick, 0px);
     z-index: 5;
     background: var(--k-page);
-  }
-}
-
-/* ---- 画面の固定（K-1880）：1024 以上は左の列と右のパネルが別々に流れる。768〜1023 は 1 列がまるごと流れる ---- */
-@media (min-width: 768px) and (max-width: 1023px) and (min-height: 480px) {
-  .k-detail.k-fixed > .k-nsplit-main {
-    flex: none;
-    overflow: visible;
-  }
-}
-@media (min-width: 1024px) and (min-height: 480px) {
-  .k-detail.k-fixed {
-    flex-direction: row;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .k-detail.k-fixed > .k-nsplit-main {
-    /* 上に残る段に、焦点の当たった欄や行き先が隠れない */
-    scroll-padding-top: calc(var(--k-s-2xl) * 2);
-  }
-  .k-detail.k-fixed > .k-detail-panel {
-    position: relative;
-    align-self: stretch;
-    height: auto;
-    min-height: 0;
   }
 }

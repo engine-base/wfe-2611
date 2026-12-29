@@ -87,12 +87,13 @@ export function detailRows(sectionLabels: string[], me = "高本"): SpecRow[] {
     "番号をコピー",
     ...DETAIL_INERT,
     ...DETAIL_LATER,
-    // K-1454：パネルのタブ「項目」は無くなった（属性は題名の下の並び）
-    "やり取り", // K-392：パネルのタブ「やり取り」は押せる（読んでいない数が 0 のときの名前）
+    // K-2062：詳細の右のパネルは外枠の物（aside#k-ai-dock）。開くボタンはサブヘッダー、残りはパネルの頭に在る
+    `${me}のAIを開く`,
+    "やり取り", // パネルのタブ（読んでいない数が 0 のときの名前）
     `${me}のAI`,
+    "新しい会話",
+    "閉じる",
     "期限を変える",
-    "パネルを閉じる",
-    "パネルを開く",
     "実行の記録をすべて見る",
   ];
   return [...buttons.map((n) => asRow("button", n)), ...sectionLabels.map((n) => asRow("link", n))];

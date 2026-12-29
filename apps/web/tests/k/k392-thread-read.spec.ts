@@ -6,10 +6,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { idOf, mockList, open as openList, rowsOf } from "./list-mock";
 import { MATCH_WIDTHS, matchMock } from "./stage2-match";
-import { cloneMe } from "./room-mock";
-import { EMPTY_SESSION } from "./ticket-talk-mock";
+import { dockAiTab, dockCount, dockTrigger, showDock, startDock } from "../_lib/dock";
 import {
   CREATED,
+  JUMP_PAIRS,
   KEN_W,
   MOCK_BASE,
   P_SATO_ID,
@@ -31,6 +31,7 @@ import {
   openDetail,
   openThread,
   overflowX,
+  pairsAt,
   panel,
   post,
   postOf,
@@ -71,17 +72,17 @@ const DRIVE: Record<string, (page: Page, w: number) => Promise<void>> = {
     await mockThread(page, { band: { stage: "hold" }, meta: OLDER_14 });
     await openDetail(page, w);
     await page.getByRole("link", { name: /^やり取り 3/ }).click();
-    await expect(talkTab(page)).toHaveAttribute("aria-current", "page");
+    await expect(talkTab(page)).toHaveAttribute("aria-current", "true");
   },
 };
 for (const [id, drive] of Object.entries(DRIVE)) {
   for (const w of MATCH_WIDTHS) {
-    if (id === "talk-narrow" && w === 1440) continue; // 飛び先は 1023 以下だけ（1440 は K392-UI-017 が「出ない」を見る）
+    if (id === "talk-narrow" && w === 1440) continue; // 下絵は狭い幅の状態（1440 の「やり取り 3」は K392-UI-017 が見る）
     test(`K392-UI-001 ${id} 幅 ${w}：絞り込み・並び・前の書き込みを見る・日付の区切り・書き込み・変更の 1 行・AI の実行・新しい印・空・読めない・飛び先の値がモックと同じ`, async ({
       browser,
     }) => {
       const { rows, bad } = await matchMock(browser, id, w, (page) => drive(page, w), {
-        pairs: READ_PAIRS,
+        pairs: pairsAt(id === "talk-narrow" ? [...READ_PAIRS, ...JUMP_PAIRS] : READ_PAIRS, w),
         base: MOCK_BASE,
         // 書く欄（K-393）・メニューの開く印（K-394）は別の葉が比べる
       });
@@ -106,12 +107,13 @@ test("K392-UI-002 詳細を開く：読む口（GET /tickets/:id/timeline?limit=
     return orig(req);
   };
   const asked = page.waitForRequest((r) => new URL(r.url()).pathname === `/api/v1/tickets/${TICKET}/timeline`);
+  await startDock(page, "ai"); // 新着の数は、AI のタブを見ている間も「やり取り」のタブに出る
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`/tickets/${TICKET}`);
   await asked; // 詳細の答えを止めている間に出た（段 1）
   release();
   await expect(page.getByRole("heading", { level: 1, name: /11 月分の請求書を送る/ })).toBeVisible();
-  const count = talkTab(page).locator(".k-talk-count");
+  const count = dockCount(page);
   await expect(count).toHaveText("1");
   await expect(count).toHaveAttribute("aria-label", "まだ読んでいない書き込み 1 件");
   await expect.poll(() => t.reads).toHaveLength(1);
@@ -121,12 +123,12 @@ test("K392-UI-002 詳細を開く：読む口（GET /tickets/:id/timeline?limit=
   await expect.poll(() => t.reads, "タブを押しても読み直さない").toHaveLength(1);
 });
 
-test("K392-UI-003 タブ「やり取り」を押す：古い順に 日付の区切り（10/28（火）・10/30（木）・11/01（土））・書き込み（名前・時刻・本文・知らせた）・変更の 1 行・仕組みの 1 行・AI の実行の 1 枚。属性に戻すと属性の中身", async ({
+test("K392-UI-003 タブ「やり取り」を押す：古い順に 日付の区切り（10/28（火）・10/30（木）・11/01（土））・書き込み（名前・時刻・本文・知らせた）・変更の 1 行・仕組みの 1 行・AI の実行の 1 枚。属性は本文の側にいつも見える", async ({
   page,
 }) => {
   await mockThread(page);
   await openThread(page);
-  await expect(talkTab(page)).toHaveAttribute("aria-current", "page");
+  await expect(talkTab(page)).toHaveAttribute("aria-current", "true");
   await expect(panel(page).locator(".k-talk-day")).toHaveText(["10/28（火）", "10/30（木）", "11/01（土）"]);
   await expect(articles(page)).toHaveCount(3);
   const taka = postOf(page, "高本 聖斗", "14:02");
@@ -162,18 +164,10 @@ test("K392-UI-004 新しい印：最後に開いた時刻より後のほかの�
   expect(req.postDataJSON()).toEqual({ seen_at: new Date("2025-11-01T10:41:00+09:00").toISOString() });
   await expect(postOf(page, "佐藤 花子", "10:41").locator(".k-talk-new")).toHaveText("新しい");
   await expect(postOf(page, "鈴木 一郎", "10:20").locator(".k-talk-new")).toHaveCount(0);
-  await expect(talkTab(page).locator(".k-talk-count")).toHaveText("1");
+  await expect(dockCount(page)).toHaveText("1");
   // K-1454：ほかのタブ（「項目」は無くなったので AI のタブ）へ替えて戻っても、最後に開いた時刻は書き直さない。
-  //   AI のタブが読む口（会話・自分の分身）を会話なしの答えで置く（置かないと土台の受け口の配列が返り、タブが落ちて詳細を読み直す）
-  await page.route(new RegExp(`/api/v1/tickets/${TICKET}/agent-session$`), (route, req) =>
-    req.method() === "GET"
-      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: EMPTY_SESSION }) })
-      : route.fallback(),
-  );
-  await page.route(/\/api\/v1\/clones\/me$/, (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: cloneMe("live") }) }),
-  );
-  await tabs(page).getByRole("button", { name: /のAI$/ }).click();
+  await dockAiTab(page).click();
+  await expect(feed(page)).toBeHidden();
   await talkTab(page).click();
   await expect(feed(page)).toBeVisible();
   await expect.poll(() => t.seen, "1 回開いた画面では 1 回だけ").toBe(1);
@@ -190,7 +184,7 @@ test("K392-UI-005 手順 S2 の失敗：最後に開いた時刻を書く口が 
   await expect(panel(page).getByRole("alert")).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: /11 月分の請求書を送る/ })).toBeVisible();
-  await talkTab(page).click();
+  await showDock(page, "talk");
   await expect.poll(() => t.seen).toBe(2);
 });
 
@@ -276,7 +270,7 @@ test("K392-UI-009 並び：「古い順 ▾」を押すと 古い順・新しい
   await expect.poll(() => t.reads).toHaveLength(1);
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: /11 月分の請求書を送る/ })).toBeVisible();
-  await talkTab(page).click();
+  await showDock(page, "talk");
   await expect(panel(page).getByRole("button", { name: "並び：新しい順" })).toBeVisible();
   await expect(articles(page).first()).toHaveAttribute("aria-label", "佐藤 花子 10:41");
   const other = await browser.newPage();
@@ -297,7 +291,7 @@ test("K392-UI-010 やり取りが空（仕組みの行も無い）：「まだ�
   await expect(
     panel(page).getByText("まだやり取りはありません。気づいたこと・聞きたいことを書いてください"),
   ).toBeVisible();
-  await expect(talkTab(page).locator(".k-talk-count")).toHaveCount(0);
+  await expect(dockCount(page)).toHaveCount(0);
   await expect(moreBtn(page)).toHaveCount(0);
 });
 
@@ -313,7 +307,7 @@ for (const [label, r] of [
     t.on.timeline = () => r;
     await openThread(page);
     await expect(panel(page).getByText("やり取りを読み込めませんでした")).toBeVisible();
-    await expect(talkTab(page).locator(".k-talk-count")).toHaveCount(0);
+    await expect(dockCount(page)).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1, name: /11 月分の請求書を送る/ })).toBeVisible();
     t.on.timeline = () => ok(THREAD_FULL(), meta() as unknown as Record<string, unknown>);
     await panel(page).getByRole("button", { name: "もう一度読む" }).click();
@@ -326,7 +320,7 @@ test("K392-UI-011 手順 S1 の失敗（網の切れ）：パネルの中に「�
   await mockThread(page);
   await page.route(new RegExp(`/api/v1/tickets/${TICKET}/timeline(\\?|$)`), (route) => route.abort("failed"));
   await openTicketOnly(page);
-  await talkTab(page).click();
+  await showDock(page, "talk");
   await expect(panel(page).getByText("やり取りを読み込めませんでした")).toBeVisible();
 });
 async function openTicketOnly(page: Page) {
@@ -419,32 +413,33 @@ test("K392-UI-016 本文は字として出す：HTML やスクリプトを動か
   expect(await page.evaluate(() => (window as unknown as { __k392?: number }).__k392)).toBeUndefined();
 });
 
-// ---------------------------------------------------------------- 狭い幅の飛び先
+// ---------------------------------------------------------------- 題名の下の「やり取り N」（K-2062：どの幅でも出て、右のパネルを開く）
 
-for (const w of [375, 768]) {
-  test(`K392-UI-017 幅 ${w}：題名の下に「やり取り 3 ↓」（書き込みの数・答えの post_count）。押すとパネルのやり取りまで動き、タブがやり取りになり、最後に開いた時刻を書く`, async ({
+for (const w of [375, 768, 1440]) {
+  test(`K392-UI-017 幅 ${w}：題名の下に「やり取り 3」（書き込みの数・答えの post_count）。押すと閉じていた右のパネルが「やり取り」のタブで開き、最後に開いた時刻を書く`, async ({
     page,
   }) => {
     const t = await mockThread(page, { meta: { new_count: 1 } });
     await openDetail(page, w);
-    const jump = page.getByRole("link", { name: "やり取り 3 ↓" });
+    const jump = page.getByRole("link", { name: "やり取り 3", exact: true });
     await expect(jump).toBeVisible();
+    await expect(panel(page), "閉じて始まる").toBeHidden();
+    expect(t.seen, "閉じている間は読んだことにしない").toBe(0);
     await jump.click();
-    await expect(talkTab(page)).toHaveAttribute("aria-current", "page");
+    await expect(talkTab(page)).toHaveAttribute("aria-current", "true");
     await expect(feed(page)).toBeInViewport();
     await expect.poll(() => t.seen).toBe(1);
   });
 }
-test("K392-UI-017 幅 1440 と書き込みが 0 件：飛び先は出ない", async ({ page }) => {
-  await mockThread(page);
-  await openDetail(page, 1440);
-  await expect(page.getByRole("link", { name: /^やり取り \d+ ↓/ })).toHaveCount(0);
-  const p2 = await page.context().newPage();
-  await mockThread(p2, { items: [CREATED()], meta: { post_count: 0 } });
-  await openDetail(p2, 375);
-  await expect(p2.getByRole("link", { name: /^やり取り \d+ ↓/ })).toHaveCount(0);
-  await p2.close();
-});
+for (const w of [375, 1440]) {
+  test(`K392-UI-017 幅 ${w}・書き込みが 0 件：題名の下に「やり取り N」は出ない（パネルのタブからは開ける）`, async ({
+    page,
+  }) => {
+    await mockThread(page, { items: [CREATED()], meta: { post_count: 0 } });
+    await openThread(page, w);
+    await expect(page.locator(".k-talk-jump")).toHaveCount(0);
+  });
+}
 
 // ---------------------------------------------------------------- 一覧の右に開く詳細・溢れ・キーボード・時刻
 
@@ -479,14 +474,17 @@ for (const w of [320, 375, 768, 1024, 1440]) {
   });
 }
 
-test("K392-UI-020 キーボード：Tab でタブ「やり取り」に移って Enter で開く・絞り込みの札も Tab と Enter で替わる・前の書き込みを見るも Enter で読む", async ({
+test("K392-UI-020 キーボード：引き金とタブ「やり取り」に焦点を置いて Enter で開く・絞り込みの札も Tab と Enter で替わる・前の書き込みを見るも Enter で読む", async ({
   page,
 }) => {
   const t = await mockThread(page, { meta: OLDER_14 });
   await openDetail(page);
+  await dockTrigger(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(panel(page)).toBeVisible();
   await talkTab(page).focus();
   await page.keyboard.press("Enter");
-  await expect(talkTab(page)).toHaveAttribute("aria-current", "page");
+  await expect(talkTab(page)).toHaveAttribute("aria-current", "true");
   t.on.timeline = () => ok([], meta() as unknown as Record<string, unknown>);
   await chip(page, "話だけ").focus();
   await page.keyboard.press("Enter");

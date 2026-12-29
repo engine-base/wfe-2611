@@ -10641,6 +10641,7 @@
     "PageBody",
     "PageHeader",
     "Section",
+    "SubPage",
     "Prose",
     "TextLink",
     "Row"
@@ -10650,6 +10651,7 @@
   {
    "file": "apps/web/components/k/me-sub",
    "exports": [
+    "MePage",
     "MeSub"
    ],
    "what": "自分の設定の第 2 ナビ（K-220・キャンバス MePC の aside.kn-sub）。自分の設定の画面の本文の中に、本文の箱の左に置く。"

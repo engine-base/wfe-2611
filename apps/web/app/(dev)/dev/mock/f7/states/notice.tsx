@@ -5,7 +5,8 @@
 //   重なる箱（お知らせ・探す）は Shell の上に出す。Shell の「探すを開いた」はスマホの帯の中の状態（props に無い）なので、375 の探すは虫眼鏡を 1 回押して開く（OpenMobileSearch）。
 //   キャンバスの絵：StOverlay（お知らせと探すが重なる）・MbNotify（スマホのお知らせ）。絵に無い状態の文は案（下絵の状態の一覧 B1〜B13）。
 import { useEffect, useState, type ReactNode } from "react";
-import { Shell, colorOf, type Group } from "@/components/k";
+import { colorOf, type Group } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { sampleStage } from "@/features/F4/ticket-list/sample-masters";
 import "@/features/F4/ticket-list/ticket-list.css";
 import { NumberCards } from "@/features/F7/due/views";
@@ -247,7 +248,7 @@ function Frame({
   children?: ReactNode;
 }) {
   return (
-    <Shell
+    <MockShell
       role="R1"
       screen="tickets"
       crumbs={[{ label: "チケット", href: "/tickets" }, { label: "自分に関わるもの" }]}
@@ -263,7 +264,7 @@ function Frame({
     >
       <Behind />
       {children}
-    </Shell>
+    </MockShell>
   );
 }
 

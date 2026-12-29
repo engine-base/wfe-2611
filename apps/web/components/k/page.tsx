@@ -1,6 +1,7 @@
 // ページの型（K-217・D-143.3）。見た目は page.css（キャンバスの実測）。どれもクラスの名前を出すだけの薄い部品。
 //   形：<PageBody labelledBy="x"><PageHeader id="x" title="…" sub="…" actions={…} /><Section title="…">…</Section></PageBody>
 //   帯は箱の幅いっぱい・ほかの子は左右 24px 内側（page.css の入れ子の決まり）
+import { AiDockBelow, AiDockSlot } from "./ai-dock-slot";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 
 /** 本文の箱（.k-root.k-page）。中に PageHeader と本文を並べる */
@@ -38,7 +39,26 @@ export function PageHeader({
       <h1 id={id}>{title}</h1>
       {sub ? <p className="k-page-sub">{sub}</p> : null}
       {actions ? <div className="k-page-acts">{actions}</div> : null}
+      <AiDockSlot />
     </header>
+  );
+}
+
+/** 見出しの帯を持たない画面（チケットの詳細・ナレッジ・届いた依頼・自分の設定）に足す共通のサブヘッダー（K-2061）。
+ *  帯は動かず、中身だけが流れる。h1 は中身の側に在るので、帯の題は見出しにしない。
+ *  見た目は見出しの帯（k-page-head）と同じ決まり（page.css）。名は分ける：k-page-head は中身の側の見出しだけを指す */
+export function SubPage({ title, bar, children }: { title?: string; bar?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="k-root k-subpage">
+      <header className="k-subbar">
+        {title ? <b>{title}</b> : null}
+        {bar}
+        <AiDockSlot />
+      </header>
+      <div className="k-subpage-body">
+        <AiDockBelow>{children}</AiDockBelow>
+      </div>
+    </div>
   );
 }
 

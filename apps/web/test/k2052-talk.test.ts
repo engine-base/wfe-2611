@@ -142,7 +142,7 @@ describe("分身の部屋の橋渡し", () => {
     void port.onSend("頼む", { files: [], seeing: true });
     expect(onSend).toHaveBeenCalledTimes(1);
     void port.onSend("例の言葉", { files: [], seeing: true });
-    expect(onStarter).toHaveBeenCalledWith("例の言葉");
+    expect(onStarter).toHaveBeenCalledWith("例の言葉", { files: [], seeing: true });
     expect(onSend).toHaveBeenCalledTimes(1);
   });
   it("K2052-UN-014 読みの様子を直す（読み中・無い・読めない）。AI の選びは使える人にだけ出す", () => {

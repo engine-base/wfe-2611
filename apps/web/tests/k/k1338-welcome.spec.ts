@@ -18,10 +18,12 @@ import {
   WELCOME_SEEN,
   WELCOME_SETUP_COOKIE,
   WELCOME_SETUP_DONE,
+  dockClosedOrigins,
   welcomeSeenState,
 } from "../_lib/welcome-seen";
 
-test.use({ storageState: { cookies: [], origins: [] } });
+// 右のパネルを閉じた覚え（K-2062）だけは置く（本文の幅を変えない）
+test.use({ storageState: { cookies: [], origins: dockClosedOrigins(process.env["BASE_URL"]) } });
 
 const MINT = "rgb(60, 200, 168)";
 const welcome = (page: Page) => page.getByRole("dialog", { name: "Kaname へようこそ" });

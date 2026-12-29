@@ -3,7 +3,7 @@
 //   キャンバス WsLog・WsSettings・EdDeleteWs。書き出し（持ち出し）は作らない（D-154.4）。キャンバスに無い状態（誤り・権限が無い）の字は仮
 import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { NoAccess } from "@/components/k";
+import { NoAccess, SubPage } from "@/components/k";
 import { initialOf } from "@/components/k/tone";
 import { DeleteWsDialog } from "@/features/F10/ws/delete-dialog";
 import { LogPage, type LogEntry, type LogPageProps } from "@/features/F10/ws/log";
@@ -107,7 +107,9 @@ export function renderWs(id: string, theme: Theme): ReactNode | null {
     case "lg-manager":
       return (
         <Frame theme={theme} viewer="sato" screen="audit" crumbs={[{ label: "記録" }]}>
-          <LogPage manager entries={[ENTRIES[0]!, ENTRIES[1]!]} />
+          <SubPage title="記録">
+            <LogPage manager entries={[ENTRIES[0]!, ENTRIES[1]!]} />
+          </SubPage>
         </Frame>
       );
     case "st-view":

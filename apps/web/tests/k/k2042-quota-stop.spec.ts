@@ -11,7 +11,8 @@ import { openAt } from "./f10-kit";
 import { BASE, MAN, PATH, SEC, bandBtn, bandOf, mock, saveBtn, used } from "./k2024-kit";
 import { cloneMe, openRoom } from "./room-mock";
 import { composer, mockTalk, thread, view } from "./talk-mock";
-import { TICKET, aiRegion, aiTab, mockTicketTalk, panelBox, session } from "./ticket-talk-mock";
+import { showDock } from "../_lib/dock";
+import { TICKET, aiRegion, mockTicketTalk, panelBox, session } from "./ticket-talk-mock";
 
 const ADMIN = "/settings/llm?from=quota";
 const MEMBER = "/account/ai-link?from=quota";
@@ -70,13 +71,14 @@ test("K2042-UI-002 チケットの会話（管理者）：送ると AI の動か
   await places(page);
   t.on.say = () => over(ADMIN);
   await openTicket(page);
-  await aiTab(page).click();
+  await showDock(page, "ai");
   await panelBox(page).fill(WORDS);
   await aiRegion(page).getByRole("button", { name: "送る", exact: true }).click();
   await expectArrived(page, AT_ADMIN);
   await expect.poll(() => t.says.length).toBe(1);
   await page.goBack();
-  await aiTab(page).click();
+  await expectArrived(page, /\/tickets\//);
+  await showDock(page, "ai");
   await expect(panelBox(page)).toHaveValue(WORDS);
   await expect.poll(() => t.says.length).toBe(1);
 });

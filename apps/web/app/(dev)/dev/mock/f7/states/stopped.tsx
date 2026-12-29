@@ -1,12 +1,14 @@
 "use client";
 // 段 8（F7）の下絵：止まった理由（K-486）と 消す・元に戻す（K-590）の状態（部品先行・枝 c/段8）。
 //   本番と同じ部品（features/F7/stopped・features/F7/delete・features/F4 の詳細の頭と一覧・components/k）を、決めた値で並べる。
-//   詳細の右のパネルは今の本線（detail-panel.tsx）と同じクラスと並び。本番では差し込み口（止まった帯・「…」）に F7 の部品が入る
+//   詳細は本番と同じ器（MockDetailPage：番号と操作はサブヘッダー・本文は 1 列・K-2062）。本番では差し込み口（止まった帯・「…」）に F7 の部品が入る
 //   画面に出す文はキャンバス（StFailed・TdMore・TdDelete）の字のまま。絵に無い所の文は部品のコメントに「案」と書いてある
-import { Bot, PanelRight } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
-import { Band, DocTools, Prose, Shell, Toaster, useNotify, type Crumb, type Group } from "@/components/k";
-import { DetailMeta, InertButton } from "@/features/F4/create-ticket/detail-head";
+import { Band, Prose, Toaster, useNotify, type Crumb, type Group } from "@/components/k";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
+import { MockDetailPage } from "@/app/(dev)/dev/mock/_shell/mock-detail";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
+import { InertButton, KindPill, StagePill, mmddWeek } from "@/features/F4/create-ticket/detail-head";
 import { ListTable } from "@/features/F4/ticket-list/list-table";
 import { ListViews } from "@/features/F4/ticket-list/list-views";
 import { sampleKind, sampleStage } from "@/features/F4/ticket-list/sample-masters";
@@ -19,6 +21,7 @@ import "@/features/F4/ticket-list/ticket-list.css";
 import type { RoleId } from "@/lib/nav";
 import type { Theme } from "@/lib/theme";
 import type { MockEntry } from "../types";
+import { NotionBody } from "../../f5/states/notion-frame";
 
 // ---------------------------------------------------------------- 見本の値（キャンバス StFailed・TdDelete の EG-128 と同じ顔ぶれ）
 const WHO = "高本のAI";
@@ -90,7 +93,7 @@ function Frame({
   const v = VIEWER[viewer];
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role={v.role}
         screen="tickets"
         crumbs={crumbs}
@@ -102,71 +105,9 @@ function Frame({
         theme={theme}
       >
         {children}
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
-  );
-}
-
-/** 詳細の右のパネル（今の detail-panel.tsx と同じクラスと並び） */
-function Panel({ me, assignee, due }: { me: string; assignee: string; due: string }) {
-  const secs: [string, [string, ReactNode][]][] = [
-    [
-      "担当",
-      [
-        ["担当者", assignee],
-        ["種別", "タスク"],
-        ["承認する人", "高本"],
-      ],
-    ],
-    [
-      "日付と時間",
-      [
-        ["開始日", "11/01（日）"],
-        ["期限", due],
-      ],
-    ],
-    [
-      "分類",
-      [
-        ["グループ", "営業（EG）"],
-        ["優先度", "中"],
-      ],
-    ],
-  ];
-  return (
-    <aside aria-label="チケットのパネル" className="k-detail-panel">
-      <button type="button" className="k-detail-panel-close" aria-label="パネルを閉じる" title="パネルを閉じる">
-        <PanelRight size={16} aria-hidden="true" />
-      </button>
-      <nav aria-label="パネルのタブ" className="k-detail-tabs">
-        <button type="button" aria-current="page">
-          属性
-        </button>
-        <button type="button" aria-disabled="true" tabIndex={-1} title="まだ使えません">
-          やり取り
-        </button>
-        <button type="button" aria-disabled="true" tabIndex={-1} title="まだ使えません">
-          <Bot size={14} aria-hidden="true" />
-          {`${me}のAI`}
-        </button>
-      </nav>
-      <div className="k-detail-panel-body">
-        {secs.map(([label, rows]) => (
-          <section key={label} aria-label={label} className="k-detail-panel-sec">
-            <h2>{label}</h2>
-            <dl className="k-detail-fields">
-              {rows.map(([k, v]) => (
-                <div key={k} className="k-detail-field">
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-      </div>
-    </aside>
   );
 }
 
@@ -182,7 +123,6 @@ interface DetailProps {
 }
 
 function Detail({ theme, t, viewer = "takamoto", band, more, dialog }: DetailProps) {
-  const me = VIEWER[viewer].name;
   return (
     <Frame
       theme={theme}
@@ -191,60 +131,55 @@ function Detail({ theme, t, viewer = "takamoto", band, more, dialog }: DetailPro
       approvals={1}
       dialog={dialog}
     >
-      <div className="k-detail">
-        <section className="k-root k-page" aria-labelledby="ticket-title">
-          <article className="k-detail-card">
-            <DetailMeta
-              ticket={{
-                number: t.number,
-                title: t.title,
-                created_at: "2026-11-01T00:12:00Z",
-                start_on: "2026-11-01",
-                due_on: t.due_on,
-              }}
-              kind={KIND}
-              stage={{ ...t.stage, ...sampleStage(t.stage.name) }}
-            />
-            <header className="k-page-head">
-              <div className="k-detail-title">
-                <h1 id="ticket-title" title={t.title}>
-                  {t.title}
-                </h1>
-              </div>
-              <div className="k-page-acts">
-                <InertButton>複製</InertButton>
-                <InertButton>
-                  <Bot size={13} aria-hidden="true" />
-                  {`${me}のAI と話す`}
+      <MockDetailPage
+        title={t.title}
+        slots={{
+          top: (
+            <>
+              <span className="k-ntop-number">{t.number}</span>
+              <span className="k-ntop-dim">作成 11/01 09:12</span>
+            </>
+          ),
+          acts: (
+            <>
+              <InertButton size="sm">複製</InertButton>
+              <InertButton size="sm">版と差分</InertButton>
+              {more ?? (
+                <InertButton label="ほかの操作" size="sm" className="k-detail-more">
+                  …
                 </InertButton>
-                {more ?? (
-                  <InertButton label="ほかの操作" className="k-detail-more">
-                    …
-                  </InertButton>
-                )}
-              </div>
-            </header>
-            {band ? <div className="k-detail-bands">{band}</div> : null}
-            <DocTools label="本文の道具" note="「/」で部品を入れる ・ 本文の版 1" />
-            <div className="k-detail-doc">
+              )}
+            </>
+          ),
+          values: {
+            stage: <StagePill stage={{ ...t.stage, ...sampleStage(t.stage.name) }} />,
+            kind: <KindPill kind={KIND} />,
+            assignee: <span>高本 聖斗</span>,
+            start: <span>{mmddWeek("2026-11-01")}</span>,
+            due: <span>{mmddWeek(t.due_on)}</span>,
+          },
+          band: band ?? null,
+          doc: (
+            <NotionBody>
               {t.sections.map((s) => (
                 <section key={s.key} className="k-section" aria-label={s.label}>
                   <h2 id={`sec-${s.key}`}>{s.label}</h2>
                   <Prose>{s.text}</Prose>
                 </section>
               ))}
-            </div>
-          </article>
-          <section className="k-detail-links" aria-label="子チケット・つながり">
-            <div className="k-detail-links-head">
-              <h2>子チケット・つながり</h2>
-              <InertButton size="sm">子を足す</InertButton>
-              <InertButton size="sm">つながりを足す</InertButton>
-            </div>
-          </section>
-        </section>
-        <Panel me={me} assignee="高本 聖斗" due="11/30（月）" />
-      </div>
+            </NotionBody>
+          ),
+          after: (
+            <section className="k-detail-links" aria-label="子チケット・つながり">
+              <div className="k-detail-links-head">
+                <h2>子チケット・つながり</h2>
+                <InertButton size="sm">子を足す</InertButton>
+                <InertButton size="sm">つながりを足す</InertButton>
+              </div>
+            </section>
+          ),
+        }}
+      />
     </Frame>
   );
 }
@@ -451,6 +386,7 @@ const DELETE_ENTRIES: readonly MockEntry[] = [
           <div className="k-list-head-row">
             <h1 id="tickets-title">チケット</h1>
             <span className="k-list-dim">すべてのグループ</span>
+            <AiDockSlot />
           </div>
           <ListViews view="all" />
         </header>

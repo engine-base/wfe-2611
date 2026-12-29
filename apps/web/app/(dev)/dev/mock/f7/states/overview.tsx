@@ -5,7 +5,8 @@
 //   自分に関わるものの表の日付は「今日」からの差で作る（表の区切り：期限切れ・今日まで・今週・来週以降は今の日付で決まるため）。行は描くたびに作り、更新の時刻は日本の今日の正午から引く（ファイルの頭で時計の分から 1 回だけ作ると、サーバーと画面で日付が日本の 0 時をまたいで食い違い React #418 になる・葉の CI 47871531807 の K460-UI-005）。
 //   概要は契約どおり（P5）：「残りの量」「分類ごと」は空の枠のグレー・マイルストーンは 0 件。ガントのマイルストーンの旗は部品の見本として 2 つ置く
 import type { ReactNode } from "react";
-import { Toaster, Shell, colorOf, type Crumb, type Group } from "@/components/k";
+import { Toaster, colorOf, type Crumb, type Group } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { MineChips, NumberCards, type MineChip } from "@/features/F7/due/views";
 import { CARDS, CHIPS } from "@/features/F7/saved/sample";
 import { ColumnSettings, COLUMN_KEYS, type Columns } from "@/features/F4/ticket-list/list-columns";
@@ -66,7 +67,7 @@ export function Frame({
 }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="tickets"
         crumbs={crumbs}
@@ -79,7 +80,7 @@ export function Frame({
         theme={theme}
       >
         {children}
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );

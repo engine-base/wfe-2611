@@ -7,7 +7,9 @@
 //   K-1404 の置き場 /dev/mock/v104-loading とは別。1 つの id ＝ 1 つの状態。状態の並びは { id, screen, label, ticket, leaf } の順と引用符を崩さない（機械が読む）
 import { ME_CRUMB, WS_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { LoadingBody, MeSub, PageBody, Shell, SkelBar, Toaster, type Crumb, type ShellProps } from "@/components/k";
+import { LoadingBody, MePage, PageBody, SkelBar, Toaster, type Crumb, type ShellProps } from "@/components/k";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { GroupMark } from "@/components/k/color-tag";
 import { WsHead, WsSub } from "@/features/F10/invite/views";
 import { LogPage } from "@/features/F10/ws/log";
@@ -83,7 +85,7 @@ function Frame({
 }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         workspace={{ name: WS_NAME, initial: "E" }}
         member={{ name: "高本", initial: "高" }}
@@ -97,7 +99,7 @@ function Frame({
         theme={theme}
       >
         {children}
-      </Shell>
+      </MockShell>
     </Toaster>
   );
 }
@@ -117,12 +119,7 @@ function Admin({ active, children }: { active: "log" | "settings" | "members"; c
 
 /** 自分の設定の第 2 ナビ（本番の MeShell と同じ組み立て） */
 function Me({ current, children }: { current: "notices" | "profile" | "credentials"; children: ReactNode }) {
-  return (
-    <div className="k-me-wrap">
-      <MeSub current={current} />
-      {children}
-    </div>
-  );
+  return <MePage current={current}>{children}</MePage>;
 }
 
 /** 一覧の頭（list-page.tsx の ListHead のグループの形と同じクラスと並び） */
@@ -135,6 +132,7 @@ function ListHead({ view }: { view: "calendar" | "gantt" }) {
         </GroupMark>
         <h1 id="tickets-title">営業</h1>
         <span className="k-list-dim">（EG）</span>
+        <AiDockSlot />
       </div>
       <ListViews view={view} scope="eg" />
     </header>

@@ -1,7 +1,8 @@
 "use client";
 // 段 10 の下絵の外枠（見ている人ごとの外枠・ナレッジの骨組み。ワークスペースの管理の骨組みは ws-frame.tsx＝K-672）
 import type { ReactNode } from "react";
-import { Shell, Toaster, type Crumb, type Group } from "@/components/k";
+import { SubPage, Toaster, type Crumb, type Group } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { KnowledgeLayout } from "@/features/F9/knowledge/knowledge-layout";
 import type { KnowledgeTreeProps } from "@/features/F9/knowledge/tree";
 import type { Viewer } from "@/features/F9/knowledge/samples";
@@ -38,7 +39,7 @@ export function Frame({ theme, viewer, screen, crumbs, children, dialog }: Frame
   const v = VIEWER[viewer];
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role={v.role}
         screen={screen}
         crumbs={crumbs}
@@ -50,7 +51,7 @@ export function Frame({ theme, viewer, screen, crumbs, children, dialog }: Frame
         built={BUILT}
       >
         {children}
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );
@@ -68,9 +69,11 @@ export function KnowledgeFrame({ tree, path, children, ...frame }: KnowledgeFram
   const crumbs: Crumb[] = [{ label: "ナレッジ", href: "/knowledge" }, ...path.map((label) => ({ label }))];
   return (
     <Frame {...frame} screen="knowledge" crumbs={crumbs}>
-      <KnowledgeLayout tree={tree} place={path.join(" › ") || "ナレッジ"}>
-        {children}
-      </KnowledgeLayout>
+      <SubPage title="ナレッジ">
+        <KnowledgeLayout tree={tree} place={path.join(" › ") || "ナレッジ"}>
+          {children}
+        </KnowledgeLayout>
+      </SubPage>
     </Frame>
   );
 }

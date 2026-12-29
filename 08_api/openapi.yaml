@@ -20101,6 +20101,26 @@ components:
           enum:
           - claude
           - chatgpt
+        seeing:
+          type: object
+          additionalProperties: false
+          required:
+          - label
+          properties:
+            label:
+              type: string
+              pattern: '[^ \t\n\r\v\f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
+              maxLength: 200
+            ticket_id:
+              type: string
+              format: uuid
+            page_id:
+              type: string
+              format: uuid
+          not:
+            required:
+            - ticket_id
+            - page_id
       additionalProperties: false
       x-operation: sendConversationMessage
       required:

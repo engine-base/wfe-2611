@@ -9,9 +9,11 @@
 //   上へ上げる（A112）は今回切らない。キャンバスに在るのは承認待ちの絞り込みの札（上位の承認・判断を仰がれた）だけで、今の本線どおりグレー
 import { WS_CRUMB } from "@/components/k/crumb-parents";
 import { useEffect, type ReactNode } from "react";
-import { Button, Checkbox, Prose, Shell, Toaster, useNotify, type Crumb, type Group } from "@/components/k";
+import { Button, Checkbox, Prose, Toaster, useNotify, type Crumb, type Group } from "@/components/k";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
-import { NotionDetailPage } from "@/features/F4/doc/notion/notion-parts";
+import { MockDetailPage } from "@/app/(dev)/dev/mock/_shell/mock-detail";
 import "@/features/F4/create-ticket/ticket-detail.css";
 import "@/features/F5/approve-complete/approve.css";
 import {
@@ -260,7 +262,7 @@ function Frame({
   const v = VIEWER[viewer];
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role={v.role}
         screen={screen}
         crumbs={crumbs}
@@ -272,7 +274,7 @@ function Frame({
         theme={theme}
       >
         {children}
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );
@@ -314,7 +316,7 @@ function Detail({ theme, viewer = "takamoto", band, assignee, approvals = 1, dia
         </>
       }
     >
-      <NotionDetailPage
+      <MockDetailPage
         title={TICKET.title}
         slots={{
           values: {
@@ -421,6 +423,7 @@ function Queue({
             あなたが決めるもの <span className="k63-count">{total} 件</span>
           </p>
           <Button className="k-ap-next" {...inert}>{`続けて裁く（${total} 件）`}</Button>
+          <AiDockSlot />
         </header>
         <div className="k-ap-body">
           <section className="k-ap-card k-hnd-q-table" aria-label="承認待ちの一覧">

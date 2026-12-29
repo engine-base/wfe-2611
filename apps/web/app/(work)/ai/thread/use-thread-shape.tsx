@@ -10,7 +10,6 @@ import type { TalkShape } from "@/features/F5/room/room-talk";
 import { roomName } from "@/features/F5/room/room-words";
 import { TalkNotice } from "@/features/F5/room/talk";
 import { jstDay, type ConversationRow, type ConversationView } from "@/features/F5/room/talk-words";
-import { NOT_FOUND, NO_RIGHT } from "@/features/F5/room/ticket-talk-panel";
 import { useCloneMe } from "@/features/F5/room/use-clone";
 import { reached, type SayResult } from "@/features/F5/room/use-talk";
 import {
@@ -28,6 +27,8 @@ import { call } from "@/lib/api/call";
 import { getToken } from "@/lib/api/client";
 
 const SCREEN = "clone-chat";
+const NO_RIGHT = "このチケットを直す権限が無いので、AI と話せません";
+const NOT_FOUND = "このチケットは見られません";
 
 async function readTicket(id: string): Promise<ThreadTicket | null> {
   try {
@@ -63,7 +64,7 @@ export function useThreadShape(
   });
   const say = useMutation({
     mutationFn: async (text: string): Promise<SayResult> => {
-      // 体は { text } だけ（K-763 の口の入力。右のパネルの use-ticket-talk.ts と同じ形）
+      // 体は { text } だけ（K-763 の口の入力）
       const body = { text } as unknown as Ops["sendTicketAgentMessage"]["body"];
       const r = await reached(
         call("sendTicketAgentMessage", { screenId: SCREEN, params: { id: ticketId ?? "" }, body }),

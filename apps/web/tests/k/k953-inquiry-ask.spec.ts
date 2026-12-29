@@ -4,7 +4,7 @@
 //   網の手前で差し替える（help-mock.ts・K-956）。本人の Bridge は届かせない。固定の待ちは使わない。
 //   テストはチケットを作る人が書き、実装する人は変えない
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
-import { loginAs, signupViaApi } from "../_lib/api";
+import { admin, loginAs, signupViaApi } from "../_lib/api";
 import { USER_WIDTHS, matchUser, overflowX } from "./f12-user-match";
 import { Q_NEW, err, mockHelp } from "./help-mock";
 import { expectDisabled } from "../_lib/hydrated";
@@ -24,6 +24,8 @@ const zip = (name: string, size: number) => ({ name, mimeType: "application/zip"
 let owner: Awaited<ReturnType<typeof signupViaApi>>;
 test.beforeAll(async () => {
   owner = await signupViaApi("株式会社ENGINE BASE");
+  // 下絵の本人と同じ名前（サブヘッダーの右端の「〈名前〉のAI」を比べる・K-2062）
+  await admin("update members set display_name = $2 where id = $1", [owner.memberId, "高本 聖斗"]);
 });
 
 async function openAsk(page: Page, query = "", width = 1440): Promise<void> {

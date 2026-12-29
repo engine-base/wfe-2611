@@ -4,6 +4,7 @@
 import { Bot, PanelRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/k";
+import { MockDetailPage } from "@/app/(dev)/dev/mock/_shell/mock-detail";
 import { InertButton, KindPill } from "@/features/F4/create-ticket/detail-head";
 import "@/features/F4/create-ticket/ticket-detail.css";
 import { Composer, Line, Post, RunCard, ThreadFilters, type Person } from "@/features/F6/thread/views";
@@ -19,6 +20,7 @@ import {
   type SpecRow,
 } from "@/features/F9/knowledge/ticket-views";
 import type { Theme } from "@/lib/theme";
+import { NotionBody } from "../f5/states/notion-frame";
 import { Frame } from "./frame";
 
 // 詳細の本文（段 5 の文書の木。読む形は DocView）
@@ -55,6 +57,8 @@ const TICKET_DOC: Doc = {
 
 const TITLE = "セイコー商事の 11 月分の請求書を送る";
 const NUMBER = "EG-119";
+const KIND = { name: "請求", color_key: "teal" };
+const CRUMBS = [{ label: "チケット", href: "/tickets" }, { label: NUMBER }];
 const TAKA: Person = { name: "高本 聖斗", initial: "高", tone: "lavender" };
 const SATO: Person = { name: "佐藤 花子", initial: "佐", tone: "teal" };
 // やり取りの AI の行は作者の無い行なので名前も顔も「AI」（本番と同じ・K-702）
@@ -99,7 +103,7 @@ const SPECS: readonly SpecRow[] = [
 function Meta() {
   return (
     <div className="k-detail-meta">
-      <KindPill kind={{ name: "請求", color_key: "teal" }} />
+      <KindPill kind={KIND} />
       <span data-part="number" className="k-detail-number">
         {NUMBER}
       </span>
@@ -121,26 +125,11 @@ function Meta() {
   );
 }
 
-function Fields({ rows }: { rows: readonly [string, string][] }) {
-  return (
-    <dl className="k-detail-fields">
-      {rows.map(([k, v]) => (
-        <div key={k} className="k-detail-field">
-          <dt>{k}</dt>
-          <dd>{v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function PanelTabs({ active }: { active: "items" | "talk" }) {
+function PanelTabs() {
   return (
     <nav aria-label="パネルのタブ" className="k-detail-tabs">
-      <button type="button" aria-current={active === "items" ? "page" : undefined}>
-        項目
-      </button>
-      <button type="button" aria-current={active === "talk" ? "page" : undefined}>
+      <button type="button">項目</button>
+      <button type="button" aria-current="page">
         やり取り
       </button>
       <button type="button" aria-disabled="true" tabIndex={-1} title="まだ使えません">
@@ -148,32 +137,6 @@ function PanelTabs({ active }: { active: "items" | "talk" }) {
         高本のAI
       </button>
     </nav>
-  );
-}
-
-function ItemsBody() {
-  return (
-    <div className="k-detail-panel-body">
-      <section aria-label="担当" className="k-detail-panel-sec">
-        <h2>担当</h2>
-        <Fields
-          rows={[
-            ["担当者", "高本 聖斗"],
-            ["承認する人", "佐藤 花子"],
-          ]}
-        />
-      </section>
-      <section aria-label="日付と時間" className="k-detail-panel-sec">
-        <h2>日付と時間</h2>
-        <Fields
-          rows={[
-            ["開始日", "11/20（金）"],
-            ["期限", "11/27（金）"],
-          ]}
-        />
-      </section>
-      <SpecList rows={SPECS} />
-    </div>
   );
 }
 
@@ -246,25 +209,10 @@ function TalkBody({ later }: { later: boolean }) {
   );
 }
 
-function Detail({
-  theme,
-  tab,
-  later = false,
-  dialog,
-}: {
-  theme: Theme;
-  tab: "items" | "talk";
-  later?: boolean;
-  dialog?: ReactNode;
-}) {
+/** 右のパネルのやり取りの中身を見せる形（中の行を本番と比べる K-702 の下絵。パネルは前の形のまま開いて置く） */
+function TalkDetail({ theme, later = false }: { theme: Theme; later?: boolean }) {
   return (
-    <Frame
-      theme={theme}
-      viewer="taka"
-      screen="tickets"
-      crumbs={[{ label: "チケット", href: "/tickets" }, { label: NUMBER }]}
-      dialog={dialog}
-    >
+    <Frame theme={theme} viewer="taka" screen="tickets" crumbs={CRUMBS}>
       <div className="k-detail">
         <section className="k-root k-page" aria-labelledby="ticket-title">
           <article className="k-detail-card">
@@ -290,10 +238,47 @@ function Detail({
           <button type="button" className="k-detail-panel-close" aria-label="パネルを閉じる" title="パネルを閉じる">
             <PanelRight size={16} aria-hidden="true" />
           </button>
-          <PanelTabs active={tab} />
-          {tab === "talk" ? <TalkBody later={later} /> : <ItemsBody />}
+          <PanelTabs />
+          <TalkBody later={later} />
         </aside>
       </div>
+    </Frame>
+  );
+}
+
+/** 本番と同じ形（番号と操作はサブヘッダー・本文は 1 列・確認項目は本文の下・K-2062）に、完了を止める小窓を重ねる */
+function BlockedDetail({ theme }: { theme: Theme }) {
+  return (
+    <Frame
+      theme={theme}
+      viewer="taka"
+      screen="tickets"
+      crumbs={CRUMBS}
+      dialog={<CompleteBlockedDialog target={`${NUMBER} ${TITLE}`} left={SPECS.filter((s) => !s.done)} />}
+    >
+      <MockDetailPage
+        title={TITLE}
+        extra={<SpecList rows={SPECS} />}
+        slots={{
+          top: (
+            <>
+              <span className="k-ntop-number">{NUMBER}</span>
+              <span className="k-ntop-dim">作成 11/20 09:40</span>
+            </>
+          ),
+          values: {
+            kind: <KindPill kind={KIND} />,
+            assignee: <span>高本 聖斗</span>,
+            start: <span>11/20（金）</span>,
+            due: <span>11/27（金）</span>,
+          },
+          doc: (
+            <NotionBody>
+              <DocView doc={TICKET_DOC} />
+            </NotionBody>
+          ),
+        }}
+      />
     </Frame>
   );
 }
@@ -301,17 +286,11 @@ function Detail({
 export function renderTicket(id: string, theme: Theme): ReactNode | null {
   switch (id) {
     case "tk-guard":
-      return <Detail theme={theme} tab="talk" />;
+      return <TalkDetail theme={theme} />;
     case "tk-opened":
-      return <Detail theme={theme} tab="talk" later />;
+      return <TalkDetail theme={theme} later />;
     case "tk-blocked":
-      return (
-        <Detail
-          theme={theme}
-          tab="items"
-          dialog={<CompleteBlockedDialog target={`${NUMBER} ${TITLE}`} left={SPECS.filter((s) => !s.done)} />}
-        />
-      );
+      return <BlockedDetail theme={theme} />;
     default:
       return null;
   }

@@ -16,6 +16,7 @@ const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms)
 export interface Sim {
   port: TalkPort;
   tools: TalkTools;
+  clear: () => void;
 }
 
 function useChoice(first: string, options: TalkChoice["options"]): TalkChoice {
@@ -311,7 +312,14 @@ export function useTalkSim(place: Place, c: TalkCase): Sim {
       },
     },
   };
-  return { port, tools };
+  /** 新しい会話：動いている返事を止め、まだ話していない形に戻す */
+  const clear = () => {
+    run.current += 1;
+    setItems([]);
+    setPhase("idle");
+    setOlder({ more: false, busy: false });
+  };
+  return { port, tools, clear };
 }
 
 /** 資料の場合：本物の部品に、見本の資料を置く（人が手元から置くのと同じ合図） */

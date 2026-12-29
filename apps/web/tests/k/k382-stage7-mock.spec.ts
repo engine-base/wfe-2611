@@ -3,7 +3,7 @@
 //   的：開発用の置き場 /dev/mock/f6（索引）と /dev/mock/f6/<状態>。モックは本番と同じ部品（features/F6/{progress,thread,decisions}/views.tsx・
 //     詳細の部品 features/F4/create-ticket/detail-head.tsx・components/k）を決めた値で並べたもの（段 7 の下絵・代表の OK answer=fabd031f9b37）。
 //   差し込み口の先（K-380 が置いた features/F6/detail-slots.tsx）は、区画ごとのファイルに配る：scope.tsx（DetailScope）・progress/slot.tsx（StageSlot・HoldBandSlot・ActualTimeSlot・EstimateSlot）・
-//     decisions/slot.tsx（SectionSlot）・thread/panel.tsx（PanelTabsSlot・TitleSlot）・prefetch.ts（usePrefetchDetail・詳細の本体が詳細と同時に呼ぶ先読み。
+//     decisions/slot.tsx（SectionSlot）・thread/panel.tsx（TalkTabSlot・TitleSlot）・prefetch.ts（usePrefetchDetail・詳細の本体が詳細と同時に呼ぶ先読み。
 //     中で thread/prefetch.ts の usePrefetchThread（K-392 が中身）と decisions/prefetch.ts の usePrefetchDecisions（K-397 が中身）を呼ぶ）。
 //     この葉ではどれも「まだ」（中身をそのまま返すか null・先読みは何もしない）で、本番の詳細は今のまま。
 //     後ろの画面の葉が直す入れ物 thread/composer.tsx・message-menu.tsx・from-message.tsx・composer-stage.tsx もこの葉が「まだ」（null を返す）で置く。
@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { isBuilt } from "../../lib/built-routes";
 import { mockApi, openTicket } from "../features/F5/approve-complete.harness";
+import { dockTabs, showDock } from "../_lib/dock";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../../../..");
@@ -154,7 +155,7 @@ test("K382-SL-001 差し込み口の先 features/F6/detail-slots.tsx は区画�
     ["./scope", ["DetailScope"]],
     ["./progress/slot", ["StageSlot", "HoldBandSlot", "ActualTimeSlot", "EstimateSlot"]],
     ["./decisions/slot", ["SectionSlot"]],
-    ["./thread/panel", ["PanelTabsSlot", "TitleSlot"]],
+    ["./thread/panel", ["TalkTabSlot", "TitleSlot"]],
     ["./prefetch", ["usePrefetchDetail"]],
   ];
   const bad: string[] = [];
@@ -170,7 +171,7 @@ test("K382-SL-001 差し込み口の先 features/F6/detail-slots.tsx は区画�
     ["scope.tsx", "DetailScope"],
     ["progress/slot.tsx", "StageSlot"],
     ["decisions/slot.tsx", "SectionSlot"],
-    ["thread/panel.tsx", "PanelTabsSlot"],
+    ["thread/panel.tsx", "TalkTabSlot"],
     ["thread/composer.tsx", "TalkComposer"],
     ["thread/message-menu.tsx", "MessageMenu"],
     ["thread/from-message.tsx", "FromMessageAction"],
@@ -348,8 +349,9 @@ test("K382-UI-008 本番の詳細（/tickets/<id>・幅 1440・作業中）は�
   const stage = page.locator('section.k-props .k-prop-row[data-prop="stage"] [data-part="stage"]');
   await expect(stage).toHaveText("作業中");
   expect(await stage.evaluate((e) => e.tagName)).toBe("SPAN");
-  const tabs = page.getByRole("navigation", { name: "パネルのタブ" });
-  await expect(tabs.getByRole("button")).toHaveText(["やり取り", "高本のAI"]); // K-1454：タブ「項目」は無くなった
+  await showDock(page, "talk");
+  const tabs = dockTabs(page);
+  await expect(tabs.getByRole("button")).toHaveText(["高本のAI", "やり取り"]); // K-1454：タブ「項目」は無くなった
   // やり取りのタブは在って名前が「やり取り」であることだけを見る（押せる形にするのは K-392・押せることは K392 の行と前からの K226-UI-008 が見る）
   await expect(tabs.getByRole("button", { name: "やり取り", exact: true })).toHaveCount(1);
   // K-1454：実績時間の行は値を渡したときだけ出す（K-1454.md 置き場所を移す表・K1454-UI-002「実績時間の行は出ない」）

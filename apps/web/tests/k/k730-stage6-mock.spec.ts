@@ -20,6 +20,7 @@ import {
   type Band,
 } from "../features/F5/approve-complete.harness";
 import { expectDisabled } from "../_lib/hydrated";
+import { dockAiTab, dockTabs, dockTalkTab, dockTrigger } from "../_lib/dock";
 import { expectArrived } from "../_lib/arrive";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -81,7 +82,7 @@ const SLOTS: Record<string, string[]> = {
   "fills/queue-history.tsx": ["QueueHistorySlot"],
   "fills/queue-focus.tsx": ["QueueFocusSlot"],
   "fills/queue-bulk.tsx": ["QueueBulkSlot"],
-  "fills/talk.tsx": ["TalkActSlot", "TicketAiTabButtonSlot", "TicketAiTabSlot"],
+  "fills/talk.tsx": ["TalkActSlot", "TicketAiTabButtonSlot"],
 };
 /** 帯・承認待ち・右のパネルのファイルが import する器 */
 const USES: Record<string, string[]> = {
@@ -113,7 +114,6 @@ const USES: Record<string, string[]> = {
   ],
   "features/F5/approve-complete/queue-card.tsx": ["QueueToolsSlot", "QueueBulkSlot", "QueueCheckCellSlot"],
   "features/F6/thread/views.tsx": ["TicketAiTabButtonSlot"],
-  "features/F6/thread/panel.tsx": ["TicketAiTabSlot"],
 };
 
 async function guard(page: Page, seen: string[] = []) {
@@ -195,10 +195,10 @@ test("K730-UI-004 守り：94 の状態を開く間、口（/api/）にも本人
 
 // ---------------------------------------------------------------- 器と先（ファイル）
 
-test("K730-UI-005 入口：器 features/F5/more/slots.tsx が 19 個の差し込み口と TicketTrail・TicketNotice を export し、先 fills/ の 10 ファイルがそれぞれの …Fill（と useQueueQuery）を export する。先は口を呼ばない", () => {
+test("K730-UI-005 入口：器 features/F5/more/slots.tsx が 18 個の差し込み口と TicketTrail・TicketNotice を export し、先 fills/ の 10 ファイルがそれぞれの …Fill（と useQueueQuery）を export する。先は口を呼ばない", () => {
   const slots = read(join(MORE, "slots.tsx"));
   const all = Object.values(SLOTS).flat();
-  expect(all).toHaveLength(19);
+  expect(all).toHaveLength(18); // K-2062：右のパネルは外枠の物になり TicketAiTabSlot が無くなった
   for (const n of [...all, "TicketTrail", "TicketNotice"])
     expect(slots, `slots.tsx に ${n} が無い`).toMatch(new RegExp(`export function ${n}\\b`));
   for (const [file, names] of Object.entries(SLOTS)) {
@@ -337,14 +337,18 @@ test("K730-UI-012 画面：承認の確かめの小窓（取り消せない・�
   await expectDisabled(d.getByRole("button", { name: "承認して送る", exact: true }));
 });
 
-test("K730-UI-013 画面：右のパネルのタブに「やり取り」「高本のAI」が順に在り、開いたときは「やり取り」が今いるタブ。「項目」タブは無い（K-1454 で項目は題名の下の属性の並びへ移った・answer=995d11b3a16a。前は「項目」「やり取り」「高本のAI」の 3 つ・K-571・D-150.36）", async ({
+test("K730-UI-013 画面：右のパネル（外枠の物・K-2062）のタブに「高本のAI」「やり取り」が順に在り、サブヘッダーのボタンで開いたときは「高本のAI」が今いるタブで、「やり取り」を選ぶと替わる。「項目」タブは無い（K-1454 で項目は題名の下の属性の並びへ移った・answer=995d11b3a16a。前は「項目」「やり取り」「高本のAI」の 3 つ・K-571・D-150.36）", async ({
   page,
 }) => {
   await mockApi(page, { stage: "doing", can_delegate: true });
   await openTicket(page);
-  const tabs = page.getByRole("navigation", { name: "パネルのタブ", exact: true });
-  await expect(tabs.getByRole("button")).toHaveText(["やり取り", "高本のAI"]);
-  await expect(tabs.getByRole("button", { name: "やり取り", exact: true })).toHaveAttribute("aria-current", "page");
+  await dockTrigger(page).click();
+  const tabs = dockTabs(page);
+  await expect(tabs.getByRole("button")).toHaveText(["高本のAI", "やり取り"]);
+  await expect(dockAiTab(page)).toHaveAttribute("aria-current", "true");
+  await dockTalkTab(page).click();
+  await expect(dockTalkTab(page)).toHaveAttribute("aria-current", "true");
+  await expect(dockAiTab(page)).not.toHaveAttribute("aria-current");
   await expect(tabs.getByRole("button", { name: "項目", exact: true })).toHaveCount(0);
 });
 

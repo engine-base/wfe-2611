@@ -4,9 +4,9 @@
 import { Bot } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Theme } from "@/lib/theme";
-import { Button } from "@/components/k";
+import { Button, SubPage } from "@/components/k";
 import { Frame, Toast } from "../f4/frame";
-import { NotionDetailPage } from "@/features/F4/doc/notion/notion-parts";
+import { MockDetailPage } from "@/app/(dev)/dev/mock/_shell/mock-detail";
 import "@/features/F4/body-edit/body-edit.css";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
 import { MoreMenu } from "@/features/F4/detail-more/views";
@@ -107,7 +107,7 @@ function detail(o: DetailOpts): ReactNode {
   );
 }
 
-/** 本文を直す形（K-447）：本番と同じ K-1454 の詳細の器（NotionDetailPage・帯・確かめの箱は列の中・本文の上）に、本文の場所だけ差し込む
+/** 本文を直す形（K-447）：本番と同じ K-1454 の詳細の器（MockDetailPage・帯・確かめの箱は列の中・本文の上）に、本文の場所だけ差し込む
  *  （K-1454 の範囲の回 4 回目・PM の決め：下絵の詳細の枠を本番の形に）。直している間は上の行の操作を引っ込める（本番の body-edit.css） */
 export function editDetail(o: {
   theme: Theme;
@@ -119,7 +119,7 @@ export function editDetail(o: {
   const { theme, dialog, above, writing = false, enter } = o;
   return (
     <Frame theme={theme} crumbs={[{ label: "チケット", href: "/tickets" }, { label: "EG-119" }]} dialog={dialog}>
-      <NotionDetailPage
+      <MockDetailPage
         slots={{
           ...(writing ? { acts: <></> } : {}),
           doc: (
@@ -244,10 +244,12 @@ export function renderMore(id: string, theme: Theme): ReactNode | null {
           crumbs={[{ label: "チケット", href: "/tickets" }, { label: "EG-119" }, { label: "版と差分" }]}
           dialog={<Toast title="項目の変更を版 2 の形に戻しました" />}
         >
-          <div className="k-root k-page">
-            <VersionsHead />
-            <VersionsView field="項目の変更" restored />
-          </div>
+          <SubPage title="チケット">
+            <div className="k-root k-page">
+              <VersionsHead />
+              <VersionsView field="項目の変更" restored />
+            </div>
+          </SubPage>
         </Frame>
       );
     default:

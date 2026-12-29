@@ -38,6 +38,7 @@ export {
 } from "./notice";
 export { Dialog, Confirm, type DialogProps, type ConfirmProps } from "./dialog";
 export { ThemeSwitch, applyTheme } from "./theme";
+export type { DockTab, ShellAi } from "./ai-dock-slot";
 export { Shell, type ShellProps, type Crumb, type Group } from "./shell";
 export { navFor, type NavItem, type ShellNav } from "./nav-model";
 export {
@@ -61,8 +62,8 @@ export {
   type SkelWidth,
 } from "./skeleton";
 export { PAGE_ERROR, errorCodeOf, errorText, type ErrorText, type PageErrorCode } from "./error-of";
-export { PageBody, PageHeader, Section, Prose, TextLink, Row } from "./page";
-export { MeSub, type MeSubExtra, type MeSubKey } from "./me-sub";
+export { PageBody, PageHeader, Section, SubPage, Prose, TextLink, Row } from "./page";
+export { MePage, MeSub, type MeSubExtra, type MeSubKey } from "./me-sub";
 export { Band, BandCaution, BandLine, NoticeBox, type BandProps, type BandTone } from "./band";
 export { DocTools, DOC_TOOL_ITEMS, type DocToolsProps } from "./doc-tools";
 export { SearchField, type SearchFieldProps } from "./search-field";

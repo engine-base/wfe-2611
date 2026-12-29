@@ -237,7 +237,7 @@ test("K252-UI-015 開けないグループ（見えない・無い・uuid でな
   }
 });
 
-test('K252-UI-016 行を押して開く窓（詳細の部品 layout="side"・v1.0.4 から K-1411 の窓）には、詳細の頁の右のパネル（チケットのパネル・パネルのタブ・パネルを開く／閉じるボタン）を出さない。題名は h2 で、h1 は一覧の 1 つ（詳細の本文 K-226 の形の上に足す・2026-11-16 の PM の決め）', async ({
+test('K252-UI-016 行を押して開く窓（詳細の部品 layout="side"・v1.0.4 から K-1411 の窓）の中には、右のパネル（外枠の物・K-2062）・そのタブ・開くボタンを出さない。題名は h2 で、h1 は一覧の 1 つ（詳細の本文 K-226 の形の上に足す・2026-11-16 の PM の決め）', async ({
   page,
 }) => {
   await mockList(page);
@@ -245,11 +245,10 @@ test('K252-UI-016 行を押して開く窓（詳細の部品 layout="side"・v1.
   await rowsOf(page).first().getByRole("link", { name: "チケット 1" }).click();
   await expect(side(page)).toContainText("チケット 1");
   await expect(side(page).getByRole("complementary", { name: "チケットのパネル" })).toHaveCount(0);
-  await expect(page.getByRole("complementary", { name: "チケットのパネル" })).toHaveCount(0);
-  await expect(side(page).getByRole("navigation", { name: "パネルのタブ" })).toHaveCount(0);
-  // パネルを閉じた形（「パネルを開く」で 400px の中にパネルが開ける）でも作らない
-  await expect(side(page).getByRole("button", { name: "パネルを開く" })).toHaveCount(0);
-  await expect(side(page).getByRole("button", { name: "パネルを閉じる" })).toHaveCount(0);
+  // 右のパネルは外枠が 1 つだけ持つ（一覧のサブヘッダーの引き金で開く）。窓の中に 2 つ目を作らず、「やり取り」のタブも足さない
+  await expect(side(page).locator("#k-ai-dock, .k-dock-open")).toHaveCount(0);
+  await expect(page.locator("#k-ai-dock")).toHaveCount(1);
+  await expect(page.locator('nav[aria-label="右のパネルの切り替え"]')).toHaveCount(0);
   await expect(side(page).getByRole("heading", { level: 2, name: "チケット 1" })).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
 });

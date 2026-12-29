@@ -6,6 +6,7 @@
 import type { Route } from "next";
 import { Bot, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import "./room.css";
 
 export type RoomTab = "now" | "talk" | "done";
@@ -115,6 +116,7 @@ export function RoomHead({
         </div>
       </div>
       <RoomTabs active={active} links={links} knowledgeHref={knowledgeHref} extra={extraTabs} />
+      <AiDockSlot />
     </header>
   );
 }

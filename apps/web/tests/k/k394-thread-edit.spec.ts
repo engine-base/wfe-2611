@@ -20,6 +20,7 @@ import {
   jstAt,
   mockThread,
   openThread,
+  pairsAt,
   overflowX,
   panel,
   post,
@@ -78,7 +79,7 @@ for (const [id, drive] of Object.entries(DRIVE)) {
       browser,
     }) => {
       const { rows, bad } = await matchMock(browser, id, w, (page) => drive(page, w), {
-        pairs: EDIT_PAIRS,
+        pairs: pairsAt(EDIT_PAIRS, w),
         base: MOCK_BASE,
       });
       expect(rows.length, "比べた役がある").toBeGreaterThan(1);
@@ -283,9 +284,7 @@ for (const [label, reply, text] of [
     await expect(dialog(page).getByRole("alert")).toContainText(text.slice(0, 10));
     // 知らせを出した確かめの小窓（alertdialog・modal）は開いたままなので、後ろのパネルは読み上げの木から外れる（aria-hidden）。見えているかで確かめる
     await expect(
-      page
-        .getByRole("complementary", { name: "チケットのパネル", includeHidden: true })
-        .getByRole("article", { name: "高本 聖斗 11:02", exact: true, includeHidden: true }),
+      page.locator("#k-ai-dock").getByRole("article", { name: "高本 聖斗 11:02", exact: true, includeHidden: true }),
     ).toBeVisible();
   });
 }

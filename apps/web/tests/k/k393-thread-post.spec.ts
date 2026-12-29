@@ -8,6 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { CATALOG as ENTRIES } from "../../../../packages/errors/src/catalog";
 import { countWrites, expectInert } from "./kit";
 import { MATCH_WIDTHS, matchMock } from "./stage2-match";
+import { showDock } from "../_lib/dock";
 import {
   COMPOSE_PAIRS,
   CREATED,
@@ -26,6 +27,7 @@ import {
   meta,
   mockThread,
   openThread,
+  pairsAt,
   overflowX,
   pair,
   panel,
@@ -53,7 +55,7 @@ const composerAlert = (page: Page) => panel(page).locator(".k-talk-composer").ge
 
 // ---------------------------------------------------------------- モックと本番の突き合わせ
 /** matchMock がモックを開く画面の大きさ（stage2-match.ts と同じ）。openThread（土台の openTicket）は高さを 1000 にするので、比べる前に戻す
- *  （書く欄はパネルの下に付くので、高さが違うとパネルの上端からの y がずれる） */
+ *  （書く欄はパネルの下に付くので、高さをそろえる） */
 const matchViewport = (page: Page, w: number) => page.setViewportSize({ width: w, height: w === 375 ? 812 : 900 });
 const DRIVE: Record<string, (page: Page, w: number) => Promise<void>> = {
   "talk-compose": async (page, w) => {
@@ -87,6 +89,7 @@ const TOOLS_WITHOUT_STAGE = pair(
   "talk-tools",
   'aside.k-detail-panel .k-talk-tools button[aria-label$="（まだ使えません）"]',
   ["y", "font-size", "texts"],
+  "composer",
 );
 const pairsOf = (id: string) =>
   id === "talk-cannot" ? COMPOSE_PAIRS : COMPOSE_PAIRS.map((p) => (p.name === "talk-tools" ? TOOLS_WITHOUT_STAGE : p));
@@ -96,7 +99,7 @@ for (const [id, drive] of Object.entries(DRIVE)) {
       browser,
     }) => {
       const { rows, bad } = await matchMock(browser, id, w, (page) => drive(page, w), {
-        pairs: pairsOf(id),
+        pairs: pairsAt(pairsOf(id), w),
         base: MOCK_BASE,
       });
       expect(new Set(rows.map((r) => r.part)), "書く欄で比べた").toContain("talk-box");
@@ -443,10 +446,7 @@ test("K393-UI-014 書きかけ：送るまでその端末に残る（一覧へ�
   await expect(box(page)).toHaveValue("書きかけの字");
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: /11 月分の請求書を送る/ })).toBeVisible();
-  await panel(page)
-    .getByRole("navigation", { name: "パネルのタブ" })
-    .getByRole("button", { name: /^やり取り/ })
-    .click();
+  await showDock(page, "talk");
   await expect(box(page)).toHaveValue("書きかけの字");
   expect(
     await page.evaluate(() => Object.keys(window.localStorage).filter((k) => k.startsWith("kaname.thread.draft."))),

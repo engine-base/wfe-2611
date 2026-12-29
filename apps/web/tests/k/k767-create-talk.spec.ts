@@ -1,4 +1,5 @@
-// K-767「画面：チケットを作る画面の右の AI との会話（会話の欄・送る／止める・書きながら・作業中の 1 行・言うたびに欄の今の中身を渡した印・PC がまだ・スマホは頭の［AI と話して作る］で全画面）と、作った後に会話をチケットへ移す」の画面の試験（実 Chrome・実装より先に積む）。
+// K-767「画面：チケットを作る画面の右の AI との会話（会話の欄・送る／止める・書きながら・作業中の 1 行・言うたびに欄の今の中身を渡した印・PC がまだ・スマホも同じボタンで全画面）と、作った後に会話をチケットへ移す」の画面の試験（実 Chrome・実装より先に積む）。
+//   K-2062 から、会話は外枠の右のパネル（aside#k-ai-dock）の中に出る。
 //   正のモック：/dev/mock/f5 の create-talk-empty・create-talk-thinking・create-talk-writing・create-talk-edited・create-talk-error・create-talk-nopc・
 //   create-talk-mobile・create-talk-mobile-form・tk-talk-from-create（代表 OK：2026-11-23・D-153.17・D-153.35・D-153.36）。案のカード（create-talk-proposal ほか）は K-777。
 //   作る画面は段 5 の K-442（tests/k/create-mock.ts の mockCreate）。会話の口は create-talk-mock.ts の mockCreateTalk。「見たもの」は出さない（D-153.34）。
@@ -28,6 +29,7 @@ import { MATCH_WIDTHS, matchMock } from "./stage2-match";
 import type { FidelityPair } from "../../../../scripts/ci/fidelity_compare.mjs";
 import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
+import { dock, dockAiTab, dockClose, dockTrigger } from "../_lib/dock";
 
 const titleBox = (p: Page) => p.getByRole("textbox", { name: /^題名/ });
 const openTalk = async (p: Page, w = 1440) => {
@@ -63,7 +65,7 @@ const typeEdited = async (p: Page) => {
   }
 };
 
-test("K767-UI-001 入口：作り方の「AI と話して作る」が押せる形になり、押すと欄の右に会話（頭「高本のAIと話して作る」・「何を作りたいか、話しかけてください」と例 3 つ）が開き、道に how=ai が付く。会話の口はまだ呼ばない", async ({
+test("K767-UI-001 入口：作り方の「AI と話して作る」が押せる形になり、押すと右のパネル（頭「高本のAI」）の中に作る会話（「何を作りたいか、話しかけてください」と例・札「作りかけのチケット」）が開き、道に how=ai が付く。会話の口はまだ呼ばない", async ({
   page,
 }) => {
   const t = await mockCreateTalk(page);
@@ -71,8 +73,10 @@ test("K767-UI-001 入口：作り方の「AI と話して作る」が押せる�
   await expect(howAi(page)).not.toHaveAttribute("aria-disabled", "true");
   await howAi(page).click();
   await expect(howAi(page)).toHaveAttribute("aria-current", "true");
-  // 題は見出し h2（PM の決め 2026-11-28・K767-UI-020）
-  await expect(chatSide(page).locator(".k-room-chat-title h2")).toHaveText("高本のAIと話して作る");
+  // K-2062：会話は外枠の右のパネルの中。題はパネルの頭の見出し h2
+  await expect(dock(page).getByRole("region", { name: "AI との会話", exact: true })).toBeVisible();
+  await expect(dock(page).locator(".k-dock-head h2")).toHaveText("高本のAI");
+  await expect(chatSide(page).locator(".k-aitalk-seeing")).toContainText("作りかけのチケット");
   await expect
     .poll(async () => (await startTitle(page).textContent())?.replace(/⁠/g, ""))
     .toBe("何を作りたいか、話しかけてください");
@@ -311,28 +315,33 @@ test("K767-UI-013 二度押し：［送る］の答えを待つ間は処理中�
   await expect.poll(() => t.starts).toBe(1);
 });
 
-test("K767-UI-014 スマホ（375）：欄の画面の頭に［AI と話して作る］がいつも出て、押すと道に how=ai が付き会話が全画面・「‹」（欄へ戻る）で欄の画面に戻り how=ai が外れる", async ({
+test("K767-UI-014 スマホ（375）：作り方の［AI と話して作る］を押すと道に how=ai が付き、会話が入った右のパネルが画面の幅いっぱいに出る。「閉じる」で欄の画面に戻り how=ai が外れる", async ({
   page,
 }) => {
   await mockCreateTalk(page);
   await openCreate(page, 375);
-  await expect(page.locator(".k-room-ct")).toHaveAttribute("data-mview", "form");
-  await page.locator(".k-room-cf-ask").click();
-  await expect(page.locator(".k-room-ct")).toHaveAttribute("data-mview", "chat");
+  await expect(titleBox(page)).toBeVisible();
+  await expect(dock(page)).toBeHidden();
+  await howAi(page).click();
+  await expect(chatSide(page)).toBeVisible();
+  const b = (await dock(page).boundingBox())!;
+  expect([Math.round(b.x), Math.round(b.width)]).toEqual([0, 375]);
+  await expect(page.locator("main#k-main")).toHaveAttribute("inert");
   await expectArrived(page, /[?&]how=ai/);
-  await page.getByRole("button", { name: "欄へ戻る", exact: true }).click();
-  await expect(page.locator(".k-room-ct")).toHaveAttribute("data-mview", "form");
+  await dockClose(page).click();
+  await expect(dock(page)).toBeHidden();
+  await expect(page.locator("main#k-main")).not.toHaveAttribute("inert");
   await expect(page).not.toHaveURL(/how=ai/);
+  await expect(dockTrigger(page)).toBeFocused();
 });
 
-test("K767-UI-015 幅 320・375・768・1024・1440 で会話を開いても横溢れ 0（767 以下は頭の入口から全画面で開く）・1440 では欄と会話が横に並ぶ", async ({
+test("K767-UI-015 幅 320・375・768・1024・1440 で会話を開いても横溢れ 0・1440 では欄と会話が横に並ぶ", async ({
   page,
 }) => {
   await mockCreateTalk(page);
   for (const w of WIDTHS_ALL) {
     await openCreate(page, w);
-    if (w >= 768) await howAi(page).click();
-    else await page.locator(".k-room-cf-ask").click();
+    await howAi(page).click();
     await expect(chatSide(page)).toBeVisible();
     expect(await overflowX(page), `幅 ${w}`).toBeLessThanOrEqual(0);
   }
@@ -372,20 +381,8 @@ test("K767-UI-022 言う口の 403（作る権限を外された直後・D-153.3
   await expect(titleBox(page)).toHaveValue("自分で書く");
 });
 
-const BOX = ["width", "height", "x", "y", "background-color", "border-top-color", "border-top-left-radius"];
 const TEXT = ["font-size", "font-weight", "color", "line-height", "texts"];
-const CTRL = [
-  "width",
-  "height",
-  "x",
-  "y",
-  "font-size",
-  "color",
-  "background-color",
-  "border-top-color",
-  "opacity",
-  "texts",
-];
+const CTRL = ["width", "height", "font-size", "color", "background-color", "border-top-color", "opacity", "texts"];
 const p = (role: string, sel: string, props: string[]): FidelityPair => ({
   name: role,
   role,
@@ -393,22 +390,22 @@ const p = (role: string, sel: string, props: string[]): FidelityPair => ({
   app: sel,
   props,
 });
+// K-2062：会話は欄の横の格子から外枠の右のパネル（幅 380）へ移った。この下絵（create-talk-）は前の置き場所のままなので、置き場所（位置・幅・高さ）は
+//   K767-UI-021 が新しい下絵 v107-dock-create と比べ、ここは中身（字・色・角・枠）だけを比べる。頭の帯（.k-room-cc-bar）とスマホの入口（.k-room-cf-ask）は無くなった
+const LOOK = ["background-color", "border-top-color", "border-top-left-radius"];
 const CC_PAIRS: FidelityPair[] = [
-  p("cc", ".k-room-cc", ["x", "y", "width", "background-color"]),
-  p("cc-bar", ".k-room-cc-bar", ["x", "y", "width", "height", "texts"]),
-  p("cc-aside", ".k-room-cc .k-aitalk-head", ["x", "y", ...TEXT]),
-  p("empty", ".k-room-cc .k-aitalk-start-box", [...BOX, "texts"]),
-  p("starters", ".k-room-cc .k-aitalk-start-box ul", ["x", "y", "width", "texts"]),
-  p("bubble-me", ".k-room-cc .k-aitalk-bubble", BOX),
-  p("bubble-ai", ".k-room-cc .k-aitalk-reply", ["x", "width", "background-color"]),
+  p("cc-aside", ".k-room-cc .k-aitalk-head", TEXT),
+  p("empty", ".k-room-cc .k-aitalk-start-box", [...LOOK, "texts"]),
+  p("starters", ".k-room-cc .k-aitalk-start-box ul", ["texts"]),
+  p("bubble-me", ".k-room-cc .k-aitalk-bubble", LOOK),
+  p("bubble-ai", ".k-room-cc .k-aitalk-reply", ["background-color"]),
   p("passed", ".k-room-cc .k-aitalk-above", ["font-size", "color", "texts"]),
   p("took", ".k-room-cc .k-room-took", ["texts"]),
-  p("work", ".k-room-cc .k-aitalk-work-text", ["x", ...TEXT]),
-  p("callout", ".k-room-cc .k-callout", [...BOX, "texts"]),
-  p("pc", ".k-room-cc .k-room-pc", [...BOX]),
-  p("composer", ".k-room-cc .k-aitalk-box", BOX),
+  p("work", ".k-room-cc .k-aitalk-work-text", TEXT),
+  p("callout", ".k-room-cc .k-callout", [...LOOK, "texts"]),
+  p("pc", ".k-room-cc .k-room-pc", LOOK),
+  p("composer", ".k-room-cc .k-aitalk-box", LOOK),
   p("send", ".k-room-cc .k-aitalk-send", CTRL),
-  p("ask", ".k-room-cf-ask", CTRL),
 ];
 // 注：左の欄は段 5 の K-442 の作る面の物で、下絵の CreateFormView（見本の値）と中身の字が違うので比べない（会話の側の役だけを比べる）。
 //   下絵の「見たもの」（D-153.34）・AI の返事の中の箇条は K-755 が下絵の側を直す。比べない役は無い
@@ -472,10 +469,13 @@ async function match(
   }
   expect(bad, bad.join("\n")).toEqual([]);
 }
-const sayOnce = async (pg: Page, w: number, view: Record<string, unknown>, o: { pc?: "none" } = {}) => {
-  const t = await mockCreateTalk(pg, o);
+const sayOnce = async (pg: Page, w: number, view: Record<string, unknown>, before?: (pg: Page) => Promise<void>) => {
+  const t = await mockCreateTalk(pg);
   t.on.view = () => ({ status: 200, body: { data: draftView(view) } });
-  await openTalk(pg, w);
+  await openCreate(pg, w);
+  await before?.(pg);
+  await howAi(pg).click();
+  await expect(chatSide(pg)).toBeVisible();
   await chatBox(pg).fill(CT_SAY);
   await chatSend(pg).click();
 };
@@ -567,28 +567,33 @@ test("K767-UI-019 下絵との突き合わせ：create-talk-edited（直した�
     browser,
     "create-talk-edited",
     async (pg, w) => {
-      await sayOnce(pg, w, {
-        messages: [
-          ME_LINE(),
-          AI_LINE(
-            "11 月分のチケットを見て案を作りました。欄に入れる物を選んでください。期限は 12/26（金）にしています。",
-          ),
-          prop,
-          AI_LINE("左の欄に入れました。足りない物はありますか？ 例えば、山田様のほかに送る人がいれば足します。"),
-          ME_LINE({ text: "鈴木さんにも送るので、確認項目にも入れて", passed: ["title", "body"] }),
-          AI_LINE(
-            "直した題名の「12/26 までに」と、本文の「鈴木さん」を踏まえました。確認項目に「鈴木さんにも送っている」を足す案です。",
-          ),
-        ],
-      });
-      // 揺れの類 ①（届く前に読む）：答えの会話の行が届くまで待ってから欄を打つ（下絵 CT_EDITED の会話の行は 6 行：人・AI・案・AI・人・AI）
+      await sayOnce(
+        pg,
+        w,
+        {
+          messages: [
+            ME_LINE(),
+            AI_LINE(
+              "11 月分のチケットを見て案を作りました。欄に入れる物を選んでください。期限は 12/26（金）にしています。",
+            ),
+            prop,
+            AI_LINE("左の欄に入れました。足りない物はありますか？ 例えば、山田様のほかに送る人がいれば足します。"),
+            ME_LINE({ text: "鈴木さんにも送るので、確認項目にも入れて", passed: ["title", "body"] }),
+            AI_LINE(
+              "直した題名の「12/26 までに」と、本文の「鈴木さん」を踏まえました。確認項目に「鈴木さんにも送っている」を足す案です。",
+            ),
+          ],
+        },
+        // 幅 768 は開いたパネルが欄に重なるので、欄は会話を開く前に打つ
+        typeEdited,
+      );
+      // 揺れの類 ①（届く前に読む）：答えの会話の行が届くまで待つ（下絵 CT_EDITED の会話の行は 6 行：人・AI・案・AI・人・AI）
       await expect(bubbles(pg)).toHaveCount(6);
-      await typeEdited(pg);
     },
     [768, 1440],
   );
 });
-test("K767-UI-020 下絵との突き合わせ：create-talk-mobile（375 の会話の全画面・人・AI・案の行）・create-talk-mobile-form（375 の欄の画面の頭の入口）", async ({
+test("K767-UI-020 下絵との突き合わせ：create-talk-mobile（375 の会話の全画面・人・AI・案の行の字と色）", async ({
   browser,
 }) => {
   const prop = msgOf({
@@ -622,47 +627,61 @@ test("K767-UI-020 下絵との突き合わせ：create-talk-mobile（375 の会�
         },
       });
       await openCreate(pg, w);
-      await pg.locator(".k-room-cf-ask").click();
+      await howAi(pg).click();
       await chatBox(pg).fill(CT_SAY);
       await chatSend(pg).click();
       await expect(bubbles(pg)).toHaveCount(3);
     },
     [375],
   );
-  await match(
-    browser,
-    "create-talk-mobile-form",
-    async (pg, w) => {
-      await mockCreateTalk(pg);
-      await openCreate(pg, w);
-    },
-    [375],
-  );
 });
-test("K767-UI-021 下絵との突き合わせ：tk-talk-from-create（作った後の右のパネルは K-764 の区画・この葉は ?ai=1 で開く形へ移るまで）", async ({
+/** 右のパネルの枠と会話の置き場所（下絵 v107-dock-create と本番は同じ部品。見本の会話の字と使える働きは下絵だけの物なので比べない） */
+const D = "#k-ai-dock";
+const DOCK_BOX = ["width", "height", "x", "y"];
+const DOCK_PAIRS: FidelityPair[] = [
+  p("dock", D, [...DOCK_BOX, "background-color", "border-left-width", "border-left-color"]),
+  p("head", `${D} .k-dock-head`, [...DOCK_BOX, "border-bottom-width", "border-bottom-color"]),
+  p("title", `${D} .k-dock-head > h2`, ["x", "y", ...TEXT]),
+  {
+    ...p("talk", "", ["x", "y", "width"]),
+    canvas: `${D} .k-dock-body:not([hidden]) .k-aitalk`,
+    app: `${D} .k-dock-body:not([hidden]) .k-room-cc > .k-aitalk`,
+  },
+  {
+    ...p("seeing", "", ["x", "font-size", "color", "background-color"]),
+    canvas: `${D} .k-dock-body:not([hidden]) .k-aitalk-seeing`,
+    app: `${D} .k-dock-body:not([hidden]) .k-aitalk-seeing`,
+  },
+];
+test("K767-UI-021 下絵との突き合わせ：v107-dock-create（作る会話が入った右のパネルの枠・頭・会話・札の置き場所・幅 375・768・1440）。作った後の詳細は ?ai=1 で、右のパネルが「高本のAI」のタブで開いて始まる", async ({
   browser,
+  page,
 }) => {
-  const r = await matchMock(
-    browser,
-    "tk-talk-from-create",
-    1440,
-    async (pg) => {
-      const t = await mockCreateTalk(pg);
-      await openTalk(pg, 1440);
-      await chatBox(pg).fill(CT_SAY);
-      await chatSend(pg).click();
-      await expect.poll(() => t.says.length).toBe(1);
-      await fillRequired(pg, "セイコー様へ 12 月分の作業報告書を送る");
-      await pg.getByRole("button", { name: "作る", exact: true }).click();
-      await expectArrived(pg, /\?ai=1/);
-    },
-    {
-      pairs: [
-        p("panel", ".k-detail-panel > .k-aitalk", ["x", "y", "width"]),
-        p("ptab-on", '.k-room-ptabs [aria-current="page"]', CTRL),
-      ],
-      base: "/dev/mock/f5",
-    },
-  );
-  expect(r.bad, r.bad.join("\n")).toEqual([]);
+  const bad: string[] = [];
+  for (const w of MATCH_WIDTHS) {
+    const { rows, bad: miss } = await matchMock(
+      browser,
+      "v107-dock-create",
+      w,
+      async (pg) => {
+        await mockCreateTalk(pg);
+        await openTalk(pg, w);
+        await pg.setViewportSize({ width: w, height: w === 375 ? 812 : 900 });
+      },
+      { pairs: DOCK_PAIRS, base: "/dev/mock/v107-gray", blur: true },
+    );
+    expect(rows.length, `幅 ${w}：比べた値が 0 件`).toBeGreaterThan(0);
+    bad.push(...miss);
+  }
+  expect(bad, bad.join("\n")).toEqual([]);
+  const t = await mockCreateTalk(page);
+  await openTalk(page, 1440);
+  await chatBox(page).fill(CT_SAY);
+  await chatSend(page).click();
+  await expect.poll(() => t.says.length).toBe(1);
+  await fillRequired(page, "セイコー様へ 12 月分の作業報告書を送る");
+  await page.getByRole("button", { name: "作る", exact: true }).click();
+  await expectArrived(page, /\?ai=1/);
+  await expect(dock(page)).toBeVisible();
+  await expect(dockAiTab(page)).toHaveAttribute("aria-current", "true");
 });

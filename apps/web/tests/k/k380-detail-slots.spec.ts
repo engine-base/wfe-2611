@@ -3,7 +3,7 @@
 //   差し込み口の名前と形（段 7・段 9 の後ろの画面の葉が読む）：
 //     features/F4/create-ticket/detail-slots.ts …… 題名の下の帯の順 BAND_ORDER（承認・実行 → 渡し → 保留・代表の答え ㉓）・譲る先 bandYieldTo・
 //                                                   差し込み口に渡す値の形 SlotTicket・帯の順の器 useBandOrder（F5 の帯が出ているかを見張る）
-//     features/F6/detail-slots.tsx ……………………… DetailScope・StageSlot・TitleSlot・HoldBandSlot・SectionSlot・PanelTabsSlot・ActualTimeSlot・EstimateSlot・
+//     features/F6/detail-slots.tsx ……………………… DetailScope・StageSlot・TitleSlot・HoldBandSlot・SectionSlot・TalkTabSlot・ActualTimeSlot・EstimateSlot・
 //                                                   usePrefetchDetail（詳細の本体 DetailBody が useRuns の横で呼ぶ先読みの差し込み口・この葉では何もしない・K-392 が中身）
 //     features/F8/handover/detail-slots.tsx ……… DetailScope・AssigneeSlot・HandoverBandSlot・QueueRowSlot
 //   どの差し込み口も、この葉では「中身（children）をそのまま返す」か「何も出さない（null）」。だから詳細と承認待ちの見た目と操作は今のまま。
@@ -28,6 +28,7 @@ import {
   withBand,
   type Band,
 } from "../features/F5/approve-complete.harness";
+import { dockTabs, showDock } from "../_lib/dock";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../../../..");
@@ -61,10 +62,9 @@ async function openWith(page: Page, b: Band, width = 1440, ticket: Record<string
 }
 
 // K-1454（v1.0.4・R15）：頭の行と白いカードは無くなり、段・開始日・期限は題名の下の属性の並び（.k-prop-row[data-prop]）へ
-const top = (page: Page) => page.locator("article.k-nticket .k-ntop");
+const top = (page: Page) => page.locator(".k-subbar .k-ntop");
 const prop = (page: Page, key: string) => page.locator(`section.k-props .k-prop-row[data-prop="${key}"]`);
 const bands = (page: Page) => page.locator("article.k-nticket .k-detail-bands");
-const panel = (page: Page) => page.getByRole("complementary", { name: "チケットのパネル" });
 const rect = (loc: Locator) =>
   loc.first().evaluate((e) => {
     const r = e.getBoundingClientRect();
@@ -107,7 +107,7 @@ test("K380-SL-001 題名の下の帯の順は 1 か所（detail-slots.ts の BAN
   expect(bandYieldTo("approve", set("handover", "hold"))).toBeNull();
 });
 
-test("K380-SL-002 差し込み口の先の 2 つのファイル：F6 は DetailScope・StageSlot・TitleSlot・HoldBandSlot・SectionSlot・PanelTabsSlot・ActualTimeSlot・EstimateSlot・usePrefetchDetail・TalkSection・usePrefetchTalk の 11（後の 2 つは K-1454 の窓のやり取りの区画と先読み）、F8 は DetailScope・AssigneeSlot・HandoverBandSlot・QueueRowSlot をちょうど書き出す（export { … } from でもよい）。ファイルの中に定義が在れば、口を呼ばず要素も描かない（中身をそのまま返すか null）", () => {
+test("K380-SL-002 差し込み口の先の 2 つのファイル：F6 は DetailScope・StageSlot・TitleSlot・HoldBandSlot・SectionSlot・TalkTabSlot・ActualTimeSlot・EstimateSlot・usePrefetchDetail・TalkSection・usePrefetchTalk・TalkBelowSlot の 12（後の 2 つは K-1454 の窓のやり取りの区画と先読み）、F8 は DetailScope・AssigneeSlot・HandoverBandSlot・QueueRowSlot をちょうど書き出す（export { … } from でもよい）。ファイルの中に定義が在れば、口を呼ばず要素も描かない（中身をそのまま返すか null）", () => {
   const f6 = src(F6_SLOTS);
   const f8 = src(F8_SLOTS);
   expect(exportsOf(f6)).toEqual(
@@ -116,10 +116,11 @@ test("K380-SL-002 差し込み口の先の 2 つのファイル：F6 は DetailS
       "DetailScope",
       "EstimateSlot",
       "HoldBandSlot",
-      "PanelTabsSlot",
       "SectionSlot",
       "StageSlot",
+      "TalkBelowSlot", // K-2062：右のパネルが無い役（見るだけの人）の、本文の下のやり取り
       "TalkSection", // K-1454：窓の本文の下のやり取りの区画（K-1454.md 実施事項「F6」の detail-slots.tsx）
+      "TalkTabSlot", // K-2062：外枠の右のパネルの「やり取り」のタブ
       "TitleSlot",
       "usePrefetchDetail",
       "usePrefetchTalk", // K-1454：窓を開くとき詳細と同時にやり取りを先読みする（thread/prefetch の usePrefetchThread）
@@ -141,16 +142,23 @@ test("K380-SL-002 差し込み口の先の 2 つのファイル：F6 は DetailS
   }
 });
 
-test("K380-SL-003 差し込み口は前からのファイルに入っている：ticket-detail.tsx の DetailBody に先読みの F6.usePrefetchDetail、ticket-detail.tsx に F6.DetailScope・F8.DetailScope・F6.StageSlot・F6.TitleSlot・F8.HandoverBandSlot・F6.HoldBandSlot・F6.SectionSlot、detail-panel.tsx に F6.PanelTabsSlot・detail-props.tsx に F6.EstimateSlot・F6.ActualTimeSlot・F8.AssigneeSlot（K-1454）、queue-table.tsx に F8.QueueRowSlot、detail-head.tsx の頭の行は段の札の差し込み口 stageSlot を受ける", () => {
+test("K380-SL-003 差し込み口は前からのファイルに入っている：ticket-detail.tsx の DetailBody に先読みの F6.usePrefetchDetail、ticket-detail.tsx に F6.DetailScope・F8.DetailScope・F6.StageSlot・F6.TitleSlot・F8.HandoverBandSlot・F6.HoldBandSlot・F6.SectionSlot・F6.TalkTabSlot（K-2062）、detail-props.tsx に F6.EstimateSlot・F6.ActualTimeSlot・F8.AssigneeSlot（K-1454）、queue-table.tsx に F8.QueueRowSlot、detail-head.tsx の頭の行は段の札の差し込み口 stageSlot を受ける", () => {
   const want: [string, string[]][] = [
     [
       `${F4}/ticket-detail.tsx`,
-      ["F6.DetailScope", "F8.DetailScope", "F6.StageSlot", "F6.TitleSlot", "F8.HandoverBandSlot", "F6.HoldBandSlot"],
+      [
+        "F6.DetailScope",
+        "F8.DetailScope",
+        "F6.StageSlot",
+        "F6.TitleSlot",
+        "F8.HandoverBandSlot",
+        "F6.HoldBandSlot",
+        "F6.TalkTabSlot",
+      ],
     ],
     // 本文の場所と区画は K-571 が detail-body.tsx に切り出した（ticket-detail.tsx が DetailBodyArea で呼ぶ）
     [`${F4}/detail-body.tsx`, ["F6.SectionSlot"]],
-    // K-1454：右のパネルはタブだけ。予定・実績・担当者は属性の並び（detail-props.tsx）
-    [`${F4}/detail-panel.tsx`, ["F6.PanelTabsSlot"]],
+    // K-1454：予定・実績・担当者は属性の並び（detail-props.tsx）
     [`${F4}/detail-props.tsx`, ["F6.EstimateSlot", "F6.ActualTimeSlot", "F8.AssigneeSlot"]],
     ["features/F5/approve-complete/queue-table.tsx", ["F8.QueueRowSlot"]],
   ];
@@ -217,14 +225,14 @@ test("K380-CV-001 キャンバスの詳細の形の絵 7 枚と作り手 k257.py
 
 // ---- 実ブラウザ：差し込み口を入れても詳細と承認待ちは今のまま ----
 
-test("K380-UI-001 幅 1440・作業中（帯なし）：上の行・題名・属性の並び・パネルのタブが K-1454 の形（属性の状態「作業中」・開始日・タブ やり取り／高本のAI・担当者「高本」・予定は空・実績時間の行は無い〔値があるときだけ出す・K-1454.md 置き場所を移す表・K1454-UI-002〕）。帯の入れ物は空で data-shown が無い・描き直しの誤り 0", async ({
+test("K380-UI-001 幅 1440・作業中（帯なし）：上の行・題名・属性の並び・パネルのタブが K-1454 の形（属性の状態「作業中」・開始日・タブ 高本のAI／やり取り・担当者「高本」・予定は空・実績時間の行は無い〔値があるときだけ出す・K-1454.md 置き場所を移す表・K1454-UI-002〕）。帯の入れ物は空で data-shown が無い・描き直しの誤り 0", async ({
   page,
 }) => {
   const { errors } = await openWith(page, { stage: "doing" }, 1440, {}, "作業中");
   await expect(prop(page, "stage")).toContainText("作業中");
   await expect(prop(page, "start")).toContainText("10/30");
-  const tabs = panel(page).getByRole("navigation", { name: "パネルのタブ" });
-  await expect(tabs.getByRole("button")).toHaveText(["やり取り", "高本のAI"]);
+  await showDock(page, "talk");
+  await expect(dockTabs(page).getByRole("button")).toHaveText(["高本のAI", "やり取り"]);
   await expect(prop(page, "assignee").locator(".k-prop-value")).toContainText("高本");
   await expect(prop(page, "estimate").locator(".k-prop-value")).toHaveText("");
   // K-1454：実績時間の行は値を渡したときだけ出す（K-1454.md 置き場所を移す表「実績時間は今と同じく値を渡したときだけ行を出す」・K1454-UI-002「実績時間の行は出ない」）

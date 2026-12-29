@@ -139,7 +139,7 @@ test("K1413-UI-006 詳細の頁（/tickets/<id>）：題名の上の小さな行
   await page.goto(`/tickets/${idOf(1)}`);
   const t = page.locator("article.k-nticket");
   await expect(t.locator("h1")).toBeVisible();
-  const acts = await rectOf(t.locator(".k-ntop-acts"));
+  const acts = await rectOf(page.locator(".k-subbar .k-ntop-acts"));
   const h1 = await rectOf(t.locator("h1"));
   expect(h1.y - acts.bottom).toBeGreaterThanOrEqual(GAP);
 });

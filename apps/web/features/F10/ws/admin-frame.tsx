@@ -5,6 +5,7 @@
 //   known＝false（頁の答えがまだ・読めない）：役が管理者と分かっていれば、帯の「あなたは管理者」と第 2 ナビは出したまま（K-2036：前は頁を移るたびに消えて出ていた）。
 //     役がまだ分からない・管理者でない人には出さない（K-1404・K-1405）
 import type { ReactNode } from "react";
+import { AiDockBelow } from "@/components/k/ai-dock-slot";
 import { useKeptMemberCount } from "@/features/F10/invite/use-members";
 import { WsSub, type WsSubItemOverrides, type WsSubKey } from "@/features/F10/invite/views";
 import { AdminHead } from "./admin-head";
@@ -34,8 +35,10 @@ export function AdminFrame({ active, known = true, company, members, children }:
     <>
       <AdminHead known={show} {...(company === undefined ? {} : { company })} />
       <div className="k-me-wrap">
-        {show ? <WsSub active={active} items={ITEMS} {...(count === undefined ? {} : { members: count })} /> : null}
-        {children}
+        <AiDockBelow>
+          {show ? <WsSub active={active} items={ITEMS} {...(count === undefined ? {} : { members: count })} /> : null}
+          {children}
+        </AiDockBelow>
       </div>
     </>
   );

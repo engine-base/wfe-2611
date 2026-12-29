@@ -32,6 +32,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isUuid } from "@kaname/contracts";
 import { ErrorState, Loading, SkelBar } from "@/components/k";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import { colorOf } from "@/components/k/color-of";
 import { GroupMark } from "@/components/k/color-tag";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
@@ -156,7 +157,7 @@ function useScope(scope: string | null, enabled: boolean): ScopeState {
   return row ? { state: "ok", row } : { state: "bad" };
 }
 
-function ListHead({ view, scope, extra }: { view: ListView; scope: ScopeState; extra: ListExtra }) {
+export function ListHead({ view, scope, extra }: { view: ListView; scope: ScopeState; extra: ListExtra }) {
   const group = scope.state === "ok" ? scope.row : null;
   const code = group ? group.ticket_prefix || group.name.slice(0, 1) : "";
   return (
@@ -180,6 +181,7 @@ function ListHead({ view, scope, extra }: { view: ListView; scope: ScopeState; e
         ) : scope.state === "none" ? (
           <span className="k-list-dim">すべてのグループ</span>
         ) : null}
+        <AiDockSlot />
       </div>
       <ListViews view={view} scope={group ? group.id : null} extra={extra} />
     </header>

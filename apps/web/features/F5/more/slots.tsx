@@ -22,7 +22,7 @@ export { useQueueQuery } from "./fills/queue-tools";
 import { QueueHistoryFill } from "./fills/queue-history";
 import { QueueFocusFill } from "./fills/queue-focus";
 import { QueueBulkFill } from "./fills/queue-bulk";
-import { TalkActFill, TicketAiTabButtonFill, TicketAiTabFill } from "./fills/talk";
+import { TalkActFill, TicketAiTabButtonFill } from "./fills/talk";
 import "./more.css";
 
 // ---------------------------------------------------------------- props の型（先が import する）
@@ -118,10 +118,6 @@ export interface TicketAiTabButtonProps {
   active: boolean;
   onTab?: (tab: "ai") => void;
 }
-export interface TicketAiTabProps {
-  ticketId: string;
-  me: string;
-}
 
 // ---------------------------------------------------------------- 器（props を先に渡すだけ）
 export function StopRunActSlot(props: StopRunActProps): ReactNode {
@@ -177,9 +173,6 @@ export function TalkActSlot(props: TalkActProps): ReactNode {
 }
 export function TicketAiTabButtonSlot(props: TicketAiTabButtonProps): ReactNode {
   return <TicketAiTabButtonFill {...props} />;
-}
-export function TicketAiTabSlot(props: TicketAiTabProps): ReactNode {
-  return <TicketAiTabFill {...props} />;
 }
 
 // ---------------------------------------------------------------- 帯のすぐ下の 1 行・帯の上の知らせ

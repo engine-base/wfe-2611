@@ -27,8 +27,14 @@ type Asked = { state: "waiting" | "done" | "failed"; model: string; embedding: s
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 /** 呼んだ人の文脈で関数を 1 回呼び、すぐ commit する。
- *  要求の取引（withRequest・K-234）には入らない：置いた検索語は、探す口の要求が終わる前に PC から見えなければならない */
-async function callNow<T>(pool: pg.Pool, ctx: TenantContext, sql: string, args: unknown[]): Promise<T | undefined> {
+ *  要求の取引（withRequest・K-234）には入らない：置いた検索語は、探す口の要求が終わる前に PC から見えなければならない。
+ *  自分の AI に言う口（F5/talk/say.ts・K-2062）も使う：積んだ仕事を、要求が終わる前に走り出すサーバーの係が取れなければならない */
+export async function callNow<T>(
+  pool: pg.Pool,
+  ctx: TenantContext,
+  sql: string,
+  args: unknown[],
+): Promise<T | undefined> {
   assertContext(ctx);
   const client = await pool.connect();
   try {

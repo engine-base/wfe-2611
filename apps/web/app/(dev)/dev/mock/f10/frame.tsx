@@ -3,7 +3,8 @@
 //   まとめ役が作った。担当は書き換えない（足したい物はまとめ役に頼む）
 import { ME_CRUMB, WS_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { MeSub, Shell, Toaster, type Crumb, type Group, type MeSubKey } from "@/components/k";
+import { MePage, Toaster, type Crumb, type Group, type MeSubKey } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { WsHead, WsSub } from "@/features/F10/invite/views";
 import { BUILT_ROUTES } from "@/lib/built-routes";
 import type { RoleId } from "@/lib/nav";
@@ -41,7 +42,7 @@ export function Frame({ theme, viewer = "taka", screen, crumbs, children, dialog
   const v = VIEWER[viewer];
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role={v.role}
         screen={screen}
         crumbs={crumbs}
@@ -53,7 +54,7 @@ export function Frame({ theme, viewer = "taka", screen, crumbs, children, dialog
         built={BUILT}
       >
         {children}
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );
@@ -80,7 +81,7 @@ export function WsFrame({
   if (tail) crumbs.push({ label: tail });
   return (
     <Frame {...frame} screen={tail ? "member-detail" : WS_SCREEN[active]} crumbs={crumbs}>
-      <WsHead name="ENGINE BASE" initial="E" />
+      <WsHead name="株式会社ENGINE BASE" initial="株" />
       <div className="k-me-wrap">
         {/* 人数の札は、メンバーの並びを読んだ後だけ（K-419 の重ならない数・K-2036）：メンバーの一覧と、引き継ぎ先の並びを読む「外す」。ほかの下絵は並びを読む前の形なので札を出さない */}
         <WsSub
@@ -113,10 +114,7 @@ export function MeFrame({
 }: Omit<FrameProps, "screen" | "crumbs" | "children"> & { current: MeSubKey; children: ReactNode }) {
   return (
     <Frame {...frame} screen="account" crumbs={[ME_CRUMB, { label: ME_LABEL[current] }]}>
-      <div className="k-me-wrap">
-        <MeSub current={current} />
-        {children}
-      </div>
+      <MePage current={current}>{children}</MePage>
     </Frame>
   );
 }

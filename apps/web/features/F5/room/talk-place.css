@@ -11,6 +11,19 @@
   padding: 0;
   overflow: hidden;
 }
+/* 外枠の右のパネルの中：高さはパネルが決める（K-2062） */
+.k-dock-body > .k-room-cc:has(> .k-aitalk) {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  margin: 0;
+  border: 0;
+}
+.k-dock-body > .k-aitalk,
+.k-dock-body > .k-talk {
+  height: auto;
+}
 .k-room-cc:has(> .k-aitalk) > .k-room-chat-bar {
   padding: var(--k-s-sm) var(--k-s-md);
   border-bottom: var(--k-c-chat-composer-border);

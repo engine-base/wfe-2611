@@ -485,19 +485,19 @@
 
 /* ---- 狭い幅の飛び先（パネルが本文の下に回る幅だけ） ---- */
 .k-talk-jump {
-  display: none;
+  display: inline-flex;
+  align-self: flex-start;
   color: var(--k-primary);
   font-size: var(--k-text-body-sm);
 }
 @media (max-width: 1023px) {
-  .k-talk-jump {
-    display: inline-flex;
-    gap: var(--k-s-xs);
-    padding: 0 var(--k-s-md) var(--k-s-sm);
-  }
   .k-talk-thread {
     overflow: visible;
   }
+}
+/* 外枠の右のパネル（K-2062）の中では、どの幅でも一覧だけが流れて書く欄が下に残る */
+.k-dock-body .k-talk-thread {
+  overflow: auto;
 }
 
 /* ---- 窓（右・中央）のやり取りの区画（K-1720） ----

@@ -4,7 +4,8 @@
    "paths": [
     "apps/api/src/hooks/me-switch.ts",
     "apps/api/src/features/F10/me/switch.ts",
-    "packages/db/migrations/20261126005100_me_switch.sql"
+    "packages/db/migrations/20261126005100_me_switch.sql",
+    "packages/db/migrations/20261229200000_me_switch_race.sql"
    ],
    "tests": [
     "apps/api/test/features/F10/me-switch.test.ts"

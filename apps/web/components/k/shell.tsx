@@ -25,6 +25,8 @@ import { usePathname } from "next/navigation";
 import { BUILT_ROUTES } from "@/lib/built-routes";
 import type { RoleId } from "@/lib/nav";
 import type { Theme } from "@/lib/theme";
+import { AiDock, useAiDock } from "./ai-dock";
+import { AiDockContext, type ShellAi } from "./ai-dock-slot";
 import { KanameLogo } from "./brand";
 import type { ColorKey } from "./color-of";
 import { GroupMark } from "./color-tag";
@@ -127,6 +129,8 @@ export interface ShellProps {
   theme: Theme;
   /** 右のパネル（自分の AI）の中身。無ければパネルを出さない（会話の画面そのものなど） */
   panel?: ReactNode;
+  /** どこでも開ける AI の右のパネル（K-2061）。渡すと、画面のサブヘッダーの右端に引き金が出る */
+  ai?: ShellAi;
   /** 作るボタン（左のメニューと下のタブの＋）。無ければ作るボタンを出さない（書けるグループが無い人） */
   onCreate?: () => void;
   /** 探す。無ければ探す欄を使えない形（グレー・打てない）で出す */
@@ -335,6 +339,7 @@ export function Shell(p: ShellProps) {
   const path = usePathname();
   const mainRef = useRef<HTMLElement>(null);
   useMainScroll(mainRef, path);
+  const dock = useAiDock(p.ai, path);
   const [openedAt, setOpenedAt] = useState(path);
   if (openedAt !== path) {
     setOpenedAt(path);
@@ -655,17 +660,27 @@ export function Shell(p: ShellProps) {
           </div>
         </header>
         <div className="k-work">
-          <main ref={mainRef} id="k-main" className="k-main" tabIndex={-1}>
-            {p.children}
-          </main>
-          {p.panel ? (
-            <aside id="k-panel" aria-label="自分の AI" className="k-panel" hidden={!panelOpen}>
-              {p.panel}
-            </aside>
-          ) : null}
+          <AiDockContext.Provider value={p.ai ? { ai: p.ai, dock } : null}>
+            <main ref={mainRef} id="k-main" className="k-main" tabIndex={-1} inert={dock.covers}>
+              {p.children}
+            </main>
+            {p.panel ? (
+              <aside id="k-panel" aria-label="自分の AI" className="k-panel" hidden={!panelOpen}>
+                {p.panel}
+              </aside>
+            ) : null}
+            {p.ai ? <AiDock ai={p.ai} dock={dock} /> : null}
+          </AiDockContext.Provider>
         </div>
       </div>
-      <nav aria-label="下のタブ" className="k-tabs">
+      {/* スマホで AI を全面に開いたまま下のタブを押したら、同じ画面の行き先でも閉じて画面を見せる */}
+      <nav
+        aria-label="下のタブ"
+        className="k-tabs"
+        onClick={(e) => {
+          if ((e.target as Element).closest("a[href]")) dock.leave();
+        }}
+      >
         {nav.tabs.slice(0, 2).map((it) => (
           <NavLink key={it.key} it={it} compact />
         ))}

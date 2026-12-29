@@ -321,7 +321,7 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
 
 // ---- 作る画面の道 how=ai（作り方「AI と話して作る」） ----
 const HOW_EVENT = "kaname:create-how";
-const readHow = (): boolean =>
+export const readHow = (): boolean =>
   typeof window !== "undefined" && new URLSearchParams(window.location.search).get("how") === "ai";
 const subHow = (cb: () => void): (() => void) => {
   window.addEventListener(HOW_EVENT, cb);
@@ -346,23 +346,19 @@ export function setHowAi(on: boolean): void {
 export function askInDraftTalk(talk: Pick<DraftTalk, "text" | "setText">, ask: string): void {
   setHowAi(true);
   talk.setText(talk.text.trim() === "" ? ask : `${talk.text}\n\n${ask}`);
-  requestAnimationFrame(() =>
-    document.querySelector<HTMLTextAreaElement>('section[aria-label="AI との会話"] textarea')?.focus(),
-  );
+  focusComposer();
+}
+
+/** 書く欄が描かれるまで待つ描画のコマ数（パネルが開いてから中に出る） */
+const FOCUS_FRAMES = 30;
+function focusComposer(left = FOCUS_FRAMES): void {
+  requestAnimationFrame(() => {
+    const box = document.querySelector<HTMLTextAreaElement>('section[aria-label="AI との会話"] textarea');
+    if (box) box.focus();
+    else if (left > 0) focusComposer(left - 1);
+  });
 }
 
 export function useHowAi(): boolean {
   return useSyncExternalStore(subHow, readHow, () => false);
-}
-
-// ---- スマホの幅（767 以下は欄と会話が別の画面） ----
-const MOBILE = "(max-width: 767px)";
-const readMobile = (): boolean => typeof window !== "undefined" && window.matchMedia(MOBILE).matches;
-const subMobile = (cb: () => void): (() => void) => {
-  const q = window.matchMedia(MOBILE);
-  q.addEventListener("change", cb);
-  return () => q.removeEventListener("change", cb);
-};
-export function useMobile(): boolean {
-  return useSyncExternalStore(subMobile, readMobile, () => false);
 }

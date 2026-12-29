@@ -9,6 +9,7 @@ import { ph } from "./phrase";
 import { ChevronLeft } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { Button, Callout } from "@/components/k";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import { AiTalk, type TalkPort, type TalkStart, type TalkTools, type TalkView } from "@/components/k/talk";
 import type { Proposal } from "./proposal";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
@@ -24,7 +25,7 @@ import {
   type ConvFind,
   type ConvStar,
 } from "./conv-tools";
-import { roomPort } from "./talk-port";
+import { roomPort, type SeeingMark } from "./talk-port";
 import "./room.css";
 import "./room-fixed.css";
 import "./talk-place.css";
@@ -65,14 +66,14 @@ export interface RoomComposer {
   label?: string;
   placeholder?: string;
   /** 書けないとき（no-pc）の案内（PC がまだ／PC が閉じている） */
-  offPlaceholder?: string;
+  offPlaceholder?: string | undefined;
   onText?: (text: string) => void;
-  onSend?: () => void;
+  onSend?: (extra?: SeeingMark) => void;
   /** 話しかける例か、返事の「もう一度」を押した（その字で言う） */
-  onStarter?: (text: string) => void;
-  onStop?: () => void;
+  onStarter?: ((text: string, extra?: SeeingMark) => void) | undefined;
+  onStop?: (() => void) | undefined;
   /** 止めている間（［止める］は押せない） */
-  stopping?: boolean;
+  stopping?: boolean | undefined;
 }
 
 export interface ConvItem {
@@ -187,6 +188,7 @@ export function ChatBar({ title, name, onBack }: { title: string; name: string; 
         <b>{title}</b>
         <span>{`${name}との会話`}</span>
       </div>
+      <AiDockSlot />
     </div>
   );
 }

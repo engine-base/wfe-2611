@@ -6,7 +6,9 @@
 //   1 つの id ＝ 1 つの状態。状態の並びは { id, screen, label, ticket, leaf } の順と引用符を崩さない（機械が読む）
 import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { Shell, Toaster, type Crumb, type ShellProps } from "@/components/k";
+import { Toaster, type Crumb, type ShellProps } from "@/components/k";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { PickDialog, type PickMember } from "@/features/F8/handover/views";
 import { GroupDialog, type GroupFormValues, type GroupPerson } from "@/features/F10/members/group-dialogs";
 import { GROUPS, NOOP } from "@/features/F7/saved/sample";
@@ -41,7 +43,7 @@ function Frame({
 }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen={screen}
         crumbs={crumbs}
@@ -55,9 +57,10 @@ function Frame({
         <section className="k-root k-page" aria-labelledby="mock-fold-title">
           <header className="k-page-head">
             <h1 id="mock-fold-title">{title}</h1>
+            <AiDockSlot />
           </header>
         </section>
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );

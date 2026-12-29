@@ -155,6 +155,46 @@ describe("K-851 ワークスペースを切り替える（switchWorkspace）", (
     expect([a.co.tenantId, b.co.tenantId]).toContain((await row(cur.auth)).t);
   });
 
+  it("K2062-AP-014 同じ端末の切り替えが 2 つ重なり、先の取引が確定するまで後の方が待つ：後の方も 200・行は 1 つのまま、後の会社の同じログインの人に結ばれる（401 にしない）", async () => {
+    await h.ready();
+    const w = await h.world();
+    const a = await another(w);
+    const b = await another(w);
+    const cur = await h.session(w.member);
+    const first = await h.f.admin.connect();
+    let open = false;
+    try {
+      await first.query("begin");
+      open = true;
+      // 先の切り替え（まだ確定していない）：行を a の会社の人に結び直して、行を押さえたままにする
+      await first.query("update sessions set tenant_id = $1, member_id = $2 where auth_session_id = $3", [
+        a.co.tenantId,
+        a.there.id,
+        cur.auth,
+      ]);
+      const holder = (await first.query<{ pid: number }>("select pg_backend_pid() as pid")).rows[0]!.pid;
+      const pending = sw(w.member, b.co.tenantId, cur.auth);
+      await expect
+        .poll(
+          () =>
+            h.num("select count(*)::int as n from pg_stat_activity where $1 = any(pg_blocking_pids(pid))", [holder]),
+          { timeout: 20_000 },
+        )
+        .toBeGreaterThan(0);
+      await first.query("commit");
+      open = false;
+      const r = await pending;
+      expect(r.status, await r.clone().text()).toBe(200);
+      expect((await h.json(r)).data).toEqual({ tenant_id: b.co.tenantId, switched: true });
+    } finally {
+      if (open) await first.query("rollback");
+      first.release();
+    }
+    const now = await row(cur.auth);
+    expect([now.t, now.m, now.rv]).toEqual([b.co.tenantId, b.there.id, null]);
+    expect(await h.num("select count(*)::int as n from sessions where auth_session_id = $1", [cur.auth])).toBe(1);
+  });
+
   it("K851-API-007 手順 1（行を結び直す）で DB が落ちる：503・E-PAGE-003・行は前の会社のまま", async () => {
     await h.ready();
     const w = await h.world();

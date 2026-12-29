@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { clearCookiesKeepWelcome } from "../_lib/welcome-seen";
 import { expectArrived } from "../_lib/arrive";
+import { dock as panel, dockClose, showDock } from "../_lib/dock";
 import { openTicket, setDueDays, ticketFor } from "../_lib/f7-flow";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp } from "../_lib/newcomer";
@@ -26,7 +27,6 @@ test.beforeEach(async ({ context }) => {
 });
 
 const CLEAR = "rgba(0, 0, 0, 0)";
-const panel = (page: Page) => page.getByRole("complementary", { name: "チケットのパネル" });
 const bg = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
 const rect = (l: Locator) =>
   l.evaluate((e) => {
@@ -98,16 +98,14 @@ test("K1579-UI-001 右の窓・中央の窓・詳細の頁：期限は横 1 行�
 
   // ③ 詳細の頁
   await openTicket(page, id, title);
-  await panel(page)
-    .getByRole("navigation", { name: "パネルのタブ" })
-    .getByRole("button", { name: /^やり取り/ })
-    .click();
+  await showDock(page, "talk");
   await write(page, "先方から、金曜までに欲しいと連絡がありました。");
   await write(page, "数字は確かめ終わりました。文面を直してから送ります。");
   await expect(panel(page).locator("article.k-talk-post[data-own]")).toHaveCount(2);
   await expectDueInOneLine(page.locator("#k-main"), "詳細の頁");
   await expectChat(panel(page), "詳細の頁");
   await shot(page, "page-top");
+  await dockClose(page).click(); // 開いたままだと次の画面でも右に並ぶ。窓は今までどおり閉じた形で見る
 
   // ① 右の窓
   await page.goto("/tickets?view=all");

@@ -97,7 +97,11 @@ test("K943-MK-004 一覧と描き手が分かれている：mocks.tsx は部品�
 
 test("K943-MK-005 利用者の側は顧客の外枠（components/k の Shell）を使い、運営の部品（features/F12/ops・ops2）を読まない。表と選ぶ欄の並びは K-941 の shared から読む", () => {
   const render = strip(read(join(MOCK, "render.tsx")));
-  expect(render).toMatch(/\bShell\b/);
+  // K-2062：Shell に右のパネルを足した下絵の外枠 MockShell（dev/mock/_shell）から使う
+  expect(render).toMatch(/<MockShell\b/);
+  expect(read(join(MOCK, "../_shell/mock-shell.tsx"))).toMatch(
+    /import \{[^}]*\bShell\b[^}]*\} from "@\/components\/k"/,
+  );
   const all = [render, ...PARTS.flatMap((d) => sources(d).map((p) => strip(read(p))))].join("\n");
   expect(all, "運営の部品を読んでいる").not.toMatch(/features\/F12\/ops2?\//);
   expect(strip(read(join(F12, "billing/views.tsx")))).toMatch(/from "@\/features\/F12\/shared\/resp-table"/);

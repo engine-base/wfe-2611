@@ -27,7 +27,7 @@ const delegateBand = (page: Page) => page.getByRole("region", { name: "AI に任
 const approveBand = (page: Page) => page.getByRole("region", { name: "承認と実行" });
 // K-573・K-572：「AI に任せる」「完了にする」は題の行のボタン（帯は状態の知らせだけ）。帯の data-busy の見方は替えない
 const titleBtn = (page: Page, name: string) =>
-  page.locator("article.k-nticket").getByRole("button", { name, exact: true }).first();
+  page.locator("header.k-subbar").getByRole("button", { name, exact: true }).first(); // K-2062：操作はサブヘッダーに在る
 
 async function openWith(page: Page, b: Band): Promise<{ m: Mock; errors: string[] }> {
   const errors: string[] = [];

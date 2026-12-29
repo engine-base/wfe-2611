@@ -43,7 +43,7 @@ const STOPPED_TITLE = "AI は止まっています";
 const STOPPED_TEXT = "会話とスレッドは読めますが、返事は進みません。運営が直しています。";
 const THREAD_HINT = "このスレッドで高本のAI に伝える";
 const OFF_HINT = "AI が動き出すと話せます";
-/** 右のパネル（ticket-talk-panel.tsx）と同じ字 */
+/** このチケットの会話に書けない・見られない時の字 */
 const NO_RIGHT = "このチケットを直す権限が無いので、AI と話せません";
 const NO_TICKET = "このチケットは見られません";
 const stoppedBand = (p: Page) => chat(p).locator(".k-callout").filter({ hasText: STOPPED_TITLE });

@@ -9,6 +9,7 @@
 //   表はチケットの一覧と同じ表（features/V2/list-table の ListTable）。1023 以下は一覧 → 行を押すと中身 →「一覧へ」
 import { Ticket } from "lucide-react";
 import type { ReactNode } from "react";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import { AppLink } from "@/components/k/app-link";
 import { Badge, Callout, Empty, NoAccess, PageBody } from "@/components/k";
 import { PageHeader, Section } from "@/components/k";
@@ -294,6 +295,7 @@ function SkillsHead({ sub, p }: { sub: string; p: SkillsViewProps }) {
         extra={p.tabExtra ?? TAB_EXTRA}
         knowledgeHref={p.knowledgeHref}
       />
+      <AiDockSlot />
     </header>
   );
 }

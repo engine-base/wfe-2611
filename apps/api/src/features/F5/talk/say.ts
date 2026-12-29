@@ -1,6 +1,8 @@
 // 自分の AI に言う・止める口（K-758・束 G「自分の AI と話す」）：sendConversationMessage・stopConversation。
-//   言う：体は { text } だけ。入口が表記ゆらぎを揃える前の字（rawBody）を読み、書いたとおりに残す（切らない・正規化しない・D-130.3）。
+//   言う：体は { text }（と任意の provider・seeing）だけ。入口が表記ゆらぎを揃える前の字（rawBody）を読み、書いたとおりに残す（切らない・正規化しない・D-130.3）。
 //     DB の関数 app.clone_talk_say（20261125023800・関門 C2）を 1 回呼ぶ＝人の言葉の行・待っている仕事・証跡が 1 つの取引。
+//     seeing（右のパネルで見ている物・K-2062）が在る時だけ、話した人の文脈で app.clone_talk_say_seeing を呼ぶ＝その人の権限の中で AI の文脈を組んで言う。
+//       withTenant は使わない：要求の取引に入り、commit が答えの後になるので、下の runServerTalk が仕事を見つけられない
 //     言うのは自分の AI との会話（clone）だけ。チケットの会話・作る画面の会話は種類ごとの口（K-763・K-774）が同じ app.talk_enqueue を通る。
 //   止める：app.talk_stop を 1 回呼ぶ。種類を問わない。動いている仕事には止める合図・待っている仕事は取りやめ・止める物が無ければ none。
 //   持ち主でない・無い・消した・別の会社の会話は、入口（行の守り）が先に 404。口に来るのは見えるのに関数が not_found／null を返す物で、入口と同じ体の 404。
@@ -10,8 +12,10 @@ import { kanameError } from "@kaname/errors";
 import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
 import { rawBody } from "../delegate/bridge.js";
 import { afterReply } from "../../F1/password-reset/after-reply.js";
+import { callNow } from "../../F3/embedding/query.js";
 import { runServerTalk, type AiTalkDeps } from "./ai-server-run.js";
 import { managedStop } from "./quota-stop.js";
+import { checkSeeing, type Seeing } from "./seeing.js";
 
 type Row = Record<string, unknown>;
 type Issue = { field: string; message: string };
@@ -53,10 +57,28 @@ export function checkSay(
   return { ok: true, text, provider: provider === "chatgpt" ? "chatgpt" : "claude" };
 }
 
+/** 自分の AI との会話に言う体：checkSay に、任意の seeing（K-2062）を足した形。チケットの口は checkSay のままなので seeing を受けない */
+function checkCloneSay(
+  body: Record<string, unknown>,
+): { ok: true; text: string; provider: "claude" | "chatgpt"; seeing: Seeing | null } | { ok: false; details: Issue[] } {
+  const { seeing, ...rest } = body;
+  const say = checkSay(rest);
+  const seen = "seeing" in body ? checkSeeing(seeing) : null;
+  if (say.ok && (seen === null || seen.ok)) return { ...say, seeing: seen === null ? null : seen.seeing };
+  return { ok: false, details: [...(say.ok ? [] : say.details), ...(seen === null || seen.ok ? [] : seen.details)] };
+}
+
 export function talkSayHooks(pool: pg.Pool, ai?: AiTalkDeps): Record<string, Hook> {
-  /** 関数を 1 回呼ぶ。落ちたら投げずに "down"（ログは口の名前と例外の種類だけ・字は出さない） */
-  const call = async (op: string, sql: string, args: unknown[]): Promise<Row | null | "down"> => {
+  /** 関数を 1 回呼ぶ。落ちたら投げずに "down"（ログは口の名前と例外の種類だけ・字は出さない）。
+   *  within を渡すと、その人の文脈（app.user_id()・app.tenant_id()）で呼び、すぐ commit する */
+  const call = async (
+    op: string,
+    sql: string,
+    args: unknown[],
+    within?: HookArgs["ctx"],
+  ): Promise<Row | null | "down"> => {
     try {
+      if (within) return (await callNow<Row | null>(pool, within, sql, args)) ?? null;
       return (await pool.query<{ v: Row | null }>(sql, args)).rows[0]?.v ?? null;
     } catch (e) {
       console.error(`[talk] ${op} で例外：止めた（${kindOf(e)}）`);
@@ -64,32 +86,33 @@ export function talkSayHooks(pool: pg.Pool, ai?: AiTalkDeps): Record<string, Hoo
     }
   };
   const userOf = (a: HookArgs) => a.ctx.userId!;
+  /** 言う関数を選んで呼ぶ。ChatGPT を選んだ時だけ、サーバーの側で動かす仕事を作る（K-1952）。ほかは本人の PC の AI */
+  const sayTo = (a: HookArgs, p: { text: string; provider: "claude" | "chatgpt"; seeing: Seeing | null }) => {
+    const op = "sendConversationMessage";
+    if (p.seeing)
+      return call(
+        op,
+        "select app.clone_talk_say_seeing($1, $2, $3, $4, $5, $6) as v",
+        [a.id, p.text, p.provider, p.seeing.label, p.seeing.ticketId, p.seeing.pageId],
+        a.ctx,
+      );
+    return p.provider === "chatgpt"
+      ? call(op, "select app.clone_talk_say_with($1, $2, $3, $4) as v", [userOf(a), a.id, p.text, p.provider])
+      : call(op, "select app.clone_talk_say($1, $2, $3) as v", [userOf(a), a.id, p.text]);
+  };
 
   return {
     sendConversationMessage: {
       // 入口の契約の形（strict）より前に欄の名前つきで断る（知らない項目は契約の形だと欄が body になる）
       input: (raw) => {
         const body = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
-        const p = checkSay(body);
+        const p = checkCloneSay(body);
         return p.ok ? { input: body } : { reply: invalid(p.details) };
       },
       before: async (a) => {
-        const p = checkSay(await rawBody(a));
+        const p = checkCloneSay(await rawBody(a));
         if (!p.ok) return invalid(p.details);
-        // ChatGPT を選んだ時だけ、サーバーの側で動かす仕事を作る（K-1952）。ほかは今までどおり本人の PC の AI
-        const v =
-          p.provider === "chatgpt"
-            ? await call("sendConversationMessage", "select app.clone_talk_say_with($1, $2, $3, $4) as v", [
-                userOf(a),
-                a.id,
-                p.text,
-                p.provider,
-              ])
-            : await call("sendConversationMessage", "select app.clone_talk_say($1, $2, $3) as v", [
-                userOf(a),
-                a.id,
-                p.text,
-              ]);
+        const v = await sayTo(a, p);
         if (v === "down" || !v) return unavailable();
         const refused = typeof v["error"] === "string" ? v["error"] : null;
         if (refused === "not_found") return notFound();

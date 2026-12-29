@@ -1,27 +1,30 @@
 "use client";
-// 区画をまたぐ状態の入れ物（K-382・K-392 がタブと飛び先で使う）。DOM を足さない。
+// 詳細の中のボタンが、右のパネルのタブ（やり取り・AI）を開くための入れ物（K-382・K-392 → K-2062 で外枠の右のパネルに）。DOM を足さない。
 //   区画をまたぐ読み直しは問い合わせの鍵（react-query）で行い、この Context に欄を足さない（後ろの葉が同じファイルを取り合わないため）。
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { useAiDockState } from "@/components/k/ai-dock-fill";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
 
-export type PanelTab = "attr" | "talk" | "ai";
+export type PanelTab = "talk" | "ai";
 
 interface ScopeValue {
-  tab: PanelTab;
+  /** パネルを開いて、そのタブにする */
   setTab: (tab: PanelTab) => void;
 }
 
 const Scope = createContext<ScopeValue | null>(null);
 
-/** パネルのタブ（やり取り／AI。"attr" は前の段の下絵のため型に残す）。DetailScope の外では null */
+/** 右のパネルのタブを開く。窓の中の詳細（パネルにこのチケットの物が無い）と DetailScope の外では null */
 export function usePanelTab(): ScopeValue | null {
   return useContext(Scope);
 }
 
-/** 区画をまたぐ状態の入れ物（DOM を足さない） */
-export function DetailScope({ children }: { ticket: SlotTicket; children: ReactNode }): ReactNode {
-  // 開いたときの今いるタブは「やり取り」（属性は題名の下へ移した・K-1454）
-  const [tab, setTab] = useState<PanelTab>("talk");
-  const value = useMemo(() => ({ tab, setTab }), [tab]);
+export function DetailScope({ ticket, children }: { ticket: SlotTicket; children: ReactNode }): ReactNode {
+  const show = useAiDockState()?.show;
+  const page = ticket.layout === "page";
+  const value = useMemo<ScopeValue | null>(
+    () => (page && show ? { setTab: (tab) => show(tab === "ai" ? "ai" : "more") } : null),
+    [page, show],
+  );
   return <Scope.Provider value={value}>{children}</Scope.Provider>;
 }

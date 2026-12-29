@@ -3,6 +3,7 @@
 //   作る面の背景は下絵 v2（features/F4/doc の CreateForm）。小窓は features/F4/<区画>/views.tsx（本番の部品と同じ物）。
 //   見本の日付は「今日 ＝ 11/23（月）」で固定する（期限の小窓の今日・今週の金曜・来週の月曜を毎回同じにする）
 import type { ReactNode } from "react";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import { CreateForm, SPEC_LINES } from "@/features/F4/doc/views";
 import { ListViews } from "@/features/F4/ticket-list/list-views";
 import { FirstSide } from "@/features/F4/ticket-list/list-side";
@@ -124,6 +125,7 @@ function home(theme: Theme): ReactNode {
           <div className="k-list-head-row">
             <h1 id="tickets-title">チケット</h1>
             <span className="k-list-dim">すべてのグループ</span>
+            <AiDockSlot />
           </div>
           <ListViews view="mine" />
         </header>

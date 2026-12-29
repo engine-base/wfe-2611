@@ -29,6 +29,7 @@ import { MATCH_WIDTHS, matchMock } from "./stage2-match";
 import { SUZU_W, TAKA_W, change, deleted, meta, post as postItem, system, type TimelineItem } from "./thread-mock";
 import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
+import { dock as panel, dockClose, dockTalkTab, showDock } from "../_lib/dock";
 
 test.use({ timezoneId: "Asia/Tokyo" });
 
@@ -118,12 +119,8 @@ async function ready(
   return { d, t };
 }
 
-const panel = (page: Page) => page.getByRole("complementary", { name: "チケットのパネル" });
 const openTalk = async (page: Page) => {
-  await panel(page)
-    .getByRole("navigation", { name: "パネルのタブ" })
-    .getByRole("button", { name: /^やり取り/ })
-    .click();
+  await showDock(page, "talk");
   await expect(panel(page).locator("article.k-talk-post").first()).toBeVisible();
 };
 const post = (page: Page, name: string) => panel(page).getByRole("article", { name: new RegExp(`^${name} `) });
@@ -634,11 +631,7 @@ test("K398-UI-016 区画の「元：やり取り 11/01 10:20 →」を押す：�
     .first()
     .getByRole("link", { name: /元：やり取り 11\/01 10:20/ })
     .click();
-  await expect(
-    panel(page)
-      .getByRole("navigation", { name: "パネルのタブ" })
-      .getByRole("button", { name: /^やり取り/ }),
-  ).toHaveAttribute("aria-current", "page");
+  await expect(dockTalkTab(page)).toHaveAttribute("aria-current", "true");
   const target = panel(page).locator(`[id="msg-${MSG_ID}"]`);
   await expect(target).toBeInViewport();
   await expect(target).toBeFocused();
@@ -677,6 +670,7 @@ test("K398-UI-018 幅 320・375・768・1024・1440 で 3 つの小窓：横溢�
     expect(await over(page), `決定にする 幅 ${w}`).toBe(0);
     await expect(fromDialog(page).getByRole("button", { name: "決定にする" })).toBeInViewport();
     await fromDialog(page).getByRole("button", { name: "やめる" }).click();
+    if (w < 1024) await dockClose(page).click(); // 狭い幅のパネルは本文に重なる。決定ログの区画は閉じてから押す
     await openRevise(page, D2.text);
     expect(await over(page), `改める 幅 ${w}`).toBe(0);
     await expect(reviseDialog(page).getByRole("button", { name: "改める" })).toBeInViewport();

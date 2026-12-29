@@ -3,7 +3,8 @@
 //   K-1454 で Notion の頁の作法に組み直した（answer=995d11b3a16a）：左の列 section.k-nsplit-main ＞ article.k-nticket に
 //   上の行（DetailTop：番号・コピー・作成・操作）→ 題名（h1.k-ntitle）→ 属性の並び（detail-props.tsx）→ 帯 → 本文 → 確認項目 → 結果の場所 →
 //   ゲストに見せる → 実行の記録 → 子チケット・つながりのカード（LinksEntry）。番号の行と題名は、中身を送っても上に残る（detail-pin.tsx・K-1880）。本文と結果の場所は detail-body.tsx。操作の入口は detail-entry-slots.tsx。
-//   右にやり取りと AI のパネル（幅 380・detail-panel.tsx）。1023 以下はパネルを本文の下に回す。
+//   番号・コピー・作成・操作の行は頁のサブヘッダー（SubPage）に置き、その右端のボタンで右のパネル（AI・やり取り）を開く（K-2062）。
+//     やり取りは外枠のパネルの 2 つ目のタブ（F6.TalkTabSlot）。詳細の中に自分のパネルは持たない
 //   「確認項目を足す」の合図（kaname:f4:open-spec-add・K-573 が出す）は詳細の一番上で聞き、足す小窓を開くだけ（タブは替えない）。
 //   帯（承認と実行 K-162・AI に任せる K-62・渡し・保留）は属性の並びの下・本文の上。帯の中身は K-227（承認待ち）・K-228。
 //   本文は文字として出す（HTML やスクリプトを動かさない）。戻る道は外枠の上の帯のいまの場所（チケット › 番号・K-138）
@@ -15,13 +16,12 @@
 //   差し込み口（K-380）：段 7（features/F6/detail-slots.tsx）と段 9（features/F8/handover/detail-slots.tsx）が後から中身を足す所。
 //     今はどれも中身をそのまま返すか何も出さない。題名の下の帯の順は detail-slots.ts の BAND_ORDER 1 か所（承認・実行 → 渡し → 保留）
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { PanelRight } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { rowsChanged } from "@/lib/api/master-keys";
 import { usePeekActions } from "../ticket-peek/peek-actions";
 import { isUuid } from "@kaname/contracts";
-import { ErrorState, Loading } from "@/components/k";
+import { ErrorState, Loading, SubPage } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import { getToken } from "@/lib/api/client";
 import { fetchLatest } from "@/lib/api/fetch-latest";
@@ -43,7 +43,6 @@ import { watchRun, type RunSeen } from "./run-watch";
 import { CompleteActSlot, DelegateActSlot, LinksEntry, type ActsProps } from "./detail-entry-slots";
 import type { Detail } from "./detail-types";
 import { DetailTop, InertButton, StagePill, TopActs } from "./detail-head";
-import { DetailPanel } from "./detail-panel";
 import { DetailPin } from "./detail-pin";
 import { DetailProps } from "./detail-props";
 import { useRepeatSlots, type RepeatSlots } from "@/features/F4/repeat/repeat-slots";
@@ -53,17 +52,9 @@ import { bandYieldTo, useBandOrder, type SlotDetail, type SlotTicket } from "./d
 import { SCOPES_KEY, readScopes, type ScopeRow } from "./ticket-shell";
 import { TitleEdit } from "./title-edit";
 import { ShellFrame } from "./shell-host";
-import { usePanelTab } from "@/features/F6/scope";
 import { useTicketPriorities } from "@/features/F9/settings/use-priorities";
 import type { PriorityChoice } from "@/features/F4/items/field-values";
-import {
-  OPEN_AI_TAB_EVENT,
-  TicketBandCopyProvider,
-  wantComposerFocus,
-  takeComposerFocus,
-  type OpenAiTabDetail,
-} from "@/features/F5/more/fills/talk";
-import { TicketMobileBar } from "@/features/F5/room/ticket-talk";
+import { TicketDockSignal } from "./ticket-dock";
 import "./ticket-detail.css";
 
 /** 外枠と同じ問い合わせ（同じ鍵・1 画面で 1 回・読み直さない）。外枠が読んでいれば口を 2 回呼ばない（G-16） */
@@ -196,23 +187,29 @@ function DetailBody({
     }
     void load();
   }, [here, id, load, layout]);
-  if (code)
-    return (
+  if (code) {
+    const failed = (
+      <ErrorState
+        code={code}
+        heading={layout === "side" ? 2 : 1}
+        acts={
+          layout === "side"
+            ? []
+            : code === PAGE_ERROR.sessionExpired
+              ? [`/login?next=${encodeURIComponent(here)}`]
+              : ["/tickets"]
+        }
+      />
+    );
+    return layout === "side" ? (
       <>
         <PeekMore at={moreAt} />
-        <ErrorState
-          code={code}
-          heading={layout === "side" ? 2 : 1}
-          acts={
-            layout === "side"
-              ? []
-              : code === PAGE_ERROR.sessionExpired
-                ? [`/login?next=${encodeURIComponent(here)}`]
-                : ["/tickets"]
-          }
-        />
+        {failed}
       </>
+    ) : (
+      <SubPage title="チケット">{failed}</SubPage>
     );
+  }
   if (!d)
     return (
       <>
@@ -277,21 +274,6 @@ function DetailView({
   /** 使うスキルとくり返しの差し込み（K-2022・読めない時は 3 つとも null） */
   repeat: RepeatSlots;
 }) {
-  const [panelOpen, setPanelOpen] = useState(true);
-  const openPanel = useCallback(() => setPanelOpen(true), []);
-  // パネルを閉じたら「パネルを開く」へ、開いたら「パネルを閉じる」へキーボードの場所を移す（押したボタンが消えて場所を失わない）
-  const reopenRef = useRef<HTMLButtonElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const moveFocus = useRef(false);
-  useEffect(() => {
-    if (!moveFocus.current) return;
-    moveFocus.current = false;
-    (panelOpen ? closeRef : reopenRef).current?.focus();
-  }, [panelOpen]);
-  const togglePanel = (open: boolean) => {
-    moveFocus.current = true;
-    setPanelOpen(open);
-  };
   // 動いていた実行が終わった・止まった、または前に見た実行と違う実行が終わった形で初めて見えたら、チケットの詳細
   //   （段・can.delegate・成果物の区画）も読み直す（K62-UI-029・030・G-12・K-1377）。決めは run-watch.ts の watchRun。
   //   見るのは実行の様子が分かった時か今の実行が見えている時だけ（一覧に出る前の実行を待っている間を「実行が無い」と数えない）。
@@ -347,108 +329,100 @@ function DetailView({
       {...(side ? { className: "k-list-detail-title" } : {})}
     />
   );
+  const top = (
+    <DetailTop
+      number={t.number}
+      createdAt={t.created_at}
+      {...(side
+        ? {}
+        : {
+            acts: (
+              <TopActs
+                slot={st}
+                acts={
+                  <>
+                    <DelegateActSlot {...actsProps} />
+                    <CompleteActSlot {...actsProps} />
+                  </>
+                }
+              />
+            ),
+          })}
+    />
+  );
+  const sheet = (
+    <section className={side ? "k-root" : "k-root k-nsplit-main"} aria-labelledby={titleId}>
+      <article className="k-nticket">
+        <DetailPin facts={{ stage: d.stage, assignee: d.assignee?.display_name ?? null, due: t.due_on }}>
+          {side ? top : null}
+          {title}
+        </DetailPin>
+        <F6.TitleSlot ticket={st} />
+        <DetailProps
+          ticketId={id}
+          ticket={t}
+          stageSlot={
+            <F6.StageSlot ticket={st}>
+              <StagePill stage={d.stage} />
+            </F6.StageSlot>
+          }
+          assignee={d.assignee?.display_name ?? null}
+          priorities={priorities}
+          approver={d.approval?.approver_name ?? null}
+          scopes={scopes}
+          scopesPending={scopesPending}
+          fields={d.fields ?? []}
+          onReload={() => void reload()}
+          slot={st}
+          after={repeat.props}
+        />
+        <div className="k-detail-bands" ref={bands.ref} data-shown={[...bands.shown].join(" ") || undefined}>
+          <DetailBandSet {...bandProps} />
+          {repeat.band}
+        </div>
+        <BodyBlock detail={d} st={st} />
+        <section className="k-detail-specs" aria-labelledby={`${titleId}-specs`}>
+          <h2 id={`${titleId}-specs`}>確認項目</h2>
+          <SpecsItem
+            mode="detail"
+            ticketId={id}
+            count={d.spec_count ?? 0}
+            addOpen={addOpen}
+            onAddOpenChange={setAddOpen}
+          />
+        </section>
+        <ResultBlocks results={d.results} st={st} />
+        {side ? (
+          <F6.TalkSection ticket={st} />
+        ) : (
+          <>
+            {/* 「ゲストに見せる」の区画（F11・K-905）と実行の記録（最新・K-62）：頁だけ（窓は今と同じく出さない） */}
+            <GuestShareSection ticket={st} />
+            <RunLatest runs={runs.runs} />
+            {repeat.panel}
+            <F6.TalkBelowSlot ticket={st} />
+          </>
+        )}
+        <LinksEntry ticket={st} />
+      </article>
+    </section>
+  );
   return (
     <F6.DetailScope ticket={st}>
       <F8.DetailScope ticket={st}>
         <SpecAddSignal id={id} onOpen={openAdd} />
-        <TicketBandCopyProvider value={side ? null : <DetailBandSet {...bandProps} live={false} />}>
-          <AiTabFrame side={side} ticketId={id} number={t.number} title={t.title} openPanel={openPanel}>
-            <section className={side ? "k-root" : "k-root k-nsplit-main k-fixed-scroll"} aria-labelledby={titleId}>
-              <article className="k-nticket">
-                <DetailPin facts={{ stage: d.stage, assignee: d.assignee?.display_name ?? null, due: t.due_on }}>
-                  <DetailTop
-                    number={t.number}
-                    createdAt={t.created_at}
-                    {...(side
-                      ? {}
-                      : {
-                          acts: (
-                            <TopActs
-                              slot={st}
-                              acts={
-                                <>
-                                  <DelegateActSlot {...actsProps} />
-                                  <CompleteActSlot {...actsProps} />
-                                </>
-                              }
-                            />
-                          ),
-                        })}
-                  />
-                  {title}
-                </DetailPin>
-                <F6.TitleSlot ticket={st} />
-                <DetailProps
-                  ticketId={id}
-                  ticket={t}
-                  stageSlot={
-                    <F6.StageSlot ticket={st}>
-                      <StagePill stage={d.stage} />
-                    </F6.StageSlot>
-                  }
-                  assignee={d.assignee?.display_name ?? null}
-                  priorities={priorities}
-                  approver={d.approval?.approver_name ?? null}
-                  scopes={scopes}
-                  scopesPending={scopesPending}
-                  fields={d.fields ?? []}
-                  onReload={() => void reload()}
-                  slot={st}
-                  after={repeat.props}
-                />
-                <div className="k-detail-bands" ref={bands.ref} data-shown={[...bands.shown].join(" ") || undefined}>
-                  <DetailBandSet {...bandProps} live />
-                  {repeat.band}
-                </div>
-                <BodyBlock detail={d} st={st} />
-                <section className="k-detail-specs" aria-labelledby={`${titleId}-specs`}>
-                  <h2 id={`${titleId}-specs`}>確認項目</h2>
-                  <SpecsItem
-                    mode="detail"
-                    ticketId={id}
-                    count={d.spec_count ?? 0}
-                    addOpen={addOpen}
-                    onAddOpenChange={setAddOpen}
-                  />
-                </section>
-                <ResultBlocks results={d.results} st={st} />
-                {side ? (
-                  <F6.TalkSection ticket={st} />
-                ) : (
-                  <>
-                    {/* 「ゲストに見せる」の区画（F11・K-905）と実行の記録（最新・K-62）：頁だけ（窓は今と同じく出さない） */}
-                    <GuestShareSection ticket={st} />
-                    <RunLatest runs={runs.runs} />
-                  </>
-                )}
-                <LinksEntry ticket={st} />
-              </article>
-            </section>
-            {side || panelOpen ? null : (
-              <button
-                type="button"
-                className="k-detail-reopen"
-                aria-label="パネルを開く"
-                title="パネルを開く"
-                ref={reopenRef}
-                onClick={() => togglePanel(true)}
-              >
-                <PanelRight size={16} aria-hidden="true" />
-              </button>
-            )}
-            {side ? null : (
-              <DetailPanel
-                me={myName}
-                hidden={!panelOpen}
-                closeRef={closeRef}
-                onClose={() => togglePanel(false)}
-                slot={st}
-                top={repeat.panel}
-              />
-            )}
-            {side ? <PeekMore at={moreAt} ticket={st} /> : null}
-          </AiTabFrame>
-        </TicketBandCopyProvider>
+        {side ? (
+          <>
+            <div className="k-detail k-detail-side">{sheet}</div>
+            <PeekMore at={moreAt} ticket={st} />
+          </>
+        ) : (
+          <SubPage bar={top}>
+            <TicketDockSignal ticketId={id} />
+            <F6.TalkTabSlot ticket={st} />
+            <div className="k-detail">{sheet}</div>
+          </SubPage>
+        )}
       </F8.DetailScope>
     </F6.DetailScope>
   );
@@ -460,8 +434,7 @@ function SpecAddSignal({ id, onOpen }: { id: string; onOpen: () => void }) {
   return null;
 }
 
-// 題名の下の帯（順は BAND_ORDER・ApproveBand → DelegateBand → 渡し → 保留）。live=false はスマホの AI の画面の写し（.k-room-mband・K-764）：
-//   同じ答え・同じ鍵の問い合わせを使い新しい口は呼ばない。出す・出さないの数え（onWant）は本文の側の帯だけが持つ
+// 題名の下の帯（順は BAND_ORDER・ApproveBand → DelegateBand → 渡し → 保留）
 function DetailBandSet({
   id,
   d,
@@ -470,7 +443,6 @@ function DetailBandSet({
   bands,
   onTicket,
   onChanged: changed,
-  live,
 }: {
   id: string;
   d: Detail;
@@ -479,7 +451,6 @@ function DetailBandSet({
   bands: ReturnType<typeof useBandOrder>;
   onTicket: (d: Detail) => void;
   onChanged: () => Promise<void>;
-  live: boolean;
 }) {
   return (
     <>
@@ -507,78 +478,9 @@ function DetailBandSet({
         onChanged={changed}
         slot={st}
       />
-      <F8.HandoverBandSlot
-        ticket={st}
-        yieldTo={bandYieldTo("handover", bands.shown)}
-        onWant={live ? bands.want("handover") : noWant}
-      />
-      <F6.HoldBandSlot
-        ticket={st}
-        yieldTo={bandYieldTo("hold", bands.shown)}
-        onWant={live ? bands.want("hold") : noWant}
-      />
+      <F8.HandoverBandSlot ticket={st} yieldTo={bandYieldTo("handover", bands.shown)} onWant={bands.want("handover")} />
+      <F6.HoldBandSlot ticket={st} yieldTo={bandYieldTo("hold", bands.shown)} onWant={bands.want("hold")} />
       <StuckSlot ticket={st} />
     </>
-  );
-}
-
-const noWant = (): void => undefined;
-
-// ---------------------------------------------------------------- 右のパネルの「〈名〉のAI」（K-764）
-//   ① 道の ?ai=1 で開いたら一度だけ AI のタブに（道は書き換えない）② 帯の合図 OPEN_AI_TAB_EVENT でパネルを開き AI のタブにして書く欄へ焦点
-//   ③ AI のタブの間は .k-detail に data-mtab="ai"（767 以下は本文を出さず全画面の別画面・room.css）。頭の帯は .k-detail の直下の先頭。
-//   横の詳細（side）には右のパネルが無いので合図を受けない（帯のボタンが ?ai=1 で詳細を開く）
-const COMPOSER = '[role="region"][aria-label="AI と話す"] textarea';
-
-function AiTabFrame({
-  side,
-  ticketId,
-  number,
-  title,
-  openPanel,
-  children,
-}: {
-  side: boolean;
-  ticketId: string;
-  number: string;
-  title: string;
-  openPanel: () => void;
-  children: ReactNode;
-}) {
-  const scope = usePanelTab();
-  const setTab = scope?.setTab;
-  const fromUrl = useRef(false);
-  useEffect(() => {
-    if (side || fromUrl.current || !setTab) return;
-    fromUrl.current = true;
-    if (new URLSearchParams(window.location.search).get("ai") === "1") setTab("ai");
-  }, [side, setTab]);
-  useEffect(() => {
-    if (side || !setTab) return;
-    const on = (e: Event) => {
-      const d = (e as CustomEvent<OpenAiTabDetail>).detail;
-      if (d?.ticketId !== ticketId) return;
-      e.preventDefault();
-      openPanel();
-      setTab("ai");
-      wantComposerFocus();
-      // すでに AI のタブが描かれていれば、その書く欄へ（まだなら中身が描かれたときに置く）
-      requestAnimationFrame(() => {
-        const el = document.querySelector<HTMLTextAreaElement>(COMPOSER);
-        if (el && takeComposerFocus()) el.focus();
-      });
-    };
-    window.addEventListener(OPEN_AI_TAB_EVENT, on);
-    return () => window.removeEventListener(OPEN_AI_TAB_EVENT, on);
-  }, [side, setTab, ticketId, openPanel]);
-  const ai = !side && scope?.tab === "ai";
-  return (
-    <div
-      className={side ? "k-detail k-detail-side" : "k-detail k-fixed k-fixed-scroll"}
-      {...(ai ? { "data-mtab": "ai" } : {})}
-    >
-      {ai ? <TicketMobileBar ticket={number} title={title} onBack={() => setTab?.("talk")} /> : null}
-      {children}
-    </div>
   );
 }

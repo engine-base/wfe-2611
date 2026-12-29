@@ -21,7 +21,8 @@
 }
 
 /* ---- 見出しの帯（見出し・補足・操作を 1 行に。狭い幅は折り返す） ---- */
-.k-page-head {
+.k-page-head,
+.k-subbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -46,7 +47,8 @@
 }
 /* 操作は右に寄せる（帯の最後の子のボタン・.k-page-acts） */
 .k-page-acts,
-.k-page-head > .k-btn:last-child {
+.k-page-head > .k-btn:last-child,
+.k-subbar > .k-btn:last-child {
   margin-left: auto;
 }
 .k-page-acts {
@@ -56,7 +58,8 @@
   align-items: center;
 }
 /* 帯の中の既定の大きさのボタンは帯の部品の高さ（帯の高さを見出しの行に合わせる）。sm のボタンはそのまま */
-.k-page-head .k-btn:not([data-size="sm"]) {
+.k-page-head .k-btn:not([data-size="sm"]),
+.k-subbar .k-btn:not([data-size="sm"]) {
   min-height: var(--k-c-page-head-button-height);
   padding: var(--k-c-page-head-button-pad);
 }

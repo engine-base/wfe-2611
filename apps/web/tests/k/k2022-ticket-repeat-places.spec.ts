@@ -1,6 +1,6 @@
 // K-2022「チケットのくり返し」を、本体の詳細 /tickets/<id>・一覧 /tickets・作る小窓 /tickets?new=1 に置く所の画面の試験（実 Chrome・実装より先に積む）。
 //   テストの名前の頭の行 ID（K2022-UI-014〜029）は 11_tickets/K-2022.md の行の表に 1 対 1 で結ぶ。頁 /tickets/<id>/repeat の試験は k2022-ticket-repeat.spec.ts。
-//   正の絵：下絵 /dev/mock/v2/v2-ticket-repeat の default（一覧の印と絞り込み）・create（作る小窓）・detail と run（詳細の行と右のパネル）。
+//   正の絵：下絵 /dev/mock/v2/v2-ticket-repeat の default（一覧の印と絞り込み）・create（作る小窓）・detail と run（詳細の行と回の記録。本番は K-2062 から本文の列の実行の記録の下に置く）。
 //   口は網の手前で差し替える：本体の詳細は mockRepeat（mockNotion ＋ くり返しの口）、一覧は mockMine、作る小窓は mockCreate の後に routeRepeat を足す。
 //   くり返しの口が読めない・0 行の時は、本体の今の画面と同じ（行も列も絞り込みも出ない）。待つのは要素と口の数（固定の待ちは使わない）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
@@ -8,11 +8,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectArrived } from "../_lib/arrive";
 import { expectDisabled } from "../_lib/hydrated";
 import { kList, kPick } from "../_lib/kselect";
+import { showDock } from "../_lib/dock";
 import { band, field } from "./band-kit";
 import { NEW_ID, fillRequired, loaded, mockCreate, openCreate, settledDetail } from "./create-mock";
 import { idOf, mockMine, queryOf } from "./f7-list-mock";
 import { open, rowsOf, table } from "./list-mock";
-import { openNotion, panel, props, tabs, toastOf } from "./notion-detail-mock";
+import { openNotion, props, tabs, toastOf, topOf } from "./notion-detail-mock";
 import { msg } from "./test-spec-mock";
 import {
   ORIGIN,
@@ -50,6 +51,8 @@ const propKeys = (page: Page): Promise<string[]> =>
   props(page)
     .locator(".k-prop-row")
     .evaluateAll((rows) => rows.map((r) => r.getAttribute("data-prop") ?? ""));
+/** 本文の列（右のパネルでない所） */
+const sheet = (page: Page) => page.locator("section.k-nsplit-main");
 const make = (page: Page) => page.getByRole("button", { name: "作る", exact: true });
 const repeatHead = (page: Page) => table(page).getByRole("columnheader", { name: "くり返し", exact: true });
 const mark = (page: Page, n: number) => rowsOf(page).nth(n).locator(".k-list-repeat");
@@ -57,7 +60,7 @@ const weekday = (page: Page, name: string) =>
   page.getByRole("group", { name: "くり返す曜日" }).getByLabel(name, { exact: true });
 
 // ---------------------------------------------------------------- 本体の詳細
-test("K2022-UI-014 本体の詳細（くり返している）：属性の並びの最後に 使うスキル・くり返し〜次に動く日時・止める・やめる がこの順で出て、前からの行の並びは repeat が null の時と同じ。詳細の答えに載るので読む口は 0 回・右のパネルの頭に「これまで動いた回」・タブ「やり取り」は在るまま。下絵の補足は変わらない", async ({
+test("K2022-UI-014 本体の詳細（くり返している）：属性の並びの最後に 使うスキル・くり返し〜次に動く日時・止める・やめる がこの順で出て、前からの行の並びは repeat が null の時と同じ。詳細の答えに載るので読む口は 0 回・本文の列の実行の記録の下に「これまで動いた回」（K-2062）・右のパネルのタブ「やり取り」は在るまま。下絵の補足は変わらない", async ({
   page,
 }) => {
   const m = await mockRepeat(page, weekly({ runs: twoRuns() }));
@@ -88,8 +91,12 @@ test("K2022-UI-014 本体の詳細（くり返している）：属性の並び�
   ]);
   await expect.poll(() => m.carried).toBe(1);
   expect(m.reads).toBe(0);
-  await expect(panel(page).getByRole("region", { name: "これまで動いた回", exact: true })).toBeVisible();
+  await expect(sheet(page).getByRole("region", { name: "これまで動いた回", exact: true })).toBeVisible();
+  expect(await topOf(runsBox(page))).toBeGreaterThan(
+    await topOf(page.getByRole("region", { name: "実行の記録（最新）" })),
+  );
   await expect(runsBox(page).getByRole("listitem")).toHaveCount(2);
+  await showDock(page, "talk");
   await expect(tabs(page)).toContainText("やり取り");
 
   await page.goto("/dev/mock/v2/v2-ticket-repeat?state=detail");
@@ -110,7 +117,7 @@ test("K2022-UI-015 本体の詳細（読むだけの人）：行 くり返し・
   expect(m.puts.length + m.pauses.length + m.skillPuts.length).toBe(0);
 });
 
-test("K2022-UI-016 本体の詳細（決めた事が無い）：動いた回が無い間は右に「これまで動いた回」は無い。スイッチを入れると決める口が 1 回（version 0）で下の行が出る。止めると止める口が 1 回・題名の下に帯「くり返しを止めています」・次に動く日時は「止めています」", async ({
+test("K2022-UI-016 本体の詳細（決めた事が無い）：動いた回が無い間は「これまで動いた回」は無い。スイッチを入れると決める口が 1 回（version 0）で下の行が出る。止めると止める口が 1 回・題名の下に帯「くり返しを止めています」・次に動く日時は「止めています」", async ({
   page,
 }) => {
   const m = await mockRepeat(page);
@@ -140,6 +147,7 @@ test("K2022-UI-017 本体の詳細で、くり返しだけが読めなかった�
   await openNotion(page);
   await expect.poll(() => m.carried).toBeGreaterThanOrEqual(1);
   await expect(props(page).locator(".k-prop-row").first()).toBeVisible();
+  await showDock(page, "talk");
   await expect(tabs(page)).toContainText("やり取り");
   await expect(rowOf(page, "skill")).toHaveCount(0);
   await expect(rowOf(page, "repeat")).toHaveCount(0);
@@ -148,7 +156,7 @@ test("K2022-UI-017 本体の詳細で、くり返しだけが読めなかった�
   expect(m.puts.length + m.pauses.length + m.skillPuts.length).toBe(0);
 });
 
-test("K2022-UI-018 動いた回のチケットの本体の詳細：行「くり返しの元」に元の番号と題名のリンク（/tickets/<元>）・行 くり返し は無い・行 使うスキル は写したスキルの名前。右のパネルの頭に「この回の結果」（日時・結果の 1 行・結果の文）", async ({
+test("K2022-UI-018 動いた回のチケットの本体の詳細：行「くり返しの元」に元の番号と題名のリンク（/tickets/<元>）・行 くり返し は無い・行 使うスキル は写したスキルの名前。本文の列に「この回の結果」（日時・結果の 1 行・結果の文）", async ({
   page,
 }) => {
   await mockRepeat(page, blank({ origin: originOf(), skill: { id: SKILL_A, name: "発注ナビを読む" } }));
@@ -159,7 +167,7 @@ test("K2022-UI-018 動いた回のチケットの本体の詳細：行「くり�
   await expect(rowOf(page, "repeat")).toHaveCount(0);
   await expect(toggle(page)).toHaveCount(0);
   await expect(skillPick(page)).toContainText("発注ナビを読む");
-  await expect(panel(page).getByRole("region", { name: "この回の結果", exact: true })).toBeVisible();
+  await expect(sheet(page).getByRole("region", { name: "この回の結果", exact: true })).toBeVisible();
   await expect(resultBox(page).getByRole("listitem")).toContainText("12/27（日）6:00");
   await expect(resultBox(page).getByRole("listitem")).toContainText(RESULT);
   await expect(resultBox(page)).toContainText(REPORT.split("\n")[1]!);

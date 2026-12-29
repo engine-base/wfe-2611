@@ -6,8 +6,10 @@
   display: contents;
 }
 
-/* 編集の間は、題名の上の行の右（複製・版と差分・AI に任せる・完了にする・ほかの操作・K-1454 の .k-ntop-acts）を全部引っ込める */
-article.k-nticket[data-body-editing="true"] .k-ntop-acts {
+/* 編集の間は、題名の上の行の右（複製・版と差分・AI に任せる・完了にする・ほかの操作・K-1454 の .k-ntop-acts）を全部引っ込める。
+   窓では本文の箱の中、頁ではサブヘッダーに在る（K-2062） */
+article.k-nticket[data-body-editing="true"] .k-ntop-acts,
+.k-subpage:has(article.k-nticket[data-body-editing="true"]) > .k-subbar .k-ntop-acts {
   display: none;
 }
 

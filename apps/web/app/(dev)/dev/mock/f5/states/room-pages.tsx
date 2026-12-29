@@ -4,7 +4,8 @@
 //   スマホ：部屋の「話す」は会話の画面を開いている間（mchat）だけ頭を畳む。チケットは「〈名〉のAI」タブを開いた全画面（本文のカードは出さず、帯はタブの下へ）
 import { PanelRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { PageBody, Prose, Shell, Toaster } from "@/components/k";
+import { PageBody, Prose, Toaster } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { KindPill, StagePill } from "@/features/F4/create-ticket/detail-head";
 import { NotionTicket } from "@/features/F4/doc/notion/notion-parts";
 import "@/features/F4/create-ticket/ticket-detail.css";
@@ -71,7 +72,7 @@ export function RoomPage({
   const fixed = tab === "talk";
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen={tab === "talk" ? "clone-chat" : "ai-activity"}
         crumbs={[{ label: `${ME}のAI` }, { label: TAB_LABEL[tab] }]}
@@ -92,8 +93,44 @@ export function RoomPage({
           />
           <div className={fixed ? "k-room-body k-fixed" : "k-room-body"}>{children}</div>
         </PageBody>
-      </Shell>
+      </MockShell>
     </Toaster>
+  );
+}
+
+/** チケットの本文の列（右のパネルを外枠が持つ下絵〈K-2061〉も同じ物を使う） */
+export function TicketColumn({
+  title,
+  body = TICKET_BODY,
+  band,
+  top = true,
+}: {
+  title: string;
+  body?: string;
+  band?: ReactNode;
+  /** 番号と操作の行。サブヘッダーが持つ形（K-2061）では出さない */
+  top?: boolean;
+}) {
+  return (
+    <section className="k-root k-nsplit-main" aria-label="チケットの本文">
+      <NotionTicket
+        title={title}
+        activity={false}
+        creating={!top}
+        slots={{
+          values: {
+            stage: <StagePill stage={{ key: "doing", name: "作業中", ...sampleStage("作業中") }} />,
+            kind: <KindPill kind={{ name: "タスク", ...sampleKind("タスク") }} />,
+          },
+          band: band ?? null,
+          doc: (
+            <NotionBody>
+              <BodyText text={body} />
+            </NotionBody>
+          ),
+        }}
+      />
+    </section>
   );
 }
 
@@ -119,7 +156,7 @@ export function TicketFrame({
 }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="tickets"
         crumbs={[{ label: "チケット", href: "/tickets" }, { label: no }]}
@@ -131,24 +168,7 @@ export function TicketFrame({
         <div className="k-detail" data-mtab="ai">
           <TicketMobileBar ticket={no} title={title} />
           {/* K-1454 の本番の詳細（Notion の頁の作法）と同じ左の列：帯は属性の並びの下（列の中）・本文はその下（K-1454 の範囲の回 4 回目） */}
-          <section className="k-root k-nsplit-main" aria-label="チケットの本文">
-            <NotionTicket
-              title={title}
-              activity={false}
-              slots={{
-                values: {
-                  stage: <StagePill stage={{ key: "doing", name: "作業中", ...sampleStage("作業中") }} />,
-                  kind: <KindPill kind={{ name: "タスク", ...sampleKind("タスク") }} />,
-                },
-                band: band ?? null,
-                doc: (
-                  <NotionBody>
-                    <BodyText text={body} />
-                  </NotionBody>
-                ),
-              }}
-            />
-          </section>
+          <TicketColumn title={title} body={body} band={band} />
           <aside aria-label="チケットのパネル" className="k-detail-panel" id="ticket-talk">
             <button type="button" className="k-detail-panel-close" aria-label="パネルを閉じる" title="パネルを閉じる">
               <PanelRight size={16} aria-hidden="true" />
@@ -158,7 +178,7 @@ export function TicketFrame({
             {panel}
           </aside>
         </div>
-      </Shell>
+      </MockShell>
     </Toaster>
   );
 }
@@ -167,7 +187,7 @@ export function TicketFrame({
 export function CreatePage({ theme, ps, children }: { theme: Theme; ps: ProductState; children: ReactNode }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="tickets"
         crumbs={[{ label: "チケット", href: "/tickets" }, { label: "作る" }]}
@@ -178,7 +198,7 @@ export function CreatePage({ theme, ps, children }: { theme: Theme; ps: ProductS
       >
         {/* 本番の作る面と同じ器（K-442 の作る面 v2・頁の左右の余白は面が持つ） */}
         <div className="k-root k-create-page">{children}</div>
-      </Shell>
+      </MockShell>
     </Toaster>
   );
 }

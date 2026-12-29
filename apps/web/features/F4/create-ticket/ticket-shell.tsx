@@ -10,7 +10,7 @@
 //   PC の状態は、画面が自分で PC の一覧を読み続けるとき（PC をつなぐ・K-220）は画面の答えを受け取る
 //   障害の帯（答えの banner）は読まない（F12 が本文つきで描く・K-466 の決定）。保存した条件（任意の鍵 saved_views）は通すだけ（K-479 が読む）
 //   小さなお知らせの置き場（Toaster）は全体で 1 か所、ここに置く（useNotify を使う画面が全部これを使う）
-//   右の自分のAIのパネルは出さない（チケットは PC をつないでいなくても作れる・D-127.8）
+//   右の自分のAIのパネル（どの画面でもサブヘッダーの右端のボタンで開く・K-2062）は shell-ai.tsx が作る。開くまで会話の口は読まない
 //   右上の自分のメニューと左上のワークスペースの切り替えの中身は F10 の部品（K-844）。口 getMe は箱を開いたときだけ読む（外枠の口を増やさない）
 //   障害・メンテの帯と画面いっぱいの形の差し込み口はここ 1 か所（K-957・D-156.10）：ServiceGate が外枠ごと包み（メンテ中・画面が止まっているなら外枠を描かない）、
 //     ServiceBands が本文の前に帯を 1 つ並べる（帯が無ければ何も描かない）
@@ -37,6 +37,7 @@ import { signOut } from "@/lib/auth";
 import { navRoleOfRoleId } from "@/lib/auth/role";
 import type { ScreenId } from "@/lib/nav";
 import { THEME_COOKIE, parseTheme, type Theme } from "@/lib/theme";
+import { useShellAi } from "./shell-ai";
 import { ShellRoleContext } from "./shell-role";
 
 /** 外枠の口は 1 画面で 1 回：自分では読み直さない */
@@ -237,6 +238,7 @@ export function TicketShell({ screen, crumbs, counts, onCreate, bridgeConnected,
   const roleId = data ? data.member.role_id : kept?.member.role_id;
   const role = navRoleOfRoleId(roleId);
   const name = (data ?? kept)?.member.name ?? "";
+  const ai = useShellAi(role ?? undefined, name, crumbs);
   const company = (data ?? kept)?.workspace.name?.trim() ?? "";
   // お気に入りに入れる・外す（K-1918）：口を呼び、外枠を読み直す（並びと印は答えから）。失敗は知らせ
   const favorite = (id: string, next: boolean) => {
@@ -295,6 +297,7 @@ export function TicketShell({ screen, crumbs, counts, onCreate, bridgeConnected,
           bridgeConnected={pcOn}
           theme={theme}
           {...(railed ? { railed } : {})}
+          {...(ai ? { ai } : {})}
           {...(canCreate ? { onCreate: onCreate ?? (() => router.push("/tickets?new=1")) } : {})}
           onSignOut={leave}
           meMenu={

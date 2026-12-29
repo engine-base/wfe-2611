@@ -5,11 +5,13 @@
 //   見本の人・チケットはキャンバス（Main・List・LsSave・TdDue）の顔ぶれ。日付は物語の今日（11/02）に固定（時計は読まない）
 import { Flame } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button, Prose, Shell, Toaster, type Crumb } from "@/components/k";
+import { Button, Prose, Toaster, type Crumb } from "@/components/k";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { GroupMark } from "@/components/k/color-tag";
 import { errorText } from "@/components/k/error-of";
 import { KindPill, StagePill } from "@/features/F4/create-ticket/detail-head";
-import { NotionDetailPage } from "@/features/F4/doc/notion/notion-parts";
+import { MockDetailPage } from "@/app/(dev)/dev/mock/_shell/mock-detail";
 import "@/features/F4/create-ticket/ticket-detail.css";
 import { ListSearch } from "@/features/F4/ticket-list/list-filter";
 import { MainSide } from "@/features/F4/ticket-list/list-side";
@@ -74,7 +76,7 @@ function Frame({
 }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="tickets"
         crumbs={crumbs}
@@ -88,7 +90,7 @@ function Frame({
         onCreate={NOOP}
       >
         {children}
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );
@@ -109,6 +111,7 @@ function PageHead({ scoped }: { scoped: boolean }) {
         ) : null}
         <h1 id="tickets-title">{scoped ? "営業" : "チケット"}</h1>
         <span className="k-list-dim">{scoped ? "（EG）" : "すべてのグループ"}</span>
+        <AiDockSlot />
       </div>
       <ListViews view={scoped ? "all" : "mine"} />
     </header>
@@ -252,7 +255,7 @@ function DetailPage({
   //   期限の小窓の重ね先（k-f7-due-anchor）は属性の並び、帯は属性の並びの下（K-1454 の範囲の回 4 回目・PM の決め）
   return (
     <Frame theme={theme} crumbs={[{ label: "チケット", href: "/tickets" }, { label: "EG-128" }]}>
-      <NotionDetailPage
+      <MockDetailPage
         title="セイコー様へ 11月分の請求書を送る"
         slots={{
           values: {

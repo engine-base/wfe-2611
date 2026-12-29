@@ -26,7 +26,7 @@ export function WsFrame({
       screen={active === "members" ? "members" : "masters"}
       crumbs={[WS_CRUMB, { label }]}
     >
-      <WsHead name="ENGINE BASE" initial="E" />
+      <WsHead name="株式会社ENGINE BASE" initial="株" />
       <div className="k-me-wrap">
         <WsSub members={9} active={active} enabled={["members", "rules"]} items={WS_SUB_ITEMS} />
         {children}
