@@ -16,7 +16,7 @@ import {
   howAi,
   mockCreateTalk,
 } from "./create-talk-mock";
-import { err, overflowX } from "./room-mock";
+import { POSTS, cut, err, overflowX } from "./room-mock";
 import { JOB, at, msgOf, working } from "./talk-mock";
 import { PANEL_MSGS, TCONV, aiRegion, aiTab, mockTicketTalk, panelBox, session } from "./ticket-talk-mock";
 
@@ -316,4 +316,35 @@ test("K2060-UI-006 チケットを作る画面の右：送っている間に書�
   openCreateGate();
   await expect(chatBox(page)).toHaveValue("書き足した字");
   await expect.poll(() => create.says[0]?.body["text"]).toBe("先の言葉");
+});
+
+test("K2060-UI-006 チケットの詳細の右：送る時に通信が切れたら、そう言い、書いた字は残る", async ({ page }) => {
+  await mockTicketTalk(page, { session: session() });
+  const side = await openPanel(page);
+  await page.route(POSTS, cut);
+  await panelBox(page).fill("届かない言葉");
+  await button(side, "送る").click();
+  await expect(side).toContainText("送れませんでした");
+  await expect(panelBox(page)).toHaveValue("届かない言葉");
+});
+
+test("K2060-UI-006 チケットを作る画面の右：送る・止める時に通信が切れたら、そう言い、また押せる", async ({ page }) => {
+  const t = await mockCreateTalk(page);
+  t.on.view = () => ({
+    status: 200,
+    body: { data: draftView({ messages: [ME_LINE()], running_job_id: JOB, work: working({ status: THINKING }) }) },
+  });
+  const side = await openChat(page);
+  await page.route(POSTS, cut);
+  await chatBox(page).fill(CT_SAY);
+  await chatSend(page).click();
+  await expect(side).toContainText("答えを返せませんでした");
+  await expect(chatBox(page)).toHaveValue(CT_SAY);
+  await page.unroute(POSTS, cut);
+  await chatSend(page).click();
+  await onlyStones(side);
+  await page.route(POSTS, cut);
+  await button(side, "止める").click();
+  await expect(side).toContainText("止められませんでした");
+  await expect(button(side, "止める")).toBeEnabled();
 });

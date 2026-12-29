@@ -301,11 +301,11 @@ export function CreateChat({
     text: composer.text ?? "",
     onText,
     onSend,
+    offPlaceholder: locked ? "" : "PC をつなぐと話せます",
+    stopping: composer.stopping,
+    onStop,
     onStarter,
     notices,
-    onStop,
-    stopping: composer.stopping,
-    offPlaceholder: locked ? "" : "PC をつなぐと話せます",
   });
   return (
     <section className="k-room-cc" aria-label="AI との会話">

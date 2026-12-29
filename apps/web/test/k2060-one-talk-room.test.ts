@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Entry } from "@/features/F5/room/talk";
 import { rereadFailed, roomItems, roomPort, roomView, type RoomTalkInput } from "@/features/F5/room/talk-port";
+import { TalkError, reached } from "@/features/F5/room/use-talk";
 import { leftAfter, toEntries, type MessageView } from "@/features/F5/room/talk-words";
 import { AiPanel } from "@/features/F5/room/ticket-talk";
 
@@ -67,6 +68,13 @@ describe("送る・もう一度（K-2060）", () => {
     expect(roomPort(input({ onStarter, entries: [said("a1", "ai", "始めの問い")] })).onAgain).toBeUndefined();
     expect(roomPort(input({ onStarter, mode: "no-pc" })).onAgain).toBeUndefined();
     expect(roomPort(input()).onAgain).toBeUndefined();
+  });
+  it("K2060-UN-026 言う・止める口に通信が届かなかった時は、投げずに断りと同じ形で返す。通信でない失敗は飲み込まない", async () => {
+    await expect(reached(Promise.reject(new TypeError("Failed to fetch")))).resolves.toMatchObject({
+      ok: false,
+      status: 0,
+    });
+    await expect(reached(Promise.reject(new TalkError(500, "E-PAGE-003")))).rejects.toBeInstanceOf(TalkError);
   });
   it("K2060-UN-024 止まった仕事の届いていた最後の返事だけに「ここまでの返事です」を付ける", () => {
     const rows = [

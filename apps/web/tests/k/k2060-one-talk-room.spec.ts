@@ -4,7 +4,7 @@
 //   口は網の手前で差し替える（clone-thread-mock.ts・talk-mock.ts）。場所ごとの細かい働きは k762・k2015・k2031・k2057 が見る。固定の待ちは使わない
 import { expect, test, type Page } from "@playwright/test";
 import { C1, TCONV, composerOf, mockThread, openThread, threadView, type ThreadMock } from "./clone-thread-mock";
-import { err, overflowX } from "./room-mock";
+import { POSTS, cut, err, overflowX } from "./room-mock";
 import { JOB, at, msgOf, view, working } from "./talk-mock";
 import { expectDisabled } from "../_lib/hydrated";
 
@@ -210,6 +210,23 @@ for (const place of PLACES) {
     await button(page, "新しく話す").click();
     await expect(page).toHaveURL(/[?&]new=1/);
     await expect(composerOf(page)).toBeEnabled();
+  });
+
+  test(`K2060-UI-006 ${place.name}：送る時に通信が切れたら、書く欄の上でそう言い、書いた字は残る。つながれば同じ字で送れる`, async ({
+    page,
+  }) => {
+    const m = await mockThread(page);
+    serve(m, place, { messages: TWO() });
+    await openThread(page, place.path);
+    await page.route(POSTS, cut);
+    await composerOf(page).fill("届かない言葉");
+    await button(page, "送る").click();
+    await expect(page.locator(".k-aitalk")).toContainText("送れませんでした");
+    await expect(composerOf(page)).toHaveValue("届かない言葉");
+    await page.unroute(POSTS, cut);
+    await button(page, "送る").click();
+    await expect.poll(() => place.says(m)).toEqual([{ text: "届かない言葉" }]);
+    await expect(page.locator(".k-aitalk")).not.toContainText("送れませんでした");
   });
 
   test(`K2060-UI-006 ${place.name}：返事の［もう一度］は、その前の自分の言葉を同じ言葉で 1 回言う。書きかけの字は消えない`, async ({

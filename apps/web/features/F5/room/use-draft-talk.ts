@@ -14,13 +14,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ConversationView, MessageView } from "@kaname/contracts";
 import { call, type CallErr } from "@/lib/api/call";
-import { catalogText, editedOf, passedText, type DraftNow } from "./draft-words";
+import { STOP_FAILED, catalogText, editedOf, passedText, type DraftNow } from "./draft-words";
 import { itemsOf, type ProposalInput } from "./proposal-apply";
 import type { ComposerMode, Entry } from "./talk";
 import { pageHidden } from "./page-visible";
 import { keepWords, quotaHref, takeWords } from "./quota-stop";
 import { openTalkStream } from "./talk-stream";
-import { POLL_MS } from "./use-talk";
+import { POLL_MS, reached } from "./use-talk";
 import { jstDay, leftAfter, toEntries, type MessageView as TalkMessage, type WorkView } from "./talk-words";
 
 const SCREEN = "tickets";
@@ -212,17 +212,19 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
       try {
         let id = idRef.current;
         if (!id) {
-          const s = await call("startDraftConversation", { body: {}, screenId: SCREEN });
+          const s = await reached(call("startDraftConversation", { body: {}, screenId: SCREEN }));
           if (!s.ok) return refuse(blockOf(s));
           id = String(s.data.id ?? "");
           idRef.current = id;
           setConvId(id);
         }
-        const r = await call("sendDraftMessage", {
-          params: { id },
-          body: { text: words, draft: { ...now }, edited: editedOf(prev.current, now) },
-          screenId: SCREEN,
-        });
+        const r = await reached(
+          call("sendDraftMessage", {
+            params: { id },
+            body: { text: words, draft: { ...now }, edited: editedOf(prev.current, now) },
+            screenId: SCREEN,
+          }),
+        );
         if (!r.ok) {
           const moveTo = quota.current ? quotaHref(r) : null;
           if (!moveTo) return refuse(blockOf(r));
@@ -247,7 +249,12 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
     const id = idRef.current;
     if (!id) return;
     setStopAsked(true);
-    await call("stopConversation", { params: { id }, body: {}, screenId: SCREEN }).catch(() => null);
+    const r = await reached(call("stopConversation", { params: { id }, body: {}, screenId: SCREEN }));
+    // 止められなかった時は［止める］をまた押せる形に戻す（409＝もう終わっていた時は、読み直した会話が出す）
+    if (!r.ok) {
+      setStopAsked(false);
+      if (r.status !== 401 && r.status !== 409) setBlock({ kind: "note", text: STOP_FAILED });
+    }
     await read(id);
   }, [read]);
 

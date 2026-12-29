@@ -5,8 +5,8 @@
 //   止める：stopConversation（体なし）1 回。答えの形は 11_tickets/K-757.md の「画面が使う答えの形」
 import { useMutation, useQuery, type QueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
-import type { Ops } from "@kaname/contracts";
-import { call, type CallErr } from "@/lib/api/call";
+import type { OpName, Ops } from "@kaname/contracts";
+import { call, type CallErr, type CallResult } from "@/lib/api/call";
 import { getToken } from "@/lib/api/client";
 import { olderCursor, type ConversationRow, type ConversationView, type MessageView } from "./talk-words";
 
@@ -32,6 +32,25 @@ export class TalkError extends Error {
 const fail = (r: CallErr): never => {
   throw new TalkError(r.status, r.code);
 };
+const UNREACHED: CallErr = {
+  ok: false,
+  status: 0,
+  kind: "failed",
+  code: "",
+  message: null,
+  fields: {},
+  retryAfterSec: null,
+  body: {},
+};
+/** 言う・止める口：通信が切れて届かなかった（fetch が投げる TypeError）時も、断りと同じ形で返す。黙らず画面が知らせを出せる */
+export async function reached<K extends OpName>(answer: Promise<CallResult<K>>): Promise<CallResult<K>> {
+  try {
+    return await answer;
+  } catch (e: unknown) {
+    if (e instanceof TypeError) return UNREACHED;
+    throw e;
+  }
+}
 const signedIn = (): boolean => typeof window !== "undefined" && Boolean(getToken());
 
 /** 会話の一覧。kinds（例 "clone,ticket"）を渡した頁だけ、スレッドも印つきで読む（K-2031）。渡さなければ今までどおり */
@@ -129,7 +148,7 @@ export function useSay() {
     }): Promise<SayResult> => {
       let id = current;
       if (id === null) {
-        const c = await call("createConversation", { screenId: SCREEN, body: {} });
+        const c = await reached(call("createConversation", { screenId: SCREEN, body: {} }));
         if (!c.ok) return { ok: false, err: c };
         id = (c.data as unknown as { id: string }).id;
       }
@@ -139,7 +158,7 @@ export function useSay() {
         text,
         ...(provider === "chatgpt" ? { provider } : {}),
       } as unknown as Ops["sendConversationMessage"]["body"];
-      const r = await call("sendConversationMessage", { screenId: SCREEN, params: { id }, body });
+      const r = await reached(call("sendConversationMessage", { screenId: SCREEN, params: { id }, body }));
       return r.ok ? { ok: true, id, created: current === null } : { ok: false, err: r };
     },
   });
@@ -148,7 +167,7 @@ export function useSay() {
 
 export function useStop() {
   return useMutation({
-    mutationFn: async (id: string) => call("stopConversation", { body: {}, screenId: SCREEN, params: { id } }),
+    mutationFn: async (id: string) => reached(call("stopConversation", { body: {}, screenId: SCREEN, params: { id } })),
   });
 }
 
