@@ -4,7 +4,7 @@
 //   網の手前で差し替える（billing-mock.ts）。本人の Bridge（127.0.0.1:38617）は届かせない。固定の待ちは使わない。
 //   テストはチケットを作る人が書き、実装する人は変えない
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { loginAs, signupViaApi } from "../_lib/api";
+import { admin, loginAs, signupViaApi } from "../_lib/api";
 import { USER_PAIRS, USER_WIDTHS, matchUser, overflowX } from "./f12-user-match";
 import { INV_OCT, PDF_URL, billingFree, billingOverdue, billingTaka, err, invalid, mockBilling } from "./billing-mock";
 // 必須の欄の見出しは「会社名*」の形（印 * は読み上げない）。getByLabel の exact は印を含む字で比べて当たらないので、印のある・無いの両方に当てる
@@ -32,6 +32,8 @@ const BILL_PAIRS = [
 let owner: Awaited<ReturnType<typeof signupViaApi>>;
 test.beforeAll(async () => {
   owner = await signupViaApi("株式会社ENGINE BASE");
+  // 下絵の本人と同じ名前（サブヘッダーの右端の「〈名前〉のAI」を比べる・K-2062）
+  await admin("update members set display_name = $2 where id = $1", [owner.memberId, "高本 聖斗"]);
 });
 
 async function openAt(page: Page, width = 1440): Promise<void> {

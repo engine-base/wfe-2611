@@ -2,6 +2,7 @@
 // 段 11 の下絵：自分の設定（プロフィール・メール・抜ける・端末・知らせ）と自分のメニュー・ワークスペースの切り替え（束 account）。
 //   外枠は frame.tsx の MeFrame（自分の設定の中）と Frame（メニュー）。描く物は features/F10/account の部品。持っていない id は null
 import type { ReactNode } from "react";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import { EmailDialog, EmailDoneCard, LeaveDialog } from "@/features/F10/account/dialogs";
 import { LoginBody, LoginWithRevoke } from "@/features/F10/account/login";
 import { MeMenuPanel, OrgPanel } from "@/features/F10/account/menu";
@@ -33,6 +34,7 @@ function TicketsBehind() {
       <header className="k-page-head">
         <h1 id="menu-behind">自分に関わるもの</h1>
         <p className="k-page-sub">チケットの一覧（見本）</p>
+        <AiDockSlot />
       </header>
     </section>
   );

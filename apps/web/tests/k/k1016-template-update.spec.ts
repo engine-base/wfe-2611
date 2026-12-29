@@ -3,7 +3,7 @@
 //   ログイン・外枠・役は本物（signupViaApi・loginAs）。ひな形の口だけを網の手前で差し替える（ops-templates-mock.ts・K-994）。
 //   本人の Bridge（127.0.0.1:38617）は届かせない。固定の待ちは使わない。テストはチケットを作る人が書き、実装する人は変えない。行 ID は 11_tickets/K-1016.md と 1 対 1
 import { expect, test, type Page } from "@playwright/test";
-import { loginAs, signupViaApi } from "../_lib/api";
+import { admin, loginAs, signupViaApi } from "../_lib/api";
 import { MATCH_WIDTHS, matchMock } from "./stage2-match";
 import { overflowX } from "./f12-mock-kit";
 import { count, mockTemplates, UPDATES_A, type TplMock } from "./ops-templates-mock";
@@ -29,6 +29,8 @@ const PATH = "/settings/template-updates";
 let owner: Awaited<ReturnType<typeof signupViaApi>>;
 test.beforeAll(async () => {
   owner = await signupViaApi("株式会社ENGINE BASE");
+  // 下絵の本人と同じ名前（サブヘッダーの右端の「〈名前〉のAI」を比べる・K-2062）
+  await admin("update members set display_name = $2 where id = $1", [owner.memberId, "高本 聖斗"]);
 });
 
 async function open(page: Page, width = 1440, setup?: (m: TplMock) => void): Promise<TplMock> {

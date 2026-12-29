@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { isBuilt } from "../../lib/built-routes";
+import { showDock } from "../_lib/dock";
 import { expectDisabled } from "../_lib/hydrated";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -250,8 +251,11 @@ test("K871-UI-008 見せた後（tk-shown・tk-shown-readonly・tk-from-request�
   await guard(page);
   await openState(page, "tk-shown", 1440);
   await expect(page.getByText(SEIKO, { exact: true }).first()).toBeVisible();
+  // やり取りは外枠の右のパネルのタブ（K-2062）
+  await showDock(page, "talk");
   await expect(page.getByText("ゲストに見えるやり取り", { exact: true })).toBeVisible();
   await openState(page, "tk-from-request", 1440);
+  await showDock(page, "talk");
   await expect(page.getByText("ゲストに見えるやり取り", { exact: true })).toBeVisible();
   await openState(page, "tk-shown-readonly", 1440);
   await expect(page.getByRole("button", { name: "相手を選ぶ", exact: true })).toHaveAttribute("aria-disabled", "true");
