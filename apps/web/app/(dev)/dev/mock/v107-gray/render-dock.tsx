@@ -2,12 +2,13 @@
 // どこでも開ける AI の右のパネルの下見（K-2061）の描き手。本物の外枠（Shell）と本物の会話の欄（AiTalk）に、見本の相手と見本の画面を渡す（口は呼ばない）。
 //   外枠は 1 つのままで画面だけが替わる。だから画面を移っても、会話も書きかけも続く
 import { useEffect, useState, type ReactNode } from "react";
-import { PageBody, PageHeader, Shell, Toaster, type Crumb, type ShellAi } from "@/components/k";
+import { MeSub, PageBody, Shell, SubPage, Toaster, type Crumb, type ShellAi } from "@/components/k";
 import { AiTalk } from "@/components/k/talk";
 import { SAMPLE_STAGES } from "@/features/F4/ticket-list/sample-masters";
 import { ListSearch, ListTools } from "@/features/F4/ticket-list/list-filter";
 import { ListTable } from "@/features/F4/ticket-list/list-table";
 import "@/features/F4/ticket-list/ticket-list.css";
+import { PageTop } from "@/features/F4/doc/notion/notion-parts";
 import { CreateHeadV2 } from "@/features/F5/room/create-talk";
 import { RoomHead } from "@/features/F5/room/head";
 import { SKILL_TAB } from "@/features/F5/room/room-frame";
@@ -20,6 +21,11 @@ import { GROUP_ROWS } from "@/features/F7/saved/sample";
 import { KnowledgeLayout } from "@/features/F9/knowledge/knowledge-layout";
 import { PageView } from "@/features/F9/knowledge/page-views";
 import { INVOICE, INVOICE_DOC, PLACE, treeFor } from "@/features/F9/knowledge/samples";
+import { ProfileBody, type ProfileState } from "@/features/F10/account/profile";
+import { WsHead, WsSub } from "@/features/F10/invite/views";
+import { RequestList } from "@/features/F11/requests/list";
+import { RequestDetail } from "@/features/F11/requests/views";
+import "@/features/F11/requests/requests.css";
 import { NotionCreateForm } from "../f4v2/notion-create";
 import { TicketColumn, roomSub, roomSubShort } from "../f5/states/room-pages";
 import { THREAD_FULL } from "../f6/thread-data";
@@ -28,7 +34,7 @@ import { SignalsSample } from "./render-signals";
 import { caseOf, placeOf, type Place } from "./talk-cases";
 import { dropSamples, useTalkSim, type Sim } from "./talk-sim";
 
-export type DockScreen = "list" | "ticket" | "create" | "knowledge" | "settings" | "talk";
+export type DockScreen = "list" | "ticket" | "create" | "knowledge" | "requests" | "settings" | "me" | "talk";
 export interface DockMockProps {
   screen?: DockScreen;
   /** 会話の場合（talk-cases.ts の CASES） */
@@ -39,6 +45,7 @@ export interface DockMockProps {
 
 const AI_NAME = "高本のAI";
 const TICKET = "セイコー様へ 11 月分の請求書を送る";
+const ME: ProfileState = { memberId: "taka", name: "高本 聖斗", nick: "高本", email: "takamoto@engine-base.example" };
 const noop = (): void => undefined;
 const TALK: Place = {
   ...placeOf("room"),
@@ -52,7 +59,9 @@ export function dockScreenOf(href: string): DockScreen | undefined {
   if (path.startsWith("/knowledge")) return "knowledge";
   if (path === "/tickets/new") return "create";
   if (path.startsWith("/tickets")) return "list";
-  if (/^\/(settings|workspace)/.test(path)) return "settings";
+  if (path.startsWith("/requests")) return "requests";
+  if (/^\/(account|notifications|setup|mfa-setup|settings\/(app|credentials))/.test(path)) return "me";
+  if (/^\/(settings|workspace|members|audit|company-model)/.test(path)) return "settings";
   return undefined;
 }
 
@@ -107,6 +116,16 @@ function KnowledgeBody() {
     </KnowledgeLayout>
   );
 }
+function SettingsCard({ id, title }: { id: string; title: string }) {
+  return (
+    <section className="k-root k-page k-me-page" aria-labelledby={id}>
+      <header className="k-page-head">
+        <h1 id={id}>{title}</h1>
+      </header>
+      <SignalsSample />
+    </section>
+  );
+}
 function TalkPage({ talk }: { talk: ReactNode }) {
   const title = CONVS[0]?.title ?? "";
   return (
@@ -158,9 +177,11 @@ const VIEWS: Readonly<Record<DockScreen, ScreenView>> = {
     crumbs: [TICKETS, { label: "EG-128" }],
     seeing: `EG-128 ${TICKET}`,
     body: () => (
-      <div className="k-detail">
-        <TicketColumn title={TICKET} />
-      </div>
+      <SubPage bar={<PageTop />}>
+        <div className="k-detail">
+          <TicketColumn title={TICKET} top={false} />
+        </div>
+      </SubPage>
     ),
   },
   create: {
@@ -173,19 +194,50 @@ const VIEWS: Readonly<Record<DockScreen, ScreenView>> = {
     nav: "knowledge",
     crumbs: [{ label: "ナレッジ", href: "/knowledge" }, { label: "会社" }, { label: "経理" }, { label: INVOICE.title }],
     seeing: `ナレッジ「${INVOICE.title}」`,
-    body: () => <KnowledgeBody />,
+    body: () => (
+      <SubPage title="ナレッジ">
+        <KnowledgeBody />
+      </SubPage>
+    ),
   },
   settings: {
     nav: "company-settings",
-    crumbs: [{ label: "設定" }, { label: "期限と詰まりの印" }],
-    seeing: "設定「期限と詰まりの印」",
+    crumbs: [{ label: "ワークスペースの管理" }, { label: "設定" }],
+    seeing: "ワークスペースの設定",
     body: () => (
-      <PageBody labelledBy="dock-settings">
-        <PageHeader id="dock-settings" title="期限と詰まりの印" />
-        <div>
-          <SignalsSample />
+      <>
+        <WsHead name="ENGINE BASE" initial="E" />
+        <div className="k-me-wrap">
+          <WsSub active="settings" enabled={["members", "rules", "log", "ai", "settings"]} />
+          <SettingsCard id="dock-settings" title="設定" />
         </div>
-      </PageBody>
+      </>
+    ),
+  },
+  me: {
+    nav: "account",
+    crumbs: [{ label: "自分の設定", href: "/account" }, { label: "プロフィール" }],
+    seeing: "自分の設定",
+    body: () => (
+      <SubPage title="自分の設定">
+        <div className="k-me-wrap">
+          <MeSub current="profile" />
+          <ProfileBody p={ME} />
+        </div>
+      </SubPage>
+    ),
+  },
+  requests: {
+    nav: "requests",
+    crumbs: [{ label: "届いた依頼" }],
+    seeing: "届いた依頼",
+    body: () => (
+      <SubPage title="届いた依頼">
+        <div className="k-root k-f11q-wrap" data-mobile="detail">
+          <RequestList current="r1" />
+          <RequestDetail />
+        </div>
+      </SubPage>
     ),
   },
   talk: {
@@ -260,6 +312,8 @@ export const DOCK_VIEWS: Readonly<Record<string, () => ReactNode>> = {
   "v107-dock-create": () => <DockMock screen="create" />,
   "v107-dock-knowledge": () => <DockMock screen="knowledge" />,
   "v107-dock-settings": () => <DockMock screen="settings" />,
+  "v107-dock-me": () => <DockMock screen="me" />,
+  "v107-dock-requests": () => <DockMock screen="requests" />,
   "v107-dock-talk": () => <DockMock screen="talk" />,
   "v107-dock-no-pc": () => <DockMock screen="list" state="no-pc" />,
 };

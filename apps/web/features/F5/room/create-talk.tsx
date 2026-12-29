@@ -8,6 +8,7 @@ import { ph } from "./phrase";
 import { ChevronLeft, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Button, Select, TextArea, TextField } from "@/components/k";
+import { AiDockSlot } from "@/components/k/ai-dock";
 import { AiTalk, type TalkPort, type TalkStart } from "@/components/k/talk";
 import { SpecActButtons } from "@/features/F4/doc/spec-act-buttons";
 import { ChoiceRow } from "./proposal";
@@ -352,6 +353,7 @@ export function CreateHeadV2() {
         <Button variant="outlined">下書きのまま閉じる</Button>
         <Button>作る</Button>
       </div>
+      <AiDockSlot />
     </header>
   );
 }

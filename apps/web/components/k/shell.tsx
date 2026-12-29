@@ -25,7 +25,7 @@ import { usePathname } from "next/navigation";
 import { BUILT_ROUTES } from "@/lib/built-routes";
 import type { RoleId } from "@/lib/nav";
 import type { Theme } from "@/lib/theme";
-import { AiDock, AiDockButton, useAiDock, type ShellAi } from "./ai-dock";
+import { AiDock, AiDockContext, useAiDock, type ShellAi } from "./ai-dock";
 import { KanameLogo } from "./brand";
 import type { ColorKey } from "./color-of";
 import { GroupMark } from "./color-tag";
@@ -128,7 +128,7 @@ export interface ShellProps {
   theme: Theme;
   /** 右のパネル（自分の AI）の中身。無ければパネルを出さない（会話の画面そのものなど） */
   panel?: ReactNode;
-  /** どこでも開ける AI の右のパネル（K-2061）。渡すと上の帯の右端に引き金が出る */
+  /** どこでも開ける AI の右のパネル（K-2061）。渡すと、画面のサブヘッダーの右端に引き金が出る */
   ai?: ShellAi;
   /** 作るボタン（左のメニューと下のタブの＋）。無ければ作るボタンを出さない（書けるグループが無い人） */
   onCreate?: () => void;
@@ -656,12 +656,11 @@ export function Shell(p: ShellProps) {
                 <PanelRight size={16} aria-hidden="true" />
               </button>
             ) : null}
-            {p.ai ? <AiDockButton ai={p.ai} dock={dock} /> : null}
           </div>
         </header>
         <div className="k-work">
           <main ref={mainRef} id="k-main" className="k-main" tabIndex={-1} inert={dock.covers}>
-            {p.children}
+            <AiDockContext.Provider value={p.ai ? { ai: p.ai, dock } : null}>{p.children}</AiDockContext.Provider>
           </main>
           {p.panel ? (
             <aside id="k-panel" aria-label="自分の AI" className="k-panel" hidden={!panelOpen}>

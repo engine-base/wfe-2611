@@ -4,6 +4,7 @@
 //   タブ（キャンバス Main の header nav）：自分に関わるもの・概要・一覧・カレンダー・ガント。今いるものに aria-current="page"。
 //   スマホ（767 以下）はガントのタブを出さない（キャンバス MobileList のとおり）
 import type { ReactNode } from "react";
+import { AiDockSlot } from "@/components/k/ai-dock";
 import type { ColorKey } from "@/components/k/color-of";
 import { GroupMark } from "@/components/k/color-tag";
 import "../../F4/ticket-list/ticket-list.css";
@@ -60,6 +61,7 @@ export function ScopeHead({ title, mark, sub, tabs }: ScopeHeadProps) {
         ) : null}
         <h1 id="tickets-title">{title}</h1>
         {sub ? <span className="k-list-dim">{sub}</span> : null}
+        <AiDockSlot />
       </div>
       {tabs}
     </header>

@@ -36,6 +36,7 @@ import {
   SkelBar,
   type KOption,
 } from "@/components/k";
+import { AiDockSlot } from "@/components/k/ai-dock";
 import type { ColorKey } from "@/components/k/color-of";
 import { GroupMark } from "@/components/k/color-tag";
 import "@/components/k/me-sub.css";
@@ -78,6 +79,7 @@ export function WsHead({
           {known ? "ワークスペースの管理 ・ あなたは管理者（権限のある人だけに出る）" : "ワークスペースの管理"}
         </p>
       </div>
+      <AiDockSlot />
     </div>
   );
 }

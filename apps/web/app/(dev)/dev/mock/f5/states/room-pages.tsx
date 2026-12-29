@@ -98,12 +98,24 @@ export function RoomPage({
 }
 
 /** チケットの本文の列（右のパネルを外枠が持つ下絵〈K-2061〉も同じ物を使う） */
-export function TicketColumn({ title, body = TICKET_BODY, band }: { title: string; body?: string; band?: ReactNode }) {
+export function TicketColumn({
+  title,
+  body = TICKET_BODY,
+  band,
+  top = true,
+}: {
+  title: string;
+  body?: string;
+  band?: ReactNode;
+  /** 番号と操作の行。サブヘッダーが持つ形（K-2061）では出さない */
+  top?: boolean;
+}) {
   return (
     <section className="k-root k-nsplit-main" aria-label="チケットの本文">
       <NotionTicket
         title={title}
         activity={false}
+        creating={!top}
         slots={{
           values: {
             stage: <StagePill stage={{ key: "doing", name: "作業中", ...sampleStage("作業中") }} />,

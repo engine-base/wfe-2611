@@ -1,29 +1,170 @@
 /* どこでも開ける AI の右のパネル（K-2061）。流れるのは中の会話だけで、頭と書く欄は動かない。値はトークンだけ */
+/* 引き金：どの帯でも、上から 8・右から 24 の同じ所・同じ大きさ（長い名前は … で切る）。
+   帯が自分で貼り付く（sticky）時はそれが土台になるので、土台にする決まりは強さ 0 で書く */
+:where(.k-page-head, .k-list-head-row, .k-inv-ws, .k-room-chat-bar):has(> .k-dock-open) {
+  position: relative;
+}
 .k-dock-open {
-  flex: none;
+  --dock-open-width: calc(var(--k-s-2xl) + var(--k-s-lg));
+  position: absolute;
+  top: var(--k-s-sm);
+  right: var(--k-s-lg);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--k-s-xs);
+  box-sizing: border-box;
+  width: var(--dock-open-width);
   height: var(--k-c-shell-bar-search-height);
   padding: 0 var(--k-s-sm);
   border: var(--k-c-detail-rule-border);
+  border-color: var(--k-primary);
   border-radius: var(--k-r-full);
   background: var(--k-card);
   color: var(--k-primary);
   font: inherit;
   font-size: var(--k-text-body-sm);
   font-weight: var(--k-fw-label-md);
-  white-space: nowrap;
   cursor: pointer;
+}
+.k-dock-open[hidden] {
+  display: none;
+}
+.k-dock-open > svg {
+  flex: none;
+}
+.k-dock-open > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .k-dock-open:hover {
   background: var(--k-surface-variant);
 }
 .k-dock-open[data-on] {
-  border-color: var(--k-primary);
   background: var(--k-primary);
   color: var(--k-on-primary);
+}
+/* 引き金の分の右の空き。開いている間（引き金が隠れる間）は空けない */
+:is(.k-page-head, .k-list-head-row, .k-inv-ws, .k-room-chat-bar):has(> .k-dock-open:not([hidden])) {
+  padding-right: calc(var(--k-s-2xl) + var(--k-s-lg) * 2 + var(--k-s-md));
+}
+.k-page-head.k-room-head:has(> .k-dock-open:not([hidden])) {
+  padding-right: var(--k-s-lg);
+}
+.k-page-head.k-room-head:has(> .k-dock-open:not([hidden])) > .k-room-who {
+  padding-right: calc(var(--k-s-2xl) + var(--k-s-lg) + var(--k-s-md));
+}
+
+/* 引き金を持つ帯は、流しても上に残る（どこまで読んでも開ける） */
+@media (min-height: 480px) {
+  .k-page-head:not([data-mchat]):has(.k-dock-open),
+  .k-inv-ws:has(> .k-dock-open) {
+    position: sticky;
+    top: var(--shell-stick);
+    z-index: 10;
+  }
+}
+
+/* ---- 帯の無かった画面に足す共通のサブヘッダー（SubPage） ---- */
+.k-subbar {
+  flex: none;
+  position: sticky;
+  top: var(--shell-stick);
+  z-index: 10;
+  box-sizing: border-box;
+  min-height: calc(var(--k-c-shell-bar-height) + var(--k-s-xs));
+}
+.k-subbar > b {
+  font-size: var(--k-text-page-title);
+  line-height: var(--k-lh-page-title);
+  font-weight: var(--k-fw-page-title);
+}
+.k-subbar > .k-ntop {
+  flex: 1;
+  min-width: 0;
+}
+@media (min-width: 768px) and (min-height: 480px) {
+  /* 帯は動かさず、下だけが流れる。中の貼り付く物は、下の箱の高さを読む */
+  .k-subpage {
+    display: flex;
+    flex-direction: column;
+    height: var(--shell-pane);
+  }
+  .k-subpage-body {
+    --shell-pane: calc(var(--k-c-kn-pane-height) - var(--k-c-shell-bar-height) * 2 - var(--k-s-xs));
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+@media (min-width: 1024px) {
+  /* 木の題「ナレッジ」は、すぐ上の帯の題と同じ字なので重ねない */
+  .k-subpage .k-f9-tree-head {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .k-dock-open {
+    right: var(--k-s-md);
+  }
+  /* 見える高さは 36 のまま、押せる所を 44 にする */
+  .k-dock-open::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--k-s-xs) * -1) 0;
+  }
+  /* 引き金と並ぶのは見出しの 1 行だけ。操作は次の行で幅いっぱいを使う */
+  .k-page-head:not(.k-room-head):has(> .k-dock-open:not([hidden])) {
+    padding-right: var(--k-s-lg);
+  }
+  .k-page-head:has(> .k-dock-open:not([hidden])) > :is(h1, b),
+  .k-page-head.k-create-head:has(> .k-dock-open:not([hidden])) > h1 {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    max-width: none;
+    padding-right: calc(var(--k-s-2xl) + var(--k-s-lg) + var(--k-s-sm));
+  }
+  .k-subbar .k-ntop-id {
+    min-height: var(--k-c-page-head-button-height);
+  }
+  .k-subbar:has(> .k-dock-open:not([hidden])) .k-ntop-id {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    padding-right: calc(var(--k-s-2xl) + var(--k-s-lg) + var(--k-s-sm));
+    white-space: nowrap;
+  }
+  .k-subbar .k-ntop-dim {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* 帯の下で貼り付く物は、上の帯とサブヘッダーの 2 本分の下に止まる */
+  .k-subpage-body {
+    --shell-stick: calc(var(--k-c-shell-bar-height) * 2 + var(--k-s-xs));
+  }
+  /* 会社の帯は上に残るので低くする（補足は 1 行で切る） */
+  .k-inv-ws:has(> .k-dock-open) {
+    padding-block: var(--k-s-sm);
+  }
+  .k-inv-ws:has(> .k-dock-open) .k-inv-sub {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .k-inv-ws:has(> .k-dock-open) ~ * {
+    --shell-stick: calc(var(--k-c-shell-bar-height) + var(--k-s-xl) + var(--k-s-md));
+  }
+  .k-subbar .k-ntop-acts {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .k-subbar .k-ntop-acts > * {
+    flex: none;
+  }
 }
 .k-dock {
   position: relative;
@@ -113,16 +254,6 @@
   }
 }
 @media (max-width: 1023px) {
-  .k-dock-open {
-    width: var(--k-c-shell-bar-tool-width);
-    height: var(--k-c-shell-bar-tool-height);
-    padding: 0;
-    border-color: transparent;
-    background: transparent;
-  }
-  .k-dock-open > span {
-    display: none;
-  }
   .k-dock {
     position: fixed;
     top: var(--k-c-shell-bar-height);

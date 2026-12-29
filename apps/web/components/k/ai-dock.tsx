@@ -1,11 +1,21 @@
 "use client";
-// どこでも開ける AI の右のパネル（K-2061・本人の言葉 2026-12-29）。引き金は外枠の上の帯の右端に 1 つだけで、どの画面でも同じ所に在る。
+// どこでも開ける AI の右のパネル（K-2061・本人の言葉 2026-12-29）。引き金はサブヘッダー（画面の見出しの帯）の右端に 1 つだけで、
+//   どの画面でも同じ所に在る（本人の直し 2026-12-29 15:42）。帯の部品が AiDockSlot を置き、帯の無かった画面は SubBar を足す。開いている間は、同じ所にパネルの頭と × が来る
 //   1024 以上：本文の右に並ぶ（本文は縮む）。開け閉めを覚え、画面を移っても開いたまま
 //   768〜1023：本文の上に右から重なる。767 以下：上の帯と下のタブの間を全部使う。どちらも最初は閉じ、画面を移ると閉じる
 //   会話そのものは受け取った中身（body）が持つ。閉じている間も描いたままにし、書きかけと読んでいた所を残す
 import { Bot, Maximize2, SquarePen, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import "./ai-dock.css";
 
 /** 画面が右のパネルに足すタブ（チケットの詳細の「やり取り」） */
@@ -108,7 +118,7 @@ export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
   }, [beside]);
   const toggle = () => {
     if (here) {
-      document.querySelector<HTMLElement>("#k-main .k-aitalk textarea")?.focus();
+      document.querySelector<HTMLElement>("#k-main .k-aitalk textarea:not(:disabled)")?.focus();
       return;
     }
     if (open) {
@@ -150,10 +160,16 @@ export function useAiDock(ai: ShellAi | undefined, path: string): AiDockState {
   };
 }
 
-/** 上の帯の右端の引き金。広い幅は名前つき・狭い幅は絵だけ */
-export function AiDockButton({ ai, dock }: { ai: ShellAi; dock: AiDockState }) {
+/** 外枠が配る今のパネル。AI を渡されていない外枠では null（引き金は出ない） */
+export const AiDockContext = createContext<{ ai: ShellAi; dock: AiDockState } | null>(null);
+
+/** サブヘッダーの右端の引き金。帯の部品（PageHeader・ScopeHead・RoomHead・SubBar ほか）が 1 つずつ置く */
+export function AiDockSlot() {
+  const now = useContext(AiDockContext);
+  if (!now) return null;
+  const { ai, dock } = now;
   const here = ai.here === true;
-  const label = here ? `${ai.name}に書く` : dock.open ? `${ai.name}を閉じる` : `${ai.name}を開く`;
+  const label = here ? `${ai.name}に書く` : `${ai.name}を開く`;
   return (
     <button
       ref={dock.trigger}
@@ -161,7 +177,8 @@ export function AiDockButton({ ai, dock }: { ai: ShellAi; dock: AiDockState }) {
       className="k-dock-open"
       aria-label={label}
       title={label}
-      data-on={here || dock.open || undefined}
+      data-on={here || undefined}
+      hidden={dock.open}
       {...(here ? {} : { "aria-expanded": dock.open, "aria-controls": DOCK_ID })}
       onClick={dock.toggle}
     >

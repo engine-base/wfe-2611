@@ -14,6 +14,8 @@ export interface MockEntry {
     | "company-settings"
     | "clone-chat"
     | "knowledge"
+    | "account"
+    | "requests"
     | "onboard-interview"
     | "onboard-draft";
   label: string;
@@ -74,12 +76,14 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-talk-ask", screen: "onboard-interview", label: "AI と会話する欄：許可を聞く：今回だけ許可・いつも許可・許可しない", ticket: "K-2052" },
   { id: "v107-talk-files", screen: "onboard-interview", label: "AI と会話する欄：資料を 7 個置いた：5 個だけ付き、付けていない数が出る", ticket: "K-2052" },
   { id: "v107-talk-no-pc", screen: "tickets", label: "AI と会話する欄：PC がまだつながっていない：書く欄は閉じ、つなぐ所へのボタンが出る", ticket: "K-2052" },
-  { id: "v107-dock-list", screen: "tickets", label: "どこでも開ける AI：チケットの一覧で開いた形。上の帯の右端のボタンで開け閉めし、画面を移っても同じ会話が続く", ticket: "K-2061" },
-  { id: "v107-dock-closed", screen: "tickets", label: "どこでも開ける AI：閉じた形。上の帯の右端に「高本のAI」が残る", ticket: "K-2061" },
+  { id: "v107-dock-list", screen: "tickets", label: "どこでも開ける AI：チケットの一覧で開いた形。サブヘッダーの右端のボタンで開き、画面を移っても同じ会話が続く", ticket: "K-2061" },
+  { id: "v107-dock-closed", screen: "tickets", label: "どこでも開ける AI：閉じた形。サブヘッダーの右端に「高本のAI」が在る", ticket: "K-2061" },
   { id: "v107-dock-ticket", screen: "tickets", label: "どこでも開ける AI：チケットの詳細。右は 1 つだけで「高本のAI」と「やり取り」を切り替える", ticket: "K-2061" },
   { id: "v107-dock-create", screen: "tickets", label: "どこでも開ける AI：チケットを作る画面。枠の中に置いていた会話の欄を右のパネルに移した形", ticket: "K-2061" },
   { id: "v107-dock-knowledge", screen: "knowledge", label: "どこでも開ける AI：ナレッジを読みながら開いた形", ticket: "K-2061" },
   { id: "v107-dock-settings", screen: "company-settings", label: "どこでも開ける AI：設定を触りながら開いた形", ticket: "K-2061" },
+  { id: "v107-dock-me", screen: "account", label: "どこでも開ける AI：自分の設定。無かったサブヘッダーを足し、ボタンを同じ所に置いた形", ticket: "K-2061" },
+  { id: "v107-dock-requests", screen: "requests", label: "どこでも開ける AI：届いた依頼。無かったサブヘッダーを足した形", ticket: "K-2061" },
   { id: "v107-dock-talk", screen: "clone-chat", label: "どこでも開ける AI：「話す」の画面。本文が会話なのでパネルは出さず、ボタンは書く欄へ移る", ticket: "K-2061" },
   { id: "v107-dock-no-pc", screen: "tickets", label: "どこでも開ける AI：PC がまだつながっていない時", ticket: "K-2061" },
 ];
