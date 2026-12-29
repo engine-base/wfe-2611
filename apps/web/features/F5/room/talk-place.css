@@ -80,7 +80,7 @@
     flex: 0 1 auto;
     min-height: 0;
     box-sizing: border-box;
-    max-height: min(calc(var(--k-s-2xl) * 1.5), 20dvh);
+    max-height: min(calc(var(--k-s-2xl) * 1.5), calc(var(--k-c-room-page-height) * 0.2));
     overflow-y: auto;
     overscroll-behavior: contain;
   }

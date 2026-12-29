@@ -372,7 +372,8 @@ export function CreateTalk({
   saved?: string;
   /** 作る面 v2（K-442）の左の欄。渡すと頭を外に出し、左は本番と同じ並び（［AI と話して作る］の入口＋作る面の欄）にする */
   form?: ReactNode;
-} & ChatSideProps) {
+} & ChatSideProps &
+  ChatActs) {
   if (form)
     return (
       <>

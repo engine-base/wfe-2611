@@ -327,7 +327,7 @@ function Mermaid({ code, streaming }: { code: string; streaming: boolean }) {
         });
         // 描く間の仮の箱は頁の外に置く（既定では body の末尾に付き、描き終わるまで頁が 150px 伸びて動く・K-2060）
         const desk = document.createElement("div");
-        desk.style.cssText = "position:fixed;inset:0;overflow:hidden;visibility:hidden;pointer-events:none";
+        desk.className = "pointer-events-none invisible fixed inset-0 overflow-hidden";
         document.body.append(desk);
         try {
           const r = await mermaid.render(`mm-${id}`, code, desk);
