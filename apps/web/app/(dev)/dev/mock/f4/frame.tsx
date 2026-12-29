@@ -1,11 +1,12 @@
 "use client";
 // 段 5 の下絵の共通の枠と見本の値（作る面・詳細の両方が使う）。今の本線の外枠（Shell）をここで組む。
-//   詳細（DetailFrame）は K-1454 の本番の詳細（ticket-detail.tsx・Notion の頁の作法）と同じ器の NotionDetailPage に、
+//   詳細（DetailFrame）は K-1454 の本番の詳細（ticket-detail.tsx・Notion の頁の作法）と同じ器の MockDetailPage に、
 //   上の行の操作・本文・子チケットとつながりのカードを差し込む（K-1454 の範囲の回 4 回目・PM の決め：下絵の詳細の枠を本番の形に）
 import { useEffect, type ReactNode } from "react";
-import { Prose, Shell, Toaster, useNotify, type Crumb, type Group } from "@/components/k";
+import { Prose, Toaster, useNotify, type Crumb, type Group } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
-import { NotionDetailPage } from "@/features/F4/doc/notion/notion-parts";
+import { MockDetailPage } from "@/app/(dev)/dev/mock/_shell/mock-detail";
 import { NotionBody } from "../f5/states/notion-frame";
 import "@/features/F4/create-ticket/create-ticket.css";
 import "@/features/F4/create-ticket/ticket-detail.css";
@@ -47,7 +48,7 @@ export function Frame({
 }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="tickets"
         crumbs={crumbs}
@@ -59,7 +60,7 @@ export function Frame({
         theme={theme}
       >
         {children}
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );
@@ -101,10 +102,10 @@ export function DetailFrame({ theme, doc, more, headActs, links, dialog, toast }
         </>
       }
     >
-      <NotionDetailPage
+      <MockDetailPage
         title={TICKET.title}
         slots={{
-          // 入口か「…」を差し込む状態だけ上の行の操作を替える（無ければ NotionDetailPage の本番の並び）
+          // 入口か「…」を差し込む状態だけ上の行の操作を替える（無ければ MockDetailPage の本番の並び）
           ...(headActs || more
             ? {
                 acts: (

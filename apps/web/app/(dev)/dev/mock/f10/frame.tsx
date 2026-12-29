@@ -3,7 +3,8 @@
 //   まとめ役が作った。担当は書き換えない（足したい物はまとめ役に頼む）
 import { ME_CRUMB, WS_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { MePage, Shell, Toaster, type Crumb, type Group, type MeSubKey } from "@/components/k";
+import { MePage, Toaster, type Crumb, type Group, type MeSubKey } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { WsHead, WsSub } from "@/features/F10/invite/views";
 import { BUILT_ROUTES } from "@/lib/built-routes";
 import type { RoleId } from "@/lib/nav";
@@ -41,7 +42,7 @@ export function Frame({ theme, viewer = "taka", screen, crumbs, children, dialog
   const v = VIEWER[viewer];
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role={v.role}
         screen={screen}
         crumbs={crumbs}
@@ -53,7 +54,7 @@ export function Frame({ theme, viewer = "taka", screen, crumbs, children, dialog
         built={BUILT}
       >
         {children}
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );

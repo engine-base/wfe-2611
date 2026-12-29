@@ -2,7 +2,8 @@
 // 段 13（領域 user）の下絵のモックを描く。本番と同じ部品（features/F12/{help,billing}・components/k）に見本の値を渡すだけ。
 //   見本の値：顧客 ENGINE BASE・人は 高本 聖斗・運営は Kaname 運営（佐野）。値段は仮（無料 ¥0・チーム ¥15,000・ビジネス ¥40,000）
 import type { ReactNode } from "react";
-import { Callout, NoAccess, PageBody, PageHeader, Section, Shell, Toaster } from "@/components/k";
+import { Callout, NoAccess, PageBody, PageHeader, Section, Toaster } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import {
   AskDialog,
   HelpHome,
@@ -138,7 +139,7 @@ interface FrameProps {
 function Frame({ theme, screen, crumbs, children, dialog }: FrameProps) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen={screen}
         crumbs={crumbs}
@@ -148,7 +149,7 @@ function Frame({ theme, screen, crumbs, children, dialog }: FrameProps) {
         theme={theme}
       >
         {children}
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );

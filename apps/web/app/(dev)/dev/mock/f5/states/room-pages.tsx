@@ -4,7 +4,8 @@
 //   スマホ：部屋の「話す」は会話の画面を開いている間（mchat）だけ頭を畳む。チケットは「〈名〉のAI」タブを開いた全画面（本文のカードは出さず、帯はタブの下へ）
 import { PanelRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { PageBody, Prose, Shell, Toaster } from "@/components/k";
+import { PageBody, Prose, Toaster } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { KindPill, StagePill } from "@/features/F4/create-ticket/detail-head";
 import { NotionTicket } from "@/features/F4/doc/notion/notion-parts";
 import "@/features/F4/create-ticket/ticket-detail.css";
@@ -71,7 +72,7 @@ export function RoomPage({
   const fixed = tab === "talk";
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen={tab === "talk" ? "clone-chat" : "ai-activity"}
         crumbs={[{ label: `${ME}のAI` }, { label: TAB_LABEL[tab] }]}
@@ -92,7 +93,7 @@ export function RoomPage({
           />
           <div className={fixed ? "k-room-body k-fixed" : "k-room-body"}>{children}</div>
         </PageBody>
-      </Shell>
+      </MockShell>
     </Toaster>
   );
 }
@@ -155,7 +156,7 @@ export function TicketFrame({
 }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="tickets"
         crumbs={[{ label: "チケット", href: "/tickets" }, { label: no }]}
@@ -177,7 +178,7 @@ export function TicketFrame({
             {panel}
           </aside>
         </div>
-      </Shell>
+      </MockShell>
     </Toaster>
   );
 }
@@ -186,7 +187,7 @@ export function TicketFrame({
 export function CreatePage({ theme, ps, children }: { theme: Theme; ps: ProductState; children: ReactNode }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="tickets"
         crumbs={[{ label: "チケット", href: "/tickets" }, { label: "作る" }]}
@@ -197,7 +198,7 @@ export function CreatePage({ theme, ps, children }: { theme: Theme; ps: ProductS
       >
         {/* 本番の作る面と同じ器（K-442 の作る面 v2・頁の左右の余白は面が持つ） */}
         <div className="k-root k-create-page">{children}</div>
-      </Shell>
+      </MockShell>
     </Toaster>
   );
 }

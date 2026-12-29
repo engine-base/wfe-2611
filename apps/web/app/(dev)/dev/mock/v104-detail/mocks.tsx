@@ -5,18 +5,19 @@
 //   R10：ホバーの面（一覧の行・窓の頭）。R7：概要でグループを選んでいない（features/F7/overview/pick-group・作れる役には「＋ グループを作る」・answer=c7917e261133）。
 //   読み込み中（R9・R13）の状態は別の置き場 /dev/mock/v104-loading（CS-A の葉が運ぶ）。
 //   1 つの id ＝ 1 つの状態。状態の並びは { id, screen, label, ticket, leaf } の順と引用符を崩さない（機械が読む）
-import { Bot } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { Button, Shell, Toaster, type Crumb } from "@/components/k";
+import { Toaster, type Crumb } from "@/components/k";
+import { AiDockSlot } from "@/components/k/ai-dock-slot";
+import { MockDetailPage } from "@/app/(dev)/dev/mock/_shell/mock-detail";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { GroupMark } from "@/components/k/color-tag";
-import { DetailMeta, DetailTop, InertButton } from "@/features/F4/create-ticket/detail-head";
+import { DetailTop, KindPill, StagePill } from "@/features/F4/create-ticket/detail-head";
 import "@/features/F4/create-ticket/create-ticket.css";
 import "@/features/F4/create-ticket/ticket-detail.css";
 import { MoreMenu } from "@/features/F4/detail-more/views";
-import { ItemsPanel } from "@/features/F4/doc/detail-views";
 import { InlineTitle } from "@/features/F4/doc/notion/notion-parts";
-import { BodyView, FreeDoc, SPEC_DETAIL } from "@/features/F4/doc/views";
+import { BodyView, FreeDoc } from "@/features/F4/doc/views";
 import { ListSearch } from "@/features/F4/ticket-list/list-filter";
 import { ListTable } from "@/features/F4/ticket-list/list-table";
 import { ListViews } from "@/features/F4/ticket-list/list-views";
@@ -95,7 +96,7 @@ function Frame({
 }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         workspace={{ name: "ENGINE BASE", initial: "E" }}
         member={{ name: "高本", initial: "高" }}
@@ -109,7 +110,7 @@ function Frame({
         theme={theme}
       >
         {children}
-      </Shell>
+      </MockShell>
     </Toaster>
   );
 }
@@ -126,6 +127,7 @@ function ListHead({ view, scoped }: { view: "all" | "overview"; scoped: boolean 
         ) : null}
         <h1 id="tickets-title">{scoped ? "営業" : "チケット"}</h1>
         <span className="k-list-dim">{scoped ? "（EG）" : "すべてのグループ"}</span>
+        <AiDockSlot />
       </div>
       <ListViews view={view} />
     </header>
@@ -244,40 +246,21 @@ function f7(id: string, theme: Theme): ReactNode {
   return m ? m.render(theme) : <p>段 8 の下絵が見つかりません：{id}</p>;
 }
 
-/** 全画面の詳細（今の本番の /tickets/[id] と同じ並び） */
+/** 全画面の詳細（今の本番の /tickets/[id] と同じ並び：番号と操作はサブヘッダー・本文は 1 列・K-2062） */
 function FullPage({ theme }: { theme: Theme }) {
   return (
     <Frame theme={theme} crumbs={[{ label: "チケット", href: at("v104-list") }, { label: TICKET.number }]}>
-      <div className="k-detail">
-        <section className="k-root k-page" aria-labelledby="ticket-title">
-          <article className="k-detail-card">
-            <DetailMeta ticket={TICKET} kind={KIND} stage={STAGE} />
-            <header className="k-page-head">
-              <div className="k-detail-title">
-                <h1 id="ticket-title" title={TITLE}>
-                  {TITLE}
-                </h1>
-              </div>
-              <div className="k-page-acts">
-                <InertButton>複製</InertButton>
-                <InertButton>版と差分</InertButton>
-                <InertButton>
-                  <Bot size={13} aria-hidden="true" />
-                  AI に任せる
-                </InertButton>
-                <Button className="k-f4d-done">完了にする</Button>
-                <InertButton label="ほかの操作" className="k-detail-more">
-                  …
-                </InertButton>
-              </div>
-            </header>
+      <MockDetailPage
+        title={TITLE}
+        slots={{
+          values: { kind: <KindPill kind={KIND} />, stage: <StagePill stage={STAGE} /> },
+          doc: (
             <BodyView>
               <FreeDoc />
             </BodyView>
-          </article>
-        </section>
-        <ItemsPanel specs={SPEC_DETAIL} specsOpen={false} />
-      </div>
+          ),
+        }}
+      />
     </Frame>
   );
 }

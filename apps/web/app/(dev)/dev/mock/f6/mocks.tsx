@@ -8,7 +8,9 @@
 //   製品の時点（ps）：PS0 登録直後（PC なし）／PS2 使っている（AI の実行・承認待ちが在る）
 import { PanelRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { Band, Prose, Shell, Toaster } from "@/components/k";
+import { Band, Prose, Toaster } from "@/components/k";
+import { MockDetailFrame } from "@/app/(dev)/dev/mock/_shell/mock-detail";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { InertButton, KindPill } from "@/features/F4/create-ticket/detail-head";
 import "@/features/F4/create-ticket/ticket-detail.css";
 import { SAMPLE_STAGES, sampleKind } from "@/features/F4/ticket-list/sample-masters";
@@ -322,12 +324,63 @@ interface PageProps {
   decisions?: ReactNode;
   dialog?: ReactNode;
   jump?: number;
+  /** 右のパネルの中身（やり取り・実績の値）を見せる状態：中身を比べる前の形のまま、本文の右に開いて置く。
+   *  無ければ本番と同じ 1 列（番号と操作はサブヘッダー・やり取りは外枠のパネルのタブ・K-2062） */
+  side?: boolean;
 }
 
-function Page({ theme, ps, stage, band, tab = "talk", count, panel, decisions, dialog, jump }: PageProps) {
+function Page({
+  theme,
+  ps,
+  stage,
+  band,
+  tab = "talk",
+  count,
+  panel,
+  decisions,
+  dialog,
+  jump,
+  side = false,
+}: PageProps) {
+  // K-1454 の詳細の列（Notion の頁の作法・../f5/states/notion-frame.tsx）：題名の下の属性の並びに状態（段のメニュー）、その下に帯・本文・決定ログ
+  const column = (
+    <NotionColumn
+      top={side}
+      title={TITLE}
+      stage={stage}
+      kind={<KindPill kind={{ name: "タスク", ...sampleKind("タスク") }} />}
+      assignee="高本 聖斗"
+      start="10/30（金）"
+      due="11/05（木）"
+      afterTitle={jump ? <TalkJump count={jump} /> : null}
+      below={
+        <section className="k-detail-links" aria-label="子チケット・つながり">
+          <div className="k-detail-links-head">
+            <h2>子チケット・つながり</h2>
+            <InertButton size="sm">子を足す</InertButton>
+            <InertButton size="sm">つながりを足す</InertButton>
+          </div>
+        </section>
+      }
+    >
+      <div className="k-detail-bands">{band}</div>
+      <NotionBody>
+        <section className="k-section" aria-label="目的">
+          <h2 id="sec-goal">目的</h2>
+          <Prose>セイコー様に 11 月分の請求書を、期日までに PDF で送る。</Prose>
+        </section>
+        <section className="k-section" aria-label="完了の条件">
+          <h2 id="sec-done">完了の条件</h2>
+          <Prose>請求書の PDF を作り、先方の担当（山田様）にメールで送ったこと。</Prose>
+        </section>
+      </NotionBody>
+      {/* 決定ログは本文の下の結果の場所（K-571 の後の詳細・D-150.41：出来たときだけ）。本番の ResultBlocks と同じく本文の外・チケット 1 枚の中 */}
+      {decisions ?? <DecisionLog items={DECISIONS.slice(0, 2)} canWrite />}
+    </NotionColumn>
+  );
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="tickets"
         crumbs={[{ label: "チケット", href: "/tickets" }, { label: "EG-128" }]}
@@ -336,49 +389,21 @@ function Page({ theme, ps, stage, band, tab = "talk", count, panel, decisions, d
         bridgeConnected={ps !== "PS0"}
         theme={theme}
       >
-        {/* K-1454 の詳細の列（Notion の頁の作法・../f5/states/notion-frame.tsx）：題名の下の属性の並びに状態（段のメニュー）、その下に帯・本文・決定ログ */}
-        <div className="k-detail k-nsplit">
-          <NotionColumn
-            title={TITLE}
-            stage={stage}
-            kind={<KindPill kind={{ name: "タスク", ...sampleKind("タスク") }} />}
-            assignee="高本 聖斗"
-            start="10/30（金）"
-            due="11/05（木）"
-            afterTitle={jump ? <TalkJump count={jump} /> : null}
-            below={
-              <section className="k-detail-links" aria-label="子チケット・つながり">
-                <div className="k-detail-links-head">
-                  <h2>子チケット・つながり</h2>
-                  <InertButton size="sm">子を足す</InertButton>
-                  <InertButton size="sm">つながりを足す</InertButton>
-                </div>
-              </section>
-            }
-          >
-            <div className="k-detail-bands">{band}</div>
-            <NotionBody>
-              <section className="k-section" aria-label="目的">
-                <h2 id="sec-goal">目的</h2>
-                <Prose>セイコー様に 11 月分の請求書を、期日までに PDF で送る。</Prose>
-              </section>
-              <section className="k-section" aria-label="完了の条件">
-                <h2 id="sec-done">完了の条件</h2>
-                <Prose>請求書の PDF を作り、先方の担当（山田様）にメールで送ったこと。</Prose>
-              </section>
-            </NotionBody>
-            {/* 決定ログは本文の下の結果の場所（K-571 の後の詳細・D-150.41：出来たときだけ）。本番の ResultBlocks と同じく本文の外・チケット 1 枚の中 */}
-            {decisions ?? <DecisionLog items={DECISIONS.slice(0, 2)} canWrite />}
-          </NotionColumn>
-          <aside aria-label="チケットのパネル" className="k-detail-panel" id="ticket-talk">
-            <button type="button" className="k-detail-panel-close" aria-label="パネルを閉じる" title="パネルを閉じる">
-              <PanelRight size={16} aria-hidden="true" />
-            </button>
-            <TalkTabs active={tab} me={ME} {...(count ? { count } : {})} />
-            {panel ?? <TalkBody />}
-          </aside>
-        </div>
-      </Shell>
+        {side ? (
+          <div className="k-detail k-nsplit">
+            {column}
+            <aside aria-label="チケットのパネル" className="k-detail-panel" id="ticket-talk">
+              <button type="button" className="k-detail-panel-close" aria-label="パネルを閉じる" title="パネルを閉じる">
+                <PanelRight size={16} aria-hidden="true" />
+              </button>
+              <TalkTabs active={tab} me={ME} {...(count ? { count } : {})} />
+              {panel ?? <TalkBody />}
+            </aside>
+          </div>
+        ) : (
+          <MockDetailFrame talk={panel ?? <TalkBody />}>{column}</MockDetailFrame>
+        )}
+      </MockShell>
       {dialog}
     </Toaster>
   );
@@ -443,6 +468,7 @@ function view(id: string, theme: Theme): ReactNode {
     case "prog-time":
       return (
         <Page
+          side
           theme={theme}
           ps="PS2"
           stage={menu(ST.doing!)}
@@ -454,6 +480,7 @@ function view(id: string, theme: Theme): ReactNode {
     case "prog-readonly":
       return (
         <Page
+          side
           theme={theme}
           ps="PS2"
           stage={<StageMenu stage={ST.doing!} canChange={false} />}
@@ -466,6 +493,7 @@ function view(id: string, theme: Theme): ReactNode {
     case "prog-reopen":
       return (
         <Page
+          side
           theme={theme}
           ps="PS2"
           stage={menu(ST.done!, true)}
@@ -497,6 +525,7 @@ function view(id: string, theme: Theme): ReactNode {
     case "talk-list":
       return (
         <Page
+          side
           theme={theme}
           ps="PS2"
           stage={menu(ST.hold!)}
@@ -506,12 +535,15 @@ function view(id: string, theme: Theme): ReactNode {
         />
       );
     case "talk-empty":
-      return <Page theme={theme} ps="PS0" stage={menu(ST.todo!)} panel={<TalkBody filter="talk" items="empty" />} />;
+      return (
+        <Page side theme={theme} ps="PS0" stage={menu(ST.todo!)} panel={<TalkBody filter="talk" items="empty" />} />
+      );
     case "talk-loading-failed":
-      return <Page theme={theme} ps="PS0" stage={menu(ST.todo!)} panel={<TalkBody items="failed" />} />;
+      return <Page side theme={theme} ps="PS0" stage={menu(ST.todo!)} panel={<TalkBody items="failed" />} />;
     case "talk-compose":
       return (
         <Page
+          side
           theme={theme}
           ps="PS0"
           stage={menu(ST.doing!)}
@@ -531,6 +563,7 @@ function view(id: string, theme: Theme): ReactNode {
     case "talk-compose-stage":
       return (
         <Page
+          side
           theme={theme}
           ps="PS0"
           stage={menu(ST.doing!)}
@@ -557,7 +590,7 @@ function view(id: string, theme: Theme): ReactNode {
           text: "請求書の宛名は経理部 山田様で合っていますか？",
         },
       ];
-      return <Page theme={theme} ps="PS0" stage={menu(ST.doing!)} panel={<TalkBody items={items} />} />;
+      return <Page side theme={theme} ps="PS0" stage={menu(ST.doing!)} panel={<TalkBody items={items} />} />;
     }
     case "talk-delete": {
       const items: ThreadItem[] = [
@@ -587,6 +620,7 @@ function view(id: string, theme: Theme): ReactNode {
       ];
       return (
         <Page
+          side
           theme={theme}
           ps="PS0"
           stage={menu(ST.doing!)}
@@ -598,6 +632,7 @@ function view(id: string, theme: Theme): ReactNode {
     case "talk-send":
       return (
         <Page
+          side
           theme={theme}
           ps="PS0"
           stage={menu(ST.doing!)}
@@ -607,6 +642,7 @@ function view(id: string, theme: Theme): ReactNode {
     case "talk-cannot":
       return (
         <Page
+          side
           theme={theme}
           ps="PS2"
           stage={menu(ST.done!)}
@@ -617,6 +653,7 @@ function view(id: string, theme: Theme): ReactNode {
     case "talk-narrow":
       return (
         <Page
+          side
           theme={theme}
           ps="PS2"
           stage={menu(ST.hold!)}

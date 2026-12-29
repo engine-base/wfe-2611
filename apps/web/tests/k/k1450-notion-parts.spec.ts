@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { dock, dockTabs, dockTrigger, showDock } from "../_lib/dock";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const MOCK = join(WEB, "app/(dev)/dev/mock/v104-notion");
@@ -196,32 +197,35 @@ test("K1450-UI-001 15 状態を幅 375・768・1440 で開く：どれも描け�
 
 // ---- 詳細の頁・窓・作る画面の並び ----
 
-test("K1450-UI-002 詳細の頁：1440 は本文の列とパネルが横に並び、パネルのタブは「やり取り」「高本のAI」の 2 つだけ（「項目」は無い）。1023 は 1 列でパネルが本文の下", async ({
+test("K1450-UI-002 詳細の頁（K-2062）：本文は 1 列で、中に自分のパネルは無い。番号の行はサブヘッダーに在る。外枠の右のパネルを開くと本文の右に並び、タブは「高本のAI」「やり取り」の 2 つだけ（「項目」は無い）。1023 は閉じて始まり、本文だけ", async ({
   page,
 }) => {
   await guard(page);
   await openState(page, "v104-notion-page", 1440);
   const main = page.getByRole("region", { name: "チケットの本文" });
-  const panel = page.getByRole("complementary", { name: "チケットのパネル" });
-  const m = await rectOf(main);
-  const p = await rectOf(panel);
-  expect(p.x, "パネルは本文の右").toBeGreaterThanOrEqual(m.right - 1);
-  const tabs = panel.getByRole("navigation", { name: "パネルのタブ" }).getByRole("button");
-  await expect(tabs).toHaveText(["やり取り", "高本のAI"]);
-  await expect(panel.getByRole("button", { name: "項目", exact: true })).toHaveCount(0);
+  await expect(main).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "チケットのパネル" })).toHaveCount(0);
+  await expect(page.locator(".k-subbar .k-ntop-number")).toHaveText("EG-128");
+  await showDock(page, "talk");
+  await expect(dockTabs(page).getByRole("button")).toHaveText(["高本のAI", "やり取り"]);
+  await expect(dock(page).getByRole("button", { name: "項目", exact: true })).toHaveCount(0);
+  await expect
+    .poll(async () => (await rectOf(dock(page))).x - (await rectOf(main)).right, { message: "パネルは本文の右" })
+    .toBeGreaterThanOrEqual(-1);
   await openState(page, "v104-notion-page", 1023);
-  const m2 = await rectOf(main);
-  const p2 = await rectOf(panel);
-  expect(p2.y, "1023 はパネルが本文の下").toBeGreaterThanOrEqual(m2.bottom - 1);
+  await expect(main).toBeVisible();
+  await expect(dockTrigger(page)).toHaveAccessibleName("高本のAIを開く");
+  await expect(dock(page)).toBeHidden();
 });
 
-test("K1450-UI-003 詳細の頁の列の並び（1440）：番号 EG-128 → 題名の h1（20px・中に textbox「題名」）→ 属性の並び（9 行の名前の順・節目は選ぶ欄で「12月 締め」）→ 本文の見出し「目的」。本文の上に固定の道具の帯（toolbar）は無い", async ({
+test("K1450-UI-003 詳細の頁の並び（1440）：サブヘッダーの番号 EG-128 → 題名の h1（20px・中に textbox「題名」）→ 属性の並び（9 行の名前の順・節目は選ぶ欄で「12月 締め」）→ 本文の見出し「目的」。本文の上に固定の道具の帯（toolbar）は無い", async ({
   page,
 }) => {
   await guard(page);
   await openState(page, "v104-notion-page", 1440);
   const main = page.getByRole("region", { name: "チケットの本文" });
-  const num = main.getByText("EG-128", { exact: true });
+  // 番号の行はサブヘッダーの中（K-2062）
+  const num = page.locator(".k-subbar").getByText("EG-128", { exact: true });
   const h1 = main.getByRole("heading", { level: 1 });
   await expect(h1).toHaveText(TITLE);
   // 題名の欄は見出しの中の textbox（K-1458 の形）

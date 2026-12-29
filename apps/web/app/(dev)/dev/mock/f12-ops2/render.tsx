@@ -2,7 +2,8 @@
 // 段 13・領域 ops2 の下絵の 1 つの状態を描く（id → 部品の組み合わせ）。誰も持っていない id は「まだありません」
 //   運営の画面は運営の外枠 OpsShell（領域 ops）。13-9 だけは会社の側なので利用者の Shell（ワークスペースの管理 › 設定）
 import type { ReactNode } from "react";
-import { Shell, Toaster, type Crumb } from "@/components/k";
+import { Toaster, type Crumb } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import { OpsShell, type OpsScreen } from "@/features/F12/ops/ops-shell";
 import { BOXES, InboxPage } from "@/features/F12/ops2/views-inbox";
 import { NoticeNewPage, NoticePage, NoticePublishConfirm, NoticesPage } from "@/features/F12/ops2/views-notices";
@@ -299,7 +300,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
     case "oq-template-update":
       return (
         <Toaster>
-          <Shell
+          <MockShell
             role="R1"
             screen="settings"
             crumbs={[
@@ -313,7 +314,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }): ReactNode
             theme={theme}
           >
             <TemplateUpdatePage />
-          </Shell>
+          </MockShell>
         </Toaster>
       );
     case "oq-2fa-before":

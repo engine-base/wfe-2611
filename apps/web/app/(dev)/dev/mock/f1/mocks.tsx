@@ -4,7 +4,8 @@
 import { ME_CRUMB } from "@/components/k/crumb-parents";
 import { useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { Shell, MePage, Toaster } from "@/components/k";
+import { MePage, Toaster } from "@/components/k";
+import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import type { ServiceIncident } from "@/components/k/auth-parts";
 import {
   LoginAdded,
@@ -245,7 +246,7 @@ function SessionCardsSample() {
 function SecurityPage({ theme, state, dialog }: { theme: Theme; state: SecurityState; dialog?: ReactNode }) {
   return (
     <Toaster>
-      <Shell
+      <MockShell
         role="R1"
         screen="mfa-setup"
         crumbs={[ME_CRUMB, { label: "ログインと安全" }]}
@@ -260,7 +261,7 @@ function SecurityPage({ theme, state, dialog }: { theme: Theme; state: SecurityS
             <SecurityBody {...state} sessionCards={<SessionCardsSample />} />
           </section>
         </MePage>
-      </Shell>
+      </MockShell>
       {dialog}
     </Toaster>
   );
