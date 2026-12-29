@@ -4,7 +4,7 @@
 import { ME_CRUMB } from "@/components/k/crumb-parents";
 import { useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { Shell, MeSub, Toaster } from "@/components/k";
+import { Shell, MePage, Toaster } from "@/components/k";
 import type { ServiceIncident } from "@/components/k/auth-parts";
 import {
   LoginAdded,
@@ -254,13 +254,12 @@ function SecurityPage({ theme, state, dialog }: { theme: Theme; state: SecurityS
         bridgeConnected
         theme={theme}
       >
-        <div className="k-me-wrap">
-          <MeSub current="login" />
+        <MePage current="login">
           <section className="k-page k-me-page" aria-labelledby="security-title">
             <SecurityHead />
             <SecurityBody {...state} sessionCards={<SessionCardsSample />} />
           </section>
-        </div>
+        </MePage>
       </Shell>
       {dialog}
     </Toaster>

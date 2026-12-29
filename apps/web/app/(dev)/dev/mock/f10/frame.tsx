@@ -3,7 +3,7 @@
 //   まとめ役が作った。担当は書き換えない（足したい物はまとめ役に頼む）
 import { ME_CRUMB, WS_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { MeSub, Shell, Toaster, type Crumb, type Group, type MeSubKey } from "@/components/k";
+import { MePage, Shell, Toaster, type Crumb, type Group, type MeSubKey } from "@/components/k";
 import { WsHead, WsSub } from "@/features/F10/invite/views";
 import { BUILT_ROUTES } from "@/lib/built-routes";
 import type { RoleId } from "@/lib/nav";
@@ -113,10 +113,7 @@ export function MeFrame({
 }: Omit<FrameProps, "screen" | "crumbs" | "children"> & { current: MeSubKey; children: ReactNode }) {
   return (
     <Frame {...frame} screen="account" crumbs={[ME_CRUMB, { label: ME_LABEL[current] }]}>
-      <div className="k-me-wrap">
-        <MeSub current={current} />
-        {children}
-      </div>
+      <MePage current={current}>{children}</MePage>
     </Frame>
   );
 }

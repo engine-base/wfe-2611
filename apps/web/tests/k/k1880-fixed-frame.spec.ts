@@ -82,7 +82,7 @@ test("K1880-UI-002 チケットの詳細：番号と題名と右のパネルは�
   await expect(facts).toHaveCount(0);
 });
 
-test("K1880-UI-003 ナレッジ：左の木・ページの題名と操作は動かず、本文だけが流れる", async ({ page }) => {
+test("K1880-UI-003 ナレッジ：サブヘッダー・左の木・ページの題名と操作は動かず、本文だけが流れる", async ({ page }) => {
   const owner = await signupViaApi("株式会社ENGINE BASE");
   const long = pageDoc(...Array.from({ length: LONG }, (_, i) => KP(`本文 ${i + 1} 行目`)));
   await mockKnowledge(page, { pages: [pageInvoice({ body: { doc: long, text: "本文" } })] });
@@ -92,9 +92,14 @@ test("K1880-UI-003 ナレッジ：左の木・ページの題名と操作は動�
   const title = page.getByRole("heading", { name: PAGE_TITLE, level: 1, exact: true });
   await expect(title).toBeVisible();
   // 題名の段は、送り始めにカードの上の余白の分だけ動いてから止まる。止まった所から先で動かないことを見る
-  const main = page.locator("main.k-main");
-  await main.evaluate((e) => e.scrollTo(0, 200));
-  await expectKept(page, main, { 題名: title, 左の木: page.locator('aside[aria-label="ナレッジの木"]') });
+  // K-2062：サブヘッダー「ナレッジ」の下の箱が流れる
+  const box = page.locator("main.k-main > .k-subpage > .k-subpage-body");
+  await box.evaluate((e) => e.scrollTo(0, 200));
+  await expectKept(page, box, {
+    サブヘッダー: page.locator("header.k-subbar"),
+    題名: title,
+    左の木: page.locator('aside[aria-label="ナレッジの木"]'),
+  });
 });
 
 test("K1880-UI-004 AI の「話す」：頭のタブ・会話の一覧・書く欄は動かず、会話だけが流れる。開いた時は新しい行が見える", async ({

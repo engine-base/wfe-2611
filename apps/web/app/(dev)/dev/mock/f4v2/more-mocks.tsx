@@ -4,7 +4,7 @@
 import { Bot } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Theme } from "@/lib/theme";
-import { Button } from "@/components/k";
+import { Button, SubPage } from "@/components/k";
 import { Frame, Toast } from "../f4/frame";
 import { NotionDetailPage } from "@/features/F4/doc/notion/notion-parts";
 import "@/features/F4/body-edit/body-edit.css";
@@ -244,10 +244,12 @@ export function renderMore(id: string, theme: Theme): ReactNode | null {
           crumbs={[{ label: "チケット", href: "/tickets" }, { label: "EG-119" }, { label: "版と差分" }]}
           dialog={<Toast title="項目の変更を版 2 の形に戻しました" />}
         >
-          <div className="k-root k-page">
-            <VersionsHead />
-            <VersionsView field="項目の変更" restored />
-          </div>
+          <SubPage title="チケット">
+            <div className="k-root k-page">
+              <VersionsHead />
+              <VersionsView field="項目の変更" restored />
+            </div>
+          </SubPage>
         </Frame>
       );
     default:

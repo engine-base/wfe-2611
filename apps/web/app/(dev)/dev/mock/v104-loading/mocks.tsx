@@ -8,7 +8,7 @@
 //   1 つの id ＝ 1 つの状態。状態の並びは { id, screen, label, ticket, leaf } の順と引用符を崩さない（機械が読む）
 import { WS_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { LoadingBody, Shell, SkelBar, Toaster, type Crumb, type ShellProps } from "@/components/k";
+import { LoadingBody, Shell, SkelBar, SubPage, Toaster, type Crumb, type ShellProps } from "@/components/k";
 import { GroupMark } from "@/components/k/color-tag";
 import { MembersBody, WsHead, WsSub } from "@/features/F10/invite/views";
 import { GUEST_SUB, GUEST_TITLE, Tabs as MemberTabs } from "@/features/F10/invite/members-page";
@@ -283,23 +283,25 @@ export function MockView({ id, theme }: { id: string; theme: Theme }) {
     case "v104-loading-knowledge":
       return (
         <Frame theme={theme} screen="knowledge" crumbs={[{ label: "ナレッジ" }]}>
-          <KnowledgeLayout
-            tree={{
-              data: {
-                company: "",
-                companyNodes: [],
-                groups: [],
-                myNodes: [],
-                canWrite: { company: false, group: [], me: false },
-              },
-              state: "loading",
-            }}
-            place="ナレッジ"
-          >
-            <article className="k-f9-card">
-              <LoadingBody shape="lines" />
-            </article>
-          </KnowledgeLayout>
+          <SubPage title="ナレッジ">
+            <KnowledgeLayout
+              tree={{
+                data: {
+                  company: "",
+                  companyNodes: [],
+                  groups: [],
+                  myNodes: [],
+                  canWrite: { company: false, group: [], me: false },
+                },
+                state: "loading",
+              }}
+              place="ナレッジ"
+            >
+              <article className="k-f9-card">
+                <LoadingBody shape="lines" />
+              </article>
+            </KnowledgeLayout>
+          </SubPage>
         </Frame>
       );
     default:

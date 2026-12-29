@@ -5,7 +5,7 @@
 //   見本の値は画面の試験の口の答え（apps/web/tests/k/credentials-mock.ts の C1〜C4・P1・今日は 11/18 12:00）から値の直し方で出る字にそろえる
 import { ME_CRUMB } from "@/components/k/crumb-parents";
 import type { ReactNode } from "react";
-import { Shell, MeSub, Toaster } from "@/components/k";
+import { Shell, MePage, Toaster } from "@/components/k";
 import {
   AddCredentialDialog,
   EMPTY_CREDENTIAL,
@@ -154,8 +154,7 @@ function Page({
         bridgeConnected
         theme={theme}
       >
-        <div className="k-me-wrap">
-          <MeSub current="credentials" />
+        <MePage current="credentials">
           <section className="k-page k-me-page" aria-labelledby="credentials-title">
             {/* モックは押せる形で見せる（キャンバスどおり。本番は口がつながるまで灰色：「預ける」は預ける小窓の葉・行の操作は上書きと確かめの葉） */}
             <CredentialsHead addReady />
@@ -168,7 +167,7 @@ function Page({
               rowActionsReady
             />
           </section>
-        </div>
+        </MePage>
       </Shell>
       {dialog}
     </Toaster>
