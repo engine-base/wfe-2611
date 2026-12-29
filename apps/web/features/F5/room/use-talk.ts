@@ -71,38 +71,46 @@ export function useConv(id: string | null, poll: boolean) {
   });
 }
 
-/** 古い行（上に足す分）。会話を替えたら空に戻す */
+interface OlderState {
+  id: string | null;
+  rows: MessageView[];
+  more: boolean | null;
+  busy: boolean;
+  failed: boolean;
+}
+const noOlder = (id: string | null): OlderState => ({ id, rows: [], more: null, busy: false, failed: false });
+
+/** 古い行（上に足す分）。会話を替えたら空に戻す。読めなければ failed（もう一度 load で読み直す） */
 export function useOlder(id: string | null) {
-  const [state, setState] = useState<{ id: string | null; rows: MessageView[]; more: boolean | null }>({
-    id,
-    rows: [],
-    more: null,
-  });
-  const busy = useRef(false);
-  const cur = state.id === id ? state : { id, rows: [], more: null };
+  const [state, setState] = useState<OlderState>(() => noOlder(id));
+  const reading = useRef<string | null>(null);
+  const cur = state.id === id ? state : noOlder(id);
   const load = useCallback(
     async (oldest: MessageView | undefined) => {
-      if (!id || !oldest || busy.current) return;
-      busy.current = true;
+      if (!id || !oldest || reading.current === id) return;
+      reading.current = id;
+      // 読んでいる間に別の会話へ移っていたら、答えを捨てる
+      const put = (next: (s: OlderState) => Partial<OlderState>) =>
+        setState((s) => (s.id === id ? { ...s, ...next(s) } : s));
+      setState((s) => ({ ...(s.id === id ? s : noOlder(id)), busy: true, failed: false }));
       try {
         const r = await call("listConversationMessages", {
           screenId: SCREEN,
           params: { id },
           query: { cursor: olderCursor(oldest) },
         });
-        if (!r.ok) return;
+        if (!r.ok) return put(() => ({ busy: false, failed: true }));
         const rows = r.data as unknown as MessageView[];
-        setState((s) => {
-          const base = s.id === id ? s.rows : [];
-          return { id, rows: [...rows, ...base], more: Boolean(r.meta.cursor) };
-        });
+        put((s) => ({ rows: [...rows, ...s.rows], more: Boolean(r.meta.cursor), busy: false }));
+      } catch {
+        put(() => ({ busy: false, failed: true }));
       } finally {
-        busy.current = false;
+        if (reading.current === id) reading.current = null;
       }
     },
     [id],
   );
-  return { rows: cur.rows, more: cur.more, load };
+  return { rows: cur.rows, more: cur.more, busy: cur.busy, failed: cur.failed, load };
 }
 
 export type SayResult = { ok: true; id: string; created: boolean } | { ok: false; err: CallErr };

@@ -132,7 +132,7 @@ export const TALK_LIST: readonly Entry[] = [DAY, ME_Q, AI_A];
 export const TALK_WORKING: readonly Entry[] = [
   ...TALK_LIST,
   ME_Q2,
-  { kind: "work", text: "考えています…（EG-124 の見積を確かめています）" },
+  { kind: "work", text: "考えています…（EG-124 の見積を確かめています）", ms: 12_000 },
 ];
 export const TALK_WRITING: readonly Entry[] = [
   ...TALK_LIST,
@@ -201,7 +201,7 @@ export const PANEL_PROGRESS: readonly Entry[] = [
 export const PANEL_WORKING: readonly Entry[] = [
   DAY,
   PANEL_ASK,
-  { kind: "work", text: "考えています…（EG-097 の単価を確かめています）" },
+  { kind: "work", text: "考えています…（EG-097 の単価を確かめています）", ms: 12_000 },
 ];
 
 // ---- 作る画面の右の会話（create-talk-）
@@ -339,7 +339,7 @@ export const CT_EDITED: readonly Entry[] = [
 export const CT_THINKING: readonly Entry[] = [
   DAY, // 本番と同じく今日の会話の上に日の区切り（K-762 の会話の決まり）
   CT_ME,
-  { kind: "work", text: "考えています…（EG-098 11 月分を見ています）" },
+  { kind: "work", text: "考えています…（EG-098 11 月分を見ています）", ms: 12_000 },
 ];
 export const CT_WRITING: readonly Entry[] = [
   DAY, // 本番と同じく今日の会話の上に日の区切り（K-762 の会話の決まり）

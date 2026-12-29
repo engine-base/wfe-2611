@@ -106,9 +106,11 @@ test("K1880-UI-004 AI の「話す」：頭のタブ・会話の一覧・書く�
   );
   t.on.view = () => ({ status: 200, body: { data: view({ messages: long }) } });
   await openRoom(page, `/ai/talk?c=${C1}`);
-  await expect(thread(page).locator(".k-room-bubble")).toHaveCount(LONG);
-  await expect(thread(page).locator(".k-room-bubble").last()).toBeInViewport();
-  await expectKept(page, page.locator(".k-room-flow"), {
+  // K-2060：会話は共通の部品 AiTalk の中で流れる
+  const said = thread(page).locator('> li:is([data-kind="me"], [data-kind="ai"])');
+  await expect(said).toHaveCount(LONG);
+  await expect(said.last()).toBeInViewport();
+  await expectKept(page, page.locator(".k-aitalk-flow"), {
     タブ: page.locator(".k-room-tabs"),
     会話の一覧: convList(page),
     書く欄: composer(page),

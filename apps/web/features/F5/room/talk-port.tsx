@@ -28,7 +28,7 @@ export function roomItems(entries: readonly Entry[]): TalkItem[] {
     }
     if (e.kind === "day") return { kind: "day", id: `day-${e.label}-${before}`, text: e.label };
     if (e.kind === "sys") return { kind: "note", id: `note-${before}-${++n}`, text: e.text };
-    if (e.kind === "work") return { kind: "work", id: "live", text: e.text };
+    if (e.kind === "work") return { kind: "work", id: "live", text: e.text, ms: e.ms };
     if (e.kind === "stream") return { kind: "ai", id: "live", text: e.text, live: true };
     return {
       kind: "card",
@@ -95,6 +95,8 @@ export function aiTool(ai: { canPick: boolean; value: AiChoice; pick: (v: AiChoi
   if (!ai.canPick) return undefined;
   return {
     value: ai.value,
+    // PC がまだで書けない間も、PC の要らない AI に替えれば話せる（K-1953）
+    whileOff: true,
     options: AIS.map((id) => ({ id, label: AI_CHOICE_LABEL[id] })),
     onPick: (id) => {
       const hit = AIS.find((a) => a === id);

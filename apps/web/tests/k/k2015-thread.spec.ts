@@ -2,6 +2,7 @@
 //   正の絵：/dev/mock/v2/v2-clone-thread の default・member・talk・ask・empty・stopped・open（K-2006）。
 //   口は網の手前で差し替える（clone-thread-mock.ts の mockThread：会話の口は talk-mock.ts・頭と外枠は room-mock.ts）。
 //   口と DB は足さない：スレッドは「チケットから始まった会話（talk_kind ticket）を ?c で開いた物」。一覧の口はスレッドを返さない。
+//   K-2060・D-208：会話の並びと書く欄を、どの場所でも同じ 1 つの部品 AiTalk（.k-aitalk）に替えたので、探す所を新しい形に直した。
 //   固定の待ちは使わない。name は { exact: true }。行 ID は 11_tickets/K-2015.md の表。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { readFileSync } from "node:fs";
@@ -34,9 +35,9 @@ import {
   type ThreadOptions,
 } from "./clone-thread-mock";
 
-const send = (p: Page) => p.locator(".k-room-composer").getByRole("button", { name: "送る", exact: true });
-const stop = (p: Page) => p.locator(".k-room-composer").getByRole("button", { name: "止める", exact: true });
-const bubbles = (p: Page) => thread(p).locator(".k-room-msg");
+const send = (p: Page) => p.locator(".k-aitalk-box").getByRole("button", { name: "送る", exact: true });
+const stop = (p: Page) => p.locator(".k-aitalk-box").getByRole("button", { name: "止める", exact: true });
+const bubbles = (p: Page) => p.locator('.k-aitalk-rows > li:is([data-kind="me"], [data-kind="ai"])');
 const chat = (p: Page) => p.locator("section.k-room-chat");
 const STOPPED_TITLE = "AI は止まっています";
 const STOPPED_TEXT = "会話とスレッドは読めますが、返事は進みません。運営が直しています。";
@@ -92,7 +93,7 @@ test("K2015-UI-003 ふつうの会話：本体と同じ吹き出し・一覧に�
   const m = await mockThread(page);
   await openThread(page, threadPath(C1));
   await expect(bubbles(page)).toHaveCount(2);
-  await expect(thread(page).locator(".k-room-day-sep")).toHaveCount(1);
+  await expect(thread(page).locator(".k-aitalk-day")).toHaveCount(1);
   await expect(rowsOf(page)).toHaveCount(3);
   await expect(rowsOf(page).filter({ hasText: "スレッド" })).toHaveCount(0);
   await expect(sys(page)).toHaveCount(0);
@@ -115,9 +116,9 @@ test("K2015-UI-004 スレッドを開く：一覧の先頭に「番号 題」「
   await expect(first.locator("span")).toHaveText(ROW_SUB);
   await expect(first).toHaveAttribute("aria-current", "true");
   await expect(rowsOf(page).filter({ hasText: "スレッド" })).toHaveCount(1);
-  const items = thread(page).locator("> li:not(.k-room-top)");
-  await expect(items.nth(0)).toHaveClass(/k-room-day-sep/);
-  await expect(items.nth(1)).toHaveClass(/k-room-sys/);
+  const items = thread(page).locator("> li");
+  await expect(items.nth(0)).toHaveAttribute("data-kind", "day");
+  await expect(items.nth(1)).toHaveAttribute("data-kind", "note");
   await expect(items.nth(1)).toHaveText(START);
   await expect(sys(page)).toHaveCount(1);
   await expect(bubbles(page)).toHaveCount(5);
@@ -181,7 +182,7 @@ for (const [label, reply] of [
     await expect(rowsOf(page).nth(0).locator("span")).toHaveText(ROW_SUB);
     await expect(sys(page)).toHaveText([START_BARE]);
     await expect(bubbles(page)).toHaveCount(5);
-    await expect(chat(page).locator(".k-state")).toHaveCount(0);
+    await expect(chat(page).locator('.k-aitalk-start-box[role="alert"]')).toHaveCount(0);
     await composerOf(page).fill("続けて");
     await send(page).click();
     await expect.poll(() => m.ticketSays).toEqual([{ text: "続けて" }]);
@@ -200,12 +201,12 @@ test("K2015-UI-008 古い行が残っている間は始まりの知らせを出�
   await openThread(page, threadPath());
   await expect(bubbles(page)).toHaveCount(5);
   await expect(sys(page)).toHaveCount(0);
-  await chat(page).locator(".k-room-flow").hover();
+  await chat(page).locator(".k-aitalk-flow").hover();
   await page.mouse.wheel(0, -4000);
   await expect.poll(() => m.talk.olders.length).toBe(1);
   await expect(bubbles(page)).toHaveCount(6);
-  const items = thread(page).locator("> li:not(.k-room-top)");
-  await expect(items.nth(0)).toHaveClass(/k-room-day-sep/);
+  const items = thread(page).locator("> li");
+  await expect(items.nth(0)).toHaveAttribute("data-kind", "day");
   await expect(items.nth(1)).toHaveText(START);
   await expect(sys(page)).toHaveCount(1);
 });
@@ -267,7 +268,7 @@ test("K2015-UI-011 スレッドで作業中：作業中の 1 行と［止める�
     },
   });
   await openThread(page, threadPath());
-  await expect(thread(page).locator(".k-room-work")).toHaveText("請求書を直しています…");
+  await expect(thread(page).locator(".k-aitalk-work-text")).toHaveText("請求書を直しています…");
   await expect(send(page)).toHaveCount(0);
   await stop(page).click();
   await expect.poll(() => m.talk.stops).toEqual([TCONV]);
@@ -315,12 +316,12 @@ test("K2015-UI-014 古いリンク：もう無い会話は「この会話はあ�
   await expectArrived(page, /\/ai\/thread\?new=1$/);
 });
 
-test("K2015-UI-015 会話もスレッドも無い：「高本のAI に、何でも話せます」・送ると作る口 1 回 → 言う口 1 回・道は /ai/thread?c=<新しい id>", async ({
+test("K2015-UI-015 会話もスレッドも無い：「何から始めますか」・送ると作る口 1 回 → 言う口 1 回・道は /ai/thread?c=<新しい id>", async ({
   page,
 }) => {
   const m = await mockThread(page, { rows: [] });
   await openThread(page);
-  await expect.poll(async () => plainOf(page.getByRole("heading", { level: 2 }))).toBe("高本のAI に、何でも話せます");
+  await expect.poll(async () => plainOf(page.getByRole("heading", { level: 2 }))).toBe("何から始めますか");
   await expect(rowsOf(page)).toHaveCount(1);
   await expect(rowsOf(page).nth(0)).toHaveText("新しい会話まだ何も話していません");
   await composerOf(page).fill("はじめまして");
@@ -409,7 +410,7 @@ test("K2015-UI-020 幅 320・375・768・1024・1440 でスレッドを開く：
     await openThread(page, threadPath(), w);
     await expect(sys(page)).toHaveText([START]);
     expect(await overflowX(page), `幅 ${w}`).toBeLessThanOrEqual(0);
-    const box = await page.locator(".k-room-composer").boundingBox();
+    const box = await page.locator(".k-aitalk-box").boundingBox();
     const vp = page.viewportSize()!;
     expect(box, `幅 ${w}`).not.toBeNull();
     expect(box!.x, `幅 ${w}`).toBeGreaterThanOrEqual(0);
@@ -438,7 +439,7 @@ test("K2015-UI-021 口の数：スレッドは 一覧 1・会話 1・チケッ�
   const other = await browser.newPage();
   const n = await mockThread(other);
   await openThread(other, threadPath(C1));
-  await expect(other.locator(".k-room-msg")).toHaveCount(2);
+  await expect(bubbles(other)).toHaveCount(2);
   await expect.poll(() => n.talk.streams).toEqual([C1]);
   expect(n.talk.lists).toBe(1);
   expect(n.talk.reads).toEqual([C1]);
@@ -466,7 +467,13 @@ test("K2015-UI-023 本体 /ai/talk は今までどおり：タブは 5 つ（ス
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/ai/talk?c=${TCONV}`);
   await expect(page.getByRole("heading", { level: 1, name: "高本のAI", exact: true })).toBeVisible();
-  await expect(tabs(page).locator("a, button")).toHaveText(["ようす", "話す", "やったこと", "スキル", "知っていること"]);
+  await expect(tabs(page).locator("a, button")).toHaveText([
+    "ようす",
+    "話す",
+    "やったこと",
+    "スキル",
+    "知っていること",
+  ]);
   await expect(tabs(page).getByRole("link", { name: "話す", exact: true })).toHaveAttribute("href", "/ai/talk");
   await expect(bubbles(page)).toHaveCount(5);
   await expect(rowsOf(page)).toHaveCount(3);
@@ -494,8 +501,11 @@ test("K2015-UI-024 AI が人に聞いている（口が足されるまでの間�
   });
   await openThread(page, threadPath());
   await expect(bubbles(page)).toHaveCount(1);
-  await expect(bubbles(page).nth(0)).toHaveAttribute("data-who", "ai");
-  await expect(bubbles(page).nth(0).locator(".k-room-bubble p")).toHaveText(ask, { useInnerText: true });
+  await expect(bubbles(page).nth(0)).toHaveAttribute("data-kind", "ai");
+  // 返事は書式つき（K-2060）：問いの 1 行と、番号の付いた選択肢 3 つ
+  const reply = bubbles(page).nth(0).locator(".k-aitalk-reply");
+  await expect(reply.locator("p").first()).toHaveText("値引きに応じるかどうかは、私では決められません。どうしますか？");
+  await expect(reply.locator("ol > li")).toHaveText(["値引きしない", "1 割まで", "あなたが直接返す"]);
   await expect(chat(page)).not.toContainText("答えを待っています");
   await expect(composerOf(page)).toBeEnabled();
   await expect(composerOf(page)).toHaveAttribute("placeholder", THREAD_HINT);
@@ -543,14 +553,12 @@ for (const [label, path, o] of [
   ["会話が 0 件", "/ai/thread", { runs: "down", rows: [] }],
   ["?new=1", "/ai/thread?new=1", { runs: "down" }],
 ] as [string, string, ThreadOptions][]) {
-  test(`K2015-UI-028 AI が止まっている × 会話が空（${label}）：見出しは「高本のAI に、何でも話せます」（「PC を」の字は出ない）・帯「AI は止まっています」・書く欄は「AI が動き出すと話せます」で書けない・書く口 0`, async ({
+  test(`K2015-UI-028 AI が止まっている × 会話が空（${label}）：見出しは「何から始めますか」（「PC を」の字は出ない）・帯「AI は止まっています」・書く欄は「AI が動き出すと話せます」で書けない・書く口 0`, async ({
     page,
   }) => {
     const m = await mockThread(page, o);
     await openThread(page, path);
-    await expect
-      .poll(async () => plainOf(chat(page).getByRole("heading", { level: 2 })))
-      .toBe("高本のAI に、何でも話せます");
+    await expect.poll(async () => plainOf(chat(page).getByRole("heading", { level: 2 }))).toBe("何から始めますか");
     await expect(chat(page)).not.toContainText("PC を");
     await expect(chat(page)).not.toContainText("つなぐまでは話せません");
     await expect(stoppedBand(page)).toHaveCount(1);
@@ -576,7 +584,7 @@ test("K2015-UI-029 作業中 × AI が止まっている：帯「AI は止まっ
   });
   await openThread(page, threadPath());
   await expect(stoppedBand(page)).toHaveCount(1);
-  await expect(thread(page).locator(".k-room-work")).toHaveText("請求書を直しています…");
+  await expect(thread(page).locator(".k-aitalk-work-text")).toHaveText("請求書を直しています…");
   await expect(send(page)).toHaveCount(0);
   await expect(stop(page)).toBeEnabled();
   await stop(page).click();

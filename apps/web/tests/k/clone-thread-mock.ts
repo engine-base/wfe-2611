@@ -133,12 +133,10 @@ export async function mockThread(page: Page, o: ThreadOptions = {}): Promise<Thr
     };
   };
   if (o.name)
-    talk.room.on.me = () =>
-      ok({ ...cloneMe(o.pc ?? "live"), name: o.name, full_name: o.fullName ?? `${o.name} 花子` });
+    talk.room.on.me = () => ok({ ...cloneMe(o.pc ?? "live"), name: o.name, full_name: o.fullName ?? `${o.name} 花子` });
   // 一覧の口の問い合わせを覚える（答えは talk-mock のまま）
   await page.route(/\/api\/v1\/conversations(\?.*)?$/, async (route, req) => {
-    if (req.method() === "GET")
-      m.listQueries.push(Object.fromEntries(new URL(req.url()).searchParams.entries()));
+    if (req.method() === "GET") m.listQueries.push(Object.fromEntries(new URL(req.url()).searchParams.entries()));
     await route.fallback();
   });
   await page.route(new RegExp(`/api/v1/tickets/${TICKET_T}$`), async (route, req) => {
@@ -178,7 +176,7 @@ export async function openThread(page: Page, path = "/ai/thread", width = 1440, 
 export const threadPath = (id: string = TCONV): string => `/ai/thread?c=${id}`;
 export const composerOf = (p: Page, name = "高本のAI") =>
   p.getByRole("textbox", { name: `${name} に話す`, exact: true });
-export const sys = (p: Page) => p.getByRole("list", { name: "会話", exact: true }).locator(".k-room-sys");
+export const sys = (p: Page) => p.getByRole("list", { name: "会話", exact: true }).locator(".k-aitalk-note");
 export const rowsOf = (p: Page) =>
   p.getByRole("navigation", { name: "会話の一覧", exact: true }).locator(".k-room-conv");
 export { C1 };

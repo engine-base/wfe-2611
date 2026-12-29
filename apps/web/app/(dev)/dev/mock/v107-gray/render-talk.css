@@ -38,9 +38,6 @@
   border-radius: var(--k-r-card);
   background: var(--k-surface);
 }
-.mock-talk-old {
-  overflow-y: auto;
-}
 @media (max-width: 1023px) {
   .mock-talk-cols {
     grid-template-columns: minmax(0, 1fr);

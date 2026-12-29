@@ -139,7 +139,7 @@ export function toEntries(messages: readonly MessageView[], work: WorkView | nul
   }
   if (work) {
     if (work.partial) out.push({ kind: "stream", text: work.partial });
-    else out.push({ kind: "work", text: work.status || WORKING });
+    else out.push({ kind: "work", text: work.status || WORKING, ms: work.elapsed_ms });
   }
   return out;
 }
