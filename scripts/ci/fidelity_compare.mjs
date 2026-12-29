@@ -143,7 +143,7 @@ export const exitCode = (rows, strict) => (strict && mismatches(rows) > 0 ? 1 : 
 export const exitFor = (rows, opts) => exitCode(rows, !opts.reportOnly);
 
 /** 外枠の中で本文を流す箱（shell.css の「画面の固定」・K-1880）。位置はこの箱と窓を上端に戻して読む */
-const FRAME_SCROLLERS = ".k-main, .k-me-wrap, .k-tab-panel, .k-inv-body, .k-list-body, .k-list-main";
+const FRAME_SCROLLERS = ".k-main, .k-subpage-body, .k-me-wrap, .k-tab-panel, .k-inv-body, .k-list-body, .k-list-main";
 
 /** Playwright の page から組の値を読む。side は "canvas" か "app"（pairs[i][side] がセレクタ）。当たる要素が無ければ {__count: 0}
  *  組の値が y_from（{max_width, canvas, app, why}）を持てば、幅が max_width 以下のとき y を頁の上端でなくその箱（side のセレクタ）の上端から読む

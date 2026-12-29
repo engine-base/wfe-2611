@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import type { Theme } from "@/lib/theme";
 import { Frame } from "../f4/frame";
-import { Button } from "@/components/k";
+import { Button, SubPage } from "@/components/k";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
 import { CreateForm, BodyView, FreeDoc, Results, SPEC_LINES, SPEC_DETAIL } from "@/features/F4/doc/views";
 import type { SpecLine } from "@/features/F4/doc/views";
@@ -234,10 +234,12 @@ export function MockView({ id, theme }: { id: string; theme: Theme }) {
           theme={theme}
           crumbs={[{ label: "チケット", href: "/tickets" }, { label: "EG-119" }, { label: "版と差分" }]}
         >
-          <div className="k-root k-page">
-            <VersionsHead />
-            <VersionsView field={id === "f4v2-versions" ? "本文" : "項目の変更"} />
-          </div>
+          <SubPage title="チケット">
+            <div className="k-root k-page">
+              <VersionsHead />
+              <VersionsView field={id === "f4v2-versions" ? "本文" : "項目の変更"} />
+            </div>
+          </SubPage>
         </Frame>
       );
     default:

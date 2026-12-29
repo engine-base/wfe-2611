@@ -63,7 +63,7 @@ export {
 } from "./skeleton";
 export { PAGE_ERROR, errorCodeOf, errorText, type ErrorText, type PageErrorCode } from "./error-of";
 export { PageBody, PageHeader, Section, SubPage, Prose, TextLink, Row } from "./page";
-export { MeSub, type MeSubExtra, type MeSubKey } from "./me-sub";
+export { MePage, MeSub, type MeSubExtra, type MeSubKey } from "./me-sub";
 export { Band, BandCaution, BandLine, NoticeBox, type BandProps, type BandTone } from "./band";
 export { DocTools, DOC_TOOL_ITEMS, type DocToolsProps } from "./doc-tools";
 export { SearchField, type SearchFieldProps } from "./search-field";

@@ -7,7 +7,7 @@
 //   ?back=1（ほかの画面から戻された・lib/mfa-gate.ts）なら戻された知らせ（口の文・無ければ決まった文）。箱の下のログアウトは signOut を 1 回呼んで /login へ
 import { ME_CRUMB } from "@/components/k/crumb-parents";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ErrorState, Loading, MeSub, useNotify } from "@/components/k";
+import { ErrorState, Loading, MePage, useNotify } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import { call, type CallErr, type CallResult } from "@/lib/api/call";
 import { getToken } from "@/lib/api/client";
@@ -314,13 +314,12 @@ export function SecurityScreen({ add, next }: { add: boolean; next: string | nul
 
   const frame = (body: ReactNode) => (
     <ShellFrame screen={SCREEN} crumbs={[ME_CRUMB, { label: "ログインと安全" }]}>
-      <div className="k-me-wrap">
-        <MeSub current="login" />
+      <MePage current="login">
         <section className="k-page k-me-page" aria-labelledby="security-title">
           <SecurityHead />
           {body}
         </section>
-      </div>
+      </MePage>
     </ShellFrame>
   );
 

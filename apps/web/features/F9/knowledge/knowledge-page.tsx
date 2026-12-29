@@ -9,7 +9,7 @@ import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Doc } from "@kaname/contracts";
-import { Button, Empty, Loading, useNotify } from "@/components/k";
+import { Button, Empty, Loading, SubPage, useNotify } from "@/components/k";
 import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import { useMyRoles } from "@/lib/auth/role";
 import { NAV } from "@/lib/nav";
@@ -149,11 +149,16 @@ function partHandlers(merged: MergedSlots) {
 export function KnowledgePageLoading() {
   return (
     <ShellFrame screen="knowledge" crumbs={[{ label: "ナレッジ", href: "/knowledge" }]}>
-      <KnowledgeLayout tree={{ data: EMPTY_TREE, state: "loading", acts: { hrefOf, inertAdd: true } }} place="ナレッジ">
-        <Card>
-          <Loading />
-        </Card>
-      </KnowledgeLayout>
+      <SubPage title="ナレッジ">
+        <KnowledgeLayout
+          tree={{ data: EMPTY_TREE, state: "loading", acts: { hrefOf, inertAdd: true } }}
+          place="ナレッジ"
+        >
+          <Card>
+            <Loading />
+          </Card>
+        </KnowledgeLayout>
+      </SubPage>
     </ShellFrame>
   );
 }
@@ -171,7 +176,9 @@ export function KnowledgePage({ pageId }: { pageId?: string }) {
   ];
   return (
     <ShellFrame screen="knowledge" crumbs={crumbs}>
-      {allowed === false ? <Forbidden /> : <KnowledgeBody pageId={pageId} ready={allowed === true} />}
+      <SubPage title="ナレッジ">
+        {allowed === false ? <Forbidden /> : <KnowledgeBody pageId={pageId} ready={allowed === true} />}
+      </SubPage>
     </ShellFrame>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 // 届いた依頼の下絵の描き手。描き手 B が書く。値は features/F11/requests/ の部品へ渡すだけ
 import type { ReactNode } from "react";
-import { Empty, ErrorState, BrandLoading, NoAccess, PAGE_ERROR, type Crumb } from "@/components/k";
+import { Empty, ErrorState, BrandLoading, NoAccess, PAGE_ERROR, SubPage, type Crumb } from "@/components/k";
 import { AskDialog, CreateTicketDialog, DeclineDialog } from "@/features/F11/requests/dialogs";
 import { RequestList } from "@/features/F11/requests/list";
 import { BackToRequests, RequestDetail, type RequestDetailProps } from "@/features/F11/requests/views";
@@ -31,10 +31,12 @@ function Screen({
 }) {
   return (
     <CuFrame theme={theme} ps={ps} screen="requests" crumbs={CRUMBS} {...(dialog ? { dialog } : {})}>
-      <div className="k-root k-f11q-wrap" {...(mobile ? { "data-mobile": mobile } : {})}>
-        <RequestList {...(rows ? { rows } : {})} {...(current ? { current } : {})} />
-        {main}
-      </div>
+      <SubPage title="届いた依頼">
+        <div className="k-root k-f11q-wrap" {...(mobile ? { "data-mobile": mobile } : {})}>
+          <RequestList {...(rows ? { rows } : {})} {...(current ? { current } : {})} />
+          {main}
+        </div>
+      </SubPage>
     </CuFrame>
   );
 }

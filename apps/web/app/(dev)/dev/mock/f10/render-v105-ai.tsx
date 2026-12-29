@@ -12,7 +12,7 @@ import {
   Empty,
   ErrorState,
   LoadingBody,
-  MeSub,
+  MePage,
   NoAccess,
   PAGE_ERROR,
   SearchField,
@@ -51,10 +51,7 @@ const noop = () => undefined;
 function MeShell({ theme, children, dialog }: { theme: Theme; children: ReactNode; dialog?: ReactNode }) {
   return (
     <Frame theme={theme} screen="account" crumbs={[ME_CRUMB, { label: "つないだ AI" }]} dialog={dialog}>
-      <div className="k-me-wrap">
-        <MeSub current="ai" />
-        {children}
-      </div>
+      <MePage current="ai">{children}</MePage>
     </Frame>
   );
 }

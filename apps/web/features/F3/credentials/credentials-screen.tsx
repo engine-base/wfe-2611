@@ -10,7 +10,7 @@
 import { ME_CRUMB } from "@/components/k/crumb-parents";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { LoadingBody, MeSub, useNotify } from "@/components/k";
+import { LoadingBody, MePage, useNotify } from "@/components/k";
 import { call } from "@/lib/api/call";
 import { getToken } from "@/lib/api/client";
 import { me } from "@/lib/auth/ext";
@@ -93,15 +93,14 @@ const CRUMBS = [ME_CRUMB, { label: "預けたログイン情報" }];
 export function CredentialsWaiting() {
   return (
     <ShellFrame screen={SCREEN} crumbs={CRUMBS}>
-      <div className="k-me-wrap">
-        <MeSub current="credentials" />
+      <MePage current="credentials">
         <section className="k-page k-me-page" aria-label="預けたログイン情報">
           <header className="k-page-head">
             <h1>預けたログイン情報</h1>
           </header>
           <LoadingBody shape="table" label="確かめています…" />
         </section>
-      </div>
+      </MePage>
     </ShellFrame>
   );
 }
@@ -155,8 +154,7 @@ export function CredentialsScreen() {
   const rowOf = (id: string) => rows.find((it) => it.id === id);
   return (
     <ShellFrame screen={SCREEN} crumbs={CRUMBS}>
-      <div className="k-me-wrap">
-        <MeSub current="credentials" />
+      <MePage current="credentials">
         <section className="k-page k-me-page" aria-labelledby="credentials-title">
           <CredentialsHead addReady onAdd={add.open} />
           {/* 一覧の答えの前も同じ呼び出し：タブは出したまま、パネルの中身だけ棒（K-1406） */}
@@ -185,7 +183,7 @@ export function CredentialsScreen() {
             }}
           />
         </section>
-      </div>
+      </MePage>
       {add.ui}
       {edit.ui}
       {remove.ui}
