@@ -4,7 +4,8 @@
 //   送れない時は、押した時に訳を 1 文で出す。書いた字は消さない
 //   使える働き（tools）だけを出す。欄が狭い所では「＋」の中へまとめる
 import { ArrowUp, AtSign, Bot, Eye, Gauge, Mic, Paperclip, Plus, RefreshCw, Shield, Square, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ClipboardEvent, KeyboardEvent, ReactNode } from "react";
 import { mentionCandidates } from "@/components/ai/mention-pick";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../menu";
 import { useTalkFiles, useTouch, useVoice, type TalkFile, type TalkFiles, type TalkVoice } from "./hooks";
@@ -258,6 +259,15 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
   const shown = narrow ? [] : picks;
   const folded = picks.filter((k) => !shown.includes(k));
 
+  // @ の相手を入れた後の打つ所。字を描いたのと同じ回で決める（後の回で動かすと、続けて打った字が前へ入る・K-1326）
+  const caret = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (caret.current === null) return;
+    area.current?.focus();
+    area.current?.setSelectionRange(caret.current, caret.current);
+    caret.current = null;
+  }, [text]);
+
   // 送れる形に戻ったら、送れない訳を消す
   useEffect(() => setWhy(null), [text, port.phase, up.files]);
 
@@ -307,10 +317,7 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
     const next = putMention(text, area.current?.selectionStart ?? text.length, `${p.name}（${p.label}）`);
     setText(next.text);
     setAt(null);
-    requestAnimationFrame(() => {
-      area.current?.focus();
-      area.current?.setSelectionRange(next.pos, next.pos);
-    });
+    caret.current = next.pos;
   };
   const key = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     // Safari は変換を決める Enter で isComposing が先に偽になるので、keyCode 229 も見る

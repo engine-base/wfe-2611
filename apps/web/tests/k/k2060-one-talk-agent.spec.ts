@@ -80,7 +80,7 @@ test("K2060-UI-005 送り始めに欄と書きかけの控えが空になり、�
   await sayTo(page, "2 つ目の言葉");
   await expect(boxOf(page)).toHaveValue("");
   await boxOf(page).fill("書きかけ");
-  expect(sent, "1 つ目の応えが来るまで 2 つ目は出ない").toEqual(["1 つ目の言葉"]);
+  await expect.poll(() => sent, "1 つ目の応えが来るまで 2 つ目は出ない").toEqual(["1 つ目の言葉"]);
   release();
   await expect(talkOf(page)).toContainText("2 つ目の言葉", { timeout: 20_000 });
   // 動き出す前の仕事には渡せず（409）、並べ直すことがある。言葉の順だけを見る
@@ -184,6 +184,26 @@ test("K2060-UI-005 返事の「もう一度」で、同じ言葉をもう一度�
   await repliesOf(page).last().getByRole("button", { name: "もう一度", exact: true }).click();
   await expect(mineOf(page)).toHaveCount(2, { timeout: 20_000 });
   await expect(mineOf(page).last()).toContainText("うちは受託の会社です");
+});
+
+test("K2060-UI-005 書き直した言葉が送れなかった時は、「もう一度送る」でも、その時点からの新しい会話へ送る", async ({
+  page,
+}) => {
+  await openTalk(page);
+  await sayTo(page, "うちは受託の会社です");
+  await replied(page);
+  await page.route(SAY, (route) => route.fulfill(DOWN));
+  const first = page.waitForRequest(SAY);
+  await rewriteLast(page, "うちは製造の会社です");
+  const from = ((await first).postDataJSON() as { branch_from?: string }).branch_from;
+  expect(from).toEqual(expect.any(String));
+  const again = talkOf(page).getByRole("button", { name: "もう一度送る" });
+  await expect(again).toBeVisible({ timeout: 20_000 });
+  await page.unroute(SAY);
+  const second = page.waitForRequest(SAY);
+  await again.click();
+  expect((await second).postDataJSON()).toMatchObject({ text: "うちは製造の会社です", branch_from: from });
+  await expect(mineOf(page).last()).toContainText("うちは製造の会社です", { timeout: 20_000 });
 });
 
 test("K2060-UI-005 見ている物を × で外すと、送る時も書き直して送る時も添えない", async ({ page }) => {

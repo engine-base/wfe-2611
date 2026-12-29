@@ -2,6 +2,7 @@
 //   読む・送る・止める口は今までの画面（room-talk・ticket-talk-panel・作る画面）が持つまま。ここは値の形を替えるだけ
 import { errorText } from "@/components/k";
 import type { TalkChoice, TalkItem, TalkNotice, TalkPhase, TalkPort, TalkView } from "@/components/k/talk";
+import { askedBefore } from "@/components/k/talk/rules";
 import { ProposalCard } from "./proposal";
 import type { ComposerMode, Entry, Msg } from "./talk";
 import { AI_CHOICE_LABEL, type AiChoice } from "./use-ai-choice";
@@ -62,13 +63,6 @@ export interface RoomTalkInput {
   older?: TalkPort["older"];
   /** 書く欄の上の知らせ（読み直せなかった など） */
   notices?: TalkPort["notices"];
-}
-
-/** その返事の前の、いちばん近い自分の言葉。無ければ null（AI から始まった会話など） */
-export function askedBefore(items: readonly TalkItem[], id: string): string | null {
-  const at = items.findIndex((i) => i.id === id);
-  const mine = items.slice(0, Math.max(at, 0)).findLast((i) => i.kind === "me");
-  return mine?.kind === "me" ? mine.text : null;
 }
 
 /** 返事の「もう一度」：その返事の前の自分の言葉を、同じ言葉で言う。話せない間と、言う言葉が無い時は出さない */

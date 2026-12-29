@@ -56,6 +56,8 @@ export interface Failed {
   text: string;
   reason: string;
   conversation_id: string | null;
+  /** 送った時に添えた物（書き直しの枝分かれ・引用・どこで話しかけたか）。「もう一度送る」も同じ物を添える */
+  options?: SayOptions;
 }
 /** 会話ごとの選択（D-104.10・D-104.13・D-104.14）。model／effort が null なら PC の設定のまま */
 export interface Prefs {
@@ -327,7 +329,10 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
         }
         // 書いた文は消さない。印を付けて「もう一度送る」を出す
         const k = key ?? `f-${Date.now().toString(36)}`;
-        setFailed((f) => [...f.filter((x) => x.key !== k), { key: k, text: t, reason, conversation_id: conv }]);
+        setFailed((f) => [
+          ...f.filter((x) => x.key !== k),
+          { key: k, text: t, reason, conversation_id: conv, options: o },
+        ]);
         return false;
       } finally {
         setSending(false);
@@ -353,7 +358,7 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
     async (key: string) => {
       const f = failed.find((x) => x.key === key);
       if (!f) return;
-      const p = chain.current.then(() => send(f.text, {}, key));
+      const p = chain.current.then(() => send(f.text, f.options ?? {}, key));
       chain.current = p.catch(() => undefined);
       await p;
     },
