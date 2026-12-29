@@ -6,6 +6,7 @@
 //   会話そのものは受け取った中身（body）が持つ。初めて開くまでは描かず（口を読まない）、開いた後は閉じている間も描いたままにし、書きかけと読んでいた所を残す
 //   画面が足す物（チケットの「やり取り」・作る画面の会話）は ai-dock-fill.tsx が置き場（host）へ描く
 import { Bot, Maximize2, SquarePen, X } from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 import {
   createContext,
@@ -292,7 +293,7 @@ export function AiDock({ ai, dock }: { ai: ShellAi; dock: AiDockState }) {
           </button>
         ) : null}
         {ai.href && talk ? (
-          <Link className="k-icon-btn" aria-label="広い画面で開く" title="広い画面で開く" href={ai.href}>
+          <Link className="k-icon-btn" aria-label="広い画面で開く" title="広い画面で開く" href={ai.href as Route}>
             <Maximize2 size={16} aria-hidden="true" />
           </Link>
         ) : null}

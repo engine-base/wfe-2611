@@ -659,7 +659,7 @@ test("K767-UI-021 下絵との突き合わせ：v107-dock-create（作る会話�
 }) => {
   const bad: string[] = [];
   for (const w of MATCH_WIDTHS) {
-    const r = await matchMock(
+    const { rows, bad: miss } = await matchMock(
       browser,
       "v107-dock-create",
       w,
@@ -670,8 +670,8 @@ test("K767-UI-021 下絵との突き合わせ：v107-dock-create（作る会話�
       },
       { pairs: DOCK_PAIRS, base: "/dev/mock/v107-gray", blur: true },
     );
-    expect(r.rows.length, `幅 ${w}：比べた値が在る`).toBeGreaterThan(0);
-    bad.push(...r.bad);
+    expect(rows.length, `幅 ${w}：比べた値が 0 件`).toBeGreaterThan(0);
+    bad.push(...miss);
   }
   expect(bad, bad.join("\n")).toEqual([]);
   const t = await mockCreateTalk(page);

@@ -16,6 +16,7 @@ import {
   showDock,
   DOCK_KEY,
 } from "../_lib/dock";
+import { expectArrived } from "../_lib/arrive";
 import { welcomeSeenState } from "../_lib/welcome-seen";
 import { openQueue, openTicket, rowOf } from "../features/F5/approve-complete.harness";
 import { openCreate } from "./create-mock";
@@ -35,7 +36,7 @@ const calls = (t: TicketTalkMock): number => t.lists + t.reads + t.streams.lengt
 /** 承認待ちの一覧から、行の題名を押してチケットの詳細へ移る（読み込み直さない） */
 async function toTicket(page: Page): Promise<void> {
   await rowOf(page, TITLE).getByRole("link", { name: TITLE, exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/tickets/${TICKET}$`));
+  await expectArrived(page, new RegExp(`/tickets/${TICKET}$`));
   await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
 }
 
@@ -54,12 +55,12 @@ test("K2062-UI-001 閉じている間は会話の口を 1 本も呼ばない：�
 
   await dockTrigger(page).click();
   await expect(bubbles(page)).toHaveCount(2);
-  expect([t.lists, t.reads]).toEqual([1, 1]);
+  await expect.poll(() => [t.lists, t.reads]).toEqual([1, 1]);
   await dockClose(page).click();
   await expect(dock(page)).toBeHidden();
   await page.goBack();
   await expect(rowOf(page, TITLE)).toBeVisible();
-  expect([t.lists, t.reads]).toEqual([1, 1]);
+  await expect.poll(() => [t.lists, t.reads]).toEqual([1, 1]);
 });
 
 test("K2062-UI-002 開くといちばん新しい会話が出て、画面を移っても会話と書きかけが続く。「広い画面で開く」で「話す」へ移ると、同じ会話と同じ書きかけが本文に出て、パネルは出ない", async ({
@@ -76,10 +77,10 @@ test("K2062-UI-002 開くといちばん新しい会話が出て、画面を移�
   await expect(dock(page)).toBeVisible();
   await expect(bubbles(page)).toHaveCount(2);
   await expect(dockBox(page)).toHaveValue(DRAFT);
-  expect(t.lists, "選んだ会話のまま続ける（一覧を読み直さない）").toBe(1);
+  await expect.poll(() => t.lists, "選んだ会話のまま続ける（一覧を読み直さない）").toBe(1);
 
   await dock(page).getByRole("link", { name: "広い画面で開く", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/ai/talk\\?c=${TCONV}$`));
+  await expectArrived(page, new RegExp(`/ai/talk\\?c=${TCONV}$`));
   await expect(dock(page)).toHaveCount(0);
   await expect(bubbles(page)).toHaveCount(2);
   await expect(page.locator("#k-main").getByRole("textbox", { name: "高本のAI に話す", exact: true })).toHaveValue(
@@ -113,7 +114,7 @@ test("K2062-UI-003 話すと seeing に今の画面が入る：一覧では画�
   await dockBox(page).fill("これを進めて");
   await send(page).click();
   await expect.poll(() => t.says.at(2)).toEqual({ text: "これを進めて", seeing: SEEING });
-  expect(t.says).toHaveLength(3);
+  await expect.poll(() => t.says.length).toBe(3);
 });
 
 test("K2062-UI-004 チケットの詳細だけ「やり取り」のタブが足される：新着の数が出て、押すと書き込みが見えて最後に開いた時刻を 1 回書く。見ていない間は書かない。一覧へ戻るとタブは無くなる", async ({
@@ -150,7 +151,7 @@ test("K2062-UI-005 作る画面で「AI と話して作る」を押すと、作�
   await openCreate(page);
   await expect(dock(page)).toBeHidden();
   await howAi(page).click();
-  await expect(page).toHaveURL(/[?&]how=ai/);
+  await expectArrived(page, /[?&]how=ai/);
   await expect(dock(page)).toBeVisible();
   await expect(chatSide(page)).toHaveCount(1);
   await expect(dock(page).getByRole("region", { name: "AI との会話", exact: true })).toBeVisible();
@@ -188,7 +189,7 @@ test("K2062-UI-006 スマホ（390）：閉じて始まり、押すと画面の�
   await dockTrigger(page).click();
   await expect(dock(page)).toBeVisible();
   await dock(page).getByRole("link", { name: "広い画面で開く", exact: true }).click();
-  await expect(page).toHaveURL(/\/ai\/talk/);
+  await expectArrived(page, /\/ai\/talk/);
   await expect(dock(page)).toHaveCount(0);
   await expect(main).not.toHaveAttribute("inert", /.*/);
 });
