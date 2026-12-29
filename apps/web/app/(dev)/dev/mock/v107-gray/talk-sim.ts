@@ -137,8 +137,8 @@ export function useTalkSim(place: Place, c: TalkCase): Sim {
     const go: Partial<Record<NonNullable<TalkCase["run"]>, () => Promise<unknown>>> = {
       work: () => think(null, 1000, true),
       "work-tools": () =>
-        think(["チケットを 12 件読む", "期限の近い順に並べる", "まとめを書く"], 2600).then(
-          (ok) => ok && write(TOOLS_REPLY, { did: "3 つの操作 ・ 8秒" }),
+        think(["チケットを 12 件読む", "期限の近い順に並べる", "まとめを書く"], 2600).then((ok) =>
+          ok ? write(TOOLS_REPLY, { did: "3 つの操作 ・ 8秒" }) : undefined,
         ),
       write: () => {
         run.current += 1;

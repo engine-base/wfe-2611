@@ -100,7 +100,7 @@ for (const place of PLACES) {
       .poll(async () => Math.abs((await mark.boundingBox())!.y - before), "見ていた行は動かない")
       .toBeLessThanOrEqual(2);
     await expect(button(page, "前のやりとりを読む")).toHaveCount(0);
-    expect(asked).toBe(1);
+    await expect.poll(() => asked).toBe(1);
   });
 
   test(`K2060-UI-001 ${place.name}：古い行はボタンでも読める。読めなかった時は、ボタンがそう言い、押すと読み直す`, async ({
@@ -119,7 +119,7 @@ for (const place of PLACES) {
     await flow(page).hover();
     await page.mouse.wheel(0, -500);
     await expect(again).toBeVisible();
-    expect(m.talk.olders.length).toBe(n);
+    await expect.poll(() => m.talk.olders.length).toBe(n);
     m.talk.on.older = () => ({ status: 200, body: { data: lines("前", 2, "08:00"), meta: { limit: 50 } } });
     await again.click();
     await expect(rows(page)).toHaveCount(had + 2);

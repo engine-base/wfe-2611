@@ -572,13 +572,15 @@
   min-height: var(--t-hit);
   padding: var(--k-s-xs) var(--k-s-sm);
   border: 0;
+  border-radius: var(--k-r-sm);
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
 }
-.k-aitalk-option:is(:hover, :focus-visible, [data-highlighted]) {
+.k-aitalk-option:hover,
+.k-aitalk-option:is(:focus-visible, [data-highlighted]) {
   background: var(--k-select);
 }
 .k-aitalk-option > span {

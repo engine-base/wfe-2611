@@ -78,6 +78,7 @@ async function onlyStones(side: Locator): Promise<void> {
 /** 流れるのは会話だけ（入れ物を二重に巻かない）・書く欄は、会話のどこを見ていても画面の中に残る */
 async function oneScroll(page: Page, side: Locator, where: string): Promise<void> {
   const flow = side.locator(".k-aitalk-flow");
+  await expect(page.locator(".k-main")).toBeVisible();
   await page.evaluate(() => {
     window.scrollTo(0, 0);
     document.querySelector(".k-main")?.scrollTo(0, 0);
@@ -107,7 +108,7 @@ test("K2060-UI-002 チケットの詳細の右：同じ書く欄（Enter で送�
   const t = await mockTicketTalk(page, { session: session() });
   const side = await openPanel(page);
   await sameComposer(side, panelBox(page), () => t.says.length);
-  expect(t.says[0]).toEqual({ text: "1 行目\n2 行目" });
+  await expect.poll(() => t.says[0]).toEqual({ text: "1 行目\n2 行目" });
 });
 
 test("K2060-UI-002 チケットを作る画面の右：同じ書く欄（Enter で送る・Shift+Enter で改行）が 1 つだけ出て、使えない「添付」「許可」は並ばない", async ({
@@ -116,7 +117,7 @@ test("K2060-UI-002 チケットを作る画面の右：同じ書く欄（Enter �
   const t = await mockCreateTalk(page);
   const side = await openChat(page);
   await sameComposer(side, chatBox(page), () => t.says.length);
-  expect(t.says[0]?.body["text"]).toBe("1 行目\n2 行目");
+  await expect.poll(() => t.says[0]?.body["text"]).toBe("1 行目\n2 行目");
 });
 
 test("K2060-UI-002 チケットの詳細の右：考えている間は積み石。［止める］は 1 回だけ呼び、止まった後はまた送れる", async ({
@@ -131,7 +132,7 @@ test("K2060-UI-002 チケットの詳細の右：考えている間は積み石�
   t.on.session = () => ({ status: 200, body: { data: session({ messages: mine }) } });
   await button(side, "止める").click();
   await expect(side.locator(".k-aitalk-work")).toHaveCount(0);
-  expect(t.stops).toEqual([TCONV]);
+  await expect.poll(() => t.stops).toEqual([TCONV]);
   await panelBox(page).fill("続きから");
   await button(side, "送る").click();
   await expect.poll(() => t.says).toEqual([{ text: "続きから" }]);
@@ -154,11 +155,11 @@ test("K2060-UI-002 チケットを作る画面の右：考えている間は積�
   t.on.view = view({});
   await button(side, "止める").click();
   await expect(side.locator(".k-aitalk-work")).toHaveCount(0);
-  expect(t.stops).toBe(1);
+  await expect.poll(() => t.stops).toBe(1);
   await chatBox(page).fill("続きから");
   await chatSend(page).click();
   await expect.poll(() => t.says.length).toBe(2);
-  expect(t.says[1]?.body["text"]).toBe("続きから");
+  await expect.poll(() => t.says[1]?.body["text"]).toBe("続きから");
 });
 
 test("K2060-UI-002 チケットを作る画面の右：会話に出た案を［全部使う］で左の欄に入れられる。案を使うだけでは言う口も作る口も呼ばない", async ({
@@ -185,7 +186,7 @@ test("K2060-UI-002 チケットを作る画面の右：会話に出た案を［�
   await expect(page.getByRole("textbox", { name: /^題名/ })).toHaveValue("12 月分の作業報告書を送る");
   await expect(bodyBox(page)).toContainText("PDF で山田様に送る");
   await expect(card).toContainText("全部の欄に入りました");
-  expect(t.says.length).toBe(1);
+  await expect.poll(() => t.says.length).toBe(1);
   expect(t.create.creates.length).toBe(0);
 });
 
