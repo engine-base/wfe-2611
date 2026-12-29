@@ -56,7 +56,6 @@
 - apps/api/src/features/F1/change-password/index.ts, apps/api/src/features/F1/two-factor/index.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
 - apps/api/src/features/F2/invitations/preview.ts, apps/api/src/features/F2/invitations/resend.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
 - apps/api/src/features/F5/talk/draft.ts, apps/api/src/features/F5/talk/say.ts, apps/api/src/features/F5/talk/ticket.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
-- apps/api/src/features/F5/talk/say.ts, apps/api/src/features/F5/talk/ticket.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
 - apps/api/src/features/F4/test-spec/create.ts, apps/api/src/features/F4/test-spec/update.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
 - apps/api/src/features/F4/ticket-estimate/errors.ts, apps/api/src/features/F4/ticket-fields/errors.ts, apps/api/src/features/F4/ticket-sort/errors.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す
 - apps/api/src/features/F5/approve-complete/queue.ts, apps/api/src/features/F5/more/history.ts — 猶予：案 A1（口の共通の答え（422・503・例外の種類・正本のエラーの形）を apps/api/src/contract の部品 1 つに（F1〜F5・hooks・auth））でまとめて消す

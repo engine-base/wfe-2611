@@ -440,4 +440,5 @@ export const MIGRATIONS = [
   "20261229140100_goal_reviews.sql",
   "20261229170000_conversation_find.sql",
   "20261229170100_member_usage.sql",
+  "20261229180000_talk_seeing.sql",
 ] as const;
