@@ -1,6 +1,8 @@
 "use client";
 // 書きかけの字（D-104.11）：会話ごとに残す・空の欄で ↑ を押すと前に送った文を出す
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import type { TalkDraft } from "@/components/k/talk";
+import { putBack } from "@/components/k/talk/rules";
 import type { Agent } from "@/lib/agent";
 
 const draftKey = (c: string | null) => `kaname.agent.draft.${c ?? "new"}`;
@@ -21,7 +23,7 @@ const writeDraft = (c: string | null, v: string): void => {
 };
 
 export interface AgentDraft {
-  draft: { text: string; onText: (t: string) => void };
+  draft: TalkDraft;
   onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
 }
 
@@ -47,6 +49,24 @@ export function useAgentDraft(agent: Agent): AgentDraft {
     if (owner === conv) writeDraft(conv, text);
   }, [conv, owner, text]);
 
+  /** いま開いている会話。画面を離れた後は undefined */
+  const here = useRef<string | null | undefined>(conv);
+  useEffect(() => {
+    here.current = conv;
+    return () => {
+      here.current = undefined;
+    };
+  }, [conv]);
+  // 送れなかった字は、送った会話の書きかけへ戻す。別の会話や別の画面へ移っていたら、覚えておく方に入れる
+  const hold = () => {
+    const from = conv;
+    return (sent: string) => {
+      // まだ id の無い会話から送った時は、その間に id が決まった会話が続き
+      if (here.current !== undefined && (here.current === from || from === null)) setText((cur) => putBack(sent, cur));
+      else writeDraft(from, putBack(sent, readDraft(from)));
+    };
+  };
+
   /** いま欄に出している前の文（何番目か・その字）。書き替えたら終わり */
   const past = useRef<{ at: number; text: string } | null>(null);
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -64,5 +84,5 @@ export function useAgentDraft(agent: Agent): AgentDraft {
     past.current = { at, text: said };
     setText(said);
   };
-  return { draft: { text, onText: setText }, onKeyDown };
+  return { draft: { text, onText: setText, hold }, onKeyDown };
 }

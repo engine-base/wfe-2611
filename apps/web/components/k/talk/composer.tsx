@@ -10,7 +10,7 @@ import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../menu";
 import { useTalkFiles, useTouch, useVoice, type TalkFile, type TalkFiles, type TalkVoice } from "./hooks";
 import type { TalkChoice, TalkPort, TalkTools } from "./model";
 import { ChoicePick, PickBox, labelOf } from "./pick";
-import { PASTE_AS_FILE, enterDoes, leftOf, mentionAt, putMention, sendable } from "./rules";
+import { PASTE_AS_FILE, enterDoes, leftOf, mentionAt, putBack, putMention, sendable } from "./rules";
 
 export interface ComposerProps {
   port: TalkPort;
@@ -179,6 +179,8 @@ function SendButton({
   onSend: () => void;
 }) {
   const busy = port.phase === "running" || port.phase === "stopping";
+  // 続きを書いてある時は、送っている間も矢印のまま（後ろに並べて送れる）
+  const spin = port.phase === "sending" && !(port.queues && hasText);
   // 動いている間は同じ場所が「止める」。書き足せる所で字が在れば、送るボタンに戻す
   if (busy && !(port.queues && hasText))
     return (
@@ -204,14 +206,10 @@ function SendButton({
       data-do="send"
       aria-label="送る"
       aria-disabled={!ok}
-      aria-busy={port.phase === "sending" || undefined}
+      aria-busy={spin || undefined}
       onClick={onSend}
     >
-      {port.phase === "sending" ? (
-        <span className="k-spin" aria-hidden="true" />
-      ) : (
-        <ArrowUp size={20} aria-hidden="true" />
-      )}
+      {spin ? <span className="k-spin" aria-hidden="true" /> : <ArrowUp size={20} aria-hidden="true" />}
     </button>
   );
 }
@@ -235,6 +233,8 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
   const [open, setOpen] = useState<PickKey | null>(null);
   const [at, setAt] = useState<{ q: string; i: number } | null>(null);
   const [why, setWhy] = useState<string | null>(null);
+  /** 送って断られた訳。字を戻しただけでは消さず、書き替えるか送り直すと消える */
+  const [refused, setRefused] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -245,6 +245,7 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
   const up = useTalkFiles(tools.attach);
   const voice = useVoice(tools.voice === true, setText);
   const whyId = useId();
+  const atId = useId();
   const can = sendable({
     text,
     phase: port.phase,
@@ -261,27 +262,42 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
   useEffect(() => setWhy(null), [text, port.phase, up.files]);
 
   const change = (v: string, pos: number) => {
+    setRefused(null);
     setText(v);
     const q = tools.people ? mentionAt(v, pos) : null;
     if (q !== null && at === null) tools.people?.onOpen?.();
     setAt(q === null ? null : { q, i: 0 });
   };
   const send = async () => {
-    if (busy.current) return; // 同じ瞬間の 2 回目は送らない
+    const sent = latest.current;
+    // 同じ瞬間の 2 回目は送らない（後ろに並べられる所では、送り始めに欄が空になるので字で分かる）
+    if ((busy.current && !port.queues) || (sent === "" && text !== "")) return;
     if (!can.ok) return setWhy(can.why);
     busy.current = true;
-    const sent = text;
+    voice.stop();
+    setRefused(null);
+    setAt(null);
     const files = up.files.flatMap((f) => (f.id ? [{ id: f.id, name: f.name, preview: f.preview }] : []));
+    // 送り始めに欄（と画面が覚えている書きかけ）を空にし、送れなかった時だけ戻す。
+    //   送れた後に消すと、その間に画面が替わった時、送った字が書きかけに残って 2 度送れてしまう
+    const settle = up.take(up.files);
+    let back: ((t: string) => void) | null = null;
+    const undo = (reason: string) => {
+      settle(false);
+      back?.(sent);
+      setRefused(reason);
+    };
     try {
-      const said = port.onSend(text.trim(), { files, seeing: see });
-      if (!said) return up.clear();
+      const said = port.onSend(sent.trim(), { files, seeing: see });
+      if (!said) return settle(true);
+      back = port.draft?.hold?.() ?? ((t) => setText(putBack(t, latest.current)));
+      latest.current = "";
+      setText("");
       const r = await said;
-      if (!r.ok) return setWhy(r.reason ?? "送れませんでした。もう一度送ってください");
-      // 送っている間に書き足した字は残す
-      setText(latest.current.startsWith(sent) ? latest.current.slice(sent.length).trimStart() : latest.current);
-      up.clear();
+      if (r.ok) settle(true);
+      else undo(r.reason ?? "送れませんでした。もう一度送ってください");
     } catch {
-      setWhy("送れませんでした。書いた字は残っています。もう一度送ってください");
+      undo("送れませんでした。書いた字は残っています。もう一度送ってください");
     } finally {
       busy.current = false;
     }
@@ -333,7 +349,7 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
   };
   const left = leftOf(text);
   const over = !can.ok && can.why?.includes("字多い") ? can.why : null;
-  const note = why ?? over ?? voice.error;
+  const note = refused ?? why ?? over ?? voice.error;
 
   return (
     <div
@@ -364,10 +380,11 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
         />
       ) : null}
       {at && people.length > 0 ? (
-        <PickBox label="人・AI社員を指す" onClose={() => setAt(null)}>
+        <PickBox id={atId} label="人・AI社員を指す" onClose={() => setAt(null)}>
           {people.map((p, i) => (
             <button
               key={`${p.label}${p.name}`}
+              id={`${atId}-${i}`}
               type="button"
               role="option"
               tabIndex={-1}
@@ -408,6 +425,9 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
           aria-label={label}
           aria-describedby={note ? whyId : undefined}
           aria-invalid={over ? true : undefined}
+          aria-autocomplete={tools.people ? "list" : undefined}
+          aria-controls={at && people.length > 0 ? atId : undefined}
+          aria-activedescendant={at && people.length > 0 ? `${atId}-${at.i}` : undefined}
           disabled={off}
           value={text}
           placeholder={port.off ?? placeholder}

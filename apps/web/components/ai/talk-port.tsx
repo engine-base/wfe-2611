@@ -14,6 +14,7 @@ import type {
   TalkUploadResult,
   TalkView,
 } from "@/components/k/talk";
+import { askedBefore } from "@/components/k/talk/rules";
 import { ago, duration, type Agent, type AgentChatModel, type AgentContext } from "@/lib/agent";
 import { ALL_ALLOWED, MODES } from "@/lib/agent-modes";
 import type { AgentMsg, Effort, Todo } from "@/lib/auth/ext";
@@ -200,15 +201,18 @@ function askItem(agent: Agent, aiName: string, tries: number): TalkItem[] {
 
 const phaseOf = (agent: Agent): TalkPhase => {
   if (agent.state?.work?.stopping) return "stopping";
-  if (agent.sending) return "sending";
-  return agent.working || agent.running ? "running" : "idle";
+  // 動いている間は、続きを送っている途中でも止められる
+  if (agent.working || agent.running) return "running";
+  return agent.sending ? "sending" : "idle";
 };
 
+/** PC の様子を 1 度も読めていない。「つながっていない」とは言えない */
+const bridgeUnread = (chat: AgentChatModel): boolean => chat.readFailed === true && chat.bridge === null;
 const PC_PAGE = { label: "PC の状態を見る", href: "/setup/bridge" } as const;
 function noticesOf(chat: AgentChatModel): TalkNotice[] {
   const { state, bridge, agent } = chat;
   const out: TalkNotice[] = [];
-  if (state === "nb")
+  if (state === "nb" && !bridgeUnread(chat))
     out.push({
       id: "pc",
       tone: "warn",
@@ -248,12 +252,35 @@ function noticesOf(chat: AgentChatModel): TalkNotice[] {
   if (usage) out.push(usage);
   const lane = laneNotice(agent.state?.waiting_on, (id) => agent.select(id));
   if (lane) out.push(lane);
+  // 手元の会話は消さずに、新しくできていない事だけを知らせる
+  if (agent.readFailed && agent.state)
+    out.push({
+      id: "reread",
+      tone: "warn",
+      title: "会話を読み直せませんでした",
+      text: "いま出ているのは、前に読んだ分です",
+      act: { label: "もう一度読む", onClick: () => void agent.reread() },
+    });
   if (agent.error) out.push({ id: "error", tone: "danger", text: agent.error });
   return out;
 }
 
 function viewOf(chat: AgentChatModel): TalkView {
   if (chat.state === "loading" || chat.agent.loading) return { kind: "loading" };
+  if (bridgeUnread(chat))
+    return {
+      kind: "stop",
+      title: "PC の様子を読めませんでした",
+      text: "回線を確かめて、もう一度読んでください",
+      act: { label: "もう一度読む", onClick: chat.refetch },
+    };
+  if (chat.agent.readFailed && !chat.agent.state)
+    return {
+      kind: "stop",
+      title: "会話を読めませんでした",
+      text: "会話は消えていません。回線を確かめて、もう一度読んでください",
+      act: { label: "もう一度読む", onClick: () => void chat.agent.reread() },
+    };
   if (chat.agent.missing)
     return {
       kind: "stop",
@@ -274,10 +301,12 @@ export interface AgentPortOptions {
   unsee?: "selected" | "all" | undefined;
   /** 引用して続ける（次の 1 回だけ添える） */
   quote?: { text: string; message_id: string | null } | null | undefined;
+  /** 送り始めに引用を外す。返す関数は、送れずに欄へ戻した時に引用も戻す */
+  takeQuote?: (() => () => void) | undefined;
   /** 許可の答えに添える一言 */
   note?: string | undefined;
-  /** 答えた後（一言の欄を空にする） */
-  onAnswered?: (() => void) | undefined;
+  /** 答えた後。届いたかを渡す（届いた時だけ一言の欄を空にする） */
+  onAnswered?: ((ok: boolean) => void) | undefined;
   /** 聞くことだけの人（§26）：書き直しと許可の選びを出さない */
   askOnly?: boolean | undefined;
   under?: AgentItemExtra["under"];
@@ -299,13 +328,16 @@ export function agentPort(chat: AgentChatModel, o: AgentPortOptions = {}): TalkP
     void _drop;
     return rest;
   };
+  const items = agentItems(agent, o.aiName ?? "自分のAI", {
+    under: o.under,
+    offline: chat.state === "x",
+    offlineSec: chat.bridge?.last_seen_sec,
+    tries: o.tries,
+  });
+  const lastReply = items.filter((i) => i.kind === "ai" && !i.live).at(-1);
+  const canAgain = offOf(chat) === undefined && !!lastReply && askedBefore(items, lastReply.id) !== null;
   return {
-    items: agentItems(agent, o.aiName ?? "自分のAI", {
-      under: o.under,
-      offline: chat.state === "x",
-      offlineSec: chat.bridge?.last_seen_sec,
-      tries: o.tries,
-    }),
+    items,
     phase: phaseOf(agent),
     view: viewOf(chat),
     notices: noticesOf(chat),
@@ -314,6 +346,7 @@ export function agentPort(chat: AgentChatModel, o: AgentPortOptions = {}): TalkP
     queues: true,
     onSend: async (text, { files, seeing }) => {
       const context = contextFor(seeing);
+      const quoteBack = o.takeQuote?.();
       const ok = await agent.say(text, {
         ...(context ? { context } : {}),
         ...(files.length ? { attachments: files.map((f) => f.id) } : {}),
@@ -322,10 +355,21 @@ export function agentPort(chat: AgentChatModel, o: AgentPortOptions = {}): TalkP
       if (ok) o.onSaid?.();
       // 送れなかった言葉は、会話の中に「もう一度送る」と一緒に残る（Agent.failed）。欄にも残すと 2 つになるので空にする。
       //   資料つきの時だけは欄に残す（送り直しは言葉だけなので、資料が落ちる）
-      return ok || files.length === 0
-        ? { ok: true }
-        : { ok: false, reason: "送れませんでした。もう一度送ってください" };
+      if (ok || files.length === 0) return { ok: true };
+      quoteBack?.();
+      return { ok: false, reason: "送れませんでした。字と資料は残っています。もう一度送ってください" };
     },
+    // もう一度：その返事の前の自分の言葉を、同じ言葉でもう一度言う
+    onAgain: canAgain
+      ? (id, { seeing }) => {
+          const text = askedBefore(items, id);
+          if (text === null) return;
+          const context = contextFor(seeing);
+          void agent.say(text, context ? { context } : {}).then((ok) => {
+            if (ok) o.onSaid?.();
+          });
+        }
+      : undefined,
     onStop: () => void agent.stop(),
     onRetry: (id) => void agent.retry(id.slice(FAILED.length)),
     // 直して送り直す：その言葉の時点から新しい会話になる（元の会話は残る・D-104.17）
@@ -333,6 +377,8 @@ export function agentPort(chat: AgentChatModel, o: AgentPortOptions = {}): TalkP
       ? undefined
       : (id, text, { seeing }) => {
           const context = contextFor(seeing);
+          // 引用は元の会話の返事に結ばれているので、新しい会話へは持ち越さない
+          o.takeQuote?.();
           void agent.say(text, { branch_from: id, ...(context ? { context } : {}) }).then((ok) => {
             if (ok) o.onSaid?.();
           });
@@ -344,7 +390,7 @@ export function agentPort(chat: AgentChatModel, o: AgentPortOptions = {}): TalkP
           scope: a === "always" ? "always" : "once",
           ...(o.note?.trim() ? { note: o.note.trim() } : {}),
         })
-        .then(() => o.onAnswered?.());
+        .then((ok) => o.onAnswered?.(ok));
     },
   };
 }

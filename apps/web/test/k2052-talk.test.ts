@@ -46,11 +46,13 @@ describe("送れるか", () => {
     expect(leftOf("あ".repeat(TALK_MAX - 120))).toBe("残り 120 字");
     expect(leftOf("短い")).toBeNull();
   });
-  it("K2052-UN-003 送っている間・止めている間・返事の途中は送れない。書き足せる所だけ、返事の途中でも送れる", () => {
+  // K-2060：言葉を後ろに並べられる所（queues）では、送っている間・止めている間も続きを送れる（PC が閉じて止める応えが来ない間も書ける）
+  it("K2052-UN-003 queues の無い所では、送っている間・止めている間・返事の途中は送れない。queues の在る所ではどの間でも送れる", () => {
     expect(sendable(input({ phase: "sending" })).ok).toBe(false);
     expect(sendable(input({ phase: "stopping" })).ok).toBe(false);
     expect(sendable(input({ phase: "running" })).ok).toBe(false);
-    expect(sendable(input({ phase: "running", queues: true })).ok).toBe(true);
+    for (const phase of ["sending", "stopping", "running"] as const)
+      expect(sendable(input({ phase, queues: true })).ok, phase).toBe(true);
     expect(sendable(input({ off: true })).ok).toBe(false);
   });
   it("K2052-UN-004 資料を上げている途中・上げられなかった物が在る間は、訳を出して送れない", () => {

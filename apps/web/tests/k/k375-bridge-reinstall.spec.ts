@@ -317,7 +317,9 @@ test("K375-UI-014 入口：会話の帯（components/ai/talk-port.tsx の古い 
   // K-2060：帯は共通の会話の部品 AiTalk の知らせになり、行き先は talk-port.tsx の PC_PAGE の 1 つが持つ
   const src = readFileSync(join(ROOT, "apps/web/components/ai/talk-port.tsx"), "utf8");
   const href = /const PC_PAGE = \{ label: "PC の状態を見る", href: "([^"]+)" \}/.exec(src)?.[1];
-  const band = src.slice(src.indexOf("bridge?.outdated"));
+  const at = src.indexOf('id: "old"');
+  expect(at, "古い Bridge の知らせが在る").toBeGreaterThan(-1);
+  const band = src.slice(at);
   expect(band.slice(0, band.indexOf("});")), "古いの知らせの一手が PC_PAGE").toContain("act: PC_PAGE");
   expect(href, "古いの帯に「PC の状態を見る」がある").toBe("/setup/bridge");
   await mockApi(page, [dev(D1, MAC), mini()]);

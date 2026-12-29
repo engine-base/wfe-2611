@@ -131,12 +131,11 @@ export function AgentChat({
     tries,
     askOnly,
     under: arts.under,
-    onSaid: () => {
-      quoting.clear();
-      onSaid?.();
-    },
-    onAnswered: () => {
-      setNote("");
+    takeQuote: quoting.take,
+    onSaid,
+    // 届かなかった時は一言を残し、問いをもう一度押せる形に戻す
+    onAnswered: (ok) => {
+      if (ok) setNote("");
       setTries((n) => n + 1);
     },
     lists: { models: MODELS, efforts: EFFORTS, using: modelName(bridge?.cli_model) },
@@ -212,7 +211,12 @@ export function AgentChat({
           tools={talk.tools}
           label={`${aiName} に話す`}
           placeholder={agent.running ? "動いている間に書いたことは、次の区切りで伝えます" : placeholder}
-          start={{ title: "何から始めますか？", ...(opening ? { text: opening } : {}) }}
+          start={
+            // PC がまだの間は話せないので、話しかける案内を出さない（つなぐ道は書く欄の上の知らせ）
+            state === "nb"
+              ? { title: "PC をつなぐと、ここで話せます" }
+              : { title: "何から始めますか？", ...(opening ? { text: opening } : {}) }
+          }
           {...(seeing ? { seeing } : {})}
           {...(remembers ? { head: <MemoryLine agent={agent} /> } : {})}
           {...(quoting.pop || quoting.chip || permitting

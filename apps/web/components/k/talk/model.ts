@@ -98,6 +98,12 @@ export interface TalkOlder {
   onLoad: () => void;
 }
 
+export interface TalkDraft {
+  text: string;
+  onText: (text: string) => void;
+  /** 送り始めに呼ぶ。返す関数は、送れなかった字を、送った時に開いていた会話の書きかけへ戻す（会話ごとに書きかけを持つ画面だけ） */
+  hold?: (() => (sent: string) => void) | undefined;
+}
 export interface TalkPort {
   items: readonly TalkItem[];
   phase: TalkPhase;
@@ -110,14 +116,14 @@ export interface TalkPort {
   /** 動いている間に書いた言葉を受けられるか（受けられる所だけ、動いている間も送れる） */
   queues?: boolean | undefined;
   /** 書きかけの字を画面が持つとき。渡さなければ欄が持つ */
-  draft?: { text: string; onText: (text: string) => void } | undefined;
-  /** 答えを返すと、送れたら欄を空にし、送れなければ字を残す。何も返さなければ字の始末は画面がする（draft と組で使う） */
+  draft?: TalkDraft | undefined;
+  /** 答えを返すと、送り始めに欄を空にし、送れなければ字と資料を戻す。何も返さなければ字の始末は画面がする（draft と組で使う） */
   onSend: (text: string, extra: TalkSendExtra) => Promise<TalkSendResult> | void;
   onStop?: (() => void) | undefined;
   /** 送れなかった言葉をもう一度送る */
   onRetry?: ((id: string) => void) | undefined;
   /** 返事をもう一度作る */
-  onAgain?: ((id: string) => void) | undefined;
+  onAgain?: ((id: string, extra: Pick<TalkSendExtra, "seeing">) => void) | undefined;
   /** 自分の言葉を書き直して送る。seeing は「見ている物」を添えるか（書く欄と同じ印） */
   onEdit?: ((id: string, text: string, extra: Pick<TalkSendExtra, "seeing">) => void) | undefined;
   onAnswer?: ((id: string, answer: TalkAnswer) => void) | undefined;

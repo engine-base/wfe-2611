@@ -22,7 +22,8 @@ export interface TalkFiles {
   add: (list: readonly File[]) => void;
   drop: (key: string) => void;
   again: (key: string) => void;
-  clear: () => void;
+  /** 送る資料を欄から外す。返す関数に、送れたか（true＝手放す・false＝元に戻す）を渡す */
+  take: (list: readonly TalkFile[]) => (sent: boolean) => void;
 }
 
 /** 付けた資料：種類・大きさ・数を先に確かめ、通った物だけを上げる。上げられなかった物は残して、もう一度上げられる */
@@ -77,14 +78,18 @@ export function useTalkFiles(attach: TalkTools["attach"]): TalkFiles {
     setRefused([]);
     setFiles((cur) => cur.filter((f) => f.key !== key));
   }, []);
-  const clear = useCallback(() => {
-    raw.current.clear();
-    count.current = 0;
+  // 送れたか分かるまで数は減らさない（戻した時に上限を超えないため）
+  const take = useCallback((list: readonly TalkFile[]) => {
+    const keys = new Set(list.map((f) => f.key));
     setRefused([]);
-    setFiles([]);
+    setFiles((cur) => cur.filter((f) => !keys.has(f.key)));
+    return (sent: boolean) => {
+      if (!sent) return setFiles((cur) => [...list, ...cur]);
+      for (const k of keys) if (raw.current.delete(k)) count.current -= 1;
+    };
   }, []);
   const again = useCallback((key: string) => void send(key), [send]);
-  return { files, refused, rule, add, drop, again, clear };
+  return { files, refused, rule, add, drop, again, take };
 }
 
 interface Speech {
@@ -111,6 +116,8 @@ export interface TalkVoice {
   /** 使えなかった訳 */
   error: string | null;
   toggle: (before: string) => void;
+  /** 送る時に終える。後から届く聞き取りの字は捨てる（空にした欄へ戻さない） */
+  stop: () => void;
 }
 /** 声で入力：話した字を、書いてある字の後ろに足す（送らない。直してから送る） */
 export function useVoice(want: boolean, onText: (text: string) => void): TalkVoice {
@@ -139,6 +146,7 @@ export function useVoice(want: boolean, onText: (text: string) => void): TalkVoi
           : "声を聞き取れませんでした。もう一度押してください",
       );
     s.onend = () => {
+      if (live.current !== s) return;
       live.current = null;
       setOn(false);
     };
@@ -147,7 +155,15 @@ export function useVoice(want: boolean, onText: (text: string) => void): TalkVoi
     setOn(true);
     s.start();
   }, []);
-  return { can, on, error, toggle };
+  const stop = useCallback(() => {
+    const s = live.current;
+    if (!s) return;
+    live.current = null;
+    s.onresult = null;
+    s.stop();
+    setOn(false);
+  }, []);
+  return { can, on, error, toggle, stop };
 }
 
 const calm = (): boolean =>
@@ -235,6 +251,8 @@ export function useStick(items: readonly TalkItem[], older?: TalkOlder) {
     last: undefined,
     mine: undefined,
   });
+  /** この部品が最後に置いた位置。違っていれば人が送っている（指を離した後の慣性は、送りの知らせだけが届く） */
+  const put = useRef(0);
   const load = useRef<(() => void) | null>(null);
   load.current = older?.more && !older.busy && !older.failed ? older.onLoad : null;
   const [away, setAway] = useState(false);
@@ -264,6 +282,11 @@ export function useStick(items: readonly TalkItem[], older?: TalkOlder) {
     follow.current = near;
     setAway(!near);
     if (near) setFresh(false);
+    // 慣性で動いている間に古い位置へ引き戻さないよう、控えを今の位置に取り直す
+    if (spots.current.length > 0 && Math.abs(el.scrollTop - put.current) > 1) {
+      spots.current = spotsOf(el);
+      put.current = el.scrollTop;
+    }
     readOlder();
   }, [readOlder]);
   useEffect(() => {
@@ -326,6 +349,7 @@ export function useStick(items: readonly TalkItem[], older?: TalkOlder) {
     if (swapped || follow.current || (mine !== was.mine && last !== was.last)) down();
     else {
       keepSpot(el, spots.current);
+      put.current = el.scrollTop;
       if (last !== was.last) setFresh(true);
     }
     seen.current = { said: new Set(said), last, mine };
@@ -337,7 +361,10 @@ export function useStick(items: readonly TalkItem[], older?: TalkOlder) {
     const o = new ResizeObserver(() => {
       if (!box.current) return;
       if (follow.current) box.current.scrollTop = box.current.scrollHeight;
-      else keepSpot(box.current, spots.current);
+      else {
+        keepSpot(box.current, spots.current);
+        put.current = box.current.scrollTop;
+      }
     });
     o.observe(el);
     return () => o.disconnect();

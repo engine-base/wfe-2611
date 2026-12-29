@@ -597,8 +597,18 @@ function makeComponents(streaming: boolean): Components {
   };
 }
 
-/** Kaname と同じ住所の画像か（/ で始まる道だけ。// や \\ で始まる物はよその住所になる） */
-export const ownImage = (src: string): boolean => /^\/(?![/\\])/.test(src);
+/** 比べるためだけの住所（本物の住所はサーバーで描く時に分からない） */
+const HERE = "https://kaname.invalid";
+/** Kaname と同じ住所の画像か（/ で始まる道だけ）。字の形でなく、ブラウザと同じ読み方で開く先を出して比べる
+ *  （ブラウザはタブや改行を落として読むので、「/<タブ>/よそ」はよその住所になる）。制御文字を含む物は、それだけで断る */
+export function ownImage(src: string): boolean {
+  if (!src.startsWith("/") || [...src].some((c) => c < " " || c === "\u007f")) return false;
+  try {
+    return new URL(src, HERE).origin === HERE;
+  } catch {
+    return false;
+  }
+}
 
 /** 返事 1 つ分の書式。streaming の間は崩れを閉じ、色付け・図は書き終わってから */
 /** Kaname の画面は絵文字を出さない（アイコンは Lucide だけ）。自分のAI が書いても消して描く */

@@ -58,7 +58,15 @@ describe("返事の中の画像（K-2060）", () => {
     const html = (text: string) => renderToStaticMarkup(createElement(ReplyText, { text }));
     for (const src of ["https://example.com/a.png?q=secret", "//example.com/a.png", "/\\example.com/a.png"])
       expect(ownImage(src), src).toBe(false);
+    // ブラウザはタブ・改行を落として読むので、よその住所になる
+    for (const gap of ["\t", "\n", "\r", "\u0000", "\u007f"]) {
+      expect(ownImage(`/${gap}/example.com/a.png`), JSON.stringify(gap)).toBe(false);
+      expect(ownImage(`/${gap}\\example.com/a.png`), JSON.stringify(gap)).toBe(false);
+      expect(ownImage(`/files/a${gap}.png`), JSON.stringify(gap)).toBe(false);
+    }
+    expect(ownImage("files/a.png")).toBe(false);
     expect(ownImage("/files/a.png")).toBe(true);
+    expect(ownImage("/files/a.png?v=1#x")).toBe(true);
     const out = html("![図](https://example.com/a.png?q=secret)");
     expect(out).not.toContain("<img");
     expect(out).toMatch(/<a href="https:\/\/example\.com\/a\.png\?q=secret"[^>]*>図<\/a>/);

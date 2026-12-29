@@ -5,8 +5,15 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { Confirm } from "../dialog";
 import type { TalkChoice, TalkOption } from "./model";
 
+interface PickBoxProps {
+  label: string;
+  /** 書く欄から指す時（@ の候補）の id */
+  id?: string;
+  onClose: () => void;
+  children: ReactNode;
+}
 /** 箱の外を押す・Esc で閉じる */
-export function PickBox({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+export function PickBox({ label, id, onClose, children }: PickBoxProps) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -21,6 +28,7 @@ export function PickBox({ label, onClose, children }: { label: string; onClose: 
   return (
     <div
       ref={ref}
+      id={id}
       className="k-aitalk-pop k-select-popup"
       role="listbox"
       aria-label={label}

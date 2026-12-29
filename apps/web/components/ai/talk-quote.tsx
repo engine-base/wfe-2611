@@ -34,6 +34,12 @@ export function useQuote(rows: RefObject<readonly TalkItem[]>) {
   const [quote, setQuote] = useState<Quote | null>(null);
   const onSelect = () => setPicked(readPicked(rows.current));
   const clear = useCallback(() => setQuote(null), []);
+  /** 送り始めに外す（続けて送った言葉に 2 度添えない）。返す関数は、送れなかった時に戻す */
+  const take = () => {
+    const was = quote;
+    setQuote(null);
+    return () => setQuote((cur) => cur ?? was);
+  };
   const pop = picked ? (
     <p className="k-agent-quote" data-quote-pop>
       <span>選んだ字：「{picked.text}」</span>
@@ -74,5 +80,5 @@ export function useQuote(rows: RefObject<readonly TalkItem[]>) {
       </button>
     </p>
   ) : null;
-  return { quote, clear, onSelect, pop, chip };
+  return { quote, take, onSelect, pop, chip };
 }

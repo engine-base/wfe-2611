@@ -319,6 +319,20 @@
 .k-aitalk[data-narrow] .k-aitalk-inner[data-loading] {
   padding-inline: var(--k-s-md);
 }
+/* 知らせが重なっても、流れるのはこの箱の中だけ。書く欄はいつも見える。内と外の間は、中の焦点の枠を切らないため */
+.k-aitalk-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-s-sm);
+  max-height: calc(var(--k-s-2xl) + var(--k-s-xl));
+  margin: calc(var(--k-s-xs) * -1);
+  padding: var(--k-s-xs);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.k-aitalk-notes:empty {
+  display: none;
+}
 .k-aitalk-notice {
   display: flex;
   flex-wrap: wrap;
@@ -505,6 +519,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--k-s-xs);
+  max-height: calc(var(--k-s-2xl) + var(--k-s-xs));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .k-aitalk-with .k-aitalk-why {
   padding: 0 var(--k-s-xs);
@@ -592,6 +609,17 @@
 .k-aitalk-option small {
   font-size: var(--k-text-body-sm);
   color: var(--k-on-surface-variant);
+}
+
+/* 低い窓（横向きのスマホ・縮めた窓）：知らせ・書く字・資料の高さを詰めて、送るボタンまで見えるようにする */
+@media (max-height: 640px) {
+  .k-aitalk-notes,
+  .k-aitalk :is(.k-aitalk-write, .k-aitalk-edit) textarea {
+    max-height: var(--k-s-2xl);
+  }
+  .k-aitalk-with ul {
+    max-height: var(--k-s-xl);
+  }
 }
 
 /* 指の端末：かざせないので操作を出し、押す所を広げる */

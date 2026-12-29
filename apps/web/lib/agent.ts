@@ -85,6 +85,9 @@ export interface Agent {
   olderFailed: boolean;
   retryOlder: () => void;
   loading: boolean;
+  /** 会話を読めなかった。state が在れば、それは前に読んだ分 */
+  readFailed: boolean;
+  reread: () => Promise<void>;
   /** 送っている最中（押した直後に二重で送らせない） */
   sending: boolean;
   /** 送れなかった理由・答えられなかった理由。黙って飲み込まない */
@@ -102,13 +105,13 @@ export interface Agent {
   dismissFailed: (key: string) => void;
   stop: () => Promise<void>;
   cancelQueued: (item: QueuedItem) => Promise<void>;
-  /** 許可に答える：今回だけ／いつも／しない ＋ 一言。問い合わせは answers に「問い → 選んだ答え」 */
+  /** 答えが届いたら true（届かなければ問いは残り、理由は error）。許可に答える：今回だけ／いつも／しない ＋ 一言。問い合わせは answers に「問い → 選んだ答え」 */
   answer: (a: {
     allow: boolean;
     scope?: "once" | "always";
     note?: string;
     answers?: Record<string, string>;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
   /** 会話を選ぶ（一覧から戻る）。null で「新しく話す」 */
   select: (conversationId: string | null) => void;
   /** 新しく話す（D-104.1）。incognito は記憶に使わない会話 */
@@ -175,6 +178,8 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
   const live = useRef<{ fresh: AgentState | null; conv: string | null }>({ fresh: null, conv: null });
   live.current = { fresh, conv };
   const chain = useRef<Promise<unknown>>(Promise.resolve());
+  /** 人が会話を移った回数。順番を待っている間に移っても、言葉は書いた時の会話へ送る */
+  const moved = useRef(0);
   // 古い分（上へ戻ったときに読み込んだもの）。会話ごと。いまの 200 件の前に足して出す
   const [older, setOlder] = useState<{ conv: string | null; msgs: AgentMsg[]; more: boolean | null }>({
     conv: null,
@@ -199,6 +204,18 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
   // 開こうとした会話が無い（消した・他人の）。黙って別の会話を出さない（CHT-15-006）
   const missing = !!conv && !!state && state.conversation_id === null && !q.isFetching;
   const working = !!state?.running_job_id;
+  // 1 度も読めていない間は、見に行くたびに「読み込み中」へ戻るので、失敗した回数でも見る
+  const readFailed = q.isError || (q.isPending && q.errorUpdateCount > 0);
+  const [rereading, setRereading] = useState(false);
+  const { refetch } = q;
+  const reread = useCallback(async () => {
+    setRereading(true);
+    try {
+      await refetch();
+    } finally {
+      setRereading(false);
+    }
+  }, [refetch]);
   const refresh = useCallback(async () => {
     const r = await q.refetch();
     if (r.data) live.current = { ...live.current, fresh: r.data };
@@ -218,7 +235,7 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
   );
 
   const send = useCallback(
-    async (text: string, o: SayOptions, key?: string): Promise<boolean> => {
+    async (text: string, o: SayOptions, key?: string, to?: string): Promise<boolean> => {
       const t = text.trim();
       if (!t) return false;
       if (t.length > MAX_SAY) {
@@ -229,8 +246,8 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
       }
       setSending(true);
       setError(null);
-      const now = live.current.fresh;
-      const conv = live.current.conv;
+      const now = to ? null : live.current.fresh;
+      const conv = to ?? live.current.conv;
       try {
         const ask = now?.asking;
         if (ask?.tool === "AskUserQuestion" && !o.branch_from) {
@@ -303,6 +320,11 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
       } catch (e) {
         // API が理由を返したらそれを、届かなかったら回線の話にする（E-CHAT-001）
         const reason = e instanceof AuthExtError ? e.message : "回線が切れていました";
+        // 資料つきの文は、呼んだ欄が字と資料を戻す（ここにも残すと 2 か所に出て、こちらは資料なしで送ってしまう）。理由だけを出す
+        if (o.attachments?.length) {
+          setError(reason);
+          return false;
+        }
         // 書いた文は消さない。印を付けて「もう一度送る」を出す
         const k = key ?? `f-${Date.now().toString(36)}`;
         setFailed((f) => [...f.filter((x) => x.key !== k), { key: k, text: t, reason, conversation_id: conv }]);
@@ -318,7 +340,10 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
       // 昔の呼び方（第 2 引数に文脈だけ）も受ける
       const o: SayOptions = opts && "screen" in opts ? { context: opts } : ((opts as SayOptions | undefined) ?? {});
       // 送っている途中に続けて送っても捨てない。前の 1 本が終わってから順に送る
-      const p = chain.current.then(() => send(text, o));
+      const from = { conv: live.current.conv, moved: moved.current };
+      const p = chain.current.then(() =>
+        send(text, o, undefined, from.conv !== null && from.moved !== moved.current ? from.conv : undefined),
+      );
       chain.current = p.catch(() => undefined);
       return p;
     },
@@ -327,7 +352,10 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
   const retry = useCallback(
     async (key: string) => {
       const f = failed.find((x) => x.key === key);
-      if (f) await send(f.text, {}, key);
+      if (!f) return;
+      const p = chain.current.then(() => send(f.text, {}, key));
+      chain.current = p.catch(() => undefined);
+      await p;
     },
     [failed, send],
   );
@@ -361,7 +389,7 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
   const answer = useCallback(
     async (a: { allow: boolean; scope?: "once" | "always"; note?: string; answers?: Record<string, string> }) => {
       const ask = state?.asking;
-      if (!ask) return;
+      if (!ask) return false;
       setError(null);
       setSending(true);
       try {
@@ -373,8 +401,10 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
           ...(a.note?.trim() ? { note: a.note.trim() } : {}),
           ...(a.answers ? { answers: a.answers } : {}),
         });
+        return true;
       } catch (e) {
         setError(errorText(e, "答えられませんでした"));
+        return false;
       } finally {
         setSending(false);
         await refresh();
@@ -383,6 +413,7 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
     [state, refresh],
   );
   const select = useCallback((c: string | null) => {
+    moved.current += 1;
     setError(null);
     setConv(c);
   }, []);
@@ -391,6 +422,7 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
       setError(null);
       try {
         const r = await agentNewConversation(incognito);
+        moved.current += 1;
         setConv(r.conversation_id);
         await refresh();
       } catch (e) {
@@ -445,7 +477,9 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
     olderFailed: !!olderFailed && olderFailed === (fresh?.conversation_id ?? null),
     retryOlder,
     conversationId,
-    loading: enabled && q.isPending,
+    loading: enabled && !fresh && (!readFailed || rereading),
+    readFailed: readFailed && !rereading,
+    reread,
     sending,
     error,
     running,
@@ -468,6 +502,8 @@ export function useAgent(enabled = true, initialConversation?: string | null): A
 export interface Bridge {
   bridge: BridgeState | null;
   loading: boolean;
+  /** PC の様子を読めなかった。bridge が null なら 1 度も読めていない */
+  readFailed?: boolean;
   /** つながった記録があって、いま本当に生きている。話せるのはこのときだけ */
   usable: boolean;
   /** つながった記録はあるが、知らせが来ていない（PC が閉じている・Bridge を終了した） */
@@ -478,9 +514,11 @@ export interface Bridge {
 export function useBridge(enabled = true): Bridge {
   const q = useQuery({ queryKey: ["bridge-state"], queryFn: () => bridgeState(), enabled, refetchInterval: 15_000 });
   const b = q.data ?? null;
+  const readFailed = q.isError || (q.isPending && q.errorUpdateCount > 0);
   return {
     bridge: b,
-    loading: enabled && q.isPending,
+    loading: enabled && q.isPending && !readFailed,
+    readFailed,
     usable: !!b?.connected && !!b.live,
     asleep: !!b?.connected && !b.live,
     refetch: () => void q.refetch(),

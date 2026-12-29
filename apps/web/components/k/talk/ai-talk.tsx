@@ -103,7 +103,7 @@ function useActs(port: TalkPort, see: boolean): RowActs {
   return useMemo(
     (): RowActs => ({
       onRetry: retry ? (id) => now.current.onRetry?.(id) : undefined,
-      onAgain: again ? (id) => now.current.onAgain?.(id) : undefined,
+      onAgain: again ? (id) => now.current.onAgain?.(id, { seeing: seeing.current }) : undefined,
       onEdit: edit ? (id, text) => now.current.onEdit?.(id, text, { seeing: seeing.current }) : undefined,
       onAnswer: answer ? (id, a) => now.current.onAnswer?.(id, a) : undefined,
     }),
@@ -165,8 +165,11 @@ export function AiTalk({
             {stick.fresh ? "新しい返事があります" : "いちばん下へ"}
           </button>
         ) : null}
-        {notice}
-        <Notices notices={port.notices ?? []} />
+        {/* 知らせが重なっても書く欄を押し出さないよう、この箱の中だけで流す（空なら箱ごと消える） */}
+        <div className="k-aitalk-notes">
+          {notice}
+          <Notices notices={port.notices ?? []} />
+        </div>
         {port.readOnly ? (
           <p className="k-aitalk-readonly">{port.readOnly}</p>
         ) : view.kind === "stop" ? null : (

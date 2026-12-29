@@ -6,12 +6,13 @@ import { ReplyText } from "@/components/ai/reply-text";
 import { KanameLoading } from "../brand-loading";
 import { Button } from "../button";
 import { notify } from "../notice";
-import { useSmoothText } from "./hooks";
+import { useSmoothText, useTouch } from "./hooks";
 import type { TalkItem, TalkPhase, TalkPort, TalkStep } from "./model";
 import { enterDoes, spent } from "./rules";
 
 type Of<K extends TalkItem["kind"]> = Extract<TalkItem, { kind: K }>;
-export type RowActs = Pick<TalkPort, "onRetry" | "onAgain" | "onAnswer"> & {
+export type RowActs = Pick<TalkPort, "onRetry" | "onAnswer"> & {
+  onAgain: ((id: string) => void) | undefined;
   onEdit: ((id: string, text: string) => void) | undefined;
 };
 
@@ -50,6 +51,7 @@ function ActButton({ icon, onClick, children }: { icon: ReactNode; onClick: () =
 function EditBox({ text, onDone, onCancel }: { text: string; onDone: (t: string) => void; onCancel: () => void }) {
   const [value, setValue] = useState(text);
   const area = useRef<HTMLTextAreaElement>(null);
+  const touch = useTouch();
   useEffect(() => area.current?.focus(), []);
   const ok = value.trim() !== "" && value.trim() !== text.trim();
   return (
@@ -58,6 +60,7 @@ function EditBox({ text, onDone, onCancel }: { text: string; onDone: (t: string)
         ref={area}
         aria-label="言葉を書き直す"
         value={value}
+        enterKeyHint={touch ? "enter" : "send"}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
           const composing = e.nativeEvent.isComposing || e.keyCode === 229;
@@ -67,7 +70,7 @@ function EditBox({ text, onDone, onCancel }: { text: string; onDone: (t: string)
             shift: e.shiftKey,
             mod: e.metaKey || e.ctrlKey,
             composing,
-            touch: false,
+            touch,
           });
           if (does !== "send") return;
           e.preventDefault();
@@ -197,8 +200,8 @@ function Working({ m }: { m: Of<"work"> }) {
       </p>
       {m.steps?.length ? (
         <ol aria-label="手順">
-          {m.steps.map((s) => (
-            <li key={s.text} data-state={s.state}>
+          {m.steps.map((s, i) => (
+            <li key={`${i}:${s.text}`} data-state={s.state}>
               {STEP[s.state].icon}
               {s.text}
               <span className="sr-only">（{STEP[s.state].read}）</span>

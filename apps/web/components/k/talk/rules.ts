@@ -1,5 +1,5 @@
 // AI と会話する欄（K-2052）の決まり：送れるか・キーの動き・付けられる資料。画面を描かない純な計算だけを置く（単体の試験 test/k2052-talk.test.ts）
-import type { TalkFileRule, TalkPhase } from "./model";
+import type { TalkFileRule, TalkItem, TalkPhase } from "./model";
 
 /** 1 回に送れる字数（口の上限と同じ・D-104.10） */
 export const TALK_MAX = 20_000;
@@ -32,7 +32,8 @@ export interface SendInput {
   /** 資料を付けられる所か。付けられない所では、資料にする事を勧めない */
   attach?: boolean;
 }
-/** 送れるか。送れない時は、人が次にする事を 1 文で返す（空の時は言うことが無いので null） */
+/** 送れるか。送れない時は、人が次にする事を 1 文で返す（空の時は言うことが無いので null）。
+ *  言葉を後ろに並べられる所（queues）では、送っている間・止めている間・返事の途中でも続きを送れる */
 export function sendable({ text, phase, off, queues, files, max = TALK_MAX, attach = true }: SendInput): {
   ok: boolean;
   why: string | null;
@@ -40,8 +41,8 @@ export function sendable({ text, phase, off, queues, files, max = TALK_MAX, atta
   const no = (why: string | null) => ({ ok: false, why });
   const len = text.trim().length;
   if (off) return no(null);
-  if (phase === "sending") return no("送っています");
-  if (phase === "stopping") return no("止めています。止まると送れます");
+  if (phase === "sending" && !queues) return no("送っています");
+  if (phase === "stopping" && !queues) return no("止めています。止まると送れます");
   if (len === 0) return no(files.length > 0 ? "資料に添える言葉を書くと送れます" : null);
   if (len > max)
     return no(
@@ -118,6 +119,19 @@ export function mentionAt(text: string, pos: number): string | null {
 export function putMention(text: string, pos: number, name: string): { text: string; pos: number } {
   const head = `${text.slice(0, pos).replace(/@[^\s@]*$/, "")}@${name} `;
   return { text: head + text.slice(pos), pos: head.length };
+}
+
+/** その返事を引き出した自分の言葉（「もう一度」で同じ言葉を言うため）。無ければ null */
+export function askedBefore(items: readonly TalkItem[], replyId: string): string | null {
+  const at = items.findIndex((i) => i.id === replyId);
+  const mine = items.slice(0, Math.max(0, at)).filter((i) => i.kind === "me" && i.failed === undefined);
+  const last = mine.at(-1);
+  return last?.kind === "me" && last.text.trim() !== "" ? last.text : null;
+}
+
+/** 送っている間に書き足した字を消さずに、送れなかった字を前に戻す */
+export function putBack(sent: string, now: string): string {
+  return now.trim() === "" ? sent : `${sent.trimEnd()}\n${now}`;
 }
 
 /** かかった時間（「42秒」「1分08秒」） */
