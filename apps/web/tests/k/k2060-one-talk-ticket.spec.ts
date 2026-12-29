@@ -1,5 +1,6 @@
 // K-2060「AI と会話する所を 1 つの共通の部品 AiTalk に差し替える」のうち、チケットの詳細の右と、チケットを作る画面の右の試験（実 Chrome）。
-//   行 K2060-UI-002（11_tickets/K-2060.md）。2 つの場所で同じ書く欄が出て、案を欄に入れる・止める が動く事を見る。
+//   行 K2060-UI-002・006（11_tickets/K-2060.md）。006 は、読み直せない・見られない・もう一度・送っている間に書き足した字。
+//   2 つの場所で同じ書く欄が出て、案を欄に入れる・止める が動く事を見る。
 //   口は網の手前で差し替える（ticket-talk-mock.ts・create-talk-mock.ts）。それぞれの場所の細かい働きは k764・k767・k777 が見る。固定の待ちは使わない
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { openTicket } from "../features/F5/approve-complete.harness";
@@ -15,7 +16,7 @@ import {
   howAi,
   mockCreateTalk,
 } from "./create-talk-mock";
-import { overflowX } from "./room-mock";
+import { err, overflowX } from "./room-mock";
 import { JOB, at, msgOf, working } from "./talk-mock";
 import { PANEL_MSGS, TCONV, aiRegion, aiTab, mockTicketTalk, panelBox, session } from "./ticket-talk-mock";
 
@@ -214,3 +215,105 @@ for (const { width, height } of SIZES) {
     await oneScroll(page, side, `作る画面の右 幅 ${width}`);
   });
 }
+
+const foot = (side: Locator) => side.locator(".k-aitalk-foot");
+const REREAD = "読み直せませんでした";
+
+test("K2060-UI-006 チケットの詳細の右：読み直しが落ちても会話と書く欄は残り、［もう一度］で読み直せる。403 は「この会話は見られません」で、もう一度読むは出ない", async ({
+  page,
+}) => {
+  const t = await mockTicketTalk(page, { session: session() });
+  const side = await openPanel(page);
+  const lines = side.locator('.k-aitalk-rows > li:is([data-kind="me"], [data-kind="ai"])');
+  await expect(lines).toHaveCount(2);
+  t.on.session = () => err(503, "E-PAGE-003");
+  await panelBox(page).fill("続きをお願い");
+  await button(side, "送る").click();
+  await expect(foot(side)).toContainText(REREAD);
+  await expect(lines).toHaveCount(2);
+  await expect(panelBox(page)).toBeEnabled();
+  const again = foot(side).getByRole("button", { name: "もう一度", exact: true });
+  await expect(again).toBeVisible();
+  t.on.session = () => ({ status: 200, body: { data: session() } });
+  await again.click();
+  await expect(foot(side)).not.toContainText(REREAD);
+  t.on.session = () => err(403, "FORBIDDEN");
+  await page.reload();
+  await aiTab(page).click();
+  await expect(side.getByRole("heading", { name: "この会話は見られません", exact: true })).toBeVisible();
+  await expect(button(side, "もう一度読む")).toHaveCount(0);
+});
+
+test("K2060-UI-006 チケットを作る画面の右：送った後の会話を読めなければ、書く欄の上でそう言い、［もう一度］で読める", async ({
+  page,
+}) => {
+  const t = await mockCreateTalk(page);
+  t.on.view = () => err(503, "E-PAGE-003");
+  const side = await openChat(page);
+  await chatBox(page).fill(CT_SAY);
+  await chatSend(page).click();
+  await expect(foot(side)).toContainText(REREAD);
+  await expect(chatBox(page)).toBeEnabled();
+  const again = foot(side).getByRole("button", { name: "もう一度", exact: true });
+  await expect(again).toBeVisible();
+  t.on.view = () => ({ status: 200, body: { data: draftView({ messages: [ME_LINE()] }) } });
+  await again.click();
+  await expect(side.locator(".k-aitalk-bubble")).toHaveText(CT_SAY);
+  await expect(foot(side)).not.toContainText(REREAD);
+});
+
+test("K2060-UI-006 チケットの詳細の右：例は押すとその字で言う。返事の［もう一度］は、その前の自分の言葉を言う。書きかけの字は消えない", async ({
+  page,
+}) => {
+  const t = await mockTicketTalk(page);
+  const side = await openPanel(page);
+  await panelBox(page).fill("書きかけ");
+  t.on.session = () => ({ status: 200, body: { data: session() } });
+  await button(side, "足りない確認項目は？").click();
+  await expect.poll(() => t.says).toEqual([{ text: "足りない確認項目は？" }]);
+  await button(side, "もう一度").click();
+  await expect.poll(() => t.says.length).toBe(2);
+  expect(t.says[1]).toEqual({ text: PANEL_MSGS()[0]!.text });
+  await expect(panelBox(page)).toHaveValue("書きかけ");
+});
+
+test("K2060-UI-006 チケットを作る画面の右：返事の［もう一度］は、その前の自分の言葉を言う。書きかけの字は消えない", async ({
+  page,
+}) => {
+  const t = await mockCreateTalk(page);
+  t.on.view = () => ({ status: 200, body: { data: draftView({ messages: [ME_LINE(), AI_LINE("案を作ります")] }) } });
+  const side = await openChat(page);
+  await chatBox(page).fill(CT_SAY);
+  await chatSend(page).click();
+  await expect(button(side, "もう一度")).toBeVisible();
+  await chatBox(page).fill("書きかけ");
+  await button(side, "もう一度").click();
+  await expect.poll(() => t.says.length).toBe(2);
+  expect(t.says[1]?.body["text"]).toBe(CT_SAY);
+  await expect(chatBox(page)).toHaveValue("書きかけ");
+});
+
+test("K2060-UI-006 チケットの詳細の右：送っている間に書き足した字は、送れた後も残る", async ({ page }) => {
+  const ticket = await mockTicketTalk(page, { session: session() });
+  const panelSide = await openPanel(page);
+  const openTicketGate = ticket.hold();
+  await panelBox(page).fill("先の言葉");
+  await button(panelSide, "送る").click();
+  await expect.poll(() => ticket.says.length).toBe(1);
+  await panelBox(page).fill("先の言葉 書き足した字");
+  openTicketGate();
+  await expect(panelBox(page)).toHaveValue("書き足した字");
+});
+
+test("K2060-UI-006 チケットを作る画面の右：送っている間に書き足した字は、送れた後も残る", async ({ page }) => {
+  const create = await mockCreateTalk(page);
+  await openChat(page);
+  const openCreateGate = create.hold();
+  await chatBox(page).fill("先の言葉");
+  await chatSend(page).click();
+  await expect.poll(() => create.starts).toBe(1);
+  await chatBox(page).fill("先の言葉 書き足した字");
+  openCreateGate();
+  await expect(chatBox(page)).toHaveValue("書き足した字");
+  expect(create.says[0]?.body["text"]).toBe("先の言葉");
+});

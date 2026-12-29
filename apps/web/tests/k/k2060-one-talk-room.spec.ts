@@ -1,5 +1,6 @@
 // K-2060「AI と会話する所を 1 つの共通の部品 AiTalk に差し替える」のうち、「AI と話す」（/ai/talk）と「スレッド」（/ai/thread）の試験（実 Chrome）。
-//   行 K2060-UI-001（11_tickets/K-2060.md）。2 つの場所で同じ欄が同じに動く事と、古い行を上の端で読む時に見ている所が跳ばない事を見る。
+//   行 K2060-UI-001・006（11_tickets/K-2060.md）。006 は、読み直せない・見られない・もう無い・もう一度・PC がまだの時の道。
+//   2 つの場所で同じ欄が同じに動く事と、古い行を上の端で読む時に見ている所が跳ばない事を見る。
 //   口は網の手前で差し替える（clone-thread-mock.ts・talk-mock.ts）。場所ごとの細かい働きは k762・k2015・k2031・k2057 が見る。固定の待ちは使わない
 import { expect, test, type Page } from "@playwright/test";
 import { C1, TCONV, composerOf, mockThread, openThread, threadView, type ThreadMock } from "./clone-thread-mock";
@@ -159,4 +160,91 @@ test("K2060-UI-001 始める前：例を押すとその言葉で会話が始ま�
   await button(page, "今週の段取りを一緒に考えて").click();
   await expect.poll(() => m.talk.says.map((s) => s.body)).toEqual([{ text: "今週の段取りを一緒に考えて" }]);
   await expect(composerOf(page)).toHaveValue("書きかけ");
+});
+
+/** 会話の中（返事の下）と、書く欄の上（知らせ）で分けて押す */
+const inRows = (p: Page, name: string) => p.locator(".k-aitalk-rows").getByRole("button", { name, exact: true });
+const inFoot = (p: Page, name: string) => p.locator(".k-aitalk-foot").getByRole("button", { name, exact: true });
+const TWO = () => [
+  msgOf({ who: "me", at: at(0, "10:00"), text: "金額を確かめて" }),
+  msgOf({ who: "ai", at: at(0, "10:01"), text: "確かめました" }),
+];
+
+for (const place of PLACES) {
+  test(`K2060-UI-006 ${place.name}：読み直しが落ちても、会話と書く欄は残る。書く欄の上の［もう一度］で読み直すと知らせが消える`, async ({
+    page,
+  }) => {
+    const m = await mockThread(page);
+    serve(m, place, { messages: TWO() });
+    await openThread(page, place.path);
+    await expect(rows(page)).toHaveCount(2);
+    // 送った後の読み直しを落とす
+    m.talk.on.view = () => err(503, "E-PAGE-003");
+    await composerOf(page).fill("続きをお願い");
+    await composerOf(page).press("Enter");
+    await expect(page.locator(".k-aitalk-foot")).toContainText("読み直せませんでした");
+    await expect(rows(page)).toHaveCount(2);
+    await expect(composerOf(page)).toBeEnabled();
+    await expect(page.locator('.k-aitalk-start-box[role="alert"]')).toHaveCount(0);
+    const again = inFoot(page, "もう一度");
+    await expect(again).toBeVisible();
+    serve(m, place, { messages: [...TWO(), msgOf({ who: "me", at: at(0, "10:02"), text: "続きをお願い" })] });
+    await again.click();
+    await expect(rows(page)).toHaveCount(3);
+    await expect(page.locator(".k-aitalk-foot")).not.toContainText("読み直せませんでした");
+  });
+
+  test(`K2060-UI-006 ${place.name}：見る権限が無い（403）は「この会話は見られません」で、もう一度読むは出ない。もう無い（404）は［新しく話す］で始められる`, async ({
+    page,
+  }) => {
+    const m = await mockThread(page);
+    m.talk.on.view = () => err(403, "FORBIDDEN");
+    await openThread(page, place.path);
+    await expect(page.getByRole("heading", { name: "この会話は見られません", exact: true })).toBeVisible();
+    await expect(button(page, "もう一度読む")).toHaveCount(0);
+    await expect(page.locator(".k-aitalk textarea")).toHaveCount(0);
+    m.talk.on.view = () => err(404, "NOT_FOUND");
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "この会話はありません", exact: true })).toBeVisible();
+    await button(page, "新しく話す").click();
+    await expect(page).toHaveURL(/[?&]new=1/);
+    await expect(composerOf(page)).toBeEnabled();
+  });
+
+  test(`K2060-UI-006 ${place.name}：返事の［もう一度］は、その前の自分の言葉を同じ言葉で 1 回言う。書きかけの字は消えない`, async ({
+    page,
+  }) => {
+    const m = await mockThread(page);
+    serve(m, place, { messages: TWO() });
+    await openThread(page, place.path);
+    await composerOf(page).fill("書きかけ");
+    await inRows(page, "もう一度").click();
+    await expect.poll(() => place.says(m)).toEqual([{ text: "金額を確かめて" }]);
+    await expect(composerOf(page)).toHaveValue("書きかけ");
+  });
+}
+
+test("K2060-UI-006 幅 375・PC がまだで ChatGPT と連携済み：案内の［ChatGPT で話す］を押すと、書く欄が開いて ChatGPT に送れる", async ({
+  page,
+}) => {
+  const m = await mockThread(page, { pc: "none" });
+  await page.route(/\/api\/v1\/me\/ai-links$/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        data: { available: { chatgpt: true }, items: [{ provider: "chatgpt", state: "linked" }] },
+      }),
+    }),
+  );
+  await openThread(page, "/ai/talk?new=1", 375);
+  await expect(composerOf(page)).toBeDisabled();
+  await expect(page.locator(".k-aitalk-foot")).toContainText("ChatGPT に替えると、PC が無くても話せます");
+  await inFoot(page, "ChatGPT で話す").click();
+  await expect(composerOf(page)).toBeEnabled();
+  await expect(inFoot(page, "ChatGPT で話す")).toHaveCount(0);
+  await composerOf(page).fill("PC なしで話す");
+  await button(page, "送る").click();
+  await expect.poll(() => m.talk.says.map((s) => s.body)).toEqual([{ text: "PC なしで話す", provider: "chatgpt" }]);
+  expect(await overflowX(page)).toBeLessThanOrEqual(0);
 });

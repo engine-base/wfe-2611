@@ -11,6 +11,8 @@ export interface Place {
   label: string;
   placeholder: string;
   seeing?: string;
+  /** いつも読む物（外す × を出さない） */
+  seeingFixed?: true;
   start: { title: string; text: string; picks: readonly string[] };
   /** 自分の PC の AI とじかに話す所（資料・許可・モデル・@ の働きと、許可の問いが在る） */
   direct: boolean;
@@ -61,6 +63,7 @@ export const PLACES: readonly Place[] = [
     label: "高本のAI に話す",
     placeholder: "このチケットのことを話す",
     seeing: "EG-128 の本文",
+    seeingFixed: true,
     start: {
       title: "このチケットのことを話せます",
       text: "困っていることや、直したいことを書いてください",

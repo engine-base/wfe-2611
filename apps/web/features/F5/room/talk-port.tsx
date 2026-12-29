@@ -1,7 +1,7 @@
 // 分身の部屋・チケットの右・作る画面の会話（Entry の並びと書く欄の状態）を、AI と会話する 1 つの欄（components/k/talk・K-2052）の受け口に直す。
 //   読む・送る・止める口は今までの画面（room-talk・ticket-talk-panel・作る画面）が持つまま。ここは値の形を替えるだけ
 import { errorText } from "@/components/k";
-import type { TalkChoice, TalkItem, TalkPhase, TalkPort, TalkView } from "@/components/k/talk";
+import type { TalkChoice, TalkItem, TalkNotice, TalkPhase, TalkPort, TalkView } from "@/components/k/talk";
 import { ProposalCard } from "./proposal";
 import type { ComposerMode, Entry, Msg } from "./talk";
 import { AI_CHOICE_LABEL, type AiChoice } from "./use-ai-choice";
@@ -13,7 +13,7 @@ function itemOf(m: Msg): TalkItem {
   const text = list ? `${m.body}\n\n${list}` : m.body;
   return m.who === "me"
     ? { kind: "me", id: m.id, text, time: m.time, above: m.passed }
-    : { kind: "ai", id: m.id, text, time: m.time };
+    : { kind: "ai", id: m.id, text, time: m.time, ...(m.cut ? { cut: m.cut } : {}) };
 }
 
 /** 会話の並び。知らせ・日付には id が無いので、すぐ前の行の id から作る（上に古い行を足しても変わらない） */
@@ -51,7 +51,7 @@ export interface RoomTalkInput {
   text: string;
   onText: (text: string) => void;
   onSend: () => void;
-  /** 話しかける例を押した（その字で言う）。渡さなければ欄に入れる */
+  /** 例か、返事の「もう一度」を押した（欄の字でなく、渡した字で言う）。渡さなければ例は欄に入れ、「もう一度」は出さない */
   onStarter?: ((text: string) => void) | undefined;
   onStop?: (() => void) | undefined;
   stopping?: boolean | undefined;
@@ -60,11 +60,33 @@ export interface RoomTalkInput {
   view?: TalkView | undefined;
   readOnly?: string | undefined;
   older?: TalkPort["older"];
+  /** 書く欄の上の知らせ（読み直せなかった など） */
+  notices?: TalkPort["notices"];
+}
+
+/** その返事の前の、いちばん近い自分の言葉。無ければ null（AI から始まった会話など） */
+export function askedBefore(items: readonly TalkItem[], id: string): string | null {
+  const at = items.findIndex((i) => i.id === id);
+  const mine = items.slice(0, Math.max(at, 0)).findLast((i) => i.kind === "me");
+  return mine?.kind === "me" ? mine.text : null;
+}
+
+/** 返事の「もう一度」：その返事の前の自分の言葉を、同じ言葉で言う。話せない間と、言う言葉が無い時は出さない */
+function againOf(r: RoomTalkInput, items: readonly TalkItem[]): TalkPort["onAgain"] {
+  const say = r.onStarter;
+  const last = items.findLast((i) => i.kind === "ai");
+  if (!say || r.mode === "no-pc" || !last || askedBefore(items, last.id) === null) return undefined;
+  return (id) => {
+    const words = askedBefore(items, id);
+    if (words !== null) say(words);
+  };
 }
 
 export function roomPort(r: RoomTalkInput): TalkPort {
+  const items = roomItems(r.entries);
   return {
-    items: roomItems(r.entries),
+    items,
+    notices: r.notices,
     // 止め終わって作業が無くなったら、すぐ次を送れる形に戻す（呼ぶ側の「止めた」の印は次に送るまで残る）
     phase: r.stopping && r.mode === "working" ? "stopping" : PHASE[r.mode],
     view: r.view,
@@ -77,15 +99,56 @@ export function roomPort(r: RoomTalkInput): TalkPort {
       return (r.onStarter ?? r.onText)(text);
     },
     onStop: r.onStop,
+    onAgain: againOf(r, items),
     older: r.older,
   };
 }
 
-/** 読みの様子 → 会話の場所の形。gone は 404 の時の字（場所ごとに違う） */
-export function roomView(r: { pending: boolean; status: number | null; gone: string; onRetry: () => void }): TalkView {
+export interface RoomRead {
+  pending: boolean;
+  /** 読めなかった時の状態の番号（答えが無いまま失敗した時は 0）。読めていれば null */
+  status: number | null;
+  /** 前に読めた会話が手元に在るか */
+  has?: boolean;
+  /** 404 の時の字（場所ごとに違う） */
+  gone: string;
+  onRetry: () => void;
+  /** 404 の時の「新しく話す」（新しい会話を始められる所だけ） */
+  onNew?: () => void;
+}
+
+/** 見る権限が無い・もう無い。手元に会話が在っても出さない */
+const shut = (status: number | null): boolean => status === 403 || status === 404;
+
+/** 読み直しだけが落ちた（手元の会話は出したまま、書く欄の上で知らせる） */
+export const rereadFailed = (r: Pick<RoomRead, "status" | "has">): boolean =>
+  r.has === true && r.status !== null && !shut(r.status);
+
+export const rereadNotice = (onRetry: () => void): TalkNotice => ({
+  id: "reread",
+  tone: "warn",
+  text: "読み直せませんでした。新しい返事がまだ出ていないかもしれません",
+  act: { label: "もう一度", onClick: onRetry },
+});
+
+/** 読みの様子 → 会話の場所の形 */
+export function roomView(r: RoomRead): TalkView {
   if (r.pending) return { kind: "loading" };
-  if (r.status === null) return { kind: "ready" };
-  if (r.status === 404) return { kind: "stop", title: r.gone };
+  if (r.status === null || rereadFailed(r)) return { kind: "ready" };
+  if (r.status === 403)
+    return {
+      kind: "stop",
+      title: "この会話は見られません",
+      text: "見る権限がありません。要る時は管理者に頼んでください",
+    };
+  if (r.status === 404)
+    return {
+      kind: "stop",
+      title: r.gone,
+      ...(r.onNew
+        ? { text: "消したか、あなたの会話ではありません", act: { label: "新しく話す", onClick: r.onNew } }
+        : {}),
+    };
   const t = errorText("E-PAGE-003");
   return { kind: "stop", title: t.title, text: t.entry.message, act: { label: "もう一度読む", onClick: r.onRetry } };
 }

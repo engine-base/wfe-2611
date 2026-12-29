@@ -40,6 +40,8 @@ export interface Msg {
   took?: string;
   /** 人の言葉の上に小さく出す「題名・本文（直した）を AI に渡しました」（人が欄を直したことを AI に伝えた印） */
   passed?: string;
+  /** 途中で終わった返事の下の 1 行（止めた・切れた） */
+  cut?: string;
 }
 export type Entry =
   | { kind: "day"; label: string }
@@ -66,7 +68,7 @@ export interface RoomComposer {
   offPlaceholder?: string;
   onText?: (text: string) => void;
   onSend?: () => void;
-  /** 話しかける例を押した（その字で言う） */
+  /** 話しかける例か、返事の「もう一度」を押した（その字で言う） */
   onStarter?: (text: string) => void;
   onStop?: () => void;
   /** 止めている間（［止める］は押せない） */
@@ -202,6 +204,7 @@ export function TalkBody({
   mview = "chat",
   view,
   older,
+  notices,
   tools,
   startNoPc,
   onPick,
@@ -225,6 +228,8 @@ export function TalkBody({
   view?: TalkView | undefined;
   /** 古い行（ボタンか、上の端まで送ると読む） */
   older?: TalkPort["older"];
+  /** 書く欄の上の知らせ（読み直せなかった など。帯の部品は notice に渡す） */
+  notices?: TalkPort["notices"];
   /** 書く欄で使える働き（渡さない物は出ない） */
   tools?: TalkTools | undefined;
   onPick?: (id: string) => void;
@@ -267,7 +272,7 @@ export function TalkBody({
       <section className="k-room-chat" aria-label="会話">
         <ChatBar title={title} name={name} {...(onBack ? { onBack } : {})} />
         <AiTalk
-          port={roomPort({ ...composer, entries, text, mode, onText, onSend, view, older })}
+          port={roomPort({ ...composer, entries, text, mode, onText, onSend, view, older, notices })}
           label={label}
           head={<RoomTalkHead title={title} threads={threads} />}
           start={roomStart(name, startNoPc ?? mode === "no-pc")}

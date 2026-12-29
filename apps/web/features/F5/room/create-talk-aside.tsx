@@ -23,6 +23,7 @@ import {
   type ProposalOutcome,
 } from "./proposal-apply";
 import type { Entry } from "./talk";
+import { rereadNotice } from "./talk-port";
 import { PcNone } from "./overview";
 import { pcMissing, useCloneMe } from "./use-clone";
 import { roomName } from "./room-words";
@@ -147,6 +148,8 @@ export function CreateTalkAside({
   const me = useCloneMe();
   const noPc = pcMissing(me.data?.pc);
   const locked = talk.block?.kind === "locked";
+  // この会話ではもう話せない（［新しく話す］を待つ）間は、「もう一度」を出さない
+  const gone = talk.block?.kind === "gone";
   const entries = useProposalCards(talk.entries, draft, onApply);
   return (
     <CreateChat
@@ -165,7 +168,8 @@ export function CreateTalkAside({
       onText={talk.setText}
       onSend={() => void talk.send(talk.text, draft())}
       onStop={() => void talk.stop()}
-      onStarter={(s) => void talk.send(s, draft())}
+      {...(gone ? {} : { onStarter: (words: string) => void talk.send(words, draft(), true) })}
+      notices={talk.stale ? [rereadNotice(talk.reread)] : []}
       onBack={() => setHowAi(false)}
     />
   );

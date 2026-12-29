@@ -4,7 +4,7 @@
 //   差し込み口は K-730 の TalkActSlot・TicketAiTabButtonSlot・TicketAiTabSlot（先のファイル fills/talk.tsx）。「見たもの」の 1 行は出さない（D-153.34）。
 //   固定の待ちは使わない。name は { exact: true }。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 //   K-2060・D-208：会話の並びと書く欄を、どの場所でも同じ 1 つの部品 AiTalk（.k-aitalk）に替えたので、探す所と、返事を書式つきで出す所だけを新しい形に直した。
-//     頭の字は「本文とやり取りの書き込みを読んでいます」（前は別の行だった「見ている：〈チケット〉 本文」をここに合わせた）
+//     頭の字は「やり取りの書き込みも読んでいます」・「見ている：〈チケット〉 の本文」は書く欄の上の × の無い札（通った下見の形）
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { openTicket, bandOf, k62Band } from "../features/F5/approve-complete.harness";
 import { MATCH_WIDTHS, matchMock } from "./stage2-match";
@@ -67,19 +67,23 @@ test("K764-UI-001 入口：右のパネルのタブ「高本のAI」が押せる
   await openAi(page);
   await expect(aiTab(page)).toHaveAttribute("aria-current", "page");
   await expect(aiRegion(page).locator(".k-aitalk-head")).toHaveText(
-    "EG-133 のことを話します ・ 本文とやり取りの書き込みを読んでいます",
+    "EG-133 のことを話します ・ やり取りの書き込みも読んでいます",
   );
+  // 本文はいつも読むので、外す × は無い
+  await expect(aiRegion(page).locator(".k-aitalk-seeing")).toHaveText("見ている：EG-133 の本文");
+  await expect(aiRegion(page).locator(".k-aitalk-seeing button")).toHaveCount(0);
   await expect.poll(() => t.reads).toBe(1);
 });
 
-test("K764-UI-002 まだ話していない：会話が無ければ「まだ話していません。このチケットで困っていることや、直したいことを書いてください」・書く欄は「このチケットのことを話す」", async ({
+test("K764-UI-002 まだ話していない：会話が無ければ「このチケットのことを話せます」と「困っていることや、直したいことを書いてください」と例 2 つ（通った下見の形・K-2060）・書く欄は「このチケットのことを話す」", async ({
   page,
 }) => {
   await mockTicketTalk(page);
   await openTicket(page);
   await openAi(page);
-  await expect(startBox(page).locator("h2")).toHaveText("まだ話していません");
-  await expect(startBox(page).locator("p")).toHaveText("このチケットで困っていることや、直したいことを書いてください");
+  await expect(startBox(page).locator("h2")).toHaveText("このチケットのことを話せます");
+  await expect(startBox(page).locator("p")).toHaveText("困っていることや、直したいことを書いてください");
+  await expect(startBox(page).getByRole("button")).toHaveText(["足りない確認項目は？", "本文を短くして"]);
   await expect(panelBox(page)).toHaveAttribute("placeholder", "このチケットのことを話す");
 });
 

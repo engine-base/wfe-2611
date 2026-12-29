@@ -6,7 +6,7 @@ import { RunSteps } from "@/features/F5/delegate/run-steps";
 import { Bot, ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { Band, BandLine, Button, Callout } from "@/components/k";
-import { AiTalk, type TalkStart, type TalkView } from "@/components/k/talk";
+import { AiTalk, type TalkPort, type TalkStart, type TalkView } from "@/components/k/talk";
 import type { ComposerMode, Entry } from "./talk";
 import { roomPort } from "./talk-port";
 import "./room.css";
@@ -64,15 +64,23 @@ export interface PanelProps {
   /** 動き（K-764）：渡さなければ見た目だけ（下絵） */
   onText?: (text: string) => void;
   onSend?: () => void;
+  /** 話しかける例か、返事の「もう一度」を押した（その字で言う） */
+  onStarter?: (text: string) => void;
   onStop?: () => void;
   stopping?: boolean;
   /** 会話の場所の形（読み込み中・見られない・読めない）。渡さなければ会話を描く */
   view?: TalkView;
+  /** 書く欄の上の知らせ（読み直せなかった など。帯の部品は notice に渡す） */
+  notices?: TalkPort["notices"];
 }
 
-const EMPTY = "まだ話していません";
-const START: TalkStart = { title: EMPTY, text: "このチケットで困っていることや、直したいことを書いてください" };
-const START_NO_PC: TalkStart = { title: EMPTY };
+const START: TalkStart = {
+  title: "このチケットのことを話せます",
+  text: "困っていることや、直したいことを書いてください",
+  picks: ["足りない確認項目は？", "本文を短くして"],
+};
+/** PC がまだの間は話せないので、話せるように見せない */
+const START_NO_PC: TalkStart = { title: "まだ話していません" };
 const nothing = (): void => undefined;
 
 /** 右のパネルの中身。高さは置いた所（.k-detail-panel）が渡し、会話だけが流れて書く欄は下に残る（talk-place.css） */
@@ -84,9 +92,11 @@ export function AiPanel({
   notice,
   onText = nothing,
   onSend = nothing,
+  onStarter,
   onStop,
   stopping = false,
   view,
+  notices,
 }: PanelProps) {
   const mode: ComposerMode = noPc ? "no-pc" : (composer.mode ?? "idle");
   const port = roomPort({
@@ -96,15 +106,20 @@ export function AiPanel({
     text: composer.text ?? "",
     onText,
     onSend,
+    onStarter,
     onStop,
     stopping,
+    notices,
   });
   return (
     <AiTalk
       port={port}
       label={composer.label ?? "高本のAI に話す"}
       placeholder="このチケットのことを話す"
-      head={`${ticket} のことを話します ・ 本文とやり取りの書き込みを読んでいます`}
+      head={`${ticket} のことを話します ・ やり取りの書き込みも読んでいます`}
+      // 本文はいつも読むので、外す × は出さない
+      seeing={`${ticket} の本文`}
+      seeingFixed
       start={noPc ? START_NO_PC : START}
       notice={
         <>

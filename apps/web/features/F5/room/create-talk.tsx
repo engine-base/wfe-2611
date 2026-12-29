@@ -8,7 +8,7 @@ import { ph } from "./phrase";
 import { ChevronLeft, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Button, Select, TextArea, TextField } from "@/components/k";
-import { AiTalk, type TalkStart } from "@/components/k/talk";
+import { AiTalk, type TalkPort, type TalkStart } from "@/components/k/talk";
 import { SpecActButtons } from "@/features/F4/doc/spec-act-buttons";
 import { ChoiceRow } from "./proposal";
 import type { ComposerMode, Entry } from "./talk";
@@ -252,8 +252,10 @@ export interface ChatActs {
   onText?: (text: string) => void;
   onSend?: () => void;
   onStop?: () => void;
-  /** 話しかける例を押した（その字で言う） */
+  /** 話しかける例か、返事の「もう一度」を押した（その字で言う） */
   onStarter?: (text: string) => void;
+  /** 書く欄の上の知らせ（読み直せなかった など。帯の部品は notice に渡す） */
+  notices?: TalkPort["notices"];
   /** 「‹」（欄へ戻る・スマホ） */
   onBack?: () => void;
   /** 作る権限が無い（D-153.35）：書く欄は書けない・例は出さない */
@@ -288,6 +290,7 @@ export function CreateChat({
   onSend = nothing,
   onStop,
   onStarter,
+  notices,
   onBack,
   locked = false,
 }: ChatSideProps & ChatActs & { name: string }) {
@@ -299,6 +302,7 @@ export function CreateChat({
     onText,
     onSend,
     onStarter,
+    notices,
     onStop,
     stopping: composer.stopping,
     offPlaceholder: locked ? "" : "PC をつなぐと話せます",

@@ -21,7 +21,7 @@ import { pageHidden } from "./page-visible";
 import { keepWords, quotaHref, takeWords } from "./quota-stop";
 import { openTalkStream } from "./talk-stream";
 import { POLL_MS } from "./use-talk";
-import { jstDay, toEntries, type MessageView as TalkMessage, type WorkView } from "./talk-words";
+import { jstDay, leftAfter, toEntries, type MessageView as TalkMessage, type WorkView } from "./talk-words";
 
 const SCREEN = "tickets";
 
@@ -43,8 +43,11 @@ export interface DraftTalk {
   mode: ComposerMode;
   stopping: boolean;
   block: TalkBlock | null;
-  /** 言葉を言う（空・空白だけは言わない） */
-  send: (words: string, now: DraftNow) => Promise<void>;
+  /** 言葉を言う（空・空白だけは言わない）。picked＝欄の字でなく、例か「もう一度」の言葉（書きかけの字には触らない） */
+  send: (words: string, now: DraftNow, picked?: boolean) => Promise<void>;
+  /** 会話を読み直せなかった（前に読めた会話は出したまま） */
+  stale: boolean;
+  reread: () => void;
   stop: () => Promise<void>;
   /** E-TALK-061 の後：次の一言で新しく始める */
   restart: () => void;
@@ -141,6 +144,7 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
   const [stopAsked, setStopAsked] = useState(false);
   const [block, setBlock] = useState<TalkBlock | null>(null);
   const [started, setStarted] = useState(false);
+  const [stale, setStale] = useState(false);
   const idRef = useRef<string | null>(null);
   const busy = useRef(false);
   /** 最後に読んだ会話（流れが「答えを受けている最中か」を今の値で見る・K-1671） */
@@ -155,7 +159,9 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
 
   const read = useCallback(async (id: string) => {
     const r = await call("getConversation", { params: { id }, screenId: SCREEN }).catch(() => null);
-    if (!r?.ok || idRef.current !== id) return;
+    if (idRef.current !== id) return;
+    setStale(!r?.ok);
+    if (!r?.ok) return;
     viewRef.current = r.data;
     setView(r.data);
   }, []);
@@ -187,18 +193,27 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
     return () => window.clearInterval(t);
   }, [convId, poll, working, read]);
 
+  const reread = useCallback(() => {
+    if (idRef.current) void read(idRef.current);
+  }, [read]);
+
   const send = useCallback(
-    async (words: string, now: DraftNow) => {
+    async (words: string, now: DraftNow, picked = false) => {
       if (busy.current || words.trim() === "") return;
       if (noPc || block?.kind === "no-pc" || block?.kind === "locked") return;
       busy.current = true;
       setSending(true);
       setBlock(null);
+      // 断られた言葉は欄に残す（例・もう一度を押した時は、欄が空ならその字を入れる）
+      const refuse = (b: TalkBlock) => {
+        setText((cur) => cur || words);
+        setBlock(b);
+      };
       try {
         let id = idRef.current;
         if (!id) {
           const s = await call("startDraftConversation", { body: {}, screenId: SCREEN });
-          if (!s.ok) return setBlock(blockOf(s));
+          if (!s.ok) return refuse(blockOf(s));
           id = String(s.data.id ?? "");
           idRef.current = id;
           setConvId(id);
@@ -210,14 +225,14 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
         });
         if (!r.ok) {
           const moveTo = quota.current ? quotaHref(r) : null;
-          if (!moveTo) return setBlock(blockOf(r));
+          if (!moveTo) return refuse(blockOf(r));
           keepWords(KEPT_AT, words);
-          setText(words); // 話しかける例を押した時も、書いた字として欄に残す
+          setText((cur) => cur || words);
           return quota.current?.(moveTo);
         }
         prev.current = now;
         setStarted(true);
-        setText("");
+        if (!picked) setText((cur) => leftAfter(cur, words));
         setStopAsked(false);
         await read(id);
       } finally {
@@ -243,6 +258,7 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
     setConvId(null);
     setView(null);
     setBlock(null);
+    setStale(false);
   }, []);
 
   const reset = useCallback(() => {
@@ -253,6 +269,7 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
     setView(null);
     setBlock(null);
     setText("");
+    setStale(false);
     setStopAsked(false);
     setStarted(false);
   }, []);
@@ -284,6 +301,8 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
     stopping: stopAsked || isStopping(view),
     block,
     send,
+    stale,
+    reread,
     stop,
     restart,
     adopt,

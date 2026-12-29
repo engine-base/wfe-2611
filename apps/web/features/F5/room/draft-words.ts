@@ -12,12 +12,8 @@ export interface DraftNow {
 }
 export const EMPTY_DRAFT: DraftNow = { title: "", body: "", checks: [] };
 
-/** 話しかける例（下絵 create-talk-empty の字・押すとその字で言う） */
-export const STARTERS = [
-  "セイコー様に 12 月分の作業報告書を送るチケットを作りたい",
-  "来週の定例の議事録をまとめるチケットを作りたい",
-  "経費の申請を出し直すチケットを作りたい",
-] as const;
+/** 話しかける例（通った下見 v107-gray の talk-cases.ts の字・押すとその字で言う） */
+export const STARTERS = ["請求書を送る仕事を作りたい", "来週の打合せの準備"] as const;
 
 const KEY_LABEL: Record<DraftKey, string> = { title: "題名", body: "本文", checks: "確認項目" };
 const KEYS: readonly DraftKey[] = ["title", "body", "checks"];

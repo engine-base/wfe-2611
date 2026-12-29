@@ -68,6 +68,7 @@ export interface ConversationRow {
 const JST_MS = 9 * 3600_000;
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"] as const;
 const WORKING = "考えています…";
+const CUT = "ここまでの返事です";
 const NEW_TITLE = "新しい会話";
 
 const jst = (at: string): Date => new Date(new Date(at).getTime() + JST_MS);
@@ -123,9 +124,24 @@ export function toConvItems(rows: readonly ConversationRow[], today: string, nam
   });
 }
 
+/** 止まった・やめた仕事の、届いていた最後の返事の id（「止まった」の行と同じ仕事の、その前の返事） */
+function cutReplies(messages: readonly MessageView[]): ReadonlySet<string> {
+  const cut = messages.flatMap((m, i) => {
+    if (m.who !== "stopped" || !m.job_id) return [];
+    const reply = messages.slice(0, i).findLast((x) => x.who === "ai" && x.job_id === m.job_id && x.proposal === null);
+    return reply ? [reply.id] : [];
+  });
+  return new Set(cut);
+}
+
+/** 送れた後の書く欄の字：送った字の分だけ取り、送っている間に書き足した字は残す */
+export const leftAfter = (cur: string, sent: string): string =>
+  cur.startsWith(sent) ? cur.slice(sent.length).trimStart() : cur;
+
 /** 会話の行（古い順）と作業中の様子 → 部品の並び。日本時間の日付が変わるところに日の見出し */
 export function toEntries(messages: readonly MessageView[], work: WorkView | null, today: string): Entry[] {
   const out: Entry[] = [];
+  const cut = cutReplies(messages);
   let day = "";
   for (const m of messages) {
     if (m.proposal !== null) continue; // 作る画面の会話だけの行（この画面には来ない）
@@ -135,7 +151,10 @@ export function toEntries(messages: readonly MessageView[], work: WorkView | nul
       day = d;
     }
     if (m.who === "note" || m.who === "stopped") out.push({ kind: "sys", text: m.text });
-    else out.push({ kind: "msg", msg: { id: m.id, who: m.who, time: timeOf(m.at), body: m.text } });
+    else {
+      const msg = { id: m.id, who: m.who, time: timeOf(m.at), body: m.text };
+      out.push({ kind: "msg", msg: cut.has(m.id) ? { ...msg, cut: CUT } : msg });
+    }
   }
   if (work) {
     if (work.partial) out.push({ kind: "stream", text: work.partial });

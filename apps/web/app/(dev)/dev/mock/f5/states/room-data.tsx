@@ -205,11 +205,7 @@ export const PANEL_WORKING: readonly Entry[] = [
 ];
 
 // ---- 作る画面の右の会話（create-talk-）
-export const STARTERS = [
-  "セイコー様に 12 月分の作業報告書を送るチケットを作りたい",
-  "来週の定例の議事録をまとめるチケットを作りたい",
-  "経費の申請を出し直すチケットを作りたい",
-] as const;
+export const STARTERS = ["請求書を送る仕事を作りたい", "来週の打合せの準備"] as const;
 
 export const FILLED: CreateValues = {
   title: "セイコー様へ 12 月分の作業報告書を送る",

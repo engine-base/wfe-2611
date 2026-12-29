@@ -14,9 +14,9 @@ import type { CallErr } from "@/lib/api/call";
 import { OPEN_AI_TAB_EVENT, addAsk, takeAsk, takeComposerFocus } from "@/features/F5/more/fills/talk";
 import { AiPanel } from "./ticket-talk";
 import type { ComposerMode } from "./talk";
-import { roomView } from "./talk-port";
+import { rereadFailed, rereadNotice, roomView, type RoomRead } from "./talk-port";
 import { openTalkStream } from "./talk-stream";
-import { jstDay, stopNotice, toEntries } from "./talk-words";
+import { jstDay, leftAfter, stopNotice, toEntries } from "./talk-words";
 import { keepWords, quotaHref, takeWords } from "./quota-stop";
 import { pcMissing, useCloneMe } from "./use-clone";
 import { TalkError, useStop } from "./use-talk";
@@ -176,10 +176,12 @@ export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps):
   const stopped = view ? stopNotice(view.stopped, pc) : null;
   const work = view?.work ?? null;
 
-  const onSend = async () => {
-    if (!text.trim()) return;
+  // pick：始める前の例か、返事の「もう一度」の言葉。欄の字ではなくその言葉を言い、書きかけの字には触らない
+  const onSend = async (pick?: string) => {
+    const words = pick ?? text;
+    if (!words.trim()) return;
     asked.current = true;
-    const r = await say.say(text).catch((e: unknown) => {
+    const r = await say.say(words).catch((e: unknown) => {
       asked.current = false;
       throw e;
     });
@@ -188,15 +190,17 @@ export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps):
       asked.current = false;
       const moveTo = quotaHref(r.err);
       if (moveTo) {
-        keepWords(keptAt, text);
+        keepWords(keptAt, words);
         router.push(moveTo as Route);
         return;
       }
+      // 例・もう一度を押して断られた時は、欄が空ならその字を入れて送り直せるようにする
+      setText((cur) => cur || words);
       setNotice(sayNoticeOf(r.err));
       return;
     }
     setNotice(null);
-    setText("");
+    if (pick === undefined) setText((cur) => leftAfter(cur, words));
     void qc.refetchQueries({ queryKey: ticketSessionKey(ticketId), exact: true }).finally(() => {
       asked.current = false;
     });
@@ -209,6 +213,13 @@ export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps):
   };
 
   const mode: ComposerMode = stopped?.off ? "no-pc" : say.pending ? "sending" : work ? "working" : "idle";
+  const read: RoomRead = {
+    pending: s.isPending,
+    status: statusOf(s.error),
+    has: view !== null,
+    gone: NOT_FOUND,
+    onRetry: () => void s.refetch(),
+  };
   return (
     <AiPanel
       ticket={number}
@@ -228,14 +239,11 @@ export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps):
       }
       onText={setText}
       onSend={() => void onSend()}
+      onStarter={(words) => void onSend(words)}
       onStop={() => void onStop()}
       stopping={stop.isPending || work?.stopping === true}
-      view={roomView({
-        pending: s.isPending,
-        status: statusOf(s.error),
-        gone: NOT_FOUND,
-        onRetry: () => void s.refetch(),
-      })}
+      view={roomView(read)}
+      notices={rereadFailed(read) ? [rereadNotice(read.onRetry)] : []}
     />
   );
 }

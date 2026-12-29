@@ -76,7 +76,8 @@ test("K767-UI-001 入口：作り方の「AI と話して作る」が押せる�
   await expect
     .poll(async () => (await startTitle(page).textContent())?.replace(/⁠/g, ""))
     .toBe("何を作りたいか、話しかけてください");
-  await expect(picks(page).getByRole("button")).toHaveCount(3);
+  // 例は、通った下見 v107-gray の作る画面と同じ 2 つ（K-2060）
+  await expect(picks(page).getByRole("button")).toHaveText(["請求書を送る仕事を作りたい", "来週の打合せの準備"]);
   await expectArrived(page, /[?&]how=ai/);
   expect(t.starts).toBe(0);
 });
@@ -102,7 +103,7 @@ test("K767-UI-003 例を押す：話しかける例のボタンを押すと、�
   await openTalk(page);
   await picks(page).getByRole("button").first().click();
   await expect.poll(() => t.says.length).toBe(1);
-  await expect.poll(() => String(t.says[0]?.body["text"])).toContain("チケットを作りたい");
+  await expect.poll(() => t.says[0]?.body["text"]).toBe("請求書を送る仕事を作りたい");
 });
 
 test("K767-UI-004 欄の今の中身を渡す：人が題名を書いてから言うと draft.title にその字・前に AI に渡した後で直した欄は edited に入り、人の言葉の上に「題名（直した）を AI に渡しました」の印", async ({

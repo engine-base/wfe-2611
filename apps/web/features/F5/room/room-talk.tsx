@@ -12,15 +12,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
 import { Callout, errorText } from "@/components/k";
+import type { TalkNotice as TalkNoticeRow } from "@/components/k/talk";
 import type { CallErr } from "@/lib/api/call";
 import { PcNone } from "./overview";
 import { useMobileChat } from "./room-pages";
 import { roomName } from "./room-words";
 import { TalkBody, TalkNotice, type ComposerMode, type ConvItem, type Entry } from "./talk";
-import { aiTool, roomView } from "./talk-port";
+import { aiTool, rereadFailed, rereadNotice, roomView, type RoomRead } from "./talk-port";
 import { openTalkStream } from "./talk-stream";
 import {
   jstDay,
+  leftAfter,
   stopNotice,
   toConvItems,
   toEntries,
@@ -92,6 +94,13 @@ function CatalogNotice({ code, title }: { code: string; title?: string }) {
     </TalkNotice>
   );
 }
+
+const swapNotice = (onPick: () => void): TalkNoticeRow => ({
+  id: "swap",
+  tone: "info",
+  text: "ChatGPT に替えると、PC が無くても話せます",
+  act: { label: "ChatGPT で話す", onClick: onPick },
+});
 
 export function RoomTalkPage(port: TalkPort = {}) {
   const sp = useSearchParams();
@@ -232,8 +241,9 @@ function RoomTalk({
   const sayPending = say.isPending || Boolean(shape.say?.pending);
 
   // 二度押しの守り：isPending は次の描き直しまで偽のままなので、同じ瞬間の 2 回目は印（ref）で止める（K762-UI-008）
-  //   words：始める前の案内の例を押した時は、欄の字ではなくその例を言う
-  const send = async (words = text) => {
+  //   pick：始める前の例か、返事の「もう一度」の言葉。欄の字ではなくその言葉を言い、書きかけの字には触らない
+  const send = async (pick?: string) => {
+    const words = pick ?? text;
     if (sending.current || sayPending || words.trim() === "") return;
     sending.current = true;
     const run = shape.say
@@ -252,15 +262,14 @@ function RoomTalk({
         keepWords(keptAt, words);
         return router.push(moveTo as Route);
       }
-      // 例を押して断られた時は、欄が空ならその字を入れて送り直せるようにする
+      // 例・もう一度を押して断られた時は、欄が空ならその字を入れて送り直せるようにする
       setText((cur) => cur || words);
       const refused = shape.sayText?.(r.err) ?? null;
       return setSayNote(refused !== null ? { kind: "text", text: refused } : sayNoticeOf(r.err));
     }
     asked.current = true;
     setSayNote(null);
-    // 送っている間に書き足した字と、例を押した時の書きかけは残す
-    setText((cur) => (cur.startsWith(words) ? cur.slice(words.length).trimStart() : cur));
+    if (pick === undefined) setText((cur) => leftAfter(cur, words));
     // 一覧は kinds つきの鍵も同じ頭なので、頭で当てて読み直す
     void qc.invalidateQueries({ queryKey: CONVS_KEY });
     if (r.created) router.replace(go(`?c=${r.id}`), { scroll: false });
@@ -314,12 +323,15 @@ function RoomTalk({
     );
 
   const err = conv.error instanceof TalkError ? conv.error : null;
-  const place = roomView({
+  const startNew = () => router.push(go("?new=1"), { scroll: false });
+  const read: RoomRead = {
     pending: openId !== null && conv.isPending,
     status: openId !== null && conv.isError ? (err?.status ?? 0) : null,
+    has: view !== undefined,
     gone: "この会話はありません",
     onRetry: () => void conv.refetch(),
-  });
+    onNew: startNew,
+  };
 
   const ids = new Set(view?.messages.map((m) => m.id));
   const messages: MessageView[] = [...older.rows.filter((m) => !ids.has(m.id)), ...(view?.messages ?? [])];
@@ -328,6 +340,12 @@ function RoomTalk({
       ? { more: true, busy: older.busy, failed: older.failed, onLoad: () => void older.load(messages[0]) }
       : undefined;
   const aiPick = shape.say ? undefined : aiTool(ai);
+  // PC が使えなくても ChatGPT なら話せる。狭い幅では AI の選びが「＋」の中に入るので、ここにも道を出す
+  const canSwap = aiPick !== undefined && !viaServer && (pcOff || sayNote?.kind === "pc");
+  const portNotices = [
+    ...(canSwap ? [swapNotice(() => ai.pick("chatgpt"))] : []),
+    ...(rereadFailed(read) ? [rereadNotice(read.onRetry)] : []),
+  ];
 
   return (
     <TalkBody
@@ -338,13 +356,14 @@ function RoomTalk({
       entries={view ? (shape.entries?.(toEntries(messages, work, today)) ?? toEntries(messages, work, today)) : []}
       mview={mview}
       threads={port.kinds !== undefined}
-      view={place}
+      view={roomView(read)}
       older={olderPort}
+      notices={portNotices}
       {...(aiPick ? { tools: { model: aiPick } } : {})}
       {...(notices.length ? { notice: <>{notices}</> } : {})}
       {...(shapeOff !== null ? { startNoPc: false } : {})}
       onPick={(id) => router.push(go(`?c=${id}`), { scroll: false })}
-      onNew={() => router.push(go("?new=1"), { scroll: false })}
+      onNew={startNew}
       onBack={() => router.push(go(""), { scroll: false })}
       composer={{
         text,
