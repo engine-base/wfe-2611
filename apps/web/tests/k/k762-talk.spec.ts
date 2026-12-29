@@ -2,6 +2,8 @@
 //   正のモック：/dev/mock/f5 の talk-convs・talk-chat-mobile・talk-new・talk-sending・talk-working・talk-writing・talk-stopped・talk-stopped-pc・
 //   talk-permission・talk-pc-none（代表 OK：2026-11-23）。口は網の手前で差し替える（talk-mock.ts の mockTalk・頭は room-mock.ts）。
 //   答えの形は 11_tickets/K-757.md（会話）・K-758.md（言う・止める）・K-759.md（流れ）。「見たもの」の 1 行は出さない（D-153.34）。
+//   K-2060・D-208：会話の並びと書く欄を、どの場所でも同じ 1 つの部品 AiTalk（.k-aitalk）に替えたので、探す所を新しい形に直した。
+//     替えた決め：Enter で送る・Shift＋Enter で改行（009）／AI の返事は書式つき（002）／使えない「添付」「許可」は並べない（019）／始める前の案内の字（006）
 //   固定の待ちは使わない（時間は page.clock で進める）。name は { exact: true }。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,9 +32,11 @@ import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
 
 const chat = (p: Page) => p.getByRole("region", { name: "会話", exact: true }).or(p.locator("section.k-room-chat"));
-const send = (p: Page) => p.locator(".k-room-composer").getByRole("button", { name: "送る", exact: true });
-const stop = (p: Page) => p.locator(".k-room-composer").getByRole("button", { name: "止める", exact: true });
-const bubbles = (p: Page) => thread(p).locator(".k-room-msg");
+const send = (p: Page) => p.locator(".k-aitalk-box").getByRole("button", { name: "送る", exact: true });
+const stop = (p: Page) => p.locator(".k-aitalk-box").getByRole("button", { name: "止める", exact: true });
+const said = '.k-aitalk-rows > li:is([data-kind="me"], [data-kind="ai"])';
+const bubbles = (p: Page) => p.locator(said);
+const flow = (p: Page) => p.getByRole("group", { name: "会話の流れ", exact: true });
 
 test("K762-UI-001 入口：/ai/talk を開くとタブ「話す」が今の印・左に会話の一覧（新しい順・今日／それ以前の見出し）・いちばん新しい会話が開き、道に ?c=<id> が付く", async ({
   page,
@@ -50,7 +54,7 @@ test("K762-UI-001 入口：/ai/talk を開くとタブ「話す」が今の印�
   await expect.poll(() => t.reads).toEqual([C1]);
 });
 
-test("K762-UI-002 会話：人の言葉は右・AI の返事は左の吹き出しに時刻（HH:mm）と日の見出し・「見たもの」の 1 行は出さない（D-153.34）・字は書かれたとおり（HTML にしない）", async ({
+test("K762-UI-002 会話：人の言葉は右・AI の返事は左の吹き出しに時刻（HH:mm）と日の見出し・「見たもの」の 1 行は出さない（D-153.34）・自分の言葉は書かれたとおり・AI の返事は書式つき（危ない HTML は通さない）", async ({
   page,
 }) => {
   const t = await mockTalk(page);
@@ -58,19 +62,40 @@ test("K762-UI-002 会話：人の言葉は右・AI の返事は左の吹き出�
     status: 200,
     body: {
       data: view({
-        messages: [...LIST_MSGS(), msgOf({ who: "ai", at: at(0, "09:42"), text: "<b>太字</b>にしない", took: null })],
+        messages: [
+          ...LIST_MSGS(),
+          msgOf({ who: "me", at: at(0, "09:42"), text: "<b>太字</b>にしない" }),
+          msgOf({
+            who: "ai",
+            at: at(0, "09:43"),
+            text: "**先に**出します<script>window.__bad = 1</script><img src=x onerror='window.__bad = 1'>",
+            took: "EG-124 の見積",
+          }),
+        ],
       }),
     },
   });
   await openRoom(page, "/ai/talk");
-  await expect(bubbles(page)).toHaveCount(3);
-  await expect(bubbles(page).nth(0)).toHaveAttribute("data-who", "me");
-  await expect(bubbles(page).nth(1)).toHaveAttribute("data-who", "ai");
-  await expect(bubbles(page).nth(0).locator(".k-room-msg-time")).toHaveText("09:40");
-  await expect(thread(page).locator(".k-room-day-sep")).toHaveCount(1);
-  await expect(thread(page).locator(".k-room-took")).toHaveCount(0);
-  await expect(bubbles(page).nth(2).locator(".k-room-bubble")).toHaveText("<b>太字</b>にしない");
+  await expect(bubbles(page)).toHaveCount(4);
+  await expect(bubbles(page).nth(0)).toHaveAttribute("data-kind", "me");
+  await expect(bubbles(page).nth(1)).toHaveAttribute("data-kind", "ai");
+  const right = async (n: number, sel: string) => {
+    const row = (await bubbles(page).nth(n).boundingBox())!;
+    const box = (await bubbles(page).nth(n).locator(sel).boundingBox())!;
+    return { left: box.x - row.x, right: row.x + row.width - box.x - box.width };
+  };
+  expect((await right(0, ".k-aitalk-bubble")).right, "自分の言葉は右の端").toBeLessThanOrEqual(1);
+  expect((await right(1, ".k-aitalk-reply")).left, "返事は左の端").toBeLessThanOrEqual(1);
+  await expect(bubbles(page).nth(0).locator(".k-aitalk-acts time")).toHaveText("09:40");
+  await expect(thread(page).locator(".k-aitalk-day")).toHaveCount(1);
+  await expect(thread(page)).not.toContainText("EG-124 の見積");
+  await expect(bubbles(page).nth(2).locator(".k-aitalk-bubble")).toHaveText("<b>太字</b>にしない");
   await expect(bubbles(page).nth(2).locator("b")).toHaveCount(0);
+  const reply = bubbles(page).nth(3).locator(".k-aitalk-reply");
+  await expect(reply.locator("strong")).toHaveText("先に");
+  await expect(reply).not.toContainText("**");
+  await expect(reply.locator("script, [onerror]")).toHaveCount(0);
+  expect(await page.evaluate(() => "__bad" in window), "返事の中の仕掛けは動かない").toBe(false);
 });
 
 test("K762-UI-003 知らせの行（who note）と止まった印（who stopped）は 1 行の知らせとして真ん中に出る", async ({
@@ -93,7 +118,7 @@ test("K762-UI-003 知らせの行（who note）と止まった印（who stopped�
     },
   });
   await openRoom(page, "/ai/talk");
-  await expect(thread(page).locator(".k-room-sys")).toHaveText([
+  await expect(thread(page).locator(".k-aitalk-note")).toHaveText([
     "高本のAI が許可を求めましたが、自動で断りました（許可に答える画面はまだ使えません）",
   ]);
 });
@@ -130,6 +155,7 @@ test("K762-UI-005 古い行：開いた時は一番下（新しい行）へ送�
   await openRoom(page, "/ai/talk");
   await expect(bubbles(page)).toHaveCount(2);
   expect(t.olders.length, "開いただけでは読まない").toBe(0);
+  await flow(page).hover();
   await page.mouse.wheel(0, -5000);
   await expect.poll(() => t.olders.length).toBe(1);
   const first = msgs[0] as { at: string; id: string };
@@ -138,15 +164,15 @@ test("K762-UI-005 古い行：開いた時は一番下（新しい行）へ送�
   await expect(bubbles(page).nth(0)).toContainText("昨日の話の続き");
 });
 
-test("K762-UI-006 新しく話す：［＋ 新しく話す］で何も話していない会話（「高本のAI に、何でも話せます」）になり、一覧の上に「新しい会話」・道は ?new=1（?c は消える）。口はまだ呼ばない", async ({
+test("K762-UI-006 新しく話す：［＋ 新しく話す］で何も話していない会話（「何から始めますか」）になり、一覧の上に「新しい会話」・道は ?new=1（?c は消える）。口はまだ呼ばない", async ({
   page,
 }) => {
   const t = await mockTalk(page);
   await openRoom(page, "/ai/talk");
   await convList(page).getByRole("button", { name: "＋ 新しく話す", exact: true }).click();
   await expect
-    .poll(async () => (await chat(page).locator(".k-room-empty h2").textContent())?.replace(/⁠/g, ""))
-    .toBe("高本のAI に、何でも話せます");
+    .poll(async () => (await chat(page).locator(".k-aitalk-start-box h2").textContent())?.replace(/⁠/g, ""))
+    .toBe("何から始めますか");
   await expect(convList(page).locator('.k-room-conv[aria-current="true"] b')).toHaveText("新しい会話");
   await expect(page).not.toHaveURL(/[?&]c=/);
   await expectArrived(page, /[?&]new=1/);
@@ -185,7 +211,7 @@ test("K762-UI-008 送る（今の会話）：会話を作らず今の会話に�
   expect(t.says[0]!.id).toBe(C1);
 });
 
-test("K762-UI-009 書く欄：空・空白だけなら［送る］は押せない。Enter は改行・⌘／Ctrl＋Enter で送る。送った字は前後の空白を落とさず書いたとおり", async ({
+test("K762-UI-009 書く欄：空・空白だけなら［送る］は押せない。Enter で送り、Shift＋Enter は改行。送った字は前後の空白を落とさず書いたとおり", async ({
   page,
 }) => {
   const t = await mockTalk(page);
@@ -193,12 +219,19 @@ test("K762-UI-009 書く欄：空・空白だけなら［送る］は押せな�
   await composer(page).fill("  \n ");
   await expectDisabled(send(page));
   await composer(page).fill("1 行目");
-  await composer(page).press("Enter");
-  await composer(page).pressSequentially("2 行目");
+  await composer(page).press("Shift+Enter");
+  await composer(page).pressSequentially("2 行目 ");
   expect(t.says.length).toBe(0);
-  await composer(page).press("ControlOrMeta+Enter");
+  await composer(page).press("Enter");
   await expect.poll(() => t.says.length).toBe(1);
-  expect(t.says[0]!.body).toEqual({ text: "1 行目\n2 行目" });
+  expect(t.says[0]!.body).toEqual({ text: "1 行目\n2 行目 " });
+  // 前からの送り方（⌘／Ctrl＋Enter）でも送れる
+  await expect(composer(page)).toHaveValue("");
+  await expect(send(page)).not.toHaveAttribute("aria-busy", "true");
+  await composer(page).fill("続き");
+  await composer(page).press("ControlOrMeta+Enter");
+  await expect.poll(() => t.says.length).toBe(2);
+  expect(t.says[1]!.body).toEqual({ text: "続き" });
 });
 
 test("K762-UI-010 作業中：work が running なら作業中の 1 行（status の字）が出て、書く欄の［送る］の代わりに［止める］。押すと止める口 1 回・読み直して止まりを見る", async ({
@@ -226,7 +259,9 @@ test("K762-UI-010 作業中：work が running なら作業中の 1 行（status
     },
   });
   await openRoom(page, "/ai/talk");
-  await expect(thread(page).locator(".k-room-work")).toHaveText("考えています…（EG-124 の見積を確かめています）");
+  await expect(thread(page).locator(".k-aitalk-work-text")).toHaveText(
+    "考えています…（EG-124 の見積を確かめています）",
+  );
   await expect(send(page)).toHaveCount(0);
   t.on.stop = () => {
     stopped = true;
@@ -251,7 +286,7 @@ test("K762-UI-011 止めている間：work.stopping が真なら［止める］
   expect(t.stops.length).toBe(0);
 });
 
-test("K762-UI-012 書きながら：work.partial が在れば、書いている途中の返事（末尾の印）と「書いています…」が出る", async ({
+test("K762-UI-012 書きながら：work.partial が在れば、書いている途中の返事だけが出て、読み上げの様子は「返事を書いています」", async ({
   page,
 }) => {
   const t = await mockTalk(page);
@@ -261,10 +296,10 @@ test("K762-UI-012 書きながら：work.partial が在れば、書いている�
     body: { data: view({ messages: [...LIST_MSGS(), ME_Q2()], running_job_id: JOB, work: working({ partial }) }) },
   });
   await openRoom(page, "/ai/talk");
-  const s = thread(page).locator(".k-room-caret");
+  const s = thread(page).locator(".k-aitalk-reply[data-live]");
   await expect(s).toHaveCount(1);
-  await expect(thread(page).locator('[aria-live="polite"]')).toHaveText(partial);
-  await expect(thread(page).getByText("書いています…", { exact: true })).toBeVisible();
+  await expect(s).toHaveText(`${partial}…`);
+  await expect(chat(page).getByRole("status").getByText("返事を書いています", { exact: true })).toHaveCount(1);
 });
 
 test("K762-UI-013 流れ：会話を開くと流れを 1 本つなぐ。開いた直後の最初の ready では読み直さず、change で読み直す（同じ瞬間の change は 1 回の読み直しにまとまる）", async ({
@@ -337,7 +372,7 @@ test("K762-UI-016 PC がまだ（pc none）：PC をつなぐ案内（［PC を�
   await expectDisabled(composer(page));
   await expect(composer(page)).toHaveAttribute("placeholder", "PC をつなぐと話せます");
   await expect
-    .poll(async () => (await chat(page).locator(".k-room-empty h2").textContent())?.replace(/⁠/g, ""))
+    .poll(async () => (await chat(page).locator(".k-aitalk-start-box h2").textContent())?.replace(/⁠/g, ""))
     .toBe("PC をつなぐと、高本のAIと話せます");
 });
 
@@ -364,7 +399,7 @@ test("K762-UI-017 言う口の断り：409 E-TALK-012 は書く欄の注・E-TAL
   }
 });
 
-test("K762-UI-018 会話が読めない：getConversation が 404（消した・古い ?c）なら「この会話はありません」と一覧は残り、新しく話せる。503 は読めない箱と［もう一度］", async ({
+test("K762-UI-018 会話が読めない：getConversation が 404（消した・古い ?c）なら「この会話はありません」と一覧は残り、新しく話せる。503 は読めない箱と［もう一度読む］", async ({
   page,
 }) => {
   const t = await mockTalk(page);
@@ -374,14 +409,14 @@ test("K762-UI-018 会話が読めない：getConversation が 404（消した・
   await expect(chat(page)).toContainText("この会話はありません");
   await expect(convList(page).locator(".k-room-conv")).toHaveCount(3);
   // 流れの ready（つなぎ直しの ready も）でも読み直す（K-762）。押す前に 200 へ替えると、その読み直しが先に通って
-  //   読めない箱と［もう一度］が消え、押せなくなる。押すまでは 503 のまま返し、押す直前に 200 へ替える
+  //   読めない箱と［もう一度読む］が消え、押せなくなる。押すまでは 503 のまま返し、押す直前に 200 へ替える
   let pressed = false;
   t.on.view = (id) => (pressed ? { status: 200, body: { data: view({}, { id }) } } : err(503, "E-PAGE-003"));
   const streams0 = t.streams.length;
   await page.reload();
-  await expect(chat(page).locator(".k-state")).toBeVisible();
+  await expect(chat(page).locator('.k-aitalk-start-box[role="alert"]')).toBeVisible();
   await expect.poll(() => t.streams.length).toBeGreaterThan(streams0);
-  const again = chat(page).getByRole("button", { name: "もう一度", exact: true });
+  const again = chat(page).getByRole("button", { name: "もう一度読む", exact: true });
   await expect(again).toBeVisible();
   const reads0 = t.reads.length;
   pressed = true;
@@ -390,16 +425,15 @@ test("K762-UI-018 会話が読めない：getConversation が 404（消した・
   await expect(bubbles(page)).toHaveCount(2);
 });
 
-test("K762-UI-019 押せない形のまま：［＋ 添付］［許可：毎回聞く ▾］は在るが押せない（title「まだ使えません」・D-153.16。星と探すは K-2057 で押せる形になった）", async ({
+test("K762-UI-019 使えない働きは並べない：［＋ 添付］［許可：毎回聞く ▾］は出ず、書く欄の中に押せない形の部品が無い（D-208。前は押せない形で出していた）", async ({
   page,
 }) => {
   const t = await mockTalk(page);
   await openRoom(page, "/ai/talk");
-  for (const name of ["＋ 添付", "許可：毎回聞く ▾"]) {
-    const b = page.getByRole("button", { name, exact: true });
-    await expect(b).toHaveAttribute("aria-disabled", "true");
-    await expect(b).toHaveAttribute("title", "まだ使えません");
-  }
+  await expect(send(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: /添付|^許可/ })).toHaveCount(0);
+  await expect(page.locator('.k-aitalk [title="まだ使えません"]')).toHaveCount(0);
+  await expect(page.locator(".k-aitalk-box button")).toHaveCount(1);
   expect(t.room.writes).toEqual([]);
 });
 
@@ -441,6 +475,7 @@ test("K762-UI-022 守り・口の数：開くと 会話の一覧 1・会話 1（
   const t = await mockTalk(page);
   await openRoom(page, "/ai/talk");
   await expect(bubbles(page)).toHaveCount(2);
+  await flow(page).hover();
   await page.mouse.wheel(0, -5000);
   expect(t.lists).toBe(1);
   await expect.poll(() => t.reads).toEqual([C1]);
@@ -531,22 +566,21 @@ const TALK_PAIRS: FidelityPair[] = [
   p("conv-group", ".k-room-conv-group", ["x", "y", ...TEXT]),
   p("chat", ".k-room-chat", ["x", "y", "width"]),
   p("chat-bar", ".k-room-chat-bar", ["x", "y", "width", "height", "texts"]),
-  p("aside", ".k-room-aside", ["x", "y", ...TEXT]),
-  p("day-sep", ".k-room-day-sep", ["x", "y", "font-size", "color"]),
-  p("bubble-me", '.k-room-msg[data-who="me"] .k-room-bubble', BOX),
-  p("bubble-ai", '.k-room-msg[data-who="ai"] .k-room-bubble', BOX),
-  p("time", ".k-room-msg-time", ["font-size", "color", "texts"]),
-  p("took", ".k-room-took", ["font-size", "color", "texts"]),
-  p("sys", ".k-room-sys", ["x", "y", ...TEXT]),
-  p("work", ".k-room-work", ["x", "y", ...TEXT]),
-  p("empty", ".k-room-empty", [...BOX, "texts"]),
+  p("aside", ".k-aitalk-head", ["x", "y", ...TEXT]),
+  p("day-sep", ".k-aitalk-day", ["x", "y", "font-size", "color"]),
+  p("bubble-me", ".k-aitalk-bubble", BOX),
+  p("bubble-ai", ".k-aitalk-reply", [...BOX, "texts"]),
+  p("time", ".k-aitalk-acts time", ["font-size", "color", "texts"]),
+  p("sys", ".k-aitalk-note", ["x", "y", ...TEXT]),
+  p("work", ".k-aitalk-work-text", ["x", "y", ...TEXT]),
+  p("empty", ".k-aitalk-start-box", [...BOX, "texts"]),
   p("pc", ".k-room-pc", [...BOX, "texts"]),
   p("callout", ".k-room-chat .k-callout", [...BOX, "texts"]),
-  p("composer", ".k-room-composer", BOX),
-  p("textarea", ".k-room-composer textarea", ["width", "height", "x", "y", "font-size", "opacity"]),
-  p("send", ".k-room-send", CTRL),
-  p("quota", ".k-room-quota", ["x", "y", "texts"]),
+  p("composer", ".k-aitalk-box", BOX),
+  p("textarea", ".k-aitalk-box textarea", ["width", "height", "x", "y", "font-size", "opacity"]),
+  p("send", ".k-aitalk-send", CTRL),
 ];
+// took・quota の組は K-2060 で物が無くなったので外した（「見たもの」を出さない事は 002 で見る）
 // 注：下絵の「見たもの」・AI の返事の中の箇条・書く欄の「5 時間の枠」・一覧の「〜」は K-755 が下絵の側を直す（K-755 に依存）。比べない役は無い
 // 日の区切りは真ん中に寄せた「今日 M/D（曜）」で、試験の会話は今日の日付・下絵は 11/2 の字。字の幅が日付で変わるので x は比べない（y・字・色は比べる）
 const SKIP: string[] = ["day-sep:x"];
@@ -559,7 +593,12 @@ async function match(
 ) {
   const bad: string[] = [];
   for (const w of widths) {
-    const r = await matchMock(browser, id, w, (pg) => drive(pg, w), { pairs: TALK_PAIRS, base: "/dev/mock/f5", skip });
+    const r = await matchMock(browser, id, w, (pg) => drive(pg, w), {
+      pairs: TALK_PAIRS,
+      base: "/dev/mock/f5",
+      skip,
+      blur: true,
+    });
     bad.push(...r.bad);
   }
   expect(bad, bad.join("\n")).toEqual([]);
@@ -654,7 +693,7 @@ test("K762-UI-026 下絵との突き合わせ：talk-sending（答えを止め�
     await open(`/ai/talk?c=${C1}`)(pg, w);
     t.room.hold();
     await composer(pg).fill("セイコー様の更新案の下書きを作って");
-    await pg.locator(".k-room-composer").getByRole("button", { name: "送る", exact: true }).click();
+    await pg.locator(".k-aitalk-box").getByRole("button", { name: "送る", exact: true }).click();
   });
   await match(browser, "talk-stopped-pc", async (pg, w) => {
     const t = await mockTalk(pg, { pc: "asleep" });

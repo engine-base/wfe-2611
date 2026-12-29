@@ -541,173 +541,6 @@
   gap: var(--k-s-md);
   min-width: 0;
 }
-.k-room-thread {
-  display: flex;
-  flex-direction: column;
-  gap: var(--k-s-sm);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  min-width: 0;
-}
-.k-room-msg {
-  display: flex;
-  flex-direction: column;
-  gap: var(--k-s-xs);
-  max-width: 100%;
-}
-.k-room-msg[data-who="me"] {
-  align-items: flex-end;
-}
-.k-room-bubble {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.k-room-bubble > p {
-  margin: 0;
-}
-.k-room-bubble > ol {
-  margin: var(--k-s-xs) 0 0;
-  padding-left: var(--k-s-lg);
-}
-.k-room-msg[data-who="me"] .k-room-bubble {
-  padding: var(--k-c-chat-bubble-me-pad);
-  background: var(--k-c-chat-bubble-me-bg);
-  color: var(--k-c-chat-bubble-me-fg);
-  border-radius: var(--k-c-chat-bubble-me-radius);
-  font-size: var(--k-c-chat-bubble-me-text);
-  line-height: var(--k-c-chat-bubble-me-lh);
-  font-weight: var(--k-c-chat-bubble-me-fw);
-}
-.k-room-msg[data-who="ai"] .k-room-bubble {
-  padding: var(--k-c-chat-bubble-ai-pad);
-  background: var(--k-c-chat-bubble-ai-bg);
-  color: var(--k-c-chat-bubble-ai-fg);
-  border: var(--k-c-chat-bubble-ai-border);
-  border-radius: var(--k-c-chat-bubble-ai-radius);
-  font-size: var(--k-c-chat-bubble-ai-text);
-  line-height: var(--k-c-chat-bubble-ai-lh);
-  font-weight: var(--k-c-chat-bubble-ai-fw);
-}
-.k-room-msg-time {
-  font-size: var(--k-text-label-md);
-  color: var(--k-on-surface-variant);
-}
-.k-room-took {
-  margin: 0;
-  font-size: var(--k-c-chat-work-line-text);
-  line-height: var(--k-c-chat-work-line-lh);
-  color: var(--k-c-chat-work-line-fg);
-}
-.k-room-work {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--k-s-sm);
-  margin: 0;
-  background: var(--k-c-chat-work-line-bg);
-  color: var(--k-c-chat-work-line-fg);
-  font-size: var(--k-c-chat-work-line-text);
-  line-height: var(--k-c-chat-work-line-lh);
-  font-weight: var(--k-c-chat-work-line-fw);
-}
-.k-room-work > .k-btn {
-  margin-left: auto;
-}
-.k-room-sys {
-  margin: 0;
-  align-self: center;
-  padding: var(--k-c-chat-chip-pad);
-  border-radius: var(--k-c-chat-chip-radius);
-  background: var(--k-c-chat-chip-bg);
-  color: var(--k-c-chat-chip-fg);
-  font-size: var(--k-c-chat-chip-text);
-  font-weight: var(--k-c-chat-chip-fw);
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.k-room-day-sep {
-  align-self: center;
-  font-size: var(--k-text-label-md);
-  color: var(--k-on-surface-variant);
-}
-.k-room-aside {
-  margin: 0;
-  font-size: var(--k-text-body-sm);
-  line-height: var(--k-lh-body-sm);
-  color: var(--k-on-surface-variant);
-}
-
-/* 書く欄 */
-.k-room-composer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--k-s-sm);
-  padding: var(--k-c-chat-composer-pad);
-  background: var(--k-c-chat-composer-bg);
-  border: var(--k-c-chat-composer-border);
-  border-radius: var(--k-c-chat-composer-radius);
-}
-.k-room-composer textarea {
-  width: 100%;
-  min-height: calc(var(--k-s-xl) + var(--k-s-xs));
-  box-sizing: border-box;
-  resize: none;
-  border: 0;
-  background: transparent;
-  color: var(--k-on-surface);
-  font: inherit;
-  font-size: var(--k-c-chat-composer-text);
-  line-height: var(--k-c-chat-composer-lh);
-  font-weight: var(--k-c-chat-composer-fw);
-}
-.k-room-composer textarea:disabled {
-  opacity: var(--k-c-input-disabled-opacity);
-}
-.k-room-composer-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--k-s-sm);
-}
-.k-room-composer-row > .k-room-composer-end {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--k-s-sm);
-}
-.k-room-quota {
-  font-size: var(--k-text-label-md);
-  color: var(--k-on-surface-variant);
-  opacity: var(--k-c-button-disabled-opacity);
-}
-
-/* ---- チケットの右のパネル「高本のAI」タブ ---- */
-.k-room-panel {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--k-s-sm);
-  overflow: auto;
-  padding: var(--k-s-sm) var(--k-s-md) var(--k-s-md);
-}
-.k-room-panel-thread {
-  flex: 1 1 auto;
-  min-height: 0;
-  /* 会話が長いときは会話の中で送る（下の「見ている」と書く欄に重ねない）。開いたときは新しい言葉（下の端）が見える */
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column-reverse;
-}
-.k-room-panel-thread > * {
-  margin-bottom: auto;
-}
-.k-room-looking {
-  margin: 0;
-  font-size: var(--k-text-label-md);
-  color: var(--k-on-surface-variant);
-}
 
 /* ================= スマホ（767 以下） ================= */
 @media (max-width: 767px) {
@@ -1022,27 +855,6 @@
     font-size: var(--k-text-label-md);
     color: var(--k-on-surface-variant);
   }
-  .k-room-msg[data-who="me"] .k-room-bubble {
-    max-width: calc(100% - var(--k-s-xl));
-  }
-  .k-room-composer-row > .k-room-composer-end {
-    margin-left: auto;
-  }
-  .k-room-quota {
-    order: 5;
-    flex-basis: 100%;
-  }
-  .k-room-chat .k-room-composer,
-  .k-room-panel .k-room-composer {
-    position: sticky;
-    bottom: var(--k-c-shell-tabs-height);
-    z-index: 1;
-    margin-top: auto;
-    margin-inline: calc(var(--k-s-md) * -1);
-    border: 0;
-    border-top: var(--k-c-chat-composer-border);
-    border-radius: 0;
-  }
 
   /* ---- チケットの右のパネル：「高本のAI」タブを開いた全画面（高さは上の頁の側の規則 1 つ・K-755）。左の列は前の下絵の .k-page と本物の詳細の .k-nsplit-main（K-1454） ---- */
   .k-detail[data-mtab="ai"] > :is(.k-page, .k-nsplit-main),
@@ -1075,53 +887,9 @@
   .k-room-mband:not(:has(.k-band, section)) {
     display: none;
   }
-  .k-room-panel {
-    overflow: visible;
-    padding-bottom: 0;
-  }
-  .k-room-panel > .k-room-composer {
-    margin-bottom: 0;
-  }
 }
 
-/* ================= 会話の作り込み（送る／止めるは同じ場所・書きながらの返事・日付の見出し・欄に入れる案・欄を直した印） ================= */
-.k-room-composer textarea {
-  field-sizing: content;
-  max-height: calc(var(--k-s-xl) * 3);
-}
-.k-room-send {
-  min-width: calc(var(--k-s-xl) + var(--k-s-md));
-}
-.k-room-caret {
-  display: inline-block;
-  width: var(--k-s-xs);
-  height: var(--k-text-body);
-  margin-left: var(--k-s-xs);
-  vertical-align: text-bottom;
-  background: var(--k-primary);
-  animation: k-room-blink 1s steps(2, start) infinite;
-}
-@keyframes k-room-blink {
-  to {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .k-room-caret {
-    animation: none;
-  }
-}
-.k-room-passed {
-  margin: 0 0 var(--k-s-xs);
-  max-width: 100%;
-  padding: var(--k-c-chat-chip-pad);
-  border-radius: var(--k-c-chat-chip-radius);
-  background: var(--k-primary-soft);
-  color: var(--k-primary);
-  font-size: var(--k-c-chat-chip-text);
-  font-weight: var(--k-c-chat-chip-fw);
-  overflow-wrap: anywhere;
-}
+/* ================= 会話の一覧の日付の見出し・作る画面・欄に入れる案 ================= */
 .k-room-conv-group {
   margin: var(--k-s-sm) 0 0;
   font-size: var(--k-text-label-md);
@@ -1208,31 +976,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--k-s-sm);
-}
-.k-room-starters {
-  display: flex;
-  flex-direction: column;
-  gap: var(--k-s-sm);
-  margin: var(--k-s-sm) 0 0;
-  padding: 0;
-  list-style: none;
-  width: 100%;
-}
-.k-room-starters button {
-  width: 100%;
-  padding: var(--k-s-sm) var(--k-s-md);
-  border: var(--k-c-detail-rule-border);
-  border-radius: var(--k-r-field);
-  background: var(--k-card);
-  color: var(--k-on-surface);
-  font: inherit;
-  font-size: var(--k-text-body);
-  text-align: left;
-  cursor: pointer;
-}
-.k-room-starters button:disabled {
-  opacity: var(--k-c-input-disabled-opacity);
-  cursor: default;
 }
 
 /* ---- 作る画面：左に欄・右に会話 ---- */
@@ -1483,10 +1226,6 @@
 .k-room-cc-bar .k-room-back {
   display: none;
 }
-.k-room-cc-thread {
-  flex: 1 1 auto;
-  min-height: 0;
-}
 
 @media (max-width: 1023px) {
   .k-room-ct {
@@ -1542,19 +1281,6 @@
   .k-room-cc-bar .k-room-back {
     display: grid;
   }
-  .k-room-cc-aside {
-    padding: 0 var(--k-s-xs);
-  }
-  .k-room-cc .k-room-composer {
-    position: sticky;
-    bottom: var(--k-c-shell-tabs-height);
-    z-index: 1;
-    margin-top: auto;
-    margin-inline: 0;
-    border: 0;
-    border-top: var(--k-c-chat-composer-border);
-    border-radius: 0;
-  }
 }
 
 /* やったことの記録が空のとき：点線の箱をカードの枠から spacing.md 内側に（枠と点線が重ならない） */
@@ -1608,9 +1334,4 @@
   text-wrap: balance;
   /* 日本語は文節の切れ目で折る（語の途中で折らない） */
   word-break: auto-phrase;
-}
-
-/* 会話の並びの上端の見張り（読み足しの合図・字も印も出さない・K-762） */
-.k-room-top {
-  list-style: none;
 }

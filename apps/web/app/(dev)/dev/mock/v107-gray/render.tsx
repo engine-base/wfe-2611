@@ -27,6 +27,7 @@ import { PcSettings } from "./render-pc-settings";
 import { DueTime } from "./render-due-time";
 import { SignalDays } from "./render-signals";
 import { StuckMarks } from "./render-stuck";
+import { TALK_VIEWS } from "./render-talk";
 import { RunLogFilter } from "./render-run-log";
 import { REST_LIST_VIEWS } from "./render-rest-list";
 import { REST_ROOM_VIEWS } from "./render-rest-room";
@@ -162,6 +163,7 @@ const VIEWS: Readonly<Record<string, ComponentType<{ theme: Theme }>>> = {
   ...REST_LIST_VIEWS,
   ...REST_TIME_VIEWS,
   ...REST_ROOM_VIEWS,
+  ...TALK_VIEWS,
   ...memberViews(UsageDialog),
 };
 

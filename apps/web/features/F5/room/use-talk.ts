@@ -5,8 +5,8 @@
 //   止める：stopConversation（体なし）1 回。答えの形は 11_tickets/K-757.md の「画面が使う答えの形」
 import { useMutation, useQuery, type QueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
-import type { Ops } from "@kaname/contracts";
-import { call, type CallErr } from "@/lib/api/call";
+import type { OpName, Ops } from "@kaname/contracts";
+import { call, type CallErr, type CallResult } from "@/lib/api/call";
 import { getToken } from "@/lib/api/client";
 import { olderCursor, type ConversationRow, type ConversationView, type MessageView } from "./talk-words";
 
@@ -32,6 +32,25 @@ export class TalkError extends Error {
 const fail = (r: CallErr): never => {
   throw new TalkError(r.status, r.code);
 };
+const UNREACHED: CallErr = {
+  ok: false,
+  status: 0,
+  kind: "failed",
+  code: "",
+  message: null,
+  fields: {},
+  retryAfterSec: null,
+  body: {},
+};
+/** 言う・止める口：通信が切れて届かなかった（fetch が投げる TypeError）時も、断りと同じ形で返す。黙らず画面が知らせを出せる */
+export async function reached<K extends OpName>(answer: Promise<CallResult<K>>): Promise<CallResult<K>> {
+  try {
+    return await answer;
+  } catch (e: unknown) {
+    if (e instanceof TypeError) return UNREACHED;
+    throw e;
+  }
+}
 const signedIn = (): boolean => typeof window !== "undefined" && Boolean(getToken());
 
 /** 会話の一覧。kinds（例 "clone,ticket"）を渡した頁だけ、スレッドも印つきで読む（K-2031）。渡さなければ今までどおり */
@@ -71,38 +90,46 @@ export function useConv(id: string | null, poll: boolean) {
   });
 }
 
-/** 古い行（上に足す分）。会話を替えたら空に戻す */
+interface OlderState {
+  id: string | null;
+  rows: MessageView[];
+  more: boolean | null;
+  busy: boolean;
+  failed: boolean;
+}
+const noOlder = (id: string | null): OlderState => ({ id, rows: [], more: null, busy: false, failed: false });
+
+/** 古い行（上に足す分）。会話を替えたら空に戻す。読めなければ failed（もう一度 load で読み直す） */
 export function useOlder(id: string | null) {
-  const [state, setState] = useState<{ id: string | null; rows: MessageView[]; more: boolean | null }>({
-    id,
-    rows: [],
-    more: null,
-  });
-  const busy = useRef(false);
-  const cur = state.id === id ? state : { id, rows: [], more: null };
+  const [state, setState] = useState<OlderState>(() => noOlder(id));
+  const reading = useRef<string | null>(null);
+  const cur = state.id === id ? state : noOlder(id);
   const load = useCallback(
     async (oldest: MessageView | undefined) => {
-      if (!id || !oldest || busy.current) return;
-      busy.current = true;
+      if (!id || !oldest || reading.current === id) return;
+      reading.current = id;
+      // 読んでいる間に別の会話へ移っていたら、答えを捨てる
+      const put = (next: (s: OlderState) => Partial<OlderState>) =>
+        setState((s) => (s.id === id ? { ...s, ...next(s) } : s));
+      setState((s) => ({ ...(s.id === id ? s : noOlder(id)), busy: true, failed: false }));
       try {
         const r = await call("listConversationMessages", {
           screenId: SCREEN,
           params: { id },
           query: { cursor: olderCursor(oldest) },
         });
-        if (!r.ok) return;
+        if (!r.ok) return put(() => ({ busy: false, failed: true }));
         const rows = r.data as unknown as MessageView[];
-        setState((s) => {
-          const base = s.id === id ? s.rows : [];
-          return { id, rows: [...rows, ...base], more: Boolean(r.meta.cursor) };
-        });
+        put((s) => ({ rows: [...rows, ...s.rows], more: Boolean(r.meta.cursor), busy: false }));
+      } catch {
+        put(() => ({ busy: false, failed: true }));
       } finally {
-        busy.current = false;
+        if (reading.current === id) reading.current = null;
       }
     },
     [id],
   );
-  return { rows: cur.rows, more: cur.more, load };
+  return { rows: cur.rows, more: cur.more, busy: cur.busy, failed: cur.failed, load };
 }
 
 export type SayResult = { ok: true; id: string; created: boolean } | { ok: false; err: CallErr };
@@ -121,7 +148,7 @@ export function useSay() {
     }): Promise<SayResult> => {
       let id = current;
       if (id === null) {
-        const c = await call("createConversation", { screenId: SCREEN, body: {} });
+        const c = await reached(call("createConversation", { screenId: SCREEN, body: {} }));
         if (!c.ok) return { ok: false, err: c };
         id = (c.data as unknown as { id: string }).id;
       }
@@ -131,7 +158,7 @@ export function useSay() {
         text,
         ...(provider === "chatgpt" ? { provider } : {}),
       } as unknown as Ops["sendConversationMessage"]["body"];
-      const r = await call("sendConversationMessage", { screenId: SCREEN, params: { id }, body });
+      const r = await reached(call("sendConversationMessage", { screenId: SCREEN, params: { id }, body }));
       return r.ok ? { ok: true, id, created: current === null } : { ok: false, err: r };
     },
   });
@@ -140,7 +167,7 @@ export function useSay() {
 
 export function useStop() {
   return useMutation({
-    mutationFn: async (id: string) => call("stopConversation", { body: {}, screenId: SCREEN, params: { id } }),
+    mutationFn: async (id: string) => reached(call("stopConversation", { body: {}, screenId: SCREEN, params: { id } })),
   });
 }
 

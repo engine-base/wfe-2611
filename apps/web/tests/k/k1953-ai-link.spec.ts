@@ -188,8 +188,9 @@ test("K1953-UI-006 外す：連携済みの行の「連携を外す」→ 外す
 });
 
 // ---------------------------------------------------------------- 会話の入力欄で AI を選ぶ
-const aiPick = (page: Page) => page.locator(".k-room-composer").getByRole("button", { name: /^AI：/ });
-const send = (page: Page) => page.locator(".k-room-composer").getByRole("button", { name: "送る", exact: true });
+// K-2060：書く欄は共通の会話の部品 AiTalk。AI の選びは、どの会話でも同じ「モデル」の選びになった（名前は「モデル：Claude」・一覧は option）
+const aiPick = (page: Page) => page.locator(".k-aitalk-box").getByRole("button", { name: /^モデル：/ });
+const send = (page: Page) => page.locator(".k-aitalk-box").getByRole("button", { name: "送る", exact: true });
 
 for (const [label, o] of [
   ["ChatGPT と連携していない人", { linked: false }],
@@ -210,25 +211,25 @@ for (const [label, o] of [
   });
 }
 
-test("K1953-UI-008 会話：連携済みの人には「AI：Claude ▾」が出る。ChatGPT を選んで送ると体に provider: chatgpt が付く。選んだ方は開き直しても覚えている。Claude に戻すと provider は付かない", async ({
+test("K1953-UI-008 会話：連携済みの人にはAI の選び「Claude」が出る。ChatGPT を選んで送ると体に provider: chatgpt が付く。選んだ方は開き直しても覚えている。Claude に戻すと provider は付かない", async ({
   page,
 }) => {
   const t = await mockTalk(page);
   await mockLinks(page, { linked: true });
   await openRoom(page, "/ai/talk");
-  await expect(aiPick(page)).toHaveText("AI：Claude ▾");
+  await expect(aiPick(page)).toHaveText("Claude");
   await aiPick(page).click();
-  await page.getByRole("menuitem", { name: "ChatGPT", exact: true }).click();
-  await expect(aiPick(page)).toHaveText("AI：ChatGPT ▾");
+  await page.getByRole("option", { name: "ChatGPT", exact: true }).click();
+  await expect(aiPick(page)).toHaveText("ChatGPT");
   await composer(page).fill("要点をまとめて");
   await send(page).click();
   await expect.poll(() => t.says.map((s) => s.body)).toEqual([{ text: "要点をまとめて", provider: "chatgpt" }]);
   await expect.poll(() => t.says[0]?.id).toBe(C1);
   await page.reload();
-  await expect(aiPick(page)).toHaveText("AI：ChatGPT ▾");
+  await expect(aiPick(page)).toHaveText("ChatGPT");
   await aiPick(page).click();
-  await page.getByRole("menuitem", { name: "Claude", exact: true }).click();
-  await expect(aiPick(page)).toHaveText("AI：Claude ▾");
+  await page.getByRole("option", { name: "Claude", exact: true }).click();
+  await expect(aiPick(page)).toHaveText("Claude");
   await composer(page).fill("もう一度");
   await send(page).click();
   await expect.poll(() => t.says.at(-1)?.body).toEqual({ text: "もう一度" });
@@ -242,13 +243,13 @@ test("K1953-UI-009 会話：PC をつないでいない人でも、ChatGPT を�
   await openRoom(page, "/ai/talk");
   await expectDisabled(composer(page));
   await aiPick(page).click();
-  await page.getByRole("menuitem", { name: "ChatGPT", exact: true }).click();
+  await page.getByRole("option", { name: "ChatGPT", exact: true }).click();
   await expect(composer(page)).toBeEnabled();
   await composer(page).fill("PC なしで話す");
   await send(page).click();
   await expect.poll(() => t.says.map((s) => s.body)).toEqual([{ text: "PC なしで話す", provider: "chatgpt" }]);
   await aiPick(page).click();
-  await page.getByRole("menuitem", { name: "Claude", exact: true }).click();
+  await page.getByRole("option", { name: "Claude", exact: true }).click();
   await expectDisabled(composer(page));
 });
 

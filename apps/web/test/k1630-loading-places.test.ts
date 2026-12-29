@@ -57,6 +57,11 @@ const PLACES: Readonly<Record<string, Place>> = {
   "app/(work)/settings/llm/screen.tsx": { n: 1, at: "頁の枠の中（見出しの下・K-2024）" },
   "app/(work)/settings/app/screen.tsx": { n: 1, at: "頁の枠 .k-page.k-me-page の中（見出しの下・K-2023）" },
   "app/(work)/workspace/members/groups/page.tsx": { n: 1, at: "頁の入口（置き換える間・頁の枠なし・K-2013）" },
+  "components/k/talk/ai-talk.tsx": {
+    n: 1,
+    flow: 1,
+    at: "AI と会話する欄の流れの箱 .k-aitalk-inner の中（頭の帯の下・左右の余白は箱が持つ）。どの場所の会話もこの 1 つで、チケットの右のパネルの分もここ（K-2060・D-208）",
+  },
   "components/wizard/require-setup.tsx": { n: 2, at: "頁の枠ごと（PageLoading）" },
   "features/F1/security/security-screen.tsx": { n: 2, at: "頁の枠 section.k-page の中" },
   "features/F10/account/notify-screen.tsx": { n: 2, at: "頁の枠の中（見出しの下）" },
@@ -160,7 +165,6 @@ const PLACES: Readonly<Record<string, Place>> = {
     at: "枠線のある余白の無い箱 .k-room-card.k-room-flush（道具の帯の下・棒の箱の数 3 はそのまま・2026-12-24 の決め）",
   },
   "features/F5/room/overview.tsx": { n: 1, at: "部屋の頁の枠の中（RoomLoading）" },
-  "features/F5/room/ticket-talk.tsx": { n: 1, at: "詳細の右のパネル（余白のある .k-room-panel の中・形 lines）" },
   "features/F6/thread/panel.tsx": {
     n: 1,
     flow: 1,
@@ -205,7 +209,6 @@ const PLACES: Readonly<Record<string, Place>> = {
 /** 部品を通さない自前の待ちで、訳があって残している所の全部（busy：書いてある aria-busy の数・text：字だけの「読み込んでいます」「読み込み中」の数）。
  *  ここに無い所に自前の待ちを書いたら赤（共通の部品 Loading・LoadingBody を置く所だけ言って使う） */
 const OWN: Readonly<Record<string, { busy?: number; text?: number; why: string }>> = {
-  "components/ai/work.tsx": { busy: 1, why: "読み込みではない（AI が作業している間の印）" },
   "components/views/timeline.tsx": { text: 1, why: "前の画面の部品（新しい画面の部品 components/k を使わない所）" },
   "features/F11/portal/new-request-page.tsx": { text: 1, why: "work-page.tsx と同じ（前は空白だった・K-2046）" },
   "features/F11/portal/request-page.tsx": { text: 2, why: "work-page.tsx と同じ（前は空白だった・K-2046）" },
@@ -429,7 +432,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
       "features/V2/ops-catalog/upload-dialog.tsx",
     ]);
     expect(by("panel")).toEqual(["features/F4/create-ticket/create-ticket.tsx"]);
-    expect(by("flow")).toEqual(["features/F6/thread/panel.tsx"]);
+    expect(by("flow")).toEqual(["components/k/talk/ai-talk.tsx", "features/F6/thread/panel.tsx"]);
   });
 
   it('K1630-LIB-006 窓の中（data-place="detail"）の左右と幅は、読み終えた詳細の列（notion.css の .k-nticket）と同じ式：広い幅は左右とも「溝＋md」・幅の上限も同じ・中央に置く。767 以下は左「溝＋xs」・右「md＋xs」（溝 --k-ngutter の中身を開いて比べる）', () => {

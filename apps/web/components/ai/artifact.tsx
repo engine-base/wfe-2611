@@ -18,6 +18,7 @@ import {
   type Artifact,
 } from "@/lib/auth/ext";
 import { Markdown } from "./markdown";
+import { saveFile } from "./save-file";
 
 const IMAGE = /^(png|jpe?g|gif|webp|svg)$/i;
 const VIDEO = /^(mp4|webm|mov)$/i;
@@ -193,12 +194,7 @@ export function ArtifactPanel({ id, onClose }: { id: string; onClose: () => void
   const download = async () => {
     try {
       const f = await artifactDownload(id, old ? a?.viewing : null);
-      const url = URL.createObjectURL(f.blob);
-      const el = document.createElement("a");
-      el.href = url;
-      el.download = f.name;
-      el.click();
-      URL.revokeObjectURL(url);
+      saveFile(f.blob, f.name);
     } catch (e) {
       toast(why(e, "落とせませんでした"));
     }

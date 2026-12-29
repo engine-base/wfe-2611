@@ -1,8 +1,9 @@
 // 会話の固定枠（T-B-33・D-072「会話の固定枠」・D-064.7 で 768 以上に）：768 以上では会話の箱だけを画面の残りの高さにし、吹き出しだけがスクロールする。
-// 段の帯・見出し・右の欄・入力欄は動かない。767 以下は今までどおり流れる。テストの名前に正本の行 ID を持つ（op_gate.py）。本人の本物の Bridge は止めない
+// 段の帯・見出し・右の欄・入力欄は動かない。767 以下は頁が流れ、会話の列だけを残りの高さにする（K-2060）。テストの名前に正本の行 ID を持つ（op_gate.py）。本人の本物の Bridge は止めない
 import { expect, test, type Page } from "@playwright/test";
 import { admin, API, BROWSER_UA, hideRealBridge, loginAs, setupStep, signupViaApi } from "../_lib/api";
 import { startAgentBridge, type AgentBridge } from "../_lib/agent-bridge";
+import { boxOf, flowOf, mineOf, rowsOf } from "../_lib/agent-talk";
 
 let bridges: AgentBridge[] = [];
 test.beforeEach(({ page }) => hideRealBridge(page));
@@ -36,8 +37,8 @@ async function longTalk(step: number) {
 const measure = (page: Page) =>
   page.evaluate(() => {
     const d = document.documentElement;
-    const chat = document.querySelector<HTMLElement>('[data-part="conversation"] .chat')!;
-    const comp = document.querySelector<HTMLElement>('[data-part="composer"]')!;
+    const chat = document.querySelector<HTMLElement>(".k-aitalk-flow")!;
+    const comp = document.querySelector<HTMLElement>(".k-aitalk-box")!;
     return {
       pageOverflow: d.scrollHeight - d.clientHeight,
       chatOverflow: chat.scrollHeight - chat.clientHeight,
@@ -63,7 +64,7 @@ for (const [w, h] of [
     await loginAs(page, u.token);
     await page.setViewportSize({ width: w, height: h });
     await page.goto("/onboard/interview");
-    await expect(page.locator('[data-part="conversation"] .chat .msg').nth(40)).toBeAttached({ timeout: 20_000 });
+    await expect(rowsOf(page).nth(40)).toBeAttached({ timeout: 20_000 });
     await page.waitForTimeout(500);
     const m = await measure(page);
     expect(m.pageOverflow, "ページ全体は動かない").toBeLessThanOrEqual(1);
@@ -72,7 +73,7 @@ for (const [w, h] of [
     const steps0 = await topOf(page, 'ol[aria-label="手順"]');
     const side0 = await topOf(page, "[data-chat-side]");
     // 会話を上へ戻しても、段の帯と分かったことの位置は変わらない
-    await page.locator('[data-part="conversation"] .chat').evaluate((el) => (el.scrollTop = 0));
+    await flowOf(page).evaluate((el) => (el.scrollTop = 0));
     await page.mouse.wheel(0, -2000);
     await page.waitForTimeout(300);
     expect(await topOf(page, 'ol[aria-label="手順"]')).toBe(steps0);
@@ -80,15 +81,20 @@ for (const [w, h] of [
     expect((await measure(page)).composerBottom).toBeLessThanOrEqual(m.vh);
   });
 }
-test("CHT-33-003 767 以下（幅 375）は今までどおりページごとに流れる（会話の箱だけを固定しない）", async ({ page }) => {
+// K-2060：どの場所でも書く欄がいつも見える形にそろえた（D-208）ので、狭い幅でも会話の中が流れる。頁（見出し・分かったこと）は今までどおり流れる
+test("CHT-33-003 767 以下（幅 375）はページが流れ、会話の列は残りの高さに収まって中だけが流れ、書く欄が画面の中に見える", async ({
+  page,
+}) => {
   const u = await longTalk(2);
   await loginAs(page, u.token);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/onboard/interview");
-  await expect(page.locator('[data-part="conversation"] .chat .msg').nth(40)).toBeAttached({ timeout: 20_000 });
+  await expect(rowsOf(page).nth(40)).toBeAttached({ timeout: 20_000 });
   const m = await measure(page);
-  expect(m.chatOverflowY, "会話の中に別のスクロールを作らない").not.toBe("auto");
-  expect(m.pageOverflow, "ページごと流れる").toBeGreaterThan(200);
+  expect(m.chatOverflowY, "会話の中が流れる").toBe("auto");
+  expect(m.chatOverflow, "会話の中は溢れていてスクロールできる").toBeGreaterThan(200);
+  expect(m.composerBottom, "書く欄は、開いた時から画面の中").toBeLessThanOrEqual(m.vh);
+  expect(m.pageOverflow, "右の欄は下に続き、ページが流れる").toBeGreaterThan(50);
   const hScroll = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -134,7 +140,7 @@ test("CHT-34-002 まだ何も覚えていなければ「まだ何もありませ
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/onboard/interview");
   // 会話が読み込まれて、送った文が会話に出てから見る（読み込む前の空の欄を見て通らない）
-  await expect(page.locator('[data-part="conversation"] [data-who="me"]').first()).toContainText("続けて", {
+  await expect(mineOf(page).first()).toContainText("続けて", {
     timeout: 20_000,
   });
   const side = page.locator("[data-chat-side]");
@@ -160,64 +166,59 @@ async function talkLong() {
   );
   return u;
 }
-const chatH = (page: Page) => page.locator('[data-part="conversation"] .chat').evaluate((el) => el.clientHeight);
-test("CHT-40-001 画面が低くても（1512×640）、見出しと説明は 1 行に詰まり、会話に 260px 以上が渡る。「Shift+Enter」の行は書いている間だけ出る", async ({
+const chatH = (page: Page) => flowOf(page).evaluate((el) => el.clientHeight);
+test("CHT-40-001 画面が低くても（1512×640）、見出しと説明は 1 行に詰まり、会話に 260px 以上が渡る。書き始めても欄の形が変わらず、許可の選びが 1 回で開く", async ({
   page,
 }) => {
   const u = await talkLong();
   await loginAs(page, u.token);
   await page.setViewportSize({ width: 1512, height: 640 });
   await page.goto("/onboard/interview");
-  await expect(page.locator('[data-part="conversation"] .chat .msg').nth(30)).toBeAttached({ timeout: 20_000 });
+  await expect(rowsOf(page).nth(30)).toBeAttached({ timeout: 20_000 });
   await page.waitForTimeout(500);
   expect(await chatH(page), "詰める前は 179px だった").toBeGreaterThanOrEqual(260);
   const h1 = await page.locator("main h1").boundingBox();
   const purpose = await page.getByText("訊かれたことに答えるだけ").boundingBox();
   expect(Math.abs(purpose!.y + purpose!.height / 2 - (h1!.y + h1!.height / 2)), "見出しと説明は同じ行").toBeLessThan(8);
-  const hint = page.locator('[data-part="composer"] .chint');
-  const box = page.getByRole("textbox", { name: "自分のAIに書く" });
-  await expect(hint).toBeHidden();
+  // K-2060：共通の書く欄は「Shift+Enter で改行」の案内の行を持たない（行が出入りして欄の形が変わる事が無い）。欄の高さが変わらない事を見る
+  const box = boxOf(page);
+  const tall = () => page.locator(".k-aitalk-box").evaluate((el) => el.getBoundingClientRect().height);
+  const h0 = await tall();
   // 入力欄に入っただけでは形を変えない（変えると、下の道具のボタンを押した瞬間に入力欄から外れて行が引っ込み、押し損ねる・2026-09-30 実例）
   await box.focus();
-  await expect(hint).toBeHidden();
+  expect(await tall(), "入っただけでは形が変わらない").toBe(h0);
   await page.getByRole("button", { name: /毎回聞く/ }).click();
   await expect(
-    page.getByRole("listbox", { name: "許可のモード" }),
+    page.getByRole("listbox", { name: "許可", exact: true }),
     "入力欄にいたまま許可のしかたを押しても開く",
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await box.fill("あ");
-  await expect(hint, "書いている間だけ案内が出る").toBeVisible();
-  await box.fill("");
-  await expect(hint).toBeHidden();
+  await expect(box).toHaveValue("あ");
+  expect(await tall(), "1 行を書いている間も形が変わらない").toBe(h0);
 });
 test("CHT-40-002 「会話を広げる」を押すと段の帯・説明・分かったことを閉じて会話だけになり、「元に戻す」か Esc で戻る", async ({
   page,
 }) => {
   const u = await talkLong();
-  // 段の帯だけを見る（自分のAIの作業のカードにも「手順」の一覧があり、出る早さで取り違えていた）
-  const steps = page.locator('ol[aria-label="手順"]:not(.wsteps)');
+  // 段の帯だけを見る（自分のAIの作業の行にも「手順」の一覧があり、出る早さで取り違えていた）。K-2060：作業の行は共通の会話の部品の中
+  const steps = page.locator('[data-frame="wizard"] ol[aria-label="手順"]').filter({ hasText: "ログイン情報" });
   await loginAs(page, u.token);
   await page.setViewportSize({ width: 1512, height: 640 });
   await page.goto("/onboard/interview");
-  await expect(page.locator('[data-part="conversation"] .chat .msg').nth(30)).toBeAttached({ timeout: 20_000 });
+  await expect(rowsOf(page).nth(30)).toBeAttached({ timeout: 20_000 });
   await page.waitForTimeout(500);
   const before = await chatH(page);
-  const w0 = await page.locator('[data-part="conversation"] .chat').evaluate((el) => el.clientWidth);
+  const w0 = await flowOf(page).evaluate((el) => el.clientWidth);
   await page.locator("[data-chat-wide-toggle]").click();
   await expect(steps).toHaveCount(0);
   await expect(page.locator("[data-chat-side]")).toBeHidden();
   await expect(page.locator("[data-chat-wide-toggle]")).toHaveText(/元に戻す/);
   await page.waitForTimeout(400);
   expect(await chatH(page), "縦に広がる").toBeGreaterThan(before + 80);
-  const fromBottom = await page
-    .locator('[data-part="conversation"] .chat')
-    .evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+  const fromBottom = await flowOf(page).evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
   expect(fromBottom, "広げても読んでいた所（いちばん下）のまま。先頭へ飛ばない").toBeLessThanOrEqual(2);
-  expect(
-    await page.locator('[data-part="conversation"] .chat').evaluate((el) => el.clientWidth),
-    "横にも広がる",
-  ).toBeGreaterThan(w0 + 200);
+  expect(await flowOf(page).evaluate((el) => el.clientWidth), "横にも広がる").toBeGreaterThan(w0 + 200);
   expect(
     await page.evaluate(() => document.documentElement.scrollHeight - innerHeight),
     "ページは動かない",

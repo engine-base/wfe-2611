@@ -11280,6 +11280,27 @@
   },
   {
    "paths": [
+    "apps/web/components/k/talk/index.ts",
+    "apps/web/components/k/talk/model.ts",
+    "apps/web/components/k/talk/rules.ts",
+    "apps/web/components/k/talk/hooks.ts",
+    "apps/web/components/k/talk/ai-talk.tsx",
+    "apps/web/components/k/talk/thread.tsx",
+    "apps/web/components/k/talk/composer.tsx",
+    "apps/web/components/k/talk/pick.tsx",
+    "apps/web/components/k/talk/talk.css",
+    "apps/web/components/ai/talk-port.tsx",
+    "apps/web/components/ai/asks.tsx",
+    "apps/web/features/F5/room/talk-port.tsx",
+    "apps/web/features/F5/room/talk-place.css",
+    "apps/web/components/ai/reply-text.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2052-talk.test.ts"
+   ]
+  },
+  {
+   "paths": [
     "apps/web/app/(dev)/dev/mock/f12-ops2/plan-mcp-groups.ts",
     "apps/web/app/(dev)/dev/mock/v2/frame.tsx",
     "apps/web/app/(dev)/dev/mock/v2/goals-side.tsx",
@@ -11549,6 +11570,114 @@
    "tests": [
     "apps/web/test/k2059-managed-limit.test.ts",
     "apps/web/tests/k/k2059-managed-limit.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/components/k/talk/ai-talk.tsx",
+    "apps/web/components/k/talk/composer.tsx",
+    "apps/web/components/k/talk/hooks.ts",
+    "apps/web/components/k/talk/index.ts",
+    "apps/web/components/k/talk/model.ts",
+    "apps/web/components/k/talk/pick.tsx",
+    "apps/web/components/k/talk/rules.ts",
+    "apps/web/components/k/talk/talk.css",
+    "apps/web/components/k/talk/thread.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2060-one-talk.test.ts",
+    "apps/web/test/k2052-talk.test.ts",
+    "apps/web/tests/k/k2060-one-talk-room.spec.ts",
+    "apps/web/tests/k/k762-talk.spec.ts",
+    "apps/web/tests/k/k2015-thread.spec.ts",
+    "apps/web/tests/k/k2031-thread.spec.ts",
+    "apps/web/tests/k/k2042-quota-stop.spec.ts",
+    "apps/web/tests/k/k2060-one-talk-ticket.spec.ts",
+    "apps/web/tests/k/k764-ticket-talk.spec.ts",
+    "apps/web/tests/k/k767-create-talk.spec.ts",
+    "apps/web/tests/k/k2060-one-talk.spec.ts",
+    "apps/web/tests/screens/onboard-interview.spec.ts",
+    "apps/web/tests/screens/onboard-draft.spec.ts",
+    "apps/web/tests/screens/agent-chat.spec.ts",
+    "apps/web/tests/screens/chat-frame.spec.ts",
+    "apps/web/test/k2060-one-talk-agent.test.ts",
+    "apps/web/test/k2060-one-talk-room.test.ts",
+    "apps/web/tests/k/k2060-one-talk-agent.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/components/ai/agent-chat.tsx",
+    "apps/web/components/ai/agent-talk.css",
+    "apps/web/components/ai/asks.tsx",
+    "apps/web/components/ai/artifact.tsx",
+    "apps/web/components/ai/frame.tsx",
+    "apps/web/components/ai/markdown.tsx",
+    "apps/web/components/ai/memory-toggle.tsx",
+    "apps/web/components/ai/models.ts",
+    "apps/web/components/ai/panel.tsx",
+    "apps/web/components/ai/reply-text.tsx",
+    "apps/web/components/ai/save-file.ts",
+    "apps/web/components/ai/talk-artifacts.tsx",
+    "apps/web/components/ai/talk-port.tsx",
+    "apps/web/components/ai/talk-quote.tsx",
+    "apps/web/components/ai/use-agent-draft.ts",
+    "apps/web/components/ai/work.tsx",
+    "apps/web/tests/_lib/agent-talk.ts",
+    "apps/web/lib/agent.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2060-one-talk.test.ts",
+    "apps/web/test/k2052-talk.test.ts",
+    "apps/web/tests/k/k2060-one-talk.spec.ts",
+    "apps/web/tests/screens/onboard-interview.spec.ts",
+    "apps/web/tests/screens/onboard-draft.spec.ts",
+    "apps/web/tests/screens/agent-chat.spec.ts",
+    "apps/web/tests/screens/chat-frame.spec.ts",
+    "apps/web/test/k2060-one-talk-agent.test.ts",
+    "apps/web/tests/k/k2060-one-talk-agent.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F5/room/talk.tsx",
+    "apps/web/features/F5/room/talk-port.tsx",
+    "apps/web/features/F5/room/talk-place.css",
+    "apps/web/features/F5/room/room-talk.tsx",
+    "apps/web/features/F5/room/talk-words.ts",
+    "apps/web/features/F5/room/use-talk.ts",
+    "apps/web/features/F5/room/room.css",
+    "apps/web/features/F5/room/room-fixed.css",
+    "apps/web/app/(work)/ai/thread/use-thread-shape.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2060-one-talk.test.ts",
+    "apps/web/test/k2052-talk.test.ts",
+    "apps/web/tests/k/k2060-one-talk-room.spec.ts",
+    "apps/web/tests/k/k762-talk.spec.ts",
+    "apps/web/tests/k/k2015-thread.spec.ts",
+    "apps/web/tests/k/k2031-thread.spec.ts",
+    "apps/web/tests/k/k2042-quota-stop.spec.ts",
+    "apps/web/tests/k/k2060-one-talk.spec.ts",
+    "apps/web/test/k2060-one-talk-room.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F5/room/ticket-talk.tsx",
+    "apps/web/features/F5/room/ticket-talk-panel.tsx",
+    "apps/web/features/F5/room/create-talk.tsx",
+    "apps/web/features/F5/room/create-talk-aside.tsx",
+    "apps/web/features/F5/room/draft-words.ts",
+    "apps/web/features/F5/room/use-draft-talk.ts",
+    "apps/web/features/F5/room/use-ticket-talk.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2060-one-talk-ticket.spec.ts",
+    "apps/web/tests/k/k764-ticket-talk.spec.ts",
+    "apps/web/tests/k/k767-create-talk.spec.ts",
+    "apps/web/tests/k/k2060-one-talk.spec.ts",
+    "apps/web/test/k2060-one-talk-room.test.ts"
    ]
   }
  ],
@@ -12049,7 +12178,7 @@
   "apps/web/test/k1402-shell-view.test.ts": "ワークスペースの切り替えの成功の道で外枠の表示の値を消すかを features/F10/account/me-menu.tsx と features/F10/account/use-leave.ts の字で確かめる・K-1402",
   "apps/web/tests/k/k1403-detail-loading.spec.ts": "頁の道の読み込み（app/(work)/tickets/[id]/loading.tsx）が DetailSkeleton を返すことと、features/F4/create-ticket/detail-skeleton.tsx が ./ticket-detail.css を読むことを字で確かめる・K-1403",
   "apps/web/test/k1407-fold-for-search.test.ts": "サーバーの app.search_norm の最後の定義を packages/db/migrations の *.sql から読み、foldForSearch と同じ規則かを字で確かめる・K-1407",
-  "apps/web/tests/k/k1408-fold-search.spec.ts": "画面の中で名前を絞る 5 つのファイル（features/F4/create-ticket/notify-picker.tsx・features/F6/thread/mention.ts・features/F8/handover/views.tsx・features/F10/members/use-group-add.ts・components/ai/mention-pick.ts）と components/ai/composer.tsx（mentionCandidates を呼ぶ）と選ぶ欄 components/k/kselect.tsx が lib/fold-for-search の matchesSearch を使い、自前のそろえを持たないかを字で確かめる・K-1408",
+  "apps/web/tests/k/k1408-fold-search.spec.ts": "画面の中で名前を絞る 5 つのファイル（features/F4/create-ticket/notify-picker.tsx・features/F6/thread/mention.ts・features/F8/handover/views.tsx・features/F10/members/use-group-add.ts・components/ai/mention-pick.ts）と components/k/talk/composer.tsx（mentionCandidates を呼ぶ）と選ぶ欄 components/k/kselect.tsx が lib/fold-for-search の matchesSearch を使い、自前のそろえを持たないかを字で確かめる・K-1408",
   "apps/web/test/k1409-ops-view.test.ts": "試験ごとに作り物の置き場（window.localStorage）を入れ替えてから lib/shell-view・lib/ops-shell-api・lib/api/client を動的 import で読む（ファイルは読まない）・K-1409",
   "apps/web/tests/k/k1410-peek-parts.spec.ts": "開発用の置き場 apps/web/app/(dev)/dev/mock/v104-detail/mocks.tsx の状態の並びと、部品 features/F4/ticket-peek・features/F7/overview/pick-group の .tsx・.css を読む（K-1410）",
   "apps/web/test/k1413-hover-face.test.ts": "apps/web の全部の .css を git ls-files で読み、面を塗る :hover の規則の形（hover-face の間と角丸）を見る（K-1413）",

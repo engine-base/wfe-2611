@@ -4,6 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hideRealBridge, loginAs, setupStep, signupViaApi } from "../_lib/api";
 import { startAgentBridge, type AgentBridge } from "../_lib/agent-bridge";
+import { attachTo, boxOf, hearOf, plusOf, talkOf } from "../_lib/agent-talk";
 
 test.describe.configure({ timeout: 180_000 });
 let bridges: AgentBridge[] = [];
@@ -46,23 +47,21 @@ async function panelReady(page: Page): Promise<U & { sid: string }> {
   await loginAs(page, u.token);
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto("/dev/shell?screen=today&ps=PS3&live=1");
-  await expect(page.locator(".aipanel [data-part='conversation']")).toBeVisible({ timeout: 30_000 });
+  await expect(talkOf(page.locator(".aipanel"))).toBeVisible({ timeout: 30_000 });
   return { ...u, sid: b.sid };
 }
 const panel = (page: Page) => page.locator(".aipanel");
-test("USH-02-030 USH-02-031 右パネル：＋で選んだ資料が入力欄の上に並ぶ。マイクで話すと文字になる", async ({ page }) => {
+test("USH-02-030 USH-02-031 右パネル：＋で選んだ資料が入力欄の上に並ぶ。「声で入力」で話すと文字になる", async ({
+  page,
+}) => {
   await fakeSpeech(page, "パネルで声");
   await panelReady(page);
   const p = panel(page);
-  const chooser = page.waitForEvent("filechooser");
-  await p.getByRole("button", { name: "資料・画像を付ける" }).click();
-  await (
-    await chooser
-  ).setFiles({ name: "台帳.csv", mimeType: "text/csv", buffer: Buffer.from("日付,金額\n9/1,1000\n") });
-  await expect(p.locator("[data-att-state='ok']")).toContainText("台帳.csv", { timeout: 20_000 });
-  await p.getByRole("button", { name: "声で入力" }).click();
-  await expect(p.locator(".rec")).toContainText("聞いています");
-  await expect(p.getByRole("textbox", { name: "自分のAIに書く" })).toHaveValue("パネルで声", { timeout: 5_000 });
-  await p.locator(".rec").getByRole("button", { name: "止める" }).click();
-  await expect(p.locator(".rec")).toHaveCount(0);
+  // K-2060：会話は共通の部品 AiTalk。右パネルは狭いので、資料も声も「＋」の中にある
+  await attachTo(p, { name: "台帳.csv", mimeType: "text/csv", buffer: Buffer.from("日付,金額\n9/1,1000\n") });
+  await plusOf(p, "声で入力");
+  await expect(hearOf(p)).toContainText("聞いています");
+  await expect(boxOf(p, "高本AI")).toHaveValue("パネルで声", { timeout: 5_000 });
+  await hearOf(p).getByRole("button", { name: "終える" }).click();
+  await expect(hearOf(p)).toHaveCount(0);
 });

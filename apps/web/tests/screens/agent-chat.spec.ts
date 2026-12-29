@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { admin, claimBridge, ensureGoalKind, loginAs, setupStep, signupViaApi } from "../_lib/api";
+import { mineOf, talkOf } from "../_lib/agent-talk";
 
 const lastPrompt = async (memberId: string) =>
   (
@@ -27,20 +28,19 @@ test("SCR-ONBOARD-DRAFT-047 SCR-ONBOARD-DRAFT-048 たたき台の画面で違う
   await page.goto("/onboard/draft");
   await page.getByRole("button", { name: "違うところを言う" }).click(); // モックの「会話で直す」の状態へ（D-108.5）
   const chat = page.locator("[data-draft-chat]");
-  await expect(chat.locator('[data-part="conversation"]')).toBeVisible({ timeout: 15_000 });
+  await expect(talkOf(chat)).toBeVisible({ timeout: 15_000 });
   await chat.getByPlaceholder("違うところを言う").fill("目標は四半期ごとにして");
   await chat.getByRole("button", { name: "送る" }).click();
-  await expect(chat.locator('[data-who="me"]').last()).toContainText("目標は四半期ごとにして");
+  await expect(mineOf(chat).last()).toContainText("目標は四半期ごとにして");
   const p = await lastPrompt(u.memberId);
   expect(p).toContain("いま見ている画面：たたき台を確かめる");
   expect(p).toContain("目標 1 件");
   await page.goto("/onboard/interview");
-  await expect(page.locator('[data-who="me"]').last(), "聞き取りの画面でも同じ 1 本").toContainText(
-    "目標は四半期ごとにして",
-    { timeout: 15_000 },
-  );
+  await expect(mineOf(page).last(), "聞き取りの画面でも同じ 1 本").toContainText("目標は四半期ごとにして", {
+    timeout: 15_000,
+  });
 });
-test("USH-02-025 別の会話の作りは検査で赤になる（chat_one の自己検査：何も無ければ緑・7 種の違反を赤・片付けると緑。いまのコードとモックは緑）", async () => {
+test("USH-02-025 別の会話の作りは検査で赤になる（chat_one の自己検査：何も無ければ緑・7 種の違反と、会話の書く欄の別の作りを赤・片付けると緑。いまのコードとモックは緑）", async () => {
   const root = join(process.cwd(), "..", "..");
   const self = execFileSync(process.execPath, [join(root, "scripts/ci/chat_one.test.mjs")], {
     cwd: root,

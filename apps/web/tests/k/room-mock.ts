@@ -103,6 +103,11 @@ export interface RoomMock {
   gate: Promise<void>;
 }
 
+/** 書く口だけ通信を切る：page.route(POSTS, cut)。つなぎ直すのは page.unroute(POSTS, cut) */
+export const POSTS = /\/api\/v1\//;
+export const cut = (route: Route): Promise<void> =>
+  route.request().method() === "POST" ? route.abort("internetdisconnected") : route.fallback();
+
 export const ok = (data: unknown): Reply => ({ status: 200, body: { data } });
 export const err = (status: number, code: string): Reply => ({
   status,

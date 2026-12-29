@@ -1,6 +1,7 @@
 // 共通シェル（T-US-01・02）：4 幅で横溢れ 0・本文の最小幅（D-070）・役割で主ナビが変わる・枠の導出（D-065）・自分のAIのパネル（D-062）
 import { expect, test, type Page } from "@playwright/test";
 import { WIDTHS } from "./_lib/browser";
+import { mineOf, repliesOf, talkOf } from "./_lib/agent-talk";
 import { loginAs, setupStep, signupViaApi } from "./_lib/api";
 
 // 見本の画面（/dev/shell）もログインが要る（2026-09-30 から。ログインせずに開いて .shell が出ず落ちていた）
@@ -95,12 +96,12 @@ test("USH-02-010 USH-02-017 USH-02-018 自分のAIのパネル：会話全体が
   const panel = page.locator(".aipanel");
   await expect(panel).toBeVisible();
   // 中身は会話モードと同じ部品（AgentChat・D-103）。見本の相手は言ったことを受け取ったと返す
-  await expect(panel.locator('[data-part="conversation"]')).toBeVisible();
+  await expect(talkOf(panel)).toBeVisible();
   await panel.getByPlaceholder("続けて話す").fill("受注 10 件いける？");
   await panel.getByRole("button", { name: "送る" }).click();
-  await expect(panel.locator('[data-who="me"]').last()).toContainText("受注 10 件いける？");
-  await expect(panel.locator('[data-who="ai"]').last()).toContainText("受け取りました");
-  await expect(panel.locator('[data-who="ai"]').last(), "見ている画面が自分のAI に添えられる").toContainText("goals");
+  await expect(mineOf(panel).last()).toContainText("受注 10 件いける？");
+  await expect(repliesOf(panel).last()).toContainText("受け取りました");
+  await expect(repliesOf(panel).last(), "見ている画面が自分のAI に添えられる").toContainText("goals");
   await panel.locator(".ap-close").click();
   await expect(panel).toBeHidden();
   await page.locator(".ap-toggle").click();

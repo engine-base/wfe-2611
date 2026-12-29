@@ -1,0 +1,103 @@
+/* PC の会話だけが AiTalk に足す物（agent-chat.tsx・K-2060）。欄そのものの見た目は components/k/talk/talk.css。
+   カード（質問・ブラウザの直し方・成果物）の見た目は chat.css（モックから生成）のまま使い、ここは置き方だけを直す */
+.k-agent-talk {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.k-agent-talk > .k-aitalk {
+  flex: 1 1 auto;
+  height: auto;
+}
+/* 会話の左に絵の列が無いので、カードの字下げを外す */
+.k-agent-talk .kc :is(.qcard, .stopline) {
+  margin-left: 0;
+}
+/* 返事のすぐ下に付ける物は、1 つ上の行にくっつける */
+.k-agent-talk .k-aitalk-rows > li:has(> .k-agent-under) {
+  margin-top: calc(var(--k-s-sm) * -1);
+}
+.k-agent-talk .k-aitalk-rows > li:hover + li > .k-agent-under .k-aitalk-acts {
+  opacity: 1;
+}
+.k-agent-under {
+  display: grid;
+  gap: var(--k-s-sm);
+  min-width: 0;
+}
+.k-agent-under[data-side="me"] {
+  justify-items: end;
+}
+.k-agent-picks {
+  display: flex;
+  flex-wrap: wrap;
+  padding-top: var(--k-s-sm);
+}
+.k-agent-under .fcard {
+  flex-wrap: wrap;
+}
+.k-agent-queued,
+.k-agent-quote {
+  display: flex;
+  align-items: center;
+  gap: var(--k-s-sm);
+  min-width: 0;
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+  color: var(--k-on-surface-variant);
+}
+.k-agent-queued {
+  justify-content: flex-end;
+}
+.k-agent-queued > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.k-agent-queued > button,
+.k-agent-quote > button {
+  flex: none;
+}
+.k-agent-quote > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-agent-note {
+  display: grid;
+  gap: var(--k-s-xs);
+}
+.k-agent-note input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--k-s-xl) - var(--k-s-xs));
+  padding: var(--k-s-xs) var(--k-s-sm);
+  border: var(--k-c-chat-composer-border);
+  border-radius: var(--k-r-md);
+  background: var(--k-c-chat-composer-bg);
+  color: var(--k-on-surface);
+  font: inherit;
+  font-size: var(--k-c-chat-composer-text);
+}
+.k-agent-note p,
+.k-agent-memory {
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+  color: var(--k-on-surface-variant);
+}
+.k-agent-memory {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-s-xs) var(--k-s-sm);
+}
+/* 横に開いた成果物（右端に固定・幅は chat.css の .artdock）の分だけ、会話の場所を空ける */
+@media (min-width: 1180px) {
+  .k-agent-talk[data-art] {
+    padding-inline-end: calc(var(--k-s-2xl) * 5);
+  }
+}

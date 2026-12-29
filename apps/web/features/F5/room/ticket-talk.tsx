@@ -1,13 +1,16 @@
 "use client";
 // チケットの右のパネル「〈名〉のAI」タブ（K-764・キャンバス StAiPanel）と、帯の［AI と話す］（止まった帯の［直し方を AI に伝える］は代表の決め answer=4d049789b537 で無くした）。
 //   そのチケットのことだけを話す（呼んだ人の権限の中だけ読む・やり取りの書き込みも読んでいる）。キャンバスの「区画」「確認をやり直す」「業務の型」
-//   「本文を直す案」は古い物（段 5・10・K-59 の持ち物）なので出さない。会話の部品は talk.tsx と同じ（分身の部屋の「話す」と同じ形）
+//   「本文を直す案」は古い物（段 5・10・K-59 の持ち物）なので出さない。会話の並びと書く欄は、どの場所でも同じ 1 つの部品 AiTalk（K-2060・D-208）
 import { RunSteps } from "@/features/F5/delegate/run-steps";
 import { Bot, ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { Band, BandLine, Button, Callout, Loading } from "@/components/k";
-import { ChatComposer, Thread, type ComposerMode, type Entry } from "./talk";
+import { Band, BandLine, Button, Callout } from "@/components/k";
+import { AiTalk, type TalkPort, type TalkStart, type TalkView } from "@/components/k/talk";
+import type { ComposerMode, Entry } from "./talk";
+import { roomPort } from "./talk-port";
 import "./room.css";
+import "./talk-place.css";
 
 //   スマホ（767 以下・キャンバス MbTalk・MobileDetail）：パネルは詳細の下に積まず、「〈名〉のAI」タブを開いた全画面の別画面にする。
 //   頭に「‹ 〈チケット〉」・タブは 本文／やり取り／〈名〉のAI・帯があればタブの下に・会話は下のタブの上に貼り付く書く欄まで 1 画面（本文は「本文」タブへ戻る）
@@ -49,75 +52,86 @@ export function AiPanelTabs({ me, count }: { me: string; count?: number }) {
   );
 }
 
-/** 会話の場所の形（渡さなければ会話を描く）：読み中・読めない（［もう一度］は呼ぶ側の箱）・見られない */
-export type PanelState = { kind: "loading" } | { kind: "notFound" } | { kind: "box"; box: ReactNode };
-
 export interface PanelProps {
-  /** 「EG-128」など。上の 1 行と「見ている：…」に出す */
+  /** 「EG-128」など。上の 1 行に出す */
   ticket: string;
   entries: readonly Entry[];
-  composer: { text?: string; mode?: ComposerMode; quota?: string; label?: string };
+  composer: { text?: string; mode?: ComposerMode; label?: string };
   /** PC がまだ（PS0）：話せない案内を出す */
   noPc?: boolean;
   /** 止まった・失敗 などの帯（書く欄の上） */
   notice?: ReactNode;
-  /** 動き（K-764）：渡さなければ今の見た目のまま（下絵） */
+  /** 動き（K-764）：渡さなければ見た目だけ（下絵） */
   onText?: (text: string) => void;
   onSend?: () => void;
+  /** 話しかける例か、返事の「もう一度」を押した（その字で言う） */
+  onStarter?: (text: string) => void;
   onStop?: () => void;
   stopping?: boolean;
-  state?: PanelState;
+  /** 会話の場所の形（読み込み中・見られない・読めない）。渡さなければ会話を描く */
+  view?: TalkView;
+  /** 書く欄の上の知らせ（読み直せなかった など。帯の部品は notice に渡す） */
+  notices?: TalkPort["notices"];
 }
 
-const NOT_FOUND = "このチケットは見られません";
+const START: TalkStart = {
+  title: "このチケットのことを話せます",
+  text: "困っていることや、直したいことを書いてください",
+  picks: ["足りない確認項目は？", "本文を短くして"],
+};
+/** PC がまだの間は話せないので、話せるように見せない */
+const START_NO_PC: TalkStart = { title: "まだ話していません" };
+const nothing = (): void => undefined;
 
-function PanelThread({ entries, noPc, state }: { entries: readonly Entry[]; noPc: boolean; state?: PanelState }) {
-  if (state?.kind === "loading") return <Loading />;
-  if (state?.kind === "notFound") return <p className="k-room-note">{NOT_FOUND}</p>;
-  if (state?.kind === "box") return <>{state.box}</>;
-  if (entries.length > 0) return <Thread entries={entries} />;
-  return (
-    <p className="k-room-note">
-      {noPc ? "まだ話していません" : "まだ話していません。このチケットで困っていることや、直したいことを書いてください"}
-    </p>
-  );
-}
-
+/** 右のパネルの中身。高さは置いた所（.k-detail-panel）が渡し、会話だけが流れて書く欄は下に残る（talk-place.css） */
 export function AiPanel({
   ticket,
   entries,
   composer,
   noPc = false,
   notice,
-  onText,
-  onSend,
+  onText = nothing,
+  onSend = nothing,
+  onStarter,
   onStop,
-  stopping,
-  state,
+  stopping = false,
+  view,
+  notices,
 }: PanelProps) {
+  const mode: ComposerMode = noPc ? "no-pc" : (composer.mode ?? "idle");
+  const port = roomPort({
+    view,
+    entries,
+    mode,
+    text: composer.text ?? "",
+    onText,
+    onSend,
+    onStarter,
+    onStop,
+    stopping,
+    notices,
+  });
   return (
-    <div className="k-room-panel" role="region" aria-label="AI と話す">
-      <p className="k-room-aside">{`${ticket} のことを話します ・ やり取りの書き込みも読んでいます`}</p>
-      <div className="k-room-panel-thread">
-        <PanelThread entries={entries} noPc={noPc} {...(state ? { state } : {})} />
-      </div>
-      {noPc ? (
-        <Callout tone="warn" title="PC がまだつながっていません">
-          話すにも PC が要ります。PC をつなぐと、このチケットのことを話せます
-        </Callout>
-      ) : null}
-      {notice}
-      <p className="k-room-looking">{`見ている：${ticket} 本文`}</p>
-      <ChatComposer
-        {...composer}
-        mode={noPc ? "no-pc" : (composer.mode ?? "idle")}
-        placeholder="このチケットのことを話す"
-        {...(onText ? { onText } : {})}
-        {...(onSend ? { onSend } : {})}
-        {...(onStop ? { onStop } : {})}
-        {...(stopping !== undefined ? { stopping } : {})}
-      />
-    </div>
+    <AiTalk
+      port={port}
+      label={composer.label ?? "高本のAI に話す"}
+      placeholder="このチケットのことを話す"
+      head={`${ticket} のことを話します ・ やり取りの書き込みも読んでいます`}
+      // 本文はいつも読むので、外す × は出さない
+      seeing={`${ticket} の本文`}
+      seeingFixed
+      start={noPc ? START_NO_PC : START}
+      notice={
+        <>
+          {noPc ? (
+            <Callout tone="warn" title="PC がまだつながっていません">
+              話すにも PC が要ります。PC をつなぐと、このチケットのことを話せます
+            </Callout>
+          ) : null}
+          {notice}
+        </>
+      }
+    />
   );
 }
 

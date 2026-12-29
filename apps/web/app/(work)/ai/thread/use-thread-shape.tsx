@@ -12,7 +12,7 @@ import { TalkNotice } from "@/features/F5/room/talk";
 import { jstDay, type ConversationRow, type ConversationView } from "@/features/F5/room/talk-words";
 import { NOT_FOUND, NO_RIGHT } from "@/features/F5/room/ticket-talk-panel";
 import { useCloneMe } from "@/features/F5/room/use-clone";
-import type { SayResult } from "@/features/F5/room/use-talk";
+import { reached, type SayResult } from "@/features/F5/room/use-talk";
 import {
   STOPPED,
   runsDown,
@@ -65,7 +65,9 @@ export function useThreadShape(
     mutationFn: async (text: string): Promise<SayResult> => {
       // 体は { text } だけ（K-763 の口の入力。右のパネルの use-ticket-talk.ts と同じ形）
       const body = { text } as unknown as Ops["sendTicketAgentMessage"]["body"];
-      const r = await call("sendTicketAgentMessage", { screenId: SCREEN, params: { id: ticketId ?? "" }, body });
+      const r = await reached(
+        call("sendTicketAgentMessage", { screenId: SCREEN, params: { id: ticketId ?? "" }, body }),
+      );
       return r.ok ? { ok: true, id: conv?.id ?? "", created: false } : { ok: false, err: r };
     },
   });

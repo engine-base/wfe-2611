@@ -9,7 +9,7 @@ import type { Ops } from "@kaname/contracts";
 import { call, type CallErr } from "@/lib/api/call";
 import { getToken } from "@/lib/api/client";
 import type { ConversationView } from "./talk-words";
-import { POLL_MS, TalkError } from "./use-talk";
+import { POLL_MS, TalkError, reached } from "./use-talk";
 
 const SCREEN = "tickets";
 
@@ -46,7 +46,7 @@ export function useTicketSay(ticketId: string) {
     mutationFn: async (text: string): Promise<TicketSayResult> => {
       // 体は { text } だけ（K-763 の口の入力）
       const body = { text } as unknown as Ops["sendTicketAgentMessage"]["body"];
-      const r = await call("sendTicketAgentMessage", { screenId: SCREEN, params: { id: ticketId }, body });
+      const r = await reached(call("sendTicketAgentMessage", { screenId: SCREEN, params: { id: ticketId }, body }));
       return r.ok ? { ok: true } : { ok: false, err: r };
     },
   });

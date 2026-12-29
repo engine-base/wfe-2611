@@ -45,6 +45,7 @@ import remarkMath from "remark-math";
 import remarkCjkFriendly from "remark-cjk-friendly";
 import { kanameLinkView } from "./kaname-link-view";
 import { copyText } from "./copy";
+import { saveFile } from "./save-file";
 
 /** 返事の中の表・csv を成果物に書き出す口（D-106.1）。会話の返事の中でだけ渡される（見本や他の画面では出さない） */
 export type ExportFn = (text: string, format: "md" | "csv") => void;
@@ -324,8 +325,16 @@ function Mermaid({ code, streaming }: { code: string; streaming: boolean }) {
             tertiaryColor: v("--surface"),
           },
         });
-        const r = await mermaid.render(`mm-${id}`, code);
-        if (alive) setSvg(r.svg);
+        // 描く間の仮の箱は頁の外に置く（既定では body の末尾に付き、描き終わるまで頁が 150px 伸びて動く・K-2060）
+        const desk = document.createElement("div");
+        desk.className = "pointer-events-none invisible fixed inset-0 overflow-hidden";
+        document.body.append(desk);
+        try {
+          const r = await mermaid.render(`mm-${id}`, code, desk);
+          if (alive) setSvg(r.svg);
+        } finally {
+          desk.remove();
+        }
       })
       .catch(() => alive && setFailed(true));
     return () => {
@@ -445,12 +454,7 @@ function MdTable({ node, children }: { node?: HElement; children?: ReactNode }) 
 function downloadCsv(rows: string[][]) {
   const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const csv = "\ufeff" + rows.map((r) => r.map(esc).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "表.csv";
-  a.click();
-  URL.revokeObjectURL(url);
+  saveFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), "表.csv");
 }
 
 // ---- 目次（長い返事・見出しが 3 つ以上）
@@ -584,7 +588,12 @@ function makeComponents(streaming: boolean): Components {
       </details>
     ),
     img: ({ src, alt }) =>
-      typeof src === "string" ? (
+      typeof src !== "string" ? null : !ownImage(src) ? (
+        // よその画像は開いただけで取りに行かせない（住所に中身を載せて外へ出す仕掛けを止める・K-2060）。押した時だけ開くリンクにする
+        <a href={src} target="_blank" rel="noopener noreferrer">
+          {alt || "画像を開く"}
+        </a>
+      ) : (
         <figure className="imgbox">
           <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`${alt ?? "画像"}を大きく開く`}>
             {/* 返事の中の画像は大きさが分からないので、そのまま出す（押すと大きく） */}
@@ -592,8 +601,21 @@ function makeComponents(streaming: boolean): Components {
           </a>
           {alt ? <figcaption>{alt} · 押すと大きく</figcaption> : null}
         </figure>
-      ) : null,
+      ),
   };
+}
+
+/** 比べるためだけの住所（本物の住所はサーバーで描く時に分からない） */
+const HERE = "https://kaname.invalid";
+/** Kaname と同じ住所の画像か（/ で始まる道だけ）。字の形でなく、ブラウザと同じ読み方で開く先を出して比べる
+ *  （ブラウザはタブや改行を落として読むので、「/<タブ>/よそ」はよその住所になる）。制御文字を含む物は、それだけで断る */
+export function ownImage(src: string): boolean {
+  if (!src.startsWith("/") || [...src].some((c) => c < " " || c === "\u007f")) return false;
+  try {
+    return new URL(src, HERE).origin === HERE;
+  } catch {
+    return false;
+  }
 }
 
 /** 返事 1 つ分の書式。streaming の間は崩れを閉じ、色付け・図は書き終わってから */

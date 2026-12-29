@@ -35,7 +35,8 @@ const places = async (page: Page) => {
   await answer("me/ai-links", { available: { chatgpt: true }, items: [] });
   await answer("llm-routes", BASE);
 };
-const send = (p: Page) => p.locator(".k-room-composer").getByRole("button", { name: "送る", exact: true });
+// K-2060：書く欄は共通の部品 AiTalk（.k-aitalk-box）
+const send = (p: Page) => p.locator(".k-aitalk-box").getByRole("button", { name: "送る", exact: true });
 
 test("K2042-UI-001 分身との会話（管理者でない人・PC なし・枠切れ）：書く欄は開いたまま。送ると 1 回だけ自分の AI との連携へ移り、頭に来た訳が 1 文。戻ると書いた字が欄に戻る", async ({
   page,

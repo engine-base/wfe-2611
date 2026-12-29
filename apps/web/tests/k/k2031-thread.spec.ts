@@ -139,7 +139,13 @@ test("K2031-UI-043 AI があなたの答えを待っている（開いている�
     status: 200,
     body: {
       data: threadView({
-        messages: [msgOf({ who: "ai", at: at(0, "09:21"), text: "値引きに応じるかどうかは、私では決められません。どうしますか？" })],
+        messages: [
+          msgOf({
+            who: "ai",
+            at: at(0, "09:21"),
+            text: "値引きに応じるかどうかは、私では決められません。どうしますか？",
+          }),
+        ],
       }),
     },
   });
@@ -151,7 +157,8 @@ test("K2031-UI-043 AI があなたの答えを待っている（開いている�
   const lists = m.listQueries.length;
   withRows(m, ROWS("working"));
   await composerOf(page).fill("1 割まで");
-  await page.locator(".k-room-composer").getByRole("button", { name: "送る", exact: true }).click();
+  // K-2060：書く欄は共通の部品 AiTalk（.k-aitalk-box）
+  await page.locator(".k-aitalk-box").getByRole("button", { name: "送る", exact: true }).click();
   await expect.poll(() => m.ticketSays.length).toBe(1);
   await expect.poll(() => m.listQueries.length).toBeGreaterThan(lists);
   await expect(waitBand(page)).toHaveCount(0);
@@ -190,7 +197,9 @@ test("K2031-UI-046 スマホ（375）：?c 無しは一覧だけで、スレッ�
   await openThread(page, "/ai/thread", 375);
   await expect(rowsOf(page)).toHaveCount(6);
   await expect(subs(page).nth(2)).toHaveText("スレッド ・ あなたの答え待ち ・ 今日 09:21");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  );
   await rowsOf(page).nth(1).click();
   await expectArrived(page, new RegExp(`/ai/thread\\?c=${TCONV}$`));
 });

@@ -12,15 +12,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
 import { Callout, errorText } from "@/components/k";
+import type { TalkNotice as TalkNoticeRow } from "@/components/k/talk";
 import type { CallErr } from "@/lib/api/call";
-import { PcNone, RoomFailed, RoomLoading } from "./overview";
+import { PcNone } from "./overview";
 import { useMobileChat } from "./room-pages";
 import { roomName } from "./room-words";
 import { TalkBody, TalkNotice, type ComposerMode, type ConvItem, type Entry } from "./talk";
-import { talkBox } from "./flow-box";
+import { aiTool, rereadFailed, rereadNotice, roomView, type RoomRead } from "./talk-port";
 import { openTalkStream } from "./talk-stream";
 import {
   jstDay,
+  leftAfter,
   stopNotice,
   toConvItems,
   toEntries,
@@ -93,25 +95,12 @@ function CatalogNotice({ code, title }: { code: string; title?: string }) {
   );
 }
 
-/** 開いた時は会話を一番下（新しい行）へ。古い行を上に足したときは巻いた位置を保つ */
-function useScrollKeeper(openId: string | null, loaded: boolean, olderCount: number) {
-  const before = useRef<number | null>(null);
-  useEffect(() => {
-    if (openId && loaded) {
-      const box = talkBox();
-      box.scrollTop = box.scrollHeight;
-    }
-  }, [openId, loaded]);
-  useLayoutEffect(() => {
-    if (before.current === null) return;
-    const box = talkBox();
-    box.scrollTop += box.scrollHeight - before.current;
-    before.current = null;
-  }, [olderCount]);
-  return () => {
-    before.current = talkBox().scrollHeight;
-  };
-}
+const swapNotice = (onPick: () => void): TalkNoticeRow => ({
+  id: "swap",
+  tone: "info",
+  text: "ChatGPT に替えると、PC が無くても話せます",
+  act: { label: "ChatGPT で話す", onClick: onPick },
+});
 
 export function RoomTalkPage(port: TalkPort = {}) {
   const sp = useSearchParams();
@@ -231,8 +220,6 @@ function RoomTalk({
     };
   }, [openId, reread]);
 
-  const markOlder = useScrollKeeper(openId, view !== undefined, older.rows.length);
-
   const [text, setText] = useState("");
   // 運営の AI の枠切れで移る前に残した字を、戻って来た時に 1 回だけ欄へ戻す（K-2042）
   const keptAt = `room${base}`;
@@ -254,14 +241,16 @@ function RoomTalk({
   const sayPending = say.isPending || Boolean(shape.say?.pending);
 
   // 二度押しの守り：isPending は次の描き直しまで偽のままなので、同じ瞬間の 2 回目は印（ref）で止める（K762-UI-008）
-  const send = async () => {
-    if (sending.current || sayPending || text.trim() === "") return;
+  //   pick：始める前の例か、返事の「もう一度」の言葉。欄の字ではなくその言葉を言い、書きかけの字には触らない
+  const send = async (pick?: string) => {
+    const words = pick ?? text;
+    if (sending.current || sayPending || words.trim() === "") return;
     sending.current = true;
     const run = shape.say
-      ? shape.say.run(text)
+      ? shape.say.run(words)
       : say.mutateAsync({
           current: isNew ? null : (openId ?? null),
-          text,
+          text: words,
           ...(viaServer ? { provider: "chatgpt" as const } : {}),
         });
     const r = await run.finally(() => {
@@ -270,15 +259,17 @@ function RoomTalk({
     if (!r.ok) {
       const moveTo = quotaHref(r.err);
       if (moveTo) {
-        keepWords(keptAt, text);
+        keepWords(keptAt, words);
         return router.push(moveTo as Route);
       }
+      // 例・もう一度を押して断られた時は、欄が空ならその字を入れて送り直せるようにする
+      setText((cur) => cur || words);
       const refused = shape.sayText?.(r.err) ?? null;
       return setSayNote(refused !== null ? { kind: "text", text: refused } : sayNoticeOf(r.err));
     }
     asked.current = true;
     setSayNote(null);
-    setText("");
+    if (pick === undefined) setText((cur) => leftAfter(cur, words));
     // 一覧は kinds つきの鍵も同じ頭なので、頭で当てて読み直す
     void qc.invalidateQueries({ queryKey: CONVS_KEY });
     if (r.created) router.replace(go(`?c=${r.id}`), { scroll: false });
@@ -332,23 +323,29 @@ function RoomTalk({
     );
 
   const err = conv.error instanceof TalkError ? conv.error : null;
-  const notFound = err?.status === 404;
-  const main =
-    openId && !notFound && conv.isError ? (
-      <RoomFailed onRetry={() => void conv.refetch()} />
-    ) : openId && conv.isPending ? (
-      <RoomLoading />
-    ) : undefined;
+  const startNew = () => router.push(go("?new=1"), { scroll: false });
+  const read: RoomRead = {
+    pending: openId !== null && conv.isPending,
+    status: openId !== null && conv.isError ? (err?.status ?? 0) : null,
+    has: view !== undefined,
+    gone: "この会話はありません",
+    onRetry: () => void conv.refetch(),
+    onNew: startNew,
+  };
 
   const ids = new Set(view?.messages.map((m) => m.id));
   const messages: MessageView[] = [...older.rows.filter((m) => !ids.has(m.id)), ...(view?.messages ?? [])];
-  const onTop =
+  const olderPort =
     view && hasMore
-      ? () => {
-          markOlder();
-          void older.load(messages[0]);
-        }
+      ? { more: true, busy: older.busy, failed: older.failed, onLoad: () => void older.load(messages[0]) }
       : undefined;
+  const aiPick = shape.say ? undefined : aiTool(ai);
+  // PC が使えなくても ChatGPT なら話せる。狭い幅では AI の選びが「＋」の中に入るので、ここにも道を出す
+  const canSwap = aiPick !== undefined && !viaServer && (pcOff || sayNote?.kind === "pc");
+  const portNotices = [
+    ...(canSwap ? [swapNotice(() => ai.pick("chatgpt"))] : []),
+    ...(rereadFailed(read) ? [rereadNotice(read.onRetry)] : []),
+  ];
 
   return (
     <TalkBody
@@ -358,13 +355,15 @@ function RoomTalk({
       {...tools}
       entries={view ? (shape.entries?.(toEntries(messages, work, today)) ?? toEntries(messages, work, today)) : []}
       mview={mview}
-      notFound={notFound}
-      {...(main ? { main } : {})}
+      threads={port.kinds !== undefined}
+      view={roomView(read)}
+      older={olderPort}
+      notices={portNotices}
+      {...(aiPick ? { tools: { model: aiPick } } : {})}
       {...(notices.length ? { notice: <>{notices}</> } : {})}
-      {...(onTop ? { onTop } : {})}
       {...(shapeOff !== null ? { startNoPc: false } : {})}
       onPick={(id) => router.push(go(`?c=${id}`), { scroll: false })}
-      onNew={() => router.push(go("?new=1"), { scroll: false })}
+      onNew={startNew}
       onBack={() => router.push(go(""), { scroll: false })}
       composer={{
         text,
@@ -374,9 +373,9 @@ function RoomTalk({
         offPlaceholder: shapeOff ?? (stopped?.off ? "PC を開くと話せます" : "PC をつなぐと話せます"),
         onText: setText,
         onSend: () => void send(),
+        onStarter: (words) => void send(words),
         onStop: () => void doStop(),
         stopping,
-        ...(ai.canPick && !shape.say ? { ai: { value: ai.value, onPick: ai.pick } } : {}),
       }}
     />
   );

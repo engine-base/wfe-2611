@@ -2,7 +2,7 @@
 //   画面：/setup/bridge（K-57 の features/F3/connect-pc）。正のモック：/dev/mock/f3-pc の pc-bridge-outdated・pc-bridge-reinstalling・pc-bridge-reinstall-error・pc-bridge-outdated-phone
 //   （本番と同じ部品 apps/web/features/F3/connect-pc/pc-row-parts.tsx の BridgeReinstall・OsWarning。K-369 が本線に入れる）。
 //   代表の答え answer=7cf148a79dc9（2026-11-19）：前の「PC をつなぐ」画面（K-367 が消す）にだけあった「Bridge が古いとき入れ直す口」を、新しい画面の PC の行に足す。
-//   会話の帯（E-CONN-012・components/ai/agent-chat.tsx）の「PC の状態を見る」は /setup/bridge へ来るので、来た先で入れ直せる。
+//   会話の帯（E-CONN-012・components/ai/talk-port.tsx）の「PC の状態を見る」は /setup/bridge へ来るので、来た先で入れ直せる。
 //   「古い」は一覧 listMyDevices の自己診断 health の fix=update の行（ok false・口が約束の版より前の Bridge の知らせに足す・K-57 の OUTDATED_CHECK）。
 //   口（listMyDevices・downloadBridgeRelease）は網の手前（page.route）で差し替える。本人の Bridge（127.0.0.1:38617）には届かせない。
 //   固定の待ち（waitForTimeout）は使わない：答えを待たせる行は約束で止めて放す。テストはチケットを切る人が書き、実装する人は変えない（D-128.125）
@@ -311,12 +311,16 @@ test("K375-UI-013 守り：PC 2 台とも古く 2 台目で受け取る：知ら
   await expect(part(page).locator("[data-os-warning]")).toHaveCount(0);
 });
 
-test("K375-UI-014 入口：会話の帯（components/ai/agent-chat.tsx の [data-bridge-outdated]・E-CONN-012）の「PC の状態を見る」の行き先は /setup/bridge で、そこへ来ると古い行に入れ直す区画が出る", async ({
+test("K375-UI-014 入口：会話の帯（components/ai/talk-port.tsx の古い Bridge の知らせ・E-CONN-012）の「PC の状態を見る」の行き先は /setup/bridge で、そこへ来ると古い行に入れ直す区画が出る", async ({
   page,
 }) => {
-  const src = readFileSync(join(ROOT, "apps/web/components/ai/agent-chat.tsx"), "utf8");
-  const band = src.slice(src.indexOf("data-bridge-outdated"));
-  const href = /<Link href="([^"]+)">PC の状態を見る<\/Link>/.exec(band)?.[1];
+  // K-2060：帯は共通の会話の部品 AiTalk の知らせになり、行き先は talk-port.tsx の PC_PAGE の 1 つが持つ
+  const src = readFileSync(join(ROOT, "apps/web/components/ai/talk-port.tsx"), "utf8");
+  const href = /const PC_PAGE = \{ label: "PC の状態を見る", href: "([^"]+)" \}/.exec(src)?.[1];
+  const at = src.indexOf('id: "old"');
+  expect(at, "古い Bridge の知らせが在る").toBeGreaterThan(-1);
+  const band = src.slice(at);
+  expect(band.slice(0, band.indexOf("});")), "古いの知らせの一手が PC_PAGE").toContain("act: PC_PAGE");
   expect(href, "古いの帯に「PC の状態を見る」がある").toBe("/setup/bridge");
   await mockApi(page, [dev(D1, MAC), mini()]);
   await page.setViewportSize({ width: 1440, height: 1000 });

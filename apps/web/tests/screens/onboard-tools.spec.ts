@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { admin, loginAs, setupStep, signupViaApi } from "../_lib/api";
 import { startAgentBridge, type AgentBridge } from "../_lib/agent-bridge";
+import { boxOf, repliesOf, workOf } from "../_lib/agent-talk";
 
 let bridge: AgentBridge | null = null;
 test.afterEach(() => {
@@ -19,18 +20,18 @@ test("CHT-25-002 CHT-25-004 CHT-25-005 はじめの設定で話すと、自分�
   await loginAs(page, u.token);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/onboard/interview");
-  const box = page.getByRole("textbox", { name: "自分のAIに書く" });
+  const box = boxOf(page);
   await expect(box).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("button", { name: /毎回聞く/ }), "許可のモードは既定の毎回聞く").toBeVisible();
   await box.fill("たたき台を置いて");
   await box.press("Enter");
   // 作業の行に人が読む言葉で出る
-  await expect(page.locator("[data-working]")).toContainText(/たたき台に(目標|台帳|担当業務)を置いています/, {
+  await expect(workOf(page)).toContainText(/たたき台に(目標|台帳|担当業務)を置いています/, {
     timeout: 15_000,
   });
-  const last = page.locator('.msg[data-who="ai"]:not([data-streaming])').last();
+  const last = repliesOf(page).last();
   await expect(last).toContainText("たたき台に置きました：今期の売上・案件台帳・見積の下書き", { timeout: 20_000 });
-  await expect(page.locator('[data-part="ask"]'), "許可の問いは出ない").toHaveCount(0);
+  await expect(page.getByRole("group", { name: "許可の問い" }), "許可の問いは出ない").toHaveCount(0);
   // たたき台の画面にそのまま出る
   await page.goto("/onboard/draft");
   const n = page.locator("[data-state='n']");
@@ -61,27 +62,29 @@ test("CHT-30-001 CHT-30-002 作業中は 1 行が切り替わり、道具の行�
   await loginAs(page, u.token);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/onboard/interview");
-  const box = page.getByRole("textbox", { name: "自分のAIに書く" });
+  const box = boxOf(page);
   await expect(box).toBeVisible({ timeout: 20_000 });
   await box.fill("たたき台を置いて");
   await box.press("Enter");
   const seen = new Set<string>();
-  const w = page.locator("[data-working]");
+  const w = workOf(page);
   await expect(w).toBeVisible({ timeout: 15_000 });
   for (let i = 0; i < 40 && (await w.count()); i++) {
     const t = await w
-      .locator(".ws")
+      .locator(".k-aitalk-work-text")
       .textContent()
       .catch(() => null);
     if (t) seen.add(t);
-    expect(await page.locator(".wtool").count(), "道具の行は並ばない").toBe(0);
-    await expect.poll(() => w.locator(".wl").count(), "作業の行は 1 行").toBeLessThanOrEqual(1);
+    // K-2060：作業の行は共通の会話の部品の 1 行。下に並ぶのは手順だけで、道具の行（li）は 1 つも無い
+    expect(await w.locator("li:not(ol[aria-label='手順'] > li)").count(), "道具の行は並ばない").toBe(0);
+    expect(await w.count(), "作業の区画は 1 つ").toBeLessThanOrEqual(1);
+    await expect.poll(() => w.locator(".k-aitalk-work-text").count(), "作業の行は 1 行").toBeLessThanOrEqual(1);
     await page.waitForTimeout(100);
   }
   const all = [...seen].join(" / ");
   expect(all).toMatch(/たたき台に(目標|台帳|担当業務)を置いています：/);
   expect(all).not.toContain("mcp__");
-  await expect(page.locator('.msg[data-who="ai"]:not([data-streaming])').last()).toContainText("たたき台に置きました", {
+  await expect(repliesOf(page).last()).toContainText("たたき台に置きました", {
     timeout: 20_000,
   });
   expect(await page.locator("body").innerText()).not.toContain("mcp__");
@@ -93,11 +96,11 @@ test("CHT-30-003 自分のAI の返事に絵文字は出さない（書いてき
   await setupStep(u.memberId, 2);
   await loginAs(page, u.token);
   await page.goto("/onboard/interview");
-  const box = page.getByRole("textbox", { name: "自分のAIに書く" });
+  const box = boxOf(page);
   await expect(box).toBeVisible({ timeout: 20_000 });
   await box.fill("絵文字で答えて");
   await box.press("Enter");
-  const last = page.locator('.msg[data-who="ai"]:not([data-streaming])').last();
+  const last = repliesOf(page).last();
   await expect(last).toContainText("目標を置きました", { timeout: 20_000 });
   const t = await last.innerText();
   expect(t).not.toMatch(/\p{Emoji_Presentation}/u);
