@@ -3,6 +3,8 @@
 //   （代表 OK：2026-11-23）。口は網の手前で差し替える（ticket-talk-mock.ts の mockTicketTalk・詳細は approve-complete.harness.ts の mockApi）。
 //   差し込み口は K-730 の TalkActSlot・TicketAiTabButtonSlot・TicketAiTabSlot（先のファイル fills/talk.tsx）。「見たもの」の 1 行は出さない（D-153.34）。
 //   固定の待ちは使わない。name は { exact: true }。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
+//   K-2060・D-208：会話の並びと書く欄を、どの場所でも同じ 1 つの部品 AiTalk（.k-aitalk）に替えたので、探す所と、返事を書式つきで出す所だけを新しい形に直した。
+//     頭の字は「本文とやり取りの書き込みを読んでいます」（前は別の行だった「見ている：〈チケット〉 本文」をここに合わせた）
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { openTicket, bandOf, k62Band } from "../features/F5/approve-complete.harness";
 import { MATCH_WIDTHS, matchMock } from "./stage2-match";
@@ -46,9 +48,10 @@ const STOPPED = {
   },
 };
 const send = (p: Page) => aiRegion(p).getByRole("button", { name: "送る", exact: true });
-const stopBtn = (p: Page) =>
-  aiRegion(p).locator(".k-room-composer").getByRole("button", { name: "止める", exact: true });
-const bubbles = (p: Page) => aiRegion(p).locator(".k-room-msg");
+const stopBtn = (p: Page) => aiRegion(p).locator(".k-aitalk-box").getByRole("button", { name: "止める", exact: true });
+/** 人の言葉と AI の返事の行（日付・作業中・知らせは数えない） */
+const bubbles = (p: Page) => aiRegion(p).locator('.k-aitalk-rows > li:is([data-kind="me"], [data-kind="ai"])');
+const startBox = (p: Page) => aiRegion(p).locator(".k-aitalk-start-box");
 const openAi = async (p: Page) => {
   await aiTab(p).click();
   await expect(aiRegion(p)).toBeVisible();
@@ -63,8 +66,8 @@ test("K764-UI-001 入口：右のパネルのタブ「高本のAI」が押せる
   expect(t.reads).toBe(0);
   await openAi(page);
   await expect(aiTab(page)).toHaveAttribute("aria-current", "page");
-  await expect(aiRegion(page).locator(".k-room-aside")).toHaveText(
-    "EG-133 のことを話します ・ やり取りの書き込みも読んでいます",
+  await expect(aiRegion(page).locator(".k-aitalk-head")).toHaveText(
+    "EG-133 のことを話します ・ 本文とやり取りの書き込みを読んでいます",
   );
   await expect.poll(() => t.reads).toBe(1);
 });
@@ -75,28 +78,34 @@ test("K764-UI-002 まだ話していない：会話が無ければ「まだ話�
   await mockTicketTalk(page);
   await openTicket(page);
   await openAi(page);
-  await expect(aiRegion(page).locator(".k-room-note")).toHaveText(
-    "まだ話していません。このチケットで困っていることや、直したいことを書いてください",
-  );
+  await expect(startBox(page).locator("h2")).toHaveText("まだ話していません");
+  await expect(startBox(page).locator("p")).toHaveText("このチケットで困っていることや、直したいことを書いてください");
   await expect(panelBox(page)).toHaveAttribute("placeholder", "このチケットのことを話す");
 });
 
-test("K764-UI-003 会話：在る会話は吹き出し（人は右・AI は左・時刻）で出る。「見たもの」の 1 行は出さない（D-153.34）・字は HTML にしない", async ({
+test("K764-UI-003 会話：在る会話は人の言葉（右の吹き出し）と AI の返事・時刻で出る。「見たもの」の 1 行は出さない（D-153.34）。人の言葉は書かれたとおり・返事は書式つきで、動く HTML は消す（K-2060）", async ({
   page,
 }) => {
   await mockTicketTalk(page, {
     session: session({
-      messages: [...PANEL_MSGS(), msgOf({ who: "ai", at: at(0, "10:42"), text: "<img src=x>は字のまま" })],
+      messages: [
+        ...PANEL_MSGS(),
+        msgOf({ who: "me", at: at(0, "10:42"), text: "<b>太字</b>は字のまま" }),
+        msgOf({ who: "ai", at: at(0, "10:42"), text: '**10/19** を外します<script>alert("x")</script>' }),
+      ],
     }),
   });
   await openTicket(page);
   await openAi(page);
-  await expect(bubbles(page)).toHaveCount(3);
-  await expect(bubbles(page).nth(0)).toHaveAttribute("data-who", "me");
-  await expect(bubbles(page).nth(1).locator(".k-room-msg-time")).toHaveText("10:41");
+  await expect(bubbles(page)).toHaveCount(4);
+  await expect(bubbles(page).nth(0)).toHaveAttribute("data-kind", "me");
+  await expect(bubbles(page).nth(1)).toHaveAttribute("data-kind", "ai");
+  await expect(bubbles(page).nth(1).locator(".k-aitalk-acts time")).toHaveText("10:41");
   await expect(aiRegion(page).locator(".k-room-took")).toHaveCount(0);
-  await expect(bubbles(page).nth(2).locator("img")).toHaveCount(0);
-  await expect(bubbles(page).nth(2)).toContainText("<img src=x>は字のまま");
+  await expect(bubbles(page).nth(2).locator(".k-aitalk-bubble")).toHaveText("<b>太字</b>は字のまま");
+  await expect(bubbles(page).nth(3).locator("strong")).toHaveText("10/19");
+  await expect(bubbles(page).nth(3).locator(".k-aitalk-reply")).toHaveText("10/19 を外します");
+  await expect(aiRegion(page).locator("script")).toHaveCount(0);
 });
 
 test("K764-UI-004 言う：書いて［送る］で sendTicketAgentMessage に 1 回（体は { text } だけ）・欄が空になり会話を読み直す。二度押しでも 1 回", async ({
@@ -128,7 +137,9 @@ test("K764-UI-005 作業中と止める：work が在れば作業中の 1 行と
   });
   await openTicket(page);
   await openAi(page);
-  await expect(aiRegion(page).locator(".k-room-work")).toHaveText("考えています…（EG-097 の単価を確かめています）");
+  await expect(aiRegion(page).locator(".k-aitalk-work > p")).toHaveText(
+    "考えています…（EG-097 の単価を確かめています）",
+  );
   await stopBtn(page).click();
   await expect.poll(() => t.stops).toEqual([TCONV]);
 });
@@ -143,7 +154,7 @@ test("K764-UI-006 書きながらと流れ：partial があれば書いている
   await openTicket(page);
   expect(t.streams.length).toBe(0);
   await openAi(page);
-  await expect(aiRegion(page).locator(".k-room-caret")).toHaveCount(1);
+  await expect(aiRegion(page).locator(".k-aitalk-reply[data-live]")).toHaveCount(1);
   await expect.poll(() => t.streams).toEqual([TCONV]);
   await expect.poll(() => t.reads).toBe(2);
 });
@@ -178,21 +189,22 @@ test("K764-UI-008 PC がまだ：pc が none なら「まだ話していませ�
   await mockTicketTalk(page, { pc: "none" });
   await openTicket(page);
   await openAi(page);
-  await expect(aiRegion(page).locator(".k-room-note")).toHaveText("まだ話していません");
+  await expect(startBox(page).locator("h2")).toHaveText("まだ話していません");
+  await expect(startBox(page).locator("p")).toHaveCount(0);
   await expect(aiRegion(page)).toContainText("話すにも PC が要ります。PC をつなぐと、このチケットのことを話せます");
   await expectDisabled(panelBox(page));
 });
 
-test("K764-UI-009 会話が読めない：agent-session が 404 なら「このチケットは見られません」・503 は読めない箱と［もう一度］で読み直せる", async ({
+test("K764-UI-009 会話が読めない：agent-session が 404 なら「このチケットは見られません」・503 は読めない知らせと［もう一度読む］で読み直せる", async ({
   page,
 }) => {
   const t = await mockTicketTalk(page);
   t.on.session = () => err(503, "E-PAGE-003");
   await openTicket(page);
   await openAi(page);
-  await expect(aiRegion(page).locator(".k-state")).toBeVisible();
+  await expect(aiRegion(page).getByRole("alert")).toContainText(msg("E-PAGE-003").split("。")[0]!);
   t.on.session = () => ({ status: 200, body: { data: session() } });
-  await aiRegion(page).getByRole("button", { name: "もう一度", exact: true }).click();
+  await aiRegion(page).getByRole("button", { name: "もう一度読む", exact: true }).click();
   await expect(bubbles(page)).toHaveCount(2);
   t.on.session = () => ({ status: 404, body: { error: "not_found", code: "NOT_FOUND" } });
   await page.reload();
@@ -390,26 +402,24 @@ const p = (role: string, sel: string, props: string[]): FidelityPair =>
 const PANEL_PAIRS: FidelityPair[] = [
   p("ptabs", ".k-detail-tabs", ["x", "y", "width", "texts"]),
   p("ptab-on", '.k-detail-tabs [aria-current="page"]', CTRL),
-  p("region", ".k-room-panel", ["x", "y", "width"]),
-  p("aside", ".k-room-panel .k-room-aside", ["x", "y", ...TEXT]),
-  p("note", ".k-room-panel .k-room-note", ["x", "y", ...TEXT]),
-  p("bubble-me", '.k-room-panel .k-room-msg[data-who="me"] .k-room-bubble', BOX),
-  p("bubble-ai", '.k-room-panel .k-room-msg[data-who="ai"] .k-room-bubble', ["x", "y", "width", "background-color"]),
-  p("took", ".k-room-panel .k-room-took", ["texts"]),
-  p("work", ".k-room-panel .k-room-work", ["x", "y", ...TEXT]),
-  p("callout", ".k-room-panel .k-callout", [...BOX, "texts"]),
-  p("looking", ".k-room-looking", ["x", "y", ...TEXT]),
-  p("composer", ".k-room-panel .k-room-composer", BOX),
-  p("send", ".k-room-panel .k-room-send", CTRL),
-  p("quota", ".k-room-panel .k-room-quota", ["texts"]),
+  p("region", ".k-detail-panel > .k-aitalk", ["x", "y", "width"]),
+  p("aside", ".k-detail-panel .k-aitalk-head", ["x", "y", ...TEXT]),
+  p("note", ".k-detail-panel .k-aitalk-start-box", ["x", "y", ...TEXT]),
+  p("bubble-me", ".k-detail-panel .k-aitalk-bubble", BOX),
+  p("bubble-ai", ".k-detail-panel .k-aitalk-reply", ["x", "y", "width", "background-color"]),
+  p("took", ".k-detail-panel .k-room-took", ["texts"]),
+  p("work", ".k-detail-panel .k-aitalk-work > p", ["x", "y", ...TEXT]),
+  p("callout", ".k-detail-panel .k-aitalk-foot .k-callout", [...BOX, "texts"]),
+  p("composer", ".k-detail-panel .k-aitalk-box", BOX),
+  p("send", ".k-detail-panel .k-aitalk-send", CTRL),
   p("band-acts", ".k-detail-bands .k-band button", CTRL),
   p("tbar", ".k-room-tbar", ["x", "y", "width", "height"]),
 ];
 // 注：「見たもの」・「5 時間の枠」は K-755 が下絵の側を直す。比べない役と訳：
-//   looking・aside の字（下絵は EG-128・土台のチケットは EG-133）／ptabs の字（下絵の「やり取り 1」の数は土台に new_count が無い・スマホの「本文」は前からのタブの字「属性」）／
+//   looking・quota の組は K-2060 で物が無くなった（「見ている」は頭の字に合わせ、枠の字は前から本番に無かった）ので外した
+//   aside の字（下絵は EG-128・土台のチケットは EG-133）／ptabs の字（下絵の「やり取り 1」の数は土台に new_count が無い・スマホの「本文」は前からのタブの字「属性」）／
 //   band-acts の字と薄さ（［止める］は K-734 の物で入る前は押せない形・PC がまだの帯は任せる帯の物）
 const SKIP = [
-  "looking:texts",
   "aside:texts",
   "ptabs:texts",
   // K-1454：本番のタブは「やり取り」「<名>のAI」の 2 つ・下絵 f5 は前の 3 つ（項目・やり取り・AI）。今いる AI のタブは 3 つ目から 2 つ目に移るので横の位置を比べない（下絵は替えない・CS-E の決め）

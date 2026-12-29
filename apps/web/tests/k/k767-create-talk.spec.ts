@@ -3,6 +3,8 @@
 //   create-talk-mobile・create-talk-mobile-form・tk-talk-from-create（代表 OK：2026-11-23・D-153.17・D-153.35・D-153.36）。案のカード（create-talk-proposal ほか）は K-777。
 //   作る画面は段 5 の K-442（tests/k/create-mock.ts の mockCreate）。会話の口は create-talk-mock.ts の mockCreateTalk。「見たもの」は出さない（D-153.34）。
 //   固定の待ちは使わない。name は { exact: true }。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
+//   K-2060・D-208：会話の並びと書く欄を、どの場所でも同じ 1 つの部品 AiTalk（.k-aitalk）に替えたので、探す所と、返事を書式つきで出す所を新しい形に直した。
+//     使えない働きは出さない（D-208.5）ので、話せない間の例は「押せない形」でなく「出ない」を見る
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { fillRequired, openCreate } from "./create-mock";
 import {
@@ -33,7 +35,11 @@ const openTalk = async (p: Page, w = 1440) => {
   await howAi(p).click();
   await expect(chatSide(p)).toBeVisible();
 };
-const bubbles = (p: Page) => chatSide(p).locator(".k-room-msg");
+/** 会話の行（人の言葉・AI の返事・案のカード。日付・作業中・知らせは数えない） */
+const bubbles = (p: Page) =>
+  chatSide(p).locator('.k-aitalk-rows > li:is([data-kind="me"], [data-kind="ai"], [data-kind="card"])');
+const startTitle = (p: Page) => chatSide(p).locator(".k-aitalk-start-box h2");
+const picks = (p: Page) => chatSide(p).getByRole("list", { name: "話しかける例", exact: true });
 // 試験の準備を下絵 create-talk-edited のデータに合わせる（下絵の作り手の EDITED と同じ題名・本文・確認項目 3 つを欄に打つ。期待は変えない）
 const EDITED_TITLE = "セイコー様へ 12 月分の作業報告書を 12/26 までに送る";
 const EDITED_BODY = [
@@ -68,11 +74,9 @@ test("K767-UI-001 入口：作り方の「AI と話して作る」が押せる�
   // 題は見出し h2（PM の決め 2026-11-28・K767-UI-020）
   await expect(chatSide(page).locator(".k-room-chat-title h2")).toHaveText("高本のAIと話して作る");
   await expect
-    .poll(async () => (await chatSide(page).locator(".k-room-empty h2").textContent())?.replace(/⁠/g, ""))
+    .poll(async () => (await startTitle(page).textContent())?.replace(/⁠/g, ""))
     .toBe("何を作りたいか、話しかけてください");
-  await expect(chatSide(page).getByRole("list", { name: "話しかける例", exact: true }).getByRole("button")).toHaveCount(
-    3,
-  );
+  await expect(picks(page).getByRole("button")).toHaveCount(3);
   await expectArrived(page, /[?&]how=ai/);
   expect(t.starts).toBe(0);
 });
@@ -96,7 +100,7 @@ test("K767-UI-002 はじめの一言：書いて［送る］で、会話を始�
 test("K767-UI-003 例を押す：話しかける例のボタンを押すと、その字で始めて言う（欄の中身も付ける）", async ({ page }) => {
   const t = await mockCreateTalk(page);
   await openTalk(page);
-  await chatSide(page).getByRole("list", { name: "話しかける例", exact: true }).getByRole("button").first().click();
+  await picks(page).getByRole("button").first().click();
   await expect.poll(() => t.says.length).toBe(1);
   await expect.poll(() => String(t.says[0]?.body["text"])).toContain("チケットを作りたい");
 });
@@ -132,7 +136,7 @@ test("K767-UI-004 欄の今の中身を渡す：人が題名を書いてから�
   await chatSend(page).click();
   await expect.poll(() => t.says.length).toBe(2);
   await expect.poll(() => t.says[1]?.body["edited"]).toEqual(["title"]);
-  await expect(chatSide(page).locator(".k-room-passed").last()).toHaveText("題名（直した）を AI に渡しました");
+  await expect(chatSide(page).locator(".k-aitalk-above").last()).toHaveText("題名（直した）を AI に渡しました");
 });
 
 test("K767-UI-005 作業中・書きながら・止める：work が在れば作業中の 1 行（考えています…）。［止める］で止める口に 1 回・読み直して partial が在れば書きながらの返事の印", async ({
@@ -152,7 +156,7 @@ test("K767-UI-005 作業中・書きながら・止める：work が在れば作
   await openTalk(page);
   await chatBox(page).fill(CT_SAY);
   await chatSend(page).click();
-  await expect(chatSide(page).locator(".k-room-work")).toHaveText("考えています…（EG-098 11 月分を見ています）");
+  await expect(chatSide(page).locator(".k-aitalk-work > p")).toHaveText("考えています…（EG-098 11 月分を見ています）");
   t.on.view = () => ({
     status: 200,
     body: {
@@ -163,25 +167,27 @@ test("K767-UI-005 作業中・書きながら・止める：work が在れば作
       }),
     },
   });
-  await chatSide(page).locator(".k-room-composer").getByRole("button", { name: "止める", exact: true }).click();
+  await chatSide(page).locator(".k-aitalk-box").getByRole("button", { name: "止める", exact: true }).click();
   await expect.poll(() => t.stops).toBe(1);
-  await expect(chatSide(page).locator(".k-room-caret")).toHaveCount(1);
+  await expect(chatSide(page).locator(".k-aitalk-reply[data-live]")).toHaveCount(1);
 });
 
-test("K767-UI-006 AI の返事：吹き出しで出し、「見たもの」の 1 行は出さない（D-153.34）・字は HTML にしない", async ({
+test("K767-UI-006 AI の返事：書式つきで出し、「見たもの」の 1 行は出さない（D-153.34）。動く HTML は消す（K-2060）", async ({
   page,
 }) => {
   const t = await mockCreateTalk(page);
   t.on.view = () => ({
     status: 200,
-    body: { data: draftView({ messages: [ME_LINE(), AI_LINE("<b>案</b>を作りました")] }) },
+    body: { data: draftView({ messages: [ME_LINE(), AI_LINE('**案**を作りました<script>alert("x")</script>')] }) },
   });
   await openTalk(page);
   await chatBox(page).fill(CT_SAY);
   await chatSend(page).click();
   await expect(bubbles(page)).toHaveCount(2);
   await expect(chatSide(page).locator(".k-room-took")).toHaveCount(0);
-  await expect(bubbles(page).nth(1).locator("b")).toHaveCount(0);
+  await expect(bubbles(page).nth(1).locator("strong")).toHaveText("案");
+  await expect(bubbles(page).nth(1).locator(".k-aitalk-reply")).toHaveText("案を作りました");
+  await expect(chatSide(page).locator("script")).toHaveCount(0);
 });
 
 test("K767-UI-007 言う口の断り：503 は「答えを返せませんでした」の帯（字は書く欄に残り吹き出しは出さない）・409 E-TALK-012 は書く欄の注（書けるまま）・409 E-TALK-060 は PC の案内で書く欄は書けない形。左の欄の中身は消えない", async ({
@@ -231,21 +237,19 @@ test("K767-UI-008 始める口の断り：403 E-TALK-062 なら会話を作ら�
   await expect.poll(() => t.starts).toBe(3);
 });
 
-test("K767-UI-009 PC がまだ：pc が none なら「PC をつなぐと、AI と話して作れます」「それまでは、左の欄に自分で書いて作れます」・例は押せない・書く欄は書けない（左の欄はそのまま使える）", async ({
+test("K767-UI-009 PC がまだ：pc が none なら「PC をつなぐと、AI と話して作れます」「それまでは、左の欄に自分で書いて作れます」・例は出ない・書く欄は書けない（左の欄はそのまま使える）", async ({
   page,
 }) => {
   await mockCreateTalk(page, { pc: "none" });
   await openTalk(page);
   await expect
-    .poll(async () => (await chatSide(page).locator(".k-room-empty h2").textContent())?.replace(/⁠/g, ""))
+    .poll(async () => (await startTitle(page).textContent())?.replace(/⁠/g, ""))
     .toBe("PC をつなぐと、AI と話して作れます");
   await expect(chatSide(page)).toContainText("それまでは、左の欄に自分で書いて作れます");
   // K2058-UI-001：［PC をつなぐ］は PC の設定へ行ける
   await expect(chatSide(page).getByRole("link", { name: /PC をつなぐ/ })).toHaveAttribute("href", "/setup/bridge");
-  await expectDisabled(
-    chatSide(page).getByRole("list", { name: "話しかける例", exact: true }).getByRole("button").first(),
-  );
   await expectDisabled(chatBox(page));
+  await expect(picks(page)).toHaveCount(0);
   await titleBox(page).fill("自分で書く");
   await expect(titleBox(page)).toHaveValue("自分で書く");
 });
@@ -352,7 +356,7 @@ test("K767-UI-016 守り：会話を開くだけでは始める口・言う口 0
   expect(bridge).toBe(0);
 });
 
-test("K767-UI-022 言う口の 403（作る権限を外された直後・D-153.35）：会話の欄の上に正本 E-TALK-062 の文・書く欄と例は押せない形・左の欄は書ける", async ({
+test("K767-UI-022 言う口の 403（作る権限を外された直後・D-153.35）：会話の欄の上に正本 E-TALK-062 の文・書く欄は書けず、例は出ない・左の欄は書ける", async ({
   page,
 }) => {
   const t = await mockCreateTalk(page);
@@ -362,6 +366,7 @@ test("K767-UI-022 言う口の 403（作る権限を外された直後・D-153.3
   await chatSend(page).click();
   await expect(chatSide(page)).toContainText(msg("E-TALK-062"));
   await expectDisabled(chatBox(page));
+  await expect(picks(page)).toHaveCount(0);
   await titleBox(page).fill("自分で書く");
   await expect(titleBox(page)).toHaveValue("自分で書く");
 });
@@ -390,18 +395,18 @@ const p = (role: string, sel: string, props: string[]): FidelityPair => ({
 const CC_PAIRS: FidelityPair[] = [
   p("cc", ".k-room-cc", ["x", "y", "width", "background-color"]),
   p("cc-bar", ".k-room-cc-bar", ["x", "y", "width", "height", "texts"]),
-  p("cc-aside", ".k-room-cc-aside", ["x", "y", ...TEXT]),
-  p("empty", ".k-room-cc .k-room-empty", [...BOX, "texts"]),
-  p("starters", ".k-room-starters", ["x", "y", "width", "texts"]),
-  p("bubble-me", '.k-room-cc .k-room-msg[data-who="me"] .k-room-bubble', BOX),
-  p("bubble-ai", '.k-room-cc .k-room-msg[data-who="ai"] .k-room-bubble', ["x", "width", "background-color"]),
-  p("passed", ".k-room-passed", ["font-size", "color", "texts"]),
+  p("cc-aside", ".k-room-cc .k-aitalk-head", ["x", "y", ...TEXT]),
+  p("empty", ".k-room-cc .k-aitalk-start-box", [...BOX, "texts"]),
+  p("starters", ".k-room-cc .k-aitalk-start-box ul", ["x", "y", "width", "texts"]),
+  p("bubble-me", ".k-room-cc .k-aitalk-bubble", BOX),
+  p("bubble-ai", ".k-room-cc .k-aitalk-reply", ["x", "width", "background-color"]),
+  p("passed", ".k-room-cc .k-aitalk-above", ["font-size", "color", "texts"]),
   p("took", ".k-room-cc .k-room-took", ["texts"]),
-  p("work", ".k-room-cc .k-room-work", ["x", ...TEXT]),
+  p("work", ".k-room-cc .k-aitalk-work > p", ["x", ...TEXT]),
   p("callout", ".k-room-cc .k-callout", [...BOX, "texts"]),
   p("pc", ".k-room-cc .k-room-pc", [...BOX]),
-  p("composer", ".k-room-cc .k-room-composer", BOX),
-  p("send", ".k-room-cc .k-room-send", CTRL),
+  p("composer", ".k-room-cc .k-aitalk-box", BOX),
+  p("send", ".k-room-cc .k-aitalk-send", CTRL),
   p("ask", ".k-room-cf-ask", CTRL),
 ];
 // 注：左の欄は段 5 の K-442 の作る面の物で、下絵の CreateFormView（見本の値）と中身の字が違うので比べない（会話の側の役だけを比べる）。
@@ -426,6 +431,11 @@ async function match(
         // 本文の欄（あとから読む編集の部品）が描き終わってから比べる（描く前は空の箱で、会話の箱の位置が上にずれる）
         await expect(pg.locator("form .k-f4d-doc").first().locator(":scope > *").first()).toBeAttached();
         await pg.setViewportSize({ width: w, height: vh });
+        // K-2060：会話の列は巻いても画面に残る（sticky）。欄を打つ・［送る］を押す間に頁が巻くと上下の位置が変わるので、下絵と同じ「頁の頭」に戻してから比べる
+        await pg.evaluate(() => {
+          window.scrollTo(0, 0);
+          document.querySelector(".k-main")?.scrollTo(0, 0);
+        });
       },
       {
         pairs: CC_PAIRS,
@@ -482,7 +492,7 @@ test("K767-UI-018 下絵との突き合わせ：create-talk-thinking・create-ta
         work: working({ status: "考えています…（EG-098 11 月分を見ています）" }),
       });
       // 揺れの類 ①（届く前に読む）：答えが画面に出るまで待ってから下絵と比べる
-      await expect(pg.locator(".k-room-cc .k-room-work")).toBeVisible();
+      await expect(pg.locator(".k-room-cc .k-aitalk-work")).toBeVisible();
     },
     [768, 1440],
   );
@@ -498,10 +508,8 @@ test("K767-UI-018 下絵との突き合わせ：create-talk-thinking・create-ta
             "11 月分のチケットを見ました。同じ形なら、題名は「セイコー様へ 12 月分の作業報告書を送る」、本文には",
         }),
       });
-      // 揺れの類 ①（届く前に読む）：書きかけの答え（partial は書いている行・.k-room-work は出ない）が届くまで待ってから下絵と比べる（字は下絵 CT_WRITING と同じ）
-      await expect(pg.locator('.k-room-cc .k-room-msg[data-who="ai"] .k-room-bubble')).toContainText(
-        "11 月分のチケットを見ました",
-      );
+      // 揺れの類 ①（届く前に読む）：書きかけの答え（partial は書いている行・作業中の行は出ない）が届くまで待ってから下絵と比べる（字は下絵 CT_WRITING と同じ）
+      await expect(pg.locator(".k-room-cc .k-aitalk-reply")).toContainText("11 月分のチケットを見ました");
     },
     [768, 1440],
   );
@@ -552,8 +560,8 @@ test("K767-UI-019 下絵との突き合わせ：create-talk-edited（直した�
           ),
         ],
       });
-      // 揺れの類 ①（届く前に読む）：答えの会話の行が届くまで待ってから欄を打つ（下絵 CT_EDITED の .k-room-msg は 6 行：人・AI・案・AI・人・AI）
-      await expect(chatSide(pg).locator(".k-room-msg")).toHaveCount(6);
+      // 揺れの類 ①（届く前に読む）：答えの会話の行が届くまで待ってから欄を打つ（下絵 CT_EDITED の会話の行は 6 行：人・AI・案・AI・人・AI）
+      await expect(bubbles(pg)).toHaveCount(6);
       await typeEdited(pg);
     },
     [768, 1440],
@@ -596,7 +604,7 @@ test("K767-UI-020 下絵との突き合わせ：create-talk-mobile（375 の会�
       await pg.locator(".k-room-cf-ask").click();
       await chatBox(pg).fill(CT_SAY);
       await chatSend(pg).click();
-      await expect(chatSide(pg).locator(".k-room-msg")).toHaveCount(3);
+      await expect(bubbles(pg)).toHaveCount(3);
     },
     [375],
   );
@@ -629,7 +637,7 @@ test("K767-UI-021 下絵との突き合わせ：tk-talk-from-create（作った�
     },
     {
       pairs: [
-        p("panel", ".k-room-panel", ["x", "y", "width"]),
+        p("panel", ".k-detail-panel > .k-aitalk", ["x", "y", "width"]),
         p("ptab-on", '.k-room-ptabs [aria-current="page"]', CTRL),
       ],
       base: "/dev/mock/f5",

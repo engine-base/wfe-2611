@@ -3,8 +3,8 @@
 //   PC の幅：欄と会話を横に並べる（room.css の .k-room-ct の格子）。スマホ（767 以下）：欄の画面の頭にいつも［AI と話して作る］
 //   （.k-room-cf-ask）を出し、押すと how=ai と会話の全画面（data-mview="chat"）・「‹」で欄の画面に戻り how=ai を外す。
 //   言うたびに欄の今の中身と、前に渡したときから人が直した欄を渡す（use-draft-talk）。「見たもの」は出さない（D-153.34）。
-//   PC がまだ（getMyClone の pc.state が none）なら PC の案内・例と書く欄は押せない（左の欄はそのまま書ける）。
-//   作る権限が無い（E-TALK-062・D-153.35）なら正本の文・例と書く欄は押せない形
+//   PC がまだ（getMyClone の pc.state が none）なら PC の案内・書く欄は書けず、例は出さない（左の欄はそのまま書ける）。
+//   作る権限が無い（E-TALK-062・D-153.35）なら正本の文・書く欄は書けず、例は出さない
 //   AI の案のカード（K-777）：［全部使う］［選んで使う］で onApply に新しい欄の値を渡す（口は呼ばない）。使った結果はここが覚える
 //   （読み直しでもそのまま）。覚えていない案（開き直し）は、欄の今の中身と案を比べて出す。後から別のカードを使ったら、前に使ったカードの行は欄の字と比べ直す
 import { Sparkles } from "lucide-react";
@@ -24,7 +24,6 @@ import {
 } from "./proposal-apply";
 import type { Entry } from "./talk";
 import { PcNone } from "./overview";
-import { TalkNotice } from "./talk";
 import { pcMissing, useCloneMe } from "./use-clone";
 import { roomName } from "./room-words";
 import { setHowAi, useHowAi, useMobile, type DraftTalk } from "./use-draft-talk";
@@ -58,17 +57,17 @@ function Notice({ talk }: { talk: DraftTalk }): ReactNode {
   if (b.kind === "no-pc") return <PcNone href={BRIDGE_HREF} />;
   if (b.kind === "failed")
     return (
-      <TalkNotice tone="danger" title={SEND_FAILED.title}>
+      <Callout tone="danger" title={SEND_FAILED.title}>
         {SEND_FAILED.body}
-      </TalkNotice>
+      </Callout>
     );
   if (b.kind === "gone")
     return (
-      <TalkNotice tone="warn" title={b.text}>
+      <Callout tone="warn" title={b.text}>
         <Button variant="outlined" size="sm" onClick={talk.restart}>
           新しく話す
         </Button>
-      </TalkNotice>
+      </Callout>
     );
   if (b.kind === "locked") return <Callout tone="warn">{b.text}</Callout>;
   return <p className="k-room-note">{b.text}</p>;

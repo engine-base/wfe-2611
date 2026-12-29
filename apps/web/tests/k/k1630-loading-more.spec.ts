@@ -27,11 +27,12 @@ const MAIN = "#k-main";
 const PEEK = '[role="dialog"].k-peek';
 const DIALOG = ".k-dialog";
 const FOCUS = ".k-more-focus-layer";
-const AI_PANEL = ".k-room-panel";
+/** 会話は、どの場所でも同じ 1 つの部品 AiTalk（K-2060・D-208）。前の入れ物 .k-room-panel は無くなった */
+const AI_PANEL = ".k-detail-panel > .k-aitalk";
 const TALK = "#ticket-talk";
 /** やり取りの流れの箱（読み終えた後・空・読めないときも同じ箱。やり取りの 1 件ずつはこの箱の内側の端から並ぶ） */
 const TALK_FLOW = ".k-talk-thread";
-/** 「AI と話す」のパネルの中の決まった間（room.css の .k-room-panel の gap＝--k-s-sm）。上の 1 行と中身（会話・知らせ・読み込み中）の間はどれもこの間で、
+/** 「AI と話す」のパネルの中の決まった間（--k-s-sm）。上の 1 行と中身（会話・知らせ・読み込み中）の間はどれもこの間で、
  *  読み終えた会話も同じ所から始まる。頁の枠の決まった間（12〜16）とは別の、パネルの決まり */
 const AI_PANEL_GAP = 8;
 /** 窓の左右を比べるときの画面の高さ：読み終えた詳細が窓の中で縦に溢れない高さ（溢れると縦の送りの棒の幅だけ列が動く台がある） */

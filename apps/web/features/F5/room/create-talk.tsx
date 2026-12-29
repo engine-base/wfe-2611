@@ -2,15 +2,19 @@
 // チケットを作る画面の「左に欄・右に AI との会話」（K-767・K-777）。CreateChat の動き（onText・onSend・onStop・onStarter・onBack・locked）は K-767 が足した任意の props。人は欄に自分で書いてもよく、AI の案は右の会話のカードから欄に入れる。
 //   左の欄の並びと字は段 5 の作る面と同じ（種別・題名・本文・つながり・項目・確認項目・ファイル・知らせる人）。値を受け取って描くだけ。
 //   AI は人が書いた・直した欄の中身を毎回受け取ってから答える（会話の人の言葉の上に「…を AI に渡しました」の印）。
+//   会話の並びと書く欄は、どの場所でも同じ 1 つの部品 AiTalk（K-2060・D-208）。
 //   スマホ（767 以下）：欄と会話は別の画面。頭の［AI と話して作る］で会話が全画面で出る（mview＝form は欄・chat は会話）
 import { ph } from "./phrase";
 import { ChevronLeft, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Button, Select, TextArea, TextField } from "@/components/k";
+import { AiTalk, type TalkStart } from "@/components/k/talk";
 import { SpecActButtons } from "@/features/F4/doc/spec-act-buttons";
 import { ChoiceRow } from "./proposal";
-import { ChatComposer, Thread, type Entry } from "./talk";
+import type { ComposerMode, Entry } from "./talk";
+import { roomPort } from "./talk-port";
 import "./room.css";
+import "./talk-place.css";
 
 export type FieldMark = "ai" | "edited";
 export interface CreateValues {
@@ -235,14 +239,13 @@ export function CreateFormView({
 
 export interface ChatSideProps {
   entries: readonly Entry[];
-  composer: ComposerProps;
+  composer: { text?: string; mode?: ComposerMode; label?: string; stopping?: boolean };
   /** 話せない・止まった などの帯（書く欄の上） */
   notice?: ReactNode;
   /** 空のとき出す案内と例 */
   starters?: readonly string[];
   noPc?: boolean;
 }
-type ComposerProps = Parameters<typeof ChatComposer>[0];
 
 /** 動きの任意の props（K-767・渡さなければ今の見た目のまま＝下絵） */
 export interface ChatActs {
@@ -253,11 +256,27 @@ export interface ChatActs {
   onStarter?: (text: string) => void;
   /** 「‹」（欄へ戻る・スマホ） */
   onBack?: () => void;
-  /** 作る権限が無い（D-153.35）：例と書く欄を押せない形 */
+  /** 作る権限が無い（D-153.35）：書く欄は書けない・例は出さない */
   locked?: boolean;
 }
 
-/** 右の会話。頭に「高本のAI と話して作る」・案は左の欄に入る旨の 1 行・会話・書く欄 */
+const nothing = (): void => undefined;
+
+/** 始める前の案内。例は、話せる間だけ AiTalk が出す */
+function startOf(noPc: boolean, starters: readonly string[] | undefined): TalkStart {
+  if (noPc)
+    return {
+      title: ph("PC を", "つなぐと、", "AI と", "話して", "作れます"),
+      text: "それまでは、左の欄に自分で書いて作れます",
+    };
+  return {
+    title: ph("何を", "作りたいか、", "話しかけて", "ください"),
+    text: "ざっくりで構いません。AI が題名・本文・確認項目の案を出します",
+    ...(starters ? { picks: starters } : {}),
+  };
+}
+
+/** 右の会話。頭に「高本のAI と話して作る」・案は左の欄に入る旨の 1 行・会話・書く欄（会話だけが流れる・talk-place.css） */
 export function CreateChat({
   name,
   entries,
@@ -265,19 +284,26 @@ export function CreateChat({
   notice,
   starters,
   noPc = false,
-  onText,
-  onSend,
+  onText = nothing,
+  onSend = nothing,
   onStop,
   onStarter,
   onBack,
   locked = false,
 }: ChatSideProps & ChatActs & { name: string }) {
-  const off = noPc || locked;
-  const acts = {
-    ...(onText ? { onText } : {}),
-    ...(onSend ? { onSend } : {}),
-    ...(onStop ? { onStop } : {}),
-  };
+  const mode: ComposerMode = noPc || locked ? "no-pc" : (composer.mode ?? "idle");
+  const port = roomPort({
+    entries,
+    mode,
+    text: composer.text ?? "",
+    onText,
+    onSend,
+    onStarter,
+    onStop,
+    // 止め終わって作業が無くなったら、すぐ次を送れる形に戻す（呼ぶ側の「止めた」の印は次に送るまで残る）
+    stopping: composer.stopping === true && mode === "working",
+    offPlaceholder: locked ? "" : "PC をつなぐと話せます",
+  });
   return (
     <section className="k-room-cc" aria-label="AI との会話">
       <div className="k-room-chat-bar k-room-cc-bar">
@@ -289,46 +315,13 @@ export function CreateChat({
           <span>案は左の欄に入ります。欄は自分で直せます</span>
         </div>
       </div>
-      <p className="k-room-aside k-room-cc-aside">
-        話した内容と、あなたが書いた欄の中身を、AI が毎回読んでから答えます
-      </p>
-      <div className="k-room-cc-thread">
-        {entries.length === 0 ? (
-          <div className="k-room-empty">
-            {noPc ? (
-              <>
-                <h2>{ph("PC を", "つなぐと、", "AI と", "話して", "作れます")}</h2>
-                <p>それまでは、左の欄に自分で書いて作れます</p>
-              </>
-            ) : (
-              <>
-                <h2>{ph("何を", "作りたいか、", "話しかけて", "ください")}</h2>
-                <p>ざっくりで構いません。AI が題名・本文・確認項目の案を出します</p>
-              </>
-            )}
-            {starters ? (
-              <ul className="k-room-starters" aria-label="話しかける例">
-                {starters.map((s) => (
-                  <li key={s}>
-                    <button type="button" disabled={off} onClick={onStarter ? () => onStarter(s) : undefined}>
-                      {s}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ) : (
-          <Thread entries={entries} />
-        )}
-      </div>
-      {notice}
-      <ChatComposer
-        {...composer}
-        {...acts}
-        mode={off ? "no-pc" : (composer.mode ?? "idle")}
+      <AiTalk
+        port={port}
+        label={composer.label ?? "高本のAI に話す"}
         placeholder="何を作りたいか話す"
-        offPlaceholder={locked ? "" : "PC をつなぐと話せます"}
+        head="話した内容と、あなたが書いた欄の中身を、AI が毎回読んでから答えます"
+        start={startOf(noPc, starters)}
+        notice={notice}
       />
     </section>
   );

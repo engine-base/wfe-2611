@@ -9,11 +9,12 @@ import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CATALOG } from "@kaname/errors/catalog";
-import { Callout, ErrorState, errorText } from "@/components/k";
+import { Callout, errorText } from "@/components/k";
 import type { CallErr } from "@/lib/api/call";
 import { OPEN_AI_TAB_EVENT, addAsk, takeAsk, takeComposerFocus } from "@/features/F5/more/fills/talk";
-import { AiPanel, type PanelState } from "./ticket-talk";
+import { AiPanel } from "./ticket-talk";
 import type { ComposerMode } from "./talk";
+import { roomView } from "./talk-port";
 import { openTalkStream } from "./talk-stream";
 import { jstDay, stopNotice, toEntries } from "./talk-words";
 import { keepWords, quotaHref, takeWords } from "./quota-stop";
@@ -167,7 +168,8 @@ export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps):
   answering.current = () => asked.current || Boolean(view?.work) || Boolean(view?.running_job_id);
   const down = useSessionStream(convId, reread, answering);
   useEffect(() => setPoll(down), [down]);
-  useComposerFocus(s.isSuccess || s.isError);
+  // 読めなかった間は書く欄が出ない。読めてから焦点を置く
+  useComposerFocus(s.isSuccess);
 
   const pc = clone.data?.pc;
   const noPc = pcMissing(pc);
@@ -206,7 +208,6 @@ export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps):
     reread();
   };
 
-  const state = stateOf(s.isPending, s.error, () => void s.refetch());
   const mode: ComposerMode = stopped?.off ? "no-pc" : say.pending ? "sending" : work ? "working" : "idle";
   return (
     <AiPanel
@@ -229,15 +230,18 @@ export function TicketTalkPanel({ ticketId, me, number }: TicketTalkPanelProps):
       onSend={() => void onSend()}
       onStop={() => void onStop()}
       stopping={stop.isPending || work?.stopping === true}
-      {...(state ? { state } : {})}
+      view={roomView({
+        pending: s.isPending,
+        status: statusOf(s.error),
+        gone: NOT_FOUND,
+        onRetry: () => void s.refetch(),
+      })}
     />
   );
 }
 
-/** 会話の場所の形：読み中・見られない（404）・読めない（503 ほか・［もう一度］） */
-function stateOf(pending: boolean, error: unknown, retry: () => void): PanelState | null {
-  if (pending) return { kind: "loading" };
+/** 読めなかった時の状態の番号（口の答えが無いまま失敗した時は 0）。読めていれば null */
+function statusOf(error: unknown): number | null {
   if (!error) return null;
-  if (error instanceof TalkError && error.status === 404) return { kind: "notFound" };
-  return { kind: "box", box: <ErrorState code={DOWN} acts={[retry]} /> };
+  return error instanceof TalkError ? error.status : 0;
 }
