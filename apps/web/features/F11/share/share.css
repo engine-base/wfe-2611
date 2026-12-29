@@ -28,10 +28,6 @@
   gap: var(--k-s-sm);
   margin-block: var(--k-s-sm) 0;
 }
-/* 詳細の頭：段の札（行いっぱいの高さ）と下の行の押し物の間を spacing.sm 以上に（F4 の頭は 6px・段 5 に申し送り） */
-.k-detail-meta.k-f11v-meta {
-  padding-bottom: var(--k-s-xs);
-}
 /* 小見出し */
 .k-f11v-vis-head {
   margin: var(--k-s-sm) 0 var(--k-s-xs);
