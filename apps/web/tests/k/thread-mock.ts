@@ -1,4 +1,4 @@
-// 段 7 のやり取り（チケットの詳細の右のパネルのタブ「やり取り」）の画面の試験の共通の道具（K-392 が持つ。K-393・K-394・K-396 の試験が読むだけで使う）。
+// 段 7 のやり取り（チケットの詳細で、外枠の右のパネル #k-ai-dock に付くタブ「やり取り」・K-2062。開き方と場所は _lib/dock.ts）の画面の試験の共通の道具（K-392 が持つ。K-393・K-394・K-396 の試験が読むだけで使う）。
 //   詳細の画面は前からの土台 tests/features/F5/approve-complete.harness.ts（mockApi・openTicket・ticketOf）で開き、
 //   やり取りの口（読む・最後に開いた時刻を書く・書く・直す・消す・☆）だけを、その後に足した差し替えで答える（後に足した差し替えが先に効く）。
 //   答えの形は口の葉 K-383（読む）・K-384（最後に開いた時刻）・K-385（書く）・K-386（直す・消す・☆）・K-389（書き込みと一緒に段を変える）の md の
@@ -19,6 +19,8 @@ import {
   type Band,
   type Mock,
 } from "../features/F5/approve-complete.harness";
+import { dock, dockTabs, dockTalkTab, showDock } from "../_lib/dock";
+import { cloneMe } from "./room-mock";
 
 export { ME, TICKET };
 
@@ -324,6 +326,8 @@ export async function mockThread(page: Page, o: ThreadOptions = {}): Promise<Thr
       contentType: "application/json",
       body: r.status === 204 ? "" : JSON.stringify(r.body),
     });
+  // パネルを開くと AI の会話の欄（「話す」と同じ会話）も描かれ、PC の状態と自分の AI のつなぎを読む。会話の一覧は土台が 0 件で答える
+  await page.route(/\/api\/v1\/clones\/me$/, (route) => reply(route, { status: 200, body: { data: cloneMe("live") } }));
   // 決定の一覧の口（K-398 の FromMessageAction が can_write を読んで「決定にする」を出す）。決定は 0 件。後から足した差し替えが先に当たる
   await page.route(`**/api/v1/tickets/${TICKET}/decisions`, async (route, req) => {
     if (req.method() !== "GET") return route.fallback();
@@ -370,9 +374,9 @@ export async function mockThread(page: Page, o: ThreadOptions = {}): Promise<Thr
 }
 
 // ---------------------------------------------------------------- 画面の場所
-export const panel = (page: Page) => page.getByRole("complementary", { name: "チケットのパネル" });
-export const tabs = (page: Page) => panel(page).getByRole("navigation", { name: "パネルのタブ" });
-export const talkTab = (page: Page) => tabs(page).getByRole("button", { name: /^やり取り/ });
+export const panel = dock;
+export const tabs = dockTabs;
+export const talkTab = dockTalkTab;
 export const feed = (page: Page) => panel(page).getByRole("feed", { name: "やり取り" });
 export const postOf = (page: Page, name: string, time: string) =>
   panel(page).getByRole("article", { name: `${name} ${time}`, exact: true });
@@ -387,11 +391,10 @@ export async function openDetail(page: Page, width = 1440): Promise<void> {
   await openTicket(page, width);
   await read;
 }
-/** 詳細を開いてタブ「やり取り」を押す。一覧（か空・読めない）が出るまで返らない */
+/** 詳細を開いて右のパネルを開き、タブ「やり取り」にする。一覧（か空・読めない）が出るまで返らない */
 export async function openThread(page: Page, width = 1440): Promise<void> {
   await openDetail(page, width);
-  await talkTab(page).click();
-  await expect(talkTab(page)).toHaveAttribute("aria-current", "page");
+  await showDock(page, "talk");
   await expect(panel(page).locator(".k-talk-thread").first()).toBeVisible();
 }
 
@@ -399,21 +402,47 @@ export async function openThread(page: Page, width = 1440): Promise<void> {
 export const MOCK_BASE = "/dev/mock/f6";
 const BOX = ["width", "height", "x", "y", "background-color", "border-top-color", "border-top-left-radius"];
 const TXT = ["font-size", "font-weight", "color", "line-height", "texts"];
+/** 下絵 f6 のパネルは前の枠のまま。本番は外枠の右のパネルの中（K-2062）で、やり取りの部品は同じ */
 const P = "aside.k-detail-panel";
-/** 狭い幅（1023 以下）はパネルが本文の下に回り、本文の長さ（モックと本番で区画が違う）で上下が変わるので、y はパネルの上端から読む */
-const Y_FROM = {
-  max_width: 1440,
-  canvas: P,
-  app: P,
-  why: "パネルの上の本文の区画の数がモックと本番で違う（決定ログの区画・実施事項）ので、パネルの中の上下だけを比べる",
+const P_APP = "#k-ai-dock";
+const inApp = (sel: string) => sel.replaceAll(P, P_APP);
+/** パネルの頭の高さは下絵と本番で違う（外枠のパネルの頭・K-2061）ので、y は頭の下の箱の上端から読む。書く欄はパネルの下に付くので、書く欄の上端から */
+const yFrom = (box: "talk" | "composer") => {
+  const sel = box === "talk" ? `${P} .k-talk` : `${P} .k-talk-composer`;
+  return {
+    max_width: 1440,
+    canvas: sel,
+    app: inApp(sel),
+    why: "パネルの頭（タブの行）の高さが下絵の前の枠と本番の外枠のパネルで違うので、中の箱の上端からの上下を比べる",
+  };
 };
-export const pair = (name: string, sel: string, props: string[], yFrom = true): FidelityPair =>
-  ({ name, role: name, canvas: sel, app: sel, props, ...(yFrom ? { y_from: Y_FROM } : {}) }) as FidelityPair;
+export const pair = (
+  name: string,
+  sel: string,
+  props: string[],
+  from: "talk" | "composer" | false = "talk",
+): FidelityPair =>
+  ({
+    name,
+    role: name,
+    canvas: sel,
+    app: inApp(sel),
+    props,
+    ...(from ? { y_from: yFrom(from) } : {}),
+  }) as FidelityPair;
+/** 1023 以下では、下絵のパネルは本文の下に回った前の形・本番は本文に重なる幅の決まった箱（スマホは全面）なので、
+ *  パネルの中の箱の大きさと位置は比べず、色・字・数を比べる（重なり方と全面は k2062-dock-live.spec.ts が見る）。1024 以上は全部比べる */
+export const pairsAt = (pairs: readonly FidelityPair[], width: number): FidelityPair[] =>
+  width >= 1024
+    ? [...pairs]
+    : pairs.map((p) =>
+        p.canvas.includes(P) ? { ...p, props: p.props.filter((k) => !["width", "height", "x", "y"].includes(k)) } : p,
+      );
 /** 読む側の役（K-392） */
 export const READ_PAIRS: FidelityPair[] = [
-  // K-1454：本番のタブは 2 つ（「項目」が無い）・下絵 f6 は前の 3 つなので、タブの組は比べない（タブは K1454-UI-003 が見る）
-  // K-1454：本番のタブは 2 つ（「項目」が無い）なので、「やり取り」のタブの中の数の印は下絵 f6（前の 3 つ）より「項目」の幅だけ左。横の位置 x は比べない（下絵は替えない・CS-E の決め）
-  pair("talk-count", `${P} .k-talk-count`, [...BOX.filter((p) => p !== "x"), "font-size", "color", "texts"]),
+  // タブと新着の数の印は外枠のパネルの部品（.k-dock-count・K-2061）で、下絵 f6 の前の枠の部品とは形が違う。印は地の色と字だけを比べる
+  //   （タブは K1454-UI-003、印の名前は K392-UI-002 が見る）
+  { ...pair("talk-count", `${P} .k-talk-count`, ["background-color", "texts"], false), app: `${P_APP} .k-dock-count` },
   pair("talk-chip", `${P} .k-talk-chip`, [...BOX, "font-size", "color", "texts"]),
   pair("talk-order", `${P} .k-talk-order`, ["x", "y", "font-size", "color", "texts"]),
   pair("talk-more", `${P} .k-talk-more`, [...BOX, "font-size", "texts"]),
@@ -427,35 +456,32 @@ export const READ_PAIRS: FidelityPair[] = [
   pair("talk-line", `${P} .k-talk-line`, ["x", "y", "width", ...TXT]),
   pair("talk-run", `${P} .k-talk-run`, [...BOX, "texts"]),
   pair("talk-center", `${P} .k-talk-center`, ["x", "y", "width", "font-size", "color", "texts"]),
+];
+/** 題名の下の「やり取り N」。下絵では狭い幅の状態（talk-narrow）だけに在る（本番はどの幅でも出る・K-2062。広い幅は K392-UI-017 が見る） */
+export const JUMP_PAIRS: FidelityPair[] = [
   pair("talk-jump", ".k-talk-jump", ["width", "height", "x", "font-size", "color", "texts"], false),
 ];
 /** 書く欄の役（K-393・K-396） */
 export const COMPOSE_PAIRS: FidelityPair[] = [
-  pair("talk-composer", `${P} .k-talk-composer`, ["width", "x", "y", "background-color", "border-top-color"]),
-  pair("talk-box", `${P} .k-talk-box`, [...BOX]),
-  pair("talk-textarea", `${P} .k-talk-box textarea`, ["width", "height", "x", "y", "font-size", "color"]),
-  pair("talk-tools", `${P} .k-talk-tools button`, ["x", "y", "font-size", "texts"]),
-  pair("talk-mentions", `${P} .k-talk-mentions`, [...BOX, "texts"]),
-  pair("talk-hold", `${P} .k-talk-hold label`, ["x", "y", ...TXT]),
-  pair("talk-send", `${P} .k-talk-send button`, [
-    "width",
-    "height",
-    "x",
-    "y",
-    "font-size",
-    "color",
-    "background-color",
-    "texts",
-  ]),
-  pair("talk-callout", `${P} .k-talk-composer [role="alert"], ${P} .k-talk-composer .k-callout`, [
-    "x",
-    "y",
-    "width",
-    "font-size",
-    "color",
-    "texts",
-  ]),
-  pair("talk-sub", `${P} .k-talk-composer > p.k-talk-sub`, ["x", "y", "font-size", "color", "texts"]),
+  pair("talk-composer", `${P} .k-talk-composer`, ["width", "x", "background-color", "border-top-color"], false),
+  pair("talk-box", `${P} .k-talk-box`, [...BOX], "composer"),
+  pair("talk-textarea", `${P} .k-talk-box textarea`, ["width", "height", "x", "y", "font-size", "color"], "composer"),
+  pair("talk-tools", `${P} .k-talk-tools button`, ["x", "y", "font-size", "texts"], "composer"),
+  pair("talk-mentions", `${P} .k-talk-mentions`, [...BOX, "texts"], "composer"),
+  pair("talk-hold", `${P} .k-talk-hold label`, ["x", "y", ...TXT], "composer"),
+  pair(
+    "talk-send",
+    `${P} .k-talk-send button`,
+    ["width", "height", "x", "y", "font-size", "color", "background-color", "texts"],
+    "composer",
+  ),
+  pair(
+    "talk-callout",
+    `${P} .k-talk-composer [role="alert"], ${P} .k-talk-composer .k-callout`,
+    ["x", "y", "width", "font-size", "color", "texts"],
+    "composer",
+  ),
+  pair("talk-sub", `${P} .k-talk-composer > p.k-talk-sub`, ["x", "y", "font-size", "color", "texts"], "composer"),
 ];
 /** 直す・消すの役（K-394）。小窓は頁の上に出るので y はそのまま */
 export const EDIT_PAIRS: FidelityPair[] = [

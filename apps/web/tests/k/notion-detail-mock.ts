@@ -228,9 +228,8 @@ export const propNames = (scope: Page | Locator): Promise<string[]> =>
     .locator(".k-prop-row .k-prop-name")
     .allTextContents()
     .then((xs) => xs.map((x) => x.replace("*", "").trim()));
-/** 右のパネル（やり取りと AI だけ） */
-export const panel = (page: Page): Locator => page.getByRole("complementary", { name: "チケットのパネル" });
-export const tabs = (page: Page): Locator => panel(page).getByRole("navigation", { name: "パネルのタブ" });
+/** 外枠の右のパネル（〈名〉のAI とやり取り・K-2062。開き方は _lib/dock.ts の showDock・startDock） */
+export { dock as panel, dockTabs as tabs } from "../_lib/dock";
 export const titleBox = (page: Page): Locator => page.getByRole("heading", { level: 1 });
 export const toastOf = (page: Page): Locator => page.locator(".k-toast");
 export const overflowX = (page: Page): Promise<number> =>

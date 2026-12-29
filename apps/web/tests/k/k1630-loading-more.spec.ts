@@ -16,8 +16,9 @@ import { mockDone } from "./done-mock";
 import { SALES, item, mockMine, ok } from "./f7-list-mock";
 import { open as openList } from "./list-mock";
 import { contentEdges, inkEdges, measureFrames, measureLoading, type Edges, type LoadingMeasure } from "./loading-kit";
-import { TICKET, meta as talkMeta, mockThread, talkTab } from "./thread-mock";
-import { aiRegion, aiTab, mockTicketTalk } from "./ticket-talk-mock";
+import { TICKET, meta as talkMeta, mockThread } from "./thread-mock";
+import { showDock } from "../_lib/dock";
+import { aiRegion, mockTicketTalk } from "./ticket-talk-mock";
 
 /** K-1576 と同じ決まり（k1576-loading-placement.spec.ts の ABOVE・sideMin） */
 const ABOVE = { min: 12, max: 24 } as const;
@@ -28,7 +29,7 @@ const PEEK = '[role="dialog"].k-peek';
 const DIALOG = ".k-dialog";
 const FOCUS = ".k-more-focus-layer";
 /** 会話は、どの場所でも同じ 1 つの部品 AiTalk（K-2060・D-208）。前の入れ物 .k-room-panel は無くなった */
-const AI_PANEL = ".k-detail-panel > .k-aitalk";
+const AI_PANEL = "#k-ai-dock .k-aitalk";
 const TALK = "#ticket-talk";
 /** やり取りの流れの箱（読み終えた後・空・読めないときも同じ箱。やり取りの 1 件ずつはこの箱の内側の端から並ぶ） */
 const TALK_FLOW = ".k-talk-thread";
@@ -248,10 +249,10 @@ test.describe("K-1630 小窓・全画面の面・パネルの中の読み込み�
     page,
   }) => {
     await mockTicketTalk(page);
-    await never(page, new RegExp(`/api/v1/tickets/${TICKET}/agent-session$`));
+    await never(page, /\/api\/v1\/conversations(\?|$)/); // 開いてすぐ読む物（いちばん新しい会話を引く一覧・K-2062）
     for (const width of WIDTHS) {
       await openTicket(page, width);
-      await aiTab(page).click();
+      await showDock(page, "ai");
       await expect(aiRegion(page)).toBeVisible();
       await check(page, `AI と話す 幅 ${width}`, width, AI_PANEL, { only: 1, aboveMin: AI_PANEL_GAP });
     }
@@ -266,9 +267,7 @@ test.describe("K-1630 小窓・全画面の面・パネルの中の読み込み�
     for (const width of WIDTHS) {
       talk.close();
       await openTicket(page, width);
-      // 広い幅は右のパネルのタブ「やり取り」（開いたときの今いるタブ）。今いるタブでなければ押す
-      const tab = talkTab(page);
-      if ((await tab.isVisible()) && (await tab.getAttribute("aria-current")) !== "page") await tab.click();
+      await showDock(page, "talk");
       await expect(page.locator(TALK)).toBeVisible();
       await expect(page.locator(`${TALK} .k-talk-center`)).toHaveCount(0);
       await check(page, `やり取りの欄 幅 ${width}`, width, TALK, { only: 1 });

@@ -7,12 +7,13 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { startAgentBridge, type AgentBridge } from "../_lib/agent-bridge";
 import { boxOf, flowOf, mineOf, repliesOf, sayTo, talkOf, workOf } from "../_lib/agent-talk";
 import { admin, ensureGoalKind, hideRealBridge, loginAs, setupStep, signupViaApi } from "../_lib/api";
+import { showDock } from "../_lib/dock";
 import { openTicket } from "../features/F5/approve-complete.harness";
 import { C1, TCONV, mockThread, openThread } from "./clone-thread-mock";
 import { openCreate } from "./create-mock";
-import { mockCreateTalk } from "./create-talk-mock";
+import { howAi, mockCreateTalk } from "./create-talk-mock";
 import { overflowX } from "./room-mock";
-import { aiTab, mockTicketTalk, session } from "./ticket-talk-mock";
+import { mockTicketTalk, session } from "./ticket-talk-mock";
 
 let bridges: AgentBridge[] = [];
 test.afterEach(() => {
@@ -163,7 +164,7 @@ const NARROW: readonly { name: string; open: (page: Page, width: number) => Prom
     open: async (page, width) => {
       await mockTicketTalk(page, { session: session() });
       await openTicket(page, width);
-      await aiTab(page).click();
+      await showDock(page, "ai");
     },
   },
   {
@@ -171,7 +172,7 @@ const NARROW: readonly { name: string; open: (page: Page, width: number) => Prom
     open: async (page, width) => {
       await mockCreateTalk(page);
       await openCreate(page, width);
-      await page.locator(".k-room-cf-ask").click();
+      await howAi(page).click();
     },
   },
   {
@@ -198,7 +199,8 @@ for (const place of NARROW)
       page,
     }) => {
       await place.open(page, width);
-      const talk = talkOf(page);
+      // 作る画面では、外枠のパネルの自分の AI との会話が隠れたまま残る（書きかけのため）。見えている会話の欄は 1 つだけ
+      const talk = talkOf(page).filter({ visible: true });
       await expect(talk).toHaveCount(1);
       const box = talk.locator(".k-aitalk-write textarea");
       const send = talk.getByRole("button", { name: "送る", exact: true });

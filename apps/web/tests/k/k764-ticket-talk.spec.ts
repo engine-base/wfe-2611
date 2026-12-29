@@ -1,6 +1,7 @@
-// K-764「画面：チケットの右のパネル『〈名〉のAI』タブと、帯の［AI と話す］［直し方を AI に伝える］」の画面の試験（実 Chrome・実装より先に積む）。
-//   正のモック：/dev/mock/f5 の tk-talk-panel・tk-talk-empty・tk-talk-working・tk-talk-band-running・tk-talk-pc-none
-//   （代表 OK：2026-11-23）。口は網の手前で差し替える（ticket-talk-mock.ts の mockTicketTalk・詳細は approve-complete.harness.ts の mockApi）。
+// K-764「画面：チケットの詳細の右のパネル『〈名〉のAI』タブと、帯の［AI と話す］」の画面の試験（実 Chrome）。
+//   K-2062 で、詳細の中の自分のパネルとチケットごとの会話をやめ、外枠の右のパネル（#k-ai-dock）の「話す」と同じ自分の AI との会話 1 本に替えた。行は新しい形に合わせた。
+//   正のモック：/dev/mock/v107-gray の v107-dock-ticket・v107-dock-no-pc（本人の OK：2026-12-29）。前の下絵 /dev/mock/f5 の tk-talk-* は前の枠のまま残る（本番に無い形なので比べない）。
+//   口は網の手前で差し替える（ticket-talk-mock.ts の mockTicketTalk・詳細は approve-complete.harness.ts の mockApi）。
 //   差し込み口は K-730 の TalkActSlot・TicketAiTabButtonSlot・TicketAiTabSlot（先のファイル fills/talk.tsx）。「見たもの」の 1 行は出さない（D-153.34）。
 //   固定の待ちは使わない。name は { exact: true }。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 //   K-2060・D-208：会話の並びと書く欄を、どの場所でも同じ 1 つの部品 AiTalk（.k-aitalk）に替えたので、探す所と、返事を書式つきで出す所だけを新しい形に直した。
@@ -11,15 +12,15 @@ import { MATCH_WIDTHS, matchMock } from "./stage2-match";
 import { err, msg, overflowX, WIDTHS_ALL } from "./room-mock";
 import { JOB, msgOf, at, sse } from "./talk-mock";
 import { item } from "./list-mock";
+import { dock, dockClose, dockTalkTab, dockTrigger, showDock } from "../_lib/dock";
 import {
-  EMPTY_SESSION,
+  SEEING,
   TICKET,
   PANEL_MSGS,
   TCONV,
   aiRegion,
   aiTab,
   mockTicketTalk,
-  panel,
   panelBox,
   session,
   working,
@@ -53,38 +54,42 @@ const stopBtn = (p: Page) => aiRegion(p).locator(".k-aitalk-box").getByRole("but
 const bubbles = (p: Page) => aiRegion(p).locator('.k-aitalk-rows > li:is([data-kind="me"], [data-kind="ai"])');
 const startBox = (p: Page) => aiRegion(p).locator(".k-aitalk-start-box");
 const openAi = async (p: Page) => {
-  await aiTab(p).click();
+  await showDock(p, "ai");
   await expect(aiRegion(p)).toBeVisible();
 };
 
-test("K764-UI-001 入口：右のパネルのタブ「高本のAI」が押せる形になり、押すと AI と話す区画が開く（そのときだけ会話を 1 回読む）", async ({
+test("K764-UI-001 入口：サブヘッダーの右端の「高本のAIを開く」を押すと、右のパネルがタブ「高本のAI」で開く（会話の口は、開いたときだけ一覧 1 回と会話 1 回）。見ている物の札はこのチケットで、× で外せる", async ({
+  page,
+}) => {
+  const t = await mockTicketTalk(page, { session: session() });
+  await openTicket(page);
+  await expect(dock(page)).toBeHidden();
+  await expect(dockTrigger(page)).toHaveAccessibleName("高本のAIを開く");
+  expect(t.lists + t.reads).toBe(0);
+  await dockTrigger(page).click();
+  await expect(aiRegion(page)).toBeVisible();
+  await expect(aiTab(page)).toHaveAttribute("aria-current", "true");
+  await expect(dockTalkTab(page)).not.toHaveAttribute("aria-current", /.*/);
+  await expect(bubbles(page)).toHaveCount(2);
+  const seeing = aiRegion(page).locator(".k-aitalk-seeing");
+  await expect(seeing).toContainText(`見ている：${SEEING.label}`);
+  await expect.poll(() => [t.lists, t.reads]).toEqual([1, 1]);
+  await seeing.getByRole("button").click();
+  await expect(seeing).toHaveCount(0);
+  expect(t.agentSession, "チケットごとの会話の口は呼ばない").toEqual([]);
+});
+
+test("K764-UI-002 まだ話していない：会話が 1 つも無ければ「何でも話せます」と「いま見ている画面のことも、別の仕事のことも」と例 1 つ（通った下見の形・K-2061）・書く欄は「高本のAI に話す」。会話の口は一覧の 1 回だけ", async ({
   page,
 }) => {
   const t = await mockTicketTalk(page);
   await openTicket(page);
-  await expect(aiTab(page)).not.toHaveAttribute("aria-disabled", "true");
-  expect(t.reads).toBe(0);
   await openAi(page);
-  await expect(aiTab(page)).toHaveAttribute("aria-current", "page");
-  await expect(aiRegion(page).locator(".k-aitalk-head")).toHaveText(
-    "EG-133 のことを話します ・ やり取りの書き込みも読んでいます",
-  );
-  // 本文はいつも読むので、外す × は無い
-  await expect(aiRegion(page).locator(".k-aitalk-seeing")).toHaveText("見ている：EG-133 の本文");
-  await expect(aiRegion(page).locator(".k-aitalk-seeing button")).toHaveCount(0);
-  await expect.poll(() => t.reads).toBe(1);
-});
-
-test("K764-UI-002 まだ話していない：会話が無ければ「このチケットのことを話せます」と「困っていることや、直したいことを書いてください」と例 2 つ（通った下見の形・K-2060）・書く欄は「このチケットのことを話す」", async ({
-  page,
-}) => {
-  await mockTicketTalk(page);
-  await openTicket(page);
-  await openAi(page);
-  await expect(startBox(page).locator("h2")).toHaveText("このチケットのことを話せます");
-  await expect(startBox(page).locator("p")).toHaveText("困っていることや、直したいことを書いてください");
-  await expect(startBox(page).getByRole("button")).toHaveText(["足りない確認項目は？", "本文を短くして"]);
-  await expect(panelBox(page)).toHaveAttribute("placeholder", "このチケットのことを話す");
+  await expect(startBox(page).locator("h2")).toHaveText("何でも話せます");
+  await expect(startBox(page).locator("p")).toHaveText("いま見ている画面のことも、別の仕事のことも");
+  await expect(startBox(page).getByRole("button")).toHaveText(["今日やることは？"]);
+  await expect(panelBox(page)).toHaveAttribute("placeholder", "高本のAI に話す");
+  await expect.poll(() => [t.lists, t.reads, t.creates]).toEqual([1, 0, 0]);
 });
 
 test("K764-UI-003 会話：在る会話は人の言葉（右の吹き出し）と AI の返事・時刻で出る。「見たもの」の 1 行は出さない（D-153.34）。人の言葉は書かれたとおり・返事は書式つきで、動く HTML は消す（K-2060）", async ({
@@ -116,7 +121,7 @@ test("K764-UI-003 会話：在る会話は人の言葉（右の吹き出し）�
   await expect(aiRegion(page).locator("script, img")).toHaveCount(0);
 });
 
-test("K764-UI-004 言う：書いて［送る］で sendTicketAgentMessage に 1 回（体は { text } だけ）・欄が空になり会話を読み直す。二度押しでも 1 回", async ({
+test("K764-UI-004 言う：書いて［送る］で sendConversationMessage に 1 回（体は text と、見ている物 seeing＝札の字とチケットの id）・欄が空になり会話を読み直す。二度押しでも 1 回", async ({
   page,
 }) => {
   const t = await mockTicketTalk(page, { session: session() });
@@ -128,7 +133,7 @@ test("K764-UI-004 言う：書いて［送る］で sendTicketAgentMessage に 1
   await send(page).click({ force: true });
   open();
   await expect.poll(() => t.says.length).toBe(1);
-  await expect.poll(() => t.says[0]).toEqual({ text: "宛名は経理部 山田様です" });
+  await expect.poll(() => t.says[0]).toEqual({ text: "宛名は経理部 山田様です", seeing: SEEING });
   await expect(panelBox(page)).toHaveValue("");
   await expect.poll(() => t.reads).toBeGreaterThanOrEqual(2);
 });
@@ -152,7 +157,7 @@ test("K764-UI-005 作業中と止める：work が在れば作業中の 1 行と
   await expect.poll(() => t.stops).toEqual([TCONV]);
 });
 
-test("K764-UI-006 書きながらと流れ：partial があれば書いている途中の返事が出る。区画を開いている間だけ流れを 1 本つなぎ、最初の ready では読み直さず change でチケットの会話の口（getTicketAgentSession）を読み直す", async ({
+test("K764-UI-006 書きながらと流れ：partial があれば書いている途中の返事が出る。区画を開いている間だけ流れを 1 本つなぎ、最初の ready では読み直さず change で会話の口（getConversation）を読み直す", async ({
   page,
 }) => {
   const t = await mockTicketTalk(page, {
@@ -167,46 +172,49 @@ test("K764-UI-006 書きながらと流れ：partial があれば書いている
   await expect.poll(() => t.reads).toBe(2);
 });
 
-test("K764-UI-007 言う口の断り：409 E-TALK-050 は PC の案内（書く欄は書けるまま）・409 E-TALK-012 は書く欄の注・403 は「このチケットを直す権限が無いので、AI と話せません」・404 は「このチケットは見られません」・503 は帯「送れませんでした」と正本 E-PAGE-003 の文。書いた字は欄に残る", async ({
+test("K764-UI-007 言う口の断り：409 E-TALK-010 は PC の案内（書く欄は書けるまま）・409 E-TALK-012 は書く欄の注・403・404・503 は「送れませんでした」と正本 E-PAGE-003 の文。書いた字は欄に残る", async ({
   page,
 }) => {
   const t = await mockTicketTalk(page, { session: session() });
   await openTicket(page);
   await openAi(page);
   for (const [status, code, text] of [
-    [409, "E-TALK-050", "PC がまだつながっていません"],
+    [409, "E-TALK-010", "PC がまだつながっていません"],
     [409, "E-TALK-012", null],
-    [403, "FORBIDDEN", "このチケットを直す権限が無いので、AI と話せません"],
-    [404, "NOT_FOUND", "このチケットは見られません"],
+    [403, "FORBIDDEN", "送れませんでした"],
+    [404, "NOT_FOUND", "送れませんでした"],
     [503, "E-PAGE-003", null],
   ] as const) {
     t.on.say = () => err(status, code);
     await panelBox(page).fill("作り直して");
     await send(page).click();
     await expect(aiRegion(page)).toContainText(text ?? msg(code).split("。")[0]!);
-    if (code === "E-PAGE-003")
-      await expect(aiRegion(page).locator(".k-callout").filter({ hasText: "送れませんでした" })).toBeVisible();
+    if (status !== 409)
+      await expect(aiRegion(page).locator(".k-callout").filter({ hasText: "送れませんでした" })).toContainText(
+        msg("E-PAGE-003").split("。")[0]!,
+      );
     await expect(panelBox(page)).toHaveValue("作り直して");
     await expect(panelBox(page)).toBeEnabled();
   }
 });
 
-test("K764-UI-008 PC がまだ：pc が none なら「まだ話していません」・黄色の箱「PC がまだつながっていません」（話すにも PC が要ります…）・書く欄は書けない", async ({
+test("K764-UI-008 PC がまだ：pc が none なら「PC をつなぐと話せます」（つなぐと、いま見ている画面のことも…）・PC の案内「PC がまだつながっていません」・書く欄は書けない", async ({
   page,
 }) => {
   await mockTicketTalk(page, { pc: "none" });
   await openTicket(page);
   await openAi(page);
-  await expect(startBox(page).locator("h2")).toHaveText("まだ話していません");
-  await expect(startBox(page).locator("p")).toHaveCount(0);
-  await expect(aiRegion(page)).toContainText("話すにも PC が要ります。PC をつなぐと、このチケットのことを話せます");
+  await expect(startBox(page).locator("h2")).toHaveText("PC をつなぐと話せます");
+  await expect(startBox(page).locator("p")).toHaveText("つなぐと、いま見ている画面のことも、別の仕事のことも話せます");
+  await expect(startBox(page).getByRole("button")).toHaveCount(0);
+  await expect(aiRegion(page).getByRole("status").filter({ hasText: "PC がまだつながっていません" })).toBeVisible();
   await expectDisabled(panelBox(page));
 });
 
-test("K764-UI-009 会話が読めない：agent-session が 404 なら「このチケットは見られません」・503 は読めない知らせと［もう一度読む］で読み直せる", async ({
+test("K764-UI-009 会話が読めない：getConversation が 404 なら「この会話はありません」・503 は読めない知らせと［もう一度読む］で読み直せる", async ({
   page,
 }) => {
-  const t = await mockTicketTalk(page);
+  const t = await mockTicketTalk(page, { session: session() });
   t.on.session = () => err(503, "E-PAGE-003");
   await openTicket(page);
   await openAi(page);
@@ -217,17 +225,23 @@ test("K764-UI-009 会話が読めない：agent-session が 404 なら「この�
   t.on.session = () => ({ status: 404, body: { error: "not_found", code: "NOT_FOUND" } });
   await page.reload();
   await openAi(page);
-  await expect(aiRegion(page)).toContainText("このチケットは見られません");
+  await expect(aiRegion(page)).toContainText("この会話はありません");
 });
 
-test("K764-UI-010 帯の［AI と話す］：作っている間の帯の［AI と話す］を押すと、右のパネルが「高本のAI」タブで開き、書く欄に焦点が来る（書く口は呼ばない）。パネルを閉じていても開く", async ({
+test("K764-UI-010 帯の［AI と話す］：作っている間の帯の［AI と話す］を押すと、閉じていた右のパネルが「高本のAI」タブで開き、書く欄に焦点が来る（書く口は呼ばない）。「やり取り」のタブを見ている時は「高本のAI」のタブに替わる", async ({
   page,
 }) => {
   const t = await mockTicketTalk(page, { band: RUNNING });
   await openTicket(page);
-  await page.getByRole("button", { name: "パネルを閉じる", exact: true }).click();
-  await k62Band(page).getByRole("button", { name: "AI と話す", exact: true }).click();
-  await expect(aiTab(page)).toHaveAttribute("aria-current", "page");
+  const talk = k62Band(page).getByRole("button", { name: "AI と話す", exact: true });
+  await expect(dock(page)).toBeHidden();
+  await talk.click();
+  await expect(aiTab(page)).toHaveAttribute("aria-current", "true");
+  await expect(panelBox(page)).toBeFocused();
+  await showDock(page, "talk");
+  await expect(aiRegion(page)).toBeHidden();
+  await talk.click();
+  await expect(aiTab(page)).toHaveAttribute("aria-current", "true");
   await expect(panelBox(page)).toBeFocused();
   expect(t.writes).toEqual([]);
 });
@@ -250,7 +264,7 @@ test("K764-UI-012 帯のボタンの出し分け：任せる前（任せられ�
   await expect(page.getByRole("button", { name: "直し方を AI に伝える", exact: true })).toHaveCount(0);
 });
 
-test("K764-UI-013 ほかのタブへ戻る：「やり取り」のタブへ戻ると AI の区画は閉じ、流れの口も閉じる（開いていた流れの要求が取り消される）。開き直すと流れは 1 本だけ", async ({
+test("K764-UI-013 ほかのタブへ戻る：「やり取り」のタブへ替えると AI の区画は隠れ、流れの口も閉じる（開いていた流れの要求が取り消される）。開き直すと流れは 1 本だけ", async ({
   page,
 }) => {
   const t = await mockTicketTalk(page, { session: session() });
@@ -262,28 +276,25 @@ test("K764-UI-013 ほかのタブへ戻る：「やり取り」のタブへ戻�
   await openTicket(page);
   await openAi(page);
   await expect.poll(() => t.streams.length).toBe(1);
-  await panel(page)
-    .getByRole("navigation", { name: "パネルのタブ", exact: true })
-    .getByRole("button", { name: /やり取り/ })
-    .click();
-  await expect(aiRegion(page)).toHaveCount(0);
+  await dockTalkTab(page).click();
+  await expect(aiRegion(page)).toBeHidden();
   await expect.poll(() => aborted.length).toBe(1);
   await openAi(page);
   await expect.poll(() => t.streams.length).toBe(2);
 });
 
-test("K764-UI-014 スマホ（375）：「高本のAI」タブは詳細の下に積まず全画面の別画面（本文の区画は見えない・頭に「‹ EG-133 11 月分の請求書を送る」と「AI との相談」）・「‹」で詳細へ戻る", async ({
+test("K764-UI-014 スマホ（375）：右のパネルは上の帯と下のタブの間の全面に出る（後ろの本文は触れない）。「閉じる」で詳細へ戻り、本文に触れる", async ({
   page,
 }) => {
   await mockTicketTalk(page, { session: session() });
   await openTicket(page, 375);
   await openAi(page);
-  await expect(page.locator(".k-detail")).toHaveAttribute("data-mtab", "ai");
-  await expect(page.locator("section.k-nsplit-main").first()).toBeHidden(); // K-1454：左の列は .k-nsplit-main
-  await expect(page.locator(".k-room-tbar b")).toHaveText("EG-133 11 月分の請求書を送る");
-  await expect(page.locator(".k-room-tbar span")).toHaveText("AI との相談");
-  await page.getByRole("button", { name: "チケットの詳細へ戻る", exact: true }).click();
-  await expect(aiRegion(page)).toHaveCount(0);
+  const box = (await dock(page).boundingBox())!;
+  expect([Math.round(box.x), Math.round(box.width)], "左右いっぱい").toEqual([0, 375]);
+  await expect(page.locator("main").first()).toHaveAttribute("inert", /.*/);
+  await dockClose(page).click();
+  await expect(dock(page)).toBeHidden();
+  await expect(page.locator("main").first()).not.toHaveAttribute("inert", /.*/);
   await expect(page.locator("section.k-nsplit-main").first()).toBeVisible();
 });
 
@@ -306,7 +317,7 @@ test("K764-UI-016 守り：詳細を開いただけでは会話の口も流れ�
     return r.fulfill({ status: 404, body: "" });
   });
   await openTicket(page);
-  expect(t.reads + t.streams.length).toBe(0);
+  expect(t.lists + t.reads + t.streams.length).toBe(0);
   await openAi(page);
   await expect(bubbles(page)).toHaveCount(2);
   expect(t.writes).toEqual([]);
@@ -319,19 +330,17 @@ test("K764-UI-019 道に残す：?ai=1 で開くと右のパネルが「高本�
   const t = await mockTicketTalk(page, { session: session() });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`/tickets/0193c5a0-0000-7000-8000-00000000c063?ai=1`);
-  await expect(aiTab(page)).toHaveAttribute("aria-current", "page");
+  await expect(aiTab(page)).toHaveAttribute("aria-current", "true");
   await expect(bubbles(page)).toHaveCount(2);
   await expect.poll(() => t.streams.length).toBe(1);
   await expect.poll(() => t.reads).toBe(1);
 });
 
-test("K764-UI-020 入っていない：チケットの会話の口・言う口が 401 ならログインへ（戻り先はこのチケット）", async ({
-  page,
-}) => {
-  const t = await mockTicketTalk(page);
+test("K764-UI-020 入っていない：会話の口が 401 ならログインへ（戻り先はこのチケット）", async ({ page }) => {
+  const t = await mockTicketTalk(page, { session: session() });
   t.on.session = () => ({ status: 401, body: { error: "unauthenticated", code: "UNAUTHENTICATED" } });
   await openTicket(page);
-  await aiTab(page).click();
+  await dockTrigger(page).click();
   await expectArrived(page, /\/login\?next=%2Ftickets%2F/);
 });
 
@@ -375,75 +384,36 @@ test("K764-UI-022 横の詳細（一覧の右に開く詳細）：帯の［AI �
   await expectArrived(page, /\/tickets\/0193c5a0-0000-7000-8000-00000000c063\?ai=1/);
 });
 
-const BOX = ["width", "height", "x", "y", "background-color", "border-top-color", "border-top-left-radius"];
-const TEXT = ["font-size", "font-weight", "color", "line-height", "texts"];
-const CTRL = [
-  "width",
-  "height",
-  "x",
-  "y",
-  "font-size",
-  "color",
-  "background-color",
-  "border-top-color",
-  "opacity",
-  "texts",
-];
-// K-1481（精査 review2 F3）：K-1454 の後の本番は本文の側に属性の並びと確認項目の区画が入り、下絵 f5 は前のカードの形のまま（CS-E の決め）。
-// 1023 以下はパネルが本文の下に回るので、y はパネルの上端から読む（thread-mock の Y_FROM と同じ形・1440 も同じ読み方で比べる）
-const PANEL = "aside.k-detail-panel";
-const Y_FROM = {
-  max_width: 1440,
-  canvas: PANEL,
-  app: PANEL,
-  why: "パネルの上の本文の区画（属性の並び・確認項目）が下絵 f5 と本番で違うので、パネルの中の上下だけを比べる（K-1454・K-1481）",
-};
-const p = (role: string, sel: string, props: string[]): FidelityPair =>
-  ({
-    name: role,
-    role,
-    canvas: sel,
-    app: sel,
-    props,
-    ...(props.includes("y") && role !== "band-acts" ? { y_from: Y_FROM } : {}),
-  }) as FidelityPair;
-const PANEL_PAIRS: FidelityPair[] = [
-  p("ptabs", ".k-detail-tabs", ["x", "y", "width", "texts"]),
-  p("ptab-on", '.k-detail-tabs [aria-current="page"]', CTRL),
-  p("region", ".k-detail-panel > .k-aitalk", ["x", "y", "width"]),
-  p("aside", ".k-detail-panel .k-aitalk-head", ["x", "y", ...TEXT]),
-  p("note", ".k-detail-panel .k-aitalk-start-box", ["x", "y", ...TEXT]),
-  p("bubble-me", ".k-detail-panel .k-aitalk-bubble", BOX),
-  p("bubble-ai", ".k-detail-panel .k-aitalk-reply", ["x", "y", "width", "background-color"]),
-  p("took", ".k-detail-panel .k-room-took", ["texts"]),
-  p("work", ".k-detail-panel .k-aitalk-work-text", ["x", "y", ...TEXT]),
-  p("callout", ".k-detail-panel .k-aitalk-foot .k-callout", [...BOX, "texts"]),
-  p("composer", ".k-detail-panel .k-aitalk-box", BOX),
-  p("send", ".k-detail-panel .k-aitalk-send", CTRL),
-  p("band-acts", ".k-detail-bands .k-band button", CTRL),
-  p("tbar", ".k-room-tbar", ["x", "y", "width", "height"]),
-];
-// 注：「見たもの」・「5 時間の枠」は K-755 が下絵の側を直す。比べない役と訳：
-//   looking・quota の組は K-2060 で物が無くなった（「見ている」は頭の字に合わせ、枠の字は前から本番に無かった）ので外した
-//   aside の字（下絵は EG-128・土台のチケットは EG-133）／ptabs の字（下絵の「やり取り 1」の数は土台に new_count が無い・スマホの「本文」は前からのタブの字「属性」）／
-//   band-acts の字と薄さ（［止める］は K-734 の物で入る前は押せない形・PC がまだの帯は任せる帯の物）
-const SKIP = [
-  "aside:texts",
-  "ptabs:texts",
-  // K-1454：本番のタブは「やり取り」「<名>のAI」の 2 つ・下絵 f5 は前の 3 つ（項目・やり取り・AI）。今いる AI のタブは 3 つ目から 2 つ目に移るので横の位置を比べない（下絵は替えない・CS-E の決め）
-  "ptab-on:x",
-  // K-1481（精査 review2 F3 と同じ形）：帯は本文の側（パネルの外）で、本番は帯の上に属性の並びが入る・下絵 f5 は前のカードの形のまま。上下の位置は比べない（幅・高さ・字の大きさ・色は比べる）
-  "band-acts:y",
-  "band-acts:texts",
-  "band-acts:opacity",
-  "band-acts:当たった数",
+// ---------------------------------------------------------------- 下絵との突き合わせ（v107-gray のどこでも開ける AI の下見）
+const TEXT = ["font-size", "font-weight", "color", "line-height"];
+const BOX = ["width", "x", "background-color", "border-top-color", "border-top-left-radius"];
+const DOCK = "#k-ai-dock";
+const q = (role: string, sel: string, props: string[]): FidelityPair => ({
+  name: role,
+  role,
+  canvas: `${DOCK}${sel}`,
+  app: `${DOCK}${sel}`,
+  props,
+});
+/** パネルの枠・頭・タブ・会話・書く欄。下絵と本番は同じ部品なので、置き場所（幅・左右の端・パネルの上下）と形がずれていないかを見る。
+ *  見本の会話の中身と使える働き（モデルの選びなど）は下絵だけの物なので、字・行の数・書く欄の高さは比べない */
+const DOCK_PAIRS: FidelityPair[] = [
+  q("dock", "", ["width", "height", "x", "y", "background-color", "border-left-width", "border-left-color"]),
+  q("head", " .k-dock-head", ["width", "height", "x", "y", "border-bottom-width", "border-bottom-color"]),
+  q("tab-on", ' .k-dock-tabs > button[aria-current="true"]', ["height", "x", "y", ...TEXT, "border-bottom-color"]),
+  q("tab-off", " .k-dock-tabs > button:not([aria-current])", ["height", "x", "y", "width", ...TEXT, "texts"]),
+  q("count", " .k-dock-count", ["background-color", ...TEXT, "texts"]),
+  q("title", " .k-dock-head > h2", ["x", "y", ...TEXT, "texts"]),
+  q("talk", " .k-aitalk", ["width", "x", "y"]),
+  q("composer", " .k-aitalk-box", BOX),
+  q("seeing", " .k-aitalk-seeing", ["x", "font-size", "color", "background-color"]),
 ];
 async function match(
   browser: Browser,
   id: string,
   o: Parameters<typeof mockTicketTalk>[1],
-  after?: (pg: Page) => Promise<void>,
-  before?: (pg: Page) => Promise<void>,
+  drive: (pg: Page, w: number) => Promise<void>,
+  skip: readonly string[] = [],
 ) {
   const bad: string[] = [];
   for (const w of MATCH_WIDTHS) {
@@ -453,53 +423,31 @@ async function match(
       w,
       async (pg) => {
         await mockTicketTalk(pg, o);
-        if (before) await before(pg);
-        await openTicket(pg, w);
+        await unreadOne(pg); // 下絵の「やり取り」のタブには読んでいない 1 件の印がある
+        await drive(pg, w);
         // openTicket は高さ 1000 で開く。比べる下絵と同じ画面の大きさ（matchMock：375 は 812・ほかは 900）に戻す
         await pg.setViewportSize({ width: w, height: w === 375 ? 812 : 900 });
         await openAi(pg);
-        if (after) await after(pg);
       },
-      { pairs: PANEL_PAIRS, base: "/dev/mock/f5", skip: SKIP },
+      { pairs: DOCK_PAIRS, base: "/dev/mock/v107-gray", skip, blur: true },
     );
+    expect(r.rows.length, `${id} 幅 ${w}：比べた値が在る`).toBeGreaterThan(20);
     bad.push(...r.bad);
   }
   expect(bad, bad.join("\n")).toEqual([]);
 }
 
-test("K764-UI-017 下絵との突き合わせ：tk-talk-panel・tk-talk-empty・tk-talk-working", async ({ browser }) => {
-  // 下絵 tk-talk-panel は「やり取り」のタブに読んでいない 1 件の札がある。本番も同じ状態（やり取りの口の new_count 1）で比べる
-  await match(browser, "tk-talk-panel", { band: NO_BAND, session: session() }, undefined, unreadOne);
-  await match(browser, "tk-talk-empty", { band: NO_BAND, session: EMPTY_SESSION });
-  await match(browser, "tk-talk-working", {
-    band: NO_BAND,
-    session: session({
-      messages: [PANEL_MSGS()[0]],
-      running_job_id: JOB,
-      work: working({ status: "考えています…（EG-097 の単価を確かめています）" }),
-    }),
-  });
+test("K764-UI-017 下絵との突き合わせ：v107-dock-ticket（チケットの詳細の右のパネル：頭・タブ 2 つ・新着の印・会話・書く欄・見ている物の札）", async ({
+  browser,
+}) => {
+  await match(browser, "v107-dock-ticket", { band: NO_BAND, session: session() }, (pg, w) => openTicket(pg, w));
 });
 
-test("K764-UI-018 下絵との突き合わせ：tk-talk-band-running・tk-talk-pc-none", async ({ browser }) => {
-  // 下絵 tk-talk-band-running の帯は作っている間の 1 行「見積の金額を確かめています」がある。本番も同じ状態（実行の progress）で比べる
-  await match(browser, "tk-talk-band-running", {
-    band: { ...RUNNING, run: { ...RUNNING.run, progress: "見積の金額を確かめています" } },
-    session: session({
-      messages: [
-        msgOf({ who: "me", at: at(0, "10:45"), text: "いまどこまで進んだ？" }),
-        msgOf({
-          who: "ai",
-          at: at(0, "10:45"),
-          text: "請求書の PDF を作り終えたところです。これから金額を見積と突き合わせます。",
-        }),
-      ],
-    }),
-  });
-  // 下絵 tk-talk-pc-none は任せる前（作業中・承認なし・実行なし）で PC がまだの帯。本番も同じ状態で比べる
-  await match(browser, "tk-talk-pc-none", {
-    band: { stage: "doing", can_delegate: true, approval: null, run: null },
-    pc: "none",
-    session: EMPTY_SESSION,
+test("K764-UI-018 下絵との突き合わせ：v107-dock-no-pc（一覧の画面・タブの無い頭・PC がまだの案内・書けない書く欄）", async ({
+  browser,
+}) => {
+  await match(browser, "v107-dock-no-pc", { pc: "none" }, async (pg, w) => {
+    await pg.setViewportSize({ width: w, height: 1000 });
+    await pg.goto("/tickets");
   });
 });

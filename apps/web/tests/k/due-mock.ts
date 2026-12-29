@@ -161,7 +161,8 @@ export async function openDetail(page: Page, width = 1440): Promise<void> {
   await expect(page.locator('#k-main [aria-busy="true"]')).toHaveCount(0);
 }
 
-export const panel = (page: Page) => page.getByRole("complementary", { name: "チケットのパネル" });
+/** 外枠の右のパネル（K-2062） */
+export { dock as panel } from "../_lib/dock";
 /** K-1454（v1.0.4）：日付は右のパネルの区「日付と時間」から題名の下の属性の並び（region「属性」・.k-prop-row[data-prop]）へ移った。
  *  dateSec は属性の並び（期限の小窓の重ね先 .k-f7-due-anchor）・dueValue は期限の行の値 */
 export const dateSec = (page: Page) => page.getByRole("region", { name: "属性", exact: true });

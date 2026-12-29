@@ -10,7 +10,8 @@ import { TICKET, detailOf } from "../features/F5/approve-complete.harness";
 import { err, never, ok, pair, person, type Reply } from "./credentials-mock";
 import { shellReply } from "./shell-answer";
 import { MATCH_WIDTHS, matchMock } from "./stage2-match";
-import { meta, ok as okT, panel, post, talkTab, type MessageView, type Who } from "./thread-mock";
+import { showDock } from "../_lib/dock";
+import { meta, ok as okT, panel, post, type MessageView, type Who } from "./thread-mock";
 import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
 
@@ -361,7 +362,7 @@ test("K930-UI-006 作ったチケットを開く：詳細のチャットの頭�
   await d.getByRole("button", { name: "作る", exact: true }).click();
   await btn(page, "チケットを開く").click();
   await expectArrived(page, new RegExp(`/tickets/${T_ID}$`));
-  await talkTab(page).click();
+  await showDock(page, "talk");
   const chat = panel(page);
   // チャットの頭の区切りは K-905 の部品が from_request で引く：札「依頼のやり取り」・依頼の本文・区切り「ここからチケットのやり取り」・その下に社内の書き込み
   await expect(chat.getByText("依頼のやり取り", { exact: true })).toBeVisible();

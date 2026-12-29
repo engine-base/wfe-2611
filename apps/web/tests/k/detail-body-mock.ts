@@ -269,7 +269,8 @@ export async function openDetail(page: Page, width = 1440): Promise<void> {
   expect(res?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1, name: "セイコー商事の 11 月分の請求書を送る" })).toBeVisible();
 }
-export const panel = (page: Page) => page.getByRole("complementary", { name: "チケットのパネル" });
+/** 外枠の右のパネル（K-2062） */
+export { dock as panel } from "../_lib/dock";
 export const bodyRegion = (page: Page) => page.getByRole("region", { name: "本文", exact: true });
 export const overflowX = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
