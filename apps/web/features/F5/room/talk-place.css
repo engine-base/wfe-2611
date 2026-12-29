@@ -67,7 +67,7 @@
   .k-room-body:has(.k-room-talk[data-mview="chat"] .k-aitalk),
   .k-room-talk[data-mview="chat"],
   .k-room-talk[data-mview="chat"] > .k-room-chat,
-  .k-room-ct:has(> .k-room-cc > .k-aitalk),
+  .k-room-ct[data-mview="chat"]:has(> .k-room-cc > .k-aitalk),
   .k-room-cc:has(> .k-aitalk),
   .k-detail-panel:has(> .k-aitalk) {
     display: flex;
@@ -87,7 +87,8 @@
   .k-detail-panel > :is(.k-room-mband:has(.k-band, section), .k-detail-panel-body) ~ .k-aitalk {
     min-height: calc(var(--k-s-2xl) * 2.5);
   }
-  .k-create-page:has(.k-aitalk) .k-create-head {
+  /* 頭を隠すのは会話の画面だけ（欄の画面では題と［作る］が要る） */
+  .k-create-page:has(.k-room-ct[data-mview="chat"] > .k-room-cc > .k-aitalk) .k-create-head {
     display: none;
   }
 }

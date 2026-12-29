@@ -413,6 +413,26 @@ const CC_PAIRS: FidelityPair[] = [
 // 注：左の欄は段 5 の K-442 の作る面の物で、下絵の CreateFormView（見本の値）と中身の字が違うので比べない（会話の側の役だけを比べる）。
 //   下絵の「見たもの」（D-153.34）・AI の返事の中の箇条は K-755 が下絵の側を直す。比べない役は無い
 const SKIP: string[] = [];
+/** 会話を 1 度画面に出してから頁の頭へ戻す。画面の外の行は高さが見込みの値（content-visibility）なので、出すまで会話の中の位置が決まらない */
+const seeChat = async (pg: Page): Promise<void> => {
+  await pg.evaluate(async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const chat = document.querySelector(".k-room-cc");
+    chat?.scrollIntoView({ block: "end" });
+    await frame();
+    // 会話の中の行も、上から下まで 1 度ずつ描かせてから、いちばん下に置く
+    const flow = chat?.querySelector(".k-aitalk-flow");
+    for (const li of flow?.querySelectorAll("li") ?? []) {
+      li.scrollIntoView({ block: "nearest" });
+      await frame();
+    }
+    flow?.scrollTo(0, flow.scrollHeight);
+    await frame();
+    window.scrollTo(0, 0);
+    document.querySelector(".k-main")?.scrollTo(0, 0);
+    await frame();
+  });
+};
 async function match(
   browser: Browser,
   id: string,
@@ -433,10 +453,7 @@ async function match(
         await expect(pg.locator("form .k-f4d-doc").first().locator(":scope > *").first()).toBeAttached();
         await pg.setViewportSize({ width: w, height: vh });
         // K-2060：会話の列は巻いても画面に残る（sticky）。欄を打つ・［送る］を押す間に頁が巻くと上下の位置が変わるので、下絵と同じ「頁の頭」に戻してから比べる
-        await pg.evaluate(() => {
-          window.scrollTo(0, 0);
-          document.querySelector(".k-main")?.scrollTo(0, 0);
-        });
+        await seeChat(pg);
       },
       {
         pairs: CC_PAIRS,
@@ -447,6 +464,7 @@ async function match(
         // 下絵の左の欄も本番と同じ本文の部品（あとから読む編集の部品・K-1460 の作る面）。本番の側と同じく描き終わってから比べる
         mockReady: async (pg) => {
           await expect(pg.locator("form .k-f4d-doc").first().locator(":scope > *").first()).toBeAttached();
+          await seeChat(pg);
         },
       },
     );
