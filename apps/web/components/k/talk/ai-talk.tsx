@@ -91,8 +91,20 @@ function Notices({ notices }: { notices: readonly TalkNotice[] }) {
   ));
 }
 
-function useActs({ onRetry, onAgain, onEdit, onAnswer }: TalkPort): RowActs {
-  return useMemo(() => ({ onRetry, onAgain, onEdit, onAnswer }), [onRetry, onAgain, onEdit, onAnswer]);
+/** 行に渡す動き。画面が関数を毎回作り直しても行を描き直さないよう、在る無しだけを見て、呼ぶ時に今の物を使う */
+function useActs(port: TalkPort): RowActs {
+  const now = useRef(port);
+  now.current = port;
+  const [retry, again, edit, answer] = [port.onRetry, port.onAgain, port.onEdit, port.onAnswer].map(Boolean);
+  return useMemo(
+    (): RowActs => ({
+      onRetry: retry ? (id) => now.current.onRetry?.(id) : undefined,
+      onAgain: again ? (id) => now.current.onAgain?.(id) : undefined,
+      onEdit: edit ? (id, text) => now.current.onEdit?.(id, text) : undefined,
+      onAnswer: answer ? (id, a) => now.current.onAnswer?.(id, a) : undefined,
+    }),
+    [retry, again, edit, answer],
+  );
 }
 
 export function AiTalk({
@@ -107,9 +119,9 @@ export function AiTalk({
 }: AiTalkProps) {
   const root = useRef<HTMLDivElement>(null);
   const narrow = useNarrow(root);
-  const stick = useStick(port.items);
-  const acts = useActs(port);
   const view = port.view ?? { kind: "ready" };
+  const stick = useStick(port.items, view.kind === "ready" ? port.older : undefined);
+  const acts = useActs(port);
   const empty = port.items.length === 0;
   const { older } = port;
   return (
@@ -123,14 +135,14 @@ export function AiTalk({
         tabIndex={0}
         role="group"
         aria-label="会話の流れ"
-        data-empty={empty || view.kind !== "ready" || undefined}
+        data-empty={view.kind === "stop" || (view.kind === "ready" && empty) || undefined}
       >
-        <div ref={stick.inner} className="k-aitalk-inner">
+        <div ref={stick.inner} className="k-aitalk-inner" data-loading={view.kind === "loading" || undefined}>
           {view.kind === "loading" ? <Loading place="flow" label="会話を読み込んでいます…" /> : null}
           {view.kind === "stop" ? <Stopped view={view} /> : null}
           {view.kind === "ready" && older?.more ? (
             <Button size="sm" variant="ghost" loading={older.busy} onClick={older.onLoad}>
-              前のやりとりを読む
+              {older.failed ? "読めませんでした。もう一度読む" : "前のやりとりを読む"}
             </Button>
           ) : null}
           {view.kind === "ready" && empty ? <StartBox start={start} port={port} /> : null}

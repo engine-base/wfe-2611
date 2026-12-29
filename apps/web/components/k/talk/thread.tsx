@@ -190,7 +190,7 @@ function Working({ m }: { m: Of<"work"> }) {
     <div className="k-aitalk-work">
       <p>
         <KanameLoading />
-        {m.text}
+        <span className="k-aitalk-work-text">{m.text}</span>
         {time ? <time>{time}</time> : null}
       </p>
       {m.steps?.length ? (
@@ -249,7 +249,13 @@ function Ask({ m, acts }: { m: Of<"ask">; acts: RowActs }) {
   );
 }
 
-function Row({ item, acts, still, last }: { item: TalkItem; acts: RowActs; still: boolean; last: boolean }) {
+interface RowProps {
+  item: TalkItem;
+  acts: RowActs;
+  still: boolean;
+  last: boolean;
+}
+function Row({ item, acts, still, last }: RowProps) {
   if (item.kind === "me") return <Mine m={item} acts={acts} still={still} />;
   if (item.kind === "ai") return <Reply m={item} acts={acts} still={still} last={last} />;
   if (item.kind === "work") return <Working m={item} />;
@@ -258,7 +264,16 @@ function Row({ item, acts, still, last }: { item: TalkItem; acts: RowActs; still
   if (item.kind === "day") return <p className="k-aitalk-day">{item.text}</p>;
   return <p className="k-aitalk-note">{item.text}</p>;
 }
-const RowMemo = memo(Row);
+/** 画面は字が届くたびに行を作り直すので、中身が同じ行は描き直さない（画面が持つ箱は中身を比べられないので毎回描く） */
+function sameRow(a: RowProps, b: RowProps): boolean {
+  if (a.acts !== b.acts || a.still !== b.still || a.last !== b.last) return false;
+  if (a.item === b.item) return true;
+  if (a.item.kind !== b.item.kind || a.item.kind === "card") return false;
+  const was = Object.entries(a.item);
+  const now = new Map<string, unknown>(Object.entries(b.item));
+  return was.length === now.size && was.every(([k, v]) => now.has(k) && Object.is(v, now.get(k)));
+}
+const RowMemo = memo(Row, sameRow);
 
 /** 読み上げは、字が増えるたびでなく様子が変わった時だけ */
 function stateWords(items: readonly TalkItem[], phase: TalkPhase): string {
@@ -277,7 +292,7 @@ export function TalkThread({ items, phase, acts }: { items: readonly TalkItem[];
     <>
       <ol className="k-aitalk-rows" aria-label="会話">
         {items.map((i) => (
-          <li key={i.id} data-kind={i.kind}>
+          <li key={i.id} data-row={i.id} data-kind={i.kind}>
             <RowMemo item={i} acts={acts} still={still} last={i.id === lastAi} />
           </li>
         ))}

@@ -308,6 +308,13 @@
 .k-aitalk[data-narrow] :is(.k-aitalk-foot, .k-aitalk-inner) {
   padding-inline: var(--k-s-sm);
 }
+/* 読み込み中の棒は上の余白を自分で持つ（place="flow"）。左右は狭い所でも端にくっつけない */
+.k-aitalk .k-aitalk-inner[data-loading] {
+  padding-top: 0;
+}
+.k-aitalk[data-narrow] .k-aitalk-inner[data-loading] {
+  padding-inline: var(--k-s-md);
+}
 .k-aitalk-notice {
   display: flex;
   flex-wrap: wrap;

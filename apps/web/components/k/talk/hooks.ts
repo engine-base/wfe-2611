@@ -1,7 +1,7 @@
 "use client";
 // AI と会話する欄（K-2052）の動き：資料を上げる・声で入力・途中の字を滑らかに・下に付いて流れる・狭い所かを見る
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import type { TalkFileRule, TalkItem, TalkTools } from "./model";
+import type { TalkFileRule, TalkItem, TalkOlder, TalkTools } from "./model";
 import { TALK_FILES, nextShown, pickFiles, type FileState } from "./rules";
 
 export interface TalkFile {
@@ -188,26 +188,74 @@ export function useNarrow(ref: RefObject<HTMLElement | null>, below = 560): bool
 }
 
 const NEAR = 48;
-/** 下を見ている間は新しい字に付いて流れる。上を読んでいる間は動かさず、新しい返事が来た印だけ出す */
-export function useStick(items: readonly TalkItem[]) {
+/** 上の端とみなす所 */
+const EDGE = 8;
+
+/** 見えている言葉の行と、その位置。日付や知らせの行は、上に古い行を足すと id が替わるので使わない */
+interface Spot {
+  id: string;
+  top: number;
+}
+const SAID = '.k-aitalk-rows > :is([data-kind="me"], [data-kind="ai"], [data-kind="ask"], [data-kind="card"])';
+function spotsOf(box: HTMLElement): Spot[] {
+  const top = box.getBoundingClientRect().top;
+  const out: Spot[] = [];
+  for (const li of box.querySelectorAll<HTMLElement>(SAID)) {
+    const r = li.getBoundingClientRect();
+    if (r.top >= top + box.clientHeight) break;
+    if (r.bottom > top) out.push({ id: li.dataset["row"] ?? "", top: r.top });
+  }
+  return out;
+}
+/** 控えた行が元の位置に来るように送る（動いていなければ何もしない） */
+function keepSpot(box: HTMLElement, spots: readonly Spot[]): void {
+  for (const s of spots) {
+    const li = box.querySelector(`.k-aitalk-rows > [data-row="${CSS.escape(s.id)}"]`);
+    if (!li) continue;
+    box.scrollTop += li.getBoundingClientRect().top - s.top;
+    return;
+  }
+}
+/** 書き終えた言葉の id（書いている途中の返事は、終わると id が替わる） */
+const saidIds = (items: readonly TalkItem[]): string[] =>
+  items.flatMap((i) => (i.kind === "me" || (i.kind === "ai" && !i.live) ? [i.id] : []));
+
+/** 下を見ている間は新しい字に付いて流れる。上を読んでいる間は動かさず、新しい返事が来た印だけ出す。
+ *  人が上の端まで送ったら前のやりとりを読む（開いただけ・字が増えただけでは読まない）。読んだ後も、見ていた行は動かない */
+export function useStick(items: readonly TalkItem[], older?: TalkOlder) {
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
-  const seen = useRef<{ first: string | undefined; last: string | undefined; mine: string | undefined; high: number }>({
-    first: undefined,
+  /** 人が上へ送っている */
+  const up = useRef(false);
+  const drawn = useRef(items);
+  const spots = useRef<readonly Spot[]>([]);
+  const seen = useRef<{ said: ReadonlySet<string>; last: string | undefined; mine: string | undefined }>({
+    said: new Set(),
     last: undefined,
     mine: undefined,
-    high: 0,
   });
+  const load = useRef<(() => void) | null>(null);
+  load.current = older?.more && !older.busy && !older.failed ? older.onLoad : null;
   const [away, setAway] = useState(false);
   const [fresh, setFresh] = useState(false);
+  // 行が替わる直前の位置を控える（描いた後では、もう動いている）
+  if (items !== drawn.current && box.current && !follow.current) spots.current = spotsOf(box.current);
+
   const down = useCallback(() => {
     const el = box.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
     follow.current = true;
+    up.current = false;
+    spots.current = [];
     setAway(false);
     setFresh(false);
+  }, []);
+  const readOlder = useCallback(() => {
+    if (!up.current || !box.current || box.current.scrollTop > EDGE) return;
+    up.current = false;
+    load.current?.();
   }, []);
   const onScroll = useCallback(() => {
     const el = box.current;
@@ -216,26 +264,80 @@ export function useStick(items: readonly TalkItem[]) {
     follow.current = near;
     setAway(!near);
     if (near) setFresh(false);
-  }, []);
+    readOlder();
+  }, [readOlder]);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    let y = 0;
+    // 人が送り始めたら、控えた位置に戻すのをやめる
+    const moved = (upward: boolean) => {
+      up.current = upward;
+      spots.current = [];
+      readOlder();
+    };
+    const wheel = (e: WheelEvent) => moved(e.deltaY < 0);
+    const touch = (e: TouchEvent) => void (y = e.touches[0]?.clientY ?? 0);
+    const drag = (e: TouchEvent) => {
+      const now = e.touches[0]?.clientY ?? y;
+      if (now !== y) moved(now > y);
+      y = now;
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.target !== el) return;
+      if (["PageUp", "ArrowUp", "Home"].includes(e.key)) moved(true);
+      else if (["PageDown", "ArrowDown", "End", " "].includes(e.key)) moved(false);
+    };
+    // 送りの棒をつかんで動かす間（押しただけでは読まない）
+    const grab = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.target !== el) return;
+      up.current = true;
+      spots.current = [];
+    };
+    const release = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") up.current = false;
+    };
+    const quiet = { passive: true } as const;
+    el.addEventListener("wheel", wheel, quiet);
+    el.addEventListener("touchstart", touch, quiet);
+    el.addEventListener("touchmove", drag, quiet);
+    el.addEventListener("keydown", key);
+    el.addEventListener("pointerdown", grab);
+    window.addEventListener("pointerup", release);
+    return () => {
+      el.removeEventListener("wheel", wheel);
+      el.removeEventListener("touchstart", touch);
+      el.removeEventListener("touchmove", drag);
+      el.removeEventListener("keydown", key);
+      el.removeEventListener("pointerdown", grab);
+      window.removeEventListener("pointerup", release);
+    };
+  }, [readOlder]);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
+    drawn.current = items;
     const was = seen.current;
-    const first = items[0]?.id;
+    const said = saidIds(items);
     const last = items.at(-1)?.id;
     const mine = items.filter((i) => i.kind === "me").at(-1)?.id;
-    // 上に前のやりとりを足した：読んでいた所を動かさない
-    if (was.first !== undefined && first !== was.first && last === was.last && !follow.current)
-      el.scrollTop += el.scrollHeight - was.high;
-    else if (follow.current || (mine !== was.mine && last !== was.last)) down();
-    else if (last !== was.last) setFresh(true);
-    seen.current = { first, last, mine, high: el.scrollHeight };
+    // 前の言葉が 1 つも残っていない＝別の会話を開いた
+    const swapped = said.length > 0 && !said.some((id) => was.said.has(id));
+    if (swapped || follow.current || (mine !== was.mine && last !== was.last)) down();
+    else {
+      keepSpot(el, spots.current);
+      if (last !== was.last) setFresh(true);
+    }
+    seen.current = { said: new Set(said), last, mine };
   }, [items, down]);
   useEffect(() => {
     const el = inner.current;
     if (!el) return;
+    // 行の高さは描いてから決まる（画面の外の行は後から）。付いて流れる間は下に、読んでいる間は見ていた行に合わせ直す
     const o = new ResizeObserver(() => {
-      if (follow.current && box.current) box.current.scrollTop = box.current.scrollHeight;
+      if (!box.current) return;
+      if (follow.current) box.current.scrollTop = box.current.scrollHeight;
+      else keepSpot(box.current, spots.current);
     });
     o.observe(el);
     return () => o.disconnect();

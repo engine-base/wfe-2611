@@ -90,6 +90,14 @@ export interface TalkSendExtra {
   seeing: boolean;
 }
 
+export interface TalkOlder {
+  more: boolean;
+  busy: boolean;
+  /** 読めなかった。上の端まで送っても読まず、ボタンを押すのを待つ */
+  failed?: boolean | undefined;
+  onLoad: () => void;
+}
+
 export interface TalkPort {
   items: readonly TalkItem[];
   phase: TalkPhase;
@@ -113,8 +121,8 @@ export interface TalkPort {
   /** 自分の言葉を書き直して送る */
   onEdit?: ((id: string, text: string) => void) | undefined;
   onAnswer?: ((id: string, answer: TalkAnswer) => void) | undefined;
-  /** 前のやりとり。more が偽なら出さない */
-  older?: { more: boolean; busy: boolean; onLoad: () => void } | undefined;
+  /** 前のやりとり。more が偽なら出さない。ボタンを押すか、人が上の端まで送ると読む */
+  older?: TalkOlder | undefined;
 }
 
 export interface TalkOption {
@@ -128,6 +136,8 @@ export interface TalkChoice {
   value: string;
   options: readonly TalkOption[];
   onPick: (id: string) => void;
+  /** 書けない間も選べる（選び直すと書けるようになる所だけ：PC の要らない AI に替える など） */
+  whileOff?: boolean | undefined;
 }
 export interface TalkFileRule {
   /** 付けられる種類（拡張子。空なら何でも） */

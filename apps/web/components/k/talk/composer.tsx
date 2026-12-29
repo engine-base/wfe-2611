@@ -211,7 +211,15 @@ function useDraft(port: TalkPort): [string, (t: string) => void] {
   return port.draft ? [port.draft.text, port.draft.onText] : [own, setOwn];
 }
 
-export function TalkComposer({ port, tools, narrow, label, placeholder, seeing }: ComposerProps) {
+/** 書けない間に使えるのは、書けない間も選べると言われた選びだけ */
+function offTools({ mode, model, effort }: TalkTools): TalkTools {
+  const keep = (c: TalkChoice | undefined) => (c?.whileOff ? c : undefined);
+  return { mode: keep(mode), model: keep(model), effort: keep(effort) };
+}
+
+export function TalkComposer({ port, tools: given, narrow, label, placeholder, seeing }: ComposerProps) {
+  const off = port.off !== undefined;
+  const tools = off ? offTools(given) : given;
   const [text, setText] = useDraft(port);
   const [open, setOpen] = useState<PickKey | null>(null);
   const [at, setAt] = useState<{ q: string; i: number } | null>(null);
@@ -227,7 +235,6 @@ export function TalkComposer({ port, tools, narrow, label, placeholder, seeing }
   const up = useTalkFiles(tools.attach);
   const voice = useVoice(tools.voice === true, setText);
   const whyId = useId();
-  const off = port.off !== undefined;
   const can = sendable({
     text,
     phase: port.phase,
@@ -400,48 +407,44 @@ export function TalkComposer({ port, tools, narrow, label, placeholder, seeing }
           onKeyDown={key}
           onPaste={paste}
         />
-        {off ? null : (
-          <div className="k-aitalk-start">
-            <PlusMenu
-              tools={tools}
-              fold={narrow}
-              folded={folded}
-              voice={voice}
-              onFile={() => input.current?.click()}
-              onVoice={() => voice.toggle(text)}
-              onAt={openAt}
-              onPick={setOpen}
+        <div className="k-aitalk-start">
+          <PlusMenu
+            tools={tools}
+            fold={narrow}
+            folded={folded}
+            voice={voice}
+            onFile={() => input.current?.click()}
+            onVoice={() => voice.toggle(text)}
+            onAt={openAt}
+            onPick={setOpen}
+          />
+          {shown.includes("mode") && tools.mode ? (
+            <PickButton
+              k="mode"
+              choice={tools.mode}
+              open={open === "mode"}
+              onOpen={() => setOpen(open === "mode" ? null : "mode")}
             />
-            {shown.includes("mode") && tools.mode ? (
-              <PickButton
-                k="mode"
-                choice={tools.mode}
-                open={open === "mode"}
-                onOpen={() => setOpen(open === "mode" ? null : "mode")}
-              />
-            ) : null}
-          </div>
-        )}
+          ) : null}
+        </div>
         <div className="k-aitalk-end">
           {left ? (
             <span className="k-aitalk-left" role="status">
               {left}
             </span>
           ) : null}
-          {off
-            ? null
-            : shown
-                .filter((k) => k !== "mode")
-                .map((k) => (
-                  <PickButton
-                    key={k}
-                    k={k}
-                    choice={tools[k] as TalkChoice}
-                    open={open === k}
-                    onOpen={() => setOpen(open === k ? null : k)}
-                  />
-                ))}
-          {!off && !narrow && voice.can ? (
+          {shown
+            .filter((k) => k !== "mode")
+            .map((k) => (
+              <PickButton
+                key={k}
+                k={k}
+                choice={tools[k] as TalkChoice}
+                open={open === k}
+                onOpen={() => setOpen(open === k ? null : k)}
+              />
+            ))}
+          {!narrow && voice.can ? (
             <button
               type="button"
               className="k-aitalk-tool"
