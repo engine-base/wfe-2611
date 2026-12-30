@@ -395,7 +395,7 @@ export interface SetupTasks {
   /** 箱を出すか（読めた・閉じていない・使える項目が残っている） */
   show: boolean;
   tasks: SetupTask[];
-  /** 済みか飛ばした数 ／ 使える項目の数（パスキーは数に入れない・D-145.15） */
+  /** 済みか飛ばした数 ／ 使える項目の数（パスキーも数える・D-220.1） */
   done: number;
   total: number;
   /** 押している口（閉じる＝"close"・飛ばす＝項目の key） */

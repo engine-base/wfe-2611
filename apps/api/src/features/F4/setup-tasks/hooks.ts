@@ -1,5 +1,5 @@
 // はじめにやることの口（K-250）：listSetupTasks・dismissSetupTasks。項目は決定どおり 3 つ（D-125.146）。
-//   passkey：パスキーの機能ができるまで使えない（available false・行き先 null）・済みにしない（2 段階認証でも済みにしない・D-145.11）
+//   passkey：パスキーを 1 本でも付けていれば済み（アカウント全体・app.setup_passkey_done・D-220.1）。2 段階認証だけでは済みにしない（D-145.11 のまま）。行き先は足す小窓が開く安全の画面
 //   pc：知らせが一度でも届き、外していない PC が在れば済み。全部外したら済んでいないに戻す・電源を切っただけなら済み（D-145.12・answer=20e64d6fae6d）。アカウント全体で数える（D-128.137・app.setup_pc_done）
 //   credentials：任意（D-145.13）。今の会社で自分が預け、取り消し・消していない物が 1 つ以上で済み（PM の決め）。「あとで」で飛ばせる（skipped）
 //   閉じる・飛ばすは自分の今の会社の members の行だけを書く（関門 C2・security definer の関数 app.setup_dismiss・app.setup_skip）。
@@ -14,7 +14,11 @@ import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
 export const OPTIONAL_KEYS: readonly string[] = ["credentials"];
 
 const ITEMS = {
-  passkey: { label: "パスキーを付ける", desc: "まだ付けられません。数には入れていません", href: null },
+  passkey: {
+    label: "パスキーを付ける",
+    desc: "顔や指紋で入れるようにする。パスワードを打たなくてよくなる",
+    href: "/mfa-setup?add=passkey&next=%2Ftickets",
+  },
   pc: {
     label: "PC をつなぐ",
     desc: "分身はあなたの PC で動く。つなぐまで、分身は話すだけで実行はしない",
@@ -30,6 +34,7 @@ const ITEMS = {
 export interface StateRow {
   dismissed: boolean;
   skipped: string[];
+  passkey_done: boolean;
   pc_done: boolean;
   credentials_done: boolean;
 }
@@ -38,6 +43,7 @@ export interface StateRow {
 //   列だけを STATE_COLS に出す（外枠の口 getShell・K-465 が同じ列を自分の select に入れて、同じ数え方を使う。表 members は別名 m）
 export const STATE_COLS = `m.setup_dismissed_at is not null as dismissed,
        m.setup_skipped_keys as skipped,
+       app.setup_passkey_done(m.id) as passkey_done,
        app.setup_pc_done(m.id) as pc_done,
        exists (select 1 from credentials c
                 where c.tenant_id = app.tenant_id() and c.owner_member_id = m.id
@@ -57,7 +63,7 @@ const invalidKey = (message: string): HookReply => ({
 export const toItems = (s: StateRow) => {
   const skipped = new Set(s.skipped);
   return [
-    { key: "passkey", ...ITEMS.passkey, done: false, available: false, optional: false, skipped: false },
+    { key: "passkey", ...ITEMS.passkey, done: s.passkey_done, available: true, optional: false, skipped: false },
     { key: "pc", ...ITEMS.pc, done: s.pc_done, available: true, optional: false, skipped: false },
     {
       key: "credentials",

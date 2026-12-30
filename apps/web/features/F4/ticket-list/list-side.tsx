@@ -1,8 +1,8 @@
 // 一覧の画面の右の列（K-251）。幅 340 まで・1023 以下は本文の下（ticket-list.css）。
 //   はじめて（0 件・キャンバス OnHome）：はじめにやること（K-250 の口・D-145.10〜.15）と いつでもできること（今ある画面へのリンク・K-1968。ひな形の行は字だけで値は空）。
 //     メンバーとチケットの設定は、開ける役（ワークスペースの管理が出る役）にだけ出す
-//     はじめにやること：数は「済みか飛ばした数 ／ 使える項目の数」。使えない項目（パスキー）はグレーで押せず ✓ を出さない（D-145.11）。
-//     まだの項目は口の href へのリンク（PC は「つなぐ」・ログイン情報は「預ける」）、任意の項目は横に「あとで」（飛ばす・D-145.13・D-145.14）。
+//     はじめにやること：数は「済みか飛ばした数 ／ 使える項目の数」。口が使えないと答えた項目はグレーで押せず ✓ を出さない。
+//     まだの項目は口の href へのリンク（パスキーは「付ける」・PC は「つなぐ」・ログイン情報は「預ける」・K-2069）、任意の項目は横に「あとで」（飛ばす・D-145.13・D-145.14）。
 //     「いまは閉じる」で箱を閉じる。閉じた・全部済んだ・読めないときは箱を出さない
 //   チケットが在る（キャンバス Main）：自分の承認を待っているもの（承認待ちの口の番号と題名）・〈名前〉のAI のいま・最近のお知らせ（見出しだけで中身は空）。「すべて」は承認待ち・「分身の部屋へ」は分身の部屋へのリンク（K-1968）。
 //     表示設定の「右に出すもの」で外した区画は描かない（自分だけ・このブラウザに覚える・features/F7/overview/use-mine-view.ts・K-478）
@@ -13,10 +13,13 @@ import { useMineView, type SideKey } from "@/features/F7/overview/use-mine-view"
 import type { Approvals, SetupTask, SetupTasks } from "./use-ticket-list";
 import "./list-box.css";
 
+/** 項目の key → 右のボタンの字 */
+const TASK_ACT: Readonly<Record<string, string>> = { passkey: "付ける", pc: "つなぐ", credentials: "預ける" };
+
 /** はじめにやることの行の右の操作（まだの項目だけ） */
 function TaskAct({ task, setup, first }: { task: SetupTask; setup: SetupTasks; first: boolean }) {
   if (!task.available || task.done || task.skipped || !task.href) return null;
-  const label = task.key === "pc" ? "つなぐ" : "預ける";
+  const label = TASK_ACT[task.key] ?? "開く";
   return (
     <span className="k-list-task-acts">
       <a className="k-btn k-list-act" data-variant={first ? "primary" : "outlined"} href={task.href}>
@@ -45,7 +48,7 @@ function Task({ task, setup, first }: { task: SetupTask; setup: SetupTasks; firs
       className="k-list-task"
       data-task={task.key}
       data-skipped={task.skipped || undefined}
-      {...(task.available ? {} : { "aria-disabled": "true" as const, title: `${task.label}（まだ付けられません）` })}
+      {...(task.available ? {} : { "aria-disabled": "true" as const, title: `${task.label}（まだ使えません）` })}
     >
       <span className="k-list-task-mark" data-done={task.done || undefined} aria-hidden="true">
         {task.done && task.available ? "✓" : ""}

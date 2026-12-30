@@ -357,15 +357,15 @@ describe("K-465 外枠の数と帯を 1 本で返す", () => {
     expect((await shell(tm.by)).pc).toEqual({ connected: false, count: 0 });
   });
 
-  it("K465-API-010 はじめにやることの残り：PC を預けていない新しい人は 2（PC・ログイン情報。パスキーは使えないので数えない）。PC をつなぐと 1・「あとで」で飛ばすと 0。箱を閉じていれば 0", async () => {
+  it("K465-API-010 はじめにやることの残り：新しい人は 3（パスキー・PC・ログイン情報・K-2069 でパスキーも数える）。PC をつなぐと 2・ログイン情報を「あとで」で飛ばすと 1。箱を閉じていれば 0", async () => {
     await ready();
     const w = await world();
-    expect((await shell(w.me)).setup_left).toBe(2);
+    expect((await shell(w.me)).setup_left).toBe(3);
     const tm = await team("PC を持つ人", w.co);
     await lastSeen(tm.pc.sid, 1);
-    expect((await shell(tm.by)).setup_left).toBe(1);
+    expect((await shell(tm.by)).setup_left).toBe(2);
     await f.admin.query("update members set setup_skipped_keys = array['credentials'] where id = $1", [tm.by.id]);
-    expect((await shell(tm.by)).setup_left).toBe(0);
+    expect((await shell(tm.by)).setup_left).toBe(1);
     await f.admin.query("update members set setup_dismissed_at = now() where id = $1", [w.me.id]);
     expect((await shell(w.me)).setup_left).toBe(0);
   });

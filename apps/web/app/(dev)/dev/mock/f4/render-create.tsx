@@ -63,7 +63,7 @@ const COPIES: CopyRow[] = [
 const SETUP: SetupTasks = {
   show: true,
   done: 0,
-  total: 2,
+  total: 3,
   pending: null,
   close: () => undefined,
   skip: () => undefined,
@@ -71,10 +71,10 @@ const SETUP: SetupTasks = {
     {
       key: "passkey",
       label: "パスキーを付ける",
-      desc: "まだ付けられません。数には入れていません",
+      desc: "顔や指紋で入れるようにする。パスワードを打たなくてよくなる",
       done: false,
-      href: null,
-      available: false,
+      href: "/mfa-setup?add=passkey&next=%2Ftickets",
+      available: true,
       optional: false,
       skipped: false,
     },

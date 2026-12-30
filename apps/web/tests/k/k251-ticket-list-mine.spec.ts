@@ -388,21 +388,22 @@ test("K251-UI-019 幅 375・1440：本文の押せるもの（タブ・行のリ
   }
 });
 
-test("K251-UI-020 はじめにやること（0 件の画面の右の列）：見出しと「0 ／ 2」（使える項目だけ数える）・3 つの名前・パスキーはグレーで押せず ✓ も「付けました」も無い・「つなぐ」で /setup/bridge・「預ける」で /settings/credentials", async ({
+test("K251-UI-020 はじめにやること（0 件の画面の右の列）：見出しと「0 ／ 3」・3 つの名前と説明・「付ける」でパスキーを足す小窓の画面・「つなぐ」で /setup/bridge・「預ける」で /settings/credentials", async ({
   page,
 }) => {
   await mockList(page, { list: () => ok([], { next_cursor: null }) });
   await open(page);
   const box = page.getByRole("region", { name: "はじめにやること" });
   await expect(box.getByRole("heading", { name: "はじめにやること" })).toBeVisible();
-  await expect(box).toContainText("0 ／ 2");
+  await expect(box).toContainText("0 ／ 3");
   for (const t of TASKS) await expect(box, t.label).toContainText(t.label);
-  for (const t of TASKS) await expect(box, t.label).toContainText(t.desc); // パスキーは「まだ付けられません。数には入れていません」（K-250・OnHomeLater）
+  for (const t of TASKS) await expect(box, t.label).toContainText(t.desc);
   const pk = box.locator('[data-task="passkey"]');
-  await expectDisabled(page, pk, "パスキーを付ける");
   await expect(pk).not.toContainText("✓");
-  await expect(box).not.toContainText("付けました");
-  await expect(pk.getByRole("link")).toHaveCount(0);
+  await expect(pk.getByRole("link", { name: "付ける", exact: true })).toHaveAttribute(
+    "href",
+    "/mfa-setup?add=passkey&next=%2Ftickets",
+  );
   await box.getByRole("link", { name: "つなぐ" }).click();
   await expectArrived(page, /\/setup\/bridge$/);
   await page.goBack();
@@ -463,7 +464,11 @@ test("K251-UI-023 はじめにやることを「いまは閉じる」：閉じ�
   await mockList(all, {
     list: () => ok([], { next_cursor: null }),
     tasks: TASKS.map((t) =>
-      t.key === "pc" ? { ...t, done: true } : t.key === "credentials" ? { ...t, skipped: true } : t,
+      t.key === "pc" || t.key === "passkey"
+        ? { ...t, done: true }
+        : t.key === "credentials"
+          ? { ...t, skipped: true }
+          : t,
     ),
   });
   await open(all);
@@ -535,7 +540,7 @@ test("K1968-MK-001 下絵 v107-list-side：5 つともリンクで、押せな�
   await expect(page.locator('main [aria-disabled="true"]')).toHaveCount(0);
 });
 
-test("K251-UI-025 ログイン情報を預けるの横の「あとで」（キャンバス OnHomeLater）：押すと閉じる口に key credentials を渡して 1 回呼び、その項目は飛ばした印になり、数は「1 ／ 2」（D-145.13・D-145.14）", async ({
+test("K251-UI-025 ログイン情報を預けるの横の「あとで」（キャンバス OnHomeLater）：押すと閉じる口に key credentials を渡して 1 回呼び、その項目は飛ばした印になり、数は「1 ／ 3」（D-145.13・D-145.14）", async ({
   page,
 }) => {
   const m = await mockList(page, { list: () => ok([], { next_cursor: null }) });
@@ -546,7 +551,7 @@ test("K251-UI-025 ログイン情報を預けるの横の「あとで」（キ�
   await expect.poll(() => m.skipCalls).toEqual(["credentials"]);
   await expect(cr).toHaveAttribute("data-skipped", "true");
   await expect(cr.getByRole("button", { name: "あとで" })).toHaveCount(0);
-  await expect(box).toContainText("1 ／ 2");
+  await expect(box).toContainText("1 ／ 3");
   await expect(box.locator('[data-task="pc"]').getByRole("button", { name: "あとで" })).toHaveCount(0); // 任意でない項目は飛ばせない
 });
 

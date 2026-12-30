@@ -99,16 +99,18 @@ afterAll(async () => {
 });
 
 describe("K-250 はじめにやることの口", () => {
-  it("K250-API-001 登録したばかりの人：3 つが passkey・pc・credentials の順・どれも済んでいない・パスキーは使えない（行き先は空・説明はキャンバスの字）・預けるは任意・閉じていない", async () => {
+  it("K250-API-001 登録したばかりの人：3 つが passkey・pc・credentials の順・どれも済んでいない・パスキーは押せて足す小窓の開く画面へ（K-2069）・預けるは任意・閉じていない", async () => {
     const { p } = await person();
     const pg = await listOk(p);
     expect(pg.data.map((t) => [t.key, t.label, t.href, t.available, t.optional, t.skipped])).toEqual([
-      ["passkey", "パスキーを付ける", null, false, false, false],
+      ["passkey", "パスキーを付ける", "/mfa-setup?add=passkey&next=%2Ftickets", true, false, false],
       ["pc", "PC をつなぐ", "/setup/bridge", true, false, false],
       ["credentials", "ログイン情報を預ける", "/settings/credentials", true, true, false],
     ]);
     expect(pg.data.every((t) => t.done === false)).toBe(true);
-    expect(pg.data.find((t) => t.key === "passkey")!.desc).toBe("まだ付けられません。数には入れていません");
+    expect(pg.data.find((t) => t.key === "passkey")!.desc).toBe(
+      "顔や指紋で入れるようにする。パスワードを打たなくてよくなる",
+    );
     expect(pg.data.find((t) => t.key === "pc")!.desc).toBe(
       "分身はあなたの PC で動く。つなぐまで、分身は話すだけで実行はしない",
     );
@@ -118,13 +120,28 @@ describe("K-250 はじめにやることの口", () => {
     expect(pg.meta).toEqual({ dismissed: false });
   });
 
-  it("K250-API-002 2 段階認証を有効にした人：パスキーは済みにならず使えないまま（D-145.11）", async () => {
+  it("K250-API-002 2 段階認証だけを有効にした人：パスキーは済みにならない（D-145.11）。押せるまま（K-2069）", async () => {
     const { p, authUserId } = await person();
     await f.admin.query('update kaname_auth."user" set "twoFactorEnabled" = true where id = $1', [authUserId]);
     const pg = await listOk(p);
     expect(doneOf(pg)).toEqual({ passkey: false, pc: false, credentials: false });
-    expect(pg.data.find((t) => t.key === "passkey")!.available).toBe(false);
+    expect(pg.data.find((t) => t.key === "passkey")!.available).toBe(true);
     expect(JSON.stringify(pg)).not.toContain("付けました");
+  });
+
+  it("K2069-API-001 パスキーを 1 本付けた人：passkey だけが済みになり、消すと済んでいないに戻る。同じ会社の別の人は済みにならない", async () => {
+    const { p, tenantId, root, authUserId } = await person();
+    const other = await f.person(tenantId, root, { name: "湊", ticketAbility: "edit", authUserId: randomUUID() });
+    const id = randomUUID();
+    await f.admin.query(
+      `insert into kaname_auth.passkey (id, name, "publicKey", "userId", "credentialID", counter, "deviceType", "backedUp", transports, "createdAt")
+       values ($1, '試験の鍵', 'k2069', $2, $1, 0, 'singleDevice', false, 'internal', now())`,
+      [id, authUserId],
+    );
+    expect(doneOf(await listOk(p))).toEqual({ passkey: true, pc: false, credentials: false });
+    expect(doneOf(await listOk(other))["passkey"]).toBe(false);
+    await f.admin.query("delete from kaname_auth.passkey where id = $1", [id]);
+    expect(doneOf(await listOk(p))["passkey"]).toBe(false);
   });
 
   it("K250-API-003 PC：引き取っただけ（知らせが 0 回）は済んでいない・知らせが届くと済み・電源を切っただけ（知らせが古い）なら済み・2 台のうち 1 台を外しても済み・全部外したら済んでいないに戻る（answer=20e64d6fae6d）", async () => {

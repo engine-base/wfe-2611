@@ -89,10 +89,10 @@ export const TASKS: SetupTask[] = [
   {
     key: "passkey",
     label: "パスキーを付ける",
-    desc: "まだ付けられません。数には入れていません",
+    desc: "顔や指紋で入れるようにする。パスワードを打たなくてよくなる",
     done: false,
-    href: null,
-    available: false,
+    href: "/mfa-setup?add=passkey&next=%2Ftickets",
+    available: true,
     optional: false,
     skipped: false,
   },
