@@ -150,7 +150,7 @@ components:
         position: &id017
           type: integer
         list_view: &id018
-          type: string
+          nullable: true
         id:
           type: string
           format: uuid
@@ -10568,14 +10568,15 @@ components:
         tenant_id:
           type: string
           format: uuid
+          nullable: true
         max_bytes: &id1010
-          type: string
+          type: integer
         ceiling_bytes: &id1011
-          type: string
+          type: integer
         max_files: &id1012
-          type: string
+          type: integer
         unattached_days: &id1013
-          type: string
+          type: integer
         blocked_extensions: &id1014
           type: array
           items:
@@ -11630,15 +11631,10 @@ components:
           nullable: true
         file_name: &id1112
           type: string
-        lines: &id1113
-          type: object
-          additionalProperties: true
-        options: &id1114
-          type: object
-          additionalProperties: true
-        results: &id1115
-          type: object
-          additionalProperties: true
+          nullable: true
+        lines: &id1113 {}
+        options: &id1114 {}
+        results: &id1115 {}
         id:
           type: string
           format: uuid
@@ -67096,6 +67092,7 @@ paths:
           - deleted_at
           - id
           - layer_id
+          - list_view
           - name
           - next_ticket_no
           - parent_id

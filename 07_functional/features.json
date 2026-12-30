@@ -224,7 +224,15 @@
     "E-RPT-003",
     "E-RPT-004",
     "E-RPT-005",
-    "E-RPT-006"
+    "E-RPT-006",
+    "E-ATT-001",
+    "E-ATT-002",
+    "E-ATT-003",
+    "E-ATT-004",
+    "E-ATT-005",
+    "E-ATT-006",
+    "E-ATT-007",
+    "E-IMP-001"
    ],
    "policies": [
     "C2",
@@ -1092,7 +1100,15 @@
     "E-RPT-003",
     "E-RPT-004",
     "E-RPT-005",
-    "E-RPT-006"
+    "E-RPT-006",
+    "E-ATT-001",
+    "E-ATT-002",
+    "E-ATT-003",
+    "E-ATT-004",
+    "E-ATT-005",
+    "E-ATT-006",
+    "E-ATT-007",
+    "E-IMP-001"
    ],
    "policies": [
     "C2",
@@ -2584,7 +2600,15 @@
     "E-RPT-003",
     "E-RPT-004",
     "E-RPT-005",
-    "E-RPT-006"
+    "E-RPT-006",
+    "E-ATT-001",
+    "E-ATT-002",
+    "E-ATT-003",
+    "E-ATT-004",
+    "E-ATT-005",
+    "E-ATT-006",
+    "E-ATT-007",
+    "E-IMP-001"
    ],
    "policies": [
     "C1",
@@ -3370,7 +3394,15 @@
     "E-RPT-003",
     "E-RPT-004",
     "E-RPT-005",
-    "E-RPT-006"
+    "E-RPT-006",
+    "E-ATT-001",
+    "E-ATT-002",
+    "E-ATT-003",
+    "E-ATT-004",
+    "E-ATT-005",
+    "E-ATT-006",
+    "E-ATT-007",
+    "E-IMP-001"
    ],
    "policies": [
     "C1",
@@ -5137,7 +5169,15 @@
     "E-RPT-004",
     "E-RPT-005",
     "E-RPT-006",
-    "E-SKILL-006"
+    "E-SKILL-006",
+    "E-ATT-001",
+    "E-ATT-002",
+    "E-ATT-003",
+    "E-ATT-004",
+    "E-ATT-005",
+    "E-ATT-006",
+    "E-ATT-007",
+    "E-IMP-001"
    ],
    "policies": [
     "C2",
@@ -7428,7 +7468,15 @@
     "E-KNW-130",
     "E-KNW-131",
     "E-KNW-132",
-    "E-KNW-133"
+    "E-KNW-133",
+    "E-ATT-001",
+    "E-ATT-002",
+    "E-ATT-003",
+    "E-ATT-004",
+    "E-ATT-005",
+    "E-ATT-006",
+    "E-ATT-007",
+    "E-IMP-001"
    ],
    "policies": [
     "C2",
@@ -10255,7 +10303,15 @@
     "E-RPT-003",
     "E-RPT-004",
     "E-RPT-005",
-    "E-RPT-006"
+    "E-RPT-006",
+    "E-ATT-001",
+    "E-ATT-002",
+    "E-ATT-003",
+    "E-ATT-004",
+    "E-ATT-005",
+    "E-ATT-006",
+    "E-ATT-007",
+    "E-IMP-001"
    ],
    "policies": [
     "C2",
@@ -10762,7 +10818,15 @@
     "E-RPT-003",
     "E-RPT-004",
     "E-RPT-005",
-    "E-RPT-006"
+    "E-RPT-006",
+    "E-ATT-001",
+    "E-ATT-002",
+    "E-ATT-003",
+    "E-ATT-004",
+    "E-ATT-005",
+    "E-ATT-006",
+    "E-ATT-007",
+    "E-IMP-001"
    ],
    "policies": [
     "C2"
@@ -11235,7 +11299,15 @@
     "E-RPT-003",
     "E-RPT-004",
     "E-RPT-005",
-    "E-RPT-006"
+    "E-RPT-006",
+    "E-ATT-001",
+    "E-ATT-002",
+    "E-ATT-003",
+    "E-ATT-004",
+    "E-ATT-005",
+    "E-ATT-006",
+    "E-ATT-007",
+    "E-IMP-001"
    ],
    "policies": [
     "C2",

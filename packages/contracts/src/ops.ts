@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:03e59c64c3561432
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:bee2e293177c4163
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
