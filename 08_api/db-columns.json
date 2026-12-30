@@ -701,6 +701,44 @@
     "nullable": true
    }
   },
+  "attachment_settings": {
+   "blocked_extensions": {
+    "type": "text[]",
+    "nullable": false
+   },
+   "ceiling_bytes": {
+    "type": "integer",
+    "nullable": false
+   },
+   "created_at": {
+    "type": "timestamp with time zone",
+    "nullable": false
+   },
+   "id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "max_bytes": {
+    "type": "integer",
+    "nullable": false
+   },
+   "max_files": {
+    "type": "integer",
+    "nullable": false
+   },
+   "tenant_id": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "unattached_days": {
+    "type": "integer",
+    "nullable": false
+   },
+   "updated_at": {
+    "type": "timestamp with time zone",
+    "nullable": false
+   }
+  },
   "attachments": {
    "created_at": {
     "type": "timestamp with time zone",
@@ -7698,6 +7736,10 @@
     "type": "uuid",
     "nullable": true
    },
+   "list_view": {
+    "type": "jsonb",
+    "nullable": true
+   },
    "name": {
     "type": "text",
     "nullable": false
@@ -9548,11 +9590,27 @@
     "type": "jsonb",
     "nullable": false
    },
+   "file_name": {
+    "type": "text",
+    "nullable": true
+   },
    "id": {
     "type": "uuid",
     "nullable": false
    },
+   "lines": {
+    "type": "jsonb",
+    "nullable": false
+   },
    "mapping": {
+    "type": "jsonb",
+    "nullable": false
+   },
+   "options": {
+    "type": "jsonb",
+    "nullable": false
+   },
+   "results": {
     "type": "jsonb",
     "nullable": false
    },

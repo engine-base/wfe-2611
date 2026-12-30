@@ -296,7 +296,10 @@
     "test_post_tickets_rejected_401": "K60-API-042",
     "test_post_tickets_rejected_403": "K60-API-005",
     "test_post_tickets_rejected_422": "K60-API-008",
-    "test_post_tickets_rejected_422_2": "K60-API-025",
+    "test_post_tickets_rejected_422_2": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-023"
+    },
     "test_post_tickets_rate_limited": "K60-API-031",
     "test_post_tickets_terms_pending": "K60-API-043",
     "test_post_tickets_shape": "K60-API-001",
@@ -357,6 +360,14 @@
     "test_post_tickets_conflict_11": {
      "file": "apps/api/test/features/F4/create-stage.test.ts",
      "mark": "K1488-API-004"
+    },
+    "test_post_tickets_not_found_4": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-023"
+    },
+    "test_post_tickets_gone": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-023"
     }
    }
   },
@@ -1622,6 +1633,18 @@
     "test_post_tickets_id_messages_session_unresolved_2": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
+    },
+    "test_post_tickets_id_messages_not_found_4": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-022"
+    },
+    "test_post_tickets_id_messages_gone": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-022"
+    },
+    "test_post_tickets_id_messages_rejected_422_3": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-022"
     }
    },
    "na": {}
@@ -2270,7 +2293,10 @@
     "test_patch_tickets_id_body_rejected_401": "K432-API-017",
     "test_patch_tickets_id_body_rejected_403": "K432-API-015",
     "test_patch_tickets_id_body_not_found": "K432-API-016",
-    "test_patch_tickets_id_body_not_found_2": "K432-API-016",
+    "test_patch_tickets_id_body_not_found_2": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-025"
+    },
     "test_patch_tickets_id_body_rejected_422": "K432-API-011",
     "test_patch_tickets_id_body_conflict": "K432-API-004",
     "test_patch_tickets_id_body_conflict_2": "K432-API-014",
@@ -2287,7 +2313,15 @@
      "file": "apps/api/test/features/F1/terms.test.ts",
      "mark": "K53-API-005"
     },
-    "test_patch_tickets_id_body_shape": "K432-API-001"
+    "test_patch_tickets_id_body_shape": "K432-API-001",
+    "test_patch_tickets_id_body_gone": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-025"
+    },
+    "test_patch_tickets_id_body_rejected_422_2": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-025"
+    }
    },
    "na": {
     "test_patch_tickets_id_body_rate_limited": "回数は入口の共通の数えで、体を受ける口の型の確かめは K144-API の共通の試験が持つ"
@@ -4507,6 +4541,18 @@
     "test_post_conversations_id_messages_session_unresolved_2": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-032"
+    },
+    "test_post_conversations_id_messages_not_found_2": {
+     "file": "apps/api/test/features/F5/talk-attachments.test.ts",
+     "mark": "K2066-AP-042"
+    },
+    "test_post_conversations_id_messages_gone": {
+     "file": "apps/api/test/features/F5/talk-attachments.test.ts",
+     "mark": "K2066-AP-042"
+    },
+    "test_post_conversations_id_messages_rejected_422_2": {
+     "file": "apps/api/test/features/F5/talk-attachments.test.ts",
+     "mark": "K2066-AP-042"
     }
    },
    "na": {
@@ -4721,6 +4767,18 @@
     "test_post_tickets_id_agent_session_messages_too_large": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-042"
+    },
+    "test_post_tickets_id_agent_session_messages_not_found_2": {
+     "file": "apps/api/test/features/F5/talk-attachments.test.ts",
+     "mark": "K2066-AP-042"
+    },
+    "test_post_tickets_id_agent_session_messages_gone": {
+     "file": "apps/api/test/features/F5/talk-attachments.test.ts",
+     "mark": "K2066-AP-042"
+    },
+    "test_post_tickets_id_agent_session_messages_rejected_422_2": {
+     "file": "apps/api/test/features/F5/talk-attachments.test.ts",
+     "mark": "K2066-AP-042"
     }
    },
    "na": {
@@ -4846,6 +4904,18 @@
     "test_post_ticket_draft_conversations_id_messages_too_large": {
      "file": "apps/api/test/features/contract/k144-contract.test.ts",
      "mark": "K144-API-042"
+    },
+    "test_post_ticket_draft_conversations_id_messages_not_found_2": {
+     "file": "apps/api/test/features/F5/talk-attachments.test.ts",
+     "mark": "K2066-AP-042"
+    },
+    "test_post_ticket_draft_conversations_id_messages_gone": {
+     "file": "apps/api/test/features/F5/talk-attachments.test.ts",
+     "mark": "K2066-AP-042"
+    },
+    "test_post_ticket_draft_conversations_id_messages_rejected_422_2": {
+     "file": "apps/api/test/features/F5/talk-attachments.test.ts",
+     "mark": "K2066-AP-042"
     }
    },
    "na": {
@@ -13217,6 +13287,305 @@
     "test_get_workspace_dpa_rejected_422": "入力を受けない GET",
     "test_get_workspace_dpa_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない",
     "test_get_workspace_dpa_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "startAttachmentUpload": {
+   "file": "apps/api/test/features/F4/attachments.test.ts",
+   "reason": "会社の決まりの行・プランの行・使っている量・グループの見え方で答えが変わり、1 回だけの印を作る。生成の試験の種では作れない（K-2066）",
+   "covers": {
+    "test_post_attachments_uploads_ok": "K2066-AP-001",
+    "test_post_attachments_uploads_shape": "K2066-AP-001",
+    "test_post_attachments_uploads_rejected_401": "K2066-AP-002",
+    "test_post_attachments_uploads_rejected_403": "K2066-AP-002",
+    "test_post_attachments_uploads_not_found": "K2066-AP-002",
+    "test_post_attachments_uploads_conflict": "K2066-AP-007",
+    "test_post_attachments_uploads_rejected_422": "K2066-AP-003",
+    "test_post_attachments_uploads_rejected_422_2": "K2066-AP-003",
+    "test_post_attachments_uploads_rejected_422_3": "K2066-AP-003",
+    "test_post_attachments_uploads_rejected_422_4": "K2066-AP-004",
+    "test_post_attachments_uploads_session_unresolved": "K2066-AP-012",
+    "test_post_attachments_uploads_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_attachments_uploads_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_attachments_uploads_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_attachments_uploads_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
+    "test_post_attachments_uploads_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_post_attachments_uploads_upstream_failed": "この口はサーバーの外の相手を呼ばない（使うのは会社の置き場の関門 C4 で、使えない時は 503・E-PAGE-003 で答える）"
+   }
+  },
+  "getAttachmentRules": {
+   "file": "apps/api/test/features/F4/attachments.test.ts",
+   "reason": "会社の行・プランの行・使っている量で答えが変わる。生成の試験の種では作れない（K-2066）",
+   "covers": {
+    "test_get_attachments_settings_ok": "K2066-AP-009",
+    "test_get_attachments_settings_shape": "K2066-AP-009",
+    "test_get_attachments_settings_rejected_401": "K2066-AP-002",
+    "test_get_attachments_settings_rejected_403": "K2066-AP-002",
+    "test_get_attachments_settings_session_unresolved": "K2066-AP-012",
+    "test_get_attachments_settings_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_attachments_settings_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_attachments_settings_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
+    "test_get_attachments_settings_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_attachments_settings_upstream_failed": "この口はサーバーの外の相手を呼ばない（使うのは会社の置き場の関門 C4 で、使えない時は 503・E-PAGE-003 で答える）",
+    "test_get_attachments_settings_rejected_422": "入力の欄が無い口（読むだけ）。形の断りが起きない"
+   }
+  },
+  "getAttachmentFile": {
+   "file": "apps/api/test/features/F4/attachments.test.ts",
+   "reason": "付いた先が見えるか・上げた本人か・置き場に実体が在るかで答えが変わる。生成の試験の種では作れない（K-2066）",
+   "covers": {
+    "test_get_attachments_id_file_ok": "K2066-AP-011",
+    "test_get_attachments_id_file_shape": "K2066-AP-011",
+    "test_get_attachments_id_file_rejected_401": "K2066-AP-002",
+    "test_get_attachments_id_file_rejected_403": "K2066-AP-002",
+    "test_get_attachments_id_file_not_found": "K2066-AP-011",
+    "test_get_attachments_id_file_session_unresolved": "K2066-AP-012",
+    "test_get_attachments_id_file_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2066.ts",
+     "mark": "K144-API-20661"
+    },
+    "test_get_attachments_id_file_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_attachments_id_file_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_attachments_id_file_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
+    "test_get_attachments_id_file_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）",
+    "test_get_attachments_id_file_upstream_failed": "この口はサーバーの外の相手を呼ばない（使うのは会社の置き場の関門 C4 で、使えない時は 503・E-PAGE-003 で答える）"
+   }
+  },
+  "getPortalAttachmentFile": {
+   "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+   "reason": "ゲストに見せた書き込みに付いた物だけを返す。生成の試験の種ではグループ・見せる相手・ゲストを作れない（K-2066）",
+   "covers": {
+    "test_get_portal_attachments_id_file_ok": "K2066-AP-033",
+    "test_get_portal_attachments_id_file_rejected_401": "K2066-AP-033",
+    "test_get_portal_attachments_id_file_rejected_403": "K2066-AP-033",
+    "test_get_portal_attachments_id_file_not_found": "K2066-AP-033",
+    "test_get_portal_attachments_id_file_session_unresolved": {
+     "file": "apps/api/test/features/F4/attachments.test.ts",
+     "mark": "K2066-AP-012"
+    },
+    "test_get_portal_attachments_id_file_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2066.ts",
+     "mark": "K144-API-20662"
+    },
+    "test_get_portal_attachments_id_file_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_portal_attachments_id_file_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_portal_attachments_id_file_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
+    "test_get_portal_attachments_id_file_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "removeTicketAttachment": {
+   "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+   "reason": "付いた先・書ける人か・完了したかで答えが変わる。生成の試験の種ではファイルの付いたチケットを作れない（K-2066）",
+   "covers": {
+    "test_delete_tickets_id_attachments_attachment_id_ok": "K2066-AP-026",
+    "test_delete_tickets_id_attachments_attachment_id_shape": "K2066-AP-026",
+    "test_delete_tickets_id_attachments_attachment_id_rejected_401": "K2066-AP-027",
+    "test_delete_tickets_id_attachments_attachment_id_rejected_403": "K2066-AP-027",
+    "test_delete_tickets_id_attachments_attachment_id_not_found": "K2066-AP-027",
+    "test_delete_tickets_id_attachments_attachment_id_conflict": "K2066-AP-027",
+    "test_delete_tickets_id_attachments_attachment_id_session_unresolved": {
+     "file": "apps/api/test/features/F4/attachments.test.ts",
+     "mark": "K2066-AP-012"
+    },
+    "test_delete_tickets_id_attachments_attachment_id_rejected_422": {
+     "file": "apps/api/test/features/contract/k144.d/K-2066.ts",
+     "mark": "K144-API-20663"
+    },
+    "test_delete_tickets_id_attachments_attachment_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_delete_tickets_id_attachments_attachment_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_delete_tickets_id_attachments_attachment_id_rate_limited": "1 分の上限は入口の共通の作り（K-144）で、口ごとに数え方を変えていない。この口だけの行は持たない",
+    "test_delete_tickets_id_attachments_attachment_id_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-1945 と同じ扱い）"
+   }
+  },
+  "createTicketImport": {
+   "file": "apps/api/test/features/F4/ticket-import.test.ts",
+   "reason": "取り込みの答えは、マスタ・権限・行の親子・前の下見で変わる。生成の試験の種ではその組を作れない（K-2067）",
+   "covers": {
+    "test_post_ticket_imports_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_ticket_imports_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ticket_imports_ok": "K2067-API-001",
+    "test_post_ticket_imports_shape": "K2067-API-001",
+    "test_post_ticket_imports_rejected_401": "K2067-API-012",
+    "test_post_ticket_imports_rejected_403": "K2067-API-010",
+    "test_post_ticket_imports_rejected_422": "K2067-API-012",
+    "test_post_ticket_imports_rejected_422_2": "K2067-API-012",
+    "test_post_ticket_imports_session_unresolved": "K2067-API-008",
+    "test_post_ticket_imports_rate_limited": "K2067-API-012",
+    "test_post_ticket_imports_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_ticket_imports_mfa_pending": "止めは全部の口で同じ 1 か所の入口（op.ts）。apps/api/test/features/F1/mfa-gate.test.ts が見る"
+   }
+  },
+  "getTicketImport": {
+   "file": "apps/api/test/features/F4/ticket-import.test.ts",
+   "reason": "取り込みの答えは、マスタ・権限・行の親子・前の下見で変わる。生成の試験の種ではその組を作れない（K-2067）",
+   "covers": {
+    "test_get_ticket_imports_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_ticket_imports_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_ticket_imports_id_ok": "K2067-API-001",
+    "test_get_ticket_imports_id_shape": "K2067-API-001",
+    "test_get_ticket_imports_id_rejected_401": "K2067-API-012",
+    "test_get_ticket_imports_id_rejected_403": "K2067-API-011",
+    "test_get_ticket_imports_id_not_found": "K2067-API-011",
+    "test_get_ticket_imports_id_rejected_422": "K2067-API-012",
+    "test_get_ticket_imports_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_ticket_imports_id_rate_limited": "K2067-API-012"
+   },
+   "na": {
+    "test_get_ticket_imports_id_mfa_pending": "止めは全部の口で同じ 1 か所の入口（op.ts）。apps/api/test/features/F1/mfa-gate.test.ts が見る"
+   }
+  },
+  "commitTicketImport": {
+   "file": "apps/api/test/features/F4/ticket-import.test.ts",
+   "reason": "取り込みの答えは、マスタ・権限・行の親子・前の下見で変わる。生成の試験の種ではその組を作れない（K-2067）",
+   "covers": {
+    "test_post_ticket_imports_id_commit_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_ticket_imports_id_commit_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ticket_imports_id_commit_ok": "K2067-API-002",
+    "test_post_ticket_imports_id_commit_shape": "K2067-API-002",
+    "test_post_ticket_imports_id_commit_rejected_401": "K2067-API-012",
+    "test_post_ticket_imports_id_commit_rejected_403": "K2067-API-010",
+    "test_post_ticket_imports_id_commit_not_found": "K2067-API-011",
+    "test_post_ticket_imports_id_commit_conflict": "K2067-API-014",
+    "test_post_ticket_imports_id_commit_rejected_422": "K2067-API-007",
+    "test_post_ticket_imports_id_commit_rejected_422_2": "K2067-API-012",
+    "test_post_ticket_imports_id_commit_session_unresolved": "K2067-API-008",
+    "test_post_ticket_imports_id_commit_rate_limited": "K2067-API-012",
+    "test_post_ticket_imports_id_commit_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_ticket_imports_id_commit_mfa_pending": "止めは全部の口で同じ 1 か所の入口（op.ts）。apps/api/test/features/F1/mfa-gate.test.ts が見る"
+   }
+  },
+  "setScopeListView": {
+   "file": "apps/api/test/features/F7/k2069-list-view.test.ts",
+   "reason": "グループの既定の見え方は、見えるグループか・マネージャーかで答えが変わり、外枠の口で読み直して確かめる。生成の試験の種では作れない（K-2069）",
+   "covers": {
+    "test_put_scopes_id_list_view_ok": "K2069-API-008",
+    "test_put_scopes_id_list_view_shape": "K2069-API-008",
+    "test_put_scopes_id_list_view_rejected_401": "K2069-API-011",
+    "test_put_scopes_id_list_view_rejected_403": "K2069-API-009",
+    "test_put_scopes_id_list_view_not_found": "K2069-API-010",
+    "test_put_scopes_id_list_view_rejected_422": "K2069-API-011",
+    "test_put_scopes_id_list_view_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_scopes_id_list_view_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_scopes_id_list_view_session_unresolved": "K2069-API-012",
+    "test_put_scopes_id_list_view_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_scopes_id_list_view_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない（K-836 と同じ扱い）",
+    "test_put_scopes_id_list_view_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-802 と同じ扱い）"
+   }
+  },
+  "editTicketArtifact": {
+   "file": "apps/api/test/features/F5/k2069-ticket-artifact-edit.test.ts",
+   "reason": "作業中の自分で直すは、チケットの段・担当者・成果物の版・AI の実行で答えが変わる。生成の試験の種では今の版の成果物と終わった実行の組を作れない（K-2069）",
+   "covers": {
+    "test_post_tickets_id_artifacts_edit_ok": "K2069-API-013",
+    "test_post_tickets_id_artifacts_edit_shape": "K2069-API-013",
+    "test_post_tickets_id_artifacts_edit_rejected_401": "K2069-API-018",
+    "test_post_tickets_id_artifacts_edit_rejected_403": "K2069-API-016",
+    "test_post_tickets_id_artifacts_edit_not_found": "K2069-API-016",
+    "test_post_tickets_id_artifacts_edit_conflict": "K2069-API-015",
+    "test_post_tickets_id_artifacts_edit_conflict_2": "K2069-API-015",
+    "test_post_tickets_id_artifacts_edit_conflict_3": "K2069-API-017",
+    "test_post_tickets_id_artifacts_edit_rejected_422": "K2069-API-018",
+    "test_post_tickets_id_artifacts_edit_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_tickets_id_artifacts_edit_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_tickets_id_artifacts_edit_session_unresolved": "K2069-API-018",
+    "test_post_tickets_id_artifacts_edit_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_tickets_id_artifacts_edit_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない（K-836 と同じ扱い）",
+    "test_post_tickets_id_artifacts_edit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-802 と同じ扱い）"
    }
   }
  }

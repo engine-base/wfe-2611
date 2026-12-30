@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:a1b5759b5f74fbcd
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml＋endpoints.json）。手で直さない。openapi:03e59c64c3561432
 export type EndpointKind = "list" | "get" | "create" | "update" | "delete";
 export interface EndpointDef {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -1158,6 +1158,173 @@ export const ENDPOINTS: readonly EndpointDef[] = [
         "table": "artifacts",
         "sql": "owner_member_id = app.user_id()"
       }
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/attachments/:id/file",
+    "operationId": "getAttachmentFile",
+    "table": "attachments",
+    "kind": "get",
+    "input": null,
+    "success": 200,
+    "output": "AttachmentFile",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A90"
+    ],
+    "screens": [
+      "clone-chat"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": {
+        "table": "attachments",
+        "sql": "true"
+      }
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/attachments/settings",
+    "operationId": "getAttachmentRules",
+    "table": "attachment_settings",
+    "kind": "list",
+    "input": null,
+    "success": 200,
+    "output": "AttachmentRules",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C4"
+    ],
+    "errors": [
+      401,
+      403,
+      422,
+      503,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A90"
+    ],
+    "screens": [
+      "clone-chat"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/attachments/uploads",
+    "operationId": "startAttachmentUpload",
+    "table": "attachments",
+    "kind": "create",
+    "input": "AttachmentUploadInput",
+    "success": 201,
+    "output": "AttachmentUploadStarted",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [],
+    "chokePoints": [
+      "C2",
+      "C4",
+      "C5"
+    ],
+    "errors": [
+      401,
+      403,
+      409,
+      422,
+      404,
+      422,
+      422,
+      422,
+      503,
+      413,
+      429,
+      502,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A90"
+    ],
+    "screens": [
+      "clone-chat"
+    ],
+    "perm": {
+      "word": "self",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
     },
     "termsOpen": false,
     "mfaOpen": false,
@@ -5319,6 +5486,9 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       409,
       409,
       503,
+      404,
+      410,
+      422,
       413,
       429,
       502,
@@ -18585,6 +18755,57 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "GET",
+    "path": "/api/v1/portal/attachments/:id/file",
+    "operationId": "getPortalAttachmentFile",
+    "table": "attachments",
+    "kind": "get",
+    "input": null,
+    "success": 200,
+    "output": "AttachmentFile",
+    "outputList": false,
+    "generic": false,
+    "auth": "client",
+    "rateLimit": {
+      "perMinute": 120,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A125"
+    ],
+    "screens": [
+      "portal"
+    ],
+    "perm": {
+      "word": "client",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": null
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/portal/notices",
     "operationId": "listPortalNotices",
     "table": "notices",
@@ -20390,6 +20611,63 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   },
   {
+    "method": "PUT",
+    "path": "/api/v1/scopes/:id/list_view",
+    "operationId": "setScopeListView",
+    "table": "scopes",
+    "kind": "update",
+    "input": "ScopeListViewInput",
+    "success": 200,
+    "output": "ScopeListView",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A58"
+    ],
+    "screens": [
+      "tickets"
+    ],
+    "perm": {
+      "word": "read",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": {
+        "table": "scopes",
+        "sql": "true"
+      }
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
     "method": "GET",
     "path": "/api/v1/scopes/:id/overview",
     "operationId": "getScopeOverview",
@@ -21282,6 +21560,9 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       409,
       409,
       503,
+      404,
+      410,
+      422,
       413,
       429,
       502,
@@ -21555,9 +21836,9 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "operationId": "createTicketImport",
     "table": "ticket_imports",
     "kind": "create",
-    "input": "TicketImportsInput",
+    "input": "TicketImportInput",
     "success": 201,
-    "output": "TicketImports",
+    "output": "TicketImportResult",
     "outputList": false,
     "generic": false,
     "auth": "member",
@@ -21567,14 +21848,14 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     },
     "uuidParams": [],
     "chokePoints": [
-      "C2",
-      "C4"
+      "C2"
     ],
     "errors": [
       401,
       403,
       409,
       422,
+      503,
       413,
       429,
       403,
@@ -21609,7 +21890,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "kind": "get",
     "input": null,
     "success": 200,
-    "output": "TicketImports",
+    "output": "TicketImportResult",
     "outputList": false,
     "generic": false,
     "auth": "member",
@@ -21626,6 +21907,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       403,
       404,
       422,
+      503,
       429,
       403,
       403,
@@ -21660,9 +21942,9 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "operationId": "commitTicketImport",
     "table": "ticket_imports",
     "kind": "create",
-    "input": "TicketImportsInput",
-    "success": 201,
-    "output": "TicketImports",
+    "input": "TicketImportCommitInput",
+    "success": 200,
+    "output": "TicketImportResult",
     "outputList": false,
     "generic": false,
     "auth": "member",
@@ -21682,6 +21964,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       404,
       409,
       422,
+      503,
       413,
       429,
       403,
@@ -23201,6 +23484,9 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       409,
       409,
       409,
+      404,
+      410,
+      422,
       413,
       429,
       403,
@@ -23577,6 +23863,9 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       409,
       409,
       503,
+      404,
+      410,
+      422,
       413,
       429,
       502,
@@ -23664,6 +23953,66 @@ export const ENDPOINTS: readonly EndpointDef[] = [
   },
   {
     "method": "POST",
+    "path": "/api/v1/tickets/:id/artifacts/edit",
+    "operationId": "editTicketArtifact",
+    "table": "tickets",
+    "kind": "create",
+    "input": "TicketArtifactEditInput",
+    "success": 201,
+    "output": "TicketArtifactEdited",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      409,
+      409,
+      503,
+      413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A15"
+    ],
+    "screens": [
+      "tickets"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": {
+        "table": "tickets",
+        "sql": "app.ticket_writable(id)"
+      }
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "POST",
     "path": "/api/v1/tickets/:id/attachments",
     "operationId": "createTicketAttachment",
     "table": "attachments",
@@ -23692,6 +24041,64 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       409,
       422,
       413,
+      429,
+      403,
+      403,
+      503
+    ],
+    "acts": [
+      "A101"
+    ],
+    "screens": [
+      "tickets"
+    ],
+    "perm": {
+      "word": "write",
+      "target": null,
+      "ability": null,
+      "scope": "workspace",
+      "adminOnly": false,
+      "cap": null,
+      "stepUp": null,
+      "row": {
+        "table": "tickets",
+        "sql": "app.ticket_writable(id)"
+      }
+    },
+    "termsOpen": false,
+    "mfaOpen": false,
+    "ignoresScope": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/tickets/:id/attachments/:attachment_id",
+    "operationId": "removeTicketAttachment",
+    "table": "attachments",
+    "kind": "delete",
+    "input": null,
+    "success": 200,
+    "output": "TicketAttachmentRemoved",
+    "outputList": false,
+    "generic": false,
+    "auth": "member",
+    "rateLimit": {
+      "perMinute": 60,
+      "key": "user"
+    },
+    "uuidParams": [
+      "id",
+      "attachment_id"
+    ],
+    "chokePoints": [
+      "C2"
+    ],
+    "errors": [
+      401,
+      403,
+      404,
+      422,
+      409,
+      503,
       429,
       403,
       403,
@@ -23750,6 +24157,9 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       409,
       409,
       503,
+      404,
+      410,
+      422,
       413,
       429,
       403,
@@ -24848,6 +25258,9 @@ export const ENDPOINTS: readonly EndpointDef[] = [
       404,
       503,
       503,
+      404,
+      410,
+      422,
       413,
       429,
       403,
@@ -26927,4 +27340,4 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     "ignoresScope": false
   }
 ];
-export const OPENAPI_HASH = "a1b5759b5f74fbcd";
+export const OPENAPI_HASH = "03e59c64c3561432";

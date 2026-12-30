@@ -213,7 +213,11 @@
     },
     {
      "name": "position",
-     "note": "同じ上のグループの兄弟の位置・1 から）。短い名前は会社の中で重ならない（消したグループの頭も・大文字小文字・全角半角は同じ）が、一意の索引でなく会社ごとの錠（app.admin_lock）で守る（K-802・D-154.21"
+     "note": "同じ上のグループの兄弟の位置・1 から"
+    },
+    {
+     "name": "list_view",
+     "note": "一覧の既定の見え方・jsonb・決めていなければ null ← K-2069・D-220.3）。短い名前は会社の中で重ならない（消したグループの頭も・大文字小文字・全角半角は同じ）が、一意の索引でなく会社ごとの錠（app.admin_lock）で守る（K-802・D-154.21"
     }
    ],
    "relations": [
@@ -10358,7 +10362,7 @@
     },
     {
      "name": "owner_type",
-     "note": "message ／ task ／ record ／ inquiry ／ portal_draft＝ゲストが依頼に付ける前の下書き・owner_id は本人の member・K-909"
+     "note": "message ／ task ／ record ／ inquiry ／ portal_draft＝ゲストが依頼に付ける前の下書き・owner_id は本人の member・K-909 ／ draft＝上げてまだどこにも付けていない物・上げた本人だけ ／ ticket＝チケットの本文に付けた物 ／ ticket_message＝やり取りに付けた物 ← K-2066"
     },
     {
      "name": "owner_id",
@@ -10394,7 +10398,7 @@
     },
     {
      "name": "upload_expires_at",
-     "note": "印の期限 10 分"
+     "note": "印の期限 10 分。draft は、上げ終わったら付けないまま置ける期限になり、付けたら空 ← K-2066"
     },
     {
      "name": "upload_ref",
@@ -10417,9 +10421,10 @@
      "name": "attachments_tenant_read",
      "operation": "select",
      "role": "member",
-     "predicate": "tenant_id = current_setting('app.tenant_id', true)::uuid AND scope_id = ANY(visible_scopes(current_setting('app.user_id', true)::uuid))",
-     "rationale": "会社の中・見える層だけ（担当者・閲覧のみも自分の範囲は見える）",
+     "predicate": "tenant_id = current_setting('app.tenant_id', true)::uuid AND app.attachment_seen(id, owner_type, owner_id, scope_id, uploaded_by)",
+     "rationale": "付いた先（チケット・書き込み・自分の会話）が見える人だけ。まだ付けていない物は上げた本人だけ",
      "source": [
+      "D-218",
       "D-026.1",
       "D-058.5",
       "D-073.1"
@@ -10442,18 +10447,14 @@
      "operation": "select",
      "role": "ops",
      "predicate": "current_setting('app.role', true) = 'ops' AND EXISTS (SELECT 1 FROM support_access_grants g WHERE g.tenant_id = attachments.tenant_id AND g.expires_at > now() AND g.revoked_at IS NULL)",
-     "rationale": "運営は既定で読めない。規約で先に許可をもらい、中を見るを持つ運営の人が理由を書いて開いた 1 時間だけ（見るだけ）。したことは両側の証跡へ",
+     "rationale": "運営は理由つき・1 時間・見るだけの許可があるときだけ（D-128.68）",
      "source": [
-      "D-074.5",
-      "D-125.128",
-      "D-128.68",
-      "D-128.108",
-      "D-077.7"
+      "D-128.68"
      ]
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★新設。**添付の実体を 1 表に。**問い合わせの添付は受け口で検査してから置く**（ブラウザは関門 C4 が署名した上げ先へ直に送り、上げ終わりの受け口が頭のバイトと大きさを照らしてから `scanned_at`・`storage_ref` を入れる ← D-156.11・D-156.26）。`messages.attachments jsonb` は参照だけ持つ。**会話で付けた資料・画像（D-104.11）**もここ。実体は会社の置き場（関門 C4）で、Bridge は期限つきの署名 URL で受け取る（保存先の鍵は AI に見せない）",
+   "note": "**★新設。**添付の実体を 1 表に。**問い合わせの添付は受け口で検査してから置く**（ブラウザは関門 C4 が署名した上げ先へ直に送り、上げ終わりの受け口が頭のバイトと大きさを照らしてから `scanned_at`・`storage_ref` を入れる ← D-156.11・D-156.26）。`messages.attachments jsonb` は参照だけ持つ。**会話で付けた資料・画像（D-104.11）**もここ。実体は会社の置き場（関門 C4）で、Bridge は期限つきの署名 URL で受け取る（保存先の鍵は AI に見せない） **チケット・やり取り・会話に付ける物（K-2066・D-218）**：見えるかは関数 `app.attachment_seen` の 1 か所（付いた先が見える人だけ）。書き込みと会話を消したら一緒に消え、グループを移したら一緒に移る。複製は同じ `storage_ref` を指す新しい行で、会社の合計には 1 回だけ数える",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
@@ -10464,7 +10465,8 @@
     "D-104",
     "D-104.11",
     "D-156.11",
-    "D-156.26"
+    "D-156.26",
+    "D-218"
    ]
   },
   {
@@ -15072,6 +15074,70 @@
    ]
   },
   {
+   "id": "E-180",
+   "name": "attachment_settings",
+   "table_name": "attachment_settings",
+   "section": "16. 第1フェーズの表",
+   "fields": [
+    {
+     "name": "tenant_id",
+     "note": "空＝全体の既定"
+    },
+    {
+     "name": "max_bytes",
+     "note": "1 つの大きさ"
+    },
+    {
+     "name": "ceiling_bytes",
+     "note": "置き場と PC が 1 回で受ける天井・25MB まで"
+    },
+    {
+     "name": "max_files",
+     "note": "1 回に付ける数"
+    },
+    {
+     "name": "unattached_days",
+     "note": "付けないまま置ける日数"
+    },
+    {
+     "name": "blocked_extensions",
+     "note": "text[]（断る拡張子"
+    }
+   ],
+   "relations": [],
+   "soft_delete": false,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "account_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "attachment_settings_tenant_read",
+     "operation": "select",
+     "role": "member",
+     "predicate": "tenant_id = app.tenant_id()",
+     "rationale": "受ける大きさや数は運営が決める値。会社の人は自分の会社の行を読むだけで、書けない（今効く値は関数 app.attachment_rules が返す）",
+     "source": [
+      "D-218"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2066・D-218）。マスタ。**ファイルを付ける決まり。プランの行 `attachment_max`（MB）・`attachment_total`（GB）→ 会社の行 → 全体の既定の順に効く（読む所は関数 `app.attachment_rules_of` だけ）。アプリの役は読むだけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-125",
+    "D-128",
+    "D-218"
+   ]
+  },
+  {
    "id": "E-124",
    "name": "clients",
    "table_name": "clients",
@@ -16765,7 +16831,7 @@
     },
     {
      "name": "errors",
-     "note": "jsonb"
+     "note": "jsonb（入らない行と訳"
     },
     {
      "name": "state",
@@ -16774,6 +16840,22 @@
     {
      "name": "committed_at",
      "note": null
+    },
+    {
+     "name": "file_name",
+     "note": null
+    },
+    {
+     "name": "lines",
+     "note": "jsonb（読んだ行。確定・やめたら空にする"
+    },
+    {
+     "name": "options",
+     "note": "jsonb（空の時の値・使えない値の時"
+    },
+    {
+     "name": "results",
+     "note": "jsonb（入る行・入った番号"
     }
    ],
    "relations": [],
@@ -16832,7 +16914,7 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★新設（D-128.83・D-128.85）。**取り込んだものは下書き（`tickets.draft_import_id`）で入り、確定するまで取り込んだ人だけが見て直せる（D-128.119）",
+   "note": "**★新設（D-128.83・D-128.85）。**下書きはこの行の `lines` に置き、確定で初めてチケットを作る（D-219.2。`tickets.draft_import_id` は使わない）。確定するまで取り込んだ人だけが見られる（D-128.119）",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
@@ -16840,7 +16922,8 @@
     "D-128",
     "D-128.119",
     "D-128.83",
-    "D-128.85"
+    "D-128.85",
+    "D-219.2"
    ]
   },
   {

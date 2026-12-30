@@ -4,7 +4,7 @@
  "summary": {
   "screens_count": 74,
   "features_count": 32,
-  "entities_count": 178,
+  "entities_count": 179,
   "uncovered_screens": [],
   "static_screens": [
    {
@@ -729,13 +729,16 @@
     "E-138 ticket_imports",
     "E-128 acceptances",
     "E-094 attachments",
+    "E-180 attachment_settings",
     "E-050 artifacts",
     "E-051 artifact_versions",
     "E-061 sessions",
     "E-044 bridge_jobs",
     "E-052 audit_events",
     "E-046 bridge_job_events",
-    "E-039 action_runs"
+    "E-039 action_runs",
+    "E-082 plan_versions",
+    "E-119 ticket_messages"
    ],
    "related_apis": [
     "GET /api/clones/me",
@@ -762,6 +765,9 @@
     "POST /api/ticket_draft_conversations/:id/messages",
     "POST /api/ticket_draft_conversations/:id/adopt",
     "POST /api/ticket_draft_conversations/:id/adopt",
+    "POST /api/attachments/uploads",
+    "GET /api/attachments/settings",
+    "GET /api/attachments/:id/file",
     "navigate /account",
     "navigate /settings/close",
     "navigate /ai",
@@ -2675,6 +2681,7 @@
    ],
    "entities": [
     "E-094 attachments",
+    "E-180 attachment_settings",
     "E-018 ledger_definitions",
     "E-021 ledger_views",
     "E-022 ledger_records",
@@ -3750,7 +3757,10 @@
     "PATCH /api/me/talk-digest-items/:id",
     "PUT /api/tickets/:id/task-mark",
     "GET /api/me/task-queue",
-    "GET /api/ticket-repeats"
+    "GET /api/ticket-repeats",
+    "DELETE /api/tickets/:id/attachments/:attachment_id",
+    "PUT /api/scopes/:id/list_view",
+    "POST /api/tickets/:id/artifacts/edit"
    ],
    "access_roles": [
     "R1",
@@ -4231,7 +4241,8 @@
     "POST /api/portal/attachments",
     "GET /api/portal/tickets/:id",
     "GET /api/portal/notices",
-    "POST /api/portal/tickets/:id/messages"
+    "POST /api/portal/tickets/:id/messages",
+    "GET /api/portal/attachments/:id/file"
    ],
    "access_roles": [
     "R4"
@@ -5940,6 +5951,24 @@
      "role": "action",
      "method": "POST",
      "path_draft": "/api/ticket_draft_conversations/:id/adopt"
+    },
+    {
+     "act": "A90",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/attachments/uploads"
+    },
+    {
+     "act": "A90",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/attachments/settings"
+    },
+    {
+     "act": "A90",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/attachments/:id/file"
     },
     {
      "role": "transition",
@@ -15834,6 +15863,24 @@
      "role": "data_fetch",
      "method": "GET",
      "path_draft": "/api/ticket-repeats"
+    },
+    {
+     "act": "A101",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/tickets/:id/attachments/:attachment_id"
+    },
+    {
+     "act": "A58",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/scopes/:id/list_view"
+    },
+    {
+     "act": "A15",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/tickets/:id/artifacts/edit"
     }
    ]
   },
@@ -16541,6 +16588,12 @@
      "role": "action",
      "method": "POST",
      "path_draft": "/api/portal/tickets/:id/messages"
+    },
+    {
+     "act": "A125",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/portal/attachments/:id/file"
     }
    ]
   }
@@ -18325,6 +18378,7 @@
    "entity_name": "plan_versions",
    "used_by_screens": [
     "billing-setup",
+    "clone-chat",
     "company-model",
     "ai-staff",
     "ops-home",
@@ -18338,14 +18392,18 @@
     "ops-plans"
    ],
    "used_by_features": [
+    "F-004",
     "F-005",
+    "F-006",
     "F-008",
     "F-010",
     "F-011",
+    "F-013",
     "F-015",
     "F-016",
     "F-017",
-    "F-018"
+    "F-018",
+    "F-024"
    ]
   },
   {
@@ -19264,6 +19322,7 @@
    "entity_name": "ticket_messages",
    "used_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -19418,6 +19477,22 @@
    "used_by_features": [
     "F-011",
     "F-013"
+   ]
+  },
+  {
+   "entity_id": "E-180",
+   "entity_name": "attachment_settings",
+   "used_by_screens": [
+    "clone-chat",
+    "import"
+   ],
+   "used_by_features": [
+    "F-004",
+    "F-006",
+    "F-011",
+    "F-013",
+    "F-017",
+    "F-024"
    ]
   },
   {
@@ -20130,6 +20205,7 @@
     "E-077",
     "E-079",
     "E-080",
+    "E-082",
     "E-091",
     "E-094",
     "E-095",
@@ -20170,7 +20246,8 @@
     "E-147",
     "E-149",
     "E-171",
-    "E-172"
+    "E-172",
+    "E-180"
    ],
    "api_endpoints_draft": [
     "DELETE /api/tickets/:id",
@@ -20339,6 +20416,7 @@
     "E-073",
     "E-075",
     "E-080",
+    "E-082",
     "E-091",
     "E-094",
     "E-095",
@@ -20374,7 +20452,8 @@
     "E-147",
     "E-149",
     "E-171",
-    "E-172"
+    "E-172",
+    "E-180"
    ],
    "api_endpoints_draft": [
     "DELETE /api/members/:id",
@@ -20759,7 +20838,8 @@
     "E-175",
     "E-176",
     "E-177",
-    "E-178"
+    "E-178",
+    "E-180"
    ],
    "api_endpoints_draft": [
     "DELETE /api/members/:id",
@@ -20870,6 +20950,7 @@
     "E-073",
     "E-075",
     "E-080",
+    "E-082",
     "E-091",
     "E-094",
     "E-095",
@@ -20919,7 +21000,8 @@
     "E-174",
     "E-175",
     "E-176",
-    "E-177"
+    "E-177",
+    "E-180"
    ],
    "api_endpoints_draft": [
     "DELETE /api/tickets/:id",
@@ -21146,7 +21228,8 @@
     "E-162",
     "E-164",
     "E-165",
-    "E-166"
+    "E-166",
+    "E-180"
    ],
    "api_endpoints_draft": [
     "PATCH /api/credentials/:id",
@@ -21448,6 +21531,7 @@
     "E-073",
     "E-075",
     "E-080",
+    "E-082",
     "E-091",
     "E-094",
     "E-095",
@@ -21482,7 +21566,8 @@
     "E-147",
     "E-149",
     "E-171",
-    "E-172"
+    "E-172",
+    "E-180"
    ],
    "api_endpoints_draft": [
     "GET /api/tickets",

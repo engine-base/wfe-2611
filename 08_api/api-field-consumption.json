@@ -422,6 +422,28 @@
    "reason": null
   },
   {
+   "entity": "scopes",
+   "field": "list_view",
+   "consumed_by_screens": [
+    "invite-accept",
+    "onboard-draft",
+    "onboard-golive",
+    "goals",
+    "goal-allocation",
+    "company-model",
+    "members",
+    "export",
+    "member-detail",
+    "tickets",
+    "layers",
+    "rules",
+    "knowledge",
+    "requests"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
    "entity": "member_kinds",
    "field": "key",
    "consumed_by_screens": [],
@@ -13876,6 +13898,7 @@
    "field": "ticket_id",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -13889,6 +13912,7 @@
    "field": "author_member_id",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -13902,6 +13926,7 @@
    "field": "kind",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -13915,6 +13940,7 @@
    "field": "body",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -13928,6 +13954,7 @@
    "field": "mentions",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -13941,6 +13968,7 @@
    "field": "changes",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -13954,6 +13982,7 @@
    "field": "quote_of_id",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -13967,6 +13996,7 @@
    "field": "reactions",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -13980,6 +14010,7 @@
    "field": "notify_member_ids",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -13993,6 +14024,7 @@
    "field": "quote_text",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -14006,6 +14038,7 @@
    "field": "edited_at",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -14019,6 +14052,7 @@
    "field": "deleted_by",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -14032,6 +14066,7 @@
    "field": "guest_visible",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -14045,6 +14080,7 @@
    "field": "from_request",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -14058,6 +14094,7 @@
    "field": "actor_kind",
    "consumed_by_screens": [
     "approvals",
+    "clone-chat",
     "tickets",
     "masters",
     "requests",
@@ -15002,6 +15039,48 @@
    "consumed_by_screens": [],
    "internal": true,
    "reason": "受ける大きさ・同時の数・断る拡張子の表（全体の既定と会社の行）。口 getKnowledgeUploadRules の答えとして出る"
+  },
+  {
+   "entity": "attachment_settings",
+   "field": "tenant_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・1 回の数・断る拡張子・付けないまま使える日数の表（全体の既定と会社の行）。プランの値と合わせた今の値が、口 getAttachmentRules の答えとして出る"
+  },
+  {
+   "entity": "attachment_settings",
+   "field": "max_bytes",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・1 回の数・断る拡張子・付けないまま使える日数の表（全体の既定と会社の行）。プランの値と合わせた今の値が、口 getAttachmentRules の答えとして出る"
+  },
+  {
+   "entity": "attachment_settings",
+   "field": "ceiling_bytes",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・1 回の数・断る拡張子・付けないまま使える日数の表（全体の既定と会社の行）。プランの値と合わせた今の値が、口 getAttachmentRules の答えとして出る"
+  },
+  {
+   "entity": "attachment_settings",
+   "field": "max_files",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・1 回の数・断る拡張子・付けないまま使える日数の表（全体の既定と会社の行）。プランの値と合わせた今の値が、口 getAttachmentRules の答えとして出る"
+  },
+  {
+   "entity": "attachment_settings",
+   "field": "unattached_days",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・1 回の数・断る拡張子・付けないまま使える日数の表（全体の既定と会社の行）。プランの値と合わせた今の値が、口 getAttachmentRules の答えとして出る"
+  },
+  {
+   "entity": "attachment_settings",
+   "field": "blocked_extensions",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "受ける大きさ・1 回の数・断る拡張子・付けないまま使える日数の表（全体の既定と会社の行）。プランの値と合わせた今の値が、口 getAttachmentRules の答えとして出る"
   },
   {
    "entity": "clients",
@@ -16587,6 +16666,94 @@
   {
    "entity": "ticket_imports",
    "field": "committed_at",
+   "consumed_by_screens": [
+    "approvals",
+    "clone-chat",
+    "ai-activity",
+    "record-detail",
+    "goals",
+    "goal-edit",
+    "my-progress",
+    "hypotheses",
+    "member-detail",
+    "tickets",
+    "requests",
+    "ticket-repeat",
+    "skills",
+    "portal"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ticket_imports",
+   "field": "file_name",
+   "consumed_by_screens": [
+    "approvals",
+    "clone-chat",
+    "ai-activity",
+    "record-detail",
+    "goals",
+    "goal-edit",
+    "my-progress",
+    "hypotheses",
+    "member-detail",
+    "tickets",
+    "requests",
+    "ticket-repeat",
+    "skills",
+    "portal"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ticket_imports",
+   "field": "lines",
+   "consumed_by_screens": [
+    "approvals",
+    "clone-chat",
+    "ai-activity",
+    "record-detail",
+    "goals",
+    "goal-edit",
+    "my-progress",
+    "hypotheses",
+    "member-detail",
+    "tickets",
+    "requests",
+    "ticket-repeat",
+    "skills",
+    "portal"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ticket_imports",
+   "field": "options",
+   "consumed_by_screens": [
+    "approvals",
+    "clone-chat",
+    "ai-activity",
+    "record-detail",
+    "goals",
+    "goal-edit",
+    "my-progress",
+    "hypotheses",
+    "member-detail",
+    "tickets",
+    "requests",
+    "ticket-repeat",
+    "skills",
+    "portal"
+   ],
+   "internal": false,
+   "reason": null
+  },
+  {
+   "entity": "ticket_imports",
+   "field": "results",
    "consumed_by_screens": [
     "approvals",
     "clone-chat",

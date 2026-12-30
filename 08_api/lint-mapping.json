@@ -225,6 +225,39 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/attachments/:id/file",
+   "implementation_path": "apps/api/src/routes/attachments.ts::getAttachmentFile",
+   "screen_ids_referencing": [
+    "clone-chat"
+   ],
+   "acts": [
+    "A90"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/attachments/settings",
+   "implementation_path": "apps/api/src/routes/attachment_settings.ts::getAttachmentRules",
+   "screen_ids_referencing": [
+    "clone-chat"
+   ],
+   "acts": [
+    "A90"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/attachments/uploads",
+   "implementation_path": "apps/api/src/routes/attachments.ts::startAttachmentUpload",
+   "screen_ids_referencing": [
+    "clone-chat"
+   ],
+   "acts": [
+    "A90"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/audit_events",
    "implementation_path": "apps/api/src/routes/audit_events.ts::listAuditEvents",
    "screen_ids_referencing": [
@@ -3862,6 +3895,17 @@
   },
   {
    "method": "GET",
+   "path": "/api/v1/portal/attachments/:id/file",
+   "implementation_path": "apps/api/src/routes/attachments.ts::getPortalAttachmentFile",
+   "screen_ids_referencing": [
+    "portal"
+   ],
+   "acts": [
+    "A125"
+   ]
+  },
+  {
+   "method": "GET",
    "path": "/api/v1/portal/notices",
    "implementation_path": "apps/api/src/routes/notices.ts::listPortalNotices",
    "screen_ids_referencing": [
@@ -4227,6 +4271,17 @@
    "method": "DELETE",
    "path": "/api/v1/scopes/:id/favorite",
    "implementation_path": "apps/api/src/routes/scopes.ts::unsetScopeFavorite",
+   "screen_ids_referencing": [
+    "tickets"
+   ],
+   "acts": [
+    "A58"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/scopes/:id/list_view",
+   "implementation_path": "apps/api/src/routes/scopes.ts::setScopeListView",
    "screen_ids_referencing": [
     "tickets"
    ],
@@ -4900,8 +4955,30 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/tickets/:id/artifacts/edit",
+   "implementation_path": "apps/api/src/routes/tickets.ts::editTicketArtifact",
+   "screen_ids_referencing": [
+    "tickets"
+   ],
+   "acts": [
+    "A15"
+   ]
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/tickets/:id/attachments",
    "implementation_path": "apps/api/src/routes/attachments.ts::createTicketAttachment",
+   "screen_ids_referencing": [
+    "tickets"
+   ],
+   "acts": [
+    "A101"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/tickets/:id/attachments/:attachment_id",
+   "implementation_path": "apps/api/src/routes/attachments.ts::removeTicketAttachment",
    "screen_ids_referencing": [
     "tickets"
    ],

@@ -5,11 +5,11 @@
   "D-128.129"
  ],
  "counts": {
-  "api": 501,
-  "api_built": 462,
-  "api_only_later_phase": 23,
+  "api": 508,
+  "api_built": 467,
+  "api_only_later_phase": 26,
   "legacy_routes": 16,
-  "db": 215,
+  "db": 216,
   "ui": 30,
   "packages": 13,
   "errors": 643,
@@ -359,6 +359,51 @@
    "status": "契約だけ（501）",
    "owner_tickets": [
     "K-73"
+   ]
+  },
+  {
+   "op": "getAttachmentFile",
+   "method": "GET",
+   "path": "/api/v1/attachments/:id/file",
+   "what": "取得（attachments）— 資料や画像を付けて自分のAIに渡す",
+   "flows": [],
+   "only_later_phase": true,
+   "tables": [
+    "attachments"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2066"
+   ]
+  },
+  {
+   "op": "getAttachmentRules",
+   "method": "GET",
+   "path": "/api/v1/attachments/settings",
+   "what": "取得（attachments）— 資料や画像を付けて自分のAIに渡す",
+   "flows": [],
+   "only_later_phase": true,
+   "tables": [
+    "attachment_settings"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2066"
+   ]
+  },
+  {
+   "op": "startAttachmentUpload",
+   "method": "POST",
+   "path": "/api/v1/attachments/uploads",
+   "what": "作成・実行（attachments）— 資料や画像を付けて自分のAIに渡す",
+   "flows": [],
+   "only_later_phase": true,
+   "tables": [
+    "attachments"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2066"
    ]
   },
   {
@@ -5979,6 +6024,23 @@
    ]
   },
   {
+   "op": "getPortalAttachmentFile",
+   "method": "GET",
+   "path": "/api/v1/portal/attachments/:id/file",
+   "what": "取得（portal）— 見せてもらったチケットを見る",
+   "flows": [
+    "F11"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "attachments"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2066"
+   ]
+  },
+  {
    "op": "listPortalNotices",
    "method": "GET",
    "path": "/api/v1/portal/notices",
@@ -6559,6 +6621,21 @@
    "owner_tickets": [
     "K-1918"
    ]
+  },
+  {
+   "op": "setScopeListView",
+   "method": "PUT",
+   "path": "/api/v1/scopes/:id/list_view",
+   "what": "置き換え（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ",
+   "flows": [
+    "F7"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "scopes"
+   ],
+   "status": "契約だけ（501）",
+   "owner_tickets": []
   },
   {
    "op": "getScopeOverview",
@@ -7580,6 +7657,21 @@
    ]
   },
   {
+   "op": "editTicketArtifact",
+   "method": "POST",
+   "path": "/api/v1/tickets/:id/artifacts/edit",
+   "what": "作成・実行（tickets）— 承認する／自分で直す／差し戻す／止める",
+   "flows": [
+    "F5"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "tickets"
+   ],
+   "status": "契約だけ（501）",
+   "owner_tickets": []
+  },
+  {
    "op": "createTicketAttachment",
    "method": "POST",
    "path": "/api/v1/tickets/:id/attachments",
@@ -7594,6 +7686,23 @@
    "status": "契約だけ（501）",
    "owner_tickets": [
     "K-59"
+   ]
+  },
+  {
+   "op": "removeTicketAttachment",
+   "method": "DELETE",
+   "path": "/api/v1/tickets/:id/attachments/:attachment_id",
+   "what": "削除（tickets）— チケットの中身（区画）を書く・直す",
+   "flows": [
+    "F4"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "attachments"
+   ],
+   "status": "作った",
+   "owner_tickets": [
+    "K-2066"
    ]
   },
   {
@@ -8733,6 +8842,14 @@
    "reads": [
     "F4"
    ],
+   "boundary": false
+  },
+  {
+   "table": "attachment_settings",
+   "class": "internal",
+   "why": "付けるファイルの大きさ・数・断る種類の既定。口は関数を通して読む（K-2066）",
+   "writes": [],
+   "reads": [],
    "boundary": false
   },
   {
