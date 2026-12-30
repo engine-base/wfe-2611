@@ -41,7 +41,7 @@ for (const path of ["/members", "/workspace/ai"])
 test("K2064-UI-132 請求書の口が 403：「マネージャーに頼む」は押せない形と訳（別の頁へ行くリンクにしない）・「戻る」はチケットへのリンク", async ({
   page,
 }) => {
-  await page.route(/\/api\/v1\/billing(\?|$)/, (r) =>
+  await page.route(/\/api\/v1\/workspace\/billing(\?|$)/, (r) =>
     json(r, 403, { error: { code: "FORBIDDEN", message: "forbidden" } }),
   );
   await expectNoAccess(page, "/billing");
