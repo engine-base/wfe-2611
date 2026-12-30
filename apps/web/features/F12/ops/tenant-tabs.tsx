@@ -392,7 +392,9 @@ export function LogTab({ log }: { log?: readonly AuditView[] } = {}) {
     <Card title="記録">
       <p className="k-op-note-text">このワークスペースに運営の誰が何をしたか。消せない・直せない</p>
       {items.length > 0 ? <Feed label="運営の記録" items={items} /> : <Empty title="まだ記録はありません" />}
-      <Note>全社をまたぐ運営の記録の画面は後のフェーズ。いまは 1 社ずつここで見る</Note>
+      <Note>
+        ここに出るのはこのワークスペースの分だけ。全社の分は <OpsLink href="/ops/audit">運営の記録</OpsLink> で見る
+      </Note>
     </Card>
   );
 }

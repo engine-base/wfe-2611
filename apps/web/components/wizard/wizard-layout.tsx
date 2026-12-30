@@ -2,14 +2,16 @@
 // はじめの設定の枠（D-065.3）：手順バーだけ。サイドバー・第2ナビ・下タブは無い（app ∉ caps）
 // 下の帯（D-116）：次の段へ進む主ボタンは 1 つだけ、画面の下に常に見える。進めないときは何をすれば進めるかを書く。
 // 押せない段を押すと、いまの段で何をすれば開くかを出す（黙って押せない、にしない）
+// 上の「チケットの画面へ」はどの段でも出る：手順は使い始めの流れから外したので、途中の人をここに留めない（D-125.142・D-220.6）
 import { navRoute } from "@/lib/pending-route";
+import type { Route } from "next";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Check, Maximize2, Minimize2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SETUP_STEPS } from "@/lib/onboarding";
-import { useSetupStep } from "@/lib/onboarding";
+import { FALLBACKS } from "@/lib/nav";
+import { SETUP_STEPS, useSetupStep } from "@/lib/onboarding";
 import { useSession } from "@/lib/auth/session";
 import { KanameMark } from "@/components/brand/kaname-mark";
 import { Button } from "@/components/ui";
@@ -100,6 +102,13 @@ export function WizardLayout({
                 Kaname
               </Link>
               <span className="text-[12.5px] text-[var(--on-sv)]">はじめの設定 ── PCをつないで、自分のAIと作る</span>
+              <Link
+                href={navRoute(FALLBACKS.entry.signedIn as Route)}
+                className="ml-auto text-[13px] text-[var(--primary)] hover:underline"
+                data-wiz-leave
+              >
+                チケットの画面へ
+              </Link>
             </header>
             <ol className="flex" aria-label="手順">
               {SETUP_STEPS.map((s) => {

@@ -10,7 +10,6 @@
     "apps/web/features/F10/account/me-shell.tsx",
     "apps/web/features/F4/create-ticket/shell-frames.ts",
     "apps/web/components/k/me-sub.tsx",
-    "apps/web/components/wizard/require-setup.tsx",
     "apps/web/app/(work)/audit/page.tsx",
     "apps/web/app/(work)/workspace/ai/page.tsx",
     "apps/web/app/(work)/account/ai-link/page.tsx",

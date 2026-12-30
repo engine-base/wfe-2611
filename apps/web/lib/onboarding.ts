@@ -1,7 +1,6 @@
 "use client";
-// はじめの設定（1 PCをつなぐ → 6 本番へ）の段と進み具合。D-089。
-// 由来：どこまで通したかを記録していなかったので「毎度、進んだところまで戻す」ができず、
-// ログインするとまだ無い画面（今日）へ飛んで 404 になっていた。判定はここ 1 か所に置く（L-008）。
+// はじめの設定（1 PCをつなぐ → 6 本番へ）の段と進み具合。段の画面と帯だけが読む。
+// 入口やほかの画面から、途中の段へ人を送ることはしない（D-125.142・D-220.6。前の「毎度その段へ戻す」D-089 は改めた）。
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
 import { setupState, setupStepDone } from "@/lib/auth/ext";
@@ -49,14 +48,8 @@ export const SETUP_STEPS: readonly SetupStep[] = [
 ] as const;
 
 export const SETUP_TOTAL = SETUP_STEPS.length;
-/** 通し終わりと見なす段。まだ画面が無い段（5・6）は数えない。画面ができたら built を true にするだけで伸びる */
+/** 通し終わりと見なす段。画面が無い段は数えない */
 export const SETUP_LAST_BUILT = SETUP_STEPS.filter((s) => s.built).at(-1)!.n;
-
-/** いま戻す先。0（まだ何もしていない）なら 1 段目、途中なら次の段、通し終わりなら null */
-export function resumeHref(step: number): Route | null {
-  if (step >= SETUP_LAST_BUILT) return null;
-  return (SETUP_STEPS.find((s) => s.n === step + 1 && s.built) ?? SETUP_STEPS[0]!).href;
-}
 
 /** 進み具合。enabled が false（入っていない）の間は引かない */
 export function useSetupStep(enabled = true) {

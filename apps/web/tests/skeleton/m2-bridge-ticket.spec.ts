@@ -275,22 +275,23 @@ test("K58-M2-06 別のタブ：タブ B でコードを出すとタブ A のコ�
   await tabB.close();
 });
 
-test("K58-M2-07 使い始めの手順：つなぐ前は入口が「PC をつなぐ」へ、つないだ後は次の段（話す）へ送る。チケットの画面はどちらでも開ける", async ({
+test("K58-M2-07 使い始めの手順：入口（/）はつなぐ前も、つないだ後も、チケットの画面へ送る（K-2069）", async ({
   page,
 }) => {
   const me = await newcomer(page, box, "手順");
   await page.goto("/");
-  await expect(page, "まだ何もしていない人は「PC をつなぐ」へ").toHaveURL(/\/setup\/bridge$/);
+  await expectArrived(page, /\/tickets$/, { message: "まだ何もしていない人もチケットへ" });
+  await page.goto("/setup/bridge");
   const pc = pcOf("中間2 の MacBook (手順)");
   await connectByCode(page, pc);
   expect(await setupStepOf(me.memberId)).toBeGreaterThanOrEqual(1);
   await page.goto("/");
-  await expect(page, "「PC をつなぐ」が済んだ人は、次の段（話す）へ").toHaveURL(/\/onboard\/interview$/);
+  await expectArrived(page, /\/tickets$/, { message: "つないだ後も、次の段でなくチケットへ" });
   await page.goto("/setup/bridge");
   await expect(liveOn(page), "済んだ段の画面に戻っても、つながったまま").toBeVisible();
   await page.goto("/tickets");
   await expect(
     page.getByRole("navigation", { name: "メニュー", exact: true }).getByRole("button", { name: "チケットを作る" }),
-    "チケットの画面は手順の門の外",
+    "チケットの画面が使える",
   ).toBeVisible();
 });

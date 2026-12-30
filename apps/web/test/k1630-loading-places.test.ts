@@ -62,7 +62,6 @@ const PLACES: Readonly<Record<string, Place>> = {
     flow: 1,
     at: "AI と会話する欄の流れの箱 .k-aitalk-inner の中（頭の帯の下・左右の余白は箱が持つ）。どの場所の会話もこの 1 つで、チケットの右のパネルの分もここ（K-2060・D-208）",
   },
-  "components/wizard/require-setup.tsx": { n: 2, at: "頁の枠ごと（PageLoading）" },
   "features/F1/security/security-screen.tsx": { n: 2, at: "頁の枠 section.k-page の中" },
   "features/F10/account/notify-screen.tsx": { n: 2, at: "頁の枠の中（見出しの下）" },
   "features/F10/account/profile.tsx": { n: 1, at: "頁の枠 .k-page.k-me-page の中" },
@@ -399,7 +398,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 85, sites: 112 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 84, sites: 110 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {

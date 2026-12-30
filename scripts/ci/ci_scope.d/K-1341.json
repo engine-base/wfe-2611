@@ -5,8 +5,7 @@
     "apps/web/features/F4/create-ticket/shell-host.tsx",
     "apps/web/features/F4/create-ticket/shell-frames.ts",
     "apps/web/features/F4/create-ticket/ticket-shell.tsx",
-    "apps/web/app/layout.tsx",
-    "apps/web/components/wizard/require-setup.tsx"
+    "apps/web/app/layout.tsx"
    ],
    "tests": [
     "apps/web/tests/k/k1341-shell-host.spec.ts"
