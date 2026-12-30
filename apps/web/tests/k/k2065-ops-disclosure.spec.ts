@@ -7,7 +7,6 @@ import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp } from "../_lib/newcomer";
 import {
   NOT_YET,
-  bridgeUploads,
   btn,
   dialogOf,
   disclosureNow,
@@ -68,12 +67,10 @@ test("K2065-UI-008 運営が雛形を置いて版を出すと会社が同じ PDF
   await newcomer(theirs, box, "開示");
 
   const first = testPdf(`試験用-1-${uniq()}.pdf`, "first");
-  const second = testPdf(`試験用-2-${uniq()}.pdf`, "second");
-  let picked = first;
+  const second = testPdf(`試験用-2-${uniq()}.pdf`, "second", 5 * 1024 * 1024); // 1 回で送れる大きさを超える物
   ops = await opsPerson("開示");
   await ownIp(page.context(), 68);
   await recordOpened(page);
-  await bridgeUploads(page, () => picked);
   const watch = watchPage(page);
   const token = await enterOps(page, ops);
 
@@ -89,7 +86,6 @@ test("K2065-UI-008 運営が雛形を置いて版を出すと会社が同じ PDF
   await companyNoticed(theirs, v1);
 
   // 差し替える（会社はまだ前の物）・サブプロセッサを足す → 次の版を出す
-  picked = second;
   const after1 = await disclosureNow(page, token);
   const dpa2 = await placeDpa(page, after1, second, `試験用に確かめた 2 ${uniq()}`);
   await companySees(theirs, dpa1, first);

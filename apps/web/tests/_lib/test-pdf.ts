@@ -9,7 +9,8 @@ export interface TestPdf {
 /** 「試験用」の UTF-16BE */
 const FOR_TEST = Buffer.from("試験用", "utf16le").swap16().toString("hex").toUpperCase();
 
-export function testPdf(name: string, mark: string): TestPdf {
+/** padTo を渡すと、PDF の注の行（% で始まる・読む側は飛ばす）を足してその大きさより少し大きくする（分けて上げる道を通す） */
+export function testPdf(name: string, mark: string, padTo = 0): TestPdf {
   if (!/^[A-Za-z0-9 -]+$/.test(mark)) throw new Error(`試験の PDF の目印は英数字だけ：${mark}`);
   const text = `BT /J 32 Tf 40 120 Td <${FOR_TEST}> Tj ET\nBT /L 12 Tf 40 80 Td (${mark}) Tj ET`;
   const objects = [
@@ -28,6 +29,8 @@ export function testPdf(name: string, mark: string): TestPdf {
     body += `${i + 1} 0 obj\n${o}\nendobj\n`;
     return at;
   });
+  const line = `%${"0".repeat(98)}\n`;
+  body += line.repeat(Math.ceil(padTo / line.length));
   const xref = Buffer.byteLength(body);
   const rows = offsets.map((n) => `${String(n).padStart(10, "0")} 00000 n \n`).join("");
   const size = objects.length + 1;

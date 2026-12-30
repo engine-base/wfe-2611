@@ -8,7 +8,7 @@ import { dock, dockBox, dockClose, dockTrigger } from "../_lib/dock";
 import { makeTicket } from "../_lib/f4-flow";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp, type Newcomer } from "../_lib/newcomer";
-import { bridgeUploads, btn, disclosureNow, fillDpa, openedPdf, placeDpa, recordOpened } from "../_lib/ops-dpa";
+import { btn, disclosureNow, fillDpa, openedPdf, placeDpa, recordOpened } from "../_lib/ops-dpa";
 import { dropOps, enterOps, opsPerson } from "../_lib/ops-person";
 import { pairedPc } from "../_lib/prep";
 import { openScreen, sideways, watchPage, type Watch } from "../_lib/screen-watch";
@@ -194,7 +194,6 @@ test("K2065-UI-014 運営が iPhone の形で開示資料を開き、雛形の P
   try {
     const pdf = testPdf(`試験用-電話-${uniq()}.pdf`, "phone");
     await recordOpened(page);
-    await bridgeUploads(page, () => pdf);
     const token = await enterOps(page, ops);
     await expect.poll(() => sideways(page), { message: "開示資料が横にはみ出さない" }).toBeLessThanOrEqual(0);
     const now = await disclosureNow(page, token);

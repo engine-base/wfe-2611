@@ -1,11 +1,6 @@
 // 運営の開示資料（/ops/disclosure）を本物の口で押す手つき（K-2065）：雛形の PDF を置く・版を読む・開いた PDF の住所を拾う。
-//   置き場だけは台の都合で橋を渡す：台には S3 の相手が居ないのに、口は S3 の住所（STORAGE_ENDPOINT）の上げ先を返す（読み書きは手元のフォルダ）。
-//   だからブラウザが直に PUT する 1 回だけを受け、同じ PDF を、口が読む手元のフォルダの同じ鍵へ置く。上げ先を求める口・確かめて置く口・開く口は本物。
-//   注意：上げ先を口の住所に書き換えているので、頁の決まり（CSP の connect-src）が本当の置き場への PUT を許すかは、この試験では分からない
-import { join } from "node:path";
+//   上げる道（分けて口の受け口へ PUT → 口が確かめて置く）は本物。台の置き場は口の手元のフォルダなので、S3 の相手だけは居ない
 import { expect, type Locator, type Page } from "@playwright/test";
-import { localDriver } from "../../../../packages/storage/src/local";
-import { API } from "./api";
 import { asPerson } from "./prep";
 import type { TestPdf } from "./test-pdf";
 
@@ -23,47 +18,6 @@ export async function disclosureNow(page: Page, token: string): Promise<Disclosu
   return r.data as unknown as DisclosureNow;
 }
 export const liveVersion = (d: DisclosureNow): number => d.versions.find((v) => v.state === "live")?.version ?? 0;
-
-const storeRoot = (): string => {
-  const dir = process.env["KANAME_DEV_STORAGE_DIR"];
-  if (dir) return dir;
-  const temp = process.env["RUNNER_TEMP"];
-  if (!temp) throw new Error("口の置き場のフォルダが分からない（KANAME_DEV_STORAGE_DIR か RUNNER_TEMP を渡す）");
-  return join(temp, "kaname-storage");
-};
-const KEY = /tenants\/[0-9a-f-]{36}\/[0-9a-f-]{36}/;
-
-/** 直に上げる 1 回を受ける。file() は、いま画面で選んだ PDF（ブラウザの体は頼みから読めない事が在るので、試験の側の物を置く） */
-export async function bridgeUploads(page: Page, file: () => TestPdf): Promise<void> {
-  await page.route(`${API}/api/v1/ops/disclosure/dpa/uploads`, async (route) => {
-    const res = await route.fetch();
-    if (res.status() !== 201) return route.fulfill({ response: res });
-    const j = (await res.json()) as { data: { upload_url: string } };
-    const key = KEY.exec(decodeURIComponent(new URL(j.data.upload_url).pathname))?.[0];
-    if (!key) throw new Error("上げ先の住所に置き場の鍵が無い");
-    return route.fulfill({
-      status: 201,
-      headers: { "access-control-allow-origin": new URL(page.url()).origin, "content-type": "application/json" },
-      body: JSON.stringify({ data: { ...j.data, upload_url: `${API}/api/v1/k2065-upload/${key}` } }),
-    });
-  });
-  await page.route(`${API}/api/v1/k2065-upload/**`, async (route) => {
-    const headers = {
-      "access-control-allow-origin": "*",
-      "access-control-allow-headers": "*",
-      "access-control-allow-methods": "PUT",
-    };
-    if (route.request().method() !== "PUT") return route.fulfill({ status: 204, headers });
-    expect(route.request().headers()["content-type"], "上げる種類は PDF").toBe("application/pdf");
-    const pdf = file();
-    await localDriver(storeRoot()).put(KEY.exec(route.request().url())![0], pdf.buffer, {
-      size: pdf.buffer.length,
-      contentType: pdf.mimeType,
-      expiresAt: null,
-    });
-    return route.fulfill({ status: 200, headers, body: "" });
-  });
-}
 
 export const btn = (at: Page | Locator, name: string): Locator => at.getByRole("button", { name, exact: true });
 export const dialogOf = (page: Page, title: string): Locator =>
