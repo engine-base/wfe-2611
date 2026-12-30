@@ -11,6 +11,7 @@
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
 import { PW, admin, enableTotpViaApi, sha256, signupViaApi, totp } from "../_lib/api";
+import { dropToken } from "../_lib/drop-token";
 import { ownIp } from "../_lib/newcomer";
 
 type Owner = Awaited<ReturnType<typeof signupViaApi>>;
@@ -257,7 +258,7 @@ test("K855-UI-007 パスキーで入る（仮の認証器）：next が招待の
   await expect.poll(() => got.optionsHeads).toEqual([undefined]);
   await expect.poll(() => got.verifyHeads).toEqual([t]);
 
-  await page.evaluate(() => window.localStorage.removeItem("kaname.token"));
+  await dropToken(page);
   await page.goto(`${local(baseURL)}/login?next=${encodeURIComponent("/tickets")}`);
   await page.locator('[data-act="passkey"]').click();
   await expect.poll(() => got.verifyHeads.length).toBe(2);

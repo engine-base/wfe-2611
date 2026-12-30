@@ -3,6 +3,7 @@
 //   口の振る舞いそのものは apps/api/test/features/F4/create-ticket.test.ts が本物の DB で持つ。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。
 import { expect, row } from "../../_lib/row";
 import { bodyBox, writeBody } from "../../k/create-mock";
+import { dropToken } from "../../_lib/drop-token";
 import { expectArrived } from "../../_lib/arrive";
 import {
   R,
@@ -49,7 +50,7 @@ row(R["K60-UI-032"], async (page) => {
     "この PC に写しは無い",
   ).toEqual([]);
   // A がログアウトする（鍵が消える）→ ログインへ
-  await page.evaluate(() => window.localStorage.removeItem("kaname.token"));
+  await dropToken(page);
   await page.goto("/tickets?new=1");
   await expect(page).toHaveURL(/\/login\?next=/);
   // 同じタブで B が入る。作る面は空。A の下書きの id で開いても A の中身は出ない

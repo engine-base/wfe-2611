@@ -12,6 +12,7 @@ import { btn, disclosureNow, fillDpa, openedPdf, placeDpa, recordOpened } from "
 import { dropOps, enterOps, opsPerson } from "../_lib/ops-person";
 import { pairedPc } from "../_lib/prep";
 import { openScreen, sideways, watchPage, type Watch } from "../_lib/screen-watch";
+import { dropToken } from "../_lib/drop-token";
 import { testPdf } from "../_lib/test-pdf";
 import { INSTALL_MS, PHONE, openHttp, readyWebkit } from "../_lib/webkit-phone";
 import { expandBtn, moveLink } from "./peek-kit";
@@ -64,7 +65,7 @@ test("K2065-UI-009 iPhone の形で登録した人が、ログインの画面か
   page,
 }) => {
   const me = await newcomer(page, box, "電話で入る");
-  await page.evaluate(() => window.localStorage.removeItem("kaname.token"));
+  await dropToken(page);
   await openScreen(page, { path: "/login", h1: "ログイン" });
   await inputsAreBig(page, "ログイン");
   await page.getByLabel("メールアドレス", { exact: true }).fill(me.email);

@@ -126,6 +126,25 @@ describe("K-1577 統合の試験の組の割り方", () => {
     expect(Math.max(...sums) - Math.min(...sums)).toBeLessThan(heaviest);
   });
 
+  it("K1577-SP-010 後から足した試験の実測の表：--times の表に無いファイルは、その秒数で均して割る（全部を中央の値にしない）", () => {
+    const read = (p: string): Map<string, number> =>
+      new Map(
+        readFileSync(p, "utf8")
+          .split("\n")
+          .filter((l) => l.length > 0)
+          .map((l) => l.split("\t"))
+          .map(([f, s]) => [f as string, Number(s)]),
+      );
+    const base = read(TIMES);
+    const added = read(join(ROOT, "scripts/ci/integration-times-added.tsv"));
+    expect([...added.keys()].filter((f) => base.has(f))).toEqual([]);
+    const sec = new Map([...base, ...added]);
+    const groups = Array.from({ length: 20 }, (_, i) => split([...sec.keys()], TIMES, 20, i + 1));
+    expect(groups.flat().sort()).toEqual([...sec.keys()].sort());
+    const sums = groups.map((g) => g.reduce((n, f) => n + (sec.get(f) ?? 0), 0));
+    expect(Math.max(...sums) - Math.min(...sums)).toBeLessThan(Math.max(...sec.values()));
+  });
+
   it("K1577-SP-009 ci.yml の統合の組の数と integration.sh に渡す組の数が同じ", () => {
     const yml = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8");
     const block = yml.slice(yml.indexOf("\n  integration:"), yml.indexOf("\n  security:"));

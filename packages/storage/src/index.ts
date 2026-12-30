@@ -7,6 +7,7 @@ import { UUID_RE, uuidv7 } from "@kaname/db/id";
 import { metaOf, PART_BYTES, placeSignedPut, readSignedPut, signedPutUrl } from "./signed-put.js";
 import { markOf, partHeaders, partOf, type Part } from "./part.js";
 import { servedAs } from "./served.js";
+import { noTailSlash } from "./slash.js";
 
 export interface ObjectMeta {
   size: number;
@@ -99,7 +100,7 @@ export const FILES_MOUNT = "/api/auth-ext";
  *  口の住所が空（口の住所を持たない試験の土台だけ）なら道のまま。住所の末尾の / は全部外す */
 export function filesUrl(base: string | null | undefined, path: string): string {
   if (!base) return path;
-  return `${base.replace(/\/+$/, "")}${FILES_MOUNT}${path}`;
+  return `${noTailSlash(base)}${FILES_MOUNT}${path}`;
 }
 
 /** 参照は必ずテナントの名前空間の中（tenants/<tenant_id>/<uuid>）。文字列連結で他社の鍵を作れない */

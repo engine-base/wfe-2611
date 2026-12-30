@@ -1,6 +1,7 @@
 // T-U-05 ログイン。テストの名前に正本の行 ID を持つ（op_gate.py）
 import { expect, test } from "@playwright/test";
 import { HOME_RE, PW, api, enableTotpViaApi, noOverflow, pwToggle, setupDone, signupViaApi, totp } from "../_lib/api";
+import { dropToken } from "../_lib/drop-token";
 import { expectArrived } from "../_lib/arrive";
 import { ownIp } from "../_lib/newcomer";
 
@@ -99,7 +100,7 @@ test("SCR-LOGIN-002 SCR-LOGIN-030 SCR-LOGIN-031 SCR-LOGIN-032 SCR-LOGIN-033 SCR-
   await page.waitForURL(HOME_RE, { timeout: 30_000 }).catch(() => undefined);
   expect(page.url()).toMatch(HOME_RE);
   // 使ったリカバリーコードは消える（サーバ）
-  await page.evaluate(() => window.localStorage.removeItem("kaname.token"));
+  await dropToken(page);
   await page.goto("/login");
   await page.getByLabel("メールアドレス").fill(u.email);
   await page.getByLabel("パスワード", { exact: true }).fill(PW);

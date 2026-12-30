@@ -3,6 +3,7 @@
   {
    "paths": [
     "scripts/ci/int_split.mjs",
+    "scripts/ci/integration-times-added.tsv",
     ".github/ci/new-ci/integration-times.tsv",
     ".github/workflows/ci.yml"
    ],

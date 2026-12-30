@@ -13,6 +13,7 @@ import {
 import { randomUUID } from "node:crypto";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import type { ExternalSigner, ObjectMeta, StorageDriver } from "./index.js";
+import { noTailSlash } from "./slash.js";
 
 export interface S3Settings {
   endpoint: string;
@@ -183,7 +184,7 @@ export function s3Presigner(client: S3Client, endpoint: string, bucket?: string)
 /** 署名なしで確かめる先（K-133）。Supabase の S3 の口（…/storage/v1/s3）なら公開の読みの口（…/storage/v1/object/public/<バケット>/<鍵>）、
  *  ほかの S3 互換（MinIO・試験の偽の S3）は path-style の <口>/<バケット>/<鍵> */
 export function bucketPublicUrl(endpoint: string, bucket: string, key: string): string {
-  const ep = endpoint.replace(/\/+$/, "");
+  const ep = noTailSlash(endpoint);
   const k = key.split("/").map(encodeURIComponent).join("/");
   if (/\/storage\/v1\/s3$/.test(ep))
     return `${ep.replace(/\/s3$/, "/object/public")}/${encodeURIComponent(bucket)}/${k}`;
@@ -214,7 +215,7 @@ export async function checkBucketPrivate(o: PrivateCheck): Promise<"private" | "
   );
   try {
     const signed = await o.presigner.presignGet(
-      new URL(`${o.endpoint.replace(/\/+$/, "")}/${encodeURIComponent(o.bucket)}/${encodeURIComponent(key)}`),
+      new URL(`${noTailSlash(o.endpoint)}/${encodeURIComponent(o.bucket)}/${encodeURIComponent(key)}`),
       60,
     );
     if (!signed) throw new Error("非公開を確かめられない：確かめ用の物の署名 URL を作れない");
@@ -237,9 +238,9 @@ export async function provisionBucket(
   },
 ): Promise<0 | 1> {
   const made = await ensureBucket(o.client, o.bucket);
-  const under = `${o.endpoint.replace(/\/+$/, "")}/${o.bucket}/`;
+  const under = `${noTailSlash(o.endpoint)}/${o.bucket}/`;
   const pub = !!o.releaseBase && (o.releaseIsPublic?.(o.releaseBase) ?? false);
-  if (o.releaseBase && !pub && !`${o.releaseBase.replace(/\/+$/, "")}/`.startsWith(under)) {
+  if (o.releaseBase && !pub && !`${noTailSlash(o.releaseBase)}/`.startsWith(under)) {
     o.log(
       `[provision bucket] BRIDGE_RELEASE_BASE が置き場（${under}）の下にも、公開の置き場の形にもありません。BRIDGE_RELEASE_BASE=<STORAGE_ENDPOINT>/<STORAGE_BUCKET>/<頭> か https://github.com/<持ち主>/<置き場>/releases/download/<札> にする`,
     );
