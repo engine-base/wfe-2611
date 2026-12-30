@@ -101,6 +101,8 @@ jobs:
         run: |
           node scripts/ci/staging_db_migrations.mjs > {applied}
           python3 scripts/ci/staging_health.py --need STAGING_DATABASE_READ_URL --need STAGING_RESEND_READ_KEY --applied {applied}
+      # apt の取り込みが固まったら 20 秒で切って引き直す（ci.yml の integration と同じ・K-1577）
+      - run: printf 'Acquire::http::Timeout "20";\\nAcquire::https::Timeout "20";\\nAcquire::Retries "8";\\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retry
       - run: pnpm --filter @kaname/e2e exec playwright install --with-deps chromium
       - name: "統合テストがまだ無い"
         if: ${{{{ hashFiles('{STAGING_SPECS}') == '' }}}}
