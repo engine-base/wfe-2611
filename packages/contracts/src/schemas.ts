@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml components）。手で直さない。openapi:517ed180076bf35d
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml components）。手で直さない。openapi:a1b5759b5f74fbcd
 import { z } from "zod";
 
 export const Tenants = z.strictObject({
@@ -3042,7 +3042,7 @@ export const SubprocessorsInput = z.strictObject({
 });
 export const DisclosureSettings = z.strictObject({
   notice_days: z.number().int().optional(),
-  dpa_max_bytes: z.string().optional(),
+  dpa_max_bytes: z.number().int().optional(),
   id: z.uuid(),
   tenant_id: z.uuid().optional(),
   created_at: z.iso.datetime({ offset: true }).optional(),
@@ -3053,49 +3053,55 @@ export const DisclosureSettings = z.strictObject({
 });
 export const DisclosureSettingsInput = z.strictObject({
   notice_days: z.number().int().optional(),
-  dpa_max_bytes: z.string().optional(),
+  dpa_max_bytes: z.number().int().optional(),
 });
 export const DpaTemplates = z.strictObject({
   version: z.number().int().optional(),
   storage_ref: z.string().optional(),
   file_name: z.string().optional(),
-  size: z.number().int().optional(),
+  size: z.string().optional(),
   sha256: z.string().optional(),
   checked_on: z.iso.date().optional(),
   checked_note: z.string().optional(),
-  placed_by: z.string().optional(),
+  placed_by: z.uuid().optional(),
   id: z.uuid(),
   tenant_id: z.uuid().optional(),
   created_at: z.iso.datetime({ offset: true }).optional(),
   updated_at: z.iso.datetime({ offset: true }).optional(),
+  created_by: z.uuid().nullable().optional(),
+  deleted_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  updated_by: z.uuid().nullable().optional(),
 });
 export const DpaTemplatesInput = z.strictObject({
   file_name: z.string().optional(),
-  size: z.number().int().optional(),
+  size: z.string().optional(),
   sha256: z.string().optional(),
   checked_on: z.iso.date().optional(),
   checked_note: z.string().optional(),
-  placed_by: z.string().optional(),
+  placed_by: z.uuid().optional(),
 });
 export const DpaUploads = z.strictObject({
   member_id: z.uuid().optional(),
   token_hash: z.string().optional(),
   upload_ref: z.string().optional(),
   file_name: z.string().optional(),
-  size: z.number().int().optional(),
+  size: z.string().optional(),
   expires_at: z.iso.datetime({ offset: true }).optional(),
-  placed_at: z.iso.datetime({ offset: true }).optional(),
+  placed_at: z.iso.datetime({ offset: true }).nullable().optional(),
   id: z.uuid(),
   tenant_id: z.uuid().optional(),
   created_at: z.iso.datetime({ offset: true }).optional(),
   updated_at: z.iso.datetime({ offset: true }).optional(),
+  created_by: z.uuid().nullable().optional(),
+  deleted_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  updated_by: z.uuid().nullable().optional(),
 });
 export const DpaUploadsInput = z.strictObject({
   member_id: z.uuid().optional(),
   file_name: z.string().optional(),
-  size: z.number().int().optional(),
+  size: z.string().optional(),
   expires_at: z.iso.datetime({ offset: true }).optional(),
-  placed_at: z.iso.datetime({ offset: true }).optional(),
+  placed_at: z.iso.datetime({ offset: true }).nullable().optional(),
 });
 export const Tickets = z.strictObject({
   number: z.string().optional(),

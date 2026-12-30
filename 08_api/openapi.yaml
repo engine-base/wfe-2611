@@ -8301,7 +8301,7 @@ components:
         notice_days: &id767
           type: integer
         dpa_max_bytes: &id768
-          type: string
+          type: integer
         id:
           type: string
           format: uuid
@@ -8351,7 +8351,8 @@ components:
         file_name: &id769
           type: string
         size: &id770
-          type: integer
+          type: string
+          pattern: ^-?[0-9]+$
         sha256: &id771
           type: string
         checked_on: &id772
@@ -8361,6 +8362,7 @@ components:
           type: string
         placed_by: &id774
           type: string
+          format: uuid
         id:
           type: string
           format: uuid
@@ -8373,6 +8375,18 @@ components:
         updated_at:
           type: string
           format: date-time
+        created_by:
+          type: string
+          format: uuid
+          nullable: true
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_by:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - id
       x-table: dpa_templates
@@ -8403,13 +8417,15 @@ components:
         file_name: &id776
           type: string
         size: &id777
-          type: integer
+          type: string
+          pattern: ^-?[0-9]+$
         expires_at: &id778
           type: string
           format: date-time
         placed_at: &id779
           type: string
           format: date-time
+          nullable: true
         id:
           type: string
           format: uuid
@@ -8422,6 +8438,18 @@ components:
         updated_at:
           type: string
           format: date-time
+        created_by:
+          type: string
+          format: uuid
+          nullable: true
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_by:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - id
       x-table: dpa_uploads

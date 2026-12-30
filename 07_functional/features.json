@@ -8604,7 +8604,10 @@
     "E-OPS-029",
     "E-OPS-030",
     "E-OPS-031",
-    "E-OPS-032"
+    "E-OPS-032",
+    "E-DISC-008",
+    "E-DISC-009",
+    "E-DISC-010"
    ],
    "policies": [
     "C2",
