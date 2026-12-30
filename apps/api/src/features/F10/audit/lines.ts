@@ -86,6 +86,8 @@ const LINES: Record<string, (r: LineRow) => string> = {
   "llm_key.revoke": () => "会社の API キーを外した",
   "llm_key.verify_failed": () => "会社の API キーを預けようとしたが、確かめに通らなかった",
   "llm_key.alert_ack": () => "会社の API キーの知らせを確かめた",
+  // チケットの CSV の取り込み（K-2067）。ファイルの名前と題名は記録に残さない
+  "ticket.import": () => "CSV からチケットを取り込んだ",
   // 台帳の形（K-2018）と台帳の 1 件（K-2019）。1 件の名前と値は記録に残さない
   "ledger_def.create": () => "台帳を作った",
   "ledger_def.update": () => "台帳の形を変えた",

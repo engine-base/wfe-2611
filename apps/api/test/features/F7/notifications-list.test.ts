@@ -430,7 +430,7 @@ describe("K-461 知らせを読む口", () => {
       seen.add(path);
     }
     // 段を合わせると、ほかの段の葉が足した設定・ナレッジの種類の行き先も入る（段10 のナレッジ＝/knowledge・段12・13 の請求＝/billing・
-    //   問い合わせの返事＝/notices・ひな形の新しい版＝/settings/template-updates・メンバーが抜けた＝/members〔answer=730d094adf6a〕・台帳の形を変えてほしい＝/settings/ledgers〔K-2018〕）
+    //   問い合わせの返事＝/notices・ひな形の新しい版＝/settings/template-updates・メンバーが抜けた＝/members〔answer=730d094adf6a〕・台帳の形を変えてほしい＝/settings/ledgers〔K-2018〕・CSV の取り込み＝/tickets〔K-2067〕）
     expect([...seen].sort()).toEqual([
       "/billing",
       "/knowledge",
@@ -440,6 +440,7 @@ describe("K-461 知らせを読む口", () => {
       "/settings/ledgers",
       "/settings/template-updates",
       "/setup/bridge",
+      "/tickets",
     ]);
     expect(hrefOf("invitation_resend_requested", {})).toBeNull();
     // 管理者が受け取る知らせは本人の 2 段階認証の設定の道では用が足りない。取り消し系は押せない行

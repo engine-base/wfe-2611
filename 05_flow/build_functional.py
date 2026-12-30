@@ -148,7 +148,7 @@ def _api_row(aid, m, path, table, opid, tb):
         src = acts[aid]["source"] if aid in acts else []
         return ({"act": aid, "role": "data_fetch" if m == "GET" else "action", "method": m, "path_draft": "/api" + path, "table": table, "operation_id": opid,
                     "auth": "session（会社・層・権限）", "related_entities": [ent_by_tbl[x] for x in tb], "choke_points": _chokes(aid, m, opid), "source": src})
-_FILE_OPS = {"createTicketAttachment", "createTicketImport", "issueOpsInvoices"}  # issueOpsInvoices：請求書の PDF を作って置く（K-1013）
+_FILE_OPS = {"createTicketAttachment", "issueOpsInvoices"}  # issueOpsInvoices：請求書の PDF を作って置く（K-1013）
 _NOTIFY_OPS = {"createTicketMessage", "createTicketHandover", "answerTicketHandover", "requestRecoveryHelp", "requestInvitationResend"}
 def _chokes(aid, m, opid):
     c = set(BP.get(aid, {}).get("choke_points", []))

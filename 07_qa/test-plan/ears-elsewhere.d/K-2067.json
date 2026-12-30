@@ -1,0 +1,92 @@
+{
+ "ops": {
+  "createTicketImport": {
+   "file": "apps/api/test/features/F4/ticket-import.test.ts",
+   "reason": "取り込みの答えは、マスタ・権限・行の親子・前の下見で変わる。生成の試験の種ではその組を作れない（K-2067）",
+   "covers": {
+    "test_post_ticket_imports_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_ticket_imports_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ticket_imports_ok": "K2067-API-001",
+    "test_post_ticket_imports_shape": "K2067-API-001",
+    "test_post_ticket_imports_rejected_401": "K2067-API-012",
+    "test_post_ticket_imports_rejected_403": "K2067-API-010",
+    "test_post_ticket_imports_rejected_422": "K2067-API-012",
+    "test_post_ticket_imports_rejected_422_2": "K2067-API-012",
+    "test_post_ticket_imports_session_unresolved": "K2067-API-008",
+    "test_post_ticket_imports_rate_limited": "K2067-API-012",
+    "test_post_ticket_imports_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_ticket_imports_mfa_pending": "止めは全部の口で同じ 1 か所の入口（op.ts）。apps/api/test/features/F1/mfa-gate.test.ts が見る"
+   }
+  },
+  "getTicketImport": {
+   "file": "apps/api/test/features/F4/ticket-import.test.ts",
+   "reason": "取り込みの答えは、マスタ・権限・行の親子・前の下見で変わる。生成の試験の種ではその組を作れない（K-2067）",
+   "covers": {
+    "test_get_ticket_imports_id_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_ticket_imports_id_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_ticket_imports_id_ok": "K2067-API-001",
+    "test_get_ticket_imports_id_shape": "K2067-API-001",
+    "test_get_ticket_imports_id_rejected_401": "K2067-API-012",
+    "test_get_ticket_imports_id_rejected_403": "K2067-API-011",
+    "test_get_ticket_imports_id_not_found": "K2067-API-011",
+    "test_get_ticket_imports_id_rejected_422": "K2067-API-012",
+    "test_get_ticket_imports_id_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_get_ticket_imports_id_rate_limited": "K2067-API-012"
+   },
+   "na": {
+    "test_get_ticket_imports_id_mfa_pending": "止めは全部の口で同じ 1 か所の入口（op.ts）。apps/api/test/features/F1/mfa-gate.test.ts が見る"
+   }
+  },
+  "commitTicketImport": {
+   "file": "apps/api/test/features/F4/ticket-import.test.ts",
+   "reason": "取り込みの答えは、マスタ・権限・行の親子・前の下見で変わる。生成の試験の種ではその組を作れない（K-2067）",
+   "covers": {
+    "test_post_ticket_imports_id_commit_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_ticket_imports_id_commit_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    },
+    "test_post_ticket_imports_id_commit_ok": "K2067-API-002",
+    "test_post_ticket_imports_id_commit_shape": "K2067-API-002",
+    "test_post_ticket_imports_id_commit_rejected_401": "K2067-API-012",
+    "test_post_ticket_imports_id_commit_rejected_403": "K2067-API-010",
+    "test_post_ticket_imports_id_commit_not_found": "K2067-API-011",
+    "test_post_ticket_imports_id_commit_conflict": "K2067-API-014",
+    "test_post_ticket_imports_id_commit_rejected_422": "K2067-API-007",
+    "test_post_ticket_imports_id_commit_rejected_422_2": "K2067-API-012",
+    "test_post_ticket_imports_id_commit_session_unresolved": "K2067-API-008",
+    "test_post_ticket_imports_id_commit_rate_limited": "K2067-API-012",
+    "test_post_ticket_imports_id_commit_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    }
+   },
+   "na": {
+    "test_post_ticket_imports_id_commit_mfa_pending": "止めは全部の口で同じ 1 か所の入口（op.ts）。apps/api/test/features/F1/mfa-gate.test.ts が見る"
+   }
+  }
+ }
+}

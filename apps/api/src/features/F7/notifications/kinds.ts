@@ -110,6 +110,8 @@ export const KINDS: Readonly<Record<string, KindRule>> = {
   "ai.revoked": settingKind(null),
   // 台帳の形を変えてほしい（K-2018）：形を変えられる人に。行き先は台帳の形
   "ledger_def.ask": settingKind("/settings/ledgers"),
+  // CSV の取り込みで担当者になった（K-2067・D-219.6）：何件でも担当者ごとに 1 行。1 件に結ばないので、行き先はチケットの一覧。札は書き込み（ticket.assigned と同じ）
+  "ticket.imported": { tag: "write", ticket: false, href: "/tickets" },
 };
 
 /** 鈴に出してよい種類（表の鍵） */

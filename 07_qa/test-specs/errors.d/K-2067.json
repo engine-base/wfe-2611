@@ -1,0 +1,35 @@
+{
+ "errors": [
+  {
+   "id": "E-IMP-001",
+   "class": "conflict",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "CSV の取り込みを確定するとき、同じ人が後から別のファイルを入れ直していて、前の下見がもう使えない",
+   "false_when": "いちばん新しい下見を確定する・もう確定した取り込みをもう一度押す（前の結果をそのまま返す）",
+   "message": "この下見は古くなりました。ファイルを入れ直してください",
+   "action": "ファイルを入れ直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/tickets?view=all を 2 つのタブで開く",
+    "steps": [
+     "1 つ目のタブで CSV の中身の下見まで進む",
+     "2 つ目のタブで別の CSV の下見まで進む",
+     "1 つ目のタブで取り込む"
+    ],
+    "needs": "グループに書けるメンバー"
+   },
+   "severity": "low",
+   "source": [
+    "D-219"
+   ]
+  }
+ ]
+}
