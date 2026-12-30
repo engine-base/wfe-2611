@@ -24,6 +24,7 @@ import {
   type FeedItem,
 } from "@/features/F12/ops/ops-parts";
 import { IMPACT_ROWS, type ImpactRow } from "./ops2-sample";
+import { membersText } from "./plan-shape";
 import "@/features/F12/ops/ops.css";
 import "./ops2.css";
 import { RespTable, type RespColumn } from "@/features/F12/shared/resp-table";
@@ -353,7 +354,7 @@ export interface PlanEditForm {
   toVer: number;
   proposer: string;
   places: number;
-  now: { price: number; members: number; trial: number };
+  now: { price: number; members: number | null; trial: number };
   price: string;
   members: string;
   trial: string;
@@ -420,7 +421,7 @@ export function PlanEditPage({
   const live = onChange !== undefined;
   const n = (s: string, d: number) => (s.trim() === "" || Number.isNaN(Number(s)) ? d : Number(s));
   const price = n(form.price, form.now.price);
-  const members = n(form.members, form.now.members);
+  const members = membersText(form.members.trim() === "" ? form.now.members : n(form.members, form.now.members ?? 0));
   const days = n(form.days, 90);
   const set = (k: keyof PlanEditForm) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     onChange?.({ [k]: e.target.value });
@@ -465,8 +466,8 @@ export function PlanEditPage({
               label="人数"
               name="people"
               error={errors.members}
-              {...field("members", `${members} 人まで`)}
-              description={`いま ${form.now.members} 人まで`}
+              {...field("members", members)}
+              description={`いま ${membersText(form.now.members)}`}
             />
             <TextField
               label="無料期間（日）"
@@ -493,7 +494,7 @@ export function PlanEditPage({
               value="keep"
               checked={form.policy === "keep"}
               title="ずっと今の値段のまま"
-              desc={`いまの顧客は v${form.fromVer}（${yenOf(form.now.price)}）のまま。新しく入る人だけ ${yenOf(price)}。中身の変化（${members} 人まで）も v${form.fromVer} の顧客には効かない`}
+              desc={`いまの顧客は v${form.fromVer}（${yenOf(form.now.price)}）のまま。新しく入る人だけ ${yenOf(price)}。中身の変化（${members}）も v${form.fromVer} の顧客には効かない`}
             />
           </fieldset>
           <TextField label="日数" name="days" error={errors.days} {...field("days", `${days} 日`)} />

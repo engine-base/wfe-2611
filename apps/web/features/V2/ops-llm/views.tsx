@@ -211,7 +211,8 @@ function permitColumns(
       header: "操作",
       card: "action",
       cell: (r) => {
-        if (r.status === "requested")
+        // 申請の無い会社（不要）にも出す。会社は許可が無いと運営マネージドを選べないので、最初の許可はここから始まる（K-2071）
+        if (r.status !== "allowed")
           return (
             <Button
               size="sm"
@@ -224,21 +225,19 @@ function permitColumns(
               許可する
             </Button>
           );
-        if (r.status === "allowed")
-          return (
-            <Button
-              variant="outlined"
-              size="sm"
-              icon={<Ban size={14} />}
-              aria-label={`${r.company} の許可を止める`}
-              disabled={busy === r.id}
-              onClick={() => press(r.id, false)}
-              {...locked(canEdit)}
-            >
-              止める
-            </Button>
-          );
-        return "—";
+        return (
+          <Button
+            variant="outlined"
+            size="sm"
+            icon={<Ban size={14} />}
+            aria-label={`${r.company} の許可を止める`}
+            disabled={busy === r.id}
+            onClick={() => press(r.id, false)}
+            {...locked(canEdit)}
+          >
+            止める
+          </Button>
+        );
       },
     },
   ];
@@ -419,7 +418,7 @@ export function OpsLlmView(p: OpsLlmViewProps) {
       <Section title={requested > 0 ? `運営のキーの許可（申請 ${requested}）` : "運営のキーの許可"}>
         {p.permits.length === 0 ? (
           <Empty title="まだ会社がありません">
-            会社が「AI の動かし方」で運営のキーを選ぶと、ここに申請が出ます。許可した会社だけが運営のキーで動けます。
+            会社ができると、ここに並びます。許可した会社だけが運営のキーで動けます。
           </Empty>
         ) : (
           <OpsList

@@ -1,7 +1,7 @@
 // 支払い方法を登録する（K-2043）：口の答え（listWorkspacePlans・getBilling）→ 部品 BillingSetupView の値。純粋な関数だけ（単体の試験 apps/web/test/k2043-payment-shape.test.ts）。
 //   プランの数・名前・値段・日は口の答えのまま（ここに書かない）
 import { yen, type ContactIn } from "../billing/billing-shape";
-import type { PlanIn } from "../billing/plan-shape";
+import { limitText, type PlanIn } from "../billing/plan-shape";
 import { brandText } from "../billing/payment-shape";
 import type { EmbedChange, EmbedField, EnteredCard } from "./card-embed";
 
@@ -25,7 +25,7 @@ export function planChoices(plans: readonly PlanIn[]): PlanChoiceRow[] {
       id: p.plan_key,
       name: p.name,
       price: priceText(p),
-      note: `${p.current ? "いまのプラン。" : ""}${p.member_limit} 人まで${p.price_monthly > 0 ? "。税別" : ""}${p.summary ? `。${p.summary}` : ""}`,
+      note: `${p.current ? "いまのプラン。" : ""}${limitText(p.member_limit)}${p.price_monthly > 0 ? "。税別" : ""}${p.summary ? `。${p.summary}` : ""}`,
       recommended: p.recommended,
     }));
 }

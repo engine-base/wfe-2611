@@ -207,7 +207,7 @@ function formOf(plan: PlanOps | undefined, p: PlanProposal | null, places: numbe
       toVer: (plan?.version ?? 1) + 1,
       proposer: "",
       places,
-      now: { price: plan?.price_monthly ?? 0, members: plan?.member_limit ?? 0, trial },
+      now: { price: plan?.price_monthly ?? 0, members: plan?.member_limit ?? null, trial },
       price: String(plan?.price_monthly ?? ""),
       members: String(plan?.member_limit ?? ""),
       trial: String(trial),
@@ -218,7 +218,7 @@ function formOf(plan: PlanOps | undefined, p: PlanProposal | null, places: numbe
       reason: "",
     };
   const nowPrice = p.before.price_monthly ?? plan?.price_monthly ?? 0;
-  const nowMembers = p.before.member_limit ?? plan?.member_limit ?? 0;
+  const nowMembers = p.before.member_limit ?? plan?.member_limit ?? null; // null は人数の上限なし
   return {
     planName: p.plan_name,
     fromVer: p.from_version,
@@ -227,7 +227,7 @@ function formOf(plan: PlanOps | undefined, p: PlanProposal | null, places: numbe
     places,
     now: { price: nowPrice, members: nowMembers, trial },
     price: String(p.changes.price_monthly ?? nowPrice),
-    members: String(p.changes.member_limit ?? nowMembers),
+    members: String(p.changes.member_limit ?? nowMembers ?? ""),
     trial: String(p.changes.trial_days ?? trial),
     policy: p.existing_policy === "keep" ? "keep" : "after_days",
     days: String(p.notice_days ?? 90),

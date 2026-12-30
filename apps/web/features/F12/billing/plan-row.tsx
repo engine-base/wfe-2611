@@ -69,10 +69,13 @@ export function PlanRow({ workspace }: PlanRowProps) {
   const current = plans.find((p) => p.current);
   const upcoming = current ? changeText(current) : null;
 
+  /** 下げられない小窓は人数の上限を超える時だけ。上限なしのプランが選べない時は一覧に戻して知らせる */
+  const refusedView = (p: PlanIn): View =>
+    p.member_limit === null ? { kind: "list", alert: DOWN } : { kind: "blocked", key: p.plan_key };
   const choose = (id: string) => {
     const p = planOf(id as PlanKey);
     if (!p || p.current) return;
-    setView(p.can_choose ? { kind: "confirm", key: p.plan_key } : { kind: "blocked", key: p.plan_key });
+    setView(p.can_choose ? { kind: "confirm", key: p.plan_key } : refusedView(p));
   };
 
   const send = async (key: PlanKey, retried: boolean): Promise<void> => {
@@ -107,7 +110,7 @@ export function PlanRow({ workspace }: PlanRowProps) {
       if (r.kind === "conflict") {
         const next = await reload();
         const p = next ? planOf(key, next) : undefined;
-        setView(p && !p.can_choose ? { kind: "blocked", key } : { kind: "list", alert: DOWN });
+        setView(p && !p.can_choose ? refusedView(p) : { kind: "list", alert: DOWN });
         return;
       }
       setView({ kind: "list", alert: DOWN });
@@ -153,7 +156,7 @@ export function PlanRow({ workspace }: PlanRowProps) {
           onCancel={backToList}
         />
       ) : null}
-      {view?.kind === "blocked" && chosen ? (
+      {view?.kind === "blocked" && chosen && chosen.member_limit !== null ? (
         <PlanBlocked
           plan={chosen.name}
           limit={chosen.member_limit}

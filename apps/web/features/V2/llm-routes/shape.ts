@@ -54,6 +54,9 @@ const MAN = 10_000;
 const JST_MS = 9 * 60 * 60 * 1000;
 const PILL_ALLOWED = "運営の許可あり";
 const PILL_NEEDED = "運営の許可が要ります";
+/** 許可がまだ無い会社に、どう頼むかと、許可の後にどうなるか（K-2071） */
+const ASK_OPS =
+  "使うには、「困ったとき・お知らせ」から運営に問い合わせて許可を頼んでください。許可されると、ここで選べるようになります。";
 const MANAGED = "運営マネージド";
 const BYOK_NOTE = "参考・上限なし。費用は会社へ請求";
 const NO_LIMIT = "上限は決まっていません";
@@ -93,7 +96,9 @@ const optionOf = (r: LlmRouteRow, needsAllow: boolean): LlmOption => {
 
 export function optionsOf(a: LlmRoutesAnswer): LlmOptions {
   return {
-    defaults: a.routes.map((r) => optionOf(r, r.needs_allow)),
+    defaults: a.routes.map((r) =>
+      optionOf(r.needs_allow && !r.selectable ? { ...r, note: `${r.note}${ASK_OPS}` } : r, r.needs_allow),
+    ),
     offline: a.offline_routes.map((r) => optionOf(r, false)),
     memberRoutes: a.routes.filter((r) => r.member_side).map((r) => r.key),
   };
@@ -186,7 +191,7 @@ export function alertsOf(a: LlmRoutesAnswer, fromQuota = false): RouteAlert[] {
       ? [
           {
             title: KEY_ALERT_TITLE,
-            body: `${bad.map((k) => k.label).join("・")} のキーが無効です（提供者が受け付けませんでした）。新しいキーを預けるか、動かす道を Bridge か運営マネージドに戻してください。動いていた仕事は止めてあります。`,
+            body: `${bad.map((k) => k.label).join("・")} のキーが無効です（提供者が受け付けませんでした）。新しいキーを預けるか、動かす道を Bridge ${a.managed_allowed ? "か運営マネージド" : ""}に戻してください。動いていた仕事は止めてあります。`,
             acts: ["新しいキーを預ける", BACK_ACT],
           },
         ]

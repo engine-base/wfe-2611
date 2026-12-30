@@ -306,7 +306,8 @@ export interface ShapeChange {
   from: string;
   to: string;
 }
-const membersText = (n: number | null | undefined): string => (typeof n === "number" ? `${n} 人まで` : "上限なし");
+export const membersText = (n: number | null | undefined): string =>
+  typeof n === "number" ? `${n} 人まで` : "上限なし";
 const quotasText = (list: readonly PlanQuota[] | undefined): string =>
   list && list.length > 0 ? list.map((q) => `${q.label} ${quotaText(q)}`).join("、") : "なし";
 
