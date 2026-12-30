@@ -8,7 +8,7 @@
 //     まとまり（どれか 1 つに当てはまる・K-2055）は URL の欄 groups。
 //     会社の追加項目（選ぶ型・K-1596）は帯に 1 つずつの選ぶ欄、「詳しく」の項目の選びにも出る（URL の欄 cf）。追加項目の無い会社では出ない。
 //   検索条件を保存：K-479 の SaveViewButton を帯の頭と、条件を組むの足（saveAction）の 2 か所に置く（グループの一覧 ?scope= でだけ出る・K-2058）。
-//   表の上の道具：件数は総数を返さない口なので空。CSV で取り込むは押せない（まとめて変えるは行を選ぶと下に出る帯・K-2055）。表示設定は一覧の共通の部品（list-columns.tsx）に
+//   表の上の道具：件数は総数を返さない口なので空。CSV で取り込むは小窓を開く（ticket-import/・K-2067。書けるグループの無い人は訳つきの押せない形・まとめて変えるは行を選ぶと下に出る帯・K-2055）。表示設定は一覧の共通の部品（list-columns.tsx）に
 //     1 行の高さ・並べ方（sort。既定の「更新が新しい順」と同じなら欄を付けない）を差し込む
 //   K-1594：表示設定の「まとめる」の「親子」「なし」を押せるようにする（状態・担当は押せないまま）。親子の木のときは、件数の所に
 //     「24 件（ほかに絞り込みの外の親 2 件）」（続きがある間は「2,000 件中 50 件を表示」・K-1675。補足はスマホの幅では出さない）と、「すべて閉じる／すべて開く」（親のある木だけ）
@@ -20,6 +20,7 @@ import { SaveViewButton } from "@/features/F7/saved/save-view-dialog";
 import { useListDensity } from "@/features/F7/saved/use-list-density";
 import { useListFields, useListNames, useStageNames } from "@/features/F7/saved/use-list-names";
 import { GROUPS_KEY, parseGroups } from "./cond-groups";
+import type { ImportEntry } from "../ticket-import/use-ticket-import";
 import { FilterBand, type FilterBandProps } from "./filter-band";
 import { STAGE_ALL } from "./filter-bar";
 import { ColumnSettings, type Columns } from "./list-columns";
@@ -46,14 +47,22 @@ export const ALL_SORTS = [
 ] as const;
 const ALL_SORT_DEFAULT = "updated_at";
 const NONE_EXTRA: ListExtra = {};
+const NO_ENTRY: ImportEntry = {};
 const AI_SAMPLE = "鈴木さん担当で今週期限の提案、終わってないもの";
 
-/** 押せない字（まだ使えない）。Tab で止まらない・押しても何も起きない */
-function Off({ className, children, label }: { className: string; children: string; label?: string }) {
+/** 「CSV で取り込む」（K-2067）。押せない時は訳を付ける（Tab で止まらない・押しても何も起きない） */
+function ImportTool({ entry }: { entry: ImportEntry }) {
+  const className = "k-list-tool k-list-tree-hide-phone";
+  if (entry.why !== undefined)
+    return (
+      <span className={className} aria-disabled="true" title={entry.why}>
+        CSV で取り込む
+      </span>
+    );
   return (
-    <span className={className} aria-disabled="true" title={`${label ?? children}（準備中）`}>
-      {children}
-    </span>
+    <button type="button" className={className} onClick={entry.open}>
+      CSV で取り込む
+    </button>
   );
 }
 
@@ -214,7 +223,7 @@ export interface TreeTools {
 }
 
 /** 表の上の道具（件数・すべて閉じる／開く・CSV で取り込む・表示設定）。
- *  group・onGroup は表示設定の「まとめる」（渡さないとき＝下絵は 4 つとも押せない）。tree は親子の木のときの件数と開け閉め */
+ *  group・onGroup は表示設定の「まとめる」（渡さないとき＝下絵は 4 つとも押せない）。tree は親子の木のときの件数と開け閉め・csv は取り込む小窓の入口（渡さないとき＝下絵は押せる見た目だけ） */
 export function ListTools({
   columns,
   extra = NONE_EXTRA,
@@ -222,7 +231,14 @@ export function ListTools({
   group,
   onGroup,
   tree,
-}: { columns: Columns; group?: ListGroup; onGroup?: (g: ListGroup) => void; tree?: TreeTools } & ExtraProps) {
+  csv = NO_ENTRY,
+}: {
+  columns: Columns;
+  group?: ListGroup;
+  onGroup?: (g: ListGroup) => void;
+  tree?: TreeTools;
+  csv?: ImportEntry;
+} & ExtraProps) {
   const { density, setDensity } = useListDensity();
   const sort = extra["sort"] ?? ALL_SORT_DEFAULT;
   return (
@@ -242,7 +258,7 @@ export function ListTools({
             {tree.anyOpen ? "すべて閉じる" : "すべて開く"}
           </button>
         ) : null}
-        <Off className="k-list-tool k-list-tree-hide-phone">CSV で取り込む</Off>
+        <ImportTool entry={csv} />
         <ColumnSettings
           columns={columns}
           title="一覧の見え方"

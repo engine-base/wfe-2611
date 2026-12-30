@@ -31,8 +31,8 @@ const hhmm = (iso: string) => {
 };
 const why = (e: unknown, fallback: string) => (e instanceof AuthExtError || e instanceof Error ? e.message : fallback);
 
-/** CSV を行と列に分ける（"" で囲んだ値・改行を含む値も） */
-export function parseCsv(src: string): string[][] {
+/** CSV を行と列に分ける（"" で囲んだ値・改行を含む値も）。空の行も 1 行として残す（行の番号を数える使い方・K-2067） */
+export function csvRows(src: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -62,7 +62,12 @@ export function parseCsv(src: string): string[][] {
     } else cell += ch;
   }
   if (cell || row.length) endRow();
-  return rows.filter((r) => r.some((c) => c.trim()));
+  return rows;
+}
+
+/** CSV を行と列に分ける（全部の値が空の行は落とす） */
+export function parseCsv(src: string): string[][] {
+  return csvRows(src).filter((r) => r.some((c) => c.trim()));
 }
 
 function CsvTable({ text }: { text: string }) {

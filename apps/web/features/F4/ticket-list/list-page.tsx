@@ -52,6 +52,7 @@ import { TicketPeekHost } from "../ticket-peek/peek-host";
 import { usePeek, type Peek } from "../ticket-peek/use-peek";
 import { shownColumns, titleFirst, useColumns } from "./list-columns";
 import { REPEAT_KEY } from "./band-params";
+import { useTicketImport } from "../ticket-import/use-ticket-import";
 import { useRepeatMarks } from "../repeat/use-repeat-marks";
 import { useCfReady } from "./use-cf-ready";
 import { ListSearch, ListTools } from "./list-filter";
@@ -282,6 +283,8 @@ function ListBody({
         : [],
     refresh: data.refresh,
   });
+  // CSV で取り込む（K-2067）。小窓は一覧の読み直しの間も消えないよう、表の箱の外に置く
+  const csv = useTicketImport({ enabled: !mine, scopeId, refresh: data.refresh });
   const phone = usePhoneWidth();
   // 表に渡す列は同じ組を使い回す（行の memo が効く：1 つ開け閉めしたとき、替わる行だけ描き直す）
   const tableColumns = useMemo(() => {
@@ -329,6 +332,7 @@ function ListBody({
               onExtra={onExtra}
               group={group}
               onGroup={onGroup}
+              csv={csv.entry}
               {...(treeData
                 ? {
                     tree: {
@@ -378,6 +382,7 @@ function ListBody({
         {content}
       </section>
       {mine ? <MainSide name={viewer.name} approvals={approvals} /> : null}
+      {csv.dialog}
     </div>
   );
 }
