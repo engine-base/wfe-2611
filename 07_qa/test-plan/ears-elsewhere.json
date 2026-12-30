@@ -13120,6 +13120,104 @@
    "na": {
     "test_post_tickets_bulk_mfa_pending": "止めは全部の口で同じ 1 か所の入口（op.ts）。apps/api/test/features/F1/mfa-gate.test.ts が見る"
    }
+  },
+  "startOpsDpaUpload": {
+   "file": "apps/api/test/features/F12/dpa-template.test.ts",
+   "reason": "上げ始めるは、できること・名乗った種類・設定の上限で答えが変わり、1 回だけの印を出す。種では作れない（K-2063）",
+   "covers": {
+    "test_post_ops_disclosure_dpa_uploads_ok": "K2063-AP-001",
+    "test_post_ops_disclosure_dpa_uploads_shape": "K2063-AP-001",
+    "test_post_ops_disclosure_dpa_uploads_rejected_401": "K2063-AP-002",
+    "test_post_ops_disclosure_dpa_uploads_rejected_403": "K2063-AP-002",
+    "test_post_ops_disclosure_dpa_uploads_rejected_422_2": "K2063-AP-003",
+    "test_post_ops_disclosure_dpa_uploads_rejected_422_3": "K2063-AP-004",
+    "test_post_ops_disclosure_dpa_uploads_rejected_422_4": "K2063-AP-005",
+    "test_post_ops_disclosure_dpa_uploads_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_disclosure_dpa_uploads_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_disclosure_dpa_uploads_rejected_422": "冪等の器を使わない口（noIdempotency）：答えに 1 回だけの印が入るので、同じ鍵の二度目に前の答えを返さない（K-950 と同じ）",
+    "test_post_ops_disclosure_dpa_uploads_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_post_ops_disclosure_dpa_uploads_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_disclosure_dpa_uploads_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "placeOpsDpaTemplate": {
+   "file": "apps/api/test/features/F12/dpa-template.test.ts",
+   "reason": "置くは、印・置き場に在る中身・設定の上限で答えが変わり、版と記録を書く。種では作れない（K-2063）",
+   "covers": {
+    "test_post_ops_disclosure_dpa_ok": "K2063-AP-006",
+    "test_post_ops_disclosure_dpa_shape": "K2063-AP-006",
+    "test_post_ops_disclosure_dpa_rejected_401": "K2063-AP-002",
+    "test_post_ops_disclosure_dpa_rejected_403": "K2063-AP-002",
+    "test_post_ops_disclosure_dpa_conflict": "K2063-AP-009",
+    "test_post_ops_disclosure_dpa_rejected_422": "K2063-AP-007",
+    "test_post_ops_disclosure_dpa_rejected_422_2": "K2063-AP-008",
+    "test_post_ops_disclosure_dpa_rejected_422_3": "K2063-AP-011",
+    "test_post_ops_disclosure_dpa_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_ops_disclosure_dpa_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_ops_disclosure_dpa_rate_limited": "POST の既定の上限は入口の共通の作り（K-144）。この口だけの数え方は持たない",
+    "test_post_ops_disclosure_dpa_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_post_ops_disclosure_dpa_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "getOpsDpaFile": {
+   "file": "apps/api/test/features/F12/dpa-template.test.ts",
+   "reason": "開くは、置いた雛形と置き場の署名で答えが変わる。種では作れない（K-2063）",
+   "covers": {
+    "test_get_ops_disclosure_dpa_file_ok": "K2063-AP-021",
+    "test_get_ops_disclosure_dpa_file_shape": "K2063-AP-021",
+    "test_get_ops_disclosure_dpa_file_rejected_401": "K2063-AP-002",
+    "test_get_ops_disclosure_dpa_file_rejected_403": "K2063-AP-002",
+    "test_get_ops_disclosure_dpa_file_not_found": "K2063-AP-017",
+    "test_get_ops_disclosure_dpa_file_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_ops_disclosure_dpa_file_rejected_422": "入力を受けない GET",
+    "test_get_ops_disclosure_dpa_file_rate_limited": "読む口の上限（60/min/user）は入口の共通の作り（K-144）で、運営の一覧の口と同じ数え方。この口だけの行は持たない",
+    "test_get_ops_disclosure_dpa_file_terms_pending": "運営の人は顧客の規約の同意を持たない（K-944）",
+    "test_get_ops_disclosure_dpa_file_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
+  },
+  "getWorkspaceDpa": {
+   "file": "apps/api/test/features/F12/dpa-template.test.ts",
+   "reason": "会社に見える雛形は、公開中の開示資料の版で変わる。種では作れない（K-2063）",
+   "covers": {
+    "test_get_workspace_dpa_ok": "K2063-AP-019",
+    "test_get_workspace_dpa_shape": "K2063-AP-019",
+    "test_get_workspace_dpa_rejected_401": "K2063-AP-022",
+    "test_get_workspace_dpa_rejected_403": "K2063-AP-022",
+    "test_get_workspace_dpa_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_get_workspace_dpa_session_unresolved": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_get_workspace_dpa_rejected_422": "入力を受けない GET",
+    "test_get_workspace_dpa_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない",
+    "test_get_workspace_dpa_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-421 と同じ扱い）"
+   }
   }
  }
 }

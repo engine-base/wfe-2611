@@ -4,7 +4,7 @@
  "summary": {
   "screens_count": 74,
   "features_count": 32,
-  "entities_count": 176,
+  "entities_count": 178,
   "uncovered_screens": [],
   "static_screens": [
    {
@@ -2078,6 +2078,8 @@
    "entities": [
     "E-104 disclosure_versions",
     "E-163 disclosure_settings",
+    "E-178 dpa_templates",
+    "E-179 dpa_uploads",
     "E-105 subprocessors",
     "E-052 audit_events",
     "E-072 ops_audit_events",
@@ -2530,7 +2532,9 @@
     "E-052 audit_events",
     "E-094 attachments",
     "E-057 abilities",
-    "E-080 notifications"
+    "E-080 notifications",
+    "E-178 dpa_templates",
+    "E-104 disclosure_versions"
    ],
    "related_apis": [
     "GET /api/workspace",
@@ -2542,6 +2546,7 @@
     "POST /api/workspace/plan",
     "POST /api/workspace/deletion",
     "DELETE /api/workspace/deletion",
+    "GET /api/workspace/dpa",
     "navigate /account",
     "navigate /settings/close",
     "navigate /ai",
@@ -3241,6 +3246,8 @@
    "entities": [
     "E-104 disclosure_versions",
     "E-163 disclosure_settings",
+    "E-178 dpa_templates",
+    "E-179 dpa_uploads",
     "E-105 subprocessors",
     "E-075 notices",
     "E-076 notice_deliveries",
@@ -3252,7 +3259,10 @@
     "GET /api/ops/disclosure",
     "POST /api/ops/disclosure/versions",
     "POST /api/ops/disclosure/versions/:id/revert",
-    "POST /api/ops/disclosure/subprocessors"
+    "POST /api/ops/disclosure/subprocessors",
+    "POST /api/ops/disclosure/dpa/uploads",
+    "POST /api/ops/disclosure/dpa",
+    "GET /api/ops/disclosure/dpa/file"
    ],
    "access_roles": [
     "R6"
@@ -11830,6 +11840,12 @@
      "path_draft": "/api/workspace/deletion"
     },
     {
+     "act": "A75",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/workspace/dpa"
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
@@ -14132,6 +14148,24 @@
      "role": "action",
      "method": "POST",
      "path_draft": "/api/ops/disclosure/subprocessors"
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/dpa/uploads"
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/dpa"
+    },
+    {
+     "act": "A86",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/disclosure/dpa/file"
     }
    ]
   },
@@ -18816,9 +18850,11 @@
    "entity_name": "disclosure_versions",
    "used_by_screens": [
     "disclosure",
+    "company-settings",
     "ops-disclosure"
    ],
    "used_by_features": [
+    "F-011",
     "F-012",
     "F-016"
    ]
@@ -18838,6 +18874,32 @@
   {
    "entity_id": "E-163",
    "entity_name": "disclosure_settings",
+   "used_by_screens": [
+    "disclosure",
+    "ops-disclosure"
+   ],
+   "used_by_features": [
+    "F-012",
+    "F-016"
+   ]
+  },
+  {
+   "entity_id": "E-178",
+   "entity_name": "dpa_templates",
+   "used_by_screens": [
+    "disclosure",
+    "company-settings",
+    "ops-disclosure"
+   ],
+   "used_by_features": [
+    "F-011",
+    "F-012",
+    "F-016"
+   ]
+  },
+  {
+   "entity_id": "E-179",
+   "entity_name": "dpa_uploads",
    "used_by_screens": [
     "disclosure",
     "ops-disclosure"
@@ -20652,6 +20714,7 @@
     "E-096",
     "E-097",
     "E-098",
+    "E-104",
     "E-106",
     "E-109",
     "E-110",
@@ -20695,7 +20758,8 @@
     "E-174",
     "E-175",
     "E-176",
-    "E-177"
+    "E-177",
+    "E-178"
    ],
    "api_endpoints_draft": [
     "DELETE /api/members/:id",
@@ -20749,7 +20813,9 @@
     "E-131",
     "E-132",
     "E-142",
-    "E-163"
+    "E-163",
+    "E-178",
+    "E-179"
    ],
    "api_endpoints_draft": [
     "DELETE /api/members/:id",
@@ -21003,7 +21069,9 @@
     "E-163",
     "E-164",
     "E-165",
-    "E-166"
+    "E-166",
+    "E-178",
+    "E-179"
    ],
    "api_endpoints_draft": [
     "GET /api/audit_events",

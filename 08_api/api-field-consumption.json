@@ -11910,6 +11910,132 @@
    "reason": "何日前に知らせるか。運営の口が数だけ返す（K-2026）"
   },
   {
+   "entity": "disclosure_settings",
+   "field": "dpa_max_bytes",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "何日前に知らせるか。運営の口が数だけ返す（K-2026）"
+  },
+  {
+   "entity": "dpa_templates",
+   "field": "<common>",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "置いた DPA の雛形の版。運営の口は OpsDisclosure の dpa、会社の口は公開中の版の物だけを関数の組んだ形で返し、置き場の参照は返さない（K-2063）"
+  },
+  {
+   "entity": "dpa_templates",
+   "field": "version",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "置いた DPA の雛形の版。運営の口は OpsDisclosure の dpa、会社の口は公開中の版の物だけを関数の組んだ形で返し、置き場の参照は返さない（K-2063）"
+  },
+  {
+   "entity": "dpa_templates",
+   "field": "storage_ref",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "置いた DPA の雛形の版。運営の口は OpsDisclosure の dpa、会社の口は公開中の版の物だけを関数の組んだ形で返し、置き場の参照は返さない（K-2063）"
+  },
+  {
+   "entity": "dpa_templates",
+   "field": "file_name",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "置いた DPA の雛形の版。運営の口は OpsDisclosure の dpa、会社の口は公開中の版の物だけを関数の組んだ形で返し、置き場の参照は返さない（K-2063）"
+  },
+  {
+   "entity": "dpa_templates",
+   "field": "size",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "置いた DPA の雛形の版。運営の口は OpsDisclosure の dpa、会社の口は公開中の版の物だけを関数の組んだ形で返し、置き場の参照は返さない（K-2063）"
+  },
+  {
+   "entity": "dpa_templates",
+   "field": "sha256",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "置いた DPA の雛形の版。運営の口は OpsDisclosure の dpa、会社の口は公開中の版の物だけを関数の組んだ形で返し、置き場の参照は返さない（K-2063）"
+  },
+  {
+   "entity": "dpa_templates",
+   "field": "checked_on",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "置いた DPA の雛形の版。運営の口は OpsDisclosure の dpa、会社の口は公開中の版の物だけを関数の組んだ形で返し、置き場の参照は返さない（K-2063）"
+  },
+  {
+   "entity": "dpa_templates",
+   "field": "checked_note",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "置いた DPA の雛形の版。運営の口は OpsDisclosure の dpa、会社の口は公開中の版の物だけを関数の組んだ形で返し、置き場の参照は返さない（K-2063）"
+  },
+  {
+   "entity": "dpa_templates",
+   "field": "placed_by",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "置いた DPA の雛形の版。運営の口は OpsDisclosure の dpa、会社の口は公開中の版の物だけを関数の組んだ形で返し、置き場の参照は返さない（K-2063）"
+  },
+  {
+   "entity": "dpa_uploads",
+   "field": "<common>",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "雛形を上げる途中の 1 回だけの印（sha256 だけを持つ）。口は印の値を作った時に 1 回だけ返す（K-2063）"
+  },
+  {
+   "entity": "dpa_uploads",
+   "field": "member_id",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "雛形を上げる途中の 1 回だけの印（sha256 だけを持つ）。口は印の値を作った時に 1 回だけ返す（K-2063）"
+  },
+  {
+   "entity": "dpa_uploads",
+   "field": "token_hash",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "雛形を上げる途中の 1 回だけの印（sha256 だけを持つ）。口は印の値を作った時に 1 回だけ返す（K-2063）"
+  },
+  {
+   "entity": "dpa_uploads",
+   "field": "upload_ref",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "雛形を上げる途中の 1 回だけの印（sha256 だけを持つ）。口は印の値を作った時に 1 回だけ返す（K-2063）"
+  },
+  {
+   "entity": "dpa_uploads",
+   "field": "file_name",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "雛形を上げる途中の 1 回だけの印（sha256 だけを持つ）。口は印の値を作った時に 1 回だけ返す（K-2063）"
+  },
+  {
+   "entity": "dpa_uploads",
+   "field": "size",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "雛形を上げる途中の 1 回だけの印（sha256 だけを持つ）。口は印の値を作った時に 1 回だけ返す（K-2063）"
+  },
+  {
+   "entity": "dpa_uploads",
+   "field": "expires_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "雛形を上げる途中の 1 回だけの印（sha256 だけを持つ）。口は印の値を作った時に 1 回だけ返す（K-2063）"
+  },
+  {
+   "entity": "dpa_uploads",
+   "field": "placed_at",
+   "consumed_by_screens": [],
+   "internal": true,
+   "reason": "雛形を上げる途中の 1 回だけの印（sha256 だけを持つ）。口は印の値を作った時に 1 回だけ返す（K-2063）"
+  },
+  {
    "entity": "tickets",
    "field": "<scoped>",
    "consumed_by_screens": [],

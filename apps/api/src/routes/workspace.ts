@@ -13,6 +13,7 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.delete("/api/v1/workspace/closure", op(deps, "cancelWorkspaceClosure"));
   app.post("/api/v1/workspace/deletion", op(deps, "requestWorkspaceDeletion"));
   app.delete("/api/v1/workspace/deletion", op(deps, "cancelWorkspaceDeletion"));
+  app.get("/api/v1/workspace/dpa", op(deps, "getWorkspaceDpa"));
   app.post("/api/v1/workspace/logo", op(deps, "uploadWorkspaceLogo"));
   app.get("/api/v1/workspace/members", op(deps, "getWorkspaceMembers"));
   app.put("/api/v1/workspace/payment-method/card", op(deps, "saveCard"));

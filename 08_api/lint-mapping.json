@@ -2971,6 +2971,39 @@
   },
   {
    "method": "POST",
+   "path": "/api/v1/ops/disclosure/dpa",
+   "implementation_path": "apps/api/src/routes/dpa_templates.ts::placeOpsDpaTemplate",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ops/disclosure/dpa/file",
+   "implementation_path": "apps/api/src/routes/dpa_templates.ts::getOpsDpaFile",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/dpa/uploads",
+   "implementation_path": "apps/api/src/routes/dpa_uploads.ts::startOpsDpaUpload",
+   "screen_ids_referencing": [
+    "ops-disclosure"
+   ],
+   "acts": [
+    "A86"
+   ]
+  },
+  {
+   "method": "POST",
    "path": "/api/v1/ops/disclosure/subprocessors",
    "implementation_path": "apps/api/src/routes/subprocessors.ts::addOpsSubprocessor",
    "screen_ids_referencing": [
@@ -5394,6 +5427,17 @@
    "method": "DELETE",
    "path": "/api/v1/workspace/deletion",
    "implementation_path": "apps/api/src/routes/account_events.ts::cancelWorkspaceDeletion",
+   "screen_ids_referencing": [
+    "company-settings"
+   ],
+   "acts": [
+    "A75"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workspace/dpa",
+   "implementation_path": "apps/api/src/routes/dpa_templates.ts::getWorkspaceDpa",
    "screen_ids_referencing": [
     "company-settings"
    ],
