@@ -1,0 +1,209 @@
+{
+ "errors": [
+  {
+   "id": "E-ATT-001",
+   "class": "validation",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "付けるファイルが、今その会社に効く 1 つの大きさの上限を超えている",
+   "false_when": "大きさが上限と同じか小さい",
+   "message": "ファイルが大きすぎます。小さくするか、分けてから付けてください",
+   "action": "小さいファイルを選ぶ",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "チケットを開き、やり取りの欄を出す",
+    "steps": [
+     "上限より大きいファイルを選ぶ"
+    ],
+    "needs": "チケットを書ける社内の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-218"
+   ]
+  },
+  {
+   "id": "E-ATT-002",
+   "class": "validation",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "名前のどこかの拡張子が断る形式の並びに在るか、中身の頭が実行形式である",
+   "false_when": "名前のどの拡張子も並びに無く、中身の頭が実行形式でない",
+   "message": "この種類のファイルは付けられません。別の形式にしてから付けてください",
+   "action": "別の形式のファイルを選ぶ",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "チケットを開き、やり取りの欄を出す",
+    "steps": [
+     "実行できる形式のファイルを選ぶ"
+    ],
+    "needs": "チケットを書ける社内の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-218"
+   ]
+  },
+  {
+   "id": "E-ATT-003",
+   "class": "validation",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "ファイルの中身が空か、置かれた中身の大きさが求めた時と違う",
+   "false_when": "中身が 1 バイトより多く、求めた大きさと同じ",
+   "message": "ファイルの中身を受け取れませんでした。中身が空でないかを確かめて、もう一度選んでください",
+   "action": "ファイルを選び直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "チケットを開き、やり取りの欄を出す",
+    "steps": [
+     "中身の無いファイルを選ぶ"
+    ],
+    "needs": "チケットを書ける社内の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-218"
+   ]
+  },
+  {
+   "id": "E-ATT-004",
+   "class": "conflict",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "会社のファイルの合計（上げている途中の分も数える）が、プランの合計の量を超える",
+   "false_when": "付けた後の合計がプランの量と同じか少ない、または合計の量の決まりが無い",
+   "message": "ファイルを置ける量がいっぱいです。要らないファイルを外すか、会社の管理者に相談してください",
+   "action": "要らないファイルを外すか、管理者に相談する",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "チケットを開き、やり取りの欄を出す",
+    "steps": [
+     "プランの合計の量に近い会社で、残りより大きいファイルを選ぶ"
+    ],
+    "needs": "チケットを書ける社内の人"
+   },
+   "severity": "medium",
+   "source": [
+    "D-218"
+   ]
+  },
+  {
+   "id": "E-ATT-005",
+   "class": "validation",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "1 回に付ける数が、決まった数を超える",
+   "false_when": "数が決まった数と同じか少ない",
+   "message": "一度に付けられる数を超えています。数を減らしてから送ってください",
+   "action": "付けるファイルを減らす",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "チケットを開き、やり取りの欄を出す",
+    "steps": [
+     "決まった数より多く選んで送る"
+    ],
+    "needs": "チケットを書ける社内の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-218"
+   ]
+  },
+  {
+   "id": "E-ATT-006",
+   "class": "timeout",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "上げてからどこにも付けないまま、決まった日数が過ぎた",
+   "false_when": "決まった日数の内に付けた",
+   "message": "選んだファイルを使える期限が切れました。もう一度選んでください",
+   "action": "ファイルを選び直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "チケットを開き、やり取りの欄を出す",
+    "steps": [
+     "ファイルを選んだまま決まった日数より長く置き、その後に送る"
+    ],
+    "needs": "チケットを書ける社内の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-218"
+   ]
+  },
+  {
+   "id": "E-ATT-007",
+   "class": "not_found",
+   "where": {
+    "screen": "tickets",
+    "state": "default"
+   },
+   "when": "付けようとしたファイルが使えない（ほかの人が上げた物・別の会社・もうどこかに付けた物・消した物・無い id）",
+   "false_when": "本人が上げて、まだどこにも付けていない",
+   "message": "選んだファイルが見つかりませんでした。もう一度選んでください",
+   "action": "ファイルを選び直す",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "チケットを開き、やり取りの欄を出す",
+    "steps": [
+     "もう送った書き込みと同じファイルの id で、もう一度送る"
+    ],
+    "needs": "チケットを書ける社内の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-218"
+   ]
+  }
+ ]
+}

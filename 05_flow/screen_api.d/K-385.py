@@ -4,7 +4,8 @@
 #   答えの 1 件の形 TimelineItem は K-383 と同じ名前・同じ欄（RESPONSES）。書いた 1 件をそのまま一覧の下に足せる（読み直さない）
 INPUTS = {
     "createTicketMessage": ("TicketMessageInput", {"body": "string", "mention_member_ids": "uuid[]", "quote_of_id": "uuid?",
-                                                             "stage_key": "string", "stage_id": "uuid", "hold_reason": "string", "resume_condition": "string"}),
+                                                             "stage_key": "string", "stage_id": "uuid", "hold_reason": "string", "resume_condition": "string",
+                                                             "attachment_ids": "uuid[]"}),   # attachment_ids：付けるファイル（K-2066）
 }
 
 REQUIRED_INPUTS = {"createTicketMessage": ["body"]}
@@ -75,5 +76,15 @@ ERRORS_4XX = {
         {"status": 503, "code": "E-PAGE-003", "body": {"error": "unavailable", "code": "E-PAGE-003"}, "errors": ["E-PAGE-003"],
          "trigger": "守りの判定（見えるか）で例外・関数が知らない言葉を返した",
          "ears_form": "UNWANTED: IF 守りの判定で例外になったなら、Kaname は 503 と E-PAGE-003 を返し、何も書かない（止める側に倒す）"},
+        # ---- K-2066：付けるファイル（attachment_ids）の断り。書く前に確かめるので何も残らない
+        {"status": 404, "code": "E-ATT-007", "body": {"error": "not_found", "code": "E-ATT-007"}, "errors": ["E-ATT-007"],
+         "trigger": "attachment_idsに、使えないファイルが在る（ほかの人が上げた物・別の会社・もうどこかに付けた物・消した物・無い id）",
+         "ears_form": "UNWANTED: IF 付けるファイルが使えない物なら、Kaname は 404 と E-ATT-007 を返し、在るかを漏らさず何も書かない"},
+        {"status": 410, "code": "E-ATT-006", "body": {"error": "gone", "code": "E-ATT-006"}, "errors": ["E-ATT-006"],
+         "trigger": "上げてから付けないまま、決まった日数（getAttachmentRules の unattached_days）が過ぎた",
+         "ears_form": "UNWANTED: IF 付けるファイルの期限が過ぎているなら、Kaname は 410 と E-ATT-006 を返し、何も書かない"},
+        {"status": 422, "code": "E-ATT-005", "body": {"error": "validation_failed", "code": "E-ATT-005"}, "errors": ["E-ATT-005"],
+         "trigger": "1 回に付ける数が、決まった数（getAttachmentRules の max_files）を超える",
+         "ears_form": "UNWANTED: IF 付けるファイルが決まった数を超えるなら、Kaname は 422 と E-ATT-005 を返し、何も書かない"},
     ],
 }

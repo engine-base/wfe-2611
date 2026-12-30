@@ -1,10 +1,10 @@
 # K-432 本文を書き終える口（updateTicketBody・PATCH /api/v1/tickets/:id/body）
-# 入力は version（今見ている版・本文の行がまだ無いチケットは 0）と doc（文書の木）だけ。text は受けない（口が doc から docToText で作る）。strict（知らない欄は 422）
+# 入力は version（今見ている版・本文の行がまだ無いチケットは 0）と doc（文書の木）、任意の attachment_ids（足すファイル・K-2066。送らなくても今付いている物は外れない）だけ。text は受けない（口が doc から docToText で作る）。strict（知らない欄は 422）
 # 文書の木の形は K-561・K-584 の validateDoc と同じ決まりを scripts/ci/doc_shape.py で書く（節と印の種類・見出しの段・寄せ・番号・結合の数・色・リンクの形・入れ子 12）
 import doc_shape as _DS   # 手助けは断片の中で読む（scripts/ci が import の道に入っている）
 
 INPUTS = {
-    "updateTicketBody": ("TicketBodyInput", {"version": "integer", "doc": "object"}),
+    "updateTicketBody": ("TicketBodyInput", {"version": "integer", "doc": "object", "attachment_ids": "uuid[]"}),
 }
 REQUIRED_INPUTS = {"updateTicketBody": ["version", "doc"]}
 VALUE_RANGES = {
@@ -36,5 +36,15 @@ ERRORS_4XX = {
         {"status": 503, "code": "E-PAGE-003", "body": {"error": "dependency", "code": "E-PAGE-003"}, "errors": ["E-PAGE-003"],
          "trigger": "本文の行・版の行・やり取りの 1 行・証跡のどれかを書く DB が落ちた（1 つの取引で戻す）",
          "ears_form": "UNWANTED: IF 本文を書く DB が落ちたなら、Kaname は 503 と E-PAGE-003 を返し、本文・版・やり取り・証跡のどれも残さない"},
+        # ---- K-2066：付けるファイル（attachment_ids）の断り。書く前に確かめるので何も残らない
+        {"status": 404, "code": "E-ATT-007", "body": {"error": "not_found", "code": "E-ATT-007"}, "errors": ["E-ATT-007"],
+         "trigger": "attachment_idsか本文の画像に、使えないファイルが在る（ほかの人が上げた物・別の会社・もうどこかに付けた物・消した物・無い id）",
+         "ears_form": "UNWANTED: IF 付けるファイルが使えない物なら、Kaname は 404 と E-ATT-007 を返し、在るかを漏らさず本文も版も変えない"},
+        {"status": 410, "code": "E-ATT-006", "body": {"error": "gone", "code": "E-ATT-006"}, "errors": ["E-ATT-006"],
+         "trigger": "上げてから付けないまま、決まった日数（getAttachmentRules の unattached_days）が過ぎた",
+         "ears_form": "UNWANTED: IF 付けるファイルの期限が過ぎているなら、Kaname は 410 と E-ATT-006 を返し、本文も版も変えない"},
+        {"status": 422, "code": "E-ATT-005", "body": {"error": "validation_failed", "code": "E-ATT-005"}, "errors": ["E-ATT-005"],
+         "trigger": "1 回に付ける数が、決まった数（getAttachmentRules の max_files）を超える",
+         "ears_form": "UNWANTED: IF 付けるファイルが決まった数を超えるなら、Kaname は 422 と E-ATT-005 を返し、本文も版も変えない"},
     ],
 }

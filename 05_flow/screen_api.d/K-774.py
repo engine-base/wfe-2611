@@ -1,11 +1,11 @@
 # K-774 作る画面の会話の口（startDraftConversation・sendDraftMessage）の入力・答え・断りの表（K-325 の断片）
 #   振る舞いの本体は apps/api/src/features/F5/talk/draft.ts（DB の関数 app.draft_talk_start・app.draft_talk_say・20261125025400）。
 #   口の行と PERMS（どちらも self）は本体 05_flow/screen_api.py の clone-chat の束に足した。
-#   言う口の体は text・draft（欄の今の中身）・edited（人が直した欄）だけ。本文と言った字の長さの上限は書かない（D-130.3）
+#   言う口の体は text・draft（欄の今の中身）・edited（人が直した欄）・attachment_ids（付けるファイル・K-2066）だけ。本文と言った字の長さの上限は書かない（D-130.3）
 INPUTS = {
     # 始める口は中身を受けない（体なし・空の体 {} だけ。知らない項目は入口が 422）
     "startDraftConversation": ("DraftConversationStartInput", {}),
-    "sendDraftMessage": ("DraftMessageInput", {"text": "string", "draft": "object", "edited": "string[]?"}),
+    "sendDraftMessage": ("DraftMessageInput", {"text": "string", "draft": "object", "edited": "string[]?", "attachment_ids": "uuid[]"}),
 }
 VALUE_RANGES = {
     "sendDraftMessage": {
@@ -59,6 +59,16 @@ ERRORS_4XX = {
          "trigger": "text が無い・空・空白だけ・文字でない／draft が無い・形が違う・題 201 字・確認項目 51 件・1 件 201 字／edited に知らない値・重なり／契約に無い項目",
          "ears_form": "UNWANTED: IF 言う体の形が契約に合わないなら、Kaname は 422 と欄の名前を返し、何も変えない"},
         dict(_DOWN),
+        # ---- K-2066：付けるファイル（attachment_ids）の断り。書く前に確かめるので何も残らない
+        {"status": 404, "code": "E-ATT-007", "body": {"error": "not_found", "code": "E-ATT-007"}, "errors": ["E-ATT-007"],
+         "trigger": "attachment_idsに、使えないファイルが在る（ほかの人が上げた物・別の会社・もうどこかに付けた物・消した物・無い id）",
+         "ears_form": "UNWANTED: IF 付けるファイルが使えない物なら、Kaname は 404 と E-ATT-007 を返し、在るかを漏らさず行も仕事も作らない"},
+        {"status": 410, "code": "E-ATT-006", "body": {"error": "gone", "code": "E-ATT-006"}, "errors": ["E-ATT-006"],
+         "trigger": "上げてから付けないまま、決まった日数（getAttachmentRules の unattached_days）が過ぎた",
+         "ears_form": "UNWANTED: IF 付けるファイルの期限が過ぎているなら、Kaname は 410 と E-ATT-006 を返し、行も仕事も作らない"},
+        {"status": 422, "code": "E-ATT-005", "body": {"error": "validation_failed", "code": "E-ATT-005"}, "errors": ["E-ATT-005"],
+         "trigger": "1 回に付ける数が、決まった数（getAttachmentRules の max_files）を超える",
+         "ears_form": "UNWANTED: IF 付けるファイルが決まった数を超えるなら、Kaname は 422 と E-ATT-005 を返し、行も仕事も作らない"},
     ],
 }
 

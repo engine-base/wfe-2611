@@ -122,6 +122,7 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     "取引先の口（/portal・取引先の人だけ。MCP は社内の人のアカウント）": (
         "getPortalHome", "uploadPortalAttachment", "listPortalNotices", "createPortalRequest", "getPortalRequest",
         "postPortalRequestMessage", "askPortalRequestQuestions", "getPortalTicket", "postPortalTicketMessage",
+        "getPortalAttachmentFile",
     ),
     "承認の画面（範囲の外・承認は Kaname で）": (
         "getApproval", "approveApproval", "editApproval", "returnApproval", "stopApproval", "withdrawApproval",
@@ -176,6 +177,9 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     ),
     "会社の設定で DPA の雛形の PDF を開く口（期限つきの URL を返す。Claude の仕事に要らない・K-2063）": (
         "getWorkspaceDpa",
+    ),
+    "ファイルを付ける・開く・外す口。上げるには中身を期限つきの住所へ分けて送る（道具は中身を持てない）。開く住所は画面で見るための短い物。外すのは人が画面で押す（K-2066）": (
+        "startAttachmentUpload", "getAttachmentRules", "getAttachmentFile", "removeTicketAttachment",
     ),
     "画面のための口（始めの案内・枠の数・既読の印）。Claude が読んでも人が見たことにならない": (
         "listSetupTasks", "dismissSetupTasks", "getShell", "markTicketTimelineSeen",

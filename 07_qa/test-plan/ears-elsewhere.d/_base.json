@@ -296,7 +296,10 @@
     "test_post_tickets_rejected_401": "K60-API-042",
     "test_post_tickets_rejected_403": "K60-API-005",
     "test_post_tickets_rejected_422": "K60-API-008",
-    "test_post_tickets_rejected_422_2": "K60-API-025",
+    "test_post_tickets_rejected_422_2": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-023"
+    },
     "test_post_tickets_rate_limited": "K60-API-031",
     "test_post_tickets_terms_pending": "K60-API-043",
     "test_post_tickets_shape": "K60-API-001",

@@ -1,0 +1,76 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261230120000_ticket_attachments.sql",
+    "packages/db/policies/20261230120000_ticket_attachments.sql",
+    "apps/api/src/features/F4/attachments/*.ts",
+    "apps/api/src/hooks/attachments.ts",
+    "apps/api/test/features/F4/attachments.kit.ts",
+    "05_flow/screen_api.d/K-2066.py",
+    "scripts/ci/contract_shape.d/K-2066.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments.test.ts",
+    "apps/api/test/features/F4/attachments-attach.test.ts",
+    "apps/api/test/features/F5/talk-attachments.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/uploads/*.ts",
+    "apps/api/src/features/F12/ops/plans/shape.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F4/body/update.ts",
+    "apps/api/src/features/F4/create-ticket/*.ts",
+    "apps/api/src/features/F6/thread/post.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments-attach.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F5/talk/*.ts",
+    "apps/api/src/features/F5/delegate/job-file.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/talk-attachments.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230120000_ticket_attachments.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/talk-read.test.ts",
+    "apps/api/test/features/F5/talk-ticket.test.ts",
+    "apps/api/test/features/F6/thread-timeline.test.ts",
+    "apps/api/test/features/F11/portal-chat.test.ts",
+    "apps/api/test/features/F11/portal-read.test.ts",
+    "apps/api/test/features/F12/ops-plan-shape.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F4/attachments.test.ts",
+    "apps/api/test/features/F4/attachments-attach.test.ts",
+    "apps/api/test/features/F5/talk-attachments.test.ts",
+    "apps/api/test/features/contract/k144.d/K-2066.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/post_attachments_uploads.test.ts",
+    "apps/api/test/generated/get_attachments_settings.test.ts",
+    "apps/api/test/generated/get_attachments_id_file.test.ts",
+    "apps/api/test/generated/get_portal_attachments_id_file.test.ts",
+    "apps/api/test/generated/delete_tickets_id_attachments_attachment_id.test.ts"
+   ]
+  }
+ ]
+}
