@@ -33,8 +33,14 @@ const bigPng = (name: string): Sample => {
   return { name, mimeType: "image/png", buffer: Buffer.concat([png, Buffer.alloc(BIG - png.length, name)]) };
 };
 
-/** CSP の違反と、今生きている blob: の住所を、頁の中で数える */
-async function watchFiles(page: Page): Promise<{ csp: string[]; live: (url: string) => Promise<boolean> }> {
+interface FilesWatch {
+  csp: string[];
+  live: (url: string) => Promise<boolean>;
+  /** その blob: の住所の中身（画面が部分をつないだ物）の sha256 */
+  sha: (url: string) => Promise<string>;
+}
+/** CSP の違反と、今生きている blob: の住所とその中身を、頁の中で控える */
+async function watchFiles(page: Page): Promise<FilesWatch> {
   const csp: string[] = [];
   page.on("console", (m) => {
     if (m.text().startsWith("[k2066-csp]")) csp.push(m.text());
@@ -43,12 +49,12 @@ async function watchFiles(page: Page): Promise<{ csp: string[]; live: (url: stri
     document.addEventListener("securitypolicyviolation", (e) =>
       console.info(`[k2066-csp] ${e.effectiveDirective} ${e.blockedURI}`),
     );
-    const live = new Set<string>();
+    const live = new Map<string, Blob | MediaSource>();
     Object.assign(window, { k2066Live: live });
     const [make, drop] = [URL.createObjectURL.bind(URL), URL.revokeObjectURL.bind(URL)];
     URL.createObjectURL = (o: Blob | MediaSource) => {
       const url = make(o);
-      live.add(url);
+      live.set(url, o);
       return url;
     };
     URL.revokeObjectURL = (url: string) => {
@@ -57,25 +63,24 @@ async function watchFiles(page: Page): Promise<{ csp: string[]; live: (url: stri
     };
   });
   const live = (url: string): Promise<boolean> =>
-    page.evaluate((u) => (window as unknown as { k2066Live: Set<string> }).k2066Live.has(u), url);
-  return { csp, live };
+    page.evaluate((u) => (window as unknown as { k2066Live: Map<string, unknown> }).k2066Live.has(u), url);
+  const shaOf = (url: string): Promise<string> =>
+    page.evaluate(async (u) => {
+      const blob = (window as unknown as { k2066Live: Map<string, unknown> }).k2066Live.get(u);
+      if (!(blob instanceof Blob)) throw new Error("画面が作った中身が無い");
+      const hash = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+      return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }, url);
+  return { csp, live, sha: shaOf };
 }
-/** 道に当たる 206 の答えを集める。whole は部分を場所の順につないだ物（途中で止めた受け取りは中身を読めないので飛ばす） */
-function partsOf(page: Page, path: RegExp): { whole: () => Promise<Buffer>; ranges: () => string[] } {
-  const seen: { range: string; body: Promise<Buffer | null> }[] = [];
+/** 道に当たる 206 の答えの場所を集める。中身はここで読まない：画面は res.blob() で受け取るので、試験の側の記録には中身が残らず空になる */
+function partsOf(page: Page, path: RegExp): { ranges: () => string[] } {
+  const seen: string[] = [];
   page.on("response", (r: Response) => {
     if (r.status() !== 206 || !path.test(new URL(r.url()).pathname)) return;
-    seen.push({ range: r.headers()["content-range"] ?? "", body: r.body().catch(() => null) });
+    seen.push(r.headers()["content-range"] ?? "");
   });
-  const whole = async (): Promise<Buffer> => {
-    const got = new Map<number, Buffer>();
-    for (const p of seen) {
-      const body = await p.body;
-      if (body) got.set(Number(/^bytes (\d+)-/.exec(p.range)?.[1]), body);
-    }
-    return Buffer.concat([...got].sort(([a], [b]) => a - b).map(([, body]) => body));
-  };
-  return { ranges: () => seen.map((p) => p.range), whole };
+  return { ranges: () => seen };
 }
 const FILES = /\/api\/auth-ext\/files\//;
 const DOWNLOAD = /\/agent\/artifacts\/[^/]+\/download$/;
@@ -178,7 +183,8 @@ test("K2066-UI-040 本文の画像：5MB の絵が本文に見える。3MB ま�
   await openTicket(page, id, title);
   await expect(drawn).toHaveAttribute("src", /^blob:/);
   await expect.poll(width, "絵が描ける").toBeGreaterThan(0);
-  expect(sha(await parts.whole()), "部分をつなぐと元と同じ").toBe(sha(shot.buffer));
+  const whole = await files.sha((await drawn.getAttribute("src"))!);
+  expect(whole, "部分をつなぐと元と同じ").toBe(sha(shot.buffer));
   await page.reload();
   await expect(drawn).toBeVisible();
   await expect.poll(width, "読み直しても描ける").toBeGreaterThan(0);
