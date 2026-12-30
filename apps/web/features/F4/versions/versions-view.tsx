@@ -13,7 +13,7 @@ import { SkippedList } from "./item-restore-notes";
 import { FIELD_OF, type Loaded, type Of, type Sel, type Ver, type View } from "./use-versions";
 
 const CANT_RESTORE = "このチケットを直せる人だけが戻せます";
-const NOT_YET = "まだ使えません";
+const NO_CHANGE = "変わった所がないので、戻す物がありません";
 const ONLY: Record<Of, string> = {
   body: "版は 1 つだけです。本文を書き終えるたびに、版が増えます。",
   items: "版は 1 つだけです。項目を変えるたびに、版が増えます。",
@@ -153,7 +153,7 @@ function Compare(p: VersionsViewProps & { view: View; stale: boolean }): ReactNo
   const empty = view.lines.length === 0;
   //   完了したチケットは版の一覧の can_restore も false なので、項目の変更では完了を先に見て title を付けない
   //   書けない訳は口が「書けない」（false）と答えたときだけ。答え待ち・読めなかった（null）は押せない形で title なし
-  const why = body && empty ? NOT_YET : view.canRestore === false && (body || !completed) ? CANT_RESTORE : null;
+  const why = body && empty ? NO_CHANGE : view.canRestore === false && (body || !completed) ? CANT_RESTORE : null;
   const inert = why !== null || view.canRestore !== true || empty || completed || sending || stale;
   const copy = () => {
     if (stale) return;

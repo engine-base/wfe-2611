@@ -370,6 +370,10 @@ test("K839-UI-016 入っているワークスペースの「抜ける」：自�
     "aria-disabled",
     "true",
   );
+  await expect(rows.nth(1).getByRole("button", { name: "抜ける", exact: true })).toHaveAttribute(
+    "title",
+    "自分だけの場所からは抜けられません", // 訳は「まだ使えません」ではない（K-2064）
+  );
   const leave = rows.nth(2).getByRole("button", { name: "抜ける", exact: true });
   if (REGISTERED.has("leave")) {
     await expect(leave).not.toHaveAttribute("aria-disabled", "true");

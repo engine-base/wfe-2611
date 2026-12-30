@@ -74,6 +74,7 @@ export const APP_SETUP_DENIED: AppSetupViewProps = {
       note: "iPhone の 設定 › 通知 › Kaname で許可すると戻る",
       state: "許可なし",
       act: "設定の開き方を見る",
+      how: "ios",
     },
   ],
   permission: {
@@ -81,6 +82,7 @@ export const APP_SETUP_DENIED: AppSetupViewProps = {
     title: "通知が許可されていません",
     body: "iPhone の通知が許可されていません。承認待ちは受け箱とメールにだけ届きます。iPhone の 設定 › 通知 › Kaname で許可すると、ここに戻ります。",
     act: "設定の開き方を見る",
+    how: "ios",
   },
   offline: true,
 };

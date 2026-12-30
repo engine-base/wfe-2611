@@ -407,6 +407,12 @@ export const WORKSPACES: readonly WsRow[] = [
   { mark: "京", name: "京蟻システム株式会社", role: "メンバー", canLeave: true },
 ];
 
+/** 「抜ける」を押せない訳（K-2064）：自分だけの場所・最後の管理者の場所（下の注と同じ） */
+function leaveOff(w: WsRow, pending: boolean): string {
+  if (w.own) return "自分だけの場所からは抜けられません";
+  return pending && w.canLeave ? inert.title : "最後の管理者になっている場所からは抜けられません";
+}
+
 function WorkspacesCard({ a }: { a: ProfileActions }) {
   const rows = a.workspaces ?? WORKSPACES;
   const leaveInert = a.inertButtons?.includes("leave") ?? false;
@@ -422,7 +428,7 @@ function WorkspacesCard({ a }: { a: ProfileActions }) {
             w.canLeave && !leaveInert ? (
               <RowButton onClick={() => a.onLeave?.(w.id ?? w.name)}>抜ける</RowButton>
             ) : (
-              <RowButton {...inert} disabled>
+              <RowButton {...inert} title={leaveOff(w, leaveInert)} disabled>
                 抜ける
               </RowButton>
             )

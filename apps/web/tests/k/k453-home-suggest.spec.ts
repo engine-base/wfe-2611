@@ -142,6 +142,7 @@ test("K453-UI-006 書けない人（閲覧のみ）の 0 件：おすすめは�
   for (const t of SUGGEST) {
     const it = box.locator('[aria-disabled="true"]', { hasText: t });
     await expect(it, t).toHaveCount(1);
+    await expect(it, t).toHaveAttribute("title", "チケットを作れるグループがありません"); // 「準備中」ではなく本当の訳（K-2064）
     await it.click({ force: true });
     await it.press("Enter");
     expect(page.url(), t).toBe(before);

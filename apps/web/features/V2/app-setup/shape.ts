@@ -105,6 +105,7 @@ function permissionRow(d: AppDevice, thisInstall: string | null): PermissionRow 
     note: permissionNote(d),
     state: STATE[d.permission],
     ...(act ? { act } : {}),
+    ...(d.permission === "denied" ? { how: d.platform } : {}),
   };
 }
 
@@ -120,6 +121,7 @@ function noticeOf(apps: readonly AppDevice[]): PermissionNotice | undefined {
       title: "通知が許可されていません",
       body: `${n} の通知が許可されていません。承認待ちは受け箱とメールにだけ届きます。${n} の 設定 › 通知 › Kaname で許可すると、ここに戻ります。`,
       act: ACT_HOW,
+      how: d.platform,
     };
   return {
     id: d.id,
