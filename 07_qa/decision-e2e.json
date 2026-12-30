@@ -1691,38 +1691,147 @@
     {
       "id": "D-220.1",
       "what": "パスキーを付けると、はじめにやることが済みになる",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-people.spec.ts",
+          "name": "K2068-UI-604 はじめにやることの「付ける」からパスキーを付けると、済みになって数に入る。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-gray-iphone.spec.ts",
+          "name": "K2068-UI-610 iPhone の形で、はじめにやることの「付ける」からパスキーを付けると、済みになって数に入る。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "端末のパスキーの答えだけ、試験の側で作った本物の鍵で返す（台の住所が IP で、ブラウザが IP の住所ではパスキーを作らないため。問いを出す口・確かめる口は本物）",
+        "メールは CI の受け箱で受ける"
+      ],
+      "note": "ブラウザの仮の認証器は、台の住所（127.0.0.1）では PC でも iPhone でも使えない。両方の形で同じ手当てをする"
     },
     {
       "id": "D-220.2",
       "what": "一覧を状態・担当でまとめる",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-lists.spec.ts",
+          "name": "K2068-UI-601 一覧を状態・担当でまとめると、続きを読んでも見出しが切れず件数と中身が合う。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-gray-iphone.spec.ts",
+          "name": "K2068-UI-608 iPhone の形で一覧を状態・担当でまとめると、続きを読んでも見出しが切れず件数と中身が合う。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ],
+      "note": "60 枚のチケットは DB に置く（まとめる・続きを読むは画面で押す）"
     },
     {
       "id": "D-220.3",
       "what": "マネージャーがグループの既定の見え方を決め、ほかの人に効く",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-lists.spec.ts",
+          "name": "K2068-UI-602 マネージャーがグループの既定の見え方を決めると同僚に効き、同僚が自分で変えると自分の物が勝ち、「はじめに戻す」で既定に戻る。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-gray-iphone.spec.ts",
+          "name": "K2068-UI-609 iPhone の形でマネージャーがグループの既定の見え方を決めると同僚に効き、自分で変えると自分の物が勝ち、「はじめに戻す」で既定に戻る。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ],
+      "note": "マネージャーの役は DB で付ける（役を変える画面の試験ではない）"
     },
     {
       "id": "D-220.4",
       "what": "今週まで・動き・表の分け方を出して残る",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-lists.spec.ts",
+          "name": "K2068-UI-603 自分に関わるものに今週までの数と動きを出し、表をグループ・状態で分ける。読み直しても残り、「はじめに戻す」で元の形に戻る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ],
+      "note": "スマホの幅（767 以下）では札・表・右の列を出さない作りなので、PC の形だけ"
     },
     {
       "id": "D-220.5",
       "what": "作業中に戻した後に成果物を直して新しい版にする",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-people.spec.ts",
+          "name": "K2068-UI-605 差し戻して自分で直すを選んだ後、「自分で直す」で成果物を直すと新しい版になる。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-gray-iphone.spec.ts",
+          "name": "K2068-UI-611 iPhone の形で差し戻して自分で直すを選んだ後、「自分で直す」で成果物を直すと新しい版になる。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "AI の答え（PC の代わりの試験の道具が、本物の Bridge と同じ口で決まった答えを返す）",
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-220.6",
       "what": "登録した人・途中の人をはじめの設定の画面へ送らない",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-people.spec.ts",
+          "name": "K2068-UI-606 登録した人も、はじめの設定の途中の人も、チケットの画面に着く。手順の画面からもチケットの画面へ出られる",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-gray-iphone.spec.ts",
+          "name": "K2068-UI-612 iPhone の形で、登録した人も、はじめの設定の途中の人も、チケットの画面に着く。手順の画面からもチケットの画面へ出られる",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ],
+      "note": "段 1 まで通した形は DB の関数で作る（今の画面からは作れない、前の作りの人のため）"
     },
     {
       "id": "K-1954",
@@ -2022,20 +2131,71 @@
     {
       "id": "M-03",
       "what": "一覧を状態・担当でまとめる",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-lists.spec.ts",
+          "name": "K2068-UI-601 一覧を状態・担当でまとめると、続きを読んでも見出しが切れず件数と中身が合う。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-gray-iphone.spec.ts",
+          "name": "K2068-UI-608 iPhone の形で一覧を状態・担当でまとめると、続きを読んでも見出しが切れず件数と中身が合う。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ],
+      "note": "60 枚のチケットは DB に置く（まとめる・続きを読むは画面で押す）"
     },
     {
       "id": "M-04",
       "what": "見え方をグループの既定にする",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-lists.spec.ts",
+          "name": "K2068-UI-602 マネージャーがグループの既定の見え方を決めると同僚に効き、同僚が自分で変えると自分の物が勝ち、「はじめに戻す」で既定に戻る。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-gray-iphone.spec.ts",
+          "name": "K2068-UI-609 iPhone の形でマネージャーがグループの既定の見え方を決めると同僚に効き、自分で変えると自分の物が勝ち、「はじめに戻す」で既定に戻る。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ],
+      "note": "マネージャーの役は DB で付ける（役を変える画面の試験ではない）"
     },
     {
       "id": "M-05",
       "what": "自分の一覧の見え方の残り",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-lists.spec.ts",
+          "name": "K2068-UI-603 自分に関わるものに今週までの数と動きを出し、表をグループ・状態で分ける。読み直しても残り、「はじめに戻す」で元の形に戻る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ],
+      "note": "スマホの幅（767 以下）では札・表・右の列を出さない作りなので、PC の形だけ"
     },
     {
       "id": "M-06",
@@ -2058,8 +2218,27 @@
     {
       "id": "M-09",
       "what": "戻した後の自分で直す",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-people.spec.ts",
+          "name": "K2068-UI-605 差し戻して自分で直すを選んだ後、「自分で直す」で成果物を直すと新しい版になる。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-gray-iphone.spec.ts",
+          "name": "K2068-UI-611 iPhone の形で差し戻して自分で直すを選んだ後、「自分で直す」で成果物を直すと新しい版になる。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "AI の答え（PC の代わりの試験の道具が、本物の Bridge と同じ口で決まった答えを返す）",
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "M-10",
@@ -2070,8 +2249,28 @@
     {
       "id": "M-11",
       "what": "はじめにやることのパスキー",
-      "state": "needed",
-      "plan": "P-36"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-gray-people.spec.ts",
+          "name": "K2068-UI-604 はじめにやることの「付ける」からパスキーを付けると、済みになって数に入る。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-gray-iphone.spec.ts",
+          "name": "K2068-UI-610 iPhone の形で、はじめにやることの「付ける」からパスキーを付けると、済みになって数に入る。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "端末のパスキーの答えだけ、試験の側で作った本物の鍵で返す（台の住所が IP で、ブラウザが IP の住所ではパスキーを作らないため。問いを出す口・確かめる口は本物）",
+        "メールは CI の受け箱で受ける"
+      ],
+      "note": "ブラウザの仮の認証器は、台の住所（127.0.0.1）では PC でも iPhone でも使えない。両方の形で同じ手当てをする"
     }
   ],
   "plans": [
@@ -2097,7 +2296,7 @@
     {
       "id": "P-36",
       "title": "12/26 の「作る」の残り",
-      "steps": "出来た物から：見え方のまとめ方と全員の既定・自分の一覧の見え方・はじめにやることのパスキー・自分で直す・ことばで探す・上位の承認・判断を仰がれた・データを見る を押し、読み直して残る（作る単位ごとに分ける）",
+      "steps": "残りは 4 つ（K-2070 の下絵の OK を待って作る物）：ことばで探す・上位の承認・判断を仰がれた・データを見る を、出来た物から押し、読み直して残る（作る単位ごとに分ける）",
       "forms": [
         "pc",
         "iphone"
