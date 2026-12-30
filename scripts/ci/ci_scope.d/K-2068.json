@@ -28,7 +28,16 @@
     "apps/web/tests/k/k2068-ops-peek.spec.ts",
     "apps/web/tests/k/k2068-ops-plan-add.spec.ts",
     "apps/web/tests/k/k2068-two-factor-help-iphone.spec.ts",
-    "apps/web/tests/k/k2068-two-factor-help.spec.ts"
+    "apps/web/tests/k/k2068-two-factor-help.spec.ts",
+    "apps/web/tests/k/k2068-goals.spec.ts",
+    "apps/web/tests/k/k2068-hypotheses.spec.ts",
+    "apps/web/tests/k/k2068-review.spec.ts",
+    "apps/web/tests/k/k2068-goal-ai.spec.ts",
+    "apps/web/tests/k/k2068-ledger.spec.ts",
+    "apps/web/tests/k/k2068-talk.spec.ts",
+    "apps/web/tests/k/k2068-overview.spec.ts",
+    "apps/web/tests/k/k2068-ledger-iphone.spec.ts",
+    "apps/web/tests/k/k2068-talk-iphone.spec.ts"
    ],
    "tests": [
     "scripts/ci/decision_e2e_gate_test.py"

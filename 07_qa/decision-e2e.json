@@ -386,8 +386,26 @@
     {
       "id": "D-200.8",
       "what": "台帳の形を決める",
-      "state": "needed",
-      "plan": "P-14"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ledger.spec.ts",
+          "name": "K2068-UI-209 台帳の形で台帳・段階・追加項目を足して保存し、左のメニューの台帳から 1 件を足し、直し、段階を動かす。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ledger-iphone.spec.ts",
+          "name": "K2068-UI-216 iPhone の形で台帳の形を決めて保存し、メニューの台帳から 1 件を足し、直し、段階を動かす。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-200.9",
@@ -434,8 +452,32 @@
     {
       "id": "D-200.11",
       "what": "台帳の 1 件を足す・直す・動かす",
-      "state": "needed",
-      "plan": "P-14"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ledger.spec.ts",
+          "name": "K2068-UI-209 台帳の形で台帳・段階・追加項目を足して保存し、左のメニューの台帳から 1 件を足し、直し、段階を動かす。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ledger.spec.ts",
+          "name": "K2068-UI-210 顧客リストの CSV を自分のAI に読ませ、同じ会社の行をまとめた下書きを確かめて台帳に入れる。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ledger-iphone.spec.ts",
+          "name": "K2068-UI-216 iPhone の形で台帳の形を決めて保存し、メニューの台帳から 1 件を足し、直し、段階を動かす。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける",
+        "PC の中の Claude だけ偽物（本物の Bridge の輪に、同じ形の知らせを出す試験用の CLI をつなぐ）"
+      ]
     },
     {
       "id": "D-200.13",
@@ -546,8 +588,26 @@
     {
       "id": "D-200.18",
       "what": "左のメニューの台帳を開いて一覧へ行く",
-      "state": "needed",
-      "plan": "P-14"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ledger.spec.ts",
+          "name": "K2068-UI-209 台帳の形で台帳・段階・追加項目を足して保存し、左のメニューの台帳から 1 件を足し、直し、段階を動かす。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ledger-iphone.spec.ts",
+          "name": "K2068-UI-216 iPhone の形で台帳の形を決めて保存し、メニューの台帳から 1 件を足し、直し、段階を動かす。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-200.19",
@@ -869,8 +929,27 @@
     {
       "id": "D-208.4",
       "what": "Enter で送る・Shift+Enter で改行・スマホの Enter は改行",
-      "state": "needed",
-      "plan": "P-09"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-talk.spec.ts",
+          "name": "K2068-UI-212 右のパネルで改行して送り、書きかけのまま画面を移っても会話と書きかけが続く。チケットの詳細で 2 つのタブを使い、見ている物を外して送る。読み直しても、会話の画面でも読める",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-talk-iphone.spec.ts",
+          "name": "K2068-UI-220 iPhone の形で、右のパネルの Enter は改行。書きかけのまま画面を移っても続き、チケットの詳細で 2 つのタブを使い、見ている物を外して送る。読み直しても、会話の画面でも読める",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける",
+        "PC の中の Claude だけ偽物（本物の Bridge の輪に、同じ形の知らせを出す試験用の CLI をつなぐ）"
+      ]
     },
     {
       "id": "D-208.5",
@@ -887,92 +966,274 @@
     {
       "id": "D-209.1",
       "what": "目標の 3 画面",
-      "state": "needed",
-      "plan": "P-10"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-goals.spec.ts",
+          "name": "K2068-UI-201 左のメニューの「目標」から会社の目標を作り、実績を入れ、チケットを結ぶ。見方のタブを替えても読め、読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-209.2",
       "what": "目標の木と実績",
-      "state": "needed",
-      "plan": "P-10"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-goals.spec.ts",
+          "name": "K2068-UI-201 左のメニューの「目標」から会社の目標を作り、実績を入れ、チケットを結ぶ。見方のタブを替えても読め、読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-209.3",
       "what": "目標を配る",
-      "state": "needed",
-      "plan": "P-10"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-goals.spec.ts",
+          "name": "K2068-UI-202 目標をグループと人へ配り、受ける側の人が画面で受ける。見せる相手を会社の全員にすると、その人にも会社の目標が見える。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-209.4",
       "what": "見せる相手と合意",
-      "state": "needed",
-      "plan": "P-10"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-goals.spec.ts",
+          "name": "K2068-UI-202 目標をグループと人へ配り、受ける側の人が画面で受ける。見せる相手を会社の全員にすると、その人にも会社の目標が見える。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-209.5",
       "what": "改訂と逆算",
-      "state": "needed",
-      "plan": "P-10"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-goals.spec.ts",
+          "name": "K2068-UI-203 目標値を理由つきで改訂し、逆算の案で配り直し、目標を終えて、結んだチケットの行き先を選ぶ。読み直しても版の履歴と数が残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-209.6",
       "what": "終える・チケットの行き先",
-      "state": "needed",
-      "plan": "P-10"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-goals.spec.ts",
+          "name": "K2068-UI-203 目標値を理由つきで改訂し、逆算の案で配り直し、目標を終えて、結んだチケットの行き先を選ぶ。読み直しても版の履歴と数が残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-209.7",
       "what": "左のメニューの「目標」",
-      "state": "needed",
-      "plan": "P-10"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-goals.spec.ts",
+          "name": "K2068-UI-201 左のメニューの「目標」から会社の目標を作り、実績を入れ、チケットを結ぶ。見方のタブを替えても読め、読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-209.8",
       "what": "目標の AI の案",
-      "state": "needed",
-      "plan": "P-13"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-goal-ai.spec.ts",
+          "name": "K2068-UI-207 着地の読みと逆算の案を AI に頼むと、画面に出る。押すまで下の目標の数は変わらず、「この案で配る」で配れる。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける",
+        "PC の中の Claude だけ偽物（本物の Bridge の輪に、同じ形の知らせを出す試験用の CLI をつなぐ）"
+      ]
     },
     {
       "id": "D-210.1",
       "what": "仮説を採る・落とす・施策にする",
-      "state": "needed",
-      "plan": "P-11"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-hypotheses.spec.ts",
+          "name": "K2068-UI-205 仮説を足して採ると手順がチケットになり、使ったお金と測った数を残すと効き目と投資が読める。読み直しても残り、担当者には仮説の画面が見えない",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-210.2",
       "what": "効き目と投資を読む",
-      "state": "needed",
-      "plan": "P-11"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-hypotheses.spec.ts",
+          "name": "K2068-UI-205 仮説を足して採ると手順がチケットになり、使ったお金と測った数を残すと効き目と投資が読める。読み直しても残り、担当者には仮説の画面が見えない",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-210.3",
       "what": "仮説を見る人・直す人",
-      "state": "needed",
-      "plan": "P-11"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-hypotheses.spec.ts",
+          "name": "K2068-UI-205 仮説を足して採ると手順がチケットになり、使ったお金と測った数を残すと効き目と投資が読める。読み直しても残り、担当者には仮説の画面が見えない",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-210.4",
       "what": "自分の目標",
-      "state": "needed",
-      "plan": "P-11"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-hypotheses.spec.ts",
+          "name": "K2068-UI-204 自分の目標：自主目標を足して実績を入れると、数の要約が替わる。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-210.5",
       "what": "ふりかえりの期間と数え方",
-      "state": "needed",
-      "plan": "P-12"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-review.spec.ts",
+          "name": "K2068-UI-206 ふりかえり：先月の判定と繰り越しを読み、月次を担当者にも見せると、担当者の画面には自分の分だけが出る。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-210.6",
       "what": "ふりかえりを見せる相手",
-      "state": "needed",
-      "plan": "P-12"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-review.spec.ts",
+          "name": "K2068-UI-206 ふりかえり：先月の判定と繰り越しを読み、月次を担当者にも見せると、担当者の画面には自分の分だけが出る。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-210.7",
       "what": "仮説の案とふりかえりの読みを AI に頼む",
-      "state": "needed",
-      "plan": "P-13"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-goal-ai.spec.ts",
+          "name": "K2068-UI-208 仮説の候補とふりかえりの読みを AI に頼むと、候補と読みが並ぶ。採るまでチケットは作られず、採ると残る。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける",
+        "PC の中の Claude だけ偽物（本物の Bridge の輪に、同じ形の知らせを出す試験用の CLI をつなぐ）"
+      ]
     },
     {
       "id": "D-211.1",
@@ -1183,8 +1444,27 @@
     {
       "id": "D-213.2",
       "what": "会話の星と探す",
-      "state": "needed",
-      "plan": "P-08"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-talk.spec.ts",
+          "name": "K2068-UI-211 2 つ話して片方に星を付け、星だけに絞り、話した中身の言葉で探す。読み直しても星が残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-talk-iphone.spec.ts",
+          "name": "K2068-UI-219 iPhone の形で 2 つ話して片方に星を付け、星だけに絞り、話した中身の言葉で探す。読み直しても星が残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける",
+        "PC の中の Claude だけ偽物（本物の Bridge の輪に、同じ形の知らせを出す試験用の CLI をつなぐ）"
+      ]
     },
     {
       "id": "D-214.1",
@@ -1269,26 +1549,102 @@
     {
       "id": "D-216.2",
       "what": "画面を移っても会話と書きかけが続く",
-      "state": "needed",
-      "plan": "P-09"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-talk.spec.ts",
+          "name": "K2068-UI-212 右のパネルで改行して送り、書きかけのまま画面を移っても会話と書きかけが続く。チケットの詳細で 2 つのタブを使い、見ている物を外して送る。読み直しても、会話の画面でも読める",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-talk-iphone.spec.ts",
+          "name": "K2068-UI-220 iPhone の形で、右のパネルの Enter は改行。書きかけのまま画面を移っても続き、チケットの詳細で 2 つのタブを使い、見ている物を外して送る。読み直しても、会話の画面でも読める",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける",
+        "PC の中の Claude だけ偽物（本物の Bridge の輪に、同じ形の知らせを出す試験用の CLI をつなぐ）"
+      ]
     },
     {
       "id": "D-216.3",
       "what": "チケットの詳細の 2 つのタブ",
-      "state": "needed",
-      "plan": "P-09"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-talk.spec.ts",
+          "name": "K2068-UI-212 右のパネルで改行して送り、書きかけのまま画面を移っても会話と書きかけが続く。チケットの詳細で 2 つのタブを使い、見ている物を外して送る。読み直しても、会話の画面でも読める",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-talk-iphone.spec.ts",
+          "name": "K2068-UI-220 iPhone の形で、右のパネルの Enter は改行。書きかけのまま画面を移っても続き、チケットの詳細で 2 つのタブを使い、見ている物を外して送る。読み直しても、会話の画面でも読める",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける",
+        "PC の中の Claude だけ偽物（本物の Bridge の輪に、同じ形の知らせを出す試験用の CLI をつなぐ）"
+      ]
     },
     {
       "id": "D-216.4",
       "what": "作る画面の会話も同じパネル",
-      "state": "needed",
-      "plan": "P-09"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-talk.spec.ts",
+          "name": "K2068-UI-213 チケットを作る画面でも右のパネルで AI と話し、作ると会話がそのチケットに付く。読み直した後も会話の画面で読める",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-talk-iphone.spec.ts",
+          "name": "K2068-UI-221 iPhone の形で、作る画面の会話も同じ右のパネルに出て、作ると会話がそのチケットに付く",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける",
+        "PC の中の Claude だけ偽物（本物の Bridge の輪に、同じ形の知らせを出す試験用の CLI をつなぐ）"
+      ]
     },
     {
       "id": "D-216.5",
       "what": "見ている物を AI に渡す・外す",
-      "state": "needed",
-      "plan": "P-09"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-talk.spec.ts",
+          "name": "K2068-UI-212 右のパネルで改行して送り、書きかけのまま画面を移っても会話と書きかけが続く。チケットの詳細で 2 つのタブを使い、見ている物を外して送る。読み直しても、会話の画面でも読める",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-talk-iphone.spec.ts",
+          "name": "K2068-UI-220 iPhone の形で、右のパネルの Enter は改行。書きかけのまま画面を移っても続き、チケットの詳細で 2 つのタブを使い、見ている物を外して送る。読み直しても、会話の画面でも読める",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける",
+        "PC の中の Claude だけ偽物（本物の Bridge の輪に、同じ形の知らせを出す試験用の CLI をつなぐ）"
+      ]
     },
     {
       "id": "D-217.1",
@@ -1410,8 +1766,26 @@
     {
       "id": "K-1958",
       "what": "概要の残りの量と分類ごと",
-      "state": "needed",
-      "plan": "P-33"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-overview.spec.ts",
+          "name": "K2068-UI-215 概要の残りの量と分類ごとの数がチケットと合い、分類の名前で絞った一覧へ移る。カレンダーの日の小窓から、その日が期限のチケットを作る。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ledger-iphone.spec.ts",
+          "name": "K2068-UI-218 iPhone の形で概要の残りの量と分類ごとの数が合い、カレンダーの日の小窓からその日が期限のチケットを作る。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "K-1959",
@@ -1456,8 +1830,26 @@
     {
       "id": "K-1961",
       "what": "カレンダーの日の小窓から作る",
-      "state": "needed",
-      "plan": "P-33"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-overview.spec.ts",
+          "name": "K2068-UI-215 概要の残りの量と分類ごとの数がチケットと合い、分類の名前で絞った一覧へ移る。カレンダーの日の小窓から、その日が期限のチケットを作る。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ledger-iphone.spec.ts",
+          "name": "K2068-UI-218 iPhone の形で概要の残りの量と分類ごとの数が合い、カレンダーの日の小窓からその日が期限のチケットを作る。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "K-1964",
@@ -1540,8 +1932,26 @@
     {
       "id": "K-1968",
       "what": "右の列の字から画面へ行く",
-      "state": "needed",
-      "plan": "P-33"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-overview.spec.ts",
+          "name": "K2068-UI-214 チケットの画面の右の列の字から、メンバー・ナレッジ・チケットの設定・承認待ち・分身の部屋に着く",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ledger-iphone.spec.ts",
+          "name": "K2068-UI-217 iPhone の形で、チケットの画面の下に続く右の列の字から、それぞれの画面に着く",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "K-1969",
@@ -1630,82 +2040,6 @@
     }
   ],
   "plans": [
-    {
-      "id": "P-08",
-      "title": "会話の星と探す",
-      "steps": "ログイン → 2 つ話す → 片方に星 → 星だけに絞る → 話した中身の言葉で探す → 読み直して星が残る",
-      "forms": [
-        "pc",
-        "iphone"
-      ],
-      "size": "小"
-    },
-    {
-      "id": "P-09",
-      "title": "右のパネルを画面をまたいで使う",
-      "steps": "ログイン → パネルで話す → 書きかけのまま別の画面へ移る → 会話と書きかけが続く → チケットの詳細で 2 つのタブを使い、見ている物を外して送る → 読み直して残る → /ai/thread で前の会話が読める。Shift+Enter は改行、iPhone の Enter も改行",
-      "forms": [
-        "pc",
-        "iphone"
-      ],
-      "size": "中"
-    },
-    {
-      "id": "P-10",
-      "title": "目標を立てて配る",
-      "steps": "管理者でログイン → 会社の目標を作る → グループと人へ配る → 受ける側でログインして合意 → 改訂（理由つき）・逆算の案で配り直す → 終える → チケットの行き先を選ぶ → 読み直して版と数が残る",
-      "forms": [
-        "pc"
-      ],
-      "size": "大"
-    },
-    {
-      "id": "P-11",
-      "title": "自分の目標と仮説",
-      "steps": "ログイン → 自分の目標を開く → 仮説を足す → 採る（手順がチケットになる） → 測った数を入れて効いたを残す → 読み直して残る",
-      "forms": [
-        "pc"
-      ],
-      "size": "大"
-    },
-    {
-      "id": "P-12",
-      "title": "ふりかえり",
-      "steps": "終わった期間の目標を用意 → ログイン → ふりかえりで判定と繰り越しを読む → 見せる相手を変える → 担当者でログインすると自分の分だけ出る → 読み直して残る",
-      "forms": [
-        "pc"
-      ],
-      "size": "中"
-    },
-    {
-      "id": "P-13",
-      "title": "目標の AI",
-      "steps": "PC をつなぐ → 着地の読み・逆算の案・仮説の案・ふりかえりの読みを頼む → 案が出る（押すまで何も変わらない） → 採る → 読み直して残る",
-      "forms": [
-        "pc"
-      ],
-      "size": "中"
-    },
-    {
-      "id": "P-14",
-      "title": "台帳",
-      "steps": "管理者でログイン → 台帳の形で台帳・段階・追加項目を足して保存 → 左のメニューの台帳から 1 件を足す → 開いて直す・段階を動かす → 読み直して残る。顧客リストの取り込みは偽の CLI で 1 本",
-      "forms": [
-        "pc",
-        "iphone"
-      ],
-      "size": "大"
-    },
-    {
-      "id": "P-33",
-      "title": "概要と右の列",
-      "steps": "ログイン → チケットを作る → 概要の残りの量・分類ごとの数が合う → 右の列のリンクで着く → カレンダーの日の小窓から作る → 読み直して残る",
-      "forms": [
-        "pc",
-        "iphone"
-      ],
-      "size": "小"
-    },
     {
       "id": "P-34",
       "title": "ファイルを付ける",
