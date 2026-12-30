@@ -6,8 +6,8 @@
 import { ph } from "@/features/F5/room/phrase";
 import { Dialog as D } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
-import { Fragment } from "react";
 import { Button, Empty } from "@/components/k";
+import { QueueFrame } from "@/features/F5/approve-complete/queue-frame";
 import { ArtifactCardMore } from "./artifact";
 import { ChecksTable, type CheckRow } from "./checks";
 import { Choice, PickBox } from "./choice";
@@ -19,7 +19,6 @@ import "@/features/F5/history/history.css";
 import "./fills.css";
 
 const INERT = { "aria-disabled": true, tabIndex: -1, title: "まだ使えません" } as const;
-const GAP = "　";
 
 export interface ChipView {
   label: string;
@@ -184,77 +183,52 @@ export function QueueTable({ rows, picked = [] }: { rows: readonly QRow[]; picke
   const groups = [...new Set(rows.map((r) => r.group))];
   return (
     <div className="k-ap-scroll k-more-qtable">
-      <table className="k-ap-table">
-        <thead>
-          <tr>
-            <th scope="col">
-              <PickBox checked={false} label="まとめて選べるものをすべて選ぶ" />
-            </th>
-            {["種別", "番号", "題名", "誰から", "確認", "期限"].map((h) => (
-              <th key={h} scope="col">
-                {h}
-              </th>
-            ))}
-            <th scope="col" className="k-ap-end">
-              その場で決める
-            </th>
+      <QueueFrame
+        pick={<PickBox checked={false} label="まとめて選べるものをすべて選ぶ" />}
+        headers={["種別", "番号", "題名", "誰から", "確認", "期限"]}
+        groups={groups.map((g) => {
+          const rs = rows.filter((r) => r.group === g);
+          return { name: g, rows: rs, alert: rs[0]?.alert };
+        })}
+        row={(r) => (
+          <tr key={r.number}>
+            <td>
+              {pickable(r) ? (
+                <PickBox checked={picked.includes(r.number)} label={`${r.number} を選ぶ`} />
+              ) : (
+                <span className="k-ap-dash" title="1 件ずつ決める">
+                  —
+                </span>
+              )}
+            </td>
+            <td>
+              <span className="k-ap-kind">{r.kind}</span>
+            </td>
+            <td>
+              <a className="k-link k-ap-num" href="#">
+                {r.number}
+              </a>
+            </td>
+            <td className="k-ap-title">
+              <a href="#">{r.title}</a>
+              {r.note ? <span className="k-ap-sub">{r.note}</span> : null}
+            </td>
+            <td>
+              <span className="k-ap-from">
+                <span className="k-ap-avatar" aria-hidden="true">
+                  {r.from.startsWith("高本") ? "AI" : "佐"}
+                </span>
+                {r.from}
+              </span>
+            </td>
+            <td className="k-ap-check">{r.check || "—"}</td>
+            <td data-late={r.late || undefined}>{r.due}</td>
+            <td className="k-ap-end">
+              <RowActs r={r} />
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          {groups.map((g) => {
-            const rs = rows.filter((r) => r.group === g);
-            return (
-              <Fragment key={g}>
-                <tr className="k-ap-group" data-alert={rs[0]?.alert || undefined}>
-                  <td colSpan={9}>
-                    <span>{g}</span>
-                    {GAP}
-                    <span>{rs.length} 件</span>
-                  </td>
-                </tr>
-                {rs.map((r) => (
-                  <tr key={r.number}>
-                    <td>
-                      {pickable(r) ? (
-                        <PickBox checked={picked.includes(r.number)} label={`${r.number} を選ぶ`} />
-                      ) : (
-                        <span className="k-ap-dash" title="1 件ずつ決める">
-                          —
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      <span className="k-ap-kind">{r.kind}</span>
-                    </td>
-                    <td>
-                      <a className="k-link k-ap-num" href="#">
-                        {r.number}
-                      </a>
-                    </td>
-                    <td className="k-ap-title">
-                      <a href="#">{r.title}</a>
-                      {r.note ? <span className="k-ap-sub">{r.note}</span> : null}
-                    </td>
-                    <td>
-                      <span className="k-ap-from">
-                        <span className="k-ap-avatar" aria-hidden="true">
-                          {r.from.startsWith("高本") ? "AI" : "佐"}
-                        </span>
-                        {r.from}
-                      </span>
-                    </td>
-                    <td className="k-ap-check">{r.check || "—"}</td>
-                    <td data-late={r.late || undefined}>{r.due}</td>
-                    <td className="k-ap-end">
-                      <RowActs r={r} />
-                    </td>
-                  </tr>
-                ))}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
+        )}
+      />
     </div>
   );
 }

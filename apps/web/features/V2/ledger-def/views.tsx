@@ -9,7 +9,7 @@
 import { Bot, Check, GripVertical, Pencil, Plus, X } from "lucide-react";
 import { Button, Callout, ColorTag, Empty, KSelect, NoAccess } from "@/components/k";
 import { Row, Section, Tabs, type KOption } from "@/components/k";
-import { Card, Item, List, Note, Split, Stack, Text } from "@/features/V2/parts";
+import { Card, groupLook, Item, List, Note, Split, Stack, Text } from "@/features/V2/parts";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
 import { dropProps, gripProps, type GripLive } from "@/features/F9/settings/use-grip-order";
 import { LedgerBar } from "@/features/V2/records/ledger-frame";
@@ -139,20 +139,15 @@ function Stages({ stages, acts }: { stages: readonly RecordsStage[]; acts?: Ledg
   );
 }
 
-/** グループの顔（色のタグ） */
-const groupLook = ({ name, color }: NonNullable<LedgerSet["group"]>): NonNullable<KOption["look"]> => ({
-  kind: "group",
-  name,
-  color,
-});
-
 /** 一番上の「どのグループの台帳か」の選び肢：グループは色のタグ・会社の全部で使う台帳は字 */
 function groupOptions(sets: readonly LedgerSet[], off: readonly string[]): KOption[] {
   return sets.map((s) => ({
     value: setKey(s),
     ...(off.includes(setKey(s)) ? { disabled: true } : {}),
     label: setName(s.group),
-    look: s.group ? groupLook(s.group) : { kind: "plain", name: "会社の全部で使う台帳", sub: "グループにひも付けない" },
+    look: s.group
+      ? groupLook(s.group.name, s.group.color)
+      : { kind: "plain", name: "会社の全部で使う台帳", sub: "グループにひも付けない" },
   }));
 }
 

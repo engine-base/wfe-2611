@@ -2,10 +2,14 @@
 //   ボタン・札・表・タブ・小窓・知らせ・入力は components/k の部品を使う。ここに在るのは、それらを並べる箱だけ。
 //   同じ並べ方を画面ごとに書かない（写しの検査 ci/dup-check.json）。足りない箱はここに足す（K-2000 の持ち物）
 import type { HTMLAttributes, ReactNode } from "react";
-import { Badge, type BadgeTone } from "@/components/k";
+import { Badge, type BadgeTone, type ColorKey, type ColorLook } from "@/components/k";
 import "./v2.css";
 
 export type V2Tone = "warning" | "danger" | "success" | "ai" | "quiet";
+
+/** 色のタグの見え方。色は呼ぶ側が colorOf で決めた鍵 */
+export const groupLook = (name: string, color: ColorKey): ColorLook => ({ kind: "group", name, color });
+export const stageLook = (name: string, color: ColorKey): ColorLook => ({ kind: "stage", name, color });
 
 /** 縦に積む（間：sm 8・md 16・lg 32 相当のトークン） */
 export function Stack({ gap = "md", children }: { gap?: "sm" | "md" | "lg"; children: ReactNode }) {

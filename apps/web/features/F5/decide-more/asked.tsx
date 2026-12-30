@@ -2,8 +2,10 @@
 // 判断を仰がれた（K-2070 の下絵・D-128.34・D-128.89）：AI が途中で人に判断を聞き、人が答えると続きが動く。本体にはまだつながない。
 //   答える小窓は 1 つだけ。承認待ちの行の「答える」とチケットの帯の「答える」のどちらからも同じ物を開く
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Band, BandLine, Button, Dialog, Radio, RadioGroup, TextArea } from "@/components/k";
+import { Band, BandLine, Button, Radio, RadioGroup, TextArea } from "@/components/k";
 import { TrailLine } from "@/features/F5/more/bands";
+import { ErrorLine } from "@/features/F5/more/error-line";
+import { SendDialog } from "@/features/F5/more/send-dialog";
 import type { Ask } from "./model";
 import "@/features/F5/more/more.css";
 
@@ -86,24 +88,15 @@ export function AnswerDialog({ ask, open, busy, onOpenChange, onSend }: AnswerDi
     onSend(text);
   };
   return (
-    <Dialog
+    <SendDialog
       title="判断を答える"
       target={`${ask.number} ${ask.title}`}
       description={ask.question}
       open={open}
-      onOpenChange={(o) => {
-        if (!busy) onOpenChange(o);
-      }}
-      actions={
-        <>
-          <Button variant="outlined" disabled={busy} onClick={() => onOpenChange(false)}>
-            やめる
-          </Button>
-          <Button loading={busy} onClick={send}>
-            答える
-          </Button>
-        </>
-      }
+      busy={busy}
+      sendLabel="答える"
+      onOpenChange={onOpenChange}
+      onSend={send}
     >
       <div className="k-dialog-stack">
         <i className="k-more-sheetmark" hidden aria-hidden="true" />
@@ -150,13 +143,9 @@ export function AnswerDialog({ ask, open, busy, onOpenChange, onSend }: AnswerDi
             }}
           />
         ) : null}
-        {error ? (
-          <p className="k-err" role="alert">
-            {error}
-          </p>
-        ) : null}
+        <ErrorLine text={error} />
         <p className="k-more-detail">答えは、このチケットの決定ログに残ります</p>
       </div>
-    </Dialog>
+    </SendDialog>
   );
 }

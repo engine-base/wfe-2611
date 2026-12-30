@@ -3,6 +3,7 @@
 //   チェックの無い確認項目の区画（0 件なら出さない）・足の［やめる］と［N 件を承認する］。スマホでは下から出す（more.css の印）
 import type { ReactNode } from "react";
 import { Confirm } from "@/components/k";
+import { ErrorLine } from "../error-line";
 import {
   PENDING_DETAIL,
   confirmLabel,
@@ -51,11 +52,7 @@ export function BulkApproveConfirm({
           <p className="k-more-detail">{PENDING_DETAIL}</p>
         </fieldset>
       ) : null}
-      {error ? (
-        <p className="k-err" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <ErrorLine text={error} />
     </Confirm>
   );
 }

@@ -2,7 +2,8 @@
 // 上位の承認（K-2070 の下絵・D-128.87）：担当者が承認した後に、上位の人が認める・差し戻す。本体にはまだつながない。
 //   帯は今の承認の帯と同じ部品（Band）。1 問だけ聞く：「これを認めるか」。上に回った理由と担当者の承認は帯の中の 2 行
 import { useEffect, useState, type ReactNode } from "react";
-import { Band, BandCaution, BandLine, Button, Confirm, Dialog, TextArea } from "@/components/k";
+import { Band, BandCaution, BandLine, Button, Confirm, TextArea } from "@/components/k";
+import { SendDialog } from "@/features/F5/more/send-dialog";
 import type { UpperCase } from "./model";
 import "@/features/F5/more/more.css";
 
@@ -122,23 +123,14 @@ export function UpperReturn({
     onSend(reason.trim());
   };
   return (
-    <Dialog
+    <SendDialog
       title="差し戻す"
       target={`${c.number} ${c.title}`}
       open={open}
-      onOpenChange={(o) => {
-        if (!busy) onOpenChange(o);
-      }}
-      actions={
-        <>
-          <Button variant="outlined" disabled={busy} onClick={() => onOpenChange(false)}>
-            やめる
-          </Button>
-          <Button loading={busy} onClick={send}>
-            差し戻す
-          </Button>
-        </>
-      }
+      busy={busy}
+      sendLabel="差し戻す"
+      onOpenChange={onOpenChange}
+      onSend={send}
     >
       <i className="k-more-sheetmark" hidden aria-hidden="true" />
       <TextArea
@@ -155,6 +147,6 @@ export function UpperReturn({
           setError(null);
         }}
       />
-    </Dialog>
+    </SendDialog>
   );
 }

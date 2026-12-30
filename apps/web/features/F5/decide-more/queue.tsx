@@ -1,8 +1,9 @@
 "use client";
 // 承認待ちの表とスマホのカードに「上位の承認」「判断を仰がれた」の行を並べる形（K-2070 の下絵。本体の queue-table.tsx にはまだつながない）。
-//   枠・行・札・カードは今の承認待ちと同じクラスと部品（approve.css・TicketCells・QueueCardMobile）。D-128.36：行の右端でその場で決める
-import { Fragment, type ReactNode } from "react";
+//   枠・行・札・カードは今の承認待ちと同じクラスと部品（approve.css・QueueFrame・TicketCells・QueueCardMobile）。D-128.36：行の右端でその場で決める
+import type { ReactNode } from "react";
 import { Button, Empty } from "@/components/k";
+import { QueueFrame } from "@/features/F5/approve-complete/queue-frame";
 import { TicketCells } from "@/features/F5/approve-complete/ticket-cells";
 import { TicketLink } from "@/features/F5/approve-complete/ticket-link";
 import { QueueCardMobile } from "@/features/F8/handover/views";
@@ -11,8 +12,6 @@ import "@/features/F5/approve-complete/approve.css";
 import "@/features/F5/more/more.css";
 import "@/features/F8/handover/handover.css";
 
-const HEADERS = ["決めること", "種別", "番号", "題名", "誰から", "確認", "期限"] as const;
-const GAP = "　";
 const NOTE = "— は 1 件ずつ決めるもの。取り消せないものは、中身を見てから決めます";
 const hrefOf = (r: DecideRow): string => `/tickets/${r.id}`;
 
@@ -117,42 +116,11 @@ function DecideTable({ rows, acts }: { rows: readonly DecideRow[]; acts: DecideA
   const groups = [...new Set(rows.map((r) => r.group))];
   return (
     <div className="k-ap-scroll">
-      <table className="k-ap-table">
-        <thead>
-          <tr>
-            <th scope="col">
-              <span className="sr-only">まとめて選ぶ</span>
-            </th>
-            {HEADERS.map((h) => (
-              <th key={h} scope="col">
-                {h}
-              </th>
-            ))}
-            <th scope="col" className="k-ap-end">
-              その場で決める
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {groups.map((g) => {
-            const rs = rows.filter((r) => r.group === g);
-            return (
-              <Fragment key={g}>
-                <tr className="k-ap-group">
-                  <td colSpan={9}>
-                    <span>{g}</span>
-                    {GAP}
-                    <span>{rs.length} 件</span>
-                  </td>
-                </tr>
-                {rs.map((r) => (
-                  <TableRow key={r.id} r={r} acts={acts} />
-                ))}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
+      <QueueFrame
+        pick={<span className="sr-only">まとめて選ぶ</span>}
+        groups={groups.map((g) => ({ name: g, rows: rows.filter((r) => r.group === g) }))}
+        row={(r) => <TableRow key={r.id} r={r} acts={acts} />}
+      />
     </div>
   );
 }

@@ -33,19 +33,31 @@ export function parseEdit(input: Record<string, unknown>, raw: Record<string, un
   return { text, version };
 }
 
-/** DB の答えの言葉 → 答え（この口だけの言葉を先に読み、ほかは K-63 の replyOf） */
-function editReplyOf(r: Edited): HookReply {
+/** DB の答えの言葉 → 答え（自分で直すの言葉を先に読み、ほかは K-63 の replyOf）。作業中の口（ticket-edit.ts）も同じ物を使う */
+export function editReplyOf(r: Edited, where: string): HookReply {
   if (r.error === "stale") {
     const base = fromCatalog("E-APR-020", 409);
     return { ...base, body: { ...(base.body as Record<string, unknown>), current_version: r.current_version ?? null } };
   }
   if (r.error === "unchanged") return fromCatalog("E-APR-021", 409);
   if (r.error === "text_empty") return invalid("text", "直した成果物の字が空です");
-  return replyOf(r, "成果物を自分で直す");
+  return replyOf(r, where);
 }
 
-export function createApprovalEdit(pool: pg.Pool): (a: HookArgs) => Promise<HookReply> {
-  return async (a: HookArgs): Promise<HookReply> => {
+/** 自分で直す口 1 つ分の違い（承認待ちの間＝この下・作業中に戻した後＝ticket-edit.ts） */
+interface SelfEdit {
+  /** DB の関数を呼ぶ文。$1 は道の id・$2 は字・$3 は版・答えの列は v */
+  sql: string;
+  /** ログの場所の名前 */
+  tag: string;
+  refused: (r: Edited) => HookReply;
+  /** 201 の data */
+  data: (r: Edited) => Readonly<Record<string, unknown>>;
+}
+
+/** 自分で直す口の流れ：体を確かめる → 1 取引で DB の関数 → 断りか 201。例外と答えなしは 503 */
+export function selfEditHook(pool: pg.Pool, o: SelfEdit): (a: HookArgs) => Promise<HookReply> {
+  return async (a) => {
     const p = parseEdit(a.input, await rawBody(a));
     if ("reply" in p) return p.reply;
     let r: Edited | undefined;
@@ -53,17 +65,22 @@ export function createApprovalEdit(pool: pg.Pool): (a: HookArgs) => Promise<Hook
       r = await withTenant(
         pool,
         a.ctx,
-        async (cl) =>
-          (await cl.query<{ v: Edited }>("select app.approval_self_edit($1, $2, $3) as v", [a.id, p.text, p.version]))
-            .rows[0]?.v,
+        async (cl) => (await cl.query<{ v: Edited }>(o.sql, [a.id, p.text, p.version])).rows[0]?.v,
       );
     } catch (e) {
-      console.error(`[approval-edit] 自分で直す：止める側に倒した（${(e as Error)?.name ?? "Error"}）`);
+      console.error(`[${o.tag}] 自分で直す：止める側に倒した（${(e as Error)?.name ?? "Error"}）`);
       return fromCatalog("E-PAGE-003", 503);
     }
     if (!r) return fromCatalog("E-PAGE-003", 503);
-    if (r.error !== undefined) return editReplyOf(r);
-    const { id, ticket_id, version, edited_at } = r;
-    return { status: 201, body: { data: { id, ticket_id, version, edited_at } } };
+    if (r.error !== undefined) return o.refused(r);
+    return { status: 201, body: { data: o.data(r) } };
   };
 }
+
+export const createApprovalEdit = (pool: pg.Pool): ((a: HookArgs) => Promise<HookReply>) =>
+  selfEditHook(pool, {
+    sql: "select app.approval_self_edit($1, $2, $3) as v",
+    tag: "approval-edit",
+    refused: (r) => editReplyOf(r, "成果物を自分で直す"),
+    data: ({ id, ticket_id, version, edited_at }) => ({ id, ticket_id, version, edited_at }),
+  });

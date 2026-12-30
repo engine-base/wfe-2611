@@ -7,7 +7,10 @@
     "apps/web/features/F5/decide-more/upper.tsx",
     "apps/web/features/F5/decide-more/asked.tsx",
     "apps/web/features/F5/decide-more/artifact-data.tsx",
+    "apps/web/features/F5/approve-complete/queue-frame.tsx",
     "apps/web/features/F5/more/artifact.tsx",
+    "apps/web/features/F5/more/error-line.tsx",
+    "apps/web/features/F5/more/send-dialog.tsx",
     "apps/web/features/F7/saved/ai-condition.tsx",
     "apps/web/features/F7/saved/condition-builder.tsx",
     "apps/web/features/F7/saved/use-cond-rows.ts"

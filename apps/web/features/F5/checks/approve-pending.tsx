@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Checkbox } from "@/components/k";
 import { errorCodeOf, errorText } from "@/components/k/error-of";
 import { useApprovalDetail } from "@/features/F5/approve-complete/decide";
+import { ErrorLine } from "@/features/F5/more/error-line";
 import { call, type CallErr } from "@/lib/api/call";
 import { checkLines, type ApprovalChecks, type CheckLine } from "./checks-section";
 
@@ -144,11 +145,7 @@ export function ApprovePending({ approvalId }: Props): ReactNode {
           {r.text}
         </Checkbox>
       ))}
-      {tool.error ? (
-        <p className="k-err" role="alert">
-          {tool.error}
-        </p>
-      ) : null}
+      <ErrorLine text={tool.error} />
     </fieldset>
   );
 }

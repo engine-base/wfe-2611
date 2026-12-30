@@ -6,20 +6,13 @@ import { isUuid } from "@kaname/contracts";
 import { withTenant } from "@kaname/db/context";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
 import { bodyReply } from "../body/errors.js";
+import { invalid } from "../test-spec/reply.js";
 import { down } from "./refuse.js";
 
 export function createRemoveTicketAttachment(appPool: pg.Pool): (a: HookArgs) => Promise<HookReply> {
   return async (a) => {
     const id = a.c.req.param("attachment_id") ?? "";
-    if (!isUuid(id))
-      return {
-        status: 422,
-        body: {
-          error: "validation_failed",
-          code: "VALIDATION_ERROR",
-          details: [{ field: "attachment_id", message: "uuid" }],
-        },
-      };
+    if (!isUuid(id)) return invalid("attachment_id", "uuid");
     try {
       const v = await withTenant(
         appPool,

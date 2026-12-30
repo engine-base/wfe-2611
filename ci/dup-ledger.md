@@ -126,7 +126,6 @@
 - apps/web/features/F4/doc/detail-extra.tsx, apps/web/features/F4/doc/views.tsx — 猶予：案 C1（画面の区画の中の部品と型（F4・F5））でまとめて消す
 - apps/web/features/F4/home/views.tsx, apps/web/features/F4/ticket-list/list-empty.tsx — 猶予：案 C1（画面の区画の中の部品と型（F4・F5））でまとめて消す
 - apps/web/features/F4/doc/detail-extra.tsx, apps/web/features/F4/doc/detail-views.tsx — 猶予：案 C1（画面の区画の中の部品と型（F4・F5））でまとめて消す
-- apps/web/features/F5/approve-complete/queue-table.tsx, apps/web/features/F5/more/queue.tsx — 猶予：案 C1（画面の区画の中の部品と型（F4・F5））でまとめて消す
 - apps/web/features/F5/history/history-sheet.tsx, apps/web/features/F5/more/queue.tsx — 猶予：案 C1（画面の区画の中の部品と型（F4・F5））でまとめて消す
 - apps/web/features/F4/body-edit/edit-views.tsx, apps/web/features/F4/doc/detail-extra.tsx — 猶予：案 C1（画面の区画の中の部品と型（F4・F5））でまとめて消す
 - apps/web/features/F4/doc/editor-views.tsx, apps/web/features/F4/doc/editor/color-popover.tsx — 猶予：案 C1（画面の区画の中の部品と型（F4・F5））でまとめて消す

@@ -2,12 +2,12 @@
 // 承認待ちのカード（K-231・キャンバス Approvals）：道具の行・表 1 つ（期限の区切りは表の中の行）・下の注記。
 //   キャンバスに在ってまだ使えない物（絞り込みの札 6 つ・まとめて承認・決めた履歴・選ぶのチェック）は出し、押せない（D-145.9）。
 //   本当の値が無い字は空（種別：口がチケットの種別を返さない・期限なし）。札の件数は「すべて」だけ（種類ごとの数を返す口が無い）。
-//   区切りの名前と並びは前からの決め（D-128.36）。名前と件数は別の span（ちょうどの字で探す前からの試験とぶつけない）
+//   区切りの名前と並びは前からの決め（D-128.36）。表の枠と区切りの行は queue-frame.tsx（下絵も同じ物を使う）
 //   行の 1 つずつは段 9 の差し込み口 F8.QueueRowSlot で包む（K-380。渡された行は K-412 の queue-row-pass.tsx が描く）
 //   幅 767 以下は表を隠し、表の後ろの 1 件 1 枚のカード（queue-card.tsx・K-412・D-148.26）を出す。小さな知らせの置き場は queue.tsx
 //   段 6 の画面の葉の差し込み口（K-730・features/F5/more/slots.tsx）：札と並べ替え＝QueueToolsSlot・まとめて承認の四角とボタンと表の上＝QueueBulkSlot・
 //   ［決めた履歴］＝QueueHistorySlot・「確認」のセル＝QueueCheckCellSlot（最初はどれも今と同じ物を返す）
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/k";
 import { staleAttrs } from "@/components/k/stale";
 import { QueueBulkSlot, QueueCheckCellSlot, QueueHistorySlot, QueueToolsSlot } from "@/features/F5/more/slots";
@@ -15,15 +15,13 @@ import * as F8 from "@/features/F8/handover/detail-slots";
 import { DUE_GROUPS, dueGroupOf, jstDay, type DueGroup } from "./due";
 import type { QueueRow } from "./queue";
 import { QueueCards } from "./queue-card";
+import { QueueFrame } from "./queue-frame";
 import { TicketCells } from "./ticket-cells";
 import { TicketLink } from "./ticket-link";
 
 const KIND_LABEL: Record<string, string> = { artifact: "AI の成果物" };
-const HEADERS = ["決めること", "種別", "番号", "題名", "誰から", "確認", "期限"] as const;
 const NOTE =
   "— は 1 件ずつ中身を見て決めるもの（取り消せない操作・あなたが見る項目がある）。押すとチケットの詳細の承認の帯へ";
-/** 区切りの名前と件数の間（キャンバスの全角の空白） */
-const GAP = "\u3000";
 const RED_GROUPS: ReadonlySet<DueGroup> = new Set(["期限切れ"]);
 
 export interface RowActs {
@@ -58,41 +56,15 @@ export function QueueCard({ rows, total, acts, stale = false, empty }: QueueCard
           </div>
         ) : (
           <div className="k-ap-scroll" {...staleAttrs(stale)}>
-            <table className="k-ap-table">
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <QueueBulkSlot part="head" rows={rows} total={total} />
-                  </th>
-                  {HEADERS.map((h) => (
-                    <th key={h} scope="col">
-                      {h}
-                    </th>
-                  ))}
-                  <th scope="col" className="k-ap-end">
-                    その場で決める
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {groups.map(([g, rs]) => (
-                  <Fragment key={g}>
-                    <tr className="k-ap-group" data-alert={RED_GROUPS.has(g) || undefined}>
-                      <td colSpan={9}>
-                        <span>{g}</span>
-                        {GAP}
-                        <span>{rs.length} 件</span>
-                      </td>
-                    </tr>
-                    {rs.map((r) => (
-                      <F8.QueueRowSlot key={r.id} row={r} acts={acts}>
-                        <Row row={r} acts={acts} />
-                      </F8.QueueRowSlot>
-                    ))}
-                  </Fragment>
-                ))}
-              </tbody>
-            </table>
+            <QueueFrame
+              pick={<QueueBulkSlot part="head" rows={rows} total={total} />}
+              groups={groups.map(([g, rs]) => ({ name: g, rows: rs, alert: RED_GROUPS.has(g) }))}
+              row={(r) => (
+                <F8.QueueRowSlot key={r.id} row={r} acts={acts}>
+                  <Row row={r} acts={acts} />
+                </F8.QueueRowSlot>
+              )}
+            />
           </div>
         )}
         {empty ? null : <p className="k-ap-note">{NOTE}</p>}
