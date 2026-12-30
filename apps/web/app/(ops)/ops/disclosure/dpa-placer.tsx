@@ -63,7 +63,12 @@ export function DpaPlacer({ data, onClose, onPlaced, onReread, onDenied, onLogin
     if (r.code === "E-DISC-008" || r.code === "E-DISC-009") {
       sent.current = null;
       setForm((f) => ({ ...f, file: null })); // 同じファイルは何度送っても断られるので、選び直してもらう
-      return setError(r.code === "E-DISC-008" ? DPA_NOT_PDF : dpaTooBig(data.dpa_max_bytes));
+      // 008 は「PDF でない」と「中身が壊れている」の両方なので、正本の文を出す
+      return setError(
+        r.code === "E-DISC-008"
+          ? (CATALOG[r.code]?.message ?? r.message ?? DPA_NOT_PDF)
+          : dpaTooBig(data.dpa_max_bytes),
+      );
     }
     if (r.code === "E-DISC-010") {
       const unsure = sent.current?.unsure === true;

@@ -131,7 +131,7 @@ test.describe("K-2026 読む", () => {
     await expect(vrow(page, "下書き")).toHaveCount(0);
   });
 
-  test("K2026-UI-003 まだ何も出していない：3 つの空の字・「雛形を置く」は準備中の形・「新しい版を出す」が押せ、確かめの小窓の題は「第 1 版を出す」・出すと第 1 版が公開中", async ({
+  test("K2026-UI-003 まだ何も出していない：3 つの空の字・「雛形を置く」が押せる形（K-2063）・「新しい版を出す」が押せ、確かめの小窓の題は「第 1 版を出す」・出すと第 1 版が公開中", async ({
     page,
     baseURL,
   }) => {
@@ -142,7 +142,8 @@ test.describe("K-2026 読む", () => {
     await expect(page.getByText("まだ版がありません", { exact: true })).toBeVisible();
     await expect(
       page.getByText(
-        /「新しい版を出す」を押すと、設計から第 1 版を作ります。出すと全社にお知らせが出て、会社の開示資料の画面と\s*PDF に載ります。/,
+        "「新しい版を出す」を押すと、設計から第 1 版を作ります。出すと、全社のお知らせの一覧に載ります。",
+        { exact: true },
       ),
     ).toBeVisible();
     await expect(
@@ -150,8 +151,8 @@ test.describe("K-2026 読む", () => {
     ).toBeVisible();
     await expect(page.getByText("まだサブプロセッサがありません。", { exact: true })).toBeVisible();
     const dpa = btn(page, "雛形を置く");
-    await expect(dpa).toHaveAttribute("aria-disabled", "true");
-    await expect(dpa).toHaveAttribute("title", "雛形を置く（準備中）");
+    await expect(dpa).toBeEnabled();
+    await expect(dpa).not.toHaveAttribute("title", /準備中/);
     await btn(head(page), "新しい版を出す").click();
     const d = dialog(page, "第 1 版を出す");
     await expect(d).toContainText("設計から作った最初の版");
@@ -161,7 +162,7 @@ test.describe("K-2026 読む", () => {
     await expect(toast(page, "第 1 版を出しました")).toBeVisible();
   });
 
-  test("K2026-UI-011 読むだけの人：表は読める・書くボタン 4 つは aria-disabled と title・押しても小窓が開かず口は呼ばれない", async ({
+  test("K2026-UI-011 読むだけの人：表は読める・書くボタン 5 つは aria-disabled と title・押しても小窓が開かず口は呼ばれない", async ({
     page,
     baseURL,
   }) => {
@@ -172,6 +173,7 @@ test.describe("K-2026 読む", () => {
       vrow(page, "第 8 版").getByRole("button"),
       vrow(page, "第 6 版").getByRole("button"),
       btn(page, "サブプロセッサを足す"),
+      btn(page, "雛形を置く"),
     ];
     for (const b of all) {
       await disabledWithNote(b);
@@ -463,7 +465,7 @@ test.describe("K-2026 幅と下絵", () => {
     });
   }
 
-  test("K2026-UI-015 下絵の 8 状態：どれも 200・h1 が 1 つ・ブラウザの誤りが 0・小窓の 3 状態は小窓が 1 つ見える・口は呼ばない。前からの 3 状態の字は変わらない", async ({
+  test("K2026-UI-015 下絵の 12 状態：どれも 200・h1 が 1 つ・ブラウザの誤りが 0・小窓の 6 状態は小窓が 1 つ見える・口は呼ばない。前からの 3 状態の字は変わらない", async ({
     page,
   }) => {
     await page.route(/127\.0\.0\.1:38617/, (route) => route.fulfill({ status: 404, body: "" }));
@@ -484,6 +486,10 @@ test.describe("K-2026 幅と下絵", () => {
       ["sub-form", 1],
       ["sub-pending", 0],
       ["readonly", 0],
+      ["dpa-form", 1],
+      ["dpa-uploading", 1],
+      ["dpa-refused", 1],
+      ["dpa-pending", 0],
     ];
     for (const [state, dialogs] of states) {
       const path = state ? `${MOCK}?state=${state}` : MOCK;
@@ -498,7 +504,8 @@ test.describe("K-2026 幅と下絵", () => {
     await page.goto(MOCK);
     await expect(vrow(page, "第 8 版")).toContainText("できる操作に決済 2 件を追加");
     await expect(page.getByText("第 2 版", { exact: true })).toBeVisible();
-    await expect(btn(page, "雛形を差し替える")).toHaveAttribute("title", "雛形を差し替える（準備中）");
+    await expect(btn(page, "雛形を差し替える")).toBeEnabled();
+    await expect(btn(page, "雛形を差し替える")).not.toHaveAttribute("title", /準備中/);
     await page.goto(`${MOCK}?state=sub-pending`);
     await expect(table(page, SUBS).getByRole("row").filter({ hasText: "未通知" })).toHaveCount(1);
     await page.goto(`${MOCK}?state=readonly`);
