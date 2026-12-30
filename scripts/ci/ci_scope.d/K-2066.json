@@ -31,7 +31,9 @@
     "packages/db/migrations/20261230160000_file_names.sql",
     "apps/api/src/auth/agent.ts",
     "apps/api/src/auth/artifacts.ts",
-    "apps/api/test/fake-s3.ts"
+    "apps/api/test/fake-s3.ts",
+    "apps/api/src/auth/file-answer.ts",
+    "apps/api/src/cors.ts"
    ],
    "tests": [
     "packages/storage/test/served.test.ts",
@@ -41,7 +43,9 @@
     "apps/api/test/features/F12/dpa-template.test.ts",
     "apps/api/test/features/F12/upload-path.test.ts",
     "apps/api/test/agent_artifacts.test.ts",
-    "apps/api/test/agent_tools.test.ts"
+    "apps/api/test/agent_tools.test.ts",
+    "packages/storage/test/part.test.ts",
+    "apps/api/test/features/F4/attachments-part.test.ts"
    ]
   },
   {
@@ -163,6 +167,26 @@
    "tests": [
     "apps/web/test/k2066-plan-file-limits.test.ts",
     "apps/web/tests/k/k2066-plan-file-limits.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/lib/download-net.ts",
+    "apps/web/lib/use-file-blob.ts",
+    "apps/web/lib/attachments.ts",
+    "apps/web/lib/auth/ext.ts",
+    "apps/web/lib/security-headers.ts",
+    "apps/web/components/ai/artifact-file.tsx",
+    "apps/web/components/ai/artifact.tsx",
+    "apps/web/components/ai/talk-artifacts.tsx",
+    "apps/web/components/ai/save-file.ts",
+    "apps/web/features/F4/doc/editor/image-node.ts",
+    "apps/web/features/F4/doc/editor/doc-image.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2066-download-net.test.ts",
+    "apps/web/test/security-headers.test.ts",
+    "apps/web/tests/k/k2066-big-open.spec.ts"
    ]
   }
  ],
