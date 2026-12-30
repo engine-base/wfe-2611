@@ -3,7 +3,7 @@
 //   外枠と欄はチケットの設定の「足す」小窓と同じ部品（features/F9/settings/settings-dialogs.tsx の AddDialog）。下見と本体が同じ物を使う。
 //   入れた値は小窓が持ち、名前・選び肢の誤りはここで断る。口は呼ばない（決めた値を入れ物に渡す）
 import { useState } from "react";
-import { Button, Checkbox, ColorPick, KSelect, TextField, type KOption } from "@/components/k";
+import { Button, Checkbox, ColorPick, KSelect, TextField, type ColorKey, type KOption } from "@/components/k";
 import { AddDialog } from "@/features/F9/settings/settings-dialogs";
 import { groupLook, Note, stageLook } from "@/features/V2/parts";
 import type { LedgerGroup } from "@/features/V2/records/ledgers";
