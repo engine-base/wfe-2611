@@ -196,14 +196,16 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
     });
   }, [convId, read]);
   const working = isWorking(view);
+  // 言った後の読みが落ちた・まだ 1 回も読めていない間は、作業中かどうかが分からない。流れに関わらず、読めるまで見に行く（K-2072）
+  const unread = stale || (started && view === null);
   useEffect(() => {
-    if (!convId || !poll || !working) return;
+    if (!convId || !(unread || (poll && working))) return;
     // 隠れている間は見に行かない（見えたら流れの側が 1 回読む・K-1671）
     const t = window.setInterval(() => {
       if (!pageHidden()) void read(convId);
     }, POLL_MS);
     return () => window.clearInterval(t);
-  }, [convId, poll, working, read]);
+  }, [convId, unread, poll, working, read]);
 
   const reread = useCallback(() => {
     if (idRef.current) void read(idRef.current);

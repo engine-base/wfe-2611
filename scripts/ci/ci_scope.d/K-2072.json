@@ -1,0 +1,14 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/F5/room/use-draft-talk.ts",
+    "apps/web/features/F5/room/use-talk.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2072-reread.spec.ts",
+    "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts"
+   ]
+  }
+ ]
+}
