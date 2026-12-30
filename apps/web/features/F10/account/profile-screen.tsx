@@ -65,20 +65,25 @@ async function patchMe(body: MePatch): Promise<{ ok: true; saved: MeSaved } | { 
 function useTextSave(me: MeAnswer | undefined, replace: ReturnType<typeof useMeCache>["replaceMe"]) {
   const qc = useQueryClient();
   const busy = useRef(false);
+  /** 今の自分。答えから描き直しが届くまでの間の Enter でも、古い読みと比べて同じ値を送り直さない（会社の名前の K-1560 と同じ） */
+  const latest = useRef(me);
+  latest.current = me;
   const [notice, setNotice] = useState<string | undefined>();
   const [savedAt, setSavedAt] = useState<string | undefined>();
   const [fieldErr, setFieldErr] = useState<{ name?: string; call_name?: string }>({});
   const save = async (field: "name" | "call_name", text: string) => {
-    if (!me || busy.current) return;
+    const mine = latest.current?.member;
+    if (!mine || busy.current) return;
     const clean = cleanText(text);
     if (field === "name" ? nameProblem(clean) : nickProblem(clean)) return;
     const value = field === "call_name" && clean === "" ? null : clean;
-    const now = field === "name" ? me.member.name : me.member.call_name;
+    const now = field === "name" ? mine.name : mine.call_name;
     if (value === now) return;
     busy.current = true;
     const r = await patchMe(field === "name" ? { name: clean } : { call_name: value });
     busy.current = false;
     if (r.ok) {
+      if (latest.current) latest.current = { ...latest.current, member: r.saved.member };
       replace((a) => ({ ...a, member: r.saved.member }));
       if (field === "name") void rereadMemberNames(qc);
       setSavedAt(clockText(r.saved.saved_at));
