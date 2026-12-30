@@ -214,8 +214,26 @@
     {
       "id": "D-200.14",
       "what": "今日の分のチケットを選んで締める（置き場は D-202）",
-      "state": "needed",
-      "plan": "P-01"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-day.spec.ts",
+          "name": "K2068-UI-101 今日やること：選んで確定し、1 件を終わりにし、残りを明日へ送って締める。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts",
+          "name": "K2068-UI-112 iPhone の形で今日やること：選んで確定し、1 件を終わりにし、残りを明日へ送って締める。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-200.15",
@@ -256,20 +274,75 @@
     {
       "id": "D-202.1",
       "what": "チケットの画面の「今日やること」",
-      "state": "needed",
-      "plan": "P-01"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-day.spec.ts",
+          "name": "K2068-UI-101 今日やること：選んで確定し、1 件を終わりにし、残りを明日へ送って締める。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts",
+          "name": "K2068-UI-112 iPhone の形で今日やること：選んで確定し、1 件を終わりにし、残りを明日へ送って締める。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-203.1",
       "what": "渡されたチケットを自分の一覧で受ける",
-      "state": "needed",
-      "plan": "P-02"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-day.spec.ts",
+          "name": "K2068-UI-102 渡されたもの：渡した人の印つきで相手の一覧に出て、札の数が合い、受けると担当者になる。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts",
+          "name": "K2068-UI-113 iPhone の形で渡されたもの：渡した人の印つきで相手の一覧に出て、受けると担当者になる。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-204.1",
       "what": "0 件の画面から AI と話して作る",
-      "state": "needed",
-      "plan": "P-03"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-day.spec.ts",
+          "name": "K2068-UI-103 0 件の一覧から AI と話し、案を入れて作る。一覧から開いて読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts",
+          "name": "K2068-UI-114 iPhone の形で 0 件の一覧から AI と話し、案を入れて作る。一覧から開いて読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "AI の答え（PC の代わりの試験の道具が、本物の Bridge と同じ口で決まった答えを返す）",
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-205.1",
@@ -340,8 +413,26 @@
     {
       "id": "D-207.1",
       "what": "カンバンで見る",
-      "state": "needed",
-      "plan": "P-04"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-views.spec.ts",
+          "name": "K2068-UI-105 カンバン：窓で状態を替えると列が移る。読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-b.spec.ts",
+          "name": "K2068-UI-116 iPhone の形でカンバン：窓で状態を替えると列が移る。読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-208.1",
@@ -486,50 +577,183 @@
     {
       "id": "D-211.1",
       "what": "一覧で選んだ物をまとめて変える",
-      "state": "needed",
-      "plan": "P-05"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-views.spec.ts",
+          "name": "K2068-UI-106 一覧で 3 件を選び、期限・担当者・親をまとめて変える。通らない物は訳つきで分かれ、読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-b.spec.ts",
+          "name": "K2068-UI-117 iPhone の形で 3 件を選び、期限・担当者・親をまとめて変える。通らない物は訳つきで分かれ、読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-211.2",
       "what": "まとめて担当者を変える",
-      "state": "needed",
-      "plan": "P-05"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-views.spec.ts",
+          "name": "K2068-UI-106 一覧で 3 件を選び、期限・担当者・親をまとめて変える。通らない物は訳つきで分かれ、読み直しても残る",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-b.spec.ts",
+          "name": "K2068-UI-117 iPhone の形で 3 件を選び、期限・担当者・親をまとめて変える。通らない物は訳つきで分かれ、読み直しても残る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-211.3",
       "what": "検索条件のまとまり",
-      "state": "needed",
-      "plan": "P-06"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-views.spec.ts",
+          "name": "K2068-UI-107 「どれか 1 つに当てはまる」まとまりで絞り、グループの検索条件として保存する。開き直しても同じ並び",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-212.1",
       "what": "開始日から期限までの帯",
-      "state": "needed",
-      "plan": "P-07"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-views.spec.ts",
+          "name": "K2068-UI-108 カレンダーを帯・週にし、ガントを担当者ごと・マイルストーンごとにする。読み直しても同じ見え方と時刻",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-b.spec.ts",
+          "name": "K2068-UI-118 iPhone の形でカレンダーを帯・週にする。読み直しても同じ見え方と時刻。ガントは案内の字が出る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-212.2",
       "what": "カレンダーの週",
-      "state": "needed",
-      "plan": "P-07"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-views.spec.ts",
+          "name": "K2068-UI-108 カレンダーを帯・週にし、ガントを担当者ごと・マイルストーンごとにする。読み直しても同じ見え方と時刻",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-b.spec.ts",
+          "name": "K2068-UI-118 iPhone の形でカレンダーを帯・週にする。読み直しても同じ見え方と時刻。ガントは案内の字が出る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-212.3",
       "what": "ガントのまとめ方",
-      "state": "needed",
-      "plan": "P-07"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-views.spec.ts",
+          "name": "K2068-UI-108 カレンダーを帯・週にし、ガントを担当者ごと・マイルストーンごとにする。読み直しても同じ見え方と時刻",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ],
+      "note": "スマホはガントを出さない作りなので、PC の形だけを結ぶ（スマホで案内の字が出る事は K2068-UI-118 が見る）"
     },
     {
       "id": "D-212.4",
       "what": "見え方が URL に残る",
-      "state": "needed",
-      "plan": "P-07"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-views.spec.ts",
+          "name": "K2068-UI-108 カレンダーを帯・週にし、ガントを担当者ごと・マイルストーンごとにする。読み直しても同じ見え方と時刻",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-b.spec.ts",
+          "name": "K2068-UI-118 iPhone の形でカレンダーを帯・週にする。読み直しても同じ見え方と時刻。ガントは案内の字が出る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-212.5",
       "what": "カレンダーに期限の時刻を出す",
-      "state": "needed",
-      "plan": "P-07"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-views.spec.ts",
+          "name": "K2068-UI-108 カレンダーを帯・週にし、ガントを担当者ごと・マイルストーンごとにする。読み直しても同じ見え方と時刻",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-b.spec.ts",
+          "name": "K2068-UI-118 iPhone の形でカレンダーを帯・週にする。読み直しても同じ見え方と時刻。ガントは案内の字が出る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-213.1",
@@ -558,8 +782,26 @@
     {
       "id": "D-214.3",
       "what": "作る画面の［PC をつなぐ］で PC の設定へ行く",
-      "state": "needed",
-      "plan": "P-03"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-day.spec.ts",
+          "name": "K2068-UI-104 PC の無い人は、作る画面の［PC をつなぐ］で PC の設定に着く",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts",
+          "name": "K2068-UI-115 iPhone の形で PC の無い人は、作る画面の［PC をつなぐ］で PC の設定に着く",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "D-215.1",
@@ -657,26 +899,76 @@
     {
       "id": "K-1954",
       "what": "止めた後の自分で直す",
-      "state": "needed",
-      "plan": "P-31"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-run.spec.ts",
+          "name": "K2068-UI-110 任せた AI を止めて自分で直すに替え、任せ直した成果物を直す。実行の記録を「落ちた」で絞れ、読み直しても直した版が残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "AI の答え（PC の代わりの試験の道具が、本物の Bridge と同じ口で決まった答えを返す）",
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "K-1955",
       "what": "実行の記録を通った・落ちたで絞る",
-      "state": "needed",
-      "plan": "P-31"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-run.spec.ts",
+          "name": "K2068-UI-110 任せた AI を止めて自分で直すに替え、任せ直した成果物を直す。実行の記録を「落ちた」で絞れ、読み直しても直した版が残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "AI の答え（PC の代わりの試験の道具が、本物の Bridge と同じ口で決まった答えを返す）",
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "K-1956",
       "what": "一覧の期限間近の印",
-      "state": "needed",
-      "plan": "P-30"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-run.spec.ts",
+          "name": "K2068-UI-109 会社の日数で期限間近の印が出て、あとに続く物も一緒に期限が動き、詰まりを手で上げられる。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "K-1957",
       "what": "期限間近と詰まりの日数を会社で決める",
-      "state": "needed",
-      "plan": "P-30"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-run.spec.ts",
+          "name": "K2068-UI-109 会社の日数で期限間近の印が出て、あとに続く物も一緒に期限が動き、詰まりを手で上げられる。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "K-1958",
@@ -711,20 +1003,62 @@
     {
       "id": "K-1965",
       "what": "詰まりを手でも上げる",
-      "state": "needed",
-      "plan": "P-30"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-run.spec.ts",
+          "name": "K2068-UI-109 会社の日数で期限間近の印が出て、あとに続く物も一緒に期限が動き、詰まりを手で上げられる。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "K-1966",
       "what": "期限に時刻を付ける",
-      "state": "needed",
-      "plan": "P-07"
+      "state": "linked",
+      "forms": [
+        "pc",
+        "iphone"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-views.spec.ts",
+          "name": "K2068-UI-108 カレンダーを帯・週にし、ガントを担当者ごと・マイルストーンごとにする。読み直しても同じ見え方と時刻",
+          "form": "pc"
+        },
+        {
+          "file": "apps/web/tests/k/k2068-ticket-iphone-b.spec.ts",
+          "name": "K2068-UI-118 iPhone の形でカレンダーを帯・週にする。読み直しても同じ見え方と時刻。ガントは案内の字が出る",
+          "form": "iphone"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "K-1967",
       "what": "あとに続くと、期限を一緒に動かす",
-      "state": "needed",
-      "plan": "P-30"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-run.spec.ts",
+          "name": "K2068-UI-109 会社の日数で期限間近の印が出て、あとに続く物も一緒に期限が動き、詰まりを手で上げられる。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "K-1968",
@@ -735,8 +1069,21 @@
     {
       "id": "K-1969",
       "what": "確認項目と決定の AI",
-      "state": "needed",
-      "plan": "P-32"
+      "state": "linked",
+      "forms": [
+        "pc"
+      ],
+      "tests": [
+        {
+          "file": "apps/web/tests/k/k2068-ticket-run.spec.ts",
+          "name": "K2068-UI-111 確認項目の案を AI に出してもらって作り、決定の小窓から一文と食い違いを AI に聞いて決定に残す。読み直しても残る",
+          "form": "pc"
+        }
+      ],
+      "fakes": [
+        "AI の答え（PC の代わりの試験の道具が、本物の Bridge と同じ口で決まった答えを返す）",
+        "メールは CI の受け箱で受ける"
+      ]
     },
     {
       "id": "M-01",
@@ -806,75 +1153,6 @@
     }
   ],
   "plans": [
-    {
-      "id": "P-01",
-      "title": "今日やること",
-      "steps": "ログイン → 今日やること → チケットを選んで確定 → 1 件を終わりにする → 残りを明日へ送って締める → 読み直して残る",
-      "forms": [
-        "pc",
-        "iphone"
-      ],
-      "size": "中"
-    },
-    {
-      "id": "P-02",
-      "title": "渡されたものを自分の一覧から受ける",
-      "steps": "2 人でログイン → 片方がチケットを渡す → もう片方の「自分に関わるもの」に渡した人の印つきで出て、札の数が合う → 受ける → 読み直すと担当者として出る",
-      "forms": [
-        "pc",
-        "iphone"
-      ],
-      "size": "中"
-    },
-    {
-      "id": "P-03",
-      "title": "0 件から AI と話して作る",
-      "steps": "ログイン → 0 件の一覧の「分身と話して作る」 → 話す → 案を入れて作る → 一覧で開き、読み直して残る。PC の無い人は［PC をつなぐ］で設定へ着く",
-      "forms": [
-        "pc",
-        "iphone"
-      ],
-      "size": "中"
-    },
-    {
-      "id": "P-04",
-      "title": "カンバン",
-      "steps": "ログイン → チケットを作る → カンバンで開く → 窓で状態を替える → 列が移る → 読み直して残る",
-      "forms": [
-        "pc",
-        "iphone"
-      ],
-      "size": "小"
-    },
-    {
-      "id": "P-05",
-      "title": "一覧でまとめて変える",
-      "steps": "ログイン → 3 件作る → 選んで期限・親・担当者を順に変える（通らない物は訳つきで分かれる） → 読み直して残る",
-      "forms": [
-        "pc",
-        "iphone"
-      ],
-      "size": "中"
-    },
-    {
-      "id": "P-06",
-      "title": "条件のまとまり",
-      "steps": "ログイン → 「どれか 1 つに当てはまる」まとまりを足す → 並びが合う → グループの検索条件として保存 → 読み直して開き、同じ並び",
-      "forms": [
-        "pc"
-      ],
-      "size": "小"
-    },
-    {
-      "id": "P-07",
-      "title": "カレンダーとガント",
-      "steps": "ログイン → 開始日・期限・時刻のあるチケットを作る → カレンダーを帯・週にする → ガントを担当者ごと・マイルストーンごとにする → 読み直して同じ見え方と時刻",
-      "forms": [
-        "pc",
-        "iphone"
-      ],
-      "size": "中"
-    },
     {
       "id": "P-08",
       "title": "会話の星と探す",
@@ -1080,33 +1358,6 @@
         "iphone"
       ],
       "size": "中"
-    },
-    {
-      "id": "P-30",
-      "title": "期限の印と、あとに続く",
-      "steps": "会社の日数を決める → 期限間近の印が出る → チケットに「続く」を付け、期限を動かして続く物も動かす → 手で詰まりを上げる → 読み直して残る",
-      "forms": [
-        "pc"
-      ],
-      "size": "中"
-    },
-    {
-      "id": "P-31",
-      "title": "実行の後の手当て",
-      "steps": "PC をつなぎ任せる → 止める → 自分で直すで成果物を直す → 実行の記録を「落ちた」で絞る → 読み直して直した版が残る",
-      "forms": [
-        "pc"
-      ],
-      "size": "中"
-    },
-    {
-      "id": "P-32",
-      "title": "確認項目と決定の AI",
-      "steps": "PC をつなぐ → 確認項目の AI の案を出して入れる → 決定の小窓の AI 2 つを使う → 読み直して残る",
-      "forms": [
-        "pc"
-      ],
-      "size": "小"
     },
     {
       "id": "P-33",

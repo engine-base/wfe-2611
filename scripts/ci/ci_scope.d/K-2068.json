@@ -8,7 +8,12 @@
     "scripts/ci/decision_e2e_gate.py",
     "apps/web/tests/k/k2065-iphone.spec.ts",
     "apps/web/tests/k/k2065-ops-disclosure.spec.ts",
-    "apps/web/tests/k/k2065-pc-flows.spec.ts"
+    "apps/web/tests/k/k2065-pc-flows.spec.ts",
+    "apps/web/tests/k/k2068-ticket-day.spec.ts",
+    "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts",
+    "apps/web/tests/k/k2068-ticket-iphone-b.spec.ts",
+    "apps/web/tests/k/k2068-ticket-run.spec.ts",
+    "apps/web/tests/k/k2068-ticket-views.spec.ts"
    ],
    "tests": [
     "scripts/ci/decision_e2e_gate_test.py"
