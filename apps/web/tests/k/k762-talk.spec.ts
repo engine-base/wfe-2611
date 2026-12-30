@@ -433,8 +433,10 @@ test("K762-UI-019 使えない働きは並べない：［許可：毎回聞く �
   await expect(send(page)).toBeVisible();
   await expect(page.getByRole("button", { name: /^許可/ })).toHaveCount(0);
   await expect(page.locator('.k-aitalk [title="まだ使えません"]')).toHaveCount(0);
-  // 書く欄のボタンは、資料を付けると送るの 2 つ（どちらも押せる形）
-  await expect(page.locator(".k-aitalk-box button")).toHaveCount(2);
+  // 書く欄のボタンは、資料を付けると送るの 2 つ。送るは字を書くと押せる（空の間だけ押せない）
+  const inBox = page.locator(".k-aitalk-box button");
+  await expect(inBox).toHaveCount(2);
+  await composer(page).fill("字を書いた");
   await expect(page.locator('.k-aitalk-box button[aria-disabled="true"]')).toHaveCount(0);
   expect(t.room.writes).toEqual([]);
 });

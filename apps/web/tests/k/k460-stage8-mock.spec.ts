@@ -133,11 +133,12 @@ test("K460-MK-002 各状態の持ち主は画面の葉（口の葉・試験の�
 test("K460-MK-003 部品は見た目だけ：features/F7 の .tsx は口を呼ばない（fetch・lib/api・useRouter・lib/auth・useQuery）・生の色や大きさを書かない（style=・#色・px）", () => {
   const files = walk(F7, [".tsx"]).filter((f) => !/-slot\.tsx$/.test(f));
   expect(files.length, "部品のファイルが 30 に満たない").toBeGreaterThanOrEqual(30);
-  // 後の葉が口につないだ部品（口を呼んでよい。生の値の決まりはそのまま）：ガントの期限 K-482・お知らせ K-467・保存した条件 K-479・探す K-471
+  // 後の葉が口につないだ部品（口を呼んでよい。生の値の決まりはそのまま）：ガントの期限 K-482・お知らせ K-467・保存した条件 K-479・探す K-471・自分に関わるものの動き K-2069
   const LIVE = new Set([
     "gantt/gantt-view.tsx",
     "gantt/set-due-dialog.tsx",
     "notice/notice-live.tsx",
+    "overview/mine-moves.tsx",
     "saved/save-view-dialog.tsx",
     "search/search-live.tsx",
   ]);

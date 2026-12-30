@@ -154,7 +154,7 @@ const PLACES: Readonly<Record<string, Place>> = {
     n: 1,
     at: "頁の枠の中（余白のある .k-ap-body・頁の入口の fallback も同じ部品）",
   },
-  "features/F5/decide-more/artifact-data.tsx": { n: 1, at: "成果物のデータの小窓の中（K-2070 の下絵）" },
+  "features/F5/decide-more/artifact-data.tsx": { n: 1, flow: 1, at: "成果物のデータの小窓の中（K-2070 の下絵）" },
   "features/F5/more/focus/focus-view.tsx": {
     n: 2,
     at: "集中の面の本文（余白のある .k-more-focus-main）・余白のあるカードの中（形 lines）",
@@ -432,7 +432,11 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
       "features/V2/ops-catalog/upload-dialog.tsx",
     ]);
     expect(by("panel")).toEqual(["features/F4/create-ticket/create-ticket.tsx"]);
-    expect(by("flow")).toEqual(["components/k/talk/ai-talk.tsx", "features/F6/thread/panel.tsx"]);
+    expect(by("flow")).toEqual([
+      "components/k/talk/ai-talk.tsx",
+      "features/F5/decide-more/artifact-data.tsx",
+      "features/F6/thread/panel.tsx",
+    ]);
   });
 
   it('K1630-LIB-006 窓の中（data-place="detail"）の左右と幅は、読み終えた詳細の列（notion.css の .k-nticket）と同じ式：広い幅は左右とも「溝＋md」・幅の上限も同じ・中央に置く。767 以下は左「溝＋xs」・右「md＋xs」（溝 --k-ngutter の中身を開いて比べる）', () => {

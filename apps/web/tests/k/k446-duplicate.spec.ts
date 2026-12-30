@@ -269,7 +269,9 @@ test("K446-UI-008 失敗：写すと親子が 3 段を超える（409・E-DUP-00
   await settledDetail(page);
   await expect.poll(() => a.d.post.posts.length).toBe(2);
   await expect.poll(() => a.d.post.posts[0]?.body["copy"]).toEqual(ALL);
-  await expect.poll(() => a.d.post.posts[1]?.body["copy"]).toEqual(["body", "assignee", "fields", "specs", "links"]);
+  await expect
+    .poll(() => a.d.post.posts[1]?.body["copy"])
+    .toEqual(["body", "assignee", "fields", "specs", "links", "attachments"]);
 });
 
 test("K446-UI-009 失敗：元に値が無い会社の必須の項目があり、項目を写して作ると口が断る（409・E-FLD-004・欄なし）と、正本の文が小窓の上の赤い箱に出る。小窓に項目の値を入れる欄は無く、直した題名は残り、押し直しても同じ文のまま移らない（作る面から書いて作るしかない）", async ({
