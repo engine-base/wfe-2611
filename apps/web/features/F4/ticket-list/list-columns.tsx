@@ -70,7 +70,11 @@ export function parseColumns(raw: string | null): ColumnKey[] {
     return [...COLUMN_KEYS];
   }
   if (!Array.isArray(v) || !v.every((x) => typeof x === "string")) return [...COLUMN_KEYS];
-  const picked = new Set<string>(v as string[]);
+  return columnsFrom(v as string[]);
+}
+/** 選んだ鍵を列の並びに直す（知っている鍵だけ・番号と題名は必ず・決まった並び） */
+export function columnsFrom(keys: readonly string[]): ColumnKey[] {
+  const picked = new Set<string>(keys);
   return COLUMN_KEYS.filter((k) => FIXED.has(k) || picked.has(k));
 }
 
@@ -81,9 +85,10 @@ function readStored(): string | null {
     return null;
   }
 }
-function writeStored(keys: ColumnKey[]): void {
+function writeStored(keys: ColumnKey[] | null): void {
   try {
-    window.localStorage.setItem(COLUMNS_STORAGE, JSON.stringify(keys));
+    if (keys === null) window.localStorage.removeItem(COLUMNS_STORAGE);
+    else window.localStorage.setItem(COLUMNS_STORAGE, JSON.stringify(keys));
   } catch {
     // 覚えられない（容量・プライベートの窓）ときは、この画面の間だけ効く
   }
@@ -117,16 +122,20 @@ export interface Columns {
   repeatOff?: boolean;
 }
 
-/** 出す列（このブラウザに覚えた値。サーバーで描くときと最初の描画は全部、描いた後に覚えた値に替える） */
-export function useColumns(marks?: ReadonlyMap<string, string>): Columns {
-  const [visible, setVisible] = useState<ColumnKey[]>([...COLUMN_KEYS]);
+const ALL_COLUMNS: ColumnKey[] = [...COLUMN_KEYS];
+/** 出す列（このブラウザに覚えた値。サーバーで描くときと最初の描画は全部、描いた後に覚えた値に替える）。
+ *  覚えが無ければグループの既定（fallback・K-2069）→ 全部。「はじめに戻す」は覚えを消す */
+export function useColumns(marks?: ReadonlyMap<string, string>, fallback?: ColumnKey[]): Columns {
+  const [own, setOwn] = useState<ColumnKey[] | null>(null);
+  const visible = own ?? fallback ?? ALL_COLUMNS;
   const [repeatOff, setRepeatOff] = useState(false);
   useEffect(() => {
-    setVisible(parseColumns(readStored()));
+    const raw = readStored();
+    setOwn(raw === null ? null : parseColumns(raw));
     setRepeatOff(readRepeatOff());
   }, []);
-  const save = useCallback((next: ColumnKey[]) => {
-    setVisible(next);
+  const save = useCallback((next: ColumnKey[] | null) => {
+    setOwn(next);
     writeStored(next);
   }, []);
   const toggle = useCallback(
@@ -145,7 +154,7 @@ export function useColumns(marks?: ReadonlyMap<string, string>): Columns {
     [save, visible],
   );
   const reset = useCallback(() => {
-    save([...COLUMN_KEYS]);
+    save(null);
     setRepeatOff(false);
     writeRepeatOff(false);
   }, [save]);
@@ -161,7 +170,10 @@ export interface ColumnSettingsProps {
   after?: ReactNode;
   /** 「はじめに戻す」で列のほかに戻すもの（自分に関わるものの見え方） */
   onReset?: () => void;
+  /** 箱の足の文（渡さなければ「自分だけの見え方…」） */
+  note?: string;
 }
+const OWN_NOTE = "自分だけの見え方。このブラウザに覚える（番号と題名は外せない）";
 
 /** 重なる箱の置き場（body の下）と、そこに見えている選ぶ欄の一覧 */
 const POPUP_LAYER = ".k-popup-layer";
@@ -169,7 +181,7 @@ const OPEN_POPUP = ".k-popup-layer:not([hidden]) .k-kselect-popup";
 
 /** 表示設定（ボタンと、すぐ下に開く見え方の箱）。箱の中は「表に出す列」と、画面ごとの項目（extra・after）。箱は 1 つで「はじめに戻す」も 1 つ。
  *  Esc・押し直し・箱の外を押すと閉じ、閉じたらボタンに戻る。箱の位置の基準はボタンを包む要素（キャンバス MnView・F7 の .k-f7-saved-pop と同じ値） */
-export function ColumnSettings({ columns, title, extra, after, onReset }: ColumnSettingsProps) {
+export function ColumnSettings({ columns, title, extra, after, onReset, note = OWN_NOTE }: ColumnSettingsProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const btn = useRef<HTMLButtonElement>(null);
@@ -275,7 +287,7 @@ export function ColumnSettings({ columns, title, extra, after, onReset }: Column
             </div>
           ) : null}
           {after}
-          <p className="k-list-columns-note">自分だけの見え方。このブラウザに覚える（番号と題名は外せない）</p>
+          <p className="k-list-columns-note">{note}</p>
         </div>
       ) : null}
     </span>

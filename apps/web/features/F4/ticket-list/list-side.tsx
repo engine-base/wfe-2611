@@ -5,10 +5,12 @@
 //     まだの項目は口の href へのリンク（パスキーは「付ける」・PC は「つなぐ」・ログイン情報は「預ける」・K-2069）、任意の項目は横に「あとで」（飛ばす・D-145.13・D-145.14）。
 //     「いまは閉じる」で箱を閉じる。閉じた・全部済んだ・読めないときは箱を出さない
 //   チケットが在る（キャンバス Main）：自分の承認を待っているもの（承認待ちの口の番号と題名）・〈名前〉のAI のいま・最近のお知らせ（見出しだけで中身は空）。「すべて」は承認待ち・「分身の部屋へ」は分身の部屋へのリンク（K-1968）。
+//     「自分が担当・承認するものの動き」は選んだ人だけに出る（features/F7/overview/mine-moves.tsx・K-2069）。
 //     表示設定の「右に出すもの」で外した区画は描かない（自分だけ・このブラウザに覚える・features/F7/overview/use-mine-view.ts・K-478）
 import { AppLink } from "@/components/k/app-link";
 import { TicketLink } from "@/features/F5/approve-complete/ticket-link";
 import { errorText, PAGE_ERROR } from "@/components/k/error-of";
+import { MineMoves } from "@/features/F7/overview/mine-moves";
 import { useMineView, type SideKey } from "@/features/F7/overview/use-mine-view";
 import type { Approvals, SetupTask, SetupTasks } from "./use-ticket-list";
 import "./list-box.css";
@@ -219,6 +221,12 @@ export function MainSide({ name, approvals, hidden }: MainSideProps) {
       {off.has("notices") ? null : (
         <section className="k-list-box" aria-labelledby="k-list-notes-title">
           <BoxHead id="k-list-notes-title" title="最近のお知らせ" />
+        </section>
+      )}
+      {off.has("moves") ? null : (
+        <section className="k-list-box" aria-labelledby="k-list-moves-title">
+          <BoxHead id="k-list-moves-title" title="自分が担当・承認するものの動き" />
+          <MineMoves />
         </section>
       )}
     </aside>

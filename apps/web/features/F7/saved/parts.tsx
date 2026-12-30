@@ -51,6 +51,8 @@ export function SwitchRow({
   checked = false,
   pending = false,
   disabledNote,
+  busy = false,
+  onChange,
 }: {
   label: string;
   sub?: string;
@@ -58,6 +60,10 @@ export function SwitchRow({
   pending?: boolean;
   /** 押せない訳（title に出す）。pending のときは「（準備中）」が入る */
   disabledNote?: string;
+  /** 口の答えを待つ間（押せない） */
+  busy?: boolean;
+  /** 入り切りを替えたとき（押せない形では呼ばない） */
+  onChange?: (on: boolean) => void;
 }) {
   const off = pending || disabledNote !== undefined;
   const title = pending ? `${label}（準備中）` : disabledNote;
@@ -74,6 +80,9 @@ export function SwitchRow({
         aria-checked={checked}
         aria-label={label}
         data-pending={pending || undefined}
+        aria-busy={busy || undefined}
+        disabled={busy && !off}
+        onClick={off || !onChange ? undefined : () => onChange(!checked)}
         {...(off ? { "aria-disabled": true, tabIndex: -1 } : {})}
         {...(title ? { title } : {})}
       >

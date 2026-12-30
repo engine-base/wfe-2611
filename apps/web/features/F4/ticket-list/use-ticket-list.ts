@@ -9,6 +9,8 @@
 //   K-1594・K-1675：一覧・グループの一覧を親子の木で出すとき（filter.tree）は、口に tree=true を付けて木の並びの行を 50 行ずつ読む（list-tree-read.ts）。
 //     最初の 50 行をすぐ描き、続きは「もっと見る」を押したときだけ読む（裏で先に読まない）。件数（meta.tree）は続きの答えの新しい値で直す。
 //     読み直すたびに前の読みを止める（AbortController・画面を離れたときも）。止めた読みは失敗にしない。
+//   K-2069：状態・担当者・グループでまとめるとき（filter.groupBy）は、口に group_by を付けて 50 行ずつ読む（まとまりの順は口が決める）。
+//     まとまりの名前と件数（meta.groups）は続きの答えの新しい値で直す。木では読まない（平らな読みと同じ道）
 //     429 は待つ秒（retry_after_sec）を持ち、画面はその間「もう一度」を押せなくする（木の続きも）。
 //     窓から消した・元に戻した後（refresh）は、前の行を残したまま手元にあった行数の分を 1 頁目から読み直し、揃ったら 1 回で差し替える。
 //       失敗したら前の行を残して知らせる（reloadError・一覧全体を失敗の形に替えない）
@@ -18,6 +20,7 @@ import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import { call, type CallErr, type CallResult } from "@/lib/api/call";
 import type { OpName } from "@kaname/contracts";
 import { APPROVALS_KEY, ONCE, readApprovals, type ApprovalsAnswer } from "../create-ticket/ticket-shell";
+import { rowGroupsOf, type RowGroupBy, type RowGroups } from "./list-row-groups";
 import { mergeRows, totalsOf, type TreeTotals } from "./list-tree";
 import { TREE_FIRST_SIZE, askTree, readTreeAgain, readTreeMore, type TreeRead } from "./list-tree-read";
 
@@ -30,6 +33,8 @@ export type ListExtra = Readonly<Record<string, string>>;
 export interface Counts {
   overdue: number;
   today: number;
+  /** 期限が今日から今週の日曜まで（K-2069）。前の形の答えには無い */
+  week?: number;
   assigned: number;
   ai: number;
   approve: number;
@@ -38,7 +43,7 @@ export interface Counts {
 }
 
 const COUNT_KEYS = ["overdue", "today", "assigned", "ai", "approve"] as const;
-/** 答えの meta.counts が 5 つの整数の組ならその組（handed は整数で在れば足す）、それ以外（無い・形が違う）は null */
+/** 答えの meta.counts が 5 つの整数の組ならその組（week・handed は整数で在れば足す）、それ以外（無い・形が違う）は null */
 function countsOf(meta: Record<string, unknown>): Counts | null {
   const c = meta["counts"];
   if (typeof c !== "object" || c === null) return null;
@@ -50,6 +55,7 @@ function countsOf(meta: Record<string, unknown>): Counts | null {
     assigned: rec["assigned"] as number,
     ai: rec["ai"] as number,
     approve: rec["approve"] as number,
+    ...(Number.isInteger(rec["week"]) ? { week: rec["week"] as number } : {}),
     ...(Number.isInteger(rec["handed"]) ? { handed: rec["handed"] as number } : {}),
   };
 }
@@ -81,6 +87,8 @@ export interface ListItem {
   depth?: number;
   /** 木の並びで読んだ行の位置（口に tree=true を付けたときだけ在る・K-1675）。段（一番上が 0）・木の上の親・すぐ下の子の数（まだ返していない子も）・絞り込みの外の親か */
   tree?: { depth: number; parent_id: string | null; child_count: number; context: boolean };
+  /** まとまりの id（口に group_by を付けたときだけ在る・無い物は null・K-2069） */
+  group_id?: string | null;
   /** 追加項目の値（項目の id → 値）。口に cf_fields を付けたときだけ在る（K-1596） */
   custom?: Record<string, unknown>;
 }
@@ -101,6 +109,8 @@ export type ListState =
       next: string | null;
       first: boolean;
       tree?: TreeTotals;
+      /** 行のまとまり（group_by で読んだ・K-2069） */
+      groups?: RowGroups;
     };
 
 /** 続きの読み・読み直しの失敗（前の行を残したまま知らせる）。waitSec は 429 で待つ秒（無ければ null） */
@@ -164,6 +174,8 @@ export interface ListFilter {
   extra?: Readonly<Record<string, string>>;
   /** 親子の木で出す（K-1594）：口に tree=true を付けて木の並びで読む。一覧・グループの一覧だけ（自分に関わるものでは効かない） */
   tree?: boolean;
+  /** 行のまとめ方（K-2069）：口に group_by を付けて、まとまりの順に読む。木と一緒なら木は読まない */
+  groupBy?: RowGroupBy | null;
 }
 
 /** 口に渡す見え方（一覧の口が知るのは mine と all だけ。概要・カンバン・カレンダー・ガントのときは一覧の口を読まない） */
@@ -178,6 +190,7 @@ const baseQueryOf = (view: ListView, f: ListFilter): ListQueryBase => ({
   view: apiViewOf(view),
   ...(f.q ? { q: f.q } : {}),
   ...(f.scopeId ? { scope_id: f.scopeId } : {}),
+  ...(f.groupBy ? { group_by: f.groupBy } : {}),
 });
 const queryOf = (view: ListView, f: ListFilter): ListQuery => ({ ...baseQueryOf(view, f), limit: PAGE_SIZE });
 /** 絞りの組の印（問い合わせの印に含める。並びが違っても同じ組なら同じ印） */
@@ -208,7 +221,8 @@ export function useTicketList(view: ListView, enabled: boolean, filter: ListFilt
   const extraSig = extraKey(filter.extra);
   const extra = useMemo(() => extraOf(extraSig), [extraSig]);
   // 木にするのは一覧・グループの一覧だけ（自分に関わるものは期限の区切り・平ら）
-  const tree = filter.tree === true && view === "all";
+  const groupBy = filter.groupBy ?? null;
+  const tree = filter.tree === true && view === "all" && groupBy === null;
   const [counts, setCounts] = useState<Counts | null>(null);
   const [list, setList] = useState<ListState>({ state: "loading" });
   /** 今の見え方とグループ（言葉だけを替えたときは、読んだ行を残して読み直す） */
@@ -224,7 +238,7 @@ export function useTicketList(view: ListView, enabled: boolean, filter: ListFilt
   const filtered = q !== "" || scopeId !== null || extraSig !== "";
   /** 今の問い合わせ（見え方・言葉・グループ）。続きの答えは、始めた時と今が同じときだけ描く */
   const asked = useRef("");
-  asked.current = `${view}|${q}|${scopeId ?? ""}|${extraSig}|${tree ? "tree" : "flat"}`;
+  asked.current = `${view}|${q}|${scopeId ?? ""}|${extraSig}|${tree ? "tree" : (groupBy ?? "flat")}`;
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState<ReadError | null>(null);
   const seq = useRef(0);
@@ -251,7 +265,7 @@ export function useTicketList(view: ListView, enabled: boolean, filter: ListFilt
     const stop = new AbortController();
     abort.current = stop;
     void (async () => {
-      const f = { q, scopeId, ...(extra ? { extra } : {}) };
+      const f = { q, scopeId, groupBy, ...(extra ? { extra } : {}) };
       const r = tree
         ? await askTree(baseQueryOf(view, f), TREE_FIRST_SIZE, null, stop.signal)
         : await safeCall(() => call("listTickets", { query: queryOf(view, f), screenId: "tickets" }));
@@ -274,10 +288,11 @@ export function useTicketList(view: ListView, enabled: boolean, filter: ListFilt
         next: nextOf(r.meta),
         first,
         ...(tree ? { tree: totalsOf(r.meta) } : {}),
+        ...(groupBy ? { groups: rowGroupsOf(groupBy, r.meta) } : {}),
       });
       if (restartNote) setMoreError({ code: restartNote, waitSec: null });
     })();
-  }, [view, q, scopeId, extra, filtered, tree]);
+  }, [view, q, scopeId, extra, filtered, tree, groupBy]);
 
   useEffect(() => {
     okNow.current = list.state === "ok";
@@ -348,7 +363,7 @@ export function useTicketList(view: ListView, enabled: boolean, filter: ListFilt
           reload();
         } else setMoreError({ code: codeOf(failed), waitSec });
       };
-      const filters = { q, scopeId, ...(extra ? { extra } : {}) };
+      const filters = { q, scopeId, groupBy, ...(extra ? { extra } : {}) };
       const signal = abort.current?.signal;
       if (list.tree && signal) {
         const onPage = (now: TreeRead) => {
@@ -368,12 +383,15 @@ export function useTicketList(view: ListView, enabled: boolean, filter: ListFilt
         if (old()) return;
         if (r?.ok) {
           const more = listOf(r.data);
-          setList((cur) => (cur.state === "ok" ? { ...cur, rows: [...cur.rows, ...more], next: nextOf(r.meta) } : cur));
+          const groups = groupBy ? { groups: rowGroupsOf(groupBy, r.meta) } : {};
+          setList((cur) =>
+            cur.state === "ok" ? { ...cur, rows: [...cur.rows, ...more], next: nextOf(r.meta), ...groups } : cur,
+          );
         }
         end(r?.ok ? undefined : r, null);
       });
     },
-    [list, reloading, view, q, scopeId, extra, reload],
+    [list, reloading, view, q, scopeId, extra, groupBy, reload],
   );
 
   return { list, loadingMore, moreError, reloading, reloadError, reload, refresh, loadMore, counts };

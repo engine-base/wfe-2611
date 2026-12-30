@@ -4,17 +4,26 @@
 import type { Counts, ListExtra } from "@/features/F4/ticket-list/use-ticket-list";
 import { FILTER_KEYS, without } from "../saved/filter-params";
 
-export type FocusKey = "all" | "overdue" | "today" | "assigned" | "ai" | "approve" | "handed";
+export type FocusKey = "all" | "overdue" | "today" | "week" | "assigned" | "ai" | "approve" | "handed";
 
 export interface Focus {
   key: FocusKey;
   params: (today: string, me: string) => Record<string, string>;
 }
 
+/** その日を含む週（月曜から）の日曜（YYYY-MM-DD） */
+export function sundayOf(day: string): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
 export const FOCUS: readonly Focus[] = [
   { key: "all", params: () => ({}) },
   { key: "overdue", params: () => ({ overdue: "true" }) },
   { key: "today", params: (today) => ({ due_from: today, due_to: today, done: "false" }) },
+  // 今日から今週の日曜まで（週は月曜から・数の札 week と同じ・K-2069）。日曜は「今日まで」と同じ組になる
+  { key: "week", params: (today) => ({ due_from: today, due_to: sundayOf(today), done: "false" }) },
   { key: "assigned", params: (_t, me) => ({ assignee_id: me, done: "false" }) },
   { key: "ai", params: () => ({ delegated: "true", done: "false" }) },
   { key: "approve", params: () => ({ approving: "true", done: "false" }) },
@@ -25,6 +34,7 @@ export const FOCUS: readonly Focus[] = [
 export const COUNT_OF: Readonly<Record<Exclude<FocusKey, "all">, keyof Counts>> = {
   overdue: "overdue",
   today: "today",
+  week: "week",
   assigned: "assigned",
   ai: "ai",
   approve: "approve",

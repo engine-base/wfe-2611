@@ -121,18 +121,15 @@ const always = (key: string, label: string): CheckItem => ({ key, label, checked
 
 function MineSettings({ name }: { name: string }) {
   const view = useMineView();
-  const cards = [
-    ...CARD_DEFS.map((d) => check(d.key, d.label, !view.hiddenCards.includes(d.key))),
-    check("week", "今週まで", false, true),
-  ];
+  const cards = CARD_DEFS.map((d) => check(d.key, d.label, !view.hiddenCards.includes(d.key)));
   const sideOf = (key: SideKey, label: string) => check(key, label, !view.hiddenSide.includes(key));
   const side = [
     sideOf("approvals", "自分の承認を待っているもの"),
     sideOf("ai-now", aiNowTitle(name)),
     sideOf("notices", "最近のお知らせ"),
-    check("moves", "自分が担当・承認するものの動き", false, true),
+    sideOf("moves", "自分が担当・承認するものの動き"),
   ];
-  // 入れるもの：担当しているもの・承認するもの・渡されたものは、いつも入る（D-203.1）。3 つ目はまだ使えない
+  // 入れるもの：担当しているもの・承認するもの・渡されたものは、いつも入る（D-203.1）。3 つ目は上の 2 つと別の意味が決まっていないので押せないまま（D-220.4）
   const include = [
     always("mine", "担当しているもの"),
     always("approve", "承認するもの・渡されたもの"),
@@ -143,8 +140,8 @@ function MineSettings({ name }: { name: string }) {
       embedded
       cards={cards}
       side={side}
-      split="due"
-      pendingSplit={["group", "state"]}
+      split={view.split}
+      onSplit={view.setSplit}
       include={include}
       onToggle={(list, key, on) => (list === "cards" ? view.toggleCard(key, on) : view.toggleSide(key as SideKey, on))}
     />

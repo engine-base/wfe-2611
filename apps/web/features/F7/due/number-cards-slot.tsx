@@ -29,6 +29,7 @@ export const CARD_DEFS: readonly { key: CardKey; label: string; tone: NumberCard
   { key: "today", label: "今日まで", tone: "neutral" },
   { key: "approve", label: "自分が承認", tone: "warning" },
   { key: "ai", label: "AI が動いている", tone: "neutral" },
+  { key: "week", label: "今週まで", tone: "neutral" }, // はじめは出さない（表示設定で選ぶ・K-2069）
 ];
 
 export function NumberCardsSlot({ extra, onExtra, counts }: NumberCardsSlotProps) {
