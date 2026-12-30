@@ -204,7 +204,9 @@ export async function joinMakeFavorite(page: Page, me: Newcomer, host: Newcomer,
     const row = (await rows()).filter({ hasText: group });
     await expect(row).toHaveCount(1);
     if (press === byMouse) await row.hover();
-    await press(button(row, `${group}のメニュー`));
+    const more = button(row, `${group}のメニュー`);
+    await expect(more, "「…」が見えている（透明のままにしない）").toHaveCSS("opacity", "1");
+    await press(more);
     await press(page.getByRole("menuitem", { name: item, exact: true }));
   };
   const first = async (when: string): Promise<void> => {
