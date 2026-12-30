@@ -1,13 +1,13 @@
 // 一覧の表のまとめ方（K-2069・D-220.2・listTickets の group_by）。DB に触らない純粋な関数だけ。
 //   入る行：絞り込みに合う行の全部（一覧と同じ）。親子の段は組まない（絞り込みの外の親も出さない）。
-//   まとまり：状態（stage）は会社の段の並び、担当者（assignee）は名前の順。担当者なしは最後（id が null）。
+//   まとまり：状態（stage）は会社の段の並び、担当者（assignee）とグループ（scope）は名前の順。担当者なし・自分に見えないグループは最後（id が null）。
 //   並び：まとまりの中は、選んだ並び（sort）のまま。まとまりを親・チケットを子にした木（tree.ts）で並べるので、続きの鍵も同じ物を使う：
 //     続きは「前に返したまとまりの、前に返した行の後ろ」から始まり、まとまりの途中で切れても次の頁の頭でつながる。
 //     まとまりの位置は、何番目かでなくまとまり自身の値（段の並びの番号・名前の字）で持つ：間にまとまりが増えても減ってもずれない。
 //   まとまりは行（data・limit）に入れず、全部のまとまりの名前と件数を meta.groups に付ける（どの頁でも全部の分の値）
 import { buildTree, compareKeys, type Bone, type Dir, type Tree, type TreeRow } from "./tree.js";
 
-export const LIST_GROUPS = ["stage", "assignee"] as const;
+export const LIST_GROUPS = ["stage", "assignee", "scope"] as const;
 export type ListGroup = (typeof LIST_GROUPS)[number];
 
 /** 1 本目の文の 1 行。k0・k1 は並びの値（tree.ts の Bone と同じ） */
@@ -17,7 +17,7 @@ export interface ListGroupBone {
   k1: number;
   groupId: string | null;
   groupName: string | null;
-  /** 段の並びの番号（担当者のまとめ方では null） */
+  /** 段の並びの番号（担当者・グループのまとめ方では null） */
   groupPosition: number | null;
 }
 export interface ListGroupHead {

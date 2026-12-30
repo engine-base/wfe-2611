@@ -171,9 +171,11 @@ describe("K-465 外枠の数と帯を 1 本で返す", () => {
     expect(Object.keys(s.workspace).sort()).toEqual(["id", "name"]);
     for (const g of s.groups)
       expect(Object.keys(g).sort()).toEqual([
+        "can_set_list_view", // K-2069（D-220.3）
         "color_key",
         "favorite",
         "id",
+        "list_view", // K-2069（D-220.3）
         "name",
         "open_count",
         "ticket_prefix",

@@ -209,7 +209,7 @@ describe("K-1673 一覧：直す前と同じ答え", () => {
     const x = await approvals();
     const p = await listOk(f, x.w.me, "view=mine&limit=100");
     expect(sorted(ids(p))).toEqual(sorted([x.t1, x.t2, x.t7, x.t8]));
-    expect(p.meta.counts).toEqual({ overdue: 0, today: 0, assigned: 2, ai: 0, approve: 2, handed: 0 });
+    expect(p.meta.counts).toEqual({ overdue: 0, today: 0, week: 0, assigned: 2, ai: 0, approve: 2, handed: 0 });
     expect(await readAll(f, x.w.me, "view=mine", 2)).toEqual(ids(p));
   });
 

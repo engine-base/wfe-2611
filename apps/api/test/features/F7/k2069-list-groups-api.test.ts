@@ -1,7 +1,8 @@
 // K-2069「一覧を状態・担当でまとめる」の口の試験（listTickets の group_by・本物の Postgres）。行 ID（K2069-API-…）は 11_tickets/K-2069.md の表の行と 1 対 1。
 //   土台は K-472 の list.harness.ts
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
+  addApproval,
   expectUnreadableCursor,
   fieldsOf,
   ids,
@@ -29,7 +30,7 @@ const L = (w: World, query: string) => listOk(f, w.me, query);
 const metaOf = (p: Page) => p.meta as unknown as Meta;
 async function due(w: World, day: string | null, o: Parameters<typeof make>[2] = {}): Promise<string> {
   const t = await make(f, w, o);
-  await setCols(f, t.id, { due_on: day });
+  await setCols(f, t.id, { due_on: day, start_on: null }); // 開始日は作った日が入る（K-1605）。期限より後にならないよう空にする
   return t.id;
 }
 
@@ -106,5 +107,40 @@ describe("一覧の表のまとめ方（group_by）", () => {
     for (const role of ["client", "ops"] as const)
       expect((await f.req("GET", "/tickets?view=all&group_by=stage", { headers: f.as(w.me, role) })).status).toBe(403);
     expect((await f.req("GET", "/tickets?view=all&group_by=stage")).status).toBe(401);
+  });
+
+  it("K2069-API-006 グループごと：名前の順にまとまる。自分に見えないグループの物（承認するだけ）は、名前も id も出さずに最後の「なし」に入る", async () => {
+    const w = await makeWorld(f);
+    const seen = await due(w, "2027-02-01");
+    const grp = await outsideGroup(f, w);
+    const writer = await f.person(w.tenantId, grp, { name: "外の書く人", ticketAbility: "edit" });
+    const hidden = await make(f, { ...w, me: writer }, { assignee: writer, scope: grp, by: writer });
+    await addApproval(f, w, hidden.id, w.me, grp, writer);
+    const p = await L(w, "view=mine&group_by=scope");
+    expect(ids(p)).toEqual([seen, hidden.id]);
+    expect(p.data.map((r) => r["group_id"])).toEqual([w.root, null]);
+    expect(metaOf(p).groups?.map((g) => [g.id, g.count])).toEqual([
+      [w.root, 1],
+      [null, 1],
+    ]);
+    expect(JSON.stringify(metaOf(p).groups)).not.toContain(grp);
+  });
+
+  it("K2069-API-007 今週まで：数の札 week は、期限が今日から今週の日曜までの完了でない物。昨日・来週の月曜・完了は数えない。日曜は今日だけ", async () => {
+    const w = await makeWorld(f);
+    for (const day of ["2026-11-19", "2026-11-20", "2026-11-22", "2026-11-23"]) await due(w, day);
+    await setStage(f, await due(w, "2026-11-21"), "done");
+    const week = async () => (await L(w, "view=mine")).meta.counts?.week;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-11-20T03:00:00Z")); // 金曜
+      expect(await week()).toBe(2);
+      vi.setSystemTime(new Date("2026-11-22T14:59:00Z")); // 日本時間の日曜 23:59
+      expect(await week()).toBe(1);
+      vi.setSystemTime(new Date("2026-11-22T15:01:00Z")); // 日本時間の月曜
+      expect(await week()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

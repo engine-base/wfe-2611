@@ -10,7 +10,7 @@ META = {
     "listTickets": {
         "next_cursor": {"type": "string", "nullable": True},   # 次の分の鍵（keyset・最後の分は null）。総数は返さない（D-144.3・K-92）
         # 数の札（K-474・D-128.111）：自分に関わるもの（view=mine）の 1 回目（cursor なし）の答えだけに付く。完了は数えない。handed は渡されて自分がまだ答えていない物（K-2044・D-203.1）
-        "counts": {"type": "object", "properties": {"overdue": {"type": "integer"}, "today": {"type": "integer"}, "assigned": {"type": "integer"}, "ai": {"type": "integer"}, "approve": {"type": "integer"}, "handed": {"type": "integer"}}},
+        "counts": {"type": "object", "properties": {"overdue": {"type": "integer"}, "today": {"type": "integer"}, "week": {"type": "integer"}, "assigned": {"type": "integer"}, "ai": {"type": "integer"}, "approve": {"type": "integer"}, "handed": {"type": "integer"}}},
         # 木の並び（K-1675）：tree=true の答えだけに付く。total は絞り込みに合う全部の件数・context_total は絞り込みの外の親の件数（まだ返していない分も）。付けない一覧は総数を返さないまま（D-144.3）
         "tree": {"type": "object", "properties": {"total": {"type": "integer"}, "context_total": {"type": "integer"}}},
         # ガントの期間（K-1678）：gantt=true の答えだけに付く。絞り込みに合う期限のある行の全部の、一番早い開始〜一番遅い期限（まだ返していない分も・絞り込みの外の親は入れない・0 件は null）。gantt=true の tree はガントに出る行の件数
@@ -24,7 +24,7 @@ META = {
     },
 }
 LIST_DETAILS = {
-    "listTickets": {"limit_max": 100, "desc": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認・渡されたもので絞る・くり返すチケットで絞る・並べる・見せる欄を足す・id を並べて引く〈ids＝uuid をコンマでつないで 100 個まで〉・追加項目で絞る・条件のまとまり〈どれか 1 つ／全部に当てはまる〉で絞る・追加項目の値を足す・親の下に子を並べた木の順で返す〈tree＝true〉・ガントの行を棒の範囲と期間つきで返す〈gantt＝true〉・ガントを担当者かマイルストーンでまとめる〈gantt_group・まとまりはmeta.groups〉・一覧を状態か担当者でまとめて返す〈group_by・行にgroup_id・まとまりはmeta.groups〉・開始日〜期限が期間に掛かる物で絞る〈span_from・span_to〉・帯で描く分と日ごとの件数を引く〈span_days_from＝最初の日・件数はmeta.days〉・日ごとの先の2件と件数を引く〈days_from＝最初の日・件数はmeta.days〉・期限切れの印）", "meta": "{ next_cursor, counts?, tree?, period?, days?, groups? }"},
+    "listTickets": {"limit_max": 100, "desc": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認・渡されたもので絞る・くり返すチケットで絞る・並べる・見せる欄を足す・id を並べて引く〈ids＝uuid をコンマでつないで 100 個まで〉・追加項目で絞る・条件のまとまり〈どれか 1 つ／全部に当てはまる〉で絞る・追加項目の値を足す・親の下に子を並べた木の順で返す〈tree＝true〉・ガントの行を棒の範囲と期間つきで返す〈gantt＝true〉・ガントを担当者かマイルストーンでまとめる〈gantt_group・まとまりはmeta.groups〉・一覧を状態か担当者かグループでまとめて返す〈group_by・行にgroup_id・まとまりはmeta.groups〉・開始日〜期限が期間に掛かる物で絞る〈span_from・span_to〉・帯で描く分と日ごとの件数を引く〈span_days_from＝最初の日・件数はmeta.days〉・日ごとの先の2件と件数を引く〈days_from＝最初の日・件数はmeta.days〉・期限切れの印）", "meta": "{ next_cursor, counts?, tree?, period?, days?, groups? }"},
 }
 # 問い合わせの値域を契約に書く（K-468 の仕組み・口が 422 にするのは契約に書ける形に合わない値だけ）
 #   view：mine か all。done：true か false。q：送られたままの文字で 100 文字まで（query.ts の Q_MAX）。
@@ -58,7 +58,7 @@ QUERY_RANGES = {
         "groups": {"maxLength": 2479},   # K-2055：条件のまとまり `any,<欄>:<値>,…;all,…`（まとまり 4 つ × 行 8 つ＝(3＋8×77)×4＋「;」3）。形・数は口（groups.ts）が見る
         "days_from": {"format": "date", "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}$"},   # K-1679：日ごとの読みの最初の日（ほかの日付の欄と同じ形）
         "gantt_group": {"enum": ["assignee", "milestone"]},   # K-2056：ガントのまとめ方。gantt=true のときだけ効き、ほかの読みでは見ない（断らない）
-        "group_by": {"enum": ["stage", "assignee"]},   # K-2069：一覧の表のまとめ方。まとまりの順 → 選んだ並びの順に返し、続きの鍵はまとまりの途中から続く。ガントと日ごとの読みでは見ない（断らない）。tree=true と一緒ならこちらの形で返す
+        "group_by": {"enum": ["stage", "assignee", "scope"]},   # K-2069：一覧の表のまとめ方。まとまりの順 → 選んだ並びの順に返し、続きの鍵はまとまりの途中から続く。ガントと日ごとの読みでは見ない（断らない）。tree=true と一緒ならこちらの形で返す
         "span_from": {"format": "date", "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}$"},   # K-2056：開始日〜期限がこの日以降に掛かる物
         "span_to": {"format": "date", "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}$"},   # K-2056：開始日〜期限がこの日以前に掛かる物
         "span_days_from": {"format": "date", "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}$"},   # K-2056：帯で描く読みの最初の日（42 日ぶん）。days_from と一緒なら days_from の形で返す

@@ -35,6 +35,8 @@ export interface Counts {
   ai: number;
   approve: number;
   handed: number;
+  /** 今日から今週の日曜までの期限（K-2069） */
+  week: number;
 }
 export interface Page {
   data: Item[];

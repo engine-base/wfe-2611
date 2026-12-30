@@ -65,6 +65,8 @@ const LINES: Record<string, (r: LineRow) => string> = {
   },
   "scope.create": (r) => named("グループ", r.target_label, "を作った"),
   "scope.update": (r) => named("グループ", r.target_label, "を直した"),
+  // グループの一覧の既定の見え方（K-2069・D-220.3）
+  "scope.list_view": (r) => named("グループ", r.target_label, "の一覧の既定の見え方を変えた"),
   "layer.create": (r) => named("層", r.target_label, "を足した"),
   "layer.update": (r) => named("層", r.target_label, "を直した"),
   "workspace.renamed": (r) => {

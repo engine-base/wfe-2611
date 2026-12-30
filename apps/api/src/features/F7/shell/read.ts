@@ -37,7 +37,7 @@ select m.id, m.display_name, m.role_id, t.id as tenant_id, nullif(btrim(t.name),
 
 // ② 自分に見えるグループと件数。グループの表の行の守り（scopes_tenant_read）は会社の全員に全グループを見せるので、見える範囲は
 //   visible_scopes（席の層の木・所属の木・view/edit の権限の木）で口の文が絞る。件数はそのグループとその下のグループの、完了でない・消していない・自分に見えるチケット
-//   （一覧でそのグループを選んだときの件数と同じ数え方・K-92）。writable は tickets の edit を持つか（listScopes の meta.writable と同じ判定）
+//   （一覧でそのグループを選んだときの件数と同じ数え方・K-92）。list_view はグループの一覧の既定の見え方（K-2069）。writable は tickets の edit を持つか（listScopes の meta.writable と同じ判定）
 //   見える範囲（vis）は 1 回だけ引き、チケットはグループごとに 1 回だけ数えて（per_scope）、上のグループへ足し上げる（by_root）。
 //   行の守り（tickets・ticket_stages）は 1 行ごとに関数を呼ぶので、上のグループの数だけ同じチケットを読み直す形・チケットごとに段を引く形に戻さない（K-1673）
 const GROUPS_SQL = `
@@ -63,6 +63,7 @@ by_root as (
 select s.id, s.name, s.ticket_prefix, s.color as color_key,
        has_permission(app.user_id(), 'tickets', s.id, 'edit') as writable,
        (s.id = any(app.scope_favorite_ids())) as favorite,
+       s.list_view, app.manages_scope(s.id) as can_set_list_view,
        coalesce(r.n, 0) as open_count
   from scopes s
   left join by_root r on r.root_id = s.id
@@ -91,6 +92,10 @@ interface GroupRow {
   writable: boolean;
   /** 自分がお気に入りに入れたグループ（K-1918・並びの上に集める） */
   favorite: boolean;
+  /** グループの一覧の既定の見え方（無ければ null・K-2069） */
+  list_view: Record<string, unknown> | null;
+  /** 自分がその既定を決められるか（そのグループのマネージャー・管理者） */
+  can_set_list_view: boolean;
   open_count: number;
 }
 
@@ -131,6 +136,8 @@ export function createGetShell(appPool: pg.Pool, files?: ShellFiles): (a: HookAr
                 color_key: g.color_key,
                 writable: g.writable,
                 favorite: g.favorite,
+                list_view: g.list_view,
+                can_set_list_view: g.can_set_list_view,
                 open_count: g.open_count,
               })),
               pc: { connected: head.pc_live, count: head.pc_count },

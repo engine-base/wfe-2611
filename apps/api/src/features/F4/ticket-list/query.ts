@@ -7,7 +7,7 @@
 //   tree（true で木の並び・K-1675）と gantt（true でガントの行・K-1678）は値だけ確かめる欄。木と木の続きの鍵は tree.ts、ガントの行は gantt.ts。
 //     gantt=true のときは並びが決まっているので、sort と tree は値の形だけ確かめて使わない
 //   gantt_group（K-2056・assignee・milestone）は gantt=true のときだけ効く（付けないガント・ほかの読みでは値の形だけ確かめて使わない）。gantt-groups.ts。
-//   group_by（K-2069・stage・assignee）は一覧の表のまとめ方。ガント・日ごとの読みでは値の形だけ確かめて使わない（tree と一緒ならこちらが勝つ）。list-groups.ts。
+//   group_by（K-2069・stage・assignee・scope）は一覧の表のまとめ方。ガント・日ごとの読みでは値の形だけ確かめて使わない（tree と一緒ならこちらが勝つ）。list-groups.ts。
 //   span_from・span_to（開始日〜期限が期間に掛かる物）と span_days_from（帯のための日ごとの読み・続きの鍵なし）は spans.ts（K-2056）。days_from と一緒なら days_from の形で返す。
 //   days_from（日ごとの読み・K-1679）は days.ts。続きの鍵とは一緒に使えない（409・E-LST-001）。
 //   並びの表（SORTS）と見せる欄（FIELD_KEYS）の値の確かめもここ（sort・fields は where に足さない欄）。K-474 は数の札を足す。

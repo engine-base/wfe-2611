@@ -132,7 +132,7 @@ describe("帯のための日ごとの読み（span_days_from）", () => {
     const empty = await L(w, `view=mine&span_days_from=${FROM}`);
     expect(empty.data).toEqual([]);
     expect(metaOf(empty).days).toEqual([]);
-    expect(empty.meta.counts).toEqual({ overdue: 0, today: 0, assigned: 0, ai: 0, approve: 0, handed: 0 });
+    expect(empty.meta.counts).toEqual({ overdue: 0, today: 0, week: 0, assigned: 0, ai: 0, approve: 0, handed: 0 });
     await at(w, "2027-02-01", "2027-02-01");
     await setStage(f, await at(w, "2027-02-01", "2027-02-01"), "done");
     const count = async (extra: string) =>

@@ -129,7 +129,7 @@ describe("日ごとの先の 2 件と件数（days_from）", () => {
     const mine = await L(w, `view=mine&days_from=${FROM}`);
     expect(mine.data).toEqual([]);
     expect(daysOf(mine)).toEqual([]);
-    expect(mine.meta.counts).toEqual({ overdue: 0, today: 0, assigned: 0, ai: 0, approve: 0, handed: 0 });
+    expect(mine.meta.counts).toEqual({ overdue: 0, today: 0, week: 0, assigned: 0, ai: 0, approve: 0, handed: 0 });
   });
 
   it("K1679-API-007 断り：続きの鍵と一緒なら 409・E-LST-001（今までの読みで返った正しい鍵でも）・暦に無い日は 422 で欄は days_from", async () => {

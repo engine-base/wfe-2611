@@ -168,6 +168,9 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     "外枠の自分だけの印（左のメニューのお気に入り）。Claude から変える用が無い（K-1918）": (
         "setScopeFavorite", "unsetScopeFavorite",
     ),
+    "画面の一覧の見え方（グループの全員の既定）。Claude の答えの形は変わらない（K-2069）": (
+        "setScopeListView",
+    ),
     "画像の見た目（顔・会社の印）。Claude から変える用が薄い・画像を Claude の中で確かめられない": (
         "uploadAvatar", "uploadWorkspaceLogo",
     ),
