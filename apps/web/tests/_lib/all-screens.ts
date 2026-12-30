@@ -82,8 +82,7 @@ export async function storeScreens(browser: Browser, page: Page, me: Newcomer): 
   const wish = await requestOnScreen(guest.page, "見積をお願いします").finally(() => guest.ctx.close());
   if (!wish.id) throw new Error(`依頼を出す口が ${wish.status}`);
   return [
-    // 不具合：ページを選んでいない /knowledge には見出し 1 が無い（空の案内は h2）。直ったら h1 を見る形に替える
-    { path: "/knowledge", h1: null, text: "左の木からページを選んでください" },
+    { path: "/knowledge", h1: "ナレッジ" }, // ページを選んでいない時の見出し 1 は、読み上げだけの字
     { path: `/knowledge/${k}`, h1: know },
     { path: "/requests", h1: /./ },
     { path: `/requests/${wish.id}`, h1: /./ },

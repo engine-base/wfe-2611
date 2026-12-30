@@ -21,6 +21,7 @@ import {
 import type { MouseEvent, ReactNode } from "react";
 import { Button } from "@/components/k";
 import { GroupMark } from "@/components/k/color-tag";
+import { isPlainClick } from "@/lib/plain-click";
 import { adminHref } from "./approvals-shape";
 import type { AdminCounts, ShelfKind, TreeData, TreeGroup, TreeNode, TreePage } from "./types";
 import "./knowledge.css";
@@ -78,7 +79,7 @@ export interface TreeActs {
 function openPage(acts: TreeActs | undefined, id: string) {
   return acts?.onOpenPage
     ? (e: MouseEvent<HTMLAnchorElement>) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        if (!isPlainClick(e)) return;
         e.preventDefault();
         acts.onOpenPage?.(id);
       }
@@ -305,7 +306,7 @@ function AdminNav({
     return {
       href: adminHref(key),
       onClick: (e: MouseEvent<HTMLAnchorElement>) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        if (!isPlainClick(e)) return;
         e.preventDefault();
         onAdminList(key);
       },

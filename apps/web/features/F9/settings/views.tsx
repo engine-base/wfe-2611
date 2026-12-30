@@ -10,6 +10,7 @@ import { ColorFace, type ColorLook } from "@/components/k/color-tag";
 import type { ColorKey } from "@/components/k/color-of";
 import type { Block, Doc } from "@kaname/contracts";
 import { DocEditor } from "@/features/F4/doc/editor";
+import { isPlainClick } from "@/lib/plain-click";
 import { FIELD_TYPE_OPTIONS, isChoiceType, typeKey, type FieldOption } from "./fields-shape";
 import { OptionColorButton, OptionsEditor } from "./options-editor";
 import { EditRowForm, MockEditRow } from "./row-parts";
@@ -146,7 +147,7 @@ export function KindsPanel({
 }) {
   const k = kinds.find((x) => x.id === current) ?? kinds[0]!;
   const pick = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!onSelect || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (!onSelect || !isPlainClick(e)) return;
     e.preventDefault();
     onSelect(id);
   };
@@ -604,7 +605,7 @@ export function FieldsPanel({
 }) {
   const f = fields.find((x) => x.id === current) ?? fields[0]!;
   const pick = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!onSelect || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (!onSelect || !isPlainClick(e)) return;
     e.preventDefault();
     onSelect(id);
   };

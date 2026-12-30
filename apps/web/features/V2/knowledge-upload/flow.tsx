@@ -254,7 +254,12 @@ export function KnowledgeUploadFlow({
           doc={base.doc}
         />
       );
-    return <Empty title="左の木からページを選んでください" />;
+    return (
+      <>
+        <h1 className="sr-only">ナレッジ</h1>
+        <Empty title="左の木からページを選んでください" />
+      </>
+    );
   };
 
   return (

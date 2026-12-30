@@ -7,6 +7,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { useEffect, useState, type MouseEvent } from "react";
+import { isPlainClick } from "@/lib/plain-click";
 
 const LOGIN_HREF = "/login" as Route;
 /** 前が無い履歴の項目の印（history.state に足す。Next の内部の state は残す） */
@@ -52,7 +53,7 @@ export function LegalBack() {
 
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // 修飾キーつき（新しいタブで開く など）はブラウザに任せる
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (!isPlainClick(e)) return;
     if (markedNoBack() || !canGoBack()) return; // /login へ（リンクのまま）
     e.preventDefault();
     window.history.back();

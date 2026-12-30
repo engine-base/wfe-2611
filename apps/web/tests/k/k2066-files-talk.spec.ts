@@ -95,7 +95,7 @@ test("K2066-UI-011 チケットを作る画面の右：付けて送ると、書�
   await expect(side).toBeVisible();
   await attachAndSend(page, side, chatBox(page));
   await expect.poll(() => t.says[0]?.body).toMatchObject({ text: WORDS, attachment_ids: IDS });
-  expect(t.says[0]!.body).toHaveProperty("draft");
+  await expect.poll(() => t.says[0]?.body).toHaveProperty("draft");
 });
 
 // ---------------------------------------------------------------- ゲストの場所（本物の頁・ログインは本物の人）

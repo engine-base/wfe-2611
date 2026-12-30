@@ -448,7 +448,12 @@ function Main({ pageId, tree, page, merged, editing, setEditing, onBack, onRetry
         </Empty>
       );
     }
-    return <Empty title="左の木からページを選んでください" />;
+    return (
+      <>
+        <h1 className="sr-only">ナレッジ</h1>
+        <Empty title="左の木からページを選んでください" />
+      </>
+    );
   }
   if (page.isError && page.error) {
     if (page.error.noAccess) {

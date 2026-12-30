@@ -88,7 +88,7 @@ test("K2066-UI-002 やり取り：上げている間は「やめる」、上げ�
   await sendBtn(page).click();
   await expect.poll(() => t.posts.length).toBe(1);
   expect(t.posts[0]!.body).not.toHaveProperty("attachment_ids");
-  expect(f.dones, "やめた物は上げ終えない").toBe(1);
+  await expect.poll(() => f.dones, { message: "やめた物は上げ終えない" }).toBe(1);
 });
 
 test("K2066-UI-003 上限と断り：大きさ・種類・空・数・合計の量を、口の決まりの値で断って訳を出す。口の断りは「もう一度」を出さない", async ({
@@ -203,7 +203,7 @@ test("K2066-UI-005 本文の画像：「/」の小窓の「画像」を選ぶと
   await expect(page.getByText(/^本文の中に置けるのは画像/)).toBeVisible();
   await btn(page, "作る").click();
   await expect.poll(() => m.creates[0]?.["attachment_ids"]).toEqual([fileId(1)]);
-  expect(JSON.stringify(m.creates[0])).toContain(`"attachment_id":"${fileId(1)}"`);
+  await expect.poll(() => JSON.stringify(m.creates[0])).toContain(`"attachment_id":"${fileId(1)}"`);
 });
 
 /** 本文を保存する口の体（道具の calls は attachment_ids を持たない） */

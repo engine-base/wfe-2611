@@ -7,6 +7,7 @@ import type { DragEvent, MouseEvent, ReactNode } from "react";
 import { Flame } from "lucide-react";
 import { ColorTag, KSelect, type KOption } from "@/components/k";
 import { StaleNote, staleAttrs } from "@/components/k/stale";
+import { isPlainClick } from "@/lib/plain-click";
 import "../../F4/ticket-list/ticket-list.css";
 import "./calendar.css";
 import { WEEKDAYS, type CalCell, type CalItem } from "./month";
@@ -20,7 +21,7 @@ export function openItemClick(number: string, onOpenItem?: (number: string) => v
   if (!onOpenItem) return {};
   return {
     onClick: (e: MouseEvent) => {
-      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (!isPlainClick(e)) return;
       e.preventDefault();
       onOpenItem(number);
     },
