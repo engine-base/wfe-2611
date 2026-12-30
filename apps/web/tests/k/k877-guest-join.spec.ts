@@ -170,14 +170,14 @@ test("K877-UI-004 入口 / ：役割がゲストの人はゲストの場所 /por
   await expect.poll(() => m.meReads, { message: "自分のことは 1 回だけ読む" }).toBe(1);
 });
 
-test("K877-UI-005 入口 / ：社内の人（役割 owner）は今までどおり・ゲストの場所へは送らず、はじめの設定の続き（途中の段）へ。進み具合の口を 1 回読む", async ({
+test("K877-UI-005 入口 / ：社内の人（役割 owner）はゲストの場所へは送らず、チケットの画面に入る。はじめの設定の途中でも、進み具合の口は読まない（D-220.6）", async ({
   page,
 }) => {
   const m = await mockGuest(page, "owner");
   await loginAs(page, owner.token);
   await page.goto("/");
-  await expect.poll(() => m.setupReads).toBe(1);
-  await expect(page).not.toHaveURL(/\/portal/);
+  await expect(page).toHaveURL(/\/tickets(\?|$)/);
+  expect(m.setupReads, "はじめの設定の途中かは見ない").toBe(0);
 });
 
 test("K877-UI-006 入口 / ：ログインしていない人はログインの画面へ（ゲストの振り分けより前に決まる・自分のことの口を呼ばない）", async ({

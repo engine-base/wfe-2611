@@ -15,7 +15,7 @@ test("K2069-UI-040 「記録」のタブの下の案内「運営の記録」を�
   ops.on.shell = () => ({ status: 200, body: { data: shellOf({ operator: { member_id: "op", caps } }) } });
   await mockWs(page);
   await signInOps(page, local(baseURL), `/ops/tenants/${WS_ID}?tab=log`, 1440);
-  const card = page.locator(".k-op-main .k-card").filter({ hasText: "全社の分は" });
+  const card = page.locator(".k-op-main .k-op-card").filter({ hasText: "全社の分は" });
   await expect(card).not.toContainText("準備中");
   await card.getByRole("link", { name: "運営の記録", exact: true }).click();
   await expectArrived(page, /\/ops\/audit$/);

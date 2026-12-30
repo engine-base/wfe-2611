@@ -114,14 +114,15 @@ test("K2068-UI-405 運営がスキル・フック・テンプレを 1 つずつ�
   await expect(toastOf(ops, `${template.name} の v2 を配りました`)).toBeVisible();
 
   // 運営の側：開き直しても、直した中身と版 2 が残る
-  for (const [id, name, words] of [
-    [skill.id, skill.name, summary],
-    [hook.id, hook.name, message],
-    [template.id, template.name, subject],
+  //   版の行の形は物で違う：テンプレだけ「v2（いまの版） ・ 月/日」（template-detail.tsx の versionLabel）
+  for (const [id, name, words, version] of [
+    [skill.id, skill.name, summary, /^v2 ・ \d+\/\d+$/],
+    [hook.id, hook.name, message, /^v2 ・ \d+\/\d+$/],
+    [template.id, template.name, subject, /^v2（いまの版） ・ \d+\/\d+$/],
   ] as const) {
     await openScreen(ops, { path: `/ops/skills?item=${id}`, h1: null, text: name });
     await expect(ops.getByRole("textbox", { name: "題名", exact: true })).toHaveText(name);
-    await expect(ops.getByText(/^v2 ・ \d+\/\d+$/).first(), `${name} の版`).toBeVisible();
+    await expect(ops.getByText(version).first(), `${name} の版`).toBeVisible();
     await expect(ops.getByText(words, { exact: true }).first(), `${name} の直した中身`).toBeVisible();
   }
 

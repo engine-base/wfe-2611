@@ -3,7 +3,16 @@
 //   字は下絵（features/F12/ops2/ops2-sample.ts の INBOX_ROWS・views-inbox.tsx）が正。時刻は日本時間。ブラウザ・口は使わない。
 //   行 ID は 11_tickets/K-976.md の表。テストはチケットを作る人が書き、実装する人は変えない
 import { describe, expect, it } from "vitest";
-import { inboxQuery, inboxSearch, laterOf, messageView, rowView, sideView } from "../features/F12/ops2/inbox-shape";
+import {
+  inboxQuery,
+  inboxSearch,
+  isDetail,
+  laterOf,
+  messageView,
+  rowView,
+  sideView,
+  type InqDetail,
+} from "../features/F12/ops2/inbox-shape";
 import { INBOX_ROWS } from "../features/F12/ops2/ops2-sample";
 import { detailOf, INBOX_A, ME } from "../tests/k/ops-inbox-mock";
 
@@ -50,6 +59,17 @@ describe("K-976 一覧と 1 件の字", () => {
       ["止まった実行（7 日）", "0 件"],
       ["請求", "期限を過ぎた請求 2 件"],
     ]);
+  });
+
+  it("K976-UN-006 付いてきた情報が無い（口は {} を返す）・一部が欠けた・null の 1 件も読め、付いてきた情報の行は出さない。物でない値は断る", () => {
+    const none: InqDetail["context"][] = [{}, { pc: true }, { path: "/tickets" }, null];
+    for (const context of none) {
+      const d = { ...detailOf(), context };
+      expect(isDetail(d), JSON.stringify(context)).toBe(true);
+      expect(sideView(d).context, JSON.stringify(context)).toBeNull();
+    }
+    expect(isDetail(detailOf())).toBe(true);
+    expect(isDetail({ ...detailOf(), context: "画面" })).toBe(false);
   });
 });
 

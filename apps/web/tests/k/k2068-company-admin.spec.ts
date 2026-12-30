@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { admin, hideRealBridge, uniq } from "../_lib/api";
 import { expectArrived } from "../_lib/arrive";
-import { adminMenu, button, dialog, h1, h2, login, otherPc, stepUp, tenantOf, toast } from "../_lib/e2e-3";
+import { adminMenu, button, dialog, h1, h2, login, menuOnPc, otherPc, stepUp, tenantOf, toast } from "../_lib/e2e-3";
 import { expectDisabled } from "../_lib/hydrated";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp, type Newcomer } from "../_lib/newcomer";
@@ -42,6 +42,9 @@ test("K2068-UI-301 会社モデル：管理者が台帳の形を変えると版�
 
   // 版は日本時間の 1 日に 1 つ。ここまでの変更を前の日の物にして、この後の変更を次の版にする
   await admin("update app.company_model_changes set changed_on = changed_on - 1 where tenant_id = $1", [tenant]);
+  // 台帳の画面は管理の枠の外：左のメニューの「ワークスペースの管理」から入る
+  await (await menuOnPc(page)).getByRole("link", { name: "ワークスペースの管理", exact: true }).click();
+  await expectArrived(page, /\/members$/);
   await adminMenu(page).getByRole("link", { name: "会社モデル", exact: true }).click();
   await expectArrived(page, /\/company-model$/, { message: "ワークスペースの管理の中から会社モデルを開く" });
   await expect(h1(page, "会社モデル")).toBeVisible();

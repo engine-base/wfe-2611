@@ -45,7 +45,8 @@ export interface InqWorkspaceStatus {
 /** getOpsInquiry の 1 件（K-948） */
 export interface InqDetail extends InqRow {
   messages: InqMessage[];
-  context: InqContext | null;
+  /** 付いてきた情報。付いてこなかった問い合わせは {}（2 段階認証の頼みなど）・欠けた値は口が落とす */
+  context: Partial<InqContext> | null;
   workspace_status: InqWorkspaceStatus;
   /** 2 段階認証で入れなくなった人の問い合わせ（K-2045）。ふつうの問い合わせは null */
   two_factor_help?: TwoFactorHelp | null;
@@ -147,6 +148,8 @@ export function sideView(d: InqDetail): SideView {
   const s = d.workspace_status;
   const plan = `${s.plan_name ?? "—"} ・ ${s.members} 人`;
   const c = d.context;
+  // 画面の道とブラウザがそろう時だけ 1 行にする（{} や欠けた物は「付いてきた情報なし」）
+  const hasContext = isStr(c?.path) && isStr(c?.browser);
   return {
     title: d.workspace.name,
     aside: plan,
@@ -156,8 +159,8 @@ export function sideView(d: InqDetail): SideView {
       ["止まった実行（7 日）", `${s.stuck_runs} 件`],
       ["請求", s.overdue === 0 ? "期限を過ぎた請求なし" : `期限を過ぎた請求 ${s.overdue} 件`],
     ],
-    context: c
-      ? `付いてきた情報：画面 ${c.path} ・ ${c.browser} ・ PC ${c.pc ? "つながっている" : "つながっていない"}`
+    context: hasContext
+      ? `付いてきた情報：画面 ${c?.path} ・ ${c?.browser} ・ PC ${c?.pc ? "つながっている" : "つながっていない"}`
       : null,
     href: `/ops/tenants/${encodeURIComponent(d.workspace.id)}`,
     peekHref: `/ops/tenants/${encodeURIComponent(d.workspace.id)}?peek=${encodeURIComponent(d.id)}`,
@@ -249,7 +252,7 @@ export function isDetail(v: unknown): v is InqDetail {
     (help === null || help === undefined || isHelp(help)) &&
     Array.isArray(d["messages"]) &&
     d["messages"].every(isMessage) &&
-    (c === null || c === undefined || (isObj(c) && isStr(c["path"]) && isStr(c["browser"]))) &&
+    (c === null || c === undefined || isObj(c)) &&
     isObj(s) &&
     isNum(s["members"]) &&
     isNum(s["stuck_runs"]) &&
