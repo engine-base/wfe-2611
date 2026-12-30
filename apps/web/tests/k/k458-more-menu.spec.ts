@@ -1,8 +1,8 @@
-// K-458「画面：詳細の頭の「…」のメニュー（複製する・版と差分を見るの 2 つだけが動く。ほかは押せない形）」の画面の試験（実 Chrome・実装より先に積む）。
+// K-458「画面：詳細の頭の「…」のメニュー」の画面の試験（実 Chrome・実装より先に積む）。
 //   正のモック：/dev/mock/f4 の f4-more-menu（下絵・2026-11-20・部品は features/F4/detail-more/views.tsx の MoreMenu）。
 //   「複製する」は K-446 の複製の小窓（DuplicateFlow）を開き、「版と差分を見る」は K-449 の版と差分の頁（/tickets/:id/versions・小窓ではなく頁）へ移るだけ（2026-11-22 の作り直し）。
 //   小窓・頁の中身の細かい確かめ（題名・期限・チェック・戻す・差分）は K-446・K-449 の試験が持つ。この試験は「…」から開いた複製の小窓と、移った先の頁が
-//   最後まで動く（死にボタンでない）ことと、押せない 7 項目・メニューの開閉・キー操作・焦点・幅・見た目を見る。
+//   最後まで動く（死にボタンでない）ことと、押せない形の「ひな形にする」（本文が空）・メニューの開閉・キー操作・焦点・幅・見た目を見る。
 //   口は網の手前で差し替える（道具 more-mock.ts：K-449 の mockVersions と K-446 の routeCreate を重ねる）。
 //   固定の待ちは使わない（要素と答えを待つ）。getByRole の name は exact（頭が決まった名前は正規表現）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
@@ -19,15 +19,15 @@ import { expectArrived } from "../_lib/arrive";
 
 test.use({ timezoneId: "Asia/Tokyo" });
 
-const INERT_TITLE = "まだ使えません";
+/** 見本の詳細は本文が空なので「ひな形にする」だけが押せない形で、訳が付く（K-2064） */
+const INERT_TITLE = "本文がまだ空なので、ひな形にできません";
 /** 開いた一覧の項目の字（下絵の順）。区切りは 2 つ目の後と 5 つ目の後。
  *  「ほかのグループへ移す」「種別を変える」は v1.0.4 の K-1458 で詳細の属性の欄（グループ・種別）へ移したので外した（決める人の答え answer=05455cb71c77・D-128.205） */
 const LABELS = ["複製する", "ひな形にする", "リンクをコピー", "版と差分を見る", "実行の記録を見る", "消す"];
-/** 押せない 3 つ（名前は字の頭で引く。「ひな形にする」は下に補足の字がつく・K-1458 で 2 つ外した）。
- *  「消す」は段 8 の K-590 が DetailMore に onDelete を渡して押せる項目にした（K-590 が carry して替えた・2026-11-27）ので、ここに入れない */
-const INERT = [/^ひな形にする/, /^リンクをコピー/, /^実行の記録を見る/];
-/** 押せる 3 つ（「複製する」「版と差分を見る」は K-458・「消す」は K-590） */
-const USABLE = ["複製する", "版と差分を見る", "消す"];
+/** 押せない 1 つ（名前は字の頭で引く。下に補足の字がつく）。本文が在るときの動きは K2064-UI-103〜105 が見る */
+const INERT = [/^ひな形にする/];
+/** 押せる 5 つ（「複製する」「版と差分を見る」は K-458・「消す」は K-590・「リンクをコピー」「実行の記録を見る」は K-2064 が動かした） */
+const USABLE = ["複製する", "リンクをコピー", "版と差分を見る", "実行の記録を見る", "消す"];
 
 const more = (p: Page) => p.getByRole("button", { name: "ほかの操作", exact: true });
 const menu = (p: Page) => p.getByRole("menu");
@@ -74,7 +74,7 @@ test("K458-UI-001 入口：詳細の頭の「…」（名前「ほかの操作�
   expect(post.posts).toEqual([]);
 });
 
-test("K458-UI-002 対象の状態：使えるのは「複製する」「版と差分を見る」「消す」の 3 つ（「消す」は段 8 の K-590 が onDelete を渡して押せる）。ほかの 3 つは aria-disabled・薄さ 0.55・title「まだ使えません」で、隠さずに出る。⌘D・⌘L の字と「準備中」の字は出ない（動かないキーの字を出さない・D-150.25）", async ({
+test("K458-UI-002 対象の状態：使えるのは「複製する」「リンクをコピー」「版と差分を見る」「実行の記録を見る」「消す」の 5 つ。本文が空なので「ひな形にする」だけは aria-disabled・薄さ 0.55・title「本文がまだ空なので、ひな形にできません」で、隠さずに出る（K-2064）。⌘D・⌘L の字と「準備中」の字は出ない（動かないキーの字を出さない・D-150.25）", async ({
   page,
 }) => {
   await setupMore(page);
@@ -91,12 +91,12 @@ test("K458-UI-002 対象の状態：使えるのは「複製する」「版と�
     await expect(it, String(re)).toHaveAttribute("aria-disabled", "true");
     expect(await opacityOf(it), `${re} の薄さ`).toBeCloseTo(0.55, 3);
   }
-  await expect(menu(page).locator(`[title="${INERT_TITLE}"]`)).toHaveCount(INERT.length); // K-1458 で押せない物は 3 つ（INERT と同じ数）
+  await expect(menu(page).locator(`[title="${INERT_TITLE}"]`)).toHaveCount(INERT.length);
   await expect(menu(page)).not.toContainText("⌘");
   await expect(menu(page)).not.toContainText("準備中");
 });
 
-test("K458-UI-003 操作の揺れ：押せない 3 つ（「消す」は K-590 で押せる物になったので外す。押したときの動きは K590-UI-001・002 が見る）を 1 つずつ押しても、Enter を押しても、何も起きない（小窓は開かず・メニューは開いたまま・道は変わらず・口は 1 回も呼ばれない）", async ({
+test("K458-UI-003 操作の揺れ：押せない「ひな形にする」（本文が空）を押しても、Enter を押しても、何も起きない（小窓は開かず・メニューは開いたまま・道は変わらず・口は 1 回も呼ばれない）", async ({
   page,
 }) => {
   const { v, post } = await setupMore(page);
@@ -362,7 +362,7 @@ const M_PAIRS = mk([
     ["width", "height", "x", "background-color", "border-top-color", "border-top-left-radius"],
   ],
   ["item", ".k-f4-more-item", ["width", "height", "x", "background-color", "texts"]],
-  // 押せない形の組は「消す」を除いた 3 つで比べる：モック f4-more-menu（K-458 の下絵）は onDelete を渡さないので「消す」が押せない形のまま、
+  // 押せない形の組は「消す」を除いた「ひな形にする」で比べる：モック f4-more-menu（K-458 の下絵）は onDelete を渡さないので「消す」が押せない形のまま、
   // 本番は K-590 が onDelete を渡して押せる。「消す」の字と色は danger の組、箱の幅と高さは item の組で比べ続ける（K-590 が carry して替えた）
   ["inert", ".k-f4-more-item[data-disabled]:not(:has(.k-f4-more-danger))", ["opacity", "texts"]],
   ["label", ".k-f4-more-main > span", TXT],
@@ -382,7 +382,7 @@ async function driveMenu(page: Page, width: number): Promise<void> {
   await openMenu(page);
 }
 
-test("K458-UI-015 見た目：モック f4-more-menu と本番の同じ状態を幅 375・768・1440 で比べる：「…」の箱・開いた一覧の箱・項目の幅と高さ・項目の字と補足の字・押せない項目の薄さ（本番で押せる「消す」を除いた 3 つ）・「消す」の色・区切り線の値が同じ（px は ±2）", async ({
+test("K458-UI-015 見た目：モック f4-more-menu と本番の同じ状態を幅 375・768・1440 で比べる：「…」の箱・開いた一覧の箱・項目の幅と高さ・項目の字と補足の字・押せない項目の薄さ（本番で押せる「消す」を除く）・「消す」の色・区切り線の値が同じ（px は ±2）", async ({
   browser,
 }) => {
   test.setTimeout(180_000);

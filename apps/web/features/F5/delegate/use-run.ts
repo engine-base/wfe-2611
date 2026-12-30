@@ -60,6 +60,17 @@ export const fetchRuns = (qc: QueryClient, ticketId: string): Promise<RunView[] 
     () => null, // 読めなければ null（呼び手 runIdOf は run_id なしの null として扱う・前の fetchQuery と同じ）
   );
 
+/** 実行の記録の板だけが読む一覧（「…」の「実行の記録を見る」・K-2064）。詳細の useRuns と同じ覚えを分け合い、開いている間だけ読む */
+export function useRunLog(ticketId: string, open: boolean): { runs: RunView[] | null; failed: boolean } {
+  const q = useQuery({
+    queryKey: runsKey(ticketId),
+    queryFn: () => readRuns(ticketId),
+    enabled: open,
+    retry: false,
+  });
+  return { runs: q.data ?? null, failed: q.isError && q.data === undefined };
+}
+
 /** 詳細の実行の一覧と今の実行。enabled は詳細と同時に最初に読むか（道の id で引けるので詳細の答えを待たない・K-235） */
 export function useRuns(ticketId: string, enabled = true) {
   const qc = useQueryClient();

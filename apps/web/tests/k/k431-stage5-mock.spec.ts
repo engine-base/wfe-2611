@@ -386,13 +386,18 @@ test("K431-UI-011 複製の小窓（見本）：写す物は 本文・担当者�
   await expect(d.getByText(/テスト仕様|参照するもの/)).toHaveCount(0);
 });
 
-test("K431-UI-012 詳細の「…」：複製と版と差分の 2 つだけが押せて、ほかは押せない形で出る", async ({ page }) => {
+test("K431-UI-012 詳細の「…」：複製・リンク・版と差分・実行の記録が押せて、本文が空の「ひな形にする」は押せない形で出る（K-2064）", async ({
+  page,
+}) => {
   await guard(page);
   await openState(page, "f4", "f4-more-menu", 1440);
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "複製する", exact: true })).toBeEnabled();
   await expect(menu.getByRole("menuitem", { name: "版と差分を見る", exact: true })).toBeEnabled();
+  for (const name of ["リンクをコピー", "実行の記録を見る"]) {
+    await expect(menu.getByRole("menuitem", { name, exact: true }), name).toBeEnabled();
+  }
   // 「種別を変える」「ほかのグループへ移す」は v1.0.4 の K-1458 で詳細の属性の欄へ移したので「…」に無い（決める人の答え answer=05455cb71c77・D-128.205）
   await expect(menu.getByRole("menuitem", { name: /^(種別を変える|ほかのグループへ移す)/ })).toHaveCount(0);
   await expectDisabled(menu.getByRole("menuitem", { name: "ひな形にする この本文の形を次から使う" }));
