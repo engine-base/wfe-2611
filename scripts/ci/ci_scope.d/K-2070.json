@@ -1,0 +1,20 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/F5/decide-more/model.ts",
+    "apps/web/features/F5/decide-more/queue.tsx",
+    "apps/web/features/F5/decide-more/upper.tsx",
+    "apps/web/features/F5/decide-more/asked.tsx",
+    "apps/web/features/F5/decide-more/artifact-data.tsx",
+    "apps/web/features/F5/more/artifact.tsx",
+    "apps/web/features/F7/saved/ai-condition.tsx",
+    "apps/web/features/F7/saved/condition-builder.tsx",
+    "apps/web/features/F7/saved/use-cond-rows.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2070-rest-four-mocks.spec.ts"
+   ]
+  }
+ ]
+}

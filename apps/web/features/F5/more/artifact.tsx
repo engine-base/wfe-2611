@@ -1,7 +1,7 @@
 "use client";
 // 成果物のカード（［試し打ち（自分宛）］が押せる形）と、自分で直す面（段 6 core・K-743・K-747 の下絵）。
 //   試し打ちは任意（聞くこと 5）：承認の前に必ず通す手順に見えないよう、承認の帯の主ボタンより控えめな［ghost］にしてカードの横に置く。
-//   カードの枠は今の artifact-card.tsx と同じクラス（.k-artifact-*）。データを見るは押せない形のまま。「先方に確かめてもらう」は検収を作らないので出さない（D-155.44）。
+//   カードの枠は今の artifact-card.tsx と同じクラス（.k-artifact-*）。データを見るは onData を渡さなければ押せない形のまま（渡すのは K-2070 の下絵だけ）。「先方に確かめてもらう」は検収を作らないので出さない（D-155.44）。
 import { Button } from "@/components/k";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
 import "@/features/F5/approve-complete/approve.css";
@@ -10,20 +10,39 @@ import "./more.css";
 export const SAMPLE_ARTIFACT =
   "請求書 No.2026-1101\nセイコー株式会社 経理部 山田様\nシステム保守（11 月分）1,500,000 円 ／ 追加対応 2 回 60,000 円\n合計（税込）1,716,000 円";
 
-export function ArtifactCardMore({ version, text = SAMPLE_ARTIFACT }: { version: number; text?: string }) {
+interface CardProps {
+  version: number;
+  text?: string;
+  /** 「大きく見る」を押した */
+  onOpen?: () => void;
+  /** 「データを見る」を押した（K-2070）。渡さなければ今までどおり押せない形 */
+  onData?: () => void;
+  /** ［試し打ち（自分宛）］を出すか（既定は出す） */
+  dryRun?: boolean;
+}
+
+export function ArtifactCardMore({ version, text = SAMPLE_ARTIFACT, onOpen, onData, dryRun = true }: CardProps) {
   return (
     <section aria-label="成果物" className="k-artifact-card">
       <div className="k-artifact-head">{text}</div>
       <div className="k-artifact-info">
         <div className="k-artifact-meta">{`成果物の版 ${version}`}</div>
         <div className="k-artifact-acts">
-          <Button variant="outlined" className="k-artifact-btn">
+          <Button variant="outlined" className="k-artifact-btn" onClick={onOpen}>
             大きく見る
           </Button>
-          <InertButton className="k-artifact-btn">データを見る</InertButton>
-          <Button variant="ghost" className="k-artifact-btn">
-            試し打ち（自分宛）
-          </Button>
+          {onData ? (
+            <Button variant="outlined" className="k-artifact-btn" onClick={onData}>
+              データを見る
+            </Button>
+          ) : (
+            <InertButton className="k-artifact-btn">データを見る</InertButton>
+          )}
+          {dryRun ? (
+            <Button variant="ghost" className="k-artifact-btn">
+              試し打ち（自分宛）
+            </Button>
+          ) : null}
         </div>
       </div>
     </section>

@@ -7,6 +7,7 @@ export interface MockEntry {
   id: string;
   screen:
     | "tickets"
+    | "approvals"
     | "bridge-setup"
     | "members"
     | "member-detail"
@@ -93,4 +94,24 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-files-on", screen: "tickets", label: "ファイルを付ける：付いた後：本文の下と、やり取りの書き込みの下。押すと開く・本文の物は外せる", ticket: "K-2066" },
   { id: "v107-files-guest", screen: "tickets", label: "ファイルを付ける：ゲスト：見せてもらった書き込みに付いた物だけが出て、押すと開く", ticket: "K-2066" },
   { id: "v107-files-read", screen: "tickets", label: "ファイルを付ける：閲覧だけの人：開けるが、外すボタンは出ない", ticket: "K-2066" },
+  { id: "v107-upper", screen: "approvals", label: "上位の承認：承認待ちに「上位の承認」が並ぶ。行の「認める」「差し戻す」か、「中身を見る」でチケットの帯へ移って決める", ticket: "K-2070" },
+  { id: "v107-upper-empty", screen: "approvals", label: "上位の承認：札「上位の承認」に 1 件も無い", ticket: "K-2070" },
+  { id: "v107-upper-failed", screen: "approvals", label: "上位の承認：承認待ちを読み込めなかった（「もう一度」で読み直す）", ticket: "K-2070" },
+  { id: "v107-upper-wait", screen: "approvals", label: "上位の承認：承認待ちを読み込んでいる", ticket: "K-2070" },
+  { id: "v107-upper-denied", screen: "approvals", label: "上位の承認：決められない人（担当者）が見たチケット。誰の承認を待っているかだけが出る", ticket: "K-2070" },
+  { id: "v107-asked", screen: "approvals", label: "判断を仰がれた：AI の問いが承認待ちに並ぶ。「答える」で選ぶか自分の言葉で答えると、AI の続きが動く", ticket: "K-2070" },
+  { id: "v107-asked-empty", screen: "approvals", label: "判断を仰がれた：札「判断を仰がれた」に 1 件も無い", ticket: "K-2070" },
+  { id: "v107-asked-failed", screen: "approvals", label: "判断を仰がれた：承認待ちを読み込めなかった（「もう一度」で読み直す）", ticket: "K-2070" },
+  { id: "v107-asked-wait", screen: "approvals", label: "判断を仰がれた：承認待ちを読み込んでいる", ticket: "K-2070" },
+  { id: "v107-asked-denied", screen: "approvals", label: "判断を仰がれた：聞かれていない人が見たチケット。誰の答えを待っているかだけが出る", ticket: "K-2070" },
+  { id: "v107-data", screen: "tickets", label: "成果物の「データを見る」：押すと項目と値の小窓が開く。版を選び直すと値が替わり、変わった値には前の値が付く", ticket: "K-2070" },
+  { id: "v107-data-empty", screen: "tickets", label: "成果物の「データを見る」：文章だけの成果物で、項目に分かれたデータが無い", ticket: "K-2070" },
+  { id: "v107-data-failed", screen: "tickets", label: "成果物の「データを見る」：データを読み込めなかった（「もう一度」で読み直す）", ticket: "K-2070" },
+  { id: "v107-data-wait", screen: "tickets", label: "成果物の「データを見る」：データを読み込んでいる", ticket: "K-2070" },
+  { id: "v107-data-denied", screen: "tickets", label: "成果物の「データを見る」：見る権限の無い人", ticket: "K-2070" },
+  { id: "v107-words", screen: "tickets", label: "ことばで探す：「条件にする」で条件の行に案が入り、直してから「この条件で見る」で一覧に当てる", ticket: "K-2070" },
+  { id: "v107-words-empty", screen: "tickets", label: "ことばで探す：条件にできることばが見つからなかった", ticket: "K-2070" },
+  { id: "v107-words-failed", screen: "tickets", label: "ことばで探す：AI から答えが返らなかった", ticket: "K-2070" },
+  { id: "v107-words-wait", screen: "tickets", label: "ことばで探す：ことばから条件を組んでいる途中（「やめる」で止まる）", ticket: "K-2070" },
+  { id: "v107-words-denied", screen: "tickets", label: "ことばで探す：AI に頼めない人。ことばの箱を出さず、手で条件を組む", ticket: "K-2070" },
 ];

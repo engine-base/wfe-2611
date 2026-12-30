@@ -31,10 +31,13 @@ import { DOCK_VIEWS } from "./render-dock";
 import { FILE_VIEWS } from "./render-files";
 import { TALK_VIEWS } from "./render-talk";
 import { RunLogFilter } from "./render-run-log";
+import { ARTIFACT_DATA_VIEWS } from "./render-artifact-data";
+import { DECIDE_VIEWS } from "./render-decide";
 import { REST_LIST_VIEWS } from "./render-rest-list";
 import { REST_ROOM_VIEWS } from "./render-rest-room";
 import { REST_TIME_VIEWS } from "./render-rest-time";
 import { memberViews } from "./render-rest-member";
+import { WORDS_VIEWS } from "./render-words";
 
 const NOW = "2026-12-06T03:00:00Z";
 const TODO = { id: "s1", key: "todo", name: "未着手", color_key: "gray" };
@@ -167,6 +170,9 @@ const VIEWS: Readonly<Record<string, ComponentType<{ theme: Theme }>>> = {
   ...REST_ROOM_VIEWS,
   ...TALK_VIEWS,
   ...DOCK_VIEWS,
+  ...DECIDE_VIEWS,
+  ...ARTIFACT_DATA_VIEWS,
+  ...WORDS_VIEWS,
   ...FILE_VIEWS,
   ...memberViews(UsageDialog),
 };
