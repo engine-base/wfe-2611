@@ -2,7 +2,7 @@
 """決めと端から端の試験を 1 対 1 で結ぶ検査（K-2068）。
 
 正：01_hearing/決定ログ_進行中.md（2026-12-26 以降の決め）と 07_qa/decision-e2e.json（一覧）。
-赤：決めが一覧に無い・一覧に無い決めを指す・結んだ試験が木に無い・飛ばしている（skip / fixme）・口が作り物・要ると書いたのに並びが無い。
+赤：決めが一覧に無い・一覧に無い決めを指す・結んだ試験が木に無い・飛ばしている（skip / fixme）・口が作り物・試験が無いまま（下絵の OK を待つ物だけは除く）。
 使い方：python3 scripts/ci/decision_e2e_gate.py [--root <木>]（0=緑・1=赤）。CI では decision_e2e_gate_test.py が本物の木に当てる。
 """
 from __future__ import annotations
@@ -20,6 +20,8 @@ MATCH = "07_qa/decision-match.md"
 SINCE = "2026-12-26"  # この日から後の決めを見る（一覧の側では変えられない）
 STATES = {"linked", "needed", "none"}
 FORMS = {"pc", "iphone"}
+# 試験がまだ無くてよいのは、下絵の OK を待っていて本体に無い物だけ（K-2070）。作ったらここから消し、試験を結ぶ。足す時は本人の決めが要る
+WAITING = frozenset({"M-06", "M-07", "M-08", "M-10"})
 SPEC_DIR = "apps/web/tests/"  # CI の integration と extra-playwright が全部流す置き場
 
 DATE = re.compile(r"(?<!\d)(20\d\d-\d\d-\d\d)(?!\d)")
@@ -97,6 +99,8 @@ def item_errors(root: Path, item: dict[str, Any], plans: set[str]) -> list[str]:
             out.append(f"{where}：試験を置かないのに tests が在る")
         return out
     if state == "needed":
+        if where not in WAITING:
+            out.append(f"{where}：決めた物に端から端の試験が無い（書いて linked にする）")
         if item.get("plan") not in plans:
             out.append(f"{where}：書く試験の並び（plans）に無い：{item.get('plan')}")
         if item.get("tests"):

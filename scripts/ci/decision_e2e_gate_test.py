@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import decision_e2e_gate as gate  # noqa: E402
@@ -59,6 +60,9 @@ class GateTest(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        wait = mock.patch.object(gate, "WAITING", frozenset({"D-100.2", "D-101"}))
+        wait.start()
+        self.addCleanup(wait.stop)
         self.root = Path(tmp.name)
         self.put(gate.LOG, LOG)
         self.put(SPEC, 'test("作って残る", async ({ page }) => {});\n')
@@ -88,6 +92,7 @@ class GateTest(unittest.TestCase):
 
     def test_real_tree(self) -> None:
         """K2068-CI-001 本物の木で緑"""
+        mock.patch.stopall()
         self.assertEqual(gate.check(ROOT)[0], [])
 
     def test_green(self) -> None:
@@ -172,6 +177,12 @@ class GateTest(unittest.TestCase):
         self.red("同じ ID が 2 つ", {**BASE, "items": [*BASE["items"], BASE["items"][2]]})
         self.red("どの決めも指していない並び", {**BASE, "plans": [*BASE["plans"], {**BASE["plans"][0], "id": "P-02"}]})
         self.red("並びの steps が空", {**BASE, "plans": [{**BASE["plans"][0], "steps": ""}]})
+
+    def test_needed_is_red(self) -> None:
+        """K2068-CI-012 試験の無い決めは赤（下絵の OK を待つ物だけは除く）"""
+        self.assertEqual(self.errors(), [])
+        with mock.patch.object(gate, "WAITING", frozenset()):
+            self.red("D-100.2：決めた物に端から端の試験が無い")
 
     def test_unreadable(self) -> None:
         """K2068-CI-011 決定ログか一覧が読めない時は緑にしない"""
