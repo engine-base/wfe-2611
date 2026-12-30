@@ -117,6 +117,16 @@ button.k-ws-switch {
 .k-nav-grow:focus-within .k-nav-count {
   visibility: hidden;
 }
+/* 指で触る端末（乗せる動きが無い）：「…」をいつも見せ、件数は左へよける（K-2064。狭い幅の .k-nav は下で消すので、引き出しの中だけ） */
+@media (hover: none) {
+  .k-nav-more {
+    opacity: 1;
+  }
+  .k-nav-grow:not(.k-nav *) .k-nav-count {
+    visibility: visible;
+    margin-inline-end: var(--k-s-lg);
+  }
+}
 .k-shell[data-railed] .k-nav .k-nav-more {
   display: none;
 }
