@@ -2,7 +2,6 @@
 //   口は網の手前で差し替える（f7-list-mock.ts の mockMine）。動きの読みは同じ口の limit=5 なので、表の読みと分けて数える。
 //   行 ID は 11_tickets/K-2069.md の表と 1 対 1
 import { expect, test, type Page } from "@playwright/test";
-import { msg } from "./f5-more-kit";
 import { COUNTS, SALES, item, mockMine, ok, queryOf, todayJst, type MineMock, type Reply } from "./f7-list-mock";
 import { MINE_KEY, card, cards, settingsBtn, side, weekOf } from "./k478-filter-kit";
 import { open, rowsOf, table } from "./list-mock";
@@ -77,7 +76,7 @@ test("K2069-UI-022 動きが 0 件なら「まだ動きはありません」、�
   await expect(movesBox(page)).toContainText("まだ動きはありません");
   answer = { status: 503, body: { error: "unavailable", code: "E-PAGE-003" } };
   await page.reload();
-  await expect(movesBox(page)).toContainText(msg("E-PAGE-007"));
+  await expect(movesBox(page)).toContainText("読み込めませんでした。");
   await expect(rowsOf(page)).toHaveCount(3);
 });
 
