@@ -3,7 +3,7 @@
 //   期限が今日より前は E-VAL-012・開始が期限より後は E-VAL-028（どちらも 409・欄なし。hooks.ts が E-VAL-012 → E-VAL-028 の順に先に返す）。
 //   開始日を送らない・空の字なら、登録日（today＝日本の暦の今日）を入れる（K-1605。画面・MCP・複製はどれもこの口を通る）。期限・担当の必須は変えない
 //   つなぐ相手 links（K-581）は形だけを確かめて value に載せる（無い・空なら鍵ごと載せない）。相手が選べるかは DB の app.ticket_link_add（K-441）
-//   複製（K-438）：duplicate_of（元の id・uuid）と copy（写す物の名前 6 つの並び・重複なし）を形だけ確かめて value に載せる。
+//   複製（K-438）：duplicate_of（元の id・uuid）と copy（写す物の名前 7 つの並び・重複なし）を形だけ確かめて value に載せる。
 //     空文字・null・uuid でない字・知らない名前・重複は入口が先に 422 にするので、ここは二重の守り。duplicate_of が無いのに copy があれば 422（欄 copy）
 //   マイルストーン milestone_id（K-1492）は uuid か null（形は入口が見る）。選べるか（同じ会社の消していないマイルストーン）は DB の app.ticket_create
 //   本文は body だけ（送らなければ空の本文）。区画の入力 sections は契約に無い欄で、入口が先に 422 にする（K-578）
@@ -13,6 +13,7 @@
 //     hooks.ts が取引の中で会社の優先度のマスタ（ticket_priorities）を引いて決める（404・409）。理由は制御文字と前後の空白を落として字が残るときだけ「送った」
 import { isUuid } from "@kaname/contracts";
 import { PRIORITY_KEY, PRIORITY_MESSAGE } from "../ticket-sort/errors.js";
+import { attachmentIdsOf } from "../attachments/use.js";
 import { isCopyName } from "./duplicate.js";
 import { checkBody, checkFields, checkLinks, checkSpecs } from "./payload.js";
 export const TITLE_MAX = 200;
@@ -116,6 +117,8 @@ export function checkCreate(
   if (!specsPart.ok) d.push(...specsPart.details);
   const linksPart = checkLinks(input["links"]);
   if (!linksPart.ok) d.push(...linksPart.details);
+  const files = attachmentIdsOf(input["attachment_ids"]);
+  if (!files.ok) d.push(files.issue);
   const stage = input["stage_id"];
   const hasStage = stage !== undefined;
   if (hasStage && (typeof stage !== "string" || !UUID.test(stage)))
@@ -128,11 +131,12 @@ export function checkCreate(
     if (!Array.isArray(copy) || copy.some((x) => !isCopyName(x)) || new Set(copy).size !== copy.length)
       d.push({
         field: "copy",
-        message: "写す物は本文・担当者・項目・確認項目・つながり・子チケットから重ねずに選んでください",
+        message: "写す物は本文・担当者・項目・確認項目・つながり・子チケット・ファイルから重ねずに選んでください",
       });
     else if (dup === undefined) d.push({ field: "copy", message: "写す物は複製の元と一緒に送ってください" });
   }
-  if (d.length || !bodyPart.ok || !fieldsPart.ok || !specsPart.ok || !linksPart.ok) return { ok: false, details: d };
+  if (d.length || !bodyPart.ok || !fieldsPart.ok || !specsPart.ok || !linksPart.ok || !files.ok)
+    return { ok: false, details: d };
   return {
     ok: true,
     value: {
@@ -152,6 +156,7 @@ export function checkCreate(
       fields: fieldsPart.value,
       specs: specsPart.value,
       ...(linksPart.value.length ? { links: linksPart.value } : {}),
+      ...(files.ids.length ? { attachment_ids: files.ids } : {}),
       notify_member_ids: notify,
       draft_id: draft || null,
       source_draft_id: source || null,

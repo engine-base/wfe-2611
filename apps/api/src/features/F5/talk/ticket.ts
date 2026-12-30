@@ -1,7 +1,7 @@
 // チケットの中で話す口（K-763・束 G「自分の AI と話す」）：getTicketAgentSession・sendTicketAgentMessage。
 //   読む：withTenant の中で app.ticket_talk_conversation（20261125024300）を呼び、そのチケットの自分の会話（種類 ticket）の id を引く。
 //     会話が無ければ会話なしの空の形（何も作らない）。在れば K-757 の app.conversation_view の答えをそのまま返す。
-//   言う：体は { text } だけ。入口が表記ゆらぎを揃える前の字（rawBody）を読み、書いたとおりに残す（切らない・正規化しない・D-130.3）。
+//   言う：体は { text }（と任意の attachment_ids・K-2066）だけ。入口が表記ゆらぎを揃える前の字（rawBody）を読み、書いたとおりに残す（切らない・正規化しない・D-130.3）。
 //     app.ticket_talk_say を 1 回呼ぶ＝会話（初めてなら）・人の言葉の行・待っている仕事・証跡が 1 つの取引（関門 C2）。
 //     AI に渡す文脈は DB の関数が呼んだ人の権限の中で組む（この口では組まない）。
 //   見えない・無い・消した・別の会社のチケットは入口（行の守り）が先に 404、見えても書けなければ 403。DB の関数の判定は 2 層目。
@@ -10,8 +10,9 @@ import type pg from "pg";
 import { withTenant } from "@kaname/db/context";
 import { kanameError } from "@kaname/errors";
 import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
+import { attachmentReply, sayWithAttachments } from "../../F4/attachments/use.js";
 import { managedStop } from "./quota-stop.js";
-import { checkSay } from "./say.js";
+import { checkSayFiles } from "./say.js";
 import { rawBody } from "../delegate/bridge.js";
 
 type Row = Record<string, unknown>;
@@ -84,16 +85,18 @@ export function ticketTalkHooks(pool: pg.Pool): Record<string, Hook> {
       // 入口の契約の形（strict）より前に欄の名前つきで断る（知らない項目は契約の形だと欄が body になる）
       input: (raw) => {
         const body = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
-        const p = checkSay(body);
+        const p = checkSayFiles(body);
         return p.ok ? { input: body } : { reply: invalid(p.details) };
       },
       before: async (a) => {
-        const p = checkSay(await rawBody(a));
+        const p = checkSayFiles(await rawBody(a));
         if (!p.ok) return invalid(p.details);
         const v = await run(a, "sendTicketAgentMessage", (cl) =>
-          one(cl, "select app.ticket_talk_say($1, $2) as v", [a.id, p.text]),
+          sayWithAttachments(cl, p.files, () => one(cl, "select app.ticket_talk_say($1, $2) as v", [a.id, p.text])),
         );
         if (v === "down" || !v) return unavailable();
+        const file = attachmentReply(v);
+        if (file) return file;
         // PC が無い：会社の AI の枠切れなら、使う AI を選ぶ画面の道を返す（K-2042）
         const stop = v["error"] === "no_pc" ? await managedStop(pool, a) : null;
         if (stop) return stop;

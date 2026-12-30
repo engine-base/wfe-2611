@@ -29,7 +29,7 @@ export interface Peeked {
   size: number;
   upload_ref: string;
 }
-export type RejectStatus = 400 | 413 | 415;
+export type RejectStatus = 400 | 409 | 413 | 415;
 export interface Rejected {
   status: RejectStatus;
   body: Readonly<Record<string, unknown>>;
@@ -43,8 +43,16 @@ export interface UploadKind<P extends Peeked = Peeked> {
   readonly peekSql: string;
   /** 照らす。受けないなら断り、受けるなら null */
   readonly reject: (p: P, body: Uint8Array) => Rejected | null;
-  /** 取引の中で受ける。答えに載せる id・取れなければ null（同時の 2 回目・もう受けた） */
-  readonly accept: (cl: pg.PoolClient, hash: string, p: P, ref: string, size: number) => Promise<string | null>;
+  /** 取引の中で受ける。答えに載せる id・取れなければ null（同時の 2 回目・もう受けた）・受けない（量の上限など。置いた物は消す）なら断り */
+  readonly accept: (
+    cl: pg.PoolClient,
+    hash: string,
+    p: P,
+    ref: string,
+    size: number,
+  ) => Promise<string | Rejected | null>;
+  /** 答えの data の形。無ければ { id, size } */
+  readonly reply?: (p: P, id: string, size: number) => Readonly<Record<string, unknown>>;
 }
 
 const kindOf = (e: unknown): string => (e instanceof Error ? e.name : "Error");
@@ -134,7 +142,7 @@ export async function uploadDone<P extends Peeked>(d: UploadDeps, k: UploadKind<
   const ref = await rePut(d, k.log, ctx, p, got.body);
   if (!ref) return down(c);
   const row = p;
-  let id: string | null;
+  let id: string | Rejected | null;
   try {
     id = await withTenant(d.appPool, ctx, (cl) => k.accept(cl, hash, row, ref, got.body.byteLength));
   } catch (e) {
@@ -148,9 +156,15 @@ export async function uploadDone<P extends Peeked>(d: UploadDeps, k: UploadKind<
     await discard(d, k.log, ctx, ref, "置き直した物");
     return notFound(c);
   }
+  if (typeof id !== "string") {
+    await discard(d, k.log, ctx, ref, "置き直した物");
+    await discard(d, k.log, ctx, p.upload_ref, "受けない物");
+    return c.json(id.body, id.status);
+  }
   // ⑥ 上げ先の物を消す。落ちても 200（受けた物は新しい参照に在る・上げ先の物は誰も読まない）
   await discard(d, k.log, ctx, p.upload_ref, "受けた物の上げ先の物");
-  return c.json({ data: { id, size: got.body.byteLength } }, 200);
+  const size = got.body.byteLength;
+  return c.json({ data: k.reply ? k.reply(p, id, size) : { id, size } }, 200);
 }
 
 /** 上げ先の受け口（K-950・K-2063。外の置き場が在っても無くても通る）：署名どおりの大きさと種類の体だけを置く。違えば 403。

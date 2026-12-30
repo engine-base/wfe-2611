@@ -1,7 +1,7 @@
 // チケットを作る画面の右の会話の口（K-774・D-153.17）：startDraftConversation・sendDraftMessage。
 //   始める：withTenant の中で app.draft_talk_start（20261125025400）を 1 回呼ぶ。会話（種類 draft・チケットに結ばない）を 1 つ作るだけ。
 //     人ごとに 50 まで：50 以上なら一番古い作る画面の会話に消した印を付けてから始める（断らない）。PC は言うときに見る。
-//   言う：体は { text, draft: { title, body, checks[] }, edited? }。入口が表記ゆらぎを揃える前の字（rawBody）を読み、口が形を確かめる（422 は欄名つき・入れ子は draft.title の形）。
+//   言う：体は { text, draft: { title, body, checks[] }, edited?, attachment_ids?（K-2066） }。入口が表記ゆらぎを揃える前の字（rawBody）を読み、口が形を確かめる（422 は欄名つき・入れ子は draft.title の形）。
 //     app.draft_talk_say を 1 回呼ぶ＝人の言葉の行（options.passed＝人が直した欄）・待っている仕事・証跡が 1 つの取引（関門 C2）。
 //     仕事の頭の文脈（欄の今の中身・人が直した欄は上書きしない・案は draft_propose で出す）は DB の関数が組む。
 //   自分の会話でない・無い・消した会話は入口（行の守り・持ち主だけ）が先に 404。DB の関数の判定は 2 層目で、口も同じ体の 404。
@@ -12,6 +12,7 @@ import { withTenant } from "@kaname/db/context";
 import { kanameError } from "@kaname/errors";
 import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
 import { rawBody } from "../delegate/bridge.js";
+import { attachmentIdsOf, attachmentReply, sayWithAttachments } from "../../F4/attachments/use.js";
 import { managedStop } from "./quota-stop.js";
 
 type Row = Record<string, unknown>;
@@ -30,9 +31,11 @@ export interface DraftSay {
   text: string;
   draft: DraftFields;
   edited: Editable[];
+  /** 付けるファイル（K-2066） */
+  files: string[];
 }
 
-const KNOWN = new Set(["text", "draft", "edited"]);
+const KNOWN = new Set(["text", "draft", "edited", "attachment_ids"]);
 const DRAFT_KEYS = new Set(["title", "body", "checks"]);
 /** 前後の空白（全角の空白 U+3000 を含む \s）を除いて何か在るか */
 const HAS_CHAR = /\S/;
@@ -94,12 +97,19 @@ export function checkDraftSay(body: Row): { ok: true; value: DraftSay } | { ok: 
   if (typeof text !== "string" || !HAS_CHAR.test(text))
     details.push({ field: "text", message: "言うことを書いてください" });
   details.push(...checkDraft(body["draft"]), ...checkEdited(body["edited"]));
-  if (details.length || typeof text !== "string") return { ok: false, details };
+  const files = attachmentIdsOf(body["attachment_ids"]);
+  if (!files.ok) details.push(files.issue);
+  if (details.length || typeof text !== "string" || !files.ok) return { ok: false, details };
   const d = body["draft"] as unknown as DraftFields;
   const edited = (body["edited"] ?? []) as Editable[];
   return {
     ok: true,
-    value: { text, draft: { title: d.title, body: d.body, checks: [...d.checks] }, edited: [...edited] },
+    value: {
+      text,
+      draft: { title: d.title, body: d.body, checks: [...d.checks] },
+      edited: [...edited],
+      files: files.ids,
+    },
   };
 }
 
@@ -116,12 +126,16 @@ function refusal(error: string): HookReply {
 
 export function draftTalkHooks(pool: pg.Pool): Record<string, Hook> {
   /** 要求の取引の中で関数を 1 回呼ぶ。落ちたら投げずに "down"（ログは口の名前と例外の種類だけ・字も欄も出さない） */
-  const call = async (a: HookArgs, op: string, sql: string, args: unknown[]): Promise<Row | null | "down"> => {
+  const call = async (
+    a: HookArgs,
+    op: string,
+    sql: string,
+    args: unknown[],
+    files: readonly string[] = [],
+  ): Promise<Row | null | "down"> => {
     try {
-      return await withTenant(
-        pool,
-        a.ctx,
-        async (cl) => (await cl.query<{ v: Row | null }>(sql, args)).rows[0]?.v ?? null,
+      return await withTenant(pool, a.ctx, (cl) =>
+        sayWithAttachments(cl, files, async () => (await cl.query<{ v: Row | null }>(sql, args)).rows[0]?.v ?? null),
       );
     } catch (e) {
       console.error(`[talk] ${op} で例外：止めた（${kindOf(e)}）`);
@@ -151,14 +165,17 @@ export function draftTalkHooks(pool: pg.Pool): Record<string, Hook> {
       before: async (a) => {
         const p = checkDraftSay(await rawBody(a));
         if (!p.ok) return invalid(p.details);
-        const { text, draft, edited } = p.value;
-        const v = await call(a, "sendDraftMessage", "select app.draft_talk_say($1, $2, $3::jsonb, $4::jsonb) as v", [
-          a.id,
-          text,
-          JSON.stringify(draft),
-          JSON.stringify(edited),
-        ]);
+        const { text, draft, edited, files } = p.value;
+        const v = await call(
+          a,
+          "sendDraftMessage",
+          "select app.draft_talk_say($1, $2, $3::jsonb, $4::jsonb) as v",
+          [a.id, text, JSON.stringify(draft), JSON.stringify(edited)],
+          files,
+        );
         if (v === "down" || !v) return unavailable();
+        const file = attachmentReply(v);
+        if (file) return file;
         // PC が無い：会社の AI の枠切れなら、使う AI を選ぶ画面の道を返す（K-2042）
         const stop = v["error"] === "no_pc" ? await managedStop(pool, a) : null;
         if (stop) return stop;

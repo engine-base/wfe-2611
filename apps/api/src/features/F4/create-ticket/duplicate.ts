@@ -6,8 +6,8 @@
 import { toTicketBody, type Block, type Doc, type TicketBody } from "@kaname/contracts";
 import { EMPTY_DOC } from "./payload.js";
 
-/** 写せる物の名前（D-150.6）。添付（attachments）は段 5 では作らない（D-150.9）ので 422 */
-export const COPY_NAMES = ["body", "assignee", "fields", "specs", "links", "children"] as const;
+/** 写せる物の名前（D-150.6）。attachments は本文に付けたファイル（K-2066・D-218） */
+export const COPY_NAMES = ["body", "assignee", "fields", "specs", "links", "children", "attachments"] as const;
 export type CopyName = (typeof COPY_NAMES)[number];
 export const isCopyName = (v: unknown): v is CopyName => (COPY_NAMES as readonly unknown[]).includes(v);
 

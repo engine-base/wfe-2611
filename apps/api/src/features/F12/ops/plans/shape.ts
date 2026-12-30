@@ -19,6 +19,8 @@ const RETIRED_KEYS: readonly string[] = ["llm_managed_metered_yen"];
 const MANAGED_KEY = "llm_managed";
 export const MANAGED_MIN = 1;
 export const MANAGED_MAX = 99_999;
+/** 決まった単位の数の行（範囲は MANAGED_MIN〜MANAGED_MAX）。ファイルの上限（K-2066）は DB の app.attachment_rules_of が読み、行が無ければ全体の既定（合計は上限なし） */
+const UNIT_OF: Readonly<Record<string, string>> = { attachment_max: "MB", attachment_total: "GB" };
 
 export type { PlanQuota };
 export interface ShapeDetail {
@@ -54,6 +56,8 @@ function quotaOf(raw: unknown): PlanQuota | null {
   if (len(label) < 1 || len(label) > QUOTA_LABEL_MAX) return null;
   const amount = r["amount"] === undefined ? null : r["amount"];
   if (amount !== null && !isInt(amount, 0, QUOTA_AMOUNT_MAX)) return null;
+  const fixed = typeof r["key"] === "string" && Object.hasOwn(UNIT_OF, r["key"]) ? UNIT_OF[r["key"]] : undefined;
+  if (fixed !== undefined && (!isInt(amount, MANAGED_MIN, MANAGED_MAX) || r["unit"] !== fixed)) return null;
   if (r["key"] === MANAGED_KEY && !isInt(amount, MANAGED_MIN, MANAGED_MAX)) return null;
   const unit = textOf(r["unit"], QUOTA_UNIT_MAX);
   const note = textOf(r["note"], QUOTA_NOTE_MAX);
