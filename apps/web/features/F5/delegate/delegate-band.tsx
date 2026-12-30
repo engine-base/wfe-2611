@@ -42,6 +42,7 @@ import {
   TicketTrail,
 } from "@/features/F5/more/slots";
 import { clearBand, useBand, useNotice, useTrail } from "@/features/F5/more/trail";
+import { BackEditBand } from "@/features/F5/self-edit/back-edit";
 import { NoSpecsDialog, NoticeLine } from "./no-specs-dialog";
 import { RunSteps } from "./run-steps";
 import { openSpecAdd } from "./spec-add-event";
@@ -286,12 +287,8 @@ export function DelegateBand({ ticket, run, onRun, onChanged, slot }: Props) {
       ) : null}
       {backBand && !showRun ? (
         // 作業中に戻した後の箱（その画面にいる間だけ・任せる前の白い箱の代わり・任せられない人にも出す）
-        <Band
-          tone="plain"
-          title={backBand.title}
-          {...(backBand.sub ? { sub: backBand.sub } : {})}
-          acts={<InertButton>自分で直す</InertButton>}
-        />
+        //   ［自分で直す］は最後の成果物を直す面を開く（K-2069・D-220.5）
+        <BackEditBand ticket={slot} band={backBand} onChanged={onChanged} />
       ) : canDelegate && !showRun ? (
         <Band tone="plain" title={MSG.before} {...(viewer ? { sub: `${viewer}${MSG.beforeSub}` } : {})} />
       ) : null}

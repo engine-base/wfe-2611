@@ -172,6 +172,9 @@ _EXCLUDED_BY_REASON: dict[str, tuple[str, ...]] = {
     "画面の一覧の見え方（グループの全員の既定）。Claude の答えの形は変わらない（K-2069）": (
         "setScopeListView",
     ),
+    "AI の成果物を、担当者が画面で引き取って直す口（人が自分の手で直した印が付く）。Claude が直した物を人の手の版にしない（K-2069）": (
+        "editTicketArtifact",
+    ),
     "画像の見た目（顔・会社の印）。Claude から変える用が薄い・画像を Claude の中で確かめられない": (
         "uploadAvatar", "uploadWorkspaceLogo",
     ),

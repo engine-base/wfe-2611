@@ -14,10 +14,10 @@ import { catalogMessage, messageOf } from "@/features/F5/approve-complete/messag
 import { pushNotice, pushTrail } from "@/features/F5/more/trail";
 import { timelineKey } from "@/features/F6/thread/use-timeline";
 import type { ArtifactAreaProps, SelfEditActProps } from "@/features/F5/more/slots";
+import { EditBox, isBlank } from "./edit-box";
 import { selfEdit, useSelfEdit } from "./use-self-edit";
 
 const MSG = {
-  heading: (v: number) => `成果物を直す（版 ${v} をもとに）`,
   note: "直した物は新しい版になり、承認待ちのままです。AI のチェックは残ります",
   saving: "保存しています",
   edited: (who: string, v: number) => `成果物は ${who} が直しました（版 ${v}）`,
@@ -26,8 +26,6 @@ const MSG = {
   stale: (v: number) => `先にほかの人が成果物を直していました（版 ${v}）。開き直して、続きから直してください`,
 } as const;
 const SELF = "自分";
-/** 前後の空白（半角・全角・タブ・改行）だけの字は送らない（口の 422 は最後の砦） */
-const isBlank = (s: string): boolean => s.replace(/[\s\u3000]/g, "") === "";
 const approvalKey = (id: string) => ["k63", "approval", id] as const;
 
 /** 承認の帯の［自分で直す］。成果物が無いときは押しても面を開かない
@@ -143,30 +141,16 @@ function useSave(approvalId: string, ticketId: string | undefined) {
 function EditSurface({ approvalId, ticketId }: { approvalId: string; ticketId: string | undefined }) {
   const st = useSelfEdit(approvalId);
   const save = useSave(approvalId, ticketId);
-  const box = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => box.current?.focus(), []);
-  const note = st.saving ? MSG.saving : st.stale ? "" : MSG.note;
   return (
-    <section aria-label="成果物を直す" className="k-more-edit">
-      <h3>{MSG.heading(st.baseVersion)}</h3>
-      <textarea
-        ref={box}
-        className="k-input"
-        aria-label="成果物の字"
-        rows={5}
-        value={st.text}
-        readOnly={st.saving}
-        onChange={(e) => selfEdit.write(approvalId, e.target.value)}
-      />
-      <div className="k-more-edit-acts">
-        <Button loading={st.saving} disabled={st.stale || isBlank(st.text)} onClick={() => void save()}>
-          直して保存する
-        </Button>
-        <Button variant="outlined" disabled={st.saving} onClick={() => selfEdit.close(approvalId, true)}>
-          やめる
-        </Button>
-        {note ? <span className="k-more-edit-note">{note}</span> : null}
-      </div>
-    </section>
+    <EditBox
+      baseVersion={st.baseVersion}
+      text={st.text}
+      saving={st.saving}
+      stale={st.stale}
+      note={st.saving ? MSG.saving : st.stale ? "" : MSG.note}
+      onText={(text) => selfEdit.write(approvalId, text)}
+      onSave={() => void save()}
+      onQuit={() => selfEdit.close(approvalId, true)}
+    />
   );
 }

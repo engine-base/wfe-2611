@@ -126,6 +126,8 @@ const LINES: Record<string, (r: LineRow) => string> = {
   "task_note.ready": () => "今日やることの案を受け取った",
   "task_note.failed": () => "今日やることの案を作れなかった",
   "talk_digest.item_changed": () => "会話のまとめの行を変えた",
+  // 作業中に戻した後の「自分で直す」（K-2069・D-220.5。直した字は payload に無い）
+  "ticket.artifact_edit": (r) => onTicket(r, "成果物を直した"),
   "ticket.task_mark": (r) => onTicket(r, "次の一手か目標の選びを変えた"),
   // 支払い方法（K-2043。payload の target_label はブランドと下 4 桁か、請求書の月）
   "payment.card_save": (r) => withPay("支払い方法をカードにした", r),
