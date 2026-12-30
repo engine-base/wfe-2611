@@ -9,41 +9,19 @@
 //   ▾ を押して開いた一覧の role=option を押す。確かめの小窓（招待を取り消す・止める・戻す）は部品 Confirm（role=alertdialog）。
 //   メンバーの画面はグループごとに畳まれる（開くのは自分の主のグループだけ・initialOpen）ので、開いてから行を探す
 import { expect, type Locator, type Page } from "@playwright/test";
-import { signedUpOrSay } from "./auth-steps";
-import { totpOf } from "./handover-steps";
+import { freshTotp, signedUpOrSay, throughTwoFactor } from "./auth-steps";
 import { ANSWER_MS, answerOf, h1, pathOf, pressFor, type Person } from "./steps";
 
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // ---------------------------------------------------------------- 2 段階を付けて入る（鍵を手元に持つ）
-/** /mfa-setup に止まったら認証アプリを画面で付け、画面に出た鍵の字を返す（本人確認の取り直しで 6 けたを作るため・どこにも書き出さない）。
- *  handover-steps.ts の throughTwoFactor と同じ 1 歩で、鍵を返すところだけが違う */
-export async function twoFactorKeepingKey(page: Page, p: Person): Promise<string> {
-  await expect.poll(() => pathOf(page), "付けるまで進めないの画面に止まる").toBe("/mfa-setup");
-  await page.locator(".k-auth-choice", { hasText: "認証アプリ" }).click();
-  const check = page.getByRole("dialog", { name: "本人か確かめます" });
-  await check.getByLabel("パスワード", { exact: true }).fill(p.password);
-  await check.getByRole("button", { name: "確かめる", exact: true }).click();
-  const totp = page.getByRole("dialog", { name: "2 段階認証を付ける" });
-  const secret = (await totp.locator(".k-auth-secret").innerText()).trim();
-  await page.getByLabel("確認のコード 1 けた目", { exact: true }).click();
-  await page.keyboard.type(totpOf(secret));
-  await page
-    .getByRole("dialog", { name: "リカバリーコード" })
-    .getByRole("button", { name: "保存したので閉じる", exact: true })
-    .click();
-  await expect
-    .poll(() => pathOf(page), { message: "付けるまで進めないの画面を離れる", timeout: 30_000 })
-    .not.toBe("/mfa-setup");
-  return secret;
-}
 /** 登録の確認のメールのリンクを開く →「登録できました」→「続ける」→ 2 段階を付ける → /tickets。鍵を返す */
 export async function enterKeepingKey(page: Page, link: string, p: Person): Promise<string> {
   expect((await page.goto(link))?.status(), "リンクの先が開ける").toBe(200);
   await signedUpOrSay(page);
   await page.getByRole("button", { name: "続ける", exact: true }).click();
   await expect.poll(() => pathOf(page), { message: "続けた先へ移る", timeout: 30_000 }).not.toBe("/verify-email");
-  const secret = await twoFactorKeepingKey(page, p);
+  const secret = await throughTwoFactor(page, p);
   await expect.poll(() => pathOf(page), "使い始めの画面（チケットの画面）へ入る").toBe("/tickets");
   return secret;
 }
@@ -72,7 +50,7 @@ export async function pressWithStepUp(
   await expect(step, "本人確認の取り直しの小窓が開く").toBeVisible();
   await step.getByLabel("パスワード", { exact: true }).fill(me.password);
   await step.getByLabel("確認のコード 1 けた目", { exact: true }).click();
-  await page.keyboard.type(totpOf(secret));
+  await page.keyboard.type(await freshTotp(secret));
   const again = await pressFor(
     page,
     step.getByRole("button", { name: "確かめる", exact: true }),

@@ -7,7 +7,7 @@
 //   K-1551（staging の赤の元 A・C・E）：付けるまで進めないの 2 段階と、メールの n 通目は auth-steps.ts の 1 か所を読み、名前はそのままここから出す
 //   （K-418・K-716・K-846・K-922・K-999・K-1102 の試験と guest-steps.ts が読む）。役割の欄は共通の選ぶ欄 KSelect なので steps.ts の kPick で選ぶ。
 //   作る面の期限は共通の日付の欄・目的と完了の条件は本文の欄（見たまま編集）なので steps.ts の fillDue・writeBody で入れる。
-//   totpOf の式はここにも残す：f10-steps.ts が読み、形の試験 K418-FM-009 がこのファイルの中で式を照らすため（寄せるのは形の試験を直す葉）
+//   totpOf の式はここにも残す：形の試験 K418-FM-009 がこのファイルの中で式を照らすため（寄せるのは形の試験を直す葉）
 //   K-1571：押して口の答えを待つのは steps.ts の pressFor（上限つき）。承認待ちの「自分が持つ」は答える口（answerTicketHandover の accept・
 //   PATCH /ticket_handovers/:id）を送る（queue-row-group.tsx・K-415）。claim の口（CLAIM_RE）は「人を決める」の小窓で人を選んだ時の口
 import { createHmac } from "node:crypto";

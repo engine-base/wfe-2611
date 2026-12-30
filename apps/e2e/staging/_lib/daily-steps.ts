@@ -96,7 +96,7 @@ export async function changeDue(page: Page, pick: string, reason: string): Promi
 }
 /** 詳細の「…」→「消す」→ 小窓の「消す」。消す口の答えの番号を返す（子・孫の扱いを選ばなくてよいチケット） */
 export async function deleteHere(page: Page): Promise<number> {
-  await page.getByRole("button", { name: "ほかの操作" }).click();
+  await page.getByRole("button", { name: "ほかの操作", exact: true }).click();
   await page.getByRole("menuitem", { name: "消す", exact: true }).click();
   const d = page.getByRole("dialog", { name: "このチケットを消しますか" });
   await expect(d).toBeVisible();
