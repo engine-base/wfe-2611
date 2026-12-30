@@ -19,7 +19,7 @@ const CLOSE_LABEL = "閉じる";
 // 押せない欄（disabled・aria-disabled="true"）には乗らない（K-229：差し戻しの「どこを直すか」でなく「差し戻す理由」に乗る）
 const USABLE = ":not(:disabled):not([aria-disabled=true])";
 const FIRST_FIELD = [
-  `.k-dialog-body input:not([type=hidden])${USABLE}`,
+  `.k-dialog-body input:not([type=hidden]):not([hidden])${USABLE}`,
   `.k-dialog-body textarea${USABLE}`,
   `.k-dialog-body select${USABLE}`,
   `.k-dialog-body [role=combobox]${USABLE}`,

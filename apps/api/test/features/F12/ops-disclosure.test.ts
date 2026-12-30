@@ -161,7 +161,12 @@ const noticesOf = async (who: Person): Promise<Row[]> => {
   return ((await t.json(r)).data as Row[]) ?? [];
 };
 const near = (iso: unknown): boolean => Math.abs(Date.parse(String(iso)) - Date.now()) < 60_000;
-const memberCtx = (p: Person): TenantContext => ({ tenantId: p.tenantId, userId: p.id, role: "member", stepUpAt: null });
+const memberCtx = (p: Person): TenantContext => ({
+  tenantId: p.tenantId,
+  userId: p.id,
+  role: "member",
+  stepUpAt: null,
+});
 const opsCtx = (p: Person): TenantContext => ({ tenantId: null, userId: p.id, role: "ops", stepUpAt: null });
 /** 運営の文脈で DB の関数を直に呼ぶ（設計が変わった時の中身を渡すため。口は content.generated.json を渡す） */
 const asOps = async (p: Person, sql: string, params: unknown[]): Promise<Row> =>
@@ -261,7 +266,9 @@ describe("K-2026 読む", () => {
       "03_architecture",
       "dependency-boundaries.json",
     );
-    expect(g.sections[1]!.items).toEqual(dep.boundaries.map((x) => ({ key: x.id, label: `${x.concern}：${x.vendor}` })));
+    expect(g.sections[1]!.items).toEqual(
+      dep.boundaries.map((x) => ({ key: x.id, label: `${x.concern}：${x.vendor}` })),
+    );
   });
 
   it("K2026-API-026 関数が使えない：読む・出す・戻す・足すのどれも 503 E-PAGE-003・版の字を返さない・行もお知らせも記録も増えない", async () => {
@@ -393,7 +400,10 @@ describe("K-2026 出す", () => {
         {
           generated_at: "2026-12-26T02:40:00Z",
           sections: [
-            { ...base.sections[0]!, items: [base.sections[0]!.items[0]!, { key: "A02", label: "チケットを直す・戻す" }] },
+            {
+              ...base.sections[0]!,
+              items: [base.sections[0]!.items[0]!, { key: "A02", label: "チケットを直す・戻す" }],
+            },
             { ...base.sections[1]!, items: [] },
           ],
         },
@@ -403,7 +413,12 @@ describe("K-2026 出す", () => {
     for (const [s, summary] of cases) {
       const d = await readWith(s);
       const draft = draftOf(d)!;
-      expect([d["has_diff"], draft["version"], draft["id"], draft["summary"]], summary).toEqual([true, 2, null, summary]);
+      expect([d["has_diff"], draft["version"], draft["id"], draft["summary"]], summary).toEqual([
+        true,
+        2,
+        null,
+        summary,
+      ]);
       expect(Date.parse(String(draft["generated_at"]))).toBe(Date.parse(s.generated_at));
       expect(shape(d["versions"] as Row[])).toEqual([
         ["draft", 2],
@@ -417,7 +432,9 @@ describe("K-2026 出す", () => {
     await reset();
     await publishNow();
     const live = liveOf(await releaseWith("Stripe"));
-    const v = await t.row<{ notice_id: string }>("select notice_id from disclosure_versions where id = $1", [live["id"]]);
+    const v = await t.row<{ notice_id: string }>("select notice_id from disclosure_versions where id = $1", [
+      live["id"],
+    ]);
     for (const who of [a.admin, b.admin]) {
       const hit = (await noticesOf(who)).filter((n) => n["id"] === v!.notice_id);
       expect(hit).toHaveLength(1);
@@ -514,7 +531,9 @@ describe("K-2026 出す", () => {
       [stopped.tenantId],
     );
     const live = liveOf(await publishNow());
-    const v = await t.row<{ notice_id: string }>("select notice_id from disclosure_versions where id = $1", [live["id"]]);
+    const v = await t.row<{ notice_id: string }>("select notice_id from disclosure_versions where id = $1", [
+      live["id"],
+    ]);
     const seen = async (who: Person) => (await noticesOf(who)).some((n) => n["id"] === v!.notice_id);
     expect([await seen(a.admin), await seen(stopped.admin)]).toEqual([true, false]);
   });
@@ -768,8 +787,12 @@ describe("K-2026 守り（DB）", () => {
       await count("subprocessors"),
       await count("disclosure_settings"),
     ]).toEqual([0, 0, 0]);
-    expect(await state("insert into disclosure_versions (tenant_id, version) values ($1, 99)", [OPS_TENANT])).toBe("42501");
-    expect(await state("insert into subprocessors (tenant_id, name) values ($1, '外から')", [OPS_TENANT])).toBe("42501");
+    expect(await state("insert into disclosure_versions (tenant_id, version) values ($1, 99)", [OPS_TENANT])).toBe(
+      "42501",
+    );
+    expect(await state("insert into subprocessors (tenant_id, name) values ($1, '外から')", [OPS_TENANT])).toBe(
+      "42501",
+    );
     expect(await state("insert into disclosure_settings (tenant_id, notice_days) values ($1, 1)", [OPS_TENANT])).toBe(
       "42501",
     );

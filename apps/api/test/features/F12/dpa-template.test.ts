@@ -371,13 +371,14 @@ describe("K-2063 置く", () => {
     expect(await templates()).toBe(0);
   });
 
-  it("K2063-AP-011 置く時の体の形：確認の日が無い・形が違う・無い日、中身が無い・空白だけ・201 字、知らない欄は 422 VALIDATION_ERROR・印は使われず、直して置ける", async () => {
+  it("K2063-AP-011 置く時の体の形：確認の日が無い・形が違う・無い日・先の日、中身が無い・空白だけ・201 字、知らない欄は 422 VALIDATION_ERROR・印は使われず、直して置ける", async () => {
     const { token } = await upload();
     const ok: Row = { token, checked_on: DAY, checked_note: NOTE };
     const bad: Row[] = [
       { token, checked_note: NOTE },
       { ...ok, checked_on: "2026/12/20" },
       { ...ok, checked_on: "2027-02-30" },
+      { ...ok, checked_on: new Date(Date.now() + 40 * 3600e3).toISOString().slice(0, 10) }, // 先の日
       { token, checked_on: DAY },
       { ...ok, checked_note: "  " },
       { ...ok, checked_note: "あ".repeat(201) },
@@ -493,7 +494,9 @@ describe("K-2063 版に結ぶ", () => {
     ]);
     expect(draftOf(d)!["content_hash"]).toBe(h!.h);
     const live = liveOf(await release());
-    const row = await t.row<{ dpa_ref: unknown }>("select dpa_ref from disclosure_versions where id = $1", [live["id"]]);
+    const row = await t.row<{ dpa_ref: unknown }>("select dpa_ref from disclosure_versions where id = $1", [
+      live["id"],
+    ]);
     expect(row!.dpa_ref).toBeNull();
     expect((await data())["has_diff"]).toBe(false);
   });
@@ -509,7 +512,10 @@ describe("K-2063 版に結ぶ", () => {
          from disclosure_versions v join dpa_templates d on d.version = 1 and d.tenant_id = v.tenant_id where v.id = $1`,
       [liveOf(out)["id"]],
     );
-    expect(db).toEqual({ last: { key: "dpa", title: "DPA の雛形", items: [{ key: "v1", label: "第 1 版" }] }, same: true });
+    expect(db).toEqual({
+      last: { key: "dpa", title: "DPA の雛形", items: [{ key: "v1", label: "第 1 版" }] },
+      same: true,
+    });
     const two = await placed(pdf("2"));
     expect([dpaOf(two)["live"], draftOf(two)!["summary"]]).toEqual([
       false,

@@ -166,6 +166,9 @@ export function createPlaceOpsDpaTemplate(d: DpaDeps): (a: HookArgs) => Promise<
     const note = (await opsTyped(a, ["checked_note"]))["checked_note"];
     const day = a.input["checked_on"];
     if (!isDay(day)) return opsInvalid([{ field: "checked_on", message: "在る日" }]);
+    // 確かめた日は今日まで（日本の暦。YYYY-MM-DD は字の順が日の順）
+    if (String(day) > new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10))
+      return opsInvalid([{ field: "checked_on", message: "今日まで" }]);
     const token = String(a.input["token"]);
     const hash = TOKEN_RE.test(token) ? tokenHash(token) : "";
     let p: Peeked | null;
