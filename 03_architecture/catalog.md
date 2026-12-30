@@ -91,8 +91,8 @@ API 501（作った 462・後のフェーズの行為だけ 23）・前の道す
 | `disclosure_versions` | skeleton | F12 |  |  |
 | `distribution_versions` | internal |  |  |  |
 | `distributions` | skeleton | F12 |  |  |
-| `dpa_templates` | skeleton |  |  |  |
-| `dpa_uploads` | internal |  |  |  |
+| `dpa_templates` | skeleton | F12 | F10 | ○ |
+| `dpa_uploads` | internal | F12 |  |  |
 | `embedding_models` | internal |  |  |  |
 | `embedding_queries` | internal |  |  |  |
 | `embedding_workers` | internal |  |  |  |
@@ -312,7 +312,7 @@ API 501（作った 462・後のフェーズの行為だけ 23）・前の道す
 | `cancelWorkspaceClosure` | DELETE /api/v1/workspace/closure | 削除（workspace）— 退会する（取り消せる期間の後にワークスペースのデータを消 | F10 | 作った | K-2027 |
 | `requestWorkspaceDeletion` | POST /api/v1/workspace/deletion | 作成・実行（workspace）— 会社の設定を決める | F10 | 作った | K-830 |
 | `cancelWorkspaceDeletion` | DELETE /api/v1/workspace/deletion | 削除（workspace）— 会社の設定を決める | F10 | 作った | K-830 |
-| `getWorkspaceDpa` | GET /api/v1/workspace/dpa | 取得（workspace）— 会社の設定を決める | F10 | 作った |  |
+| `getWorkspaceDpa` | GET /api/v1/workspace/dpa | 取得（workspace）— 会社の設定を決める | F10 | 作った | K-2063 |
 | `uploadWorkspaceLogo` | POST /api/v1/workspace/logo | 作成・実行（workspace）— 会社の設定を決める | F10 | 作った | K-828 |
 | `getWorkspaceMembers` | GET /api/v1/workspace/members | 取得（workspace）— 人を招く（層・権限の束） | F10 | 作った | K-70,K-419 |
 | `updateWorkspacePermissions` | PATCH /api/v1/workspace/permissions | 更新（workspace）— 会社の設定を決める | F10 | 作った | K-829 |
@@ -354,9 +354,9 @@ API 501（作った 462・後のフェーズの行為だけ 23）・前の道す
 | `releaseOpsCatalogItem` | POST /api/v1/ops/catalog/:id/release | 作成・実行（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配 | F12 | 作った | K-2032 |
 | `switchOpsCatalogItem` | PUT /api/v1/ops/catalog/:id/state | 置き換え（ops）— 運営がスキル・フック・テンプレを作り、直し、版を出して配 | F12 | 作った | K-2032 |
 | `getOpsDisclosure` | GET /api/v1/ops/disclosure | 取得（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（ | F12 | 作った | K-2026 |
-| `placeOpsDpaTemplate` | POST /api/v1/ops/disclosure/dpa | 作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（ | F12 | 作った |  |
-| `getOpsDpaFile` | GET /api/v1/ops/disclosure/dpa/file | 取得（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（ | F12 | 作った |  |
-| `startOpsDpaUpload` | POST /api/v1/ops/disclosure/dpa/uploads | 作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（ | F12 | 作った |  |
+| `placeOpsDpaTemplate` | POST /api/v1/ops/disclosure/dpa | 作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（ | F12 | 作った | K-2063 |
+| `getOpsDpaFile` | GET /api/v1/ops/disclosure/dpa/file | 取得（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（ | F12 | 作った | K-2063 |
+| `startOpsDpaUpload` | POST /api/v1/ops/disclosure/dpa/uploads | 作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（ | F12 | 作った | K-2063 |
 | `addOpsSubprocessor` | POST /api/v1/ops/disclosure/subprocessors | 作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（ | F12 | 作った | K-2026 |
 | `publishOpsDisclosure` | POST /api/v1/ops/disclosure/versions | 作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（ | F12 | 作った | K-2026 |
 | `revertOpsDisclosure` | POST /api/v1/ops/disclosure/versions/:id/revert | 作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（ | F12 | 作った | K-2026 |

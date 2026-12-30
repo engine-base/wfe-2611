@@ -4596,7 +4596,9 @@
     "dpa_templates"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-2063"
+   ]
   },
   {
    "op": "getOpsDpaFile",
@@ -4611,7 +4613,9 @@
     "dpa_templates"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-2063"
+   ]
   },
   {
    "op": "startOpsDpaUpload",
@@ -4626,7 +4630,9 @@
     "dpa_uploads"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-2063"
+   ]
   },
   {
    "op": "addOpsSubprocessor",
@@ -8416,7 +8422,9 @@
     "dpa_templates"
    ],
    "status": "作った",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-2063"
+   ]
   },
   {
    "op": "uploadWorkspaceLogo",
@@ -9008,15 +9016,21 @@
    "table": "dpa_templates",
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）",
-   "writes": [],
-   "reads": [],
-   "boundary": false
+   "writes": [
+    "F12"
+   ],
+   "reads": [
+    "F10"
+   ],
+   "boundary": true
   },
   {
    "table": "dpa_uploads",
    "class": "internal",
    "why": "DPA の雛形を上げる途中の 1 回だけの印（sha256 だけ・置いたら placed_at）。書くのは app の関数だけ。口 startOpsDpaUpload が作り placeOpsDpaTemplate が使い切る（K-2063・D-217）",
-   "writes": [],
+   "writes": [
+    "F12"
+   ],
    "reads": [],
    "boundary": false
   },
