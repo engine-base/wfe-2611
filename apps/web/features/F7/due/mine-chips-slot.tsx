@@ -110,12 +110,7 @@ function SortMenu({ extra, onExtra }: { extra: ListExtra; onExtra: (next: ListEx
   );
 }
 
-const check = (key: string, label: string, checked: boolean, pending = false): CheckItem => ({
-  key,
-  label,
-  checked,
-  ...(pending ? { pending } : {}),
-});
+const check = (key: string, label: string, checked: boolean): CheckItem => ({ key, label, checked });
 /** いつも入る物（外せない・「固定」の札） */
 const always = (key: string, label: string): CheckItem => ({ key, label, checked: true, fixed: true });
 
@@ -129,12 +124,8 @@ function MineSettings({ name }: { name: string }) {
     sideOf("notices", "最近のお知らせ"),
     sideOf("moves", "自分が担当・承認するものの動き"),
   ];
-  // 入れるもの：担当しているもの・承認するもの・渡されたものは、いつも入る（D-203.1）。3 つ目は上の 2 つと別の意味が決まっていないので押せないまま（D-220.4）
-  const include = [
-    always("mine", "担当しているもの"),
-    always("approve", "承認するもの・渡されたもの"),
-    check("both", "自分が担当・承認するもの", false, true),
-  ];
+  // 入れるもの：担当しているもの・承認するもの・渡されたものは、いつも入る（D-203.1）。3 つ目は持たないと決めたウォッチの行だったので外した（D-128.81・D-220.4）
+  const include = [always("mine", "担当しているもの"), always("approve", "承認するもの・渡されたもの")];
   return (
     <MineViewSettings
       embedded

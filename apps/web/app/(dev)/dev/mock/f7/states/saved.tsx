@@ -560,7 +560,6 @@ export const SAVED_MOCKS: readonly MockEntry[] = [
             include={[
               { ...check("mine", "担当しているもの", true), fixed: true },
               { ...check("approve", "承認するもの・渡されたもの", true), fixed: true },
-              check("both", "自分が担当・承認するもの", false),
             ]}
           />
         }
