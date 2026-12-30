@@ -31,12 +31,23 @@ const amzTime = (v: string) => {
   return m ? Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]!, +m[5]!, +m[6]!) : NaN;
 };
 
-/** 期限つき URL を確かめる。合えば null、合わなければ断る理由 */
-function verify(method: string, host: string, rawPath: string, q: URLSearchParams, now: number): string | null {
+export interface S3Keys {
+  accessKeyId: string;
+  secretAccessKey: string;
+}
+/** 期限つき URL を確かめる。合えば null、合わなければ断る理由。画面の試験の台の置き場（apps/web/tests/_lib/bucket.ts）も鍵を渡して使う */
+export function verifySigned(
+  method: string,
+  host: string,
+  rawPath: string,
+  q: URLSearchParams,
+  now: number,
+  keys: S3Keys = FAKE_S3,
+): string | null {
   if (q.get("X-Amz-Algorithm") !== "AWS4-HMAC-SHA256") return "署名の形が違う";
   const cred = (q.get("X-Amz-Credential") ?? "").split("/");
   const [ak, date, region, service, term] = cred;
-  if (cred.length !== 5 || ak !== FAKE_S3.accessKeyId || service !== "s3" || term !== "aws4_request") return "鍵が違う";
+  if (cred.length !== 5 || ak !== keys.accessKeyId || service !== "s3" || term !== "aws4_request") return "鍵が違う";
   const at = amzTime(q.get("X-Amz-Date") ?? "");
   const ttl = Number(q.get("X-Amz-Expires"));
   if (!Number.isFinite(at) || !Number.isInteger(ttl) || ttl < 1 || ttl > 604800) return "期限の形が違う";
@@ -57,7 +68,7 @@ function verify(method: string, host: string, rawPath: string, q: URLSearchParam
     scope,
     createHash("sha256").update(canonical).digest("hex"),
   ].join("\n");
-  const key = hmac(hmac(hmac(hmac(`AWS4${FAKE_S3.secretAccessKey}`, date!), region!), "s3"), "aws4_request");
+  const key = hmac(hmac(hmac(hmac(`AWS4${keys.secretAccessKey}`, date!), region!), "s3"), "aws4_request");
   const want = createHmac("sha256", key).update(toSign).digest("hex");
   return want === q.get("X-Amz-Signature") ? null : "署名が合わない";
 }
@@ -75,7 +86,7 @@ export async function startFakeS3(): Promise<FakeS3> {
     const o = objects.get(key);
     if (req.method !== "GET") return void res.writeHead(405).end();
     if (!(o?.public && !q.has("X-Amz-Signature"))) {
-      const why = verify("GET", req.headers.host ?? "", rawPath, q, now());
+      const why = verifySigned("GET", req.headers.host ?? "", rawPath, q, now());
       if (why) {
         denied.push(why);
         return void res

@@ -44,13 +44,17 @@ const tabs = (page: Page) => page.getByRole("navigation", { name: "下のタブ"
 const smallInputs = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
     const boxes = [...document.querySelectorAll<HTMLElement>('input, textarea, select, [contenteditable="true"]')];
-    return boxes
-      .filter((el) => !(el instanceof HTMLInputElement && /^(checkbox|radio|file|hidden)$/.test(el.type)))
-      .filter((el) => el.getClientRects().length > 0 && parseFloat(getComputedStyle(el).fontSize) < 16)
-      .map(
-        (el) =>
-          `${el.tagName} ${el.getAttribute("name") ?? el.getAttribute("aria-label") ?? ""} ${getComputedStyle(el).fontSize}`,
-      );
+    return (
+      boxes
+        .filter((el) => !(el instanceof HTMLInputElement && /^(checkbox|radio|file|hidden)$/.test(el.type)))
+        // 選ぶ欄の部品が form へ値を渡すために置く、人に見えず触れない 1px の欄は数えない（押すのはボタンで、鍵盤も拡大も出ない）
+        .filter((el) => !(el.getAttribute("aria-hidden") === "true" && el.tabIndex === -1))
+        .filter((el) => el.getClientRects().length > 0 && parseFloat(getComputedStyle(el).fontSize) < 16)
+        .map(
+          (el) =>
+            `${el.tagName} ${el.getAttribute("name") ?? el.getAttribute("aria-label") ?? ""} ${getComputedStyle(el).fontSize}`,
+        )
+    );
   });
 async function inputsAreBig(page: Page, where: string): Promise<void> {
   await expect.poll(() => smallInputs(page), { message: `${where} の入力欄の字は 16px 以上` }).toEqual([]);
@@ -116,14 +120,30 @@ test("K2065-UI-010 下のタブで 3 つの画面へ移れ、メニューが開�
     .toEqual({ height: flat.height + 34, pad: flat.pad + 34, body: flat.body + 34 });
 });
 
+/** 次に届く click の形を残し、頁が移った後でも読めるようにする（窓が開かずに移った時、赤の字に訳を出す） */
+async function notePress(page: Page): Promise<() => Promise<string>> {
+  await page.evaluate(() => {
+    window.addEventListener("click", (e) => {
+      const { button, detail, metaKey, ctrlKey, shiftKey, altKey } = e;
+      const what = { button, detail, metaKey, ctrlKey, shiftKey, altKey, stopped: e.defaultPrevented };
+      const before = window.sessionStorage.getItem("k2065.press") ?? "";
+      window.sessionStorage.setItem("k2065.press", `${before}${JSON.stringify(what)}`);
+    });
+  });
+  return () => page.evaluate(() => window.sessionStorage.getItem("k2065.press") ?? "届いていない");
+}
+
 /** 一覧から指で押して詳細を開く */
 async function openFromList(page: Page, me: Newcomer): Promise<void> {
   const title = `電話で見る ${uniq()}`;
   const id = await makeTicket(page, me, title);
   await openScreen(page, { path: "/tickets", h1: "チケット" });
+  const pressed = await notePress(page);
   await page.locator("#k-main").getByRole("link", { name: title }).first().tap();
   await expectArrived(page, (u) => u.pathname === "/tickets" && Boolean(u.searchParams.get("open")), {
     message: "一覧の題名を押すと、一覧の上に窓が開く",
+  }).catch(async (e: unknown) => {
+    throw new Error(`${String(e)}\n届いた押し方：${await pressed()}\n画面の誤り：${watch.take().join(" / ")}`);
   });
   await expandBtn(page).tap();
   await moveLink(page).tap();

@@ -95,7 +95,7 @@ export async function storeScreens(browser: Browser, page: Page, me: Newcomer): 
     { path: "/audit", h1: "記録" },
     { path: "/notices", h1: /./ },
     { path: `/notices/${notice}`, h1: /./ },
-    { path: "/inquiry", h1: /./ },
+    { path: "/inquiry", h1: "困ったとき・お知らせ", dialog: { name: "問い合わせる", close: "やめる", to: "/notices" } },
     { path: `/inquiry/${asked}`, h1: /./ },
   ];
 }
@@ -116,6 +116,7 @@ export const settingScreens = (): Screen[] => [
   { path: "/account/ai", h1: "つないだ AI" },
   { path: "/account/ai-link", h1: /./ },
   { path: "/mfa-setup", h1: "ログインと安全" },
-  { path: "/setup/bridge", h1: /./ },
+  // PC が 1 台も無い人には、最初の 1 回だけ「PC をつなぐ」の小窓が先に開く
+  { path: "/setup/bridge", h1: "PC と使った量", dialog: { name: "PC をつなぐ", close: "あとで" } },
   { path: "/notifications", h1: "お知らせ" },
 ];

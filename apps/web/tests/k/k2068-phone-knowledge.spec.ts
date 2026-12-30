@@ -2,6 +2,7 @@
 //   流れと確かめの中身は _lib/e2e-3-knowledge.ts（PC の形は k2068-knowledge-upload.spec.ts）。行は 11_tickets/K-2068.md
 import { expect, test, type Page } from "@playwright/test";
 import { hideRealBridge, uniq } from "../_lib/api";
+import { openBucket, type Bucket } from "../_lib/bucket";
 import { byTouch } from "../_lib/e2e-3";
 import { uploadToKnowledge } from "../_lib/e2e-3-knowledge";
 import { Mailbox } from "../_lib/mailbox";
@@ -14,14 +15,20 @@ test.use(PHONE);
 test.describe.configure({ timeout: 240_000 });
 const box = new Mailbox();
 let watch: Watch;
+/** 5MB の物は、口が置き場の期限つきの住所へ送る。その先に居る台の置き場 */
+let bucket: Bucket;
 
 test.beforeAll(async ({ browserName }) => {
   test.setTimeout(INSTALL_MS + 60_000);
   expect(browserName, "iPhone の形は WebKit で流す").toBe("webkit");
   await readyWebkit();
+  bucket = await openBucket();
   await box.open();
 });
-test.afterAll(() => box.close());
+test.afterAll(async () => {
+  await box.close();
+  await bucket?.close();
+});
 const BASE = "http://127.0.0.1:3124";
 async function prepare(page: Page, base: string): Promise<void> {
   await openHttp(page.context(), base);

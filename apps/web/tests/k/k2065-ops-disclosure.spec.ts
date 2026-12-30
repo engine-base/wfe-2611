@@ -1,8 +1,9 @@
 // K-2065：運営が開示資料の DPA の雛形を置く・差し替える・サブプロセッサを足す・新しい版を出す・前の版に戻す → 会社の設定から同じ PDF が開け、お知らせが届く。
-//   運営は本物のログインの画面からパスキーで入る（_lib/ops-person.ts）。口と DB は本物。置き場への直の PUT だけ橋を渡す（訳は _lib/ops-dpa.ts の頭）。
+//   運営は本物のログインの画面からパスキーで入る（_lib/ops-person.ts）。口と DB は本物。大きい PDF を直に読ませる住所の先（置き場）は _lib/bucket.ts が署名を確かめて返す。
 //   PDF はその場で作る「試験用」と書いた最小の物だけ。版の番号は同じ組の試験と分け合うので、いつも口から読む。行は 11_tickets/K-2065.md
 import { expect, test, type Page } from "@playwright/test";
 import { hideRealBridge, uniq } from "../_lib/api";
+import { openBucket, type Bucket } from "../_lib/bucket";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp } from "../_lib/newcomer";
 import {
@@ -12,6 +13,7 @@ import {
   disclosureNow,
   liveVersion,
   openedPdf,
+  openedUrl,
   placeDpa,
   recordOpened,
   toastOf,
@@ -25,8 +27,15 @@ test.describe.configure({ timeout: 240_000 });
 const PUBLISH = "出す（全社にお知らせ）";
 const box = new Mailbox();
 let ops: OpsPerson | null = null;
-test.beforeAll(() => box.open());
-test.afterAll(() => box.close());
+let bucket: Bucket;
+test.beforeAll(async () => {
+  bucket = await openBucket();
+  await box.open();
+});
+test.afterAll(async () => {
+  await box.close();
+  await bucket?.close();
+});
 test.afterEach(async () => {
   if (ops) await dropOps(ops);
   ops = null;
@@ -110,6 +119,8 @@ test("K2065-UI-008 運営が雛形を置いて版を出すと会社が同じ PDF
   await release(page, `第 ${v2} 版を出す`, v2);
   await expect(row, "版を出すと知らせた形になる").not.toContainText("未通知");
   await companySees(theirs, dpa2, second);
+  const dpaRow = theirs.locator("li.k-set-row").filter({ hasText: "DPA の雛形" });
+  await bucket.expectSignedOnly(await openedUrl(theirs, btn(dpaRow, "DPA の雛形の PDF を開く")));
   await companyNoticed(theirs, v2);
 
   // 前の版に戻す → 会社の PDF も前の物に戻る（新しい版として知らせる）

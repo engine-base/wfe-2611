@@ -1,5 +1,5 @@
 // 運営の開示資料（/ops/disclosure）を本物の口で押す手つき（K-2065）：雛形の PDF を置く・版を読む・開いた PDF の住所を拾う。
-//   上げる道（分けて口の受け口へ PUT → 口が確かめて置く）は本物。台の置き場は口の手元のフォルダなので、S3 の相手だけは居ない
+//   上げる道（分けて口の受け口へ PUT → 口が確かめて置く）は本物。台の置き場は口の手元のフォルダ。大きい物を直に読ませる住所の相手（S3）は _lib/bucket.ts が立てる
 import { expect, type Locator, type Page } from "@playwright/test";
 import { asPerson } from "./prep";
 import type { TestPdf } from "./test-pdf";
@@ -59,14 +59,18 @@ export const recordOpened = (page: Page): Promise<unknown> =>
       return null;
     };
   });
-/** 押して開いた PDF の中身（期限つきの住所を、画面と別に読む） */
-export async function openedPdf(page: Page, press: Locator): Promise<Buffer> {
+/** 押して開いた PDF の住所 */
+export async function openedUrl(page: Page, press: Locator): Promise<string> {
   const opened = (): Promise<string[]> =>
     page.evaluate(() => (window as unknown as { k2065Opened: string[] }).k2065Opened);
   const before = (await opened()).length;
   await press.click();
   await expect.poll(async () => (await opened()).length, { message: "PDF を開く住所が 1 つ出る" }).toBe(before + 1);
-  const res = await fetch((await opened())[before]!);
+  return (await opened())[before]!;
+}
+/** 押して開いた PDF の中身（期限つきの住所を、画面と別に読む） */
+export async function openedPdf(page: Page, press: Locator): Promise<Buffer> {
+  const res = await fetch(await openedUrl(page, press));
   expect(res.status, "期限つきの住所から PDF が読める").toBe(200);
   return Buffer.from(await res.arrayBuffer());
 }
