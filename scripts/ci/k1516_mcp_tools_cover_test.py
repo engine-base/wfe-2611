@@ -217,6 +217,9 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
     "画像の見た目（顔・会社の印）。Claude から変える用が薄い・画像を Claude の中で確かめられない": (
         "uploadAvatar", "uploadWorkspaceLogo",
     ),
+    "会社の設定で DPA の雛形の PDF を開く口（期限つきの URL を返す。Claude の仕事に要らない・K-2063）": (
+        "getWorkspaceDpa",
+    ),
     "画面のための口（始めの案内・枠の数・既読の印）。Claude が読んでも人が見たことにならない": (
         "listSetupTasks", "dismissSetupTasks", "getShell", "markTicketTimelineSeen",
     ),
