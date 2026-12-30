@@ -26,6 +26,8 @@ UNEXPRESSIBLE_422 = {
         "defaults に知らない欄・今は選べない種別か担当者・日付でないか今日より前の期限（欄 defaults.<欄>）",
     ],
 }
+NOT_NULL_ANSWERS = {f"{op}.file_name": "確かめる口が必ず入れる（file_name は必須の欄・K-2067。ticket_imports.file_name の列は null 可）"
+                    for op in ("createTicketImport", "getTicketImport", "commitTicketImport")}
 SUCCESS_STATUS = {"createTicketImport": 201, "commitTicketImport": 200}
 _RESULT = ("TicketImportResult", {"id": "uuid", "scope_id": "uuid", "file_name": "string", "state": "string",
                                   "total": "integer", "ok_count": "integer", "error_count": "integer", "rows": "array"})

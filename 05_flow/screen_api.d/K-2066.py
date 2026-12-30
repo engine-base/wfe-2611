@@ -62,6 +62,7 @@ RESPONSES = {
 # 開ける物は上げ終わった物だけで、名前と種類は上げる口が必ず入れる（attachments の列は null 可・K144-SHAPE-013）
 _SET = "上げる口 startAttachmentUpload が必ず入れ、開けるのは上げ終わった物だけ（attachments の列は null 可）"
 NOT_NULL_ANSWERS = {f"{op}.{col}": _SET for op in ("getAttachmentFile", "getPortalAttachmentFile") for col in ("name", "mime")}
+NOT_NULL_ANSWERS["listConversationMessages.attachments"] = "DB の関数 app.message_attachments が coalesce で空の並び [] にそろえて返し、null にはしない（messages.attachments は null 可）"
 SUCCESS_STATUS = {"startAttachmentUpload": 201}
 RATES = {"startAttachmentUpload": "60/min/user", "getAttachmentRules": "120/min/user"}
 

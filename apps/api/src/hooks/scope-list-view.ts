@@ -4,6 +4,9 @@ import { defineHooks } from "./registry.js";
 
 export const register = defineHooks({
   name: "scopeListViewHooks",
-  make: (d) => ({ setScopeListView: { before: createSetScopeListView({ appPool: d.appPool }) } }),
+  make: (d) => {
+    const deps = { appPool: d.appPool };
+    return { setScopeListView: { before: createSetScopeListView(deps) } };
+  },
   fuzz: "same",
 });
