@@ -1,6 +1,8 @@
 // K-2066「ファイルを付ける」の単体の試験（ブラウザなし）。行 ID は 11_tickets/K-2066.md の表と 1 対 1。数はどれも試験の中だけの見本
 import { describe, expect, it } from "vitest";
-import { filesWhy, pickFiles, type TalkFileRule } from "@/components/k/talk/rules";
+import type { TalkFileRule } from "@/components/k/talk/model";
+import { pickFiles } from "@/components/k/talk/rules";
+import { filesWhy } from "@/components/k/talk/use-files";
 import { filesIn } from "@/components/k/talk/files";
 import { listedFiles } from "@/features/F4/body-edit/body-files";
 import { newFileIds } from "@/features/F4/body-edit/use-body-edit";

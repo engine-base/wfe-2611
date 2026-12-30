@@ -52,6 +52,7 @@ async function begin(cl: pg.PoolClient, a: HookArgs, hash: string): Promise<Hook
 export function startAttachmentUploadHook(d: AttachmentDeps): Hook {
   const base = d.baseUrl.replace(/\/+$/, "");
   return {
+    contractAtEntry: true, // 欄が無い・空白だけ・長すぎる・負の大きさは入口が 422 で断る
     noIdempotency: true, // 答えに 1 回だけの印（done_url）が入る。器に残さない
     before: async (a: HookArgs): Promise<HookReply> => {
       const token = randomBytes(32).toString("base64url");

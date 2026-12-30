@@ -786,7 +786,9 @@ export const FAMILIES: Record<string, (code: string) => boolean> = {
   // 運営の外枠（features/F12/ops/ops-frame.tsx ほか）は外枠の口 GET /api/v1/ops/shell が 403 なら /ops/login へ移す（K-1376）。印は次のどれか：
   //   ・tests/k/ops-mock.ts の mockOps を import して呼ぶ（f10-ops-kit.ts の同じ名前の mockOps は外枠の口を返さないので数えない。signInOps も外枠を作り物にしない）
   //   ・外枠の口を当てる route（最初の引数に ops/shell の字）・口を全部受ける route（最初の引数が /\/api\// か "**/api/**"）
+  //   ・本物の運営の人で入る（tests/_lib/e2e-4.ts の opsDesk を import して呼ぶ・K-2068）。外枠の口は本物の口が 200 で答えるので、/ops/login へ移らない
   ops: (code) =>
+    (/import\s*\{[^}]*\bopsDesk\b[^}]*\}\s*from\s*["']\.\.\/_lib\/e2e-4["']/.test(code) && /\bopsDesk\(/.test(code)) ||
     (/import\s*\{[^}]*\bmockOps\b[^}]*\}\s*from\s*["'](?:\.\.?\/)+(?:k\/)?ops-mock["']/.test(code) &&
       /\bmockOps\(/.test(code)) ||
     /\.route\(\s*[^,]*?ops\\?\/\(?shell/.test(code) ||

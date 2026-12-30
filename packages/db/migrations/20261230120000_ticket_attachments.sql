@@ -53,6 +53,7 @@ language sql immutable set search_path = public, app, pg_temp as $$
    limit 1
 $$;
 revoke all on function app.plan_quota_amount(jsonb, text) from public;
+grant execute on function app.plan_quota_amount(jsonb, text) to kaname_app;
 
 -- 前の定義（20261229121000）に、ファイルの上限の 2 行の確かめを足した写し：数は 1〜99999・単位は決まった字だけ
 create or replace function app.plan_quotas_ok(p jsonb) returns boolean
@@ -221,6 +222,7 @@ language sql immutable set search_path = public, app, pg_temp as $$
   select coalesce(lower(p_mime) in ('image/png', 'image/jpeg', 'image/gif', 'image/webp'), false)
 $$;
 revoke all on function app.attachment_is_image(text) from public;
+grant execute on function app.attachment_is_image(text) to kaname_app;
 
 -- 付いている物の並び（上げた順）。見えるかは呼ぶ側が確かめた後に使う
 create or replace function app.attachments_json(p_type text, p_owner uuid) returns jsonb

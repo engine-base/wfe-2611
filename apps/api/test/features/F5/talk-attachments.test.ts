@@ -5,6 +5,7 @@
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { resetWorkIdle } from "../../../src/features/F1/password-reset/index.js";
 import type { Person } from "../fixture.js";
 import { startAttachmentKit, type FileView, type Kit, type World } from "../F4/attachments.kit.js";
 import { delegateOk, makeKit } from "./delegate-kit.js";
@@ -183,6 +184,12 @@ describe("K-2066 AI に渡る所", () => {
     expect(j.prompt).toContain("- 見積 指示.pdf（application/pdf）");
     expect(j.prompt).toContain("中身は読めません");
     expect(j.prompt.endsWith("\n\n合計は？")).toBe(true);
+    // 口の後ろの係は設定が無くて仕事を終えるので、動いている仕事に戻してから取る（k2062-seeing と同じ）
+    await resetWorkIdle();
+    await k.t.f.admin.query(
+      "update bridge_jobs set state_id = 'running', finished_at = null, stopped_reason = null where id = $1",
+      [v.job_id],
+    );
     const taken = (
       await k.q<{ v: { messages: { text: string }[] } }>("select app.ai_talk_take($1, $2) as v", [
         w.writer.id,

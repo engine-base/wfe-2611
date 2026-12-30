@@ -234,7 +234,7 @@ test("K2066-UI-042 途中で回線が切れても、切れた部分だけを受�
   const name = `${title}_v1.pdf`;
   expect(sha(await save(page, panel, name))).toBe(sha(pdf));
   const next = `bytes=${3 * 1024 * 1024}-`;
-  expect(asked, "切れた部分だけを頼み直す").toEqual(["bytes=0-", next, next]);
+  await expect.poll(() => asked, "切れた部分だけを頼み直す").toEqual(["bytes=0-", next, next]);
 
   cuts = Number.POSITIVE_INFINITY;
   await panel.locator("[data-art-download]").click();

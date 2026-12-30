@@ -175,12 +175,12 @@ export async function imageShown(at: Locator, name: string): Promise<void> {
     .toBeGreaterThan(0);
 }
 
-export interface FileRow {
+export type FileRow = {
   id: string;
   owner_type: string;
   /** 使えなくなるまでの日数 */
   days: number | null;
-}
+};
 /** 付けた物の行（名前は試験ごとに 1 つ） */
 export async function fileRow(name: string): Promise<FileRow> {
   const rows = await admin<FileRow>(

@@ -786,14 +786,6 @@
    "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
   },
   {
-   "file": "apps/web/components/ai/artifact.tsx",
-   "selector": "style 属性",
-   "prop": "style",
-   "value": "{{ width: \"100%\" }}",
-   "count": 1,
-   "reason": "前の世代の画面の部品（D-128.78 で外す側）。外すときに台帳から消える"
-  },
-  {
    "file": "apps/web/components/ai/asks.tsx",
    "selector": "style 属性",
    "prop": "style",

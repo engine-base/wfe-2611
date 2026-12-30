@@ -154,6 +154,7 @@ const PLACES: Readonly<Record<string, Place>> = {
     n: 1,
     at: "頁の枠の中（余白のある .k-ap-body・頁の入口の fallback も同じ部品）",
   },
+  "features/F5/decide-more/artifact-data.tsx": { n: 1, at: "成果物のデータの小窓の中（K-2070 の下絵）" },
   "features/F5/more/focus/focus-view.tsx": {
     n: 2,
     at: "集中の面の本文（余白のある .k-more-focus-main）・余白のあるカードの中（形 lines）",
@@ -398,7 +399,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 84, sites: 110 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 85, sites: 111 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {

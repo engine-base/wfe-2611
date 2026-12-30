@@ -172,6 +172,7 @@ const SORT_CODE: Readonly<Record<PlainOrder, number>> = {
 const GROUP_CODE: Readonly<Record<ListGroup, Readonly<Record<View, number>>>> = {
   stage: { mine: 0x30, all: 0x40 },
   assignee: { mine: 0x50, all: 0x60 },
+  scope: { mine: 0x70, all: 0x80 },
 };
 const isGrouped = (sort: TreeOrder): sort is `${ListGroup}:${SortKey}` => sort.includes(":");
 function kindCode(view: View, sort: TreeOrder): number {

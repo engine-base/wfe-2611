@@ -5,7 +5,7 @@
 //   口は網の手前で差し替える（tests/k/f7-list-mock.ts）。固定の待ちは使わない（答えと移り終わりを待つ）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test } from "@playwright/test";
-import { countWrites, expectInert } from "./kit";
+import { countWrites } from "./kit";
 import { gate, item, ok, open, rowsOf, table } from "./list-mock";
 import { COUNTS, ME, mockMine, queryOf, todayJst } from "./f7-list-mock";
 import { expectArrived } from "../_lib/arrive";

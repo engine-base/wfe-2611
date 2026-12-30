@@ -134,6 +134,7 @@ const PLAN_MARK = new RegExp(`${PROPOSALS_T}|${["plan", "deciders", "besides"].j
 const PLAN_TESTS: Readonly<Record<string, "stage" | "own" | "nodb">> = {
   "apps/api/test/features/F5/member-skills-ops.test.ts": "stage",
   "apps/api/test/features/F12/flow-billing-plan.test.ts": "stage",
+  "apps/api/test/features/F12/k2071-first-permit.test.ts": "stage",
   "apps/api/test/features/F12/ops-catalog.test.ts": "stage",
   "apps/api/test/features/F12/ops-llm.test.ts": "stage",
   "apps/api/test/features/F12/ops-managed-limit.test.ts": "stage",
