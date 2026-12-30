@@ -17,6 +17,7 @@ import { Fragment, memo, type MouseEvent, type ReactNode } from "react";
 import { Avatar, Checkbox, ColorTag, colorOf } from "@/components/k";
 import { HandedMark } from "@/features/F7/due/due-mark";
 import * as F7 from "@/features/F7/list-slots";
+import { isPlainClick } from "@/lib/plain-click";
 import { COLUMN_LABEL, type ColumnKey } from "./list-columns";
 import { indentOf, type TreeRow } from "./list-tree";
 import { TreeTitle, treeRowId, type TreeCellProps } from "./list-tree-cell";
@@ -87,7 +88,7 @@ export type OpenRow = (row: ListItem) => boolean;
 
 function openClick(row: ListItem, onOpen: OpenRow | undefined) {
   return (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!onOpen || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!onOpen || !isPlainClick(e)) return;
     if (onOpen(row)) e.preventDefault();
   };
 }

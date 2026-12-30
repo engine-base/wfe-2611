@@ -7,6 +7,7 @@
 import { Bot, CalendarClock, Check, Flame, Timer } from "lucide-react";
 import type { MouseEvent } from "react";
 import { Avatar, Badge, ColorTag, type BadgeTone, type ColorKey } from "@/components/k";
+import { isPlainClick } from "@/lib/plain-click";
 import "./kanban.css";
 
 /** 列になる状態の 1 つ（会社の状態の一覧の 1 行） */
@@ -58,7 +59,7 @@ function dueTone(due: KanbanDueData): BadgeTone {
 export type OpenCard = (id: string) => void;
 function openClick(id: string, onOpen: OpenCard) {
   return (e: MouseEvent<HTMLAnchorElement>): void => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!isPlainClick(e)) return;
     e.preventDefault();
     onOpen(id);
   };

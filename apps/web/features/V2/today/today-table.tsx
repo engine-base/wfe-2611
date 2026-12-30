@@ -8,6 +8,7 @@ import Link from "next/link";
 import type { MouseEvent } from "react";
 import { Avatar, Badge, Button, Checkbox, ColorTag } from "@/components/k";
 import { ListTable, type ListColumn } from "@/features/V2/list-table";
+import { isPlainClick } from "@/lib/plain-click";
 import "@/features/F4/ticket-list/list-tree.css";
 import type { TodayRow, TodaySection } from "./today-data";
 import type { QueueData, QueueLine } from "./today-queue";
@@ -19,7 +20,7 @@ export type OpenTicket = (row: { id: string; number: string; title: string }) =>
 
 function openClick(r: TodayRow, onOpen: OpenTicket) {
   return (e: MouseEvent<HTMLAnchorElement>): void => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!isPlainClick(e)) return;
     e.preventDefault();
     onOpen({ id: r.id, number: r.number, title: r.title });
   };
