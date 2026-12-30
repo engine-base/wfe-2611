@@ -2,7 +2,7 @@
 
 > 生成物（`python3 scripts/ci/build_catalog.py`）。手で直さない。チケットを切るときは、まずここを探す。使えるなら依存として書き、無いときだけ作る（D-128.125・D-128.129）。
 
-API 508（作った 467・後のフェーズの行為だけ 26）・前の道すじ 16・表 216・画面の部品 30・共通の処理 13・エラー 651・部品 85・設定 58
+API 508（作った 470・後のフェーズの行為だけ 26）・前の道すじ 16・表 216・画面の部品 30・共通の処理 13・エラー 651・部品 85・設定 58
 
 ## 共通の処理
 
@@ -484,9 +484,9 @@ API 508（作った 467・後のフェーズの行為だけ 26）・前の道す
 | `startDraftConversation` | POST /api/v1/ticket_draft_conversations | 作成・実行（ticket_draft_conversations）— 自分の AI に指示する・相談する（会話・添付・許可・成／チケットを作る（画面で・下書きから） | F4,F5 | 作った | K-61,K-774 |
 | `adoptDraftConversation` | POST /api/v1/ticket_draft_conversations/:id/adopt | 作成・実行（ticket_draft_conversations）— 自分の AI に指示する・相談する（会話・添付・許可・成／チケットを作る（画面で・下書きから） | F4,F5 | 契約だけ（501） | K-61,K-776 |
 | `sendDraftMessage` | POST /api/v1/ticket_draft_conversations/:id/messages | 作成・実行（ticket_draft_conversations）— 自分の AI に指示する・相談する（会話・添付・許可・成／チケットを作る（画面で・下書きから） | F4,F5 | 作った | K-61,K-774 |
-| `createTicketImport` | POST /api/v1/ticket_imports | 作成・実行（ticket_imports）— チケットを作る（画面で・下書きから） | F4 | 契約だけ（501） | K-59 |
-| `getTicketImport` | GET /api/v1/ticket_imports/:id | 取得（ticket_imports）— チケットを作る（画面で・下書きから） | F4 | 契約だけ（501） | K-59 |
-| `commitTicketImport` | POST /api/v1/ticket_imports/:id/commit | 作成・実行（ticket_imports）— チケットを作る（画面で・下書きから） | F4 | 契約だけ（501） | K-59 |
+| `createTicketImport` | POST /api/v1/ticket_imports | 作成・実行（ticket_imports）— チケットを作る（画面で・下書きから） | F4 | 作った | K-59 |
+| `getTicketImport` | GET /api/v1/ticket_imports/:id | 取得（ticket_imports）— チケットを作る（画面で・下書きから） | F4 | 作った | K-59 |
+| `commitTicketImport` | POST /api/v1/ticket_imports/:id/commit | 作成・実行（ticket_imports）— チケットを作る（画面で・下書きから） | F4 | 作った | K-59 |
 | `listTicketKinds` | GET /api/v1/ticket_kinds | 取得（ticket_kinds）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 作った | K-60 |
 | `deleteTicketLink` | DELETE /api/v1/ticket_links/:id | 削除（ticket_links）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 作った | K-59,K-441 |
 | `listTicketStages` | GET /api/v1/ticket_stages | 取得（ticket_stages）— 振り分ける（責任者・期限・分類・親）。AI と相談しても | F4 | 作った | K-705 |
@@ -552,7 +552,7 @@ API 508（作った 467・後のフェーズの行為だけ 26）・前の道す
 | `recordMySkillRun` | POST /api/v1/me/skills/:id/runs | 作成・実行（me）— 配られたスキルを見て、自分のAI で使うかを選ぶ・管理者 | F5 | 作った | K-2021 |
 | `getTicketAgentSession` | GET /api/v1/tickets/:id/agent-session | 取得（tickets）— 自分の AI に指示する・相談する（会話・添付・許可・成 | F5 | 作った | K-61,K-763 |
 | `sendTicketAgentMessage` | POST /api/v1/tickets/:id/agent-session/messages | 作成・実行（tickets）— 自分の AI に指示する・相談する（会話・添付・許可・成／自分のAIの許可に答える・許可のモードを選ぶ | F5 | 作った | K-61,K-763 |
-| `editTicketArtifact` | POST /api/v1/tickets/:id/artifacts/edit | 作成・実行（tickets）— 承認する／自分で直す／差し戻す／止める | F5 | 契約だけ（501） |  |
+| `editTicketArtifact` | POST /api/v1/tickets/:id/artifacts/edit | 作成・実行（tickets）— 承認する／自分で直す／差し戻す／止める | F5 | 契約だけ（501） | K-2069 |
 | `getTicketClaudeRun` | GET /api/v1/tickets/:id/claude-run | 取得（tickets）— AI に任せる | F5 | 作った | K-1532 |
 | `startTicketClaudeRun` | POST /api/v1/tickets/:id/claude-run | 作成・実行（tickets）— AI に任せる | F5 | 作った | K-1532 |
 | `completeTicket` | POST /api/v1/tickets/:id/complete | 作成・実行（tickets）— 完了にする | F5 | 作った | K-165 |
@@ -634,7 +634,7 @@ API 508（作った 467・後のフェーズの行為だけ 26）・前の道す
 | `deleteSavedView` | DELETE /api/v1/saved_views/:id | 削除（saved_views）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-476 |
 | `setScopeFavorite` | PUT /api/v1/scopes/:id/favorite | 置き換え（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-1918 |
 | `unsetScopeFavorite` | DELETE /api/v1/scopes/:id/favorite | 削除（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-1918 |
-| `setScopeListView` | PUT /api/v1/scopes/:id/list_view | 置き換え（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 契約だけ（501） |  |
+| `setScopeListView` | PUT /api/v1/scopes/:id/list_view | 置き換え（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 契約だけ（501） | K-2069 |
 | `getScopeOverview` | GET /api/v1/scopes/:id/overview | 取得（scopes）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-67,K-477 |
 | `search` | GET /api/v1/search | 取得（search）— 探す（チケット・決定・自分の会話・ナレッジのページ）。種類ごとに上位の分だけ。総数・続きは返さない | F7 | 作った | K-468 |
 | `getShell` | GET /api/v1/shell | 取得（shell）— 見え方を切り替える（一覧と詳細・カンバン・カレンダー・ガ | F7 | 作った | K-465 |

@@ -6,7 +6,7 @@
  ],
  "counts": {
   "api": 508,
-  "api_built": 467,
+  "api_built": 470,
   "api_only_later_phase": 26,
   "legacy_routes": 16,
   "db": 216,
@@ -6635,7 +6635,9 @@
     "scopes"
    ],
    "status": "契約だけ（501）",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-2069"
+   ]
   },
   {
    "op": "getScopeOverview",
@@ -7014,7 +7016,7 @@
    "tables": [
     "ticket_imports"
    ],
-   "status": "契約だけ（501）",
+   "status": "作った",
    "owner_tickets": [
     "K-59"
    ]
@@ -7031,7 +7033,7 @@
    "tables": [
     "ticket_imports"
    ],
-   "status": "契約だけ（501）",
+   "status": "作った",
    "owner_tickets": [
     "K-59"
    ]
@@ -7048,7 +7050,7 @@
    "tables": [
     "ticket_imports"
    ],
-   "status": "契約だけ（501）",
+   "status": "作った",
    "owner_tickets": [
     "K-59"
    ]
@@ -7669,7 +7671,9 @@
     "tickets"
    ],
    "status": "契約だけ（501）",
-   "owner_tickets": []
+   "owner_tickets": [
+    "K-2069"
+   ]
   },
   {
    "op": "createTicketAttachment",
