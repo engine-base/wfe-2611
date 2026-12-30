@@ -3,7 +3,7 @@
 //   足す小窓（field-dialogs.tsx）と分け合う部品 OptionTail（色のボタン・外す・色の選び）・AddOptionButton。
 //   色は 1 つの選ぶ物ずつ 16 色から選ぶ（ColorPick）。ボタンの中のタグは今の色（選んでいなければ灰）。口は呼ばない
 import { ChevronDown, GripVertical, Plus } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { COLOR_NAMES } from "@kaname/contracts/colors";
 import { Button } from "@/components/k";
 import { ColorPick } from "@/components/k/color-pick";
@@ -101,6 +101,17 @@ export function OptionTail({
   );
 }
 
+/** 選ぶ物の欄の枠（題・並び・下の足すボタン）。チケットの項目と台帳の項目（V2/ledger-def/option-names.tsx）が同じ物を使う */
+export function OptionsBox({ children, after }: { children: ReactNode; after: ReactNode }) {
+  return (
+    <fieldset className="k-f9s-options">
+      <legend className="k-label">選ぶ物</legend>
+      <ul>{children}</ul>
+      {after}
+    </fieldset>
+  );
+}
+
 /** 選ぶ物を 1 つ足すボタン */
 export function AddOptionButton({ onClick }: { onClick: () => void }) {
   return (
@@ -158,53 +169,55 @@ export function OptionsEditor({
   };
 
   return (
-    <fieldset className="k-f9s-options">
-      <legend className="k-label">選ぶ物</legend>
-      <ul>
-        {options.map((o, i) => (
-          <li key={i}>
-            <button
-              type="button"
-              className="k-f9s-grip"
-              aria-label={`${o.name}を並べ替える`}
-              aria-pressed={grab?.at === i ? "true" : "false"}
-              ref={(el) => {
-                grips.current[i] = el;
-              }}
-              onKeyDown={onKey(i)}
-            >
-              <GripVertical size={16} aria-hidden="true" />
-            </button>
-            <input
-              className="k-input"
-              value={o.name}
-              aria-label={`選ぶ物：${o.name}`}
-              aria-invalid={error ? true : undefined}
-              ref={(el) => {
-                inputs.current[i] = el;
-              }}
-              onChange={(e) => onChange(options.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
-            />
-            <OptionTail
-              option={o}
-              index={i}
-              pickName={`option_color_${i}`}
-              open={coloring === i}
-              removeLabel={`${o.name}を外す`}
-              onOpen={(on) => setColoring(on ? i : null)}
-              onColor={(color_key) => onChange(setOptionColor(options, i, color_key))}
-              onRemove={() => onChange(removeOption(options, i))}
-            />
-          </li>
-        ))}
-      </ul>
-      <AddOptionButton
-        onClick={() => {
-          focusLast.current = true;
-          onChange(addOption(options));
-        }}
-      />
-      {error ? <span className="k-err">{error}</span> : null}
-    </fieldset>
+    <OptionsBox
+      after={
+        <>
+          <AddOptionButton
+            onClick={() => {
+              focusLast.current = true;
+              onChange(addOption(options));
+            }}
+          />
+          {error ? <span className="k-err">{error}</span> : null}
+        </>
+      }
+    >
+      {options.map((o, i) => (
+        <li key={i}>
+          <button
+            type="button"
+            className="k-f9s-grip"
+            aria-label={`${o.name}を並べ替える`}
+            aria-pressed={grab?.at === i ? "true" : "false"}
+            ref={(el) => {
+              grips.current[i] = el;
+            }}
+            onKeyDown={onKey(i)}
+          >
+            <GripVertical size={16} aria-hidden="true" />
+          </button>
+          <input
+            className="k-input"
+            value={o.name}
+            aria-label={`選ぶ物：${o.name}`}
+            aria-invalid={error ? true : undefined}
+            ref={(el) => {
+              inputs.current[i] = el;
+            }}
+            onChange={(e) => onChange(options.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+          />
+          <OptionTail
+            option={o}
+            index={i}
+            pickName={`option_color_${i}`}
+            open={coloring === i}
+            removeLabel={`${o.name}を外す`}
+            onOpen={(on) => setColoring(on ? i : null)}
+            onColor={(color_key) => onChange(setOptionColor(options, i, color_key))}
+            onRemove={() => onChange(removeOption(options, i))}
+          />
+        </li>
+      ))}
+    </OptionsBox>
   );
 }
