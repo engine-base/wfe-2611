@@ -12101,6 +12101,45 @@
   },
   {
    "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql",
+    "apps/api/src/uploads/*.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments-guard.test.ts",
+    "apps/api/test/features/F12/dpa-template.test.ts",
+    "apps/api/test/features/F12/inquiry-upload.test.ts",
+    "apps/api/test/features/F12/upload-path.test.ts",
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql",
+    "apps/api/src/auth/agent.ts",
+    "apps/api/src/auth/agent-attach.ts",
+    "apps/api/src/features/F4/attachments/*.ts",
+    "apps/api/test/features/F4/attachments.kit.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments-guard.test.ts",
+    "apps/api/test/agent_chat.test.ts",
+    "apps/api/test/k145_pending_decisions.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments.test.ts",
+    "apps/api/test/features/F4/attachments-attach.test.ts",
+    "apps/api/test/features/F4/attachments-open.test.ts",
+    "apps/api/test/features/F5/talk-attachments.test.ts",
+    "apps/api/test/features/F5/job-extra.test.ts"
+   ]
+  },
+  {
+   "paths": [
     "apps/api/src/hooks/ticket-import.ts",
     "apps/api/src/features/F4/ticket-import/hooks.ts",
     "apps/api/src/features/F4/ticket-import/input.ts",
@@ -12149,6 +12188,15 @@
     "apps/web/test/k2067-ticket-csv.test.ts",
     "apps/web/tests/k/k2067-ticket-import.spec.ts",
     "apps/web/tests/k/k252-ticket-list-all.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql",
+    "apps/api/src/features/F4/attachments/sweep.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/ticket-import.test.ts"
    ]
   },
   {
@@ -12263,6 +12311,7 @@
   },
   {
    "paths": [
+    "apps/api/src/features/F5/more/edit.ts",
     "apps/api/src/features/F5/more/ticket-edit.ts",
     "apps/api/src/hooks/ticket-artifact-edit.ts",
     "packages/db/migrations/20261230140000_view_defaults.sql"
@@ -12287,7 +12336,10 @@
     "apps/web/features/F5/decide-more/upper.tsx",
     "apps/web/features/F5/decide-more/asked.tsx",
     "apps/web/features/F5/decide-more/artifact-data.tsx",
+    "apps/web/features/F5/approve-complete/queue-frame.tsx",
     "apps/web/features/F5/more/artifact.tsx",
+    "apps/web/features/F5/more/error-line.tsx",
+    "apps/web/features/F5/more/send-dialog.tsx",
     "apps/web/features/F7/saved/ai-condition.tsx",
     "apps/web/features/F7/saved/condition-builder.tsx",
     "apps/web/features/F7/saved/use-cond-rows.ts"
