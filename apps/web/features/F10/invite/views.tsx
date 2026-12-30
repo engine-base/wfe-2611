@@ -227,21 +227,39 @@ export interface MemberGroup {
 /** ゲストの人の行の「⋯」の項目（K-931）：入っている人は 止める・外す、止めている人は 戻す・外す */
 export type GuestRowAct = "suspend" | "resume" | "remove";
 
+/** ゲストの招待中の行の「送り直す」「取り消す」（K-2064）。手が無ければ押しても何も起きない（下絵） */
+export interface GuestInviteActs {
+  onResend: (r: MemberRow) => void;
+  onRevoke: (r: MemberRow) => void;
+  /** 送り直した招待の id（行を「送り直しました」にする） */
+  resentIds: readonly string[];
+  /** 答えを待っている招待の id（その行のボタンを押せない形に） */
+  busyId: string | null;
+}
+
 export function Person({
   r,
   guest = false,
   menuOpen = false,
   onGuestAct,
+  invites,
 }: {
   r: MemberRow;
   guest?: boolean;
   menuOpen?: boolean;
   /** ゲストの人の行の「⋯」の項目を押したとき（K-931）。無ければ押しても何も起きない（下絵） */
   onGuestAct?: (act: GuestRowAct, r: MemberRow) => void;
+  invites?: GuestInviteActs;
 }) {
   const invited = Boolean(r.invitedLeft);
+  const resent = invited && (invites?.resentIds.includes(r.id) ?? false);
+  const busy = invites?.busyId === r.id;
   return (
-    <li className="k-inv-row" data-guest={(guest && !invited) || undefined}>
+    <li
+      className="k-inv-row"
+      data-guest={(guest && !invited) || undefined}
+      data-guest-invited={(guest && invited) || undefined}
+    >
       <span
         className="k-inv-avatar"
         data-invited={invited || undefined}
@@ -255,11 +273,16 @@ export function Person({
           {invited ? r.email : r.name}
           {r.note ? <span className="k-inv-note">{r.note}</span> : null}
         </span>
-        <span className="k-inv-sub">{invited ? `招待中 ・ あと ${r.invitedLeft}` : r.email}</span>
+        <span className="k-inv-sub" {...(resent ? { role: "status" } : {})}>
+          {invited ? `${resent ? "送り直しました" : "招待中"} ・ あと ${r.invitedLeft}` : r.email}
+        </span>
       </span>
       <span className="k-inv-role-cell">
         {invited ? (
           <Badge tone="progress">招待中</Badge>
+        ) : guest ? (
+          /* ゲストの役割は替えられないので、選ぶ形（▾）にしない（K-2064） */
+          <Badge>{r.role}</Badge>
         ) : (
           <button type="button" className="k-inv-role" data-admin={r.role === "管理者" || undefined} {...inert}>
             {`${r.role} ▾`}
@@ -270,7 +293,16 @@ export function Person({
         {invited ? "" : r.suspended ? "一時的に止まっている" : r.state}
       </span>
       <span className="k-inv-more">
-        {invited ? (
+        {invited && guest ? (
+          <>
+            <Button variant="outlined" size="sm" disabled={busy} onClick={() => invites?.onResend(r)}>
+              送り直す
+            </Button>
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => invites?.onRevoke(r)}>
+              取り消す
+            </Button>
+          </>
+        ) : invited ? (
           <Button variant="outlined" size="sm" {...inert}>
             送り直す
           </Button>
@@ -320,6 +352,7 @@ export function MembersBody({
   onRenameGroup,
   onDeleteGroup,
   onGuestAct,
+  invites,
   content,
 }: {
   groups: readonly MemberGroup[];
@@ -347,6 +380,8 @@ export function MembersBody({
   onDeleteGroup?: (g: MemberGroup) => void;
   /** ゲストの人の行の「⋯」の「一時的に止める」「戻す」「外す」を押したとき（K-931） */
   onGuestAct?: (act: GuestRowAct, r: MemberRow) => void;
+  /** ゲストの招待中の行の「送り直す」「取り消す」（K-2064） */
+  invites?: GuestInviteActs;
   /** 並びの代わりに出す物（ゲストのタブの空・読めない・権限が無い） */
   content?: ReactNode;
 }) {
@@ -439,6 +474,7 @@ export function MembersBody({
                     guest={guest}
                     menuOpen={menuOpenRow === r.id}
                     {...(onGuestAct ? { onGuestAct } : {})}
+                    {...(invites ? { invites } : {})}
                   />
                 ))}
               </ul>
