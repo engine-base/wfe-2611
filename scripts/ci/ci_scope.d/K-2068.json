@@ -40,7 +40,12 @@
     "apps/web/tests/k/k2068-talk-iphone.spec.ts",
     "apps/web/tests/k/k2068-gray-lists.spec.ts",
     "apps/web/tests/k/k2068-gray-people.spec.ts",
-    "apps/web/tests/k/k2068-gray-iphone.spec.ts"
+    "apps/web/tests/k/k2068-gray-iphone.spec.ts",
+    "apps/web/tests/k/k2068-files.spec.ts",
+    "apps/web/tests/k/k2068-files-limits.spec.ts",
+    "apps/web/tests/k/k2068-files-iphone.spec.ts",
+    "apps/web/tests/k/k2068-files-limits-iphone.spec.ts",
+    "apps/web/tests/k/k2068-csv-import.spec.ts"
    ],
    "tests": [
     "scripts/ci/decision_e2e_gate_test.py"
