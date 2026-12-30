@@ -247,6 +247,33 @@ test.describe("K-1404 チケットの一覧", () => {
     await expect(loadingBody(page)).toHaveCount(0);
   });
 
+  test("K1404-UI-015 グループの一覧でグループの口を待つ間に言葉の欄へ打ち、「検索条件を保存」を開いて名前を打つ：答えが来て見出しと行が出た後も、小窓・打った名前・言葉の欄の字が残る（検索の帯を作り直さない）", async ({
+    page,
+  }) => {
+    const g = gate();
+    await mockList(page, { list: () => ok(items(2), { next_cursor: null }) });
+    await page.route(/\/api\/v1\/shell$/, async (route) => {
+      await g.wait;
+      await route.fallback();
+    });
+    await openList(page, `/tickets?scope=${SALES}`);
+    await hydrated(page);
+    await expect(page.locator("header.k-page-head h1 .k-skel-bar")).toBeVisible();
+    await page.getByRole("searchbox", { name: "題名か番号で絞る" }).fill("見積");
+    await page.getByRole("button", { name: "検索条件を保存", exact: true }).click();
+    const name = page
+      .getByRole("dialog", { name: "検索条件を保存" })
+      .getByRole("textbox", { name: "名前", exact: true });
+    await name.fill("見積の残り");
+    g.open();
+    await expect(page.locator("header.k-page-head h1")).toHaveText("営業");
+    await expect(loadingBody(page)).toHaveCount(0);
+    await expect(name, "開いた小窓と打った名前が残る").toHaveValue("見積の残り");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "検索条件を保存" })).toHaveCount(0);
+    await expect(page.getByRole("searchbox", { name: "題名か番号で絞る" }), "打った言葉が残る").toHaveValue("見積");
+  });
+
   test("K1404-UI-014 グループの見え方のタブ（/tickets?scope=<id>&view=calendar）でグループの口を待つ間：見出しの名前の所は棒（「チケット」と出さない）・言葉の欄は出さない・本文は既定の棒（表の形の箱 0）。答えで見出し「営業」・カレンダーの道具・帯（検索条件）の言葉の欄 1（K-1447 の後はカレンダーの上に帯）", async ({
     page,
   }) => {

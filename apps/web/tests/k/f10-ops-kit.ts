@@ -444,6 +444,14 @@ export async function mockOps(page: Page, o: OpsOpts = {}): Promise<OpApi> {
   await page.route(/\/api\/v1\//, async (route: Route, req: Request) => {
     const url = new URL(req.url());
     const hit = TABLE.find(([, m, rx]) => m === req.method() && rx.test(url.pathname));
+    // DPA の雛形（K-2063）は下絵と同じ「まだありません」で答える。本物の口に行くと、同じ組の別の試験が出した雛形が見える（回 52708423279）。
+    //   呼んだ記録（calls）には入れない。雛形そのものの試験（k2063-dpa）は、この後に自分の口を置いて替える
+    if (req.method() === "GET" && /\/api\/v1\/workspace\/dpa$/.test(url.pathname))
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ data: { dpa: null } }),
+      });
     if (!hit) return route.fallback();
     const form = formOf(req);
     const call: OpCall = {

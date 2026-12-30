@@ -223,6 +223,7 @@ interface BodyProps {
 }
 
 const NO_ROWS: readonly ListItem[] = [];
+const LOADING_LIST: ListState = { state: "loading" };
 /** 一覧の頁が URL から読む絞りの欄：保存する絞り（FILTER_KEYS）に、くり返し（保存の表には入れない・K-2022）を足した物 */
 const LIST_KEYS: readonly string[] = [...FILTER_KEYS, REPEAT_KEY];
 
@@ -519,20 +520,14 @@ export function TicketListPage({ view, scope = null, onCreate }: TicketListPageP
           <F7.CalendarSlot scopeId={readScopeId} onOpen={peek.open} {...held} />
         ) : listView === "gantt" ? (
           <F7.GanttSlot scopeId={readScopeId} onOpen={peek.open} {...held} />
-        ) : waiting ? (
-          // 一覧はグループの答えを待つ間も言葉の欄と表の形の棒（R13）
-          <div className="k-list-body k-fixed-scroll">
-            <section className="k-list-main" aria-labelledby="tickets-title">
-              <ListSearch onQuery={onQuery} extra={extra} onExtra={setExtra} />
-              <Loading shape="table" />
-            </section>
-          </div>
         ) : (
+          // グループの答えを待つ間も同じ部品のまま、並びだけ棒にする（R13）。部品を替えると、答えが来た時に検索の帯が作り直され、
+          //   打った字と開いた小窓（検索条件を保存・詳しく）が消える（K593-M3-02・回 52708423279）
           <ListBody
             view={listView}
             scoped={scope !== null}
             scopeId={scopeId}
-            data={data}
+            data={waiting ? { ...data, list: LOADING_LIST } : data}
             side={side}
             onCreate={onCreate}
             onQuery={onQuery}
