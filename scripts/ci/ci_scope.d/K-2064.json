@@ -1,0 +1,52 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/V2/ledger-def/*.ts*",
+    "apps/web/app/(work)/settings/ledgers/*.ts*"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2064-ledger-def-add.spec.ts",
+    "apps/web/tests/k/k2018-ledger-def.spec.ts",
+    "apps/web/test/k2064-ledger-names.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/records/*.ts*",
+    "apps/web/features/V2/record-detail/*.ts*",
+    "apps/web/app/(work)/records/**/*.ts*"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2064-records-add.spec.ts",
+    "apps/web/tests/k/k2019-records.spec.ts",
+    "apps/web/tests/k/k2019-record-detail.spec.ts",
+    "apps/web/test/k2064-record-form-shape.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F4/detail-more/*.ts*",
+    "apps/web/features/F6/thread/composer.tsx",
+    "apps/web/features/F8/handover/composer-assignee.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2064-gray-detail.spec.ts",
+    "apps/web/tests/k/k2064-gray-assignee.spec.ts",
+    "apps/web/test/k2064-detail-more.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F10/invite/*.tsx",
+    "apps/web/components/k/states.tsx",
+    "apps/web/features/V2/app-setup/*.ts*"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2064-gray-guest.spec.ts",
+    "apps/web/tests/k/k2064-gray-noaccess.spec.ts",
+    "apps/web/test/k2064-app-setup-how.test.ts"
+   ]
+  }
+ ]
+}
