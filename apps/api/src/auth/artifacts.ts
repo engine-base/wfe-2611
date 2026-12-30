@@ -8,6 +8,7 @@ import type pg from "pg";
 import type { TenantContext } from "@kaname/db/context";
 import { filesUrl, type ObjectStore } from "@kaname/storage";
 import { CATALOG } from "@kaname/errors";
+import { fileAnswer } from "./file-answer.js";
 import { badId, idOf, idOrNull, queryId } from "./ids.js";
 
 type Resolve = (h: Headers) => Promise<{ ctx: TenantContext } | null>;
@@ -240,7 +241,7 @@ export function artifactRoutes(d: ArtifactDeps): Hono {
   });
 
   // 落とす（D-106.7）：今の版（?version=n でその版）の中身そのもの。
-  //   受け口（/files/:ref）と同じ道（関門 C4 の open）。関数の答えに載らない大きさは、置き場の期限つき URL へ送る（K-2066）
+  //   受け口（/files/:ref）と同じ道（関門 C4 の open）。関数の答えに載らない大きさは、置き場の期限つき URL へ送る。画面は Range で分けて受け取る（K-2066）
   app.get("/agent/artifacts/:id/download", async (c) => {
     const ctx = await me(c);
     if (!ctx) return NO(c);
@@ -257,12 +258,10 @@ export function artifactRoutes(d: ArtifactDeps): Hono {
       ttlSec: DOWNLOAD_TTL_SEC,
       fileName: `${r.v.title}_v${r.v.version}.${r.v.format}`,
       download: true,
+      range: c.req.header("range"),
     });
     if (g.status !== "done") return fromCatalog(c, 502, "E-ART-002");
-    if ("redirect" in g.value) return c.redirect(g.value.redirect, 302);
-    return new Response(g.value.body as unknown as BodyInit, {
-      headers: { ...g.value.headers, "content-length": String(g.value.meta.size) },
-    });
+    return fileAnswer(g.value);
   });
   return app;
 }

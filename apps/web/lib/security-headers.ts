@@ -56,8 +56,11 @@ export function contentSecurityPolicy(o: HeaderOptions): string {
       ...(o.dev ? ["ws:"] : []),
     ],
     "media-src": ["'self'", "blob:", ...api],
-    // Bridge を起こす（kaname-bridge:// を見えない枠で叩く・D-015.8）。ほかの枠は開かない
-    "frame-src": ["kaname-bridge:", ...card("frame")],
+    // Bridge を起こす（kaname-bridge:// を見えない枠で叩く・D-015.8）。ほかの住所の枠は開かない
+    //   blob: は成果物の PDF を横に出す枠だけが使う（components/ai/artifact-file.tsx・K-2066）。守りは弱くならない：
+    //   blob: の住所はこの画面のスクリプト（nonce つきだけ）しか作れず、よその頁は枠に入らない。枠に入れるのは、口が中身の頭まで確かめて
+    //   application/pdf と答えた物だけ。もし HTML が入っても、blob: の頁はこの見出しをそのまま継ぐので、nonce の無いスクリプトは動かない
+    "frame-src": ["kaname-bridge:", "blob:", ...card("frame")],
     "frame-ancestors": ["'none'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

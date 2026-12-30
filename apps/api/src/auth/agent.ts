@@ -11,6 +11,7 @@ import type { TenantContext } from "@kaname/db/context";
 import type { ObjectStore } from "@kaname/storage";
 import { artifactRoutes } from "./artifacts.js";
 import { deleteConversation, newConversation, setConversation } from "./agent-ops.js";
+import { fileAnswer } from "./file-answer.js";
 import { badId, idList, idOf, idOrNull, isBridgeKeyShape, queryId } from "./ids.js";
 
 type Resolve = (h: Headers) => Promise<{ ctx: TenantContext } | null>;
@@ -386,14 +387,10 @@ export function agentRoutes(d: AgentDeps): Hono {
       ...(own.v.actor_from ? { actorFrom: own.v.actor_from } : {}),
       fileName: own.v.name ?? null,
       download: c.req.query("dl") === "1", // 開ける種類でも保存にする（K-2066。保存に倒すだけなので署名に入れない）
+      range: c.req.header("range"), // 部分読み：署名と期限は、部分ごとに上で確かめている
     });
     if (g.status !== "done") return bad(c, 404, "FILE_NOT_FOUND", g.reason);
-    // 関数の答えに載らない大きさは、置き場の期限つき URL へ送る（K-2063）
-    if ("redirect" in g.value) return c.redirect(g.value.redirect, 302);
-    // 種類・名前・守りの頭は関門 C4 が決める（上げた人の言い分のまま返さない・K-2066）
-    return new Response(g.value.body as unknown as BodyInit, {
-      headers: { ...g.value.headers, "content-length": String(g.value.meta.size) },
-    });
+    return fileAnswer(g.value);
   });
   // 答え（許すか・一言・問い合わせの答え）を Bridge が取りに来る
   app.post("/bridge/answer2", async (c) => {

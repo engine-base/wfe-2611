@@ -79,6 +79,21 @@ export function s3Driver(client: S3Like, bucket: string): StorageDriver & { exis
       };
       return { body: bytes, meta };
     },
+    async part(key, from, to) {
+      let out: { Body?: { transformToByteArray(): Promise<Uint8Array> }; ContentRange?: string };
+      try {
+        out = (await client.send(
+          new GetObjectCommand({ Bucket: bucket, Key: key, Range: `bytes=${from}-${to}` }),
+        )) as typeof out;
+      } catch (e) {
+        if (isMissing(e)) return null;
+        throw e;
+      }
+      if (!out.Body) return null;
+      const bytes = await out.Body.transformToByteArray();
+      // 範囲を読まずに全部を返す置き場も在る（そのときは ContentRange が無い）
+      return out.ContentRange ? bytes : bytes.subarray(from, to + 1);
+    },
     async head(key) {
       try {
         const out = (await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }))) as {

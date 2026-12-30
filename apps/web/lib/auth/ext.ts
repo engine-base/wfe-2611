@@ -1,6 +1,7 @@
 // /api/auth-ext（Kaname としての認証の段取り）を画面から呼ぶ。エラーは正本の形（code・message・一手）
 import { call } from "@/lib/api/call";
 import { apiBase, getToken, notifyUnauthorized, setToken } from "@/lib/api/client";
+import { DownloadError, readFile, type ReadOptions } from "@/lib/download-net";
 import { refreshSession } from "./client";
 import { noticeMfaRequired } from "@/lib/mfa-gate";
 import { noticeTermsRequired } from "@/lib/terms-gate";
@@ -353,27 +354,21 @@ export const artifactRevert = (id: string, version: number) =>
   ext<Artifact>(`/agent/artifacts/${encodeURIComponent(id)}/revert`, { version });
 export const artifactRename = (id: string, title: string) =>
   ext<{ ok: boolean }>(`/agent/artifacts/${encodeURIComponent(id)}`, { title }, "PATCH");
-/** 今の版（か指定の版）の中身をファイルとして受け取る。名前は API が付けたもの */
-export async function artifactDownload(id: string, version?: number | null): Promise<{ blob: Blob; name: string }> {
-  const headers: Record<string, string> = {};
+/** 今の版（か指定の版）の中身をファイルとして受け取る。名前は API が付けたもの。大きい物は分けて受け取る（K-2066） */
+export async function artifactDownload(
+  id: string,
+  version?: number | null,
+  o: ReadOptions = {},
+): Promise<{ blob: Blob; name: string }> {
   const tk = getToken();
-  if (tk) headers["authorization"] = `Bearer ${tk}`;
-  const res = await fetch(
-    `${apiBase()}/api/auth-ext/agent/artifacts/${encodeURIComponent(id)}/download${version ? `?version=${version}` : ""}`,
-    { headers },
-  );
-  if (!res.ok) {
-    const j = (await res.json().catch(() => ({}))) as { code?: string; message?: string };
-    if (res.status === 401 && j.code === "UNAUTHENTICATED") notifyUnauthorized();
-    throw new AuthExtError({
-      status: res.status,
-      code: j.code ?? String(res.status),
-      message: j.message ?? "落とせませんでした",
-    });
+  const url = `/api/auth-ext/agent/artifacts/${encodeURIComponent(id)}/download${version ? `?version=${version}` : ""}`;
+  try {
+    const f = await readFile({ url, ...(tk ? { headers: { authorization: `Bearer ${tk}` } } : {}) }, o);
+    return { blob: f.blob, name: f.name ?? "成果物" };
+  } catch (e) {
+    if (e instanceof DownloadError && e.status === 401 && e.code === "UNAUTHENTICATED") notifyUnauthorized();
+    throw e;
   }
-  const cd = res.headers.get("content-disposition") ?? "";
-  const m = /filename\*=UTF-8''([^;]+)/.exec(cd);
-  return { blob: await res.blob(), name: m ? decodeURIComponent(m[1]!) : "成果物" };
 }
 
 // ---- たたき台と預けたログイン情報（D-108）

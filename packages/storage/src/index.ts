@@ -5,6 +5,7 @@ import type { TenantContext } from "@kaname/db/context";
 import type { Repository } from "@kaname/db/repository";
 import { UUID_RE, uuidv7 } from "@kaname/db/id";
 import { metaOf, PART_BYTES, placeSignedPut, readSignedPut, signedPutUrl } from "./signed-put.js";
+import { markOf, partHeaders, partOf, type Part } from "./part.js";
 import { servedAs } from "./served.js";
 
 export interface ObjectMeta {
@@ -17,6 +18,8 @@ export interface StorageDriver {
   put(key: string, body: Uint8Array, meta: ObjectMeta): Promise<void>;
   get(key: string): Promise<{ body: Uint8Array; meta: ObjectMeta } | null>;
   delete(key: string): Promise<boolean>;
+  /** from から to まで（to も含む）だけを読む。物が無ければ null。持たなければ get で全部読んで切る（K-2066） */
+  part?(key: string, from: number, to: number): Promise<Uint8Array | null>;
   /** 中身を読まずに大きさと種類を見る。無ければ get で見る */
   head?(key: string): Promise<ObjectMeta | null>;
   /** 頭が prefix の鍵を、名前の順に limit 個まで。途中でやめた上げの後始末だけが使う */
@@ -53,6 +56,21 @@ export interface PresignPutOptions {
 export type Outcome<T> =
   | { status: "done"; value: T; auditId?: string | undefined }
   | { status: "denied" | "failed"; reason: string; handoff: string; auditId?: string | undefined };
+/** open の答え：置き場の期限つき URL・頼まれた範囲が物の外（物の大きさ）・体（partial なら部分） */
+export type Opened =
+  | { redirect: string }
+  | { outside: number }
+  | { body: Uint8Array; meta: ObjectMeta; headers: Record<string, string>; partial?: true };
+export interface OpenOptions {
+  ttlSec: number;
+  actorFrom?: "last_sign";
+  fileName?: string | null;
+  download?: boolean;
+  /** 要求の Range の頭。読める形なら、大きさに依らず部分を体で返す（置き場へ送らない） */
+  range?: string | null | undefined;
+}
+/** 中身の頭の印を見るのに要る大きさ（PDF の印は頭の 1024 バイトの内・served.ts） */
+const HEAD_BYTES = 1024;
 export const MAX_BYTES_DEFAULT = 50 * 1024 * 1024;
 /** 外の置き場の署名 URL の既定の期限（5 分・D-128.153） */
 export const EXTERNAL_TTL_SEC = 300;
@@ -205,11 +223,7 @@ export class ObjectStore {
   /** 署名 URL の受け口が返す物。外の置き場が在り、口の答えに載らない大きさなら、置き場の期限つき URL（redirect）。ほかは体。
    *  権限・保持期間・証跡（object.get）は get と同じ。種類・名前・その場で開くか保存かは servedAs が決め、体の時は headers をそのまま答えに付ける。
    *  fileName は元のファイル名（無ければ参照の id）、download は開ける種類でも保存にする（K-2066） */
-  async open(
-    ctx: TenantContext,
-    ref: string,
-    o: { ttlSec: number; actorFrom?: "last_sign"; fileName?: string | null; download?: boolean },
-  ): Promise<Outcome<{ redirect: string } | { body: Uint8Array; meta: ObjectMeta; headers: Record<string, string> }>> {
+  async open(ctx: TenantContext, ref: string, o: OpenOptions): Promise<Outcome<Opened>> {
     const id = parseRef(ref)?.id ?? "file";
     const serve = { name: o.fileName, fallback: id, download: o.download };
     const direct = async () => {
@@ -220,8 +234,14 @@ export class ObjectStore {
       return { ...r, value: { body, meta, headers } };
     };
     const presign = this.o.externalSigner?.presignRead?.bind(this.o.externalSigner);
-    if (!presign || !this.allowed(ref, ctx)) return direct();
+    if (!this.allowed(ref, ctx) || (!presign && !o.range)) return direct();
     const meta = await metaOf(this.driver, ref);
+    if (o.range && meta && !(meta.expiresAt && meta.expiresAt.getTime() < Date.now())) {
+      const part = partOf(o.range, meta.size);
+      if (part === "outside") return { status: "done", value: { outside: meta.size } };
+      if (part) return this.openPart(ctx, ref, part, meta, serve, o.actorFrom);
+    }
+    if (!presign) return direct();
     // 無い・保持期間を過ぎた・答えに載る大きさは、今までどおり get が決める
     if (!meta || meta.size <= INLINE_MAX_BYTES || (meta.expiresAt && meta.expiresAt.getTime() < Date.now()))
       return direct();
@@ -234,13 +254,47 @@ export class ObjectStore {
     });
     return { status: "done", value: { redirect }, auditId: await this.auditGet(ctx, ref, meta.size, o.actorFrom) };
   }
+  /** 部分を体で返す。種類と守りは全体と同じ決まり（中身の頭の印も、毎回頭を読んで確かめる）。証跡には、どこを読んだかも残す */
+  private async openPart(
+    ctx: TenantContext,
+    ref: string,
+    p: Part,
+    meta: ObjectMeta,
+    serve: { name: string | null | undefined; fallback: string; download: boolean | undefined },
+    actorFrom?: "last_sign",
+  ): Promise<Outcome<Opened>> {
+    const body = await this.readPart(ref, p);
+    const headTo = Math.min(HEAD_BYTES, meta.size) - 1;
+    const head = p.from === 0 && p.to >= headTo ? body : await this.readPart(ref, { from: 0, to: headTo });
+    if (!body || !head)
+      return { status: "failed", reason: "ファイルが無い（消えたか、保持期間を過ぎた）", handoff: "上げ直す" };
+    const { headers } = servedAs({ ...serve, contentType: meta.contentType, body: head });
+    return {
+      status: "done",
+      value: {
+        body,
+        meta,
+        headers: { ...headers, ...partHeaders(p, meta.size, markOf(ref, meta.size)) },
+        partial: true,
+      },
+      auditId: await this.auditGet(ctx, ref, meta.size, actorFrom, p),
+    };
+  }
+  private async readPart(ref: string, p: Part): Promise<Uint8Array | null> {
+    if (!this.driver.part) return (await this.driver.get(ref))?.body.subarray(p.from, p.to + 1) ?? null;
+    const body = await this.driver.part(ref, p.from, p.to);
+    // 欠けた部分をつなぐと壊れた物になるので、頼んだ大きさでなければ返さない
+    if (body && body.byteLength !== p.to - p.from + 1) throw new Error("置き場が、頼んだ範囲と違う大きさを返した");
+    return body;
+  }
   private auditGet(
     ctx: TenantContext,
     ref: string,
     size: number,
     actorFrom?: "last_sign",
+    part?: Part,
   ): Promise<string | undefined> {
-    return this.audit(ctx, "get", ref, actorFrom ? { size, actor_from: actorFrom } : { size });
+    return this.audit(ctx, "get", ref, { size, ...(actorFrom ? { actor_from: actorFrom } : {}), ...(part ?? {}) });
   }
 
   async delete(ctx: TenantContext, ref: string): Promise<Outcome<boolean>> {

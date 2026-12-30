@@ -8,21 +8,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  AuthExtError,
-  artifactDownload,
-  artifactGet,
-  artifactRename,
-  artifactRevert,
-  artifactSave,
-  type Artifact,
-} from "@/lib/auth/ext";
+import { AuthExtError, artifactGet, artifactRename, artifactRevert, artifactSave, type Artifact } from "@/lib/auth/ext";
+import { ArtifactFile, useArtifactSave } from "./artifact-file";
 import { Markdown } from "./markdown";
-import { saveFile } from "./save-file";
 
-const IMAGE = /^(png|jpe?g|gif|webp|svg)$/i;
-const VIDEO = /^(mp4|webm|mov)$/i;
-const AUDIO = /^(mp3|m4a|wav|ogg)$/i;
 const hhmm = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
@@ -123,12 +112,7 @@ function CsvTable({ text }: { text: string }) {
 
 function Viewer({ a }: { a: Artifact }) {
   if (a.editable) return a.format === "csv" ? <CsvTable text={a.text ?? ""} /> : <Markdown text={a.text ?? ""} />;
-  if (!a.url) return <p className="muted">中身を開けませんでした。落としてから開いてください</p>;
-  if (IMAGE.test(a.format)) return <img className="amedia" src={a.url} alt={a.title} />;
-  if (VIDEO.test(a.format)) return <video className="amedia" src={a.url} controls />;
-  if (AUDIO.test(a.format)) return <audio src={a.url} controls style={{ width: "100%" }} />;
-  if (/^pdf$/i.test(a.format)) return <iframe className="apdf" src={a.url} title={a.title} />;
-  return <p className="muted">この種類はここでは見られません。落として開いてください</p>;
+  return <ArtifactFile a={a} />;
 }
 
 export function ArtifactPanel({ id, onClose }: { id: string; onClose: () => void }) {
@@ -196,14 +180,7 @@ export function ArtifactPanel({ id, onClose }: { id: string; onClose: () => void
       toast(why(e, "名前を直せませんでした"));
     }
   };
-  const download = async () => {
-    try {
-      const f = await artifactDownload(id, old ? a?.viewing : null);
-      saveFile(f.blob, f.name);
-    } catch (e) {
-      toast(why(e, "落とせませんでした"));
-    }
-  };
+  const file = useArtifactSave(id, old && a ? a.viewing : null);
 
   const editing = mode === "edit" && !!a?.editable && !old;
   return (
@@ -355,8 +332,15 @@ export function ArtifactPanel({ id, onClose }: { id: string; onClose: () => void
                 保存（新しい版にする）
               </Button>
             ) : null}
-            <Button size="sm" variant="outline" icon={<Download />} onClick={() => void download()} data-art-download>
-              {old ? `版 ${a.viewing} を落とす` : "いまの版を落とす"}
+            <Button
+              size="sm"
+              variant="outline"
+              icon={<Download />}
+              onClick={file.save}
+              disabled={file.busy}
+              data-art-download
+            >
+              {file.label(old ? `版 ${a.viewing} を落とす` : "いまの版を落とす")}
             </Button>
           </div>
         </>

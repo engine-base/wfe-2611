@@ -3,6 +3,7 @@
 //   大きさ・数・種類・合計の量は、口が返した値だけを使う（画面では決めない）
 import type { Ops } from "@kaname/contracts";
 import { call } from "@/lib/api/call";
+import { readFile, type ReadOptions } from "@/lib/download-net";
 import { contentTypeOf, postUploadDone, putSignedUpload } from "@/lib/upload-net";
 
 /** 付いている物の 1 つ（やり取り・会話・チケットの詳細の attachments） */
@@ -56,6 +57,10 @@ export async function readFileRule(screenId: string): Promise<FileRule | null> {
     return null;
   }
 }
+
+/** 画面の中に溜めて見せてよい大きさ：会社のプランの 1 つの大きさ。読めなければ null（決めない） */
+export const fileSizeLimit = async (screenId: string): Promise<number | null> =>
+  (await readFileRule(screenId))?.maxBytes ?? null;
 
 /** 断られた訳。同じ物を上げ直しても通らない断り（大きすぎ・種類・合計の量）では「もう一度」を出さない。
  *  期限切れ（410）と、置き場・回線の都合だけがもう一度上げられる */
@@ -122,6 +127,17 @@ export async function readAttachmentUrl(id: string, screenId: string, guest = fa
   } catch {
     return { ok: false, gone: false };
   }
+}
+
+/** 中身を画面の中で見せるために受け取る（本文の画像）。見られない・消えた・受け取れない時は null か例外 */
+export async function readAttachment(id: string, screenId: string, o: ReadOptions = {}): Promise<Blob | null> {
+  const at = await readAttachmentUrl(id, screenId);
+  if (!at.ok) return null;
+  const renew = async (): Promise<string | null> => {
+    const next = await readAttachmentUrl(id, screenId);
+    return next.ok ? next.url : null;
+  };
+  return (await readFile({ url: at.url, renew }, { limit: () => fileSizeLimit(screenId), ...o })).blob;
 }
 
 /** 押すと開く。窓は押した瞬間に開けておく（住所を待ってから開くと、ブラウザが止めることが在る）。開けなければ窓を閉じて訳を返す */
