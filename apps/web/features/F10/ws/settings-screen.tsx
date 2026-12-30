@@ -49,7 +49,6 @@ const CRUMBS = [WS_CRUMB, { label: "設定" }];
 const NO_SETTINGS_ROLE = "R4";
 /** 管理者の役。設定の答えの前に「あなたは管理者」と管理者の第 2 ナビを出してよい役（K-1405） */
 const ADMIN_ROLE = "R1";
-const noop = () => undefined;
 
 type PermBody = Partial<Record<PermKey, PermValue>>;
 interface NameView {
@@ -73,7 +72,7 @@ function Denied() {
   return (
     <Frame>
       <section className="k-root k-page k-me-page k-inv-page" aria-label="設定">
-        <NoAccess acts={[noop, "/tickets"]} />
+        <NoAccess acts={[null, "/tickets"]} />
       </section>
     </Frame>
   );

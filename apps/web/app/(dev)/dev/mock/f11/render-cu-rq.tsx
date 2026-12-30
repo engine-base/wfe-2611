@@ -113,7 +113,7 @@ export function renderRq(id: string, theme: Theme): ReactNode | null {
       return (
         <CuFrame theme={theme} ps="PS2" screen="requests" crumbs={CRUMBS}>
           <section className="k-root k-f11c-page k-f11c-msg-page">
-            <NoAccess acts={["/today"]} />
+            <NoAccess acts={[null, "/today"]} />
           </section>
         </CuFrame>
       );

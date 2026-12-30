@@ -473,7 +473,7 @@ export function ReviewNoAccessView() {
   return (
     <PageBody labelledBy="review-title">
       <PageHeader id="review-title" title="ふりかえり" />
-      <NoAccess acts={["/today"]} />
+      <NoAccess acts={[null, "/today"]} />
     </PageBody>
   );
 }

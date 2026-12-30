@@ -21,13 +21,12 @@ const CRUMBS: Crumb[] = [WS_CRUMB, { label: "つないだ AI" }];
 const LOADING = "つないだ AI を読み込んでいます…";
 const NOTE = "取り消すと、その人にお知らせで伝える。その人は Claude からつなぎ直せる";
 const CAPPED = "多いので、最後に使った新しい順に 500 件まで出しています";
-const noop = () => undefined;
 
 function Denied() {
   return (
     <ShellFrame screen={SCREEN} crumbs={CRUMBS}>
       <section className="k-root k-page k-me-page k-inv-page" aria-label="つないだ AI">
-        <NoAccess acts={[noop, "/tickets"]} />
+        <NoAccess acts={[null, "/tickets"]} />
       </section>
     </ShellFrame>
   );

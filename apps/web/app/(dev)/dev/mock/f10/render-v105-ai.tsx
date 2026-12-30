@@ -142,7 +142,7 @@ export function WsAi({ theme, state = "list" }: WsAiProps) {
     return (
       <Frame theme={theme} viewer="suzu" screen="members" crumbs={[WS_CRUMB, { label: "つないだ AI" }]}>
         <section className="k-root k-page k-me-page k-inv-page" aria-label="つないだ AI">
-          <NoAccess acts={[noop, "/tickets"]} />
+          <NoAccess acts={[null, "/tickets"]} />
         </section>
       </Frame>
     );

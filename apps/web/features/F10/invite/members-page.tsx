@@ -129,7 +129,6 @@ const GUEST_GATE = <RequireRole screen="members">{null}</RequireRole>;
 
 /** 見られる人かを先に見る（見られない人には並びの口を呼ばない） */
 export function MembersPage() {
-  const router = useRouter();
   const { roles, isGuest } = useMyRoles();
   const guestTab = useSearchParams().get("tab") === "guests";
   // ゲスト（requester）は社内の外枠に入れず「いまの権限では開けません」と戻る先 /portal（K-877・RequireRole の形）
@@ -146,7 +145,7 @@ export function MembersPage() {
     return (
       <ShellFrame screen="members" crumbs={[{ label: "メンバー" }]}>
         <section aria-label="メンバー">
-          <NoAccess acts={[() => router.back(), "/tickets"]} />
+          <NoAccess acts={[null, "/tickets"]} />
         </section>
       </ShellFrame>
     );
