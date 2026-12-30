@@ -425,15 +425,17 @@ test("K762-UI-018 会話が読めない：getConversation が 404（消した・
   await expect(bubbles(page)).toHaveCount(2);
 });
 
-test("K762-UI-019 使えない働きは並べない：［＋ 添付］［許可：毎回聞く ▾］は出ず、書く欄の中に押せない形の部品が無い（D-208。前は押せない形で出していた）", async ({
+test("K762-UI-019 使えない働きは並べない：［許可：毎回聞く ▾］は出ず、書く欄の中に押せない形の部品が無い（D-208。前は押せない形で出していた。資料を付けるは K-2066 で使える）", async ({
   page,
 }) => {
   const t = await mockTalk(page);
   await openRoom(page, "/ai/talk");
   await expect(send(page)).toBeVisible();
-  await expect(page.getByRole("button", { name: /添付|^許可/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^許可/ })).toHaveCount(0);
   await expect(page.locator('.k-aitalk [title="まだ使えません"]')).toHaveCount(0);
-  await expect(page.locator(".k-aitalk-box button")).toHaveCount(1);
+  // 書く欄のボタンは、資料を付けると送るの 2 つ（どちらも押せる形）
+  await expect(page.locator(".k-aitalk-box button")).toHaveCount(2);
+  await expect(page.locator('.k-aitalk-box button[aria-disabled="true"]')).toHaveCount(0);
   expect(t.room.writes).toEqual([]);
 });
 

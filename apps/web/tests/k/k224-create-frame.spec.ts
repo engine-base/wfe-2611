@@ -5,11 +5,9 @@
 //   口は網の手前で差し替える（tests/k/create-mock.ts）。テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test } from "@playwright/test";
 import { BOSS, ME, css, fillRequired, form, gate, loaded, mockCreate, openCreate, overflowX } from "./create-mock";
-import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
 
 const WIDTHS = [320, 375, 768, 1024, 1440] as const;
-const DISABLED_OPACITY = 0.55; // 数で比べる（本番の組み立ては CSS を縮めて ".55" と書くことがある）
 
 test("K224-UI-003 帯：h1「チケットを作る」18px・700。一覧の h1「チケット」は出ず、h1 は 1 つ", async ({ page }) => {
   await mockCreate(page);
@@ -119,35 +117,20 @@ test("K224-UI-015 作ったことを知らせる人：名前で絞り込む欄�
   await expect.poll(() => m.creates[0]?.["assignee_member_id"]).toBe(ME);
 });
 
-test("K224-UI-024 ファイルを置く枠：在るが使えない。ファイルを落としても・「ファイルを選ぶ」を押しても付かず、何も送られない（D-145.7）", async ({
+test("K224-UI-024 ファイルを置く枠：グレーでなく、「ファイルを選ぶ」が押せて選ぶ窓が開く。何も選ばなければ何も送られない（K-2066。前は使えない形・D-145.7）", async ({
   page,
 }) => {
   const m = await mockCreate(page);
   await openCreate(page);
   await loaded(page);
-  const drop = page.locator('[aria-label="ファイルを置く"]');
+  const drop = page.getByRole("group", { name: "ファイルを置く" });
   await expect(drop).toContainText("ファイルをここに置くか、貼り付ける");
-  await expect(drop).toHaveAttribute("aria-disabled", "true");
-  expect(Number(await drop.evaluate((e) => getComputedStyle(e).opacity))).toBeCloseTo(DISABLED_OPACITY, 3);
-  const pick = drop.getByRole("button", { name: "ファイルを選ぶ" });
-  await expectDisabled(pick);
-  const before = m.draftSaves.length;
-  const url = page.url();
-  // 本物の手で落としたときと同じく dragover → drop を送り、受けない枠でもブラウザの既定の動き（ファイルを開いて画面を離れる）を止めているかを見る
-  const prevented = await drop.evaluate((el) => {
-    const d = new DataTransfer();
-    d.items.add(new File(["x"], "見積.pdf", { type: "application/pdf" }));
-    const over = new DragEvent("dragover", { dataTransfer: d, bubbles: true, cancelable: true });
-    const put = new DragEvent("drop", { dataTransfer: d, bubbles: true, cancelable: true });
-    el.dispatchEvent(over);
-    el.dispatchEvent(put);
-    return [over.defaultPrevented, put.defaultPrevented];
-  });
-  expect(prevented).toEqual([true, true]);
-  expect(page.url()).toBe(url);
-  await expect(page.locator("#k-main").getByText("見積.pdf")).toHaveCount(0);
-  await expect(page.locator('#k-main input[type="file"]:not([disabled])')).toHaveCount(0);
-  await expect.poll(() => m.draftSaves.length).toBe(before);
+  await expect(drop).not.toHaveAttribute("aria-disabled", "true");
+  expect(Number(await drop.evaluate((e) => getComputedStyle(e).opacity))).toBe(1);
+  const opened = page.waitForEvent("filechooser");
+  await drop.getByRole("button", { name: "ファイルを選ぶ", exact: true }).click();
+  expect((await opened).isMultiple()).toBe(true);
+  await expect(page.getByRole("list", { name: "付けた資料" })).toHaveCount(0);
   expect(m.creates).toHaveLength(0);
 });
 

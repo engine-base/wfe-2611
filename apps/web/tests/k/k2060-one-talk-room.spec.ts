@@ -31,13 +31,13 @@ const lines = (word: string, n: number, hhmm: string) =>
   );
 
 for (const place of PLACES) {
-  test(`K2060-UI-001 ${place.name}：Shift＋Enter は改行・Enter で送る。書く欄は 1 つで、使えない「添付」「許可」は並ばない`, async ({
+  test(`K2060-UI-001 ${place.name}：Shift＋Enter は改行・Enter で送る。書く欄は 1 つで、使えない「許可」は並ばない`, async ({
     page,
   }) => {
     const m = await mockThread(page);
     await openThread(page, place.path);
     await expect(page.locator(".k-aitalk textarea")).toHaveCount(1);
-    await expect(page.getByRole("button", { name: /添付|^許可/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^許可/ })).toHaveCount(0);
     const box = composerOf(page);
     await box.fill("1 行目");
     await box.press("Shift+Enter");

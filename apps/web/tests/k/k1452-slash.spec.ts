@@ -243,13 +243,12 @@ test("K1452-UI-010 コードの囲みの中では開かない：コードの囲�
     .toMatch(/(^|\n)\//);
 });
 
-test("K1452-UI-011 画像は押せない形：『画像』は aria-disabled で title が「まだ使えません」。押しても小窓は開いたまま文書は変わらず、ファイルの選びも出ない", async ({
+test("K1452-UI-011 画像を上げる口を渡さない本文では画像は押せない形：『画像』は aria-disabled（口を渡した本文は K2066-UI-005）。押しても小窓は開いたまま文書は変わらず、ファイルの選びも出ない", async ({
   page,
 }) => {
   await emptyThenSlash(page);
   const img = slashItem(page, "画像");
   expect(await isOff(img)).toBe(true);
-  await expect(img).toHaveAttribute("title", "まだ使えません");
   const before = await outDoc(page);
   let chooser = false;
   page.on("filechooser", () => (chooser = true));

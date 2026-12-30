@@ -288,7 +288,7 @@ test("K587-UI-005 上付き・下付き（K-1451 で替えた：浮く帯）：�
   expect(await outText(page)).toBe("m2");
 });
 
-test("K587-UI-006 画像は押せない形（K-1452 で替えた：「/」の小窓の『画像』）：『画像』は押せない形で title に『まだ使えません』。押しても文書は変わらず、ファイルの選びも出ない。画像の置き場を持つ文書は読み込める", async ({
+test("K587-UI-006 画像を上げる口を渡さない本文では画像は押せない形（K-1452 で替えた：「/」の小窓の『画像』。口を渡した本文は K2066-UI-005）：押しても文書は変わらず、ファイルの選びも出ない。画像の置き場を持つ文書は読み込める", async ({
   page,
 }) => {
   await open(page, "full");
@@ -301,7 +301,6 @@ test("K587-UI-006 画像は押せない形（K-1452 で替えた：「/」の小
   const btn = slashItem(page, "画像");
   await expect(btn).toBeVisible();
   expect((await btn.isDisabled()) || (await btn.getAttribute("aria-disabled")) === "true").toBe(true);
-  await expect(btn).toHaveAttribute("title", "まだ使えません");
   const before = JSON.stringify(await outDoc(page));
   let chooser = false;
   page.on("filechooser", () => (chooser = true));

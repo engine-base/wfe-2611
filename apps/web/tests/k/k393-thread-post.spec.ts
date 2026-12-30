@@ -84,10 +84,10 @@ const DRIVE: Record<string, (page: Page, w: number) => Promise<void>> = {
   },
 };
 /** 道具の並びの比べ方：talk-compose・talk-send のモックは状態 ▾ が押せる形（K-396 の後の形・12px）。この葉は押せない形（K-382 の「まだ」の形）なので、
- *  どちらでも押せない形の 📎 の y・字・大きさを比べる（担当 ▾ は渡せる人だけ押せる・K-2064）（x は状態 ▾ の幅で動く。状態 ▾ の形と x は K-396 の突き合わせが見る）。talk-cannot はどちらも押せない形なのでそのまま */
+ *  どちらでも同じ形のクリップの y・字・大きさを比べる（担当 ▾ は渡せる人だけ押せる・K-2064）（x は状態 ▾ の幅で動く。状態 ▾ の形と x は K-396 の突き合わせが見る）。talk-cannot はどちらも押せない形なのでそのまま */
 const TOOLS_WITHOUT_STAGE = pair(
   "talk-tools",
-  'aside.k-detail-panel .k-talk-tools button[aria-label$="（まだ使えません）"]',
+  'aside.k-detail-panel .k-talk-tools button[aria-label="ファイルを添える"]',
   ["y", "font-size", "texts"],
   "composer",
 );
@@ -111,7 +111,7 @@ for (const [id, drive] of Object.entries(DRIVE)) {
 // ---------------------------------------------------------------- 書く欄の形
 
 for (const w of [375, 768, 1440]) {
-  test(`K393-UI-002 幅 ${w}：書く欄は 1 行の高さから・打った字は ${w <= 767 ? "16px" : "13px"}・薄い案内の字はどの幅も 13px。「知らせる人」の欄は無い（K-1710）。担当 ▾ と 📎 は押せない形・補足の字`, async ({
+  test(`K393-UI-002 幅 ${w}：書く欄は 1 行の高さから・打った字は ${w <= 767 ? "16px" : "13px"}・薄い案内の字はどの幅も 13px。「知らせる人」の欄は無い（K-1710）。担当 ▾ は押せない形・クリップは押せる形（K-2066）・補足の字`, async ({
     page,
   }) => {
     await mockThread(page);
@@ -157,12 +157,9 @@ for (const w of [375, 768, 1440]) {
       "担当 ▾",
       writes,
     );
-    await expectInert(
-      page,
-      panel(page).getByRole("button", { name: "ファイルを添える（まだ使えません）" }),
-      "📎",
-      writes,
-    );
+    const clip = panel(page).getByRole("button", { name: "ファイルを添える", exact: true });
+    await expect(clip).toBeEnabled();
+    await expect(clip).not.toHaveAttribute("aria-disabled", "true");
     await expect(panel(page).locator(".k-talk-composer > p.k-talk-sub")).toHaveText(
       "担当者と承認する人には自動で届きます。ほかの人は @ で呼びます",
     );
@@ -511,7 +508,7 @@ for (const w of [320, 375, 768, 1024, 1440]) {
   });
 }
 
-test("K393-UI-019 キーボード：打つ所 → 📎（押せない物は飛ばす）→ @ → 状態 ▾ → 担当 ▾（飛ばす）→ 書き込む の順に Tab で移り、書き込むは Enter で送る", async ({
+test("K393-UI-019 キーボード：打つ所 → クリップ → @ → 状態 ▾ → 担当 ▾（飛ばす）→ 書き込む の順に Tab で移り、書き込むは Enter で送る", async ({
   page,
 }) => {
   const t = await mockThread(page);
@@ -527,7 +524,7 @@ test("K393-UI-019 キーボード：打つ所 → 📎（押せない物は飛�
     );
   }
   // 状態 ▾ はこの葉では押せない形（押せるのは K-396）。押せない物（tabIndex -1）は飛ばす
-  expect(order.filter((n) => !/^状態/.test(n))).toEqual(["人を呼ぶ", "書き込む"]);
+  expect(order.filter((n) => !/^状態/.test(n))).toEqual(["ファイルを添える", "人を呼ぶ", "書き込む"]);
   await page.keyboard.press("Enter");
   await expect.poll(() => t.posts.length).toBe(1);
 });

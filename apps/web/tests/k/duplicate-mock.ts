@@ -1,7 +1,7 @@
 // K-446「複製（詳細の複製の小窓・作る面の「過去のチケットから複製」の元を選ぶ小窓）」の画面の試験の道具（K-446 の試験だけが読む・2026-11-20・2026-11-22 に新しい形へ）。
 //   口は網の手前で差し替える。まだ作っていない口の形は、口の葉の md の答えと、K-560 が足す口にそろえた：
 //     POST /api/v1/tickets（createTicket）← { scope_id, kind_id, title, assignee_member_id, due_on, duplicate_of, copy: 写す物の名前の並び }（K-438。頭 idempotency-key）
-//                                          → 201 { data: { id, number, title } }。写す物の名前は body・assignee・fields・specs・links・children の 6 つ（添付は無い・D-150.9）
+//                                          → 201 { data: { id, number, title } }。写す物の名前は body・assignee・fields・specs・links・children・attachments の 7 つ（添付は K-2066）
 //     失敗は KanameError の形 { error, code, message, field? }（K-438：元が無い＝404 E-DUP-001（欄なし）・親子が 3 段を超える＝409 E-DUP-002（欄なし）・
 //       会社が必須にした項目が元にも入力にも空＝409 E-FLD-004（欄なし・K-437・K-564 の番号）・選び先（担当者・種別）が選べない＝404 E-PAGE-001（欄なし・控え帳）・
 //       過去の期限＝409 E-VAL-012（欄なし・今日で決まる物）・書けない＝403。必須の区画が空の E-VAL-013 は無くなった（本文は 1 枚で空でも作れる））

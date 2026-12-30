@@ -366,7 +366,7 @@ test("K431-UI-010 前の下絵の小窓（親）は新しい作る面の上に�
   await expect(page.getByText("この区画は書かないと作れません")).toHaveCount(0);
 });
 
-test("K431-UI-011 複製の小窓（見本）：写す物は 本文・担当者と承認する人・項目・確認項目・つながり・子チケットで、添付は押せない", async ({
+test("K431-UI-011 複製の小窓（見本）：写す物は 本文・担当者と承認する人・項目・確認項目・つながり・子チケット・添付（添付は K-2066 で押せるようになった）", async ({
   page,
 }) => {
   await guard(page);
@@ -379,10 +379,10 @@ test("K431-UI-011 複製の小窓（見本）：写す物は 本文・担当者�
     "確認項目",
     "つながり",
     "子チケット（0 件）",
+    "添付",
   ]) {
     await expect(d.getByRole("checkbox", { name, exact: true }), name).toBeChecked();
   }
-  await expectDisabled(d.getByRole("checkbox", { name: "添付", exact: true }));
   await expect(d.getByText(/テスト仕様|参照するもの/)).toHaveCount(0);
 });
 
