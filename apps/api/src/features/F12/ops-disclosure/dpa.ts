@@ -67,7 +67,7 @@ function isDay(v: unknown): v is string {
   const m = typeof v === "string" ? DAY_RE.exec(v) : null;
   if (!m) return false;
   const d = new Date(`${m[0]}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === m[0];
+  return !Number.isNaN(d.getTime()) && d.toISOString().split("T")[0] === m[0];
 }
 
 export function startOpsDpaUploadHook(d: DpaDeps): Hook {
@@ -167,7 +167,7 @@ export function createPlaceOpsDpaTemplate(d: DpaDeps): (a: HookArgs) => Promise<
     const day = a.input["checked_on"];
     if (!isDay(day)) return opsInvalid([{ field: "checked_on", message: "在る日" }]);
     // 確かめた日は今日まで（日本の暦。YYYY-MM-DD は字の順が日の順）
-    if (String(day) > new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10))
+    if (String(day) > new Date(Date.now() + 9 * 3600e3).toISOString().split("T")[0]!)
       return opsInvalid([{ field: "checked_on", message: "今日まで" }]);
     const token = String(a.input["token"]);
     const hash = TOKEN_RE.test(token) ? tokenHash(token) : "";
