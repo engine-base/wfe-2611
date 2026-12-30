@@ -1,5 +1,5 @@
 "use client";
-// 台帳の 1 件 /records/:id（K-2019）の読む口 3 本（1 件 → その台帳の一覧と台帳の形を 1 回ずつ）と、「次の段階へ」の口。
+// 台帳の 1 件 /records/:id（K-2019）の読む口 3 本（1 件 → その台帳の一覧と台帳の形を 1 回ずつ）と、「次の段階へ」・「直接編集」（K-2064）の口。
 //   動かした答え（data）で 1 件を替え、左の一覧はその行だけ手元で替える（読み直さない）。409 の時だけ 1 件を読み直す
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
@@ -31,12 +31,19 @@ export type MoveSent =
   | { kind: "stale"; text: string }
   | { kind: "gone" }
   | { kind: "refused"; text: string };
+/** 「直接編集」の結果：断りには欄ごとの文も付く */
+export type UpdateSent =
+  | { kind: "ok" }
+  | Extract<MoveSent, { kind: "stale" | "gone" }>
+  | { kind: "refused"; text: string; fields: Readonly<Record<string, string>> };
 
 export interface RecordApi {
   state: RecordState;
   busy: boolean;
   /** 段階を動かす。始まらなかった（前の答えを待っている）なら null */
   move: (body: MoveBody) => Promise<MoveSent | null>;
+  /** 変えた欄だけを直す（体は版つき）。始まらなかったなら null */
+  update: (body: Readonly<Record<string, unknown>>) => Promise<UpdateSent | null>;
   /** 口の答えの 1 件で中身を替える（付ける・外すの答え） */
   put: (next: DetailA) => void;
   reloadRecord: () => Promise<void>;
@@ -109,6 +116,40 @@ export function useRecord(id: string): RecordApi {
     [id, put, qc, refetchOne],
   );
 
+  const update = useCallback(
+    async (body: Readonly<Record<string, unknown>>): Promise<UpdateSent | null> => {
+      if (locked.current) return null;
+      locked.current = true;
+      setBusy(true);
+      try {
+        const r = await call("updateLedgerRecord", { params: { id }, body: body as never, screenId: SCREEN });
+        if (!r.ok) {
+          if (STALE.includes(r.code)) {
+            await refetchOne();
+            return { kind: "stale", text: refusalText(r) };
+          }
+          if (r.status === 404) {
+            qc.setQueryData(recordKey(id), { kind: "failed", code: errorCodeOf(r) } satisfies Read<DetailA>);
+            return { kind: "gone" };
+          }
+          return { kind: "refused", text: refusalText(r), fields: r.fields };
+        }
+        const next: unknown = r.data;
+        if (!isDetail(next)) return { kind: "refused", text: downText(), fields: {} };
+        put(next);
+        // 一覧の要約（金額の合計など）は口が計算する：次に台帳を開いた時に読み直す（いまは読まない）
+        await qc.invalidateQueries({ queryKey: listKey(next.ledger_id), refetchType: "none" });
+        return { kind: "ok" };
+      } catch {
+        return { kind: "refused", text: downText(), fields: {} }; // 網が切れた
+      } finally {
+        locked.current = false;
+        setBusy(false);
+      }
+    },
+    [id, put, qc, refetchOne],
+  );
+
   const state = ((): RecordState => {
     if (oneQ.isPending || !oneQ.data) return { kind: "loading" };
     if (oneQ.data.kind === "failed") {
@@ -133,6 +174,7 @@ export function useRecord(id: string): RecordApi {
     state,
     busy,
     move,
+    update,
     put,
     reloadRecord: async () => void (await refetchOne()),
     reloadDefs: async () => void (await refetchDefs()),

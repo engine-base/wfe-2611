@@ -17,6 +17,8 @@ export const DECISION_MEMBER_NAMES_KEY = ["f6", "decision-members"] as const;
 export const MENTION_MEMBER_NAMES_KEY = ["mention", "members"] as const;
 /** 「引き継いでもらう」小窓の相手（K-2017・「今日やること」が使う・K-2037） */
 export const HANDOVER_MEMBER_NAMES_KEY = ["handover", "people"] as const;
+/** 台帳の「メンバー」の項目の選び肢と名前（足す・直接編集の小窓・一覧と 1 件・K-2064） */
+export const LEDGER_MEMBER_NAMES_KEY = ["ledger", "people"] as const;
 
 export const MEMBER_NAME_KEYS: readonly QueryKey[] = [
   LIST_MEMBER_NAMES_KEY,
@@ -24,6 +26,7 @@ export const MEMBER_NAME_KEYS: readonly QueryKey[] = [
   DECISION_MEMBER_NAMES_KEY,
   MENTION_MEMBER_NAMES_KEY,
   HANDOVER_MEMBER_NAMES_KEY,
+  LEDGER_MEMBER_NAMES_KEY,
 ];
 
 /** 名前の並びを新しいと見なす長さ（1 分）。useQuery の staleTime に渡す */

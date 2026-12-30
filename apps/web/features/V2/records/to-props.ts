@@ -1,7 +1,8 @@
 // 台帳 /records（K-2019）：口の答え（台帳の形・一覧）を、見た目の部品 RecordsView に渡す形にする純粋な関数。口は呼ばない。
 //   台帳ごとに画面を作らない（D-039）：列・段階・見え方・要約は、台帳の形と一覧の meta から作る
 import { toSets, type LedgerAiA } from "@/features/V2/ledger-def/to-view";
-import { aiNameOf, inOrder, monthDay, numText, valueText, type LedgerA, type RecordA, type RecordList } from "./answer";
+import { aiNameOf, fieldText, inOrder, monthDay, numText } from "./answer";
+import type { LedgerA, MemberNames, RecordA, RecordList } from "./answer";
 import type { RecordsColumn, RecordsRow, RecordsViewProps } from "./views";
 
 export const NO_STAGE = "未設定";
@@ -14,7 +15,16 @@ const EMPTY_TEXT =
 
 type Base = Omit<
   RecordsViewProps,
-  "onImport" | "onSwitch" | "onDeal" | "onSelf" | "recordHref" | "switchOpen" | "layout" | "filter" | "ledgerOff"
+  | "onImport"
+  | "onAdd"
+  | "onSwitch"
+  | "onDeal"
+  | "onSelf"
+  | "recordHref"
+  | "switchOpen"
+  | "layout"
+  | "filter"
+  | "ledgerOff"
 >;
 
 /** 表の列：台帳の形の list_columns（空なら全部の項目）。題と題の下の字の項目は列にしない。取引先の人には渡された項目と「更新」 */
@@ -33,13 +43,14 @@ function columnsOf(ledger: LedgerA, list: RecordList): RecordsColumn[] {
   }));
 }
 
-function rowOf(ledger: LedgerA, r: RecordA, shared: boolean): RecordsRow {
+function rowOf(ledger: LedgerA, r: RecordA, shared: boolean, names: MemberNames): RecordsRow {
   const stage = ledger.stages.find((s) => s.id === r.stage_id);
   const sub = ledger.fields.find((f) => f.role === "sub");
-  const subText = sub ? valueText(sub, r.data[sub.id]) : undefined;
+  const subText = sub ? fieldText(sub, r.data[sub.id], names) : undefined;
   const cells: Record<string, string> = { ...(shared ? { [UPDATED]: monthDay(r.updated_at) } : {}) };
   for (const f of ledger.fields) {
-    const text = f.role === "amount" ? (r.amount === null ? undefined : numText(r.amount)) : valueText(f, r.data[f.id]);
+    const text =
+      f.role === "amount" ? (r.amount === null ? undefined : numText(r.amount)) : fieldText(f, r.data[f.id], names);
     if (text !== undefined && f.role !== OWNER) cells[f.id] = text;
   }
   return {
@@ -63,7 +74,14 @@ function summaryOf(list: RecordList): string {
   return [`${n} 件`, ...list.meta.summary.map((s) => `${s.label} ${numText(s.value)} ${s.unit}`)].join("・");
 }
 
-export function recordsViewOf(defs: readonly LedgerA[], ledger: LedgerA, list: RecordList, ai: LedgerAiA | null): Base {
+export function recordsViewOf(
+  defs: readonly LedgerA[],
+  ledger: LedgerA,
+  list: RecordList,
+  ai: LedgerAiA | null,
+  /** 「メンバー」の項目の名前（在る台帳だけ入れ物が読む） */
+  names?: MemberNames,
+): Base {
   const { meta } = list;
   const sets = toSets(defs.map((d) => ({ ...d, count: meta.ledger_counts[d.id] ?? d.count })));
   const mine = sets.flatMap((s) => s.ledgers.map((l) => ({ l, group: s.group }))).find((x) => x.l.id === ledger.id);
@@ -81,7 +99,7 @@ export function recordsViewOf(defs: readonly LedgerA[], ledger: LedgerA, list: R
     summary: summaryOf(list),
     stages,
     columns: columnsOf(ledger, list),
-    rows: list.rows.map((r) => rowOf(ledger, r, meta.shared)),
+    rows: list.rows.map((r) => rowOf(ledger, r, meta.shared, names)),
     layouts,
     filters: meta.wide && boardOk && !meta.shared ? ["all", "stuck", "mine"] : [],
     showStuck: boardOk && !meta.shared,
