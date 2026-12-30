@@ -12460,6 +12460,16 @@
     "apps/web/tests/k/k2072-keep-edits.spec.ts",
     "apps/web/test/k2072-keep-edits.test.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230210000_talk_view_snapshot.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/k2072-view-snapshot.test.ts",
+    "apps/web/tests/k/k2068-ticket-day.spec.ts",
+    "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts"
+   ]
   }
  ],
  "reads_ok": {
