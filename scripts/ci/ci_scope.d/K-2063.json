@@ -1,0 +1,33 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261230110000_dpa_templates.sql",
+    "packages/db/policies/20261230110000_dpa_templates.sql",
+    "apps/api/src/features/F12/ops-disclosure/dpa.ts",
+    "apps/api/src/features/F12/ops-disclosure/shape.ts",
+    "apps/api/src/features/F10/workspace/dpa.ts",
+    "apps/api/src/hooks/dpa-template.ts",
+    "05_flow/screen_api.d/K-2063.py",
+    "scripts/ci/contract_shape.d/K-2063.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/dpa-template.test.ts",
+    "apps/api/test/features/F12/ops-disclosure.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/dpa-template.test.ts",
+    "apps/api/test/features/F1/terms.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ops_disclosure_dpa_file.test.ts",
+    "apps/api/test/generated/get_workspace_dpa.test.ts",
+    "apps/api/test/generated/post_ops_disclosure_dpa.test.ts",
+    "apps/api/test/generated/post_ops_disclosure_dpa_uploads.test.ts"
+   ]
+  }
+ ]
+}

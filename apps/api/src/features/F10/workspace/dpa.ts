@@ -31,7 +31,9 @@ export function createGetWorkspaceDpa(d: {
         async (cl) => (await cl.query<{ v: Row | null }>("select app.workspace_dpa() as v")).rows[0]?.v ?? null,
       );
     } catch (e) {
-      if (pgCode(e) === "42501") return forbidden();
+      // 関数を呼ぶ権限が外れた（aclcheck_error）は設定の誤りなので 503。読めない人だけ 403（ops/db.ts と同じ見分け）
+      const routine = (e as { routine?: unknown } | null)?.routine;
+      if (pgCode(e) === "42501" && routine !== "aclcheck_error") return forbidden();
       console.error(`[workspace] DPA の雛形を読めなかった（${pgCode(e) || "Error"}）`);
       return dbFailed();
     }

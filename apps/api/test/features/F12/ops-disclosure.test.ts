@@ -41,7 +41,7 @@ const generated = (): Static =>
 const PATH = "/ops/disclosure";
 const VERSIONS = "/ops/disclosure/versions";
 const SUBS = "/ops/disclosure/subprocessors";
-const DATA_KEYS = ["can_edit", "has_diff", "notice_days", "subprocessors", "today", "versions"];
+const DATA_KEYS = ["can_edit", "dpa", "dpa_max_bytes", "has_diff", "notice_days", "subprocessors", "today", "versions"];
 const VERSION_KEYS = [
   "content_hash",
   "generated_at",
@@ -69,7 +69,7 @@ let b: Ws;
 let saved: Record<string, unknown[]> = {};
 let startedAt = "";
 let opsNo = 0;
-const TABLES = ["disclosure_versions", "subprocessors"] as const;
+const TABLES = ["disclosure_versions", "subprocessors", "dpa_templates"] as const;
 
 beforeAll(async () => {
   t = await startOpsAct("k2026", ["ops-disclosure", "notices-read"]);
@@ -170,7 +170,7 @@ const readWith = (s: Static): Promise<Row> =>
   asOps(ops, "select app.ops_disclosure($1::jsonb) as j", [JSON.stringify(s)]);
 
 describe("K-2026 読む", () => {
-  it("K2026-API-001 まだ何も出していない：200・no-store・6 欄・versions は第 1 版の下書きだけ（id null・「設計から作った最初の版」）・has_diff true・subprocessors []・notice_days は設定の値・today は日本の暦の今日", async () => {
+  it("K2026-API-001 まだ何も出していない：200・no-store・8 欄（dpa の 2 欄は K-2063）・versions は第 1 版の下書きだけ（id null・「設計から作った最初の版」）・has_diff true・subprocessors []・notice_days は設定の値・today は日本の暦の今日", async () => {
     await reset();
     const { r, j } = await get();
     expect(r.status, JSON.stringify(j)).toBe(200);
