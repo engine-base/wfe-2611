@@ -1,0 +1,21 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "01_hearing/決定ログ_進行中.md",
+    "07_qa/decision-e2e.json",
+    "07_qa/decision-match.md",
+    "scripts/ci/decision_e2e_gate.py",
+    "apps/web/tests/k/k2065-iphone.spec.ts",
+    "apps/web/tests/k/k2065-ops-disclosure.spec.ts",
+    "apps/web/tests/k/k2065-pc-flows.spec.ts"
+   ],
+   "tests": [
+    "scripts/ci/decision_e2e_gate_test.py"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "scripts/ci/decision_e2e_gate_test.py": "決定ログ 01_hearing/決定ログ_進行中.md・一覧 07_qa/decision-e2e.json・突き合わせの表 07_qa/decision-match.md・11_tickets の K-*.md の在る無し・一覧が結んだ apps/web/tests の spec を字で読み、決めと試験の結びを照らす。ほかの行は tempfile の作りものの木で流す（K-2068）"
+ }
+}
