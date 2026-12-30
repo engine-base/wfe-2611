@@ -76,22 +76,24 @@ test("K2064-UI-020 1 件を足す：台帳の形の項目が型ごとの欄で�
   await box(d, "本文").fill("予約の電話を減らしたい");
   await add(d).click();
   await expect.poll(() => w.creates.length).toBe(1);
-  expect(w.creates[0]!.body).toEqual({
-    ledger_id: DEALS.id,
-    title: "つばさ薬局 予約サイト",
-    stage_id: stageId(DEALS, "talk"),
-    owner_id: SATO.id,
-    amount: 1_200_000,
-    body: "予約の電話を減らしたい",
-    data: {
-      [fieldId("customer")]: "つばさ薬局",
-      [fieldId("chance")]: 40,
-      [fieldId("proposed")]: "2026-12-20",
-      [F_SOURCE]: "紹介",
-      [F_LINK]: "https://example.com/a",
-      [F_HELPER]: TAKA.id,
-    },
-  });
+  await expect
+    .poll(() => w.creates[0]!.body)
+    .toEqual({
+      ledger_id: DEALS.id,
+      title: "つばさ薬局 予約サイト",
+      stage_id: stageId(DEALS, "talk"),
+      owner_id: SATO.id,
+      amount: 1_200_000,
+      body: "予約の電話を減らしたい",
+      data: {
+        [fieldId("customer")]: "つばさ薬局",
+        [fieldId("chance")]: 40,
+        [fieldId("proposed")]: "2026-12-20",
+        [F_SOURCE]: "紹介",
+        [F_LINK]: "https://example.com/a",
+        [F_HELPER]: TAKA.id,
+      },
+    });
   await expect(d).toHaveCount(0);
   await expect(toastOf(page, "案件を足しました")).toBeVisible();
   await expect.poll(() => w.m.reads.list).toBe(2);
@@ -157,7 +159,7 @@ test("K2064-UI-022 断りとやり直し：422 E-REC-005（owner_id）は担当�
   await add(d).click();
   await expect(d).toHaveCount(0);
   await expect.poll(() => w.creates.length).toBe(4);
-  expect(w.creates[3]!.key).toBe(w.creates[2]!.key);
+  await expect.poll(() => w.creates[3]!.key).toBe(w.creates[2]!.key);
 });
 
 test("K2064-UI-023 答えを待つ間は「やめる」が押せず口は 1 回。メンバーを読めなければ文と「メンバーをもう一度読む」が出て、押すと選べる（止めた人は出ない）", async ({
@@ -227,16 +229,18 @@ test("K2064-UI-025 直接編集：小窓に今の値が入っている（段階�
   await pick(page, d, "担当", SATO.name);
   await save(d).click();
   await expect.poll(() => w.updates.length).toBe(1);
-  expect(w.updates[0]).toEqual({
-    id: r.id,
-    body: {
-      version: 1,
-      title: "みなと食品 切り抜き",
-      owner_id: SATO.id,
-      amount: 2_500_000,
-      data: { [fieldId("chance")]: null },
-    },
-  });
+  await expect
+    .poll(() => w.updates[0])
+    .toEqual({
+      id: r.id,
+      body: {
+        version: 1,
+        title: "みなと食品 切り抜き",
+        owner_id: SATO.id,
+        amount: 2_500_000,
+        data: { [fieldId("chance")]: null },
+      },
+    });
   await expect(d).toHaveCount(0);
   await expect(toastOf(page, "中身を直しました")).toBeVisible();
   const want = ["提案", "みなと食品 山田様", "2,500,000 円", "—", SATO.name, "2026-09-03"];
@@ -285,6 +289,10 @@ test("K2064-UI-027 直接編集の断り：503 は小窓の中に正本の文で
   await expect(d).toHaveCount(0);
   await expect(toastOf(page, MSG["E-REC-020"])).toBeVisible();
   await expect.poll(() => w.m.reads.get).toBe(before + 1);
+  // 失敗の知らせは自分で閉じるまで残る（notice.tsx）。下の中央で「直接編集」に重なるので、人と同じく「閉じる」で消してから押す
+  const told = page.locator(".k-toast").filter({ hasText: MSG["E-REC-020"] });
+  await told.getByRole("button", { name: "閉じる", exact: true }).click();
+  await expect(told).toHaveCount(0);
   d = await openEdit(page);
   await box(d, "顧客").fill("べつの人");
   w.updateNext.push(refuse(404, "NOT_FOUND"));
@@ -321,13 +329,15 @@ test("K2064-UI-029 1 件の画面の「追加項目を足す」で種類「選�
   await add(d).click();
   await d.getByRole("button", { name: "決める", exact: true }).click();
   await expect.poll(() => w.m.defSaves.length).toBe(1);
-  expect((w.m.defSaves[0]!.body["fields"] as unknown[]).at(-1)).toEqual({
-    name: "区分",
-    type: "select",
-    required: false,
-    options: ["新規"],
-    role: null,
-  });
+  await expect
+    .poll(() => (w.m.defSaves[0]!.body["fields"] as unknown[]).at(-1))
+    .toEqual({
+      name: "区分",
+      type: "select",
+      required: false,
+      options: ["新規"],
+      role: null,
+    });
 });
 
 test("K2064-UI-030 幅：375／768／1440 で、足す小窓と直接編集の小窓の横のはみ出しが 0", async ({ page }) => {

@@ -137,22 +137,24 @@ test("K2067-UI-001 通しの道：CSV を選ぶ → 列を合わせる → 中�
     /4 行目\s*調べ物.*担当者「山田 太郎」が見つかりません/,
     /5 行目\s*（題名なし）.*題名がありません/,
   ]);
-  expect(sent.checks).toEqual([
-    {
-      scope_id: SALES,
-      file_name: "tickets.csv",
-      source: "generic",
-      mapping: { title: "題名", kind: "種別", assignee: "担当者", due_on: "期限", body: "メモ" },
-      defaults: {},
-      on_unknown: "skip",
-      rows: [
-        { line: 2, title: "見積の送付", kind: "タスク", assignee: "高本", due_on: "2099/12/1", body: "先方へ送る" },
-        { line: 3, title: "請求の確認", kind: "雑務", assignee: "高本", due_on: "2099/12/1" },
-        { line: 4, title: "調べ物", kind: "タスク", assignee: "山田 太郎", due_on: "2099/12/1" },
-        { line: 5, kind: "タスク", assignee: "高本", due_on: "2099/12/1" },
-      ],
-    },
-  ]);
+  await expect
+    .poll(() => sent.checks)
+    .toEqual([
+      {
+        scope_id: SALES,
+        file_name: "tickets.csv",
+        source: "generic",
+        mapping: { title: "題名", kind: "種別", assignee: "担当者", due_on: "期限", body: "メモ" },
+        defaults: {},
+        on_unknown: "skip",
+        rows: [
+          { line: 2, title: "見積の送付", kind: "タスク", assignee: "高本", due_on: "2099/12/1", body: "先方へ送る" },
+          { line: 3, title: "請求の確認", kind: "雑務", assignee: "高本", due_on: "2099/12/1" },
+          { line: 4, title: "調べ物", kind: "タスク", assignee: "山田 太郎", due_on: "2099/12/1" },
+          { line: 5, kind: "タスク", assignee: "高本", due_on: "2099/12/1" },
+        ],
+      },
+    ]);
   expect(sent.commits).toBe(0);
   const before = m.listCalls.length;
   await btn(page, "2 件を取り込む").click();
@@ -166,7 +168,7 @@ test("K2067-UI-001 通しの道：CSV を選ぶ → 列を合わせる → 中�
   await dlg(page).locator(".k-dialog-actions").getByRole("button", { name: "閉じる", exact: true }).click();
   await expect(dlg(page)).toHaveCount(0);
   await expect(rowsOf(page)).toHaveCount(3);
-  expect(sent.commits).toBe(1);
+  await expect.poll(() => sent.commits).toBe(1);
   expect(sent.strays).toEqual([]);
 });
 
@@ -188,15 +190,17 @@ test("K2067-UI-002 Backlog の書き出し：列が自動で合い、使えな�
   await dlg(page).getByLabel("空の時の期限").fill("2099-12-31");
   await btn(page, "中身を確かめる").click();
   await expect(listOf(page, "入る行")).toHaveCount(2);
-  expect(sent.checks[0]).toMatchObject({
-    source: "backlog",
-    on_unknown: "default",
-    defaults: { kind_id: TASK, assignee_member_id: ME, due_on: "2099-12-31" },
-    rows: [
-      { line: 2, key: "P-1", title: "親の課題", stage: "処理中" },
-      { line: 3, key: "P-2", title: "子の課題", stage: "未対応", assignee: "高本", parent_key: "P-1" },
-    ],
-  });
+  await expect
+    .poll(() => sent.checks[0])
+    .toMatchObject({
+      source: "backlog",
+      on_unknown: "default",
+      defaults: { kind_id: TASK, assignee_member_id: ME, due_on: "2099-12-31" },
+      rows: [
+        { line: 2, key: "P-1", title: "親の課題", stage: "処理中" },
+        { line: 3, key: "P-2", title: "子の課題", stage: "未対応", assignee: "高本", parent_key: "P-1" },
+      ],
+    });
 });
 
 test("K2067-UI-003 読めないファイル：Excel・空の CSV は小窓の中に訳を出し、次へ進めない。Shift_JIS の CSV に選び直すと進める。「やめる」で閉じると、口は 1 回も呼ばない", async ({
@@ -287,13 +291,13 @@ test("K2067-UI-006 重ね押しと途中で切れた時：答えを待つ間は�
   await btn(page, "2 件を取り込む").click({ force: true });
   await page.keyboard.press("Escape");
   await expect(dlg(page)).toBeVisible();
-  expect(sent.commits).toBe(1);
+  await expect.poll(() => sent.commits).toBe(1);
   hold.open();
   await expect(dlg(page).getByRole("alert")).toContainText("同じチケットが 2 回入ることはありません");
   await btn(page, "2 件を取り込む").click();
   await expect(dlg(page).getByText("2 件を取り込みました。2 件は入りませんでした", { exact: true })).toBeVisible();
-  expect(sent.commits).toBe(2);
-  expect(sent.checks).toHaveLength(1);
+  await expect.poll(() => sent.commits).toBe(2);
+  await expect.poll(() => sent.checks).toHaveLength(1);
 });
 
 test("K2067-UI-007 書けない人：書けるグループが無ければ、入口は訳つきの押せない形で、小窓は開かない", async ({

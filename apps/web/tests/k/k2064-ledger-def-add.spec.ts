@@ -3,6 +3,7 @@
 //   口の試験 apps/api/test/features/F9/ledger-def*.test.ts が持つ。ここは「画面が何を送り、答えをどう出すか」を見る。
 //   行 ID（K2064-UI-…）は 11_tickets/K-2064.md の行の表に 1 対 1 で結ぶ。待つのは要素と口の数（固定の待ちは使わない）
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expectArrived } from "../_lib/arrive";
 import { expectDisabled } from "../_lib/hydrated";
 import {
   ACCT,
@@ -52,7 +53,7 @@ test("K2064-UI-001 台帳を足す：小窓でグループ「経理」と名前�
   await expect(page.getByText("台帳「請求」を足しました", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "経理の台帳「請求」の段階", exact: true })).toBeVisible();
   await expect(stageRows(page)).toHaveCount(0);
-  await expect(page).toHaveURL(new RegExp(`ledger=${id(21)}$`));
+  await expectArrived(page, new RegExp(`ledger=${id(21)}$`));
   await page.reload();
   await expect(page.getByRole("heading", { name: "経理の台帳「請求」の段階", exact: true })).toBeVisible();
 });
@@ -152,9 +153,9 @@ test("K2064-UI-007 段階を足す：名前「内示」・色「青緑」・終�
   await expect.poll(() => m.saves.length).toBe(0);
   await saveBtn(page).click();
   await expect.poll(() => m.saves.length).toBe(1);
-  const sent = m.saves[0]!.body["stages"] as Partial<StageA>[];
-  expect(sent.map((x) => x.id ?? null)).toEqual([id(100), id(101), id(102), id(103), id(104), null]);
-  expect(sent[5]).toEqual({ name: "内示", color_key: "teal", done: true });
+  const sent = (): Partial<StageA>[] => m.saves[0]!.body["stages"] as Partial<StageA>[];
+  await expect.poll(() => sent().map((x) => x.id ?? null)).toEqual([id(100), id(101), id(102), id(103), id(104), null]);
+  await expect.poll(() => sent()[5]).toEqual({ name: "内示", color_key: "teal", done: true });
   await expect(page.getByText("台帳の形を保存しました", { exact: true })).toBeVisible();
   expect(await stageNames(page)).toEqual(["問い合わせ", "提案", "見積", "受注", "失注", "内示"]);
   await page.reload();
@@ -185,12 +186,14 @@ test("K2064-UI-008 段階の名前を変える：「提案」の小窓には今�
   await rename("提案中");
   await saveBtn(page).click();
   await expect.poll(() => m.saves.length).toBe(1);
-  expect((m.saves[0]!.body["stages"] as StageA[])[1]).toEqual({
-    id: id(101),
-    name: "提案中",
-    color_key: "blue",
-    done: false,
-  });
+  await expect
+    .poll(() => (m.saves[0]!.body["stages"] as StageA[])[1])
+    .toEqual({
+      id: id(101),
+      name: "提案中",
+      color_key: "blue",
+      done: false,
+    });
 });
 
 test("K2064-UI-009 追加項目を足す：種類の選び肢は口の 7 つ。「選択」は選ぶ物が空だと断り、2 つ入れて必須で足すと「選択（A／B）」・必須で表に出る。保存すると id なし・role null・options つきで送り、読み直しの後も出る", async ({
@@ -224,13 +227,15 @@ test("K2064-UI-009 追加項目を足す：種類の選び肢は口の 7 つ。�
   await expect(last).toContainText("必須");
   await saveBtn(page).click();
   await expect.poll(() => m.saves.length).toBe(1);
-  expect((m.saves[0]!.body["fields"] as Partial<FieldA>[])[5]).toEqual({
-    name: "区分",
-    type: "select",
-    required: true,
-    options: ["新規", "継続"],
-    role: null,
-  });
+  await expect
+    .poll(() => (m.saves[0]!.body["fields"] as Partial<FieldA>[])[5])
+    .toEqual({
+      name: "区分",
+      type: "select",
+      required: true,
+      options: ["新規", "継続"],
+      role: null,
+    });
   await expect(page.getByText("台帳の形を保存しました", { exact: true })).toBeVisible();
   await page.reload();
   await expect(fieldTable(page).locator("tbody tr")).toHaveCount(6);

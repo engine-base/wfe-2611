@@ -115,7 +115,7 @@ test("K2064-UI-103 「ひな形にする」：確かめの小窓が開き（ま�
   await confirmBox(page).getByRole("button", { name: "ひな形にする", exact: true }).click();
   await expect(page.getByText("「タスク」のひな形にしました", { exact: true })).toBeVisible();
   await expect(confirmBox(page)).toHaveCount(0);
-  expect(bodies).toEqual([{ body_template: DOC }]);
+  await expect.poll(() => bodies).toEqual([{ body_template: DOC }]);
 });
 
 test("K2064-UI-104 「ひな形にする」が断られた（503・E-PAGE-003）：小窓は開いたまま正本の文が出て、もう一度押すと通る", async ({
@@ -131,7 +131,7 @@ test("K2064-UI-104 「ひな形にする」が断られた（503・E-PAGE-003）
   await expect(confirmBox(page).getByRole("alert")).toHaveText(msg("E-PAGE-003"));
   await go.click();
   await expect(confirmBox(page)).toHaveCount(0);
-  expect(bodies).toHaveLength(2);
+  await expect.poll(() => bodies).toHaveLength(2);
 });
 
 test("K2064-UI-105 管理者でない人：本文が在っても「ひな形にする」は押せない形で、訳「種別のひな形を直せるのは管理者です」", async ({

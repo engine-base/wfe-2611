@@ -68,8 +68,8 @@ test("K2064-UI-111 招待中のゲストの「送り直す」：口を 1 回呼�
     page.locator(".k-callout").filter({ hasText: `${MAIL} に招待を送り直しました。7 日のあいだ入れます` }),
   ).toBeVisible();
   await expect(row(page, MAIL).getByRole("status")).toHaveText("送り直しました ・ あと 7 日");
-  expect(mk.calls).toEqual([`POST /api/v1/invitations/${INVITE}/resend`]);
-  expect(mk.guestReads).toBeGreaterThan(reads);
+  await expect.poll(() => mk.calls).toEqual([`POST /api/v1/invitations/${INVITE}/resend`]);
+  await expect.poll(() => mk.guestReads).toBeGreaterThan(reads);
 });
 
 test("K2064-UI-112 招待中のゲストの「取り消す」：確かめの小窓を通してから口を 1 回呼び、行が消える。「やめる」では呼ばない", async ({
@@ -86,7 +86,7 @@ test("K2064-UI-112 招待中のゲストの「取り消す」：確かめの小�
   await btn(page, "取り消す").click();
   await box.getByRole("button", { name: "招待を取り消す", exact: true }).click();
   await expect(row(page, MAIL)).toHaveCount(0);
-  expect(mk.calls).toEqual([`DELETE /api/v1/invitations/${INVITE}`]);
+  await expect.poll(() => mk.calls).toEqual([`DELETE /api/v1/invitations/${INVITE}`]);
 });
 
 test("K2064-UI-113 ゲストの役割は字だけ（選ぶ形の ▾ を出さない）・「まだ使えません」が無い。幅 375 でも「送り直す」「取り消す」が見えて横溢れ 0", async ({

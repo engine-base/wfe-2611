@@ -117,7 +117,7 @@ test.describe("K-2063 運営が雛形を置く", () => {
     expect(m.bodies.dpaStart).toEqual([
       { name: "試験用.pdf", content_type: "application/pdf", size: file.buffer.length },
     ]);
-    expect(m.puts).toEqual(["PUT application/pdf"]);
+    await expect.poll(() => m.puts).toEqual(["PUT application/pdf"]);
     expect(m.bodies.dpaPlace).toEqual([
       { token: DPA_TOKEN, checked_on: "2026-12-25", checked_note: "試験用に確かめた" },
     ]);
@@ -209,7 +209,7 @@ test.describe("K-2063 運営が雛形を置く", () => {
     reply = ok(DISC_DPA_PLACED);
     await btn(d, "置く").click();
     await expect(d).toHaveCount(0);
-    expect([countDisc(m, START), m.puts.length, placed(m)]).toEqual([4, 4, 4]);
+    await expect.poll(() => [countDisc(m, START), m.puts.length, placed(m)]).toEqual([4, 4, 4]);
   });
 
   test("K2063-UI-005 途中と二度押し：上げている間は途中の字が出て、もう一度押しても上げ先の口と PUT は 1 回ずつ。「やめる」で閉じると PUT が止まり、置く口は呼ばれない", async ({
@@ -225,7 +225,7 @@ test.describe("K-2063 運営が雛形を置く", () => {
     await expect(go).toHaveAttribute("aria-busy", "true");
     await go.click({ force: true });
     await go.click({ force: true });
-    expect([countDisc(m, START), m.puts.length]).toEqual([1, 1]);
+    await expect.poll(() => [countDisc(m, START), m.puts.length]).toEqual([1, 1]);
     const stopped = page.waitForEvent("requestfailed", (r) => r.url().includes("/__k2063_upload/"));
     await btn(d, "やめる").click();
     await stopped;
@@ -245,7 +245,7 @@ test.describe("K-2063 運営が雛形を置く", () => {
     await expectDisabled(btn(d, "やめる"));
     await page.keyboard.press("Escape");
     await expect(d).toBeVisible();
-    expect(placed(m)).toBe(1);
+    await expect.poll(() => placed(m)).toBe(1);
   });
 
   test("K2063-UI-007 失敗とやり直し：上げ先の口 503・PUT 500・PUT の網切れは文を出して最初から、置く口 503 は同じ印で置く口だけをやり直す", async ({
@@ -279,7 +279,7 @@ test.describe("K-2063 運営が雛形を置く", () => {
     place = ok(DISC_DPA_PLACED);
     await btn(d, "置く").click();
     await expect(d).toHaveCount(0);
-    expect(seen()).toEqual([4, 3, 2]);
+    await expect.poll(() => seen()).toEqual([4, 3, 2]);
   });
 
   test("K2063-UI-008 置く口の答えを受け取れなかった後：押し直して E-DISC-010 なら、小窓を閉じ「置けている見込み」を知らせて読み直す", async ({
@@ -301,7 +301,7 @@ test.describe("K-2063 運営が雛形を置く", () => {
     await expect(d).toHaveCount(0);
     await expect(toast(page, "前に押した分で置けている見込みです")).toBeVisible();
     await expect(page.getByText(PENDING, { exact: true })).toBeVisible();
-    expect(countDisc(m, START)).toBe(1);
+    await expect.poll(() => countDisc(m, START)).toBe(1);
   });
 
   test("K2063-UI-009 権限：読むだけの人は「雛形を差し替える」が押せない形で PDF は開ける形・置く途中で外されたら（403）小窓を閉じて読み直す・401 は運営のログインへ", async ({
