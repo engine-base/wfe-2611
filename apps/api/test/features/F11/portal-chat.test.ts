@@ -249,7 +249,7 @@ describe("K-882 ゲストが読む（app.portal_ticket_messages）", () => {
       ["we", "営業の人", "確認します"],
       ["they", "鈴木", "こちらも見ます"],
     ]);
-    expect(Object.keys(m[0]!).sort()).toEqual(["at", "id", "name", "side", "text"]);
+    expect(Object.keys(m[0]!).sort()).toEqual(["at", "attachments", "id", "name", "side", "text"]);
     expect(Number.isNaN(Date.parse(m[0]!.at))).toBe(false);
     expect(await rows(t)).toBe(4);
     expect(
@@ -360,7 +360,7 @@ describe("K-882 見せた後に書いた物が自動で見える（引き金）"
       ["依頼への返事です", true],
       ["ここからチケットのやり取り", null],
     ]);
-    expect(Object.keys(m[2]!).sort()).toEqual(["at", "id", "name", "side", "text"]);
+    expect(Object.keys(m[2]!).sort()).toEqual(["at", "attachments", "id", "name", "side", "text"]);
     expect(
       (await readMsgs(w, other, t))!.map((x) => x.text),
       "別のグループのゲストの書き込みは見えない",

@@ -20,7 +20,7 @@ interface Tk {
   title: string;
 }
 const VIEW_KEYS = ["conversation", "has_more", "messages", "running_job_id", "stopped", "work"];
-const MSG_KEYS = ["at", "id", "job_id", "passed", "proposal", "text", "took", "who"];
+const MSG_KEYS = ["at", "attachments", "id", "job_id", "passed", "proposal", "text", "took", "who"];
 const PC_NONE = "E-TALK-050";
 const TOO_MANY = "E-TALK-012";
 

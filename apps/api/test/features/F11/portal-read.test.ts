@@ -447,7 +447,7 @@ describe("K-906 見せてもらったチケット（getPortalTicket）", () => {
       ["they", "山田", "お願いします"],
       ["they", "鈴木", "こちらも確認します"],
     ]);
-    expect(Object.keys(m[1]!).sort()).toEqual(["at", "id", "name", "side", "text"]);
+    expect(Object.keys(m[1]!).sort()).toEqual(["at", "attachments", "id", "name", "side", "text"]);
     expect(
       m.map((x) => x.from_request ?? null),
       "依頼から来た 1 件にだけ from_request: true",

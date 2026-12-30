@@ -70,6 +70,8 @@ export interface MessageView {
   starred: boolean;
   is_new: boolean;
   decided: boolean;
+  /** 付いたファイル（K-2066） */
+  attachments: { id: string; name: string; mime: string; size: number; is_image: boolean }[];
   can_edit: boolean;
   can_delete: boolean;
 }
@@ -94,6 +96,7 @@ export interface Item {
 /** 答えの 1 件の鍵（K-383・K-385・K-386 の答えは全部この形） */
 export const ITEM_KEYS = ["actor", "at", "changes", "deleted", "id", "kind", "message", "run"];
 export const MESSAGE_KEYS = [
+  "attachments",
   "body",
   "can_delete",
   "can_edit",

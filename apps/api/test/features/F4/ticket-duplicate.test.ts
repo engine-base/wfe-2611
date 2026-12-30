@@ -1,6 +1,6 @@
 // K-438「複製する口（createTicket の duplicate_of・copy[]・元へのつながり）」の単体の試験（口・本物の DB）。2026-11-22 の作り直し（本文 1 枚・項目・確認項目）。
 // 名前の頭の行 ID（K438-API-…）は 11_tickets/K-438.md の表のマスに 1 対 1 で結ぶ。テストはチケットを切る人が書き、実装する人は変えない（D-128.125）。
-//   複製は createTicket（POST /tickets）に duplicate_of と copy[]（body・assignee・fields・specs・links・children の 6 つ。添付は 422）を足した物（D-150.6・D-150.27）
+//   複製は createTicket（POST /tickets）に duplicate_of と copy[]（body・assignee・fields・specs・links・children の 6 つ。付いたファイル attachments は K-2066 の attachments-attach.test.ts）を足した物（D-150.6・D-150.27）
 //   写すと選んだ物は元から取り、入力の同じ欄は（元に中身がある限り）使わない。期限と開始日は入力のまま（画面が元の日付を入れて送る）。元へのつながり（派生元）は copy に関わらず 1 本
 //   本文のチェックの箱は外して写す（text は口が docToText で作り直す）。確認項目は出どころ（source）を元のまま・チェックを外して写す
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -369,10 +369,10 @@ describe("K-438 複製する（口・本物の DB）：写す物・元へのつ�
     expect(await derivedFrom(t["id"])).toEqual([src["id"]]);
     expect((await specsOf(t["id"])).length).toBe(2);
   });
-  it("K438-API-020 copy の形と契約：知らない名前・添付（attachments）・参照（references）・重複・文字だけ・元の無い copy（空の配列も）は 422。正本は E-DUP-001＝404・E-DUP-002＝409 で、契約の createTicket の 4xx に両方ある", async () => {
+  it("K438-API-020 copy の形と契約：知らない名前・参照（references）・重複・文字だけ・元の無い copy（空の配列も）は 422。正本は E-DUP-001＝404・E-DUP-002＝409 で、契約の createTicket の 4xx に両方ある", async () => {
     const src = await makeSource();
     const before = await snapshot();
-    for (const c of [["body", "ほかの物"], ["attachments"], ["references"], ["body", "body"], "body"]) {
+    for (const c of [["body", "ほかの物"], ["references"], ["body", "body"], "body"]) {
       const r = await create(writer, newBody({ duplicate_of: src["id"], copy: c }));
       expect(r.status, JSON.stringify(c)).toBe(422);
       expect(JSON.stringify((await json(r))["details"]), JSON.stringify(c)).toContain("copy");

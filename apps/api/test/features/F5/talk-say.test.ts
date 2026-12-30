@@ -98,7 +98,7 @@ describe("K-758 言う（sendConversationMessage）", () => {
     expect(await shot(w)).toEqual(before);
   });
 
-  it("K758-API-003 形の誤り：text が無い・空・空白だけ（全角も）・文字でない、知らない項目（quote・attachment_ids・permission_mode・context・branch_from）は 422（欄名つき）。何も変わらない", async () => {
+  it("K758-API-003 形の誤り：text が無い・空・空白だけ（全角も）・文字でない、知らない項目（quote・permission_mode・context・branch_from）は 422（欄名つき）。何も変わらない", async () => {
     const w = await ready("k758-003");
     const c = await h.conversation(w, w.me);
     const before = await shot(w);
@@ -108,7 +108,6 @@ describe("K-758 言う（sendConversationMessage）", () => {
       [{ text: "  \n　" }, "text"],
       [{ text: 12 }, "text"],
       [{ text: "言う", quote: { text: "前の返事" } }, "quote"],
-      [{ text: "言う", attachment_ids: [randomUUID()] }, "attachment_ids"],
       [{ text: "言う", permission_mode: "auto" }, "permission_mode"],
       [{ text: "言う", context: { screen: "room" } }, "context"],
       [{ text: "言う", branch_from: randomUUID() }, "branch_from"],
