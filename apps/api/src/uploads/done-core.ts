@@ -10,6 +10,7 @@ import type pg from "pg";
 import { KanameError } from "@kaname/errors";
 import type { ObjectStore } from "@kaname/storage";
 import { withTenant, type TenantContext } from "@kaname/db/context";
+import { readBytesLimited } from "../contract/op.js";
 import { tokenHash } from "../features/F12/inquiries/upload.js";
 
 /** 印の形（32 バイトの乱数の base64url） */
@@ -17,7 +18,7 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
 export interface UploadDeps {
   appPool: pg.Pool;
-  objects: Pick<ObjectStore, "get" | "put" | "delete" | "acceptSignedPut" | "hasExternalPut">;
+  objects: Pick<ObjectStore, "get" | "put" | "delete" | "acceptSignedPut" | "signedPutBytes">;
 }
 /** 印から読んだ行（どの種類でも在る欄） */
 export interface Peeked {
@@ -152,11 +153,15 @@ export async function uploadDone<P extends Peeked>(d: UploadDeps, k: UploadKind<
   return c.json({ data: { id, size: got.body.byteLength } }, 200);
 }
 
-/** ローカルの上げ先（外の置き場が無いときだけ）：署名どおりの大きさと種類の体だけを置く（S3 と同じく違う体は 403） */
+/** 上げ先の受け口（K-950・K-2063。外の置き場が在っても無くても通る）：署名どおりの大きさと種類の体だけを置く。違えば 403。
+ *  体を読む前に署名を確かめ、署名した大きさを超えて読まない */
 export async function localPut(d: UploadDeps, c: Context): Promise<Response> {
-  const body = new Uint8Array(await c.req.arrayBuffer());
-  const r = await d.objects.acceptSignedPut(c.req.query(), body, c.req.header("content-type") ?? null);
+  const forbidden = (): Response => c.json({ error: "forbidden", code: "SIGNATURE_INVALID" }, 403);
+  const query = c.req.query();
+  const bytes = d.objects.signedPutBytes(query);
+  const body = bytes === null ? null : await readBytesLimited(c, bytes);
+  if (!body) return forbidden();
+  const r = await d.objects.acceptSignedPut(query, body, c.req.header("content-type") ?? null);
   if (r.status === "done") return c.body(null, 200);
-  if (r.status === "denied") return c.json({ error: "forbidden", code: "SIGNATURE_INVALID" }, 403);
-  return down(c);
+  return r.status === "denied" ? forbidden() : down(c);
 }

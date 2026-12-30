@@ -377,12 +377,13 @@ export function agentRoutes(d: AgentDeps): Hono {
       [ref],
     );
     if (!own?.v) return bad(c, 404, "FILE_NOT_FOUND", "その資料はもうありません");
-    const g = await d.objects.get(
-      { tenantId: own.v.tenant_id, userId: own.v.member_id, role: "member" },
-      ref,
-      own.v.actor_from ? { actorFrom: own.v.actor_from } : undefined,
-    );
+    const g = await d.objects.open({ tenantId: own.v.tenant_id, userId: own.v.member_id, role: "member" }, ref, {
+      ttlSec: exp - Math.floor(Date.now() / 1000), // 送り先の期限は、受け取った URL の残りを超えない
+      ...(own.v.actor_from ? { actorFrom: own.v.actor_from } : {}),
+    });
     if (g.status !== "done") return bad(c, 404, "FILE_NOT_FOUND", g.reason);
+    // 関数の答えに載らない大きさは、置き場の期限つき URL へ送る（K-2063）
+    if ("redirect" in g.value) return c.redirect(g.value.redirect, 302);
     return new Response(g.value.body as unknown as BodyInit, {
       headers: { "content-type": g.value.meta.contentType, "content-length": String(g.value.meta.size) },
     });

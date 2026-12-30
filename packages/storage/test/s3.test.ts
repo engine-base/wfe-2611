@@ -34,6 +34,18 @@ function fakeS3(hasBucket: boolean) {
             Metadata: o.meta,
           };
         }
+        case "HeadObjectCommand": {
+          const o = objects.get(key);
+          if (!o) throw Object.assign(new Error("Unknown"), { name: "Unknown", $metadata: { httpStatusCode: 404 } });
+          return { ContentType: o.ct, ContentLength: o.body.byteLength, Metadata: o.meta };
+        }
+        case "ListObjectsV2Command":
+          return {
+            Contents: [...objects.keys()]
+              .filter((k) => k.startsWith(String(c.input["Prefix"])))
+              .slice(0, Number(c.input["MaxKeys"]))
+              .map((Key) => ({ Key })),
+          };
         case "DeleteObjectCommand":
           objects.delete(key);
           return {};
@@ -57,6 +69,18 @@ describe("S3 互換ドライバ（関門 C4 の中）", () => {
     expect(got?.meta.expiresAt?.toISOString()).toBe(exp.toISOString());
     expect(await d.delete("tenants/t/k")).toBe(true);
     expect(await d.get("tenants/t/k")).toBeNull();
+  });
+  it("K2063-ST-020 head は中身を読まずに大きさ・種類・保持期限を返し、無ければ null。list は頭の合う鍵だけを数まで返す", async () => {
+    const f = fakeS3(true);
+    const d = s3Driver(f.client, "b");
+    const exp = new Date("2030-01-01T00:00:00.000Z");
+    for (const k of ["p/1", "p/2", "q/1"])
+      await d.put(k, new Uint8Array(3), { size: 3, contentType: "text/plain", expiresAt: exp });
+    expect(await d.head!("p/1")).toEqual({ size: 3, contentType: "text/plain", expiresAt: exp });
+    expect(await d.head!("p/9")).toBeNull();
+    expect(f.calls).not.toContain("GetObjectCommand");
+    expect(await d.list!("p/", 10)).toEqual(["p/1", "p/2"]);
+    expect(await d.list!("p/", 1)).toEqual(["p/1"]);
   });
   it("バケットの存在確認：無ければ false（黙って 502 にしない）・ensureBucket は冪等", async () => {
     const f = fakeS3(false);
