@@ -2,7 +2,7 @@
 //   試験だけのプランを自分の会社に付けて戻す・2 段階認証を外してもらう筋（PC と iPhone で同じ）。
 //   口は差し替えない。DB に直に置くのは、試験だけのプラン・使った量・配った状態の中身だけ（どれも自分の会社と自分の名前だけ。終わりに消す）
 import { devices, expect, type Browser, type BrowserContextOptions, type Locator, type Page } from "@playwright/test";
-import { admin, API, enableTotpViaApi, hideRealBridge, PW, totp, uniq } from "./api";
+import { admin, enableTotpViaApi, hideRealBridge, PW, totp, uniq } from "./api";
 import { expectArrived } from "./arrive";
 import { kPick } from "./kselect";
 import type { Mailbox } from "./mailbox";
@@ -64,22 +64,6 @@ export async function tenantOf(memberId: string): Promise<string> {
   return m.t;
 }
 
-/** 運営のキーを初めて許可する。会社が「運営マネージド」を選ぶ前は、運営の画面の行に「許可する」が出ない（「不要」のまま）ので、本物の口で許可する */
-export async function permitFirst(ops: OpsDesk, tenantId: string): Promise<void> {
-  const status = await ops.page.evaluate(
-    async ([url, token, key]) => {
-      const r = await fetch(url, {
-        method: "PUT",
-        headers: { "content-type": "application/json", authorization: `Bearer ${token}`, "idempotency-key": key },
-        body: JSON.stringify({ allowed: true }),
-      });
-      return r.status;
-    },
-    [`${API}/api/v1/ops/workspaces/${tenantId}/llm_permit`, ops.token, `k2068-${uniq()}`] as const,
-  );
-  expect(status, "運営のキーを許可できる").toBe(200);
-}
-
 // ---------------------------------------------------------------- 表と記録の行
 /** 幅で表か組のどちらかだけが見える表（RespTable）から、いま見えている方の行を字で拾う */
 export function respRow(page: Page, caption: string, ...texts: (string | RegExp)[]): Locator {
@@ -114,8 +98,7 @@ export interface OwnPlan {
   /** 会社の契約を元に戻し、プランを消す */
   drop: () => Promise<void>;
 }
-/** 試験だけのプランを 1 つ置いて会社に付ける。man は運営が用意する API の月の上限（万）。無ければ上限の行を持たない。
- *  人数の上限は必ず数で入れる（上限なしのプランが在ると、ほかの会社の設定「プランと支払い」が読めなくなる） */
+/** 試験だけのプランを 1 つ置いて会社に付ける（人数は 50 人まで）。man は運営が用意する API の月の上限（万）。無ければ上限の行を持たない */
 export async function ownPlan(tenantId: string, name: string, man?: number): Promise<OwnPlan> {
   const [plan] = await admin<{ id: string }>(
     `insert into plans (tenant_id, key, name, price_monthly, limits, current_version)

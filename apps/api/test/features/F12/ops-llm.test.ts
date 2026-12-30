@@ -233,7 +233,7 @@ const lastAudit = (w: Ws) =>
 const ctxOf = (p: Person): TenantContext => ({ tenantId: p.tenantId, userId: p.id, role: "member", stepUpAt: null });
 
 describe("K-2025 読む（全社）", () => {
-  it("K2025-API-001 形：200・no-store・5 欄・今月（日本時間の YYYY-MM）・動かし方の行が無い会社は並びに出ない", async () => {
+  it("K2025-API-001 形：200・no-store・5 欄・今月（日本時間の YYYY-MM）・動かし方の行が無い会社も「不要」で 1 行出る（K-2071）・運営の会社は出ない", async () => {
     const bare = await ws("行なし");
     const { r, j } = await list();
     expect(r.status).toBe(200);
@@ -243,7 +243,8 @@ describe("K-2025 読む（全社）", () => {
     const month = await t.row<{ m: string }>(`select to_char(${MONTH}, 'YYYY-MM') as m`);
     expect(d["month"]).toBe(month?.m);
     expect(d["can_edit"]).toBe(true);
-    expect((d["companies"] as Row[]).some((c) => c["tenant_id"] === bare.tenantId)).toBe(false);
+    const mine = (d["companies"] as Row[]).filter((c) => c["tenant_id"] === bare.tenantId);
+    expect(mine.map((c) => [c["status"], c["route"], c["used_man"]])).toEqual([["unneeded", null, null]]);
     expect((d["companies"] as Row[]).some((c) => c["tenant_id"] === OPS_TENANT)).toBe(false);
   });
 

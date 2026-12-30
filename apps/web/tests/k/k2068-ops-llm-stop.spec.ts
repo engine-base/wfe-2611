@@ -4,16 +4,7 @@
 import { expect, test } from "@playwright/test";
 import { admin, hideRealBridge, uniq } from "../_lib/api";
 import { expectArrived } from "../_lib/arrive";
-import {
-  opsDesk,
-  ownPlan,
-  passKeyAgain,
-  permitFirst,
-  respRow,
-  tenantOf,
-  type OpsDesk,
-  type OwnPlan,
-} from "../_lib/e2e-4";
+import { opsDesk, ownPlan, passKeyAgain, respRow, tenantOf, type OpsDesk, type OwnPlan } from "../_lib/e2e-4";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp } from "../_lib/newcomer";
 import { btn, dialogOf, toastOf } from "../_lib/ops-dpa";
@@ -59,22 +50,37 @@ test("K2068-UI-403 運営が会社に運営のキーを許して上限を付け�
   plan = await ownPlan(tenantId, `試験の上限 ${uniq()}`, PLAN_MAN);
   desk = await opsDesk(browser, "AI の上限");
   const { page: ops } = desk;
-  await permitFirst(desk, tenantId);
+
+  // 会社の管理者：運営の許可が無い間は運営マネージドを選べず、頼み方が書いてある
+  const managed = page.locator('input[name="llm-default"][value="managed"]');
+  await openScreen(page, { path: "/settings/llm", h1: "AI の動かし方" });
+  await expect(managed, "許可の前は選べない").toBeDisabled();
+  await expect(page.getByText("運営に問い合わせて許可を頼んでください", { exact: false })).toBeVisible();
+
+  // 運営：申請の無い会社（不要）の行から、最初の許可をする
+  await openScreen(ops, { path: "/ops/llm", h1: "AI の動かし方と使用量" });
+  await ops.locator('input[name="q-permits"]').fill(me.company);
+  const permit = respRow(ops, PERMITS, me.company);
+  const allow = permit.getByRole("button", { name: `${me.company} に運営のキーを許可する`, exact: true });
+  const stop = permit.getByRole("button", { name: `${me.company} の許可を止める`, exact: true });
+  await expect(permit).toContainText("不要");
+  await allow.click();
+  await expect(stop).toBeVisible();
+  await expect(permit).not.toContainText("不要");
 
   // 会社の管理者：運営マネージドを選ぶ
   await openScreen(page, { path: "/settings/llm", h1: "AI の動かし方" });
-  await page.locator('input[name="llm-default"][value="managed"]').check();
+  await managed.check();
   await btn(page, "保存する").click();
   await expect(toastOf(page, "AI の動かし方を保存しました")).toBeVisible();
 
   // 運営：許可を止める → 許可する
   await openScreen(ops, { path: "/ops/llm", h1: "AI の動かし方と使用量" });
   await ops.locator('input[name="q-permits"]').fill(me.company);
-  const permit = respRow(ops, PERMITS, me.company);
-  await permit.getByRole("button", { name: `${me.company} の許可を止める`, exact: true }).click();
+  await stop.click();
   await expect(permit).toContainText("申請あり");
-  await permit.getByRole("button", { name: `${me.company} に運営のキーを許可する`, exact: true }).click();
-  await expect(permit.getByRole("button", { name: `${me.company} の許可を止める`, exact: true })).toBeVisible();
+  await allow.click();
+  await expect(stop).toBeVisible();
   await expect(permit).not.toContainText("申請あり");
 
   // 運営：この会社だけの上限を付ける
