@@ -11629,7 +11629,7 @@
     },
     {
      "name": "dpa_ref",
-     "note": null
+     "note": "C4・その版で会社に出した雛形 = dpa_templates.storage_ref"
     },
     {
      "name": "released_by",
@@ -11778,6 +11778,10 @@
     {
      "name": "notice_days",
      "note": "1〜365"
+    },
+    {
+     "name": "dpa_max_bytes",
+     "note": "受ける雛形の大きさの上限・最初 20MB"
     }
    ],
    "relations": [],
@@ -11804,14 +11808,165 @@
     }
    ],
    "legacy_drift_notes": null,
-   "note": "**★新設（K-2026・D-085.2・D-200.5）。**サブプロセッサを足す時に、有効になる何日前に全社へ知らせるか。関数と画面はこの値を読む（コードに数を書かない）",
+   "note": "**★新設（K-2026・K-2063・D-085.2・D-200.5・D-217）。**サブプロセッサを足す時に有効になる何日前に全社へ知らせるかと、DPA の雛形の大きさの上限。関数と画面はこの値を読む（コードに数を書かない）",
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
     "D-082",
     "D-085",
     "D-085.2",
-    "D-200.5"
+    "D-200.5",
+    "D-217"
+   ]
+  },
+  {
+   "id": "E-178",
+   "name": "dpa_templates",
+   "table_name": "dpa_templates",
+   "section": "15. 段階 2 で足す表",
+   "fields": [
+    {
+     "name": "<common>",
+     "note": "tenant_id＝運営"
+    },
+    {
+     "name": "version",
+     "note": null
+    },
+    {
+     "name": "storage_ref",
+     "note": "C4"
+    },
+    {
+     "name": "file_name",
+     "note": null
+    },
+    {
+     "name": "size",
+     "note": null
+    },
+    {
+     "name": "sha256",
+     "note": null
+    },
+    {
+     "name": "checked_on",
+     "note": "date（法務の確認の日"
+    },
+    {
+     "name": "checked_note",
+     "note": "確認の中身"
+    },
+    {
+     "name": "placed_by",
+     "note": "→ members"
+    }
+   ],
+   "relations": [],
+   "soft_delete": true,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "ops_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "dpa_templates_ops_all",
+     "operation": "all",
+     "role": "ops",
+     "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+     "rationale": "運営テナントの行。顧客は読めない",
+     "source": [
+      "D-073.7",
+      "D-077.4"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2063・D-085・D-217）。**運営が置いた DPA の雛形（PDF）の版。差し替えは新しい版で、前の行も PDF も消さない。(tenant_id, version) は一意。会社に出るのは `disclosure_versions.dpa_ref` が指す物だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-082",
+    "D-085",
+    "D-217"
+   ]
+  },
+  {
+   "id": "E-179",
+   "name": "dpa_uploads",
+   "table_name": "dpa_uploads",
+   "section": "15. 段階 2 で足す表",
+   "fields": [
+    {
+     "name": "<common>",
+     "note": "tenant_id＝運営"
+    },
+    {
+     "name": "member_id",
+     "note": "上げる人"
+    },
+    {
+     "name": "token_hash",
+     "note": "1 回だけの印の sha256"
+    },
+    {
+     "name": "upload_ref",
+     "note": "C4・確かめたら消す"
+    },
+    {
+     "name": "file_name",
+     "note": null
+    },
+    {
+     "name": "size",
+     "note": null
+    },
+    {
+     "name": "expires_at",
+     "note": "10 分"
+    },
+    {
+     "name": "placed_at",
+     "note": "使い切った時"
+    }
+   ],
+   "relations": [],
+   "soft_delete": true,
+   "timestamps": true,
+   "tenant_field": "tenant_id",
+   "indexes": [],
+   "computed": [],
+   "tenant_isolation": {
+    "type": "ops_scoped",
+    "column": "tenant_id",
+    "fk_table": "tenants"
+   },
+   "access_control_policies": [
+    {
+     "name": "dpa_uploads_ops_all",
+     "operation": "all",
+     "role": "ops",
+     "predicate": "tenant_id = app.ops_tenant_id() AND current_setting('app.role', true) = 'ops'",
+     "rationale": "運営テナントの行。顧客は読めない",
+     "source": [
+      "D-073.7",
+      "D-077.4"
+     ]
+    }
+   ],
+   "legacy_drift_notes": null,
+   "note": "**★新設（K-2063・D-217）。**DPA の雛形を上げる途中の 1 つ。書くのは app の関数だけ",
+   "status": "decided",
+   "decided_at": "2026-12-11",
+   "source": [
+    "D-082",
+    "D-085",
+    "D-217"
    ]
   },
   {

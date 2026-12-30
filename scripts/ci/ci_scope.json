@@ -11766,6 +11766,102 @@
     "apps/web/tests/skeleton/k455-check-complete-links.spec.ts",
     "apps/web/tests/skeleton/k770-talk-create-check-approve.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230110000_dpa_templates.sql",
+    "packages/db/policies/20261230110000_dpa_templates.sql",
+    "apps/api/src/features/F12/ops-disclosure/dpa.ts",
+    "apps/api/src/features/F12/ops-disclosure/shape.ts",
+    "apps/api/src/features/F10/workspace/dpa.ts",
+    "apps/api/src/hooks/dpa-template.ts",
+    "05_flow/screen_api.d/K-2063.py",
+    "scripts/ci/contract_shape.d/K-2063.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/dpa-template.test.ts",
+    "apps/api/test/features/F12/ops-disclosure.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F12/dpa-template.test.ts",
+    "apps/api/test/features/F1/terms.test.ts",
+    "apps/api/test/features/contract/k144-contract.test.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/get_ops_disclosure_dpa_file.test.ts",
+    "apps/api/test/generated/get_workspace_dpa.test.ts",
+    "apps/api/test/generated/post_ops_disclosure_dpa.test.ts",
+    "apps/api/test/generated/post_ops_disclosure_dpa_uploads.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ledger-def/*.ts*",
+    "apps/web/app/(work)/settings/ledgers/*.ts*"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2064-ledger-def-add.spec.ts",
+    "apps/web/tests/k/k2018-ledger-def.spec.ts",
+    "apps/web/test/k2064-ledger-names.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/records/*.ts*",
+    "apps/web/features/V2/record-detail/*.ts*",
+    "apps/web/app/(work)/records/**/*.ts*"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2064-records-add.spec.ts",
+    "apps/web/tests/k/k2019-records.spec.ts",
+    "apps/web/tests/k/k2019-record-detail.spec.ts",
+    "apps/web/test/k2064-record-form-shape.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F4/detail-more/*.ts*",
+    "apps/web/features/F6/thread/composer.tsx",
+    "apps/web/features/F8/handover/composer-assignee.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2064-gray-detail.spec.ts",
+    "apps/web/tests/k/k2064-gray-assignee.spec.ts",
+    "apps/web/test/k2064-detail-more.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F10/invite/*.tsx",
+    "apps/web/components/k/states.tsx",
+    "apps/web/features/V2/app-setup/*.ts*"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2064-gray-guest.spec.ts",
+    "apps/web/tests/k/k2064-gray-noaccess.spec.ts",
+    "apps/web/test/k2064-app-setup-how.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/tests/_lib/all-screens.ts",
+    "apps/web/tests/_lib/ops-dpa.ts",
+    "apps/web/tests/_lib/ops-person.ts",
+    "apps/web/tests/_lib/screen-watch.ts",
+    "apps/web/tests/_lib/test-pdf.ts",
+    "apps/web/tests/_lib/webkit-phone.ts",
+    "apps/web/components/k/shell.tsx",
+    "apps/web/components/k/ai-dock.tsx",
+    "apps/web/features/V2/ops-disclosure/*.ts*"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2065-pc-screens.spec.ts",
+    "apps/web/tests/k/k2065-pc-flows.spec.ts",
+    "apps/web/tests/k/k2065-ops-disclosure.spec.ts",
+    "apps/web/tests/k/k2065-iphone.spec.ts"
+   ]
   }
  ],
  "reads_ok": {

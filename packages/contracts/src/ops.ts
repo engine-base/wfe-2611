@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:8e9508024ca6c32c
+// 生成物（scripts/ci/contract.mjs gen ← openapi.yaml）。手で直さない。openapi:a1b5759b5f74fbcd
 import type * as T from "./types.js";
 
 /** 口ごとの型：path の値・問い合わせ・入力・成功の答えの data */
@@ -271,6 +271,9 @@ export interface Ops {
   releaseOpsCatalogItem: { params: { id: string }; query: never; body: T.OpsCatalogReleaseInput; data: T.OpsCatalog };
   switchOpsCatalogItem: { params: { id: string }; query: never; body: T.OpsCatalogSwitchInput; data: T.OpsCatalog };
   getOpsDisclosure: { params: never; query: never; body: never; data: T.OpsDisclosure };
+  placeOpsDpaTemplate: { params: never; query: never; body: T.OpsDpaTemplateInput; data: T.OpsDisclosure };
+  getOpsDpaFile: { params: never; query: never; body: never; data: T.OpsDpaFile };
+  startOpsDpaUpload: { params: never; query: never; body: T.OpsDpaUploadInput; data: T.OpsDpaUploadStarted };
   addOpsSubprocessor: { params: never; query: never; body: T.OpsSubprocessorInput; data: T.OpsDisclosure };
   publishOpsDisclosure: { params: never; query: never; body: T.OpsDisclosurePublishInput; data: T.OpsDisclosure };
   revertOpsDisclosure: { params: { id: string }; query: never; body: T.OpsDisclosureRevertInput; data: T.OpsDisclosure };
@@ -490,6 +493,7 @@ export interface Ops {
   cancelWorkspaceClosure: { params: never; query: never; body: never; data: T.WorkspaceClosure };
   requestWorkspaceDeletion: { params: never; query: never; body: T.WorkspaceDeletionInput; data: T.WorkspaceDeletion };
   cancelWorkspaceDeletion: { params: never; query: never; body: never; data: T.WorkspaceDeletion };
+  getWorkspaceDpa: { params: never; query: never; body: never; data: T.WorkspaceDpa };
   uploadWorkspaceLogo: { params: never; query: never; body: T.WorkspaceLogoInput; data: T.WorkspaceLogo };
   getWorkspaceMembers: { params: never; query: never; body: never; data: T.WorkspaceMembers };
   saveCard: { params: never; query: never; body: T.CardSaveInput; data: T.CardSaved };

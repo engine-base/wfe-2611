@@ -2058,6 +2058,10 @@
     "type": "timestamp with time zone",
     "nullable": true
    },
+   "dpa_max_bytes": {
+    "type": "integer",
+    "nullable": false
+   },
    "id": {
     "type": "uuid",
     "nullable": false
@@ -2243,6 +2247,126 @@
    "updated_by": {
     "type": "uuid",
     "nullable": true
+   }
+  },
+  "dpa_templates": {
+   "checked_note": {
+    "type": "text",
+    "nullable": false
+   },
+   "checked_on": {
+    "type": "date",
+    "nullable": false
+   },
+   "created_at": {
+    "type": "timestamp with time zone",
+    "nullable": false
+   },
+   "created_by": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "deleted_at": {
+    "type": "timestamp with time zone",
+    "nullable": true
+   },
+   "file_name": {
+    "type": "text",
+    "nullable": false
+   },
+   "id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "placed_by": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "sha256": {
+    "type": "text",
+    "nullable": false
+   },
+   "size": {
+    "type": "bigint",
+    "nullable": false
+   },
+   "storage_ref": {
+    "type": "text",
+    "nullable": false
+   },
+   "tenant_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "updated_at": {
+    "type": "timestamp with time zone",
+    "nullable": false
+   },
+   "updated_by": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "version": {
+    "type": "integer",
+    "nullable": false
+   }
+  },
+  "dpa_uploads": {
+   "created_at": {
+    "type": "timestamp with time zone",
+    "nullable": false
+   },
+   "created_by": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "deleted_at": {
+    "type": "timestamp with time zone",
+    "nullable": true
+   },
+   "expires_at": {
+    "type": "timestamp with time zone",
+    "nullable": false
+   },
+   "file_name": {
+    "type": "text",
+    "nullable": false
+   },
+   "id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "member_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "placed_at": {
+    "type": "timestamp with time zone",
+    "nullable": true
+   },
+   "size": {
+    "type": "bigint",
+    "nullable": false
+   },
+   "tenant_id": {
+    "type": "uuid",
+    "nullable": false
+   },
+   "token_hash": {
+    "type": "text",
+    "nullable": false
+   },
+   "updated_at": {
+    "type": "timestamp with time zone",
+    "nullable": false
+   },
+   "updated_by": {
+    "type": "uuid",
+    "nullable": true
+   },
+   "upload_ref": {
+    "type": "text",
+    "nullable": false
    }
   },
   "duties": {

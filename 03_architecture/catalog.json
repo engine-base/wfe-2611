@@ -5,14 +5,14 @@
   "D-128.129"
  ],
  "counts": {
-  "api": 497,
-  "api_built": 458,
+  "api": 501,
+  "api_built": 462,
   "api_only_later_phase": 23,
   "legacy_routes": 16,
-  "db": 213,
+  "db": 215,
   "ui": 30,
   "packages": 13,
-  "errors": 640,
+  "errors": 643,
   "stack": 85,
   "env": 58
  },
@@ -4584,6 +4584,51 @@
    ]
   },
   {
+   "op": "placeOpsDpaTemplate",
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/dpa",
+   "what": "作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "dpa_templates"
+   ],
+   "status": "作った",
+   "owner_tickets": []
+  },
+  {
+   "op": "getOpsDpaFile",
+   "method": "GET",
+   "path": "/api/v1/ops/disclosure/dpa/file",
+   "what": "取得（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "dpa_templates"
+   ],
+   "status": "作った",
+   "owner_tickets": []
+  },
+  {
+   "op": "startOpsDpaUpload",
+   "method": "POST",
+   "path": "/api/v1/ops/disclosure/dpa/uploads",
+   "what": "作成・実行（ops）— 開示資料の版を出す・前の版に戻す・サブプロセッサを足す（",
+   "flows": [
+    "F12"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "dpa_uploads"
+   ],
+   "status": "作った",
+   "owner_tickets": []
+  },
+  {
    "op": "addOpsSubprocessor",
    "method": "POST",
    "path": "/api/v1/ops/disclosure/subprocessors",
@@ -8359,6 +8404,21 @@
    ]
   },
   {
+   "op": "getWorkspaceDpa",
+   "method": "GET",
+   "path": "/api/v1/workspace/dpa",
+   "what": "取得（workspace）— 会社の設定を決める",
+   "flows": [
+    "F10"
+   ],
+   "only_later_phase": false,
+   "tables": [
+    "dpa_templates"
+   ],
+   "status": "作った",
+   "owner_tickets": []
+  },
+  {
    "op": "uploadWorkspaceLogo",
    "method": "POST",
    "path": "/api/v1/workspace/logo",
@@ -8941,6 +9001,22 @@
    "writes": [
     "F12"
    ],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "dpa_templates",
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）",
+   "writes": [],
+   "reads": [],
+   "boundary": false
+  },
+  {
+   "table": "dpa_uploads",
+   "class": "internal",
+   "why": "DPA の雛形を上げる途中の 1 回だけの印（sha256 だけ・置いたら placed_at）。書くのは app の関数だけ。口 startOpsDpaUpload が作り placeOpsDpaTemplate が使い切る（K-2063・D-217）",
+   "writes": [],
    "reads": [],
    "boundary": false
   },

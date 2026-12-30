@@ -4,7 +4,7 @@
  "frozen_at": "2026-12-11",
  "summary": {
   "total_screens": 53,
-  "total_apis": 497,
+  "total_apis": 501,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -2519,6 +2519,11 @@
      "role": "action",
      "endpoint": "DELETE /api/v1/workspace/deletion",
      "act": "A75"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/workspace/dpa",
+     "act": "A75"
     }
    ],
    "transitions": [
@@ -3190,6 +3195,21 @@
     {
      "role": "action",
      "endpoint": "POST /api/v1/ops/disclosure/subprocessors",
+     "act": "A86"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/disclosure/dpa/uploads",
+     "act": "A86"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/disclosure/dpa",
+     "act": "A86"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/disclosure/dpa/file",
      "act": "A86"
     }
    ],

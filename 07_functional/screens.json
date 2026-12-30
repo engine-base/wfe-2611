@@ -31127,8 +31127,8 @@
      "related_entities": [
       "E-104",
       "E-163",
-      "E-105",
-      "E-052"
+      "E-178",
+      "E-179"
      ],
      "choke_points": [
       "C2",
@@ -31152,8 +31152,8 @@
      "related_entities": [
       "E-104",
       "E-163",
-      "E-105",
-      "E-052"
+      "E-178",
+      "E-179"
      ],
      "choke_points": [
       "C2",
@@ -31170,6 +31170,8 @@
    "related_entities": [
     "E-104",
     "E-163",
+    "E-178",
+    "E-179",
     "E-105",
     "E-052",
     "E-072",
@@ -37852,6 +37854,31 @@
      ]
     },
     {
+     "act": "A75",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/workspace/dpa",
+     "table": "dpa_templates",
+     "operation_id": "getWorkspaceDpa",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178",
+      "E-104",
+      "E-058"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-075",
+      "D-127.9",
+      "D-125.167",
+      "D-076.2",
+      "D-042",
+      "D-042.5"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
@@ -38490,6 +38517,31 @@
      ]
     },
     {
+     "act": "A75",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/workspace/dpa",
+     "table": "dpa_templates",
+     "operation_id": "getWorkspaceDpa",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178",
+      "E-104",
+      "E-058"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-075",
+      "D-127.9",
+      "D-125.167",
+      "D-076.2",
+      "D-042",
+      "D-042.5"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
@@ -38915,7 +38967,9 @@
     "E-052",
     "E-094",
     "E-057",
-    "E-080"
+    "E-080",
+    "E-178",
+    "E-104"
    ],
    "mock_path": "06_mockup/v1/v1-company-settings.html",
    "route": "/settings/company",
@@ -48271,7 +48325,7 @@
   {
    "id": "ops-disclosure",
    "name": "運営：開示資料",
-   "purpose": "設計から機械で作った開示資料の版を出す・前の版に戻す。サブプロセッサを足す。出すと全社にお知らせが出る。人が書くのは DPA の雛形だけ",
+   "purpose": "設計から機械で作った開示資料の版を出す・前の版に戻す。DPA の雛形（PDF）を置く・差し替える。サブプロセッサを足す。出すと全社にお知らせが出る。人が書くのは DPA の雛形だけ",
    "acts": [
     "A86"
    ],
@@ -48405,6 +48459,79 @@
       "D-085.3",
       "D-125.167"
      ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/dpa/uploads",
+     "table": "dpa_uploads",
+     "operation_id": "startOpsDpaUpload",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-179",
+      "E-163",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/dpa",
+     "table": "dpa_templates",
+     "operation_id": "placeOpsDpaTemplate",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178",
+      "E-179",
+      "E-163",
+      "E-104",
+      "E-105",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/disclosure/dpa/file",
+     "table": "dpa_templates",
+     "operation_id": "getOpsDpaFile",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
     }
    ],
    "required_apis": [
@@ -48506,11 +48633,86 @@
       "D-085.3",
       "D-125.167"
      ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/dpa/uploads",
+     "table": "dpa_uploads",
+     "operation_id": "startOpsDpaUpload",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-179",
+      "E-163",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/dpa",
+     "table": "dpa_templates",
+     "operation_id": "placeOpsDpaTemplate",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178",
+      "E-179",
+      "E-163",
+      "E-104",
+      "E-105",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/disclosure/dpa/file",
+     "table": "dpa_templates",
+     "operation_id": "getOpsDpaFile",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
     }
    ],
    "related_entities": [
     "E-104",
     "E-163",
+    "E-178",
+    "E-179",
     "E-105",
     "E-075",
     "E-076",
@@ -48537,6 +48739,7 @@
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
+    "D-217",
     "D-200.5",
     "D-085.1",
     "D-085.2",

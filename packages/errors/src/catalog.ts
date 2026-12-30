@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。640 件
+// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。643 件
 export interface CatalogEntry {
   id: string;
   cls: string;
@@ -11422,6 +11422,60 @@ export const CATALOG: Record<string, CatalogEntry> = {
     ],
     "where": {
       "screen": "hypotheses",
+      "state": "default"
+    }
+  },
+  "E-DISC-008": {
+    "id": "E-DISC-008",
+    "cls": "validation",
+    "message": "PDF のファイルではないか、中身が壊れています。PDF を選び直してください",
+    "action": "PDF を選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-008",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
+      "state": "default"
+    }
+  },
+  "E-DISC-009": {
+    "id": "E-DISC-009",
+    "cls": "validation",
+    "message": "ファイルが大きすぎます。小さくしてから選び直してください",
+    "action": "小さいファイルを選ぶ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-009",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
+      "state": "default"
+    }
+  },
+  "E-DISC-010": {
+    "id": "E-DISC-010",
+    "cls": "conflict",
+    "message": "アップロードをやり直してください。時間がたちすぎたか、ファイルがまだ届いていません",
+    "action": "もう一度ファイルを選ぶ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-010",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
       "state": "default"
     }
   }

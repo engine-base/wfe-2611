@@ -6,7 +6,7 @@
 
 | 種別 | 件数 | 根拠（source）| 備考 |
 |---|---|---|---|
-| エンティティ | 176 | 全件 | ER図 §1〜§14 の表から。table_name・tenant_isolation・access_control_policies |
+| エンティティ | 178 | 全件 | ER図 §1〜§14 の表から。table_name・tenant_isolation・access_control_policies |
 | 機能 | 32 | 全件 | 用事 24 ＋ 関門 8。api_endpoints（下書き）・ears_ac_seed |
 | ロール | 5 | 全件 | 権限の型（誰に×何に×どの層で×できること）を access_predicate_expr で |
 | 画面 | 74 | 全件 | flow.json と 1 対 1。states はモックの状態タブ、transitions はモックのリンクから |
@@ -137,6 +137,8 @@
 | E-104 | `disclosure_versions` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-085.1 D-085.2 |
 | E-105 | `subprocessors` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-042 D-082 D-085 D-085.2 |
 | E-163 | `disclosure_settings` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-085.2 D-200.5 |
+| E-178 | `dpa_templates` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-217 |
+| E-179 | `dpa_uploads` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-217 |
 | E-106 | `tickets` | 16. 第1フェーズの表 | scope_layered | 6 | D-125 D-125.27 D-127.1 D-128 |
 | E-107 | `ticket_sections` | 16. 第1フェーズの表 | account_scoped | 3 | D-125 D-125.27 D-125.53 D-128 |
 | E-108 | `ticket_section_versions` | 16. 第1フェーズの表 | account_scoped | 3 | D-125 D-128 D-128.115 |
@@ -278,14 +280,14 @@
 | ai-staff | AI社員 | A37 | 1 | 0 | 1 | 13 | R1 R2 |
 | ai-staff-detail | AI社員の1体 | A46 | 1 | 0 | 1 | 17 | R1 R2 |
 | security-brief | この製品でできること・できないこと | A39 | 1 | 0 | 1 | 5 | R1 R2 |
-| disclosure | 開示資料 | A84 | 4 | 0 | 1 | 6 | R1 R2 |
+| disclosure | 開示資料 | A84 | 4 | 0 | 1 | 8 | R1 R2 |
 | export | 持ち出す | A41 | 1 | 0 | 1 | 9 | R1 R2 |
 | account-close | 退会する | A42 | 6 | 45 | 48 | 9 | R1 R2 |
 | ops-support | 運営：問い合わせ | A43 A70 | 2 | 45 | 57 | 13 | R6 |
 | ops-home | 運営：ワークスペースの一覧 | A138 A60 | 4 | 45 | 50 | 21 | R6 |
 | ops-catalog | 運営：配るもの | A79 | 1 | 0 | 1 | 14 | R6 |
 | account | 自分の設定 | A74 A94 | 2 | 45 | 70 | 20 | R1 R2 R3 R4 |
-| company-settings | ワークスペースの設定 | A75 | 2 | 45 | 54 | 20 | R1 R2 |
+| company-settings | ワークスペースの設定 | A75 | 2 | 45 | 55 | 22 | R1 R2 |
 | llm-routes | AI の動かし方 | A82 | 1 | 0 | 6 | 15 | R1 R2 |
 | app-setup | アプリと通知 | A83 | 3 | 0 | 1 | 7 | R1 R2 R3 R4 |
 | import | 取り込み | A76 | 1 | 0 | 1 | 8 | R1 R2 |
@@ -298,7 +300,7 @@
 | ops-notices | 運営：お知らせ | A71 | 2 | 45 | 51 | 5 | R6 |
 | ops-billing | 運営：請求 | A72 A87 | 2 | 45 | 51 | 18 | R6 |
 | ops-llm | 運営：AI の動かし方と使用量 | A85 | 1 | 0 | 4 | 19 | R6 |
-| ops-disclosure | 運営：開示資料 | A86 | 1 | 0 | 4 | 8 | R6 |
+| ops-disclosure | 運営：開示資料 | A86 | 1 | 0 | 7 | 10 | R6 |
 | ops-tenant | 運営：ワークスペースの 1 社 | A127 A64 | 1 | 45 | 59 | 34 | R6 |
 | ops-review | 運営：公開の審査 | A63 | 1 | 0 | 1 | 6 | R6 |
 | ops-audit | 運営：運営の記録 | A65 A73 | 2 | 45 | 46 | 6 | R6 |
