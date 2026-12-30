@@ -450,4 +450,5 @@ export const MIGRATIONS = [
   "20261230160000_file_names.sql",
   "20261230170000_attachment_guard.sql",
   "20261230180000_ledger_ai_name.sql",
+  "20261230200000_migration_names_tidy.sql",
 ] as const;
