@@ -271,18 +271,13 @@ test("K730-UI-008 画面：承認待ち・承認する人の帯の acts は順�
   await expect(band.locator('.k-band-notice[data-tone="warn"]')).toHaveCount(0);
 });
 
-test("K730-UI-009 画面：成果物のカードのボタンは順に「大きく見る」「データを見る」「試し打ち（自分宛）」「先方に確かめてもらう」で、「大きく見る」は押せる", async ({
+test("K730-UI-009 画面：成果物のカードのボタンは順に「大きく見る」「データを見る」「試し打ち（自分宛）」で（「先方に確かめてもらう」は D-155.44 で無くした・K-2064）、「大きく見る」は押せる", async ({
   page,
 }) => {
   await mockApi(page, { stage: "awaiting_approval", approval: pending() });
   await openTicket(page);
   const card = page.getByRole("region", { name: "成果物", exact: true });
-  await expect(card.getByRole("button")).toHaveText([
-    "大きく見る",
-    "データを見る",
-    "試し打ち（自分宛）",
-    "先方に確かめてもらう",
-  ]);
+  await expect(card.getByRole("button")).toHaveText(["大きく見る", "データを見る", "試し打ち（自分宛）"]);
   await expect(card.getByRole("button", { name: "大きく見る", exact: true })).toBeEnabled();
 });
 

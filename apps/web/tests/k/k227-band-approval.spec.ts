@@ -128,7 +128,7 @@ test("K227-UI-005 幅 375：ボタンは題と要約の下に折り返し、帯�
   expect(await overflowX(page)).toBe(0);
 });
 
-test("K227-UI-006 K63-UI-079 K63-UI-080 K63-UI-081 K63-UI-082 成果物は帯の箱の外のカード（白・線 #DDE2E9・角丸 8）：中身の字・「成果物の版 1」・大きく見る（押せる）・データを見る・先方に確かめてもらう（押せない）・試し打ち（自分宛）（在る（段 6 の画面の葉が本物にする差し込み口の場所なので、在ることだけを見る・K-730））", async ({
+test("K227-UI-006 K63-UI-079 K63-UI-080 K63-UI-081 K63-UI-082 成果物は帯の箱の外のカード（白・線 #DDE2E9・角丸 8）：中身の字・「成果物の版 1」・大きく見る（押せる）・データを見る（押せない）・先方に確かめてもらうは無い（検収は作らない・D-155.44・K-2064）・試し打ち（自分宛）（在る（段 6 の画面の葉が本物にする差し込み口の場所なので、在ることだけを見る・K-730））", async ({
   page,
 }) => {
   const writes = countWrites(page);
@@ -145,8 +145,8 @@ test("K227-UI-006 K63-UI-079 K63-UI-080 K63-UI-081 K63-UI-082 成果物は帯の
   await expect(c).toContainText("11 月分の請求書をお送りします。");
   await expect(c).toContainText("成果物の版 1");
   await expect(c.getByRole("button", { name: "大きく見る" })).toBeEnabled();
-  for (const n of ["データを見る", "先方に確かめてもらう"])
-    await expectInert(page, c.getByRole("button", { name: n, exact: true }), n, writes);
+  await expectInert(page, c.getByRole("button", { name: "データを見る", exact: true }), "データを見る", writes);
+  await expect(c.getByRole("button", { name: "先方に確かめてもらう", exact: true })).toHaveCount(0);
   await expect(c.getByRole("button", { name: "試し打ち（自分宛）", exact: true })).toBeVisible();
 });
 
@@ -314,10 +314,10 @@ test("K227-UI-016 幅 320・375・768・1024・1440：承認待ちの帯と成�
   expect(bad).toEqual([]);
 });
 
-test("K227-UI-017 操作要素の表：K-63 の表（07_qa/test-specs/k/approve-complete.md）に、帯と成果物のカードに足した 6 つのボタンの行が在る（前からの K63-UI-020 が替えずに緑）", () => {
+test("K227-UI-017 操作要素の表：K-63 の表（07_qa/test-specs/k/approve-complete.md）に、帯と成果物のカードに足した 5 つのボタンの行が在る（前からの K63-UI-020 が替えずに緑）", () => {
   const md = readFileSync(join(ROOT, "07_qa/test-specs/k/approve-complete.md"), "utf8");
   const have = new Set([...md.matchAll(/（([a-z]+)）「(.+?)」/g)].map((x) => `${x[1]}|${x[2]}`));
-  const want = ["自分で直す", "止める", "大きく見る", "データを見る", "試し打ち（自分宛）", "先方に確かめてもらう"];
+  const want = ["自分で直す", "止める", "大きく見る", "データを見る", "試し打ち（自分宛）"];
   expect(want.filter((n) => !have.has(`button|${n}`))).toEqual([]);
 });
 

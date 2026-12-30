@@ -3,7 +3,6 @@
 //   赤が 1 件でもあれば「切り替える」を出さない。黄は承知のうえで押せる。足りない AI社員は「止めたまま本番へ」にできる（E-DEP-004 の一手）
 import { expect, test, type Page } from "@playwright/test";
 import { admin, api, bridgeRow, ensureGoalKind, loginAs, noOverflow, setupStep, signupViaApi } from "../_lib/api";
-import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
 
 type U = Awaited<ReturnType<typeof signupViaApi>>;
@@ -160,18 +159,12 @@ test("SCR-ONBOARD-GOLIVE-001 SCR-ONBOARD-GOLIVE-002 SCR-ONBOARD-GOLIVE-005 SCR-O
   expect(au).toHaveLength(1);
   expect(au[0]!.payload.paused).toEqual([sales.aiId]);
   expect(au[0]!.payload.warnings).toEqual([]);
-  // 開き直しても「切り替えた」。今日 の画面がまだ無ければ押せない形で、Kaname を開く で行き止まりにしない
+  // 開き直しても「切り替えた」。「今日の画面へ」は押せるリンク（K-2064）
   await page.goto("/onboard/golive");
   await expect(page.locator("[data-state='ok']")).toBeVisible({ timeout: 15_000 });
-  if ((await page.locator("[data-today-not-yet]").count()) > 0) {
-    await expectDisabled(page.getByRole("button", { name: "今日の画面へ" }));
-    await page.getByRole("link", { name: "Kaname を開く" }).click();
-    await expect(page).not.toHaveURL(/\/onboard\/golive/, { timeout: 15_000 });
-  } else {
-    await page.getByRole("link", { name: "今日の画面へ" }).click();
-    // 「今日」はチケットの「今日やること」にまとめた（D-202.1・K-2037）：/today は /tickets?view=today へ送る。着いた先まで見る
-    await expectArrived(page, /\/tickets\?view=today$/, { timeout: 15_000 });
-  }
+  await page.getByRole("link", { name: "今日の画面へ" }).click();
+  // 「今日」はチケットの「今日やること」にまとめた（D-202.1・K-2037）。着いた先まで見る
+  await expectArrived(page, /\/tickets\?view=today$/, { timeout: 15_000 });
 });
 
 test("SCR-ONBOARD-GOLIVE-029 警告（黄）：ログインをまだ確かめていないログイン情報は警告で、「切り替える（1件の警告を承知のうえで）」になる。API は承知なしでは 409・承知すれば通り、証跡に警告が残る", async ({

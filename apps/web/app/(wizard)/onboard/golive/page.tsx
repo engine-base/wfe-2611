@@ -12,7 +12,6 @@ import { Button, Pill } from "@/components/ui";
 import { WizardLayout } from "@/components/wizard/wizard-layout";
 import { WIZARD_EXISTING } from "@/components/wizard/existing";
 import { RequireSession } from "@/lib/auth/session";
-import { isBuilt } from "@/lib/built-routes";
 import { cn } from "@/lib/cn";
 import { AuthExtError, goLivePause, goLiveSwitch, onboardGoLive, type GoLiveCheck } from "@/lib/auth/ext";
 
@@ -220,7 +219,6 @@ function CheckRow({ c, busy, onPause }: { c: GoLiveCheck; busy: string | null; o
 }
 
 function Switched({ at, by }: { at: string; by: string }) {
-  const today = isBuilt("/today");
   return (
     <div data-state="ok" className="border-t border-[var(--line)] pt-[22px]">
       <div className="px-5 py-9 text-center">
@@ -236,31 +234,11 @@ function Switched({ at, by }: { at: string; by: string }) {
           </span>
         </p>
         <div className="flex flex-wrap justify-center gap-2.5">
-          {today ? (
-            <Link href={"/today" as Route}>
-              <Button icon={<Sun />}>今日の画面へ</Button>
-            </Link>
-          ) : (
-            <>
-              <Button
-                icon={<Sun />}
-                disabled
-                title="今日の画面は作っています（できたら、ここから開けます）"
-                data-today-not-yet
-              >
-                今日の画面へ
-              </Button>
-              <Link href="/">
-                <Button variant="outline">Kaname を開く</Button>
-              </Link>
-            </>
-          )}
+          {/* 「今日」はチケットの「今日やること」にまとめた（D-202.1・K-2037） */}
+          <Link href={"/tickets?view=today" as Route}>
+            <Button icon={<Sun />}>今日の画面へ</Button>
+          </Link>
         </div>
-        {today ? null : (
-          <p className="mt-2 text-[12px] text-[var(--on-sv)]" data-not-yet>
-            今日の画面は作っています（できたら、ここから開けます）。それまでは自分のAIとの会話が使えます
-          </p>
-        )}
       </div>
     </div>
   );

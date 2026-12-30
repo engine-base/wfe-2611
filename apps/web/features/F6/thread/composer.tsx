@@ -2,10 +2,11 @@
 // 書く欄の入れ物（K-392 が受ける物を広げ、中身は K-393 が作る）。口は呼ばない（書く器 use-post.ts の値と関数を部品 views.tsx の Composer に渡す）。
 //   読める人は書ける（⑧）・完了したチケットにも書ける（⑭）。@ の候補はそのチケットを見られる人だけで、自分は出さない（⑨・⑮7）。
 //   知らせる人は選ばない：担当者と承認する人には口が自動で知らせ、@ した人にも知らせる（K-1710）。引用は頭の 2 行（⑮3）。書きかけは送るまで端末に残す（⑮5）。
-//   状態 ▾ は composer-stage.tsx（K-396 まで押せない形）。担当 ▾ と 📎 は部品のまま押せない形（⑮6）
+//   状態 ▾ は composer-stage.tsx。担当 ▾ は渡す小窓を開く（F8 の composer-assignee.tsx・K-2064）。📎 は部品のまま押せない形（付ける口がまだ無い）
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/k";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
+import { ComposerAssignee } from "@/features/F8/handover/composer-assignee";
 import { useComposerStage } from "./composer-stage";
 import { clearDraft, readDraft, writeDraft } from "./draft";
 import type { PersonRow, QuoteRef, TimelineItem } from "./to-items";
@@ -136,6 +137,7 @@ export function TalkComposer({ ticket, people, quote, onClearQuote, onPosted }: 
       }
       stageSlot={stage.slot}
       holdSlot={stage.holdSlot}
+      assigneeSlot={<ComposerAssignee ticket={ticket} meId={meId} />}
     />
   );
 }

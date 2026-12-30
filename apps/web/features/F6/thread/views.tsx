@@ -562,6 +562,21 @@ export interface ComposerProps {
   stageSlot?: ReactNode;
   /** あれば保留の 2 つの欄の代わりに置く */
   holdSlot?: ReactNode;
+  /** あれば「担当 ▾」の代わりに置く（渡す小窓を開くボタン・K-2064） */
+  assigneeSlot?: ReactNode;
+}
+
+/** 担当を変えられない人の「担当 ▾」（押せない形と訳） */
+export function AssigneeOff() {
+  return (
+    <InertButton
+      size="sm"
+      label="担当 変えない（変えられません）"
+      title="担当を変えられるのは、担当者と配る権限のある人です"
+    >
+      担当 変えない ▾
+    </InertButton>
+  );
 }
 
 /** 保留の 2 つの欄（理由・再開の条件） */
@@ -603,7 +618,7 @@ export function HoldFields({
 }
 
 /** 下の書く欄（チャットの入力の形・K-1720）：角の丸い 1 つの箱に、打つ所と道具の行（クリップ・@・状態 ▾・担当 ▾）と丸い送信ボタン。
- *  クリップと担当 ▾ は押せない形。Enter は改行のまま（送るのはボタンだけ）。字が増えると箱が伸び、上限の先は打つ所の中だけがスクロールする */
+ *  クリップは押せない形。Enter は改行のまま（送るのはボタンだけ）。字が増えると箱が伸び、上限の先は打つ所の中だけがスクロールする */
 export function Composer({
   text = "",
   stage = "変えない",
@@ -625,6 +640,7 @@ export function Composer({
   onPickMention,
   stageSlot,
   holdSlot,
+  assigneeSlot,
 }: ComposerProps) {
   const failText = error ?? (failed ? "送れませんでした。もう一度お試しください（書いた字は残っています）" : null);
   return (
@@ -659,9 +675,7 @@ export function Composer({
                 {...(stageOpen ? { open: true } : {})}
               />
             )}
-            <InertButton size="sm" label="担当 変えない（まだ使えません）">
-              担当 変えない ▾
-            </InertButton>
+            {assigneeSlot ?? <AssigneeOff />}
           </div>
           <div className="k-talk-send">
             <Button

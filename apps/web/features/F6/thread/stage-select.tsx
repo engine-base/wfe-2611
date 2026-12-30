@@ -39,7 +39,7 @@ export function StageSelect({
 }) {
   if (locked)
     return (
-      <InertButton size="sm" label="状態 変えない（変えられません）">
+      <InertButton size="sm" label="状態 変えない（変えられません）" title="いまは状態を変えられません">
         状態 変えない ▾
       </InertButton>
     );

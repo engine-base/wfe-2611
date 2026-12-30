@@ -84,7 +84,7 @@ const DRIVE: Record<string, (page: Page, w: number) => Promise<void>> = {
   },
 };
 /** 道具の並びの比べ方：talk-compose・talk-send のモックは状態 ▾ が押せる形（K-396 の後の形・12px）。この葉は押せない形（K-382 の「まだ」の形）なので、
- *  状態 ▾ を除いた担当 ▾ と 📎 の y・字・大きさを比べる（x は状態 ▾ の幅で動く。状態 ▾ の形と x は K-396 の突き合わせが見る）。talk-cannot はどちらも押せない形なのでそのまま */
+ *  どちらでも押せない形の 📎 の y・字・大きさを比べる（担当 ▾ は渡せる人だけ押せる・K-2064）（x は状態 ▾ の幅で動く。状態 ▾ の形と x は K-396 の突き合わせが見る）。talk-cannot はどちらも押せない形なのでそのまま */
 const TOOLS_WITHOUT_STAGE = pair(
   "talk-tools",
   'aside.k-detail-panel .k-talk-tools button[aria-label$="（まだ使えません）"]',
@@ -153,7 +153,7 @@ for (const w of [375, 768, 1440]) {
     await expect(notifyList(page)).toHaveCount(0);
     await expectInert(
       page,
-      panel(page).getByRole("button", { name: "担当 変えない（まだ使えません）" }),
+      panel(page).getByRole("button", { name: "担当 変えない（変えられません）" }),
       "担当 ▾",
       writes,
     );
