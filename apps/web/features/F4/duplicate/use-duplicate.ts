@@ -39,8 +39,8 @@ export interface DupSource {
   child_count: number;
 }
 
-/** 口の copy の名前（小窓の並びと 1 対 1・この順で送る。添付は無い・D-150.9） */
-const COPY_KEYS = ["body", "assignee", "fields", "specs", "links", "children"] as const;
+/** 口の copy の名前（小窓の並びと 1 対 1・この順で送る。添付は本文に付けたファイル・K-2066） */
+const COPY_KEYS = ["body", "assignee", "fields", "specs", "links", "children", "attachments"] as const;
 type CopyKey = (typeof COPY_KEYS)[number];
 const ALL_ON: Record<CopyKey, boolean> = {
   body: true,
@@ -49,6 +49,7 @@ const ALL_ON: Record<CopyKey, boolean> = {
   specs: true,
   links: true,
   children: true,
+  attachments: true,
 };
 
 /** 今日（日本時間・YYYY-MM-DD）。小窓を開くたびに数える */
@@ -98,7 +99,7 @@ function rowsOf(src: DupSource, checks: Record<CopyKey, boolean>): CopyRow[] {
     { key: "specs", label: "確認項目", checked: checks.specs, note: "チェックは外して写します" },
     { key: "links", label: "つながり", checked: checks.links },
     { key: "children", label: `子チケット（${src.child_count} 件）`, checked: checks.children },
-    { key: "files", label: "添付", checked: false, unavailable: "まだ使えません" },
+    { key: "attachments", label: "添付", checked: checks.attachments },
   ];
 }
 

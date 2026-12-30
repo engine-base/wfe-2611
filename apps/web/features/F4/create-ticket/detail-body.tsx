@@ -8,6 +8,7 @@
 import type { ReactNode } from "react";
 import type { Doc } from "@kaname/contracts";
 import { Prose } from "@/components/k";
+import { BodyFileList } from "@/features/F4/body-edit/body-files";
 import { DocView } from "@/features/F4/doc/editor";
 import * as F6 from "@/features/F6/detail-slots";
 import { mmddTime } from "./detail-head";
@@ -67,6 +68,7 @@ export function BodyBlock({ detail, st }: { detail: Detail; st: SlotTicket }) {
       <section className="k-f4d-body-wrap k-detail-body" aria-label="本文">
         <div className="k-detail-doc">{inner}</div>
         {written || legacy.length ? null : <p className="k-f4d-hint">{BODY_EMPTY}</p>}
+        <BodyFileList list={detail.attachments} doc={doc} />
       </section>
     </BodySlot>
   );

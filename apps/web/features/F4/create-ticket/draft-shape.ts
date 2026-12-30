@@ -30,6 +30,8 @@ export interface DraftBody {
   notify_member_ids?: string[];
   /** 作る面で足したつながり（K-580・作るとき作る口の links で張る） */
   links?: CreateLink[];
+  /** 上げ終えたファイル（K-2066・作るとき作る口の attachment_ids で付ける） */
+  files?: { id: string; name: string; size: number }[] | undefined;
 }
 
 type Raw = Record<string, unknown>;
@@ -49,6 +51,16 @@ const PRIORITY_KEY_RE = /^[a-z0-9-]{1,40}$/;
 function readBodyPart(v: unknown): DraftBody["body"] | undefined {
   if (!isObj(v) || !isDoc(v["doc"])) return undefined;
   return { doc: v["doc"], edited: v["edited"] === true, dismissed: v["dismissed"] === true };
+}
+
+function readFiles(v: unknown): DraftBody["files"] {
+  if (!Array.isArray(v)) return undefined;
+  const list = v.flatMap((f: unknown) =>
+    isObj(f) && typeof f["id"] === "string" && typeof f["name"] === "string" && typeof f["size"] === "number"
+      ? [{ id: f["id"], name: f["name"], size: f["size"] }]
+      : [],
+  );
+  return list.length > 0 ? list : undefined;
 }
 
 function readFields(v: unknown): DraftBody["fields"] | undefined {
@@ -74,6 +86,8 @@ export function readDraftBody(raw: unknown): DraftBody {
   if (isStrList(raw["notify_member_ids"])) out["notify_member_ids"] = [...raw["notify_member_ids"]];
   const links = readDraftLinks(raw["links"]);
   if (links && links.length > 0) out["links"] = links;
+  const files = readFiles(raw["files"]);
+  if (files) out["files"] = files;
   return out as DraftBody;
 }
 

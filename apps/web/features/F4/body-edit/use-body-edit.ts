@@ -5,6 +5,7 @@
 //     ④通ったら詳細を読み直して閉じ、写しを消す。
 //   409・E-SEC-004（先に直された）は帯（字は固定・D-150.13）を立てて詳細を読み直し、次は読み直した最新の版で送る。書いた字は残す。
 //   401 はログイン切れの帯（入り直しへ勝手に移さない）。それ以外の断りは赤い箱（正本の文）。どれも書いた字は残る。
+//   付けるファイル（K-2066）は上げた物の id を、書き終えるときに一緒に送る（足す分だけ・外すのは body-files.tsx）。
 //   状態は新しい値を作って入れ替える（書き換えない）。最新の詳細は ref から読む（reload() は版を返さない）
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Doc } from "@kaname/contracts";
@@ -14,6 +15,9 @@ import { clearDraftCopies } from "@/lib/api/client";
 import { errorCodeOf, PAGE_ERROR } from "@/components/k/error-of";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
 import type { Detail } from "@/features/F4/create-ticket/detail-types";
+import { idsOf } from "@/components/k/talk";
+import type { TicketFiles } from "@/features/F4/attach/use-ticket-files";
+import { imageIds } from "@/features/F4/doc/editor";
 import {
   COPY_DELAY_MS,
   EMPTY_DOC,
@@ -53,6 +57,8 @@ export interface BodyEditState {
   lost: boolean;
   /** やめるの確かめの小窓 */
   confirm: boolean;
+  /** ファイルを待っている間に「書き終える」を押した */
+  asked: boolean;
 }
 
 const CLOSED: BodyEditState = {
@@ -68,6 +74,7 @@ const CLOSED: BodyEditState = {
   fail: null,
   lost: false,
   confirm: false,
+  asked: false,
 };
 
 /** 詳細の本文の木と版（本文の行が無ければ空の木と 0） */
@@ -91,6 +98,8 @@ const messageOf = (code: string): string => CATALOG[code]?.message ?? CATALOG[PA
 
 export interface BodyEdit {
   state: BodyEditState;
+  /** 「書き終える」を押したのに待たせている訳（ファイルが片づくと消える） */
+  wait: string | null;
   begin: () => void;
   change: (doc: Doc) => void;
   finish: () => Promise<void>;
@@ -101,12 +110,25 @@ export interface BodyEdit {
   relogin: () => void;
 }
 
-export function useBodyEdit(ticket: SlotTicket): BodyEdit {
+/** 書き終えるときに足すファイルの id：枠に付けた物と、本文を直した時に入れた画像（もう付いている物は送らない・K-2066） */
+export function newFileIds(
+  s: Pick<BodyEditState, "doc" | "baseDoc">,
+  added: readonly string[],
+  detail: Detail,
+): string[] {
+  const have = new Set((detail.attachments ?? []).map((a) => a.id));
+  const images = sameDoc(s.doc, s.baseDoc) ? [] : imageIds(s.doc);
+  return [...new Set([...added, ...images])].filter((id) => !have.has(id));
+}
+
+export function useBodyEdit(ticket: SlotTicket, files: TicketFiles): BodyEdit {
   const [state, setState] = useState<BodyEditState>(CLOSED);
   const stateRef = useRef(state);
   stateRef.current = state;
   const ticketRef = useRef(ticket);
   ticketRef.current = ticket;
+  const filesRef = useRef(files);
+  filesRef.current = files;
   const timer = useRef<number | null>(null);
   const id = ticket.id;
   const detail = ticket.detail as unknown as Detail;
@@ -151,6 +173,7 @@ export function useBodyEdit(ticket: SlotTicket): BodyEdit {
   const close = useCallback(() => {
     stopTimer();
     removeCopy(id);
+    filesRef.current.files.load([]);
     update(() => CLOSED);
   }, [id, stopTimer, update]);
 
@@ -180,17 +203,28 @@ export function useBodyEdit(ticket: SlotTicket): BodyEdit {
   const finish = useCallback(async () => {
     const s = stateRef.current;
     if (!s.open || s.busy) return;
-    if (sameDoc(s.doc, s.baseDoc) && !s.stale) {
+    // 上げている途中・上げられなかった物が残っている間は送らない（付かないまま閉じない）
+    const wait = filesRef.current.waitFor("書き終えられ");
+    if (wait) {
+      update((p) => ({ ...p, asked: true, fail: null }));
+      return;
+    }
+    const ids = newFileIds(s, idsOf(filesRef.current.files.files), ticketRef.current.detail as unknown as Detail);
+    if (sameDoc(s.doc, s.baseDoc) && !s.stale && ids.length === 0) {
       close();
       return;
     }
     const version = s.useLatest ? latest().version : s.version;
-    update((p) => ({ ...p, busy: true }));
+    update((p) => ({ ...p, busy: true, asked: false }));
     let r: Awaited<ReturnType<typeof call<"updateTicketBody">>>;
     try {
       // 契約の型は doc を Record<string, unknown> で持つ（木の形は口の validateDoc が確かめる）
       const doc = s.doc as unknown as Record<string, unknown>;
-      r = await call("updateTicketBody", { params: { id }, body: { version, doc }, keepOn401: true });
+      r = await call("updateTicketBody", {
+        params: { id },
+        body: { version, doc, ...(ids.length > 0 ? { attachment_ids: ids } : {}) },
+        keepOn401: true,
+      });
     } catch {
       update((p) => ({ ...p, busy: false, fail: messageOf(PAGE_ERROR.offline) }));
       return;
@@ -218,7 +252,7 @@ export function useBodyEdit(ticket: SlotTicket): BodyEdit {
 
   const cancel = useCallback(() => {
     const s = stateRef.current;
-    if (sameDoc(s.doc, s.baseDoc)) {
+    if (sameDoc(s.doc, s.baseDoc) && filesRef.current.files.files.length === 0) {
       close();
       return;
     }
@@ -253,5 +287,6 @@ export function useBodyEdit(ticket: SlotTicket): BodyEdit {
     window.location.assign(`/login?next=${encodeURIComponent(here)}`);
   }, [stopTimer]);
 
-  return { state, begin, change, finish, cancel, discard: close, keepWriting, reread, relogin };
+  const wait = state.asked ? files.waitFor("書き終えられ") : null;
+  return { state, wait, begin, change, finish, cancel, discard: close, keepWriting, reread, relogin };
 }

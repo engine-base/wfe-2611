@@ -8,10 +8,13 @@ import { DocEditor } from "@/features/F4/doc/editor";
 import { versionsHref } from "@/features/F4/versions/versions-href";
 import type { BodySlotProps, Detail } from "@/features/F4/create-ticket/detail-types";
 import { mayTakeFocus } from "@/lib/focus-claim";
-import { useBodyEdit, canEditBody } from "./use-body-edit";
+import { useTicketFiles } from "@/features/F4/attach/use-ticket-files";
+import { BodyFilesEdit } from "./body-files";
+import { bodyOf, canEditBody, useBodyEdit } from "./use-body-edit";
 import { BodyEditBand, ConflictBand, DiscardDialog, EditFailBox, EnterButton, SessionLostBand } from "./edit-views";
 import "@/features/F4/doc/doc.css";
 import "@/features/F4/doc/extra.css";
+import "@/features/F4/create-ticket/create-ticket.css";
 import "./body-edit.css";
 
 const CARD = "article.k-nticket";
@@ -41,7 +44,8 @@ function useFocusWhenReady(root: HTMLElement | null, want: boolean, done: () => 
 
 export function BodyEditSlot({ ticket, children }: BodySlotProps): ReactNode {
   const detail = ticket.detail as unknown as Detail;
-  const edit = useBodyEdit(ticket);
+  const files = useTicketFiles();
+  const edit = useBodyEdit(ticket, files);
   const { state } = edit;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [wantFocus, setWantFocus] = useState(false);
@@ -85,10 +89,18 @@ export function BodyEditSlot({ ticket, children }: BodySlotProps): ReactNode {
       />
       {state.stale ? <ConflictBand compareHref={versionsHref(ticket.id)} onReread={edit.reread} /> : null}
       {state.lost ? <SessionLostBand onRelogin={edit.relogin} /> : null}
+      {edit.wait ? <EditFailBox text={edit.wait} /> : null}
       {state.fail ? <EditFailBox text={state.fail} /> : null}
       <section className="k-f4d-body-wrap" aria-label="本文">
-        <DocEditor doc={state.doc} onChange={edit.change} ariaLabel="本文" />
+        <DocEditor doc={state.doc} onChange={edit.change} ariaLabel="本文" images={files.images} />
       </section>
+      <BodyFilesEdit
+        ticketId={ticket.id}
+        list={detail.attachments}
+        doc={bodyOf(detail).doc}
+        up={files.files}
+        reload={ticket.reload}
+      />
       {state.confirm ? <DiscardDialog target={target} onKeep={edit.keepWriting} onDiscard={edit.discard} /> : null}
     </div>
   );

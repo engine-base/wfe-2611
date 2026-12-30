@@ -58,7 +58,7 @@ const COPIES: CopyRow[] = [
   { key: "spec", label: "確認項目", checked: true, note: "チェックは外して写します" },
   { key: "links", label: "つながり", checked: true },
   { key: "children", label: "子チケット（0 件）", checked: true },
-  { key: "files", label: "添付", checked: false, unavailable: "まだ使えません" },
+  { key: "attachments", label: "添付", checked: true },
 ];
 const SETUP: SetupTasks = {
   show: true,

@@ -154,7 +154,7 @@ export interface SlashItem {
   /** 名前の下の説明（打った字で絞るときは名前と説明の両方を見る） */
   hint: string;
   icon: LucideIcon;
-  /** 押せない形（画像：ファイルを付ける仕組みが入るまで・D-145.9） */
+  /** どの本文でもまだ押せない形（D-145.9。今は無い。画像は、付ける口を渡した本文だけで押せる・K-2066） */
   off?: boolean;
 }
 /** 「/」の小窓の項目の並びと名前（前の帯の名前のまま 12 個・D-128.207・answer=05455cb71c77。下絵 notion-parts.tsx の SlashMenu と同じ） */
@@ -170,5 +170,5 @@ export const SLASH_ITEMS: readonly SlashItem[] = [
   { kind: "blockquote", name: "引用", hint: "人の言葉・メール", icon: Quote },
   { kind: "codeBlock", name: "コードの囲み", hint: "等幅の囲み", icon: Code },
   { kind: "horizontalRule", name: "区切りの線", hint: "横の線", icon: Minus },
-  { kind: "image", name: "画像", hint: "まだ使えません", icon: ImageIcon, off: true },
+  { kind: "image", name: "画像", hint: "画像のファイルを入れる", icon: ImageIcon },
 ];

@@ -4,6 +4,7 @@
 //   使う側は doc を渡して onChange(doc) を受けるだけ（Tiptap・ProseMirror の型を見ない）
 import dynamic from "next/dynamic";
 import type { Doc } from "@kaname/contracts";
+import type { TalkAttach } from "@/components/k/talk";
 import "../doc.css";
 import "../extra.css";
 import "./editor.css";
@@ -13,6 +14,8 @@ export interface DocEditorProps {
   onChange: (doc: Doc) => void;
   /** 本文の編集欄の名前（既定『本文』） */
   ariaLabel?: string;
+  /** 画像を入れる口（K-2066）。渡さない所では「/」の小窓の「画像」は押せない */
+  images?: TalkAttach;
 }
 
 function Loading() {

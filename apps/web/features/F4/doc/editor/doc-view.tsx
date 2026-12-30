@@ -4,10 +4,11 @@
 //   チェックの箱：onToggleTask が無ければ押せない（disabled）。在れば押せて onToggleTask(位置, 押した後の真偽) を呼ぶ。部品の中で文書を書き換えない（表示は渡された doc のまま）。
 //   利用者が選んだ #rrggbb の色を持つ文書だけ、読むだけの編集の部品（doc-view-color.tsx が遅く読む doc-view-live.tsx）で描く（色はその部品が付ける。
 //     style 属性でも style の要素でも当てない・PM の決め 2026-11-23）。読み込みの間は、ここの色を付けない描きを先に出す。色の無い文書は編集の部品を読まない。
-//   dangerouslySetInnerHTML を使わない・口は呼ばない
+//   dangerouslySetInnerHTML を使わない・口は呼ばない（画像の住所だけ、doc-image.tsx が読む・K-2066）
 import type { ChangeEvent, ReactNode } from "react";
 import { DOC_ALIGNS, type Doc } from "@kaname/contracts";
 import { Checkbox } from "@/components/k";
+import { DocImage } from "./doc-image";
 import { DocViewColor } from "./doc-view-color";
 import { hasHexColor, renderInline, type ViewInline } from "./doc-view-marks";
 
@@ -165,9 +166,13 @@ function block(n: ViewNode, ctx: Ctx, k: string): ReactNode {
       const caption = typeof a["caption"] === "string" ? a["caption"] : "";
       return (
         <figure key={k} className="k-f4d-img">
-          <div className="k-f4d-img-box" role="img" aria-label={caption}>
-            画像
-          </div>
+          {typeof a["attachment_id"] === "string" ? (
+            <DocImage id={a["attachment_id"]} caption={caption} />
+          ) : (
+            <div className="k-f4d-img-box" role="img" aria-label={caption}>
+              画像
+            </div>
+          )}
           <figcaption>{caption}</figcaption>
         </figure>
       );

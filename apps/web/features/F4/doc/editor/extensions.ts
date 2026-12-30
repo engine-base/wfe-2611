@@ -17,6 +17,7 @@ import { Placeholder } from "@tiptap/extensions";
 import { AllSelection, Plugin, Selection, TextSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import { DOC_ALIGNS } from "@kaname/contracts";
+import { editFigure, imageAttrs } from "./image-node";
 import { isAllowedHref } from "./link-policy";
 import { Slash } from "./slash";
 
@@ -67,7 +68,7 @@ const ListItem = Node.create({
   },
 });
 
-/** 画像の置き場（attrs は caption と attachment_id だけ・編集はしない。添付の段で中身が入る） */
+/** 画像の置き場（attrs は caption と attachment_id だけ・編集はしない）。attachment_id が在れば画像を出す（K-2066・image-node.ts） */
 const ImageNode = Node.create({
   name: "image",
   group: "block",
@@ -101,6 +102,9 @@ const ImageNode = Node.create({
     }),
     ["figcaption", {}, String(node.attrs["caption"] ?? "")],
   ],
+  addNodeView:
+    () =>
+    ({ node }) => ({ dom: editFigure(imageAttrs(node.attrs)) }),
 });
 
 /** 押した直後のキーは、ブラウザの選びの知らせ（selectionchange）より先に届くことがあり、そのときの編集欄の選びは押す前の所のまま

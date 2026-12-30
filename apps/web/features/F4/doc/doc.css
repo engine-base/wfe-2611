@@ -292,6 +292,17 @@
   font-size: var(--k-text-body-sm);
   overflow: hidden;
 }
+.k-f4d-img-real {
+  min-height: var(--k-s-xl);
+  color: var(--k-on-surface-variant);
+  font-size: var(--k-text-body-sm);
+}
+.k-f4d-img-pic {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--k-r-md);
+}
 .k-f4d-img-svg {
   display: block;
   width: 100%;

@@ -189,7 +189,7 @@
   color: var(--k-on-surface-variant);
 }
 
-/* ファイルを置く枠（まだ使えない・D-145.7）：点線の箱をグレーで */
+/* ファイルを置く枠（K-2066 で押せる）：点線の箱 */
 .k-create-drop {
   display: flex;
   flex-wrap: wrap;
@@ -202,12 +202,6 @@
   border-radius: var(--k-c-create-drop-radius);
   color: var(--k-on-surface-variant);
   text-align: center;
-  opacity: var(--k-c-input-disabled-opacity);
-  cursor: not-allowed;
-}
-/* 枠ごと薄くしているので、中のボタンを二重に薄くしない */
-.k-create-drop .k-btn:disabled {
-  opacity: 1;
 }
 
 /* 作ったことを知らせる人：絞り込む欄・選んだ人の札・候補のチェック */

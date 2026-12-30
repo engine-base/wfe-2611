@@ -28,6 +28,7 @@ import { DueTime } from "./render-due-time";
 import { SignalDays } from "./render-signals";
 import { StuckMarks } from "./render-stuck";
 import { DOCK_VIEWS } from "./render-dock";
+import { FILE_VIEWS } from "./render-files";
 import { TALK_VIEWS } from "./render-talk";
 import { RunLogFilter } from "./render-run-log";
 import { REST_LIST_VIEWS } from "./render-rest-list";
@@ -166,6 +167,7 @@ const VIEWS: Readonly<Record<string, ComponentType<{ theme: Theme }>>> = {
   ...REST_ROOM_VIEWS,
   ...TALK_VIEWS,
   ...DOCK_VIEWS,
+  ...FILE_VIEWS,
   ...memberViews(UsageDialog),
 };
 

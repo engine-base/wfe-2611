@@ -69,6 +69,8 @@ export function slashStore(editor: Editor): SlashStore {
   return storeOf(editor);
 }
 
+/** 図の説明の長さの上限（契約の image の決まり） */
+const CAPTION_MAX = 500;
 const HEADING: Partial<Record<SlashKind, HeadingLevel>> = { heading2: 2, heading3: 3, heading4: 4 };
 const LISTS: readonly SlashKind[] = ["bulletList", "orderedList", "taskList"];
 const isListKind = (kind: SlashKind): kind is ListType => LISTS.includes(kind);
@@ -79,7 +81,14 @@ const LIST_ITEM: Record<ListType, "listItem" | "taskItem"> = {
 };
 const CELLS: readonly string[] = ["tableCell", "tableHeader"];
 
-/** 段の部品（表・区切りの線・引用・コードの囲み）を置ける行か：doc の直下の段落・見出し */
+/** 画像を選ぶ窓を開く口（editor ごと・K-2066）。無い本文では「画像」を押せない */
+const imagePickers = new WeakMap<Editor, () => void>();
+export function setImagePicker(editor: Editor, open: (() => void) | null): void {
+  if (open) imagePickers.set(editor, open);
+  else imagePickers.delete(editor);
+}
+
+/** 段の部品（表・区切りの線・画像・引用・コードの囲み）を置ける行か：doc の直下の段落・見出し */
 function atTopTextLine(editor: Editor): boolean {
   return atDocTop(editor) && !editor.isActive("codeBlock");
 }
@@ -113,6 +122,8 @@ export function canPick(editor: Editor, kind: SlashKind): boolean {
       return atTopTextLine(editor) && !!editor.schema.nodes["table"];
     case "horizontalRule":
       return atTopTextLine(editor) && !!editor.schema.nodes["horizontalRule"];
+    case "image":
+      return atTopTextLine(editor) && imagePickers.has(editor);
     default:
       return false;
   }
@@ -191,6 +202,26 @@ function insertBlockBelow(editor: Editor, kind: "table" | "horizontalRule"): boo
     .run();
 }
 
+/** 上がった画像を、pos の行（いちばん外の段）と替える（空の行）か、その下に入れる。返すのは次の画像を入れる位置（入れられなければ null） */
+export function insertImageBelow(editor: Editor, pos: number, id: string, caption: string): number | null {
+  const node = editor.schema.nodes["image"]?.create({ caption: caption.slice(0, CAPTION_MAX), attachment_id: id });
+  const paragraph = editor.schema.nodes["paragraph"];
+  if (!node || !paragraph) return null;
+  const { tr, doc } = editor.state;
+  const $at = doc.resolve(Math.min(Math.max(0, pos), doc.content.size));
+  const top = $at.depth === 0 ? null : $at.node(1);
+  const empty = top?.type === paragraph && top.content.size === 0;
+  const before = top ? $at.before(1) : $at.pos;
+  const at = empty ? before : top ? $at.after(1) : $at.pos;
+  if (empty) tr.replaceWith(before, $at.after(1), node);
+  else tr.insert(at, node);
+  const end = at + node.nodeSize;
+  if (!tr.doc.nodeAt(end)?.isTextblock) tr.insert(end, paragraph.create());
+  editor.view.dispatch(tr);
+  // 続けて入れる画像は、今入れた画像のすぐ下
+  return end;
+}
+
 /** その種類の部品をいまの行に入れる（「/」と打った字は先に消してある） */
 function applyKind(editor: Editor, kind: SlashKind): boolean {
   const level = HEADING[kind];
@@ -206,6 +237,9 @@ function applyKind(editor: Editor, kind: SlashKind): boolean {
     case "table":
     case "horizontalRule":
       return insertBlockBelow(editor, kind);
+    case "image":
+      imagePickers.get(editor)?.();
+      return true;
     default:
       return false;
   }

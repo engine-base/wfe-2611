@@ -17,8 +17,9 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import type { EditorView } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
-import { AllSelection, PluginKey, TextSelection, type EditorState, type Selection } from "@tiptap/pm/state";
+import { AllSelection, PluginKey, Selection, TextSelection, type EditorState } from "@tiptap/pm/state";
 import { validateDoc, type Doc } from "@kaname/contracts";
+import { FileInput, FilesBox, filesIn, type TalkAttach } from "@/components/k/talk";
 import { buildExtensions } from "./extensions";
 import { fromEditorJson, toEditorContent } from "./convert";
 import { sanitizePastedHtml } from "./sanitize-html";
@@ -28,6 +29,7 @@ import { LinkDialog } from "./link-dialog";
 import { BlockHandle } from "./block-handle";
 import { useLinkPopover } from "./bar/use-link-popover";
 import { SlashMenu } from "./slash-menu";
+import { useDocImages } from "./use-doc-images";
 import "../doc.css";
 import "../extra.css";
 import "../notion/notion.css";
@@ -82,6 +84,8 @@ export interface DocEditorLiveProps {
   doc: Doc;
   onChange: (doc: Doc) => void;
   ariaLabel?: string;
+  /** 画像を入れる口（K-2066） */
+  images?: TalkAttach;
 }
 
 /** 薄い字の節に打ち始めたら、その節の字を打った字だけにして ghost を外す。扱ったら true */
@@ -105,7 +109,10 @@ function editorContent(doc: Doc): ReturnType<typeof toEditorContent> {
   return doc.content.length === 0 ? { type: "doc", content: [{ type: "paragraph" }] } : toEditorContent(doc);
 }
 
-export default function DocEditorLive({ doc, onChange, ariaLabel = "本文" }: DocEditorLiveProps) {
+export default function DocEditorLive({ doc, onChange, ariaLabel = "本文", images }: DocEditorLiveProps) {
+  const imageInput = useRef<HTMLInputElement>(null);
+  const openImages = useCallback(() => imageInput.current?.click(), []);
+  const takeFiles = useRef<(files: readonly File[]) => boolean>(() => false);
   const sent = useRef<string>(JSON.stringify(doc));
   const changeRef = useRef(onChange);
   changeRef.current = onChange;
@@ -173,6 +180,16 @@ export default function DocEditorLive({ doc, onChange, ariaLabel = "本文" }: D
         class: "k-f4d-pm",
       },
       transformPastedHTML: sanitizePastedHtml,
+      handlePaste: (_view, event) => takeFiles.current(event.clipboardData ? filesIn(event.clipboardData) : []),
+      handleDrop: (view, event, _slice, moved) => {
+        if (moved || !event.dataTransfer?.files.length) return false;
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        if (at) view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(at.pos))));
+        const took = takeFiles.current([...event.dataTransfer.files]);
+        // 落としたファイルをブラウザが開いて、書いている画面を離れないようにする
+        if (took) event.preventDefault();
+        return took;
+      },
       handleTextInput: (view, from, to, text) => typeIntoGhost(view, from, to, text),
       handleKeyDown: (view, event) => {
         if (event.key === "F10" && event.altKey) {
@@ -217,6 +234,9 @@ export default function DocEditorLive({ doc, onChange, ariaLabel = "本文" }: D
     sent.current = key;
     editor.commands.setContent(editorContent(doc), { emitUpdate: false });
   }, [doc, editor]);
+
+  const image = useDocImages(editor, images, openImages);
+  takeFiles.current = image.take;
 
   const link = useLinkPopover(editor);
   const { refresh, setLink, removeLink } = link;
@@ -329,6 +349,17 @@ export default function DocEditorLive({ doc, onChange, ariaLabel = "本文" }: D
           </BubbleMenu>
         ) : null}
         <SlashMenu editor={editor} />
+        {images ? (
+          <>
+            <FilesBox up={image.up} />
+            <FileInput up={{ ...image.up, add: image.take }} input={imageInput} label="本文に入れる画像を選ぶ" />
+            {image.note ? (
+              <p role="alert" className="k-f4d-editnote">
+                {image.note}
+              </p>
+            ) : null}
+          </>
+        ) : null}
         <p className="k-f4d-md-note">{MD_NOTE}</p>
         {pasteFailed > 0 ? (
           <p role="status" className="k-f4d-editnote">

@@ -86,4 +86,11 @@ export const MOCKS: readonly MockEntry[] = [
   { id: "v107-dock-requests", screen: "requests", label: "どこでも開ける AI：届いた依頼。無かったサブヘッダーを足した形", ticket: "K-2061" },
   { id: "v107-dock-talk", screen: "clone-chat", label: "どこでも開ける AI：「話す」の画面。本文が会話なのでパネルは出さず、ボタンは書く欄へ移る", ticket: "K-2061" },
   { id: "v107-dock-no-pc", screen: "tickets", label: "どこでも開ける AI：PC がまだつながっていない時", ticket: "K-2061" },
+  { id: "v107-files-empty", screen: "tickets", label: "ファイルを付ける：まだ付けていない：作る画面の枠と、やり取りのクリップ。どちらも押せる", ticket: "K-2066" },
+  { id: "v107-files-up", screen: "tickets", label: "ファイルを付ける：上げている途中：割合と「上げるのをやめる」", ticket: "K-2066" },
+  { id: "v107-files-failed", screen: "tickets", label: "ファイルを付ける：上げられなかった：訳と「もう一度上げる」「外す」", ticket: "K-2066" },
+  { id: "v107-files-over", screen: "tickets", label: "ファイルを付ける：上限を超えた：大きさ・種類・数・会社の合計のどれで付けられなかったかを 1 行ずつ", ticket: "K-2066" },
+  { id: "v107-files-on", screen: "tickets", label: "ファイルを付ける：付いた後：本文の下と、やり取りの書き込みの下。押すと開く・本文の物は外せる", ticket: "K-2066" },
+  { id: "v107-files-guest", screen: "tickets", label: "ファイルを付ける：ゲスト：見せてもらった書き込みに付いた物だけが出て、押すと開く", ticket: "K-2066" },
+  { id: "v107-files-read", screen: "tickets", label: "ファイルを付ける：閲覧だけの人：開けるが、外すボタンは出ない", ticket: "K-2066" },
 ];
