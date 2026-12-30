@@ -37,6 +37,12 @@ const named = (head: string, name: string | null, tail: string): string =>
 const onTicket = (r: LineRow, tail: string): string =>
   r.target_label ? `チケット ${r.target_label} の${tail}` : `チケットの${tail}`;
 
+/** 付けたファイルの数（1 つなら省く） */
+const countOf = (r: LineRow): string => {
+  const ids = r.payload["attachment_ids"];
+  return Array.isArray(ids) && ids.length > 1 ? ` ${ids.length} つ` : "";
+};
+
 /** 支払いの行：payload の字を（）で足す */
 const withPay = (text: string, r: LineRow): string => {
   const label = str(r.payload["target_label"]);
@@ -88,6 +94,11 @@ const LINES: Record<string, (r: LineRow) => string> = {
   "llm_key.revoke": () => "会社の API キーを外した",
   "llm_key.verify_failed": () => "会社の API キーを預けようとしたが、確かめに通らなかった",
   "llm_key.alert_ack": () => "会社の API キーの知らせを確かめた",
+  // ファイルを付ける（K-2066）。ファイルの名前は記録に残さない。番号が引けるのはチケットの本文だけ（やり取り・会話に付けた物は番号なし）
+  "attachment.put": () => "ファイルを上げた",
+  "attachment.attach": (r) =>
+    r.target_label ? onTicket(r, `本文にファイルを${countOf(r)}付けた`) : `ファイルを${countOf(r)}付けた`,
+  "attachment.remove": (r) => onTicket(r, "本文からファイルを外した"),
   // チケットの CSV の取り込み（K-2067）。ファイルの名前と題名は記録に残さない
   "ticket.import": () => "CSV からチケットを取り込んだ",
   // 台帳の形（K-2018）と台帳の 1 件（K-2019）。1 件の名前と値は記録に残さない
