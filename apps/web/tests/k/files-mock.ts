@@ -158,8 +158,12 @@ export async function mockFiles(page: Page): Promise<FilesMock> {
     await gate;
     return reply(route, m.on.put());
   });
-  // 開いた窓（別の頁）と、本文の画像の両方が読む
-  await page.context().route(/\/__k2066_file\//, (route) => route.fulfill({ contentType: "image/png", body: PNG }));
+  // 開いた窓（別の頁）と、本文の画像（口の住所へ fetch で読む・lib/download-net）の両方が読む
+  await page
+    .context()
+    .route(/\/__k2066_file\//, (route) =>
+      route.fulfill({ contentType: "image/png", headers: { "access-control-allow-origin": "*" }, body: PNG }),
+    );
   return m;
 }
 
