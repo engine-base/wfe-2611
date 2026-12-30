@@ -12252,6 +12252,50 @@
   },
   {
    "paths": [
+    "apps/e2e/staging/k2068-files-csv.spec.ts",
+    "apps/e2e/staging/_lib/files-steps.ts",
+    "11_tickets/K-2068.md",
+    "apps/web/features/F4/body-edit/body-files.tsx",
+    "apps/web/features/F4/ticket-import/import-dialog.tsx",
+    "apps/web/features/F4/ticket-list/list-filter.tsx",
+    "apps/web/features/F6/thread/composer-files.tsx",
+    "apps/web/features/F6/thread/message-menu.tsx",
+    "apps/web/features/F6/thread/views.tsx",
+    "apps/web/components/k/dialog.tsx",
+    "apps/web/components/k/talk/files.tsx",
+    "apps/e2e/staging/k2068-new-features.spec.ts",
+    "apps/e2e/staging/_lib/new-steps.ts",
+    "apps/e2e/staging/_lib/screen-steps.ts",
+    "apps/e2e/staging/_lib/ops-steps.ts",
+    "apps/web/lib/built-routes.ts",
+    "apps/web/app/(work)/goals/goals-screen.tsx",
+    "apps/web/app/(work)/goals/use-goals.ts",
+    "apps/web/app/(work)/settings/ledgers/screen.tsx",
+    "apps/web/components/k/states.tsx",
+    "apps/web/features/F12/help/views.tsx",
+    "apps/web/features/F3/connect-pc/connect-dialog.tsx",
+    "apps/web/features/F4/ticket-list/today-body.tsx",
+    "apps/web/features/F7/calendar/calendar-grid.tsx",
+    "apps/web/features/F7/calendar/calendar-pick.ts",
+    "apps/web/features/V2/goals/dialogs.tsx",
+    "apps/web/features/V2/goals/tree.tsx",
+    "apps/web/features/V2/goals/views.tsx",
+    "apps/web/features/V2/kanban.tsx",
+    "apps/web/features/V2/ledger-def/dialogs.tsx",
+    "apps/web/features/V2/ledger-def/views.tsx",
+    "apps/web/features/V2/records/to-props.ts",
+    "apps/web/features/V2/records/views.tsx",
+    "apps/web/features/V2/ticket-board/views.tsx",
+    "apps/web/features/V2/today/today-data.ts",
+    "apps/web/features/V2/today/today-table.tsx",
+    "apps/web/features/V2/today/views.tsx"
+   ],
+   "tests": [
+    "scripts/ci/k2068_staging_spec_test.py"
+   ]
+  },
+  {
+   "paths": [
     "apps/web/features/F4/ticket-list/*.ts*",
     "apps/web/features/F7/saved/*.ts*"
    ],
@@ -13073,7 +13117,8 @@
   "apps/web/tests/k/k2066-plan-file-limits.spec.ts": "口の作り物 files-mock.ts と画面ごとの作り物を読む（実ブラウザの試験は web の組が流す）・K-2066",
   "apps/api/test/features/contract/k144.d/K-2067.ts": "k144 の置き場の葉のファイル。準備の中で F3/leaf-hooks.ts を動的 import し、hooks のファイルを最初の要求のときに読む。ファイルは読まない（K-378）",
   "apps/web/tests/k/k2067-ticket-import.spec.ts": "道具 list-mock.ts を読む（実ブラウザの試験は web の組が流す）・K-2067",
-  "scripts/ci/decision_e2e_gate_test.py": "決定ログ 01_hearing/決定ログ_進行中.md・一覧 07_qa/decision-e2e.json・突き合わせの表 07_qa/decision-match.md・11_tickets の K-*.md の在る無し・一覧が結んだ apps/web/tests の spec を字で読み、決めと試験の結びを照らす。ほかの行は tempfile の作りものの木で流す（K-2068）"
+  "scripts/ci/decision_e2e_gate_test.py": "決定ログ 01_hearing/決定ログ_進行中.md・一覧 07_qa/decision-e2e.json・突き合わせの表 07_qa/decision-match.md・11_tickets の K-*.md の在る無し・一覧が結んだ apps/web/tests の spec を字で読み、決めと試験の結びを照らす。ほかの行は tempfile の作りものの木で流す（K-2068）",
+  "scripts/ci/k2068_staging_spec_test.py": "staging の統合テスト k2068-files-csv.spec.ts・k2068-new-features.spec.ts と道具 _lib の files-steps.ts・new-steps.ts・screen-steps.ts・ops-steps.ts（道の定数）、画面のコード（NEW_SCREEN と SCREEN に並べた apps/web の物）、画面の一覧 apps/web/lib/built-routes.ts、11_tickets/K-2068.md の表を字で読み、試験が頼る字・画面の漏れ・片づけの形・行 ID を照らす（K-2068）"
  },
  "web_select": {
   "_doc": "web の組でチケットの範囲の回に流す画面の試験の選び方（K-177・scripts/ci/web_select.py）。registry：みんなが書き足す一覧のファイル（作った人で選ばない）。all_on：変えたら全部の物。web_own：画面ごとのコード（作ったチケットの試験・当たらなければ全部）。web_tests：試験の置き場。gates：専用の段の画面の試験（G48・G59 の一覧に無く、その段が流す。tests が試験・on が変えたらその段を起こすファイル・K-238）。always_when_enrolled：突き合わせに入れた組が在るとき、画面の組が起きる回には必ず選ぶ段（K-379）",
