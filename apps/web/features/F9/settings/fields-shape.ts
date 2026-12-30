@@ -147,6 +147,19 @@ export const fieldDraftOf = (field: FieldAnswer, allKindIds: readonly string[]):
   kindIds: kindsOf(field, allKindIds),
 });
 
+/** 保存を待つ間に入れた直しを残すとき：足して保存した選ぶ物（id なし）に、読み直した答えの id を名前で付ける（付けないと次の保存でまた足される） */
+export function withSavedOptionIds(draft: FieldDraft, saved: FieldAnswer | undefined): FieldDraft {
+  const used = new Set(draft.options.flatMap((o) => (o.id ? [o.id] : [])));
+  const idOf = new Map((saved?.options ?? []).filter((o) => !used.has(o.id)).map((o) => [o.name, o.id] as const));
+  return {
+    ...draft,
+    options: draft.options.map((o) => {
+      const id = o.id ?? idOf.get(trimText(o.name));
+      return id ? { ...o, id } : o;
+    }),
+  };
+}
+
 const descOf = (v: string | null | undefined): string | null => {
   const t = trimText(v ?? "");
   return t === "" ? null : t;

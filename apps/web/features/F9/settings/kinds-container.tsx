@@ -152,7 +152,7 @@ export function KindsContainer({ id, hrefOf, select, onForbidden }: SettingsPane
     saving.current = false;
     setBusy(false);
     if (r.ok) {
-      setEdit(null);
+      setEdit((e) => (e && e.draft !== draft ? e : null)); // 片付けるのは送った分だけ。答えを待つ間に入れた直しは残す（K-2072）
       notify(`種別「${trimName(draft.name)}」を保存しました`);
       return;
     }
