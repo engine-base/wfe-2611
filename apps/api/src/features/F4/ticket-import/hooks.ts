@@ -30,7 +30,6 @@ interface Saved {
   results: RowResult[];
   errors: RowResult[];
 }
-const SAVED = "id, scope_id, file_name, state, rows, lines, options, results, errors";
 
 const forbidden = (): HookReply => ({ status: 403, body: { error: "forbidden", code: "FORBIDDEN" } });
 const missing = (): HookReply => ({ status: 404, body: { error: "not_found", code: "NOT_FOUND" } });
@@ -123,7 +122,7 @@ async function commit(cl: pg.PoolClient, create: Hook, a: HookArgs): Promise<Hoo
   // 行を押さえる：同時の 2 本目は 1 本目の確定を待ち、committed を見て前の結果を返す
   const s = (
     await cl.query<Saved>(
-      `select ${SAVED} from ticket_imports
+      `select id, scope_id, file_name, state, rows, lines, options, results, errors from ticket_imports
         where id = $1 and tenant_id = app.tenant_id() and uploaded_by = app.user_id() and deleted_at is null for update`,
       [a.id],
     )
@@ -176,7 +175,7 @@ export function ticketImportHooks(pool: pg.Pool): Record<string, Hook> {
         inOne(pool, a, "読む", async (cl) => {
           const s = (
             await cl.query<Saved>(
-              `select ${SAVED} from ticket_imports
+              `select id, scope_id, file_name, state, rows, lines, options, results, errors from ticket_imports
                 where id = $1 and tenant_id = app.tenant_id() and uploaded_by = app.user_id() and deleted_at is null`,
               [a.id],
             )

@@ -299,7 +299,6 @@
 .kc .artifact .avers .vopen:hover{background:var(--sv)}
 .kc .artifact .avers li.on .vopen{color:var(--primary)}
 .kc .artifact .amedia{max-width:100%;border-radius:var(--r-md)}
-.kc .artifact .aaudio{width:100%}
 .kc .artifact .apdf{width:100%;min-height:480px;border:1px solid var(--line-soft);border-radius:var(--r-md)}
 .kc .artifact .aclose{display:grid;place-items:center;width:28px;height:28px;border-radius:var(--r-sm);color:var(--on-sv)}
 .kc .artifact .aclose:hover{background:var(--sv)}

@@ -54,7 +54,7 @@ function Shown({ a, url }: { a: Artifact; url: string }) {
     );
   if (IMAGE.test(a.format)) return <img className="amedia" src={f.url} alt={a.title} />;
   if (VIDEO.test(a.format)) return <video className="amedia" src={f.url} controls />;
-  if (AUDIO.test(a.format)) return <audio className="aaudio" src={f.url} controls />;
+  if (AUDIO.test(a.format)) return <audio className="w-full" src={f.url} controls />;
   return <iframe className="apdf" src={f.url} title={a.title} />;
 }
 

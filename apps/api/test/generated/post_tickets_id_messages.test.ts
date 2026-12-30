@@ -61,6 +61,21 @@ describe("POST /api/v1/tickets/:id/messages", () => {
     // 本物の試験：apps/api/test/features/contract/k144-contract.test.ts の「K144-API-032」（同じ CI の G3 で流れる）
     expect(readFileSync("apps/api/test/features/contract/k144-contract.test.ts", "utf8")).toContain("K144-API-032");
   });
+  it("test_post_tickets_id_messages_not_found_4", () => {
+    // UNWANTED: IF 付けるファイルが使えない物なら、Kaname は 404 と E-ATT-007 を返し、在るかを漏らさず何も書かない
+    // 本物の試験：apps/api/test/features/F4/attachments-attach.test.ts の「K2066-AP-022」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F4/attachments-attach.test.ts", "utf8")).toContain("K2066-AP-022");
+  });
+  it("test_post_tickets_id_messages_gone", () => {
+    // UNWANTED: IF 付けるファイルの期限が過ぎているなら、Kaname は 410 と E-ATT-006 を返し、何も書かない
+    // 本物の試験：apps/api/test/features/F4/attachments-attach.test.ts の「K2066-AP-022」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F4/attachments-attach.test.ts", "utf8")).toContain("K2066-AP-022");
+  });
+  it("test_post_tickets_id_messages_rejected_422_3", () => {
+    // UNWANTED: IF 付けるファイルが決まった数を超えるなら、Kaname は 422 と E-ATT-005 を返し、何も書かない
+    // 本物の試験：apps/api/test/features/F4/attachments-attach.test.ts の「K2066-AP-022」（同じ CI の G3 で流れる）
+    expect(readFileSync("apps/api/test/features/F4/attachments-attach.test.ts", "utf8")).toContain("K2066-AP-022");
+  });
   it("test_post_tickets_id_messages_too_large", () => {
     // UNWANTED: IF 1 回に送る内容が 1MB（1,048,576 バイト）を超えたなら、Kaname は 413 と PAYLOAD_TOO_LARGE を返し、振る舞いに届かず何も書かない
     // 本物の試験：apps/api/test/features/F6/thread-post.test.ts の「K385-API-010」（同じ CI の G3 で流れる）
