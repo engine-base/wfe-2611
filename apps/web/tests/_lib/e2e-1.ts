@@ -4,7 +4,18 @@
 import { expect, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { PW, admin, hideRealBridge, uniq } from "./api";
 import { expectArrived } from "./arrive";
-import { UPDATE_TICKET_RE, answered, docOf, esc, jstDay, makeTicket, openTicket, para, ticketRow } from "./f4-flow";
+import {
+  UPDATE_TICKET_RE,
+  answered,
+  docOf,
+  esc,
+  jstDay,
+  makeTicket,
+  numRe,
+  openTicket,
+  para,
+  ticketRow,
+} from "./f4-flow";
 import { ANSWER_RE, assigneeOf, passOnScreen } from "./f8-flow";
 import { kPick } from "./kselect";
 import { ownIp, type Newcomer } from "./newcomer";
@@ -375,7 +386,7 @@ export async function calendarFlow(h: Hand, me: Newcomer): Promise<Spans> {
   const basis = page.getByRole("combobox", { name: "並べる日付", exact: true });
   await kPick(page, basis, "開始日〜期限");
   await expect(grid).toHaveAttribute("data-basis", "range");
-  const bar = cell.locator("li[data-days]").filter({ hasText: s.number });
+  const bar = cell.locator("li[data-days]").filter({ hasText: numRe(s.number) });
   // 帯は 3 日ぶん。土曜をまたぐ分は次の週の頭から続く
   const days = Math.min(3, 7 - dow);
   await expect(bar).toHaveAttribute("data-days", String(days));
@@ -386,8 +397,8 @@ export async function calendarFlow(h: Hand, me: Newcomer): Promise<Spans> {
     await expect(unit("週")).toHaveAttribute("aria-pressed", "true");
     // PC の週は 1 本の帯。スマホの週は日が縦に並ぶので帯にせず、掛かる日のそれぞれに出す
     if (!h.phone) await expect(grid).toHaveAttribute("data-basis", "range");
-    await expect(grid.getByRole("link").filter({ hasText: s.number })).toHaveCount(h.phone ? days : 1);
-    const item = cell.getByRole("link").filter({ hasText: s.number });
+    await expect(grid.getByRole("link").filter({ hasText: numRe(s.number) })).toHaveCount(h.phone ? days : 1);
+    const item = cell.getByRole("link").filter({ hasText: numRe(s.number) });
     await expect(item).toBeVisible();
     await expect(item, "何日にも掛かる帯は、終わりの時刻と分かる形").toContainText("〜18:00");
     const q = new URL(page.url()).searchParams;
@@ -404,7 +415,7 @@ export async function ganttFlow(h: Hand, me: Newcomer, s: Spans): Promise<void> 
   expect((await page.goto(`/tickets?view=gantt&scope=${s.scope}`))?.status()).toBe(200);
   const by = page.getByRole("combobox", { name: "まとめ方", exact: true });
   const rows = (text: string): Locator => page.locator(".wx-grid .wx-row[data-id]").filter({ hasText: text });
-  await expect(page.locator(".wx-bar").filter({ hasText: s.number })).toBeVisible();
+  await expect(page.locator(".wx-bar").filter({ hasText: numRe(s.number) })).toBeVisible();
   const grouped = async (kind: string, label: string, heads: readonly string[]): Promise<void> => {
     await expect.poll(() => new URL(page.url()).searchParams.get("gantt_by")).toBe(kind);
     await expect(by).toContainText(label);

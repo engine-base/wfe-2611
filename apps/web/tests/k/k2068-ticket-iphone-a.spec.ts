@@ -50,14 +50,11 @@ test("K2068-UI-113 iPhone の形で渡されたもの：渡した人の印つき
   await handFlow({ page, phone: true }, me, browser, baseURL ?? "http://127.0.0.1:3124");
 });
 
-// くり返しは原因を掴むまでの間だけ（K-2072・本線に入れる前に外す）
-for (let n = 1; n <= 20; n++) {
-  test(`K2068-UI-114 (${n}) iPhone の形で 0 件の一覧から AI と話し、案を入れて作る。一覧から開いて読み直しても残る`, async ({
-    page,
-  }) => {
-    await talkFlow({ page, phone: true }, await newcomer(page, box, "電話で話す"));
-  });
-}
+test("K2068-UI-114 iPhone の形で 0 件の一覧から AI と話し、案を入れて作る。一覧から開いて読み直しても残る", async ({
+  page,
+}) => {
+  await talkFlow({ page, phone: true }, await newcomer(page, box, "電話で話す"));
+});
 
 test("K2068-UI-115 iPhone の形で PC の無い人は、作る画面の［PC をつなぐ］で PC の設定に着く", async ({ page }) => {
   await newcomer(page, box, "電話で PC なし");

@@ -7,12 +7,18 @@ import { connectFromCreate, talkFlow } from "../_lib/e2e-1-ai";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp, type Newcomer } from "../_lib/newcomer";
 import { watchPage, type Watch } from "../_lib/screen-watch";
+import { probeTalk, type TalkProbe } from "../_lib/talk-probe";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ timeout: 120_000 });
 const box = new Mailbox();
 test.beforeAll(() => box.open());
 test.afterAll(() => box.close());
+let probe: TalkProbe;
+test.beforeEach(async ({ page }) => {
+  probe = await probeTalk(page);
+});
+test.afterEach(() => probe.save(test.info()));
 
 async function enter(page: Page, tag: string): Promise<{ me: Newcomer; h: Hand; watch: Watch }> {
   await ownIp(page.context(), 71);
