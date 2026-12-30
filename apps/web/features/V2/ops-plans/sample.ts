@@ -1,7 +1,14 @@
 // 運営：プラン の下絵（K-2011）の仮の値。プランの並びは持たない（features/V2/plans-sample.ts の 1 つの見本を、置き場 plans-store.ts 越しに読む）。
 //   ここに在るのは、案と記録の最初の値だけ。中身は本体の下絵（features/F12/ops2/views-plans.tsx の見本）と同じ話：
 //   佐野がチームの値段を変える案を作り、高本が 1 度差し戻し、直した案が決める人を待っている
-import { addQuotaRow, setManaged, setQuotaRow, type PlanShapeForm } from "@/features/F12/ops2/plan-shape";
+import {
+  FILE_LIMITS,
+  addQuotaRow,
+  setFileLimit,
+  setManaged,
+  setQuotaRow,
+  type PlanShapeForm,
+} from "@/features/F12/ops2/plan-shape";
 import { PLAN_DEFS } from "@/features/V2/plans-sample";
 import {
   DECIDER,
@@ -61,13 +68,12 @@ function businessDraft(): MockProposal[] {
     }),
   ];
 }
-/** 小窓「上限と知らせ」の見本：運営が用意する API の上限と、上限の行 2 つ（数で決める行・数を持たない行）と、知らせる % */
-export const SHAPE_ROWS: PlanShapeForm = setQuotaRow(
+const MANAGED_SET: PlanShapeForm = setQuotaRow(
   setManaged(
     {
       membersNone: false,
       quotas: [
-        { key: "", label: "ファイルの量", amount: "50", unit: "GB", note: "" },
+        { key: "", label: "議事録の数", amount: "50", unit: "件", note: "" },
         { key: "", label: "問い合わせ", amount: "", unit: "", note: "平日の昼に答える" },
       ],
       notify: "60",
@@ -77,7 +83,13 @@ export const SHAPE_ROWS: PlanShapeForm = setQuotaRow(
   0,
   { amount: "300" },
 );
-/** 同じ小窓で、上限を持たないプランの形（運営が用意する API も上限なし・上限の行 0・人数の上限を決めない・知らせる % は空） */
+/** 小窓「上限と知らせ」の見本：運営が用意する API の上限・ファイルの上限 2 つ（K-2066）と、上限の行 2 つ（数で決める行・数を持たない行）と、知らせる % */
+export const SHAPE_ROWS: PlanShapeForm = FILE_LIMITS.reduce((f, x, i) => {
+  const next = setFileLimit(f, x, true);
+  const at = next.quotas.findIndex((q) => q.key === x.key);
+  return setQuotaRow(next, at, { amount: i === 0 ? "25" : "100" });
+}, MANAGED_SET);
+/** 同じ小窓で、上限を持たないプランの形（運営が用意する API もファイルも上限なし・上限の行 0・人数の上限を決めない・知らせる % は空） */
 export const SHAPE_NONE: PlanShapeForm = { membersNone: true, quotas: [], notify: "" };
 /** ビジネスの、上限の行と知らせる % を変える案（決める人を待っている） */
 function businessShape(): MockProposal[] {

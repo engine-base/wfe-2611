@@ -47,6 +47,61 @@ export const MANAGED_UNIT = "万トークン相当";
 export const MANAGED_MAX = 99_999;
 export const NO_LIMIT = "上限なし";
 export const isManagedRow = (q: { key: string }): boolean => q.key === MANAGED_KEY;
+// ファイルの上限（K-2066）：上限の行のうち、この 2 つの鍵の行が本当に止める値（1 つの大きさ・合計の量）。
+//   行が無いプランは、1 つの大きさ＝全体の既定・合計＝上限なし。形は運営が用意する API の上限と同じ
+export interface FileLimit {
+  key: string;
+  label: string;
+  unit: string;
+  /** 小窓の欄の名前（name の頭） */
+  name: string;
+  /** 印の字 */
+  off: string;
+  /** 行が無い時の字 */
+  none: string;
+  noneNote: string;
+  /** 欄の下の字 */
+  note: string;
+}
+export const FILE_LIMITS: readonly FileLimit[] = [
+  {
+    key: "attachment_max",
+    label: "1 つのファイルの大きさ",
+    unit: "MB",
+    name: "file_max",
+    off: "1 つのファイルの大きさを決めない（全体の既定）",
+    none: "全体の既定",
+    noneNote: "全体の既定の大きさまで付けられます",
+    note: "これより大きいファイルは付けられません",
+  },
+  {
+    key: "attachment_total",
+    label: "ファイルの合計の量",
+    unit: "GB",
+    name: "file_total",
+    off: "ファイルの合計の量を決めない（上限なし）",
+    none: NO_LIMIT,
+    noneNote: "上限なしです。会社がどれだけ付けても止まりません",
+    note: "会社の合計がこの量に届くと、新しいファイルは付けられません",
+  },
+];
+export const isFileRow = (q: { key: string }): boolean => FILE_LIMITS.some((x) => x.key === q.key);
+/** 本当に止める行（小窓では名前の欄を持たず、「上限の行」に並べない） */
+export const isFixedRow = (q: { key: string }): boolean => isManagedRow(q) || isFileRow(q);
+export const fileQuota = (x: FileLimit, amount: number): PlanQuota => ({
+  key: x.key,
+  label: x.label,
+  amount,
+  unit: x.unit,
+  note: "",
+});
+/** 今効くファイルの上限。行が無い・範囲の外の数は null */
+export function fileLimitOf(x: FileLimit, quotas: readonly PlanQuota[] | undefined): number | null {
+  const n = quotas?.find((q) => q.key === x.key)?.amount;
+  return typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= MANAGED_MAX ? n : null;
+}
+export const fileLimitText = (x: FileLimit, n: number | null): string =>
+  n === null ? x.none : `${NUM.format(n)} ${x.unit}`;
 /** 上限の行 1 つ（口の値） */
 export const managedQuota = (amount: number): PlanQuota => ({
   key: MANAGED_KEY,
@@ -105,6 +160,15 @@ export function setManaged(f: PlanShapeForm, on: boolean): PlanShapeForm {
   if (f.quotas.some(isManagedRow) || f.quotas.length >= QUOTA_MAX) return { ...f, quotas: [...f.quotas] };
   return { ...f, quotas: [{ ...rowOf(managedQuota(0)), amount: "" }, ...f.quotas] };
 }
+/** ファイルの上限を付ける（数が空の行を、本当に止める行の並びの後ろに足す）・外す。もう在る行は変えない。20 行で一杯なら足さない */
+export function setFileLimit(f: PlanShapeForm, x: FileLimit, on: boolean): PlanShapeForm {
+  const mine = (q: QuotaRow): boolean => q.key === x.key;
+  if (!on) return { ...f, quotas: f.quotas.filter((q) => !mine(q)) };
+  if (f.quotas.some(mine) || f.quotas.length >= QUOTA_MAX) return { ...f, quotas: [...f.quotas] };
+  const fixed = f.quotas.filter(isFixedRow);
+  const rest = f.quotas.filter((q) => !isFixedRow(q));
+  return { ...f, quotas: [...fixed, { ...rowOf(fileQuota(x, 0)), amount: "" }, ...rest] };
+}
 export function removeQuotaRow(f: PlanShapeForm, index: number): PlanShapeForm {
   return { ...f, quotas: f.quotas.filter((_, i) => i !== index) };
 }
@@ -138,7 +202,7 @@ function rowErrors(q: QuotaRow, seen: readonly string[]): Partial<Record<RowFiel
   return e;
 }
 
-/** 運営が用意する API の上限の行の誤り（数だけを見る。0 や大きすぎる数は「上限なし」と読まれるので断る） */
+/** 本当に止める行（運営が用意する API・ファイル）の誤り（数だけを見る。0 や大きすぎる数は「上限なし」と読まれるので断る） */
 function managedErrors(q: QuotaRow): Partial<Record<RowField, string>> {
   const n = intOf(q.amount);
   return n === null || n < 1 || n > MANAGED_MAX ? { amount: E_MANAGED } : {};
@@ -147,11 +211,11 @@ function managedErrors(q: QuotaRow): Partial<Record<RowField, string>> {
 /** 小窓の誤りの字。無ければ { rows: {} } */
 export function shapeErrors(f: PlanShapeForm): ShapeErrors {
   const rows: ShapeErrors["rows"] = {};
-  // 運営が用意する API の上限の行は名前の欄を持たないので、同じ名前の誤りはいつもほかの行に出す
-  const managed = f.quotas.filter(isManagedRow);
+  // 本当に止める行は名前の欄を持たないので、同じ名前の誤りはいつもほかの行に出す
+  const managed = f.quotas.filter(isFixedRow);
   f.quotas.forEach((q, i) => {
-    const before = f.quotas.slice(0, i).filter((x) => !isManagedRow(x));
-    const e = isManagedRow(q)
+    const before = f.quotas.slice(0, i).filter((x) => !isFixedRow(x));
+    const e = isFixedRow(q)
       ? managedErrors(q)
       : rowErrors(
           q,
@@ -229,8 +293,12 @@ export const notifyText = (p: number | null | undefined): string =>
 export function shapeSummary(f: PlanShapeForm): string {
   const notify = f.notify.trim();
   const amount = f.quotas.find(isManagedRow)?.amount ?? "";
-  const rows = f.quotas.filter((q) => !isManagedRow(q)).length;
-  return `上限の行 ${rows} 行 ・ 人数 ${f.membersNone ? "上限なし" : "上の欄の値"} ・ 知らせ ${notify === "" ? "決めていない" : `${notify}%`} ・ 運営が用意する API ${managedText(intOf(amount))}`;
+  const rows = f.quotas.filter((q) => !isFixedRow(q)).length;
+  const files = FILE_LIMITS.flatMap((x) => {
+    const n = intOf(f.quotas.find((q) => q.key === x.key)?.amount ?? "");
+    return n === null ? [] : [` ・ ${x.label} ${fileLimitText(x, n)}`];
+  }).join("");
+  return `上限の行 ${rows} 行 ・ 人数 ${f.membersNone ? "上限なし" : "上の欄の値"} ・ 知らせ ${notify === "" ? "決めていない" : `${notify}%`} ・ 運営が用意する API ${managedText(intOf(amount))}${files}`;
 }
 
 export interface ShapeChange {
@@ -242,17 +310,20 @@ const membersText = (n: number | null | undefined): string => (typeof n === "num
 const quotasText = (list: readonly PlanQuota[] | undefined): string =>
   list && list.length > 0 ? list.map((q) => `${q.label} ${quotaText(q)}`).join("、") : "なし";
 
-/** 上限の行の変わり目：運営が用意する API の上限は 1 行に分ける。変わったのがそれだけなら「上限の行」は出さない */
+/** 上限の行の変わり目：運営が用意する API とファイルの上限は 1 行ずつに分ける。変わったのがそれだけなら「上限の行」は出さない */
 function quotaChanges(before: readonly PlanQuota[] | undefined, after: readonly PlanQuota[]): ShapeChange[] {
-  const rest = (list: readonly PlanQuota[] | undefined) => (list ?? []).filter((q) => !isManagedRow(q));
+  const rest = (list: readonly PlanQuota[] | undefined) => (list ?? []).filter((q) => !isFixedRow(q));
   const [a, b] = [managedLimitOf(before), managedLimitOf(after)];
   const rows = { label: "上限の行", from: quotasText(rest(before)), to: quotasText(rest(after)) };
-  if (a === b) return [rows];
-  const managed = { label: MANAGED_LABEL, from: managedText(a), to: managedText(b) };
-  return rows.from === rows.to ? [managed] : [managed, rows];
+  const files = FILE_LIMITS.flatMap((x) => {
+    const [from, to] = [fileLimitOf(x, before), fileLimitOf(x, after)];
+    return from === to ? [] : [{ label: x.label, from: fileLimitText(x, from), to: fileLimitText(x, to) }];
+  });
+  const fixed = [...(a === b ? [] : [{ label: MANAGED_LABEL, from: managedText(a), to: managedText(b) }]), ...files];
+  return fixed.length > 0 && rows.from === rows.to ? fixed : [...fixed, rows];
 }
 
-/** 決める頁の「変わること」に足す行：案の changes に鍵が在る物だけ、名前・人数（上限なしにする時だけ）・運営が用意する API の上限・上限の行・知らせ の順 */
+/** 決める頁の「変わること」に足す行：案の changes に鍵が在る物だけ、名前・人数（上限なしにする時だけ）・運営が用意する API の上限・ファイルの上限・上限の行・知らせ の順 */
 export function shapeChanges(p: { before: PlanValues; changes: PlanValues }): ShapeChange[] {
   const { before, changes } = p;
   const out: ShapeChange[] = [];
