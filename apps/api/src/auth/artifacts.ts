@@ -24,6 +24,8 @@ const fromCatalog = (c: Json, status: number, id: "E-ART-001" | "E-ART-002") =>
   bad(c, status, id, CATALOG[id]?.message ?? id);
 /** 横で直せる本文の上限（D-106.6）。これを超えると作らない */
 export const ARTIFACT_TEXT_MAX = 1024 * 1024;
+/** 大きい成果物を置き場から直に受け取る URL の期限（秒） */
+const DOWNLOAD_TTL_SEC = 300;
 const FORMATS = ["md", "csv"] as const;
 type Format = (typeof FORMATS)[number];
 const MIME: Record<string, string> = { md: "text/markdown; charset=utf-8", csv: "text/csv; charset=utf-8" };
@@ -237,7 +239,8 @@ export function artifactRoutes(d: ArtifactDeps): Hono {
     return c.json({ data: after?.v ? { ...(await view(ctx, after.v)), viewing: v.v } : { version: v.v } }, 201);
   });
 
-  // 落とす（D-106.7）：今の版（?version=n でその版）の中身そのもの
+  // 落とす（D-106.7）：今の版（?version=n でその版）の中身そのもの。
+  //   受け口（/files/:ref）と同じ道（関門 C4 の open）。関数の答えに載らない大きさは、置き場の期限つき URL へ送る（K-2066）
   app.get("/agent/artifacts/:id/download", async (c) => {
     const ctx = await me(c);
     if (!ctx) return NO(c);
@@ -250,15 +253,15 @@ export function artifactRoutes(d: ArtifactDeps): Hono {
       Number.isInteger(ver) && ver > 0 ? ver : null,
     ]);
     if (!r?.v || !d.objects) return GONE(c);
-    const g = await d.objects.get(ctx, r.v.storage_ref);
+    const g = await d.objects.open(ctx, r.v.storage_ref, {
+      ttlSec: DOWNLOAD_TTL_SEC,
+      fileName: `${r.v.title}_v${r.v.version}.${r.v.format}`,
+      download: true,
+    });
     if (g.status !== "done") return fromCatalog(c, 502, "E-ART-002");
-    const name = `${r.v.title.replace(/[\\/:*?"<>|]/g, "_")}_v${r.v.version}.${r.v.format}`;
+    if ("redirect" in g.value) return c.redirect(g.value.redirect, 302);
     return new Response(g.value.body as unknown as BodyInit, {
-      headers: {
-        "content-type": g.value.meta.contentType,
-        "content-length": String(g.value.meta.size),
-        "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(name)}`,
-      },
+      headers: { ...g.value.headers, "content-length": String(g.value.meta.size) },
     });
   });
   return app;

@@ -134,7 +134,7 @@ export async function ensureBucket(client: S3Like, bucket: string): Promise<"exi
 export function s3Presigner(client: S3Client, endpoint: string, bucket?: string): ExternalSigner {
   const ep = new URL(endpoint);
   const head = ep.pathname.replace(/\/$/, "");
-  /** 参照の物を直に読む URL（K-2063）：置いた時の種類のまま、その場で開ける形で返させる。置き場の名前を知らなければ持たない */
+  /** 参照の物を直に読む URL（K-2063）：渡された種類と名前（disposition・K-2066）で返させる。置き場の名前を知らなければ持たない */
   const presignRead: ExternalSigner["presignRead"] = bucket
     ? (key, o) =>
         getSignedUrl(
@@ -143,7 +143,7 @@ export function s3Presigner(client: S3Client, endpoint: string, bucket?: string)
             Bucket: bucket,
             Key: key,
             ResponseContentType: o.contentType,
-            ResponseContentDisposition: `inline; filename="${o.fileName}"`,
+            ResponseContentDisposition: o.disposition ?? `inline; filename="${o.fileName}"`,
           }),
           { expiresIn: o.ttlSec },
         )

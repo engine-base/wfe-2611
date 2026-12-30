@@ -20,6 +20,13 @@ export interface AgentDeps {
   objects?: ObjectStore;
   baseUrl: string;
 }
+/** 置き場の参照の持ち主と、保存する時の名前（app.attachment_owner）。名前の無い物（顔・ロゴ）は name が null */
+interface FileOwner {
+  tenant_id: string;
+  member_id: string;
+  actor_from?: "last_sign";
+  name?: string | null;
+}
 const bad = (
   c: { json: (b: unknown, s: number) => Response },
   status: number,
@@ -372,20 +379,20 @@ export function agentRoutes(d: AgentDeps): Hono {
       return bad(c, 403, "SIGNATURE_INVALID", "この場所は期限が切れたか、正しくありません");
     // 付けた本人を証跡の主語にする。資料の行が無い（消した）置き場は出さない。
     // 顔・ロゴ・請求書の PDF は「その参照の url を最後に受け取った人」が主で、actor_from の印を証跡に残す（D-192.9・K-1567）
-    const own = await q1<{ v: { tenant_id: string; member_id: string; actor_from?: "last_sign" } | null }>(
-      "select app.attachment_owner($1) as v",
-      [ref],
-    );
+    const own = await q1<{ v: FileOwner | null }>("select app.attachment_owner($1) as v", [ref]);
     if (!own?.v) return bad(c, 404, "FILE_NOT_FOUND", "その資料はもうありません");
     const g = await d.objects.open({ tenantId: own.v.tenant_id, userId: own.v.member_id, role: "member" }, ref, {
       ttlSec: exp - Math.floor(Date.now() / 1000), // 送り先の期限は、受け取った URL の残りを超えない
       ...(own.v.actor_from ? { actorFrom: own.v.actor_from } : {}),
+      fileName: own.v.name ?? null,
+      download: c.req.query("dl") === "1", // 開ける種類でも保存にする（K-2066。保存に倒すだけなので署名に入れない）
     });
     if (g.status !== "done") return bad(c, 404, "FILE_NOT_FOUND", g.reason);
     // 関数の答えに載らない大きさは、置き場の期限つき URL へ送る（K-2063）
     if ("redirect" in g.value) return c.redirect(g.value.redirect, 302);
+    // 種類・名前・守りの頭は関門 C4 が決める（上げた人の言い分のまま返さない・K-2066）
     return new Response(g.value.body as unknown as BodyInit, {
-      headers: { "content-type": g.value.meta.contentType, "content-length": String(g.value.meta.size) },
+      headers: { ...g.value.headers, "content-length": String(g.value.meta.size) },
     });
   });
   // 答え（許すか・一言・問い合わせの答え）を Bridge が取りに来る

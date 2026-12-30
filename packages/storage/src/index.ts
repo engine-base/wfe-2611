@@ -5,6 +5,7 @@ import type { TenantContext } from "@kaname/db/context";
 import type { Repository } from "@kaname/db/repository";
 import { UUID_RE, uuidv7 } from "@kaname/db/id";
 import { metaOf, PART_BYTES, placeSignedPut, readSignedPut, signedPutUrl } from "./signed-put.js";
+import { servedAs } from "./served.js";
 
 export interface ObjectMeta {
   size: number;
@@ -33,7 +34,14 @@ export interface ExternalSigner {
   presignGet(url: URL, ttlSeconds: number): Promise<string | null>;
   /** 置き場の鍵（参照）の物を、ブラウザや PC が直に読む期限つきの URL（大きい物を口の答えに載せない・K-2063）。
    *  置き場の名前（バケット）を知らない signer は持たない（そのときは口が体を返す） */
-  presignRead?(key: string, o: { contentType: string; fileName: string; ttlSec: number }): Promise<string>;
+  presignRead?(key: string, o: PresignReadOptions): Promise<string>;
+}
+/** disposition は送り先が返す Content-Disposition（servedAs が作る）。無ければ、fileName（英数字）でその場で開く形 */
+export interface PresignReadOptions {
+  contentType: string;
+  fileName: string;
+  ttlSec: number;
+  disposition?: string;
 }
 /** 上げ先を出すときの指定（K-950）。localBase は上げ先の受け口の住所（口の /api/uploads/local） */
 export interface PresignPutOptions {
@@ -195,23 +203,33 @@ export class ObjectStore {
   }
 
   /** 署名 URL の受け口が返す物。外の置き場が在り、口の答えに載らない大きさなら、置き場の期限つき URL（redirect）。ほかは体。
-   *  権限・保持期間・証跡（object.get）は get と同じ */
+   *  権限・保持期間・証跡（object.get）は get と同じ。種類・名前・その場で開くか保存かは servedAs が決め、体の時は headers をそのまま答えに付ける。
+   *  fileName は元のファイル名（無ければ参照の id）、download は開ける種類でも保存にする（K-2066） */
   async open(
     ctx: TenantContext,
     ref: string,
-    o: { ttlSec: number; actorFrom?: "last_sign" },
-  ): Promise<Outcome<{ redirect: string } | { body: Uint8Array; meta: ObjectMeta }>> {
-    const opts = o.actorFrom ? { actorFrom: o.actorFrom } : undefined;
+    o: { ttlSec: number; actorFrom?: "last_sign"; fileName?: string | null; download?: boolean },
+  ): Promise<Outcome<{ redirect: string } | { body: Uint8Array; meta: ObjectMeta; headers: Record<string, string> }>> {
+    const id = parseRef(ref)?.id ?? "file";
+    const serve = { name: o.fileName, fallback: id, download: o.download };
+    const direct = async () => {
+      const r = await this.get(ctx, ref, o.actorFrom ? { actorFrom: o.actorFrom } : undefined);
+      if (r.status !== "done") return r;
+      const { body, meta } = r.value;
+      const { headers } = servedAs({ ...serve, contentType: meta.contentType, body });
+      return { ...r, value: { body, meta, headers } };
+    };
     const presign = this.o.externalSigner?.presignRead?.bind(this.o.externalSigner);
-    if (!presign || !this.allowed(ref, ctx)) return this.get(ctx, ref, opts);
+    if (!presign || !this.allowed(ref, ctx)) return direct();
     const meta = await metaOf(this.driver, ref);
     // 無い・保持期間を過ぎた・答えに載る大きさは、今までどおり get が決める
     if (!meta || meta.size <= INLINE_MAX_BYTES || (meta.expiresAt && meta.expiresAt.getTime() < Date.now()))
-      return this.get(ctx, ref, opts);
-    const id = parseRef(ref)!.id;
+      return direct();
+    const as = servedAs({ ...serve, contentType: meta.contentType });
     const redirect = await presign(ref, {
-      contentType: meta.contentType,
-      fileName: meta.contentType === "application/pdf" ? `${id}.pdf` : id,
+      contentType: as.contentType,
+      fileName: as.contentType === "application/pdf" ? `${id}.pdf` : id,
+      disposition: as.disposition,
       ttlSec: Math.min(Math.max(Math.floor(o.ttlSec), 10), EXTERNAL_TTL_SEC),
     });
     return { status: "done", value: { redirect }, auditId: await this.auditGet(ctx, ref, meta.size, o.actorFrom) };
@@ -365,6 +383,7 @@ export class ObjectStore {
   }
 }
 
+export { dispositionOf, fileNameOf, servedAs, type Served, type ServeInput } from "./served.js";
 export {
   s3Client,
   s3Driver,
