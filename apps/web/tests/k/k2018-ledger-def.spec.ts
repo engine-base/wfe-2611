@@ -246,29 +246,34 @@ test("K2018-UI-010 保存の失敗：答えが 503 E-PAGE-003 なら正本の文
   await expect(stageRows(page)).toHaveCount(3);
 });
 
-test("K2018-UI-011 準備中の形：「台帳を足す」「段階を足す」「追加項目を足す」と段階の「名前を変える」は押せない形で title に「（準備中）」。押しても口を呼ばず、行は変わらない", async ({
+test("K2018-UI-011 足す・変えるの押す物：「台帳を足す」「段階を足す」「追加項目を足す」と段階の「名前を変える」は押せる形で「（準備中）」の字が無い。押すと小窓が開き、やめると口を呼ばず行は変わらない（小窓の中は K2064-UI-001 から）", async ({
   page,
 }) => {
   const m = await openDefs(page);
-  for (const name of ["台帳を足す", "段階を足す", "追加項目を足す"]) {
-    await expectDisabled(btn(page, name));
-    await expect(btn(page, name)).toHaveAttribute("title", `${name}（準備中）`);
+  for (const [name, title] of [
+    ["台帳を足す", "台帳を足す"],
+    ["段階を足す", "段階を足す"],
+    ["追加項目を足す", "追加項目を足す"],
+    ["段階「提案」の名前を変える", "段階「提案」の名前を変える"],
+  ] as const) {
+    await expect(btn(page, name)).toBeEnabled();
+    await expect(btn(page, name)).not.toHaveAttribute("title", /準備中/);
+    await btn(page, name).click();
+    const d = page.getByRole("dialog", { name: title, exact: true });
+    await expect(d).toBeVisible();
+    await d.getByRole("button", { name: "やめる", exact: true }).click();
+    await expect(d).toHaveCount(0);
   }
-  const rename = btn(page, "段階「提案」の名前を変える");
-  await expectDisabled(rename);
-  await expect(rename).toHaveAttribute("title", "名前を変える（準備中）");
-  await rename.dispatchEvent("click");
-  await btn(page, "段階を足す").dispatchEvent("click");
   await expect(stageRows(page)).toHaveCount(5);
-  await expect.poll(() => [m.reads, m.saves.length]).toEqual([1, 0]);
+  await expect.poll(() => [m.reads, m.saves.length, m.creates.length]).toEqual([1, 0, 0]);
 });
 
-test("K2018-UI-012 0 個：口の data が空で can_manage が true なら「まだ台帳がありません」と準備中の「台帳を足す」だけが出て、グループを選ぶ欄・タブ・「保存する」は無い", async ({
+test("K2018-UI-012 0 個：口の data が空で can_manage が true なら「まだ台帳がありません」と押せる「台帳を足す」だけが出て、グループを選ぶ欄・タブ・「保存する」は無い", async ({
   page,
 }) => {
   await openDefs(page, { defs: [] });
   await expect(page.getByRole("region", { name: "まだ台帳がありません", exact: true })).toBeVisible();
-  await expectDisabled(btn(page, "台帳を足す"));
+  await expect(btn(page, "台帳を足す")).toBeEnabled();
   await expect(page.getByLabel("どのグループの台帳か", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(saveBtn(page)).toHaveCount(0);

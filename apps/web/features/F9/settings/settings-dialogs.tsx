@@ -67,6 +67,8 @@ export interface AddDialogProps {
   busy: boolean;
   onSubmit: () => void;
   onClose: () => void;
+  /** 決めるボタンの字（既定は「足す」。今ある物を直す小窓は別の字を渡す・K-2064） */
+  submitLabel?: string;
   /** 欄 */
   children: ReactNode;
 }
@@ -94,7 +96,7 @@ export function AddDialog(p: AddDialogProps) {
             やめる
           </Button>
           <Button onClick={submit} loading={p.busy}>
-            足す
+            {p.submitLabel ?? "足す"}
           </Button>
         </>
       }

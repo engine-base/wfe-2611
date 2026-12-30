@@ -58,6 +58,8 @@ export interface LedgerMetaA {
   can_manage: boolean;
   ai: LedgerAiA | null;
   field_types: readonly LedgerTypeA[];
+  /** 数と字の上限（口の値。画面に数を持たない） */
+  limits?: Readonly<Record<string, number>>;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -80,6 +82,10 @@ export const withFills = (d: LedgerDefA): LedgerDefA => (Array.isArray(d.fills) 
 export function isLedgerMeta(v: unknown): v is LedgerMetaA {
   return isObj(v) && typeof v["can_manage"] === "boolean" && Array.isArray(v["field_types"]);
 }
+
+/** 上限の値（答えに無ければ画面では止めず、口に任せる） */
+export const limitOf = (meta: Pick<LedgerMetaA, "limits">, key: string): number =>
+  meta.limits?.[key] ?? Number.POSITIVE_INFINITY;
 
 /** 項目の種類の字：表の label。選び肢を持つ種類は「label（選び肢を「／」でつなぐ）」。表に無い種類は鍵の字のまま */
 export function typeText(f: Pick<LedgerFieldA, "type" | "options">, types: readonly LedgerTypeA[]): string {
