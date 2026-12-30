@@ -1,5 +1,6 @@
 // K-2068 の端から端の試験（並び P-35）：一覧の「CSV で取り込む」で、CSV の行を本物のチケットにする流れ（PC の形だけ。スマホの幅には入口を出さない決め）
 import { expect, type Browser, type Locator, type Page } from "@playwright/test";
+import { expectDisabled } from "./hydrated";
 import { admin, uniq } from "./api";
 import { md, propRow, sameGroupMate, scopeIdOf, type Hand } from "./e2e-1";
 import { colleague } from "./e2e-5";
@@ -244,7 +245,7 @@ export async function backlogFlow(h: Hand, me: Newcomer): Promise<void> {
     await check(page);
     await expect(listOf(page, "入らない行")).toContainText(["この種別には、必ず入れる追加項目があります"]);
     await expect(dlg(page).getByText(/^入れられる行がありません/)).toBeVisible();
-    await expect(btn(page, "0 件を取り込む")).toBeDisabled();
+    await expectDisabled(btn(page, "0 件を取り込む"));
   } finally {
     await admin("delete from ledger_limits where tenant_id = $1 and key = 'ticket_import_max'", [tenant]);
   }

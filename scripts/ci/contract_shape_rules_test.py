@@ -539,6 +539,8 @@ class ContractShapeRulesTest(unittest.TestCase):
         "apps/api/src/features/F7/search/tickets.ts": [("words.slice(0, input.limit - near.length)", "DB から取った検索の結果の並びを、頼まれた件数にそろえる（入力でない）")],
         # K-475：保存した条件の一覧（DB から上限 +1 件取った行を、超えたかを見た後に上限の 500 件に戻す・K-351 の credentials/list.ts と同じ形）
         "apps/api/src/features/F7/saved-views/list.ts": [("rows.slice(0, LIST_MAX)", "DB から上限 +1 件取った行を、超えたかを見た後に上限の 500 件に戻す（入力でない）")],
+        # K-2067：CSV の日付が暦に在るかを、組み直した日付と比べて見る（在れば元の日付をそのまま使う）
+        "apps/api/src/features/F4/ticket-import/values.ts": [("toISOString().slice(0, 10)", "暦に在る日かを比べるために日付の形にする（入力でない）")],
         "apps/api/src/features/F4/create-ticket/input.ts": [("toISOString().slice(0, 10)", "日本時間の今日を日付の形にする（入力でない）")],
         "apps/api/src/features/F1/sign-up/index.ts": [("reason.slice(0, 200)", "外の照合サービスの失敗の理由を記録と運営への知らせに残す（入力でない）")],
         "apps/api/src/features/F1/sign-up/pwned.ts": [("hash.slice(0, 5)", "漏れたパスワードの照合に送るハッシュの頭 5 字（k-匿名・入力でない）")],

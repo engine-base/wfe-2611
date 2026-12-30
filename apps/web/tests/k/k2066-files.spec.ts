@@ -2,6 +2,7 @@
 //   行 ID は 11_tickets/K-2066.md の表と 1 対 1。会話の欄は k2066-files-talk.spec.ts、下見の状態と幅は k2066-files-mock.spec.ts。
 //   本物の口まで通す端から端の試験は別（07_qa/decision-e2e.json）。固定の待ちは使わない
 import { expect, test, type Page } from "@playwright/test";
+import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
 import { showDock } from "../_lib/dock";
 import { BASE_DOC, TID, bodyServer, finishBtn, mockBodyEdit, startEdit, typeAtEnd } from "./body-edit-mock";
@@ -28,7 +29,7 @@ test("K2066-UI-001 やり取り：選ぶと 3MB ずつ上がり、書き込む�
   await expect
     .poll(() => f.puts.map((p) => /&part=.*$/.exec(p)?.[0]))
     .toEqual(["&part=1&parts=3", "&part=2&parts=3", "&part=3&parts=3"]);
-  await expect(sendBtn(page), "言葉が無いと書き込めない").toBeDisabled();
+  await expectDisabled(sendBtn(page), "言葉が無いと書き込めない");
   await expect(panel(page)).toContainText("ファイルに添える言葉を書くと書き込めます");
   await box(page).fill("見積書を付けます");
   await sendBtn(page).click();
@@ -68,7 +69,7 @@ test("K2066-UI-002 やり取り：上げている間は「やめる」、上げ�
   const go = f.hold();
   await choose(page, clip(page), [file("a.pdf")]);
   await expect(panel(page)).toContainText("ファイルを上げています。終わると書き込めます");
-  await expect(sendBtn(page)).toBeDisabled();
+  await expectDisabled(sendBtn(page));
   await btn(panel(page), "a.pdfを上げるのをやめる").click();
   await expect(panel(page).getByRole("list", { name: "付けた資料" })).toHaveCount(0);
   await expect(sendBtn(page)).toBeEnabled();
@@ -78,7 +79,7 @@ test("K2066-UI-002 やり取り：上げている間は「やめる」、上げ�
   await choose(page, clip(page), [file("b.pdf")]);
   await expect(panel(page)).toContainText("上げられませんでした。もう一度上げてください");
   await expect(panel(page)).toContainText("上げられなかったファイルを外すか、もう一度上げると書き込めます");
-  await expect(sendBtn(page)).toBeDisabled();
+  await expectDisabled(sendBtn(page));
   f.on.put = () => ({ status: 200, body: {} });
   await btn(panel(page), "b.pdfをもう一度上げる").click();
   await expect(btn(panel(page), "b.pdfをもう一度上げる")).toHaveCount(0);

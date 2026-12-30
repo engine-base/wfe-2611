@@ -1,6 +1,7 @@
 // K-2067「チケットを CSV で取り込む」の画面の試験（実 Chrome）。口は網の手前で差し替える（list-mock.ts と、この中の mockImport）。固定の待ちは使わない。
 //   行 ID（K2067-UI-…）は 11_tickets/K-2067.md の表に 1 対 1。本物の口と DB は apps/api/test/features/F4/ticket-import.test.ts
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { expectDisabled as expectOff } from "../_lib/hydrated";
 import { kPick } from "../_lib/kselect";
 import { ME, SALES, TASK, expectDisabled, gate, idOf, items, mockList, ok, open, overflowX, rowsOf } from "./list-mock";
 
@@ -119,7 +120,7 @@ test("K2067-UI-001 通しの道：CSV を選ぶ → 列を合わせる → 中�
   await open(page, SCOPED);
   await expect(rowsOf(page)).toHaveCount(3);
   await entry(page).click();
-  await expect(btn(page, "次へ")).toBeDisabled();
+  await expectOff(btn(page, "次へ"));
   await pickCsv(page, CSV);
   await expect(dlg(page).getByText("tickets.csv（4 行）", { exact: true })).toBeVisible();
   await btn(page, "次へ").click();
@@ -212,7 +213,7 @@ test("K2067-UI-003 読めないファイル：Excel・空の CSV は小窓の中
   await entry(page).click();
   await pickCsv(page, "x", "tickets.xlsx");
   await expect(dlg(page).getByRole("alert")).toContainText("Excel のファイルはまだ読めません");
-  await expect(btn(page, "次へ")).toBeDisabled();
+  await expectOff(btn(page, "次へ"));
   await pickCsv(page, "件名\n");
   await expect(dlg(page).getByRole("alert")).toContainText("取り込める行がありません");
   // 「件名\r\n見積」の Shift_JIS
@@ -234,11 +235,11 @@ test("K2067-UI-004 題名の列が無いと確かめに進めない。1 件も�
   await entry(page).click();
   await pickCsv(page, "空の列,用件\n,見積\n,請求");
   await btn(page, "次へ").click();
-  await expect(btn(page, "中身を確かめる")).toBeDisabled();
+  await expectOff(btn(page, "中身を確かめる"));
   await kPick(page, box(page, "題名の列"), "空の列");
   await btn(page, "中身を確かめる").click();
   await expect(dlg(page).getByText("入れられる行がありません", { exact: false })).toBeVisible();
-  await expect(btn(page, "0 件を取り込む")).toBeDisabled();
+  await expectOff(btn(page, "0 件を取り込む"));
   await btn(page, "戻る").click();
   await kPick(page, box(page, "題名の列"), "用件");
   await btn(page, "中身を確かめる").click();
@@ -287,7 +288,7 @@ test("K2067-UI-006 重ね押しと途中で切れた時：答えを待つ間は�
   await toCheck(page);
   await btn(page, "2 件を取り込む").click();
   await expect.poll(() => sent.commits).toBe(1);
-  await expect(btn(page, "やめる")).toBeDisabled();
+  await expectOff(btn(page, "やめる"));
   await btn(page, "2 件を取り込む").click({ force: true });
   await page.keyboard.press("Escape");
   await expect(dlg(page)).toBeVisible();

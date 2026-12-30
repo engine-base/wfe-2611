@@ -2,6 +2,7 @@
 //   土台は approve-complete.harness.ts の mockApi、書く口は f5-more-kit.ts の layer に控える。固定の待ちは使わない。
 //   行 ID は 11_tickets/K-2069.md の表と 1 対 1
 import { expect, test, type Page } from "@playwright/test";
+import { expectDisabled } from "../_lib/hydrated";
 import {
   A_OPEN,
   ME,
@@ -137,7 +138,7 @@ test("K2069-UI-032 「やめる」は何も送らずに閉じ、焦点が［自�
   await returnToMe(page);
   await act(page).click();
   await text(page).fill(" 　\n");
-  await expect(save(page)).toBeDisabled();
+  await expectDisabled(save(page));
   await box(page).getByRole("button", { name: "やめる", exact: true }).click();
   await expect(box(page)).toHaveCount(0);
   await expect(act(page)).toBeFocused();
@@ -184,7 +185,7 @@ test("K2069-UI-034 先に別の画面で直されていた（409 E-APR-020・版
   await save(page).click();
   await expect(noticeOf(page)).toContainText("先に別の画面で成果物が直されていました（版 5）");
   await expect(text(page)).toHaveValue(FIXED);
-  await expect(save(page)).toBeDisabled();
+  await expectDisabled(save(page));
 });
 
 test("K2069-UI-035 口が落ちている（503）・断られた（403）：正本の文を出し、書いた字は残り、もう一度押すと通る。今は直せない（409 E-STP-002）なら面を閉じて文を出す", async ({

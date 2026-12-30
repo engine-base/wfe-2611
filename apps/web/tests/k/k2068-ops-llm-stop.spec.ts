@@ -2,6 +2,7 @@
 //   運営の画面に「上限に届いて停止中」（PC）。ログイン・口・DB は本物。
 //   直に置く物は 2 つ：試験だけのプラン（上限のあるプランの会社だけが費用の表に出る）と、使った量（有料の AI を呼ばないため）。どちらも自分の会社だけ。行は 11_tickets/K-2068.md
 import { expect, test } from "@playwright/test";
+import { expectDisabled } from "../_lib/hydrated";
 import { admin, hideRealBridge, uniq } from "../_lib/api";
 import { expectArrived } from "../_lib/arrive";
 import { opsDesk, ownPlan, passKeyAgain, respRow, tenantOf, type OpsDesk, type OwnPlan } from "../_lib/e2e-4";
@@ -54,7 +55,7 @@ test("K2068-UI-403 運営が会社に運営のキーを許して上限を付け�
   // 会社の管理者：運営の許可が無い間は運営マネージドを選べず、頼み方が書いてある
   const managed = page.locator('input[name="llm-default"][value="managed"]');
   await openScreen(page, { path: "/settings/llm", h1: "AI の動かし方" });
-  await expect(managed, "許可の前は選べない").toBeDisabled();
+  await expectDisabled(managed, "許可の前は選べない");
   await expect(page.getByText("運営に問い合わせて許可を頼んでください", { exact: false })).toBeVisible();
 
   // 運営：申請の無い会社（不要）の行から、最初の許可をする

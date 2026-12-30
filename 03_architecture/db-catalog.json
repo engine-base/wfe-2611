@@ -57,6 +57,10 @@
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"
   },
+  "attachment_settings": {
+   "class": "internal",
+   "why": "付けるファイルの大きさ・数・断る種類の既定。口は関数を通して読む（K-2066）"
+  },
   "attachments": {
    "class": "skeleton",
    "why": "第1フェーズの口が使う（08_api/endpoints.json）"

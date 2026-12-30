@@ -43,6 +43,7 @@ export function AiConditionBox({ text, onText, state, onAsk, onStop }: Props) {
   const noteId = useId();
   const thinking = state.kind === "thinking";
   const note = noteOf(state);
+  const failed = state.kind === "failed";
   return (
     <>
       <form
@@ -78,8 +79,8 @@ export function AiConditionBox({ text, onText, state, onAsk, onStop }: Props) {
       {note ? (
         <p
           id={noteId}
-          className={state.kind === "failed" ? "k-f7-saved-cond-error" : "k-f7-saved-note"}
-          role={state.kind === "failed" ? "alert" : "status"}
+          className={failed ? "k-f7-saved-cond-error" : "k-f7-saved-note"}
+          role={failed ? "alert" : "status"}
         >
           {note}
         </p>
