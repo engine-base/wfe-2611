@@ -164,9 +164,14 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
     if (kept) setText((cur) => cur || kept);
   }, []);
 
+  /** 読みの順番。先に頼んだ読みの答えが、後に頼んだ読みより遅く届いても、新しい会話を古い会話で上書きしない */
+  const asked = useRef(0);
+  const applied = useRef(0);
   const read = useCallback(async (id: string) => {
+    const turn = ++asked.current;
     const r = await call("getConversation", { params: { id }, screenId: SCREEN }).catch(() => null);
-    if (idRef.current !== id) return;
+    if (idRef.current !== id || turn < applied.current) return;
+    applied.current = turn;
     setStale(!r?.ok);
     if (!r?.ok) return;
     viewRef.current = r.data;

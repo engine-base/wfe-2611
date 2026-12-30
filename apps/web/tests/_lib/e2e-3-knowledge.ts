@@ -142,7 +142,7 @@ export async function uploadToKnowledge(
   await expect(writing.getByRole("textbox", { name: "本文", exact: true })).toContainText(draft.body);
 
   // 直して書き終える
-  const fixed = `${draft.title}（直した）`;
+  const fixed = `${draft.title} 直した版`;
   const desc = "請求書を直す時にも使う";
   const added = "最後に宛名を確かめる";
   await title.fill(fixed);

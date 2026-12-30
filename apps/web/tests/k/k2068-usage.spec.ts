@@ -18,7 +18,8 @@ const box = new Mailbox();
 test.beforeAll(() => box.open());
 test.afterAll(() => box.close());
 
-const LOOP_PC = "MacBook Pro（QA）";
+// つなぐ口は名前の表記ゆらぎをそろえる（全角のかっこは半角になる）
+const LOOP_PC = "MacBook Pro（QA）".normalize("NFKC");
 /** 上の帯の鈴 */
 const BELL = "header.k-bar .k-bell";
 

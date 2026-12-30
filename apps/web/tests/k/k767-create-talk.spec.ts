@@ -315,6 +315,46 @@ test("K767-UI-013 二度押し：［送る］の答えを待つ間は処理中�
   await expect.poll(() => t.starts).toBe(1);
 });
 
+test("K767-UI-023 読みの順番：流れが使えず 2 回読んだ時、先に頼んだ読みの答えが後から届いても、もう出ている AI の返事は消えない", async ({
+  page,
+}) => {
+  const t = await mockCreateTalk(page);
+  t.on.stream = () => null;
+  let reads = 0;
+  let old = false;
+  let release = (): void => undefined;
+  const late = new Promise<void>((done) => (release = done));
+  // 1 回目の読みの答えだけを止めておく。止めている間に言う口と 2 回目の読みが終わる
+  await page.route(
+    (u) => u.pathname === `/api/v1/conversations/${DCONV}`,
+    async (route) => {
+      if (route.request().method() !== "GET" || ++reads > 1) return route.fallback();
+      await late;
+      old = true;
+      return route.fallback();
+    },
+  );
+  await page.route(/\/api\/v1\/ticket_draft_conversations\/[^/]+\/messages$/, async (route) => {
+    if (route.request().method() === "POST") await expect.poll(() => reads).toBe(1);
+    return route.fallback();
+  });
+  t.on.view = () => {
+    const messages = old ? [] : [ME_LINE({ text: CT_SAY }), AI_LINE("案を作りました")];
+    old = false;
+    return { status: 200, body: { data: draftView({ messages }) } };
+  };
+  await openTalk(page);
+  await chatBox(page).fill(CT_SAY);
+  await chatSend(page).click();
+  await expect(bubbles(page)).toHaveCount(2);
+  const arrived = page.waitForEvent("requestfinished", (r) => new URL(r.url()).pathname.endsWith(DCONV));
+  release();
+  await arrived;
+  await chatBox(page).fill("次の言葉");
+  await expect(chatBox(page)).toHaveValue("次の言葉");
+  await expect(bubbles(page)).toHaveCount(2);
+});
+
 test("K767-UI-014 スマホ（375）：作り方の［AI と話して作る］を押すと道に how=ai が付き、会話が入った右のパネルが画面の幅いっぱいに出る。「閉じる」で欄の画面に戻り how=ai が外れる", async ({
   page,
 }) => {
