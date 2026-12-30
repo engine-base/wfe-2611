@@ -453,7 +453,7 @@ test("K1594-UI-013 2,000 件の一覧：開いたときの口は 1 回・描く�
   expect(idsCalls(m)).toHaveLength(0);
 });
 
-test("K1594-UI-014 表示設定の「まとめる」：はじめは「親子」が選ばれ、並べ方に「親子のときは、同じ親の子どうしで並べる」。「状態」「担当」は押せない形のまま。「なし」を押すと前の平らな一覧（答えの順・つまみ無し・件数は空・口は tree を付けない limit=50・「もっと見る」）になり、このブラウザに覚えて開き直しても平ら。「親子」に戻すと木に戻る", async ({
+test("K1594-UI-014 表示設定の「まとめる」：はじめは「親子」が選ばれ、並べ方に「親子のときは、同じ親の子どうしで並べる」。「状態」「担当」も押せる（K-2069）。「なし」を押すと前の平らな一覧（答えの順・つまみ無し・件数は空・口は tree を付けない limit=50・「もっと見る」）になり、このブラウザに覚えて開き直しても平ら。「親子」に戻すと木に戻る", async ({
   page,
 }) => {
   const m = await mockList(page, {
@@ -466,11 +466,9 @@ test("K1594-UI-014 表示設定の「まとめる」：はじめは「親子」�
   let dlg = await settings(page);
   await expect(groupBtn(dlg, "親子")).toHaveAttribute("aria-pressed", "true");
   await expect(groupBtn(dlg, "なし")).toHaveAttribute("aria-pressed", "false");
-  for (const name of ["親子", "なし"]) await expect(groupBtn(dlg, name), name).not.toHaveAttribute("aria-disabled");
-  for (const name of ["状態", "担当"]) await expect(groupBtn(dlg, name), name).toHaveAttribute("aria-disabled", "true");
+  for (const name of ["親子", "状態", "担当", "なし"])
+    await expect(groupBtn(dlg, name), name).not.toHaveAttribute("aria-disabled");
   await expect(dlg).toContainText("親子のときは、同じ親の子どうしで並べる");
-  await groupBtn(dlg, "状態").click({ force: true });
-  await expect(groupBtn(dlg, "親子")).toHaveAttribute("aria-pressed", "true");
   await groupBtn(dlg, "なし").click();
   await expect(groupBtn(dlg, "なし")).toHaveAttribute("aria-pressed", "true");
   await expect(dlg).not.toContainText("親子のときは、同じ親の子どうしで並べる");

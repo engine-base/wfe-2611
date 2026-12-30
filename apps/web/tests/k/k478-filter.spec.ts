@@ -316,7 +316,7 @@ test("K478-UI-014 自分に関わるものの見え方：「上の数字」の�
   expect(await page.evaluate((k) => window.localStorage.getItem(k), MINE_KEY)).not.toBeNull();
 });
 
-test("K478-UI-015 見え方の設定で、まだ使えない項目は押せない形：「今週まで」「自分が担当・承認するものの動き」「表の分け方」の グループ・状態、「入れるもの」の「自分が担当・承認するもの」。チェックも選びも付かず、口を呼ばず、押しても札と右の列は変わらない", async ({
+test("K478-UI-015 見え方の設定で、まだ使えない項目は押せない形：「入れるもの」の「自分が担当・承認するもの」だけ（ほかの 4 つは K-2069 で押せるようにした）。チェックも選びも付かず、口を呼ばず、押しても札と右の列は変わらない", async ({
   page,
 }) => {
   await mockMine(page);
@@ -326,16 +326,17 @@ test("K478-UI-015 見え方の設定で、まだ使えない項目は押せな�
   await settingsBtn(page).click();
   const dlg = page.getByRole("dialog", { name: "自分に関わるものの見え方", exact: true });
   const before = await cards(page).innerText();
-  const pending: [string, string][] = [
-    ["上の数字（つかんで並べ替え）", "今週まで"],
-    ["右に出すもの（つかんで並べ替え）", "自分が担当・承認するものの動き"],
-    ["表の分け方", "グループ"],
-    ["表の分け方", "状態"],
-    ["入れるもの", "自分が担当・承認するもの"],
-  ];
+  const pending: [string, string][] = [["入れるもの", "自分が担当・承認するもの"]];
   for (const [group, name] of pending) {
     const it = pendingItem(dlg.getByRole("group", { name: group, exact: true }), name);
     await expectInert(page, it, name, writes, 1);
   }
+  for (const [group, name] of [
+    ["上の数字（つかんで並べ替え）", "今週まで"],
+    ["右に出すもの（つかんで並べ替え）", "自分が担当・承認するものの動き"],
+    ["表の分け方", "グループ"],
+    ["表の分け方", "状態"],
+  ] as const)
+    await expect(pendingItem(dlg.getByRole("group", { name: group, exact: true }), name), name).toHaveCount(0);
   expect(await cards(page).innerText()).toBe(before);
 });
