@@ -7,6 +7,7 @@ import { API, admin, sha256 } from "./api";
 import { expectArrived } from "./arrive";
 import { button, dialog, type Press } from "./e2e-3";
 import { typeAtEnd } from "./f4-flow";
+import { workOf, type Job } from "./f5-flow";
 import { expectDisabled } from "./hydrated";
 import type { Newcomer } from "./newcomer";
 import type { TestPc } from "./test-pc";
@@ -31,26 +32,20 @@ function allowedOrigins(res: Response | null, page: Page): ReadonlySet<string> {
   return new Set([new URL(page.url()).origin, ...urls]);
 }
 
-interface FileJob {
-  job_id: string;
-  kind: string;
+interface FileJob extends Job {
   attachments: { id: string; name: string; size: number }[];
 }
 /** 試験の PC が、ナレッジのファイルの仕事を受け取り、資料を読み、案を返す（AI の代わり）。返すのは置き場から届いた中身 */
 async function readOnPc(pc: TestPc, draft: { title: string; desc: string; body: string }): Promise<Buffer> {
-  const headers = { "content-type": "application/json", "x-bridge-session": pc.token() ?? "" };
+  const headers = pc.headers();
+  const work = workOf(pc);
   let job: FileJob | null = null;
   await expect
     .poll(
       async () => {
-        const r = await fetch(`${API}/api/v1/bridge/jobs/take`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ protocol: 8, idle: true }),
-        });
-        const got = ((await r.json().catch(() => ({}))) as { data?: { job?: FileJob | null } }).data?.job ?? null;
-        if (got?.kind === "knowledge_file") job = got;
-        return job ? "受け取った" : `まだ（${r.status}）`;
+        const got = await work.take({ idle: true });
+        if (got?.kind === "knowledge_file") job = got as FileJob;
+        return job ? "受け取った" : `まだ（${got?.kind ?? "仕事なし"}）`;
       },
       { message: "PC がファイルの仕事を受け取る", timeout: 40_000 },
     )

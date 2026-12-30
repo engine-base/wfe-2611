@@ -33,6 +33,8 @@ test("K2068-UI-308 PC と使った量：5 時間の枠と週の枠が出る。�
   const ai = "佐藤のAI";
   const hers = await otherPc(browser, mate.token);
   const watch = [watchPage(page), watchPage(hers)];
+  // 口は画面と同じ住所から呼ぶ（空の頁からは呼べない）ので、先に自分の画面を開く
+  expect((await hers.goto("/tickets"))?.status()).toBe(200);
   const bridge = await startAgentBridge(mate.token);
   const second = await pairedPc(hers, mate.token, "もう 1 台の PC");
   try {

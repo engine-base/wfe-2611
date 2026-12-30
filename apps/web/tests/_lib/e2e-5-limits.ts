@@ -136,6 +136,8 @@ export async function planFlow(h: Hand, me: Newcomer, browser: Browser, base: st
   const file = textFile(`2MB の資料-${tag}.txt`, 2 * MB);
   const small = textFile(`小さい資料-${tag}.txt`);
   const plan = await ownPlan(tenant, name);
+  // 案を出す口が受けるプランの鍵の形は英小文字・数字・「_」だけ（製品が作る鍵も同じ形）
+  await admin("update plans set key = replace(key, '-', '_') where id = $1", [plan.id]);
   const desks: OpsDesk[] = [];
   const seat = async (who: string, cap: string): Promise<Page> => {
     const desk = await opsDesk(browser, who, {

@@ -91,15 +91,29 @@ export async function ticketOf(page: Page, me: Newcomer, title: string, sections
   return id;
 }
 
+/** 同じ会社に、いちばん上のグループの下に無い別のグループを 1 つ置く。いちばん上のグループの人からは見えず、その逆も見えない */
+export async function otherGroup(me: Newcomer, name: string): Promise<string> {
+  const [g] = await admin<{ id: string }>(
+    `insert into scopes (tenant_id, name, ticket_prefix)
+     select tenant_id, $2, 'OT' from members where id = $1 returning id`,
+    [me.memberId, name],
+  );
+  return g!.id;
+}
 /** 同じ会社のもう 1 人（招待を受けた人・役は member）。画面は使わない（担当を替える先）。
+ *  scopeId は招待のグループ。渡さなければ、招待を受ける口がいちばん上のグループ（登録した人と同じ）に入れる。
  *  招待の行を置き、受ける口を通し、今の版の規約に同意させる（api.ts の viewerViaApi と同じ道。あちらは役 viewer で会社も新しく作るので使えない） */
-export async function teammate(me: Newcomer, name = "同僚"): Promise<{ memberId: string; token: string }> {
+export async function teammate(
+  me: Newcomer,
+  name = "同僚",
+  scopeId: string | null = null,
+): Promise<{ memberId: string; token: string }> {
   const tenant = await admin<{ t: string }>("select tenant_id as t from members where id = $1", [me.memberId]);
   const token = randomBytes(24).toString("base64url");
   const email = uniqEmail();
   await admin(
-    "insert into invitations (tenant_id, email, role_id, token_hash, expires_at, created_by) values ($1, $2, 'member', $3, now() + interval '7 days', $4)",
-    [tenant[0]!.t, email, sha256(token), me.memberId],
+    "insert into invitations (tenant_id, email, role_id, token_hash, expires_at, created_by, scope_id) values ($1, $2, 'member', $3, now() + interval '7 days', $4, $5)",
+    [tenant[0]!.t, email, sha256(token), me.memberId, scopeId],
   );
   // 招待は契約の口で受ける（K-337 で前の道すじから移した・切る段で替えた）。受諾は今の版に同意したことにする（K-332）
   const r = await api<{ data: { token: string } }>(

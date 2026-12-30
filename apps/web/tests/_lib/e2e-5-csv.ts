@@ -179,7 +179,8 @@ export async function csvFlow(h: Hand, me: Newcomer, browser: Browser, base: str
   try {
     const at = other.hand.page;
     await openBell(at);
-    const line = `${me.name}さんが CSV で取り込んだチケットの担当者になりました`;
+    // お知らせの人の呼び方は姓（表示名の最初の空白の前・features/F7/notice/notice-text.ts の callOf）
+    const line = `${me.name.split(/\s/)[0]}さんが CSV で取り込んだチケットの担当者になりました`;
     await expect(noticeRow(at, line)).toHaveCount(1);
     expect((await asPerson(at, mate.token, "GET", `/ticket_imports/${id}`)).status, "ほかの人は読めない").toBe(404);
     expect(other.watch.take(), "2 人目の画面の誤りと 5xx が 0").toEqual([]);

@@ -40,7 +40,7 @@ import {
   writeBody,
 } from "./f4-flow";
 import type { Newcomer } from "./newcomer";
-import { asPerson, teammate } from "./prep";
+import { asPerson, otherGroup, teammate } from "./prep";
 import { openSlash, slashItem } from "../k/doc-tools-kit";
 
 const h1 = (page: Page, title: string): Locator => page.getByRole("heading", { level: 1, name: title, exact: true });
@@ -68,7 +68,7 @@ async function shownOnDetail(page: Page, doc: Sample, shot: Sample): Promise<voi
 /** 詳細の「…」→「複製する」：添付も写り、写した先でも同じ中身が開く */
 async function duplicateKeepsFiles(h: Hand, title: string, doc: Sample, shot: Sample): Promise<void> {
   const { page } = h;
-  await press(h, page.locator("header.k-page-head .k-f4-more-btn"));
+  await press(h, button(page, "ほかの操作"));
   await press(h, page.getByRole("menuitem", { name: "複製する", exact: true }));
   await expect(dupDialog(page)).toBeVisible();
   await expect(dupCheck(page, "添付")).toBeChecked();
@@ -149,7 +149,8 @@ const postWith = (page: Page, text: string): Locator =>
 export async function messageFlow(h: Hand, me: Newcomer, browser: Browser, base: string): Promise<void> {
   const { page } = h;
   const mate = await sameGroupMate(me, "同じ組 花子");
-  const outsider = await teammate(me, "別の組 次郎");
+  const elsewhere = await otherGroup(me, "別の組");
+  const outsider = await teammate(me, "別の組 次郎", elsewhere);
   const tag = uniq();
   const title = `資料を渡す ${tag}`;
   const words = `控えを付けます ${tag}`;
@@ -183,8 +184,9 @@ export async function messageFlow(h: Hand, me: Newcomer, browser: Browser, base:
     await showDock(at, "talk");
     const open = button(postWith(at, words), `${file.name}を開く`);
     await opensSame(other.hand, postWith(at, words), file);
-    // 画面を開いたままグループを外れたら、押しても開かず、窓が閉じて訳が出る
-    await admin("update members set scope_id = null where id = $1", [mate.memberId]);
+    // 画面を開いたままチケットが別のグループへ移ったら、押しても開かず、窓が閉じて訳が出る。
+    //   人をグループから外すと、権限が変わってログインが切れるので、断りの訳までは届かない（守りはセッションの側・G-14）
+    await admin("update tickets set scope_id = $2 where id = $1", [id, elsewhere]);
     const popup = at.waitForEvent("popup");
     await press(other.hand, open);
     const tab = await popup;
@@ -227,7 +229,7 @@ export async function aiFlow(h: Hand, me: Newcomer): Promise<void> {
     const given = (job as unknown as { attachments: GivenFile[] }).attachments;
     expect(given.map((x) => x.name)).toEqual([file.name]);
     const r = await fetch(`${API}/api/v1/bridge/files/${given[0]!.id}?job_id=${job.job_id}`, {
-      headers: { "x-bridge-session": a.pc.token() ?? "" },
+      headers: a.pc.headers(),
     });
     expect(r.status, "PC が資料の住所を受け取れる").toBe(200);
     const got = await readUrl(((await r.json()) as { data: { url: string } }).data.url);

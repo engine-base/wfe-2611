@@ -65,6 +65,8 @@ export interface TestPc {
   machineId: string;
   /** Kaname が返した PC の印（"kpc_…"）。つながる前は空 */
   token: () => string | null;
+  /** この PC から口を呼ぶ時の頭（PC の印と、本物の Bridge の名乗り）。名乗りが違うと、口は別の端末と見て PC の印を閉じる（401） */
+  headers: () => Record<string, string>;
   /** Bridge の窓にコードを入れる（main.ts の claim と同じく pairing.ts の claimCode で引き取る） */
   enterCode: (code: string) => Promise<ClaimReply>;
   /** 生きている知らせを 1 回送る（輪の知らせと同じ形）。返すのは口の答えの番号 */
@@ -120,6 +122,15 @@ export function testPc(label: string): TestPc {
     label,
     machineId,
     token: () => token,
+    headers: () => {
+      if (!token) throw new Error("まだつながっていない PC は口を呼ばない");
+      return {
+        "content-type": "application/json",
+        "x-bridge-session": token,
+        "user-agent": b.pairing.BRIDGE_UA,
+        "x-forwarded-for": ip,
+      };
+    },
     enterCode,
     beat: async () => {
       if (!token) throw new Error("まだつながっていない PC は知らせない");
