@@ -2,9 +2,9 @@
 // 運営：開示資料 /ops/disclosure（K-2012・D-085）。見た目だけ（値は props・口は呼ばない）
 //   表は 3 つとも、今の運営の画面と同じ表（幅で出し分ける表＝features/V2/ops-list.tsx の OpsList。版とサブプロセッサには絞り込みの札・探す欄）。
 //   新しい版が全社に届くまでの流れも同じ表（いつ・誰が・何を・進み）：狭い幅は 1 行 1 枚の組になり、右の列が画面の外に出ない
-import { Plus, Send, Undo2, Upload } from "lucide-react";
+import { FileText, Plus, Send, Undo2, Upload } from "lucide-react";
 import { Badge, Button, Callout, Empty, ErrorState, LoadingBody, PageBody } from "@/components/k";
-import { PageHeader, Section } from "@/components/k";
+import { PageHeader, Row, Section } from "@/components/k";
 import { type BadgeTone } from "@/components/k";
 import { type RespColumn } from "@/features/F12/shared/resp-table";
 import { HeadActs } from "@/features/V2/head-acts";
@@ -28,8 +28,14 @@ export interface DpaView {
   version: string;
   /** 法務が確かめた日と中身 */
   checked: string;
-  /** 締結した会社の数 */
-  signed: number;
+  /** 置いた PDF の名前と大きさ */
+  file?: string;
+  /** 置いた時と人 */
+  placed?: string;
+  /** 会社に出ている版と同じか（false の時だけ、まだ出ていない事を字で出す） */
+  live?: boolean;
+  /** 締結した会社の数（数の出どころの表がまだ無いので、本体は渡さない＝行を出さない） */
+  signed?: number;
 }
 export interface SubprocessorRow {
   id: string;
@@ -64,6 +70,10 @@ export interface OpsDisclosureViewProps {
   canEdit?: boolean;
   /** 「サブプロセッサを足す」を押した時（無ければ準備中の形） */
   onAddSubprocessor?: () => void;
+  /** 「雛形を置く」「雛形を差し替える」を押した時（無ければ準備中の形） */
+  onPlaceDpa?: () => void;
+  /** 「PDF を開く」を押した時（無ければ出さない） */
+  onOpenDpa?: () => void;
 }
 
 export const READONLY_TITLE = "「お知らせ」ができる運営の人だけが変えられます";
@@ -200,13 +210,13 @@ export function OpsDisclosureView(p: OpsDisclosureViewProps) {
 }
 
 function DisclosureBody({ p, canEdit }: { p: OpsDisclosureViewProps; canEdit: boolean }) {
+  const placeLabel = p.dpa ? "雛形を差し替える" : "雛形を置く";
   return (
     <>
       <Section title="開示資料の版">
         {p.versions.length === 0 ? (
           <Empty title="まだ版がありません">
-            「新しい版を出す」を押すと、設計から第 1 版を作ります。出すと全社にお知らせが出て、会社の開示資料の画面と
-            PDF に載ります。
+            「新しい版を出す」を押すと、設計から第 1 版を作ります。出すと、全社のお知らせの一覧に載ります。
           </Empty>
         ) : (
           <Stack>
@@ -247,19 +257,36 @@ function DisclosureBody({ p, canEdit }: { p: OpsDisclosureViewProps; canEdit: bo
             <KV
               items={[
                 { k: p.dpa.version, v: p.dpa.checked },
-                { k: "締結済み", v: `${p.dpa.signed} 社（会社の詳細の「証跡とサポートアクセス」に PDF）` },
+                ...(p.dpa.file ? [{ k: "PDF", v: p.dpa.file }] : []),
+                ...(p.dpa.placed ? [{ k: "置いた時", v: p.dpa.placed }] : []),
+                ...(p.dpa.signed === undefined
+                  ? []
+                  : [{ k: "締結済み", v: `${p.dpa.signed} 社（会社の詳細の「証跡とサポートアクセス」に PDF）` }]),
               ]}
             />
           ) : (
             <Note>まだ雛形がありません。法務の確認が済んだ PDF を置いてください。</Note>
           )}
+          {p.dpa?.live === false ? (
+            <Note>この雛形は、まだ会社に出ていません。次に新しい版を出した時に会社に出ます。</Note>
+          ) : null}
           <Note>締結は会社ごとに、問い合わせから受けます。</Note>
-          <div>
-            {/* PDF を選んで置く小窓はまだ無い（準備中の形） */}
-            <Button variant="outlined" icon={<Upload size={14} />} {...soon(p.dpa ? "雛形を差し替える" : "雛形を置く")}>
-              {p.dpa ? "雛形を差し替える" : "雛形を置く"}
+          <Row>
+            {/* 置く小窓（dialogs.tsx の DpaDialog）は入れ物が開く。押したときの関数が無ければ準備中の形 */}
+            <Button
+              variant="outlined"
+              icon={<Upload size={14} />}
+              {...(!canEdit ? locked(false) : p.onPlaceDpa ? {} : soon(placeLabel))}
+              onClick={canEdit ? p.onPlaceDpa : undefined}
+            >
+              {placeLabel}
             </Button>
-          </div>
+            {p.dpa && p.onOpenDpa ? (
+              <Button variant="ghost" icon={<FileText size={14} />} onClick={p.onOpenDpa}>
+                PDF を開く
+              </Button>
+            ) : null}
+          </Row>
         </Stack>
       </Section>
       <Section title="サブプロセッサ">

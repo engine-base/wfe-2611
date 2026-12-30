@@ -1,12 +1,15 @@
 import type { V2Screen } from "@/features/V2/types";
 import {
   OPS_DISCLOSURE,
+  OPS_DISCLOSURE_DPA_PENDING,
   OPS_DISCLOSURE_EMPTY,
   OPS_DISCLOSURE_MIN_EFFECTIVE,
   OPS_DISCLOSURE_NO_DIFF,
   OPS_DISCLOSURE_READONLY,
   OPS_DISCLOSURE_SUB_PENDING,
+  dpaMockForm,
 } from "./sample";
+import { DPA_NOT_PDF } from "./disclosure-shape";
 import { OpsDisclosureFlow } from "./flow";
 
 export const SCREEN: V2Screen = {
@@ -63,6 +66,42 @@ export const SCREEN: V2Screen = {
           minEffective={OPS_DISCLOSURE_MIN_EFFECTIVE}
         />
       ),
+    },
+    {
+      key: "dpa-form",
+      label: "DPA の雛形を置く小窓（PDF・法務が確かめた日・確かめた中身）",
+      render: () => <OpsDisclosureFlow key="dpa-form" init={OPS_DISCLOSURE_EMPTY} today="12/27" open="dpa" />,
+    },
+    {
+      key: "dpa-uploading",
+      label: "DPA の雛形の PDF を上げている途中（やめると置かずに止まる）",
+      render: () => (
+        <OpsDisclosureFlow
+          key="dpa-uploading"
+          init={OPS_DISCLOSURE}
+          today="12/27"
+          open="dpa"
+          dpaStart={{ form: dpaMockForm(), phase: "uploading" }}
+        />
+      ),
+    },
+    {
+      key: "dpa-refused",
+      label: "PDF でないファイルを断った",
+      render: () => (
+        <OpsDisclosureFlow
+          key="dpa-refused"
+          init={OPS_DISCLOSURE}
+          today="12/27"
+          open="dpa"
+          dpaStart={{ form: { ...dpaMockForm(), file: null }, error: DPA_NOT_PDF }}
+        />
+      ),
+    },
+    {
+      key: "dpa-pending",
+      label: "DPA の雛形を置いた後で、まだ会社に出ていない",
+      render: () => <OpsDisclosureFlow key="dpa-pending" init={OPS_DISCLOSURE_DPA_PENDING} today="12/27" />,
     },
     {
       key: "readonly",
