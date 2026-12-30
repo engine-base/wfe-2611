@@ -1,10 +1,10 @@
 # K-472 チケットの一覧（listTickets・GET /api/v1/tickets）の絞り込みの受け皿
 #   本体 05_flow/screen_api.py にあった listTickets の 3 行（QUERIES・META・LIST_DETAILS）をここへ移した（同じ鍵を 2 つの断片が持てないので、前からの行を直す葉はこの葉だけ）。
 #   この断片の行を K-473（QUERIES・LIST_DETAILS の sort・QUERY_RANGES の行）・K-474（META と meta）が直す。
-#   絞り込みの欄は apps/api/src/features/F4/ticket-list/query.ts の FILTERS（K-472：kind_id・stage_id・assignee_id・done／K-473：due_from・due_to・start_from・start_to・overdue・fire・parent・fields・due・delegated・approving と並び sort／K-1494：milestone_id／K-1429：priority／K-1592：ids／K-1596：cf・cf_fields〈custom-fields.ts〉／K-1675：tree〈tree.ts〉／K-1678：gantt〈gantt.ts〉／K-1679：days_from〈days.ts〉／K-2044：handed／K-2055：groups〈groups.ts〉／K-2056：gantt_group〈gantt-groups.ts〉・span_from・span_to・span_days_from〈spans.ts〉）。*_id は契約で uuid（入口が uuid でない値を口の前に断る）
+#   絞り込みの欄は apps/api/src/features/F4/ticket-list/query.ts の FILTERS（K-472：kind_id・stage_id・assignee_id・done／K-473：due_from・due_to・start_from・start_to・overdue・fire・parent・fields・due・delegated・approving と並び sort／K-1494：milestone_id／K-1429：priority／K-1592：ids／K-1596：cf・cf_fields〈custom-fields.ts〉／K-1675：tree〈tree.ts〉／K-1678：gantt〈gantt.ts〉／K-1679：days_from〈days.ts〉／K-2044：handed／K-2055：groups〈groups.ts〉／K-2056：gantt_group〈gantt-groups.ts〉・span_from・span_to・span_days_from〈spans.ts〉／K-2069：group_by〈list-groups.ts〉）。*_id は契約で uuid（入口が uuid でない値を口の前に断る）
 QUERIES = {
     "listTickets": ["view", "q", "scope_id", "kind_id", "stage_id", "assignee_id", "kind_ids", "assignee_ids", "done",
-                    "due", "delegated", "approving", "handed", "due_from", "due_to", "start_from", "start_to", "overdue", "fire", "parent", "fields", "milestone_id", "priority", "ids", "cf", "cf_fields", "tree", "gantt", "days_from", "repeat", "groups", "gantt_group", "span_from", "span_to", "span_days_from"],
+                    "due", "delegated", "approving", "handed", "due_from", "due_to", "start_from", "start_to", "overdue", "fire", "parent", "fields", "milestone_id", "priority", "ids", "cf", "cf_fields", "tree", "gantt", "days_from", "repeat", "groups", "gantt_group", "span_from", "span_to", "span_days_from", "group_by"],
 }
 META = {
     "listTickets": {
@@ -19,11 +19,12 @@ META = {
         #   span_days_from（K-2056）では due_on はその日・count は開始日〜期限がその日に掛かる見える行の数
         "days": {"type": "array", "items": {"type": "object", "properties": {"due_on": {"type": "string", "format": "date"}, "count": {"type": "integer"}}}},
         # ガントのまとまり（K-2056）：gantt=true に gantt_group を付けた答えだけに付く。出す順・全部のまとまり（まだ返していない分も）の件数と一番早い開始〜一番遅い期限。担当者なし・マイルストーンなしは id も name も null で最後
+        #   一覧の表のまとめ方 group_by（K-2069）の答えでは id・name・count だけ（start・end は無い）
         "groups": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid", "nullable": True}, "name": {"type": "string", "nullable": True}, "count": {"type": "integer"}, "start": {"type": "string", "format": "date"}, "end": {"type": "string", "format": "date"}}}},
     },
 }
 LIST_DETAILS = {
-    "listTickets": {"limit_max": 100, "desc": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認・渡されたもので絞る・くり返すチケットで絞る・並べる・見せる欄を足す・id を並べて引く〈ids＝uuid をコンマでつないで 100 個まで〉・追加項目で絞る・条件のまとまり〈どれか 1 つ／全部に当てはまる〉で絞る・追加項目の値を足す・親の下に子を並べた木の順で返す〈tree＝true〉・ガントの行を棒の範囲と期間つきで返す〈gantt＝true〉・ガントを担当者かマイルストーンでまとめる〈gantt_group・まとまりはmeta.groups〉・開始日〜期限が期間に掛かる物で絞る〈span_from・span_to〉・帯で描く分と日ごとの件数を引く〈span_days_from＝最初の日・件数はmeta.days〉・日ごとの先の2件と件数を引く〈days_from＝最初の日・件数はmeta.days〉・期限切れの印）", "meta": "{ next_cursor, counts?, tree?, period?, days?, groups? }"},
+    "listTickets": {"limit_max": 100, "desc": "取得（tickets）— チケットの一覧を見る（自分に関わるもの・すべて・グループ・題名か番号・担当者・段・種別・取引先・完了・期限と開始の範囲・期限切れ・炎・親・期限なし・AI に任せている・自分が承認・渡されたもので絞る・くり返すチケットで絞る・並べる・見せる欄を足す・id を並べて引く〈ids＝uuid をコンマでつないで 100 個まで〉・追加項目で絞る・条件のまとまり〈どれか 1 つ／全部に当てはまる〉で絞る・追加項目の値を足す・親の下に子を並べた木の順で返す〈tree＝true〉・ガントの行を棒の範囲と期間つきで返す〈gantt＝true〉・ガントを担当者かマイルストーンでまとめる〈gantt_group・まとまりはmeta.groups〉・一覧を状態か担当者でまとめて返す〈group_by・行にgroup_id・まとまりはmeta.groups〉・開始日〜期限が期間に掛かる物で絞る〈span_from・span_to〉・帯で描く分と日ごとの件数を引く〈span_days_from＝最初の日・件数はmeta.days〉・日ごとの先の2件と件数を引く〈days_from＝最初の日・件数はmeta.days〉・期限切れの印）", "meta": "{ next_cursor, counts?, tree?, period?, days?, groups? }"},
 }
 # 問い合わせの値域を契約に書く（K-468 の仕組み・口が 422 にするのは契約に書ける形に合わない値だけ）
 #   view：mine か all。done：true か false。q：送られたままの文字で 100 文字まで（query.ts の Q_MAX）。
@@ -57,6 +58,7 @@ QUERY_RANGES = {
         "groups": {"maxLength": 2479},   # K-2055：条件のまとまり `any,<欄>:<値>,…;all,…`（まとまり 4 つ × 行 8 つ＝(3＋8×77)×4＋「;」3）。形・数は口（groups.ts）が見る
         "days_from": {"format": "date", "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}$"},   # K-1679：日ごとの読みの最初の日（ほかの日付の欄と同じ形）
         "gantt_group": {"enum": ["assignee", "milestone"]},   # K-2056：ガントのまとめ方。gantt=true のときだけ効き、ほかの読みでは見ない（断らない）
+        "group_by": {"enum": ["stage", "assignee"]},   # K-2069：一覧の表のまとめ方。まとまりの順 → 選んだ並びの順に返し、続きの鍵はまとまりの途中から続く。ガントと日ごとの読みでは見ない（断らない）。tree=true と一緒ならこちらの形で返す
         "span_from": {"format": "date", "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}$"},   # K-2056：開始日〜期限がこの日以降に掛かる物
         "span_to": {"format": "date", "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}$"},   # K-2056：開始日〜期限がこの日以前に掛かる物
         "span_days_from": {"format": "date", "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}$"},   # K-2056：帯で描く読みの最初の日（42 日ぶん）。days_from と一緒なら days_from の形で返す
@@ -67,7 +69,7 @@ QUERY_RANGES = {
 ERRORS_4XX = {
     "listTickets": [
         {"status": 409, "code": "CONFLICT", "body": {"error": "conflict", "code": "E-LST-001"}, "errors": ["E-LST-001"],
-         "trigger": "続きの鍵が形（base64url の 1〜200 字）には合うが、今の状態では読めない（JSON でない・中身が合わない・古い形・別の view や並びの鍵・木の並び〈tree=true〉・ガントの行〈gantt=true〉・平らな一覧の鍵の取り違え・日ごとの読み days_from・span_days_from に付けた鍵・まとめ方の違うガントの鍵）",
+         "trigger": "続きの鍵が形（base64url の 1〜200 字）には合うが、今の状態では読めない（JSON でない・中身が合わない・古い形・別の view や並びの鍵・木の並び〈tree=true〉・ガントの行〈gantt=true〉・平らな一覧の鍵の取り違え・日ごとの読み days_from・span_days_from に付けた鍵・まとめ方の違うガントの鍵・一覧のまとめ方 group_by か並びの違う鍵）",
          "ears_form": "UNWANTED: IF 続きの鍵が形に合うのに今の状態では読めないなら、Kaname は 409 と E-LST-001 を返し、最初から読み直すよう促す"},
     ],
 }

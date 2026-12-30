@@ -6,6 +6,7 @@
 //     輪になった親は、輪の中で一番先に来る行の親を切る。
 //   続きの鍵：最後に返した行までの道（一番上・2 段目・最後の行の 3 か所）の、行の id と位置の値。続きを読むたびに今の木を作り直し、
 //     道の行がまだ在れば「その中の続き」、道から分かれる行は覚えた位置より後ろかどうかで決める（何件目かは覚えないので、前の方で増えても減ってもずれない）
+import type { ListGroup } from "./list-groups.js";
 import type { SortKey, View } from "./query.js";
 
 /** 絞り込みの外の親を、合う行から何段上までたどるか（画面の DEPTH_MAX 5 と同じ：5 段目の手前まで） */
@@ -21,8 +22,10 @@ export interface Bone {
   k1: number;
 }
 export type Dir = "asc" | "desc";
-/** 木の並びの名前（続きの鍵に入る）：一覧の sort か、ガントの決まった並び（K-1678・sort は見ない）。gantt_* はまとめ方ごと（K-2056・gantt-groups.ts） */
-export type TreeOrder = SortKey | "gantt" | "gantt_assignee" | "gantt_milestone";
+/** 木の並びの名前（続きの鍵に入る）：一覧の sort か、ガントの決まった並び（K-1678・sort は見ない）。gantt_* はまとめ方ごと（K-2056・gantt-groups.ts）。
+ *  stage:… と assignee:… は一覧の表のまとめ方と並びの組（K-2069・list-groups.ts） */
+type PlainOrder = SortKey | "gantt" | "gantt_assignee" | "gantt_milestone";
+export type TreeOrder = PlainOrder | `${ListGroup}:${SortKey}`;
 /** 並びの位置：主の値（無い物は Infinity＝どちらの向きでも最後）・更新の時刻・id */
 interface Key {
   k0: number;
@@ -55,7 +58,7 @@ export interface Tree {
 
 const idOrder = (a: string, b: string): number => (a === b ? 0 : a < b ? -1 : 1);
 /** 位置の比べ：口の並び（SORTS の order by）と同じ。主の値 → 更新の新しい順 → id */
-function compareKeys(a: Key, b: Key, dir: Dir): number {
+export function compareKeys(a: Key, b: Key, dir: Dir): number {
   if (a.k0 !== b.k0) {
     if (a.k0 === Infinity) return 1;
     if (b.k0 === Infinity) return -1;
@@ -155,7 +158,7 @@ const MARK = 0x54;
 const HEAD = 3;
 const STEP = 48;
 /** 並びの番号（鍵に入る。足すときは後ろに・前の番号は変えない） */
-const SORT_CODE: Readonly<Record<TreeOrder, number>> = {
+const SORT_CODE: Readonly<Record<PlainOrder, number>> = {
   due_on: 0,
   due_on_desc: 1,
   start_on: 2,
@@ -165,7 +168,17 @@ const SORT_CODE: Readonly<Record<TreeOrder, number>> = {
   gantt_assignee: 6,
   gantt_milestone: 7,
 };
-const kindCode = (view: View, sort: TreeOrder): number => (view === "mine" ? 0x10 : 0x20) + SORT_CODE[sort];
+/** まとめ方ごとの印の頭（view の mine・all）。並びの番号（0〜15）と足しても、ほかの印と重ならない */
+const GROUP_CODE: Readonly<Record<ListGroup, Readonly<Record<View, number>>>> = {
+  stage: { mine: 0x30, all: 0x40 },
+  assignee: { mine: 0x50, all: 0x60 },
+};
+const isGrouped = (sort: TreeOrder): sort is `${ListGroup}:${SortKey}` => sort.includes(":");
+function kindCode(view: View, sort: TreeOrder): number {
+  if (!isGrouped(sort)) return (view === "mine" ? 0x10 : 0x20) + SORT_CODE[sort];
+  const [group, key] = sort.split(":") as [ListGroup, SortKey];
+  return GROUP_CODE[group][view] + SORT_CODE[key];
+}
 /** 覚える段：一番上・2 段目・最後の行（チケットの親子は 3 段までなので、ふつうは道の全部） */
 const stepLevels = (depth: number): number[] => [...new Set([0, Math.min(1, depth), depth])];
 const idBytes = (id: string): Buffer => Buffer.from(id.replaceAll("-", ""), "hex");
