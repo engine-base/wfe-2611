@@ -233,7 +233,9 @@ describe("K-2063 外の置き場が在る形の下りの道", () => {
     const to = new URL(r.headers.get("location")!);
     expect(to.origin).toBe(new URL(s3.endpoint).origin);
     expect(to.searchParams.get("response-content-type")).toBe(TYPE);
-    expect(to.searchParams.get("response-content-disposition")).toMatch(/^inline; filename="[0-9a-f-]{36}\.pdf"$/);
+    // 名前は上げた時の元の名前（K-2066）
+    const named = `inline; filename="_____.png"; filename*=UTF-8''${encodeURIComponent("画面の写し.png")}`;
+    expect(to.searchParams.get("response-content-disposition")).toBe(named);
     expect(Number(to.searchParams.get("X-Amz-Expires"))).toBeLessThanOrEqual(300);
     const got = await fetch(to);
     expect(got.status, s3.denied.join()).toBe(200);

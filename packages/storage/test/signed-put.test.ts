@@ -226,6 +226,7 @@ describe("K-2063 下りの道（open）", () => {
     expect(presignRead).toHaveBeenCalledExactlyOnceWith(REF, {
       contentType: TYPE,
       fileName: `${REF.split("/")[2]}.pdf`,
+      disposition: `inline; filename="${REF.split("/")[2]}.pdf"; filename*=UTF-8''${REF.split("/")[2]}.pdf`,
       ttlSec: 100,
     });
     expect(audits).toEqual([

@@ -27,6 +27,33 @@
   },
   {
    "paths": [
+    "packages/storage/src/*.ts",
+    "packages/db/migrations/20261230160000_file_names.sql",
+    "apps/api/src/auth/agent.ts",
+    "apps/api/src/auth/artifacts.ts",
+    "apps/api/test/fake-s3.ts"
+   ],
+   "tests": [
+    "packages/storage/test/served.test.ts",
+    "packages/storage/test/signed-put.test.ts",
+    "apps/api/test/features/F4/attachments-open.test.ts",
+    "apps/api/test/features/F10/k1567-file-url.test.ts",
+    "apps/api/test/features/F12/dpa-template.test.ts",
+    "apps/api/test/features/F12/upload-path.test.ts",
+    "apps/api/test/agent_artifacts.test.ts",
+    "apps/api/test/agent_tools.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F10/audit/lines.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments-open.test.ts"
+   ]
+  },
+  {
+   "paths": [
     "apps/api/src/features/F4/body/update.ts",
     "apps/api/src/features/F4/create-ticket/*.ts",
     "apps/api/src/features/F6/thread/post.ts"

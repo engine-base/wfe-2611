@@ -408,7 +408,12 @@ describe("K-2063 置く", () => {
     for (const [i, x] of rows.entries())
       expect(sha(Buffer.from((await driver.get(x.storage_ref))!.body))).toBe(sha(pdf(String(i + 1))));
     const f = await call(ops, "GET", FILE);
-    expect(await bytes(await open((f.j.data as Row)["url"]))).toBe(sha(pdf("2")));
+    const opened = await open((f.j.data as Row)["url"]);
+    // その場で開き、保存すると置いた時の名前になる（K-2066）
+    expect(opened.headers.get("content-type")).toBe(PDF_TYPE);
+    expect(opened.headers.get("content-disposition")).toMatch(/^inline; /);
+    expect(opened.headers.get("content-disposition")).toContain(`filename*=UTF-8''${encodeURIComponent(NAME)}`);
+    expect(await bytes(opened)).toBe(sha(pdf("2")));
   });
 
   it("K2063-AP-013 同時に：2 人が別の物を置くと両方 200 で第 1 版と第 2 版・同じ印の 2 本は 200 と 409 E-DISC-010 が 1 つずつで版は 1 つだけ増える", async () => {

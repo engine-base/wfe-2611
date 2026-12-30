@@ -84,7 +84,15 @@ export async function startFakeS3(): Promise<FakeS3> {
       }
     }
     if (!o) return void res.writeHead(404).end();
-    res.writeHead(200, { "content-type": "application/octet-stream", "content-length": o.body.length }).end(o.body);
+    // 署名した query で頼まれた種類と名前を、そのまま頭で返す（本物の S3 の response-content-*）
+    const as = q.get("response-content-disposition");
+    res
+      .writeHead(200, {
+        "content-type": q.get("response-content-type") ?? "application/octet-stream",
+        "content-length": o.body.length,
+        ...(as ? { "content-disposition": as } : {}),
+      })
+      .end(o.body);
   });
   await new Promise<void>((ok) => server.listen(0, "127.0.0.1", () => ok()));
   return {
