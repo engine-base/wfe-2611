@@ -28,6 +28,33 @@
     "apps/api/test/generated/post_ops_disclosure_dpa.test.ts",
     "apps/api/test/generated/post_ops_disclosure_dpa_uploads.test.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/storage/src/*.ts",
+    "apps/api/src/uploads/*.ts",
+    "apps/api/src/features/F12/inquiries/upload-route.ts",
+    "apps/web/lib/upload-net.ts"
+   ],
+   "tests": [
+    "packages/storage/test/signed-put.test.ts",
+    "packages/storage/test/s3.test.ts",
+    "apps/web/test/k2063-upload-net.test.ts",
+    "apps/api/test/features/F12/upload-path.test.ts",
+    "apps/api/test/features/F12/inquiry-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/V2/ops-disclosure/*.ts*",
+    "apps/web/app/(ops)/ops/disclosure/*.ts*",
+    "apps/web/features/F10/ws/*dpa*"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2063-dpa.spec.ts",
+    "apps/web/tests/k/k2026-ops-disclosure.spec.ts",
+    "apps/web/test/k2063-dpa-shape.test.ts"
+   ]
   }
  ]
 }
