@@ -6,6 +6,7 @@ import { clearShellView } from "@/lib/shell-view";
 import { releaseLeaveGuards } from "@/lib/leave-guard-state";
 import { noticeMfaRequired } from "@/lib/mfa-gate";
 import { noticeTermsRequired } from "@/lib/terms-gate";
+import { readBody } from "./read-body";
 import { ENDPOINTS, type EndpointDef, type EndpointKind } from "@kaname/contracts";
 
 export const apiBase = (): string => WEB_ENV.apiBase;
@@ -110,7 +111,7 @@ export async function request<T>(method: string, path: string, o: RequestOptions
     notifyUnauthorized();
   }
   if (res.status === 204) return undefined as T;
-  const json = (await res.json().catch(() => ({ error: "bad_response" }))) as unknown;
+  const json: unknown = await readBody(res, { error: "bad_response" });
   if (!res.ok) {
     const b = json as ApiError;
     noticeTermsRequired(res.status, b.code, b.message, sentAt); // 同意し直しが要る（K-53）

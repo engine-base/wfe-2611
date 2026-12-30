@@ -28,7 +28,7 @@ import {
 import { ROOT, ROOM_HEAD_PAIRS, WIDTHS_ALL, err, msg, openRoom, overflowX, tabs, todayJst } from "./room-mock";
 import { MATCH_WIDTHS, matchMock } from "./stage2-match";
 import type { FidelityPair } from "../../../../scripts/ci/fidelity_compare.mjs";
-import { expectDisabled } from "../_lib/hydrated";
+import { expectDisabled, hydrated } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
 
 const chat = (p: Page) => p.getByRole("region", { name: "会話", exact: true }).or(p.locator("section.k-room-chat"));
@@ -447,7 +447,14 @@ test("K762-UI-020 スマホ（375）：?c が無ければ会話の一覧だけ�
   await mockTalk(page);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ai/talk");
-  await expect(page.locator(".k-room-talk")).toHaveAttribute("data-mview", "list");
+  // サーバーの絵から画面の部品に替わる間は、隠れた写しが一瞬並ぶことがある。手当てが付き、1 つになってから読む（回 52715527600）
+  const room = page.locator(".k-room-talk");
+  const settled = async () => {
+    await hydrated(page);
+    await expect(room, "話す画面は 1 つ").toHaveCount(1);
+  };
+  await settled();
+  await expect(room).toHaveAttribute("data-mview", "list");
   await expect(convList(page).locator('.k-room-conv[aria-current="true"] b')).toHaveText(
     "来月の営業の段取りを考えたい",
   );
@@ -459,7 +466,8 @@ test("K762-UI-020 スマホ（375）：?c が無ければ会話の一覧だけ�
   await expect(page.locator(".k-room-talk")).toHaveAttribute("data-mview", "list");
   await expect(page).not.toHaveURL(/[?&]c=/);
   await page.goto("/ai/talk?new=1");
-  await expect(page.locator(".k-room-talk")).toHaveAttribute("data-mview", "chat");
+  await settled();
+  await expect(room).toHaveAttribute("data-mview", "chat");
   await expect(page.locator(".k-room-head")).toHaveAttribute("data-mchat", "");
 });
 

@@ -72,4 +72,25 @@ describe("答えの扱いをそろえる", () => {
     const r = await call("listConversations");
     expect(r.ok === false && r.retryAfterSec).toBe(60);
   });
+  it("K2069-UN-063 成功の答えの体が途中で切れたら、成功にせず届かなかったのと同じ失敗にする。JSON でない体と、失敗の答えの切れた体は前のとおり", async () => {
+    const cut = (status: number) => {
+      const res = new Response(null, { status });
+      return Object.assign(res, { json: () => Promise.reject(new TypeError("Load failed")) });
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => cut(200)),
+    );
+    await expect(call("getTicket", { params: { id: "x" } })).rejects.toThrow("Load failed");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => cut(502)),
+    );
+    expect(await call("getTicket", { params: { id: "x" } })).toMatchObject({ ok: false, status: 502 });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 200 })),
+    );
+    expect(await call("getTicket", { params: { id: "x" } })).toMatchObject({ ok: true, status: 200 });
+  });
 });

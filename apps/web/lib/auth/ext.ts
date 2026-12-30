@@ -1,6 +1,7 @@
 // /api/auth-ext（Kaname としての認証の段取り）を画面から呼ぶ。エラーは正本の形（code・message・一手）
 import { call } from "@/lib/api/call";
 import { apiBase, getToken, notifyUnauthorized, setToken } from "@/lib/api/client";
+import { readBody } from "@/lib/api/read-body";
 import { DownloadError, readFile, type ReadOptions } from "@/lib/download-net";
 import { refreshSession } from "./client";
 import { noticeMfaRequired } from "@/lib/mfa-gate";
@@ -40,7 +41,7 @@ export async function ext<T>(path: string, body?: unknown, method = "POST"): Pro
     headers,
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
-  const json = (await res.json().catch(() => ({}))) as {
+  const json = (await readBody(res)) as {
     data?: T;
     code?: string;
     message?: string;

@@ -24,8 +24,9 @@ export function SignupWaiting() {
     const r = await call("getSignupStatus", { headers: { [SIGNUP_TOKEN_HEADER]: t.token }, keepOn401: true }).catch(
       () => null,
     );
-    if (!r || !r.ok) return setState(t.sent ? "sent" : "unsent"); // 引けないときは、手元に残した送れたかで出す
-    const s = r.data.state;
+    // 体の無い答えも、引けなかったのと同じに扱う
+    const s = r?.ok ? (r.data as { state?: unknown } | undefined)?.state : undefined;
+    if (s === undefined) return setState(t.sent ? "sent" : "unsent"); // 引けないときは、手元に残した送れたかで出す
     if (s === "registered") return setState("registered");
     if (s === "expired") return setState("expired");
     if (s === "none") return setState("none");
