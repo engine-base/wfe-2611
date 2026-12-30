@@ -37,6 +37,12 @@ const named = (head: string, name: string | null, tail: string): string =>
 const onTicket = (r: LineRow, tail: string): string =>
   r.target_label ? `チケット ${r.target_label} の${tail}` : `チケットの${tail}`;
 
+/** 付けたファイルの数（1 つなら省く） */
+const countOf = (r: LineRow): string => {
+  const ids = r.payload["attachment_ids"];
+  return Array.isArray(ids) && ids.length > 1 ? ` ${ids.length} つ` : "";
+};
+
 /** 支払いの行：payload の字を（）で足す */
 const withPay = (text: string, r: LineRow): string => {
   const label = str(r.payload["target_label"]);
@@ -65,6 +71,8 @@ const LINES: Record<string, (r: LineRow) => string> = {
   },
   "scope.create": (r) => named("グループ", r.target_label, "を作った"),
   "scope.update": (r) => named("グループ", r.target_label, "を直した"),
+  // グループの一覧の既定の見え方（K-2069・D-220.3）
+  "scope.list_view": (r) => named("グループ", r.target_label, "の一覧の既定の見え方を変えた"),
   "layer.create": (r) => named("層", r.target_label, "を足した"),
   "layer.update": (r) => named("層", r.target_label, "を直した"),
   "workspace.renamed": (r) => {
@@ -86,6 +94,13 @@ const LINES: Record<string, (r: LineRow) => string> = {
   "llm_key.revoke": () => "会社の API キーを外した",
   "llm_key.verify_failed": () => "会社の API キーを預けようとしたが、確かめに通らなかった",
   "llm_key.alert_ack": () => "会社の API キーの知らせを確かめた",
+  // ファイルを付ける（K-2066）。ファイルの名前は記録に残さない。番号が引けるのはチケットの本文だけ（やり取り・会話に付けた物は番号なし）
+  "attachment.put": () => "ファイルを上げた",
+  "attachment.attach": (r) =>
+    r.target_label ? onTicket(r, `本文にファイルを${countOf(r)}付けた`) : `ファイルを${countOf(r)}付けた`,
+  "attachment.remove": (r) => onTicket(r, "本文からファイルを外した"),
+  // チケットの CSV の取り込み（K-2067）。ファイルの名前と題名は記録に残さない
+  "ticket.import": () => "CSV からチケットを取り込んだ",
   // 台帳の形（K-2018）と台帳の 1 件（K-2019）。1 件の名前と値は記録に残さない
   "ledger_def.create": () => "台帳を作った",
   "ledger_def.update": () => "台帳の形を変えた",
@@ -122,6 +137,8 @@ const LINES: Record<string, (r: LineRow) => string> = {
   "task_note.ready": () => "今日やることの案を受け取った",
   "task_note.failed": () => "今日やることの案を作れなかった",
   "talk_digest.item_changed": () => "会話のまとめの行を変えた",
+  // 作業中に戻した後の「自分で直す」（K-2069・D-220.5。直した字は payload に無い）
+  "ticket.artifact_edit": (r) => onTicket(r, "成果物を直した"),
   "ticket.task_mark": (r) => onTicket(r, "次の一手か目標の選びを変えた"),
   // 支払い方法（K-2043。payload の target_label はブランドと下 4 桁か、請求書の月）
   "payment.card_save": (r) => withPay("支払い方法をカードにした", r),

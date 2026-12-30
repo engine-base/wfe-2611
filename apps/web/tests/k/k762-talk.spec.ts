@@ -28,7 +28,7 @@ import {
 import { ROOT, ROOM_HEAD_PAIRS, WIDTHS_ALL, err, msg, openRoom, overflowX, tabs, todayJst } from "./room-mock";
 import { MATCH_WIDTHS, matchMock } from "./stage2-match";
 import type { FidelityPair } from "../../../../scripts/ci/fidelity_compare.mjs";
-import { expectDisabled } from "../_lib/hydrated";
+import { expectDisabled, hydrated } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
 
 const chat = (p: Page) => p.getByRole("region", { name: "会話", exact: true }).or(p.locator("section.k-room-chat"));
@@ -425,15 +425,19 @@ test("K762-UI-018 会話が読めない：getConversation が 404（消した・
   await expect(bubbles(page)).toHaveCount(2);
 });
 
-test("K762-UI-019 使えない働きは並べない：［＋ 添付］［許可：毎回聞く ▾］は出ず、書く欄の中に押せない形の部品が無い（D-208。前は押せない形で出していた）", async ({
+test("K762-UI-019 使えない働きは並べない：［許可：毎回聞く ▾］は出ず、書く欄の中に押せない形の部品が無い（D-208。前は押せない形で出していた。資料を付けるは K-2066 で使える）", async ({
   page,
 }) => {
   const t = await mockTalk(page);
   await openRoom(page, "/ai/talk");
   await expect(send(page)).toBeVisible();
-  await expect(page.getByRole("button", { name: /添付|^許可/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^許可/ })).toHaveCount(0);
   await expect(page.locator('.k-aitalk [title="まだ使えません"]')).toHaveCount(0);
-  await expect(page.locator(".k-aitalk-box button")).toHaveCount(1);
+  // 書く欄のボタンは、資料を付けると送るの 2 つ。送るは字を書くと押せる（空の間だけ押せない）
+  const inBox = page.locator(".k-aitalk-box button");
+  await expect(inBox).toHaveCount(2);
+  await composer(page).fill("字を書いた");
+  await expect(page.locator('.k-aitalk-box button[aria-disabled="true"]')).toHaveCount(0);
   expect(t.room.writes).toEqual([]);
 });
 
@@ -443,7 +447,14 @@ test("K762-UI-020 スマホ（375）：?c が無ければ会話の一覧だけ�
   await mockTalk(page);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ai/talk");
-  await expect(page.locator(".k-room-talk")).toHaveAttribute("data-mview", "list");
+  // サーバーの絵から画面の部品に替わる間は、隠れた写しが一瞬並ぶことがある。手当てが付き、1 つになってから読む（回 52715527600）
+  const room = page.locator(".k-room-talk");
+  const settled = async () => {
+    await hydrated(page);
+    await expect(room, "話す画面は 1 つ").toHaveCount(1);
+  };
+  await settled();
+  await expect(room).toHaveAttribute("data-mview", "list");
   await expect(convList(page).locator('.k-room-conv[aria-current="true"] b')).toHaveText(
     "来月の営業の段取りを考えたい",
   );
@@ -455,7 +466,8 @@ test("K762-UI-020 スマホ（375）：?c が無ければ会話の一覧だけ�
   await expect(page.locator(".k-room-talk")).toHaveAttribute("data-mview", "list");
   await expect(page).not.toHaveURL(/[?&]c=/);
   await page.goto("/ai/talk?new=1");
-  await expect(page.locator(".k-room-talk")).toHaveAttribute("data-mview", "chat");
+  await settled();
+  await expect(room).toHaveAttribute("data-mview", "chat");
   await expect(page.locator(".k-room-head")).toHaveAttribute("data-mchat", "");
 });
 

@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
 import { MATCH_WIDTHS, matchMock } from "./stage2-match";
+import { dropToken } from "../_lib/drop-token";
 import { expectDisabled } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
 
@@ -336,7 +337,7 @@ test("K316-UI-016 ログインが切れて /login?next=<元の道> に来た：�
   await open(page, 1440, back);
   await signIn(page);
   await page.waitForURL((u) => u.pathname === "/tickets" && u.search === "?tab=1");
-  await page.evaluate(() => window.localStorage.removeItem("kaname.token"));
+  await dropToken(page);
   m.on.signIn = () => ok(true);
   await open(page, 1440, back);
   await toCode(page);

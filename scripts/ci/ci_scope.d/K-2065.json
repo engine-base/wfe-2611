@@ -1,0 +1,45 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/tests/_lib/all-screens.ts",
+    "apps/web/tests/_lib/bucket.ts",
+    "apps/web/tests/_lib/ops-dpa.ts",
+    "apps/web/tests/_lib/ops-person.ts",
+    "apps/web/tests/_lib/screen-watch.ts",
+    "apps/web/tests/_lib/test-pdf.ts",
+    "apps/web/tests/_lib/webkit-phone.ts",
+    "apps/web/components/k/shell.tsx",
+    "apps/web/components/k/ai-dock.tsx",
+    "apps/web/features/V2/ops-disclosure/*.ts*"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2065-pc-screens.spec.ts",
+    "apps/web/tests/k/k2065-pc-flows.spec.ts",
+    "apps/web/tests/k/k2065-ops-disclosure.spec.ts",
+    "apps/web/tests/k/k2065-iphone.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/fake-s3.ts",
+    "apps/web/tests/_lib/bucket.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2065-ops-disclosure.spec.ts",
+    "apps/web/tests/k/k2068-knowledge-upload.spec.ts",
+    "apps/web/tests/k/k2068-phone-knowledge.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/lib/plain-click.ts",
+    "apps/web/features/F4/ticket-list/list-table.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2065-plain-click.test.ts",
+    "apps/web/tests/k/k2065-iphone.spec.ts"
+   ]
+  }
+ ]
+}

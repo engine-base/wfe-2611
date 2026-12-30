@@ -99,15 +99,22 @@ function useActs(port: TalkPort, see: boolean): RowActs {
   now.current = port;
   const seeing = useRef(see);
   seeing.current = see;
-  const [retry, again, edit, answer] = [port.onRetry, port.onAgain, port.onEdit, port.onAnswer].map(Boolean);
+  const [retry, again, edit, answer, open] = [
+    port.onRetry,
+    port.onAgain,
+    port.onEdit,
+    port.onAnswer,
+    port.onOpenFile,
+  ].map(Boolean);
   return useMemo(
     (): RowActs => ({
       onRetry: retry ? (id) => now.current.onRetry?.(id) : undefined,
       onAgain: again ? (id) => now.current.onAgain?.(id, { seeing: seeing.current }) : undefined,
       onEdit: edit ? (id, text) => now.current.onEdit?.(id, text, { seeing: seeing.current }) : undefined,
       onAnswer: answer ? (id, a) => now.current.onAnswer?.(id, a) : undefined,
+      onOpenFile: open ? (id) => now.current.onOpenFile?.(id) : undefined,
     }),
-    [retry, again, edit, answer],
+    [retry, again, edit, answer, open],
   );
 }
 

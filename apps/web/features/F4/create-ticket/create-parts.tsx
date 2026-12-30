@@ -1,11 +1,12 @@
 "use client";
 // 作る面（create-ticket.tsx）の小さな部品と決め（K-1471 で create-ticket.tsx から分けた・ふるまいは同じ）。
 //   入口と同じ形の確かめ（checkForm）・誤りの欄の焦点の先・AI の案の印・ファイルを置く枠・状態とマイルストーンの読み直し・作る／閉じるの答えの知らせ
-import type { DragEvent } from "react";
+import { useEffect, useRef } from "react";
 import { Plus } from "lucide-react";
 import type { Doc } from "@kaname/contracts";
 import { Badge, Button, Callout, ErrorState } from "@/components/k";
 import { errorText } from "@/components/k/error-of";
+import { FileArea, type TalkFiles } from "@/components/k/talk";
 import { parseNumber } from "@/features/F4/items/field-values";
 import type { DraftBody } from "./draft";
 import type { DraftKey, DraftNow } from "@/features/F5/room/draft-words";
@@ -122,23 +123,22 @@ export function FieldMark({ applied, now }: { applied: string | undefined; now: 
   return <Badge tone={ai ? "ai" : "neutral"}>{ai ? "AI の案" : "直しました"}</Badge>;
 }
 
-/** ファイルを置く枠（まだ使えない・D-145.7）。落としてもブラウザがファイルを開いて画面を離れないよう、既定の動きだけ止める */
-export function DropOff() {
-  const stop = (e: DragEvent) => e.preventDefault();
+/** ファイルを置く枠（K-2066）。note は、作るを押したのに待たせている訳 */
+export function CreateFiles({ up, note }: { up: TalkFiles; note?: string | null }) {
+  const why = useRef<HTMLParagraphElement>(null);
+  // 頭の「作る」を押した時に、下の枠の訳が見える所まで動かす
+  useEffect(() => {
+    if (note) why.current?.scrollIntoView({ block: "nearest" });
+  }, [note]);
   return (
-    <div
-      className="k-create-drop"
-      role="group"
-      aria-label="ファイルを置く"
-      aria-disabled="true"
-      onDragOver={stop}
-      onDrop={stop}
-    >
-      ファイルをここに置くか、貼り付ける
-      <Button variant="outlined" size="sm" disabled title="ファイルを選ぶ（まだ使えません）">
-        ファイルを選ぶ
-      </Button>
-    </div>
+    <>
+      <FileArea up={up} className="k-create-drop" />
+      {note ? (
+        <p ref={why} className="k-err" role="alert">
+          {note}
+        </p>
+      ) : null}
+    </>
   );
 }
 

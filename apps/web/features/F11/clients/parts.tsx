@@ -17,7 +17,7 @@ export function Avatar({ initial, tone = "indigo" }: { initial: string; tone?: "
 /** PC がつながっていないあいだの、押せない形の字（分身の案の所） */
 export function NeedPc({ children }: { children: ReactNode }) {
   return (
-    <span className="k-f11c-needpc" aria-disabled="true" title="まだ使えません">
+    <span className="k-f11c-needpc" aria-disabled="true">
       {children}
     </span>
   );

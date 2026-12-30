@@ -35,8 +35,8 @@ const NOW = "2026-11-23T10:00:00+09:00";
 const ENTRY = "過去のチケットから複製";
 /** 複製の元が無い・見えない（K-438：404 E-DUP-001・欄なし）と、元の詳細が読めない（入口の 404）のときの 1 つの文 */
 const SRC_GONE = "元のチケットが見つかりません";
-/** 口の copy の名前（K-438）。小窓の並び（本文・担当者・承認する人・項目・確認項目・つながり・子チケット）と 1 対 1。添付は無い */
-const ALL = ["body", "assignee", "fields", "specs", "links", "children"];
+/** 口の copy の名前（K-438）。小窓の並び（本文・担当者・承認する人・項目・確認項目・つながり・子チケット・添付）と 1 対 1（添付は K-2066） */
+const ALL = ["body", "assignee", "fields", "specs", "links", "children", "attachments"];
 /** 小窓の「写すもの」の字（下絵 f4-dup-dialog の COPIES）。子チケットは元の子の数で字が変わる */
 const LABELS = ["本文", "担当者・承認する人", "項目（期限・優先度・追加項目）", "確認項目", "つながり"] as const;
 const KIDS = (n: number): string => `子チケット（${n} 件）`;
@@ -113,7 +113,7 @@ test("K446-UI-001 入口：詳細の「複製」は押せて、押すと小窓�
   expect(a.d.post.posts).toEqual([]);
 });
 
-test("K446-UI-002 入力：小窓の中身は、題名（元のまま・「元の題名のままです。直せます」）・グループ（営業（EG））・期限（元のまま 11/27（金））・写すもの（本文・担当者・承認する人・項目・確認項目・つながり・子チケット（2 件）が入り、添付は押せない形で外れている）・写さないもの", async ({
+test("K446-UI-002 入力：小窓の中身は、題名（元のまま・「元の題名のままです。直せます」）・グループ（営業（EG））・期限（元のまま 11/27（金））・写すもの（本文・担当者・承認する人・項目・確認項目・つながり・子チケット（2 件）・添付が入っている）・写さないもの", async ({
   page,
 }) => {
   await detailWith(page);
@@ -130,13 +130,12 @@ test("K446-UI-002 入力：小窓の中身は、題名（元のまま・「元�
     "チェックは外して写します",
   );
   const files = check(page, "添付");
-  await expect(files).not.toBeChecked();
-  await expectDisabled(files);
-  await expect(dlg(page).locator(".k-f4-dup-row[aria-disabled='true']")).toHaveAttribute("title", "まだ使えません");
+  await expect(files).toBeChecked();
+  await expect(files).toBeEnabled();
   await expect(dlg(page)).toContainText("やり取りと記録は写さず、元のチケットへのつながりだけ残します");
 });
 
-test("K446-UI-003 入力：既定のまま「複製して開く」を押すと createTicket が 1 回（体はちょうど 元の scope・kind・題名・担当者・期限・duplicate_of と copy の 6 つの名前。開始日・優先度・本文は送らない・Idempotency-Key あり）。小窓が閉じ、作った詳細へ移る", async ({
+test("K446-UI-003 入力：既定のまま「複製して開く」を押すと createTicket が 1 回（体はちょうど 元の scope・kind・題名・担当者・期限・duplicate_of と copy の 7 つの名前。開始日・優先度・本文は送らない・Idempotency-Key あり）。小窓が閉じ、作った詳細へ移る", async ({
   page,
 }) => {
   const a = await detailWith(page);
@@ -148,14 +147,14 @@ test("K446-UI-003 入力：既定のまま「複製して開く」を押すと c
   await expect.poll(() => a.d.post.posts[0]?.key).toBeTruthy();
 });
 
-test("K446-UI-004 入力：写すもののチェックを外すと copy から外れる（名前の並びは本文・担当者・項目・確認項目・つながり・子の順）。全部外すと空の並び。入れ直した確認項目と本文は決まった順で送る。添付は送らない", async ({
+test("K446-UI-004 入力：写すもののチェックを外すと copy から外れる（名前の並びは本文・担当者・項目・確認項目・つながり・子・添付の順）。全部外すと空の並び。入れ直した確認項目と本文は決まった順で送る。外した添付は送らない", async ({
   page,
 }) => {
   const a = await detailWith(page);
   let n = 0;
   a.d.post.on.create = () => (++n === 1 ? SERVER_ERROR : a.d.post.ok());
   await openDup(page);
-  for (const name of [...LABELS, KIDS(2)]) await check(page, name).uncheck();
+  for (const name of [...LABELS, KIDS(2), "添付"]) await check(page, name).uncheck();
   await go(page).click();
   await expect(alertOf(page)).toBeVisible();
   await expect.poll(() => a.d.post.posts[0]?.body["copy"]).toEqual([]);
@@ -270,7 +269,9 @@ test("K446-UI-008 失敗：写すと親子が 3 段を超える（409・E-DUP-00
   await settledDetail(page);
   await expect.poll(() => a.d.post.posts.length).toBe(2);
   await expect.poll(() => a.d.post.posts[0]?.body["copy"]).toEqual(ALL);
-  await expect.poll(() => a.d.post.posts[1]?.body["copy"]).toEqual(["body", "assignee", "fields", "specs", "links"]);
+  await expect
+    .poll(() => a.d.post.posts[1]?.body["copy"])
+    .toEqual(["body", "assignee", "fields", "specs", "links", "attachments"]);
 });
 
 test("K446-UI-009 失敗：元に値が無い会社の必須の項目があり、項目を写して作ると口が断る（409・E-FLD-004・欄なし）と、正本の文が小窓の上の赤い箱に出る。小窓に項目の値を入れる欄は無く、直した題名は残り、押し直しても同じ文のまま移らない（作る面から書いて作るしかない）", async ({
@@ -308,7 +309,9 @@ test("K446-UI-010 利用者の状態：選び先（元の担当者など）が�
   await settledDetail(page);
   await expect.poll(() => a.d.post.posts.length).toBe(3);
   await expect.poll(() => a.d.post.posts[0]?.body["assignee_member_id"]).toBe(BOSS);
-  await expect.poll(() => a.d.post.posts[2]?.body["copy"]).toEqual(["body", "fields", "specs", "links", "children"]);
+  await expect
+    .poll(() => a.d.post.posts[2]?.body["copy"])
+    .toEqual(["body", "fields", "specs", "links", "children", "attachments"]);
   await expect.poll(() => a.d.post.posts[2]?.body["assignee_member_id"]).toBe(ME);
 });
 
@@ -526,7 +529,7 @@ test("K446-UI-024 入力：元に担当者がいない詳細では、「担当�
   await expect.poll(() => a.d.post.posts.length).toBe(1);
   await expect
     .poll(() => a.d.post.posts[0]?.body)
-    .toEqual(full({ assignee_member_id: ME, copy: ["body", "fields", "specs", "links", "children"] }));
+    .toEqual(full({ assignee_member_id: ME, copy: ["body", "fields", "specs", "links", "children", "attachments"] }));
 });
 
 test("K446-UI-025 入力：元の期限が空（null）の詳細では、期限は「日付を選ぶ」で開き、「複製して開く」を押しても口へ送らず期限の下に「期限を入れてください」。日付の小窓で 11/24 を選ぶと理由が消え、その日で送れる", async ({

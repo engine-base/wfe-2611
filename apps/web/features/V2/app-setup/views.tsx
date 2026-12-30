@@ -6,10 +6,12 @@
 //   ここは見せるだけ：通知を端末ごとに選ぶ物は置かない（決める人 2026-12-27「PC と iPhone でやるというよりかは、メールか、プッシュか」）。
 //   通知の種類ごとの表は 1 つだけ、自分の設定 › お知らせ の「出来事」の箱に在る（ベル・メール・プッシュ：別の画面の下絵 features/V2/notices）
 import { Laptop, Smartphone } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Band, Button, Callout, TextLink } from "@/components/k";
 import { Pill, RowButton, SettingCard, SettingNote, SettingRow, type PillTone } from "@/components/k/setting-parts";
 import { soon } from "@/features/V2/soon";
+import { HowDialog } from "./how-dialog";
+import type { AppPlatform } from "./shape";
 import "@/components/k/me-sub.css";
 import "@/features/F10/account/account.css";
 
@@ -42,6 +44,8 @@ export interface PermissionRow {
   state: PermissionState;
   /** 行の操作の字（許可ありの行には無い） */
   act?: string;
+  /** 許可なしの端末の種類（「設定の開き方を見る」の手順を選ぶ・K-2064） */
+  how?: AppPlatform;
 }
 
 export interface PermissionNotice {
@@ -51,6 +55,8 @@ export interface PermissionNotice {
   title: string;
   body: string;
   act: string;
+  /** 許可なしの端末の種類（K-2064） */
+  how?: AppPlatform;
 }
 
 export interface AppSetupViewProps {
@@ -138,6 +144,8 @@ export function AppSetupView(p: AppSetupViewProps) {
     if (!askOff) p.onAsk?.(id);
   };
   const noticeId = p.permission?.id;
+  const [how, setHow] = useState<AppPlatform | null>(null);
+  const howButton = (platform: AppPlatform | undefined) => ({ onClick: () => setHow(platform ?? null) });
   return (
     <AppSetupFrame>
       {offline ? (
@@ -156,8 +164,7 @@ export function AppSetupView(p: AppSetupViewProps) {
                 {p.permission.act}
               </Button>
             ) : (
-              // 端末の設定の開き方の頁はまだ無い（準備中の形）
-              <Button variant="outlined" size="sm" {...soon(p.permission.act)}>
+              <Button variant="outlined" size="sm" {...howButton(p.permission.how)}>
                 {p.permission.act}
               </Button>
             )
@@ -187,7 +194,7 @@ export function AppSetupView(p: AppSetupViewProps) {
                       {r.act}
                     </RowButton>
                   ) : (
-                    <RowButton {...soon(r.act)}>{r.act}</RowButton>
+                    <RowButton {...howButton(r.how)}>{r.act}</RowButton>
                   )
                 ) : undefined
               }
@@ -206,6 +213,7 @@ export function AppSetupView(p: AppSetupViewProps) {
           actions={<TextLink href={p.noticesHref}>お知らせ で決める</TextLink>}
         />
       </SettingCard>
+      <HowDialog platform={how} onClose={() => setHow(null)} />
     </AppSetupFrame>
   );
 }

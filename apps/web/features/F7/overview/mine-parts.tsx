@@ -1,13 +1,16 @@
 "use client";
 // 自分に関わるもの（キャンバス Main・MobileList）の部品：スマホの 1 行と本文。値を受け取って描くだけ（K-478）。
 //   数の札と絞りの札は features/F7/due の NumberCards・MineChips が正（押す動きを受ける口がある・デスクトップもスマホも同じ部品）。
+//   スマホの行も、表の行と同じに押すと移らずに窓が開く（どの幅でも・K-1411・D-128.185）。修飾キーつきは移る。
 //   表（ListTable）・右の列（MainSide）・表示設定（ColumnSettings）は前からの部品（features/F4/ticket-list）をそのまま使う。
 //   渡されて自分がまだ答えていない行には、渡した人の印を題名の前に出す（K-2044）。本当の値が無い数は出さない（D-144.3）
 import { TicketLink } from "@/features/F5/approve-complete/ticket-link";
 import { Flame } from "lucide-react";
+import type { MouseEvent } from "react";
 import { HandedMark } from "../due/due-mark";
 import { MineChips, type MineChip } from "../due/views";
 import { ColorTag, type ColorKey } from "@/components/k";
+import { isPlainClick } from "@/lib/plain-click";
 
 export interface MobileTicketRowProps {
   href?: string;
@@ -21,6 +24,8 @@ export interface MobileTicketRowProps {
   late?: boolean;
   /** 渡した人の名前（渡されて自分がまだ答えていない行だけ・K-2044） */
   handedFrom?: string | undefined;
+  /** 押した時に窓を開く（渡さない・false を返した時は詳細の頁へ移る） */
+  onOpen?: () => boolean;
 }
 
 /** スマホの 1 件 1 行（キャンバス MobileList）：題名・番号・状態・担当・期限 */
@@ -34,9 +39,17 @@ export function MobileTicketRow({
   due,
   late,
   handedFrom,
+  onOpen,
 }: MobileTicketRowProps) {
+  const open = onOpen
+    ? {
+        onClick: (e: MouseEvent<HTMLAnchorElement>): void => {
+          if (isPlainClick(e) && onOpen()) e.preventDefault();
+        },
+      }
+    : {};
   return (
-    <TicketLink className="k-f7-overview-mrow" href={href ?? "#"}>
+    <TicketLink className="k-f7-overview-mrow" href={href ?? "#"} {...open}>
       {handedFrom !== undefined ? <HandedMark from={handedFrom} /> : null}
       <b className="k-f7-overview-mrow-title">{title}</b>
       <span className="k-f7-overview-mrow-meta">

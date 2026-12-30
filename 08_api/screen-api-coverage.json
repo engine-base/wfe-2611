@@ -4,7 +4,7 @@
  "frozen_at": "2026-12-11",
  "summary": {
   "total_screens": 53,
-  "total_apis": 497,
+  "total_apis": 508,
   "coverage_rate": 1.0,
   "uncovered_screens": [],
   "static_screens": [
@@ -838,6 +838,21 @@
      "role": "action",
      "endpoint": "POST /api/v1/ticket_draft_conversations/:id/adopt",
      "act": "A20"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/attachments/uploads",
+     "act": "A90"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/attachments/settings",
+     "act": "A90"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/attachments/:id/file",
+     "act": "A90"
     }
    ],
    "transitions": [
@@ -2519,6 +2534,11 @@
      "role": "action",
      "endpoint": "DELETE /api/v1/workspace/deletion",
      "act": "A75"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/workspace/dpa",
+     "act": "A75"
     }
    ],
    "transitions": [
@@ -3190,6 +3210,21 @@
     {
      "role": "action",
      "endpoint": "POST /api/v1/ops/disclosure/subprocessors",
+     "act": "A86"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/disclosure/dpa/uploads",
+     "act": "A86"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/ops/disclosure/dpa",
+     "act": "A86"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/ops/disclosure/dpa/file",
      "act": "A86"
     }
    ],
@@ -4054,6 +4089,21 @@
      "role": "data_fetch",
      "endpoint": "GET /api/v1/ticket-repeats",
      "act": "A139"
+    },
+    {
+     "role": "action",
+     "endpoint": "DELETE /api/v1/tickets/:id/attachments/:attachment_id",
+     "act": "A101"
+    },
+    {
+     "role": "action",
+     "endpoint": "PUT /api/v1/scopes/:id/list_view",
+     "act": "A58"
+    },
+    {
+     "role": "action",
+     "endpoint": "POST /api/v1/tickets/:id/artifacts/edit",
+     "act": "A15"
     }
    ],
    "transitions": [],
@@ -4678,6 +4728,11 @@
     {
      "role": "action",
      "endpoint": "POST /api/v1/portal/tickets/:id/messages",
+     "act": "A125"
+    },
+    {
+     "role": "data_fetch",
+     "endpoint": "GET /api/v1/portal/attachments/:id/file",
      "act": "A125"
     }
    ],

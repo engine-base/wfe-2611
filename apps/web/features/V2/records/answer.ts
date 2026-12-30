@@ -166,6 +166,22 @@ export function valueText(f: Pick<LedgerFieldA, "type">, v: unknown, unit = ""):
   if (f.type === "money" && typeof v === "number") return `${numText(v)}${unit}`;
   return isObj(v) ? undefined : String(v);
 }
+/** メンバーの id → 名前（まだ読んでいなければ undefined） */
+export type MemberNames = ReadonlyMap<string, string> | undefined;
+/** 担当でない「メンバー」の項目か（値は人の id なので、名前に直して出す） */
+export const isMemberField = (f: Pick<LedgerFieldA, "type" | "role">): boolean =>
+  f.type === "member" && f.role !== "owner";
+/** 項目の値の字：「メンバー」は名前に直す（id の字は出さない。読めるまでは無い値と同じ・並びに居ない人は「いまは選べない人」） */
+export function fieldText(
+  f: Pick<LedgerFieldA, "type" | "role">,
+  v: unknown,
+  names: MemberNames,
+  unit = "",
+): string | undefined {
+  if (!isMemberField(f)) return valueText(f, v, unit);
+  if (typeof v !== "string" || v === "" || !names) return undefined;
+  return names.get(v) ?? "いまは選べない人";
+}
 /** 項目を並びの順に */
 export const inOrder = (fields: readonly LedgerFieldA[]): LedgerFieldA[] =>
   [...fields].sort((a, b) => a.position - b.position);

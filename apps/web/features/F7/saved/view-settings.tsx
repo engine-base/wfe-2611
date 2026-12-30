@@ -16,6 +16,12 @@ export interface ViewSettingsProps {
   asDefault: boolean;
   /** マネージャーだけ押せる */
   canSetDefault: boolean;
+  /** 押せない訳（渡さなければ「マネージャーです」の訳） */
+  defaultNote?: string;
+  /** 既定にする・やめる（K-2069）。busy は口の答えを待つ間・error は失敗の文 */
+  onDefault?: (on: boolean) => void;
+  defaultBusy?: boolean;
+  defaultError?: string | null;
   /** 表示設定の箱（一覧の見え方・list-columns.tsx）の中に差し込む：外側の箱・題・はじめに戻す・出す列を描かない */
   embedded?: boolean;
   /** 1 行の高さを選んだとき */
@@ -23,11 +29,7 @@ export interface ViewSettingsProps {
   /** 並べ方の選び（値と字）。渡したら共通の選ぶ欄 KSelect（項目名「並べ方」・帯の形・K-1444）で選べる */
   sortOptions?: readonly { value: string; label: string }[];
   onSort?: (value: string) => void;
-  /** まとめる・グループの既定にするがまだ使えない（グレーで押せない・D-145.9） */
-  pendingGroup?: boolean;
-  /** pendingGroup のときでも押せる「まとめる」の値（K-1594：一覧は「親子」と「なし」だけ使える。状態・担当は押せないまま） */
-  liveGroups?: readonly ViewSettingsProps["groupBy"][];
-  /** まとめるを選んだとき（押せる値だけ） */
+  /** まとめるを選んだとき */
   onGroup?: (g: ViewSettingsProps["groupBy"]) => void;
   /** 並べ方の名前の横の補足（親子のときの並べ方の効き方） */
   sortNote?: string;
@@ -97,19 +99,17 @@ export function ViewSettings({
   sort,
   asDefault,
   canSetDefault,
+  defaultNote = "グループの既定にできるのはマネージャーです",
+  onDefault,
+  defaultBusy = false,
+  defaultError = null,
   embedded = false,
   onDensity,
   sortOptions,
   onSort,
-  pendingGroup = false,
-  liveGroups = [],
   onGroup,
   sortNote,
 }: ViewSettingsProps) {
-  const groups = GROUP_BY.map((g) => ({
-    ...g,
-    ...(pendingGroup && !liveGroups.includes(g.value) ? { pending: true } : {}),
-  }));
   const body = (
     <>
       <div className="k-f7-saved-opts">
@@ -126,8 +126,8 @@ export function ViewSettings({
           <span className="k-f7-saved-opt-name">まとめる</span>
           <Seg
             label="まとめる"
-            items={groups}
-            value={pendingGroup && liveGroups.length === 0 ? "" : groupBy}
+            items={GROUP_BY}
+            value={groupBy}
             {...(onGroup
               ? { onPick: (v: string) => onGroup(GROUP_BY.find((g) => g.value === v)?.value ?? "none") }
               : {})}
@@ -143,9 +143,15 @@ export function ViewSettings({
       <SwitchRow
         label="この見え方をグループの全員の既定にする"
         checked={asDefault}
-        pending={pendingGroup}
-        {...(canSetDefault || pendingGroup ? {} : { disabledNote: "グループの既定にできるのはマネージャーです" })}
+        busy={defaultBusy}
+        {...(canSetDefault ? {} : { disabledNote: defaultNote })}
+        {...(onDefault ? { onChange: onDefault } : {})}
       />
+      {defaultError ? (
+        <p className="k-f7-saved-sub" role="alert">
+          {defaultError}
+        </p>
+      ) : null}
     </>
   );
   if (embedded) return body;
@@ -172,8 +178,8 @@ export interface MineViewSettingsProps {
   embedded?: boolean;
   /** 上の数字・右に出すもののチェックを替えたとき（どの並びの key か） */
   onToggle?: (list: "cards" | "side", key: string, on: boolean) => void;
-  /** 表の分け方で、まだ使えない項目（グループ・状態） */
-  pendingSplit?: readonly string[];
+  /** 表の分け方を選んだとき */
+  onSplit?: (split: "due" | "group" | "state") => void;
 }
 
 const SPLIT = [
@@ -189,9 +195,8 @@ export function MineViewSettings({
   include,
   embedded = false,
   onToggle,
-  pendingSplit = [],
+  onSplit,
 }: MineViewSettingsProps) {
-  const splits = SPLIT.map((s) => ({ ...s, ...(pendingSplit.includes(s.value) ? { pending: true } : {}) }));
   const body = (
     <>
       <CheckList
@@ -209,7 +214,12 @@ export function MineViewSettings({
       <div className="k-f7-saved-opts">
         <div className="k-f7-saved-opt">
           <span className="k-f7-saved-opt-name">表の分け方</span>
-          <Seg label="表の分け方" items={splits} value={split} />
+          <Seg
+            label="表の分け方"
+            items={SPLIT}
+            value={split}
+            {...(onSplit ? { onPick: (v: string) => onSplit(SPLIT.find((s) => s.value === v)?.value ?? "due") } : {})}
+          />
         </div>
       </div>
       <CheckList title="入れるもの" items={include} />

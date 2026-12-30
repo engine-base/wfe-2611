@@ -164,9 +164,9 @@ function AllPage({
                   <span className="k-list-tool" aria-disabled="true" title="まとめて操作（準備中）">
                     まとめて操作
                   </span>
-                  <span className="k-list-tool" aria-disabled="true" title="CSV で取り込む（準備中）">
+                  <button type="button" className="k-list-tool">
                     CSV で取り込む
-                  </span>
+                  </button>
                   <SettingsButton label="表示設定" {...(settings ? { settings } : {})} />
                 </span>
               </div>
@@ -560,7 +560,6 @@ export const SAVED_MOCKS: readonly MockEntry[] = [
             include={[
               { ...check("mine", "担当しているもの", true), fixed: true },
               { ...check("approve", "承認するもの・渡されたもの", true), fixed: true },
-              check("both", "自分が担当・承認するもの", false),
             ]}
           />
         }

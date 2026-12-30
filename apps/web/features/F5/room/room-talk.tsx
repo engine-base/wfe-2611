@@ -111,7 +111,7 @@ function RoomTalk({
       view={input.view}
       older={input.older}
       notices={input.notices}
-      {...(talk.tools ? { tools: talk.tools } : {})}
+      tools={talk.tools}
       {...(talk.notice ? { notice: talk.notice } : {})}
       {...(talk.shapeOff ? { startNoPc: false } : {})}
       onPick={(id) => router.push(go(`?c=${id}`), { scroll: false })}
@@ -125,6 +125,7 @@ function RoomTalk({
         offPlaceholder: input.offPlaceholder,
         onText: input.onText,
         onSend: input.onSend,
+        onOpenFile: input.onOpenFile,
         onStarter: input.onStarter,
         onStop: input.onStop,
         stopping: input.stopping,

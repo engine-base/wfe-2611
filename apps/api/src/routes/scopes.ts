@@ -9,5 +9,6 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.patch("/api/v1/scopes/:id", op(deps, "updateScope"));
   app.put("/api/v1/scopes/:id/favorite", op(deps, "setScopeFavorite"));
   app.delete("/api/v1/scopes/:id/favorite", op(deps, "unsetScopeFavorite"));
+  app.put("/api/v1/scopes/:id/list_view", op(deps, "setScopeListView"));
   app.get("/api/v1/scopes/:id/overview", op(deps, "getScopeOverview"));
 }

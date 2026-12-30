@@ -1,10 +1,11 @@
 "use client";
 // 書き込む器（K-393）。書く欄の口を呼ぶのはこのファイルだけ（区画のファイル composer.tsx は口を呼ばず、ここの値と関数を使う）。
-//   送る値は本文・@ の人・引用元の 3 つだけ（知らせる人は口が決める・K-385・K-1710）。送っている間は 2 本目を送らない。冪等キーは送る中身が同じ間は同じ物を使う。
+//   送る値は本文・@ の人・引用元と、付けたファイルの id（在る時だけ・K-2066）（知らせる人は口が決める・K-385・K-1710）。送っている間は 2 本目を送らない。冪等キーは送る中身が同じ間は同じ物を使う。
 //   失敗の文：網の切れ・5xx（正本に無い番号）は部品の字（views.tsx の Composer の既定）・正本の番号はその文・422 は項目の理由・
 //   404 E-PAGE-001（選べない人・引用元）は部品の字「選べない人がいます…」を出し、読む口を 1 回読み直す（@ の候補から居なくなった人を外す）。
 //   401 は前からの共通の扱い（call が入り直しへ送る・書きかけは端末に残る）。409 は詳細を読み直すだけ（afterPost・reset しない）
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Ops } from "@kaname/contracts";
 import { CATALOG } from "@kaname/errors/catalog";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { errorCodeOf, errorText } from "@/components/k/error-of";
@@ -49,6 +50,8 @@ export interface PostInput {
   body: string;
   mentionIds: string[];
   quoteId: string | null;
+  /** 付けたファイルの id（K-2066） */
+  fileIds?: readonly string[];
 }
 export type PostResult = { ok: true; item: TimelineItem } | { ok: false };
 
@@ -89,12 +92,14 @@ export function usePost(ticketId: string, stage: ComposerStageState): PostState 
       if (busy.current) return { ok: false };
       const extra = stage.fields();
       if (!extra.ok) return { ok: false };
+      const files = input.fileIds ?? [];
       const body = {
         body: input.body,
         mention_member_ids: input.mentionIds,
         quote_of_id: input.quoteId,
         ...extra.body,
-      };
+        ...(files.length ? { attachment_ids: files } : {}),
+      } as Ops["createTicketMessage"]["body"];
       const idempotencyKey = keyFor(JSON.stringify(body));
       busy.current = true;
       setSending(true);
@@ -118,7 +123,9 @@ export function usePost(ticketId: string, stage: ComposerStageState): PostState 
           setFailed(false);
           return { ok: false };
         }
-        if (r.status === 404 && r.code === UNPICKABLE_CODE) {
+        // ファイルだけを付けた書き込みでは、選べないのは人でなくファイル（正本の文を出す）
+        const people = input.mentionIds.length > 0 || input.quoteId !== null || files.length === 0;
+        if (r.status === 404 && r.code === UNPICKABLE_CODE && people) {
           fail(UNPICKABLE_TEXT);
           // 見られる人を読み直す（@ の候補から居なくなった人を外す）。送り直さない
           void qc.refetchQueries({ queryKey: timelineKey(ticketId), type: "active" });

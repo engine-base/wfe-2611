@@ -79,6 +79,8 @@ export function enterDoes({ key, shift, mod, composing, touch }: KeyInput): "sen
 }
 
 const extOf = (name: string): string => /\.[^.]+$/.exec(name.toLowerCase())?.[0] ?? "";
+/** 口は「exe」、こちらは「.exe」で比べる */
+const dotted = (ext: string): string => (ext.startsWith(".") ? ext : `.${ext}`).toLowerCase();
 export function sizeText(bytes: number): string {
   return bytes >= MB ? `${Math.round((bytes / MB) * 10) / 10} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
@@ -90,9 +92,14 @@ export function pickFiles<F extends { name: string; size: number }>(
   rule: TalkFileRule = TALK_FILES,
 ): { take: F[]; refused: string[] } {
   const refused: string[] = [];
+  const blocked = (rule.blocked ?? []).map(dotted);
   const fit = list.filter((f) => {
     if (rule.accept.length > 0 && !rule.accept.includes(extOf(f.name))) {
       refused.push(`「${f.name}」は付けられない種類です。画像・PDF・文書・表・テキストを選んでください`);
+      return false;
+    }
+    if (blocked.includes(extOf(f.name))) {
+      refused.push(`「${f.name}」は、安全のため付けられない種類です`);
       return false;
     }
     if (f.size === 0) {
@@ -108,7 +115,28 @@ export function pickFiles<F extends { name: string; size: number }>(
   const room = Math.max(0, rule.maxCount - already);
   if (fit.length > room)
     refused.push(`付けられるのは ${rule.maxCount} 個までです。${fit.length - room} 個は付けていません`);
-  return { take: fit.slice(0, room), refused };
+  return { take: withinRoom(fit.slice(0, room), rule.room ?? null, refused), refused };
+}
+/** 合計の残りの量に収まる物だけを、選んだ順に取る。残りが無ければ、減らしても付けられない事を言う */
+function withinRoom<F extends { name: string; size: number }>(
+  list: readonly F[],
+  room: number | null,
+  refused: string[],
+): F[] {
+  if (room === null) return [...list];
+  let left = Math.max(0, room);
+  return list.filter((f) => {
+    if (f.size <= left) {
+      left -= f.size;
+      return true;
+    }
+    refused.push(
+      left === 0
+        ? `「${f.name}」は付けられません。会社で使えるファイルの合計の量に届いています`
+        : `「${f.name}」を付けると、会社で使えるファイルの合計の量を超えます（あと ${sizeText(left)}）`,
+    );
+    return false;
+  });
 }
 
 /** カーソルの前が「@字」なら、その字（空も可）。違えば null */

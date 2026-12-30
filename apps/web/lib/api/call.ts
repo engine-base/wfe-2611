@@ -3,6 +3,7 @@
 //   答えの扱いはどの画面でも同じ：401 は入り直し（入力途中は残す）・403 は権限が無い・404 は無い・422 は項目ごとの理由・429 は待つ秒数・501 はまだ作っていない口
 import { ENDPOINTS, type Ops, type OpName } from "@kaname/contracts";
 import { apiBase, getToken, notifyUnauthorized } from "./client";
+import { readBody } from "./read-body";
 import { noticeMfaRequired } from "@/lib/mfa-gate";
 import { noticeTermsRequired } from "@/lib/terms-gate";
 
@@ -111,7 +112,7 @@ export async function call<K extends OpName>(op: K, args: CallArgs<K> = {} as Ca
     },
   );
   if (res.status === 401 && !args.keepOn401) notifyUnauthorized();
-  const json = (res.status === 204 ? {} : await res.json().catch(() => ({}))) as Record<string, unknown>;
+  const json = res.status === 204 ? {} : await readBody(res);
   if (res.ok) {
     return {
       ok: true,

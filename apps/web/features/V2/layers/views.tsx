@@ -14,8 +14,6 @@ import { type LayerRow } from "@/features/F10/members/group-dialogs";
 import { type OrderRow } from "@/features/F10/members/group-dialogs";
 import { MembersPage, type GroupData } from "@/features/F10/members/views";
 
-const idle = (): void => undefined;
-
 /** 開いている小窓（無ければメンバーの画面だけ）。edit の key は、直しているグループの鍵 */
 export type LayersDialogState =
   | { kind: "add"; values: GroupFormValues; errors?: GroupFormErrors; newLayer?: string }
@@ -134,7 +132,7 @@ export function LayersView({ groups, open, dialog, acts }: LayersViewProps) {
 export function LayersNoAccessView({ onAsk }: { onAsk?: () => void }) {
   return (
     <section className="k-root k-page k-me-page k-inv-page" aria-label="メンバー">
-      <ErrorState code={PAGE_ERROR.forbidden} heading={1} acts={[onAsk ?? idle, "/tickets"]} />
+      <ErrorState code={PAGE_ERROR.forbidden} heading={1} acts={[onAsk ?? null, "/tickets"]} />
     </section>
   );
 }

@@ -2,6 +2,7 @@
 #   区画（sections）・追加項目（fields）の欄の名前の決まりは OpenAPI 3.0 に書く場所が無い（propertyNames は 3.1 から）ので、口の振る舞いのまま 422
 UNEXPRESSIBLE_422 = {
     "createTicket": ["区画（sections）の欄の名前の決まり（英小文字で始まる英小文字・数字・_ の 41 字まで）",
-                     "追加項目（fields）の欄の名前の決まり（項目の id の uuid）"],
+                     "追加項目（fields）の欄の名前の決まり（項目の id の uuid）",
+                     "attachment_ids の数が、決まった数を超える（E-ATT-005・数は getAttachmentRules の max_files）"],   # K-2066
     "updateTicket": ["追加項目（fields）の欄の名前の決まり（項目の id の uuid）"],
 }

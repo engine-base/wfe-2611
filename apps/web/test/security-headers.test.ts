@@ -27,7 +27,7 @@ describe("画面の守りの見出し（ZT11）", () => {
     expect(contentSecurityPolicy(prod)).not.toContain("stripe");
     const csp = contentSecurityPolicy({ ...prod, cardFields: true });
     expect(csp).toContain(
-      "frame-src kaname-bridge: https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com",
+      "frame-src kaname-bridge: blob: https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com",
     );
     expect(csp).toMatch(/connect-src [^;]*https:\/\/api\.stripe\.com/);
     expect(csp).toMatch(/script-src [^;]*'strict-dynamic' https:\/\/js\.stripe\.com/);

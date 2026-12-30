@@ -221,6 +221,9 @@
   border: var(--k-c-dialog-group-border);
   border-radius: var(--k-c-dialog-group-radius);
   background: var(--k-ai-container);
+}
+/* まだ使えない間の箱（本体の一覧）。使える箱（ai-condition.tsx・K-2070 の下絵）には当てない */
+.k-f7-saved-ai[aria-disabled="true"] {
   opacity: var(--k-c-button-disabled-opacity);
   cursor: not-allowed;
 }
@@ -273,6 +276,11 @@
 @media (max-width: 767px) {
   .k-f7-saved-cond-values {
     flex-basis: calc(var(--k-c-list-search-label-width) * 5);
+  }
+  /* 書く欄（条件の日付・AI に頼む字）は 16px（16px 未満だと iPhone が入力のたびに拡大する・D-144.7） */
+  input.k-f7-saved-pick,
+  .k-input.k-f7-saved-ai-text {
+    font-size: var(--k-text-input);
   }
 }
 .k-f7-saved-cond-text {

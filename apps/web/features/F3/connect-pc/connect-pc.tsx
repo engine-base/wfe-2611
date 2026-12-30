@@ -69,7 +69,7 @@ export function ConnectPc({ from }: { from: string | null }) {
   if (s.problem?.kind === "forbidden")
     return (
       <PcFrame back={s.back} bridgeConnected={s.devices === null ? null : s.live !== null}>
-        <NoAccess acts={[s.back ?? "/"]} />
+        <NoAccess acts={[null, s.back ?? "/"]} />
       </PcFrame>
     );
   if (s.problem?.kind === "expired")

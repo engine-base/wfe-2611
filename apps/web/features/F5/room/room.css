@@ -1204,7 +1204,6 @@
   color: var(--k-on-surface-variant);
   font-size: var(--k-text-body-sm);
   text-align: center;
-  opacity: var(--k-c-button-disabled-opacity);
 }
 .k-room-cc {
   display: flex;

@@ -13,6 +13,7 @@ import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { activeLeave, setActiveLeave, type LeaveHandle } from "@/lib/leave-guard-state";
+import { isPlainClick } from "@/lib/plain-click";
 import { Confirm } from "./dialog";
 
 const TITLE = "この頁から移りますか";
@@ -31,7 +32,7 @@ export interface LeaveGuard {
 
 /** 確かめずに通すリンクの押下か（修飾キー・別のタブ・落とす・別の出どころ・同じ道（# だけの違い）） */
 function leavingLink(e: MouseEvent): { a: HTMLAnchorElement; to: URL } | null {
-  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
+  if (e.defaultPrevented || !isPlainClick(e)) return null;
   const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
   if (!a) return null;
   const target = a.getAttribute("target");

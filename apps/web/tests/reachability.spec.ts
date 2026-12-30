@@ -42,19 +42,17 @@ test("USH-00-012 入っていない人が / を開くと 入る画面（/login�
   await page.waitForURL(/\/login$/, { timeout: 30_000 });
   await expect(page.locator("form[data-state='n'] h1")).toHaveText("ログイン");
 });
-test("USH-00-013 入っている人（PC 未接続）が / を開くと 自分のPCをつなぐ へ送られる", async ({ page }) => {
+test("USH-00-013 入っている人（PC 未接続）が / を開くと チケット へ送られる（K-2069）", async ({ page }) => {
   const u = await signupViaApi();
   await loginAs(page, u.token);
   await page.goto("/");
-  await page.waitForURL(/\/setup\/bridge$/, { timeout: 30_000 });
-  // /setup/bridge の見出しは K-220 から「PC と使った量」。PC が無いときは K-230 のつなぐ小窓の題「PC をつなぐ」が読み上げの h1
-  await expect(page.getByRole("heading", { level: 1, name: /^(PC と使った量|PC をつなぐ)$/ })).toBeVisible();
+  await expectArrived(page, /\/tickets$/, { timeout: 30_000 });
 });
 test("USH-00-014 入っている人（PC 接続済み）が / を開くと チケット へ送られる", async ({ page }) => {
   const u = await signupViaApi();
   await loginAs(page, u.token);
   await bridgeRow(u);
-  await setupDone(u); // チケット が行き先になるのは はじめの設定を通し終わった人（D-089）
+  await setupDone(u);
   await page.goto("/");
   // 入口の行き先は flow.json のとおりチケット（D-125.145）。前の道 /today は通らない（通ると、チケットの「今日やること」が開く・K-2037）
   await expectArrived(page, /\/tickets$/, { timeout: 20_000 });
@@ -70,7 +68,7 @@ test("USH-00-015 無いパスは「この画面はありません」と戻る導
   await loginAs(page, u.token);
   await page.goto("/no-such-page");
   await page.getByRole("link", { name: "入口へ戻る" }).click();
-  await page.waitForURL(/\/setup\/bridge$/, { timeout: 30_000 });
+  await expectArrived(page, /\/tickets$/, { timeout: 30_000 });
 });
 test("USH-00-016 その権限で見えない画面は「この権限では見えない」と導線（無言の空画面にしない）", async ({ page }) => {
   const v = await viewerViaApi();

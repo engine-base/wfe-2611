@@ -1,0 +1,65 @@
+{
+ "ops": {
+  "setScopeListView": {
+   "file": "apps/api/test/features/F7/k2069-list-view.test.ts",
+   "reason": "グループの既定の見え方は、見えるグループか・マネージャーかで答えが変わり、外枠の口で読み直して確かめる。生成の試験の種では作れない（K-2069）",
+   "covers": {
+    "test_put_scopes_id_list_view_ok": "K2069-API-008",
+    "test_put_scopes_id_list_view_shape": "K2069-API-008",
+    "test_put_scopes_id_list_view_rejected_401": "K2069-API-011",
+    "test_put_scopes_id_list_view_rejected_403": "K2069-API-009",
+    "test_put_scopes_id_list_view_not_found": "K2069-API-010",
+    "test_put_scopes_id_list_view_rejected_422": "K2069-API-011",
+    "test_put_scopes_id_list_view_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_put_scopes_id_list_view_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_put_scopes_id_list_view_session_unresolved": "K2069-API-012",
+    "test_put_scopes_id_list_view_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_put_scopes_id_list_view_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない（K-836 と同じ扱い）",
+    "test_put_scopes_id_list_view_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-802 と同じ扱い）"
+   }
+  },
+  "editTicketArtifact": {
+   "file": "apps/api/test/features/F5/k2069-ticket-artifact-edit.test.ts",
+   "reason": "作業中の自分で直すは、チケットの段・担当者・成果物の版・AI の実行で答えが変わる。生成の試験の種では今の版の成果物と終わった実行の組を作れない（K-2069）",
+   "covers": {
+    "test_post_tickets_id_artifacts_edit_ok": "K2069-API-013",
+    "test_post_tickets_id_artifacts_edit_shape": "K2069-API-013",
+    "test_post_tickets_id_artifacts_edit_rejected_401": "K2069-API-018",
+    "test_post_tickets_id_artifacts_edit_rejected_403": "K2069-API-016",
+    "test_post_tickets_id_artifacts_edit_not_found": "K2069-API-016",
+    "test_post_tickets_id_artifacts_edit_conflict": "K2069-API-015",
+    "test_post_tickets_id_artifacts_edit_conflict_2": "K2069-API-015",
+    "test_post_tickets_id_artifacts_edit_conflict_3": "K2069-API-017",
+    "test_post_tickets_id_artifacts_edit_rejected_422": "K2069-API-018",
+    "test_post_tickets_id_artifacts_edit_too_large": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-042"
+    },
+    "test_post_tickets_id_artifacts_edit_terms_pending": {
+     "file": "apps/api/test/features/F1/terms.test.ts",
+     "mark": "K53-API-005"
+    },
+    "test_post_tickets_id_artifacts_edit_session_unresolved": "K2069-API-018",
+    "test_post_tickets_id_artifacts_edit_session_unresolved_2": {
+     "file": "apps/api/test/features/contract/k144-contract.test.ts",
+     "mark": "K144-API-032"
+    }
+   },
+   "na": {
+    "test_post_tickets_id_artifacts_edit_rate_limited": "上限は全部の口で同じ 1 か所の入口（op.ts・契約の rate_limit）が数える。この口は上限の振る舞いを自分で持たない（K-836 と同じ扱い）",
+    "test_post_tickets_id_artifacts_edit_mfa_pending": "2 段階を付けるまで進めない（K-308）は入口の共通の決まり（MFA_OPEN_OPS に無い口は全部 403）。口ごとに見ない（K-419・K-802 と同じ扱い）"
+   }
+  }
+ }
+}

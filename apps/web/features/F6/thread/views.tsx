@@ -1,11 +1,13 @@
 "use client";
 // 段 7 のやり取り（右のパネルのタブ「やり取り」・キャンバス TdTalk）の見た目の部品。下絵（K-66 の切る段・/dev/mock/f6）で並べる。 口はまだつながない（読む・書く・直す・消す・☆ の口は K-383〜K-386、画面の結線は K-392〜K-394）。ここは値を受け取って描くだけ。
-//   代表の答え（2026-11-20）：⑧ 読める人は書ける（閲覧のみも書く欄が出る・段は変えられない）／⑨ @ の候補は見られる人だけ（知らせる人の欄は K-1710 で無くした・担当者と承認する人には自動で知らせる）／ ⑬「新しい」の印とタブの数を出す／⑩ 直した印／⑪ 消した跡の 1 行／⑫ ☆ は数を出す／⑭ 完了したチケットにも書ける／⑮ 小さな決めは勧めのとおり まだの物（担当 ▾・📎）は隠さず、押せない形で出す（D-145.9）
-import { ArrowUp, AtSign, Paperclip } from "lucide-react";
+//   代表の答え（2026-11-20）：⑧ 読める人は書ける（閲覧のみも書く欄が出る・段は変えられない）／⑨ @ の候補は見られる人だけ（知らせる人の欄は K-1710 で無くした・担当者と承認する人には自動で知らせる）／ ⑬「新しい」の印とタブの数を出す／⑩ 直した印／⑪ 消した跡の 1 行／⑫ ☆ は数を出す／⑭ 完了したチケットにも書ける／⑮ 小さな決めは勧めのとおり まだの物は隠さず、押せない形で出す（D-145.9）。クリップは K-2066 で押せるようにした
+import { ArrowUp, AtSign } from "lucide-react";
 import { Fragment, type ChangeEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Button, Callout, Confirm, Menu, MenuItem, MenuPopup, MenuTrigger, TextArea, TextField } from "@/components/k";
+import { LOCAL_ATTACH, SentFilesBox, useTalkFiles, type TalkFileRef, type TalkFiles } from "@/components/k/talk";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
 import { TicketAiTabButtonSlot } from "@/features/F5/more/slots";
+import { ClipButton, TalkFileBox } from "./composer-files";
 import { STAGE_CHOICES, StageSelect, type StageChoice } from "./stage-select";
 import "./thread.css";
 
@@ -129,6 +131,8 @@ export interface PostView {
   who: Person;
   time: string;
   body: ReactNode;
+  /** 付いたファイル（K-2066） */
+  files?: readonly TalkFileRef[];
   /** 引用した書き込みの頭の 1〜2 行 */
   quote?: string;
   /** 書き込みと一緒に残った変更（状態：作業中 → 保留 など） */
@@ -203,6 +207,8 @@ export interface PostProps {
   /** ☆ を送っている間（押せない形） */
   starBusy?: boolean;
   onQuote?: () => void;
+  /** 付いたファイルを開く */
+  onOpenFile?: (id: string) => void;
   /** あれば「…」のメニューの代わりに置く */
   menuSlot?: ReactNode;
   /** あれば「決定にする」の代わりに置く */
@@ -211,7 +217,7 @@ export interface PostProps {
   anchorId?: string;
 }
 
-export function Post({ post: p, onStar, starBusy, onQuote, menuSlot, decideSlot, anchorId }: PostProps) {
+export function Post({ post: p, onStar, starBusy, onQuote, onOpenFile, menuSlot, decideSlot, anchorId }: PostProps) {
   return (
     <article
       className="k-talk-post"
@@ -230,6 +236,7 @@ export function Post({ post: p, onStar, starBusy, onQuote, menuSlot, decideSlot,
         </div>
         {p.quote ? <blockquote className="k-talk-quote">{p.quote}</blockquote> : null}
         <p className="k-talk-body">{p.body}</p>
+        {p.files ? <SentFilesBox files={p.files} onOpen={onOpenFile} /> : null}
         {p.changes?.length ? (
           <ul className="k-talk-changes" aria-label="一緒に残った変更">
             {p.changes.map((c) => (
@@ -542,6 +549,8 @@ export interface ComposerProps {
   sending?: boolean;
   /** 送れなかった（書いた字は残す） */
   failed?: boolean;
+  /** 付けるファイル（K-2066。渡さなければ、外へ送らない手元の形＝下絵） */
+  files?: TalkFiles;
   /** 書いている字（あれば欄はこの値で描く。無ければ text を初めの字に） */
   value?: string;
   onText?: (s: string) => void;
@@ -551,6 +560,8 @@ export interface ComposerProps {
   /** 「@」のボタンを押したとき（打つ所に @ を入れて候補を開く） */
   onAt?: () => void;
   sendDisabled?: boolean;
+  /** まだ書き込めない訳（ファイルを上げている途中など・K-2066） */
+  note?: string | null;
   /** あれば「送れませんでした」の既定の字の代わりに出す */
   error?: string;
   /** 打つ所の上（引用の頭など） */
@@ -562,6 +573,21 @@ export interface ComposerProps {
   stageSlot?: ReactNode;
   /** あれば保留の 2 つの欄の代わりに置く */
   holdSlot?: ReactNode;
+  /** あれば「担当 ▾」の代わりに置く（渡す小窓を開くボタン・K-2064） */
+  assigneeSlot?: ReactNode;
+}
+
+/** 担当を変えられない人の「担当 ▾」（押せない形と訳） */
+export function AssigneeOff() {
+  return (
+    <InertButton
+      size="sm"
+      label="担当 変えない（変えられません）"
+      title="担当を変えられるのは、担当者と配る権限のある人です"
+    >
+      担当 変えない ▾
+    </InertButton>
+  );
 }
 
 /** 保留の 2 つの欄（理由・再開の条件） */
@@ -603,7 +629,7 @@ export function HoldFields({
 }
 
 /** 下の書く欄（チャットの入力の形・K-1720）：角の丸い 1 つの箱に、打つ所と道具の行（クリップ・@・状態 ▾・担当 ▾）と丸い送信ボタン。
- *  クリップと担当 ▾ は押せない形。Enter は改行のまま（送るのはボタンだけ）。字が増えると箱が伸び、上限の先は打つ所の中だけがスクロールする */
+ *  クリップで選ぶ・箱へ落とす・打つ所に貼り付けると、ファイルが付く（K-2066）。Enter は改行のまま（送るのはボタンだけ）。字が増えると箱が伸び、上限の先は打つ所の中だけがスクロールする */
 export function Composer({
   text = "",
   stage = "変えない",
@@ -612,6 +638,7 @@ export function Composer({
   mentions,
   sending,
   failed,
+  files,
   value,
   onText,
   textareaRef,
@@ -619,20 +646,24 @@ export function Composer({
   onSend,
   onAt,
   sendDisabled,
+  note,
   error,
   quote,
   activeMention,
   onPickMention,
   stageSlot,
   holdSlot,
+  assigneeSlot,
 }: ComposerProps) {
+  const own = useTalkFiles(LOCAL_ATTACH);
+  const up = files ?? own;
   const failText = error ?? (failed ? "送れませんでした。もう一度お試しください（書いた字は残っています）" : null);
   return (
     <div className="k-talk-composer">
       {failText ? <Callout tone="danger">{failText}</Callout> : null}
       {mentions?.length ? <MentionList options={mentions} active={activeMention ?? 0} onPick={onPickMention} /> : null}
       {quote}
-      <div className="k-talk-box">
+      <TalkFileBox up={up}>
         <TextArea
           label={<span className="sr-only">書き込み</span>}
           name="message_body"
@@ -646,9 +677,7 @@ export function Composer({
         />
         <div className="k-talk-bar">
           <div className="k-talk-tools">
-            <InertButton size="sm" className="k-talk-icon" label="ファイルを添える（まだ使えません）">
-              <Paperclip size={18} aria-hidden="true" />
-            </InertButton>
+            <ClipButton up={up} />
             <Button variant="ghost" size="sm" className="k-talk-icon" aria-label="人を呼ぶ" onClick={onAt}>
               <AtSign size={18} aria-hidden="true" />
             </Button>
@@ -659,9 +688,7 @@ export function Composer({
                 {...(stageOpen ? { open: true } : {})}
               />
             )}
-            <InertButton size="sm" label="担当 変えない（まだ使えません）">
-              担当 変えない ▾
-            </InertButton>
+            {assigneeSlot ?? <AssigneeOff />}
           </div>
           <div className="k-talk-send">
             <Button
@@ -675,7 +702,12 @@ export function Composer({
             </Button>
           </div>
         </div>
-      </div>
+      </TalkFileBox>
+      {note ? (
+        <p className="k-talk-sub" role="status">
+          {note}
+        </p>
+      ) : null}
       {stage === "保留…" ? (holdSlot ?? <HoldFields />) : holdSlot}
       <p className="k-talk-sub">担当者と承認する人には自動で届きます。ほかの人は @ で呼びます</p>
     </div>

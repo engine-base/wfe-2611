@@ -4,6 +4,7 @@
 //   誰ができるかは updateWorkspacePermissions（K-829・本人確認の取り直し）。書いた答えで差し替え、読み直さない。
 //   押せるかは口の答えの access で決める（役で決めない・D-154.83）。閲覧のみ（依頼する側）は役で先に止める（口 0 回）。口の 403 も同じ「権限なし」
 //   K-1957：印を出す日数（signals）は updateWorkspaceSignals（use-signals.ts）。
+//   K-2063：「DPA の雛形」の行は getWorkspaceDpa（dpa-row.tsx）。
 //   K-832：消す手続きの小窓（SETTINGS_DIALOGS の delete）に読み直しと権限なしを渡し、手続き中の帯（読みの deletion）と取り消し（cancelWorkspaceDeletion）をつなぐ
 import { WS_CRUMB } from "@/components/k/crumb-parents";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -17,6 +18,7 @@ import { ShellFrame } from "@/features/F4/create-ticket/shell-host";
 import { PlanRow } from "@/features/F12/billing/plan-row";
 import { usePlans } from "@/features/F12/billing/use-plans";
 import { AdminFrame } from "./admin-frame";
+import { DpaRow } from "./dpa-row";
 import { SettingsLoading, SettingsPage } from "./settings";
 import { useCancelDeletion } from "./delete-flow";
 import { useSignals } from "./use-signals";
@@ -47,7 +49,6 @@ const CRUMBS = [WS_CRUMB, { label: "設定" }];
 const NO_SETTINGS_ROLE = "R4";
 /** 管理者の役。設定の答えの前に「あなたは管理者」と管理者の第 2 ナビを出してよい役（K-1405） */
 const ADMIN_ROLE = "R1";
-const noop = () => undefined;
 
 type PermBody = Partial<Record<PermKey, PermValue>>;
 interface NameView {
@@ -71,7 +72,7 @@ function Denied() {
   return (
     <Frame>
       <section className="k-root k-page k-me-page k-inv-page" aria-label="設定">
-        <NoAccess acts={[noop, "/tickets"]} />
+        <NoAccess acts={[null, "/tickets"]} />
       </section>
     </Frame>
   );
@@ -242,6 +243,7 @@ export function SettingsScreen() {
             ...(name.at ? { nameSavedAt: name.at } : {}),
           }}
           planRow={planRow}
+          dpaRow={<DpaRow />}
           who={toWhoRows(data)}
           onPerm={pickPerm}
           permBusy={permBusy || stepUp !== null}

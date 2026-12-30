@@ -115,6 +115,7 @@ describe("K-1379 画面の試験の待ち方（類 ① と ⑥）", () => {
       "await page.route(/\\/api\\//, async (route) => route.fulfill({ json: {} }));",
       'await page.route("**/api/**", async (route) => route.fulfill({ json: {} }));',
       'import { mockOps, shellOf } from "./ops-mock";\nawait mockOps(page);',
+      'import { opsDesk } from "../_lib/e2e-4";\nconst desk = await opsDesk(browser, "記録");',
     ])
       expect(familyWaits(`${mark}\n${wait}`)[0]!.marked, mark).toBe(true);
     for (const other of [
@@ -138,6 +139,7 @@ describe("K-1379 画面の試験の待ち方（類 ① と ⑥）", () => {
       // 同じ名前の別物（f10-ops-kit の mockOps は外枠の口を返さない）・import の無い呼び・運営で入るだけ（signInOps）
       'import { mockOps } from "./f10-ops-kit";\nawait mockOps(page);\n' + wait,
       "await mockOps(page);\n" + wait,
+      'await opsDesk(browser, "記録");\n' + wait,
       "await signInOps(page, base);\n" + wait,
       // 字の中の /** の後ろも注釈にしない（後ろの印の無い待ちを数える）
       'const G = "http://127.0.0.1:38617/**";\n' + wait,

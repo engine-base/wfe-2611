@@ -8,9 +8,11 @@
 //     まとまり（どれか 1 つに当てはまる・K-2055）は URL の欄 groups。
 //     会社の追加項目（選ぶ型・K-1596）は帯に 1 つずつの選ぶ欄、「詳しく」の項目の選びにも出る（URL の欄 cf）。追加項目の無い会社では出ない。
 //   検索条件を保存：K-479 の SaveViewButton を帯の頭と、条件を組むの足（saveAction）の 2 か所に置く（グループの一覧 ?scope= でだけ出る・K-2058）。
-//   表の上の道具：件数は総数を返さない口なので空。CSV で取り込むは押せない（まとめて変えるは行を選ぶと下に出る帯・K-2055）。表示設定は一覧の共通の部品（list-columns.tsx）に
+//   表の上の道具：件数は総数を返さない口なので空。CSV で取り込むは小窓を開く（ticket-import/・K-2067。書けるグループの無い人は訳つきの押せない形・まとめて変えるは行を選ぶと下に出る帯・K-2055）。表示設定は一覧の共通の部品（list-columns.tsx）に
 //     1 行の高さ・並べ方（sort。既定の「更新が新しい順」と同じなら欄を付けない）を差し込む
-//   K-1594：表示設定の「まとめる」の「親子」「なし」を押せるようにする（状態・担当は押せないまま）。親子の木のときは、件数の所に
+//   K-2069：表示設定の「まとめる」は親子・状態・担当・なしの 4 つ。グループの一覧では、マネージャーが今の見え方（まとめる・高さ・並べ方・列）をグループの全員の既定にできる。
+//     自分で変えた物が勝ち、無い物に既定が効く（use-group-default.ts）。「はじめに戻す」は自分の物を 4 つとも消す
+//   K-1594：親子の木のときは、件数の所に
 //     「24 件（ほかに絞り込みの外の親 2 件）」（続きがある間は「2,000 件中 50 件を表示」・K-1675。補足はスマホの幅では出さない）と、「すべて閉じる／すべて開く」（親のある木だけ）
 import { ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
@@ -20,9 +22,12 @@ import { SaveViewButton } from "@/features/F7/saved/save-view-dialog";
 import { useListDensity } from "@/features/F7/saved/use-list-density";
 import { useListFields, useListNames, useStageNames } from "@/features/F7/saved/use-list-names";
 import { GROUPS_KEY, parseGroups } from "./cond-groups";
+import type { ImportEntry } from "../ticket-import/use-ticket-import";
 import { FilterBand, type FilterBandProps } from "./filter-band";
 import { STAGE_ALL } from "./filter-bar";
 import { ColumnSettings, type Columns } from "./list-columns";
+import { ALL_SORTS, ALL_SORT_DEFAULT } from "./list-sorts";
+import { sameLook, type GroupDefault, type ListLook } from "./use-group-default";
 import type { ListGroup } from "./use-list-group";
 import type { ListExtra } from "./use-ticket-list";
 
@@ -37,23 +42,23 @@ const FAMILY: readonly { label: string; parent: string | null }[] = [
   { label: "親だけ", parent: "none" },
   { label: "子だけ", parent: "any" },
 ];
-/** 一覧の並べ方（K-473 の既定：一覧は更新が新しい順） */
-export const ALL_SORTS = [
-  { value: "due_on", label: "期限の近い順" },
-  { value: "start_on", label: "開始日の近い順" },
-  { value: "updated_at", label: "更新が新しい順" },
-  { value: "created_at", label: "作った順" },
-] as const;
-const ALL_SORT_DEFAULT = "updated_at";
 const NONE_EXTRA: ListExtra = {};
+const NO_ENTRY: ImportEntry = {};
 const AI_SAMPLE = "鈴木さん担当で今週期限の提案、終わってないもの";
 
-/** 押せない字（まだ使えない）。Tab で止まらない・押しても何も起きない */
-function Off({ className, children, label }: { className: string; children: string; label?: string }) {
+/** 「CSV で取り込む」（K-2067）。押せない時は訳を付ける（Tab で止まらない・押しても何も起きない） */
+function ImportTool({ entry }: { entry: ImportEntry }) {
+  const className = "k-list-tool k-list-tree-hide-phone";
+  if (entry.why !== undefined)
+    return (
+      <span className={className} aria-disabled="true" title={entry.why}>
+        CSV で取り込む
+      </span>
+    );
   return (
-    <span className={className} aria-disabled="true" title={`${label ?? children}（準備中）`}>
-      {children}
-    </span>
+    <button type="button" className={className} onClick={entry.open}>
+      CSV で取り込む
+    </button>
   );
 }
 
@@ -213,18 +218,41 @@ export interface TreeTools {
   onAll: (open: boolean) => void;
 }
 
+const DEFAULT_NOTE = "自分で変えた物は自分だけに効く。「はじめに戻す」でグループの既定に戻る（番号と題名は外せない）";
+
 /** 表の上の道具（件数・すべて閉じる／開く・CSV で取り込む・表示設定）。
- *  group・onGroup は表示設定の「まとめる」（渡さないとき＝下絵は 4 つとも押せない）。tree は親子の木のときの件数と開け閉め */
+ *  group・onGroup は表示設定の「まとめる」（渡さないとき＝下絵は 4 つとも押せない）。tree は親子の木のときの件数と開け閉め・csv は取り込む小窓の入口（渡さないとき＝下絵は押せる見た目だけ） */
 export function ListTools({
   columns,
   extra = NONE_EXTRA,
   onExtra,
   group,
   onGroup,
+  onGroupReset,
+  groupDefault,
   tree,
-}: { columns: Columns; group?: ListGroup; onGroup?: (g: ListGroup) => void; tree?: TreeTools } & ExtraProps) {
-  const { density, setDensity } = useListDensity();
-  const sort = extra["sort"] ?? ALL_SORT_DEFAULT;
+  csv = NO_ENTRY,
+}: {
+  columns: Columns;
+  group?: ListGroup;
+  onGroup?: (g: ListGroup) => void;
+  /** 「まとめる」の覚えを消す（はじめに戻す） */
+  onGroupReset?: () => void;
+  /** グループの既定の見え方（K-2069）。渡さない下絵では決められない形 */
+  groupDefault?: GroupDefault;
+  tree?: TreeTools;
+  csv?: ImportEntry;
+} & ExtraProps) {
+  const kept = groupDefault?.look ?? null;
+  const height = useListDensity(kept?.density);
+  const sortBase = kept?.sort ?? ALL_SORT_DEFAULT;
+  const sort = extra["sort"] ?? sortBase;
+  const now: ListLook = { group: group ?? "family", density: height.density, sort, columns: columns.visible };
+  const reset = () => {
+    onGroupReset?.();
+    height.reset();
+    if (extra["sort"] !== undefined) onExtra?.(withParams(extra, { sort: null }));
+  };
   return (
     <div className="k-list-filter" role="group" aria-label="一覧の道具">
       <span className="k-list-dim" data-value>
@@ -242,30 +270,34 @@ export function ListTools({
             {tree.anyOpen ? "すべて閉じる" : "すべて開く"}
           </button>
         ) : null}
-        <Off className="k-list-tool k-list-tree-hide-phone">CSV で取り込む</Off>
+        <ImportTool entry={csv} />
         <ColumnSettings
           columns={columns}
           title="一覧の見え方"
+          onReset={reset}
+          {...(kept ? { note: DEFAULT_NOTE } : {})}
           after={
             <ViewSettings
               embedded
               columns={[]}
-              density={density}
-              onDensity={setDensity}
+              density={height.density}
+              onDensity={height.setDensity}
               groupBy={group ?? "none"}
-              pendingGroup
-              {...(group && onGroup
-                ? {
-                    liveGroups: ["family", "none"] as const,
-                    onGroup: (g: "family" | "state" | "owner" | "none") => onGroup(g === "family" ? "family" : "none"),
-                    ...(group === "family" ? { sortNote: "親子のときは、同じ親の子どうしで並べる" } : {}),
-                  }
-                : {})}
+              {...(onGroup ? { onGroup } : {})}
+              {...(group === "family" ? { sortNote: "親子のときは、同じ親の子どうしで並べる" } : {})}
               sort={sort}
               sortOptions={ALL_SORTS}
-              onSort={(v) => onExtra?.(withParams(extra, { sort: v === ALL_SORT_DEFAULT ? null : v }))}
-              asDefault={false}
-              canSetDefault={false}
+              onSort={(v) => onExtra?.(withParams(extra, { sort: v === sortBase ? null : v }))}
+              asDefault={kept !== null && sameLook(kept, now)}
+              canSetDefault={groupDefault !== undefined && groupDefault.why === null}
+              {...(groupDefault
+                ? {
+                    onDefault: (on: boolean) => groupDefault.save(on ? now : null),
+                    defaultBusy: groupDefault.busy,
+                    defaultError: groupDefault.error,
+                    ...(groupDefault.why === null ? {} : { defaultNote: groupDefault.why }),
+                  }
+                : {})}
             />
           }
         />

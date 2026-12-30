@@ -43,7 +43,7 @@ export function SuggestLine({ suggestions, onSuggest }: SuggestLineProps) {
               {t}
             </button>
           ) : (
-            <span className="k-list-off" aria-disabled="true" title={`${t}（準備中）`}>
+            <span className="k-list-off" aria-disabled="true" title="チケットを作れるグループがありません">
               {t}
             </span>
           )}

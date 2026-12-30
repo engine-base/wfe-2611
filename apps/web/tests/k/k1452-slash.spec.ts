@@ -29,6 +29,8 @@ import {
 } from "./doc-tools-kit";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
+/** 名前と版を正規表現の字として使う */
+const reEsc = (t: string): string => t.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
 const ST = "f4v2-editor-tools";
 const open = (page: Page, doc: string, width = 1440) => openEditor(page, ST, doc, width);
 const options = (page: Page) =>
@@ -74,9 +76,7 @@ test("K1452-PKG-001 足した部品：apps/web/package.json の dependencies に
   const lock = readFileSync(join(ROOT, "pnpm-lock.yaml"), "utf8");
   for (const [n, v] of Object.entries(ADDED)) {
     expect(stack.packages[n], `selected-stack の ${n}`).toBeTruthy();
-    expect(lock, `lockfile の ${n}@${v}`).toMatch(
-      new RegExp(`^  '?${n.replace(/[/.]/g, "\\$&")}@${v.replace(/\./g, "\\.")}'?:`, "m"),
-    );
+    expect(lock, `lockfile の ${n}@${v}`).toMatch(new RegExp(`^  '?${reEsc(n)}@${reEsc(v)}'?:`, "m"));
   }
 });
 
@@ -243,13 +243,12 @@ test("K1452-UI-010 コードの囲みの中では開かない：コードの囲�
     .toMatch(/(^|\n)\//);
 });
 
-test("K1452-UI-011 画像は押せない形：『画像』は aria-disabled で title が「まだ使えません」。押しても小窓は開いたまま文書は変わらず、ファイルの選びも出ない", async ({
+test("K1452-UI-011 画像を上げる口を渡さない本文では画像は押せない形：『画像』は aria-disabled（口を渡した本文は K2066-UI-005）。押しても小窓は開いたまま文書は変わらず、ファイルの選びも出ない", async ({
   page,
 }) => {
   await emptyThenSlash(page);
   const img = slashItem(page, "画像");
   expect(await isOff(img)).toBe(true);
-  await expect(img).toHaveAttribute("title", "まだ使えません");
   const before = await outDoc(page);
   let chooser = false;
   page.on("filechooser", () => (chooser = true));

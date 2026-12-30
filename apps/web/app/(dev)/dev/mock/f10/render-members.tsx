@@ -236,7 +236,7 @@ export function renderMembers(id: string, theme: Theme): ReactNode | null {
       return (
         <Frame theme={theme} viewer="suzu" screen="members" crumbs={[WS_CRUMB, { label: "メンバー" }]}>
           <section className="k-root k-page k-me-page k-inv-page" aria-label="メンバー">
-            <NoAccess acts={[noop, "/tickets"]} />
+            <NoAccess acts={[null, "/tickets"]} />
           </section>
         </Frame>
       );

@@ -2,7 +2,20 @@
 //   つじつま：台帳はグループごと（営業＝案件 6 件・受託開発＝制作の進み 3 件・経理＝請求 3 件・会社の全部＝問い合わせ 4 件。台帳の画面 records/sample.ts と同じ物）。
 //     営業の案件は段階 5 つ・項目 7 つ。受託開発の制作の進みは段階 5 つ・項目 5 つ（段階の名前が違う）。
 import { LEDGER_SETS } from "@/features/V2/records/sample";
+import type { LedgerTypeA } from "./to-view";
 import type { LedgerDefViewProps } from "./views";
+
+/** 足せる項目の種類（口の meta.field_types と同じ 7 つ）と、名前の字の上限 */
+export const FIELD_TYPES: readonly LedgerTypeA[] = [
+  { key: "text", label: "文字", has_options: false },
+  { key: "money", label: "金額（円）", has_options: false },
+  { key: "percent", label: "割合（%）", has_options: false },
+  { key: "select", label: "選択", has_options: true },
+  { key: "member", label: "メンバー", has_options: false },
+  { key: "date", label: "日付", has_options: false },
+  { key: "link", label: "リンク", has_options: false },
+];
+export const LIMITS = { name: 40, options: 30, optionChars: 40 } as const;
 
 /** 営業の台帳「案件」の形 */
 export const LEDGER_DEF: LedgerDefViewProps = {

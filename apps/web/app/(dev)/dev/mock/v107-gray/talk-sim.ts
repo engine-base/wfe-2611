@@ -279,7 +279,7 @@ export function useTalkSim(place: Place, c: TalkCase): Sim {
           ],
         },
       }
-    : { voice: true, ...(place.id === "room" ? { model: vendor } : {}) };
+    : { attach, voice: true, ...(place.id === "room" ? { model: vendor } : {}) };
 
   const port: TalkPort = {
     items,
@@ -292,6 +292,8 @@ export function useTalkSim(place: Place, c: TalkCase): Sim {
     // 送れたら欄を空にする。画面が字を持つ形（draft）でも、結果を返せば欄が始末する
     onSend: (text, extra) => send(text, extra.files),
     onStop: () => void stop(),
+    // 下見の資料は手元の物なので、開く先は無い（押せる形だけを出す）
+    onOpenFile: () => undefined,
     onRetry: (key) => {
       const hit = items.find((i) => i.id === key);
       if (hit?.kind !== "me") return;

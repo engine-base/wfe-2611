@@ -14,7 +14,6 @@ import { PersonName, Row, Tabs } from "@/components/k";
 import { type ColorKey } from "@/components/k";
 import { Kanban, type KanbanCardData } from "@/features/V2/kanban";
 import { Card, Note, Text } from "@/features/V2/parts";
-import { soon } from "@/features/V2/soon";
 import { LIST_ALL, ListBand, ListTable, RowTitle, listNone, useListFilter } from "@/features/V2/list-table";
 import { type ListColumn, type ListGroup } from "@/features/V2/list-table";
 import { LedgerBar } from "./ledger-frame";
@@ -97,6 +96,8 @@ export interface RecordsViewProps {
   recordHref?: (id: string) => string;
   /** 「リストを取り込む」を押した時（顧客リストを台帳の下書きにする小窓を開く。小窓は入れ物が持つ） */
   onImport?: () => void;
+  /** 「〈台帳の名前〉を足す」を押した時（足す小窓は入れ物が持つ・K-2064） */
+  onAdd?: () => void;
   /** 選ぶ箱で台帳を選んだ時（台帳の id） */
   onSwitch?: (ledgerId: string) => void;
   /** 選ぶ箱で選べない台帳の id（まだ開けない台帳） */
@@ -318,14 +319,14 @@ function LedgerSwitch({ p, sets }: { p: RecordsViewProps; sets: readonly LedgerS
   );
 }
 
-/** 押す物：リストを取り込む・1 件を足す（足す小窓はまだ無いので準備中の形で置く） */
+/** 押す物：リストを取り込む・1 件を足す（どちらも小窓は入れ物が持つ） */
 function EditActs({ p }: { p: RecordsViewProps }) {
   return (
     <>
       <Button variant="outlined" icon={<Upload size={16} />} onClick={p.onImport}>
         リストを取り込む
       </Button>
-      <Button icon={<Plus size={16} />} {...soon(`${p.ledgerName}を足す`)}>{`${p.ledgerName}を足す`}</Button>
+      <Button icon={<Plus size={16} />} onClick={p.onAdd}>{`${p.ledgerName}を足す`}</Button>
     </>
   );
 }

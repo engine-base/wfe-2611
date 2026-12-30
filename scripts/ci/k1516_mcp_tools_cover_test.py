@@ -167,6 +167,7 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
     "取引先の口（/portal・取引先の人だけ。MCP は社内の人のアカウント）": (
         "getPortalHome", "uploadPortalAttachment", "listPortalNotices", "createPortalRequest", "getPortalRequest",
         "postPortalRequestMessage", "askPortalRequestQuestions", "getPortalTicket", "postPortalTicketMessage",
+        "getPortalAttachmentFile",
     ),
     "承認の画面（範囲の外・承認は Kaname で）": (
         "getApproval", "approveApproval", "editApproval", "returnApproval", "stopApproval", "withdrawApproval",
@@ -214,8 +215,20 @@ EXPECTED_EXCLUDED: dict[str, tuple[str, ...]] = {
     "外枠の自分だけの印（左のメニューのお気に入り）。Claude から変える用が無い（K-1918）": (
         "setScopeFavorite", "unsetScopeFavorite",
     ),
+    "画面の一覧の見え方（グループの全員の既定）。Claude の答えの形は変わらない（K-2069）": (
+        "setScopeListView",
+    ),
+    "AI の成果物を、担当者が画面で引き取って直す口（人が自分の手で直した印が付く）。Claude が直した物を人の手の版にしない（K-2069）": (
+        "editTicketArtifact",
+    ),
     "画像の見た目（顔・会社の印）。Claude から変える用が薄い・画像を Claude の中で確かめられない": (
         "uploadAvatar", "uploadWorkspaceLogo",
+    ),
+    "会社の設定で DPA の雛形の PDF を開く口（期限つきの URL を返す。Claude の仕事に要らない・K-2063）": (
+        "getWorkspaceDpa",
+    ),
+    "ファイルを付ける・開く・外す口。上げるには中身を期限つきの住所へ分けて送る（道具は中身を持てない）。開く住所は画面で見るための短い物。外すのは人が画面で押す（K-2066）": (
+        "startAttachmentUpload", "getAttachmentRules", "getAttachmentFile", "removeTicketAttachment",
     ),
     "画面のための口（始めの案内・枠の数・既読の印）。Claude が読んでも人が見たことにならない": (
         "listSetupTasks", "dismissSetupTasks", "getShell", "markTicketTimelineSeen",
@@ -430,7 +443,7 @@ class Constants(unittest.TestCase):
         self.assertEqual(set(m.IN_SCOPE), set(EXPECTED_IN_SCOPE))
         self.assertEqual(len(m.IN_SCOPE), 160)
         want_ex = {op: reason for reason, ops in EXPECTED_EXCLUDED.items() for op in ops}
-        self.assertEqual(len(want_ex), 226)
+        self.assertEqual(len(want_ex), 234)
         self.assertEqual(dict(m.EXCLUDED), want_ex)
         self.assertEqual(set(m.IN_SCOPE) & set(m.EXCLUDED), set())
         self.assertEqual(tuple(m.AUTO_EXCLUDED_PATHS), ("/api/v1/me/ai-connections", "/api/v1/ai-connections"))

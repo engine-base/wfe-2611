@@ -98,6 +98,8 @@ export const FIELDS_EDIT: RecordFieldsEdit = {
     { id: "file", name: "添付", type: "ファイル", required: false },
   ],
   types: ["文字", "金額（円）", "割合（%）", "日付", "選択", "メンバー", "ファイル"],
+  optionTypes: ["選択"],
+  limits: { name: 40, options: 30, optionChars: 40 },
   ledgerDefHref: mockHref("ledger-def"),
 };
 

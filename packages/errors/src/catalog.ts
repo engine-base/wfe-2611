@@ -1,4 +1,4 @@
-// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。640 件
+// 生成物（scripts/ci/errors_used.mjs gen ← 07_qa/test-specs/errors.json）。手で直さない。651 件
 export interface CatalogEntry {
   id: string;
   cls: string;
@@ -11422,6 +11422,206 @@ export const CATALOG: Record<string, CatalogEntry> = {
     ],
     "where": {
       "screen": "hypotheses",
+      "state": "default"
+    }
+  },
+  "E-DISC-008": {
+    "id": "E-DISC-008",
+    "cls": "validation",
+    "message": "PDF のファイルではないか、中身が壊れています。PDF を選び直してください",
+    "action": "PDF を選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-008",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
+      "state": "default"
+    }
+  },
+  "E-DISC-009": {
+    "id": "E-DISC-009",
+    "cls": "validation",
+    "message": "ファイルが大きすぎます。小さくしてから選び直してください",
+    "action": "小さいファイルを選ぶ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-009",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
+      "state": "default"
+    }
+  },
+  "E-DISC-010": {
+    "id": "E-DISC-010",
+    "cls": "conflict",
+    "message": "アップロードをやり直してください。時間がたちすぎたか、ファイルがまだ届いていません",
+    "action": "もう一度ファイルを選ぶ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-DISC-010",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "ops-disclosure",
+      "state": "default"
+    }
+  },
+  "E-ATT-001": {
+    "id": "E-ATT-001",
+    "cls": "validation",
+    "message": "ファイルが大きすぎます。小さくするか、分けてから付けてください",
+    "action": "小さいファイルを選ぶ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-ATT-001",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-ATT-002": {
+    "id": "E-ATT-002",
+    "cls": "validation",
+    "message": "この種類のファイルは付けられません。別の形式にしてから付けてください",
+    "action": "別の形式のファイルを選ぶ",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-ATT-002",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-ATT-003": {
+    "id": "E-ATT-003",
+    "cls": "validation",
+    "message": "ファイルの中身を受け取れませんでした。中身が空でないかを確かめて、もう一度選んでください",
+    "action": "ファイルを選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-ATT-003",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-ATT-004": {
+    "id": "E-ATT-004",
+    "cls": "conflict",
+    "message": "ファイルを置ける量がいっぱいです。要らないファイルを外すか、会社の管理者に相談してください",
+    "action": "要らないファイルを外すか、管理者に相談する",
+    "undo": false,
+    "severity": "medium",
+    "support_code": "E-ATT-004",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-ATT-005": {
+    "id": "E-ATT-005",
+    "cls": "validation",
+    "message": "一度に付けられる数を超えています。数を減らしてから送ってください",
+    "action": "付けるファイルを減らす",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-ATT-005",
+    "must_not": false,
+    "layers": [
+      "UI",
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-ATT-006": {
+    "id": "E-ATT-006",
+    "cls": "timeout",
+    "message": "選んだファイルを使える期限が切れました。もう一度選んでください",
+    "action": "ファイルを選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-ATT-006",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-ATT-007": {
+    "id": "E-ATT-007",
+    "cls": "not_found",
+    "message": "選んだファイルが見つかりませんでした。もう一度選んでください",
+    "action": "ファイルを選び直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-ATT-007",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "tickets",
+      "state": "default"
+    }
+  },
+  "E-IMP-001": {
+    "id": "E-IMP-001",
+    "cls": "conflict",
+    "message": "この下見は古くなりました。ファイルを入れ直してください",
+    "action": "ファイルを入れ直す",
+    "undo": false,
+    "severity": "low",
+    "support_code": "E-IMP-001",
+    "must_not": false,
+    "layers": [
+      "API",
+      "DB"
+    ],
+    "where": {
+      "screen": "tickets",
       "state": "default"
     }
   }

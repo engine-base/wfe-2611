@@ -380,6 +380,7 @@
 .kc .composer.compact textarea{font-size:14px;min-height:32px}
 .kc .composer.compact .cpick .muted{display:none}
 @media(max-width:767px){.kc .composer textarea,.kc .composer.compact textarea{font-size:16px}}
+@media(max-width:767px){.kc .qo.other input,.kc .qfoot .memo,.kc .perm .pbtn input,.kc .artifact .ah input,.kc .artifact .aedit{font-size:var(--k-text-input)}}
 .kc .cmem{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px;border-radius:var(--r-md);font-size:12px;color:var(--on-sv);cursor:pointer;white-space:nowrap}
 .kc .cmem:hover{background:var(--sv);color:var(--on-surface)}
 .kc .cmem:has(input:focus-visible){outline:2px solid var(--primary);outline-offset:1px}

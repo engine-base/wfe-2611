@@ -21,6 +21,8 @@ import { isUuid } from "@kaname/contracts";
 import { withTenant } from "@kaname/db/context";
 import type { Row } from "@kaname/db/repository";
 import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
+import { isAttachmentRefusal, refuse } from "../attachments/refuse.js";
+import { bindAttachments, checkAttachments } from "../attachments/use.js";
 import { bare, FIELD_CODES } from "../ticket-fields/errors.js";
 import { buildDuplicate, type CopyName, type DuplicateRead } from "./duplicate.js";
 import { PRIORITY_CODES } from "../ticket-sort/errors.js";
@@ -125,7 +127,7 @@ interface TicketProgressInfo {
 /** 詳細に足す欄を読む 1 文（文の数を増やさない・K234-API-004）。列は関数ごとに 1 つ。
  *  欄を足す葉は、この文に列を 1 つ足し（例 app.ticket_handover_now($1) as h）、DetailExtras と detailExtras に鍵を 1 つ足す */
 const DETAIL_EXTRAS_SQL =
-  "select app.ticket_band($1) as v, app.ticket_progress_info($1) as p, app.ticket_guest_share_state($1) as g, app.ticket_handover_current($1) as h, app.ticket_handover_kinds($1) as k, app.ticket_read_adds($1) as f, app.ticket_milestone_of($1) as m, app.ticket_stuck($1) as s";
+  "select app.ticket_band($1) as v, app.ticket_progress_info($1) as p, app.ticket_guest_share_state($1) as g, app.ticket_handover_current($1) as h, app.ticket_handover_kinds($1) as k, app.ticket_read_adds($1) as f, app.ticket_milestone_of($1) as m, app.ticket_stuck($1) as s, app.ticket_attachments_of($1) as a";
 /** 見せる相手（DB の app.ticket_guest_share_state の答え・K-881）。詳細に載せるのは shared の id と名前と can_change だけ（K-905） */
 interface TicketGuestShareState {
   shared?: { guest_group_id?: unknown; name?: unknown }[];
@@ -143,6 +145,8 @@ interface DetailExtras {
   f: TicketReadAdds | null;
   /** 今のマイルストーン（K-1492・app.ticket_milestone_of。名前と期日と色はいつも今の値・due_on は YYYY-MM-DD・color_key は K-1621。無い・見えなければ null） */
   m: { id: string; name: string; due_on: string; color_key: string } | null;
+  /** 本文に付けたファイル（K-2066・app.ticket_attachments_of） */
+  a: unknown[] | null;
   /** 今の詰まり（K-1965・app.ticket_stuck。by：hand・hold・handover。詰まっていなければ null） */
   s: { by: string; reason: string | null; days: number } | null;
 }
@@ -214,6 +218,7 @@ function detailExtras(x: DetailExtras | undefined, t: Row): Row {
     // 今のマイルストーン（K-1492）
     milestone: x?.m ?? null,
     stuck: x?.s ?? null,
+    attachments: x?.a ?? [],
     ...readAdds(x?.f),
   };
 }
@@ -252,6 +257,9 @@ async function checkPriority(
   return { value: v };
 }
 
+/** 作る体の本文の木 */
+const docOf = (v: Record<string, unknown>): unknown => (v["body"] as { doc?: unknown } | undefined)?.doc;
+
 /** 作る（duplicate_of が無ければ K-437 の道のまま 1 文）か、複製の 3 文（①→②→③）を同じ取引で。
  *  ① の断りは { dup: 言葉 }・② の断りはその答えのまま（どちらも何も書いていないので取引を閉じて返す）。③ の断りは例外（取引ごと戻る）。
  *  today は口が checkCreate に渡したのと同じ日本の暦の今日（K-1631：③ が、元の開始日が空の子に入れる登録日。日の作り方を 2 つ持たない） */
@@ -260,13 +268,20 @@ async function createOrDuplicate(
   value: Record<string, unknown>,
   today: string,
 ): Promise<Record<string, unknown>> {
-  const { duplicate_of: source, copy, ...input } = value;
+  const { duplicate_of: source, copy, attachment_ids: sent, ...input } = value;
   const create = async (v: Record<string, unknown>) =>
     (await cl.query<{ v: Record<string, unknown> }>("select app.ticket_create($1::jsonb) as v", [JSON.stringify(v)]))
       .rows[0]!.v;
+  // 付けるファイル（K-2066）：作る前に確かめて押さえ、作った後に結ぶ。元から写す本文の画像はここで見ない（③ の後の写しが新しい行に替える）
+  const ids = (sent as string[] | undefined) ?? [];
   if (typeof source !== "string") {
+    const files = await checkAttachments(cl, ids, { doc: docOf(input) });
+    if ("refused" in files) return { file: files.refused };
     const checked = await checkPriority(cl, input, false);
-    return "prio" in checked ? checked : create(checked.value);
+    if ("prio" in checked) return checked;
+    const made = await create(checked.value);
+    if (made["ok"] === true) await bindAttachments(cl, files.ids, "ticket", String(made["id"]));
+    return made;
   }
   const names = (copy as CopyName[] | undefined) ?? [];
   const read = (
@@ -281,6 +296,8 @@ async function createOrDuplicate(
     throw new Error(`app.ticket_duplicate_read の知らない答え（${word}）`);
   }
   const plan = buildDuplicate(input, source, names, read as unknown as DuplicateRead);
+  const files = await checkAttachments(cl, ids, plan.create["body"] === input["body"] ? { doc: docOf(input) } : {});
+  if ("refused" in files) return { file: files.refused };
   const checked = await checkPriority(cl, plan.create, names.includes("fields"));
   if ("prio" in checked) return checked;
   const r = await create(checked.value);
@@ -289,6 +306,12 @@ async function createOrDuplicate(
     r["id"],
     JSON.stringify({ ...plan.apply, today }),
   ]);
+  await cl.query("select app.ticket_attachments_copy($1::uuid, $2::uuid, $3)", [
+    r["id"],
+    source,
+    names.includes("attachments"),
+  ]);
+  await bindAttachments(cl, files.ids, "ticket", String(r["id"]));
   return r;
 }
 
@@ -313,6 +336,7 @@ export function createTicketHooks(appPool: pg.Pool): Record<string, Hook> {
           if (r["dup"] === "gone") return bare("E-DUP-001", 404);
           if (r["dup"] === "depth") return bare("E-DUP-002", 409);
           if (r["dup"] === "not_member") return fail(403, "forbidden", "FORBIDDEN");
+          if (isAttachmentRefusal(r["file"])) return refuse(r["file"]);
           const prio = PRIORITY_CODES[String(r["prio"])];
           if (prio) return bare(prio.code, prio.status);
           if (r["ok"] !== true) return refusal(r);

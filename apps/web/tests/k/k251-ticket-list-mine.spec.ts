@@ -13,7 +13,6 @@ import {
   WS,
   compareGroup,
   css,
-  expectDisabled,
   gate,
   head,
   idOf,
@@ -29,12 +28,6 @@ import {
 } from "./list-mock";
 import { expectArrived } from "../_lib/arrive";
 import { expectDisabled as expectHydratedDisabled } from "../_lib/hydrated";
-
-/** 押せない項目：区切りの札（Seg）は字を持つ要素に aria-disabled、四角（共通の部品 Checkbox・K-1311）は字の無い input に aria-disabled（字は包む label） */
-const pendingItem = (g: Locator, name: string) =>
-  g
-    .locator('[aria-disabled="true"]', { hasText: name })
-    .or(g.locator("label", { hasText: name }).locator('input[aria-disabled="true"]'));
 
 /** 一覧の列（キャンバス Main・代表の答え answer=afc3b0f2fdb4。D-128.15 の 7 列を置き換えた） */
 const COLUMNS = ["種別", "番号", "題名", "状態", "担当者", "グループ", "期限", "予定・実績", "更新"];
@@ -388,21 +381,22 @@ test("K251-UI-019 幅 375・1440：本文の押せるもの（タブ・行のリ
   }
 });
 
-test("K251-UI-020 はじめにやること（0 件の画面の右の列）：見出しと「0 ／ 2」（使える項目だけ数える）・3 つの名前・パスキーはグレーで押せず ✓ も「付けました」も無い・「つなぐ」で /setup/bridge・「預ける」で /settings/credentials", async ({
+test("K251-UI-020 はじめにやること（0 件の画面の右の列）：見出しと「0 ／ 3」・3 つの名前と説明・「付ける」でパスキーを足す小窓の画面・「つなぐ」で /setup/bridge・「預ける」で /settings/credentials", async ({
   page,
 }) => {
   await mockList(page, { list: () => ok([], { next_cursor: null }) });
   await open(page);
   const box = page.getByRole("region", { name: "はじめにやること" });
   await expect(box.getByRole("heading", { name: "はじめにやること" })).toBeVisible();
-  await expect(box).toContainText("0 ／ 2");
+  await expect(box).toContainText("0 ／ 3");
   for (const t of TASKS) await expect(box, t.label).toContainText(t.label);
-  for (const t of TASKS) await expect(box, t.label).toContainText(t.desc); // パスキーは「まだ付けられません。数には入れていません」（K-250・OnHomeLater）
+  for (const t of TASKS) await expect(box, t.label).toContainText(t.desc);
   const pk = box.locator('[data-task="passkey"]');
-  await expectDisabled(page, pk, "パスキーを付ける");
   await expect(pk).not.toContainText("✓");
-  await expect(box).not.toContainText("付けました");
-  await expect(pk.getByRole("link")).toHaveCount(0);
+  await expect(pk.getByRole("link", { name: "付ける", exact: true })).toHaveAttribute(
+    "href",
+    "/mfa-setup?add=passkey&next=%2Ftickets",
+  );
   await box.getByRole("link", { name: "つなぐ" }).click();
   await expectArrived(page, /\/setup\/bridge$/);
   await page.goBack();
@@ -463,7 +457,11 @@ test("K251-UI-023 はじめにやることを「いまは閉じる」：閉じ�
   await mockList(all, {
     list: () => ok([], { next_cursor: null }),
     tasks: TASKS.map((t) =>
-      t.key === "pc" ? { ...t, done: true } : t.key === "credentials" ? { ...t, skipped: true } : t,
+      t.key === "pc" || t.key === "passkey"
+        ? { ...t, done: true }
+        : t.key === "credentials"
+          ? { ...t, skipped: true }
+          : t,
     ),
   });
   await open(all);
@@ -535,7 +533,7 @@ test("K1968-MK-001 下絵 v107-list-side：5 つともリンクで、押せな�
   await expect(page.locator('main [aria-disabled="true"]')).toHaveCount(0);
 });
 
-test("K251-UI-025 ログイン情報を預けるの横の「あとで」（キャンバス OnHomeLater）：押すと閉じる口に key credentials を渡して 1 回呼び、その項目は飛ばした印になり、数は「1 ／ 2」（D-145.13・D-145.14）", async ({
+test("K251-UI-025 ログイン情報を預けるの横の「あとで」（キャンバス OnHomeLater）：押すと閉じる口に key credentials を渡して 1 回呼び、その項目は飛ばした印になり、数は「1 ／ 3」（D-145.13・D-145.14）", async ({
   page,
 }) => {
   const m = await mockList(page, { list: () => ok([], { next_cursor: null }) });
@@ -546,7 +544,7 @@ test("K251-UI-025 ログイン情報を預けるの横の「あとで」（キ�
   await expect.poll(() => m.skipCalls).toEqual(["credentials"]);
   await expect(cr).toHaveAttribute("data-skipped", "true");
   await expect(cr.getByRole("button", { name: "あとで" })).toHaveCount(0);
-  await expect(box).toContainText("1 ／ 2");
+  await expect(box).toContainText("1 ／ 3");
   await expect(box.locator('[data-task="pc"]').getByRole("button", { name: "あとで" })).toHaveCount(0); // 任意でない項目は飛ばせない
 });
 
@@ -948,7 +946,7 @@ test("K251-UI-036 一覧（?view=all）は右の列を描かず、承認待ち�
   expect(mine).toBe(1);
 });
 
-test("K251-UI-037 自分に関わるものの表示設定の箱：キャンバス MnView の項目（上の数字・右に出すもの・表の分け方・入れるもの）を見出しと並べる。使える項目（期限切れ・今日まで・自分が承認・AI が動いている・自分の承認を待っているもの・のAI のいま・最近のお知らせ・表の分け方の期限）は押せ、まだ使えない項目（今週まで・自分が担当・承認するものの動き・表の分け方の グループ・状態・入れるものの「自分が担当・承認するもの」）はグレーで押せない・口を呼ばない・箱に影がある（K-478 で使える項目を押せるようにした・D-145.9）", async ({
+test("K251-UI-037 自分に関わるものの表示設定の箱：キャンバス MnView の項目（上の数字・右に出すもの・表の分け方・入れるもの）を見出しと並べる。使える項目（期限切れ・今日まで・自分が承認・AI が動いている・自分の承認を待っているもの・のAI のいま・最近のお知らせ・今週まで・自分が担当・承認するものの動き・表の分け方の 3 つ）は押せ、押せない形の項目は 1 つも無い・箱に影がある（K-478・K-2069 で使える項目を押せるようにした・D-145.9・D-220.4）", async ({
   page,
 }) => {
   const m = await mockList(page);
@@ -967,24 +965,13 @@ test("K251-UI-037 自分に関わるものの表示設定の箱：キャンバ�
       ["自分の承認を待っているもの", "高本のAI のいま", "最近のお知らせ", "自分が担当・承認するものの動き"],
     ],
     ["表の分け方", ["期限", "グループ", "状態"]],
-    ["入れるもの", ["担当しているもの", "承認するもの・渡されたもの", "自分が担当・承認するもの"]],
+    ["入れるもの", ["担当しているもの", "承認するもの・渡されたもの"]],
   ];
-  const PENDING = new Set([
-    "今週まで",
-    "自分が担当・承認するものの動き",
-    "グループ",
-    "状態",
-    "自分が担当・承認するもの",
-  ]);
   for (const [title, names] of groups) {
     const g = box.getByRole("group", { name: title, exact: true });
     await expect(g, title).toBeVisible();
-    await expect(g.locator('[aria-disabled="true"]'), title).toHaveCount(names.filter((n) => PENDING.has(n)).length);
-    for (const name of names.filter((n) => PENDING.has(n))) {
-      const it = pendingItem(g, name).first();
-      await expect(it, name).toHaveCount(1);
-      await expectDisabled(page, it, name); // 押しても Enter でも URL が変わらない・グレー・リンクでない
-    }
+    for (const name of names) await expect(g.getByText(name, { exact: true }).first(), name).toBeVisible();
+    await expect(g.locator('span[aria-disabled="true"], li[aria-disabled="true"]'), title).toHaveCount(0);
   }
   // いつも入る 2 つは、チェックが付いたまま外せず「固定」の札が付く（K-2044・D-203.1）
   const include = box.getByRole("group", { name: "入れるもの", exact: true });
@@ -994,7 +981,7 @@ test("K251-UI-037 自分に関わるものの表示設定の箱：キャンバ�
     await expectHydratedDisabled(c, name);
   }
   await expect(include.getByText("固定", { exact: true })).toHaveCount(2);
-  // 押せない項目を押しても表の列・右の列は変わらない
+  await expect(include.getByRole("checkbox")).toHaveCount(2); // ウォッチの行は持たない（D-128.81・D-220.4）
   await expect(table(page).getByRole("columnheader")).toHaveText(COLUMNS);
   expect(await side.getByRole("heading").allInnerTexts()).toEqual(sideHeads);
   expect(m.otherCalls.filter((c) => !c.startsWith("GET "))).toEqual([]);

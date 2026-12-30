@@ -209,7 +209,10 @@ describe("K-1673 一覧：直す前と同じ答え", () => {
     const x = await approvals();
     const p = await listOk(f, x.w.me, "view=mine&limit=100");
     expect(sorted(ids(p))).toEqual(sorted([x.t1, x.t2, x.t7, x.t8]));
-    expect(p.meta.counts).toEqual({ overdue: 0, today: 0, assigned: 2, ai: 0, approve: 2, handed: 0 });
+    // 期限はどれも 3 日先。今週（日曜まで）に入る日に流した時だけ「今週まで」に数える（完了の t8 は数えない）
+    const toSunday = (7 - new Date(`${jst()}T00:00:00Z`).getUTCDay()) % 7;
+    const week = toSunday >= 3 ? 3 : 0;
+    expect(p.meta.counts).toEqual({ overdue: 0, today: 0, week, assigned: 2, ai: 0, approve: 2, handed: 0 });
     expect(await readAll(f, x.w.me, "view=mine", 2)).toEqual(ids(p));
   });
 

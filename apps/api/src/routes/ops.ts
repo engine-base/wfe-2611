@@ -12,6 +12,9 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.post("/api/v1/ops/catalog/:id/release", op(deps, "releaseOpsCatalogItem"));
   app.put("/api/v1/ops/catalog/:id/state", op(deps, "switchOpsCatalogItem"));
   app.get("/api/v1/ops/disclosure", op(deps, "getOpsDisclosure"));
+  app.post("/api/v1/ops/disclosure/dpa", op(deps, "placeOpsDpaTemplate"));
+  app.get("/api/v1/ops/disclosure/dpa/file", op(deps, "getOpsDpaFile"));
+  app.post("/api/v1/ops/disclosure/dpa/uploads", op(deps, "startOpsDpaUpload"));
   app.post("/api/v1/ops/disclosure/subprocessors", op(deps, "addOpsSubprocessor"));
   app.post("/api/v1/ops/disclosure/versions", op(deps, "publishOpsDisclosure"));
   app.post("/api/v1/ops/disclosure/versions/:id/revert", op(deps, "revertOpsDisclosure"));

@@ -366,7 +366,7 @@ test("K431-UI-010 前の下絵の小窓（親）は新しい作る面の上に�
   await expect(page.getByText("この区画は書かないと作れません")).toHaveCount(0);
 });
 
-test("K431-UI-011 複製の小窓（見本）：写す物は 本文・担当者と承認する人・項目・確認項目・つながり・子チケットで、添付は押せない", async ({
+test("K431-UI-011 複製の小窓（見本）：写す物は 本文・担当者と承認する人・項目・確認項目・つながり・子チケット・添付（添付は K-2066 で押せるようになった）", async ({
   page,
 }) => {
   await guard(page);
@@ -379,20 +379,25 @@ test("K431-UI-011 複製の小窓（見本）：写す物は 本文・担当者�
     "確認項目",
     "つながり",
     "子チケット（0 件）",
+    "添付",
   ]) {
     await expect(d.getByRole("checkbox", { name, exact: true }), name).toBeChecked();
   }
-  await expectDisabled(d.getByRole("checkbox", { name: "添付", exact: true }));
   await expect(d.getByText(/テスト仕様|参照するもの/)).toHaveCount(0);
 });
 
-test("K431-UI-012 詳細の「…」：複製と版と差分の 2 つだけが押せて、ほかは押せない形で出る", async ({ page }) => {
+test("K431-UI-012 詳細の「…」：複製・リンク・版と差分・実行の記録が押せて、本文が空の「ひな形にする」は押せない形で出る（K-2064）", async ({
+  page,
+}) => {
   await guard(page);
   await openState(page, "f4", "f4-more-menu", 1440);
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "複製する", exact: true })).toBeEnabled();
   await expect(menu.getByRole("menuitem", { name: "版と差分を見る", exact: true })).toBeEnabled();
+  for (const name of ["リンクをコピー", "実行の記録を見る"]) {
+    await expect(menu.getByRole("menuitem", { name, exact: true }), name).toBeEnabled();
+  }
   // 「種別を変える」「ほかのグループへ移す」は v1.0.4 の K-1458 で詳細の属性の欄へ移したので「…」に無い（決める人の答え answer=05455cb71c77・D-128.205）
   await expect(menu.getByRole("menuitem", { name: /^(種別を変える|ほかのグループへ移す)/ })).toHaveCount(0);
   await expectDisabled(menu.getByRole("menuitem", { name: "ひな形にする この本文の形を次から使う" }));

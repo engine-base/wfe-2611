@@ -110,6 +110,12 @@
   font-size: var(--k-text-body);
   line-height: var(--k-lh-body);
 }
+/* 幅 767 以下は 16px（16px 未満だと iPhone が入力のたびに拡大する・D-144.7）。上の指定が共通の部品の 16px に勝つので、ここでも書く */
+@media (max-width: 767px) {
+  .k-more-edit textarea.k-input {
+    font-size: var(--k-text-input);
+  }
+}
 .k-more-edit-acts {
   display: flex;
   flex-wrap: wrap;

@@ -1,6 +1,6 @@
 // ローカルのドライバ（開発・テスト）。本番は S3 互換（T-F-16 の外部リソースのコード化で差し替え。supabase-js の storage クライアントは使わない）
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, resolve, sep } from "node:path";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import type { ObjectMeta, StorageDriver } from "./index.js";
 
 export function localDriver(root: string): StorageDriver {
@@ -38,6 +38,21 @@ export function localDriver(root: string): StorageDriver {
       } catch {
         return null;
       }
+    },
+    async list(prefix, limit) {
+      const dir = pathOf(prefix);
+      let found: { parentPath: string; name: string; isFile(): boolean }[];
+      try {
+        found = await readdir(dir, { recursive: true, withFileTypes: true });
+      } catch (e) {
+        if ((e as { code?: string }).code === "ENOENT") return [];
+        throw e;
+      }
+      return found
+        .filter((f) => f.isFile() && !f.name.endsWith(".meta.json"))
+        .map((f) => relative(base, join(f.parentPath, f.name)).split(sep).join("/"))
+        .sort()
+        .slice(0, limit);
     },
     async delete(key) {
       const p = pathOf(key);

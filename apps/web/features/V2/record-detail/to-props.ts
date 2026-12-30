@@ -4,8 +4,8 @@ import type { ColorKey } from "@/components/k";
 import type { LinkRow, TicketRef } from "@/features/F4/links/views";
 import type { StepData } from "@/features/V2/detail";
 import { toSets, type LedgerAiA } from "@/features/V2/ledger-def/to-view";
-import { aiNameOf, inOrder, monthDay, numText, todayJst, valueText } from "@/features/V2/records/answer";
-import type { DetailA, LedgerA, LogA, RecordA, TicketA } from "@/features/V2/records/answer";
+import { aiNameOf, fieldText, inOrder, monthDay, numText, todayJst } from "@/features/V2/records/answer";
+import type { DetailA, LedgerA, LogA, MemberNames, RecordA, TicketA } from "@/features/V2/records/answer";
 import { NO_STAGE } from "@/features/V2/records/to-props";
 import type { RecordDetailViewProps, RecordField } from "./views";
 
@@ -23,21 +23,21 @@ const LOG_TEXT: Readonly<Record<string, string>> = {
 };
 
 /** この件について：台帳の項目の全部を並びの順に（題の項目は出さない）。取引先の人には「いつから」と渡された項目だけ */
-function fieldsOf(ledger: LedgerA, d: DetailA): RecordField[] {
+function fieldsOf(ledger: LedgerA, d: DetailA, names: MemberNames): RecordField[] {
   const fields = inOrder(ledger.fields).filter((f) => f.role !== "title");
   if (d.read_only) {
     return [
       { label: "いつから", value: monthDay(d.stage_entered_at) || NONE },
       ...fields
         .filter((f) => f.id in d.data)
-        .map((f) => ({ label: f.name, value: valueText(f, d.data[f.id]) ?? NONE })),
+        .map((f) => ({ label: f.name, value: fieldText(f, d.data[f.id], names) ?? NONE })),
     ];
   }
   return fields.map((f): RecordField => {
     if (f.role === "amount") return { label: f.name, value: d.amount === null ? NONE : `${numText(d.amount)} 円` };
     if (f.role === "owner")
       return { label: f.name, value: d.owner?.name ?? NONE, ...(d.owner ? { person: d.owner } : {}) };
-    return { label: f.name, value: valueText(f, d.data[f.id], " 円") ?? NONE };
+    return { label: f.name, value: fieldText(f, d.data[f.id], names, " 円") ?? NONE };
   });
 }
 
@@ -77,6 +77,8 @@ export function recordDetailOf(
   ai: LedgerAiA | null,
   /** 役が管理者か（記録への入口を出す） */
   admin: boolean,
+  /** 「メンバー」の項目の名前（在る台帳だけ入れ物が読む） */
+  names?: MemberNames,
 ): RecordDetailViewProps {
   const set = toSets([ledger])[0];
   const stage = ledger.stages.find((s) => s.id === d.stage_id);
@@ -94,7 +96,7 @@ export function recordDetailOf(
     stage: stage?.name ?? NO_STAGE,
     ...(d.stuck_days !== null ? { stageNote: `${d.stuck_days} 日動いていません`, stuck: true } : {}),
     ...(d.advice && !stopped ? { ask: d.advice.ask } : {}),
-    fields: fieldsOf(ledger, d),
+    fields: fieldsOf(ledger, d, names),
     ...(d.body && !d.read_only ? { body: d.body } : {}),
     ...(d.read_only
       ? { readOnly: { note: READ_ONLY_NOTE } }

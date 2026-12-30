@@ -4,9 +4,9 @@
 //   → 3 台帳の下書き（自分のAI が読んだ案。同じ会社の行をまとめる）→「台帳に入れる」で行が増える。人が押すまで台帳には入らない。
 //   ほかのファイル（請求書・提案書・メール・画像）はナレッジの作成の中の「ファイルをアップロードする」から入れる（決める人 2026-12-27）
 import { onClosed } from "@/features/V2/soon";
-import { useRef } from "react";
 import { Bot } from "lucide-react";
 import { Button, Callout, Dialog, Select, TextLink } from "@/components/k";
+import { CsvFile } from "@/features/V2/csv-file";
 import { DropZone } from "@/features/V2/drop-zone";
 import { Card, Item, KV, List, Note, Stack, Steps, Text } from "@/features/V2/parts";
 
@@ -64,62 +64,23 @@ export interface ListImportProps {
 const STEPS: readonly ListImportStep[] = ["file", "target", "draft"];
 const STEP_NAMES = ["顧客リストを入れる", "入れる台帳を選ぶ", "下書きを確かめる"] as const;
 
-/** 本物のファイルを受ける、目に見えない選ぶ欄（押す物が開く・落とす所も同じ口へ渡す） */
-function FilePick({ p }: { p: ListImportProps }) {
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <>
-      <input
-        ref={input}
-        type="file"
-        hidden
-        aria-label="顧客リストのファイル"
-        accept=".csv,text/csv"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (file) p.onFile?.(file);
-        }}
-      />
-      <Button {...(p.picked ? { variant: "outlined" as const } : {})} onClick={() => input.current?.click()}>
-        {p.picked ? "選び直す" : "ファイルを選ぶ"}
-      </Button>
-    </>
-  );
-}
-
 function FileStep(p: ListImportProps) {
-  const zone = (
-    <DropZone
-      title="ここに顧客リストを落とす、または選ぶ"
-      note={p.note ?? "入れられるのは CSV・Excel の顧客リストです"}
-    >
-      {p.onFile ? (
-        <FilePick p={p} />
-      ) : p.picked ? (
-        <Button variant="outlined" onClick={p.onUnpick}>
-          選び直す
-        </Button>
-      ) : (
-        <Button onClick={p.onPick}>ファイルを選ぶ</Button>
-      )}
-    </DropZone>
-  );
+  const title = "ここに顧客リストを落とす、または選ぶ";
+  const note = p.note ?? "入れられるのは CSV・Excel の顧客リストです";
   return (
     <>
       {p.onFile ? (
-        <div
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            const file = e.dataTransfer.files[0];
-            if (file) p.onFile?.(file);
-          }}
-        >
-          {zone}
-        </div>
+        <CsvFile title={title} note={note} inputLabel="顧客リストのファイル" picked={p.picked} onFile={p.onFile} />
       ) : (
-        zone
+        <DropZone title={title} note={note}>
+          {p.picked ? (
+            <Button variant="outlined" onClick={p.onUnpick}>
+              選び直す
+            </Button>
+          ) : (
+            <Button onClick={p.onPick}>ファイルを選ぶ</Button>
+          )}
+        </DropZone>
       )}
       {p.picked ? <KV items={[{ k: "入れるファイル", v: p.draft.file }]} /> : null}
       <Note>

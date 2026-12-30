@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Loading } from "@/components/k";
 import { AiDockTab, useAiDockState } from "@/components/k/ai-dock-fill";
+import { openFileFrom } from "@/components/ai/open-file";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
 import { useShellRole } from "@/features/F4/create-ticket/shell-role";
 import { makeChangeCtx } from "@/features/F4/thread-lines/change-ctx";
@@ -20,6 +21,8 @@ import { quoteOf, toItems, type QuoteRef } from "./to-items";
 import { useMeId } from "./use-post";
 import { useRunList, useTimeline } from "./use-timeline";
 import { Post, TalkJump, ThreadEmpty, ThreadFailed, ThreadFilters, ThreadList, type Order } from "./views";
+
+const openFile = openFileFrom("tickets");
 
 /** 頁：右のパネルの「やり取り」のタブ（K-2062）。新着の数はパネルを閉じていても数え、中身は初めて見せた時に描く。DOM は足さない */
 export function TalkTabSlot({ ticket }: { ticket: SlotTicket }): ReactNode {
@@ -140,7 +143,7 @@ function TalkThread({
                     decideSlot={<FromMessageAction ticket={ticket} item={row} post={post} />}
                   />
                 ) : (
-                  <Post post={post} />
+                  <Post post={post} onOpenFile={openFile} />
                 )}
               </GuestThreadMarks>
             );

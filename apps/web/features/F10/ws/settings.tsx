@@ -32,6 +32,7 @@ import {
   type Signals,
   type WhoRow,
 } from "./settings-shape";
+import { DpaRowView } from "./settings-dpa";
 import { SignalsCard } from "./settings-signals";
 import "./ws.css";
 
@@ -217,6 +218,8 @@ export interface SettingsPageProps {
   s: SettingsState;
   /** 段 13 が差すプランと支払いの行。無ければ押せない形の 1 行 */
   planRow?: ReactNode;
+  /** 「DPA の雛形」の行（K-2063）。無ければ「まだありません」の行（下絵） */
+  dpaRow?: ReactNode;
   /** 誰ができるかの行（無ければ下絵の 2 行） */
   who?: readonly WhoRow[];
   /** ▾ で選び直した（今の値でも呼ぶ。送るかは呼ぶ側が決める） */
@@ -288,6 +291,7 @@ export function SettingsLoading() {
 export function SettingsPage({
   s,
   planRow,
+  dpaRow,
   who = WHO,
   onPerm,
   permBusy = false,
@@ -345,6 +349,7 @@ export function SettingsPage({
       <SettingCard title="このワークスペース" labelledBy="ws-card">
         <NameRow s={s} readOnly={readOnly} error={nameError} onName={onName} />
         <LogoRow s={s} readOnly={readOnly} url={logoUrl} notice={logoNotice} onFile={onLogoFile} />
+        {dpaRow ?? <DpaRowView look={{ kind: "none" }} />}
       </SettingCard>
       <SettingCard title="プランと支払い" labelledBy="ws-plan">
         {planRow ?? (

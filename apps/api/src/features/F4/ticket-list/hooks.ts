@@ -6,7 +6,7 @@
 //     due_on_desc（K-1592）は期限の新しい順（無いものは最後）→ 更新の新しい順 → id。ガントが上限に届かない分を完了で新しい期限から埋める読みが使う。
 //   並びの表 SORTS（query.ts）から order by と続きの条件を組む。次の分は keyset（読んでいる間に動いても重ならない・鍵は [view, sort, …並びの値, id]）。
 //   印は期限切れ（D-128.159）：日本時間の今日より前の期限で、段が完了でないもの。期限間近（due_soon）と詰まり（stuck）は会社の決めた日数で付く（K-1965）。総数は返さない（D-144.3）。
-//   数の札（K-474）：mine の 1 回目（cursor なし）だけ、答えの meta.counts（overdue・today・assigned・ai・approve・handed）を同じ 1 文の中で数える（数だけの口は作らない・D-128.111）。
+//   数の札（K-474）：mine の 1 回目（cursor なし）だけ、答えの meta.counts（overdue・today・week・assigned・ai・approve・handed）を同じ 1 文の中で数える（数だけの口は作らない・D-128.111）。
 //   数は自分に関わるものの全体（完了は数えない）で、q・scope_id・絞り込み・並び・limit では変わらない。
 //   絞り込み（K-472・K-473）：欄ごとの表 FILTERS（query.ts）が where の条件と値を足す。全部 AND・値は $9 から。
 //   見せる欄（fields・K-473）：付けた欄だけ select と 1 件の鍵に足す（FIELDS）。
@@ -21,6 +21,7 @@
 //     並びは完了でない行が期限の早い順に先・完了が期限の新しい順に後ろ（sort は見ない）。行に span（棒の範囲）、meta に period（期間）が足される。
 //   日ごとの読み（days_from・K-1679・days.ts）は、同じ where の行を日ごとに先の 2 件だけにし、日ごとの件数を meta.days に付ける（続きの鍵は無い）。
 //   ガントのまとめ方（gantt_group・K-2056・gantt-groups.ts）：1 本目（flatSql）で合う期限のある行とまとまりの id・名前を読む。行に group_id、meta に groups（全部のまとまりの件数と範囲）が付く。
+//   一覧の表のまとめ方（group_by・K-2069・list-groups.ts）：1 本目（groupedSql）で合う行の全部とまとまりを読み、まとまりの順 → 選んだ並びの順に返す。行に group_id、meta に groups が付く。
 //   「開始日〜期限」の帯の読み（span_days_from・K-2056・spans.ts）：1 本目（flatSql）で 42 日に掛かる行の日付だけを読んで段に置き、2 本目で段に入った行の中身を読む。件数は meta.days。
 //   select は 1 本（tree=true・gantt=true・span_days_from は 2 本・関門 C2・withTenant の接続 1 本）。ログに題名と q を出さない
 import type pg from "pg";
@@ -49,6 +50,7 @@ import {
 } from "./query.js";
 import { buildGantt, type GanttBone } from "./gantt.js";
 import { buildGanttGroups, type GanttGroup, type GroupBone } from "./gantt-groups.js";
+import { buildListGroups, type ListGroup, type ListGroupBone } from "./list-groups.js";
 import { spanDays } from "./spans.js";
 import { buildTree, CONTEXT_UP_MAX, encodeTreeCursor, pageOf, type Tree, type TreeRow } from "./tree.js";
 
@@ -92,13 +94,22 @@ interface ListRow {
   [extra: `f_${string}`]: unknown;
   c_overdue?: number;
   c_today?: number;
+  c_week?: number;
   c_assigned?: number;
   c_ai?: number;
   c_approve?: number;
   c_handed?: number;
 }
-type CountCols = "c_overdue" | "c_today" | "c_assigned" | "c_ai" | "c_approve" | "c_handed";
-type Counts = { overdue: number; today: number; assigned: number; ai: number; approve: number; handed: number };
+type CountCols = "c_overdue" | "c_today" | "c_week" | "c_assigned" | "c_ai" | "c_approve" | "c_handed";
+type Counts = {
+  overdue: number;
+  today: number;
+  week: number;
+  assigned: number;
+  ai: number;
+  approve: number;
+  handed: number;
+};
 
 // $1 mine か・$2 今日（日本時間）・$3 題名の LIKE・$4 番号・$5 グループ・$6 鍵の並びの値（jsonb の配列）・$7 鍵の id・$8 読む件数（limit + 1）
 // 並び：既定の mine は索引 tickets_list_mine_idx（tenant_id, coalesce(due_on, infinity), updated_at desc, id）、all は tickets_list_all_idx と同じ式にする
@@ -135,11 +146,14 @@ const extraFields = (fields: readonly FieldKey[]): FieldKey[] => fields.filter((
 
 /** 完了でない（K-472 の done=false と同じ・欄の表から読む） */
 const NOT_DONE = FILTERS.find((f) => f.name === "done")!.sql(false, () => "")!;
+/** 今週の終わり（$2 の日を含む月曜からの週の日曜・K-2069）。画面の区切り「今週」・札「今週まで」の絞りと同じ */
+const WEEK_END = "(date_trunc('week', $2::date::timestamp)::date + 6)";
 /** 数の札の select（mine の 1 回目だけ一覧の文の CTE に入れる）。絞り込み・q・scope_id・cursor は入れない（札は絞り込みの入口） */
 const COUNTS_CTE = `
 cnt as (
   select (count(*) filter (where ${IS_FIRE}))::int as overdue,
          (count(*) filter (where t.due_on = $2::date))::int as today,
+         (count(*) filter (where t.due_on between $2::date and ${WEEK_END}))::int as week,
          (count(*) filter (where t.assignee_member_id = app.user_id()))::int as assigned,
          (count(*) filter (where ${DELEGATED_SQL}))::int as ai,
          (count(*) filter (where ${APPROVING_SQL}))::int as approve,
@@ -151,7 +165,7 @@ cnt as (
      and ${MINE_SQL}
      and ${NOT_DONE}
 ),`;
-const COUNT_COLS = `,\n       c.overdue as c_overdue, c.today as c_today, c.assigned as c_assigned, c.ai as c_ai, c.approve as c_approve, c.handed as c_handed`;
+const COUNT_COLS = `,\n       c.overdue as c_overdue, c.today as c_today, c.week as c_week, c.assigned as c_assigned, c.ai as c_ai, c.approve as c_approve, c.handed as c_handed`;
 /** 数の札を付けるのは mine の 1 回目（cursor なし）だけ */
 const withCounts = (q: ListQuery): boolean => q.view === "mine" && q.cursor === null;
 
@@ -313,6 +327,43 @@ select o.id, o.number, o.start_on, o.due_on, o.group_id, ${g ? g.name : "null::t
   ${g ? g.join : ""}`;
 };
 
+/** 一覧の表のまとまり（K-2069）：まとまりの id の列と、名前・並びの番号を引く結び。段の名前は文の頭の stage_rows を使い、並びの番号だけ足して読む */
+const LIST_GROUP_BY: Readonly<Record<ListGroup, { id: string; cols: string; join: string }>> = {
+  stage: {
+    id: "t.stage_id",
+    cols: "g.name as group_name, g.position as group_position",
+    join: "left join (select s.id, s.name, s.position from ticket_stages s) g on g.id = o.group_id",
+  },
+  assignee: {
+    id: "t.assignee_member_id",
+    cols: "g.display_name as group_name, null::int as group_position",
+    join: "left join members g on g.id = o.group_id",
+  },
+  // 自分に見えないグループのチケット（承認するだけの物）は、グループの名前も id も出さず「なし」のまとまりに入れる（SCOPE_EXPR と同じ見える範囲）
+  scope: {
+    id: "case when t.scope_id = any((select visible_scopes(app.user_id()))::uuid[]) then t.scope_id end",
+    cols: "g.name as group_name, null::int as group_position",
+    join: "left join scopes g on g.id = o.group_id",
+  },
+};
+/** まとめた一覧の 1 本目（$1〜$5 は一覧の文と同じ・欄の値は $6 から・K-2069）：絞り込みに合う行の全部の id・並びの値・まとまり。
+ *  counts のときは 0 件でも数の行が 1 行返る */
+const groupedSql = (keys: string, conds: readonly string[], counts: boolean, by: ListGroup): string => {
+  const g = LIST_GROUP_BY[by];
+  return `
+with recursive ${LOOKUP_CTES}
+${SCOPE_DOWN_CTE}${counts ? COUNTS_CTE : ""}
+own as materialized (
+  select t.id, ${keys}, ${g.id} as group_id
+    from tickets t
+   where $2::date is not null
+     and ${MATCH_SQL}${conds.map((c) => `\n     and (${c})`).join("")}
+)
+select o.id, o.k0, o.k1, o.group_id, ${g.cols}${counts ? COUNT_COLS : ""}
+  from ${counts ? "cnt c left join own o on true" : "own o"}
+  ${g.join}`;
+};
+
 /** 付いている欄の値（無ければ undefined） */
 const filterValue = (q: ListQuery, name: string): unknown => q.filters.find((f) => f.def.name === name)?.value;
 /** 行に付ける追加項目の id（cf_fields・無ければ空） */
@@ -366,10 +417,20 @@ type FlatRow = Pick<ListRow, CountCols> & {
   group_id: string | null;
   group_name: string | null;
 };
+/** まとめた一覧の 1 本目の 1 行（counts の文は 0 件でも id が null の行を 1 行返す） */
+type GroupedRow = Pick<ListRow, CountCols> & {
+  id: string | null;
+  k0: number | null;
+  k1: number;
+  group_id: string | null;
+  group_name: string | null;
+  group_position: number | null;
+};
 const buildBones = (q: ListQuery, today: string, counts: boolean): { text: string; values: unknown[] } => {
   const values: unknown[] = [q.view === "mine", today, q.titleLike, q.number, q.scopeId];
   const add = (v: unknown): string => `$${values.push(v)}`;
   const conds = q.filters.map((f) => f.def.sql(f.value, add)).filter((x): x is string => x !== null);
+  if (q.groupBy) return { text: groupedSql(boneKeys(SORTS[q.sort]), conds, counts, q.groupBy), values };
   if (q.ganttGroup || q.spanFrom) return { text: flatSql(conds, counts, q.ganttGroup), values };
   return { text: bonesSql(q.gantt ? GANTT_KEYS : boneKeys(SORTS[q.sort]), conds, counts, q.gantt), values };
 };
@@ -414,6 +475,7 @@ function countsOf(r: Partial<Pick<ListRow, CountCols>> | undefined): Counts {
   return {
     overdue: r.c_overdue,
     today: r.c_today!,
+    week: r.c_week!,
     assigned: r.c_assigned!,
     ai: r.c_ai!,
     approve: r.c_approve!,
@@ -466,15 +528,61 @@ async function readGroupPage(cl: pg.PoolClient, q: ListQuery): Promise<HookReply
     body: {
       data: rows.flatMap((r) => {
         const row = byId.get(r.id);
-        // 段は出さないので、木の欄は一番上の段の形にそろえる（まとまりは group_id）
-        const flat = { tree: { depth: 0, parent_id: null, child_count: 0, context: false } };
         const mine = { span: spans.get(r.id)!, group_id: groupOf.get(r.id) ?? null };
-        return row ? [{ ...toItem(row, q.fields, withCustom), ...flat, ...mine }] : [];
+        return row ? [{ ...toItem(row, q.fields, withCustom), ...FLAT_TREE, ...mine }] : [];
       }),
       meta: {
         next_cursor: more ? encodeTreeCursor(tree, rows[rows.length - 1]!, q.view, treeOrderOf(q)) : null,
         tree: { total: tree.total, context_total: 0 },
         period,
+        groups,
+        ...(countedFirst(q) ? { counts: countsOf(got[0]) } : {}),
+      },
+    },
+  };
+}
+
+/** 段を出さない読みの木の欄（一番上の段の形にそろえる。まとまりは group_id） */
+const FLAT_TREE = { tree: { depth: 0, parent_id: null, child_count: 0, context: false } };
+/** 一覧の表のまとめ方の 1 頁（group_by・K-2069） */
+async function readListGroupPage(cl: pg.PoolClient, q: ListQuery): Promise<HookReply> {
+  const today = todayJst();
+  const first = buildBones(q, today, countedFirst(q));
+  const got = (await cl.query<GroupedRow>(first.text, first.values)).rows;
+  const bones = got.flatMap((r): ListGroupBone[] =>
+    r.id === null
+      ? []
+      : [
+          {
+            id: r.id,
+            k0: r.k0,
+            k1: r.k1,
+            groupId: r.group_id,
+            groupName: r.group_name,
+            groupPosition: r.group_position,
+          },
+        ],
+  );
+  const { tree, groupOf, groups } = buildListGroups(bones, SORTS[q.sort].dir);
+  const { rows, more } = pageOf(tree, q.treeCursor, q.limit);
+  const found = await readByIds(
+    cl,
+    q,
+    rows.map((r) => r.id),
+    today,
+  );
+  const byId = new Map(found.map((r) => [r.id, r]));
+  const withCustom = customFieldsOf(q).length > 0;
+  return {
+    status: 200,
+    body: {
+      data: rows.flatMap((r) => {
+        const row = byId.get(r.id);
+        return row ? [{ ...toItem(row, q.fields, withCustom), ...FLAT_TREE, group_id: groupOf.get(r.id) ?? null }] : [];
+      }),
+      meta: {
+        next_cursor: more ? encodeTreeCursor(tree, rows[rows.length - 1]!, q.view, treeOrderOf(q)) : null,
+        tree: { total: tree.total, context_total: 0 },
         groups,
         ...(countedFirst(q) ? { counts: countsOf(got[0]) } : {}),
       },
@@ -573,6 +681,7 @@ export function createTicketListHooks(appPool: pg.Pool): Record<string, Hook> {
         const { spanFrom } = q;
         if (spanFrom !== null) return withTenant(appPool, a.ctx, (cl) => readSpanDays(cl, q, spanFrom));
         if (q.ganttGroup) return withTenant(appPool, a.ctx, (cl) => readGroupPage(cl, q));
+        if (q.groupBy) return withTenant(appPool, a.ctx, (cl) => readListGroupPage(cl, q));
         if (q.tree) return withTenant(appPool, a.ctx, (cl) => readTreePage(cl, q));
         const { text, values } = build(q, todayJst());
         const all = await withTenant(appPool, a.ctx, async (cl) => (await cl.query<ListRow>(text, values)).rows);

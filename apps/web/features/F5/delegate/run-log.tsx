@@ -95,10 +95,13 @@ const CHIPS: readonly { key: RunFilter; label: string }[] = [
 /** 小窓「実行の記録」（キャンバス TdRunLog）：右から出る板。全部の実行を新しい順に。最初のフォーカスは板そのもの（× に乗せない） */
 export function RunLogDialog({
   runs,
+  failed = false,
   open,
   onOpenChange,
 }: {
   runs: RunView[] | null;
+  /** 読めなかった（K-2064）。読み込みの字のまま止めない */
+  failed?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -131,7 +134,12 @@ export function RunLogDialog({
             ))}
           </div>
           <div className="k-dialog-body">
-            {runs === null ? <p className="k-desc">読み込んでいます</p> : null}
+            {runs === null && !failed ? <p className="k-desc">読み込んでいます</p> : null}
+            {runs === null && failed ? (
+              <p role="alert" className="k-err">
+                実行の記録を読み込めませんでした。閉じて、もう一度開いてください
+              </p>
+            ) : null}
             {runs !== null && all.length === 0 ? <p className="k-desc">まだ AI に任せていません</p> : null}
             {all.length > 0 && list.length === 0 ? <p className="k-desc">当てはまる実行はありません</p> : null}
             <ul className="k62-run-list">

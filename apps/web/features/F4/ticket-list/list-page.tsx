@@ -16,7 +16,8 @@
 //   一覧の見え方は一覧の読み直し、カレンダー・ガントはその区画の問い合わせ（鍵の頭 f7-calendar・f7-gantt）を読み直す。区画の部品は触らない
 // K-1594・K-1675：一覧・グループの一覧は親子の木（表示設定の「まとめる＝親子」・既定）。口が返す木の並びを 50 行ずつ読み（続きは「もっと見る」）、
 //   親 → 子 → 孫の段で出し、題名の列のつまみで開け閉めする。「まとめる＝なし」は前の平らな一覧（50 件ずつ・「もっと見る」）。
-//   自分に関わるものは今のまま（期限の区切り・平ら）。スマホの幅（767 以下）の木は題名の列を選ぶ印のすぐ後に出す
+//   自分に関わるものは期限の区切り（既定）か、表示設定の「表の分け方」でグループ・状態ごと（K-2069・平ら）。スマホの幅（767 以下）の木は題名の列を選ぶ印のすぐ後に出す
+// K-2069（D-220.2・D-220.3）：「まとめる＝状態・担当」は口が返すまとまりの順に見出しを付ける。グループの一覧は、マネージャーが決めた既定の見え方を、自分で変えていない物にだけ当てる
 // K-1880（T-55）：見出し・タブ・検索の段（数の札）・表の上の道具・表の見出しは動かさず、表の行だけを流す（枠は components/k/shell.css の k-fixed、
 //   この画面の割り方は ticket-list-fixed.css）。data-panes＝中の箱だけが流れる本文（all＝768 以上・wide＝右の列が横に並ぶ 1024 以上）
 // K-1596：会社の追加項目。帯と「詳しく」の絞り込み（URL の cf）は FILTER_KEYS の欄として一覧の口にそのまま送る。
@@ -37,6 +38,7 @@ import { colorOf } from "@/components/k/color-of";
 import { GroupMark } from "@/components/k/color-tag";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import * as F7 from "@/features/F7/list-slots";
+import { useMineView } from "@/features/F7/overview/use-mine-view";
 import { FILTER_KEYS } from "@/features/F7/saved/filter-params";
 import { TodayBody } from "./today-body";
 import { BoardBody } from "./board-body";
@@ -52,6 +54,7 @@ import { TicketPeekHost } from "../ticket-peek/peek-host";
 import { usePeek, type Peek } from "../ticket-peek/use-peek";
 import { shownColumns, titleFirst, useColumns } from "./list-columns";
 import { REPEAT_KEY } from "./band-params";
+import { useTicketImport } from "../ticket-import/use-ticket-import";
 import { useRepeatMarks } from "../repeat/use-repeat-marks";
 import { useCfReady } from "./use-cf-ready";
 import { ListSearch, ListTools } from "./list-filter";
@@ -61,7 +64,10 @@ import { FirstSide, MainSide } from "./list-side";
 import { ListTable, type OpenRow } from "./list-table";
 import { ListViews } from "./list-views";
 import { useListBulk } from "./use-list-bulk";
-import { useListGroup, usePhoneWidth, type ListGroup } from "./use-list-group";
+import type { RowGroupBy } from "./list-row-groups";
+import { ALL_SORT_DEFAULT } from "./list-sorts";
+import { useGroupDefault, type GroupDefault } from "./use-group-default";
+import { useListGroup, usePhoneWidth, type ListGroup, type ListGrouping } from "./use-list-group";
 import { ListError, ReloadNote } from "./list-wait";
 import { useListTree } from "./use-list-tree";
 import {
@@ -208,14 +214,16 @@ interface BodyProps {
   extra: ListExtra;
   onExtra: (next: ListExtra) => void;
   counts: Counts | null;
-  /** 表示設定の「まとめる」（親子／なし）と、替える関数 */
-  group: ListGroup;
-  onGroup: (g: ListGroup) => void;
+  /** 表示設定の「まとめる」と、替える・覚えを消す関数 */
+  grouping: ListGrouping;
+  /** グループの既定の見え方（K-2069） */
+  groupDefault: GroupDefault;
   /** 絞り（言葉・帯・並べ方・グループ）の印。替わったら木を全部開き直す */
   treeKey: string;
 }
 
 const NO_ROWS: readonly ListItem[] = [];
+const LOADING_LIST: ListState = { state: "loading" };
 /** 一覧の頁が URL から読む絞りの欄：保存する絞り（FILTER_KEYS）に、くり返し（保存の表には入れない・K-2022）を足した物 */
 const LIST_KEYS: readonly string[] = [...FILTER_KEYS, REPEAT_KEY];
 
@@ -243,8 +251,8 @@ function ListBody({
   extra,
   onExtra,
   counts,
-  group,
-  onGroup,
+  grouping,
+  groupDefault,
   treeKey,
 }: BodyProps) {
   const { list } = data;
@@ -262,7 +270,7 @@ function ListBody({
   const approvals = useApprovals(mine);
   // くり返すチケットの印（K-2022）。読めない・0 件なら空（列も絞り込みも出ない）
   const marks = useRepeatMarks(!mine);
-  const columns = useColumns(marks);
+  const columns = useColumns(marks, groupDefault.look?.columns);
   // 親子の木（一覧・グループの一覧で「まとめる＝親子」の読みが届いたとき）。木でないときは空の木を持つだけ（描かない）
   const treeData = list.state === "ok" ? list.tree : undefined;
   // 窓に開いている行（木では絞り込みの外の親も手元の行に在る＝薄い親を開いても印が付き、祖先が開く）
@@ -282,6 +290,8 @@ function ListBody({
         : [],
     refresh: data.refresh,
   });
+  // CSV で取り込む（K-2067）。小窓は一覧の読み直しの間も消えないよう、表の箱の外に置く
+  const csv = useTicketImport({ enabled: !mine, scopeId, refresh: data.refresh });
   const phone = usePhoneWidth();
   // 表に渡す列は同じ組を使い回す（行の memo が効く：1 つ開け閉めしたとき、替わる行だけ描き直す）
   const tableColumns = useMemo(() => {
@@ -317,6 +327,7 @@ function ListBody({
             onExtra={onExtra}
             counts={counts}
             rows={list.rows}
+            onOpen={side.onOpen}
           >
             <MineFilter columns={columns} name={viewer.name} />
           </F7.MineChipsSlot>
@@ -327,8 +338,11 @@ function ListBody({
               columns={columns}
               extra={extra}
               onExtra={onExtra}
-              group={group}
-              onGroup={onGroup}
+              group={grouping.group}
+              onGroup={grouping.setGroup}
+              onGroupReset={grouping.reset}
+              groupDefault={groupDefault}
+              csv={csv.entry}
               {...(treeData
                 ? {
                     tree: {
@@ -348,6 +362,7 @@ function ListBody({
           marks={marks}
           {...(treeData ? { tree: treeView } : {})}
           sections={mine}
+          {...(list.groups ? { groups: list.groups } : {})}
           {...bulk.table}
           onOpen={side.onOpen}
           openId={openId}
@@ -378,6 +393,7 @@ function ListBody({
         {content}
       </section>
       {mine ? <MainSide name={viewer.name} approvals={approvals} /> : null}
+      {csv.dialog}
     </div>
   );
 }
@@ -394,6 +410,18 @@ function useSide(peek: Peek): SideState {
   );
   return { openNumber: peek.number, onOpen };
 }
+
+/** 画面の「まとめる」「表の分け方」 → 口の group_by（付けない値は null） */
+const LIST_GROUP: Readonly<Record<ListGroup, RowGroupBy | null>> = {
+  family: null,
+  state: "stage",
+  owner: "assignee",
+  none: null,
+};
+const MINE_SPLIT = { due: null, group: "scope", state: "stage" } as const;
+/** 並べ方を自分で選んでいなければ、グループの既定の並べ方を口に渡す（URL には載せない） */
+const withDefaultSort = (extra: ListExtra | undefined, sort: string | undefined): ListExtra =>
+  sort === undefined || sort === ALL_SORT_DEFAULT || extra?.["sort"] !== undefined ? (extra ?? {}) : { ...extra, sort };
 
 export interface TicketListPageProps {
   view: ListView;
@@ -446,12 +474,16 @@ export function TicketListPage({ view, scope = null, onCreate }: TicketListPageP
   // 追加項目の絞り込み（cf）はマスタと照らしてから送る（一覧だけ。自分に関わるものは帯が無く、届いた cf のまま送る）
   const cf = useCfReady(extra, enabled && listView === "all");
   // 表示設定の「まとめる」（親子が既定・このブラウザに覚える）。木にするのは一覧・グループの一覧だけ（use-ticket-list が view=all で見る）
-  const grouping = useListGroup();
+  const groupDefault = useGroupDefault(group.state === "ok" ? group.row : null);
+  const grouping = useListGroup(groupDefault.look?.group);
+  const mineSplit = useMineView().split;
+  const groupBy = listView === "mine" ? MINE_SPLIT[mineSplit] : LIST_GROUP[grouping.group];
   const data = useTicketList(listView, enabled && cf.ready, {
     q,
     scopeId: readScopeId,
-    extra: cf.extra,
+    extra: withDefaultSort(cf.extra, groupDefault.look?.sort),
     tree: grouping.group === "family",
+    groupBy,
   });
   const treeKey = `${place}|${q}|${JSON.stringify(Object.entries(extra).sort())}`;
   const peek = usePeek();
@@ -488,28 +520,22 @@ export function TicketListPage({ view, scope = null, onCreate }: TicketListPageP
           <F7.CalendarSlot scopeId={readScopeId} onOpen={peek.open} {...held} />
         ) : listView === "gantt" ? (
           <F7.GanttSlot scopeId={readScopeId} onOpen={peek.open} {...held} />
-        ) : waiting ? (
-          // 一覧はグループの答えを待つ間も言葉の欄と表の形の棒（R13）
-          <div className="k-list-body k-fixed-scroll">
-            <section className="k-list-main" aria-labelledby="tickets-title">
-              <ListSearch onQuery={onQuery} extra={extra} onExtra={setExtra} />
-              <Loading shape="table" />
-            </section>
-          </div>
         ) : (
+          // グループの答えを待つ間も同じ部品のまま、並びだけ棒にする（R13）。部品を替えると、答えが来た時に検索の帯が作り直され、
+          //   打った字と開いた小窓（検索条件を保存・詳しく）が消える（K593-M3-02・回 52708423279）
           <ListBody
             view={listView}
             scoped={scope !== null}
             scopeId={scopeId}
-            data={data}
+            data={waiting ? { ...data, list: LOADING_LIST } : data}
             side={side}
             onCreate={onCreate}
             onQuery={onQuery}
             extra={extra}
             onExtra={setExtra}
             counts={data.counts}
-            group={grouping.group}
-            onGroup={grouping.setGroup}
+            grouping={grouping}
+            groupDefault={groupDefault}
             treeKey={treeKey}
           />
         )}

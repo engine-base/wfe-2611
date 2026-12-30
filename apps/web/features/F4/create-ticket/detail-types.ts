@@ -3,6 +3,7 @@
 //   差し込み口の props の名前は中身を持つ葉（K-446・K-449・K-447・K-443・K-452・K-572・K-573）が使う。1 字も変えない
 import type { ReactNode } from "react";
 import type { RunView } from "@/features/F5/delegate/use-run";
+import type { AttachmentView } from "@/lib/attachments";
 import type { SlotTicket } from "./detail-slots";
 
 /** 既定の 3 段の key → 既定の名前（優先度のマスタを読む前・読めないときに詳細のパネルが出す・K-1427） */
@@ -74,6 +75,8 @@ export interface Detail {
   child_count?: number | null;
   link_count?: number | null;
   results?: ResultsOf | null;
+  /** 本文に付いているファイル（K-2066。本文の中の画像も入る） */
+  attachments?: AttachmentView[] | null;
   kind: { name: string; color_key?: string | null } | null;
   stage: { key?: string | null; name: string; color_key?: string | null } | null;
   assignee: { display_name: string } | null;

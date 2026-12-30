@@ -28,6 +28,10 @@ import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "scripts" / "tickets"))
+import ticket_rows  # noqa: E402
+
+ticket_rows.ensure()   # 一覧は版に入れない（K-1650）。ほかの試験が先に作っている事に頼らない
 LOG = ROOT / "01_hearing" / "決定ログ_進行中.md"
 MAP = ROOT / "spec-dependencies.yaml"
 TIER_D = ROOT / "scripts" / "spec-sync" / "tier_d.py"

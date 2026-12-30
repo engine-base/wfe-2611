@@ -1,5 +1,5 @@
 // 問い合わせの添付を上げる先を求める口（uploadInquiryAttachment・POST /api/v1/inquiries/attachments・K-950）。
-//   体（1 つ 10MB・D-156.26）は口を通さない：添付の行と 1 回だけの印を DB の関数 app.inquiry_attachment_start で作り、
+//   体（1 つ 10MB・D-156.26）はこの口でなく上げ先へ分けて送る（K-2063）：添付の行と 1 回だけの印を DB の関数 app.inquiry_attachment_start で作り、
 //   関門 C4 が大きさと種類を署名した置き場の上げ先（upload_url）と、上げ終わりの受け口（done_url）を返す。
 //   印はここで 1 回だけ返す（冪等の器に残さない）。行には印の sha256 だけを持つ。ログに名前・中身・印を出さない
 import { createHash, randomBytes } from "node:crypto";

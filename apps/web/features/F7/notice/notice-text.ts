@@ -177,6 +177,9 @@ const KIND_TEXT: Record<string, TextOf> = {
   // 台帳の形を変えてほしい（K-2018）：頼んだ人の名前だけ。行き先は口の href（/settings/ledgers）
   "ledger_def.ask": (who) =>
     who ? `${who}さんが、台帳の形を変えてほしいと頼んでいます` : "台帳の形を変えてほしいと頼まれました",
+  // CSV の取り込みで担当者になった（K-2067）：何件でも 1 行（件数は params に通らないので文に出さない）。行き先は口の href（/tickets）
+  "ticket.imported": (who) =>
+    who ? `${who}さんが CSV で取り込んだチケットの担当者になりました` : "CSV で取り込んだチケットの担当者になりました",
 };
 /** 固有の文が無い種類は札ごとの汎用の文 */
 const TAG_TEXT: Record<NoticeKind, TextOf> = {

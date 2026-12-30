@@ -9,8 +9,7 @@
 import { Bot, Check, GripVertical, Pencil, Plus, X } from "lucide-react";
 import { Button, Callout, ColorTag, Empty, KSelect, NoAccess } from "@/components/k";
 import { Row, Section, Tabs, type KOption } from "@/components/k";
-import { Card, Item, List, Note, Split, Stack, Text } from "@/features/V2/parts";
-import { soon } from "@/features/V2/soon";
+import { Card, groupLook, Item, List, Note, Split, Stack, Text } from "@/features/V2/parts";
 import { ListTable, type ListColumn, type ListGroup } from "@/features/V2/list-table";
 import { dropProps, gripProps, type GripLive } from "@/features/F9/settings/use-grip-order";
 import { LedgerBar } from "@/features/V2/records/ledger-frame";
@@ -56,6 +55,11 @@ export interface LedgerDefActs {
   /** 段階の行・項目の行の × */
   onStageRemove: (name: string) => void;
   onFieldRemove: (id: string) => void;
+  /** 「台帳を足す」・段階の「足す」「名前を変える」・「追加項目を足す」を押した（小窓は入れ物が持つ・K-2064） */
+  onLedgerAdd: () => void;
+  onStageAdd: () => void;
+  onStageEdit: (name: string) => void;
+  onFieldAdd: () => void;
   /** 中身の頭の「保存する」「やめる」 */
   onSave: () => void;
   onCancel: () => void;
@@ -74,8 +78,8 @@ export interface LedgerDefActs {
 
 /** 書けない台帳の押せない形に付ける字 */
 export const READ_ONLY = "この台帳の形を変える権限がありません";
-/** 行の × に渡す物：書けない台帳は押せない形（訳つき）・待つ間は押せない・それ以外は押した時の口 */
-function removeProps(a: LedgerDefActs | undefined, onClick: (() => void) | undefined) {
+/** 行の ×・足す・名前を変える に渡す物：書けない台帳は押せない形（訳つき）・待つ間は押せない・それ以外は押した時の口 */
+function pressProps(a: LedgerDefActs | undefined, onClick: (() => void) | undefined) {
   if (a?.readOnly) return { "aria-disabled": true, tabIndex: -1, title: READ_ONLY } as const;
   return { ...(a?.busy ? { disabled: true } : {}), ...(onClick ? { onClick } : {}) };
 }
@@ -107,20 +111,19 @@ function Stages({ stages, acts }: { stages: readonly RecordsStage[]; acts?: Ledg
             note={s.done ? `${i + 1} 番目・終わりの段階` : `${i + 1} 番目`}
             side={
               <Row>
-                {/* 名前を変える欄・足す欄はまだ無い（準備中の形で置く） */}
                 <Button
                   variant="ghost"
                   size="sm"
                   aria-label={`段階「${s.name}」の名前を変える`}
                   icon={<Pencil size={16} />}
-                  {...soon("名前を変える")}
+                  {...pressProps(acts, acts ? () => acts.onStageEdit(s.name) : undefined)}
                 />
                 <Button
                   variant="ghost"
                   size="sm"
                   aria-label={`段階「${s.name}」を消す`}
                   icon={<X size={16} />}
-                  {...removeProps(acts, acts ? () => acts.onStageRemove(s.name) : undefined)}
+                  {...pressProps(acts, acts ? () => acts.onStageRemove(s.name) : undefined)}
                 />
               </Row>
             }
@@ -128,7 +131,7 @@ function Stages({ stages, acts }: { stages: readonly RecordsStage[]; acts?: Ledg
         ))}
       </List>
       <Row>
-        <Button variant="outlined" size="sm" icon={<Plus size={16} />} {...soon("段階を足す")}>
+        <Button variant="outlined" size="sm" icon={<Plus size={16} />} {...pressProps(acts, acts?.onStageAdd)}>
           段階を足す
         </Button>
       </Row>
@@ -136,20 +139,15 @@ function Stages({ stages, acts }: { stages: readonly RecordsStage[]; acts?: Ledg
   );
 }
 
-/** グループの顔（色のタグ） */
-const groupLook = ({ name, color }: NonNullable<LedgerSet["group"]>): NonNullable<KOption["look"]> => ({
-  kind: "group",
-  name,
-  color,
-});
-
 /** 一番上の「どのグループの台帳か」の選び肢：グループは色のタグ・会社の全部で使う台帳は字 */
 function groupOptions(sets: readonly LedgerSet[], off: readonly string[]): KOption[] {
   return sets.map((s) => ({
     value: setKey(s),
     ...(off.includes(setKey(s)) ? { disabled: true } : {}),
     label: setName(s.group),
-    look: s.group ? groupLook(s.group) : { kind: "plain", name: "会社の全部で使う台帳", sub: "グループにひも付けない" },
+    look: s.group
+      ? groupLook(s.group.name, s.group.color)
+      : { kind: "plain", name: "会社の全部で使う台帳", sub: "グループにひも付けない" },
   }));
 }
 
@@ -205,7 +203,7 @@ const fieldCols = (acts: LedgerDefActs | undefined): readonly ListColumn<LedgerF
         size="sm"
         aria-label={`追加項目「${f.name}」を消す`}
         icon={<X size={16} />}
-        {...removeProps(acts, acts ? () => acts.onFieldRemove(f.id) : undefined)}
+        {...pressProps(acts, acts ? () => acts.onFieldRemove(f.id) : undefined)}
       />
     ),
   },
@@ -232,7 +230,7 @@ function Fields({ fields, acts }: { fields: readonly LedgerField[]; acts?: Ledge
       rowKey={(f) => f.id}
       groups={FIELD_GROUPS}
       acts={
-        <Button variant="outlined" size="sm" icon={<Plus size={16} />} {...soon("追加項目を足す")}>
+        <Button variant="outlined" size="sm" icon={<Plus size={16} />} {...pressProps(acts, acts?.onFieldAdd)}>
           追加項目を足す
         </Button>
       }
@@ -257,7 +255,7 @@ export function LedgerDefView(p: LedgerDefViewProps) {
       <Empty
         title="まだ台帳がありません"
         action={
-          <Button icon={<Plus size={16} />} {...soon("台帳を足す")}>
+          <Button icon={<Plus size={16} />} onClick={p.acts?.onLedgerAdd} disabled={p.acts?.busy === true}>
             台帳を足す
           </Button>
         }
@@ -316,7 +314,12 @@ export function LedgerDefView(p: LedgerDefViewProps) {
   return (
     <Stack>
       <LedgerBar lead={<Note>{NOTE}</Note>}>
-        <Button variant="outlined" icon={<Plus size={16} />} {...soon("台帳を足す")}>
+        <Button
+          variant="outlined"
+          icon={<Plus size={16} />}
+          onClick={p.acts?.onLedgerAdd}
+          disabled={p.acts?.busy === true}
+        >
           台帳を足す
         </Button>
         <Button variant="ghost" onClick={p.acts?.onCancel} disabled={still}>

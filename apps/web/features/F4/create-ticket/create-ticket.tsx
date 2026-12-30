@@ -1,7 +1,7 @@
 "use client";
 // チケットを作る面（K-60 → K-442 → K-1460 で Notion の頁の作法に・下絵 v104-notion-create）。1 列の並び：親の入口 → 題名（見出しの字の欄・縁なし）→
 //   属性の並び（項目の表 look="props"・K-1454 の行・種別とグループも行に）→ ひな形の注 → 本文（編集の部品だけ）→ 確認項目（本文の列・K-450）→
-//   つながり → ファイルを置く枠（押せない）→ 知らせる人。やり取りは出さない。頭（create-head）の右に「下書きのまま閉じる」と「作る」。
+//   つながり → ファイルを置く枠（K-2066）→ 知らせる人。やり取りは出さない。頭（create-head）の右に「下書きのまま閉じる」と「作る」。
 //   必須は 題名・種別・担当者・期限 と会社が必須にした項目・理由が必須の優先度の段の理由（K-1427：段は会社の優先度のマスタ）。本文は空でも作れる（D-150.49）。期限は今日より前は不可。
 //   ブラウザ標準の検証は使わない（noValidate・G-01）。断りは create-errors の決めで欄の下か赤い箱に出し、書いた物は残す。
 //   本文の持ち方は create-body、下書きの形は draft-shape、親・期限・つながりは差し込み口（create-slots・中身は K-443・K-444・K-580）
@@ -58,8 +58,8 @@ import {
   useCreateStages,
 } from "./create-masters";
 import {
+  CreateFiles,
   CreateNotes,
-  DropOff,
   FieldMark,
   FORM_ID,
   GONE_NOTE,
@@ -78,6 +78,7 @@ import {
 export { checkForm } from "./create-parts";
 import { CreateHead } from "./create-head";
 import { LinksSlot, ParentSlot } from "./create-slots";
+import { useCreateFiles } from "./use-create-files";
 import {
   clearOldCreateCopies,
   newDraftId,
@@ -293,6 +294,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
   /** 書いた中身を替える（残さない・D-128.180） */
   const update = (fn: (cur: DraftBody) => DraftBody) => setD(fn);
   const set = (patch: Partial<DraftBody>) => update((cur) => ({ ...cur, ...patch }));
+  const files = useCreateFiles(d, set);
   const clearError = (key: string) =>
     setErrors((cur) => (key in cur ? Object.fromEntries(Object.entries(cur).filter(([k]) => k !== key)) : cur));
 
@@ -329,7 +331,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
     if (r.kind === "too_large") return setTooLarge(r.message ?? TOO_LARGE);
     // 作る口の 403 は作る操作の断り（E-SEC-006・K-452 と同じ操作の文。決める人 answer=13cf83d4f60d）
     if (r.kind === "forbidden") return setBox("E-SEC-006");
-    if (r.status === 409 || r.status === 404 || r.status === 422) {
+    if ([404, 409, 410, 422].includes(r.status)) {
       const placed = placeCreateError(r, { master, values: d.fields ?? {} });
       setErrors(placed.fields);
       // 選んだ状態が作るときに選べない段になった：状態のマスタを読み直す（K-1442・K-1488）
@@ -363,7 +365,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
     };
     setErrors(f);
     if (Object.keys(f).length) return focusFirst(f);
-    if (!repeat.check()) return;
+    if (!repeat.check() || !files.check()) return;
     sending.current = true;
     setBusy(true);
     try {
@@ -393,6 +395,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
           specs: d.specs ?? [],
           notify_member_ids: d.notify_member_ids ?? [],
           draft_id: draftId.current,
+          ...files.body,
           // 作るときにつなぐ相手（K-580・口は K-581）。契約の生成した型は links を string[] とするが、口は [{ kind, other_ticket_id }] を受ける
           ...(links ? { links: links as unknown as string[] } : {}),
         },
@@ -417,6 +420,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
   /** 書きかけを残してから leave（閉じる・使う AI を選ぶ画面へ移る）。残せなければ留まって知らせる（書いたものは画面に残す） */
   const keepAnd = async (leave: () => void) => {
     if (keeping.current || sending.current) return;
+    if (!files.check()) return;
     if (!dirty) return guard.release(leave);
     keeping.current = true;
     setClosing(true);
@@ -757,6 +761,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
             <section className="k-f4d-box" aria-label="本文">
               <DocEditor
                 doc={body.doc}
+                images={files.images}
                 onChange={(doc) => update((cur) => ({ ...cur, body: onBodyEdit(cur.body ?? body, doc) }))}
               />
             </section>
@@ -773,7 +778,7 @@ export function CreateTicket({ choices, seed, onCreated, onClose, onExpired }: C
             <div className="k-f4d-links">
               <LinksSlot value={d.links ?? []} onChange={(links) => set({ links })} busy={busy} title={d.title ?? ""} />
             </div>
-            <DropOff />
+            <CreateFiles up={files.files} note={files.note} />
             <NotifyPicker
               people={people}
               chosen={d.notify_member_ids ?? []}

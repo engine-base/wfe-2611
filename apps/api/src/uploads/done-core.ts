@@ -10,6 +10,7 @@ import type pg from "pg";
 import { KanameError } from "@kaname/errors";
 import type { ObjectStore } from "@kaname/storage";
 import { withTenant, type TenantContext } from "@kaname/db/context";
+import { readBytesLimited } from "../contract/op.js";
 import { tokenHash } from "../features/F12/inquiries/upload.js";
 
 /** 印の形（32 バイトの乱数の base64url） */
@@ -17,7 +18,7 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
 export interface UploadDeps {
   appPool: pg.Pool;
-  objects: Pick<ObjectStore, "get" | "put" | "delete" | "acceptSignedPut" | "hasExternalPut">;
+  objects: Pick<ObjectStore, "get" | "put" | "delete" | "acceptSignedPut" | "signedPutBytes">;
 }
 /** 印から読んだ行（どの種類でも在る欄） */
 export interface Peeked {
@@ -28,7 +29,7 @@ export interface Peeked {
   size: number;
   upload_ref: string;
 }
-export type RejectStatus = 400 | 413 | 415;
+export type RejectStatus = 400 | 409 | 413 | 415;
 export interface Rejected {
   status: RejectStatus;
   body: Readonly<Record<string, unknown>>;
@@ -42,8 +43,16 @@ export interface UploadKind<P extends Peeked = Peeked> {
   readonly peekSql: string;
   /** 照らす。受けないなら断り、受けるなら null */
   readonly reject: (p: P, body: Uint8Array) => Rejected | null;
-  /** 取引の中で受ける。答えに載せる id・取れなければ null（同時の 2 回目・もう受けた） */
-  readonly accept: (cl: pg.PoolClient, hash: string, p: P, ref: string, size: number) => Promise<string | null>;
+  /** 取引の中で受ける。答えに載せる id・取れなければ null（同時の 2 回目・もう受けた）・受けない（量の上限など。置いた物は消す）なら断り */
+  readonly accept: (
+    cl: pg.PoolClient,
+    hash: string,
+    p: P,
+    ref: string,
+    size: number,
+  ) => Promise<string | Rejected | null>;
+  /** 答えの data の形。無ければ { id, size } */
+  readonly reply?: (p: P, id: string, size: number) => Readonly<Record<string, unknown>>;
 }
 
 const kindOf = (e: unknown): string => (e instanceof Error ? e.name : "Error");
@@ -133,7 +142,7 @@ export async function uploadDone<P extends Peeked>(d: UploadDeps, k: UploadKind<
   const ref = await rePut(d, k.log, ctx, p, got.body);
   if (!ref) return down(c);
   const row = p;
-  let id: string | null;
+  let id: string | Rejected | null;
   try {
     id = await withTenant(d.appPool, ctx, (cl) => k.accept(cl, hash, row, ref, got.body.byteLength));
   } catch (e) {
@@ -147,16 +156,49 @@ export async function uploadDone<P extends Peeked>(d: UploadDeps, k: UploadKind<
     await discard(d, k.log, ctx, ref, "置き直した物");
     return notFound(c);
   }
+  if (typeof id !== "string") {
+    await discard(d, k.log, ctx, ref, "置き直した物");
+    await discard(d, k.log, ctx, p.upload_ref, "受けない物");
+    return c.json(id.body, id.status);
+  }
   // ⑥ 上げ先の物を消す。落ちても 200（受けた物は新しい参照に在る・上げ先の物は誰も読まない）
   await discard(d, k.log, ctx, p.upload_ref, "受けた物の上げ先の物");
-  return c.json({ data: { id, size: got.body.byteLength } }, 200);
+  const size = got.body.byteLength;
+  return c.json({ data: k.reply ? k.reply(p, id, size) : { id, size } }, 200);
 }
 
-/** ローカルの上げ先（外の置き場が無いときだけ）：署名どおりの大きさと種類の体だけを置く（S3 と同じく違う体は 403） */
+/** もう終わった上げ先（受けた・消した・期限切れ）なら、その行の持ち主。まだ受けられるなら null */
+async function closedBy(d: UploadDeps, ref: string): Promise<TenantContext | null> {
+  const v = (
+    await d.appPool.query<{ v: { tenant_id: string; member_id: string; role: "member" | "ops" } | null }>(
+      "select app.upload_closed($1) as v",
+      [ref],
+    )
+  ).rows[0]?.v;
+  return v ? { tenantId: v.tenant_id, userId: v.member_id, role: v.role } : null;
+}
+
+/** 上げ先の受け口（K-950・K-2063。外の置き場が在っても無くても通る）：署名どおりの大きさと種類の体だけを置く。違えば 403。
+ *  体を読む前に署名を確かめ、署名した大きさを超えて読まない。
+ *  受けた後の上げ先は、URL の期限の内でも 403（どの行も指さない物を置き場に残さない・K-2066）。置いている間に上げ終わりが受けた時は、置いた後にもう 1 度見て消す */
 export async function localPut(d: UploadDeps, c: Context): Promise<Response> {
-  const body = new Uint8Array(await c.req.arrayBuffer());
-  const r = await d.objects.acceptSignedPut(c.req.query(), body, c.req.header("content-type") ?? null);
-  if (r.status === "done") return c.body(null, 200);
-  if (r.status === "denied") return c.json({ error: "forbidden", code: "SIGNATURE_INVALID" }, 403);
-  return down(c);
+  const forbidden = (): Response => c.json({ error: "forbidden", code: "SIGNATURE_INVALID" }, 403);
+  const query = c.req.query();
+  const bytes = d.objects.signedPutBytes(query);
+  if (bytes === null) return forbidden();
+  const ref = query["ref"]!; // 署名が合った参照
+  try {
+    if (await closedBy(d, ref)) return forbidden();
+    const body = await readBytesLimited(c, bytes);
+    if (!body) return forbidden();
+    const r = await d.objects.acceptSignedPut(query, body, c.req.header("content-type") ?? null);
+    if (r.status !== "done") return r.status === "denied" ? forbidden() : down(c);
+    const late = r.value.complete ? await closedBy(d, ref) : null;
+    if (!late) return c.body(null, 200);
+    await discard(d, "uploads", late, ref, "受けた後に置かれた物");
+    return forbidden();
+  } catch (e) {
+    console.error(`[uploads] 上げ先が使えるかを確かめられなかった（${kindOf(e)}）`);
+    return down(c);
+  }
 }

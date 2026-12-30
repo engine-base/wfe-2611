@@ -12,7 +12,7 @@
 //   使った結果（欄に入りました・使っていません）はカードを置く側（create-talk-aside）が持つ。
 //   案を欄に入れたら rebase で、入れた欄の「前に AI に渡した中身」を案の中身に替える（案のままの欄は edited に入れない・K-777）
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { ConversationView, MessageView } from "@kaname/contracts";
+import type { ConversationView, MessageView, Ops } from "@kaname/contracts";
 import { call, type CallErr } from "@/lib/api/call";
 import { STOP_FAILED, catalogText, editedOf, passedText, type DraftNow } from "./draft-words";
 import { itemsOf, type ProposalInput } from "./proposal-apply";
@@ -28,6 +28,8 @@ const SCREEN = "tickets";
 /** 書く欄の上に出す断り */
 export type TalkBlock =
   | { kind: "failed" }
+  /** 付けた資料が断られた（種類・大きさ・期限切れ・K-2066）。訳は口の字 */
+  | { kind: "file"; text: string }
   | { kind: "note"; text: string }
   | { kind: "no-pc" }
   | { kind: "locked"; text: string }
@@ -43,8 +45,8 @@ export interface DraftTalk {
   mode: ComposerMode;
   stopping: boolean;
   block: TalkBlock | null;
-  /** 言葉を言う（空・空白だけは言わない）。picked＝欄の字でなく、例か「もう一度」の言葉（書きかけの字には触らない） */
-  send: (words: string, now: DraftNow, picked?: boolean) => Promise<void>;
+  /** 言葉を言う（空・空白だけは言わない）。picked＝欄の字でなく、例か「もう一度」の言葉（書きかけの字には触らない）・files＝付けた資料の id（K-2066）。答えは送れたか */
+  send: (words: string, now: DraftNow, opt?: { picked?: boolean; files?: readonly string[] }) => Promise<boolean>;
   /** 会話を読み直せなかった（前に読めた会話は出したまま） */
   stale: boolean;
   reread: () => void;
@@ -61,12 +63,17 @@ export interface DraftTalk {
   reset: () => void;
 }
 
-function blockOf(r: CallErr): TalkBlock {
+/** 資料を付けて送った時は、番号の字が在れば出す（付け直せば送れる訳が分かる） */
+function blockOf(r: CallErr, withFiles = false): TalkBlock {
   const text = catalogText(r.code);
   if (r.code === "E-TALK-060") return { kind: "no-pc" };
   if (r.code === "E-TALK-062") return { kind: "locked", text: text ?? "" };
   if (r.code === "E-TALK-061") return { kind: "gone", text: text ?? "" };
   if (r.code === "E-TALK-012" && text) return { kind: "note", text };
+  if (withFiles && r.status >= 400 && r.status < 500) {
+    const why = text ?? r.message;
+    if (why) return { kind: "file", text: why };
+  }
   return { kind: "failed" };
 }
 
@@ -157,9 +164,14 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
     if (kept) setText((cur) => cur || kept);
   }, []);
 
+  /** 読みの順番。先に頼んだ読みの答えが、後に頼んだ読みより遅く届いても、新しい会話を古い会話で上書きしない */
+  const asked = useRef(0);
+  const applied = useRef(0);
   const read = useCallback(async (id: string) => {
+    const turn = ++asked.current;
     const r = await call("getConversation", { params: { id }, screenId: SCREEN }).catch(() => null);
-    if (idRef.current !== id) return;
+    if (idRef.current !== id || turn < applied.current) return;
+    applied.current = turn;
     setStale(!r?.ok);
     if (!r?.ok) return;
     viewRef.current = r.data;
@@ -198,9 +210,13 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
   }, [read]);
 
   const send = useCallback(
-    async (words: string, now: DraftNow, picked = false) => {
-      if (busy.current || words.trim() === "") return;
-      if (noPc || block?.kind === "no-pc" || block?.kind === "locked") return;
+    async (
+      words: string,
+      now: DraftNow,
+      { picked = false, files = [] }: { picked?: boolean; files?: readonly string[] } = {},
+    ): Promise<boolean> => {
+      if (busy.current || words.trim() === "") return false;
+      if (noPc || block?.kind === "no-pc" || block?.kind === "locked") return false;
       busy.current = true;
       setSending(true);
       setBlock(null);
@@ -208,6 +224,7 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
       const refuse = (b: TalkBlock) => {
         setText((cur) => cur || words);
         setBlock(b);
+        return false;
       };
       try {
         let id = idRef.current;
@@ -221,22 +238,29 @@ export function useDraftTalk({ noPc = false, onQuota }: DraftTalkOptions = {}): 
         const r = await reached(
           call("sendDraftMessage", {
             params: { id },
-            body: { text: words, draft: { ...now }, edited: editedOf(prev.current, now) },
+            body: {
+              text: words,
+              draft: { ...now },
+              edited: editedOf(prev.current, now),
+              ...(files.length ? { attachment_ids: files } : {}),
+            } as unknown as Ops["sendDraftMessage"]["body"],
             screenId: SCREEN,
           }),
         );
         if (!r.ok) {
           const moveTo = quota.current ? quotaHref(r) : null;
-          if (!moveTo) return refuse(blockOf(r));
+          if (!moveTo) return refuse(blockOf(r, files.length > 0));
           keepWords(KEPT_AT, words);
           setText((cur) => cur || words);
-          return quota.current?.(moveTo);
+          quota.current?.(moveTo);
+          return false;
         }
         prev.current = now;
         setStarted(true);
         if (!picked) setText((cur) => leftAfter(cur, words));
         setStopAsked(false);
         await read(id);
+        return true;
       } finally {
         busy.current = false;
         setSending(false);

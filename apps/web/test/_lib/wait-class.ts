@@ -193,11 +193,14 @@ function firstArg(s: string, open: number, close: number): string {
   return s.slice(open + 1, close).trim();
 }
 
+/** 名前を正規表現の字として使う（逃がすのは正規表現の記号の全部） */
+const reEsc = (n: string): string => n.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+
 /** 字（' " `）と正規表現の字を "" にする（読みの字を字の中から拾わない） */
 const bare = (s: string): string =>
   s
     .replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, '""')
-    .replace(/(^|[(,=:[!&|?{};])\s*\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n])+\/[a-z]*/g, '$1""');
+    .replace(/(^|[(,=:[!&|?{};])\s*\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n[])+\/[a-z]*/g, '$1""');
 
 const ALIAS = /^(?:export\s+)?(?:const|let)\s+([\w$]+|\{[^}]*\}|\[[^\]]*\])\s*(?::[^=]+)?=(?![=>])\s*(.+?);?$/;
 const FN_RHS = /^(?:async\s*)?(?:\([^)]*\)|[\w$]+)\s*(?::[^=]+)?=>|^(?:async\s+)?function\b/;
@@ -336,9 +339,7 @@ function functionsOf(code: string): Fn[] {
 /** 字 s の中で呼ばれる・渡される同じファイルの関数（名前だけの関数） */
 const namedIn = (s: string, fns: Fn[]): Fn[] => {
   const t = bare(s); // 字の中の名前（"publish" など）は関数の名前にしない
-  return fns.filter(
-    (f) => !f.key.startsWith(".") && new RegExp(`(?<![\\w$.])${f.key.replace(/\$/g, "\\$")}(?![\\w$])`).test(t),
-  );
+  return fns.filter((f) => !f.key.startsWith(".") && new RegExp(`(?<![\\w$.])${reEsc(f.key)}(?![\\w$])`).test(t));
 };
 
 /** 口を作り物にする所の字の範囲：route( の引数と、口を作り物にする関数の呼びの引数（afterWrite などの手当てに渡す関数）と、
@@ -371,7 +372,7 @@ function handlerSpans(
   );
   for (const n of setups)
     if (!n.startsWith("."))
-      for (const m of code.matchAll(new RegExp(`(?<![\\w$.]|function\\s)${n.replace(/\$/g, "\\$")}\\s*\\(`, "g"))) {
+      for (const m of code.matchAll(new RegExp(`(?<![\\w$.]|function\\s)${reEsc(n)}\\s*\\(`, "g"))) {
         const [a, b] = span(m.index! + m[0].length - 1);
         if (fns.some((f) => f.key === n && a >= f.from - 200 && a < f.from)) continue; // 定義の頭の引数は外す
         const byPos = handed.get(n);
@@ -493,7 +494,6 @@ function pageRecordsOf(code: string): Set<string> {
   }
   return out;
 }
-const reEsc = (n: string): string => n.replace(/\$/g, "\\$");
 /** 本体が関数を返す（return (k) => … ・return function …） */
 const RETURNS_FN = /(?<![\w$])return\s*(?=(?:async\s*)?(?:\([^)]*\)|[\w$]+)\s*(?::[^=\n]+)?=>|(?:async\s+)?function\b)/;
 /** 記録の名前・記録を読む関数・数を返す読む関数・口を作り物にする関数・記録でない返りの関数（import をたどった木から、その場で拾う）。
@@ -508,7 +508,7 @@ export function recordNames(codes: string[]): Names {
   const pageRecs = new Set(codes.flatMap((c) => [...pageRecordsOf(c)]));
   const fns = codes.flatMap((c) => functionsOf(c));
   const calls = (body: string, set: Set<string>) =>
-    [...set].some((x) => !x.startsWith(".") && new RegExp(`(?<![\\w$.])${x.replace(/\$/g, "\\$")}\\s*\\(`).test(body));
+    [...set].some((x) => !x.startsWith(".") && new RegExp(`(?<![\\w$.])${reEsc(x)}\\s*\\(`).test(body));
   const setups = new Set<string>();
   const foreign = new Set<string>();
   for (let round = 0; round < 3; round++)
@@ -599,20 +599,14 @@ export function recordNames(codes: string[]): Names {
         const keys = new Set<string>();
         const name = /^([\w$]+)/.exec(p)?.[1];
         if (name)
-          for (const k of route.matchAll(
-            new RegExp(`(?<![\\w$.])${name.replace(/\$/g, "\\$")}[!?]?\\.\\s*([\\w$]+)`, "g"),
-          ))
+          for (const k of route.matchAll(new RegExp(`(?<![\\w$.])${reEsc(name)}[!?]?\\.\\s*([\\w$]+)`, "g")))
             keys.add(k[1]!);
         const destr = /^\{([^}]*)\}/.exec(p)?.[1];
         if (destr)
           for (const d of destr.split(",")) {
             const k = /^\s*([\w$]+)/.exec(d)?.[1];
             const local = /:\s*([\w$]+)/.exec(d)?.[1] ?? k;
-            if (
-              k &&
-              local &&
-              new RegExp(`(?<![\\w$.])${local.replace(/\$/g, "\\$")}(?![\\w$])(?!\\s*:(?!:))`).test(route)
-            )
+            if (k && local && new RegExp(`(?<![\\w$.])${reEsc(local)}(?![\\w$])(?!\\s*:(?!:))`).test(route))
               keys.add(k);
           }
         if (keys.size) byPos.set(i, keys);
@@ -656,7 +650,7 @@ function readsIn(t: string, c: Ctx, noWrite = false): boolean {
     const head = s.slice(0, m.index);
     const after = s.slice(m.index! + n.length);
     const dot = /\.\s*$/.test(head);
-    const root = dot ? /([\w$]+)(?:[!?]?\.[\w$]+|\[[^\]]*\]|!|\([^()]*\))*[!?]?\.\s*$/.exec(head)?.[1] : undefined;
+    const root = dot ? /([\w$]+)(?:\??\.[\w$]+|\[[^\]]*\]|!|\([^()]*\))*\??\.\s*$/.exec(head)?.[1] : undefined;
     if (root && c.foreignRoots.has(root)) continue;
     // 記録でない返りの関数の呼びの直ぐ後の .名前（(await sent(page)).calls・copyOf(page).doc）も読みにしない
     const called = dot && /([\w$]+)\s*\([^()]*\)\s*\)?\s*[!?]?\.\s*$/.exec(head)?.[1];
@@ -750,7 +744,7 @@ export function readNow(text: string, file?: string): number[] {
       const call = /^(?:await )?(?:[\w$]+[!?]?\.)*([\w$]+)\((.*)\)$/.exec(b);
       const base =
         /\.length(?: \?\? 0)?$/.test(b) ||
-        [...names.counts].some((n) => new RegExp(`(?:^|\\.)${n.replace(/\$/g, "\\$")}(?: \\?\\? 0)?$`).test(b)) ||
+        [...names.counts].some((n) => new RegExp(`(?:^|\\.)${reEsc(n)}(?: \\?\\? 0)?$`).test(b)) ||
         (!!call &&
           names.counts.has(call[1]!) &&
           closeOf(b, b.indexOf(`${call[1]!}(`) + call[1]!.length) === b.length - 1);
@@ -768,8 +762,7 @@ export function readNow(text: string, file?: string): number[] {
       if (!wantsSome(arg, tail)) return;
       if (reads(arg)) bad.add(lineOf(s, i));
       const word = bare(arg);
-      for (const [n, l] of held)
-        if (new RegExp(`(?<![\\w$.])${n.replace(/\$/g, "\\$")}(?![\\w$])`).test(word)) bad.add(l);
+      for (const [n, l] of held) if (new RegExp(`(?<![\\w$.])${reEsc(n)}(?![\\w$])`).test(word)) bad.add(l);
     });
   });
   return [...bad].sort((x, y) => x - y);
@@ -786,7 +779,9 @@ export const FAMILIES: Record<string, (code: string) => boolean> = {
   // 運営の外枠（features/F12/ops/ops-frame.tsx ほか）は外枠の口 GET /api/v1/ops/shell が 403 なら /ops/login へ移す（K-1376）。印は次のどれか：
   //   ・tests/k/ops-mock.ts の mockOps を import して呼ぶ（f10-ops-kit.ts の同じ名前の mockOps は外枠の口を返さないので数えない。signInOps も外枠を作り物にしない）
   //   ・外枠の口を当てる route（最初の引数に ops/shell の字）・口を全部受ける route（最初の引数が /\/api\// か "**/api/**"）
+  //   ・本物の運営の人で入る（tests/_lib/e2e-4.ts の opsDesk を import して呼ぶ・K-2068）。外枠の口は本物の口が 200 で答えるので、/ops/login へ移らない
   ops: (code) =>
+    (/import\s*\{[^}]*\bopsDesk\b[^}]*\}\s*from\s*["']\.\.\/_lib\/e2e-4["']/.test(code) && /\bopsDesk\(/.test(code)) ||
     (/import\s*\{[^}]*\bmockOps\b[^}]*\}\s*from\s*["'](?:\.\.?\/)+(?:k\/)?ops-mock["']/.test(code) &&
       /\bmockOps\(/.test(code)) ||
     /\.route\(\s*[^,]*?ops\\?\/\(?shell/.test(code) ||

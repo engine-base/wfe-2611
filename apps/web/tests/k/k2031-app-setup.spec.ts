@@ -219,7 +219,7 @@ test("K2031-UI-002 許可待ち：待ちの帯と行。行の「もう一度た�
   expect(m.puts).toEqual([]);
 });
 
-test("K2031-UI-003 許可なし：危ない色の帯と行。「設定の開き方を見る」は準備中の形で、押しても口は呼ばれない。「もう一度たずねる」は出ない", async ({
+test("K2031-UI-003 許可なし：危ない色の帯と行。「設定の開き方を見る」は帯と行の 2 か所にあり、押すと iPhone の手順の小窓が開く（口は呼ばれない・K-2064）。「もう一度たずねる」は出ない", async ({
   page,
 }) => {
   const m = await mock(page, { apps: [iphone({ permission: "denied" })] });
@@ -237,12 +237,18 @@ test("K2031-UI-003 許可なし：危ない色の帯と行。「設定の開き�
   await expect(perm.locator(".k-set-pill")).toHaveText("許可なし");
   const how = body(page).getByRole("button", { name: "設定の開き方を見る", exact: true });
   await expect(how).toHaveCount(2);
-  for (const b of await how.all()) {
-    await expect(b).toHaveAttribute("aria-disabled", "true");
-    await expect(b).toHaveAttribute("title", "設定の開き方を見る（準備中）");
-  }
   const reads = [m.pcReads, m.appReads];
-  await how.first().click({ force: true });
+  const steps = page.getByRole("dialog", { name: "通知の設定の開き方", exact: true });
+  for (const b of await how.all()) {
+    await b.click();
+    await expect(steps.getByRole("listitem")).toHaveText([
+      "1. iPhone の「設定」を開く",
+      "2. 「通知」を押し、並びから「Kaname」を選ぶ",
+      "3. 「通知を許可」をオンにする",
+    ]);
+    await steps.locator(".k-dialog-actions").getByRole("button", { name: "閉じる", exact: true }).click();
+    await expect(steps).toHaveCount(0);
+  }
   await expect(askBtn(body(page))).toHaveCount(0);
   expect(m.asks).toEqual([]);
   expect(m.puts).toEqual([]);

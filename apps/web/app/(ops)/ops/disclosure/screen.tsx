@@ -1,6 +1,7 @@
 "use client";
 // 運営：開示資料（/ops/disclosure・K-2026）の入れ物。getOpsDisclosure を 1 回読み → 下絵と同じ部品 OpsDisclosureView に表の値と押したときの関数を渡す。
 //   「新しい版を出す」「この版に戻す」は確かめの小窓を挟む（全社に出て取り消せない）。「サブプロセッサを足す」は小窓で入れる。
+//   「雛形を置く」「雛形を差し替える」の動きは dpa-placer.tsx（K-2063）。「PDF を開く」は押すたびに期限つきの URL を求めて新しい窓で開く。
 //   書く口は送っている間 2 回目を送らない。うまくいった答えの data で一覧を置き換える（読み直さない）。断りの出し方は 11_tickets/K-2026.md の表
 import { useQueryClient } from "@tanstack/react-query";
 import { CATALOG } from "@kaname/errors/catalog";
@@ -13,6 +14,7 @@ import {
   draftOf,
   isDisclosure,
   minEffective,
+  signedUrlOf,
   subBody,
   subFormBlank,
   toViewProps,
@@ -22,7 +24,15 @@ import {
   type SubprocessorForm,
 } from "@/features/V2/ops-disclosure/disclosure-shape";
 import { OpsDisclosureView, READONLY_TITLE } from "@/features/V2/ops-disclosure/views";
-import { DISCLOSURE_KEY, addSubprocessor, publishVersion, revertVersion, useDisclosure } from "./use-ops-disclosure";
+import { DpaPlacer } from "./dpa-placer";
+import {
+  DISCLOSURE_KEY,
+  addSubprocessor,
+  publishVersion,
+  readDpaFile,
+  revertVersion,
+  useDisclosure,
+} from "./use-ops-disclosure";
 
 const TITLE = "開示資料";
 const FAILED = {
@@ -31,6 +41,10 @@ const FAILED = {
   sub: "足せませんでした。何も変わっていません。もう一度押してください",
 } as const;
 const MISSING = "この版は見つかりません";
+/** 足す口が字や日を断った（押し直しても通らないので、直す所を言う） */
+const SUB_INVALID = "入れた内容を受け付けられませんでした。字の長さと、有効になる日を直してください";
+const PDF_FAILED = "PDF を開けませんでした。もう一度押してください";
+const PDF_MISSING = "DPA の雛形が見つかりません";
 type Kind = keyof typeof FAILED;
 type Answer = Awaited<ReturnType<typeof publishVersion>>;
 
@@ -38,6 +52,7 @@ type Open =
   | { kind: "publish"; draft: DisclosureVersion }
   | { kind: "revert"; target: DisclosureVersion }
   | { kind: "sub" }
+  | { kind: "dpa" }
   | null;
 
 /** 断りに付いた名前（detail.names）。字の並びでなければ空 */
@@ -71,6 +86,7 @@ function OpsDisclosureEditor({ data }: { data: OpsDisclosure }) {
   const [error, setError] = useState<{ text: string; names: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
+  const opening = useRef(false);
 
   const reread = () => qc.invalidateQueries({ queryKey: DISCLOSURE_KEY });
   const close = () => {
@@ -96,7 +112,7 @@ function OpsDisclosureEditor({ data }: { data: OpsDisclosure }) {
       return setError({ text: textOf(r.code, kind), names: [] });
     if (r.status === 409 && kind !== "sub" && r.code && ["E-DISC-003", "E-DISC-004", "E-DISC-005"].includes(r.code))
       return closeWith(textOf(r.code, kind));
-    if (r.status === 422 && kind === "sub") return setError({ text: r.message || FAILED.sub, names: [] });
+    if (r.status === 422 && kind === "sub") return setError({ text: SUB_INVALID, names: [] });
     setError({ text: FAILED[kind], names: [] });
   };
 
@@ -137,6 +153,28 @@ function OpsDisclosureEditor({ data }: { data: OpsDisclosure }) {
     });
   };
 
+  /** 置いてある雛形の PDF を新しい窓で開く（http か https の署名つきの URL だけ） */
+  const openDpa = async (): Promise<void> => {
+    if (opening.current) return;
+    opening.current = true;
+    try {
+      const r = await readDpaFile();
+      if (!r.ok) {
+        if (r.status === 401) return setRelogin(true);
+        if (r.status === 404) return await closeWith(PDF_MISSING);
+        notify(PDF_FAILED);
+        return;
+      }
+      const url = signedUrlOf(r.data);
+      if (url) window.open(url, "_blank", "noopener");
+      else notify(PDF_FAILED);
+    } catch {
+      notify(PDF_FAILED); // 網が切れた
+    } finally {
+      opening.current = false;
+    }
+  };
+
   const draft = draftOf(data);
   const cancel = () => {
     if (!busy) close();
@@ -157,7 +195,29 @@ function OpsDisclosureEditor({ data }: { data: OpsDisclosure }) {
           setForm(EMPTY_SUB_FORM);
           setOpen({ kind: "sub" });
         }}
+        onPlaceDpa={() => setOpen({ kind: "dpa" })}
+        onOpenDpa={() => void openDpa()}
       />
+      {open?.kind === "dpa" ? (
+        <DpaPlacer
+          data={data}
+          onClose={close}
+          onPlaced={(next) => {
+            qc.setQueryData(DISCLOSURE_KEY, { kind: "ok", data: next });
+            close();
+            notify(`DPA の雛形の${next.dpa ? versionLabel(next.dpa.version) : "新しい版"}を置きました`, {
+              description: "新しい版を出すと、会社に出ます",
+            });
+          }}
+          onReread={(text) => {
+            if (text) return void closeWith(text);
+            close();
+            void reread();
+          }}
+          onDenied={() => void closeWith(READONLY_TITLE)}
+          onLogin={() => setRelogin(true)}
+        />
+      ) : null}
       {open?.kind === "publish" ? (
         <PublishConfirm
           title={`${versionLabel(open.draft.version)}を出す`}

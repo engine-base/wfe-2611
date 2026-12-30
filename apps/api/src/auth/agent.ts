@@ -9,8 +9,10 @@ import { createDeviceResolver } from "@kaname/auth/resolver";
 import type pg from "pg";
 import type { TenantContext } from "@kaname/db/context";
 import type { ObjectStore } from "@kaname/storage";
+import { putAgentAttachment } from "./agent-attach.js";
 import { artifactRoutes } from "./artifacts.js";
 import { deleteConversation, newConversation, setConversation } from "./agent-ops.js";
+import { fileAnswer } from "./file-answer.js";
 import { badId, idList, idOf, idOrNull, isBridgeKeyShape, queryId } from "./ids.js";
 
 type Resolve = (h: Headers) => Promise<{ ctx: TenantContext } | null>;
@@ -19,6 +21,13 @@ export interface AgentDeps {
   resolve: Resolve;
   objects?: ObjectStore;
   baseUrl: string;
+}
+/** 置き場の参照の持ち主と、保存する時の名前（app.attachment_owner）。名前の無い物（顔・ロゴ）は name が null */
+interface FileOwner {
+  tenant_id: string;
+  member_id: string;
+  actor_from?: "last_sign";
+  name?: string | null;
 }
 const bad = (
   c: { json: (b: unknown, s: number) => Response },
@@ -273,7 +282,8 @@ export function agentRoutes(d: AgentDeps): Hono {
     return c.json({ data: r?.v ?? {} });
   });
 
-  // ---- 資料と画像を付ける（D-104.11）：置き場（関門 C4）に置いてから行を作る。置けなければ行を作らない（E-CHAT-002）
+  // ---- 資料と画像を付ける（D-104.11）：置き場（関門 C4）に置いてから行を作る。置けなければ行を作らない（E-CHAT-002）。
+  //   はじめの設定の会話だけが使う。上限と断りは契約の口（startAttachmentUpload）と同じ（E-ATT-001〜004・K-2066）
   app.post("/agent/attachments", async (c) => {
     const ctx = await me(c);
     if (!ctx) return NO(c);
@@ -288,27 +298,8 @@ export function agentRoutes(d: AgentDeps): Hono {
     const f0 = form?.["file"];
     const f = f0 instanceof File ? f0 : null;
     if (!f) return bad(c, 422, "VALIDATION_FAILED", "資料が要ります", { field: "file" });
-    const body = new Uint8Array(await f.arrayBuffer());
-    const put = await d.objects.put(ctx, body, { contentType: f.type || "application/octet-stream" });
-    if (put.status !== "done")
-      return put.status === "denied"
-        ? bad(c, 413, "E-LIM-002", put.reason)
-        : bad(
-            c,
-            502,
-            "E-CHAT-002",
-            "資料を置けませんでした（保存先が応答しません）。付けた一覧に残っているので、もう一度送ってください",
-          );
-    const name = line(f.name) || "資料";
-    const r = await q1<{ id: string | null }>("select app.agent_attachment_new($1, $2, $3, $4, $5) as id", [
-      ctx.userId,
-      put.value.ref,
-      name,
-      f.type || null,
-      put.value.size,
-    ]);
-    if (!r?.id) return NO(c);
-    return c.json({ data: { id: r.id, name, mime: f.type || "application/octet-stream", size: put.value.size } }, 201);
+    const r = await putAgentAttachment({ appPool: d.appPool, objects: d.objects }, ctx, f, line(f.name) || "資料");
+    return r ? c.json(r.body as Record<string, unknown>, r.status as 201) : NO(c);
   });
 
   // ---- Bridge の口
@@ -372,20 +363,17 @@ export function agentRoutes(d: AgentDeps): Hono {
       return bad(c, 403, "SIGNATURE_INVALID", "この場所は期限が切れたか、正しくありません");
     // 付けた本人を証跡の主語にする。資料の行が無い（消した）置き場は出さない。
     // 顔・ロゴ・請求書の PDF は「その参照の url を最後に受け取った人」が主で、actor_from の印を証跡に残す（D-192.9・K-1567）
-    const own = await q1<{ v: { tenant_id: string; member_id: string; actor_from?: "last_sign" } | null }>(
-      "select app.attachment_owner($1) as v",
-      [ref],
-    );
+    const own = await q1<{ v: FileOwner | null }>("select app.attachment_owner($1) as v", [ref]);
     if (!own?.v) return bad(c, 404, "FILE_NOT_FOUND", "その資料はもうありません");
-    const g = await d.objects.get(
-      { tenantId: own.v.tenant_id, userId: own.v.member_id, role: "member" },
-      ref,
-      own.v.actor_from ? { actorFrom: own.v.actor_from } : undefined,
-    );
-    if (g.status !== "done") return bad(c, 404, "FILE_NOT_FOUND", g.reason);
-    return new Response(g.value.body as unknown as BodyInit, {
-      headers: { "content-type": g.value.meta.contentType, "content-length": String(g.value.meta.size) },
+    const g = await d.objects.open({ tenantId: own.v.tenant_id, userId: own.v.member_id, role: "member" }, ref, {
+      ttlSec: exp - Math.floor(Date.now() / 1000), // 送り先の期限は、受け取った URL の残りを超えない
+      ...(own.v.actor_from ? { actorFrom: own.v.actor_from } : {}),
+      fileName: own.v.name ?? null,
+      download: c.req.query("dl") === "1", // 開ける種類でも保存にする（K-2066。保存に倒すだけなので署名に入れない）
+      range: c.req.header("range"), // 部分読み：署名と期限は、部分ごとに上で確かめている
     });
+    if (g.status !== "done") return bad(c, 404, "FILE_NOT_FOUND", g.reason);
+    return fileAnswer(g.value);
   });
   // 答え（許すか・一言・問い合わせの答え）を Bridge が取りに来る
   app.post("/bridge/answer2", async (c) => {

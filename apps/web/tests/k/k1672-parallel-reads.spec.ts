@@ -282,12 +282,12 @@ async function mockSelf(page: Page, session: Reply | null, self: Reply | null) {
 }
 const SIGNED_OUT: Reply = { status: 200, body: null };
 
-test("K1672-UI-010 /settings/credentials：セッションの口を止めたまま /me と進み具合の口が出る。答えの前も後も「見る権限がありません」を出さず、同じ道に留まる", async ({
+test("K1672-UI-010 /settings/credentials：セッションの口を止めたまま /me の口が出る。答えの前も後も「見る権限がありません」を出さず、同じ道に留まる", async ({
   page,
 }) => {
   const s = await mockSelf(page, null, null);
   await open(page, "/settings/credentials");
-  await expect.poll(() => [s.me.n, s.step.n]).toEqual([1, 1]);
+  await expect.poll(() => s.me.n).toBe(1);
   await expect(page.getByText("見る権限がありません")).toHaveCount(0);
   s.g.open();
   await expect(loading(page)).toHaveCount(0);

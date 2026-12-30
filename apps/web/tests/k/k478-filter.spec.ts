@@ -5,7 +5,7 @@
 //   口は網の手前で差し替える（tests/k/f7-list-mock.ts）。固定の待ちは使わない（答えと移り終わりを待つ）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test } from "@playwright/test";
-import { countWrites, expectInert } from "./kit";
+import { countWrites } from "./kit";
 import { gate, item, ok, open, rowsOf, table } from "./list-mock";
 import { COUNTS, ME, mockMine, queryOf, todayJst } from "./f7-list-mock";
 import { expectArrived } from "../_lib/arrive";
@@ -316,7 +316,7 @@ test("K478-UI-014 自分に関わるものの見え方：「上の数字」の�
   expect(await page.evaluate((k) => window.localStorage.getItem(k), MINE_KEY)).not.toBeNull();
 });
 
-test("K478-UI-015 見え方の設定で、まだ使えない項目は押せない形：「今週まで」「自分が担当・承認するものの動き」「表の分け方」の グループ・状態、「入れるもの」の「自分が担当・承認するもの」。チェックも選びも付かず、口を呼ばず、押しても札と右の列は変わらない", async ({
+test("K478-UI-015 見え方の設定で、押せない形の項目は 1 つも残っていない（4 つは K-2069 で押せるようにし、持たないと決めたウォッチの行は外した）。開いただけでは札は変わらず、書く口を呼ばない", async ({
   page,
 }) => {
   await mockMine(page);
@@ -326,16 +326,15 @@ test("K478-UI-015 見え方の設定で、まだ使えない項目は押せな�
   await settingsBtn(page).click();
   const dlg = page.getByRole("dialog", { name: "自分に関わるものの見え方", exact: true });
   const before = await cards(page).innerText();
-  const pending: [string, string][] = [
+  await expect(dlg.getByRole("group", { name: "入れるもの", exact: true }).getByRole("checkbox")).toHaveCount(2);
+  await expect(dlg.getByText("自分が担当・承認するもの", { exact: true })).toHaveCount(0);
+  expect(writes.n).toBe(0);
+  for (const [group, name] of [
     ["上の数字（つかんで並べ替え）", "今週まで"],
     ["右に出すもの（つかんで並べ替え）", "自分が担当・承認するものの動き"],
     ["表の分け方", "グループ"],
     ["表の分け方", "状態"],
-    ["入れるもの", "自分が担当・承認するもの"],
-  ];
-  for (const [group, name] of pending) {
-    const it = pendingItem(dlg.getByRole("group", { name: group, exact: true }), name);
-    await expectInert(page, it, name, writes, 1);
-  }
+  ] as const)
+    await expect(pendingItem(dlg.getByRole("group", { name: group, exact: true }), name), name).toHaveCount(0);
   expect(await cards(page).innerText()).toBe(before);
 });

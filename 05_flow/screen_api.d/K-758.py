@@ -1,11 +1,11 @@
 # K-758 自分の AI に言う口（sendConversationMessage）と止める口（stopConversation）の入力・答え・断りの表（K-325 の断片）
 #   振る舞いの本体は apps/api/src/features/F5/talk/say.ts（DB の関数 app.clone_talk_say・app.talk_stop・0 から作った 20261125023800）。
 #   「使う表」と PERMS の説明は本体 05_flow/screen_api.py の前からある行を直した。
-#   言う口の体は text と provider・seeing だけ（引用・添付・許可のモード・分岐・場所の文脈は受けない・D-153.16）。字は書いたとおりに残す（長さの上限は書かない・D-130.3）
+#   言う口の体は text と provider・seeing・attachment_ids（付けるファイル・K-2066）だけ（引用・許可のモード・分岐・場所の文脈は受けない・D-153.16）。字は書いたとおりに残す（長さの上限は書かない・D-130.3）
 INPUTS = {
     # provider は答える AI（K-1952）：無ければ claude（本人の PC の AI）。chatgpt は連携した人だけ（サーバーの側で動かす）
     # seeing は右のパネルで見ている物（K-2062）：無ければ今までどおり。中身はサーバーが、話した人の見られる物だけを AI の文脈に足す
-    "sendConversationMessage": ("ConversationSay", {"text": "string", "provider": "string", "seeing": "object"}),
+    "sendConversationMessage": ("ConversationSay", {"text": "string", "provider": "string", "seeing": "object", "attachment_ids": "uuid[]"}),
     # 止める口は中身を受けない：空の体 {} だけ（体なしは入口が 422 body・欄を付けると strict で 422）
     "stopConversation": ("ConversationStopInput", {}),
 }
@@ -52,9 +52,19 @@ ERRORS_4XX = {
          "trigger": "1 つの会話で待っている仕事が 20 ある（終わった・止まった・取りやめた仕事は数えない）",
          "ears_form": "UNWANTED: IF 1 つの会話で待っている仕事が 20 あるなら、Kaname は 409 と E-TALK-012 を返し、21 個目を積まない"},
         {"status": 422, "code": "VALIDATION_ERROR", "body": {"error": "validation_failed", "code": "VALIDATION_ERROR"},
-         "trigger": "text が無い・空・空白だけ（全角も）・文字でない／provider が claude・chatgpt でない／seeing の形が違う（label が無い・空白だけ・200 字を超える・id が uuid でない・ticket_id と page_id の両方）／契約に無い項目（quote・attachment_ids・permission_mode・context・branch_from ほか）",
+         "trigger": "text が無い・空・空白だけ（全角も）・文字でない／provider が claude・chatgpt でない／seeing の形が違う（label が無い・空白だけ・200 字を超える・id が uuid でない・ticket_id と page_id の両方）／契約に無い項目（quote・permission_mode・context・branch_from ほか）",
          "ears_form": "UNWANTED: IF 言う体の形が契約に合わないなら、Kaname は 422 と欄の名前を返し、何も変えない"},
         dict(_DOWN),
+        # ---- K-2066：付けるファイル（attachment_ids）の断り。書く前に確かめるので何も残らない
+        {"status": 404, "code": "E-ATT-007", "body": {"error": "not_found", "code": "E-ATT-007"}, "errors": ["E-ATT-007"],
+         "trigger": "attachment_idsに、使えないファイルが在る（ほかの人が上げた物・別の会社・もうどこかに付けた物・消した物・無い id）",
+         "ears_form": "UNWANTED: IF 付けるファイルが使えない物なら、Kaname は 404 と E-ATT-007 を返し、在るかを漏らさず行も仕事も作らない"},
+        {"status": 410, "code": "E-ATT-006", "body": {"error": "gone", "code": "E-ATT-006"}, "errors": ["E-ATT-006"],
+         "trigger": "上げてから付けないまま、決まった日数（getAttachmentRules の unattached_days）が過ぎた",
+         "ears_form": "UNWANTED: IF 付けるファイルの期限が過ぎているなら、Kaname は 410 と E-ATT-006 を返し、行も仕事も作らない"},
+        {"status": 422, "code": "E-ATT-005", "body": {"error": "validation_failed", "code": "E-ATT-005"}, "errors": ["E-ATT-005"],
+         "trigger": "1 回に付ける数が、決まった数（getAttachmentRules の max_files）を超える",
+         "ears_form": "UNWANTED: IF 付けるファイルが決まった数を超えるなら、Kaname は 422 と E-ATT-005 を返し、行も仕事も作らない"},
     ],
     "stopConversation": [
         dict(_NOT_FOUND),

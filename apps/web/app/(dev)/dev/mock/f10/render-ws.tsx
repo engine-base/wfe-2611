@@ -11,7 +11,6 @@ import { SettingsPage, type SettingsState } from "@/features/F10/ws/settings";
 import type { Theme } from "@/lib/theme";
 import { Frame, WsFrame } from "./frame";
 
-const noop = (): void => undefined;
 const WS_NAME = "株式会社ENGINE BASE";
 
 const ENTRIES: readonly LogEntry[] = [
@@ -133,7 +132,7 @@ export function renderWs(id: string, theme: Theme): ReactNode | null {
       return (
         <Frame theme={theme} viewer="suzu" screen="company-settings" crumbs={[WS_CRUMB, { label: "設定" }]}>
           <section className="k-root k-page k-me-page k-inv-page" aria-label="設定">
-            <NoAccess acts={[noop, "/tickets"]} />
+            <NoAccess acts={[null, "/tickets"]} />
           </section>
         </Frame>
       );

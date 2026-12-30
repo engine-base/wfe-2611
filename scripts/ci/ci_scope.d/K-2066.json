@@ -1,0 +1,238 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261230120000_ticket_attachments.sql",
+    "packages/db/policies/20261230120000_ticket_attachments.sql",
+    "apps/api/src/features/F4/attachments/*.ts",
+    "apps/api/src/hooks/attachments.ts",
+    "apps/api/test/features/F4/attachments.kit.ts",
+    "05_flow/screen_api.d/K-2066.py",
+    "scripts/ci/contract_shape.d/K-2066.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments.test.ts",
+    "apps/api/test/features/F4/attachments-attach.test.ts",
+    "apps/api/test/features/F5/talk-attachments.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/uploads/*.ts",
+    "apps/api/src/features/F12/ops/plans/shape.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/storage/src/*.ts",
+    "packages/db/migrations/20261230160000_file_names.sql",
+    "apps/api/src/auth/agent.ts",
+    "apps/api/src/auth/artifacts.ts",
+    "apps/api/test/fake-s3.ts",
+    "apps/api/src/auth/file-answer.ts",
+    "apps/api/src/cors.ts"
+   ],
+   "tests": [
+    "packages/storage/test/served.test.ts",
+    "packages/storage/test/signed-put.test.ts",
+    "apps/api/test/features/F4/attachments-open.test.ts",
+    "apps/api/test/features/F10/k1567-file-url.test.ts",
+    "apps/api/test/features/F12/dpa-template.test.ts",
+    "apps/api/test/features/F12/upload-path.test.ts",
+    "apps/api/test/agent_artifacts.test.ts",
+    "apps/api/test/agent_tools.test.ts",
+    "packages/storage/test/part.test.ts",
+    "apps/api/test/features/F4/attachments-part.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F10/audit/lines.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments-open.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F4/body/update.ts",
+    "apps/api/src/features/F4/create-ticket/*.ts",
+    "apps/api/src/features/F6/thread/post.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments-attach.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/src/features/F5/talk/*.ts",
+    "apps/api/src/features/F5/delegate/job-file.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/talk-attachments.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230120000_ticket_attachments.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/talk-read.test.ts",
+    "apps/api/test/features/F5/talk-ticket.test.ts",
+    "apps/api/test/features/F6/thread-timeline.test.ts",
+    "apps/api/test/features/F11/portal-chat.test.ts",
+    "apps/api/test/features/F11/portal-read.test.ts",
+    "apps/api/test/features/F12/ops-plan-shape.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/api/test/features/F4/attachments.test.ts",
+    "apps/api/test/features/F4/attachments-attach.test.ts",
+    "apps/api/test/features/F5/talk-attachments.test.ts",
+    "apps/api/test/features/contract/k144.d/K-2066.ts"
+   ],
+   "tests": [
+    "apps/api/test/generated/post_attachments_uploads.test.ts",
+    "apps/api/test/generated/get_attachments_settings.test.ts",
+    "apps/api/test/generated/get_attachments_id_file.test.ts",
+    "apps/api/test/generated/get_portal_attachments_id_file.test.ts",
+    "apps/api/test/generated/delete_tickets_id_attachments_attachment_id.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/lib/attachments.ts",
+    "apps/web/lib/upload-net.ts",
+    "apps/web/components/k/talk/*.ts",
+    "apps/web/components/k/talk/*.tsx",
+    "apps/web/components/ai/open-file.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2066-files.test.ts",
+    "apps/web/tests/k/k2066-files.spec.ts",
+    "apps/web/tests/k/k2066-files-talk.spec.ts",
+    "apps/web/tests/k/k2066-files-mock.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F4/attach/*.ts",
+    "apps/web/features/F4/body-edit/*",
+    "apps/web/features/F4/doc/editor/image-node.ts",
+    "apps/web/features/F4/doc/editor/doc-image.tsx",
+    "apps/web/features/F4/doc/editor/use-doc-images.ts",
+    "apps/web/features/F4/create-ticket/use-create-files.ts",
+    "apps/web/features/F4/create-ticket/create-parts.tsx",
+    "apps/web/features/F4/create-ticket/draft-shape.ts",
+    "apps/web/features/F6/thread/composer.tsx",
+    "apps/web/features/F6/thread/composer-files.tsx",
+    "apps/web/features/F6/thread/use-post.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2066-files.test.ts",
+    "apps/web/tests/k/k2066-files.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F5/room/*.ts",
+    "apps/web/features/F5/room/*.tsx",
+    "apps/web/app/(work)/ai/thread/use-thread-shape.tsx",
+    "apps/web/features/F11/portal/use-portal-ticket.ts",
+    "apps/web/features/F11/portal/work.tsx",
+    "apps/web/features/F11/portal/work-page.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2066-files.test.ts",
+    "apps/web/tests/k/k2066-files-talk.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/app/(dev)/dev/mock/v107-gray/render-files.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2066-files-mock.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/ops2/plan-shape.ts",
+    "apps/web/features/F12/ops2/views-plan-shape.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2066-plan-file-limits.test.ts",
+    "apps/web/tests/k/k2066-plan-file-limits.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/lib/download-net.ts",
+    "apps/web/lib/use-file-blob.ts",
+    "apps/web/lib/attachments.ts",
+    "apps/web/lib/auth/ext.ts",
+    "apps/web/lib/security-headers.ts",
+    "apps/web/components/ai/artifact-file.tsx",
+    "apps/web/components/ai/artifact.tsx",
+    "apps/web/components/ai/talk-artifacts.tsx",
+    "apps/web/components/ai/save-file.ts",
+    "apps/web/features/F4/doc/editor/image-node.ts",
+    "apps/web/features/F4/doc/editor/doc-image.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2066-download-net.test.ts",
+    "apps/web/test/security-headers.test.ts",
+    "apps/web/tests/k/k2066-big-open.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql",
+    "apps/api/src/uploads/*.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments-guard.test.ts",
+    "apps/api/test/features/F12/dpa-template.test.ts",
+    "apps/api/test/features/F12/inquiry-upload.test.ts",
+    "apps/api/test/features/F12/upload-path.test.ts",
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql",
+    "apps/api/src/auth/agent.ts",
+    "apps/api/src/auth/agent-attach.ts",
+    "apps/api/src/features/F4/attachments/*.ts",
+    "apps/api/test/features/F4/attachments.kit.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments-guard.test.ts",
+    "apps/api/test/agent_chat.test.ts",
+    "apps/api/test/k145_pending_decisions.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments.test.ts",
+    "apps/api/test/features/F4/attachments-attach.test.ts",
+    "apps/api/test/features/F4/attachments-open.test.ts",
+    "apps/api/test/features/F5/talk-attachments.test.ts",
+    "apps/api/test/features/F5/job-extra.test.ts"
+   ]
+  }
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2066-files.spec.ts": "口の作り物 files-mock.ts と画面ごとの作り物を読む（実ブラウザの試験は web の組が流す）・K-2066",
+  "apps/web/tests/k/k2066-files-talk.spec.ts": "口の作り物 files-mock.ts と画面ごとの作り物を読む（実ブラウザの試験は web の組が流す）・K-2066",
+  "apps/web/tests/k/k2066-files-mock.spec.ts": "口の作り物 files-mock.ts と画面ごとの作り物を読む（実ブラウザの試験は web の組が流す）・K-2066",
+  "apps/web/tests/k/k2066-plan-file-limits.spec.ts": "口の作り物 files-mock.ts と画面ごとの作り物を読む（実ブラウザの試験は web の組が流す）・K-2066"
+ }
+}

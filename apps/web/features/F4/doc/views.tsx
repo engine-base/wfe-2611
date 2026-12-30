@@ -3,6 +3,7 @@
 //   本番では段 5 の葉が本物のデータと動きをつなぐ。色・字・余白は doc.css（正本のトークンだけ）
 import type { ReactNode } from "react";
 import { Button, Checkbox, ColorTag, Select, TextArea, TextField } from "@/components/k";
+import { FileArea, LOCAL_ATTACH, useTalkFiles } from "@/components/k/talk";
 import { SpecActButtons } from "./spec-act-buttons";
 import { ParentEntry } from "@/features/F4/parent/views";
 import { NotifyPicker } from "@/features/F4/create-ticket/notify-picker";
@@ -538,6 +539,7 @@ export function CreateForm({
   specsSlot,
   customSlot,
 }: CreateProps) {
+  const files = useTalkFiles(LOCAL_ATTACH);
   return (
     <form className="k-f4d-page" noValidate>
       {head ?? (
@@ -605,12 +607,7 @@ export function CreateForm({
           {...(specsSlot ? { specsSlot } : {})}
         />
       </section>
-      <div className="k-create-drop" role="group" aria-label="ファイルを置く" aria-disabled="true">
-        ファイルをここに置くか、貼り付ける
-        <Button variant="outlined" size="sm" disabled title="ファイルを選ぶ（まだ使えません）">
-          ファイルを選ぶ
-        </Button>
-      </div>
+      <FileArea up={files} className="k-create-drop" />
       <NotifyPicker
         people={[
           { id: "m2", display_name: "鈴木 一郎" },

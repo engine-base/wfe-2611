@@ -11,6 +11,7 @@ import { API, PW, admin, uniq, uniqEmail } from "../_lib/api";
 import { elapseSignup } from "../_lib/clock";
 import { Mailbox, linkIn } from "../_lib/mailbox";
 import { TERMS_STEP, agreeOnTerms, readyToEnter } from "../_lib/terms-steps";
+import { dropToken } from "../_lib/drop-token";
 import { expectArrived } from "../_lib/arrive";
 
 const box = new Mailbox();
@@ -285,7 +286,7 @@ test("K54-M1-06 規約の新しい版：確定のあと新しい版を出して�
   await expect(heading(page, "登録できました")).toBeVisible();
   const ids = await publishNewTerms("after-verify");
   try {
-    await page.evaluate(() => window.localStorage.removeItem("kaname.token")); // 入り直す
+    await dropToken(page); // 入り直す
     await loginByForm(page, w.email);
     await stuckOnTerms(page);
     await agreeOnTerms(page, w.email);

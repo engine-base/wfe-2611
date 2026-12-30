@@ -1,11 +1,14 @@
 // やり取りに書き込む口（K-385）：createTicketMessage（POST /api/v1/tickets/:id/messages）。
 //   入口は「そのチケットを見られる人」（閲覧のみの人も書ける・⑧）。入口の後、取引の中でもう一度「見えるか」を引いてから（守りの 2 層・判定の例外は 503）、
 //   DB の関数 app.ticket_message_post を 1 回呼ぶ。書き込み 1 行と受け箱の行は 1 つの取引。書く所の例外は 503・E-PAGE-003（何も残らない・11-22 の決め）。
+//   付けるファイル（attachment_ids・K-2066）は、書く前に確かめて行を押さえ、書いた後に結ぶ（見えないチケットなら先に 404）。
 //   ログに本文・人の名前・例外の文を出さない（reply.ts が場所と例外の種類だけを出す）。答えは K-383 と同じ 1 件の形（kind post）
 import type pg from "pg";
 import { withTenant } from "@kaname/db/context";
 import { KanameError } from "@kaname/errors";
 import type { HookArgs, HookReply } from "../../../contract/deps.js";
+import { refuse, type AttachmentRefusal } from "../../F4/attachments/refuse.js";
+import { attachmentIdsOf, bindAttachments, checkAttachments } from "../../F4/attachments/use.js";
 import { HOLD_ONLY_MESSAGE, invalid, replyOf } from "../progress/errors.js";
 import { progressIssues } from "../progress/fields.js";
 import { isBlankBody, toPostPayload } from "./input.js";
@@ -29,6 +32,7 @@ interface PostResult {
   item?: unknown;
   error?: string;
   fields?: unknown;
+  attachment?: AttachmentRefusal;
 }
 
 /** 段の欄を送ったか（stage_key か stage_id） */
@@ -53,22 +57,32 @@ export function createPostTicketMessage(appPool: pg.Pool): (a: HookArgs) => Prom
   return async (a: HookArgs) => {
     const payload = toPostPayload(a.input);
     if (isBlankBody(payload.body)) return rejected("E-VAL-027", "body");
+    const files = attachmentIdsOf(a.input["attachment_ids"]);
+    if (!files.ok) return invalid([files.issue]);
     let stage = "guard" as "guard" | "write";
     let v: PostResult | null;
     try {
       v = await withTenant(appPool, a.ctx, async (cl) => {
         // 守りの判定を先に 1 回（ここで例外なら止める側に倒す）。見えるかの答えは関数の中でもう一度見る
-        await cl.query("select app.ticket_visible($1) as ok", [a.id]);
+        const seen = await cl.query<{ ok: boolean }>("select app.ticket_visible($1) as ok", [a.id]);
         stage = "write";
+        if (files.ids.length && seen.rows[0]?.ok !== true) return { error: "not_found" };
+        const checked = await checkAttachments(cl, files.ids);
+        if ("refused" in checked) return { attachment: checked.refused };
         const r = await cl.query<{ v: PostResult | null }>("select app.ticket_message_post($1, $2::jsonb) as v", [
           a.id as string,
           JSON.stringify(payload),
         ]);
-        return r.rows[0]?.v ?? null;
+        const posted = r.rows[0]?.v ?? null;
+        const item = posted?.item as { id: string; message: object } | null | undefined;
+        if (!item || !checked.ids.length) return posted;
+        const attachments = await bindAttachments(cl, checked.ids, "ticket_message", item.id);
+        return { item: { ...item, message: { ...item.message, attachments } } };
       });
     } catch (e) {
       return stage === "guard" ? down("やり取りに書く（守りの判定）", e) : broke("やり取りに書く", e);
     }
+    if (v?.attachment) return refuse(v.attachment);
     if (v?.item !== undefined && v.item !== null) return { status: 201, body: { data: v.item } };
     if (v?.error === "not_found") return notFound();
     if (v?.error === "empty") return rejected("E-VAL-027", "body");

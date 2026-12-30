@@ -1,7 +1,7 @@
 "use client";
 // 台帳の 1 件 /records/:id（K-2019）。見た目は下絵と同じ部品（features/V2/record-detail/views.tsx の RecordDetailView）に、口の答えを渡す。
 //   読む：1 件・同じ台帳の一覧・台帳の形を 1 回ずつ（./use-record）。「次の段階へ」は口の答えを待ってから段階を替える。
-//   追加項目の小窓（./use-fields-edit）・チケットを付ける／外す（./use-record-links）
+//   直接編集の小窓（./use-record-edit・K-2064）・追加項目の小窓（./use-fields-edit）・チケットを付ける／外す（./use-record-links）
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button, Callout, PageBody, PageHeader, PageLoading, Row, TextLink, notify } from "@/components/k";
@@ -11,11 +11,21 @@ import { ONCE, SHELL_KEY, readShell } from "@/features/F4/create-ticket/ticket-s
 import { LinkAddDialog, UnlinkConfirm } from "@/features/F4/links/views";
 import { recordDetailOf } from "@/features/V2/record-detail/to-props";
 import { RecordDetailView, type RecordMove, type RecordMoveValues } from "@/features/V2/record-detail/views";
-import { aiNameOf, todayJst, type DetailA, type LedgerA, type RecordList } from "@/features/V2/records/answer";
+import {
+  aiNameOf,
+  isMemberField,
+  todayJst,
+  type DetailA,
+  type LedgerA,
+  type RecordList,
+} from "@/features/V2/records/answer";
+import { RecordFormDialog } from "@/features/V2/records/record-form";
 import { navRoleOfRoleId } from "@/lib/auth/role";
 import { pageText, type LedgerBoard } from "../read";
+import { usePeople } from "../use-people";
 import { useFieldsEdit } from "./use-fields-edit";
 import { SCREEN, useRecord, type RecordApi } from "./use-record";
+import { useRecordEdit } from "./use-record-edit";
 import { useRecordLinks } from "./use-record-links";
 
 const LABEL = "台帳";
@@ -39,12 +49,17 @@ function Opened(p: { api: RecordApi; detail: DetailA; list: RecordList; board: L
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const fields = useFieldsEdit({
     ledger,
-    types: board.meta.field_types,
+    meta: board.meta,
     reload: async () => {
       await Promise.all([api.reloadDefs(), api.reloadRecord()]);
     },
   });
   const links = useRecordLinks({ detail, put: api.put });
+  const editor = useRecordEdit({ api, detail, ledger });
+  const { people, names } = usePeople(
+    editor.isOpen || (!detail.read_only && ledger.fields.some(isMemberField)),
+    SCREEN,
+  );
 
   const amountField = ledger.fields.find((f) => f.role === "amount");
   const closeMove = (): void => {
@@ -95,7 +110,7 @@ function Opened(p: { api: RecordApi; detail: DetailA; list: RecordList; board: L
       );
   };
 
-  const view = recordDetailOf(detail, list.rows, ledger, board.meta.ai, admin);
+  const view = recordDetailOf(detail, list.rows, ledger, board.meta.ai, admin, names);
   return (
     <RecordDetailView
       {...view}
@@ -108,10 +123,12 @@ function Opened(p: { api: RecordApi; detail: DetailA; list: RecordList; board: L
           if (!api.busy) closeMove();
         },
         onMoveDone: (v) => void onMoveDone(v),
+        onEditOpen: editor.open,
         ...fields.acts,
       }}
       extra={
         <>
+          {editor.dialog ? <RecordFormDialog {...editor.dialog} people={people} /> : null}
           <LinkAddDialog
             {...links.add}
             {...(links.addError ? { notice: <Callout tone="danger">{links.addError}</Callout> } : {})}

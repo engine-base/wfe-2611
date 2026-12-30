@@ -108,7 +108,8 @@ export interface PlanHistoryRow {
   to_version: number | null;
   reason: string | null;
   price: FromTo | null;
-  members: FromTo | null;
+  /** 値の null は人数の上限なし（K-2071。前の値が無い行も from が null） */
+  members: { from: number | null; to: number | null } | null;
 }
 
 /** 部品 PlanBox の値（views-plans.tsx） */
@@ -264,9 +265,19 @@ export interface ReviewFacts {
   existing: string;
   newcomer: string;
 }
-/** 前と後がどちらも数の時だけ出す（人数の上限なし＝null の行は plan-shape.ts の shapeChanges が出す） */
+/** 前と後がどちらも数の時だけ出す（人数を上限なしにする行は plan-shape.ts の shapeChanges が出す） */
 const pair = (a: number | null | undefined, b: number | null | undefined, f: (n: number) => string) =>
   typeof a !== "number" || typeof b !== "number" ? null : ([f(a), f(b)] as const);
+const peopleText = (n: number): string => `${n} 人まで`;
+/** 前の版が上限なしだったか。前の版が無い案（新しいプランの案）は値段も null なので、値段が在る時だけ上限なしと読む */
+const wasUnlimited = (p: PlanProposal): boolean =>
+  p.before.member_limit === null && typeof p.before.price_monthly === "number";
+/** 人数の前と後。上限なしのプランに上限を付ける案は「上限なし → 10 人まで」 */
+function membersPair(p: PlanProposal): readonly [string, string] | null {
+  const [a, b] = [p.before.member_limit, p.changes.member_limit];
+  if (wasUnlimited(p) && typeof b === "number") return ["上限なし", peopleText(b)];
+  return pair(a, b, peopleText);
+}
 /** 決める人の画面の「変わること」 */
 export function reviewFacts(p: PlanProposal, impact: PlanImpact | null, plan: { trial_days?: number }): ReviewFacts {
   const nowTrial = plan.trial_days ?? 0;
@@ -282,7 +293,7 @@ export function reviewFacts(p: PlanProposal, impact: PlanImpact | null, plan: { 
       : `お知らせから ${p.notice_days ?? 90} 日たった最初の月${from ? `（${monthLabel(from)}）` : ""}から`;
   return {
     price: pair(p.before.price_monthly, p.changes.price_monthly, yen),
-    members: pair(p.before.member_limit, p.changes.member_limit, (n) => `${n} 人まで`),
+    members: membersPair(p),
     trial,
     existing,
     newcomer: p.new_from ? `${monthDay(p.new_from)} から` : "決めたらすぐ",
@@ -299,6 +310,14 @@ const ACTION_TEXT: Record<string, (plan: string) => string> = {
 };
 /** 前の値が在って後と違うか。新しいプランの案（K-1935）は前の値が無い（plan.add は from が null・その plan.decide は from と to が同じ） */
 const hasFrom = (v: FromTo): boolean => typeof (v.from as number | null) === "number" && v.from !== v.to;
+/** 人数の字：数どうしは「人数 10 → 12 人」。上限なし（null）が混じる時は「人数 10 人 → 上限なし」 */
+function membersText(action: string, v: { from: number | null; to: number | null }): string {
+  const one = (n: number | null): string => (n === null ? "上限なし" : `${n} 人`);
+  // 新しいプランの案（plan.add）の from の null は、前の値が無いの意味
+  if (action === "plan.add" || v.from === v.to) return `人数 ${one(v.to)}`;
+  if (v.from === null || v.to === null) return `人数 ${one(v.from)} → ${one(v.to)}`;
+  return `人数 ${v.from} → ${v.to} 人`;
+}
 /** 値段の記録の 1 行（部品 Feed） */
 export function historyItem(r: PlanHistoryRow): HistoryItemView {
   // おすすめを替えた行（K-2029）：版の字も値段・人数の字も付けない
@@ -308,7 +327,7 @@ export function historyItem(r: PlanHistoryRow): HistoryItemView {
   const text = (ACTION_TEXT[r.action] ?? ((x: string) => `が ${x} を変えた`))(plan);
   const parts = [
     r.price ? (hasFrom(r.price) ? `値段 ${yen(r.price.from)} → ${yen(r.price.to)}` : `値段 ${yen(r.price.to)}`) : null,
-    r.members ? (hasFrom(r.members) ? `人数 ${r.members.from} → ${r.members.to} 人` : `人数 ${r.members.to} 人`) : null,
+    r.members ? membersText(r.action, r.members) : null,
     r.reason ? `理由：${r.reason}` : null,
   ].filter((s): s is string => s !== null);
   return {
@@ -328,10 +347,11 @@ export function defaultNotice(p: PlanProposal, impact: PlanImpact | null): strin
   if (price !== undefined) lines.push(`${p.plan_name}プランの料金を ${when}月 ${yen(price)}（税別）に改めます。`);
   const a = p.before.member_limit;
   const b = p.changes.member_limit;
+  const head = lines.length > 0 ? "あわせて" : `${p.plan_name}プランの`;
   if (typeof a === "number" && typeof b === "number" && a !== b)
-    lines.push(
-      `${lines.length > 0 ? "あわせて" : `${p.plan_name}プランの`}人数の上限を ${a} 人から ${b} 人に${b > a ? "広げます" : "改めます"}。`,
-    );
+    lines.push(`${head}人数の上限を ${a} 人から ${b} 人に${b > a ? "広げます" : "改めます"}。`);
+  else if (typeof a === "number" && b === null) lines.push(`${head}人数の上限（${a} 人）をなくします。`);
+  else if (wasUnlimited(p) && typeof b === "number") lines.push(`${head}人数の上限を ${b} 人にします。`);
   if (p.existing_policy === "keep") lines.push("いまお使いの方は今の料金のままです。");
   else if (when) lines.push("それまでは今の料金のままです。");
   lines.push("ご不明な点は「困ったとき・お知らせ」からお問い合わせください。");

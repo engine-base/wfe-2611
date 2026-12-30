@@ -6,6 +6,7 @@ import { op, type ContractDeps } from "../contract/op.js";
 export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.get("/api/v1/portal", op(deps, "getPortalHome"));
   app.post("/api/v1/portal/attachments", op(deps, "uploadPortalAttachment"));
+  app.get("/api/v1/portal/attachments/:id/file", op(deps, "getPortalAttachmentFile"));
   app.get("/api/v1/portal/notices", op(deps, "listPortalNotices"));
   app.post("/api/v1/portal/requests", op(deps, "createPortalRequest"));
   app.post("/api/v1/portal/requests/questions", op(deps, "askPortalRequestQuestions"));

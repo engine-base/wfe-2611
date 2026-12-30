@@ -6,6 +6,7 @@
 //   先方の書いた字（本文・返事・質問）は文字として出す（HTML として解釈しない・ZT8）
 import { useRef, type ChangeEvent } from "react";
 import { Badge, Band, BandLine, Button, Callout, Empty, Select, TextArea, type SelectOption } from "@/components/k";
+import { SentFilesBox, type TalkFileRef } from "@/components/k/talk";
 import { usePortalCompany } from "./frame";
 import "./portal.css";
 
@@ -290,11 +291,16 @@ export function Msg({
   from,
   name,
   when,
+  files,
+  onOpenFile,
   children,
 }: {
   from: "they" | "we";
   name: string;
   when: string;
+  /** 付いたファイル（見せてもらったチケットのやり取りだけ・K-2066） */
+  files?: readonly TalkFileRef[];
+  onOpenFile?: ((id: string) => void) | undefined;
   children: string;
 }) {
   return (
@@ -307,6 +313,7 @@ export function Msg({
           {name} ・ {when}
         </span>
         <p className="k-f11p-msg-text">{children}</p>
+        {files ? <SentFilesBox files={files} onOpen={onOpenFile} /> : null}
       </div>
     </div>
   );

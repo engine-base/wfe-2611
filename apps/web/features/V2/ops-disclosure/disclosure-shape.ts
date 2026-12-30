@@ -1,8 +1,9 @@
 // 運営：開示資料（K-2026）の形：口 getOpsDisclosure の答え → 画面の props・流れの表・字。
 //   状態を持たない関数だけ（単体の試験 test/k2026-disclosure-shape.test.ts）。渡された値は書き換えない。
 //   数を決め打ちにしない：何日前に知らせるかは口の値 notice_days。時刻は日本時間で出す
+import { sizeText } from "../../F9/knowledge/upload-shape";
 import type { StepData } from "../detail";
-import type { DisclosureVersionRow, OpsDisclosureViewProps, SubprocessorRow } from "./views";
+import type { DisclosureVersionRow, DpaView, OpsDisclosureViewProps, SubprocessorRow } from "./views";
 
 export interface DisclosureVersion {
   /** 下書きの行は DB に無い行なので null */
@@ -26,6 +27,19 @@ export interface Subprocessor {
   effective_from: string;
   announced_at: string | null;
 }
+/** いま置いてある DPA の雛形（K-2063） */
+export interface DpaTemplate {
+  version: number;
+  file_name: string;
+  size: number;
+  /** 法務が確かめた日（YYYY-MM-DD） */
+  checked_on: string;
+  checked_note: string;
+  placed_at: string;
+  placed_by_name: string | null;
+  /** 会社に出ている版と同じか（偽＝次に新しい版を出すまで会社に出ない） */
+  live: boolean;
+}
 export interface OpsDisclosure {
   versions: DisclosureVersion[];
   has_diff: boolean;
@@ -33,6 +47,9 @@ export interface OpsDisclosure {
   subprocessors: Subprocessor[];
   notice_days: number;
   today: string;
+  dpa: DpaTemplate | null;
+  /** 置ける PDF の大きさの上限（表の値） */
+  dpa_max_bytes: number;
 }
 /** 足す小窓が口に送る体 */
 export interface SubprocessorBody {
@@ -45,7 +62,7 @@ export interface SubprocessorBody {
 /** 画面が views に渡す値（押したときの関数を除く） */
 export type DisclosureViewValues = Omit<
   OpsDisclosureViewProps,
-  "onPublish" | "onRevert" | "onAddSubprocessor" | "onRetry"
+  "onPublish" | "onRevert" | "onAddSubprocessor" | "onPlaceDpa" | "onOpenDpa" | "onRetry"
 >;
 
 const isObj = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -58,7 +75,9 @@ export function isDisclosure(d: unknown): d is OpsDisclosure {
     typeof d["has_diff"] === "boolean" &&
     typeof d["can_edit"] === "boolean" &&
     typeof d["notice_days"] === "number" &&
-    typeof d["today"] === "string"
+    typeof d["today"] === "string" &&
+    typeof d["dpa_max_bytes"] === "number" &&
+    (d["dpa"] === null || isObj(d["dpa"]))
   );
 }
 
@@ -164,13 +183,22 @@ const subRow = (s: Subprocessor, today: string): SubprocessorRow => {
   };
 };
 
-/** 口の答え → 画面の値。出した版が 0 の時は版の行を出さない（下絵の「まだ版がありません」）。DPA の雛形は置く口が無いのでいつも null */
+/** 置いてある雛形 → 画面の値。締結した会社の数は、数の出どころの表が無いので渡さない（行を出さない） */
+export const dpaView = (t: DpaTemplate, today: string): DpaView => ({
+  version: versionLabel(t.version),
+  checked: `${fmtDay(t.checked_on)} 法務確認・${t.checked_note}`,
+  file: `${t.file_name}（${sizeText(t.size)}）`,
+  placed: `${fmtAt(t.placed_at, today)}${t.placed_by_name ? `・${t.placed_by_name}` : ""}`,
+  live: t.live,
+});
+
+/** 口の答え → 画面の値。出した版が 0 の時は版の行を出さない（下絵の「まだ版がありません」） */
 export function toViewProps(d: OpsDisclosure): DisclosureViewValues {
   const flow = flowOf(d);
   return {
     versions: releasedOf(d).length === 0 ? [] : d.versions.map((v) => versionRow(v, d.today)),
     hasDiff: d.has_diff,
-    dpa: null,
+    dpa: d.dpa ? dpaView(d.dpa, d.today) : null,
     subprocessors: d.subprocessors.map((s) => subRow(s, d.today)),
     noticeDays: d.notice_days,
     canEdit: d.can_edit,
@@ -198,3 +226,62 @@ export const subBody = (f: SubprocessorForm): SubprocessorBody => ({
   data_kinds: [f.data.trim()],
   effective_from: f.from,
 });
+
+/** 口が受ける長さの上限（addOpsSubprocessor の契約）。超えた字は口が断るので、欄で止める */
+export const SUB_MAX: Readonly<Record<"name" | "purpose" | "region" | "data", number>> = {
+  name: 100,
+  purpose: 200,
+  region: 50,
+  data: 100,
+};
+
+// ---------------------------------------------------------------- DPA の雛形を置く小窓（K-2063）
+export const PDF_TYPE = "application/pdf";
+/** 確かめた中身（短い字）の長さの上限 */
+export const DPA_NOTE_MAX = 200;
+export const DPA_NOT_PDF = "PDF ではありません。PDF のファイルを選んでください";
+export const DPA_EMPTY_FILE = "このファイルは中身が空です。別のファイルを選んでください";
+export const DPA_FUTURE = "法務が確かめた日は、今日までの日を入れてください";
+export const dpaTooBig = (max: number): string => `大きすぎます。${sizeText(max)} までの PDF を選んでください`;
+export const dpaLimit = (max: number): string => `PDF だけ・${sizeText(max)} まで`;
+/** 選んだファイルの 1 行（名前と大きさ） */
+export const dpaFileText = (f: Pick<File, "name" | "size">): string => `${f.name}（${sizeText(f.size)}）`;
+
+/** 置く小窓の書きかけ */
+export interface DpaForm {
+  file: File | null;
+  checkedOn: string;
+  note: string;
+}
+export const EMPTY_DPA_FORM: DpaForm = { file: null, checkedOn: "", note: "" };
+
+/** 選んだ時に断る訳（無ければ null）。ブラウザが種類を知らない時は名前の終わりで見る。中身は口が確かめる */
+export function dpaFileRefusal(f: Pick<File, "name" | "type" | "size">, max: number): string | null {
+  const pdf = f.type ? f.type === PDF_TYPE : /\.pdf$/i.test(f.name);
+  if (!pdf) return DPA_NOT_PDF;
+  if (f.size <= 0) return DPA_EMPTY_FILE;
+  return f.size > max ? dpaTooBig(max) : null;
+}
+/** ブラウザが種類を知らない PDF に種類を付ける（上げ先を求める時と置く時の種類を同じにする＝署名と合う） */
+export const asPdf = (f: File): File => (f.type ? f : new File([f], f.name, { type: PDF_TYPE }));
+/** 日の欄の誤り（今日より後）。空なら null */
+export const dpaDayProblem = (f: DpaForm, today: string): string | null =>
+  f.checkedOn !== "" && f.checkedOn > today ? DPA_FUTURE : null;
+/** 置けるか（3 つとも入っていて、日が今日まで） */
+export const dpaFormReady = (f: DpaForm, today: string): boolean =>
+  f.file !== null && f.checkedOn !== "" && f.note.trim() !== "" && dpaDayProblem(f, today) === null;
+
+/** 口 startOpsDpaUpload の答え（上げ先と 1 回だけの印） */
+export interface DpaTarget {
+  upload_url: string;
+  token: string;
+  expires_at: string;
+}
+export const isDpaTarget = (d: unknown): d is DpaTarget =>
+  isObj(d) && typeof d["upload_url"] === "string" && typeof d["token"] === "string";
+
+/** 開いてよい URL（http か https の署名つき）だけを返す */
+export const signedUrlOf = (d: unknown): string | null => {
+  const url = isObj(d) ? d["url"] : undefined;
+  return typeof url === "string" && /^https?:\/\//.test(url) ? url : null;
+};

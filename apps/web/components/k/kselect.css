@@ -110,6 +110,12 @@
   font: inherit;
   font-size: var(--k-text-body);
 }
+/* 幅 767 以下は入力の字を 16px（16px 未満だと iPhone が入力のたびに拡大する・D-144.7） */
+@media (max-width: 767px) {
+  .k-kselect-search-input {
+    font-size: var(--k-text-input);
+  }
+}
 .k-root .k-kselect-search-input:focus-visible,
 .k-kselect-search-input:focus {
   outline: 0;

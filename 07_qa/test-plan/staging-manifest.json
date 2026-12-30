@@ -103,6 +103,183 @@
    "run": "apps/e2e/staging/k1152-own-ticket-talk.spec.ts"
   },
   {
+   "id": "K2065-STG-01",
+   "minutes": 5.0,
+   "chain": "k2065-after-login.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2065-after-login.spec.ts"
+  },
+  {
+   "id": "K2065-STG-02",
+   "minutes": 5.0,
+   "chain": "k2065-after-login.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2065-after-login.spec.ts"
+  },
+  {
+   "id": "K2065-STG-03",
+   "minutes": 4.0,
+   "chain": "k2065-ops-disclosure.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_OPS_PASSKEY_ID",
+    "STAGING_OPS_PASSKEY_KEY",
+    "STAGING_OPS_PASSKEY_USER",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2065-ops-disclosure.spec.ts"
+  },
+  {
+   "id": "K2068-STG-01",
+   "minutes": 5.0,
+   "chain": "k2068-files-csv.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2068-files-csv.spec.ts"
+  },
+  {
+   "id": "K2068-STG-02",
+   "minutes": 5.0,
+   "chain": "k2068-files-csv.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2068-files-csv.spec.ts"
+  },
+  {
+   "id": "K2068-STG-03",
+   "minutes": 5.0,
+   "chain": "k2068-files-csv.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2068-files-csv.spec.ts"
+  },
+  {
+   "id": "K2068-STG-04",
+   "minutes": 4.0,
+   "chain": "k2068-files-csv.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2068-files-csv.spec.ts"
+  },
+  {
+   "id": "K2068-STG-05",
+   "minutes": 4.0,
+   "chain": "k2068-new-features.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_OPS_PASSKEY_ID",
+    "STAGING_OPS_PASSKEY_KEY",
+    "STAGING_OPS_PASSKEY_USER",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2068-new-features.spec.ts"
+  },
+  {
+   "id": "K2068-STG-06",
+   "minutes": 3.0,
+   "chain": "k2068-new-features.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_OPS_PASSKEY_ID",
+    "STAGING_OPS_PASSKEY_KEY",
+    "STAGING_OPS_PASSKEY_USER",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2068-new-features.spec.ts"
+  },
+  {
+   "id": "K2068-STG-07",
+   "minutes": 4.0,
+   "chain": "k2068-new-features.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_OPS_PASSKEY_ID",
+    "STAGING_OPS_PASSKEY_KEY",
+    "STAGING_OPS_PASSKEY_USER",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2068-new-features.spec.ts"
+  },
+  {
+   "id": "K2068-STG-08",
+   "minutes": 5.0,
+   "chain": "k2068-new-features.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_OPS_PASSKEY_ID",
+    "STAGING_OPS_PASSKEY_KEY",
+    "STAGING_OPS_PASSKEY_USER",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2068-new-features.spec.ts"
+  },
+  {
+   "id": "K2068-STG-09",
+   "minutes": 4.5,
+   "chain": "k2068-new-features.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_OPS_PASSKEY_ID",
+    "STAGING_OPS_PASSKEY_KEY",
+    "STAGING_OPS_PASSKEY_USER",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2068-new-features.spec.ts"
+  },
+  {
+   "id": "K2068-STG-10",
+   "minutes": 3.5,
+   "chain": "k2068-new-features.spec.ts",
+   "needs": [
+    "STAGING_API_BASE",
+    "STAGING_BASE_URL",
+    "STAGING_DATABASE_READ_URL",
+    "STAGING_OPS_PASSKEY_ID",
+    "STAGING_OPS_PASSKEY_KEY",
+    "STAGING_OPS_PASSKEY_USER",
+    "STAGING_RESEND_READ_KEY"
+   ],
+   "run": "apps/e2e/staging/k2068-new-features.spec.ts"
+  },
+  {
    "id": "K418-STG-01",
    "minutes": 4.0,
    "chain": "k418-handover.spec.ts",

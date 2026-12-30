@@ -5,6 +5,7 @@
 //   会社の追加項目（選ぶ型・K-1596）は choices.customFields に在る分だけ項目の選びに足す（無い会社では何も足さない）。言い方は「が」・値は選択肢。
 //   「この条件で見る」で行を欄に直して（filter-params.ts の paramsOf）呼ぶ側へ渡す。誤りのある行は行の下に文を出し、渡さない。
 //   まとまり（K-2055・D-211.3）：中を「どれか 1 つに当てはまる」か「全部に当てはまる」にできる。まとまりどうしと外の行は「かつ」。4 つまで・行は 8 つまで。今の URL に在るまとまりは初めから出す（groups）。
+//   ai を渡すと「ことばで探す」の箱をそれに替え、proposal（AI の案の行）が替わるたびに条件の行へ入れる（K-2070 の下絵だけが渡す。渡さない一覧は押せない箱のまま）
 //   items（見本の行）だけを渡すと、見本の値をそのまま描く（モック）
 import { useState, type ReactNode } from "react";
 import { Button, KSelect, type KOption } from "@/components/k";
@@ -28,7 +29,7 @@ import {
   type CondFieldKey,
   type CondRow,
 } from "./filter-params";
-import { useCondRows, type GroupStore, type RowStore } from "./use-cond-rows";
+import { useCondRows, type CondRowSeed, type GroupStore, type RowStore } from "./use-cond-rows";
 
 export interface ConditionRow {
   field: string;
@@ -67,6 +68,12 @@ export interface ConditionChoices {
 export interface ConditionBuilderProps {
   /** ことばで探すの見本の文（AI がまだ使えない間は押せない形） */
   aiSample: string;
+  /** 「ことばで探す」の箱（K-2070）。渡さなければ押せない形・null なら出さない */
+  ai?: ReactNode;
+  /** AI の案の行（K-2070）。替わるたびに、今の行と入れ替える */
+  proposal?: readonly CondRowSeed[];
+  /** 「今日」「今週」の基になる日（見本の日付で見せる下絵だけが渡す・既定は日本時間の今日） */
+  today?: string;
   /** 見本の行（モック）。choices を渡したときは使わない */
   items?: readonly ConditionItem[];
   /** 見本のまとまりを組む口（K-2040 の下見） */
@@ -423,6 +430,9 @@ const NO_GROUPS: readonly CondGroup[] = [];
 
 export function ConditionBuilder({
   aiSample,
+  ai,
+  proposal,
+  today,
   items = [],
   groupActs,
   choices,
@@ -432,12 +442,12 @@ export function ConditionBuilder({
   onBack,
   saveAction,
 }: ConditionBuilderProps) {
-  const s = useCondRows(onNeedStages, choices ? fieldOptions(choices).map((o) => o.value) : [], groups);
+  const s = useCondRows(onNeedStages, choices ? fieldOptions(choices).map((o) => o.value) : [], groups, proposal);
   const [shown, setShown] = useState(false);
   const apply = () => {
     const wrong = [s.top, ...s.groups].some((x) => x.rows.some((r) => rowError(r) !== null));
     setShown(wrong);
-    if (!wrong) onApply?.(paramsOf(s.top.rows, todayJst(), s.groups));
+    if (!wrong) onApply?.(paramsOf(s.top.rows, today ?? todayJst(), s.groups));
   };
   const addGroup = choices ? s.addGroup : groupActs?.onAdd;
   return (
@@ -445,15 +455,19 @@ export function ConditionBuilder({
       <div className="k-f7-saved-cond-head">
         <b>条件を組む</b>
       </div>
-      <div className="k-f7-saved-ai" aria-disabled="true" title="ことばで探す（準備中）">
-        <span className="k-f7-saved-ai-mark" aria-hidden="true">
-          AI
-        </span>
-        <span className="k-f7-saved-ai-text">ことばで探す：「{aiSample}」</span>
-        <Button size="sm" variant="outlined" {...PENDING_PROPS} title="条件にする（準備中）">
-          条件にする
-        </Button>
-      </div>
+      {ai === undefined ? (
+        <div className="k-f7-saved-ai" aria-disabled="true" title="ことばで探す（準備中）">
+          <span className="k-f7-saved-ai-mark" aria-hidden="true">
+            AI
+          </span>
+          <span className="k-f7-saved-ai-text">ことばで探す：「{aiSample}」</span>
+          <Button size="sm" variant="outlined" {...PENDING_PROPS} title="条件にする（準備中）">
+            条件にする
+          </Button>
+        </div>
+      ) : (
+        ai
+      )}
       <ul className="k-f7-saved-cond-list" aria-label="条件">
         {choices ? (
           <>

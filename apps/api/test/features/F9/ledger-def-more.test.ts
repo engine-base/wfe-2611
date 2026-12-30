@@ -69,6 +69,7 @@ describe("読む形の続き", () => {
     if (ai !== null) {
       expect(Object.keys(ai).sort()).toEqual(["name", "stopped"]);
       expect([typeof ai.name, typeof ai.stopped]).toEqual(["string", "boolean"]);
+      expect(ai.name, "人の呼び名でなく AI の名前").toMatch(/のAI$/);
     }
     const types = meta["field_types"] as Json[];
     expect(types.length).toBeGreaterThanOrEqual(7);

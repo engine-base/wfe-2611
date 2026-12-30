@@ -12,6 +12,7 @@ import type { Node as PmNode } from "@tiptap/pm/model";
 import { DOC_COLORS, type Doc } from "@kaname/contracts";
 import { buildExtensions } from "./extensions";
 import { fromEditorJson, toEditorContent } from "./convert";
+import { imageAttrs, readFigure } from "./image-node";
 import "../doc.css";
 import "../extra.css";
 import "./editor.css";
@@ -73,6 +74,9 @@ function viewExtensions(onChecked: OnChecked): AnyExtension[] {
             ["figcaption", {}, caption],
           ];
         },
+        addNodeView:
+          () =>
+          ({ node }) => ({ dom: readFigure(imageAttrs(node.attrs)) }),
       });
     return e;
   });

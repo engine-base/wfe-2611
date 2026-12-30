@@ -58,7 +58,7 @@ async function sameComposer(side: Locator, box: Locator, says: () => number): Pr
   await expect(side.locator("textarea")).toHaveCount(1);
   await expect(side.locator(".k-aitalk-box")).toBeVisible();
   // 押せない形で並べない（D-208.5）
-  await expect(side.getByRole("button", { name: /添付|許可/ })).toHaveCount(0);
+  await expect(side.getByRole("button", { name: /許可/ })).toHaveCount(0);
   await box.fill("1 行目");
   await box.press("Shift+Enter");
   await box.pressSequentially("2 行目");
@@ -103,7 +103,7 @@ async function oneScroll(page: Page, side: Locator, where: string): Promise<void
   expect(await overflowX(page), `${where}：横にはみ出さない`).toBeLessThanOrEqual(0);
 }
 
-test("K2060-UI-002 チケットの詳細の右：同じ書く欄（Enter で送る・Shift+Enter で改行）が 1 つだけ出て、使えない「添付」「許可」は並ばない", async ({
+test("K2060-UI-002 チケットの詳細の右：同じ書く欄（Enter で送る・Shift+Enter で改行）が 1 つだけ出て、使えない「許可」は並ばない", async ({
   page,
 }) => {
   const t = await mockTicketTalk(page, { session: session() });
@@ -112,7 +112,7 @@ test("K2060-UI-002 チケットの詳細の右：同じ書く欄（Enter で送�
   await expect.poll(() => t.says[0]).toEqual({ text: "1 行目\n2 行目", seeing: SEEING });
 });
 
-test("K2060-UI-002 チケットを作る画面の右：同じ書く欄（Enter で送る・Shift+Enter で改行）が 1 つだけ出て、使えない「添付」「許可」は並ばない", async ({
+test("K2060-UI-002 チケットを作る画面の右：同じ書く欄（Enter で送る・Shift+Enter で改行）が 1 つだけ出て、使えない「許可」は並ばない", async ({
   page,
 }) => {
   const t = await mockCreateTalk(page);

@@ -50,7 +50,7 @@ export function BillingSetupScreen() {
     return (
       <PageBody labelledBy={forbidden ? "noaccess" : "billing-setup-error"}>
         {forbidden ? (
-          <NoAccess acts={["/tickets"]} />
+          <NoAccess acts={[null, "/tickets"]} />
         ) : (
           <ErrorState code={PAGE_ERROR.loadFailed} acts={[() => failed.forEach((q) => void q.refetch())]} />
         )}

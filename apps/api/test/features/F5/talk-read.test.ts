@@ -156,7 +156,17 @@ describe("K-757 1 つの会話（getConversation）", () => {
       ["ai", "はい"],
     ]);
     for (const m of v.messages)
-      expect(Object.keys(m).sort()).toEqual(["at", "id", "job_id", "passed", "proposal", "text", "took", "who"]);
+      expect(Object.keys(m).sort()).toEqual([
+        "at",
+        "attachments",
+        "id",
+        "job_id",
+        "passed",
+        "proposal",
+        "text",
+        "took",
+        "who",
+      ]);
     expect(v.messages[0]).toMatchObject({ passed: [], proposal: null, took: null, job_id: null });
     expect([v.has_more, v.running_job_id, v.work, v.stopped]).toEqual([false, null, null, null]);
     const empty = await h.conversation(w, w.me);
@@ -243,7 +253,7 @@ describe("K-757 1 つの会話（getConversation）", () => {
     expect(next.work).toBeNull();
   });
 
-  it("K757-API-010 行の種類：人は me・AI は ai・止まった印は stopped・1 行の知らせは note。AI の案の行は who が ai・text が空・proposal に案（passed は空の並び）。人の言葉の passed は直した欄の名前の並び。took は常に null。記憶（memo）・引用・添付は出ない", async () => {
+  it("K757-API-010 行の種類：人は me・AI は ai・止まった印は stopped・1 行の知らせは note。AI の案の行は who が ai・text が空・proposal に案（passed は空の並び）。人の言葉の passed は直した欄の名前の並び。took は常に null。記憶（memo）・引用は出ない。添付は無ければ空の並び", async () => {
     const w = await world("k757-010");
     const c = await h.conversation(w, w.me, { kind: "draft" });
     await h.message(c, { who: "me", text: "鈴木さんにも送る", options: { passed: ["title", "body"] }, minAgo: 6 });
@@ -267,7 +277,8 @@ describe("K-757 1 つの会話（getConversation）", () => {
     });
     for (const m of v.messages) {
       expect(m["took"]).toBeNull();
-      for (const k of ["memory_id", "quote", "attachments", "send_state", "work"]) expect(m).not.toHaveProperty(k);
+      for (const k of ["memory_id", "quote", "send_state", "work"]) expect(m).not.toHaveProperty(k);
+      expect(m["attachments"], "付けた物が無ければ空の並び（K-2066）").toEqual([]);
     }
   });
 

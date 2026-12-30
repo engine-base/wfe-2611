@@ -7,6 +7,7 @@
 //   tree（true で木の並び・K-1675）と gantt（true でガントの行・K-1678）は値だけ確かめる欄。木と木の続きの鍵は tree.ts、ガントの行は gantt.ts。
 //     gantt=true のときは並びが決まっているので、sort と tree は値の形だけ確かめて使わない
 //   gantt_group（K-2056・assignee・milestone）は gantt=true のときだけ効く（付けないガント・ほかの読みでは値の形だけ確かめて使わない）。gantt-groups.ts。
+//   group_by（K-2069・stage・assignee・scope）は一覧の表のまとめ方。ガント・日ごとの読みでは値の形だけ確かめて使わない（tree と一緒ならこちらが勝つ）。list-groups.ts。
 //   span_from・span_to（開始日〜期限が期間に掛かる物）と span_days_from（帯のための日ごとの読み・続きの鍵なし）は spans.ts（K-2056）。days_from と一緒なら days_from の形で返す。
 //   days_from（日ごとの読み・K-1679）は days.ts。続きの鍵とは一緒に使えない（409・E-LST-001）。
 //   並びの表（SORTS）と見せる欄（FIELD_KEYS）の値の確かめもここ（sort・fields は where に足さない欄）。K-474 は数の札を足す。
@@ -18,6 +19,7 @@ import { groupsFilter } from "./groups.js";
 import { decodeTreeCursor, type TreeCursor, type TreeOrder } from "./tree.js";
 import { daysCond } from "./days.js";
 import { GANTT_GROUPS, type GanttGroup } from "./gantt-groups.js";
+import { LIST_GROUPS, type ListGroup } from "./list-groups.js";
 import { spanDaysCond, spanFromCond, spanToCond } from "./spans.js";
 
 export const LIST_LIMIT_DEFAULT = 50;
@@ -83,6 +85,8 @@ export interface ListQuery {
   gantt: boolean;
   /** ガントのまとめ方（gantt_group・K-2056）。gantt でないか付けなければ null（親子） */
   ganttGroup: GanttGroup | null;
+  /** 一覧の表のまとめ方（group_by・K-2069）。付けない・ガントや日ごとの読みと一緒なら null */
+  groupBy: ListGroup | null;
   treeCursor: TreeCursor | null;
   /** 日ごとの読み（days_from を付けた・K-1679） */
   byDay: boolean;
@@ -267,6 +271,14 @@ export const FILTERS: readonly FilterDef[] = [
         : { ok: false, message: GANTT_GROUPS.join("・") },
     sql: () => null,
   },
+  {
+    name: "group_by", // K-2069：一覧の表のまとめ方
+    parse: (raw) =>
+      (LIST_GROUPS as readonly string[]).includes(raw)
+        ? { ok: true, value: raw as ListGroup }
+        : { ok: false, message: LIST_GROUPS.join("・") },
+    sql: () => null,
+  },
 ];
 /** 契約が 12 欄として持つ絞り込みの名前（done は入れない） */
 export const LIST_FIELDS = [
@@ -349,8 +361,10 @@ function isStamp(s: string): boolean {
 }
 
 /** 続きの鍵に入れる並びの名前（鍵を作る所と読む所が同じ物を使う） */
-export const treeOrderOf = (q: Pick<ListQuery, "gantt" | "ganttGroup" | "sort">): TreeOrder =>
-  !q.gantt ? q.sort : q.ganttGroup ? `gantt_${q.ganttGroup}` : "gantt";
+export const treeOrderOf = (q: Pick<ListQuery, "gantt" | "ganttGroup" | "groupBy" | "sort">): TreeOrder => {
+  if (q.gantt) return q.ganttGroup ? `gantt_${q.ganttGroup}` : "gantt";
+  return q.groupBy ? `${q.groupBy}:${q.sort}` : q.sort;
+};
 
 /** 問い合わせを確かめる。raw は届いたままの問い合わせ（空の値も含む） */
 export function parseListQuery(raw: Record<string, string>): Parsed {
@@ -394,10 +408,13 @@ export function parseListQuery(raw: Record<string, string>): Parsed {
   const days = byDay || spanFrom !== null; // どちらの日ごとの読みも、木と一緒には返せない・続きを持たない
   const gantt = !days && isOn("gantt");
   const ganttGroup = gantt ? ((valueOf("gantt_group") as GanttGroup | undefined) ?? null) : null;
-  const tree = !days && (gantt || isOn("tree"));
+  const groupBy = days || gantt ? null : ((valueOf("group_by") as ListGroup | undefined) ?? null);
+  const tree = !days && (gantt || groupBy !== null || isOn("tree"));
   const cursor = cursorRaw === "" || tree || days ? null : decodeCursor(cursorRaw, view!, sort);
   const treeCursor =
-    cursorRaw === "" || !tree ? null : decodeTreeCursor(cursorRaw, view!, treeOrderOf({ gantt, ganttGroup, sort }));
+    cursorRaw === "" || !tree
+      ? null
+      : decodeTreeCursor(cursorRaw, view!, treeOrderOf({ gantt, ganttGroup, groupBy, sort }));
   if (cursorRaw !== "" && !cursor && !treeCursor) return { ok: false, code: "E-LST-001", details: [] };
   const q = normalizeQ(qRaw);
   return {
@@ -415,6 +432,7 @@ export function parseListQuery(raw: Record<string, string>): Parsed {
       tree,
       gantt,
       ganttGroup,
+      groupBy,
       treeCursor,
       byDay,
       spanFrom,

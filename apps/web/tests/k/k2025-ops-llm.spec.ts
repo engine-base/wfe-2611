@@ -27,6 +27,7 @@ import {
   LLM_PATH,
   LLM_SAVED,
   LLM_STOPPED,
+  MINATO_ID,
   PERMIT_STOPPED,
   REASON,
   STEP_UP_A,
@@ -610,6 +611,32 @@ test.describe("K-2025 利用者の状態と、運営のキーの許可", () => {
     await expect.poll(() => permitPuts(m, YAMADA_ID)).toBe(1);
     await expect.poll(() => countLlm(m, LIST_GET)).toBe(2);
     await expect.poll(() => countLlm(m, STEP_UP_POST)).toBe(0);
+  });
+
+  test("K2071-UI-002 申請の無い会社（不要）にも「許可する」が出る：合同会社ミナト企画の「許可する」→ 許可の口に { allowed: true } を 1 回 → 読み直して札「許可・12/27」とボタン「止める」", async ({
+    page,
+    baseURL,
+  }) => {
+    let list = LLM_A;
+    const m = await open(page, baseURL, (x) => {
+      x.on.list = () => ({ status: 200, body: { data: list } });
+      x.on.permit = () => {
+        list = {
+          ...LLM_A,
+          companies: LLM_A.companies.map((c) =>
+            c.tenant_id === MINATO_ID ? { ...c, status: "allowed", allowed_on: "2026-12-27", used_man: 0 } : c,
+          ),
+        };
+        return { status: 200, body: { data: { tenant_id: MINATO_ID, status: "allowed", allowed_on: "2026-12-27" } } };
+      };
+    });
+    const minato = rowOf(permits(page), "合同会社ミナト企画");
+    await expect(minato).toContainText("不要");
+    await btn(minato, "合同会社ミナト企画 に運営のキーを許可する").click();
+    await expect.poll(() => m.bodies).toEqual([{ allowed: true }]);
+    await expect(minato).toContainText("許可・12/27");
+    await expect(btn(minato, "合同会社ミナト企画 の許可を止める")).toBeVisible();
+    await expect.poll(() => permitPuts(m, MINATO_ID)).toBe(1);
   });
 
   test("K2025-UI-024 止める：株式会社ENGINE BASE の「止める」→ 許可の口に { allowed: false } を 1 回 → 読み直して札「申請あり」とボタン「許可する」・閉じているときは「待つ」・（申請 2）・費用の表の行は残る", async ({

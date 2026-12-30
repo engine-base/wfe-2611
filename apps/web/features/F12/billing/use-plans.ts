@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { call, type CallResult } from "@/lib/api/call";
 import { ONCE } from "@/features/F4/create-ticket/ticket-shell";
-import type { PlanIn, PlansMeta } from "./plan-shape";
+import { isMemberLimit, isPlan, type PlanIn, type PlansMeta } from "./plan-shape";
 
 export const PLAN_SCREEN = "company-settings";
 export const PLANS_KEY = ["k962", "plans"] as const;
@@ -20,19 +20,12 @@ export class PlansReadError extends Error {
   }
 }
 
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
-const isPlan = (x: unknown): x is PlanIn =>
-  isObj(x) &&
-  typeof x["plan_key"] === "string" &&
-  typeof x["name"] === "string" &&
-  typeof x["member_limit"] === "number";
-
 /** 答えの形を確かめる（違えば読めなかったとして扱う） */
 function plansOf(data: unknown, meta: Record<string, unknown>): PlansAnswer {
   if (!Array.isArray(data) || !data.every(isPlan)) throw new PlansReadError(false);
-  if (typeof meta["members"] !== "number") throw new PlansReadError(false);
-  const limit = typeof meta["member_limit"] === "number" ? meta["member_limit"] : 0;
-  return { plans: data, meta: { members: meta["members"], member_limit: limit } };
+  const { members, member_limit: limit } = meta;
+  if (typeof members !== "number" || !isMemberLimit(limit)) throw new PlansReadError(false);
+  return { plans: data, meta: { members, member_limit: limit } };
 }
 
 /** 読む。設定の画面の頭で設定の読みと並べて先に呼ぶ（同じ鍵なので PlanRow の読みと合わせて 1 回・直列にしない） */

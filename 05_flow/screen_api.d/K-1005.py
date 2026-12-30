@@ -57,9 +57,9 @@ RESPONSES = {
     "changeOpsWorkspacePlan": ("PlanChange", dict(_PLAN_CHANGE)),
 }
 
-# 選べるプランの答えの meta：いまの人数（社内の人だけ・ゲストは数えない＝D-156.51）と上限（D-156.36）
+# 選べるプランの答えの meta：いまの人数（社内の人だけ・ゲストは数えない＝D-156.51）と上限（D-156.36・null は人数の上限なし・K-2071）
 META = {
-    "listWorkspacePlans": {"members": "integer", "member_limit": "integer"},
+    "listWorkspacePlans": {"members": "integer", "member_limit": "integer?"},
 }
 
 # 運営の請求の問い合わせ：month は YYYY-MM・state は 3 つ（QUERIES の month・state は本体の行のまま）

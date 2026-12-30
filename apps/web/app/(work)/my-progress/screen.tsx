@@ -68,7 +68,7 @@ function Body() {
   const api = useMyProgress();
   const noAccess = (
     <TitledPage titleId={TITLE_ID} title={LABEL}>
-      <NoAccess acts={["/today"]} />
+      <NoAccess acts={[null, "/today"]} />
     </TitledPage>
   );
   return (

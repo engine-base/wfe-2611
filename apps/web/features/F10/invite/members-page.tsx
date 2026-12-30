@@ -129,7 +129,6 @@ const GUEST_GATE = <RequireRole screen="members">{null}</RequireRole>;
 
 /** 見られる人かを先に見る（見られない人には並びの口を呼ばない） */
 export function MembersPage() {
-  const router = useRouter();
   const { roles, isGuest } = useMyRoles();
   const guestTab = useSearchParams().get("tab") === "guests";
   // ゲスト（requester）は社内の外枠に入れず「いまの権限では開けません」と戻る先 /portal（K-877・RequireRole の形）
@@ -146,7 +145,7 @@ export function MembersPage() {
     return (
       <ShellFrame screen="members" crumbs={[{ label: "メンバー" }]}>
         <section aria-label="メンバー">
-          <NoAccess acts={[() => router.back(), "/tickets"]} />
+          <NoAccess acts={[null, "/tickets"]} />
         </section>
       </ShellFrame>
     );
@@ -189,7 +188,10 @@ function MembersScreen() {
   const [stepUp, setStepUp] = useState(false);
   // 口が取り直しを求めた後は、やめて押し直しても送らず取り直しの小窓から（前の送りを繰り返さない・K-820 の形に揃える PM の決め 2026-11-28）
   const needStepUp = useRef(false);
-  const rows = useInviteRows({ reload: () => void qc.invalidateQueries({ queryKey: MEMBERS_KEY }) });
+  const rows = useInviteRows({
+    // 送り直す・取り消すは、いま見ているタブの並びを読み直す（ゲストの招待はゲストの口が持つ・K-2064）
+    reload: () => void qc.invalidateQueries({ queryKey: guestTab ? GUEST_GROUPS_KEY : MEMBERS_KEY }),
+  });
   const sending = useRef(false);
   const people = useMemo(() => peopleOf(view?.answer.groups), [view]); // K-805
   const groupAdd = useGroupAdd({ people }); // K-805
@@ -519,7 +521,12 @@ function MembersScreen() {
               guest
               title={GUEST_TITLE}
               sub={GUEST_SUB}
-              tabs={tabs}
+              tabs={
+                <>
+                  {tabs}
+                  {rows.notice ? <Callout tone={rows.notice.tone}>{rows.notice.text}</Callout> : null}
+                </>
+              }
               inviteDisabled={!view}
               onInvite={() => openDialog()}
               onCreateGroup={() => openCreate(false)}
@@ -533,6 +540,12 @@ function MembersScreen() {
                 if (a) editing.startDelete(a);
               }}
               onGuestAct={(act, r) => editing.startGuest(act, r)}
+              invites={{
+                onResend: (r) => void rows.resend(r.id, r.email),
+                onRevoke: (r) => rows.askRevoke(r.id, r.email),
+                resentIds: rows.resentIds,
+                busyId: rows.busyId,
+              }}
               {...(guests.isPending
                 ? { content: <Loading /> }
                 : guestState

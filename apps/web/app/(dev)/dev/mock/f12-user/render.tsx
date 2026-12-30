@@ -415,7 +415,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }) {
     case "ub-bills-noaccess":
       return bill(
         <PageBody labelledBy="noaccess">
-          <NoAccess acts={["/tickets"]} />
+          <NoAccess acts={[null, "/tickets"]} />
         </PageBody>,
       );
     case "ub-plan":

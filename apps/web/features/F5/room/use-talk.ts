@@ -149,11 +149,14 @@ export function useSay() {
       text,
       provider,
       seeing,
+      files = [],
     }: {
       current: string | null;
       text: string;
       provider?: "claude" | "chatgpt";
       seeing?: Seeing;
+      /** 付けたファイルの id（K-2066） */
+      files?: readonly string[];
     }): Promise<SayResult> => {
       let id = current;
       if (id === null) {
@@ -167,6 +170,7 @@ export function useSay() {
         text,
         ...(provider === "chatgpt" ? { provider } : {}),
         ...(seeing ? { seeing } : {}),
+        ...(files.length ? { attachment_ids: files } : {}),
       } as unknown as Ops["sendConversationMessage"]["body"];
       const r = await reached(call("sendConversationMessage", { screenId: SCREEN, params: { id }, body }));
       return r.ok ? { ok: true, id, created: current === null } : { ok: false, err: r };

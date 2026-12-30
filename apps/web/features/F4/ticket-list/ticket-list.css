@@ -196,7 +196,7 @@ a.k-btn.k-list-act {
   padding: var(--k-c-list-task-pad);
   border-top: var(--k-c-list-task-border-top);
 }
-/* 使えない項目（パスキー）：出すが押せない（正本の使えない状態の薄さ） */
+/* 口が使えないと答えた項目：出すが押せない（正本の使えない状態の薄さ） */
 .k-list-task[aria-disabled="true"] {
   opacity: var(--k-c-button-disabled-opacity);
   cursor: not-allowed;

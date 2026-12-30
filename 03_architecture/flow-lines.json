@@ -11,6 +11,7 @@
   "bridge_jobs",
   "conversations",
   "custom_fields",
+  "dpa_templates",
   "inquiries",
   "invitations",
   "llm_routes",
@@ -223,6 +224,26 @@
    "lines": []
   },
   "distributions": {
+   "writes": [
+    "F12"
+   ],
+   "reads": [],
+   "boundary": false,
+   "lines": []
+  },
+  "dpa_templates": {
+   "writes": [
+    "F12"
+   ],
+   "reads": [
+    "F10"
+   ],
+   "boundary": true,
+   "lines": [
+    "F12→F10"
+   ]
+  },
+  "dpa_uploads": {
    "writes": [
     "F12"
    ],

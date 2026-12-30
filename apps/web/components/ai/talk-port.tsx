@@ -14,9 +14,11 @@ import type {
   TalkUploadResult,
   TalkView,
 } from "@/components/k/talk";
-import { askedBefore } from "@/components/k/talk/rules";
+import type { TalkFileRule } from "@/components/k/talk";
+import { TALK_FILES, askedBefore } from "@/components/k/talk/rules";
 import { ago, duration, type Agent, type AgentChatModel, type AgentContext } from "@/lib/agent";
 import { ALL_ALLOWED, MODES } from "@/lib/agent-modes";
+import { readFileRule } from "@/lib/attachments";
 import type { AgentMsg, Effort, Todo } from "@/lib/auth/ext";
 import { QCard, alwaysLabel, detailOf, questionsOf } from "./asks";
 import { BrowserFix, isBrowserOffNotice } from "./browser-fix";
@@ -404,6 +406,18 @@ export async function agentUpload(agent: Pick<Agent, "attach">, file: File): Pro
   return { ok: false, reason, retry: !TOO_BIG.test(reason) };
 }
 
+/** 会社の決まり（K-2066）と、PC の会話の置き場が受ける大きさ・数の、小さい方。
+ *  決まりを読めない時（はじめの設定の途中など）は、置き場の決まりだけで付けられる */
+export async function agentRule(): Promise<Partial<TalkFileRule>> {
+  const r = await readFileRule("clone-chat");
+  if (!r) return {};
+  return {
+    blocked: r.blocked,
+    maxBytes: Math.min(r.maxBytes, TALK_FILES.maxBytes),
+    maxCount: Math.min(r.maxCount, TALK_FILES.maxCount),
+  };
+}
+
 const PC_SETTING = "pc";
 const EFFORT_IDS: readonly Effort[] = ["low", "medium", "high", "xhigh", "max"];
 
@@ -484,7 +498,7 @@ export function useAgentTalk(
       },
     },
     tools: {
-      attach: { upload: (f) => agentUpload(agent, f) },
+      attach: { readRule: agentRule, upload: (f) => agentUpload(agent, f) },
       voice: true,
       mode: o.askOnly ? undefined : modeTool(agent),
       model: modelTool(agent, o.lists.models, o.lists.using),

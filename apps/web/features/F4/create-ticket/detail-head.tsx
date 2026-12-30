@@ -42,11 +42,14 @@ export function InertButton({
   children,
   className,
   size = "md",
+  title = "まだ使えません",
 }: {
   label?: string;
   children: ReactNode;
   className?: string;
   size?: "md" | "sm";
+  /** 押せない訳（分かっているときだけ渡す・K-2064） */
+  title?: string;
 }) {
   return (
     <Button
@@ -55,7 +58,7 @@ export function InertButton({
       {...(className ? { className } : {})}
       aria-disabled="true"
       tabIndex={-1}
-      title="まだ使えません"
+      title={title}
       {...(label ? { "aria-label": label } : {})}
     >
       {children}

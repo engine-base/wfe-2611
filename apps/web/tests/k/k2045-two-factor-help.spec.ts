@@ -331,7 +331,7 @@ async function openHelp(
       ...(o.owner ? { owner: o.owner } : {}),
     });
     const messages = [{ ...d.messages[0]!, body: NOTE, created_at: "2026-12-28T00:40:00Z" }];
-    return { status: 200, body: { data: { ...d, context: null, messages, two_factor_help: m.help } } };
+    return { status: 200, body: { data: { ...d, context: {}, messages, two_factor_help: m.help } } };
   };
   await page.route(/\/api\/v1\/ops\/inquiries\/[^/]+\/recovery\//, async (route: Route, req: Request) => {
     if (req.method() === "OPTIONS") return route.fallback();

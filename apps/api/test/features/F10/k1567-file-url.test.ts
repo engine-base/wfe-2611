@@ -356,7 +356,7 @@ describe("K-1567 共通の関数 filesUrl と同じ形の所", () => {
     expect(FILES_MOUNT).toBe("/api/auth-ext");
   });
 
-  it("K1567-API-014 apps/api/src で signUrl を呼ぶファイル（包むだけの hooks/billing-read.ts を除く）は 7 つで、どれも filesUrl を通す", () => {
+  it("K1567-API-014 apps/api/src で signUrl を呼ぶファイル（包むだけの hooks/billing-read.ts を除く）は 9 つで、どれも filesUrl を通す", () => {
     const files = (readdirSync(join(ROOT, "apps/api/src"), { recursive: true }) as string[])
       .map((f) => `apps/api/src/${f.split("\\").join("/")}`)
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
@@ -370,6 +370,8 @@ describe("K-1567 共通の関数 filesUrl と同じ形の所", () => {
       "apps/api/src/features/F10/workspace/logo.ts",
       "apps/api/src/features/F10/workspace/settings.ts",
       "apps/api/src/features/F12/billing/read.ts",
+      "apps/api/src/features/F12/ops-disclosure/dpa.ts", // DPA の雛形（K-2063）
+      "apps/api/src/features/F4/attachments/file.ts", // 付けたファイル（K-2066）
       "apps/api/src/features/F5/delegate/job-file.ts",
     ];
     expect(files).toEqual([...want].sort());

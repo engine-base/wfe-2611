@@ -51,6 +51,9 @@ export interface ScopeRow {
   ticket_prefix?: string | null;
   /** 設定で選んだ色の鍵（無ければ色なし＝灰）。印の色は colorOf(行) で決める（K-1626） */
   color_key?: string | null;
+  /** グループの一覧の既定の見え方と、自分がそれを決められるか（K-2069・D-220.3）。前の版の答えには無い */
+  list_view?: unknown;
+  can_set_list_view?: boolean;
 }
 export interface Scopes {
   rows: ScopeRow[];
@@ -68,6 +71,9 @@ export interface ShellGroup {
   writable: boolean;
   /** 自分のお気に入り（K-1918）。古い答え・残した値には無い */
   favorite?: boolean;
+  /** グループの一覧の既定の見え方（K-2069）。前の版の答えには無い */
+  list_view?: unknown;
+  can_set_list_view?: boolean;
   open_count: number;
 }
 /** getShell の答え（K-465 の試験 apps/api/test/features/F7/shell.test.ts の形。契約の型 Shell は鍵の中身を決めていないので、ここで形を決めて確かめる） */
@@ -125,6 +131,8 @@ export async function readShell(screen: string): Promise<ShellData> {
     name: g.name,
     ticket_prefix: g.ticket_prefix,
     color_key: g.color_key ?? null,
+    list_view: g.list_view ?? null,
+    can_set_list_view: g.can_set_list_view === true,
   }));
   const writable = data.groups.filter((g) => g.writable).map((g) => g.id);
   return { ...data, rows, writable };

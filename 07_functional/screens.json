@@ -11149,12 +11149,80 @@
      ]
     },
     {
+     "act": "A90",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/attachments/uploads",
+     "table": "attachments",
+     "operation_id": "startAttachmentUpload",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-094",
+      "E-180",
+      "E-082"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C5"
+     ],
+     "source": [
+      "D-104.11"
+     ]
+    },
+    {
+     "act": "A90",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/attachments/settings",
+     "table": "attachment_settings",
+     "operation_id": "getAttachmentRules",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-180",
+      "E-094",
+      "E-082"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C5"
+     ],
+     "source": [
+      "D-104.11"
+     ]
+    },
+    {
+     "act": "A90",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/attachments/:id/file",
+     "table": "attachments",
+     "operation_id": "getAttachmentFile",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-094",
+      "E-106",
+      "E-119",
+      "E-043",
+      "E-049"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C5"
+     ],
+     "source": [
+      "D-104.11"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
      "to_screen": "account",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11163,7 +11231,7 @@
      "path_draft": "/settings/close",
      "to_screen": "account-close",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11172,7 +11240,7 @@
      "path_draft": "/ai",
      "to_screen": "ai-activity",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11181,7 +11249,7 @@
      "path_draft": "/ai-staff",
      "to_screen": "ai-staff",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11190,7 +11258,7 @@
      "path_draft": "/ai-staff/:id",
      "to_screen": "ai-staff-detail",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11199,7 +11267,7 @@
      "path_draft": "/approvals",
      "to_screen": "approvals",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11208,7 +11276,7 @@
      "path_draft": "/audit",
      "to_screen": "audit",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11217,7 +11285,7 @@
      "path_draft": "/automations/:id/repair",
      "to_screen": "automation-repair",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11226,7 +11294,7 @@
      "path_draft": "/billing",
      "to_screen": "billing",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11235,7 +11303,7 @@
      "path_draft": "/setup/bridge",
      "to_screen": "bridge-setup",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11244,7 +11312,7 @@
      "path_draft": "/clone-memory",
      "to_screen": "clone-memory",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11253,7 +11321,7 @@
      "path_draft": "/ai/thread",
      "to_screen": "clone-thread",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11262,7 +11330,7 @@
      "path_draft": "/company-model",
      "to_screen": "company-model",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11271,7 +11339,7 @@
      "path_draft": "/settings/company",
      "to_screen": "company-settings",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11280,7 +11348,7 @@
      "path_draft": "/settings/credentials",
      "to_screen": "credentials",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11289,7 +11357,7 @@
      "path_draft": "/duties",
      "to_screen": "duties",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11298,7 +11366,7 @@
      "path_draft": "/export",
      "to_screen": "export",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11307,7 +11375,7 @@
      "path_draft": "/goals/:id/allocation",
      "to_screen": "goal-allocation",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11316,7 +11384,7 @@
      "path_draft": "/goals/:id/edit",
      "to_screen": "goal-edit",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11325,7 +11393,7 @@
      "path_draft": "/goals",
      "to_screen": "goals",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11334,7 +11402,7 @@
      "path_draft": "/hypotheses",
      "to_screen": "hypotheses",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11343,7 +11411,7 @@
      "path_draft": "/import",
      "to_screen": "import",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11352,7 +11420,7 @@
      "path_draft": "/inquiry",
      "to_screen": "inquiry",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11361,7 +11429,7 @@
      "path_draft": "/settings/ledgers",
      "to_screen": "ledger-def",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11370,7 +11438,7 @@
      "path_draft": "/members/:id",
      "to_screen": "member-detail",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11379,7 +11447,7 @@
      "path_draft": "/members",
      "to_screen": "members",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11388,7 +11456,7 @@
      "path_draft": "/my-progress",
      "to_screen": "my-progress",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11397,7 +11465,7 @@
      "path_draft": "/notices",
      "to_screen": "notices",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11406,7 +11474,7 @@
      "path_draft": "/ops/audit",
      "to_screen": "ops-audit",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11415,7 +11483,7 @@
      "path_draft": "/ops/billing",
      "to_screen": "ops-billing",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11424,7 +11492,7 @@
      "path_draft": "/ops/catalog",
      "to_screen": "ops-catalog",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11433,7 +11501,7 @@
      "path_draft": "/ops",
      "to_screen": "ops-home",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11442,7 +11510,7 @@
      "path_draft": "/ops/notices",
      "to_screen": "ops-notices",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11451,7 +11519,7 @@
      "path_draft": "/ops/review",
      "to_screen": "ops-review",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11460,7 +11528,7 @@
      "path_draft": "/ops/services",
      "to_screen": "ops-services",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11469,7 +11537,7 @@
      "path_draft": "/ops/skills",
      "to_screen": "ops-skills",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11478,7 +11546,7 @@
      "path_draft": "/ops/support",
      "to_screen": "ops-support",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11487,7 +11555,7 @@
      "path_draft": "/ops/tenants/:id",
      "to_screen": "ops-tenant",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11496,7 +11564,7 @@
      "path_draft": "/policies",
      "to_screen": "policies",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11505,7 +11573,7 @@
      "path_draft": "/records",
      "to_screen": "records",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11514,7 +11582,7 @@
      "path_draft": "/review",
      "to_screen": "review",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11523,7 +11591,7 @@
      "path_draft": "/security",
      "to_screen": "security-brief",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11532,7 +11600,7 @@
      "path_draft": "/services",
      "to_screen": "services",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11541,7 +11609,7 @@
      "path_draft": "/tasks",
      "to_screen": "tasks",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -11550,7 +11618,7 @@
      "path_draft": "/today",
      "to_screen": "today",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     }
    ],
@@ -12425,12 +12493,80 @@
      ]
     },
     {
+     "act": "A90",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/attachments/uploads",
+     "table": "attachments",
+     "operation_id": "startAttachmentUpload",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-094",
+      "E-180",
+      "E-082"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C5"
+     ],
+     "source": [
+      "D-104.11"
+     ]
+    },
+    {
+     "act": "A90",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/attachments/settings",
+     "table": "attachment_settings",
+     "operation_id": "getAttachmentRules",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-180",
+      "E-094",
+      "E-082"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C5"
+     ],
+     "source": [
+      "D-104.11"
+     ]
+    },
+    {
+     "act": "A90",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/attachments/:id/file",
+     "table": "attachments",
+     "operation_id": "getAttachmentFile",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-094",
+      "E-106",
+      "E-119",
+      "E-043",
+      "E-049"
+     ],
+     "choke_points": [
+      "C2",
+      "C4",
+      "C5"
+     ],
+     "source": [
+      "D-104.11"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
      "to_screen": "account",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12439,7 +12575,7 @@
      "path_draft": "/settings/close",
      "to_screen": "account-close",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12448,7 +12584,7 @@
      "path_draft": "/ai",
      "to_screen": "ai-activity",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12457,7 +12593,7 @@
      "path_draft": "/ai-staff",
      "to_screen": "ai-staff",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12466,7 +12602,7 @@
      "path_draft": "/ai-staff/:id",
      "to_screen": "ai-staff-detail",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12475,7 +12611,7 @@
      "path_draft": "/approvals",
      "to_screen": "approvals",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12484,7 +12620,7 @@
      "path_draft": "/audit",
      "to_screen": "audit",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12493,7 +12629,7 @@
      "path_draft": "/automations/:id/repair",
      "to_screen": "automation-repair",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12502,7 +12638,7 @@
      "path_draft": "/billing",
      "to_screen": "billing",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12511,7 +12647,7 @@
      "path_draft": "/setup/bridge",
      "to_screen": "bridge-setup",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12520,7 +12656,7 @@
      "path_draft": "/clone-memory",
      "to_screen": "clone-memory",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12529,7 +12665,7 @@
      "path_draft": "/ai/thread",
      "to_screen": "clone-thread",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12538,7 +12674,7 @@
      "path_draft": "/company-model",
      "to_screen": "company-model",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12547,7 +12683,7 @@
      "path_draft": "/settings/company",
      "to_screen": "company-settings",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12556,7 +12692,7 @@
      "path_draft": "/settings/credentials",
      "to_screen": "credentials",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12565,7 +12701,7 @@
      "path_draft": "/duties",
      "to_screen": "duties",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12574,7 +12710,7 @@
      "path_draft": "/export",
      "to_screen": "export",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12583,7 +12719,7 @@
      "path_draft": "/goals/:id/allocation",
      "to_screen": "goal-allocation",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12592,7 +12728,7 @@
      "path_draft": "/goals/:id/edit",
      "to_screen": "goal-edit",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12601,7 +12737,7 @@
      "path_draft": "/goals",
      "to_screen": "goals",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12610,7 +12746,7 @@
      "path_draft": "/hypotheses",
      "to_screen": "hypotheses",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12619,7 +12755,7 @@
      "path_draft": "/import",
      "to_screen": "import",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12628,7 +12764,7 @@
      "path_draft": "/inquiry",
      "to_screen": "inquiry",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12637,7 +12773,7 @@
      "path_draft": "/settings/ledgers",
      "to_screen": "ledger-def",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12646,7 +12782,7 @@
      "path_draft": "/members/:id",
      "to_screen": "member-detail",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12655,7 +12791,7 @@
      "path_draft": "/members",
      "to_screen": "members",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12664,7 +12800,7 @@
      "path_draft": "/my-progress",
      "to_screen": "my-progress",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12673,7 +12809,7 @@
      "path_draft": "/notices",
      "to_screen": "notices",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12682,7 +12818,7 @@
      "path_draft": "/ops/audit",
      "to_screen": "ops-audit",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12691,7 +12827,7 @@
      "path_draft": "/ops/billing",
      "to_screen": "ops-billing",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12700,7 +12836,7 @@
      "path_draft": "/ops/catalog",
      "to_screen": "ops-catalog",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12709,7 +12845,7 @@
      "path_draft": "/ops",
      "to_screen": "ops-home",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12718,7 +12854,7 @@
      "path_draft": "/ops/notices",
      "to_screen": "ops-notices",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12727,7 +12863,7 @@
      "path_draft": "/ops/review",
      "to_screen": "ops-review",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12736,7 +12872,7 @@
      "path_draft": "/ops/services",
      "to_screen": "ops-services",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12745,7 +12881,7 @@
      "path_draft": "/ops/skills",
      "to_screen": "ops-skills",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12754,7 +12890,7 @@
      "path_draft": "/ops/support",
      "to_screen": "ops-support",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12763,7 +12899,7 @@
      "path_draft": "/ops/tenants/:id",
      "to_screen": "ops-tenant",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12772,7 +12908,7 @@
      "path_draft": "/policies",
      "to_screen": "policies",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12781,7 +12917,7 @@
      "path_draft": "/records",
      "to_screen": "records",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12790,7 +12926,7 @@
      "path_draft": "/review",
      "to_screen": "review",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12799,7 +12935,7 @@
      "path_draft": "/security",
      "to_screen": "security-brief",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12808,7 +12944,7 @@
      "path_draft": "/services",
      "to_screen": "services",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12817,7 +12953,7 @@
      "path_draft": "/tasks",
      "to_screen": "tasks",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     },
     {
@@ -12826,7 +12962,7 @@
      "path_draft": "/today",
      "to_screen": "today",
      "source": [
-      "D-128.38"
+      "D-218.1"
      ]
     }
    ],
@@ -12844,13 +12980,16 @@
     "E-138",
     "E-128",
     "E-094",
+    "E-180",
     "E-050",
     "E-051",
     "E-061",
     "E-044",
     "E-052",
     "E-046",
-    "E-039"
+    "E-039",
+    "E-082",
+    "E-119"
    ],
    "mock_path": "06_mockup/v1/v1-clone-chat.html",
    "route": "/ai/talk",
@@ -12874,6 +13013,9 @@
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
+    "D-218.1",
+    "D-218.3",
+    "D-218.5",
     "D-128.38",
     "D-128.40",
     "D-125.147",
@@ -31127,8 +31269,8 @@
      "related_entities": [
       "E-104",
       "E-163",
-      "E-105",
-      "E-052"
+      "E-178",
+      "E-179"
      ],
      "choke_points": [
       "C2",
@@ -31152,8 +31294,8 @@
      "related_entities": [
       "E-104",
       "E-163",
-      "E-105",
-      "E-052"
+      "E-178",
+      "E-179"
      ],
      "choke_points": [
       "C2",
@@ -31170,6 +31312,8 @@
    "related_entities": [
     "E-104",
     "E-163",
+    "E-178",
+    "E-179",
     "E-105",
     "E-052",
     "E-072",
@@ -37852,6 +37996,31 @@
      ]
     },
     {
+     "act": "A75",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/workspace/dpa",
+     "table": "dpa_templates",
+     "operation_id": "getWorkspaceDpa",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178",
+      "E-104",
+      "E-058"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-075",
+      "D-127.9",
+      "D-125.167",
+      "D-076.2",
+      "D-042",
+      "D-042.5"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
@@ -38490,6 +38659,31 @@
      ]
     },
     {
+     "act": "A75",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/workspace/dpa",
+     "table": "dpa_templates",
+     "operation_id": "getWorkspaceDpa",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178",
+      "E-104",
+      "E-058"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-075",
+      "D-127.9",
+      "D-125.167",
+      "D-076.2",
+      "D-042",
+      "D-042.5"
+     ]
+    },
+    {
      "role": "transition",
      "method": "navigate",
      "path_draft": "/account",
@@ -38915,7 +39109,9 @@
     "E-052",
     "E-094",
     "E-057",
-    "E-080"
+    "E-080",
+    "E-178",
+    "E-104"
    ],
    "mock_path": "06_mockup/v1/v1-company-settings.html",
    "route": "/settings/company",
@@ -39656,9 +39852,9 @@
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-094",
+      "E-180",
       "E-018",
-      "E-021",
-      "E-022"
+      "E-021"
      ],
      "choke_points": [
       "C4",
@@ -39683,9 +39879,9 @@
      "auth": "session（会社・層・権限）",
      "related_entities": [
       "E-094",
+      "E-180",
       "E-018",
-      "E-021",
-      "E-022"
+      "E-021"
      ],
      "choke_points": [
       "C4",
@@ -39703,6 +39899,7 @@
    ],
    "related_entities": [
     "E-094",
+    "E-180",
     "E-018",
     "E-021",
     "E-022",
@@ -48271,7 +48468,7 @@
   {
    "id": "ops-disclosure",
    "name": "運営：開示資料",
-   "purpose": "設計から機械で作った開示資料の版を出す・前の版に戻す。サブプロセッサを足す。出すと全社にお知らせが出る。人が書くのは DPA の雛形だけ",
+   "purpose": "設計から機械で作った開示資料の版を出す・前の版に戻す。DPA の雛形（PDF）を置く・差し替える。サブプロセッサを足す。出すと全社にお知らせが出る。人が書くのは DPA の雛形だけ",
    "acts": [
     "A86"
    ],
@@ -48405,6 +48602,79 @@
       "D-085.3",
       "D-125.167"
      ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/dpa/uploads",
+     "table": "dpa_uploads",
+     "operation_id": "startOpsDpaUpload",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-179",
+      "E-163",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/dpa",
+     "table": "dpa_templates",
+     "operation_id": "placeOpsDpaTemplate",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178",
+      "E-179",
+      "E-163",
+      "E-104",
+      "E-105",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/disclosure/dpa/file",
+     "table": "dpa_templates",
+     "operation_id": "getOpsDpaFile",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
     }
    ],
    "required_apis": [
@@ -48506,11 +48776,86 @@
       "D-085.3",
       "D-125.167"
      ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/dpa/uploads",
+     "table": "dpa_uploads",
+     "operation_id": "startOpsDpaUpload",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-179",
+      "E-163",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/ops/disclosure/dpa",
+     "table": "dpa_templates",
+     "operation_id": "placeOpsDpaTemplate",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178",
+      "E-179",
+      "E-163",
+      "E-104",
+      "E-105",
+      "E-072"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A86",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/ops/disclosure/dpa/file",
+     "table": "dpa_templates",
+     "operation_id": "getOpsDpaFile",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-178"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-200.5",
+      "D-085.1",
+      "D-085.2",
+      "D-085.3",
+      "D-125.167"
+     ]
     }
    ],
    "related_entities": [
     "E-104",
     "E-163",
+    "E-178",
+    "E-179",
     "E-105",
     "E-075",
     "E-076",
@@ -48537,6 +48882,8 @@
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
+    "D-217.1",
+    "D-217.2",
     "D-200.5",
     "D-085.1",
     "D-085.2",
@@ -53538,8 +53885,7 @@
       "E-138"
      ],
      "choke_points": [
-      "C2",
-      "C4"
+      "C2"
      ],
      "source": [
       "D-125.6",
@@ -55971,6 +56317,99 @@
       "D-200.10",
       "D-126.16",
       "D-125.167"
+     ]
+    },
+    {
+     "act": "A101",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/tickets/:id/attachments/:attachment_id",
+     "table": "attachments",
+     "operation_id": "removeTicketAttachment",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-094",
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.27",
+      "D-125.58",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A58",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/scopes/:id/list_view",
+     "table": "scopes",
+     "operation_id": "setScopeListView",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-002",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.13",
+      "D-125.64",
+      "D-203.1",
+      "D-207.1",
+      "D-211.3",
+      "D-212.1",
+      "D-212.2",
+      "D-212.3",
+      "D-212.4",
+      "D-212.5",
+      "D-125.167",
+      "D-068",
+      "D-064",
+      "D-068.9",
+      "D-125.49"
+     ]
+    },
+    {
+     "act": "A15",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/tickets/:id/artifacts/edit",
+     "table": "tickets",
+     "operation_id": "editTicketArtifact",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-107",
+      "E-108",
+      "E-039",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.19",
+      "D-125.103",
+      "D-125.85",
+      "D-125.167",
+      "D-012",
+      "D-037",
+      "D-040",
+      "D-008.2",
+      "D-012.1",
+      "D-013.8",
+      "D-013.10",
+      "D-037.5",
+      "D-042.9",
+      "D-060.3",
+      "D-066.3",
+      "D-125.152",
+      "D-126.18"
      ]
     }
    ],
@@ -56532,8 +56971,7 @@
       "E-138"
      ],
      "choke_points": [
-      "C2",
-      "C4"
+      "C2"
      ],
      "source": [
       "D-125.6",
@@ -58966,6 +59404,99 @@
       "D-126.16",
       "D-125.167"
      ]
+    },
+    {
+     "act": "A101",
+     "role": "action",
+     "method": "DELETE",
+     "path_draft": "/api/tickets/:id/attachments/:attachment_id",
+     "table": "attachments",
+     "operation_id": "removeTicketAttachment",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-094",
+      "E-106",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.27",
+      "D-125.58",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A58",
+     "role": "action",
+     "method": "PUT",
+     "path_draft": "/api/scopes/:id/list_view",
+     "table": "scopes",
+     "operation_id": "setScopeListView",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-002",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.13",
+      "D-125.64",
+      "D-203.1",
+      "D-207.1",
+      "D-211.3",
+      "D-212.1",
+      "D-212.2",
+      "D-212.3",
+      "D-212.4",
+      "D-212.5",
+      "D-125.167",
+      "D-068",
+      "D-064",
+      "D-068.9",
+      "D-125.49"
+     ]
+    },
+    {
+     "act": "A15",
+     "role": "action",
+     "method": "POST",
+     "path_draft": "/api/tickets/:id/artifacts/edit",
+     "table": "tickets",
+     "operation_id": "editTicketArtifact",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-106",
+      "E-107",
+      "E-108",
+      "E-039",
+      "E-052"
+     ],
+     "choke_points": [
+      "C2"
+     ],
+     "source": [
+      "D-125.19",
+      "D-125.103",
+      "D-125.85",
+      "D-125.167",
+      "D-012",
+      "D-037",
+      "D-040",
+      "D-008.2",
+      "D-012.1",
+      "D-013.8",
+      "D-013.10",
+      "D-037.5",
+      "D-042.9",
+      "D-060.3",
+      "D-066.3",
+      "D-125.152",
+      "D-126.18"
+     ]
     }
    ],
    "related_entities": [
@@ -59049,6 +59580,25 @@
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
+    "D-218.1",
+    "D-218.2",
+    "D-218.3",
+    "D-218.4",
+    "D-218.5",
+    "D-219.1",
+    "D-219.2",
+    "D-219.3",
+    "D-219.4",
+    "D-219.5",
+    "D-219.6",
+    "D-219.7",
+    "D-219.8",
+    "D-220.1",
+    "D-220.2",
+    "D-220.3",
+    "D-220.4",
+    "D-220.5",
+    "D-220.6",
     "D-125.13",
     "D-125.27",
     "D-125.145",
@@ -64664,6 +65214,7 @@
    "status": "decided",
    "decided_at": "2026-12-11",
    "source": [
+    "D-218.2",
     "D-200.2",
     "D-200.1",
     "D-200.3",
@@ -65328,6 +65879,26 @@
       "D-125.122",
       "D-125.167"
      ]
+    },
+    {
+     "act": "A125",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/portal/attachments/:id/file",
+     "table": "attachments",
+     "operation_id": "getPortalAttachmentFile",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-094",
+      "E-119",
+      "E-149"
+     ],
+     "choke_points": [],
+     "source": [
+      "D-155.37",
+      "D-125.122",
+      "D-125.167"
+     ]
     }
    ],
    "required_apis": [
@@ -65522,6 +66093,26 @@
      "choke_points": [
       "C2"
      ],
+     "source": [
+      "D-155.37",
+      "D-125.122",
+      "D-125.167"
+     ]
+    },
+    {
+     "act": "A125",
+     "role": "data_fetch",
+     "method": "GET",
+     "path_draft": "/api/portal/attachments/:id/file",
+     "table": "attachments",
+     "operation_id": "getPortalAttachmentFile",
+     "auth": "session（会社・層・権限）",
+     "related_entities": [
+      "E-094",
+      "E-119",
+      "E-149"
+     ],
+     "choke_points": [],
      "source": [
       "D-155.37",
       "D-125.122",

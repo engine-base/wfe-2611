@@ -51,9 +51,10 @@ SUCCESS_STATUS = {"publishOpsDisclosure": 200, "revertOpsDisclosure": 200, "addO
 
 # 4 本とも同じ形。versions は下書きの行（在れば先頭・id null）＋出した版を番号の大きい順：
 #   { id, version, state（draft・live・old）, summary, content_hash, generated_at, released_at, noticed_at, released_by_name, reverted_from }（中身 content は入れない）。
-#   subprocessors は足した順：{ id, name, purpose, region, data_kinds, effective_from, announced_at }
+#   subprocessors は足した順：{ id, name, purpose, region, data_kinds, effective_from, announced_at }。
+#   dpa（K-2063）は今の雛形 { version, file_name, size, checked_on, checked_note, placed_at, placed_by_name, live } か null・dpa_max_bytes は受ける大きさの上限
 _DISCLOSURE = {"versions": "array", "has_diff": "boolean", "can_edit": "boolean", "subprocessors": "array",
-               "notice_days": "integer", "today": "string"}
+               "notice_days": "integer", "today": "string", "dpa": "object?", "dpa_max_bytes": "integer"}
 RESPONSES = {
     "getOpsDisclosure": ("OpsDisclosure", dict(_DISCLOSURE)),
     "publishOpsDisclosure": ("OpsDisclosure", dict(_DISCLOSURE)),

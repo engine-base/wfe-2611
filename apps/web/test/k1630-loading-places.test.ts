@@ -62,7 +62,6 @@ const PLACES: Readonly<Record<string, Place>> = {
     flow: 1,
     at: "AI と会話する欄の流れの箱 .k-aitalk-inner の中（頭の帯の下・左右の余白は箱が持つ）。どの場所の会話もこの 1 つで、チケットの右のパネルの分もここ（K-2060・D-208）",
   },
-  "components/wizard/require-setup.tsx": { n: 2, at: "頁の枠ごと（PageLoading）" },
   "features/F1/security/security-screen.tsx": { n: 2, at: "頁の枠 section.k-page の中" },
   "features/F10/account/notify-screen.tsx": { n: 2, at: "頁の枠の中（見出しの下）" },
   "features/F10/account/profile.tsx": { n: 1, at: "頁の枠 .k-page.k-me-page の中" },
@@ -140,7 +139,7 @@ const PLACES: Readonly<Record<string, Place>> = {
     n: 1,
     at: "「カンバン」の本文（一覧と同じ、余白のある .k-list-body の中・検索条件の帯の下・K-2050）",
   },
-  "features/F4/ticket-list/list-page.tsx": { n: 4, at: "一覧の本文（余白のある .k-list-body の中）" },
+  "features/F4/ticket-list/list-page.tsx": { n: 3, at: "一覧の本文（余白のある .k-list-body の中）" },
   "features/F4/ticket-list/today-body.tsx": {
     n: 4,
     at: "「今日やること」の本文（一覧と同じ、余白のある .k-list-body の中・形 table・K-2037）",
@@ -155,6 +154,7 @@ const PLACES: Readonly<Record<string, Place>> = {
     n: 1,
     at: "頁の枠の中（余白のある .k-ap-body・頁の入口の fallback も同じ部品）",
   },
+  "features/F5/decide-more/artifact-data.tsx": { n: 1, flow: 1, at: "成果物のデータの小窓の中（K-2070 の下絵）" },
   "features/F5/more/focus/focus-view.tsx": {
     n: 2,
     at: "集中の面の本文（余白のある .k-more-focus-main）・余白のあるカードの中（形 lines）",
@@ -399,7 +399,7 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
     expect(Object.keys(now).length, "読んだファイルの数").toBeGreaterThan(40);
     expect(now).toEqual(table);
     const total = Object.values(PLACES).reduce((a, p) => a + p.n, 0);
-    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 85, sites: 112 });
+    expect({ files: Object.keys(PLACES).length, sites: total }).toEqual({ files: 85, sites: 110 });
   });
 
   it('K1630-LIB-005 表で panel・box・detail・flow と書いた所は、その数だけ place="panel"・place="box"・place="detail"・place="flow" を書いている。page の所は place を書いていない（置き方は表と 1 対 1）。前の書き方 inset を呼ぶ所は無い', () => {
@@ -432,7 +432,11 @@ describe("K-1630 箱・窓の中に置く読み込み中の表示", () => {
       "features/V2/ops-catalog/upload-dialog.tsx",
     ]);
     expect(by("panel")).toEqual(["features/F4/create-ticket/create-ticket.tsx"]);
-    expect(by("flow")).toEqual(["components/k/talk/ai-talk.tsx", "features/F6/thread/panel.tsx"]);
+    expect(by("flow")).toEqual([
+      "components/k/talk/ai-talk.tsx",
+      "features/F5/decide-more/artifact-data.tsx",
+      "features/F6/thread/panel.tsx",
+    ]);
   });
 
   it('K1630-LIB-006 窓の中（data-place="detail"）の左右と幅は、読み終えた詳細の列（notion.css の .k-nticket）と同じ式：広い幅は左右とも「溝＋md」・幅の上限も同じ・中央に置く。767 以下は左「溝＋xs」・右「md＋xs」（溝 --k-ngutter の中身を開いて比べる）', () => {

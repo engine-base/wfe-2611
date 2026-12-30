@@ -13,7 +13,7 @@ function itemOf(m: Msg): TalkItem {
   const list = (m.list ?? []).map((t, i) => `${i + 1}. ${t}`).join("\n");
   const text = list ? `${m.body}\n\n${list}` : m.body;
   return m.who === "me"
-    ? { kind: "me", id: m.id, text, time: m.time, above: m.passed }
+    ? { kind: "me", id: m.id, text, time: m.time, above: m.passed, ...(m.files?.length ? { files: m.files } : {}) }
     : { kind: "ai", id: m.id, text, time: m.time, ...(m.cut ? { cut: m.cut } : {}) };
 }
 
@@ -46,15 +46,19 @@ const PHASE: Record<ComposerMode, TalkPhase> = {
   "no-pc": "idle",
 };
 
-/** 「見ている物」を添えて送るか（× で外していないか） */
-export type SeeingMark = Pick<Parameters<TalkPort["onSend"]>[1], "seeing">;
+type SendExtra = Parameters<TalkPort["onSend"]>[1];
+/** 「見ている物」を添えて送るか（× で外していないか）と、付けた資料（K-2066） */
+export type SeeingMark = Pick<SendExtra, "seeing"> & Partial<Pick<SendExtra, "files">>;
 
 export interface RoomTalkInput {
   entries: readonly Entry[];
   mode: ComposerMode;
   text: string;
   onText: (text: string) => void;
-  onSend: (extra?: SeeingMark) => void;
+  /** 送れたかを返すと、断られた時に付けた資料が欄に戻る */
+  onSend: (extra?: SeeingMark) => Promise<boolean> | void;
+  /** 会話に付いた資料を開く（K-2066） */
+  onOpenFile?: ((id: string) => void) | undefined;
   /** 例か、返事の「もう一度」を押した（欄の字でなく、渡した字で言う）。渡さなければ例は欄に入れ、「もう一度」は出さない */
   onStarter?: ((text: string, extra?: SeeingMark) => void) | undefined;
   onStop?: (() => void) | undefined;
@@ -90,12 +94,16 @@ export function roomPort(r: RoomTalkInput): TalkPort {
     off: r.mode === "no-pc" ? (r.offPlaceholder ?? "PC をつなぐと話せます") : undefined,
     readOnly: r.readOnly,
     // 字は画面が持つ（断られても消えない・枠切れで移る前に残せる）
-    draft: { text: r.text, onText: r.onText },
+    draft: { text: r.text, onText: r.onText, keeps: true },
     onSend: (text, extra) => {
-      if (text === r.text.trim()) return r.onSend(extra);
+      if (text === r.text.trim()) {
+        const said = r.onSend(extra);
+        return said ? said.then((ok) => ({ ok })) : undefined;
+      }
       return r.onStarter ? r.onStarter(text, extra) : r.onText(text);
     },
     onStop: r.onStop,
+    onOpenFile: r.onOpenFile,
     onAgain: againOf(r, items),
     older: r.older,
   };

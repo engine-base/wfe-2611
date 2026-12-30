@@ -1,14 +1,15 @@
 // K-950 問い合わせの添付を上げる（uploadInquiryAttachment・POST /api/v1/inquiries/attachments）と、上げ終わりの受け口
 //   （POST /api/uploads/inquiry/:token/done・apps/api/src/features/F12/inquiries/upload-route.ts・契約の口の外）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）。実装の前に流して赤を確かめない（D-128.143）。
-//   体（1 つ 10MB・D-156.26）は口（Vercel の関数・体は 4.5MB まで）を通さない：ブラウザは関門 C4 が署名した上げ先（upload_url）へ直に PUT し、
-//   上げ終わったら done_url を呼ぶ。口は置き場の物の頭と大きさを名乗りと照らしてから受ける（D-156.11）。
+//   体（1 つ 10MB・D-156.26）は、ブラウザが関門 C4 の署名した Kaname の受け口（upload_url）へ PUT する。大きい物は関数の体の上限（4.5MB）に
+//   収まるよう分けて送る（K-2063・upload-path.test.ts）。上げ終わったら done_url を呼ぶ。口は置き場の物の頭と大きさを名乗りと照らしてから受ける（D-156.11）。
 //   上げ終わりで照らした中身は、関門 C4 の put で新しい参照に置き直し（storage_ref はその新しい参照）、上げ先の物は消す。
 //   上げ先の URL は期限まで使えるので、照らした後に置き直されても受けた物が変わらないようにする（PM の決め・案 A・D-156.11）。
-//   この土台の置き場はローカル（外の署名なし）なので、上げ先は口の住所のローカルの受け口（/api/uploads/local・S3 と同じく署名の大きさと種類だけを受ける）
+//   上げ先は口の住所の受け口（/api/uploads/local・署名の大きさと種類だけを受ける）。外の置き場が在っても無くても同じ
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { refOf, s3Client, s3Presigner } from "@kaname/storage";
+import { createRepository } from "@kaname/db/repository";
+import { ObjectStore, refOf, s3Client, s3Driver, s3Presigner } from "@kaname/storage";
 import { FAKE_S3 } from "../../fake-s3.js";
 import { startInquiries, isFlat, API_BASE, type Inquiries, type World } from "./inquiry.harness.js";
 
@@ -48,7 +49,7 @@ const start = (o: Record<string, unknown> = {}, who = w.asker) =>
   });
 type Begun = { id: string; upload_url: string; done_url: string; expires_at: string };
 const tokenOf = (doneUrl: string): string => /\/inquiry\/([A-Za-z0-9_-]{43})\/done$/.exec(doneUrl)?.[1] ?? "";
-/** 上げ先へ PUT（この土台ではローカルの受け口）。本番は置き場（S3）へ直に送り、口を通らない */
+/** 上げ先（口の受け口）へ PUT */
 const put = async (url: string, body: Buffer, type = "image/png") =>
   (await t.upload()).request(url.slice(UPLOADS.length), { method: "PUT", headers: { "content-type": type }, body });
 /** 上げ終わりの受け口 */
@@ -117,7 +118,7 @@ const leftovers = async (since: Date, keep: string[]) =>
 const codeOf = async (r: Response) => ((await r.json()) as Record<string, unknown>)["code"];
 
 describe("K-950 上げる先を求める", () => {
-  it("K950-API-001 201 で 4 欄。上げ先は関門 C4 が署名した置き場の URL（この土台はローカルの受け口）・上げ終わりは口の /api/uploads/inquiry/<43 字>/done。行は本人・問い合わせ用・検査前・置く参照は会社の名前空間・印は hash だけ・期限は 10 分", async () => {
+  it("K950-API-001 201 で 4 欄。上げ先は関門 C4 が署名した口の受け口の URL・上げ終わりは口の /api/uploads/inquiry/<43 字>/done。行は本人・問い合わせ用・検査前・置く参照は会社の名前空間・印は hash だけ・期限は 10 分", async () => {
     const r = await start();
     expect(r.status).toBe(201);
     const d = (await t.json(r)).data as Record<string, string>;
@@ -406,25 +407,37 @@ describe("K-950 上げ先と上げ終わり", () => {
     expect((await ask()).status).toBe(201);
   });
 
-  it("K950-UP-011 本番の上げ先（S3 の署名）：URL は置き場の住所で口の住所でない・署名に content-length と content-type が入り・期限は 600 秒（Vercel の関数の体の上限 4.5MB を通らない）", async () => {
-    const client = s3Client({
+  it("K950-UP-011 本番の形（外の置き場 S3 が在る）の上げ先：URL は口の受け口で置き場の住所でない（画面の CSP が許すのは口だけ・K-2063）・大きさと種類と期限 600 秒が署名に入る", async () => {
+    const s3 = {
       endpoint: "https://storage.example.test",
-      region: FAKE_S3.region,
       bucket: "kaname-test",
+      region: FAKE_S3.region,
       accessKeyId: FAKE_S3.accessKeyId,
       secretAccessKey: FAKE_S3.secretAccessKey,
+    };
+    const client = s3Client(s3);
+    const store = new ObjectStore(await createRepository(t.f.pool), s3Driver(client, s3.bucket), {
+      signingSecret: "k950-external",
+      externalSigner: s3Presigner(client, s3.endpoint, s3.bucket),
     });
-    const signer = s3Presigner(client, "https://storage.example.test", "kaname-test");
-    const url = await signer.presignPut!(refOf(w.tenantId, "00000000-0000-4000-8000-000000000000"), {
+    const at = Math.floor(Date.now() / 1000);
+    const r = await store.presignPut(ctx(), refOf(w.tenantId, "00000000-0000-4000-8000-000000000000"), {
       contentType: "image/png",
       size: 10 * MB,
       ttlSec: 600,
+      localBase: `${UPLOADS}/local`,
     });
-    const u = new URL(url);
-    expect(u.origin).toBe("https://storage.example.test");
-    expect(url.startsWith(API_BASE)).toBe(false);
-    expect(u.searchParams.get("X-Amz-Expires")).toBe("600");
-    const signed = (u.searchParams.get("X-Amz-SignedHeaders") ?? "").split(";");
-    expect(signed).toEqual(expect.arrayContaining(["content-length", "content-type", "host"]));
+    if (r.status !== "done") throw new Error(r.reason);
+    expect(r.value.url.startsWith(`${UPLOADS}/local?`)).toBe(true);
+    expect(r.value.url).not.toContain("storage.example.test");
+    const q = Object.fromEntries(new URL(r.value.url).searchParams);
+    expect(Math.abs(Number(q["exp"]) - at - 600)).toBeLessThanOrEqual(2);
+    expect(store.signedPutBytes(q)).toBe(10 * MB);
+    for (const [k, v] of [
+      ["size", "1"],
+      ["ct", "text/html"],
+      ["exp", String(at + 9999)],
+    ] as const)
+      expect(store.signedPutBytes({ ...q, [k]: v }), k).toBeNull();
   });
 });

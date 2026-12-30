@@ -84,11 +84,14 @@ export async function requestOnScreen(page: Page, text: string): Promise<number>
   await page.getByRole("button", { name: "依頼を出す", exact: true }).click();
   return (await res).status();
 }
+/** 依頼の本文の「チケットを作る」。外枠の左のメニューにも同じ名前のボタンが在るので、本文（#k-main）の中だけで探す */
+const acceptButton = (page: Page) =>
+  page.locator("#k-main").getByRole("button", { name: "チケットを作る", exact: true });
 /** 社内の届いた依頼（/requests）の 1 件を、題の字で開く */
 export async function openRequestByTitle(page: Page, title: string): Promise<void> {
   expect((await page.goto("/requests"))?.status(), "届いた依頼の画面が開ける").toBe(200);
   await page.getByText(title, { exact: true }).first().click();
-  await expect(page.getByRole("button", { name: "チケットを作る", exact: true })).toBeVisible();
+  await expect(acceptButton(page)).toBeVisible();
 }
 /** 期限の欄に入れる形（「12/26」＝月/日・頭の 0 は付けない）。due は YYYY-MM-DD（DB の due_on と比べる形） */
 export const dueField = (due: string): string => {
@@ -99,7 +102,7 @@ export const dueField = (due: string): string => {
  *  担当は Base UI の Select（combobox を押して option を選ぶ・<select> ではない）。期限の欄は「M/D」の形だけを受ける（K-930）ので、
  *  due（YYYY-MM-DD・今日より後の日）を「M/D」に直して入れる。画面は次のその日付の YYYY-MM-DD にして送るので、DB の due_on は due と同じ日 */
 export async function acceptOnScreen(page: Page, due: string): Promise<number> {
-  await page.getByRole("button", { name: "チケットを作る", exact: true }).click();
+  await acceptButton(page).click();
   const d = page.getByRole("dialog", { name: "チケットを作る", exact: true });
   await d.getByRole("combobox", { name: "担当", exact: true }).click();
   await page.getByRole("option").first().click();

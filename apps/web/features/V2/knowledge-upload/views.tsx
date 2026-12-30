@@ -146,8 +146,20 @@ export interface UploadDialogProps {
   onSubmit: () => void;
 }
 
-/** 本物の選ぶ欄：押す物が、目に見えないファイルの欄を開く */
-function FilePick({ disabled, onFiles }: { disabled: boolean; onFiles: (files: File[]) => void }) {
+/** 本物の選ぶ欄：押す物が、目に見えないファイルの欄を開く（運営の「DPA の雛形」の小窓も使う・K-2063：1 つだけ・種類を絞る） */
+export function FilePick({
+  disabled,
+  onFiles,
+  label = "アップロードするファイル",
+  accept,
+  multiple = true,
+}: {
+  disabled: boolean;
+  onFiles: (files: File[]) => void;
+  label?: string;
+  accept?: string;
+  multiple?: boolean;
+}) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -157,9 +169,10 @@ function FilePick({ disabled, onFiles }: { disabled: boolean; onFiles: (files: F
       <input
         ref={input}
         type="file"
-        multiple
+        multiple={multiple}
+        {...(accept ? { accept } : {})}
         hidden
-        aria-label="アップロードするファイル"
+        aria-label={label}
         onChange={(e) => {
           const files = [...(e.target.files ?? [])];
           e.target.value = "";

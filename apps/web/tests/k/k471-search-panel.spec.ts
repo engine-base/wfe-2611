@@ -195,11 +195,10 @@ test("K471-UI-004 行を押すと開く：チケットの行は /tickets/<id>・
   await open(page, "/tickets", 1440);
   await settle(page);
   await typeQuery(page, m, QUERY, 2);
-  // 会話の行の行き先は /ai/chat?c=…（答えの url のまま）。この試験の作り物では、はじめの設定の門（components/wizard/require-setup.tsx）が
-  //   /ai/chat の頁を描かないので、/ai/talk へ移し替えずに /ai/chat に留まる（手元で 15 秒留まるのを見た・K-1387）
+  // 会話の行の行き先は /ai/chat?c=…（答えの url のまま）。前の道 /ai/chat は /ai/talk へ送る（K-762。はじめの設定の門は無くした・K-2069）
   await expect(hits(panel(page)).last()).toHaveAttribute("href", new RegExp(`/ai/chat\\?c=${CONV}$`));
   await hits(panel(page)).last().click();
-  await expectArrived(page, new RegExp(`/ai/chat\\?c=${CONV}$`));
+  await expectArrived(page, new RegExp(`/ai/talk\\?c=${CONV}$`));
   // 結果が無いとき Enter は何もしない
   await page.goto("/tickets");
   await settle(page);

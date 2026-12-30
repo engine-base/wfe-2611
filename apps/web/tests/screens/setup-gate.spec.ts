@@ -1,4 +1,4 @@
-// はじめの設定（1〜6）は飛ばせない・毎回その段へ戻す（D-089）。テストの名前に正本の行 ID を持つ（op_gate.py）
+// はじめの設定（1〜6）の画面と、入口がそこへ送らないこと（D-125.142・D-220.6。前の「毎回その段へ戻す」D-089 を改めた）。テストの名前に正本の行 ID を持つ（op_gate.py）
 import { existsSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { admin, api, bridgeRow, loginAs, realBridge, signupViaApi } from "../_lib/api";
@@ -28,28 +28,29 @@ const step = (memberId: string) =>
   );
 const markStep = (memberId: string, n: number) => admin("select app.setup_step_done($1, $2::smallint)", [memberId, n]);
 
-test("USH-00-017 はじめの設定を 1 つも通していない人は、ログインすると 自分のPCをつなぐ（段 1）へ送られる", async ({
+test("USH-00-017 はじめの設定を 1 つも通していない人も、入口（/）からチケットへ入る（手順へ送らない・K-2069）", async ({
   page,
 }) => {
   const u = await signupViaApi();
   expect(await step(u.memberId), "登録直後は 0").toBe(0);
   await loginAs(page, u.token);
   await page.goto("/");
-  await expect(page).toHaveURL(/\/setup\/bridge$/, { timeout: 15_000 });
-  // /setup/bridge の見出しは K-220 から「PC と使った量」。PC が無いときは K-230 のつなぐ小窓の題「PC をつなぐ」が読み上げの h1
-  await expect(page.getByRole("heading", { level: 1, name: /^(PC と使った量|PC をつなぐ)$/ })).toBeVisible();
-  // 飛ばす出口（あとでやる）は出さない
-  await expect(page.getByRole("button", { name: /あとでやる/ })).toHaveCount(0);
+  await expectArrived(page, /\/tickets$/, { timeout: 15_000 });
 });
 
-test("USH-00-018 USH-00-022 途中まで通した人は次にやる段へ送られる・手順バーに済が出る", async ({ page }) => {
+test("USH-00-018 USH-00-022 途中まで通した人も入口からチケットへ入り、手順の画面を開くと済の印と「チケットの画面へ」が出る（K-2069）", async ({
+  page,
+}) => {
   const u = await signupViaApi();
   await bridgeRow(u);
   await markStep(u.memberId, 1);
   await loginAs(page, u.token);
   await page.goto("/");
-  await expect(page).toHaveURL(/\/onboard\/interview$/, { timeout: 15_000 });
+  await expectArrived(page, /\/tickets$/, { timeout: 15_000 });
+  await page.goto("/onboard/interview");
   await expect(page.getByRole("link", { name: "（済）1. PCをつなぐ" })).toBeVisible();
+  await page.getByRole("link", { name: "チケットの画面へ", exact: true }).click();
+  await expectArrived(page, /\/tickets$/);
 });
 
 test("USH-00-019 通していない人が自分の設定の「預けたログイン情報」を直接開いても、今の段へ戻されない（K-1900）", async ({

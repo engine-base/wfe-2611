@@ -8,7 +8,10 @@
     "test_patch_tickets_id_body_rejected_401": "K432-API-017",
     "test_patch_tickets_id_body_rejected_403": "K432-API-015",
     "test_patch_tickets_id_body_not_found": "K432-API-016",
-    "test_patch_tickets_id_body_not_found_2": "K432-API-016",
+    "test_patch_tickets_id_body_not_found_2": {
+     "file": "apps/api/test/features/F4/attachments-attach.test.ts",
+     "mark": "K2066-AP-025"
+    },
     "test_patch_tickets_id_body_rejected_422": "K432-API-011",
     "test_patch_tickets_id_body_conflict": "K432-API-004",
     "test_patch_tickets_id_body_conflict_2": "K432-API-014",

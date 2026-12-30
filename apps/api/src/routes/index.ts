@@ -7,6 +7,7 @@ import { register as ai_connections } from "./ai_connections.js";
 import { register as approvals } from "./approvals.js";
 import { register as artifact_versions } from "./artifact_versions.js";
 import { register as artifacts } from "./artifacts.js";
+import { register as attachments } from "./attachments.js";
 import { register as audit_events } from "./audit_events.js";
 import { register as auth } from "./auth.js";
 import { register as bridge } from "./bridge.js";
@@ -75,6 +76,7 @@ export function registerAll(app: Hono<Vars>, deps: ContractDeps): void {
   approvals(app, deps);
   artifact_versions(app, deps);
   artifacts(app, deps);
+  attachments(app, deps);
   audit_events(app, deps);
   auth(app, deps);
   bridge(app, deps);

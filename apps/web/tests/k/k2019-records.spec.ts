@@ -2,10 +2,10 @@
 //   的：本物の道 /records（?ledger=<台帳の id>）。見た目は下絵と同じ部品（apps/web/features/V2/records/views.tsx の RecordsView）に口の答えを渡したもの。
 //   正の絵：下絵 /dev/mock/v2/v2-records の状態 default・list・stuck・other・switch・member・guest・import・import-target・import-draft・empty。
 //   口は k2019-records-mock.ts（台帳の形を読む口は K-2018 の listLedgerDefs）。行 ID（K2019-UI-…）は 11_tickets/K-2019.md の行の表と 1 対 1。
-//   自分のAI の案・AI が止まっている帯・閲覧のみの形は k2019-records-ai.spec.ts。下絵が準備中の形で描いた「<台帳の名前>を足す」は押せない形であることを見る。
+//   自分のAI の案・AI が止まっている帯・閲覧のみの形は k2019-records-ai.spec.ts。「<台帳の名前>を足す」の小窓の中は k2064-records-add.spec.ts（K-2064）。
 //   待つのは要素と口の数（固定の待ちは使わない）。画面に見えた物から裏の終わりを推さない（口に届いた体と、口の答えの後の形を見る）。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { expectArrived } from "../_lib/arrive";
 import { expectDisabled } from "../_lib/hydrated";
 import {
@@ -180,7 +180,7 @@ test("K2019-UI-004 役ごとの形：メンバー（一覧の meta が wide fals
   await expect(page.getByRole("button", { name: "案件を足す" })).toHaveCount(0);
 });
 
-test("K2019-UI-005 0 件（足せる人）：「まだ案件がありません」と「リストを取り込む」が出る。「案件を足す」は押せない形（title「案件を足す（準備中）」・押しても口を呼ばない）。台帳が 1 つも無ければ「まだ台帳がありません」と台帳の形への入口", async ({
+test("K2019-UI-005 0 件（足せる人）：「まだ案件がありません」と「リストを取り込む」が出る。「案件を足す」は押せる形。台帳が 1 つも無ければ「まだ台帳がありません」と台帳の形への入口", async ({
   page,
 }) => {
   const m = await mockRecords(page, { rows: { [DEALS.id]: [], [INVOICES.id]: [], [INQUIRIES.id]: [] } });
@@ -188,11 +188,7 @@ test("K2019-UI-005 0 件（足せる人）：「まだ案件がありません�
   const empty = page.getByRole("region", { name: "まだ案件がありません" });
   await expect(empty).toBeVisible();
   await expect(empty.getByRole("button", { name: IMPORT, exact: true })).toBeVisible();
-  const add = empty.getByRole("button", { name: "案件を足す" });
-  await expect(add).toHaveAttribute("aria-disabled", "true");
-  await expect(add).toHaveAttribute("title", "案件を足す（準備中）");
-  await add.dispatchEvent("click");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(empty.getByRole("button", { name: "案件を足す" })).toBeEnabled();
   expect(m.strays).toEqual([]);
   m.ledgers = [];
   await page.goto("/records");
@@ -388,22 +384,27 @@ test("K2019-UI-009 別の台帳に入れる：入れる台帳を「経理 › �
   await expect(page.getByRole("tab", { name: "カンバン" })).toHaveCount(0);
 });
 
-test("K2019-UI-010 下絵が準備中の形で描いた「案件を足す」：件が在る時も 0 件の時も aria-disabled（title「案件を足す（準備中）」）で、押しても口を呼ばず小窓も開かない", async ({
+test("K2019-UI-010 「案件を足す」：件が在る時も 0 件の時も押せる形で「（準備中）」の字が無く、押すと小窓が開く。やめると口を呼ばない", async ({
   page,
 }) => {
   const m = await mockRecords(page);
   await openRecords(page);
-  const add = page.getByRole("button", { name: "案件を足す" });
-  await expect(add).toHaveAttribute("aria-disabled", "true");
-  await expect(add).toHaveAttribute("title", "案件を足す（準備中）");
-  await add.dispatchEvent("click");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const openAndQuit = async (add: Locator): Promise<void> => {
+    await expect(add).not.toHaveAttribute("title", /準備中/);
+    await add.click();
+    const d = dialogOf(page, "案件を足す");
+    await d.getByRole("button", { name: "やめる", exact: true }).click();
+    await expect(d).toHaveCount(0);
+  };
+  await page.route(/\/api\/v1\/members(\?.*)?$/, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [], meta: {} }) }),
+  );
+  await openAndQuit(page.getByRole("button", { name: "案件を足す" }));
   m.rows[DEALS.id] = [];
   await page.reload();
-  const empty = page.getByRole("region", { name: "まだ案件がありません" }).getByRole("button", { name: "案件を足す" });
-  await expect(empty).toHaveAttribute("aria-disabled", "true");
-  await empty.dispatchEvent("click");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await openAndQuit(
+    page.getByRole("region", { name: "まだ案件がありません" }).getByRole("button", { name: "案件を足す" }),
+  );
   expect(m.strays).toEqual([]);
 });
 

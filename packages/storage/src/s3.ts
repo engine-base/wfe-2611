@@ -4,6 +4,8 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  HeadObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
   type S3ClientConfig,
@@ -11,6 +13,7 @@ import {
 import { randomUUID } from "node:crypto";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import type { ExternalSigner, ObjectMeta, StorageDriver } from "./index.js";
+import { noTailSlash } from "./slash.js";
 
 export interface S3Settings {
   endpoint: string;
@@ -34,6 +37,11 @@ export function s3Client(s: S3Settings): S3Client {
   return new S3Client(cfg);
 }
 const META_EXPIRES = "x-kaname-expires-at";
+/** 物が無い答えか（HEAD は体が無いので、名前でなく番号で返る置き場がある） */
+const isMissing = (e: unknown): boolean => {
+  const x = e as { name?: string; $metadata?: { httpStatusCode?: number } };
+  return x.name === "NoSuchKey" || x.name === "NotFound" || x.$metadata?.httpStatusCode === 404;
+};
 
 export function s3Driver(client: S3Like, bucket: string): StorageDriver & { exists(): Promise<boolean> } {
   return {
@@ -72,6 +80,45 @@ export function s3Driver(client: S3Like, bucket: string): StorageDriver & { exis
       };
       return { body: bytes, meta };
     },
+    async part(key, from, to) {
+      let out: { Body?: { transformToByteArray(): Promise<Uint8Array> }; ContentRange?: string };
+      try {
+        out = (await client.send(
+          new GetObjectCommand({ Bucket: bucket, Key: key, Range: `bytes=${from}-${to}` }),
+        )) as typeof out;
+      } catch (e) {
+        if (isMissing(e)) return null;
+        throw e;
+      }
+      if (!out.Body) return null;
+      const bytes = await out.Body.transformToByteArray();
+      // 範囲を読まずに全部を返す置き場も在る（そのときは ContentRange が無い）
+      return out.ContentRange ? bytes : bytes.subarray(from, to + 1);
+    },
+    async head(key) {
+      try {
+        const out = (await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }))) as {
+          ContentType?: string;
+          ContentLength?: number;
+          Metadata?: Record<string, string>;
+        };
+        const exp = out.Metadata?.[META_EXPIRES];
+        return {
+          size: out.ContentLength ?? 0,
+          contentType: out.ContentType ?? "application/octet-stream",
+          expiresAt: exp ? new Date(exp) : null,
+        };
+      } catch (e) {
+        if (isMissing(e)) return null;
+        throw e;
+      }
+    },
+    async list(prefix, limit) {
+      const out = (await client.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, MaxKeys: limit }))) as {
+        Contents?: { Key?: string }[];
+      };
+      return (out.Contents ?? []).flatMap((o) => (o.Key ? [o.Key] : []));
+    },
     async delete(key) {
       await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
       return true; // S3 の DeleteObject は無くても 204（存在の判定は get で）
@@ -103,18 +150,22 @@ export async function ensureBucket(client: S3Like, bucket: string): Promise<"exi
 export function s3Presigner(client: S3Client, endpoint: string, bucket?: string): ExternalSigner {
   const ep = new URL(endpoint);
   const head = ep.pathname.replace(/\/$/, "");
-  /** ブラウザが置き場へ直に置く上げ先（K-950）：大きさ（content-length）と種類（content-type）を署名に入れ、違う体は置き場が 403 で断る。
-   *  置き場の名前を知らなければ持たない（ObjectStore はローカルの上げ先を出す） */
-  const presignPut: ExternalSigner["presignPut"] = bucket
+  /** 参照の物を直に読む URL（K-2063）：渡された種類と名前（disposition・K-2066）で返させる。置き場の名前を知らなければ持たない */
+  const presignRead: ExternalSigner["presignRead"] = bucket
     ? (key, o) =>
         getSignedUrl(
           client,
-          new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: o.contentType, ContentLength: o.size }),
-          { expiresIn: o.ttlSec, signableHeaders: new Set(["content-length", "content-type"]) },
+          new GetObjectCommand({
+            Bucket: bucket,
+            Key: key,
+            ResponseContentType: o.contentType,
+            ResponseContentDisposition: o.disposition ?? `inline; filename="${o.fileName}"`,
+          }),
+          { expiresIn: o.ttlSec },
         )
     : undefined;
   return {
-    ...(presignPut ? { presignPut } : {}),
+    ...(presignRead ? { presignRead } : {}),
     async presignGet(url, ttlSeconds) {
       if (url.origin !== ep.origin || !url.pathname.startsWith(`${head}/`)) return null;
       const rest = url.pathname
@@ -133,7 +184,7 @@ export function s3Presigner(client: S3Client, endpoint: string, bucket?: string)
 /** 署名なしで確かめる先（K-133）。Supabase の S3 の口（…/storage/v1/s3）なら公開の読みの口（…/storage/v1/object/public/<バケット>/<鍵>）、
  *  ほかの S3 互換（MinIO・試験の偽の S3）は path-style の <口>/<バケット>/<鍵> */
 export function bucketPublicUrl(endpoint: string, bucket: string, key: string): string {
-  const ep = endpoint.replace(/\/+$/, "");
+  const ep = noTailSlash(endpoint);
   const k = key.split("/").map(encodeURIComponent).join("/");
   if (/\/storage\/v1\/s3$/.test(ep))
     return `${ep.replace(/\/s3$/, "/object/public")}/${encodeURIComponent(bucket)}/${k}`;
@@ -164,7 +215,7 @@ export async function checkBucketPrivate(o: PrivateCheck): Promise<"private" | "
   );
   try {
     const signed = await o.presigner.presignGet(
-      new URL(`${o.endpoint.replace(/\/+$/, "")}/${encodeURIComponent(o.bucket)}/${encodeURIComponent(key)}`),
+      new URL(`${noTailSlash(o.endpoint)}/${encodeURIComponent(o.bucket)}/${encodeURIComponent(key)}`),
       60,
     );
     if (!signed) throw new Error("非公開を確かめられない：確かめ用の物の署名 URL を作れない");
@@ -187,9 +238,9 @@ export async function provisionBucket(
   },
 ): Promise<0 | 1> {
   const made = await ensureBucket(o.client, o.bucket);
-  const under = `${o.endpoint.replace(/\/+$/, "")}/${o.bucket}/`;
+  const under = `${noTailSlash(o.endpoint)}/${o.bucket}/`;
   const pub = !!o.releaseBase && (o.releaseIsPublic?.(o.releaseBase) ?? false);
-  if (o.releaseBase && !pub && !`${o.releaseBase.replace(/\/+$/, "")}/`.startsWith(under)) {
+  if (o.releaseBase && !pub && !`${noTailSlash(o.releaseBase)}/`.startsWith(under)) {
     o.log(
       `[provision bucket] BRIDGE_RELEASE_BASE が置き場（${under}）の下にも、公開の置き場の形にもありません。BRIDGE_RELEASE_BASE=<STORAGE_ENDPOINT>/<STORAGE_BUCKET>/<頭> か https://github.com/<持ち主>/<置き場>/releases/download/<札> にする`,
     );

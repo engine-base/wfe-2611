@@ -299,7 +299,7 @@ const SLASH_ITEMS: readonly { icon: LucideIcon; name: string; hint: string; off?
   { icon: Quote, name: "引用", hint: "人の言葉・メール" },
   { icon: Code, name: "コードの囲み", hint: "等幅の囲み" },
   { icon: Minus, name: "区切りの線", hint: "横の線" },
-  { icon: ImageIcon, name: "画像", hint: "まだ使えません", off: true },
+  { icon: ImageIcon, name: "画像", hint: "画像のファイルを入れる" },
 ];
 
 /** 「/」の小窓：行の頭で「/」を打つと行の下に開く。打った字で絞る・↑↓ と Enter で選ぶ・Esc で閉じる */

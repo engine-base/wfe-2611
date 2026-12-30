@@ -1,4 +1,5 @@
 // 運営：開示資料の仮の値（K-2012・K-2026）。つじつま：版 3 つ（下書き 1・公開中 1・前の版 1）・サブプロセッサ 6 行・DPA の締結 3 社
+import { PDF_TYPE, type DpaForm } from "./disclosure-shape";
 import type { DisclosureVersionRow, OpsDisclosureViewProps } from "./views";
 
 const LIVE: DisclosureVersionRow = {
@@ -138,3 +139,27 @@ export const OPS_DISCLOSURE_READONLY: OpsDisclosureViewProps = { ...OPS_DISCLOSU
 
 /** 足す小窓の日の欄の min（今日 2026/12/27 の 30 日後） */
 export const OPS_DISCLOSURE_MIN_EFFECTIVE = "2027-01-26";
+
+// ---- DPA の雛形を置く（K-2063）。契約の文は書かない（名前も中身も見本と分かる字だけ）
+export const DPA_MOCK_TODAY = "2026-12-27";
+export const DPA_MOCK_MAX_BYTES = 20 * 1024 * 1024;
+/** 置く小窓に、もう入れてある形（ファイルは見本の名前だけの空でない物） */
+export const dpaMockForm = (): DpaForm => ({
+  file: new File(["見本"], "見本の雛形.pdf", { type: PDF_TYPE }),
+  checkedOn: "2026-12-25",
+  note: "見本の確かめ",
+});
+/** 置いた後で、まだ会社に出ていない（次の版の下書きに載っている） */
+export const OPS_DISCLOSURE_DPA_PENDING: OpsDisclosureViewProps = {
+  ...OPS_DISCLOSURE,
+  versions: OPS_DISCLOSURE.versions.map((v) =>
+    v.status === "draft" ? { ...v, changed: "DPA の雛形 第 3 版を追加" } : v,
+  ),
+  dpa: {
+    version: "第 3 版",
+    checked: "2026/12/25 法務確認・見本の確かめ",
+    file: "見本の雛形.pdf（1.2MB）",
+    placed: "12/27 10:00・高本 聖斗",
+    live: false,
+  },
+};

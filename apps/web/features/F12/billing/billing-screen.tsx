@@ -55,7 +55,7 @@ export function BillingScreen() {
       return (
         <PageBody labelledBy={forbidden ? "noaccess" : "billing-error"}>
           {forbidden ? (
-            <NoAccess acts={["/tickets"]} />
+            <NoAccess acts={[null, "/tickets"]} />
           ) : (
             <ErrorState code={PAGE_ERROR.loadFailed} acts={[() => void q.refetch()]} />
           )}

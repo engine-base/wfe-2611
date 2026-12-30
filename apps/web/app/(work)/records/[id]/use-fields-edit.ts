@@ -5,7 +5,7 @@
 import { useRef, useState } from "react";
 import { notify } from "@/components/k";
 import { gripLive, useGripOrder } from "@/features/F9/settings/use-grip-order";
-import { typeText, type LedgerFieldA, type LedgerTypeA } from "@/features/V2/ledger-def/to-view";
+import { limitOf, typeText, type LedgerFieldA, type LedgerMetaA } from "@/features/V2/ledger-def/to-view";
 import type { RecordDetailActs, RecordFieldsEdit } from "@/features/V2/record-detail/views";
 import type { LedgerA } from "@/features/V2/records/answer";
 import { call } from "@/lib/api/call";
@@ -38,11 +38,13 @@ export interface FieldsEditApi {
 
 export function useFieldsEdit(o: {
   ledger: LedgerA;
-  types: readonly LedgerTypeA[];
+  /** 口の meta（足せる種類と上限） */
+  meta: Pick<LedgerMetaA, "field_types" | "limits">;
   /** 決めた後・409 の後に、台帳の形と 1 件を読み直す */
   reload: () => Promise<void>;
 }): FieldsEditApi {
-  const { ledger, types, reload } = o;
+  const { ledger, meta, reload } = o;
+  const types = meta.field_types;
   const [lines, setLines] = useState<readonly Line[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
@@ -110,6 +112,12 @@ export function useFieldsEdit(o: {
       ? {
           defs: shown.map((l) => ({ id: l.id, name: l.name, type: typeText(l, types), required: l.required })),
           types: types.map((t) => t.label),
+          optionTypes: types.filter((t) => t.has_options).map((t) => t.label),
+          limits: {
+            name: limitOf(meta, "name_chars"),
+            options: limitOf(meta, "options"),
+            optionChars: limitOf(meta, "option_chars"),
+          },
           ledgerDefHref: "/settings/ledgers",
           busy,
           grip: gripLive(grip, busy),
@@ -120,11 +128,10 @@ export function useFieldsEdit(o: {
       onFieldsOpen: () => setLines(ledger.fields.map(lineOf)),
       onFieldsClose: close,
       onFieldsDone: () => void save(),
-      onFieldAdd: (name, label) => {
+      onFieldAdd: (name, label, options) => {
         const type = types.find((t) => t.label === label);
         if (!lines || !type) return;
         made.current += 1;
-        const options = type.has_options ? [] : null;
         setLines([...lines, { id: `new-${made.current}`, name, type: type.key, required: false, options, role: null }]);
       },
       onFieldRemove: (id) => {

@@ -8,6 +8,7 @@
 //     番号と題名のリンクは、広い幅（1024 以上）では移らずに右に詳細を開く（onOpen が開いたら移らない・修飾キーつきは移る）
 //   K-1594：一覧・グループの一覧は親子の木（tree を渡したとき）。行は口が返した木の並び（親 → 子 → 孫・50 行ずつ・K-1675）で、閉じた親の子孫の行は描かない（tr を出さない）。
 //     行に id（つまみの aria-controls が指す）・data-depth（字下げの段 0〜2）・data-level（木の上の段 1〜）・data-ctx（絞り込みの外の親）。
+//   K-2069：状態・担当者・グループでまとめる（groups を渡したとき）は、口が返したまとまりの順に見出しの行（名前と全部の件数）を付ける。期限の区切りはしない（list-row-groups.ts）
 //     題名の列に字下げ・つまみ・子の数・札（list-tree-cell.tsx）。絞り込みの外の親は選ぶ印を出さず（セルは空）、期限切れの印も出さない（字を薄く）
 import { Bot, Flame, Repeat } from "lucide-react";
 import type { Route } from "next";
@@ -16,12 +17,14 @@ import { Fragment, memo, type MouseEvent, type ReactNode } from "react";
 import { Avatar, Checkbox, ColorTag, colorOf } from "@/components/k";
 import { HandedMark } from "@/features/F7/due/due-mark";
 import * as F7 from "@/features/F7/list-slots";
+import { isPlainClick } from "@/lib/plain-click";
 import { COLUMN_LABEL, type ColumnKey } from "./list-columns";
 import { indentOf, type TreeRow } from "./list-tree";
 import { TreeTitle, treeRowId, type TreeCellProps } from "./list-tree-cell";
 import "./list-tree.css";
 import type { TreeView } from "./use-list-tree";
 import { ListMore } from "./list-more";
+import { groupRows, type RowGroups } from "./list-row-groups";
 import type { ListItem, ReadError } from "./use-ticket-list";
 import "@/features/F7/overview/tones.css";
 
@@ -85,7 +88,7 @@ export type OpenRow = (row: ListItem) => boolean;
 
 function openClick(row: ListItem, onOpen: OpenRow | undefined) {
   return (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!onOpen || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!onOpen || !isPlainClick(e)) return;
     if (onOpen(row)) e.preventDefault();
   };
 }
@@ -332,6 +335,8 @@ export interface ListTableProps {
   stale?: boolean;
   /** 親子の木（K-1594）。渡したら rows の代わりに木の並びで描く（期限の区切りはしない） */
   tree?: TreeView;
+  /** 行のまとまり（K-2069）。渡したら見出しを付けて描く（tree・sections より先に見る） */
+  groups?: RowGroups;
   /** くり返すチケットの印（チケットの id → 印の字・K-2022）。列 repeat の升に出す */
   marks?: ReadonlyMap<string, string>;
   /** 選ぶ印を押せる形にする（渡さない下絵は押せない形） */
@@ -342,14 +347,14 @@ export interface ListTableProps {
 
 type BodyProps = Pick<
   ListTableProps,
-  "rows" | "columns" | "sections" | "onOpen" | "openId" | "tree" | "marks" | "pick" | "pickWait"
+  "rows" | "columns" | "sections" | "groups" | "onOpen" | "openId" | "tree" | "marks" | "pick" | "pickWait"
 > & {
   selectable: boolean;
 };
 
-function Body({ rows, columns, sections, selectable, onOpen, openId, tree, marks, pick, pickWait }: BodyProps) {
+function Body({ rows, columns, sections, groups, selectable, onOpen, openId, tree, marks, pick, pickWait }: BodyProps) {
   const pickOf = (id: string) => (pick ? { picked: pick.ids.has(id), onPick: pick.onPick } : { pickWait });
-  if (tree)
+  if (tree && !groups)
     return tree.rows.map((node) => (
       <Row
         key={node.id}
@@ -375,6 +380,19 @@ function Body({ rows, columns, sections, selectable, onOpen, openId, tree, marks
       {...pickOf(r.id)}
     />
   );
+  const span = columns.length + (selectable ? 1 : 0);
+  if (groups)
+    return groupRows(rows, groups).map((g) => (
+      <Fragment key={g.key}>
+        <tr className="k-list-section" data-group={g.key}>
+          <td colSpan={span}>
+            {g.label}
+            {g.count === null ? null : <span className="k-list-dim"> {g.count} 件</span>}
+          </td>
+        </tr>
+        {g.rows.map(row)}
+      </Fragment>
+    ));
   if (!sections) return rows.map(row);
   const now = Date.now();
   return SECTIONS.map((s) => {
@@ -383,7 +401,7 @@ function Body({ rows, columns, sections, selectable, onOpen, openId, tree, marks
     return (
       <Fragment key={s.key}>
         <tr className="k-list-section" data-section={s.key}>
-          <td colSpan={columns.length + (selectable ? 1 : 0)}>{s.label}</td>
+          <td colSpan={span}>{s.label}</td>
         </tr>
         {mine.map(row)}
       </Fragment>
@@ -404,6 +422,7 @@ export function ListTable({
   openId = null,
   stale = false,
   tree,
+  groups,
   marks,
   pick,
   pickWait = false,
@@ -441,6 +460,7 @@ export function ListTable({
               openId={openId}
               pickWait={pickWait}
               {...(tree ? { tree } : {})}
+              {...(groups ? { groups } : {})}
               {...(marks ? { marks } : {})}
               {...(pick ? { pick } : {})}
             />

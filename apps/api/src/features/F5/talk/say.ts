@@ -3,6 +3,7 @@
 //     DB の関数 app.clone_talk_say（20261125023800・関門 C2）を 1 回呼ぶ＝人の言葉の行・待っている仕事・証跡が 1 つの取引。
 //     seeing（右のパネルで見ている物・K-2062）が在る時だけ、話した人の文脈で app.clone_talk_say_seeing を呼ぶ＝その人の権限の中で AI の文脈を組んで言う。
 //       withTenant は使わない：要求の取引に入り、commit が答えの後になるので、下の runServerTalk が仕事を見つけられない
+//     付けるファイル attachment_ids（K-2066）が在る時だけ、確かめる → 言う → 付けるを 1 文でする app.clone_talk_say_files を同じ文脈で呼ぶ
 //     言うのは自分の AI との会話（clone）だけ。チケットの会話・作る画面の会話は種類ごとの口（K-763・K-774）が同じ app.talk_enqueue を通る。
 //   止める：app.talk_stop を 1 回呼ぶ。種類を問わない。動いている仕事には止める合図・待っている仕事は取りやめ・止める物が無ければ none。
 //   持ち主でない・無い・消した・別の会社の会話は、入口（行の守り）が先に 404。口に来るのは見えるのに関数が not_found／null を返す物で、入口と同じ体の 404。
@@ -10,6 +11,7 @@
 import type pg from "pg";
 import { kanameError } from "@kaname/errors";
 import type { Hook, HookArgs, HookReply } from "../../../contract/deps.js";
+import { attachmentIdsOf, attachmentReply } from "../../F4/attachments/use.js";
 import { rawBody } from "../delegate/bridge.js";
 import { afterReply } from "../../F1/password-reset/after-reply.js";
 import { callNow } from "../../F3/embedding/query.js";
@@ -57,12 +59,26 @@ export function checkSay(
   return { ok: true, text, provider: provider === "chatgpt" ? "chatgpt" : "claude" };
 }
 
-/** 自分の AI との会話に言う体：checkSay に、任意の seeing（K-2062）を足した形。チケットの口は checkSay のままなので seeing を受けない */
-function checkCloneSay(
+type Say = { text: string; provider: "claude" | "chatgpt" };
+/** 言う体に、任意の attachment_ids（K-2066）を足した形（チケットの口もこれを使う） */
+export function checkSayFiles(
   body: Record<string, unknown>,
-): { ok: true; text: string; provider: "claude" | "chatgpt"; seeing: Seeing | null } | { ok: false; details: Issue[] } {
-  const { seeing, ...rest } = body;
+): ({ ok: true; files: string[] } & Say) | { ok: false; details: Issue[] } {
+  const { attachment_ids: sent, ...rest } = body;
   const say = checkSay(rest);
+  const files = attachmentIdsOf(sent);
+  if (say.ok && files.ok) return { ...say, files: files.ids };
+  return { ok: false, details: [...(say.ok ? [] : say.details), ...(files.ok ? [] : [files.issue])] };
+}
+
+interface CloneSay extends Say {
+  seeing: Seeing | null;
+  files: string[];
+}
+/** 自分の AI との会話に言う体：checkSayFiles に、任意の seeing（K-2062）を足した形。チケットの口は seeing を受けない */
+function checkCloneSay(body: Record<string, unknown>): ({ ok: true } & CloneSay) | { ok: false; details: Issue[] } {
+  const { seeing, ...rest } = body;
+  const say = checkSayFiles(rest);
   const seen = "seeing" in body ? checkSeeing(seeing) : null;
   if (say.ok && (seen === null || seen.ok)) return { ...say, seeing: seen === null ? null : seen.seeing };
   return { ok: false, details: [...(say.ok ? [] : say.details), ...(seen === null || seen.ok ? [] : seen.details)] };
@@ -87,8 +103,21 @@ export function talkSayHooks(pool: pg.Pool, ai?: AiTalkDeps): Record<string, Hoo
   };
   const userOf = (a: HookArgs) => a.ctx.userId!;
   /** 言う関数を選んで呼ぶ。ChatGPT を選んだ時だけ、サーバーの側で動かす仕事を作る（K-1952）。ほかは本人の PC の AI */
-  const sayTo = (a: HookArgs, p: { text: string; provider: "claude" | "chatgpt"; seeing: Seeing | null }) => {
+  const sayTo = (a: HookArgs, p: CloneSay) => {
     const op = "sendConversationMessage";
+    if (p.files.length) {
+      const seeing = p.seeing && {
+        label: p.seeing.label,
+        ticket_id: p.seeing.ticketId,
+        page_id: p.seeing.pageId,
+      };
+      return call(
+        op,
+        "select app.clone_talk_say_files($1, $2, $3, $4::jsonb, $5::uuid[]) as v",
+        [a.id, p.text, p.provider, seeing && JSON.stringify(seeing), p.files],
+        a.ctx,
+      );
+    }
     if (p.seeing)
       return call(
         op,
@@ -114,6 +143,8 @@ export function talkSayHooks(pool: pg.Pool, ai?: AiTalkDeps): Record<string, Hoo
         if (!p.ok) return invalid(p.details);
         const v = await sayTo(a, p);
         if (v === "down" || !v) return unavailable();
+        const file = attachmentReply(v);
+        if (file) return file;
         const refused = typeof v["error"] === "string" ? v["error"] : null;
         if (refused === "not_found") return notFound();
         // ChatGPT と連携していない人が ChatGPT を選んだ（画面は連携した人にだけ選ばせる）

@@ -4,9 +4,9 @@
 #   続きの鍵は文字（base64url）：KEY_CURSOR_OPS（05_flow/build_api.py・apps/api/src/contract/op.ts）に 2 つの口を足した（K-754 と同じ）。
 #   limit の上限は LIST_DETAILS の limit_max（一覧 100・行 200）。作り手 qtype が limit の形に書く（QUERY_RANGES は limit の言葉を受けない）
 
-# 会話の行（MessageView・鍵ちょうど 8）。passed は作る画面の会話で人が AI に渡した欄・proposal は AI の案（kind proposal の行だけ）・took は段 6 では常に null
+# 会話の行（MessageView・鍵ちょうど 9）。attachments は付いたファイルの並び { id, name, mime, size, is_image }（K-2066）。passed は作る画面の会話で人が AI に渡した欄・proposal は AI の案（kind proposal の行だけ）・took は段 6 では常に null
 _MESSAGE = {"id": "uuid", "who": "string", "text": "string", "at": "string", "job_id": "uuid?",
-            "passed": "array", "proposal": "object?", "took": "object?"}
+            "passed": "array", "proposal": "object?", "attachments": "array", "took": "object?"}
 RESPONSES = {
     # 1 つの会話の今（ConversationView・鍵ちょうど 6）。messages は新しい 50 件を古い順に。work は動いている・答えを待っている仕事
     "getConversation": ("ConversationView", {"conversation": "object", "messages": "array", "has_more": "boolean",

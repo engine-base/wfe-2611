@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 import type { Doc } from "@kaname/contracts";
 import { Badge, Button, DateField, KSelect, TextField, colorOf, type KOption } from "@/components/k";
+import { FileArea, LOCAL_ATTACH, useTalkFiles } from "@/components/k/talk";
 import { initialBody } from "@/features/F4/create-ticket/create-body";
 import { ParentSlot } from "@/features/F4/create-ticket/create-slots";
 import { NotifyPicker } from "@/features/F4/create-ticket/notify-picker";
@@ -155,6 +156,7 @@ function Props() {
 
 /** 作る面の欄（form）。頭（CreateHead）と会話の枠は呼び手が置く */
 export function NotionCreateForm({ title = "", body = "", checks = [], marks = {}, links }: NotionCreateFormProps) {
+  const files = useTalkFiles(LOCAL_ATTACH);
   const template = body === "";
   const doc = template ? initialBody({ body_template: TEMPLATE_TASK }).doc : docOfLines(body);
   return (
@@ -190,12 +192,7 @@ export function NotionCreateForm({ title = "", body = "", checks = [], marks = {
         <SpecsItem mode="create" lines={checks} onChange={noop} onAskAi={noop} />
       </section>
       <div className="k-f4d-links">{links ?? <CreateLinkList rows={[]} />}</div>
-      <div className="k-create-drop" role="group" aria-label="ファイルを置く" aria-disabled="true">
-        ファイルをここに置くか、貼り付ける
-        <Button variant="outlined" size="sm" disabled title="ファイルを選ぶ（まだ使えません）">
-          ファイルを選ぶ
-        </Button>
-      </div>
+      <FileArea up={files} className="k-create-drop" />
       <NotifyPicker people={PEOPLE} chosen={[]} onChange={noop} />
     </form>
   );

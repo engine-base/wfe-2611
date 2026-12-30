@@ -1,0 +1,51 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "packages/db/migrations/20261230150000_ops_first_permit.sql",
+    "05_flow/screen_api.d/K-1005.py"
+   ],
+   "tests": [
+    "apps/api/test/features/F12/k2071-first-permit.test.ts",
+    "apps/api/test/features/F12/ops-llm.test.ts",
+    "apps/api/test/features/F12/ops-plans-write.test.ts",
+    "apps/api/test/features/F12/ops-plan-shape.test.ts",
+    "apps/api/test/features/F12/plan-trial.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230150000_ops_first_permit.sql",
+    "apps/web/features/V2/ops-llm/views.tsx",
+    "apps/web/features/V2/llm-routes/shape.ts",
+    "apps/web/tests/_lib/e2e-4.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2068-ops-llm-stop.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/billing/plan-shape.ts",
+    "apps/web/features/F12/billing/use-plans.ts",
+    "apps/web/features/F12/billing/plan-row.tsx",
+    "apps/web/tests/_lib/e2e-4.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2068-ops-plan-add.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/billing/plan-shape.ts",
+    "apps/web/features/F12/billing-setup/setup-shape.ts",
+    "apps/web/features/F12/ops2/plans-shape.ts",
+    "apps/web/features/V2/llm-routes/shape.ts",
+    "apps/web/tests/k/ops-plans-mock.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2071-unlimited-plan.test.ts"
+   ]
+  }
+ ]
+}

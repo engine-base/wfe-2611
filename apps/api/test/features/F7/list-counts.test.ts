@@ -27,7 +27,7 @@ let f: Fixture;
 const world = (prefix = "EG") => makeWorld(f, prefix);
 const make = (w: World, o: Parameters<typeof makeT>[2] = {}) => makeT(f, w, o);
 const NOW = "2026-11-20T03:00:00Z"; // 日本時間 2026-11-20 12:00
-const KEYS = ["ai", "approve", "assigned", "handed", "overdue", "today"];
+const KEYS = ["ai", "approve", "assigned", "handed", "overdue", "today", "week"];
 
 beforeAll(async () => {
   f = await setupList();
@@ -76,11 +76,11 @@ async function scenario() {
 }
 
 describe("K-474 一覧の上の数の札：何を数えるか", () => {
-  it("K474-API-001 鍵はちょうど 6 つ（overdue・today・assigned・ai・approve・handed）で、どれも 0 以上の整数。チケットが 1 件も無い会社では全部 0（null にしない）", async () => {
+  it("K474-API-001 鍵はちょうど 7 つ（overdue・today・week・assigned・ai・approve・handed）で、どれも 0 以上の整数。チケットが 1 件も無い会社では全部 0（null にしない）", async () => {
     const w = await world();
     const empty = await counts(w.me, "view=mine&limit=1"); // 1 件も返らない答えにも counts は付く（行が 0 件でも数える）
     expect(Object.keys(empty).sort()).toEqual(KEYS);
-    expect(empty).toEqual({ overdue: 0, today: 0, assigned: 0, ai: 0, approve: 0, handed: 0 });
+    expect(empty).toEqual({ overdue: 0, today: 0, week: 0, assigned: 0, ai: 0, approve: 0, handed: 0 });
     const s = await scenario();
     at();
     const got = await counts(s.w.me);
@@ -185,7 +185,7 @@ describe("K-474 一覧の上の数の札：いつ付くか・変わらないも�
     const s = await scenario();
     at();
     const base = await counts(s.w.me);
-    expect(base).toEqual({ overdue: 2, today: 1, assigned: 4, ai: 1, approve: 1, handed: 0 });
+    expect(base).toEqual({ overdue: 2, today: 1, week: 1, assigned: 4, ai: 1, approve: 1, handed: 0 });
     const stage = (await f.admin.query<{ s: string }>("select stage_id as s from tickets where id = $1", [s.a]))
       .rows[0]!.s;
     for (const q of [
@@ -217,7 +217,7 @@ describe("K-474 一覧の上の数の札：いつ付くか・変わらないも�
       )
     ).rows[0]!.id;
     await setCols(f, draft, { draft_import_id: imp });
-    expect(await counts(s.w.me)).toEqual({ overdue: 2, today: 1, assigned: 4, ai: 1, approve: 1, handed: 0 });
+    expect(await counts(s.w.me)).toEqual({ overdue: 2, today: 1, week: 1, assigned: 4, ai: 1, approve: 1, handed: 0 });
   });
 
   it("K474-API-011 権限が変わった後：担当のチケットは、担当者のグループの権限を外されても担当として数える。消したら数が減る（見えなくなったものは数えない）", async () => {

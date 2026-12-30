@@ -17,6 +17,8 @@ export { ME, SALES, TASK, idOf, item, ok, type ListMock, type Reply };
 export interface Counts {
   overdue: number;
   today: number;
+  /** 今日から今週の日曜まで（K-2069）。前の形の答えには無い */
+  week?: number;
   assigned: number;
   ai: number;
   approve: number;

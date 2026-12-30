@@ -491,6 +491,18 @@ POLICIES: dict[str, list[dict]] = {
                            "rationale": "上げた物は書き終えるまで本人だけの物。書くのは関数 app.knowledge_upload_start・knowledge_upload_done・bridge_knowledge_upload_result だけ", "source": ["D-200.17"]}],
     "knowledge_upload_settings": [{"name": "knowledge_upload_settings_tenant_read", "operation": "select", "role": "member", "predicate": "tenant_id = app.tenant_id()",
                                    "rationale": "受ける大きさや数は運営が決める値。会社の人は自分の会社の行を読むだけで、書けない（今効く値は関数 app.knowledge_upload_rules が返す）", "source": ["D-200.17"]}],
+    # ファイルを付ける（K-2066・D-218）：付いた先が見える人だけが読む。判定は関数 app.attachment_seen の 1 か所（まだ付けていない物は本人だけ・ほかの種類の持ち主は前からの層のまま）
+    "attachments": [
+        {"name": "attachments_tenant_read", "operation": "select", "role": "member",
+         "predicate": f"tenant_id = {T} AND app.attachment_seen(id, owner_type, owner_id, scope_id, uploaded_by)",
+         "rationale": "付いた先（チケット・書き込み・自分の会話）が見える人だけ。まだ付けていない物は上げた本人だけ", "source": ["D-218", "D-026.1", "D-058.5", "D-073.1"]},
+        {"name": "attachments_permission_write", "operation": "insert,update,delete", "role": "member",
+         "predicate": f"tenant_id = {T} AND has_permission({U}, 'attachments', scope_id, 'edit')",
+         "rationale": "権限＝誰に×何に×どの層で×できること", "source": ["D-073.1", "D-073.2", "D-073.3"]},
+        ops_read("attachments"),
+    ],
+    "attachment_settings": [{"name": "attachment_settings_tenant_read", "operation": "select", "role": "member", "predicate": "tenant_id = app.tenant_id()",
+                             "rationale": "受ける大きさや数は運営が決める値。会社の人は自分の会社の行を読むだけで、書けない（今効く値は関数 app.attachment_rules が返す）", "source": ["D-218"]}],
     # 1 人ずつの「自分のAI でスキルを使う」と使った記録（K-2021・D-200.9）：読めるのは自分の行だけ。書くのは security definer の関数だけ
     "member_skill_uses": [{"name": "member_skill_uses_own", "operation": "select", "role": "member",
                            "predicate": "tenant_id = app.tenant_id() AND member_id = app.user_id()",

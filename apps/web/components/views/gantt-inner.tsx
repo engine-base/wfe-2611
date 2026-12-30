@@ -14,7 +14,7 @@ export default function GanttInner({ tasks, links, onSelect }: GanttInnerProps) 
     { unit: "week", step: 1, format: "w週" },
   ];
   return (
-    <Willow>
+    <Willow fonts={false}>
       <Gantt
         tasks={tasks}
         links={links}

@@ -46,7 +46,9 @@ const rect = (l: Locator) =>
 test("K1435-MK-001 部品のファイル：kselect.tsx は口を呼ばない（call(・fetch(・useQuery( が無い）。kselect.css に #色・rgb(・生の px が無く、正本の部品の名前（--k-c-kselect-height・--k-c-kselect-bar-height・--k-c-kselect-popup-border・--k-c-kselect-popup-size-width・--k-c-kselect-popup-size-height・--k-c-kselect-item-height・--k-c-kselect-foot-border-top）を使う", () => {
   const tsx = SRC("components/k/kselect.tsx");
   for (const bad of ["call(", "fetch(", "useQuery("]) expect(tsx, bad).not.toContain(bad);
-  const css = SRC("components/k/kselect.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = SRC("components/k/kselect.css")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\((?:max|min)-width: \d+px\)/g, ""); // 幅の区切り（正本の決まりの外）は生の値に数えない
   expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   expect(css).not.toMatch(/rgba?\(/);
   expect(css.match(/(?<![\w-])\d+(\.\d+)?px\b/g) ?? []).toEqual([]);

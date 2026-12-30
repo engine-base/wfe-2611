@@ -6,6 +6,7 @@
 //     まとまりは行（data・limit）に入れず、全部のまとまりの名前・件数・範囲を meta.groups に付ける（どの頁でも全部の分の値）
 import type { GanttGroupHead } from "@kaname/contracts";
 import type { Period, Span } from "./gantt.js";
+import { countIn, groupBones, groupKeyOf } from "./group-heads.js";
 import { buildTree, type Bone, type Tree } from "./tree.js";
 
 export const GANTT_GROUPS = ["assignee", "milestone"] as const;
@@ -28,8 +29,6 @@ export interface GanttGroups {
   period: Period | null;
 }
 
-/** 「なし」のまとまりの木の上の id（続きの鍵は 16 バイトの id しか持てないので、使われない全部 0 の uuid） */
-const NONE_ID = "00000000-0000-0000-0000-000000000000";
 /** 「なし」の行の位置に足す日数（DB の date の日の数は 22 億まで＝必ずほかの後ろ） */
 const NONE_AT = 1e10;
 const DAY_MS = 86_400_000;
@@ -45,12 +44,10 @@ export function buildGanttGroups(bones: readonly GroupBone[]): GanttGroups {
   for (const b of bones) {
     const { start, end } = spanOf(b);
     const [from, to] = [min(start, end), max(start, end)];
-    const key = b.groupId ?? NONE_ID;
+    const key = groupKeyOf(b);
     const had = heads.get(key);
     heads.set(key, {
-      id: b.groupId,
-      name: b.groupId === null ? null : (b.groupName ?? ""),
-      count: (had?.count ?? 0) + 1,
+      ...countIn(b, had),
       start: had ? min(had.start, from) : from,
       end: had ? max(had.end, to) : to,
     });
@@ -59,8 +56,7 @@ export function buildGanttGroups(bones: readonly GroupBone[]): GanttGroups {
     // k1 は大きい方が先（tree.ts）なので、期限の早い順は符号を返す
     rows.push({ id: b.id, parentId: key, context: false, k0, k1: -dayNo(end) });
   }
-  const parents = [...heads.keys()].map((id): Bone => ({ id, parentId: null, context: true, k0: null, k1: 0 }));
-  const whole = buildTree([...rows, ...parents], "asc");
+  const whole = buildTree([...rows, ...groupBones(heads.keys())], "asc");
   return {
     tree: { ...whole, rows: whole.rows.filter((r) => !heads.has(r.id)), contextTotal: 0 },
     spans: new Map(bones.map((b) => [b.id, spanOf(b)])),

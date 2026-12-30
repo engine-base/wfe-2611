@@ -12,6 +12,15 @@ export const id = (n: number): string => `0193c5a0-0000-7000-8000-${String(0x201
 export const SALES = { id: id(1), name: "営業", color: "blue" };
 export const DEV = { id: id(2), name: "受託開発", color: "teal" };
 
+export const ACCT = { id: id(3), name: "経理", color: "amber" };
+/** グループの口の答え（会社のいちばん上は parent_id が null） */
+export const SCOPES = [
+  { id: id(9), name: "会社", color: "gray", parent_id: null, position: 1 },
+  { ...SALES, parent_id: id(9), position: 1 },
+  { ...DEV, parent_id: id(9), position: 2 },
+  { ...ACCT, parent_id: id(9), position: 3 },
+];
+
 export interface StageA {
   id: string;
   name: string;
@@ -74,7 +83,13 @@ export const metaOf = (o: Partial<MetaA> = {}): MetaA => ({
   ...o,
 });
 const stages = (base: number, rows: [string, string, boolean?][]): StageA[] =>
-  rows.map(([name, color_key, done], i) => ({ id: id(base + i), name, color_key, done: done === true, position: i + 1 }));
+  rows.map(([name, color_key, done], i) => ({
+    id: id(base + i),
+    name,
+    color_key,
+    done: done === true,
+    position: i + 1,
+  }));
 const fields = (base: number, rows: [string, string, boolean, (string[] | null)?, (string | null)?][]): FieldA[] =>
   rows.map(([name, type, required, options, role], i) => ({
     id: id(base + i),
@@ -158,8 +173,14 @@ export interface Mock {
   saves: { id: string; body: Record<string, unknown> }[];
   /** 頼む口に来た体 */
   asks: unknown[];
+  /** 台帳を足す口に来た体（K-2064） */
+  creates: Record<string, unknown>[];
+  /** グループの口（listScopes）を読んだ回数と、次の答え（1 回だけ） */
+  scopeReads: number;
+  scopesNext: Reply | null;
   /** 次の保存・次の頼むの答えを替える（1 回だけ） */
   failNext: Reply | null;
+  createNext: Reply | null;
   askNext: Reply | null;
   /** 書く口（保存・頼む）の答えを止める（hold を呼ぶと答える） */
   hold: (() => void) | null;
@@ -173,13 +194,25 @@ export async function mockLedgerDefs(page: Page, o: { defs?: DefA[]; meta?: Part
     reads: 0,
     saves: [],
     asks: [],
+    creates: [],
+    scopeReads: 0,
+    scopesNext: null,
     failNext: null,
+    createNext: null,
     askNext: null,
     hold: null,
     held: null,
   };
   const json = (route: Route, status: number, body: unknown) =>
     route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+  // 「台帳を足す」小窓のグループ（K-2064）：会社のいちばん上 1 つと、その下の 3 つ
+  await page.route(/\/api\/v1\/scopes(\?.*)?$/, (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    m.scopeReads += 1;
+    const f = m.scopesNext;
+    m.scopesNext = null;
+    return f ? json(route, f.status, f.body) : json(route, 200, { data: SCOPES, meta: {} });
+  });
   await page.route(/\/api\/v1\/ledger-defs(\/[^/?]+)?(\?.*)?$/, async (route) => {
     const req = route.request();
     const target = new URL(req.url()).pathname.split("/").pop()!;
@@ -193,6 +226,28 @@ export async function mockLedgerDefs(page: Page, o: { defs?: DefA[]; meta?: Part
       const f = m.askNext;
       m.askNext = null;
       return f ? json(route, f.status, f.body) : json(route, 200, { data: { asked: 1 } });
+    }
+    if (req.method() === "POST" && target === "ledger-defs") {
+      const sent = req.postDataJSON() as Record<string, unknown>;
+      m.creates.push(sent);
+      if (m.held) await m.held;
+      const f = m.createNext;
+      m.createNext = null;
+      if (f) return json(route, f.status, f.body);
+      const scope = SCOPES.find((x) => x.id === sent["scope_id"]);
+      const made: DefA = {
+        id: id(20 + m.creates.length),
+        name: String(sent["name"]),
+        version: 1,
+        group: scope ? { id: scope.id, name: scope.name, color: scope.color } : null,
+        count: 0,
+        can_edit: true,
+        stages: [],
+        fields: [],
+        ...REST,
+      };
+      m.defs = [...m.defs, made];
+      return json(route, 201, { data: made });
     }
     if (req.method() !== "PATCH") return json(route, 405, { error: "method_not_allowed" });
     const body = req.postDataJSON() as Record<string, unknown>;

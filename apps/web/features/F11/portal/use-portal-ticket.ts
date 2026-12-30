@@ -6,6 +6,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { call, type CallErr } from "@/lib/api/call";
+import { fileRefs, type AttachmentView } from "@/lib/attachments";
 import { momentOf } from "./when";
 import type { WorkMessage, WorkTicket } from "./work";
 
@@ -22,7 +23,15 @@ const str = (v: unknown): string => (typeof v === "string" ? v : "");
 const obj = (v: unknown): Record<string, unknown> =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 
-/** 口の答えを画面の形に直す。拾うのは題・段・本文・詳細と、やり取りの行の 6 つの欄だけ（担当・期限・確認項目などは拾わない） */
+/** 付いたファイル（K-2066）。拾うのは id・名前・画像かの 3 つだけ */
+function filesOf(v: unknown): Pick<WorkMessage, "files"> {
+  const list = (Array.isArray(v) ? v : []).filter(
+    (f: unknown) => str(obj(f)["id"]) !== "" && str(obj(f)["name"]) !== "",
+  );
+  return list.length > 0 ? { files: fileRefs(list as AttachmentView[]) } : {};
+}
+
+/** 口の答えを画面の形に直す。拾うのは題・段・本文・詳細と、やり取りの行の 7 つの欄だけ（担当・期限・確認項目などは拾わない） */
 export function toPortalTicket(raw: unknown): PortalTicketData {
   const d = obj(raw);
   const t = obj(d["ticket"]);
@@ -38,6 +47,7 @@ export function toPortalTicket(raw: unknown): PortalTicketData {
         at: momentOf(str(r["at"])),
         text: str(r["text"]),
         ...(r["from_request"] === true ? { from_request: true } : {}),
+        ...filesOf(r["attachments"]),
       };
     }),
   };

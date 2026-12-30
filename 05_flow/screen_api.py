@@ -432,7 +432,7 @@ INPUTS = {
                                            "parent_ticket_id": "uuid", "estimate_minutes": "any",
                                            "notify_member_ids": "uuid[]", "draft_id": "uuid", "source_draft_id": "uuid",
                                            "body": "object", "fields": "object", "specs": "string[]", "links": "array",
-                                           "duplicate_of": "uuid", "copy": "string[]", "milestone_id": "uuid?", "stage_id": "uuid"}),   # milestone_id：マイルストーン（K-1492・null はマイルストーンなし）。stage_id：作る状態（会社の状態のマスタの段の id・無ければ先頭の段・K-1488）。duplicate_of・copy：複製の元と写す物（K-438）。source_draft_id：続きとして出した元の下書き（作ったら消す・K-60)。body・fields・specs：本文 1 枚・追加項目・確認項目（K-437。区画の入力 sections は K-578 が外した＝送ると 422）。links：作るときにつなぐ相手（K-581）
+                                           "duplicate_of": "uuid", "copy": "string[]", "milestone_id": "uuid?", "stage_id": "uuid", "attachment_ids": "uuid[]"}),   # attachment_ids：本文に付けるファイル（K-2066）。milestone_id：マイルストーン（K-1492・null はマイルストーンなし）。stage_id：作る状態（会社の状態のマスタの段の id・無ければ先頭の段・K-1488）。duplicate_of・copy：複製の元と写す物（K-438）。source_draft_id：続きとして出した元の下書き（作ったら消す・K-60)。body・fields・specs：本文 1 枚・追加項目・確認項目（K-437。区画の入力 sections は K-578 が外した＝送ると 422）。links：作るときにつなぐ相手（K-581）
     "saveMyTicketDraft": ("TicketDraftInput", {"draft_id": "uuid", "body": "object", "discard": "boolean"}),
     # K-250：key が無ければ箱を閉じる。在れば任意の項目（credentials）を「あとで」で飛ばす（ほかの値は 422・欄 key）
     "dismissSetupTasks": ("DismissSetupTasksInput", {"key": "string"}),
@@ -778,7 +778,21 @@ ERRORS_4XX = {
          "trigger": "子チケットを写すと親子が 3 段を超える",
          "ears_form": "UNWANTED: IF 子チケットを写すと親子が 3 段を超えるなら、Kaname は 409 と E-DUP-002 を返し、チケットを作らない"},
         {"status": 404, "code": "E-PAGE-001", "body": {"error": "not_found", "code": "E-PAGE-001"}, "errors": ["E-PAGE-001"], "trigger": "優先度（priority）に、会社の優先度のマスタに無い・消した・別の会社の段の key を送った（欄・明細なし）", "ears_form": "UNWANTED: IF 会社の優先度のマスタに無い段を選んだなら、Kaname は 404 と E-PAGE-001 を返し、何も書かない"}, {"status": 409, "code": "E-CONF-041", "body": {"error": "conflict", "code": "E-CONF-041"}, "errors": ["E-CONF-041"], "trigger": "理由を必須にする段を選んだのに理由（priority_reason）を送っていない（null・空・空白だけも）", "ears_form": "UNWANTED: IF 理由を必須にする優先度を理由なしで選んだなら、Kaname は 409 と E-CONF-041 を返し、何も書かない"}, {"status": 409, "code": "E-CONF-042", "body": {"error": "conflict", "code": "E-CONF-042"}, "errors": ["E-CONF-042"], "trigger": "理由を必須にしない段（優先度を送らない＝中も・理由だけなら今の段）に理由を付けた", "ears_form": "UNWANTED: IF 理由を必須にしない優先度に理由を付けたなら、Kaname は 409 と E-CONF-042 を返し、何も書かない"},   # K-1424：優先度は会社の優先度のマスタで決まる（段が無い 404・理由の断り 409・欄なし）
-        {"status": 409, "code": "E-CONF-040", "body": {"error": "conflict", "code": "E-CONF-040"}, "errors": ["E-CONF-040"], "trigger": "作るときに選べない状態（仕組みの段・完了・保留）を選んだ", "ears_form": "UNWANTED: IF 作るときに選べない状態を選んだなら、Kaname は 409 と E-CONF-040 を返し、チケットを作らない"}],   # K-1488（D-128.198・D-128.213）：作るときに選べない状態。並びの最後に置く（前の 409 の生成の試験の名前 conflict_N をずらさない）
+        {"status": 409, "code": "E-CONF-040", "body": {"error": "conflict", "code": "E-CONF-040"}, "errors": ["E-CONF-040"], "trigger": "作るときに選べない状態（仕組みの段・完了・保留）を選んだ", "ears_form": "UNWANTED: IF 作るときに選べない状態を選んだなら、Kaname は 409 と E-CONF-040 を返し、チケットを作らない"},   # K-1488（D-128.198・D-128.213）：作るときに選べない状態。前の 409 の後に置く（生成の試験の名前 conflict_N をずらさない）
+        # ---- K-2066：付けるファイル（attachment_ids）の断り。書く前に確かめるので何も残らない
+        {"status": 404, "code": "E-ATT-007", "body": {"error": "not_found", "code": "E-ATT-007"}, "errors": ["E-ATT-007"],
+         "trigger": "attachment_idsか本文の画像に、使えないファイルが在る（ほかの人が上げた物・別の会社・もうどこかに付けた物・消した物・無い id）",
+         "ears_form": "UNWANTED: IF 付けるファイルが使えない物なら、Kaname は 404 と E-ATT-007 を返し、在るかを漏らさずチケットを作らない"},
+        {"status": 410, "code": "E-ATT-006", "body": {"error": "gone", "code": "E-ATT-006"}, "errors": ["E-ATT-006"],
+         "trigger": "上げてから付けないまま、決まった日数（getAttachmentRules の unattached_days）が過ぎた",
+         "ears_form": "UNWANTED: IF 付けるファイルの期限が過ぎているなら、Kaname は 410 と E-ATT-006 を返し、チケットを作らない"},
+        {"status": 422, "code": "VALIDATION_ERROR", "body": {"error": "validation_failed", "details": []},   # 汎用の行と同じ字（下の E-ATT-005 が汎用の行を置き換えないよう、先に書く）
+         "trigger": "必須・形式・値域・表記ゆらぎ（全角半角・空白・記号）。id・一覧の limit・cursor・sort・scope_id の形",
+         "ears_form": "UNWANTED: IF 入力が受け付けられないなら、Kaname は 422 と項目ごとの理由を返す（表記ゆらぎはサーバーで正規化してから判定）"},
+        {"status": 422, "code": "E-ATT-005", "body": {"error": "validation_failed", "code": "E-ATT-005"}, "errors": ["E-ATT-005"],
+         "trigger": "1 回に付ける数が、決まった数（getAttachmentRules の max_files）を超える",
+         "ears_form": "UNWANTED: IF 付けるファイルが決まった数を超えるなら、Kaname は 422 と E-ATT-005 を返し、チケットを作らない"},
+    ],
 }
 # 2xx の EARS を口ごとに上書きする（operationId → 文）。無い口は行為の裏側の文（flow.json の blueprint）になる。
 #   行為の裏側の文が別の口の振る舞いを書いているとき（A31 の「全部のセッションを失効」は決める口 resetPassword の振る舞い）に使う
@@ -878,8 +892,8 @@ VALUE_RANGES = {
         # K-581：作るときにつなぐ相手（payload.ts の checkLinks・0〜20 件・同じ組なし・要素は kind と other_ticket_id の 2 つだけ）。相手が選べるかは DB（K-441 の app.ticket_link_add）
         "links": {"maxItems": 20, "uniqueItems": True, "items": {"type": "object", "required": ["kind", "other_ticket_id"], "additionalProperties": False,
                                                                  "properties": {"kind": {"enum": ["related", "derived_from"]}, "other_ticket_id": {"type": "string", "format": "uuid"}}}},
-        # K-438：複製で写す物（duplicate.ts の COPY_NAMES・6 つ・重複なし。添付と参照は 422）
-        "copy": {"maxItems": 6, "uniqueItems": True, "items": {"enum": ["body", "assignee", "fields", "specs", "links", "children"]}},
+        # K-438：複製で写す物（duplicate.ts の COPY_NAMES・7 つ・重複なし。attachments は K-2066。参照は 422）
+        "copy": {"maxItems": 7, "uniqueItems": True, "items": {"enum": ["body", "assignee", "fields", "specs", "links", "children", "attachments"]}},
     },
     "claimPairingCode": {   # apps/api/src/features/F3/connect-pc/code.ts:27〜36（NFKC・大文字・区切りを落として、見分けやすい英数字 6 けた。32 字まで）
         "code": {"maxLength": 32, "pattern": f"^[{_CODE_SEP}]*(?:[{_CODE_CHAR}][{_CODE_SEP}]*){{6}}$"},
@@ -1017,7 +1031,7 @@ RESPONSES = {
     # 置き場が外なら短い期限の署名 URL（D-128.153）。手元のフォルダならファイルそのもの（JSON ではない）
     "downloadBridgeRelease": ("BridgeReleaseLink", {"url": "string", "expires_at": "string"}),
     # can：見ている人ができること（K-62 が delegate を足す・D-128.138）
-    "getTicket": ("TicketDetail", {"ticket": "object", "kind": "object?", "stage": "object?", "assignee": "object?", "can": "object", "approval": "object?", "completed": "object?", "time": "object", "hold": "object?", "guest_share": "object", "handover": "object?", "handover_kinds": "string[]", "body": "object", "fields": "array", "spec_count": "integer", "spec_unchecked": "integer", "no_spec_reason": "string?", "parent": "object?", "child_count": "integer", "link_count": "integer", "results": "object", "milestone": "object?", "stuck": "object?", "repeat": "object?"}),   # repeat（使うスキルとくり返し・中身は getTicketRepeat の答え TicketRepeat と同じ形。読めなければ null。詳細を開く口を増やさない・K-2022）。stuck（今の詰まり { by: hand|hold|handover, reason, days } か null）は K-1965。milestone（マイルストーンの id・名前・期日 YYYY-MM-DD か null）は K-1492。approval：決まっていない承認待ち 1 つ（K-162・D-128.178）。can.complete と completed（完了の時刻と押した人の名前。完了の前は null）は K-165。can.progress・can.actual・time（予定・人の分・AI の分）・hold（保留の理由・再開の条件・時刻・人。保留でなければ null）は K-387。guest_share（見せているゲストのグループ shared の id と名前・見ている人が変えられるか can_change）は K-905。handover（今の渡し 1 件か null・待っている物か一番新しい物・中身は TicketHandover の 17 の鍵）と handover_kinds（見ている人が渡せる種類 pass・distribute・offer）は K-405。body（本文 { doc, text, version }・行が無ければ空の本文で版 0）・fields（その種別で出す追加項目と値）・spec_count と spec_unchecked（確認項目の数と未チェックの数）・no_spec_reason・parent（見える親は鍵 6・見えない親は番号だけ・無ければ null）・child_count（見える直接の子）・link_count・results（成果物・決定ログ・申し送りが在るときだけ鍵が出る）は K-560
+    "getTicket": ("TicketDetail", {"ticket": "object", "kind": "object?", "stage": "object?", "assignee": "object?", "can": "object", "approval": "object?", "completed": "object?", "time": "object", "hold": "object?", "guest_share": "object", "handover": "object?", "handover_kinds": "string[]", "body": "object", "fields": "array", "spec_count": "integer", "spec_unchecked": "integer", "no_spec_reason": "string?", "parent": "object?", "child_count": "integer", "link_count": "integer", "results": "object", "milestone": "object?", "stuck": "object?", "repeat": "object?", "attachments": "array"}),   # repeat（使うスキルとくり返し・中身は getTicketRepeat の答え TicketRepeat と同じ形。読めなければ null。詳細を開く口を増やさない・K-2022）。stuck（今の詰まり { by: hand|hold|handover, reason, days } か null）は K-1965。milestone（マイルストーンの id・名前・期日 YYYY-MM-DD か null）は K-1492。approval：決まっていない承認待ち 1 つ（K-162・D-128.178）。can.complete と completed（完了の時刻と押した人の名前。完了の前は null）は K-165。can.progress・can.actual・time（予定・人の分・AI の分）・hold（保留の理由・再開の条件・時刻・人。保留でなければ null）は K-387。guest_share（見せているゲストのグループ shared の id と名前・見ている人が変えられるか can_change）は K-905。handover（今の渡し 1 件か null・待っている物か一番新しい物・中身は TicketHandover の 17 の鍵）と handover_kinds（見ている人が渡せる種類 pass・distribute・offer）は K-405。body（本文 { doc, text, version }・行が無ければ空の本文で版 0）・fields（その種別で出す追加項目と値）・spec_count と spec_unchecked（確認項目の数と未チェックの数）・no_spec_reason・parent（見える親は鍵 6・見えない親は番号だけ・無ければ null）・child_count（見える直接の子）・link_count・results（成果物・決定ログ・申し送りが在るときだけ鍵が出る）は K-560
     "listTicketKinds": ("TicketKindChoice", {"id": "string", "name": "string", "color": "string?", "position": "integer", "is_builtin": "boolean", "body_template": "object?", "fields": "array", "color_key": "string?"}),   # 区画 sections は K-578 が外した。body_template（種別のひな形）と fields（その種別で出す追加項目のマスタ・値なし・TicketField の鍵 7）は K-560。color_key（見分けの色 8 つの鍵）は K-704
     "listMyTicketDrafts": ("TicketDraft", {"draft_id": "string", "body": "object?", "saved_at": "string?"}),
     "saveMyTicketDraft": ("TicketDraft", {"draft_id": "string", "body": "object?", "saved_at": "string?"}),   # 捨てた・使い終わった下書きは body・saved_at が null

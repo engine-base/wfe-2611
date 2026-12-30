@@ -4,6 +4,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { TenantContext } from "@kaname/db/context";
 import type { Repository } from "@kaname/db/repository";
 import { UUID_RE, uuidv7 } from "@kaname/db/id";
+import { metaOf, PART_BYTES, placeSignedPut, readSignedPut, signedPutUrl } from "./signed-put.js";
+import { markOf, partHeaders, partOf, type Part } from "./part.js";
+import { servedAs } from "./served.js";
+import { noTailSlash } from "./slash.js";
 
 export interface ObjectMeta {
   size: number;
@@ -15,6 +19,12 @@ export interface StorageDriver {
   put(key: string, body: Uint8Array, meta: ObjectMeta): Promise<void>;
   get(key: string): Promise<{ body: Uint8Array; meta: ObjectMeta } | null>;
   delete(key: string): Promise<boolean>;
+  /** from から to まで（to も含む）だけを読む。物が無ければ null。持たなければ get で全部読んで切る（K-2066） */
+  part?(key: string, from: number, to: number): Promise<Uint8Array | null>;
+  /** 中身を読まずに大きさと種類を見る。無ければ get で見る */
+  head?(key: string): Promise<ObjectMeta | null>;
+  /** 頭が prefix の鍵を、名前の順に limit 個まで。途中でやめた上げの後始末だけが使う */
+  list?(prefix: string, limit: number): Promise<string[]>;
 }
 export interface StoreOptions {
   maxBytes?: number; // 既定 50MB（E-LIM-002）
@@ -26,11 +36,18 @@ export interface StoreOptions {
 /** 外の置き場（S3 互換）のファイルの期限つき URL を、置き場自身の署名（SigV4）で作る。置き場の外の URL なら null（作らない） */
 export interface ExternalSigner {
   presignGet(url: URL, ttlSeconds: number): Promise<string | null>;
-  /** 置き場の鍵（参照）へブラウザが直に置く上げ先（S3 の署名つき PUT・K-950）。大きさと種類を署名に入れ、違う体は置き場が断る。
-   *  置き場の名前（バケット）を知らない signer は持たない（そのときはローカルの上げ先を出す） */
-  presignPut?(key: string, o: { contentType: string; size: number; ttlSec: number }): Promise<string>;
+  /** 置き場の鍵（参照）の物を、ブラウザや PC が直に読む期限つきの URL（大きい物を口の答えに載せない・K-2063）。
+   *  置き場の名前（バケット）を知らない signer は持たない（そのときは口が体を返す） */
+  presignRead?(key: string, o: PresignReadOptions): Promise<string>;
 }
-/** 上げ先を出すときの指定（K-950）。localBase は外の置き場が無いときのローカルの上げ先の住所（口の /api/uploads/local） */
+/** disposition は送り先が返す Content-Disposition（servedAs が作る）。無ければ、fileName（英数字）でその場で開く形 */
+export interface PresignReadOptions {
+  contentType: string;
+  fileName: string;
+  ttlSec: number;
+  disposition?: string;
+}
+/** 上げ先を出すときの指定（K-950）。localBase は上げ先の受け口の住所（口の /api/uploads/local） */
 export interface PresignPutOptions {
   contentType: string;
   size: number;
@@ -40,9 +57,27 @@ export interface PresignPutOptions {
 export type Outcome<T> =
   | { status: "done"; value: T; auditId?: string | undefined }
   | { status: "denied" | "failed"; reason: string; handoff: string; auditId?: string | undefined };
+/** open の答え：置き場の期限つき URL・頼まれた範囲が物の外（物の大きさ）・体（partial なら部分） */
+export type Opened =
+  | { redirect: string }
+  | { outside: number }
+  | { body: Uint8Array; meta: ObjectMeta; headers: Record<string, string>; partial?: true };
+export interface OpenOptions {
+  ttlSec: number;
+  actorFrom?: "last_sign";
+  fileName?: string | null;
+  download?: boolean;
+  /** 要求の Range の頭。読める形なら、大きさに依らず部分を体で返す（置き場へ送らない） */
+  range?: string | null | undefined;
+}
+/** 中身の頭の印を見るのに要る大きさ（PDF の印は頭の 1024 バイトの内・served.ts） */
+const HEAD_BYTES = 1024;
 export const MAX_BYTES_DEFAULT = 50 * 1024 * 1024;
 /** 外の置き場の署名 URL の既定の期限（5 分・D-128.153） */
 export const EXTERNAL_TTL_SEC = 300;
+/** 口の答えに体を載せる上限（Vercel の関数の答えは 4.5MB まで）。超える物は置き場の期限つき URL へ送る。
+ *  小さい物を送らないのは、画面の CSP の img-src が送り先の置き場を許さず、顔・ロゴの絵が出なくなるため */
+export const INLINE_MAX_BYTES = 4_400_000;
 const EXTERNAL_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$/;
 
 /** 期限つき URL の期限：署名の時刻（X-Amz-Date）＋長さ（X-Amz-Expires）。読めなければ呼んだ時刻＋ttl */
@@ -65,7 +100,7 @@ export const FILES_MOUNT = "/api/auth-ext";
  *  口の住所が空（口の住所を持たない試験の土台だけ）なら道のまま。住所の末尾の / は全部外す */
 export function filesUrl(base: string | null | undefined, path: string): string {
   if (!base) return path;
-  return `${base.replace(/\/+$/, "")}${FILES_MOUNT}${path}`;
+  return `${noTailSlash(base)}${FILES_MOUNT}${path}`;
 }
 
 /** 参照は必ずテナントの名前空間の中（tenants/<tenant_id>/<uuid>）。文字列連結で他社の鍵を作れない */
@@ -182,13 +217,85 @@ export class ObjectStore {
         handoff: "上げ直す",
         auditId: await this.audit(ctx, "expired", ref),
       };
-    await this.audit(
-      ctx,
-      "get",
-      ref,
-      opts?.actorFrom ? { size: r.meta.size, actor_from: opts.actorFrom } : { size: r.meta.size },
-    );
+    await this.auditGet(ctx, ref, r.meta.size, opts?.actorFrom);
     return { status: "done", value: r };
+  }
+
+  /** 署名 URL の受け口が返す物。外の置き場が在り、口の答えに載らない大きさなら、置き場の期限つき URL（redirect）。ほかは体。
+   *  権限・保持期間・証跡（object.get）は get と同じ。種類・名前・その場で開くか保存かは servedAs が決め、体の時は headers をそのまま答えに付ける。
+   *  fileName は元のファイル名（無ければ参照の id）、download は開ける種類でも保存にする（K-2066） */
+  async open(ctx: TenantContext, ref: string, o: OpenOptions): Promise<Outcome<Opened>> {
+    const id = parseRef(ref)?.id ?? "file";
+    const serve = { name: o.fileName, fallback: id, download: o.download };
+    const direct = async () => {
+      const r = await this.get(ctx, ref, o.actorFrom ? { actorFrom: o.actorFrom } : undefined);
+      if (r.status !== "done") return r;
+      const { body, meta } = r.value;
+      const { headers } = servedAs({ ...serve, contentType: meta.contentType, body });
+      return { ...r, value: { body, meta, headers } };
+    };
+    const presign = this.o.externalSigner?.presignRead?.bind(this.o.externalSigner);
+    if (!this.allowed(ref, ctx) || (!presign && !o.range)) return direct();
+    const meta = await metaOf(this.driver, ref);
+    if (o.range && meta && !(meta.expiresAt && meta.expiresAt.getTime() < Date.now())) {
+      const part = partOf(o.range, meta.size);
+      if (part === "outside") return { status: "done", value: { outside: meta.size } };
+      if (part) return this.openPart(ctx, ref, part, meta, serve, o.actorFrom);
+    }
+    if (!presign) return direct();
+    // 無い・保持期間を過ぎた・答えに載る大きさは、今までどおり get が決める
+    if (!meta || meta.size <= INLINE_MAX_BYTES || (meta.expiresAt && meta.expiresAt.getTime() < Date.now()))
+      return direct();
+    const as = servedAs({ ...serve, contentType: meta.contentType });
+    const redirect = await presign(ref, {
+      contentType: as.contentType,
+      fileName: as.contentType === "application/pdf" ? `${id}.pdf` : id,
+      disposition: as.disposition,
+      ttlSec: Math.min(Math.max(Math.floor(o.ttlSec), 10), EXTERNAL_TTL_SEC),
+    });
+    return { status: "done", value: { redirect }, auditId: await this.auditGet(ctx, ref, meta.size, o.actorFrom) };
+  }
+  /** 部分を体で返す。種類と守りは全体と同じ決まり（中身の頭の印も、毎回頭を読んで確かめる）。証跡には、どこを読んだかも残す */
+  private async openPart(
+    ctx: TenantContext,
+    ref: string,
+    p: Part,
+    meta: ObjectMeta,
+    serve: { name: string | null | undefined; fallback: string; download: boolean | undefined },
+    actorFrom?: "last_sign",
+  ): Promise<Outcome<Opened>> {
+    const body = await this.readPart(ref, p);
+    const headTo = Math.min(HEAD_BYTES, meta.size) - 1;
+    const head = p.from === 0 && p.to >= headTo ? body : await this.readPart(ref, { from: 0, to: headTo });
+    if (!body || !head)
+      return { status: "failed", reason: "ファイルが無い（消えたか、保持期間を過ぎた）", handoff: "上げ直す" };
+    const { headers } = servedAs({ ...serve, contentType: meta.contentType, body: head });
+    return {
+      status: "done",
+      value: {
+        body,
+        meta,
+        headers: { ...headers, ...partHeaders(p, meta.size, markOf(ref, meta.size)) },
+        partial: true,
+      },
+      auditId: await this.auditGet(ctx, ref, meta.size, actorFrom, p),
+    };
+  }
+  private async readPart(ref: string, p: Part): Promise<Uint8Array | null> {
+    if (!this.driver.part) return (await this.driver.get(ref))?.body.subarray(p.from, p.to + 1) ?? null;
+    const body = await this.driver.part(ref, p.from, p.to);
+    // 欠けた部分をつなぐと壊れた物になるので、頼んだ大きさでなければ返さない
+    if (body && body.byteLength !== p.to - p.from + 1) throw new Error("置き場が、頼んだ範囲と違う大きさを返した");
+    return body;
+  }
+  private auditGet(
+    ctx: TenantContext,
+    ref: string,
+    size: number,
+    actorFrom?: "last_sign",
+    part?: Part,
+  ): Promise<string | undefined> {
+    return this.audit(ctx, "get", ref, { size, ...(actorFrom ? { actor_from: actorFrom } : {}), ...(part ?? {}) });
   }
 
   async delete(ctx: TenantContext, ref: string): Promise<Outcome<boolean>> {
@@ -259,8 +366,8 @@ export class ObjectStore {
       auditId: opts.audit === false ? undefined : await this.audit(ctx, "sign_external", null, { name, ttl }),
     };
   }
-  /** 上げ先（K-950）：ブラウザが置き場へ直に置く、期限つきの URL。大きさと種類を署名に入れる（違う体は断る）。
-   *  外の置き場（S3 互換）は置き場の署名（SigV4）、無ければローカルの上げ先（口の localBase・Kaname の鍵の署名・acceptSignedPut が受ける）。
+  /** 上げ先（K-950・K-2063）：Kaname の受け口（localBase）の、期限つきの URL。参照・大きさ・種類・分ける大きさを署名に入れる（違う体は断る）。
+   *  外の置き場が在っても、その住所は出さない（画面の CSP が許すのは Kaname の口だけ）。受けるのは acceptSignedPut。
    *  誰に出したかを証跡に残す（名前は入れない） */
   async presignPut(
     ctx: TenantContext,
@@ -279,69 +386,45 @@ export class ObjectStore {
       return { status: "denied", reason: "このファイルは置けません", handoff: "分けるか圧縮して上げ直す" };
     const ttl = Math.min(Math.max(Math.floor(o.ttlSec), 10), 3600);
     const exp = Math.floor(Date.now() / 1000) + ttl;
-    let url: string;
-    const ext = this.o.externalSigner;
-    try {
-      if (ext?.presignPut) url = await ext.presignPut(ref, { contentType: o.contentType, size: o.size, ttlSec: ttl });
-      else {
-        const q = new URLSearchParams({
-          ref,
-          ct: o.contentType,
-          size: String(o.size),
-          exp: String(exp),
-          sig: this.signPut(ref, o.contentType, o.size, exp),
-        });
-        url = `${o.localBase.replace(/\/$/, "")}?${q.toString()}`;
-      }
-    } catch (e) {
-      return {
-        status: "failed",
-        reason: "上げ先を作れませんでした",
-        handoff: "少し待ってやり直す。続くなら運営に問い合わせる",
-        auditId: await this.audit(ctx, "failed", ref, { reason: (e as Error)?.name ?? "Error" }),
-      };
-    }
+    const url = signedPutUrl(this.o.signingSecret, o.localBase, {
+      ref,
+      contentType: o.contentType,
+      size: o.size,
+      exp,
+      chunk: PART_BYTES,
+    });
     return {
       status: "done",
       value: { url, expiresAt: new Date(exp * 1000) },
       auditId: await this.audit(ctx, "presign_put", ref, { size: o.size, mime: o.contentType }),
     };
   }
-  /** 上げ先を外の置き場（S3 の署名つき PUT）が出すか。出さないならローカルの上げ先の受け口（acceptSignedPut）が要る（K-950） */
-  hasExternalPut(): boolean {
-    return !!this.o.externalSigner?.presignPut;
+  /** 上げ先への要求の体の、ちょうどの大きさ（体を読む前に署名・期限・部分の番号を確かめる）。使えない上げ先なら null */
+  signedPutBytes(query: Record<string, string | undefined>, now = Date.now()): number | null {
+    return this.readPut(query, now)?.bytes ?? null;
   }
-  /** ローカルの上げ先の受け口（外の置き場が無いときだけ・K-950）：署名・期限・体の大きさ・種類が署名どおりなら置く（S3 と同じ振る舞い）。
-   *  違えば denied（受け口が 403）。セッションは見ない（署名だけで判定） */
+  private readPut(query: Record<string, string | undefined>, now: number): ReturnType<typeof readSignedPut> {
+    return parseRef(query["ref"] ?? "") ? readSignedPut(this.o.signingSecret, query, now) : null;
+  }
+  /** 上げ先の受け口：署名・期限・体の大きさ・種類が署名どおりなら置く。part・parts が付いていれば部分として置き、そろったらつなぐ。
+   *  違えば denied（受け口が 403・何も置かない）。セッションは見ない（署名だけで判定）。complete は本来の鍵に置き終わったか */
   async acceptSignedPut(
     query: Record<string, string | undefined>,
     body: Uint8Array,
     contentType: string | null,
     now = Date.now(),
-  ): Promise<Outcome<{ ref: string; size: number }>> {
+  ): Promise<Outcome<{ ref: string; size: number; complete: boolean }>> {
     const deny = { status: "denied" as const, reason: "この上げ先は使えません", handoff: "もう一度ファイルを選ぶ" };
-    const ref = query["ref"] ?? "";
-    const ct = query["ct"] ?? "";
-    const size = Number(query["size"]);
-    const exp = Number(query["exp"]);
-    const sig = query["sig"] ?? "";
-    if (!parseRef(ref) || !ct || !Number.isInteger(size) || size < 1 || !Number.isFinite(exp) || exp * 1000 < now)
-      return deny;
-    const want = Buffer.from(this.signPut(ref, ct, size, exp));
-    const got = Buffer.from(sig);
-    if (want.length !== got.length || !timingSafeEqual(want, got)) return deny;
-    if (body.byteLength !== size || (contentType ?? "").split(";")[0]!.trim().toLowerCase() !== ct) return deny;
+    const r = this.readPut(query, now);
+    if (!r) return deny;
     try {
-      await this.driver.put(ref, body, { size, contentType: ct, expiresAt: null });
-    } catch {
+      const at = await placeSignedPut(this.driver, r, body, contentType, now);
+      if (at === "refused") return deny;
+      return { status: "done", value: { ref: r.put.ref, size: r.put.size, complete: at === "placed" } };
+    } catch (e) {
+      console.error(`[storage] 上げた物を置けなかった（${e instanceof Error ? e.name : "Error"}）`);
       return { status: "failed", reason: "保存先に書けませんでした", handoff: "少し待ってやり直す" };
     }
-    return { status: "done", value: { ref, size } };
-  }
-  private signPut(ref: string, contentType: string, size: number, exp: number): string {
-    return createHmac("sha256", this.o.signingSecret)
-      .update(`put\n${ref}\n${contentType}\n${size}\n${exp}`)
-      .digest("base64url");
   }
   private sign(ref: string, exp: number): string {
     return createHmac("sha256", this.o.signingSecret).update(`${ref}\n${exp}`).digest("base64url");
@@ -355,6 +438,7 @@ export class ObjectStore {
   }
 }
 
+export { dispositionOf, fileNameOf, servedAs, type Served, type ServeInput } from "./served.js";
 export {
   s3Client,
   s3Driver,

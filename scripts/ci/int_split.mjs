@@ -3,8 +3,13 @@
 // 使い方：node scripts/ci/int_split.mjs --times <表.tsv> --total <組の数> --shard <1〜組の数> < ファイルの並び
 // 割り方：重い順（同じ重さは名前順）に、その時点で合計が一番軽い組へ入れる。同じ入力なら必ず同じ割り方になる。
 //   表に無いファイル（新しく足した試験）は、表の中央の値を重さにして落とさずに割る。表にあって今は無いファイルは使わない。
+//   その後に足した試験の実測は integration-times-added.tsv（同じ形）に置く。--times の表に無いファイルだけに使う（表に在る物は表の値）。
+//   足した試験が 174 本になり、全部を中央の値で割ると一番重い組が 30 分の上限を超えた（回 52700691060 の 15 組目）。
 // 表（.github/ci/new-ci/integration-times.tsv）は CI の回のログから引いた「ファイル<TAB>秒」。引き直し方はチケット K-1577 に書く。
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const ADDED = fileURLToPath(new URL("./integration-times-added.tsv", import.meta.url));
 
 function fail(msg) {
   process.stderr.write(`int_split: ${msg}\n`);
@@ -45,10 +50,10 @@ function median(values) {
   return sorted[Math.floor(sorted.length / 2)];
 }
 
-export function split(files, times, total) {
+export function split(files, times, total, added = new Map()) {
   const fallback = median([...times.values()]);
   const weighted = [...new Set(files)]
-    .map((file) => ({ file, sec: times.get(file) ?? fallback }))
+    .map((file) => ({ file, sec: times.get(file) ?? added.get(file) ?? fallback }))
     .sort((a, b) => b.sec - a.sec || (a.file < b.file ? -1 : 1));
   const groups = Array.from({ length: total }, () => ({ sum: 0, files: [] }));
   for (const { file, sec } of weighted) {
@@ -70,8 +75,8 @@ function main() {
     .map((l) => l.trim())
     .filter((l) => l.length > 0);
   if (files.length === 0) fail("試験のファイルが 1 つも渡されていない");
-  const mine = split(files, readTimes(timesPath), total)[shard - 1];
+  const mine = split(files, readTimes(timesPath), total, readTimes(ADDED))[shard - 1];
   process.stdout.write(mine.map((f) => `${f}\n`).join(""));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

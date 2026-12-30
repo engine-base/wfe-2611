@@ -319,7 +319,7 @@ export function HypothesesNoAccessView() {
   return (
     <PageBody labelledBy="hypotheses-title">
       <PageHeader id="hypotheses-title" title="仮説と施策" />
-      <NoAccess acts={["/today"]} />
+      <NoAccess acts={[null, "/today"]} />
     </PageBody>
   );
 }

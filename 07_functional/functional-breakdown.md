@@ -6,7 +6,7 @@
 
 | 種別 | 件数 | 根拠（source）| 備考 |
 |---|---|---|---|
-| エンティティ | 176 | 全件 | ER図 §1〜§14 の表から。table_name・tenant_isolation・access_control_policies |
+| エンティティ | 179 | 全件 | ER図 §1〜§14 の表から。table_name・tenant_isolation・access_control_policies |
 | 機能 | 32 | 全件 | 用事 24 ＋ 関門 8。api_endpoints（下書き）・ears_ac_seed |
 | ロール | 5 | 全件 | 権限の型（誰に×何に×どの層で×できること）を access_predicate_expr で |
 | 画面 | 74 | 全件 | flow.json と 1 対 1。states はモックの状態タブ、transitions はモックのリンクから |
@@ -137,6 +137,8 @@
 | E-104 | `disclosure_versions` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-085.1 D-085.2 |
 | E-105 | `subprocessors` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-042 D-082 D-085 D-085.2 |
 | E-163 | `disclosure_settings` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-085.2 D-200.5 |
+| E-178 | `dpa_templates` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-217 |
+| E-179 | `dpa_uploads` | 15. 段階 2 で足す表 | ops_scoped | 1 | D-082 D-085 D-217 |
 | E-106 | `tickets` | 16. 第1フェーズの表 | scope_layered | 6 | D-125 D-125.27 D-127.1 D-128 |
 | E-107 | `ticket_sections` | 16. 第1フェーズの表 | account_scoped | 3 | D-125 D-125.27 D-125.53 D-128 |
 | E-108 | `ticket_section_versions` | 16. 第1フェーズの表 | account_scoped | 3 | D-125 D-128 D-128.115 |
@@ -167,6 +169,7 @@
 | E-154 | `knowledge_shares` | 16. 第1フェーズの表 | account_scoped | 1 | D-125 D-128 D-152.27 D-152.6 |
 | E-176 | `knowledge_uploads` | 16. 第1フェーズの表 | account_scoped | 1 | D-125 D-128 D-200.17 |
 | E-177 | `knowledge_upload_settings` | 16. 第1フェーズの表 | account_scoped | 1 | D-125 D-128 D-200.17 |
+| E-180 | `attachment_settings` | 16. 第1フェーズの表 | account_scoped | 1 | D-125 D-128 D-218 |
 | E-124 | `clients` | 16. 第1フェーズの表 | account_scoped | 5 | D-125 D-125.121 D-128 D-128.53 |
 | E-125 | `client_groups` | 16. 第1フェーズの表 | account_scoped | 3 | D-125 D-128 D-128.54 D-155.35 |
 | E-126 | `client_contacts` | 16. 第1フェーズの表 | account_scoped | 4 | D-125 D-128 D-155.35 |
@@ -258,7 +261,7 @@
 | onboard-golive | 本番に切り替える | A12 | 1 | 0 | 1 | 10 | R1 R2 |
 | approvals | 承認待ち | A15 A89 | 4 | 45 | 58 | 18 | R1 R2 R3 |
 | clone-thread | 自分のAIとAI社員のやりとり | A16 | 1 | 0 | 1 | 6 | R1 R2 R3 |
-| clone-chat | 分身の部屋：会話と知っていること | A100 A131 A20 A88 A90 A91 A95 | 21 | 45 | 69 | 20 | R1 R2 R3 R4 |
+| clone-chat | 分身の部屋：会話と知っていること | A100 A131 A20 A88 A90 A91 A95 | 21 | 45 | 72 | 23 | R1 R2 R3 R4 |
 | ai-activity | 分身の部屋：やったこと | A53 A57 | 4 | 45 | 49 | 17 | R1 R2 R3 |
 | records | 台帳 | A24 A47 | 6 | 46 | 54 | 11 | R1 R2 R3 R4 |
 | record-detail | 台帳の1件 | A18 A19 | 3 | 46 | 54 | 18 | R1 R2 R3 R4 |
@@ -278,17 +281,17 @@
 | ai-staff | AI社員 | A37 | 1 | 0 | 1 | 13 | R1 R2 |
 | ai-staff-detail | AI社員の1体 | A46 | 1 | 0 | 1 | 17 | R1 R2 |
 | security-brief | この製品でできること・できないこと | A39 | 1 | 0 | 1 | 5 | R1 R2 |
-| disclosure | 開示資料 | A84 | 4 | 0 | 1 | 6 | R1 R2 |
+| disclosure | 開示資料 | A84 | 4 | 0 | 1 | 8 | R1 R2 |
 | export | 持ち出す | A41 | 1 | 0 | 1 | 9 | R1 R2 |
 | account-close | 退会する | A42 | 6 | 45 | 48 | 9 | R1 R2 |
 | ops-support | 運営：問い合わせ | A43 A70 | 2 | 45 | 57 | 13 | R6 |
 | ops-home | 運営：ワークスペースの一覧 | A138 A60 | 4 | 45 | 50 | 21 | R6 |
 | ops-catalog | 運営：配るもの | A79 | 1 | 0 | 1 | 14 | R6 |
 | account | 自分の設定 | A74 A94 | 2 | 45 | 70 | 20 | R1 R2 R3 R4 |
-| company-settings | ワークスペースの設定 | A75 | 2 | 45 | 54 | 20 | R1 R2 |
+| company-settings | ワークスペースの設定 | A75 | 2 | 45 | 55 | 22 | R1 R2 |
 | llm-routes | AI の動かし方 | A82 | 1 | 0 | 6 | 15 | R1 R2 |
 | app-setup | アプリと通知 | A83 | 3 | 0 | 1 | 7 | R1 R2 R3 R4 |
-| import | 取り込み | A76 | 1 | 0 | 1 | 8 | R1 R2 |
+| import | 取り込み | A76 | 1 | 0 | 1 | 9 | R1 R2 |
 | services | 外部サービスの連携 | A77 | 1 | 0 | 1 | 6 | R1 R2 |
 | ops-services | 運営：サービス台帳 | A78 | 1 | 0 | 1 | 4 | R6 |
 | ops-skills | 運営：配るもの | A128 A59 A80 | 4 | 45 | 59 | 9 | R6 |
@@ -298,12 +301,12 @@
 | ops-notices | 運営：お知らせ | A71 | 2 | 45 | 51 | 5 | R6 |
 | ops-billing | 運営：請求 | A72 A87 | 2 | 45 | 51 | 18 | R6 |
 | ops-llm | 運営：AI の動かし方と使用量 | A85 | 1 | 0 | 4 | 19 | R6 |
-| ops-disclosure | 運営：開示資料 | A86 | 1 | 0 | 4 | 8 | R6 |
+| ops-disclosure | 運営：開示資料 | A86 | 1 | 0 | 7 | 10 | R6 |
 | ops-tenant | 運営：ワークスペースの 1 社 | A127 A64 | 1 | 45 | 59 | 34 | R6 |
 | ops-review | 運営：公開の審査 | A63 | 1 | 0 | 1 | 6 | R6 |
 | ops-audit | 運営：運営の記録 | A65 A73 | 2 | 45 | 46 | 6 | R6 |
 | member-detail | メンバーの 1 人 | A61 A62 | 4 | 45 | 51 | 28 | R1 R2 |
-| tickets | チケット | A101 A102 A103 A104 A105 A106 A107 A108 A109 A110 A111 A112 A113 A115 A116 A123 A129 A130 A137 A14 A17 A21 A48 A50 A51 A55 A56 A58 A92 A98 A99 | 1 | 0 | 116 | 52 | R1 R2 R3 R4 |
+| tickets | チケット | A101 A102 A103 A104 A105 A106 A107 A108 A109 A110 A111 A112 A113 A115 A116 A123 A129 A130 A137 A14 A17 A21 A48 A50 A51 A55 A56 A58 A92 A98 A99 | 1 | 0 | 119 | 52 | R1 R2 R3 R4 |
 | masters | チケットの設定 | A118 A120 | 1 | 0 | 25 | 13 | R1 R2 |
 | layers | グループ（メンバーの中） | A117 | 1 | 0 | 6 | 6 | R1 R2 |
 | rules | ルール | A131 | 1 | 0 | 1 | 4 | R1 R2 R3 |
@@ -316,7 +319,7 @@
 | ops-team | 運営：運営の人 | A134 | 1 | 0 | 4 | 4 | R6 |
 | legal | 規約・プライバシーポリシー | A96 | 1 | 0 | 0 | 2 | R1 R2 R3 R4 |
 | help | 困ったとき | A135 | 1 | 0 | 1 | 4 | R1 R2 R3 R4 |
-| portal | ゲストの場所 | A124 A125 | 1 | 0 | 9 | 24 | R4 |
+| portal | ゲストの場所 | A124 A125 | 1 | 0 | 10 | 24 | R4 |
 
 ## 引き継ぎ
 

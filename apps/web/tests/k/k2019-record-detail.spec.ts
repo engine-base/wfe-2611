@@ -2,7 +2,7 @@
 //   的：本物の道 /records/<id>。見た目は下絵と同じ部品（apps/web/features/V2/record-detail/views.tsx の RecordDetailView）に口の答えを渡したもの。
 //   正の絵：下絵 /dev/mock/v2/v2-record-detail の状態 default・move・guest。
 //   口は k2019-records-mock.ts（台帳の形を読む口は K-2018 の listLedgerDefs）。行 ID（K2019-UI-…）は 11_tickets/K-2019.md の行の表と 1 対 1。
-//   追加項目の小窓・閲覧のみの形・AI が止まっている帯は k2019-records-ai.spec.ts。下絵が準備中の形で描いた「直接編集」は押せない形であることを見る。
+//   追加項目の小窓・閲覧のみの形・AI が止まっている帯は k2019-records-ai.spec.ts。「直接編集」の小窓の中は k2064-records-add.spec.ts（K-2064）。
 //   待つのは要素と口の数（固定の待ちは使わない）。段階が動いたかは、口に届いた体と口の答えの後の形で見る。
 //   テストはチケットを作る人が書き、実装する人は変えない（D-128.125）
 import { expect, test, type Page } from "@playwright/test";
@@ -235,16 +235,14 @@ test("K2019-UI-024 直せる人・形を変えられる人・管理者：担当�
     await expect(about(page).getByRole("button", { name })).toBeVisible();
 });
 
-test("K2019-UI-025 下絵が準備中の形で描いた「直接編集」は aria-disabled（title「直接編集（準備中）」）で、押しても口を呼ばない。「高本のAIに頼む」は /ai/talk へのリンク。消す押す物は画面に無い", async ({
+test("K2019-UI-025 「直接編集」は押せる形で「（準備中）」の字が無い。「高本のAIに頼む」は /ai/talk へのリンク。消す押す物は画面に無い", async ({
   page,
 }) => {
   const m = await mockRecords(page);
   await openDetail(page, minato(m).id);
   const edit = page.getByRole("button", { name: "直接編集" });
-  await expect(edit).toHaveAttribute("aria-disabled", "true");
-  await expect(edit).toHaveAttribute("title", "直接編集（準備中）");
-  await edit.dispatchEvent("click");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(edit).toBeEnabled();
+  await expect(edit).not.toHaveAttribute("title", /準備中/);
   await expect(page.getByRole("link", { name: `${AI}に頼む` })).toHaveAttribute("href", "/ai/talk");
   await expect(page.getByRole("button", { name: /消す/ })).toHaveCount(0);
   expect(m.strays).toEqual([]);

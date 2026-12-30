@@ -10,7 +10,7 @@ import { Menu, MenuItem, MenuPopup, MenuTrigger, colorOf } from "@/components/k"
 import { ONCE } from "@/features/F4/create-ticket/ticket-shell";
 import { ColumnSettings, type Columns } from "@/features/F4/ticket-list/list-columns";
 import { aiNowTitle } from "@/features/F4/ticket-list/list-side";
-import { mmdd, sectionOf, type SectionKey } from "@/features/F4/ticket-list/list-table";
+import { mmdd, sectionOf, type OpenRow, type SectionKey } from "@/features/F4/ticket-list/list-table";
 import type { Counts, ListExtra, ListItem } from "@/features/F4/ticket-list/use-ticket-list";
 import { me } from "@/lib/auth/ext";
 import { COUNT_OF, extraFor, focusOf, type FocusKey } from "../overview/mine-focus";
@@ -36,6 +36,8 @@ export interface MineChipsSlotProps {
   counts: Counts | null;
   /** 今の行 */
   rows: readonly ListItem[];
+  /** 行を押した時に窓を開く（スマホの本文の行・表の行と同じ動き） */
+  onOpen?: OpenRow;
   children?: ReactNode;
 }
 
@@ -71,7 +73,7 @@ const PHONE_SECTIONS: readonly { label: string; keys: readonly SectionKey[] }[] 
   { label: "来週以降", keys: ["later"] },
 ];
 
-function phoneSections(rows: readonly ListItem[]): MobileSection[] {
+function phoneSections(rows: readonly ListItem[], onOpen: OpenRow | undefined): MobileSection[] {
   const now = Date.now();
   return PHONE_SECTIONS.map((s) => ({
     label: s.label,
@@ -87,6 +89,7 @@ function phoneSections(rows: readonly ListItem[]): MobileSection[] {
         due: mmdd(r.due_on),
         late: r.overdue,
         ...(r.handed ? { handedFrom: r.handed.from.display_name } : {}),
+        ...(onOpen ? { onOpen: () => onOpen(r) } : {}),
       })),
   })).filter((s) => s.rows.length > 0);
 }
@@ -110,48 +113,36 @@ function SortMenu({ extra, onExtra }: { extra: ListExtra; onExtra: (next: ListEx
   );
 }
 
-const check = (key: string, label: string, checked: boolean, pending = false): CheckItem => ({
-  key,
-  label,
-  checked,
-  ...(pending ? { pending } : {}),
-});
+const check = (key: string, label: string, checked: boolean): CheckItem => ({ key, label, checked });
 /** いつも入る物（外せない・「固定」の札） */
 const always = (key: string, label: string): CheckItem => ({ key, label, checked: true, fixed: true });
 
 function MineSettings({ name }: { name: string }) {
   const view = useMineView();
-  const cards = [
-    ...CARD_DEFS.map((d) => check(d.key, d.label, !view.hiddenCards.includes(d.key))),
-    check("week", "今週まで", false, true),
-  ];
+  const cards = CARD_DEFS.map((d) => check(d.key, d.label, !view.hiddenCards.includes(d.key)));
   const sideOf = (key: SideKey, label: string) => check(key, label, !view.hiddenSide.includes(key));
   const side = [
     sideOf("approvals", "自分の承認を待っているもの"),
     sideOf("ai-now", aiNowTitle(name)),
     sideOf("notices", "最近のお知らせ"),
-    check("moves", "自分が担当・承認するものの動き", false, true),
+    sideOf("moves", "自分が担当・承認するものの動き"),
   ];
-  // 入れるもの：担当しているもの・承認するもの・渡されたものは、いつも入る（D-203.1）。3 つ目はまだ使えない
-  const include = [
-    always("mine", "担当しているもの"),
-    always("approve", "承認するもの・渡されたもの"),
-    check("both", "自分が担当・承認するもの", false, true),
-  ];
+  // 入れるもの：担当しているもの・承認するもの・渡されたものは、いつも入る（D-203.1）。3 つ目は持たないと決めたウォッチの行だったので外した（D-128.81・D-220.4）
+  const include = [always("mine", "担当しているもの"), always("approve", "承認するもの・渡されたもの")];
   return (
     <MineViewSettings
       embedded
       cards={cards}
       side={side}
-      split="due"
-      pendingSplit={["group", "state"]}
+      split={view.split}
+      onSplit={view.setSplit}
       include={include}
       onToggle={(list, key, on) => (list === "cards" ? view.toggleCard(key, on) : view.toggleSide(key as SideKey, on))}
     />
   );
 }
 
-export function MineChipsSlot({ columns, name, extra, onExtra, counts, rows }: MineChipsSlotProps) {
+export function MineChipsSlot({ columns, name, extra, onExtra, counts, rows, onOpen }: MineChipsSlotProps) {
   const who = useQuery({ queryKey: ["me"], queryFn: me, ...ONCE, retryOnMount: false }); // /me は 1 画面 1 回：断られた後に付いた部品が読み直さない（K235-UI-006）
   const self = who.data?.member_id ? String(who.data.member_id) : "";
   const view = useMineView();
@@ -181,7 +172,7 @@ export function MineChipsSlot({ columns, name, extra, onExtra, counts, rows }: M
           />
         </span>
       </div>
-      <MobileMineBody chips={phone} current={current} onPick={pick} sections={phoneSections(rows)} />
+      <MobileMineBody chips={phone} current={current} onPick={pick} sections={phoneSections(rows, onOpen)} />
     </>
   );
 }

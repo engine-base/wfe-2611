@@ -190,7 +190,7 @@ test("K478-UI-021 条件を組むの押せない物：「ことばで探す」�
   await expect(builder(page).getByRole("list", { name: "条件", exact: true }).getByRole("listitem")).toHaveCount(1);
 });
 
-test("K478-UI-022 一覧の表示設定（箱の名前は前からの「一覧の見え方」・列の group は「表に出す列」）：「1 行の高さ」を「詰める」にすると行が低くなり、開き直しても残る。「並べ方」は口の sort に出る。「まとめる」は「親子」が選ばれ「なし」と 2 つが押せる（K-1594）・「状態」「担当」と「この見え方をグループの全員の既定にする」は押せない形。箱は 1 つで「はじめに戻す」も 1 つ", async ({
+test("K478-UI-022 一覧の表示設定（箱の名前は前からの「一覧の見え方」・列の group は「表に出す列」）：「1 行の高さ」を「詰める」にすると行が低くなり、開き直しても残る。「並べ方」は口の sort に出る。「まとめる」は「親子」が選ばれ、4 つとも押せる（K-2069）。グループを選んでいない一覧では「この見え方をグループの全員の既定にする」は押せない形で訳が出る。箱は 1 つで「はじめに戻す」も 1 つ", async ({
   page,
 }) => {
   const m = await mockMine(page);
@@ -218,15 +218,14 @@ test("K478-UI-022 一覧の表示設定（箱の名前は前からの「一覧�
   await expect(sel).toHaveText("更新が新しい順");
   await kPick(page, sel, "期限の近い順");
   await expect.poll(() => lastQueryCalls(m)["sort"]).toBe("due_on");
-  // K-1594：「親子」（既定）と「なし」は押せる。開け閉めと平らな一覧は K-1594 の試験（K1594-UI-014）が見る
+  // K-2069：4 つとも押せる。押した後の一覧は K-1594 の試験（K1594-UI-014）と K-2069 の試験（K2069-UI-001〜）が見る
   const groupBy = dlg.getByRole("group", { name: "まとめる", exact: true });
   await expect(groupBy.getByRole("button", { name: "親子", exact: true })).toHaveAttribute("aria-pressed", "true");
-  for (const t of ["親子", "なし"])
+  for (const t of ["親子", "状態", "担当", "なし"])
     await expect(groupBy.getByRole("button", { name: t, exact: true }), t).not.toHaveAttribute("aria-disabled");
-  for (const t of ["状態", "担当"]) {
-    const it = groupBy.locator('[aria-disabled="true"]', { hasText: t });
-    await expectInert(page, it, `まとめる ${t}`, writes, 1);
-  }
+  await expect(
+    dlg.getByRole("switch", { name: "この見え方をグループの全員の既定にする", exact: true }),
+  ).toHaveAttribute("title", "グループを選んだ一覧で使えます");
   await expectInert(
     page,
     dlg.getByRole("switch", { name: "この見え方をグループの全員の既定にする", exact: true }),

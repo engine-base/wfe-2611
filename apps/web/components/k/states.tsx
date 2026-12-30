@@ -72,8 +72,10 @@ export function BrandLoading({ label = "読み込んでいます…", delayMs = 
   );
 }
 
-/** 一手：正本の action の順に、押したら何をするか（関数か行き先）。足りない一手は出さない */
-export type ErrorAct = (() => void) | string;
+/** 一手：正本の action の順に、押したら何をするか（関数か行き先）。足りない一手は出さない。
+ *  null は「その一手の口がまだ無い」：押せない形で訳を付ける（押しても何も起きないボタンや、字と違う行き先にしない・K-2064） */
+export type ErrorAct = (() => void) | string | null;
+const NO_ACT = "ここから頼む仕組みはまだありません";
 
 export function ErrorState({
   code,
@@ -107,6 +109,12 @@ export function ErrorState({
           const act = acts[i];
           if (act === undefined) return null;
           const variant = i === 0 ? "primary" : "outlined";
+          if (act === null)
+            return (
+              <Button key={label} variant={variant} aria-disabled title={NO_ACT}>
+                {label}
+              </Button>
+            );
           return typeof act === "string" ? (
             <a key={label} className="k-btn" data-variant={variant} data-size="md" href={act}>
               {label}

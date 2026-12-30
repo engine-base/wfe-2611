@@ -8,6 +8,12 @@
 .k-v2oc-edit:focus {
   background: var(--k-surface-variant);
 }
+/* 幅 767 以下は書く字を 16px（16px 未満だと iPhone が入力のたびに拡大する・D-144.7） */
+@media (max-width: 767px) {
+  .k-v2oc-edit[contenteditable] {
+    font-size: var(--k-text-input);
+  }
+}
 /* まだ何も書いていない欄：薄い字の案内（押すとそのまま書ける） */
 .k-v2oc-edit:empty::before {
   content: attr(data-placeholder);

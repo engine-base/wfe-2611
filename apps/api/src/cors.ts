@@ -22,8 +22,9 @@ export function corsOf(origin: string): MiddlewareHandler {
       "x-signup-token",
       CHALLENGE_HEADER,
       INVITATION_HEADER,
+      "range", // 大きいファイルを分けて受け取る（K-2066）
     ], // x-signup-token：登録の申し込みの印（K-51）。x-passkey-challenge：パスキーのチャレンジ（K-304）。x-kaname-invitation：招待の印（K-852）
-    exposeHeaders: ["set-auth-token", "content-disposition"], // 成果物を落とすときのファイル名（D-106.7）
+    exposeHeaders: ["set-auth-token", "content-disposition", "content-range", "etag"], // 成果物を落とすときのファイル名（D-106.7）・分けて受け取った部分の場所と、同じ物かの印（K-2066）
     credentials: true,
     maxAge: 600,
   });

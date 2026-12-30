@@ -17,6 +17,7 @@ import { MATCH_WIDTHS, matchMock, type MatchOptions } from "./stage2-match";
 import { replyGate } from "./reply-gate";
 import { reloginOn, seedTokenOnce } from "./seed-token";
 import { shellData } from "./shell-answer";
+import { dropToken } from "../_lib/drop-token";
 import { expectArrived } from "../_lib/arrive";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -727,7 +728,7 @@ test("K319-UI-021 付けるまで進めない → パスキー／2 段階で付�
   await expectArrived(page, /\/tickets$/);
   await expect.poll(() => m.regVerify).toBe(1);
 
-  await page.evaluate(() => window.localStorage.removeItem("kaname.token"));
+  await dropToken(page);
   await leave(page);
   await mockApi(page, PENDING);
   await open(page, 1440, "/mfa-setup");

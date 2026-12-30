@@ -14,7 +14,6 @@ import {
   SALES,
   WIDTHS,
   compareGroup,
-  expectDisabled,
   gate,
   head,
   item,
@@ -130,17 +129,13 @@ for (const path of PATHS) {
     expect(m.otherCalls.filter((c) => !c.startsWith("GET "))).toEqual([]);
   });
 
-  test(`K252-UI-008 ${path} 表の上の道具：CSV で取り込むはグレーで押せない・「まとめて操作」は無い・行を選ぶ印は押せて付いていない（K-2055）・表示設定は押せる・件数の札は 1 つで「3 件」（K-1594：親子の木は件数が出る）・見出しは 9 列で選ぶ印の列の頭は数えない・期限の区切りの見出しは無い`, async ({
+  test(`K252-UI-008 ${path} 表の上の道具：CSV で取り込むは押せる（K-2067）・「まとめて操作」は無い・行を選ぶ印は押せて付いていない（K-2055）・表示設定は押せる・件数の札は 1 つで「3 件」（K-1594：親子の木は件数が出る）・見出しは 9 列で選ぶ印の列の頭は数えない・期限の区切りの見出しは無い`, async ({
     page,
   }) => {
     await mockList(page);
     await open(page, path);
     const tools = page.locator('[aria-label="一覧の道具"]');
-    await expectDisabled(
-      page,
-      tools.locator('[aria-disabled="true"]', { hasText: "CSV で取り込む" }).first(),
-      "CSV で取り込む",
-    );
+    await expect(tools.getByRole("button", { name: "CSV で取り込む", exact: true })).toBeEnabled();
     await expect(tools.getByText("まとめて操作", { exact: true })).toHaveCount(0);
     await expect(tools.getByRole("button", { name: "表示設定" })).toBeEnabled();
     await expect(tools.locator('[aria-disabled="true"]', { hasText: "表示設定" })).toHaveCount(0);

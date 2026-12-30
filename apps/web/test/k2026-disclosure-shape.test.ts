@@ -118,7 +118,18 @@ describe("K-2026 答え → 画面の形", () => {
     expect(isDisclosure(DISC_A)).toBe(true);
     const { today: _today, ...noToday } = DISC_A;
     const { notice_days: _days, ...noDays } = DISC_A;
-    for (const bad of [null, {}, noToday, noDays, { ...DISC_A, versions: "x" }, { ...DISC_A, has_diff: "yes" }])
+    const { dpa: _dpa, ...noDpa } = DISC_A;
+    const { dpa_max_bytes: _max, ...noMax } = DISC_A;
+    for (const bad of [
+      null,
+      {},
+      noToday,
+      noDays,
+      noDpa,
+      noMax,
+      { ...DISC_A, versions: "x" },
+      { ...DISC_A, has_diff: "yes" },
+    ])
       expect(isDisclosure(bad), JSON.stringify(bad).slice(0, 60)).toBe(false);
     expect(draftOf(DISC_A)).toMatchObject({ version: 8, content_hash: "8".repeat(64) });
     expect(draftOf(DISC_NO_DIFF)).toBeNull();

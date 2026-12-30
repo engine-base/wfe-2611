@@ -40,6 +40,6 @@ export const inquiryUploadKind: UploadKind = {
 export function inquiryUploadRoute(deps: Pick<HookDeps, "appPool" | "objects">): Hono {
   const app = new Hono();
   app.post("/inquiry/:token/done", (c) => uploadDone(deps, inquiryUploadKind, c));
-  if (!deps.objects.hasExternalPut()) app.put("/local", (c) => localPut(deps, c));
+  app.put("/local", (c) => localPut(deps, c));
   return app;
 }

@@ -20,7 +20,8 @@ import { type StepData, type TagData } from "@/features/V2/detail";
 import { HeadActs } from "@/features/V2/head-acts";
 import { gripProps, type GripLive } from "@/features/F9/settings/use-grip-order";
 import { Card, Item, List, Note, Stack, Steps } from "@/features/V2/parts";
-import { soon } from "@/features/V2/soon";
+import { OptionNames } from "@/features/V2/ledger-def/option-names";
+import { cleanName, cleanOptions, nameError, optionsError } from "@/features/V2/ledger-def/names";
 import { ListBand, ListTable, listNone, useListFilter, type ListColumn } from "@/features/V2/list-table";
 import { LedgerNow, setName, type LedgerGroup, type RecordsStage } from "@/features/V2/records/ledgers";
 import "@/features/V2/list-roomy.css";
@@ -81,6 +82,9 @@ export interface RecordFieldsEdit {
   error?: string;
   /** つまみの動き（つかむ・動かす・落とす） */
   grip?: GripLive;
+  /** 選ぶ物を入れる種類の字（types の中の物）と、名前・選ぶ物の上限（K-2064） */
+  optionTypes?: readonly string[];
+  limits?: { name: number; options: number; optionChars: number };
 }
 
 export interface RecordDetailViewProps {
@@ -149,12 +153,14 @@ export interface RecordDetailActs {
   onMoveOpen: () => void;
   onMoveClose: () => void;
   onMoveDone: (values: RecordMoveValues) => void;
+  /** 「直接編集」を押した（小窓は入れ物が extra で持つ・K-2064） */
+  onEditOpen: () => void;
   /** 「追加項目を足す」「並べ替える」を押した・小窓のやめる（×・Esc）・「決める」 */
   onFieldsOpen: () => void;
   onFieldsClose: () => void;
   onFieldsDone: () => void;
-  /** 小窓の中の「足す」（名前と種類）・行の × */
-  onFieldAdd: (name: string, type: string) => void;
+  /** 小窓の中の「足す」（名前と種類。選ぶ物を入れる種類なら選ぶ物も）・行の × */
+  onFieldAdd: (name: string, type: string, options: readonly string[] | null) => void;
   onFieldRemove: (id: string) => void;
 }
 
@@ -257,10 +263,26 @@ function FieldsDialog({ p, edit }: { p: RecordDetailViewProps; edit: RecordField
   // 足す欄に書きかけの名前と種類（「足す」を押すと上の並びに入り、欄は空に戻る）
   const [name, setFieldName] = useState("");
   const [type, setType] = useState<string | null>(edit.types[0] ?? null);
+  const [options, setOptions] = useState<readonly string[]>([""]);
+  const [errors, setErrors] = useState<{ name?: string | undefined; options?: string | undefined }>({});
+  const picks = type !== null && (edit.optionTypes ?? []).includes(type);
+  const max = edit.limits ?? { name: Infinity, options: Infinity, optionChars: Infinity };
   const add = (): void => {
-    if (!name.trim() || !type) return;
-    p.acts?.onFieldAdd(name.trim(), type);
+    if (!type) return;
+    const bad = {
+      name: nameError(
+        name,
+        edit.defs.map((d) => d.name),
+        max.name,
+        "項目の名前",
+      ),
+      options: picks ? optionsError(options, max.options, max.optionChars) : undefined,
+    };
+    setErrors(bad);
+    if (bad.name || bad.options) return;
+    p.acts?.onFieldAdd(cleanName(name), type, picks ? cleanOptions(options) : null);
     setFieldName("");
+    setOptions([""]);
   };
   return (
     <Dialog
@@ -321,9 +343,11 @@ function FieldsDialog({ p, edit }: { p: RecordDetailViewProps; edit: RecordField
             name="field-name"
             placeholder="例：次の連絡日"
             value={name}
+            error={errors.name}
             onChange={(e) => setFieldName(e.target.value)}
           />
           <KSelect label="種類" name="field-type" options={types} value={type} onChange={setType} />
+          {picks ? <OptionNames options={options} error={errors.options} onChange={setOptions} /> : null}
           <Row>
             <Button variant="outlined" size="sm" icon={<Plus size={16} />} onClick={add}>
               足す
@@ -355,8 +379,7 @@ export function RecordDetail({ p }: { p: RecordDetailViewProps }) {
           {`次の段階へ（${p.nextStage}）`}
         </Button>
       ) : null}
-      {/* 直接編集：項目をその場で直す形はまだ無い（準備中の形で置く） */}
-      <Button variant="outlined" icon={<Pencil size={16} />} {...soon("直接編集")}>
+      <Button variant="outlined" icon={<Pencil size={16} />} onClick={p.acts?.onEditOpen}>
         直接編集
       </Button>
       {p.ai ? <TextLink href="/ai/talk">{`${p.ai}に頼む`}</TextLink> : null}

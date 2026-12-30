@@ -361,6 +361,20 @@
   border-color: var(--k-line);
   border-radius: var(--k-r-field);
 }
+/* 付けたファイル（K-2066）：札は箱の上の端・ファイルを持って上に来ている間は箱の色を替える・付いた物は吹き出しのすぐ下 */
+.k-talk-box > .k-files {
+  padding: var(--k-s-sm) var(--k-s-sm) 0;
+}
+.k-talk-box[data-drag] {
+  border-color: var(--k-primary);
+  background: var(--k-primary-soft);
+}
+.k-talk-post-main > .k-files {
+  margin-top: var(--k-s-xs);
+}
+.k-talk-post[data-own] .k-talk-post-main > .k-files .k-aitalk-sent {
+  justify-content: flex-end;
+}
 /* 焦点で縁に色を付けない（v1.0.4 R2）。書いている場所はカーソルで示す */
 .k-talk-box .k-field {
   gap: 0;

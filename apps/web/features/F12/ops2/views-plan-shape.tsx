@@ -1,10 +1,14 @@
 // プランの「上限と知らせ」の升と小窓（K-2029）。値と関数を受け取って描くだけ（口は呼ばない）。
-//   升：案を作る頁の「変えるところ」の空いた升に置く。小窓：人数の上限を決めない・上限の行（足す・直す・外す）・知らせる %。
+//   升：案を作る頁の「変えるところ」の空いた升に置く。小窓：人数の上限を決めない・運営が用意する API の上限・ファイルの上限（K-2066）・上限の行（足す・直す・外す）・知らせる %。
 //   上限の行の種類と数は決め打ちにしない（運営が名前・数・単位・説明を自由に決める）。値の作り方と誤りの字は plan-shape.ts
 import type { ChangeEvent, ReactNode } from "react";
 import { Button, Checkbox, Dialog, TextField } from "@/components/k";
 import {
   addQuotaRow,
+  FILE_LIMITS,
+  fileLimitOf,
+  fileLimitText,
+  isFixedRow,
   isManagedRow,
   MANAGED_LABEL,
   MANAGED_UNIT,
@@ -16,6 +20,7 @@ import {
   QUOTA_NOTE_MAX,
   QUOTA_UNIT_MAX,
   removeQuotaRow,
+  setFileLimit,
   setManaged,
   setQuotaRow,
   type PlanShapeForm,
@@ -70,7 +75,7 @@ const FULL = `上限の行は ${QUOTA_MAX} 行までです`;
 export function PlanShapeDialog({ form, now, errors, onChange, onClose, onDone }: PlanShapeDialogProps): ReactNode {
   const full = form.quotas.length >= QUOTA_MAX;
   const managed = form.quotas.findIndex(isManagedRow);
-  const rows = form.quotas.map((q, i) => ({ q, i })).filter(({ q }) => !isManagedRow(q));
+  const rows = form.quotas.map((q, i) => ({ q, i })).filter(({ q }) => !isFixedRow(q));
   const cell = (i: number, k: RowKey) => ({
     value: form.quotas[i]?.[k] ?? "",
     onChange: (e: ChangeEvent<HTMLInputElement>) => onChange(setQuotaRow(form, i, { [k]: e.target.value })),
@@ -127,6 +132,37 @@ export function PlanShapeDialog({ form, now, errors, onChange, onClose, onDone }
             />
           )}
         </div>
+        {FILE_LIMITS.map((x) => {
+          const at = form.quotas.findIndex((q) => q.key === x.key);
+          return (
+            <div className="k-op-form-group" key={x.key}>
+              <span className="k-label">{x.label}</span>
+              <Checkbox
+                name={`${x.name}_none`}
+                checked={at < 0}
+                disabled={at < 0 && full}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(setFileLimit(form, x, !e.target.checked))}
+              >
+                {x.off}
+              </Checkbox>
+              {at < 0 ? (
+                <p className="k-op-note-text">
+                  {full ? `${FULL}。付けるには、下の行を 1 つ外してください` : x.noneNote}
+                </p>
+              ) : (
+                <TextField
+                  label={`${x.label}の上限（${x.unit}）`}
+                  name={`${x.name}_amount`}
+                  type="number"
+                  inputMode="numeric"
+                  required
+                  {...cell(at, "amount")}
+                  description={`${x.note} ・ いま ${fileLimitText(x, fileLimitOf(x, now.quotas))}`}
+                />
+              )}
+            </div>
+          );
+        })}
         <div className="k-op-form-group">
           <span className="k-label">上限の行</span>
           <p className="k-op-note-text">

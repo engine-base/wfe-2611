@@ -32,6 +32,7 @@ export const KEEP_OPS: readonly (readonly [table: string, copy: string, restorab
     "exists (select 1 from distributions d where d.id = k.distribution_id)",
   ],
   ["operations", OPS_KEY, "true"], // 0076 が置く汎用のブラウザ操作（key browser）
+  ["attachment_settings", "tenant_id is null", "true"], // 付けるファイルの全体の既定（K-2066）
   ["disclosure_settings", "tenant_id = app.ops_tenant_id()", "true"], // 何日前に知らせるか（K-2026）。1 行だけの表
   ["ledger_limits", DEFAULT_ROW, "true"], // 台帳の数の上限の全体の既定（K-2018・K-2019）
   ["knowledge_upload_settings", DEFAULT_ROW, "true"], // 受ける大きさ・数・断る拡張子の全体の既定（K-2034）

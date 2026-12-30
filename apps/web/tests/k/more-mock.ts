@@ -14,8 +14,8 @@ import { NEW_FORM, NUMBER, TITLE, routeCreate, type DupPost } from "./duplicate-
 import { mockVersions, type VersionsMock } from "./versions-mock";
 
 export const NOW = "2026-11-23T10:00:00+09:00";
-/** 複製の小窓の既定の copy（本文・担当者・項目・確認項目・つながり・子チケット。添付は無い・K-438 の 6 つの名前） */
-export const ALL = ["body", "assignee", "fields", "specs", "links", "children"];
+/** 複製の小窓の既定の copy（本文・担当者・項目・確認項目・つながり・子チケット・添付。K-438 と K-2066 の 7 つの名前） */
+export const ALL = ["body", "assignee", "fields", "specs", "links", "children", "attachments"];
 
 export interface MoreSetup {
   /** 版の一覧・戻す・getTicket を数える（K-449 の道具） */

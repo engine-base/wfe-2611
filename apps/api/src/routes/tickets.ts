@@ -14,7 +14,9 @@ export function register(app: Hono<Vars>, deps: ContractDeps): void {
   app.post("/api/v1/tickets/:id/agent-session/apply", op(deps, "applyTicketAgentProposal"));
   app.post("/api/v1/tickets/:id/agent-session/messages", op(deps, "sendTicketAgentMessage"));
   app.get("/api/v1/tickets/:id/artifacts", op(deps, "listTicketArtifacts"));
+  app.post("/api/v1/tickets/:id/artifacts/edit", op(deps, "editTicketArtifact"));
   app.post("/api/v1/tickets/:id/attachments", op(deps, "createTicketAttachment"));
+  app.delete("/api/v1/tickets/:id/attachments/:attachment_id", op(deps, "removeTicketAttachment"));
   app.patch("/api/v1/tickets/:id/body", op(deps, "updateTicketBody"));
   app.get("/api/v1/tickets/:id/claude-run", op(deps, "getTicketClaudeRun"));
   app.post("/api/v1/tickets/:id/claude-run", op(deps, "startTicketClaudeRun"));

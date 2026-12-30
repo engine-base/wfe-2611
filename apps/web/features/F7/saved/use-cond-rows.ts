@@ -1,9 +1,12 @@
 "use client";
 // 条件を組む（詳しく）の行と「まとまり」の状態（K-478・K-2055）。口は呼ばない。行の形と欄への直し方は filter-params.ts。
 //   まとまりは、今の URL に在る物（initialGroups）から始める（「この条件で見る」は欄を全部替えるので、出しておかないと黙って消える）
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GROUP_MAX, GROUP_ROW_MAX, type CondGroup, type GroupJoin } from "@/features/F4/ticket-list/cond-groups";
 import { condOpsOf, rowsOfGroups, type CondFieldKey, type CondGroupRows, type CondRow } from "./filter-params";
+
+/** 行の印（id）の無い条件の行：AI の案（K-2070） */
+export type CondRowSeed = Omit<CondRow, "id">;
 
 /** 行の並び 1 つ（まとまりの外の並びか、まとまり 1 つの中）と、その直し方 */
 export interface RowStore {
@@ -32,6 +35,7 @@ export function useCondRows(
   onNeedStages: (() => void) | undefined,
   fieldValues: readonly string[],
   initialGroups: readonly CondGroup[],
+  proposal?: readonly CondRowSeed[],
 ) {
   const seq = useRef(0);
   const nextId = () => ++seq.current;
@@ -39,6 +43,16 @@ export function useCondRows(
   const [groups, setGroups] = useState<readonly GroupState[]>(() =>
     rowsOfGroups(initialGroups, nextId).map((g) => ({ ...g, id: nextId() })),
   );
+
+  // AI の案が替わったら、今の行とまとまりを案に入れ替える（渡さない一覧では何も起きない・K-2070）
+  const needStages = useRef(onNeedStages);
+  needStages.current = onNeedStages;
+  useEffect(() => {
+    if (!proposal) return;
+    setRows(proposal.map((r) => ({ ...r, id: ++seq.current })));
+    setGroups([]);
+    if (proposal.some((r) => r.field === "stage")) needStages.current?.();
+  }, [proposal]);
 
   const storeOf = (
     list: readonly CondRow[],

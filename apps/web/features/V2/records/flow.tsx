@@ -4,14 +4,18 @@
 //   カード・行の題を押すと台帳の 1 件の下絵へ移る。台帳の形へは題の下のタブで移る。
 //   「リストを取り込む」→ 小窓（顧客リストを入れる → 入れる台帳を選ぶ〔いま見ている台帳が最初から選ばれている〕→ 台帳の下書き）
 //     →「台帳に入れる」で小窓が閉じ、選んだ台帳に行が増えて知らせが出る（別の台帳を選んだ時は、その台帳に替わる）。やめる・×・Esc は閉じるだけ。
+//   「〈台帳の名前〉を足す」→ 小窓（record-form.tsx・本体と同じ物・K-2064）→「足す」で一番上に行が増えて知らせが出る。
 //   止まっているものの案の「配る」「私がやる」を押すと、案の箱が消えて知らせが出る。
 //   見え方（カンバン／リスト）・絞り込みの札・探す欄は views の中で替わる。状態の入口（?state=…）は、最初の値 init を変えた物
 import { useState } from "react";
 import { notify } from "@/components/k";
 import { mockHref } from "@/features/V2/soon";
+import { ADD_FORMS, FORM_PEOPLE, rowOfForm } from "./form-sample";
 import { setName } from "./ledgers";
 import { followLedger } from "./mock-ledgers";
 import { ListImportDialog, type ListImportDraft, type ListImportStep } from "./list-import";
+import { RecordFormDialog } from "./record-form";
+import { initValues } from "./record-form-shape";
 import { RecordsView, type RecordsRow, type RecordsViewProps } from "./views";
 
 /** 小窓の中の今（開いていない時は undefined） */
@@ -27,6 +31,7 @@ export function RecordsFlow({
   others,
   listImport,
   importAt,
+  addOpen = false,
 }: {
   init: RecordsViewProps;
   /** 切り替えられる、ほかの台帳の中身（init と同じ台帳は使わない） */
@@ -35,13 +40,16 @@ export function RecordsFlow({
   listImport: ListImportDraft;
   /** 渡すと「リストを取り込む」の小窓を、その段で開いた形 */
   importAt?: ListImportStep;
+  /** 「〈台帳の名前〉を足す」の小窓を開いた形 */
+  addOpen?: boolean;
 }) {
   const [cur, setCur] = useState<RecordsViewProps>(init);
   const [dealt, setDealt] = useState(false);
   const [imp, setImp] = useState<ImportNow | undefined>(
     importAt ? { step: importAt, picked: importAt !== "file", target: init.ledgerId ?? "" } : undefined,
   );
-  /** 取り込んで増えた行（台帳の id ごと） */
+  const [adding, setAdding] = useState(addOpen);
+  /** 取り込んで・足して増えた行（台帳の id ごと） */
   const [added, setAdded] = useState<Readonly<Record<string, readonly RecordsRow[]>>>({});
   const pool = [init, ...others.filter((o) => o.ledgerId !== init.ledgerId)];
   const off = (init.ledgerSets ?? [])
@@ -74,17 +82,19 @@ export function RecordsFlow({
   };
   const { stuckAdvice, ...rest } = cur;
   const extra = added[cur.ledgerId ?? ""] ?? [];
+  const form = ADD_FORMS[cur.ledgerId ?? ""];
   return (
     <>
       <RecordsView
         key={cur.ledgerId ?? "one"}
         {...rest}
         rows={[...extra, ...cur.rows]}
-        {...(extra.length > 0 ? { summary: `${cur.summary}・取り込んだ ${extra.length} 件` } : {})}
+        {...(extra.length > 0 ? { summary: `${cur.summary}・増えた ${extra.length} 件` } : {})}
         {...(stuckAdvice && !dealt ? { stuckAdvice } : {})}
         switchOpen={cur === init && (init.switchOpen ?? false)}
         recordHref={() => mockHref("record-detail")}
         onImport={() => setImp({ step: "file", picked: false, target: cur.ledgerId ?? "" })}
+        onAdd={() => setAdding(true)}
         ledgerOff={off}
         onSwitch={(id) => {
           const next = pool.find((x) => x.ledgerId === id);
@@ -96,6 +106,21 @@ export function RecordsFlow({
         onDeal={() => done(`${stuckAdvice?.ai ?? "自分のAI"}の案のとおりに配りました`)}
         onSelf={() => done("あなたのチケットにしました")}
       />
+      {adding && form ? (
+        <RecordFormDialog
+          title={`${cur.ledgerName}を足す`}
+          spec={form}
+          init={initValues(form)}
+          people={FORM_PEOPLE}
+          onClose={() => setAdding(false)}
+          onDone={(v) => {
+            const key = cur.ledgerId ?? "";
+            setAdded({ ...added, [key]: [rowOfForm(form, v, `made-${extra.length}`), ...extra] });
+            setAdding(false);
+            notify(`${cur.ledgerName}を足しました`);
+          }}
+        />
+      ) : null}
       {imp ? (
         <ListImportDialog
           step={imp.step}

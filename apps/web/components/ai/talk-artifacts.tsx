@@ -6,8 +6,9 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { Agent } from "@/lib/agent";
-import { artifactCreate, artifactDownload, artifactList, type AgentMsg, type ArtifactItem } from "@/lib/auth/ext";
+import { artifactCreate, artifactList, type AgentMsg, type ArtifactItem } from "@/lib/auth/ext";
 import { ArtifactPanel } from "./artifact";
+import { useArtifactSave } from "./artifact-file";
 import type { ExportFn } from "./markdown";
 import { saveFile } from "./save-file";
 
@@ -32,14 +33,7 @@ const saveReply = (text: string): void =>
 const kindOf = (format: string): string => (format === "csv" ? "表" : format === "md" ? "文書" : format.toUpperCase());
 
 function ArtifactCard({ a, onOpen }: { a: ArtifactItem; onOpen: (id: string) => void }) {
-  const download = async () => {
-    try {
-      const f = await artifactDownload(a.id);
-      saveFile(f.blob, f.name);
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "落とせませんでした");
-    }
-  };
+  const file = useArtifactSave(a.id, null);
   return (
     <div className="kc">
       <div className="fcard" data-art-card={a.id}>
@@ -53,8 +47,8 @@ function ArtifactCard({ a, onOpen }: { a: ArtifactItem; onOpen: (id: string) => 
         <Button size="sm" variant="ghost" onClick={() => onOpen(a.id)} data-art-open>
           横で開く
         </Button>
-        <Button size="sm" variant="ghost" icon={<Download />} onClick={() => void download()}>
-          落とす
+        <Button size="sm" variant="ghost" icon={<Download />} onClick={file.save} disabled={file.busy}>
+          {file.label("落とす")}
         </Button>
       </div>
     </div>

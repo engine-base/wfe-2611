@@ -1,6 +1,7 @@
 // 台帳 /records の下絵（K-2004）。状態は元の下絵 06_mockup/v1/v1-records.html の 4 つ＋役ごとの形 2 つ＋空・AI が止まっている
 //   ＋別のグループの台帳（受託開発の制作の進み）＋「台帳を切り替える」を開いた形（グループごとにまとまった選ぶ箱）
-//   ＋「リストを取り込む」の小窓の 3 つの段（顧客リストを入れる・入れる台帳を選ぶ・台帳の下書きを確かめる。決める人 2026-12-27）。
+//   ＋「リストを取り込む」の小窓の 3 つの段（顧客リストを入れる・入れる台帳を選ぶ・台帳の下書きを確かめる。決める人 2026-12-27）
+//   ＋「〈台帳の名前〉を足す」の小窓を開いた形（K-2064）。
 import type { V2Screen } from "@/features/V2/types";
 import { BUILDS, EMPTY, GUEST, INVOICES, LIST_IMPORT, MEMBER, RECORDS } from "./sample";
 import { RecordsFlow } from "./flow";
@@ -103,6 +104,11 @@ export const SCREEN: V2Screen = {
           importAt="draft"
         />
       ),
+    },
+    {
+      key: "add",
+      label: "案件を足す（小窓を開いた形）",
+      render: () => <RecordsFlow key="add" init={RECORDS} others={LEDGERS} listImport={LIST_IMPORT} addOpen />,
     },
     {
       key: "empty",

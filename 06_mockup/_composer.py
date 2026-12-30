@@ -148,6 +148,7 @@ COMPOSER_CSS = """
 .composer.compact .cpick .muted{display:none}
 /* スマホは 16px（iPhone は 16px 未満の入力欄で勝手に拡大する・G14）。後ろに置く（同じ詳細度では後勝ち） */
 @media(max-width:767px){.composer textarea,.composer.compact textarea{font-size:16px}}
+@media(max-width:767px){.qo.other input,.qfoot .memo,.perm .pbtn input,.artifact .ah input,.artifact .aedit{font-size:var(--k-text-input)}}
 /* この会話を記憶に使わない：入力欄の下の段（2026-09-30）。オンのときは入力欄の下に何が起きるかを出す */
 .cmem{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px;border-radius:var(--r-md);font-size:12px;color:var(--on-sv);cursor:pointer;white-space:nowrap}
 .cmem:hover{background:var(--sv);color:var(--on-surface)}

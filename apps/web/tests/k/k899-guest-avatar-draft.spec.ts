@@ -270,7 +270,7 @@ test("K899-UI-005 押せない形は aria-disabled で、押しても口も小�
   for (const t of ["PC がつながると分身が案を出します", "PC がつながると分身が返事の下書きを出します"]) {
     const el = page.getByText(t, { exact: true });
     await expect(el).toHaveAttribute("aria-disabled", "true");
-    await expect(el).toHaveAttribute("title", "まだ使えません");
+    await expect(el).not.toHaveAttribute("title"); // 字そのものが訳なので「まだ使えません」は付けない（K-2064）
     await el.click({ force: true });
   }
   await expect(page.getByRole("dialog")).toHaveCount(0);
