@@ -1,17 +1,18 @@
 "use client";
 // AI と会話する欄（K-2052）の会話の行。言った言葉・返事・作業中・許可の問い・知らせを、どの場所でも同じ形で出す
-import { Check, CircleDashed, Copy, FileText, LoaderCircle, Pencil, RefreshCw, Shield } from "lucide-react";
+import { Check, CircleDashed, Copy, LoaderCircle, Pencil, RefreshCw, Shield } from "lucide-react";
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { ReplyText } from "@/components/ai/reply-text";
 import { KanameLoading } from "../brand-loading";
 import { Button } from "../button";
 import { notify } from "../notice";
+import { SentFiles } from "./files";
 import { useSmoothText, useTouch } from "./hooks";
-import type { TalkItem, TalkPhase, TalkPort, TalkStep } from "./model";
+import type { TalkFileRef, TalkItem, TalkPhase, TalkPort, TalkStep } from "./model";
 import { enterDoes, spent } from "./rules";
 
 type Of<K extends TalkItem["kind"]> = Extract<TalkItem, { kind: K }>;
-export type RowActs = Pick<TalkPort, "onRetry" | "onAnswer"> & {
+export type RowActs = Pick<TalkPort, "onRetry" | "onAnswer" | "onOpenFile"> & {
   onAgain: ((id: string) => void) | undefined;
   onEdit: ((id: string, text: string) => void) | undefined;
 };
@@ -105,16 +106,7 @@ function Mine({ m, acts, still }: { m: Of<"me">; acts: RowActs; still: boolean }
   return (
     <>
       {m.above ? <p className="k-aitalk-above">{m.above}</p> : null}
-      {m.files?.length ? (
-        <ul className="k-aitalk-sent" aria-label="付けた資料">
-          {m.files.map((f, i) => (
-            <li key={`${f.name}${i}`}>
-              {f.preview ? <img src={f.preview} alt="" /> : <FileText size={14} aria-hidden="true" />}
-              {f.name}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {m.files?.length ? <SentFiles files={m.files} onOpen={acts.onOpenFile} /> : null}
       <div className="k-aitalk-bubble" data-failed={m.failed !== undefined || undefined}>
         {m.text}
       </div>
@@ -276,7 +268,16 @@ function sameRow(a: RowProps, b: RowProps): boolean {
   if (a.item.kind !== b.item.kind || a.item.kind === "card") return false;
   const was = Object.entries(a.item);
   const now = new Map<string, unknown>(Object.entries(b.item));
-  return was.length === now.size && was.every(([k, v]) => now.has(k) && Object.is(v, now.get(k)));
+  return was.length === now.size && was.every(([k, v]) => now.has(k) && sameValue(v, now.get(k)));
+}
+/** 付いた資料の並びは読むたびに作り直されるので、中の id と名前で比べる */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  return (a as TalkFileRef[]).every((f, i) => {
+    const o = (b as TalkFileRef[])[i];
+    return f.id !== undefined && f.id === o?.id && f.name === o.name && f.preview === o.preview;
+  });
 }
 const RowMemo = memo(Row, sameRow);
 

@@ -153,6 +153,26 @@
   border-radius: var(--k-r-md);
   overflow-wrap: anywhere;
 }
+.k-aitalk-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--k-primary);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.k-aitalk-open:hover {
+  text-decoration: underline;
+}
+.k-aitalk-open svg {
+  flex: none;
+}
 .k-aitalk-sent img,
 .k-aitalk-file img {
   flex: none;
@@ -573,6 +593,44 @@
   color: var(--k-st-danger);
 }
 
+.k-aitalk-reading {
+  padding: 0 var(--k-s-xs);
+  font-size: var(--k-text-body-sm);
+  line-height: var(--k-lh-body-sm);
+  color: var(--k-on-surface-variant);
+}
+/* 会話の欄の外（やり取り・作る面・本文）に置いた時（K-2066）。札の形は会話の欄と同じ */
+.k-files {
+  --t-hit: calc(var(--k-s-xl) - var(--k-s-xs));
+  min-width: 0;
+}
+.k-files.k-aitalk-with {
+  padding: 0;
+}
+.k-files :is(ul, p) {
+  margin: 0;
+}
+.k-files ul {
+  padding: 0;
+  list-style: none;
+}
+.k-files .k-aitalk-sent {
+  justify-content: flex-start;
+}
+.k-files .k-aitalk-icon:hover {
+  background: var(--k-surface-variant);
+  color: var(--k-on-surface);
+}
+.k-files-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-s-sm);
+}
+.k-files-area > [data-drag] {
+  border-color: var(--k-primary);
+  background: var(--k-primary-soft);
+}
+
 /* 選ぶ箱（書く欄のすぐ上） */
 .k-aitalk-pop.k-select-popup {
   position: absolute;
@@ -627,7 +685,8 @@
   .k-aitalk-acts {
     opacity: 1;
   }
-  .k-aitalk-act {
+  .k-aitalk-act,
+  .k-aitalk-open {
     min-height: var(--t-hit);
   }
   .k-aitalk-icon {

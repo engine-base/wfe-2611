@@ -3,7 +3,8 @@
 //   出し分けは状態コードだけ：401 → 期限切れの形（「入り直す」で /login）・403／404 → 「この仕事は見られません」（あるかどうかを伝えない）・ほか → 読めなかった形
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ErrorState, PAGE_ERROR } from "@/components/k";
+import { openGuestFile } from "@/components/ai/open-file";
+import { ErrorState, PAGE_ERROR, Toaster } from "@/components/k";
 import { usePortalHome } from "./use-portal-home";
 import { usePortalTicket, usePortalTicketSend } from "./use-portal-ticket";
 import { NotVisible, SessionExpired, WorkDetail } from "./work";
@@ -48,13 +49,17 @@ export function PortalWorkPage({ id }: { id: string }) {
     }
   };
   return (
-    <WorkDetail
-      ticket={r.data.ticket}
-      messages={r.data.messages}
-      onSend={onSend}
-      onBack={toHome}
-      busy={busy}
-      error={sendErr}
-    />
+    // ファイルを開けない時の知らせの置き場（K-2066）
+    <Toaster>
+      <WorkDetail
+        ticket={r.data.ticket}
+        messages={r.data.messages}
+        onSend={onSend}
+        onOpenFile={openGuestFile}
+        onBack={toHome}
+        busy={busy}
+        error={sendErr}
+      />
+    </Toaster>
   );
 }

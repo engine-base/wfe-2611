@@ -3,15 +3,17 @@
 //   Enter で送る・Shift＋Enter で改行（変換を決める Enter では送らない）。スマホの Enter は改行で、送るのはボタン
 //   送れない時は、押した時に訳を 1 文で出す。書いた字は消さない
 //   使える働き（tools）だけを出す。欄が狭い所では「＋」の中へまとめる
-import { ArrowUp, AtSign, Bot, Eye, Gauge, Mic, Paperclip, Plus, RefreshCw, Shield, Square, X } from "lucide-react";
+import { ArrowUp, AtSign, Bot, Eye, Gauge, Mic, Paperclip, Plus, Shield, Square, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, ReactNode } from "react";
 import { mentionCandidates } from "@/components/ai/mention-pick";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../menu";
-import { useTalkFiles, useTouch, useVoice, type TalkFile, type TalkFiles, type TalkVoice } from "./hooks";
+import { FileChips, FileInput, pastedFiles, useFileDrop } from "./files";
+import { useTouch, useVoice, type TalkVoice } from "./hooks";
 import type { TalkChoice, TalkPort, TalkTools } from "./model";
 import { ChoicePick, PickBox, labelOf } from "./pick";
 import { PASTE_AS_FILE, enterDoes, leftOf, mentionAt, putBack, putMention, sendable } from "./rules";
+import { useTalkFiles, type TalkFiles } from "./use-files";
 
 export interface ComposerProps {
   port: TalkPort;
@@ -34,34 +36,13 @@ const PICKS: Record<PickKey, { label: string; icon: ReactNode }> = {
   effort: { label: "考える強さ", icon: <Gauge size={16} aria-hidden="true" /> },
 };
 
-function FileChip({ f, onDrop, onAgain }: { f: TalkFile; onDrop: () => void; onAgain: () => void }) {
-  const note = f.state === "up" ? "上げています…" : f.state === "error" ? (f.reason ?? "上げられませんでした") : null;
-  return (
-    <li className="k-aitalk-file" data-state={f.state}>
-      {f.preview ? <img src={f.preview} alt="" /> : <Paperclip size={16} aria-hidden="true" />}
-      <span>
-        <b>{f.name}</b>
-        {note ? <small role={f.state === "error" ? "alert" : "status"}>{note}</small> : null}
-      </span>
-      {f.state === "error" && f.retry ? (
-        <button type="button" className="k-aitalk-icon" aria-label={`${f.name}をもう一度上げる`} onClick={onAgain}>
-          <RefreshCw size={16} aria-hidden="true" />
-        </button>
-      ) : null}
-      <button type="button" className="k-aitalk-icon" aria-label={`${f.name}を外す`} onClick={onDrop}>
-        <X size={16} aria-hidden="true" />
-      </button>
-    </li>
-  );
-}
-
 interface AttachedProps {
   up: TalkFiles;
   seeing: string | undefined;
   onUnsee: (() => void) | undefined;
 }
 function Attached({ up, seeing, onUnsee }: AttachedProps) {
-  if (!seeing && up.files.length === 0 && up.refused.length === 0) return null;
+  if (!seeing && up.files.length === 0 && up.refused.length === 0 && !up.reading) return null;
   return (
     <div className="k-aitalk-with">
       {seeing ? (
@@ -75,18 +56,7 @@ function Attached({ up, seeing, onUnsee }: AttachedProps) {
           ) : null}
         </span>
       ) : null}
-      {up.files.length > 0 ? (
-        <ul aria-label="付けた資料">
-          {up.files.map((f) => (
-            <FileChip key={f.key} f={f} onDrop={() => up.drop(f.key)} onAgain={() => up.again(f.key)} />
-          ))}
-        </ul>
-      ) : null}
-      {up.refused.map((t) => (
-        <p key={t} className="k-aitalk-why" role="alert">
-          {t}
-        </p>
-      ))}
+      <FileChips up={up} />
     </div>
   );
 }
@@ -236,7 +206,6 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
   const [why, setWhy] = useState<string | null>(null);
   /** 送って断られた訳。字を戻しただけでは消さず、書き替えるか送り直すと消える */
   const [refused, setRefused] = useState<string | null>(null);
-  const [drag, setDrag] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
@@ -244,6 +213,7 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
   latest.current = text;
   const touch = useTouch();
   const up = useTalkFiles(tools.attach);
+  const drop = useFileDrop(tools.attach !== undefined, up.add);
   const voice = useVoice(tools.voice === true, setText);
   const whyId = useId();
   const atId = useId();
@@ -300,6 +270,8 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
     try {
       const said = port.onSend(sent.trim(), { files, seeing: see });
       if (!said) return settle(true);
+      // 字を画面が持つ所：資料だけを始末する（断られた訳も画面が出す）
+      if (port.draft?.keeps) return settle((await said).ok);
       back = port.draft?.hold?.() ?? ((t) => setText(putBack(t, latest.current)));
       latest.current = "";
       setText("");
@@ -342,7 +314,7 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
   };
   const paste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
     if (!tools.attach) return;
-    const files = [...e.clipboardData.files];
+    const files = pastedFiles(e);
     const words = e.clipboardData.getData("text/plain");
     if (files.length === 0 && words.length <= PASTE_AS_FILE) return;
     e.preventDefault();
@@ -359,23 +331,7 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
   const note = refused ?? why ?? over ?? voice.error;
 
   return (
-    <div
-      className="k-aitalk-box"
-      data-off={off || undefined}
-      data-drag={drag || undefined}
-      onDragOver={(e) => {
-        if (!tools.attach || !e.dataTransfer.types.includes("Files")) return;
-        e.preventDefault();
-        setDrag(true);
-      }}
-      onDragLeave={() => setDrag(false)}
-      onDrop={(e) => {
-        setDrag(false);
-        if (!tools.attach || e.dataTransfer.files.length === 0) return;
-        e.preventDefault();
-        up.add([...e.dataTransfer.files]);
-      }}
-    >
+    <div className="k-aitalk-box" data-off={off || undefined} data-drag={drop.drag || undefined} {...drop.props}>
       {open && tools[open] ? (
         <ChoicePick
           label={PICKS[open].label}
@@ -494,20 +450,7 @@ export function TalkComposer({ port, tools: given, narrow, label, placeholder, s
           <SendButton port={port} ok={can.ok} hasText={text.trim() !== ""} onSend={() => void send()} />
         </div>
       </div>
-      {tools.attach ? (
-        <input
-          ref={input}
-          type="file"
-          multiple
-          hidden
-          aria-label="資料・画像を選ぶ"
-          accept={up.rule.accept.join(",")}
-          onChange={(e) => {
-            up.add([...(e.target.files ?? [])]);
-            e.target.value = "";
-          }}
-        />
-      ) : null}
+      {tools.attach ? <FileInput up={up} input={input} /> : null}
       {note ? (
         <p id={whyId} className="k-aitalk-why" role="alert">
           {note}

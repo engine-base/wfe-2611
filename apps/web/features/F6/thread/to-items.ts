@@ -3,6 +3,7 @@
 import { createElement as h, Fragment, type ReactNode } from "react";
 import { stage5ChangeText, type ChangeCtx } from "@/features/F4/thread-lines/change-text";
 import { knowledgeRowOf } from "@/features/F9/knowledge/ticket-rows";
+import { fileRefs, type AttachmentView } from "@/lib/attachments";
 import { isExpanded } from "@/features/F9/knowledge/ticket-rows-shape";
 import { actorKind, actorView, whoOf, type Actor } from "./actor";
 import { Mention, type PostView, type ThreadItem } from "./views";
@@ -30,6 +31,8 @@ export interface MessageView {
   decided: boolean;
   can_edit: boolean;
   can_delete: boolean;
+  /** 付いたファイル（K-2066。前の答えには無い） */
+  attachments?: AttachmentView[];
   /** 依頼から作ったチケットの、依頼のやり取りの書き込み（K-882 の鍵・true の行にだけ付く。K-905 の頭の札と区切り） */
   from_request?: true;
 }
@@ -207,6 +210,7 @@ function postOf(it: TimelineItem, m: MessageView): PostView {
     who: personOf(who, (w) => w.display_name),
     time: hhmm(it.at),
     body: bodyOf(m),
+    ...(m.attachments?.length ? { files: fileRefs(m.attachments) } : {}),
     ...(m.quote ? { quote: m.quote.excerpt } : {}),
     ...(it.changes?.length ? { changes: it.changes.map(changeNote) } : {}),
     ...(m.notified.length ? { notified: joinNames(m.notified) } : {}),

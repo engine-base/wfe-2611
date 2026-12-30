@@ -10,7 +10,9 @@ import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { CATALOG } from "@kaname/errors/catalog";
 import { Callout, errorText } from "@/components/k";
 import type { TalkNotice as TalkNoticeRow, TalkTools } from "@/components/k/talk";
+import { openFileFrom } from "@/components/ai/open-file";
 import type { CallErr } from "@/lib/api/call";
+import { attachTool } from "@/lib/attachments";
 import { PcNone } from "./overview";
 import { TalkNotice, type ComposerMode, type ConvItem, type Entry } from "./talk";
 import {
@@ -37,6 +39,7 @@ import { keepWords, quotaHref, takeWords } from "./quota-stop";
 import { pcMissing, type CloneMe } from "./use-clone";
 import {
   CONVS_KEY,
+  SCREEN,
   TalkError,
   convKey,
   useConv,
@@ -54,7 +57,7 @@ const DOWN = "E-PAGE-003";
 export interface TalkShape {
   convs?: (items: readonly ConvItem[]) => readonly ConvItem[];
   entries?: (entries: readonly Entry[]) => readonly Entry[];
-  say?: { run: (text: string) => Promise<SayResult>; pending: boolean };
+  say?: { run: (text: string, files: readonly string[]) => Promise<SayResult>; pending: boolean };
   /** 言う口の断りの字（字を返した時だけ、題なしの赤い箱で出す。null なら今までの出し分け） */
   sayText?: (e: CallErr) => string | null;
   placeholder?: string;
@@ -63,6 +66,9 @@ export interface TalkShape {
   /** 書く欄を閉じる時の案内（PC の案内・作業中が先） */
   off?: string;
 }
+/** 付ける・開く（K-2066）。決まりは選んだ時に口から読む */
+const ATTACH = attachTool(SCREEN);
+const OPEN_FILE = openFileFrom(SCREEN);
 const NO_SHAPE: TalkShape = {};
 const noShape = (): TalkShape => NO_SHAPE;
 const catalogCode = (code: string): string => (code in CATALOG ? code : DOWN);
@@ -219,17 +225,20 @@ export function useRoomTalk({
 
   // 二度押しの守り：isPending は次の描き直しまで偽のままなので、同じ瞬間の 2 回目は印（ref）で止める（K762-UI-008）
   //   pick：始める前の例か、返事の「もう一度」の言葉。欄の字ではなくその言葉を言い、書きかけの字には触らない
-  const send = async (pick: string | undefined, extra: SeeingMark | undefined) => {
+  //   答えは送れたか（断られた時は、付けた資料が欄に戻る・K-2066）。言葉だけの例・もう一度には、欄の資料を付けない
+  const send = async (pick: string | undefined, extra: SeeingMark | undefined): Promise<boolean> => {
     const words = pick ?? text;
-    if (sending.current || sayPending || words.trim() === "") return;
+    const files = pick === undefined ? (extra?.files ?? []).map((f) => f.id) : [];
+    if (sending.current || sayPending || words.trim() === "") return false;
     sending.current = true;
     const run = shape.say
-      ? shape.say.run(words)
+      ? shape.say.run(words, files)
       : say.mutateAsync({
           current: isNew ? null : (openId ?? null),
           text: words,
           ...(viaServer ? { provider: "chatgpt" as const } : {}),
           ...(seeing && extra?.seeing ? { seeing } : {}),
+          ...(files.length ? { files } : {}),
         });
     const r = await run.finally(() => {
       sending.current = false;
@@ -238,12 +247,14 @@ export function useRoomTalk({
       const moveTo = quotaHref(r.err);
       if (moveTo) {
         keepWords(keptAt, words);
-        return router.push(moveTo as Route);
+        router.push(moveTo as Route);
+        return false;
       }
       // 例・もう一度を押して断られた時は、欄が空ならその字を入れて送り直せるようにする
       setText((cur) => cur || words);
       const refused = shape.sayText?.(r.err) ?? null;
-      return setSayNote(refused !== null ? { kind: "text", text: refused } : sayNoticeOf(r.err));
+      setSayNote(refused !== null ? { kind: "text", text: refused } : sayNoticeOf(r.err));
+      return false;
     }
     asked.current = true;
     setSayNote(null);
@@ -255,6 +266,7 @@ export function useRoomTalk({
       void qc.refetchQueries({ queryKey: convKey(r.id), exact: true }).finally(() => {
         asked.current = false;
       });
+    return true;
   };
 
   const work = view?.work ?? null;
@@ -324,14 +336,15 @@ export function useRoomTalk({
     ...(rereadFailed(read) ? [rereadNotice(read.onRetry)] : []),
   ];
 
-  const tools: TalkTools | undefined = aiPick ? { model: aiPick } : undefined;
+  const tools: TalkTools = { attach: ATTACH, ...(aiPick ? { model: aiPick } : {}) };
   const input: RoomTalkInput = {
     entries: view ? (shape.entries?.(toEntries(messages, work, today)) ?? toEntries(messages, work, today)) : [],
     text,
     mode,
     offPlaceholder: shapeOff ?? (stopped?.off ? "PC を開くと話せます" : "PC をつなぐと話せます"),
     onText: setText,
-    onSend: (extra) => void send(undefined, extra),
+    onSend: (extra) => send(undefined, extra),
+    onOpenFile: OPEN_FILE,
     onStarter: (words, extra) => void send(words, extra),
     onStop: () => void doStop(),
     stopping,

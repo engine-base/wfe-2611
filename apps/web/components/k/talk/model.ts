@@ -4,7 +4,11 @@
 import type { ReactNode } from "react";
 
 export interface TalkFileRef {
+  /** 開くための id。在って、受け口が onOpenFile を持つ時だけ押せる */
+  id?: string | undefined;
   name: string;
+  /** 画像か（印を替える） */
+  image?: boolean | undefined;
   /** 画像の小さな見本（手元の道） */
   preview?: string | undefined;
 }
@@ -101,6 +105,8 @@ export interface TalkOlder {
 export interface TalkDraft {
   text: string;
   onText: (text: string) => void;
+  /** 字は画面が持ち続ける：送っても断られても、欄は字に触らない（資料だけを、断られた時に戻す） */
+  keeps?: boolean | undefined;
   /** 送り始めに呼ぶ。返す関数は、送れなかった字を、送った時に開いていた会話の書きかけへ戻す（会話ごとに書きかけを持つ画面だけ） */
   hold?: (() => (sent: string) => void) | undefined;
 }
@@ -127,6 +133,8 @@ export interface TalkPort {
   /** 自分の言葉を書き直して送る。seeing は「見ている物」を添えるか（書く欄と同じ印） */
   onEdit?: ((id: string, text: string, extra: Pick<TalkSendExtra, "seeing">) => void) | undefined;
   onAnswer?: ((id: string, answer: TalkAnswer) => void) | undefined;
+  /** 会話に付いた資料を開く（K-2066） */
+  onOpenFile?: ((id: string) => void) | undefined;
   /** 前のやりとり。more が偽なら出さない。ボタンを押すか、人が上の端まで送ると読む */
   older?: TalkOlder | undefined;
 }
@@ -150,12 +158,28 @@ export interface TalkFileRule {
   accept: readonly string[];
   maxBytes: number;
   maxCount: number;
+  /** 付けられない種類（拡張子。頭の点は在っても無くてもよい） */
+  blocked?: readonly string[] | undefined;
+  /** あと付けられる合計の量（バイト）。無ければ上限なし */
+  room?: number | null | undefined;
 }
 export type TalkUploadResult = { ok: true; id: string } | { ok: false; reason: string; retry: boolean };
+export interface TalkUploadCtl {
+  /** 取り消した・画面を離れた */
+  signal: AbortSignal;
+  /** 置き終えた割合（0〜1）。分けて送る大きい物だけ届く */
+  onProgress: (rate: number) => void;
+}
+export interface TalkAttach {
+  rule?: Partial<TalkFileRule>;
+  /** 選んだ時に、その時の決まり（大きさ・数・種類・残りの量）を読む。読めなければ null（付けずに、もう一度選んでもらう） */
+  readRule?: (() => Promise<Partial<TalkFileRule> | null>) | undefined;
+  upload: (file: File, ctl: TalkUploadCtl) => Promise<TalkUploadResult>;
+}
 
 /** その場所で使える働き。渡さない物は出さない（押せない形で並べない） */
 export interface TalkTools {
-  attach?: { rule?: Partial<TalkFileRule>; upload: (file: File) => Promise<TalkUploadResult> } | undefined;
+  attach?: TalkAttach | undefined;
   /** 声で入力（使えないブラウザでは出ない） */
   voice?: boolean | undefined;
   /** 許可のしかた */

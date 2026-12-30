@@ -2,11 +2,13 @@
 // 書く欄の入れ物（K-392 が受ける物を広げ、中身は K-393 が作る）。口は呼ばない（書く器 use-post.ts の値と関数を部品 views.tsx の Composer に渡す）。
 //   読める人は書ける（⑧）・完了したチケットにも書ける（⑭）。@ の候補はそのチケットを見られる人だけで、自分は出さない（⑨・⑮7）。
 //   知らせる人は選ばない：担当者と承認する人には口が自動で知らせ、@ した人にも知らせる（K-1710）。引用は頭の 2 行（⑮3）。書きかけは送るまで端末に残す（⑮5）。
-//   状態 ▾ は composer-stage.tsx。担当 ▾ は渡す小窓を開く（F8 の composer-assignee.tsx・K-2064）。📎 は部品のまま押せない形（付ける口がまだ無い）
+//   状態 ▾ は composer-stage.tsx。担当 ▾ は渡す小窓を開く（F8 の composer-assignee.tsx・K-2064）。ファイルは選んだ時に上げ、書き込む時に id を渡す（K-2066）
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/k";
+import { filesWhy, idsOf, useTalkFiles } from "@/components/k/talk";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
 import { ComposerAssignee } from "@/features/F8/handover/composer-assignee";
+import { attachTool } from "@/lib/attachments";
 import { useComposerStage } from "./composer-stage";
 import { clearDraft, readDraft, writeDraft } from "./draft";
 import type { PersonRow, QuoteRef, TimelineItem } from "./to-items";
@@ -25,6 +27,9 @@ export interface TalkComposerProps {
   onPosted: (item: TimelineItem) => void;
 }
 
+/** 字の無い、ファイルだけの書き込みは無い */
+const NEEDS_WORDS = "ファイルに添える言葉を書くと書き込めます";
+const ATTACH = attachTool("tickets");
 /** 足した行が描かれるまで待って、見える所まで動かす（何フレームか待つ） */
 const FRAMES_TO_SCROLL = 5;
 function scrollToPost(id: string, left = FRAMES_TO_SCROLL): void {
@@ -85,16 +90,21 @@ export function TalkComposer({ ticket, people, quote, onClearQuote, onPosted }: 
     boxRef.current?.focus();
   };
 
+  const files = useTalkFiles(ATTACH);
+  const wait = filesWhy(files.files, "書き込め");
   const empty = text.trim() === "";
   const send = async () => {
-    if (empty || post.sending) return;
+    if (empty || wait || post.sending) return;
+    const sent = files.files;
     const r = await post.send({
       body: text,
       mentionIds: mention.idsIn(text),
       quoteId: quote?.id ?? null,
+      fileIds: idsOf(sent),
     });
     if (!r.ok) return;
     onPosted(r.item);
+    files.take(sent)(true);
     setText("");
     clearDraft(ticket.id);
     mention.onInput("", 0);
@@ -122,7 +132,9 @@ export function TalkComposer({ ticket, people, quote, onClearQuote, onPosted }: 
       onSend={() => void send()}
       onAt={callSomeone}
       sending={post.sending}
-      sendDisabled={empty || post.sending}
+      files={files}
+      note={wait ?? (empty && files.files.length > 0 ? NEEDS_WORDS : null)}
+      sendDisabled={empty || wait !== null || post.sending}
       failed={post.failed}
       {...(post.error ? { error: post.error } : {})}
       quote={

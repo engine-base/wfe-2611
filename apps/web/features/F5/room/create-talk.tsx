@@ -9,11 +9,20 @@ import { ChevronLeft, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, Button, Select, TextArea, TextField } from "@/components/k";
 import { AiDockSlot } from "@/components/k/ai-dock-slot";
-import { AiTalk, type TalkPort, type TalkStart } from "@/components/k/talk";
+import {
+  AiTalk,
+  FileArea,
+  LOCAL_ATTACH,
+  useTalkFiles,
+  type TalkAttach,
+  type TalkPort,
+  type TalkStart,
+  type TalkTools,
+} from "@/components/k/talk";
 import { SpecActButtons } from "@/features/F4/doc/spec-act-buttons";
 import { ChoiceRow } from "./proposal";
 import type { ComposerMode, Entry } from "./talk";
-import { roomPort } from "./talk-port";
+import { roomPort, type SeeingMark } from "./talk-port";
 import "./room.css";
 import "./talk-place.css";
 
@@ -54,11 +63,15 @@ export function CreateFormView({
   values,
   saved = "下書きを保存しました 10:42",
   entry,
+  attach = LOCAL_ATTACH,
 }: {
   values: CreateValues;
   saved?: string;
   entry?: boolean;
+  /** 付ける口（渡さなければ、手元で上がった事にする） */
+  attach?: TalkAttach;
 }) {
+  const files = useTalkFiles(attach);
   const { marks = {} } = values;
   const required = (values.title ? 1 : 0) + (values.body ? 1 : 0);
   const blank = !values.body;
@@ -215,12 +228,7 @@ export function CreateFormView({
           </div>
         </section>
       </section>
-      <div className="k-room-cf-drop" role="group" aria-label="ファイルを置く" aria-disabled="true">
-        ファイルをここに置くか、貼り付ける
-        <Button variant="outlined" size="sm" disabled title="ファイルを選ぶ（まだ使えません）">
-          ファイルを選ぶ
-        </Button>
-      </div>
+      <FileArea up={files} className="k-room-cf-drop" />
       <section className="k-room-cf-notify" aria-label="知らせる人">
         <TextField
           label="作ったことを知らせる人"
@@ -251,7 +259,11 @@ export interface ChatSideProps {
 /** 動きの任意の props（K-767・渡さなければ今の見た目のまま＝下絵） */
 export interface ChatActs {
   onText?: (text: string) => void;
-  onSend?: () => void;
+  onSend?: (extra?: SeeingMark) => Promise<boolean> | void;
+  /** 会話に付いた資料を開く（K-2066） */
+  onOpenFile?: (id: string) => void;
+  /** 書く欄で使える働き（資料・K-2066） */
+  tools?: TalkTools;
   onStop?: () => void;
   /** 話しかける例か、返事の「もう一度」を押した（その字で言う） */
   onStarter?: (text: string) => void;
@@ -293,6 +305,8 @@ export function CreateChat({
   onSend = nothing,
   onStop,
   onStarter,
+  onOpenFile,
+  tools,
   notices,
   onBack,
   docked = false,
@@ -309,6 +323,7 @@ export function CreateChat({
     stopping: composer.stopping,
     onStop,
     onStarter,
+    onOpenFile,
     notices,
   });
   return (
@@ -331,6 +346,7 @@ export function CreateChat({
         head="話した内容と、あなたが書いた欄の中身を、AI が毎回読んでから答えます"
         start={startOf(noPc, starters)}
         {...(docked ? { seeing: "作りかけのチケット", seeingFixed: true } : {})}
+        {...(tools ? { tools } : {})}
         notice={notice}
       />
     </section>

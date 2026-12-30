@@ -125,7 +125,7 @@ export function DockTalk({ name, crumbs }: { name: string; crumbs: readonly { la
         </>
       }
       {...(seeing ? { seeing: seeing.label } : {})}
-      {...(talk.tools ? { tools: talk.tools } : {})}
+      tools={talk.tools}
     />
   );
 }

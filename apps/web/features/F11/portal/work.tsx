@@ -3,6 +3,7 @@
 //   どれもキャンバスに絵が無いので、画面に出る字は仮
 import { useState, type ChangeEvent } from "react";
 import { Badge, Button, ColorTag, Empty, ErrorState, PAGE_ERROR, TextArea } from "@/components/k";
+import type { TalkFileRef } from "@/components/k/talk";
 import { SAMPLE_GROUP, usePortalCompany } from "./frame";
 import { Msg } from "./request";
 import "./portal.css";
@@ -31,6 +32,8 @@ export interface WorkMessage {
   at: string;
   text: string;
   from_request?: boolean;
+  /** 付いたファイル（K-2066） */
+  files?: readonly TalkFileRef[];
 }
 
 const SAMPLE: Record<"plain" | "request", WorkTicket> = {
@@ -93,6 +96,8 @@ export interface WorkDetailProps {
   messages?: WorkMessage[];
   /** 「送る」。空の字では呼ばない。true を返したら欄を空にする */
   onSend?: (text: string) => Promise<boolean> | boolean;
+  /** 付いたファイルを開く（K-2066） */
+  onOpenFile?: (id: string) => void;
   /** 「← 戻る」 */
   onBack?: () => void;
   /** 送っている間（押せない） */
@@ -116,6 +121,7 @@ export function WorkDetail({
   ticket,
   messages,
   onSend,
+  onOpenFile,
   onBack = noop,
   busy = false,
   error = null,
@@ -132,7 +138,14 @@ export function WorkDetail({
     if (await onSend(text)) setDraft("");
   };
   const row = (m: WorkMessage) => (
-    <Msg key={m.id} from={m.side} name={m.name} when={m.at}>
+    <Msg
+      key={m.id}
+      from={m.side}
+      name={m.name}
+      when={m.at}
+      {...(m.files ? { files: m.files } : {})}
+      onOpenFile={onOpenFile}
+    >
       {m.text}
     </Msg>
   );

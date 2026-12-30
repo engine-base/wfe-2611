@@ -10,7 +10,14 @@ import { ChevronLeft } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { Button, Callout } from "@/components/k";
 import { AiDockSlot } from "@/components/k/ai-dock-slot";
-import { AiTalk, type TalkPort, type TalkStart, type TalkTools, type TalkView } from "@/components/k/talk";
+import {
+  AiTalk,
+  type TalkFileRef,
+  type TalkPort,
+  type TalkStart,
+  type TalkTools,
+  type TalkView,
+} from "@/components/k/talk";
 import type { Proposal } from "./proposal";
 import { InertButton } from "@/features/F4/create-ticket/detail-head";
 import {
@@ -43,6 +50,8 @@ export interface Msg {
   passed?: string;
   /** 途中で終わった返事の下の 1 行（止めた・切れた） */
   cut?: string;
+  /** 人の言葉に付いた資料（K-2066） */
+  files?: readonly TalkFileRef[];
 }
 export type Entry =
   | { kind: "day"; label: string }
@@ -68,7 +77,9 @@ export interface RoomComposer {
   /** 書けないとき（no-pc）の案内（PC がまだ／PC が閉じている） */
   offPlaceholder?: string | undefined;
   onText?: (text: string) => void;
-  onSend?: (extra?: SeeingMark) => void;
+  onSend?: (extra?: SeeingMark) => Promise<boolean> | void;
+  /** 会話に付いた資料を開く（K-2066） */
+  onOpenFile?: ((id: string) => void) | undefined;
   /** 話しかける例か、返事の「もう一度」を押した（その字で言う） */
   onStarter?: ((text: string, extra?: SeeingMark) => void) | undefined;
   onStop?: (() => void) | undefined;

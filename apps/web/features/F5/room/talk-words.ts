@@ -1,6 +1,7 @@
 // 分身の部屋「話す」の字（K-762）：口の答え（K-757 の「画面が使う答えの形」）を部品（talk.tsx）の値に直す。
 //   時刻と日付は日本時間。会話の字は書かれたとおり（HTML を作らない）。「見たもの」（took）は読まない（D-153.34）。
 //   K-764・K-767 も toEntries を使う（同じ形で読む）
+import { fileRefs, type AttachmentView } from "@/lib/attachments";
 import type { ConvItem, Entry } from "./talk";
 
 export type Who = "me" | "ai" | "stopped" | "note";
@@ -13,6 +14,8 @@ export interface MessageView {
   passed: string[];
   proposal: Record<string, unknown> | null;
   took: string | null;
+  /** 言葉に付いたファイル（K-2066。前の答えには無い） */
+  attachments?: AttachmentView[];
 }
 export interface WorkView {
   job_id: string;
@@ -152,7 +155,8 @@ export function toEntries(messages: readonly MessageView[], work: WorkView | nul
     }
     if (m.who === "note" || m.who === "stopped") out.push({ kind: "sys", text: m.text });
     else {
-      const msg = { id: m.id, who: m.who, time: timeOf(m.at), body: m.text };
+      const files = fileRefs(m.attachments);
+      const msg = { id: m.id, who: m.who, time: timeOf(m.at), body: m.text, ...(files.length ? { files } : {}) };
       out.push({ kind: "msg", msg: cut.has(m.id) ? { ...msg, cut: CUT } : msg });
     }
   }

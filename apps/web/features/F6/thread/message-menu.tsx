@@ -6,6 +6,7 @@
 //   ☆ は答えを待たずに替え、失敗したら元に戻してパネルに知らせる
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Callout, Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/k";
+import { openFileFrom } from "@/components/ai/open-file";
 import type { SlotTicket } from "@/features/F4/create-ticket/detail-slots";
 import { whoOf } from "./actor";
 import { callNameOf, mentionIds } from "./mention";
@@ -27,6 +28,7 @@ export interface MessageMenuProps {
   decideSlot: ReactNode;
 }
 
+const openFile = openFileFrom("tickets");
 const MORE_LABEL = "この書き込みの操作";
 /** 小窓が閉じきるまで待って「…」に焦点を戻す（小窓が自分で焦点を戻す動きの後に置く・何フレームか待つ） */
 const FRAMES_TO_FOCUS = 10;
@@ -167,6 +169,7 @@ export function MessageMenu({ ticket, item, post, people, onQuote, decideSlot }:
       <Post
         post={post}
         onQuote={onQuote}
+        onOpenFile={openFile}
         decideSlot={decideSlot}
         anchorId={anchorId}
         starBusy={msg.starring}

@@ -63,9 +63,12 @@ export function useThreadShape(
     ...ONCE,
   });
   const say = useMutation({
-    mutationFn: async (text: string): Promise<SayResult> => {
-      // 体は { text } だけ（K-763 の口の入力）
-      const body = { text } as unknown as Ops["sendTicketAgentMessage"]["body"];
+    mutationFn: async ({ text, files }: { text: string; files: readonly string[] }): Promise<SayResult> => {
+      // 体は { text }（K-763 の口の入力）と、付けたファイルが在る時だけ attachment_ids（K-2066）
+      const body = {
+        text,
+        ...(files.length ? { attachment_ids: files } : {}),
+      } as unknown as Ops["sendTicketAgentMessage"]["body"];
       const r = await reached(
         call("sendTicketAgentMessage", { screenId: SCREEN, params: { id: ticketId ?? "" }, body }),
       );
@@ -106,7 +109,7 @@ export function useThreadShape(
     // 一覧の答えに開いているスレッドの行が在れば、その行（印つき）のまま出す。無い時だけ先頭に 1 行足す
     convs: (items) => (listed ? items : withThreadRow(items, threadRow(conv, t, today))),
     entries: (e) => withStart(e, startLine(t), hasMore),
-    say: { run: (text) => say.mutateAsync(text), pending: say.isPending },
+    say: { run: (text, files) => say.mutateAsync({ text, files }), pending: say.isPending },
     sayText: (e) => (e.status === 403 ? NO_RIGHT : e.status === 404 ? NOT_FOUND : null),
     placeholder: asking.notice ? wait.placeholder : threadPlaceholder(name),
   };

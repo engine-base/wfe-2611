@@ -10,6 +10,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Callout } from "@/components/k";
 import { AiDockOwn, useAiDockState } from "@/components/k/ai-dock-fill";
+import { openFileFrom } from "@/components/ai/open-file";
+import { attachTool } from "@/lib/attachments";
 import { CreateChat } from "./create-talk";
 import { STARTERS, SEND_FAILED, type DraftNow } from "./draft-words";
 import type { Proposal } from "./proposal";
@@ -31,6 +33,10 @@ import { readHow, setHowAi, useHowAi, type DraftTalk } from "./use-draft-talk";
 
 /** ［PC をつなぐ］の行き先（部屋の「話す」と同じ） */
 const BRIDGE_HREF = "/setup/bridge";
+const SCREEN = "tickets";
+/** 付ける・開く（K-2066） */
+const TOOLS = { attach: attachTool(SCREEN) };
+const OPEN_FILE = openFileFrom(SCREEN);
 
 /** 作り方の並びの「AI と話して作る」（作る面の頭・今のとき aria-current） */
 export function AiHowButton(): ReactNode {
@@ -70,6 +76,7 @@ function Notice({ talk }: { talk: DraftTalk }): ReactNode {
         </Button>
       </Callout>
     );
+  if (b.kind === "file") return <Callout tone="danger">{b.text}</Callout>;
   if (b.kind === "locked") return <Callout tone="warn">{b.text}</Callout>;
   return <p className="k-room-note">{b.text}</p>;
 }
@@ -166,9 +173,11 @@ export function CreateTalkAside({
         stopping: talk.stopping,
       }}
       onText={talk.setText}
-      onSend={() => void talk.send(talk.text, draft())}
+      onSend={(extra) => talk.send(talk.text, draft(), { files: (extra?.files ?? []).map((f) => f.id) })}
+      onOpenFile={OPEN_FILE}
+      tools={TOOLS}
       onStop={() => void talk.stop()}
-      {...(gone ? {} : { onStarter: (words: string) => void talk.send(words, draft(), true) })}
+      {...(gone ? {} : { onStarter: (words: string) => void talk.send(words, draft(), { picked: true }) })}
       notices={talk.stale ? [rereadNotice(talk.reread)] : []}
       docked
     />
