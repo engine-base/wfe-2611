@@ -71,6 +71,78 @@
     "apps/api/test/generated/get_portal_attachments_id_file.test.ts",
     "apps/api/test/generated/delete_tickets_id_attachments_attachment_id.test.ts"
    ]
+  },
+  {
+   "paths": [
+    "apps/web/lib/attachments.ts",
+    "apps/web/lib/upload-net.ts",
+    "apps/web/components/k/talk/*.ts",
+    "apps/web/components/k/talk/*.tsx",
+    "apps/web/components/ai/open-file.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2066-files.test.ts",
+    "apps/web/tests/k/k2066-files.spec.ts",
+    "apps/web/tests/k/k2066-files-talk.spec.ts",
+    "apps/web/tests/k/k2066-files-mock.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F4/attach/*.ts",
+    "apps/web/features/F4/body-edit/*",
+    "apps/web/features/F4/doc/editor/image-node.ts",
+    "apps/web/features/F4/doc/editor/doc-image.tsx",
+    "apps/web/features/F4/doc/editor/use-doc-images.ts",
+    "apps/web/features/F4/create-ticket/use-create-files.ts",
+    "apps/web/features/F4/create-ticket/create-parts.tsx",
+    "apps/web/features/F4/create-ticket/draft-shape.ts",
+    "apps/web/features/F6/thread/composer.tsx",
+    "apps/web/features/F6/thread/composer-files.tsx",
+    "apps/web/features/F6/thread/use-post.ts"
+   ],
+   "tests": [
+    "apps/web/test/k2066-files.test.ts",
+    "apps/web/tests/k/k2066-files.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F5/room/*.ts",
+    "apps/web/features/F5/room/*.tsx",
+    "apps/web/app/(work)/ai/thread/use-thread-shape.tsx",
+    "apps/web/features/F11/portal/use-portal-ticket.ts",
+    "apps/web/features/F11/portal/work.tsx",
+    "apps/web/features/F11/portal/work-page.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2066-files.test.ts",
+    "apps/web/tests/k/k2066-files-talk.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/app/(dev)/dev/mock/v107-gray/render-files.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2066-files-mock.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/ops2/plan-shape.ts",
+    "apps/web/features/F12/ops2/views-plan-shape.tsx"
+   ],
+   "tests": [
+    "apps/web/test/k2066-plan-file-limits.test.ts",
+    "apps/web/tests/k/k2066-plan-file-limits.spec.ts"
+   ]
   }
- ]
+ ],
+ "reads_ok": {
+  "apps/web/tests/k/k2066-files.spec.ts": "口の作り物 files-mock.ts と画面ごとの作り物を読む（実ブラウザの試験は web の組が流す）・K-2066",
+  "apps/web/tests/k/k2066-files-talk.spec.ts": "口の作り物 files-mock.ts と画面ごとの作り物を読む（実ブラウザの試験は web の組が流す）・K-2066",
+  "apps/web/tests/k/k2066-files-mock.spec.ts": "口の作り物 files-mock.ts と画面ごとの作り物を読む（実ブラウザの試験は web の組が流す）・K-2066",
+  "apps/web/tests/k/k2066-plan-file-limits.spec.ts": "口の作り物 files-mock.ts と画面ごとの作り物を読む（実ブラウザの試験は web の組が流す）・K-2066"
+ }
 }
