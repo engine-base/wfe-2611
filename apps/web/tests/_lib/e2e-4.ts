@@ -255,11 +255,8 @@ export async function ownCatalog(tenantId: string, planId: string): Promise<OwnC
 // ---------------------------------------------------------------- 2 段階認証で入れなくなった人（P-25）
 /** iPhone の形の試験の中で、運営と会社の管理者だけを PC の形で開くための値 */
 export const PC_FORM: BrowserContextOptions = {
+  ...devices["Desktop Safari"],
   viewport: { width: 1440, height: 900 },
-  deviceScaleFactor: 1,
-  isMobile: false,
-  hasTouch: false,
-  userAgent: devices["Desktop Safari"].userAgent,
   serviceWorkers: "block",
 };
 export type Press = (at: Locator) => Promise<void>;
