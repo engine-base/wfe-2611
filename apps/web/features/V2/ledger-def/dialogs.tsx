@@ -3,7 +3,16 @@
 //   外枠と欄はチケットの設定の「足す」小窓と同じ部品（features/F9/settings/settings-dialogs.tsx の AddDialog）。下見と本体が同じ物を使う。
 //   入れた値は小窓が持ち、名前・選び肢の誤りはここで断る。口は呼ばない（決めた値を入れ物に渡す）
 import { useState } from "react";
-import { Button, Checkbox, ColorPick, KSelect, TextField, type ColorKey, type KOption } from "@/components/k";
+import {
+  Button,
+  Checkbox,
+  ColorPick,
+  KSelect,
+  TextField,
+  type ColorKey,
+  type ColorLook,
+  type KOption,
+} from "@/components/k";
 import { AddDialog } from "@/features/F9/settings/settings-dialogs";
 import { Note } from "@/features/V2/parts";
 import type { LedgerGroup } from "@/features/V2/records/ledgers";
@@ -13,6 +22,8 @@ import type { LedgerTypeA } from "./to-view";
 
 /** グループにひも付けない台帳の、選ぶ欄の値 */
 const ALL = "all";
+/** 色は to-view.ts が colorOf で決めた鍵 */
+const groupLook = (name: string, color: ColorKey): ColorLook => ({ kind: "group", name, color });
 
 // ---------------------------------------------------------------- 台帳を足す
 export interface LedgerAddValues {
@@ -48,7 +59,7 @@ export function LedgerAddDialog(p: LedgerAddProps) {
     ...p.groups.map((g): KOption => ({
       value: g.id,
       label: g.name,
-      look: { kind: "group", name: g.name, color: g.color },
+      look: groupLook(g.name, g.color),
     })),
     { value: ALL, label: "会社の全部で使う台帳", look: { kind: "plain", name: "会社の全部で使う台帳" } },
   ];

@@ -34,24 +34,24 @@ export const SCREEN: V2Screen = {
     {
       key: "ledger-add",
       label: "台帳を足す（小窓を開いた形）",
-      render: () => <LedgerDefFlow key="ledger-add" init={LEDGER_DEF} others={DEFS} openAt={{ kind: "ledger" }} />,
+      render: () => <LedgerDefFlow key="ledger-add" init={LEDGER_DEF} others={DEFS} openAt={{ form: "ledger" }} />,
     },
     {
       key: "stage-add",
       label: "段階を足す（小窓を開いた形）",
-      render: () => <LedgerDefFlow key="stage-add" init={LEDGER_DEF} others={DEFS} openAt={{ kind: "stage" }} />,
+      render: () => <LedgerDefFlow key="stage-add" init={LEDGER_DEF} others={DEFS} openAt={{ form: "stage" }} />,
     },
     {
       key: "stage-edit",
       label: "段階の名前を変える（小窓を開いた形）",
       render: () => (
-        <LedgerDefFlow key="stage-edit" init={LEDGER_DEF} others={DEFS} openAt={{ kind: "stage", name: "提案" }} />
+        <LedgerDefFlow key="stage-edit" init={LEDGER_DEF} others={DEFS} openAt={{ form: "stage", name: "提案" }} />
       ),
     },
     {
       key: "field-add",
       label: "追加項目を足す（小窓を開いた形）",
-      render: () => <LedgerDefFlow key="field-add" init={LEDGER_DEF} others={DEFS} openAt={{ kind: "field" }} />,
+      render: () => <LedgerDefFlow key="field-add" init={LEDGER_DEF} others={DEFS} openAt={{ form: "field" }} />,
     },
     { key: "empty", label: "台帳が 0 個", render: () => <LedgerDefFlow key="empty" init={EMPTY} others={DEFS} /> },
     {

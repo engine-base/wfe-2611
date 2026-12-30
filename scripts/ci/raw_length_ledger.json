@@ -446,7 +446,7 @@
    "selector": "className",
    "prop": "任意値",
    "value": "text-[12px]",
-   "count": 2,
+   "count": 1,
    "reason": "app/ の頁と前の世代の外枠（D-128.78 で新しい画面に入れ替える側）。入れ替えるときに台帳から消える"
   },
   {

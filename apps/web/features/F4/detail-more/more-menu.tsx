@@ -5,6 +5,7 @@
 //   「ひな形にする」は確かめてから種別のひな形を置き換える（template-dialog.tsx。できないときは押せない形と訳）。
 //   小窓はメニューの外に並べて置く（メニューが閉じても小窓が残る）。閉じたら焦点を「…」へ戻す
 //   （開いた時点の焦点は消えていくメニューの項目なので、Base UI の戻し先が決まらない）。onDelete は段 8 の K-590（消す）の差し込み口
+import { useQuery } from "@tanstack/react-query";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -14,7 +15,9 @@ import { versionsHref } from "@/features/F4/versions/versions-href";
 import { useNotify } from "@/components/k";
 import { RunLogDialog } from "@/features/F5/delegate/run-log";
 import { useRunLog } from "@/features/F5/delegate/use-run";
-import { useMyRoles } from "@/lib/auth/role";
+import { ONCE } from "@/lib/api/once";
+import { me } from "@/lib/auth/ext";
+import { rolesOfRoleId } from "@/lib/auth/role";
 import { templateState } from "./template";
 import { TemplateDialog } from "./template-dialog";
 import { MoreMenu } from "./views";
@@ -41,10 +44,12 @@ type Win = "duplicate" | "runs" | "template";
 export function DetailMore({ ticket, onDelete }: DetailMoreProps) {
   const router = useRouter();
   const notify = useNotify();
-  const { roles } = useMyRoles();
+  // 役は、並びの複製の小窓・外枠と同じ鍵 ["me"] から決める。session の口（/api/auth/get-session）は読まない：詳細の口の台帳に無い口を増やさない（K235・K237）
+  const who = useQuery({ queryKey: ["me"], queryFn: me, ...ONCE });
+  const admin = who.isSuccess && rolesOfRoleId(who.data?.role_id).includes("R1");
   const [win, setWin] = useState<Win | null>(null);
   const log = useRunLog(ticket.id, win === "runs");
-  const template = templateState(ticket.detail, roles?.includes("R1") ?? false);
+  const template = templateState(ticket.detail, admin);
   const onWin = (w: Win) => (open: boolean) => {
     setWin(open ? w : null);
     if (!open) backToMore();

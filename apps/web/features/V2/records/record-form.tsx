@@ -3,7 +3,16 @@
 //   外枠はチケットの設定の「足す」小窓と同じ部品（AddDialog）・欄は共通の部品。入れた値と入力の確かめは小窓が持ち、口は呼ばない（決めた値を入れ物に渡す）。
 //   段階は足す時だけ選ぶ。直す時の段階は「次の段階へ」で動かす
 import { useState } from "react";
-import { Button, KSelect, TextArea, TextField, TextLink, type KOption } from "@/components/k";
+import {
+  Button,
+  KSelect,
+  TextArea,
+  TextField,
+  TextLink,
+  type ColorKey,
+  type ColorLook,
+  type KOption,
+} from "@/components/k";
 import { AddDialog } from "@/features/F9/settings/settings-dialogs";
 import { Note } from "@/features/V2/parts";
 import type { PersonA } from "./answer";
@@ -12,6 +21,8 @@ import type { FormSpec, FormValues } from "./record-form-shape";
 
 /** 選ばない（空に戻す）選び肢の値 */
 const NONE = "__none__";
+/** 色は record-form-shape.ts が colorOf で決めた鍵 */
+const stageLook = (name: string, color: ColorKey): ColorLook => ({ kind: "stage", name, color });
 
 /** 「メンバー」の欄の選び肢と、その読み方 */
 export interface FormPeople {
@@ -146,7 +157,7 @@ export function RecordFormDialog(p: RecordFormProps) {
           options={p.spec.stages.map((s) => ({
             value: s.id,
             label: s.name,
-            look: { kind: "stage", name: s.name, color: s.color },
+            look: stageLook(s.name, s.color),
           }))}
           value={v.stage}
           error={shown["stage"] ?? null}

@@ -104,7 +104,7 @@ export function WizardLayout({
               <span className="text-[12.5px] text-[var(--on-sv)]">はじめの設定 ── PCをつないで、自分のAIと作る</span>
               <Link
                 href={navRoute(FALLBACKS.entry.signedIn as Route)}
-                className="ml-auto text-[13px] text-[var(--primary)] hover:underline"
+                className="ml-auto text-label text-[var(--primary)] hover:underline"
                 data-wiz-leave
               >
                 チケットの画面へ

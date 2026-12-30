@@ -36,7 +36,7 @@ const NEW = "new-";
 const idPart = (id: string): { id?: string } => (id.startsWith(NEW) ? {} : { id });
 
 /** 開いている小窓（stage の name は、名前を変える段階。無ければ足す） */
-type Open = { kind: "ledger" } | { kind: "stage"; name?: string } | { kind: "field" };
+type Open = { form: "ledger" } | { form: "stage"; name?: string } | { form: "field" };
 
 /** 手元の並び（どの答えの台帳から作ったかを持つ。答えが替わったら捨てる） */
 interface Draft {
@@ -61,7 +61,7 @@ function Flow({ board, api, want }: { board: LedgerBoard; api: LedgerDefsApi; wa
   const [dialog, setDialog] = useState<Open | null>(null);
   const [notice, setNotice] = useState<string | undefined>(undefined);
   const made = useRef(0);
-  const groups = useGroupChoices(dialog?.kind === "ledger");
+  const groups = useGroupChoices(dialog?.form === "ledger");
   const cur = pickLedger(board.defs, want);
   const now: Draft | null = cur
     ? draft && draft.of === cur
@@ -125,11 +125,11 @@ function Flow({ board, api, want }: { board: LedgerBoard; api: LedgerDefsApi; wa
     open(r.id);
     notify(`台帳「${v.name}」を足しました`, { description: "段階と項目を決めて保存すると、台帳で使えます" });
   };
-  const editing = dialog?.kind === "stage" ? now?.stages.find((s) => s.name === dialog.name) : undefined;
+  const editing = dialog?.form === "stage" ? now?.stages.find((s) => s.name === dialog.name) : undefined;
 
   const dialogs = (
     <>
-      {dialog?.kind === "ledger" ? (
+      {dialog?.form === "ledger" ? (
         <LedgerAddDialog
           groups={groups.groups}
           groupsState={groups.state}
@@ -143,7 +143,7 @@ function Flow({ board, api, want }: { board: LedgerBoard; api: LedgerDefsApi; wa
           onClose={close}
         />
       ) : null}
-      {dialog?.kind === "stage" && now ? (
+      {dialog?.form === "stage" && now ? (
         <StageDialog
           {...(editing ? { init: { name: editing.name, color: colorOf(editing), done: editing.done } } : {})}
           taken={now.stages.filter((s) => s !== editing).map((s) => s.name)}
@@ -161,7 +161,7 @@ function Flow({ board, api, want }: { board: LedgerBoard; api: LedgerDefsApi; wa
           onClose={close}
         />
       ) : null}
-      {dialog?.kind === "field" && now ? (
+      {dialog?.form === "field" && now ? (
         <FieldDialog
           types={meta.field_types}
           taken={now.fields.map((f) => f.name)}
@@ -211,16 +211,16 @@ function Flow({ board, api, want }: { board: LedgerBoard; api: LedgerDefsApi; wa
           onLedgerAdd: () =>
             board.defs.length >= limitOf(meta, "ledgers")
               ? void notify(fullText(), { type: "error" })
-              : show({ kind: "ledger" }),
+              : show({ form: "ledger" }),
           onStageAdd: () =>
             now && now.stages.length >= limitOf(meta, "stages")
               ? void notify(fullText(), { type: "error" })
-              : show({ kind: "stage" }),
-          onStageEdit: (name) => show({ kind: "stage", name }),
+              : show({ form: "stage" }),
+          onStageEdit: (name) => show({ form: "stage", name }),
           onFieldAdd: () =>
             now && now.fields.length >= limitOf(meta, "fields")
               ? void notify(fullText(), { type: "error" })
-              : show({ kind: "field" }),
+              : show({ form: "field" }),
           onSave: () => {
             if (!cur || !now || !dirty || readOnly) return;
             const body = {

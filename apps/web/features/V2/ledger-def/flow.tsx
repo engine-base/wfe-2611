@@ -16,7 +16,7 @@ import { typeText } from "./to-view";
 import { LedgerDefView, type LedgerDefViewProps } from "./views";
 
 /** 開いた小窓（stage の name は、名前を変える段階。無ければ足す） */
-export type LedgerDefOpen = { kind: "ledger" } | { kind: "stage"; name?: string } | { kind: "field" };
+export type LedgerDefOpen = { form: "ledger" } | { form: "stage"; name?: string } | { form: "field" };
 const GROUPS = [GROUP_SALES, GROUP_DEV, GROUP_ACCT];
 
 export function LedgerDefFlow({
@@ -56,7 +56,7 @@ export function LedgerDefFlow({
     });
   const close = (): void => setDialog(undefined);
   const stages = ledger?.stages ?? [];
-  const editing = dialog?.kind === "stage" ? stages.find((s) => s.name === dialog.name) : undefined;
+  const editing = dialog?.form === "stage" ? stages.find((s) => s.name === dialog.name) : undefined;
   const addLedger = (name: string, groupId: string | null): void => {
     const entry: LedgerEntry = { id: `new-${made}`, name, count: 0, stages: [] };
     const key = groupId ?? "all";
@@ -82,10 +82,10 @@ export function LedgerDefFlow({
           onLedger: (id) => open(pool.find((x) => x.current === id)),
           groupOff: init.sets.map(setKey).filter((key) => !pool.some((x) => x.group === key)),
           onStageRemove: (name) => putStages(stages.filter((s) => s.name !== name)),
-          onLedgerAdd: () => setDialog({ kind: "ledger" }),
-          onStageAdd: () => setDialog({ kind: "stage" }),
-          onStageEdit: (name) => setDialog({ kind: "stage", name }),
-          onFieldAdd: () => setDialog({ kind: "field" }),
+          onLedgerAdd: () => setDialog({ form: "ledger" }),
+          onStageAdd: () => setDialog({ form: "stage" }),
+          onStageEdit: (name) => setDialog({ form: "stage", name }),
+          onFieldAdd: () => setDialog({ form: "field" }),
           onFieldRemove: (id) => setCur({ ...cur, fields: cur.fields.filter((f) => f.id !== id) }),
           onSave: () => {
             setSaved(cur);
@@ -94,7 +94,7 @@ export function LedgerDefFlow({
           onCancel: () => setCur(saved),
         }}
       />
-      {dialog?.kind === "ledger" ? (
+      {dialog?.form === "ledger" ? (
         <LedgerAddDialog
           groups={GROUPS}
           group={set?.group?.id ?? null}
@@ -104,7 +104,7 @@ export function LedgerDefFlow({
           onClose={close}
         />
       ) : null}
-      {dialog?.kind === "stage" ? (
+      {dialog?.form === "stage" ? (
         <StageDialog
           {...(editing ? { init: { name: editing.name, color: editing.color, done: editing.done === true } } : {})}
           taken={stages.filter((s) => s !== editing).map((s) => s.name)}
@@ -116,7 +116,7 @@ export function LedgerDefFlow({
           onClose={close}
         />
       ) : null}
-      {dialog?.kind === "field" ? (
+      {dialog?.form === "field" ? (
         <FieldDialog
           types={FIELD_TYPES}
           taken={cur.fields.map((f) => f.name)}

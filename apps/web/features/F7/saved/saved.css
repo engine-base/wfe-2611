@@ -277,6 +277,11 @@
   .k-f7-saved-cond-values {
     flex-basis: calc(var(--k-c-list-search-label-width) * 5);
   }
+  /* 書く欄（条件の日付・AI に頼む字）は 16px（16px 未満だと iPhone が入力のたびに拡大する・D-144.7） */
+  input.k-f7-saved-pick,
+  .k-input.k-f7-saved-ai-text {
+    font-size: var(--k-text-input);
+  }
 }
 .k-f7-saved-cond-text {
   font-size: var(--k-text-body-sm);
