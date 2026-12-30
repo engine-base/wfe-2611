@@ -6,13 +6,31 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 import { startAgentBridge, type AgentBridge } from "./agent-bridge";
-import { admin, hideRealBridge, loginAs } from "./api";
-import { asPerson } from "./prep";
+import { API, admin, hideRealBridge, loginAs } from "./api";
+import { boxOf } from "./agent-talk";
+import { showDock } from "./dock";
 import { ownIp, type Newcomer } from "./newcomer";
+import { asPerson, pairedPc } from "./prep";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..", "..");
 const NET = 72;
+
+// ---------------------------------------------------------------- 押す人の手
+/** PC の形と iPhone の形が同じ流れを通る。iPhone の形なら指で触る */
+export interface Hand {
+  page: Page;
+  phone: boolean;
+}
+export const press = (h: Hand, l: Locator): Promise<void> => (h.phone ? l.tap() : l.click());
+/** 左のメニュー。iPhone の形では、下のタブの「メニュー」で開く面 */
+export async function menuOf({ page, phone }: Hand): Promise<Locator> {
+  if (!phone) return page.getByRole("navigation", { name: "メニュー", exact: true });
+  await button(page.getByRole("navigation", { name: "下のタブ", exact: true }), "メニュー").tap();
+  const all = page.locator("#k-sheet");
+  await expect(all).toBeVisible();
+  return all;
+}
 
 // ---------------------------------------------------------------- 選び方
 export const button = (root: Page | Locator, name: string): Locator => root.getByRole("button", { name, exact: true });
@@ -94,6 +112,39 @@ export async function startJsonBridge(token: string): Promise<AgentBridge> {
     )
     .toBe(mine);
   return bridge;
+}
+/** 会話用の偽の CLI で、本物の Bridge の輪を回す。端末の印を持つ iPhone の形の人は、画面の中からつなぐ（_lib/prep.ts の pairedPc） */
+export async function startTalkBridge(h: Hand, me: Newcomer): Promise<Pick<AgentBridge, "stop">> {
+  if (!h.phone) return startAgentBridge(me.token);
+  const pc = await pairedPc(h.page, me.token, "端から端の試験の PC");
+  process.env["KANAME_CLAUDE_BIN"] = join(ROOT, "scripts/dev/fake-claude-demo.mjs");
+  const fromLoop = createRequire(join(ROOT, "apps/bridge/dist/loop.js"));
+  const runner = fromLoop("./runner.js") as { forgetClaude: () => void; forgetChromeState: () => void };
+  runner.forgetClaude();
+  runner.forgetChromeState();
+  const { startLoop } = fromLoop("./loop.js") as { startLoop: (d: Record<string, unknown>) => () => void };
+  const quiet = (): void => undefined;
+  const stop = startLoop({
+    apiBase: API,
+    sessionId: () => pc.token(),
+    loginCheckHeadless: true,
+    loginCheckAnswerWaitMs: 20_000,
+    health: async () => [],
+    onChange: quiet,
+    onGone: quiet,
+    onBrowser: quiet,
+  });
+  return { stop };
+}
+/** PC がつながって、書く欄が使えるまで開き直す。dock＝右のパネルの会話・main＝「話す」の画面 */
+export async function openTalkAt(h: Hand, me: Newcomer, path: string, place: "dock" | "main"): Promise<void> {
+  const { page } = h;
+  const at = page.locator(place === "dock" ? "#k-ai-dock" : "#k-main");
+  await expect(async () => {
+    await page.goto(path);
+    if (place === "dock") await showDock(page, "ai");
+    await expect(boxOf(at, `${me.name}のAI`)).toBeEnabled({ timeout: 3_000 });
+  }, "PC をつなぐと書く欄が使える").toPass({ timeout: 45_000 });
 }
 /** PC がつながった事は、画面を開いた時に読む。つないだ後、見たい物が出るまで開き直す */
 export async function openWithPc(page: Page, path: string, want: Locator): Promise<void> {
