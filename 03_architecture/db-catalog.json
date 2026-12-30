@@ -860,6 +860,14 @@
   "hypothesis_idea_goals": {
    "class": "internal",
    "why": "仮説の案を頼んだ時に渡した目標（app スキーマ・アプリの役は直に触れない）。関数 app.hypothesis_ideas_request が書き、届いた案を置く引き金が読む（K-2054・D-210）"
+  },
+  "dpa_templates": {
+   "class": "skeleton",
+   "why": "第1フェーズの口が使う（08_api/endpoints.json）"
+  },
+  "dpa_uploads": {
+   "class": "internal",
+   "why": "DPA の雛形を上げる途中の 1 回だけの印（sha256 だけ・置いたら placed_at）。書くのは app の関数だけ。口 startOpsDpaUpload が作り placeOpsDpaTemplate が使い切る（K-2063・D-217）"
   }
  }
 }

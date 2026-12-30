@@ -1,7 +1,16 @@
-// 運営：開示資料の口の答えの形と、DB の関数の断りの言葉 → エラーの番号（K-2026）。状態を持たない
-const KEYS = ["versions", "has_diff", "can_edit", "subprocessors", "notice_days", "today"] as const;
+// 運営：開示資料の口の答えの形と、DB の関数の断りの言葉 → エラーの番号（K-2026・dpa の 2 欄は K-2063）。状態を持たない
+const KEYS = [
+  "versions",
+  "has_diff",
+  "can_edit",
+  "subprocessors",
+  "notice_days",
+  "today",
+  "dpa",
+  "dpa_max_bytes",
+] as const;
 
-/** DB の関数の答えを 6 欄にそろえる。鍵が欠けた答えは投げる（口が 503 にする） */
+/** DB の関数の答えを 8 欄にそろえる。鍵が欠けた答えは投げる（口が 503 にする） */
 export function toOpsDisclosure(j: unknown): Record<string, unknown> {
   const o = j as Record<string, unknown> | null;
   if (!o || typeof o !== "object") throw new Error("開示資料の答えが空");

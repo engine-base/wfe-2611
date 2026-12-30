@@ -399,9 +399,11 @@ erDiagram
 | **`llm_keys`** | `<common>` / `provider_key` / `vault_ref`（金庫の参照）/ `state`（valid ／ invalid）/ `deposited_by` / `deposited_at` / `checked_at` / `invalid_ack_at` / `revoked_at` | **★新設（K-2024・D-083.3）。**会社の API キーの行。会社と提供者に生きた行は 1 つ（一意の索引 `llm_keys_live_uidx`）。預け直しは前の行を失効させて新しい行。アプリの役は表を読めず書けず、app の関数だけが触る |
 | **`llm_capabilities`** | `key`（provider:capability）/ `label` / `provider_id` / `capability_id` / `supported` | **★段階 2（D-083.2・D-004）。マスタ。**3 社で揃えた能力表。揃わない能力はどの経路でも出さない |
 | **`push_devices`** | `<common>` / `member_id` / `install_id`（端末の中で作る印）/ `platform_id`（ios ／ android ／ mac ／ win）/ `device_label` / `app_version_name` / `permission`（granted ／ pending ／ denied）/ `permission_at` / `asked_at` / `token_ref` / `app_version` / `last_seen_at` / `revoked_at` | **★段階 2（D-084.3・K-2031）。**アプリを入れた端末と通知の許可の状態。端末はアカウントの物（同じログインの人のどのワークスペースからも同じ行）。読むのも書くのも本人だけ。上限は 1 つのログインに 20 台。失効は即時（G-14）。token_ref・app_version はプッシュを送る側が出来るまで null |
-| **`disclosure_versions`** | `<common>`（tenant_id＝運営）/ `version` / `summary`（何が変わったか）/ `content jsonb`（節の並び）/ `generated_at` / `content_hash`（content の sha256）/ `released_at` / `reverted_from`（戻した元の版）/ `pdf_ref`（C4）/ `dpa_ref` / `released_by` / `notice_id` | **（K-2026・D-085.1・D-085.2・D-200.5）。**設計から機械で作った開示資料の、出した版だけを持つ（下書きは持たない）。(tenant_id, version) は消していない行で一意。出す・戻すと全社向けのお知らせが同じ取引で 1 つ出る |
+| **`disclosure_versions`** | `<common>`（tenant_id＝運営）/ `version` / `summary`（何が変わったか）/ `content jsonb`（節の並び）/ `generated_at` / `content_hash`（content の sha256）/ `released_at` / `reverted_from`（戻した元の版）/ `pdf_ref`（C4）/ `dpa_ref`（C4・その版で会社に出した雛形 = `dpa_templates.storage_ref`）/ `released_by` / `notice_id` | **（K-2026・D-085.1・D-085.2・D-200.5）。**設計から機械で作った開示資料の、出した版だけを持つ（下書きは持たない）。(tenant_id, version) は消していない行で一意。出す・戻すと全社向けのお知らせが同じ取引で 1 つ出る |
 | **`subprocessors`** | `<common>`（tenant_id＝運営）/ `name` / `name_key`（比べる鍵：NFKC・小文字・前後の空白なし）/ `purpose` / `region` / `data_kinds text[]` / `effective_from` / `announced_at` / `retired_at` | **（K-2026・D-085.2・D-042・D-200.5）。**顧客のデータを触る外部の会社。運営の人が足し、次の版を出した時に全社に知らせた事になる（announced_at）。(tenant_id, name_key) は消していない行で一意 |
-| **`disclosure_settings`** | `<common>`（tenant_id＝運営・1 行）/ `notice_days`（1〜365） | **★新設（K-2026・D-085.2・D-200.5）。**サブプロセッサを足す時に、有効になる何日前に全社へ知らせるか。関数と画面はこの値を読む（コードに数を書かない） |
+| **`disclosure_settings`** | `<common>`（tenant_id＝運営・1 行）/ `notice_days`（1〜365）/ `dpa_max_bytes`（受ける雛形の大きさの上限・最初 20MB） | **★新設（K-2026・K-2063・D-085.2・D-200.5・D-217）。**サブプロセッサを足す時に有効になる何日前に全社へ知らせるかと、DPA の雛形の大きさの上限。関数と画面はこの値を読む（コードに数を書かない） |
+| **`dpa_templates`** | `<common>`（tenant_id＝運営）/ `version` / `storage_ref`（C4）/ `file_name` / `size` / `sha256` / `checked_on date`（法務の確認の日）/ `checked_note`（確認の中身）/ `placed_by`（→ `members`） | **★新設（K-2063・D-085・D-217）。**運営が置いた DPA の雛形（PDF）の版。差し替えは新しい版で、前の行も PDF も消さない。(tenant_id, version) は一意。会社に出るのは `disclosure_versions.dpa_ref` が指す物だけ |
+| **`dpa_uploads`** | `<common>`（tenant_id＝運営）/ `member_id`（上げる人）/ `token_hash`（1 回だけの印の sha256）/ `upload_ref`（C4・確かめたら消す）/ `file_name` / `size` / `expires_at`（10 分）/ `placed_at`（使い切った時） | **★新設（K-2063・D-217）。**DPA の雛形を上げる途中の 1 つ。書くのは app の関数だけ |
 
 `llm_capabilities` は運営のマスタ（3 社 × 能力）。`llm_routes.provider_id` が byok のときは `credential_id`（kind=llm_api_key）が要る。`push_devices.token_ref` は関門 C8 の参照（token の実体は vault）。
 
@@ -643,7 +645,7 @@ erDiagram
 | LLM の経路 | `llm_routes` `llm_route_kinds` `llm_providers` `llm_keys` | 段階 2（D-083）。運営の許可を含む |
 | 能力表 | `llm_capabilities` | 段階 2（D-083.2）。3 社で揃える |
 | 通知の端末 | `push_devices` | 段階 2（D-084.3） |
-| 開示資料 | `disclosure_versions` `disclosure_settings` | 運営の版（K-2026・D-200.5）。何日前に知らせるかは `disclosure_settings` |
+| 開示資料 | `disclosure_versions` `disclosure_settings` `dpa_templates` `dpa_uploads` | 運営の版（K-2026・D-200.5）。何日前に知らせるかは `disclosure_settings`。DPA の雛形は `dpa_templates`（K-2063・D-217） |
 | サブプロセッサ | `subprocessors` | 事前通知（K-2026・D-085.2） |
 | 操作 | `operations` | 第1フェーズは汎用のブラウザ操作だけ（D-126.19） |
 | 区画 | `ticket_sections` `ticket_section_versions` `kind_sections` | |

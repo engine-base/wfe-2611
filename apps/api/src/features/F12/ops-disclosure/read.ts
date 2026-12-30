@@ -1,5 +1,5 @@
 // 運営：開示資料を読む（K-2026・getOpsDisclosure・GET /ops/disclosure・関門 C2・D-085・D-200.5）。
-//   opsTx で app.ops_disclosure(設計から作った中身) を 1 回呼び、6 欄を返す。入口が ops の印・上限を先に見る。関数は頭で ops_require（2 層目）。
+//   opsTx で app.ops_disclosure(設計から作った中身) を 1 回呼び、8 欄を返す。入口が ops の印・上限を先に見る。関数は頭で ops_require（2 層目）。
 //   DB の断りは opsErrorReply（42501 → 403・P0002 → 404・ほか 503）。ログは場所と SQLSTATE だけ（サブプロセッサの名前を出さない）
 import type pg from "pg";
 import { kanameError } from "@kaname/errors";

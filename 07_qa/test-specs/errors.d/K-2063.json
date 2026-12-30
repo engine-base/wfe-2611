@@ -1,0 +1,91 @@
+{
+ "errors": [
+  {
+   "id": "E-DISC-008",
+   "class": "validation",
+   "where": {
+    "screen": "ops-disclosure",
+    "state": "default"
+   },
+   "when": "運営の人が DPA の雛形を置くとき、選んだファイルか置かれた中身が PDF でない",
+   "false_when": "中身の頭が %PDF- で、終わりまで在る PDF",
+   "message": "PDF のファイルではないか、中身が壊れています。PDF を選び直してください",
+   "action": "PDF を選び直す",
+   "undo": false,
+   "layers": [
+    "UI",
+    "API"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/ops/disclosure を開く",
+    "steps": [
+     "PDF でないファイルを選んで置く"
+    ],
+    "needs": "お知らせ（notice）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-217"
+   ]
+  },
+  {
+   "id": "E-DISC-009",
+   "class": "validation",
+   "where": {
+    "screen": "ops-disclosure",
+    "state": "default"
+   },
+   "when": "運営の人が DPA の雛形を置くとき、ファイルが決まった大きさの上限を超えている",
+   "false_when": "大きさが上限と同じか小さい",
+   "message": "ファイルが大きすぎます。小さくしてから選び直してください",
+   "action": "小さいファイルを選ぶ",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/ops/disclosure を開く",
+    "steps": [
+     "上限より大きい PDF を選んで置く"
+    ],
+    "needs": "お知らせ（notice）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-217"
+   ]
+  },
+  {
+   "id": "E-DISC-010",
+   "class": "conflict",
+   "where": {
+    "screen": "ops-disclosure",
+    "state": "default"
+   },
+   "when": "運営の人が DPA の雛形を置くとき、アップロードの印が期限切れか、もう使われたか、ファイルがまだ上がっていない",
+   "false_when": "上げてから 10 分の内で、まだ置いていない",
+   "message": "アップロードをやり直してください。時間がたちすぎたか、ファイルがまだ届いていません",
+   "action": "もう一度ファイルを選ぶ",
+   "undo": false,
+   "layers": [
+    "API",
+    "DB"
+   ],
+   "must_not": false,
+   "reproduce": {
+    "setup": "/ops/disclosure を開く",
+    "steps": [
+     "上げ先を求めてから 10 分より後に、置く口（POST /ops/disclosure/dpa）を呼ぶ"
+    ],
+    "needs": "お知らせ（notice）を持つ運営の人"
+   },
+   "severity": "low",
+   "source": [
+    "D-217"
+   ]
+  }
+ ]
+}
