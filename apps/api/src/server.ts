@@ -233,7 +233,7 @@ export async function bootApi(config: Config, o: BootOptions = {}): Promise<Boot
     // 会話・記憶の契約の口は画面の口と同じ本体を通す。本人確認の取り直しはログインの部品に頼る（K-19）。登録は K-51、確認のリンクで確定するのは K-52、規約の今の版と同意は K-53
     contract: { hooks },
   });
-  // 問い合わせの添付の上げ終わり（契約の口の外・K-950）。外の置き場が無いときだけローカルの上げ先も持つ
+  // 問い合わせの添付の上げ終わり（契約の口の外・K-950）。上げ先（分けて受ける）もここが持つ（K-2063）
   app.route("/api/uploads", uploadRoute(hookDeps));
   // 決済の会社からの知らせ（契約の口の外・K-2043）
   app.route("/api/webhooks", paymentWebhookRoute(hookDeps));
