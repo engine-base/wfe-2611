@@ -3,6 +3,7 @@
 //   CSV を行と列に分けるのと、列を合わせるのは画面（apps/web/test/k2067-ticket-csv.test.ts）。ここは分けた後の字の並びを送る。
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
+import { sweepAttachments } from "../../../src/features/F4/attachments/sweep.js";
 import { msg, setupHandover, type P, type World } from "../F8/handover.harness.js";
 
 const h = setupHandover("K2067");
@@ -531,5 +532,66 @@ describe("K-2067 CSV の下見と確定", () => {
       "状態「処理済み」が見つかりません",
     ]);
     expect((await check(w, rows)).ok_count).toBe(0);
+  });
+
+  const EMPTY = { state: "cancelled", lines: [], results: [], errors: [], mapping: {}, options: {}, file_name: null };
+  const kept = (id: string) =>
+    h.one<Record<string, unknown>>(
+      "select state, lines, results, errors, mapping, options, file_name from ticket_imports where id = $1",
+      [id],
+    );
+  const age = (id: string, days: number) =>
+    h.f.admin.query("update ticket_imports set created_at = now() - make_interval(days => $2) where id = $1", [
+      id,
+      days,
+    ]);
+
+  it("K2067-API-017 やめた下見に中身が残らない：新しい下見をすると、前の下見の行・結果・入らない訳・列の合わせ方・決めた値・ファイルの名前が全部空になる。前の下見を読むと 0 行で、新しい下見は読めて確定できる", async () => {
+    const w = await h.world();
+    const o = { mapping: { 件名: "title" }, file_name: "秘密の会社.csv" };
+    const old = await check(w, [{ title: "秘密の題名" }, { title: "入らない題名", assignee: "いない人" }], o);
+    expect([old.ok_count, old.error_count]).toEqual([1, 1]);
+    const fresh = await check(w, [{ title: "新しい物" }, { title: "入らない物", assignee: "いない人" }], o);
+    expect(await kept(old.id)).toEqual(EMPTY);
+    expect(await dataOf(await read(w.boss, old.id), 200)).toMatchObject({ state: "cancelled", total: 0, rows: [] });
+    expect(await dataOf(await read(w.boss, fresh.id), 200)).toEqual(fresh);
+    const done = await put(w, fresh.id);
+    expect([done.ok_count, done.error_count]).toEqual([1, 1]);
+    expect(await dataOf(await read(w.boss, fresh.id), 200)).toEqual(done);
+  });
+
+  it("K2067-API-018 放った下見の片付け：表の日数（会社の行で 2）を過ぎた確かめ中だけが、ファイルの片付けの時と誰かが新しい下見をした時に空になる。日数の内の下見・確定した物・ほかの会社の下見は残る。空にした下見の確定は 409 E-IMP-001", async () => {
+    const w = await h.world();
+    const other = await h.world();
+    await h.f.admin.query(
+      "insert into ledger_limits (tenant_id, key, value) values ($1, 'ticket_import_keep_days', 2)",
+      [w.co.tenantId],
+    );
+    const done = await check(w, [{ title: "確定した物" }]);
+    const result = await put(w, done.id);
+    const old = await check(w, [{ title: "放った物" }]);
+    const young = await check(w, [{ title: "まだ新しい物" }], {}, w.sato);
+    const theirs = await check(other, [{ title: "よその物" }]);
+    for (const [id, days] of [
+      [done.id, 3],
+      [old.id, 3],
+      [young.id, 1],
+      [theirs.id, 3],
+    ] as const)
+      await age(id, days);
+    const objects = { delete: () => Promise.reject(new Error("置き場には触らない")) };
+    await sweepAttachments(
+      { appPool: h.f.pool, objects },
+      { tenantId: w.co.tenantId, userId: w.boss.id, role: "member" },
+    );
+    expect(await kept(old.id)).toEqual(EMPTY);
+    const r = await commit(w.boss, old.id);
+    expect([r.status, ((await r.json()) as { code: string }).code]).toEqual([409, "E-IMP-001"]);
+    expect(await dataOf(await read(w.boss, done.id), 200)).toEqual(result);
+    expect(await dataOf(await read(w.sato, young.id), 200)).toEqual(young);
+    expect(await dataOf(await read(other.boss, theirs.id), 200)).toEqual(theirs);
+    await age(young.id, 3);
+    await check(w, [{ title: "新しい物" }]);
+    expect(await kept(young.id)).toEqual(EMPTY);
   });
 });

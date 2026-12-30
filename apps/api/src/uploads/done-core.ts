@@ -167,15 +167,38 @@ export async function uploadDone<P extends Peeked>(d: UploadDeps, k: UploadKind<
   return c.json({ data: k.reply ? k.reply(p, id, size) : { id, size } }, 200);
 }
 
+/** もう終わった上げ先（受けた・消した・期限切れ）なら、その行の持ち主。まだ受けられるなら null */
+async function closedBy(d: UploadDeps, ref: string): Promise<TenantContext | null> {
+  const v = (
+    await d.appPool.query<{ v: { tenant_id: string; member_id: string; role: "member" | "ops" } | null }>(
+      "select app.upload_closed($1) as v",
+      [ref],
+    )
+  ).rows[0]?.v;
+  return v ? { tenantId: v.tenant_id, userId: v.member_id, role: v.role } : null;
+}
+
 /** 上げ先の受け口（K-950・K-2063。外の置き場が在っても無くても通る）：署名どおりの大きさと種類の体だけを置く。違えば 403。
- *  体を読む前に署名を確かめ、署名した大きさを超えて読まない */
+ *  体を読む前に署名を確かめ、署名した大きさを超えて読まない。
+ *  受けた後の上げ先は、URL の期限の内でも 403（どの行も指さない物を置き場に残さない・K-2066）。置いている間に上げ終わりが受けた時は、置いた後にもう 1 度見て消す */
 export async function localPut(d: UploadDeps, c: Context): Promise<Response> {
   const forbidden = (): Response => c.json({ error: "forbidden", code: "SIGNATURE_INVALID" }, 403);
   const query = c.req.query();
   const bytes = d.objects.signedPutBytes(query);
-  const body = bytes === null ? null : await readBytesLimited(c, bytes);
-  if (!body) return forbidden();
-  const r = await d.objects.acceptSignedPut(query, body, c.req.header("content-type") ?? null);
-  if (r.status === "done") return c.body(null, 200);
-  return r.status === "denied" ? forbidden() : down(c);
+  if (bytes === null) return forbidden();
+  const ref = query["ref"]!; // 署名が合った参照
+  try {
+    if (await closedBy(d, ref)) return forbidden();
+    const body = await readBytesLimited(c, bytes);
+    if (!body) return forbidden();
+    const r = await d.objects.acceptSignedPut(query, body, c.req.header("content-type") ?? null);
+    if (r.status !== "done") return r.status === "denied" ? forbidden() : down(c);
+    const late = r.value.complete ? await closedBy(d, ref) : null;
+    if (!late) return c.body(null, 200);
+    await discard(d, "uploads", late, ref, "受けた後に置かれた物");
+    return forbidden();
+  } catch (e) {
+    console.error(`[uploads] 上げ先が使えるかを確かめられなかった（${kindOf(e)}）`);
+    return down(c);
+  }
 }

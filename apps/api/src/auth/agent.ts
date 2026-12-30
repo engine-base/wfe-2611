@@ -9,6 +9,7 @@ import { createDeviceResolver } from "@kaname/auth/resolver";
 import type pg from "pg";
 import type { TenantContext } from "@kaname/db/context";
 import type { ObjectStore } from "@kaname/storage";
+import { putAgentAttachment } from "./agent-attach.js";
 import { artifactRoutes } from "./artifacts.js";
 import { deleteConversation, newConversation, setConversation } from "./agent-ops.js";
 import { fileAnswer } from "./file-answer.js";
@@ -281,7 +282,8 @@ export function agentRoutes(d: AgentDeps): Hono {
     return c.json({ data: r?.v ?? {} });
   });
 
-  // ---- 資料と画像を付ける（D-104.11）：置き場（関門 C4）に置いてから行を作る。置けなければ行を作らない（E-CHAT-002）
+  // ---- 資料と画像を付ける（D-104.11）：置き場（関門 C4）に置いてから行を作る。置けなければ行を作らない（E-CHAT-002）。
+  //   はじめの設定の会話だけが使う。上限と断りは契約の口（startAttachmentUpload）と同じ（E-ATT-001〜004・K-2066）
   app.post("/agent/attachments", async (c) => {
     const ctx = await me(c);
     if (!ctx) return NO(c);
@@ -296,27 +298,8 @@ export function agentRoutes(d: AgentDeps): Hono {
     const f0 = form?.["file"];
     const f = f0 instanceof File ? f0 : null;
     if (!f) return bad(c, 422, "VALIDATION_FAILED", "資料が要ります", { field: "file" });
-    const body = new Uint8Array(await f.arrayBuffer());
-    const put = await d.objects.put(ctx, body, { contentType: f.type || "application/octet-stream" });
-    if (put.status !== "done")
-      return put.status === "denied"
-        ? bad(c, 413, "E-LIM-002", put.reason)
-        : bad(
-            c,
-            502,
-            "E-CHAT-002",
-            "資料を置けませんでした（保存先が応答しません）。付けた一覧に残っているので、もう一度送ってください",
-          );
-    const name = line(f.name) || "資料";
-    const r = await q1<{ id: string | null }>("select app.agent_attachment_new($1, $2, $3, $4, $5) as id", [
-      ctx.userId,
-      put.value.ref,
-      name,
-      f.type || null,
-      put.value.size,
-    ]);
-    if (!r?.id) return NO(c);
-    return c.json({ data: { id: r.id, name, mime: f.type || "application/octet-stream", size: put.value.size } }, 201);
+    const r = await putAgentAttachment({ appPool: d.appPool, objects: d.objects }, ctx, f, line(f.name) || "資料");
+    return r ? c.json(r.body as Record<string, unknown>, r.status as 201) : NO(c);
   });
 
   // ---- Bridge の口

@@ -51,6 +51,15 @@
     "apps/web/tests/k/k2067-ticket-import.spec.ts",
     "apps/web/tests/k/k252-ticket-list-all.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql",
+    "apps/api/src/features/F4/attachments/sweep.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/ticket-import.test.ts"
+   ]
   }
  ],
  "reads_ok": {

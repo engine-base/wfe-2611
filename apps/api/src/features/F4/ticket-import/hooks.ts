@@ -1,6 +1,7 @@
 // チケットを CSV で取り込む 3 つの口（K-2067・D-219・関門 C2・行為 A99）。
 //   createTicketImport ：下見。体の行を 1 つの取引の中で本当に作ってみて、入る行と入らない行（訳つき）を調べ、作った物は全部戻す（番号も進まない・知らせも残らない）。
-//                        残すのは表 ticket_imports の 1 行（確かめ中）だけ。前の自分の確かめ中は「やめた」にして、行の中身を消す
+//                        残すのは表 ticket_imports の 1 行（確かめ中）だけ。前の自分の確かめ中は「やめた」にして、
+//                        行・結果・ファイルの名前まで空にする（題名や担当者の名前を残さない）
 //   getTicketImport    ：その下見か結果を読む（取り込んだ本人だけ）
 //   commitTicketImport ：確定。同じ行をもう一度、今の権限と今のマスタで確かめながら 1 つの取引で作る。途中で落ちたら 1 件も残らない。
 //                        もう確定した取り込みを呼び直すと、作らずに前の結果をそのまま返す（重ね押し・答えが届かなかった時）
@@ -92,9 +93,11 @@ async function check(cl: pg.PoolClient, create: Hook, a: HookArgs, p: ImportInpu
   if (wrong) return wrong;
   const results = await dryRun(cl, create, a, p);
   await cl.query(
-    `update ticket_imports set state = 'cancelled', lines = '[]'::jsonb, updated_by = app.user_id()
+    `update ticket_imports set state = 'cancelled', lines = '[]'::jsonb, results = '[]'::jsonb, errors = '[]'::jsonb,
+            mapping = '{}'::jsonb, options = '{}'::jsonb, file_name = null, updated_by = app.user_id()
       where tenant_id = app.tenant_id() and uploaded_by = app.user_id() and state = 'checking'`,
   );
+  await cl.query("select app.ticket_imports_sweep()"); // 会社の、日数を過ぎて放ったままの下見も空にする
   const saved = (
     await cl.query<Head>(
       `insert into ticket_imports (tenant_id, uploaded_by, scope_id, source, mapping, rows, errors, file_name, lines, options, results, created_by, updated_by)

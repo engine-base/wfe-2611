@@ -309,6 +309,18 @@ describe("K-2063 置く", () => {
     expect(JSON.stringify(j)).not.toContain(String(row["storage_ref"]));
   });
 
+  it("K2066-AP-078 新しい版にした後は、期限の内でも同じ上げ先への PUT が 403 で、置き場に何も残らない。版にする前の置き直しは 200 で、そのまま版にできる", async () => {
+    const body = pdf();
+    const begun = await upload(body);
+    const ref = await uploadRef(begun.token);
+    expect((await put(begun.upload_url, body)).status).toBe(200);
+    expect((await place(begun.token)).r.status).toBe(200);
+    expect(await driver.get(ref)).toBeNull();
+    expect((await put(begun.upload_url, body)).status).toBe(403);
+    expect(await driver.get(ref)).toBeNull();
+    expect(await templates()).toBe(1);
+  });
+
   it("K2063-AP-007 中身が PDF でない（頭が違う・終わりの印が無い・終わりの印が遠い）：422 E-DISC-008・置いた物は消える・版も記録も増えない・同じ印でもう一度は 409", async () => {
     const before = await audits("disclosure.dpa_place");
     const ok = pdf();

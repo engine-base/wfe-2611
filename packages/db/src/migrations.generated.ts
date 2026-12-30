@@ -448,4 +448,5 @@ export const MIGRATIONS = [
   "20261230140000_view_defaults.sql",
   "20261230150000_ops_first_permit.sql",
   "20261230160000_file_names.sql",
+  "20261230170000_attachment_guard.sql",
 ] as const;

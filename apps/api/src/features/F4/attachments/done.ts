@@ -13,6 +13,10 @@ interface AttachmentPeeked extends Peeked {
   max_bytes: number;
 }
 
+/** 中身の頭が、実行できる形式の印か */
+export const isExecutable = (body: Uint8Array): boolean =>
+  BLOCKED_MAGIC.some((m) => body.byteLength >= m.length && m.every((b, i) => body[i] === b));
+
 export const attachmentUploadKind: UploadKind<AttachmentPeeked> = {
   path: "attachments",
   log: "attachments",
@@ -21,8 +25,7 @@ export const attachmentUploadKind: UploadKind<AttachmentPeeked> = {
     if (body.byteLength > Number(p.max_bytes))
       return { status: 413, body: refusalBody("too_large", { max_bytes: Number(p.max_bytes) }) };
     if (body.byteLength === 0 || body.byteLength !== Number(p.size)) return { status: 400, body: refusalBody("empty") };
-    const exe = BLOCKED_MAGIC.some((m) => body.byteLength >= m.length && m.every((b, i) => body[i] === b));
-    return exe ? { status: 415, body: refusalBody("blocked") } : null;
+    return isExecutable(body) ? { status: 415, body: refusalBody("blocked") } : null;
   },
   accept: async (cl, hash, _p, ref, size) => {
     const v = (

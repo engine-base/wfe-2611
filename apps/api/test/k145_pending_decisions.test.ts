@@ -128,12 +128,9 @@ describe("K-145 D-135.1：ファイルを受ける口は送る量 1MB の守り�
         .text()
         .then((t) => t.slice(0, 120)),
     ).toBe(201);
-    // 置き場の上限（4MB）を超えるファイルは今までどおり 413（E-LIM-002）
+    // 置き場の上限（4MB）を超えるファイルは今までどおり 413（E-LIM-002）。拡張子は断る形式でない物にする（bin は K-2066 で 422）
     const huge = new FormData();
-    huge.append(
-      "file",
-      new File([new Uint8Array(4 * 1024 * 1024 + 1)], "大きすぎ.bin", { type: "application/octet-stream" }),
-    );
+    huge.append("file", new File([new Uint8Array(4 * 1024 * 1024 + 1)], "大きすぎ.txt", { type: "text/plain" }));
     expect(
       (await app.request(`http://localhost${X}/agent/attachments`, { method: "POST", headers: r.H, body: huge }))
         .status,

@@ -188,6 +188,45 @@
     "apps/web/test/security-headers.test.ts",
     "apps/web/tests/k/k2066-big-open.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql",
+    "apps/api/src/uploads/*.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments-guard.test.ts",
+    "apps/api/test/features/F12/dpa-template.test.ts",
+    "apps/api/test/features/F12/inquiry-upload.test.ts",
+    "apps/api/test/features/F12/upload-path.test.ts",
+    "apps/api/test/features/F9/knowledge-upload.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql",
+    "apps/api/src/auth/agent.ts",
+    "apps/api/src/auth/agent-attach.ts",
+    "apps/api/src/features/F4/attachments/*.ts",
+    "apps/api/test/features/F4/attachments.kit.ts"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments-guard.test.ts",
+    "apps/api/test/agent_chat.test.ts",
+    "apps/api/test/k145_pending_decisions.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230170000_attachment_guard.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F4/attachments.test.ts",
+    "apps/api/test/features/F4/attachments-attach.test.ts",
+    "apps/api/test/features/F4/attachments-open.test.ts",
+    "apps/api/test/features/F5/talk-attachments.test.ts",
+    "apps/api/test/features/F5/job-extra.test.ts"
+   ]
   }
  ],
  "reads_ok": {
