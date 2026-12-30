@@ -51,8 +51,27 @@ class Tree(unittest.TestCase):
         self.assertIn("bad name.sql", (r.stdout + r.stderr).strip().splitlines()[-1])
         self.assertFalse((self.root / OUT).exists())
 
+    def test_K2072_GEN_001_self_name_must_match_file(self) -> None:
+        line = "insert into app.schema_migrations (name) values ('{}') on conflict do nothing;"
+        name = "20270101000000_a.sql"
+        (self.mig / name).write_text(line.format("20270101000000_a"), encoding="utf-8")
+        r = self.gen()
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn(name, (r.stdout + r.stderr).strip().splitlines()[-1])
+        self.assertFalse((self.root / OUT).exists())
+        (self.mig / name).write_text(line.format(name), encoding="utf-8")
+        r = self.gen()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
 
 class Repo(unittest.TestCase):
+    def test_K2072_GEN_002_tidy_covers_every_exception(self) -> None:
+        sys.path.insert(0, str(GEN.parent))
+        import gen_migrations
+        tidy = (ROOT / gen_migrations.MIG_DIR / "20261230200000_migration_names_tidy.sql").read_text(encoding="utf-8")
+        removed = set(re.findall(r"^\s+'([^']+)'", tidy, re.M))
+        self.assertEqual(removed, {n.removesuffix(".sql") for n in gen_migrations._TIDIED})
+
     def test_K327_GEN_001_generated_matches(self) -> None:
         r = subprocess.run([sys.executable, str(GEN), "--check"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

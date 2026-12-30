@@ -7,12 +7,14 @@ import { connectFromCreate, talkFlow } from "../_lib/e2e-1-ai";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp } from "../_lib/newcomer";
 import { watchPage, type Watch } from "../_lib/screen-watch";
+import { probeTalk, type TalkProbe } from "../_lib/talk-probe";
 import { INSTALL_MS, PHONE, openHttp, readyWebkit } from "../_lib/webkit-phone";
 
 test.use(PHONE);
 test.describe.configure({ timeout: 120_000 });
 const box = new Mailbox();
 let watch: Watch;
+let probe: TalkProbe;
 
 test.beforeAll(async ({ browserName }) => {
   test.setTimeout(INSTALL_MS + 60_000);
@@ -26,8 +28,10 @@ test.beforeEach(async ({ page, baseURL }) => {
   await ownIp(page.context(), 71);
   await hideRealBridge(page);
   watch = watchPage(page);
+  probe = await probeTalk(page);
 });
-test.afterEach(() => {
+test.afterEach(async () => {
+  await probe.save(test.info());
   if (test.info().status === "passed") expect(watch.take(), "ブラウザの誤りと 5xx が 0").toEqual([]);
 });
 

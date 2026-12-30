@@ -1,0 +1,35 @@
+{
+ "data_links": [
+  {
+   "paths": [
+    "apps/web/features/F5/room/use-draft-talk.ts",
+    "apps/web/features/F5/room/use-talk.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2072-reread.spec.ts",
+    "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F9/settings/fields-shape.ts",
+    "apps/web/features/F9/settings/fields-container.tsx",
+    "apps/web/features/F9/settings/kinds-container.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2072-keep-edits.spec.ts",
+    "apps/web/test/k2072-keep-edits.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20261230210000_talk_view_snapshot.sql"
+   ],
+   "tests": [
+    "apps/api/test/features/F5/k2072-view-snapshot.test.ts",
+    "apps/web/tests/k/k2068-ticket-day.spec.ts",
+    "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts"
+   ]
+  }
+ ]
+}

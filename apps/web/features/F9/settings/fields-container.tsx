@@ -14,6 +14,7 @@ import {
   fieldPatch,
   fieldProblems,
   shapeFields,
+  withSavedOptionIds,
   type FieldAnswer,
   type FieldDraft,
   type FieldProblems,
@@ -73,6 +74,7 @@ function useDropFieldsOnLeave() {
 }
 
 export function FieldsContainer({ id, hrefOf, select, onForbidden }: FieldsContainerProps) {
+  const qc = useQueryClient();
   const fieldsQ = useFieldMaster();
   const kindsQ = useKinds();
   const save = useSaveField();
@@ -179,7 +181,12 @@ export function FieldsContainer({ id, hrefOf, select, onForbidden }: FieldsConta
     saving.current = false;
     setBusy(false);
     if (r.ok) {
-      setEdit(null);
+      // 片付けるのは送った分だけ。答えを待つ間に入れた直しは残す（K-2072）
+      const saved = qc.getQueryData<FieldAnswer[]>(FIELDS_KEY)?.find((f) => f.id === current.id);
+      setEdit((e) => {
+        if (!e || e.draft === draft) return null;
+        return e.id === current.id ? { ...e, draft: withSavedOptionIds(e.draft, saved) } : e;
+      });
       notify(`追加項目「${trimText(draft.name)}」を保存しました`);
       return;
     }

@@ -29,6 +29,8 @@ export class TalkError extends Error {
     super(code);
   }
 }
+/** また読めば読めるかもしれない失敗（権限が無い 403・もう無い 404 は読み直さない） */
+const retryable = (e: unknown): boolean => e !== null && !(e instanceof TalkError && [403, 404].includes(e.status));
 const fail = (r: CallErr): never => {
   throw new TalkError(r.status, r.code);
 };
@@ -79,9 +81,12 @@ export function useConv(id: string | null, poll: boolean, active = true) {
     refetchOnWindowFocus: false,
     retry: false,
     // 流れが使えない間だけ、作業中（work か running_job_id が在る）なら 5 秒ごとに見に行く（G-16）
+    //   読み直しだけが落ちた時は、手元の会話が古く作業中かどうかが分からない。流れに関わらず、読めるまで見に行く（K-2072）
     refetchInterval: (q) => {
       const v = q.state.data;
-      return poll && v && (v.work !== null || v.running_job_id !== null) ? POLL_MS : false;
+      if (!v) return false;
+      const working = v.work !== null || v.running_job_id !== null;
+      return retryable(q.state.error) || (poll && working) ? POLL_MS : false;
     },
     queryFn: async (): Promise<ConversationView> => {
       const r = await call("getConversation", { screenId: SCREEN, params: { id: id ?? "" } });
