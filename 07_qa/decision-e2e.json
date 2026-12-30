@@ -2410,7 +2410,7 @@
         },
         {
           "file": "apps/web/tests/k/k2068-ledger-iphone.spec.ts",
-          "name": "K2068-UI-217 iPhone の形で、チケットの画面の下に続く右の列の字から、それぞれの画面に着く",
+          "name": "K2068-UI-217 iPhone の形で、チケットの画面の下に続くはじめての案内と、下のタブ・メニューから、それぞれの画面に着く",
           "form": "iphone"
         }
       ],

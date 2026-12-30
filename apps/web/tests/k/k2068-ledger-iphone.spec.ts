@@ -38,7 +38,9 @@ test("K2068-UI-216 iPhone の形で台帳の形を決めて保存し、メニュ
   await ledgerFlow({ page, phone: true });
 });
 
-test("K2068-UI-217 iPhone の形で、チケットの画面の下に続く右の列の字から、それぞれの画面に着く", async ({ page }) => {
+test("K2068-UI-217 iPhone の形で、チケットの画面の下に続くはじめての案内と、下のタブ・メニューから、それぞれの画面に着く", async ({
+  page,
+}) => {
   await sideFlow({ page, phone: true }, await newcomer(page, box, "電話の右の列"));
 });
 

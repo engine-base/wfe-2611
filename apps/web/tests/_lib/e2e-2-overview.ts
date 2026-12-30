@@ -3,7 +3,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { uniq } from "./api";
 import { expectArrived } from "./arrive";
-import { button, press, rootScope, type Hand } from "./e2e-2";
+import { button, menuOf, press, rootScope, type Hand } from "./e2e-2";
 import { addField, docOf, jstDay, makeTicket, para, setDoing, submitCreate, ticketRow } from "./f4-flow";
 import type { Newcomer } from "./newcomer";
 import { asPerson } from "./prep";
@@ -22,11 +22,28 @@ async function goFromSide(h: Hand, side: string, name: string, path: string): Pr
     0,
   );
 }
+/** スマホの自分に関わるものは 1 件 1 行だけで、右の列は出さない（K-478）。承認待ちと分身の部屋へは、下のタブとメニューから着く */
+async function phoneWays(h: Hand): Promise<void> {
+  const { page } = h;
+  const tickets = async (): Promise<void> => {
+    expect((await page.goto("/tickets"))?.status()).toBe(200);
+    await expect(page.locator(".k-f7-overview-mrow")).toHaveCount(1);
+    await expect(page.getByRole("complementary", { name: SIDE_MINE, exact: true, includeHidden: true })).toBeHidden();
+  };
+  await tickets();
+  const tabs = page.getByRole("navigation", { name: "下のタブ", exact: true });
+  await press(h, tabs.locator('a[href^="/approvals"]'));
+  await expectArrived(page, (u) => u.pathname === "/approvals", { message: "下のタブで承認待ちに着く" });
+  await tickets();
+  await press(h, (await menuOf(h)).locator('a[href="/ai"]').first());
+  await expectArrived(page, (u) => u.pathname === "/ai", { message: "メニューで分身の部屋に着く" });
+}
 export async function sideFlow(h: Hand, me: Newcomer): Promise<void> {
   await goFromSide(h, SIDE_FIRST, "メンバーを招く", "/members");
   await goFromSide(h, SIDE_FIRST, "ナレッジのページを書く", "/knowledge");
   await goFromSide(h, SIDE_FIRST, "チケットの形を自社に合わせる", "/workspace/ticket-settings");
   await makeTicket(h.page, me, `右の列を見る ${uniq()}`);
+  if (h.phone) return phoneWays(h);
   await goFromSide(h, SIDE_MINE, "すべて", "/approvals");
   await goFromSide(h, SIDE_MINE, "分身の部屋へ", "/ai");
 }

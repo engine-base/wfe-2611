@@ -1,11 +1,12 @@
 "use client";
 // 承認待ち・完了の小窓からチケットへ移るリンク（K-1671）：頁を丸ごと読み直さずに移る。
 //   押して移る時に、そのチケットの前の答え（dropTicket）・完了の流れの前の状態・まとめて承認の選んだ印を片付ける（丸ごと読み直していた時と同じ始まりにする）。
+//   頁へ移らずにその場で開く所（スマホの自分に関わるものの行）は onClick で止める（止めた押しでは片付けも走らない）。
 //   別の窓で開く（⌘・中のボタン）は Link がブラウザに任せるので、片付けない
 import { useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { clearBulk } from "@/features/F5/more/bulk/use-bulk";
 import { dropTicket } from "./settle";
 import { forgetComplete } from "./use-complete";
@@ -17,6 +18,8 @@ interface Props {
   approvalId?: string;
   /** 移る時に続けてすること（小窓を閉じる など） */
   onLeave?: () => void;
+  /** 押した時（preventDefault すると移らない） */
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
   className?: string;
   children: ReactNode;
 }

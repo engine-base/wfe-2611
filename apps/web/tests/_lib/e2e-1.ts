@@ -372,16 +372,21 @@ export async function calendarFlow(h: Hand, me: Newcomer): Promise<Spans> {
     .getByRole("button", { name: `${m}月${d}日（${"日月火水木金土"[dow]}）を開く`, exact: true, includeHidden: true })
     .locator("xpath=ancestor::td");
   await expect(grid).toBeVisible();
-  await kPick(page, page.getByRole("combobox", { name: "並べる日付", exact: true }), "開始日〜期限");
+  const basis = page.getByRole("combobox", { name: "並べる日付", exact: true });
+  await kPick(page, basis, "開始日〜期限");
   await expect(grid).toHaveAttribute("data-basis", "range");
   const bar = cell.locator("li[data-days]").filter({ hasText: s.number });
   // 帯は 3 日ぶん。土曜をまたぐ分は次の週の頭から続く
-  await expect(bar).toHaveAttribute("data-days", String(Math.min(3, 7 - dow)));
+  const days = Math.min(3, 7 - dow);
+  await expect(bar).toHaveAttribute("data-days", String(days));
   await press(h, unit("週"));
   const week = async (): Promise<void> => {
     await expect(grid).toHaveAttribute("data-span", "week");
-    await expect(grid).toHaveAttribute("data-basis", "range");
+    await expect(basis).toContainText("開始日〜期限");
     await expect(unit("週")).toHaveAttribute("aria-pressed", "true");
+    // PC の週は 1 本の帯。スマホの週は日が縦に並ぶので帯にせず、掛かる日のそれぞれに出す
+    if (!h.phone) await expect(grid).toHaveAttribute("data-basis", "range");
+    await expect(grid.getByRole("link").filter({ hasText: s.number })).toHaveCount(h.phone ? days : 1);
     const item = cell.getByRole("link").filter({ hasText: s.number });
     await expect(item).toBeVisible();
     await expect(item, "何日にも掛かる帯は、終わりの時刻と分かる形").toContainText("〜18:00");

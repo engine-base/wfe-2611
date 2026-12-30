@@ -124,7 +124,7 @@ async function talkFromEmpty(h: Hand): Promise<void> {
   await expectArrived(page, (u) => u.searchParams.get("how") === "ai", { message: "会話つきで作る画面が開く" });
   await expect(chat(page)).toBeVisible();
 }
-/** PC の無い人：書く欄は書けず、［PC をつなぐ］で PC の設定に着く */
+/** PC の無い人：書く欄は書けず、［PC をつなぐ］で PC の設定に着く。PC では、つなぐ小窓が先に開く（スマホは Bridge を入れられないので開かない・K-373） */
 export async function connectFromCreate(h: Hand): Promise<void> {
   const { page } = h;
   await talkFromEmpty(h);
@@ -132,7 +132,13 @@ export async function connectFromCreate(h: Hand): Promise<void> {
   await expectDisabled(chatBox(page));
   await press(h, chat(page).getByRole("link", { name: "PC をつなぐ（3 分）", exact: true }));
   await expectArrived(page, (u) => u.pathname === "/setup/bridge", { message: "PC の設定に着く" });
+  const connect = page.getByRole("dialog", { name: "PC をつなぐ", exact: true });
+  if (!h.phone) {
+    await expect(connect).toBeVisible();
+    await press(h, button(connect, "あとで"));
+  }
   await expect(page.getByRole("heading", { level: 1, name: "PC と使った量", exact: true })).toBeVisible();
+  await expect(connect).toHaveCount(0);
 }
 export async function talkFlow(h: Hand, me: Newcomer): Promise<void> {
   const { page } = h;

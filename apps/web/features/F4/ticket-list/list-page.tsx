@@ -326,6 +326,7 @@ function ListBody({
             onExtra={onExtra}
             counts={counts}
             rows={list.rows}
+            onOpen={side.onOpen}
           >
             <MineFilter columns={columns} name={viewer.name} />
           </F7.MineChipsSlot>

@@ -288,8 +288,11 @@ test("K2068-UI-111 確認項目の案を AI に出してもらって作り、決
     await button(d, "決定にする").click();
     await expect(d).toHaveCount(0);
     const kept = async (): Promise<void> => {
-      await expect(page.locator("#sec-decisions")).toContainText("決定ログ（1）");
-      await expect(page.locator("#sec-decisions .k-dec-item")).toContainText(decided);
+      // sec-decisions は見出しの id。行は、その見出しを持つ区画の中にある
+      await expect(page.locator("#sec-decisions")).toHaveText("決定ログ（1）");
+      const row = page.locator("section.k-section:has(#sec-decisions) .k-dec-item");
+      await expect(row).toHaveCount(1);
+      await expect(row).toContainText(decided);
     };
     await kept();
     await page.reload();
