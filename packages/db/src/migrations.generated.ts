@@ -452,4 +452,5 @@ export const MIGRATIONS = [
   "20261230180000_ledger_ai_name.sql",
   "20261230200000_migration_names_tidy.sql",
   "20261230210000_talk_view_snapshot.sql",
+  "20270101060000_connection_bytes.sql",
 ] as const;

@@ -50,7 +50,8 @@ export const endpointOf = (operationId: string): EndpointDef => {
   return e;
 };
 
-export async function makeHarness(): Promise<Harness> {
+/** o.pool：業務のプールを替える時だけ渡す（束ね役の代わりを通す・上限を付ける・K-2072）。閉じるのは harness */
+export async function makeHarness(o: { pool?: pg.Pool } = {}): Promise<Harness> {
   await migrate(DB_URL, dbPkg);
   const admin = new pg.Pool({ connectionString: DB_URL, max: 2 });
   const c = await admin.connect();
@@ -72,7 +73,7 @@ export async function makeHarness(): Promise<Harness> {
   } finally {
     c.release();
   }
-  const app = createPool({ databaseUrl: APP_URL, max: 3 });
+  const app = o.pool ?? createPool({ databaseUrl: APP_URL, max: 3 });
   const repo = await createRepository(app);
   const who: Record<Exclude<Who, "anon" | "down">, TenantContext> = {
     boss: { tenantId: S.tenantA, userId: S.bossA, role: "member", stepUpAt: new Date() }, // 直前に本人確認を取り直した

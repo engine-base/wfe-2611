@@ -5,6 +5,7 @@
 import { AsyncLocalStorage, AsyncResource } from "node:async_hooks";
 import { performance } from "node:perf_hooks";
 import pg from "pg";
+import { backendLimiter, type BackendLimit } from "./backend-limit.js";
 import { isConnectTimeout, lostWatch } from "./lost-connection.js";
 
 // 日付（date）は文字列のまま返す（K-35）。Date にすると、サーバーの時刻の帯で前の日に化ける（Asia/Tokyo の 0 時 → 前日 15 時 Z）。契約は format: date
@@ -20,6 +21,8 @@ export interface PoolOptions {
   connectTimeoutMs?: number;
   /** 文の答えを、こちらの側で待つ上限（既定は文の上限＋10 秒・K-2072）。超えたら断り、その接続は捨てる */
   answerTimeoutMs?: number;
+  /** DB の側の接続 1 本の上限（K-2072）。API のプールは必ず渡す（無ければ聞かない＝使い捨ての台本・試験） */
+  limit?: BackendLimit;
   /** 壁の時計（試験だけが差し替える） */
   now?: () => number;
 }
@@ -176,6 +179,7 @@ export function createPool(o: PoolOptions): pg.Pool {
   const gate = slots(max);
   const queueTimeout = o.queueTimeoutMs ?? 30_000;
   const lost = lostWatch(answerMs, o.now);
+  const limiter = o.limit ? backendLimiter(o.limit) : null;
   const realConnect = pool.connect.bind(pool) as () => Promise<pg.PoolClient>;
   /** 使える接続を 1 本。つなぐのが時間切れになった時は 1 回だけつなぎ直す（まだ何も流していない）。
    *  関数が休んでいる間に片付け時を過ぎた空きは、向こうで切れていても分からないので使わない（K-2072） */
@@ -202,16 +206,27 @@ export function createPool(o: PoolOptions): pg.Pool {
       gate.give();
       throw e;
     }
+    limiter?.watch(client);
     lost.watch(client);
     const release = client.release.bind(client);
     let returned = false;
+    let asking = false;
     client.release = ((err?: Error | boolean) => {
-      if (!returned) {
-        returned = true;
-        gate.give();
+      if (asking) throw new Error("DB の接続を 2 回返した");
+      const first = !returned;
+      returned = true;
+      const bad = err || lost.returned(client);
+      // 線を超えて太っていないかを時々聞く。借りた人は待たない（枠と接続は、答えが来てから次の人へ回す）
+      if (first && !bad && !pool.ending && limiter?.due(client)) {
+        asking = true;
+        void limiter.check(client).then((why) => {
+          gate.give();
+          release(why);
+        });
+        return;
       }
-      const why = lost.returned(client);
-      return release(err ?? why);
+      if (first) gate.give();
+      return release(bad);
     }) as typeof client.release;
     return client;
   };
