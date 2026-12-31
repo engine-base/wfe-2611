@@ -17,6 +17,10 @@ const QUIET = [
  *  先読みだけに限る：口への頼みが断られた時の同じ字は、誤りに数えたまま。本当に読めない時は Next が別の字（RSC_FAILED）を出すので、そちらで数える */
 const CUT_PREFETCH = /^\/[^\s/]+\/[^\s?]*\?(?:\S*&)?_rsc=\S+ due to access control checks\.?$/;
 
+/** 口への頼みが途中で終わった時に、WebKit が画面の誤りの側に出す字（K-2072）。頁を移る時に切られた物も、口に断られた物も同じ字になる。
+ *  主の枠が別の文書へ移っている途中に出た時だけ「切られただけ」と見る。移っていない時の同じ字は、誤りに数えたまま */
+const CUT_CALL = /^\/[^\s/]+\/api\/\S+ due to access control checks\.?$/;
+
 /** 会話の流れの口（GET /conversations/:id/stream） */
 const STREAM = /^\/api\/v1\/conversations\/[^/]+\/stream$/;
 /** 流す材料（知らせの接続）が無い台の、決めどおりの断り。画面は一定の間に見に行く形に替わる（features/F5/room/talk-stream.ts） */
@@ -50,7 +54,8 @@ export function watchPage(page: Page): Watch {
   const add = (s: string): void => void (seen = [...seen, s]);
   const leaving = leavingTo(page);
   page.on("pageerror", (e) => {
-    if (!CUT_PREFETCH.test(e.message)) add(`画面の中の誤り：${e.message}`);
+    const cut = CUT_PREFETCH.test(e.message) || (CUT_CALL.test(e.message) && leaving() !== null);
+    if (!cut) add(`画面の中の誤り：${e.message}`);
   });
   page.on("console", (m) => {
     const text = `${m.text()} ${m.location().url}`;
