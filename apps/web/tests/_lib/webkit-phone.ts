@@ -18,12 +18,43 @@ export const PHONE = { ...devices[IPHONE], serviceWorkers: "block" as const };
 /** 入れるのを待つ上限（ミリ秒）。beforeAll の待ちはこれより長くする */
 export const INSTALL_MS = 8 * 60_000;
 
-const run = (args: string[]): Promise<void> =>
+/** 1 回目を見切る時（ミリ秒）。普段は 30〜80 秒で入る。取り寄せが遅い時は、残りの時間でつなぎ直して続きから入れる（合わせて INSTALL_MS・K-2072） */
+const FIRST_MS = 200_000;
+
+const run = (cmd: string, args: string[], timeout: number): Promise<void> =>
   new Promise((ok, ng) => {
-    execFile("pnpm", args, { timeout: INSTALL_MS, maxBuffer: 32 * 1024 * 1024 }, (e, out, err) =>
+    execFile(cmd, args, { timeout, maxBuffer: 32 * 1024 * 1024 }, (e, out, err) =>
       e ? ng(new Error(`${e.message}\n${out.slice(-2000)}\n${err.slice(-4000)}`)) : ok(),
     );
   });
+
+const failure = (p: Promise<void>): Promise<string> =>
+  p.then(
+    () => "",
+    (e: unknown) => String(e),
+  );
+
+const install = (timeout: number): Promise<string> =>
+  failure(run("pnpm", ["exec", "playwright", "install", "--with-deps", "webkit"], timeout));
+
+/** 時間切れで止まるのは pnpm だけで、管理者の役で動く apt は残り、鍵を握ったまま次の入れ直しも次の試験も断らせる。
+ *  残りを止め、途中の包みを整える（取り寄せ済みの分は apt が残していて、続きから使う） */
+async function clearApt(): Promise<string> {
+  await failure(run("sudo", ["-n", "pkill", "-x", "apt-get|dpkg"], 10_000)); // 残りが無い時も 1 で終わる
+  return failure(run("sudo", ["-n", "dpkg", "--configure", "-a"], 30_000));
+}
+
+/** 2 回まで入れる。どちらも入らなければ、2 回分の理由を返す */
+async function installTwice(): Promise<string> {
+  const until = Date.now() + INSTALL_MS;
+  const first = await install(FIRST_MS);
+  if (!first) return "";
+  const cleared = await clearApt();
+  console.warn(`WebKit の 1 回目が入らないので、つなぎ直して入れる：${first.split("\n")[0]}`);
+  const second = await install(until - Date.now());
+  if (!second) return "";
+  return [first, cleared, second, await clearApt()].filter(Boolean).join("\n--\n");
+}
 
 /** WebKit を 1 回だけ入れる。赤の後は試験の担い手（worker）が作り直されて beforeAll がもう 1 度流れるので、
  *  結末を流している親（ppid）ごとのファイルに残し、入れ直しも、失敗の待ち直しもしない */
@@ -31,11 +62,7 @@ export async function readyWebkit(): Promise<void> {
   if (!process.env["CI"]) return;
   const mark = join(process.env["RUNNER_TEMP"] ?? tmpdir(), `k2065-webkit-${process.ppid}`);
   if (!existsSync(mark)) {
-    const failed = await run(["exec", "playwright", "install", "--with-deps", "webkit"]).then(
-      () => "",
-      (e: unknown) => String(e),
-    );
-    writeFileSync(mark, failed);
+    writeFileSync(mark, await installTwice());
   }
   const why = readFileSync(mark, "utf8");
   if (why) throw new Error(`WebKit を入れられなかった（iPhone の形の試験は飛ばさず赤にする）：${why}`);

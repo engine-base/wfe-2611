@@ -5,6 +5,7 @@
 import { AsyncLocalStorage, AsyncResource } from "node:async_hooks";
 import { performance } from "node:perf_hooks";
 import pg from "pg";
+import { isConnectTimeout, lostWatch } from "./lost-connection.js";
 
 // 日付（date）は文字列のまま返す（K-35）。Date にすると、サーバーの時刻の帯で前の日に化ける（Asia/Tokyo の 0 時 → 前日 15 時 Z）。契約は format: date
 pg.types.setTypeParser(1082, (v: string) => v);
@@ -17,6 +18,10 @@ export interface PoolOptions {
   queueTimeoutMs?: number;
   /** 接続を新しく作る上限（既定 5 秒） */
   connectTimeoutMs?: number;
+  /** 文の答えを、こちらの側で待つ上限（既定は文の上限＋10 秒・K-2072）。超えたら断り、その接続は捨てる */
+  answerTimeoutMs?: number;
+  /** 壁の時計（試験だけが差し替える） */
+  now?: () => number;
 }
 
 /** 数を数える待機列。take は枠を 1 つ受け取るまで待つ（timeoutMs を超えたら断る）、give は返す */
@@ -148,30 +153,56 @@ export function countQueries(pool: pg.Pool): pg.Pool {
   return pool;
 }
 
+/** 空いた接続を片付けるまで（ms） */
+const IDLE_MS = 30_000;
+/** 文の上限（DB の側）より長く待つ分（ms）。先に DB の側の断りが届くようにする */
+const ANSWER_MARGIN_MS = 10_000;
+
 export function createPool(o: PoolOptions): pg.Pool {
   const max = o.max ?? 10;
+  const statementMs = o.statementTimeoutMs ?? 15_000;
+  const answerMs = o.answerTimeoutMs ?? statementMs + ANSWER_MARGIN_MS;
   const pool = new pg.Pool({
     connectionString: o.databaseUrl,
     max,
-    idleTimeoutMillis: 30_000,
+    idleTimeoutMillis: IDLE_MS,
     connectionTimeoutMillis: o.connectTimeoutMs ?? 5_000,
-    statement_timeout: o.statementTimeoutMs ?? 15_000, // 黙って固まらない（G-15）
+    statement_timeout: statementMs, // 黙って固まらない（G-15）
+    query_timeout: answerMs, // 文が DB に届かない・答えが戻らない時は上が効かない（K-2072）
   });
   pool.on("error", (e) => {
     console.error("[db pool] idle client error", e.message);
   });
   const gate = slots(max);
   const queueTimeout = o.queueTimeoutMs ?? 30_000;
+  const lost = lostWatch(answerMs, o.now);
   const realConnect = pool.connect.bind(pool) as () => Promise<pg.PoolClient>;
+  /** 使える接続を 1 本。つなぐのが時間切れになった時は 1 回だけつなぎ直す（まだ何も流していない）。
+   *  関数が休んでいる間に片付け時を過ぎた空きは、向こうで切れていても分からないので使わない（K-2072） */
+  const usable = async (): Promise<pg.PoolClient> => {
+    let retried = false;
+    for (;;) {
+      try {
+        const client = await realConnect();
+        if (!lost.stale(client, IDLE_MS)) return client;
+        client.release(true);
+      } catch (e) {
+        if (retried || !isConnectTimeout(e)) throw e;
+        retried = true;
+        console.warn("[db-connect] 時間内につながらないので、1 回だけつなぎ直す");
+      }
+    }
+  };
   const acquire = async (): Promise<pg.PoolClient> => {
     await gate.take(queueTimeout);
     let client: pg.PoolClient;
     try {
-      client = await realConnect();
+      client = await usable();
     } catch (e) {
       gate.give();
       throw e;
     }
+    lost.watch(client);
     const release = client.release.bind(client);
     let returned = false;
     client.release = ((err?: Error | boolean) => {
@@ -179,7 +210,8 @@ export function createPool(o: PoolOptions): pg.Pool {
         returned = true;
         gate.give();
       }
-      return release(err);
+      const why = lost.returned(client);
+      return release(err ?? why);
     }) as typeof client.release;
     return client;
   };
