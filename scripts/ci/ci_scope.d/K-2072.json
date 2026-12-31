@@ -38,6 +38,17 @@
    "tests": [
     "apps/web/tests/k/k2072-request-dialog.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "apps/web/next.config.ts",
+    "apps/web/postcss.config.mjs",
+    "apps/web/postcss-no-outside-font.cjs"
+   ],
+   "tests": [
+    "apps/web/test/k2072-css-cache-key.test.ts",
+    "apps/web/tests/k/k2068-ticket-views.spec.ts"
+   ]
   }
  ]
 }
