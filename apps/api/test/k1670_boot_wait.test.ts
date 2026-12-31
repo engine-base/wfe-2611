@@ -7,6 +7,7 @@ import { Hono } from "hono";
 import pg from "pg";
 import { loadConfig, runStartupChecks } from "@kaname/config";
 import { migrate } from "@kaname/db/migrate";
+import { STARTUP_COLUMNS_SQL } from "@kaname/db/repository";
 import { migrateAuth } from "@kaname/auth/migrate";
 import { createApp } from "../src/app.js";
 import { bootApi, type Booted } from "../src/server.js";
@@ -168,7 +169,7 @@ describe("K-1670 本物の組み立て", () => {
       );
       close = b.close;
       expect(b.report.results["db:tables"]).toBe("ok");
-      expect(texts.filter((t) => t.includes("information_schema.columns"))).toHaveLength(1);
+      expect(texts.filter((t) => t === STARTUP_COLUMNS_SQL)).toHaveLength(1);
     } finally {
       spy.mockRestore();
     }

@@ -6,7 +6,7 @@
 //   mfa_pending（付けるまで進めない・K-319・D-128.141）：外枠も第 2 ナビも出さず、入口の枠の SecurityForced。付け終わって読み直した印が下りたら next（中の道だけ）か / へ。
 //   ?back=1（ほかの画面から戻された・lib/mfa-gate.ts）なら戻された知らせ（口の文・無ければ決まった文）。箱の下のログアウトは signOut を 1 回呼んで /login へ
 import { ME_CRUMB } from "@/components/k/crumb-parents";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ErrorState, Loading, MePage, useNotify } from "@/components/k";
 import { PAGE_ERROR, errorCodeOf } from "@/components/k/error-of";
 import { call, type CallErr, type CallResult } from "@/lib/api/call";
@@ -19,6 +19,7 @@ import { SessionsArea } from "@/features/F10/account/sessions-area";
 import { useReloadSessions, useSessions } from "@/features/F10/account/use-sessions";
 import { usePasswordFlow } from "./change-password";
 import { hereNow, msgOf, offline, SCREEN } from "./common";
+import { carriedForced, carryForced } from "./forced-carry";
 import { safeNext } from "./next";
 import { addPasskey, defaultPasskeyName, NETWORK_FAIL, passkeyFailText } from "./passkey";
 import { StepUp } from "./step-up";
@@ -53,7 +54,11 @@ const REASON: Record<Pending["kind"], string> = {
 };
 
 function useSecurity() {
-  const [sec, setSec] = useState<MySecurityAnswer | null>(null);
+  const [sec, setSec] = useState<MySecurityAnswer | null>(carriedForced);
+  // 描けた時だけ残す（描けずに落ちた答えでは、この行まで来ない）
+  useLayoutEffect(() => {
+    if (sec) carryForced(sec);
+  }, [sec]);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const load = useCallback(async () => {
     setLoadErr(null);
@@ -141,7 +146,7 @@ export function SecurityScreen({ add, next }: { add: boolean; next: string | nul
     setUnsupported(typeof window.PublicKeyCredential !== "function");
     setBack(new URLSearchParams(window.location.search).get("back") === "1");
     setReady(true);
-    void load();
+    if (!carriedForced()) void load(); // 外枠を外す作り直しの後は、読んだばかりの答えを使う（K-2072）
   }, [load]);
 
   const openAdd = useCallback(() => {

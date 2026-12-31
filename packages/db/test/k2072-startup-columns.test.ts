@@ -38,4 +38,22 @@ describe("K-2072 起動の時の表と列の読み", () => {
     console.warn(`[k2072] 接続 1 本のメモリ 前=${before.bytes} 後=${after.bytes}`);
     expect(after.bytes).toBeLessThan(before.bytes);
   });
+
+  // 接続の数を決める材料：使い込んだ接続 1 本（全部の表を行の守りつきで 1 回ずつ読んだ後）の大きさを記録に残す
+  it("K2072-DB-003 全部の表を 1 回ずつ読んだ接続 1 本のメモリを記録に残す", async () => {
+    const c = new pg.Client({ connectionString: ADMIN });
+    await c.connect();
+    try {
+      await c.query("set role kaname_app");
+      for (const t of TABLES) await c.query(`select * from public.${c.escapeIdentifier(t)} limit 1`);
+      await c.query("reset role");
+      const m = await c.query<{ bytes: string }>(
+        "select sum(total_bytes)::text as bytes from pg_backend_memory_contexts",
+      );
+      console.warn(`[k2072] 使い込んだ接続 1 本のメモリ=${m.rows[0]!.bytes}`);
+      expect(Number(m.rows[0]!.bytes)).toBeGreaterThan(0);
+    } finally {
+      await c.end();
+    }
+  });
 });
