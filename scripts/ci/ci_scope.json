@@ -12499,6 +12499,20 @@
    "tests": [
     "apps/web/tests/k/k2072-menu-while-loading.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F5/self-edit/back-edit.tsx",
+    "apps/web/features/F5/self-edit/self-edit.tsx",
+    "apps/web/features/F5/self-edit/edit-box.tsx",
+    "apps/web/features/F5/self-edit/use-self-edit.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2072-reopen-edit.spec.ts",
+    "apps/web/tests/k/k2069-back-edit.spec.ts",
+    "apps/web/tests/k/k743-self-edit.spec.ts",
+    "apps/web/tests/k/k1352-self-edit-ready.spec.ts"
+   ]
   }
  ],
  "reads_ok": {
