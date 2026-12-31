@@ -5,6 +5,7 @@
 //   口の答えを止めている間に押し、通した後を見る。会社の管理の側はログイン・外枠・口・DB とも本物（答えを止めるだけ）
 import { expect, test, type Page } from "@playwright/test";
 import { signupViaApi } from "../_lib/api";
+import { expectArrived } from "../_lib/arrive";
 import { openAt, WS_NAME } from "./f10-kit";
 import { local, mockOps, shellOf, signInOps } from "./ops-mock";
 import { WS_ID } from "./ops-ws-answers";
@@ -79,5 +80,5 @@ for (const p of PAGES)
     await expect(page.locator(p.done).first(), "答えが描かれた").toBeAttached();
     await expect(log, "開いたメニューが残る").toBeVisible();
     await log.click();
-    await expect(page).toHaveURL(/\/audit$/);
+    await expectArrived(page, (u) => u.pathname === "/audit");
   });

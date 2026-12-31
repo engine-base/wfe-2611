@@ -8,6 +8,19 @@ const heading = (v: number) => `成果物を直す（版 ${v} をもとに）`;
 /** 前後の空白（半角・全角・タブ・改行）だけの字は送らない（口の 422 は最後の砦） */
 export const isBlank = (s: string): boolean => s.replace(/[\s　]/g, "") === "";
 
+/** 成果物の 1 つの版 */
+export interface ArtifactText {
+  version: number;
+  text: string;
+}
+/** 読んである版と、この画面で保存した版の新しい方。保存の後の読み直しが届く前に開き直しても、前の版の字から直させない（K-2072） */
+export const newerOf = (read: ArtifactText | null, saved: ArtifactText | null): ArtifactText | null =>
+  saved && saved.version > (read?.version ?? 0) ? { version: saved.version, text: saved.text } : read;
+
+/** 口が答えた後にする読み直し。答えが来たら「保存しています」は終わりなので、読み直しは待たせずにその後で走らせる
+ *  （含めると、読み直しの間に開き直した面が保存中のままになり、押した保存も黙って捨てられる・K-2072） */
+export type AfterSave = (() => Promise<unknown>) | null;
+
 export interface EditBoxProps {
   baseVersion: number;
   text: string;

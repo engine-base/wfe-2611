@@ -11,8 +11,8 @@ export interface SelfEditState {
   /** 先にほかの人が直していた（E-APR-020）：保存を押せない */
   stale: boolean;
   saving: boolean;
-  /** 直して保存した版（カードの下の 1 行・その画面にいる間だけ） */
-  edited: { version: number; who: string } | null;
+  /** 直して保存した版と字（カードの下の 1 行・読み直しが届く前に開き直した時の元・その画面にいる間だけ） */
+  edited: { version: number; text: string; who: string } | null;
 }
 const CLOSED: SelfEditState = Object.freeze({
   open: false,
@@ -63,7 +63,8 @@ export const selfEdit = {
     put(id, { ...get(id), stale: true, saving: false, baseVersion: version });
   },
   saved(id: string, version: number, who: string): void {
-    put(id, { ...get(id), open: false, text: "", stale: false, saving: false, edited: { version, who } });
+    const now = get(id);
+    put(id, { ...now, open: false, text: "", stale: false, saving: false, edited: { version, text: now.text, who } });
   },
   forget(id: string): void {
     if (!states.has(id)) return;
