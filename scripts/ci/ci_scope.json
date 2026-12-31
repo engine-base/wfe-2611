@@ -12478,6 +12478,27 @@
    "tests": [
     "apps/web/tests/k/k2072-request-dialog.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "apps/web/next.config.ts",
+    "apps/web/postcss.config.mjs",
+    "apps/web/postcss-no-outside-font.cjs"
+   ],
+   "tests": [
+    "apps/web/test/k2072-css-cache-key.test.ts",
+    "apps/web/tests/k/k2068-ticket-views.spec.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F12/ops/tenant-frame.tsx",
+    "apps/web/features/F10/invite/members-page.tsx",
+    "apps/web/features/F10/ws/settings-screen.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2072-menu-while-loading.spec.ts"
+   ]
   }
  ],
  "reads_ok": {
