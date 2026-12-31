@@ -5,7 +5,7 @@ import { hideRealBridge, uniq } from "../_lib/api";
 import { ON_PHONE, byTouch, inviteFrom, joinMakeFavorite, otherPc, payByInvoice } from "../_lib/e2e-3";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp } from "../_lib/newcomer";
-import { watchPage, type Watch } from "../_lib/screen-watch";
+import { endWatch, watchPage, type Watch } from "../_lib/screen-watch";
 import { INSTALL_MS, PHONE, openHttp, readyWebkit } from "../_lib/webkit-phone";
 
 test.use(PHONE);
@@ -30,8 +30,8 @@ test.beforeEach(async ({ page, baseURL }) => {
   await prepare(page, baseURL ?? BASE);
   watch = watchPage(page);
 });
-test.afterEach(() => {
-  if (test.info().status === "passed") expect(watch.take(), "ブラウザの誤りと 5xx が 0").toEqual([]);
+test.afterEach(async () => {
+  await endWatch(watch);
 });
 
 test("K2068-UI-313 iPhone の形で請求書払いにする：カードは準備中で選べず、請求書払いで確定すると、読み直しても残る", async ({

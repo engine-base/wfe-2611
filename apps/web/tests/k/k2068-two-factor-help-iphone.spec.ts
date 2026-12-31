@@ -6,13 +6,14 @@ import { hideRealBridge } from "../_lib/api";
 import { opsDesk, PC_FORM, twoFactorHelp, type OpsDesk } from "../_lib/e2e-4";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp } from "../_lib/newcomer";
-import { sideways, watchPage } from "../_lib/screen-watch";
+import { sideways, watchPage, type Watch } from "../_lib/screen-watch";
 import { INSTALL_MS, PHONE, openHttp, readyWebkit } from "../_lib/webkit-phone";
 
 test.use(PHONE);
 test.describe.configure({ timeout: 240_000 });
 const box = new Mailbox();
 let desk: OpsDesk | null = null;
+let watch: Watch | null = null;
 test.beforeAll(async ({ browserName }) => {
   test.setTimeout(INSTALL_MS + 60_000);
   expect(browserName, "iPhone の形は WebKit で流す").toBe("webkit");
@@ -21,6 +22,7 @@ test.beforeAll(async ({ browserName }) => {
 });
 test.afterAll(() => box.close());
 test.afterEach(async () => {
+  if (test.info().status !== "passed") await watch?.record.keep(test.info());
   await desk?.close();
   desk = null;
 });
@@ -40,7 +42,7 @@ test("K2068-UI-407 iPhone の形で、2 段階認証で入れなくなった人�
   await hideRealBridge(bossPage);
   await hideRealBridge(page);
   const bossWatch = watchPage(bossPage);
-  const watch = watchPage(page);
+  watch = watchPage(page);
   const me = await newcomer(bossPage, box, "電話の 2 段階");
   desk = await opsDesk(browser, "電話の 2 段階", {
     context: PC_FORM,

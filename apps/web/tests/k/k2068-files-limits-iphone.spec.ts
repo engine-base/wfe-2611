@@ -6,7 +6,7 @@ import { BASE, prepare } from "../_lib/e2e-5";
 import { bigFlow, planFlow } from "../_lib/e2e-5-limits";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer } from "../_lib/newcomer";
-import { watchPage, type Watch } from "../_lib/screen-watch";
+import { endWatch, watchPage, type Watch } from "../_lib/screen-watch";
 import { INSTALL_MS, PHONE, readyWebkit } from "../_lib/webkit-phone";
 
 test.use(PHONE);
@@ -30,8 +30,8 @@ test.beforeEach(async ({ page, baseURL }) => {
   await prepare(page, true, baseURL ?? BASE);
   watch = watchPage(page);
 });
-test.afterEach(() => {
-  if (test.info().status === "passed") expect(watch.take(), "ブラウザの誤りと 5xx が 0").toEqual([]);
+test.afterEach(async () => {
+  await endWatch(watch);
 });
 
 test("K2068-UI-509 iPhone の形で、5MB のファイルが口を通って置き場まで届き、付けた後も同じ中身が開く。断る種類・空・数の上限は訳が出る。上げただけの物は本人だけが開けて、期限を過ぎると開けない", async ({

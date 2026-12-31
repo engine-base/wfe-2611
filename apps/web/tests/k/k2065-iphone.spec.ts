@@ -11,7 +11,7 @@ import { newcomer, ownIp, type Newcomer } from "../_lib/newcomer";
 import { btn, disclosureNow, fillDpa, openedPdf, placeDpa, recordOpened } from "../_lib/ops-dpa";
 import { dropOps, enterOps, opsPerson } from "../_lib/ops-person";
 import { pairedPc } from "../_lib/prep";
-import { openScreen, sideways, watchPage, type Watch } from "../_lib/screen-watch";
+import { endWatch, openScreen, sideways, watchPage, type Watch } from "../_lib/screen-watch";
 import { dropToken } from "../_lib/drop-token";
 import { testPdf } from "../_lib/test-pdf";
 import { INSTALL_MS, PHONE, openHttp, readyWebkit } from "../_lib/webkit-phone";
@@ -35,8 +35,8 @@ test.beforeEach(async ({ page, baseURL }) => {
   await hideRealBridge(page);
   watch = watchPage(page);
 });
-test.afterEach(() => {
-  if (test.info().status === "passed") expect(watch.take(), "ブラウザの誤りと 5xx が 0").toEqual([]);
+test.afterEach(async () => {
+  await endWatch(watch);
 });
 
 const tabs = (page: Page) => page.getByRole("navigation", { name: "下のタブ", exact: true });

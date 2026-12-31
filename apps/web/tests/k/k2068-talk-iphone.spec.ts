@@ -6,12 +6,14 @@ import { startTalkBridge, type Hand } from "../_lib/e2e-2";
 import { createTalkFlow, dockFlow, starFlow } from "../_lib/e2e-2-talk";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp, type Newcomer } from "../_lib/newcomer";
+import { recordPage, type PageRecord } from "../_lib/page-record";
 import { INSTALL_MS, PHONE, openHttp, readyWebkit } from "../_lib/webkit-phone";
 
 test.use(PHONE);
 test.describe.configure({ timeout: 180_000 });
 const box = new Mailbox();
 let bridge: { stop: () => void } | null = null;
+let record: PageRecord;
 
 test.beforeAll(async ({ browserName }) => {
   test.setTimeout(INSTALL_MS + 60_000);
@@ -24,8 +26,10 @@ test.beforeEach(async ({ page, baseURL }) => {
   await openHttp(page.context(), baseURL ?? "http://127.0.0.1:3124");
   await ownIp(page.context(), 80);
   await hideRealBridge(page);
+  record = recordPage(page);
 });
-test.afterEach(() => {
+test.afterEach(async () => {
+  if (test.info().status !== "passed") await record.keep(test.info());
   bridge?.stop();
   bridge = null;
 });

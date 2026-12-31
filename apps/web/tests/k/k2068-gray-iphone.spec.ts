@@ -5,7 +5,7 @@ import { hideRealBridge } from "../_lib/api";
 import { backEditFlow, defaultFlow, groupFlow, passkeyFlow, setupFlow } from "../_lib/e2e-6";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp } from "../_lib/newcomer";
-import { watchPage, type Watch } from "../_lib/screen-watch";
+import { endWatch, watchPage, type Watch } from "../_lib/screen-watch";
 import { INSTALL_MS, PHONE, openHttp, readyWebkit } from "../_lib/webkit-phone";
 
 test.use(PHONE);
@@ -27,8 +27,8 @@ test.beforeEach(async ({ page, baseURL }) => {
   await hideRealBridge(page);
   watch = watchPage(page);
 });
-test.afterEach(() => {
-  if (test.info().status === "passed") expect(watch.take(), "ブラウザの誤りと 5xx が 0").toEqual([]);
+test.afterEach(async () => {
+  await endWatch(watch);
 });
 
 test("K2068-UI-608 iPhone の形で一覧を状態・担当でまとめると、続きを読んでも見出しが切れず件数と中身が合う。読み直しても残る", async ({
