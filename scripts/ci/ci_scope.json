@@ -12532,7 +12532,19 @@
    ],
    "tests": [
     "packages/db/test/k2072-startup-columns.test.ts",
-    "packages/db/test/repository.test.ts"
+    "packages/db/test/repository.test.ts",
+    "apps/api/test/k1670_boot_wait.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F1/security/security-screen.tsx",
+    "apps/web/features/F1/security/forced-carry.ts"
+   ],
+   "tests": [
+    "apps/web/tests/k/k319-security-setup.spec.ts",
+    "apps/web/tests/k/k318-security.spec.ts",
+    "apps/web/tests/k/k1341-shell-host.spec.ts"
    ]
   }
  ],
