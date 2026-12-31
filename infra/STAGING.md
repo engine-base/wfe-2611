@@ -138,6 +138,11 @@
 
 CI の VM は組ごとに捨てるので、台にファイルを置いて渡す形は使わない。
 
+Supabase の無料の枠で動かすための設定（画面で替えた物。戻すと遅くなる・K-2072）：
+
+- Pool Size は 6（既定は 15・2026-12-23 に替えた）。役と DB の組ごとなので、口の接続は最大 12 本（`kaname_app` 6・`kaname_auth` 6）。
+- Data API の公開（Exposed schemas）から `public` を外した（2026-12-31）。Kaname は Data API を使わない。戻す時は同じ画面で `public` を選ぶ。
+
 DB の束ね役（Session pooler）の証明書は Supabase の自前の認証局（Supabase Root 2021 CA）の物で、台の既定の信頼の元では確かめが通らない。信頼の元は `infra/certs/supabase-root-2021.crt`（公開の証明書・秘密ではない。出どころは Supabase の画面の Project Settings → Database → SSL Configuration →「Download certificate」と同じ `prod-ca-2021.crt`）で、健康診断の段が `NODE_EXTRA_CA_CERTS` で読む。sha256 の指紋は `80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA`（`openssl x509 -noout -fingerprint -sha256 -in <ファイル>` で確かめる）。Supabase が認証局を替えたら（今の根の期限は 2031-04-26）、同じ手順で落とした物に差し替える。確かめは外さない。
 
 ### 読むだけの役を作る（Supabase・1 回だけ）
