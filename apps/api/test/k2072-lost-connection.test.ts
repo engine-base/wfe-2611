@@ -144,5 +144,5 @@ describe("K-2072 つながらない・答えの来ない DB の接続", () => {
     ends.push(() => pool.end());
     expect(await one(pool)).toBe(1);
     expect(r.opened()).toBe(2);
-  }, 15_000);
+  });
 });
