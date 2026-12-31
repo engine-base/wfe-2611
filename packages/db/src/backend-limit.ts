@@ -4,6 +4,7 @@
 //   そこで、仕事を終えて返す時に、時々その裏の接続の大きさを DB に聞き、線を超えていたら自分で閉じさせる。
 //   聞くのと閉じるのは 1 つの文でする：束ね役は文ごとに別の裏の接続へ当てうるので、分けると別の接続を閉じる。
 //   人の仕事には当たらない：取引が終わって答えも受け取った後の、どの取引も載っていない接続だけが流す。
+import { performance } from "node:perf_hooks";
 import type pg from "pg";
 
 export interface BackendLimit {
@@ -32,7 +33,7 @@ const LOCK = 2072;
 /** 大きさを読めない訳：権限が無い・関数が無い・schema が無い */
 const UNREADABLE = new Set(["42501", "42883", "3F000"]);
 
-/** $1 線・$2 待たずに閉じる線・$3 長さの線（秒）・$4 間をあける秒数。閉じる時は答えの代わりに切断（57P01）が届く */
+/** $1 線・$2 待たずに閉じる線・$3 長さの線（秒）・$4 間をあける秒数・$5 線を超えただけの物を今閉じてよいか。閉じる時は答えの代わりに切断（57P01）が届く */
 const closeSql = (bytes: string): string => `with act as materialized (
   select pid, usesysid, backend_start from pg_stat_get_activity(null)
 ), me as materialized (
@@ -40,7 +41,7 @@ const closeSql = (bytes: string): string => `with act as materialized (
 )
 select case
   when me.bytes > $2::float8
-    or ((me.bytes > $1::float8 or me.backend_start < clock_timestamp() - make_interval(secs => $3::float8))
+    or ($5::boolean and (me.bytes > $1::float8 or me.backend_start < clock_timestamp() - make_interval(secs => $3::float8))
       and not exists (select 1 from act o where o.usesysid = me.usesysid and o.pid <> me.pid
         and o.backend_start > clock_timestamp() - make_interval(secs => $4::float8))
       and pg_try_advisory_xact_lock(${LOCK}, me.usesysid::int))
@@ -72,10 +73,14 @@ export function backendLimiter(o: BackendLimit): BackendLimiter {
   const random = o.random ?? Math.random;
   const raw = new WeakMap<pg.PoolClient, Run>();
   let readable = true;
-  const ask = (run: Run) =>
+  // DB の側の「間をあける」は、閉じてから次がつながるまでの隙間を見られない（新しい接続がまだ無く、鍵も外れている）。
+  // その間に残りも次々に閉じないよう、このプールで閉じたばかり・ほかの 1 本が聞いている最中は、線を超えただけでは閉じない
+  let closedAt = -Infinity;
+  let softAsking = false;
+  const ask = (run: Run, soft: boolean) =>
     run({
       text: readable ? BY_SIZE[o.schema ?? "app"] : BY_AGE,
-      values: [o.maxBytes, o.maxBytes * HARD, o.maxAgeMs / 1000, APART_S],
+      values: [o.maxBytes, o.maxBytes * HARD, o.maxAgeMs / 1000, APART_S, soft],
       query_timeout: o.answerMs ?? ANSWER_MS,
     });
   const check = async (client: pg.PoolClient): Promise<Error | undefined> => {
@@ -84,24 +89,31 @@ export function backendLimiter(o: BackendLimit): BackendLimiter {
     // 閉じた知らせは client の error にも来る。受け手が無いと process ごと落ちるので、捨てる接続には付けたままにする
     const onError = () => undefined;
     client.on("error", onError);
+    const soft = !softAsking && performance.now() - closedAt >= APART_S * 1000;
+    const bySize = readable;
+    if (soft) softAsking = true;
     try {
-      await ask(run);
+      await ask(run, soft);
       client.removeListener("error", onError);
       return undefined;
     } catch (e) {
-      if (readable && UNREADABLE.has(codeOf(e))) {
+      if (bySize && UNREADABLE.has(codeOf(e))) {
+        if (readable) console.error("[db-limit] 接続の大きさを読めないので、作ってからの長さだけで閉じる", codeOf(e));
         readable = false;
-        console.error("[db-limit] 接続の大きさを読めないので、作ってからの長さだけで閉じる", codeOf(e));
         client.removeListener("error", onError);
-        return check(client);
+        if (soft) softAsking = false;
+        return await check(client);
       }
       const closed = codeOf(e) === "57P01" || /connection terminated/i.test((e as Error).message);
+      closedAt = performance.now();
       console.warn(
         closed
           ? "[db-limit] 線を超えた接続を閉じた。次は新しい接続で答える"
           : `[db-limit] 接続の大きさを聞けなかったので捨てる（${codeOf(e) || (e as Error).message}）`,
       );
       return e instanceof Error ? e : new Error(String(e));
+    } finally {
+      if (soft) softAsking = false;
     }
   };
   return {
