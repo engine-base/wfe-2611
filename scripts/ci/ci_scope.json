@@ -12546,6 +12546,18 @@
     "apps/web/tests/k/k318-security.spec.ts",
     "apps/web/tests/k/k1341-shell-host.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/db/src/pool.ts",
+    "packages/db/src/lost-connection.ts",
+    "packages/auth/src/index.ts"
+   ],
+   "tests": [
+    "apps/api/test/k2072-lost-connection.test.ts",
+    "packages/db/test/pool.test.ts",
+    "packages/auth/test/flows.test.ts"
+   ]
   }
  ],
  "reads_ok": {
