@@ -12558,6 +12558,27 @@
     "packages/db/test/pool.test.ts",
     "packages/auth/test/flows.test.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/db/src/backend-limit.ts",
+    "packages/db/src/pool.ts",
+    "packages/auth/src/index.ts",
+    "packages/config/src/index.ts",
+    "packages/db/migrations/20270101060000_connection_bytes.sql"
+   ],
+   "tests": [
+    "apps/api/test/k2072-connection-limit.test.ts",
+    "apps/api/test/k2072-connection-memory.test.ts"
+   ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20270101061000_same_tenant_shared.sql"
+   ],
+   "tests": [
+    "apps/api/test/k2072-same-tenant.test.ts"
+   ]
   }
  ],
  "reads_ok": {
