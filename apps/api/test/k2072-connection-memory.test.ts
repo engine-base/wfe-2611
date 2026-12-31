@@ -9,9 +9,8 @@ import { MB, mixedLoad } from "./_memory-load.js";
 
 /** くり返しで増えてよい量（KB）。測った増えは最大 16 KB（表が 1 回倍になる分） */
 const GROWTH_KB = 256;
-/** 上限を付けた時の実メモリの境（MB）：1 本と、業務 6 本＋認証 6 本の合計 */
-const ONE_MAX_MB = 48;
-const ALL_MAX_MB = 260;
+/** 上限を付けた時の実メモリの境（MB）：業務 1 本・認証 1 本・業務 6 本＋認証 6 本の合計。heavy は 1 取引でいちばん太る仕事 */
+const MAX_MB = { usual: { one: 44, auth: 16, all: 230 }, heavy: { one: 60, auth: 16, all: 320 } };
 let k: MemoryKit;
 
 const short = ({ by, ...m }: Memory) => ({
@@ -153,9 +152,11 @@ describe("K-2072 使い続けた接続 1 本のメモリ", () => {
   it("K2072-MEM-006 業務 6 本＋認証 6 本へ混ざった仕事を流しても、1 本も 12 本の合計も線を超えない。失敗は 0", async () => {
     const r = await mixedLoad("上限あり", CONNECTION_LIMIT_DEFAULT.mb * MB);
     expect(r.errors).toEqual([]);
-    expect(r.oneMaxKB).toBeLessThan(ONE_MAX_MB * 1024);
-    expect(r.authMaxKB).toBeLessThan(ONE_MAX_MB * 1024);
-    expect(r.sumMaxKB).toBeLessThan(ALL_MAX_MB * 1024);
+    for (const [what, max] of Object.entries(MAX_MB) as ["usual" | "heavy", (typeof MAX_MB)["usual"]][]) {
+      expect(r[what].app, `${what} 業務 1 本`).toBeLessThan(max.one * 1024);
+      expect(r[what].auth, `${what} 認証 1 本`).toBeLessThan(max.auth * 1024);
+      expect(r[what].sum, `${what} 12 本の合計`).toBeLessThan(max.all * 1024);
+    }
     expect(r.opened).toBeGreaterThan(6); // 線を超えた物を本当に閉じている
   }, 180_000);
 });

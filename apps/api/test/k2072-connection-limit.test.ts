@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
 import { createAuth } from "@kaname/auth";
+import { migrateAuth } from "@kaname/auth/migrate";
 import { connectionLimitFrom } from "@kaname/config";
 import { withTenant, type TenantContext } from "@kaname/db/context";
 import { migrate } from "@kaname/db/migrate";
@@ -29,6 +30,7 @@ const ends: (() => Promise<unknown>)[] = [];
 
 beforeAll(async () => {
   await migrate(ADMIN, new URL("../../../packages/db", import.meta.url).pathname);
+  await migrateAuth(ADMIN);
   admin = new pg.Pool({ connectionString: ADMIN, max: 2 });
   await drop();
   await admin.query("create table app.k2072_limit (n int primary key, pid int not null)");
@@ -177,11 +179,10 @@ describe("K-2072 DB の側の接続 1 本の上限", () => {
     expect(pooler.pids().length).toBeLessThanOrEqual(6);
   }, 60_000);
 
-  it("K2072-LIM-006 6 本が同時に線を超えても、一度に全部は閉じない（線の 1.5 倍を超えた物だけは待たない）", async () => {
+  it("K2072-LIM-006 6 本が同時に線を超えても、一度に全部は閉じない", async () => {
     quiet();
-    const size = await poolOf(undefined);
-    const bytes = Number((await size.query<{ b: string }>("select app.connection_bytes() as b")).rows[0]!.b);
-    const pool = await poolOf({ maxBytes: bytes * 0.9, maxAgeMs: HOUR, ...always }, { max: 6, size: 6 });
+    // 長さの線で超えさせる。大きさの線だと、作った直後の小さい接続は聞く文の控えだけで「待たずに閉じる」1.5 倍に届く
+    const pool = await poolOf({ maxBytes: HUGE, maxAgeMs: 1, ...always }, { max: 6, size: 6 });
     const t0 = Date.now();
     // 6 本を同時に借りて、同時に返す。作った直後なので 1 秒は閉じない
     const held = await Promise.all(Array.from({ length: 6 }, () => pool.connect()));

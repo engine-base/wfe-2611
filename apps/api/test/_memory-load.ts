@@ -11,12 +11,17 @@ const TURNS = 130;
 const pct = (xs: readonly number[], p: number) =>
   Math.round(([...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) * p)] ?? 0) * 10) / 10;
 
+/** 裏の接続の実メモリの最大（kB）：業務 1 本・認証 1 本・同じ瞬間の 12 本の合計 */
+export interface Peak {
+  app: number;
+  auth: number;
+  sum: number;
+}
 export interface LoadResult {
-  /** 裏の接続 1 本の実メモリの最大（kB・業務と認証） */
-  oneMaxKB: number;
-  authMaxKB: number;
-  /** 同じ瞬間の 12 本の合計の最大（kB） */
-  sumMaxKB: number;
+  /** 毎日の仕事・読む口・ログインを混ぜている間 */
+  usual: Peak;
+  /** 続けて、書ける表の全部を 1 取引で 6 本同時に流した時（1 取引でいちばん太る仕事。取引の間は閉じない） */
+  heavy: Peak;
   /** 作った裏の接続の数（業務・認証）。初めの 6 本ずつを含む */
   opened: number;
   authOpened: number;
@@ -43,13 +48,15 @@ export async function mixedLoad(label: string, maxBytes: number | null): Promise
 async function run(label: string, k: MemoryKit, pooler: Awaited<ReturnType<typeof startPooler>>): Promise<LoadResult> {
   await k.signIn(0); // 使う人を先に作る
   const made = (user: string) => pooler.opened.filter((o) => o.user === user).length;
-  const peaks: { app: number; auth: number; sum: number }[] = [];
+  const peaks: Record<"usual" | "heavy", Peak[]> = { usual: [], heavy: [] };
+  let phase: keyof typeof peaks = "usual";
   let on = true;
   const watch = (async () => {
     while (on) {
+      const at = phase;
       const [app, auth] = [await k.rss(pooler.pids("kaname_app")), await k.rss(pooler.pids("kaname_auth"))];
       const sum = [...app, ...auth].reduce((a, b) => a + b, 0);
-      peaks.push({ app: Math.max(0, ...app), auth: Math.max(0, ...auth), sum });
+      peaks[at].push({ app: Math.max(0, ...app), auth: Math.max(0, ...auth), sum });
       await wait(100);
     }
   })();
@@ -75,16 +82,21 @@ async function run(label: string, k: MemoryKit, pooler: Awaited<ReturnType<typeo
   const t0 = Date.now();
   await Promise.all(Array.from({ length: WORKERS }, (_, w) => worker(w)));
   const ms = Date.now() - t0;
-  // 書ける表の全部も 1 度に 6 本へ流す（一番太る仕事）
+  // 認証の接続も 6 本まで開かせる：12 人が同時に入る
+  for (let i = 0; i < 2; i += 1) await Promise.all(Array.from({ length: 12 }, () => timed([], () => k.signIn(9))));
+  phase = "heavy";
   await Promise.all(Array.from({ length: SIZE }, () => timed([], k.writeAll)));
   for (let i = 0; i < 60; i += 1) await k.readOne(i);
   on = false;
   await watch;
-  const max = (key: "app" | "auth" | "sum") => Math.max(...peaks.map((p) => p[key]));
+  const peak = (ps: readonly Peak[]): Peak => ({
+    app: Math.max(...ps.map((p) => p.app)),
+    auth: Math.max(...ps.map((p) => p.auth)),
+    sum: Math.max(...ps.map((p) => p.sum)),
+  });
   const out: LoadResult = {
-    oneMaxKB: max("app"),
-    authMaxKB: max("auth"),
-    sumMaxKB: max("sum"),
+    usual: peak(peaks.usual),
+    heavy: peak(peaks.heavy),
     opened: made("kaname_app"),
     authOpened: made("kaname_auth"),
     errors,
@@ -96,7 +108,7 @@ async function run(label: string, k: MemoryKit, pooler: Awaited<ReturnType<typeo
     first: errors.slice(0, 5),
     ms,
     sumP50KB: pct(
-      peaks.map((p) => p.sum),
+      peaks.usual.map((p) => p.sum),
       0.5,
     ),
     openMs: pct(

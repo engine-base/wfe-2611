@@ -246,17 +246,22 @@ export async function memoryKit(o: KitOptions = {}): Promise<MemoryKit> {
       keepAuth(login);
       return (await verifiedUser(authUrl, { ...account, companyName: "K2072 の会社" })).token;
     })();
-    const headers = new Headers({ authorization: `Bearer ${await token}`, "content-type": "application/json" });
+    const bearer = await token;
+    if (i % 10 === 9) {
+      // 部品のログインの道（/sign-in/email）は閉じてある（K-301）。契約の口と同じ中の呼び出しで入る。落ちれば投げる
+      await login.auth.api.signInEmail({
+        headers: new Headers(),
+        body: { email: account.email, password: account.password },
+      });
+      count("ログイン 入る");
+      return;
+    }
     const r = await login.auth.handler(
-      i % 10 === 9
-        ? new Request("http://localhost/api/auth/sign-in/email", {
-            method: "POST",
-            headers: { "content-type": "application/json", origin: "http://localhost" },
-            body: JSON.stringify(account),
-          })
-        : new Request("http://localhost/api/auth/get-session", { headers }),
+      new Request("http://localhost/api/auth/get-session", { headers: { authorization: `Bearer ${bearer}` } }),
     );
-    count(`ログイン ${i % 10 === 9 ? "入る" : "解く"} ${r.status}`);
+    const who = (await r.json()) as { user?: unknown } | null;
+    if (!who?.user) throw new Error(`セッションを解けない ${r.status}`);
+    count("ログイン 解く");
   };
   return {
     h,
