@@ -78,8 +78,9 @@ function Denied() {
   );
 }
 
-/** 読み込み中：会社の帯と見出しは出したまま、区画の所だけ棒。管理者と分かるまで「あなたは管理者」と第 2 ナビは出さない（K-1405） */
-function LoadingFrame({ admin }: { admin: boolean }) {
+/** 読み込み中：会社の帯と見出しは出したまま、区画の所だけ棒。管理者と分かるまで「あなたは管理者」と第 2 ナビは出さない（K-1405）。
+ *  部品でなく関数：答えが来ても帯と第 2 ナビを作り直さない（待つ間に開いた第 2 ナビのメニューが消えない・K-2072） */
+function loadingFrame(admin: boolean): ReactNode {
   return (
     <Frame>
       <AdminFrame active="settings" known={admin}>
@@ -121,7 +122,7 @@ export function SettingsScreen() {
 
   // 口が取り直しを求めた後は、やめて押し直しても送らず取り直しの小窓から（前の送りを繰り返さない・K-820 の形に揃える PM の決め 2026-11-28）
   const needStepUp = useRef(false);
-  if (roles === undefined) return <LoadingFrame admin={false} />;
+  if (roles === undefined) return loadingFrame(false);
   const loadErr = q.error instanceof SettingsLoadError ? q.error.result : null;
   if (blocked || denied || loadErr?.kind === "forbidden") return <Denied />;
   if (q.isError) {
@@ -136,7 +137,7 @@ export function SettingsScreen() {
       </Frame>
     );
   }
-  if (!data) return <LoadingFrame admin={roles.includes(ADMIN_ROLE)} />;
+  if (!data) return loadingFrame(roles.includes(ADMIN_ROLE));
 
   // ---- 名前：欄を離れた・Enter。誤り・同じ名前・送っている間は送らない
   const saveName = async (text: string) => {

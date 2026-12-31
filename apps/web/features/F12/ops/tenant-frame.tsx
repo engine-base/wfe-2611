@@ -168,7 +168,8 @@ export function TenantFrame({
             中を見る
           </HeadButton>
           <Menu>
-            <MenuTrigger label="そのほかの操作" className="k-op-more">
+            {/* 答えを待つ間は横の 2 つと同じく押せない形：答えが来ると枠ごと作り直すので、開いたメニューが消える（K-2072） */}
+            <MenuTrigger label="そのほかの操作" className="k-op-more" disabled={loading}>
               ⋯
             </MenuTrigger>
             <MenuPopup>
