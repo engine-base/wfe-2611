@@ -30,6 +30,16 @@
     "apps/web/tests/k/k2068-ticket-day.spec.ts",
     "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F11/requests/use-create-choices.ts",
+    "apps/web/features/F11/requests/dialogs.tsx",
+    "apps/web/components/k/kselect.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2072-late-choices.spec.ts"
+   ]
   }
  ]
 }
