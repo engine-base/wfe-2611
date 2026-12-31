@@ -18,8 +18,8 @@ export const PHONE = { ...devices[IPHONE], serviceWorkers: "block" as const };
 /** 入れるのを待つ上限（ミリ秒）。beforeAll の待ちはこれより長くする */
 export const INSTALL_MS = 8 * 60_000;
 
-/** 1 回目を見切る時（ミリ秒）。普段は 30〜80 秒で入る。取り寄せが遅い時は、残りの時間でつなぎ直して続きから入れる（合わせて INSTALL_MS・K-2072） */
-const FIRST_MS = 200_000;
+/** 1 回目を見切る時（ミリ秒）。普段は 30〜80 秒で入る。遅い時は、残りの時間で別の配り元から続きを入れる（合わせて INSTALL_MS・K-2072） */
+const FIRST_MS = 120_000;
 
 const run = (cmd: string, args: string[], timeout: number): Promise<void> =>
   new Promise((ok, ng) => {
@@ -44,13 +44,24 @@ async function clearApt(): Promise<string> {
   return failure(run("sudo", ["-n", "dpkg", "--configure", "-a"], 30_000));
 }
 
+/** 台は、近い写し（azure.archive.ubuntu.com）から先に取り寄せる。そこが遅い台では、つなぎ直しても遅い（1 秒 0.1 MB ほど・要るのは約 200 MB）。
+ *  一覧からその写しを外し、次に書いてある Ubuntu の元の配り元から取らせる。包みの署名の確かめは変わらない。ほかの配り元が無ければ外さない */
+const otherMirror = (): Promise<string> =>
+  failure(
+    run(
+      "sudo",
+      ["-n", "sh", "-c", 'f=/etc/apt/apt-mirrors.txt; grep -qv "azure" "$f" && sed -i "/azure/d" "$f"'],
+      10_000,
+    ),
+  );
+
 /** 2 回まで入れる。どちらも入らなければ、2 回分の理由を返す */
 async function installTwice(): Promise<string> {
   const until = Date.now() + INSTALL_MS;
   const first = await install(FIRST_MS);
   if (!first) return "";
-  const cleared = await clearApt();
-  console.warn(`WebKit の 1 回目が入らないので、つなぎ直して入れる：${first.split("\n")[0]}`);
+  const cleared = [await clearApt(), await otherMirror()].filter(Boolean).join("\n");
+  console.warn(`WebKit の 1 回目が入らないので、別の配り元から入れる：${first.split("\n")[0]}`);
   const second = await install(until - Date.now());
   if (!second) return "";
   return [first, cleared, second, await clearApt()].filter(Boolean).join("\n--\n");

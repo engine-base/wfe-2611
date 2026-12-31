@@ -14,7 +14,7 @@
   "packages": 13,
   "errors": 651,
   "stack": 85,
-  "env": 58
+  "env": 60
  },
  "api": [
   {
@@ -11390,6 +11390,14 @@
    {
     "name": "DATABASE_LISTEN_URL",
     "what": "Transaction pooler（6543）は不可。空なら画面は今までどおり 1.2 秒ごとに見に行く"
+   },
+   {
+    "name": "DB_CONNECTION_MAX_MB",
+    "what": "DB の側の接続 1 本の上限（K-2072）。大きさ（MB・8〜128・空なら 24）か、作ってからの長さ（分・1〜1440・空なら 30）を超えたら、仕事の合間に閉じて作り直す"
+   },
+   {
+    "name": "DB_CONNECTION_MAX_MINUTES",
+    "what": "DB の側の接続 1 本の上限（K-2072）。大きさ（MB・8〜128・空なら 24）か、作ってからの長さ（分・1〜1440・空なら 30）を超えたら、仕事の合間に閉じて作り直す"
    },
    {
     "name": "DATABASE_ADMIN_URL",

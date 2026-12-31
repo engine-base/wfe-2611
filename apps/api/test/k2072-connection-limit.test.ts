@@ -1,0 +1,268 @@
+// K-2072「DB の側の接続 1 本の上限」の試験（本物の Postgres の前に、束ね役の代わり _pooler.ts を置いて通す）。
+//   行 ID（K2072-LIM-001〜011）は 11_tickets/K-2072.md の表と 1 対 1。
+import { readFileSync } from "node:fs";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import pg from "pg";
+import { createAuth } from "@kaname/auth";
+import { migrateAuth } from "@kaname/auth/migrate";
+import { connectionLimitFrom } from "@kaname/config";
+import { withTenant, type TenantContext } from "@kaname/db/context";
+import { migrate } from "@kaname/db/migrate";
+import { createPool, withDbCount, type DbCount, type PoolOptions } from "@kaname/db/pool";
+import { startPooler, type Pooler } from "./_pooler.js";
+
+const ADMIN = process.env["DATABASE_URL"]!;
+const HOUR = 3_600_000;
+/** 1 本でも必ず超える線（作った直後で 1.4 MB） */
+const TINY = 100_000;
+const HUGE = 1024 ** 3;
+/** 返すたびに必ず聞く */
+const always = { every: 1, random: () => 0 };
+const CTX: TenantContext = {
+  tenantId: "11111111-1111-4111-8111-111111111111",
+  userId: "22222222-2222-4222-8222-222222222222",
+  role: "member",
+};
+
+let admin: pg.Pool;
+let pooler: Pooler;
+const ends: (() => Promise<unknown>)[] = [];
+
+beforeAll(async () => {
+  await migrate(ADMIN, new URL("../../../packages/db", import.meta.url).pathname);
+  await migrateAuth(ADMIN);
+  admin = new pg.Pool({ connectionString: ADMIN, max: 2 });
+  await drop();
+  await admin.query("create table app.k2072_limit (n int primary key, pid int not null)");
+  await admin.query("grant select, insert on app.k2072_limit to kaname_app");
+  await admin.query("create role k2072_blind login password 'k2072_blind'");
+  await admin.query("create role k2072_watcher in role pg_monitor");
+}, 120_000);
+async function drop() {
+  await admin.query("drop table if exists app.k2072_limit");
+  await admin.query("drop role if exists k2072_blind");
+  await admin.query("drop role if exists k2072_watcher");
+}
+afterEach(async () => {
+  for (const end of ends.splice(0).reverse()) await end();
+  vi.restoreAllMocks();
+});
+afterAll(async () => {
+  await drop();
+  await admin.end();
+});
+
+const quiet = () => {
+  const lines: string[] = [];
+  for (const how of ["warn", "error"] as const)
+    vi.spyOn(console, how).mockImplementation((...a: unknown[]) => void lines.push(a.join(" ")));
+  return lines;
+};
+async function poolOf(limit: PoolOptions["limit"], o: { user?: string; max?: number; size?: number } = {}) {
+  pooler = await startPooler(ADMIN, o.size ?? 1);
+  ends.push(pooler.close);
+  const pool = createPool({
+    databaseUrl: pooler.url(o.user ?? "kaname_app"),
+    max: o.max ?? 1,
+    ...(limit ? { limit } : {}),
+  });
+  ends.push(() => pool.end());
+  return pool;
+}
+async function startAuthPooler() {
+  pooler = await startPooler(ADMIN, 1);
+  ends.push(pooler.close);
+}
+/** 同じ役の接続ができて 1 秒は閉じない決まりを、前の試験の接続に当てない */
+const apart = () => new Promise((ok) => setTimeout(ok, 1_100));
+const pidOf = async (p: pg.Pool) => (await p.query<{ pid: number }>("select pg_backend_pid() as pid")).rows[0]!.pid;
+
+describe("K-2072 DB の側の接続 1 本の上限", () => {
+  it("K2072-LIM-001 業務と認証の役は自分の接続の大きさだけを読める。許していない役は読めない", async () => {
+    for (const [user, sql] of [
+      ["kaname_app", "select app.connection_bytes() as b"],
+      ["kaname_auth", "select kaname_auth.connection_bytes() as b"],
+    ] as const) {
+      const pool = await poolOf(undefined, { user });
+      const r = await pool.query<{ b: string }>(sql);
+      expect(Number(r.rows[0]!.b), user).toBeGreaterThan(500_000);
+      expect(Number(r.rows[0]!.b), user).toBeLessThan(20_000_000);
+      await expect(pool.query("select * from pg_backend_memory_contexts"), user).rejects.toThrow(/permission denied/);
+    }
+    const blind = await poolOf(undefined, { user: "k2072_blind" });
+    await expect(blind.query("select app.connection_bytes()")).rejects.toThrow(/permission denied/);
+    const f = await admin.query<{ sec: boolean; conf: string[]; args: number }>(
+      "select prosecdef as sec, proconfig as conf, pronargs as args from pg_proc where proname = 'connection_bytes'",
+    );
+    const one = { sec: true, conf: ["search_path=pg_catalog, pg_temp"], args: 0 };
+    expect(f.rows).toEqual([one, one]);
+  });
+
+  it("K2072-LIM-002 持ち主が superuser でなくても、監視の役（pg_monitor）に入っていれば読める（Supabase の持ち主の形）", async () => {
+    const c = await admin.connect();
+    try {
+      await c.query("begin");
+      await c.query("grant create on schema app to k2072_watcher");
+      await c.query("alter function app.connection_bytes() owner to k2072_watcher");
+      await c.query("set local role kaname_app");
+      const r = await c.query<{ b: string }>("select app.connection_bytes() as b");
+      expect(Number(r.rows[0]!.b)).toBeGreaterThan(500_000);
+    } finally {
+      await c.query("rollback");
+      c.release();
+    }
+  });
+
+  it("K2072-LIM-003 線を超えたら返した後に閉じ、次は新しい接続で答える。答えと書いた物は残り、使い手に失敗は見えない", async () => {
+    const lines = quiet();
+    const pool = await poolOf({ maxBytes: TINY, maxAgeMs: HOUR, ...always });
+    const first = await withTenant(pool, CTX, async (c) => {
+      const r = await c.query<{ pid: number }>(
+        "insert into app.k2072_limit values (-1, pg_backend_pid()) returning pid",
+      );
+      return r.rows[0]!.pid;
+    });
+    const second = await pidOf(pool);
+    expect(second).not.toBe(first);
+    expect((await admin.query("select pid from app.k2072_limit where n = -1")).rows).toEqual([{ pid: first }]);
+    expect(lines.join("\n")).toContain("[db-limit] 線を超えた接続を閉じた");
+  });
+
+  it("K2072-LIM-011 認証のプール（createAuth）も、自分の schema の関数で大きさを読んで閉じる", async () => {
+    const lines = quiet();
+    const app = await poolOf(undefined);
+    await startAuthPooler();
+    const { pool } = createAuth({
+      authDatabaseUrl: pooler.url("kaname_auth"),
+      appPool: app,
+      secret: "test-secret-0123456789-abcdefghijklmnop",
+      baseURL: "http://localhost:3000",
+      poolMax: 1,
+      connectionLimit: { maxBytes: TINY, maxAgeMs: HOUR, ...always },
+    });
+    ends.push(() => pool.end());
+    expect(await pidOf(pool)).not.toBe(await pidOf(pool));
+    expect(lines.join("\n")).toContain("線を超えた接続を閉じた");
+    expect(lines.join("\n")).not.toContain("大きさを読めない");
+  });
+
+  it("K2072-LIM-004 線より小さく新しい接続は閉じずに使い回す。古い接続は大きさが小さくても閉じる", async () => {
+    quiet();
+    const small = await poolOf({ maxBytes: HUGE, maxAgeMs: HOUR, ...always });
+    expect(await pidOf(small)).toBe(await pidOf(small));
+    await apart();
+    const old = await poolOf({ maxBytes: HUGE, maxAgeMs: 1, ...always });
+    expect(await pidOf(old)).not.toBe(await pidOf(old));
+  });
+
+  it("K2072-LIM-005 6 本の裏の接続を 12 本で同時に使い、閉じ続けても、600 の書き込みが 1 つも失敗せず、二重にもならない", async () => {
+    quiet();
+    let n = 0;
+    const pool = await poolOf({ maxBytes: TINY, maxAgeMs: HOUR, every: 3 }, { max: 12, size: 6 });
+    await admin.query("truncate app.k2072_limit");
+    const worker = async () => {
+      while (n < 600) {
+        const mine = (n += 1);
+        const back = await withTenant(pool, CTX, async (c) => {
+          await c.query("insert into app.k2072_limit values ($1, pg_backend_pid())", [mine]);
+          return (await c.query<{ n: number }>("select n from app.k2072_limit where n = $1", [mine])).rows[0]!.n;
+        });
+        expect(back).toBe(mine);
+      }
+    };
+    await Promise.all(Array.from({ length: 12 }, worker));
+    const r = await admin.query<{ n: number; pids: number }>(
+      "select count(*)::int as n, count(distinct pid)::int as pids from app.k2072_limit",
+    );
+    expect(r.rows[0]!.n).toBe(n);
+    expect(pooler.opened.length).toBeGreaterThan(20);
+    expect(pooler.pids().length).toBeLessThanOrEqual(6);
+  }, 60_000);
+
+  it("K2072-LIM-006 6 本が同時に線を超えても、一度に全部は閉じない", async () => {
+    quiet();
+    // 長さの線で超えさせる。大きさの線だと、作った直後の小さい接続は聞く文の控えだけで「待たずに閉じる」1.5 倍に届く
+    const pool = await poolOf({ maxBytes: HUGE, maxAgeMs: 1, ...always }, { max: 6, size: 6 });
+    const t0 = Date.now();
+    // 6 本を同時に借りて、同時に返す。作った直後なので 1 秒は閉じない
+    const held = await Promise.all(Array.from({ length: 6 }, () => pool.connect()));
+    // 取引を開いて、裏の接続を 6 本とも使わせる（文だけだと、束ね役が少ない本数で使い回す）
+    await Promise.all(held.map((c) => c.query("begin")));
+    await Promise.all(held.map((c) => c.query("commit")));
+    expect(pooler.opened.length).toBe(6);
+    for (const c of held) c.release();
+    await Promise.all(Array.from({ length: 6 }, () => pool.query("select 1")));
+    if (Date.now() - t0 < 900) expect(pooler.opened.length).toBe(6);
+    // 続けて使う間、作り直しは 1 秒に 1 本ほど（多くても 2 本）
+    await new Promise((ok) => setTimeout(ok, 1_200));
+    const from = Date.now();
+    while (Date.now() - from < 4_000) {
+      await Promise.all(Array.from({ length: 6 }, () => pool.query("select 1")));
+      await new Promise((ok) => setTimeout(ok, 25));
+    }
+    const made = pooler.opened.filter((o) => o.at >= from).length;
+    expect(made).toBeGreaterThan(0);
+    expect(made).toBeLessThanOrEqual(8);
+  }, 30_000);
+
+  it("K2072-LIM-007 大きさを読めない役では、失敗を見せずに、作ってからの長さだけで閉じる", async () => {
+    const lines = quiet();
+    const young = await poolOf({ maxBytes: TINY, maxAgeMs: HOUR, ...always }, { user: "k2072_blind" });
+    expect(await pidOf(young)).toBe(await pidOf(young));
+    await apart();
+    const old = await poolOf({ maxBytes: TINY, maxAgeMs: 1, ...always }, { user: "k2072_blind" });
+    expect(await pidOf(old)).not.toBe(await pidOf(old));
+    expect(lines.filter((l) => l.includes("大きさを読めない"))).toHaveLength(2); // プールごとに 1 回だけ
+  });
+
+  it("K2072-LIM-008 取引が開いたまま返された接続には聞かない。返す時に誤りを渡された接続にも聞かない", async () => {
+    const lines = quiet();
+    const pool = await poolOf({ maxBytes: TINY, maxAgeMs: 1, ...always });
+    const c = await pool.connect();
+    await c.query("begin");
+    const pid = (await c.query<{ pid: number }>("select pg_backend_pid() as pid")).rows[0]!.pid;
+    c.release();
+    const d = await pool.connect();
+    expect((await d.query<{ pid: number }>("select pg_backend_pid() as pid")).rows[0]!.pid).toBe(pid);
+    await d.query("commit");
+    d.release(new Error("試験"));
+    expect(await pidOf(pool)).toBeGreaterThan(0);
+    expect(lines.filter((l) => l.includes("[db-limit]")).length).toBeLessThanOrEqual(1); // 最後の pidOf の分だけ
+  });
+
+  it("K2072-LIM-009 聞く文は、要求の文の数に足さない。平均で 10 回に 1 回だけ聞く", async () => {
+    quiet();
+    const draws: number[] = [];
+    let i = 0;
+    const random = () => {
+      const v = (i++ % 100) / 100;
+      draws.push(v);
+      return v;
+    };
+    const pool = await poolOf({ maxBytes: TINY, maxAgeMs: HOUR, random });
+    const count: DbCount = { statements: 0, ms: 0 };
+    await withDbCount(count, async () => {
+      for (let n = 0; n < 100; n += 1) await pool.query("select 1");
+    });
+    expect(count.statements).toBe(100);
+    expect(draws).toHaveLength(100);
+    expect(pooler.opened.length).toBeLessThanOrEqual(11);
+    expect(pooler.opened.length).toBeGreaterThan(1);
+  });
+
+  it("K2072-LIM-010 線は環境変数で変えられ、形の違う値は起動で止まる。業務と認証の両方のプールに渡る", () => {
+    expect(connectionLimitFrom({ DB_CONNECTION_MAX_MB: "40", DB_CONNECTION_MAX_MINUTES: "5" })).toEqual({
+      maxBytes: 40 * 1024 * 1024,
+      maxAgeMs: 300_000,
+    });
+    const d = connectionLimitFrom({ DB_CONNECTION_MAX_MB: "", DB_CONNECTION_MAX_MINUTES: " " });
+    expect(d).toEqual(connectionLimitFrom({}));
+    for (const v of ["0", "7", "129", "24MB", "-1", "1.5"])
+      expect(() => connectionLimitFrom({ DB_CONNECTION_MAX_MB: v }), v).toThrow("DB_CONNECTION_MAX_MB");
+    expect(() => connectionLimitFrom({ DB_CONNECTION_MAX_MINUTES: "0" })).toThrow("DB_CONNECTION_MAX_MINUTES");
+    const server = readFileSync(new URL("../src/server.ts", import.meta.url), "utf8");
+    const pools = [...server.matchAll(/(?:createPool|createAuth)\(\{[\s\S]*?\}\)/g)].map((m) => m[0]);
+    expect(pools).toHaveLength(2);
+    for (const p of pools) expect(p).toMatch(/\bconnectionLimit\b/);
+  });
+});

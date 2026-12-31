@@ -21,6 +21,8 @@ export interface Config {
    *  Transaction pooler（6543）では受けられない。無ければ null（画面は今までどおり見に行く） */
   listenDatabaseUrl: string | null;
   authDatabaseUrl: string;
+  /** DB の側の接続 1 本の上限（K-2072）。大きさか長さの線を超えたら閉じて作り直す。loadConfig は必ず入れる */
+  connectionLimit?: ConnectionLimit;
   authSecret: string;
   baseUrl: string;
   storage: {
@@ -93,6 +95,28 @@ export interface Config {
   payment?: PaymentConfig | null;
   port: number;
 }
+/** DB の側の接続 1 本の上限（K-2072・packages/db/src/backend-limit.ts） */
+export interface ConnectionLimit {
+  maxBytes: number;
+  maxAgeMs: number;
+}
+/** 1 本の大きさの線（MB）と、作ってからの長さの線（分）の既定。決めた数は 11_tickets/K-2072.md */
+export const CONNECTION_LIMIT_DEFAULT = { mb: 24, minutes: 30 } as const;
+/** 接続の上限を読む（K-2072）。形の違う値・範囲の外は起動時に止める（黙って上限が外れない） */
+export function connectionLimitFrom(env: Readonly<Record<string, string | undefined>>): ConnectionLimit {
+  const read = (key: string, value: string | undefined, fallback: number, min: number, max: number): number => {
+    const text = (value ?? "").trim();
+    if (!text) return fallback;
+    const n = Number(text);
+    if (!Number.isInteger(n) || n < min || n > max) throw new Error(`${key} は ${min}〜${max} の整数で入れる`);
+    return n;
+  };
+  const { mb, minutes } = CONNECTION_LIMIT_DEFAULT;
+  return {
+    maxBytes: read("DB_CONNECTION_MAX_MB", env["DB_CONNECTION_MAX_MB"], mb, 8, 128) * 1024 * 1024,
+    maxAgeMs: read("DB_CONNECTION_MAX_MINUTES", env["DB_CONNECTION_MAX_MINUTES"], minutes, 1, 1440) * 60_000,
+  };
+}
 export interface PaymentConfig {
   /** サーバーだけが使う鍵 */
   secretKey: string;
@@ -144,6 +168,8 @@ export const ENV_KEYS = [
   "STORAGE_FORCE_PATH_STYLE",
   "DATABASE_ADMIN_URL",
   "DATABASE_LISTEN_URL",
+  "DB_CONNECTION_MAX_MB",
+  "DB_CONNECTION_MAX_MINUTES",
   "KANAME_APP_DB_PASSWORD",
   "KANAME_AUTH_DB_PASSWORD",
   "WEB_BASE_URL",
@@ -266,6 +292,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     databaseUrl: env["DATABASE_URL"]!,
     listenDatabaseUrl: env["DATABASE_LISTEN_URL"] || null,
     authDatabaseUrl: env["AUTH_DATABASE_URL"]!,
+    connectionLimit: connectionLimitFrom(env),
     authSecret: env["AUTH_SECRET"]!,
     baseUrl: env["BASE_URL"]!,
     storage: {

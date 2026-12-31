@@ -1,7 +1,7 @@
 // API の起動口（T-F-18）。設定（packages/config）→ DB のプール・認証・関門 → 起動時の存在確認（G-11）→ HTTP。
 // 画面は API を叩くだけ（D-043.3）。常駐（ローカル・Docker）はこれを `pnpm api:start` で動かし、Vercel は vercel.ts が bootApi だけ使う（D-097）。存在確認に落ちたら起動しない（黙って 502 を返さない）
 import { serve, type ServerType } from "@hono/node-server";
-import { loadConfig, type Config, type StartupReport } from "@kaname/config";
+import { connectionLimitFrom, loadConfig, type Config, type StartupReport } from "@kaname/config";
 import { createPool } from "@kaname/db/pool";
 import { createMemberHub } from "@kaname/db/listen";
 import { Repository } from "@kaname/db/repository";
@@ -112,7 +112,9 @@ export interface Booted {
 /** 設定から API を組み立て、存在確認を通す。落ちたら例外（起動しない） */
 export async function bootApi(config: Config, o: BootOptions = {}): Promise<Booted> {
   const bootStarted = performance.now();
-  const appPool = createPool({ databaseUrl: config.databaseUrl, max: o.poolMax?.app ?? 10 });
+  // 太った接続を閉じる上限（K-2072）。設定を手で組む試験でも外れないよう、無ければ既定の線を使う
+  const connectionLimit = config.connectionLimit ?? connectionLimitFrom({});
+  const appPool = createPool({ databaseUrl: config.databaseUrl, max: o.poolMax?.app ?? 10, limit: connectionLimit });
   // 表と列は起動の確かめ（startup.ts の db:tables）が 1 回だけ読む（K-1670。ここでも読むと同じ文が 2 回流れる）
   const repo = new Repository(appPool);
   // メールの送出（関門 C6）：Resend の鍵があれば送る。無ければ URL をログに出す（開発）
@@ -134,6 +136,7 @@ export async function bootApi(config: Config, o: BootOptions = {}): Promise<Boot
   const { auth, pool: authPool } = createAuth({
     authDatabaseUrl: config.authDatabaseUrl,
     appPool,
+    connectionLimit,
     ...(o.poolMax ? { poolMax: o.poolMax.auth } : {}),
     secret: config.authSecret,
     baseURL: config.baseUrl,

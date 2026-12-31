@@ -8,7 +8,7 @@ import { bearer, twoFactor } from "better-auth/plugins";
 import { PostgresDialect } from "kysely";
 import type pg from "pg";
 import { uuidv7 } from "@kaname/db/id";
-import { createPool, markDbSession } from "@kaname/db/pool";
+import { createPool, markDbSession, type PoolOptions } from "@kaname/db/pool";
 import { optionalEnv } from "@kaname/config";
 import { mailTag } from "./signup.js";
 import { RESET_PREFIX, resetHash } from "./reset.js";
@@ -42,6 +42,8 @@ export interface AuthOptions {
   webBaseURL?: string;
   /** 認証のプールの本数（既定 5。Vercel の関数は 1 つにつき 2・G-16） */
   poolMax?: number;
+  /** DB の側の接続 1 本の上限（業務のプールと同じ物・K-2072） */
+  connectionLimit?: PoolOptions["limit"];
 }
 export interface Mail {
   to: string;
@@ -159,7 +161,11 @@ export function createAuth(o: AuthOptions): { auth: Auth; pool: pg.Pool } {
   // 要求ごとの文の数と時間を数える（K-237・口の答えの Server-Timing）。流す文と接続の取り方は変えない
   //   つなぐ・並ぶ・答えを待つ上限は業務のプールと同じ物（K-2072）。素の pg.Pool は上限が無く、つなぐのが止まると、
   //   ログインを確かめる要求が全部、関数の上限（60 秒）まで止まっていた
-  const pool = createPool({ databaseUrl: o.authDatabaseUrl, max: o.poolMax ?? 5 });
+  const pool = createPool({
+    databaseUrl: o.authDatabaseUrl,
+    max: o.poolMax ?? 5,
+    ...(o.connectionLimit ? { limit: { ...o.connectionLimit, schema: "kaname_auth" } } : {}),
+  });
   // 送出先が無ければリンクをログに出す（開発）。送出先があっても、本番以外はリンクを残す
   // （実際に送っていても、確かめる人が受信箱を開かずに先へ進めるように）
   const dev = optionalEnv("NODE_ENV") !== "production";
