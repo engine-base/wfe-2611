@@ -20,10 +20,16 @@ export interface BackendLimit {
   answerMs?: number;
   /** くじ（試験だけが差し替える） */
   random?: () => number;
+  /** 進むだけの時計（ms・試験だけが差し替える） */
+  now?: () => number;
 }
 
 const EVERY = 10;
-const ANSWER_MS = 3_000;
+const ANSWER_MS = 1_000; // ふだんは 3〜4 ms
+/** 聞けなかった（答えが来ない等）後、このプールで聞くのを休む間。DB が詰まっている時に、聞く文で詰まりを足さない */
+const REST_MS = 60_000;
+/** 大きさを読めないと言われた後、また大きさで聞いてみるまで（配った直後で関数がまだ無かった時に戻れるように） */
+const BLIND_MS = 5 * 60_000;
 /** 線のこの倍を超えたら、ほかの接続が作り直した直後でも待たずに閉じる */
 const HARD = 1.5;
 /** 同じ役の別の接続ができてからこの秒数は閉じない（全部が同時に閉じて、つなぎ直しで詰まらないように） */
@@ -72,55 +78,62 @@ export function backendLimiter(o: BackendLimit): BackendLimiter {
   const every = o.every ?? EVERY;
   const random = o.random ?? Math.random;
   const raw = new WeakMap<pg.PoolClient, Run>();
-  let readable = true;
+  const now = o.now ?? (() => performance.now());
   // DB の側の「間をあける」は、閉じてから次がつながるまでの隙間を見られない（新しい接続がまだ無く、鍵も外れている）。
-  // その間に残りも次々に閉じないよう、このプールで閉じたばかり・ほかの 1 本が聞いている最中は、線を超えただけでは閉じない
+  // その間に残りも次々に閉じないよう、このプールで閉じたばかりの間は、線を超えただけでは閉じない
   let closedAt = -Infinity;
-  let softAsking = false;
-  const ask = (run: Run, soft: boolean) =>
+  let restUntil = -Infinity;
+  let blindUntil = -Infinity;
+  let asking = false; // 聞くのは、このプールで同時に 1 本まで（枠をまとめて塞がない）
+  const ask = (run: Run, bySize: boolean) =>
     run({
-      text: readable ? BY_SIZE[o.schema ?? "app"] : BY_AGE,
-      values: [o.maxBytes, o.maxBytes * HARD, o.maxAgeMs / 1000, APART_S, soft],
+      text: bySize ? BY_SIZE[o.schema ?? "app"] : BY_AGE,
+      values: [o.maxBytes, o.maxBytes * HARD, o.maxAgeMs / 1000, APART_S, now() - closedAt >= APART_S * 1000],
       query_timeout: o.answerMs ?? ANSWER_MS,
     });
+  /** 大きさで聞く。読めない役・関数が無い時は、しばらく長さだけで聞く */
+  const askOnce = async (run: Run): Promise<void> => {
+    if (now() < blindUntil) return void (await ask(run, false));
+    try {
+      await ask(run, true);
+    } catch (e) {
+      if (!UNREADABLE.has(codeOf(e))) throw e;
+      console.error("[db-limit] 接続の大きさを読めないので、作ってからの長さだけで閉じる", codeOf(e));
+      blindUntil = now() + BLIND_MS;
+      await ask(run, false);
+    }
+  };
   const check = async (client: pg.PoolClient): Promise<Error | undefined> => {
     const run = raw.get(client);
     if (!run) return undefined;
     // 閉じた知らせは client の error にも来る。受け手が無いと process ごと落ちるので、捨てる接続には付けたままにする
     const onError = () => undefined;
     client.on("error", onError);
-    const soft = !softAsking && performance.now() - closedAt >= APART_S * 1000;
-    const bySize = readable;
-    if (soft) softAsking = true;
+    asking = true;
     try {
-      await ask(run, soft);
+      await askOnce(run);
       client.removeListener("error", onError);
       return undefined;
     } catch (e) {
-      if (bySize && UNREADABLE.has(codeOf(e))) {
-        if (readable) console.error("[db-limit] 接続の大きさを読めないので、作ってからの長さだけで閉じる", codeOf(e));
-        readable = false;
-        client.removeListener("error", onError);
-        if (soft) softAsking = false;
-        return await check(client);
+      if (codeOf(e) === "57P01" || /connection terminated/i.test((e as Error).message)) {
+        closedAt = now();
+        console.warn("[db-limit] 線を超えた接続を閉じた。次は新しい接続で答える");
+      } else {
+        restUntil = now() + REST_MS;
+        console.warn(
+          `[db-limit] 接続の大きさを聞けなかったので捨て、しばらく聞かない（${codeOf(e) || (e as Error).message}）`,
+        );
       }
-      const closed = codeOf(e) === "57P01" || /connection terminated/i.test((e as Error).message);
-      closedAt = performance.now();
-      console.warn(
-        closed
-          ? "[db-limit] 線を超えた接続を閉じた。次は新しい接続で答える"
-          : `[db-limit] 接続の大きさを聞けなかったので捨てる（${codeOf(e) || (e as Error).message}）`,
-      );
       return e instanceof Error ? e : new Error(String(e));
     } finally {
-      if (soft) softAsking = false;
+      asking = false;
     }
   };
   return {
     watch: (client) => {
       if (!raw.has(client)) raw.set(client, client.query.bind(client) as unknown as Run);
     },
-    due: (client) => idle(client) && random() * every < 1,
+    due: (client) => idle(client) && !asking && now() >= restUntil && random() * every < 1,
     check,
   };
 }
