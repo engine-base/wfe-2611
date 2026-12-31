@@ -808,10 +808,10 @@ test("K2072-UI-014 付けるまで進めない：外枠を外す作り直しが�
   await open(page);
   await expect(page.locator(`${BOX} h1`)).toHaveText("入り方を 1 つ足してください");
   await expect(page.locator(BOX).getByRole("button", { name: "ログアウト", exact: true })).toBeEnabled();
-  expect(m.reads).toBe(1);
+  await expect.poll(() => m.reads).toBe(1);
   await page.reload();
   await expect(page.locator(`${BOX} h1`)).toHaveText("入り方を 1 つ足してください");
-  expect(m.reads).toBe(2);
+  await expect.poll(() => m.reads).toBe(2);
 });
 
 test("K319-UI-025 付けるまで進めない × next が外の道：付け終わっても外へ出ず / へ移る（移りの記録で見る）", async ({
