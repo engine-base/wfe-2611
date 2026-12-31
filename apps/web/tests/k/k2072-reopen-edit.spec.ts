@@ -125,10 +125,12 @@ for (const [where, name, ids] of [
     await press(page, "直して保存する");
     await expect(surface(page)).toHaveCount(0);
     pass();
-    expect(d.w.of(EDIT).map((x) => x.body)).toEqual([
-      { text: FIXED, version: 2 },
-      { text: `${FIXED}。`, version: 3 },
-    ]);
+    await expect
+      .poll(() => d.w.of(EDIT).map((x) => x.body))
+      .toEqual([
+        { text: FIXED, version: 2 },
+        { text: `${FIXED}。`, version: 3 },
+      ]);
   });
 
   test(`${ids[1]} ${name}：先に別の画面で直されていて断られた後、読み直しが届くまでは［自分で直す］が押せない形。届いたら新しい版の字で開く`, async ({
