@@ -14,8 +14,8 @@ import { catalogMessage, messageOf } from "@/features/F5/approve-complete/messag
 import { pushNotice, pushTrail } from "@/features/F5/more/trail";
 import { timelineKey } from "@/features/F6/thread/use-timeline";
 import type { ArtifactAreaProps, SelfEditActProps } from "@/features/F5/more/slots";
-import { EditBox, isBlank } from "./edit-box";
-import { selfEdit, useSelfEdit } from "./use-self-edit";
+import { EditBox, isBlank, newerOf, type AfterSave } from "./edit-box";
+import { selfEdit, useSelfEdit, type SelfEditState } from "./use-self-edit";
 
 const MSG = {
   note: "直した物は新しい版になり、承認待ちのままです。AI のチェックは残ります",
@@ -38,9 +38,11 @@ export function SelfEditAct({ approval, onChanged }: SelfEditActProps): ReactNod
     selfEdit.setOnChanged(id, onChanged);
     return () => selfEdit.setOnChanged(id, null);
   }, [id, onChanged]);
+  const a = newerOf(detail.data?.artifact_version ?? null, st.edited);
+  // 先に直されていた版をまだ読めていない間は、前の版の字で開かせない（K-2072）
+  const behind = detail.isFetching && st.baseVersion > (a?.version ?? 0);
   const open = () => {
     if (st.open || st.saving) return;
-    const a = detail.data?.artifact_version ?? null;
     if (!a?.text) return;
     selfEdit.open(id, a);
   };
@@ -49,7 +51,7 @@ export function SelfEditAct({ approval, onChanged }: SelfEditActProps): ReactNod
       variant="outlined"
       ref={(el: HTMLButtonElement | null) => selfEdit.setButton(id, el)}
       onClick={open}
-      disabled={detail.isPending}
+      disabled={detail.isPending || behind}
     >
       自分で直す
     </Button>
@@ -78,28 +80,53 @@ function useSave(approvalId: string, ticketId: string | undefined) {
   };
   const reloadApproval = () => qc.invalidateQueries({ queryKey: approvalKey(approvalId) });
 
-  const failed = async (r: CallErr) => {
+  const failed = (r: CallErr): AfterSave => {
     if (r.code === "E-APR-020") {
       const v = Number(r.body["current_version"]);
       const version = Number.isFinite(v) && v > 0 ? v : selfEdit.get(approvalId).baseVersion;
       selfEdit.stale(approvalId, version);
       notice(MSG.stale(version));
-      await reloadApproval();
-      return;
+      return reloadApproval;
     }
     if (r.code === "E-APR-021") {
       selfEdit.saving(approvalId, false);
       notice(catalogMessage("E-APR-021"));
-      return;
+      return null;
     }
     if (r.code === "E-CONF-003") {
       selfEdit.close(approvalId);
       notice(messageOf(r));
-      await selfEdit.onChanged(approvalId);
-      return;
+      return () => selfEdit.onChanged(approvalId);
     }
     selfEdit.saving(approvalId, false); // 403・404・503：面は開いたまま書いた字が残る
     notice(messageOf(r));
+    return null;
+  };
+
+  const send = async (s: SelfEditState): Promise<AfterSave> => {
+    let r: CallResult<"editApproval">;
+    try {
+      r = await call("editApproval", {
+        params: { id: approvalId },
+        body: { text: s.text, version: s.baseVersion },
+        screenId: "tickets",
+      });
+    } catch {
+      // 通信が切れた（call は fetch の失敗を投げる）：503 と同じく面は開いたまま書いた字が残る
+      selfEdit.saving(approvalId, false);
+      notice(catalogMessage(PAGE_ERROR.loadFailed));
+      return null;
+    }
+    if (!r.ok) return failed(r);
+    const name = who.data?.display_name || SELF;
+    const version = Number((r.data as { version?: number }).version ?? s.baseVersion + 1);
+    selfEdit.saved(approvalId, version, name);
+    if (ticketId) pushTrail(ticketId, MSG.trail(name, version));
+    return () =>
+      Promise.all([
+        reloadApproval(),
+        ticketId ? qc.invalidateQueries({ queryKey: timelineKey(ticketId) }) : Promise.resolve(),
+      ]);
   };
 
   return async () => {
@@ -107,34 +134,15 @@ function useSave(approvalId: string, ticketId: string | undefined) {
     if (sending.current || s.stale || isBlank(s.text)) return;
     sending.current = true;
     selfEdit.saving(approvalId, true);
+    let after: AfterSave = null;
     try {
-      let r: CallResult<"editApproval">;
-      try {
-        r = await call("editApproval", {
-          params: { id: approvalId },
-          body: { text: s.text, version: s.baseVersion },
-          screenId: "tickets",
-        });
-      } catch {
-        // 通信が切れた（call は fetch の失敗を投げる）：503 と同じく面は開いたまま書いた字が残る
-        selfEdit.saving(approvalId, false);
-        notice(catalogMessage(PAGE_ERROR.loadFailed));
-        return;
-      }
-      if (!r.ok) return await failed(r);
-      const name = who.data?.display_name || SELF;
-      const version = Number((r.data as { version?: number }).version ?? s.baseVersion + 1);
-      selfEdit.saved(approvalId, version, name);
-      if (ticketId) pushTrail(ticketId, MSG.trail(name, version));
-      await Promise.all([
-        reloadApproval(),
-        ticketId ? qc.invalidateQueries({ queryKey: timelineKey(ticketId) }) : Promise.resolve(),
-      ]);
+      after = await send(s);
     } finally {
       sending.current = false;
-      // 後の読み直しが投げても「保存しています」のまま残さない
+      // 途中で投げても「保存しています」のまま残さない
       if (selfEdit.get(approvalId).saving) selfEdit.saving(approvalId, false);
     }
+    await after?.();
   };
 }
 

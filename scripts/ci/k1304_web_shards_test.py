@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -178,6 +179,9 @@ class Pull(unittest.TestCase):
             self.assertEqual({f"pull-{k}": rc for k, (_, rc) in zip((1, 2, 3), outs)}[red_part], 1)
             self.assertEqual(len(list((d / "web-part").glob("blob-g48/*.zip"))), 6)
             self.assertEqual(len(list((d / "web-part").glob("blob-g59/*.zip"))), 1)
+            # 報告が途中で切れていると、合わせる所で訳の分からない誤りになる。どの台のどの報告が何バイトで切れたかを、台の出した字と一緒に残す（K-2072）
+            cut = {p.name: p.stat().st_size for p in (d / "web-part").glob("blob-*/*.zip") if not zipfile.is_zipfile(p)}
+            self.assertEqual(cut, {}, "\n".join(o for o, _ in outs) + f"\n途中で切れた報告（名前と大きさ）：{cut}")
             refs = subprocess.run(["git", "ls-remote", "origin", "refs/tf-claim/*"], cwd=d, capture_output=True, text=True).stdout.splitlines()
             self.assertEqual(len(refs), 7)
             self.assertTrue(all(f"refs/tf-claim/9-1-{h}/" in r for r in refs))

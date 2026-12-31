@@ -15,7 +15,7 @@ import { timelineKey } from "@/features/F6/thread/use-timeline";
 import { assigneeOf } from "@/features/F7/stopped/stopped-hand-slot";
 import { call, type CallErr, type CallResult } from "@/lib/api/call";
 import { me } from "@/lib/auth/ext";
-import { EditBox, isBlank } from "./edit-box";
+import { EditBox, isBlank, newerOf, type AfterSave, type ArtifactText } from "./edit-box";
 
 const MSG = {
   act: "自分で直す",
@@ -28,16 +28,12 @@ const MSG = {
 } as const;
 const NOT_ASSIGNEE = "E-STP-001";
 
-interface Artifact {
-  version: number;
-  text: string;
-}
-interface Draft extends Artifact {
+interface Draft extends ArtifactText {
   stale: boolean;
 }
 
 /** 詳細の答えの最後の成果物（無い・字が無いなら null） */
-export function artifactOf(detail: SlotTicket["detail"]): Artifact | null {
+export function artifactOf(detail: SlotTicket["detail"]): ArtifactText | null {
   const results = detail["results"] as { artifacts?: { text?: unknown; version?: unknown } | null } | null | undefined;
   const a = results?.artifacts;
   return a && typeof a.text === "string" && a.text !== "" && typeof a.version === "number"
@@ -57,27 +53,34 @@ export function BackEditBand({ ticket, band, onChanged }: BackEditBandProps): Re
   const who = useQuery({ queryKey: ["me"], queryFn: me, ...ONCE });
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
+  /** この画面で保存した版。読み直しが届く前に開き直しても、前の版の字を出さない（K-2072） */
+  const [saved, setSaved] = useState<ArtifactText | null>(null);
+  /** 先に直されていた版を読み直している間は、前の版の字で開かせない */
+  const [rereading, setRereading] = useState(false);
   const sending = useRef(false);
   const button = useRef<HTMLButtonElement>(null);
-  const artifact = artifactOf(ticket.detail);
+  const artifact = newerOf(artifactOf(ticket.detail), saved);
   const assignee = assigneeOf(ticket.detail);
   const mine = !!assignee.id && who.isSuccess && who.data.member_id === assignee.id;
   const why = who.isPending ? MSG.loading : !mine ? catalogMessage(NOT_ASSIGNEE) : artifact ? null : MSG.none;
 
-  const failed = async (r: CallErr, from: Draft) => {
+  const failed = (r: CallErr, from: Draft): AfterSave => {
     if (r.code === "E-APR-020") {
       const v = Number(r.body["current_version"]);
       setDraft({ ...from, stale: true });
       pushNotice(ticket.id, MSG.stale(Number.isInteger(v) && v > 0 ? v : from.version));
-      return onChanged();
+      return () => {
+        setRereading(true);
+        return onChanged().finally(() => setRereading(false));
+      };
     }
     pushNotice(ticket.id, messageOf(r));
-    if (r.code !== "E-STP-002") return; // 面は開いたまま書いた字が残る
+    if (r.code !== "E-STP-002") return null; // 面は開いたまま書いた字が残る
     setDraft(null);
-    await onChanged();
+    return onChanged;
   };
 
-  const send = async (from: Draft) => {
+  const send = async (from: Draft): Promise<AfterSave> => {
     let r: CallResult<"editTicketArtifact">;
     try {
       r = await call("editTicketArtifact", {
@@ -88,26 +91,29 @@ export function BackEditBand({ ticket, band, onChanged }: BackEditBandProps): Re
     } catch {
       // 通信が切れた（call は fetch の失敗を投げる）：面は開いたまま書いた字が残る
       pushNotice(ticket.id, catalogMessage(PAGE_ERROR.loadFailed));
-      return;
+      return null;
     }
     if (!r.ok) return failed(r, from);
     const version = Number((r.data as { version?: number }).version ?? from.version + 1);
+    setSaved({ version, text: from.text });
     setDraft(null);
     clearNotice(ticket.id);
     pushTrail(ticket.id, MSG.trail(who.data?.display_name || "自分", version));
-    await Promise.all([onChanged(), qc.invalidateQueries({ queryKey: timelineKey(ticket.id) })]);
+    return () => Promise.all([onChanged(), qc.invalidateQueries({ queryKey: timelineKey(ticket.id) })]);
   };
 
   const save = async () => {
     if (!draft || sending.current || draft.stale || isBlank(draft.text)) return;
     sending.current = true;
     setSaving(true);
+    let after: AfterSave = null;
     try {
-      await send(draft);
+      after = await send(draft);
     } finally {
       sending.current = false;
       setSaving(false);
     }
+    await after?.();
   };
 
   return (
@@ -121,6 +127,7 @@ export function BackEditBand({ ticket, band, onChanged }: BackEditBandProps): Re
             <Button
               variant="outlined"
               ref={button}
+              disabled={rereading}
               onClick={() => {
                 if (artifact && !draft) setDraft({ ...artifact, stale: false });
               }}

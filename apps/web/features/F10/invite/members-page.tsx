@@ -18,7 +18,7 @@ import { WS_CRUMB } from "@/components/k/crumb-parents";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { Ops } from "@kaname/contracts";
 import { Band, Callout, Confirm, Loading, LoadingBody, NoAccess, useNotify } from "@/components/k";
 import { PAGE_ERROR } from "@/components/k/error-of";
@@ -109,16 +109,26 @@ export function Tabs({ guest, members, guests }: { guest: boolean; members?: num
 }
 
 /** 読み込み中の形（R13・K-1404）：会社の帯・見出し・頭のボタン（どれも押せない）・タブ（数なし）は出したまま、並びの所だけ表の形の棒。
- *  known＝false（役がまだ分からない）は「あなたは管理者」と第 2 ナビを出さない。会社名が空なら名前の所は棒 */
-function MembersLoading({ known, guestTab }: { known: boolean; guestTab: boolean }) {
+ *  known＝false（役がまだ分からない）は「あなたは管理者」と第 2 ナビを出さない。会社名が空なら名前の所は棒。
+ *  部品でなく関数：答えが来ても帯と第 2 ナビを作り直さない（待つ間に開いた第 2 ナビのメニューが消えない・K-2072）。並びの中身は key で今までどおり作り直す */
+function membersLoading({ known, guestTab }: { known: boolean; guestTab: boolean }): ReactNode {
   const tabs = <Tabs guest={guestTab} />;
   const body = <LoadingBody shape="table" />;
   return (
     <AdminFrame active="members" known={known}>
       {guestTab ? (
-        <GuestsBody groups={[]} guest title={GUEST_TITLE} sub={GUEST_SUB} tabs={tabs} inviteDisabled content={body} />
+        <GuestsBody
+          key="wait"
+          groups={[]}
+          guest
+          title={GUEST_TITLE}
+          sub={GUEST_SUB}
+          tabs={tabs}
+          inviteDisabled
+          content={body}
+        />
       ) : (
-        <MembersBody groups={[]} open={[]} tabs={tabs} inviteDisabled content={body} />
+        <MembersBody key="wait" groups={[]} open={[]} tabs={tabs} inviteDisabled content={body} />
       )}
     </AdminFrame>
   );
@@ -138,7 +148,7 @@ export function MembersPage() {
     return (
       <ShellFrame screen="members" crumbs={[WS_CRUMB, { label: "メンバー" }]}>
         {/* 役が分からない間：会社名は棒・役の項目は出さない（K138-SH-021）・メンバーの口は呼ばない */}
-        <MembersLoading known={false} guestTab={guestTab} />
+        {membersLoading({ known: false, guestTab })}
       </ShellFrame>
     );
   if (!roles.some((r) => CAN_SEE.includes(r)))
@@ -512,7 +522,7 @@ function MembersScreen() {
   return (
     <ShellFrame screen="members" crumbs={[WS_CRUMB, { label: "メンバー" }]}>
       {members.isPending || who.isPending ? (
-        <MembersLoading known guestTab={guestTab} />
+        membersLoading({ known: true, guestTab })
       ) : (
         <AdminFrame active="members" members={view?.count}>
           {guestTab ? (

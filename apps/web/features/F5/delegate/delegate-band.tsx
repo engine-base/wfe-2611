@@ -288,7 +288,7 @@ export function DelegateBand({ ticket, run, onRun, onChanged, slot }: Props) {
       {backBand && !showRun ? (
         // 作業中に戻した後の箱（その画面にいる間だけ・任せる前の白い箱の代わり・任せられない人にも出す）
         //   ［自分で直す］は最後の成果物を直す面を開く（K-2069・D-220.5）
-        <BackEditBand ticket={slot} band={backBand} onChanged={onChanged} />
+        <BackEditBand key={ticket.id} ticket={slot} band={backBand} onChanged={onChanged} />
       ) : canDelegate && !showRun ? (
         <Band tone="plain" title={MSG.before} {...(viewer ? { sub: `${viewer}${MSG.beforeSub}` } : {})} />
       ) : null}

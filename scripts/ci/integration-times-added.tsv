@@ -175,3 +175,5 @@ k/k2070-rest-four-mocks.spec.ts	27
 k/k2072-reread.spec.ts	35
 k/k2072-keep-edits.spec.ts	12
 k/k2072-request-dialog.spec.ts	10
+k/k2072-menu-while-loading.spec.ts	20
+k/k2072-reopen-edit.spec.ts	15
