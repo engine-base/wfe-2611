@@ -45,6 +45,8 @@ overrides:
   "cross-spawn@7": "^7.1.1"
   # es-toolkit の compat template の注入（GHSA-mc5p-3gj7-h877・1.53.1 で直った）。入り方は apps/web → mermaid（2026-12-23・PM）
   es-toolkit: "^1.53.1"
+  # js-yaml の CPU を食う知らせ（GHSA-2xrw-5p2q-h55j・4.3.3 で直った）。入り方は apps/bridge → electron-updater（2026-12-31・PM）
+  "js-yaml@4": "^4.3.3"
 
 # 部品の弱点の検査（pnpm audit・G44）で、直った版がまだ無い知らせを、理由と見直す日をつけて 1 件ずつだけ外す（2026-11-18・PM の決め・K-301 が運ぶ）
 auditConfig:
