@@ -528,5 +528,5 @@ test("K709-UI-023 キーボードだけ：一覧の項目に Tab で届き Enter
   await page.keyboard.press("Enter");
   await expect(page.locator(FORM("請求額"))).toBeVisible();
   for (let i = 0; i < 30; i++) await page.keyboard.press("Tab");
-  expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.activeElement !== document.body)).toBe(true);
 });

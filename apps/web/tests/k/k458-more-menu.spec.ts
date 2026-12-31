@@ -254,7 +254,7 @@ test("K458-UI-010 入口：キーボードだけで複製まで行ける：「�
   await expect(item(page, "複製する")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(dlg(page)).toBeVisible();
-  expect(await dlg(page).evaluate((e) => e.contains(document.activeElement))).toBe(true);
+  await expect.poll(() => dlg(page).evaluate((e) => e.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(dlg(page)).toHaveCount(0);
   await expect(menu(page)).toHaveCount(0);

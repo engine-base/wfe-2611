@@ -89,7 +89,7 @@ test("K2068-UI-201 左のメニューの「目標」から会社の目標を作�
   for (const name of ["配分と実績", "タイムライン", "投資と成果"]) {
     await tab(page, name).click();
     await expect(tab(page, name)).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("tabpanel")).toBeVisible();
+    await expect(page.getByRole("tabpanel", { name, exact: true })).toBeVisible();
   }
   await page.reload();
   await expect(tab(page, "投資と成果"), "読み直しても同じ見方に戻る").toHaveAttribute("aria-selected", "true");

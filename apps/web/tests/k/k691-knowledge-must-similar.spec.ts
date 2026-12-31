@@ -649,9 +649,11 @@ test("K691-UI-024 キーボードだけ：「必ず守る」に焦点して Ente
   await expect(mustDlg(page)).toBeVisible();
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press("Tab");
-    expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".k-dialog"))), `Tab ${i + 1} 回目`).toBe(
-      true,
-    );
+    await expect
+      .poll(() => page.evaluate(() => Boolean(document.activeElement?.closest(".k-dialog"))), {
+        message: `Tab ${i + 1} 回目`,
+      })
+      .toBe(true);
   }
   await page.keyboard.press("Escape");
   await expect(toggle(page)).toBeFocused();

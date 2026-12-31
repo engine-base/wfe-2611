@@ -1,11 +1,11 @@
 // K-2068（並び P-34）：ファイルを付ける（PC の Chromium）。チケットを作る面・やり取り・AI との会話。iPhone の形は k2068-files-iphone.spec.ts。
 //   流れと確かめの中身は _lib/e2e-5-files.ts。行は 11_tickets/K-2068.md
-import { expect, test } from "@playwright/test";
+import { test } from "@playwright/test";
 import { BASE, prepare } from "../_lib/e2e-5";
 import { aiFlow, createFlow, messageFlow } from "../_lib/e2e-5-files";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer } from "../_lib/newcomer";
-import { watchPage, type Watch } from "../_lib/screen-watch";
+import { endWatch, watchPage, type Watch } from "../_lib/screen-watch";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ timeout: 180000 });
@@ -17,8 +17,8 @@ test.beforeEach(async ({ page, baseURL }) => {
   await prepare(page, false, baseURL ?? BASE);
   watch = watchPage(page);
 });
-test.afterEach(() => {
-  if (test.info().status === "passed") expect(watch.take(), "ブラウザの誤りと 5xx が 0").toEqual([]);
+test.afterEach(async () => {
+  await endWatch(watch);
 });
 
 test("K2068-UI-501 チケットを作る面でファイルと本文の画像を付けて作ると、詳細に出て同じ中身が開き、読み直しても残る。複製しても付いている。外すと消える", async ({

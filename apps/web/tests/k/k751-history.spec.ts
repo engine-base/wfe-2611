@@ -362,7 +362,7 @@ test("K751-UI-014 画面：「決めた履歴」で Enter → 板の中に焦点
     await btn.focus();
     await page.keyboard.press("Enter");
     await expect(sheet(page)).toBeVisible();
-    expect(await sheet(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await expect.poll(() => sheet(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
     await noOverflow(page, w);
     const r = await sheet(page).boundingBox();
     expect(r && r.x >= -0.5 && r.x + r.width <= w + 0.5).toBe(true);

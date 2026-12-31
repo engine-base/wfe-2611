@@ -24,7 +24,8 @@ import {
 const T149 = "0193c5a0-0000-7000-8000-0000000c0149";
 const T140 = "0193c5a0-0000-7000-8000-0000000c0140";
 const T131 = "0193c5a0-0000-7000-8000-0000000c0131";
-const chat = (p: Page) => p.locator("section.k-room-chat");
+// 読み込み中の形と入れ替わる一瞬は 2 つあるので、見えている方だけを見る（K-2072）
+const chat = (p: Page) => p.locator("section.k-room-chat").filter({ visible: true });
 const WAIT_TITLE = "高本のAI があなたの答えを待っています";
 const WAIT_TEXT = "下の欄に答えを書いて送ると、続きを進めます。";
 const WAIT_HINT = "答えを書いて送る";

@@ -5,7 +5,7 @@ import { BASE, prepare } from "../_lib/e2e-5";
 import { aiFlow, createFlow, messageFlow } from "../_lib/e2e-5-files";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer } from "../_lib/newcomer";
-import { watchPage, type Watch } from "../_lib/screen-watch";
+import { endWatch, watchPage, type Watch } from "../_lib/screen-watch";
 import { INSTALL_MS, PHONE, readyWebkit } from "../_lib/webkit-phone";
 
 test.use(PHONE);
@@ -23,8 +23,8 @@ test.beforeEach(async ({ page, baseURL }) => {
   await prepare(page, true, baseURL ?? BASE);
   watch = watchPage(page);
 });
-test.afterEach(() => {
-  if (test.info().status === "passed") expect(watch.take(), "ブラウザの誤りと 5xx が 0").toEqual([]);
+test.afterEach(async () => {
+  await endWatch(watch);
 });
 
 test("K2068-UI-506 iPhone の形で、チケットを作る面でファイルと本文の画像を付けて作ると、詳細に出て同じ中身が開き、読み直しても残る。外すと消える", async ({

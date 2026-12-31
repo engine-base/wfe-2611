@@ -539,7 +539,7 @@ test("K708-UI-024 キーボードだけ：つまみ・直す・消すに Tab で
   // 小窓が開き終わってから Tab を押す（開く前の Tab は小窓の外の焦点を動かすだけ）
   await expect(page.locator(DLG)).toBeVisible();
   for (let i = 0; i < 20; i++) await page.keyboard.press("Tab");
-  expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".k-dialog")))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest(".k-dialog")))).toBe(true);
   await page.keyboard.press("Escape");
   await editBtn(page, "保留").focus();
   await page.keyboard.press("Enter");

@@ -6,7 +6,7 @@ import { dayFlow, handFlow } from "../_lib/e2e-1";
 import { connectFromCreate, talkFlow } from "../_lib/e2e-1-ai";
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp } from "../_lib/newcomer";
-import { watchPage, type Watch } from "../_lib/screen-watch";
+import { endWatch, watchPage, type Watch } from "../_lib/screen-watch";
 import { probeTalk, type TalkProbe } from "../_lib/talk-probe";
 import { INSTALL_MS, PHONE, openHttp, readyWebkit } from "../_lib/webkit-phone";
 
@@ -32,7 +32,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 });
 test.afterEach(async () => {
   await probe.save(test.info());
-  if (test.info().status === "passed") expect(watch.take(), "ブラウザの誤りと 5xx が 0").toEqual([]);
+  await endWatch(watch);
 });
 
 test("K2068-UI-112 iPhone の形で今日やること：選んで確定し、1 件を終わりにし、残りを明日へ送って締める。読み直しても残る", async ({

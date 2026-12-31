@@ -8,7 +8,7 @@ import { answered, loopOf, memberUsage, openTalk, quotaStopped, say } from "../_
 import { Mailbox } from "../_lib/mailbox";
 import { newcomer, ownIp } from "../_lib/newcomer";
 import { pairedPc } from "../_lib/prep";
-import { watchPage, type Watch } from "../_lib/screen-watch";
+import { endWatch, watchPage, type Watch } from "../_lib/screen-watch";
 import { INSTALL_MS, PHONE, openHttp, readyWebkit } from "../_lib/webkit-phone";
 
 test.use(PHONE);
@@ -33,8 +33,8 @@ test.beforeEach(async ({ page, baseURL }) => {
   await prepare(page, baseURL ?? BASE);
   watch = watchPage(page);
 });
-test.afterEach(() => {
-  if (test.info().status === "passed") expect(watch.take(), "ブラウザの誤りと 5xx が 0").toEqual([]);
+test.afterEach(async () => {
+  await endWatch(watch);
 });
 
 test("K2068-UI-312 iPhone の形で使った量を読む：自分の AI に話すと 5 時間の枠と週の枠の値がメンバーの詳しくに出る。枠切れは会話の 1 文に出て、値も替わる", async ({

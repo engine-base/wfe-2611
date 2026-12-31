@@ -1,8 +1,9 @@
 // 本物の口で画面を 1 つずつ開いて確かめる手つき（K-2065）：見張り（ブラウザの誤り・5xx）と、1 画面の決まった確かめ。
 //   見張りは画面ごとに空にして返すので、どの画面で出たかが赤の字に残る。固定の待ちは使わない
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectArrived } from "./arrive";
 import { dock, dockClose, dockTalk, dockTrigger } from "./dock";
+import { recordPage, type PageRecord } from "./page-record";
 
 /** 見ない物：口の 4xx のお知らせ（番号は下の 5xx の見張りで見る）・この PC の Bridge の口（台には居ない）・
  *  WebKit が頁を移る時に途中の頼みを切って出す字（本当に口を読めなければ、画面の側の確かめが赤になる）・知らない viewport の字 */
@@ -16,6 +17,10 @@ const QUIET = [
 /** 頁を移る時に切られた、自分の頁の先読み（_rsc）を、WebKit が画面の誤りの側に出す字（K-2072）。同じ字はお知らせの側では上で見ない。
  *  先読みだけに限る：口への頼みが断られた時の同じ字は、誤りに数えたまま。本当に読めない時は Next が別の字（RSC_FAILED）を出すので、そちらで数える */
 const CUT_PREFETCH = /^\/[^\s/]+\/[^\s?]*\?(?:\S*&)?_rsc=\S+ due to access control checks\.?$/;
+
+/** 口への頼みが途中で終わった時に、WebKit が画面の誤りの側に出す字（K-2072）。頁を移る時に切られた物も、口に断られた物も同じ字になる。
+ *  主の枠が別の文書へ移っている途中に出た時だけ「切られただけ」と見る。移っていない時の同じ字は、誤りに数えたまま */
+const CUT_CALL = /^\/[^\s/]+\/api\/\S+ due to access control checks\.?$/;
 
 /** 会話の流れの口（GET /conversations/:id/stream） */
 const STREAM = /^\/api\/v1\/conversations\/[^/]+\/stream$/;
@@ -44,13 +49,17 @@ const cutByLeaving = (text: string, to: string | null): boolean => {
 export interface Watch {
   /** 前に聞いてから出た誤り。聞くと空になる */
   take: () => string[];
+  /** 赤の時に残す記録（endWatch が書く） */
+  record: PageRecord;
 }
 export function watchPage(page: Page): Watch {
+  const record = recordPage(page);
   let seen: string[] = [];
   const add = (s: string): void => void (seen = [...seen, s]);
   const leaving = leavingTo(page);
   page.on("pageerror", (e) => {
-    if (!CUT_PREFETCH.test(e.message)) add(`画面の中の誤り：${e.message}`);
+    const cut = CUT_PREFETCH.test(e.message) || (CUT_CALL.test(e.message) && leaving() !== null);
+    if (!cut) add(`画面の中の誤り：${e.message}`);
   });
   page.on("console", (m) => {
     const text = `${m.text()} ${m.location().url}`;
@@ -69,12 +78,22 @@ export function watchPage(page: Page): Watch {
     );
   });
   return {
+    record,
     take: () => {
       const now = seen;
       seen = [];
       return now;
     },
   };
+}
+
+/** 試験ごとの終わり（afterEach）：通った試験は誤りと 5xx が 0。落ちた・誤りが出た時は、行き来と画面を記録に残す */
+export async function endWatch(watch: Watch): Promise<void> {
+  const info = test.info();
+  const passed = info.status === "passed";
+  const seen = watch.take();
+  if (!passed || seen.length > 0) await watch.record.keep(info);
+  if (passed) expect(seen, "ブラウザの誤りと 5xx が 0").toEqual([]);
 }
 
 export interface Screen {

@@ -278,7 +278,7 @@ test("K1472-UI-013 キーボード：作り方の「過去のチケットから�
   await expect(draftsBtn(page)).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(dlg(page)).toBeVisible();
-  expect(await dlg(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  await expect.poll(() => dlg(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(dlg(page)).toHaveCount(0);
   await expect(draftsBtn(page)).toBeFocused();

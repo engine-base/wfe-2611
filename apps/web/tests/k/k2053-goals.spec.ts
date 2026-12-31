@@ -84,7 +84,7 @@ test("K2053-UI-002 見方のタブを全部押しても、左のメニュー・�
   for (const [key, name] of VIEWS) {
     await tab(page, name).click();
     await expect(tab(page, name)).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("tabpanel")).toBeVisible();
+    await expect(page.getByRole("tabpanel", { name, exact: true })).toBeVisible();
     if (key !== "tree") expect(new URL(page.url()).searchParams.get("tab")).toBe(key);
     await expectKept(...kept);
   }

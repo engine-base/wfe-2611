@@ -577,9 +577,11 @@ test("K693-UI-020 キーボードだけ：「グループを選んで共有」�
   await expect(box(d, "受託開発")).toBeChecked();
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press("Tab");
-    expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".k-dialog"))), `Tab ${i + 1} 回目`).toBe(
-      true,
-    );
+    await expect
+      .poll(() => page.evaluate(() => Boolean(document.activeElement?.closest(".k-dialog"))), {
+        message: `Tab ${i + 1} 回目`,
+      })
+      .toBe(true);
   }
   await page.keyboard.press("Escape");
   await expect(shareBtn(page)).toBeFocused();

@@ -3,21 +3,27 @@ export type StartupCheck = () => Promise<boolean>;
 export interface StartupReport {
   ok: boolean;
   results: Record<string, "ok" | "missing" | "error">;
+  /** 確認ごとにかかった時間（ms・K-2072）。遅い起動がどの確認を待ったかを記録に残す */
+  ms?: Record<string, number>;
 }
 export async function runStartupChecks(checks: Record<string, StartupCheck>): Promise<StartupReport> {
   // 確認どうしは互いに頼らないので同時に流す（K-1670）。直列だと、関数の実体が立つたびに外への往復の合計を最初の要求が待つ。
   //   全部の答えがそろうまで待ち、1 つ落ちてもほかの結果を捨てない。結果の並びは渡した順のまま
+  const ms: Record<string, number> = {};
   const entries = await Promise.all(
     Object.entries(checks).map(async ([name, fn]): Promise<[string, "ok" | "missing" | "error"]> => {
+      const t0 = performance.now();
       try {
         return [name, (await fn()) ? "ok" : "missing"];
       } catch {
         return [name, "error"];
+      } finally {
+        ms[name] = Math.round(performance.now() - t0);
       }
     }),
   );
   const results: StartupReport["results"] = Object.fromEntries(entries);
-  return { ok: Object.values(results).every((r) => r === "ok"), results };
+  return { ok: Object.values(results).every((r) => r === "ok"), results, ms };
 }
 /** 起動時の存在確認に落ちた。どの確認が落ちたか（"secrets:vault=error"）を持つ。/health はこれを 503 の理由にする（D-101.4・T-B-14） */
 export class StartupFailed extends Error {

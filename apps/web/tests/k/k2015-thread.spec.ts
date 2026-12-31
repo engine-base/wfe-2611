@@ -38,7 +38,8 @@ import {
 const send = (p: Page) => p.locator(".k-aitalk-box").getByRole("button", { name: "送る", exact: true });
 const stop = (p: Page) => p.locator(".k-aitalk-box").getByRole("button", { name: "止める", exact: true });
 const bubbles = (p: Page) => p.locator('.k-aitalk-rows > li:is([data-kind="me"], [data-kind="ai"])');
-const chat = (p: Page) => p.locator("section.k-room-chat");
+// 読み込み中の形と入れ替わる一瞬は 2 つあるので、見えている方だけを見る（K-2072）
+const chat = (p: Page) => p.locator("section.k-room-chat").filter({ visible: true });
 const STOPPED_TITLE = "AI は止まっています";
 const STOPPED_TEXT = "会話とスレッドは読めますが、返事は進みません。運営が直しています。";
 const THREAD_HINT = "このスレッドで高本のAI に伝える";

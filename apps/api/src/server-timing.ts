@@ -27,11 +27,40 @@ export function shouldTime(path: string, method: string, status: number, count: 
   return count.session === true && status !== 401;
 }
 
+/** 遅い待ちとして記録に残す下限（ms・K-2072）。staging で口が 10〜29 秒待たされた回があり、何を待ったかが記録に無かった */
+export const SLOW_WAIT_MS = 3_000;
+
+/** 記録に出してよい道の字：小文字の英字だけの言葉（と v1）。id・手がかりは「:x」に置き換える */
+const PLAIN_SEGMENT = /^(?:v\d|[a-z]+(?:[-_][a-z]+)*)$/;
+export const plainPath = (path: string): string =>
+  path
+    .split("/")
+    .map((s) => (s === "" || PLAIN_SEGMENT.test(s) ? s : ":x"))
+    .join("/");
+
+/** DB を長く待った要求の 1 行（待っていなければ null）。文の中身・id・人の情報は出さない。
+ *  wait＝接続を借りるまで・db＝文の答え・slowest＝いちばん長い 1 文・fresh＝それが新しい接続の最初の文か */
+export function slowWaitLine(method: string, path: string, status: number, count: DbCount): string | null {
+  const wait = count.waitMs ?? 0;
+  if (wait + count.ms < SLOW_WAIT_MS) return null;
+  const n = (v: number) => Math.round(v);
+  return `[slow-db] ${method} ${plainPath(path)} ${status} wait=${n(wait)} db=${n(count.ms)} statements=${count.statements} slowest=${n(count.slowestMs ?? 0)} fresh=${count.slowestFresh === true}`;
+}
+
+/** 起動を長く待った時の 1 行（待っていなければ null）。確認ごとの時間（名前と ms だけ） */
+export function slowBootLine(totalMs: number, ms: Readonly<Record<string, number>> | undefined): string | null {
+  if (totalMs < SLOW_WAIT_MS) return null;
+  const parts = Object.entries(ms ?? {}).map(([k, v]) => `${k}=${v}`);
+  return [`[slow-boot] total=${Math.round(totalMs)}`, ...parts].join(" ");
+}
+
 /** createApp の最初の middleware。数え器は全部の要求で始め、頭は shouldTime の答えにだけ付ける */
 export function serverTiming(): MiddlewareHandler {
   return async (c, next) => {
     const count: DbCount = { statements: 0, ms: 0 };
     await withDbCount(count, () => next());
+    const slow = slowWaitLine(c.req.method, c.req.path, c.res.status, count);
+    if (slow) console.warn(slow);
     if (!shouldTime(c.req.path, c.req.method, c.res.status, count)) return;
     const value = serverTimingValue(count);
     try {
