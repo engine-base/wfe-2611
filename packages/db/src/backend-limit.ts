@@ -11,6 +11,8 @@ export interface BackendLimit {
   maxBytes: number;
   /** 作ってからの長さの線（ms）。大きさに出ない溜まりもここで切る。大きさを読めない時はこれだけで閉じる */
   maxAgeMs: number;
+  /** 大きさを読む関数の置き場。認証の役は schema app に入れないので自分の schema の物を使う（既定 app） */
+  schema?: "app" | "kaname_auth";
   /** 何回返すごとに 1 回聞くか（平均。毎回くじを引くので、関数の実体が入れ替わっても、同時にも偏らない） */
   every?: number;
   /** 聞く文の答えを待つ上限（ms）。超えたら、その接続は捨てる */
@@ -25,6 +27,8 @@ const ANSWER_MS = 3_000;
 const HARD = 1.5;
 /** 同じ役の別の接続ができてからこの秒数は閉じない（全部が同時に閉じて、つなぎ直しで詰まらないように） */
 const APART_S = 1;
+/** 同じ瞬間に聞いた接続のうち、閉じてよいのは役ごとに 1 本だけにする鍵（取引の鍵なので、文が終われば外れる） */
+const LOCK = 2072;
 /** 大きさを読めない訳：権限が無い・関数が無い・schema が無い */
 const UNREADABLE = new Set(["42501", "42883", "3F000"]);
 
@@ -38,10 +42,14 @@ select case
   when me.bytes > $2::float8
     or ((me.bytes > $1::float8 or me.backend_start < clock_timestamp() - make_interval(secs => $3::float8))
       and not exists (select 1 from act o where o.usesysid = me.usesysid and o.pid <> me.pid
-        and o.backend_start > clock_timestamp() - make_interval(secs => $4::float8)))
+        and o.backend_start > clock_timestamp() - make_interval(secs => $4::float8))
+      and pg_try_advisory_xact_lock(${LOCK}, me.usesysid::int))
   then pg_terminate_backend(me.pid) else false end as closing
 from me`;
-const BY_SIZE = closeSql("app.connection_bytes()::float8");
+const BY_SIZE = {
+  app: closeSql("app.connection_bytes()::float8"),
+  kaname_auth: closeSql("kaname_auth.connection_bytes()::float8"),
+} as const;
 const BY_AGE = closeSql("0::float8");
 
 type Run = (q: pg.QueryConfig & { query_timeout: number }) => Promise<unknown>;
@@ -66,7 +74,7 @@ export function backendLimiter(o: BackendLimit): BackendLimiter {
   let readable = true;
   const ask = (run: Run) =>
     run({
-      text: readable ? BY_SIZE : BY_AGE,
+      text: readable ? BY_SIZE[o.schema ?? "app"] : BY_AGE,
       values: [o.maxBytes, o.maxBytes * HARD, o.maxAgeMs / 1000, APART_S],
       query_timeout: o.answerMs ?? ANSWER_MS,
     });

@@ -164,7 +164,7 @@ export function createAuth(o: AuthOptions): { auth: Auth; pool: pg.Pool } {
   const pool = createPool({
     databaseUrl: o.authDatabaseUrl,
     max: o.poolMax ?? 5,
-    ...(o.connectionLimit ? { limit: o.connectionLimit } : {}),
+    ...(o.connectionLimit ? { limit: { ...o.connectionLimit, schema: "kaname_auth" } } : {}),
   });
   // 送出先が無ければリンクをログに出す（開発）。送出先があっても、本番以外はリンクを残す
   // （実際に送っていても、確かめる人が受信箱を開かずに先へ進めるように）

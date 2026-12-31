@@ -1,8 +1,7 @@
 // K-2072 の一時の測り（数を取ったら消す）：何が大きいのかを関数ごとに並べ、線の高さごとの効きを比べる。
 import { describe, expect, it } from "vitest";
-import { createPool } from "@kaname/db/pool";
-import { ADMIN, kb, memoryKit, READS, say, wait, type MemoryKit } from "./_memory-kit.js";
-import { startPooler } from "./_pooler.js";
+import { kb, memoryKit, say, wait, type MemoryKit } from "./_memory-kit.js";
+import { MB, mixedLoad } from "./_memory-load.js";
 
 interface Ctx {
   name: string;
@@ -152,75 +151,14 @@ describe("K-2072 一時の測り", () => {
     }
   }, 400_000);
 
-  for (const mb of [0, 32, 24, 16])
-    it(`線 ${mb}`, async () => {
-      const pooler = await startPooler(ADMIN, 6);
-      const pool = createPool({
-        databaseUrl: pooler.url("kaname_app"),
-        max: 12,
-        ...(mb ? { limit: { maxBytes: mb * 1024 * 1024, maxAgeMs: 1_800_000 } } : {}),
-      });
-      const k = await memoryKit(pool);
-      try {
-        let seed = 7;
-        const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-        const peaks: number[] = [];
-        const sums: number[] = [];
-        let on = true;
-        const watch = (async () => {
-          while (on) {
-            const r = await k.rss(pooler.pids("kaname_app"));
-            peaks.push(Math.max(0, ...r));
-            sums.push(r.reduce((a, b) => a + b, 0));
-            await wait(100);
-          }
-        })();
-        const daily: number[] = [];
-        const read: number[] = [];
-        const errors: string[] = [];
-        const before = pooler.opened.length;
-        const t0 = Date.now();
-        const worker = async () => {
-          for (let i = 0; i < 130; i += 1) {
-            const t = performance.now();
-            if (rand() < 0.4) {
-              await k.daily().catch((e: Error) => errors.push(e.message.slice(0, 200)));
-              daily.push(performance.now() - t);
-            } else {
-              const s = await k.readOne(Math.floor(rand() * READS.length));
-              if (s === 500) errors.push("読む 500");
-              read.push(performance.now() - t);
-            }
-          }
-        };
-        await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
-        const ms = Date.now() - t0;
-        on = false;
-        await watch;
-        const r1 = (n: number) => Math.round(n * 10) / 10;
-        say(`線 ${mb} MB`, {
-          ms,
-          opened: pooler.opened.length,
-          before,
-          openMs: r1(
-            pct(
-              pooler.opened.map((o) => o.tookMs),
-              0.5,
-            ),
-          ),
-          oneMaxKB: Math.max(...peaks),
-          sumMaxKB: Math.max(...sums),
-          sumP50KB: pct(sums, 0.5),
-          daily: [0.5, 0.95, 1].map((p) => r1(pct(daily, p))),
-          read: [0.5, 0.95, 1].map((p) => r1(pct(read, p))),
-          errors: errors.length,
-          first: errors.slice(0, 5),
-          seen: Object.fromEntries(k.seen),
-        });
-        expect(errors).toEqual([]);
-      } finally {
-        await k.close();
-        await pooler.close();
-      }
-    }, 300_000);
+  it("上限のある・なしを交互に", async () => {
+    for (const [label, bytes] of [
+      ["なし 1", null],
+      ["24 MB 1", 24 * MB],
+      ["なし 2", null],
+      ["24 MB 2", 24 * MB],
+      ["20 MB", 20 * MB],
+    ] as const)
+      expect((await mixedLoad(label, bytes)).errors).toEqual([]);
+  }, 600_000);
 });

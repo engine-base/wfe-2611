@@ -7,4 +7,12 @@ language sql volatile security definer set search_path = pg_catalog, pg_temp as 
   select sum(total_bytes)::bigint from pg_catalog.pg_get_backend_memory_contexts()
 $$;
 revoke all on function app.connection_bytes() from public;
-grant execute on function app.connection_bytes() to kaname_app, kaname_auth;
+grant execute on function app.connection_bytes() to kaname_app;
+
+-- 認証の接続（kaname_auth）は schema app に入れない（境界 B2）。同じ物を認証の schema に置く
+create or replace function kaname_auth.connection_bytes() returns bigint
+language sql volatile security definer set search_path = pg_catalog, pg_temp as $$
+  select sum(total_bytes)::bigint from pg_catalog.pg_get_backend_memory_contexts()
+$$;
+revoke all on function kaname_auth.connection_bytes() from public;
+grant execute on function kaname_auth.connection_bytes() to kaname_auth;

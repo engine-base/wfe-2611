@@ -6,7 +6,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ActionGateway, RateLimiter } from "@kaname/actions";
-import { createAuth } from "@kaname/auth";
+import { createAuth, type AuthOptions } from "@kaname/auth";
 import { migrateAuth } from "@kaname/auth/migrate";
 import type { Config } from "@kaname/config";
 import { ENDPOINTS } from "@kaname/contracts";
@@ -18,6 +18,7 @@ import { buildHooks } from "../src/hooks/registry.js";
 import { applyFuzzLimits } from "./fuzz/limits.js";
 import { makeHarness, type Harness, type Who } from "./harness.js";
 import { jstDay } from "./jst-clock.js";
+import { keepAuth, verifiedUser } from "./_pending.js";
 
 export const ADMIN = process.env["DATABASE_URL"]!;
 export const say = (what: string, v: unknown) => console.warn(`[k2072-mem] ${what} ${JSON.stringify(v)}`);
@@ -27,7 +28,8 @@ export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const BY_NAME = `select name, count(*)::int as n, sum(total_bytes)::float8 as total
   from pg_backend_memory_contexts group by name order by 3 desc`;
 /** /proc/<pid>/status の 1 行（kB）。無ければ -1 */
-const statusKB = (status: string, k: string) => Number(new RegExp(`^${k}:\\s+(\\d+)`, "m").exec(status)?.[1] ?? -1);
+export const statusKB = (status: string, k: string) =>
+  Number(new RegExp(`^${k}:\\s+(\\d+)`, "m").exec(status)?.[1] ?? -1);
 
 /** 読む口（id のほかに埋める物の要らない物の全部） */
 export const READS = ENDPOINTS.filter(
@@ -60,22 +62,31 @@ export interface MemoryKit {
   readOne: (i: number) => Promise<number>;
   /** 書ける表の全部 */
   writeAll: () => Promise<void>;
+  /** ログインの仕事を 1 回：i が 10 の倍数なら入り直し、ほかはセッションを解く */
+  signIn: (i: number) => Promise<void>;
   /** 答えの数（道と番号ごと） */
   seen: Map<string, number>;
   close: () => Promise<void>;
 }
 
-export async function memoryKit(pool?: pg.Pool): Promise<MemoryKit> {
-  const h = await makeHarness(pool ? { pool } : {});
+/** pool：業務のプール・auth：認証のつなぎ先と本数と上限（どちらも束ね役を通す時に渡す） */
+export interface KitOptions {
+  pool?: pg.Pool;
+  auth?: Pick<AuthOptions, "poolMax" | "connectionLimit"> & { url: string };
+}
+export async function memoryKit(o: KitOptions = {}): Promise<MemoryKit> {
+  const h = await makeHarness(o.pool ? { pool: o.pool } : {});
   await migrateAuth(ADMIN);
   const admin = new pg.Pool({ connectionString: ADMIN, max: 1 });
   await admin.query("grant pg_read_all_stats to kaname_app"); // 自分の接続の文脈を名前ごとに読むため（終わりに外す）
+  const authUrl = ADMIN.replace(/\/\/[^@]*@/, "//kaname_auth:kaname_auth@");
   const login = createAuth({
-    authDatabaseUrl: ADMIN.replace(/\/\/[^@]*@/, "//kaname_auth:kaname_auth@"),
+    authDatabaseUrl: o.auth?.url ?? authUrl,
     appPool: h.pool,
     secret: "k2072-mem-secret-0123456789-abcdefghij",
     baseURL: "http://localhost",
-    poolMax: 2,
+    poolMax: o.auth?.poolMax ?? 2,
+    ...(o.auth?.connectionLimit ? { connectionLimit: o.auth.connectionLimit } : {}),
   });
   const authPool = login.pool;
   const actions = new ActionGateway(h.repo, {}, new RateLimiter(600), 1_000, async () => {
@@ -228,6 +239,25 @@ export async function memoryKit(pool?: pg.Pool): Promise<MemoryKit> {
       await c.query("rollback");
     });
   };
+  const account = { email: `k2072-${randomUUID().slice(0, 8)}@example.com`, password: "correct-horse-battery-1" };
+  let token: Promise<string> | null = null;
+  const signIn = async (i: number): Promise<void> => {
+    token ??= (async () => {
+      keepAuth(login);
+      return (await verifiedUser(authUrl, { ...account, companyName: "K2072 の会社" })).token;
+    })();
+    const headers = new Headers({ authorization: `Bearer ${await token}`, "content-type": "application/json" });
+    const r = await login.auth.handler(
+      i % 10 === 9
+        ? new Request("http://localhost/api/auth/sign-in/email", {
+            method: "POST",
+            headers: { "content-type": "application/json", origin: "http://localhost" },
+            body: JSON.stringify(account),
+          })
+        : new Request("http://localhost/api/auth/get-session", { headers }),
+    );
+    count(`ログイン ${i % 10 === 9 ? "入る" : "解く"} ${r.status}`);
+  };
   return {
     h,
     admin,
@@ -238,6 +268,7 @@ export async function memoryKit(pool?: pg.Pool): Promise<MemoryKit> {
     readAll,
     readOne,
     writeAll,
+    signIn,
     seen,
     close: async () => {
       await admin.query("revoke pg_read_all_stats from kaname_app");
