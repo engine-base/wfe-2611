@@ -195,16 +195,22 @@ export interface TableRepository {
   softDelete(ctx: TenantContext, id: string): Promise<boolean>;
 }
 
+/** 起動の時に表と列を読む文（K-2072）。関数の実体が立つたびに流れる。
+ *  information_schema.columns は DB 中の全部の列に権限の確かめを掛けてから絞るので、その接続が使わない列の控えまで
+ *  DB のメモリに持ち続ける。要る表だけを引く。出る行は同じ（その役が何かの権限を持つ表・消した列は除く） */
+export const STARTUP_COLUMNS_SQL = `select c.relname as table_name, a.attname as column_name
+from pg_class c join pg_attribute a on a.attrelid = c.oid
+where c.relnamespace = 'public'::regnamespace and c.relname = any($1::name[]) and c.relkind in ('r', 'v', 'f', 'p')
+  and a.attnum > 0 and not a.attisdropped
+  and has_any_column_privilege(c.oid, 'select, insert, update, references')`;
+
 export class Repository {
   private readonly columns = new Map<TableName, Set<string>>();
   constructor(private readonly pool: pg.Pool) {}
 
-  /** 起動時に 1 回：表と列を information_schema から読む（無い表は起動で落ちる＝G-11 の存在確認） */
+  /** 起動時に 1 回：表と列を読む（無い表は起動で落ちる＝G-11 の存在確認） */
   async init(): Promise<void> {
-    const r = await this.pool.query<{ table_name: string; column_name: string }>(
-      "select table_name, column_name from information_schema.columns where table_schema = 'public' and table_name = any($1::text[])",
-      [[...TABLES]],
-    );
+    const r = await this.pool.query<{ table_name: string; column_name: string }>(STARTUP_COLUMNS_SQL, [[...TABLES]]);
     for (const t of TABLES) this.columns.set(t, new Set());
     for (const row of r.rows) this.columns.get(row.table_name as TableName)?.add(row.column_name);
     const missing = TABLES.filter((t) => (this.columns.get(t)?.size ?? 0) === 0);

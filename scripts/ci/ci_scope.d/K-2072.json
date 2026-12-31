@@ -85,6 +85,15 @@
     "apps/api/test/k1670_boot_wait.test.ts",
     "apps/api/test/k237_perf_budget.test.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/db/src/repository.ts"
+   ],
+   "tests": [
+    "packages/db/test/k2072-startup-columns.test.ts",
+    "packages/db/test/repository.test.ts"
+   ]
   }
  ]
 }
