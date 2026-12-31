@@ -10,6 +10,7 @@
 //   開かない画面：依頼・お知らせ・問い合わせの 1 件（先方の人・運営のお知らせ・受信箱に残る物が要る）、支払い方法の登録（決済の会社の部品を読む）、招待とはじめの設定の道。
 //   行 ID は 11_tickets/K-2068.md の表と 1 対 1
 import { devices, expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { loginWithTwoFactor } from "./_lib/auth-steps";
 import { signUpAndEnter } from "./_lib/enter-steps";
 import {
   fillContents,
@@ -39,7 +40,7 @@ const TAG = Date.now().toString(36);
 const contexts: { close: () => Promise<void> }[] = [];
 const made: Made = {};
 /** 登録が済んだ時点で持つ（その後で落ちても片づけられる） */
-let held: { state: LoggedIn; me: Person } | null = null;
+let held: { state: LoggedIn; me: Person; secret: string } | null = null;
 
 async function device(browser: Browser, options: BrowserContextOptions): Promise<Page> {
   const ctx = await browser.newContext({ baseURL: WEB, timezoneId: "Asia/Tokyo", ...options });
@@ -54,13 +55,20 @@ test.afterAll(async ({ browser }) => {
   }
 });
 
-/** 登録して入った人の頁。2 本目からは 1 本目の人を使う（前の試験が落ちて台が替わった回だけ、登録し直す） */
+/** 登録して入った人の頁。2 本目からは 1 本目の人を使う（前の試験が落ちて台が替わった回だけ、登録し直す）。
+ *  端末の名乗りが違う頁（スマホ）は、入った状態を写さずその端末でログインする：口は端末が替わったログインを切る（D-128.120） */
 async function entered(browser: Browser, options: BrowserContextOptions): Promise<{ page: Page; me: Person }> {
   if (!held) {
     const first = await device(browser, WIDE);
     const me = person("新しい機能");
-    expect((await signUpAndEnter(first, me)).status, "登録の口が受ける（201）").toBe(201);
-    held = { state: await first.context().storageState(), me };
+    const { status, totpSecret } = await signUpAndEnter(first, me);
+    expect(status, "登録の口が受ける（201）").toBe(201);
+    held = { state: await first.context().storageState(), me, secret: totpSecret };
+  }
+  if (options.userAgent) {
+    const page = await device(browser, options);
+    await loginWithTwoFactor(page, held.me, held.secret);
+    return { page, me: held.me };
   }
   return { page: await device(browser, { ...options, storageState: held.state }), me: held.me };
 }
