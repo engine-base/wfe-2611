@@ -16,6 +16,7 @@ import { bridgeEmbedQuery } from "./features/F3/embedding/query.js";
 import { ObjectStore, s3Client, s3Driver, s3Presigner, type StorageDriver } from "@kaname/storage";
 import { createApp } from "./app.js";
 import { edgeRequest } from "./edge.js";
+import { slowBootLine } from "./server-timing.js";
 import { authExt } from "./auth/ext.js";
 import { registerSiwc, siwcDestinationAllowed } from "./features/F10/me/ai-link-oidc.js";
 import { llmVerifyDestinationAllowed } from "./features/F10/llm-routes/verify.js";
@@ -110,6 +111,7 @@ export interface Booted {
 
 /** 設定から API を組み立て、存在確認を通す。落ちたら例外（起動しない） */
 export async function bootApi(config: Config, o: BootOptions = {}): Promise<Booted> {
+  const bootStarted = performance.now();
   const appPool = createPool({ databaseUrl: config.databaseUrl, max: o.poolMax?.app ?? 10 });
   // 表と列は起動の確かめ（startup.ts の db:tables）が 1 回だけ読む（K-1670。ここでも読むと同じ文が 2 回流れる）
   const repo = new Repository(appPool);
@@ -188,6 +190,8 @@ export async function bootApi(config: Config, o: BootOptions = {}): Promise<Boot
     await close();
     throw e;
   }
+  const slowBoot = slowBootLine(performance.now() - bootStarted, report.ms);
+  if (slowBoot) console.warn(slowBoot);
   // カード払い（関門 C7・K-2043）。設定が無ければ null＝画面は「準備中」・受け口は 404
   const cards = config.payment
     ? new CardProvider({ ...config.payment, ...(o.outboundFetch ? { http: o.outboundFetch } : {}) })

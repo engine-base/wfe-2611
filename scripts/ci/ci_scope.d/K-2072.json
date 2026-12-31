@@ -73,6 +73,18 @@
     "apps/web/tests/k/k743-self-edit.spec.ts",
     "apps/web/tests/k/k1352-self-edit-ready.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/db/src/pool.ts",
+    "packages/config/src/startup.ts",
+    "apps/api/src/server-timing.ts"
+   ],
+   "tests": [
+    "apps/api/test/k2072-slow-wait.test.ts",
+    "apps/api/test/k1670_boot_wait.test.ts",
+    "apps/api/test/k237_perf_budget.test.ts"
+   ]
   }
  ]
 }

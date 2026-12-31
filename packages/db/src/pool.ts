@@ -59,6 +59,12 @@ type ConnectCb = (err: Error | undefined, client?: pg.PoolClient, done?: (releas
 export interface DbCount {
   statements: number;
   ms: number;
+  /** 接続を借りるまで（順番待ち＋新しくつなぐ）に待った時間の合計（ms・K-2072） */
+  waitMs?: number;
+  /** いちばん長くかかった文の時間（ms・K-2072） */
+  slowestMs?: number;
+  /** そのいちばん長い文が、新しい接続の最初の文だったか（つないだ直後に束ね役の側で待たされた印・K-2072） */
+  slowestFresh?: boolean;
   /** この要求でログインのセッションが解けた（markDbSession が立てる）。Server-Timing はこれが立った答えにだけ付ける */
   session?: boolean;
 }
@@ -84,13 +90,21 @@ function countClient(client: pg.PoolClient): pg.PoolClient {
   const c = client as pg.PoolClient & { [COUNTED]?: true };
   if (c[COUNTED]) return client;
   const orig = c.query.bind(c) as Query;
+  let fresh = true; // 包むのは接続ごとに 1 回なので、包んだ後の最初の文＝新しい接続の最初の文
   (c as unknown as { query: Query }).query = (...a: unknown[]) => {
+    const first = fresh;
+    fresh = false;
     const count = counting.getStore();
     if (!count) return orig(...a);
     count.statements += 1;
     const t0 = performance.now();
     const done = () => {
-      count.ms += performance.now() - t0;
+      const took = performance.now() - t0;
+      count.ms += took;
+      if (took > (count.slowestMs ?? 0)) {
+        count.slowestMs = took;
+        count.slowestFresh = first;
+      }
     };
     const last = a.length - 1;
     if (last >= 0 && typeof a[last] === "function") {
@@ -115,14 +129,22 @@ export function countQueries(pool: pg.Pool): pg.Pool {
   const orig = p.connect.bind(pool) as (cb?: ConnectCb) => Promise<pg.PoolClient> | undefined;
   // コールバックの形（pool.query が中で使う）は、呼び手の文脈に縛ってから渡す。素の pg.Pool は空いた接続を
   //   別の要求の release の中で配るので、縛らないとコールバックの中の client.query が別の要求の数え器に足される（K-237・Q の指摘 2）
-  p.connect = (cb?: ConnectCb) =>
-    cb
-      ? orig(
-          AsyncResource.bind((err: Error | undefined, client?: pg.PoolClient, done?: (release?: unknown) => void) =>
-            cb(err, client ? countClient(client) : client, done),
-          ),
-        )
-      : (orig() as Promise<pg.PoolClient>).then(countClient);
+  p.connect = (cb?: ConnectCb) => {
+    // 借りるまでの待ちも足す（つなげなかった時も・K-2072）
+    const count = counting.getStore();
+    const t0 = performance.now();
+    const waited = () => {
+      if (count) count.waitMs = (count.waitMs ?? 0) + performance.now() - t0;
+    };
+    if (cb)
+      return orig(
+        AsyncResource.bind((err: Error | undefined, client?: pg.PoolClient, done?: (release?: unknown) => void) => {
+          waited();
+          cb(err, client ? countClient(client) : client, done);
+        }),
+      );
+    return (orig() as Promise<pg.PoolClient>).finally(waited).then(countClient);
+  };
   return pool;
 }
 
