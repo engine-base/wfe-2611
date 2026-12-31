@@ -7,6 +7,7 @@
 //   残る物：人 1 人・会社 1 つ（ほかの試験と同じ・名前に「統合テスト」）と、製品が残すと決めている記録（消したチケットは 30 日は戻せる形・取り込みの記録 1 行・証跡・
 //     片づけで求めた上げ先の行 1 つ）。行 ID は 11_tickets/K-2068.md の表と 1 対 1
 import { devices, expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { loginWithTwoFactor } from "./_lib/auth-steps";
 import { dockClose, expectDockClosed } from "./_lib/dock-steps";
 import { signUpAndEnter } from "./_lib/enter-steps";
 import {
@@ -41,11 +42,13 @@ import {
   type Hand,
 } from "./_lib/files-steps";
 import { WEB } from "./_lib/site";
-import { createTicket, h1, jst, person, readAs } from "./_lib/steps";
+import { createTicket, h1, jst, person, readAs, type Person } from "./_lib/steps";
 
 type LoggedIn = Exclude<BrowserContextOptions["storageState"], string | undefined>;
 interface Held {
   state: LoggedIn;
+  me: Person;
+  secret: string;
   name: string;
   ticket: string;
   title: string;
@@ -84,7 +87,8 @@ async function entered(browser: Browser): Promise<Held> {
   if (held) return held;
   const page = await device(browser, WIDE);
   const me = person("ファイル");
-  expect((await signUpAndEnter(page, me)).status, "登録の口が受ける（201）").toBe(201);
+  const { status, totpSecret } = await signUpAndEnter(page, me);
+  expect(status, "登録の口が受ける（201）").toBe(201);
   state = await page.context().storageState();
   const title = `ファイルを付ける 統合テスト ${Date.now().toString(36)}`;
   const ticket = await createTicket(page, me, title, {
@@ -92,7 +96,7 @@ async function entered(browser: Browser): Promise<Held> {
     done: "付けた物が開ける",
     todo: "付けて開く",
   });
-  held = { state, name: me.name, ticket, title };
+  held = { state, me, secret: totpSecret, name: me.name, ticket, title };
   return held;
 }
 async function openTicket(page: Page, mine: Held): Promise<void> {
@@ -142,7 +146,9 @@ test("K2068-STG-02 スマホの幅とタッチ（Chromium の端末のまね）�
 }) => {
   test.setTimeout(300_000);
   const mine = await entered(browser);
-  const page = await device(browser, { ...PHONE, storageState: mine.state });
+  // 入った状態は写さず、スマホでログインする（口は端末が替わったログインを切る・D-128.120）
+  const page = await device(browser, PHONE);
+  await loginWithTwoFactor(page, mine.me, mine.secret);
   await fileAndImage({ page, phone: true }, mine, "スマホ");
 });
 

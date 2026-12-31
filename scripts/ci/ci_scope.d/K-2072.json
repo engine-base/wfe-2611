@@ -30,6 +30,14 @@
     "apps/web/tests/k/k2068-ticket-day.spec.ts",
     "apps/web/tests/k/k2068-ticket-iphone-a.spec.ts"
    ]
+  },
+  {
+   "paths": [
+    "apps/web/features/F11/requests/requests-page.tsx"
+   ],
+   "tests": [
+    "apps/web/tests/k/k2072-request-dialog.spec.ts"
+   ]
   }
  ]
 }

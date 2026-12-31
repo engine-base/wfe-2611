@@ -174,3 +174,4 @@ k/k2069-ops-log-link.spec.ts	4
 k/k2070-rest-four-mocks.spec.ts	27
 k/k2072-reread.spec.ts	35
 k/k2072-keep-edits.spec.ts	12
+k/k2072-request-dialog.spec.ts	10

@@ -204,6 +204,21 @@ class StagingNewFeatures(unittest.TestCase):
         for i in ids:
             self.assertRegex(table, rf"(?m)^\| K2068-ST-\d+ \|.*{i}.*\| k2068-new-features\.spec\.ts \|$", f"{i} がチケットの表に在る")
 
+    def test_phone_logs_in_by_itself(self) -> None:
+        """口は端末が替わったログインを切る（D-128.120）。どの統合テストも、端末の名乗りを替えた頁に、入った状態を写さない（K-2072）"""
+        phones = 0
+        for p in sorted(STAGING.glob("*.spec.ts")):
+            text = code(p)
+            if "userAgent: devices[" not in text:
+                continue
+            phones += 1
+            self.assertIn("await loginWithTwoFactor(", text, f"{p.name}：その端末でログインする")
+            for m in re.finditer(r"\{[^{}]*\}", text):
+                one = m.group(0)
+                carried = "storageState" in one and re.search(r"userAgent|PHONE", one)
+                self.assertFalse(carried, f"{p.name}：名乗りを替えた頁に入った状態を写している：{one[:80]}")
+        self.assertGreaterEqual(phones, 3, "スマホの形の統合テストが在る")
+
 
 if __name__ == "__main__":
     unittest.main()

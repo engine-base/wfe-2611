@@ -4,8 +4,9 @@
 //     Safari だけの崩れはここでは見つからない。
 //   ★page.route を使わない・DB は読みも書きもしない・固定の待ちを置かない・住所は道（pathname）だけを比べる。
 //   残す物（K-65 の決まり・名前に「統合テスト」）：人 1 人・会社 1 つ・チケット 1 枚。2 本目は 1 本目の人を使う（1 本目が落ちた回だけ自分で登録する）。
-//   入った状態（ログインの印）はその回の中だけで持ち、どこにも書き出さない。行 ID は 11_tickets/K-2065.md の表と 1 対 1
+//   2 本目は同じ人がスマホでログインする（口は端末が替わったログインを切る・D-128.120）。認証アプリの鍵の字はその回の中だけで持ち、どこにも書き出さない。行 ID は 11_tickets/K-2065.md の表と 1 対 1
 import { devices, expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { loginWithTwoFactor } from "./_lib/auth-steps";
 import {
   bottomTabs,
   dock,
@@ -21,11 +22,11 @@ import {
 } from "./_lib/dock-steps";
 import { signUpAndEnter } from "./_lib/enter-steps";
 import { WEB } from "./_lib/site";
-import { createTicket, h1, pathOf, person } from "./_lib/steps";
+import { createTicket, h1, pathOf, person, type Person } from "./_lib/steps";
 
-type LoggedIn = Exclude<BrowserContextOptions["storageState"], string | undefined>;
 interface Held {
-  state: LoggedIn;
+  me: Person;
+  secret: string;
   ticket: string;
   title: string;
 }
@@ -43,18 +44,19 @@ async function device(browser: Browser, options: BrowserContextOptions): Promise
   return ctx.newPage();
 }
 
-/** 広い画面で登録して入り、チケットを 1 枚作る。入った状態を次の試験に渡す */
+/** 広い画面で登録して入り、チケットを 1 枚作る。その人とチケットを次の試験に渡す */
 async function enterWithTicket(browser: Browser): Promise<{ page: Page; mine: Held }> {
   const page = await device(browser, { viewport: { width: 1440, height: 1000 } });
   const me = person("外枠");
   const title = `外枠を確かめる 統合テスト ${Date.now().toString(36)}`;
-  expect((await signUpAndEnter(page, me)).status, "登録の口が受ける（201）").toBe(201);
+  const { status, totpSecret } = await signUpAndEnter(page, me);
+  expect(status, "登録の口が受ける（201）").toBe(201);
   const ticket = await createTicket(page, me, title, {
     purpose: "外枠のパネルを確かめる",
     done: "画面を移っても続く",
     todo: "開いて閉じる",
   });
-  const mine = { state: await page.context().storageState(), ticket, title };
+  const mine = { me, secret: totpSecret, ticket, title };
   held = mine;
   return { page, mine };
 }
@@ -107,13 +109,13 @@ test("K2065-STG-02 スマホの幅とタッチ（Chromium の端末のまね）�
   test.setTimeout(300_000);
   const mine = held ?? (await enterWithTicket(browser)).mine;
   const page = await device(browser, {
-    storageState: mine.state,
     userAgent: devices["iPhone 14"]!.userAgent,
     viewport: PHONE,
     deviceScaleFactor: 3,
     isMobile: true,
     hasTouch: true,
   });
+  await loginWithTwoFactor(page, mine.me, mine.secret);
   const main = page.locator("main#k-main");
   const fits = async (where: string): Promise<void> => {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);

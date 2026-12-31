@@ -1,9 +1,8 @@
 // 統合テスト（staging）の 12/24 以降の機能の 1 歩（K-2068）：目標と実績・台帳と 1 件・チケットの見え方と今日やること・片づけ。
 //   字・役・口は画面のコードと同じ（合っているかは scripts/ci/k2068_staging_spec_test.py が見る）。見たい操作は全部画面で押す。
-//   口を直に呼ぶのは、画面を開くための中身の用意・今日の候補に出すための開始日・片づけだけ（本人のログインの印・画面と同じブラウザから）
+//   口を直に呼ぶのは、画面を開くための中身の用意・片づけだけ（本人のログインの印・画面と同じブラウザから）
 import { expect, type Locator, type Page, type Response } from "@playwright/test";
 import { sideMenu } from "./dock-steps";
-import { patchAs } from "./enter-steps";
 import { button, tidyUp } from "./files-steps";
 import type { Contents } from "./screen-steps";
 import { API } from "./site";
@@ -199,11 +198,10 @@ const ticketCard = (page: Page, lane: string, title: string): Locator =>
     .getByRole("region", { name: lane, exact: true })
     .getByRole("link", { name: title, exact: true });
 
-/** 今日やることに入れて確定する。候補に出るのは開始日か期限が来た物なので、先に開始日を今日にする */
+/** 今日やることに入れて確定する。候補に出るのは開始日か期限が来た物。開始日を入れずに作ったチケットは作った日が開始日になる（K-1605）ので、そのまま出る */
 export async function pickToday(page: Page, id: string, title: string): Promise<void> {
   expect((await page.goto("/tickets"))?.status()).toBe(200);
-  const started = await patchAs(page, `/tickets/${id}`, { start_on: jst(0), expected_start_on: null });
-  expect(started.status, "開始日を今日にする").toBe(200);
+  expect((await ticketOf(page, id)).start_on, "開始日は作った日").toBe(jst(0));
   await openView(page, "今日やること", "today");
   const body = page.getByRole("region", { name: "今日やること", exact: true });
   await expect(body.getByRole("table", { name: "今日やるチケットを選ぶ", exact: true })).toBeVisible();
