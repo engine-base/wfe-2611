@@ -198,12 +198,13 @@ export function RequestsPage({ id }: { id?: string }) {
   const [created, setCreated] = useState<{ id: string; ticketId: string; number: string | null } | null>(null);
   const choices = useCreateChoices(create !== null);
   const [manual, setManual] = useState<{ id: string; title: string; due: string } | null>(null);
-  // 開いた依頼を替えたら小窓を閉じる（入れ物は残るので、前の依頼の小窓を次の依頼に出さない）
+  // 開いた依頼を替えたら小窓を閉じる（入れ物は残るので、前の依頼の小窓を次の依頼に出さない）。
+  //   /requests は先頭の依頼を先に出しているので、その行を押して道が /requests/:id に替わっても同じ依頼のまま。移る間に開いたその依頼の小窓は残す（K-2072）
   const [openId, setOpenId] = useState(id);
   if (openId !== id) {
     setOpenId(id);
-    setDialog(null);
-    setCreate(null);
+    if (dialog && dialog.id !== id) setDialog(null);
+    if (create && create.id !== id) setCreate(null);
   }
   const refetchOne = one.refetch;
   const reloadDraft = useCallback(async () => Boolean((await refetchOne()).data?.ticket_draft), [refetchOne]);
