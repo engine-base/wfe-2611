@@ -4,6 +4,7 @@
 // DB の本数は関数 1 つにつき 業務 3・認証 2（関数は同時にいくつも立つ・G-16）。
 import { getRequestListener } from "@hono/node-server";
 import { loadConfig, StartupFailed } from "@kaname/config";
+import { poolsSettled } from "@kaname/db/pool";
 import { bootApi, type Booted } from "./server.js";
 import { edgeRequest } from "./edge.js";
 import { preflightOf } from "./cors.js";
@@ -61,7 +62,9 @@ export function vercelFetch(
       );
     }
     const bootMs = performance.now() - t0;
-    return withBootTiming(await b.app.fetch(edgeRequest(req, secret)), bootMs);
+    const res = await b.app.fetch(edgeRequest(req, secret));
+    await poolsSettled(); // 答えを返すと関数は止まる。接続の大きさを聞いている分を先に終える（K-2072）
+    return withBootTiming(res, bootMs);
   };
 }
 
