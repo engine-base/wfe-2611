@@ -296,7 +296,7 @@ test("K710-UI-011 キーボードだけ：グループの行に Tab で届き En
   await page.keyboard.press("Space");
   await expect(h).toHaveAttribute("aria-expanded", "true");
   for (let i = 0; i < 30; i++) await page.keyboard.press("Tab");
-  expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.activeElement !== document.body)).toBe(true);
 });
 
 test("K710-UI-012 グループ名・マネージャーの名前に HTML が入っていても文字として出て動かない（img も作られない）", async ({

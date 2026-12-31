@@ -31,7 +31,9 @@ import type { FidelityPair } from "../../../../scripts/ci/fidelity_compare.mjs";
 import { expectDisabled, hydrated } from "../_lib/hydrated";
 import { expectArrived } from "../_lib/arrive";
 
-const chat = (p: Page) => p.getByRole("region", { name: "会話", exact: true }).or(p.locator("section.k-room-chat"));
+// 読み込み中の形と本物の中身が入れ替わる一瞬は区画が 2 つある（片方は隠れている）ので、見えている方だけを見る（K-2072）
+const chat = (p: Page) =>
+  p.getByRole("region", { name: "会話", exact: true }).or(p.locator("section.k-room-chat")).filter({ visible: true });
 const send = (p: Page) => p.locator(".k-aitalk-box").getByRole("button", { name: "送る", exact: true });
 const stop = (p: Page) => p.locator(".k-aitalk-box").getByRole("button", { name: "止める", exact: true });
 const said = '.k-aitalk-rows > li:is([data-kind="me"], [data-kind="ai"])';

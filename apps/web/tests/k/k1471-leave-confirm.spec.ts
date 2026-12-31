@@ -392,7 +392,7 @@ test("K1471-UI-015 キーボード：小窓が開くと［戻って書き続け�
   await expect(stay(page)).toBeFocused();
   for (let i = 0; i < 4; i++) {
     await page.keyboard.press("Tab");
-    expect(await leaveDlg(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await expect.poll(() => leaveDlg(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
   }
   await stay(page).focus();
   await page.keyboard.press("Enter");

@@ -549,7 +549,7 @@ test("K682-UI-026 キーボードだけ：Tab で木のフォルダ → Enter �
   await expectArrived(page, new RegExp(`/knowledge/${P_EXPENSE}$`));
   await expect.poll(() => mk.count("page", P_EXPENSE)).toBe(1);
   for (let i = 0; i < 20; i++) await page.keyboard.press("Tab");
-  expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.activeElement !== document.body)).toBe(true);
 });
 
 test("K682-UI-028 ブラウザの戻る・進む：前のページに戻り、もう一度開いたページは読み直さない（口は増えない）・木の開き閉じは残る", async ({

@@ -370,7 +370,7 @@ test("K703-UI-018 キーボードだけ：小窓が開くと焦点は小窓の�
   await expect(dialog(page).getByRole("heading", { name: TITLE, exact: true })).toBeVisible();
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press("Tab");
-    expect(await dialog(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await expect.poll(() => dialog(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
   }
   await page.keyboard.press("Escape");
   await expect(completeBtn(page)).toBeFocused();

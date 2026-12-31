@@ -111,7 +111,7 @@ test("KN104-007 ダイアログ：開くと中に動き、Esc で閉じ、開い
   const dlg = page.getByRole("dialog", { name: "共有の相手" });
   await expect(dlg).toBeVisible();
   await expect(dlg).toHaveAccessibleDescription(/見られる人を選びます/);
-  expect(await dlg.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  await expect.poll(() => dlg.evaluate((d) => d.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(dlg).toBeHidden();
   await expect(opener).toBeFocused();
