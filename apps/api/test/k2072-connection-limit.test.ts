@@ -186,7 +186,10 @@ describe("K-2072 DB の側の接続 1 本の上限", () => {
     const t0 = Date.now();
     // 6 本を同時に借りて、同時に返す。作った直後なので 1 秒は閉じない
     const held = await Promise.all(Array.from({ length: 6 }, () => pool.connect()));
-    await Promise.all(held.map((c) => c.query("select 1")));
+    // 取引を開いて、裏の接続を 6 本とも使わせる（文だけだと、束ね役が少ない本数で使い回す）
+    await Promise.all(held.map((c) => c.query("begin")));
+    await Promise.all(held.map((c) => c.query("commit")));
+    expect(pooler.opened.length).toBe(6);
     for (const c of held) c.release();
     await Promise.all(Array.from({ length: 6 }, () => pool.query("select 1")));
     if (Date.now() - t0 < 900) expect(pooler.opened.length).toBe(6);
