@@ -12569,7 +12569,8 @@
    ],
    "tests": [
     "apps/api/test/k2072-connection-limit.test.ts",
-    "apps/api/test/k2072-connection-memory.test.ts"
+    "apps/api/test/k2072-connection-memory.test.ts",
+    "packages/db/test/k2072-limit-asking.test.ts"
    ]
   },
   {
