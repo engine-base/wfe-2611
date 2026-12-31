@@ -1,5 +1,5 @@
 // K-2072「DB の側の接続 1 本の上限」の試験（本物の Postgres の前に、束ね役の代わり _pooler.ts を置いて通す）。
-//   行 ID（K2072-LIM-001〜011）は 11_tickets/K-2072.md の表と 1 対 1。
+//   行 ID（K2072-LIM-001〜011・015）は 11_tickets/K-2072.md の表と 1 対 1。
 import { readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
@@ -9,6 +9,8 @@ import { connectionLimitFrom } from "@kaname/config";
 import { withTenant, type TenantContext } from "@kaname/db/context";
 import { migrate } from "@kaname/db/migrate";
 import { createPool, withDbCount, type DbCount, type PoolOptions } from "@kaname/db/pool";
+import type { bootApi } from "../src/server.js";
+import { vercelFetch } from "../src/vercel.js";
 import { startPooler, type Pooler } from "./_pooler.js";
 
 const ADMIN = process.env["DATABASE_URL"]!;
@@ -248,6 +250,21 @@ describe("K-2072 DB の側の接続 1 本の上限", () => {
     expect(draws).toHaveLength(100);
     expect(pooler.opened.length).toBeLessThanOrEqual(11);
     expect(pooler.opened.length).toBeGreaterThan(1);
+  });
+
+  it("K2072-LIM-015 Vercel の入口は、大きさを聞き終えてから答えを返す（返した後は関数が止まり、答えを受け取れない）", async () => {
+    const lines = quiet();
+    const pool = await poolOf({ maxBytes: TINY, maxAgeMs: HOUR, ...always });
+    const app = {
+      fetch: async () => {
+        await pool.query("select 1");
+        return new Response("ok");
+      },
+    };
+    const handle = vercelFetch(async () => ({ app }) as unknown as Awaited<ReturnType<typeof bootApi>>);
+    const res = await handle(new Request("http://api.test/api/v1/me"));
+    expect(lines.join("\n")).toContain("線を超えた接続を閉じた"); // 答えを受け取った時には、もう終わっている
+    expect(res.status).toBe(200);
   });
 
   it("K2072-LIM-010 線は環境変数で変えられ、形の違う値は起動で止まる。業務と認証の両方のプールに渡る", () => {

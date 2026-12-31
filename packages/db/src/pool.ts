@@ -161,6 +161,15 @@ const IDLE_MS = 30_000;
 /** 文の上限（DB の側）より長く待つ分（ms）。先に DB の側の断りが届くようにする */
 const ANSWER_MARGIN_MS = 10_000;
 
+/** 返した接続に、まだ大きさを聞いている分（K-2072）。答えが来れば抜ける */
+const asks = new Set<Promise<void>>();
+
+/** 聞いている分が終わるまで待つ。答えを返すと処理が止まる置き場（Vercel の関数）は、答えを返す前に待つ：
+ *  止まっている間に届いた答えは受け取れず、時間切れとして接続を捨ててしまう。待ちは、聞いた時だけ数 ms（長くても聞く文の上限） */
+export async function poolsSettled(): Promise<void> {
+  await Promise.all(asks);
+}
+
 export function createPool(o: PoolOptions): pg.Pool {
   const max = o.max ?? 10;
   const statementMs = o.statementTimeoutMs ?? 15_000;
@@ -219,10 +228,14 @@ export function createPool(o: PoolOptions): pg.Pool {
       // 線を超えて太っていないかを時々聞く。借りた人は待たない（枠と接続は、答えが来てから次の人へ回す）
       if (first && !bad && !pool.ending && limiter?.due(client)) {
         asking = true;
-        void limiter.check(client).then((why) => {
-          gate.give();
-          release(why);
-        });
+        const ask: Promise<void> = limiter
+          .check(client)
+          .then((why) => {
+            gate.give();
+            release(why);
+          })
+          .finally(() => asks.delete(ask));
+        asks.add(ask);
         return;
       }
       if (first) gate.give();
