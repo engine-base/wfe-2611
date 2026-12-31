@@ -1,6 +1,6 @@
 // K-2072「使い続けた DB の接続 1 本のメモリ」を測る。増え止まるか・増え続けるか・何が減らすかを、CI の記録に数で残す（[k2072-mem] の行）。
 //   Pool の先の接続は束ね役が使い回すので、ここでは 1 本の接続に同じ仕事を 1・10・50・200 回流して読む。
-//   行 ID（K2072-MEM-001〜004）は 11_tickets/K-2072.md の表と 1 対 1。
+//   行 ID（K2072-MEM-001〜005）は 11_tickets/K-2072.md の表と 1 対 1。
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -24,7 +24,9 @@ import { jstDay } from "./jst-clock.js";
 const ADMIN = process.env["DATABASE_URL"]!;
 const MARKS = [1, 10, 50, 200];
 /** 1 つの仕事にかける上限。過ぎたら、そこまでの回数で測って終える（台の時間を取りすぎない） */
-const BUDGET_MS = 150_000;
+const BUDGET_MS = 240_000;
+/** 読む口は 1 回が長い（全部の口）ので、200 回に届くよう長く取る */
+const READ_BUDGET_MS = 600_000;
 let h: Harness;
 let admin: pg.Pool;
 let authPool: pg.Pool;
@@ -39,21 +41,61 @@ const BY_IDENT = `select name, left(regexp_replace(coalesce(ident, ''), '\\s+', 
   from pg_backend_memory_contexts where name in ('CachedPlan', 'CachedPlanSource', 'CachedPlanQuery', 'PL/pgSQL function', 'SQL function')
   group by 1, 2 order by 4 desc limit 12`;
 
-/** その接続が今持つメモリ：文脈の名前ごと（KB）と、OS から見た実メモリ（kB・今と、これまでの最大） */
+/** /proc/<pid>/status の 1 行（kB）。無ければ -1 */
+const statusKB = (status: string, k: string) => Number(new RegExp(`^${k}:\\s+(\\d+)`, "m").exec(status)?.[1] ?? -1);
+
+/** その接続が今持つメモリ：文脈の名前ごと（バイト・全部）と、OS から見た実メモリ（kB・今と、これまでの最大） */
 async function memory(c: Pick<pg.ClientBase, "query">) {
   const pid = (await c.query<{ pid: number }>("select pg_backend_pid() as pid")).rows[0]!.pid;
   const rows = (await c.query<{ name: string; n: number; total: number }>(BY_NAME)).rows;
   const status = (
     await admin.query<{ s: string }>("select pg_read_file($1, 0, 8192) as s", [`/proc/${pid}/status`])
   ).rows[0]!.s;
-  const os = (k: string) => Number(new RegExp(`^${k}:\\s+(\\d+)`, "m").exec(status)?.[1] ?? -1);
   return {
     pid,
     totalKB: kb(rows.reduce((a, r) => a + r.total, 0)),
-    anonKB: os("RssAnon"),
-    peakKB: os("VmHWM"),
-    by: Object.fromEntries(rows.slice(0, 9).map((r) => [`${r.name}(${r.n})`, kb(r.total)])),
+    anonKB: statusKB(status, "RssAnon"),
+    peakKB: statusKB(status, "VmHWM"),
+    by: new Map(rows.map((r) => [r.name, r.total])),
   };
+}
+type Memory = Awaited<ReturnType<typeof memory>>;
+const short = ({ by, ...m }: Memory) => ({
+  ...m,
+  by: Object.fromEntries([...by].slice(0, 9).map(([k, v]) => [k, kb(v)])),
+});
+
+/** 文脈の名前ごとの一覧（小さい物も全部）：回数ごとの量と、最後の 2 つの印の間の 1 回あたりの増え方 */
+function growth(label: string, marks: [number, Memory][]): void {
+  const [prev, last] = [marks.at(-2), marks.at(-1)];
+  if (!prev || !last) return;
+  const names = [...new Set(marks.flatMap(([, m]) => [...m.by.keys()]))];
+  const rows = names
+    .map((name) => {
+      const at = marks.map(([, m]) => m.by.get(name) ?? 0);
+      return { name, at, per: ((at.at(-1) ?? 0) - (at.at(-2) ?? 0)) / (last[0] - prev[0]) };
+    })
+    .sort((a, b) => b.per - a.per || (b.at.at(-1) ?? 0) - (a.at.at(-1) ?? 0));
+  // 印の間で接続が入れ替わっていたら比べられないので、pid を並べて残す
+  say(`${label} 一覧の見方`, { marks: marks.map(([n]) => n), pids: marks.map(([, m]) => m.pid), unit: "バイト" });
+  for (let i = 0; i < rows.length; i += 15)
+    say(`${label} 一覧`, rows.slice(i, i + 15).map((r) => [r.name, ...r.at, `1回+${Math.round(r.per)}`]));
+}
+
+/** DB の全部の process の実メモリ（裏方も含む・kB） */
+async function processes(label: string): Promise<number> {
+  const r = await admin.query<{ pid: number; kind: string; who: string | null; s: string | null }>(
+    `select pid, backend_type as kind, usename::text as who, pg_read_file('/proc/' || pid || '/status', 0, 8192, true) as s
+       from pg_stat_activity order by backend_type, pid`,
+  );
+  const rows = r.rows.map((x) => [
+    x.pid,
+    x.kind,
+    x.who,
+    ...["RssAnon", "RssShmem", "VmHWM", "VmSwap"].map((k) => statusKB(x.s ?? "", k)),
+  ]);
+  say(`${label} process（pid・種類・役・RssAnon・RssShmem・VmHWM・VmSwap）`, rows);
+  return rows.length;
 }
 async function onPool<T>(fn: (c: pg.PoolClient) => Promise<T>): Promise<T> {
   const c = await h.pool.connect();
@@ -88,22 +130,30 @@ async function activity() {
   );
   return { tables: new Map(t.rows.map((r) => [r.t, r])), ...w.rows[0]! };
 }
-async function repeat(label: string, once: () => Promise<void>) {
+async function repeat(label: string, once: () => Promise<void>, budgetMs = BUDGET_MS) {
   await fresh();
   const before = await activity();
-  say(`${label} 0 回`, await now());
+  const zero = await now();
+  say(`${label} 0 回`, short(zero));
+  const marks: [number, Memory][] = [[0, zero]];
   const totals: Record<number, number> = {};
   const t0 = Date.now();
   let i = 0;
-  while (i < MARKS.at(-1)! && Date.now() - t0 < BUDGET_MS) {
+  while (i < MARKS.at(-1)! && Date.now() - t0 < budgetMs) {
     await once();
     i += 1;
     if (!MARKS.includes(i)) continue;
     const m = await now();
+    marks.push([i, m]);
     totals[i] = m.totalKB;
-    say(`${label} ${i} 回`, m);
+    say(`${label} ${i} 回`, short(m));
   }
-  say(`${label} 終わり`, { times: i, ms: Date.now() - t0, connections: h.pool.totalCount, last: await now() });
+  const ms = Date.now() - t0;
+  // 時間切れで次の印に届かなかった時は、止まった回数の値も一覧に入れる
+  if (!MARKS.includes(i)) marks.push([i, await now()]);
+  say(`${label} 終わり`, { times: i, ms, connections: h.pool.totalCount, last: short(marks.at(-1)![1]) });
+  growth(label, marks);
+  await processes(label);
   say(`${label} 大きい控え`, (await onPool((c) => c.query(BY_IDENT))).rows.map((r) => [r.name, r.ident, r.n, kb(r.total)]));
   const after = await activity();
   const diff = [...after.tables.values()].map((r) => {
@@ -271,10 +321,10 @@ describe("K-2072 使い続けた接続 1 本のメモリ", () => {
   }, 400_000);
 
   it("K2072-MEM-002 読む口の全部を 1 本の接続で繰り返す", async () => {
-    const t = await repeat("読む", readAll);
+    const t = await repeat("読む", readAll, READ_BUDGET_MS);
     flushSeen("読む");
     expect(t[1]).toBeGreaterThan(0);
-  }, 400_000);
+  }, 900_000);
 
   it("K2072-MEM-003 書ける表の全部を 1 本の接続で繰り返し、控えを捨てる手の効きを見る", async () => {
     const t = await repeat("書く", writeAll);
@@ -283,13 +333,24 @@ describe("K-2072 使い続けた接続 1 本のメモリ", () => {
     // 全部を混ぜた接続（API の接続が行き着く形）で、捨てる手を軽い順に当てる
     await daily();
     await readAll();
-    say("混ぜた後", await now());
+    say("混ぜた後", short(await now()));
     for (const sql of ["discard plans", "discard all"]) {
       await onPool((c) => c.query(sql));
-      say(`混ぜた後 ${sql}`, await now());
+      say(`混ぜた後 ${sql}`, short(await now()));
     }
-    await fresh();
-    say("混ぜた後 接続を作り直す", await now());
+    // 裏の接続に自分を閉じさせる手：借りている間に流すので、ほかの要求の途中には当たらない。次の文は新しい接続で答える
+    const c = await h.pool.connect();
+    c.on("error", () => undefined); // 閉じた知らせはここで受ける（受け手が無いと process ごと落ちる）
+    const before = (await c.query<{ pid: number }>("select pg_backend_pid() as pid")).rows[0]!.pid;
+    const code = await c.query("select pg_terminate_backend(pg_backend_pid())").then(
+      () => "閉じなかった",
+      (e: { code?: string }) => e.code,
+    );
+    c.release(true);
+    expect(code).toBe("57P01");
+    const after = await now();
+    expect(after.pid).not.toBe(before);
+    say("混ぜた後 接続を作り直す", short(after));
     seen.clear();
   }, 400_000);
 
@@ -297,7 +358,7 @@ describe("K-2072 使い続けた接続 1 本のメモリ", () => {
     const c = new pg.Client({ connectionString: ADMIN });
     await c.connect();
     try {
-      say("関数 前", await memory(c));
+      say("関数 前", short(await memory(c)));
       const fns = await c.query<{ call: string }>(
         `select format('select %s(%s)', p.oid::regproc,
                 (select string_agg('null::' || format_type(a.t, null), ', ' order by a.i) from unnest(p.proargtypes) with ordinality a(t, i))) as call
@@ -319,10 +380,24 @@ describe("K-2072 使い続けた接続 1 本のメモリ", () => {
         await c.query("rollback to savepoint s");
       }
       await c.query("rollback");
-      say("関数 後", { fns: fns.rows.length, ok, ...(await memory(c)) });
+      say("関数 後", { fns: fns.rows.length, ok, ...short(await memory(c)) });
       expect(fns.rows.length).toBeGreaterThan(100);
     } finally {
       await c.end();
     }
   }, 300_000);
+
+  it("K2072-MEM-005 DB 全体が持つメモリの内訳（共有の場所・裏方・設定）を記録に残す", async () => {
+    const set = await admin.query<{ name: string; setting: string; unit: string | null }>(
+      `select name, setting, unit from pg_settings where name in ('server_version', 'shared_buffers', 'work_mem', 'hash_mem_multiplier',
+         'maintenance_work_mem', 'autovacuum_work_mem', 'autovacuum_max_workers', 'max_connections', 'max_parallel_workers_per_gather',
+         'temp_buffers', 'jit', 'huge_pages', 'wal_buffers', 'shared_preload_libraries') order by name`,
+    );
+    say("全体 設定", set.rows.map((r) => [r.name, r.setting, r.unit]));
+    const shm = await admin.query<{ name: string; size: number }>(
+      `select coalesce(name, '(空き・名前なし)') as name, sum(allocated_size)::float8 as size from pg_shmem_allocations group by 1 order by 2 desc limit 15`,
+    );
+    say("全体 共有の場所", shm.rows.map((r) => [r.name, kb(r.size)]));
+    expect(await processes("全体")).toBeGreaterThan(1);
+  });
 });
