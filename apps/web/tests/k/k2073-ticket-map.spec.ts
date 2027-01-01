@@ -122,3 +122,40 @@ test("K2073-UI-007 つながりが 0 本・チケットが 0 件の時に、そ�
   await open(page, "map-empty");
   await expect(page.getByText("チケットがまだありません", { exact: true })).toBeVisible();
 });
+
+test("K2073-UI-008 開いた時は 100%。どの大きさでも箱の字は実寸 11px 以上で、印の絵と字が重ならない", async ({
+  page,
+}) => {
+  await open(page, "map-sample");
+  const sizes = page.getByRole("group", { name: "地図の大きさ" });
+  await expect(sizes.getByText("100%", { exact: true })).toBeVisible();
+  await expect(boxes(page).first()).toBeVisible();
+  const look = () =>
+    page.locator(".k-f7-map-svg").evaluate((svg) => {
+      const words = [...svg.querySelectorAll("text")];
+      const small = words
+        .filter((t) => parseFloat(getComputedStyle(t).fontSize) * (t.getScreenCTM()?.a ?? 0) < 10.9)
+        .map((t) => t.textContent);
+      const touching = [...svg.querySelectorAll("[data-map-id]")].flatMap((g) =>
+        [...g.querySelectorAll("svg")].flatMap((icon) => {
+          const a = icon.getBoundingClientRect();
+          return [...g.querySelectorAll("text")]
+            .filter((t) => {
+              const b = t.getBoundingClientRect();
+              return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+            })
+            .map((t) => `${g.getAttribute("data-map-id")} ${t.textContent}`);
+        }),
+      );
+      return { small, touching };
+    });
+  const clean = { small: [], touching: [] };
+  expect(await look()).toEqual(clean);
+  for (const percent of ["80%", "64%", "51%", "41%", "33%"]) {
+    await button(page, "小さくする").click();
+    await expect(sizes.getByText(percent, { exact: true })).toBeVisible();
+    expect(await look(), percent).toEqual(clean);
+  }
+  await button(page, "全体を見る").click();
+  expect(await look(), "全体").toEqual(clean);
+});

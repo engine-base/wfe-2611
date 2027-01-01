@@ -31,6 +31,10 @@
   font-size: var(--k-text-body-sm);
   font-weight: var(--k-fw-body);
 }
+/* 知らせが空の間は並びに入れない（隣との空きを 2 つ分にしない）。読み上げの置き場は残す */
+.k-f7-map-tools-row > .k-f7-map-dim:empty {
+  position: absolute;
+}
 .k-f7-map-tag {
   display: inline-flex;
   flex: none;
@@ -227,6 +231,7 @@
 }
 .k-f7-map-bar {
   fill: var(--k-surface-variant);
+  stroke: var(--k-line);
 }
 .k-f7-map-bar-done {
   fill: var(--k-st-success);
@@ -262,16 +267,10 @@
   fill: var(--k-on-surface-variant);
   font-size: var(--k-text-label-md);
 }
-.k-f7-map-title,
-.k-f7-map-head-text {
+.k-f7-map-title {
   fill: var(--k-on-surface);
   font-size: var(--k-text-body-sm);
   font-weight: var(--k-fw-label-md);
-}
-.k-f7-map-big {
-  fill: var(--k-on-surface);
-  font-size: var(--k-text-h1);
-  font-weight: var(--k-fw-h1);
 }
 .k-f7-map-due[data-late] {
   fill: var(--k-error);
@@ -280,10 +279,15 @@
   color: var(--k-error);
 }
 .k-f7-map-head-face {
-  fill: transparent;
+  fill: var(--k-surface);
+  stroke: var(--k-line);
 }
 .k-f7-map-head:hover > .k-f7-map-head-face {
   fill: var(--k-select);
+}
+/* キーで来た時の輪は箱の縁で示す（ブラウザの輪は、丸や線まで囲む大きな四角になる） */
+.k-root :is(.k-f7-map-card, .k-f7-map-head):focus-visible {
+  outline: 0;
 }
 /* 強め方：関わりの無い物を薄くし、前後と選んだ物は縁で示す */
 .k-f7-map-svg [data-tone="far"] {
@@ -301,8 +305,12 @@
 .k-f7-map-head[data-selected] > .k-f7-map-head-face {
   fill: var(--k-primary-soft);
 }
-.k-f7-map-head[data-hit] > .k-f7-map-head-face {
+.k-f7-map-head[data-tone="near"] > .k-f7-map-head-face {
   stroke: var(--k-primary);
+}
+.k-f7-map-head:is([data-selected], [data-hit], [data-target]:hover, :focus-visible) > .k-f7-map-head-face {
+  stroke: var(--k-primary);
+  stroke-width: 2.5;
 }
 .k-f7-map-port {
   opacity: 0;
@@ -327,7 +335,7 @@
   pointer-events: none;
 }
 .k-f7-map-edge[data-kind="done"] {
-  stroke: var(--k-line-strong);
+  stroke: var(--k-neutral);
 }
 .k-f7-map-edge[data-kind="near"] {
   stroke: var(--k-primary);
@@ -336,7 +344,7 @@
   fill: var(--k-on-surface-variant);
 }
 .k-f7-map-tip[data-kind="done"] {
-  fill: var(--k-line-strong);
+  fill: var(--k-neutral);
 }
 .k-f7-map-tip[data-kind="near"] {
   fill: var(--k-primary);
@@ -511,12 +519,29 @@ button.k-f7-map-row-main:hover,
   font-size: var(--k-text-body-md);
   overflow-wrap: anywhere;
 }
-.k-f7-map-list-band progress {
+/* 進みの棒：地図の帯の見出しの棒と同じ色と形 */
+.k-f7-map-progress {
+  appearance: none;
+  display: block;
+  overflow: hidden;
+  box-sizing: border-box;
   width: calc(var(--k-s-2xl) + var(--k-s-lg));
   height: var(--k-s-sm);
-  accent-color: var(--k-st-success);
+  border: 0;
+  border-radius: var(--k-r-full);
+  background: var(--k-surface-variant);
 }
-
+.k-f7-map-progress::-webkit-progress-bar {
+  background: var(--k-surface-variant);
+}
+.k-f7-map-progress::-webkit-progress-value {
+  border-radius: var(--k-r-full);
+  background: var(--k-st-success);
+}
+.k-f7-map-progress::-moz-progress-bar {
+  border-radius: var(--k-r-full);
+  background: var(--k-st-success);
+}
 .k-f7-map-list-band > ul {
   margin: 0;
   padding: 0;

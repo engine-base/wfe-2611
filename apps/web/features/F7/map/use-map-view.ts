@@ -15,9 +15,11 @@ export interface Size {
 }
 const K_MIN = 0.12;
 const K_MAX = 2;
-/** 開いた時に、字が読める大きさより小さくしない */
-const K_READ = 0.65;
+/** 開いた時の大きさ。いちばん小さい字（11px）をそのままの大きさで見せる */
+const K_START = 1;
 const EDGE = 16;
+/** 右下の大きさのボタンの分。見える所へ動かす箱を、その下に隠さない */
+const TOOLS = 48;
 /** これだけは地図を画面の中に残す */
 const KEEP = 96;
 const WHEEL = 0.0022;
@@ -33,6 +35,23 @@ function keepIn(v: View, size: Size, map: Size): View {
   };
 }
 
+/** 画面の中の 1 辺を、見える所まで動かす量 */
+function shiftOf(from: number, len: number, room: number): number {
+  if (from < EDGE) return EDGE - from;
+  const over = from + len - (room - EDGE);
+  return over > 0 ? -Math.min(over, from - EDGE) : 0;
+}
+
+/** 開いた時の見え方：左上から。そこに todo が 1 つも見えなければ、いちばん近い物が見える所まで動かす（左の見出しを残せる縦の動きを先に選ぶ） */
+export function startView(size: Size, todo: readonly Rect[]): View {
+  const moves = todo.map((r) => ({
+    x: shiftOf(r.x * K_START + EDGE, r.w * K_START, size.w),
+    y: shiftOf(r.y * K_START + EDGE, r.h * K_START, size.h - TOOLS),
+  }));
+  const best = moves.sort((a, b) => Number(a.x < 0) - Number(b.x < 0) || b.x + b.y - (a.x + a.y))[0];
+  return { k: K_START, x: EDGE + (best?.x ?? 0), y: EDGE + (best?.y ?? 0) };
+}
+
 export interface MapView {
   view: View;
   size: Size | null;
@@ -44,14 +63,19 @@ export interface MapView {
   reveal: (r: Rect) => void;
 }
 
-/** resetKey が替わったら、開いた時の形（幅に合わせて上から）に戻す */
-export function useMapView(box: RefObject<HTMLElement | null>, map: Size, resetKey: string): MapView {
+/** resetKey が替わったら、開いた時の形に戻す。todo は始められる・進めている箱 */
+export function useMapView(
+  box: RefObject<HTMLElement | null>,
+  map: Size,
+  resetKey: string,
+  todo: readonly Rect[],
+): MapView {
   const [size, setSize] = useState<Size | null>(null);
   const [view, setView] = useState<View>({ x: EDGE, y: EDGE, k: 1 });
-  const now = useRef({ size, map });
+  const now = useRef({ size, map, todo });
   useEffect(() => {
-    now.current = { size, map };
-  }, [size, map]);
+    now.current = { size, map, todo };
+  }, [size, map, todo]);
 
   useEffect(() => {
     const el = box.current;
@@ -96,15 +120,10 @@ export function useMapView(box: RefObject<HTMLElement | null>, map: Size, resetK
       move((v) => {
         const s = now.current.size;
         if (!s) return v;
-        const shift = (from: number, len: number, room: number): number => {
-          if (from < EDGE) return EDGE - from;
-          const over = from + len - (room - EDGE);
-          return over > 0 ? -Math.min(over, from - EDGE) : 0;
-        };
         return {
           ...v,
-          x: v.x + shift(r.x * v.k + v.x, r.w * v.k, s.w),
-          y: v.y + shift(r.y * v.k + v.y, r.h * v.k, s.h),
+          x: v.x + shiftOf(r.x * v.k + v.x, r.w * v.k, s.w),
+          y: v.y + shiftOf(r.y * v.k + v.y, r.h * v.k, s.h - TOOLS),
         };
       }),
     [move],
@@ -114,9 +133,8 @@ export function useMapView(box: RefObject<HTMLElement | null>, map: Size, resetK
   useEffect(() => {
     if (!ready) return;
     move(() => {
-      const { size: s, map: m } = now.current;
-      const k = s && m.w > 0 ? Math.min(1, Math.max(K_READ, (s.w - EDGE * 2) / m.w)) : 1;
-      return { x: EDGE, y: EDGE, k };
+      const { size: s, todo: rects } = now.current;
+      return s ? startView(s, rects) : { x: EDGE, y: EDGE, k: K_START };
     });
   }, [ready, resetKey, move]);
 

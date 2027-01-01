@@ -78,6 +78,7 @@ export function MapList(p: MapListProps) {
             <header>
               <h2>{b.name}</h2>
               <progress
+                className="k-f7-map-progress"
                 max={PERCENT}
                 value={b.total > 0 ? (b.done / b.total) * PERCENT : 0}
                 aria-label={`${b.name} の進み具合`}

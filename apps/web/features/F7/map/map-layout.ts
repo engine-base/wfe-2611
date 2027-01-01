@@ -1,19 +1,29 @@
-// 地図の置き場（K-2073）。帯 → 囲み → 列の順に、全部の位置を計算で決める（手で置いた位置は持たない）。口も画面も読まない
-//   列：つながりのある箱は、先の物より必ず右（先をたどった段の数）。つながりの無い箱は、その下に期限の順で詰める
+// 地図の置き場（K-2073）。帯 → 囲み → 行と列の順に、全部の位置を計算で決める（手で置いた位置は持たない）。口も画面も読まない
+//   見出し（帯・囲みの頭）は左の端の列に置き、箱と同じ大きさにする。線は見出しも箱として避ける
+//   列：つながりのある箱は、先の物より必ず右（先をたどった段の数）。つながりの無い箱は、左の空いた所から期限の順で詰める
 //   行：先の箱と同じ行が空いていればそこに置き、線をまっすぐにする
+//   箱の間（道）の太さは、そこを通る線の筋の数で決める（線の道は map-route.ts）
 import type { MapGraph } from "./map-model";
 import type { MapBand, MapBlock } from "./map-bands";
+import { drawRoutes, planRoutes, type Lane, type Point, type Spot } from "./map-route";
 
-export const CARD = { w: 232, h: 92 } as const;
-const GAP = { x: 40, y: 16 } as const;
+export const CARD = { w: 216, h: 92 } as const;
 const PAD = 16;
-const BAND_HEAD = 48;
-const FRAME_HEAD = 32;
+const FRAME_PAD = 12;
 const BAND_GAP = 24;
+/** 道の、線が無い時の太さ（縦の道・横の道） */
+const COLUMN_GAP = 40;
+const ROW_GAP = 16;
+/** 縦の道の左と右の空き（右は矢じりの分） */
+const LANE_EDGE = { left: 10, right: 18 } as const;
+const ROW_EDGE = 8;
+/** 筋と筋の間。多い時は詰めて、道を太らせすぎない */
+const TRACK = 8;
+const TRACK_MIN = 3;
+const TRACKS_WIDE = 96;
 /** つながりの無い箱を横に並べる数 */
 const GRID_MIN = 6;
 const GRID_MAX = 10;
-/** 帯の名前が入る幅 */
 const COLS_MIN = 3;
 
 export interface Rect {
@@ -31,12 +41,16 @@ export interface FrameBox extends Rect {
 }
 export interface BandBox extends Rect {
   band: MapBand;
+  /** 見出しの箱 */
+  head: Rect;
 }
 export interface MapLayout {
   /** 箱・囲みの頭・帯の頭（チケットの物だけ） */
   placed: ReadonlyMap<string, Placed>;
   frames: readonly FrameBox[];
   bands: readonly BandBox[];
+  /** つながりの id → 線の折れ点（両端が地図に在る物だけ） */
+  routes: ReadonlyMap<string, readonly Point[]>;
   w: number;
   h: number;
 }
@@ -78,6 +92,20 @@ const linkedIn =
     return n !== undefined && (n.waits.length > 0 || n.next.length > 0);
   };
 
+/** つながりの無い箱のます：つながる箱の行の左の空き → その下の行 */
+function restCells(ids: readonly string[], cells: readonly Cell[], cols: number): Cell[] {
+  const base = Math.max(-1, ...cells.map((c) => c.row)) + 1;
+  const open = Array.from({ length: base }, (_, row) => {
+    const first = Math.min(...cells.filter((c) => c.row === row).map((c) => c.col));
+    return Array.from({ length: Number.isFinite(first) ? first : 0 }, (_x, col) => ({ row, col }));
+  }).flat();
+  return ids.map((id, i) => {
+    const at = open[i];
+    const below = i - open.length;
+    return { id, ...(at ?? { col: below % cols, row: base + Math.floor(below / cols) }) };
+  });
+}
+
 /** 囲み 1 つの中の、列と行。colOf はつながりのある箱の列 */
 function cellsOf(graph: MapGraph, block: MapBlock, colOf: (id: string) => number, cols: number): Cell[] {
   const linked = linkedIn(graph);
@@ -103,12 +131,111 @@ function cellsOf(graph: MapGraph, block: MapBlock, colOf: (id: string) => number
       cells.push({ id, col, row });
     }
   }
-  const base = Math.max(-1, ...cells.map((c) => c.row)) + 1;
   const rest = block.ids.filter((id) => !linked(id));
-  return [...cells, ...rest.map((id, i) => ({ id, col: i % cols, row: base + Math.floor(i / cols) }))];
+  return [...cells, ...restCells(rest, cells, cols)];
 }
 
-const rowsHeight = (rows: number): number => (rows === 0 ? 0 : rows * CARD.h + (rows - 1) * GAP.y);
+/** ます目の 1 行。見出しの列は 0・箱の列は 1 から */
+interface Row {
+  band: number;
+  frame: string | null;
+}
+interface Seat extends Spot {
+  kind: Placed["kind"];
+}
+interface Grid {
+  rows: Row[];
+  seats: Map<string, Seat>;
+  /** 帯ごとの、見出しの行 */
+  heads: number[];
+}
+
+function gridOf(graph: MapGraph, bands: readonly MapBand[], colOf: (id: string) => number, cols: number): Grid {
+  const rows: Row[] = [];
+  const seats = new Map<string, Seat>();
+  const heads: number[] = [];
+  bands.forEach((band, b) => {
+    const top = rows.length;
+    heads.push(top);
+    if (band.headId) seats.set(band.headId, { row: top, col: 0, kind: "band" });
+    for (const block of band.blocks) {
+      const frame = block.headId !== null && block.headId !== band.headId ? block.headId : null;
+      // 囲みから始まる帯は、帯の見出しだけの行を先に置く
+      if (frame && rows.length === top) rows.push({ band: b, frame: null });
+      const cells = cellsOf(graph, block, colOf, cols);
+      const from = rows.length;
+      const count = Math.max(frame ? 1 : 0, ...cells.map((c) => c.row + 1));
+      if (frame) seats.set(frame, { row: from, col: 0, kind: "frame" });
+      for (const c of cells) seats.set(c.id, { row: from + c.row, col: c.col + 1, kind: "card" });
+      rows.push(...Array.from({ length: count }, () => ({ band: b, frame })));
+    }
+    if (rows.length === top) rows.push({ band: b, frame: null });
+  });
+  return { rows, seats, heads };
+}
+
+const trackStep = (count: number): number => Math.min(TRACK, Math.max(TRACK_MIN, TRACKS_WIDE / Math.max(1, count - 1)));
+const tracksWide = (count: number): number => Math.max(0, count - 1) * trackStep(count);
+const countOf = (lanes: ReadonlyMap<number, Lane>, at: number): number => lanes.get(at)?.count ?? 0;
+
+/** 列の左の端（最後は全体の右の端） */
+function columnsAt(cols: number, lanes: ReadonlyMap<number, Lane>): { left: number[]; w: number } {
+  const wide = (g: number): number => {
+    const n = countOf(lanes, g);
+    const need = n === 0 ? 0 : LANE_EDGE.left + tracksWide(n) + LANE_EDGE.right;
+    return Math.max(g === 0 || g === cols ? PAD * 1.5 : COLUMN_GAP, need);
+  };
+  const left: number[] = [];
+  let x = 0;
+  for (let c = 0; c < cols; c += 1) {
+    x += wide(c);
+    left.push(x);
+    x += CARD.w;
+  }
+  return { left, w: x + wide(cols) };
+}
+
+/** 行の上の端と、横の道の始まり。帯と囲みの四角もここで決まる */
+function rowsAt(rows: readonly Row[], lanes: ReadonlyMap<number, Lane>) {
+  const top: number[] = [];
+  const lane: number[] = [];
+  const bandAt = new Map<number, { y: number; end: number }>();
+  const frameAt = new Map<string, { y: number; end: number }>();
+  let y = 0;
+  for (let c = 0; c <= rows.length; c += 1) {
+    const above = rows[c - 1];
+    const below = rows[c];
+    const bandEnds = above?.band !== below?.band;
+    const frameEnds = bandEnds || above?.frame !== below?.frame;
+    if (above?.frame && frameEnds) {
+      y += FRAME_PAD;
+      const f = frameAt.get(above.frame);
+      if (f) frameAt.set(above.frame, { ...f, end: y });
+    }
+    if (above && bandEnds) {
+      y += PAD;
+      const b = bandAt.get(above.band);
+      if (b) bandAt.set(above.band, { ...b, end: y });
+    }
+    const n = countOf(lanes, c);
+    const least = !above || !below ? 0 : bandEnds ? BAND_GAP : ROW_GAP;
+    const room = Math.max(least, n === 0 ? 0 : tracksWide(n) + ROW_EDGE * 2);
+    lane.push(y + (room - tracksWide(n)) / 2);
+    y += room;
+    if (!below) break;
+    if (bandEnds) {
+      bandAt.set(below.band, { y, end: y });
+      y += PAD;
+    }
+    if (below.frame && frameEnds) {
+      frameAt.set(below.frame, { y, end: y });
+      y += FRAME_PAD;
+    }
+    top.push(y);
+    y += CARD.h;
+  }
+  return { top, lane, bandAt, frameAt, h: y };
+}
 
 export function layoutOf(graph: MapGraph, bands: readonly MapBand[]): MapLayout {
   const ranks = ranksOf(graph);
@@ -118,46 +245,54 @@ export function layoutOf(graph: MapGraph, bands: readonly MapBand[]): MapLayout 
   // 絞り込みで丸ごと消えた段は詰める（左に空の列を残さない）
   const steps = [...new Set(chained.map((id) => ranks.get(id) ?? 0))].sort((a, b) => a - b);
   const colOf = (id: string): number => steps.indexOf(ranks.get(id) ?? 0);
-  const grid = Math.min(GRID_MAX, Math.max(GRID_MIN, steps.length));
-  const widest = Math.max(0, ...blocks.map((x) => x.ids.filter((id) => !linked(id)).length));
-  const cols = Math.max(COLS_MIN, steps.length, Math.min(grid, widest));
-  const w = cols * CARD.w + (cols - 1) * GAP.x + PAD * 4;
-  const placed = new Map<string, Placed>();
-  const frames: FrameBox[] = [];
-  const boxes: BandBox[] = [];
-  let y = 0;
-  for (const band of bands) {
-    const top = y;
-    if (band.headId) placed.set(band.headId, { id: band.headId, kind: "band", x: 0, y: top, w, h: BAND_HEAD });
-    y += BAND_HEAD;
-    for (const block of band.blocks) {
-      const framed = block.headId !== null && block.headId !== band.headId;
-      const cells = cellsOf(graph, block, colOf, grid);
-      const height = rowsHeight(Math.max(0, ...cells.map((c) => c.row + 1)));
-      if (!framed && height === 0) continue;
-      const from = y + (framed ? FRAME_HEAD + PAD / 2 : 0);
-      for (const c of cells) {
-        placed.set(c.id, {
-          id: c.id,
-          kind: "card",
-          x: PAD * 2 + c.col * (CARD.w + GAP.x),
-          y: from + c.row * (CARD.h + GAP.y),
-          w: CARD.w,
-          h: CARD.h,
-        });
-      }
-      const end = from + height;
-      if (framed && block.headId) {
-        const box = { x: PAD, y, w: w - PAD * 2 };
-        placed.set(block.headId, { id: block.headId, kind: "frame", ...box, h: FRAME_HEAD });
-        frames.push({ id: block.headId, ...box, h: end - y + PAD });
-      }
-      y = end + PAD * (framed ? 2 : 1);
-    }
-    boxes.push({ band, x: 0, y: top, w, h: y - top });
-    y += BAND_GAP;
-  }
-  return { placed, frames, bands: boxes, w, h: Math.max(0, y - BAND_GAP) };
+  const wide = Math.min(GRID_MAX, Math.max(GRID_MIN, steps.length));
+  const { rows, seats, heads } = gridOf(graph, bands, colOf, wide);
+  const cols = Math.max(COLS_MIN, ...[...seats.values()].map((s) => s.col)) + 1;
+
+  const taken = new Set([...seats.values()].map((s) => `${s.row}:${s.col}`));
+  const free = (row: number, from: number, to: number): boolean => {
+    for (let c = from; c <= to; c += 1) if (taken.has(`${row}:${c}`)) return false;
+    return true;
+  };
+  const wires = graph.links.flatMap((l) => {
+    const from = seats.get(l.to_ticket_id);
+    const to = seats.get(l.from_ticket_id);
+    return from && to ? [{ id: l.id, from, to }] : [];
+  });
+  const plan = planRoutes(wires, free);
+  const x = columnsAt(cols, plan.columns);
+  const y = rowsAt(rows, plan.rows);
+  const leftOf = (col: number): number => x.left[col] ?? 0;
+  const topOf = (row: number): number => y.top[row] ?? 0;
+  const boxOf = (s: Spot): Rect => ({ x: leftOf(s.col), y: topOf(s.row), w: CARD.w, h: CARD.h });
+  const routes = drawRoutes(plan, {
+    left: leftOf,
+    right: (col) => leftOf(col) + CARD.w,
+    middle: (row) => topOf(row) + CARD.h / 2,
+    columnLane: (g, track) =>
+      (g === 0 ? 0 : leftOf(g - 1) + CARD.w) + LANE_EDGE.left + track * trackStep(countOf(plan.columns, g)),
+    rowLane: (c, track) => (y.lane[c] ?? 0) + track * trackStep(countOf(plan.rows, c)),
+  });
+  return {
+    placed: new Map([...seats].map(([id, s]) => [id, { id, kind: s.kind, ...boxOf(s) }] as const)),
+    frames: [...y.frameAt].map(([id, f]) => ({ id, x: PAD / 2, y: f.y, w: x.w - PAD, h: f.end - f.y })),
+    bands: bands.map((band, b) => {
+      const at = y.bandAt.get(b) ?? { y: 0, end: 0 };
+      return { band, x: 0, y: at.y, w: x.w, h: at.end - at.y, head: boxOf({ row: heads[b] ?? 0, col: 0 }) };
+    }),
+    routes,
+    w: x.w,
+    h: y.h,
+  };
+}
+
+/** 折れ線が収まる四角（見えている分だけ描くため） */
+export function spanOf(points: readonly Point[]): Rect {
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
 export const meets = (a: Rect, b: Rect): boolean =>
@@ -167,7 +302,7 @@ export const meets = (a: Rect, b: Rect): boolean =>
 export function neighborOf(layout: MapLayout, id: string, dir: "left" | "right" | "up" | "down"): string | null {
   const at = layout.placed.get(id);
   if (!at) return null;
-  const mid = (r: Rect) => ({ x: r.x + Math.min(r.w, CARD.w) / 2, y: r.y + r.h / 2 });
+  const mid = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
   const a = mid(at);
   const level = dir === "left" || dir === "right";
   const sign = dir === "right" || dir === "down" ? 1 : -1;

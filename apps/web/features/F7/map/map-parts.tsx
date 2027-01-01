@@ -5,9 +5,10 @@ import { memo } from "react";
 import { colorOf } from "@/components/k/color-of";
 import { mmdd } from "@/features/F4/ticket-list/list-table";
 import { ColorRect } from "../gantt/gantt-bar";
-import type { BandBox, Placed, Rect } from "./map-layout";
+import { CARD, type BandBox, type Placed } from "./map-layout";
 import { STATE_LABEL, type MapNode, type MapState } from "./map-model";
-import { cutTo, linesOf } from "./map-text";
+import { pathOf, type Point } from "./map-route";
+import { cutTo, emOf, linesOf } from "./map-text";
 
 export const STATE_ICON: Readonly<Record<MapState, LucideIcon>> = {
   ready: Play,
@@ -15,12 +16,18 @@ export const STATE_ICON: Readonly<Record<MapState, LucideIcon>> = {
   doing: CircleDot,
   done: CircleCheck,
 };
-/** 字の大きさ（map.css の --k-text-body-sm・--k-text-label-md と同じ） */
+/** 字の大きさ（map.css の --k-text-body-md・--k-text-body-sm・--k-text-label-md と同じ） */
+const NAME = 14;
 const TITLE = 12;
 const SMALL = 11;
 const ICON = 14;
-const HEAD_TEXT = 420;
-const BAR = 120;
+const BAR = { w: 120, h: 8 } as const;
+
+/** 箱の中身を大きくする倍率。引いて見ても、出す字は画面の上で 11px より小さくしない。入らない中身は出さない */
+const SCALES = [1, 1.25, 1.6, 2, 2.5, 3.2, 4] as const;
+/** これより引いたら字は出さず、印の絵だけにする */
+export const SCALE_MAX = 5;
+export const scaleFor = (k: number): number => SCALES.find((s) => s * k >= 0.999) ?? SCALE_MAX;
 
 /** 強め方：選んだ物・前後・それ以外 */
 export type Tone = "self" | "near" | "far" | undefined;
@@ -63,8 +70,8 @@ function StateMark({ state, x, y, size = ICON }: { state: MapState; x: number; y
 interface NodeProps extends NodeFlags {
   node: MapNode;
   at: Placed;
-  /** 引いて見ている時は、番号と印だけを大きく出す */
-  small: boolean;
+  /** 中身の倍率（scaleFor の答え） */
+  scale: number;
   /** 線を引ける時だけ、右の丸を出す */
   port: boolean;
 }
@@ -82,65 +89,100 @@ const attrsOf = (p: NodeProps) => ({
   "aria-label": labelOf(p.node),
 });
 
-export const MapCard = memo(function MapCard(p: NodeProps) {
-  const { node, at, small } = p;
+/** 中身の全部：番号・印・題名 2 行・状態と担当者・期限。右の端に置く物は「絵が端・字はその左」にして、字の長さが替わっても重ならない */
+function FullBody({ node }: { node: MapNode }) {
   const t = node.ticket;
   const pad = 12;
-  const room = at.w - pad * 2;
+  const end = CARD.w - pad;
+  const isLate = late(node);
+  return (
+    <>
+      <text className="k-f7-map-num" x={pad} y={19}>
+        {t.number}
+      </text>
+      <text className="k-f7-map-state" x={end - ICON - 4} y={19} textAnchor="end">
+        {STATE_LABEL[node.state]}
+      </text>
+      <StateMark state={node.state} x={end - ICON} y={8} />
+      {linesOf(t.title, (end - pad) / TITLE, 2).map((line, i) => (
+        <text key={i} className="k-f7-map-title" x={pad} y={39 + i * 17}>
+          {line}
+        </text>
+      ))}
+      {t.stage ? (
+        <g transform={`translate(${pad} ${CARD.h - 19}) scale(8)`}>
+          <ColorRect color={colorOf(t.stage)} width={1} />
+        </g>
+      ) : null}
+      <text className="k-f7-map-sub" x={pad + 13} y={CARD.h - 11}>
+        {cutTo([t.stage?.name, t.assignee?.display_name].filter(Boolean).join("・"), (end - pad - 70) / SMALL)}
+      </text>
+      <text
+        className="k-f7-map-due"
+        x={isLate ? end - ICON - 3 : end}
+        y={CARD.h - 11}
+        textAnchor="end"
+        data-late={isLate || undefined}
+      >
+        {dueText(node)}
+      </text>
+      {isLate ? (
+        <Flame className="k-f7-map-late" x={end - ICON} y={CARD.h - 22} width={ICON} height={ICON} aria-hidden="true" />
+      ) : null}
+    </>
+  );
+}
+
+/** 引いて見ている時の中身：番号と題名 → 番号だけ → 印の絵だけ。w・h は倍率で割った箱の大きさ */
+function ShortBody({ node, scale }: { node: MapNode; scale: number }) {
+  const t = node.ticket;
+  const w = CARD.w / scale;
+  const h = CARD.h / scale;
+  const pad = 10;
+  const lines = scale <= 1.6 ? 2 : scale <= 2 ? 1 : 0;
+  if (lines > 0)
+    return (
+      <>
+        <text className="k-f7-map-num" x={pad} y={15}>
+          {t.number}
+        </text>
+        <StateMark state={node.state} x={w - pad - ICON} y={2} />
+        {linesOf(t.title, (w - pad * 2) / TITLE, lines).map((line, i) => (
+          <text key={i} className="k-f7-map-title" x={pad} y={32 + i * 16}>
+            {line}
+          </text>
+        ))}
+      </>
+    );
+  const room = w - pad - 4;
+  const wide = emOf(t.number) * SMALL;
+  const word = scale < SCALE_MAX && wide <= room;
+  const mark = !word || wide + ICON + 4 <= room;
+  return (
+    <>
+      {mark ? <StateMark state={node.state} x={word ? pad : (w - ICON) / 2} y={(h - ICON) / 2} /> : null}
+      {word ? (
+        <text className="k-f7-map-num" x={mark ? pad + ICON + 4 : pad} y={h / 2 + 4}>
+          {t.number}
+        </text>
+      ) : null}
+    </>
+  );
+}
+
+export const MapCard = memo(function MapCard(p: NodeProps) {
+  const { node, at, scale } = p;
   return (
     <g className="k-f7-map-card" transform={`translate(${at.x} ${at.y})`} {...attrsOf(p)}>
-      <title>{`${t.number} ${t.title}`}</title>
+      <title>{`${node.ticket.number} ${node.ticket.title}`}</title>
       <rect className="k-f7-map-face" width={at.w} height={at.h} rx={8} strokeWidth={1} />
       <rect className="k-f7-map-side" width={4} height={at.h} rx={2} />
-      {small ? (
-        <>
-          <StateMark state={node.state} x={pad + 2} y={at.h / 2 - 16} size={32} />
-          <text className="k-f7-map-big" x={pad + 44} y={at.h / 2 + 8}>
-            {t.number}
-          </text>
-        </>
+      {scale === 1 ? (
+        <FullBody node={node} />
       ) : (
-        <>
-          <text className="k-f7-map-num" x={pad} y={19}>
-            {t.number}
-          </text>
-          <StateMark state={node.state} x={at.w - pad - SMALL * 4.5 - ICON - 2} y={8} />
-          <text className="k-f7-map-state" x={at.w - pad} y={19} textAnchor="end">
-            {STATE_LABEL[node.state]}
-          </text>
-          {linesOf(t.title, room / TITLE, 2).map((line, i) => (
-            <text key={i} className="k-f7-map-title" x={pad} y={39 + i * 17}>
-              {line}
-            </text>
-          ))}
-          {t.stage ? (
-            <g transform={`translate(${pad} ${at.h - 19}) scale(8)`}>
-              <ColorRect color={colorOf(t.stage)} width={1} />
-            </g>
-          ) : null}
-          <text className="k-f7-map-sub" x={pad + 13} y={at.h - 11}>
-            {cutTo([t.stage?.name, t.assignee?.display_name].filter(Boolean).join("・"), (room - 70) / SMALL)}
-          </text>
-          {late(node) ? (
-            <Flame
-              className="k-f7-map-late"
-              x={at.w - pad - 48}
-              y={at.h - 22}
-              width={13}
-              height={13}
-              aria-hidden="true"
-            />
-          ) : null}
-          <text
-            className="k-f7-map-due"
-            x={at.w - pad}
-            y={at.h - 11}
-            textAnchor="end"
-            data-late={late(node) || undefined}
-          >
-            {dueText(node)}
-          </text>
-        </>
+        <g transform={`scale(${scale})`}>
+          <ShortBody node={node} scale={scale} />
+        </g>
       )}
       {p.port ? (
         <g className="k-f7-map-port" data-map-port="" aria-hidden="true">
@@ -152,116 +194,154 @@ export const MapCard = memo(function MapCard(p: NodeProps) {
   );
 });
 
+/** 名前の下に棒を置ける高さが在るか */
+const hasFoot = (scale: number): boolean => scale <= 2.5;
+
+/** 見出しの中身：名前（2 行まで）と、foot（帯は進み具合・囲みは印）。入らない倍率では番号だけ、さらに引くと foot の絵だけ */
+function HeadName({ name, short, scale }: { name: string; short: string; scale: number }) {
+  const pad = scale === 1 ? 12 : 8;
+  const room = CARD.w / scale - pad * 2;
+  const size = scale === 1 ? NAME : TITLE;
+  const lines = scale <= 1.25 ? 2 : 1;
+  const top = scale === 1 ? 24 : hasFoot(scale) ? 16 : CARD.h / scale / 2 + 4;
+  if (scale >= SCALE_MAX) return null;
+  const text = scale > 2 ? short : name;
+  return linesOf(text, room / size, lines).map((line, i) => (
+    <text
+      key={i}
+      className={scale === 1 ? "k-f7-map-band-name" : "k-f7-map-title"}
+      x={pad}
+      y={top + i * (scale === 1 ? 19 : 16)}
+    >
+      {line}
+    </text>
+  ));
+}
+
 /** 囲みの頭（帯の中の、子を持つチケット） */
-export const MapFrameHead = memo(function MapFrameHead(p: NodeProps) {
-  const { node, at } = p;
+export const MapFrameHead = memo(function MapFrameHead({ node, at, scale, ...rest }: NodeProps) {
+  const name = `${node.ticket.number} ${node.ticket.title}`;
+  const h = at.h / scale;
+  const pad = scale === 1 ? 12 : 8;
   return (
-    <g className="k-f7-map-head" transform={`translate(${at.x} ${at.y})`} {...attrsOf(p)}>
-      <title>{`${node.ticket.number} ${node.ticket.title}`}</title>
-      <rect className="k-f7-map-head-face" width={Math.min(at.w, HEAD_TEXT + 60)} height={at.h} rx={6} />
-      <StateMark state={node.state} x={12} y={9} />
-      <text className="k-f7-map-head-text" x={32} y={21}>
-        {cutTo(`${node.ticket.number} ${node.ticket.title}`, HEAD_TEXT / TITLE)}
-      </text>
+    <g className="k-f7-map-head" transform={`translate(${at.x} ${at.y})`} {...attrsOf({ node, at, scale, ...rest })}>
+      <title>{name}</title>
+      <rect className="k-f7-map-head-face" width={at.w} height={at.h} rx={8} strokeWidth={1} />
+      <g transform={`scale(${scale})`}>
+        <HeadName name={name} short={node.ticket.number} scale={scale} />
+        {scale === 1 || scale >= SCALE_MAX ? <StateMark state={node.state} x={pad} y={h - ICON - 4} /> : null}
+        {scale === 1 ? (
+          <text className="k-f7-map-state" x={pad + ICON + 4} y={h - 7}>
+            {STATE_LABEL[node.state]}
+          </text>
+        ) : null}
+      </g>
     </g>
   );
 });
 
-function Progress({ done, total }: { done: number; total: number }) {
+function Progress({ done, total, width }: { done: number; total: number; width: number }) {
   return (
     <>
-      <rect className="k-f7-map-bar" width={BAR} height={8} rx={4} />
+      <rect className="k-f7-map-bar" width={width} height={BAR.h} rx={BAR.h / 2} />
       {done > 0 && total > 0 ? (
-        <rect className="k-f7-map-bar-done" width={(BAR * done) / total} height={8} rx={4} />
+        <rect className="k-f7-map-bar-done" width={(width * done) / total} height={BAR.h} rx={BAR.h / 2} />
       ) : null}
     </>
   );
 }
 
-/** 帯の頭の字と進み具合。帯の頭がチケットなら押せる */
+/** 帯の見出し：名前と進み具合。見出しがチケットなら押せる */
 export function MapBandHead({
   box,
   flags,
+  scale,
 }: {
   box: BandBox;
   flags: (NodeFlags & { node: MapNode; at: Placed }) | null;
+  scale: number;
 }) {
-  const { band } = box;
-  const name = cutTo(band.name, HEAD_TEXT / 14);
+  const { band, head } = box;
   const count = `${band.total} 件のうち ${band.done} 件が終わった`;
+  const pad = scale === 1 ? 12 : 8;
+  const w = head.w / scale;
+  const h = head.h / scale;
+  const barY = scale === 1 ? 54 : scale >= SCALE_MAX ? (h - BAR.h) / 2 : h - BAR.h - 4;
   const body = (
     <>
-      <text className="k-f7-map-band-name" x={16} y={30}>
-        {name}
-      </text>
-      <g transform={`translate(${HEAD_TEXT + 32} 20)`}>
-        <Progress done={band.done} total={band.total} />
+      <rect className="k-f7-map-head-face" width={head.w} height={head.h} rx={8} strokeWidth={1} />
+      <g transform={`scale(${scale})`}>
+        <HeadName name={band.name} short={flags?.node.ticket.number ?? band.name} scale={scale} />
+        {hasFoot(scale) || scale >= SCALE_MAX ? (
+          <g transform={`translate(${pad} ${barY})`}>
+            <Progress done={band.done} total={band.total} width={Math.min(BAR.w, w - pad * 2)} />
+          </g>
+        ) : null}
+        {scale === 1 ? (
+          <text className="k-f7-map-band-count" x={pad} y={80}>
+            {count}
+          </text>
+        ) : null}
       </g>
-      <text className="k-f7-map-band-count" x={HEAD_TEXT + BAR + 44} y={29}>
-        {count}
-      </text>
     </>
   );
-  if (!flags) return <g transform={`translate(${box.x} ${box.y})`}>{body}</g>;
-  const p: NodeProps = { ...flags, small: false, port: false };
+  const place = `translate(${head.x} ${head.y})`;
+  if (!flags)
+    return (
+      <g transform={place}>
+        <title>{`${band.name}、${count}`}</title>
+        {body}
+      </g>
+    );
   return (
     <g
       className="k-f7-map-head"
-      transform={`translate(${box.x} ${box.y})`}
-      {...attrsOf(p)}
+      transform={place}
+      {...attrsOf({ ...flags, scale, port: false })}
       aria-label={`${labelOf(flags.node)}、${count}`}
     >
-      <title>{band.name}</title>
-      <rect className="k-f7-map-head-face" x={8} y={6} width={HEAD_TEXT + 12} height={flags.at.h - 12} rx={6} />
+      <title>{`${band.name}、${count}`}</title>
       {body}
     </g>
   );
 }
 
-/** 線の出る点と入る点。頭の箱は帯の幅いっぱいなので、名前の右から出す */
-export const outOf = (p: Placed): { x: number; y: number } => ({
-  x: p.x + (p.kind === "card" ? p.w : Math.min(p.w, HEAD_TEXT + 60)),
-  y: p.y + p.h / 2,
-});
-export const intoOf = (p: Placed): { x: number; y: number } => ({
-  x: p.x + (p.kind === "band" ? 8 : 0),
-  y: p.y + p.h / 2,
-});
+/** 線の出る側と入る側の真ん中（引いている間の線に使う） */
+export const outOf = (p: Placed): Point => ({ x: p.x + p.w, y: p.y + p.h / 2 });
+export const intoOf = (p: Placed): Point => ({ x: p.x, y: p.y + p.h / 2 });
 
-/** 左から右へのなめらかな線。相手が左に在る時は、外へふくらませて回り込む */
-export function curve(a: { x: number; y: number }, b: { x: number; y: number }): string {
+/** 引いている間の線。置いた後の線の道は map-route.ts が決める */
+export function curve(a: Point, b: Point): string {
   const bend = b.x > a.x + 8 ? Math.max(20, (b.x - a.x) / 2) : Math.min(160, 60 + (a.x - b.x) / 4);
   return `M${a.x} ${a.y}C${a.x + bend} ${a.y} ${b.x - bend} ${b.y} ${b.x} ${b.y}`;
 }
-/** 線が通る四角（見えている分だけ描くため） */
-export function spanOf(a: Placed, b: Placed): Rect {
-  const from = outOf(a);
-  const to = intoOf(b);
-  const x = Math.min(from.x, to.x) - 160;
-  const y = Math.min(from.y, to.y) - 8;
-  return { x, y, w: Math.abs(from.x - to.x) + 320, h: Math.abs(from.y - to.y) + 16 };
-}
+
+/** 引いて見ている時も線と矢じりが消えない太さ */
+export const thickOf = (scale: number): number => Math.min(2, scale);
 
 export interface EdgeProps {
-  from: Placed;
-  to: Placed;
+  /** つながりの id */
+  id: string;
+  points: readonly Point[];
   /** 先の物が終わった線 */
   done: boolean;
   draft: boolean;
   tone: Tone;
   /** 矢じりの id の頭 */
   tip: string;
+  scale: number;
 }
-export const MapEdge = memo(function MapEdge({ from, to, done, draft, tone, tip }: EdgeProps) {
+export const MapEdge = memo(function MapEdge({ id, points, done, draft, tone, tip, scale }: EdgeProps) {
   const kind = tone === "near" ? "near" : done ? "done" : "open";
   return (
     <path
       className="k-f7-map-edge"
-      d={curve(outOf(from), intoOf(to))}
+      d={pathOf(points)}
+      data-map-edge={id}
       data-kind={kind}
       data-tone={tone}
       data-draft={draft || undefined}
-      strokeWidth={kind === "near" ? 2.5 : 1.5}
+      strokeWidth={(kind === "near" ? 2.5 : 1.5) * thickOf(scale)}
       strokeDasharray={draft ? "6 4" : undefined}
       markerEnd={`url(#${tip}-${kind})`}
     />
@@ -269,7 +349,7 @@ export const MapEdge = memo(function MapEdge({ from, to, done, draft, tone, tip 
 });
 
 export const TIPS = ["open", "done", "near"] as const;
-export function MapTips({ tip }: { tip: string }) {
+export function MapTips({ tip, scale }: { tip: string; scale: number }) {
   return (
     <defs>
       {TIPS.map((k) => (
@@ -279,8 +359,8 @@ export function MapTips({ tip }: { tip: string }) {
           viewBox="0 0 8 8"
           refX={7}
           refY={4}
-          markerWidth={9}
-          markerHeight={9}
+          markerWidth={9 * thickOf(scale)}
+          markerHeight={9 * thickOf(scale)}
           markerUnits="userSpaceOnUse"
           orient="auto"
         >

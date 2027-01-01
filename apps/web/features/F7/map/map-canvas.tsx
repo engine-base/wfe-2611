@@ -13,7 +13,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { meets, neighborOf, type MapLayout, type Placed, type Rect } from "./map-layout";
+import { meets, neighborOf, spanOf, type MapLayout, type Placed, type Rect } from "./map-layout";
 import { chainOf, type MapGraph } from "./map-model";
 import {
   MapBandHead,
@@ -24,15 +24,15 @@ import {
   curve,
   intoOf,
   outOf,
-  spanOf,
+  scaleFor,
   type NodeFlags,
   type Tone,
 } from "./map-parts";
 import { mapIdOf, useMapPointer } from "./use-map-pointer";
 import { useMapView } from "./use-map-view";
 
-/** これより引いたら、番号と印だけにする */
-const SMALL_AT = 0.5;
+/** これより引いたら、線を引く丸を出さない（狙えない大きさになる） */
+const PORT_SCALE = 1.6;
 /** 見えている所の外側に、先に描いておく幅（地図の点） */
 const MARGIN = 240;
 const ZOOM_STEP = 1.25;
@@ -63,7 +63,15 @@ export function MapCanvas(p: MapCanvasProps) {
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const tip = `k-map-${useId().replace(/[^\w-]/g, "")}`;
-  const map = useMapView(box, layout, p.resetKey);
+  const todo = useMemo(
+    () =>
+      [...layout.placed.values()].filter((at) => {
+        const state = graph.nodes.get(at.id)?.state;
+        return at.kind === "card" && (state === "ready" || state === "doing");
+      }),
+    [graph, layout],
+  );
+  const map = useMapView(box, layout, p.resetKey, todo);
   const { view, size, reveal } = map;
   const { pull, wasDrag, handlers } = useMapPointer(map, onConnect);
   const [over, setOver] = useState<string | null>(null);
@@ -78,7 +86,7 @@ export function MapCanvas(p: MapCanvasProps) {
   // 選んだ箱を見える所へ（横の面の並びや、探した結果から選んだ時も）
   useEffect(() => {
     const at = selected ? layout.placed.get(selected) : undefined;
-    if (at) reveal(at.kind === "card" ? at : { ...at, w: 1 });
+    if (at) reveal(at);
   }, [selected, layout, reveal, size]);
   // キーで移った先は、描かれてから焦点を渡す
   useEffect(() => {
@@ -105,16 +113,15 @@ export function MapCanvas(p: MapCanvasProps) {
     selected: id === selected,
     target: pull ? pull.over === id && pull.from !== id : linkFrom !== null && linkFrom !== id,
   });
-  const small = view.k < SMALL_AT;
+  const scale = scaleFor(view.k);
 
   const edges = graph.links
     .flatMap((l) => {
-      const from = layout.placed.get(l.to_ticket_id);
-      const to = layout.placed.get(l.from_ticket_id);
-      if (!from || !to || !inView(spanOf(from, to))) return [];
-      const near = chain !== null && chain.has(from.id) && chain.has(to.id);
+      const points = layout.routes.get(l.id);
+      if (!points || !inView(spanOf(points))) return [];
+      const near = chain !== null && chain.has(l.to_ticket_id) && chain.has(l.from_ticket_id);
       const tone: Tone = !chain ? undefined : near ? "near" : "far";
-      return [{ l, from, to, tone, done: graph.nodes.get(from.id)?.state === "done" }];
+      return [{ l, points, tone, done: graph.nodes.get(l.to_ticket_id)?.state === "done" }];
     })
     .sort((a, b) => Number(a.tone === "near") - Number(b.tone === "near"));
 
@@ -153,14 +160,14 @@ export function MapCanvas(p: MapCanvasProps) {
     goTo.current = next;
     setActive(next);
     setOver(next);
-    reveal(at.kind === "card" ? at : { ...at, w: 1 });
+    reveal(at);
   };
 
   const placed = [...layout.placed.values()];
   const nodeOf = (at: Placed) => graph.nodes.get(at.id);
   const pullFrom = pull ? layout.placed.get(pull.from) : undefined;
   const pullTo = pull?.over && pull.over !== pull.from ? layout.placed.get(pull.over) : undefined;
-  const port = onConnect !== undefined && linkFrom === null;
+  const port = onConnect !== undefined && linkFrom === null && scale <= PORT_SCALE;
 
   return (
     <div ref={box} className="k-f7-map-canvas" role="region" aria-label="チケットの地図">
@@ -178,7 +185,7 @@ export function MapCanvas(p: MapCanvasProps) {
         onBlur={() => setOver(null)}
         {...handlers}
       >
-        <MapTips tip={tip} />
+        <MapTips tip={tip} scale={scale} />
         <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
           {layout.bands.map((b) =>
             inView(b) ? (
@@ -208,20 +215,30 @@ export function MapCanvas(p: MapCanvasProps) {
               />
             ) : null,
           )}
-          {edges.map(({ l, from, to, tone, done }) => (
-            <MapEdge key={l.id} from={from} to={to} done={done} draft={l.draft ?? false} tone={tone} tip={tip} />
+          {edges.map(({ l, points, tone, done }) => (
+            <MapEdge
+              key={l.id}
+              id={l.id}
+              points={points}
+              done={done}
+              draft={l.draft ?? false}
+              tone={tone}
+              tip={tip}
+              scale={scale}
+            />
           ))}
           {layout.bands.map((b) => {
             const at = b.band.headId ? layout.placed.get(b.band.headId) : undefined;
             const node = at ? nodeOf(at) : undefined;
-            if (!inView({ ...b, h: 48 }) && home !== at?.id) return null;
-            return <MapBandHead key={b.band.key} box={b} flags={at && node ? { ...flagsOf(at.id), node, at } : null} />;
+            if (!inView(b.head) && home !== at?.id) return null;
+            const flags = at && node ? { ...flagsOf(at.id), node, at } : null;
+            return <MapBandHead key={b.band.key} box={b} flags={flags} scale={scale} />;
           })}
           {placed.map((at) => {
             const node = nodeOf(at);
             if (at.kind === "band" || !node || (!inView(at) && at.id !== home)) return null;
             const Part = at.kind === "frame" ? MapFrameHead : MapCard;
-            return <Part key={at.id} node={node} at={at} small={small} port={port && !small} {...flagsOf(at.id)} />;
+            return <Part key={at.id} node={node} at={at} scale={scale} port={port} {...flagsOf(at.id)} />;
           })}
           {pull && pullFrom ? (
             <path

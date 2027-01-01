@@ -5,7 +5,9 @@
     "apps/web/features/F7/map/map-bands.ts",
     "apps/web/features/F7/map/map-layout.ts",
     "apps/web/features/F7/map/map-model.ts",
-    "apps/web/features/F7/map/map-text.ts"
+    "apps/web/features/F7/map/map-route.ts",
+    "apps/web/features/F7/map/map-text.ts",
+    "apps/web/features/F7/map/use-map-view.ts"
    ],
    "tests": [
     "apps/web/test/k2073-ticket-map.test.ts",
@@ -21,8 +23,7 @@
     "apps/web/features/F7/map/map-tools.tsx",
     "apps/web/features/F7/map/map.css",
     "apps/web/features/F7/map/ticket-map.tsx",
-    "apps/web/features/F7/map/use-map-pointer.ts",
-    "apps/web/features/F7/map/use-map-view.ts"
+    "apps/web/features/F7/map/use-map-pointer.ts"
    ],
    "tests": [
     "apps/web/tests/k/k2073-ticket-map.spec.ts"
