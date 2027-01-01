@@ -12583,6 +12583,15 @@
    "tests": [
     "apps/api/test/k2072-same-tenant.test.ts"
    ]
+  },
+  {
+   "paths": [
+    "packages/db/migrations/20270101233000_session_seen_quiet.sql"
+   ],
+   "tests": [
+    "apps/api/test/k2072-session-seen.test.ts",
+    "apps/api/test/k233_session_resolve.test.ts"
+   ]
   }
  ],
  "reads_ok": {

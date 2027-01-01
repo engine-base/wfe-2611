@@ -454,4 +454,5 @@ export const MIGRATIONS = [
   "20261230210000_talk_view_snapshot.sql",
   "20270101060000_connection_bytes.sql",
   "20270101061000_same_tenant_shared.sql",
+  "20270101233000_session_seen_quiet.sql",
 ] as const;
