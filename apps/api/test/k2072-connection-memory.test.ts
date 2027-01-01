@@ -48,7 +48,10 @@ async function fresh(): Promise<void> {
   for (let i = 0; i < 100 && k.h.pool.totalCount > 0; i += 1) await wait(50);
   expect(k.h.pool.totalCount).toBe(0);
 }
-/** 1 本の接続に同じ仕事を settle 回・until 回まで流し、その間の増えを見る */
+/** 1 本の接続に同じ仕事を settle 回・until 回まで流し、その間の増えを見る。
+ *  比べる元は、settle 回までの後ろ半分でいちばん大きい所：覚えた計画は途中で捨てられて次の回に作り直されるので、捨てた直後の
+ *  1 点と比べると、増えていないのに増えたと見える（CI 53153792824：10 回目だけ 3,151 KB・20 回目 3,643 KB・いつもは両方 3,771 KB）。
+ *  本当に増え続ける物では settle 回目がいちばん大きいので、見つける力は同じ */
 async function steady(label: string, once: () => Promise<void>, settle: number, until: number): Promise<void> {
   await fresh();
   const now = () => k.onPool(k.memory);
@@ -58,10 +61,13 @@ async function steady(label: string, once: () => Promise<void>, settle: number, 
   for (let i = 1; i <= until; i += 1) {
     await once();
     if (i === 1) say(`${label} 1 回`, short(await now()));
-    if (i === settle) at = await now();
+    if (i > settle / 2 && i <= settle) {
+      const m = await now();
+      if (m.totalKB > at.totalKB) at = m;
+    }
   }
   const end = await now();
-  say(`${label} ${settle} 回`, short(at));
+  say(`${label} ${settle} 回まで`, short(at));
   say(`${label} ${until} 回`, { ms: Date.now() - t0, ...short(end) });
   say(`${label} 答え`, Object.fromEntries(k.seen));
   k.seen.clear();
