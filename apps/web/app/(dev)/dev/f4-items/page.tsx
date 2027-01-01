@@ -96,8 +96,7 @@ function ItemsHost() {
         <form className="k-f4d-page" noValidate onSubmit={(e) => e.preventDefault()}>
           <header className="k-f4d-head">
             <h1>チケットを作る</h1>
-            {/* 本物の作る面は会社の項目を読み終えてから出る（loadChoices）。ここも届くまで押せない形にする（K-2072） */}
-            <Button type="button" onClick={make} disabled={state === "loading"}>
+            <Button type="button" onClick={make}>
               作る
             </Button>
           </header>

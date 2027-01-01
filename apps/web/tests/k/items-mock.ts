@@ -312,6 +312,8 @@ export async function openHost(page: Page, o: OpenOptions): Promise<void> {
   const res = await page.goto(`${o.mode === "create" ? HOST : `${HOST}/detail`}?${q.toString()}`);
   expect(res?.status(), "開発用の頁 /dev/f4-items").toBe(200);
   await expect(o.mode === "create" ? grid(page) : panel(page)).toBeVisible();
+  // 表は会社の項目が届く前に出る。届く前に押すと、項目の無い表として通ってしまう（読めないときも読み中は終わる）
+  if (o.mode === "create") await expect(grid(page)).toHaveAttribute("aria-busy", "false");
   await page.evaluate(() => document.fonts.ready);
 }
 
