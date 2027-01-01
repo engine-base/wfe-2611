@@ -101,8 +101,8 @@
   border: var(--k-c-list-search-seg-border);
   border-radius: var(--k-c-list-search-seg-radius);
 }
-.k-f7-map-seg > button,
-.k-f7-map-zoom > button {
+.k-f7-map-seg-btn,
+.k-f7-map-zoom-btn {
   display: inline-flex;
   align-items: center;
   gap: var(--k-s-xs);
@@ -116,7 +116,7 @@
   font-size: var(--k-c-list-search-seg-item-text);
   cursor: pointer;
 }
-.k-f7-map-seg > button[aria-pressed="true"] {
+.k-f7-map-seg-btn[aria-pressed="true"] {
   background: var(--k-primary);
   color: var(--k-on-primary);
 }
@@ -192,12 +192,12 @@
   min-width: var(--k-s-xl);
   text-align: center;
 }
-.k-f7-map-zoom > button:hover,
-.k-f7-map-seg > button:not([aria-pressed="true"]):hover {
+.k-f7-map-zoom-btn:hover,
+.k-f7-map-seg-btn:not([aria-pressed="true"]):hover {
   background: var(--k-select);
 }
-.k-f7-map-zoom > button:focus-visible,
-.k-f7-map-seg > button:focus-visible {
+.k-f7-map-zoom-btn:focus-visible,
+.k-f7-map-seg-btn:focus-visible {
   outline-offset: calc(var(--k-s-xs) / -2);
 }
 .k-f7-map-none {

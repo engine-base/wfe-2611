@@ -255,14 +255,26 @@ export function MapCanvas(p: MapCanvasProps) {
       </svg>
       {p.children}
       <div className="k-f7-map-zoom" role="group" aria-label="地図の大きさ">
-        <button type="button" aria-label="小さくする" title="小さくする" onClick={() => map.zoom(1 / ZOOM_STEP)}>
+        <button
+          type="button"
+          className="k-f7-map-zoom-btn"
+          aria-label="小さくする"
+          title="小さくする"
+          onClick={() => map.zoom(1 / ZOOM_STEP)}
+        >
           <Minus size={16} aria-hidden="true" />
         </button>
         <span aria-live="polite">{Math.round(view.k * 100)}%</span>
-        <button type="button" aria-label="大きくする" title="大きくする" onClick={() => map.zoom(ZOOM_STEP)}>
+        <button
+          type="button"
+          className="k-f7-map-zoom-btn"
+          aria-label="大きくする"
+          title="大きくする"
+          onClick={() => map.zoom(ZOOM_STEP)}
+        >
           <Plus size={16} aria-hidden="true" />
         </button>
-        <button type="button" onClick={map.fitAll}>
+        <button type="button" className="k-f7-map-zoom-btn" onClick={map.fitAll}>
           <Maximize2 size={14} aria-hidden="true" />
           全体を見る
         </button>

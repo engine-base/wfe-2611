@@ -89,11 +89,21 @@ export function MapTools(p: MapToolsProps) {
           onChange={(v) => onFilter({ ...filter, bands: v })}
         />
         <div className="k-f7-map-seg" role="group" aria-label="見せ方">
-          <button type="button" aria-pressed={form === "map"} onClick={() => onForm("map")}>
+          <button
+            type="button"
+            className="k-f7-map-seg-btn"
+            aria-pressed={form === "map"}
+            onClick={() => onForm("map")}
+          >
             <Route size={14} aria-hidden="true" />
             地図
           </button>
-          <button type="button" aria-pressed={form === "list"} onClick={() => onForm("list")}>
+          <button
+            type="button"
+            className="k-f7-map-seg-btn"
+            aria-pressed={form === "list"}
+            onClick={() => onForm("list")}
+          >
             <List size={14} aria-hidden="true" />
             一覧
           </button>
