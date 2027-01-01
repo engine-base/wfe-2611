@@ -23,6 +23,18 @@ export interface OpenRequests {
   run: <T>(work: () => Promise<T>) => Promise<T>;
 }
 
+/** 聞いている分を waitUntil に渡す。渡せなければ false（大きさを聞くのは付け足しの仕事なので、ここの失敗を要求の答えに移さない） */
+function handOver(): boolean {
+  try {
+    const keep = keepAlive();
+    keep?.(poolsSettled());
+    return keep !== null;
+  } catch (e) {
+    console.warn("[api] 接続の大きさを聞いている分を waitUntil に渡せない。聞き終えてから返す:", (e as Error).message);
+    return false;
+  }
+}
+
 /** 関数は、開いている要求が 1 つも無くなると止まる。だから (1) 仕事をしている要求がある間だけ聞き、
  *  (2) 聞いている分が残っていれば、Vercel の waitUntil に渡して、答えは待たせずに返す。関数は渡した分が終わるまで止まらない。
  *  waitUntil が無い置き場では、最後に残った要求が聞いている分を待ってから返す（ほかの要求が残っていれば、その要求に任せる） */
@@ -32,16 +44,13 @@ export function openRequests(): OpenRequests {
   return {
     working: () => working,
     run: async (work) => {
-      const keep = keepAlive(); // 要求の文脈は、仕事の前に取っておく
       working += 1;
       open += 1;
       try {
         return await work();
       } finally {
         working -= 1;
-        if (keep) {
-          if (poolsAsking()) keep(poolsSettled());
-        } else while (open === 1 && poolsAsking()) await poolsSettled();
+        if (poolsAsking() && !handOver()) while (open === 1 && poolsAsking()) await poolsSettled();
         open -= 1;
       }
     },

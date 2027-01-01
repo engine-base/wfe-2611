@@ -258,7 +258,9 @@ export function backendLimiter(o: BackendLimit): BackendLimiter {
     } catch (e) {
       if (codeOf(e) === "57P01" || /connection terminated/i.test((e as Error).message)) {
         closedAt = now();
-        console.warn(`[db-limit] 線を超えた接続を閉じた。次は新しい接続で答える ${facts(k, busy)}`);
+        console.warn(
+          `[db-limit] 線を超えた接続を閉じた。次は新しい接続で答える（しばらく読んでいない接続を、読まずに閉じた時も） ${facts(k, busy)}`,
+        );
       } else {
         restUntil = now() + REST_MS;
         console.warn(

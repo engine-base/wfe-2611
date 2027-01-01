@@ -1,5 +1,5 @@
 // K-2072「DB の側の接続 1 本の上限」の試験（本物の Postgres の前に、束ね役の代わり _pooler.ts を置いて通す）。
-//   行 ID（K2072-LIM-001〜011・015・020〜025）は 11_tickets/K-2072.md の表と 1 対 1。
+//   行 ID（K2072-LIM-001〜011・015・020〜025・028）は 11_tickets/K-2072.md の表と 1 対 1。
 import { readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
@@ -424,6 +424,38 @@ describe("K-2072 DB の側の接続 1 本の上限", () => {
     await Promise.all(kept);
     expect(poolsAsking()).toBe(false);
     expect(requests.working()).toBe(0);
+  });
+
+  it("K2072-LIM-028 waitUntil が投げても、要求の答えは変わらず、聞き終えてから返す。要求の数も戻る", async () => {
+    const lines = quiet();
+    const key = Symbol.for("@vercel/request-context");
+    const holder = globalThis as unknown as Record<symbol, unknown>;
+    const before = holder[key];
+    ends.push(async () => void (holder[key] = before));
+    const requests = openRequests();
+    const pool = await poolOf({ maxBytes: HUGE, maxAgeMs: HOUR, ...always, requests: requests.working });
+    const broken = [
+      {
+        get: () => ({
+          waitUntil: () => {
+            throw new Error("渡せない");
+          },
+        }),
+      },
+      {
+        get: () => {
+          throw new Error("文脈が無い");
+        },
+      },
+    ];
+    for (const context of broken) {
+      holder[key] = context;
+      const answer = await requests.run(async () => (await pool.query<{ n: number }>("select 7 as n")).rows[0]!.n);
+      expect(answer).toBe(7);
+      expect(poolsAsking()).toBe(false);
+      expect(requests.working()).toBe(0);
+    }
+    expect(lines.filter((x) => x.includes("waitUntil に渡せない"))).toHaveLength(2);
   });
 
   it("K2072-LIM-010 線は環境変数で変えられ、形の違う値は起動で止まる。業務と認証の両方のプールに渡る", () => {
