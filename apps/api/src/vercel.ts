@@ -8,6 +8,7 @@ import { poolsAsking, poolsSettled } from "@kaname/db/pool";
 import { bootApi, type Booted } from "./server.js";
 import { edgeRequest } from "./edge.js";
 import { preflightOf } from "./cors.js";
+import { keepAlive } from "./features/F1/password-reset/after-reply.js";
 import { withBootTiming } from "./server-timing.js";
 
 /** 口の答えを配り先や途中に貯めさせない頭（K-262。app.ts の答えと同じ） */
@@ -16,27 +17,31 @@ const NO_STORE = { "Cache-Control": "private, no-store" } as const;
 export const VERCEL_POOL = { app: 3, auth: 2 } as const;
 
 export interface OpenRequests {
-  /** 仕事をしている要求の数（答えができて、聞いている分を待つだけの要求は数えない） */
+  /** 仕事をしている要求の数（答えができた後の要求は数えない） */
   working: () => number;
   /** 要求 1 つを最後まで見る。関数が止まる前に、接続の大きさを聞いている分を必ず終える（K-2072） */
   run: <T>(work: () => Promise<T>) => Promise<T>;
 }
 
 /** 関数は、開いている要求が 1 つも無くなると止まる。だから (1) 仕事をしている要求がある間だけ聞き、
- *  (2) 最後に残った要求は、聞いている分を待ってから答えを返す。ほかの要求が残っていれば、待つのはその要求に任せる */
+ *  (2) 聞いている分が残っていれば、Vercel の waitUntil に渡して、答えは待たせずに返す。関数は渡した分が終わるまで止まらない。
+ *  waitUntil が無い置き場では、最後に残った要求が聞いている分を待ってから返す（ほかの要求が残っていれば、その要求に任せる） */
 export function openRequests(): OpenRequests {
   let working = 0;
   let open = 0;
   return {
     working: () => working,
     run: async (work) => {
+      const keep = keepAlive(); // 要求の文脈は、仕事の前に取っておく
       working += 1;
       open += 1;
       try {
         return await work();
       } finally {
         working -= 1;
-        while (open === 1 && poolsAsking()) await poolsSettled();
+        if (keep) {
+          if (poolsAsking()) keep(poolsSettled());
+        } else while (open === 1 && poolsAsking()) await poolsSettled();
         open -= 1;
       }
     },

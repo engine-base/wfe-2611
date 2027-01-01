@@ -1,5 +1,5 @@
 // K-2072「DB の側の接続 1 本の上限」の試験（本物の Postgres の前に、束ね役の代わり _pooler.ts を置いて通す）。
-//   行 ID（K2072-LIM-001〜011・015・020〜022）は 11_tickets/K-2072.md の表と 1 対 1。
+//   行 ID（K2072-LIM-001〜011・015・020〜025）は 11_tickets/K-2072.md の表と 1 対 1。
 import { readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
@@ -77,6 +77,15 @@ async function startAuthPooler() {
 }
 /** 同じ役の接続ができて 1 秒は閉じない決まりを、前の試験の接続に当てない */
 const apart = () => new Promise((ok) => setTimeout(ok, 1_100));
+/** 大きさを読む関数を、答えに s 秒かかる物に差し替える（試験の終わりに元へ戻す） */
+async function slowRead(s: number) {
+  const was = await admin.query<{ def: string }>(
+    "select pg_get_functiondef('app.connection_bytes()'::regprocedure) as def",
+  );
+  ends.push(() => admin.query(was.rows[0]!.def));
+  await admin.query(`create or replace function app.connection_bytes() returns bigint language sql volatile security definer
+    set search_path = pg_catalog, pg_temp as $$ select pg_sleep(${s}); select 1000000::bigint $$`);
+}
 const pidOf = async (p: pg.Pool) => (await p.query<{ pid: number }>("select pg_backend_pid() as pid")).rows[0]!.pid;
 
 describe("K-2072 DB の側の接続 1 本の上限", () => {
@@ -252,7 +261,7 @@ describe("K-2072 DB の側の接続 1 本の上限", () => {
     expect(pooler.opened.length).toBeGreaterThan(1);
   });
 
-  it("K2072-LIM-015 Vercel の入口は、大きさを聞き終えてから答えを返す（返した後は関数が止まり、答えを受け取れない）", async () => {
+  it("K2072-LIM-015 waitUntil が無い置き場では、Vercel の入口は、大きさを聞き終えてから答えを返す（返した後は関数が止まり、答えを受け取れない）", async () => {
     const lines = quiet();
     const pool = await poolOf({ maxBytes: TINY, maxAgeMs: HOUR, ...always });
     const app = {
@@ -320,7 +329,7 @@ describe("K-2072 DB の側の接続 1 本の上限", () => {
     expect(server).toMatch(/o\.requests \? \{ requests: o\.requests \}/);
   });
 
-  it("K2072-LIM-022 要求が重なっている間は、先に終わった要求は待たず、最後に残った要求が聞き終わりを待つ", async () => {
+  it("K2072-LIM-022 waitUntil が無い置き場で要求が重なっている間は、先に終わった要求は待たず、最後に残った要求が聞き終わりを待つ", async () => {
     quiet();
     const requests = openRequests();
     const pool = await poolOf({ maxBytes: HUGE, maxAgeMs: HOUR, ...always, requests: requests.working }, { max: 2 });
@@ -342,6 +351,78 @@ describe("K-2072 DB の側の接続 1 本の上限", () => {
     holder.release();
     expect(poolsAsking()).toBe(false); // 要求が無いので聞かない
     await expect(requests.run(() => Promise.reject(new Error("試験")))).rejects.toThrow("試験");
+    expect(requests.working()).toBe(0);
+  });
+
+  it("K2072-LIM-023 しばらく大きさを読んでいない接続は、読まずに閉じる。ほかの接続ができた直後なら、読まず閉じずに次の回へ回す", async () => {
+    const lines = quiet();
+    let draw = 1; // 1 なら聞かない、0 なら聞く
+    const limit = { maxBytes: HUGE, maxAgeMs: HOUR, unreadMs: 1_000, every: 1, random: () => draw };
+    const pool = await poolOf(limit);
+    await slowRead(3); // 読みに行けば 1 秒の上限を超え、「聞けなかった」になる
+    const askOnce = async () => {
+      draw = 0;
+      const pid = await pidOf(pool);
+      draw = 1;
+      await poolsSettled();
+      return pid;
+    };
+    const first = await pidOf(pool);
+    await apart();
+    const url = new URL(ADMIN);
+    url.username = "kaname_app";
+    url.password = "kaname_app";
+    const other = new pg.Client({ connectionString: url.toString() });
+    await other.connect();
+    try {
+      expect(await askOnce()).toBe(first);
+      expect(await pidOf(pool)).toBe(first);
+      expect(lines.join("\n")).not.toMatch(/閉じた|聞けなかった/);
+      await apart();
+    } finally {
+      await other.end();
+    }
+    expect(await askOnce()).toBe(first);
+    expect(await pidOf(pool)).not.toBe(first);
+    expect(lines.join("\n")).toContain("線を超えた接続を閉じた");
+    expect(lines.join("\n")).not.toContain("聞けなかった");
+  });
+
+  it("K2072-LIM-024 読んで小さかった接続は、そこから数え直す。使われ続けて読まれている間は、作ってから長くても閉じない", async () => {
+    const lines = quiet();
+    const pool = await poolOf({ maxBytes: HUGE, maxAgeMs: HOUR, unreadMs: 3_000, ...always });
+    const pid = await pidOf(pool);
+    for (let i = 0; i < 4; i += 1) {
+      await new Promise((ok) => setTimeout(ok, 1_000));
+      expect(await pidOf(pool)).toBe(pid);
+    }
+    expect(lines.join("\n")).not.toMatch(/閉じた|聞けなかった/);
+  });
+
+  it("K2072-LIM-025 Vercel の関数では、大きさを聞き終えるのを待たずに答えを返し、聞いている分は waitUntil に渡す", async () => {
+    quiet();
+    const key = Symbol.for("@vercel/request-context");
+    const kept: Promise<unknown>[] = [];
+    const holder = globalThis as unknown as Record<symbol, unknown>;
+    const before = holder[key];
+    ends.push(async () => void (holder[key] = before));
+    holder[key] = { get: () => ({ waitUntil: (p: Promise<unknown>) => void kept.push(p) }) };
+    await slowRead(0.5);
+    const pool = await poolOf({ maxBytes: HUGE, maxAgeMs: HOUR, ...always });
+    const app = {
+      fetch: async () => {
+        await pool.query("select 1");
+        return new Response("ok");
+      },
+    };
+    const requests = openRequests();
+    const boot = async () => ({ app }) as unknown as Awaited<ReturnType<typeof bootApi>>;
+    const handle = vercelFetch(boot, undefined, [], requests);
+    expect((await handle(new Request("http://api.test/api/v1/me"))).status).toBe(200);
+    expect(poolsAsking()).toBe(true); // まだ聞いている間に、答えは返っている
+    expect(kept).toHaveLength(1);
+    await Promise.all(kept);
+    expect(poolsAsking()).toBe(false);
     expect(requests.working()).toBe(0);
   });
 
