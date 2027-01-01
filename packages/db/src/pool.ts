@@ -73,6 +73,10 @@ export interface DbCount {
   slowestMs?: number;
   /** そのいちばん長い文が、新しい接続の最初の文だったか（つないだ直後に束ね役の側で待たされた印・K-2072） */
   slowestFresh?: boolean;
+  /** 取引の外で始めた文（begin など）のうち、いちばん長い物（ms・K-2072）。束ね役が裏の接続を当てる順番待ちは、ここにだけ出る */
+  beginMs?: number;
+  /** 取引の中の文のうち、いちばん長い物（ms・K-2072）。裏の接続はもう決まっているので、長ければ DB の側が遅い */
+  insideMs?: number;
   /** この要求でログインのセッションが解けた（markDbSession が立てる）。Server-Timing はこれが立った答えにだけ付ける */
   session?: boolean;
 }
@@ -105,10 +109,13 @@ function countClient(client: pg.PoolClient): pg.PoolClient {
     const count = counting.getStore();
     if (!count) return orig(...a);
     count.statements += 1;
+    const inside = (c as { getTransactionStatus?: () => string | null }).getTransactionStatus?.() === "T";
     const t0 = performance.now();
     const done = () => {
       const took = performance.now() - t0;
       count.ms += took;
+      if (inside) count.insideMs = Math.max(count.insideMs ?? 0, took);
+      else count.beginMs = Math.max(count.beginMs ?? 0, took);
       if (took > (count.slowestMs ?? 0)) {
         count.slowestMs = took;
         count.slowestFresh = first;

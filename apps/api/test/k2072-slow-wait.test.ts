@@ -65,6 +65,30 @@ describe("K-2072 待ちの内訳を数える", () => {
   });
 });
 
+describe("K-2072 取引の外と中で、いちばん長い文を分ける", () => {
+  it("K2072-UT-022 取引を始める文の待ちは begin、始まった後の文は inside に残す", async () => {
+    let status = "I";
+    const client = {
+      query: async (text: string) => {
+        await sleep(text === "begin" ? 60 : 20);
+        status = text === "commit" ? "I" : "T";
+        return { rows: [] };
+      },
+      getTransactionStatus: () => status,
+      release: () => undefined,
+    };
+    const pool = countQueries({ connect: async () => client } as unknown as pg.Pool);
+    const count = zero();
+    await withDbCount(count, async () => {
+      const c = await pool.connect();
+      for (const text of ["begin", "select 1", "commit"]) await c.query(text);
+    });
+    expect(count.beginMs).toBeGreaterThanOrEqual(50);
+    expect(count.insideMs).toBeGreaterThanOrEqual(10);
+    expect(count.insideMs).toBeLessThan(count.beginMs ?? 0);
+  });
+});
+
 describe("K-2072 長く待った時だけ 1 行残す", () => {
   it("K2072-UT-017 合わせて 3 秒に届かなければ何も出さず、届いたら内訳を出す", () => {
     expect(slowWaitLine("GET", "/api/v1/tickets", 200, { statements: 4, ms: 1000, waitMs: 1999 })).toBeNull();
@@ -75,8 +99,12 @@ describe("K-2072 長く待った時だけ 1 行残す", () => {
         waitMs: 600,
         slowestMs: 19_000,
         slowestFresh: true,
+        beginMs: 19_000,
+        insideMs: 40.4,
       }),
-    ).toBe("[slow-db] POST /api/v1/auth/sign-up/verify 201 wait=600 db=20400 statements=30 slowest=19000 fresh=true");
+    ).toBe(
+      "[slow-db] POST /api/v1/auth/sign-up/verify 201 wait=600 db=20400 statements=30 slowest=19000 fresh=true begin=19000 inside=40",
+    );
   });
 
   it("K2072-UT-018 道の中の id・手がかりは記録に出さない", () => {
