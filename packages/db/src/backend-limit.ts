@@ -18,14 +18,21 @@ export interface BackendLimit {
   every?: number;
   /** 聞く文の答えを待つ上限（ms）。超えたら、その接続は捨てる */
   answerMs?: number;
+  /** 今、仕事をしている要求の数。0 の間は聞かない。答えを返すと処理が止まる置き場（Vercel の関数）だけが渡す：
+   *  要求の外（答えを返した後の仕事・OPTIONS で始めた組み立て）で聞くと、止まっている間の答えを受け取れない */
+  requests?: () => number;
   /** くじ（試験だけが差し替える） */
   random?: () => number;
   /** 進むだけの時計（ms・試験だけが差し替える） */
   now?: () => number;
+  /** 壁の時計（ms・試験だけが差し替える） */
+  wall?: () => number;
 }
 
 const EVERY = 10;
 const ANSWER_MS = 1_000; // ふだんは 3〜4 ms
+/** 時計が予定よりこれだけ遅れて鳴ったら、その間こちらが止まっていた（関数の休み・処理の詰まり）とみなす */
+const LATE_MS = 250;
 /** 聞けなかった（答えが来ない等）後、このプールで聞くのを休む間。DB が詰まっている時に、聞く文で詰まりを足さない */
 const REST_MS = 60_000;
 /** 大きさを読めないと言われた後、また大きさで聞いてみるまで（配った直後で関数がまだ無かった時に戻れるように） */
@@ -59,7 +66,64 @@ const BY_SIZE = {
 } as const;
 const BY_AGE = closeSql("0::float8");
 
-type Run = (q: pg.QueryConfig & { query_timeout: number }) => Promise<unknown>;
+type Run = (q: pg.QueryConfig) => Promise<unknown>;
+/** 1 本の接続について覚える物。時刻は壁の時計（休んでいた間も数える） */
+interface Known {
+  run: Run;
+  bornAt: number;
+  returnedAt: number | null;
+  /** 今回借りられるまで、プールで休んでいた長さ（ms） */
+  idleMs: number;
+}
+/** 1 回の聞く文の待ち。記録の行だけが使う */
+interface Waited {
+  planMs: number;
+  tookMs: number;
+  wallMs: number;
+  paused: boolean;
+}
+interface Clocks {
+  now: () => number;
+  wall: () => number;
+}
+
+/** 答えを planMs 待つ。来なければ断る。
+ *  こちらが止まっていた間は、DB が答えなかった時間に数えない：時計は止まりから戻ると答えより先に鳴る（届いた答えはまだ読んでいない）。
+ *  遅れて鳴ったら 1 回だけ、動いている間の planMs を待ち直す。鳴った後は必ず 1 周回して、届いている分を先に読む */
+function answerWithin(asked: Promise<unknown>, planMs: number, c: Clocks): { answer: Promise<void>; waited: Waited } {
+  const [now0, wall0] = [c.now(), c.wall()];
+  const waited: Waited = { planMs, tookMs: 0, wallMs: 0, paused: false };
+  const answer = new Promise<void>((ok, ng) => {
+    let settled = false;
+    let timer: NodeJS.Timeout;
+    const settle = (end: () => void): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      waited.tookMs = c.now() - now0;
+      waited.wallMs = c.wall() - wall0;
+      end();
+    };
+    const arm = (): void => {
+      const [now1, wall1] = [c.now(), c.wall()];
+      timer = setTimeout(() => {
+        // 休んでいる間に進む時計は置き場で違うので、両方を見る
+        const late = Math.max(c.now() - now1, c.wall() - wall1) - planMs;
+        if (late > LATE_MS && !waited.paused) {
+          waited.paused = true;
+          return arm();
+        }
+        setImmediate(() => settle(() => ng(new Error("Query read timeout"))));
+      }, planMs);
+    };
+    arm();
+    asked.then(
+      () => settle(ok),
+      (e: unknown) => settle(() => ng(e)),
+    );
+  });
+  return { answer, waited };
+}
 
 export interface BackendLimiter {
   /** 貸す時：数える・見張る包みを掛ける前の query を覚える（この文は、要求の文の数に足さない） */
@@ -77,23 +141,46 @@ const idle = (client: pg.PoolClient): boolean =>
 export function backendLimiter(o: BackendLimit): BackendLimiter {
   const every = o.every ?? EVERY;
   const random = o.random ?? Math.random;
-  const raw = new WeakMap<pg.PoolClient, Run>();
+  const known = new WeakMap<pg.PoolClient, Known>();
   const now = o.now ?? (() => performance.now());
+  const wall = o.wall ?? Date.now;
+  const planMs = o.answerMs ?? ANSWER_MS;
+  const name = o.schema === "kaname_auth" ? "auth" : "app";
   // DB の側の「間をあける」は、閉じてから次がつながるまでの隙間を見られない（新しい接続がまだ無く、鍵も外れている）。
   // その間に残りも次々に閉じないよう、このプールで閉じたばかりの間は、線を超えただけでは閉じない
   let closedAt = -Infinity;
   let restUntil = -Infinity;
   let blindUntil = -Infinity;
   let asking = false; // 聞くのは、このプールで同時に 1 本まで（枠をまとめて塞がない）
-  const ask = (run: Run, bySize: boolean) =>
-    run({
+  let last: Waited | null = null;
+  const ask = async (run: Run, bySize: boolean): Promise<void> => {
+    const asked = run({
       text: bySize ? BY_SIZE[o.schema ?? "app"] : BY_AGE,
       values: [o.maxBytes, o.maxBytes * HARD, o.maxAgeMs / 1000, APART_S, now() - closedAt >= APART_S * 1000],
-      query_timeout: o.answerMs ?? ANSWER_MS,
     });
+    const { answer, waited } = answerWithin(asked, planMs, { now, wall });
+    last = waited;
+    await answer;
+  };
+  /** 記録の行に足す字。文の中身・人の情報は出さない。
+   *  plan＝待つ予定・took＝進むだけの時計・wall＝壁の時計・paused＝途中でこちらが止まっていた・
+   *  age＝接続の年・idle＝借りられる前に休んでいた長さ・busy＝聞き始めに仕事をしていた要求の数（すべて ms か数） */
+  const facts = (k: Known, busy: number | undefined): string => {
+    const n = (v: number): number => Math.round(v);
+    return [
+      `pool=${name}`,
+      `plan=${planMs}`,
+      `took=${n(last?.tookMs ?? 0)}`,
+      `wall=${n(last?.wallMs ?? 0)}`,
+      `paused=${last?.paused ? 1 : 0}`,
+      `age=${n(wall() - k.bornAt)}`,
+      `idle=${n(k.idleMs)}`,
+      `busy=${busy ?? "-"}`,
+    ].join(" ");
+  };
   /** 大きさで聞く。読めない役・関数が無い時は、しばらく長さだけで聞く */
   const askOnce = async (run: Run): Promise<void> => {
-    if (now() < blindUntil) return void (await ask(run, false));
+    if (now() < blindUntil) return ask(run, false);
     try {
       await ask(run, true);
     } catch (e) {
@@ -104,36 +191,52 @@ export function backendLimiter(o: BackendLimit): BackendLimiter {
     }
   };
   const check = async (client: pg.PoolClient): Promise<Error | undefined> => {
-    const run = raw.get(client);
-    if (!run) return undefined;
+    const k = known.get(client);
+    if (!k) return undefined;
+    const busy = o.requests?.();
     // 閉じた知らせは client の error にも来る。受け手が無いと process ごと落ちるので、捨てる接続には付けたままにする
     const onError = () => undefined;
     client.on("error", onError);
     asking = true;
     try {
-      await askOnce(run);
+      await askOnce(k.run);
       client.removeListener("error", onError);
+      if (last?.paused) console.warn(`[db-limit] こちらが止まっていたので待ち直し、答えを受け取った ${facts(k, busy)}`);
       return undefined;
     } catch (e) {
       if (codeOf(e) === "57P01" || /connection terminated/i.test((e as Error).message)) {
         closedAt = now();
-        console.warn("[db-limit] 線を超えた接続を閉じた。次は新しい接続で答える");
+        console.warn(`[db-limit] 線を超えた接続を閉じた。次は新しい接続で答える ${facts(k, busy)}`);
       } else {
         restUntil = now() + REST_MS;
         console.warn(
-          `[db-limit] 接続の大きさを聞けなかったので捨て、しばらく聞かない（${codeOf(e) || (e as Error).message}）`,
+          `[db-limit] 接続の大きさを聞けなかったので捨て、しばらく聞かない（${codeOf(e) || (e as Error).message}） ${facts(k, busy)}`,
         );
       }
       return e instanceof Error ? e : new Error(String(e));
     } finally {
       asking = false;
+      last = null;
     }
   };
   return {
     watch: (client) => {
-      if (!raw.has(client)) raw.set(client, client.query.bind(client) as unknown as Run);
+      const k = known.get(client);
+      if (k) known.set(client, { ...k, idleMs: k.returnedAt === null ? 0 : wall() - k.returnedAt });
+      else
+        known.set(client, {
+          run: client.query.bind(client) as unknown as Run,
+          bornAt: wall(),
+          returnedAt: null,
+          idleMs: 0,
+        });
     },
-    due: (client) => idle(client) && !asking && now() >= restUntil && random() * every < 1,
+    due: (client) => {
+      const k = known.get(client);
+      if (k) known.set(client, { ...k, returnedAt: wall() });
+      const working = (o.requests?.() ?? 1) > 0;
+      return working && idle(client) && !asking && now() >= restUntil && random() * every < 1;
+    },
     check,
   };
 }

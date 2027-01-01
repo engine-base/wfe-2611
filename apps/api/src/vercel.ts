@@ -4,7 +4,7 @@
 // DB の本数は関数 1 つにつき 業務 3・認証 2（関数は同時にいくつも立つ・G-16）。
 import { getRequestListener } from "@hono/node-server";
 import { loadConfig, StartupFailed } from "@kaname/config";
-import { poolsSettled } from "@kaname/db/pool";
+import { poolsAsking, poolsSettled } from "@kaname/db/pool";
 import { bootApi, type Booted } from "./server.js";
 import { edgeRequest } from "./edge.js";
 import { preflightOf } from "./cors.js";
@@ -14,6 +14,34 @@ import { withBootTiming } from "./server-timing.js";
 const NO_STORE = { "Cache-Control": "private, no-store" } as const;
 
 export const VERCEL_POOL = { app: 3, auth: 2 } as const;
+
+export interface OpenRequests {
+  /** 仕事をしている要求の数（答えができて、聞いている分を待つだけの要求は数えない） */
+  working: () => number;
+  /** 要求 1 つを最後まで見る。関数が止まる前に、接続の大きさを聞いている分を必ず終える（K-2072） */
+  run: <T>(work: () => Promise<T>) => Promise<T>;
+}
+
+/** 関数は、開いている要求が 1 つも無くなると止まる。だから (1) 仕事をしている要求がある間だけ聞き、
+ *  (2) 最後に残った要求は、聞いている分を待ってから答えを返す。ほかの要求が残っていれば、待つのはその要求に任せる */
+export function openRequests(): OpenRequests {
+  let working = 0;
+  let open = 0;
+  return {
+    working: () => working,
+    run: async (work) => {
+      working += 1;
+      open += 1;
+      try {
+        return await work();
+      } finally {
+        working -= 1;
+        while (open === 1 && poolsAsking()) await poolsSettled();
+        open -= 1;
+      }
+    },
+  };
+}
 
 /** 組み立てを 1 回だけ（同時に来た要求は同じ組み立てを待つ）。失敗は覚えない */
 export function lazyBoot(boot: () => Promise<Booted>): () => Promise<Booted> {
@@ -36,14 +64,10 @@ export function vercelFetch(
   booted: () => Promise<Booted>,
   secret?: string,
   origins: readonly string[] = [],
+  requests: OpenRequests = openRequests(),
 ): (req: Request) => Promise<Response> {
   const preflight = preflightOf(origins);
-  return async (req) => {
-    const allowed = preflight(req);
-    if (allowed) {
-      booted().catch((e: unknown) => console.error("[api] 起動しない（先に始めた組み立て）:", (e as Error).message));
-      return allowed;
-    }
+  const reply = async (req: Request): Promise<Response> => {
     const t0 = performance.now();
     let b: Booted;
     try {
@@ -63,8 +87,15 @@ export function vercelFetch(
     }
     const bootMs = performance.now() - t0;
     const res = await b.app.fetch(edgeRequest(req, secret));
-    await poolsSettled(); // 答えを返すと関数は止まる。接続の大きさを聞いている分を先に終える（K-2072）
     return withBootTiming(res, bootMs);
+  };
+  return async (req) => {
+    const allowed = preflight(req);
+    if (allowed) {
+      booted().catch((e: unknown) => console.error("[api] 起動しない（先に始めた組み立て）:", (e as Error).message));
+      return allowed;
+    }
+    return requests.run(() => reply(req));
   };
 }
 
@@ -77,10 +108,12 @@ const entry = ((): { secret?: string | undefined; origins: readonly string[] } =
     return { origins: [] };
   }
 })();
+const requests = openRequests();
 export default getRequestListener(
   vercelFetch(
-    lazyBoot(() => bootApi(loadConfig(), { poolMax: VERCEL_POOL })),
+    lazyBoot(() => bootApi(loadConfig(), { poolMax: VERCEL_POOL, requests: requests.working })),
     entry.secret,
     entry.origins,
+    requests,
   ),
 );
