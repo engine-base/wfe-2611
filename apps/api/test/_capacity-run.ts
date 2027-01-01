@@ -19,7 +19,7 @@ const INSTANCES = 4;
 const POOLER_SIZE = 6;
 /** 考える間（ms）：3〜13 秒、平均 8 秒に 1 操作（仮の決め） */
 const THINK = [3_000, 13_000] as const;
-const USUAL = { think: THINK, people: [5, 10, 20, 40, 80, 160, 320], warmMs: 15_000, runMs: 50_000 };
+const USUAL = { think: THINK, people: [5, 10, 20, 40, 80, 160, 320], warmMs: 15_000, runMs: 60_000 };
 const PUSH = { think: null, people: [5, 10, 20, 40, 80], warmMs: 5_000, runMs: 20_000 };
 const say = (what: string, v: unknown) => console.warn(`[k2072-cap] ${what} ${JSON.stringify(v)}`);
 const round = (n: number) => Math.round(n * 100) / 100;

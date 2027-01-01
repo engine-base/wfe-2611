@@ -12,6 +12,7 @@ import { agreeCurrentTerms as agreeTerms } from "../../../packages/db/test/agree
 const pools = new Map<string, pg.Pool>();
 const poolOf = (url: string) => {
   const p = pools.get(url) ?? new pg.Pool({ connectionString: url, max: 1, allowExitOnIdle: true });
+  if (!pools.has(url)) p.on("error", () => undefined); // 測りの間に DB の箱を立ち上げ直す（この枝だけ）
   pools.set(url, p);
   return p;
 };

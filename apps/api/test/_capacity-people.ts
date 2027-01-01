@@ -5,6 +5,7 @@ import { createAuth } from "@kaname/auth";
 import { acceptInvitationAgreeing, createInvitation, createInvitedUser, openSessionFor } from "@kaname/auth/invitations";
 import { createPool } from "@kaname/db/pool";
 import { createRepository } from "@kaname/db/repository";
+import { jstDay } from "./jst-clock.js";
 import { addTestEntry, keepAuth, verifiedUser } from "./_pending.js";
 
 const PASSWORD = "correct-horse-battery-1";
@@ -89,6 +90,7 @@ const create = async (p: Person): Promise<Answer> => {
     kind_id: p.kind,
     title: `測る ${randomUUID().slice(0, 8)}`,
     assignee_member_id: p.member,
+    due_on: jstDay(3),
     body: doc("人数の測りの本文。".repeat(20)),
   });
   const id = (r.data as { id?: string } | null)?.id;
