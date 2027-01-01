@@ -7,7 +7,8 @@ import { withDbCount, type DbCount } from "@kaname/db/pool";
 export const SERVER_TIMING = "Server-Timing";
 
 export function serverTimingValue(count: DbCount): string {
-  return `db;dur=${count.ms.toFixed(1)}, q;desc="statements";dur=${count.statements}`;
+  // この枝だけ（K-2072 の人数の測り）：接続を借りるまでの待ちと、いちばん長い 1 文も頭に出す
+  return `db;dur=${count.ms.toFixed(1)}, q;desc="statements";dur=${count.statements}, wait;dur=${(count.waitMs ?? 0).toFixed(1)}, top;dur=${(count.slowestMs ?? 0).toFixed(1)}`;
 }
 
 /** 認証の口（Better Auth の部品・auth-ext・契約の /api/v1/auth/*）。ログイン・登録・再設定・招待・2 段階の確かめの答えは、

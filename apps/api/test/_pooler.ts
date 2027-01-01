@@ -17,6 +17,7 @@ interface Front {
   user: string;
   backend: Backend | null;
   asked: boolean;
+  askedAt: number;
   queue: Buffer[];
   rest: Buffer;
 }
@@ -25,6 +26,8 @@ export interface Pooler {
   url: (user: string) => string;
   /** 裏の接続を作った時刻（ms）。数は作り直した回数＋初めの分 */
   opened: { at: number; pid: number; user: string; tookMs: number }[];
+  /** 客が裏の接続を待った時間（ms・取引ごと。待たなければ 0） */
+  waits: { user: string; ms: number }[];
   /** 今つながっている裏の接続の pid */
   pids: (user?: string) => number[];
   close: () => Promise<void>;
@@ -64,6 +67,7 @@ export async function startPooler(db: string, size: number): Promise<Pooler> {
   const opening = new Map<string, number>();
   const fronts = new Set<Front>();
   const opened: Pooler["opened"] = [];
+  const waits: Pooler["waits"] = [];
   let ended = false;
   const of = <T>(m: Map<string, T[]>, k: string): T[] => m.get(k) ?? m.set(k, []).get(k)!;
 
@@ -71,6 +75,7 @@ export async function startPooler(db: string, size: number): Promise<Pooler> {
     b.holder = f;
     f.backend = b;
     f.asked = false;
+    waits.push({ user: f.user, ms: performance.now() - f.askedAt });
     for (const d of f.queue.splice(0)) b.stream.write(d);
   };
   const back = (b: Backend): void => {
@@ -143,13 +148,14 @@ export async function startPooler(db: string, size: number): Promise<Pooler> {
     f.queue.push(d);
     if (f.asked) return;
     f.asked = true;
+    f.askedAt = performance.now();
     const b = of(free, f.user).pop();
     if (b) return give(b, f);
     of(waiting, f.user).push(f);
     void grow(f.user);
   };
   const server = createServer((socket) => {
-    const f: Front = { socket, user: "", backend: null, asked: false, queue: [], rest: Buffer.alloc(0) };
+    const f: Front = { socket, user: "", backend: null, asked: false, askedAt: 0, queue: [], rest: Buffer.alloc(0) };
     fronts.add(f);
     socket.on("error", () => undefined);
     socket.on("close", () => {
@@ -185,6 +191,7 @@ export async function startPooler(db: string, size: number): Promise<Pooler> {
       return url.toString();
     },
     opened,
+    waits,
     pids: (user) => [...all].filter((b) => !user || b.user === user).map((b) => b.pid),
     close: async () => {
       ended = true;
