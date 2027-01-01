@@ -1,9 +1,8 @@
 // K-2072 の測りの土台：業務 6 本＋認証 6 本の裏の接続を束ね役の代わりで使い回し、混ざった仕事を流して、実メモリと速さを読む。
-import { createPool } from "@kaname/db/pool";
+import { createPool, poolsSettled } from "@kaname/db/pool";
 import { ADMIN, memoryKit, READS, say, wait, type MemoryKit } from "./_memory-kit.js";
 import { startPooler } from "./_pooler.js";
 
-export const MB = 1024 * 1024;
 /** staging の束ね役の本数（役ごと） */
 const SIZE = 6;
 const WORKERS = 6;
@@ -28,10 +27,10 @@ export interface LoadResult {
   errors: string[];
 }
 
-/** maxBytes が null なら上限なし。くじの種が同じなので、仕事の並びは毎回同じ */
-export async function mixedLoad(label: string, maxBytes: number | null): Promise<LoadResult> {
+/** maxUses が null なら上限なし。くじの種が同じなので、仕事の並びは毎回同じ */
+export async function mixedLoad(label: string, maxUses: number | null): Promise<LoadResult> {
   const pooler = await startPooler(ADMIN, SIZE);
-  const limit = maxBytes === null ? null : { maxBytes, maxAgeMs: 1_800_000 };
+  const limit = maxUses === null ? null : { maxUses, maxAgeMs: 1_800_000 };
   const pool = createPool({ databaseUrl: pooler.url("kaname_app"), max: 12, ...(limit ? { limit } : {}) });
   const k = await memoryKit({
     pool,
@@ -121,4 +120,33 @@ async function run(label: string, k: MemoryKit, pooler: Awaited<ReturnType<typeo
     logins: Object.fromEntries([...k.seen].filter(([key]) => key.startsWith("ログイン"))),
   });
   return out;
+}
+
+/** 種類の違う仕事だけを続けて流す（1 本がいちばん早く太る並び）：読む口の全部 → 書ける表の全部を 1 取引 → 毎日の仕事。
+ *  1 つずつ流すので、束ね役の代わりは後から返った同じ 1 本を貸し続ける。1 つごとに実メモリを読み、最大（kB）を返す */
+export async function widestLoad(maxUses: number): Promise<{ peakKB: number; opened: number; errors: string[] }> {
+  const pooler = await startPooler(ADMIN, 3);
+  const pool = createPool({ databaseUrl: pooler.url("kaname_app"), max: 3, limit: { maxUses, maxAgeMs: 1_800_000 } });
+  const k = await memoryKit({ pool });
+  try {
+    const sizes: number[] = [];
+    const errors: string[] = [];
+    const look = async () => void sizes.push(Math.max(0, ...(await k.rss(pooler.pids("kaname_app")))));
+    await k.readAll(async (path, status) => {
+      if (status === 500) errors.push(path);
+      await look();
+    });
+    const readKB = Math.max(...sizes);
+    await k.writeAll();
+    await look();
+    await k.daily();
+    await look();
+    await poolsSettled();
+    const out = { peakKB: Math.max(...sizes), opened: pooler.opened.length, errors };
+    say("種類の違う仕事だけを続けた 1 本", { ...out, readKB, maxUses });
+    return out;
+  } finally {
+    await k.close();
+    await pooler.close();
+  }
 }

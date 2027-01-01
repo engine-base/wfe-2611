@@ -1,4 +1,4 @@
-// K-2072「大きさを聞く文が、DB の詰まりを足さない」の試験。答えを思いどおりに返す偽の接続で見る（DB は使わない）。
+// K-2072「接続の上限を聞く文が、DB の詰まりを足さない」の試験。答えを思いどおりに返す偽の接続で見る（DB は使わない）。
 //   本物の Postgres と束ね役の代わりを通す試験は apps/api/test/k2072-connection-limit.test.ts
 import { connect, type Socket } from "node:net";
 import { Worker } from "node:worker_threads";
@@ -19,24 +19,27 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const limiter = () => backendLimiter({ maxBytes: 1, maxAgeMs: 1, every: 1, random: () => 0, now: () => clock });
+const limiter = () => backendLimiter({ maxUses: 1, maxAgeMs: 1, every: 1, random: () => 0, now: () => clock });
 /** 聞く文に answer の答えを返す、取引の載っていない接続 */
 function clientOf(answer: (text: string) => Promise<unknown>) {
   const asked: string[] = [];
+  /** 聞く文に渡した「使った数」 */
+  const added: unknown[] = [];
   const client = {
-    query: (q: { text: string }) => {
+    query: (q: { text: string; values: unknown[] }) => {
       asked.push(q.text);
+      added.push(q.values[0]);
       return answer(q.text);
     },
     getTransactionStatus: () => "I",
     on: () => undefined,
     removeListener: () => undefined,
   } as unknown as pg.PoolClient;
-  return { client, asked };
+  return { client, asked, added };
 }
 const failed = (message: string, code?: string) => Object.assign(new Error(message), code ? { code } : {});
 
-describe("K-2072 大きさを聞く文が、DB の詰まりを足さない", () => {
+describe("K-2072 接続の上限を聞く文が、DB の詰まりを足さない", () => {
   it("K2072-LIM-012 答えが来なかった後は、その接続を捨て、1 分は聞かない。過ぎたらまた聞く", async () => {
     const l = limiter();
     const { client } = clientOf(() => Promise.reject(failed("Query read timeout")));
@@ -64,35 +67,23 @@ describe("K-2072 大きさを聞く文が、DB の詰まりを足さない", () 
     expect(l.due(second.client)).toBe(true);
   });
 
-  it("K2072-LIM-014 大きさを読めないと言われたら長さだけで聞き、5 分たったら、また大きさで聞く", async () => {
+  it("K2072-LIM-014 聞く文は、接続の大きさを読まない（読むと、その接続の記憶の塊を全部たどり、混んだ時に待たされる）", async () => {
     const l = limiter();
-    let ready = false;
-    const { client, asked } = clientOf((text) =>
-      !ready && text.includes("connection_bytes")
-        ? Promise.reject(failed("function does not exist", "42883"))
-        : Promise.resolve(),
-    );
+    const { client, asked } = clientOf(() => Promise.resolve());
     l.watch(client);
-    const bySize = () => asked.splice(0).map((t) => t.includes("connection_bytes"));
+    l.due(client);
     expect(await l.check(client)).toBeUndefined();
-    expect(bySize()).toEqual([true, false]);
-    ready = true;
-    clock = 299_999;
-    await l.check(client);
-    expect(bySize()).toEqual([false]);
-    clock = 300_000;
-    await l.check(client);
-    expect(bySize()).toEqual([true]);
-    expect(lines.filter((x) => x.includes("大きさを読めない"))).toHaveLength(1);
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).not.toMatch(/connection_bytes|memory_contexts/);
   });
 
-  it("K2072-LIM-026 答えは来たが 250 ms 以上かかった時は、DB が読んだ時間・読んでいなかった長さ・大きさを 1 行残す。速ければ残さない", async () => {
+  it("K2072-LIM-026 答えは来たが 250 ms 以上かかった時は、使った数を付けて 1 行残す。速ければ残さない", async () => {
     const l = limiter();
     let took = 249;
     const { client } = clientOf(async () => {
       await Promise.resolve(); // 聞き始めの時刻を取った後に、時計を進める
       clock += took;
-      return { rows: [{ bytes: 18 * 1024 * 1024, walk_ms: 240.4, unread_ms: 12_000 }] };
+      return { rows: [{ uses: 40 }] };
     });
     l.watch(client);
     expect(await l.check(client)).toBeUndefined();
@@ -102,25 +93,34 @@ describe("K-2072 大きさを聞く文が、DB の詰まりを足さない", () 
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("時間がかかった");
     expect(lines[0]).toContain("took=250");
-    expect(lines[0]).toContain("walk=240 unread=12000 mb=18");
+    expect(lines[0]).toContain("uses=40");
     expect(l.due(client)).toBe(true); // 答えは来たので休まない
   });
 
-  it("K2072-LIM-027 読まないままでよい長さは、決めが無ければ 30 秒。大きさを読めない役では長さの線と同じにし、30 秒では閉じない", async () => {
-    const l = backendLimiter({ maxBytes: 1, maxAgeMs: 1_800_000, now: () => clock });
-    const unread: unknown[] = [];
-    const client = {
-      ...clientOf(() => Promise.resolve()).client,
-      query: (q: { text: string; values: unknown[] }) => {
-        unread.push(q.values[5]);
-        return q.text.includes("connection_bytes")
-          ? Promise.reject(failed("permission denied", "42501"))
-          : Promise.resolve();
-      },
-    } as unknown as pg.PoolClient;
+  it("K2072-LIM-027 聞かなかった回の分は、次に聞く時にまとめて足す。聞けなかった時は捨てずに持ち越し、届いた分は二度足さない", async () => {
+    let draw = 1; // 1 なら聞かない、0 なら聞く
+    const l = backendLimiter({ maxUses: 100, maxAgeMs: 1, every: 10, random: () => draw, now: () => clock });
+    let end: Error | null = null;
+    const { client, added } = clientOf(() => (end ? Promise.reject(end) : Promise.resolve()));
     l.watch(client);
-    expect(await l.check(client)).toBeUndefined();
-    expect(unread).toEqual([30, 1_800]);
+    const use = (n: number) => Array.from({ length: n }, () => l.due(client)).at(-1);
+    expect(use(6)).toBe(false);
+    draw = 0;
+    expect(use(1)).toBe(true);
+    end = failed("Query read timeout");
+    await l.check(client);
+    expect(use(5)).toBe(false); // 休んでいる 1 分の間も数える
+    end = null;
+    clock = 60_000;
+    expect(use(1)).toBe(true);
+    await l.check(client);
+    expect(use(1)).toBe(true);
+    end = failed("terminating connection due to administrator command", "57P01");
+    await l.check(client);
+    end = null;
+    expect(use(1)).toBe(true);
+    await l.check(client);
+    expect(added).toEqual([7, 13, 1, 1]);
   });
 });
 
@@ -187,13 +187,13 @@ describe("K-2072 こちらが止まっていた間を、DB が答えなかった
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     let wall = 0;
     const l = backendLimiter({
-      maxBytes: 1,
+      maxUses: 1,
       maxAgeMs: 1,
       every: 1,
       random: () => 0,
       now: () => clock,
       wall: () => wall,
-      schema: "kaname_auth",
+      name: "auth",
       requests: () => 3,
     });
     const { client } = clientOf(() => new Promise(() => undefined));
@@ -247,7 +247,7 @@ describe("K-2072 こちらが止まっていた間を、DB が答えなかった
 
   it("K2072-LIM-019 仕事をしている要求が 1 つも無い間は聞かない", () => {
     let working = 0;
-    const l = backendLimiter({ maxBytes: 1, maxAgeMs: 1, every: 1, random: () => 0, requests: () => working });
+    const l = backendLimiter({ maxUses: 1, maxAgeMs: 1, every: 1, random: () => 0, requests: () => working });
     const { client } = clientOf(() => Promise.resolve());
     l.watch(client);
     expect(l.due(client)).toBe(false);

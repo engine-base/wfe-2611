@@ -773,8 +773,8 @@ API 508（作った 470・後のフェーズの行為だけ 26）・前の道す
 | `WEB_BASE_URL` | 画面の URL（メールのリンクの先）。ローカルは next dev |
 | `DATABASE_URL` | DB（関門 C2）。管理者の接続は migration だけに使う。実行時は kaname_app |
 | `DATABASE_LISTEN_URL` | Transaction pooler（6543）は不可。空なら画面は今までどおり 1.2 秒ごとに見に行く |
-| `DB_CONNECTION_MAX_MB` | DB の側の接続 1 本の上限（K-2072）。大きさ（MB・8〜128・空なら 24）か、作ってからの長さ（分・1〜1440・空なら 30）を超えたら、仕事の合間に閉じて作り直す |
-| `DB_CONNECTION_MAX_MINUTES` | DB の側の接続 1 本の上限（K-2072）。大きさ（MB・8〜128・空なら 24）か、作ってからの長さ（分・1〜1440・空なら 30）を超えたら、仕事の合間に閉じて作り直す |
+| `DB_CONNECTION_MAX_USES` | DB の側の接続 1 本の上限（K-2072）。使った数（借りて返した回数・20〜10000・空なら 100）か、作ってからの長さ（分・1〜1440・空なら 30）を超えたら、仕事の合間に閉じて作り直す |
+| `DB_CONNECTION_MAX_MINUTES` | DB の側の接続 1 本の上限（K-2072）。使った数（借りて返した回数・20〜10000・空なら 100）か、作ってからの長さ（分・1〜1440・空なら 30）を超えたら、仕事の合間に閉じて作り直す |
 | `DATABASE_ADMIN_URL` | migration だけが使う管理者の接続（staging／本番。ローカルは無くてよい＝DATABASE_URL を使う） |
 | `KANAME_APP_DB_PASSWORD` | 実行ロールのパスワード。入っていれば migrate が役割に入れる（migration の直書き値は開発の既定） |
 | `KANAME_AUTH_DB_PASSWORD` | 実行ロールのパスワード。入っていれば migrate が役割に入れる（migration の直書き値は開発の既定） |

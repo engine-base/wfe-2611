@@ -19,18 +19,18 @@ export const VERCEL_POOL = { app: 3, auth: 2 } as const;
 export interface OpenRequests {
   /** 仕事をしている要求の数（答えができた後の要求は数えない） */
   working: () => number;
-  /** 要求 1 つを最後まで見る。関数が止まる前に、接続の大きさを聞いている分を必ず終える（K-2072） */
+  /** 要求 1 つを最後まで見る。関数が止まる前に、接続の上限を聞いている分を必ず終える（K-2072） */
   run: <T>(work: () => Promise<T>) => Promise<T>;
 }
 
-/** 聞いている分を waitUntil に渡す。渡せなければ false（大きさを聞くのは付け足しの仕事なので、ここの失敗を要求の答えに移さない） */
+/** 聞いている分を waitUntil に渡す。渡せなければ false（上限を聞くのは付け足しの仕事なので、ここの失敗を要求の答えに移さない） */
 function handOver(): boolean {
   try {
     const keep = keepAlive();
     keep?.(poolsSettled());
     return keep !== null;
   } catch (e) {
-    console.warn("[api] 接続の大きさを聞いている分を waitUntil に渡せない。聞き終えてから返す:", (e as Error).message);
+    console.warn("[api] 接続の上限を聞いている分を waitUntil に渡せない。聞き終えてから返す:", (e as Error).message);
     return false;
   }
 }
