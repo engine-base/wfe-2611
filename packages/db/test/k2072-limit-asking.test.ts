@@ -85,6 +85,43 @@ describe("K-2072 大きさを聞く文が、DB の詰まりを足さない", () 
     expect(bySize()).toEqual([true]);
     expect(lines.filter((x) => x.includes("大きさを読めない"))).toHaveLength(1);
   });
+
+  it("K2072-LIM-026 答えは来たが 250 ms 以上かかった時は、DB が読んだ時間・読んでいなかった長さ・大きさを 1 行残す。速ければ残さない", async () => {
+    const l = limiter();
+    let took = 249;
+    const { client } = clientOf(async () => {
+      await Promise.resolve(); // 聞き始めの時刻を取った後に、時計を進める
+      clock += took;
+      return { rows: [{ bytes: 18 * 1024 * 1024, walk_ms: 240.4, unread_ms: 12_000 }] };
+    });
+    l.watch(client);
+    expect(await l.check(client)).toBeUndefined();
+    expect(lines).toEqual([]);
+    took = 250;
+    expect(await l.check(client)).toBeUndefined();
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("時間がかかった");
+    expect(lines[0]).toContain("took=250");
+    expect(lines[0]).toContain("walk=240 unread=12000 mb=18");
+    expect(l.due(client)).toBe(true); // 答えは来たので休まない
+  });
+
+  it("K2072-LIM-027 読まないままでよい長さは、決めが無ければ 30 秒。大きさを読めない役では長さの線と同じにし、30 秒では閉じない", async () => {
+    const l = backendLimiter({ maxBytes: 1, maxAgeMs: 1_800_000, now: () => clock });
+    const unread: unknown[] = [];
+    const client = {
+      ...clientOf(() => Promise.resolve()).client,
+      query: (q: { text: string; values: unknown[] }) => {
+        unread.push(q.values[5]);
+        return q.text.includes("connection_bytes")
+          ? Promise.reject(failed("permission denied", "42501"))
+          : Promise.resolve();
+      },
+    } as unknown as pg.PoolClient;
+    l.watch(client);
+    expect(await l.check(client)).toBeUndefined();
+    expect(unread).toEqual([30, 1_800]);
+  });
 });
 
 /** 別のスレッドで動く DB の代わり：1 回書かれるごとに、50 ms 後に 1 回答える。こちらの処理が止まっていても答えは届く */

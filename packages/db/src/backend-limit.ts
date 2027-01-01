@@ -2,6 +2,9 @@
 //   Postgres は、使った関数・表・文の組み立てを接続ごとに覚え、接続が閉じるまで手放さない（discard でも減らない）。
 //   束ね役（transaction mode）の裏の接続は、使われ続ける間は閉じないので、使った機能の種類の分だけ太ったままになる。
 //   そこで、仕事を終えて返す時に、時々その裏の接続の大きさを DB に聞き、線を超えていたら自分で閉じさせる。
+//   大きさを読む関数は、その接続が持つ記憶の塊と空きの並びを全部たどる（Postgres の AllocSetStats）。しばらくたどっていない
+//   接続では、スワップに出た分を全部読み戻させうる。だから、長く読んでいない接続は、読まずに閉じる。最後に読んだ時刻は
+//   裏の接続の設定（kaname.sized_at）に置く：束ね役は裏の接続を替えるので、口の側では覚えられない。
 //   聞くのと閉じるのは 1 つの文でする：束ね役は文ごとに別の裏の接続へ当てうるので、分けると別の接続を閉じる。
 //   人の仕事には当たらない：取引が終わって答えも受け取った後の、どの取引も載っていない接続だけが流す。
 import { performance } from "node:perf_hooks";
@@ -12,6 +15,8 @@ export interface BackendLimit {
   maxBytes: number;
   /** 作ってからの長さの線（ms）。大きさに出ない溜まりもここで切る。大きさを読めない時はこれだけで閉じる */
   maxAgeMs: number;
+  /** 大きさを読まないまま、この長さ（ms）を過ぎた接続は、読まずに閉じる（作ってからか、最後に読んでから） */
+  unreadMs?: number;
   /** 大きさを読む関数の置き場。認証の役は schema app に入れないので自分の schema の物を使う（既定 app） */
   schema?: "app" | "kaname_auth";
   /** 何回返すごとに 1 回聞くか（平均。毎回くじを引くので、関数の実体が入れ替わっても、同時にも偏らない） */
@@ -37,6 +42,11 @@ const LATE_MS = 250;
 const REST_MS = 60_000;
 /** 大きさを読めないと言われた後、また大きさで聞いてみるまで（配った直後で関数がまだ無かった時に戻れるように） */
 const BLIND_MS = 5 * 60_000;
+/** 大きさを読まないままでよい長さ。短いほど読み戻しは減るが、静かな時の作り直しが増える。30 秒は見立てで、
+ *  記録の [db-limit] の walk（読むのにかかった時間）と unread（読んでいなかった長さ）で見直す */
+const UNREAD_MS = 30_000;
+/** 答えは来たが、これより長くかかった時は記録に残す（読むのが遅いのか、順番待ちかを分ける） */
+const SLOW_MS = 250;
 /** 線のこの倍を超えたら、ほかの接続が作り直した直後でも待たずに閉じる */
 const HARD = 1.5;
 /** 同じ役の別の接続ができてからこの秒数は閉じない（全部が同時に閉じて、つなぎ直しで詰まらないように） */
@@ -46,25 +56,39 @@ const LOCK = 2072;
 /** 大きさを読めない訳：権限が無い・関数が無い・schema が無い */
 const UNREADABLE = new Set(["42501", "42883", "3F000"]);
 
-/** $1 線・$2 待たずに閉じる線・$3 長さの線（秒）・$4 間をあける秒数・$5 線を超えただけの物を今閉じてよいか。閉じる時は答えの代わりに切断（57P01）が届く */
+/** $1 線・$2 待たずに閉じる線・$3 長さの線（秒）・$4 間をあける秒数・$5 線を超えただけの物を今閉じてよいか・
+ *  $6 読まないままでよい長さ（秒）。閉じる時は答えの代わりに切断（57P01）が届く。
+ *  長さの線か $6 を過ぎた接続（unread）では、大きさを読まない（case なので関数は呼ばれない）。今閉じられなければ、読まずに次の回へ回す。
+ *  読んで残した時だけ、読んだ時刻を裏の接続に書く */
 const closeSql = (bytes: string): string => `with act as materialized (
   select pid, usesysid, backend_start from pg_stat_get_activity(null)
 ), me as materialized (
-  select a.pid, a.usesysid, a.backend_start, ${bytes} as bytes from act a where a.pid = pg_backend_pid()
+  select a.pid, a.usesysid, clock_timestamp() as asked_at,
+    a.backend_start < clock_timestamp() - make_interval(secs => $3::float8) as aged,
+    greatest(a.backend_start, to_timestamp(nullif(current_setting('kaname.sized_at', true), '')::float8)) as sized_at
+  from act a where a.pid = pg_backend_pid()
+), due as materialized (
+  select me.*, aged or sized_at < asked_at - make_interval(secs => $6::float8) as unread from me
+), sized as materialized (
+  select due.*, case when unread then null else ${bytes} end as bytes, clock_timestamp() as read_at from due
 )
 select case
-  when me.bytes > $2::float8
-    or ($5::boolean and (me.bytes > $1::float8 or me.backend_start < clock_timestamp() - make_interval(secs => $3::float8))
-      and not exists (select 1 from act o where o.usesysid = me.usesysid and o.pid <> me.pid
+  when s.bytes > $2::float8
+    or ($5::boolean and (s.unread or s.bytes > $1::float8)
+      and not exists (select 1 from act o where o.usesysid = s.usesysid and o.pid <> s.pid
         and o.backend_start > clock_timestamp() - make_interval(secs => $4::float8))
-      and pg_try_advisory_xact_lock(${LOCK}, me.usesysid::int))
-  then pg_terminate_backend(me.pid) else false end as closing
-from me`;
+      and pg_try_advisory_xact_lock(${LOCK}, s.usesysid::int))
+  then pg_terminate_backend(s.pid)
+  when s.bytes is null then false
+  else set_config('kaname.sized_at', extract(epoch from s.read_at)::text, false) is null end as closing,
+  s.bytes, extract(epoch from s.read_at - s.asked_at)::float8 * 1000 as walk_ms,
+  extract(epoch from s.asked_at - s.sized_at)::float8 * 1000 as unread_ms
+from sized s`;
 const BY_SIZE = {
   app: closeSql("app.connection_bytes()::float8"),
   kaname_auth: closeSql("kaname_auth.connection_bytes()::float8"),
 } as const;
-const BY_AGE = closeSql("0::float8");
+const BY_AGE = closeSql("null::float8");
 
 type Run = (q: pg.QueryConfig & { query_timeout: number }) => Promise<unknown>;
 /** pg の側の時計を鳴らさない値（setTimeout の上限）。渡さないとプールの既定（25 秒）が当たり、それより長く止まって起きた時に、
@@ -77,6 +101,12 @@ interface Known {
   returnedAt: number | null;
   /** 今回借りられるまで、プールで休んでいた長さ（ms） */
   idleMs: number;
+}
+/** 聞く文の答え（閉じなかった時だけ届く）。記録の行だけが使う */
+interface Read {
+  bytes: number | null;
+  walk_ms: number;
+  unread_ms: number;
 }
 /** 1 回の聞く文の待ち。記録の行だけが使う */
 interface Waited {
@@ -128,6 +158,13 @@ function answerWithin(asked: Promise<unknown>, planMs: number, c: Clocks): { ans
   return { answer, waited };
 }
 
+/** walk＝DB が大きさを読むのにかかった時間・unread＝その前に読んでいなかった長さ（ms）・mb＝大きさ（読まなければ -）。
+ *  took が長く walk が短ければ、読むのではなく順番待ちか道の途中で待った */
+const readFacts = (r: Read | undefined): string =>
+  r
+    ? ` walk=${Math.round(r.walk_ms)} unread=${Math.round(r.unread_ms)} mb=${r.bytes === null ? "-" : Math.round(r.bytes / 1024 / 1024)}`
+    : "";
+
 export interface BackendLimiter {
   /** 貸す時：数える・見張る包みを掛ける前の query を覚える（この文は、要求の文の数に足さない） */
   watch: (client: pg.PoolClient) => void;
@@ -156,15 +193,24 @@ export function backendLimiter(o: BackendLimit): BackendLimiter {
   let blindUntil = -Infinity;
   let asking = false; // 聞くのは、このプールで同時に 1 本まで（枠をまとめて塞がない）
   let last: Waited | null = null;
+  let read: Read | undefined;
   const ask = async (run: Run, bySize: boolean): Promise<void> => {
     const asked = run({
       text: bySize ? BY_SIZE[o.schema ?? "app"] : BY_AGE,
-      values: [o.maxBytes, o.maxBytes * HARD, o.maxAgeMs / 1000, APART_S, now() - closedAt >= APART_S * 1000],
+      values: [
+        o.maxBytes,
+        o.maxBytes * HARD,
+        o.maxAgeMs / 1000,
+        APART_S,
+        now() - closedAt >= APART_S * 1000,
+        (bySize ? (o.unreadMs ?? UNREAD_MS) : o.maxAgeMs) / 1000, // 読めない時は、長さの線だけ
+      ],
       query_timeout: PG_NEVER_MS,
     });
     const { answer, waited } = answerWithin(asked, planMs, { now, wall });
     last = waited;
     await answer;
+    read = ((await asked) as { rows?: Read[] } | undefined)?.rows?.[0];
   };
   /** 記録の行に足す字。文の中身・人の情報は出さない。
    *  plan＝待つ予定・took＝進むだけの時計・wall＝壁の時計・paused＝途中でこちらが止まっていた・
@@ -206,11 +252,15 @@ export function backendLimiter(o: BackendLimit): BackendLimiter {
       await askOnce(k.run);
       client.removeListener("error", onError);
       if (last?.paused) console.warn(`[db-limit] こちらが止まっていたので待ち直し、答えを受け取った ${facts(k, busy)}`);
+      else if ((last?.tookMs ?? 0) >= SLOW_MS)
+        console.warn(`[db-limit] 大きさを聞くのに時間がかかった ${facts(k, busy)}${readFacts(read)}`);
       return undefined;
     } catch (e) {
       if (codeOf(e) === "57P01" || /connection terminated/i.test((e as Error).message)) {
         closedAt = now();
-        console.warn(`[db-limit] 線を超えた接続を閉じた。次は新しい接続で答える ${facts(k, busy)}`);
+        console.warn(
+          `[db-limit] 線を超えた接続を閉じた。次は新しい接続で答える（しばらく読んでいない接続を、読まずに閉じた時も） ${facts(k, busy)}`,
+        );
       } else {
         restUntil = now() + REST_MS;
         console.warn(
@@ -221,6 +271,7 @@ export function backendLimiter(o: BackendLimit): BackendLimiter {
     } finally {
       asking = false;
       last = null;
+      read = undefined;
     }
   };
   return {

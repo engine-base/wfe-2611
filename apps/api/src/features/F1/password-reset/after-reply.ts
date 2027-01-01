@@ -13,10 +13,10 @@ interface VercelRequestContext {
 }
 type ContextHolder = { [VERCEL_REQUEST_CONTEXT]?: { get?: () => VercelRequestContext | undefined } };
 
-/** Vercel の関数の中なら、答えの後も待ってもらう。外では何もしない */
-function vercelWaitUntil(p: Promise<unknown>): void {
-  const holder = globalThis as unknown as ContextHolder;
-  holder[VERCEL_REQUEST_CONTEXT]?.get?.()?.waitUntil?.(p);
+/** 今の要求で、答えの後も関数を止めずに待ってもらう口。Vercel の関数の外（文脈が無い所）では null */
+export function keepAlive(): ((p: Promise<unknown>) => void) | null {
+  const context = (globalThis as unknown as ContextHolder)[VERCEL_REQUEST_CONTEXT]?.get?.();
+  return context?.waitUntil ? (p) => context.waitUntil?.(p) : null;
 }
 
 const running = new Set<Promise<unknown>>();
@@ -29,7 +29,7 @@ export function afterReply(work: Promise<unknown>): void {
   );
   running.add(done);
   void done.finally(() => running.delete(done));
-  vercelWaitUntil(done);
+  keepAlive()?.(done);
 }
 
 /** それまでに始めた答えの後の仕事が、全部終わるまで待つ（途中で足された仕事も待つ） */
