@@ -109,11 +109,16 @@ async function answerer(): Promise<{ socket: Socket; stop: () => Promise<unknown
     },
   };
 }
-/** pg と同じ：query_timeout を渡されたら、その時計が鳴った所で断る */
+/** 接続の既定の時計（本物は 25 秒）。試験で止める 1.5 秒より短くして、止まりの方が長い形を作る */
+const POOL_TIMEOUT_MS = 1_200;
+/** pg と同じ：文の query_timeout、無ければ（0 も）接続の既定の時計が鳴った所で断る */
 const likePg = (socket: Socket) => (q: { query_timeout?: number }) =>
   new Promise((ok, ng) => {
-    if (q.query_timeout) setTimeout(() => ng(failed("Query read timeout")), q.query_timeout);
-    socket.once("data", ok);
+    const timer = setTimeout(() => ng(failed("Query read timeout")), q.query_timeout || POOL_TIMEOUT_MS);
+    socket.once("data", () => {
+      clearTimeout(timer);
+      ok(undefined);
+    });
     socket.write("q");
   });
 /** この process の処理を ms だけ丸ごと止める（関数が休んで、起きた時と同じ形：時計と届いた答えが同時に待っている） */

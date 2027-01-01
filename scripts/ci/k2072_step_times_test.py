@@ -70,6 +70,10 @@ class StepTimes(unittest.TestCase):
             "  11:16:09 から 6.0 秒 操作 steps.ts:83",
             "  11:16:15 から 4.0 秒 操作 steps.ts:90",
         ])
+        self.assertEqual(lines(3_000, [step(0, 3_000, "hook", "Before Hooks", None, [step(0, 3_000, "fixture", 'Fixture "context"', None)])]), [
+            "  内訳：開く 0 回 0.0 秒・操作 0 回 0.0 秒・確かめ 0 回 0.0 秒・準備・片付け 1 回 3.0 秒・画面の外 0.0 秒",
+            "  11:16:09 から 3.0 秒 準備・片付け 場所の記録なし",
+        ], "中の歩が無い道具の用意は「画面の外」に数えない")
         self.assertEqual(lines(0, []), [], "歩の記録が無い試験（飛ばした物）には何も出さない")
 
     def test_K2072_FM_003_no_titles_in_records(self) -> None:

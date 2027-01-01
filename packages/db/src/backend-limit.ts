@@ -66,7 +66,10 @@ const BY_SIZE = {
 } as const;
 const BY_AGE = closeSql("0::float8");
 
-type Run = (q: pg.QueryConfig) => Promise<unknown>;
+type Run = (q: pg.QueryConfig & { query_timeout: number }) => Promise<unknown>;
+/** pg の側の時計を鳴らさない値（setTimeout の上限）。渡さないとプールの既定（25 秒）が当たり、それより長く止まって起きた時に、
+ *  届いている答えを読む前に断られる。見切るのは answerWithin だけ。0 は既定に落ちるので使えない。時計は、答えが来たか接続を捨てた時に pg が消す */
+const PG_NEVER_MS = 2_147_483_647;
 /** 1 本の接続について覚える物。時刻は壁の時計（休んでいた間も数える） */
 interface Known {
   run: Run;
@@ -157,6 +160,7 @@ export function backendLimiter(o: BackendLimit): BackendLimiter {
     const asked = run({
       text: bySize ? BY_SIZE[o.schema ?? "app"] : BY_AGE,
       values: [o.maxBytes, o.maxBytes * HARD, o.maxAgeMs / 1000, APART_S, now() - closedAt >= APART_S * 1000],
+      query_timeout: PG_NEVER_MS,
     });
     const { answer, waited } = answerWithin(asked, planMs, { now, wall });
     last = waited;

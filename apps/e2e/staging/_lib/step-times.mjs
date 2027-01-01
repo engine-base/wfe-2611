@@ -8,17 +8,19 @@ export const SLOW_STEP_MS = 2_000;
 /** 中の歩を見る入れ物（前後の片付け・試験の道具・名前を付けたまとまり） */
 const BOXES = new Set(["hook", "fixture", "test.step"]);
 const KINDS = ["開く", "操作", "確かめ"];
+const PREP = "準備・片付け";
 const GAP = "画面の外";
 
 const kindOf = (step) => {
+  if (BOXES.has(step.category)) return PREP; // 中の歩が無い入れ物（試験の道具の用意）。箱の読みの待ちと混ぜない
   if (step.category === "expect") return "確かめ";
-  return /^(?:Navigate|Reload)\b/.test(step.title) ? "開く" : "操作";
+  return /^(?:Navigate|Reload|page\.(?:goto|reload))\b/.test(step.title) ? "開く" : "操作";
 };
 const placeOf = (step) => {
   const file = step.location?.file?.split(/[\\/]/).pop();
   return file ? `${file}:${step.location.line}` : "場所の記録なし";
 };
-const leaves = (steps) => steps.flatMap((s) => (BOXES.has(s.category) ? leaves(s.steps) : [s]));
+const leaves = (steps) => steps.flatMap((s) => (BOXES.has(s.category) && s.steps.length > 0 ? leaves(s.steps) : [s]));
 const sec = (ms) => (ms / 1000).toFixed(1);
 const clock = (at) => new Date(at + 9 * 3_600_000).toISOString().slice(11, 19);
 
@@ -47,7 +49,8 @@ export function stepLines(result) {
     }
   }
   const sum = (list) => sec(list.reduce((n, i) => n + i.ms, 0));
-  const totals = KINDS.map((k) => {
+  const kinds = items.some((i) => i.kind === PREP) ? [...KINDS, PREP] : KINDS;
+  const totals = kinds.map((k) => {
     const mine = items.filter((i) => i.kind === k);
     return `${k} ${mine.length} 回 ${sum(mine)} 秒`;
   });
