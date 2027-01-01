@@ -1,0 +1,24 @@
+/* チケットの地図の下絵だけの箱（K-2073）：スマホの幅で見せる枠と、値の出どころの 1 行。本番では使わない */
+.k-mock-map-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s-xs) var(--k-s-md);
+  margin: 0;
+  padding: var(--k-s-sm) var(--k-s-md);
+  background: var(--k-primary-container);
+  color: var(--k-on-primary-container);
+  font-size: var(--k-text-body-sm);
+}
+.k-mock-map-note a {
+  color: inherit;
+}
+.k-mock-map-phone {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--k-s-2xl) * 4);
+  margin-inline: auto;
+  border-inline: var(--k-c-list-panel-border);
+}
+.k-mock-map-miss {
+  padding: var(--k-s-md);
+}

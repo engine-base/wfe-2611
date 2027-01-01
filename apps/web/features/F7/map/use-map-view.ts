@@ -1,0 +1,140 @@
+"use client";
+// 地図の見ている所（K-2073）：動かす・拡大縮小・全体を見る・箱を見える所へ。位置は画面の中だけで持ち、保存しない
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import type { Rect } from "./map-layout";
+
+/** 画面の点 ＝ 地図の点 × k ＋ (x, y) */
+export interface View {
+  x: number;
+  y: number;
+  k: number;
+}
+export interface Size {
+  w: number;
+  h: number;
+}
+const K_MIN = 0.12;
+const K_MAX = 2;
+/** 開いた時に、字が読める大きさより小さくしない */
+const K_READ = 0.65;
+const EDGE = 16;
+/** これだけは地図を画面の中に残す */
+const KEEP = 96;
+const WHEEL = 0.0022;
+
+const clampK = (k: number): number => Math.min(K_MAX, Math.max(K_MIN, k));
+const between = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
+
+function keepIn(v: View, size: Size, map: Size): View {
+  return {
+    k: v.k,
+    x: between(v.x, KEEP - map.w * v.k, size.w - KEEP),
+    y: between(v.y, KEEP - map.h * v.k, size.h - KEEP),
+  };
+}
+
+export interface MapView {
+  view: View;
+  size: Size | null;
+  pan: (dx: number, dy: number) => void;
+  /** px・py は地図の箱の左上からの点。無ければ真ん中 */
+  zoom: (by: number, px?: number, py?: number) => void;
+  fitAll: () => void;
+  /** 箱が見えていなければ、見える所まで動かす */
+  reveal: (r: Rect) => void;
+}
+
+/** resetKey が替わったら、開いた時の形（幅に合わせて上から）に戻す */
+export function useMapView(box: RefObject<HTMLElement | null>, map: Size, resetKey: string): MapView {
+  const [size, setSize] = useState<Size | null>(null);
+  const [view, setView] = useState<View>({ x: EDGE, y: EDGE, k: 1 });
+  const now = useRef({ size, map });
+  useEffect(() => {
+    now.current = { size, map };
+  }, [size, map]);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const see = (): void => setSize({ w: el.clientWidth, h: el.clientHeight });
+    see();
+    const o = new ResizeObserver(see);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [box]);
+
+  const move = useCallback((next: (v: View) => View) => {
+    setView((v) => {
+      const { size: s, map: m } = now.current;
+      return s ? keepIn(next(v), s, m) : v;
+    });
+  }, []);
+
+  const pan = useCallback((dx: number, dy: number) => move((v) => ({ ...v, x: v.x + dx, y: v.y + dy })), [move]);
+  const zoom = useCallback(
+    (by: number, px?: number, py?: number) =>
+      move((v) => {
+        const s = now.current.size ?? { w: 0, h: 0 };
+        const at = { x: px ?? s.w / 2, y: py ?? s.h / 2 };
+        const k = clampK(v.k * by);
+        return { k, x: at.x - ((at.x - v.x) / v.k) * k, y: at.y - ((at.y - v.y) / v.k) * k };
+      }),
+    [move],
+  );
+  const fitAll = useCallback(
+    () =>
+      move(() => {
+        const { size: s, map: m } = now.current;
+        if (!s || m.w === 0 || m.h === 0) return { x: EDGE, y: EDGE, k: 1 };
+        const k = clampK(Math.min(1, (s.w - EDGE * 2) / m.w, (s.h - EDGE * 2) / m.h));
+        return { k, x: (s.w - m.w * k) / 2, y: EDGE };
+      }),
+    [move],
+  );
+  const reveal = useCallback(
+    (r: Rect) =>
+      move((v) => {
+        const s = now.current.size;
+        if (!s) return v;
+        const shift = (from: number, len: number, room: number): number => {
+          if (from < EDGE) return EDGE - from;
+          const over = from + len - (room - EDGE);
+          return over > 0 ? -Math.min(over, from - EDGE) : 0;
+        };
+        return {
+          ...v,
+          x: v.x + shift(r.x * v.k + v.x, r.w * v.k, s.w),
+          y: v.y + shift(r.y * v.k + v.y, r.h * v.k, s.h),
+        };
+      }),
+    [move],
+  );
+
+  const ready = size !== null && size.w > 0;
+  useEffect(() => {
+    if (!ready) return;
+    move(() => {
+      const { size: s, map: m } = now.current;
+      const k = s && m.w > 0 ? Math.min(1, Math.max(K_READ, (s.w - EDGE * 2) / m.w)) : 1;
+      return { x: EDGE, y: EDGE, k };
+    });
+  }, [ready, resetKey, move]);
+
+  // 輪と 2 本指の送り：そのままは動かす・Ctrl か ⌘ と一緒（つまむ動き）は拡大縮小。頁は送らない（passive を外すので React の onWheel は使えない）
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const on = (e: WheelEvent): void => {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) {
+        const r = el.getBoundingClientRect();
+        zoom(Math.exp(-e.deltaY * WHEEL * (e.ctrlKey ? 4 : 1)), e.clientX - r.left, e.clientY - r.top);
+      } else if (e.shiftKey && e.deltaX === 0) pan(-e.deltaY, 0);
+      else pan(-e.deltaX, -e.deltaY);
+    };
+    el.addEventListener("wheel", on, { passive: false });
+    return () => el.removeEventListener("wheel", on);
+  }, [box, pan, zoom]);
+
+  return { view, size, pan, zoom, fitAll, reveal };
+}
