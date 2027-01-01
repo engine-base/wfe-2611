@@ -52,6 +52,8 @@ export interface Limits {
   /** 元から使っている分（MB）。その分だけメモリと swap を初めから減らす */
   held: { ram: number; swap: number } | null;
   cpus: number;
+  /** 毎日の仕事のほかに、契約の読む口を広く混ぜるか（接続が太る形） */
+  wide?: boolean;
   /** ディスクを、使い切った後の速さ（文書の Nano の下の値：250 IOPS・5 MB/秒）に絞るか */
   slowDisk: boolean;
 }
@@ -64,6 +66,8 @@ const mb = (bytes: number): number => Math.round(bytes / 1048576);
 const line = (s: string, k: string): number => Number(new RegExp(`^${k}:\\s+(\\d+)`, "m").exec(s)?.[1] ?? 0) / 1024;
 
 export interface Box {
+  /** CPU を絞る（API が始まってから掛ける。始まりの確かめまで遅くしない） */
+  squeezeCpu: () => string;
   about: Record<string, unknown>;
   /** 今の大きさ（MB） */
   memory: () => Record<"used" | "anon" | "file" | "shmem" | "swap" | "procs" | "procsAnon" | "procsSwap" | "biggest", number>;
@@ -73,7 +77,12 @@ export interface Box {
 
 /** 立ち上げ直して控えを空にし、上限を掛けて、読み方を返す */
 export async function squeeze(l: Limits): Promise<Box> {
-  run("docker", "restart", NAME);
+  // 止めてから台の控えを全部捨てる：ファイルの書き込みは「初めて触った箱」の分として数えられ・絞られるので、
+  //   立ち上げ直すだけだと、DB の記録（WAL）の書き込みが前の箱の分のまま残り、数にも上限にも入らない
+  run("docker", "stop", "-t", "60", NAME);
+  run("sync");
+  run("sudo", "sh", "-c", "echo 3 > /proc/sys/vm/drop_caches");
+  run("docker", "start", NAME);
   await answers();
   await wait(5_000);
   const pid = run("docker", "inspect", "-f", "{{.State.Pid}}", NAME);
@@ -92,7 +101,7 @@ export async function squeeze(l: Limits): Promise<Box> {
     run("sudo", "swapon", "/k2072.swap");
     swaps.push(["/k2072.swap", "file", String(2 * 1024 * 1024)]);
   }
-  run("docker", "update", "--memory", `${ram}m`, "--memory-swap", `${ram + swap}m`, "--cpus", String(l.cpus), NAME);
+  run("docker", "update", "--memory", `${ram}m`, "--memory-swap", `${ram + swap}m`, NAME);
   let disk = "絞らない";
   if (l.slowDisk) {
     const places = ["/var/lib/docker", ...swaps.filter((x) => x[1] === "file").map((x) => x[0]!)];
@@ -154,7 +163,12 @@ export async function squeeze(l: Limits): Promise<Box> {
       hostBusy: (host[0]! + host[1]! + host[2]! + host[5]! + host[6]!) / 100,
     };
   };
+  const squeezeCpu = (): string => {
+    run("docker", "update", "--cpus", String(l.cpus), NAME);
+    return read("cpu.max").trim();
+  };
   return {
+    squeezeCpu,
     about: {
       limits: l,
       idleAnonMB: idle,
@@ -165,7 +179,7 @@ export async function squeeze(l: Limits): Promise<Box> {
       swappiness: text("/proc/sys/vm/swappiness").trim(),
       swaps: swaps.map((x) => x.slice(0, 3)),
       disk,
-      files: Object.fromEntries(["memory.max", "memory.swap.max", "cpu.max", "io.max"].map((f) => [f, read(f).trim()])),
+      files: Object.fromEntries(["memory.max", "memory.swap.max", "io.max"].map((f) => [f, read(f).trim()])),
       settings: SETTINGS,
     },
     memory,

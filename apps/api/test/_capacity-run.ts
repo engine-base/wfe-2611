@@ -9,8 +9,8 @@ import { migrateAuth } from "@kaname/auth/migrate";
 import { migrate } from "@kaname/db/migrate";
 import { BOX_URL, squeeze, startBox, stopBox, type Box, type Limits } from "./_capacity-box.js";
 import { spread, startChild, type Child } from "./_capacity-child.js";
-import { BASE_URL, book, live, makePeople, SECRET, seedTickets, useApis, type Act, type Hit, type Person } from "./_capacity-people.js";
-import { wait } from "./_memory-kit.js";
+import { addWide, BASE_URL, book, live, makePeople, SECRET, seedTickets, useApis, type Act, type Hit, type Person } from "./_capacity-people.js";
+import { READS, wait } from "./_memory-kit.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const COMPANIES = 10;
@@ -29,7 +29,11 @@ interface Stage {
   apis: Child<string>[];
   pooler: Child<{ app: string; auth: string }>;
   people: Person[];
+  /** DB の側の合計（取引・WAL）。束ね役を通さない管理者の 1 本で読む */
+  counters: () => Promise<Record<string, number>>;
 }
+const COUNTERS = `select (select sum(xact_commit) from pg_stat_database)::float8 as commits, wal_bytes::float8 / 1048576 as "walMB",
+  wal_write::float8 as "walWrites", wal_sync::float8 as "walSyncs" from pg_stat_wal`;
 const apiEnv = (db: string, auth: string): Record<string, string> => ({
   NODE_ENV: "development",
   BASE_URL,
@@ -81,6 +85,7 @@ async function level(label: string, s: Stage, n: number, o: typeof USUAL | typeo
   logs(children);
   const hits: Hit[] = (book.hits = []);
   const acts: Act[] = (book.acts = []);
+  const wal0 = await s.counters();
   const before = s.box.totals();
   const own = performance.eventLoopUtilization();
   const t0 = performance.now();
@@ -92,6 +97,7 @@ async function level(label: string, s: Stage, n: number, o: typeof USUAL | typeo
   book.hits = book.acts = null; // この後に始まった分は数えない。始まっていた分は、終わった時に hits へ入る
   const sec = (performance.now() - t0) / 1_000;
   const after = s.box.totals();
+  const wal1 = await s.counters();
   const [pooler, ...apis] = await Promise.all(children.map((c) => c.mark()));
   const me = performance.eventLoopUtilization(own).utilization;
   on = false;
@@ -120,6 +126,7 @@ async function level(label: string, s: Stage, n: number, o: typeof USUAL | typeo
     pooler,
     mem: Object.fromEntries((["used", "anon", "file", "shmem", "swap", "procs", "procsAnon", "procsSwap", "biggest"] as const).map((k) => [k, top(k)])),
     used: Object.fromEntries(Object.keys(after).map((k) => [k, round(k === "oomKill" ? after[k]! - before[k]! : (after[k]! - before[k]!) / sec)])), // 1 秒あたり
+    wal: Object.fromEntries(Object.keys(wal1).map((k) => [k, round((wal1[k]! - wal0[k]!) / sec)])), // 1 秒あたり
     apis: apis.map((a) => [a["busy"], a["cpuSec"]]),
     me: round(me),
     ...notes,
@@ -154,6 +161,10 @@ export async function capacity(label: string, limits: Limits): Promise<void> {
     open.push(...seeding);
     useApis(seeding.map((a) => a.ready));
     await seedTickets(people, 5);
+    if (limits.wide) {
+      const paths = READS.filter((e) => e.auth === "member" && /^\/api\/v1\/(tickets\/:id(\/|$)|[^:]*$)/.test(e.path)).map((e) => e.path);
+      say(`${label} 広く読む口`, { tried: paths.length, used: await addWide(people[0]!, paths) });
+    }
     seeding.forEach((a) => a.stop());
     const admin = new pg.Client({ connectionString: BOX_URL });
     admin.on("error", () => undefined); // 下で箱を立ち上げ直す
@@ -170,7 +181,12 @@ export async function capacity(label: string, limits: Limits): Promise<void> {
     const apis = await startApis(pooler.ready.app, pooler.ready.auth);
     open.push(...apis);
     useApis(apis.map((a) => a.ready));
-    const stage: Stage = { box, apis, pooler, people };
+    const watcher = new pg.Client({ connectionString: BOX_URL });
+    watcher.on("error", (e) => say(`${label} 見張りの接続が切れた`, e.message));
+    await watcher.connect();
+    const counters = async () => (await watcher.query<Record<string, number>>(COUNTERS)).rows[0]!;
+    say(`${label} CPU`, box.squeezeCpu());
+    const stage: Stage = { box, apis, pooler, people, counters };
     await climb(`${label} ふつう`, stage, USUAL);
     await climb(`${label} 押し続ける`, stage, PUSH);
     lap("流し終えた");
@@ -181,6 +197,7 @@ export async function capacity(label: string, limits: Limits): Promise<void> {
     );
     say(`${label} 重い文`, heavy.rows);
     await end.end();
+    await watcher.end();
   } finally {
     open.forEach((c) => c.stop());
     process.env["DATABASE_URL"] = kept;

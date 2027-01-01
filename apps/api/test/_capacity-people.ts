@@ -119,14 +119,31 @@ const ACTS: [string, number, (p: Person) => Promise<Answer[]>][] = [
     return [made, ...(await openTicket(p, p.own.at(-1)!))];
   }],
 ];
-const TOTAL = ACTS.reduce((a, x) => a + x[1], 0);
+const total = (): number => ACTS.reduce((a, x) => a + x[1], 0);
+
+/** 契約の読む口のうち、この人で 200 が 5 秒以内に返る物を全部探し、操作の 2 割に混ぜる（重み 25）。返すのは混ぜた口の数 */
+export async function addWide(p: Person, paths: readonly string[]): Promise<number> {
+  const good: string[] = [];
+  for (const path of paths) {
+    const r = await fetch(`${apis[0]}${path.replace(":id", p.own[0]!)}`, {
+      headers: { authorization: `Bearer ${p.token}`, "user-agent": "k2072-capacity" },
+      signal: AbortSignal.timeout(5_000),
+    }).then(
+      async (x) => (await x.text(), x.status),
+      () => 0,
+    );
+    if (r === 200) good.push(path.replace("/api/v1", ""));
+  }
+  ACTS.push(["広く読む", 25, async (x) => [await call(x, "広く読む", "GET", pick(good).replace(":id", pick(x.own)))]]);
+  return good.length;
+}
 
 /** 1 人が、stop まで操作を続ける。think は操作と操作の間（ms）。null なら間を置かない */
 export async function live(p: Person, think: readonly [number, number] | null, stopped: () => boolean): Promise<void> {
   const pause = (from: number, to: number) => new Promise((r) => setTimeout(r, from + Math.random() * (to - from)));
   if (think) await pause(0, think[1]); // 始まりをばらす
   while (!stopped()) {
-    let at = Math.random() * TOTAL;
+    let at = Math.random() * total();
     const [name, , act] = ACTS.find((x) => (at -= x[1]) < 0) ?? ACTS[0]!;
     const acts = book.acts;
     const t0 = performance.now();
