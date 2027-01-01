@@ -65,13 +65,23 @@ describe("K-2072 待ちの内訳を数える", () => {
   });
 });
 
-describe("K-2072 取引の外と中で、いちばん長い文を分ける", () => {
-  it("K2072-UT-022 取引を始める文の待ちは begin、始まった後の文は inside に残す", async () => {
+describe("K-2072 取引を始めた文・中の文・1 本だけの文に分ける", () => {
+  it("K2072-UT-022 取引を始める文の待ちは begin、始まった後の文は失敗の後の rollback も inside、1 本だけの文は alone に残す", async () => {
+    const takes = new Map([
+      ["begin", 400],
+      ["alone", 200],
+      ["rollback", 50],
+    ]);
+    const ends = new Map([
+      ["begin", "T"],
+      ["bad", "E"],
+    ]);
     let status = "I";
     const client = {
       query: async (text: string) => {
-        await sleep(text === "begin" ? 60 : 20);
-        status = text === "commit" ? "I" : "T";
+        await sleep(takes.get(text) ?? 0);
+        status = ends.get(text) ?? "I";
+        if (text === "bad") throw new Error("bad");
         return { rows: [] };
       },
       getTransactionStatus: () => status,
@@ -81,11 +91,16 @@ describe("K-2072 取引の外と中で、いちばん長い文を分ける", () 
     const count = zero();
     await withDbCount(count, async () => {
       const c = await pool.connect();
-      for (const text of ["begin", "select 1", "commit"]) await c.query(text);
+      await c.query("alone");
+      await c.query("begin");
+      await expect(c.query("bad")).rejects.toThrow("bad");
+      await c.query("rollback");
     });
-    expect(count.beginMs).toBeGreaterThanOrEqual(50);
-    expect(count.insideMs).toBeGreaterThanOrEqual(10);
-    expect(count.insideMs).toBeLessThan(count.beginMs ?? 0);
+    expect(count.beginMs).toBeGreaterThanOrEqual(390);
+    expect(count.insideMs).toBeGreaterThanOrEqual(40);
+    expect(count.insideMs).toBeLessThan(190);
+    expect(count.aloneMs).toBeGreaterThanOrEqual(190);
+    expect(count.aloneMs).toBeLessThan(count.beginMs ?? 0);
   });
 });
 
@@ -101,9 +116,10 @@ describe("K-2072 長く待った時だけ 1 行残す", () => {
         slowestFresh: true,
         beginMs: 19_000,
         insideMs: 40.4,
+        aloneMs: 7,
       }),
     ).toBe(
-      "[slow-db] POST /api/v1/auth/sign-up/verify 201 wait=600 db=20400 statements=30 slowest=19000 fresh=true begin=19000 inside=40",
+      "[slow-db] POST /api/v1/auth/sign-up/verify 201 wait=600 db=20400 statements=30 slowest=19000 fresh=true begin=19000 inside=40 alone=7",
     );
   });
 

@@ -40,12 +40,13 @@ export const plainPath = (path: string): string =>
 
 /** DB を長く待った要求の 1 行（待っていなければ null）。文の中身・id・人の情報は出さない。
  *  wait＝接続を借りるまで・db＝文の答え・slowest＝いちばん長い 1 文・fresh＝それが新しい接続の最初の文か・
- *  begin＝取引の外で始めた文の最長（束ね役の順番待ちはここだけに出る）・inside＝取引の中の文の最長（長ければ DB の側が遅い） */
+ *  begin＝取引を始めた文の最長（長ければ束ね役の順番待ち）・inside＝取引の中の文の最長（長ければ DB の側が遅い）・
+ *  alone＝取引を使わない 1 本だけの文の最長（順番待ちと文の仕事の両方を含む） */
 export function slowWaitLine(method: string, path: string, status: number, count: DbCount): string | null {
   const wait = count.waitMs ?? 0;
   if (wait + count.ms < SLOW_WAIT_MS) return null;
   const n = (v: number) => Math.round(v);
-  return `[slow-db] ${method} ${plainPath(path)} ${status} wait=${n(wait)} db=${n(count.ms)} statements=${count.statements} slowest=${n(count.slowestMs ?? 0)} fresh=${count.slowestFresh === true} begin=${n(count.beginMs ?? 0)} inside=${n(count.insideMs ?? 0)}`;
+  return `[slow-db] ${method} ${plainPath(path)} ${status} wait=${n(wait)} db=${n(count.ms)} statements=${count.statements} slowest=${n(count.slowestMs ?? 0)} fresh=${count.slowestFresh === true} begin=${n(count.beginMs ?? 0)} inside=${n(count.insideMs ?? 0)} alone=${n(count.aloneMs ?? 0)}`;
 }
 
 /** 起動を長く待った時の 1 行（待っていなければ null）。確認ごとの時間（名前と ms だけ） */

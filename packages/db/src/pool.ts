@@ -73,8 +73,10 @@ export interface DbCount {
   slowestMs?: number;
   /** そのいちばん長い文が、新しい接続の最初の文だったか（つないだ直後に束ね役の側で待たされた印・K-2072） */
   slowestFresh?: boolean;
-  /** 取引の外で始めた文（begin など）のうち、いちばん長い物（ms・K-2072）。束ね役が裏の接続を当てる順番待ちは、ここにだけ出る */
+  /** 取引を始めた文のうち、いちばん長い物（ms・K-2072）。中身が軽いので、長ければ束ね役が裏の接続を当てる順番待ち */
   beginMs?: number;
+  /** 取引を使わない 1 本だけの文のうち、いちばん長い物（ms・K-2072）。順番待ちと文の仕事の両方を含む */
+  aloneMs?: number;
   /** 取引の中の文のうち、いちばん長い物（ms・K-2072）。裏の接続はもう決まっているので、長ければ DB の側が遅い */
   insideMs?: number;
   /** この要求でログインのセッションが解けた（markDbSession が立てる）。Server-Timing はこれが立った答えにだけ付ける */
@@ -97,6 +99,10 @@ export function markDbSession(): void {
 type Query = (...a: unknown[]) => unknown;
 const COUNTED = Symbol("k-db-counted");
 
+/** 取引の中か（T＝開いている・E＝失敗して rollback を待っている） */
+const inTransaction = (c: pg.PoolClient): boolean =>
+  ["T", "E"].includes((c as { getTransactionStatus?: () => string | null }).getTransactionStatus?.() ?? "");
+
 /** 接続の query を 1 回だけ包む。流す文・引数・答えは変えず、数え器が在るときだけ文の数と時間を足す */
 function countClient(client: pg.PoolClient): pg.PoolClient {
   const c = client as pg.PoolClient & { [COUNTED]?: true };
@@ -109,13 +115,14 @@ function countClient(client: pg.PoolClient): pg.PoolClient {
     const count = counting.getStore();
     if (!count) return orig(...a);
     count.statements += 1;
-    const inside = (c as { getTransactionStatus?: () => string | null }).getTransactionStatus?.() === "T";
+    const open = inTransaction(c);
     const t0 = performance.now();
     const done = () => {
       const took = performance.now() - t0;
       count.ms += took;
-      if (inside) count.insideMs = Math.max(count.insideMs ?? 0, took);
-      else count.beginMs = Math.max(count.beginMs ?? 0, took);
+      // pg は状態を替えてから答えを渡すので、ここで読むのは文が終わった後の状態
+      const kind = open ? "insideMs" : inTransaction(c) ? "beginMs" : "aloneMs";
+      count[kind] = Math.max(count[kind] ?? 0, took);
       if (took > (count.slowestMs ?? 0)) {
         count.slowestMs = took;
         count.slowestFresh = first;
