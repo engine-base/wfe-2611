@@ -165,10 +165,14 @@ const ANSWER_MARGIN_MS = 10_000;
 const asks = new Set<Promise<void>>();
 
 /** 聞いている分が終わるまで待つ。答えを返すと処理が止まる置き場（Vercel の関数）は、答えを返す前に待つ：
- *  止まっている間に届いた答えは受け取れず、時間切れとして接続を捨ててしまう。待ちは、聞いた時だけ数 ms（長くても聞く文の上限） */
+ *  止まっている間に届いた答えは受け取れず、時間切れとして接続を捨ててしまう。待ちは、聞いた時だけ数 ms
+ *  （長くても聞く文の上限。こちらが止まっていた時だけ、もう 1 回分） */
 export async function poolsSettled(): Promise<void> {
   await Promise.all(asks);
 }
+
+/** 今、大きさを聞いている分があるか */
+export const poolsAsking = (): boolean => asks.size > 0;
 
 export function createPool(o: PoolOptions): pg.Pool {
   const max = o.max ?? 10;

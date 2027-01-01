@@ -1,5 +1,5 @@
 // K-2072「DB の側の接続 1 本の上限」の試験（本物の Postgres の前に、束ね役の代わり _pooler.ts を置いて通す）。
-//   行 ID（K2072-LIM-001〜011・015）は 11_tickets/K-2072.md の表と 1 対 1。
+//   行 ID（K2072-LIM-001〜011・015・020〜022）は 11_tickets/K-2072.md の表と 1 対 1。
 import { readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
@@ -8,9 +8,9 @@ import { migrateAuth } from "@kaname/auth/migrate";
 import { connectionLimitFrom } from "@kaname/config";
 import { withTenant, type TenantContext } from "@kaname/db/context";
 import { migrate } from "@kaname/db/migrate";
-import { createPool, withDbCount, type DbCount, type PoolOptions } from "@kaname/db/pool";
+import { createPool, poolsAsking, poolsSettled, withDbCount, type DbCount, type PoolOptions } from "@kaname/db/pool";
 import type { bootApi } from "../src/server.js";
-import { vercelFetch } from "../src/vercel.js";
+import { openRequests, vercelFetch } from "../src/vercel.js";
 import { startPooler, type Pooler } from "./_pooler.js";
 
 const ADMIN = process.env["DATABASE_URL"]!;
@@ -265,6 +265,84 @@ describe("K-2072 DB の側の接続 1 本の上限", () => {
     const res = await handle(new Request("http://api.test/api/v1/me"));
     expect(lines.join("\n")).toContain("線を超えた接続を閉じた"); // 答えを受け取った時には、もう終わっている
     expect(res.status).toBe(200);
+  });
+
+  it("K2072-LIM-020 聞いた直後にこちらの処理が 1.5 秒止まっても、本物の接続は答えを受け取り、次の仕事に使い回す", async () => {
+    const lines = quiet();
+    const pool = await poolOf({ maxBytes: HUGE, maxAgeMs: HOUR, ...always });
+    const c = await pool.connect();
+    const pid = (await c.query<{ pid: number }>("select pg_backend_pid() as pid")).rows[0]!.pid;
+    c.release();
+    expect(poolsAsking()).toBe(true);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1_500);
+    await poolsSettled();
+    expect(lines.join("\n")).not.toContain("聞けなかった");
+    expect(await pidOf(pool)).toBe(pid);
+  });
+
+  it("K2072-LIM-021 Vercel の入口は、答えを返した後に続く仕事と、OPTIONS で始めた組み立てでは聞かない（止まる間に聞いている分を残さない）", async () => {
+    const lines = quiet();
+    const requests = openRequests();
+    const pool = await poolOf({ maxBytes: TINY, maxAgeMs: HOUR, ...always, requests: requests.working });
+    const late: Promise<unknown>[] = [];
+    const app = {
+      fetch: async () => {
+        late.push(new Promise((ok) => setTimeout(ok, 50)).then(() => pool.query("select 1")));
+        return new Response("ok");
+      },
+    };
+    const boot = async () => {
+      late.push(pool.query("select 1"));
+      return { app } as unknown as Awaited<ReturnType<typeof bootApi>>;
+    };
+    const handle = vercelFetch(boot, undefined, ["https://web.test"], requests);
+    const ask = { origin: "https://web.test", "access-control-request-method": "GET" };
+    expect((await handle(new Request("http://api.test/api/v1/me", { method: "OPTIONS", headers: ask }))).status).toBe(
+      204,
+    );
+    await Promise.all(late.splice(0));
+    expect(poolsAsking()).toBe(false);
+    expect(lines).toEqual([]);
+    const inside = vercelFetch(
+      async () => ({ app }) as unknown as Awaited<ReturnType<typeof bootApi>>,
+      undefined,
+      [],
+      requests,
+    );
+    await inside(new Request("http://api.test/api/v1/me"));
+    await Promise.all(late.splice(0));
+    expect(poolsAsking()).toBe(false);
+    expect(lines).toEqual([]);
+    // 本物の入口も、同じ数え器を組み立てと受け口の両方に渡す
+    const entry = readFileSync(new URL("../src/vercel.ts", import.meta.url), "utf8");
+    expect(entry).toMatch(/bootApi\(loadConfig\(\), \{[^}]*requests: requests\.working/);
+    const server = readFileSync(new URL("../src/server.ts", import.meta.url), "utf8");
+    expect(server).toMatch(/o\.requests \? \{ requests: o\.requests \}/);
+  });
+
+  it("K2072-LIM-022 要求が重なっている間は、先に終わった要求は待たず、最後に残った要求が聞き終わりを待つ", async () => {
+    quiet();
+    const requests = openRequests();
+    const pool = await poolOf({ maxBytes: HUGE, maxAgeMs: HOUR, ...always, requests: requests.working }, { max: 2 });
+    const holder = await pool.connect();
+    const asker = await pool.connect();
+    await asker.query("select 1");
+    await holder.query("begin"); // 裏の 1 本を塞ぐ。聞く文は、これが終わるまで答えが来ない
+    let finish = () => undefined as void;
+    let ended = false;
+    const last = requests.run(() => new Promise<void>((ok) => (finish = ok))).then(() => (ended = true));
+    await requests.run(async () => asker.release());
+    expect(poolsAsking()).toBe(true);
+    finish();
+    await new Promise((ok) => setTimeout(ok, 50));
+    expect(ended).toBe(false);
+    await holder.query("commit");
+    await last;
+    expect(poolsAsking()).toBe(false);
+    holder.release();
+    expect(poolsAsking()).toBe(false); // 要求が無いので聞かない
+    await expect(requests.run(() => Promise.reject(new Error("試験")))).rejects.toThrow("試験");
+    expect(requests.working()).toBe(0);
   });
 
   it("K2072-LIM-010 線は環境変数で変えられ、形の違う値は起動で止まる。業務と認証の両方のプールに渡る", () => {

@@ -12566,7 +12566,8 @@
     "packages/auth/src/index.ts",
     "packages/config/src/index.ts",
     "packages/db/migrations/20270101060000_connection_bytes.sql",
-    "apps/api/src/vercel.ts"
+    "apps/api/src/vercel.ts",
+    "apps/api/src/server.ts"
    ],
    "tests": [
     "apps/api/test/k2072-connection-limit.test.ts",

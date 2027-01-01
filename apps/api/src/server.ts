@@ -50,6 +50,8 @@ export interface BootOptions {
   /** DB のプールの本数（業務・認証）。常駐のサーバーは 10／5、Vercel の関数は 1 つにつき 3／2
    *  （関数は同時にいくつも立つ。常駐と同じ本数だと 同時の数 × 15 本で接続の上限を食い潰す・G-16・D-097） */
   poolMax?: { app: number; auth: number };
+  /** 今、仕事をしている要求の数（K-2072）。答えを返すと処理が止まる Vercel の関数だけが渡す。0 の間は接続の大きさを聞かない */
+  requests?: () => number;
   /** 資料の置き場のドライバ（既定は S3 互換。開発で S3 が無いときはローカルのフォルダ・dev.ts） */
   storageDriver?: StorageDriver;
   /** メールの送出先（関門 C6 の Resend の代わり・試験用）。署名と返信先は本番と同じく付ける */
@@ -113,7 +115,10 @@ export interface Booted {
 export async function bootApi(config: Config, o: BootOptions = {}): Promise<Booted> {
   const bootStarted = performance.now();
   // 太った接続を閉じる上限（K-2072）。設定を手で組む試験でも外れないよう、無ければ既定の線を使う
-  const connectionLimit = config.connectionLimit ?? connectionLimitFrom({});
+  const connectionLimit = {
+    ...(config.connectionLimit ?? connectionLimitFrom({})),
+    ...(o.requests ? { requests: o.requests } : {}),
+  };
   const appPool = createPool({ databaseUrl: config.databaseUrl, max: o.poolMax?.app ?? 10, limit: connectionLimit });
   // 表と列は起動の確かめ（startup.ts の db:tables）が 1 回だけ読む（K-1670。ここでも読むと同じ文が 2 回流れる）
   const repo = new Repository(appPool);
