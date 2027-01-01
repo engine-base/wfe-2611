@@ -105,6 +105,7 @@
   min-height: var(--k-c-list-search-seg-item-height);
   padding: var(--k-c-list-search-seg-item-pad);
   border: 0;
+  border-radius: var(--k-r-sm);
   background: var(--k-card);
   color: var(--k-on-surface);
   font: inherit;
