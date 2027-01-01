@@ -566,6 +566,8 @@ button.k-f7-map-row-main:hover,
 }
 .k-f7-map-item:hover {
   background: var(--k-select);
+  border-radius: var(--k-c-hover-face-radius);
+  box-shadow: inset 0 0 0 var(--k-c-hover-face-gap) var(--k-c-list-panel-bg);
 }
 .k-f7-map-item[data-selected] {
   background: var(--k-primary-soft);
