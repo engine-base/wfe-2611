@@ -52,6 +52,13 @@ export function startView(size: Size, todo: readonly Rect[]): View {
   return { k: K_START, x: EDGE + (best?.x ?? 0), y: EDGE + (best?.y ?? 0) };
 }
 
+/** 地図の全部が入る見え方。右下の大きさのボタンの下にも隠さない */
+export function fitView(size: Size, map: Size): View {
+  const room = size.h - TOOLS;
+  const k = clampK(Math.min(1, (size.w - EDGE * 2) / map.w, (room - EDGE * 2) / map.h));
+  return { k, x: (size.w - map.w * k) / 2, y: Math.max(EDGE, (room - map.h * k) / 2) };
+}
+
 export interface MapView {
   view: View;
   size: Size | null;
@@ -63,12 +70,13 @@ export interface MapView {
   reveal: (r: Rect) => void;
 }
 
-/** resetKey が替わったら、開いた時の形に戻す。todo は始められる・進めている箱 */
+/** resetKey が替わったら、開いた時の形に戻す。todo は始められる・進めている箱。fit の間（動線だけ見る）は、窓の大きさが替わっても全部を収める */
 export function useMapView(
   box: RefObject<HTMLElement | null>,
   map: Size,
   resetKey: string,
   todo: readonly Rect[],
+  fit = false,
 ): MapView {
   const [size, setSize] = useState<Size | null>(null);
   const [view, setView] = useState<View>({ x: EDGE, y: EDGE, k: 1 });
@@ -109,9 +117,7 @@ export function useMapView(
     () =>
       move(() => {
         const { size: s, map: m } = now.current;
-        if (!s || m.w === 0 || m.h === 0) return { x: EDGE, y: EDGE, k: 1 };
-        const k = clampK(Math.min(1, (s.w - EDGE * 2) / m.w, (s.h - EDGE * 2) / m.h));
-        return { k, x: (s.w - m.w * k) / 2, y: EDGE };
+        return s && m.w > 0 && m.h > 0 ? fitView(s, m) : { x: EDGE, y: EDGE, k: 1 };
       }),
     [move],
   );
@@ -131,12 +137,15 @@ export function useMapView(
 
   const ready = size !== null && size.w > 0;
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || fit) return;
     move(() => {
       const { size: s, todo: rects } = now.current;
       return s ? startView(s, rects) : { x: EDGE, y: EDGE, k: K_START };
     });
-  }, [ready, resetKey, move]);
+  }, [ready, resetKey, move, fit]);
+  useEffect(() => {
+    if (ready && fit) fitAll();
+  }, [ready, resetKey, fit, fitAll, size]);
 
   // 輪と 2 本指の送り：そのままは動かす・Ctrl か ⌘ と一緒（つまむ動き）は拡大縮小。頁は送らない（passive を外すので React の onWheel は使えない）
   useEffect(() => {

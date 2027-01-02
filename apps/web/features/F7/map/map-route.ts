@@ -1,5 +1,6 @@
 // 地図の線の通り道（K-2073）。箱のます目（行と列）だけを見て、どの道のどの筋を通るかを決める純な関数。画面も字も読まない
 //   縦の道：列と列の間（道 g は列 g の左）。横の道：行と行の間（道 c は行 c の上）。線はこの 2 つと、箱の無いますだけを通る
+//   見出しどうしの線だけは、左の端から出て、左の余白の道（道 0）を通り、相手の左の端に入る
 //   同じ道で範囲が重なる線は、別の筋に分ける。道の太さは筋の数から map-layout.ts が決める
 export interface Point {
   x: number;
@@ -28,8 +29,8 @@ export interface Lane {
 }
 interface Course {
   wire: Wire;
-  /** straight＝同じ行をまっすぐ・turn＝縦の道を 1 本・around＝縦・横・縦 */
-  way: "straight" | "turn" | "around";
+  /** straight＝同じ行をまっすぐ・turn＝縦の道を 1 本・around＝縦・横・縦・side＝左の余白の道を 1 本 */
+  way: "straight" | "turn" | "around" | "side";
   leave: number;
   enter: number;
   cross: number;
@@ -38,9 +39,8 @@ export interface RoutePlan {
   courses: readonly Course[];
   columns: ReadonlyMap<number, Lane>;
   rows: ReadonlyMap<number, Lane>;
-  /** 出る口・入る口の、箱の真ん中からのずれ */
-  outAt: ReadonlyMap<string, number>;
-  intoAt: ReadonlyMap<string, number>;
+  /** 出る口（id>out）・入る口（id>in）の、箱の真ん中からのずれ */
+  ports: ReadonlyMap<string, number>;
 }
 /** 道の場所を点に直す物（map-layout.ts が渡す） */
 export interface RouteGrid {
@@ -66,6 +66,7 @@ function courseOf(wire: Wire, free: (row: number, from: number, to: number) => b
   const { from, to } = wire;
   const leave = from.col + 1;
   const base = { wire, leave, enter: to.col, cross: 0 };
+  if (from.col === 0 && to.col === 0) return { ...base, way: "side" };
   const ahead = to.col >= leave;
   const open = ahead && free(to.row, leave, to.col - 1);
   if (open) return { ...base, way: from.row === to.row ? "straight" : "turn" };
@@ -96,23 +97,46 @@ function grouped<T>(items: readonly T[], keyOf: (x: T) => string): T[][] {
   return [...out.values()];
 }
 
-/** 1 つの箱の口の並び。まっすぐの線を真ん中に、上へ行く線を上、下へ行く線を下に。half は入る口だけを半分ずらす（隣の出る口と重ねない） */
-function portsOf(
-  courses: readonly Course[],
-  ends: { here: (w: Wire) => Spot; there: (w: Wire) => Spot },
-  half: boolean,
-): Map<string, number> {
+/** 線の片方の端（箱の口） */
+interface End {
+  key: string;
+  at: Spot;
+  side: "left" | "right";
+  straight: boolean;
+  /** 箱の中で上から並べる順 */
+  order: readonly [number, number];
+}
+/** 左の余白の道から入る口の順：上から来る線は近い方が上、下から来る線は遠い方が上（外側の筋の線が、内側の筋の縦の線を横切らない） */
+const marginOrder = (reach: number): End["order"] => [reach < 0 ? 0 : 1, -reach];
+
+function endsOf({ wire, way, cross }: Course): End[] {
+  const { id, from, to } = wire;
+  const level = (here: Spot, there: Spot): End["order"] => [
+    there.row * 2 + (way !== "straight" && there.row === here.row ? 1 : 0),
+    there.col,
+  ];
+  const straight = way === "straight";
+  const far = (to.row - from.row) * 2;
+  const into = way === "side" ? -far : lanePlace(cross) - rowPlace(to.row);
+  return [
+    way === "side"
+      ? { key: `${id}>out`, at: from, side: "left", straight, order: marginOrder(far) }
+      : { key: `${id}>out`, at: from, side: "right", straight, order: level(from, to) },
+    { key: `${id}>in`, at: to, side: "left", straight, order: to.col === 0 ? marginOrder(into) : level(to, from) },
+  ];
+}
+
+/** 口の並び。まっすぐの線を真ん中に、上へ行く線を上、下へ行く線を下に。左の口だけを半分ずらす（隣の箱の右の口と重ねない） */
+function portsOf(courses: readonly Course[]): Map<string, number> {
   const out = new Map<string, number>();
-  for (const all of grouped(courses, (c) => spotKey(ends.here(c.wire)))) {
-    const level = (c: Course): number =>
-      ends.there(c.wire).row * 2 + (c.way !== "straight" && ends.there(c.wire).row === ends.here(c.wire).row ? 1 : 0);
-    const list = [...all].sort((a, b) => level(a) - level(b) || ends.there(a.wire).col - ends.there(b.wire).col);
-    const straight = list.findIndex((c) => c.way === "straight");
+  for (const all of grouped(courses.flatMap(endsOf), (e) => `${spotKey(e.at)}:${e.side}`)) {
+    const list = [...all].sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1]);
+    const straight = list.findIndex((e) => e.straight);
     const pivot = straight < 0 ? Math.floor((list.length - 1) / 2) : straight;
     const step = Math.min(PORT, PORT_MAX / Math.max(1, pivot, list.length - 1 - pivot));
-    list.forEach((c, i) => {
-      const shift = !half || i === straight ? 0 : straight >= 0 && i > straight ? -0.5 : 0.5;
-      out.set(c.wire.id, (i - pivot + shift) * step);
+    list.forEach((e, i) => {
+      const shift = e.side === "right" || i === straight ? 0 : straight >= 0 && i > straight ? -0.5 : 0.5;
+      out.set(e.key, (i - pivot + shift) * step);
     });
   }
   return out;
@@ -136,6 +160,7 @@ export function planRoutes(
     const a = rowPlace(wire.from.row);
     const b = rowPlace(wire.to.row);
     if (way === "turn") put(columns, leave, `${wire.id}>out`, a, b);
+    if (way === "side") put(columns, 0, `${wire.id}>out`, a, b);
     if (way !== "around") continue;
     put(columns, leave, `${wire.id}>out`, a, lanePlace(cross));
     put(rows, cross, wire.id, leave, enter);
@@ -147,8 +172,7 @@ export function planRoutes(
     courses,
     columns: lanes(columns),
     rows: lanes(rows),
-    outAt: portsOf(courses, { here: (w) => w.from, there: (w) => w.to }, false),
-    intoAt: portsOf(courses, { here: (w) => w.to, there: (w) => w.from }, true),
+    ports: portsOf(courses),
   };
 }
 
@@ -158,14 +182,19 @@ export function drawRoutes(plan: RoutePlan, grid: RouteGrid): Map<string, readon
     (lanes.get(lane) ?? NO_LANE).at.get(key) ?? 0;
   return new Map(
     plan.courses.map(({ wire, way, leave, enter, cross }): readonly [string, readonly Point[]] => {
+      const side = way === "side";
       const a = {
-        x: grid.right(wire.from.col),
-        y: grid.middle(wire.from.row) + (plan.outAt.get(wire.id) ?? 0),
+        x: side ? grid.left(wire.from.col) : grid.right(wire.from.col),
+        y: grid.middle(wire.from.row) + (plan.ports.get(`${wire.id}>out`) ?? 0),
       };
-      const b = { x: grid.left(wire.to.col), y: grid.middle(wire.to.row) + (plan.intoAt.get(wire.id) ?? 0) };
+      const b = {
+        x: grid.left(wire.to.col),
+        y: grid.middle(wire.to.row) + (plan.ports.get(`${wire.id}>in`) ?? 0),
+      };
       if (way === "straight") return [wire.id, [a, b]];
-      const x1 = grid.columnLane(leave, trackOf(plan.columns, leave, `${wire.id}>out`));
-      if (way === "turn") return [wire.id, [a, { x: x1, y: a.y }, { x: x1, y: b.y }, b]];
+      const lane = side ? 0 : leave;
+      const x1 = grid.columnLane(lane, trackOf(plan.columns, lane, `${wire.id}>out`));
+      if (way === "turn" || side) return [wire.id, [a, { x: x1, y: a.y }, { x: x1, y: b.y }, b]];
       const x2 = grid.columnLane(enter, trackOf(plan.columns, enter, `${wire.id}>in`));
       const y = grid.rowLane(cross, trackOf(plan.rows, cross, wire.id));
       return [wire.id, [a, { x: x1, y: a.y }, { x: x1, y }, { x: x2, y }, { x: x2, y: b.y }, b]];

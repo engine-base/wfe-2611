@@ -15,19 +15,8 @@ import {
 } from "react";
 import { meets, neighborOf, spanOf, type MapLayout, type Placed, type Rect } from "./map-layout";
 import { chainOf, type MapGraph } from "./map-model";
-import {
-  MapBandHead,
-  MapCard,
-  MapEdge,
-  MapFrameHead,
-  MapTips,
-  curve,
-  intoOf,
-  outOf,
-  scaleFor,
-  type NodeFlags,
-  type Tone,
-} from "./map-parts";
+import { MapBandHead, MapCard, MapFrameHead, type NodeFlags } from "./map-card";
+import { MapEdge, MapTips, curve, faceClip, intoOf, outOf, scaleFor, type Tone } from "./map-parts";
 import { mapIdOf, useMapPointer } from "./use-map-pointer";
 import { useMapView } from "./use-map-view";
 
@@ -47,6 +36,8 @@ export interface MapCanvasProps {
   graph: MapGraph;
   layout: MapLayout;
   resetKey: string;
+  /** 1 つの動線だけを出している間：いつも全部を画面に収め、Esc は地図を戻す方（呼び手）に任せる */
+  only: boolean;
   selected: string | null;
   onSelect: (id: string | null) => void;
   /** 探した字に当たった物（探していなければ null） */
@@ -71,7 +62,7 @@ export function MapCanvas(p: MapCanvasProps) {
       }),
     [graph, layout],
   );
-  const map = useMapView(box, layout, p.resetKey, todo);
+  const map = useMapView(box, layout, p.resetKey, todo, p.only);
   const { view, size, reveal } = map;
   const { pull, wasDrag, handlers } = useMapPointer(map, onConnect);
   const [over, setOver] = useState<string | null>(null);
@@ -81,7 +72,11 @@ export function MapCanvas(p: MapCanvasProps) {
   const first = layout.placed.keys().next().value ?? null;
   const home = [active, selected, first].find((id) => id !== null && layout.placed.has(id)) ?? null;
   const lit = over && layout.placed.has(over) ? over : selected;
-  const chain = useMemo(() => (lit ? chainOf(graph, lit) : null), [graph, lit]);
+  // つながりの無い物では、ほかを薄くしない（動線が無いのに、全部が消えたように見せない）
+  const chain = useMemo(() => {
+    const all = lit ? chainOf(graph, lit) : null;
+    return all && all.size > 1 ? all : null;
+  }, [graph, lit]);
 
   // 選んだ箱を見える所へ（横の面の並びや、探した結果から選んだ時も）
   useEffect(() => {
@@ -141,8 +136,10 @@ export function MapCanvas(p: MapCanvasProps) {
   const onKeyDown = (e: KeyboardEvent<SVGSVGElement>): void => {
     const id = mapIdOf(e.target);
     if (e.key === "Escape") {
-      if (linkFrom) p.onLinkCancel();
-      else onSelect(null);
+      if (linkFrom) {
+        e.stopPropagation(); // つなぐのをやめるだけ。動線だけの地図は戻さない
+        p.onLinkCancel();
+      } else if (!p.only) onSelect(null);
       return;
     }
     if (!id) return;
@@ -232,13 +229,23 @@ export function MapCanvas(p: MapCanvasProps) {
             const node = at ? nodeOf(at) : undefined;
             if (!inView(b.head) && home !== at?.id) return null;
             const flags = at && node ? { ...flagsOf(at.id), node, at } : null;
-            return <MapBandHead key={b.band.key} box={b} flags={flags} scale={scale} />;
+            return <MapBandHead key={b.band.key} box={b} flags={flags} scale={scale} clip={faceClip(tip)} />;
           })}
           {placed.map((at) => {
             const node = nodeOf(at);
             if (at.kind === "band" || !node || (!inView(at) && at.id !== home)) return null;
             const Part = at.kind === "frame" ? MapFrameHead : MapCard;
-            return <Part key={at.id} node={node} at={at} scale={scale} port={port} {...flagsOf(at.id)} />;
+            return (
+              <Part
+                key={at.id}
+                node={node}
+                at={at}
+                scale={scale}
+                clip={faceClip(tip)}
+                port={port}
+                {...flagsOf(at.id)}
+              />
+            );
           })}
           {pull && pullFrom ? (
             <path

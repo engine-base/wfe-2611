@@ -19,6 +19,13 @@ export function cutTo(s: string, em: number): string {
   return `${out.trimEnd()}…`;
 }
 
+/** 行の終わりで英数の語が切れるなら、その語の頭まで戻す（戻すと行が半分より短くなる長い語は、そのまま切る） */
+function keepWord(line: string, next: string): string {
+  if (!/^[!-~]/.test(next)) return line;
+  const head = line.replace(/[!-~]+$/, "");
+  return emOf(head) * 2 >= emOf(line) ? head : line;
+}
+
 /** max 行までに分ける。入り切らなければ最後の行を「…」にする */
 export function linesOf(s: string, em: number, max: number): string[] {
   const out: string[] = [];
@@ -31,7 +38,8 @@ export function linesOf(s: string, em: number, max: number): string[] {
       if (used > em) break;
       line += ch;
     }
-    out.push(line);
+    line = keepWord(line, rest.slice(line.length));
+    out.push(line.trimEnd());
     rest = rest.slice(line.length).trimStart();
   }
   return rest ? [...out, cutTo(rest, em)] : out;

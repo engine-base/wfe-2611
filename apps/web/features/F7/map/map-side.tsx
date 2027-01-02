@@ -1,21 +1,13 @@
 "use client";
-// 選んだチケットの横の面（K-2073）：次にやる事・待っている物・終わると動く物・開く・つなぐ。地図でも一覧の形でも同じ物を出す
+// 選んだチケットの横の面（K-2073）：次にやる事・動線（前から後ろまで）・待っている物・終わると動く物・開く・つなぐ。地図でも一覧の形でも同じ物を出す
 import { ArrowRight, Link2, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Button, ColorTag, PersonName, colorOf } from "@/components/k";
 import { mmdd } from "@/features/F4/ticket-list/list-table";
-import { STATE_ICON } from "./map-parts";
-import { STATE_LABEL, nextStepOf, type MapGraph, type MapNode, type MapState, type MapTicket } from "./map-model";
-
-export function StateTag({ state }: { state: MapState }) {
-  const Icon = STATE_ICON[state];
-  return (
-    <span className="k-f7-map-tag" data-state={state}>
-      <Icon size={14} aria-hidden="true" />
-      {STATE_LABEL[state]}
-    </span>
-  );
-}
+import { flowOf, sizeOf } from "./map-flow";
+import { nextStepOf, type MapGraph, type MapNode, type MapState, type MapTicket } from "./map-model";
+import { MapPath } from "./map-path";
+import { StateTag } from "./state-tag";
 
 export interface MapSideProps {
   graph: MapGraph;
@@ -28,6 +20,10 @@ export interface MapSideProps {
   onUnlink?: ((linkId: string) => void) | undefined;
   /** つなぐ相手を選んでいる間 */
   linking: boolean;
+  /** 地図がこのチケットの動線だけになっている */
+  only: boolean;
+  /** 「動線だけ見る」。戻すのは地図の上の帯と Esc */
+  onOnly: () => void;
 }
 
 function Part({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
@@ -150,8 +146,21 @@ function Nexts({ graph, node, onPick, onUnlink }: Pick<MapSideProps, "graph" | "
   );
 }
 
-export function MapSide({ graph, node, onPick, onClose, onOpen, onLink, onUnlink, linking }: MapSideProps) {
+export function MapSide({
+  graph,
+  node,
+  onPick,
+  onClose,
+  onOpen,
+  onLink,
+  onUnlink,
+  linking,
+  only,
+  onOnly,
+}: MapSideProps) {
   const t = node.ticket;
+  const steps = useMemo(() => flowOf(graph, t.id), [graph, t.id]);
+  const drawn = steps.flatMap((s) => s.items).filter((x) => x.state !== null).length;
   const parent = t.parent_ticket_id ? graph.nodes.get(t.parent_ticket_id) : undefined;
   const kidsDone = node.kids.filter((k) => graph.nodes.get(k)?.state === "done").length;
   return (
@@ -178,6 +187,15 @@ export function MapSide({ graph, node, onPick, onClose, onOpen, onLink, onUnlink
       </div>
       <Part title="次にやる事">
         <p>{nextStepOf(node)}</p>
+      </Part>
+      <Part title="動線" {...(steps.length > 1 ? { count: sizeOf(steps) } : {})}>
+        <MapPath
+          key={t.id}
+          steps={steps}
+          onPick={onPick}
+          onOnly={drawn > 1 && !only ? onOnly : undefined}
+          onLink={linking ? undefined : onLink}
+        />
       </Part>
       <Part title="待っている物" count={node.open}>
         <Waits graph={graph} node={node} onPick={onPick} onUnlink={onUnlink} />

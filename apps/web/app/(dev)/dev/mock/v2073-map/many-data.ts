@@ -6,7 +6,7 @@ const PARENTS = 12;
 const KIDS = 24;
 /** 1 つの親の中で、つながる 1 本の列の長さ */
 const RUN = 6;
-const TODAY = "2027-01-05";
+const TODAY = "2027-01-02";
 const WORKS = ["調べる", "案を出す", "形を決める", "作る", "確かめる", "お客様に見せる"] as const;
 const TOPICS = [
   "受付",

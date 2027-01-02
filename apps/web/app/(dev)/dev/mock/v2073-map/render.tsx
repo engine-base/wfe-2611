@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Callout, Toaster, notify, type Group } from "@/components/k";
 import { MockShell } from "@/app/(dev)/dev/mock/_shell/mock-shell";
 import type { MapLink, MapTicket } from "@/features/F7/map/map-model";
-import { TicketMap } from "@/features/F7/map/ticket-map";
+import { TicketMap, type TicketMapProps } from "@/features/F7/map/ticket-map";
 import { ScopeHead, ViewTabs } from "@/features/F7/overview/views";
 import type { Theme } from "@/lib/theme";
 import { MANY_LINKS, MANY_TICKETS } from "./many-data";
@@ -76,7 +76,9 @@ function useDark(on: boolean): void {
   }, [on]);
 }
 
-function MapOf({ c }: { c: Case }) {
+type First = Pick<TicketMapProps, "first">;
+
+function MapOf({ c, first }: { c: Case } & First) {
   const [links, setLinks] = useState<readonly MapLink[]>(c.links);
   const numberOf = (id: string): string => c.tickets.find((t) => t.id === id)?.number ?? "";
   const connect = (before: string, after: string): void => {
@@ -96,6 +98,7 @@ function MapOf({ c }: { c: Case }) {
       onConnect={connect}
       onDisconnect={disconnect}
       {...(c.phone ? { phone: true } : {})}
+      {...(first ? { first } : {})}
     />
   );
 }
@@ -121,7 +124,7 @@ function Frame({ title, theme, children }: { title: string; theme: Theme; childr
   );
 }
 
-export function MockView({ id, theme }: { id: string; theme: Theme }) {
+export function MockView({ id, theme, first }: { id: string; theme: Theme } & First) {
   const c = caseOf(id);
   useDark(c?.dark ?? false);
   const hrefs = {
@@ -131,7 +134,7 @@ export function MockView({ id, theme }: { id: string; theme: Theme }) {
     gantt: `${F7}/f7-gantt`,
     map: `${MOCK}/${id}`,
   };
-  const map = c ? <MapOf key={id} c={c} /> : null;
+  const map = c ? <MapOf key={id} c={c} {...(first ? { first } : {})} /> : null;
   return (
     <Frame title={c?.title ?? "Kaname-Dev"} theme={c?.dark ? "dark" : theme}>
       <div className="k-root k-list-page k-fixed">

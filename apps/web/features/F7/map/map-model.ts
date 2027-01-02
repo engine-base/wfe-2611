@@ -171,24 +171,30 @@ export function buildGraph(tickets: readonly MapTicket[], links: readonly MapLin
   return { nodes, links: follows };
 }
 
-/** 前と後をたどった全部（自分を含む）。親を選んだ時は直の子も入れる */
-export function chainOf(graph: MapGraph, id: string): ReadonlySet<string> {
-  const out = new Set([id, ...(graph.nodes.get(id)?.kids ?? [])]);
-  const walk = (step: (n: MapNode) => readonly { id: string }[]): void => {
-    const queue = [id];
-    for (let at = queue.shift(); at !== undefined; at = queue.shift()) {
-      const node = graph.nodes.get(at);
-      for (const x of node ? step(node) : []) {
-        if (out.has(x.id)) continue;
-        out.add(x.id);
-        queue.push(x.id);
-      }
+/** 片方の向きにたどった全部（自分は含まない）。waits＝先にやる物・next＝あとに続く物 */
+export function walkOf(graph: MapGraph, id: string, way: "waits" | "next"): ReadonlySet<string> {
+  const seen = new Set([id]);
+  const queue = [id];
+  for (let at = queue.shift(); at !== undefined; at = queue.shift()) {
+    for (const x of graph.nodes.get(at)?.[way] ?? []) {
+      if (seen.has(x.id)) continue;
+      seen.add(x.id);
+      queue.push(x.id);
     }
-  };
-  walk((n) => n.waits);
-  walk((n) => n.next);
-  return out;
+  }
+  seen.delete(id);
+  return seen;
 }
+
+/** 前と後をたどった全部（自分を含む）。親を選んだ時は直の子も入れる */
+export const chainOf = (graph: MapGraph, id: string): ReadonlySet<string> =>
+  new Set([id, ...(graph.nodes.get(id)?.kids ?? []), ...walkOf(graph, id, "waits"), ...walkOf(graph, id, "next")]);
+
+/** 直のつながりの数（親から受けた待ちは数えない） */
+export const linkCounts = (n: MapNode): { before: number; after: number } => ({
+  before: n.waits.filter((w) => w.via === null).length,
+  after: n.next.length,
+});
 
 export type LinkProblem = "same" | "duplicate" | "cycle" | "family";
 export const LINK_PROBLEM: Readonly<Record<LinkProblem, string>> = {

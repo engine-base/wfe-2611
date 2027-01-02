@@ -7,7 +7,7 @@ import type { MapGraph } from "./map-model";
 import type { MapBand, MapBlock } from "./map-bands";
 import { drawRoutes, planRoutes, type Lane, type Point, type Spot } from "./map-route";
 
-export const CARD = { w: 216, h: 92 } as const;
+export const CARD = { w: 248, h: 116 } as const;
 const PAD = 16;
 const FRAME_PAD = 12;
 const BAND_GAP = 24;
@@ -21,6 +21,9 @@ const ROW_EDGE = 8;
 const TRACK = 8;
 const TRACK_MIN = 3;
 const TRACKS_WIDE = 96;
+/** 左の余白の道（見出しどうしの線）の筋。引いて「全体を見る」時も 1 本ずつ追えるように広く取る */
+const MARGIN_TRACK = 16;
+const MARGIN_WIDE = 192;
 /** つながりの無い箱を横に並べる数 */
 const GRID_MIN = 6;
 const GRID_MAX = 10;
@@ -150,7 +153,14 @@ interface Grid {
   heads: number[];
 }
 
-function gridOf(graph: MapGraph, bands: readonly MapBand[], colOf: (id: string) => number, cols: number): Grid {
+/** first は、箱の列の始まり（見出しの列の分） */
+function gridOf(
+  graph: MapGraph,
+  bands: readonly MapBand[],
+  colOf: (id: string) => number,
+  cols: number,
+  first: number,
+): Grid {
   const rows: Row[] = [];
   const seats = new Map<string, Seat>();
   const heads: number[] = [];
@@ -166,7 +176,7 @@ function gridOf(graph: MapGraph, bands: readonly MapBand[], colOf: (id: string) 
       const from = rows.length;
       const count = Math.max(frame ? 1 : 0, ...cells.map((c) => c.row + 1));
       if (frame) seats.set(frame, { row: from, col: 0, kind: "frame" });
-      for (const c of cells) seats.set(c.id, { row: from + c.row, col: c.col + 1, kind: "card" });
+      for (const c of cells) seats.set(c.id, { row: from + c.row, col: c.col + first, kind: "card" });
       rows.push(...Array.from({ length: count }, () => ({ band: b, frame })));
     }
     if (rows.length === top) rows.push({ band: b, frame: null });
@@ -174,15 +184,19 @@ function gridOf(graph: MapGraph, bands: readonly MapBand[], colOf: (id: string) 
   return { rows, seats, heads };
 }
 
-const trackStep = (count: number): number => Math.min(TRACK, Math.max(TRACK_MIN, TRACKS_WIDE / Math.max(1, count - 1)));
-const tracksWide = (count: number): number => Math.max(0, count - 1) * trackStep(count);
+const trackStep = (count: number, margin = false): number =>
+  Math.min(
+    margin ? MARGIN_TRACK : TRACK,
+    Math.max(TRACK_MIN, (margin ? MARGIN_WIDE : TRACKS_WIDE) / Math.max(1, count - 1)),
+  );
+const tracksWide = (count: number, margin = false): number => Math.max(0, count - 1) * trackStep(count, margin);
 const countOf = (lanes: ReadonlyMap<number, Lane>, at: number): number => lanes.get(at)?.count ?? 0;
 
 /** 列の左の端（最後は全体の右の端） */
 function columnsAt(cols: number, lanes: ReadonlyMap<number, Lane>): { left: number[]; w: number } {
   const wide = (g: number): number => {
     const n = countOf(lanes, g);
-    const need = n === 0 ? 0 : LANE_EDGE.left + tracksWide(n) + LANE_EDGE.right;
+    const need = n === 0 ? 0 : LANE_EDGE.left + tracksWide(n, g === 0) + LANE_EDGE.right;
     return Math.max(g === 0 || g === cols ? PAD * 1.5 : COLUMN_GAP, need);
   };
   const left: number[] = [];
@@ -237,7 +251,8 @@ function rowsAt(rows: readonly Row[], lanes: ReadonlyMap<number, Lane>) {
   return { top, lane, bandAt, frameAt, h: y };
 }
 
-export function layoutOf(graph: MapGraph, bands: readonly MapBand[]): MapLayout {
+/** bare は「動線だけ見る」の形：見出しの列も帯の四角も無く、箱だけを左から詰める（帯の頭のチケットも、ほかと同じ箱） */
+export function layoutOf(graph: MapGraph, bands: readonly MapBand[], bare = false): MapLayout {
   const ranks = ranksOf(graph);
   const blocks = bands.flatMap((b) => b.blocks);
   const linked = linkedIn(graph);
@@ -246,8 +261,8 @@ export function layoutOf(graph: MapGraph, bands: readonly MapBand[]): MapLayout 
   const steps = [...new Set(chained.map((id) => ranks.get(id) ?? 0))].sort((a, b) => a - b);
   const colOf = (id: string): number => steps.indexOf(ranks.get(id) ?? 0);
   const wide = Math.min(GRID_MAX, Math.max(GRID_MIN, steps.length));
-  const { rows, seats, heads } = gridOf(graph, bands, colOf, wide);
-  const cols = Math.max(COLS_MIN, ...[...seats.values()].map((s) => s.col)) + 1;
+  const { rows, seats, heads } = gridOf(graph, bands, colOf, wide, bare ? 0 : 1);
+  const cols = Math.max(bare ? 0 : COLS_MIN, ...[...seats.values()].map((s) => s.col)) + 1;
 
   const taken = new Set([...seats.values()].map((s) => `${s.row}:${s.col}`));
   const free = (row: number, from: number, to: number): boolean => {
@@ -270,13 +285,13 @@ export function layoutOf(graph: MapGraph, bands: readonly MapBand[]): MapLayout 
     right: (col) => leftOf(col) + CARD.w,
     middle: (row) => topOf(row) + CARD.h / 2,
     columnLane: (g, track) =>
-      (g === 0 ? 0 : leftOf(g - 1) + CARD.w) + LANE_EDGE.left + track * trackStep(countOf(plan.columns, g)),
+      (g === 0 ? 0 : leftOf(g - 1) + CARD.w) + LANE_EDGE.left + track * trackStep(countOf(plan.columns, g), g === 0),
     rowLane: (c, track) => (y.lane[c] ?? 0) + track * trackStep(countOf(plan.rows, c)),
   });
   return {
     placed: new Map([...seats].map(([id, s]) => [id, { id, kind: s.kind, ...boxOf(s) }] as const)),
     frames: [...y.frameAt].map(([id, f]) => ({ id, x: PAD / 2, y: f.y, w: x.w - PAD, h: f.end - f.y })),
-    bands: bands.map((band, b) => {
+    bands: (bare ? [] : bands).map((band, b) => {
       const at = y.bandAt.get(b) ?? { y: 0, end: 0 };
       return { band, x: 0, y: at.y, w: x.w, h: at.end - at.y, head: boxOf({ row: heads[b] ?? 0, col: 0 }) };
     }),

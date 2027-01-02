@@ -1,12 +1,12 @@
 "use client";
 // 地図の一覧の形（K-2073）：地図と同じ帯・同じ絞り込みを、縦の並びで出す。スマホはこの形から始まり、押した行のすぐ下に中身が開く
 import { Flame } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ColorTag, colorOf } from "@/components/k";
 import { mmdd } from "@/features/F4/ticket-list/list-table";
 import type { MapBand } from "./map-bands";
 import type { MapGraph, MapNode } from "./map-model";
-import { StateTag } from "./map-side";
+import { StateTag } from "./state-tag";
 
 const PERCENT = 100;
 
@@ -66,8 +66,17 @@ function Row({ n, p }: { n: MapNode; p: MapListProps }) {
 export function MapList(p: MapListProps) {
   const keep = (id: string): boolean => !p.hits || p.hits.has(id);
   const nodesOf = (ids: readonly string[]): MapNode[] => ids.filter(keep).flatMap((id) => p.graph.nodes.get(id) ?? []);
+  // 動線や待つ物から移った行を、見える所へ（もう見えている行は動かさない）
+  const box = useRef<HTMLDivElement>(null);
+  const shape = p.bands[0]?.key;
+  useEffect(() => {
+    if (p.selected === null) return;
+    const row = box.current?.querySelector(`[data-map-row="${CSS.escape(p.selected)}"]`);
+    const r = row?.getBoundingClientRect();
+    if (r && (r.top < 0 || r.bottom > window.innerHeight)) row?.scrollIntoView({ block: "start" });
+  }, [p.selected, shape]);
   return (
-    <div className="k-f7-map-list">
+    <div ref={box} className="k-f7-map-list">
       {p.bands.map((b) => {
         const blocks = b.blocks
           .map((x) => ({ headId: x.headId, rows: nodesOf(x.headId && x.headOn ? [x.headId, ...x.ids] : x.ids) }))

@@ -47,6 +47,11 @@
   font-size: var(--k-text-body-sm);
   white-space: nowrap;
 }
+/* 進めている物は、濃い札で一目で分かるようにする（地図の箱の札も同じ） */
+.k-f7-map-tag[data-state="doing"] {
+  background: var(--k-tertiary);
+  color: var(--k-on-tertiary);
+}
 
 /* ---- 上の道具 ---- */
 .k-f7-map-tools {
@@ -220,97 +225,127 @@
   fill: var(--k-page);
   stroke: var(--k-line);
 }
-.k-f7-map-band-name {
-  fill: var(--k-on-surface);
-  font-size: var(--k-text-body-md);
-  font-weight: var(--k-fw-section-title);
+/* 中の g には、どの焦点でもブラウザの輪を出さない。輪は g の外接の四角（線を引く丸の当たりまで入る）に付き、箱からはみ出す。
+   マウスで押した時の :focus にも付くので、:focus-visible だけでは消えない */
+.k-root .k-f7-map-svg :is(g, rect, circle, text):is(:focus, :focus-visible) {
+  outline: none;
 }
-.k-f7-map-band-count {
-  fill: var(--k-on-surface-variant);
-  font-size: var(--k-text-body-sm);
-}
-.k-f7-map-bar {
-  fill: var(--k-surface-variant);
-  stroke: var(--k-line);
-}
-.k-f7-map-bar-done {
-  fill: var(--k-st-success);
-}
-.k-f7-map-card,
-.k-f7-map-head {
+.k-f7-map-card {
   cursor: pointer;
 }
-.k-f7-map-svg[data-linking] :is(.k-f7-map-card, .k-f7-map-head) {
+.k-f7-map-svg[data-linking] .k-f7-map-card {
   cursor: crosshair;
 }
+/* 縁は面の 1 枚だけが持つ。外の半分は clipPath で切れるので、見える太さは書いた数の半分（ふつう 1・ホバー 1.5・選んだ時と焦点 2）。
+   引いても細くならない */
 .k-f7-map-face {
   fill: var(--k-card);
   stroke: var(--k-line-strong);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
-.k-f7-map-side {
-  fill: var(--k-f7-map-tone);
+.k-f7-map-head > .k-f7-map-face {
+  fill: var(--k-surface-variant);
 }
-.k-f7-map-card[data-state="done"] > .k-f7-map-face {
+.k-f7-map-card[data-state="doing"]:not(.k-f7-map-head) > .k-f7-map-face {
+  fill: var(--k-tertiary-container);
+  fill-opacity: 0.45;
+  stroke: var(--k-tertiary);
+}
+.k-f7-map-card[data-state="done"]:not(.k-f7-map-head) > .k-f7-map-face {
   fill: var(--k-table-head);
-}
-.k-f7-map-icon {
-  color: var(--k-f7-map-tone);
-}
-.k-f7-map-state {
-  fill: var(--k-f7-map-ink);
-  font-size: var(--k-text-label-md);
-  font-weight: var(--k-fw-label-md);
-}
-.k-f7-map-num,
-.k-f7-map-sub,
-.k-f7-map-due {
-  fill: var(--k-on-surface-variant);
-  font-size: var(--k-text-label-md);
+  stroke: var(--k-line);
 }
 .k-f7-map-title {
   fill: var(--k-on-surface);
-  font-size: var(--k-text-body-sm);
-  font-weight: var(--k-fw-label-md);
+  font-size: var(--k-text-body-md);
+  font-weight: var(--k-fw-h3);
 }
-.k-f7-map-due[data-late] {
+.k-f7-map-title[data-small] {
+  font-size: var(--k-text-body-sm);
+}
+.k-f7-map-card[data-state="done"]:not(.k-f7-map-head) .k-f7-map-title {
+  fill: var(--k-on-surface-variant);
+  font-weight: var(--k-fw-body);
+}
+.k-f7-map-sub {
+  fill: var(--k-on-surface-variant);
+  font-size: var(--k-text-body-sm);
+}
+.k-f7-map-sub[data-strong] {
+  fill: var(--k-on-surface);
+  font-weight: var(--k-fw-h3);
+}
+.k-f7-map-sub[data-late] {
   fill: var(--k-error);
+  font-weight: var(--k-fw-h3);
 }
 .k-f7-map-late {
   color: var(--k-error);
 }
-.k-f7-map-head-face {
-  fill: var(--k-surface);
+.k-f7-map-rule {
   stroke: var(--k-line);
+  stroke-width: 1;
 }
-.k-f7-map-head:hover > .k-f7-map-head-face {
-  fill: var(--k-select);
+.k-f7-map-icon {
+  color: var(--k-f7-map-tone);
 }
-/* キーで来た時の輪は箱の縁で示す（ブラウザの輪は、丸や線まで囲む大きな四角になる） */
-.k-root :is(.k-f7-map-card, .k-f7-map-head):focus-visible {
-  outline: 0;
+.k-f7-map-tag-face {
+  fill: var(--k-f7-map-soft);
 }
-/* 強め方：関わりの無い物を薄くし、前後と選んだ物は縁で示す */
+.k-f7-map-tag-text {
+  fill: var(--k-f7-map-ink);
+  font-size: var(--k-text-label-md);
+  font-weight: var(--k-fw-label-md);
+}
+.k-f7-map-card[data-state="doing"] .k-f7-map-tag-face {
+  fill: var(--k-tertiary);
+}
+.k-f7-map-card[data-state="doing"] .k-f7-map-tag-text {
+  fill: var(--k-on-tertiary);
+}
+.k-f7-map-card[data-state="doing"] .k-f7-map-tagged > .k-f7-map-icon {
+  color: var(--k-on-tertiary);
+}
+.k-f7-map-person > circle {
+  fill: var(--k-f7-tone);
+}
+.k-f7-map-person > text {
+  fill: var(--k-c-avatar-fg);
+  font-size: var(--k-text-label-md);
+  font-weight: var(--k-fw-label-md);
+}
+.k-f7-map-nobody {
+  color: var(--k-on-surface-variant);
+}
+.k-f7-map-nobody > circle {
+  fill: none;
+  stroke: var(--k-neutral);
+}
+.k-f7-map-bar {
+  fill: var(--k-line-strong);
+}
+.k-f7-map-bar-done {
+  fill: var(--k-st-success);
+}
+/* 強め方：関わりの無い物を薄くし、前後は縁の色・選んだ物は縁の太さと面の色で示す */
 .k-f7-map-svg [data-tone="far"] {
   opacity: 0.35;
 }
-.k-f7-map-card:is(:hover, [data-tone="near"], [data-tone="self"]) > .k-f7-map-face {
+.k-f7-map-svg .k-f7-map-card:is([data-tone="near"], [data-tone="self"]) > .k-f7-map-face {
   stroke: var(--k-primary);
 }
-.k-f7-map-card:is([data-selected], [data-hit], [data-target]:hover) > .k-f7-map-face,
-.k-f7-map-card:focus-visible > .k-f7-map-face {
+.k-f7-map-svg .k-f7-map-card:hover > .k-f7-map-face {
   stroke: var(--k-primary);
-  stroke-width: 2.5;
+  stroke-width: 3;
 }
-.k-f7-map-card[data-selected] > .k-f7-map-face,
-.k-f7-map-head[data-selected] > .k-f7-map-head-face {
+.k-f7-map-svg .k-f7-map-card:is([data-selected], [data-hit], [data-target]:hover, :focus-visible) > .k-f7-map-face {
+  stroke: var(--k-primary);
+  stroke-width: 4;
+}
+.k-f7-map-svg .k-f7-map-card[data-selected] > .k-f7-map-face {
   fill: var(--k-primary-soft);
-}
-.k-f7-map-head[data-tone="near"] > .k-f7-map-head-face {
-  stroke: var(--k-primary);
-}
-.k-f7-map-head:is([data-selected], [data-hit], [data-target]:hover, :focus-visible) > .k-f7-map-head-face {
-  stroke: var(--k-primary);
-  stroke-width: 2.5;
+  fill-opacity: 1;
 }
 .k-f7-map-port {
   opacity: 0;
@@ -331,20 +366,20 @@
 }
 .k-f7-map-edge {
   fill: none;
-  stroke: var(--k-on-surface-variant);
+  stroke: var(--k-neutral);
   pointer-events: none;
 }
 .k-f7-map-edge[data-kind="done"] {
-  stroke: var(--k-neutral);
+  stroke: var(--k-line-strong);
 }
 .k-f7-map-edge[data-kind="near"] {
   stroke: var(--k-primary);
 }
 .k-f7-map-tip {
-  fill: var(--k-on-surface-variant);
+  fill: var(--k-neutral);
 }
 .k-f7-map-tip[data-kind="done"] {
-  fill: var(--k-neutral);
+  fill: var(--k-line-strong);
 }
 .k-f7-map-tip[data-kind="near"] {
   fill: var(--k-primary);
