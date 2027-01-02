@@ -147,8 +147,13 @@ const scrolls = (p: Page) =>
     );
     return { left: x?.scrollLeft ?? -1, width: x?.scrollWidth ?? -1, top: y?.scrollTop ?? -1 };
   });
-const scrollBody = (p: Page, to: { left?: number; top?: number }) =>
-  p.evaluate((v) => {
+/**
+ * 本体を送る。svar は高さを測り終えた時に、店の持つ位置（最初は 0）をもう一度書く。測る前に送ると、その 1 回で 0 に戻る。
+ * 測る前に描かれる棒は 2 行まで（高さ 0 で数える）なので、5 本目の棒が出たら測り終えている
+ */
+async function scrollBody(p: Page, to: { left?: number; top?: number }) {
+  await expect(p.locator(".k-f7-gantt-body .wx-bar").nth(4)).toBeAttached();
+  await p.evaluate((v) => {
     const all = [...document.querySelectorAll<HTMLElement>(".k-f7-gantt-body *")];
     const x = [...document.querySelectorAll<HTMLElement>(".k-f7-gantt-body .wx-chart")].find(
       (e) => e.scrollWidth > e.clientWidth,
@@ -159,6 +164,7 @@ const scrollBody = (p: Page, to: { left?: number; top?: number }) =>
     if (x && v.left !== undefined) x.scrollLeft = v.left;
     if (y && v.top !== undefined) y.scrollTop = v.top;
   }, to);
+}
 
 /** 動かす棒を 5 日後ろへ動かして「11/10 にする」まで押す */
 async function moveBar(page: Page) {
