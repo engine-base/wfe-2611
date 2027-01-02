@@ -213,7 +213,7 @@ function shortOf(scale: number): Short {
   if (scale <= 1.25) return { tag: true, mid: 18, title: { at: 47, step: 20, lines: 3, size: TITLE } };
   if (scale <= 1.6) return { tag: false, mid: 14, title: { at: 38, step: 19, lines: 3, size: TITLE } };
   if (scale <= 2) return { tag: false, mid: 12, title: { at: 34, step: 16, lines: 2, size: SMALL } };
-  return { tag: false, mid: 10, title: { at: 29, step: 14, lines: 2, size: SMALL } };
+  return { tag: false, mid: 9, title: { at: 31, step: 13, lines: 2, size: SMALL } };
 }
 
 const ShortTitle = ({
