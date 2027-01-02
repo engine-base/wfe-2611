@@ -3,6 +3,7 @@
   {
    "paths": [
     "apps/web/features/F7/map/map-bands.ts",
+    "apps/web/features/F7/map/map-flow.ts",
     "apps/web/features/F7/map/map-layout.ts",
     "apps/web/features/F7/map/map-model.ts",
     "apps/web/features/F7/map/map-route.ts",
@@ -17,11 +18,15 @@
   {
    "paths": [
     "apps/web/features/F7/map/map-canvas.tsx",
+    "apps/web/features/F7/map/map-card.tsx",
     "apps/web/features/F7/map/map-list.tsx",
     "apps/web/features/F7/map/map-parts.tsx",
+    "apps/web/features/F7/map/map-path.css",
+    "apps/web/features/F7/map/map-path.tsx",
     "apps/web/features/F7/map/map-side.tsx",
     "apps/web/features/F7/map/map-tools.tsx",
     "apps/web/features/F7/map/map.css",
+    "apps/web/features/F7/map/state-tag.tsx",
     "apps/web/features/F7/map/ticket-map.tsx",
     "apps/web/features/F7/map/use-map-pointer.ts"
    ],

@@ -5,12 +5,12 @@ import { hydrated } from "../_lib/hydrated";
 
 test.use({ timezoneId: "Asia/Tokyo" });
 
-const open = async (page: Page, id: string): Promise<string[]> => {
+const open = async (page: Page, id: string, query = ""): Promise<string[]> => {
   const calls: string[] = [];
   page.on("request", (r) => {
     if (new URL(r.url()).pathname.startsWith("/api/")) calls.push(r.url());
   });
-  await page.goto(`/dev/mock/v2073-map/${id}`);
+  await page.goto(`/dev/mock/v2073-map/${id}${query}`);
   await expect(page.locator(`[data-mock="${id}"]`)).toBeVisible();
   await hydrated(page);
   return calls;
@@ -22,6 +22,24 @@ const box = (page: Page, number: string) => page.locator(`[data-map-id="${number
 const boxes = (page: Page) => page.locator("[data-map-id]");
 const row = (page: Page, number: string) => page.locator(`[data-map-row="${number}"]`);
 const rows = (page: Page) => page.locator("[data-map-row]");
+const canvas = (page: Page) => page.getByRole("region", { name: "チケットの地図", exact: true });
+/** 「動線」の行の番号を、上から */
+const pathNumbers = (page: Page) =>
+  side(page)
+    .locator(".k-f7-map-path-item")
+    .evaluateAll((all) => all.map((x) => x.firstElementChild?.textContent ?? ""));
+/** 地図に出ている箱のうち、見える所（大きさのボタンの上まで）からはみ出した物 */
+const hidden = (page: Page) =>
+  canvas(page).evaluate((region) => {
+    const r = region.getBoundingClientRect();
+    return [...region.querySelectorAll("[data-map-id]")]
+      .filter((g) => {
+        const b = (g.querySelector(".k-f7-map-face") ?? g).getBoundingClientRect();
+        return b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > r.bottom;
+      })
+      .map((g) => g.getAttribute("data-map-id"));
+  });
+const YS32 = ["YS-61", "YS-11", "YS-12", "YS-13", "YS-31", "YS-32", "YS-23", "YS-33", "YS-34", "YS-37", "YS-38"];
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -158,4 +176,101 @@ test("K2073-UI-008 開いた時は 100%。どの大きさでも箱の字は実�
   }
   await button(page, "全体を見る").click();
   expect(await look(), "全体").toEqual(clean);
+});
+
+test("K2073-UI-009 ホバー・マウスで押した後・キーの焦点とも、縁は箱の面の 1 枚だけで、面の外に出ない", async ({
+  page,
+}) => {
+  await open(page, "map-sample");
+  /** 箱の縁：ブラウザの輪・見える太さ（外の半分は切れる）・面より外へ出る物 */
+  const edge = (number: string) =>
+    box(page, number).evaluate((g) => {
+      const face = g.querySelector(".k-f7-map-face");
+      const style = face ? getComputedStyle(face) : null;
+      return {
+        rings: [g, ...g.querySelectorAll("*")].filter((x) => getComputedStyle(x).outlineStyle !== "none").length,
+        wide: parseFloat(style?.strokeWidth ?? "0") / 2,
+        cut: (style?.clipPath ?? "none") !== "none",
+      };
+    });
+  await expect.poll(() => edge("YS-26")).toEqual({ rings: 0, wide: 1, cut: true });
+  await box(page, "YS-26").hover();
+  await expect.poll(() => edge("YS-26")).toEqual({ rings: 0, wide: 1.5, cut: true });
+  await box(page, "YS-26").click();
+  await expect(side(page)).toBeVisible();
+  await expect(box(page, "YS-26")).toBeFocused();
+  await expect.poll(() => edge("YS-26")).toEqual({ rings: 0, wide: 2, cut: true });
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ArrowDown");
+  const number = await page.locator("[data-map-id]:focus").getAttribute("data-map-id");
+  expect(number).not.toBe("YS-26");
+  await expect.poll(() => edge(number ?? "")).toEqual({ rings: 0, wide: 2, cut: true });
+});
+
+test("K2073-UI-010 「動線」に前から後ろまでが段の順に出て、押すと移る。「動線だけ見る」でその箱だけが全部見え、戻せる", async ({
+  page,
+}) => {
+  const calls = await open(page, "map-sample", "?pick=YS-32");
+  await expect(side(page).getByRole("heading", { name: "動線 11 件", exact: true })).toBeVisible();
+  expect(await pathNumbers(page)).toEqual(YS32);
+  await expect(side(page).locator('[aria-current="step"]')).toContainText("YS-32");
+  await expect(side(page).locator("li[data-next]")).toContainText("YS-13");
+
+  await button(page, "動線だけ見る").click();
+  await expect(page.getByText("YS-32 の動線だけを見ています（11 件）", { exact: true })).toBeVisible();
+  await expect(boxes(page)).toHaveCount(11);
+  await expect.poll(() => hidden(page)).toEqual([]);
+  await box(page, "YS-37").click();
+  await expect(side(page).getByRole("heading", { name: "カードで払えるようにする", exact: true })).toBeVisible();
+  await expect(page.getByText("YS-32 の動線だけを見ています（11 件）", { exact: true })).toBeVisible();
+  await expect(boxes(page)).toHaveCount(11);
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(/の動線だけを見ています/)).toHaveCount(0);
+  await expect(side(page)).toBeVisible();
+
+  await button(page, "動線だけ見る").click();
+  await expect(page.getByText(/^YS-37 の動線だけを見ています/)).toBeVisible();
+  await button(page, "全部に戻す").click();
+  await expect(page.getByText(/の動線だけを見ています/)).toHaveCount(0);
+
+  await side(page).locator("button.k-f7-map-path-item", { hasText: "YS-61" }).click();
+  await expect(side(page).getByRole("heading", { name: "ほかの予約サイトを調べる", exact: true })).toBeVisible();
+  expect(calls).toEqual([]);
+});
+
+test("K2073-UI-010 終わった物を隠していても、動線の終わったチケットへ移れる", async ({ page }) => {
+  await open(page, "map-sample", "?pick=YS-32");
+  await page.getByRole("checkbox", { name: "終わった物も出す" }).click();
+  await side(page).locator("button.k-f7-map-path-item", { hasText: "YS-12" }).click();
+  await expect(side(page).getByRole("heading", { name: "必要な画面を書き出す", exact: true })).toBeVisible();
+});
+
+test("K2073-UI-011 つながりが無いチケットは「まだつながっていません」と、つなぐ道を出す。動線だけ見るは出さず、ほかの箱を薄くしない", async ({
+  page,
+}) => {
+  await open(page, "map-no-links", "?pick=YS-26");
+  await expect(side(page).getByText(/まだつながっていません/)).toBeVisible();
+  await expect(button(page, "動線だけ見る")).toHaveCount(0);
+  await expect(page.locator('[data-tone="far"]')).toHaveCount(0);
+  await button(page, "つなぐ相手を選ぶ").click();
+  await expect(page.getByText(/「お店の写真をもらう」が終わったら始めるチケットを選んでください/)).toBeVisible();
+});
+
+test("K2073-UI-012 ?pick= で選んだ形、&path=1 で動線だけの形で開く。幅 375 の動線は一覧で段の順に出る", async ({
+  page,
+}) => {
+  await open(page, "map-sample", "?pick=YS-26");
+  await expect(side(page).getByRole("heading", { name: "お店の写真をもらう", exact: true })).toBeVisible();
+  await expect(page.getByText(/の動線だけを見ています/)).toHaveCount(0);
+  await open(page, "map-sample", "?pick=YS-26&path=1");
+  await expect(page.getByText("YS-26 の動線だけを見ています（2 件）", { exact: true })).toBeVisible();
+  await expect(boxes(page)).toHaveCount(2);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await open(page, "map-sample", "?pick=YS-32&path=1");
+  await expect(rows(page)).toHaveCount(11);
+  expect(await rows(page).evaluateAll((all) => all.map((x) => x.getAttribute("data-map-row")))).toEqual(YS32);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await button(page, "全部に戻す").click();
+  await expect(rows(page)).toHaveCount(31);
 });

@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 import { MANY_LINKS, MANY_TICKETS } from "../app/(dev)/dev/mock/v2073-map/many-data";
 import { SAMPLE_LINKS, SAMPLE_TICKETS } from "../app/(dev)/dev/mock/v2073-map/sample-data";
 import { bandsOf, type BandBy } from "../features/F7/map/map-bands";
+import { flowBand, flowGraph, flowOf, nearSteps, sizeOf } from "../features/F7/map/map-flow";
 import { layoutOf, meets, spanOf, type MapLayout } from "../features/F7/map/map-layout";
 import { buildGraph, linkProblem, linksFromApi, type MapLink, type MapTicket } from "../features/F7/map/map-model";
-import { startView } from "../features/F7/map/use-map-view";
+import { fitView, startView } from "../features/F7/map/use-map-view";
 
 const ticket = (id: string, stage = "todo", parent: string | null = null): MapTicket => ({
   id,
@@ -140,6 +141,108 @@ describe("K2073-UN-006 線の道", () => {
       expect(stacked(layout)).toEqual([]);
     },
   );
+});
+
+describe("K2073-UN-008 動線の段", () => {
+  const stepsOf = (tickets: readonly MapTicket[], links: readonly MapLink[], id: string) =>
+    flowOf(buildGraph(tickets, links), id).map(
+      (s) => `${s.next ? "次:" : ""}${s.items.map((x) => x.number).join("+")}`,
+    );
+
+  it("K2073-UN-008 前から後ろまでを段に分け、先の物は必ず上の段に来る。終わっていない最初の段が「次に動かす段」", () => {
+    expect(stepsOf(SAMPLE_TICKETS, SAMPLE_LINKS, "YS-32")).toEqual([
+      "YS-61",
+      "YS-11",
+      "YS-12",
+      "次:YS-13+YS-31",
+      "YS-32",
+      "YS-23+YS-33+YS-34+YS-37",
+      "YS-38",
+    ]);
+    const graph = buildGraph(SAMPLE_TICKETS, SAMPLE_LINKS);
+    for (const id of graph.nodes.keys()) {
+      const steps = flowOf(graph, id);
+      const at = new Map(steps.flatMap((s, i) => s.items.map((x) => [x.id, i] as const)));
+      const back = [...at].flatMap(([x, i]) =>
+        (graph.nodes.get(x)?.waits ?? []).filter((w) => (at.get(w.id) ?? -1) >= i).map((w) => `${w.id}→${x}`),
+      );
+      expect(back, id).toEqual([]);
+    }
+  });
+
+  it("K2073-UN-008 つながりが無ければ自分だけ・地図の外の物も段に入る・輪が在っても止まる", () => {
+    expect(stepsOf(SAMPLE_TICKETS, SAMPLE_LINKS, "YS-25")).toEqual(["次:YS-25"]);
+    expect(stepsOf(SAMPLE_TICKETS, SAMPLE_LINKS, "YS-51")).toEqual(["次:KR-12", "YS-51", "YS-53"]);
+    const ring = [follows("A", "B"), follows("B", "C"), follows("C", "A")];
+    expect(
+      stepsOf([ticket("A"), ticket("B"), ticket("C")], ring, "A")
+        .join("+")
+        .match(/[ABC]/g)
+        ?.sort(),
+    ).toEqual(["A", "B", "C"]);
+  });
+
+  it("K2073-UN-008 長い動線は自分に近い段だけを先に出す", () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `N-${i + 1}`);
+    const links = ids.slice(1).map((id, i) => follows(ids[i] ?? "", id));
+    const steps = flowOf(
+      buildGraph(
+        ids.map((id) => ticket(id)),
+        links,
+      ),
+      "N-15",
+    );
+    const { from, to } = nearSteps(steps, 14);
+    expect(sizeOf(steps.slice(from, to + 1))).toBe(14);
+    expect(from).toBeLessThan(14);
+    expect(to).toBeGreaterThan(14);
+  });
+
+  it("K2073-UN-008 動線だけの地図：動線の箱だけが左から並び、親に付いた線も切れず、箱と線が重ならない", () => {
+    const graph = buildGraph(SAMPLE_TICKETS, SAMPLE_LINKS);
+    for (const id of graph.nodes.keys()) {
+      const only = flowGraph(graph, flowOf(graph, id));
+      const layout = layoutOf(only, [flowBand(only, "動線")], true);
+      expect([...layout.placed.keys()].sort(), id).toEqual([...only.nodes.keys()].sort());
+      expect(layout.bands, id).toEqual([]);
+      expect(through(layout), id).toEqual([]);
+      expect(stacked(layout), id).toEqual([]);
+      const size = { w: 840, h: 480 };
+      const view = fitView(size, layout);
+      expect(view.x, id).toBeGreaterThanOrEqual(0);
+      expect(view.x + layout.w * view.k, id).toBeLessThanOrEqual(size.w);
+      expect(view.y + layout.h * view.k, id).toBeLessThanOrEqual(size.h);
+    }
+    const child = flowGraph(graph, flowOf(graph, "YS-41"));
+    expect(child.links.filter((l) => l.from_ticket_id === "YS-41").map((l) => l.to_ticket_id)).toEqual([
+      "YS-20",
+      "YS-30",
+    ]);
+  });
+});
+
+it("K2073-UN-009 見出しどうしの線は、左の端から出て左の余白の筋を通り、相手の左の端に入る。線ごとに筋が分かれ、重ならない", () => {
+  const heads = Array.from({ length: 11 }, (_, p) => follows(`MN-${p * 100 + 100}`, `MN-${p * 100 + 200}`));
+  const far = [follows("MN-100", "MN-500"), follows("MN-200", "MN-1200"), follows("MN-300", "MN-900")];
+  for (const [tickets, links] of [
+    [SAMPLE_TICKETS, SAMPLE_LINKS],
+    [MANY_TICKETS, [...MANY_LINKS, ...heads, ...far]],
+  ] as const) {
+    const graph = buildGraph(tickets, links);
+    const layout = layoutOf(graph, bandsOf(graph, "parent", new Set(graph.nodes.keys())));
+    const isHead = (id: string): boolean => layout.placed.get(id)?.kind !== "card";
+    const between = links.filter((l) => layout.routes.has(l.id) && isHead(l.from_ticket_id) && isHead(l.to_ticket_id));
+    expect(between.length).toBeGreaterThan(1);
+    for (const l of between) {
+      const points = layout.routes.get(l.id) ?? [];
+      const left = layout.placed.get(l.to_ticket_id)?.x ?? 0;
+      expect([points[0]?.x, points.at(-1)?.x], l.id).toEqual([left, left]);
+      expect(Math.max(...points.slice(1, -1).map((p) => p.x)), l.id).toBeLessThan(left);
+      expect(Math.min(...points.map((p) => p.x)), l.id).toBeGreaterThan(0);
+    }
+    expect(through(layout)).toEqual([]);
+    expect(stacked(layout)).toEqual([]);
+  }
 });
 
 it("K2073-UN-007 開いた時は実寸で左上から。始められる・進めている箱が見えなければ、いちばん近い物が見える所から", () => {
