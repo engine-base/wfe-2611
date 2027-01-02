@@ -272,10 +272,6 @@
   fill: var(--k-on-surface-variant);
   font-size: var(--k-text-body-sm);
 }
-.k-f7-map-sub[data-strong] {
-  fill: var(--k-on-surface);
-  font-weight: var(--k-fw-h3);
-}
 .k-f7-map-sub[data-late] {
   fill: var(--k-error);
   font-weight: var(--k-fw-h3);
@@ -383,6 +379,66 @@
 }
 .k-f7-map-tip[data-kind="near"] {
   fill: var(--k-primary);
+}
+
+/* 矢印を押す所：見えない太い線 */
+.k-f7-map-edge-hit {
+  fill: none;
+  stroke: transparent;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+/* ---- 矢印の根拠 ---- */
+.k-f7-map-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-s-xs);
+}
+.k-f7-map-legend::before {
+  content: "";
+  width: var(--k-s-lg);
+  border-top: calc(var(--k-s-xs) / 2) solid var(--k-neutral);
+}
+.k-f7-map-legend[data-source="guess"]::before {
+  border-top-style: dashed;
+}
+.k-f7-map-basis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-s-xs);
+  padding-left: var(--k-s-sm);
+  border-left: calc(var(--k-s-xs) / 2) solid var(--k-neutral);
+  font-size: var(--k-text-body-sm);
+  overflow-wrap: anywhere;
+}
+.k-f7-map-basis[data-source="guess"] {
+  border-left-style: dashed;
+}
+.k-f7-map-basis-tag {
+  color: var(--k-on-surface-variant);
+}
+.k-f7-map-edge-panel {
+  position: absolute;
+  top: var(--k-s-md);
+  left: var(--k-s-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-s-sm);
+  box-sizing: border-box;
+  width: min(var(--k-c-detail-panel-width), calc(100% - var(--k-s-md) * 2));
+  padding: var(--k-s-md);
+  border: var(--k-c-list-panel-border);
+  border-radius: var(--k-r-md);
+  background: var(--k-card);
+}
+.k-f7-map-edge-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.k-f7-map-edge-panel p {
+  margin: 0;
 }
 
 /* ---- 横の面 ---- */

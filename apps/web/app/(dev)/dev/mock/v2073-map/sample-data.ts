@@ -50,33 +50,35 @@ const LINES: readonly Line[] = [
   [61, "ほかの予約サイトを調べる", "完了", "佐藤", "2026-12-08", null],
 ];
 
-/** 先にやる物 → あとに続く物 */
-const ORDER: readonly (readonly [number, number])[] = [
-  [61, 11],
-  [11, 12],
-  [12, 13],
-  [12, 21],
-  [21, 22],
-  [22, 23],
-  [21, 24],
-  [26, 27],
-  [22, 27],
-  [12, 31],
-  [13, 32],
-  [31, 32],
-  [32, 33],
-  [32, 34],
-  [32, 23],
-  [36, 37],
-  [32, 37],
-  [37, 38],
-  [20, 40],
-  [30, 40],
-  [41, 43],
-  [42, 43],
-  [43, 53],
-  [51, 53],
-  [43, 52],
+/** 先にやる物 → あとに続く物・あとに続く物の本文の一文・推測ならその訳（訳が在る物が推測） */
+// prettier-ignore
+const ORDER: readonly (readonly [number, number, string, string?])[] = [
+  [61, 11, "ほかのサイトで分かった事も、聞く時の材料にする。", "調べるのは YS-61"],
+  [11, 12, "YS-11 で聞いた困り事が出そろってから書き出す。"],
+  [12, 13, "YS-12 の後。"],
+  [12, 21, "使う画面の数に合わせて、色と字の大きさを決める。", "画面を書き出すのは YS-12"],
+  [21, 22, "YS-21 の色と字が決まってから作る。"],
+  [22, 23, "頭と足はトップの画面と同じ物を使う。", "トップの画面を作るのは YS-22"],
+  [21, 24, "YS-21 の後に始める。"],
+  [26, 27, "YS-26 で写真が届いてから。"],
+  [22, 27, "トップのいちばん上の大きな写真から入れる。", "入れる先の画面を作るのは YS-22"],
+  [12, 31, "YS-12 の後。"],
+  [13, 32, "YS-13 と YS-31 の後。"],
+  [31, 32, "YS-13 と YS-31 の後。"],
+  [32, 33, "YS-32 が終わってから。"],
+  [32, 34, "YS-32 の後に作る。"],
+  [32, 23, "YS-32 の口ができてから、画面につなぐ。"],
+  [36, 37, "YS-36 の申し込みが通るまで始められない。"],
+  [32, 37, "予約が入ってから払う形なので、YS-32 の後。"],
+  [37, 38, "YS-37 の後。"],
+  [20, 40, "YS-20 と YS-30 が終わってから確かめる。"],
+  [30, 40, "YS-20 と YS-30 が終わってから確かめる。"],
+  [41, 43, "YS-41 と YS-42 で見つかった所を、その後にまとめて直す。"],
+  [42, 43, "YS-41 と YS-42 で見つかった所を、その後にまとめて直す。"],
+  [43, 53, "YS-43 と YS-51 の後に出す。"],
+  [51, 53, "YS-43 と YS-51 の後に出す。"],
+  [43, 52, "YS-43 の後に、直した中身を書く。"],
+  [53, 60, "公開した後の予約の数と売上を、月ごとに並べる。", "公開するのは YS-53"],
 ];
 
 const personOf = (who: Who): MapTicket["assignee"] => (who ? { id: PEOPLE[who], display_name: who } : null);
@@ -94,17 +96,21 @@ export const SAMPLE_TICKETS: readonly MapTicket[] = LINES.map(([n, title, stage,
 }));
 
 export const SAMPLE_LINKS: readonly MapLink[] = [
-  ...ORDER.map(([before, after]) => ({
+  ...ORDER.map(([before, after, quote, why]) => ({
     id: `l-${before}-${after}`,
     kind: "follows" as const,
     from_ticket_id: idOf(after),
     to_ticket_id: idOf(before),
+    source: why ? ("guess" as const) : ("text" as const),
+    basis: { number: idOf(after), quote, ...(why ? { why } : {}) },
   })),
   {
     id: "l-outside",
     kind: "follows",
     from_ticket_id: idOf(51),
     to_ticket_id: "outside-kr-12",
+    source: "text",
+    basis: { number: idOf(51), quote: "KR-12 の支払いが通ってから取る。" },
     outside: { number: "KR-12", title: "住所の代金の支払いを通す", done: false },
   },
 ];

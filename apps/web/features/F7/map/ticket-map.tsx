@@ -1,6 +1,6 @@
 "use client";
 // チケットの地図（K-2073・ロードマップ型の見え方）。今あるチケット（listTickets の行）とつながり（ticket_links の follows）だけから描く。
-//   口は呼ばない：読んだ物を渡され、開く・つなぐ・外すは呼び手に渡す（渡されない操作は出さない）。
+//   口は呼ばない：読んだ物を渡され、開く・矢印を足す・外す・確かめるは呼び手に渡す（渡されない操作は出さない）。
 //   PC は地図から、スマホ（767 以下）は一覧の形から始まる。どちらの形でも「地図・一覧」で替えられる
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Button, Callout, Empty, notify } from "@/components/k";
@@ -13,9 +13,11 @@ import { flowLayout, layoutOf } from "./map-layout";
 import { MapList } from "./map-list";
 import {
   LINK_PROBLEM,
+  SOURCE_LABEL,
   STATES,
   buildGraph,
   linkProblem,
+  sourceOf,
   type MapGraph,
   type MapLink,
   type MapNode,
@@ -30,15 +32,19 @@ export interface TicketMapProps {
   tickets: readonly MapTicket[];
   links: readonly MapLink[];
   onOpen?: (t: MapTicket) => void;
-  /** 先にやる物・あとに続く物。つないでよいかはここへ来る前に確かめてある */
+  /** 自動の矢印が違う時に、人が足す：先にやる物・あとに続く物。付けてよいかはここへ来る前に確かめてある */
   onConnect?: (beforeId: string, afterId: string) => void;
   onDisconnect?: (linkId: string) => void;
+  /** 推測の矢印が合っていると確かめた */
+  onConfirm?: (linkId: string) => void;
   defaultBy?: BandBy;
   /** スマホの形で描く（下絵用。渡さなければ画面の幅で決める） */
   phone?: boolean;
   /** 最初に選んでおく物（チケットの番号）。only は「動線だけ見る」の形で開く */
   first?: { number: string; only: boolean };
 }
+
+const SOURCES = ["text", "guess", "hand"] as const;
 
 const fits = (n: MapNode, f: MapFilter): boolean =>
   (f.showDone || n.state !== "done") && (f.states.length === 0 || f.states.includes(n.state));
@@ -63,7 +69,7 @@ const ownEsc = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest('input, [role="listbox"], [role="dialog"]') !== null;
 
 export function TicketMap(p: TicketMapProps) {
-  const { tickets, links, onOpen, onConnect, onDisconnect, defaultBy, phone, first } = p;
+  const { tickets, links, onOpen, onConnect, onDisconnect, onConfirm, defaultBy, phone, first } = p;
   const narrow = usePhone();
   const onPhone = phone ?? narrow ?? false;
   const [filter, setFilter] = useState<MapFilter>({ ...FIRST_FILTER, by: defaultBy ?? FIRST_FILTER.by });
@@ -167,6 +173,7 @@ export function TicketMap(p: TicketMapProps) {
       onClose={() => setPicked(null)}
       onOpen={onOpen}
       onLink={onConnect ? () => setLinkFrom(linkFrom ? null : node.ticket.id) : undefined}
+      onConfirm={onConfirm}
       onUnlink={onDisconnect}
       linking={linkFrom !== null}
       only={flow?.id === node.ticket.id}
@@ -202,19 +209,25 @@ export function TicketMap(p: TicketMapProps) {
         onNextHit={nextHit}
       />
       <p className="k-f7-map-sum">
-        {`チケット ${nodes.length} 件・つながり ${graph.links.length} 本`}
-        <span className="k-f7-map-dim">矢印の元が先にやる物、矢印の先があとに続く物です</span>
+        {`チケット ${nodes.length} 件・矢印 ${graph.links.length} 本`}
+        {SOURCES.map((s) => {
+          const count = graph.links.filter((l) => sourceOf(l) === s).length;
+          return count > 0 ? (
+            <span key={s} className="k-f7-map-legend" data-source={s}>{`${SOURCE_LABEL[s]} ${count} 本`}</span>
+          ) : null;
+        })}
+        <span className="k-f7-map-dim">矢印を押すと、元になった一文が出ます。推測の矢印は、待つ物に数えません</span>
       </p>
       {graph.links.length === 0 ? (
-        <Callout title="つながりがまだありません">
-          待つ物が分からないので、未着手のチケットは全部「始められる」と出ています。先にやる物とあとに続く物をつなぐと、待つ順番が出ます。
+        <Callout title="順番が書かれた本文がまだありません">
+          矢印は、本文の「〜の後」「〜が終わってから」から自動で付きます。今は待つ物が分からないので、未着手のチケットは「始められる」と出ています。
         </Callout>
       ) : null}
       {from ? (
         <div className="k-f7-map-linking" role="status">
           <span>{`${from.ticket.number}「${from.ticket.title}」が終わったら始めるチケットを選んでください`}</span>
           <Button size="sm" variant="outlined" onClick={stopLink}>
-            つなぐのをやめる
+            足すのをやめる
           </Button>
         </div>
       ) : null}
@@ -239,6 +252,8 @@ export function TicketMap(p: TicketMapProps) {
             linkFrom={linkFrom}
             onLinkCancel={stopLink}
             onConnect={onConnect ? connect : undefined}
+            onConfirm={onConfirm}
+            onUnlink={onDisconnect}
           >
             {nothing}
           </MapCanvas>

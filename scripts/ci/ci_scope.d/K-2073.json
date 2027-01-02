@@ -17,6 +17,7 @@
   },
   {
    "paths": [
+    "apps/web/features/F7/map/map-basis.tsx",
     "apps/web/features/F7/map/map-canvas.tsx",
     "apps/web/features/F7/map/map-card.tsx",
     "apps/web/features/F7/map/map-list.tsx",

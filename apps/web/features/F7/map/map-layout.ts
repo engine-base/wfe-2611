@@ -7,9 +7,9 @@ import type { MapGraph } from "./map-model";
 import type { MapBand, MapBlock } from "./map-bands";
 import { drawRoutes, planRoutes, type Lane, type Point, type Spot } from "./map-route";
 
-export const CARD = { w: 248, h: 116 } as const;
-/** 動線だけの形で、引かないと収まらない長い道の時の箱の高さ。題名を 3 行まで出す */
-const TALL = 200;
+export const CARD = { w: 248, h: 136 } as const;
+/** 動線だけの形で、引かないと収まらない長い道の時の箱の高さ。題名を 4 行まで出す */
+const TALL = 216;
 /** これより横に長ければ引いて見る形になる・縦がこの割合までなら、箱を高くしても横の大きさは替わらない */
 const LONG = 1000;
 const FLAT = 0.5;

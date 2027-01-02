@@ -111,15 +111,6 @@ button.k-f7-map-path-item:hover {
 .k-f7-map-path > li[data-done]:not([data-side="self"]) .k-f7-map-path-title {
   color: var(--k-on-surface-variant);
 }
-.k-f7-map-path-none {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--k-s-sm);
-}
-.k-f7-map-path-none > p {
-  margin: 0;
-}
 .k-f7-map-side-part > :is(.k-btn, .k-f7-map-text-btn) {
   align-self: flex-start;
 }

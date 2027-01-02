@@ -13,7 +13,8 @@ export interface Size {
   w: number;
   h: number;
 }
-const K_MIN = 0.12;
+/** いちばん引いた大きさ。番号と題名が実寸 11px 以上で残る所で止める（map-parts.tsx の SCALE_MAX と組） */
+export const K_MIN = 0.36;
 const K_MAX = 2;
 /** 開いた時の大きさ。いちばん小さい字（11px）をそのままの大きさで見せる */
 const K_START = 1;
@@ -52,11 +53,11 @@ export function startView(size: Size, todo: readonly Rect[]): View {
   return { k: K_START, x: EDGE + (best?.x ?? 0), y: EDGE + (best?.y ?? 0) };
 }
 
-/** 地図の全部が入る見え方。右下の大きさのボタンの下にも隠さない */
+/** 地図の全部が入る見え方。右下の大きさのボタンの下にも隠さない。K_MIN でも入り切らない地図は、左上から出す（続きは動かして見る） */
 export function fitView(size: Size, map: Size): View {
   const room = size.h - TOOLS;
   const k = clampK(Math.min(1, (size.w - EDGE * 2) / map.w, (room - EDGE * 2) / map.h));
-  return { k, x: (size.w - map.w * k) / 2, y: Math.max(EDGE, (room - map.h * k) / 2) };
+  return { k, x: Math.max(EDGE, (size.w - map.w * k) / 2), y: Math.max(EDGE, (room - map.h * k) / 2) };
 }
 
 export interface MapView {

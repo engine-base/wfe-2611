@@ -15,8 +15,6 @@ export interface MapPathProps {
   onPick: (id: string) => void;
   /** 「動線だけ見る」を押した。もうこの動線だけになっている時・地図に 2 件以上出せない時は無い */
   onOnly?: (() => void) | undefined;
-  /** つなぐ相手を選ぶ（つながりが無い時の道）。つなげない時は無い */
-  onLink?: (() => void) | undefined;
 }
 
 function Item({ item, self, onPick }: { item: FlowItem; self: boolean; onPick: (id: string) => void }) {
@@ -48,20 +46,13 @@ const CAP: Readonly<Record<FlowSide, string>> = {
 };
 const capOf = (step: FlowStep, prev: FlowStep | undefined): string => (prev?.side === step.side ? "" : CAP[step.side]);
 
-export function MapPath({ steps, onPick, onOnly, onLink }: MapPathProps) {
+export function MapPath({ steps, onPick, onOnly }: MapPathProps) {
   const [all, setAll] = useState(false);
   if (steps.length < 2)
     return (
-      <div className="k-f7-map-path-none">
-        <p className="k-f7-map-dim">
-          まだつながっていません。先にやる物とあとに続く物をつなぐと、ここに道すじが出ます。
-        </p>
-        {onLink ? (
-          <Button size="sm" variant="outlined" onClick={onLink}>
-            つなぐ相手を選ぶ
-          </Button>
-        ) : null}
-      </div>
+      <p className="k-f7-map-dim">
+        本文に前後の順番が見つかっていません。本文に「〜の後」のように書くと、ここに道すじが出ます。
+      </p>
     );
   const { from, to } = all ? { from: 0, to: steps.length - 1 } : nearSteps(steps, ROWS_MAX);
   const above = sizeOf(steps.slice(0, from));

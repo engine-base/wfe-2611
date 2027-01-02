@@ -1,24 +1,33 @@
 "use client";
-// 選んだチケットの横の面（K-2073）：次にやる事・動線（前から後ろまで）・待っている物・終わると動く物・開く・つなぐ。地図でも一覧の形でも同じ物を出す
-import { ArrowRight, Link2, X } from "lucide-react";
+// 選んだチケットの横の面（K-2073）：次にやる事・動線（前から後ろまで）・待っている物・終わると動く物・開く・違う矢印を直す。地図でも一覧の形でも同じ物を出す
+import { ArrowRight, Check, Link2, X } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { Button, ColorTag, PersonName, colorOf } from "@/components/k";
 import { mmdd } from "@/features/F4/ticket-list/list-table";
 import { flowOf, sizeOf } from "./map-flow";
-import { nextStepOf, type MapGraph, type MapNode, type MapState, type MapTicket } from "./map-model";
+import {
+  isOpen,
+  nextStepOf,
+  sourceOf,
+  type MapGraph,
+  type MapLink,
+  type MapNode,
+  type MapState,
+  type MapTicket,
+} from "./map-model";
+import { Basis, type FixActions } from "./map-basis";
 import { MapPath } from "./map-path";
 import { StateTag } from "./state-tag";
 
-export interface MapSideProps {
+export interface MapSideProps extends FixActions {
   graph: MapGraph;
   node: MapNode;
   onPick: (id: string) => void;
   onClose: () => void;
   onOpen?: ((t: MapTicket) => void) | undefined;
-  /** 「あとに続く物をつなぐ」を押した。無ければ出さない */
+  /** 「矢印を足す」を押した。無ければ出さない */
   onLink?: (() => void) | undefined;
-  onUnlink?: ((linkId: string) => void) | undefined;
-  /** つなぐ相手を選んでいる間 */
+  /** 足す相手を選んでいる間 */
   linking: boolean;
   /** 地図がこのチケットの動線だけになっている */
   only: boolean;
@@ -26,12 +35,22 @@ export interface MapSideProps {
   onOnly: () => void;
 }
 
-function Part({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
+function Part({
+  title,
+  count,
+  more = "",
+  children,
+}: {
+  title: string;
+  count?: number;
+  more?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="k-f7-map-side-part">
       <h3>
         {title}
-        {count !== undefined ? <span className="k-f7-map-dim">{count} 件</span> : null}
+        {count !== undefined ? <span className="k-f7-map-dim">{`${count} 件${more}`}</span> : null}
       </h3>
       {children}
     </section>
@@ -43,14 +62,18 @@ function RowButton({
   number,
   title,
   note,
+  link,
   onPick,
+  onConfirm,
   onUnlink,
 }: {
   state: MapState | null;
   number: string;
   title: string;
   note?: string;
+  link?: MapLink | undefined;
   onPick?: () => void;
+  onConfirm?: () => void;
   onUnlink?: () => void;
 }) {
   const body = (
@@ -61,6 +84,7 @@ function RowButton({
       </span>
       <span className="k-f7-map-row-title">{title}</span>
       {note ? <span className="k-f7-map-dim">{note}</span> : null}
+      {link ? <Basis link={link} /> : null}
     </>
   );
   return (
@@ -72,12 +96,23 @@ function RowButton({
       ) : (
         <span className="k-f7-map-row-main">{body}</span>
       )}
+      {onConfirm && link && sourceOf(link) === "guess" ? (
+        <button
+          type="button"
+          className="k-f7-map-icon-btn"
+          aria-label={`${number} との矢印は合っている`}
+          title="合っている"
+          onClick={onConfirm}
+        >
+          <Check size={14} aria-hidden="true" />
+        </button>
+      ) : null}
       {onUnlink ? (
         <button
           type="button"
           className="k-f7-map-icon-btn"
-          aria-label={`${number} とのつながりを外す`}
-          title="つながりを外す"
+          aria-label={`${number} との矢印を外す`}
+          title="違うので外す"
           onClick={onUnlink}
         >
           <X size={14} aria-hidden="true" />
@@ -87,8 +122,10 @@ function RowButton({
   );
 }
 
-function Waits({ graph, node, onPick, onUnlink }: Pick<MapSideProps, "graph" | "node" | "onPick" | "onUnlink">) {
-  if (node.waits.length === 0) return <p className="k-f7-map-dim">先にやるチケットは、つながれていません。</p>;
+type RowsProps = Pick<MapSideProps, "graph" | "node" | "onPick" | "onConfirm" | "onUnlink">;
+
+function Waits({ graph, node, onPick, onConfirm, onUnlink }: RowsProps) {
+  if (node.waits.length === 0) return <p className="k-f7-map-dim">先にやるチケットは、本文から見つかっていません。</p>;
   const rows = [...node.waits].sort((a, b) => Number(a.done) - Number(b.done));
   return (
     <ul className="k-f7-map-rows">
@@ -102,7 +139,9 @@ function Waits({ graph, node, onPick, onUnlink }: Pick<MapSideProps, "graph" | "
             number={w.number}
             title={w.title}
             {...(note ? { note } : {})}
+            link={graph.links.find((l) => l.id === w.linkId)}
             {...(there ? { onPick: () => onPick(w.id) } : {})}
+            {...(onConfirm && !w.via ? { onConfirm: () => onConfirm(w.linkId) } : {})}
             {...(onUnlink && !w.via ? { onUnlink: () => onUnlink(w.linkId) } : {})}
           />
         );
@@ -114,18 +153,20 @@ function Waits({ graph, node, onPick, onUnlink }: Pick<MapSideProps, "graph" | "
 /** これが終わると、どうなるか */
 function afterNote(self: MapNode, next: MapNode): string {
   if (next.state === "done" || next.state === "doing") return "";
-  const others = next.waits.filter((w) => !w.done && w.id !== self.ticket.id).length;
+  const mine = next.waits.find((w) => w.id === self.ticket.id);
+  if (mine?.guess) return "";
+  const others = next.waits.filter((w) => isOpen(w) && w.id !== self.ticket.id).length;
   if (others > 0) return `ほかに ${others} 件を待っています`;
   if (next.hold) return "";
   return self.state === "done" ? "始められます" : "これが終わると始められます";
 }
 
-function Nexts({ graph, node, onPick, onUnlink }: Pick<MapSideProps, "graph" | "node" | "onPick" | "onUnlink">) {
+function Nexts({ graph, node, onPick, onConfirm, onUnlink }: RowsProps) {
   const rows = node.next.flatMap((x) => {
     const n = graph.nodes.get(x.id);
     return n ? [{ ...x, n }] : [];
   });
-  if (rows.length === 0) return <p className="k-f7-map-dim">あとに続くチケットは、つながれていません。</p>;
+  if (rows.length === 0) return <p className="k-f7-map-dim">あとに続くチケットは、本文から見つかっていません。</p>;
   return (
     <ul className="k-f7-map-rows">
       {rows.map(({ id, linkId, n }) => {
@@ -137,7 +178,9 @@ function Nexts({ graph, node, onPick, onUnlink }: Pick<MapSideProps, "graph" | "
             number={n.ticket.number}
             title={n.ticket.title}
             {...(note ? { note } : {})}
+            link={graph.links.find((l) => l.id === linkId)}
             onPick={() => onPick(id)}
+            {...(onConfirm ? { onConfirm: () => onConfirm(linkId) } : {})}
             {...(onUnlink ? { onUnlink: () => onUnlink(linkId) } : {})}
           />
         );
@@ -153,12 +196,14 @@ export function MapSide({
   onClose,
   onOpen,
   onLink,
+  onConfirm,
   onUnlink,
   linking,
   only,
   onOnly,
 }: MapSideProps) {
   const t = node.ticket;
+  const guesses = node.waits.filter((w) => w.guess && !w.done).length;
   const steps = useMemo(() => flowOf(graph, t.id), [graph, t.id]);
   const drawn = steps.flatMap((s) => s.items).filter((x) => x.state !== null).length;
   const parent = t.parent_ticket_id ? graph.nodes.get(t.parent_ticket_id) : undefined;
@@ -179,30 +224,27 @@ export function MapSide({
             チケットを開く
           </Button>
         ) : null}
-        {onLink ? (
-          <Button size="sm" variant="outlined" icon={<Link2 size={14} />} aria-pressed={linking} onClick={onLink}>
-            {linking ? "つなぐのをやめる" : "あとに続く物をつなぐ"}
-          </Button>
-        ) : null}
       </div>
       <Part title="次にやる事">
         <p>{nextStepOf(node)}</p>
       </Part>
       <Part title="動線" {...(steps.length > 1 ? { count: sizeOf(steps) } : {})}>
-        <MapPath
-          key={t.id}
-          steps={steps}
-          onPick={onPick}
-          onOnly={drawn > 1 && !only ? onOnly : undefined}
-          onLink={linking ? undefined : onLink}
-        />
+        <MapPath key={t.id} steps={steps} onPick={onPick} onOnly={drawn > 1 && !only ? onOnly : undefined} />
       </Part>
-      <Part title="待っている物" count={node.open}>
-        <Waits graph={graph} node={node} onPick={onPick} onUnlink={onUnlink} />
+      <Part title="待っている物" count={node.open} more={guesses > 0 ? `・推測 ${guesses} 件` : ""}>
+        <Waits graph={graph} node={node} onPick={onPick} onConfirm={onConfirm} onUnlink={onUnlink} />
       </Part>
       <Part title="終わると動く物" count={node.next.length}>
-        <Nexts graph={graph} node={node} onPick={onPick} onUnlink={onUnlink} />
+        <Nexts graph={graph} node={node} onPick={onPick} onConfirm={onConfirm} onUnlink={onUnlink} />
       </Part>
+      {onLink ? (
+        <Part title="矢印が違う時">
+          <p className="k-f7-map-dim">矢印は本文から自動で付きます。違う物は上の行で外し、足りない物だけ足します。</p>
+          <Button size="sm" variant="outlined" icon={<Link2 size={14} />} aria-pressed={linking} onClick={onLink}>
+            {linking ? "足すのをやめる" : "あとに続く矢印を足す"}
+          </Button>
+        </Part>
+      ) : null}
       <dl className="k-f7-map-facts">
         {t.stage ? (
           <div>

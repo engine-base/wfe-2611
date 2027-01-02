@@ -11,9 +11,9 @@ export interface MockEntry {
 
 // prettier-ignore
 export const MOCKS: readonly MockEntry[] = [
-  { id: "map-sample", screen: "tickets", label: "見本：つながりがあるグループ（押す・絞る・探す・線を引くが試せる）", ticket: "K-2073" },
-  { id: "map-real", screen: "tickets", label: "ステージングの Kaname-Dev の写し：今あるチケットをそのまま描いた形", ticket: "K-2073" },
-  { id: "map-no-links", screen: "tickets", label: "つながりがまだ 1 本も無い", ticket: "K-2073" },
+  { id: "map-sample", screen: "tickets", label: "見本：矢印が本文から付いたグループ（押す・絞る・探す・矢印を直すが試せる）", ticket: "K-2073" },
+  { id: "map-real", screen: "tickets", label: "ステージングの Kaname-Dev の写し：今あるチケットの本文から矢印を付けた形", ticket: "K-2073" },
+  { id: "map-no-links", screen: "tickets", label: "順番が書かれた本文がまだ無い", ticket: "K-2073" },
   { id: "map-empty", screen: "tickets", label: "チケットが 0 件", ticket: "K-2073" },
   { id: "map-many", screen: "tickets", label: "多い：チケット 300 件", ticket: "K-2073" },
   { id: "map-dark", screen: "tickets", label: "暗い色", ticket: "K-2073" },

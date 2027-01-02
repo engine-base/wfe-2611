@@ -124,7 +124,10 @@ export function flowGraph(graph: MapGraph, steps: readonly FlowStep[]): MapGraph
       // 手前の物も同じ親の線を受けているなら、そちらの線だけで道がつながる
       if (w.via && n.waits.some((x) => x.id !== w.id && nodes.get(x.id)?.waits.some((y) => y.linkId === w.linkId)))
         return [];
-      return [w.via ? { ...l, id: `${l.id}>${id}`, from_ticket_id: id } : l];
+      // 別の道でもう先と分かる推測の線は、重ねて引かない（横の面の一覧には残る）
+      if (w.guess && n.waits.some((x) => x.id !== w.id && nodes.has(x.id) && walkOf(graph, x.id, "waits").has(w.id)))
+        return [];
+      return [w.via ? { ...l, id: `${l.id}>${id}`, origin: l.id, from_ticket_id: id } : l];
     }),
   );
   return { nodes, links };

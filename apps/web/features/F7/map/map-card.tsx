@@ -10,7 +10,7 @@ import "@/features/F7/overview/tones.css";
 import { ColorRect } from "../gantt/gantt-bar";
 import { CARD, type BandBox, type Placed } from "./map-layout";
 import { STATE_LABEL, linkCounts, type MapNode, type MapState } from "./map-model";
-import { ROUND, SCALE_MAX, STATE_ICON, type Tone } from "./map-parts";
+import { ROUND, STATE_ICON, type Tone } from "./map-parts";
 import { cutTo, emOf, linesOf } from "./map-text";
 
 /** 字の大きさ（map.css の --k-text-body-md・--k-text-body-sm・--k-text-label-md と同じ） */
@@ -19,7 +19,7 @@ const SMALL = 12;
 const TAG = 11;
 const ICON = 14;
 /** 100% の時の、箱の中の決まった場所 */
-const AT = { pad: 12, head: 22, title: 63, line: 20, rule: 87, foot: 101 } as const;
+const AT = { pad: 12, head: 22, title: 73, line: 20, rule: 107, foot: 121 } as const;
 const END = CARD.w - AT.pad;
 const ROOM = END - AT.pad;
 const FACE = 10;
@@ -50,7 +50,7 @@ const dueText = (n: MapNode): string => (n.ticket.due_on ? mmdd(n.ticket.due_on)
 const late = (n: MapNode): boolean => n.ticket.overdue && n.state !== "done";
 const linkText = (n: MapNode): string => {
   const { before, after } = linkCounts(n);
-  return before + after === 0 ? "つながりなし" : `前 ${before}・後 ${after}`;
+  return before + after === 0 ? "前後なし" : `前 ${before}・後 ${after}`;
 };
 
 export function labelOf(n: MapNode): string {
@@ -132,8 +132,8 @@ function HeadLine({ node, pad, end, mid }: { node: MapNode; pad: number; end: nu
   );
 }
 
-/** 題名。1 行の時は 2 行分の真ん中に置き、下だけを空けない */
-function FullTitle({ title, mid = AT.title, max = 2 }: { title: string; mid?: number; max?: number }) {
+/** 題名。行が少ない時は真ん中に置き、下だけを空けない */
+function FullTitle({ title, mid = AT.title, max = 3 }: { title: string; mid?: number; max?: number }) {
   const lines = linesOf(title, ROOM / TITLE, max);
   const top = mid - ((lines.length - 1) * AT.line) / 2;
   return lines.map((line, i) => (
@@ -180,7 +180,7 @@ function FullBody({ node, h }: { node: MapNode; h: number }) {
   return (
     <>
       <HeadLine node={node} pad={AT.pad} end={END} mid={AT.head} />
-      <FullTitle title={t.title} mid={AT.title + more / 2} max={2 + Math.floor(more / AT.line)} />
+      <FullTitle title={t.title} mid={AT.title + more / 2} max={3 + Math.floor(more / AT.line)} />
       <g transform={`translate(0 ${more})`}>
         <Rule />
         <Links node={node} />
@@ -207,14 +207,13 @@ function FullBody({ node, h }: { node: MapNode; h: number }) {
 interface Short {
   tag: boolean;
   mid: number;
-  title: { at: number; step: number; lines: number; size: number } | null;
+  title: { at: number; step: number; lines: number; size: number };
 }
-function shortOf(scale: number, cardH: number = CARD.h): Short {
-  if (scale <= 1.25) return { tag: true, mid: 18, title: { at: 47, step: 20, lines: 2, size: TITLE } };
-  if (scale <= 1.6) return { tag: false, mid: 14, title: { at: 40, step: 19, lines: 2, size: TITLE } };
+function shortOf(scale: number): Short {
+  if (scale <= 1.25) return { tag: true, mid: 18, title: { at: 47, step: 20, lines: 3, size: TITLE } };
+  if (scale <= 1.6) return { tag: false, mid: 14, title: { at: 38, step: 19, lines: 3, size: TITLE } };
   if (scale <= 2) return { tag: false, mid: 12, title: { at: 34, step: 16, lines: 2, size: SMALL } };
-  if (scale <= 2.8) return { tag: false, mid: 11, title: { at: 33, step: 16, lines: 1, size: SMALL } };
-  return { tag: false, mid: cardH / scale / 2, title: null };
+  return { tag: false, mid: 10, title: { at: 29, step: 14, lines: 2, size: SMALL } };
 }
 
 const ShortTitle = ({
@@ -230,36 +229,31 @@ const ShortTitle = ({
   w: number;
   lines: number;
 }) =>
-  short.title
-    ? linesOf(title, (w - pad * 2) / short.title.size, lines).map((line, i) => (
-        <text
-          key={i}
-          className="k-f7-map-title"
-          data-small={short.title?.size === SMALL || undefined}
-          x={pad}
-          y={(short.title?.at ?? 0) + i * (short.title?.step ?? 0)}
-        >
-          {line}
-        </text>
-      ))
-    : null;
+  linesOf(title, (w - pad * 2) / short.title.size, lines).map((line, i) => (
+    <text
+      key={i}
+      className="k-f7-map-title"
+      data-small={short.title.size === SMALL || undefined}
+      x={pad}
+      y={short.title.at + i * short.title.step}
+    >
+      {line}
+    </text>
+  ));
 
-/** 引いて見ている時の中身：番号・印・題名 → 番号と印の絵 → 印の絵だけ。大きさは倍率で割った箱の中で決める */
+/** 引いて見ている時の中身：番号・印・題名。どこまで引いても番号と題名は残す。大きさは倍率で割った箱の中で決める */
 function ShortBody({ node, scale, cardH }: { node: MapNode; scale: number; cardH: number }) {
   const t = node.ticket;
   const w = CARD.w / scale;
   const h = cardH / scale;
-  const short = shortOf(scale, cardH);
-  const pad = short.title ? 10 : 6;
-  const lines = short.title
-    ? Math.max(short.title.lines, 1 + Math.floor((h - short.title.at - 5) / short.title.step))
-    : 0;
-  if (scale >= SCALE_MAX) return <StateMark state={node.state} x={(w - ICON) / 2} y={(h - ICON) / 2} />;
+  const short = shortOf(scale);
+  const pad = scale > 2 ? 8 : 10;
+  const lines = Math.max(short.title.lines, 1 + Math.floor((h - short.title.at - 5) / short.title.step));
   const wide = emOf(t.number) * SMALL;
   const mark = wide + ICON + 4 <= w - pad * 2;
   return (
     <>
-      <text className="k-f7-map-sub" data-strong={short.title ? undefined : ""} x={pad} y={short.mid + 4}>
+      <text className="k-f7-map-sub" x={pad} y={short.mid + 4}>
         {cutTo(t.number, (w - pad * 2) / SMALL)}
       </text>
       {short.tag ? (
@@ -267,13 +261,7 @@ function ShortBody({ node, scale, cardH }: { node: MapNode; scale: number; cardH
       ) : mark ? (
         <StateMark state={node.state} x={w - pad - ICON} y={short.mid - ICON / 2} />
       ) : null}
-      <ShortTitle
-        title={t.title}
-        short={short}
-        pad={pad}
-        w={w}
-        lines={cardH > CARD.h ? lines : (short.title?.lines ?? 0)}
-      />
+      <ShortTitle title={t.title} short={short} pad={pad} w={w} lines={lines} />
     </>
   );
 }
@@ -342,20 +330,17 @@ function Progress({ done, total, x, y, width }: { done: number; total: number; x
 function BandShort({ node, name, done, total, scale }: BandBodyProps) {
   const w = CARD.w / scale;
   const h = CARD.h / scale;
-  const full = shortOf(scale);
-  // 低い箱では、番号と題名を上に詰めて、棒との間を空ける
-  const short = scale > 2 && full.title ? { ...full, mid: 10, title: { ...full.title, at: 28 } } : full;
-  const pad = short.title ? 10 : 6;
-  const bar = scale >= SCALE_MAX ? (h - BAR_H) / 2 : h - BAR_H - (scale <= 2 ? 8 : 3);
+  const short = shortOf(scale);
+  const pad = scale > 2 ? 8 : 10;
+  const bar = h - BAR_H - (scale <= 2 ? 8 : 3);
   const lines = scale <= 1.25 ? 2 : 1;
-  const mid = short.title ? short.mid : bar / 2 + 1;
   // 番号の無い見出しは、題名を棒の上の真ん中に置く
-  const placed = !node && short.title ? { ...short, title: { ...short.title, at: bar / 2 + 4, lines: 1 } } : short;
+  const placed = !node ? { ...short, title: { ...short.title, at: bar / 2 + 4, lines: 1 } } : short;
   return (
     <>
-      {scale >= SCALE_MAX ? null : node || !short.title ? (
-        <text className="k-f7-map-sub" data-strong={short.title ? undefined : ""} x={pad} y={mid + 4}>
-          {cutTo(node?.ticket.number ?? name, (w - pad * 2) / SMALL)}
+      {node ? (
+        <text className="k-f7-map-sub" x={pad} y={short.mid + 4}>
+          {cutTo(node.ticket.number, (w - pad * 2) / SMALL)}
         </text>
       ) : null}
       <ShortTitle title={node?.ticket.title ?? name} short={placed} pad={pad} w={w} lines={node ? lines : 1} />

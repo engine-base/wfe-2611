@@ -5,8 +5,15 @@ import { SAMPLE_LINKS, SAMPLE_TICKETS } from "../app/(dev)/dev/mock/v2073-map/sa
 import { bandsOf, type BandBy } from "../features/F7/map/map-bands";
 import { flowBand, flowGraph, flowOf, nearSteps, sizeOf } from "../features/F7/map/map-flow";
 import { CARD, flowLayout, layoutOf, meets, spanOf, type MapLayout } from "../features/F7/map/map-layout";
-import { buildGraph, linkProblem, linksFromApi, type MapLink, type MapTicket } from "../features/F7/map/map-model";
-import { fitView, startView } from "../features/F7/map/use-map-view";
+import {
+  buildGraph,
+  linkProblem,
+  linksFromApi,
+  nextStepOf,
+  type MapLink,
+  type MapTicket,
+} from "../features/F7/map/map-model";
+import { K_MIN, fitView, startView } from "../features/F7/map/use-map-view";
 
 const ticket = (id: string, stage = "todo", parent: string | null = null): MapTicket => ({
   id,
@@ -172,7 +179,7 @@ describe("K2073-UN-008 動線の段", () => {
 
   it("K2073-UN-008 つながりが無ければ自分だけ・地図の外の物も段に入る・輪が在っても止まる", () => {
     expect(stepsOf(SAMPLE_TICKETS, SAMPLE_LINKS, "YS-25")).toEqual(["次:YS-25"]);
-    expect(stepsOf(SAMPLE_TICKETS, SAMPLE_LINKS, "YS-51")).toEqual(["次:KR-12", "YS-51", "YS-53"]);
+    expect(stepsOf(SAMPLE_TICKETS, SAMPLE_LINKS, "YS-51")).toEqual(["次:KR-12", "YS-51", "YS-53", "YS-60"]);
     const ring = [follows("A", "B"), follows("B", "C"), follows("C", "A")];
     expect(
       stepsOf([ticket("A"), ticket("B"), ticket("C")], ring, "A")
@@ -256,6 +263,45 @@ it("K2073-UN-009 見出しどうしの線は、左の端から出て左の余白
     expect(through(layout)).toEqual([]);
     expect(stacked(layout)).toEqual([]);
   }
+});
+
+describe("K2073-UN-010 矢印の出どころ", () => {
+  const guess = (before: string, after: string): MapLink => ({ ...follows(before, after), source: "guess" });
+
+  it("K2073-UN-010 推測の矢印だけなら「始められる」のまま。次にやる事で確かめを促し、はっきりした矢印なら待つ", () => {
+    const tickets = [ticket("A"), ticket("B"), ticket("C")];
+    const maybe = buildGraph(tickets, [guess("A", "C"), guess("B", "C")]).nodes.get("C");
+    expect([maybe?.state, maybe?.open, maybe?.waits.length]).toEqual(["ready", 0, 2]);
+    expect(maybe ? nextStepOf(maybe) : "").toContain("A など 2 件が先と読めます");
+    const sure = buildGraph(tickets, [guess("A", "C"), { ...follows("B", "C"), source: "text" }]).nodes.get("C");
+    expect([sure?.state, sure?.open]).toEqual(["waiting", 1]);
+    expect(sure ? nextStepOf(sure) : "").toContain("先に B");
+  });
+
+  it("K2073-UN-010 同じ相手に推測とはっきりした矢印が在れば、はっきりした方で決める", () => {
+    const family = [ticket("A"), ticket("P"), ticket("K", "todo", "P")];
+    const graph = buildGraph(family, [guess("A", "K"), { ...follows("A", "P"), source: "text" }]);
+    expect(graph.nodes.get("K")?.waits.map((w) => w.guess)).toEqual([false]);
+    expect(graph.nodes.get("K")?.state).toBe("waiting");
+  });
+
+  it("K2073-UN-010 見本の矢印は全部、あとか先のチケットの一文を持ち、推測には訳が付く。動線だけの地図は遠回りで分かる推測を引かない", () => {
+    for (const l of [...SAMPLE_LINKS, ...MANY_LINKS]) {
+      expect(l.basis?.quote, l.id).toBeTruthy();
+      expect([l.from_ticket_id, l.to_ticket_id], l.id).toContain(l.basis?.number);
+      expect(l.source === "guess", l.id).toBe(l.basis?.why !== undefined);
+    }
+    const graph = buildGraph(
+      [ticket("A"), ticket("B"), ticket("C")],
+      [follows("A", "B"), follows("B", "C"), guess("A", "C")],
+    );
+    expect(flowGraph(graph, flowOf(graph, "B")).links.map((l) => l.id)).toEqual(["A>B", "B>C"]);
+  });
+});
+
+it("K2073-UN-011 全体を見る時も、題名の消える大きさまでは引かない。入り切らない地図は左上から出す", () => {
+  const view = fitView({ w: 1200, h: 600 }, { w: 9000, h: 9000 });
+  expect(view).toEqual({ x: 16, y: 16, k: K_MIN });
 });
 
 it("K2073-UN-007 開いた時は実寸で左上から。始められる・進めている箱が見えなければ、いちばん近い物が見える所から", () => {

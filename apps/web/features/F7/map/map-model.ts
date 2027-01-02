@@ -11,6 +11,18 @@ export type MapTicket = Pick<ListItem, "id" | "number" | "title" | "stage" | "du
     milestone?: { id: string; name: string } | null;
   };
 
+/** 矢印の出どころ：text＝本文に順番が書いてある・guess＝本文の中身から読み取った推測・hand＝人が足した・確かめた物（書いていなければ hand） */
+export type LinkSource = "text" | "guess" | "hand";
+/** 矢印の根拠：どのチケットの本文の、どの一文か */
+export interface LinkBasis {
+  number: string;
+  quote: string;
+  /** 本文が空で、題名に書いてある時 */
+  inTitle?: boolean;
+  /** 推測の時の、読み取った訳 */
+  why?: string;
+}
+
 /** つながり 1 本（ticket_links の行と同じ欄の名前） */
 export interface MapLink {
   id: string;
@@ -21,9 +33,17 @@ export interface MapLink {
   to_ticket_id: string;
   /** 地図に無い相手（別のグループ・見えないチケット）。done は終わったと分かる時だけ true */
   outside?: { number: string; title: string | null; done: boolean };
-  /** まだ保存していない線 */
-  draft?: boolean;
+  source?: LinkSource;
+  /** 動線だけの地図で子の線に直した時の、元の矢印の id */
+  origin?: string;
+  basis?: LinkBasis;
 }
+export const sourceOf = (l: MapLink): LinkSource => l.source ?? "hand";
+export const SOURCE_LABEL: Readonly<Record<LinkSource, string>> = {
+  text: "本文に書いてある",
+  guess: "本文からの推測",
+  hand: "人が決めた",
+};
 
 export type MapState = "ready" | "waiting" | "doing" | "done";
 export const STATES: readonly MapState[] = ["ready", "doing", "waiting", "done"];
@@ -41,6 +61,8 @@ export interface MapWait {
   number: string;
   title: string;
   done: boolean;
+  /** 推測の矢印。待つ物には数えない（確かめるまで「待っている」にしない） */
+  guess: boolean;
   /** 上の親に付いた待ちなら、その親の番号 */
   via: string | null;
 }
@@ -51,7 +73,7 @@ export interface MapNode {
   ticket: MapTicket;
   state: MapState;
   waits: readonly MapWait[];
-  /** 終わっていない先の物の数 */
+  /** 終わっていない先の物の数（推測は数えない） */
   open: number;
   hold: HoldReason | null;
   /** あとに続く物 */
@@ -107,6 +129,9 @@ function groupBy<T>(items: readonly T[], keyOf: (x: T) => string | null | undefi
   return out;
 }
 
+/** 待つ物として数えるか：終わっていない・推測でない */
+export const isOpen = (w: MapWait): boolean => !w.done && !w.guess;
+
 export function buildGraph(tickets: readonly MapTicket[], links: readonly MapLink[]): MapGraph {
   const byId = new Map(tickets.map((t) => [t.id, t] as const));
   const follows = links.filter((l) => l.kind === "follows");
@@ -122,16 +147,20 @@ export function buildGraph(tickets: readonly MapTicket[], links: readonly MapLin
       number: t?.number ?? l.outside?.number ?? "",
       title: t?.title ?? l.outside?.title ?? "見られないチケット",
       done: t ? isDone(t) : (l.outside?.done ?? false),
+      guess: sourceOf(l) === "guess",
       via,
     };
   };
   const waitsOf = (t: MapTicket): MapWait[] => {
     const own = (before.get(t.id) ?? []).map((l) => waitOf(l, null));
     const above = parentsOf(byId, t.id).flatMap((p) => (before.get(p.id) ?? []).map((l) => waitOf(l, p.number)));
-    return [...own, ...above].filter((w, i, all) => w.id !== t.id && all.findIndex((x) => x.id === w.id) === i);
+    // 同じ相手が 2 つあれば、はっきりした方を残す
+    return [...own, ...above]
+      .sort((a, b) => Number(a.guess) - Number(b.guess))
+      .filter((w, i, all) => w.id !== t.id && all.findIndex((x) => x.id === w.id) === i);
   };
   const waits = new Map(tickets.map((t) => [t.id, waitsOf(t)] as const));
-  const openOf = (id: string): number => (waits.get(id) ?? []).filter((w) => !w.done).length;
+  const openOf = (id: string): number => (waits.get(id) ?? []).filter(isOpen).length;
 
   const judged = new Map<string, Judge>();
   const judge = (t: MapTicket): Judge => {
@@ -198,10 +227,10 @@ export const linkCounts = (n: MapNode): { before: number; after: number } => ({
 
 export type LinkProblem = "same" | "duplicate" | "cycle" | "family";
 export const LINK_PROBLEM: Readonly<Record<LinkProblem, string>> = {
-  same: "同じチケットはつなげません",
-  duplicate: "もうつながっています",
-  cycle: "先と後がひと回りしてしまうので、つなげません",
-  family: "親と、その下のチケットはつなげません",
+  same: "同じチケットの間には矢印を付けません",
+  duplicate: "この矢印はもうあります",
+  cycle: "先と後がひと回りしてしまうので、この矢印は付けられません。違う方の矢印を先に外してください",
+  family: "親と、その下のチケットの間には矢印を付けません",
 };
 
 /** つないでよいか。同じ・重なり・輪の断り方は口（app.ticket_link_put）と同じ */
@@ -239,9 +268,16 @@ export function linksFromApi(ticketId: string, answer: readonly ApiLink[]): MapL
     });
 }
 
-/** 「次にやる事」の 1 文 */
+/** 「次にやる事」。推測の先の物が残っていれば、確かめる事も添える */
 export function nextStepOf(node: MapNode): string {
-  const first = node.waits.find((w) => !w.done);
+  const maybe = node.state === "ready" ? node.waits.filter((w) => w.guess && !w.done) : [];
+  const first = maybe[0]?.number;
+  if (!first) return mainStepOf(node);
+  const names = maybe.length > 1 ? `${first} など ${maybe.length} 件` : `${first} `;
+  return `始められます。ただし、本文からは ${names}が先と読めます。合っているかを確かめます。`;
+}
+function mainStepOf(node: MapNode): string {
+  const first = node.waits.find(isOpen);
   const name = first ? `${first.number}「${first.title}」` : "";
   if (node.state === "done") return "終わっています。";
   if (node.hold === "hold") return "保留になっています。また始められるかを確かめます。";

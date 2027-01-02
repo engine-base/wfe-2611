@@ -79,24 +79,31 @@ test("K2073-UI-002 絞る・探す・終わった物を隠すで、出る件数�
   await expect(rows(page)).toHaveCount(31);
 });
 
-test("K2073-UI-003 「あとに続く物をつなぐ」で線が増え、つないだ先が「待っている」に替わる。輪になる線は断る", async ({
+test("K2073-UI-003 自動の矢印が違う時に、足す・外す・合っているにできて、印が替わる。輪になる矢印は断る", async ({
   page,
 }) => {
   const calls = await open(page, "map-sample");
   await button(page, "一覧").click();
   await expect(row(page, "YS-24")).toContainText("始められる");
   await row(page, "YS-25").click();
-  await button(page, "あとに続く物をつなぐ").click();
+  await button(page, "あとに続く矢印を足す").click();
   await row(page, "YS-24").click();
-  await expect(page.getByText(/つながり 27 本/)).toBeVisible();
+  await expect(page.getByText(/矢印 28 本/)).toBeVisible();
+  await expect(page.getByText("人が決めた 1 本", { exact: true })).toBeVisible();
   await expect(row(page, "YS-24")).toContainText("待っている");
   await row(page, "YS-24").click();
-  await button(page, "あとに続く物をつなぐ").click();
+  await button(page, "あとに続く矢印を足す").click();
   await row(page, "YS-25").click();
-  await expect(page.getByText("先と後がひと回りしてしまうので、つなげません")).toBeVisible();
-  await expect(page.getByText(/つながり 27 本/)).toBeVisible();
-  await button(page, "YS-25 とのつながりを外す").click();
+  await expect(page.getByText(/先と後がひと回りしてしまうので、この矢印は付けられません/)).toBeVisible();
+  await expect(page.getByText(/矢印 28 本/)).toBeVisible();
+  await button(page, "YS-25 との矢印を外す").click();
   await expect(row(page, "YS-24")).toContainText("始められる");
+
+  await expect(row(page, "YS-60")).toContainText("始められる");
+  await row(page, "YS-60").click();
+  await expect(side(page).getByText(/本文からは YS-53 が先と読めます/)).toBeVisible();
+  await button(page, "YS-53 との矢印は合っている").click();
+  await expect(row(page, "YS-60")).toContainText("待っている");
   expect(calls).toEqual([]);
 });
 
@@ -134,14 +141,14 @@ test("K2073-UI-006 幅 375：一覧の形で出て、押した行の下に中身
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
-test("K2073-UI-007 つながりが 0 本・チケットが 0 件の時に、その知らせが出る", async ({ page }) => {
+test("K2073-UI-007 矢印が 0 本・チケットが 0 件の時に、その知らせが出る", async ({ page }) => {
   await open(page, "map-no-links");
-  await expect(page.getByText("つながりがまだありません", { exact: true })).toBeVisible();
+  await expect(page.getByText("順番が書かれた本文がまだありません", { exact: true })).toBeVisible();
   await open(page, "map-empty");
   await expect(page.getByText("チケットがまだありません", { exact: true })).toBeVisible();
 });
 
-test("K2073-UI-008 開いた時は 100%。どの大きさでも箱の字は実寸 11px 以上で、印の絵と字が重ならない", async ({
+test("K2073-UI-008 開いた時は 100%。どの大きさでも箱の字は実寸 11px 以上で、番号と題名が残り、印の絵と字が重ならない", async ({
   page,
 }) => {
   await open(page, "map-sample");
@@ -165,11 +172,14 @@ test("K2073-UI-008 開いた時は 100%。どの大きさでも箱の字は実�
             .map((t) => `${g.getAttribute("data-map-id")} ${t.textContent}`);
         }),
       );
-      return { small, touching };
+      const untitled = [...svg.querySelectorAll("[data-map-id]")]
+        .filter((g) => !g.querySelector(".k-f7-map-title") || !g.textContent?.includes("YS-"))
+        .map((g) => g.getAttribute("data-map-id"));
+      return { small, touching, untitled };
     });
-  const clean = { small: [], touching: [] };
+  const clean = { small: [], touching: [], untitled: [] };
   expect(await look()).toEqual(clean);
-  for (const percent of ["80%", "64%", "51%", "41%", "33%"]) {
+  for (const percent of ["80%", "64%", "51%", "41%", "36%"]) {
     await button(page, "小さくする").click();
     await expect(sizes.getByText(percent, { exact: true })).toBeVisible();
     expect(await look(), percent).toEqual(clean);
@@ -210,6 +220,7 @@ test("K2073-UI-009 ホバー・マウスで押した後・キーの焦点とも�
 test("K2073-UI-010 「動線」に前から後ろまでが段の順に出て、押すと移る。「動線だけ見る」でその箱だけが全部見え、戻せる", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
   const calls = await open(page, "map-sample", "?pick=YS-32");
   await expect(side(page).getByRole("heading", { name: "動線 11 件", exact: true })).toBeVisible();
   expect(await pathNumbers(page)).toEqual(YS32);
@@ -220,6 +231,7 @@ test("K2073-UI-010 「動線」に前から後ろまでが段の順に出て、�
   await expect(page.getByText("YS-32 の動線だけを見ています（11 件）", { exact: true })).toBeVisible();
   await expect(boxes(page)).toHaveCount(11);
   await expect.poll(() => hidden(page)).toEqual([]);
+  await expect(canvas(page).locator("[data-map-id]:has(.k-f7-map-title)")).toHaveCount(11);
   await box(page, "YS-37").click();
   await expect(side(page).getByRole("heading", { name: "カードで払えるようにする", exact: true })).toBeVisible();
   await expect(page.getByText("YS-32 の動線だけを見ています（11 件）", { exact: true })).toBeVisible();
@@ -245,14 +257,14 @@ test("K2073-UI-010 終わった物を隠していても、動線の終わった�
   await expect(side(page).getByRole("heading", { name: "必要な画面を書き出す", exact: true })).toBeVisible();
 });
 
-test("K2073-UI-011 つながりが無いチケットは「まだつながっていません」と、つなぐ道を出す。動線だけ見るは出さず、ほかの箱を薄くしない", async ({
+test("K2073-UI-011 前後の無いチケットは、本文に順番が見つかっていない事と、矢印を足す道を出す。動線だけ見るは出さず、ほかの箱を薄くしない", async ({
   page,
 }) => {
   await open(page, "map-no-links", "?pick=YS-26");
-  await expect(side(page).getByText(/まだつながっていません/)).toBeVisible();
+  await expect(side(page).getByText(/本文に前後の順番が見つかっていません/)).toBeVisible();
   await expect(button(page, "動線だけ見る")).toHaveCount(0);
   await expect(page.locator('[data-tone="far"]')).toHaveCount(0);
-  await button(page, "つなぐ相手を選ぶ").click();
+  await button(page, "あとに続く矢印を足す").click();
   await expect(page.getByText(/「お店の写真をもらう」が終わったら始めるチケットを選んでください/)).toBeVisible();
 });
 
@@ -273,4 +285,35 @@ test("K2073-UI-012 ?pick= で選んだ形、&path=1 で動線だけの形で開�
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await button(page, "全部に戻す").click();
   await expect(rows(page)).toHaveCount(31);
+});
+
+test("K2073-UI-013 矢印を押すと、元になった本文の一文が出る。推測は点線で、訳と「合っている」が付く", async ({
+  page,
+}) => {
+  const calls = await open(page, "map-sample");
+  const line = (id: string) => page.locator(`[data-map-edge="${id}"]`);
+  const panel = page.getByRole("region", { name: "矢印の根拠", exact: true });
+  await expect(line("l-26-27")).not.toHaveAttribute("stroke-dasharray");
+  const at = await page.locator('[data-map-edge-hit="l-26-27"]').evaluate((path: SVGPathElement) => {
+    const m = path.getScreenCTM();
+    const p = path.getPointAtLength(40);
+    return m ? { x: p.x * m.a + m.e, y: p.y * m.d + m.f } : { x: 0, y: 0 };
+  });
+  await page.mouse.click(at.x, at.y);
+  await expect(panel).toContainText("本文に書いてある");
+  await expect(panel).toContainText("「YS-26 で写真が届いてから。」");
+  await expect(panel).toContainText("YS-27 の本文");
+  await expect(panel.getByRole("button", { name: "合っている", exact: true })).toHaveCount(0);
+
+  await open(page, "map-sample", "?pick=YS-60&path=1");
+  await expect(line("l-53-60")).toHaveAttribute("stroke-dasharray", /\d/);
+  await page.locator('[data-map-edge-hit="l-53-60"]').dispatchEvent("click");
+  await expect(panel).toContainText("本文からの推測");
+  await expect(panel).toContainText("公開するのは YS-53");
+  await panel.getByRole("button", { name: "合っている", exact: true }).click();
+  await expect(line("l-53-60")).not.toHaveAttribute("stroke-dasharray");
+  await expect(panel).toContainText("人が決めた");
+  await panel.getByRole("button", { name: "違うので外す", exact: true }).click();
+  await expect(panel).toHaveCount(0);
+  expect(calls).toEqual([]);
 });

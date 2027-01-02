@@ -78,6 +78,8 @@ const link = (before: string, after: string): MapLink => ({
   kind: "follows",
   from_ticket_id: after,
   to_ticket_id: before,
+  source: "text",
+  basis: { number: after, quote: `${before} の後に始める。` },
 });
 export const MANY_LINKS: readonly MapLink[] = range(PARENTS).flatMap((p) =>
   range(KIDS)

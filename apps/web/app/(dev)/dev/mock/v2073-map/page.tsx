@@ -7,7 +7,7 @@ export default function MockV2073MapIndex() {
     <main className="k-root k-page" aria-labelledby="mock-v2073-map-title">
       <header className="k-page-head">
         <h1 id="mock-v2073-map-title">チケットの地図</h1>
-        <p className="k-desc">今あるチケットとつながりから描く見え方の下見です。引いた線は保存しません</p>
+        <p className="k-desc">今あるチケットと、本文に書かれた順番から描く見え方の下見です。直した矢印は保存しません</p>
       </header>
       <ul>
         {MOCKS.map((m) => (

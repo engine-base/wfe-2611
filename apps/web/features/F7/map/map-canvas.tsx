@@ -1,7 +1,8 @@
 "use client";
 // 地図の本体（K-2073）：帯・囲み・線・箱を 1 枚の SVG に描き、見えている分だけを DOM に置く（数百本でも重くしない）。
 //   箱に触れるか焦点が来ると前後を強める。矢印のキーで隣の箱へ・Enter で選ぶ・Esc でやめる。
-//   つなぐ間（linkFrom）は、次に押した箱を「あとに続く物」にする（マウスで引けない人の道）
+//   矢印を押すと、その根拠の一文を出す。
+//   矢印を足す間（linkFrom）は、次に押した箱を「あとに続く物」にする（マウスで引けない人の道）
 import { Minus, Maximize2, Plus } from "lucide-react";
 import {
   useEffect,
@@ -14,8 +15,9 @@ import {
   type ReactNode,
 } from "react";
 import { meets, neighborOf, spanOf, type MapLayout, type Placed, type Rect } from "./map-layout";
-import { chainOf, type MapGraph } from "./map-model";
+import { chainOf, sourceOf, type MapGraph } from "./map-model";
 import { MapBandHead, MapCard, MapFrameHead, type NodeFlags } from "./map-card";
+import { EdgePanel, type FixActions } from "./map-basis";
 import { MapEdge, MapTips, curve, faceClip, intoOf, outOf, scaleFor, type Tone } from "./map-parts";
 import { mapIdOf, useMapPointer } from "./use-map-pointer";
 import { useMapView } from "./use-map-view";
@@ -32,7 +34,7 @@ const ARROWS: Readonly<Record<string, "left" | "right" | "up" | "down">> = {
   ArrowDown: "down",
 };
 
-export interface MapCanvasProps {
+export interface MapCanvasProps extends FixActions {
   graph: MapGraph;
   layout: MapLayout;
   resetKey: string;
@@ -67,6 +69,9 @@ export function MapCanvas(p: MapCanvasProps) {
   const { pull, wasDrag, handlers } = useMapPointer(map, onConnect);
   const [over, setOver] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
+  /** 押して根拠を出している矢印 */
+  const [edgeAt, setEdgeAt] = useState<string | null>(null);
+  const edge = edgeAt === null ? undefined : graph.links.find((l) => l.id === edgeAt);
   const goTo = useRef<string | null>(null);
 
   const first = layout.placed.keys().next().value ?? null;
@@ -131,6 +136,9 @@ export function MapCanvas(p: MapCanvasProps) {
   };
   const onClick = (e: MouseEvent<SVGSVGElement>): void => {
     if (wasDrag()) return;
+    const hit = linkFrom ? null : (e.target as Element).closest("[data-map-edge-hit]");
+    setEdgeAt(hit?.getAttribute("data-map-edge-hit") ?? null);
+    if (hit) return;
     pick(mapIdOf(e.target));
   };
   const onKeyDown = (e: KeyboardEvent<SVGSVGElement>): void => {
@@ -218,7 +226,8 @@ export function MapCanvas(p: MapCanvasProps) {
               id={l.id}
               points={points}
               done={done}
-              draft={l.draft ?? false}
+              guess={sourceOf(l) === "guess"}
+              picked={l.id === edgeAt}
               tone={tone}
               tip={tip}
               scale={scale}
@@ -261,6 +270,16 @@ export function MapCanvas(p: MapCanvasProps) {
         </g>
       </svg>
       {p.children}
+      {edge ? (
+        <EdgePanel
+          graph={graph}
+          link={edge}
+          onPick={onSelect}
+          onClose={() => setEdgeAt(null)}
+          onConfirm={p.onConfirm}
+          onUnlink={p.onUnlink}
+        />
+      ) : null}
       <div className="k-f7-map-zoom" role="group" aria-label="地図の大きさ">
         <button
           type="button"

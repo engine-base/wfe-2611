@@ -14,10 +14,9 @@ export const STATE_ICON: Readonly<Record<MapState, LucideIcon>> = {
   done: CircleCheck,
 };
 
-/** 箱の中身を大きくする倍率。引いて見ても、出す字は画面の上で 11px より小さくしない。入らない中身は出さない */
-const SCALES = [1, 1.25, 1.6, 2, 2.5, 2.8, 3.2, 4] as const;
-/** これより引いたら字は出さず、印の絵だけにする */
-export const SCALE_MAX = 5;
+/** 箱の中身を大きくする倍率。引いて見ても、出す字は画面の上で 11px より小さくしない。いちばん引いた所（use-map-view.ts の K_MIN）でも番号と題名は残す */
+const SCALES = [1, 1.25, 1.6, 2, 2.5] as const;
+const SCALE_MAX = 2.8;
 export const scaleFor = (k: number): number => SCALES.find((s) => s * k >= 0.999) ?? SCALE_MAX;
 
 /** 強め方：選んだ物・前後・それ以外 */
@@ -44,32 +43,47 @@ export const thickOf = (scale: number): number => Math.min(2, scale);
 /** 動線の線の太さ（これに倍率の分を足す）。引いた時も、隣の筋の線とくっつかない太さに止める */
 const NEAR_WIDTH = 2;
 
+/** 矢印を押せる太さ */
+const HIT = 12;
+
 export interface EdgeProps {
   /** つながりの id */
   id: string;
   points: readonly Point[];
   /** 先の物が終わった線 */
   done: boolean;
-  draft: boolean;
+  /** 推測の矢印（点線にする） */
+  guess: boolean;
+  /** 押して根拠を出している */
+  picked: boolean;
   tone: Tone;
   /** 矢じりの id の頭 */
   tip: string;
   scale: number;
 }
-export const MapEdge = memo(function MapEdge({ id, points, done, draft, tone, tip, scale }: EdgeProps) {
-  const kind = tone === "near" ? "near" : done ? "done" : "open";
+export const MapEdge = memo(function MapEdge({ id, points, done, guess, picked, tone, tip, scale }: EdgeProps) {
+  const kind = tone === "near" || picked ? "near" : done ? "done" : "open";
   return (
-    <path
-      className="k-f7-map-edge"
-      d={pathOf(points)}
-      data-map-edge={id}
-      data-kind={kind}
-      data-tone={tone}
-      data-draft={draft || undefined}
-      strokeWidth={kind === "near" ? NEAR_WIDTH + thickOf(scale) : 1.5 * thickOf(scale)}
-      strokeDasharray={draft ? "6 4" : undefined}
-      markerEnd={`url(#${tip}-${kind})`}
-    />
+    <>
+      <path
+        className="k-f7-map-edge"
+        d={pathOf(points)}
+        data-map-edge={id}
+        data-kind={kind}
+        data-tone={tone}
+        data-guess={guess || undefined}
+        strokeWidth={kind === "near" ? NEAR_WIDTH + thickOf(scale) : 1.5 * thickOf(scale)}
+        strokeDasharray={guess ? `${6 * thickOf(scale)} ${5 * thickOf(scale)}` : undefined}
+        markerEnd={`url(#${tip}-${kind})`}
+      />
+      {/* 細い線でも押せるように、見えない太い線を重ねる。キーの人は、横の面の行で同じ根拠を読む */}
+      <path
+        className="k-f7-map-edge-hit"
+        d={pathOf(points)}
+        data-map-edge-hit={id}
+        strokeWidth={HIT * thickOf(scale)}
+      />
+    </>
   );
 });
 
