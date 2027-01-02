@@ -169,6 +169,10 @@ test("K2019-UI-022 動かす断り：409 E-REC-020（先にほかの人が変え
   await expect(d).toHaveCount(0);
   await expect(toastOf(page, MSG["E-REC-020"])).toBeVisible();
   await expect.poll(() => m.reads.get).toBe(2);
+  // 失敗の知らせは自分で閉じるまで残る（notice.tsx）。下の中央で「次の段階へ」に重なるので、人と同じく「閉じる」で消してから押す
+  const told = page.locator(".k-toast").filter({ hasText: MSG["E-REC-020"] });
+  await told.getByRole("button", { name: "閉じる", exact: true }).click();
+  await expect(told).toHaveCount(0);
   // 404：閉じて見つからない時の文
   await moveBtn(page).click();
   m.force.move.push(refuse(404, "NOT_FOUND"));
