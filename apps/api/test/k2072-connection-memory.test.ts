@@ -1,18 +1,22 @@
 // K-2072「使い続けた DB の接続 1 本のメモリ」。同じ仕事のくり返しで増え続ける物・線を超える接続が入ったら赤にする。数は CI の記録（[k2072-mem] の行）に残す。
 //   関数や表が増えても当たる：毎日の仕事のほかに、契約の読む口の全部と、種のある表の全部へ流す（名前の一覧はここに持たない）。
-//   行 ID（K2072-MEM-001〜006）は 11_tickets/K-2072.md の表と 1 対 1。
+//   行 ID（K2072-MEM-001〜006・009）は 11_tickets/K-2072.md の表と 1 対 1。
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { CONNECTION_LIMIT_DEFAULT } from "@kaname/config";
 import { ADMIN, kb, memoryKit, say, statusKB, wait, type Memory, type MemoryKit } from "./_memory-kit.js";
-import { MB, mixedLoad } from "./_memory-load.js";
+import { mixedLoad, widestLoad } from "./_memory-load.js";
 
 /** くり返しで増えてよい量（KB）。測った増えは最大 16 KB（表が 1 回倍になる分） */
 const GROWTH_KB = 256;
 /** 上限を付けた時の実メモリの境（MB）：業務 1 本・認証 1 本・業務 6 本＋認証 6 本の合計。heavy は 1 取引でいちばん太る仕事。
- *  測り（CI 53013042221・53016025451、kB を 1000 で割った値の最大）：上限ありは 34.6・6.6・201／45.8・6.6・280、なしは 43.5・6.4・254／53.9・6.4・334。
+ *  境は、大きさを読んで 24 MB で閉じていた時の物のまま（使った数で閉じる形にしても緩めない）。
+ *  その時の測り（CI 53013042221・53016025451、kB を 1000 で割った値の最大）：上限ありは 34.6・6.6・201／45.8・6.6・280、なしは 43.5・6.4・254／53.9・6.4・334。
  *  heavy の合計は閉じる時の重なりで動く（213〜280）ので、6 本が全部 1 本の最大になっても超えない値にする */
 const MAX_MB = { usual: { one: 39, auth: 12, all: 225 }, heavy: { one: 50, auth: 12, all: 315 } };
+/** 種類の違う仕事だけを続けた 1 本の境（MB）。上限が無い時に全部を混ぜた 1 本は 65.0（CI 52998768091）。
+ *  使った数の線は種類の多さを見ないので、この並びでは近くまで行きうる。数を記録に残し、それより太る物が入ったら赤にする */
+const WIDEST_MB = 70;
 let k: MemoryKit;
 
 const short = ({ by, ...m }: Memory) => ({
@@ -44,7 +48,10 @@ async function fresh(): Promise<void> {
   for (let i = 0; i < 100 && k.h.pool.totalCount > 0; i += 1) await wait(50);
   expect(k.h.pool.totalCount).toBe(0);
 }
-/** 1 本の接続に同じ仕事を settle 回・until 回まで流し、その間の増えを見る */
+/** 1 本の接続に同じ仕事を settle 回・until 回まで流し、その間の増えを見る。
+ *  比べる元は、settle 回までの後ろ半分でいちばん大きい所：覚えた計画は途中で捨てられて次の回に作り直されるので、捨てた直後の
+ *  1 点と比べると、増えていないのに増えたと見える（CI 53153792824：10 回目だけ 3,151 KB・20 回目 3,643 KB・いつもは両方 3,771 KB）。
+ *  本当に増え続ける物では settle 回目がいちばん大きいので、見つける力は同じ */
 async function steady(label: string, once: () => Promise<void>, settle: number, until: number): Promise<void> {
   await fresh();
   const now = () => k.onPool(k.memory);
@@ -54,10 +61,13 @@ async function steady(label: string, once: () => Promise<void>, settle: number, 
   for (let i = 1; i <= until; i += 1) {
     await once();
     if (i === 1) say(`${label} 1 回`, short(await now()));
-    if (i === settle) at = await now();
+    if (i > settle / 2 && i <= settle) {
+      const m = await now();
+      if (m.totalKB > at.totalKB) at = m;
+    }
   }
   const end = await now();
-  say(`${label} ${settle} 回`, short(at));
+  say(`${label} ${settle} 回まで`, short(at));
   say(`${label} ${until} 回`, { ms: Date.now() - t0, ...short(end) });
   say(`${label} 答え`, Object.fromEntries(k.seen));
   k.seen.clear();
@@ -152,7 +162,7 @@ describe("K-2072 使い続けた接続 1 本のメモリ", () => {
   });
 
   it("K2072-MEM-006 業務 6 本＋認証 6 本へ混ざった仕事を流しても、1 本も 12 本の合計も線を超えない。失敗は 0", async () => {
-    const r = await mixedLoad("上限あり", CONNECTION_LIMIT_DEFAULT.mb * MB);
+    const r = await mixedLoad("上限あり", CONNECTION_LIMIT_DEFAULT.uses);
     expect(r.errors).toEqual([]);
     for (const [what, max] of Object.entries(MAX_MB) as ["usual" | "heavy", (typeof MAX_MB)["usual"]][]) {
       expect(r[what].app, `${what} 業務 1 本`).toBeLessThan(max.one * 1024);
@@ -160,5 +170,12 @@ describe("K-2072 使い続けた接続 1 本のメモリ", () => {
       expect(r[what].sum, `${what} 12 本の合計`).toBeLessThan(max.all * 1024);
     }
     expect(r.opened).toBeGreaterThan(6); // 線を超えた物を本当に閉じている
+  }, 180_000);
+
+  it("K2072-MEM-009 種類の違う仕事だけを続けて流した接続 1 本の最大（使った数の線が見ない所）を記録に残し、境を超えない", async () => {
+    const r = await widestLoad(CONNECTION_LIMIT_DEFAULT.uses);
+    expect(r.errors).toEqual([]);
+    expect(r.peakKB).toBeGreaterThan(0);
+    expect(r.peakKB).toBeLessThan(WIDEST_MB * 1024);
   }, 180_000);
 });

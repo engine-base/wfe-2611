@@ -97,11 +97,11 @@ export interface Config {
 }
 /** DB の側の接続 1 本の上限（K-2072・packages/db/src/backend-limit.ts） */
 export interface ConnectionLimit {
-  maxBytes: number;
+  maxUses: number;
   maxAgeMs: number;
 }
-/** 1 本の大きさの線（MB）と、作ってからの長さの線（分）の既定。決めた数は 11_tickets/K-2072.md */
-export const CONNECTION_LIMIT_DEFAULT = { mb: 24, minutes: 30 } as const;
+/** 使った数の線（借りて返した回数）と、作ってからの長さの線（分）の既定。決めた数は 11_tickets/K-2072.md */
+export const CONNECTION_LIMIT_DEFAULT = { uses: 100, minutes: 30 } as const;
 /** 接続の上限を読む（K-2072）。形の違う値・範囲の外は起動時に止める（黙って上限が外れない） */
 export function connectionLimitFrom(env: Readonly<Record<string, string | undefined>>): ConnectionLimit {
   const read = (key: string, value: string | undefined, fallback: number, min: number, max: number): number => {
@@ -111,9 +111,9 @@ export function connectionLimitFrom(env: Readonly<Record<string, string | undefi
     if (!Number.isInteger(n) || n < min || n > max) throw new Error(`${key} は ${min}〜${max} の整数で入れる`);
     return n;
   };
-  const { mb, minutes } = CONNECTION_LIMIT_DEFAULT;
+  const { uses, minutes } = CONNECTION_LIMIT_DEFAULT;
   return {
-    maxBytes: read("DB_CONNECTION_MAX_MB", env["DB_CONNECTION_MAX_MB"], mb, 8, 128) * 1024 * 1024,
+    maxUses: read("DB_CONNECTION_MAX_USES", env["DB_CONNECTION_MAX_USES"], uses, 20, 10_000),
     maxAgeMs: read("DB_CONNECTION_MAX_MINUTES", env["DB_CONNECTION_MAX_MINUTES"], minutes, 1, 1440) * 60_000,
   };
 }
@@ -168,7 +168,7 @@ export const ENV_KEYS = [
   "STORAGE_FORCE_PATH_STYLE",
   "DATABASE_ADMIN_URL",
   "DATABASE_LISTEN_URL",
-  "DB_CONNECTION_MAX_MB",
+  "DB_CONNECTION_MAX_USES",
   "DB_CONNECTION_MAX_MINUTES",
   "KANAME_APP_DB_PASSWORD",
   "KANAME_AUTH_DB_PASSWORD",

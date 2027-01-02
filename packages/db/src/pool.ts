@@ -73,6 +73,12 @@ export interface DbCount {
   slowestMs?: number;
   /** そのいちばん長い文が、新しい接続の最初の文だったか（つないだ直後に束ね役の側で待たされた印・K-2072） */
   slowestFresh?: boolean;
+  /** 取引を始めた文のうち、いちばん長い物（ms・K-2072）。中身が軽いので、長ければ束ね役が裏の接続を当てる順番待ち */
+  beginMs?: number;
+  /** 取引を使わない 1 本だけの文のうち、いちばん長い物（ms・K-2072）。順番待ちと文の仕事の両方を含む */
+  aloneMs?: number;
+  /** 取引の中の文のうち、いちばん長い物（ms・K-2072）。裏の接続はもう決まっているので、長ければ DB の側が遅い */
+  insideMs?: number;
   /** この要求でログインのセッションが解けた（markDbSession が立てる）。Server-Timing はこれが立った答えにだけ付ける */
   session?: boolean;
 }
@@ -93,6 +99,10 @@ export function markDbSession(): void {
 type Query = (...a: unknown[]) => unknown;
 const COUNTED = Symbol("k-db-counted");
 
+/** 取引の中か（T＝開いている・E＝失敗して rollback を待っている） */
+const inTransaction = (c: pg.PoolClient): boolean =>
+  ["T", "E"].includes((c as { getTransactionStatus?: () => string | null }).getTransactionStatus?.() ?? "");
+
 /** 接続の query を 1 回だけ包む。流す文・引数・答えは変えず、数え器が在るときだけ文の数と時間を足す */
 function countClient(client: pg.PoolClient): pg.PoolClient {
   const c = client as pg.PoolClient & { [COUNTED]?: true };
@@ -105,10 +115,14 @@ function countClient(client: pg.PoolClient): pg.PoolClient {
     const count = counting.getStore();
     if (!count) return orig(...a);
     count.statements += 1;
+    const open = inTransaction(c);
     const t0 = performance.now();
     const done = () => {
       const took = performance.now() - t0;
       count.ms += took;
+      // pg は状態を替えてから答えを渡すので、ここで読むのは文が終わった後の状態
+      const kind = open ? "insideMs" : inTransaction(c) ? "beginMs" : "aloneMs";
+      count[kind] = Math.max(count[kind] ?? 0, took);
       if (took > (count.slowestMs ?? 0)) {
         count.slowestMs = took;
         count.slowestFresh = first;
@@ -161,7 +175,7 @@ const IDLE_MS = 30_000;
 /** 文の上限（DB の側）より長く待つ分（ms）。先に DB の側の断りが届くようにする */
 const ANSWER_MARGIN_MS = 10_000;
 
-/** 返した接続に、まだ大きさを聞いている分（K-2072）。答えが来れば抜ける */
+/** 返した接続に、まだ上限を聞いている分（K-2072）。答えが来れば抜ける */
 const asks = new Set<Promise<void>>();
 
 /** 聞いている分が終わるまで待つ。答えを返すと処理が止まる置き場（Vercel の関数）は、止まる前にこれを待つ（vercel.ts）：
@@ -171,7 +185,7 @@ export async function poolsSettled(): Promise<void> {
   await Promise.all(asks);
 }
 
-/** 今、大きさを聞いている分があるか */
+/** 今、上限を聞いている分があるか */
 export const poolsAsking = (): boolean => asks.size > 0;
 
 export function createPool(o: PoolOptions): pg.Pool {
@@ -229,7 +243,7 @@ export function createPool(o: PoolOptions): pg.Pool {
       const first = !returned;
       returned = true;
       const bad = err || lost.returned(client);
-      // 線を超えて太っていないかを時々聞く。借りた人は待たない（枠と接続は、答えが来てから次の人へ回す）
+      // 使った数を時々裏の接続に足し、線を超えていれば閉じさせる。借りた人は待たない（枠と接続は、答えが来てから次の人へ回す）
       if (first && !bad && !pool.ending && limiter?.due(client)) {
         asking = true;
         const ask: Promise<void> = limiter
