@@ -131,7 +131,9 @@ def project(d: pathlib.Path) -> None:
                                       encoding="utf-8")
     (web / "playwright.config.ts").write_text(
         'import { defineConfig } from "@playwright/test";\n'
-        'export default defineConfig({ testDir: "./tests", fullyParallel: false, workers: 1, reporter: [["list"]], projects: [{ name: "chromium" }] });\n',
+        'export default defineConfig({ testDir: "./tests", fullyParallel: false, workers: 1, reporter: [["list"]], projects: [{ name: "chromium" }],\n'
+        # 同時に流す台は置き場を分ける：Playwright は始まる時に outputDir を空にするので、同じだと先の台の赤の記録が消えて報告が書けない
+        '  outputDir: `test-results-${process.env["T_PART"] ?? "one"}` });\n',
         encoding="utf-8")
     (web / "node_modules").symlink_to(PW.resolve().parents[2] if PW.name == "cli.js" else ROOT / "apps/web/node_modules")
     git = lambda *a: subprocess.run(["git", *a], cwd=d, check=True, capture_output=True)   # noqa: E731
@@ -167,7 +169,7 @@ class Pull(unittest.TestCase):
                               ("g48", "k/a1.spec.ts"), ("g48", "k/a1x.spec.ts"), ("g48", "k/a4.spec.ts")])
             code = (f"import os, sys; sys.path.insert(0, {str(ROOT / 'scripts/ci')!r}); import web_pull; web_pull.PW = {pw_cmd()!r}; "
                     f"items, h, _ = web_pull.make_queue(True, [], [], dict(os.environ)); sys.exit(web_pull.pull(sys.argv[1], items, h, dict(os.environ)))")
-            procs = [subprocess.Popen([sys.executable, "-c", code, f"pull-{k}"], cwd=d, env={**env, "GITHUB_RUN_ID": "9", "GITHUB_RUN_ATTEMPT": "1"}, stdout=subprocess.PIPE,
+            procs = [subprocess.Popen([sys.executable, "-c", code, f"pull-{k}"], cwd=d, env={**env, "GITHUB_RUN_ID": "9", "GITHUB_RUN_ATTEMPT": "1", "T_PART": str(k)}, stdout=subprocess.PIPE,
                                       stderr=subprocess.STDOUT, text=True) for k in (1, 2, 3)]
             outs = [(p.communicate()[0], p.returncode) for p in procs]
             got = sorted(json.loads(f.read_text(encoding="utf-8"))["i"] for f in (d / "web-part/items").glob("*.json"))
