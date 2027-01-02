@@ -5,16 +5,8 @@ import { useMemo, type ReactNode } from "react";
 import { Button, ColorTag, PersonName, colorOf } from "@/components/k";
 import { mmdd } from "@/features/F4/ticket-list/list-table";
 import { flowOf, sizeOf } from "./map-flow";
-import {
-  isOpen,
-  nextStepOf,
-  sourceOf,
-  type MapGraph,
-  type MapLink,
-  type MapNode,
-  type MapState,
-  type MapTicket,
-} from "./map-model";
+import { isOpen, nextStepOf, sourceOf } from "./map-model";
+import type { MapGraph, MapLink, MapNode, MapState, MapTicket } from "./map-model";
 import { Basis, type FixActions } from "./map-basis";
 import { MapPath } from "./map-path";
 import { StateTag } from "./state-tag";

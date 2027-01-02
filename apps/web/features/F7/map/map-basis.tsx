@@ -12,7 +12,7 @@ export function Basis({ link }: { link: MapLink }) {
       <span className="k-f7-map-basis-tag">{SOURCE_LABEL[source]}</span>
       {b ? (
         <>
-          <span className="k-f7-map-basis-quote">{`「${b.quote}」`}</span>
+          <span>{`「${b.quote}」`}</span>
           <span className="k-f7-map-dim">{`${b.number} の${b.inTitle ? "題名" : "本文"}${b.why ? `・${b.why}` : ""}`}</span>
         </>
       ) : null}
