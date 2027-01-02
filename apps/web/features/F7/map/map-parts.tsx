@@ -74,12 +74,12 @@ export const MapEdge = memo(function MapEdge({ id, points, done, draft, tone, ti
 });
 
 export const TIPS = ["open", "done", "near"] as const;
-export function MapTips({ tip, scale }: { tip: string; scale: number }) {
+export function MapTips({ tip, scale, cardH }: { tip: string; scale: number; cardH: number }) {
   const size = (k: (typeof TIPS)[number]): number => (k === "near" ? 13 : 9) * thickOf(scale);
   return (
     <defs>
       <clipPath id={faceClip(tip)}>
-        <rect width={CARD.w} height={CARD.h} rx={ROUND} />
+        <rect width={CARD.w} height={cardH} rx={ROUND} />
       </clipPath>
       {TIPS.map((k) => (
         <marker

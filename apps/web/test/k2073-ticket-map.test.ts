@@ -4,7 +4,7 @@ import { MANY_LINKS, MANY_TICKETS } from "../app/(dev)/dev/mock/v2073-map/many-d
 import { SAMPLE_LINKS, SAMPLE_TICKETS } from "../app/(dev)/dev/mock/v2073-map/sample-data";
 import { bandsOf, type BandBy } from "../features/F7/map/map-bands";
 import { flowBand, flowGraph, flowOf, nearSteps, sizeOf } from "../features/F7/map/map-flow";
-import { layoutOf, meets, spanOf, type MapLayout } from "../features/F7/map/map-layout";
+import { CARD, flowLayout, layoutOf, meets, spanOf, type MapLayout } from "../features/F7/map/map-layout";
 import { buildGraph, linkProblem, linksFromApi, type MapLink, type MapTicket } from "../features/F7/map/map-model";
 import { fitView, startView } from "../features/F7/map/use-map-view";
 
@@ -213,6 +213,19 @@ describe("K2073-UN-008 動線の段", () => {
       expect(view.x + layout.w * view.k, id).toBeLessThanOrEqual(size.w);
       expect(view.y + layout.h * view.k, id).toBeLessThanOrEqual(size.h);
     }
+    // 引かないと収まらない長い道は、引き具合を替えずに箱だけを高くする。短い道は替えない
+    const shown = (id: string) => {
+      const only = flowGraph(graph, flowOf(graph, id));
+      const bands = [flowBand(only, "動線")];
+      return { plain: layoutOf(only, bands, true), flow: flowLayout(only, bands) };
+    };
+    const size = { w: 840, h: 480 };
+    const long = shown("YS-32");
+    expect(long.flow.cardH).toBeGreaterThan(CARD.h);
+    expect(through(long.flow)).toEqual([]);
+    expect(stacked(long.flow)).toEqual([]);
+    expect(fitView(size, long.flow).k).toBeCloseTo(fitView(size, long.plain).k, 1);
+    expect(shown("YS-26").flow.cardH).toBe(CARD.h);
     const child = flowGraph(graph, flowOf(graph, "YS-41"));
     expect(child.links.filter((l) => l.from_ticket_id === "YS-41").map((l) => l.to_ticket_id)).toEqual([
       "YS-20",

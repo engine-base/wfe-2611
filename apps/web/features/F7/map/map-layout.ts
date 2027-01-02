@@ -8,6 +8,11 @@ import type { MapBand, MapBlock } from "./map-bands";
 import { drawRoutes, planRoutes, type Lane, type Point, type Spot } from "./map-route";
 
 export const CARD = { w: 248, h: 116 } as const;
+/** 動線だけの形で、引かないと収まらない長い道の時の箱の高さ。題名を 3 行まで出す */
+const TALL = 200;
+/** これより横に長ければ引いて見る形になる・縦がこの割合までなら、箱を高くしても横の大きさは替わらない */
+const LONG = 1000;
+const FLAT = 0.5;
 const PAD = 16;
 const FRAME_PAD = 12;
 const BAND_GAP = 24;
@@ -56,6 +61,8 @@ export interface MapLayout {
   routes: ReadonlyMap<string, readonly Point[]>;
   w: number;
   h: number;
+  /** 箱 1 つの高さ（どの箱も同じ） */
+  cardH: number;
 }
 
 /** 先をたどった段の数（0 はじまり）。親に付いた線は下の子にも当て、先が親ならその下の全部より右に置く。輪が在っても止まる */
@@ -210,7 +217,7 @@ function columnsAt(cols: number, lanes: ReadonlyMap<number, Lane>): { left: numb
 }
 
 /** 行の上の端と、横の道の始まり。帯と囲みの四角もここで決まる */
-function rowsAt(rows: readonly Row[], lanes: ReadonlyMap<number, Lane>) {
+function rowsAt(rows: readonly Row[], lanes: ReadonlyMap<number, Lane>, cardH: number) {
   const top: number[] = [];
   const lane: number[] = [];
   const bandAt = new Map<number, { y: number; end: number }>();
@@ -246,13 +253,13 @@ function rowsAt(rows: readonly Row[], lanes: ReadonlyMap<number, Lane>) {
       y += FRAME_PAD;
     }
     top.push(y);
-    y += CARD.h;
+    y += cardH;
   }
   return { top, lane, bandAt, frameAt, h: y };
 }
 
 /** bare は「動線だけ見る」の形：見出しの列も帯の四角も無く、箱だけを左から詰める（帯の頭のチケットも、ほかと同じ箱） */
-export function layoutOf(graph: MapGraph, bands: readonly MapBand[], bare = false): MapLayout {
+export function layoutOf(graph: MapGraph, bands: readonly MapBand[], bare = false, cardH: number = CARD.h): MapLayout {
   const ranks = ranksOf(graph);
   const blocks = bands.flatMap((b) => b.blocks);
   const linked = linkedIn(graph);
@@ -276,14 +283,14 @@ export function layoutOf(graph: MapGraph, bands: readonly MapBand[], bare = fals
   });
   const plan = planRoutes(wires, free);
   const x = columnsAt(cols, plan.columns);
-  const y = rowsAt(rows, plan.rows);
+  const y = rowsAt(rows, plan.rows, cardH);
   const leftOf = (col: number): number => x.left[col] ?? 0;
   const topOf = (row: number): number => y.top[row] ?? 0;
-  const boxOf = (s: Spot): Rect => ({ x: leftOf(s.col), y: topOf(s.row), w: CARD.w, h: CARD.h });
+  const boxOf = (s: Spot): Rect => ({ x: leftOf(s.col), y: topOf(s.row), w: CARD.w, h: cardH });
   const routes = drawRoutes(plan, {
     left: leftOf,
     right: (col) => leftOf(col) + CARD.w,
-    middle: (row) => topOf(row) + CARD.h / 2,
+    middle: (row) => topOf(row) + cardH / 2,
     columnLane: (g, track) =>
       (g === 0 ? 0 : leftOf(g - 1) + CARD.w) + LANE_EDGE.left + track * trackStep(countOf(plan.columns, g), g === 0),
     rowLane: (c, track) => (y.lane[c] ?? 0) + track * trackStep(countOf(plan.rows, c)),
@@ -298,7 +305,16 @@ export function layoutOf(graph: MapGraph, bands: readonly MapBand[], bare = fals
     routes,
     w: x.w,
     h: y.h,
+    cardH,
   };
+}
+
+/** 「動線だけ見る」の置き場。長い道は引いて全部を収めるので、縦に余る分だけ箱を高くして題名を読めるようにする */
+export function flowLayout(graph: MapGraph, bands: readonly MapBand[]): MapLayout {
+  const plain = layoutOf(graph, bands, true);
+  if (plain.w <= LONG) return plain;
+  const tall = layoutOf(graph, bands, true, TALL);
+  return tall.h <= tall.w * FLAT ? tall : plain;
 }
 
 /** 折れ線が収まる四角（見えている分だけ描くため） */

@@ -9,7 +9,7 @@ import { usePhone } from "@/lib/use-phone";
 import { bandsOf, type BandBy, type MapBand } from "./map-bands";
 import { MapCanvas } from "./map-canvas";
 import { flowBand, flowGraph, flowOf } from "./map-flow";
-import { layoutOf } from "./map-layout";
+import { flowLayout, layoutOf } from "./map-layout";
 import { MapList } from "./map-list";
 import {
   LINK_PROBLEM,
@@ -54,7 +54,7 @@ function useFlow(graph: MapGraph, at: string | null) {
     const only = flowGraph(graph, flowOf(graph, self.ticket.id));
     if (only.nodes.size < 2) return null;
     const bands = [flowBand(only, `${self.ticket.number} の動線`)];
-    return { id: self.ticket.id, number: self.ticket.number, graph: only, bands, layout: layoutOf(only, bands, true) };
+    return { id: self.ticket.id, number: self.ticket.number, graph: only, bands, layout: flowLayout(only, bands) };
   }, [graph, at]);
 }
 

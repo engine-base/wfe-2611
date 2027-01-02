@@ -81,8 +81,8 @@ const attrsOf = (p: Omit<NodeProps, "clip" | "scale" | "port">) => ({
   "aria-label": labelOf(p.node),
 });
 
-function Face({ clip }: { clip: string }) {
-  return <rect className="k-f7-map-face" width={CARD.w} height={CARD.h} rx={ROUND} clipPath={`url(#${clip})`} />;
+function Face({ clip, h = CARD.h }: { clip: string; h?: number }) {
+  return <rect className="k-f7-map-face" width={CARD.w} height={h} rx={ROUND} clipPath={`url(#${clip})`} />;
 }
 
 function StateMark({ state, x, y, size = ICON }: { state: MapState; x: number; y: number; size?: number }) {
@@ -133,8 +133,8 @@ function HeadLine({ node, pad, end, mid }: { node: MapNode; pad: number; end: nu
 }
 
 /** 題名。1 行の時は 2 行分の真ん中に置き、下だけを空けない */
-function FullTitle({ title, mid = AT.title }: { title: string; mid?: number }) {
-  const lines = linesOf(title, ROOM / TITLE, 2);
+function FullTitle({ title, mid = AT.title, max = 2 }: { title: string; mid?: number; max?: number }) {
+  const lines = linesOf(title, ROOM / TITLE, max);
   const top = mid - ((lines.length - 1) * AT.line) / 2;
   return lines.map((line, i) => (
     <text key={i} className="k-f7-map-title" x={AT.pad} y={top + i * AT.line}>
@@ -170,32 +170,35 @@ function Person({ who, x, y }: { who: MapNode["ticket"]["assignee"]; x: number; 
   );
 }
 
-/** 箱の中身の全部 */
-function FullBody({ node }: { node: MapNode }) {
+/** 箱の中身の全部。高い箱では、増えた分を題名に使い、線から下を下の端に寄せる */
+function FullBody({ node, h }: { node: MapNode; h: number }) {
   const t = node.ticket;
+  const more = h - CARD.h;
   const isLate = late(node);
   const due = dueText(node);
   const dueEnd = t.assignee === undefined ? END : END - FACE * 2 - 8;
   return (
     <>
       <HeadLine node={node} pad={AT.pad} end={END} mid={AT.head} />
-      <FullTitle title={t.title} />
-      <Rule />
-      <Links node={node} />
-      {isLate ? (
-        <Flame
-          className="k-f7-map-late"
-          x={dueEnd - emOf(due) * SMALL - 6 - ICON}
-          y={AT.foot - ICON / 2}
-          width={ICON}
-          height={ICON}
-          aria-hidden="true"
-        />
-      ) : null}
-      <text className="k-f7-map-sub" x={dueEnd} y={AT.foot + 4} textAnchor="end" data-late={isLate || undefined}>
-        {due}
-      </text>
-      <Person who={t.assignee} x={END - FACE} y={AT.foot} />
+      <FullTitle title={t.title} mid={AT.title + more / 2} max={2 + Math.floor(more / AT.line)} />
+      <g transform={`translate(0 ${more})`}>
+        <Rule />
+        <Links node={node} />
+        {isLate ? (
+          <Flame
+            className="k-f7-map-late"
+            x={dueEnd - emOf(due) * SMALL - 6 - ICON}
+            y={AT.foot - ICON / 2}
+            width={ICON}
+            height={ICON}
+            aria-hidden="true"
+          />
+        ) : null}
+        <text className="k-f7-map-sub" x={dueEnd} y={AT.foot + 4} textAnchor="end" data-late={isLate || undefined}>
+          {due}
+        </text>
+        <Person who={t.assignee} x={END - FACE} y={AT.foot} />
+      </g>
     </>
   );
 }
@@ -206,12 +209,12 @@ interface Short {
   mid: number;
   title: { at: number; step: number; lines: number; size: number } | null;
 }
-function shortOf(scale: number): Short {
+function shortOf(scale: number, cardH: number = CARD.h): Short {
   if (scale <= 1.25) return { tag: true, mid: 18, title: { at: 47, step: 20, lines: 2, size: TITLE } };
   if (scale <= 1.6) return { tag: false, mid: 14, title: { at: 40, step: 19, lines: 2, size: TITLE } };
   if (scale <= 2) return { tag: false, mid: 12, title: { at: 34, step: 16, lines: 2, size: SMALL } };
   if (scale <= 2.8) return { tag: false, mid: 11, title: { at: 33, step: 16, lines: 1, size: SMALL } };
-  return { tag: false, mid: CARD.h / scale / 2, title: null };
+  return { tag: false, mid: cardH / scale / 2, title: null };
 }
 
 const ShortTitle = ({
@@ -242,12 +245,15 @@ const ShortTitle = ({
     : null;
 
 /** 引いて見ている時の中身：番号・印・題名 → 番号と印の絵 → 印の絵だけ。大きさは倍率で割った箱の中で決める */
-function ShortBody({ node, scale }: { node: MapNode; scale: number }) {
+function ShortBody({ node, scale, cardH }: { node: MapNode; scale: number; cardH: number }) {
   const t = node.ticket;
   const w = CARD.w / scale;
-  const h = CARD.h / scale;
-  const short = shortOf(scale);
+  const h = cardH / scale;
+  const short = shortOf(scale, cardH);
   const pad = short.title ? 10 : 6;
+  const lines = short.title
+    ? Math.max(short.title.lines, 1 + Math.floor((h - short.title.at - 5) / short.title.step))
+    : 0;
   if (scale >= SCALE_MAX) return <StateMark state={node.state} x={(w - ICON) / 2} y={(h - ICON) / 2} />;
   const wide = emOf(t.number) * SMALL;
   const mark = wide + ICON + 4 <= w - pad * 2;
@@ -261,7 +267,13 @@ function ShortBody({ node, scale }: { node: MapNode; scale: number }) {
       ) : mark ? (
         <StateMark state={node.state} x={w - pad - ICON} y={short.mid - ICON / 2} />
       ) : null}
-      <ShortTitle title={t.title} short={short} pad={pad} w={w} lines={short.title?.lines ?? 0} />
+      <ShortTitle
+        title={t.title}
+        short={short}
+        pad={pad}
+        w={w}
+        lines={cardH > CARD.h ? lines : (short.title?.lines ?? 0)}
+      />
     </>
   );
 }
@@ -271,12 +283,12 @@ export const MapCard = memo(function MapCard(p: NodeProps) {
   return (
     <g className="k-f7-map-card" transform={`translate(${at.x} ${at.y})`} {...attrsOf(p)}>
       <title>{`${node.ticket.number} ${node.ticket.title}`}</title>
-      <Face clip={p.clip} />
+      <Face clip={p.clip} h={at.h} />
       {scale === 1 ? (
-        <FullBody node={node} />
+        <FullBody node={node} h={at.h} />
       ) : (
         <g transform={`scale(${scale})`}>
-          <ShortBody node={node} scale={scale} />
+          <ShortBody node={node} scale={scale} cardH={at.h} />
         </g>
       )}
       {p.port ? (
@@ -308,7 +320,7 @@ export const MapFrameHead = memo(function MapFrameHead(p: NodeProps) {
         </>
       ) : (
         <g transform={`scale(${scale})`}>
-          <ShortBody node={node} scale={scale} />
+          <ShortBody node={node} scale={scale} cardH={at.h} />
         </g>
       )}
     </g>

@@ -182,7 +182,7 @@ export function MapCanvas(p: MapCanvasProps) {
         onBlur={() => setOver(null)}
         {...handlers}
       >
-        <MapTips tip={tip} scale={scale} />
+        <MapTips tip={tip} scale={scale} cardH={layout.cardH} />
         <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
           {layout.bands.map((b) =>
             inView(b) ? (
