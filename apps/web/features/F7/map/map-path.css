@@ -1,0 +1,116 @@
+/* 横の面の「動線」（map-path.tsx・K-2073）。値は正本のトークン（--k-*）だけを読む */
+/* 動線：段を上から縦の線でつなぐ。線と丸は左の列、行は右 */
+.k-f7-map-path {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-f7-map-path > li {
+  position: relative;
+  padding: 0 0 var(--k-s-sm) var(--k-s-lg);
+}
+.k-f7-map-path > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: var(--k-s-md);
+  bottom: calc(var(--k-s-xs) * -1);
+  left: calc(var(--k-s-sm) - var(--k-s-xs) / 4);
+  width: calc(var(--k-s-xs) / 2);
+  background: var(--k-line-strong);
+}
+.k-f7-map-path > li[data-done]:not(:last-child)::before {
+  background: var(--k-st-success);
+}
+.k-f7-map-path-dot {
+  position: absolute;
+  top: var(--k-s-xs);
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--k-s-md);
+  height: var(--k-s-md);
+  border: calc(var(--k-s-xs) / 2) solid var(--k-line-strong);
+  border-radius: var(--k-r-full);
+  background: var(--k-card);
+  color: var(--k-card);
+}
+.k-f7-map-path > li[data-done] > .k-f7-map-path-dot {
+  border-color: var(--k-st-success);
+  background: var(--k-st-success);
+}
+.k-f7-map-path > li[data-next] > .k-f7-map-path-dot {
+  border-color: var(--k-primary);
+}
+.k-f7-map-path > li[data-side="self"]:not([data-done]) > .k-f7-map-path-dot {
+  border-color: var(--k-primary);
+  background: var(--k-primary);
+}
+.k-f7-map-path-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-s-sm);
+  min-height: var(--k-s-lg);
+  margin: 0;
+  color: var(--k-on-surface-variant);
+  font-size: var(--k-text-body-sm);
+}
+.k-f7-map-path-next {
+  padding: 0 var(--k-s-sm);
+  border-radius: var(--k-r-full);
+  background: var(--k-primary);
+  color: var(--k-on-primary);
+}
+.k-f7-map-path-items {
+  display: flex;
+  flex-direction: column;
+}
+.k-f7-map-path-item {
+  display: flex;
+  align-items: center;
+  gap: var(--k-s-sm);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--k-c-detail-panel-close-height);
+  padding: 0 var(--k-s-xs);
+  border: 0;
+  border-radius: var(--k-r-md);
+  background: transparent;
+  color: var(--k-on-surface);
+  font: inherit;
+  text-align: left;
+}
+.k-f7-map-path-item > .k-f7-map-dim {
+  flex: none;
+}
+button.k-f7-map-path-item {
+  cursor: pointer;
+}
+button.k-f7-map-path-item:hover {
+  background: var(--k-select);
+}
+.k-f7-map-path-item[aria-current] {
+  border: var(--k-c-list-panel-border);
+  border-color: var(--k-primary);
+  background: var(--k-primary-soft);
+}
+.k-f7-map-path-item[aria-current] > .k-f7-map-path-title {
+  font-weight: var(--k-fw-h3);
+}
+.k-f7-map-path-title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-f7-map-path > li[data-done]:not([data-side="self"]) .k-f7-map-path-title {
+  color: var(--k-on-surface-variant);
+}
+.k-f7-map-side-part > :is(.k-btn, .k-f7-map-text-btn) {
+  align-self: flex-start;
+}

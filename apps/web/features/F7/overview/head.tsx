@@ -3,6 +3,7 @@
 //   口とはつながず、値を受け取って描くだけ。本番では葉（K-478〜K-482）が、行き先とグループの値をつなぐ。
 //   タブ（キャンバス Main の header nav）：自分に関わるもの・概要・一覧・カレンダー・ガント。今いるものに aria-current="page"。
 //   スマホ（767 以下）はガントのタブを出さない（キャンバス MobileList のとおり）
+//   地図（K-2073）は下見だけなので、行き先（hrefs.map）を渡した画面にだけ出す
 import type { ReactNode } from "react";
 import { AiDockSlot } from "@/components/k/ai-dock-slot";
 import type { ColorKey } from "@/components/k/color-of";
@@ -11,7 +12,7 @@ import "../../F4/ticket-list/ticket-list.css";
 import "./tones.css";
 import "./overview.css";
 
-export type ViewKey = "mine" | "overview" | "list" | "calendar" | "gantt";
+export type ViewKey = "mine" | "overview" | "list" | "calendar" | "gantt" | "map";
 
 const VIEW_TABS: readonly { key: ViewKey; label: string }[] = [
   { key: "mine", label: "自分に関わるもの" },
@@ -19,13 +20,14 @@ const VIEW_TABS: readonly { key: ViewKey; label: string }[] = [
   { key: "list", label: "一覧" },
   { key: "calendar", label: "カレンダー" },
   { key: "gantt", label: "ガント" },
+  { key: "map", label: "地図" },
 ];
 
 /** 見え方のタブ。hrefs は行き先（無ければ「#」）。current は今いるもの */
 export function ViewTabs({ current, hrefs }: { current: ViewKey; hrefs?: Partial<Record<ViewKey, string>> }) {
   return (
     <nav className="k-list-views" aria-label="チケットの見え方">
-      {VIEW_TABS.map((t) => (
+      {VIEW_TABS.filter((t) => t.key !== "map" || hrefs?.map).map((t) => (
         <a
           key={t.key}
           className="k-list-view"
